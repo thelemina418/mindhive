@@ -95,6 +95,7 @@ describe('App', () => {
       let s = habits(['Writing', 'Sun'], ['Reading', 'Moon'], ['Drawing', 'Moon']);
       s = apply(s, { type: 'beginFlow', habit: 'h2', minutes: 25, at: 0 });
       s = apply(s, { type: 'endFlow', at: 60_000 });
+      s = apply(s, { type: 'dismiss', at: 60_000 });
       const u = ui(s);
       u.click('Begin flow');
       expect(u.html()).toMatch(/<option[^>]*value="h2"[^>]*selected[^>]*>Reading · ☽<\/option>/);
@@ -223,6 +224,54 @@ describe('App', () => {
     it('is absent when no report is owed', () => {
       const html = render(<App state={signal(initialState())} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
       expect(html).not.toContain('Away');
+    });
+  });
+
+  describe('the end-of-session summary', () => {
+    /** Sol on A (2 honey/s), then a session of `visible` seconds shown and `hidden` seconds hidden. */
+    const ended = (visible: number, hidden = 0): GameState => {
+      let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+      s = startFlow(s, 0, 90);
+      s = advance(s, visible, 'flow');
+      s = apply(s, { type: 'hide', at: 0 });
+      s = advance(s, hidden, 'flow');
+      s = apply(s, { type: 'show', at: 0 });
+      return apply(s, { type: 'endFlow', at: 0 });
+    };
+    const html = (s: GameState) =>
+      render(<App state={signal(s)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
+
+    it('after 50 minutes shows the summary, then Breather banked · 10 min, with no honesty report', () => {
+      const out = html(ended(3000));
+      expect(out).toContain(`+6${THIN}000 honey · ☉ +50 min`);
+      expect(out).toContain('Breather banked · 10 min');
+      expect(out.indexOf('honey · ☉')).toBeLessThan(out.indexOf('Breather banked'));
+      expect(out).not.toContain('Away');
+      expect(out).not.toContain('Begin flow');
+    });
+
+    it('banks nothing under 10 credited minutes', () => {
+      const out = html(ended(540));
+      expect(out).toContain(`+1${THIN}080 honey · ☉ +9 min`);
+      expect(out).not.toContain('Breather banked');
+    });
+
+    it('waits for the honesty report, then reflects the answer', () => {
+      const owing = ended(1800, 1200);
+      expect(html(owing)).toContain('Away 20 min');
+      expect(html(owing)).not.toContain('honey · ☉');
+      const out = html(apply(owing, { type: 'answerHonesty', working: false, at: 0 }));
+      expect(out).toContain(`+3${THIN}600 honey · ☉ +30 min`);
+      expect(out).toContain('Breather banked · 6 min');
+    });
+
+    it('Continue dismisses it into tending', () => {
+      const sent: Action[] = [];
+      const tree = App({ state: signal(ended(3000)), dispatch: (a) => sent.push(a), now: () => 5, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) });
+      const [hit] = findAll(tree, (n) => n.type === 'button' && n.props.children === 'Continue');
+      (hit!.props.onClick as () => void)();
+      expect(sent).toEqual([{ type: 'dismiss', at: 5 }]);
+      expect(html(apply(ended(3000), sent[0]!))).toContain('Begin flow');
     });
   });
 

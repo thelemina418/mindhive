@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import { advance, apply, initialState, type GameState } from './engine';
+import { D } from './num';
+import { startFlow } from './flow.test-helper';
+
+/** The opening hive with Sol on A, next to the Heart: 2 honey/s. */
+const hived = (): GameState => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+
+/** A fully visible flow session of `minutes` credited minutes, ended at its last second. */
+function visibleSession(minutes: number, from: GameState = hived()): GameState {
+  let s = startFlow(from, 0, Math.max(10, minutes));
+  s = advance(s, minutes * 60, 'flow');
+  return apply(s, { type: 'endFlow', at: minutes * 60_000 });
+}
+
+describe('the end of a session', () => {
+  it('records a report of the credited time, honey made and banked breather', () => {
+    const s = visibleSession(50);
+    expect(s.report).toEqual({ at: 3_000_000, habit: 'h1', planet: 'Sun', credited: 3000, honey: D(6000), breather: 600 });
+    expect(s.honesty).toBeNull();
+  });
+
+  it.each([
+    [9, null],
+    [10, 300],
+    [50, 600],
+    [90, 900],
+  ])('banks for %i credited minutes a breather of %s seconds', (minutes, seconds) => {
+    const s = visibleSession(minutes);
+    expect(s.banked).toBe(seconds);
+    expect(s.report?.breather).toBe(seconds);
+  });
+
+  it('replaces a banked breather with a newer one, and keeps it through beginFlow', () => {
+    const first = visibleSession(90);
+    expect(first.banked).toBe(900);
+    const second = visibleSession(50, first);
+    expect(second.banked).toBe(600);
+    expect(startFlow(second, 4_000_000).banked).toBe(600);
+  });
+
+  it('keeps a banked breather when a later session banks none', () => {
+    expect(visibleSession(9, visibleSession(50)).banked).toBe(600);
+  });
+
+  it('appends one history entry per ended session, with its habit, credited seconds and honey', () => {
+    const s = visibleSession(25, visibleSession(50));
+    expect(s.history).toEqual([
+      { at: 3_000_000, habit: 'h1', credited: 3000, honey: D(6000) },
+      { at: 1_500_000, habit: 'h1', credited: 1500, honey: D(3000) },
+    ]);
+  });
+
+  it('is shown once: dismiss or the next beginFlow clears the report', () => {
+    const s = visibleSession(50);
+    expect(apply(s, { type: 'dismiss', at: 1 }).report).toBeNull();
+    expect(startFlow(s, 4_000_000).report).toBeNull();
+  });
+
+  describe('with hidden time', () => {
+    /** 30 min visible, 20 min hidden, then End flow. */
+    function owing(): GameState {
+      let s = startFlow(hived(), 0, 50);
+      s = advance(s, 1800, 'flow');
+      s = apply(s, { type: 'hide', at: 1_800_000 });
+      s = advance(s, 1200, 'flow');
+      s = apply(s, { type: 'show', at: 3_000_000 });
+      return apply(s, { type: 'endFlow', at: 3_000_000 });
+    }
+
+    it('settles nothing until the honesty report is answered', () => {
+      const s = owing();
+      expect(s.honesty?.awaySeconds).toBe(1200);
+      expect(s.history).toEqual([]);
+      expect(s.banked).toBeNull();
+      // The report cannot be dismissed before the honesty report is answered.
+      expect(apply(s, { type: 'dismiss', at: 1 })).toBe(s);
+    });
+
+    it('Working credits the away time in the summary, the banking and the history', () => {
+      const s = apply(owing(), { type: 'answerHonesty', working: true, at: 3_100_000 });
+      expect(s.report).toEqual({ at: 3_000_000, habit: 'h1', planet: 'Sun', credited: 3000, honey: D(6000), breather: 600 });
+      expect(s.banked).toBe(600);
+      expect(s.history).toEqual([{ at: 3_000_000, habit: 'h1', credited: 3000, honey: D(6000) }]);
+    });
+
+    it('Not working excludes the away time', () => {
+      const s = apply(owing(), { type: 'answerHonesty', working: false, at: 3_100_000 });
+      expect(s.report).toEqual({ at: 3_000_000, habit: 'h1', planet: 'Sun', credited: 1800, honey: D(3600), breather: 360 });
+      expect(s.banked).toBe(360);
+      expect(s.history).toEqual([{ at: 3_000_000, habit: 'h1', credited: 1800, honey: D(3600) }]);
+    });
+  });
+});

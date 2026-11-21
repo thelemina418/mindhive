@@ -13,6 +13,12 @@ export const TUNING = {
   sulphur: 2,
   /** How much faster the whole hive runs during a breather. */
   breather: 2,
+  /**
+   * Banking a breather at the end of a flow session (spec 03): its length is
+   * this share of the credited time, clamped to [minSeconds, maxSeconds], and
+   * none is banked under minCredited seconds credited.
+   */
+  banking: { share: 1 / 5, minSeconds: 5 * 60, maxSeconds: 15 * 60, minCredited: 10 * 60 },
   /** Luna's Salt: the share of passing qi fixed into Tide during flow. */
   salt: 0.3,
   /**
