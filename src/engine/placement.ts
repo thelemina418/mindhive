@@ -4,15 +4,14 @@
  */
 import { keyOf, ring, type Hex, type Hive, type Planet, type Variety } from './hive';
 import { CATALOGUE } from './catalogue';
-import { planetAllowance } from './levels';
-import type { GameState } from './state';
+import { planetAllowance, type AllowanceJudged } from './levels';
 
 /** How many glyphs of `planet` are on the hive now. */
 export const placedCount = (hive: Hive, planet: Planet): number =>
   Object.values(hive.contents).filter((c) => c.kind === 'glyph' && c.planet === planet).length;
 
 /** How many more glyphs of `planet` the allowance lets the player place. */
-export const remaining = (state: Pick<GameState, 'hive' | 'planetTime'>, planet: Planet): number =>
+export const remaining = (state: AllowanceJudged, planet: Planet): number =>
   planetAllowance(state, planet) - placedCount(state.hive, planet);
 
 /** Whether `cell` is an open, empty cell within the arc's max radius: somewhere a glyph may go. */
@@ -22,7 +21,7 @@ export function isFree(hive: Hive, cell: Hex): boolean {
 }
 
 /** Places `variety` on `cell`, if it is free and `state`'s allowance has room for another of its planet. */
-export function place(state: Pick<GameState, 'hive' | 'planetTime'>, variety: Variety, cell: Hex): Hive {
+export function place(state: AllowanceJudged, variety: Variety, cell: Hex): Hive {
   const { hive } = state;
   const { planet } = CATALOGUE[variety];
   if (!isFree(hive, cell) || remaining(state, planet) <= 0) return hive;

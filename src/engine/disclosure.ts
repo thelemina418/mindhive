@@ -18,6 +18,7 @@ export type Disclosed = 'hive' | Variety | 'qliphah' | 'honey' | 'goal' | 'begin
 type Judged = {
   readonly hive: Hive;
   readonly planetTime: Readonly<Partial<Record<Planet, number>>>;
+  readonly unsealed: readonly Planet[];
   readonly history: readonly unknown[];
 };
 

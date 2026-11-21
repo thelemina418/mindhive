@@ -6,21 +6,22 @@ import { TUNING } from './catalogue';
 import type { Planet } from './hive';
 import type { GameState } from './state';
 
-/** What allowance is judged from: the hive's base allowance and the planets' credited time. */
-type Judged = Pick<GameState, 'hive' | 'planetTime'>;
+/** What allowance is judged from: the hive's base allowance, the unsealed planets and the planets' credited time. */
+export type AllowanceJudged = Pick<GameState, 'hive' | 'planetTime' | 'unsealed'>;
+type Judged = AllowanceJudged;
 
 /**
- * A planet's glyph allowance: the hive's base for it (the opening ☉ 1 and ☽ 1)
- * plus one per level of that planet. Derived, never stored, so it can never
+ * A planet's glyph allowance: the hive's base for it (the opening ☉ 1 and ☽ 1),
+ * 1 for a planet whose sanctum is conquered, plus one per level of that planet. Derived, never stored, so it can never
  * drift from level. In Nigredo the variety levels (3, 7, 12) grant +1
  * allowance like any other, since each planet has only one variety yet.
  */
 export const planetAllowance = (state: Judged, planet: Planet): number =>
-  (state.hive.allowance.planets[planet] ?? 0) + planetLevel(state.planetTime[planet] ?? 0);
+  (state.hive.allowance.planets[planet] ?? 0) + (state.unsealed.includes(planet) ? 1 : 0) + planetLevel(state.planetTime[planet] ?? 0);
 
 /** The planets with any glyph allowance, base or earned by level. */
 export function allowedPlanets(state: Judged): readonly Planet[] {
-  const planets = new Set([...Object.keys(state.hive.allowance.planets), ...Object.keys(state.planetTime)] as Planet[]);
+  const planets = new Set([...(Object.keys(state.hive.allowance.planets) as Planet[]), ...state.unsealed, ...(Object.keys(state.planetTime) as Planet[])]);
   return [...planets].filter((p) => planetAllowance(state, p) > 0);
 }
 

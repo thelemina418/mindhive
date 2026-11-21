@@ -28,7 +28,7 @@ const played: GameState = {
   habitCount: 3,
   lastHabit: 'h3',
   planetTime: { Sun: 5400, Moon: 600 },
-  session: { mode: 'flow', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [] },
+  session: { mode: 'flow', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
   clock: 1_700_000_600_000,
 };
 
@@ -127,7 +127,7 @@ describe('save store', () => {
     expect(createSaveStore(fakeStorage({ [KEY]: v1 })).load()).toEqual({
       ...initialState(),
       honey: D(10),
-      session: { mode: 'tending', since: 5_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [] },
+      session: { mode: 'tending', since: 5_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       credited: 2,
       visible: false,
       clock: 5_000,
@@ -177,6 +177,18 @@ describe('save store', () => {
     expect(createSaveStore(storage).load()).toEqual(conquering);
   });
 
+  it('round-trips unsealed planets and a session that unsealed one', () => {
+    const unsealing: GameState = {
+      ...played,
+      unsealed: ['Mercury', 'Venus'],
+      session: { ...played.session, conquered: ['0,-2'], unsealed: ['Venus'] },
+      report: { kind: 'session', at: 2_000, habit: 'h3', planet: 'Moon', credited: 540, honey: D(10), breather: null, conquest: { gained: 0, conquered: ['0,-2'], unsealed: ['Mercury'] } },
+    };
+    const storage = fakeStorage();
+    createSaveStore(storage).save(unsealing);
+    expect(createSaveStore(storage).load()).toEqual(unsealing);
+  });
+
   it('loads a version-2 save as the opening hive with zero Tide, keeping its honey and credited time', () => {
     const v2 = JSON.stringify({
       version: 2,
@@ -195,7 +207,7 @@ describe('save store', () => {
       ...initialState(),
       honey: D(5000),
       credited: 3600,
-      session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [] },
+      session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       clock: 9_000,
     });
   });
@@ -221,7 +233,7 @@ describe('save store', () => {
       honey: D(5000),
       tide: D(40),
       // Mid-flow with no habit: ended at its save time (see the version-4 tests).
-      session: { mode: 'tending', since: 9_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [] },
+      session: { mode: 'tending', since: 9_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       credited: 3600,
       visible: false,
       honesty: { awaySeconds: 120, held: D(240), tide: D(0), planets: {}, diverted: D(0) },
@@ -262,7 +274,7 @@ describe('save store', () => {
       const tending = { mode: 'tending', since: 8_000, trusted: 0, provisional: none };
       expect(createSaveStore(fakeStorage({ [KEY]: v4(tending) })).load()).toEqual({
         ...kept,
-        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [] },
+        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       });
     });
 
@@ -276,7 +288,7 @@ describe('save store', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v4(flowing) })).load()!;
       expect(loaded).toEqual({
         ...kept,
-        session: { mode: 'tending', since: 9_500, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [] },
+        session: { mode: 'tending', since: 9_500, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       });
       // Time passing after the load credits nothing: the session is over.
       expect(advanceTo(loaded, 3_600_000)).toEqual({ ...loaded, clock: 3_600_000 });
@@ -292,7 +304,7 @@ describe('save store', () => {
       ],
       banked: 600,
       session: { ...played.session, diverted: D(25.2), conquered: ['1,-1'] },
-      report: { kind: 'session', at: 2_000, habit: 'h3', planet: 'Moon', credited: 540, honey: D(10), breather: null, conquest: { gained: 0.25, conquered: ['1,-1'] } },
+      report: { kind: 'session', at: 2_000, habit: 'h3', planet: 'Moon', credited: 540, honey: D(10), breather: null, conquest: { gained: 0.25, conquered: ['1,-1'], unsealed: [] } },
     };
     const storage = fakeStorage();
     createSaveStore(storage).save(ended);
@@ -333,7 +345,7 @@ describe('save store', () => {
         habits: [{ id: 'h1', name: 'Writing', planet: 'Sun' }],
         habitCount: 1,
         lastHabit: 'h1',
-        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [] },
+        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
         history: [],
         banked: null,
         report: null,
@@ -343,7 +355,7 @@ describe('save store', () => {
     it('caught mid-flow keeps flowing, counting the honey made from the load on', () => {
       const flowing = { mode: 'flow', since: 1_000, habit: 'h1', minutes: 25, trusted: 600, provisional: none };
       const loaded = createSaveStore(fakeStorage({ [KEY]: v5(flowing) })).load()!;
-      expect(loaded.session).toEqual({ ...flowing, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: { Sun: 0 }, diverted: D(0) }, paused: false, diverted: D(0), conquered: [] });
+      expect(loaded.session).toEqual({ ...flowing, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: { Sun: 0 }, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] });
     });
   });
 
@@ -484,6 +496,8 @@ describe('save store', () => {
       if (blob.state.honesty) delete blob.state.honesty.diverted;
       delete blob.state.session.diverted;
       delete blob.state.session.conquered;
+      delete blob.state.session.unsealed;
+      delete blob.state.unsealed;
       if (blob.state.report) delete blob.state.report.conquest;
       const cells: Record<string, unknown> = {};
       for (const c of cellsWithin(5)) {
@@ -509,6 +523,7 @@ describe('save store', () => {
       expect(loaded.hive.cells).toEqual(generateHive(FIRST_SEED, 0).cells);
       expect(loaded.absorbed).toEqual({});
       expect(loaded.hive.conquered).toEqual([]);
+      expect(loaded.unsealed).toEqual([]);
     });
 
     it('caught mid-flow with an honesty report owed loads with its trust accounting kept, holding no diversion', () => {

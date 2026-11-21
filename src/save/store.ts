@@ -180,7 +180,7 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
   // resistance and locks. A v12 hive was the fixed opening ring, so it is
   // laid out again from the first seed, before any swarm, and its contents
   // carried over: before v13 only the opening cells, which stay open, could
-  // be occupied. Nothing had been absorbed or conquered yet, nor any
+  // be occupied. Nothing had been absorbed, conquered or unsealed yet, nor any
   // diversion held in provisional time or an owed honesty report, so the
   // session has diverted nothing and a session report shown has no conquest.
   12: (blob) => {
@@ -197,9 +197,10 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
         seed: FIRST_SEED,
         swarms: 0,
         absorbed: {},
+        unsealed: [],
         hive: { ...generated, contents },
         session: isPlain(session)
-          ? { ...session, provisional: undiverted(session.provisional), diverted: encode(ZERO), conquered: [] }
+          ? { ...session, provisional: undiverted(session.provisional), diverted: encode(ZERO), conquered: [], unsealed: [] }
           : session,
         honesty: undiverted(honesty),
         report: isPlain(report) && report.kind === 'session' ? { ...report, conquest: null } : report,

@@ -2,8 +2,8 @@ import { releaseCapture } from './drag';
 import { allowedPlanets, PLANET_SYMBOL, placedCount, planetAllowance, VARIETIES, type GameState, type Variety } from '../engine/engine';
 
 export interface AllowanceReadoutProps {
-  /** The hive and planet time, from which the allowance is derived. */
-  state: Pick<GameState, 'hive' | 'planetTime'>;
+  /** The hive, unsealed planets and planet time, from which the allowance is derived. */
+  state: Pick<GameState, 'hive' | 'planetTime' | 'unsealed'>;
   /** The variety picked from the allowance, shown inset, or null. */
   picked: Variety | null;
   onPick: (variety: Variety) => void;

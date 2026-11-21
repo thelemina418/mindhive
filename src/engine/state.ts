@@ -36,6 +36,11 @@ export interface GameState {
    * conquest.
    */
   readonly absorbed: Readonly<Record<CellKey, Num>>;
+  /**
+   * The planets whose sanctums have been conquered, in the order unsealed.
+   * Permanent: never reset, across swarms included.
+   */
+  readonly unsealed: readonly Planet[];
   readonly session: Session;
   /**
    * Credited time in seconds: trusted time plus provisional time the player
@@ -147,12 +152,13 @@ export interface SessionReport extends SessionEntry {
 
 /**
  * A session's conquest: `gained`, the share of the remaining target's
- * resistance it absorbed (0 to 1; 0 with no target left), and the cells it
- * `conquered`, in order.
+ * resistance it absorbed (0 to 1; 0 with no target left), the cells it
+ * `conquered`, in order, and the planets those conquests `unsealed`.
  */
 export interface SessionConquest {
   readonly gained: number;
   readonly conquered: readonly CellKey[];
+  readonly unsealed: readonly Planet[];
 }
 
 /** A real-world practice: only a name and its attuned planet. */
@@ -200,7 +206,7 @@ export const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO, tide: ZERO, planets
  * for the honesty report) and whether it is paused (a paused session passes no
  * time: nothing credited or made, and the countdown frozen). It also counts the
  * qi its trusted time diverted into the target since the last conquest, and
- * the cells it conquered.
+ * the cells it conquered and the planets those unsealed.
  */
 export interface Session {
   readonly mode: Mode;
@@ -216,6 +222,8 @@ export interface Session {
   readonly diverted: Num;
   /** Cells conquered in this session, in order. */
   readonly conquered: readonly CellKey[];
+  /** Planets whose sanctums this session conquered, in order. */
+  readonly unsealed: readonly Planet[];
 }
 
 export const session = (mode: Mode, since: number | null, habit: string | null = null, minutes: number | null = null): Session => ({
@@ -229,6 +237,7 @@ export const session = (mode: Mode, since: number | null, habit: string | null =
   paused: false,
   diverted: ZERO,
   conquered: [],
+  unsealed: [],
 });
 
 /**
