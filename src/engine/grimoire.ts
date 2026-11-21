@@ -15,9 +15,12 @@ export type Concept =
   | 'Heart'
   | 'Qliphoth'
   | 'Element lock'
+  | 'Sanctum'
   | 'Conquest'
   | 'Sun'
   | 'Moon'
+  | 'Mercury'
+  | 'Venus'
   | 'Route'
   | 'Tint'
   | 'Paths'
@@ -26,7 +29,7 @@ export type Concept =
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Conquest', 'Sun', 'Moon', 'Route', 'Tint', 'Paths', 'Tide', 'Breather'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Route', 'Tint', 'Paths', 'Tide', 'Breather'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
@@ -75,10 +78,16 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   // A locked qliphah within the arc's radius: on the map, so on the first screen of every first hive.
   'Element lock': (s) =>
     Object.entries(s.hive.cells).some(([k, c]) => c.kind === 'sealed' && c.lock !== null && ring(hexOf(k)) <= s.hive.maxRadius),
+  // A sanctum within the arc's radius: both ☿ and ♀ lie in ring 2, so every first hive opens with it.
+  Sanctum: (s) =>
+    Object.entries(s.hive.cells).some(([k, c]) => c.kind === 'sealed' && c.sanctum !== null && ring(hexOf(k)) <= s.hive.maxRadius),
   // The first target set; appeared only grows, so clearing it keeps the entry.
   Conquest: (s) => s.hive.target !== null,
   Sun: (s) => placed(s, 'Sun'),
   Moon: (s) => placed(s, 'Moon'),
+  // A sanctum's planet, once unsealed.
+  Mercury: (s) => s.unsealed.includes('Mercury'),
+  Venus: (s) => s.unsealed.includes('Venus'),
   // A source whose qi reaches the Heart; the layout's flow rates are cached per hive.
   Route: (s) => hiveRates(s).routes.some((r) => r.cells !== null),
   // Qi arriving at the Heart with a tint: the last entry of a route's tints.

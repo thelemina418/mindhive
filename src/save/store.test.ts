@@ -16,7 +16,7 @@ function fakeStorage(seed: Record<string, string> = {}): SaveStorage & { data: M
 }
 
 /** The Grimoire an old save holding Tide loads with: recomputed, so Tide (and the first hive's locks) have appeared. */
-const TIDE_SHOWN = { appeared: ['Heart', 'Qliphoth', 'Element lock', 'Tide'], seen: [] } as GameState['grimoire'];
+const TIDE_SHOWN = { appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Tide'], seen: [] } as GameState['grimoire'];
 
 const played: GameState = {
   ...initialState(),
@@ -433,9 +433,9 @@ describe('save store', () => {
       return JSON.stringify({ ...blob, version: 10 });
     };
 
-    it('loads a fresh game with Heart, Qliphoth and Element lock appeared and nothing seen', () => {
+    it('loads a fresh game with Heart, Qliphoth, Element lock and Sanctum appeared and nothing seen', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v10(initialState()) })).load()!;
-      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth', 'Element lock'], seen: [] });
+      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum'], seen: [] });
     });
 
     it('recomputes its appeared set from the same predicates as play', () => {
@@ -448,7 +448,7 @@ describe('save store', () => {
         history: [{ kind: 'breather', at: 4_000, seconds: 600, honey: D(5100), released: D(0) }],
       };
       const loaded = createSaveStore(fakeStorage({ [KEY]: v10(routed) })).load()!;
-      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sun', 'Route', 'Breather', 'Sun 3'], seen: [] });
+      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Sun', 'Route', 'Breather', 'Sun 3'], seen: [] });
     });
   });
 

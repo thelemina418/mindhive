@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, allowedPlanets, apply, disclosure, goal, initialState, planetAllowance, readyToTend, keyOf, unsealedPlanets, type Action, type GameState, type Hex, type Planet } from './engine';
+import { advance, allowedPlanets, apply, disclosure, goal, grimoireEntries, initialState, reveal, planetAllowance, readyToTend, keyOf, unsealedPlanets, type Action, type GameState, type Hex, type Planet } from './engine';
 import { D } from './num';
 import { startFlow } from './flow.test-helper';
 
@@ -167,5 +167,40 @@ describe('the Goal', () => {
     const at = shell.hive.cells[keyOf(cell)]!;
     const moved = { ...shell, hive: { ...shell.hive, cells: { ...shell.hive.cells, [keyOf(cell)]: { kind: 'open' as const }, '0,-1': at } } };
     expect(goal(moved)).toBe('Unseal ☿');
+  });
+});
+
+describe('disclosure', () => {
+  it('adds the planet panel once a planet is unsealed', () => {
+    expect(disclosure(besideSanctum('Mercury'))).not.toContain('planets');
+    expect(disclosure(conquerSanctum('Mercury'))).toContain('planets');
+  });
+});
+
+describe('the Grimoire', () => {
+  const appeared = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
+
+  it('has Sanctum appeared from the first screen, since the first hive maps both sanctums', () => {
+    expect(appeared(initialState())).toEqual(['Heart', 'Qliphoth', 'Element lock', 'Sanctum']);
+  });
+
+  it('holds Sanctum back while no sanctum lies within the map', () => {
+    const s = initialState();
+    const cells = Object.fromEntries(
+      Object.entries(s.hive.cells).map(([k, c]) => [k, c.kind === 'sealed' ? { ...c, sanctum: null } : c]),
+    );
+    const none = reveal({ ...s, hive: { ...s.hive, cells }, grimoire: { appeared: ['Heart', 'Qliphoth'], seen: [] } });
+    expect(appeared(none)).not.toContain('Sanctum');
+  });
+
+  it('adds ☿ Mercury on unsealing ☿, and ♀ Venus on unsealing ♀, after ☽ Moon', () => {
+    expect(appeared(besideSanctum('Mercury'))).not.toContain('Mercury');
+    const mercury = conquerSanctum('Mercury');
+    expect(appeared(mercury)).toContain('Mercury');
+    expect(appeared(mercury)).not.toContain('Venus');
+    const both = conquerSanctum('Venus', mercury);
+    const list = appeared(both);
+    expect(list.indexOf('Mercury')).toBeGreaterThan(list.indexOf('Moon'));
+    expect(list.indexOf('Venus')).toBe(list.indexOf('Mercury') + 1);
   });
 });
