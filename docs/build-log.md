@@ -57,6 +57,16 @@ The flag is expected: chunk 01 has no progression to reach.
 - The pick is a signal owned by `main.tsx` and passed to `App` as `picked` (like `stale`), so `App` stays hook-free and its tests can call it as a function. It is never saved.
 - A picked-up glyph is drawn with an inner hex outline (inset); a picked allowance readout is pressed in with a gold inset border. Available cells get a heavier outline. A placed glyph shows its symbol with its variety name beneath, and the cell's `aria-label` is the variety name.
 
+**Built (#16, drag to place)**: the player can drag a glyph from an allowance readout or a placed cell onto a free open cell, with pointer events. A drop dispatches the same stamped `place` or `move` as click-to-pick. While dragging, the glyph is shown picked up and the cells it can go to are shown available. Outside tending nothing drags.
+
+**Improvised**:
+- **The drag is its own signal, `drag`**, owned by `main.tsx` beside `picked` and passed to `App`, so `App` stays hook-free. It is set on pointerdown and cleared by any pointerup or pointercancel (on `main`, and on `document` for releases elsewhere). It is never saved.
+- **A drop is a pointerup over a cell.** The UI checks `isFree` before dispatching, so a drop on the Heart, a qliphah, an occupied cell, an unmapped cell or off the hive dispatches nothing. Dropping onto an allowance readout does nothing; returning a glyph is still click-only.
+- **Drag and click coexist without a movement threshold.** A press and release on the same element is a click: the release over the glyph's own cell is refused (occupied), the release on a readout has no drop handler, and the click that follows runs the click-to-pick rules unchanged. A drop elsewhere lands the browser's click on a common ancestor, which has no handler. A successful drop also clears any click pick.
+- **Touch is best-effort**: touch pointers are implicitly captured by the pressed element, so pointerdown releases the capture (`src/ui/drag.ts`) and the release lands on whatever is under the finger. The hive SVG and the readouts are `touch-action: none` and `user-select: none`; the cost is that a swipe starting on the hive at phone width does not scroll the page.
+- No ghost glyph follows the pointer; the inset on the source and the available outlines are the drag feedback.
+- The tests use the `App` tree as the seam, firing its `onPointerDown`/`onPointerUp` props like the click tests fire `onClick`.
+
 **Built (#12, Luna: tint and Tide)**: the `Qi` packet carries `tint` (an `Element`, or null while raw) and `fixed` (qi/s fixed into Tide so far). Luna's `step` tints Water and, in flow, fixes `TUNING.salt` (30%) of the passing rate into Tide. Arriving qi becomes honey at rate × (1 + `TUNING.zodiac[tint]`), raw at ×1; every zodiac multiplier is 0 until spec 05. `hiveRates` reports Tide/s; `advance` adds Tide/s × seconds to the Tide store in flow. Hidden flow holds Tide beside honey in `Away.tide`; Working releases both, Not working drops both. Saves are version 4.
 
 **Improvised**:

@@ -1,3 +1,4 @@
+import { releaseCapture } from './drag';
 import {
   cellsWithin,
   HIVE_RADIUS,
@@ -70,9 +71,11 @@ interface CellProps {
   picked: boolean;
   available: boolean;
   onClick: () => void;
+  onDragStart: () => void;
+  onDrop: () => void;
 }
 
-function Cell({ hive, cell, picked, available, onClick }: CellProps) {
+function Cell({ hive, cell, picked, available, onClick, onDragStart, onDrop }: CellProps) {
   const k = keyOf(cell);
   const state = hive.cells[k]!;
   const drawn: Drawn = ring(cell) > hive.maxRadius ? 'unmapped' : state.kind;
@@ -86,6 +89,11 @@ function Cell({ hive, cell, picked, available, onClick }: CellProps) {
       data-available={available}
       aria-label={content?.kind === 'glyph' ? content.variety : LABEL[drawn]}
       onClick={onClick}
+      onPointerDown={(e) => {
+        releaseCapture(e);
+        if (content?.kind === 'glyph') onDragStart();
+      }}
+      onPointerUp={onDrop}
     >
       <polygon class="outline" points={corners(x, y, SIZE * 0.94)} />
       {picked && <polygon class="inset" points={corners(x, y, SIZE * 0.78)} />}
@@ -117,9 +125,13 @@ export interface HiveMapProps {
   /** Whether a picked glyph could go to `cell`; such cells get a clear outline. */
   available: (cell: Hex) => boolean;
   onCell: (cell: Hex) => void;
+  /** Pressing on a placed glyph starts a drag of it. */
+  onDragStart: (cell: Hex) => void;
+  /** A drag was released over `cell`. */
+  onDrop: (cell: Hex) => void;
 }
 
-export function HiveMap({ hive, picked, available, onCell }: HiveMapProps) {
+export function HiveMap({ hive, picked, available, onCell, onDragStart, onDrop }: HiveMapProps) {
   const pickedKey = picked && keyOf(picked);
   return (
     <svg class="hive-map" viewBox={VIEW} role="img" aria-label="Hive">
@@ -131,6 +143,8 @@ export function HiveMap({ hive, picked, available, onCell }: HiveMapProps) {
           picked={keyOf(c) === pickedKey}
           available={available(c)}
           onClick={() => onCell(c)}
+          onDragStart={() => onDragStart(c)}
+          onDrop={() => onDrop(c)}
         />
       ))}
     </svg>

@@ -50,6 +50,9 @@ body {
   width: 100%;
   max-width: 36rem;
   margin: 1rem 0;
+  /* Glyphs are dragged with pointer events: no panning or text selection under a drag. */
+  touch-action: none;
+  user-select: none;
 }
 
 .cell .outline {
@@ -138,6 +141,8 @@ body {
   border: 1px solid transparent;
   padding: 0.2rem 0.5rem;
   cursor: pointer;
+  touch-action: none;
+  user-select: none;
 }
 
 /* A glyph picked up from the allowance: pressed in. */
