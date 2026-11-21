@@ -21,7 +21,7 @@ export interface SaveBlob {
 }
 
 export const SAVE_KEY = 'mindhive.save';
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 const NUM_TAG = '$num';
 
@@ -84,6 +84,12 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
         ? encode(freshSession('tending', savedAt))
         : { ...session, habit: null, minutes: null };
     return { ...blob, version: 5, state: { ...blob.state, session: migrated, habits: [], habitCount: 0, lastHabit: null } };
+  },
+  // v6: a flow session records whether it is paused. No v5 session was.
+  5: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 6 };
+    const { session } = blob.state;
+    return { ...blob, version: 6, state: { ...blob.state, session: isPlain(session) ? { ...session, paused: false } : session } };
   },
 };
 

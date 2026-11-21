@@ -1,0 +1,138 @@
+import { describe, expect, it } from 'vitest';
+import { advanceTo, apply, initialState, readyToTend, remainingSeconds, type GameState } from './engine';
+import { eq } from './num';
+import { startFlow } from './flow.test-helper';
+
+/** The opening hive with Sol on A, next to the Heart: 2 honey/s. */
+const hived = (): GameState => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+
+/** A session of `minutes` begun at 0, with the clock started at 0. */
+const flowing = (minutes = 25) => advanceTo(startFlow(hived(), 0, minutes), 0);
+
+const MIN = 60_000;
+
+describe('the countdown', () => {
+  it('is the planned length while nothing has passed', () => {
+    expect(remainingSeconds(flowing())).toBe(1500);
+    expect(remainingSeconds(flowing(50))).toBe(3000);
+  });
+
+  it('runs down with trusted time', () => {
+    expect(remainingSeconds(advanceTo(flowing(), 6 * MIN))).toBe(1140);
+  });
+
+  it('runs down with provisional time too', () => {
+    let s = advanceTo(flowing(), 5 * MIN);
+    s = apply(s, { type: 'hide', at: 5 * MIN });
+    s = advanceTo(s, 15 * MIN);
+    expect(remainingSeconds(s)).toBe(600);
+  });
+
+  it('is zero outside flow', () => {
+    expect(remainingSeconds(initialState())).toBe(0);
+  });
+});
+
+describe('auto-end', () => {
+  it('ends a 25-minute session by itself after exactly 25 credited minutes in one advanceTo', () => {
+    const s = advanceTo(flowing(), 40 * MIN);
+    expect(s.session).toMatchObject({ mode: 'tending', since: 25 * MIN });
+    expect(s.credited).toBe(1500);
+    expect(eq(s.honey, 3000)).toBe(true);
+    expect(s.clock).toBe(40 * MIN);
+  });
+
+  it('gives the same result for many advanceTo calls as for one', () => {
+    const once = advanceTo(flowing(), 40 * MIN);
+    let many = flowing();
+    for (let at = 7_000; at <= 40 * MIN; at += 7_000) many = advanceTo(many, at);
+    many = advanceTo(many, 40 * MIN);
+    expect(many.session).toEqual(once.session);
+    expect(many.credited).toBe(1500);
+    expect(eq(many.honey, once.honey)).toBe(true);
+  });
+
+  it('ends at the planned end when a gap lands on it exactly', () => {
+    const s = advanceTo(flowing(), 25 * MIN);
+    expect(s.session).toMatchObject({ mode: 'tending', since: 25 * MIN });
+    expect(s.credited).toBe(1500);
+  });
+
+  it('owes honesty for no more than the planned length after a hidden or closed tab', () => {
+    let s = advanceTo(flowing(), 5 * MIN);
+    s = apply(s, { type: 'hide', at: 5 * MIN });
+    s = advanceTo(s, 8 * 60 * MIN);
+    expect(s.session.mode).toBe('tending');
+    expect(s.credited).toBe(300);
+    expect(s.honesty?.awaySeconds).toBe(1200);
+    expect(eq(s.honesty!.held, 2400)).toBe(true);
+  });
+
+  it('End still ends the session early', () => {
+    const s = apply(advanceTo(flowing(), 10 * MIN), { type: 'endFlow', at: 10 * MIN });
+    expect(s.session).toMatchObject({ mode: 'tending', since: 10 * MIN });
+    expect(s.credited).toBe(600);
+  });
+});
+
+describe('readyToTend', () => {
+  it('counts the opening allowance, ☉ 1 and ☽ 1, as 2 while nothing is placed', () => {
+    expect(readyToTend(initialState())).toBe(2);
+  });
+
+  it('counts only the glyphs still unplaced', () => {
+    expect(readyToTend(hived())).toBe(1);
+    expect(readyToTend(apply(hived(), { type: 'place', variety: 'Luna', cell: { q: 2, r: 0 }, at: 0 }))).toBe(0);
+  });
+});
+
+describe('pause and resume', () => {
+  /** 5 minutes of flow, then paused at 5 minutes. */
+  const paused = () => apply(advanceTo(flowing(), 5 * MIN), { type: 'pause', at: 5 * MIN });
+
+  it('credits nothing, produces nothing and freezes the countdown while paused', () => {
+    const before = paused();
+    const s = advanceTo(before, 65 * MIN);
+    expect(s.credited).toBe(300);
+    expect(eq(s.honey, before.honey)).toBe(true);
+    expect(remainingSeconds(s)).toBe(1200);
+    expect(s.session.mode).toBe('flow');
+  });
+
+  it('builds no provisional time while paused and hidden', () => {
+    let s = apply(paused(), { type: 'hide', at: 5 * MIN });
+    s = advanceTo(s, 65 * MIN);
+    expect(s.session.provisional.awaySeconds).toBe(0);
+    expect(apply(s, { type: 'endFlow', at: 65 * MIN }).honesty).toBeNull();
+  });
+
+  it('runs on from where it stopped after resume', () => {
+    let s = advanceTo(paused(), 65 * MIN);
+    s = apply(s, { type: 'resume', at: 65 * MIN });
+    s = advanceTo(s, 70 * MIN);
+    expect(s.credited).toBe(600);
+    expect(remainingSeconds(s)).toBe(900);
+    s = advanceTo(s, 200 * MIN);
+    expect(s.session).toMatchObject({ mode: 'tending', since: 85 * MIN });
+    expect(s.credited).toBe(1500);
+  });
+
+  it('records whether the session is paused', () => {
+    expect(flowing().session.paused).toBe(false);
+    expect(paused().session.paused).toBe(true);
+    expect(apply(paused(), { type: 'resume', at: 5 * MIN }).session.paused).toBe(false);
+    expect(apply(paused(), { type: 'endFlow', at: 5 * MIN }).session.paused).toBe(false);
+  });
+
+  it('changes nothing outside flow, or when already paused or running', () => {
+    const tending = initialState();
+    expect(apply(tending, { type: 'pause', at: 0 })).toBe(tending);
+    expect(apply(tending, { type: 'resume', at: 0 })).toBe(tending);
+    const breather: GameState = { ...tending, session: { ...tending.session, mode: 'breather' } };
+    expect(apply(breather, { type: 'pause', at: 0 })).toBe(breather);
+    const p = paused();
+    expect(apply(p, { type: 'pause', at: 5 * MIN })).toBe(p);
+    const running = flowing();
+    expect(apply(running, { type: 'resume', at: 0 })).toBe(running);
+  });
+});

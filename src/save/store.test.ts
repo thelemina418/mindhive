@@ -24,7 +24,7 @@ const played: GameState = {
   ],
   habitCount: 3,
   lastHabit: 'h3',
-  session: { mode: 'flow', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, provisional: { awaySeconds: 0, held: D(0), tide: D(0) } },
+  session: { mode: 'flow', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, provisional: { awaySeconds: 0, held: D(0), tide: D(0) }, paused: false },
   clock: 1_700_000_600_000,
 };
 
@@ -116,7 +116,7 @@ describe('save store', () => {
     expect(createSaveStore(fakeStorage({ [KEY]: v1 })).load()).toEqual({
       ...initialState(),
       honey: D(10),
-      session: { mode: 'tending', since: 5_000, habit: null, minutes: null, trusted: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0) } },
+      session: { mode: 'tending', since: 5_000, habit: null, minutes: null, trusted: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0) }, paused: false },
       credited: 2,
       visible: false,
       clock: 5_000,
@@ -161,7 +161,7 @@ describe('save store', () => {
       ...initialState(),
       honey: D(5000),
       credited: 3600,
-      session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0) } },
+      session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0) }, paused: false },
       clock: 9_000,
     });
   });
@@ -187,7 +187,7 @@ describe('save store', () => {
       honey: D(5000),
       tide: D(40),
       // Mid-flow with no habit: ended at its save time (see the version-4 tests).
-      session: { mode: 'tending', since: 9_000, habit: null, minutes: null, trusted: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0) } },
+      session: { mode: 'tending', since: 9_000, habit: null, minutes: null, trusted: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0) }, paused: false },
       credited: 3600,
       visible: false,
       honesty: { awaySeconds: 120, held: D(240), tide: D(0) },
@@ -226,7 +226,7 @@ describe('save store', () => {
       const tending = { mode: 'tending', since: 8_000, trusted: 0, provisional: none };
       expect(createSaveStore(fakeStorage({ [KEY]: v4(tending) })).load()).toEqual({
         ...kept,
-        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0) } },
+        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0) }, paused: false },
       });
     });
 
@@ -240,11 +240,18 @@ describe('save store', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v4(flowing) })).load()!;
       expect(loaded).toEqual({
         ...kept,
-        session: { mode: 'tending', since: 9_500, habit: null, minutes: null, trusted: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0) } },
+        session: { mode: 'tending', since: 9_500, habit: null, minutes: null, trusted: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0) }, paused: false },
       });
       // Time passing after the load credits nothing: the session is over.
       expect(advanceTo(loaded, 3_600_000)).toEqual({ ...loaded, clock: 3_600_000 });
     });
+  });
+
+  it('loads a version-5 save as not paused, mid-flow included', () => {
+    const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(played));
+    delete blob.state.session.paused;
+    const loaded = createSaveStore(fakeStorage({ [KEY]: JSON.stringify({ ...blob, version: 5 }) })).load();
+    expect(loaded).toEqual(played);
   });
 
   it('writes one versioned blob: version, revision, savedAt, state', () => {
@@ -253,7 +260,7 @@ describe('save store', () => {
     store.save(played);
     store.save(played);
     const blob = JSON.parse(storage.data.get(KEY)!);
-    expect(blob).toMatchObject({ version: 5, revision: 2, savedAt: 42 });
+    expect(blob).toMatchObject({ version: 6, revision: 2, savedAt: 42 });
     expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
   });
 

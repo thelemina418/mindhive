@@ -1,6 +1,6 @@
 import { add, mul, ZERO, type Num } from './num';
 import { openingHive, type Hex, type Hive, type Planet, type Variety } from './hive';
-import { move, place, remove, swap } from './placement';
+import { move, place, remaining, remove, swap } from './placement';
 import { TUNING } from './catalogue';
 import { hiveRates } from './routing';
 
@@ -103,8 +103,9 @@ function owe(owed: Away | null, more: Away): Away | null {
 /**
  * What the player is doing now, and since when (wall-clock ms). A flow session
  * records its habit and planned length in minutes (null outside flow), its
- * trusted seconds (already credited) and its provisional seconds (hidden, held
- * for the honesty report).
+ * trusted seconds (already credited), its provisional seconds (hidden, held
+ * for the honesty report) and whether it is paused (a paused session passes no
+ * time: nothing credited or made, and the countdown frozen).
  */
 export interface Session {
   readonly mode: Mode;
@@ -113,6 +114,7 @@ export interface Session {
   readonly minutes: number | null;
   readonly trusted: number;
   readonly provisional: Away;
+  readonly paused: boolean;
 }
 
 export const session = (mode: Mode, since: number | null, habit: string | null = null, minutes: number | null = null): Session => ({
@@ -122,7 +124,27 @@ export const session = (mode: Mode, since: number | null, habit: string | null =
   minutes,
   trusted: 0,
   provisional: NONE_AWAY,
+  paused: false,
 });
+
+/**
+ * The flow countdown, in seconds: the planned length less the session's trusted
+ * and provisional time, never below zero. Zero outside flow.
+ */
+export function remainingSeconds(state: GameState): number {
+  const s = state.session;
+  if (s.mode !== 'flow' || s.minutes === null) return 0;
+  return Math.max(0, s.minutes * 60 - s.trusted - s.provisional.awaySeconds);
+}
+
+/**
+ * The flow screen's `Ready to tend · N`: what the next tending could do. For
+ * now the unplaced glyph allowance; affordable zodiac levels join it in spec 05.
+ */
+export function readyToTend(state: GameState): number {
+  const planets = Object.keys(state.hive.allowance.planets) as Planet[];
+  return planets.reduce((n, planet) => n + Math.max(0, remaining(state.hive, planet)), 0);
+}
 
 /** The preset flow lengths, in minutes. */
 export const FLOW_LENGTHS = [25, 50, 90] as const;
@@ -142,6 +164,8 @@ export const isFlowLength = (minutes: number): boolean =>
 export type Action =
   | { readonly type: 'beginFlow'; readonly habit: string; readonly minutes: number; readonly at: number }
   | { readonly type: 'endFlow'; readonly at: number }
+  | { readonly type: 'pause'; readonly at: number }
+  | { readonly type: 'resume'; readonly at: number }
   | { readonly type: 'createHabit'; readonly name: string; readonly planet: Planet; readonly at: number }
   | { readonly type: 'reattune'; readonly habit: string; readonly planet: Planet; readonly at: number }
   | { readonly type: 'hide'; readonly at: number }
@@ -181,6 +205,13 @@ export function apply(state: GameState, action: Action): GameState {
         session: session('tending', action.at),
         honesty: owe(state.honesty, state.session.provisional),
       };
+    case 'pause':
+    case 'resume': {
+      // Only flow pauses, and only a running session pauses (a paused one resumes).
+      const s = state.session;
+      if (s.mode !== 'flow' || s.paused === (action.type === 'pause')) return state;
+      return { ...state, session: { ...s, paused: action.type === 'pause' } };
+    }
     case 'createHabit': {
       const name = action.name.trim();
       if (!name || !isUnsealed(state, action.planet)) return state;
@@ -263,11 +294,22 @@ export function advance(state: GameState, seconds: number, mode: Mode): GameStat
 /**
  * Brings the state up to wall-clock `now` (ms): the gap since `clock` passes
  * through `advance` in the session's mode, classified by the presence at the
- * start of the gap (visible is trusted, hidden flow is provisional). With no
- * clock yet it only starts one; it never runs the clock backwards.
+ * start of the gap (visible is trusted, hidden flow is provisional). A flow
+ * gap that reaches the planned end is split there: flow up to that instant,
+ * the session ended at it (as `endFlow` does), then tending for the rest, so
+ * one big gap gives the same result as many small ones. A paused session
+ * passes no time at all. With no clock yet it
+ * only starts one; it never runs the clock backwards.
  */
 export function advanceTo(state: GameState, now: number): GameState {
-  if (state.clock !== null && !(now > state.clock)) return state;
-  const passed = state.clock === null ? state : advance(state, (now - state.clock) / 1000, state.session.mode);
-  return { ...passed, clock: now };
+  if (state.clock === null) return { ...state, clock: now };
+  if (!(now > state.clock)) return state;
+  const seconds = (now - state.clock) / 1000;
+  // A paused flow session passes time as tending does: it makes nothing.
+  const mode = state.session.paused ? 'tending' : state.session.mode;
+  if (mode !== 'flow') return { ...advance(state, seconds, mode), clock: now };
+  const left = remainingSeconds(state);
+  if (seconds < left) return { ...advance(state, seconds, 'flow'), clock: now };
+  const ended = apply(advance(state, left, 'flow'), { type: 'endFlow', at: state.clock + left * 1000 });
+  return { ...ended, clock: now };
 }
