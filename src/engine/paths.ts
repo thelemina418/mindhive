@@ -2,7 +2,7 @@
  * Paths on the Tree of Life (02-hive.md, Routing and rates, step 5): which are
  * active in a layout, and how strongly. Pure; the router calls it once per hive.
  */
-import { HEART, hexOf, keyOf, neighbours, type CellKey, type Hex, type Hive } from './hive';
+import { HEART, hexOf, keyOf, reachable, type CellKey, type Hex, type Hive } from './hive';
 import { PATHS, TUNING, type PathName } from './catalogue';
 
 export interface ActivePath {
@@ -19,20 +19,13 @@ export interface ActivePath {
  */
 export function components(hive: Hive): CellKey[][] {
   const heart = keyOf(HEART);
+  const joins = (c: Hex) => keyOf(c) !== heart && !!hive.contents[keyOf(c)];
   const seen = new Set<CellKey>();
   const out: CellKey[][] = [];
   for (const start of Object.keys(hive.contents)) {
     if (seen.has(start)) continue;
-    seen.add(start);
-    const group = [start];
-    for (let i = 0; i < group.length; i++) {
-      for (const n of neighbours(hexOf(group[i]!))) {
-        const k = keyOf(n);
-        if (k === heart || seen.has(k) || !hive.contents[k]) continue;
-        seen.add(k);
-        group.push(k);
-      }
-    }
+    const group = reachable(hexOf(start), joins).map(keyOf);
+    for (const k of group) seen.add(k);
     out.push(group);
   }
   return out;

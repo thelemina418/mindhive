@@ -4,15 +4,13 @@ import {
   CATALOGUE,
   cellsWithin,
   HEART,
-  hexOf,
   HIVE_RADIUS,
   isFree,
   keyOf,
-  neighbours,
   remaining,
   ring,
+  shortestChain,
   VARIETIES,
-  type CellKey,
   type GameState,
   type Hex,
   type Planet,
@@ -54,27 +52,9 @@ const isSource = (v: Variety): boolean => CATALOGUE[v].emits !== undefined;
  * when no such chain exists.
  */
 function cellsBetween(state: GameState, from: Hex): Hex[] | null {
-  const heart = keyOf(HEART);
   const passable = (c: Hex) => !!state.hive.contents[keyOf(c)] || isFree(state.hive, c);
-  const parent = new Map<CellKey, CellKey | null>([[keyOf(from), null]]);
-  const queue: CellKey[] = [keyOf(from)];
-  for (let i = 0; i < queue.length; i++) {
-    const here = queue[i]!;
-    for (const n of neighbours(hexOf(here))) {
-      const k = keyOf(n);
-      if (parent.has(k)) continue;
-      if (k === heart) {
-        const between: Hex[] = [];
-        // Walked back from the Heart's neighbour, so nearest the Heart first.
-        for (let at = here; at !== keyOf(from); at = parent.get(at)!) between.push(hexOf(at));
-        return between;
-      }
-      if (!passable(n)) continue;
-      parent.set(k, here);
-      queue.push(k);
-    }
-  }
-  return null;
+  // Strictly between, nearest the Heart first.
+  return shortestChain(from, HEART, passable)?.slice(1, -1).reverse() ?? null;
 }
 
 /**

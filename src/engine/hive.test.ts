@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cellsWithin, HEART, initialState, keyOf, neighbours, ring } from './engine';
+import { cellsWithin, HEART, initialState, keyOf, neighbours, reachable, ring, shortestChain, type Hex } from './engine';
 import { eq } from './num';
 
 /** The opening hive's cells grouped by state, read through the public shapes. */
@@ -89,5 +89,32 @@ describe('hex geometry', () => {
 
   it('counts 1, 7, 19, 37, 61, 91 cells within radius 0 to 5', () => {
     expect([0, 1, 2, 3, 4, 5].map((r) => cellsWithin(r).length)).toEqual([1, 7, 19, 37, 61, 91]);
+  });
+});
+
+describe('searching the hive', () => {
+  const allowed = (...cells: Hex[]) => {
+    const keys = new Set(cells.map(keyOf));
+    return (c: Hex) => keys.has(keyOf(c));
+  };
+
+  it('finds the shortest chain to a cell through passable cells, both ends included', () => {
+    // From (2,0) to the Heart, through (1,0); the Heart itself need not pass.
+    expect(shortestChain({ q: 2, r: 0 }, HEART, allowed({ q: 1, r: 0 }))).toEqual([{ q: 2, r: 0 }, { q: 1, r: 0 }, HEART]);
+  });
+
+  it('breaks ties between equal chains by the direction order E, NE, NW, W, SW, SE', () => {
+    // From (1,1), (1,0) is NW of it and (0,1) is W of it; both lie next to the Heart.
+    const from = { q: 1, r: 1 };
+    expect(shortestChain(from, HEART, allowed({ q: 1, r: 0 }, { q: 0, r: 1 }))).toEqual([from, { q: 1, r: 0 }, HEART]);
+  });
+
+  it('finds no chain when the passable cells do not reach', () => {
+    expect(shortestChain({ q: 2, r: 0 }, HEART, allowed())).toBeNull();
+  });
+
+  it('lists every cell reachable through passable cells, the start first, in the order met', () => {
+    const row = [{ q: 1, r: 0 }, { q: 2, r: 0 }, { q: 3, r: 0 }];
+    expect(reachable({ q: 2, r: 0 }, allowed(...row))).toEqual([{ q: 2, r: 0 }, { q: 3, r: 0 }, { q: 1, r: 0 }]);
   });
 });

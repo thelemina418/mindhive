@@ -4,7 +4,7 @@
  * recomputed only when the layout changes, never per tick.
  */
 import { add, mul, sub, ZERO, type Num } from './num';
-import { HEART, hexOf, keyOf, neighbours, ring, type CellKey, type Hex, type Hive } from './hive';
+import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, type Hex, type Hive } from './hive';
 import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catalogue';
 import { activePaths, type ActivePath } from './paths';
 
@@ -48,33 +48,13 @@ export interface CellFlow {
 }
 
 /**
- * The shortest chain of occupied cells from `source` to the Heart, by BFS that
- * expands neighbours in the order E, NE, NW, W, SW, SE, so the first route
- * found among equals is always the same one. Null when there is none. The
- * `avoid` cell, if given, is treated as empty.
+ * The shortest chain of occupied cells from `source` to the Heart, ties going
+ * to the earlier direction in E, NE, NW, W, SW, SE order, so the route found
+ * among equals is always the same one. Null when there is none. The `avoid`
+ * cell, if given, is treated as empty.
  */
-function route(hive: Hive, source: Hex, avoid?: Hex): Hex[] | null {
-  const heart = keyOf(HEART);
-  const parent = new Map<CellKey, CellKey | null>([[keyOf(source), null]]);
-  if (avoid) parent.set(keyOf(avoid), null);
-  const queue: CellKey[] = [keyOf(source)];
-  for (let i = 0; i < queue.length; i++) {
-    const here = queue[i]!;
-    for (const n of neighbours(hexOf(here))) {
-      const k = keyOf(n);
-      if (parent.has(k)) continue;
-      if (k === heart) {
-        const cells = [HEART];
-        for (let at: CellKey | null = here; at !== null; at = parent.get(at)!) cells.unshift(hexOf(at));
-        return cells;
-      }
-      if (!hive.contents[k]) continue;
-      parent.set(k, here);
-      queue.push(k);
-    }
-  }
-  return null;
-}
+const route = (hive: Hive, source: Hex, avoid?: Hex): Hex[] | null =>
+  shortestChain(source, HEART, (c) => !!hive.contents[keyOf(c)] && !(avoid && keyOf(c) === keyOf(avoid)));
 
 /**
  * An adjacent Aphrodite draws a source's qi into her own route, even when the
