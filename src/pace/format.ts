@@ -15,7 +15,7 @@ export function formatReport(r: PaceReport): string[] {
   if (r.gaps.length === 0) lines.push(`No stretch over ${MAX_GAP_HOURS}h without a new milestone.`);
   for (const g of r.gaps) {
     lines.push(
-      `FLAG: ${h(g.toHours - g.fromHours)} with no new milestone (${g.from} ${h(g.fromHours)} → ${g.to} ${h(g.toHours)})`,
+      `FLAG: ${h(g.to.hours - g.from.hours)} with no new milestone (${g.from.label} ${h(g.from.hours)} → ${g.to.label} ${h(g.to.hours)})`,
     );
   }
   return lines;

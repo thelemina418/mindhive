@@ -6,7 +6,7 @@ import { initialState } from '../engine/engine';
 const report: PaceReport = {
   reached: [{ id: 'a', label: 'First flow session', target: '—', hours: 50 / 60 }],
   unreached: [{ id: 'b', label: 'First swarm', target: '8–10h' }],
-  gaps: [{ from: 'First flow session', to: 'end of run', fromHours: 50 / 60, toHours: 15 }],
+  gaps: [{ from: { label: 'First flow session', hours: 50 / 60 }, to: { label: 'end of run', hours: 15 } }],
   cycles: 15,
   endHours: 15,
   state: initialState(),

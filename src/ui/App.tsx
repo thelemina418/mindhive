@@ -11,26 +11,29 @@ export interface AppProps {
 
 export function App({ state, dispatch, now }: AppProps) {
   const s = state.value;
+  /** A click handler that sends `type` stamped with the time. */
+  const send = (type: 'beginFlow' | 'endFlow') => () => dispatch({ type, at: now() });
+  const answer = (working: boolean) => () => dispatch({ type: 'answerHonesty', working, at: now() });
   return (
     <main class="hive">
       <p class="readout">Honey · {fmt(s.honey)}</p>
       {s.honesty ? (
         <p class="honesty">
           Away {Math.max(1, Math.round(s.honesty.awaySeconds / 60))} min —{' '}
-          <button type="button" onClick={() => dispatch({ type: 'answerHonesty', working: true, at: now() })}>
+          <button type="button" onClick={answer(true)}>
             Working
           </button>
           {' · '}
-          <button type="button" onClick={() => dispatch({ type: 'answerHonesty', working: false, at: now() })}>
+          <button type="button" onClick={answer(false)}>
             Not working
           </button>
         </p>
       ) : s.session.mode === 'flow' ? (
-        <button type="button" onClick={() => dispatch({ type: 'endFlow', at: now() })}>
+        <button type="button" onClick={send('endFlow')}>
           End flow
         </button>
       ) : (
-        <button type="button" onClick={() => dispatch({ type: 'beginFlow', at: now() })}>
+        <button type="button" onClick={send('beginFlow')}>
           Begin flow
         </button>
       )}

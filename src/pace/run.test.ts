@@ -31,6 +31,6 @@ describe('runPace', () => {
   it('flags the stretch with no new milestone up to the end of the span', () => {
     const report = runPace({ hours: 5, milestones: [], strategies: [] });
     expect(report.endHours).toBe(5);
-    expect(report.gaps).toEqual([{ from: 'start', to: 'end of run', fromHours: 0, toHours: 5 }]);
+    expect(report.gaps).toEqual([{ from: { label: 'start', hours: 0 }, to: { label: 'end of run', hours: 5 } }]);
   });
 });

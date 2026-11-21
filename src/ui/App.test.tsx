@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
-import type { VNode } from 'preact';
 import { App } from './App';
+import { findButton as button } from './vnode.test-helper';
 import { D } from '../engine/num';
 import { advance, apply, initialState, type Action, type GameState } from '../engine/engine';
 
@@ -10,20 +10,6 @@ const THIN = '\u2009';
 
 const withHoney = (n: number): GameState => ({ ...initialState(), honey: D(n) });
 const noop = () => {};
-
-/** The first button in App's own output (no DOM needed), found by its label. */
-function button(tree: VNode, label: string): VNode<{ onClick: () => void }> | undefined {
-  const props = tree.props as { children?: unknown };
-  if (tree.type === 'button' && props.children === label) return tree as VNode<{ onClick: () => void }>;
-  const kids = ([] as unknown[]).concat(props.children ?? []);
-  for (const k of kids) {
-    if (k && typeof k === 'object' && 'props' in k) {
-      const hit = button(k as VNode, label);
-      if (hit) return hit;
-    }
-  }
-  return undefined;
-}
 
 describe('App', () => {
   it('shows the honey count as a readout through fmt', () => {
