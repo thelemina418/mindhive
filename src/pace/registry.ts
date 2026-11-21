@@ -2,6 +2,8 @@ import type { Milestone, Strategy } from './run';
 import {
   allowedPlanets,
   apply,
+  canTarget,
+  hiveRates,
   planetLevel,
   CATALOGUE,
   cellsWithin,
@@ -18,6 +20,7 @@ import {
   type Planet,
   type Variety,
 } from '../engine/engine';
+import { gt, ZERO, type Num } from '../engine/num';
 
 /**
  * The pace runner's registries. Each chunk adds its milestones (with targets
@@ -119,13 +122,42 @@ function placeAllAllowance(state: GameState, at: number): GameState {
 }
 
 /**
+ * Targets a qliphah when none is targeted, only through `apply`. It tries each
+ * qliphah the player may target, nearest ring first, a sanctum before an
+ * ordinary qliphah on the same ring, then the least resistance left, then
+ * `cellsWithin` order, and keeps the first whose trial diversion (in flow)
+ * is above zero. With none, nothing changes.
+ */
+function targetNearestConquerable(state: GameState, at: number): GameState {
+  if (state.hive.target) return state;
+  const left = (c: Hex): Num => {
+    const cell = state.hive.cells[keyOf(c)];
+    const resistance = cell?.kind === 'sealed' ? cell.resistance : ZERO;
+    return resistance.sub(state.absorbed[keyOf(c)] ?? ZERO);
+  };
+  const sanctum = (c: Hex) => {
+    const cell = state.hive.cells[keyOf(c)];
+    return cell?.kind === 'sealed' && cell.sanctum !== null;
+  };
+  // Array.sort is stable, so cells equal on every key keep cellsWithin order.
+  const candidates = cellsWithin(HIVE_RADIUS)
+    .filter((c) => canTarget(state, c))
+    .sort((a, b) => ring(a) - ring(b) || Number(sanctum(b)) - Number(sanctum(a)) || left(a).cmp(left(b)));
+  for (const cell of candidates) {
+    const trial = apply(state, { type: 'target', cell, at });
+    if (gt(hiveRates(trial, 'flow').diversion[keyOf(cell)] ?? ZERO, 0)) return trial;
+  }
+  return state;
+}
+
+/**
  * The baseline greedy tending strategy (spec 01). A move is a no-op until the
  * chunk that builds what it acts on (purchases, conquest).
  */
 const baselineStrategies: Strategy[] = [
   { id: 'buy-cheapest-affordable', tend: (s) => s },
   { id: 'place-all-allowance', tend: placeAllAllowance },
-  { id: 'target-nearest-conquerable-qliphah', tend: (s) => s },
+  { id: 'target-nearest-conquerable-qliphah', tend: targetNearestConquerable },
 ];
 
 export const MILESTONES: readonly Milestone[] = [...foundationMilestones, ...cadenceMilestones];

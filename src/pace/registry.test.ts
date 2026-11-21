@@ -32,3 +32,25 @@ describe('the planet-level milestones', () => {
     ]);
   });
 });
+
+const targetMove = STRATEGIES.find((s) => s.id === 'target-nearest-conquerable-qliphah')!;
+
+describe('the target-nearest-conquerable-qliphah move', () => {
+  it('targets the first ring-1 qliphah a placed glyph diverts into, on the first seed', () => {
+    // Sol on B (2,0), Luna on A (1,0). Ring 1 in cellsWithin order is
+    // (-1,0), (-1,1), (0,-1), (0,1), (1,-1): the first three border no glyph,
+    // so nothing would divert; (0,1) borders Luna on A.
+    const placed = placeAll.tend(initialState(), 0);
+    expect(targetMove.tend(placed, 0).hive.target).toEqual({ q: 0, r: 1 });
+  });
+
+  it('targets nothing when no bordering qliphah would take any qi', () => {
+    const empty = initialState();
+    expect(targetMove.tend(empty, 0)).toBe(empty);
+  });
+
+  it('leaves a target already set alone', () => {
+    const targeted = targetMove.tend(placeAll.tend(initialState(), 0), 0);
+    expect(targetMove.tend(targeted, 0)).toBe(targeted);
+  });
+});
