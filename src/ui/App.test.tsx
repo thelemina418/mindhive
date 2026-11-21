@@ -177,7 +177,7 @@ describe('App', () => {
   describe('the Goal line', () => {
     const goalLines = (s: GameState) =>
       findAll(
-        App({ state: signal(s), dispatch: noop, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null) }),
+        App({ state: signal(s), dispatch: noop, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) }),
         (n) => String(n.props.class ?? '').split(' ').includes('goal'),
       );
 
