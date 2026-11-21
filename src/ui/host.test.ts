@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createHost } from './host';
-import { initialState } from '../engine/engine';
+import { apply, initialState } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 
 describe('host', () => {
@@ -44,8 +44,51 @@ describe('host', () => {
   it('replaces the whole state, as an import does, and keeps the clock', () => {
     const host = createHost(initialState(), 0);
     host.frame(5_000);
-    host.replace({ ...initialState(), honey: D(7), session: { mode: 'flow', since: 5_000 } });
+    const imported = apply({ ...initialState(), honey: D(7), clock: 1 }, { type: 'beginFlow', at: 5_000 });
+    host.replace(imported);
     host.frame(8_000);
     expect(fmt(host.state.value.honey)).toBe('10');
+  });
+
+  describe('an import never lowers credited time', () => {
+    const credited = (seconds: number) => ({ ...initialState(), credited: seconds });
+
+    it('keeps the current credited time over a lower imported one', () => {
+      const host = createHost(credited(500), 0);
+      host.replace(credited(100));
+      expect(host.state.value.credited).toBe(500);
+    });
+
+    it('takes a higher imported credited time', () => {
+      const host = createHost(credited(100), 0);
+      host.replace(credited(900));
+      expect(host.state.value.credited).toBe(900);
+    });
+  });
+
+  describe('a tab reopened mid-flow', () => {
+    /** Plays 5 s of visible flow from 0, optionally hides at 5 s, and returns what was saved. */
+    const savedAt5s = (hidden: boolean) => {
+      const host = createHost(initialState(), 0);
+      host.dispatch({ type: 'beginFlow', at: 0 });
+      host.frame(5_000);
+      if (hidden) host.dispatch({ type: 'hide', at: 5_000 });
+      return host.state.value;
+    };
+
+    it('holds the time since a save made on hiding as provisional, for the honesty report', () => {
+      const host = createHost(savedAt5s(true), 65_000);
+      host.dispatch({ type: 'show', at: 65_000 });
+      host.dispatch({ type: 'endFlow', at: 65_000 });
+      expect(host.state.value.credited).toBe(5);
+      expect(host.state.value.honesty?.awaySeconds).toBe(60);
+    });
+
+    it('credits the time since a save made while visible as trusted', () => {
+      const host = createHost(savedAt5s(false), 65_000);
+      host.dispatch({ type: 'endFlow', at: 65_000 });
+      expect(host.state.value.credited).toBe(65);
+      expect(host.state.value.honesty).toBeNull();
+    });
   });
 });

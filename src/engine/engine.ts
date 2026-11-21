@@ -21,10 +21,14 @@ export interface GameState {
   readonly credited: number;
   /** Whether the host last reported the tab as visible. */
   readonly visible: boolean;
-  /** Hidden flow time in the current session, not yet credited, with its held production. */
-  readonly provisional: Away;
-  /** The honesty report owed for the last flow session, or null once answered. */
+  /** The honesty report owed for ended flow sessions, or null once answered. */
   readonly honesty: Away | null;
+  /**
+   * Wall-clock ms of the last clock event the state was brought up to with
+   * `advanceTo`, or null before the first. Saved with the game, so a tab
+   * reopened later reconciles the gap since then by the same trust rules.
+   */
+  readonly clock: number | null;
 }
 
 /** Provisional (hidden flow) time and the production held back with it. */
@@ -42,11 +46,19 @@ function owe(owed: Away | null, more: Away): Away | null {
   return { awaySeconds: owed.awaySeconds + more.awaySeconds, held: add(owed.held, more.held) };
 }
 
-/** What the player is doing now, and since when (wall-clock ms). */
+/**
+ * What the player is doing now, and since when (wall-clock ms). A flow session
+ * records its trusted seconds (already credited) and its provisional seconds
+ * (hidden, held for the honesty report).
+ */
 export interface Session {
   readonly mode: Mode;
   readonly since: number | null;
+  readonly trusted: number;
+  readonly provisional: Away;
 }
+
+const session = (mode: Mode, since: number | null): Session => ({ mode, since, trusted: 0, provisional: NONE_AWAY });
 
 /**
  * Every discrete change to the game. Each carries `at`, the wall-clock ms at
@@ -63,10 +75,11 @@ export type Action =
 export function initialState(): GameState {
   return {
     honey: ZERO,
-    session: { mode: 'tending', since: null }, credited: 0,
+    session: session('tending', null),
+    credited: 0,
     visible: true,
-    provisional: NONE_AWAY,
     honesty: null,
+    clock: null,
   };
 }
 
@@ -74,14 +87,13 @@ export function apply(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'beginFlow':
       // The report must be answered first; flow never settles it silently.
-      if (state.honesty) return state;
-      return { ...state, session: { mode: 'flow', since: action.at } };
+      if (state.honesty || state.session.mode === 'flow') return state;
+      return { ...state, session: session('flow', action.at) };
     case 'endFlow':
       return {
         ...state,
-        session: { mode: 'tending', since: action.at },
-        provisional: NONE_AWAY,
-        honesty: owe(state.honesty, state.provisional),
+        session: session('tending', action.at),
+        honesty: owe(state.honesty, state.session.provisional),
       };
     case 'hide':
       return { ...state, visible: false };
@@ -114,9 +126,27 @@ const RATE: Record<Mode, Num> = { flow: D(1), breather: D(2), tending: ZERO };
 export function advance(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
   const made = mul(RATE[mode], seconds);
+  const s = state.session;
   if (mode === 'flow' && !state.visible) {
-    const p = state.provisional;
-    return { ...state, provisional: { awaySeconds: p.awaySeconds + seconds, held: add(p.held, made) } };
+    const p = s.provisional;
+    return { ...state, session: { ...s, provisional: { awaySeconds: p.awaySeconds + seconds, held: add(p.held, made) } } };
   }
-  return { ...state, honey: add(state.honey, made), credited: state.credited + seconds };
+  return {
+    ...state,
+    honey: add(state.honey, made),
+    credited: state.credited + seconds,
+    session: mode === 'flow' ? { ...s, trusted: s.trusted + seconds } : s,
+  };
+}
+
+/**
+ * Brings the state up to wall-clock `now` (ms): the gap since `clock` passes
+ * through `advance` in the session's mode, classified by the presence at the
+ * start of the gap (visible is trusted, hidden flow is provisional). With no
+ * clock yet it only starts one; it never runs the clock backwards.
+ */
+export function advanceTo(state: GameState, now: number): GameState {
+  if (state.clock !== null && !(now > state.clock)) return state;
+  const passed = state.clock === null ? state : advance(state, (now - state.clock) / 1000, state.session.mode);
+  return { ...passed, clock: now };
 }

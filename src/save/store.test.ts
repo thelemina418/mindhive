@@ -18,7 +18,8 @@ function fakeStorage(seed: Record<string, string> = {}): SaveStorage & { data: M
 const played: GameState = {
   ...initialState(),
   honey: D('1.2345678901234567e400'),
-  session: { mode: 'flow', since: 1_700_000_000_000 },
+  session: { mode: 'flow', since: 1_700_000_000_000, trusted: 600, provisional: { awaySeconds: 0, held: D(0) } },
+  clock: 1_700_000_600_000,
 };
 
 /** Mid-flow and hidden, with provisional time held and a report still owed. */
@@ -26,7 +27,7 @@ const owingReport: GameState = {
   ...played,
   credited: 1800,
   visible: false,
-  provisional: { awaySeconds: 90, held: D(90) },
+  session: { ...played.session, provisional: { awaySeconds: 90, held: D(90) } },
   honesty: { awaySeconds: 300, held: D('3e300') },
 };
 
@@ -68,7 +69,7 @@ describe('save store', () => {
     }
   });
 
-  it('loads a version-1 blob through the migration chain', () => {
+  it('loads a version-1 blob through the migration chain, taking its clock from savedAt', () => {
     const v1 = JSON.stringify({
       version: 1,
       revision: 3,
@@ -88,6 +89,31 @@ describe('save store', () => {
       honey: D(12480),
       credited: 600,
       honesty: { awaySeconds: 120, held: D(120) },
+      clock: 1_700_000_000_000,
+    });
+  });
+
+  it('moves a version-1 mid-flow provisional time into the session', () => {
+    const v1 = JSON.stringify({
+      version: 1,
+      revision: 1,
+      savedAt: 5_000,
+      state: {
+        honey: { $num: [1, 0, 10] },
+        session: { mode: 'flow', since: 0 },
+        credited: 2,
+        visible: false,
+        provisional: { awaySeconds: 3, held: { $num: [1, 0, 3] } },
+        honesty: null,
+      },
+    });
+    expect(createSaveStore(fakeStorage({ [KEY]: v1 })).load()).toEqual({
+      ...initialState(),
+      honey: D(10),
+      session: { mode: 'flow', since: 0, trusted: 0, provisional: { awaySeconds: 3, held: D(3) } },
+      credited: 2,
+      visible: false,
+      clock: 5_000,
     });
   });
 
@@ -97,7 +123,7 @@ describe('save store', () => {
     store.save(played);
     store.save(played);
     const blob = JSON.parse(storage.data.get(KEY)!);
-    expect(blob).toMatchObject({ version: 1, revision: 2, savedAt: 42 });
+    expect(blob).toMatchObject({ version: 2, revision: 2, savedAt: 42 });
     expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
   });
 

@@ -1,10 +1,10 @@
 import { signal, type ReadonlySignal } from '@preact/signals';
-import { advance, apply, type Action, type GameState } from '../engine/engine';
+import { advanceTo, apply, type Action, type GameState } from '../engine/engine';
 
 /**
  * The browser side of the engine. It owns the clock: it is told the wall-clock
- * time on each frame and on each action, and turns the gap since the last one
- * into `advance` calls. The engine itself never reads a clock.
+ * time on each frame and on each action, and brings the state up to it with
+ * `advanceTo`. The engine itself never reads a clock.
  */
 export interface Host {
   readonly state: ReadonlySignal<GameState>;
@@ -12,19 +12,22 @@ export interface Host {
   frame(now: number): void;
   /** Passes time up to `action.at`, then applies the action. */
   dispatch(action: Action): void;
-  /** Swaps in a whole state (an imported save). The clock carries on from the last frame. */
+  /**
+   * Swaps in a whole state (an imported save). The clock carries on from the
+   * current state, and credited time never falls below what it already was.
+   */
   replace(next: GameState): void;
 }
 
+/**
+ * Starts the host at wall-clock `now`. A loaded state is first brought up to
+ * `now`, so the gap since its last clock event (a tab closed mid-flow) passes
+ * by the trust rules, classified by the presence it was saved with.
+ */
 export function createHost(initial: GameState, now: number): Host {
-  const state = signal(initial);
-  let last = now;
-
+  const state = signal(advanceTo(initial, now));
   const catchUp = (to: number): void => {
-    const gap = Math.max(0, to - last) / 1000;
-    last = Math.max(last, to);
-    const s = state.value;
-    if (gap > 0 && s.session.mode !== 'tending') state.value = advance(s, gap, s.session.mode);
+    state.value = advanceTo(state.value, to);
   };
 
   return {
@@ -35,7 +38,8 @@ export function createHost(initial: GameState, now: number): Host {
       state.value = apply(state.value, action);
     },
     replace(next) {
-      state.value = next;
+      const current = state.value;
+      state.value = { ...next, clock: current.clock, credited: Math.max(current.credited, next.credited) };
     },
   };
 }

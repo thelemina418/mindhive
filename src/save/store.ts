@@ -21,20 +21,34 @@ export interface SaveBlob {
 }
 
 export const SAVE_KEY = 'mindhive.save';
-export const SAVE_VERSION = 1;
-
-/**
- * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
- * version-n blob into a version-(n+1) blob. Version 1 is current, so the chain
- * is empty; add an entry here, and bump SAVE_VERSION, whenever the shape of a
- * saved state changes in a way old saves cannot load.
- */
-const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {};
+export const SAVE_VERSION = 2;
 
 const NUM_TAG = '$num';
 
 type Plain = Record<string, unknown>;
 const isPlain = (x: unknown): x is Plain => x !== null && typeof x === 'object' && !Array.isArray(x);
+
+/**
+ * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
+ * version-n blob into a version-(n+1) blob. Add an entry here, and bump
+ * SAVE_VERSION, whenever the shape of a saved state changes in a way old saves
+ * cannot load. A migration may meet a malformed state; it passes it on and the
+ * shape check rejects it.
+ */
+const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
+  // v2: the session records its trusted and provisional seconds, and the state
+  // carries its clock. A v1 save's clock is its write time.
+  1: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 2 };
+    const { provisional, session, ...rest } = blob.state;
+    const clock = typeof blob.savedAt === 'number' && Number.isFinite(blob.savedAt) ? blob.savedAt : null;
+    return {
+      ...blob,
+      version: 2,
+      state: { ...rest, session: isPlain(session) ? { ...session, trusted: 0, provisional } : session, clock },
+    };
+  },
+};
 
 /** Plain JSON with every `Num` replaced by its tagged components. */
 function encode(value: unknown): unknown {
@@ -94,8 +108,7 @@ function read(text: string): { revision: number; state: GameState } {
   if (b.version !== SAVE_VERSION) throw new Unreadable(`unknown version ${b.version}`);
   const state = decode(b.state);
   if (!fits(state, initialState())) throw new Unreadable('wrong shape');
-  const revision = typeof b.revision === 'number' && Number.isFinite(b.revision) ? b.revision : 0;
-  return { revision, state: state as GameState };
+  return { revision: revisionOf(b.revision), state: state as GameState };
 }
 
 export interface SaveStoreOptions {
@@ -130,12 +143,14 @@ export type SaveResult = 'saved' | 'stale' | 'failed';
 
 export type ImportResult = { readonly ok: true; readonly state: GameState } | { readonly ok: false };
 
+/** A blob's `revision` field as a number, or 0 if it is missing or not one. */
+const revisionOf = (r: unknown): number => (typeof r === 'number' && Number.isFinite(r) ? r : 0);
+
 /** The revision of whatever blob storage holds, or 0 if none can be read. */
 function revisionIn(text: string | null): number {
   if (text === null) return 0;
   try {
-    const r: unknown = JSON.parse(text)?.revision;
-    return typeof r === 'number' && Number.isFinite(r) ? r : 0;
+    return revisionOf(JSON.parse(text)?.revision);
   } catch {
     return 0;
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, apply, initialState, type Action, type GameState } from './engine';
+import { advance, advanceTo, apply, initialState, type Action, type GameState } from './engine';
 import { D, eq, fmt, gt } from './num';
 
 /** A state that already holds some honey, reached only through the public API. */
@@ -54,15 +54,52 @@ describe('advance', () => {
   });
 });
 
+describe('advanceTo', () => {
+  /** In flow since 0, with the clock started at 0. */
+  const flowing = () => advanceTo(apply(initialState(), { type: 'beginFlow', at: 0 }), 0);
+
+  it('starts the clock without passing time when the state has none yet', () => {
+    const s = apply(initialState(), { type: 'beginFlow', at: 0 });
+    const started = advanceTo(s, 50_000);
+    expect(started.clock).toBe(50_000);
+    expect(eq(started.honey, 0)).toBe(true);
+  });
+
+  it('passes the wall-clock gap since the last clock time in the session mode', () => {
+    const s = advanceTo(flowing(), 90_000);
+    expect(s.credited).toBe(90);
+    expect(fmt(s.honey)).toBe('90');
+    expect(s.clock).toBe(90_000);
+  });
+
+  it('classifies the gap by the presence at its start: a gap begun hidden is provisional', () => {
+    const hidden = apply(flowing(), { type: 'hide', at: 0 });
+    const s = advanceTo(hidden, 600_000);
+    expect(s.credited).toBe(0);
+    expect(s.session.provisional.awaySeconds).toBe(600);
+    expect(apply(s, { type: 'endFlow', at: 600_000 }).honesty?.awaySeconds).toBe(600);
+  });
+
+  it('passes no time while tending, but moves the clock on', () => {
+    const s = advanceTo(advanceTo(initialState(), 0), 3_600_000);
+    expect(s).toEqual({ ...advanceTo(initialState(), 0), clock: 3_600_000 });
+  });
+
+  it('never runs the clock backwards or takes back time', () => {
+    const s = advanceTo(flowing(), 90_000);
+    expect(advanceTo(s, 10_000)).toEqual(s);
+  });
+});
+
 describe('apply', () => {
   it('Begin flow enters flow at the given wall-clock time', () => {
     const s = apply(initialState(), { type: 'beginFlow', at: 1_700_000_000_000 });
-    expect(s.session).toEqual({ mode: 'flow', since: 1_700_000_000_000 });
+    expect(s.session).toMatchObject({ mode: 'flow', since: 1_700_000_000_000 });
   });
 
   it('End flow returns to tending and keeps the honey made', () => {
     const s = withHoney();
-    expect(s.session).toEqual({ mode: 'tending', since: 100_000 });
+    expect(s.session).toMatchObject({ mode: 'tending', since: 100_000 });
     expect(fmt(s.honey)).toBe('100');
   });
 
@@ -98,6 +135,22 @@ describe('trust accounting', () => {
     return apply(s, { type: 'endFlow', at: 1_500_000 });
   };
 
+  it('records the trusted and provisional seconds of the flow session in progress', () => {
+    let s = flowFrom(0);
+    s = advance(s, 600, 'flow');
+    s = apply(s, { type: 'hide', at: 600_000 });
+    s = advance(s, 840, 'flow');
+    expect(s.session.trusted).toBe(600);
+    expect(s.session.provisional.awaySeconds).toBe(840);
+    expect(apply(s, { type: 'endFlow', at: 1_440_000 }).session).toMatchObject({ trusted: 0, provisional: { awaySeconds: 0 } });
+  });
+
+  it('ignores a second Begin flow, keeping the session and its provisional time', () => {
+    let s = apply(flowFrom(0), { type: 'hide', at: 0 });
+    s = advance(s, 300, 'flow');
+    expect(apply(s, { type: 'beginFlow', at: 300_000 })).toEqual(s);
+  });
+
   it('holds hidden flow time back as provisional and owes a report at session end', () => {
     const s = awaySession();
     expect(s.credited).toBe(660);
@@ -126,7 +179,7 @@ describe('trust accounting', () => {
     s = advance(s, 180, 'breather');
     expect(s.credited).toBe(300);
     expect(s.honesty).toBeNull();
-    expect(s.provisional.awaySeconds).toBe(0);
+    expect(s.session.provisional.awaySeconds).toBe(0);
   });
 
   it('owes the report only once: a second answer changes nothing', () => {
@@ -161,8 +214,10 @@ describe('trust accounting', () => {
         const before = s.credited;
         at += Math.floor(rnd() * 600_000);
         const r = rnd();
-        if (r < 0.4) {
-          s = advance(s, rnd() * 900, (['flow', 'breather', 'tending'] as const)[Math.floor(rnd() * 3)]!);
+        if (r < 0.3) {
+          s = advance(s, rnd() * 1800 - 900, (['flow', 'breather', 'tending'] as const)[Math.floor(rnd() * 3)]!);
+        } else if (r < 0.4) {
+          s = advanceTo(s, at - Math.floor(rnd() * 1_200_000));
         } else {
           const actions: Action[] = [
             { type: 'beginFlow', at },
