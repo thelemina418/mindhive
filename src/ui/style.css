@@ -43,3 +43,68 @@ body {
   margin: 0;
   padding: 1rem 1rem 0;
 }
+
+/* The hive: gold line art on the ground. Hue is reserved for qi in motion. */
+.hive-map {
+  display: block;
+  width: 100%;
+  max-width: 36rem;
+  margin: 1rem 0;
+}
+
+.cell .outline {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.6;
+}
+
+/* Open: clear outline, available. */
+.cell.open .outline {
+  stroke-width: 0.9;
+}
+
+/* The Heart: engraved, a double line. */
+.cell.heart .outline,
+.cell.heart .engraved {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.1;
+}
+
+/* Qliphoth: broken, dim, inverted strokes. */
+.cell.qliphah {
+  opacity: 0.4;
+}
+
+.cell.qliphah .outline,
+.cell.qliphah .shell {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.5;
+  stroke-dasharray: 1.6 1.4;
+}
+
+.cell.qliphah .sanctum {
+  fill: var(--gold);
+  font-size: 7px;
+  opacity: 0.6;
+}
+
+/* Unmapped: darkness, barely outlined. */
+.cell.unmapped .outline {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.3;
+  opacity: 0.08;
+}
+
+.cell .glyph {
+  fill: var(--gold);
+  font-size: 9px;
+}
+
+.allowance {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}

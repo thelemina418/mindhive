@@ -25,3 +25,17 @@ FLAG: 14.2h with no new milestone (First flow session (placeholder) 0.8h → end
 ```
 
 The flag is expected: chunk 01 has no progression to reach.
+
+## 02: Hive
+
+**Built (#10, opening hive on screen)**: axial hex geometry in `src/engine/hive.ts`, re-exported from the engine (neighbours in the order E, NE, NW, W, SW, SE; ring; cells within a radius; `keyOf` cell keys). `GameState` gains `hive` (a `CellState` for each of the 91 cells, `contents` of occupied open cells, the arc's `maxRadius`, and the `allowance` per planet and per sigil kind) and a `tide` store at zero. `initialState()` builds the opening hive. The UI draws it as an SVG of flat-top hexes (`HiveMap`) with an allowance readout (`☉ Sol · 0 of 1 placed`). Saves are version 3.
+
+**Improvised**:
+- **A lies E of the Heart.** A is axial (1, 0) and B is (2, 0), one and two steps along `DIRECTIONS[0]` (E). The direction names follow the conventional axial labelling. On the flat-top drawing, axial E sits down and to the right of the Heart.
+- The Heart is stored as a cell of kind `heart`, so `hive.cells` covers all 91 cells. A sealed cell carries `sanctum: Planet | null`, and an empty open cell has no entry in `contents`.
+- Planets are named in code by their planet names (`Sun`, `Moon`, …), with symbols in `PLANET_SYMBOL`. `VARIETIES` lists each planet's varieties by name only. The principle, tint and rate numbers are left to the placement and routing ticket.
+- The opening `maxRadius` is 2, Nigredo's max hive radius in `progression-map.md`. The renderer draws every cell beyond `maxRadius` as unmapped, whatever its stored state.
+- Qliphoth are drawn dashed (broken) at 40% opacity (dim), each with a point-down triangle (inverted). Unmapped cells are an outline at 8% opacity. A test checks that the hive's CSS rules use only `--gold` and `--ground`, and that the SVG markup carries no colour of its own.
+- Cells carry an `aria-label` (`Heart`, `Open cell`, `Qliphah`, `Unmapped`) rather than an SVG `<title>`, which browsers would show as a hover tooltip.
+- The copy test now also reads the fixed text of template literals.
+- A v2 save migrates by adding the opening hive and zero Tide. Production is still the foundation's placeholder rate until routing lands.

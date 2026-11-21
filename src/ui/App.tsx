@@ -1,6 +1,8 @@
 import type { ReadonlySignal } from '@preact/signals';
 import { fmt } from '../engine/num';
 import type { Action, GameState } from '../engine/engine';
+import { HiveMap } from './HiveMap';
+import { AllowanceReadout } from './AllowanceReadout';
 
 export interface AppProps {
   state: ReadonlySignal<GameState>;
@@ -17,6 +19,8 @@ export function App({ state, dispatch, now }: AppProps) {
   return (
     <main class="hive">
       <p class="readout">Honey · {fmt(s.honey)}</p>
+      <HiveMap hive={s.hive} />
+      <AllowanceReadout hive={s.hive} />
       {s.honesty ? (
         <p class="honesty">
           Away {Math.max(1, Math.round(s.honesty.awaySeconds / 60))} min —{' '}

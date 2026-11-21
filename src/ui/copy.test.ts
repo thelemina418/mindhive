@@ -9,15 +9,17 @@ const BANNED = [
 ];
 
 /**
- * The UI copy in a component source: JSX text between tags, and string
- * literals (labels, attributes). Comments and import paths are left out.
+ * The UI copy in a component source: JSX text between tags, string literals
+ * (labels, attributes) and the fixed text of template literals. Comments and
+ * import paths are left out.
  */
 function copyIn(source: string): string[] {
   const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   const text = [...code.matchAll(/>([^<>{}]+)[<{]/g)].map((m) => m[1]!.trim());
   const literals = [...code.matchAll(/'([^'\n]*)'|"([^"\n]*)"/g)].map((m) => m[1] ?? m[2]!);
+  const templates = [...code.matchAll(/`([^`]*)`/g)].flatMap((m) => m[1]!.split(/\$\{[^}]*\}/).map((t) => t.trim()));
   const imports = new Set([...code.matchAll(/from\s+['"]([^'"]+)['"]/g)].map((m) => m[1]));
-  return [...text, ...literals].filter((s) => s && !imports.has(s));
+  return [...text, ...literals, ...templates].filter((s) => s && !imports.has(s));
 }
 
 const offending = (copy: string[]) =>
@@ -29,11 +31,19 @@ const components = readdirSync(UI).filter((f) => f.endsWith('.tsx') && !f.endsWi
 describe('UI copy', () => {
   it('is collected from the component sources', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
-    expect(all).toEqual(expect.arrayContaining(['Begin flow', 'Not working', 'Newer save in another tab ·']));
+    expect(all).toEqual(
+      expect.arrayContaining(['Begin flow', 'Not working', 'Newer save in another tab ·', 'Heart', 'Qliphah', 'Unmapped']),
+    );
+  });
+
+  it('includes the fixed text of template literals, such as the allowance readout', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    expect(all).toEqual(expect.arrayContaining(['placed']));
   });
 
   it('is flagged for a banned word or an exclamation mark', () => {
     expect(offending(copyIn('<p>Boost honey</p><b>Done!</b><i>Hive</i>'))).toEqual(['Boost honey', 'Done!']);
+    expect(offending(copyIn('const a = `${n} unlocked`;'))).toEqual(['unlocked']);
   });
 
   for (const file of components) {
