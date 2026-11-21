@@ -1,4 +1,4 @@
-import { advance, apply, initialState, type GameState } from '../engine/engine';
+import { advanceTo, apply, initialState, type GameState } from '../engine/engine';
 import { findGaps, type Gap } from './gaps';
 
 /** One flow session of the scripted player: 50 minutes, fully visible (all trusted). */
@@ -54,14 +54,18 @@ export interface PaceReport {
 
 /**
  * Plays the scripted reasonable player through the engine's `apply` and
- * `advance` until `hours` credited hours: each cycle is a flow session, a
- * breather, then the tending strategies. Milestones are checked after every
- * phase.
+ * `advanceTo` until `hours` credited hours. The player keeps two habits, one
+ * attuned to ☉ and one to ☽, and works them in turn, ☉ first. Each cycle is a
+ * 50-minute flow session run to its planned end (honesty, if owed, answered
+ * Working), the breather it banked run to the end the engine set, then the
+ * tending strategies. Milestones are checked after every phase.
  */
 export function runPace({ hours, milestones, strategies }: PaceOptions): PaceReport {
-  // The scripted player works on one habit, attuned to ☉.
-  let state = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
   let at = 0;
+  let state = advanceTo(initialState(), at);
+  state = apply(state, { type: 'createHabit', name: 'Writing', planet: 'Sun', at });
+  state = apply(state, { type: 'createHabit', name: 'Reading', planet: 'Moon', at });
+  const habits = state.habits.map((h) => h.id);
   let cycles = 0;
   const reached: ReachedMilestone[] = [];
   const pending = new Set(milestones);
@@ -77,29 +81,29 @@ export function runPace({ hours, milestones, strategies }: PaceOptions): PaceRep
   while (state.credited < hours * 3600) {
     const before = state.credited;
 
-    state = apply(state, { type: 'beginFlow', habit: state.habits[0]!.id, minutes: FLOW_SECONDS / 60, at });
-    state = advance(state, FLOW_SECONDS, 'flow');
+    const habit = habits[cycles % habits.length]!;
+    state = apply(state, { type: 'beginFlow', habit, minutes: FLOW_SECONDS / 60, at });
     at += FLOW_SECONDS * 1000;
-    state = apply(state, { type: 'endFlow', at });
+    state = advanceTo(state, at);
     if (state.honesty) state = apply(state, { type: 'answerHonesty', working: true, at });
     check();
 
     // The scripted player takes the breather the session banked and lets it run out.
     state = apply(state, { type: 'takeBreather', at });
     if (state.breather) {
-      const { length } = state.breather;
-      state = advance(state, length, 'breather');
-      at += length * 1000;
-      state = apply(state, { type: 'endBreather', at });
+      at += state.breather.length * 1000;
+      state = advanceTo(state, at);
     }
     check();
 
     for (const s of strategies) state = s.tend(state, at);
     at += TENDING_SECONDS * 1000;
+    state = advanceTo(state, at);
     check();
 
     cycles++;
-    if (state.credited <= before) throw new Error('Pace runner: a cycle credited no time');
+    // Credited time is flow time only: breathers and tending credit nothing.
+    if (state.credited <= before) throw new Error('Pace runner: a cycle credited no flow time');
   }
 
   const endHours = state.credited / 3600;
