@@ -107,14 +107,18 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
 /**
  * Walks a route from source to Heart, each glyph applying its principle once,
  * then its tint, then losing its drain, then, beside a target that accepts
- * its tint, diverting its share of what is left. `passing` is told, for each occupied cell, the
- * qi/s entering it, the Tide/s its glyph fixes, its drain and the qi/s it diverts.
+ * its tint, diverting its share of what is left. With Peh the diverted share
+ * ignores a share `ignore` of the drain: of L qi/s leaving a glyph,
+ * s·L·(1 − d·(1 − ignore)) is diverted and (1 − s)·L·(1 − d) flows on.
+ * `passing` is told, for each occupied cell, the qi/s entering it, the Tide/s
+ * its glyph fixes, its drain and the qi/s it diverts.
  */
 function flowAlong(
   hive: Hive,
   cells: readonly Hex[],
   emitted: Num,
   fixing: boolean,
+  conquest: { share: number; ignore: number },
   passing: (cell: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num) => void,
 ) {
   let qi: Qi = { rate: emitted, tint: null, fixed: ZERO };
@@ -130,11 +134,12 @@ function flowAlong(
       qi = info.step(qi, fixing);
       if (info.tint) qi = { ...qi, tint: info.tint };
       drain = drainAt(hive, c);
-      if (drain > 0) qi = { ...qi, rate: mul(qi.rate, 1 - drain) };
+      const leaving = qi.rate;
       if (bordersTarget(hive, c) && accepts(hive, qi.tint)) {
-        diverted = mul(qi.rate, TUNING.diversion);
-        qi = { ...qi, rate: sub(qi.rate, diverted) };
-      }
+        const { share, ignore } = conquest;
+        diverted = mul(leaving, share * (1 - drain * (1 - ignore)));
+        qi = { ...qi, rate: mul(leaving, (1 - share) * (1 - drain)) };
+      } else if (drain > 0) qi = { ...qi, rate: mul(leaving, 1 - drain) };
     }
     if (content) passing(keyOf(c), entering, sub(qi.fixed, before), drain, diverted);
     tints.push(qi.tint);
@@ -151,6 +156,11 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
   const strengthOf = (name: PathName) => paths.find((p) => p.path === name)?.strength ?? 0;
   // Ayin: Sol emission +50% × strength, hive-wide, for every source it boosts.
   const ayinBoost = 1 + TUNING.paths.Ayin * strengthOf('Ayin');
+  // Tzaddi: diversion +10 points × strength. Peh: diverted qi ignores this share of the drain.
+  const conquest = {
+    share: TUNING.diversion + (TUNING.paths.Tzaddi / 100) * strengthOf('Tzaddi'),
+    ignore: Math.min(1, TUNING.paths.Peh * strengthOf('Peh')),
+  };
   let honey = ZERO;
   let tide = ZERO;
   const byCell: Record<CellKey, { through: Num; sources: Hex[]; fixed: Num; drain: number; diverted: Num }> = {};
@@ -166,7 +176,7 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
       diverting = add(diverting, diverted);
       if (!at.sources.some((s) => keyOf(s) === keyOf(source))) at.sources.push(source);
     };
-    const { qi, tints } = flowAlong(hive, cells, emitted, fixing, passing);
+    const { qi, tints } = flowAlong(hive, cells, emitted, fixing, conquest, passing);
     const made = honeyOf(qi);
     bySource[keyOf(source)] = add(bySource[keyOf(source)] ?? ZERO, made);
     honey = add(honey, made);

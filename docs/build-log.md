@@ -296,6 +296,16 @@ Both flags are expected until conquest (spec 04) and the zodiac (spec 05) add mi
 
 ## 04: Conquest
 
+### #42 Tzaddi and Peh act on conquest
+
+**Built**: in the router's walk, a glyph bordering a target that accepts its tint diverts `0.25 + (Tzaddi base / 100) × strength` of the qi leaving it (35% at strength 1). With Peh, of L qi/s leaving a drained glyph, `s·L·(1 − d·(1 − p))` is diverted, `p = min(1, Peh base × strength)`, and `(1 − s)·L·(1 − d)` flows on, still drained. Away from the target the walk is unchanged. `CellFlow.drain` still reports the glyph's full drain with Peh active.
+
+**Improvised**:
+- **Peh leaves honey untouched**: it only adds diverted qi, so `forgone` is unchanged by it while `diversion` rises (Sol on A: 0.4 → 0.5 qi/s, honey 1.2/s either way).
+- **No cap on Tzaddi's share**: reaching 100% needs strength 7.5, i.e. e¹³ links, which a hive can't hold.
+- **Test layouts** keep the ☽/☿/♀ glyphs in a component apart from the Sol, so Ayin and Nun stay off and the numbers are the ticket's own. Allowance for ☿ and ♀ is granted by editing the hive, as `paths.test.ts` already does.
+- The path effect lines are unchanged. Seam tested: `hiveRates` (`byCell.diverted`, `diversion`, `honey`, `forgone`, `paths`).
+
 ### #39 Element-locked targets
 
 **Built**: in the router's walk, a glyph bordering the target diverts only when the target accepts the tint of the qi leaving it (after its principle, tint and drain): an element-locked target its own element, an ordinary one any tint, raw included. A glyph whose qi doesn't match diverts nothing and passes all of it on, so `diversion`, `forgone` and `CellFlow.diverted` all read 0 from it with no further change.
