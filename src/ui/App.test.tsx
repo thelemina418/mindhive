@@ -5,7 +5,7 @@ import { App, type BeginDraft, type Picked } from './App';
 import type { VNode } from 'preact';
 import { findAll, findButton as button } from './vnode.test-helper';
 import { D } from '../engine/num';
-import { advance, apply, goal, initialState, type Action, type GameState, type Hex, type Planet } from '../engine/engine';
+import { advance, advanceTo, apply, goal, initialState, type Action, type GameState, type Hex, type Planet } from '../engine/engine';
 import { startFlow } from '../engine/flow.test-helper';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -328,6 +328,59 @@ describe('App', () => {
       const v = ui(apply(flowing(), { type: 'pause', at: 236_000 }));
       button(v.tree, 'Resume')!.props.onClick();
       expect(v.sent).toEqual([{ type: 'resume', at: 99 }]);
+    });
+  });
+
+  describe('the breather', () => {
+    /** Sol placed on A, 50 minutes of visible flow from 0 ended at 3 000 000 ms and its summary dismissed: 10 min banked. */
+    const banked = () => {
+      let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+      s = advanceTo(startFlow(s, 0, 50), 0);
+      s = advanceTo(s, 3_000_000);
+      return apply(s, { type: 'dismiss', at: 3_000_000 });
+    };
+    const ui = (state: GameState) => {
+      const sent: Action[] = [];
+      const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 77, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) });
+      const html = render(<App state={signal(state)} dispatch={noop} now={() => 77} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
+      const buttons = findAll(tree, (n) => n.type === 'button').map((n) => n.props.children);
+      return { sent, tree, html, buttons };
+    };
+
+    it('shows Take breather · 10 min beside Begin flow while one is banked, and dispatches takeBreather', () => {
+      const v = ui(banked());
+      expect(v.buttons).toEqual(expect.arrayContaining(['Begin flow', 'Take breather · 10 min']));
+      button(v.tree, 'Take breather · 10 min')!.props.onClick();
+      expect(v.sent).toEqual([{ type: 'takeBreather', at: 77 }]);
+    });
+
+    it('shows no Take breather with nothing banked, or while the summary shows', () => {
+      const none = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+      expect(ui(none).html).not.toContain('Take breather');
+      const summary = advanceTo(advanceTo(startFlow(none, 0, 50), 0), 3_000_000);
+      expect(ui(summary).html).not.toContain('Take breather');
+    });
+
+    it('shows the calm screen with the time left, and one quiet early-return control', () => {
+      const s = advanceTo(apply(banked(), { type: 'takeBreather', at: 3_000_000 }), 3_019_000);
+      const v = ui(s);
+      expect(v.html).toContain('Step away. The hive is working. 9:41');
+      expect(v.buttons).toEqual(['Return early']);
+      expect(v.html).not.toContain('class="allowance');
+      expect(v.html).not.toContain('Begin flow');
+      button(v.tree, 'Return early')!.props.onClick();
+      expect(v.sent).toEqual([{ type: 'endBreather', at: 77 }]);
+    });
+
+    it('shows the result once it ends, with Continue', () => {
+      const s = advanceTo(apply(banked(), { type: 'takeBreather', at: 3_000_000 }), 9_000_000);
+      const v = ui({ ...s, report: { at: 3_600_000, seconds: 600, honey: D(31_400), released: D(1_840) } });
+      expect(v.html).toContain(`Breather complete · +31${THIN}400 honey · Tide released 1${THIN}840`);
+      expect(v.buttons).toContain('Continue');
+      expect(v.html).not.toContain('Begin flow');
+      const [hit] = findAll(v.tree, (n) => n.type === 'button' && n.props.children === 'Continue');
+      (hit!.props.onClick as () => void)();
+      expect(v.sent).toEqual([{ type: 'dismiss', at: 77 }]);
     });
   });
 

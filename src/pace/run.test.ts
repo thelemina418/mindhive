@@ -29,11 +29,12 @@ describe('runPace', () => {
     const report = runPace({ hours: 3, milestones: [], strategies: STRATEGIES });
     // Sol on B, Luna on A (02-hive.md): 1.4 honey/s and 0.6 Tide/s in flow
     // (50 min: 4200 honey, 1800 Tide); 2 honey/s at ×2 in a breather (10 min:
-    // 2400 honey, no Tide). Three hours take four cycles of 50 credited
-    // minutes; the first runs on the empty hive. ☉'s second glyph, from level
-    // 1, has no free cell in the opening hive.
-    expect(report.state.honey.toNumber()).toBeCloseTo(3 * (4200 + 2400));
-    expect(report.state.tide.toNumber()).toBeCloseTo(3 * 1800);
+    // 2400 honey), and the breather releases the 1800 Tide through Samekh
+    // (☉ beside ☽) at ×1.5: 2700 honey, leaving no Tide. Three hours take four
+    // cycles of 50 credited minutes; the first runs on the empty hive. ☉'s
+    // second glyph, from level 1, has no free cell in the opening hive.
+    expect(report.state.honey.toNumber()).toBeCloseTo(3 * (4200 + 2400 + 2700));
+    expect(report.state.tide.toNumber()).toBeCloseTo(0);
   });
 
   it('lists registered milestones the run never reached, with their targets', () => {

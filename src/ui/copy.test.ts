@@ -47,6 +47,13 @@ describe('UI copy', () => {
     expect(all).toEqual(expect.arrayContaining(['honey ·', 'Breather banked ·', 'Continue']));
   });
 
+  it('includes the breather', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    expect(all).toEqual(
+      expect.arrayContaining(['Take breather ·', 'Step away. The hive is working.', 'Return early', 'Breather complete · +', 'honey · Tide released']),
+    );
+  });
+
   it('includes the fixed text of template literals, such as the allowance readout', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
     expect(all).toEqual(expect.arrayContaining(['placed']));
