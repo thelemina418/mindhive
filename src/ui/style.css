@@ -275,7 +275,7 @@ summary {
   opacity: 0.7;
 }
 
-/* The target's resistance bar: a faint track, its absorbed share in gold. */
+/* The target's resistance bar: a faint outlined track, its absorbed share a heavier gold stroke along it. */
 .cell .bar {
   fill: none;
   stroke: var(--gold);
@@ -284,7 +284,9 @@ summary {
 }
 
 .cell .bar-fill {
-  fill: var(--gold);
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.5;
 }
 
 /* The cell shown in the Inspector: a heavier outline, solid even on a qliphah. */

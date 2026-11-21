@@ -12,13 +12,12 @@ import {
   isFree,
   keyOf,
   remaining,
+  remainingSigils,
   ring,
   shortestChain,
   VARIETIES,
   type GameState,
   type Hex,
-  placedSigils,
-  sigilAllowance,
   type Planet,
   type SigilKind,
   type Variety,
@@ -85,7 +84,7 @@ function unplaced(state: GameState): Piece[] {
     if (variety) for (let n = remaining(state, planet); n > 0; n--) out.push(variety);
   }
   for (const sigil of Object.keys(state.hive.allowance.sigils) as SigilKind[]) {
-    for (let n = sigilAllowance(state.hive, sigil) - placedSigils(state.hive, sigil); n > 0; n--) out.push(sigil);
+    for (let n = remainingSigils(state, sigil); n > 0; n--) out.push(sigil);
   }
   return out;
 }

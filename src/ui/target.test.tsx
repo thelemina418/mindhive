@@ -21,7 +21,7 @@ const puzzle = () => run(initialState(), place('Sol', B), place('Luna', A));
 describe('the Inspector on a target', () => {
   it('shows what the target diverts and what it costs in honey', () => {
     expect(readout(BESIDE_A, run(puzzle(), target(BESIDE_A)))).toEqual([
-      'Qliphah · sealed',
+      'Qliphah · ring 1',
       'Conquering it adds the cell to the hive',
       'Resistance 1 000 · 0%',
       'Diverting 0.25 qi/s · −0.25 honey/s',
@@ -43,13 +43,21 @@ describe('the Inspector on a target', () => {
     ]);
   });
 
-  it('gives a glyph not bordering the target no conquest line', () => {
+  it('gives a glyph not bordering the target its drain alone on the conquest line', () => {
     expect(readout(B, run(puzzle(), target(BESIDE_A)))).toEqual([
       '☉ Sol · Sulphur · source',
       'Emits raw qi and multiplies passing qi ×2',
-      'On route to Heart · 1.0 qi/s through · Drain 10%',
+      'On route to Heart · 1.0 qi/s through',
       'Honey · 0.7/s from this source',
+      'Drain 10%',
     ]);
+  });
+
+  it('keeps a source beside the target within 5 lines: name, effect, route, honey, conquest', () => {
+    const s = run(initialState(), place('Sol', A), target(BESIDE_A));
+    const lines = readout(A, s);
+    expect(lines).toHaveLength(5);
+    expect(lines.at(-1)).toMatch(/^Drain 20% · Diverting /);
   });
 
   it('keeps every readout within 5 lines with a target set', () => {
@@ -70,7 +78,7 @@ describe('the Inspector on an element-locked target', () => {
 
   it('shows what it accepts and a zero Diverting line when no bordering qi matches', () => {
     expect(readout(BESIDE_A, waterLocked())).toEqual([
-      'Qliphah · sealed',
+      'Qliphah · ring 1',
       'Conquering it adds the cell to the hive',
       'Resistance 1\u2009000 · 0%',
       'Accepts 🜄 only',
@@ -161,6 +169,8 @@ describe('conquest progress', () => {
   it('shows the absorbed share in the Inspector and fills the map’s bar with it', () => {
     const s = halfway();
     expect(readout(BESIDE_A, s)[2]).toBe('Resistance 1 000 · 50%');
-    expect(html(s)).toMatch(/class="bar-fill"[^>]*width="4\.54"/);
+    // A stroked line across half the bar's 9.07 units.
+    const [, x1, x2] = html(s).match(/<line class="bar-fill" x1="([\d.-]+)"[^>]*x2="([\d.-]+)"/)!;
+    expect(Number(x2) - Number(x1)).toBeCloseTo(4.54, 1);
   });
 });

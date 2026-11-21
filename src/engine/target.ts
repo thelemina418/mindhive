@@ -3,6 +3,7 @@
  * hive's bordering glyphs divert qi into. Pure; the caller checks the mode.
  */
 import { keyOf, neighbours, ring, type Hex, type Hive } from './hive';
+import type { GameState } from './state';
 
 /** Whether `cell` borders the hive: an open cell or the Heart lies beside it. */
 const bordersHive = (hive: Hive, cell: Hex): boolean =>
@@ -15,6 +16,20 @@ const bordersHive = (hive: Hive, cell: Hex): boolean =>
 export function isTargetable(hive: Hive, cell: Hex): boolean {
   return ring(cell) <= hive.maxRadius && hive.cells[keyOf(cell)]?.kind === 'sealed' && bordersHive(hive, cell);
 }
+
+/** Whether `cell` borders the hive's target; false with no target. */
+export function bordersTarget(hive: Hive, cell: Hex): boolean {
+  const { target } = hive;
+  return !!target && neighbours(cell).some((n) => keyOf(n) === keyOf(target));
+}
+
+/** Whether the target may change now: in tending, with no honesty report owed (its held diversion is for the target). */
+export const targetUnlocked = (state: Pick<GameState, 'session' | 'honesty'>): boolean =>
+  state.session.mode === 'tending' && !state.honesty;
+
+/** Whether the player may target `cell` now: the target unlocked, and a qliphah within the arc's radius bordering the hive. */
+export const canTarget = (state: Pick<GameState, 'hive' | 'session' | 'honesty'>, cell: Hex): boolean =>
+  targetUnlocked(state) && isTargetable(state.hive, cell);
 
 /** Makes `cell` the target, replacing any other. Unchanged when it cannot be targeted or already is. */
 export function setTarget(hive: Hive, cell: Hex): Hive {

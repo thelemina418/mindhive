@@ -1,10 +1,8 @@
 import { absorbedShare, type GameState } from '../engine/engine';
+import { percent } from './format';
 
 /** How many cells the bar has. */
 const CELLS = 10;
-
-/** A share as a whole percentage, floored (with float slack) so a conquest is never shown done early. */
-export const percent = (share: number): string => `${Math.floor(share * 100 + 1e-9)}%`;
 
 /** `Conquest ▕█████░░░░░▏ 50%`: the share of the target's resistance absorbed, or null with no target. */
 export function conquestLine(state: GameState): string | null {

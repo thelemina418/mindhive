@@ -7,6 +7,7 @@ import { add, mul, sub, ZERO, type Num } from './num';
 import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, type Hex, type Hive } from './hive';
 import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catalogue';
 import { activePaths, type ActivePath } from './paths';
+import { bordersTarget } from './target';
 
 /** One source's route: the cells from the source to the Heart, both included, or null when stranded. */
 export interface Route {
@@ -61,12 +62,8 @@ function drainAt(hive: Hive, cell: Hex): number {
   const sealed = neighbours(cell).filter(
     (n) => ring(n) <= hive.maxRadius && hive.cells[keyOf(n)]?.kind === 'sealed',
   ).length;
-  return Math.min(1, TUNING.drainPerQliphah * sealed);
+  return Math.min(1, TUNING.conquest.drainPerQliphah * sealed);
 }
-
-/** Whether `cell` borders the hive's target. */
-const bordersTarget = (hive: Hive, cell: Hex): boolean =>
-  !!hive.target && neighbours(cell).some((n) => keyOf(n) === keyOf(hive.target!));
 
 /**
  * Whether the target takes qi of `tint` as it leaves a bordering glyph: an
@@ -158,7 +155,7 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
   const ayinBoost = 1 + TUNING.paths.Ayin * strengthOf('Ayin');
   // Tzaddi: diversion +10 points × strength. Peh: diverted qi ignores this share of the drain.
   const conquest = {
-    share: TUNING.diversion + (TUNING.paths.Tzaddi / 100) * strengthOf('Tzaddi'),
+    share: TUNING.conquest.divertShare + (TUNING.paths.Tzaddi / 100) * strengthOf('Tzaddi'),
     ignore: Math.min(1, TUNING.paths.Peh * strengthOf('Peh')),
   };
   let honey = ZERO;

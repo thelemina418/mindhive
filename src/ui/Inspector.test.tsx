@@ -16,8 +16,9 @@ describe('inspect', () => {
     expect(readout(A, s)).toEqual([
       '☽ Luna · Salt · tints 🜄',
       'Fixes 30% of passing qi into Tide',
-      'On route from Sol · 1.8 qi/s through · Drain 20%',
+      'On route from Sol · 1.8 qi/s through',
       'Tide  1 840  · releases in next breather',
+      'Drain 20%',
     ]);
   });
 
@@ -31,8 +32,9 @@ describe('inspect', () => {
     expect(readout(B, s)).toEqual([
       '☉ Sol · Sulphur · source',
       'Emits raw qi and multiplies passing qi ×2',
-      'On route to Heart · 1.0 qi/s through · Drain 10%',
+      'On route to Heart · 1.0 qi/s through',
       'Honey · 1.0/s from this source',
+      'Drain 10%',
     ]);
   });
 
@@ -43,14 +45,16 @@ describe('inspect', () => {
       place('Sol', B),
       place('Sol', A),
     );
-    expect(readout(A, s)[2]).toBe('On route from Sol · 2.8 qi/s through · Drain 20%');
+    expect(readout(A, s)[2]).toBe('On route from Sol · 2.8 qi/s through');
   });
 
   describe('drain', () => {
-    it('shows a drained glyph’s drain on its route line', () => {
+    it('shows a drained glyph’s drain alone on its conquest line, off the route line', () => {
       const s = run(initialState(), place('Sol', B), place('Luna', A));
-      expect(readout(A, s)[2]).toBe('On route from Sol · 1.8 qi/s through · Drain 20%');
-      expect(readout(B, s)[2]).toBe('On route to Heart · 1.0 qi/s through · Drain 10%');
+      expect(readout(A, s)[2]).toBe('On route from Sol · 1.8 qi/s through');
+      expect(readout(A, s).at(-1)).toBe('Drain 20%');
+      expect(readout(B, s)[2]).toBe('On route to Heart · 1.0 qi/s through');
+      expect(readout(B, s).at(-1)).toBe('Drain 10%');
     });
 
     it('shows no drain for an undrained cell', () => {
@@ -106,9 +110,9 @@ describe('inspect', () => {
       expect(readout(B, initialState())).toEqual(['Open cell · empty']);
     });
 
-    it('shows a qliphah as sealed, what conquering it does and its resistance', () => {
+    it('shows a qliphah with its ring, what conquering it does and its resistance', () => {
       expect(readout({ q: 0, r: -1 }, initialState())).toEqual([
-        'Qliphah · sealed',
+        'Qliphah · ring 1',
         'Conquering it adds the cell to the hive',
         'Resistance 1\u2009000 · 0%',
       ]);
@@ -121,7 +125,7 @@ describe('inspect', () => {
     it('shows the one tint a locked qliphah accepts', () => {
       // The first hive locks (2,-1), beside A and B, to Air.
       expect(readout({ q: 2, r: -1 }, initialState())).toEqual([
-        'Qliphah · sealed',
+        'Qliphah · ring 2',
         'Conquering it adds the cell to the hive',
         'Resistance 1e6 · 0%',
         'Accepts 🜁 only',

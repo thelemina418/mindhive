@@ -35,9 +35,13 @@ export const placedSigils = (hive: Hive, sigil: SigilKind): number =>
 /** The hive's allowance of `sigil`; it has no levels, so it is the stored base alone. */
 export const sigilAllowance = (hive: Hive, sigil: SigilKind): number => hive.allowance.sigils[sigil] ?? 0;
 
+/** How many more sigils of `sigil` the hive's allowance lets the player place. */
+export const remainingSigils = (state: { readonly hive: Hive }, sigil: SigilKind): number =>
+  sigilAllowance(state.hive, sigil) - placedSigils(state.hive, sigil);
+
 /** Places `sigil` on `cell`, if it is free and the hive's sigil allowance has room for another. */
 export function placeSigil(hive: Hive, sigil: SigilKind, cell: Hex): Hive {
-  if (!isFree(hive, cell) || placedSigils(hive, sigil) >= sigilAllowance(hive, sigil)) return hive;
+  if (!isFree(hive, cell) || remainingSigils({ hive }, sigil) <= 0) return hive;
   return { ...hive, contents: { ...hive.contents, [keyOf(cell)]: { kind: 'sigil', sigil } } };
 }
 

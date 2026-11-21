@@ -19,16 +19,6 @@ export const TUNING = {
    * none is banked under minCredited seconds credited.
    */
   banking: { share: 1 / 5, minSeconds: 5 * 60, maxSeconds: 15 * 60, minCredited: 10 * 60 },
-  /**
-   * Drain (spec 04): the share of the qi leaving a glyph that each sealed cell
-   * bordering it takes, capped at all of it.
-   */
-  drainPerQliphah: 0.05,
-  /**
-   * Diversion (spec 04): the share of the qi leaving a glyph, after its drain,
-   * that it sends into the target it borders.
-   */
-  diversion: 0.25,
   /** Luna's Salt: the share of passing qi fixed into Tide during flow. */
   salt: 0.3,
   /**
@@ -75,9 +65,12 @@ export const TUNING = {
   /**
    * Conquest (spec 04). A qliphah's resistance is resistanceBase ×
    * 10^(ring²) × swarmFactor^swarms. From ring lockFromRing outward, lockShare
-   * of each ring's ordinary qliphoth (rounded) are element-locked.
+   * of each ring's ordinary qliphoth (rounded) are element-locked. A glyph
+   * bordering the target sends divertShare of the qi leaving it, after its
+   * drain, into the target; each sealed cell bordering a glyph drains
+   * drainPerQliphah of the qi leaving it, capped at all of it.
    */
-  conquest: { resistanceBase: 100, swarmFactor: 1.5, lockShare: 0.25, lockFromRing: 2 },
+  conquest: { resistanceBase: 100, swarmFactor: 1.5, divertShare: 0.25, drainPerQliphah: 0.05, lockShare: 0.25, lockFromRing: 2 },
   /** The elements a qliphah may be locked to in each arc: those the arc can make. */
   lockElements: { Nigredo: ['Water', 'Air', 'Earth'] } as Readonly<Partial<Record<Arc, readonly Element[]>>>,
 } as const;

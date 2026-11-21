@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import { App } from './App';
+import { SessionSummary } from './SessionSummary';
 import { findAll, findButton as button } from './vnode.test-helper';
 import { D } from '../engine/num';
 import { advance, advanceTo, apply, goal, initialState, keyOf, type Action, type GameState } from '../engine/engine';
@@ -126,6 +127,11 @@ describe('App', () => {
     it('shows the share of the target’s resistance gained, floored', () => {
       // 1 500 s at 0.252 qi/s: 378 of 1 000.
       expect(html(conquering(1500))).toContain(`+1${THIN}134 honey · ☉ +25 min · Conquest +37%`);
+    });
+
+    it('floors a share like the Conquest bar, with its float slack: 0.29 reads +29%', () => {
+      const report = { kind: 'session', at: 0, habit: 'h1', planet: 'Sun', credited: 600, honey: D(1), breather: null, conquest: { gained: 0.29, conquered: [], unsealed: [] } } as const;
+      expect(render(<SessionSummary report={report} />)).toContain('Conquest +29%');
     });
 
     it('shows Qliphah conquered once the target falls', () => {

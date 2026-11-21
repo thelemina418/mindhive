@@ -1,6 +1,6 @@
 import { fmt } from '../engine/num';
 import { PLANET_SYMBOL, type BreatherEntry, type SessionConquest, type SessionReport } from '../engine/engine';
-import { wholeMinutes } from './format';
+import { percent, wholeMinutes } from './format';
 
 /**
  * The end-of-session summary (spec 03): one line of what the session made, in
@@ -25,7 +25,7 @@ function conquestSegment(conquest: SessionConquest | null): string {
   if (!conquest) return '';
   if (conquest.unsealed.length > 0) return conquest.unsealed.map((p) => ` · ${PLANET_SYMBOL[p]} unsealed`).join('');
   if (conquest.conquered.length > 0) return ' · Qliphah conquered';
-  return ` · Conquest +${Math.floor(conquest.gained * 100)}%`;
+  return ` · Conquest +${percent(conquest.gained)}`;
 }
 
 /** A finished breather's result (spec 03): what it made and the Tide it released, in one line, shown in tending like the summary. */

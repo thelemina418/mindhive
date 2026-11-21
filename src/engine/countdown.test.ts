@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, apply, initialState, readyToTend, remainingSeconds, type GameState } from './engine';
+import { advanceTo, apply, initialState, readyToTend, remainingSeconds, remainingSigils, type GameState } from './engine';
 import { eq } from './num';
 import { startFlow } from './flow.test-helper';
 
@@ -91,6 +91,16 @@ describe('readyToTend', () => {
   it('counts only the glyphs still unplaced', () => {
     expect(readyToTend(hived())).toBe(1);
     expect(readyToTend(apply(hived(), { type: 'place', variety: 'Luna', cell: { q: 2, r: 0 }, at: 0 }))).toBe(0);
+  });
+
+  it('counts an unplaced Conduit, and stops counting it once placed', () => {
+    const s = initialState();
+    const granted: GameState = { ...s, hive: { ...s.hive, allowance: { ...s.hive.allowance, sigils: { Conduit: 1 } } } };
+    expect(readyToTend(granted)).toBe(3);
+    expect(remainingSigils(granted, 'Conduit')).toBe(1);
+    const placed = apply(granted, { type: 'placeSigil', sigil: 'Conduit', cell: { q: 1, r: 0 }, at: 0 });
+    expect(readyToTend(placed)).toBe(2);
+    expect(remainingSigils(placed, 'Conduit')).toBe(0);
   });
 });
 

@@ -130,16 +130,20 @@ const BAR_WIDTH = SIZE * 0.9;
 const BAR_HEIGHT = SIZE * 0.08;
 
 /**
- * The target's thin resistance bar, under its mark: a faint track, filled by
- * the share of its resistance absorbed.
+ * The target's thin resistance bar, under its mark: a faint outlined track,
+ * and a heavier stroked line along its middle for the share of its resistance
+ * absorbed (the Burin Rule: strokes, never fills).
  */
 function Bar({ x, y, share }: { x: number; y: number; share: number }) {
   const left = x - BAR_WIDTH / 2;
   const top = y + SIZE * 0.62;
+  const mid = top + BAR_HEIGHT / 2;
   return (
     <>
       <rect class="bar" x={left.toFixed(2)} y={top.toFixed(2)} width={BAR_WIDTH.toFixed(2)} height={BAR_HEIGHT.toFixed(2)} />
-      <rect class="bar-fill" x={left.toFixed(2)} y={top.toFixed(2)} width={(BAR_WIDTH * share).toFixed(2)} height={BAR_HEIGHT.toFixed(2)} />
+      {share > 0 && (
+        <line class="bar-fill" x1={left.toFixed(2)} x2={(left + BAR_WIDTH * share).toFixed(2)} y1={mid.toFixed(2)} y2={mid.toFixed(2)} />
+      )}
     </>
   );
 }

@@ -23,6 +23,13 @@ describe('the stylesheets keep the Burin Rule', () => {
     expect(value('.almanac .strip i', 'border-left')).toMatch(/var\(--gold\)/);
   });
 
+  it('draw the target’s resistance bar as strokes, never as a fill', () => {
+    for (const sel of ['.cell .bar', '.cell .bar-fill']) {
+      expect(value(sel, 'fill'), sel).toBe('none');
+      expect(value(sel, 'stroke'), sel).toBe('var(--gold)');
+    }
+  });
+
   it('draw the unseen dot as a mark of text, not a filled round shape', () => {
     const sel = 'button[data-unseen]::after';
     expect(value(sel, 'content')).toBeTruthy();

@@ -1,9 +1,9 @@
 import { add, div, gt, min, mul, ZERO, type Num } from './num';
-import type { Hex, Hive, Planet } from './hive';
+import type { Hive, Planet, SigilKind } from './hive';
 import { FIRST_SEED, generateHive } from './generate';
-import { move, place, placeSigil, remaining, remove, swap } from './placement';
+import { move, place, placeSigil, remaining, remainingSigils, remove, swap } from './placement';
 import { hiveRates } from './routing';
-import { clearTarget, isTargetable, setTarget } from './target';
+import { clearTarget, setTarget, targetUnlocked } from './target';
 import { absorbing, conquer, unabsorbed } from './conquest';
 import { allowedPlanets } from './levels';
 import { markSeen, openingGrimoire, reveal } from './grimoire';
@@ -18,7 +18,8 @@ export * from './catalogue';
 export * from './routing';
 export * from './state';
 export type { ActivePath } from './paths';
-export { isFree, placedCount, placedSigils, remaining, sigilAllowance } from './placement';
+export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAllowance } from './placement';
+export { bordersTarget, canTarget, targetUnlocked } from './target';
 export { goal, NIGREDO_GOALS } from './goal';
 export { disclosure, type Disclosed } from './disclosure';
 export { absorbedShare } from './conquest';
@@ -31,18 +32,13 @@ export { breatherLength } from './breather';
 
 /**
  * The flow screen's `Ready to tend · N`: what the next tending could do. For
- * now the unplaced glyph allowance; affordable zodiac levels join it in spec 05.
+ * now the unplaced glyph and sigil allowance; affordable zodiac levels join it
+ * in spec 05.
  */
-/** Whether the target may change now: in tending, with no honesty report owed (its held diversion is for the target). */
-export const targetUnlocked = (state: Pick<GameState, 'session' | 'honesty'>): boolean =>
-  state.session.mode === 'tending' && !state.honesty;
-
-/** Whether the player may target `cell` now: the target unlocked, and a qliphah within the arc's radius bordering the hive. */
-export const canTarget = (state: Pick<GameState, 'hive' | 'session' | 'honesty'>, cell: Hex): boolean =>
-  targetUnlocked(state) && isTargetable(state.hive, cell);
-
 export function readyToTend(state: GameState): number {
-  return allowedPlanets(state).reduce((n, planet) => n + Math.max(0, remaining(state, planet)), 0);
+  const glyphs = allowedPlanets(state).reduce((n, planet) => n + Math.max(0, remaining(state, planet)), 0);
+  const sigils = Object.keys(state.hive.allowance.sigils) as SigilKind[];
+  return sigils.reduce((n, sigil) => n + Math.max(0, remainingSigils(state, sigil)), glyphs);
 }
 
 /**

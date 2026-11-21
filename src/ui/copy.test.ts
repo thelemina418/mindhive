@@ -79,9 +79,9 @@ describe('UI copy', () => {
     expect(all).toEqual(expect.arrayContaining(['placed']));
   });
 
-  it('includes the drain on a glyph’s route line', () => {
+  it('includes the drain on a glyph’s conquest line', () => {
     const all = copyIn(readFileSync(join(UI, 'Inspector.tsx'), 'utf8'));
-    expect(all).toEqual(expect.arrayContaining(['· Drain']));
+    expect(all).toEqual(expect.arrayContaining(['Drain']));
   });
 
   it('includes the sanctum and planet Grimoire entries', () => {
