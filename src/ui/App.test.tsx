@@ -32,6 +32,25 @@ describe('App', () => {
     expect(sent).toEqual([{ type: 'beginFlow', at: 42 }]);
   });
 
+  describe('the Goal line', () => {
+    const goalLines = (s: GameState) =>
+      findAll(
+        App({ state: signal(s), dispatch: noop, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null) }),
+        (n) => String(n.props.class ?? '').split(' ').includes('goal'),
+      );
+
+    it('shows exactly one Goal line in tending, naming the current Goal', () => {
+      const lines = goalLines(initialState());
+      expect(lines).toHaveLength(1);
+      expect(render(lines[0]!)).toContain('Place Sol where its qi reaches the Heart');
+    });
+
+    it('names the next Goal once Sol has a route', () => {
+      const s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+      expect(render(goalLines(s)[0]!)).toContain('Conquer the shell beside the Heart');
+    });
+  });
+
   describe('honesty report', () => {
     /** Ends a flow session with `away` seconds hidden, through the engine API. */
     const owing = (away: number): GameState => {
