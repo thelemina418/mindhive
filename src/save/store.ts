@@ -21,7 +21,7 @@ export interface SaveBlob {
 }
 
 export const SAVE_KEY = 'mindhive.save';
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 const NUM_TAG = '$num';
 
@@ -95,19 +95,25 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     const counted = isPlain(session) ? { ...session, made: encode(ZERO) } : session;
     return { ...blob, version: 6, state: { ...blob.state, session: counted, history: [], banked: null, report: null } };
   },
-  // v7: the state carries credited flow time per planet, and provisional time
-  // remembers the planet it would credit. A v6 save starts every planet at
-  // zero; its session's provisional time is held for the session habit's
-  // planet, and a report already owed credits no planet.
+  // v7: a flow session records whether it is paused. No v6 session was.
   6: (blob) => {
     if (!isPlain(blob.state)) return { ...blob, version: 7 };
+    const { session } = blob.state;
+    return { ...blob, version: 7, state: { ...blob.state, session: isPlain(session) ? { ...session, paused: false } : session } };
+  },
+  // v8: the state carries credited flow time per planet, and provisional time
+  // remembers the planet it would credit. A v7 save starts every planet at
+  // zero; its session's provisional time is held for the session habit's
+  // planet, and a report already owed credits no planet.
+  7: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 8 };
     const { session, honesty, habits } = blob.state;
     const planetOf = (habit: unknown) =>
       (Array.isArray(habits) ? habits.find((h) => isPlain(h) && h.id === habit)?.planet : undefined) ?? null;
     const held = (away: unknown, planet: unknown) => (isPlain(away) ? { ...away, planet } : away);
     return {
       ...blob,
-      version: 7,
+      version: 8,
       state: {
         ...blob.state,
         planetTime: {},

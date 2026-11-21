@@ -5,7 +5,7 @@ import { App, type BeginDraft, type Picked } from './App';
 import type { VNode } from 'preact';
 import { findAll, findButton as button } from './vnode.test-helper';
 import { D } from '../engine/num';
-import { advance, apply, initialState, type Action, type GameState, type Hex, type Planet } from '../engine/engine';
+import { advance, apply, goal, initialState, type Action, type GameState, type Hex, type Planet } from '../engine/engine';
 import { startFlow } from '../engine/flow.test-helper';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -48,7 +48,7 @@ describe('App', () => {
 
     it('opens from Begin flow while tending, sending nothing yet', () => {
       const u = ui(habits(['Writing', 'Sun']));
-      expect(u.find((n) => n.props.children === 'End flow')).toEqual([]);
+      expect(u.find((n) => n.props.children === 'End')).toEqual([]);
       u.click('Begin flow');
       expect(u.sent).toEqual([]);
       expect(u.html()).toMatch(/role="dialog"[^>]*aria-label="Begin flow"/);
@@ -275,13 +275,60 @@ describe('App', () => {
     });
   });
 
-  it('offers End flow during flow, dispatching endFlow stamped with the time', () => {
-    const sent: Action[] = [];
-    const flowing = startFlow(initialState(), 0);
-    const tree = App({ state: signal(flowing), dispatch: (a) => sent.push(a), now: () => 99, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) });
-    expect(button(tree, 'Begin flow')).toBeUndefined();
-    button(tree, 'End flow')!.props.onClick();
-    expect(sent).toEqual([{ type: 'endFlow', at: 99 }]);
+  describe('the flow screen', () => {
+    /** Sol placed on A, then 25 minutes of flow begun at 0 with 3 min 56 s passed. */
+    const flowing = () => {
+      const s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+      return advance(startFlow(s, 0), 236, 'flow');
+    };
+    const ui = (state: GameState) => {
+      const sent: Action[] = [];
+      const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 99, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) });
+      const html = render(<App state={signal(state)} dispatch={noop} now={() => 99} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
+      const buttons = findAll(tree, (n) => n.type === 'button').map((n) => n.props.children);
+      return { sent, tree, html, buttons };
+    };
+
+    it('shows only the hive, honey, Ready to tend, the timer, Pause and End', () => {
+      const v = ui(flowing());
+      expect(v.buttons).toEqual(['Pause', 'End']);
+      expect(v.html).toContain('Honey · 472');
+      expect(v.html).toContain('Ready to tend · 1');
+      expect(v.html).toContain('21:04');
+      expect(v.html).toContain('class="hive-map"');
+      expect(v.html).not.toContain(goal(flowing()));
+      expect(v.html).not.toContain('class="allowance');
+      expect(v.html).not.toContain('Begin flow');
+    });
+
+    it('shows Resume in place of Pause while paused, with the timer frozen', () => {
+      const v = ui(apply(flowing(), { type: 'pause', at: 236_000 }));
+      expect(v.buttons).toEqual(['Resume', 'End']);
+      expect(v.html).toContain('21:04');
+    });
+
+    it('rounds the timer up to the whole second and shows minutes past the hour as minutes', () => {
+      expect(ui(advance(flowing(), 0.5, 'flow')).html).toContain('21:04');
+      const s = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+      expect(ui(apply(s, { type: 'beginFlow', habit: 'h1', minutes: 90, at: 0 })).html).toContain('90:00');
+    });
+
+    for (const [label, type] of [
+      ['Pause', 'pause'],
+      ['End', 'endFlow'],
+    ] as const) {
+      it(`dispatches ${type} from ${label}, stamped with the time`, () => {
+        const v = ui(flowing());
+        button(v.tree, label)!.props.onClick();
+        expect(v.sent).toEqual([{ type, at: 99 }]);
+      });
+    }
+
+    it('dispatches resume from Resume, stamped with the time', () => {
+      const v = ui(apply(flowing(), { type: 'pause', at: 236_000 }));
+      button(v.tree, 'Resume')!.props.onClick();
+      expect(v.sent).toEqual([{ type: 'resume', at: 99 }]);
+    });
   });
 
   describe('the level bar', () => {
@@ -502,7 +549,9 @@ describe('App', () => {
         const picked = signal<Picked | null>(null);
         const sent: Action[] = [];
         const view = ui(s, picked, sent);
-        view.click(view.row('☉ Sol'));
+        // The flow screen shows no allowance to pick from at all.
+        if (s.session.mode === 'flow') expect(view.row('☉ Sol')).toBeUndefined();
+        else view.click(view.row('☉ Sol'));
         view.click(view.cell('1,0'));
         expect(picked.value).toBeNull();
         expect(sent).toEqual([]);
@@ -669,7 +718,9 @@ describe('App', () => {
       const flowing = startFlow(withSolOnA(), 0);
       const breather: GameState = { ...withSolOnA(), session: { ...initialState().session, mode: 'breather' } };
       for (const s of [flowing, breather]) {
-        for (const from of [(v: ReturnType<typeof ui>) => v.row('☽ Luna'), (v: ReturnType<typeof ui>) => v.cell('1,0')]) {
+        const froms = [(v: ReturnType<typeof ui>) => v.row('☽ Luna'), (v: ReturnType<typeof ui>) => v.cell('1,0')];
+        // The flow screen shows no allowance to drag from at all.
+        for (const from of s === flowing ? froms.slice(1) : froms) {
           const { sent, during, drag } = dragFrom(s, from, (v) => v.cell('2,0'));
           expect(during).toEqual([]);
           expect(sent).toEqual([]);

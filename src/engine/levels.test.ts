@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, apply, initialState, levelProgress, placedCount, planetLevel, remaining } from './engine';
+import { advance, advanceTo, apply, initialState, levelProgress, placedCount, planetLevel, remaining } from './engine';
 import { startFlow } from './flow.test-helper';
 
 const H = 3600;
@@ -56,6 +56,13 @@ describe('crediting a planet', () => {
     s = advance(startFlow(s, 0), 1800, 'flow');
     expect(placedCount(s.hive, 'Sun')).toBe(1);
     expect(remaining(s.hive, 'Sun')).toBe(1);
+  });
+
+  it('paused flow credits no planet time', () => {
+    let s = advanceTo(startFlow(initialState(), 0), 0);
+    s = apply(s, { type: 'pause', at: 0 });
+    s = advanceTo(s, 600_000);
+    expect(s.planetTime).toEqual({});
   });
 
   /** A ☉ session with 30 minutes hidden, ended; the habit then re-attuned to ☽ before the report. */
