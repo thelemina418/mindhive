@@ -1,4 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#c026d3"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="600" fill="#ffffff">M</text>
+  <!-- The Heart, engraved: a double gold hex on the ground, honey at its centre. -->
+  <rect width="64" height="64" fill="#0b0a08"/>
+  <g fill="none" stroke="#c9a45c" stroke-linejoin="miter">
+    <polygon stroke-width="4" points="58,32 45,54.52 19,54.52 6,32 19,9.48 45,9.48"/>
+    <polygon stroke-width="2.5" points="49,32 40.5,46.72 23.5,46.72 15,32 23.5,17.28 40.5,17.28"/>
+  </g>
+  <circle cx="32" cy="32" r="4" fill="#c9a45c"/>
 </svg>
