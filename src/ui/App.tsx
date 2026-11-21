@@ -100,7 +100,8 @@ export function App({ state, dispatch, now, picked, drag, inspected }: AppProps)
         onCell={onCell}
         onDragStart={(cell) => onDragStart({ from: 'cell', cell })}
         onDrop={onDrop}
-        routes={s.session.mode === 'tending' ? [] : rates.routes}
+        routes={tending ? [] : rates.routes}
+        paths={tending ? [] : rates.paths}
       />
       <Inspector state={s} rates={rates} cell={inspected.value} />
       <AllowanceReadout

@@ -106,6 +106,21 @@ describe('App', () => {
       expect(h.match(/data-state="open"/g)).toHaveLength(1);
     });
 
+    it('draws a sanctum as a qliphah holding its planet’s glyph, dim', () => {
+      const s = initialState();
+      const withSanctum = { ...s, hive: { ...s.hive, cells: { ...s.hive.cells, '0,1': { kind: 'sealed', sanctum: 'Mercury' } as const } } };
+      const h = render(<App state={signal(withSanctum)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />);
+      const cell = h.match(/<g[^>]*data-cell="0,1"[\s\S]*?<\/g>/)![0];
+      expect(cell).toContain('data-state="sealed"');
+      expect(cell).toMatch(/<text[^>]*class="sanctum"[^>]*>☿<\/text>/);
+      // Dim: the sanctum's glyph is drawn below full opacity.
+      const css = readFileSync(join(import.meta.dirname, 'style.css'), 'utf8');
+      const opacity = css.match(/\.sanctum\s*\{[^}]*opacity\s*:\s*([\d.]+)/)?.[1];
+      expect(Number(opacity)).toBeLessThan(1);
+      // An ordinary qliphah holds no glyph.
+      expect(h.match(/<g[^>]*data-cell="0,-1"[\s\S]*?<\/g>/)![0]).not.toContain('class="sanctum"');
+    });
+
     it('shows the allowance as name · number · effect readouts', () => {
       expect(html()).toContain('☉ Sol · 0 of 1 placed');
       expect(html()).toContain('☽ Luna · 0 of 1 placed');
@@ -257,21 +272,30 @@ describe('App', () => {
         initialState(),
       );
 
-    it('draws the Samekh line between ☉ and ☽ with its letter at the midpoint while Samekh is active', () => {
-      const html = at(withSolAndLuna());
+    const flowing = (s: GameState): GameState => ({ ...s, session: { ...s.session, mode: 'flow' } });
+
+    it('draws the Samekh line between ☉ and ☽ with its letter at the midpoint while Samekh is active in flow', () => {
+      const html = at(flowing(withSolAndLuna()));
       const path = html.match(/<g[^>]*data-path="Samekh"[\s\S]*?<\/g>/)![0];
       // A at (15, 8.66) and B at (30, 17.32), in SVG units.
       expect(path).toMatch(/<line[^>]*x1="15(\.00)?"[^>]*y1="8\.66"[^>]*x2="30(\.00)?"[^>]*y2="17\.32"/);
       expect(path).toMatch(/<text[^>]*x="22\.50"[^>]*y="12\.99"[^>]*>ס<\/text>/);
     });
 
+    it('draws path lines in flow and in a breather, and not in tending', () => {
+      const s = withSolAndLuna();
+      expect(at(s)).not.toContain('data-path');
+      expect(at(flowing(s))).toContain('data-path="Samekh"');
+      expect(at({ ...s, session: { ...s.session, mode: 'breather' } })).toContain('data-path="Samekh"');
+    });
+
     it('draws no Samekh line or letter without both a ☉ and a ☽ in one component', () => {
       const s = withSolAndLuna();
-      const html = at(apply(s, { type: 'remove', cell: B, at: 0 }));
+      const html = at(flowing(apply(s, { type: 'remove', cell: B, at: 0 })));
       expect(html).not.toContain('data-path');
       expect(html).not.toContain('ס');
-      });
     });
+  });
 
   describe('route dots', () => {
     /** The qi dots in one render of the App: each its route's source and the tint it carries. */

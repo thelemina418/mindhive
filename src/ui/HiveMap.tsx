@@ -1,7 +1,6 @@
 import { releaseCapture } from './drag';
 import {
   cellsWithin,
-  hiveRates,
   HIVE_RADIUS,
   PATHS,
   keyOf,
@@ -206,9 +205,11 @@ export interface HiveMapProps {
   onDrop: (cell: Hex) => void;
   /** The routes qi is flowing along, drawn as moving dots; empty in tending. */
   routes: readonly Route[];
+  /** The active paths, drawn as faint lines between their glyphs; empty in tending. */
+  paths: readonly ActivePath[];
 }
 
-export function HiveMap({ hive, picked, inspected, available, onCell, onDragStart, onDrop, routes }: HiveMapProps) {
+export function HiveMap({ hive, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths }: HiveMapProps) {
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
   return (
@@ -226,7 +227,7 @@ export function HiveMap({ hive, picked, inspected, available, onCell, onDragStar
           onDrop={() => onDrop(c)}
         />
       ))}
-      {hiveRates({ hive }).paths.map((p) => (
+      {paths.map((p) => (
         <PathLine key={p.path} path={p} />
       ))}
       <Dots routes={routes} />

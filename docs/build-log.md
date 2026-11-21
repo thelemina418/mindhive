@@ -143,3 +143,7 @@ FLAG: 14.2h with no new milestone (First flow session (placeholder) 0.8h → end
 - **Rates follow the mode**: in a breather the Inspector reads the breather rates (Luna fixes nothing), otherwise the flow rates, so tending shows what flow would make. Rates are per second at speed ×1; the breather's ×2 is not applied in the panel.
 - "No sentence but the effect line" is tested by shape: no line ends in `.` or `!`, and every `·`-part of the other lines is at most five words. The Inspector copy lives in `Inspector.tsx`, so the existing copy test scans it for banned words.
 - Seams tested: `fmtRate`; `hiveRates(...).byCell` / `bySource`; `inspect`; and the `App` tree (clicks set `inspected`, the panel's lines). The seams were chosen by the implementer, not confirmed with the user.
+
+**Review fixes** (code review of `spec-02-hive`):
+- **Path lines only in flow and breathers.** The spec's testing line puts route dots and path lines in flow and breather only. `HiveMap` now takes `paths` as a prop beside `routes`; `App` passes `rates.paths` in flow and breather and `[]` in tending, so `HiveMap` no longer calls `hiveRates`. This replaces #13's "needs no new prop".
+- **The sanctum drawing has a render test** (story 9): a sanctum cell is drawn sealed, with its planet's glyph at below-full opacity.
