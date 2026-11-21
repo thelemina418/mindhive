@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createShell } from './shell';
 import { initialState } from '../engine/engine';
-import { fmt } from '../num/num';
+import { D, fmt } from '../num/num';
 
 describe('shell', () => {
   it('advances flow by the wall-clock gap between frames, not the frame count', () => {
@@ -27,5 +27,13 @@ describe('shell', () => {
     shell.dispatch({ type: 'beginFlow', at: 30_000 });
     shell.frame(32_000);
     expect(fmt(shell.state.value.honey)).toBe('2');
+  });
+
+  it('replaces the whole state, as an import does, and keeps the clock', () => {
+    const shell = createShell(initialState(), 0);
+    shell.frame(5_000);
+    shell.replace({ ...initialState(), honey: D(7), session: { mode: 'flow', since: 5_000 } });
+    shell.frame(8_000);
+    expect(fmt(shell.state.value.honey)).toBe('10');
   });
 });

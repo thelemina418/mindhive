@@ -31,6 +31,24 @@ export const eq = (a: NumLike, b: NumLike): boolean => D(a).eq(b);
 export const max = (a: NumLike, b: NumLike): Num => Decimal.max(a, b);
 export const min = (a: NumLike, b: NumLike): Num => Decimal.min(a, b);
 
+/** True when `x` is a `Num`. */
+export const isNum = (x: unknown): x is Num => x instanceof Decimal;
+
+/**
+ * A `Num` as its exact components `[sign, layer, mag]`, for saving. Unlike a
+ * string, the components round-trip with no loss at any magnitude.
+ */
+export type NumParts = readonly [sign: number, layer: number, mag: number];
+
+export const toParts = (d: Num): NumParts => [d.sign, d.layer, d.mag];
+
+/** Rebuilds a `Num` from `toParts`, or returns null if `x` is not a valid triple. */
+export function fromParts(x: unknown): Num | null {
+  if (!Array.isArray(x) || x.length !== 3) return null;
+  if (!x.every((n) => typeof n === 'number' && Number.isFinite(n))) return null;
+  return Decimal.fromComponents_noNormalize(x[0], x[1], x[2]);
+}
+
 const THIN = ' ';
 const SCI_FROM = 1e6;
 

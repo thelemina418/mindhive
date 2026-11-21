@@ -18,3 +18,23 @@ body {
 .readout {
   font-variant-numeric: tabular-nums;
 }
+
+.save {
+  padding: 0 1rem 2rem;
+}
+
+.save textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0.5rem 0;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--gold);
+  font-family: monospace;
+}
+
+.save .note {
+  margin-left: 0.5rem;
+}

@@ -1,12 +1,17 @@
 import { render } from 'preact';
 import { App } from './ui/App';
+import { SaveControls } from './ui/SaveControls';
 import { createShell } from './ui/shell';
 import { initialState } from './engine/engine';
+import { createSaveStore } from './save/store';
+import { startAutosave } from './save/autosave';
 import './ui/style.css';
 
 // The shell is the only place that reads the clock; the engine is handed times.
 const now = () => Date.now();
-const shell = createShell(initialState(), now());
+const store = createSaveStore(localStorage);
+const shell = createShell(store.load() ?? initialState(), now());
+startAutosave(() => store.save(shell.state.value), document);
 
 const loop = () => {
   shell.frame(now());
@@ -14,4 +19,16 @@ const loop = () => {
 };
 requestAnimationFrame(loop);
 
-render(<App state={shell.state} dispatch={shell.dispatch} now={now} />, document.getElementById('app')!);
+const importText = (text: string): boolean => {
+  const result = store.importText(text);
+  if (result.ok) shell.replace(result.state);
+  return result.ok;
+};
+
+render(
+  <>
+    <App state={shell.state} dispatch={shell.dispatch} now={now} />
+    <SaveControls exportText={() => store.exportText(shell.state.value)} importText={importText} />
+  </>,
+  document.getElementById('app')!,
+);

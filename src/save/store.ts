@@ -1,0 +1,176 @@
+import { initialState, type GameState } from '../engine/engine';
+import { fromParts, isNum, toParts } from '../num/num';
+
+/** The slice of the Web Storage API the store needs; localStorage satisfies it. */
+export interface SaveStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
+
+/**
+ * What is written to storage and exported, as JSON. `state` is the GameState
+ * with every `Num` replaced by `{ "$num": [sign, layer, mag] }`. `revision`
+ * rises by one with every write, so a newer save can be told from an older.
+ */
+export interface SaveBlob {
+  readonly version: number;
+  readonly revision: number;
+  /** Wall-clock ms of the write. */
+  readonly savedAt: number;
+  readonly state: unknown;
+}
+
+export const SAVE_KEY = 'mindhive.save';
+export const SAVE_VERSION = 1;
+
+/**
+ * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
+ * version-n blob into a version-(n+1) blob. Version 1 is current, so the chain
+ * is empty; add an entry here, and bump SAVE_VERSION, whenever the shape of a
+ * saved state changes in a way old saves cannot load.
+ */
+const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {};
+
+const NUM_TAG = '$num';
+
+type Plain = Record<string, unknown>;
+const isPlain = (x: unknown): x is Plain => x !== null && typeof x === 'object' && !Array.isArray(x);
+
+/** Plain JSON with every `Num` replaced by its tagged components. */
+function encode(value: unknown): unknown {
+  if (isNum(value)) return { [NUM_TAG]: toParts(value) };
+  if (Array.isArray(value)) return value.map(encode);
+  if (isPlain(value)) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, encode(v)]));
+  return value;
+}
+
+class Unreadable extends Error {}
+
+/** Undoes `encode`, throwing Unreadable on a malformed tagged number. */
+function decode(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(decode);
+  if (isPlain(value)) {
+    if (NUM_TAG in value) {
+      const n = fromParts(value[NUM_TAG]);
+      if (n === null) throw new Unreadable('corrupt number');
+      return n;
+    }
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, decode(v)]));
+  }
+  return value;
+}
+
+/**
+ * Whether `value` has the shape of `template`: every field the template has is
+ * present, a `Num` where the template holds a `Num`, an object where it holds
+ * an object, and the same primitive type where it holds a non-null primitive.
+ * Checked against `initialState()`, so new fields need no save code.
+ */
+function fits(value: unknown, template: unknown): boolean {
+  if (template === null || template === undefined) return true;
+  if (isNum(template)) return isNum(value);
+  if (Array.isArray(template)) return Array.isArray(value);
+  if (isPlain(template)) {
+    return isPlain(value) && Object.keys(template).every((k) => k in value && fits(value[k], template[k]));
+  }
+  return typeof value === typeof template;
+}
+
+/** Parses, migrates and checks a blob's text, throwing Unreadable on any fault. */
+function read(text: string): { revision: number; state: GameState } {
+  let blob: unknown;
+  try {
+    blob = JSON.parse(text);
+  } catch {
+    throw new Unreadable('not JSON');
+  }
+  if (!isPlain(blob) || typeof blob.version !== 'number' || !('state' in blob)) throw new Unreadable('not a save');
+  let b = blob as unknown as SaveBlob;
+  while (b.version < SAVE_VERSION) {
+    const step = MIGRATIONS[b.version];
+    if (!step) throw new Unreadable(`no migration from version ${b.version}`);
+    b = step(b);
+  }
+  if (b.version !== SAVE_VERSION) throw new Unreadable(`unknown version ${b.version}`);
+  const state = decode(b.state);
+  if (!fits(state, initialState())) throw new Unreadable('wrong shape');
+  const revision = typeof b.revision === 'number' && Number.isFinite(b.revision) ? b.revision : 0;
+  return { revision, state: state as GameState };
+}
+
+export interface SaveStoreOptions {
+  /** Wall-clock ms, stamped on each write as `savedAt`. Defaults to Date.now. */
+  now?: () => number;
+}
+
+export interface SaveStore {
+  /** The stored game, or null when storage holds no save or an unreadable one. */
+  load(): GameState | null;
+  /** Writes `state` as the next revision. */
+  save(state: GameState): void;
+  /** `state` as save text, for the player to keep. */
+  exportText(state: GameState): string;
+  /**
+   * Reads save text. If it is a readable save, writes it as the newest
+   * revision, whatever storage holds, and returns its state. Otherwise returns
+   * `{ ok: false }` and writes nothing.
+   */
+  importText(text: string): ImportResult;
+}
+
+export type ImportResult = { readonly ok: true; readonly state: GameState } | { readonly ok: false };
+
+/** The revision of whatever blob storage holds, or 0 if none can be read. */
+function revisionIn(text: string | null): number {
+  if (text === null) return 0;
+  try {
+    const r: unknown = JSON.parse(text)?.revision;
+    return typeof r === 'number' && Number.isFinite(r) ? r : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function createSaveStore(storage: SaveStorage, { now = Date.now }: SaveStoreOptions = {}): SaveStore {
+  /** The revision this store last read or wrote. */
+  let revision = 0;
+
+  const blobText = (state: GameState, rev: number): string => {
+    const blob: SaveBlob = { version: SAVE_VERSION, revision: rev, savedAt: now(), state: encode(state) };
+    return JSON.stringify(blob);
+  };
+
+  const write = (state: GameState): void => {
+    revision += 1;
+    storage.setItem(SAVE_KEY, blobText(state, revision));
+  };
+
+  return {
+    load() {
+      const text = storage.getItem(SAVE_KEY);
+      if (text === null) return null;
+      try {
+        const loaded = read(text);
+        revision = loaded.revision;
+        return loaded.state;
+      } catch (e) {
+        if (e instanceof Unreadable) return null;
+        throw e;
+      }
+    },
+    save: write,
+    exportText: (state) => blobText(state, revision),
+    importText(text) {
+      let state: GameState;
+      try {
+        state = read(text).state;
+      } catch (e) {
+        if (e instanceof Unreadable) return { ok: false };
+        throw e;
+      }
+      revision = Math.max(revision, revisionIn(storage.getItem(SAVE_KEY)));
+      write(state);
+      return { ok: true, state };
+    },
+  };
+}
