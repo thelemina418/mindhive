@@ -7,6 +7,7 @@ import { hiveRates } from './routing';
 export * from './hive';
 export * from './catalogue';
 export * from './routing';
+export type { ActivePath } from './paths';
 export { isFree, placedCount, remaining } from './placement';
 
 /**

@@ -4,8 +4,9 @@
  * recomputed only when the layout changes, never per tick.
  */
 import { add, D, mul, ZERO, type Num } from './num';
-import { HEART, hexOf, keyOf, neighbours, type CellKey, type Hex, type Hive } from './hive';
-import { CATALOGUE, TUNING, type Element, type Qi } from './catalogue';
+import { HEART, hexOf, keyOf, neighbours, ring, type CellKey, type Hex, type Hive } from './hive';
+import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catalogue';
+import { activePaths, type ActivePath } from './paths';
 
 /** One source's route: the cells from the source to the Heart, both included, or null when stranded. */
 export interface Route {
@@ -28,6 +29,8 @@ export interface HiveRates {
   readonly diversion: Readonly<Record<CellKey, Num>>;
   /** Every source's route, for the renderer. */
   readonly routes: readonly Route[];
+  /** The active paths with their strengths, in PATHS order. */
+  readonly paths: readonly ActivePath[];
 }
 
 /**
@@ -73,26 +76,67 @@ function flowAlong(hive: Hive, cells: readonly Hex[], emitted: number, fixing: b
 const honeyOf = (qi: Qi): Num => mul(qi.rate, 1 + (qi.tint ? TUNING.zodiac[qi.tint] : 0));
 
 function compute(hive: Hive, fixing: boolean): HiveRates {
+  const paths = activePaths(hive);
+  /** A path's strength, 0 while inactive, so `base × strengthOf` is its effect. */
+  const strengthOf = (name: PathName) => paths.find((p) => p.path === name)?.strength ?? 0;
+  // Ayin: Sol emission +50% × strength, hive-wide.
+  const solBoost = 1 + TUNING.paths.Ayin * strengthOf('Ayin');
   let honey = ZERO;
   let tide = ZERO;
-  const routes: Route[] = [];
-  for (const [k, content] of Object.entries(hive.contents)) {
-    if (content.kind !== 'glyph') continue;
-    const emitted = CATALOGUE[content.variety].emits;
-    if (emitted === undefined) continue;
-    const source = hexOf(k);
-    const cells = route(hive, source);
-    // A stranded source makes nothing (ADR-0001).
-    if (!cells) {
-      routes.push({ source, cells, tints: null });
-      continue;
-    }
+  /** Runs `emitted` qi/s along `cells` to the Heart, banking its honey and Tide. */
+  const arrive = (cells: readonly Hex[], emitted: number) => {
     const { qi, tints } = flowAlong(hive, cells, emitted, fixing);
-    routes.push({ source, cells, tints });
     honey = add(honey, honeyOf(qi));
     tide = add(tide, qi.fixed);
+    return tints;
+  };
+  const routes: Route[] = [];
+  const stranded: { source: Hex; emitted: number }[] = [];
+  for (const [k, content] of Object.entries(hive.contents)) {
+    if (content.kind !== 'glyph') continue;
+    const base = CATALOGUE[content.variety].emits;
+    if (base === undefined) continue;
+    const emitted = content.variety === 'Sol' ? base * solBoost : base;
+    const source = hexOf(k);
+    const cells = route(hive, source);
+    // A stranded source makes nothing (ADR-0001), unless Nun decays its qi into a route.
+    if (!cells) {
+      routes.push({ source, cells, tints: null });
+      stranded.push({ source, emitted });
+      continue;
+    }
+    routes.push({ source, cells, tints: arrive(cells, emitted) });
   }
-  return { honey, tide, diversion: {}, routes };
+  // Nun: a share of each stranded source's raw emission enters the nearest
+  // route cell and flows on to the Heart from there, through every glyph it meets.
+  const decay = TUNING.paths.Nun * strengthOf('Nun');
+  if (decay > 0) {
+    for (const { source, emitted } of stranded) {
+      const into = nearestRouteTail(routes, source);
+      if (into) arrive(into, emitted * decay);
+    }
+  }
+  return { honey, tide, diversion: {}, routes, paths };
+}
+
+/** Hex distance between two cells. */
+const distance = (a: Hex, b: Hex): number => ring({ q: a.q - b.q, r: a.r - b.r });
+
+/**
+ * The rest of the route from the route cell nearest `from` (the Heart
+ * included), or null when no source has a route. Ties go to the cell met first
+ * walking the routes in order, each from source to Heart.
+ */
+function nearestRouteTail(routes: readonly Route[], from: Hex): readonly Hex[] | null {
+  let best: { cells: readonly Hex[]; at: number; d: number } | null = null;
+  for (const { cells } of routes) {
+    cells?.forEach((c, at) => {
+      const d = distance(c, from);
+      if (!best || d < best.d) best = { cells, at, d };
+    });
+  }
+  const found = best as { cells: readonly Hex[]; at: number } | null;
+  return found && found.cells.slice(found.at);
 }
 
 /** Whether the hive is producing in flow or in a breather; Salt fixes Tide only in flow. */

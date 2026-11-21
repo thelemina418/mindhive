@@ -20,7 +20,57 @@ export const TUNING = {
    * this). Every one is 0 until the zodiac lands (spec 05).
    */
   zodiac: { Fire: 0, Water: 0, Air: 0, Earth: 0 } as Readonly<Record<Element, number>>,
+  /**
+   * Each path's base number, which its effect scales by strength
+   * (mechanics-nigredo.md, Paths).
+   */
+  paths: {
+    /** Tide releases ×this (spec 03). */
+    Samekh: 1.5,
+    /** Sol emission +this share. */
+    Ayin: 0.5,
+    /** The share of a stranded source's qi that decays into the nearest route. */
+    Nun: 0.2,
+    /** Breather length +this share (spec 03). */
+    Resh: 0.2,
+    /** Conquest diversion +this many points (spec 04). */
+    Tzaddi: 10,
+    /** The share of a qliphah's drain that qi entering it ignores (spec 04). */
+    Peh: 1,
+  } as Readonly<Record<PathName, number>>,
+  /** Path strength is 1 + this × ln(links). */
+  pathLinks: 0.5,
 } as const;
+
+/** The six Nigredo paths, by the name of their Hebrew letter. */
+export type PathName = 'Samekh' | 'Ayin' | 'Nun' | 'Resh' | 'Tzaddi' | 'Peh';
+
+export interface PathInfo {
+  /** The two planets the path joins. */
+  readonly planets: readonly [Planet, Planet];
+  readonly letter: string;
+  readonly trump: string;
+  /** Its one-sentence effect, the base number written in. */
+  readonly effect: string;
+  /** The base number, from TUNING.paths. */
+  readonly base: number;
+}
+
+/** The paths, in the order they are reported (mechanics-nigredo.md, Paths). */
+export const PATHS: Readonly<Record<PathName, PathInfo>> = {
+  Samekh: { planets: ['Sun', 'Moon'], letter: 'ס', trump: 'Temperance', effect: 'Tide releases ×1.5', base: TUNING.paths.Samekh },
+  Ayin: { planets: ['Sun', 'Mercury'], letter: 'ע', trump: 'Devil', effect: 'Sol emission +50%', base: TUNING.paths.Ayin },
+  Nun: {
+    planets: ['Sun', 'Venus'],
+    letter: 'נ',
+    trump: 'Death',
+    effect: 'Stranded qi decays into the nearest route at 20%',
+    base: TUNING.paths.Nun,
+  },
+  Resh: { planets: ['Mercury', 'Moon'], letter: 'ר', trump: 'Sun', effect: 'Breather length +20%', base: TUNING.paths.Resh },
+  Tzaddi: { planets: ['Venus', 'Moon'], letter: 'צ', trump: 'Star', effect: 'Conquest diversion +10 points', base: TUNING.paths.Tzaddi },
+  Peh: { planets: ['Mercury', 'Venus'], letter: 'פ', trump: 'Tower', effect: 'Qi entering a qliphah ignores its drain', base: TUNING.paths.Peh },
+};
 
 /** The four elements a glyph may tint qi with. Spirit comes later. */
 export type Element = 'Fire' | 'Water' | 'Air' | 'Earth';
