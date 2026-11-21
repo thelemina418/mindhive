@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { apply, hiveRates, initialState, keyOf, type Action, type GameState, type Hex, type Variety } from './engine';
-import { eq } from './num';
+import { apply, CATALOGUE, hiveRates, initialState, keyOf, type Action, type GameState, type Hex, type Variety } from './engine';
+import { eq, isNum } from './num';
 
 const HEART: Hex = { q: 0, r: 0 };
 const A: Hex = { q: 1, r: 0 };
@@ -120,5 +120,13 @@ describe('Conduit', () => {
     const s = run(opened(C), place('Sol', A), place('Luna', C));
     expect(hiveRates(s).paths).toEqual([]);
     expect(hiveRates(withConduits(s, B)).paths.map((p) => [p.path, p.strength])).toEqual([['Samekh', 1]]);
+  });
+});
+
+describe('emission (ADR-0003)', () => {
+  it('is a Num for every source in the catalogue', () => {
+    const sources = Object.values(CATALOGUE).filter((v) => v.emits !== undefined);
+    expect(sources.length).toBeGreaterThan(0);
+    expect(sources.every((v) => isNum(v.emits))).toBe(true);
   });
 });

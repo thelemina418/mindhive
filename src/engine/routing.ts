@@ -3,7 +3,7 @@
  * (02-hive.md, Routing and rates). Pure, and cached per hive, so it is
  * recomputed only when the layout changes, never per tick.
  */
-import { add, D, mul, ZERO, type Num } from './num';
+import { add, mul, ZERO, type Num } from './num';
 import { HEART, hexOf, keyOf, neighbours, ring, type CellKey, type Hex, type Hive } from './hive';
 import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catalogue';
 import { activePaths, type ActivePath } from './paths';
@@ -98,11 +98,11 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
 function flowAlong(
   hive: Hive,
   cells: readonly Hex[],
-  emitted: number,
+  emitted: Num,
   fixing: boolean,
   entering: (cell: CellKey, rate: Num) => void,
 ) {
-  let qi: Qi = { rate: D(emitted), tint: null, fixed: ZERO };
+  let qi: Qi = { rate: emitted, tint: null, fixed: ZERO };
   const tints: (Element | null)[] = [];
   for (const c of cells) {
     const content = hive.contents[keyOf(c)];
@@ -127,7 +127,7 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
   const byCell: Record<CellKey, { through: Num; sources: Hex[] }> = {};
   const bySource: Record<CellKey, Num> = {};
   /** Runs `source`'s `emitted` qi/s along `cells` to the Heart, banking its honey and Tide. */
-  const arrive = (source: Hex, cells: readonly Hex[], emitted: number) => {
+  const arrive = (source: Hex, cells: readonly Hex[], emitted: Num) => {
     const entering = (k: CellKey, rate: Num) => {
       const at = (byCell[k] ??= { through: ZERO, sources: [] });
       at.through = add(at.through, rate);
@@ -141,12 +141,12 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
     return tints;
   };
   const routes: Route[] = [];
-  const stranded: { source: Hex; emitted: number }[] = [];
+  const stranded: { source: Hex; emitted: Num }[] = [];
   for (const [k, content] of Object.entries(hive.contents)) {
     if (content.kind !== 'glyph') continue;
     const base = CATALOGUE[content.variety].emits;
     if (base === undefined) continue;
-    const emitted = content.variety === 'Sol' ? base * solBoost : base;
+    const emitted = content.variety === 'Sol' ? mul(base, solBoost) : base;
     const source = hexOf(k);
     const cells = pulledRoute(hive, source) ?? route(hive, source);
     bySource[k] = ZERO;
@@ -164,7 +164,7 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
   if (decay > 0) {
     for (const { source, emitted } of stranded) {
       const into = nearestRouteTail(routes, source);
-      if (into) arrive(source, into, emitted * decay);
+      if (into) arrive(source, into, mul(emitted, decay));
     }
   }
   return { honey, tide, diversion: {}, routes, paths, byCell, bySource };

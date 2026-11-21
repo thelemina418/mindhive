@@ -2,7 +2,7 @@
  * The variety catalogue and the one table of tunable numbers. Every number the
  * pace runner may tune lives in TUNING; the catalogue only refers to it.
  */
-import { add, mul, type Num } from './num';
+import { add, D, mul, type Num } from './num';
 import type { Planet, Variety } from './hive';
 
 /** Every tunable number of the hive, in one place (mechanics-nigredo.md). */
@@ -94,7 +94,7 @@ export interface VarietyInfo {
   readonly planet: Planet;
   readonly principle: Principle;
   /** Raw qi/s emitted, for a source; absent for a glyph that emits nothing. */
-  readonly emits?: number;
+  readonly emits?: Num;
   /**
    * The glyph's principle, applied once to the qi passing through it.
    * `fixing` is true in flow, when Salt fixes qi into Tide, and false in a
@@ -107,7 +107,7 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
   Sol: {
     planet: 'Sun',
     principle: 'Sulphur',
-    emits: TUNING.solEmission,
+    emits: D(TUNING.solEmission),
     step: (qi) => ({ ...qi, rate: mul(qi.rate, TUNING.sulphur) }),
   },
   Luna: {

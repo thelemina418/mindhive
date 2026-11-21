@@ -147,3 +147,4 @@ FLAG: 14.2h with no new milestone (First flow session (placeholder) 0.8h → end
 **Review fixes** (code review of `spec-02-hive`):
 - **Path lines only in flow and breathers.** The spec's testing line puts route dots and path lines in flow and breather only. `HiveMap` now takes `paths` as a prop beside `routes`; `App` passes `rates.paths` in flow and breather and `[]` in tending, so `HiveMap` no longer calls `hiveRates`. This replaces #13's "needs no new prop".
 - **The sanctum drawing has a render test** (story 9): a sanctum cell is drawn sealed, with its planet's glyph at below-full opacity.
+- **Emission is a `Num` end to end (ADR-0003).** `VarietyInfo.emits` is a `Num`, and the router carries each source's emission, Ayin's boost and Nun's decay as `Num`s. Path strength and the `TUNING` coefficients stay plain numbers: they are multipliers, not amounts.
