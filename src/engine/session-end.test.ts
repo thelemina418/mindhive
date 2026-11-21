@@ -28,7 +28,7 @@ describe('the end of a session', () => {
   ])('banks for %i credited minutes a breather of %s seconds', (minutes, seconds) => {
     const s = visibleSession(minutes);
     expect(s.banked).toBe(seconds);
-    expect(s.report?.breather).toBe(seconds);
+    expect(s.report).toMatchObject({ breather: seconds });
   });
 
   it('replaces a banked breather with a newer one, and keeps it through beginFlow', () => {

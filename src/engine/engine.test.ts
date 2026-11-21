@@ -288,6 +288,8 @@ describe('trust accounting', () => {
             { type: 'hide', at },
             { type: 'show', at },
             { type: 'answerHonesty', working: rnd() < 0.5, at },
+            { type: 'takeBreather', at },
+            { type: 'endBreather', at },
             { type: 'reattune', habit: 'h1', planet: rnd() < 0.5 ? 'Sun' : 'Moon', at },
           ];
           s = apply(s, actions[Math.floor(rnd() * actions.length)]!);

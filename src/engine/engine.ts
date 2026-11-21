@@ -1,7 +1,7 @@
-import { add, mul, ZERO, type Num } from './num';
+import { add, mul, sub, ZERO, type Num } from './num';
 import { openingHive, type Hex, type Hive, type Planet, type Variety } from './hive';
 import { move, place, remaining, remove, swap } from './placement';
-import { TUNING } from './catalogue';
+import { TUNING, type PathName } from './catalogue';
 import { hiveRates } from './routing';
 import { planetAllowance, planetLevel } from './levels';
 
@@ -67,12 +67,44 @@ export interface GameState {
    * an honesty report is owed it holds only the trusted part, and is settled
    * when the report is answered.
    */
-  readonly report: SessionReport | null;
-  /** Every ended flow session, oldest first. Append-only real-life record (ADR-0002). */
-  readonly history: readonly SessionEntry[];
+  readonly report: SessionReport | BreatherEntry | null;
+  /** Every ended flow session and breather, oldest first. Append-only real-life record (ADR-0002). */
+  readonly history: readonly (SessionEntry | BreatherEntry)[];
   /** The length in seconds of the banked breather, or null when none is banked. At most one is held. */
   readonly banked: number | null;
+  /** The breather running now, or null outside one. */
+  readonly breather: Breather | null;
 }
+
+/**
+ * A breather in progress. Its length is fixed when it is taken, and the whole
+ * Tide store then held (`tide`) is scheduled to release at a steady rate over it.
+ */
+export interface Breather {
+  /** Seconds, the Resh bonus included. */
+  readonly length: number;
+  /** Seconds run so far. */
+  readonly elapsed: number;
+  /** The Tide scheduled to release over the whole length. */
+  readonly tide: Num;
+  /** The Tide released so far. */
+  readonly released: Num;
+  /** Honey made so far, the hive's and the released Tide's. */
+  readonly made: Num;
+}
+
+/** One ended breather, as the history keeps it and the report shows it. `at` is its end (wall-clock ms). */
+export interface BreatherEntry {
+  readonly at: number;
+  /** Seconds run. */
+  readonly seconds: number;
+  readonly honey: Num;
+  /** Tide released. */
+  readonly released: Num;
+}
+
+/** Whether a history entry or report is a breather's. */
+export const isBreather = (e: SessionEntry | BreatherEntry): e is BreatherEntry => 'released' in e;
 
 /** One ended flow session, as the history keeps it. `at` is its end (wall-clock ms). */
 export interface SessionEntry {
@@ -223,6 +255,8 @@ export type Action =
   | { readonly type: 'show'; readonly at: number }
   | { readonly type: 'answerHonesty'; readonly working: boolean; readonly at: number }
   | { readonly type: 'dismiss'; readonly at: number }
+  | { readonly type: 'takeBreather'; readonly at: number }
+  | { readonly type: 'endBreather'; readonly at: number }
   | { readonly type: 'place'; readonly variety: Variety; readonly cell: Hex; readonly at: number }
   | { readonly type: 'move'; readonly from: Hex; readonly to: Hex; readonly at: number }
   | { readonly type: 'swap'; readonly a: Hex; readonly b: Hex; readonly at: number }
@@ -245,6 +279,7 @@ export function initialState(): GameState {
     report: null,
     history: [],
     banked: null,
+    breather: null,
   };
 }
 
@@ -252,7 +287,7 @@ export function apply(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'beginFlow':
       // The report must be answered first; flow never settles it silently.
-      if (state.honesty || state.session.mode === 'flow') return state;
+      if (state.honesty || state.session.mode !== 'tending') return state;
       if (!isFlowLength(action.minutes) || !state.habits.some((h) => h.id === action.habit)) return state;
       return {
         ...state,
@@ -264,6 +299,19 @@ export function apply(state: GameState, action: Action): GameState {
       return endSession(state, action.at);
     case 'dismiss':
       return state.report && !state.honesty ? { ...state, report: null } : state;
+    case 'takeBreather': {
+      if (state.session.mode !== 'tending' || state.banked === null || state.honesty) return state;
+      const length = state.banked * (1 + TUNING.paths.Resh * strengthOf(state, 'Resh'));
+      return {
+        ...state,
+        session: session('breather', action.at),
+        breather: { length, elapsed: 0, tide: state.tide, released: ZERO, made: ZERO },
+        banked: null,
+        report: null,
+      };
+    }
+    case 'endBreather':
+      return endBreather(state, action.at);
     case 'pause':
     case 'resume': {
       // Only flow pauses, and only a running session pauses (a paused one resumes).
@@ -298,7 +346,7 @@ export function apply(state: GameState, action: Action): GameState {
           )
         : { ...state, honesty: null };
       const r = state.report;
-      if (!r) return answered;
+      if (!r || isBreather(r)) return answered;
       return settle(
         answered,
         action.working ? { ...r, credited: r.credited + owed.awaySeconds, honey: add(r.honey, owed.held) } : r,
@@ -355,6 +403,50 @@ function layout(state: GameState, change: (hive: Hive) => Hive): GameState {
   return hive === state.hive ? state : { ...state, hive };
 }
 
+/** A path's strength in the layout, 0 while inactive. */
+const strengthOf = (state: GameState, path: PathName): number =>
+  hiveRates(state).paths.find((p) => p.path === path)?.strength ?? 0;
+
+/**
+ * Ends the running breather at `at`, paying only for the time it ran: the
+ * unreleased Tide stays in the store. The result is the report and joins the
+ * history. Outside a breather it changes nothing.
+ */
+function endBreather(state: GameState, at: number): GameState {
+  const b = state.breather;
+  if (state.session.mode !== 'breather' || !b) return state;
+  const result: BreatherEntry = { at, seconds: b.elapsed, honey: b.made, released: b.released };
+  return {
+    ...state,
+    session: session('tending', at),
+    breather: null,
+    report: result,
+    history: [...state.history, result],
+  };
+}
+
+/**
+ * Runs the breather for `seconds`: the hive at ×2 with no fixing, plus the
+ * Tide released over them, which arrives at the Heart as Water qi and becomes
+ * honey × the Samekh multiplier × (1 + the Water zodiac multiplier). Release
+ * stops once the whole scheduled Tide is out. Breather time is trusted and is
+ * not credited.
+ */
+function breathe(state: GameState, b: Breather, seconds: number): GameState {
+  const hive = mul(hiveRates(state, 'breather').honey, SPEED.breather * seconds);
+  const elapsed = b.elapsed + seconds;
+  const released = mul(b.tide, Math.min(1, elapsed / b.length));
+  const releasing = sub(released, b.released);
+  const samekh = 1 + (TUNING.paths.Samekh - 1) * strengthOf(state, 'Samekh');
+  const made = add(hive, mul(releasing, samekh * (1 + TUNING.zodiac.Water)));
+  return {
+    ...state,
+    honey: add(state.honey, made),
+    tide: sub(state.tide, releasing),
+    breather: { ...b, elapsed, released, made: add(b.made, made) },
+  };
+}
+
 /** How fast the hive runs in each mode: a breather runs it ×2, tending is frozen. */
 const SPEED: Record<Mode, number> = { flow: 1, breather: TUNING.breather, tending: 0 };
 
@@ -362,13 +454,19 @@ const SPEED: Record<Mode, number> = { flow: 1, breather: TUNING.breather, tendin
  * Passes `seconds` of wall-clock time in `mode`, making the hive's honey/s and
  * Tide/s (`hiveRates` for the mode, cached per layout) times the mode's speed.
  * A breather fixes no Tide; tending produces nothing. Visible flow is trusted:
- * produced and credited (to the session habit's planet too) at once. A
- * breather is trusted production but credits no time. Hidden flow is
- * provisional: its time, honey and Tide are held for the honesty report. Zero, negative or non-finite `seconds` change nothing, so
- * credited time can never fall.
+ * produced and credited (to the session habit's planet too) at once. Hidden
+ * flow is provisional: its time, honey and Tide are held for the honesty
+ * report. A breather is trusted production but credits no time; a running one
+ * also releases its Tide (see `breathe`). Zero, negative or non-finite
+ * `seconds` change nothing, so credited time can never fall.
  */
 export function advance(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
+  if (mode === 'breather') {
+    if (state.session.mode === 'breather' && state.breather) return breathe(state, state.breather, seconds);
+    // Outside a running breather (pace runs, previews): the hive at ×2, nothing released.
+    return { ...state, honey: add(state.honey, mul(hiveRates(state, 'breather').honey, SPEED.breather * seconds)) };
+  }
   const rates = hiveRates(state, mode);
   const made = mul(rates.honey, SPEED[mode] * seconds);
   const fixed = mul(rates.tide, SPEED[mode] * seconds);
@@ -378,7 +476,6 @@ export function advance(state: GameState, seconds: number, mode: Mode): GameStat
     return { ...state, session: { ...s, provisional } };
   }
   const produced = { ...state, honey: add(state.honey, made), tide: add(state.tide, fixed) };
-  if (mode === 'breather') return produced;
   return credit({ ...produced, session: { ...s, trusted: s.trusted + seconds, made: add(s.made, made) } }, sessionPlanet(state), seconds);
 }
 
@@ -411,9 +508,10 @@ function credit(state: GameState, planet: Planet | null, seconds: number): GameS
  * start of the gap (visible is trusted, hidden flow is provisional). A flow
  * gap that reaches the planned end is split there: flow up to that instant,
  * the session ended at it (as `endFlow` does), then tending for the rest, so
- * one big gap gives the same result as many small ones. A paused session
- * passes no time at all. With no clock yet it
- * only starts one; it never runs the clock backwards.
+ * one big gap gives the same result as many small ones. A breather's gap is
+ * split the same way at its end, so it ends by itself while the app is closed.
+ * A paused session passes no time at all. With no clock yet it only starts
+ * one; it never runs the clock backwards.
  */
 export function advanceTo(state: GameState, now: number): GameState {
   if (state.clock === null) return { ...state, clock: now };
@@ -421,6 +519,11 @@ export function advanceTo(state: GameState, now: number): GameState {
   const seconds = (now - state.clock) / 1000;
   // A paused flow session passes time as tending does: it makes nothing.
   const mode = state.session.paused ? 'tending' : state.session.mode;
+  if (mode === 'breather' && state.breather) {
+    const left = state.breather.length - state.breather.elapsed;
+    if (seconds < left) return { ...advance(state, seconds, mode), clock: now };
+    return { ...endBreather(advance(state, left, mode), state.clock + left * 1000), clock: now };
+  }
   if (mode !== 'flow') return { ...advance(state, seconds, mode), clock: now };
   const left = remainingSeconds(state);
   if (seconds < left) return { ...advance(state, seconds, 'flow'), clock: now };

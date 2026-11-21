@@ -1,12 +1,12 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt } from '../engine/num';
-import { CATALOGUE, disclosure, goal, hiveRates, isFree, keyOf, readyToTend, remaining, remainingSeconds, type Action, type GameState, type Hex, type Variety } from '../engine/engine';
+import { CATALOGUE, disclosure, goal, hiveRates, isBreather, isFree, keyOf, readyToTend, remaining, remainingSeconds, type Action, type GameState, type Hex, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector } from './Inspector';
 import { LevelBar } from './LevelBar';
 import { BeginFlowDialog, openDraft, type BeginDraft } from './BeginFlowDialog';
-import { SessionSummary } from './SessionSummary';
+import { BreatherSummary, SessionSummary } from './SessionSummary';
 import { SaveControls, type SaveControlsProps } from './SaveControls';
 
 export type { BeginDraft };
@@ -162,8 +162,10 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const endDrag = () => (drag.value = null);
   // The rates of the mode producing now; tending shows what flow would make.
   const rates = hiveRates(s, s.session.mode === 'breather' ? 'breather' : 'flow');
+  const dismiss = () => dispatch({ type: 'dismiss', at: now() });
   // Begin flow waits on disclosure; the flow screen hides it anyway.
   const hideBegin = !shows.has('beginFlow');
+  const dialog = tending && !hideBegin && begin.value;
   const answer = (working: boolean) => () => dispatch({ type: 'answerHonesty', working, at: now() });
   return (
     <main class="hive" onPointerUp={endDrag} onPointerCancel={endDrag}>
@@ -196,6 +198,14 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
             End
           </button>
         </section>
+      ) : s.breather ? (
+        // The calm screen: nothing to do but step away, and one quiet way back.
+        <section class="breather" aria-label="Breather">
+          <p class="calm">{`Step away. The hive is working. ${timer(s.breather.length - s.breather.elapsed)}`}</p>
+          <button type="button" class="quiet" onClick={() => dispatch({ type: 'endBreather', at: now() })}>
+            Return early
+          </button>
+        </section>
       ) : (
         <AllowanceReadout
           hive={s.hive}
@@ -218,13 +228,26 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           </button>
         </p>
       ) : s.report ? (
-        <SessionSummary report={s.report} onContinue={() => dispatch({ type: 'dismiss', at: now() })} />
-      ) : flow || hideBegin ? null : begin.value ? (
+        isBreather(s.report) ? (
+          <BreatherSummary result={s.report} onContinue={dismiss} />
+        ) : (
+          <SessionSummary report={s.report} onContinue={dismiss} />
+        )
+      ) : dialog ? (
         <BeginFlowDialog state={s} draft={begin} dispatch={dispatch} now={now} />
       ) : (
-        <button type="button" onClick={() => (begin.value = openDraft(s))}>
-          Begin flow
-        </button>
+        tending && <>
+          {hideBegin || (
+            <button type="button" onClick={() => (begin.value = openDraft(s))}>
+              Begin flow
+            </button>
+          )}
+          {s.banked !== null && (
+            <button type="button" onClick={() => dispatch({ type: 'takeBreather', at: now() })}>
+              {`Take breather · ${Math.round(s.banked / 60)} min`}
+            </button>
+          )}
+        </>
       )}
       {tending && (shows.has('almanac') || shows.has('grimoire')) && (
         <nav class="entries" aria-label="Almanac and Grimoire">

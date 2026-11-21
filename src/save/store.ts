@@ -21,7 +21,7 @@ export interface SaveBlob {
 }
 
 export const SAVE_KEY = 'mindhive.save';
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 const NUM_TAG = '$num';
 
@@ -121,6 +121,11 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
         honesty: held(honesty, null),
       },
     };
+  },
+  // v9: the state carries the running breather. A v8 save had none running.
+  8: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 9 };
+    return { ...blob, version: 9, state: { ...blob.state, breather: null } };
   },
 };
 

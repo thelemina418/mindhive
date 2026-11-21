@@ -96,6 +96,16 @@ summary {
   margin-left: 0.5rem;
 }
 
+/* The breather's calm screen: one line, and one quiet way back. */
+.breather .calm {
+  font-variant-numeric: tabular-nums;
+}
+
+.breather .quiet {
+  border-color: transparent;
+  opacity: 0.6;
+}
+
 .save {
   padding: 0 1rem 2rem;
 }

@@ -3,8 +3,6 @@ import { findGaps, type Gap } from './gaps';
 
 /** One flow session of the scripted player: 50 minutes, fully visible (all trusted). */
 export const FLOW_SECONDS = 50 * 60;
-/** Placeholder breather length until spec 03 (cadence) sets the real one. */
-export const BREATHER_SECONDS = 10 * 60;
 /** Wall-clock time the player spends tending. Tending is frozen, so it only moves `at`. */
 export const TENDING_SECONDS = 5 * 60;
 
@@ -86,8 +84,14 @@ export function runPace({ hours, milestones, strategies }: PaceOptions): PaceRep
     if (state.honesty) state = apply(state, { type: 'answerHonesty', working: true, at });
     check();
 
-    state = advance(state, BREATHER_SECONDS, 'breather');
-    at += BREATHER_SECONDS * 1000;
+    // The scripted player takes the breather the session banked and lets it run out.
+    state = apply(state, { type: 'takeBreather', at });
+    if (state.breather) {
+      const { length } = state.breather;
+      state = advance(state, length, 'breather');
+      at += length * 1000;
+      state = apply(state, { type: 'endBreather', at });
+    }
     check();
 
     for (const s of strategies) state = s.tend(state, at);
