@@ -1,6 +1,9 @@
 :root {
   --ground: #0b0a08;
   --gold: #c9a45c;
+  /* Qi in motion, the only hues on screen: raw qi, then one colour per element. */
+  --qi: #f1e3b4;
+  --water: #4f8fd6;
   color-scheme: dark;
 }
 
@@ -126,6 +129,19 @@ body {
 
 .cell.available .outline {
   stroke-width: 1.4;
+}
+
+/* Qi in motion: dots along each route, coloured by their tint. */
+.qi {
+  stroke: none;
+}
+
+.qi.raw {
+  fill: var(--qi);
+}
+
+.qi.water {
+  fill: var(--water);
 }
 
 .allowance {

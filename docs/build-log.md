@@ -78,6 +78,33 @@ The flag is expected: chunk 01 has no progression to reach.
 - **Save v4**: `Away` gained `tide`, so `session.provisional` and a non-null `honesty` from a v3 save get zero Tide. The opening `tide` store already round-tripped in v3.
 - The foundation's "1×, 2×, 0×" advance test moved from the Luna puzzle to Sol on A, since Luna now changes the flow rate.
 
+**Built (#18, pace runner places all allowance)**: the pace runner's `place-all-allowance` move follows the spec heuristic: each source goes on the free open cell farthest from the Heart that still gets a route once the cells between are filled, and the remaining glyphs fill those cells. It acts only through `apply`; no milestones were added. On the opening hive it places Sol on B and Luna on A, replacing #11's stopgap (sources nearest the Heart, which gave Sol on A and Luna on B).
+
+**Improvised**:
+- **"Still gets a route" means the shortest chain through occupied or free open cells.** For each candidate cell the move runs a BFS to the Heart through cells that are occupied or free, expanding neighbours in `DIRECTIONS` order as the router does. The candidate qualifies when that chain's empty cells number no more than the glyphs left after the source. Candidates are tried farthest ring first, ties in `cellsWithin` order. The BFS lives in `src/pace/registry.ts` because the router's own `route` follows only occupied cells and is private.
+- **The cells between are filled nearest the Heart first, with non-sources before sources**, so a Luna goes on the route rather than a second Sol. Sources are placed one at a time, each with its own cells between, until no source is left or none can be routed. Any glyph still unplaced then goes on the free cell nearest the Heart, so the move always spends the whole allowance when there is room.
+- **The pace tests now use the computed rates.** In the opening layout each cycle after the first makes 4200 honey and 1800 Tide in flow (1.4 and 0.6 /s for 50 min) and 2400 honey in the breather (2 /s at ×2 for 10 min, no Tide). The milestone test's `6000 honey` is now first seen at 2.0h (end of the second cycle's breather), not 1.83h.
+
+**Pace runner reported** (default span, 15 credited hours; 14 producing cycles × 6600 honey):
+
+```
+Pace · 15 cycles · 15.0h credited · honey 92 400
+
+Milestones (milestone · credited hours · target)
+  First flow session (placeholder) · 0.8h · target —
+
+FLAG: 14.2h with no new milestone (First flow session (placeholder) 0.8h → end of run 15.0h)
+```
+
+**Built (#15, route dots)**: in flow and in a breather, `HiveMap` draws qi dots along every route `hiveRates` computed for that mode, each crossing one step toward the Heart on a loop. A dot is coloured by its tint: raw qi pale gold, Water the Water colour. There are no dots in tending, and none for a stranded source.
+
+**Improvised**:
+- **One dot per step of a route**, from a cell to the next, coloured by `tints[i]` (the tint of the qi leaving that cell). Sol on B → Luna on A shows a pale-gold dot from B to A and a Water dot from A to the Heart, so the colour changes where Luna acts.
+- **The motion is SMIL `<animateMotion>`** (`from`/`to` points, 0.9 s per step, repeating), so no script or timer drives it and nothing reads it back. Preact's types have no `path` on `animateMotion`, hence `from`/`to`. The dots sit in an `aria-hidden` group drawn above the cells.
+- `HiveMap` takes `routes`; `App` passes `hiveRates(s, mode).routes` in flow and breather and `[]` in tending.
+- **Colours**: `--qi` (#f1e3b4, pale gold, lighter than the line-art gold) and `--water` (#4f8fd6) are tokens on `:root`; `docs/design/` names each element's colour but gives no values, so these are placeholders. Only Water has a rule (`.qi.water`), as Water is the only tint so far; a new element needs a token and a `.qi.<element>` rule. A test checks that literal colours appear only on `:root` and that `--qi` and the element tokens are used only by `.qi` rules.
+- Dots ignore `prefers-reduced-motion` for now: SMIL animations are not governed by CSS.
+
 **Built (#13, paths and the Samekh line)**: the six Nigredo paths are data in `PATHS` (`src/engine/catalogue.ts`): planets, Hebrew letter, trump, one-sentence effect and base number, the numbers in `TUNING.paths` and the strength coefficient in `TUNING.pathLinks`. `src/engine/paths.ts` finds the connected components of occupied cells and the active paths. `hiveRates` returns `paths` (each `{ path, strength, links }`, in `PATHS` order). Ayin and Nun act on the rates; Samekh, Resh, Tzaddi and Peh are listed but change nothing until spec 03 or 04. `HiveMap` draws each active path as a faint gold line between its linked glyphs with its letter at the midpoint.
 
 **Improvised**:

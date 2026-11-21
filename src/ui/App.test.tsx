@@ -134,6 +134,21 @@ describe('App', () => {
       );
       expect(colours.every((c) => /^(var\(--(gold|ground)\)|none|transparent)$/.test(c))).toBe(true);
     });
+
+    it('gives a hue to qi in motion and nothing else', () => {
+      const css = readFileSync(join(import.meta.dirname, 'style.css'), 'utf8');
+      const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, sel, body]) => ({ sel: sel!.trim(), body: body! }));
+      const fill = (sel: string) => rules.find((r) => r.sel === sel)?.body.match(/fill\s*:\s*([^;]+)/)?.[1]!.trim();
+      expect(fill('.qi.raw')).toBe('var(--qi)');
+      expect(fill('.qi.water')).toBe('var(--water)');
+      for (const { sel, body } of rules) {
+        const qi = /\.qi\b/.test(sel);
+        // Colour is written literally only as a token on :root.
+        if (sel !== ':root') expect(body, sel).not.toMatch(/#[0-9a-f]{3,8}\b|rgb|hsl|oklch/i);
+        // Element hues, and pale gold qi, are used only by qi dots.
+        if (!qi) expect(body, sel).not.toMatch(/var\(--(fire|water|air|earth|spirit|qi)\)/);
+      }
+    });
   });
 
   describe('click-to-pick, click-to-place', () => {
@@ -253,6 +268,40 @@ describe('App', () => {
       const html = at(apply(s, { type: 'remove', cell: B, at: 0 }));
       expect(html).not.toContain('data-path');
       expect(html).not.toContain('ס');
+      });
+    });
+
+  describe('route dots', () => {
+    /** The qi dots in one render of the App: each its route's source and the tint it carries. */
+    const dots = (state: GameState) =>
+      findAll(App({ state: signal(state), dispatch: noop, now: () => 0, picked: signal(null), drag: signal(null) }), (n) =>
+        String(n.props.class).split(' ').includes('qi'),
+      ).map((n) => ({ source: n.props['data-source'], tint: n.props['data-tint'] }));
+    const withSolOnA = () => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+    const inMode = (s: GameState, mode: 'flow' | 'breather'): GameState => ({ ...s, session: { ...s.session, mode } });
+
+    it('travel each route in flow and in a breather, and not in tending', () => {
+      expect(dots(withSolOnA())).toEqual([]);
+      for (const mode of ['flow', 'breather'] as const) {
+        const seen = dots(inMode(withSolOnA(), mode));
+        expect(seen.length).toBeGreaterThan(0);
+        expect(seen.every((d) => d.source === '1,0')).toBe(true);
+      }
+    });
+
+    it('leave a stranded source without dots', () => {
+      const solOnB = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 0 });
+      expect(dots(inMode(solOnB, 'flow'))).toEqual([]);
+    });
+
+    it('take the tint along the route: pale gold before Luna, Water after', () => {
+      let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 0 });
+      s = apply(s, { type: 'place', variety: 'Luna', cell: { q: 1, r: 0 }, at: 0 });
+      // Sol on B → Luna on A → Heart: raw leaving Sol, Water leaving Luna.
+      expect(dots(inMode(s, 'flow'))).toEqual([
+        { source: '2,0', tint: 'raw' },
+        { source: '2,0', tint: 'Water' },
+      ]);
     });
   });
 
