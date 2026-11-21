@@ -37,6 +37,15 @@ describe('advance', () => {
     expect(eq(breather, flow)).toBe(false);
   });
 
+  it('changes nothing for zero, negative or non-finite seconds, in any mode', () => {
+    const s = withHoney();
+    for (const mode of ['flow', 'breather'] as const) {
+      for (const seconds of [0, -600, Number.NaN]) expect(advance(s, seconds, mode)).toEqual(s);
+    }
+    const hidden = apply(apply(initialState(), { type: 'beginFlow', at: 0 }), { type: 'hide', at: 0 });
+    expect(advance(hidden, -600, 'flow')).toEqual(hidden);
+  });
+
   it('is not driven by the number of calls', () => {
     const s = apply(initialState(), { type: 'beginFlow', at: 0 });
     let many = s;

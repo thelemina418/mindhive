@@ -1,4 +1,4 @@
-import { add, mul, ZERO, type Num } from './num';
+import { add, D, mul, ZERO, type Num } from './num';
 
 /**
  * The three things the player can be doing (philosophy.md). Flow and breather
@@ -95,16 +95,17 @@ export function apply(state: GameState, action: Action): GameState {
 }
 
 /** Placeholder honey per second for each mode, until real production lands. */
-const RATE: Record<Mode, number> = { flow: 1, breather: 2, tending: 0 };
+const RATE: Record<Mode, Num> = { flow: D(1), breather: D(2), tending: ZERO };
 
 /**
  * Passes `seconds` of wall-clock time in `mode`. Tending produces nothing.
  * Visible flow and any breather are trusted: produced and credited at once.
  * Hidden flow is provisional: its time and production are held for the
- * honesty report.
+ * honesty report. Zero, negative or non-finite `seconds` change nothing, so
+ * credited time can never fall.
  */
 export function advance(state: GameState, seconds: number, mode: Mode): GameState {
-  if (mode === 'tending') return state;
+  if (mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
   const made = mul(RATE[mode], seconds);
   if (mode === 'flow' && !state.visible) {
     const p = state.provisional;
