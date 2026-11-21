@@ -91,3 +91,14 @@ export function fmt(d: Num): string {
   }
   return prefix + body(v);
 }
+
+/**
+ * Display formatter for a rate per second: one decimal place, truncated like
+ * fmt's mantissa (with the same slack for float error), so `2.0` and `1.4`.
+ * From 1e6 it is `fmt`. Negative rates do not occur.
+ */
+export function fmtRate(d: Num): string {
+  if (d.gte(SCI_FROM)) return fmt(d);
+  const tenths = Math.floor(d.toNumber() * 10 + 1e-6);
+  return `${plain(Math.floor(tenths / 10))}.${tenths % 10}`;
+}

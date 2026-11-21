@@ -71,6 +71,35 @@ describe('hiveRates', () => {
     expect(route?.cells).toEqual([src, A, { q: 0, r: 0 }]);
   });
 
+  describe('per cell', () => {
+    it('reports the qi/s entering a glyph and the sources whose routes pass through it', () => {
+      const { byCell } = hiveRates(run(initialState(), place('Sol', B), place('Luna', A)));
+      expect(eq(byCell['1,0']!.through, 2)).toBe(true);
+      expect(byCell['1,0']!.sources).toEqual([B]);
+      // A source's own emission passes through it.
+      expect(eq(byCell['2,0']!.through, 1)).toBe(true);
+      expect(byCell['2,0']!.sources).toEqual([B]);
+    });
+
+    it('has no entry for a glyph no qi passes through, nor for the Heart', () => {
+      const { byCell } = hiveRates(run(initialState(), place('Sol', A), place('Luna', B)));
+      expect(byCell['2,0']).toBeUndefined();
+      expect(byCell['0,0']).toBeUndefined();
+    });
+
+    it('sums the qi of every route through a cell', () => {
+      // Sol on B (1 → 2) passes through Sol on A, which adds its own 1: 3 enters A.
+      const { byCell } = hiveRates(run(opened(), place('Sol', B), place('Sol', A)));
+      expect(eq(byCell['1,0']!.through, 3)).toBe(true);
+      expect(byCell['1,0']!.sources).toEqual([B, A]);
+    });
+
+    it('reports the honey/s each source makes at the Heart, zero when stranded', () => {
+      expect(eq(hiveRates(run(initialState(), place('Sol', B), place('Luna', A))).bySource['2,0']!, 1.4)).toBe(true);
+      expect(eq(hiveRates(run(initialState(), place('Sol', B))).bySource['2,0']!, 0)).toBe(true);
+    });
+  });
+
   it('is computed once per layout, not per tick', () => {
     const s = run(initialState(), place('Sol', A));
     const later: GameState = { ...s, credited: 99, clock: 5 };
