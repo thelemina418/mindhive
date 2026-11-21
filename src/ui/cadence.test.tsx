@@ -111,6 +111,37 @@ describe('App', () => {
     });
   });
 
+  describe('the summary’s conquest', () => {
+    /** Sol on B, Luna on A, targeting the ring-1 qliphah beside A (0.252 qi/s diverted, 0.756 honey/s), then `seconds` of visible flow ended. */
+    const conquering = (seconds: number, aimed = true): GameState => {
+      let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 0 });
+      s = apply(s, { type: 'place', variety: 'Luna', cell: { q: 1, r: 0 }, at: 0 });
+      if (aimed) s = apply(s, { type: 'target', cell: { q: 1, r: -1 }, at: 0 });
+      s = advance(startFlow(s, 0, 90), seconds, 'flow');
+      return apply(s, { type: 'endFlow', at: seconds * 1000 });
+    };
+    const html = (s: GameState) =>
+      render(<App state={signal(s)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
+
+    it('shows the share of the target’s resistance gained, floored', () => {
+      // 1 500 s at 0.252 qi/s: 378 of 1 000.
+      expect(html(conquering(1500))).toContain(`+1${THIN}134 honey · ☉ +25 min · Conquest +37%`);
+    });
+
+    it('shows Qliphah conquered once the target falls', () => {
+      const out = html(conquering(4000));
+      expect(out).toMatch(/honey · ☉ \+67 min · Qliphah conquered</);
+      expect(out).not.toContain('Conquest +');
+    });
+
+    it('shows no segment with no target', () => {
+      const out = html(conquering(1500, false));
+      expect(out).toMatch(/honey · ☉ \+25 min</);
+      expect(out).not.toContain('Conquest');
+      expect(out).not.toContain('conquered');
+    });
+  });
+
   describe('the flow screen', () => {
     /** Sol placed on A, then 25 minutes of flow begun at 0 with 3 min 56 s passed. */
     const flowing = () => {

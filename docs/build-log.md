@@ -307,6 +307,18 @@ Both flags are expected until conquest (spec 04) and the zodiac (spec 05) add mi
 - **Saves stay version 13**, as #37 and #38 did: the v12→v13 migration writes a zero `diverted` into the session's provisional record and any owed honesty report. A v13 save from before this ticket no longer loads.
 - Seams tested: `advance`/`advanceTo` and `apply` (hidden holding, cap, Working, Not working, mixed visible/hidden, target lock), `canTarget`, the Inspector's target controls in the `App` render, and the save store (round-trip with held diversion, v12 migration).
 
+### #41 Conquest in the session summary
+
+**Built**: `Session` gains `diverted` (qi the target absorbed in the session's trusted time, reset on a conquest) and `conquered` (cell keys). `SessionReport` gains `conquest: { gained, conquered } | null`: `gained` is `diverted` over the remaining target's resistance, `conquered` the session's cells, and null with no target at the end and nothing conquered. The summary line ends `· Qliphah conquered` if anything was conquered, otherwise `· Conquest +N%` while a target remains, and nothing otherwise.
+
+**Improvised**:
+- **`gained` is a share, fixed when the report is made**, so retargeting in tending before dismissing it doesn't change the shown percentage. It is floored like the Conquest bar: 1 500 s at 0.252 qi/s reads `+37%`, never more than was gained.
+- **Conquering wins the segment.** With no new target possible mid-session, a session that conquered has no share left to show, so `gained` is 0 and only `· Qliphah conquered` shows.
+- **Only a flow session's own absorption counts.** Breathers absorb into `absorbed` as before but add nothing to any session's `diverted`.
+- **Confirmed hidden time is read from what the answer changed**: on `Working`, `answerHonesty` adds the rise in the remaining target's `absorbed` (as a share) and any cells the answer conquered to the trusted part. With #40 merged, that rise is the held diversion `absorb` applied, so a Working answer that conquers shows `· Qliphah conquered`. `Not working` settles the trusted part unchanged.
+- **Saves stay version 13.** The v12→v13 migration writes `diverted: 0` and `conquered: []` into the session and `conquest: null` into a session report shown. A v13 save written before this ticket no longer loads; v13 has not left the integration branch.
+- Seams tested: `advance`/`apply` → `report.conquest` (share, earlier sessions and breathers excluded, conquest, no target, Not working; Working, including Working that conquers), the `App` render of the summary, the copy collector and the save store (round-trip and v12 migration).
+
 ### #42 Tzaddi and Peh act on conquest
 
 **Built**: in the router's walk, a glyph bordering a target that accepts its tint diverts `0.25 + (Tzaddi base / 100) × strength` of the qi leaving it (35% at strength 1). With Peh, of L qi/s leaving a drained glyph, `s·L·(1 − d·(1 − p))` is diverted, `p = min(1, Peh base × strength)`, and `(1 − s)·L·(1 − d)` flows on, still drained. Away from the target the walk is unchanged. `CellFlow.drain` still reports the glyph's full drain with Peh active.

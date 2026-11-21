@@ -47,6 +47,11 @@ describe('UI copy', () => {
     expect(all).toEqual(expect.arrayContaining(['honey ·', 'Breather banked ·']));
   });
 
+  it('includes the summary’s conquest segment', () => {
+    const all = copyIn(readFileSync(join(UI, 'SessionSummary.tsx'), 'utf8'));
+    expect(all).toEqual(expect.arrayContaining(['· Conquest +', ' · Qliphah conquered']));
+  });
+
   it('includes the breather', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
     expect(all).toEqual(

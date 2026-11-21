@@ -134,10 +134,25 @@ export type HistoryEntry = SessionEntry | BreatherEntry;
 /** Whether a history entry or report is a breather's. */
 export const isBreather = (e: HistoryEntry): e is BreatherEntry => e.kind === 'breather';
 
-/** What the end-of-session summary shows: the session, its habit's planet and the breather it banked (seconds, or null). */
+/**
+ * What the end-of-session summary shows: the session, its habit's planet, the
+ * breather it banked (seconds, or null) and what it did for conquest (null
+ * with no target at its end and nothing conquered).
+ */
 export interface SessionReport extends SessionEntry {
   readonly planet: Planet;
   readonly breather: number | null;
+  readonly conquest: SessionConquest | null;
+}
+
+/**
+ * A session's conquest: `gained`, the share of the remaining target's
+ * resistance it absorbed (0 to 1; 0 with no target left), and the cells it
+ * `conquered`, in order.
+ */
+export interface SessionConquest {
+  readonly gained: number;
+  readonly conquered: readonly CellKey[];
 }
 
 /** A real-world practice: only a name and its attuned planet. */
@@ -183,7 +198,9 @@ export const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO, tide: ZERO, planets
  * records its habit and planned length in minutes (null outside flow), its
  * trusted seconds (already credited), its provisional seconds (hidden, held
  * for the honesty report) and whether it is paused (a paused session passes no
- * time: nothing credited or made, and the countdown frozen).
+ * time: nothing credited or made, and the countdown frozen). It also counts the
+ * qi its trusted time diverted into the target since the last conquest, and
+ * the cells it conquered.
  */
 export interface Session {
   readonly mode: Mode;
@@ -195,6 +212,10 @@ export interface Session {
   readonly made: Num;
   readonly provisional: Away;
   readonly paused: boolean;
+  /** Qi absorbed by the target in this session's trusted time; reset when a cell is conquered. */
+  readonly diverted: Num;
+  /** Cells conquered in this session, in order. */
+  readonly conquered: readonly CellKey[];
 }
 
 export const session = (mode: Mode, since: number | null, habit: string | null = null, minutes: number | null = null): Session => ({
@@ -206,6 +227,8 @@ export const session = (mode: Mode, since: number | null, habit: string | null =
   made: ZERO,
   provisional: NONE_AWAY,
   paused: false,
+  diverted: ZERO,
+  conquered: [],
 });
 
 /**
