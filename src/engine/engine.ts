@@ -35,6 +35,13 @@ export interface Away {
 
 const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO };
 
+/** Adds `more` provisional time to the report owed, if there is any to add. */
+function owe(owed: Away | null, more: Away): Away | null {
+  if (more.awaySeconds <= 0) return owed;
+  if (!owed) return more;
+  return { awaySeconds: owed.awaySeconds + more.awaySeconds, held: add(owed.held, more.held) };
+}
+
 /** What the player is doing now, and since when (wall-clock ms). */
 export interface Session {
   readonly mode: Mode;
@@ -66,15 +73,15 @@ export function initialState(): GameState {
 export function apply(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'beginFlow':
-      // The report is asked once; starting the next flow without answering
-      // settles it as Not working.
-      return { ...state, session: { mode: 'flow', since: action.at }, honesty: null };
+      // The report must be answered first; flow never settles it silently.
+      if (state.honesty) return state;
+      return { ...state, session: { mode: 'flow', since: action.at } };
     case 'endFlow':
       return {
         ...state,
         session: { mode: 'tending', since: action.at },
         provisional: NONE_AWAY,
-        honesty: state.provisional.awaySeconds > 0 ? state.provisional : state.honesty,
+        honesty: owe(state.honesty, state.provisional),
       };
     case 'hide':
       return { ...state, visible: false };

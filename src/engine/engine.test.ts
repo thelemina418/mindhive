@@ -135,10 +135,19 @@ describe('trust accounting', () => {
     expect(twice).toEqual(once);
   });
 
-  it('settles an unanswered report as Not working when the next flow begins', () => {
-    const s = apply(awaySession(), { type: 'beginFlow', at: 2_000_000 });
-    expect(s.honesty).toBeNull();
-    expect(s.credited).toBe(660);
+  it('ignores Begin flow while a report is outstanding, so the report is never settled silently', () => {
+    const owed = awaySession();
+    expect(apply(owed, { type: 'beginFlow', at: 2_000_000 })).toEqual(owed);
+  });
+
+  it('adds to an outstanding report when more provisional time ends, losing no held production', () => {
+    let s = apply(awaySession(), { type: 'hide', at: 1_500_000 });
+    s = advance(s, 300, 'flow');
+    s = apply(s, { type: 'endFlow', at: 1_800_000 });
+    expect(s.honesty?.awaySeconds).toBe(1140);
+    s = apply(s, { type: 'answerHonesty', working: true, at: 1_810_000 });
+    expect(s.credited).toBe(1800);
+    expect(eq(s.honey, 1800)).toBe(true);
   });
 
   it('never decreases credited time over any sequence of actions', () => {
