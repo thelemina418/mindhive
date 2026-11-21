@@ -1,0 +1,257 @@
+import { describe, expect, it } from 'vitest';
+import { render } from 'preact-render-to-string';
+import { signal } from '@preact/signals';
+import { App } from './App';
+import { findAll, findButton as button } from './vnode.test-helper';
+import { D } from '../engine/num';
+import { advance, advanceTo, apply, goal, initialState, keyOf, type Action, type GameState } from '../engine/engine';
+import { startFlow } from '../engine/flow.test-helper';
+
+const THIN = '\u2009';
+
+const noop = () => {};
+
+describe('App', () => {
+  describe('the Goal line', () => {
+    const goalLines = (s: GameState) =>
+      findAll(
+        App({ state: signal(s), dispatch: noop, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) }),
+        (n) => String(n.props.class ?? '').split(' ').includes('goal'),
+      );
+
+    it('shows exactly one Goal line in tending, naming the current Goal', () => {
+      const lines = goalLines(initialState());
+      expect(lines).toHaveLength(1);
+      expect(render(lines[0]!)).toContain('Place Sol where its qi reaches the Heart');
+    });
+
+    it('names the next Goal once Sol has a route', () => {
+      const s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+      expect(render(goalLines(s)[0]!)).toContain('Conquer the shell beside the Heart');
+    });
+  });
+
+  describe('honesty report', () => {
+    /** Ends a flow session with `away` seconds hidden, through the engine API. */
+    const owing = (away: number): GameState => {
+      let s = startFlow(initialState(), 0);
+      s = apply(s, { type: 'hide', at: 0 });
+      s = advance(s, away, 'flow');
+      s = apply(s, { type: 'show', at: away * 1000 });
+      return apply(s, { type: 'endFlow', at: away * 1000 });
+    };
+
+    it('shows only Away N min — Working · Not working while a report is owed', () => {
+      const html = render(<App state={signal(owing(840))} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
+      expect(html).toMatch(/Away 14 min — <button[^>]*>Working<\/button> · <button[^>]*>Not working<\/button>/);
+      expect(html).not.toContain('Begin flow');
+    });
+
+    it('sends the answer stamped with the time', () => {
+      const sent: Action[] = [];
+      const tree = App({ state: signal(owing(840)), dispatch: (a) => sent.push(a), now: () => 7, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) });
+      button(tree, 'Working')!.props.onClick();
+      button(tree, 'Not working')!.props.onClick();
+      expect(sent).toEqual([
+        { type: 'answerHonesty', working: true, at: 7 },
+        { type: 'answerHonesty', working: false, at: 7 },
+      ]);
+    });
+
+    it('is absent when no report is owed', () => {
+      const html = render(<App state={signal(initialState())} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
+      expect(html).not.toContain('Away');
+    });
+  });
+
+  describe('the end-of-session summary', () => {
+    /** Sol on A (2 honey/s), then a session of `visible` seconds shown and `hidden` seconds hidden. */
+    const ended = (visible: number, hidden = 0): GameState => {
+      let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+      s = startFlow(s, 0, 90);
+      s = advance(s, visible, 'flow');
+      s = apply(s, { type: 'hide', at: 0 });
+      s = advance(s, hidden, 'flow');
+      s = apply(s, { type: 'show', at: 0 });
+      return apply(s, { type: 'endFlow', at: 0 });
+    };
+    const html = (s: GameState) =>
+      render(<App state={signal(s)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
+
+    it('after 50 minutes shows the summary, then Breather banked · 10 min, with no honesty report', () => {
+      const out = html(ended(3000));
+      expect(out).toContain(`+6${THIN}000 honey · ☉ +50 min`);
+      expect(out).toContain('Breather banked · 10 min');
+      expect(out.indexOf('honey · ☉')).toBeLessThan(out.indexOf('Breather banked'));
+      expect(out).not.toContain('Away');
+    });
+
+    it('banks nothing under 10 credited minutes', () => {
+      const out = html(ended(540));
+      expect(out).toContain(`+1${THIN}080 honey · ☉ +9 min`);
+      expect(out).not.toContain('Breather banked');
+    });
+
+    it('waits for the honesty report, then reflects the answer', () => {
+      const owing = ended(1800, 1200);
+      expect(html(owing)).toContain('Away 20 min');
+      expect(html(owing)).not.toContain('honey · ☉');
+      const out = html(apply(owing, { type: 'answerHonesty', working: false, at: 0 }));
+      expect(out).toContain(`+3${THIN}600 honey · ☉ +30 min`);
+      expect(out).toContain('Breather banked · 6 min');
+    });
+
+    it('gives way to tending with no extra prompt: Begin flow and Take breather beside it, and no Continue', () => {
+      const tree = App({ state: signal(ended(3000)), dispatch: noop, now: () => 5, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) });
+      const buttons = findAll(tree, (n) => n.type === 'button').map((n) => n.props.children);
+      expect(buttons).toEqual(expect.arrayContaining(['Begin flow', 'Take breather · 10 min']));
+      expect(buttons).not.toContain('Continue');
+      const out = html(ended(3000));
+      expect(out.indexOf('Breather banked')).toBeLessThan(out.indexOf('Begin flow'));
+    });
+  });
+
+  describe('the flow screen', () => {
+    /** Sol placed on A, then 25 minutes of flow begun at 0 with 3 min 56 s passed. */
+    const flowing = () => {
+      const s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+      return advance(startFlow(s, 0), 236, 'flow');
+    };
+    const ui = (state: GameState) => {
+      const sent: Action[] = [];
+      const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 99, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) });
+      const html = render(<App state={signal(state)} dispatch={noop} now={() => 99} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
+      const buttons = findAll(tree, (n) => n.type === 'button').map((n) => n.props.children);
+      return { sent, tree, html, buttons };
+    };
+
+    it('shows only the hive, honey, Ready to tend, the timer, Pause and End', () => {
+      const v = ui(flowing());
+      expect(v.buttons).toEqual(['Pause', 'End']);
+      expect(v.html).toContain('Honey · 472');
+      expect(v.html).toContain('Ready to tend · 1');
+      expect(v.html).toContain('21:04');
+      expect(v.html).toContain('class="hive-map"');
+      expect(v.html).not.toContain(goal(flowing()));
+      expect(v.html).not.toContain('class="allowance');
+      expect(v.html).not.toContain('Begin flow');
+    });
+
+    it('shows Resume in place of Pause while paused, with the timer frozen', () => {
+      const v = ui(apply(flowing(), { type: 'pause', at: 236_000 }));
+      expect(v.buttons).toEqual(['Resume', 'End']);
+      expect(v.html).toContain('21:04');
+    });
+
+    it('rounds the timer up to the whole second and shows minutes past the hour as minutes', () => {
+      expect(ui(advance(flowing(), 0.5, 'flow')).html).toContain('21:04');
+      const s = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+      expect(ui(apply(s, { type: 'beginFlow', habit: 'h1', minutes: 90, at: 0 })).html).toContain('90:00');
+    });
+
+    for (const [label, type] of [
+      ['Pause', 'pause'],
+      ['End', 'endFlow'],
+    ] as const) {
+      it(`dispatches ${type} from ${label}, stamped with the time`, () => {
+        const v = ui(flowing());
+        button(v.tree, label)!.props.onClick();
+        expect(v.sent).toEqual([{ type, at: 99 }]);
+      });
+    }
+
+    it('dispatches resume from Resume, stamped with the time', () => {
+      const v = ui(apply(flowing(), { type: 'pause', at: 236_000 }));
+      button(v.tree, 'Resume')!.props.onClick();
+      expect(v.sent).toEqual([{ type: 'resume', at: 99 }]);
+    });
+  });
+
+  describe('the breather', () => {
+    /** Sol placed on A, 50 minutes of visible flow from 0 ended at 3 000 000 ms and its summary dismissed: 10 min banked. */
+    const banked = () => {
+      let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+      s = advanceTo(startFlow(s, 0, 50), 0);
+      s = advanceTo(s, 3_000_000);
+      return apply(s, { type: 'dismiss', at: 3_000_000 });
+    };
+    const ui = (state: GameState) => {
+      const sent: Action[] = [];
+      const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 77, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) });
+      const html = render(<App state={signal(state)} dispatch={noop} now={() => 77} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
+      const buttons = findAll(tree, (n) => n.type === 'button').map((n) => n.props.children);
+      return { sent, tree, html, buttons };
+    };
+
+    it('shows Take breather · 10 min beside Begin flow while one is banked, and dispatches takeBreather', () => {
+      const v = ui(banked());
+      expect(v.buttons).toEqual(expect.arrayContaining(['Begin flow', 'Take breather · 10 min']));
+      button(v.tree, 'Take breather · 10 min')!.props.onClick();
+      expect(v.sent).toEqual([{ type: 'takeBreather', at: 77 }]);
+    });
+
+    it('shows no Take breather with nothing banked', () => {
+      const none = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+      expect(ui(none).html).not.toContain('Take breather');
+    });
+
+    it('shows the length the breather will run, Resh included: 10 min banked × 1.2', () => {
+      // Sol on A, Luna on B and Hermes on C beside Luna: Resh (☿–☽) active at strength 1.
+      const s0 = initialState();
+      let s: GameState = {
+        ...s0,
+        hive: {
+          ...s0.hive,
+          maxRadius: 4,
+          cells: { ...s0.hive.cells, [keyOf({ q: 3, r: 0 })]: { kind: 'open' } },
+          allowance: { planets: { Sun: 1, Moon: 1, Mercury: 1 }, sigils: {} },
+        },
+      };
+      for (const [variety, q] of [['Sol', 1], ['Luna', 2], ['Hermes', 3]] as const) s = apply(s, { type: 'place', variety, cell: { q, r: 0 }, at: 0 });
+      s = advanceTo(advanceTo(startFlow(s, 0, 50), 0), 3_000_000);
+      const v = ui(s);
+      expect(v.buttons).toContain('Take breather · 12 min');
+      expect(apply(s, { type: 'takeBreather', at: 3_000_000 }).breather?.length).toBe(720);
+    });
+
+    it('shows the calm screen with the time left, and one quiet early-return control', () => {
+      const s = advanceTo(apply(banked(), { type: 'takeBreather', at: 3_000_000 }), 3_019_000);
+      const v = ui(s);
+      expect(v.html).toContain('Step away. The hive is working. 9:41');
+      expect(v.buttons).toEqual(['Return early']);
+      expect(v.html).not.toContain('class="allowance');
+      expect(v.html).not.toContain('Begin flow');
+      button(v.tree, 'Return early')!.props.onClick();
+      expect(v.sent).toEqual([{ type: 'endBreather', at: 77 }]);
+    });
+
+    it('shows the result once it ends, in tending beside Begin flow, with no prompt', () => {
+      const s = advanceTo(apply(banked(), { type: 'takeBreather', at: 3_000_000 }), 9_000_000);
+      const v = ui({ ...s, report: { kind: 'breather', at: 3_600_000, seconds: 600, honey: D(31_400), released: D(1_840) } });
+      expect(v.html).toContain(`Breather complete · +31${THIN}400 honey · Tide released 1${THIN}840`);
+      expect(v.buttons).toContain('Begin flow');
+      expect(v.buttons).not.toContain('Continue');
+    });
+  });
+
+  describe('the level bar', () => {
+    const html = (state: GameState) =>
+      render(<App state={signal(state)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
+    const sunAt = (hours: number) => ({ ...startFlow(initialState(), 0), planetTime: { Sun: hours * 3600 } });
+
+    it('shows the session habit’s planet level in flow, with the hours toward the next', () => {
+      expect(html(sunAt(1.1))).toContain('☉ Sun · Lv 1 ▕█████░░░░▏ 1.1h / 1.5h');
+    });
+
+    it('moves with live numbers as flow is credited', () => {
+      const later = advance(sunAt(1.1), 0.3 * 3600, 'flow');
+      expect(html(later)).toContain('☉ Sun · Lv 1 ▕████████░▏ 1.4h / 1.5h');
+      expect(html(advance(later, 0.1 * 3600, 'flow'))).toContain('☉ Sun · Lv 2 ▕░░░░░░░░░▏ 1.5h / 3.0h');
+    });
+
+    it('is not shown while tending', () => {
+      expect(html({ ...initialState(), planetTime: { Sun: 4000 } })).not.toContain('Lv');
+    });
+  });
+
+});

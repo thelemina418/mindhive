@@ -63,7 +63,7 @@ describe('taking the breather', () => {
     expect(take(none)).toBe(none);
     const flowing = startFlow(afterFlow(lunaPuzzle()), T);
     expect(take(flowing)).toBe(flowing);
-    const owed: GameState = { ...afterFlow(lunaPuzzle()), honesty: { awaySeconds: 60, held: D(1), tide: D(0), planet: 'Sun' } };
+    const owed: GameState = { ...afterFlow(lunaPuzzle()), honesty: { awaySeconds: 60, held: D(1), tide: D(0), planets: { Sun: 60 } } };
     expect(take(owed)).toBe(owed);
   });
 
@@ -96,6 +96,11 @@ describe('during a breather', () => {
     expect(apply(s, { type: 'remove', cell: A, at: T })).toBe(s);
     expect(apply(s, { type: 'beginFlow', habit: 'h1', minutes: 25, at: T })).toBe(s);
   });
+
+  it('ignores endFlow, which is legal only in flow', () => {
+    const s = take(afterFlow(lunaPuzzle()));
+    expect(apply(s, { type: 'endFlow', at: T + 1000 })).toBe(s);
+  });
 });
 
 describe('the end of a breather', () => {
@@ -107,10 +112,10 @@ describe('the end of a breather', () => {
     expect(s.tide.toNumber()).toBeCloseTo(0);
     // 600 s × 4 honey/s = 2400, plus 1800 Tide × 1.5 = 2700.
     expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(5100);
-    expect(s.report).toMatchObject({ at: T + 600_000, seconds: 600 });
+    expect(s.report).toMatchObject({ kind: 'breather', at: T + 600_000, seconds: 600 });
     expect(s.report && 'released' in s.report && s.report.released.toNumber()).toBeCloseTo(1800);
     const entry = s.history.at(-1)!;
-    expect(entry).toMatchObject({ at: T + 600_000, seconds: 600 });
+    expect(entry).toMatchObject({ kind: 'breather', at: T + 600_000, seconds: 600 });
     expect('honey' in entry && entry.honey.toNumber()).toBeCloseTo(5100);
   });
 
@@ -123,7 +128,7 @@ describe('the end of a breather', () => {
     expect(many.honey.toNumber()).toBeCloseTo(once.honey.toNumber(), 6);
     expect(many.tide.toNumber()).toBeCloseTo(once.tide.toNumber(), 6);
     expect(many.history).toHaveLength(once.history.length);
-    expect(many.report).toMatchObject({ at: T + 600_000, seconds: 600 });
+    expect(many.report).toMatchObject({ kind: 'breather', at: T + 600_000, seconds: 600 });
   });
 
   it('releases Tide at ×1 without Samekh', () => {
@@ -142,7 +147,7 @@ describe('the end of a breather', () => {
     expect(s.breather).toBeNull();
     expect(s.tide.toNumber()).toBeCloseTo(900);
     expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(2550);
-    expect(s.report).toMatchObject({ at: T + 300_000, seconds: 300 });
+    expect(s.report).toMatchObject({ kind: 'breather', at: T + 300_000, seconds: 300 });
     // Nothing more comes of the time after it.
     expect(advanceTo(s, T + 900_000).honey).toEqual(s.honey);
   });

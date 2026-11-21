@@ -8,8 +8,8 @@ const DAY = 24 * HOUR;
 /** A host's local day in a zone `offset` hours from UTC, keyed as `d<n>`. */
 const zone = (offset: number) => (ms: number) => `d${Math.floor((ms + offset * HOUR) / DAY)}`;
 
-const session = (at: number, habit: string, minutes: number, honey = 0): SessionEntry => ({ at, habit, credited: minutes * 60, honey: D(honey) });
-const breather = (at: number, minutes: number, honey: number): BreatherEntry => ({ at, seconds: minutes * 60, honey: D(honey), released: D(1) });
+const session = (at: number, habit: string, minutes: number, honey = 0): SessionEntry => ({ kind: 'session', at, habit, credited: minutes * 60, honey: D(honey) });
+const breather = (at: number, minutes: number, honey: number): BreatherEntry => ({ kind: 'breather', at, seconds: minutes * 60, honey: D(honey), released: D(1) });
 
 /** Writing ☉ and Reading ☽, with `history`, the clock at `clock`. */
 const played = (history: GameState['history'], clock: number): GameState => {

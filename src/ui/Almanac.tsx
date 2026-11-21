@@ -1,8 +1,7 @@
 import { fmt } from '../engine/num';
+import { wholeMinutes as minutes } from './format';
 import { almanac, PLANET_SYMBOL, unsealedPlanets, type Action, type GameState, type LocalDay, type Planet } from '../engine/engine';
 
-/** Whole minutes for display. */
-const minutes = (seconds: number) => Math.round(seconds / 60);
 
 /** The value of the form control an event came from. */
 const valueOf = (e: Event): string => (e.currentTarget as HTMLInputElement).value;

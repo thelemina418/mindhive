@@ -255,14 +255,9 @@ describe('trust accounting', () => {
     expect(apply(owed, { type: 'beginFlow', habit: 'h1', minutes: 25, at: 2_000_000 })).toEqual(owed);
   });
 
-  it('adds to an outstanding report when more provisional time ends, losing no held production', () => {
-    let s = apply(awaySession(), { type: 'hide', at: 1_500_000 });
-    s = advance(s, 300, 'flow');
-    s = apply(s, { type: 'endFlow', at: 1_800_000 });
-    expect(s.honesty?.awaySeconds).toBe(1140);
-    s = apply(s, { type: 'answerHonesty', working: true, at: 1_810_000 });
-    expect(s.credited).toBe(1800);
-    expect(eq(s.honey, 3600)).toBe(true);
+  it('ignores endFlow once the session has ended, leaving the outstanding report as it is', () => {
+    const s = awaySession();
+    expect(apply(s, { type: 'endFlow', at: 1_800_000 })).toBe(s);
   });
 
   it('never decreases credited time or any planet’s time over any sequence of actions', () => {

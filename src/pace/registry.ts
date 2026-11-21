@@ -1,5 +1,6 @@
 import type { Milestone, Strategy } from './run';
 import {
+  allowedPlanets,
   apply,
   planetLevel,
   CATALOGUE,
@@ -58,9 +59,9 @@ const cadenceMilestones: Milestone[] = [
 /** A glyph the allowance still has room for: one entry per unplaced glyph. */
 function unplaced(state: GameState): Variety[] {
   const out: Variety[] = [];
-  for (const planet of Object.keys(state.hive.allowance.planets) as Planet[]) {
+  for (const planet of allowedPlanets(state)) {
     const variety = VARIETIES[planet]?.[0];
-    if (variety) for (let n = remaining(state.hive, planet); n > 0; n--) out.push(variety);
+    if (variety) for (let n = remaining(state, planet); n > 0; n--) out.push(variety);
   }
   return out;
 }

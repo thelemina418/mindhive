@@ -7,6 +7,7 @@ import { initialState, type Concept, type Hex } from './engine/engine';
 import { createSaveStore } from './save/store';
 import { startAutosave } from './save/autosave';
 import './ui/style.css';
+import './ui/views.css';
 
 // The host is the only place that reads the clock; the engine is handed times.
 const now = () => Date.now();

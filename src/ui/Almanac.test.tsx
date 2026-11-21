@@ -24,9 +24,9 @@ const played = (): GameState => {
     planetTime: { Sun: 7_200 },
     clock: 5 * DAY + 12 * HOUR,
     history: [
-      { at: 3 * DAY, habit: 'h1', credited: 50 * 60, honey: D(300) },
-      { at: 4 * DAY, seconds: 300, honey: D(40), released: D(2) },
-      { at: 5 * DAY + HOUR, habit: 'h1', credited: 40 * 60, honey: D(160) },
+      { kind: 'session', at: 3 * DAY, habit: 'h1', credited: 50 * 60, honey: D(300) },
+      { kind: 'breather', at: 4 * DAY, seconds: 300, honey: D(40), released: D(2) },
+      { kind: 'session', at: 5 * DAY + HOUR, habit: 'h1', credited: 40 * 60, honey: D(160) },
     ],
   };
 };

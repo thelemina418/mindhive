@@ -42,20 +42,28 @@ describe('levelProgress', () => {
   });
 });
 
+describe('allowance', () => {
+  it('is derived from planet time: the opening base plus one per level, whatever the hive holds', () => {
+    const s = { ...initialState(), planetTime: { Sun: 1.5 * H } };
+    expect(remaining(s, 'Sun')).toBe(3);
+    expect(remaining(s, 'Moon')).toBe(1);
+  });
+});
+
 describe('crediting a planet', () => {
   it('30 credited minutes on a ☉ habit gives ☉ level 1 and ☉ allowance 2; ☽ is unchanged', () => {
     const s = advance(startFlow(initialState(), 0), 1800, 'flow');
     expect(s.planetTime).toEqual({ Sun: 1800 });
     expect(planetLevel(s.planetTime.Sun ?? 0)).toBe(1);
-    expect(remaining(s.hive, 'Sun')).toBe(2);
-    expect(remaining(s.hive, 'Moon')).toBe(1);
+    expect(remaining(s, 'Sun')).toBe(2);
+    expect(remaining(s, 'Moon')).toBe(1);
   });
 
   it('a new allowance is an unplaced glyph: Sol placed earlier stays, and one more can go', () => {
     let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 0 });
     s = advance(startFlow(s, 0), 1800, 'flow');
     expect(placedCount(s.hive, 'Sun')).toBe(1);
-    expect(remaining(s.hive, 'Sun')).toBe(1);
+    expect(remaining(s, 'Sun')).toBe(1);
   });
 
   it('paused flow credits no planet time', () => {
@@ -76,13 +84,24 @@ describe('crediting a planet', () => {
   it('provisional time confirmed as Working credits the planet it was earned on', () => {
     const s = apply(hiddenThenReattuned(), { type: 'answerHonesty', working: true, at: 1_900_000 });
     expect(s.planetTime).toEqual({ Sun: 1800 });
-    expect(remaining(s.hive, 'Sun')).toBe(2);
+    expect(remaining(s, 'Sun')).toBe(2);
+  });
+
+  it('hidden time re-attuned mid-flow credits each planet the time earned on it, once Working', () => {
+    let s = apply(startFlow(initialState(), 0), { type: 'hide', at: 0 });
+    s = advance(s, 600, 'flow');
+    s = apply(s, { type: 'reattune', habit: 'h1', planet: 'Moon', at: 600_000 });
+    s = advance(s, 1200, 'flow');
+    s = apply(s, { type: 'endFlow', at: 1_800_000 });
+    s = apply(s, { type: 'answerHonesty', working: true, at: 1_800_000 });
+    expect(s.planetTime).toEqual({ Sun: 600, Moon: 1200 });
+    expect(s.credited).toBe(1800);
   });
 
   it('provisional time answered Not working credits no planet', () => {
     const s = apply(hiddenThenReattuned(), { type: 'answerHonesty', working: false, at: 1_900_000 });
     expect(s.planetTime).toEqual({});
-    expect(remaining(s.hive, 'Sun')).toBe(1);
+    expect(remaining(s, 'Sun')).toBe(1);
   });
 
   it('after re-attuning, earned time stays on the old planet and new time goes to the new one', () => {

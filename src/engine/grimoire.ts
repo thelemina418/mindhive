@@ -4,17 +4,13 @@
  * in the UI; here are only the predicates that reveal them. Pure.
  */
 import type { Planet } from './hive';
-import { isBreather, type GameState } from './engine';
+import { isBreather, type GameState } from './state';
 import { TUNING } from './catalogue';
 import { hiveRates } from './routing';
 import { planetLevel } from './levels';
 import { gt, ZERO } from './num';
 
-/** The planet levels that, in Nigredo, bring a Grimoire entry for the variety to come. */
-export const MILESTONES = [3, 7, 12] as const;
-export type Milestone = (typeof MILESTONES)[number];
-
-/** A concept the Grimoire can hold: a fixed one, or a planet's variety to come at a milestone level. */
+/** A concept the Grimoire can hold: a fixed one, or a planet's variety to come at a variety level (TUNING.varietyLevels). */
 export type Concept =
   | 'Heart'
   | 'Qliphoth'
@@ -25,9 +21,9 @@ export type Concept =
   | 'Paths'
   | 'Tide'
   | 'Breather'
-  | `${Planet} ${Milestone}`;
+  | `${Planet} ${number}`;
 
-/** The fixed concepts, in the Grimoire's order; milestone entries follow them. */
+/** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
 export const CONCEPTS = ['Heart', 'Qliphoth', 'Sun', 'Moon', 'Route', 'Tint', 'Paths', 'Tide', 'Breather'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
@@ -44,8 +40,8 @@ export interface GrimoireEntry {
   readonly seen: boolean;
 }
 
-/** The order entries are listed in: the fixed concepts, then milestones by planet and level. */
-const rank = (c: Concept): number => {
+/** Where an entry is listed: the fixed concepts in order, then every variety-to-come entry after them. */
+const listOrder = (c: Concept): number => {
   const fixed = (CONCEPTS as readonly string[]).indexOf(c);
   return fixed >= 0 ? fixed : CONCEPTS.length;
 };
@@ -55,7 +51,7 @@ export function grimoireEntries(state: { readonly grimoire: Grimoire }): readonl
   const { appeared, seen } = state.grimoire;
   return [...appeared]
     .map((concept, i) => ({ concept, i }))
-    .sort((a, b) => rank(a.concept) - rank(b.concept) || a.i - b.i)
+    .sort((a, b) => listOrder(a.concept) - listOrder(b.concept) || a.i - b.i)
     .map(({ concept }) => ({ concept, seen: seen.includes(concept) }));
 }
 
@@ -94,17 +90,17 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
 };
 
 /** The variety-to-come entries each planet's credited time has reached. */
-const milestones = (state: GameState): Concept[] =>
+const varietiesToCome = (state: GameState): Concept[] =>
   (Object.entries(state.planetTime) as [Planet, number][]).flatMap(([planet, seconds]) => {
     const level = planetLevel(seconds);
-    return MILESTONES.filter((m) => level >= m).map((m): Concept => `${planet} ${m}`);
+    return TUNING.varietyLevels.filter((m) => level >= m).map((m): Concept => `${planet} ${m}`);
   });
 
 /** The concepts `state` shows that have not appeared yet. */
 function newlyAppeared(state: GameState): Concept[] {
   const has = new Set(state.grimoire.appeared);
   const fixed = CONCEPTS.filter((c) => !has.has(c) && PREDICATES[c](state));
-  return [...fixed, ...milestones(state).filter((c) => !has.has(c))];
+  return [...fixed, ...varietiesToCome(state).filter((c) => !has.has(c))];
 }
 
 /**

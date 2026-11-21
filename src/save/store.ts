@@ -1,4 +1,4 @@
-import { initialState, openingHive, reveal, session as freshSession, type GameState } from '../engine/engine';
+import { initialState, OPENING_ALLOWANCE, openingHive, reveal, session as freshSession, type GameState } from '../engine/engine';
 import { fromParts, isNum, toParts, ZERO } from '../engine/num';
 
 /** The slice of the Web Storage API the store needs; localStorage satisfies it. */
@@ -21,7 +21,7 @@ export interface SaveBlob {
 }
 
 export const SAVE_KEY = 'mindhive.save';
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
 const NUM_TAG = '$num';
 
@@ -138,6 +138,43 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
   10: (blob) => {
     if (!isPlain(blob.state)) return { ...blob, version: 11 };
     return { ...blob, version: 11, state: { ...blob.state, grimoire: { appeared: [], seen: [] } } };
+  },
+  // v12: three shape changes.
+  // - Allowance is derived from planet level, so the hive keeps only its base:
+  //   a v11 hive stored ☉ and ☽ as opening base plus level, and gets back the
+  //   opening base (the only way either could have grown).
+  // - Provisional time keeps each planet's seconds apart (`planets`) instead
+  //   of one `planet` for the whole stretch: a v11 stretch credits its one
+  //   planet with all of it, as v11 did.
+  // - History entries and the report carry a `kind`, told from the shape
+  //   (a breather's has `released`).
+  11: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 12 };
+    const { hive, session, honesty, history, report } = blob.state;
+    const base = (h: unknown) => {
+      if (!isPlain(h) || !isPlain(h.allowance)) return h;
+      return { ...h, allowance: { ...h.allowance, planets: { ...(isPlain(h.allowance.planets) ? h.allowance.planets : {}), ...OPENING_ALLOWANCE } } };
+    };
+    const split = (away: unknown) => {
+      if (!isPlain(away)) return away;
+      const { planet, ...rest } = away;
+      // An earlier migration may have written the current shape already.
+      if (isPlain(away.planets)) return rest;
+      return { ...rest, planets: typeof planet === 'string' ? { [planet]: away.awaySeconds } : {} };
+    };
+    const kinded = (e: unknown) => (isPlain(e) ? { ...e, kind: 'released' in e ? 'breather' : 'session' } : e);
+    return {
+      ...blob,
+      version: 12,
+      state: {
+        ...blob.state,
+        hive: base(hive),
+        session: isPlain(session) ? { ...session, provisional: split(session.provisional) } : session,
+        honesty: split(honesty),
+        history: Array.isArray(history) ? history.map(kinded) : history,
+        report: kinded(report),
+      },
+    };
   },
 };
 
