@@ -1,0 +1,20 @@
+:root {
+  --ground: #0b0a08;
+  --gold: #c9a45c;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--gold);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.hive {
+  padding: 2rem 1rem;
+}
+
+.readout {
+  font-variant-numeric: tabular-nums;
+}
