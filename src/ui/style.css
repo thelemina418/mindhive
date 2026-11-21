@@ -4,6 +4,8 @@
   /* Qi in motion, the only hues on screen: raw qi, then one colour per element. */
   --qi: #f1e3b4;
   --water: #4f8fd6;
+  --air: #d8d27a;
+  --earth: #7a9a52;
   color-scheme: dark;
 }
 
@@ -142,6 +144,14 @@ body {
 
 .qi.water {
   fill: var(--water);
+}
+
+.qi.air {
+  fill: var(--air);
+}
+
+.qi.earth {
+  fill: var(--earth);
 }
 
 .allowance {

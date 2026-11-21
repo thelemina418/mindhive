@@ -141,6 +141,8 @@ describe('App', () => {
       const fill = (sel: string) => rules.find((r) => r.sel === sel)?.body.match(/fill\s*:\s*([^;]+)/)?.[1]!.trim();
       expect(fill('.qi.raw')).toBe('var(--qi)');
       expect(fill('.qi.water')).toBe('var(--water)');
+      expect(fill('.qi.air')).toBe('var(--air)');
+      expect(fill('.qi.earth')).toBe('var(--earth)');
       for (const { sel, body } of rules) {
         const qi = /\.qi\b/.test(sel);
         // Colour is written literally only as a token on :root.
