@@ -150,6 +150,14 @@ describe('App', () => {
       expect(colours.every((c) => /^(var\(--(gold|ground)\)|none|transparent)$/.test(c))).toBe(true);
     });
 
+    it('lets a whole cell take a click or a drop, not only its stroke', () => {
+      // Outlines are unfilled, and SVG only hit-tests painted areas by default,
+      // so without this a release over an empty cell's interior misses the cell.
+      const css = readFileSync(join(import.meta.dirname, 'style.css'), 'utf8');
+      const body = css.match(/(?:^|\n)\.cell \.outline\s*\{([^}]*)\}/)?.[1];
+      expect(body).toMatch(/pointer-events\s*:\s*all/);
+    });
+
     it('gives a hue to qi in motion and nothing else', () => {
       const css = readFileSync(join(import.meta.dirname, 'style.css'), 'utf8');
       const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, sel, body]) => ({ sel: sel!.trim(), body: body! }));

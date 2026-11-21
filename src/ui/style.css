@@ -64,6 +64,8 @@ body {
   fill: none;
   stroke: var(--gold);
   stroke-width: 0.6;
+  /* Unfilled, so hit-test the whole hex: a click or drop anywhere inside lands on the cell. */
+  pointer-events: all;
 }
 
 /* Open: clear outline, available. */
