@@ -1,0 +1,251 @@
+import { describe, expect, it } from 'vitest';
+import { advance, advanceTo, apply, initialState, type Action, type GameState } from './engine';
+import { D, eq, fmt, gt } from './num';
+
+/** A state that already holds some honey, reached only through the public API. */
+function withHoney(): GameState {
+  let s = apply(initialState(), { type: 'beginFlow', at: 0 });
+  s = advance(s, 100, 'flow');
+  return apply(s, { type: 'endFlow', at: 100_000 });
+}
+
+describe('advance', () => {
+  it('leaves every resource unchanged for an hour of tending', () => {
+    const s = withHoney();
+    const after = advance(s, 3600, 'tending');
+    expect(after).toEqual(s);
+  });
+
+  it('raises honey during flow by the seconds passed', () => {
+    const s = apply(initialState(), { type: 'beginFlow', at: 0 });
+    expect(fmt(advance(s, 90, 'flow').honey)).toBe('90');
+  });
+
+  it('gives the same result for one call as for several that add up to it', () => {
+    const s = apply(initialState(), { type: 'beginFlow', at: 0 });
+    const once = advance(s, 3000, 'flow');
+    let split = s;
+    for (const gap of [0.016, 1.5, 998.484, 1000, 999, 1]) split = advance(split, gap, 'flow');
+    expect(eq(split.honey, once.honey)).toBe(true);
+  });
+
+  it('produces during a breather, at a rate distinct from flow', () => {
+    const s = initialState();
+    const breather = advance(s, 60, 'breather').honey;
+    const flow = advance(s, 60, 'flow').honey;
+    expect(gt(breather, 0)).toBe(true);
+    expect(eq(breather, flow)).toBe(false);
+  });
+
+  it('changes nothing for zero, negative or non-finite seconds, in any mode', () => {
+    const s = withHoney();
+    for (const mode of ['flow', 'breather'] as const) {
+      for (const seconds of [0, -600, Number.NaN]) expect(advance(s, seconds, mode)).toEqual(s);
+    }
+    const hidden = apply(apply(initialState(), { type: 'beginFlow', at: 0 }), { type: 'hide', at: 0 });
+    expect(advance(hidden, -600, 'flow')).toEqual(hidden);
+  });
+
+  it('is not driven by the number of calls', () => {
+    const s = apply(initialState(), { type: 'beginFlow', at: 0 });
+    let many = s;
+    for (let i = 0; i < 1000; i++) many = advance(many, 0, 'flow');
+    expect(eq(many.honey, s.honey)).toBe(true);
+  });
+});
+
+describe('advanceTo', () => {
+  /** In flow since 0, with the clock started at 0. */
+  const flowing = () => advanceTo(apply(initialState(), { type: 'beginFlow', at: 0 }), 0);
+
+  it('starts the clock without passing time when the state has none yet', () => {
+    const s = apply(initialState(), { type: 'beginFlow', at: 0 });
+    const started = advanceTo(s, 50_000);
+    expect(started.clock).toBe(50_000);
+    expect(eq(started.honey, 0)).toBe(true);
+  });
+
+  it('passes the wall-clock gap since the last clock time in the session mode', () => {
+    const s = advanceTo(flowing(), 90_000);
+    expect(s.credited).toBe(90);
+    expect(fmt(s.honey)).toBe('90');
+    expect(s.clock).toBe(90_000);
+  });
+
+  it('classifies the gap by the presence at its start: a gap begun hidden is provisional', () => {
+    const hidden = apply(flowing(), { type: 'hide', at: 0 });
+    const s = advanceTo(hidden, 600_000);
+    expect(s.credited).toBe(0);
+    expect(s.session.provisional.awaySeconds).toBe(600);
+    expect(apply(s, { type: 'endFlow', at: 600_000 }).honesty?.awaySeconds).toBe(600);
+  });
+
+  it('passes no time while tending, but moves the clock on', () => {
+    const s = advanceTo(advanceTo(initialState(), 0), 3_600_000);
+    expect(s).toEqual({ ...advanceTo(initialState(), 0), clock: 3_600_000 });
+  });
+
+  it('never runs the clock backwards or takes back time', () => {
+    const s = advanceTo(flowing(), 90_000);
+    expect(advanceTo(s, 10_000)).toEqual(s);
+  });
+});
+
+describe('apply', () => {
+  it('Begin flow enters flow at the given wall-clock time', () => {
+    const s = apply(initialState(), { type: 'beginFlow', at: 1_700_000_000_000 });
+    expect(s.session).toMatchObject({ mode: 'flow', since: 1_700_000_000_000 });
+  });
+
+  it('End flow returns to tending and keeps the honey made', () => {
+    const s = withHoney();
+    expect(s.session).toMatchObject({ mode: 'tending', since: 100_000 });
+    expect(fmt(s.honey)).toBe('100');
+  });
+
+  it('never mutates the state it is given', () => {
+    const before = withHoney();
+    const snapshot = JSON.stringify(before);
+    apply(before, { type: 'beginFlow', at: 200_000 });
+    advance(before, 50, 'flow');
+    expect(JSON.stringify(before)).toBe(snapshot);
+  });
+});
+
+describe('trust accounting', () => {
+  const flowFrom = (at: number) => apply(initialState(), { type: 'beginFlow', at });
+
+  it('credits a fully visible flow session in full and leaves no honesty report', () => {
+    let s = flowFrom(0);
+    s = advance(s, 1500, 'flow');
+    s = apply(s, { type: 'endFlow', at: 1_500_000 });
+    expect(s.credited).toBe(1500);
+    expect(s.honesty).toBeNull();
+    expect(eq(s.honey, 1500)).toBe(true);
+  });
+
+  /** 10 min visible, 14 min hidden, 1 min visible, then End flow. */
+  const awaySession = () => {
+    let s = flowFrom(0);
+    s = advance(s, 600, 'flow');
+    s = apply(s, { type: 'hide', at: 600_000 });
+    s = advance(s, 840, 'flow');
+    s = apply(s, { type: 'show', at: 1_440_000 });
+    s = advance(s, 60, 'flow');
+    return apply(s, { type: 'endFlow', at: 1_500_000 });
+  };
+
+  it('records the trusted and provisional seconds of the flow session in progress', () => {
+    let s = flowFrom(0);
+    s = advance(s, 600, 'flow');
+    s = apply(s, { type: 'hide', at: 600_000 });
+    s = advance(s, 840, 'flow');
+    expect(s.session.trusted).toBe(600);
+    expect(s.session.provisional.awaySeconds).toBe(840);
+    expect(apply(s, { type: 'endFlow', at: 1_440_000 }).session).toMatchObject({ trusted: 0, provisional: { awaySeconds: 0 } });
+  });
+
+  it('ignores a second Begin flow, keeping the session and its provisional time', () => {
+    let s = apply(flowFrom(0), { type: 'hide', at: 0 });
+    s = advance(s, 300, 'flow');
+    expect(apply(s, { type: 'beginFlow', at: 300_000 })).toEqual(s);
+  });
+
+  it('holds hidden flow time back as provisional and owes a report at session end', () => {
+    const s = awaySession();
+    expect(s.credited).toBe(660);
+    expect(eq(s.honey, 660)).toBe(true);
+    expect(s.honesty?.awaySeconds).toBe(840);
+  });
+
+  it('Working credits the provisional time and applies the held production', () => {
+    const s = apply(awaySession(), { type: 'answerHonesty', working: true, at: 1_510_000 });
+    expect(s.credited).toBe(1500);
+    expect(eq(s.honey, 1500)).toBe(true);
+    expect(s.honesty).toBeNull();
+  });
+
+  it('Not working credits only trusted time and leaves earlier honey and credit untouched', () => {
+    const s = apply(awaySession(), { type: 'answerHonesty', working: false, at: 1_510_000 });
+    expect(s.credited).toBe(660);
+    expect(eq(s.honey, 660)).toBe(true);
+    expect(s.honesty).toBeNull();
+  });
+
+  it('credits breather time as it elapses, even with the tab hidden, and owes no report', () => {
+    let s = apply(initialState(), { type: 'hide', at: 0 });
+    s = advance(s, 120, 'breather');
+    expect(s.credited).toBe(120);
+    s = advance(s, 180, 'breather');
+    expect(s.credited).toBe(300);
+    expect(s.honesty).toBeNull();
+    expect(s.session.provisional.awaySeconds).toBe(0);
+  });
+
+  it('owes the report only once: a second answer changes nothing', () => {
+    const once = apply(awaySession(), { type: 'answerHonesty', working: true, at: 1_510_000 });
+    const twice = apply(once, { type: 'answerHonesty', working: true, at: 1_520_000 });
+    expect(twice).toEqual(once);
+  });
+
+  it('ignores Begin flow while a report is outstanding, so the report is never settled silently', () => {
+    const owed = awaySession();
+    expect(apply(owed, { type: 'beginFlow', at: 2_000_000 })).toEqual(owed);
+  });
+
+  it('adds to an outstanding report when more provisional time ends, losing no held production', () => {
+    let s = apply(awaySession(), { type: 'hide', at: 1_500_000 });
+    s = advance(s, 300, 'flow');
+    s = apply(s, { type: 'endFlow', at: 1_800_000 });
+    expect(s.honesty?.awaySeconds).toBe(1140);
+    s = apply(s, { type: 'answerHonesty', working: true, at: 1_810_000 });
+    expect(s.credited).toBe(1800);
+    expect(eq(s.honey, 1800)).toBe(true);
+  });
+
+  it('never decreases credited time over any sequence of actions', () => {
+    // Deterministic pseudo-random walk over every action and mode.
+    let seed = 12345;
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
+    for (let run = 0; run < 200; run++) {
+      let s = initialState();
+      let at = 0;
+      for (let step = 0; step < 60; step++) {
+        const before = s.credited;
+        at += Math.floor(rnd() * 600_000);
+        const r = rnd();
+        if (r < 0.3) {
+          s = advance(s, rnd() * 1800 - 900, (['flow', 'breather', 'tending'] as const)[Math.floor(rnd() * 3)]!);
+        } else if (r < 0.4) {
+          s = advanceTo(s, at - Math.floor(rnd() * 1_200_000));
+        } else {
+          const actions: Action[] = [
+            { type: 'beginFlow', at },
+            { type: 'endFlow', at },
+            { type: 'hide', at },
+            { type: 'show', at },
+            { type: 'answerHonesty', working: rnd() < 0.5, at },
+          ];
+          s = apply(s, actions[Math.floor(rnd() * actions.length)]!);
+        }
+        expect(s.credited).toBeGreaterThanOrEqual(before);
+      }
+    }
+  });
+});
+
+describe('GameState', () => {
+  it('is plain data whose economy values are Decimals', () => {
+    const Decimal = D(0).constructor;
+    const s = advance(apply(initialState(), { type: 'beginFlow', at: 0 }), 5, 'flow');
+    const check = (v: unknown, path: string): void => {
+      if (v === null || ['string', 'number', 'boolean'].includes(typeof v)) return;
+      if (v instanceof Decimal) return;
+      expect(typeof v, path).toBe('object');
+      expect(Object.getPrototypeOf(v), path).toBe(Object.prototype);
+      for (const [k, child] of Object.entries(v as object)) check(child, `${path}.${k}`);
+    };
+    check(s, 'state');
+    expect(s.honey).toBeInstanceOf(Decimal);
+  });
+});

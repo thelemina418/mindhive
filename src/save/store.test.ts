@@ -1,0 +1,273 @@
+import { describe, expect, it } from 'vitest';
+import { createSaveStore, type SaveStorage } from './store';
+import { initialState, type GameState } from '../engine/engine';
+import { D } from '../engine/num';
+
+const KEY = 'mindhive.save';
+
+/** An in-memory stand-in for localStorage. */
+function fakeStorage(seed: Record<string, string> = {}): SaveStorage & { data: Map<string, string> } {
+  const data = new Map(Object.entries(seed));
+  return {
+    data,
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => void data.set(key, value),
+  };
+}
+
+const played: GameState = {
+  ...initialState(),
+  honey: D('1.2345678901234567e400'),
+  session: { mode: 'flow', since: 1_700_000_000_000, trusted: 600, provisional: { awaySeconds: 0, held: D(0) } },
+  clock: 1_700_000_600_000,
+};
+
+/** Mid-flow and hidden, with provisional time held and a report still owed. */
+const owingReport: GameState = {
+  ...played,
+  credited: 1800,
+  visible: false,
+  session: { ...played.session, provisional: { awaySeconds: 90, held: D(90) } },
+  honesty: { awaySeconds: 300, held: D('3e300') },
+};
+
+/** Trust state with and without an outstanding honesty report. */
+const TRUST_STATES: Record<string, GameState> = {
+  'no honesty report owed': { ...played, credited: 42 },
+  'an honesty report owed': owingReport,
+};
+
+/** Stored or imported text that is not a readable save. */
+const UNREADABLE: Record<string, string> = {
+  'not JSON': '{"version":1,',
+  'not an object': '"hello"',
+  'missing its state': JSON.stringify({ version: 1, revision: 1, savedAt: 0 }),
+  'from an unknown version': JSON.stringify({ version: 99, revision: 1, savedAt: 0, state: {} }),
+  'a state of the wrong shape': JSON.stringify({ version: 1, revision: 1, savedAt: 0, state: { honey: 5 } }),
+  'a corrupt number': JSON.stringify({
+    version: 1,
+    revision: 1,
+    savedAt: 0,
+    state: { honey: { $num: [1, 'x', 2] }, session: { mode: 'tending', since: null } },
+  }),
+};
+
+describe('save store', () => {
+  it('round-trips GameState exactly, Decimals included', () => {
+    const storage = fakeStorage();
+    createSaveStore(storage).save(played);
+    expect(createSaveStore(storage).load()).toEqual(played);
+  });
+
+  describe('round-trips trust accounting with', () => {
+    for (const [name, state] of Object.entries(TRUST_STATES)) {
+      it(name, () => {
+        const storage = fakeStorage();
+        createSaveStore(storage).save(state);
+        expect(createSaveStore(storage).load()).toEqual(state);
+      });
+    }
+  });
+
+  it('loads a version-1 blob through the migration chain, taking its clock from savedAt', () => {
+    const v1 = JSON.stringify({
+      version: 1,
+      revision: 3,
+      savedAt: 1_700_000_000_000,
+      state: {
+        honey: { $num: [1, 0, 12480] },
+        session: { mode: 'tending', since: null },
+        credited: 600,
+        visible: true,
+        provisional: { awaySeconds: 0, held: { $num: [0, 0, 0] } },
+        honesty: { awaySeconds: 120, held: { $num: [1, 0, 120] } },
+      },
+    });
+    const store = createSaveStore(fakeStorage({ [KEY]: v1 }));
+    expect(store.load()).toEqual({
+      ...initialState(),
+      honey: D(12480),
+      credited: 600,
+      honesty: { awaySeconds: 120, held: D(120) },
+      clock: 1_700_000_000_000,
+    });
+  });
+
+  it('moves a version-1 mid-flow provisional time into the session', () => {
+    const v1 = JSON.stringify({
+      version: 1,
+      revision: 1,
+      savedAt: 5_000,
+      state: {
+        honey: { $num: [1, 0, 10] },
+        session: { mode: 'flow', since: 0 },
+        credited: 2,
+        visible: false,
+        provisional: { awaySeconds: 3, held: { $num: [1, 0, 3] } },
+        honesty: null,
+      },
+    });
+    expect(createSaveStore(fakeStorage({ [KEY]: v1 })).load()).toEqual({
+      ...initialState(),
+      honey: D(10),
+      session: { mode: 'flow', since: 0, trusted: 0, provisional: { awaySeconds: 3, held: D(3) } },
+      credited: 2,
+      visible: false,
+      clock: 5_000,
+    });
+  });
+
+  it('writes one versioned blob: version, revision, savedAt, state', () => {
+    const storage = fakeStorage();
+    const store = createSaveStore(storage, { now: () => 42 });
+    store.save(played);
+    store.save(played);
+    const blob = JSON.parse(storage.data.get(KEY)!);
+    expect(blob).toMatchObject({ version: 2, revision: 2, savedAt: 42 });
+    expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
+  });
+
+  it('continues the revision of the save it loaded', () => {
+    const storage = fakeStorage();
+    createSaveStore(storage).save(played);
+    const next = createSaveStore(storage);
+    next.load();
+    next.save(played);
+    expect(JSON.parse(storage.data.get(KEY)!).revision).toBe(2);
+  });
+
+  describe('starts fresh, and can still save, when the stored save is', () => {
+    for (const [name, text] of Object.entries({ absent: undefined, ...UNREADABLE })) {
+      it(name, () => {
+        const storage = fakeStorage(text === undefined ? {} : { [KEY]: text });
+        const store = createSaveStore(storage);
+        expect(store.load()).toBeNull();
+        store.save(played);
+        expect(createSaveStore(storage).load()).toEqual(played);
+      });
+    }
+  });
+});
+
+describe('export and import', () => {
+  it('exports text that import restores exactly', () => {
+    const text = createSaveStore(fakeStorage()).exportText(played);
+    const storage = fakeStorage();
+    expect(createSaveStore(storage).importText(text)).toEqual({ ok: true, state: played });
+    expect(createSaveStore(storage).load()).toEqual(played);
+  });
+
+  describe('restores trust accounting with', () => {
+    for (const [name, state] of Object.entries(TRUST_STATES)) {
+      it(name, () => {
+        const text = createSaveStore(fakeStorage()).exportText(state);
+        expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
+      });
+    }
+  });
+
+  it('forces its write past a newer save in storage, and becomes the newest', () => {
+    const storage = fakeStorage();
+    const other = createSaveStore(storage);
+    for (let i = 0; i < 5; i++) other.save(initialState());
+    const text = createSaveStore(fakeStorage()).exportText(played);
+
+    createSaveStore(storage).importText(text);
+
+    const blob = JSON.parse(storage.data.get(KEY)!);
+    expect(blob.revision).toBe(6);
+    expect(createSaveStore(storage).load()).toEqual(played);
+  });
+
+  describe('rejects malformed text and leaves storage untouched:', () => {
+    for (const [name, text] of Object.entries({ empty: '', ...UNREADABLE })) {
+      it(name, () => {
+        const storage = fakeStorage();
+        const store = createSaveStore(storage);
+        store.save(played);
+        const before = storage.data.get(KEY);
+        expect(store.importText(text)).toEqual({ ok: false });
+        expect(storage.data.get(KEY)).toBe(before);
+      });
+    }
+  });
+});
+
+describe('stale-tab guard', () => {
+  /** Two tabs that both loaded the same save from one storage. */
+  function twoTabs() {
+    const storage = fakeStorage();
+    createSaveStore(storage).save(initialState());
+    const older = createSaveStore(storage);
+    const newer = createSaveStore(storage);
+    older.load();
+    newer.load();
+    return { storage, older, newer };
+  }
+
+  it('refuses a write from a tab older than the stored save, leaving the blob as it is', () => {
+    const { storage, older, newer } = twoTabs();
+    newer.save(played);
+    const before = storage.data.get(KEY);
+
+    expect(older.save(initialState())).toBe('stale');
+
+    expect(storage.data.get(KEY)).toBe(before);
+    expect(older.stale).toBe(true);
+    expect(newer.stale).toBe(false);
+  });
+
+  describe('always permits the write when the stored save', () => {
+    const cases: Record<string, string | undefined> = {
+      'is absent': undefined,
+      'is unparseable': '{"version":1,',
+      'has no revision': JSON.stringify({ version: 1, savedAt: 0, state: {} }),
+      'has an unreadable revision': JSON.stringify({ version: 1, revision: 'nine', savedAt: 0, state: {} }),
+    };
+    for (const [name, text] of Object.entries(cases)) {
+      it(name, () => {
+        const storage = fakeStorage(text === undefined ? {} : { [KEY]: text });
+        const store = createSaveStore(storage);
+        expect(store.save(played)).toBe('saved');
+        expect(store.stale).toBe(false);
+        expect(createSaveStore(storage).load()).toEqual(played);
+      });
+    }
+  });
+
+  it('lets an explicit import force its write past a newer save, and is no longer stale', () => {
+    const { storage, older, newer } = twoTabs();
+    for (let i = 0; i < 3; i++) newer.save(initialState());
+    older.save(initialState());
+    expect(older.stale).toBe(true);
+
+    expect(older.importText(createSaveStore(fakeStorage()).exportText(played)).ok).toBe(true);
+
+    expect(older.stale).toBe(false);
+    expect(createSaveStore(storage).load()).toEqual(played);
+    expect(older.save(played)).toBe('saved');
+    expect(newer.save(initialState())).toBe('stale');
+  });
+
+  it('does not claim the revision when storage throws on write', () => {
+    const storage = fakeStorage();
+    createSaveStore(storage).save(initialState()); // revision 1
+    const flaky = createSaveStore({
+      getItem: storage.getItem,
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+    });
+    flaky.load();
+
+    expect(flaky.save(played)).toBe('failed');
+    expect(flaky.stale).toBe(false);
+
+    // Another tab writes revision 2. Had the failed write claimed 2, the
+    // flaky tab would now overwrite it instead of seeing it as newer.
+    const other = createSaveStore(storage);
+    other.load();
+    other.save(initialState());
+    expect(flaky.save(played)).toBe('stale');
+  });
+});

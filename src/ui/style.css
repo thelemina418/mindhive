@@ -1,0 +1,45 @@
+:root {
+  --ground: #0b0a08;
+  --gold: #c9a45c;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--gold);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.hive {
+  padding: 2rem 1rem;
+}
+
+.readout {
+  font-variant-numeric: tabular-nums;
+}
+
+.save {
+  padding: 0 1rem 2rem;
+}
+
+.save textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0.5rem 0;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--gold);
+  font-family: monospace;
+}
+
+.save .note {
+  margin-left: 0.5rem;
+}
+
+.stale {
+  margin: 0;
+  padding: 1rem 1rem 0;
+}
