@@ -1,9 +1,17 @@
 import { render } from 'preact';
-import { signal } from '@preact/signals';
 import { App } from './ui/App';
-import { D } from './num/num';
+import { createShell } from './ui/shell';
+import { initialState } from './engine/engine';
 import './ui/style.css';
 
-const honey = signal(D(0));
+// The shell is the only place that reads the clock; the engine is handed times.
+const now = () => Date.now();
+const shell = createShell(initialState(), now());
 
-render(<App honey={honey} />, document.getElementById('app')!);
+const loop = () => {
+  shell.frame(now());
+  requestAnimationFrame(loop);
+};
+requestAnimationFrame(loop);
+
+render(<App state={shell.state} dispatch={shell.dispatch} now={now} />, document.getElementById('app')!);

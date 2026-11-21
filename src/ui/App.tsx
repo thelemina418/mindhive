@@ -1,10 +1,28 @@
 import type { ReadonlySignal } from '@preact/signals';
-import { fmt, type Num } from '../num/num';
+import { fmt } from '../num/num';
+import type { Action, GameState } from '../engine/engine';
 
-export function App({ honey }: { honey: ReadonlySignal<Num> }) {
+export interface AppProps {
+  state: ReadonlySignal<GameState>;
+  dispatch: (action: Action) => void;
+  /** Wall-clock ms, used only to stamp the actions the player sends. */
+  now: () => number;
+}
+
+export function App({ state, dispatch, now }: AppProps) {
+  const s = state.value;
   return (
     <main class="hive">
-      <p class="readout">Honey · {fmt(honey.value)}</p>
+      <p class="readout">Honey · {fmt(s.honey)}</p>
+      {s.session.mode === 'flow' ? (
+        <button type="button" onClick={() => dispatch({ type: 'endFlow', at: now() })}>
+          End flow
+        </button>
+      ) : (
+        <button type="button" onClick={() => dispatch({ type: 'beginFlow', at: now() })}>
+          Begin flow
+        </button>
+      )}
     </main>
   );
 }

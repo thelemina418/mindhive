@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+import { createShell } from './shell';
+import { initialState } from '../engine/engine';
+import { fmt } from '../num/num';
+
+describe('shell', () => {
+  it('advances flow by the wall-clock gap between frames, not the frame count', () => {
+    const shell = createShell(initialState(), 0);
+    shell.dispatch({ type: 'beginFlow', at: 0 });
+    shell.frame(16);
+    shell.frame(10_016); // a long stall: ten seconds in one frame
+    expect(fmt(shell.state.value.honey)).toBe('10');
+  });
+
+  it('keeps honey frozen while tending', () => {
+    const shell = createShell(initialState(), 0);
+    shell.dispatch({ type: 'beginFlow', at: 0 });
+    shell.frame(4_000);
+    shell.dispatch({ type: 'endFlow', at: 5_000 });
+    shell.frame(60_000);
+    expect(fmt(shell.state.value.honey)).toBe('5');
+  });
+
+  it('credits flow only from the moment Begin flow was dispatched', () => {
+    const shell = createShell(initialState(), 0);
+    shell.frame(30_000);
+    shell.dispatch({ type: 'beginFlow', at: 30_000 });
+    shell.frame(32_000);
+    expect(fmt(shell.state.value.honey)).toBe('2');
+  });
+});
