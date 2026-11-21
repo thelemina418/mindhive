@@ -51,16 +51,20 @@ export function absorb(state: GameState, qi: Num): GameState {
 /**
  * Conquers the target: its cell becomes open and empty, the target is
  * cleared, its absorbed qi is dropped (none carries over) and the cell joins
- * `hive.conquered`. Unchanged with no sealed target.
+ * `hive.conquered`. A sanctum unseals its planet, for good. Unchanged with
+ * no sealed target.
  */
 export function conquer(state: GameState): GameState {
   const at = unabsorbed(state);
   if (!at) return state;
   const { [at.key]: _dropped, ...absorbed } = state.absorbed;
   const { hive } = state;
+  const cell = hive.cells[at.key];
+  const sanctum = cell?.kind === 'sealed' ? cell.sanctum : null;
   return {
     ...state,
     absorbed,
+    unsealed: sanctum && !state.unsealed.includes(sanctum) ? [...state.unsealed, sanctum] : state.unsealed,
     hive: {
       ...hive,
       cells: { ...hive.cells, [at.key]: { kind: 'open' } },

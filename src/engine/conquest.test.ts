@@ -133,7 +133,7 @@ describe('the session’s conquest', () => {
   });
 
   it('reports the cell conquered, and no share once no target remains', () => {
-    expect(conquestOf(session(4000))).toEqual({ gained: 0, conquered: [K] });
+    expect(conquestOf(session(4000))).toEqual({ gained: 0, conquered: [K], unsealed: [] });
   });
 
   it('is null with no target and nothing conquered', () => {
@@ -166,7 +166,7 @@ describe('the session’s conquest', () => {
     });
 
     it('reports the cell conquered when Working meets the resistance', () => {
-      expect(conquestOf(answer(owing(2000, 2000), true))).toEqual({ gained: 0, conquered: [K] });
+      expect(conquestOf(answer(owing(2000, 2000), true))).toEqual({ gained: 0, conquered: [K], unsealed: [] });
     });
   });
 });

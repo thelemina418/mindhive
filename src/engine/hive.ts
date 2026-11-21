@@ -93,6 +93,9 @@ export function cellsWithin(radius: number): Hex[] {
 /** The seven classical planets. Symbols live in PLANET_SYMBOL. */
 export type Planet = 'Saturn' | 'Jupiter' | 'Mars' | 'Sun' | 'Venus' | 'Mercury' | 'Moon';
 
+/** The seven planets in Tree order, from ♄ at Binah down to ☽ at Yesod. */
+export const TREE_ORDER: readonly Planet[] = ['Saturn', 'Jupiter', 'Mars', 'Sun', 'Venus', 'Mercury', 'Moon'];
+
 export const PLANET_SYMBOL: Record<Planet, string> = {
   Saturn: '♄',
   Jupiter: '♃',

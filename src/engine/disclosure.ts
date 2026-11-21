@@ -12,12 +12,13 @@ import { VARIETIES, type Hive, type Planet, type Variety } from './hive';
 import { allowedPlanets } from './levels';
 
 /** An element the screen can show, a placeable variety by its name. */
-export type Disclosed = 'hive' | Variety | 'qliphah' | 'honey' | 'goal' | 'beginFlow' | 'target' | 'almanac' | 'grimoire';
+export type Disclosed = 'hive' | Variety | 'qliphah' | 'honey' | 'goal' | 'beginFlow' | 'target' | 'planets' | 'almanac' | 'grimoire';
 
 /** What disclosure is judged from. */
 type Judged = {
   readonly hive: Hive;
   readonly planetTime: Readonly<Partial<Record<Planet, number>>>;
+  readonly unsealed: readonly Planet[];
   readonly history: readonly unknown[];
 };
 
@@ -37,6 +38,8 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     'beginFlow',
     // The flow screen's Conquest bar, only while a target is set.
     ...(hive.target ? (['target'] as const) : []),
+    // The planet panel, once a sanctum has unsealed its planet.
+    ...(state.unsealed.length > 0 ? (['planets'] as const) : []),
     ...(played ? (['almanac', 'grimoire'] as const) : []),
   ];
 }

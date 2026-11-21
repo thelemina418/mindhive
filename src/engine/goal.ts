@@ -3,11 +3,11 @@
  * priority list. Re-evaluated from the state alone, so undoing a condition
  * brings an earlier Goal back.
  */
-import { hexOf, keyOf, ring, type Hive } from './hive';
+import { hexOf, keyOf, neighbours, ring, type Hive, type Planet } from './hive';
 import { hiveRates } from './routing';
 
-/** What a Goal is judged from: the layout, for now. */
-type Judged = { readonly hive: Hive };
+/** What a Goal is judged from: the layout and the unsealed planets. */
+type Judged = { readonly hive: Hive; readonly unsealed: readonly Planet[] };
 
 export interface GoalItem {
   /** The Goal line's copy, naming a thing the player can see. */
@@ -25,20 +25,44 @@ const solReachesHeart = (state: Judged): boolean =>
 /** Whether a ring-1 cell, a shell beside the Heart, has been conquered. */
 const shellConquered = (state: Judged): boolean => state.hive.conquered.some((k) => ring(hexOf(k)) === 1);
 
-/** Not yet reachable: its condition arrives with a later spec (04 conquest onward). */
+/** Whether `planet` is unsealed: its sanctum conquered. */
+const unsealed =
+  (planet: Planet) =>
+  (state: Judged): boolean =>
+    state.unsealed.includes(planet);
+
+/**
+ * Whether `planet`'s sanctum is reached: its cell borders an open cell or the
+ * Heart, so it can be targeted. Done for good once the planet is unsealed.
+ */
+const sanctumReached =
+  (planet: Planet) =>
+  (state: Judged): boolean =>
+    unsealed(planet)(state) ||
+    Object.entries(state.hive.cells).some(
+      ([k, c]) =>
+        c.kind === 'sealed' &&
+        c.sanctum === planet &&
+        neighbours(hexOf(k)).some((n) => {
+          const kind = state.hive.cells[keyOf(n)]?.kind;
+          return kind === 'open' || kind === 'heart';
+        }),
+    );
+
+/** Not yet reachable: Swarm arrives with spec 06. */
 const later = (): boolean => false;
 
 /**
- * Nigredo's priority list. Items after the first cannot be completed until
- * spec 04 and later, but are listed so the line never runs out.
+ * Nigredo's priority list. `Swarm` cannot be completed until spec 06, but is
+ * listed so the line never runs out.
  */
 export const NIGREDO_GOALS: readonly GoalItem[] = [
   { text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
   { text: 'Conquer the shell beside the Heart', done: shellConquered },
-  { text: 'Reach the ☿ sanctum', done: later },
-  { text: 'Unseal ☿', done: later },
-  { text: 'Reach the ♀ sanctum', done: later },
-  { text: 'Unseal ♀', done: later },
+  { text: 'Reach the ☿ sanctum', done: sanctumReached('Mercury') },
+  { text: 'Unseal ☿', done: unsealed('Mercury') },
+  { text: 'Reach the ♀ sanctum', done: sanctumReached('Venus') },
+  { text: 'Unseal ♀', done: unsealed('Venus') },
   { text: 'Swarm', done: later },
 ];
 

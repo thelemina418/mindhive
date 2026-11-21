@@ -81,6 +81,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: 'Element lock',
     body: 'Some qliphoth are element-locked. The element’s symbol shows inside the broken stroke, in its own hue. A locked qliphah accepts only qi of that tint: qi of any other element, or raw qi, passes it by. Bring the right tint to its border to conquer it. The ☿ and ♀ sanctums are never locked, and in this arc a lock is only ever Water, Air or Earth.',
   },
+  Sanctum: {
+    title: 'Sanctum',
+    body: 'A sanctum is a qliphah that holds a planet, marked with that planet’s dim glyph. Target it like any other qliphah. Conquering it unseals the planet for good: one of its glyphs joins the allowance, its levels add more, and habits can be attuned to it.',
+  },
   Conquest: {
     title: 'Conquest',
     body: 'In tending, choose a qliphah that borders the hive as the target. During flow and breathers, every glyph beside the target diverts a quarter of the qi leaving it into the target’s resistance. Diverted qi makes no honey. Every qliphah beside a glyph also drains its qi, targeted or not. Once the target has taken its full resistance, its cell joins the hive.',
@@ -92,6 +96,14 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   Moon: {
     title: '☽ Moon',
     body: '☽ glyphs hold qi back for later. During flow, Luna fixes a share of the qi passing through it into Tide, and tints the rest Water.',
+  },
+  Mercury: {
+    title: '☿ Mercury',
+    body: '☿ is unsealed. Hermes passes the qi entering it on without loss, and tints it Air. Habits can now be attuned to ☿, and ☿ levels grant more Hermes glyphs.',
+  },
+  Venus: {
+    title: '♀ Venus',
+    body: '♀ is unsealed. Aphrodite tints the qi passing through it Earth, and draws the qi of a source beside it into its own route. Habits can now be attuned to ♀, and ♀ levels grant more Aphrodite glyphs.',
   },
   Route: {
     title: 'Route',

@@ -49,7 +49,7 @@ describe('UI copy', () => {
 
   it('includes the summary’s conquest segment', () => {
     const all = copyIn(readFileSync(join(UI, 'SessionSummary.tsx'), 'utf8'));
-    expect(all).toEqual(expect.arrayContaining(['· Conquest +', ' · Qliphah conquered']));
+    expect(all).toEqual(expect.arrayContaining(['· Conquest +', ' · Qliphah conquered', 'unsealed']));
   });
 
   it('includes the breather', () => {
@@ -82,6 +82,11 @@ describe('UI copy', () => {
   it('includes the drain on a glyph’s route line', () => {
     const all = copyIn(readFileSync(join(UI, 'Inspector.tsx'), 'utf8'));
     expect(all).toEqual(expect.arrayContaining(['· Drain']));
+  });
+
+  it('includes the sanctum and planet Grimoire entries', () => {
+    const all = copyIn(readFileSync(join(UI, 'Grimoire.tsx'), 'utf8'));
+    expect(all).toEqual(expect.arrayContaining(['Sanctum', '☿ Mercury', '♀ Venus']));
   });
 
   it('includes targeting and diversion', () => {

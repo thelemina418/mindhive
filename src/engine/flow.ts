@@ -115,11 +115,11 @@ export function endFlow(state: GameState, at: number): GameState {
 
 /** The flow session's conquest so far: the share of the target's resistance it diverted, and the cells it conquered. */
 function sessionConquest(state: GameState): SessionConquest | null {
-  const { diverted, conquered } = state.session;
+  const { diverted, conquered, unsealed } = state.session;
   const left = unabsorbed(state);
   if (!left && conquered.length === 0) return null;
   const resistance = left ? left.left.add(state.absorbed[left.key] ?? ZERO) : null;
-  return { gained: resistance ? Math.min(1, div(diverted, resistance).toNumber()) : 0, conquered };
+  return { gained: resistance ? Math.min(1, div(diverted, resistance).toNumber()) : 0, conquered, unsealed };
 }
 
 /**
@@ -156,12 +156,13 @@ function answeredConquest(trusted: SessionConquest | null, before: GameState, af
   const left = unabsorbed(after);
   if (!left) {
     const conquered = [...(trusted?.conquered ?? []), ...newly];
-    return conquered.length || trusted ? { gained: 0, conquered } : null;
+    const unsealed = [...(trusted?.unsealed ?? []), ...after.unsealed.slice(before.unsealed.length)];
+    return conquered.length || trusted ? { gained: 0, conquered, unsealed } : null;
   }
   const absorbed = after.absorbed[left.key] ?? ZERO;
   const resistance = left.left.add(absorbed);
   const gained = div(absorbed.sub(before.absorbed[left.key] ?? ZERO), resistance).toNumber();
-  return { gained: Math.min(1, (trusted?.gained ?? 0) + gained), conquered: trusted?.conquered ?? [] };
+  return { gained: Math.min(1, (trusted?.gained ?? 0) + gained), conquered: trusted?.conquered ?? [], unsealed: trusted?.unsealed ?? [] };
 }
 
 /**

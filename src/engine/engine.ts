@@ -58,6 +58,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     tide: ZERO,
     hive: generateHive(seed, 0),
     absorbed: {},
+    unsealed: [],
     session: session('tending', null),
     credited: 0,
     planetTime: {},
@@ -173,7 +174,8 @@ function pass(state: GameState, seconds: number, mode: Mode): GameState {
   // then run the rest with the new layout's rates.
   const conquered = conquer(produce(state, until, mode));
   const s = conquered.session;
-  const counted = mode === 'flow' ? { ...conquered, session: { ...s, diverted: ZERO, conquered: [...s.conquered, at.key] } } : conquered;
+  const unsealed = [...s.unsealed, ...conquered.unsealed.slice(state.unsealed.length)];
+  const counted = mode === 'flow' ? { ...conquered, session: { ...s, diverted: ZERO, conquered: [...s.conquered, at.key], unsealed } } : conquered;
   return pass(counted, seconds - until, mode);
 }
 

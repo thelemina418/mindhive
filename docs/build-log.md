@@ -296,6 +296,21 @@ Both flags are expected until conquest (spec 04) and the zodiac (spec 05) add mi
 
 ## 04: Conquest
 
+### #43 Sanctums unseal ☿ and ♀
+
+**Built**: `GameState.unsealed` (planets, in the order unsealed; never reset). `conquer` appends a sanctum's planet. `unsealedPlanets` is ☉, ☽ plus `unsealed`, so `createHabit` and `reattune` accept ☿ and ♀. `planetAllowance` adds 1 for a planet in `unsealed`, derived and not stored on the hive, and `allowedPlanets` lists it, so Hermes and Aphrodite are placeable and appear in the allowance readout, disclosure and `Ready to tend`. The Goal's `Reach the ☿ sanctum` is done when a ☿ sanctum cell borders an open cell or the Heart, or ☿ is unsealed; `Unseal ☿` when ☿ is unsealed; ♀ the same. Disclosure gains `planets` once `unsealed` is non-empty. The Grimoire gains Sanctum (a sanctum within the arc's radius), ☿ Mercury and ♀ Venus (on unsealing). `TREE_ORDER` lists the planets ♄ to ☽.
+
+**Improvised**:
+- **The session records what it unsealed.** `Session.unsealed` and `SessionConquest.unsealed`, filled like `conquered`: in visible flow when `pass` conquers a sanctum, and on a Working answer from the rise in `state.unsealed`. A conquered cell is open, so the planet can't be read back from the cell later.
+- **`· ☿ unsealed` replaces `· Qliphah conquered`** for a session that conquered a sanctum; two sanctums in one session give `· ☿ unsealed · ♀ unsealed`.
+- **The planet panel lists every unsealed planet, ☉ and ☽ included** (`unsealedPlanets`), in Tree order: ☉, ♀, ☿, ☽. It shows in tending only, under the allowance readout, so the flow screen keeps its level bar alone.
+- **Its rows are the flow screen's `levelLine`**, nine cells: `☿ Mercury · Lv 0 ▕░░░░░░░░░▏ 0.0h / 0.5h`. The ticket's example has six; one bar format reads better than two.
+- **Sanctum appears on the first screen**, like Element lock: both sanctums of every first hive lie in ring 2, within the map. Fresh-game Grimoire expectations elsewhere now include it.
+- **No Conduit yet.** The ticket doesn't grant ☿'s Conduit allowance; that is #44's.
+- **Saves stay version 13**: the v12→v13 migration writes `unsealed: []` on the state and the session. A v13 save from before this ticket lacks `unsealed` and no longer loads.
+- **Test fixtures** open the ring-1 cell inside a sanctum and lower its resistance to 10 by editing the hive (`sanctum.test-helper.ts`), as `paths.test.ts` does; the conquest itself runs through `apply` and `advance`.
+- Seams tested: `apply`/`advance` → `unsealed`, `unsealedPlanets`, `planetAllowance`, `allowedPlanets`, `readyToTend`, `disclosure`, `goal`, `grimoireEntries`, `report.conquest.unsealed` (visible, Working and Not working); the `App` render (summary, allowance readout, planet panel); the save store (round-trip, v12 migration); the copy collector.
+
 ### #40 Conquest in hidden flow
 
 **Built**: `Away.diverted`, the qi the target would have absorbed in hidden flow, held in the session's provisional record and joined into the owed report like its honey and Tide. In `advance`, hidden flow produces as before and adds its diversion × seconds to `diverted`, capped at the target's remaining resistance; `absorbed` is untouched and nothing conquers mid-gap, so the diverting layout (and its lower honey/s) holds until the report is answered. `answerHonesty` Working adds `diverted` to the target's `absorbed` through `absorb`, conquering when it meets the resistance; Not working drops it. This replaces #38's "hidden flow absorbs nothing". Worked example: 100 s hidden holds 25.2; 5 000 s hidden holds exactly 1 000 and Working conquers.
