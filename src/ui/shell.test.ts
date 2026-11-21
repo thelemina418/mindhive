@@ -21,6 +21,18 @@ describe('shell', () => {
     expect(fmt(shell.state.value.honey)).toBe('5');
   });
 
+  it('holds back the time between hide and show as provisional, with no frames in between', () => {
+    const shell = createShell(initialState(), 0);
+    shell.dispatch({ type: 'beginFlow', at: 0 });
+    shell.frame(5_000);
+    shell.dispatch({ type: 'hide', at: 5_000 });
+    shell.dispatch({ type: 'show', at: 65_000 }); // hidden tabs get no frames
+    shell.frame(70_000);
+    shell.dispatch({ type: 'endFlow', at: 70_000 });
+    expect(shell.state.value.credited).toBe(10);
+    expect(shell.state.value.honesty?.awaySeconds).toBe(60);
+  });
+
   it('credits flow only from the moment Begin flow was dispatched', () => {
     const shell = createShell(initialState(), 0);
     shell.frame(30_000);

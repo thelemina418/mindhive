@@ -13,7 +13,27 @@ export type Mode = 'flow' | 'breather' | 'tending';
 export interface GameState {
   readonly honey: Num;
   readonly session: Session;
+  /**
+   * Credited time in seconds: trusted time plus provisional time the player
+   * confirmed as Working. Real-life progress keys off this one number
+   * (ADR-0002), so it only ever rises.
+   */
+  readonly credited: number;
+  /** Whether the shell last reported the tab as visible. */
+  readonly visible: boolean;
+  /** Hidden flow time in the current session, not yet credited, with its held production. */
+  readonly provisional: Away;
+  /** The honesty report owed for the last flow session, or null once answered. */
+  readonly honesty: Away | null;
 }
+
+/** Provisional (hidden flow) time and the production held back with it. */
+export interface Away {
+  readonly awaySeconds: number;
+  readonly held: Num;
+}
+
+const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO };
 
 /** What the player is doing now, and since when (wall-clock ms). */
 export interface Session {
@@ -28,26 +48,67 @@ export interface Session {
  */
 export type Action =
   | { readonly type: 'beginFlow'; readonly at: number }
-  | { readonly type: 'endFlow'; readonly at: number };
+  | { readonly type: 'endFlow'; readonly at: number }
+  | { readonly type: 'hide'; readonly at: number }
+  | { readonly type: 'show'; readonly at: number }
+  | { readonly type: 'answerHonesty'; readonly working: boolean; readonly at: number };
 
 export function initialState(): GameState {
-  return { honey: ZERO, session: { mode: 'tending', since: null } };
+  return {
+    honey: ZERO,
+    session: { mode: 'tending', since: null }, credited: 0,
+    visible: true,
+    provisional: NONE_AWAY,
+    honesty: null,
+  };
 }
 
 export function apply(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'beginFlow':
-      return { ...state, session: { mode: 'flow', since: action.at } };
+      // The report is asked once; starting the next flow without answering
+      // settles it as Not working.
+      return { ...state, session: { mode: 'flow', since: action.at }, honesty: null };
     case 'endFlow':
-      return { ...state, session: { mode: 'tending', since: action.at } };
+      return {
+        ...state,
+        session: { mode: 'tending', since: action.at },
+        provisional: NONE_AWAY,
+        honesty: state.provisional.awaySeconds > 0 ? state.provisional : state.honesty,
+      };
+    case 'hide':
+      return { ...state, visible: false };
+    case 'show':
+      return { ...state, visible: true };
+    case 'answerHonesty': {
+      const owed = state.honesty;
+      if (!owed) return state;
+      if (!action.working) return { ...state, honesty: null };
+      return {
+        ...state,
+        honey: add(state.honey, owed.held),
+        credited: state.credited + owed.awaySeconds,
+        honesty: null,
+      };
+    }
   }
 }
 
 /** Placeholder honey per second for each mode, until real production lands. */
 const RATE: Record<Mode, number> = { flow: 1, breather: 2, tending: 0 };
 
-/** Passes `seconds` of wall-clock time in `mode`. Tending produces nothing. */
+/**
+ * Passes `seconds` of wall-clock time in `mode`. Tending produces nothing.
+ * Visible flow and any breather are trusted: produced and credited at once.
+ * Hidden flow is provisional: its time and production are held for the
+ * honesty report.
+ */
 export function advance(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending') return state;
-  return { ...state, honey: add(state.honey, mul(RATE[mode], seconds)) };
+  const made = mul(RATE[mode], seconds);
+  if (mode === 'flow' && !state.visible) {
+    const p = state.provisional;
+    return { ...state, provisional: { awaySeconds: p.awaySeconds + seconds, held: add(p.held, made) } };
+  }
+  return { ...state, honey: add(state.honey, made), credited: state.credited + seconds };
 }

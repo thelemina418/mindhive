@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, apply, initialState, type GameState } from './engine';
+import { advance, apply, initialState, type Action, type GameState } from './engine';
 import { D, eq, fmt, gt } from '../num/num';
 
 /** A state that already holds some honey, reached only through the public API. */
@@ -63,6 +63,101 @@ describe('apply', () => {
     apply(before, { type: 'beginFlow', at: 200_000 });
     advance(before, 50, 'flow');
     expect(JSON.stringify(before)).toBe(snapshot);
+  });
+});
+
+describe('trust accounting', () => {
+  const flowFrom = (at: number) => apply(initialState(), { type: 'beginFlow', at });
+
+  it('credits a fully visible flow session in full and leaves no honesty report', () => {
+    let s = flowFrom(0);
+    s = advance(s, 1500, 'flow');
+    s = apply(s, { type: 'endFlow', at: 1_500_000 });
+    expect(s.credited).toBe(1500);
+    expect(s.honesty).toBeNull();
+    expect(eq(s.honey, 1500)).toBe(true);
+  });
+
+  /** 10 min visible, 14 min hidden, 1 min visible, then End flow. */
+  const awaySession = () => {
+    let s = flowFrom(0);
+    s = advance(s, 600, 'flow');
+    s = apply(s, { type: 'hide', at: 600_000 });
+    s = advance(s, 840, 'flow');
+    s = apply(s, { type: 'show', at: 1_440_000 });
+    s = advance(s, 60, 'flow');
+    return apply(s, { type: 'endFlow', at: 1_500_000 });
+  };
+
+  it('holds hidden flow time back as provisional and owes a report at session end', () => {
+    const s = awaySession();
+    expect(s.credited).toBe(660);
+    expect(eq(s.honey, 660)).toBe(true);
+    expect(s.honesty?.awaySeconds).toBe(840);
+  });
+
+  it('Working credits the provisional time and applies the held production', () => {
+    const s = apply(awaySession(), { type: 'answerHonesty', working: true, at: 1_510_000 });
+    expect(s.credited).toBe(1500);
+    expect(eq(s.honey, 1500)).toBe(true);
+    expect(s.honesty).toBeNull();
+  });
+
+  it('Not working credits only trusted time and leaves earlier honey and credit untouched', () => {
+    const s = apply(awaySession(), { type: 'answerHonesty', working: false, at: 1_510_000 });
+    expect(s.credited).toBe(660);
+    expect(eq(s.honey, 660)).toBe(true);
+    expect(s.honesty).toBeNull();
+  });
+
+  it('credits breather time as it elapses, even with the tab hidden, and owes no report', () => {
+    let s = apply(initialState(), { type: 'hide', at: 0 });
+    s = advance(s, 120, 'breather');
+    expect(s.credited).toBe(120);
+    s = advance(s, 180, 'breather');
+    expect(s.credited).toBe(300);
+    expect(s.honesty).toBeNull();
+    expect(s.provisional.awaySeconds).toBe(0);
+  });
+
+  it('owes the report only once: a second answer changes nothing', () => {
+    const once = apply(awaySession(), { type: 'answerHonesty', working: true, at: 1_510_000 });
+    const twice = apply(once, { type: 'answerHonesty', working: true, at: 1_520_000 });
+    expect(twice).toEqual(once);
+  });
+
+  it('settles an unanswered report as Not working when the next flow begins', () => {
+    const s = apply(awaySession(), { type: 'beginFlow', at: 2_000_000 });
+    expect(s.honesty).toBeNull();
+    expect(s.credited).toBe(660);
+  });
+
+  it('never decreases credited time over any sequence of actions', () => {
+    // Deterministic pseudo-random walk over every action and mode.
+    let seed = 12345;
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
+    for (let run = 0; run < 200; run++) {
+      let s = initialState();
+      let at = 0;
+      for (let step = 0; step < 60; step++) {
+        const before = s.credited;
+        at += Math.floor(rnd() * 600_000);
+        const r = rnd();
+        if (r < 0.4) {
+          s = advance(s, rnd() * 900, (['flow', 'breather', 'tending'] as const)[Math.floor(rnd() * 3)]!);
+        } else {
+          const actions: Action[] = [
+            { type: 'beginFlow', at },
+            { type: 'endFlow', at },
+            { type: 'hide', at },
+            { type: 'show', at },
+            { type: 'answerHonesty', working: rnd() < 0.5, at },
+          ];
+          s = apply(s, actions[Math.floor(rnd() * actions.length)]!);
+        }
+        expect(s.credited).toBeGreaterThanOrEqual(before);
+      }
+    }
   });
 });
 

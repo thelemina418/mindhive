@@ -14,7 +14,18 @@ export function App({ state, dispatch, now }: AppProps) {
   return (
     <main class="hive">
       <p class="readout">Honey · {fmt(s.honey)}</p>
-      {s.session.mode === 'flow' ? (
+      {s.honesty ? (
+        <p class="honesty">
+          Away {Math.max(1, Math.round(s.honesty.awaySeconds / 60))} min —{' '}
+          <button type="button" onClick={() => dispatch({ type: 'answerHonesty', working: true, at: now() })}>
+            Working
+          </button>
+          {' · '}
+          <button type="button" onClick={() => dispatch({ type: 'answerHonesty', working: false, at: now() })}>
+            Not working
+          </button>
+        </p>
+      ) : s.session.mode === 'flow' ? (
         <button type="button" onClick={() => dispatch({ type: 'endFlow', at: now() })}>
           End flow
         </button>

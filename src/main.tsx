@@ -8,6 +8,12 @@ import './ui/style.css';
 const now = () => Date.now();
 const shell = createShell(initialState(), now());
 
+// Trust accounting: hidden flow time is provisional until the honesty report.
+const reportVisibility = () =>
+  shell.dispatch({ type: document.visibilityState === 'hidden' ? 'hide' : 'show', at: now() });
+reportVisibility();
+document.addEventListener('visibilitychange', reportVisibility);
+
 const loop = () => {
   shell.frame(now());
   requestAnimationFrame(loop);
