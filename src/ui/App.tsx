@@ -1,6 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt } from '../engine/num';
-import { CATALOGUE, goal, hiveRates, isFree, keyOf, remaining, type Action, type GameState, type Hex, type Variety } from '../engine/engine';
+import { CATALOGUE, goal, hiveRates, isFree, keyOf, readyToTend, remaining, remainingSeconds, type Action, type GameState, type Hex, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector } from './Inspector';
@@ -22,6 +22,12 @@ export interface AppProps {
   inspected: Signal<Hex | null>;
   /** The Begin flow dialog's choices while it is open, else null: UI state, never saved. */
   begin: Signal<BeginDraft | null>;
+}
+
+/** The flow countdown as `M:SS`, rounded up to the whole second; minutes run past 60. */
+export function timer(seconds: number): string {
+  const whole = Math.ceil(seconds);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
 
 /** A glyph picked up from the allowance, or from a cell of the hive. */
@@ -112,7 +118,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin }: Ap
     picked.value = null;
   };
 
-  const endFlow = () => dispatch({ type: 'endFlow', at: now() });
+  const flow = s.session.mode === 'flow';
+  const send = (type: 'pause' | 'resume' | 'endFlow') => () => dispatch({ type, at: now() });
   // Any release ends the drag; a release over a cell has already been handled.
   const endDrag = () => (drag.value = null);
   // The rates of the mode producing now; tending shows what flow would make.
@@ -134,14 +141,30 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin }: Ap
         paths={tending ? [] : rates.paths}
       />
       <Inspector state={s} rates={rates} cell={inspected.value} />
-      <AllowanceReadout
-        hive={s.hive}
-        picked={shown?.from === 'allowance' ? shown.variety : null}
-        onPick={onPick}
-        onDragStart={(variety) => onDragStart({ from: 'allowance', variety })}
-        returning={shown?.from === 'cell'}
-        onReturn={onReturn}
-      />
+      {flow ? (
+        // The flow screen never prompts: only what is ready, the countdown, Pause and End.
+        <section class="flow" aria-label="Flow">
+          <p class="readout">Ready to tend · {readyToTend(s)}</p>
+          <p class="timer" role="timer">
+            {timer(remainingSeconds(s))}
+          </p>
+          <button type="button" onClick={send(s.session.paused ? 'resume' : 'pause')}>
+            {s.session.paused ? 'Resume' : 'Pause'}
+          </button>
+          <button type="button" onClick={send('endFlow')}>
+            End
+          </button>
+        </section>
+      ) : (
+        <AllowanceReadout
+          hive={s.hive}
+          picked={shown?.from === 'allowance' ? shown.variety : null}
+          onPick={onPick}
+          onDragStart={(variety) => onDragStart({ from: 'allowance', variety })}
+          returning={shown?.from === 'cell'}
+          onReturn={onReturn}
+        />
+      )}
       {s.honesty ? (
         <p class="honesty">
           Away {Math.max(1, Math.round(s.honesty.awaySeconds / 60))} min —{' '}
@@ -155,11 +178,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin }: Ap
         </p>
       ) : s.report ? (
         <SessionSummary report={s.report} onContinue={() => dispatch({ type: 'dismiss', at: now() })} />
-      ) : s.session.mode === 'flow' ? (
-        <button type="button" onClick={endFlow}>
-          End flow
-        </button>
-      ) : begin.value ? (
+      ) : flow ? null : begin.value ? (
         <BeginFlowDialog state={s} draft={begin} dispatch={dispatch} now={now} />
       ) : (
         <button type="button" onClick={() => (begin.value = openDraft(s))}>
