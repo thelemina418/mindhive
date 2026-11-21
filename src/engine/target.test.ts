@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, apply, canTarget, hiveRates, initialState, keyOf, type Action, type GameState, type Hex } from './engine';
 import type { Num } from './num';
+import type { Element } from './catalogue';
 import { startFlow } from './flow.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
@@ -133,5 +134,59 @@ describe('diversion', () => {
     const s = run(puzzle(), target(BESIDE_A));
     expect(advance(s, 100, 'tending')).toBe(s);
     expect(eq(advance(startFlow(s, 0), 100, 'flow').honey, 75.6)).toBe(true);
+  });
+});
+
+describe('element-locked targets', () => {
+  /** The state with `cell` locked to `lock`, its other fields kept. */
+  const locked = (s: GameState, cell: Hex, lock: Element): GameState => {
+    const at = s.hive.cells[keyOf(cell)];
+    if (at?.kind !== 'sealed') throw new Error(`${keyOf(cell)} is not sealed`);
+    return { ...s, hive: { ...s.hive, cells: { ...s.hive.cells, [keyOf(cell)]: { ...at, lock } } } };
+  };
+
+  it('takes the Water-tinted qi of a Luna bordering a Water-locked target', () => {
+    const s = locked(run(initialState(), place('Sol', B), place('Luna', A)), BESIDE_A, 'Water');
+    const rates = hiveRates(apply(s, target(BESIDE_A)));
+    expect(eq(rates.diversion[keyOf(BESIDE_A)]!, 0.252)).toBe(true);
+    expect(eq(rates.byCell[keyOf(A)]!.diverted, 0.252)).toBe(true);
+    expect(eq(rates.honey, 0.756)).toBe(true);
+  });
+
+  it('gets nothing from a Sol’s raw qi, and honey/s is as with no target', () => {
+    const s = locked(run(initialState(), place('Sol', A)), BESIDE_A, 'Water');
+    const untargeted = hiveRates(s);
+    const rates = hiveRates(apply(s, target(BESIDE_A)));
+    expect(eq(rates.diversion[keyOf(BESIDE_A)]!, 0)).toBe(true);
+    expect(eq(rates.byCell[keyOf(A)]!.diverted, 0)).toBe(true);
+    expect(eq(rates.honey, untargeted.honey.toNumber())).toBe(true);
+    expect(eq(rates.honey, 1.6)).toBe(true);
+    expect(eq(rates.forgone, 0)).toBe(true);
+  });
+
+  it('charges a glyph of the wrong tint no diversion, and it passes all its qi on', () => {
+    const s = locked(run(initialState(), place('Sol', B), place('Luna', A)), BESIDE_A, 'Air');
+    const rates = hiveRates(apply(s, target(BESIDE_A)));
+    expect(eq(rates.diversion[keyOf(BESIDE_A)]!, 0)).toBe(true);
+    expect(eq(rates.byCell[keyOf(A)]!.diverted, 0)).toBe(true);
+    expect(eq(rates.honey, 1.008)).toBe(true);
+    expect(eq(rates.forgone, 0)).toBe(true);
+  });
+
+  it('on one route, takes only the matching glyph’s share', () => {
+    // (1,1) borders A and B. Sol's raw 1.8 passes undiverted; Luna fixes 0.54,
+    // passes 1.26, drained 20% → 1.008, diverts 0.252 → 0.756.
+    const s = locked(run(initialState(), place('Sol', B), place('Luna', A)), { q: 1, r: 1 }, 'Water');
+    const rates = hiveRates(apply(s, target({ q: 1, r: 1 })));
+    expect(eq(rates.byCell[keyOf(B)]!.diverted, 0)).toBe(true);
+    expect(eq(rates.byCell[keyOf(A)]!.diverted, 0.252)).toBe(true);
+    expect(eq(rates.diversion['1,1']!, 0.252)).toBe(true);
+  });
+
+  it('leaves an ordinary target taking raw qi', () => {
+    // Sol on A: 2, drained 20% → 1.6, diverts 0.4.
+    const rates = hiveRates(run(initialState(), place('Sol', A), target(BESIDE_A)));
+    expect(eq(rates.diversion[keyOf(BESIDE_A)]!, 0.4)).toBe(true);
+    expect(eq(rates.honey, 1.2)).toBe(true);
   });
 });
