@@ -11,13 +11,14 @@ import './ui/style.css';
 const now = () => Date.now();
 const store = createSaveStore(localStorage);
 const shell = createShell(store.load() ?? initialState(), now());
-startAutosave(() => store.save(shell.state.value), document);
 
 // Trust accounting: hidden flow time is provisional until the honesty report.
 const reportVisibility = () =>
   shell.dispatch({ type: document.visibilityState === 'hidden' ? 'hide' : 'show', at: now() });
 reportVisibility();
 document.addEventListener('visibilitychange', reportVisibility);
+// Registered after reportVisibility so the save on hiding includes the hide.
+startAutosave(() => store.save(shell.state.value), document);
 
 const loop = () => {
   shell.frame(now());

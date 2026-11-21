@@ -21,6 +21,21 @@ const played: GameState = {
   session: { mode: 'flow', since: 1_700_000_000_000 },
 };
 
+/** Mid-flow and hidden, with provisional time held and a report still owed. */
+const owingReport: GameState = {
+  ...played,
+  credited: 1800,
+  visible: false,
+  provisional: { awaySeconds: 90, held: D(90) },
+  honesty: { awaySeconds: 300, held: D('3e300') },
+};
+
+/** Trust state with and without an outstanding honesty report. */
+const TRUST_STATES: Record<string, GameState> = {
+  'no honesty report owed': { ...played, credited: 42 },
+  'an honesty report owed': owingReport,
+};
+
 /** Stored or imported text that is not a readable save. */
 const UNREADABLE: Record<string, string> = {
   'not JSON': '{"version":1,',
@@ -43,15 +58,37 @@ describe('save store', () => {
     expect(createSaveStore(storage).load()).toEqual(played);
   });
 
+  describe('round-trips trust accounting with', () => {
+    for (const [name, state] of Object.entries(TRUST_STATES)) {
+      it(name, () => {
+        const storage = fakeStorage();
+        createSaveStore(storage).save(state);
+        expect(createSaveStore(storage).load()).toEqual(state);
+      });
+    }
+  });
+
   it('loads a version-1 blob through the migration chain', () => {
     const v1 = JSON.stringify({
       version: 1,
       revision: 3,
       savedAt: 1_700_000_000_000,
-      state: { honey: { $num: [1, 0, 12480] }, session: { mode: 'tending', since: null } },
+      state: {
+        honey: { $num: [1, 0, 12480] },
+        session: { mode: 'tending', since: null },
+        credited: 600,
+        visible: true,
+        provisional: { awaySeconds: 0, held: { $num: [0, 0, 0] } },
+        honesty: { awaySeconds: 120, held: { $num: [1, 0, 120] } },
+      },
     });
     const store = createSaveStore(fakeStorage({ [KEY]: v1 }));
-    expect(store.load()).toEqual({ ...initialState(), honey: D(12480) });
+    expect(store.load()).toEqual({
+      ...initialState(),
+      honey: D(12480),
+      credited: 600,
+      honesty: { awaySeconds: 120, held: D(120) },
+    });
   });
 
   it('writes one versioned blob: version, revision, savedAt, state', () => {
@@ -92,6 +129,15 @@ describe('export and import', () => {
     const storage = fakeStorage();
     expect(createSaveStore(storage).importText(text)).toEqual({ ok: true, state: played });
     expect(createSaveStore(storage).load()).toEqual(played);
+  });
+
+  describe('restores trust accounting with', () => {
+    for (const [name, state] of Object.entries(TRUST_STATES)) {
+      it(name, () => {
+        const text = createSaveStore(fakeStorage()).exportText(state);
+        expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
+      });
+    }
   });
 
   it('forces its write past a newer save in storage, and becomes the newest', () => {
