@@ -5,7 +5,7 @@ import { App, type BeginDraft, type Picked, type View } from './App';
 import type { VNode } from 'preact';
 import { findAll, findButton as button } from './vnode.test-helper';
 import { D } from '../engine/num';
-import { advance, advanceTo, apply, goal, initialState, type Action, type GameState, type Hex, type Planet } from '../engine/engine';
+import { advance, advanceTo, apply, goal, initialState, type Action, type Concept, type GameState, type Hex, type Planet } from '../engine/engine';
 import { startFlow } from '../engine/flow.test-helper';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -945,5 +945,77 @@ describe('App', () => {
       expect(html).toContain('>Export</button>');
       expect(html).toContain('>Import</button>');
     });
+  });
+});
+
+describe('the Grimoire', () => {
+  /** A first session of one minute, ended and dismissed back to tending: the Grimoire is disclosed. */
+  const played = () => {
+    const s = apply(advance(startFlow(initialState(), 0), 60, 'flow'), { type: 'endFlow', at: 60_000 });
+    return apply(s, { type: 'dismiss', at: 60_000 });
+  };
+  const seenAll = (s: GameState): GameState => s.grimoire.appeared.reduce((t, concept) => apply(t, { type: 'markSeen', concept, at: 0 }), s);
+
+  /** The App over a state signal, sending actions through the engine, with the view and opened entry signals. */
+  const ui = (start: GameState, view = signal<View>('hive')) => {
+    const state = signal(start);
+    const sent: Action[] = [];
+    const entry = signal<Concept | null>(null);
+    const dispatch = (a: Action) => {
+      sent.push(a);
+      state.value = apply(state.value, a);
+    };
+    const props = { state, dispatch, now: () => 7, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null), view, entry };
+    const html = () => render(<App {...props} />);
+    const find = (match: (n: VNode<Record<string, unknown>>) => boolean) => findAll(App(props), match as never);
+    const click = (label: string) => {
+      const hit = find((n) => n.type === 'button' && n.props.children === label);
+      expect(hit, label).toHaveLength(1);
+      (hit[0]!.props.onClick as () => void)();
+    };
+    const grimoireButton = () => find((n) => n.type === 'button' && n.props.children === 'Grimoire')[0]!;
+    return { state, sent, view, entry, html, find, click, grimoireButton };
+  };
+
+  it('marks the entry point with one quiet dot while any appeared entry is unseen', () => {
+    expect(ui(played()).grimoireButton().props['data-unseen']).toBe(true);
+    expect(ui(seenAll(played())).grimoireButton().props['data-unseen']).toBeUndefined();
+  });
+
+  it('lists the appeared entries by title, and nothing else', () => {
+    const u = ui(played());
+    u.click('Grimoire');
+    const html = u.html();
+    expect(html).toMatch(/<section[^>]*aria-label="Grimoire"/);
+    expect(html).toContain('>Heart</button>');
+    expect(html).toContain('>Qliphoth</button>');
+    expect(html).not.toContain('>Tide</button>');
+  });
+
+  it('opens an entry in place, marking it seen, and the dot clears once each is opened', () => {
+    const u = ui(played());
+    u.click('Grimoire');
+    u.click('Heart');
+    expect(u.sent).toEqual([{ type: 'markSeen', concept: 'Heart', at: 7 }]);
+    expect(u.entry.value).toBe('Heart');
+    expect(u.html()).toMatch(/<article[^>]*aria-label="Heart"/);
+    expect(u.state.value.grimoire.seen).toEqual(['Heart']);
+    u.click('Qliphoth');
+    u.click('Hive');
+    expect(u.grimoireButton().props['data-unseen']).toBeUndefined();
+  });
+
+  it('opens no popup or view when a reveal happens', () => {
+    const u = ui(seenAll(played()));
+    // Sol beside the Heart: Sun and Route appear.
+    u.state.value = apply(u.state.value, { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+    expect(u.state.value.grimoire.appeared).toEqual(expect.arrayContaining(['Sun', 'Route']));
+    const html = u.html();
+    expect(html).not.toContain('role="dialog"');
+    expect(html).not.toContain('<dialog');
+    expect(html).not.toContain('<article');
+    expect(u.view.value).toBe('hive');
+    expect(u.entry.value).toBeNull();
+    expect(u.grimoireButton().props['data-unseen']).toBe(true);
   });
 });

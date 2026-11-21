@@ -15,6 +15,9 @@ function fakeStorage(seed: Record<string, string> = {}): SaveStorage & { data: M
   };
 }
 
+/** The Grimoire an old save holding Tide loads with: recomputed, so Tide has appeared. */
+const TIDE_SHOWN = { appeared: ['Heart', 'Qliphoth', 'Tide'], seen: [] } as GameState['grimoire'];
+
 const played: GameState = {
   ...initialState(),
   honey: D('1.2345678901234567e400'),
@@ -193,6 +196,7 @@ describe('save store', () => {
       visible: false,
       honesty: { awaySeconds: 120, held: D(240), tide: D(0), planet: null },
       clock: 9_000,
+      grimoire: TIDE_SHOWN,
     });
   });
 
@@ -220,6 +224,7 @@ describe('save store', () => {
       credited: 3600,
       honesty: { awaySeconds: 120, held: D(240), tide: D(12), planet: null },
       clock: 9_000,
+      grimoire: TIDE_SHOWN,
     };
     const none = { awaySeconds: 0, held: { $num: [0, 0, 0] }, tide: { $num: [0, 0, 0] } };
 
@@ -293,6 +298,7 @@ describe('save store', () => {
         tide: D(40),
         credited: 3600,
         clock: 9_000,
+        grimoire: TIDE_SHOWN,
         habits: [{ id: 'h1', name: 'Writing', planet: 'Sun' }],
         habitCount: 1,
         lastHabit: 'h1',
@@ -377,6 +383,40 @@ describe('save store', () => {
     expect(createSaveStore(storage).load()).toEqual(planning);
   });
 
+  describe('a version-10 save', () => {
+    /** `state` exported, then stripped back to version 10: no Grimoire. */
+    const v10 = (state: GameState) => {
+      const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(state));
+      delete blob.state.grimoire;
+      return JSON.stringify({ ...blob, version: 10 });
+    };
+
+    it('loads a fresh game with Heart and Qliphoth appeared and nothing seen', () => {
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v10(initialState()) })).load()!;
+      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth'], seen: [] });
+    });
+
+    it('recomputes its appeared set from the same predicates as play', () => {
+      const hive = initialState().hive;
+      const routed: GameState = {
+        ...played,
+        hive: { ...hive, contents: { '1,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' } } },
+        planetTime: { Sun: 4 * 3600 },
+        // A breather taken and run: nothing banked now, but one was.
+        history: [{ at: 4_000, seconds: 600, honey: D(5100), released: D(0) }],
+      };
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v10(routed) })).load()!;
+      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth', 'Sun', 'Route', 'Breather', 'Sun 3'], seen: [] });
+    });
+  });
+
+  it('round-trips the Grimoire, its seen entries included', () => {
+    const read: GameState = { ...played, grimoire: { appeared: ['Heart', 'Qliphoth', 'Sun', 'Sun 3'], seen: ['Sun', 'Heart'] } };
+    const storage = fakeStorage();
+    createSaveStore(storage).save(read);
+    expect(createSaveStore(storage).load()).toEqual(read);
+  });
+
   it('round-trips a running breather and a breather result in the history', () => {
     const breathing: GameState = {
       ...played,
@@ -396,7 +436,7 @@ describe('save store', () => {
     store.save(played);
     store.save(played);
     const blob = JSON.parse(storage.data.get(KEY)!);
-    expect(blob).toMatchObject({ version: 10, revision: 2, savedAt: 42 });
+    expect(blob).toMatchObject({ version: 11, revision: 2, savedAt: 42 });
     expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
   });
 

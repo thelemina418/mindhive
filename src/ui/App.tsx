@@ -1,12 +1,13 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt } from '../engine/num';
-import { CATALOGUE, disclosure, goal, hiveRates, isBreather, isFree, keyOf, readyToTend, remaining, remainingSeconds, type Action, type GameState, type Hex, type Variety } from '../engine/engine';
+import { CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, keyOf, readyToTend, remaining, remainingSeconds, type Action, type Concept, type GameState, type Hex, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector } from './Inspector';
 import { LevelBar } from './LevelBar';
 import { BeginFlowDialog, openDraft, type BeginDraft } from './BeginFlowDialog';
 import { BreatherSummary, SessionSummary } from './SessionSummary';
+import { Grimoire } from './Grimoire';
 import { SaveControls, type SaveControlsProps } from './SaveControls';
 import { AlmanacView } from './Almanac';
 import { localDayKey } from './host';
@@ -32,6 +33,8 @@ export interface AppProps {
    * UI state, never saved. Optional so a hive-only render needs no view.
    */
   view?: Signal<View>;
+  /** The Grimoire entry opened: UI state, never saved. Optional, like `view`. */
+  entry?: Signal<Concept | null>;
   /** Export and import of the save, shown in the Almanac. */
   saves?: SaveControlsProps;
   /** The local day of a wall-clock time, for the Almanac. Defaults to the browser's calendar day. */
@@ -50,7 +53,7 @@ export function timer(seconds: number): string {
 /** A glyph picked up from the allowance, or from a cell of the hive. */
 export type Picked = { readonly from: 'allowance'; readonly variety: Variety } | { readonly from: 'cell'; readonly cell: Hex };
 
-export function App({ state, dispatch, now, picked, drag, inspected, begin, view, saves, localDay = localDayKey }: AppProps) {
+export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, saves, localDay = localDayKey }: AppProps) {
   const s = state.value;
   // What the game has disclosed so far (03-cadence.md, the first screen).
   const shows = new Set(disclosure(s));
@@ -69,15 +72,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
     );
   }
   if (view?.value === 'grimoire' && shows.has('grimoire')) {
-    // A placeholder the Grimoire ticket fills.
-    return (
-      <section class="grimoire" aria-label="Grimoire">
-        <h2>Grimoire</h2>
-        <button type="button" onClick={back}>
-          Hive
-        </button>
-      </section>
-    );
+    return <Grimoire state={s} entry={entry} dispatch={dispatch} now={now} onBack={back} />;
   }
   // Placement is locked outside tending: nothing is picked, nothing dispatched.
   const tending = s.session.mode === 'tending';
@@ -263,7 +258,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
             </button>
           )}
           {shows.has('grimoire') && (
-            <button type="button" onClick={() => view && (view.value = 'grimoire')}>
+            // One quiet dot while any appeared entry is unseen; a reveal opens nothing.
+            <button type="button" data-unseen={hasUnseen(s) || undefined} onClick={() => view && (view.value = 'grimoire')}>
               Grimoire
             </button>
           )}
