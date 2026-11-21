@@ -3,7 +3,7 @@
  * lengths and the countdown, crediting flow time, the honesty report and the
  * settled result, which banks a breather. Pure.
  */
-import { add, div, ZERO, type Num } from './num';
+import { add, div, sub, toNumber, ZERO, type Num } from './num';
 import type { Planet } from './hive';
 import { TUNING } from './catalogue';
 import { absorb, unabsorbed } from './conquest';
@@ -116,10 +116,9 @@ export function endFlow(state: GameState, at: number): GameState {
 /** The flow session's conquest so far: the share of the target's resistance it diverted, and the cells it conquered. */
 function sessionConquest(state: GameState): SessionConquest | null {
   const { diverted, conquered, unsealed } = state.session;
-  const left = unabsorbed(state);
-  if (!left && conquered.length === 0) return null;
-  const resistance = left ? left.left.add(state.absorbed[left.key] ?? ZERO) : null;
-  return { gained: resistance ? Math.min(1, div(diverted, resistance).toNumber()) : 0, conquered, unsealed };
+  const target = unabsorbed(state);
+  if (!target && conquered.length === 0) return null;
+  return { gained: target ? Math.min(1, toNumber(div(diverted, target.resistance))) : 0, conquered, unsealed };
 }
 
 /**
@@ -153,15 +152,14 @@ export function answerHonesty(state: GameState, working: boolean): GameState {
  */
 function answeredConquest(trusted: SessionConquest | null, before: GameState, after: GameState): SessionConquest | null {
   const newly = after.hive.conquered.slice(before.hive.conquered.length);
-  const left = unabsorbed(after);
-  if (!left) {
+  const target = unabsorbed(after);
+  if (!target) {
     const conquered = [...(trusted?.conquered ?? []), ...newly];
     const unsealed = [...(trusted?.unsealed ?? []), ...after.unsealed.slice(before.unsealed.length)];
     return conquered.length || trusted ? { gained: 0, conquered, unsealed } : null;
   }
-  const absorbed = after.absorbed[left.key] ?? ZERO;
-  const resistance = left.left.add(absorbed);
-  const gained = div(absorbed.sub(before.absorbed[left.key] ?? ZERO), resistance).toNumber();
+  const rise = sub(after.absorbed[target.key] ?? ZERO, before.absorbed[target.key] ?? ZERO);
+  const gained = toNumber(div(rise, target.resistance));
   return { gained: Math.min(1, (trusted?.gained ?? 0) + gained), conquered: trusted?.conquered ?? [], unsealed: trusted?.unsealed ?? [] };
 }
 

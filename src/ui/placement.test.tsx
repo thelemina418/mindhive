@@ -330,8 +330,9 @@ describe('App', () => {
       expect(ui(flowing, inspected).lines()).toEqual([
         '☽ Luna · Salt · tints 🜄',
         'Fixes 30% of passing qi into Tide',
-        'On route from Sol · 1.8 qi/s through · Drain 20%',
+        'On route from Sol · 1.8 qi/s through',
         'Tide  0  · releases in next breather',
+        'Drain 20%',
       ]);
     });
 

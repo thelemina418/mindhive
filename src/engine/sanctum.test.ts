@@ -43,8 +43,8 @@ describe.each([
   it(`shows ${variety} in disclosure and its allowance in Ready to tend`, () => {
     expect(disclosure(initialState())).not.toContain(variety);
     expect(disclosure(unsealed())).toContain(variety);
-    // ☉ 1, ☽ 1 and the new planet's 1, nothing placed.
-    expect(readyToTend(unsealed())).toBe(3);
+    // ☉ 1, ☽ 1 and the new planet's 1, nothing placed; ☿'s sanctum also grants a Conduit.
+    expect(readyToTend(unsealed())).toBe(variety === 'Hermes' ? 4 : 3);
   });
 
   it('lets habits be made and re-attuned to it', () => {

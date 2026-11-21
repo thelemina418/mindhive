@@ -2,7 +2,7 @@
  * Conquest (04-conquest.md, Targeting and diversion): the target absorbing
  * diverted qi, and the cell it leaves behind once its resistance is met. Pure.
  */
-import { add, gt, gte, mul, ZERO, type Num } from './num';
+import { add, div, gt, gte, min, mul, sub, toNumber, ZERO, type Num } from './num';
 import { keyOf, type Allowance, type CellKey, type Hex, type Planet, type SigilKind } from './hive';
 import { TUNING } from './catalogue';
 import { hiveRates } from './routing';
@@ -25,16 +25,16 @@ export function absorbedShare(state: Pick<GameState, 'hive' | 'absorbed'>, cell:
   const at = state.hive.cells[keyOf(cell)];
   const absorbed = state.absorbed[keyOf(cell)];
   if (at?.kind !== 'sealed' || !absorbed) return 0;
-  return Math.min(1, absorbed.div(at.resistance).toNumber());
+  return toNumber(min(1, div(absorbed, at.resistance)));
 }
 
-/** The target's resistance not yet absorbed, with its key, or null with no sealed target. */
-export function unabsorbed(state: GameState): { key: CellKey; left: Num } | null {
+/** The sealed target's key, its full resistance and the part of it not yet absorbed (`left`), or null with no sealed target. */
+export function unabsorbed(state: GameState): { key: CellKey; resistance: Num; left: Num } | null {
   const { target } = state.hive;
   const cell = target && state.hive.cells[keyOf(target)];
   if (!target || cell?.kind !== 'sealed') return null;
   const key = keyOf(target);
-  return { key, left: cell.resistance.sub(state.absorbed[key] ?? ZERO) };
+  return { key, resistance: cell.resistance, left: sub(cell.resistance, state.absorbed[key] ?? ZERO) };
 }
 
 /**

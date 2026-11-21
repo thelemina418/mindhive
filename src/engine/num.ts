@@ -23,6 +23,9 @@ export const div = (a: NumLike, b: NumLike): Num => D(a).div(b);
 export const pow = (a: NumLike, b: NumLike): Num => D(a).pow(b);
 export const log10 = (a: NumLike): Num => D(a).log10();
 
+/** A `Num` as a plain number, for shares and display; Infinity past the float range. */
+export const toNumber = (a: NumLike): number => D(a).toNumber();
+
 export const lt = (a: NumLike, b: NumLike): boolean => D(a).lt(b);
 export const lte = (a: NumLike, b: NumLike): boolean => D(a).lte(b);
 export const gt = (a: NumLike, b: NumLike): boolean => D(a).gt(b);

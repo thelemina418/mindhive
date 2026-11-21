@@ -1,6 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt } from '../engine/num';
-import { absorbedShare, breatherLength, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, keyOf, placedSigils, readyToTend, remaining, remainingSeconds, sigilAllowance, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
+import { absorbedShare, breatherLength, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, keyOf, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector } from './Inspector';
@@ -91,7 +91,6 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
     isFree(s.hive, cell) || (glyph.from === 'cell' && keyOf(glyph.cell) !== keyOf(cell) && !!s.hive.contents[keyOf(cell)]);
 
   /** How many more of `sigil` the hive's sigil allowance lets the player place. */
-  const sigilsLeft = (sigil: SigilKind) => sigilAllowance(s.hive, sigil) - placedSigils(s.hive, sigil);
 
   /**
    * Sends `place` for a glyph from the allowance, `placeSigil` for a sigil from
@@ -151,7 +150,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
     if (held?.from === 'cell') {
       dispatch({ type: 'remove', cell: held.cell, at: now() });
       picked.value = null;
-    } else if ((held?.from === 'sigils' && held.sigil === sigil) || sigilsLeft(sigil) <= 0) {
+    } else if ((held?.from === 'sigils' && held.sigil === sigil) || remainingSigils(s, sigil) <= 0) {
       picked.value = null;
     } else {
       picked.value = { from: 'sigils', sigil };
@@ -162,7 +161,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const onDragStart = (source: Picked) => {
     if (!tending) return;
     if (source.from === 'allowance' && remaining(s, CATALOGUE[source.variety].planet) <= 0) return;
-    if (source.from === 'sigils' && sigilsLeft(source.sigil) <= 0) return;
+    if (source.from === 'sigils' && remainingSigils(s, source.sigil) <= 0) return;
     drag.value = source;
   };
 

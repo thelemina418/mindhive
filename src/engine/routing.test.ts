@@ -130,7 +130,7 @@ describe('hiveRates', () => {
     });
 
     it('is capped at 100%', () => {
-      const tuning = TUNING as { drainPerQliphah: number };
+      const tuning = TUNING.conquest as { drainPerQliphah: number };
       const was = tuning.drainPerQliphah;
       tuning.drainPerQliphah = 0.5;
       try {

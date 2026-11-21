@@ -3,7 +3,8 @@
  * priority list. Re-evaluated from the state alone, so undoing a condition
  * brings an earlier Goal back.
  */
-import { hexOf, keyOf, neighbours, ring, type Hive, type Planet } from './hive';
+import { hexOf, keyOf, ring, type Hive, type Planet } from './hive';
+import { isTargetable } from './target';
 import { hiveRates } from './routing';
 
 /** What a Goal is judged from: the layout and the unsealed planets. */
@@ -39,15 +40,7 @@ const sanctumReached =
   (planet: Planet) =>
   (state: Judged): boolean =>
     unsealed(planet)(state) ||
-    Object.entries(state.hive.cells).some(
-      ([k, c]) =>
-        c.kind === 'sealed' &&
-        c.sanctum === planet &&
-        neighbours(hexOf(k)).some((n) => {
-          const kind = state.hive.cells[keyOf(n)]?.kind;
-          return kind === 'open' || kind === 'heart';
-        }),
-    );
+    Object.entries(state.hive.cells).some(([k, c]) => c.kind === 'sealed' && c.sanctum === planet && isTargetable(state.hive, hexOf(k)));
 
 /** Not yet reachable: Swarm arrives with spec 06. */
 const later = (): boolean => false;
