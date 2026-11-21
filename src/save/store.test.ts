@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createSaveStore, type SaveStorage } from './store';
-import { advanceTo, initialState, remaining, type GameState } from '../engine/engine';
+import { advanceTo, apply, cellsWithin, FIRST_SEED, generateHive, initialState, keyOf, remaining, ring, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
+import { conquerSanctum } from '../engine/sanctum.test-helper';
 
 const KEY = 'mindhive.save';
 
@@ -15,8 +16,8 @@ function fakeStorage(seed: Record<string, string> = {}): SaveStorage & { data: M
   };
 }
 
-/** The Grimoire an old save holding Tide loads with: recomputed, so Tide has appeared. */
-const TIDE_SHOWN = { appeared: ['Heart', 'Qliphoth', 'Tide'], seen: [] } as GameState['grimoire'];
+/** The Grimoire an old save holding Tide loads with: recomputed, so Tide (and the first hive's locks) have appeared. */
+const TIDE_SHOWN = { appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Tide'], seen: [] } as GameState['grimoire'];
 
 const played: GameState = {
   ...initialState(),
@@ -28,17 +29,24 @@ const played: GameState = {
   habitCount: 3,
   lastHabit: 'h3',
   planetTime: { Sun: 5400, Moon: 600 },
-  session: { mode: 'flow', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+  session: { mode: 'flow', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
   clock: 1_700_000_600_000,
 };
 
-/** Mid-flow and hidden, with provisional time held and a report still owed. */
+/** Mid-flow and hidden, with provisional time held and a report still owed, each holding diversion into the target. */
 const owingReport: GameState = {
   ...played,
   credited: 1800,
   visible: false,
-  session: { ...played.session, provisional: { awaySeconds: 90, held: D(90), tide: D(27), planets: { Moon: 90 } } },
-  honesty: { awaySeconds: 300, held: D('3e300'), tide: D('1e299'), planets: { Sun: 300 } },
+  session: { ...played.session, provisional: { awaySeconds: 90, held: D(90), tide: D(27), planets: { Moon: 90 }, diverted: D(22.5) } },
+  honesty: { awaySeconds: 300, held: D('3e300'), tide: D('1e299'), planets: { Sun: 300 }, diverted: D('1e280') },
+};
+
+/** `owingReport` as a save from before held diversion loads it: none held. */
+const owingNoDiversion: GameState = {
+  ...owingReport,
+  session: { ...owingReport.session, provisional: { ...owingReport.session.provisional, diverted: D(0) } },
+  honesty: { ...owingReport.honesty!, diverted: D(0) },
 };
 
 /** Trust state with and without an outstanding honesty report. */
@@ -98,7 +106,7 @@ describe('save store', () => {
       ...initialState(),
       honey: D(12480),
       credited: 600,
-      honesty: { awaySeconds: 120, held: D(120), tide: D(0), planets: {} },
+      honesty: { awaySeconds: 120, held: D(120), tide: D(0), planets: {}, diverted: D(0) },
       clock: 1_700_000_000_000,
     });
   });
@@ -120,21 +128,21 @@ describe('save store', () => {
     expect(createSaveStore(fakeStorage({ [KEY]: v1 })).load()).toEqual({
       ...initialState(),
       honey: D(10),
-      session: { mode: 'tending', since: 5_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+      session: { mode: 'tending', since: 5_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       credited: 2,
       visible: false,
       clock: 5_000,
     });
   });
 
-  it('round-trips a hive with placed glyphs, a sanctum and Tide exactly', () => {
-    const base = initialState();
+  it('round-trips a hive from another seed, with placed glyphs, sanctums, locks and Tide exactly', () => {
+    const base = initialState(42);
     const arranged: GameState = {
       ...played,
+      seed: 42,
       tide: D('1.5e320'),
       hive: {
         ...base.hive,
-        cells: { ...base.hive.cells, '0,-1': { kind: 'sealed', sanctum: 'Mercury' } },
         contents: {
           '1,0': { kind: 'glyph', planet: 'Moon', variety: 'Luna' },
           '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' },
@@ -145,6 +153,50 @@ describe('save store', () => {
     const storage = fakeStorage();
     createSaveStore(storage).save(arranged);
     expect(createSaveStore(storage).load()).toEqual(arranged);
+  });
+
+  it('round-trips the target, and no target', () => {
+    const s = initialState();
+    const targeted: GameState = { ...played, hive: { ...s.hive, target: { q: 1, r: -1 } } };
+    const storage = fakeStorage();
+    createSaveStore(storage).save(targeted);
+    expect(createSaveStore(storage).load()!.hive.target).toEqual({ q: 1, r: -1 });
+    const untargeted = fakeStorage();
+    createSaveStore(untargeted).save({ ...targeted, hive: { ...targeted.hive, target: null } });
+    expect(createSaveStore(untargeted).load()!.hive.target).toBeNull();
+  });
+
+  it('round-trips absorbed qi and conquered cells', () => {
+    const s = initialState();
+    const conquering: GameState = {
+      ...played,
+      absorbed: { '1,-1': D(612.5), '-1,0': D('1e300') },
+      hive: { ...s.hive, cells: { ...s.hive.cells, '0,-1': { kind: 'open' } }, target: { q: 1, r: -1 }, conquered: ['0,-1'] },
+    };
+    const storage = fakeStorage();
+    createSaveStore(storage).save(conquering);
+    expect(createSaveStore(storage).load()).toEqual(conquering);
+  });
+
+  it('round-trips unsealed planets and a session that unsealed one', () => {
+    const unsealing: GameState = {
+      ...played,
+      unsealed: ['Mercury', 'Venus'],
+      session: { ...played.session, conquered: ['0,-2'], unsealed: ['Venus'] },
+      report: { kind: 'session', at: 2_000, habit: 'h3', planet: 'Moon', credited: 540, honey: D(10), breather: null, conquest: { gained: 0, conquered: ['0,-2'], unsealed: ['Mercury'] } },
+    };
+    const storage = fakeStorage();
+    createSaveStore(storage).save(unsealing);
+    expect(createSaveStore(storage).load()).toEqual(unsealing);
+  });
+
+  it('round-trips the Conduit allowance ☿ granted, a placed Conduit and its Grimoire entry', () => {
+    const s = apply(conquerSanctum('Mercury'), { type: 'placeSigil', sigil: 'Conduit', cell: { q: 1, r: 0 }, at: 0 });
+    expect(s.hive.allowance.sigils.Conduit).toBe(1);
+    expect(s.grimoire.appeared).toContain('Conduit');
+    const storage = fakeStorage();
+    createSaveStore(storage).save(s);
+    expect(createSaveStore(storage).load()).toEqual(s);
   });
 
   it('loads a version-2 save as the opening hive with zero Tide, keeping its honey and credited time', () => {
@@ -165,7 +217,7 @@ describe('save store', () => {
       ...initialState(),
       honey: D(5000),
       credited: 3600,
-      session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+      session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       clock: 9_000,
     });
   });
@@ -191,10 +243,10 @@ describe('save store', () => {
       honey: D(5000),
       tide: D(40),
       // Mid-flow with no habit: ended at its save time (see the version-4 tests).
-      session: { mode: 'tending', since: 9_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+      session: { mode: 'tending', since: 9_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       credited: 3600,
       visible: false,
-      honesty: { awaySeconds: 120, held: D(240), tide: D(0), planets: {} },
+      honesty: { awaySeconds: 120, held: D(240), tide: D(0), planets: {}, diverted: D(0) },
       clock: 9_000,
       grimoire: TIDE_SHOWN,
     });
@@ -222,7 +274,7 @@ describe('save store', () => {
       honey: D(5000),
       tide: D(40),
       credited: 3600,
-      honesty: { awaySeconds: 120, held: D(240), tide: D(12), planets: {} },
+      honesty: { awaySeconds: 120, held: D(240), tide: D(12), planets: {}, diverted: D(0) },
       clock: 9_000,
       grimoire: TIDE_SHOWN,
     };
@@ -232,7 +284,7 @@ describe('save store', () => {
       const tending = { mode: 'tending', since: 8_000, trusted: 0, provisional: none };
       expect(createSaveStore(fakeStorage({ [KEY]: v4(tending) })).load()).toEqual({
         ...kept,
-        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       });
     });
 
@@ -246,7 +298,7 @@ describe('save store', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v4(flowing) })).load()!;
       expect(loaded).toEqual({
         ...kept,
-        session: { mode: 'tending', since: 9_500, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+        session: { mode: 'tending', since: 9_500, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       });
       // Time passing after the load credits nothing: the session is over.
       expect(advanceTo(loaded, 3_600_000)).toEqual({ ...loaded, clock: 3_600_000 });
@@ -261,7 +313,8 @@ describe('save store', () => {
         { kind: 'session', at: 2_000, habit: 'h3', credited: 540, honey: D(10) },
       ],
       banked: 600,
-      report: { kind: 'session', at: 2_000, habit: 'h3', planet: 'Moon', credited: 540, honey: D(10), breather: null },
+      session: { ...played.session, diverted: D(25.2), conquered: ['1,-1'] },
+      report: { kind: 'session', at: 2_000, habit: 'h3', planet: 'Moon', credited: 540, honey: D(10), breather: null, conquest: { gained: 0.25, conquered: ['1,-1'], unsealed: [] } },
     };
     const storage = fakeStorage();
     createSaveStore(storage).save(ended);
@@ -302,7 +355,7 @@ describe('save store', () => {
         habits: [{ id: 'h1', name: 'Writing', planet: 'Sun' }],
         habitCount: 1,
         lastHabit: 'h1',
-        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
         history: [],
         banked: null,
         report: null,
@@ -312,7 +365,7 @@ describe('save store', () => {
     it('caught mid-flow keeps flowing, counting the honey made from the load on', () => {
       const flowing = { mode: 'flow', since: 1_000, habit: 'h1', minutes: 25, trusted: 600, provisional: none };
       const loaded = createSaveStore(fakeStorage({ [KEY]: v5(flowing) })).load()!;
-      expect(loaded.session).toEqual({ ...flowing, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: { Sun: 0 } }, paused: false });
+      expect(loaded.session).toEqual({ ...flowing, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: { Sun: 0 }, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] });
     });
   });
 
@@ -355,9 +408,9 @@ describe('save store', () => {
     it('loads with zero planet time, its provisional time held for its session habit’s planet', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v7 })).load()!;
       expect(loaded.planetTime).toEqual({});
-      expect(loaded.session.provisional).toEqual({ awaySeconds: 30, held: D(0), tide: D(0), planets: { Moon: 30 } });
+      expect(loaded.session.provisional).toEqual({ awaySeconds: 30, held: D(0), tide: D(0), planets: { Moon: 30 }, diverted: D(0) });
       // A report already owed cannot tell which planet it was earned on.
-      expect(loaded.honesty).toEqual({ awaySeconds: 120, held: D(0), tide: D(0), planets: {} });
+      expect(loaded.honesty).toEqual({ awaySeconds: 120, held: D(0), tide: D(0), planets: {}, diverted: D(0) });
     });
   });
 
@@ -390,9 +443,9 @@ describe('save store', () => {
       return JSON.stringify({ ...blob, version: 10 });
     };
 
-    it('loads a fresh game with Heart and Qliphoth appeared and nothing seen', () => {
+    it('loads a fresh game with Heart, Qliphoth, Element lock and Sanctum appeared and nothing seen', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v10(initialState()) })).load()!;
-      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth'], seen: [] });
+      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum'], seen: [] });
     });
 
     it('recomputes its appeared set from the same predicates as play', () => {
@@ -405,7 +458,7 @@ describe('save store', () => {
         history: [{ kind: 'breather', at: 4_000, seconds: 600, honey: D(5100), released: D(0) }],
       };
       const loaded = createSaveStore(fakeStorage({ [KEY]: v10(routed) })).load()!;
-      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth', 'Sun', 'Route', 'Breather', 'Sun 3'], seen: [] });
+      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Sun', 'Route', 'Breather', 'Sun 3'], seen: [] });
     });
   });
 
@@ -441,6 +494,67 @@ describe('save store', () => {
     });
   });
 
+  describe('a version-12 save', () => {
+    /** `state` exported, then put back as version 12 wrote it: no seed, swarms, absorbed qi or conquered cells, and the fixed opening ring of plain qliphoth. */
+    const v12 = (state: GameState) => {
+      const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(state));
+      delete blob.state.seed;
+      delete blob.state.swarms;
+      delete blob.state.absorbed;
+      delete blob.state.hive.conquered;
+      delete blob.state.session.provisional.diverted;
+      if (blob.state.honesty) delete blob.state.honesty.diverted;
+      delete blob.state.session.diverted;
+      delete blob.state.session.conquered;
+      delete blob.state.session.unsealed;
+      delete blob.state.unsealed;
+      if (blob.state.report) delete blob.state.report.conquest;
+      const cells: Record<string, unknown> = {};
+      for (const c of cellsWithin(5)) {
+        const k = keyOf(c);
+        cells[k] = ring(c) === 0 ? { kind: 'heart' } : k === '1,0' || k === '2,0' ? { kind: 'open' } : ring(c) <= 2 ? { kind: 'sealed', sanctum: null } : { kind: 'unmapped' };
+      }
+      blob.state.hive.cells = cells;
+      return JSON.stringify({ ...blob, version: 12 });
+    };
+
+    it('loads with the first hive generated from the first seed, its glyphs on A and B kept', () => {
+      const arranged: GameState = {
+        ...played,
+        hive: {
+          ...initialState().hive,
+          contents: { '1,0': { kind: 'glyph', planet: 'Moon', variety: 'Luna' }, '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' } },
+        },
+      };
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v12(arranged) })).load()!;
+      expect(loaded).toEqual(arranged);
+      expect(loaded.seed).toBe(FIRST_SEED);
+      expect(loaded.swarms).toBe(0);
+      expect(loaded.hive.cells).toEqual(generateHive(FIRST_SEED, 0).cells);
+      expect(loaded.absorbed).toEqual({});
+      expect(loaded.hive.conquered).toEqual([]);
+      expect(loaded.unsealed).toEqual([]);
+    });
+
+    it('caught mid-flow with an honesty report owed loads with its trust accounting kept, holding no diversion', () => {
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v12(owingReport) })).load()!;
+      expect(loaded).toEqual(owingNoDiversion);
+    });
+
+    it('with a session report shown loads it with no conquest', () => {
+      const report = { kind: 'session', at: 2_000, habit: 'h3', planet: 'Moon', credited: 540, honey: D(10), breather: null, conquest: null } as const;
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v12({ ...played, report }) })).load()!;
+      expect(loaded.report).toEqual(report);
+    });
+
+    it('then round-trips exactly, Decimals included', () => {
+      const storage = fakeStorage({ [KEY]: v12(owingReport) });
+      const loaded = createSaveStore(storage).load()!;
+      createSaveStore(storage).save(loaded);
+      expect(createSaveStore(storage).load()).toEqual(owingNoDiversion);
+    });
+  });
+
   it('round-trips the Grimoire, its seen entries included', () => {
     const read: GameState = { ...played, grimoire: { appeared: ['Heart', 'Qliphoth', 'Sun', 'Sun 3'], seen: ['Sun', 'Heart'] } };
     const storage = fakeStorage();
@@ -467,7 +581,7 @@ describe('save store', () => {
     store.save(played);
     store.save(played);
     const blob = JSON.parse(storage.data.get(KEY)!);
-    expect(blob).toMatchObject({ version: 12, revision: 2, savedAt: 42 });
+    expect(blob).toMatchObject({ version: 13, revision: 2, savedAt: 42 });
     expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
   });
 

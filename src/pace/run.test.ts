@@ -3,14 +3,29 @@ import { runPace, type Milestone, type Strategy } from './run';
 import { gte, D } from '../engine/num';
 import { MILESTONES, STRATEGIES } from './registry';
 import { formatReport } from './format';
-import { isBreather } from '../engine/engine';
+import { FIRST_SEED, generateHive, isBreather } from '../engine/engine';
+
+/** The baseline moves without targeting, so the opening hive keeps its cells and rates. */
+const untargeted = STRATEGIES.filter((s) => s.id !== 'target-nearest-conquerable-qliphah');
 
 describe('runPace', () => {
-  it('runs tending strategies once per cycle, after a 50-minute flow session and a breather, which credits no time', () => {
+  it('plays the hive of the seed given, the first seed by default, the same way each time', () => {
+    expect(runPace({ hours: 1, milestones: [], strategies: STRATEGIES }).state.seed).toBe(FIRST_SEED);
+    const a = runPace({ hours: 2, milestones: [], strategies: untargeted, seed: 42 });
+    expect(a.state.seed).toBe(42);
+    expect(a.state.hive.cells).toEqual(generateHive(42, 0).cells);
+    expect(runPace({ hours: 2, milestones: [], strategies: untargeted, seed: 42 }).state).toEqual(a.state);
+    const b = runPace({ hours: 6, milestones: [], strategies: STRATEGIES, seed: 42 });
+    expect(b.state.hive.conquered.length).toBeGreaterThan(0);
+    expect(runPace({ hours: 6, milestones: [], strategies: STRATEGIES, seed: 42 }).state).toEqual(b.state);
+  });
+
+  it('tends once before the first session, then once per cycle, after a 50-minute flow session and a breather, which credits no time', () => {
     const seen: { credited: number; mode: string }[] = [];
     const spy: Strategy = { id: 'spy', tend: (s) => (seen.push({ credited: s.credited, mode: s.session.mode }), s) };
     runPace({ hours: 3, milestones: [], strategies: [spy] });
     expect(seen).toEqual([
+      { credited: 0, mode: 'tending' },
       { credited: 3000, mode: 'tending' },
       { credited: 6000, mode: 'tending' },
       { credited: 9000, mode: 'tending' },
@@ -20,22 +35,23 @@ describe('runPace', () => {
 
   it('records a registered milestone once, at the credited hours it was first reached', () => {
     const honey: Milestone = { id: 'h', label: '6000 honey', target: '—', reached: (s) => gte(s.honey, D(6000)) };
-    const report = runPace({ hours: 4, milestones: [honey], strategies: STRATEGIES });
-    // The first cycle makes nothing (an empty hive). The second makes 4200 in
-    // flow and 2400 in its breather, so 6000 is first seen at the end of it,
-    // with 100 minutes of flow credited.
-    expect(report.reached).toEqual([{ id: 'h', label: '6000 honey', target: '—', hours: 100 / 60 }]);
+    const report = runPace({ hours: 4, milestones: [honey], strategies: untargeted });
+    // Tending before the first session lays out Sol on B and Luna on A. The
+    // first cycle makes 3024 in flow, then 1728 + 2430 in its breather, so
+    // 6000 is first seen at the end of it, with 50 minutes of flow credited.
+    expect(report.reached).toEqual([{ id: 'h', label: '6000 honey', target: '—', hours: 50 / 60 }]);
   });
 
   it('grows honey and Tide at the opening layout’s computed rates once the allowance is placed', () => {
-    const report = runPace({ hours: 3, milestones: [], strategies: STRATEGIES });
-    // Sol on B, Luna on A (02-hive.md): 1.4 honey/s and 0.6 Tide/s in flow
-    // (50 min: 4200 honey, 1800 Tide); 2 honey/s at ×2 in a breather (10 min:
-    // 2400 honey), and the breather releases the 1800 Tide through Samekh
-    // (☉ beside ☽) at ×1.5: 2700 honey, leaving no Tide. Three hours take four
-    // cycles of 50 credited minutes; the first runs on the empty hive. ☉'s
-    // second glyph, from level 1, has no free cell in the opening hive.
-    expect(report.state.honey.toNumber()).toBeCloseTo(3 * (4200 + 2400 + 2700));
+    const report = runPace({ hours: 3, milestones: [], strategies: untargeted });
+    // Sol on B, Luna on A (02-hive.md, rebased for drain in spec 04): 1.008
+    // honey/s and 0.54 Tide/s in flow (50 min: 3024 honey, 1620 Tide); 1.44
+    // honey/s at ×2 in a breather (10 min: 1728 honey), and the breather
+    // releases the 1620 Tide through Samekh (☉ beside ☽) at ×1.5: 2430 honey,
+    // leaving no Tide. Three hours take four cycles of 50 credited minutes,
+    // each on that layout, laid out before the first session. ☉'s second
+    // glyph, from level 1, has no free cell in the opening hive.
+    expect(report.state.honey.toNumber()).toBeCloseTo(4 * (3024 + 1728 + 2430));
     expect(report.state.tide.toNumber()).toBeCloseTo(0);
   });
 

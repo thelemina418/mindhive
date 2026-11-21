@@ -1,0 +1,114 @@
+/**
+ * The layout generator (04-conquest.md, Layout generator): a hive laid out
+ * from a seed. Pure and deterministic: the only randomness is a small seeded
+ * PRNG, so the same seed and swarm count always give the same hive.
+ */
+import { TUNING, type Element } from './catalogue';
+import {
+  cellsWithin,
+  HEART,
+  HIVE_RADIUS,
+  keyOf,
+  neighbours,
+  NIGREDO_RADIUS,
+  OPENING_ALLOWANCE,
+  OPENING_DIRECTION,
+  ring,
+  type CellKey,
+  type CellState,
+  type Hex,
+  type Hive,
+  type Planet,
+} from './hive';
+import { mul, pow, type Num } from './num';
+
+/** The seed of the first hive: old saves migrate to it, tests and the pace runner start from it. */
+export const FIRST_SEED = 1;
+
+/** mulberry32: a small, fast seeded PRNG giving floats in [0, 1). */
+function prng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const pick = <T>(rand: () => number, xs: readonly T[]): T => xs[Math.floor(rand() * xs.length)]!;
+
+/** The first `k` of a seeded shuffle of `xs`. */
+function choose<T>(rand: () => number, xs: readonly T[], k: number): T[] {
+  const out = [...xs];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out.slice(0, k);
+}
+
+/** The sanctums that sit within Nigredo's radius, each in its fixed ring. */
+const SANCTUM_RINGS: readonly [Planet, number][] = [
+  ['Mercury', 2],
+  ['Venus', 2],
+];
+
+/** A qliphah's resistance on `r`, after `swarms` swarms. */
+export const resistance = (r: number, swarms: number): Num => {
+  const { resistanceBase, swarmFactor } = TUNING.conquest;
+  return mul(mul(resistanceBase, pow(10, r * r)), pow(swarmFactor, swarms));
+};
+
+/**
+ * The hive for `seed` after `swarmCount` swarms. The opening cells (the Heart,
+ * A and B behind it) are open and every other cell within the arc's radius is
+ * sealed; beyond it, unmapped. ☿ and ♀ sanctums sit in ring 2, never on or
+ * beside an opening cell and never beside each other; a planet in `unsealed`
+ * gets none, its cell an ordinary qliphah. From `lockFromRing` outward,
+ * round(n × lockShare) of each ring's n ordinary qliphoth are element-locked
+ * to an element the arc can make. Allowance is the opening ☉ 1 and ☽ 1.
+ */
+export function generateHive(seed: number, swarmCount: number, unsealed: readonly Planet[] = []): Hive {
+  const rand = prng(seed);
+  const radius = NIGREDO_RADIUS;
+  const d = OPENING_DIRECTION;
+  const opening = [HEART, d, { q: 2 * d.q, r: 2 * d.r }];
+  const openKeys = new Set(opening.map(keyOf));
+  const near = (c: Hex, others: readonly Hex[]) =>
+    others.some((o) => keyOf(o) === keyOf(c) || neighbours(o).some((n) => keyOf(n) === keyOf(c)));
+
+  // Every sanctum is placed, so a planet's cell does not move when another is unsealed.
+  const sanctums = new Map<CellKey, Planet>();
+  const placed: Hex[] = [];
+  for (const [planet, r] of SANCTUM_RINGS) {
+    const free = cellsWithin(r).filter((c) => ring(c) === r && !near(c, opening) && !near(c, placed));
+    const cell = pick(rand, free);
+    placed.push(cell);
+    if (!unsealed.includes(planet)) sanctums.set(keyOf(cell), planet);
+  }
+
+  const locks = new Map<CellKey, Element>();
+  const elements = TUNING.lockElements.Nigredo!;
+  for (let r = TUNING.conquest.lockFromRing; r <= radius; r++) {
+    const ordinary = cellsWithin(r).filter((c) => ring(c) === r && !openKeys.has(keyOf(c)) && !sanctums.has(keyOf(c)));
+    const k = Math.round(ordinary.length * TUNING.conquest.lockShare);
+    for (const c of choose(rand, ordinary, k)) locks.set(keyOf(c), pick(rand, elements));
+  }
+
+  const cells: Record<CellKey, CellState> = {};
+  for (const c of cellsWithin(HIVE_RADIUS)) {
+    const k = keyOf(c);
+    const n = ring(c);
+    cells[k] =
+      n === 0
+        ? { kind: 'heart' }
+        : openKeys.has(k)
+          ? { kind: 'open' }
+          : n <= radius
+            ? { kind: 'sealed', sanctum: sanctums.get(k) ?? null, resistance: resistance(n, swarmCount), lock: locks.get(k) ?? null }
+            : { kind: 'unmapped' };
+  }
+  return { cells, contents: {}, maxRadius: radius, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} }, target: null, conquered: [] };
+}

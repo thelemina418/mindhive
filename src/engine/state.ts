@@ -4,7 +4,7 @@
  * engine's modules can depend on it without depending on each other.
  */
 import { ZERO, type Num } from './num';
-import type { Hex, Hive, Planet, Variety } from './hive';
+import type { CellKey, Hex, Hive, Planet, SigilKind, Variety } from './hive';
 import type { Concept, Grimoire } from './grimoire';
 
 /**
@@ -18,6 +18,10 @@ export type Mode = 'flow' | 'breather' | 'tending';
  * wall-clock milliseconds handed in by the host (the engine reads no clock).
  */
 export interface GameState {
+  /** The seed the current hive was laid out from (`generateHive`). */
+  readonly seed: number;
+  /** How many swarms have refounded the hive; 0 until spec 06. */
+  readonly swarms: number;
   readonly honey: Num;
   /** Qi fixed by ☽ glyphs during flow, held for the next breather. */
   readonly tide: Num;
@@ -26,6 +30,17 @@ export interface GameState {
    * allowance (before planet levels, which `allowance` adds).
    */
   readonly hive: Hive;
+  /**
+   * Qi each qliphah has absorbed towards its resistance, keyed by cell. Kept
+   * when the target changes, so a qliphah targeted again resumes; dropped on
+   * conquest.
+   */
+  readonly absorbed: Readonly<Record<CellKey, Num>>;
+  /**
+   * The planets whose sanctums have been conquered, in the order unsealed.
+   * Permanent: never reset, across swarms included.
+   */
+  readonly unsealed: readonly Planet[];
   readonly session: Session;
   /**
    * Credited time in seconds: trusted time plus provisional time the player
@@ -124,10 +139,26 @@ export type HistoryEntry = SessionEntry | BreatherEntry;
 /** Whether a history entry or report is a breather's. */
 export const isBreather = (e: HistoryEntry): e is BreatherEntry => e.kind === 'breather';
 
-/** What the end-of-session summary shows: the session, its habit's planet and the breather it banked (seconds, or null). */
+/**
+ * What the end-of-session summary shows: the session, its habit's planet, the
+ * breather it banked (seconds, or null) and what it did for conquest (null
+ * with no target at its end and nothing conquered).
+ */
 export interface SessionReport extends SessionEntry {
   readonly planet: Planet;
   readonly breather: number | null;
+  readonly conquest: SessionConquest | null;
+}
+
+/**
+ * A session's conquest: `gained`, the share of the remaining target's
+ * resistance it absorbed (0 to 1; 0 with no target left), the cells it
+ * `conquered`, in order, and the planets those conquests `unsealed`.
+ */
+export interface SessionConquest {
+  readonly gained: number;
+  readonly conquered: readonly CellKey[];
+  readonly unsealed: readonly Planet[];
 }
 
 /** A real-world practice: only a name and its attuned planet. */
@@ -158,16 +189,24 @@ export interface Away {
    * planet is in `awaySeconds` only.
    */
   readonly planets: Readonly<Partial<Record<Planet, number>>>;
+  /**
+   * Qi diverted into the target in hidden flow, held for the report: Working
+   * adds it to `absorbed` (and may conquer), Not working drops it. Never more
+   * than the target's remaining resistance.
+   */
+  readonly diverted: Num;
 }
 
-export const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO, tide: ZERO, planets: {} };
+export const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO, tide: ZERO, planets: {}, diverted: ZERO };
 
 /**
  * What the player is doing now, and since when (wall-clock ms). A flow session
  * records its habit and planned length in minutes (null outside flow), its
  * trusted seconds (already credited), its provisional seconds (hidden, held
  * for the honesty report) and whether it is paused (a paused session passes no
- * time: nothing credited or made, and the countdown frozen).
+ * time: nothing credited or made, and the countdown frozen). It also counts the
+ * qi its trusted time diverted into the target since the last conquest, and
+ * the cells it conquered and the planets those unsealed.
  */
 export interface Session {
   readonly mode: Mode;
@@ -179,6 +218,12 @@ export interface Session {
   readonly made: Num;
   readonly provisional: Away;
   readonly paused: boolean;
+  /** Qi absorbed by the target in this session's trusted time; reset when a cell is conquered. */
+  readonly diverted: Num;
+  /** Cells conquered in this session, in order. */
+  readonly conquered: readonly CellKey[];
+  /** Planets whose sanctums this session conquered, in order. */
+  readonly unsealed: readonly Planet[];
 }
 
 export const session = (mode: Mode, since: number | null, habit: string | null = null, minutes: number | null = null): Session => ({
@@ -190,6 +235,9 @@ export const session = (mode: Mode, since: number | null, habit: string | null =
   made: ZERO,
   provisional: NONE_AWAY,
   paused: false,
+  diverted: ZERO,
+  conquered: [],
+  unsealed: [],
 });
 
 /**
@@ -213,6 +261,9 @@ export type Action =
   | { readonly type: 'markSeen'; readonly concept: Concept; readonly at: number }
   | { readonly type: 'endBreather'; readonly at: number }
   | { readonly type: 'place'; readonly variety: Variety; readonly cell: Hex; readonly at: number }
+  | { readonly type: 'placeSigil'; readonly sigil: SigilKind; readonly cell: Hex; readonly at: number }
   | { readonly type: 'move'; readonly from: Hex; readonly to: Hex; readonly at: number }
   | { readonly type: 'swap'; readonly a: Hex; readonly b: Hex; readonly at: number }
-  | { readonly type: 'remove'; readonly cell: Hex; readonly at: number };
+  | { readonly type: 'remove'; readonly cell: Hex; readonly at: number }
+  | { readonly type: 'target'; readonly cell: Hex; readonly at: number }
+  | { readonly type: 'clearTarget'; readonly at: number };

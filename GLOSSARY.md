@@ -42,6 +42,18 @@ _Avoid_: Boss, vault, gate
 A shell, the hostile presence that occupies sealed cells. Conquering it is how the hive gains cells.
 _Avoid_: Enemy, monster, blocker
 
+**Drain**:
+The share of the qi leaving a glyph that the qliphoth beside it take: 5% for each sealed cell bordering the glyph, up to all of it. Conduits and the Heart are never drained.
+_Avoid_: Leak, loss, damage, tax
+
+**Target**:
+The one qliphah, bordering the hive, that the player has chosen to conquer. Every glyph bordering it diverts qi into it during flow and breathers. It is chosen and cleared only in tending, and not while an honesty report is owed.
+_Avoid_: Focus, aim, selection, enemy
+
+**Element-locked**:
+Describes a qliphah that accepts diverted qi of one tint only. Its element's symbol shows inside its broken stroke.
+_Avoid_: Shielded, immune
+
 **Source**:
 A glyph that emits raw qi of its own, such as Sol. Every route starts at a source.
 _Avoid_: Emitter, generator, producer, spawner
@@ -92,11 +104,11 @@ Qi fixed by ☽ glyphs during flow and released during the next breather.
 _Avoid_: Reserve, bank, storage
 
 **Diversion**:
-The share of passing qi that a glyph bordering the targeted qliphah sends into its resistance, rather than on toward the Heart.
+The share of passing qi that a glyph bordering the targeted qliphah sends into its resistance, rather than on toward the Heart. In hidden flow it is held with the provisional time: answering Working applies it, Not working drops it.
 _Avoid_: Attack, damage, siphon
 
 **Resistance**:
-How much qi a qliphah must absorb before it is conquered.
+How much qi a qliphah must absorb before it is conquered. What it has absorbed is kept when the target changes; qi beyond its resistance is lost.
 _Avoid_: HP, health, armor
 
 **Honey**:

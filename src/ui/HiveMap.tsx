@@ -1,4 +1,5 @@
 import { releaseCapture } from './drag';
+import { ELEMENT_SYMBOL } from './format';
 import {
   cellsWithin,
   HIVE_RADIUS,
@@ -70,6 +71,8 @@ function Mark({ x, y, content }: { x: number; y: number; content: Content }) {
 
 interface CellProps {
   hive: Hive;
+  /** The share of the target's resistance absorbed, 0 to 1. */
+  targetShare: number;
   cell: Hex;
   picked: boolean;
   inspected: boolean;
@@ -79,29 +82,31 @@ interface CellProps {
   onDrop: () => void;
 }
 
-function Cell({ hive, cell, picked, inspected, available, onClick, onDragStart, onDrop }: CellProps) {
+function Cell({ hive, targetShare, cell, picked, inspected, available, onClick, onDragStart, onDrop }: CellProps) {
   const k = keyOf(cell);
   const state = hive.cells[k]!;
   const drawn: Drawn = ring(cell) > hive.maxRadius ? 'unmapped' : state.kind;
   const [x, y] = centre(cell);
   const content = drawn === 'open' ? hive.contents[k] : undefined;
+  // The target is drawn selected, inset like a picked glyph, with its resistance bar.
+  const targeted = drawn === 'sealed' && hive.target ? keyOf(hive.target) === k : false;
   return (
     <g
-      class={`cell ${drawn === 'sealed' ? 'qliphah' : drawn}${picked ? ' picked' : ''}${inspected ? ' inspected' : ''}${available ? ' available' : ''}`}
+      class={`cell ${drawn === 'sealed' ? 'qliphah' : drawn}${targeted ? ' target' : ''}${picked ? ' picked' : ''}${inspected ? ' inspected' : ''}${available ? ' available' : ''}`}
       data-state={drawn}
       data-cell={k}
       data-available={available}
       data-inspected={inspected}
-      aria-label={content?.kind === 'glyph' ? content.variety : LABEL[drawn]}
+      aria-label={content?.kind === 'glyph' ? content.variety : content?.kind === 'sigil' ? content.sigil : LABEL[drawn]}
       onClick={onClick}
       onPointerDown={(e) => {
         releaseCapture(e);
-        if (content?.kind === 'glyph') onDragStart();
+        if (content) onDragStart();
       }}
       onPointerUp={onDrop}
     >
       <polygon class="outline" points={corners(x, y, SIZE * 0.94)} />
-      {picked && <polygon class="inset" points={corners(x, y, SIZE * 0.78)} />}
+      {(picked || targeted) && <polygon class="inset" points={corners(x, y, SIZE * 0.78)} />}
       {drawn === 'heart' && <polygon class="engraved" points={corners(x, y, SIZE * 0.7)} />}
       {drawn === 'sealed' && <polygon class="shell" points={inverted(x, y, SIZE)} />}
       {drawn === 'sealed' && state.kind === 'sealed' && state.sanctum && (
@@ -109,8 +114,37 @@ function Cell({ hive, cell, picked, inspected, available, onClick, onDragStart, 
           {PLANET_SYMBOL[state.sanctum]}
         </text>
       )}
+      {drawn === 'sealed' && state.kind === 'sealed' && state.lock && (
+        <text class={`lock ${state.lock.toLowerCase()}`} x={x} y={y + SIZE * 0.1} text-anchor="middle" dominant-baseline="central">
+          {ELEMENT_SYMBOL[state.lock]}
+        </text>
+      )}
       {content && <Mark x={x} y={y} content={content} />}
+      {targeted && <Bar x={x} y={y} share={targetShare} />}
     </g>
+  );
+}
+
+/** Width and height of the target's resistance bar, in SVG units. */
+const BAR_WIDTH = SIZE * 0.9;
+const BAR_HEIGHT = SIZE * 0.08;
+
+/**
+ * The target's thin resistance bar, under its mark: a faint outlined track,
+ * and a heavier stroked line along its middle for the share of its resistance
+ * absorbed (the Burin Rule: strokes, never fills).
+ */
+function Bar({ x, y, share }: { x: number; y: number; share: number }) {
+  const left = x - BAR_WIDTH / 2;
+  const top = y + SIZE * 0.62;
+  const mid = top + BAR_HEIGHT / 2;
+  return (
+    <>
+      <rect class="bar" x={left.toFixed(2)} y={top.toFixed(2)} width={BAR_WIDTH.toFixed(2)} height={BAR_HEIGHT.toFixed(2)} />
+      {share > 0 && (
+        <line class="bar-fill" x1={left.toFixed(2)} x2={(left + BAR_WIDTH * share).toFixed(2)} y1={mid.toFixed(2)} y2={mid.toFixed(2)} />
+      )}
+    </>
   );
 }
 
@@ -187,11 +221,14 @@ const VIEW = `${-EXTENT} ${-EXTENT} ${2 * EXTENT} ${2 * EXTENT}`;
 /**
  * The hive as flat-top hexes: honey-gold strokes on near-black, qliphoth in
  * broken, dim, inverted strokes, and every cell beyond the arc's max radius
- * as unmapped darkness. Hue is reserved for qi in motion, the route dots.
+ * as unmapped darkness. Hue is reserved for qi in motion, the route dots,
+ * and for an element-locked qliphah's symbol, drawn in its element's hue.
  * A picked-up glyph is drawn inset, and the cells it can go to outlined clearly.
  */
 export interface HiveMapProps {
   hive: Hive;
+  /** The share of the target's resistance absorbed, 0 to 1; 0 with no target. */
+  targetShare?: number;
   /** The cell whose glyph is picked up, shown inset, or null. */
   picked: Hex | null;
   /** The cell shown in the Inspector, marked on the map, or null. */
@@ -209,7 +246,7 @@ export interface HiveMapProps {
   paths: readonly ActivePath[];
 }
 
-export function HiveMap({ hive, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths }: HiveMapProps) {
+export function HiveMap({ hive, targetShare = 0, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths }: HiveMapProps) {
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
   return (
@@ -218,6 +255,7 @@ export function HiveMap({ hive, picked, inspected, available, onCell, onDragStar
         <Cell
           key={keyOf(c)}
           hive={hive}
+          targetShare={targetShare}
           cell={c}
           picked={keyOf(c) === pickedKey}
           inspected={keyOf(c) === inspectedKey}

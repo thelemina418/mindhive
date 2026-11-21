@@ -1,22 +1,32 @@
 import { releaseCapture } from './drag';
-import { allowedPlanets, PLANET_SYMBOL, placedCount, planetAllowance, VARIETIES, type GameState, type Variety } from '../engine/engine';
+import { allowedPlanets, PLANET_SYMBOL, placedCount, placedSigils, planetAllowance, sigilAllowance, VARIETIES, type GameState, type SigilKind, type Variety } from '../engine/engine';
 
 export interface AllowanceReadoutProps {
-  /** The hive and planet time, from which the allowance is derived. */
-  state: Pick<GameState, 'hive' | 'planetTime'>;
-  /** The variety picked from the allowance, shown inset, or null. */
-  picked: Variety | null;
+  /** The hive, unsealed planets and planet time, from which the allowance is derived. */
+  state: Pick<GameState, 'hive' | 'planetTime' | 'unsealed'>;
+  /** The variety or sigil picked from the allowance, shown inset, or null. */
+  picked: Variety | SigilKind | null;
   onPick: (variety: Variety) => void;
   /** Pressing on a readout starts a drag of its glyph. */
   onDragStart: (variety: Variety) => void;
+  onPickSigil: (sigil: SigilKind) => void;
+  /** Pressing on a sigil's readout starts a drag of it. */
+  onDragSigil: (sigil: SigilKind) => void;
   /** A glyph from the hive is picked up or dragged, so the allowance can take it back. */
   returning: boolean;
   /** A drag was released over the allowance. */
   onReturn: () => void;
 }
 
-/** One `☉ Sol · 0 of 1 placed` readout per planet with an allowance; each picks its glyph. */
-export function AllowanceReadout({ state, picked, onPick, onDragStart, returning, onReturn }: AllowanceReadoutProps) {
+/** The hive's sigils with any allowance, in the order granted. */
+const allowedSigils = (state: Pick<GameState, 'hive'>): SigilKind[] =>
+  (Object.keys(state.hive.allowance.sigils) as SigilKind[]).filter((k) => sigilAllowance(state.hive, k) > 0);
+
+/**
+ * One `☉ Sol · 0 of 1 placed` readout per planet with an allowance, then one
+ * `◇ Conduit · 0 of 1 placed` per sigil with one; each picks its glyph or sigil.
+ */
+export function AllowanceReadout({ state, picked, onPick, onDragStart, onPickSigil, onDragSigil, returning, onReturn }: AllowanceReadoutProps) {
   return (
     <ul class={`allowance${returning ? ' returning' : ''}`} data-return={returning}>
       {allowedPlanets(state).map((planet) => {
@@ -39,6 +49,23 @@ export function AllowanceReadout({ state, picked, onPick, onDragStart, returning
           </li>
         );
       })}
+      {allowedSigils(state).map((sigil) => (
+        <li key={sigil} class="readout">
+          <button
+            type="button"
+            class={sigil === picked ? 'picked' : undefined}
+            aria-pressed={sigil === picked}
+            onClick={() => onPickSigil(sigil)}
+            onPointerDown={(e) => {
+              releaseCapture(e);
+              onDragSigil(sigil);
+            }}
+            onPointerUp={onReturn}
+          >
+            {`◇ ${sigil} · ${placedSigils(state.hive, sigil)} of ${sigilAllowance(state.hive, sigil)} placed`}
+          </button>
+        </li>
+      ))}
     </ul>
   );
 }

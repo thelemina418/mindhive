@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cellsWithin, HEART, initialState, keyOf, neighbours, reachable, ring, shortestChain, type Hex } from './engine';
+import { cellsWithin, FIRST_SEED, generateHive, HEART, initialState, keyOf, neighbours, reachable, ring, shortestChain, type Hex } from './engine';
 import { eq } from './num';
 
 /** The opening hive's cells grouped by state, read through the public shapes. */
@@ -38,6 +38,14 @@ describe('the opening hive', () => {
 
   it('is the same every time', () => {
     expect(initialState().hive).toEqual(initialState().hive);
+  });
+
+  it('is generated from the first seed by default, or from the seed given, before any swarm', () => {
+    expect(initialState().seed).toBe(FIRST_SEED);
+    expect(initialState().swarms).toBe(0);
+    expect(initialState().hive).toEqual(generateHive(FIRST_SEED, 0));
+    expect(initialState(42).seed).toBe(42);
+    expect(initialState(42).hive).toEqual(generateHive(42, 0));
   });
 
   it('seals every other ring-1 and ring-2 cell as a qliphah', () => {

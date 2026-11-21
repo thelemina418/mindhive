@@ -2,17 +2,16 @@
  * Placing, moving and removing glyphs on the hive. Each returns the hive it is
  * given, unchanged, when the move is not allowed; the caller checks the mode.
  */
-import { keyOf, ring, type Hex, type Hive, type Planet, type Variety } from './hive';
+import { keyOf, ring, type Hex, type Hive, type Planet, type SigilKind, type Variety } from './hive';
 import { CATALOGUE } from './catalogue';
-import { planetAllowance } from './levels';
-import type { GameState } from './state';
+import { planetAllowance, type AllowanceJudged } from './levels';
 
 /** How many glyphs of `planet` are on the hive now. */
 export const placedCount = (hive: Hive, planet: Planet): number =>
   Object.values(hive.contents).filter((c) => c.kind === 'glyph' && c.planet === planet).length;
 
 /** How many more glyphs of `planet` the allowance lets the player place. */
-export const remaining = (state: Pick<GameState, 'hive' | 'planetTime'>, planet: Planet): number =>
+export const remaining = (state: AllowanceJudged, planet: Planet): number =>
   planetAllowance(state, planet) - placedCount(state.hive, planet);
 
 /** Whether `cell` is an open, empty cell within the arc's max radius: somewhere a glyph may go. */
@@ -22,11 +21,28 @@ export function isFree(hive: Hive, cell: Hex): boolean {
 }
 
 /** Places `variety` on `cell`, if it is free and `state`'s allowance has room for another of its planet. */
-export function place(state: Pick<GameState, 'hive' | 'planetTime'>, variety: Variety, cell: Hex): Hive {
+export function place(state: AllowanceJudged, variety: Variety, cell: Hex): Hive {
   const { hive } = state;
   const { planet } = CATALOGUE[variety];
   if (!isFree(hive, cell) || remaining(state, planet) <= 0) return hive;
   return { ...hive, contents: { ...hive.contents, [keyOf(cell)]: { kind: 'glyph', planet, variety } } };
+}
+
+/** How many sigils of `sigil` are on the hive now. */
+export const placedSigils = (hive: Hive, sigil: SigilKind): number =>
+  Object.values(hive.contents).filter((c) => c.kind === 'sigil' && c.sigil === sigil).length;
+
+/** The hive's allowance of `sigil`; it has no levels, so it is the stored base alone. */
+export const sigilAllowance = (hive: Hive, sigil: SigilKind): number => hive.allowance.sigils[sigil] ?? 0;
+
+/** How many more sigils of `sigil` the hive's allowance lets the player place. */
+export const remainingSigils = (state: { readonly hive: Hive }, sigil: SigilKind): number =>
+  sigilAllowance(state.hive, sigil) - placedSigils(state.hive, sigil);
+
+/** Places `sigil` on `cell`, if it is free and the hive's sigil allowance has room for another. */
+export function placeSigil(hive: Hive, sigil: SigilKind, cell: Hex): Hive {
+  if (!isFree(hive, cell) || remainingSigils({ hive }, sigil) <= 0) return hive;
+  return { ...hive, contents: { ...hive.contents, [keyOf(cell)]: { kind: 'sigil', sigil } } };
 }
 
 export function move(hive: Hive, from: Hex, to: Hex): Hive {

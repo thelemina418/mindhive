@@ -3,7 +3,7 @@
  * appeared in play, and which the player has opened. The entries' words live
  * in the UI; here are only the predicates that reveal them. Pure.
  */
-import type { Planet } from './hive';
+import { hexOf, ring, type Planet } from './hive';
 import { isBreather, type GameState } from './state';
 import { TUNING } from './catalogue';
 import { hiveRates } from './routing';
@@ -14,8 +14,14 @@ import { gt, ZERO } from './num';
 export type Concept =
   | 'Heart'
   | 'Qliphoth'
+  | 'Element lock'
+  | 'Sanctum'
+  | 'Conquest'
   | 'Sun'
   | 'Moon'
+  | 'Mercury'
+  | 'Venus'
+  | 'Conduit'
   | 'Route'
   | 'Tint'
   | 'Paths'
@@ -24,7 +30,7 @@ export type Concept =
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Sun', 'Moon', 'Route', 'Tint', 'Paths', 'Tide', 'Breather'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
@@ -70,8 +76,21 @@ const placed = (state: GameState, planet: Planet) =>
 const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolean> = {
   Heart: () => true,
   Qliphoth: () => true,
+  // A locked qliphah within the arc's radius: on the map, so on the first screen of every first hive.
+  'Element lock': (s) =>
+    Object.entries(s.hive.cells).some(([k, c]) => c.kind === 'sealed' && c.lock !== null && ring(hexOf(k)) <= s.hive.maxRadius),
+  // A sanctum within the arc's radius: both ☿ and ♀ lie in ring 2, so every first hive opens with it.
+  Sanctum: (s) =>
+    Object.entries(s.hive.cells).some(([k, c]) => c.kind === 'sealed' && c.sanctum !== null && ring(hexOf(k)) <= s.hive.maxRadius),
+  // The first target set; appeared only grows, so clearing it keeps the entry.
+  Conquest: (s) => s.hive.target !== null,
   Sun: (s) => placed(s, 'Sun'),
   Moon: (s) => placed(s, 'Moon'),
+  // A sanctum's planet, once unsealed.
+  Mercury: (s) => s.unsealed.includes('Mercury'),
+  Venus: (s) => s.unsealed.includes('Venus'),
+  // The first Conduit allowance; appeared only grows, so a swarm keeps the entry.
+  Conduit: (s) => (s.hive.allowance.sigils.Conduit ?? 0) > 0,
   // A source whose qi reaches the Heart; the layout's flow rates are cached per hive.
   Route: (s) => hiveRates(s).routes.some((r) => r.cells !== null),
   // Qi arriving at the Heart with a tint: the last entry of a route's tints.

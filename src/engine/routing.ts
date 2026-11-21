@@ -7,6 +7,7 @@ import { add, mul, sub, ZERO, type Num } from './num';
 import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, type Hex, type Hive } from './hive';
 import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catalogue';
 import { activePaths, type ActivePath } from './paths';
+import { bordersTarget } from './target';
 
 /** One source's route: the cells from the source to the Heart, both included, or null when stranded. */
 export interface Route {
@@ -25,8 +26,10 @@ export interface HiveRates {
   readonly honey: Num;
   /** Qi per second fixed into Tide. */
   readonly tide: Num;
-  /** Qi per second diverted into each targeted qliphah, keyed by cell. */
+  /** Qi per second diverted into each targeted qliphah, keyed by cell; empty with no target. */
   readonly diversion: Readonly<Record<CellKey, Num>>;
+  /** Honey per second the diversion costs: honey/s with no target minus honey/s with it. */
+  readonly forgone: Num;
   /** Every source's route, for the renderer. */
   readonly routes: readonly Route[];
   /** The active paths with their strengths, in PATHS order. */
@@ -45,6 +48,31 @@ export interface CellFlow {
   readonly sources: readonly Hex[];
   /** The glyph's own contribution: the Tide/s it fixes (Luna in flow), else 0. */
   readonly fixed: Num;
+  /** The share of the qi leaving the cell that the qliphoth beside it drain; 0 for a Conduit or the Heart. */
+  readonly drain: number;
+  /** qi/s the glyph diverts into the target, after its drain; 0 unless it is a glyph bordering the target. */
+  readonly diverted: Num;
+}
+
+/**
+ * A glyph's drain: `drainPerQliphah` for each sealed cell within the arc's
+ * radius bordering it, capped at 1. Unmapped cells do not count.
+ */
+function drainAt(hive: Hive, cell: Hex): number {
+  const sealed = neighbours(cell).filter(
+    (n) => ring(n) <= hive.maxRadius && hive.cells[keyOf(n)]?.kind === 'sealed',
+  ).length;
+  return Math.min(1, TUNING.conquest.drainPerQliphah * sealed);
+}
+
+/**
+ * Whether the target takes qi of `tint` as it leaves a bordering glyph: an
+ * element-locked target only its own element, an ordinary one any tint, raw included.
+ */
+function accepts(hive: Hive, tint: Element | null): boolean {
+  const at = hive.target && hive.cells[keyOf(hive.target)];
+  const lock = at?.kind === 'sealed' ? at.lock : null;
+  return lock === null || tint === lock;
 }
 
 /**
@@ -74,16 +102,21 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
 }
 
 /**
- * Walks a route from source to Heart, each glyph applying its principle once.
- * `passing` is told, for each occupied cell, the qi/s entering it and the
- * Tide/s its glyph fixes.
+ * Walks a route from source to Heart, each glyph applying its principle once,
+ * then its tint, then losing its drain, then, beside a target that accepts
+ * its tint, diverting its share of what is left. With Peh the diverted share
+ * ignores a share `ignore` of the drain: of L qi/s leaving a glyph,
+ * s·L·(1 − d·(1 − ignore)) is diverted and (1 − s)·L·(1 − d) flows on.
+ * `passing` is told, for each occupied cell, the qi/s entering it, the Tide/s
+ * its glyph fixes, its drain and the qi/s it diverts.
  */
 function flowAlong(
   hive: Hive,
   cells: readonly Hex[],
   emitted: Num,
   fixing: boolean,
-  passing: (cell: CellKey, entering: Num, fixed: Num) => void,
+  conquest: { share: number; ignore: number },
+  passing: (cell: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num) => void,
 ) {
   let qi: Qi = { rate: emitted, tint: null, fixed: ZERO };
   const tints: (Element | null)[] = [];
@@ -91,12 +124,21 @@ function flowAlong(
     const content = hive.contents[keyOf(c)];
     const entering = qi.rate;
     const before = qi.fixed;
+    let drain = 0;
+    let diverted = ZERO;
     if (content?.kind === 'glyph') {
       const info = CATALOGUE[content.variety];
       qi = info.step(qi, fixing);
       if (info.tint) qi = { ...qi, tint: info.tint };
+      drain = drainAt(hive, c);
+      const leaving = qi.rate;
+      if (bordersTarget(hive, c) && accepts(hive, qi.tint)) {
+        const { share, ignore } = conquest;
+        diverted = mul(leaving, share * (1 - drain * (1 - ignore)));
+        qi = { ...qi, rate: mul(leaving, (1 - share) * (1 - drain)) };
+      } else if (drain > 0) qi = { ...qi, rate: mul(leaving, 1 - drain) };
     }
-    if (content) passing(keyOf(c), entering, sub(qi.fixed, before));
+    if (content) passing(keyOf(c), entering, sub(qi.fixed, before), drain, diverted);
     tints.push(qi.tint);
   }
   return { qi, tints };
@@ -111,19 +153,27 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
   const strengthOf = (name: PathName) => paths.find((p) => p.path === name)?.strength ?? 0;
   // Ayin: Sol emission +50% × strength, hive-wide, for every source it boosts.
   const ayinBoost = 1 + TUNING.paths.Ayin * strengthOf('Ayin');
+  // Tzaddi: diversion +10 points × strength. Peh: diverted qi ignores this share of the drain.
+  const conquest = {
+    share: TUNING.conquest.divertShare + (TUNING.paths.Tzaddi / 100) * strengthOf('Tzaddi'),
+    ignore: Math.min(1, TUNING.paths.Peh * strengthOf('Peh')),
+  };
   let honey = ZERO;
   let tide = ZERO;
-  const byCell: Record<CellKey, { through: Num; sources: Hex[]; fixed: Num }> = {};
+  const byCell: Record<CellKey, { through: Num; sources: Hex[]; fixed: Num; drain: number; diverted: Num }> = {};
+  let diverting = ZERO;
   const bySource: Record<CellKey, Num> = {};
   /** Runs `source`'s `emitted` qi/s along `cells` to the Heart, banking its honey and Tide. */
   const arrive = (source: Hex, cells: readonly Hex[], emitted: Num) => {
-    const passing = (k: CellKey, entering: Num, fixed: Num) => {
-      const at = (byCell[k] ??= { through: ZERO, sources: [], fixed: ZERO });
+    const passing = (k: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num) => {
+      const at = (byCell[k] ??= { through: ZERO, sources: [], fixed: ZERO, drain, diverted: ZERO });
       at.through = add(at.through, entering);
       at.fixed = add(at.fixed, fixed);
+      at.diverted = add(at.diverted, diverted);
+      diverting = add(diverting, diverted);
       if (!at.sources.some((s) => keyOf(s) === keyOf(source))) at.sources.push(source);
     };
-    const { qi, tints } = flowAlong(hive, cells, emitted, fixing, passing);
+    const { qi, tints } = flowAlong(hive, cells, emitted, fixing, conquest, passing);
     const made = honeyOf(qi);
     bySource[keyOf(source)] = add(bySource[keyOf(source)] ?? ZERO, made);
     honey = add(honey, made);
@@ -157,7 +207,11 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
       if (into) arrive(source, into, mul(emitted, decay));
     }
   }
-  return { honey, tide, diversion: {}, routes, paths, byCell, bySource };
+  if (!hive.target) return { honey, tide, diversion: {}, forgone: ZERO, routes, paths, byCell, bySource };
+  // What the target costs: the same layout's honey without it.
+  const untargeted = compute({ ...hive, target: null }, fixing).honey;
+  const diversion = { [keyOf(hive.target)]: diverting };
+  return { honey, tide, diversion, forgone: sub(untargeted, honey), routes, paths, byCell, bySource };
 }
 
 /** Hex distance between two cells. */

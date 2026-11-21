@@ -1,15 +1,45 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, grimoireEntries, hasUnseen, initialState, type Action, type GameState, type Variety } from './engine';
+import { advance, advanceTo, apply, grimoireEntries, hasUnseen, initialState, reveal, type Action, type CellState, type GameState, type Variety } from './engine';
+import { D } from './num';
 import { startFlow } from './flow.test-helper';
 
 const appeared = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
 
 describe('the Grimoire', () => {
-  it('has Heart and Qliphoth appeared, unseen, in a fresh game, and nothing else', () => {
+  it('has Heart, Qliphoth, Element lock and Sanctum appeared, unseen, in a fresh game, and nothing else', () => {
+    // Every first hive holds a locked qliphah and both sanctums in ring 2, within the map.
     expect(grimoireEntries(initialState())).toEqual([
       { concept: 'Heart', seen: false },
       { concept: 'Qliphoth', seen: false },
+      { concept: 'Element lock', seen: false },
+      { concept: 'Sanctum', seen: false },
     ]);
+  });
+
+  describe('Element lock', () => {
+    /** A fresh game whose hive is reshaped by `cell` before anything is revealed. */
+    const reshaped = (cell: (k: string, c: CellState) => CellState): GameState => {
+      const s = initialState();
+      const cells = Object.fromEntries(Object.entries(s.hive.cells).map(([k, c]) => [k, cell(k, c)]));
+      return { ...s, hive: { ...s.hive, cells }, grimoire: { appeared: ['Heart', 'Qliphoth'], seen: [] } };
+    };
+    const unlocked = (_: string, c: CellState): CellState => (c.kind === 'sealed' ? { ...c, lock: null } : c);
+
+    it('does not appear while no locked qliphah lies within the map', () => {
+      expect(appeared(reveal(reshaped(unlocked)))).toEqual(['Heart', 'Qliphoth', 'Sanctum']);
+    });
+
+    it('does not appear for a locked qliphah beyond the arc’s radius', () => {
+      const beyond = reshaped((k, c) =>
+        k === '3,0' ? { kind: 'sealed', sanctum: null, resistance: D(1e11), lock: 'Water' } : unlocked(k, c),
+      );
+      expect(appeared(reveal(beyond))).toEqual(['Heart', 'Qliphoth', 'Sanctum']);
+    });
+
+    it('appears with the first locked qliphah within the map', () => {
+      const one = reshaped((k, c) => (k === '0,2' && c.kind === 'sealed' ? { ...c, lock: 'Earth' } : unlocked(k, c)));
+      expect(appeared(reveal(one))).toEqual(['Heart', 'Qliphoth', 'Element lock', 'Sanctum']);
+    });
   });
 
   const A = { q: 1, r: 0 };
@@ -26,7 +56,7 @@ describe('the Grimoire', () => {
 
   it('reveals Sun on the first placement of a ☉ glyph, and Moon on the first ☽', () => {
     const sun = apply(initialState(), { type: 'place', variety: 'Sol', cell: B, at: 0 });
-    expect(appeared(sun)).toEqual(['Heart', 'Qliphoth', 'Sun']);
+    expect(appeared(sun)).toEqual(['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Sun']);
     const moon = apply(sun, { type: 'place', variety: 'Luna', cell: A, at: 0 });
     expect(appeared(moon)).toContain('Moon');
   });
@@ -51,7 +81,7 @@ describe('the Grimoire', () => {
   });
 
   it('reveals Tint on the first tinted qi at the Heart', () => {
-    expect(appeared(lunaPuzzle())).toEqual(['Heart', 'Qliphoth', 'Sun', 'Moon', 'Route', 'Tint', 'Paths']);
+    expect(appeared(lunaPuzzle())).toEqual(['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Sun', 'Moon', 'Route', 'Tint', 'Paths']);
   });
 
   it('reveals Tide on the first Tide fixed in flow, through advance', () => {
@@ -110,6 +140,8 @@ describe('the Grimoire', () => {
       s = apply(s, { type: 'markSeen', concept: 'Heart', at: 0 });
       expect(grimoireEntries(s).find((e) => e.concept === 'Heart')).toEqual({ concept: 'Heart', seen: true });
       s = apply(s, { type: 'markSeen', concept: 'Qliphoth', at: 0 });
+      s = apply(s, { type: 'markSeen', concept: 'Element lock', at: 0 });
+      s = apply(s, { type: 'markSeen', concept: 'Sanctum', at: 0 });
       expect(hasUnseen(s)).toBe(true);
       s = apply(s, { type: 'markSeen', concept: 'Sun', at: 0 });
       expect(hasUnseen(s)).toBe(false);
@@ -120,7 +152,8 @@ describe('the Grimoire', () => {
 
     it('works in any mode, and ignores an entry not yet appeared or already seen', () => {
       const flowing = startFlow(initialState(), 0);
-      expect(hasUnseen(apply(apply(flowing, { type: 'markSeen', concept: 'Heart', at: 0 }), { type: 'markSeen', concept: 'Qliphoth', at: 0 }))).toBe(false);
+      const opened = (['Heart', 'Qliphoth', 'Element lock', 'Sanctum'] as const).reduce((s, concept) => apply(s, { type: 'markSeen', concept, at: 0 }), flowing);
+      expect(hasUnseen(opened)).toBe(false);
       const s = initialState();
       expect(apply(s, { type: 'markSeen', concept: 'Tide', at: 0 })).toBe(s);
       const seen = apply(s, { type: 'markSeen', concept: 'Heart', at: 0 });

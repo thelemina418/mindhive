@@ -1,12 +1,17 @@
-import { fmt, fmtRate, gt } from '../engine/num';
+import { fmt, fmtRate, gt, lt, lte, toNumber, type Num } from '../engine/num';
+import { ELEMENT_SYMBOL, percent } from './format';
 import {
+  absorbedShare,
+  bordersTarget,
+  canTarget,
+  targetUnlocked,
   CATALOGUE,
   keyOf,
   PLANET_SYMBOL,
   ring,
   TUNING,
+  type Action,
   type CellKey,
-  type Element,
   type GameState,
   type Hex,
   type HiveRates,
@@ -14,8 +19,6 @@ import {
   type Variety,
 } from '../engine/engine';
 
-/** The alchemical symbol of each element, as tints are written. */
-const ELEMENT_SYMBOL: Record<Element, string> = { Fire: '🜂', Water: '🜄', Air: '🜁', Earth: '🜃' };
 
 /** Each variety's single effect sentence, its numbers taken from TUNING. */
 const EFFECT: Record<Variety, string> = {
@@ -38,7 +41,14 @@ function names(cells: readonly Hex[], state: GameState): string {
   return [...counts].map(([n, count]) => (count > 1 ? `${n} ×${count}` : n)).join(', ');
 }
 
-/** Where an occupied cell's qi comes from and how much passes through it. */
+/**
+ * A diversion rate: hundredths below 1 qi/s, where tenths would hide the cost
+ * (0.25, not 0.2), else as every rate is shown. Floored, like `fmtRate`.
+ * Nothing at all is `0`, as beside a locked target no qi there matches.
+ */
+const divertRate = (d: Num): string => (lte(d, 0) ? '0' : lt(d, 1) ? (Math.floor(toNumber(d) * 100 + 1e-6) / 100).toFixed(2) : fmtRate(d));
+
+/** Where an occupied cell's qi comes from and how much passes through it; its drain is on the conquest line. */
 function routeLine(k: CellKey, state: GameState, rates: HiveRates): string {
   if (rates.routes.some((r) => r.cells === null && keyOf(r.source) === k)) return 'Stranded';
   const flow = rates.byCell[k];
@@ -53,13 +63,17 @@ export interface InspectorProps {
   rates: HiveRates;
   /** The cell clicked last, or null before any. */
   cell: Hex | null;
+  /** Sends `target` and `clearTarget`. */
+  dispatch: (action: Action) => void;
+  /** Wall-clock ms, stamping the actions sent. */
+  now: () => number;
 }
 
 /**
  * The fixed Inspector panel: the clicked cell's readout, one line each. A
  * sanctum's name line is dim, as its planet's glyph is on the map.
  */
-export function Inspector({ state, rates, cell }: InspectorProps) {
+export function Inspector({ state, rates, cell, dispatch, now }: InspectorProps) {
   const lines = cell ? inspect(cell, state, rates) : [];
   const cellState = cell && state.hive.cells[keyOf(cell)];
   const sanctum = cellState?.kind === 'sealed' && cellState.sanctum !== null && ring(cell!) <= state.hive.maxRadius;
@@ -70,7 +84,37 @@ export function Inspector({ state, rates, cell }: InspectorProps) {
           {line}
         </p>
       ))}
+      {cell && <TargetControl state={state} cell={cell} dispatch={dispatch} now={now} />}
     </aside>
+  );
+}
+
+/** The target's cost: the qi/s diverted into it and the honey/s forgone. None on any other qliphah. */
+function diverting(k: CellKey, rates: HiveRates): string[] {
+  const into = rates.diversion[k];
+  return into ? [`Diverting ${divertRate(into)} qi/s · −${divertRate(rates.forgone)} honey/s`] : [];
+}
+
+/**
+ * In tending, `Target` on a qliphah that may be targeted, or `Clear target` on
+ * the target itself; nothing anywhere else, nor outside tending or while an
+ * honesty report is owed.
+ */
+function TargetControl({ state, cell, dispatch, now }: { state: GameState; cell: Hex; dispatch: (action: Action) => void; now: () => number }) {
+  if (!targetUnlocked(state)) return null;
+  const { target } = state.hive;
+  if (target && keyOf(target) === keyOf(cell)) {
+    return (
+      <button type="button" onClick={() => dispatch({ type: 'clearTarget', at: now() })}>
+        Clear target
+      </button>
+    );
+  }
+  if (!canTarget(state, cell)) return null;
+  return (
+    <button type="button" onClick={() => dispatch({ type: 'target', cell, at: now() })}>
+      Target
+    </button>
   );
 }
 
@@ -89,9 +133,15 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
     case 'heart':
       return ['Heart', `Honey  ${fmt(state.honey)}  · ${fmtRate(rates.honey)}/s`];
     case 'sealed':
-      return at.sanctum
-        ? [`${PLANET_SYMBOL[at.sanctum]} Sanctum · ${at.sanctum}`, `Conquering it unseals ${at.sanctum}`]
-        : ['Qliphah · sealed', 'Conquering it adds the cell to the hive'];
+      return [
+        ...(at.sanctum
+          ? [`${PLANET_SYMBOL[at.sanctum]} Sanctum · ${at.sanctum}`, `Conquering it unseals ${at.sanctum}`]
+          : [`Qliphah · ring ${ring(cell)}`, 'Conquering it adds the cell to the hive']),
+        // Absorbed qi is kept per qliphah, so a former target shows its share too.
+        `Resistance ${fmt(at.resistance)} · ${percent(absorbedShare(state, cell))}`,
+        ...(at.lock ? [`Accepts ${ELEMENT_SYMBOL[at.lock]} only`] : []),
+        ...diverting(k, rates),
+      ];
   }
   const content = hive.contents[k];
   if (!content) return ['Open cell · empty'];
@@ -110,5 +160,24 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
   const made = rates.bySource[k];
   if (made && gt(made, 0)) lines.push(`Honey · ${fmtRate(made)}/s from this source`);
   if (info.store === 'Tide') lines.push(`Tide  ${fmt(state.tide)}  · releases in next breather`);
+  const conquest = conquestLine(cell, state, rates);
+  if (conquest) lines.push(conquest);
   return lines;
+}
+
+/**
+ * A glyph's one conquest line, while its drain or diversion is non-zero:
+ * `Drain 20% · Diverting 0.25 qi/s` beside the target (`Diverting 0` when the
+ * target's lock refuses its tint, so the lock shows as the reason), `Drain 20%`
+ * alone elsewhere. At most a fifth line: a glyph is never both a source (honey
+ * line) and a Tide store, so name, effect, route, one of those and this fit.
+ */
+function conquestLine(cell: Hex, state: GameState, rates: HiveRates): string | null {
+  const flow = rates.byCell[keyOf(cell)];
+  if (!flow) return null;
+  const beside = bordersTarget(state.hive, cell);
+  if (flow.drain <= 0 && !beside) return null;
+  const drain = flow.drain > 0 ? [`Drain ${Math.round(flow.drain * 100)}%`] : [];
+  const diverting = beside ? [`Diverting ${divertRate(flow.diverted)} qi/s`] : [];
+  return [...drain, ...diverting].join(' · ');
 }

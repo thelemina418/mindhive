@@ -100,7 +100,7 @@ A two-tone engraving palette, plus a small reserved set of element hues that app
 - **Fire 🜂 and Spirit 🜀**: owed. `docs/design/philosophy.md` gives each one colour, but no chunk has introduced them yet. They are unresolved until a spec needs them; when they land, they must stay distinguishable from the four existing qi hues under common colour-vision deficiencies.
 
 ### Named Rules
-**The Reagent Rule.** Hue means element and nothing else. An element hue may appear only on qi in motion (and, when it is written as a tint, beside its element glyph). No button, border, state, warning or chart takes a hue.
+**The Reagent Rule.** Hue means element and nothing else. An element hue may appear only on qi in motion (and, when it is written as a tint, beside its element glyph). No button, border, state, warning or chart takes a hue. The one exception (spec 04, #34): an element-locked qliphah's element symbol, drawn inside its broken stroke, takes that element's hue, since the lock names the element it accepts. The hue stays on the symbol; the qliphah's stroke, its resistance bar and everything else about it stay gold.
 
 **The One Gold Rule.** There is one gold. Emphasis, dimness and state come from stroke width and opacity (from 0.08 for unmapped cells to full strength), never from a lighter or darker gold token.
 

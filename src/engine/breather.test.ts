@@ -26,12 +26,13 @@ const place = (variety: Variety, cell: Hex): Action => ({ type: 'place', variety
 const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
 
 /**
- * Sol on B behind Luna on A: 1.4 honey/s and 0.6 Tide/s in flow, 2 honey/s in
- * a breather (×2: 4/s), and Samekh active at strength 1 (Tide releases ×1.5).
+ * Sol on B behind Luna on A, after drain: 1.008 honey/s and 0.54 Tide/s in
+ * flow, 1.44 honey/s in a breather (×2: 2.88/s), and Samekh active at
+ * strength 1 (Tide releases ×1.5).
  */
 const lunaPuzzle = (): GameState => run(opened(), place('Sol', B), place('Luna', A));
 
-/** Sol on A and Luna on W, apart: 2 honey/s, and no Samekh. */
+/** Sol on A and Luna on W, apart: 1.6 honey/s after drain, and no Samekh. */
 const apart = (): GameState => run(opened(), place('Sol', A), place('Luna', W));
 
 /** A visible 50-minute flow session from wall-clock 0, ended at 3 000 000 ms: 600 s banked. */
@@ -63,7 +64,7 @@ describe('taking the breather', () => {
     expect(take(none)).toBe(none);
     const flowing = startFlow(afterFlow(lunaPuzzle()), T);
     expect(take(flowing)).toBe(flowing);
-    const owed: GameState = { ...afterFlow(lunaPuzzle()), honesty: { awaySeconds: 60, held: D(1), tide: D(0), planets: { Sun: 60 } } };
+    const owed: GameState = { ...afterFlow(lunaPuzzle()), honesty: { awaySeconds: 60, held: D(1), tide: D(0), planets: { Sun: 60 }, diverted: D(0) } };
     expect(take(owed)).toBe(owed);
   });
 
@@ -78,11 +79,11 @@ describe('taking the breather', () => {
 describe('during a breather', () => {
   it('makes ×2 the flow-layout honey plus the released Tide × Samekh, fixing none', () => {
     const before = afterFlow(lunaPuzzle());
-    expect(before.tide.toNumber()).toBeCloseTo(1800);
+    expect(before.tide.toNumber()).toBeCloseTo(1620);
     const s = advanceTo(take(before), T + 60_000);
-    // 60 s: 4 honey/s × 60 = 240, plus 1800/600 × 60 = 180 Tide × 1.5 = 270.
-    expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(510);
-    expect(s.tide.toNumber()).toBeCloseTo(1620);
+    // 60 s: 2.88 honey/s × 60 = 172.8, plus 1620/600 × 60 = 162 Tide × 1.5 = 243.
+    expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(415.8);
+    expect(s.tide.toNumber()).toBeCloseTo(1458);
   });
 
   it('does not change credited time', () => {
@@ -110,13 +111,13 @@ describe('the end of a breather', () => {
     expect(s.session.mode).toBe('tending');
     expect(s.breather).toBeNull();
     expect(s.tide.toNumber()).toBeCloseTo(0);
-    // 600 s × 4 honey/s = 2400, plus 1800 Tide × 1.5 = 2700.
-    expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(5100);
+    // 600 s × 2.88 honey/s = 1728, plus 1620 Tide × 1.5 = 2430.
+    expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(4158);
     expect(s.report).toMatchObject({ kind: 'breather', at: T + 600_000, seconds: 600 });
-    expect(s.report && 'released' in s.report && s.report.released.toNumber()).toBeCloseTo(1800);
+    expect(s.report && 'released' in s.report && s.report.released.toNumber()).toBeCloseTo(1620);
     const entry = s.history.at(-1)!;
     expect(entry).toMatchObject({ kind: 'breather', at: T + 600_000, seconds: 600 });
-    expect('honey' in entry && entry.honey.toNumber()).toBeCloseTo(5100);
+    expect('honey' in entry && entry.honey.toNumber()).toBeCloseTo(4158);
   });
 
   it('gives the same totals over many small gaps', () => {
@@ -134,8 +135,8 @@ describe('the end of a breather', () => {
   it('releases Tide at ×1 without Samekh', () => {
     const before: GameState = { ...afterFlow(apart()), tide: D(1800) };
     const s = advanceTo(take(before), T + 600_000);
-    // 600 s × 2 honey/s × 2 = 2400, plus 1800 Tide × 1.
-    expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(4200);
+    // 600 s × 1.6 honey/s × 2 = 1920, plus 1800 Tide × 1.
+    expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(3720);
     expect(s.tide.toNumber()).toBeCloseTo(0);
   });
 
@@ -145,8 +146,8 @@ describe('the end of a breather', () => {
     s = apply(s, { type: 'endBreather', at: T + 300_000 });
     expect(s.session.mode).toBe('tending');
     expect(s.breather).toBeNull();
-    expect(s.tide.toNumber()).toBeCloseTo(900);
-    expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(2550);
+    expect(s.tide.toNumber()).toBeCloseTo(810);
+    expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(2079);
     expect(s.report).toMatchObject({ kind: 'breather', at: T + 300_000, seconds: 300 });
     // Nothing more comes of the time after it.
     expect(advanceTo(s, T + 900_000).honey).toEqual(s.honey);
@@ -160,7 +161,7 @@ describe('the end of a breather', () => {
   it('advance alone, outside a running breather, makes ×2 honey and credits nothing', () => {
     const s = lunaPuzzle();
     const after = advance(s, 100, 'breather');
-    expect(after.honey.toNumber()).toBeCloseTo(400);
+    expect(after.honey.toNumber()).toBeCloseTo(288);
     expect(after.credited).toBe(0);
   });
 });

@@ -2,7 +2,7 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type BeginDraft, type Picked, type View } from './ui/App';
 import { StaleNotice } from './ui/StaleNotice';
-import { createHost } from './ui/host';
+import { createHost, freshSeed } from './ui/host';
 import { initialState, type Concept, type Hex } from './engine/engine';
 import { createSaveStore } from './save/store';
 import { startAutosave } from './save/autosave';
@@ -12,7 +12,8 @@ import './ui/views.css';
 // The host is the only place that reads the clock; the engine is handed times.
 const now = () => Date.now();
 const store = createSaveStore(localStorage);
-const host = createHost(store.load() ?? initialState(), now());
+// A new game lays its first hive out from a fresh seed.
+const host = createHost(store.load() ?? initialState(freshSeed()), now());
 // Mirrors store.stale after every write, so the notice can follow it.
 const stale = signal(false);
 // What the player has picked up to place on the hive.

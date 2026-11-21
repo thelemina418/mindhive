@@ -1,5 +1,6 @@
-import { initialState, OPENING_ALLOWANCE, openingHive, reveal, session as freshSession, type GameState } from '../engine/engine';
+import { FIRST_SEED, generateHive, OPENING_ALLOWANCE, reveal, session as freshSession, type GameState } from '../engine/engine';
 import { fromParts, isNum, toParts, ZERO } from '../engine/num';
+import { isGameState, isPlain, type Plain } from './shape';
 
 /** The slice of the Web Storage API the store needs; localStorage satisfies it. */
 export interface SaveStorage {
@@ -21,12 +22,10 @@ export interface SaveBlob {
 }
 
 export const SAVE_KEY = 'mindhive.save';
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 
 const NUM_TAG = '$num';
 
-type Plain = Record<string, unknown>;
-const isPlain = (x: unknown): x is Plain => x !== null && typeof x === 'object' && !Array.isArray(x);
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -49,10 +48,10 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     };
   },
   // v3: the state carries the hive and the Tide store. A v2 save gets the
-  // opening hive and no Tide.
+  // first hive (laid out again at v13) and no Tide.
   2: (blob) => {
     if (!isPlain(blob.state)) return { ...blob, version: 3 };
-    return { ...blob, version: 3, state: { ...blob.state, tide: encode(ZERO), hive: encode(openingHive()) } };
+    return { ...blob, version: 3, state: { ...blob.state, tide: encode(ZERO), hive: encode(generateHive(FIRST_SEED, 0)) } };
   },
   // v4: provisional time and the honesty report hold the Tide fixed in hidden
   // flow alongside its honey. A v3 save held none.
@@ -176,6 +175,37 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
       },
     };
   },
+  // v13: the hive is generated from a seed (spec 04), its qliphoth carrying
+  // resistance and locks. A v12 hive was the fixed opening ring, so it is
+  // laid out again from the first seed, before any swarm, and its contents
+  // carried over: before v13 only the opening cells, which stay open, could
+  // be occupied. Nothing had been absorbed, conquered or unsealed yet, nor any
+  // diversion held in provisional time or an owed honesty report, so the
+  // session has diverted nothing and a session report shown has no conquest.
+  12: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 13 };
+    const { hive, session, honesty, report } = blob.state;
+    const generated = encode(generateHive(FIRST_SEED, 0)) as Plain;
+    const contents = isPlain(hive) ? hive.contents : undefined;
+    const undiverted = (away: unknown) => (isPlain(away) ? { ...away, diverted: encode(ZERO) } : away);
+    return {
+      ...blob,
+      version: 13,
+      state: {
+        ...blob.state,
+        seed: FIRST_SEED,
+        swarms: 0,
+        absorbed: {},
+        unsealed: [],
+        hive: { ...generated, contents },
+        session: isPlain(session)
+          ? { ...session, provisional: undiverted(session.provisional), diverted: encode(ZERO), conquered: [], unsealed: [] }
+          : session,
+        honesty: undiverted(honesty),
+        report: isPlain(report) && report.kind === 'session' ? { ...report, conquest: null } : report,
+      },
+    };
+  },
 };
 
 /** The first version that saved the Grimoire; an older save's appeared set is recomputed on load. */
@@ -205,22 +235,6 @@ function decode(value: unknown): unknown {
   return value;
 }
 
-/**
- * Whether `value` has the shape of `template`: every field the template has is
- * present, a `Num` where the template holds a `Num`, an object where it holds
- * an object, and the same primitive type where it holds a non-null primitive.
- * Checked against `initialState()`, so new fields need no save code.
- */
-function fits(value: unknown, template: unknown): boolean {
-  if (template === null || template === undefined) return true;
-  if (isNum(template)) return isNum(value);
-  if (Array.isArray(template)) return Array.isArray(value);
-  if (isPlain(template)) {
-    return isPlain(value) && Object.keys(template).every((k) => k in value && fits(value[k], template[k]));
-  }
-  return typeof value === typeof template;
-}
-
 /** Parses, migrates and checks a blob's text, throwing Unreadable on any fault. */
 function read(text: string): { revision: number; state: GameState } {
   let blob: unknown;
@@ -239,7 +253,7 @@ function read(text: string): { revision: number; state: GameState } {
   }
   if (b.version !== SAVE_VERSION) throw new Unreadable(`unknown version ${b.version}`);
   const state = decode(b.state);
-  if (!fits(state, initialState())) throw new Unreadable('wrong shape');
+  if (!isGameState(state)) throw new Unreadable('wrong shape');
   const game = state as GameState;
   return { revision: revisionOf(b.revision), state: from < GRIMOIRE_FROM ? reveal(game) : game };
 }

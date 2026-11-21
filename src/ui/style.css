@@ -147,6 +147,23 @@ summary {
   opacity: 0.6;
 }
 
+/* An element-locked qliphah: its element's symbol in the broken stroke, in that element's hue. */
+.cell.qliphah .lock {
+  font-size: 4px;
+}
+
+.lock.water {
+  fill: var(--water);
+}
+
+.lock.air {
+  fill: var(--air);
+}
+
+.lock.earth {
+  fill: var(--earth);
+}
+
 /* Unmapped: darkness, barely outlined. */
 .cell.unmapped .outline {
   fill: none;
@@ -172,7 +189,8 @@ summary {
   cursor: pointer;
 }
 
-.cell.picked .inset {
+.cell.picked .inset,
+.cell.target .inset {
   fill: none;
   stroke: var(--gold);
   stroke-width: 0.5;
@@ -204,6 +222,13 @@ summary {
 }
 
 .allowance {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+
+/* The planet panel: one plain readout row per unsealed planet. */
+.planets {
   list-style: none;
   padding: 0;
   margin: 0 0 1rem;
@@ -248,6 +273,20 @@ summary {
   fill: var(--gold);
   font-size: 3.6px;
   opacity: 0.7;
+}
+
+/* The target's resistance bar: a faint outlined track, its absorbed share a heavier gold stroke along it. */
+.cell .bar {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.2;
+  opacity: 0.6;
+}
+
+.cell .bar-fill {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.5;
 }
 
 /* The cell shown in the Inspector: a heavier outline, solid even on a qliphah. */

@@ -6,12 +6,15 @@
 import type { Planet } from './hive';
 import { habitById, type GameState, type Habit } from './state';
 
+/** The planets open from the start, before any sanctum is conquered. */
+const OPENING_PLANETS: readonly Planet[] = ['Sun', 'Moon'];
+
 /**
- * The planets a habit can be attuned to: the unsealed ones. Only ☉ and ☽ in
- * Nigredo's opening; unsealing a sanctum will add to this.
+ * The planets a habit can be attuned to: ☉ and ☽ from the start, then each
+ * planet whose sanctum has been conquered, in the order unsealed.
  */
-export function unsealedPlanets(_state: GameState): readonly Planet[] {
-  return ['Sun', 'Moon'];
+export function unsealedPlanets(state: Pick<GameState, 'unsealed'>): readonly Planet[] {
+  return [...OPENING_PLANETS, ...state.unsealed.filter((p) => !OPENING_PLANETS.includes(p))];
 }
 
 const isUnsealed = (state: GameState, planet: Planet) => unsealedPlanets(state).includes(planet);

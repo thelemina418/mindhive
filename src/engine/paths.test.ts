@@ -80,21 +80,22 @@ describe('path strength', () => {
 describe('Ayin (☉–☿): Sol emission +50% × strength', () => {
   const eqTo = (n: { toNumber(): number }, x: number) => expect(n.toNumber()).toBeCloseTo(x, 6);
 
-  it('makes Sol on A emit 1.5 qi/s with Hermes on B: 3 honey/s after Sulphur', () => {
+  it('makes Sol on A emit 1.5 qi/s with Hermes on B: 3 qi/s after Sulphur, drained 20% to 2.4 honey/s', () => {
     const s = run(opened(), place('Sol', A), place('Hermes', B));
     expect(names(s)).toEqual(['Ayin']);
-    eqTo(hiveRates(s).honey, 3);
+    eqTo(hiveRates(s).honey, 2.4);
   });
 
-  it('scales with strength: two ☿ give 1 + 0.5 × 1.3466 qi/s, ≈ 3.3466 honey/s', () => {
+  it('scales with strength: two ☿ give 1 + 0.5 × 1.3466 qi/s, ×2 and drained 20% ≈ 2.6773 honey/s', () => {
     const s = run(opened(C), place('Sol', A), place('Hermes', B), place('Hermes', C));
-    eqTo(hiveRates(s).honey, 3.346574);
+    eqTo(hiveRates(s).honey, 2.677259);
   });
 
   it('acts on every Sol in the hive, not only those in its component', () => {
-    // Ayin from Sol on A and Hermes on B; Sol on W lies in another component: 3 + 3.
+    // Ayin from Sol on A and Hermes on B; Sol on W lies in another component. Each makes 3 qi/s,
+    // drained 20% on A (four sealed neighbours) and 25% on W (five): 2.4 + 2.25.
     const s = run(opened(WEST), place('Sol', A), place('Hermes', B), place('Sol', WEST));
-    eqTo(hiveRates(s).honey, 6);
+    eqTo(hiveRates(s).honey, 4.65);
   });
 });
 
@@ -105,27 +106,29 @@ describe('Nun (☉–♀): stranded qi decays into the nearest route at 20% × s
 
   it('without Nun, a stranded Sol makes nothing', () => {
     const s = run(opened(FAR), place('Sol', A), place('Sol', FAR));
-    eqTo(hiveRates(s).honey, 2);
+    eqTo(hiveRates(s).honey, 1.6);
   });
 
   it('sends 20% of a stranded Sol’s 1 qi/s into the nearest route cell, flowing on from there', () => {
-    // Route of Sol on A is [A, Heart]; FAR is nearest A, so 0.2 qi/s passes A's Sulphur: +0.4.
+    // Route of Sol on A is [A, Heart]; FAR is nearest A, so 0.2 qi/s passes A's Sulphur and its
+    // 20% drain like any other qi: 1.6 + 0.32.
     const s = run(opened(FAR), place('Sol', A), place('Aphrodite', B), place('Sol', FAR));
     expect(names(s)).toEqual(['Nun']);
-    eqTo(hiveRates(s).honey, 2.4);
+    eqTo(hiveRates(s).honey, 1.92);
   });
 
-  it('scales with strength: two ♀ make 0.2 × 1.3466 × 2 ≈ 0.5386 more', () => {
+  it('scales with strength: two ♀ make 0.2 × 1.3466 × 2 × 0.8 ≈ 0.4309 more', () => {
     const s = run(opened(FAR, { q: 2, r: 1 }), place('Sol', A), place('Aphrodite', B), place('Aphrodite', { q: 2, r: 1 }), place('Sol', FAR));
-    eqTo(hiveRates(s).honey, 2.538629);
+    eqTo(hiveRates(s).honey, 2.030904);
   });
 
   it('carries the decayed qi through Luna downstream, fixing its share into Tide in flow', () => {
-    // Sol on B routes through Luna on A; FAR's nearest route cell is B (distance 2): 0.2 → ×2 → Luna.
+    // Sol on B routes through Luna on A; FAR's nearest route cell is B (distance 2): 0.2 → ×2,
+    // drained 10% → 0.36 into Luna, which fixes 30% and passes the rest, drained 20%.
     const s = run(opened(FAR, { q: 2, r: 1 }), place('Sol', B), place('Luna', A), place('Aphrodite', { q: 2, r: 1 }), place('Sol', FAR));
-    expect(names(s)).toEqual(['Samekh', 'Nun', 'Tzaddi']); // Tzaddi changes nothing yet
-    eqTo(hiveRates(s).tide, 0.6 + 0.4 * 0.3);
-    eqTo(hiveRates(s).honey, 1.4 + 0.4 * 0.7);
+    expect(names(s)).toEqual(['Samekh', 'Nun', 'Tzaddi']); // Tzaddi needs a target
+    eqTo(hiveRates(s).tide, 0.54 + 0.108);
+    eqTo(hiveRates(s).honey, 1.008 + 0.2016);
   });
 
   it('does nothing when there is no route to decay into', () => {
@@ -134,13 +137,61 @@ describe('Nun (☉–♀): stranded qi decays into the nearest route at 20% × s
   });
 });
 
-describe('paths whose effects land later', () => {
+describe('paths that change no rate without a target', () => {
   it('lists Resh, Tzaddi and Peh as active while changing no rate', () => {
-    // Sol on W routes alone (2 honey/s); ☿ ☽ ♀ east of the Heart form their own component.
+    // Sol on W routes alone (2 qi/s, drained 25%: 1.5 honey/s); ☿ ☽ ♀ east of the Heart form their own component.
     const s = run(opened(WEST, C), place('Sol', WEST), place('Hermes', A), place('Luna', B), place('Aphrodite', C));
     expect(names(s)).toEqual(['Resh', 'Tzaddi', 'Peh']);
-    expect(hiveRates(s).honey.toNumber()).toBe(2);
+    expect(hiveRates(s).honey.toNumber()).toBe(1.5);
     expect(hiveRates(s).tide.toNumber()).toBe(0);
+  });
+});
+
+describe('Tzaddi (♀–☽) and Peh (☿–♀) on conquest', () => {
+  /** A ring-1 qliphah bordering A only; A borders four sealed cells, so its drain is 20%. */
+  const BESIDE_A: Hex = { q: 1, r: -1 };
+  /** C, NE and FAR_NE hold the path glyphs, a component apart from Sol on A. */
+  const NE: Hex = { q: 3, r: -1 };
+  const FAR_NE: Hex = { q: 4, r: -1 };
+  const target: Action = { type: 'target', cell: BESIDE_A, at: 0 };
+  const diverted = (s: GameState) => hiveRates(s).byCell[keyOf(A)]?.diverted;
+  const eqTo = (n: { toNumber(): number } | undefined, x: number) => expect(n?.toNumber()).toBeCloseTo(x, 6);
+  const solOnA = (...more: Action[]) => run(opened(C, NE, FAR_NE), place('Sol', A), ...more, target);
+
+  // Sol on A: 2 qi/s leaves it before drain, 1.6 qi/s after.
+  it('diverts 25% after drain without either path', () => {
+    const s = solOnA();
+    expect(names(s)).toEqual([]);
+    eqTo(diverted(s), 0.4);
+    eqTo(hiveRates(s).honey, 1.2);
+  });
+
+  it('with Tzaddi at strength 1, diverts 35% of the qi leaving a bordering glyph', () => {
+    const s = solOnA(place('Luna', C), place('Aphrodite', NE));
+    expect(names(s)).toEqual(['Tzaddi']);
+    eqTo(diverted(s), 0.56);
+    eqTo(hiveRates(s).honey, 1.04);
+    eqTo(hiveRates(s).forgone, 0.56);
+  });
+
+  it('with Tzaddi at strength 1 + 0.5·ln 2 (two links), diverts 25 + 13.466 points', () => {
+    const s = solOnA(place('Luna', C), place('Aphrodite', NE), place('Luna', FAR_NE));
+    eqTo(diverted(s), 1.6 * 0.38465736);
+  });
+
+  it('with Peh, diverted qi from a drained glyph ignores the drain while onward qi is still drained', () => {
+    const s = solOnA(place('Hermes', C), place('Aphrodite', NE));
+    expect(names(s)).toEqual(['Peh']);
+    eqTo(diverted(s), 0.5); // 25% of 2, undrained
+    eqTo(hiveRates(s).diversion[keyOf(BESIDE_A)], 0.5);
+    eqTo(hiveRates(s).honey, 1.2); // 75% of 2, drained 20%
+  });
+
+  it('with both, Tzaddi sets the share and Peh lifts the drain on it', () => {
+    const s = solOnA(place('Luna', C), place('Aphrodite', NE), place('Hermes', FAR_NE));
+    expect(names(s)).toEqual(['Resh', 'Tzaddi', 'Peh']);
+    eqTo(diverted(s), 0.7); // 35% of 2
+    eqTo(hiveRates(s).honey, 1.04); // 65% of 2, drained 20%
   });
 });
 

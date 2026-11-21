@@ -47,6 +47,11 @@ describe('UI copy', () => {
     expect(all).toEqual(expect.arrayContaining(['honey ·', 'Breather banked ·']));
   });
 
+  it('includes the summary’s conquest segment', () => {
+    const all = copyIn(readFileSync(join(UI, 'SessionSummary.tsx'), 'utf8'));
+    expect(all).toEqual(expect.arrayContaining(['· Conquest +', ' · Qliphah conquered', 'unsealed']));
+  });
+
   it('includes the breather', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
     expect(all).toEqual(
@@ -54,14 +59,39 @@ describe('UI copy', () => {
     );
   });
 
+  it('includes the Conquest bar', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    expect(all).toEqual(expect.arrayContaining(['Conquest ▕']));
+  });
+
   it('includes the Almanac', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
     expect(all).toEqual(expect.arrayContaining(['min in all', 'min today', 'Intention', 'min a day', 'Planet', 'Breather', 'honey']));
   });
 
+  it('includes the qliphah readouts', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    expect(all).toEqual(expect.arrayContaining(['Resistance', 'Accepts', 'only']));
+  });
+
   it('includes the fixed text of template literals, such as the allowance readout', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
     expect(all).toEqual(expect.arrayContaining(['placed']));
+  });
+
+  it('includes the drain on a glyph’s conquest line', () => {
+    const all = copyIn(readFileSync(join(UI, 'Inspector.tsx'), 'utf8'));
+    expect(all).toEqual(expect.arrayContaining(['Drain']));
+  });
+
+  it('includes the sanctum and planet Grimoire entries', () => {
+    const all = copyIn(readFileSync(join(UI, 'Grimoire.tsx'), 'utf8'));
+    expect(all).toEqual(expect.arrayContaining(['Sanctum', '☿ Mercury', '♀ Venus']));
+  });
+
+  it('includes targeting and diversion', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    expect(all).toEqual(expect.arrayContaining(['Target', 'Clear target', 'Diverting', 'Conquest']));
   });
 
   it('is flagged for a banned word or an exclamation mark', () => {

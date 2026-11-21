@@ -1,10 +1,12 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt } from '../engine/num';
-import { breatherLength, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, keyOf, readyToTend, remaining, remainingSeconds, type Action, type Concept, type GameState, type Hex, type Variety } from '../engine/engine';
+import { absorbedShare, breatherLength, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, keyOf, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector } from './Inspector';
 import { LevelBar } from './LevelBar';
+import { PlanetPanel } from './PlanetPanel';
+import { ConquestBar } from './ConquestBar';
 import { BeginFlowDialog, openDraft, type BeginDraft } from './BeginFlowDialog';
 import { BreatherSummary, SessionSummary } from './SessionSummary';
 import { Grimoire } from './Grimoire';
@@ -51,8 +53,11 @@ export function timer(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
 
-/** A glyph picked up from the allowance, or from a cell of the hive. */
-export type Picked = { readonly from: 'allowance'; readonly variety: Variety } | { readonly from: 'cell'; readonly cell: Hex };
+/** A glyph picked up from the allowance, a sigil from its allowance, or whatever is on a cell of the hive. */
+export type Picked =
+  | { readonly from: 'allowance'; readonly variety: Variety }
+  | { readonly from: 'sigils'; readonly sigil: SigilKind }
+  | { readonly from: 'cell'; readonly cell: Hex };
 
 export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, saves, localDay = localDayKey }: AppProps) {
   const s = state.value;
@@ -81,20 +86,24 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   // A glyph being dragged is shown as picked up, with the cells it can go to.
   const shown = tending ? (drag.value ?? held) : null;
 
-  /** Whether `glyph` can go to `cell`: a free cell, or another glyph to swap with when it comes from the hive. */
+  /** Whether `glyph` can go to `cell`: a free cell, or another glyph or sigil to swap with when it comes from the hive. */
   const canGo = (glyph: Picked, cell: Hex) =>
-    isFree(s.hive, cell) ||
-    (glyph.from === 'cell' && keyOf(glyph.cell) !== keyOf(cell) && s.hive.contents[keyOf(cell)]?.kind === 'glyph');
+    isFree(s.hive, cell) || (glyph.from === 'cell' && keyOf(glyph.cell) !== keyOf(cell) && !!s.hive.contents[keyOf(cell)]);
+
+  /** How many more of `sigil` the hive's sigil allowance lets the player place. */
 
   /**
-   * Sends `place` for a glyph from the allowance, `move` for one from a cell to
-   * a free cell, or `swap` for one dropped on another glyph, stamped with the time.
+   * Sends `place` for a glyph from the allowance, `placeSigil` for a sigil from
+   * its allowance, `move` for what is on a cell to a free cell, or `swap` for it
+   * dropped on another occupied cell, stamped with the time.
    */
   const placeOrMove = (glyph: Picked, cell: Hex) =>
     dispatch(
       glyph.from === 'allowance'
         ? { type: 'place', variety: glyph.variety, cell, at: now() }
-        : isFree(s.hive, cell)
+        : glyph.from === 'sigils'
+          ? { type: 'placeSigil', sigil: glyph.sigil, cell, at: now() }
+          : isFree(s.hive, cell)
           ? { type: 'move', from: glyph.cell, to: cell, at: now() }
           : { type: 'swap', a: glyph.cell, b: cell, at: now() },
     );
@@ -103,14 +112,15 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
     // Any click on a cell inspects it, in every mode; picking and placing follow.
     inspected.value = cell;
     if (!tending) return;
+    // A glyph or a sigil: either is picked up, moved and swapped alike.
     const glyph = s.hive.contents[keyOf(cell)];
-    if (glyph?.kind === 'glyph' && held?.from === 'cell' && canGo(held, cell)) {
+    if (glyph && held?.from === 'cell' && canGo(held, cell)) {
       // A glyph picked up from the hive, clicked onto another glyph: they swap.
       placeOrMove(held, cell);
       picked.value = null;
       return;
     }
-    if (glyph?.kind === 'glyph') {
+    if (glyph) {
       const same = held?.from === 'cell' && keyOf(held.cell) === keyOf(cell);
       picked.value = same ? null : { from: 'cell', cell };
       return;
@@ -127,17 +137,31 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       // A glyph picked up from the hive goes back to the allowance.
       dispatch({ type: 'remove', cell: held.cell, at: now() });
       picked.value = null;
-    } else if (held?.variety === variety || remaining(s, CATALOGUE[variety].planet) <= 0) {
+    } else if ((held?.from === 'allowance' && held.variety === variety) || remaining(s, CATALOGUE[variety].planet) <= 0) {
       picked.value = null;
     } else {
       picked.value = { from: 'allowance', variety };
     }
   };
 
-  /** Pressing on a glyph starts a drag of it, during tending. */
+  /** Picks a sigil from its allowance, as `onPick` does a glyph. */
+  const onPickSigil = (sigil: SigilKind) => {
+    if (!tending) return;
+    if (held?.from === 'cell') {
+      dispatch({ type: 'remove', cell: held.cell, at: now() });
+      picked.value = null;
+    } else if ((held?.from === 'sigils' && held.sigil === sigil) || remainingSigils(s, sigil) <= 0) {
+      picked.value = null;
+    } else {
+      picked.value = { from: 'sigils', sigil };
+    }
+  };
+
+  /** Pressing on a glyph or sigil starts a drag of it, during tending. */
   const onDragStart = (source: Picked) => {
     if (!tending) return;
     if (source.from === 'allowance' && remaining(s, CATALOGUE[source.variety].planet) <= 0) return;
+    if (source.from === 'sigils' && remainingSigils(s, source.sigil) <= 0) return;
     drag.value = source;
   };
 
@@ -175,8 +199,10 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       <p class="readout">Honey · {fmt(s.honey)}</p>
       {tending && shows.has('goal') && <p class="goal">{goal(s)}</p>}
       {s.session.mode === 'flow' && <LevelBar state={s} />}
+      {s.session.mode === 'flow' && shows.has('target') && <ConquestBar state={s} />}
       <HiveMap
         hive={s.hive}
+        targetShare={s.hive.target ? absorbedShare(s, s.hive.target) : 0}
         picked={shown?.from === 'cell' ? shown.cell : null}
         inspected={inspected.value}
         available={(c) => shown !== null && canGo(shown, c)}
@@ -186,7 +212,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         routes={tending ? [] : rates.routes}
         paths={tending ? [] : rates.paths}
       />
-      {inspected.value && <Inspector state={s} rates={rates} cell={inspected.value} />}
+      {inspected.value && <Inspector state={s} rates={rates} cell={inspected.value} dispatch={dispatch} now={now} />}
       {flow ? (
         // The flow screen never prompts: only what is ready, the countdown, Pause and End.
         <section class="flow" aria-label="Flow">
@@ -212,13 +238,16 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       ) : (
         <AllowanceReadout
           state={s}
-          picked={shown?.from === 'allowance' ? shown.variety : null}
+          picked={shown?.from === 'allowance' ? shown.variety : shown?.from === 'sigils' ? shown.sigil : null}
           onPick={onPick}
           onDragStart={(variety) => onDragStart({ from: 'allowance', variety })}
+          onPickSigil={onPickSigil}
+          onDragSigil={(sigil) => onDragStart({ from: 'sigils', sigil })}
           returning={shown?.from === 'cell'}
           onReturn={onReturn}
         />
       )}
+      {tending && shows.has('planets') && <PlanetPanel state={s} />}
       {s.honesty ? (
         <p class="honesty">
           Away {Math.max(1, wholeMinutes(s.honesty.awaySeconds))} min —{' '}

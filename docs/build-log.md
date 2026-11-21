@@ -293,3 +293,196 @@ Both flags are expected until conquest (spec 04) and the zodiac (spec 05) add mi
 - **Line work, not shadows or fills**: the chosen length in the Begin flow dialog is an engraved double rule (`border: 3px double`), not a `box-shadow`; the Almanac's day bars are one gold stroke each (`border-left`), not gold fills. A stylesheet test (`src/ui/style.test.ts`) pins both and the dot.
 - **Files under 400 lines**: `App.test.tsx` is split into `App.test.tsx`, `BeginFlowDialog.test.tsx`, `cadence.test.tsx`, `placement.test.tsx` and the Grimoire's half of `Grimoire.test.tsx`; `style.css` keeps the plate (tokens, controls, the hive, the Inspector) and `views.css` holds the cadence views (Begin flow, flow, breather, Almanac, Grimoire). CSS tests read every stylesheet through `css.test-helper.ts`.
 - Seams tested: `apply`/`advance`/`advanceTo` with `remaining`, the save store, the `App` tree and the stylesheets. The seams were chosen by the implementer, not confirmed with the user.
+
+## 04: Conquest
+
+### Review fixes
+
+**Built**: the integration branch's code-review findings.
+- **Save shape check** moved from `src/save/store.ts` (407 lines) into `src/save/shape.ts` (`fits`, `cellsFit`, the template, `isGameState`), so no file is over 400 lines.
+- **Lock hue**: DESIGN.md's Reagent Rule now records its one exception, #34's: an element-locked qliphah's symbol takes its element's hue; its stroke and bar stay gold.
+- **The target's resistance bar** is strokes only (the Burin Rule): an outlined track and, for the absorbed share, a heavier gold line along its middle (`<line class="bar-fill">`, `fill: none`), drawn only above 0.
+- **`targetUnlocked`, `canTarget` and `bordersTarget`** live in `src/engine/target.ts`, exported through the engine, so `readyToTend`'s doc sits on it again and the router and the Inspector share one `bordersTarget`. The Goal's `sanctumReached` is `isTargetable` on the sanctum's cell (the same test, now within the arc's radius as targeting is).
+- **`percent`** is in `src/ui/format.ts`, used by the Conquest bar, the Inspector and the summary, which floored without its float slack: a 0.29 share read `+28%`, now `+29%`.
+- **`readyToTend` counts unplaced sigils** (a Conduit) as well as glyphs. `remainingSigils(state, sigil)` is exported and used by the `placeSigil` guard, `App`'s pick and drop guards and the pace runner's `unplaced`.
+- **An ordinary qliphah's heading is `Qliphah · ring N`**, as the spec gives it (was `Qliphah · sealed`).
+- **The glyph conquest line**: every glyph whose drain or diversion is non-zero ends with one conquest line, `Drain 20% · Diverting 0.25 qi/s` beside the target, `Drain 20%` alone elsewhere, and the route line no longer carries the drain. This replaces #36's and #37's split. Five lines still hold: a glyph is never both a source (honey line) and a Tide store, so name, effect, route, one of those and the conquest line is the most; a routed Sol beside the target is tested at exactly five.
+- **`TUNING.conquest`** holds `divertShare` (was top-level `diversion`) and `drainPerQliphah`, the spec's shape.
+- **The pace runner tends before the first session**: a new game opens in tending with the opening allowance, so the strategies run once at the start, and session 1 no longer runs on an empty hive. This changes the runner loop, which the registry's doc says never changes; the ticket asked for the tending heuristic, and the empty first session was the loop's.
+- **Cleanups**: `unabsorbed` returns the target's full `resistance` beside `left`, so `sessionConquest` and `answeredConquest` no longer rebuild it (and `left.left` is gone); Decimal arithmetic in `conquest.ts`, `flow.ts` and the Inspector goes through `num.ts` (a new `toNumber`); the Inspector's `dispatch` and `now` are required.
+
+**Improvised**:
+- **Beside a locked target a glyph still shows `Diverting 0 qi/s`** after its drain (#39's choice, so the lock reads as the reason); `Drain N%` stands alone only on a glyph not bordering the target.
+- **A glyph no qi reaches shows no conquest line**: its drain is the router's, reported only for cells qi passes through.
+- Seams tested: `readyToTend`/`remainingSigils` via `apply`; `inspect`; the `SessionSummary` render (0.29); the stylesheet (bar strokes); the `App` render (bar length); `runPace` (tending before session 1) and the registry's First conquest.
+
+**Pace runner reported** (default span, 15 credited hours):
+
+```
+Pace · 18 cycles · 15.0h credited · honey 431 667
+
+Milestones (milestone · credited hours · target)
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 9.2h with no new milestone (☉ level 3 5.8h → end of run 15.0h)
+```
+
+- **First conquest is at 0.8h**, within `≤1h`: (0,1) is targeted before session 1, and session 1's breather finishes it. ☿ and ♀ are still not reached, for #45's reason (no route longer than two glyphs within the 7 cells ring 1 leaves).
+
+### #45 Pace runner conquers
+
+**Built**: the `target-nearest-conquerable-qliphah` move is real. With no target, it orders the qliphoth `canTarget` allows (bordering the hive, within the arc's radius) nearest ring first, a sanctum before an ordinary qliphah on the same ring, then least resistance left (resistance less `absorbed`), then `cellsWithin` order; it targets the first whose trial diversion in flow (`hiveRates(…).diversion`) is above zero. A target already set is left alone. `place-all-allowance` now places Conduits through `placeSigil`, counted as non-sources so they fill a source's route gaps after the non-source glyphs. New milestones in `src/pace/registry.ts`: First conquest (`≤1h`, any cell in `hive.conquered`), ☿ unsealed (`3–5h`) and ♀ unsealed (`6–9h`, each from `state.unsealed`). Both moves act only through `apply`.
+
+**Improvised**:
+- **The targeting move rearranges glyphs to border a near target** (the ticket's suggested heuristic fix). When nothing diverts into a candidate as laid out, it tries every single swap of two placed pieces and every move of a piece to a free cell (through `apply`, in `cellsWithin` order), keeps the one that diverts most into that candidate (the first on a tie), and only then goes on to the next candidate. Without it, the run stalled at 4.2h: Lunas carrying no qi sat beside (0,−1), so the move reached past it to a ring-2 qliphah and the last ring-1 shell was never taken. With it, ring 1 falls by 5h.
+- **Two sanctums on one ring tie on everything but `cellsWithin` order**, so on the first seed ♀ at (−2,0) is targeted before ☿ at (0,−2). The ticket's order says nothing more; the goal walk's ☿-first order is not used.
+- **The pace tests of the opening layout's rates and the seed's hive cells** now run without the targeting move, since diverting changes honey/s and conquering changes cells; determinism with targeting is tested on its own (seed 42, 6h).
+- Seams tested: `runPace` with the registry's milestones and strategies, and the registry's strategies called directly on `initialState` (a Conduit allowance edited onto the hive, as engine fixtures do).
+
+**Pace runner reported** (default span, 15 credited hours):
+
+```
+Pace · 18 cycles · 15.0h credited · honey 417 530
+
+Milestones (milestone · credited hours · target)
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  First conquest · 1.7h · target ≤1h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+
+FLAG: 4.2h with no new milestone (First conquest 1.7h → ☉ level 3 5.8h)
+FLAG: 9.2h with no new milestone (☉ level 3 5.8h → end of run 15.0h)
+```
+
+- **First conquest lands in session 2, at 1.7h, not ≤1h.** The runner tends only after a session, so session 1 runs on an empty hive; the first target, (0,1) beside Luna on A, is the spec's worked example (0.252 qi/s, about 3 968 s), conquered during session 2's breather. A milestone is read after each phase, so any conquest in session 2 reads 1.7h. This matches the spec's "within the first session or two"; `≤1h` would need tending before the first session, which the runner loop doesn't do.
+- **☿ and ♀ are not reached, even over 40h.** After ring 1 falls (5.0h) the hive holds 7 open cells (ring 1 and B), all beside the Heart or A, so no route is longer than two glyphs; chained Sols cannot compound, and diversion into a ring-2 qliphah is 0.425 qi/s against a resistance of 1e6, about 650 hours. ☉ and ☽ allowance keeps rising (8 each at 40h) with no free cell to use it. Per the pacing law, resistance is not flattened: the gap is #34's predicted one, and closing it needs an unlock (spec 05's zodiac multipliers, or more ring-1-reachable qi) rather than a better heuristic within today's 7 cells.
+
+### #44 Conduit
+
+**Built**: `conquer` adds the ☿ sanctum's grant (`Conduit: 1`) to `hive.allowance.sigils`, so it lives on the hive and goes with it on swarm; ♀ grants none. `placeSigil { sigil, cell }` is tending-only and places on a free cell while `placedSigils < sigilAllowance` (both exported from the engine); `move`, `swap` and `remove` were already content-agnostic, so removing a Conduit returns it to the allowance. Disclosure gains the sigil's name (`Conduit`) while its allowance is above 0, right after the placeable varieties. The Grimoire gains a `◇ Conduit` entry, after ♀ Venus, revealed by the first Conduit allowance. The allowance readout lists `◇ Conduit · 0 of 1 placed` after the planets; it picks and drags like a glyph and dispatches `placeSigil`. Routing, drain and diversion already treated Conduits as carriers that are never drained and never divert (#36, #37); this ticket tests them through `placeSigil`.
+
+**Improvised**:
+- **`Picked` gains `{ from: 'sigils', sigil }`** rather than widening the glyph variant, so `place` and `placeSigil` stay distinct at the dispatch. `AllowanceReadout` takes `onPickSigil` and `onDragSigil` beside the glyph callbacks.
+- **A placed Conduit is picked up, dragged, moved, swapped and returned like a glyph**: the hive's click and drag handlers now act on any content, and a glyph dropped on a Conduit swaps with it. The map labels a Conduit cell `Conduit`.
+- **A grant stacks** (`+1` to whatever the hive already holds), though only one ☿ sanctum exists per hive and a later swarm's unsealed ☿ is an ordinary qliphah, so a hive holds at most 1.
+- **Saves stay version 13**: the sigil allowance was already part of the saved hive, and `Conduit` joins the Grimoire's known concepts.
+- Seams tested: `apply`/`advance` → `hive.allowance`, `hive.contents`, `hiveRates` (bridging, drain, diversion), `disclosure`, `grimoireEntries`; the `App` render (readout, click, drag, return, move); the save store round-trip.
+
+### #43 Sanctums unseal ☿ and ♀
+
+**Built**: `GameState.unsealed` (planets, in the order unsealed; never reset). `conquer` appends a sanctum's planet. `unsealedPlanets` is ☉, ☽ plus `unsealed`, so `createHabit` and `reattune` accept ☿ and ♀. `planetAllowance` adds 1 for a planet in `unsealed`, derived and not stored on the hive, and `allowedPlanets` lists it, so Hermes and Aphrodite are placeable and appear in the allowance readout, disclosure and `Ready to tend`. The Goal's `Reach the ☿ sanctum` is done when a ☿ sanctum cell borders an open cell or the Heart, or ☿ is unsealed; `Unseal ☿` when ☿ is unsealed; ♀ the same. Disclosure gains `planets` once `unsealed` is non-empty. The Grimoire gains Sanctum (a sanctum within the arc's radius), ☿ Mercury and ♀ Venus (on unsealing). `TREE_ORDER` lists the planets ♄ to ☽.
+
+**Improvised**:
+- **The session records what it unsealed.** `Session.unsealed` and `SessionConquest.unsealed`, filled like `conquered`: in visible flow when `pass` conquers a sanctum, and on a Working answer from the rise in `state.unsealed`. A conquered cell is open, so the planet can't be read back from the cell later.
+- **`· ☿ unsealed` replaces `· Qliphah conquered`** for a session that conquered a sanctum; two sanctums in one session give `· ☿ unsealed · ♀ unsealed`.
+- **The planet panel lists every unsealed planet, ☉ and ☽ included** (`unsealedPlanets`), in Tree order: ☉, ♀, ☿, ☽. It shows in tending only, under the allowance readout, so the flow screen keeps its level bar alone.
+- **Its rows are the flow screen's `levelLine`**, nine cells: `☿ Mercury · Lv 0 ▕░░░░░░░░░▏ 0.0h / 0.5h`. The ticket's example has six; one bar format reads better than two.
+- **Sanctum appears on the first screen**, like Element lock: both sanctums of every first hive lie in ring 2, within the map. Fresh-game Grimoire expectations elsewhere now include it.
+- **No Conduit yet.** The ticket doesn't grant ☿'s Conduit allowance; that is #44's.
+- **Saves stay version 13**: the v12→v13 migration writes `unsealed: []` on the state and the session. A v13 save from before this ticket lacks `unsealed` and no longer loads.
+- **Test fixtures** open the ring-1 cell inside a sanctum and lower its resistance to 10 by editing the hive (`sanctum.test-helper.ts`), as `paths.test.ts` does; the conquest itself runs through `apply` and `advance`.
+- Seams tested: `apply`/`advance` → `unsealed`, `unsealedPlanets`, `planetAllowance`, `allowedPlanets`, `readyToTend`, `disclosure`, `goal`, `grimoireEntries`, `report.conquest.unsealed` (visible, Working and Not working); the `App` render (summary, allowance readout, planet panel); the save store (round-trip, v12 migration); the copy collector.
+
+### #40 Conquest in hidden flow
+
+**Built**: `Away.diverted`, the qi the target would have absorbed in hidden flow, held in the session's provisional record and joined into the owed report like its honey and Tide. In `advance`, hidden flow produces as before and adds its diversion × seconds to `diverted`, capped at the target's remaining resistance; `absorbed` is untouched and nothing conquers mid-gap, so the diverting layout (and its lower honey/s) holds until the report is answered. `answerHonesty` Working adds `diverted` to the target's `absorbed` through `absorb`, conquering when it meets the resistance; Not working drops it. This replaces #38's "hidden flow absorbs nothing". Worked example: 100 s hidden holds 25.2; 5 000 s hidden holds exactly 1 000 and Working conquers.
+
+**Improvised**:
+- **The target is locked while a report is owed**: `target` and `clearTarget` are no-ops and the Inspector offers neither, so the held diversion reaches the qliphah it was diverted into. `targetUnlocked(state)` is exported (tending, no report owed) and `canTarget` uses it. `Away.diverted` carries no cell; the lock makes one unnecessary. Glyph placement is not locked: the held amount is fixed already.
+- **The cap is checked twice**: when held, against the resistance less what is absorbed; and on Working, against what is left then. Visible flow later in the same session absorbs without counting the held amount, and may conquer the target first; Working then has nothing to apply and the held amount is lost, like any qi beyond resistance.
+- **Working with nothing held** writes no `absorbed` entry.
+- **Saves stay version 13**, as #37 and #38 did: the v12→v13 migration writes a zero `diverted` into the session's provisional record and any owed honesty report. A v13 save from before this ticket no longer loads.
+- Seams tested: `advance`/`advanceTo` and `apply` (hidden holding, cap, Working, Not working, mixed visible/hidden, target lock), `canTarget`, the Inspector's target controls in the `App` render, and the save store (round-trip with held diversion, v12 migration).
+
+### #41 Conquest in the session summary
+
+**Built**: `Session` gains `diverted` (qi the target absorbed in the session's trusted time, reset on a conquest) and `conquered` (cell keys). `SessionReport` gains `conquest: { gained, conquered } | null`: `gained` is `diverted` over the remaining target's resistance, `conquered` the session's cells, and null with no target at the end and nothing conquered. The summary line ends `· Qliphah conquered` if anything was conquered, otherwise `· Conquest +N%` while a target remains, and nothing otherwise.
+
+**Improvised**:
+- **`gained` is a share, fixed when the report is made**, so retargeting in tending before dismissing it doesn't change the shown percentage. It is floored like the Conquest bar: 1 500 s at 0.252 qi/s reads `+37%`, never more than was gained.
+- **Conquering wins the segment.** With no new target possible mid-session, a session that conquered has no share left to show, so `gained` is 0 and only `· Qliphah conquered` shows.
+- **Only a flow session's own absorption counts.** Breathers absorb into `absorbed` as before but add nothing to any session's `diverted`.
+- **Confirmed hidden time is read from what the answer changed**: on `Working`, `answerHonesty` adds the rise in the remaining target's `absorbed` (as a share) and any cells the answer conquered to the trusted part. With #40 merged, that rise is the held diversion `absorb` applied, so a Working answer that conquers shows `· Qliphah conquered`. `Not working` settles the trusted part unchanged.
+- **Saves stay version 13.** The v12→v13 migration writes `diverted: 0` and `conquered: []` into the session and `conquest: null` into a session report shown. A v13 save written before this ticket no longer loads; v13 has not left the integration branch.
+- Seams tested: `advance`/`apply` → `report.conquest` (share, earlier sessions and breathers excluded, conquest, no target, Not working; Working, including Working that conquers), the `App` render of the summary, the copy collector and the save store (round-trip and v12 migration).
+
+### #42 Tzaddi and Peh act on conquest
+
+**Built**: in the router's walk, a glyph bordering a target that accepts its tint diverts `0.25 + (Tzaddi base / 100) × strength` of the qi leaving it (35% at strength 1). With Peh, of L qi/s leaving a drained glyph, `s·L·(1 − d·(1 − p))` is diverted, `p = min(1, Peh base × strength)`, and `(1 − s)·L·(1 − d)` flows on, still drained. Away from the target the walk is unchanged. `CellFlow.drain` still reports the glyph's full drain with Peh active.
+
+**Improvised**:
+- **Peh leaves honey untouched**: it only adds diverted qi, so `forgone` is unchanged by it while `diversion` rises (Sol on A: 0.4 → 0.5 qi/s, honey 1.2/s either way).
+- **No cap on Tzaddi's share**: reaching 100% needs strength 7.5, i.e. e¹³ links, which a hive can't hold.
+- **Test layouts** keep the ☽/☿/♀ glyphs in a component apart from the Sol, so Ayin and Nun stay off and the numbers are the ticket's own. Allowance for ☿ and ♀ is granted by editing the hive, as `paths.test.ts` already does.
+- The path effect lines are unchanged. Seam tested: `hiveRates` (`byCell.diverted`, `diversion`, `honey`, `forgone`, `paths`).
+
+### #38 Conquer a qliphah
+
+**Built**: `GameState.absorbed` (qi per qliphah, keyed by cell, kept across target changes) and `Hive.conquered` (cell keys, in order). In `advance`, the target absorbs `absorbing(state, mode)`: its diversion in visible flow, ×`TUNING.breather` in a breather, nothing in tending. When the step would meet the resistance, `pass` runs up to that instant, `conquer`s (cell open and empty, target cleared, its `absorbed` entry dropped, key appended to `conquered`) and runs the rest with the new layout's rates, recursively, so one `advance`, many small ones and one closed-app `advanceTo` agree. The worked example conquers at 1 000 / 0.252 ≈ 3 968.25 s, then makes 1.071 honey/s (A's drain falls to 15%). The Goal `Conquer the shell beside the Heart` is done once `conquered` holds a ring-1 cell. Disclosure gains `target`, present while a target is set.
+
+**Improvised**:
+- **Hidden flow absorbs nothing.** The ticket names visible flow; provisional time is held for the honesty report, and confirming it as Working credits honey and time but not absorption. Paused flow passes as tending and absorbs nothing too.
+- **The Conquest bar** is `Conquest ▕█████░░░░░▏ 50%`: 10 cells filled by `floor(share × 10)` and the percentage floored, so it never shows done early. The ticket's example (`████░░░░░░` at 61%) does not match its own percentage; the cells follow the share. It sits under the level bar on the flow screen, only in flow and only while disclosure has `target`.
+- **`absorbedShare(state, cell)`** is exported from the engine. The Inspector's `Resistance 1 000 · N%` now shows it for any qliphah, a former target included, and the map's target bar fills with it (`HiveMap` takes `targetShare`).
+- **Saves stay version 13**, as #37 did: the v12→v13 migration writes `absorbed: {}`, and the generated hive brings `conquered: []`. A v13 save from before this ticket no longer loads; v13 has not left the integration branch.
+- **Breathers outside a running one** (pace runs, previews) absorb at the same ×2.
+- Seams tested: `advance`/`advanceTo` and `apply` (absorbing, conquering, step-splitting, breather, tending, paused, hidden, switching target), `hiveRates` after conquest, `goal`, `disclosure`, `absorbedShare`, the save store (round-trip and v12 migration), `inspect`, the `App` render (Conquest bar, map bar) and the copy collector.
+
+### #39 Element-locked targets
+
+**Built**: in the router's walk, a glyph bordering the target diverts only when the target accepts the tint of the qi leaving it (after its principle, tint and drain): an element-locked target its own element, an ordinary one any tint, raw included. A glyph whose qi doesn't match diverts nothing and passes all of it on, so `diversion`, `forgone` and `CellFlow.diverted` all read 0 from it with no further change.
+
+**Improvised**:
+- **The tint checked is the one leaving the glyph**, so a Luna's own qi is Water and a Sol's is raw whatever it carried in; along one route a raw Sol beside a Water lock diverts nothing while the Luna after it does.
+- **A zero diversion reads `0`**, not `0.00`: `Diverting 0 qi/s · −0 honey/s` on a locked target nothing matches, and `Drain 20% · Diverting 0 qi/s` on the glyph beside it. The lines stay, so the player sees the lock is why.
+- Seams tested: `hiveRates` (matching, raw, wrong tint, mixed route, ordinary target) and `inspect` on the locked target and its glyph.
+
+### #37 Target a qliphah and divert qi
+
+**Built**: `target { cell }` and `clearTarget`, tending-only, each a no-op when illegal; a new target replaces the old. The target is `Hive.target` (a `Hex` or null), so the per-hive rates cache turns over with it. In the router's walk, a glyph bordering the target diverts `TUNING.diversion` (0.25) of the qi leaving it, after its drain; Tide is fixed before either. `HiveRates.diversion` holds the target's total, `HiveRates.forgone` is the same layout's honey/s without the target minus with it, and `CellFlow.diverted` each glyph's share. **Target** is in `GLOSSARY.md`, and the Conquest Grimoire entry appears with the first target.
+
+**Improvised**:
+- **Who may be targeted**: `canTarget(state, cell)`, exported from the engine and used by `apply` and the Inspector alike: tending, a sealed cell with `ring ≤ maxRadius`, and an open cell or the Heart within the radius beside it. Re-targeting the target and clearing no target return the same state.
+- **Beside the target, a glyph's drain moves off its route line** onto a conquest line, `Drain 20% · Diverting 0.25 qi/s`, so a Luna or a routed Sol stays at five lines. Away from the target the route line keeps its drain as #36 left it. A Conduit gets no conquest line.
+- **Diversion shows hundredths below 1 qi/s** (`0.25`, floored), since `fmtRate`'s tenths would show the ticket's 0.252 as 0.2. At 1 and above it is `fmtRate`. Honey/s elsewhere stays in tenths, so the Heart reads 0.7/s for 0.756.
+- **The Inspector takes `dispatch` and `now`**, both optional: `Target` shows in tending on a targetable qliphah, `Clear target` on the target, nothing outside tending.
+- **The target is drawn with the picked glyph's inset** (`.cell.target .inset`) and a thin bar under its mark: a gold-stroked track and a gold fill at the absorbed share, 0 until #38 stores absorbed qi.
+- **Saves stay version 13**: `target` is one more field of the hive. A v12 save gets `target: null` from the generated hive. A v13 save written before this ticket has no `target` and no longer loads; v13 has not left the integration branch.
+- **The Conquest Grimoire entry** sits after Element lock. Its body names targeting, diversion and drain; nothing about conquering's reward beyond the cell joining the hive.
+- Seams tested: `apply`/`canTarget` and `hiveRates` (diversion, forgone, `byCell.diverted`, compounding, Conduit, breather, tending), the Grimoire via `apply`, the save store round-trip, `inspect`, the App render and its dispatches, and the copy collector.
+
+**Built (#36, Drain)**: in the router's walk along each route, after a glyph applies its principle and its tint, the qi leaving it loses its drain: `min(1, TUNING.drainPerQliphah × k)` (`drainPerQliphah: 0.05`), where `k` counts the sealed cells within the arc's radius bordering that glyph. Unmapped cells, open cells, the Heart and Conduits are never counted or drained. Nun's decayed qi meets the same glyphs and is drained like any other qi. Salt fixes its Tide before the drain, so Luna's Tide is fixed from the qi entering it. `CellFlow` gains `drain` (the share; 0 for a Conduit). **Drain** is in `GLOSSARY.md`.
+
+**Spec 02's numbers are rebased for drain**, not deleted. On the opening hive A borders four qliphoth (drain 20%) and B borders two (10%; its other three neighbours are unmapped):
+- Sol on B and Luna on A: 1.008 honey/s and 0.54 Tide/s in flow (was 1.4 and 0.6); 1.44 honey/s in a breather, 2.88/s at ×2 (was 2 and 4).
+- Sol on A (with or without Luna on B): 1.6 honey/s (was 2). Luna on B still reports no qi through it.
+- Everything built on those numbers moved with them: the engine, trust-accounting, session-end, countdown and breather tests; the host, cadence, loop, placement and Inspector UI tests; the paths and varieties tests; and the pace runner's per-cycle total, now 3024 + 1728 + 2430 honey (was 4200 + 2400 + 2700). The same properties hold. The pace report earlier in this log predates drain.
+
+**Improvised**:
+- **The drain sits on the route line**: `On route from Sol · 1.8 qi/s through · Drain 20%`, only while it is non-zero and qi passes through. A separate line would leave a Luna on a route six lines once diversion's line lands, past the Inspector's five.
+- **"Within the arc's radius"** is `ring ≤ hive.maxRadius`; a sanctum is a sealed cell and counts like any qliphah.
+- **The 100% cap** cannot be reached at 5% with six neighbours; the test raises `drainPerQliphah` to show it.
+- Seams tested: `hiveRates` (rates, `byCell.drain`, flow and breather), `inspect`, and the copy collector.
+
+### #35 Generated first hive
+
+**Improvised**:
+- **The PRNG** is mulberry32 (`src/engine/generate.ts`), seeded with the hive's seed and private to the generator. `FIRST_SEED` is `1`; its hive puts the ☿ sanctum at (0,−2), the ♀ sanctum at (−2,0), and Air locks at (2,−1) and (−2,1).
+- **Sanctums are kept off the opening cells and their neighbours** (the Heart, A, B), so in ring 2 a sanctum can sit on 8 of the 12 cells. ☿ is drawn first, then ♀ among the cells not beside it. Both cells are always drawn, and a planet in `unsealed` just leaves its cell ordinary, so ♀ stays where it was whether or not ☿ is unsealed.
+- **Lock counts** are `Math.round(n × lockShare)` of each ring's ordinary qliphoth, a planet's cell counted once it is unsealed: 9 → 2 on the first hive, 10 → 3 (2.5 rounds up), 11 → 3. The locked cells are a seeded shuffle; each lock's element is drawn from `TUNING.lockElements.Nigredo` (Water, Air, Earth). Only Nigredo exists, so the generator reads it directly.
+- **`resistance`** is the full amount, a `Num`, stored on the sealed cell. The Inspector shows it as `Resistance 1 000 · 0%`. The share stays 0% until targeting stores absorbed qi.
+- **The Element lock Grimoire entry** appears whenever a locked qliphah lies within the map. Every first hive has one in ring 2, so a fresh game opens with Heart, Qliphoth and Element lock appeared. `initialState` now passes its state through `reveal` to do that. The Grimoire entry point stays hidden until the first session ends, so the first screen still has seven things. Old saves recompute the appeared set as before, so they gain the entry too.
+- **Lock hue**: a lock's symbol is filled with its element's token (`.lock.water` and so on). The hue guard in `App.test.tsx` now lets an element's hue be used by `.qi` and by that element's own `.lock` rule, and nothing else.
+- **Saves are version 13.** A v12 hive is generated again from `FIRST_SEED` and its `contents` are carried over. The v2→v3 migration also writes that hive now that `openingHive` is gone. Which cell holds which state depends on the seed and on play, so the shape check no longer compares `hive.cells` against the template. A separate check requires each cell to be a known kind, and a sealed cell to have a `Num` resistance.
+- **The host picks a new game's seed** with `freshSeed()` (`Math.random` × 2³²). The pace runner takes `--seed N` and uses `FIRST_SEED` by default.
+- Seams tested: `generateHive` directly over 200 seeds, `initialState(seed)`, the Grimoire via `reveal`/`apply`, the save store, `inspect`, the `App` render with the stylesheets, `parseSeed`, `runPace` and `freshSeed`.

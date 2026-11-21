@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import { App } from './App';
+import { SessionSummary } from './SessionSummary';
 import { findAll, findButton as button } from './vnode.test-helper';
 import { D } from '../engine/num';
 import { advance, advanceTo, apply, goal, initialState, keyOf, type Action, type GameState } from '../engine/engine';
@@ -65,7 +66,7 @@ describe('App', () => {
   });
 
   describe('the end-of-session summary', () => {
-    /** Sol on A (2 honey/s), then a session of `visible` seconds shown and `hidden` seconds hidden. */
+    /** Sol on A (1.6 honey/s after drain), then a session of `visible` seconds shown and `hidden` seconds hidden. */
     const ended = (visible: number, hidden = 0): GameState => {
       let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
       s = startFlow(s, 0, 90);
@@ -80,7 +81,7 @@ describe('App', () => {
 
     it('after 50 minutes shows the summary, then Breather banked · 10 min, with no honesty report', () => {
       const out = html(ended(3000));
-      expect(out).toContain(`+6${THIN}000 honey · ☉ +50 min`);
+      expect(out).toContain(`+4${THIN}800 honey · ☉ +50 min`);
       expect(out).toContain('Breather banked · 10 min');
       expect(out.indexOf('honey · ☉')).toBeLessThan(out.indexOf('Breather banked'));
       expect(out).not.toContain('Away');
@@ -88,7 +89,7 @@ describe('App', () => {
 
     it('banks nothing under 10 credited minutes', () => {
       const out = html(ended(540));
-      expect(out).toContain(`+1${THIN}080 honey · ☉ +9 min`);
+      expect(out).toContain('+864 honey · ☉ +9 min');
       expect(out).not.toContain('Breather banked');
     });
 
@@ -97,7 +98,7 @@ describe('App', () => {
       expect(html(owing)).toContain('Away 20 min');
       expect(html(owing)).not.toContain('honey · ☉');
       const out = html(apply(owing, { type: 'answerHonesty', working: false, at: 0 }));
-      expect(out).toContain(`+3${THIN}600 honey · ☉ +30 min`);
+      expect(out).toContain(`+2${THIN}880 honey · ☉ +30 min`);
       expect(out).toContain('Breather banked · 6 min');
     });
 
@@ -108,6 +109,42 @@ describe('App', () => {
       expect(buttons).not.toContain('Continue');
       const out = html(ended(3000));
       expect(out.indexOf('Breather banked')).toBeLessThan(out.indexOf('Begin flow'));
+    });
+  });
+
+  describe('the summary’s conquest', () => {
+    /** Sol on B, Luna on A, targeting the ring-1 qliphah beside A (0.252 qi/s diverted, 0.756 honey/s), then `seconds` of visible flow ended. */
+    const conquering = (seconds: number, aimed = true): GameState => {
+      let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 0 });
+      s = apply(s, { type: 'place', variety: 'Luna', cell: { q: 1, r: 0 }, at: 0 });
+      if (aimed) s = apply(s, { type: 'target', cell: { q: 1, r: -1 }, at: 0 });
+      s = advance(startFlow(s, 0, 90), seconds, 'flow');
+      return apply(s, { type: 'endFlow', at: seconds * 1000 });
+    };
+    const html = (s: GameState) =>
+      render(<App state={signal(s)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
+
+    it('shows the share of the target’s resistance gained, floored', () => {
+      // 1 500 s at 0.252 qi/s: 378 of 1 000.
+      expect(html(conquering(1500))).toContain(`+1${THIN}134 honey · ☉ +25 min · Conquest +37%`);
+    });
+
+    it('floors a share like the Conquest bar, with its float slack: 0.29 reads +29%', () => {
+      const report = { kind: 'session', at: 0, habit: 'h1', planet: 'Sun', credited: 600, honey: D(1), breather: null, conquest: { gained: 0.29, conquered: [], unsealed: [] } } as const;
+      expect(render(<SessionSummary report={report} />)).toContain('Conquest +29%');
+    });
+
+    it('shows Qliphah conquered once the target falls', () => {
+      const out = html(conquering(4000));
+      expect(out).toMatch(/honey · ☉ \+67 min · Qliphah conquered</);
+      expect(out).not.toContain('Conquest +');
+    });
+
+    it('shows no segment with no target', () => {
+      const out = html(conquering(1500, false));
+      expect(out).toMatch(/honey · ☉ \+25 min</);
+      expect(out).not.toContain('Conquest');
+      expect(out).not.toContain('conquered');
     });
   });
 
@@ -128,7 +165,7 @@ describe('App', () => {
     it('shows only the hive, honey, Ready to tend, the timer, Pause and End', () => {
       const v = ui(flowing());
       expect(v.buttons).toEqual(['Pause', 'End']);
-      expect(v.html).toContain('Honey · 472');
+      expect(v.html).toContain('Honey · 377');
       expect(v.html).toContain('Ready to tend · 1');
       expect(v.html).toContain('21:04');
       expect(v.html).toContain('class="hive-map"');

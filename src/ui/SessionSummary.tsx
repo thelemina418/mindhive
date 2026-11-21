@@ -1,21 +1,31 @@
 import { fmt } from '../engine/num';
-import { PLANET_SYMBOL, type BreatherEntry, type SessionReport } from '../engine/engine';
-import { wholeMinutes } from './format';
+import { PLANET_SYMBOL, type BreatherEntry, type SessionConquest, type SessionReport } from '../engine/engine';
+import { percent, wholeMinutes } from './format';
 
 /**
  * The end-of-session summary (spec 03): one line of what the session made, in
  * credited minutes only, then the breather it banked, if any. No paragraphs,
  * and no prompt: it is shown in tending beside the usual controls, and gives
- * way when the next flow session or breather begins. The `· Conquest +N%`
- * segment arrives with spec 04.
+ * way when the next flow session or breather begins. Then what it did for
+ * conquest (spec 04): `· ☿ unsealed` for each sanctum it conquered,
+ * otherwise `· Qliphah conquered` if it conquered, otherwise `· Conquest +N%`
+ * while a target remains, and nothing with none of these.
  */
 export function SessionSummary({ report }: { report: SessionReport }) {
   return (
     <div class="summary">
-      <p>{`+${fmt(report.honey)} honey · ${PLANET_SYMBOL[report.planet]} +${wholeMinutes(report.credited)} min`}</p>
+      <p>{`+${fmt(report.honey)} honey · ${PLANET_SYMBOL[report.planet]} +${wholeMinutes(report.credited)} min${conquestSegment(report.conquest)}`}</p>
       {report.breather !== null && <p>{`Breather banked · ${wholeMinutes(report.breather)} min`}</p>}
     </div>
   );
+}
+
+/** The summary's conquest segment, its share floored like the Conquest bar so it never shows more than was gained. */
+function conquestSegment(conquest: SessionConquest | null): string {
+  if (!conquest) return '';
+  if (conquest.unsealed.length > 0) return conquest.unsealed.map((p) => ` · ${PLANET_SYMBOL[p]} unsealed`).join('');
+  if (conquest.conquered.length > 0) return ' · Qliphah conquered';
+  return ` · Conquest +${percent(conquest.gained)}`;
 }
 
 /** A finished breather's result (spec 03): what it made and the Tide it released, in one line, shown in tending like the summary. */

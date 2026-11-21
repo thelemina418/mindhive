@@ -1,7 +1,10 @@
-import { add, mul, ZERO } from './num';
-import { openingHive, type Hive, type Planet } from './hive';
-import { move, place, remaining, remove, swap } from './placement';
+import { add, div, gt, min, mul, ZERO, type Num } from './num';
+import type { Hive, Planet, SigilKind } from './hive';
+import { FIRST_SEED, generateHive } from './generate';
+import { move, place, placeSigil, remaining, remainingSigils, remove, swap } from './placement';
 import { hiveRates } from './routing';
+import { clearTarget, setTarget, targetUnlocked } from './target';
+import { absorbing, conquer, unabsorbed } from './conquest';
 import { allowedPlanets } from './levels';
 import { markSeen, openingGrimoire, reveal } from './grimoire';
 import { createHabit, reattune, setIntention } from './habits';
@@ -10,13 +13,16 @@ import { breathe, breatherHoney, endBreather, takeBreather } from './breather';
 import { session, sessionPlanet, type Action, type GameState, type Mode } from './state';
 
 export * from './hive';
+export { FIRST_SEED, generateHive } from './generate';
 export * from './catalogue';
 export * from './routing';
 export * from './state';
 export type { ActivePath } from './paths';
-export { isFree, placedCount, remaining } from './placement';
+export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAllowance } from './placement';
+export { bordersTarget, canTarget, targetUnlocked } from './target';
 export { goal, NIGREDO_GOALS } from './goal';
 export { disclosure, type Disclosed } from './disclosure';
+export { absorbedShare } from './conquest';
 export { almanac, type Almanac, type AlmanacHabit, type AlmanacRow, type LocalDay } from './almanac';
 export { CONCEPTS, grimoireEntries, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry } from './grimoire';
 export { allowedPlanets, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
@@ -26,17 +32,29 @@ export { breatherLength } from './breather';
 
 /**
  * The flow screen's `Ready to tend · N`: what the next tending could do. For
- * now the unplaced glyph allowance; affordable zodiac levels join it in spec 05.
+ * now the unplaced glyph and sigil allowance; affordable zodiac levels join it
+ * in spec 05.
  */
 export function readyToTend(state: GameState): number {
-  return allowedPlanets(state).reduce((n, planet) => n + Math.max(0, remaining(state, planet)), 0);
+  const glyphs = allowedPlanets(state).reduce((n, planet) => n + Math.max(0, remaining(state, planet)), 0);
+  const sigils = Object.keys(state.hive.allowance.sigils) as SigilKind[];
+  return sigils.reduce((n, sigil) => n + Math.max(0, remainingSigils(state, sigil)), glyphs);
 }
 
-export function initialState(): GameState {
-  return {
+/**
+ * A new game, its first hive laid out from `seed`. The host picks a fresh seed
+ * for a new game; tests and the pace runner use fixed ones.
+ */
+export function initialState(seed: number = FIRST_SEED): GameState {
+  // Revealed at once: the first screen may already show concepts (a locked qliphah).
+  return reveal({
+    seed,
+    swarms: 0,
     honey: ZERO,
     tide: ZERO,
-    hive: openingHive(),
+    hive: generateHive(seed, 0),
+    absorbed: {},
+    unsealed: [],
     session: session('tending', null),
     credited: 0,
     planetTime: {},
@@ -52,7 +70,7 @@ export function initialState(): GameState {
     breather: null,
     intentions: {},
     grimoire: openingGrimoire(),
-  };
+  });
 }
 
 /**
@@ -93,12 +111,20 @@ function applyAction(state: GameState, action: Action): GameState {
       return { ...state, visible: true };
     case 'place':
       return layout(state, () => place(state, action.variety, action.cell));
+    case 'placeSigil':
+      return layout(state, (h) => placeSigil(h, action.sigil, action.cell));
     case 'move':
       return layout(state, (h) => move(h, action.from, action.to));
     case 'swap':
       return layout(state, (h) => swap(h, action.a, action.b));
     case 'remove':
       return layout(state, (h) => remove(h, action.cell));
+    // The target lives on the hive, so it is locked outside tending like the
+    // layout, and while a report is owed, so held diversion reaches its target.
+    case 'target':
+      return targetUnlocked(state) ? layout(state, (h) => setTarget(h, action.cell)) : state;
+    case 'clearTarget':
+      return targetUnlocked(state) ? layout(state, clearTarget) : state;
   }
 }
 
@@ -117,8 +143,8 @@ function layout(state: GameState, change: (hive: Hive) => Hive): GameState {
  * Tide/s (`hiveRates` for the mode, cached per layout). A breather runs the
  * hive ×`TUNING.breather` and fixes no Tide; tending produces nothing. Visible
  * flow is trusted: produced and credited (to the session habit's planet too)
- * at once. Hidden flow is provisional: its time, honey and Tide are held for
- * the honesty report. A breather is trusted production but credits no time; a
+ * at once. Hidden flow is provisional: its time, honey, Tide and diversion are
+ * held for the honesty report. A breather is trusted production but credits no time; a
  * running one also releases its Tide (see `breathe`). Zero, negative or
  * non-finite `seconds` change nothing, so credited time can never fall.
  */
@@ -126,6 +152,41 @@ export const advance = (state: GameState, seconds: number, mode: Mode): GameStat
 
 function pass(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
+  const rate = absorbing(state, mode);
+  const at = unabsorbed(state);
+  if (!at || !gt(rate, 0)) return produce(state, seconds, mode);
+  // Hidden flow is provisional: its diversion is held for the report, never
+  // conquering mid-gap, so the layout holds until the report is answered.
+  if (mode === 'flow' && !state.visible) return hold(produce(state, seconds, mode), at.left, mul(rate, seconds));
+  const until = div(at.left, rate).toNumber();
+  if (until > seconds) {
+    const gained = mul(rate, seconds);
+    const produced = produce(state, seconds, mode);
+    const absorbed = { ...state.absorbed, [at.key]: add(state.absorbed[at.key] ?? ZERO, gained) };
+    // Only a flow session's own absorption counts towards its summary.
+    if (mode !== 'flow') return { ...produced, absorbed };
+    const s = produced.session;
+    return { ...produced, absorbed, session: { ...s, diverted: add(s.diverted, gained) } };
+  }
+  // The resistance is met within the step: run up to that instant, conquer,
+  // then run the rest with the new layout's rates.
+  const conquered = conquer(produce(state, until, mode));
+  const s = conquered.session;
+  const unsealed = [...s.unsealed, ...conquered.unsealed.slice(state.unsealed.length)];
+  const counted = mode === 'flow' ? { ...conquered, session: { ...s, diverted: ZERO, conquered: [...s.conquered, at.key], unsealed } } : conquered;
+  return pass(counted, seconds - until, mode);
+}
+
+/** Adds `diverted` to the provisional record's held diversion, capped at the target's remaining resistance `left`. */
+function hold(state: GameState, left: Num, diverted: Num): GameState {
+  const s = state.session;
+  const held = min(left, add(s.provisional.diverted, diverted));
+  return { ...state, session: { ...s, provisional: { ...s.provisional, diverted: held } } };
+}
+
+/** Runs the hive's production for `seconds` (> 0, or nothing) in a producing `mode`; absorption is `pass`'s. */
+function produce(state: GameState, seconds: number, mode: Mode): GameState {
+  if (mode === 'tending' || !(seconds > 0)) return state;
   if (mode === 'breather') {
     if (state.session.mode === 'breather' && state.breather) return breathe(state, state.breather, seconds);
     // Outside a running breather (pace runs, previews): the hive at ×2, nothing released.

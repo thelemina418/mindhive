@@ -3,10 +3,11 @@
  * lengths and the countdown, crediting flow time, the honesty report and the
  * settled result, which banks a breather. Pure.
  */
-import { add, type Num } from './num';
+import { add, div, sub, toNumber, ZERO, type Num } from './num';
 import type { Planet } from './hive';
 import { TUNING } from './catalogue';
-import { habitById, session, type Away, type GameState, type SessionReport } from './state';
+import { absorb, unabsorbed } from './conquest';
+import { habitById, session, type Away, type GameState, type SessionConquest, type SessionReport } from './state';
 
 /** Whether `minutes` is a flow length the player may choose: whole minutes within the tuned bounds (10 to 180). */
 export const isFlowLength = (minutes: number): boolean =>
@@ -58,13 +59,20 @@ export const away = (seconds: number, held: Num, tide: Num, planet: Planet | nul
   held,
   tide,
   planets: planet ? { [planet]: seconds } : {},
+  diverted: ZERO,
 });
 
 /** Two stretches of provisional time as one, each planet's seconds kept apart. */
 export function join(a: Away, b: Away): Away {
   const planets: Partial<Record<Planet, number>> = { ...a.planets };
   for (const [p, seconds] of Object.entries(b.planets) as [Planet, number][]) planets[p] = (planets[p] ?? 0) + seconds;
-  return { awaySeconds: a.awaySeconds + b.awaySeconds, held: add(a.held, b.held), tide: add(a.tide, b.tide), planets };
+  return {
+    awaySeconds: a.awaySeconds + b.awaySeconds,
+    held: add(a.held, b.held),
+    tide: add(a.tide, b.tide),
+    planets,
+    diverted: add(a.diverted, b.diverted),
+  };
 }
 
 /**
@@ -100,24 +108,59 @@ export function endFlow(state: GameState, at: number): GameState {
     credited: s.trusted,
     honey: s.made,
     breather: null,
+    conquest: sessionConquest(state),
   };
   return honesty ? { ...ended, report } : settle(ended, report);
 }
 
+/** The flow session's conquest so far: the share of the target's resistance it diverted, and the cells it conquered. */
+function sessionConquest(state: GameState): SessionConquest | null {
+  const { diverted, conquered, unsealed } = state.session;
+  const target = unabsorbed(state);
+  if (!target && conquered.length === 0) return null;
+  return { gained: target ? Math.min(1, toNumber(div(diverted, target.resistance))) : 0, conquered, unsealed };
+}
+
 /**
  * Answers the honesty report: Working credits its time (each planet its own
- * share) and applies the held production; Not working drops both. Either way
+ * share) and applies the held production, its diversion absorbed by the
+ * target (which may conquer it); Not working drops all of it. Either way
  * the session's result is then settled.
  */
 export function answerHonesty(state: GameState, working: boolean): GameState {
   const owed = state.honesty;
   if (!owed) return state;
   const answered: GameState = working
-    ? credit({ ...state, honey: add(state.honey, owed.held), tide: add(state.tide, owed.tide), honesty: null }, owed.awaySeconds, owed.planets)
+    ? credit(
+        absorb({ ...state, honey: add(state.honey, owed.held), tide: add(state.tide, owed.tide), honesty: null }, owed.diverted),
+        owed.awaySeconds,
+        owed.planets,
+      )
     : { ...state, honesty: null };
   const r = state.report;
   if (!r || r.kind !== 'session') return answered;
-  return settle(answered, working ? { ...r, credited: r.credited + owed.awaySeconds, honey: add(r.honey, owed.held) } : r);
+  if (!working) return settle(answered, r);
+  const conquest = answeredConquest(r.conquest, state, answered);
+  return settle(answered, { ...r, credited: r.credited + owed.awaySeconds, honey: add(r.honey, owed.held), conquest });
+}
+
+/**
+ * A session's conquest once its hidden time is confirmed: the trusted part
+ * plus whatever the answer absorbed into the target (its share of the
+ * resistance) or conquered. Read from the change the answer made, so it holds
+ * however the held diversion is applied.
+ */
+function answeredConquest(trusted: SessionConquest | null, before: GameState, after: GameState): SessionConquest | null {
+  const newly = after.hive.conquered.slice(before.hive.conquered.length);
+  const target = unabsorbed(after);
+  if (!target) {
+    const conquered = [...(trusted?.conquered ?? []), ...newly];
+    const unsealed = [...(trusted?.unsealed ?? []), ...after.unsealed.slice(before.unsealed.length)];
+    return conquered.length || trusted ? { gained: 0, conquered, unsealed } : null;
+  }
+  const rise = sub(after.absorbed[target.key] ?? ZERO, before.absorbed[target.key] ?? ZERO);
+  const gained = toNumber(div(rise, target.resistance));
+  return { gained: Math.min(1, (trusted?.gained ?? 0) + gained), conquered: trusted?.conquered ?? [], unsealed: trusted?.unsealed ?? [] };
 }
 
 /**
