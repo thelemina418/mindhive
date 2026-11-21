@@ -296,6 +296,17 @@ Both flags are expected until conquest (spec 04) and the zodiac (spec 05) add mi
 
 ## 04: Conquest
 
+### #44 Conduit
+
+**Built**: `conquer` adds the ☿ sanctum's grant (`Conduit: 1`) to `hive.allowance.sigils`, so it lives on the hive and goes with it on swarm; ♀ grants none. `placeSigil { sigil, cell }` is tending-only and places on a free cell while `placedSigils < sigilAllowance` (both exported from the engine); `move`, `swap` and `remove` were already content-agnostic, so removing a Conduit returns it to the allowance. Disclosure gains the sigil's name (`Conduit`) while its allowance is above 0, right after the placeable varieties. The Grimoire gains a `◇ Conduit` entry, after ♀ Venus, revealed by the first Conduit allowance. The allowance readout lists `◇ Conduit · 0 of 1 placed` after the planets; it picks and drags like a glyph and dispatches `placeSigil`. Routing, drain and diversion already treated Conduits as carriers that are never drained and never divert (#36, #37); this ticket tests them through `placeSigil`.
+
+**Improvised**:
+- **`Picked` gains `{ from: 'sigils', sigil }`** rather than widening the glyph variant, so `place` and `placeSigil` stay distinct at the dispatch. `AllowanceReadout` takes `onPickSigil` and `onDragSigil` beside the glyph callbacks.
+- **A placed Conduit is picked up, dragged, moved, swapped and returned like a glyph**: the hive's click and drag handlers now act on any content, and a glyph dropped on a Conduit swaps with it. The map labels a Conduit cell `Conduit`.
+- **A grant stacks** (`+1` to whatever the hive already holds), though only one ☿ sanctum exists per hive and a later swarm's unsealed ☿ is an ordinary qliphah, so a hive holds at most 1.
+- **Saves stay version 13**: the sigil allowance was already part of the saved hive, and `Conduit` joins the Grimoire's known concepts.
+- Seams tested: `apply`/`advance` → `hive.allowance`, `hive.contents`, `hiveRates` (bridging, drain, diversion), `disclosure`, `grimoireEntries`; the `App` render (readout, click, drag, return, move); the save store round-trip.
+
 ### #43 Sanctums unseal ☿ and ♀
 
 **Built**: `GameState.unsealed` (planets, in the order unsealed; never reset). `conquer` appends a sanctum's planet. `unsealedPlanets` is ☉, ☽ plus `unsealed`, so `createHabit` and `reattune` accept ☿ and ♀. `planetAllowance` adds 1 for a planet in `unsealed`, derived and not stored on the hive, and `allowedPlanets` lists it, so Hermes and Aphrodite are placeable and appear in the allowance readout, disclosure and `Ready to tend`. The Goal's `Reach the ☿ sanctum` is done when a ☿ sanctum cell borders an open cell or the Heart, or ☿ is unsealed; `Unseal ☿` when ☿ is unsealed; ♀ the same. Disclosure gains `planets` once `unsealed` is non-empty. The Grimoire gains Sanctum (a sanctum within the arc's radius), ☿ Mercury and ♀ Venus (on unsealing). `TREE_ORDER` lists the planets ♄ to ☽.

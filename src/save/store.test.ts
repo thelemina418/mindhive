@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createSaveStore, type SaveStorage } from './store';
-import { advanceTo, cellsWithin, FIRST_SEED, generateHive, initialState, keyOf, remaining, ring, type GameState } from '../engine/engine';
+import { advanceTo, apply, cellsWithin, FIRST_SEED, generateHive, initialState, keyOf, remaining, ring, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
+import { conquerSanctum } from '../engine/sanctum.test-helper';
 
 const KEY = 'mindhive.save';
 
@@ -187,6 +188,15 @@ describe('save store', () => {
     const storage = fakeStorage();
     createSaveStore(storage).save(unsealing);
     expect(createSaveStore(storage).load()).toEqual(unsealing);
+  });
+
+  it('round-trips the Conduit allowance ☿ granted, a placed Conduit and its Grimoire entry', () => {
+    const s = apply(conquerSanctum('Mercury'), { type: 'placeSigil', sigil: 'Conduit', cell: { q: 1, r: 0 }, at: 0 });
+    expect(s.hive.allowance.sigils.Conduit).toBe(1);
+    expect(s.grimoire.appeared).toContain('Conduit');
+    const storage = fakeStorage();
+    createSaveStore(storage).save(s);
+    expect(createSaveStore(storage).load()).toEqual(s);
   });
 
   it('loads a version-2 save as the opening hive with zero Tide, keeping its honey and credited time', () => {
