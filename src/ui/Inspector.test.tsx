@@ -87,12 +87,32 @@ describe('inspect', () => {
       expect(readout(B, initialState())).toEqual(['Open cell · empty']);
     });
 
-    it('shows a qliphah as sealed, and what conquering it does', () => {
-      expect(readout({ q: 0, r: -1 }, initialState())).toEqual(['Qliphah · sealed', 'Conquering it adds the cell to the hive']);
+    it('shows a qliphah as sealed, what conquering it does and its resistance', () => {
+      expect(readout({ q: 0, r: -1 }, initialState())).toEqual([
+        'Qliphah · sealed',
+        'Conquering it adds the cell to the hive',
+        'Resistance 1\u2009000 · 0%',
+      ]);
     });
 
-    it('shows a sanctum with the glyph of the planet it holds', () => {
-      expect(readout({ q: 0, r: -2 }, marked())).toEqual(['☿ Sanctum · Mercury', 'Conquering it unseals Mercury']);
+    it('shows a sanctum with the glyph of the planet it holds, and its resistance', () => {
+      expect(readout({ q: 0, r: -2 }, marked())).toEqual(['☿ Sanctum · Mercury', 'Conquering it unseals Mercury', 'Resistance 1e6 · 0%']);
+    });
+
+    it('shows the one tint a locked qliphah accepts', () => {
+      // The first hive locks (2,-1), beside A and B, to Air.
+      expect(readout({ q: 2, r: -1 }, initialState())).toEqual([
+        'Qliphah · sealed',
+        'Conquering it adds the cell to the hive',
+        'Resistance 1e6 · 0%',
+        'Accepts 🜁 only',
+      ]);
+      const s = initialState();
+      const water: GameState = {
+        ...s,
+        hive: { ...s.hive, cells: { ...s.hive.cells, '2,-1': { kind: 'sealed', sanctum: null, resistance: D(1e6), lock: 'Water' } } },
+      };
+      expect(readout({ q: 2, r: -1 }, water)[3]).toBe('Accepts 🜄 only');
     });
 
     it('shows a cell beyond the arc as unmapped, whatever its stored state', () => {

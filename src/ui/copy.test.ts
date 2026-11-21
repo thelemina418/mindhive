@@ -59,6 +59,11 @@ describe('UI copy', () => {
     expect(all).toEqual(expect.arrayContaining(['min in all', 'min today', 'Intention', 'min a day', 'Planet', 'Breather', 'honey']));
   });
 
+  it('includes the qliphah readouts', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    expect(all).toEqual(expect.arrayContaining(['Resistance', 'Accepts', 'only']));
+  });
+
   it('includes the fixed text of template literals, such as the allowance readout', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
     expect(all).toEqual(expect.arrayContaining(['placed']));

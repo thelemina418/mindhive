@@ -1,4 +1,5 @@
 import { releaseCapture } from './drag';
+import { ELEMENT_SYMBOL } from './format';
 import {
   cellsWithin,
   HIVE_RADIUS,
@@ -109,6 +110,11 @@ function Cell({ hive, cell, picked, inspected, available, onClick, onDragStart, 
           {PLANET_SYMBOL[state.sanctum]}
         </text>
       )}
+      {drawn === 'sealed' && state.kind === 'sealed' && state.lock && (
+        <text class={`lock ${state.lock.toLowerCase()}`} x={x} y={y + SIZE * 0.1} text-anchor="middle" dominant-baseline="central">
+          {ELEMENT_SYMBOL[state.lock]}
+        </text>
+      )}
       {content && <Mark x={x} y={y} content={content} />}
     </g>
   );
@@ -187,7 +193,8 @@ const VIEW = `${-EXTENT} ${-EXTENT} ${2 * EXTENT} ${2 * EXTENT}`;
 /**
  * The hive as flat-top hexes: honey-gold strokes on near-black, qliphoth in
  * broken, dim, inverted strokes, and every cell beyond the arc's max radius
- * as unmapped darkness. Hue is reserved for qi in motion, the route dots.
+ * as unmapped darkness. Hue is reserved for qi in motion, the route dots,
+ * and for an element-locked qliphah's symbol, drawn in its element's hue.
  * A picked-up glyph is drawn inset, and the cells it can go to outlined clearly.
  */
 export interface HiveMapProps {

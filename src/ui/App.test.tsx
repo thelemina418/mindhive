@@ -70,6 +70,28 @@ describe('App', () => {
       expect(h.match(/<g[^>]*data-cell="0,-1"[\s\S]*?<\/g>/)![0]).not.toContain('class="sanctum"');
     });
 
+    it('draws a locked qliphah’s element symbol inside its broken stroke, in that element’s hue', () => {
+      const h = html();
+      const { cells } = initialState().hive;
+      const symbol = { Water: '🜄', Air: '🜁', Earth: '🜃' } as const;
+      let locked = 0;
+      for (const [k, c] of Object.entries(cells)) {
+        if (c.kind !== 'sealed') continue;
+        const g = h.match(new RegExp(`<g[^>]*data-cell="${k}"[\\s\\S]*?<\\/g>`))![0];
+        if (c.lock === null) {
+          expect(g, k).not.toContain('class="lock');
+          continue;
+        }
+        locked++;
+        expect(g).toMatch(new RegExp(`<text[^>]*class="lock ${c.lock.toLowerCase()}"[^>]*>${symbol[c.lock as keyof typeof symbol]}</text>`));
+      }
+      expect(locked).toBeGreaterThan(0);
+      const css = allCss();
+      for (const e of ['water', 'air', 'earth']) {
+        expect(css).toMatch(new RegExp(`\\.lock\\.${e}\\s*\\{[^}]*fill\\s*:\\s*var\\(--${e}\\)`));
+      }
+    });
+
     it('shows the allowance as name · number · effect readouts', () => {
       expect(html()).toContain('☉ Sol · 0 of 1 placed');
       expect(html()).toContain('☽ Luna · 0 of 1 placed');
@@ -107,7 +129,7 @@ describe('App', () => {
       expect(body).toMatch(/pointer-events\s*:\s*all/);
     });
 
-    it('gives a hue to qi in motion and nothing else', () => {
+    it('gives a hue to qi in motion and locked qliphoth’s symbols, and nothing else', () => {
       const css = allCss();
       const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, sel, body]) => ({ sel: sel!.trim(), body: body! }));
       const fill = (sel: string) => rules.find((r) => r.sel === sel)?.body.match(/fill\s*:\s*([^;]+)/)?.[1]!.trim();
@@ -117,10 +139,12 @@ describe('App', () => {
       expect(fill('.qi.earth')).toBe('var(--earth)');
       for (const { sel, body } of rules) {
         const qi = /\.qi\b/.test(sel);
+        const lock = /\.lock\.(water|air|earth)$/.test(sel);
         // Colour is written literally only as a token on :root.
         if (sel !== ':root') expect(body, sel).not.toMatch(/#[0-9a-f]{3,8}\b|rgb|hsl|oklch/i);
-        // Element hues, and pale gold qi, are used only by qi dots.
-        if (!qi) expect(body, sel).not.toMatch(/var\(--(fire|water|air|earth|spirit|qi)\)/);
+        // Element hues, and pale gold qi, are used only by qi dots; a lock symbol takes its own element's hue (hue is element only).
+        if (lock) expect(body, sel).toMatch(new RegExp(`var\\(--${sel.split('.').pop()}\\)`));
+        else if (!qi) expect(body, sel).not.toMatch(/var\(--(fire|water|air|earth|spirit|qi)\)/);
       }
     });
   });
