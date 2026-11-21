@@ -59,6 +59,16 @@ const cadenceMilestones: Milestone[] = [
   levelMilestone('Moon', '☽', 1, '0.5'),
 ];
 
+/**
+ * Chunk 04: conquest (04-conquest.md). First conquest is any qliphah
+ * conquered; a sanctum's milestone is its planet unsealed.
+ */
+const conquestMilestones: Milestone[] = [
+  { id: 'first-conquest', label: 'First conquest', target: '≤1h', reached: (s) => s.hive.conquered.length > 0 },
+  { id: 'unseal-mercury', label: '☿ unsealed', target: '3–5h', reached: (s) => s.unsealed.includes('Mercury') },
+  { id: 'unseal-venus', label: '♀ unsealed', target: '6–9h', reached: (s) => s.unsealed.includes('Venus') },
+];
+
 /** A glyph the allowance still has room for: one entry per unplaced glyph. */
 function unplaced(state: GameState): Variety[] {
   const out: Variety[] = [];
@@ -160,5 +170,5 @@ const baselineStrategies: Strategy[] = [
   { id: 'target-nearest-conquerable-qliphah', tend: targetNearestConquerable },
 ];
 
-export const MILESTONES: readonly Milestone[] = [...foundationMilestones, ...cadenceMilestones];
+export const MILESTONES: readonly Milestone[] = [...foundationMilestones, ...cadenceMilestones, ...conquestMilestones];
 export const STRATEGIES: readonly Strategy[] = [...baselineStrategies];

@@ -54,3 +54,28 @@ describe('the target-nearest-conquerable-qliphah move', () => {
     expect(targetMove.tend(targeted, 0)).toBe(targeted);
   });
 });
+
+describe('the conquest milestones', () => {
+  it('registers First conquest, ☿ unsealed and ♀ unsealed beside the map’s targets', () => {
+    const conquest = MILESTONES.filter((m) => ['first-conquest', 'unseal-mercury', 'unseal-venus'].includes(m.id));
+    expect(conquest.map(({ id, label, target }) => ({ id, label, target }))).toEqual([
+      { id: 'first-conquest', label: 'First conquest', target: '≤1h' },
+      { id: 'unseal-mercury', label: '☿ unsealed', target: '3–5h' },
+      { id: 'unseal-venus', label: '♀ unsealed', target: '6–9h' },
+    ]);
+  });
+
+  it('reaches First conquest in a default run', () => {
+    const report = runPace({ hours: 3, milestones: MILESTONES, strategies: STRATEGIES });
+    // Cycle 1 runs on the empty hive; its tending places Sol on B and Luna on
+    // A and targets (0,1). Diverting 0.252 qi/s, the 1 000 resistance is met
+    // 3 968 s into the target's visible flow: 3 000 s in session 2 absorb 756,
+    // and its breather (×2) the rest, so it is first seen after session 2.
+    expect(report.reached.find((m) => m.id === 'first-conquest')).toEqual({
+      id: 'first-conquest',
+      label: 'First conquest',
+      target: '≤1h',
+      hours: 100 / 60,
+    });
+  });
+});
