@@ -234,13 +234,12 @@ describe('trust accounting', () => {
     expect(eq(s.honey, 140)).toBe(true);
   });
 
-  it('credits no breather time, even with the tab hidden, and owes no report', () => {
-    let s = apply(hived(), { type: 'hide', at: 0 });
+  it('credits no breather time, even with the tab hidden, and owes no report: a breather is trusted production, not flow', () => {
+    let s = apply(startFlow(initialState(), 0), { type: 'hide', at: 0 });
     s = advance(s, 120, 'breather');
-    expect(s.credited).toBe(0);
-    expect(fmt(s.honey)).toBe('480');
     s = advance(s, 180, 'breather');
     expect(s.credited).toBe(0);
+    expect(s.planetTime).toEqual({});
     expect(s.honesty).toBeNull();
     expect(s.session.provisional.awaySeconds).toBe(0);
   });
@@ -266,7 +265,7 @@ describe('trust accounting', () => {
     expect(eq(s.honey, 3600)).toBe(true);
   });
 
-  it('never decreases credited time over any sequence of actions', () => {
+  it('never decreases credited time or any planet’s time over any sequence of actions', () => {
     // Deterministic pseudo-random walk over every action and mode.
     let seed = 12345;
     const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
@@ -275,6 +274,7 @@ describe('trust accounting', () => {
       let at = 0;
       for (let step = 0; step < 60; step++) {
         const before = s.credited;
+        const planetsBefore = s.planetTime;
         at += Math.floor(rnd() * 600_000);
         const r = rnd();
         if (r < 0.3) {
@@ -290,10 +290,14 @@ describe('trust accounting', () => {
             { type: 'answerHonesty', working: rnd() < 0.5, at },
             { type: 'takeBreather', at },
             { type: 'endBreather', at },
+            { type: 'reattune', habit: 'h1', planet: rnd() < 0.5 ? 'Sun' : 'Moon', at },
           ];
           s = apply(s, actions[Math.floor(rnd() * actions.length)]!);
         }
         expect(s.credited).toBeGreaterThanOrEqual(before);
+        for (const [planet, time] of Object.entries(planetsBefore)) {
+          expect(s.planetTime[planet as keyof typeof planetsBefore]).toBeGreaterThanOrEqual(time);
+        }
       }
     }
   });

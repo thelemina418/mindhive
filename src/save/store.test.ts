@@ -24,7 +24,8 @@ const played: GameState = {
   ],
   habitCount: 3,
   lastHabit: 'h3',
-  session: { mode: 'flow', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), provisional: { awaySeconds: 0, held: D(0), tide: D(0) }, paused: false },
+  planetTime: { Sun: 5400, Moon: 600 },
+  session: { mode: 'flow', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planet: null }, paused: false },
   clock: 1_700_000_600_000,
 };
 
@@ -33,8 +34,8 @@ const owingReport: GameState = {
   ...played,
   credited: 1800,
   visible: false,
-  session: { ...played.session, provisional: { awaySeconds: 90, held: D(90), tide: D(27) } },
-  honesty: { awaySeconds: 300, held: D('3e300'), tide: D('1e299') },
+  session: { ...played.session, provisional: { awaySeconds: 90, held: D(90), tide: D(27), planet: 'Moon' } },
+  honesty: { awaySeconds: 300, held: D('3e300'), tide: D('1e299'), planet: 'Sun' },
 };
 
 /** Trust state with and without an outstanding honesty report. */
@@ -94,7 +95,7 @@ describe('save store', () => {
       ...initialState(),
       honey: D(12480),
       credited: 600,
-      honesty: { awaySeconds: 120, held: D(120), tide: D(0) },
+      honesty: { awaySeconds: 120, held: D(120), tide: D(0), planet: null },
       clock: 1_700_000_000_000,
     });
   });
@@ -116,7 +117,7 @@ describe('save store', () => {
     expect(createSaveStore(fakeStorage({ [KEY]: v1 })).load()).toEqual({
       ...initialState(),
       honey: D(10),
-      session: { mode: 'tending', since: 5_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0) }, paused: false },
+      session: { mode: 'tending', since: 5_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planet: null }, paused: false },
       credited: 2,
       visible: false,
       clock: 5_000,
@@ -161,7 +162,7 @@ describe('save store', () => {
       ...initialState(),
       honey: D(5000),
       credited: 3600,
-      session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0) }, paused: false },
+      session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planet: null }, paused: false },
       clock: 9_000,
     });
   });
@@ -187,10 +188,10 @@ describe('save store', () => {
       honey: D(5000),
       tide: D(40),
       // Mid-flow with no habit: ended at its save time (see the version-4 tests).
-      session: { mode: 'tending', since: 9_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0) }, paused: false },
+      session: { mode: 'tending', since: 9_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planet: null }, paused: false },
       credited: 3600,
       visible: false,
-      honesty: { awaySeconds: 120, held: D(240), tide: D(0) },
+      honesty: { awaySeconds: 120, held: D(240), tide: D(0), planet: null },
       clock: 9_000,
     });
   });
@@ -217,7 +218,7 @@ describe('save store', () => {
       honey: D(5000),
       tide: D(40),
       credited: 3600,
-      honesty: { awaySeconds: 120, held: D(240), tide: D(12) },
+      honesty: { awaySeconds: 120, held: D(240), tide: D(12), planet: null },
       clock: 9_000,
     };
     const none = { awaySeconds: 0, held: { $num: [0, 0, 0] }, tide: { $num: [0, 0, 0] } };
@@ -226,7 +227,7 @@ describe('save store', () => {
       const tending = { mode: 'tending', since: 8_000, trusted: 0, provisional: none };
       expect(createSaveStore(fakeStorage({ [KEY]: v4(tending) })).load()).toEqual({
         ...kept,
-        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0) }, paused: false },
+        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planet: null }, paused: false },
       });
     });
 
@@ -240,7 +241,7 @@ describe('save store', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v4(flowing) })).load()!;
       expect(loaded).toEqual({
         ...kept,
-        session: { mode: 'tending', since: 9_500, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0) }, paused: false },
+        session: { mode: 'tending', since: 9_500, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planet: null }, paused: false },
       });
       // Time passing after the load credits nothing: the session is over.
       expect(advanceTo(loaded, 3_600_000)).toEqual({ ...loaded, clock: 3_600_000 });
@@ -295,7 +296,7 @@ describe('save store', () => {
         habits: [{ id: 'h1', name: 'Writing', planet: 'Sun' }],
         habitCount: 1,
         lastHabit: 'h1',
-        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0) }, paused: false },
+        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planet: null }, paused: false },
         history: [],
         banked: null,
         report: null,
@@ -305,21 +306,60 @@ describe('save store', () => {
     it('caught mid-flow keeps flowing, counting the honey made from the load on', () => {
       const flowing = { mode: 'flow', since: 1_000, habit: 'h1', minutes: 25, trusted: 600, provisional: none };
       const loaded = createSaveStore(fakeStorage({ [KEY]: v5(flowing) })).load()!;
-      expect(loaded.session).toEqual({ ...flowing, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0) }, paused: false });
+      expect(loaded.session).toEqual({ ...flowing, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planet: 'Sun' }, paused: false });
     });
   });
 
   it('loads a version-6 save as not paused, mid-flow included', () => {
     const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(played));
     delete blob.state.session.paused;
+    delete blob.state.planetTime;
     const loaded = createSaveStore(fakeStorage({ [KEY]: JSON.stringify({ ...blob, version: 6 }) })).load();
-    expect(loaded).toEqual(played);
+    // Planet time starts at zero (v8); provisional time is held for the session habit's planet.
+    const provisional = { ...played.session.provisional, planet: 'Moon' };
+    expect(loaded).toEqual({ ...played, planetTime: {}, session: { ...played.session, provisional } });
   });
 
-  it('loads a version-7 save with no breather running', () => {
+  describe('a version-7 save', () => {
+    const none = { awaySeconds: 0, held: { $num: [0, 0, 0] }, tide: { $num: [0, 0, 0] } };
+    const v7 = JSON.stringify({
+      version: 7,
+      revision: 8,
+      savedAt: 9_500,
+      state: {
+        honey: { $num: [1, 0, 5000] },
+        tide: { $num: [1, 0, 40] },
+        hive: JSON.parse(JSON.stringify(initialState().hive)),
+        session: { mode: 'flow', since: 1_000, habit: 'h2', minutes: 25, trusted: 600, made: { $num: [0, 0, 0] }, provisional: { ...none, awaySeconds: 30 }, paused: false },
+        credited: 3600,
+        visible: false,
+        honesty: { ...none, awaySeconds: 120 },
+        clock: 9_000,
+        habits: [
+          { id: 'h1', name: 'Writing', planet: 'Sun' },
+          { id: 'h2', name: 'Reading', planet: 'Moon' },
+        ],
+        habitCount: 2,
+        lastHabit: 'h2',
+        report: null,
+        history: [],
+        banked: null,
+      },
+    });
+
+    it('loads with zero planet time, its provisional time held for its session habit’s planet', () => {
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v7 })).load()!;
+      expect(loaded.planetTime).toEqual({});
+      expect(loaded.session.provisional).toEqual({ awaySeconds: 30, held: D(0), tide: D(0), planet: 'Moon' });
+      // A report already owed cannot tell which planet it was earned on.
+      expect(loaded.honesty).toEqual({ awaySeconds: 120, held: D(0), tide: D(0), planet: null });
+    });
+  });
+
+  it('loads a version-8 save with no breather running', () => {
     const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(played));
     delete blob.state.breather;
-    const loaded = createSaveStore(fakeStorage({ [KEY]: JSON.stringify({ ...blob, version: 7 }) })).load();
+    const loaded = createSaveStore(fakeStorage({ [KEY]: JSON.stringify({ ...blob, version: 8 }) })).load();
     expect(loaded).toEqual(played);
   });
 
@@ -342,7 +382,7 @@ describe('save store', () => {
     store.save(played);
     store.save(played);
     const blob = JSON.parse(storage.data.get(KEY)!);
-    expect(blob).toMatchObject({ version: 8, revision: 2, savedAt: 42 });
+    expect(blob).toMatchObject({ version: 9, revision: 2, savedAt: 42 });
     expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
   });
 
