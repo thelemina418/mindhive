@@ -32,6 +32,14 @@ export function move(hive: Hive, from: Hex, to: Hex): Hive {
   return { ...hive, contents: { ...rest, [keyOf(to)]: content } };
 }
 
+/** Exchanges the contents of two different occupied cells; the allowance is untouched. */
+export function swap(hive: Hive, a: Hex, b: Hex): Hive {
+  const [ka, kb] = [keyOf(a), keyOf(b)];
+  const [ca, cb] = [hive.contents[ka], hive.contents[kb]];
+  if (!ca || !cb || ka === kb) return hive;
+  return { ...hive, contents: { ...hive.contents, [ka]: cb, [kb]: ca } };
+}
+
 /** Takes the glyph off `cell`; it goes back to the allowance. */
 export function remove(hive: Hive, cell: Hex): Hive {
   if (!hive.contents[keyOf(cell)]) return hive;

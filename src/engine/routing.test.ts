@@ -168,6 +168,29 @@ describe('placing glyphs', () => {
     expect(apply(s, action)).toBe(s);
   });
 
+  it('swaps the glyphs on two cells, keeping the allowance', () => {
+    const s = run(initialState(), place('Sol', A), place('Luna', B), { type: 'swap', a: A, b: B, at: 0 });
+    expect(contents(s)).toEqual({
+      '1,0': { kind: 'glyph', planet: 'Moon', variety: 'Luna' },
+      '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' },
+    });
+    // The swap reroutes: Sol on B behind Luna on A is the first puzzle's layout.
+    expect(eq(hiveRates(s).honey, 1.4)).toBe(true);
+  });
+
+  it.each<[string, GameState, Action]>([
+    ['with an empty cell', run(initialState(), place('Sol', A)), { type: 'swap', a: A, b: B, at: 0 }],
+    ['with itself', run(initialState(), place('Sol', A)), { type: 'swap', a: A, b: A, at: 0 }],
+    ['with the Heart', run(initialState(), place('Sol', A)), { type: 'swap', a: A, b: { q: 0, r: 0 }, at: 0 }],
+    [
+      'during flow',
+      run(initialState(), place('Sol', A), place('Luna', B), { type: 'beginFlow', at: 0 }),
+      { type: 'swap', a: A, b: B, at: 0 },
+    ],
+  ])('refuses a swap %s', (_, s, action) => {
+    expect(apply(s, action)).toBe(s);
+  });
+
   it('removes a glyph, returning it to the allowance', () => {
     const s = run(initialState(), place('Sol', A), { type: 'remove', cell: A, at: 0 });
     expect(contents(s)).toEqual({});

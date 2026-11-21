@@ -236,6 +236,28 @@ describe('App', () => {
       expect(sent).toEqual([{ type: 'remove', cell: { q: 1, r: 0 }, at: 1234 }]);
     });
 
+    it('swaps a picked-up glyph with the glyph on the cell clicked, dispatching swap', () => {
+      const picked = signal<Picked | null>(null);
+      const sent: Action[] = [];
+      const s = apply(withSolOnA(), { type: 'place', variety: 'Luna', cell: { q: 2, r: 0 }, at: 0 });
+      const before = ui(s, picked);
+      before.click(before.cell('1,0'));
+      const after = ui(s, picked, sent);
+      expect(after.available()).toEqual(['2,0']);
+      after.click(after.cell('2,0'));
+      expect(sent).toEqual([{ type: 'swap', a: { q: 1, r: 0 }, b: { q: 2, r: 0 }, at: 1234 }]);
+      expect(picked.value).toBeNull();
+    });
+
+    it('shows the allowance as where a glyph picked up from the hive can go back', () => {
+      const picked = signal<Picked | null>(null);
+      const tray = (v: ReturnType<typeof ui>) => findAll(v.tree, (n) => n.type === 'ul' && String(n.props.class).includes('allowance'))[0]!;
+      const before = ui(withSolOnA(), picked);
+      expect(tray(before).props['data-return']).toBe(false);
+      before.click(before.cell('1,0'));
+      expect(tray(ui(withSolOnA(), picked)).props['data-return']).toBe(true);
+    });
+
     it('does not pick from an allowance that is all placed', () => {
       const picked = signal<Picked | null>(null);
       const s = withSolOnA();
@@ -376,6 +398,19 @@ describe('App', () => {
     it('drags a glyph from one cell to another, dispatching move stamped with the time', () => {
       const { sent } = dragFrom(withSolOnA(), (v) => v.cell('1,0'), (v) => v.cell('2,0'));
       expect(sent).toEqual([{ type: 'move', from: { q: 1, r: 0 }, to: { q: 2, r: 0 }, at: 1234 }]);
+    });
+
+    it('drags a glyph onto another glyph, swapping them', () => {
+      const both = apply(withSolOnA(), { type: 'place', variety: 'Luna', cell: { q: 2, r: 0 }, at: 0 });
+      const { sent, during } = dragFrom(both, (v) => v.cell('1,0'), (v) => v.cell('2,0'));
+      expect(during).toEqual(['2,0']);
+      expect(sent).toEqual([{ type: 'swap', a: { q: 1, r: 0 }, b: { q: 2, r: 0 }, at: 1234 }]);
+    });
+
+    it('drags a glyph from the hive back to the allowance, dispatching remove', () => {
+      const { sent, drag } = dragFrom(withSolOnA(), (v) => v.cell('1,0'), (v) => v.row('☽ Luna'));
+      expect(sent).toEqual([{ type: 'remove', cell: { q: 1, r: 0 }, at: 1234 }]);
+      expect(drag.value).toBeNull();
     });
 
     it('shows the cells the dragged glyph can go to while dragging', () => {

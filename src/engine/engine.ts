@@ -1,6 +1,6 @@
 import { add, mul, ZERO, type Num } from './num';
 import { openingHive, type Hex, type Hive, type Variety } from './hive';
-import { move, place, remove } from './placement';
+import { move, place, remove, swap } from './placement';
 import { TUNING } from './catalogue';
 import { hiveRates } from './routing';
 
@@ -97,6 +97,7 @@ export type Action =
   | { readonly type: 'answerHonesty'; readonly working: boolean; readonly at: number }
   | { readonly type: 'place'; readonly variety: Variety; readonly cell: Hex; readonly at: number }
   | { readonly type: 'move'; readonly from: Hex; readonly to: Hex; readonly at: number }
+  | { readonly type: 'swap'; readonly a: Hex; readonly b: Hex; readonly at: number }
   | { readonly type: 'remove'; readonly cell: Hex; readonly at: number };
 
 export function initialState(): GameState {
@@ -144,6 +145,8 @@ export function apply(state: GameState, action: Action): GameState {
       return layout(state, (h) => place(h, action.variety, action.cell));
     case 'move':
       return layout(state, (h) => move(h, action.from, action.to));
+    case 'swap':
+      return layout(state, (h) => swap(h, action.a, action.b));
     case 'remove':
       return layout(state, (h) => remove(h, action.cell));
   }

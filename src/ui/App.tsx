@@ -29,12 +29,22 @@ export function App({ state, dispatch, now, picked, drag, inspected }: AppProps)
   // A glyph being dragged is shown as picked up, with the cells it can go to.
   const shown = tending ? (drag.value ?? held) : null;
 
-  /** Sends `place` for a glyph from the allowance, or `move` for one from a cell, stamped with the time. */
+  /** Whether `glyph` can go to `cell`: a free cell, or another glyph to swap with when it comes from the hive. */
+  const canGo = (glyph: Picked, cell: Hex) =>
+    isFree(s.hive, cell) ||
+    (glyph.from === 'cell' && keyOf(glyph.cell) !== keyOf(cell) && s.hive.contents[keyOf(cell)]?.kind === 'glyph');
+
+  /**
+   * Sends `place` for a glyph from the allowance, `move` for one from a cell to
+   * a free cell, or `swap` for one dropped on another glyph, stamped with the time.
+   */
   const placeOrMove = (glyph: Picked, cell: Hex) =>
     dispatch(
       glyph.from === 'allowance'
         ? { type: 'place', variety: glyph.variety, cell, at: now() }
-        : { type: 'move', from: glyph.cell, to: cell, at: now() },
+        : isFree(s.hive, cell)
+          ? { type: 'move', from: glyph.cell, to: cell, at: now() }
+          : { type: 'swap', a: glyph.cell, b: cell, at: now() },
     );
 
   const onCell = (cell: Hex) => {
@@ -42,12 +52,18 @@ export function App({ state, dispatch, now, picked, drag, inspected }: AppProps)
     inspected.value = cell;
     if (!tending) return;
     const glyph = s.hive.contents[keyOf(cell)];
+    if (glyph?.kind === 'glyph' && held?.from === 'cell' && canGo(held, cell)) {
+      // A glyph picked up from the hive, clicked onto another glyph: they swap.
+      placeOrMove(held, cell);
+      picked.value = null;
+      return;
+    }
     if (glyph?.kind === 'glyph') {
       const same = held?.from === 'cell' && keyOf(held.cell) === keyOf(cell);
       picked.value = same ? null : { from: 'cell', cell };
       return;
     }
-    if (held && isFree(s.hive, cell)) {
+    if (held && canGo(held, cell)) {
       placeOrMove(held, cell);
     }
     picked.value = null;
@@ -76,10 +92,18 @@ export function App({ state, dispatch, now, picked, drag, inspected }: AppProps)
   /** Releasing a drag over `cell` places or moves the glyph there, if the cell is free. */
   const onDrop = (cell: Hex) => {
     const source = tending ? drag.value : null;
-    if (!source || !isFree(s.hive, cell)) return;
+    if (!source || !canGo(source, cell)) return;
     placeOrMove(source, cell);
     picked.value = null;
     inspected.value = cell;
+  };
+
+  /** Releasing a drag from the hive over the allowance takes the glyph off, back into it. */
+  const onReturn = () => {
+    const source = tending ? drag.value : null;
+    if (source?.from !== 'cell') return;
+    dispatch({ type: 'remove', cell: source.cell, at: now() });
+    picked.value = null;
   };
 
   /** A click handler that sends `type` stamped with the time. */
@@ -96,7 +120,7 @@ export function App({ state, dispatch, now, picked, drag, inspected }: AppProps)
         hive={s.hive}
         picked={shown?.from === 'cell' ? shown.cell : null}
         inspected={inspected.value}
-        available={(c) => shown !== null && isFree(s.hive, c)}
+        available={(c) => shown !== null && canGo(shown, c)}
         onCell={onCell}
         onDragStart={(cell) => onDragStart({ from: 'cell', cell })}
         onDrop={onDrop}
@@ -109,6 +133,8 @@ export function App({ state, dispatch, now, picked, drag, inspected }: AppProps)
         picked={shown?.from === 'allowance' ? shown.variety : null}
         onPick={onPick}
         onDragStart={(variety) => onDragStart({ from: 'allowance', variety })}
+        returning={shown?.from === 'cell'}
+        onReturn={onReturn}
       />
       {s.honesty ? (
         <p class="honesty">

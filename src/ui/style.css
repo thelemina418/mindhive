@@ -173,6 +173,11 @@ body {
   user-select: none;
 }
 
+/* A glyph from the hive is held: the allowance is available to take it back. */
+.allowance.returning button {
+  border-color: var(--gold);
+}
+
 /* A glyph picked up from the allowance: pressed in. */
 .allowance button.picked {
   border-color: var(--gold);
