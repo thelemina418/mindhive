@@ -152,6 +152,12 @@ export interface Hive {
  */
 export const OPENING_DIRECTION: Hex = DIRECTIONS[0]!;
 
+/**
+ * The opening allowance of each planet, before any planet level: ☉ 1 and ☽ 1.
+ * A planet's allowance is this plus one per level (`planetAllowance`).
+ */
+export const OPENING_ALLOWANCE: Readonly<Partial<Record<Planet, number>>> = { Sun: 1, Moon: 1 };
+
 /** Nigredo's max hive radius (progression-map.md). */
 const NIGREDO_RADIUS = 2;
 
@@ -176,5 +182,5 @@ export function openingHive(): Hive {
             ? { kind: 'sealed', sanctum: null }
             : { kind: 'unmapped' };
   }
-  return { cells, contents: {}, maxRadius: NIGREDO_RADIUS, allowance: { planets: { Sun: 1, Moon: 1 }, sigils: {} } };
+  return { cells, contents: {}, maxRadius: NIGREDO_RADIUS, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} } };
 }

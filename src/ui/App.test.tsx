@@ -235,6 +235,26 @@ describe('App', () => {
     expect(sent).toEqual([{ type: 'endFlow', at: 99 }]);
   });
 
+  describe('the level bar', () => {
+    const html = (state: GameState) =>
+      render(<App state={signal(state)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
+    const sunAt = (hours: number) => ({ ...startFlow(initialState(), 0), planetTime: { Sun: hours * 3600 } });
+
+    it('shows the session habit’s planet level in flow, with the hours toward the next', () => {
+      expect(html(sunAt(1.1))).toContain('☉ Sun · Lv 1 ▕█████░░░░▏ 1.1h / 1.5h');
+    });
+
+    it('moves with live numbers as flow is credited', () => {
+      const later = advance(sunAt(1.1), 0.3 * 3600, 'flow');
+      expect(html(later)).toContain('☉ Sun · Lv 1 ▕████████░▏ 1.4h / 1.5h');
+      expect(html(advance(later, 0.1 * 3600, 'flow'))).toContain('☉ Sun · Lv 2 ▕░░░░░░░░░▏ 1.5h / 3.0h');
+    });
+
+    it('is not shown while tending', () => {
+      expect(html({ ...initialState(), planetTime: { Sun: 4000 } })).not.toContain('Lv');
+    });
+  });
+
   describe('the opening hive', () => {
     const html = () => render(<App state={signal(initialState())} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
     const count = (state: string) => html().match(new RegExp(`data-state="${state}"`, 'g'))?.length ?? 0;

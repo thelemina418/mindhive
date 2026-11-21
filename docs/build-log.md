@@ -162,3 +162,15 @@ FLAG: 14.2h with no new milestone (First flow session (placeholder) 0.8h → end
 **Swap and return to the allowance (playtest).** Two gaps from playing the build:
 - **Swapping.** A new engine action `swap` (`a`, `b`, stamped with `at`) exchanges the glyphs on two different occupied cells, only while tending; the allowance is untouched. `move` still refuses an occupied cell, as the spec says, so swap is its own action rather than a looser `move`. In the UI a glyph from the hive can go to a free cell (`move`) or onto another glyph (`swap`), by drag or by click-to-pick; both show as available while it is held. A glyph from the allowance dropped on an occupied cell is still refused (no replace).
 - **Back to the allowance.** Dropping a glyph dragged from the hive onto any allowance readout sends `remove`. While a glyph from the hive is picked up or dragged, the allowance readouts get a clear outline, the same "available" grammar as cells, so the way back is visible. Clicking a readout with a hive glyph picked up still removes it, as before.
+
+## 03: Cadence
+
+**Built (#26, planet levels)**: `GameState` gains `planetTime`, credited flow seconds per planet. Visible flow credits the session habit's planet as it elapses; hidden flow's `Away` record carries the `planet` it was earned on, so time confirmed as Working credits that planet even if the habit was re-attuned before the answer, and Not working credits nothing. A pure `planetLevel(seconds)` and `levelThreshold(level)` (`src/engine/levels.ts`) read `TUNING.planetLevels` (`[0.5, 1.5, 3, 5, 8, 12, 17]` hours). A planet's allowance is `planetAllowance`: its opening base (`OPENING_ALLOWANCE`, ☉ 1, ☽ 1) plus one per level; when crediting raises a level, `hive.allowance` is rewritten to it, which shows up in tending as an unplaced glyph. The flow screen shows `☉ Sun · Lv 2 ▕██████░░░▏ 1.1h / 1.5h` for the session habit's planet, from a pure `levelProgress(state, planet)`. Saves are version 6 (an older save migrates with zero `planetTime`).
+
+**Improvised**:
+- **Threshold extension rule**: beyond the table, each gap is one hour longer than the last: 17 → 23 → 30 → 38h… (gaps 6, 7, 8…).
+- **Breather time is no longer credited.** A breather is trusted production, not flow time, so it adds to neither `credited` nor `planetTime`. `credited` still only rises. The pace runner's cycle now credits 50 minutes, not 60.
+- **Milestone levels in Nigredo** (3, 7, 12) grant +1 allowance like every other level, read as the spec's "instead of a variety"; they do not grant an extra one. Their Grimoire entries come later.
+- **The level bar**: 9 cells filled by the share of the way from this level's threshold to the next; hours truncated to one decimal place so a level never reads reached early.
+- **Allowance is rewritten only when a level changes**, so the hive object (and its rates cache) is replaced only then.
+- **Migration**: a v5 session's provisional time is held for its habit's planet; a report already owed credits no planet. A report spanning two planets (re-attuned mid-flow while hidden) credits the first.

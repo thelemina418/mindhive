@@ -21,7 +21,7 @@ export interface SaveBlob {
 }
 
 export const SAVE_KEY = 'mindhive.save';
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 const NUM_TAG = '$num';
 
@@ -84,6 +84,27 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
         ? encode(freshSession('tending', savedAt))
         : { ...session, habit: null, minutes: null };
     return { ...blob, version: 5, state: { ...blob.state, session: migrated, habits: [], habitCount: 0, lastHabit: null } };
+  },
+  // v6: the state carries credited flow time per planet, and provisional time
+  // remembers the planet it would credit. A v5 save starts every planet at
+  // zero; its session's provisional time is held for the session habit's
+  // planet, and a report already owed credits no planet.
+  5: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 6 };
+    const { session, honesty, habits } = blob.state;
+    const planetOf = (habit: unknown) =>
+      (Array.isArray(habits) ? habits.find((h) => isPlain(h) && h.id === habit)?.planet : undefined) ?? null;
+    const held = (away: unknown, planet: unknown) => (isPlain(away) ? { ...away, planet } : away);
+    return {
+      ...blob,
+      version: 6,
+      state: {
+        ...blob.state,
+        planetTime: {},
+        session: isPlain(session) ? { ...session, provisional: held(session.provisional, planetOf(session.habit)) } : session,
+        honesty: held(honesty, null),
+      },
+    };
   },
 };
 
