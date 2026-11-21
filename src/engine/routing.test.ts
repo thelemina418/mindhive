@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { apply, hiveRates, initialState, keyOf, type Action, type GameState, type Hex } from './engine';
 import { eq } from './num';
+import { TUNING } from './catalogue';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -19,9 +20,9 @@ const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(ap
 const place = (variety: 'Sol' | 'Luna', cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });
 
 describe('hiveRates', () => {
-  it('makes 2 honey/s with Sol on A, next to the Heart', () => {
+  it('makes 1.6 honey/s with Sol on A, next to the Heart: 2 qi/s drained 20%', () => {
     const s = run(initialState(), place('Sol', A));
-    expect(eq(hiveRates(s).honey, 2)).toBe(true);
+    expect(eq(hiveRates(s).honey, 1.6)).toBe(true);
   });
 
   it('strands Sol on B while A is empty: no route and no honey', () => {
@@ -40,21 +41,23 @@ describe('hiveRates', () => {
     expect(route?.tints).toEqual([null, 'Water', 'Water']);
   });
 
-  it('with Sol on B and Luna on A, fixes 30% of the 2 qi/s into Tide: 1.4 honey/s and 0.6 Tide/s', () => {
+  it('with Sol on B (drained 10%) and Luna on A (drained 20%): 1.008 honey/s and 0.54 Tide/s', () => {
+    // Sol: 1 ×2 = 2, drained 10% → 1.8. Luna fixes 30% (0.54), passes 1.26, drained 20% → 1.008.
     const rates = hiveRates(run(initialState(), place('Sol', B), place('Luna', A)));
-    expect(eq(rates.honey, 1.4)).toBe(true);
-    expect(eq(rates.tide, 0.6)).toBe(true);
+    expect(eq(rates.honey, 1.008)).toBe(true);
+    expect(eq(rates.tide, 0.54)).toBe(true);
   });
 
-  it('with Sol on A and Luna on B, passes no qi through Luna: 2 honey/s and no Tide', () => {
+  it('with Sol on A and Luna on B, passes no qi through Luna: 1.6 honey/s and no Tide', () => {
     const rates = hiveRates(run(initialState(), place('Sol', A), place('Luna', B)));
-    expect(eq(rates.honey, 2)).toBe(true);
+    expect(eq(rates.honey, 1.6)).toBe(true);
     expect(eq(rates.tide, 0)).toBe(true);
+    expect(rates.byCell['2,0']).toBeUndefined();
   });
 
   it('multiplies qi passing through a second Sol, adding that Sol’s own emission', () => {
-    // Sol on B: 1 → ×2 at B → ×2 at A = 4; Sol on A: 1 → ×2 = 2.
-    expect(eq(hiveRates(run(opened(), place('Sol', B), place('Sol', A))).honey, 6)).toBe(true);
+    // Sol on B: 1 → ×2 → drained 10% = 1.8 → ×2 at A → drained 20% = 2.88; Sol on A: 1 → ×2 → drained 20% = 1.6.
+    expect(eq(hiveRates(run(opened(), place('Sol', B), place('Sol', A))).honey, 4.48)).toBe(true);
   });
 
   it('reports no Tide without Luna, and no diversion yet', () => {
@@ -74,7 +77,8 @@ describe('hiveRates', () => {
   describe('per cell', () => {
     it('reports the qi/s entering a glyph and the sources whose routes pass through it', () => {
       const { byCell } = hiveRates(run(initialState(), place('Sol', B), place('Luna', A)));
-      expect(eq(byCell['1,0']!.through, 2)).toBe(true);
+      // Sol on B makes 2 qi/s, drained 10% on leaving it.
+      expect(eq(byCell['1,0']!.through, 1.8)).toBe(true);
       expect(byCell['1,0']!.sources).toEqual([B]);
       // A source's own emission passes through it.
       expect(eq(byCell['2,0']!.through, 1)).toBe(true);
@@ -88,29 +92,65 @@ describe('hiveRates', () => {
     });
 
     it('sums the qi of every route through a cell', () => {
-      // Sol on B (1 → 2) passes through Sol on A, which adds its own 1: 3 enters A.
+      // Sol on B (1 → 2, drained to 1.8) passes through Sol on A, which adds its own 1: 2.8 enters A.
       const { byCell } = hiveRates(run(opened(), place('Sol', B), place('Sol', A)));
-      expect(eq(byCell['1,0']!.through, 3)).toBe(true);
+      expect(eq(byCell['1,0']!.through, 2.8)).toBe(true);
       expect(byCell['1,0']!.sources).toEqual([B, A]);
     });
 
     it('reports each glyph’s own contribution: the Tide/s it fixes', () => {
-      // Sol on B → Luna on A: 2 qi/s enters Luna, which fixes 30% of it in flow.
+      // Sol on B → Luna on A: 1.8 qi/s enters Luna, which fixes 30% of it in flow.
       const s = run(initialState(), place('Sol', B), place('Luna', A));
       const flow = hiveRates(s).byCell;
-      expect(eq(flow['1,0']!.fixed, 0.6)).toBe(true);
+      expect(eq(flow['1,0']!.fixed, 0.54)).toBe(true);
       expect(eq(flow['2,0']!.fixed, 0)).toBe(true);
       // In a breather Luna fixes nothing.
       expect(eq(hiveRates(s, 'breather').byCell['1,0']!.fixed, 0)).toBe(true);
     });
 
     it('reports the honey/s each source makes at the Heart, zero when stranded', () => {
-      expect(eq(hiveRates(run(initialState(), place('Sol', B), place('Luna', A))).bySource['2,0']!, 1.4)).toBe(true);
+      expect(eq(hiveRates(run(initialState(), place('Sol', B), place('Luna', A))).bySource['2,0']!, 1.008)).toBe(true);
       expect(eq(hiveRates(run(initialState(), place('Sol', B))).bySource['2,0']!, 0)).toBe(true);
     });
   });
 
-  it('is computed once per layout, not per tick', () => {
+  describe('drain', () => {
+    it('reports each glyph’s drain: 5% per sealed neighbour, unmapped cells not counted', () => {
+      // A borders four sealed cells; B borders two, its other three neighbours unmapped.
+      const { byCell } = hiveRates(run(initialState(), place('Sol', B), place('Luna', A)));
+      expect(byCell['1,0']!.drain).toBeCloseTo(0.2);
+      expect(byCell['2,0']!.drain).toBeCloseTo(0.1);
+    });
+
+    it('does not count a neighbour that is open', () => {
+      // Opening the cell NE of A leaves A three sealed neighbours: 2 qi/s drained 15%.
+      const rates = hiveRates(run(opened({ q: 1, r: -1 }), place('Sol', A)));
+      expect(rates.byCell['1,0']!.drain).toBeCloseTo(0.15);
+      expect(eq(rates.honey, 1.7)).toBe(true);
+    });
+
+    it('is capped at 100%', () => {
+      const tuning = TUNING as { drainPerQliphah: number };
+      const was = tuning.drainPerQliphah;
+      tuning.drainPerQliphah = 0.5;
+      try {
+        const rates = hiveRates(run(initialState(), place('Sol', A)));
+        expect(rates.byCell['1,0']!.drain).toBe(1);
+        expect(eq(rates.honey, 0)).toBe(true);
+      } finally {
+        tuning.drainPerQliphah = was;
+      }
+    });
+
+    it('drains breather rates the same way, Luna fixing nothing', () => {
+      // 2 qi/s drained 10% at Sol on B, then 20% at Luna on A: 1.44 honey/s.
+      const rates = hiveRates(run(initialState(), place('Sol', B), place('Luna', A)), 'breather');
+      expect(rates.honey.toNumber()).toBeCloseTo(1.44);
+      expect(eq(rates.tide, 0)).toBe(true);
+    });
+  });
+
+    it('is computed once per layout, not per tick', () => {
     const s = run(initialState(), place('Sol', A));
     const later: GameState = { ...s, credited: 99, clock: 5 };
     expect(hiveRates(later)).toBe(hiveRates(s));
@@ -175,7 +215,7 @@ describe('placing glyphs', () => {
       '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' },
     });
     // The swap reroutes: Sol on B behind Luna on A is the first puzzle's layout.
-    expect(eq(hiveRates(s).honey, 1.4)).toBe(true);
+    expect(eq(hiveRates(s).honey, 1.008)).toBe(true);
   });
 
   it.each<[string, GameState, Action]>([

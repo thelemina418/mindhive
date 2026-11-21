@@ -296,6 +296,19 @@ Both flags are expected until conquest (spec 04) and the zodiac (spec 05) add mi
 
 ## 04: Conquest
 
+**Built (#36, Drain)**: in the router's walk along each route, after a glyph applies its principle and its tint, the qi leaving it loses its drain: `min(1, TUNING.drainPerQliphah × k)` (`drainPerQliphah: 0.05`), where `k` counts the sealed cells within the arc's radius bordering that glyph. Unmapped cells, open cells, the Heart and Conduits are never counted or drained. Nun's decayed qi meets the same glyphs and is drained like any other qi. Salt fixes its Tide before the drain, so Luna's Tide is fixed from the qi entering it. `CellFlow` gains `drain` (the share; 0 for a Conduit). **Drain** is in `GLOSSARY.md`.
+
+**Spec 02's numbers are rebased for drain**, not deleted. On the opening hive A borders four qliphoth (drain 20%) and B borders two (10%; its other three neighbours are unmapped):
+- Sol on B and Luna on A: 1.008 honey/s and 0.54 Tide/s in flow (was 1.4 and 0.6); 1.44 honey/s in a breather, 2.88/s at ×2 (was 2 and 4).
+- Sol on A (with or without Luna on B): 1.6 honey/s (was 2). Luna on B still reports no qi through it.
+- Everything built on those numbers moved with them: the engine, trust-accounting, session-end, countdown and breather tests; the host, cadence, loop, placement and Inspector UI tests; the paths and varieties tests; and the pace runner's per-cycle total, now 3024 + 1728 + 2430 honey (was 4200 + 2400 + 2700). The same properties hold. The pace report earlier in this log predates drain.
+
+**Improvised**:
+- **The drain sits on the route line**: `On route from Sol · 1.8 qi/s through · Drain 20%`, only while it is non-zero and qi passes through. A separate line would leave a Luna on a route six lines once diversion's line lands, past the Inspector's five.
+- **"Within the arc's radius"** is `ring ≤ hive.maxRadius`; a sanctum is a sealed cell and counts like any qliphah.
+- **The 100% cap** cannot be reached at 5% with six neighbours; the test raises `drainPerQliphah` to show it.
+- Seams tested: `hiveRates` (rates, `byCell.drain`, flow and breather), `inspect`, and the copy collector.
+
 ### #35 Generated first hive
 
 **Improvised**:

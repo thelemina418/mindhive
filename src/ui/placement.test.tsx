@@ -330,7 +330,7 @@ describe('App', () => {
       expect(ui(flowing, inspected).lines()).toEqual([
         '☽ Luna · Salt · tints 🜄',
         'Fixes 30% of passing qi into Tide',
-        'On route from Sol · 2.0 qi/s through',
+        'On route from Sol · 1.8 qi/s through · Drain 20%',
         'Tide  0  · releases in next breather',
       ]);
     });
@@ -338,7 +338,7 @@ describe('App', () => {
     it('updates its numbers as the state advances during flow', () => {
       const inspected = signal<Hex | null>(A);
       const flowing = startFlow(puzzle(), 0);
-      expect(ui(advance(flowing, 100, 'flow'), inspected).lines()[3]).toBe('Tide  60  · releases in next breather');
+      expect(ui(advance(flowing, 100, 'flow'), inspected).lines()[3]).toBe('Tide  54  · releases in next breather');
     });
 
     it('inspects a glyph clicked while tending and picks it up, as before', () => {

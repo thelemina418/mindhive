@@ -45,6 +45,19 @@ export interface CellFlow {
   readonly sources: readonly Hex[];
   /** The glyph's own contribution: the Tide/s it fixes (Luna in flow), else 0. */
   readonly fixed: Num;
+  /** The share of the qi leaving the cell that the qliphoth beside it drain; 0 for a Conduit or the Heart. */
+  readonly drain: number;
+}
+
+/**
+ * A glyph's drain: `drainPerQliphah` for each sealed cell within the arc's
+ * radius bordering it, capped at 1. Unmapped cells do not count.
+ */
+function drainAt(hive: Hive, cell: Hex): number {
+  const sealed = neighbours(cell).filter(
+    (n) => ring(n) <= hive.maxRadius && hive.cells[keyOf(n)]?.kind === 'sealed',
+  ).length;
+  return Math.min(1, TUNING.drainPerQliphah * sealed);
 }
 
 /**
@@ -74,16 +87,16 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
 }
 
 /**
- * Walks a route from source to Heart, each glyph applying its principle once.
- * `passing` is told, for each occupied cell, the qi/s entering it and the
- * Tide/s its glyph fixes.
+ * Walks a route from source to Heart, each glyph applying its principle once,
+ * then its tint, then losing its drain. `passing` is told, for each occupied
+ * cell, the qi/s entering it, the Tide/s its glyph fixes and its drain.
  */
 function flowAlong(
   hive: Hive,
   cells: readonly Hex[],
   emitted: Num,
   fixing: boolean,
-  passing: (cell: CellKey, entering: Num, fixed: Num) => void,
+  passing: (cell: CellKey, entering: Num, fixed: Num, drain: number) => void,
 ) {
   let qi: Qi = { rate: emitted, tint: null, fixed: ZERO };
   const tints: (Element | null)[] = [];
@@ -91,12 +104,15 @@ function flowAlong(
     const content = hive.contents[keyOf(c)];
     const entering = qi.rate;
     const before = qi.fixed;
+    let drain = 0;
     if (content?.kind === 'glyph') {
       const info = CATALOGUE[content.variety];
       qi = info.step(qi, fixing);
       if (info.tint) qi = { ...qi, tint: info.tint };
+      drain = drainAt(hive, c);
+      if (drain > 0) qi = { ...qi, rate: mul(qi.rate, 1 - drain) };
     }
-    if (content) passing(keyOf(c), entering, sub(qi.fixed, before));
+    if (content) passing(keyOf(c), entering, sub(qi.fixed, before), drain);
     tints.push(qi.tint);
   }
   return { qi, tints };
@@ -113,12 +129,12 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
   const ayinBoost = 1 + TUNING.paths.Ayin * strengthOf('Ayin');
   let honey = ZERO;
   let tide = ZERO;
-  const byCell: Record<CellKey, { through: Num; sources: Hex[]; fixed: Num }> = {};
+  const byCell: Record<CellKey, { through: Num; sources: Hex[]; fixed: Num; drain: number }> = {};
   const bySource: Record<CellKey, Num> = {};
   /** Runs `source`'s `emitted` qi/s along `cells` to the Heart, banking its honey and Tide. */
   const arrive = (source: Hex, cells: readonly Hex[], emitted: Num) => {
-    const passing = (k: CellKey, entering: Num, fixed: Num) => {
-      const at = (byCell[k] ??= { through: ZERO, sources: [], fixed: ZERO });
+    const passing = (k: CellKey, entering: Num, fixed: Num, drain: number) => {
+      const at = (byCell[k] ??= { through: ZERO, sources: [], fixed: ZERO, drain });
       at.through = add(at.through, entering);
       at.fixed = add(at.fixed, fixed);
       if (!at.sources.some((s) => keyOf(s) === keyOf(source))) at.sources.push(source);

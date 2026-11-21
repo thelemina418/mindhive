@@ -16,7 +16,7 @@ describe('inspect', () => {
     expect(readout(A, s)).toEqual([
       '☽ Luna · Salt · tints 🜄',
       'Fixes 30% of passing qi into Tide',
-      'On route from Sol · 2.0 qi/s through',
+      'On route from Sol · 1.8 qi/s through · Drain 20%',
       'Tide  1 840  · releases in next breather',
     ]);
   });
@@ -31,8 +31,8 @@ describe('inspect', () => {
     expect(readout(B, s)).toEqual([
       '☉ Sol · Sulphur · source',
       'Emits raw qi and multiplies passing qi ×2',
-      'On route to Heart · 1.0 qi/s through',
-      'Honey · 1.4/s from this source',
+      'On route to Heart · 1.0 qi/s through · Drain 10%',
+      'Honey · 1.0/s from this source',
     ]);
   });
 
@@ -43,10 +43,29 @@ describe('inspect', () => {
       place('Sol', B),
       place('Sol', A),
     );
-    expect(readout(A, s)[2]).toBe('On route from Sol · 3.0 qi/s through');
+    expect(readout(A, s)[2]).toBe('On route from Sol · 2.8 qi/s through · Drain 20%');
   });
 
-  it('marks a stranded source Stranded, with no honey line', () => {
+  describe('drain', () => {
+    it('shows a drained glyph’s drain on its route line', () => {
+      const s = run(initialState(), place('Sol', B), place('Luna', A));
+      expect(readout(A, s)[2]).toBe('On route from Sol · 1.8 qi/s through · Drain 20%');
+      expect(readout(B, s)[2]).toBe('On route to Heart · 1.0 qi/s through · Drain 10%');
+    });
+
+    it('shows no drain for an undrained cell', () => {
+      // A Conduit is never drained, though four qliphoth border A.
+      const s = run(initialState(), place('Sol', B));
+      const conduit: GameState = {
+        ...s,
+        hive: { ...s.hive, contents: { ...s.hive.contents, '1,0': { kind: 'sigil', sigil: 'Conduit' } }, allowance: { ...s.hive.allowance, sigils: { Conduit: 1 } } },
+      };
+      expect(readout(A, conduit)[2]).toBe('On route from Sol · 1.8 qi/s through');
+      expect(readout(A, conduit).join(' ')).not.toMatch(/Drain/);
+    });
+  });
+
+    it('marks a stranded source Stranded, with no honey line', () => {
     const s = run(initialState(), place('Sol', B));
     expect(readout(B, s).slice(2)).toEqual(['Stranded']);
   });
@@ -80,7 +99,7 @@ describe('inspect', () => {
     };
 
     it('shows the Heart with the honey store and honey/s', () => {
-      expect(readout({ q: 0, r: 0 }, puzzle())).toEqual(['Heart', 'Honey  12\u2009480  · 1.4/s']);
+      expect(readout({ q: 0, r: 0 }, puzzle())).toEqual(['Heart', 'Honey  12\u2009480  · 1.0/s']);
     });
 
     it('shows an empty open cell as empty', () => {
@@ -146,8 +165,8 @@ describe('inspect', () => {
     let s = startFlow(run(initialState(), place('Sol', B), place('Luna', A)), 0);
     const before = readout(A, s);
     s = advance(s, 100, 'flow');
-    expect(readout(A, s)[3]).toBe('Tide  60  · releases in next breather');
+    expect(readout(A, s)[3]).toBe('Tide  54  · releases in next breather');
     expect(readout(A, s)).not.toEqual(before);
-    expect(readout({ q: 0, r: 0 }, s)[1]).toBe('Honey  140  · 1.4/s');
+    expect(readout({ q: 0, r: 0 }, s)[1]).toBe('Honey  100  · 1.0/s');
   });
 });

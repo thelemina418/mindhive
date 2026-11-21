@@ -19,6 +19,11 @@ export const TUNING = {
    * none is banked under minCredited seconds credited.
    */
   banking: { share: 1 / 5, minSeconds: 5 * 60, maxSeconds: 15 * 60, minCredited: 10 * 60 },
+  /**
+   * Drain (spec 04): the share of the qi leaving a glyph that each sealed cell
+   * bordering it takes, capped at all of it.
+   */
+  drainPerQliphah: 0.05,
   /** Luna's Salt: the share of passing qi fixed into Tide during flow. */
   salt: 0.3,
   /**

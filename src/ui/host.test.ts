@@ -4,7 +4,7 @@ import { apply, initialState } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 
 /** A Writing · ☉ habit, h1. */
-/** The opening hive with Sol on A, next to the Heart: 2 honey/s. */
+/** The opening hive with Sol on A, next to the Heart: 2 qi/s drained 20%, 1.6 honey/s. */
 const writing = () => apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
 const hived = () => apply(writing(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
 
@@ -14,7 +14,7 @@ describe('host', () => {
     host.dispatch({ type: 'beginFlow', habit: 'h1', minutes: 25, at: 0 });
     host.frame(16);
     host.frame(10_016); // a long stall: ten seconds in one frame
-    expect(fmt(host.state.value.honey)).toBe('20');
+    expect(fmt(host.state.value.honey)).toBe('16');
   });
 
   it('keeps honey frozen while tending', () => {
@@ -23,7 +23,7 @@ describe('host', () => {
     host.frame(4_000);
     host.dispatch({ type: 'endFlow', at: 5_000 });
     host.frame(60_000);
-    expect(fmt(host.state.value.honey)).toBe('10');
+    expect(fmt(host.state.value.honey)).toBe('8');
   });
 
   it('holds back the time between hide and show as provisional, with no frames in between', () => {
@@ -43,7 +43,7 @@ describe('host', () => {
     host.frame(30_000);
     host.dispatch({ type: 'beginFlow', habit: 'h1', minutes: 25, at: 30_000 });
     host.frame(32_000);
-    expect(fmt(host.state.value.honey)).toBe('4');
+    expect(host.state.value.honey.toNumber()).toBeCloseTo(3.2);
   });
 
   it('replaces the whole state, as an import does, and keeps the clock', () => {
@@ -52,7 +52,7 @@ describe('host', () => {
     const imported = apply({ ...hived(), honey: D(7), clock: 1 }, { type: 'beginFlow', habit: 'h1', minutes: 25, at: 5_000 });
     host.replace(imported);
     host.frame(8_000);
-    expect(fmt(host.state.value.honey)).toBe('13');
+    expect(host.state.value.honey.toNumber()).toBeCloseTo(7 + 4.8);
   });
 
   describe('an import never lowers credited time', () => {
