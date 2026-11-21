@@ -4,7 +4,7 @@ import { signal } from '@preact/signals';
 import { App } from './App';
 import { inspect } from './Inspector';
 import { findAll } from './vnode.test-helper';
-import { apply, hiveRates, initialState, type Action, type GameState, type Hex } from '../engine/engine';
+import { advance, apply, hiveRates, initialState, type Action, type GameState, type Hex } from '../engine/engine';
 import { startFlow } from '../engine/flow.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
@@ -107,5 +107,27 @@ describe('the target on the hive', () => {
   it('draws no inset or bar on a qliphah that is not the target', () => {
     const cell = cellHtml(run(initialState(), target(BESIDE_A)), '0,1');
     expect(cell).not.toMatch(/class="inset"|class="bar"/);
+  });
+});
+
+describe('conquest progress', () => {
+  const html = (s: GameState) =>
+    render(<App state={signal(s)} dispatch={() => {}} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
+  /** 2 000 s of visible flow at 0.252 qi/s: 504 of 1 000 absorbed. */
+  const halfway = () => advance(startFlow(run(puzzle(), target(BESIDE_A)), 0, 90), 2000, 'flow');
+
+  it('shows the Conquest bar on the flow screen, filled by the absorbed share', () => {
+    expect(html(halfway())).toContain('Conquest ▕█████░░░░░▏ 50%');
+  });
+
+  it('shows no Conquest bar without a target, nor outside flow', () => {
+    expect(html(startFlow(puzzle(), 0, 90))).not.toContain('Conquest ▕');
+    expect(html(run(puzzle(), target(BESIDE_A)))).not.toContain('Conquest ▕');
+  });
+
+  it('shows the absorbed share in the Inspector and fills the map’s bar with it', () => {
+    const s = halfway();
+    expect(readout(BESIDE_A, s)[2]).toBe('Resistance 1 000 · 50%');
+    expect(html(s)).toMatch(/class="bar-fill"[^>]*width="4\.54"/);
   });
 });

@@ -3,7 +3,7 @@
  * diverted qi, and the cell it leaves behind once its resistance is met. Pure.
  */
 import { mul, ZERO, type Num } from './num';
-import { keyOf, type CellKey } from './hive';
+import { keyOf, type CellKey, type Hex } from './hive';
 import { TUNING } from './catalogue';
 import { hiveRates } from './routing';
 import type { GameState, Mode } from './state';
@@ -18,6 +18,14 @@ export function absorbing(state: GameState, mode: Mode): Num {
   if (!target || mode === 'tending' || (mode === 'flow' && !state.visible)) return ZERO;
   const diverted = hiveRates(state, mode).diversion[keyOf(target)] ?? ZERO;
   return mode === 'breather' ? mul(diverted, TUNING.breather) : diverted;
+}
+
+/** The share of `cell`'s resistance absorbed so far, 0 to 1; 0 for a cell that is not a qliphah. */
+export function absorbedShare(state: Pick<GameState, 'hive' | 'absorbed'>, cell: Hex): number {
+  const at = state.hive.cells[keyOf(cell)];
+  const absorbed = state.absorbed[keyOf(cell)];
+  if (at?.kind !== 'sealed' || !absorbed) return 0;
+  return Math.min(1, absorbed.div(at.resistance).toNumber());
 }
 
 /** The target's resistance not yet absorbed, with its key, or null with no sealed target. */

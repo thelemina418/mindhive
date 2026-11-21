@@ -21,6 +21,7 @@ export type { ActivePath } from './paths';
 export { isFree, placedCount, remaining } from './placement';
 export { goal, NIGREDO_GOALS } from './goal';
 export { disclosure, type Disclosed } from './disclosure';
+export { absorbedShare } from './conquest';
 export { almanac, type Almanac, type AlmanacHabit, type AlmanacRow, type LocalDay } from './almanac';
 export { CONCEPTS, grimoireEntries, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry } from './grimoire';
 export { allowedPlanets, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';

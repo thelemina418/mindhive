@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, goal, hiveRates, initialState, keyOf, type Action, type GameState, type Hex } from './engine';
+import { absorbedShare, advance, advanceTo, apply, goal, hiveRates, initialState, keyOf, type Action, type GameState, type Hex } from './engine';
 import type { Num } from './num';
 import { startFlow } from './flow.test-helper';
 
@@ -21,6 +21,13 @@ const target = (cell: Hex): Action => ({ type: 'target', cell, at: 0 });
 const puzzle = () => run(initialState(), place('Sol', B), place('Luna', A), target(BESIDE_A));
 
 describe('absorbing', () => {
+  it('reports the share of a qliphah’s resistance absorbed, 0 before any', () => {
+    expect(absorbedShare(puzzle(), BESIDE_A)).toBe(0);
+    const s = advance(startFlow(puzzle(), 0, 90), 2000, 'flow');
+    expect(absorbedShare(s, BESIDE_A)).toBeCloseTo(0.504);
+    expect(absorbedShare(s, A)).toBe(0);
+  });
+
   it('absorbs the diversion × seconds in visible flow', () => {
     const s = advance(startFlow(puzzle(), 0), 100, 'flow');
     expect(near(s.absorbed[K], 25.2)).toBe(true);

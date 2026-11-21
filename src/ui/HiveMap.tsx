@@ -71,6 +71,8 @@ function Mark({ x, y, content }: { x: number; y: number; content: Content }) {
 
 interface CellProps {
   hive: Hive;
+  /** The share of the target's resistance absorbed, 0 to 1. */
+  targetShare: number;
   cell: Hex;
   picked: boolean;
   inspected: boolean;
@@ -80,7 +82,7 @@ interface CellProps {
   onDrop: () => void;
 }
 
-function Cell({ hive, cell, picked, inspected, available, onClick, onDragStart, onDrop }: CellProps) {
+function Cell({ hive, targetShare, cell, picked, inspected, available, onClick, onDragStart, onDrop }: CellProps) {
   const k = keyOf(cell);
   const state = hive.cells[k]!;
   const drawn: Drawn = ring(cell) > hive.maxRadius ? 'unmapped' : state.kind;
@@ -118,7 +120,7 @@ function Cell({ hive, cell, picked, inspected, available, onClick, onDragStart, 
         </text>
       )}
       {content && <Mark x={x} y={y} content={content} />}
-      {targeted && <Bar x={x} y={y} share={0} />}
+      {targeted && <Bar x={x} y={y} share={targetShare} />}
     </g>
   );
 }
@@ -129,7 +131,7 @@ const BAR_HEIGHT = SIZE * 0.08;
 
 /**
  * The target's thin resistance bar, under its mark: a faint track, filled by
- * the share of its resistance absorbed (0 until conquest lands).
+ * the share of its resistance absorbed.
  */
 function Bar({ x, y, share }: { x: number; y: number; share: number }) {
   const left = x - BAR_WIDTH / 2;
@@ -221,6 +223,8 @@ const VIEW = `${-EXTENT} ${-EXTENT} ${2 * EXTENT} ${2 * EXTENT}`;
  */
 export interface HiveMapProps {
   hive: Hive;
+  /** The share of the target's resistance absorbed, 0 to 1; 0 with no target. */
+  targetShare?: number;
   /** The cell whose glyph is picked up, shown inset, or null. */
   picked: Hex | null;
   /** The cell shown in the Inspector, marked on the map, or null. */
@@ -238,7 +242,7 @@ export interface HiveMapProps {
   paths: readonly ActivePath[];
 }
 
-export function HiveMap({ hive, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths }: HiveMapProps) {
+export function HiveMap({ hive, targetShare = 0, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths }: HiveMapProps) {
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
   return (
@@ -247,6 +251,7 @@ export function HiveMap({ hive, picked, inspected, available, onCell, onDragStar
         <Cell
           key={keyOf(c)}
           hive={hive}
+          targetShare={targetShare}
           cell={c}
           picked={keyOf(c) === pickedKey}
           inspected={keyOf(c) === inspectedKey}

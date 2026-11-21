@@ -1,10 +1,11 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt } from '../engine/num';
-import { breatherLength, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, keyOf, readyToTend, remaining, remainingSeconds, type Action, type Concept, type GameState, type Hex, type Variety } from '../engine/engine';
+import { absorbedShare, breatherLength, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, keyOf, readyToTend, remaining, remainingSeconds, type Action, type Concept, type GameState, type Hex, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector } from './Inspector';
 import { LevelBar } from './LevelBar';
+import { ConquestBar } from './ConquestBar';
 import { BeginFlowDialog, openDraft, type BeginDraft } from './BeginFlowDialog';
 import { BreatherSummary, SessionSummary } from './SessionSummary';
 import { Grimoire } from './Grimoire';
@@ -175,8 +176,10 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       <p class="readout">Honey · {fmt(s.honey)}</p>
       {tending && shows.has('goal') && <p class="goal">{goal(s)}</p>}
       {s.session.mode === 'flow' && <LevelBar state={s} />}
+      {s.session.mode === 'flow' && shows.has('target') && <ConquestBar state={s} />}
       <HiveMap
         hive={s.hive}
+        targetShare={s.hive.target ? absorbedShare(s, s.hive.target) : 0}
         picked={shown?.from === 'cell' ? shown.cell : null}
         inspected={inspected.value}
         available={(c) => shown !== null && canGo(shown, c)}
