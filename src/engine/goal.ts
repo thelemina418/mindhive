@@ -3,7 +3,7 @@
  * priority list. Re-evaluated from the state alone, so undoing a condition
  * brings an earlier Goal back.
  */
-import { keyOf, type Hive } from './hive';
+import { hexOf, keyOf, ring, type Hive } from './hive';
 import { hiveRates } from './routing';
 
 /** What a Goal is judged from: the layout, for now. */
@@ -22,6 +22,9 @@ const solReachesHeart = (state: Judged): boolean =>
     return r.cells !== null && content?.kind === 'glyph' && content.variety === 'Sol';
   });
 
+/** Whether a ring-1 cell, a shell beside the Heart, has been conquered. */
+const shellConquered = (state: Judged): boolean => state.hive.conquered.some((k) => ring(hexOf(k)) === 1);
+
 /** Not yet reachable: its condition arrives with a later spec (04 conquest onward). */
 const later = (): boolean => false;
 
@@ -31,7 +34,7 @@ const later = (): boolean => false;
  */
 export const NIGREDO_GOALS: readonly GoalItem[] = [
   { text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
-  { text: 'Conquer the shell beside the Heart', done: later },
+  { text: 'Conquer the shell beside the Heart', done: shellConquered },
   { text: 'Reach the ☿ sanctum', done: later },
   { text: 'Unseal ☿', done: later },
   { text: 'Reach the ♀ sanctum', done: later },

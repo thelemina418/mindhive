@@ -4,7 +4,7 @@
  * engine's modules can depend on it without depending on each other.
  */
 import { ZERO, type Num } from './num';
-import type { Hex, Hive, Planet, Variety } from './hive';
+import type { CellKey, Hex, Hive, Planet, Variety } from './hive';
 import type { Concept, Grimoire } from './grimoire';
 
 /**
@@ -30,6 +30,12 @@ export interface GameState {
    * allowance (before planet levels, which `allowance` adds).
    */
   readonly hive: Hive;
+  /**
+   * Qi each qliphah has absorbed towards its resistance, keyed by cell. Kept
+   * when the target changes, so a qliphah targeted again resumes; dropped on
+   * conquest.
+   */
+  readonly absorbed: Readonly<Record<CellKey, Num>>;
   readonly session: Session;
   /**
    * Credited time in seconds: trusted time plus provisional time the player
