@@ -5,12 +5,18 @@
  */
 import { add, D, mul, ZERO, type Num } from './num';
 import { HEART, hexOf, keyOf, neighbours, type CellKey, type Hex, type Hive } from './hive';
-import { CATALOGUE, TUNING, type Qi } from './catalogue';
+import { CATALOGUE, TUNING, type Element, type Qi } from './catalogue';
 
 /** One source's route: the cells from the source to the Heart, both included, or null when stranded. */
 export interface Route {
   readonly source: Hex;
   readonly cells: readonly Hex[] | null;
+  /**
+   * The tint of the qi leaving each cell of `cells` (after that cell's glyph
+   * has applied its principle), null while raw; the Heart's entry is the tint
+   * the qi arrives with. Null when stranded.
+   */
+  readonly tints: readonly (Element | null)[] | null;
 }
 
 export interface HiveRates {
@@ -52,13 +58,15 @@ function route(hive: Hive, source: Hex): Hex[] | null {
 }
 
 /** Walks a route from source to Heart, each glyph applying its principle once. */
-function flowAlong(hive: Hive, cells: readonly Hex[], emitted: number, fixing: boolean): Qi {
+function flowAlong(hive: Hive, cells: readonly Hex[], emitted: number, fixing: boolean) {
   let qi: Qi = { rate: D(emitted), tint: null, fixed: ZERO };
+  const tints: (Element | null)[] = [];
   for (const c of cells) {
     const content = hive.contents[keyOf(c)];
     if (content?.kind === 'glyph') qi = CATALOGUE[content.variety].step(qi, fixing);
+    tints.push(qi.tint);
   }
-  return qi;
+  return { qi, tints };
 }
 
 /** Arriving qi becomes honey at ×(1 + its element's zodiac multiplier); raw qi at ×1. */
@@ -74,10 +82,13 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
     if (emitted === undefined) continue;
     const source = hexOf(k);
     const cells = route(hive, source);
-    routes.push({ source, cells });
     // A stranded source makes nothing (ADR-0001).
-    if (!cells) continue;
-    const qi = flowAlong(hive, cells, emitted, fixing);
+    if (!cells) {
+      routes.push({ source, cells, tints: null });
+      continue;
+    }
+    const { qi, tints } = flowAlong(hive, cells, emitted, fixing);
+    routes.push({ source, cells, tints });
     honey = add(honey, honeyOf(qi));
     tide = add(tide, qi.fixed);
   }

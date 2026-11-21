@@ -27,12 +27,17 @@ describe('hiveRates', () => {
   it('strands Sol on B while A is empty: no route and no honey', () => {
     const rates = hiveRates(run(initialState(), place('Sol', B)));
     expect(eq(rates.honey, 0)).toBe(true);
-    expect(rates.routes).toEqual([{ source: B, cells: null }]);
+    expect(rates.routes).toEqual([{ source: B, cells: null, tints: null }]);
   });
 
   it('routes Sol on B through a glyph on A', () => {
     const rates = hiveRates(run(initialState(), place('Sol', B), place('Luna', A)));
     expect(rates.routes.map((r) => r.cells)).toEqual([[B, A, { q: 0, r: 0 }]]);
+  });
+
+  it('carries the tint of the qi leaving each cell of a route: raw at Sol, Water from Luna on', () => {
+    const [route] = hiveRates(run(initialState(), place('Sol', B), place('Luna', A))).routes;
+    expect(route?.tints).toEqual([null, 'Water', 'Water']);
   });
 
   it('with Sol on B and Luna on A, fixes 30% of the 2 qi/s into Tide: 1.4 honey/s and 0.6 Tide/s', () => {
