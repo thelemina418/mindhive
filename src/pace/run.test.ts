@@ -5,13 +5,19 @@ import { MILESTONES, STRATEGIES } from './registry';
 import { formatReport } from './format';
 import { FIRST_SEED, generateHive, isBreather } from '../engine/engine';
 
+/** The baseline moves without targeting, so the opening hive keeps its cells and rates. */
+const untargeted = STRATEGIES.filter((s) => s.id !== 'target-nearest-conquerable-qliphah');
+
 describe('runPace', () => {
   it('plays the hive of the seed given, the first seed by default, the same way each time', () => {
     expect(runPace({ hours: 1, milestones: [], strategies: STRATEGIES }).state.seed).toBe(FIRST_SEED);
-    const a = runPace({ hours: 2, milestones: [], strategies: STRATEGIES, seed: 42 });
+    const a = runPace({ hours: 2, milestones: [], strategies: untargeted, seed: 42 });
     expect(a.state.seed).toBe(42);
     expect(a.state.hive.cells).toEqual(generateHive(42, 0).cells);
-    expect(runPace({ hours: 2, milestones: [], strategies: STRATEGIES, seed: 42 }).state).toEqual(a.state);
+    expect(runPace({ hours: 2, milestones: [], strategies: untargeted, seed: 42 }).state).toEqual(a.state);
+    const b = runPace({ hours: 6, milestones: [], strategies: STRATEGIES, seed: 42 });
+    expect(b.state.hive.conquered.length).toBeGreaterThan(0);
+    expect(runPace({ hours: 6, milestones: [], strategies: STRATEGIES, seed: 42 }).state).toEqual(b.state);
   });
 
   it('runs tending strategies once per cycle, after a 50-minute flow session and a breather, which credits no time', () => {
@@ -36,7 +42,7 @@ describe('runPace', () => {
   });
 
   it('grows honey and Tide at the opening layout’s computed rates once the allowance is placed', () => {
-    const report = runPace({ hours: 3, milestones: [], strategies: STRATEGIES });
+    const report = runPace({ hours: 3, milestones: [], strategies: untargeted });
     // Sol on B, Luna on A (02-hive.md, rebased for drain in spec 04): 1.008
     // honey/s and 0.54 Tide/s in flow (50 min: 3024 honey, 1620 Tide); 1.44
     // honey/s at ×2 in a breather (10 min: 1728 honey), and the breather

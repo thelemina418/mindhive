@@ -296,6 +296,37 @@ Both flags are expected until conquest (spec 04) and the zodiac (spec 05) add mi
 
 ## 04: Conquest
 
+### #45 Pace runner conquers
+
+**Built**: the `target-nearest-conquerable-qliphah` move is real. With no target, it orders the qliphoth `canTarget` allows (bordering the hive, within the arc's radius) nearest ring first, a sanctum before an ordinary qliphah on the same ring, then least resistance left (resistance less `absorbed`), then `cellsWithin` order; it targets the first whose trial diversion in flow (`hiveRates(…).diversion`) is above zero. A target already set is left alone. `place-all-allowance` now places Conduits through `placeSigil`, counted as non-sources so they fill a source's route gaps after the non-source glyphs. New milestones in `src/pace/registry.ts`: First conquest (`≤1h`, any cell in `hive.conquered`), ☿ unsealed (`3–5h`) and ♀ unsealed (`6–9h`, each from `state.unsealed`). Both moves act only through `apply`.
+
+**Improvised**:
+- **The targeting move rearranges glyphs to border a near target** (the ticket's suggested heuristic fix). When nothing diverts into a candidate as laid out, it tries every single swap of two placed pieces and every move of a piece to a free cell (through `apply`, in `cellsWithin` order), keeps the one that diverts most into that candidate (the first on a tie), and only then goes on to the next candidate. Without it, the run stalled at 4.2h: Lunas carrying no qi sat beside (0,−1), so the move reached past it to a ring-2 qliphah and the last ring-1 shell was never taken. With it, ring 1 falls by 5h.
+- **Two sanctums on one ring tie on everything but `cellsWithin` order**, so on the first seed ♀ at (−2,0) is targeted before ☿ at (0,−2). The ticket's order says nothing more; the goal walk's ☿-first order is not used.
+- **The pace tests of the opening layout's rates and the seed's hive cells** now run without the targeting move, since diverting changes honey/s and conquering changes cells; determinism with targeting is tested on its own (seed 42, 6h).
+- Seams tested: `runPace` with the registry's milestones and strategies, and the registry's strategies called directly on `initialState` (a Conduit allowance edited onto the hive, as engine fixtures do).
+
+**Pace runner reported** (default span, 15 credited hours):
+
+```
+Pace · 18 cycles · 15.0h credited · honey 417 530
+
+Milestones (milestone · credited hours · target)
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  First conquest · 1.7h · target ≤1h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+
+FLAG: 4.2h with no new milestone (First conquest 1.7h → ☉ level 3 5.8h)
+FLAG: 9.2h with no new milestone (☉ level 3 5.8h → end of run 15.0h)
+```
+
+- **First conquest lands in session 2, at 1.7h, not ≤1h.** The runner tends only after a session, so session 1 runs on an empty hive; the first target, (0,1) beside Luna on A, is the spec's worked example (0.252 qi/s, about 3 968 s), conquered during session 2's breather. A milestone is read after each phase, so any conquest in session 2 reads 1.7h. This matches the spec's "within the first session or two"; `≤1h` would need tending before the first session, which the runner loop doesn't do.
+- **☿ and ♀ are not reached, even over 40h.** After ring 1 falls (5.0h) the hive holds 7 open cells (ring 1 and B), all beside the Heart or A, so no route is longer than two glyphs; chained Sols cannot compound, and diversion into a ring-2 qliphah is 0.425 qi/s against a resistance of 1e6, about 650 hours. ☉ and ☽ allowance keeps rising (8 each at 40h) with no free cell to use it. Per the pacing law, resistance is not flattened: the gap is #34's predicted one, and closing it needs an unlock (spec 05's zodiac multipliers, or more ring-1-reachable qi) rather than a better heuristic within today's 7 cells.
+
 ### #44 Conduit
 
 **Built**: `conquer` adds the ☿ sanctum's grant (`Conduit: 1`) to `hive.allowance.sigils`, so it lives on the hive and goes with it on swarm; ♀ grants none. `placeSigil { sigil, cell }` is tending-only and places on a free cell while `placedSigils < sigilAllowance` (both exported from the engine); `move`, `swap` and `remove` were already content-agnostic, so removing a Conduit returns it to the allowance. Disclosure gains the sigil's name (`Conduit`) while its allowance is above 0, right after the placeable varieties. The Grimoire gains a `◇ Conduit` entry, after ♀ Venus, revealed by the first Conduit allowance. The allowance readout lists `◇ Conduit · 0 of 1 placed` after the planets; it picks and drags like a glyph and dispatches `placeSigil`. Routing, drain and diversion already treated Conduits as carriers that are never drained and never divert (#36, #37); this ticket tests them through `placeSigil`.
