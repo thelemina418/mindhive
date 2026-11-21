@@ -194,6 +194,32 @@ FLAG: 14.2h with no new milestone (First flow session (placeholder) 0.8h → end
 - The spec acceptance loop (Begin → 25 minutes → honesty report → summary → tending → breather → reopen → result shown → Begin) is a test in `src/ui/loop.test.tsx`, reopening through the save store and a new host.
 - Seams tested: `apply`/`advanceTo` (`src/engine/breather.test.ts`), the save store, the `App` tree and the copy test. The seams were chosen by the implementer, not confirmed with the user.
 
+**Built (#32, the pace runner plays the real cadence)**: `runPace` now drives the clock only through `advanceTo`. Each cycle runs `beginFlow` for 50 minutes and lets `advanceTo` reach the planned end, which ends the session; answers honesty with Working if any is owed; runs `takeBreather` and advances to the end the engine set (`breather.length`, so Resh would lengthen it); then tends greedily and advances through 5 minutes of tending. No breather length is a constant in the runner. The "cycle credited no time" check reads `credited`, which since #26 is flow time only. New milestones in `src/pace/registry.ts`: ☉ level 1, ☉ level 3 and ☽ level 1, reached when `planetLevel` of that planet's time gets there.
+
+**Improvised**:
+- **Habit rule**: the player creates two habits at the start, `Writing` (☉) and `Reading` (☽), and alternates them session by session, ☉ first. So each planet gets half the credited time, and ☉ level 3 (3h on ☉) lands in the seventh session.
+- **Targets are written in, not read from tuning**: `0.5h on ☉`, `3h on ☉`, `0.5h on ☽`, from progression-map.md's thresholds, so a retune of `TUNING.planetLevels` shows up as a mismatch against the map. The targets are hours on the planet; the report's hours are total credited hours.
+- The new levels each grant one more Sol or Luna, but the opening hive has no free cell for them, so honey is unchanged by them: every cycle after the first makes 4200 + 2400 + 2700 = 9300 honey.
+- Determinism is tested by running twice and comparing both the report object and its printed lines.
+- Seams tested: `runPace` with the registry's milestones and strategies. The seams were chosen by the implementer, not confirmed with the user.
+
+**Pace runner reported** (default span, 15 credited hours; 17 producing cycles × 9300 honey):
+
+```
+Pace · 18 cycles · 15.0h credited · honey 158 100
+
+Milestones (milestone · credited hours · target)
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 9.2h with no new milestone (☉ level 3 5.8h → end of run 15.0h)
+```
+
+Both flags are expected until conquest (spec 04) and the zodiac (spec 05) add milestones in those stretches. The ☉ level 3 hit at 5.8h total is the alternating rule's doing: on a single ☉ habit it would land at 3.3h.
+
 **Built (#30, the Almanac)**: `GameState` gains `intentions` (habit id → daily minutes), set and cleared by a new `setIntention` action (`minutes: null` clears); saves are version 10 (a v9 save has none set). A pure `almanac(state, localDay)` (`src/engine/almanac.ts`) builds per habit its total credited time, today's, the last 7 and 30 days per local day (oldest first, ending today), its planet and intention; and the history rows (day, habit name or null for a breather, credited seconds, honey). The Almanac view (`src/ui/Almanac.tsx`) shows `Writing · ☉ · 90 min in all`, `Writing · 40 / 60 min today` (`Writing · 40 min today` with no intention), a 7- and a 30-day bar strip, an intention input and a planet select (`reattune`), then the history table; `SaveControls` stay below it.
 - **Today** is the local day of `state.clock` (the last time the host brought the state up), so the query needs no `now`. The strips' days are found by stepping back from it half a day at a time through `localDay`, deduplicating, which never skips a day (none is under 23 hours), so DST needs no special case.
 - **`localDay`** is an optional `App` prop defaulting to `localDayKey` in `src/ui/host.ts` (the browser's calendar day as `YYYY-MM-DD`), which is also the date shown in the history.

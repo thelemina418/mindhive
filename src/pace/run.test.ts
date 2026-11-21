@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { runPace, type Milestone, type Strategy } from './run';
 import { gte, D } from '../engine/num';
-import { STRATEGIES } from './registry';
+import { MILESTONES, STRATEGIES } from './registry';
+import { formatReport } from './format';
+import { isBreather } from '../engine/engine';
 
 describe('runPace', () => {
   it('runs tending strategies once per cycle, after a 50-minute flow session and a breather, which credits no time', () => {
@@ -48,5 +50,25 @@ describe('runPace', () => {
     const report = runPace({ hours: 5, milestones: [], strategies: [] });
     expect(report.endHours).toBe(5);
     expect(report.gaps).toEqual([{ from: { label: 'start', hours: 0 }, to: { label: 'end of run', hours: 5 } }]);
+  });
+
+  it('works ☉ and ☽ habits in turn, starting with ☉', () => {
+    const report = runPace({ hours: 3, milestones: [], strategies: [] });
+    // Four 50-minute sessions: ☉, ☽, ☉, ☽.
+    expect(report.state.planetTime).toEqual({ Sun: 6000, Moon: 6000 });
+  });
+
+  it('takes each breather the session banked and lets it run to its engine-computed end', () => {
+    const report = runPace({ hours: 3, milestones: [], strategies: STRATEGIES });
+    // A 50-minute session banks a 10-minute breather; the opening hive has no Resh.
+    const breathers = report.state.history.filter(isBreather);
+    expect(breathers.map((b) => b.seconds)).toEqual([600, 600, 600, 600]);
+    expect(report.state.breather).toBeNull();
+  });
+
+  it('gives identical reports on two runs', () => {
+    const run = () => runPace({ hours: 15, milestones: MILESTONES, strategies: STRATEGIES });
+    expect(formatReport(run())).toEqual(formatReport(run()));
+    expect(run()).toEqual(run());
   });
 });
