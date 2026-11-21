@@ -158,6 +158,18 @@ describe('save store', () => {
     expect(createSaveStore(untargeted).load()!.hive.target).toBeNull();
   });
 
+  it('round-trips absorbed qi and conquered cells', () => {
+    const s = initialState();
+    const conquering: GameState = {
+      ...played,
+      absorbed: { '1,-1': D(612.5), '-1,0': D('1e300') },
+      hive: { ...s.hive, cells: { ...s.hive.cells, '0,-1': { kind: 'open' } }, target: { q: 1, r: -1 }, conquered: ['0,-1'] },
+    };
+    const storage = fakeStorage();
+    createSaveStore(storage).save(conquering);
+    expect(createSaveStore(storage).load()).toEqual(conquering);
+  });
+
   it('loads a version-2 save as the opening hive with zero Tide, keeping its honey and credited time', () => {
     const v2 = JSON.stringify({
       version: 2,
@@ -453,11 +465,13 @@ describe('save store', () => {
   });
 
   describe('a version-12 save', () => {
-    /** `state` exported, then put back as version 12 wrote it: no seed or swarms, and the fixed opening ring of plain qliphoth. */
+    /** `state` exported, then put back as version 12 wrote it: no seed, swarms, absorbed qi or conquered cells, and the fixed opening ring of plain qliphoth. */
     const v12 = (state: GameState) => {
       const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(state));
       delete blob.state.seed;
       delete blob.state.swarms;
+      delete blob.state.absorbed;
+      delete blob.state.hive.conquered;
       const cells: Record<string, unknown> = {};
       for (const c of cellsWithin(5)) {
         const k = keyOf(c);
@@ -480,6 +494,8 @@ describe('save store', () => {
       expect(loaded.seed).toBe(FIRST_SEED);
       expect(loaded.swarms).toBe(0);
       expect(loaded.hive.cells).toEqual(generateHive(FIRST_SEED, 0).cells);
+      expect(loaded.absorbed).toEqual({});
+      expect(loaded.hive.conquered).toEqual([]);
     });
 
     it('caught mid-flow with an honesty report owed loads with its trust accounting kept', () => {

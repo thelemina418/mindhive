@@ -108,7 +108,7 @@ The share of passing qi that a glyph bordering the targeted qliphah sends into i
 _Avoid_: Attack, damage, siphon
 
 **Resistance**:
-How much qi a qliphah must absorb before it is conquered.
+How much qi a qliphah must absorb before it is conquered. What it has absorbed is kept when the target changes; qi beyond its resistance is lost.
 _Avoid_: HP, health, armor
 
 **Honey**:

@@ -1,0 +1,60 @@
+/**
+ * Conquest (04-conquest.md, Targeting and diversion): the target absorbing
+ * diverted qi, and the cell it leaves behind once its resistance is met. Pure.
+ */
+import { mul, ZERO, type Num } from './num';
+import { keyOf, type CellKey, type Hex } from './hive';
+import { TUNING } from './catalogue';
+import { hiveRates } from './routing';
+import type { GameState, Mode } from './state';
+
+/**
+ * The qi/s the target absorbs while the hive runs in `mode`: its diversion in
+ * visible flow, ×`TUNING.breather` in a breather; nothing in tending, in
+ * hidden flow (provisional time builds no layout) or with no target.
+ */
+export function absorbing(state: GameState, mode: Mode): Num {
+  const { target } = state.hive;
+  if (!target || mode === 'tending' || (mode === 'flow' && !state.visible)) return ZERO;
+  const diverted = hiveRates(state, mode).diversion[keyOf(target)] ?? ZERO;
+  return mode === 'breather' ? mul(diverted, TUNING.breather) : diverted;
+}
+
+/** The share of `cell`'s resistance absorbed so far, 0 to 1; 0 for a cell that is not a qliphah. */
+export function absorbedShare(state: Pick<GameState, 'hive' | 'absorbed'>, cell: Hex): number {
+  const at = state.hive.cells[keyOf(cell)];
+  const absorbed = state.absorbed[keyOf(cell)];
+  if (at?.kind !== 'sealed' || !absorbed) return 0;
+  return Math.min(1, absorbed.div(at.resistance).toNumber());
+}
+
+/** The target's resistance not yet absorbed, with its key, or null with no sealed target. */
+export function unabsorbed(state: GameState): { key: CellKey; left: Num } | null {
+  const { target } = state.hive;
+  const cell = target && state.hive.cells[keyOf(target)];
+  if (!target || cell?.kind !== 'sealed') return null;
+  const key = keyOf(target);
+  return { key, left: cell.resistance.sub(state.absorbed[key] ?? ZERO) };
+}
+
+/**
+ * Conquers the target: its cell becomes open and empty, the target is
+ * cleared, its absorbed qi is dropped (none carries over) and the cell joins
+ * `hive.conquered`. Unchanged with no sealed target.
+ */
+export function conquer(state: GameState): GameState {
+  const at = unabsorbed(state);
+  if (!at) return state;
+  const { [at.key]: _dropped, ...absorbed } = state.absorbed;
+  const { hive } = state;
+  return {
+    ...state,
+    absorbed,
+    hive: {
+      ...hive,
+      cells: { ...hive.cells, [at.key]: { kind: 'open' } },
+      target: null,
+      conquered: [...hive.conquered, at.key],
+    },
+  };
+}

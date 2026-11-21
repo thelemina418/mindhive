@@ -1,9 +1,10 @@
-import { add, mul, ZERO } from './num';
+import { add, div, gt, mul, ZERO } from './num';
 import type { Hex, Hive, Planet } from './hive';
 import { FIRST_SEED, generateHive } from './generate';
 import { move, place, remaining, remove, swap } from './placement';
 import { hiveRates } from './routing';
 import { clearTarget, isTargetable, setTarget } from './target';
+import { absorbing, conquer, unabsorbed } from './conquest';
 import { allowedPlanets } from './levels';
 import { markSeen, openingGrimoire, reveal } from './grimoire';
 import { createHabit, reattune, setIntention } from './habits';
@@ -20,6 +21,7 @@ export type { ActivePath } from './paths';
 export { isFree, placedCount, remaining } from './placement';
 export { goal, NIGREDO_GOALS } from './goal';
 export { disclosure, type Disclosed } from './disclosure';
+export { absorbedShare } from './conquest';
 export { almanac, type Almanac, type AlmanacHabit, type AlmanacRow, type LocalDay } from './almanac';
 export { CONCEPTS, grimoireEntries, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry } from './grimoire';
 export { allowedPlanets, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
@@ -51,6 +53,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     honey: ZERO,
     tide: ZERO,
     hive: generateHive(seed, 0),
+    absorbed: {},
     session: session('tending', null),
     credited: 0,
     planetTime: {},
@@ -145,6 +148,22 @@ export const advance = (state: GameState, seconds: number, mode: Mode): GameStat
 
 function pass(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
+  const rate = absorbing(state, mode);
+  const at = unabsorbed(state);
+  if (!at || !gt(rate, 0)) return produce(state, seconds, mode);
+  const until = div(at.left, rate).toNumber();
+  if (until > seconds) {
+    const absorbed = add(state.absorbed[at.key] ?? ZERO, mul(rate, seconds));
+    return { ...produce(state, seconds, mode), absorbed: { ...state.absorbed, [at.key]: absorbed } };
+  }
+  // The resistance is met within the step: run up to that instant, conquer,
+  // then run the rest with the new layout's rates.
+  return pass(conquer(produce(state, until, mode)), seconds - until, mode);
+}
+
+/** Runs the hive's production for `seconds` (> 0, or nothing) in a producing `mode`; absorption is `pass`'s. */
+function produce(state: GameState, seconds: number, mode: Mode): GameState {
+  if (mode === 'tending' || !(seconds > 0)) return state;
   if (mode === 'breather') {
     if (state.session.mode === 'breather' && state.breather) return breathe(state, state.breather, seconds);
     // Outside a running breather (pace runs, previews): the hive at ×2, nothing released.

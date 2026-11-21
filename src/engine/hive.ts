@@ -154,6 +154,8 @@ export interface Hive {
   readonly allowance: Allowance;
   /** The targeted qliphah, or null when none is targeted. At most one at a time. */
   readonly target: Hex | null;
+  /** The cells conquered from qliphoth, in the order conquered. Kept until the next swarm. */
+  readonly conquered: readonly CellKey[];
 }
 
 /**

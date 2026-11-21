@@ -12,7 +12,7 @@ import { VARIETIES, type Hive, type Planet, type Variety } from './hive';
 import { allowedPlanets } from './levels';
 
 /** An element the screen can show, a placeable variety by its name. */
-export type Disclosed = 'hive' | Variety | 'qliphah' | 'honey' | 'goal' | 'beginFlow' | 'almanac' | 'grimoire';
+export type Disclosed = 'hive' | Variety | 'qliphah' | 'honey' | 'goal' | 'beginFlow' | 'target' | 'almanac' | 'grimoire';
 
 /** What disclosure is judged from. */
 type Judged = {
@@ -35,6 +35,8 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     'honey',
     'goal',
     'beginFlow',
+    // The flow screen's Conquest bar, only while a target is set.
+    ...(hive.target ? (['target'] as const) : []),
     ...(played ? (['almanac', 'grimoire'] as const) : []),
   ];
 }

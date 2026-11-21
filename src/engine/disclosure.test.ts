@@ -19,4 +19,10 @@ describe('disclosure', () => {
     const ended = apply(flowing, { type: 'endFlow', at: 60_000 });
     expect(disclosure(ended)).toEqual([...SEVEN, 'almanac', 'grimoire']);
   });
+
+  it('adds the target while a target is set, and drops it once cleared', () => {
+    const targeted = apply(initialState(), { type: 'target', cell: { q: 1, r: -1 }, at: 0 });
+    expect(disclosure(targeted)).toEqual([...SEVEN, 'target']);
+    expect(disclosure(apply(targeted, { type: 'clearTarget', at: 0 }))).toEqual(SEVEN);
+  });
 });

@@ -1,6 +1,8 @@
 import { fmt, fmtRate, gt, type Num } from '../engine/num';
 import { ELEMENT_SYMBOL } from './format';
+import { percent } from './ConquestBar';
 import {
+  absorbedShare,
   canTarget,
   CATALOGUE,
   keyOf,
@@ -144,8 +146,8 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
         ...(at.sanctum
           ? [`${PLANET_SYMBOL[at.sanctum]} Sanctum · ${at.sanctum}`, `Conquering it unseals ${at.sanctum}`]
           : ['Qliphah · sealed', 'Conquering it adds the cell to the hive']),
-        // Nothing is absorbed until targeting lands, so the share conquered is 0%.
-        `Resistance ${fmt(at.resistance)} · 0%`,
+        // Absorbed qi is kept per qliphah, so a former target shows its share too.
+        `Resistance ${fmt(at.resistance)} · ${percent(absorbedShare(state, cell))}`,
         ...(at.lock ? [`Accepts ${ELEMENT_SYMBOL[at.lock]} only`] : []),
         ...diverting(k, rates),
       ];
