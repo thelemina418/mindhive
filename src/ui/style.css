@@ -65,6 +65,25 @@ summary {
   font-variant-numeric: tabular-nums;
 }
 
+/* The Almanac and Grimoire entries, disclosed after the first session. */
+.entries {
+  margin-top: 1rem;
+}
+
+.entries button + button {
+  margin-left: 0.5rem;
+}
+
+/* The Almanac and Grimoire views: placeholders until their tickets fill them. */
+.almanac,
+.grimoire {
+  padding: 2rem 1rem;
+}
+
+.almanac .save {
+  padding: 0 0 1rem;
+}
+
 /* The flow screen: what is ready, the countdown, Pause and End, and nothing else. */
 .flow .timer {
   display: inline-block;

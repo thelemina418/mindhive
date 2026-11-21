@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal, type Signal } from '@preact/signals';
-import { App, type BeginDraft, type Picked } from './App';
+import { App, type BeginDraft, type Picked, type View } from './App';
 import type { VNode } from 'preact';
 import { findAll, findButton as button } from './vnode.test-helper';
 import { D } from '../engine/num';
@@ -738,10 +738,12 @@ describe('App', () => {
       return { tree, cell, panel, lines, click };
     };
 
-    it('is a fixed panel, empty until a cell is clicked', () => {
-      const v = ui(puzzle(), signal(null));
-      expect(v.panel()).toBeDefined();
-      expect(v.lines()).toEqual([]);
+    it('is not shown until a cell is clicked, and stays from then on', () => {
+      const inspected = signal<Hex | null>(null);
+      expect(ui(puzzle(), inspected).panel()).toBeUndefined();
+      ui(puzzle(), inspected).click('2,0');
+      expect(ui(puzzle(), inspected).panel()).toBeDefined();
+      expect(ui(startFlow(puzzle(), 0), inspected).panel()).toBeDefined();
     });
 
     it('fills with the clicked cell’s readout, in flow as in tending', () => {
@@ -790,6 +792,85 @@ describe('App', () => {
       const v = ui(puzzle(), signal(null));
       const hovers = findAll(v.tree, (n) => Object.keys(n.props).some((p) => /^on(Pointer|Mouse)(Enter|Over|Move)$/.test(p)));
       expect(hovers).toEqual([]);
+    });
+  });
+
+  describe('the first screen', () => {
+    const SAVES = { exportText: () => 'save', importText: () => true };
+    /**
+     * The App over `state`, with the view and (when `withSaves`) the save
+     * controls the host passes. The tree walk cannot enter the save controls,
+     * which keep hook state, so tests that click leave them out.
+     */
+    const ui = (state: GameState, withSaves = false, view = signal<View>('hive')) => {
+      const props = { state: signal(state), dispatch: noop, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null), view, ...(withSaves ? { saves: SAVES } : {}) };
+      const html = () => render(<App {...props} />);
+      const tree = () => App(props);
+      const buttons = () => findAll(tree(), (n) => n.type === 'button').map((n) => n.props.children);
+      const click = (label: string) => {
+        const hit = findAll(tree(), (n) => n.type === 'button' && n.props.children === label);
+        expect(hit, label).toHaveLength(1);
+        (hit[0]!.props.onClick as () => void)();
+      };
+      return { view, html, tree, buttons, click };
+    };
+    /** A first session of one minute, ended and dismissed back to tending. */
+    const played = () => {
+      const s = apply(advance(startFlow(initialState(), 0), 60, 'flow'), { type: 'endFlow', at: 60_000 });
+      return apply(s, { type: 'dismiss', at: 60_000 });
+    };
+
+    it('holds exactly the seven things on a fresh game', () => {
+      const v = ui(initialState());
+      const html = v.html();
+      // The hive with the Heart and the bordering qliphah.
+      expect(html).toContain('class="hive-map"');
+      expect(html).toContain('aria-label="Heart"');
+      expect(html).toContain('aria-label="Qliphah"');
+      // Honey 0 and the Goal.
+      expect(html).toContain('Honey · 0');
+      expect(html).toContain(goal(initialState()));
+      // Sol and Luna, unplaced, and Begin flow: the only controls.
+      expect(v.buttons()).toEqual(['☉ Sol · 0 of 1 placed', '☽ Luna · 0 of 1 placed', 'Begin flow']);
+      // Nothing else: the main element's children are exactly these.
+      const main = v.tree() as VNode<{ children: unknown[] }>;
+      expect(main.props.children.filter(Boolean)).toHaveLength(5);
+      expect(html).not.toContain('class="inspector"');
+      expect(html).not.toContain('Save');
+      expect(html).not.toContain('Almanac');
+      expect(html).not.toContain('Grimoire');
+    });
+
+    it('shows the Almanac and Grimoire entries once the first session has ended', () => {
+      const v = ui(played());
+      expect(v.buttons()).toEqual(expect.arrayContaining(['Almanac', 'Grimoire', 'Begin flow']));
+    });
+
+    it('keeps the entries off the flow screen', () => {
+      const v = ui(startFlow(played(), 120_000));
+      expect(v.buttons()).toEqual(['Pause', 'End']);
+    });
+
+    for (const entry of ['Almanac', 'Grimoire'] as const) {
+      it(`opens the ${entry} placeholder view and comes back to the hive`, () => {
+        const v = ui(played());
+        v.click(entry);
+        expect(v.view.value).toBe(entry.toLowerCase());
+        expect(v.html()).toMatch(new RegExp(`<section[^>]*aria-label="${entry}"`));
+        expect(v.html()).not.toContain('class="hive-map"');
+        v.click('Hive');
+        expect(v.view.value).toBe('hive');
+        expect(v.html()).toContain('class="hive-map"');
+      });
+    }
+
+    it('keeps export and import reachable, in the Almanac', () => {
+      const view = signal<View>('hive');
+      ui(played(), false, view).click('Almanac');
+      const html = ui(played(), true, view).html();
+      expect(html).toContain('<summary>Save</summary>');
+      expect(html).toContain('>Export</button>');
+      expect(html).toContain('>Import</button>');
     });
   });
 });

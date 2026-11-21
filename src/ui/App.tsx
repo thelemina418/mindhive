@@ -1,11 +1,12 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt } from '../engine/num';
-import { CATALOGUE, goal, hiveRates, isFree, keyOf, readyToTend, remaining, remainingSeconds, type Action, type GameState, type Hex, type Variety } from '../engine/engine';
+import { CATALOGUE, disclosure, goal, hiveRates, isFree, keyOf, readyToTend, remaining, remainingSeconds, type Action, type GameState, type Hex, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector } from './Inspector';
 import { BeginFlowDialog, openDraft, type BeginDraft } from './BeginFlowDialog';
 import { SessionSummary } from './SessionSummary';
+import { SaveControls, type SaveControlsProps } from './SaveControls';
 
 export type { BeginDraft };
 
@@ -22,7 +23,17 @@ export interface AppProps {
   inspected: Signal<Hex | null>;
   /** The Begin flow dialog's choices while it is open, else null: UI state, never saved. */
   begin: Signal<BeginDraft | null>;
+  /**
+   * The view on screen: the hive, or the Almanac or Grimoire once disclosed.
+   * UI state, never saved. Optional so a hive-only render needs no view.
+   */
+  view?: Signal<View>;
+  /** Export and import of the save, shown in the Almanac. */
+  saves?: SaveControlsProps;
 }
+
+/** The views the screen can show. */
+export type View = 'hive' | 'almanac' | 'grimoire';
 
 /** The flow countdown as `M:SS`, rounded up to the whole second; minutes run past 60. */
 export function timer(seconds: number): string {
@@ -33,8 +44,34 @@ export function timer(seconds: number): string {
 /** A glyph picked up from the allowance, or from a cell of the hive. */
 export type Picked = { readonly from: 'allowance'; readonly variety: Variety } | { readonly from: 'cell'; readonly cell: Hex };
 
-export function App({ state, dispatch, now, picked, drag, inspected, begin }: AppProps) {
+export function App({ state, dispatch, now, picked, drag, inspected, begin, view, saves }: AppProps) {
   const s = state.value;
+  // What the game has disclosed so far (03-cadence.md, the first screen).
+  const shows = new Set(disclosure(s));
+  const back = () => view && (view.value = 'hive');
+  if (view?.value === 'almanac' && shows.has('almanac')) {
+    // A placeholder the Almanac ticket fills; export and import live here, off the first screen.
+    return (
+      <section class="almanac" aria-label="Almanac">
+        <h2>Almanac</h2>
+        {saves && <SaveControls {...saves} />}
+        <button type="button" onClick={back}>
+          Hive
+        </button>
+      </section>
+    );
+  }
+  if (view?.value === 'grimoire' && shows.has('grimoire')) {
+    // A placeholder the Grimoire ticket fills.
+    return (
+      <section class="grimoire" aria-label="Grimoire">
+        <h2>Grimoire</h2>
+        <button type="button" onClick={back}>
+          Hive
+        </button>
+      </section>
+    );
+  }
   // Placement is locked outside tending: nothing is picked, nothing dispatched.
   const tending = s.session.mode === 'tending';
   const held = tending ? picked.value : null;
@@ -124,11 +161,13 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin }: Ap
   const endDrag = () => (drag.value = null);
   // The rates of the mode producing now; tending shows what flow would make.
   const rates = hiveRates(s, s.session.mode === 'breather' ? 'breather' : 'flow');
+  // Begin flow waits on disclosure; the flow screen hides it anyway.
+  const hideBegin = !shows.has('beginFlow');
   const answer = (working: boolean) => () => dispatch({ type: 'answerHonesty', working, at: now() });
   return (
     <main class="hive" onPointerUp={endDrag} onPointerCancel={endDrag}>
       <p class="readout">Honey · {fmt(s.honey)}</p>
-      {tending && <p class="goal">{goal(s)}</p>}
+      {tending && shows.has('goal') && <p class="goal">{goal(s)}</p>}
       <HiveMap
         hive={s.hive}
         picked={shown?.from === 'cell' ? shown.cell : null}
@@ -140,7 +179,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin }: Ap
         routes={tending ? [] : rates.routes}
         paths={tending ? [] : rates.paths}
       />
-      <Inspector state={s} rates={rates} cell={inspected.value} />
+      {inspected.value && <Inspector state={s} rates={rates} cell={inspected.value} />}
       {flow ? (
         // The flow screen never prompts: only what is ready, the countdown, Pause and End.
         <section class="flow" aria-label="Flow">
@@ -178,12 +217,26 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin }: Ap
         </p>
       ) : s.report ? (
         <SessionSummary report={s.report} onContinue={() => dispatch({ type: 'dismiss', at: now() })} />
-      ) : flow ? null : begin.value ? (
+      ) : flow || hideBegin ? null : begin.value ? (
         <BeginFlowDialog state={s} draft={begin} dispatch={dispatch} now={now} />
       ) : (
         <button type="button" onClick={() => (begin.value = openDraft(s))}>
           Begin flow
         </button>
+      )}
+      {tending && (shows.has('almanac') || shows.has('grimoire')) && (
+        <nav class="entries" aria-label="Almanac and Grimoire">
+          {shows.has('almanac') && (
+            <button type="button" onClick={() => view && (view.value = 'almanac')}>
+              Almanac
+            </button>
+          )}
+          {shows.has('grimoire') && (
+            <button type="button" onClick={() => view && (view.value = 'grimoire')}>
+              Grimoire
+            </button>
+          )}
+        </nav>
       )}
     </main>
   );

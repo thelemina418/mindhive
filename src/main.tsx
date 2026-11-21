@@ -1,7 +1,6 @@
 import { render } from 'preact';
 import { signal } from '@preact/signals';
-import { App, type BeginDraft, type Picked } from './ui/App';
-import { SaveControls } from './ui/SaveControls';
+import { App, type BeginDraft, type Picked, type View } from './ui/App';
 import { StaleNotice } from './ui/StaleNotice';
 import { createHost } from './ui/host';
 import { initialState, type Hex } from './engine/engine';
@@ -23,6 +22,8 @@ const drag = signal<Picked | null>(null);
 const inspected = signal<Hex | null>(null);
 // The Begin flow dialog's choices while it is open.
 const begin = signal<BeginDraft | null>(null);
+// The view on screen: the hive, or the Almanac or Grimoire once disclosed.
+const view = signal<View>('hive');
 const endDrag = () => (drag.value = null);
 document.addEventListener('pointerup', endDrag);
 document.addEventListener('pointercancel', endDrag);
@@ -55,8 +56,17 @@ const importText = (text: string): boolean => {
 render(
   <>
     <StaleNotice stale={stale} reload={() => location.reload()} />
-    <App state={host.state} dispatch={host.dispatch} now={now} picked={picked} drag={drag} inspected={inspected} begin={begin} />
-    <SaveControls exportText={() => store.exportText(host.state.value)} importText={importText} />
+    <App
+      state={host.state}
+      dispatch={host.dispatch}
+      now={now}
+      picked={picked}
+      drag={drag}
+      inspected={inspected}
+      begin={begin}
+      view={view}
+      saves={{ exportText: () => store.exportText(host.state.value), importText }}
+    />
   </>,
   document.getElementById('app')!,
 );

@@ -10,6 +10,7 @@ export * from './routing';
 export type { ActivePath } from './paths';
 export { isFree, placedCount, remaining } from './placement';
 export { goal, NIGREDO_GOALS } from './goal';
+export { disclosure, type Disclosed } from './disclosure';
 
 /**
  * The three things the player can be doing (philosophy.md). Flow and breather

@@ -1,0 +1,35 @@
+/**
+ * Progressive disclosure (03-cadence.md, "The first screen"): which elements
+ * of the screen the game has unlocked. One pure query, so each later rule (the
+ * zodiac row when a sign is first affordable, the planet panel when a second
+ * planet is unsealed) is one more line here, tested from the state alone.
+ *
+ * It answers what is unlocked, not what the current mode shows: the flow
+ * screen still hides the Goal and `Begin flow`, and the Inspector, which waits
+ * on a click (UI state), is gated by the UI.
+ */
+import { VARIETIES, type Hive, type Planet, type Variety } from './hive';
+
+/** An element the screen can show, a placeable variety by its name. */
+export type Disclosed = 'hive' | Variety | 'qliphah' | 'honey' | 'goal' | 'beginFlow' | 'almanac' | 'grimoire';
+
+/** What disclosure is judged from. */
+type Judged = { readonly hive: Hive; readonly history: readonly unknown[] };
+
+/** The unlocked elements, in screen order. A fresh game gives exactly the seven of the first screen. */
+export function disclosure(state: Judged): readonly Disclosed[] {
+  const { hive } = state;
+  const placeable = (Object.keys(hive.allowance.planets) as Planet[]).flatMap((p) => VARIETIES[p]?.slice(0, 1) ?? []);
+  const qliphah = Object.values(hive.cells).some((c) => c.kind === 'sealed');
+  // The Almanac and Grimoire wait for the first ended session.
+  const played = state.history.length > 0;
+  return [
+    'hive',
+    ...placeable,
+    ...(qliphah ? (['qliphah'] as const) : []),
+    'honey',
+    'goal',
+    'beginFlow',
+    ...(played ? (['almanac', 'grimoire'] as const) : []),
+  ];
+}
