@@ -204,6 +204,35 @@ describe('trust accounting', () => {
     expect(s.honesty).toBeNull();
   });
 
+  /** The Luna puzzle, 100 s of visible flow then 100 s hidden, then End flow. */
+  const hiddenTide = () => {
+    let s = apply(lunaPuzzle(), { type: 'beginFlow', at: 0 });
+    s = advance(s, 100, 'flow');
+    s = apply(s, { type: 'hide', at: 100_000 });
+    s = advance(s, 100, 'flow');
+    return apply(s, { type: 'endFlow', at: 200_000 });
+  };
+
+  it('holds hidden flow’s Tide alongside its honey for the honesty report', () => {
+    const s = hiddenTide();
+    expect(eq(s.tide, 60)).toBe(true);
+    expect(eq(s.honey, 140)).toBe(true);
+    expect(eq(s.honesty!.tide, 60)).toBe(true);
+    expect(eq(s.honesty!.held, 140)).toBe(true);
+  });
+
+  it('Working releases both held honey and held Tide', () => {
+    const s = apply(hiddenTide(), { type: 'answerHonesty', working: true, at: 200_000 });
+    expect(eq(s.tide, 120)).toBe(true);
+    expect(eq(s.honey, 280)).toBe(true);
+  });
+
+  it('Not working drops both held honey and held Tide', () => {
+    const s = apply(hiddenTide(), { type: 'answerHonesty', working: false, at: 200_000 });
+    expect(eq(s.tide, 60)).toBe(true);
+    expect(eq(s.honey, 140)).toBe(true);
+  });
+
   it('credits breather time as it elapses, even with the tab hidden, and owes no report', () => {
     let s = apply(initialState(), { type: 'hide', at: 0 });
     s = advance(s, 120, 'breather');

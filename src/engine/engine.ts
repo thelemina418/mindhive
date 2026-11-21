@@ -47,16 +47,26 @@ export interface GameState {
 /** Provisional (hidden flow) time and the production held back with it. */
 export interface Away {
   readonly awaySeconds: number;
+  /** Honey made in hidden flow. */
   readonly held: Num;
+  /** Tide fixed in hidden flow. */
+  readonly tide: Num;
 }
 
-const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO };
+const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO, tide: ZERO };
+
+/** Two stretches of provisional time as one. */
+const join = (a: Away, b: Away): Away => ({
+  awaySeconds: a.awaySeconds + b.awaySeconds,
+  held: add(a.held, b.held),
+  tide: add(a.tide, b.tide),
+});
 
 /** Adds `more` provisional time to the report owed, if there is any to add. */
 function owe(owed: Away | null, more: Away): Away | null {
   if (more.awaySeconds <= 0) return owed;
   if (!owed) return more;
-  return { awaySeconds: owed.awaySeconds + more.awaySeconds, held: add(owed.held, more.held) };
+  return join(owed, more);
 }
 
 /**
@@ -124,6 +134,7 @@ export function apply(state: GameState, action: Action): GameState {
       return {
         ...state,
         honey: add(state.honey, owed.held),
+        tide: add(state.tide, owed.tide),
         credited: state.credited + owed.awaySeconds,
         honesty: null,
       };
@@ -151,11 +162,11 @@ function layout(state: GameState, change: (hive: Hive) => Hive): GameState {
 const SPEED: Record<Mode, number> = { flow: 1, breather: TUNING.breather, tending: 0 };
 
 /**
- * Passes `seconds` of wall-clock time in `mode`, making the hive's honey/s
- * (`hiveRates`, cached per layout) times the mode's speed. Tending produces nothing.
- * Visible flow and any breather are trusted: produced and credited at once.
- * Hidden flow is provisional: its time and production are held for the
- * honesty report. Zero, negative or non-finite `seconds` change nothing, so
+ * Passes `seconds` of wall-clock time in `mode`, making the hive's honey/s and
+ * Tide/s (`hiveRates` for the mode, cached per layout) times the mode's speed.
+ * A breather fixes no Tide; tending produces nothing. Visible flow and any
+ * breather are trusted: produced and credited at once. Hidden flow is
+ * provisional: its time, honey and Tide are held for the honesty report. Zero, negative or non-finite `seconds` change nothing, so
  * credited time can never fall.
  */
 export function advance(state: GameState, seconds: number, mode: Mode): GameState {
@@ -165,8 +176,8 @@ export function advance(state: GameState, seconds: number, mode: Mode): GameStat
   const fixed = mul(rates.tide, SPEED[mode] * seconds);
   const s = state.session;
   if (mode === 'flow' && !state.visible) {
-    const p = s.provisional;
-    return { ...state, session: { ...s, provisional: { awaySeconds: p.awaySeconds + seconds, held: add(p.held, made) } } };
+    const provisional = join(s.provisional, { awaySeconds: seconds, held: made, tide: fixed });
+    return { ...state, session: { ...s, provisional } };
   }
   return {
     ...state,
