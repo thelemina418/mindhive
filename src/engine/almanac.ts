@@ -5,7 +5,7 @@
  */
 import type { Num } from './num';
 import type { Planet } from './hive';
-import { isBreather, type GameState } from './engine';
+import { habitById, isBreather, type GameState } from './state';
 
 /**
  * The host's local day for a wall-clock time (ms), as a key that is equal for
@@ -66,7 +66,6 @@ function lastDays(now: number, localDay: LocalDay, count: number): string[] {
 export function almanac(state: GameState, localDay: LocalDay): Almanac {
   const now = state.clock ?? state.history[state.history.length - 1]?.at ?? 0;
   const month = lastDays(now, localDay, 30);
-  const names = new Map(state.habits.map((h) => [h.id, h.name]));
 
   const habits = state.habits.map((h): AlmanacHabit => {
     const perDay = new Map<string, number>();
@@ -94,7 +93,7 @@ export function almanac(state: GameState, localDay: LocalDay): Almanac {
     (e): AlmanacRow =>
       isBreather(e)
         ? { at: e.at, day: localDay(e.at), habit: null, credited: 0, honey: e.honey }
-        : { at: e.at, day: localDay(e.at), habit: names.get(e.habit) ?? null, credited: e.credited, honey: e.honey },
+        : { at: e.at, day: localDay(e.at), habit: habitById(state, e.habit)?.name ?? null, credited: e.credited, honey: e.honey },
   );
 
   return { habits, history };

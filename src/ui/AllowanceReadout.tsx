@@ -1,8 +1,9 @@
 import { releaseCapture } from './drag';
-import { PLANET_SYMBOL, placedCount, VARIETIES, type Hive, type Planet, type Variety } from '../engine/engine';
+import { allowedPlanets, PLANET_SYMBOL, placedCount, planetAllowance, VARIETIES, type GameState, type Variety } from '../engine/engine';
 
 export interface AllowanceReadoutProps {
-  hive: Hive;
+  /** The hive and planet time, from which the allowance is derived. */
+  state: Pick<GameState, 'hive' | 'planetTime'>;
   /** The variety picked from the allowance, shown inset, or null. */
   picked: Variety | null;
   onPick: (variety: Variety) => void;
@@ -15,11 +16,10 @@ export interface AllowanceReadoutProps {
 }
 
 /** One `☉ Sol · 0 of 1 placed` readout per planet with an allowance; each picks its glyph. */
-export function AllowanceReadout({ hive, picked, onPick, onDragStart, returning, onReturn }: AllowanceReadoutProps) {
-  const planets = Object.entries(hive.allowance.planets) as [Planet, number][];
+export function AllowanceReadout({ state, picked, onPick, onDragStart, returning, onReturn }: AllowanceReadoutProps) {
   return (
     <ul class={`allowance${returning ? ' returning' : ''}`} data-return={returning}>
-      {planets.map(([planet, allowed]) => {
+      {allowedPlanets(state).map((planet) => {
         const variety = VARIETIES[planet]?.[0];
         return (
           <li key={planet} class="readout">
@@ -34,7 +34,7 @@ export function AllowanceReadout({ hive, picked, onPick, onDragStart, returning,
               }}
               onPointerUp={onReturn}
             >
-              {`${PLANET_SYMBOL[planet]} ${variety ?? planet} · ${placedCount(hive, planet)} of ${allowed} placed`}
+              {`${PLANET_SYMBOL[planet]} ${variety ?? planet} · ${placedCount(state.hive, planet)} of ${planetAllowance(state, planet)} placed`}
             </button>
           </li>
         );

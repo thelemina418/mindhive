@@ -1,6 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt } from '../engine/num';
-import { CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, keyOf, readyToTend, remaining, remainingSeconds, type Action, type Concept, type GameState, type Hex, type Variety } from '../engine/engine';
+import { breatherLength, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, keyOf, readyToTend, remaining, remainingSeconds, type Action, type Concept, type GameState, type Hex, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector } from './Inspector';
@@ -11,6 +11,7 @@ import { Grimoire } from './Grimoire';
 import { SaveControls, type SaveControlsProps } from './SaveControls';
 import { AlmanacView } from './Almanac';
 import { localDayKey } from './host';
+import { wholeMinutes } from './format';
 import type { LocalDay } from '../engine/engine';
 
 export type { BeginDraft };
@@ -126,7 +127,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       // A glyph picked up from the hive goes back to the allowance.
       dispatch({ type: 'remove', cell: held.cell, at: now() });
       picked.value = null;
-    } else if (held?.variety === variety || remaining(s.hive, CATALOGUE[variety].planet) <= 0) {
+    } else if (held?.variety === variety || remaining(s, CATALOGUE[variety].planet) <= 0) {
       picked.value = null;
     } else {
       picked.value = { from: 'allowance', variety };
@@ -136,7 +137,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   /** Pressing on a glyph starts a drag of it, during tending. */
   const onDragStart = (source: Picked) => {
     if (!tending) return;
-    if (source.from === 'allowance' && remaining(s.hive, CATALOGUE[source.variety].planet) <= 0) return;
+    if (source.from === 'allowance' && remaining(s, CATALOGUE[source.variety].planet) <= 0) return;
     drag.value = source;
   };
 
@@ -163,7 +164,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const endDrag = () => (drag.value = null);
   // The rates of the mode producing now; tending shows what flow would make.
   const rates = hiveRates(s, s.session.mode === 'breather' ? 'breather' : 'flow');
-  const dismiss = () => dispatch({ type: 'dismiss', at: now() });
+  // The length the banked breather would run, Resh included, or null with none banked.
+  const breather = breatherLength(s);
   // Begin flow waits on disclosure; the flow screen hides it anyway.
   const hideBegin = !shows.has('beginFlow');
   const dialog = tending && !hideBegin && begin.value;
@@ -209,7 +211,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         </section>
       ) : (
         <AllowanceReadout
-          hive={s.hive}
+          state={s}
           picked={shown?.from === 'allowance' ? shown.variety : null}
           onPick={onPick}
           onDragStart={(variety) => onDragStart({ from: 'allowance', variety })}
@@ -219,7 +221,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       )}
       {s.honesty ? (
         <p class="honesty">
-          Away {Math.max(1, Math.round(s.honesty.awaySeconds / 60))} min —{' '}
+          Away {Math.max(1, wholeMinutes(s.honesty.awaySeconds))} min —{' '}
           <button type="button" onClick={answer(true)}>
             Working
           </button>
@@ -228,27 +230,30 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
             Not working
           </button>
         </p>
-      ) : s.report ? (
-        isBreather(s.report) ? (
-          <BreatherSummary result={s.report} onContinue={dismiss} />
-        ) : (
-          <SessionSummary report={s.report} onContinue={dismiss} />
-        )
-      ) : dialog ? (
-        <BeginFlowDialog state={s} draft={begin} dispatch={dispatch} now={now} />
       ) : (
-        tending && <>
-          {hideBegin || (
-            <button type="button" onClick={() => (begin.value = openDraft(s))}>
-              Begin flow
-            </button>
-          )}
-          {s.banked !== null && (
-            <button type="button" onClick={() => dispatch({ type: 'takeBreather', at: now() })}>
-              {`Take breather · ${Math.round(s.banked / 60)} min`}
-            </button>
-          )}
-        </>
+        tending && (
+          <>
+            {/* The last result, shown beside the usual controls: no prompt stands between it and tending. */}
+            {s.report &&
+              (isBreather(s.report) ? <BreatherSummary result={s.report} /> : <SessionSummary report={s.report} />)}
+            {dialog ? (
+              <BeginFlowDialog state={s} draft={begin} dispatch={dispatch} now={now} />
+            ) : (
+              <>
+                {hideBegin || (
+                  <button type="button" onClick={() => (begin.value = openDraft(s))}>
+                    Begin flow
+                  </button>
+                )}
+                {breather !== null && (
+                  <button type="button" onClick={() => dispatch({ type: 'takeBreather', at: now() })}>
+                    {`Take breather · ${wholeMinutes(breather)} min`}
+                  </button>
+                )}
+              </>
+            )}
+          </>
+        )
       )}
       {tending && (shows.has('almanac') || shows.has('grimoire')) && (
         <nav class="entries" aria-label="Almanac and Grimoire">

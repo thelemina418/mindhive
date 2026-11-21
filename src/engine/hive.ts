@@ -130,7 +130,11 @@ export type Content =
   | { readonly kind: 'glyph'; readonly planet: Planet; readonly variety: Variety }
   | { readonly kind: 'sigil'; readonly sigil: SigilKind };
 
-/** How many glyphs of each planet, and sigils of each kind, may be placed at once. */
+/**
+ * The base allowance: how many glyphs of each planet, and sigils of each kind,
+ * the hive grants before planet levels. A planet's allowance is this plus one
+ * per level, derived by `planetAllowance` and never stored here.
+ */
 export interface Allowance {
   readonly planets: Partial<Record<Planet, number>>;
   readonly sigils: Partial<Record<SigilKind, number>>;

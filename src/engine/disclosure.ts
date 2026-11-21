@@ -9,17 +9,22 @@
  * on a click (UI state), is gated by the UI.
  */
 import { VARIETIES, type Hive, type Planet, type Variety } from './hive';
+import { allowedPlanets } from './levels';
 
 /** An element the screen can show, a placeable variety by its name. */
 export type Disclosed = 'hive' | Variety | 'qliphah' | 'honey' | 'goal' | 'beginFlow' | 'almanac' | 'grimoire';
 
 /** What disclosure is judged from. */
-type Judged = { readonly hive: Hive; readonly history: readonly unknown[] };
+type Judged = {
+  readonly hive: Hive;
+  readonly planetTime: Readonly<Partial<Record<Planet, number>>>;
+  readonly history: readonly unknown[];
+};
 
 /** The unlocked elements, in screen order. A fresh game gives exactly the seven of the first screen. */
 export function disclosure(state: Judged): readonly Disclosed[] {
   const { hive } = state;
-  const placeable = (Object.keys(hive.allowance.planets) as Planet[]).flatMap((p) => VARIETIES[p]?.slice(0, 1) ?? []);
+  const placeable = allowedPlanets(state).flatMap((p) => VARIETIES[p]?.slice(0, 1) ?? []);
   const qliphah = Object.values(hive.cells).some((c) => c.kind === 'sealed');
   // The Almanac and Grimoire wait for the first ended session.
   const played = state.history.length > 0;

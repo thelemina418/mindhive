@@ -131,8 +131,8 @@ export interface GrimoireProps {
 }
 
 /**
- * The Grimoire view: the appeared entries by title, an unseen one marked with
- * a quiet dot. Opening one shows it in place and marks it seen.
+ * The Grimoire view: the appeared entries by title. Opening one shows it in
+ * place and marks it seen. The one quiet dot is on the entry point, never here.
  */
 export function Grimoire({ state, entry, dispatch, now, onBack }: GrimoireProps) {
   const entries = grimoireEntries(state);
@@ -146,9 +146,9 @@ export function Grimoire({ state, entry, dispatch, now, onBack }: GrimoireProps)
     <section class="grimoire" aria-label="Grimoire">
       <h2>Grimoire</h2>
       <ul class="grimoire-list">
-        {entries.map(({ concept, seen }) => (
+        {entries.map(({ concept }) => (
           <li key={concept}>
-            <button type="button" aria-pressed={concept === opened} data-unseen={seen ? undefined : true} onClick={() => open(concept)}>
+            <button type="button" aria-pressed={concept === opened} onClick={() => open(concept)}>
               {entryFor(concept).title}
             </button>
           </li>

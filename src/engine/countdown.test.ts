@@ -71,7 +71,7 @@ describe('auto-end', () => {
   it('settles like End: a report, a history entry and a 5-minute breather banked', () => {
     const auto = advanceTo(flowing(), 40 * MIN);
     expect(auto.report).toMatchObject({ at: 25 * MIN, credited: 1500 });
-    expect(auto.history).toEqual([{ at: 25 * MIN, habit: 'h1', credited: 1500, honey: auto.report!.honey }]);
+    expect(auto.history).toEqual([{ kind: 'session', at: 25 * MIN, habit: 'h1', credited: 1500, honey: auto.report!.honey }]);
     expect(eq(auto.report!.honey, 3000)).toBe(true);
     expect(auto.banked).toBe(300);
   });

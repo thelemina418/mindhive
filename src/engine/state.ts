@@ -1,0 +1,218 @@
+/**
+ * The game's state and actions, as types, with the small constructors and
+ * lookups every engine module shares. Imports no other engine logic, so the
+ * engine's modules can depend on it without depending on each other.
+ */
+import { ZERO, type Num } from './num';
+import type { Hex, Hive, Planet, Variety } from './hive';
+import type { Concept, Grimoire } from './grimoire';
+
+/**
+ * The three things the player can be doing (philosophy.md). Flow and breather
+ * produce; tending is frozen.
+ */
+export type Mode = 'flow' | 'breather' | 'tending';
+
+/**
+ * The whole game, as plain data. Every economy value is a `Num`; timestamps are
+ * wall-clock milliseconds handed in by the host (the engine reads no clock).
+ */
+export interface GameState {
+  readonly honey: Num;
+  /** Qi fixed by ☽ glyphs during flow, held for the next breather. */
+  readonly tide: Num;
+  /**
+   * The hive's cells, their contents, the arc's max radius and the base
+   * allowance (before planet levels, which `allowance` adds).
+   */
+  readonly hive: Hive;
+  readonly session: Session;
+  /**
+   * Credited time in seconds: trusted time plus provisional time the player
+   * confirmed as Working. Real-life progress keys off this one number
+   * (ADR-0002), so it only ever rises.
+   */
+  readonly credited: number;
+  /**
+   * Credited flow seconds per planet, from habits attuned to it: what planet
+   * levels key off. Real-life progress (ADR-0002): only ever rises.
+   */
+  readonly planetTime: Readonly<Partial<Record<Planet, number>>>;
+  /** Whether the host last reported the tab as visible. */
+  readonly visible: boolean;
+  /** The honesty report owed for ended flow sessions, or null once answered. */
+  readonly honesty: Away | null;
+  /**
+   * Wall-clock ms of the last clock event the state was brought up to with
+   * `advanceTo`, or null before the first. Saved with the game, so a tab
+   * reopened later reconciles the gap since then by the same trust rules.
+   */
+  readonly clock: number | null;
+  /**
+   * The player's habits, in the order made. Real-life progress: never reset
+   * (ADR-0002).
+   */
+  readonly habits: readonly Habit[];
+  /** How many habits have ever been made; the next habit's id is `h` + (this + 1). */
+  readonly habitCount: number;
+  /** The habit of the most recent flow session, preselected for the next; null before the first. */
+  readonly lastHabit: string | null;
+  /**
+   * The result of the last flow session or breather, shown in tending until
+   * `dismiss` or the next `beginFlow` or `takeBreather`; null when there is
+   * none to show. While an honesty report is owed it holds only the trusted
+   * part, and is settled when the report is answered.
+   */
+  readonly report: SessionReport | BreatherEntry | null;
+  /** Every ended flow session and breather, oldest first. Append-only real-life record (ADR-0002). */
+  readonly history: readonly HistoryEntry[];
+  /** The length in seconds of the banked breather, or null when none is banked. At most one is held. */
+  readonly banked: number | null;
+  /** The breather running now, or null outside one. */
+  readonly breather: Breather | null;
+  /**
+   * The player's optional daily target per habit, in minutes, keyed by habit
+   * id. Planning only (the Almanac): it changes nothing in the hive.
+   */
+  readonly intentions: Readonly<Record<string, number>>;
+  /** The Grimoire's appeared and opened concepts. Appeared only ever grows. */
+  readonly grimoire: Grimoire;
+}
+
+/**
+ * A breather in progress. Its length is fixed when it is taken, and the whole
+ * Tide store then held (`tide`) is scheduled to release at a steady rate over it.
+ */
+export interface Breather {
+  /** Seconds, the Resh bonus included. */
+  readonly length: number;
+  /** Seconds run so far. */
+  readonly elapsed: number;
+  /** The Tide scheduled to release over the whole length. */
+  readonly tide: Num;
+  /** The Tide released so far. */
+  readonly released: Num;
+  /** Honey made so far, the hive's and the released Tide's. */
+  readonly made: Num;
+}
+
+/** One ended breather, as the history keeps it and the report shows it. `at` is its end (wall-clock ms). */
+export interface BreatherEntry {
+  readonly kind: 'breather';
+  readonly at: number;
+  /** Seconds run. */
+  readonly seconds: number;
+  readonly honey: Num;
+  /** Tide released. */
+  readonly released: Num;
+}
+
+/** One ended flow session, as the history keeps it. `at` is its end (wall-clock ms). */
+export interface SessionEntry {
+  readonly kind: 'session';
+  readonly at: number;
+  readonly habit: string;
+  /** Credited seconds. */
+  readonly credited: number;
+  /** Honey made in credited time. */
+  readonly honey: Num;
+}
+
+/** One entry of the history: a flow session or a breather. */
+export type HistoryEntry = SessionEntry | BreatherEntry;
+
+/** Whether a history entry or report is a breather's. */
+export const isBreather = (e: HistoryEntry): e is BreatherEntry => e.kind === 'breather';
+
+/** What the end-of-session summary shows: the session, its habit's planet and the breather it banked (seconds, or null). */
+export interface SessionReport extends SessionEntry {
+  readonly planet: Planet;
+  readonly breather: number | null;
+}
+
+/** A real-world practice: only a name and its attuned planet. */
+export interface Habit {
+  readonly id: string;
+  readonly name: string;
+  readonly planet: Planet;
+}
+
+/** The habit with id `id`, or undefined for none (null included). */
+export const habitById = (state: Pick<GameState, 'habits'>, id: string | null): Habit | undefined =>
+  id === null ? undefined : state.habits.find((h) => h.id === id);
+
+/** The planet the current session's habit is attuned to, or null without one. */
+export const sessionPlanet = (state: Pick<GameState, 'habits' | 'session'>): Planet | null =>
+  habitById(state, state.session.habit)?.planet ?? null;
+
+/** Provisional (hidden flow) time and the production held back with it. */
+export interface Away {
+  readonly awaySeconds: number;
+  /** Honey made in hidden flow. */
+  readonly held: Num;
+  /** Tide fixed in hidden flow. */
+  readonly tide: Num;
+  /**
+   * The seconds each planet would be credited if confirmed as Working: those
+   * earned while the session's habit was attuned to it. Time earned with no
+   * planet is in `awaySeconds` only.
+   */
+  readonly planets: Readonly<Partial<Record<Planet, number>>>;
+}
+
+export const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO, tide: ZERO, planets: {} };
+
+/**
+ * What the player is doing now, and since when (wall-clock ms). A flow session
+ * records its habit and planned length in minutes (null outside flow), its
+ * trusted seconds (already credited), its provisional seconds (hidden, held
+ * for the honesty report) and whether it is paused (a paused session passes no
+ * time: nothing credited or made, and the countdown frozen).
+ */
+export interface Session {
+  readonly mode: Mode;
+  readonly since: number | null;
+  readonly habit: string | null;
+  readonly minutes: number | null;
+  readonly trusted: number;
+  /** Honey made in this session's trusted time. */
+  readonly made: Num;
+  readonly provisional: Away;
+  readonly paused: boolean;
+}
+
+export const session = (mode: Mode, since: number | null, habit: string | null = null, minutes: number | null = null): Session => ({
+  mode,
+  since,
+  habit,
+  minutes,
+  trusted: 0,
+  made: ZERO,
+  provisional: NONE_AWAY,
+  paused: false,
+});
+
+/**
+ * Every discrete change to the game. Each carries `at`, the wall-clock ms at
+ * which the host observed it, so later accounting (trust, save) can work from
+ * timestamps without the engine ever reading a clock.
+ */
+export type Action =
+  | { readonly type: 'beginFlow'; readonly habit: string; readonly minutes: number; readonly at: number }
+  | { readonly type: 'endFlow'; readonly at: number }
+  | { readonly type: 'pause'; readonly at: number }
+  | { readonly type: 'resume'; readonly at: number }
+  | { readonly type: 'createHabit'; readonly name: string; readonly planet: Planet; readonly at: number }
+  | { readonly type: 'reattune'; readonly habit: string; readonly planet: Planet; readonly at: number }
+  | { readonly type: 'setIntention'; readonly habit: string; readonly minutes: number | null; readonly at: number }
+  | { readonly type: 'hide'; readonly at: number }
+  | { readonly type: 'show'; readonly at: number }
+  | { readonly type: 'answerHonesty'; readonly working: boolean; readonly at: number }
+  | { readonly type: 'dismiss'; readonly at: number }
+  | { readonly type: 'takeBreather'; readonly at: number }
+  | { readonly type: 'markSeen'; readonly concept: Concept; readonly at: number }
+  | { readonly type: 'endBreather'; readonly at: number }
+  | { readonly type: 'place'; readonly variety: Variety; readonly cell: Hex; readonly at: number }
+  | { readonly type: 'move'; readonly from: Hex; readonly to: Hex; readonly at: number }
+  | { readonly type: 'swap'; readonly a: Hex; readonly b: Hex; readonly at: number }
+  | { readonly type: 'remove'; readonly cell: Hex; readonly at: number };

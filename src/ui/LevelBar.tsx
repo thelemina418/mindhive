@@ -1,4 +1,4 @@
-import { levelProgress, PLANET_SYMBOL, type GameState, type Planet } from '../engine/engine';
+import { levelProgress, PLANET_SYMBOL, sessionPlanet, type GameState, type Planet } from '../engine/engine';
 
 /** How many cells the bar has. */
 const CELLS = 9;
@@ -16,6 +16,6 @@ export function levelLine(state: GameState, planet: Planet): string {
 
 /** The flow screen's level bar for the planet the session's habit is attuned to. */
 export function LevelBar({ state }: { state: GameState }) {
-  const planet = state.habits.find((h) => h.id === state.session.habit)?.planet;
+  const planet = sessionPlanet(state);
   return planet ? <p class="readout level">{levelLine(state, planet)}</p> : null;
 }

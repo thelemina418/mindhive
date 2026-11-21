@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { CONCEPTS, MILESTONES, PLANET_SYMBOL, type Concept, type Planet } from '../engine/engine';
+import { render } from 'preact-render-to-string';
+import { signal } from '@preact/signals';
+import type { VNode } from 'preact';
+import { advance, apply, CONCEPTS, initialState, PLANET_SYMBOL, TUNING, type Action, type Concept, type GameState, type Planet } from '../engine/engine';
+import { startFlow } from '../engine/flow.test-helper';
+import { App, type View } from './App';
 import { entryFor } from './Grimoire';
+import { findAll } from './vnode.test-helper';
 
 // philosophy.md, Words rule 4 (as in copy.test.ts).
 const BANNED = [
@@ -11,7 +17,7 @@ const BANNED = [
 /** Every concept the engine can reveal: the fixed ones, and each planet's milestone entries. */
 const ALL: Concept[] = [
   ...CONCEPTS,
-  ...(Object.keys(PLANET_SYMBOL) as Planet[]).flatMap((p) => MILESTONES.map((m): Concept => `${p} ${m}`)),
+  ...(Object.keys(PLANET_SYMBOL) as Planet[]).flatMap((p) => TUNING.varietyLevels.map((m): Concept => `${p} ${m}`)),
 ];
 
 const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
@@ -38,5 +44,83 @@ describe('Grimoire entries', () => {
 
   it('draws a small diagram for the entries a picture helps', () => {
     for (const concept of ['Heart', 'Route', 'Tint', 'Paths'] as const) expect(entryFor(concept).diagram, concept).toBeTruthy();
+  });
+});
+
+describe('the Grimoire', () => {
+  /** A first session of one minute, ended and dismissed back to tending: the Grimoire is disclosed. */
+  const played = () => {
+    const s = apply(advance(startFlow(initialState(), 0), 60, 'flow'), { type: 'endFlow', at: 60_000 });
+    return apply(s, { type: 'dismiss', at: 60_000 });
+  };
+  const seenAll = (s: GameState): GameState => s.grimoire.appeared.reduce((t, concept) => apply(t, { type: 'markSeen', concept, at: 0 }), s);
+
+  /** The App over a state signal, sending actions through the engine, with the view and opened entry signals. */
+  const ui = (start: GameState, view = signal<View>('hive')) => {
+    const state = signal(start);
+    const sent: Action[] = [];
+    const entry = signal<Concept | null>(null);
+    const dispatch = (a: Action) => {
+      sent.push(a);
+      state.value = apply(state.value, a);
+    };
+    const props = { state, dispatch, now: () => 7, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null), view, entry };
+    const html = () => render(<App {...props} />);
+    const find = (match: (n: VNode<Record<string, unknown>>) => boolean) => findAll(App(props), match as never);
+    const click = (label: string) => {
+      const hit = find((n) => n.type === 'button' && n.props.children === label);
+      expect(hit, label).toHaveLength(1);
+      (hit[0]!.props.onClick as () => void)();
+    };
+    const grimoireButton = () => find((n) => n.type === 'button' && n.props.children === 'Grimoire')[0]!;
+    return { state, sent, view, entry, html, find, click, grimoireButton };
+  };
+
+  it('marks the entry point with one quiet dot while any appeared entry is unseen', () => {
+    expect(ui(played()).grimoireButton().props['data-unseen']).toBe(true);
+    expect(ui(seenAll(played())).grimoireButton().props['data-unseen']).toBeUndefined();
+  });
+
+  it('keeps the one dot on the entry point: no entry inside carries its own', () => {
+    const u = ui(played());
+    u.click('Grimoire');
+    expect(u.find((n) => n.props['data-unseen'] !== undefined)).toEqual([]);
+  });
+
+  it('lists the appeared entries by title, and nothing else', () => {
+    const u = ui(played());
+    u.click('Grimoire');
+    const html = u.html();
+    expect(html).toMatch(/<section[^>]*aria-label="Grimoire"/);
+    expect(html).toContain('>Heart</button>');
+    expect(html).toContain('>Qliphoth</button>');
+    expect(html).not.toContain('>Tide</button>');
+  });
+
+  it('opens an entry in place, marking it seen, and the dot clears once each is opened', () => {
+    const u = ui(played());
+    u.click('Grimoire');
+    u.click('Heart');
+    expect(u.sent).toEqual([{ type: 'markSeen', concept: 'Heart', at: 7 }]);
+    expect(u.entry.value).toBe('Heart');
+    expect(u.html()).toMatch(/<article[^>]*aria-label="Heart"/);
+    expect(u.state.value.grimoire.seen).toEqual(['Heart']);
+    u.click('Qliphoth');
+    u.click('Hive');
+    expect(u.grimoireButton().props['data-unseen']).toBeUndefined();
+  });
+
+  it('opens no popup or view when a reveal happens', () => {
+    const u = ui(seenAll(played()));
+    // Sol beside the Heart: Sun and Route appear.
+    u.state.value = apply(u.state.value, { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+    expect(u.state.value.grimoire.appeared).toEqual(expect.arrayContaining(['Sun', 'Route']));
+    const html = u.html();
+    expect(html).not.toContain('role="dialog"');
+    expect(html).not.toContain('<dialog');
+    expect(html).not.toContain('<article');
+    expect(u.view.value).toBe('hive');
+    expect(u.entry.value).toBeNull();
+    expect(u.grimoireButton().props['data-unseen']).toBe(true);
   });
 });

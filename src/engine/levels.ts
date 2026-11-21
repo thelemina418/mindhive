@@ -3,17 +3,26 @@
  * attuned to a planet (spec 03). Pure. Levels never reset (ADR-0002).
  */
 import { TUNING } from './catalogue';
-import { OPENING_ALLOWANCE, type Planet } from './hive';
-import type { GameState } from './engine';
+import type { Planet } from './hive';
+import type { GameState } from './state';
+
+/** What allowance is judged from: the hive's base allowance and the planets' credited time. */
+type Judged = Pick<GameState, 'hive' | 'planetTime'>;
 
 /**
- * A planet's glyph allowance at `seconds` of credited time: its opening base
- * plus one per level. In Nigredo the milestone levels 3, 7 and 12 grant +1
- * allowance like any other, since each planet has only one variety yet (their
- * Grimoire entries come later).
+ * A planet's glyph allowance: the hive's base for it (the opening ☉ 1 and ☽ 1)
+ * plus one per level of that planet. Derived, never stored, so it can never
+ * drift from level. In Nigredo the variety levels (3, 7, 12) grant +1
+ * allowance like any other, since each planet has only one variety yet.
  */
-export const planetAllowance = (planet: Planet, seconds: number): number =>
-  (OPENING_ALLOWANCE[planet] ?? 0) + planetLevel(seconds);
+export const planetAllowance = (state: Judged, planet: Planet): number =>
+  (state.hive.allowance.planets[planet] ?? 0) + planetLevel(state.planetTime[planet] ?? 0);
+
+/** The planets with any glyph allowance, base or earned by level. */
+export function allowedPlanets(state: Judged): readonly Planet[] {
+  const planets = new Set([...Object.keys(state.hive.allowance.planets), ...Object.keys(state.planetTime)] as Planet[]);
+  return [...planets].filter((p) => planetAllowance(state, p) > 0);
+}
 
 /**
  * The hours of credited time planet level `level` needs (`level` ≥ 1): the

@@ -1,16 +1,17 @@
 import type { Signal } from '@preact/signals';
 import {
-  FLOW_LENGTHS,
+  habitById,
   isFlowLength,
-  MAX_FLOW_MINUTES,
-  MIN_FLOW_MINUTES,
   nextHabitId,
   PLANET_SYMBOL,
   unsealedPlanets,
   type Action,
   type GameState,
   type Planet,
+  TUNING,
 } from '../engine/engine';
+
+const LENGTHS = TUNING.flowLengths;
 
 /** What the player has chosen so far in the Begin flow dialog: UI state, never saved. */
 export interface BeginDraft {
@@ -35,9 +36,9 @@ const newHabit = (state: GameState) => ({ name: '', planet: unsealedPlanets(stat
  * minutes. With no habits yet, it opens on a new one.
  */
 export function openDraft(state: GameState): BeginDraft {
-  const last = state.habits.find((h) => h.id === state.lastHabit);
+  const last = habitById(state, state.lastHabit);
   const habit = (last ?? state.habits[0])?.id ?? null;
-  return { habit, creating: habit === null ? newHabit(state) : null, minutes: FLOW_LENGTHS[0], custom: null };
+  return { habit, creating: habit === null ? newHabit(state) : null, minutes: LENGTHS.presets[0]!, custom: null };
 }
 
 export interface BeginFlowDialogProps {
@@ -110,7 +111,7 @@ export function BeginFlowDialog({ state, draft, dispatch, now }: BeginFlowDialog
       )}
       <p class="lengths">
         Length{' '}
-        {FLOW_LENGTHS.map((m) => (
+        {LENGTHS.presets.map((m) => (
           <button key={m} type="button" aria-pressed={d.custom === null && d.minutes === m} onClick={() => set({ minutes: m, custom: null })}>
             {String(m)}
           </button>
@@ -122,8 +123,8 @@ export function BeginFlowDialog({ state, draft, dispatch, now }: BeginFlowDialog
           <input
             name="minutes"
             type="number"
-            min={MIN_FLOW_MINUTES}
-            max={MAX_FLOW_MINUTES}
+            min={LENGTHS.min}
+            max={LENGTHS.max}
             step={1}
             value={d.custom}
             aria-label="Minutes"

@@ -52,6 +52,16 @@ export const TUNING = {
    * 23, 30, 38h…
    */
   planetLevels: [0.5, 1.5, 3, 5, 8, 12, 17] as readonly number[],
+  /**
+   * Flow session lengths in minutes (spec 03): the presets offered, and the
+   * bounds of a custom length.
+   */
+  flowLengths: { presets: [25, 50, 90] as readonly number[], min: 10, max: 180 },
+  /**
+   * The planet levels that, in Nigredo, bring a Grimoire entry for the variety
+   * to come (spec 03). They grant +1 allowance like any other level.
+   */
+  varietyLevels: [3, 7, 12] as readonly number[],
 } as const;
 
 /** The six Nigredo paths, by the name of their Hebrew letter. */
