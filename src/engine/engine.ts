@@ -160,7 +160,9 @@ const SPEED: Record<Mode, number> = { flow: 1, breather: TUNING.breather, tendin
  */
 export function advance(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
-  const made = mul(hiveRates(state).honey, SPEED[mode] * seconds);
+  const rates = hiveRates(state, mode);
+  const made = mul(rates.honey, SPEED[mode] * seconds);
+  const fixed = mul(rates.tide, SPEED[mode] * seconds);
   const s = state.session;
   if (mode === 'flow' && !state.visible) {
     const p = s.provisional;
@@ -169,6 +171,7 @@ export function advance(state: GameState, seconds: number, mode: Mode): GameStat
   return {
     ...state,
     honey: add(state.honey, made),
+    tide: add(state.tide, fixed),
     credited: state.credited + seconds,
     session: mode === 'flow' ? { ...s, trusted: s.trusted + seconds } : s,
   };

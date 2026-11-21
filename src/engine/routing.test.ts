@@ -30,10 +30,21 @@ describe('hiveRates', () => {
     expect(rates.routes).toEqual([{ source: B, cells: null }]);
   });
 
-  it('routes Sol on B through a glyph on A, applying Sulphur once', () => {
+  it('routes Sol on B through a glyph on A', () => {
     const rates = hiveRates(run(initialState(), place('Sol', B), place('Luna', A)));
+    expect(rates.routes.map((r) => r.cells)).toEqual([[B, A, { q: 0, r: 0 }]]);
+  });
+
+  it('with Sol on B and Luna on A, fixes 30% of the 2 qi/s into Tide: 1.4 honey/s and 0.6 Tide/s', () => {
+    const rates = hiveRates(run(initialState(), place('Sol', B), place('Luna', A)));
+    expect(eq(rates.honey, 1.4)).toBe(true);
+    expect(eq(rates.tide, 0.6)).toBe(true);
+  });
+
+  it('with Sol on A and Luna on B, passes no qi through Luna: 2 honey/s and no Tide', () => {
+    const rates = hiveRates(run(initialState(), place('Sol', A), place('Luna', B)));
     expect(eq(rates.honey, 2)).toBe(true);
-    expect(rates.routes).toEqual([{ source: B, cells: [B, A, { q: 0, r: 0 }] }]);
+    expect(eq(rates.tide, 0)).toBe(true);
   });
 
   it('multiplies qi passing through a second Sol, adding that Sol’s own emission', () => {
@@ -41,7 +52,7 @@ describe('hiveRates', () => {
     expect(eq(hiveRates(run(opened(), place('Sol', B), place('Sol', A))).honey, 6)).toBe(true);
   });
 
-  it('reports no Tide and no diversion yet', () => {
+  it('reports no Tide without Luna, and no diversion yet', () => {
     const rates = hiveRates(run(initialState(), place('Sol', A)));
     expect(eq(rates.tide, 0)).toBe(true);
     expect(rates.diversion).toEqual({});

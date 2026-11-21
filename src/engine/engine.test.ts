@@ -5,6 +5,13 @@ import { D, eq, fmt } from './num';
 /** The opening hive with Sol on A, next to the Heart: 2 honey/s. */
 const hived = (): GameState => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
 
+/** The first puzzle solved: Sol on B behind Luna on A, 1.4 honey/s and 0.6 Tide/s. */
+const lunaPuzzle = (): GameState =>
+  [
+    { type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 0 },
+    { type: 'place', variety: 'Luna', cell: { q: 1, r: 0 }, at: 0 },
+  ].reduce<GameState>((s, a) => apply(s, a as Action), initialState());
+
 /** A state that already holds some honey, reached only through the public API. */
 function withHoney(): GameState {
   let s = apply(hived(), { type: 'beginFlow', at: 0 });
@@ -14,13 +21,28 @@ function withHoney(): GameState {
 
 describe('advance', () => {
   it('makes 1×, 2× and 0× the hive’s computed rate in flow, a breather and tending', () => {
-    // Sol on B behind Luna on A: 1 qi/s ×2 at Sol, so 2 honey/s.
-    let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 0 });
-    s = apply(s, { type: 'place', variety: 'Luna', cell: { q: 1, r: 0 }, at: 0 });
+    const s = hived();
     expect(fmt(hiveRates(s).honey)).toBe('2');
     expect(fmt(advance(s, 60, 'flow').honey)).toBe('120');
     expect(fmt(advance(s, 60, 'breather').honey)).toBe('240');
     expect(fmt(advance(s, 60, 'tending').honey)).toBe('0');
+  });
+
+  it('builds Tide during flow at Tide/s × the seconds passed', () => {
+    const s = advance(lunaPuzzle(), 100, 'flow');
+    expect(eq(s.tide, 60)).toBe(true);
+    expect(eq(s.honey, 140)).toBe(true);
+  });
+
+  it('fixes no Tide in a breather: Luna’s share goes on to the Heart, 4 honey/s', () => {
+    const s = advance(lunaPuzzle(), 100, 'breather');
+    expect(eq(s.tide, 0)).toBe(true);
+    expect(eq(s.honey, 400)).toBe(true);
+  });
+
+  it('leaves Tide unchanged while tending', () => {
+    const s = advance(lunaPuzzle(), 100, 'flow');
+    expect(advance(s, 3600, 'tending')).toEqual(s);
   });
 
   it('makes nothing from a stranded source', () => {

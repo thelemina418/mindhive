@@ -3,9 +3,9 @@
  * (02-hive.md, Routing and rates). Pure, and cached per hive, so it is
  * recomputed only when the layout changes, never per tick.
  */
-import { add, D, ZERO, type Num } from './num';
+import { add, D, mul, ZERO, type Num } from './num';
 import { HEART, hexOf, keyOf, neighbours, type CellKey, type Hex, type Hive } from './hive';
-import { CATALOGUE, type Qi } from './catalogue';
+import { CATALOGUE, TUNING, type Qi } from './catalogue';
 
 /** One source's route: the cells from the source to the Heart, both included, or null when stranded. */
 export interface Route {
@@ -52,17 +52,21 @@ function route(hive: Hive, source: Hex): Hex[] | null {
 }
 
 /** Walks a route from source to Heart, each glyph applying its principle once. */
-function flowAlong(hive: Hive, cells: readonly Hex[], emitted: number): Qi {
-  let qi: Qi = { rate: D(emitted) };
+function flowAlong(hive: Hive, cells: readonly Hex[], emitted: number, fixing: boolean): Qi {
+  let qi: Qi = { rate: D(emitted), tint: null, fixed: ZERO };
   for (const c of cells) {
     const content = hive.contents[keyOf(c)];
-    if (content?.kind === 'glyph') qi = CATALOGUE[content.variety].step(qi);
+    if (content?.kind === 'glyph') qi = CATALOGUE[content.variety].step(qi, fixing);
   }
   return qi;
 }
 
-function compute(hive: Hive): HiveRates {
+/** Arriving qi becomes honey at ×(1 + its element's zodiac multiplier); raw qi at ×1. */
+const honeyOf = (qi: Qi): Num => mul(qi.rate, 1 + (qi.tint ? TUNING.zodiac[qi.tint] : 0));
+
+function compute(hive: Hive, fixing: boolean): HiveRates {
   let honey = ZERO;
+  let tide = ZERO;
   const routes: Route[] = [];
   for (const [k, content] of Object.entries(hive.contents)) {
     if (content.kind !== 'glyph') continue;
@@ -71,17 +75,27 @@ function compute(hive: Hive): HiveRates {
     const source = hexOf(k);
     const cells = route(hive, source);
     routes.push({ source, cells });
-    // A stranded source makes nothing (ADR-0001). Raw qi becomes honey at ×1.
-    if (cells) honey = add(honey, flowAlong(hive, cells, emitted).rate);
+    // A stranded source makes nothing (ADR-0001).
+    if (!cells) continue;
+    const qi = flowAlong(hive, cells, emitted, fixing);
+    honey = add(honey, honeyOf(qi));
+    tide = add(tide, qi.fixed);
   }
-  return { honey, tide: ZERO, diversion: {}, routes };
+  return { honey, tide, diversion: {}, routes };
 }
 
-const cache = new WeakMap<Hive, HiveRates>();
+/** Whether the hive is producing in flow or in a breather; Salt fixes Tide only in flow. */
+export type Producing = 'flow' | 'breather';
 
-/** The hive's rates. The hive is immutable, so the result is cached per hive. */
-export function hiveRates(state: { readonly hive: Hive }): HiveRates {
-  let rates = cache.get(state.hive);
-  if (!rates) cache.set(state.hive, (rates = compute(state.hive)));
-  return rates;
+const cache = new WeakMap<Hive, Partial<Record<Producing, HiveRates>>>();
+
+/**
+ * The hive's rates per second at speed ×1, in flow (the default) or in a
+ * breather, where nothing is fixed into Tide. The hive is immutable, so the
+ * result is cached per hive.
+ */
+export function hiveRates(state: { readonly hive: Hive }, mode: Producing = 'flow'): HiveRates {
+  let byMode = cache.get(state.hive);
+  if (!byMode) cache.set(state.hive, (byMode = {}));
+  return (byMode[mode] ??= compute(state.hive, mode === 'flow'));
 }
