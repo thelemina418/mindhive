@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createHost } from './host';
+import { createHost, localDayKey } from './host';
 import { apply, initialState } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 
@@ -95,5 +95,12 @@ describe('host', () => {
       expect(host.state.value.credited).toBe(65);
       expect(host.state.value.honesty).toBeNull();
     });
+  });
+});
+
+describe('localDayKey', () => {
+  it('keys a time by the browser’s local calendar day, a minute before midnight included', () => {
+    expect(localDayKey(new Date(2026, 0, 5, 23, 59).getTime())).toBe('2026-01-05');
+    expect(localDayKey(new Date(2026, 0, 6, 0, 0).getTime())).toBe('2026-01-06');
   });
 });

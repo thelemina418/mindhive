@@ -12,6 +12,7 @@ export type { ActivePath } from './paths';
 export { isFree, placedCount, remaining } from './placement';
 export { goal, NIGREDO_GOALS } from './goal';
 export { disclosure, type Disclosed } from './disclosure';
+export { almanac, type Almanac, type AlmanacHabit, type AlmanacRow, type LocalDay } from './almanac';
 export { levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
 
 /**
@@ -74,6 +75,11 @@ export interface GameState {
   readonly banked: number | null;
   /** The breather running now, or null outside one. */
   readonly breather: Breather | null;
+  /**
+   * The player's optional daily target per habit, in minutes, keyed by habit
+   * id. Planning only (the Almanac): it changes nothing in the hive.
+   */
+  readonly intentions: Readonly<Record<string, number>>;
 }
 
 /**
@@ -239,6 +245,9 @@ export const MAX_FLOW_MINUTES = 180;
 export const isFlowLength = (minutes: number): boolean =>
   Number.isInteger(minutes) && minutes >= MIN_FLOW_MINUTES && minutes <= MAX_FLOW_MINUTES;
 
+/** Whether `minutes` is a daily intention the player may set: whole minutes, 1 to a day's worth. */
+export const isIntention = (minutes: number): boolean => Number.isInteger(minutes) && minutes >= 1 && minutes <= 24 * 60;
+
 /**
  * Every discrete change to the game. Each carries `at`, the wall-clock ms at
  * which the host observed it, so later accounting (trust, save) can work from
@@ -251,6 +260,7 @@ export type Action =
   | { readonly type: 'resume'; readonly at: number }
   | { readonly type: 'createHabit'; readonly name: string; readonly planet: Planet; readonly at: number }
   | { readonly type: 'reattune'; readonly habit: string; readonly planet: Planet; readonly at: number }
+  | { readonly type: 'setIntention'; readonly habit: string; readonly minutes: number | null; readonly at: number }
   | { readonly type: 'hide'; readonly at: number }
   | { readonly type: 'show'; readonly at: number }
   | { readonly type: 'answerHonesty'; readonly working: boolean; readonly at: number }
@@ -280,6 +290,7 @@ export function initialState(): GameState {
     history: [],
     banked: null,
     breather: null,
+    intentions: {},
   };
 }
 
@@ -330,6 +341,13 @@ export function apply(state: GameState, action: Action): GameState {
       if (!isUnsealed(state, action.planet) || !state.habits.some((h) => h.id === action.habit)) return state;
       const habits = state.habits.map((h) => (h.id === action.habit ? { ...h, planet: action.planet } : h));
       return { ...state, habits };
+    }
+    case 'setIntention': {
+      if (!state.habits.some((h) => h.id === action.habit)) return state;
+      const { [action.habit]: _old, ...others } = state.intentions;
+      if (action.minutes === null) return { ...state, intentions: others };
+      if (!isIntention(action.minutes)) return state;
+      return { ...state, intentions: { ...others, [action.habit]: action.minutes } };
     }
     case 'hide':
       return { ...state, visible: false };

@@ -74,7 +74,7 @@ summary {
   margin-left: 0.5rem;
 }
 
-/* The Almanac and Grimoire views: placeholders until their tickets fill them. */
+/* The Almanac and Grimoire views. */
 .almanac,
 .grimoire {
   padding: 2rem 1rem;
@@ -82,6 +82,54 @@ summary {
 
 .almanac .save {
   padding: 0 0 1rem;
+}
+
+.almanac .habits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.almanac .habits li {
+  margin-bottom: 1.5rem;
+}
+
+.almanac .habits p {
+  margin: 0 0 0.25rem;
+}
+
+/* A day per bar, gold line art, scaled to the strip's fullest day. */
+.almanac .strip {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 1.5rem;
+  margin-right: 1rem;
+  border-bottom: 1px solid var(--gold);
+  vertical-align: bottom;
+}
+
+.almanac .strip i {
+  width: 4px;
+  background: var(--gold);
+}
+
+.almanac .plan label + label {
+  margin-left: 1rem;
+}
+
+.almanac .plan input {
+  width: 4rem;
+}
+
+.almanac .history {
+  margin-bottom: 1.5rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.almanac .history td {
+  padding: 0.125rem 1rem 0.125rem 0;
 }
 
 /* The flow screen: what is ready, the countdown, Pause and End, and nothing else. */

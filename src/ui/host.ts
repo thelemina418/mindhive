@@ -43,3 +43,12 @@ export function createHost(initial: GameState, now: number): Host {
     },
   };
 }
+
+/**
+ * The browser's local calendar day of wall-clock `ms`, as `YYYY-MM-DD`: the
+ * host's side of the Almanac's day buckets, so the engine reads no timezone.
+ */
+export function localDayKey(ms: number): string {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
