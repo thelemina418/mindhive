@@ -1,4 +1,7 @@
 import { add, D, mul, ZERO, type Num } from './num';
+import { openingHive, type Hive } from './hive';
+
+export * from './hive';
 
 /**
  * The three things the player can be doing (philosophy.md). Flow and breather
@@ -12,6 +15,10 @@ export type Mode = 'flow' | 'breather' | 'tending';
  */
 export interface GameState {
   readonly honey: Num;
+  /** Qi fixed by ☽ glyphs during flow, held for the next breather. */
+  readonly tide: Num;
+  /** The hive's cells, their contents, the arc's max radius and the allowance. */
+  readonly hive: Hive;
   readonly session: Session;
   /**
    * Credited time in seconds: trusted time plus provisional time the player
@@ -75,6 +82,8 @@ export type Action =
 export function initialState(): GameState {
   return {
     honey: ZERO,
+    tide: ZERO,
+    hive: openingHive(),
     session: session('tending', null),
     credited: 0,
     visible: true,

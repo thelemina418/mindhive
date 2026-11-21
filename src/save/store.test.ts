@@ -117,13 +117,56 @@ describe('save store', () => {
     });
   });
 
+  it('round-trips a hive with placed glyphs, a sanctum and Tide exactly', () => {
+    const base = initialState();
+    const arranged: GameState = {
+      ...played,
+      tide: D('1.5e320'),
+      hive: {
+        ...base.hive,
+        cells: { ...base.hive.cells, '0,-1': { kind: 'sealed', sanctum: 'Mercury' } },
+        contents: {
+          '1,0': { kind: 'glyph', planet: 'Moon', variety: 'Luna' },
+          '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' },
+        },
+        allowance: { planets: { Sun: 1, Moon: 1 }, sigils: { Conduit: 1 } },
+      },
+    };
+    const storage = fakeStorage();
+    createSaveStore(storage).save(arranged);
+    expect(createSaveStore(storage).load()).toEqual(arranged);
+  });
+
+  it('loads a version-2 save as the opening hive with zero Tide, keeping its honey and credited time', () => {
+    const v2 = JSON.stringify({
+      version: 2,
+      revision: 4,
+      savedAt: 9_000,
+      state: {
+        honey: { $num: [1, 0, 5000] },
+        session: { mode: 'tending', since: 8_000, trusted: 0, provisional: { awaySeconds: 0, held: { $num: [0, 0, 0] } } },
+        credited: 3600,
+        visible: true,
+        honesty: null,
+        clock: 9_000,
+      },
+    });
+    expect(createSaveStore(fakeStorage({ [KEY]: v2 })).load()).toEqual({
+      ...initialState(),
+      honey: D(5000),
+      credited: 3600,
+      session: { mode: 'tending', since: 8_000, trusted: 0, provisional: { awaySeconds: 0, held: D(0) } },
+      clock: 9_000,
+    });
+  });
+
   it('writes one versioned blob: version, revision, savedAt, state', () => {
     const storage = fakeStorage();
     const store = createSaveStore(storage, { now: () => 42 });
     store.save(played);
     store.save(played);
     const blob = JSON.parse(storage.data.get(KEY)!);
-    expect(blob).toMatchObject({ version: 2, revision: 2, savedAt: 42 });
+    expect(blob).toMatchObject({ version: 3, revision: 2, savedAt: 42 });
     expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
   });
 

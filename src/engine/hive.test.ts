@@ -1,0 +1,93 @@
+import { describe, expect, it } from 'vitest';
+import { cellsWithin, HEART, initialState, keyOf, neighbours, ring } from './engine';
+import { eq } from './num';
+
+/** The opening hive's cells grouped by state, read through the public shapes. */
+function byState() {
+  const { hive } = initialState();
+  const of = (kind: string) => cellsWithin(5).filter((c) => hive.cells[keyOf(c)]!.kind === kind);
+  return { hive, heart: of('heart'), open: of('open'), sealed: of('sealed'), unmapped: of('unmapped') };
+}
+
+describe('the opening hive', () => {
+  it('holds a state for every cell up to radius 5, 91 in all', () => {
+    expect(Object.keys(initialState().hive.cells)).toHaveLength(91);
+  });
+
+  it('has the Heart at the centre', () => {
+    expect(byState().heart).toEqual([HEART]);
+  });
+
+  it('has exactly two open cells: A on ring 1 and B on ring 2, with A adjacent to the Heart and to B', () => {
+    const { open } = byState();
+    expect(open).toHaveLength(2);
+    const a = open.find((c) => ring(c) === 1)!;
+    const b = open.find((c) => ring(c) === 2)!;
+    expect(a).toBeDefined();
+    expect(b).toBeDefined();
+    expect(neighbours(a)).toContainEqual(HEART);
+    expect(neighbours(a)).toContainEqual(b);
+  });
+
+  it('puts B directly behind A, so A lies between the Heart and B', () => {
+    const { open } = byState();
+    const a = open.find((c) => ring(c) === 1)!;
+    const b = open.find((c) => ring(c) === 2)!;
+    expect(b).toEqual({ q: 2 * a.q, r: 2 * a.r });
+  });
+
+  it('is the same every time', () => {
+    expect(initialState().hive).toEqual(initialState().hive);
+  });
+
+  it('seals every other ring-1 and ring-2 cell as a qliphah', () => {
+    const { sealed } = byState();
+    expect(sealed).toHaveLength(6 + 12 - 2);
+    expect(sealed.every((c) => ring(c) === 1 || ring(c) === 2)).toBe(true);
+  });
+
+  it('leaves rings 3 to 5 unmapped', () => {
+    const { unmapped } = byState();
+    expect(unmapped).toHaveLength(18 + 24 + 30);
+    expect(unmapped.every((c) => ring(c) >= 3)).toBe(true);
+  });
+
+  it('draws the map out to a max radius of 2 for the current arc', () => {
+    expect(initialState().hive.maxRadius).toBe(2);
+  });
+
+  it('grants an allowance of ☉ 1 and ☽ 1, with nothing placed', () => {
+    const { hive } = byState();
+    expect(hive.allowance.planets).toEqual({ Sun: 1, Moon: 1 });
+    expect(hive.allowance.sigils).toEqual({});
+    expect(hive.contents).toEqual({});
+  });
+
+  it('starts the Tide store at zero', () => {
+    expect(eq(initialState().tide, 0)).toBe(true);
+  });
+});
+
+describe('hex geometry', () => {
+  it('lists neighbours in the fixed order E, NE, NW, W, SW, SE', () => {
+    expect(neighbours(HEART)).toEqual([
+      { q: 1, r: 0 },
+      { q: 1, r: -1 },
+      { q: 0, r: -1 },
+      { q: -1, r: 0 },
+      { q: -1, r: 1 },
+      { q: 0, r: 1 },
+    ]);
+  });
+
+  it('measures ring as hex distance from the Heart', () => {
+    expect(ring(HEART)).toBe(0);
+    expect(ring({ q: 2, r: -1 })).toBe(2);
+    expect(ring({ q: -3, r: 3 })).toBe(3);
+    expect(ring({ q: 1, r: 4 })).toBe(5);
+  });
+
+  it('counts 1, 7, 19, 37, 61, 91 cells within radius 0 to 5', () => {
+    expect([0, 1, 2, 3, 4, 5].map((r) => cellsWithin(r).length)).toEqual([1, 7, 19, 37, 61, 91]);
+  });
+});
