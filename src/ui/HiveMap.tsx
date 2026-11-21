@@ -1,0 +1,236 @@
+import { releaseCapture } from './drag';
+import {
+  cellsWithin,
+  HIVE_RADIUS,
+  PATHS,
+  keyOf,
+  PLANET_SYMBOL,
+  ring,
+  type ActivePath,
+  type CellState,
+  type Content,
+  type Hex,
+  type Hive,
+  type Route,
+} from '../engine/engine';
+
+/** Centre-to-corner size of one hex, in SVG units. */
+const SIZE = 10;
+const SQRT3 = Math.sqrt(3);
+
+/** The centre of a flat-top hex in SVG units, the Heart at the origin. */
+const centre = (c: Hex): [number, number] => [SIZE * 1.5 * c.q, SIZE * SQRT3 * (c.r + c.q / 2)];
+
+/** The six corners of a flat-top hex of `size` around (x, y), as an SVG points list. */
+function corners(x: number, y: number, size: number): string {
+  return [0, 1, 2, 3, 4, 5]
+    .map((i) => {
+      const a = (Math.PI / 3) * i;
+      return `${(x + size * Math.cos(a)).toFixed(2)},${(y + size * Math.sin(a)).toFixed(2)}`;
+    })
+    .join(' ');
+}
+
+/** An inverted (point-down) triangle around (x, y): the mark of a qliphah. */
+function inverted(x: number, y: number, size: number): string {
+  const h = size * 0.5;
+  return `${x - h},${(y - h * 0.6).toFixed(2)} ${x + h},${(y - h * 0.6).toFixed(2)} ${x},${(y + h).toFixed(2)}`;
+}
+
+/** How a cell is drawn: its state, or unmapped when it lies beyond the arc's max radius. */
+type Drawn = CellState['kind'];
+
+const LABEL: Record<Drawn, string> = {
+  heart: 'Heart',
+  open: 'Open cell',
+  sealed: 'Qliphah',
+  unmapped: 'Unmapped',
+};
+
+/** A placed glyph: its planetary symbol in gold, its variety name beneath. */
+function Mark({ x, y, content }: { x: number; y: number; content: Content }) {
+  if (content.kind !== 'glyph') {
+    return (
+      <text class="glyph" x={x} y={y} text-anchor="middle" dominant-baseline="central">
+        ◇
+      </text>
+    );
+  }
+  return (
+    <>
+      <text class="glyph" x={x} y={y - SIZE * 0.12} text-anchor="middle" dominant-baseline="central">
+        {PLANET_SYMBOL[content.planet]}
+      </text>
+      <text class="variety" x={x} y={y + SIZE * 0.55} text-anchor="middle" dominant-baseline="central">
+        {content.variety}
+      </text>
+    </>
+  );
+}
+
+interface CellProps {
+  hive: Hive;
+  cell: Hex;
+  picked: boolean;
+  inspected: boolean;
+  available: boolean;
+  onClick: () => void;
+  onDragStart: () => void;
+  onDrop: () => void;
+}
+
+function Cell({ hive, cell, picked, inspected, available, onClick, onDragStart, onDrop }: CellProps) {
+  const k = keyOf(cell);
+  const state = hive.cells[k]!;
+  const drawn: Drawn = ring(cell) > hive.maxRadius ? 'unmapped' : state.kind;
+  const [x, y] = centre(cell);
+  const content = drawn === 'open' ? hive.contents[k] : undefined;
+  return (
+    <g
+      class={`cell ${drawn === 'sealed' ? 'qliphah' : drawn}${picked ? ' picked' : ''}${inspected ? ' inspected' : ''}${available ? ' available' : ''}`}
+      data-state={drawn}
+      data-cell={k}
+      data-available={available}
+      data-inspected={inspected}
+      aria-label={content?.kind === 'glyph' ? content.variety : LABEL[drawn]}
+      onClick={onClick}
+      onPointerDown={(e) => {
+        releaseCapture(e);
+        if (content?.kind === 'glyph') onDragStart();
+      }}
+      onPointerUp={onDrop}
+    >
+      <polygon class="outline" points={corners(x, y, SIZE * 0.94)} />
+      {picked && <polygon class="inset" points={corners(x, y, SIZE * 0.78)} />}
+      {drawn === 'heart' && <polygon class="engraved" points={corners(x, y, SIZE * 0.7)} />}
+      {drawn === 'sealed' && <polygon class="shell" points={inverted(x, y, SIZE)} />}
+      {drawn === 'sealed' && state.kind === 'sealed' && state.sanctum && (
+        <text class="sanctum" x={x} y={y} text-anchor="middle" dominant-baseline="central">
+          {PLANET_SYMBOL[state.sanctum]}
+        </text>
+      )}
+      {content && <Mark x={x} y={y} content={content} />}
+    </g>
+  );
+}
+
+/**
+ * An active path: a faint line for each of its links between the linked
+ * planets' glyphs, and its Hebrew letter at the midpoint of the first link.
+ */
+function PathLine({ path }: { path: ActivePath }) {
+  const ends = path.links.map(([a, b]) => [centre(a), centre(b)] as const);
+  const [first] = ends;
+  if (first === undefined) return null;
+  const [[ax, ay], [bx, by]] = first;
+  return (
+    <g class="path" data-path={path.path} aria-label={path.path}>
+      {ends.map(([[x1, y1], [x2, y2]], i) => (
+        <line key={i} x1={x1.toFixed(2)} y1={y1.toFixed(2)} x2={x2.toFixed(2)} y2={y2.toFixed(2)} />
+      ))}
+      <text
+        class="letter"
+        x={((ax + bx) / 2).toFixed(2)}
+        y={((ay + by) / 2).toFixed(2)}
+        text-anchor="middle"
+        dominant-baseline="central"
+      >
+        {PATHS[path.path].letter}
+      </text>
+    </g>
+  );
+}
+
+/** Seconds a dot takes to cross one cell. Cosmetic: nothing reads it back. */
+const STEP_SECONDS = 0.9;
+
+/**
+ * Qi in motion: along each route, one dot per step, travelling from a cell
+ * to the next toward the Heart, coloured by the tint of the qi leaving that
+ * cell (raw qi pale gold). The only hue on screen. Stranded routes have none.
+ */
+function Dots({ routes }: { routes: readonly Route[] }) {
+  return (
+    <g class="flow" aria-hidden="true">
+      {routes.flatMap(({ source, cells, tints }) =>
+        !cells || !tints
+          ? []
+          : cells.slice(0, -1).map((from, i) => {
+              const [x1, y1] = centre(from);
+              const [x2, y2] = centre(cells[i + 1]!);
+              const tint = tints[i];
+              return (
+                <circle
+                  key={`${keyOf(source)}:${i}`}
+                  class={`qi ${tint ? tint.toLowerCase() : 'raw'}`}
+                  data-source={keyOf(source)}
+                  data-tint={tint ?? 'raw'}
+                  r={SIZE * 0.12}
+                >
+                  <animateMotion
+                    from={`${x1.toFixed(2)},${y1.toFixed(2)}`}
+                    to={`${x2.toFixed(2)},${y2.toFixed(2)}`}
+                    dur={`${STEP_SECONDS}s`}
+                    repeatCount="indefinite"
+                  />
+                </circle>
+              );
+            }),
+      )}
+    </g>
+  );
+}
+
+const EXTENT = SIZE * (1.5 * HIVE_RADIUS + 1);
+const VIEW = `${-EXTENT} ${-EXTENT} ${2 * EXTENT} ${2 * EXTENT}`;
+
+/**
+ * The hive as flat-top hexes: honey-gold strokes on near-black, qliphoth in
+ * broken, dim, inverted strokes, and every cell beyond the arc's max radius
+ * as unmapped darkness. Hue is reserved for qi in motion, the route dots.
+ * A picked-up glyph is drawn inset, and the cells it can go to outlined clearly.
+ */
+export interface HiveMapProps {
+  hive: Hive;
+  /** The cell whose glyph is picked up, shown inset, or null. */
+  picked: Hex | null;
+  /** The cell shown in the Inspector, marked on the map, or null. */
+  inspected: Hex | null;
+  /** Whether a picked glyph could go to `cell`; such cells get a clear outline. */
+  available: (cell: Hex) => boolean;
+  onCell: (cell: Hex) => void;
+  /** Pressing on a placed glyph starts a drag of it. */
+  onDragStart: (cell: Hex) => void;
+  /** A drag was released over `cell`. */
+  onDrop: (cell: Hex) => void;
+  /** The routes qi is flowing along, drawn as moving dots; empty in tending. */
+  routes: readonly Route[];
+  /** The active paths, drawn as faint lines between their glyphs; empty in tending. */
+  paths: readonly ActivePath[];
+}
+
+export function HiveMap({ hive, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths }: HiveMapProps) {
+  const pickedKey = picked && keyOf(picked);
+  const inspectedKey = inspected && keyOf(inspected);
+  return (
+    <svg class="hive-map" viewBox={VIEW} role="img" aria-label="Hive">
+      {cellsWithin(HIVE_RADIUS).map((c) => (
+        <Cell
+          key={keyOf(c)}
+          hive={hive}
+          cell={c}
+          picked={keyOf(c) === pickedKey}
+          inspected={keyOf(c) === inspectedKey}
+          available={available(c)}
+          onClick={() => onCell(c)}
+          onDragStart={() => onDragStart(c)}
+          onDrop={() => onDrop(c)}
+        />
+      ))}
+      {paths.map((p) => (
+        <PathLine key={p.path} path={p} />
+      ))}
+      <Dots routes={routes} />
+    </svg>
+  );
+}

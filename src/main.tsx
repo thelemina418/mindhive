@@ -1,10 +1,10 @@
 import { render } from 'preact';
 import { signal } from '@preact/signals';
-import { App } from './ui/App';
+import { App, type Picked } from './ui/App';
 import { SaveControls } from './ui/SaveControls';
 import { StaleNotice } from './ui/StaleNotice';
 import { createHost } from './ui/host';
-import { initialState } from './engine/engine';
+import { initialState, type Hex } from './engine/engine';
 import { createSaveStore } from './save/store';
 import { startAutosave } from './save/autosave';
 import './ui/style.css';
@@ -15,6 +15,15 @@ const store = createSaveStore(localStorage);
 const host = createHost(store.load() ?? initialState(), now());
 // Mirrors store.stale after every write, so the notice can follow it.
 const stale = signal(false);
+// What the player has picked up to place on the hive.
+const picked = signal<Picked | null>(null);
+// What the player is dragging; a release anywhere, even off the page, ends it.
+const drag = signal<Picked | null>(null);
+// The cell shown in the Inspector; any click on a cell sets it.
+const inspected = signal<Hex | null>(null);
+const endDrag = () => (drag.value = null);
+document.addEventListener('pointerup', endDrag);
+document.addEventListener('pointercancel', endDrag);
 const save = () => {
   store.save(host.state.value);
   stale.value = store.stale;
@@ -44,7 +53,7 @@ const importText = (text: string): boolean => {
 render(
   <>
     <StaleNotice stale={stale} reload={() => location.reload()} />
-    <App state={host.state} dispatch={host.dispatch} now={now} />
+    <App state={host.state} dispatch={host.dispatch} now={now} picked={picked} drag={drag} inspected={inspected} />
     <SaveControls exportText={() => store.exportText(host.state.value)} importText={importText} />
   </>,
   document.getElementById('app')!,

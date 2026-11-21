@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { D, add, sub, mul, div, pow, lt, lte, gt, gte, eq, max, min, fmt } from './num';
+import { D, add, sub, mul, div, pow, lt, lte, gt, gte, eq, max, min, fmt, fmtRate } from './num';
 
 const THIN = ' ';
 
@@ -103,5 +103,26 @@ describe('arithmetic and comparison', () => {
     expect(eq(D(5), 5)).toBe(true);
     expect(fmt(max(3, D(7)))).toBe('7');
     expect(fmt(min(3, D(7)))).toBe('3');
+  });
+});
+
+describe('fmtRate: a rate per second, one decimal place', () => {
+  it('shows one decimal place, even for a whole number', () => {
+    expect(fmtRate(D(2))).toBe('2.0');
+    expect(fmtRate(D(1.4))).toBe('1.4');
+    expect(fmtRate(D(0))).toBe('0.0');
+  });
+
+  it('reads a float that lands just below a tenth as that tenth, and truncates otherwise', () => {
+    expect(fmtRate(D(2).mul(0.7))).toBe('1.4');
+    expect(fmtRate(D(0.36))).toBe('0.3');
+  });
+
+  it('groups thousands with a thin space like fmt', () => {
+    expect(fmtRate(D(12480.25))).toBe('12 480.2');
+  });
+
+  it('hands over to fmt from 1e6', () => {
+    expect(fmtRate(D(1.23e45))).toBe('1.23e45');
   });
 });

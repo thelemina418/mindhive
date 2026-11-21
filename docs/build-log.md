@@ -25,3 +25,140 @@ FLAG: 14.2h with no new milestone (First flow session (placeholder) 0.8h → end
 ```
 
 The flag is expected: chunk 01 has no progression to reach.
+
+## 02: Hive
+
+**Built (#10, opening hive on screen)**: axial hex geometry in `src/engine/hive.ts`, re-exported from the engine (neighbours in the order E, NE, NW, W, SW, SE; ring; cells within a radius; `keyOf` cell keys). `GameState` gains `hive` (a `CellState` for each of the 91 cells, `contents` of occupied open cells, the arc's `maxRadius`, and the `allowance` per planet and per sigil kind) and a `tide` store at zero. `initialState()` builds the opening hive. The UI draws it as an SVG of flat-top hexes (`HiveMap`) with an allowance readout (`☉ Sol · 0 of 1 placed`). Saves are version 3.
+
+**Improvised**:
+- **A lies E of the Heart.** A is axial (1, 0) and B is (2, 0), one and two steps along `DIRECTIONS[0]` (E). The direction names follow the conventional axial labelling. On the flat-top drawing, axial E sits down and to the right of the Heart.
+- The Heart is stored as a cell of kind `heart`, so `hive.cells` covers all 91 cells. A sealed cell carries `sanctum: Planet | null`, and an empty open cell has no entry in `contents`.
+- Planets are named in code by their planet names (`Sun`, `Moon`, …), with symbols in `PLANET_SYMBOL`. `VARIETIES` lists each planet's varieties by name only. The principle, tint and rate numbers are left to the placement and routing ticket.
+- The opening `maxRadius` is 2, Nigredo's max hive radius in `progression-map.md`. The renderer draws every cell beyond `maxRadius` as unmapped, whatever its stored state.
+- Qliphoth are drawn dashed (broken) at 40% opacity (dim), each with a point-down triangle (inverted). Unmapped cells are an outline at 8% opacity. A test checks that the hive's CSS rules use only `--gold` and `--ground`, and that the SVG markup carries no colour of its own.
+- Cells carry an `aria-label` (`Heart`, `Open cell`, `Qliphah`, `Unmapped`) rather than an SVG `<title>`, which browsers would show as a hover tooltip.
+- The copy test now also reads the fixed text of template literals.
+- A v2 save migrates by adding the opening hive and zero Tide. Production is still the foundation's placeholder rate until routing lands.
+
+**Built (#11, Sol makes honey at the Heart)**: `place`, `move` and `remove` actions (`src/engine/placement.ts`), refused outside tending, on anything but a free open cell within the arc's max radius, or beyond the allowance. The variety catalogue and the `TUNING` table (`src/engine/catalogue.ts`), and a pure, per-hive cached `hiveRates` (`src/engine/routing.ts`). `advance` now makes `hiveRates(state).honey` × seconds, ×`TUNING.breather` in a breather; the placeholder rate table is gone. The UI picks a glyph from the allowance or the hive and places, moves or returns it with clicks.
+
+**Improvised**:
+- **Placed counts are derived, not stored.** The allowance holds only the totals; what is placed is counted from `contents`, so `remove` returns a glyph to the allowance by deleting it, and `move` cannot get the count wrong.
+- `place` names only a variety; its planet comes from `CATALOGUE`. A variety with no allowance for its planet is refused. Sigils are not placed yet.
+- An illegal `place`, `move` or `remove` returns the very same state object (not a copy), so callers can test for a no-op with `===`. Moving a glyph onto its own cell counts as occupied and is refused.
+- **The extension seam is `CATALOGUE[variety].step(qi)`.** Each variety has a `step` applied once to the `Qi` packet passing through it (route order, source first); a source also has `emits`. `Qi` holds only `rate` for now; #12 adds tint and the Salt share to it. Luna, Hermes and Aphrodite pass qi through unchanged until their tickets. Steps are keyed by variety, not principle, since Hermes and Aphrodite share Mercury with different effects.
+- Every tunable number (Sol's emission 1, Sulphur ×2, breather ×2) is in `TUNING`; the catalogue refers to it.
+- **Route geometry** is `{ source, cells }` per source, cells from the source to the Heart inclusive, or `cells: null` when stranded. Routes pass through any occupied cell (glyph or sigil), so a Conduit will carry them with no router change.
+- BFS keeps the first parent it finds, expanding in `DIRECTIONS` order, so among equal-length routes the one through the earlier direction (at the earliest step) wins.
+- "Recomputed only when the layout changes" is a `WeakMap` keyed on the `hive` object: placement makes a new hive, everything else keeps it, so `advance` calling `hiveRates` per tick is a lookup.
+- **The foundation's engine and host tests now start from Sol on A** (2 honey/s), since an empty hive makes nothing; their expected honey doubled and the same properties hold. The placeholder "breather rate differs from flow" test became the 1×/2×/0× test.
+- **The pace runner's `place-all-allowance` move is real**: sources first, each on the free open cell nearest the Heart (ring, q, r order). In the opening that is Sol on A and Luna on B. The first cycle makes no honey (the hive starts empty); 15 hours then ended at honey 117 600 (superseded: #18 replaced this stopgap, and 15 hours now end at honey 92 400).
+- **Click rules**: clicking an allowance readout (now a button) picks that variety if any is left; clicking it again drops it. Clicking a placed glyph picks it up; clicking it again drops it. With a pick, clicking an available cell dispatches `place` or `move`, and clicking anything else drops the pick. With a glyph picked from the hive, clicking any allowance readout dispatches `remove`. Outside tending nothing is picked, nothing is dispatched, and no cell is shown available.
+- The pick is a signal owned by `main.tsx` and passed to `App` as `picked` (like `stale`), so `App` stays hook-free and its tests can call it as a function. It is never saved.
+- A picked-up glyph is drawn with an inner hex outline (inset); a picked allowance readout is pressed in with a gold inset border. Available cells get a heavier outline. A placed glyph shows its symbol with its variety name beneath, and the cell's `aria-label` is the variety name.
+
+**Built (#16, drag to place)**: the player can drag a glyph from an allowance readout or a placed cell onto a free open cell, with pointer events. A drop dispatches the same stamped `place` or `move` as click-to-pick. While dragging, the glyph is shown picked up and the cells it can go to are shown available. Outside tending nothing drags.
+
+**Improvised**:
+- **The drag is its own signal, `drag`**, owned by `main.tsx` beside `picked` and passed to `App`, so `App` stays hook-free. It is set on pointerdown and cleared by any pointerup or pointercancel (on `main`, and on `document` for releases elsewhere). It is never saved.
+- **A drop is a pointerup over a cell.** The UI checks `isFree` before dispatching, so a drop on the Heart, a qliphah, an occupied cell, an unmapped cell or off the hive dispatches nothing. Dropping onto an allowance readout does nothing; returning a glyph is still click-only.
+- **Drag and click coexist without a movement threshold.** A press and release on the same element is a click: the release over the glyph's own cell is refused (occupied), the release on a readout has no drop handler, and the click that follows runs the click-to-pick rules unchanged. A drop elsewhere lands the browser's click on a common ancestor, which has no handler. A successful drop also clears any click pick.
+- **Touch is best-effort**: touch pointers are implicitly captured by the pressed element, so pointerdown releases the capture (`src/ui/drag.ts`) and the release lands on whatever is under the finger. The hive SVG and the readouts are `touch-action: none` and `user-select: none`; the cost is that a swipe starting on the hive at phone width does not scroll the page.
+- No ghost glyph follows the pointer; the inset on the source and the available outlines are the drag feedback.
+- The tests use the `App` tree as the seam, firing its `onPointerDown`/`onPointerUp` props like the click tests fire `onClick`.
+
+**Built (#12, Luna: tint and Tide)**: the `Qi` packet carries `tint` (an `Element`, or null while raw) and `fixed` (qi/s fixed into Tide so far). Luna's `step` tints Water and, in flow, fixes `TUNING.salt` (30%) of the passing rate into Tide. Arriving qi becomes honey at rate × (1 + `TUNING.zodiac[tint]`), raw at ×1; every zodiac multiplier is 0 until spec 05. `hiveRates` reports Tide/s; `advance` adds Tide/s × seconds to the Tide store in flow. Hidden flow holds Tide beside honey in `Away.tide`; Working releases both, Not working drops both. Saves are version 4.
+
+**Improvised**:
+- **Luna fixes only during flow.** `mechanics-nigredo.md` says Luna fixes "during flow", so in a breather its share goes on to the Heart: the puzzle hive (Sol on B, Luna on A) runs 1.4 honey/s and 0.6 Tide/s in flow, and 4 honey/s (2 qi/s unfixed, ×2) with no Tide in a breather. Releasing Tide in a breather is spec 03.
+- **`hiveRates(state, mode = 'flow')`**: the router takes `'flow' | 'breather'` and passes `fixing` to every `step(qi, fixing)`, so a principle that behaves differently in a breather lives in its own step. Both results are cached per hive. The rates are per second at speed ×1; `advance` still applies the breather's ×2 to honey and Tide alike.
+- Luna's step keeps its tint in a breather; tint is a property of the route, not of the mode.
+- **Route geometry carries `tints`**, parallel to `cells`: the tint of the qi leaving each cell after its glyph acts (null while raw), the Heart's entry being the arriving tint; `tints` is null for a stranded route. #15's dots read this.
+- `Element` is `'Fire' | 'Water' | 'Air' | 'Earth'` (Spirit later), exported from `catalogue.ts`. Hermes and Aphrodite still pass qi through untinted until #17.
+- **Save v4**: `Away` gained `tide`, so `session.provisional` and a non-null `honesty` from a v3 save get zero Tide. The opening `tide` store already round-tripped in v3.
+- The foundation's "1×, 2×, 0×" advance test moved from the Luna puzzle to Sol on A, since Luna now changes the flow rate.
+
+**Built (#18, pace runner places all allowance)**: the pace runner's `place-all-allowance` move follows the spec heuristic: each source goes on the free open cell farthest from the Heart that still gets a route once the cells between are filled, and the remaining glyphs fill those cells. It acts only through `apply`; no milestones were added. On the opening hive it places Sol on B and Luna on A, replacing #11's stopgap (sources nearest the Heart, which gave Sol on A and Luna on B).
+
+**Improvised**:
+- **"Still gets a route" means the shortest chain through occupied or free open cells.** For each candidate cell the move runs a BFS to the Heart through cells that are occupied or free, expanding neighbours in `DIRECTIONS` order as the router does. The candidate qualifies when that chain's empty cells number no more than the glyphs left after the source. Candidates are tried farthest ring first, ties in `cellsWithin` order. The BFS lives in `src/pace/registry.ts` because the router's own `route` follows only occupied cells and is private.
+- **The cells between are filled nearest the Heart first, with non-sources before sources**, so a Luna goes on the route rather than a second Sol. Sources are placed one at a time, each with its own cells between, until no source is left or none can be routed. Any glyph still unplaced then goes on the free cell nearest the Heart, so the move always spends the whole allowance when there is room.
+- **The pace tests now use the computed rates.** In the opening layout each cycle after the first makes 4200 honey and 1800 Tide in flow (1.4 and 0.6 /s for 50 min) and 2400 honey in the breather (2 /s at ×2 for 10 min, no Tide). The milestone test's `6000 honey` is now first seen at 2.0h (end of the second cycle's breather), not 1.83h.
+
+**Pace runner reported** (default span, 15 credited hours; 14 producing cycles × 6600 honey):
+
+```
+Pace · 15 cycles · 15.0h credited · honey 92 400
+
+Milestones (milestone · credited hours · target)
+  First flow session (placeholder) · 0.8h · target —
+
+FLAG: 14.2h with no new milestone (First flow session (placeholder) 0.8h → end of run 15.0h)
+```
+
+**Built (#15, route dots)**: in flow and in a breather, `HiveMap` draws qi dots along every route `hiveRates` computed for that mode, each crossing one step toward the Heart on a loop. A dot is coloured by its tint: raw qi pale gold, Water the Water colour. There are no dots in tending, and none for a stranded source.
+
+**Improvised**:
+- **One dot per step of a route**, from a cell to the next, coloured by `tints[i]` (the tint of the qi leaving that cell). Sol on B → Luna on A shows a pale-gold dot from B to A and a Water dot from A to the Heart, so the colour changes where Luna acts.
+- **The motion is SMIL `<animateMotion>`** (`from`/`to` points, 0.9 s per step, repeating), so no script or timer drives it and nothing reads it back. Preact's types have no `path` on `animateMotion`, hence `from`/`to`. The dots sit in an `aria-hidden` group drawn above the cells.
+- `HiveMap` takes `routes`; `App` passes `hiveRates(s, mode).routes` in flow and breather and `[]` in tending.
+- **Colours**: `--qi` (#f1e3b4, pale gold, lighter than the line-art gold) and `--water` (#4f8fd6) are tokens on `:root`; `docs/design/` names each element's colour but gives no values, so these are placeholders. Only Water has a rule (`.qi.water`), as Water is the only tint so far; a new element needs a token and a `.qi.<element>` rule. A test checks that literal colours appear only on `:root` and that `--qi` and the element tokens are used only by `.qi` rules.
+- Dots ignore `prefers-reduced-motion` for now: SMIL animations are not governed by CSS.
+
+**Built (#13, paths and the Samekh line)**: the six Nigredo paths are data in `PATHS` (`src/engine/catalogue.ts`): planets, Hebrew letter, trump, one-sentence effect and base number, the numbers in `TUNING.paths` and the strength coefficient in `TUNING.pathLinks`. `src/engine/paths.ts` finds the connected components of occupied cells and the active paths. `hiveRates` returns `paths` (each `{ path, strength, links }`, in `PATHS` order). Ayin and Nun act on the rates; Samekh, Resh, Tzaddi and Peh are listed but change nothing until spec 03 or 04. `HiveMap` draws each active path as a faint gold line between its linked glyphs with its letter at the midpoint.
+
+**Improvised**:
+- **Components are joined by any occupied cell, glyph or sigil**, and never through the Heart. `components(hive)` is the seam #17's Conduit needs: a sigil already joins a component, so it needs no path change.
+- **When several components activate a path, the one with the most links sets its strength** and supplies its `links`. Links are not summed across components, since the spec counts pairs "in that component".
+- **Path effects are hive-wide.** The effect sentences name no scope, so Ayin boosts every Sol and Nun decays every stranded source, not only those in the path's component.
+- **Effects scale as base × strength.** Ayin makes Sol emit 1 × (1 + 0.5 × strength) qi/s, before its own Sulphur. Nun sends 0.2 × strength of a stranded source's raw emission (after Ayin, before its own principle) into a route. How Samekh's ×1.5 scales is left to spec 03.
+- **Nun's "nearest route"** is the route cell, the Heart included, with the least hex distance from the stranded source. Ties go to the cell met first walking the routes in order, each from source to Heart. The decayed qi enters at that cell and flows on to the Heart through every glyph from there, its own included: Sulphur multiplies it, Luna tints it and fixes its share in flow. With no route anywhere it is lost. Route geometry is unchanged: a stranded source keeps `cells: null`, and no dots show the decay.
+- `strength` is a plain `number`, not a `Num`: it is a multiplier of order 1, never a stored amount.
+- The renderer draws one line per link and the letter once, at the midpoint of the first link (links are listed A glyph by B glyph, in content order). `HiveMap` reads the paths from `hiveRates({ hive })`, which is cached per hive, so it needs no new prop. Path lines take no pointer events, so they never block a click or a drop.
+- Base numbers for the later paths: Resh 0.2 (breather +20%), Tzaddi 10 (diversion points), Peh 1 (the share of a qliphah's drain that is ignored).
+
+**Built (#17, Hermes, Aphrodite and Conduit in the router)**: Hermes' `step` tints Air and Aphrodite's tints Earth; both pass the rate and the fixed share on unchanged. The Conduit sigil already carried routes and joined components for paths (the router's BFS and `components(hive)` follow any occupied cell, and `flowAlong` applies a step only for glyphs), so it needed no engine change, only tests. Aphrodite pulls adjacent sources through her route (see Improvised). Route dots gained `--air` and `--earth` tokens with `.qi.air` and `.qi.earth` rules.
+
+**Improvised**:
+- **"Without loss" has nothing to act on yet.** No glyph loses qi in Nigredo until spec 04's qliphah drain and conquest diversion, so Hermes' step is the identity on the rate. Spec 04 should exempt a Hermes from whatever per-glyph loss it adds.
+- **"Distance 0 for path reach" is already true.** Paths in `mechanics-nigredo.md` are active across any unbroken chain of occupied cells, with no distance limit, so a Hermes extends reach simply by being an occupied cell in the chain, like any glyph. A test pins that Sol, Hermes and Luna in a row share one component (Samekh, Ayin and Resh at strength 1). Reach becomes a number only if a later arc caps path distance.
+- **Sigils are placed in tests by writing them into `hive.contents`**, with a matching `allowance.sigils`, because `apply` has no sigil placement until a sigil allowance can be earned (spec 04's ☿ sanctum). The tests then go through `hiveRates` like every other router test.
+- **Placeholder colours**: Air `#d8d27a` and Earth `#7a9a52`; `philosophy.md` names one colour per element but gives no values.
+- **Aphrodite's draw is a pull (design call: "pull adjacent sources").** As written it could never apply: routes follow any occupied cell, so a source next to a routed Aphrodite is never stranded, and a stranded one only ever has a stranded Aphrodite beside it. Instead, any source adjacent to an Aphrodite that has a route sends its qi through her route, even when it has a shorter one of its own, so it passes her and arrives tinted Earth unless a later glyph tints it again. The details:
+  - **Geometry**: the source's route is its own cell, then Aphrodite's route to the Heart (`cells: [source, aphrodite, …, HEART]`), drawn by the route dots like any other.
+  - **Her route never runs back through the source.** It is her shortest route with the source's cell treated as empty, so the source's glyph applies once (Sol's Sulphur doubles once). If her only route is through the source (Sol on A, Aphrodite behind it on B), she cannot pull it and the source keeps its own route.
+  - **Several Aphrodites beside one source**: the first able to pull, in the E, NE, NW, W, SW, SE order, pulls it; not the one with the shortest route.
+  - **Aphrodite next to Aphrodite**: pulls do not chain. Only sources are pulled; an Aphrodite's own route is the plain shortest route (through another Aphrodite if that is the shortest), and qi passing two Aphrodites is simply Earth.
+  - **Nun**: no interaction. Nun acts only on stranded sources, and a stranded source never has a routed Aphrodite beside it, so decayed qi is never pulled; it still enters the nearest route cell, pulled routes included.
+
+**Built (#14, Inspector)**: clicking any cell, in any mode, fills a fixed Inspector panel below the hive. Its lines come from a pure `inspect(cell, state, rates)` in `src/ui/Inspector.tsx`; the panel reads the state signal, so its numbers move during flow. The selected cell is a third UI signal, `inspected`, owned by `main.tsx` beside `picked` and `drag`, and never saved. `hiveRates` gains `byCell` (per occupied cell: qi/s entering it and the sources whose qi passes through) and `bySource` (honey/s each source's qi makes at the Heart, Nun decay included, 0 when stranded). `fmtRate` in `num.ts` formats rates.
+
+**Improvised**:
+- **Rates show one decimal place**: `fmtRate` gives `2.0`, `1.4`, `0.0`, truncated like `fmt`'s mantissa with the same float slack (so 2 × 0.7 reads `1.4`), thin-space grouped, and hands over to `fmt` from 1e6. Units are written after it (`2.0 qi/s`, `1.4/s`). Stores (honey, Tide) stay whole numbers through `fmt`.
+- **Selection rule**: any click on a cell inspects it first, in every mode; in tending the click-to-pick rules then run unchanged. So clicking a glyph both inspects and picks it up, and clicking a free cell with a pick places there and inspects that cell. A drop of a drag also inspects the cell dropped on. Clicking the same cell again keeps it inspected; nothing clears the panel. Every cell now shows a pointer cursor, and the inspected cell gets a heavier, solid outline (`data-inspected`). No cell has a hover handler; a test checks it.
+- **Glyph readout** (4 lines): name line `☽ Luna · Salt · tints 🜄` (`· source` for a source; the tint is read from the variety's own `step`, so Hermes shows `tints 🜁` and Aphrodite `tints 🜃`), the effect sentence (`Fixes 30% of passing qi into Tide`, `Emits raw qi and multiplies passing qi ×2`; Hermes and Aphrodite use their `mechanics-nigredo.md` effects), the route line, and a store line.
+- **Route line**: `On route from Sol · 2.0 qi/s through` names the *other* sources whose qi passes through (a repeated variety as `Sol ×2`), and the rate is the qi/s entering the cell before its glyph acts, all routes summed, a source's own emission included. A source with only its own qi shows `On route to Heart · 1.0 qi/s through`. A stranded source shows `Stranded`; any other glyph no qi reaches shows `No qi passes through`.
+- **Store lines**: Luna shows the spec's `Tide  1 840  · releases in next breather` (the hive's whole Tide store, double spaces kept from the spec). A source shows `Honey · 1.4/s from this source` while its qi makes any honey (none when stranded, unless Nun decays some). Other glyphs have no store line yet.
+- **Non-glyph readouts**: Heart `Heart` / `Honey  12 480  · 1.4/s`; empty open cell `Open cell · empty`; qliphah `Qliphah · sealed` / `Conquering it adds the cell to the hive`; sanctum `☿ Sanctum · Mercury` (shown dim) / `Conquering it unseals Mercury`; unmapped (beyond the arc's max radius, or off the hive) `Unmapped · beyond this arc`; Conduit `◇ Conduit · sigil` / `Carries routes and paths` / route line. The second line of each is its one effect sentence.
+- **Rates follow the mode**: in a breather the Inspector reads the breather rates (Luna fixes nothing), otherwise the flow rates, so tending shows what flow would make. Rates are per second at speed ×1; the breather's ×2 is not applied in the panel.
+- "No sentence but the effect line" is tested by shape: no line ends in `.` or `!`, and every `·`-part of the other lines is at most five words. The Inspector copy lives in `Inspector.tsx`, so the existing copy test scans it for banned words.
+- Seams tested: `fmtRate`; `hiveRates(...).byCell` / `bySource`; `inspect`; and the `App` tree (clicks set `inspected`, the panel's lines). The seams were chosen by the implementer, not confirmed with the user.
+
+**Review fixes** (code review of `spec-02-hive`):
+- **Path lines only in flow and breathers.** The spec's testing line puts route dots and path lines in flow and breather only. `HiveMap` now takes `paths` as a prop beside `routes`; `App` passes `rates.paths` in flow and breather and `[]` in tending, so `HiveMap` no longer calls `hiveRates`. This replaces #13's "needs no new prop".
+- **The sanctum drawing has a render test** (story 9): a sanctum cell is drawn sealed, with its planet's glyph at below-full opacity.
+- **Emission is a `Num` end to end (ADR-0003).** `VarietyInfo.emits` is a `Num`, and the router carries each source's emission, Ayin's boost and Nun's decay as `Num`s. Path strength and the `TUNING` coefficients stay plain numbers: they are multipliers, not amounts.
+- **Each glyph's own contribution** is `byCell[k].fixed`, the Tide/s that cell's glyph fixes (Luna in flow, 0 otherwise), summed over every route through it, beside `through` and `sources`. It is the spec's "its own contribution (such as Tide fixed)"; Tide is the only per-glyph output in Nigredo, since a source's honey is already in `bySource`.
+- **Aphrodite's Inspector effect line** now reads `Pulls adjacent sources’ qi through its route`, matching #17's ruling that she pulls any adjacent source, not only a stranded one.
+- **"Source" is in the glossary**, as the spec and the Inspector use it: a glyph that emits raw qi of its own.
+- **Path effect sentences are built from `TUNING.paths`**, like the Inspector's effect lines, so retuning a base number changes its sentence. A test pins today's six sentences. Peh's base (1) reads as "ignores its drain" and has no number to write in.
+- **One route search.** `shortestChain(from, to, canPass)` and `reachable(from, canPass)` in `src/engine/hive.ts` share one breadth-first search that expands neighbours in E, NE, NW, W, SW, SE order. The router's `route` (occupied cells, minus the cell Aphrodite avoids), `components` (occupied cells, never the Heart) and the pace runner's `cellsBetween` (occupied or free cells) all use it; the pace runner reaches it through the engine's public exports. This supersedes #18's note that the BFS lives in `src/pace/registry.ts`.
+- **Declared variety facts.** `VarietyInfo` now declares `tint` (the element, or null), `ayin` (Ayin boosts this source; Sol), `pulls` (pulls adjacent sources through its route; Aphrodite) and `store` (the store the Inspector shows beside it; Luna's Tide). A `step` now does only its principle, and the router applies the declared `tint` after it, so Hermes and Aphrodite share one identity step. The Inspector reads `tint` instead of running a step on a dummy packet (`tintOf` is gone), and neither the router nor the Inspector checks a variety by name. The Inspector's misnamed `sealed` variable, which held any cell's state, is now `cellState`. This revises #11's "extension seam is `step`" and #14's "tint read from the variety's own step".
+- The #11 entry's "honey 117 600" now notes that #18 replaced that stopgap (92 400 at 15 hours).
+- Left as the spec asks: `HiveRates.diversion` and `PathInfo.base`.
+
+**Fix: drops on empty cells.** Cell outlines are unfilled, and SVG hit-tests only painted areas by default, so a cell took a click or a drop only on its thin stroke or on a glyph's text. Releasing a drag over an empty cell's dark interior landed on the SVG background and did nothing, which made dragging feel unreliable. `.cell .outline` now has `pointer-events: all`, so the whole hex is the target. The render-to-string tests do no hit-testing, so a CSS test pins the rule.
+
+**Swap and return to the allowance (playtest).** Two gaps from playing the build:
+- **Swapping.** A new engine action `swap` (`a`, `b`, stamped with `at`) exchanges the glyphs on two different occupied cells, only while tending; the allowance is untouched. `move` still refuses an occupied cell, as the spec says, so swap is its own action rather than a looser `move`. In the UI a glyph from the hive can go to a free cell (`move`) or onto another glyph (`swap`), by drag or by click-to-pick; both show as available while it is held. A glyph from the allowance dropped on an occupied cell is still refused (no replace).
+- **Back to the allowance.** Dropping a glyph dragged from the hive onto any allowance readout sends `remove`. While a glyph from the hive is picked up or dragged, the allowance readouts get a clear outline, the same "available" grammar as cells, so the way back is visible. Clicking a readout with a hive glyph picked up still removes it, as before.

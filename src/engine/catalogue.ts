@@ -1,0 +1,173 @@
+/**
+ * The variety catalogue and the one table of tunable numbers. Every number the
+ * pace runner may tune lives in TUNING; the catalogue only refers to it.
+ */
+import { add, D, mul, type Num } from './num';
+import type { Planet, Variety } from './hive';
+
+/** Every tunable number of the hive, in one place (mechanics-nigredo.md). */
+export const TUNING = {
+  /** Raw qi/s a Sol emits. */
+  solEmission: 1,
+  /** Sol's Sulphur: the multiplier on qi passing through it, its own included. */
+  sulphur: 2,
+  /** How much faster the whole hive runs during a breather. */
+  breather: 2,
+  /** Luna's Salt: the share of passing qi fixed into Tide during flow. */
+  salt: 0.3,
+  /**
+   * The zodiac multiplier for each element: tinted qi becomes honey at ×(1 +
+   * this). Every one is 0 until the zodiac lands (spec 05).
+   */
+  zodiac: { Fire: 0, Water: 0, Air: 0, Earth: 0 } as Readonly<Record<Element, number>>,
+  /**
+   * Each path's base number, which its effect scales by strength
+   * (mechanics-nigredo.md, Paths).
+   */
+  paths: {
+    /** Tide releases ×this (spec 03). */
+    Samekh: 1.5,
+    /** Sol emission +this share. */
+    Ayin: 0.5,
+    /** The share of a stranded source's qi that decays into the nearest route. */
+    Nun: 0.2,
+    /** Breather length +this share (spec 03). */
+    Resh: 0.2,
+    /** Conquest diversion +this many points (spec 04). */
+    Tzaddi: 10,
+    /** The share of a qliphah's drain that qi entering it ignores (spec 04). */
+    Peh: 1,
+  } as Readonly<Record<PathName, number>>,
+  /** Path strength is 1 + this × ln(links). */
+  pathLinks: 0.5,
+} as const;
+
+/** The six Nigredo paths, by the name of their Hebrew letter. */
+export type PathName = 'Samekh' | 'Ayin' | 'Nun' | 'Resh' | 'Tzaddi' | 'Peh';
+
+export interface PathInfo {
+  /** The two planets the path joins. */
+  readonly planets: readonly [Planet, Planet];
+  readonly letter: string;
+  readonly trump: string;
+  /** Its one-sentence effect, the base number written in. */
+  readonly effect: string;
+  /** The base number, from TUNING.paths. */
+  readonly base: number;
+}
+
+/** A share as a whole percentage: 0.5 → `50%`. */
+const percent = (share: number): string => `${Math.round(share * 100)}%`;
+
+/** The paths, in the order they are reported (mechanics-nigredo.md, Paths). */
+export const PATHS: Readonly<Record<PathName, PathInfo>> = {
+  Samekh: {
+    planets: ['Sun', 'Moon'],
+    letter: 'ס',
+    trump: 'Temperance',
+    effect: `Tide releases ×${TUNING.paths.Samekh}`,
+    base: TUNING.paths.Samekh,
+  },
+  Ayin: {
+    planets: ['Sun', 'Mercury'],
+    letter: 'ע',
+    trump: 'Devil',
+    effect: `Sol emission +${percent(TUNING.paths.Ayin)}`,
+    base: TUNING.paths.Ayin,
+  },
+  Nun: {
+    planets: ['Sun', 'Venus'],
+    letter: 'נ',
+    trump: 'Death',
+    effect: `Stranded qi decays into the nearest route at ${percent(TUNING.paths.Nun)}`,
+    base: TUNING.paths.Nun,
+  },
+  Resh: {
+    planets: ['Mercury', 'Moon'],
+    letter: 'ר',
+    trump: 'Sun',
+    effect: `Breather length +${percent(TUNING.paths.Resh)}`,
+    base: TUNING.paths.Resh,
+  },
+  Tzaddi: {
+    planets: ['Venus', 'Moon'],
+    letter: 'צ',
+    trump: 'Star',
+    effect: `Conquest diversion +${TUNING.paths.Tzaddi} points`,
+    base: TUNING.paths.Tzaddi,
+  },
+  // Peh's base (1, the whole drain ignored) is written as "ignores its drain".
+  Peh: {
+    planets: ['Mercury', 'Venus'],
+    letter: 'פ',
+    trump: 'Tower',
+    effect: 'Qi entering a qliphah ignores its drain',
+    base: TUNING.paths.Peh,
+  },
+};
+
+/** The four elements a glyph may tint qi with. Spirit comes later. */
+export type Element = 'Fire' | 'Water' | 'Air' | 'Earth';
+
+export type Principle = 'Sulphur' | 'Salt' | 'Mercury';
+
+/**
+ * Qi on its way along a route; each glyph's step passes it on. Later
+ * principles may extend this packet.
+ */
+export interface Qi {
+  /** qi/s still travelling to the Heart. */
+  readonly rate: Num;
+  /** The element of the last glyph that tinted it, or null while raw. */
+  readonly tint: Element | null;
+  /** qi/s fixed into Tide along the way so far. */
+  readonly fixed: Num;
+}
+
+export interface VarietyInfo {
+  readonly planet: Planet;
+  readonly principle: Principle;
+  /** The element this glyph tints passing qi with, or null if it leaves the tint alone. */
+  readonly tint: Element | null;
+  /** Raw qi/s emitted, for a source; absent for a glyph that emits nothing. */
+  readonly emits?: Num;
+  /** True when Ayin boosts this source's emission ("Sol emission +50%"). */
+  readonly ayin?: true;
+  /**
+   * True when the glyph pulls every adjacent source's qi through its own route
+   * (Aphrodite); the router does the pulling.
+   */
+  readonly pulls?: true;
+  /** The store this glyph feeds, which the Inspector shows beside it. */
+  readonly store?: 'Tide';
+  /**
+   * The glyph's principle, applied once to the qi passing through it; the
+   * router then applies `tint`. `fixing` is true in flow, when Salt fixes qi
+   * into Tide, and false in a breather, when it fixes nothing.
+   */
+  readonly step: (qi: Qi, fixing: boolean) => Qi;
+}
+
+/** Mercury: passes qi on without loss. */
+const mercury = (qi: Qi): Qi => qi;
+
+export const CATALOGUE: Record<Variety, VarietyInfo> = {
+  Sol: {
+    planet: 'Sun',
+    principle: 'Sulphur',
+    tint: null,
+    emits: D(TUNING.solEmission),
+    ayin: true,
+    step: (qi) => ({ ...qi, rate: mul(qi.rate, TUNING.sulphur) }),
+  },
+  Luna: {
+    planet: 'Moon',
+    principle: 'Salt',
+    tint: 'Water',
+    store: 'Tide',
+    step: (qi, fixing) =>
+      fixing ? { ...qi, rate: mul(qi.rate, 1 - TUNING.salt), fixed: add(qi.fixed, mul(qi.rate, TUNING.salt)) } : qi,
+  },
+  Hermes: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', step: mercury },
+  Aphrodite: { planet: 'Venus', principle: 'Mercury', tint: 'Earth', pulls: true, step: mercury },
+};

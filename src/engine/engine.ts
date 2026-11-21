@@ -1,4 +1,14 @@
-import { add, D, mul, ZERO, type Num } from './num';
+import { add, mul, ZERO, type Num } from './num';
+import { openingHive, type Hex, type Hive, type Variety } from './hive';
+import { move, place, remove, swap } from './placement';
+import { TUNING } from './catalogue';
+import { hiveRates } from './routing';
+
+export * from './hive';
+export * from './catalogue';
+export * from './routing';
+export type { ActivePath } from './paths';
+export { isFree, placedCount, remaining } from './placement';
 
 /**
  * The three things the player can be doing (philosophy.md). Flow and breather
@@ -12,6 +22,10 @@ export type Mode = 'flow' | 'breather' | 'tending';
  */
 export interface GameState {
   readonly honey: Num;
+  /** Qi fixed by ☽ glyphs during flow, held for the next breather. */
+  readonly tide: Num;
+  /** The hive's cells, their contents, the arc's max radius and the allowance. */
+  readonly hive: Hive;
   readonly session: Session;
   /**
    * Credited time in seconds: trusted time plus provisional time the player
@@ -34,16 +48,26 @@ export interface GameState {
 /** Provisional (hidden flow) time and the production held back with it. */
 export interface Away {
   readonly awaySeconds: number;
+  /** Honey made in hidden flow. */
   readonly held: Num;
+  /** Tide fixed in hidden flow. */
+  readonly tide: Num;
 }
 
-const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO };
+const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO, tide: ZERO };
+
+/** Two stretches of provisional time as one. */
+const join = (a: Away, b: Away): Away => ({
+  awaySeconds: a.awaySeconds + b.awaySeconds,
+  held: add(a.held, b.held),
+  tide: add(a.tide, b.tide),
+});
 
 /** Adds `more` provisional time to the report owed, if there is any to add. */
 function owe(owed: Away | null, more: Away): Away | null {
   if (more.awaySeconds <= 0) return owed;
   if (!owed) return more;
-  return { awaySeconds: owed.awaySeconds + more.awaySeconds, held: add(owed.held, more.held) };
+  return join(owed, more);
 }
 
 /**
@@ -70,11 +94,17 @@ export type Action =
   | { readonly type: 'endFlow'; readonly at: number }
   | { readonly type: 'hide'; readonly at: number }
   | { readonly type: 'show'; readonly at: number }
-  | { readonly type: 'answerHonesty'; readonly working: boolean; readonly at: number };
+  | { readonly type: 'answerHonesty'; readonly working: boolean; readonly at: number }
+  | { readonly type: 'place'; readonly variety: Variety; readonly cell: Hex; readonly at: number }
+  | { readonly type: 'move'; readonly from: Hex; readonly to: Hex; readonly at: number }
+  | { readonly type: 'swap'; readonly a: Hex; readonly b: Hex; readonly at: number }
+  | { readonly type: 'remove'; readonly cell: Hex; readonly at: number };
 
 export function initialState(): GameState {
   return {
     honey: ZERO,
+    tide: ZERO,
+    hive: openingHive(),
     session: session('tending', null),
     credited: 0,
     visible: true,
@@ -106,34 +136,57 @@ export function apply(state: GameState, action: Action): GameState {
       return {
         ...state,
         honey: add(state.honey, owed.held),
+        tide: add(state.tide, owed.tide),
         credited: state.credited + owed.awaySeconds,
         honesty: null,
       };
     }
+    case 'place':
+      return layout(state, (h) => place(h, action.variety, action.cell));
+    case 'move':
+      return layout(state, (h) => move(h, action.from, action.to));
+    case 'swap':
+      return layout(state, (h) => swap(h, action.a, action.b));
+    case 'remove':
+      return layout(state, (h) => remove(h, action.cell));
   }
 }
 
-/** Placeholder honey per second for each mode, until real production lands. */
-const RATE: Record<Mode, Num> = { flow: D(1), breather: D(2), tending: ZERO };
+/**
+ * Changes the layout, only while tending (placement is locked in flow and
+ * breathers). An illegal change returns the very same state.
+ */
+function layout(state: GameState, change: (hive: Hive) => Hive): GameState {
+  if (state.session.mode !== 'tending') return state;
+  const hive = change(state.hive);
+  return hive === state.hive ? state : { ...state, hive };
+}
+
+/** How fast the hive runs in each mode: a breather runs it ×2, tending is frozen. */
+const SPEED: Record<Mode, number> = { flow: 1, breather: TUNING.breather, tending: 0 };
 
 /**
- * Passes `seconds` of wall-clock time in `mode`. Tending produces nothing.
- * Visible flow and any breather are trusted: produced and credited at once.
- * Hidden flow is provisional: its time and production are held for the
- * honesty report. Zero, negative or non-finite `seconds` change nothing, so
+ * Passes `seconds` of wall-clock time in `mode`, making the hive's honey/s and
+ * Tide/s (`hiveRates` for the mode, cached per layout) times the mode's speed.
+ * A breather fixes no Tide; tending produces nothing. Visible flow and any
+ * breather are trusted: produced and credited at once. Hidden flow is
+ * provisional: its time, honey and Tide are held for the honesty report. Zero, negative or non-finite `seconds` change nothing, so
  * credited time can never fall.
  */
 export function advance(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
-  const made = mul(RATE[mode], seconds);
+  const rates = hiveRates(state, mode);
+  const made = mul(rates.honey, SPEED[mode] * seconds);
+  const fixed = mul(rates.tide, SPEED[mode] * seconds);
   const s = state.session;
   if (mode === 'flow' && !state.visible) {
-    const p = s.provisional;
-    return { ...state, session: { ...s, provisional: { awaySeconds: p.awaySeconds + seconds, held: add(p.held, made) } } };
+    const provisional = join(s.provisional, { awaySeconds: seconds, held: made, tide: fixed });
+    return { ...state, session: { ...s, provisional } };
   }
   return {
     ...state,
     honey: add(state.honey, made),
+    tide: add(state.tide, fixed),
     credited: state.credited + seconds,
     session: mode === 'flow' ? { ...s, trusted: s.trusted + seconds } : s,
   };

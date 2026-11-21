@@ -1,22 +1,141 @@
-import type { ReadonlySignal } from '@preact/signals';
+import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt } from '../engine/num';
-import type { Action, GameState } from '../engine/engine';
+import { CATALOGUE, hiveRates, isFree, keyOf, remaining, type Action, type GameState, type Hex, type Variety } from '../engine/engine';
+import { HiveMap } from './HiveMap';
+import { AllowanceReadout } from './AllowanceReadout';
+import { Inspector } from './Inspector';
 
 export interface AppProps {
   state: ReadonlySignal<GameState>;
   dispatch: (action: Action) => void;
   /** Wall-clock ms, used only to stamp the actions the player sends. */
   now: () => number;
+  /** What the player has picked up to place: UI state, never saved. */
+  picked: Signal<Picked | null>;
+  /** What the player is dragging, from press to release: UI state, never saved. */
+  drag: Signal<Picked | null>;
+  /** The cell shown in the Inspector, set by any click on a cell: UI state, never saved. */
+  inspected: Signal<Hex | null>;
 }
 
-export function App({ state, dispatch, now }: AppProps) {
+/** A glyph picked up from the allowance, or from a cell of the hive. */
+export type Picked = { readonly from: 'allowance'; readonly variety: Variety } | { readonly from: 'cell'; readonly cell: Hex };
+
+export function App({ state, dispatch, now, picked, drag, inspected }: AppProps) {
   const s = state.value;
+  // Placement is locked outside tending: nothing is picked, nothing dispatched.
+  const tending = s.session.mode === 'tending';
+  const held = tending ? picked.value : null;
+  // A glyph being dragged is shown as picked up, with the cells it can go to.
+  const shown = tending ? (drag.value ?? held) : null;
+
+  /** Whether `glyph` can go to `cell`: a free cell, or another glyph to swap with when it comes from the hive. */
+  const canGo = (glyph: Picked, cell: Hex) =>
+    isFree(s.hive, cell) ||
+    (glyph.from === 'cell' && keyOf(glyph.cell) !== keyOf(cell) && s.hive.contents[keyOf(cell)]?.kind === 'glyph');
+
+  /**
+   * Sends `place` for a glyph from the allowance, `move` for one from a cell to
+   * a free cell, or `swap` for one dropped on another glyph, stamped with the time.
+   */
+  const placeOrMove = (glyph: Picked, cell: Hex) =>
+    dispatch(
+      glyph.from === 'allowance'
+        ? { type: 'place', variety: glyph.variety, cell, at: now() }
+        : isFree(s.hive, cell)
+          ? { type: 'move', from: glyph.cell, to: cell, at: now() }
+          : { type: 'swap', a: glyph.cell, b: cell, at: now() },
+    );
+
+  const onCell = (cell: Hex) => {
+    // Any click on a cell inspects it, in every mode; picking and placing follow.
+    inspected.value = cell;
+    if (!tending) return;
+    const glyph = s.hive.contents[keyOf(cell)];
+    if (glyph?.kind === 'glyph' && held?.from === 'cell' && canGo(held, cell)) {
+      // A glyph picked up from the hive, clicked onto another glyph: they swap.
+      placeOrMove(held, cell);
+      picked.value = null;
+      return;
+    }
+    if (glyph?.kind === 'glyph') {
+      const same = held?.from === 'cell' && keyOf(held.cell) === keyOf(cell);
+      picked.value = same ? null : { from: 'cell', cell };
+      return;
+    }
+    if (held && canGo(held, cell)) {
+      placeOrMove(held, cell);
+    }
+    picked.value = null;
+  };
+
+  const onPick = (variety: Variety) => {
+    if (!tending) return;
+    if (held?.from === 'cell') {
+      // A glyph picked up from the hive goes back to the allowance.
+      dispatch({ type: 'remove', cell: held.cell, at: now() });
+      picked.value = null;
+    } else if (held?.variety === variety || remaining(s.hive, CATALOGUE[variety].planet) <= 0) {
+      picked.value = null;
+    } else {
+      picked.value = { from: 'allowance', variety };
+    }
+  };
+
+  /** Pressing on a glyph starts a drag of it, during tending. */
+  const onDragStart = (source: Picked) => {
+    if (!tending) return;
+    if (source.from === 'allowance' && remaining(s.hive, CATALOGUE[source.variety].planet) <= 0) return;
+    drag.value = source;
+  };
+
+  /** Releasing a drag over `cell` places or moves the glyph there, if the cell is free. */
+  const onDrop = (cell: Hex) => {
+    const source = tending ? drag.value : null;
+    if (!source || !canGo(source, cell)) return;
+    placeOrMove(source, cell);
+    picked.value = null;
+    inspected.value = cell;
+  };
+
+  /** Releasing a drag from the hive over the allowance takes the glyph off, back into it. */
+  const onReturn = () => {
+    const source = tending ? drag.value : null;
+    if (source?.from !== 'cell') return;
+    dispatch({ type: 'remove', cell: source.cell, at: now() });
+    picked.value = null;
+  };
+
   /** A click handler that sends `type` stamped with the time. */
   const send = (type: 'beginFlow' | 'endFlow') => () => dispatch({ type, at: now() });
+  // Any release ends the drag; a release over a cell has already been handled.
+  const endDrag = () => (drag.value = null);
+  // The rates of the mode producing now; tending shows what flow would make.
+  const rates = hiveRates(s, s.session.mode === 'breather' ? 'breather' : 'flow');
   const answer = (working: boolean) => () => dispatch({ type: 'answerHonesty', working, at: now() });
   return (
-    <main class="hive">
+    <main class="hive" onPointerUp={endDrag} onPointerCancel={endDrag}>
       <p class="readout">Honey · {fmt(s.honey)}</p>
+      <HiveMap
+        hive={s.hive}
+        picked={shown?.from === 'cell' ? shown.cell : null}
+        inspected={inspected.value}
+        available={(c) => shown !== null && canGo(shown, c)}
+        onCell={onCell}
+        onDragStart={(cell) => onDragStart({ from: 'cell', cell })}
+        onDrop={onDrop}
+        routes={tending ? [] : rates.routes}
+        paths={tending ? [] : rates.paths}
+      />
+      <Inspector state={s} rates={rates} cell={inspected.value} />
+      <AllowanceReadout
+        hive={s.hive}
+        picked={shown?.from === 'allowance' ? shown.variety : null}
+        onPick={onPick}
+        onDragStart={(variety) => onDragStart({ from: 'allowance', variety })}
+        returning={shown?.from === 'cell'}
+        onReturn={onReturn}
+      />
       {s.honesty ? (
         <p class="honesty">
           Away {Math.max(1, Math.round(s.honesty.awaySeconds / 60))} min —{' '}

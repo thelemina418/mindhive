@@ -1,5 +1,5 @@
-import { initialState, type GameState } from '../engine/engine';
-import { fromParts, isNum, toParts } from '../engine/num';
+import { initialState, openingHive, type GameState } from '../engine/engine';
+import { fromParts, isNum, toParts, ZERO } from '../engine/num';
 
 /** The slice of the Web Storage API the store needs; localStorage satisfies it. */
 export interface SaveStorage {
@@ -21,7 +21,7 @@ export interface SaveBlob {
 }
 
 export const SAVE_KEY = 'mindhive.save';
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 4;
 
 const NUM_TAG = '$num';
 
@@ -46,6 +46,28 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
       ...blob,
       version: 2,
       state: { ...rest, session: isPlain(session) ? { ...session, trusted: 0, provisional } : session, clock },
+    };
+  },
+  // v3: the state carries the hive and the Tide store. A v2 save gets the
+  // opening hive and no Tide.
+  2: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 3 };
+    return { ...blob, version: 3, state: { ...blob.state, tide: encode(ZERO), hive: encode(openingHive()) } };
+  },
+  // v4: provisional time and the honesty report hold the Tide fixed in hidden
+  // flow alongside its honey. A v3 save held none.
+  3: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 4 };
+    const { session, honesty } = blob.state;
+    const noTide = (away: unknown) => (isPlain(away) ? { ...away, tide: encode(ZERO) } : away);
+    return {
+      ...blob,
+      version: 4,
+      state: {
+        ...blob.state,
+        session: isPlain(session) ? { ...session, provisional: noTide(session.provisional) } : session,
+        honesty: noTide(honesty),
+      },
     };
   },
 };

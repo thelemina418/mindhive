@@ -1,0 +1,48 @@
+/**
+ * Placing, moving and removing glyphs on the hive. Each returns the hive it is
+ * given, unchanged, when the move is not allowed; the caller checks the mode.
+ */
+import { keyOf, ring, type Hex, type Hive, type Planet, type Variety } from './hive';
+import { CATALOGUE } from './catalogue';
+
+/** How many glyphs of `planet` are on the hive now. */
+export const placedCount = (hive: Hive, planet: Planet): number =>
+  Object.values(hive.contents).filter((c) => c.kind === 'glyph' && c.planet === planet).length;
+
+/** How many more glyphs of `planet` the allowance lets the player place. */
+export const remaining = (hive: Hive, planet: Planet): number =>
+  (hive.allowance.planets[planet] ?? 0) - placedCount(hive, planet);
+
+/** Whether `cell` is an open, empty cell within the arc's max radius: somewhere a glyph may go. */
+export function isFree(hive: Hive, cell: Hex): boolean {
+  const k = keyOf(cell);
+  return hive.cells[k]?.kind === 'open' && ring(cell) <= hive.maxRadius && !hive.contents[k];
+}
+
+export function place(hive: Hive, variety: Variety, cell: Hex): Hive {
+  const { planet } = CATALOGUE[variety];
+  if (!isFree(hive, cell) || remaining(hive, planet) <= 0) return hive;
+  return { ...hive, contents: { ...hive.contents, [keyOf(cell)]: { kind: 'glyph', planet, variety } } };
+}
+
+export function move(hive: Hive, from: Hex, to: Hex): Hive {
+  const content = hive.contents[keyOf(from)];
+  if (!content || !isFree(hive, to)) return hive;
+  const { [keyOf(from)]: _, ...rest } = hive.contents;
+  return { ...hive, contents: { ...rest, [keyOf(to)]: content } };
+}
+
+/** Exchanges the contents of two different occupied cells; the allowance is untouched. */
+export function swap(hive: Hive, a: Hex, b: Hex): Hive {
+  const [ka, kb] = [keyOf(a), keyOf(b)];
+  const [ca, cb] = [hive.contents[ka], hive.contents[kb]];
+  if (!ca || !cb || ka === kb) return hive;
+  return { ...hive, contents: { ...hive.contents, [ka]: cb, [kb]: ca } };
+}
+
+/** Takes the glyph off `cell`; it goes back to the allowance. */
+export function remove(hive: Hive, cell: Hex): Hive {
+  if (!hive.contents[keyOf(cell)]) return hive;
+  const { [keyOf(cell)]: _, ...rest } = hive.contents;
+  return { ...hive, contents: rest };
+}

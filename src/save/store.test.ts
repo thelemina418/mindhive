@@ -18,7 +18,7 @@ function fakeStorage(seed: Record<string, string> = {}): SaveStorage & { data: M
 const played: GameState = {
   ...initialState(),
   honey: D('1.2345678901234567e400'),
-  session: { mode: 'flow', since: 1_700_000_000_000, trusted: 600, provisional: { awaySeconds: 0, held: D(0) } },
+  session: { mode: 'flow', since: 1_700_000_000_000, trusted: 600, provisional: { awaySeconds: 0, held: D(0), tide: D(0) } },
   clock: 1_700_000_600_000,
 };
 
@@ -27,8 +27,8 @@ const owingReport: GameState = {
   ...played,
   credited: 1800,
   visible: false,
-  session: { ...played.session, provisional: { awaySeconds: 90, held: D(90) } },
-  honesty: { awaySeconds: 300, held: D('3e300') },
+  session: { ...played.session, provisional: { awaySeconds: 90, held: D(90), tide: D(27) } },
+  honesty: { awaySeconds: 300, held: D('3e300'), tide: D('1e299') },
 };
 
 /** Trust state with and without an outstanding honesty report. */
@@ -88,7 +88,7 @@ describe('save store', () => {
       ...initialState(),
       honey: D(12480),
       credited: 600,
-      honesty: { awaySeconds: 120, held: D(120) },
+      honesty: { awaySeconds: 120, held: D(120), tide: D(0) },
       clock: 1_700_000_000_000,
     });
   });
@@ -110,10 +110,81 @@ describe('save store', () => {
     expect(createSaveStore(fakeStorage({ [KEY]: v1 })).load()).toEqual({
       ...initialState(),
       honey: D(10),
-      session: { mode: 'flow', since: 0, trusted: 0, provisional: { awaySeconds: 3, held: D(3) } },
+      session: { mode: 'flow', since: 0, trusted: 0, provisional: { awaySeconds: 3, held: D(3), tide: D(0) } },
       credited: 2,
       visible: false,
       clock: 5_000,
+    });
+  });
+
+  it('round-trips a hive with placed glyphs, a sanctum and Tide exactly', () => {
+    const base = initialState();
+    const arranged: GameState = {
+      ...played,
+      tide: D('1.5e320'),
+      hive: {
+        ...base.hive,
+        cells: { ...base.hive.cells, '0,-1': { kind: 'sealed', sanctum: 'Mercury' } },
+        contents: {
+          '1,0': { kind: 'glyph', planet: 'Moon', variety: 'Luna' },
+          '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' },
+        },
+        allowance: { planets: { Sun: 1, Moon: 1 }, sigils: { Conduit: 1 } },
+      },
+    };
+    const storage = fakeStorage();
+    createSaveStore(storage).save(arranged);
+    expect(createSaveStore(storage).load()).toEqual(arranged);
+  });
+
+  it('loads a version-2 save as the opening hive with zero Tide, keeping its honey and credited time', () => {
+    const v2 = JSON.stringify({
+      version: 2,
+      revision: 4,
+      savedAt: 9_000,
+      state: {
+        honey: { $num: [1, 0, 5000] },
+        session: { mode: 'tending', since: 8_000, trusted: 0, provisional: { awaySeconds: 0, held: { $num: [0, 0, 0] } } },
+        credited: 3600,
+        visible: true,
+        honesty: null,
+        clock: 9_000,
+      },
+    });
+    expect(createSaveStore(fakeStorage({ [KEY]: v2 })).load()).toEqual({
+      ...initialState(),
+      honey: D(5000),
+      credited: 3600,
+      session: { mode: 'tending', since: 8_000, trusted: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0) } },
+      clock: 9_000,
+    });
+  });
+
+  it('loads a version-3 save with no Tide held in its provisional time or honesty report', () => {
+    const v3 = JSON.stringify({
+      version: 3,
+      revision: 6,
+      savedAt: 9_000,
+      state: {
+        honey: { $num: [1, 0, 5000] },
+        tide: { $num: [1, 0, 40] },
+        hive: JSON.parse(JSON.stringify(initialState().hive)),
+        session: { mode: 'flow', since: 8_000, trusted: 0, provisional: { awaySeconds: 30, held: { $num: [1, 0, 60] } } },
+        credited: 3600,
+        visible: false,
+        honesty: { awaySeconds: 120, held: { $num: [1, 0, 240] } },
+        clock: 9_000,
+      },
+    });
+    expect(createSaveStore(fakeStorage({ [KEY]: v3 })).load()).toEqual({
+      ...initialState(),
+      honey: D(5000),
+      tide: D(40),
+      session: { mode: 'flow', since: 8_000, trusted: 0, provisional: { awaySeconds: 30, held: D(60), tide: D(0) } },
+      credited: 3600,
+      visible: false,
+      honesty: { awaySeconds: 120, held: D(240), tide: D(0) },
+      clock: 9_000,
     });
   });
 
@@ -123,7 +194,7 @@ describe('save store', () => {
     store.save(played);
     store.save(played);
     const blob = JSON.parse(storage.data.get(KEY)!);
-    expect(blob).toMatchObject({ version: 2, revision: 2, savedAt: 42 });
+    expect(blob).toMatchObject({ version: 4, revision: 2, savedAt: 42 });
     expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
   });
 

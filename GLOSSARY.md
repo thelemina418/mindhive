@@ -42,6 +42,10 @@ _Avoid_: Boss, vault, gate
 A shell, the hostile presence that occupies sealed cells. Conquering it is how the hive gains cells.
 _Avoid_: Enemy, monster, blocker
 
+**Source**:
+A glyph that emits raw qi of its own, such as Sol. Every route starts at a source.
+_Avoid_: Emitter, generator, producer, spawner
+
 **Route**:
 The shortest unbroken chain of occupied cells along which a source's qi travels to the Heart.
 _Avoid_: Path (a path is a Tree connection), line, pipe, chain

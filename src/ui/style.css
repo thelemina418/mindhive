@@ -1,6 +1,11 @@
 :root {
   --ground: #0b0a08;
   --gold: #c9a45c;
+  /* Qi in motion, the only hues on screen: raw qi, then one colour per element. */
+  --qi: #f1e3b4;
+  --water: #4f8fd6;
+  --air: #d8d27a;
+  --earth: #7a9a52;
   color-scheme: dark;
 }
 
@@ -42,4 +47,182 @@ body {
 .stale {
   margin: 0;
   padding: 1rem 1rem 0;
+}
+
+/* The hive: gold line art on the ground. Hue is reserved for qi in motion. */
+.hive-map {
+  display: block;
+  width: 100%;
+  max-width: 36rem;
+  margin: 1rem 0;
+  /* Glyphs are dragged with pointer events: no panning or text selection under a drag. */
+  touch-action: none;
+  user-select: none;
+}
+
+.cell .outline {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.6;
+  /* Unfilled, so hit-test the whole hex: a click or drop anywhere inside lands on the cell. */
+  pointer-events: all;
+}
+
+/* Open: clear outline, available. */
+.cell.open .outline {
+  stroke-width: 0.9;
+}
+
+/* The Heart: engraved, a double line. */
+.cell.heart .outline,
+.cell.heart .engraved {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.1;
+}
+
+/* Qliphoth: broken, dim, inverted strokes. */
+.cell.qliphah {
+  opacity: 0.4;
+}
+
+.cell.qliphah .outline,
+.cell.qliphah .shell {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.5;
+  stroke-dasharray: 1.6 1.4;
+}
+
+.cell.qliphah .sanctum {
+  fill: var(--gold);
+  font-size: 7px;
+  opacity: 0.6;
+}
+
+/* Unmapped: darkness, barely outlined. */
+.cell.unmapped .outline {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.3;
+  opacity: 0.08;
+}
+
+.cell .glyph {
+  fill: var(--gold);
+  font-size: 8px;
+}
+
+.cell .variety {
+  fill: var(--gold);
+  font-size: 2.6px;
+  letter-spacing: 0.1px;
+}
+
+/* Click-to-pick: a picked-up glyph sits inset; where it can go is outlined clearly. */
+/* Every cell can be clicked into the Inspector. */
+.cell {
+  cursor: pointer;
+}
+
+.cell.picked .inset {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.5;
+}
+
+.cell.available .outline {
+  stroke-width: 1.4;
+}
+
+/* Qi in motion: dots along each route, coloured by their tint. */
+.qi {
+  stroke: none;
+}
+
+.qi.raw {
+  fill: var(--qi);
+}
+
+.qi.water {
+  fill: var(--water);
+}
+
+.qi.air {
+  fill: var(--air);
+}
+
+.qi.earth {
+  fill: var(--earth);
+}
+
+.allowance {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+
+.allowance button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 0.2rem 0.5rem;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+
+/* A glyph from the hive is held: the allowance is available to take it back. */
+.allowance.returning button {
+  border-color: var(--gold);
+}
+
+/* A glyph picked up from the allowance: pressed in. */
+.allowance button.picked {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 2px var(--ground), inset 0 0 0 3px var(--gold);
+}
+
+/* Active paths: a faint gold line between linked glyphs, the Hebrew letter at its midpoint. */
+.path {
+  pointer-events: none;
+}
+
+.path line {
+  stroke: var(--gold);
+  stroke-width: 0.4;
+  opacity: 0.35;
+}
+
+.path .letter {
+  fill: var(--gold);
+  font-size: 3.6px;
+  opacity: 0.7;
+}
+
+/* The cell shown in the Inspector: a heavier outline, solid even on a qliphah. */
+.cell.inspected .outline {
+  stroke-width: 1.6;
+  stroke-dasharray: none;
+}
+
+/* The Inspector: a fixed panel of readout lines, never a tooltip. */
+.inspector {
+  min-height: 6.5rem;
+  max-width: 36rem;
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--gold);
+  font-variant-numeric: tabular-nums;
+  white-space: pre-wrap;
+}
+
+.inspector p {
+  margin: 0.15rem 0;
+}
+
+/* A sanctum's name line: dim, like its planet's glyph on the map. */
+.inspector p.dim {
+  opacity: 0.6;
 }
