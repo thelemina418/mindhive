@@ -74,6 +74,11 @@ describe('UI copy', () => {
     expect(all).toEqual(expect.arrayContaining(['· Drain']));
   });
 
+  it('includes targeting and diversion', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    expect(all).toEqual(expect.arrayContaining(['Target', 'Clear target', 'Diverting', 'Conquest']));
+  });
+
   it('is flagged for a banned word or an exclamation mark', () => {
     expect(offending(copyIn('<p>Boost honey</p><b>Done!</b><i>Hive</i>'))).toEqual(['Boost honey', 'Done!']);
     expect(offending(copyIn('const a = `${n} unlocked`;'))).toEqual(['unlocked']);

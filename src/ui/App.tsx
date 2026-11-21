@@ -186,7 +186,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         routes={tending ? [] : rates.routes}
         paths={tending ? [] : rates.paths}
       />
-      {inspected.value && <Inspector state={s} rates={rates} cell={inspected.value} />}
+      {inspected.value && <Inspector state={s} rates={rates} cell={inspected.value} dispatch={dispatch} now={now} />}
       {flow ? (
         // The flow screen never prompts: only what is ready, the countdown, Pause and End.
         <section class="flow" aria-label="Flow">
