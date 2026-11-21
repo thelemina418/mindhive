@@ -94,6 +94,16 @@ describe('hiveRates', () => {
       expect(byCell['1,0']!.sources).toEqual([B, A]);
     });
 
+    it('reports each glyph’s own contribution: the Tide/s it fixes', () => {
+      // Sol on B → Luna on A: 2 qi/s enters Luna, which fixes 30% of it in flow.
+      const s = run(initialState(), place('Sol', B), place('Luna', A));
+      const flow = hiveRates(s).byCell;
+      expect(eq(flow['1,0']!.fixed, 0.6)).toBe(true);
+      expect(eq(flow['2,0']!.fixed, 0)).toBe(true);
+      // In a breather Luna fixes nothing.
+      expect(eq(hiveRates(s, 'breather').byCell['1,0']!.fixed, 0)).toBe(true);
+    });
+
     it('reports the honey/s each source makes at the Heart, zero when stranded', () => {
       expect(eq(hiveRates(run(initialState(), place('Sol', B), place('Luna', A))).bySource['2,0']!, 1.4)).toBe(true);
       expect(eq(hiveRates(run(initialState(), place('Sol', B))).bySource['2,0']!, 0)).toBe(true);

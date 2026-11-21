@@ -3,7 +3,7 @@
  * (02-hive.md, Routing and rates). Pure, and cached per hive, so it is
  * recomputed only when the layout changes, never per tick.
  */
-import { add, mul, ZERO, type Num } from './num';
+import { add, mul, sub, ZERO, type Num } from './num';
 import { HEART, hexOf, keyOf, neighbours, ring, type CellKey, type Hex, type Hive } from './hive';
 import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catalogue';
 import { activePaths, type ActivePath } from './paths';
@@ -43,6 +43,8 @@ export interface CellFlow {
   readonly through: Num;
   /** The sources whose qi passes through the cell, in route order, each once. */
   readonly sources: readonly Hex[];
+  /** The glyph's own contribution: the Tide/s it fixes (Luna in flow), else 0. */
+  readonly fixed: Num;
 }
 
 /**
@@ -93,21 +95,24 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
 
 /**
  * Walks a route from source to Heart, each glyph applying its principle once.
- * `entering` is told the qi/s entering each occupied cell.
+ * `passing` is told, for each occupied cell, the qi/s entering it and the
+ * Tide/s its glyph fixes.
  */
 function flowAlong(
   hive: Hive,
   cells: readonly Hex[],
   emitted: Num,
   fixing: boolean,
-  entering: (cell: CellKey, rate: Num) => void,
+  passing: (cell: CellKey, entering: Num, fixed: Num) => void,
 ) {
   let qi: Qi = { rate: emitted, tint: null, fixed: ZERO };
   const tints: (Element | null)[] = [];
   for (const c of cells) {
     const content = hive.contents[keyOf(c)];
-    if (content) entering(keyOf(c), qi.rate);
+    const entering = qi.rate;
+    const before = qi.fixed;
     if (content?.kind === 'glyph') qi = CATALOGUE[content.variety].step(qi, fixing);
+    if (content) passing(keyOf(c), entering, sub(qi.fixed, before));
     tints.push(qi.tint);
   }
   return { qi, tints };
@@ -124,16 +129,17 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
   const solBoost = 1 + TUNING.paths.Ayin * strengthOf('Ayin');
   let honey = ZERO;
   let tide = ZERO;
-  const byCell: Record<CellKey, { through: Num; sources: Hex[] }> = {};
+  const byCell: Record<CellKey, { through: Num; sources: Hex[]; fixed: Num }> = {};
   const bySource: Record<CellKey, Num> = {};
   /** Runs `source`'s `emitted` qi/s along `cells` to the Heart, banking its honey and Tide. */
   const arrive = (source: Hex, cells: readonly Hex[], emitted: Num) => {
-    const entering = (k: CellKey, rate: Num) => {
-      const at = (byCell[k] ??= { through: ZERO, sources: [] });
-      at.through = add(at.through, rate);
+    const passing = (k: CellKey, entering: Num, fixed: Num) => {
+      const at = (byCell[k] ??= { through: ZERO, sources: [], fixed: ZERO });
+      at.through = add(at.through, entering);
+      at.fixed = add(at.fixed, fixed);
       if (!at.sources.some((s) => keyOf(s) === keyOf(source))) at.sources.push(source);
     };
-    const { qi, tints } = flowAlong(hive, cells, emitted, fixing, entering);
+    const { qi, tints } = flowAlong(hive, cells, emitted, fixing, passing);
     const made = honeyOf(qi);
     bySource[keyOf(source)] = add(bySource[keyOf(source)] ?? ZERO, made);
     honey = add(honey, made);
