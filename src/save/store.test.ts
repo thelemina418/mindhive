@@ -147,6 +147,17 @@ describe('save store', () => {
     expect(createSaveStore(storage).load()).toEqual(arranged);
   });
 
+  it('round-trips the target, and no target', () => {
+    const s = initialState();
+    const targeted: GameState = { ...played, hive: { ...s.hive, target: { q: 1, r: -1 } } };
+    const storage = fakeStorage();
+    createSaveStore(storage).save(targeted);
+    expect(createSaveStore(storage).load()!.hive.target).toEqual({ q: 1, r: -1 });
+    const untargeted = fakeStorage();
+    createSaveStore(untargeted).save({ ...targeted, hive: { ...targeted.hive, target: null } });
+    expect(createSaveStore(untargeted).load()!.hive.target).toBeNull();
+  });
+
   it('loads a version-2 save as the opening hive with zero Tide, keeping its honey and credited time', () => {
     const v2 = JSON.stringify({
       version: 2,

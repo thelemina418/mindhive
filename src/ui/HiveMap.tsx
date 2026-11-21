@@ -86,9 +86,11 @@ function Cell({ hive, cell, picked, inspected, available, onClick, onDragStart, 
   const drawn: Drawn = ring(cell) > hive.maxRadius ? 'unmapped' : state.kind;
   const [x, y] = centre(cell);
   const content = drawn === 'open' ? hive.contents[k] : undefined;
+  // The target is drawn selected, inset like a picked glyph, with its resistance bar.
+  const targeted = drawn === 'sealed' && hive.target ? keyOf(hive.target) === k : false;
   return (
     <g
-      class={`cell ${drawn === 'sealed' ? 'qliphah' : drawn}${picked ? ' picked' : ''}${inspected ? ' inspected' : ''}${available ? ' available' : ''}`}
+      class={`cell ${drawn === 'sealed' ? 'qliphah' : drawn}${targeted ? ' target' : ''}${picked ? ' picked' : ''}${inspected ? ' inspected' : ''}${available ? ' available' : ''}`}
       data-state={drawn}
       data-cell={k}
       data-available={available}
@@ -102,7 +104,7 @@ function Cell({ hive, cell, picked, inspected, available, onClick, onDragStart, 
       onPointerUp={onDrop}
     >
       <polygon class="outline" points={corners(x, y, SIZE * 0.94)} />
-      {picked && <polygon class="inset" points={corners(x, y, SIZE * 0.78)} />}
+      {(picked || targeted) && <polygon class="inset" points={corners(x, y, SIZE * 0.78)} />}
       {drawn === 'heart' && <polygon class="engraved" points={corners(x, y, SIZE * 0.7)} />}
       {drawn === 'sealed' && <polygon class="shell" points={inverted(x, y, SIZE)} />}
       {drawn === 'sealed' && state.kind === 'sealed' && state.sanctum && (
@@ -116,7 +118,27 @@ function Cell({ hive, cell, picked, inspected, available, onClick, onDragStart, 
         </text>
       )}
       {content && <Mark x={x} y={y} content={content} />}
+      {targeted && <Bar x={x} y={y} share={0} />}
     </g>
+  );
+}
+
+/** Width and height of the target's resistance bar, in SVG units. */
+const BAR_WIDTH = SIZE * 0.9;
+const BAR_HEIGHT = SIZE * 0.08;
+
+/**
+ * The target's thin resistance bar, under its mark: a faint track, filled by
+ * the share of its resistance absorbed (0 until conquest lands).
+ */
+function Bar({ x, y, share }: { x: number; y: number; share: number }) {
+  const left = x - BAR_WIDTH / 2;
+  const top = y + SIZE * 0.62;
+  return (
+    <>
+      <rect class="bar" x={left.toFixed(2)} y={top.toFixed(2)} width={BAR_WIDTH.toFixed(2)} height={BAR_HEIGHT.toFixed(2)} />
+      <rect class="bar-fill" x={left.toFixed(2)} y={top.toFixed(2)} width={(BAR_WIDTH * share).toFixed(2)} height={BAR_HEIGHT.toFixed(2)} />
+    </>
   );
 }
 

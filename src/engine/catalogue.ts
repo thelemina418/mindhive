@@ -24,6 +24,11 @@ export const TUNING = {
    * bordering it takes, capped at all of it.
    */
   drainPerQliphah: 0.05,
+  /**
+   * Diversion (spec 04): the share of the qi leaving a glyph, after its drain,
+   * that it sends into the target it borders.
+   */
+  diversion: 0.25,
   /** Luna's Salt: the share of passing qi fixed into Tide during flow. */
   salt: 0.3,
   /**

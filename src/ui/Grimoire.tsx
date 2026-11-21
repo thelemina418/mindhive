@@ -81,6 +81,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: 'Element lock',
     body: 'Some qliphoth are element-locked. The element’s symbol shows inside the broken stroke, in its own hue. A locked qliphah accepts only qi of that tint: qi of any other element, or raw qi, passes it by. Bring the right tint to its border to conquer it. The ☿ and ♀ sanctums are never locked, and in this arc a lock is only ever Water, Air or Earth.',
   },
+  Conquest: {
+    title: 'Conquest',
+    body: 'In tending, choose a qliphah that borders the hive as the target. During flow and breathers, every glyph beside the target diverts a quarter of the qi leaving it into the target’s resistance. Diverted qi makes no honey. Every qliphah beside a glyph also drains its qi, targeted or not. Once the target has taken its full resistance, its cell joins the hive.',
+  },
   Sun: {
     title: '☉ Sun',
     body: '☉ glyphs are sources. Sol emits raw qi and multiplies the qi passing through it. Its qi makes honey only if a chain of occupied cells leads from it to the Heart.',

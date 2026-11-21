@@ -46,6 +46,10 @@ _Avoid_: Enemy, monster, blocker
 The share of the qi leaving a glyph that the qliphoth beside it take: 5% for each sealed cell bordering the glyph, up to all of it. Conduits and the Heart are never drained.
 _Avoid_: Leak, loss, damage, tax
 
+**Target**:
+The one qliphah, bordering the hive, that the player has chosen to conquer. Every glyph bordering it diverts qi into it during flow and breathers. It is chosen and cleared only in tending.
+_Avoid_: Focus, aim, selection, enemy
+
 **Element-locked**:
 Describes a qliphah that accepts diverted qi of one tint only. Its element's symbol shows inside its broken stroke.
 _Avoid_: Shielded, immune

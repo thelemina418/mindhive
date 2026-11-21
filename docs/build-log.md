@@ -296,6 +296,20 @@ Both flags are expected until conquest (spec 04) and the zodiac (spec 05) add mi
 
 ## 04: Conquest
 
+### #37 Target a qliphah and divert qi
+
+**Built**: `target { cell }` and `clearTarget`, tending-only, each a no-op when illegal; a new target replaces the old. The target is `Hive.target` (a `Hex` or null), so the per-hive rates cache turns over with it. In the router's walk, a glyph bordering the target diverts `TUNING.diversion` (0.25) of the qi leaving it, after its drain; Tide is fixed before either. `HiveRates.diversion` holds the target's total, `HiveRates.forgone` is the same layout's honey/s without the target minus with it, and `CellFlow.diverted` each glyph's share. **Target** is in `GLOSSARY.md`, and the Conquest Grimoire entry appears with the first target.
+
+**Improvised**:
+- **Who may be targeted**: `canTarget(state, cell)`, exported from the engine and used by `apply` and the Inspector alike: tending, a sealed cell with `ring ≤ maxRadius`, and an open cell or the Heart within the radius beside it. Re-targeting the target and clearing no target return the same state.
+- **Beside the target, a glyph's drain moves off its route line** onto a conquest line, `Drain 20% · Diverting 0.25 qi/s`, so a Luna or a routed Sol stays at five lines. Away from the target the route line keeps its drain as #36 left it. A Conduit gets no conquest line.
+- **Diversion shows hundredths below 1 qi/s** (`0.25`, floored), since `fmtRate`'s tenths would show the ticket's 0.252 as 0.2. At 1 and above it is `fmtRate`. Honey/s elsewhere stays in tenths, so the Heart reads 0.7/s for 0.756.
+- **The Inspector takes `dispatch` and `now`**, both optional: `Target` shows in tending on a targetable qliphah, `Clear target` on the target, nothing outside tending.
+- **The target is drawn with the picked glyph's inset** (`.cell.target .inset`) and a thin bar under its mark: a gold-stroked track and a gold fill at the absorbed share, 0 until #38 stores absorbed qi.
+- **Saves stay version 13**: `target` is one more field of the hive. A v12 save gets `target: null` from the generated hive. A v13 save written before this ticket has no `target` and no longer loads; v13 has not left the integration branch.
+- **The Conquest Grimoire entry** sits after Element lock. Its body names targeting, diversion and drain; nothing about conquering's reward beyond the cell joining the hive.
+- Seams tested: `apply`/`canTarget` and `hiveRates` (diversion, forgone, `byCell.diverted`, compounding, Conduit, breather, tending), the Grimoire via `apply`, the save store round-trip, `inspect`, the App render and its dispatches, and the copy collector.
+
 **Built (#36, Drain)**: in the router's walk along each route, after a glyph applies its principle and its tint, the qi leaving it loses its drain: `min(1, TUNING.drainPerQliphah × k)` (`drainPerQliphah: 0.05`), where `k` counts the sealed cells within the arc's radius bordering that glyph. Unmapped cells, open cells, the Heart and Conduits are never counted or drained. Nun's decayed qi meets the same glyphs and is drained like any other qi. Salt fixes its Tide before the drain, so Luna's Tide is fixed from the qi entering it. `CellFlow` gains `drain` (the share; 0 for a Conduit). **Drain** is in `GLOSSARY.md`.
 
 **Spec 02's numbers are rebased for drain**, not deleted. On the opening hive A borders four qliphoth (drain 20%) and B borders two (10%; its other three neighbours are unmapped):

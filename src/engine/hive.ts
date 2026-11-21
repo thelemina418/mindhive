@@ -152,6 +152,8 @@ export interface Hive {
   /** The current arc's max radius; the map is drawn out to it. */
   readonly maxRadius: number;
   readonly allowance: Allowance;
+  /** The targeted qliphah, or null when none is targeted. At most one at a time. */
+  readonly target: Hex | null;
 }
 
 /**

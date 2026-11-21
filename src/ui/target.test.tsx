@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest';
+import { render } from 'preact-render-to-string';
+import { signal } from '@preact/signals';
+import { App } from './App';
+import { inspect } from './Inspector';
+import { findAll } from './vnode.test-helper';
+import { apply, hiveRates, initialState, type Action, type GameState, type Hex } from '../engine/engine';
+import { startFlow } from '../engine/flow.test-helper';
+
+const A: Hex = { q: 1, r: 0 };
+const B: Hex = { q: 2, r: 0 };
+/** A ring-1 qliphah beside A that does not border B. */
+const BESIDE_A: Hex = { q: 1, r: -1 };
+
+const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
+const place = (variety: 'Sol' | 'Luna', cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });
+const target = (cell: Hex): Action => ({ type: 'target', cell, at: 0 });
+const readout = (cell: Hex, s: GameState) => inspect(cell, s, hiveRates(s));
+const puzzle = () => run(initialState(), place('Sol', B), place('Luna', A));
+
+describe('the Inspector on a target', () => {
+  it('shows what the target diverts and what it costs in honey', () => {
+    expect(readout(BESIDE_A, run(puzzle(), target(BESIDE_A)))).toEqual([
+      'Qliphah · sealed',
+      'Conquering it adds the cell to the hive',
+      'Resistance 1 000 · 0%',
+      'Diverting 0.25 qi/s · −0.25 honey/s',
+    ]);
+  });
+
+  it('shows no Diverting line on a qliphah that is not the target', () => {
+    expect(readout({ q: 0, r: 1 }, run(puzzle(), target(BESIDE_A))).join(' ')).not.toMatch(/Diverting/);
+  });
+
+  it('moves a bordering glyph’s drain onto its conquest line, with what it diverts', () => {
+    const lines = readout(A, run(puzzle(), target(BESIDE_A)));
+    expect(lines).toEqual([
+      '☽ Luna · Salt · tints 🜄',
+      'Fixes 30% of passing qi into Tide',
+      'On route from Sol · 1.8 qi/s through',
+      'Tide  0  · releases in next breather',
+      'Drain 20% · Diverting 0.25 qi/s',
+    ]);
+  });
+
+  it('gives a glyph not bordering the target no conquest line', () => {
+    expect(readout(B, run(puzzle(), target(BESIDE_A)))).toEqual([
+      '☉ Sol · Sulphur · source',
+      'Emits raw qi and multiplies passing qi ×2',
+      'On route to Heart · 1.0 qi/s through · Drain 10%',
+      'Honey · 0.7/s from this source',
+    ]);
+  });
+
+  it('keeps every readout within 5 lines with a target set', () => {
+    const s = run(puzzle(), target({ q: 1, r: 1 }));
+    for (let q = -3; q <= 3; q++) for (let r = -3; r <= 3; r++) expect(readout({ q, r }, s).length).toBeLessThanOrEqual(5);
+  });
+});
+
+describe('targeting from the Inspector', () => {
+  const ui = (state: GameState, cell: Hex, sent: Action[] = []) => {
+    const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected: signal(cell), begin: signal(null) });
+    const button = (label: string) => findAll(tree, (n) => n.type === 'button' && n.props.children === label)[0];
+    return { tree, button };
+  };
+
+  it('offers Target in tending on a bordering qliphah, dispatching target stamped with the time', () => {
+    const sent: Action[] = [];
+    const { button } = ui(initialState(), BESIDE_A, sent);
+    (button('Target')!.props.onClick as () => void)();
+    expect(sent).toEqual([{ type: 'target', cell: BESIDE_A, at: 1234 }]);
+  });
+
+  it('offers no Target outside tending, on a qliphah not bordering the hive, or on a glyph', () => {
+    expect(ui(startFlow(initialState(), 0), BESIDE_A).button('Target')).toBeUndefined();
+    expect(ui(initialState(), { q: 0, r: -2 }).button('Target')).toBeUndefined();
+    expect(ui(puzzle(), A).button('Target')).toBeUndefined();
+  });
+
+  it('offers Clear target on the current target, dispatching clearTarget', () => {
+    const sent: Action[] = [];
+    const { button } = ui(run(initialState(), target(BESIDE_A)), BESIDE_A, sent);
+    expect(button('Target')).toBeUndefined();
+    (button('Clear target')!.props.onClick as () => void)();
+    expect(sent).toEqual([{ type: 'clearTarget', at: 1234 }]);
+  });
+
+  it('offers neither control on the target outside tending', () => {
+    const flowing = startFlow(run(initialState(), target(BESIDE_A)), 0);
+    expect(ui(flowing, BESIDE_A).button('Clear target')).toBeUndefined();
+  });
+});
+
+describe('the target on the hive', () => {
+  const html = (s: GameState) =>
+    render(<App state={signal(s)} dispatch={() => {}} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
+  const cellHtml = (s: GameState, k: string) => html(s).match(new RegExp(`<g[^>]*data-cell="${k}"[^>]*>[\\s\\S]*?</g>`))![0];
+
+  it('draws the target inset, with a thin resistance bar', () => {
+    const cell = cellHtml(run(initialState(), target(BESIDE_A)), '1,-1');
+    expect(cell).toMatch(/class="cell qliphah target/);
+    expect(cell).toMatch(/class="inset"/);
+    expect(cell).toMatch(/class="bar"/);
+  });
+
+  it('draws no inset or bar on a qliphah that is not the target', () => {
+    const cell = cellHtml(run(initialState(), target(BESIDE_A)), '0,1');
+    expect(cell).not.toMatch(/class="inset"|class="bar"/);
+  });
+});
