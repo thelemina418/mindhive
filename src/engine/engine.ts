@@ -153,12 +153,20 @@ function pass(state: GameState, seconds: number, mode: Mode): GameState {
   if (!at || !gt(rate, 0)) return produce(state, seconds, mode);
   const until = div(at.left, rate).toNumber();
   if (until > seconds) {
-    const absorbed = add(state.absorbed[at.key] ?? ZERO, mul(rate, seconds));
-    return { ...produce(state, seconds, mode), absorbed: { ...state.absorbed, [at.key]: absorbed } };
+    const gained = mul(rate, seconds);
+    const produced = produce(state, seconds, mode);
+    const absorbed = { ...state.absorbed, [at.key]: add(state.absorbed[at.key] ?? ZERO, gained) };
+    // Only a flow session's own absorption counts towards its summary.
+    if (mode !== 'flow') return { ...produced, absorbed };
+    const s = produced.session;
+    return { ...produced, absorbed, session: { ...s, diverted: add(s.diverted, gained) } };
   }
   // The resistance is met within the step: run up to that instant, conquer,
   // then run the rest with the new layout's rates.
-  return pass(conquer(produce(state, until, mode)), seconds - until, mode);
+  const conquered = conquer(produce(state, until, mode));
+  const s = conquered.session;
+  const counted = mode === 'flow' ? { ...conquered, session: { ...s, diverted: ZERO, conquered: [...s.conquered, at.key] } } : conquered;
+  return pass(counted, seconds - until, mode);
 }
 
 /** Runs the hive's production for `seconds` (> 0, or nothing) in a producing `mode`; absorption is `pass`'s. */

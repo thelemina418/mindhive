@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absorbedShare, advance, advanceTo, apply, goal, hiveRates, initialState, keyOf, type Action, type GameState, type Hex } from './engine';
+import { absorbedShare, NONE_AWAY, advance, advanceTo, apply, goal, hiveRates, initialState, keyOf, type Action, type GameState, type Hex } from './engine';
 import type { Num } from './num';
 import { startFlow } from './flow.test-helper';
 
@@ -111,5 +111,67 @@ describe('conquering', () => {
     const s = puzzle();
     expect(goal(s)).toBe('Conquer the shell beside the Heart');
     expect(goal(advance(startFlow(s, 0, 90), 4000, 'flow'))).toBe('Reach the ☿ sanctum');
+  });
+});
+
+/** The worked example: a 90-minute visible session of `seconds`, ended at its last second. */
+const session = (seconds: number, from: GameState = puzzle()): GameState =>
+  apply(advance(startFlow(from, 0, 90), seconds, 'flow'), { type: 'endFlow', at: seconds * 1000 });
+
+/** The conquest of the session report shown, or undefined without one. */
+const conquestOf = (s: GameState) => (s.report?.kind === 'session' ? s.report.conquest : undefined);
+
+describe('the session’s conquest', () => {
+  it('reports the share of the target’s resistance gained while a target remains', () => {
+    // 2 000 s at 0.252 qi/s: 504 of 1 000.
+    const c = conquestOf(session(2000));
+    expect(c?.conquered).toEqual([]);
+    expect(c?.gained).toBeCloseTo(0.504);
+  });
+
+  it('counts only this session’s share, not what earlier sessions absorbed', () => {
+    const c = conquestOf(session(1000, session(2000)));
+    expect(c?.gained).toBeCloseTo(0.252);
+  });
+
+  it('reports the cell conquered, and no share once no target remains', () => {
+    expect(conquestOf(session(4000))).toEqual({ gained: 0, conquered: [K] });
+  });
+
+  it('is null with no target and nothing conquered', () => {
+    const untargeted = run(initialState(), place('Sol', B), place('Luna', A));
+    expect(conquestOf(session(2000, untargeted))).toBeNull();
+  });
+
+  it('counts no breather’s absorption', () => {
+    const breathed = advance(puzzle(), 100, 'breather');
+    expect(conquestOf(session(1000, breathed))?.gained).toBeCloseTo(0.252);
+  });
+
+  describe('with hidden time', () => {
+    /** `visible` seconds shown, then `hidden` seconds hidden, then End flow, the report owed. */
+    function owing(visible: number, hidden: number): GameState {
+      let s = advance(startFlow(puzzle(), 0, 90), visible, 'flow');
+      s = apply(s, { type: 'hide', at: 0 });
+      s = advance(s, hidden, 'flow');
+      s = apply(s, { type: 'show', at: 0 });
+      return apply(s, { type: 'endFlow', at: (visible + hidden) * 1000 });
+    }
+    const answer = (s: GameState, working: boolean) => apply(s, { type: 'answerHonesty', working, at: 0 });
+
+    it('leaves out hidden time answered Not working', () => {
+      expect(conquestOf(answer(owing(1000, 1000), false))?.gained).toBeCloseTo(0.252);
+    });
+
+    // Hidden flow holds its diversion once the honesty record carries it (#40).
+    const holds = 'diverted' in NONE_AWAY;
+
+    it.skipIf(!holds)('includes hidden time answered Working', () => {
+      expect(conquestOf(answer(owing(1000, 1000), true))?.gained).toBeCloseTo(0.504);
+    });
+
+    it.skipIf(!holds)('reports the cell conquered when Working meets the resistance', () => {
+      expect(conquestOf(answer(owing(2000, 2000), true))).toEqual({ gained: 0, conquered: [K] });
+    });
   });
 });

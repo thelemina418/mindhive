@@ -3,10 +3,11 @@
  * lengths and the countdown, crediting flow time, the honesty report and the
  * settled result, which banks a breather. Pure.
  */
-import { add, type Num } from './num';
+import { add, div, ZERO, type Num } from './num';
+import { unabsorbed } from './conquest';
 import type { Planet } from './hive';
 import { TUNING } from './catalogue';
-import { habitById, session, type Away, type GameState, type SessionReport } from './state';
+import { habitById, session, type Away, type GameState, type SessionConquest, type SessionReport } from './state';
 
 /** Whether `minutes` is a flow length the player may choose: whole minutes within the tuned bounds (10 to 180). */
 export const isFlowLength = (minutes: number): boolean =>
@@ -100,8 +101,18 @@ export function endFlow(state: GameState, at: number): GameState {
     credited: s.trusted,
     honey: s.made,
     breather: null,
+    conquest: sessionConquest(state),
   };
   return honesty ? { ...ended, report } : settle(ended, report);
+}
+
+/** The flow session's conquest so far: the share of the target's resistance it diverted, and the cells it conquered. */
+function sessionConquest(state: GameState): SessionConquest | null {
+  const { diverted, conquered } = state.session;
+  const left = unabsorbed(state);
+  if (!left && conquered.length === 0) return null;
+  const resistance = left ? left.left.add(state.absorbed[left.key] ?? ZERO) : null;
+  return { gained: resistance ? Math.min(1, div(diverted, resistance).toNumber()) : 0, conquered };
 }
 
 /**
@@ -117,7 +128,28 @@ export function answerHonesty(state: GameState, working: boolean): GameState {
     : { ...state, honesty: null };
   const r = state.report;
   if (!r || r.kind !== 'session') return answered;
-  return settle(answered, working ? { ...r, credited: r.credited + owed.awaySeconds, honey: add(r.honey, owed.held) } : r);
+  if (!working) return settle(answered, r);
+  const conquest = answeredConquest(r.conquest, state, answered);
+  return settle(answered, { ...r, credited: r.credited + owed.awaySeconds, honey: add(r.honey, owed.held), conquest });
+}
+
+/**
+ * A session's conquest once its hidden time is confirmed: the trusted part
+ * plus whatever the answer absorbed into the target (its share of the
+ * resistance) or conquered. Read from the change the answer made, so it holds
+ * however the held diversion is applied.
+ */
+function answeredConquest(trusted: SessionConquest | null, before: GameState, after: GameState): SessionConquest | null {
+  const newly = after.hive.conquered.slice(before.hive.conquered.length);
+  const left = unabsorbed(after);
+  if (!left) {
+    const conquered = [...(trusted?.conquered ?? []), ...newly];
+    return conquered.length || trusted ? { gained: 0, conquered } : null;
+  }
+  const absorbed = after.absorbed[left.key] ?? ZERO;
+  const resistance = left.left.add(absorbed);
+  const gained = div(absorbed.sub(before.absorbed[left.key] ?? ZERO), resistance).toNumber();
+  return { gained: Math.min(1, (trusted?.gained ?? 0) + gained), conquered: trusted?.conquered ?? [] };
 }
 
 /**

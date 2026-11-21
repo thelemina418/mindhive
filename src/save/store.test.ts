@@ -28,7 +28,7 @@ const played: GameState = {
   habitCount: 3,
   lastHabit: 'h3',
   planetTime: { Sun: 5400, Moon: 600 },
-  session: { mode: 'flow', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+  session: { mode: 'flow', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false, diverted: D(0), conquered: [] },
   clock: 1_700_000_600_000,
 };
 
@@ -120,7 +120,7 @@ describe('save store', () => {
     expect(createSaveStore(fakeStorage({ [KEY]: v1 })).load()).toEqual({
       ...initialState(),
       honey: D(10),
-      session: { mode: 'tending', since: 5_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+      session: { mode: 'tending', since: 5_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false, diverted: D(0), conquered: [] },
       credited: 2,
       visible: false,
       clock: 5_000,
@@ -188,7 +188,7 @@ describe('save store', () => {
       ...initialState(),
       honey: D(5000),
       credited: 3600,
-      session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+      session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false, diverted: D(0), conquered: [] },
       clock: 9_000,
     });
   });
@@ -214,7 +214,7 @@ describe('save store', () => {
       honey: D(5000),
       tide: D(40),
       // Mid-flow with no habit: ended at its save time (see the version-4 tests).
-      session: { mode: 'tending', since: 9_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+      session: { mode: 'tending', since: 9_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false, diverted: D(0), conquered: [] },
       credited: 3600,
       visible: false,
       honesty: { awaySeconds: 120, held: D(240), tide: D(0), planets: {} },
@@ -255,7 +255,7 @@ describe('save store', () => {
       const tending = { mode: 'tending', since: 8_000, trusted: 0, provisional: none };
       expect(createSaveStore(fakeStorage({ [KEY]: v4(tending) })).load()).toEqual({
         ...kept,
-        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false, diverted: D(0), conquered: [] },
       });
     });
 
@@ -269,7 +269,7 @@ describe('save store', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v4(flowing) })).load()!;
       expect(loaded).toEqual({
         ...kept,
-        session: { mode: 'tending', since: 9_500, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+        session: { mode: 'tending', since: 9_500, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false, diverted: D(0), conquered: [] },
       });
       // Time passing after the load credits nothing: the session is over.
       expect(advanceTo(loaded, 3_600_000)).toEqual({ ...loaded, clock: 3_600_000 });
@@ -284,7 +284,8 @@ describe('save store', () => {
         { kind: 'session', at: 2_000, habit: 'h3', credited: 540, honey: D(10) },
       ],
       banked: 600,
-      report: { kind: 'session', at: 2_000, habit: 'h3', planet: 'Moon', credited: 540, honey: D(10), breather: null },
+      session: { ...played.session, diverted: D(25.2), conquered: ['1,-1'] },
+      report: { kind: 'session', at: 2_000, habit: 'h3', planet: 'Moon', credited: 540, honey: D(10), breather: null, conquest: { gained: 0.25, conquered: ['1,-1'] } },
     };
     const storage = fakeStorage();
     createSaveStore(storage).save(ended);
@@ -325,7 +326,7 @@ describe('save store', () => {
         habits: [{ id: 'h1', name: 'Writing', planet: 'Sun' }],
         habitCount: 1,
         lastHabit: 'h1',
-        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false, diverted: D(0), conquered: [] },
         history: [],
         banked: null,
         report: null,
@@ -335,7 +336,7 @@ describe('save store', () => {
     it('caught mid-flow keeps flowing, counting the honey made from the load on', () => {
       const flowing = { mode: 'flow', since: 1_000, habit: 'h1', minutes: 25, trusted: 600, provisional: none };
       const loaded = createSaveStore(fakeStorage({ [KEY]: v5(flowing) })).load()!;
-      expect(loaded.session).toEqual({ ...flowing, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: { Sun: 0 } }, paused: false });
+      expect(loaded.session).toEqual({ ...flowing, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: { Sun: 0 } }, paused: false, diverted: D(0), conquered: [] });
     });
   });
 
@@ -472,6 +473,9 @@ describe('save store', () => {
       delete blob.state.swarms;
       delete blob.state.absorbed;
       delete blob.state.hive.conquered;
+      delete blob.state.session.diverted;
+      delete blob.state.session.conquered;
+      if (blob.state.report) delete blob.state.report.conquest;
       const cells: Record<string, unknown> = {};
       for (const c of cellsWithin(5)) {
         const k = keyOf(c);
@@ -501,6 +505,12 @@ describe('save store', () => {
     it('caught mid-flow with an honesty report owed loads with its trust accounting kept', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v12(owingReport) })).load()!;
       expect(loaded).toEqual(owingReport);
+    });
+
+    it('with a session report shown loads it with no conquest', () => {
+      const report = { kind: 'session', at: 2_000, habit: 'h3', planet: 'Moon', credited: 540, honey: D(10), breather: null, conquest: null } as const;
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v12({ ...played, report }) })).load()!;
+      expect(loaded.report).toEqual(report);
     });
 
     it('then round-trips exactly, Decimals included', () => {
