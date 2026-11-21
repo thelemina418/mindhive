@@ -8,11 +8,11 @@
  * screen still hides the Goal and `Begin flow`, and the Inspector, which waits
  * on a click (UI state), is gated by the UI.
  */
-import { VARIETIES, type Hive, type Planet, type Variety } from './hive';
+import { VARIETIES, type Hive, type Planet, type SigilKind, type Variety } from './hive';
 import { allowedPlanets } from './levels';
 
-/** An element the screen can show, a placeable variety by its name. */
-export type Disclosed = 'hive' | Variety | 'qliphah' | 'honey' | 'goal' | 'beginFlow' | 'target' | 'planets' | 'almanac' | 'grimoire';
+/** An element the screen can show, a placeable variety or sigil readout by its name. */
+export type Disclosed = 'hive' | Variety | SigilKind | 'qliphah' | 'honey' | 'goal' | 'beginFlow' | 'target' | 'planets' | 'almanac' | 'grimoire';
 
 /** What disclosure is judged from. */
 type Judged = {
@@ -26,12 +26,15 @@ type Judged = {
 export function disclosure(state: Judged): readonly Disclosed[] {
   const { hive } = state;
   const placeable = allowedPlanets(state).flatMap((p) => VARIETIES[p]?.slice(0, 1) ?? []);
+  // A sigil with any allowance gets its readout; only the ☿ sanctum grants one (the Conduit).
+  const sigils = (Object.entries(hive.allowance.sigils) as [SigilKind, number][]).filter(([, n]) => n > 0).map(([k]) => k);
   const qliphah = Object.values(hive.cells).some((c) => c.kind === 'sealed');
   // The Almanac and Grimoire wait for the first ended session.
   const played = state.history.length > 0;
   return [
     'hive',
     ...placeable,
+    ...sigils,
     ...(qliphah ? (['qliphah'] as const) : []),
     'honey',
     'goal',

@@ -105,6 +105,11 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: '♀ Venus',
     body: '♀ is unsealed. Aphrodite tints the qi passing through it Earth, and draws the qi of a source beside it into its own route. Habits can now be attuned to ♀, and ♀ levels grant more Aphrodite glyphs.',
   },
+  Conduit: {
+    title: '◇ Conduit',
+    body: 'A Conduit is a sigil, granted by the ☿ sanctum. Placed like a glyph, it carries routes and paths but has no principle and no tint. It never diverts qi into a target, and the qliphoth beside it never drain it. Its allowance lasts until the next swarm.',
+    diagram: <Row marks={['☉', '◇', '']} label="Qi from a ☉ source carried by a Conduit to the Heart" />,
+  },
   Route: {
     title: 'Route',
     body: 'A source’s route is the shortest chain of occupied cells from it to the Heart. Its qi follows the route, and each glyph on the way applies its principle once. A source with no route is stranded, and its qi makes no honey.',

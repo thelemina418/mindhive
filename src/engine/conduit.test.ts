@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, hiveRates, initialState, keyOf, type Action, type GameState, type Hex } from './engine';
+import { apply, disclosure, grimoireEntries, hiveRates, initialState, keyOf, type Action, type GameState, type Hex } from './engine';
 import { eq } from './num';
 import { startFlow } from './flow.test-helper';
 import { conquerSanctum, SANCTUM } from './sanctum.test-helper';
@@ -72,5 +72,26 @@ describe('a placed Conduit', () => {
     expect(eq(rates.diversion['1,-1']!, 0)).toBe(true);
     expect(eq(rates.honey, 1.8)).toBe(true);
     expect(rates.byCell[keyOf(A)]!.drain).toBe(0);
+  });
+});
+
+describe('disclosure and the Grimoire', () => {
+  const appeared = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
+
+  it('disclose the Conduit readout only with Conduit allowance', () => {
+    expect(disclosure(initialState())).not.toContain('Conduit');
+    expect(disclosure(conquerSanctum('Venus'))).not.toContain('Conduit');
+    const mercury = conquerSanctum('Mercury');
+    // After the placeable glyphs, before the qliphah.
+    const list = disclosure(mercury);
+    expect(list.indexOf('Conduit')).toBe(list.indexOf('Hermes') + 1);
+    // Placed, the allowance is still there.
+    expect(disclosure(run(mercury, { type: 'placeSigil', sigil: 'Conduit', cell: { q: 1, r: 0 }, at: 0 }))).toContain('Conduit');
+  });
+
+  it('reveal the Conduit entry with the first Conduit allowance, after ♀ Venus', () => {
+    expect(appeared(conquerSanctum('Venus'))).not.toContain('Conduit');
+    const list = appeared(conquerSanctum('Venus', conquerSanctum('Mercury')));
+    expect(list.indexOf('Conduit')).toBe(list.indexOf('Venus') + 1);
   });
 });
