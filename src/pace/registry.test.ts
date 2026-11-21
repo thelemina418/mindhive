@@ -5,10 +5,10 @@ import { initialState } from '../engine/engine';
 const placeAll = STRATEGIES.find((s) => s.id === 'place-all-allowance')!;
 
 describe('the baseline place-all-allowance move', () => {
-  it('places every glyph of the allowance, sources first, on the open cells nearest the Heart', () => {
+  it('puts Sol on B and Luna on A in the opening hive, so Sol routes through Luna', () => {
     expect(placeAll.tend(initialState(), 0).hive.contents).toEqual({
-      '1,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' },
-      '2,0': { kind: 'glyph', planet: 'Moon', variety: 'Luna' },
+      '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' },
+      '1,0': { kind: 'glyph', planet: 'Moon', variety: 'Luna' },
     });
   });
 
