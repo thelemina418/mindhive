@@ -131,12 +131,37 @@ function placeAllAllowance(state: GameState, at: number): GameState {
   return s;
 }
 
+/** The qi/s the hive diverts into `cell` in flow, were it the target. */
+const divertedInto = (state: GameState, cell: Hex): Num => hiveRates(state, 'flow').diversion[keyOf(cell)] ?? ZERO;
+
+/**
+ * The layouts one step from `state`, only through `apply`: each placed glyph
+ * or sigil swapped with another, or moved to a free cell, in `cellsWithin`
+ * order. Each differs from `state`.
+ */
+function rearrangements(state: GameState, at: number): GameState[] {
+  const cells = cellsWithin(HIVE_RADIUS);
+  const occupied = cells.filter((c) => state.hive.contents[keyOf(c)]);
+  const free = cells.filter((c) => isFree(state.hive, c));
+  const out: GameState[] = [];
+  occupied.forEach((a, i) => {
+    for (const b of occupied.slice(i + 1)) out.push(apply(state, { type: 'swap', a, b, at }));
+    for (const to of free) out.push(apply(state, { type: 'move', from: a, to, at }));
+  });
+  return out.filter((s) => s !== state);
+}
+
 /**
  * Targets a qliphah when none is targeted, only through `apply`. It tries each
  * qliphah the player may target, nearest ring first, a sanctum before an
  * ordinary qliphah on the same ring, then the least resistance left, then
  * `cellsWithin` order, and keeps the first whose trial diversion (in flow)
- * is above zero. With none, nothing changes.
+ * is above zero. When nothing would divert into a candidate as laid out, it
+ * tries every single swap or move of a placed glyph or sigil before going on
+ * to the next candidate, and keeps the one that diverts most into it (the
+ * first on a tie), so glyphs come to border a near target rather than the
+ * player reaching past it. With no candidate diverting either way, nothing
+ * changes.
  */
 function targetNearestConquerable(state: GameState, at: number): GameState {
   if (state.hive.target) return state;
@@ -155,7 +180,14 @@ function targetNearestConquerable(state: GameState, at: number): GameState {
     .sort((a, b) => ring(a) - ring(b) || Number(sanctum(b)) - Number(sanctum(a)) || left(a).cmp(left(b)));
   for (const cell of candidates) {
     const trial = apply(state, { type: 'target', cell, at });
-    if (gt(hiveRates(trial, 'flow').diversion[keyOf(cell)] ?? ZERO, 0)) return trial;
+    if (gt(divertedInto(trial, cell), 0)) return trial;
+    let best: GameState | null = null;
+    for (const layout of rearrangements(state, at)) {
+      // A move may border a new qliphah but never unborders one, so the target stays legal.
+      const trial = apply(layout, { type: 'target', cell, at });
+      if (gt(divertedInto(trial, cell), best ? divertedInto(best, cell) : 0)) best = trial;
+    }
+    if (best) return best;
   }
   return state;
 }

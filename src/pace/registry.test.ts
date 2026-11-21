@@ -44,6 +44,12 @@ describe('the target-nearest-conquerable-qliphah move', () => {
     expect(targetMove.tend(placed, 0).hive.target).toEqual({ q: 0, r: 1 });
   });
 
+  it('moves a glyph to border a qliphah nothing diverts into, so a default run conquers all of ring 1', () => {
+    const { state } = runPace({ hours: 10, milestones: [], strategies: STRATEGIES });
+    const ring1 = ['-1,0', '-1,1', '0,-1', '0,1', '1,-1'];
+    expect([...state.hive.conquered].sort()).toEqual(expect.arrayContaining(ring1));
+  });
+
   it('targets nothing when no bordering qliphah would take any qi', () => {
     const empty = initialState();
     expect(targetMove.tend(empty, 0)).toBe(empty);
