@@ -147,6 +147,23 @@ summary {
   opacity: 0.6;
 }
 
+/* An element-locked qliphah: its element's symbol in the broken stroke, in that element's hue. */
+.cell.qliphah .lock {
+  font-size: 4px;
+}
+
+.lock.water {
+  fill: var(--water);
+}
+
+.lock.air {
+  fill: var(--air);
+}
+
+.lock.earth {
+  fill: var(--earth);
+}
+
 /* Unmapped: darkness, barely outlined. */
 .cell.unmapped .outline {
   fill: none;

@@ -1,7 +1,9 @@
 /**
  * The hive: an axial hex grid centred on the Heart, and the plain-data shapes
- * that describe it. Pure: no DOM, no clock, no Decimal.
+ * that describe it. Pure: no DOM, no clock. A qliphah's resistance is a `Num`.
  */
+import type { Element } from './catalogue';
+import type { Num } from './num';
 
 /** A cell's axial coordinates. The Heart is (0, 0). */
 export interface Hex {
@@ -117,12 +119,14 @@ export type SigilKind = 'Conduit';
 /**
  * The state of one cell: the Heart; open (part of the hive, placeable);
  * sealed, holding a qliphah, which is a sanctum when it holds a locked planet;
- * or unmapped, beyond the hive's known territory.
+ * or unmapped, beyond the hive's known territory. A qliphah's `resistance` is
+ * the full qi it must absorb to be conquered, and never changes; `lock` is the
+ * one element it accepts when it is element-locked, or null.
  */
 export type CellState =
   | { readonly kind: 'heart' }
   | { readonly kind: 'open' }
-  | { readonly kind: 'sealed'; readonly sanctum: Planet | null }
+  | { readonly kind: 'sealed'; readonly sanctum: Planet | null; readonly resistance: Num; readonly lock: Element | null }
   | { readonly kind: 'unmapped' };
 
 /** What occupies an open cell. An open cell with no entry in `contents` is empty. */
@@ -163,28 +167,4 @@ export const OPENING_DIRECTION: Hex = DIRECTIONS[0]!;
 export const OPENING_ALLOWANCE: Readonly<Partial<Record<Planet, number>>> = { Sun: 1, Moon: 1 };
 
 /** Nigredo's max hive radius (progression-map.md). */
-const NIGREDO_RADIUS = 2;
-
-/**
- * The opening hive: the Heart, open cells A (ring 1) and B (ring 2, directly
- * behind A), every other cell of rings 1 and 2 sealed, rings 3 to 5 unmapped.
- * Allowance ☉ 1 and ☽ 1, nothing placed.
- */
-export function openingHive(): Hive {
-  const d = OPENING_DIRECTION;
-  const open = new Set([keyOf(d), keyOf({ q: 2 * d.q, r: 2 * d.r })]);
-  const cells: Record<CellKey, CellState> = {};
-  for (const c of cellsWithin(HIVE_RADIUS)) {
-    const k = keyOf(c);
-    const n = ring(c);
-    cells[k] =
-      n === 0
-        ? { kind: 'heart' }
-        : open.has(k)
-          ? { kind: 'open' }
-          : n <= NIGREDO_RADIUS
-            ? { kind: 'sealed', sanctum: null }
-            : { kind: 'unmapped' };
-  }
-  return { cells, contents: {}, maxRadius: NIGREDO_RADIUS, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} } };
-}
+export const NIGREDO_RADIUS = 2;

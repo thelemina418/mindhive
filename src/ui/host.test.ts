@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createHost, localDayKey } from './host';
+import { createHost, freshSeed, localDayKey } from './host';
 import { apply, initialState } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 
@@ -102,5 +102,16 @@ describe('localDayKey', () => {
   it('keys a time by the browser’s local calendar day, a minute before midnight included', () => {
     expect(localDayKey(new Date(2026, 0, 5, 23, 59).getTime())).toBe('2026-01-05');
     expect(localDayKey(new Date(2026, 0, 6, 0, 0).getTime())).toBe('2026-01-06');
+  });
+});
+
+describe('freshSeed', () => {
+  it('picks a whole-number seed for a new game from the random source', () => {
+    expect(freshSeed(() => 0)).toBe(0);
+    expect(freshSeed(() => 0.5)).toBe(2 ** 31);
+    const seed = freshSeed();
+    expect(Number.isInteger(seed)).toBe(true);
+    expect(seed).toBeGreaterThanOrEqual(0);
+    expect(seed).toBeLessThan(2 ** 32);
   });
 });

@@ -1,4 +1,4 @@
-import { initialState, OPENING_ALLOWANCE, openingHive, reveal, session as freshSession, type GameState } from '../engine/engine';
+import { FIRST_SEED, generateHive, initialState, OPENING_ALLOWANCE, reveal, session as freshSession, type GameState } from '../engine/engine';
 import { fromParts, isNum, toParts, ZERO } from '../engine/num';
 
 /** The slice of the Web Storage API the store needs; localStorage satisfies it. */
@@ -21,7 +21,7 @@ export interface SaveBlob {
 }
 
 export const SAVE_KEY = 'mindhive.save';
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 
 const NUM_TAG = '$num';
 
@@ -49,10 +49,10 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     };
   },
   // v3: the state carries the hive and the Tide store. A v2 save gets the
-  // opening hive and no Tide.
+  // first hive (laid out again at v13) and no Tide.
   2: (blob) => {
     if (!isPlain(blob.state)) return { ...blob, version: 3 };
-    return { ...blob, version: 3, state: { ...blob.state, tide: encode(ZERO), hive: encode(openingHive()) } };
+    return { ...blob, version: 3, state: { ...blob.state, tide: encode(ZERO), hive: encode(generateHive(FIRST_SEED, 0)) } };
   },
   // v4: provisional time and the honesty report hold the Tide fixed in hidden
   // flow alongside its honey. A v3 save held none.
@@ -176,6 +176,22 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
       },
     };
   },
+  // v13: the hive is generated from a seed (spec 04), its qliphoth carrying
+  // resistance and locks. A v12 hive was the fixed opening ring, so it is
+  // laid out again from the first seed, before any swarm, and its contents
+  // carried over: before v13 only the opening cells, which stay open, could
+  // be occupied.
+  12: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 13 };
+    const { hive } = blob.state;
+    const generated = encode(generateHive(FIRST_SEED, 0)) as Plain;
+    const contents = isPlain(hive) ? hive.contents : undefined;
+    return {
+      ...blob,
+      version: 13,
+      state: { ...blob.state, seed: FIRST_SEED, swarms: 0, hive: { ...generated, contents } },
+    };
+  },
 };
 
 /** The first version that saved the Grimoire; an older save's appeared set is recomputed on load. */
@@ -221,6 +237,29 @@ function fits(value: unknown, template: unknown): boolean {
   return typeof value === typeof template;
 }
 
+/**
+ * Whether `cells` is a cell-state record: every cell a known kind, a sealed one
+ * with its resistance a `Num`. Checked apart from `fits`, since which cell
+ * holds which state depends on the seed and on play, not on a template.
+ */
+function cellsFit(cells: unknown): boolean {
+  if (!isPlain(cells)) return false;
+  return Object.values(cells).every(
+    (c) =>
+      isPlain(c) &&
+      (c.kind === 'heart' ||
+        c.kind === 'open' ||
+        c.kind === 'unmapped' ||
+        (c.kind === 'sealed' && isNum(c.resistance) && 'sanctum' in c && 'lock' in c)),
+  );
+}
+
+/** The shape a saved state must have, the hive's cells checked by `cellsFit` instead. */
+const template = (): unknown => {
+  const fresh = initialState();
+  return { ...fresh, hive: { ...fresh.hive, cells: {} } };
+};
+
 /** Parses, migrates and checks a blob's text, throwing Unreadable on any fault. */
 function read(text: string): { revision: number; state: GameState } {
   let blob: unknown;
@@ -239,7 +278,7 @@ function read(text: string): { revision: number; state: GameState } {
   }
   if (b.version !== SAVE_VERSION) throw new Unreadable(`unknown version ${b.version}`);
   const state = decode(b.state);
-  if (!fits(state, initialState())) throw new Unreadable('wrong shape');
+  if (!fits(state, template()) || !cellsFit((state as GameState).hive.cells)) throw new Unreadable('wrong shape');
   const game = state as GameState;
   return { revision: revisionOf(b.revision), state: from < GRIMOIRE_FROM ? reveal(game) : game };
 }

@@ -1,4 +1,5 @@
 import { fmt, fmtRate, gt } from '../engine/num';
+import { ELEMENT_SYMBOL } from './format';
 import {
   CATALOGUE,
   keyOf,
@@ -6,7 +7,6 @@ import {
   ring,
   TUNING,
   type CellKey,
-  type Element,
   type GameState,
   type Hex,
   type HiveRates,
@@ -14,8 +14,6 @@ import {
   type Variety,
 } from '../engine/engine';
 
-/** The alchemical symbol of each element, as tints are written. */
-const ELEMENT_SYMBOL: Record<Element, string> = { Fire: '🜂', Water: '🜄', Air: '🜁', Earth: '🜃' };
 
 /** Each variety's single effect sentence, its numbers taken from TUNING. */
 const EFFECT: Record<Variety, string> = {
@@ -90,9 +88,14 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
     case 'heart':
       return ['Heart', `Honey  ${fmt(state.honey)}  · ${fmtRate(rates.honey)}/s`];
     case 'sealed':
-      return at.sanctum
-        ? [`${PLANET_SYMBOL[at.sanctum]} Sanctum · ${at.sanctum}`, `Conquering it unseals ${at.sanctum}`]
-        : ['Qliphah · sealed', 'Conquering it adds the cell to the hive'];
+      return [
+        ...(at.sanctum
+          ? [`${PLANET_SYMBOL[at.sanctum]} Sanctum · ${at.sanctum}`, `Conquering it unseals ${at.sanctum}`]
+          : ['Qliphah · sealed', 'Conquering it adds the cell to the hive']),
+        // Nothing is absorbed until targeting lands, so the share conquered is 0%.
+        `Resistance ${fmt(at.resistance)} · 0%`,
+        ...(at.lock ? [`Accepts ${ELEMENT_SYMBOL[at.lock]} only`] : []),
+      ];
   }
   const content = hive.contents[k];
   if (!content) return ['Open cell · empty'];

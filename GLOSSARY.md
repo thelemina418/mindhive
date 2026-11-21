@@ -46,6 +46,10 @@ _Avoid_: Enemy, monster, blocker
 The share of the qi leaving a glyph that the qliphoth beside it take: 5% for each sealed cell bordering the glyph, up to all of it. Conduits and the Heart are never drained.
 _Avoid_: Leak, loss, damage, tax
 
+**Element-locked**:
+Describes a qliphah that accepts diverted qi of one tint only. Its element's symbol shows inside its broken stroke.
+_Avoid_: Shielded, immune
+
 **Source**:
 A glyph that emits raw qi of its own, such as Sol. Every route starts at a source.
 _Avoid_: Emitter, generator, producer, spawner

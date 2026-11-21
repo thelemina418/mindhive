@@ -1,5 +1,6 @@
 import { add, mul, ZERO } from './num';
-import { openingHive, type Hive, type Planet } from './hive';
+import type { Hive, Planet } from './hive';
+import { FIRST_SEED, generateHive } from './generate';
 import { move, place, remaining, remove, swap } from './placement';
 import { hiveRates } from './routing';
 import { allowedPlanets } from './levels';
@@ -10,6 +11,7 @@ import { breathe, breatherHoney, endBreather, takeBreather } from './breather';
 import { session, sessionPlanet, type Action, type GameState, type Mode } from './state';
 
 export * from './hive';
+export { FIRST_SEED, generateHive } from './generate';
 export * from './catalogue';
 export * from './routing';
 export * from './state';
@@ -32,11 +34,18 @@ export function readyToTend(state: GameState): number {
   return allowedPlanets(state).reduce((n, planet) => n + Math.max(0, remaining(state, planet)), 0);
 }
 
-export function initialState(): GameState {
-  return {
+/**
+ * A new game, its first hive laid out from `seed`. The host picks a fresh seed
+ * for a new game; tests and the pace runner use fixed ones.
+ */
+export function initialState(seed: number = FIRST_SEED): GameState {
+  // Revealed at once: the first screen may already show concepts (a locked qliphah).
+  return reveal({
+    seed,
+    swarms: 0,
     honey: ZERO,
     tide: ZERO,
-    hive: openingHive(),
+    hive: generateHive(seed, 0),
     session: session('tending', null),
     credited: 0,
     planetTime: {},
@@ -52,7 +61,7 @@ export function initialState(): GameState {
     breather: null,
     intentions: {},
     grimoire: openingGrimoire(),
-  };
+  });
 }
 
 /**
