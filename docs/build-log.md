@@ -296,6 +296,18 @@ Both flags are expected until conquest (spec 04) and the zodiac (spec 05) add mi
 
 ## 04: Conquest
 
+### #38 Conquer a qliphah
+
+**Built**: `GameState.absorbed` (qi per qliphah, keyed by cell, kept across target changes) and `Hive.conquered` (cell keys, in order). In `advance`, the target absorbs `absorbing(state, mode)`: its diversion in visible flow, ×`TUNING.breather` in a breather, nothing in tending. When the step would meet the resistance, `pass` runs up to that instant, `conquer`s (cell open and empty, target cleared, its `absorbed` entry dropped, key appended to `conquered`) and runs the rest with the new layout's rates, recursively, so one `advance`, many small ones and one closed-app `advanceTo` agree. The worked example conquers at 1 000 / 0.252 ≈ 3 968.25 s, then makes 1.071 honey/s (A's drain falls to 15%). The Goal `Conquer the shell beside the Heart` is done once `conquered` holds a ring-1 cell. Disclosure gains `target`, present while a target is set.
+
+**Improvised**:
+- **Hidden flow absorbs nothing.** The ticket names visible flow; provisional time is held for the honesty report, and confirming it as Working credits honey and time but not absorption. Paused flow passes as tending and absorbs nothing too.
+- **The Conquest bar** is `Conquest ▕█████░░░░░▏ 50%`: 10 cells filled by `floor(share × 10)` and the percentage floored, so it never shows done early. The ticket's example (`████░░░░░░` at 61%) does not match its own percentage; the cells follow the share. It sits under the level bar on the flow screen, only in flow and only while disclosure has `target`.
+- **`absorbedShare(state, cell)`** is exported from the engine. The Inspector's `Resistance 1 000 · N%` now shows it for any qliphah, a former target included, and the map's target bar fills with it (`HiveMap` takes `targetShare`).
+- **Saves stay version 13**, as #37 did: the v12→v13 migration writes `absorbed: {}`, and the generated hive brings `conquered: []`. A v13 save from before this ticket no longer loads; v13 has not left the integration branch.
+- **Breathers outside a running one** (pace runs, previews) absorb at the same ×2.
+- Seams tested: `advance`/`advanceTo` and `apply` (absorbing, conquering, step-splitting, breather, tending, paused, hidden, switching target), `hiveRates` after conquest, `goal`, `disclosure`, `absorbedShare`, the save store (round-trip and v12 migration), `inspect`, the `App` render (Conquest bar, map bar) and the copy collector.
+
 ### #37 Target a qliphah and divert qi
 
 **Built**: `target { cell }` and `clearTarget`, tending-only, each a no-op when illegal; a new target replaces the old. The target is `Hive.target` (a `Hex` or null), so the per-hive rates cache turns over with it. In the router's walk, a glyph bordering the target diverts `TUNING.diversion` (0.25) of the qi leaving it, after its drain; Tide is fixed before either. `HiveRates.diversion` holds the target's total, `HiveRates.forgone` is the same layout's honey/s without the target minus with it, and `CellFlow.diverted` each glyph's share. **Target** is in `GLOSSARY.md`, and the Conquest Grimoire entry appears with the first target.
