@@ -169,6 +169,8 @@ describe('conquest progress', () => {
   it('shows the absorbed share in the Inspector and fills the map’s bar with it', () => {
     const s = halfway();
     expect(readout(BESIDE_A, s)[2]).toBe('Resistance 1 000 · 50%');
-    expect(html(s)).toMatch(/class="bar-fill"[^>]*width="4\.54"/);
+    // A stroked line across half the bar's 9.07 units.
+    const [, x1, x2] = html(s).match(/<line class="bar-fill" x1="([\d.-]+)"[^>]*x2="([\d.-]+)"/)!;
+    expect(Number(x2) - Number(x1)).toBeCloseTo(4.54, 1);
   });
 });
