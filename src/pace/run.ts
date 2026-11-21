@@ -61,7 +61,8 @@ export interface PaceReport {
  * phase.
  */
 export function runPace({ hours, milestones, strategies }: PaceOptions): PaceReport {
-  let state = initialState();
+  // The scripted player works on one habit, attuned to ☉.
+  let state = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
   let at = 0;
   let cycles = 0;
   const reached: ReachedMilestone[] = [];
@@ -78,7 +79,7 @@ export function runPace({ hours, milestones, strategies }: PaceOptions): PaceRep
   while (state.credited < hours * 3600) {
     const before = state.credited;
 
-    state = apply(state, { type: 'beginFlow', at });
+    state = apply(state, { type: 'beginFlow', habit: state.habits[0]!.id, minutes: FLOW_SECONDS / 60, at });
     state = advance(state, FLOW_SECONDS, 'flow');
     at += FLOW_SECONDS * 1000;
     state = apply(state, { type: 'endFlow', at });
