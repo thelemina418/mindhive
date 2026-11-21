@@ -4,7 +4,7 @@ import { signal, type Signal } from '@preact/signals';
 import { App, type Picked } from './App';
 import { findAll, findButton as button } from './vnode.test-helper';
 import { D } from '../engine/num';
-import { advance, apply, initialState, type Action, type GameState } from '../engine/engine';
+import { advance, apply, initialState, type Action, type GameState, type Hex } from '../engine/engine';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -16,17 +16,17 @@ const noop = () => {};
 describe('App', () => {
   it('shows the honey count as a readout through fmt', () => {
     const state = signal(withHoney(12480));
-    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} />)).toContain(`Honey · 12${THIN}480`);
+    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />)).toContain(`Honey · 12${THIN}480`);
   });
 
   it('uses the shared formatter for large values', () => {
     const state = signal(withHoney(1.23e45));
-    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} />)).toContain('Honey · 1.23e45');
+    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />)).toContain('Honey · 1.23e45');
   });
 
   it('offers Begin flow while tending, dispatching beginFlow stamped with the time', () => {
     const sent: Action[] = [];
-    const tree = App({ state: signal(initialState()), dispatch: (a) => sent.push(a), now: () => 42, picked: signal(null), drag: signal(null) });
+    const tree = App({ state: signal(initialState()), dispatch: (a) => sent.push(a), now: () => 42, picked: signal(null), drag: signal(null), inspected: signal(null) });
     expect(button(tree, 'End flow')).toBeUndefined();
     button(tree, 'Begin flow')!.props.onClick();
     expect(sent).toEqual([{ type: 'beginFlow', at: 42 }]);
@@ -43,14 +43,14 @@ describe('App', () => {
     };
 
     it('shows only Away N min — Working · Not working while a report is owed', () => {
-      const html = render(<App state={signal(owing(840))} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} />);
+      const html = render(<App state={signal(owing(840))} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />);
       expect(html).toMatch(/Away 14 min — <button[^>]*>Working<\/button> · <button[^>]*>Not working<\/button>/);
       expect(html).not.toContain('Begin flow');
     });
 
     it('sends the answer stamped with the time', () => {
       const sent: Action[] = [];
-      const tree = App({ state: signal(owing(840)), dispatch: (a) => sent.push(a), now: () => 7, picked: signal(null), drag: signal(null) });
+      const tree = App({ state: signal(owing(840)), dispatch: (a) => sent.push(a), now: () => 7, picked: signal(null), drag: signal(null), inspected: signal(null) });
       button(tree, 'Working')!.props.onClick();
       button(tree, 'Not working')!.props.onClick();
       expect(sent).toEqual([
@@ -60,7 +60,7 @@ describe('App', () => {
     });
 
     it('is absent when no report is owed', () => {
-      const html = render(<App state={signal(initialState())} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} />);
+      const html = render(<App state={signal(initialState())} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />);
       expect(html).not.toContain('Away');
     });
   });
@@ -68,14 +68,14 @@ describe('App', () => {
   it('offers End flow during flow, dispatching endFlow stamped with the time', () => {
     const sent: Action[] = [];
     const flowing = apply(initialState(), { type: 'beginFlow', at: 0 });
-    const tree = App({ state: signal(flowing), dispatch: (a) => sent.push(a), now: () => 99, picked: signal(null), drag: signal(null) });
+    const tree = App({ state: signal(flowing), dispatch: (a) => sent.push(a), now: () => 99, picked: signal(null), drag: signal(null), inspected: signal(null) });
     expect(button(tree, 'Begin flow')).toBeUndefined();
     button(tree, 'End flow')!.props.onClick();
     expect(sent).toEqual([{ type: 'endFlow', at: 99 }]);
   });
 
   describe('the opening hive', () => {
-    const html = () => render(<App state={signal(initialState())} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} />);
+    const html = () => render(<App state={signal(initialState())} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />);
     const count = (state: string) => html().match(new RegExp(`data-state="${state}"`, 'g'))?.length ?? 0;
 
     it('draws the hive as an SVG', () => {
@@ -101,7 +101,7 @@ describe('App', () => {
     it('draws rings beyond the arc max radius as unmapped, whatever their state', () => {
       const s = initialState();
       const narrowed = { ...s, hive: { ...s.hive, maxRadius: 1 } };
-      const h = render(<App state={signal(narrowed)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} />);
+      const h = render(<App state={signal(narrowed)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />);
       expect(h.match(/data-state="unmapped"/g)).toHaveLength(12 + 18 + 24 + 30);
       expect(h.match(/data-state="open"/g)).toHaveLength(1);
     });
@@ -117,7 +117,7 @@ describe('App', () => {
         ...s,
         hive: { ...s.hive, contents: { '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' } as const } },
       };
-      expect(render(<App state={signal(placed)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} />)).toContain('☉ Sol · 1 of 1 placed');
+      expect(render(<App state={signal(placed)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />)).toContain('☉ Sol · 1 of 1 placed');
     });
 
     it('puts no colour in the hive markup itself', () => {
@@ -154,7 +154,7 @@ describe('App', () => {
   describe('click-to-pick, click-to-place', () => {
     /** One render of the App, its dispatches collected, against a shared picked signal. */
     const ui = (state: GameState, picked: Signal<Picked | null>, sent: Action[] = []) => {
-      const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked, drag: signal(null) });
+      const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked, drag: signal(null), inspected: signal(null) });
       const cell = (k: string) => findAll(tree, (n) => n.props['data-cell'] === k)[0]!;
       const row = (label: string) =>
         findAll(tree, (n) => n.type === 'button' && String(n.props.children).startsWith(label))[0]!;
@@ -238,7 +238,7 @@ describe('App', () => {
     });
 
     it('draws a placed glyph as its planetary symbol with its variety name', () => {
-      const html = render(<App state={signal(withSolOnA())} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} />);
+      const html = render(<App state={signal(withSolOnA())} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />);
       const cell = html.match(/<g[^>]*data-cell="1,0"[\s\S]*?<\/g>/)![0];
       expect(cell).toMatch(/class="glyph"[^>]*>☉</);
       expect(cell).toMatch(/class="variety"[^>]*>Sol</);
@@ -246,7 +246,7 @@ describe('App', () => {
   });
 
   describe('active paths', () => {
-    const at = (s: GameState) => render(<App state={signal(s)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} />);
+    const at = (s: GameState) => render(<App state={signal(s)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />);
     const A = { q: 1, r: 0 };
     const B = { q: 2, r: 0 };
     const withSolAndLuna = () =>
@@ -274,7 +274,7 @@ describe('App', () => {
   describe('route dots', () => {
     /** The qi dots in one render of the App: each its route's source and the tint it carries. */
     const dots = (state: GameState) =>
-      findAll(App({ state: signal(state), dispatch: noop, now: () => 0, picked: signal(null), drag: signal(null) }), (n) =>
+      findAll(App({ state: signal(state), dispatch: noop, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null) }), (n) =>
         String(n.props.class).split(' ').includes('qi'),
       ).map((n) => ({ source: n.props['data-source'], tint: n.props['data-tint'] }));
     const withSolOnA = () => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
@@ -308,7 +308,7 @@ describe('App', () => {
   describe('drag to place', () => {
     /** A render of the App with shared picked and drag signals, its dispatches collected. */
     const ui = (state: GameState, drag: Signal<Picked | null>, sent: Action[] = [], picked = signal<Picked | null>(null)) => {
-      const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked, drag });
+      const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked, drag, inspected: signal(null) });
       const cell = (k: string) => findAll(tree, (n) => n.props['data-cell'] === k)[0]!;
       const row = (label: string) =>
         findAll(tree, (n) => n.type === 'button' && String(n.props.children).startsWith(label))[0]!;
@@ -388,6 +388,78 @@ describe('App', () => {
       expect(picked.value).toEqual({ from: 'cell', cell: { q: 1, r: 0 } });
       const after = ui(withSolOnA(), r.drag, r.sent, picked);
       expect(after.available()).toEqual(['2,0']);
+    });
+  });
+
+  describe('the Inspector', () => {
+    const A: Hex = { q: 1, r: 0 };
+    const B: Hex = { q: 2, r: 0 };
+    const puzzle = () =>
+      [
+        { type: 'place', variety: 'Sol', cell: B, at: 0 },
+        { type: 'place', variety: 'Luna', cell: A, at: 0 },
+      ].reduce((s, a) => apply(s, a as Action), initialState());
+    const ui = (state: GameState, inspected: Signal<Hex | null>, picked = signal<Picked | null>(null), sent: Action[] = []) => {
+      const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1, picked, drag: signal(null), inspected });
+      const cell = (k: string) => findAll(tree, (n) => n.props['data-cell'] === k)[0]!;
+      const panel = () => findAll(tree, (n) => n.props.class === 'inspector')[0]!;
+      const lines = () => findAll(panel(), (n) => n.type === 'p').map((n) => String(n.props.children));
+      const click = (k: string) => (cell(k).props.onClick as () => void)();
+      return { tree, cell, panel, lines, click };
+    };
+
+    it('is a fixed panel, empty until a cell is clicked', () => {
+      const v = ui(puzzle(), signal(null));
+      expect(v.panel()).toBeDefined();
+      expect(v.lines()).toEqual([]);
+    });
+
+    it('fills with the clicked cell’s readout, in flow as in tending', () => {
+      const inspected = signal<Hex | null>(null);
+      const flowing = apply(puzzle(), { type: 'beginFlow', at: 0 });
+      ui(flowing, inspected).click('1,0');
+      expect(inspected.value).toEqual(A);
+      expect(ui(flowing, inspected).lines()).toEqual([
+        '☽ Luna · Salt · tints 🜄',
+        'Fixes 30% of passing qi into Tide',
+        'On route from Sol · 2.0 qi/s through',
+        'Tide  0  · releases in next breather',
+      ]);
+    });
+
+    it('updates its numbers as the state advances during flow', () => {
+      const inspected = signal<Hex | null>(A);
+      const flowing = apply(puzzle(), { type: 'beginFlow', at: 0 });
+      expect(ui(advance(flowing, 100, 'flow'), inspected).lines()[3]).toBe('Tide  60  · releases in next breather');
+    });
+
+    it('inspects a glyph clicked while tending and picks it up, as before', () => {
+      const inspected = signal<Hex | null>(null);
+      const picked = signal<Picked | null>(null);
+      ui(puzzle(), inspected, picked).click('1,0');
+      expect(inspected.value).toEqual(A);
+      expect(picked.value).toEqual({ from: 'cell', cell: A });
+    });
+
+    it('inspects the cell a click places a glyph on', () => {
+      const inspected = signal<Hex | null>(null);
+      const picked = signal<Picked | null>({ from: 'allowance', variety: 'Sol' });
+      const sent: Action[] = [];
+      ui(initialState(), inspected, picked, sent).click('2,0');
+      expect(sent).toHaveLength(1);
+      expect(inspected.value).toEqual(B);
+    });
+
+    it('marks the inspected cell on the map', () => {
+      const v = ui(puzzle(), signal<Hex | null>(A));
+      expect(v.cell('1,0').props['data-inspected']).toBe(true);
+      expect(v.cell('2,0').props['data-inspected']).toBe(false);
+    });
+
+    it('never opens on hover: no cell has an enter or over handler', () => {
+      const v = ui(puzzle(), signal(null));
+      const hovers = findAll(v.tree, (n) => Object.keys(n.props).some((p) => /^on(Pointer|Mouse)(Enter|Over|Move)$/.test(p)));
+      expect(hovers).toEqual([]);
     });
   });
 });

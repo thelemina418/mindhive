@@ -73,13 +73,14 @@ interface CellProps {
   hive: Hive;
   cell: Hex;
   picked: boolean;
+  inspected: boolean;
   available: boolean;
   onClick: () => void;
   onDragStart: () => void;
   onDrop: () => void;
 }
 
-function Cell({ hive, cell, picked, available, onClick, onDragStart, onDrop }: CellProps) {
+function Cell({ hive, cell, picked, inspected, available, onClick, onDragStart, onDrop }: CellProps) {
   const k = keyOf(cell);
   const state = hive.cells[k]!;
   const drawn: Drawn = ring(cell) > hive.maxRadius ? 'unmapped' : state.kind;
@@ -87,10 +88,11 @@ function Cell({ hive, cell, picked, available, onClick, onDragStart, onDrop }: C
   const content = drawn === 'open' ? hive.contents[k] : undefined;
   return (
     <g
-      class={`cell ${drawn === 'sealed' ? 'qliphah' : drawn}${picked ? ' picked' : ''}${available ? ' available' : ''}`}
+      class={`cell ${drawn === 'sealed' ? 'qliphah' : drawn}${picked ? ' picked' : ''}${inspected ? ' inspected' : ''}${available ? ' available' : ''}`}
       data-state={drawn}
       data-cell={k}
       data-available={available}
+      data-inspected={inspected}
       aria-label={content?.kind === 'glyph' ? content.variety : LABEL[drawn]}
       onClick={onClick}
       onPointerDown={(e) => {
@@ -193,6 +195,8 @@ export interface HiveMapProps {
   hive: Hive;
   /** The cell whose glyph is picked up, shown inset, or null. */
   picked: Hex | null;
+  /** The cell shown in the Inspector, marked on the map, or null. */
+  inspected: Hex | null;
   /** Whether a picked glyph could go to `cell`; such cells get a clear outline. */
   available: (cell: Hex) => boolean;
   onCell: (cell: Hex) => void;
@@ -204,8 +208,9 @@ export interface HiveMapProps {
   routes: readonly Route[];
 }
 
-export function HiveMap({ hive, picked, available, onCell, onDragStart, onDrop, routes }: HiveMapProps) {
+export function HiveMap({ hive, picked, inspected, available, onCell, onDragStart, onDrop, routes }: HiveMapProps) {
   const pickedKey = picked && keyOf(picked);
+  const inspectedKey = inspected && keyOf(inspected);
   return (
     <svg class="hive-map" viewBox={VIEW} role="img" aria-label="Hive">
       {cellsWithin(HIVE_RADIUS).map((c) => (
@@ -214,6 +219,7 @@ export function HiveMap({ hive, picked, available, onCell, onDragStart, onDrop, 
           hive={hive}
           cell={c}
           picked={keyOf(c) === pickedKey}
+          inspected={keyOf(c) === inspectedKey}
           available={available(c)}
           onClick={() => onCell(c)}
           onDragStart={() => onDragStart(c)}

@@ -52,6 +52,32 @@ function routeLine(k: CellKey, state: GameState, rates: HiveRates): string {
   return `${from} · ${fmtRate(flow.through)} qi/s through`;
 }
 
+export interface InspectorProps {
+  state: GameState;
+  rates: HiveRates;
+  /** The cell clicked last, or null before any. */
+  cell: Hex | null;
+}
+
+/**
+ * The fixed Inspector panel: the clicked cell's readout, one line each. A
+ * sanctum's name line is dim, as its planet's glyph is on the map.
+ */
+export function Inspector({ state, rates, cell }: InspectorProps) {
+  const lines = cell ? inspect(cell, state, rates) : [];
+  const sealed = cell && state.hive.cells[keyOf(cell)];
+  const sanctum = sealed?.kind === 'sealed' && sealed.sanctum !== null && ring(cell!) <= state.hive.maxRadius;
+  return (
+    <aside class="inspector" aria-label="Inspector">
+      {lines.map((line, i) => (
+        <p key={i} class={i === 0 && sanctum ? 'dim' : undefined}>
+          {line}
+        </p>
+      ))}
+    </aside>
+  );
+}
+
 /**
  * The Inspector's readout for `cell`: at most 5 lines, only the effect line a
  * sentence. Pure: the cell, the game state and the hive's rates in, lines out.
