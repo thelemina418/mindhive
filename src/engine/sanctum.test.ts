@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, allowedPlanets, apply, disclosure, initialState, planetAllowance, readyToTend, keyOf, unsealedPlanets, type Action, type GameState, type Hex, type Planet } from './engine';
+import { advance, allowedPlanets, apply, disclosure, goal, initialState, planetAllowance, readyToTend, keyOf, unsealedPlanets, type Action, type GameState, type Hex, type Planet } from './engine';
 import { D } from './num';
 import { startFlow } from './flow.test-helper';
 
@@ -134,5 +134,38 @@ describe('the session report', () => {
     expect(working.report).toMatchObject({ conquest: { unsealed: ['Venus'] } });
     const notWorking = run(ended, { type: 'answerHonesty', working: false, at: 1_000_000 });
     expect(notWorking.unsealed).toEqual([]);
+  });
+});
+
+describe('the Goal', () => {
+  /** Sol on B and Luna on A conquer the ring-1 qliphah beside A, which borders neither sanctum; the session then ends. */
+  const shellConquered = () => {
+    const puzzle = run(
+      initialState(),
+      { type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 0 },
+      { type: 'place', variety: 'Luna', cell: { q: 1, r: 0 }, at: 0 },
+      { type: 'target', cell: { q: 1, r: -1 }, at: 0 },
+    );
+    return run(advance(startFlow(puzzle, 0, 90), 4000, 'flow'), { type: 'endFlow', at: 4_000_000 });
+  };
+
+  it('walks Reach ☿ → Unseal ☿ → Reach ♀ → Unseal ♀ → Swarm', () => {
+    const shell = shellConquered();
+    expect(shell.hive.conquered).toEqual(['1,-1']);
+    expect(goal(shell)).toBe('Reach the ☿ sanctum');
+    expect(goal(besideSanctum('Mercury', shell))).toBe('Unseal ☿');
+    const mercury = conquerSanctum('Mercury', shell);
+    expect(goal(mercury)).toBe('Reach the ♀ sanctum');
+    expect(goal(besideSanctum('Venus', mercury))).toBe('Unseal ♀');
+    expect(goal(conquerSanctum('Venus', mercury))).toBe('Swarm');
+  });
+
+  it('counts a sanctum reached when it borders the Heart', () => {
+    const shell = shellConquered();
+    const cell = SANCTUM.Mercury.cell;
+    // The sanctum's cell moved beside the Heart, by editing only the hive.
+    const at = shell.hive.cells[keyOf(cell)]!;
+    const moved = { ...shell, hive: { ...shell.hive, cells: { ...shell.hive.cells, [keyOf(cell)]: { kind: 'open' as const }, '0,-1': at } } };
+    expect(goal(moved)).toBe('Unseal ☿');
   });
 });
