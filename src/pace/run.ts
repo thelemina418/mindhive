@@ -1,4 +1,4 @@
-import { advanceTo, apply, initialState, type GameState } from '../engine/engine';
+import { advanceTo, apply, FIRST_SEED, initialState, type GameState } from '../engine/engine';
 import { findGaps, type Gap } from './gaps';
 
 /** One flow session of the scripted player: 50 minutes, fully visible (all trusted). */
@@ -32,6 +32,8 @@ export interface PaceOptions {
   readonly milestones: readonly Milestone[];
   /** Run in order, each once per tending step. */
   readonly strategies: readonly Strategy[];
+  /** The seed the hive is laid out from; the first seed by default. */
+  readonly seed?: number;
 }
 
 export interface ReachedMilestone {
@@ -60,9 +62,9 @@ export interface PaceReport {
  * Working), the breather it banked run to the end the engine set, then the
  * tending strategies. Milestones are checked after every phase.
  */
-export function runPace({ hours, milestones, strategies }: PaceOptions): PaceReport {
+export function runPace({ hours, milestones, strategies, seed = FIRST_SEED }: PaceOptions): PaceReport {
   let at = 0;
-  let state = advanceTo(initialState(), at);
+  let state = advanceTo(initialState(seed), at);
   state = apply(state, { type: 'createHabit', name: 'Writing', planet: 'Sun', at });
   state = apply(state, { type: 'createHabit', name: 'Reading', planet: 'Moon', at });
   const habits = state.habits.map((h) => h.id);

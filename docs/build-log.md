@@ -293,3 +293,18 @@ Both flags are expected until conquest (spec 04) and the zodiac (spec 05) add mi
 - **Line work, not shadows or fills**: the chosen length in the Begin flow dialog is an engraved double rule (`border: 3px double`), not a `box-shadow`; the Almanac's day bars are one gold stroke each (`border-left`), not gold fills. A stylesheet test (`src/ui/style.test.ts`) pins both and the dot.
 - **Files under 400 lines**: `App.test.tsx` is split into `App.test.tsx`, `BeginFlowDialog.test.tsx`, `cadence.test.tsx`, `placement.test.tsx` and the Grimoire's half of `Grimoire.test.tsx`; `style.css` keeps the plate (tokens, controls, the hive, the Inspector) and `views.css` holds the cadence views (Begin flow, flow, breather, Almanac, Grimoire). CSS tests read every stylesheet through `css.test-helper.ts`.
 - Seams tested: `apply`/`advance`/`advanceTo` with `remaining`, the save store, the `App` tree and the stylesheets. The seams were chosen by the implementer, not confirmed with the user.
+
+## 04: Conquest
+
+### #35 Generated first hive
+
+**Improvised**:
+- **The PRNG** is mulberry32 (`src/engine/generate.ts`), seeded with the hive's seed and private to the generator. `FIRST_SEED` is `1`; its hive puts the ☿ sanctum at (0,−2), the ♀ sanctum at (−2,0), and Air locks at (2,−1) and (−2,1).
+- **Sanctums are kept off the opening cells and their neighbours** (the Heart, A, B), so in ring 2 a sanctum can sit on 8 of the 12 cells. ☿ is drawn first, then ♀ among the cells not beside it. Both cells are always drawn, and a planet in `unsealed` just leaves its cell ordinary, so ♀ stays where it was whether or not ☿ is unsealed.
+- **Lock counts** are `Math.round(n × lockShare)` of each ring's ordinary qliphoth, a planet's cell counted once it is unsealed: 9 → 2 on the first hive, 10 → 3 (2.5 rounds up), 11 → 3. The locked cells are a seeded shuffle; each lock's element is drawn from `TUNING.lockElements.Nigredo` (Water, Air, Earth). Only Nigredo exists, so the generator reads it directly.
+- **`resistance`** is the full amount, a `Num`, stored on the sealed cell. The Inspector shows it as `Resistance 1 000 · 0%`. The share stays 0% until targeting stores absorbed qi.
+- **The Element lock Grimoire entry** appears whenever a locked qliphah lies within the map. Every first hive has one in ring 2, so a fresh game opens with Heart, Qliphoth and Element lock appeared. `initialState` now passes its state through `reveal` to do that. The Grimoire entry point stays hidden until the first session ends, so the first screen still has seven things. Old saves recompute the appeared set as before, so they gain the entry too.
+- **Lock hue**: a lock's symbol is filled with its element's token (`.lock.water` and so on). The hue guard in `App.test.tsx` now lets an element's hue be used by `.qi` and by that element's own `.lock` rule, and nothing else.
+- **Saves are version 13.** A v12 hive is generated again from `FIRST_SEED` and its `contents` are carried over. The v2→v3 migration also writes that hive now that `openingHive` is gone. Which cell holds which state depends on the seed and on play, so the shape check no longer compares `hive.cells` against the template. A separate check requires each cell to be a known kind, and a sealed cell to have a `Num` resistance.
+- **The host picks a new game's seed** with `freshSeed()` (`Math.random` × 2³²). The pace runner takes `--seed N` and uses `FIRST_SEED` by default.
+- Seams tested: `generateHive` directly over 200 seeds, `initialState(seed)`, the Grimoire via `reveal`/`apply`, the save store, `inspect`, the `App` render with the stylesheets, `parseSeed`, `runPace` and `freshSeed`.

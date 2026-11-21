@@ -20,6 +20,12 @@ export interface Host {
 }
 
 /**
+ * A fresh seed for a new game's hive, from `random` (Math.random by default).
+ * Picking it is UI-side randomness; the engine only ever lays a seed out.
+ */
+export const freshSeed = (random: () => number = Math.random): number => Math.floor(random() * 2 ** 32);
+
+/**
  * Starts the host at wall-clock `now`. A loaded state is first brought up to
  * `now`, so the gap since its last clock event (a tab closed mid-flow) passes
  * by the trust rules, classified by the presence it was saved with.

@@ -1,15 +1,32 @@
+import { FIRST_SEED } from '../engine/engine';
+
 /** Default span of credited hours: the end of Nigredo in progression-map.md. */
 export const DEFAULT_HOURS = 15;
 
-/** Reads the span of credited hours from `--hours N` or `--hours=N`. */
-export function parseHours(argv: readonly string[]): number {
+/** The raw value of `--name N` or `--name=N`, or undefined when absent. */
+function flag(argv: readonly string[], name: string): string | undefined {
   let raw: string | undefined;
   for (const [i, a] of argv.entries()) {
-    if (a === '--hours') raw = argv[i + 1];
-    else if (a.startsWith('--hours=')) raw = a.slice('--hours='.length);
+    if (a === `--${name}`) raw = argv[i + 1];
+    else if (a.startsWith(`--${name}=`)) raw = a.slice(name.length + 3);
   }
+  return raw;
+}
+
+/** Reads the span of credited hours from `--hours N` or `--hours=N`. */
+export function parseHours(argv: readonly string[]): number {
+  const raw = flag(argv, 'hours');
   if (raw === undefined) return DEFAULT_HOURS;
   const hours = Number(raw);
   if (!Number.isFinite(hours) || hours <= 0) throw new Error(`--hours must be a positive number, got "${raw}"`);
   return hours;
+}
+
+/** Reads the hive's seed from `--seed N` or `--seed=N`; the first seed by default. */
+export function parseSeed(argv: readonly string[]): number {
+  const raw = flag(argv, 'seed');
+  if (raw === undefined) return FIRST_SEED;
+  const seed = Number(raw);
+  if (!Number.isInteger(seed)) throw new Error(`--seed must be a whole number, got "${raw}"`);
+  return seed;
 }

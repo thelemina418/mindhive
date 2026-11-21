@@ -3,9 +3,17 @@ import { runPace, type Milestone, type Strategy } from './run';
 import { gte, D } from '../engine/num';
 import { MILESTONES, STRATEGIES } from './registry';
 import { formatReport } from './format';
-import { isBreather } from '../engine/engine';
+import { FIRST_SEED, generateHive, isBreather } from '../engine/engine';
 
 describe('runPace', () => {
+  it('plays the hive of the seed given, the first seed by default, the same way each time', () => {
+    expect(runPace({ hours: 1, milestones: [], strategies: STRATEGIES }).state.seed).toBe(FIRST_SEED);
+    const a = runPace({ hours: 2, milestones: [], strategies: STRATEGIES, seed: 42 });
+    expect(a.state.seed).toBe(42);
+    expect(a.state.hive.cells).toEqual(generateHive(42, 0).cells);
+    expect(runPace({ hours: 2, milestones: [], strategies: STRATEGIES, seed: 42 }).state).toEqual(a.state);
+  });
+
   it('runs tending strategies once per cycle, after a 50-minute flow session and a breather, which credits no time', () => {
     const seen: { credited: number; mode: string }[] = [];
     const spy: Strategy = { id: 'spy', tend: (s) => (seen.push({ credited: s.credited, mode: s.session.mode }), s) };
