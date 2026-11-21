@@ -3,7 +3,7 @@
  * appeared in play, and which the player has opened. The entries' words live
  * in the UI; here are only the predicates that reveal them. Pure.
  */
-import type { Planet } from './hive';
+import { hexOf, ring, type Planet } from './hive';
 import { isBreather, type GameState } from './state';
 import { TUNING } from './catalogue';
 import { hiveRates } from './routing';
@@ -14,6 +14,7 @@ import { gt, ZERO } from './num';
 export type Concept =
   | 'Heart'
   | 'Qliphoth'
+  | 'Element lock'
   | 'Sun'
   | 'Moon'
   | 'Route'
@@ -24,7 +25,7 @@ export type Concept =
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Sun', 'Moon', 'Route', 'Tint', 'Paths', 'Tide', 'Breather'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sun', 'Moon', 'Route', 'Tint', 'Paths', 'Tide', 'Breather'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
@@ -70,6 +71,9 @@ const placed = (state: GameState, planet: Planet) =>
 const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolean> = {
   Heart: () => true,
   Qliphoth: () => true,
+  // A locked qliphah within the arc's radius: on the map, so on the first screen of every first hive.
+  'Element lock': (s) =>
+    Object.entries(s.hive.cells).some(([k, c]) => c.kind === 'sealed' && c.lock !== null && ring(hexOf(k)) <= s.hive.maxRadius),
   Sun: (s) => placed(s, 'Sun'),
   Moon: (s) => placed(s, 'Moon'),
   // A source whose qi reaches the Heart; the layout's flow rates are cached per hive.

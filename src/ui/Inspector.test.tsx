@@ -67,14 +67,13 @@ describe('inspect', () => {
 
   describe('cells without a glyph', () => {
     const puzzle = () => ({ ...run(initialState(), place('Sol', B), place('Luna', A)), honey: D(12480) });
-    /** The opening hive with a sanctum holding Mercury beside the Heart and a Conduit on A. */
+    /** The first hive (its ☿ sanctum at (0,-2)) with a Conduit on A. */
     const marked = (): GameState => {
       const s = initialState();
       return {
         ...s,
         hive: {
           ...s.hive,
-          cells: { ...s.hive.cells, '0,1': { kind: 'sealed', sanctum: 'Mercury' } },
           contents: { '1,0': { kind: 'sigil', sigil: 'Conduit' } },
         },
       };
@@ -93,7 +92,7 @@ describe('inspect', () => {
     });
 
     it('shows a sanctum with the glyph of the planet it holds', () => {
-      expect(readout({ q: 0, r: 1 }, marked())).toEqual(['☿ Sanctum · Mercury', 'Conquering it unseals Mercury']);
+      expect(readout({ q: 0, r: -2 }, marked())).toEqual(['☿ Sanctum · Mercury', 'Conquering it unseals Mercury']);
     });
 
     it('shows a cell beyond the arc as unmapped, whatever its stored state', () => {

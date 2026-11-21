@@ -106,6 +106,7 @@ describe('the Grimoire', () => {
     expect(u.html()).toMatch(/<article[^>]*aria-label="Heart"/);
     expect(u.state.value.grimoire.seen).toEqual(['Heart']);
     u.click('Qliphoth');
+    u.click('Element lock');
     u.click('Hive');
     expect(u.grimoireButton().props['data-unseen']).toBeUndefined();
   });

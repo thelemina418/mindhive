@@ -77,6 +77,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: 'Qliphoth',
     body: 'A qliphah is a shell that holds a sealed cell. A sealed cell takes no glyph and carries no qi. Conquering a qliphah adds its cell to the hive. A qliphah that holds a planet is a sanctum, and conquering it unseals that planet.',
   },
+  'Element lock': {
+    title: 'Element lock',
+    body: 'Some qliphoth are element-locked. The element’s symbol shows inside the broken stroke, in its own hue. A locked qliphah accepts only qi of that tint: qi of any other element, or raw qi, passes it by. Bring the right tint to its border to conquer it. The ☿ and ♀ sanctums are never locked, and in this arc a lock is only ever Water, Air or Earth.',
+  },
   Sun: {
     title: '☉ Sun',
     body: '☉ glyphs are sources. Sol emits raw qi and multiplies the qi passing through it. Its qi makes honey only if a chain of occupied cells leads from it to the Heart.',

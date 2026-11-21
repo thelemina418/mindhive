@@ -42,6 +42,10 @@ _Avoid_: Boss, vault, gate
 A shell, the hostile presence that occupies sealed cells. Conquering it is how the hive gains cells.
 _Avoid_: Enemy, monster, blocker
 
+**Element-locked**:
+Describes a qliphah that accepts diverted qi of one tint only. Its element's symbol shows inside its broken stroke.
+_Avoid_: Shielded, immune
+
 **Source**:
 A glyph that emits raw qi of its own, such as Sol. Every route starts at a source.
 _Avoid_: Emitter, generator, producer, spawner

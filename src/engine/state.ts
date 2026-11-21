@@ -18,6 +18,10 @@ export type Mode = 'flow' | 'breather' | 'tending';
  * wall-clock milliseconds handed in by the host (the engine reads no clock).
  */
 export interface GameState {
+  /** The seed the current hive was laid out from (`generateHive`). */
+  readonly seed: number;
+  /** How many swarms have refounded the hive; 0 until spec 06. */
+  readonly swarms: number;
   readonly honey: Num;
   /** Qi fixed by ☽ glyphs during flow, held for the next breather. */
   readonly tide: Num;

@@ -57,10 +57,9 @@ describe('App', () => {
     });
 
     it('draws a sanctum as a qliphah holding its planet’s glyph, dim', () => {
-      const s = initialState();
-      const withSanctum = { ...s, hive: { ...s.hive, cells: { ...s.hive.cells, '0,1': { kind: 'sealed', sanctum: 'Mercury' } as const } } };
-      const h = render(<App state={signal(withSanctum)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
-      const cell = h.match(/<g[^>]*data-cell="0,1"[\s\S]*?<\/g>/)![0];
+      // The first hive holds the ☿ sanctum at (0,-2).
+      const h = html();
+      const cell = h.match(/<g[^>]*data-cell="0,-2"[\s\S]*?<\/g>/)![0];
       expect(cell).toContain('data-state="sealed"');
       expect(cell).toMatch(/<text[^>]*class="sanctum"[^>]*>☿<\/text>/);
       // Dim: the sanctum's glyph is drawn below full opacity.

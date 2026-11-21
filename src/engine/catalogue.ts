@@ -62,7 +62,18 @@ export const TUNING = {
    * to come (spec 03). They grant +1 allowance like any other level.
    */
   varietyLevels: [3, 7, 12] as readonly number[],
+  /**
+   * Conquest (spec 04). A qliphah's resistance is resistanceBase ×
+   * 10^(ring²) × swarmFactor^swarms. From ring lockFromRing outward, lockShare
+   * of each ring's ordinary qliphoth (rounded) are element-locked.
+   */
+  conquest: { resistanceBase: 100, swarmFactor: 1.5, lockShare: 0.25, lockFromRing: 2 },
+  /** The elements a qliphah may be locked to in each arc: those the arc can make. */
+  lockElements: { Nigredo: ['Water', 'Air', 'Earth'] } as Readonly<Partial<Record<Arc, readonly Element[]>>>,
 } as const;
+
+/** The four macro stages of the game. */
+export type Arc = 'Nigredo' | 'Albedo' | 'Citrinitas' | 'Rubedo';
 
 /** The six Nigredo paths, by the name of their Hebrew letter. */
 export type PathName = 'Samekh' | 'Ayin' | 'Nun' | 'Resh' | 'Tzaddi' | 'Peh';

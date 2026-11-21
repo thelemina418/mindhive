@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createSaveStore, type SaveStorage } from './store';
-import { advanceTo, initialState, remaining, type GameState } from '../engine/engine';
+import { advanceTo, cellsWithin, FIRST_SEED, generateHive, initialState, keyOf, remaining, ring, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 
 const KEY = 'mindhive.save';
@@ -15,8 +15,8 @@ function fakeStorage(seed: Record<string, string> = {}): SaveStorage & { data: M
   };
 }
 
-/** The Grimoire an old save holding Tide loads with: recomputed, so Tide has appeared. */
-const TIDE_SHOWN = { appeared: ['Heart', 'Qliphoth', 'Tide'], seen: [] } as GameState['grimoire'];
+/** The Grimoire an old save holding Tide loads with: recomputed, so Tide (and the first hive's locks) have appeared. */
+const TIDE_SHOWN = { appeared: ['Heart', 'Qliphoth', 'Element lock', 'Tide'], seen: [] } as GameState['grimoire'];
 
 const played: GameState = {
   ...initialState(),
@@ -127,14 +127,14 @@ describe('save store', () => {
     });
   });
 
-  it('round-trips a hive with placed glyphs, a sanctum and Tide exactly', () => {
-    const base = initialState();
+  it('round-trips a hive from another seed, with placed glyphs, sanctums, locks and Tide exactly', () => {
+    const base = initialState(42);
     const arranged: GameState = {
       ...played,
+      seed: 42,
       tide: D('1.5e320'),
       hive: {
         ...base.hive,
-        cells: { ...base.hive.cells, '0,-1': { kind: 'sealed', sanctum: 'Mercury' } },
         contents: {
           '1,0': { kind: 'glyph', planet: 'Moon', variety: 'Luna' },
           '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' },
@@ -390,9 +390,9 @@ describe('save store', () => {
       return JSON.stringify({ ...blob, version: 10 });
     };
 
-    it('loads a fresh game with Heart and Qliphoth appeared and nothing seen', () => {
+    it('loads a fresh game with Heart, Qliphoth and Element lock appeared and nothing seen', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v10(initialState()) })).load()!;
-      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth'], seen: [] });
+      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth', 'Element lock'], seen: [] });
     });
 
     it('recomputes its appeared set from the same predicates as play', () => {
@@ -405,7 +405,7 @@ describe('save store', () => {
         history: [{ kind: 'breather', at: 4_000, seconds: 600, honey: D(5100), released: D(0) }],
       };
       const loaded = createSaveStore(fakeStorage({ [KEY]: v10(routed) })).load()!;
-      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth', 'Sun', 'Route', 'Breather', 'Sun 3'], seen: [] });
+      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sun', 'Route', 'Breather', 'Sun 3'], seen: [] });
     });
   });
 
@@ -441,6 +441,49 @@ describe('save store', () => {
     });
   });
 
+  describe('a version-12 save', () => {
+    /** `state` exported, then put back as version 12 wrote it: no seed or swarms, and the fixed opening ring of plain qliphoth. */
+    const v12 = (state: GameState) => {
+      const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(state));
+      delete blob.state.seed;
+      delete blob.state.swarms;
+      const cells: Record<string, unknown> = {};
+      for (const c of cellsWithin(5)) {
+        const k = keyOf(c);
+        cells[k] = ring(c) === 0 ? { kind: 'heart' } : k === '1,0' || k === '2,0' ? { kind: 'open' } : ring(c) <= 2 ? { kind: 'sealed', sanctum: null } : { kind: 'unmapped' };
+      }
+      blob.state.hive.cells = cells;
+      return JSON.stringify({ ...blob, version: 12 });
+    };
+
+    it('loads with the first hive generated from the first seed, its glyphs on A and B kept', () => {
+      const arranged: GameState = {
+        ...played,
+        hive: {
+          ...initialState().hive,
+          contents: { '1,0': { kind: 'glyph', planet: 'Moon', variety: 'Luna' }, '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' } },
+        },
+      };
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v12(arranged) })).load()!;
+      expect(loaded).toEqual(arranged);
+      expect(loaded.seed).toBe(FIRST_SEED);
+      expect(loaded.swarms).toBe(0);
+      expect(loaded.hive.cells).toEqual(generateHive(FIRST_SEED, 0).cells);
+    });
+
+    it('caught mid-flow with an honesty report owed loads with its trust accounting kept', () => {
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v12(owingReport) })).load()!;
+      expect(loaded).toEqual(owingReport);
+    });
+
+    it('then round-trips exactly, Decimals included', () => {
+      const storage = fakeStorage({ [KEY]: v12(owingReport) });
+      const loaded = createSaveStore(storage).load()!;
+      createSaveStore(storage).save(loaded);
+      expect(createSaveStore(storage).load()).toEqual(owingReport);
+    });
+  });
+
   it('round-trips the Grimoire, its seen entries included', () => {
     const read: GameState = { ...played, grimoire: { appeared: ['Heart', 'Qliphoth', 'Sun', 'Sun 3'], seen: ['Sun', 'Heart'] } };
     const storage = fakeStorage();
@@ -467,7 +510,7 @@ describe('save store', () => {
     store.save(played);
     store.save(played);
     const blob = JSON.parse(storage.data.get(KEY)!);
-    expect(blob).toMatchObject({ version: 12, revision: 2, savedAt: 42 });
+    expect(blob).toMatchObject({ version: 13, revision: 2, savedAt: 42 });
     expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
   });
 
