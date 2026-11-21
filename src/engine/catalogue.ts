@@ -56,20 +56,54 @@ export interface PathInfo {
   readonly base: number;
 }
 
+/** A share as a whole percentage: 0.5 → `50%`. */
+const percent = (share: number): string => `${Math.round(share * 100)}%`;
+
 /** The paths, in the order they are reported (mechanics-nigredo.md, Paths). */
 export const PATHS: Readonly<Record<PathName, PathInfo>> = {
-  Samekh: { planets: ['Sun', 'Moon'], letter: 'ס', trump: 'Temperance', effect: 'Tide releases ×1.5', base: TUNING.paths.Samekh },
-  Ayin: { planets: ['Sun', 'Mercury'], letter: 'ע', trump: 'Devil', effect: 'Sol emission +50%', base: TUNING.paths.Ayin },
+  Samekh: {
+    planets: ['Sun', 'Moon'],
+    letter: 'ס',
+    trump: 'Temperance',
+    effect: `Tide releases ×${TUNING.paths.Samekh}`,
+    base: TUNING.paths.Samekh,
+  },
+  Ayin: {
+    planets: ['Sun', 'Mercury'],
+    letter: 'ע',
+    trump: 'Devil',
+    effect: `Sol emission +${percent(TUNING.paths.Ayin)}`,
+    base: TUNING.paths.Ayin,
+  },
   Nun: {
     planets: ['Sun', 'Venus'],
     letter: 'נ',
     trump: 'Death',
-    effect: 'Stranded qi decays into the nearest route at 20%',
+    effect: `Stranded qi decays into the nearest route at ${percent(TUNING.paths.Nun)}`,
     base: TUNING.paths.Nun,
   },
-  Resh: { planets: ['Mercury', 'Moon'], letter: 'ר', trump: 'Sun', effect: 'Breather length +20%', base: TUNING.paths.Resh },
-  Tzaddi: { planets: ['Venus', 'Moon'], letter: 'צ', trump: 'Star', effect: 'Conquest diversion +10 points', base: TUNING.paths.Tzaddi },
-  Peh: { planets: ['Mercury', 'Venus'], letter: 'פ', trump: 'Tower', effect: 'Qi entering a qliphah ignores its drain', base: TUNING.paths.Peh },
+  Resh: {
+    planets: ['Mercury', 'Moon'],
+    letter: 'ר',
+    trump: 'Sun',
+    effect: `Breather length +${percent(TUNING.paths.Resh)}`,
+    base: TUNING.paths.Resh,
+  },
+  Tzaddi: {
+    planets: ['Venus', 'Moon'],
+    letter: 'צ',
+    trump: 'Star',
+    effect: `Conquest diversion +${TUNING.paths.Tzaddi} points`,
+    base: TUNING.paths.Tzaddi,
+  },
+  // Peh's base (1, the whole drain ignored) is written as "ignores its drain".
+  Peh: {
+    planets: ['Mercury', 'Venus'],
+    letter: 'פ',
+    trump: 'Tower',
+    effect: 'Qi entering a qliphah ignores its drain',
+    base: TUNING.paths.Peh,
+  },
 };
 
 /** The four elements a glyph may tint qi with. Spirit comes later. */

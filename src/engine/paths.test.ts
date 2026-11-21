@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, hiveRates, initialState, keyOf, type Action, type GameState, type Hex, type Variety } from './engine';
+import { apply, hiveRates, initialState, keyOf, PATHS, type Action, type GameState, type Hex, type Variety } from './engine';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -141,5 +141,18 @@ describe('paths whose effects land later', () => {
     expect(names(s)).toEqual(['Resh', 'Tzaddi', 'Peh']);
     expect(hiveRates(s).honey.toNumber()).toBe(2);
     expect(hiveRates(s).tide.toNumber()).toBe(0);
+  });
+});
+
+describe('the path table', () => {
+  it('writes each path’s base number into its effect sentence', () => {
+    expect(Object.fromEntries(Object.entries(PATHS).map(([name, info]) => [name, info.effect]))).toEqual({
+      Samekh: 'Tide releases ×1.5',
+      Ayin: 'Sol emission +50%',
+      Nun: 'Stranded qi decays into the nearest route at 20%',
+      Resh: 'Breather length +20%',
+      Tzaddi: 'Conquest diversion +10 points',
+      Peh: 'Qi entering a qliphah ignores its drain',
+    });
   });
 });

@@ -151,3 +151,4 @@ FLAG: 14.2h with no new milestone (First flow session (placeholder) 0.8h → end
 - **Each glyph's own contribution** is `byCell[k].fixed`, the Tide/s that cell's glyph fixes (Luna in flow, 0 otherwise), summed over every route through it, beside `through` and `sources`. It is the spec's "its own contribution (such as Tide fixed)"; Tide is the only per-glyph output in Nigredo, since a source's honey is already in `bySource`.
 - **Aphrodite's Inspector effect line** now reads `Pulls adjacent sources’ qi through its route`, matching #17's ruling that she pulls any adjacent source, not only a stranded one.
 - **"Source" is in the glossary**, as the spec and the Inspector use it: a glyph that emits raw qi of its own.
+- **Path effect sentences are built from `TUNING.paths`**, like the Inspector's effect lines, so retuning a base number changes its sentence. A test pins today's six sentences. Peh's base (1) reads as "ignores its drain" and has no number to write in.
