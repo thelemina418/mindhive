@@ -7,8 +7,9 @@ import { wholeMinutes } from './format';
  * credited minutes only, then the breather it banked, if any. No paragraphs,
  * and no prompt: it is shown in tending beside the usual controls, and gives
  * way when the next flow session or breather begins. Then what it did for
- * conquest (spec 04): `· Qliphah conquered` if it conquered, otherwise
- * `· Conquest +N%` while a target remains, and nothing with neither.
+ * conquest (spec 04): `· ☿ unsealed` for each sanctum it conquered,
+ * otherwise `· Qliphah conquered` if it conquered, otherwise `· Conquest +N%`
+ * while a target remains, and nothing with none of these.
  */
 export function SessionSummary({ report }: { report: SessionReport }) {
   return (
@@ -22,6 +23,7 @@ export function SessionSummary({ report }: { report: SessionReport }) {
 /** The summary's conquest segment, its share floored like the Conquest bar so it never shows more than was gained. */
 function conquestSegment(conquest: SessionConquest | null): string {
   if (!conquest) return '';
+  if (conquest.unsealed.length > 0) return conquest.unsealed.map((p) => ` · ${PLANET_SYMBOL[p]} unsealed`).join('');
   if (conquest.conquered.length > 0) return ' · Qliphah conquered';
   return ` · Conquest +${Math.floor(conquest.gained * 100)}%`;
 }

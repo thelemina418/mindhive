@@ -227,6 +227,13 @@ summary {
   margin: 0 0 1rem;
 }
 
+/* The planet panel: one plain readout row per unsealed planet. */
+.planets {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+
 /* Allowance readouts are readouts first: no rule at rest, a clear one on hover. */
 .allowance button {
   border-color: transparent;

@@ -1,46 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { advance, allowedPlanets, apply, disclosure, goal, grimoireEntries, initialState, reveal, planetAllowance, readyToTend, keyOf, unsealedPlanets, type Action, type GameState, type Hex, type Planet } from './engine';
-import { D } from './num';
+import { advance, allowedPlanets, apply, disclosure, goal, grimoireEntries, initialState, keyOf, planetAllowance, readyToTend, reveal, unsealedPlanets, type Action, type GameState, type Hex, type Planet } from './engine';
 import { startFlow } from './flow.test-helper';
-
-/** The first hive's sanctums (FIRST_SEED), and the ring-1 cell between each and the Heart. */
-const SANCTUM: Record<'Mercury' | 'Venus', { cell: Hex; inner: Hex }> = {
-  Mercury: { cell: { q: 0, r: -2 }, inner: { q: 0, r: -1 } },
-  Venus: { cell: { q: -2, r: 0 }, inner: { q: -1, r: 0 } },
-};
+import { besideSanctum, conquerSanctum, SANCTUM } from './sanctum.test-helper';
 
 const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
-
-/**
- * The first hive with the ring-1 cell inside `planet`'s sanctum already open
- * (as if conquered) and the sanctum's resistance lowered to 10, reached by
- * editing only the hive, as the paths tests do.
- */
-function besideSanctum(planet: 'Mercury' | 'Venus', state: GameState = initialState()): GameState {
-  const { cell, inner } = SANCTUM[planet];
-  const at = state.hive.cells[keyOf(cell)]!;
-  if (at.kind !== 'sealed' || at.sanctum !== planet) throw new Error(`no ${planet} sanctum at ${keyOf(cell)}`);
-  return {
-    ...state,
-    hive: {
-      ...state.hive,
-      cells: { ...state.hive.cells, [keyOf(inner)]: { kind: 'open' }, [keyOf(cell)]: { ...at, resistance: D(10) } },
-      conquered: [...state.hive.conquered, keyOf(inner)],
-    },
-  };
-}
-
-/** Sol on the inner cell, targeting `planet`'s sanctum, flowed long enough to conquer it, then ended. */
-function conquerSanctum(planet: 'Mercury' | 'Venus', state: GameState = initialState()): GameState {
-  const { cell, inner } = SANCTUM[planet];
-  const placed = run(
-    besideSanctum(planet, state),
-    { type: 'place', variety: 'Sol', cell: inner, at: 0 },
-    { type: 'target', cell, at: 0 },
-  );
-  const flowed = advance(startFlow(placed, 0, 90), 1000, 'flow');
-  return run(flowed, { type: 'endFlow', at: 1_000_000 }, { type: 'remove', cell: inner, at: 0 });
-}
 
 describe('a sanctum', () => {
   it('unseals its planet when conquered', () => {
