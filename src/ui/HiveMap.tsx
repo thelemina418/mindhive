@@ -97,11 +97,11 @@ function Cell({ hive, targetShare, cell, picked, inspected, available, onClick, 
       data-cell={k}
       data-available={available}
       data-inspected={inspected}
-      aria-label={content?.kind === 'glyph' ? content.variety : LABEL[drawn]}
+      aria-label={content?.kind === 'glyph' ? content.variety : content?.kind === 'sigil' ? content.sigil : LABEL[drawn]}
       onClick={onClick}
       onPointerDown={(e) => {
         releaseCapture(e);
-        if (content?.kind === 'glyph') onDragStart();
+        if (content) onDragStart();
       }}
       onPointerUp={onDrop}
     >

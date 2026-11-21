@@ -4,7 +4,7 @@
  * engine's modules can depend on it without depending on each other.
  */
 import { ZERO, type Num } from './num';
-import type { CellKey, Hex, Hive, Planet, Variety } from './hive';
+import type { CellKey, Hex, Hive, Planet, SigilKind, Variety } from './hive';
 import type { Concept, Grimoire } from './grimoire';
 
 /**
@@ -261,6 +261,7 @@ export type Action =
   | { readonly type: 'markSeen'; readonly concept: Concept; readonly at: number }
   | { readonly type: 'endBreather'; readonly at: number }
   | { readonly type: 'place'; readonly variety: Variety; readonly cell: Hex; readonly at: number }
+  | { readonly type: 'placeSigil'; readonly sigil: SigilKind; readonly cell: Hex; readonly at: number }
   | { readonly type: 'move'; readonly from: Hex; readonly to: Hex; readonly at: number }
   | { readonly type: 'swap'; readonly a: Hex; readonly b: Hex; readonly at: number }
   | { readonly type: 'remove'; readonly cell: Hex; readonly at: number }
