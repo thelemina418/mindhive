@@ -64,6 +64,11 @@ describe('UI copy', () => {
     expect(all).toEqual(expect.arrayContaining(['placed']));
   });
 
+  it('includes the drain on a glyph’s route line', () => {
+    const all = copyIn(readFileSync(join(UI, 'Inspector.tsx'), 'utf8'));
+    expect(all).toEqual(expect.arrayContaining(['· Drain']));
+  });
+
   it('is flagged for a banned word or an exclamation mark', () => {
     expect(offending(copyIn('<p>Boost honey</p><b>Done!</b><i>Hive</i>'))).toEqual(['Boost honey', 'Done!']);
     expect(offending(copyIn('const a = `${n} unlocked`;'))).toEqual(['unlocked']);

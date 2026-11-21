@@ -33,8 +33,8 @@ describe('the cadence loop (spec 03 acceptance)', () => {
     expect(screen(host.state.value)).toContain('Away 5 min');
 
     host.dispatch({ type: 'answerHonesty', working: true, at: 1_600_000 });
-    // 25 credited minutes at 2 honey/s: 3000 honey, and a 5-minute breather banked.
-    expect(screen(host.state.value)).toContain(`+3${THIN}000 honey · ☉ +25 min`);
+    // 25 credited minutes at 1.6 honey/s (Sol on A, drained 20%): 2400 honey, and a 5-minute breather banked.
+    expect(screen(host.state.value)).toContain(`+2${THIN}400 honey · ☉ +25 min`);
     expect(screen(host.state.value)).toContain('Breather banked · 5 min');
 
     host.dispatch({ type: 'dismiss', at: 1_610_000 });
@@ -51,8 +51,8 @@ describe('the cadence loop (spec 03 acceptance)', () => {
     const s = reopened.state.value;
     expect(s.session.mode).toBe('tending');
     expect(s.credited).toBe(credited);
-    // 300 s × 2 honey/s × 2 = 1200 honey; no Tide was stored.
-    expect(screen(s)).toContain(`Breather complete · +1${THIN}200 honey · Tide released 0`);
+    // 300 s × 1.6 honey/s × 2 = 960 honey; no Tide was stored.
+    expect(screen(s)).toContain('Breather complete · +960 honey · Tide released 0');
 
     reopened.dispatch({ type: 'dismiss', at: 5_230_000 });
     expect(screen(reopened.state.value)).toContain('Begin flow');

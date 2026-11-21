@@ -3,7 +3,7 @@ import { advanceTo, apply, initialState, readyToTend, remainingSeconds, type Gam
 import { eq } from './num';
 import { startFlow } from './flow.test-helper';
 
-/** The opening hive with Sol on A, next to the Heart: 2 honey/s. */
+/** The opening hive with Sol on A, next to the Heart: 2 qi/s drained 20%, 1.6 honey/s. */
 const hived = (): GameState => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
 
 /** A session of `minutes` begun at 0, with the clock started at 0. */
@@ -38,7 +38,7 @@ describe('auto-end', () => {
     const s = advanceTo(flowing(), 40 * MIN);
     expect(s.session).toMatchObject({ mode: 'tending', since: 25 * MIN });
     expect(s.credited).toBe(1500);
-    expect(eq(s.honey, 3000)).toBe(true);
+    expect(eq(s.honey, 2400)).toBe(true);
     expect(s.clock).toBe(40 * MIN);
   });
 
@@ -65,14 +65,14 @@ describe('auto-end', () => {
     expect(s.session.mode).toBe('tending');
     expect(s.credited).toBe(300);
     expect(s.honesty?.awaySeconds).toBe(1200);
-    expect(eq(s.honesty!.held, 2400)).toBe(true);
+    expect(eq(s.honesty!.held, 1920)).toBe(true);
   });
 
   it('settles like End: a report, a history entry and a 5-minute breather banked', () => {
     const auto = advanceTo(flowing(), 40 * MIN);
     expect(auto.report).toMatchObject({ at: 25 * MIN, credited: 1500 });
     expect(auto.history).toEqual([{ kind: 'session', at: 25 * MIN, habit: 'h1', credited: 1500, honey: auto.report!.honey }]);
-    expect(eq(auto.report!.honey, 3000)).toBe(true);
+    expect(eq(auto.report!.honey, 2400)).toBe(true);
     expect(auto.banked).toBe(300);
   });
 

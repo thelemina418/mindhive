@@ -38,14 +38,15 @@ function names(cells: readonly Hex[], state: GameState): string {
   return [...counts].map(([n, count]) => (count > 1 ? `${n} ×${count}` : n)).join(', ');
 }
 
-/** Where an occupied cell's qi comes from and how much passes through it. */
+/** Where an occupied cell's qi comes from, how much passes through it, and its drain while non-zero. */
 function routeLine(k: CellKey, state: GameState, rates: HiveRates): string {
   if (rates.routes.some((r) => r.cells === null && keyOf(r.source) === k)) return 'Stranded';
   const flow = rates.byCell[k];
   if (!flow) return 'No qi passes through';
   const others = flow.sources.filter((s) => keyOf(s) !== k);
   const from = others.length > 0 ? `On route from ${names(others, state)}` : 'On route to Heart';
-  return `${from} · ${fmtRate(flow.through)} qi/s through`;
+  const drain = flow.drain > 0 ? ` · Drain ${Math.round(flow.drain * 100)}%` : '';
+  return `${from} · ${fmtRate(flow.through)} qi/s through${drain}`;
 }
 
 export interface InspectorProps {
