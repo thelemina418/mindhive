@@ -12,6 +12,8 @@ export interface Shell {
   frame(now: number): void;
   /** Passes time up to `action.at`, then applies the action. */
   dispatch(action: Action): void;
+  /** Swaps in a whole state (an imported save). The clock carries on from the last frame. */
+  replace(next: GameState): void;
 }
 
 export function createShell(initial: GameState, now: number): Shell {
@@ -31,6 +33,9 @@ export function createShell(initial: GameState, now: number): Shell {
     dispatch(action) {
       catchUp(action.at);
       state.value = apply(state.value, action);
+    },
+    replace(next) {
+      state.value = next;
     },
   };
 }
