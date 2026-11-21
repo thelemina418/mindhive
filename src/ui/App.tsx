@@ -1,5 +1,5 @@
 import type { ReadonlySignal } from '@preact/signals';
-import { fmt } from '../num/num';
+import { fmt } from '../engine/num';
 import type { Action, GameState } from '../engine/engine';
 
 export interface AppProps {

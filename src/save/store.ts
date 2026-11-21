@@ -1,5 +1,5 @@
 import { initialState, type GameState } from '../engine/engine';
-import { fromParts, isNum, toParts } from '../num/num';
+import { fromParts, isNum, toParts } from '../engine/num';
 
 /** The slice of the Web Storage API the store needs; localStorage satisfies it. */
 export interface SaveStorage {

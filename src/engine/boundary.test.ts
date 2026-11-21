@@ -2,10 +2,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// ADR-0003: every economy value goes through src/num; nothing else imports
+// ADR-0003: every economy value goes through src/engine/num.ts; nothing else imports
 // break_eternity.js directly.
 const ROOT = join(import.meta.dirname, '..', '..');
-const ALLOWED = 'src/num/num.ts';
+const ALLOWED = 'src/engine/num.ts';
 
 function sources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {

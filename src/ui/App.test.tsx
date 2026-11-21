@@ -3,7 +3,7 @@ import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import type { VNode } from 'preact';
 import { App } from './App';
-import { D } from '../num/num';
+import { D } from '../engine/num';
 import { advance, apply, initialState, type Action, type GameState } from '../engine/engine';
 
 const THIN = '\u2009';

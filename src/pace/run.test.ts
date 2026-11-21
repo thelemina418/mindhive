@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { runPace, type Milestone, type Strategy } from './run';
-import { gte, D } from '../num/num';
+import { gte, D } from '../engine/num';
 
 describe('runPace', () => {
   it('runs tending strategies once per cycle, after a 50-minute flow session and a breather', () => {

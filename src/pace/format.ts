@@ -1,4 +1,4 @@
-import { fmt } from '../num/num';
+import { fmt } from '../engine/num';
 import { MAX_GAP_HOURS } from './gaps';
 import type { PaceReport } from './run';
 

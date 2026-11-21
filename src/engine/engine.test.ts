@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { advance, apply, initialState, type Action, type GameState } from './engine';
-import { D, eq, fmt, gt } from '../num/num';
+import { D, eq, fmt, gt } from './num';
 
 /** A state that already holds some honey, reached only through the public API. */
 function withHoney(): GameState {

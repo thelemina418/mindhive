@@ -1,4 +1,4 @@
-import { add, mul, ZERO, type Num } from '../num/num';
+import { add, mul, ZERO, type Num } from './num';
 
 /**
  * The three things the player can be doing (philosophy.md). Flow and breather
@@ -8,7 +8,7 @@ export type Mode = 'flow' | 'breather' | 'tending';
 
 /**
  * The whole game, as plain data. Every economy value is a `Num`; timestamps are
- * wall-clock milliseconds handed in by the shell (the engine reads no clock).
+ * wall-clock milliseconds handed in by the host (the engine reads no clock).
  */
 export interface GameState {
   readonly honey: Num;
@@ -19,7 +19,7 @@ export interface GameState {
    * (ADR-0002), so it only ever rises.
    */
   readonly credited: number;
-  /** Whether the shell last reported the tab as visible. */
+  /** Whether the host last reported the tab as visible. */
   readonly visible: boolean;
   /** Hidden flow time in the current session, not yet credited, with its held production. */
   readonly provisional: Away;
@@ -43,7 +43,7 @@ export interface Session {
 
 /**
  * Every discrete change to the game. Each carries `at`, the wall-clock ms at
- * which the shell observed it, so later accounting (trust, save) can work from
+ * which the host observed it, so later accounting (trust, save) can work from
  * timestamps without the engine ever reading a clock.
  */
 export type Action =

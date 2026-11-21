@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createSaveStore, type SaveStorage } from './store';
 import { initialState, type GameState } from '../engine/engine';
-import { D } from '../num/num';
+import { D } from '../engine/num';
 
 const KEY = 'mindhive.save';
 

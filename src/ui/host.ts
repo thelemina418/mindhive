@@ -6,7 +6,7 @@ import { advance, apply, type Action, type GameState } from '../engine/engine';
  * time on each frame and on each action, and turns the gap since the last one
  * into `advance` calls. The engine itself never reads a clock.
  */
-export interface Shell {
+export interface Host {
   readonly state: ReadonlySignal<GameState>;
   /** A rendered frame at wall-clock `now` (ms). */
   frame(now: number): void;
@@ -16,7 +16,7 @@ export interface Shell {
   replace(next: GameState): void;
 }
 
-export function createShell(initial: GameState, now: number): Shell {
+export function createHost(initial: GameState, now: number): Host {
   const state = signal(initial);
   let last = now;
 
