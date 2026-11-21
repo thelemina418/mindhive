@@ -56,6 +56,14 @@ describe('inspect', () => {
     expect(readout(A, hermes)[0]).toBe('☿ Hermes · Mercury · tints 🜁');
   });
 
+  it('says Aphrodite pulls any adjacent source through her route, stranded or not', () => {
+    const s = initialState();
+    const aphrodite: GameState = { ...s, hive: { ...s.hive, contents: { '1,0': { kind: 'glyph', planet: 'Venus', variety: 'Aphrodite' } } } };
+    const effect = readout(A, aphrodite)[1]!;
+    expect(effect).toBe('Pulls adjacent sources’ qi through its route');
+    expect(effect).not.toMatch(/stranded/i);
+  });
+
   describe('cells without a glyph', () => {
     const puzzle = () => ({ ...run(initialState(), place('Sol', B), place('Luna', A)), honey: D(12480) });
     /** The opening hive with a sanctum holding Mercury beside the Heart and a Conduit on A. */

@@ -120,6 +120,6 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
   },
   // Mercury: passes qi on without loss, tinted Air.
   Hermes: { planet: 'Mercury', principle: 'Mercury', step: (qi) => ({ ...qi, tint: 'Air' }) },
-  // Mercury: passes qi on without loss, tinted Earth. Her draw on stranded sources is in the router.
+  // Mercury: passes qi on without loss, tinted Earth. Her pull on adjacent sources is in the router.
   Aphrodite: { planet: 'Venus', principle: 'Mercury', step: (qi) => ({ ...qi, tint: 'Earth' }) },
 };

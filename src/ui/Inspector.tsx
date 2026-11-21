@@ -22,7 +22,7 @@ const EFFECT: Record<Variety, string> = {
   Sol: `Emits raw qi and multiplies passing qi ×${TUNING.sulphur}`,
   Luna: `Fixes ${Math.round(TUNING.salt * 100)}% of passing qi into Tide`,
   Hermes: 'Passes qi on without loss',
-  Aphrodite: 'Draws an adjacent stranded source’s qi into its route',
+  Aphrodite: 'Pulls adjacent sources’ qi through its route',
 };
 
 /** Each sigil's single effect sentence. */
