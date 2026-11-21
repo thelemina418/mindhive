@@ -127,33 +127,47 @@ export interface Qi {
 export interface VarietyInfo {
   readonly planet: Planet;
   readonly principle: Principle;
+  /** The element this glyph tints passing qi with, or null if it leaves the tint alone. */
+  readonly tint: Element | null;
   /** Raw qi/s emitted, for a source; absent for a glyph that emits nothing. */
   readonly emits?: Num;
+  /** True when Ayin boosts this source's emission ("Sol emission +50%"). */
+  readonly ayin?: true;
   /**
-   * The glyph's principle, applied once to the qi passing through it.
-   * `fixing` is true in flow, when Salt fixes qi into Tide, and false in a
-   * breather, when it fixes nothing.
+   * True when the glyph pulls every adjacent source's qi through its own route
+   * (Aphrodite); the router does the pulling.
+   */
+  readonly pulls?: true;
+  /** The store this glyph feeds, which the Inspector shows beside it. */
+  readonly store?: 'Tide';
+  /**
+   * The glyph's principle, applied once to the qi passing through it; the
+   * router then applies `tint`. `fixing` is true in flow, when Salt fixes qi
+   * into Tide, and false in a breather, when it fixes nothing.
    */
   readonly step: (qi: Qi, fixing: boolean) => Qi;
 }
+
+/** Mercury: passes qi on without loss. */
+const mercury = (qi: Qi): Qi => qi;
 
 export const CATALOGUE: Record<Variety, VarietyInfo> = {
   Sol: {
     planet: 'Sun',
     principle: 'Sulphur',
+    tint: null,
     emits: D(TUNING.solEmission),
+    ayin: true,
     step: (qi) => ({ ...qi, rate: mul(qi.rate, TUNING.sulphur) }),
   },
   Luna: {
     planet: 'Moon',
     principle: 'Salt',
+    tint: 'Water',
+    store: 'Tide',
     step: (qi, fixing) =>
-      fixing
-        ? { rate: mul(qi.rate, 1 - TUNING.salt), tint: 'Water', fixed: add(qi.fixed, mul(qi.rate, TUNING.salt)) }
-        : { ...qi, tint: 'Water' },
+      fixing ? { ...qi, rate: mul(qi.rate, 1 - TUNING.salt), fixed: add(qi.fixed, mul(qi.rate, TUNING.salt)) } : qi,
   },
-  // Mercury: passes qi on without loss, tinted Air.
-  Hermes: { planet: 'Mercury', principle: 'Mercury', step: (qi) => ({ ...qi, tint: 'Air' }) },
-  // Mercury: passes qi on without loss, tinted Earth. Her pull on adjacent sources is in the router.
-  Aphrodite: { planet: 'Venus', principle: 'Mercury', step: (qi) => ({ ...qi, tint: 'Earth' }) },
+  Hermes: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', step: mercury },
+  Aphrodite: { planet: 'Venus', principle: 'Mercury', tint: 'Earth', pulls: true, step: mercury },
 };

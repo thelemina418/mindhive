@@ -66,7 +66,7 @@ const route = (hive: Hive, source: Hex, avoid?: Hex): Hex[] | null =>
 function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
   for (const n of neighbours(source)) {
     const content = hive.contents[keyOf(n)];
-    if (content?.kind !== 'glyph' || content.variety !== 'Aphrodite') continue;
+    if (content?.kind !== 'glyph' || !CATALOGUE[content.variety].pulls) continue;
     const hers = route(hive, n, source);
     if (hers) return [source, ...hers];
   }
@@ -91,7 +91,11 @@ function flowAlong(
     const content = hive.contents[keyOf(c)];
     const entering = qi.rate;
     const before = qi.fixed;
-    if (content?.kind === 'glyph') qi = CATALOGUE[content.variety].step(qi, fixing);
+    if (content?.kind === 'glyph') {
+      const info = CATALOGUE[content.variety];
+      qi = info.step(qi, fixing);
+      if (info.tint) qi = { ...qi, tint: info.tint };
+    }
     if (content) passing(keyOf(c), entering, sub(qi.fixed, before));
     tints.push(qi.tint);
   }
@@ -105,8 +109,8 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
   const paths = activePaths(hive);
   /** A path's strength, 0 while inactive, so `base × strengthOf` is its effect. */
   const strengthOf = (name: PathName) => paths.find((p) => p.path === name)?.strength ?? 0;
-  // Ayin: Sol emission +50% × strength, hive-wide.
-  const solBoost = 1 + TUNING.paths.Ayin * strengthOf('Ayin');
+  // Ayin: Sol emission +50% × strength, hive-wide, for every source it boosts.
+  const ayinBoost = 1 + TUNING.paths.Ayin * strengthOf('Ayin');
   let honey = ZERO;
   let tide = ZERO;
   const byCell: Record<CellKey, { through: Num; sources: Hex[]; fixed: Num }> = {};
@@ -130,9 +134,9 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
   const stranded: { source: Hex; emitted: Num }[] = [];
   for (const [k, content] of Object.entries(hive.contents)) {
     if (content.kind !== 'glyph') continue;
-    const base = CATALOGUE[content.variety].emits;
+    const { emits: base, ayin } = CATALOGUE[content.variety];
     if (base === undefined) continue;
-    const emitted = content.variety === 'Sol' ? mul(base, solBoost) : base;
+    const emitted = ayin ? mul(base, ayinBoost) : base;
     const source = hexOf(k);
     const cells = pulledRoute(hive, source) ?? route(hive, source);
     bySource[k] = ZERO;

@@ -1,4 +1,4 @@
-import { fmt, fmtRate, gt, ZERO } from '../engine/num';
+import { fmt, fmtRate, gt } from '../engine/num';
 import {
   CATALOGUE,
   keyOf,
@@ -27,10 +27,6 @@ const EFFECT: Record<Variety, string> = {
 
 /** Each sigil's single effect sentence. */
 const SIGIL_EFFECT: Record<SigilKind, string> = { Conduit: 'Carries routes and paths' };
-
-/** The element a variety tints qi with, read from its own step, or null. */
-const tintOf = (variety: Variety): Element | null =>
-  CATALOGUE[variety].step({ rate: ZERO, tint: null, fixed: ZERO }, false).tint;
 
 /** The varieties of `cells`' glyphs, by name, a repeated one as `Sol ×2`. */
 function names(cells: readonly Hex[], state: GameState): string {
@@ -65,8 +61,8 @@ export interface InspectorProps {
  */
 export function Inspector({ state, rates, cell }: InspectorProps) {
   const lines = cell ? inspect(cell, state, rates) : [];
-  const sealed = cell && state.hive.cells[keyOf(cell)];
-  const sanctum = sealed?.kind === 'sealed' && sealed.sanctum !== null && ring(cell!) <= state.hive.maxRadius;
+  const cellState = cell && state.hive.cells[keyOf(cell)];
+  const sanctum = cellState?.kind === 'sealed' && cellState.sanctum !== null && ring(cell!) <= state.hive.maxRadius;
   return (
     <aside class="inspector" aria-label="Inspector">
       {lines.map((line, i) => (
@@ -102,7 +98,7 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
   if (content.kind === 'sigil') return [`◇ ${content.sigil} · sigil`, SIGIL_EFFECT[content.sigil], routeLine(k, state, rates)];
   const { variety, planet } = content;
   const info = CATALOGUE[variety];
-  const tint = tintOf(variety);
+  const { tint } = info;
   const source = info.emits !== undefined;
   const name = [
     `${PLANET_SYMBOL[planet]} ${variety}`,
@@ -113,6 +109,6 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
   const lines = [name.join(' · '), EFFECT[variety], routeLine(k, state, rates)];
   const made = rates.bySource[k];
   if (made && gt(made, 0)) lines.push(`Honey · ${fmtRate(made)}/s from this source`);
-  if (variety === 'Luna') lines.push(`Tide  ${fmt(state.tide)}  · releases in next breather`);
+  if (info.store === 'Tide') lines.push(`Tide  ${fmt(state.tide)}  · releases in next breather`);
   return lines;
 }

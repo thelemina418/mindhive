@@ -50,7 +50,7 @@ describe('inspect', () => {
     expect(readout(B, s).slice(2)).toEqual(['Stranded']);
   });
 
-  it('names the tint a variety gives, read from its own step', () => {
+  it('names the tint a variety gives, as the catalogue declares it', () => {
     const s = initialState();
     const hermes: GameState = { ...s, hive: { ...s.hive, contents: { '1,0': { kind: 'glyph', planet: 'Mercury', variety: 'Hermes' } } } };
     expect(readout(A, hermes)[0]).toBe('☿ Hermes · Mercury · tints 🜁');
