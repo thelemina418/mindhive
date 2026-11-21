@@ -50,6 +50,12 @@ describe('inspect', () => {
     expect(readout(B, s).slice(2)).toEqual(['Stranded']);
   });
 
+  it('names the tint a variety gives, read from its own step', () => {
+    const s = initialState();
+    const hermes: GameState = { ...s, hive: { ...s.hive, contents: { '1,0': { kind: 'glyph', planet: 'Mercury', variety: 'Hermes' } } } };
+    expect(readout(A, hermes)[0]).toBe('☿ Hermes · Mercury · tints 🜁');
+  });
+
   describe('cells without a glyph', () => {
     const puzzle = () => ({ ...run(initialState(), place('Sol', B), place('Luna', A)), honey: D(12480) });
     /** The opening hive with a sanctum holding Mercury beside the Heart and a Conduit on A. */

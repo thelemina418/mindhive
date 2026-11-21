@@ -103,9 +103,6 @@ export interface VarietyInfo {
   readonly step: (qi: Qi, fixing: boolean) => Qi;
 }
 
-/** Passes qi on unchanged: for varieties whose effect has not landed yet. */
-const through = (qi: Qi): Qi => qi;
-
 export const CATALOGUE: Record<Variety, VarietyInfo> = {
   Sol: {
     planet: 'Sun',
@@ -121,6 +118,8 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
         ? { rate: mul(qi.rate, 1 - TUNING.salt), tint: 'Water', fixed: add(qi.fixed, mul(qi.rate, TUNING.salt)) }
         : { ...qi, tint: 'Water' },
   },
-  Hermes: { planet: 'Mercury', principle: 'Mercury', step: through },
-  Aphrodite: { planet: 'Venus', principle: 'Mercury', step: through },
+  // Mercury: passes qi on without loss, tinted Air.
+  Hermes: { planet: 'Mercury', principle: 'Mercury', step: (qi) => ({ ...qi, tint: 'Air' }) },
+  // Mercury: passes qi on without loss, tinted Earth. Her draw on stranded sources is in the router.
+  Aphrodite: { planet: 'Venus', principle: 'Mercury', step: (qi) => ({ ...qi, tint: 'Earth' }) },
 };
