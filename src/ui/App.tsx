@@ -11,16 +11,20 @@ export interface AppProps {
   now: () => number;
   /** What the player has picked up to place: UI state, never saved. */
   picked: Signal<Picked | null>;
+  /** What the player is dragging, from press to release: UI state, never saved. */
+  drag: Signal<Picked | null>;
 }
 
 /** A glyph picked up from the allowance, or from a cell of the hive. */
 export type Picked = { readonly from: 'allowance'; readonly variety: Variety } | { readonly from: 'cell'; readonly cell: Hex };
 
-export function App({ state, dispatch, now, picked }: AppProps) {
+export function App({ state, dispatch, now, picked, drag }: AppProps) {
   const s = state.value;
   // Placement is locked outside tending: nothing is picked, nothing dispatched.
   const tending = s.session.mode === 'tending';
   const held = tending ? picked.value : null;
+  // A glyph being dragged is shown as picked up, with the cells it can go to.
+  const shown = tending ? (drag.value ?? held) : null;
 
   const onCell = (cell: Hex) => {
     if (!tending) return;
@@ -53,19 +57,47 @@ export function App({ state, dispatch, now, picked }: AppProps) {
     }
   };
 
+  /** Pressing on a glyph starts a drag of it, during tending. */
+  const onDragStart = (source: Picked) => {
+    if (!tending) return;
+    if (source.from === 'allowance' && remaining(s.hive, CATALOGUE[source.variety].planet) <= 0) return;
+    drag.value = source;
+  };
+
+  /** Releasing a drag over `cell` places or moves the glyph there, if the cell is free. */
+  const onDrop = (cell: Hex) => {
+    const source = tending ? drag.value : null;
+    if (!source || !isFree(s.hive, cell)) return;
+    dispatch(
+      source.from === 'allowance'
+        ? { type: 'place', variety: source.variety, cell, at: now() }
+        : { type: 'move', from: source.cell, to: cell, at: now() },
+    );
+    picked.value = null;
+  };
+
   /** A click handler that sends `type` stamped with the time. */
   const send = (type: 'beginFlow' | 'endFlow') => () => dispatch({ type, at: now() });
+  // Any release ends the drag; a release over a cell has already been handled.
+  const endDrag = () => (drag.value = null);
   const answer = (working: boolean) => () => dispatch({ type: 'answerHonesty', working, at: now() });
   return (
-    <main class="hive">
+    <main class="hive" onPointerUp={endDrag} onPointerCancel={endDrag}>
       <p class="readout">Honey · {fmt(s.honey)}</p>
       <HiveMap
         hive={s.hive}
-        picked={held?.from === 'cell' ? held.cell : null}
-        available={(c) => held !== null && isFree(s.hive, c)}
+        picked={shown?.from === 'cell' ? shown.cell : null}
+        available={(c) => shown !== null && isFree(s.hive, c)}
         onCell={onCell}
+        onDragStart={(cell) => onDragStart({ from: 'cell', cell })}
+        onDrop={onDrop}
       />
-      <AllowanceReadout hive={s.hive} picked={held?.from === 'allowance' ? held.variety : null} onPick={onPick} />
+      <AllowanceReadout
+        hive={s.hive}
+        picked={shown?.from === 'allowance' ? shown.variety : null}
+        onPick={onPick}
+        onDragStart={(variety) => onDragStart({ from: 'allowance', variety })}
+      />
       {s.honesty ? (
         <p class="honesty">
           Away {Math.max(1, Math.round(s.honesty.awaySeconds / 60))} min —{' '}

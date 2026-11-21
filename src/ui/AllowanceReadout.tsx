@@ -1,3 +1,4 @@
+import { releaseCapture } from './drag';
 import { PLANET_SYMBOL, placedCount, VARIETIES, type Hive, type Planet, type Variety } from '../engine/engine';
 
 export interface AllowanceReadoutProps {
@@ -5,10 +6,12 @@ export interface AllowanceReadoutProps {
   /** The variety picked from the allowance, shown inset, or null. */
   picked: Variety | null;
   onPick: (variety: Variety) => void;
+  /** Pressing on a readout starts a drag of its glyph. */
+  onDragStart: (variety: Variety) => void;
 }
 
 /** One `☉ Sol · 0 of 1 placed` readout per planet with an allowance; each picks its glyph. */
-export function AllowanceReadout({ hive, picked, onPick }: AllowanceReadoutProps) {
+export function AllowanceReadout({ hive, picked, onPick, onDragStart }: AllowanceReadoutProps) {
   const planets = Object.entries(hive.allowance.planets) as [Planet, number][];
   return (
     <ul class="allowance">
@@ -21,6 +24,10 @@ export function AllowanceReadout({ hive, picked, onPick }: AllowanceReadoutProps
               class={variety && variety === picked ? 'picked' : undefined}
               aria-pressed={variety !== undefined && variety === picked}
               onClick={() => variety && onPick(variety)}
+              onPointerDown={(e) => {
+                releaseCapture(e);
+                if (variety) onDragStart(variety);
+              }}
             >
               {`${PLANET_SYMBOL[planet]} ${variety ?? planet} · ${placedCount(hive, planet)} of ${allowed} placed`}
             </button>

@@ -16,17 +16,17 @@ const noop = () => {};
 describe('App', () => {
   it('shows the honey count as a readout through fmt', () => {
     const state = signal(withHoney(12480));
-    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} />)).toContain(`Honey · 12${THIN}480`);
+    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} />)).toContain(`Honey · 12${THIN}480`);
   });
 
   it('uses the shared formatter for large values', () => {
     const state = signal(withHoney(1.23e45));
-    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} />)).toContain('Honey · 1.23e45');
+    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} />)).toContain('Honey · 1.23e45');
   });
 
   it('offers Begin flow while tending, dispatching beginFlow stamped with the time', () => {
     const sent: Action[] = [];
-    const tree = App({ state: signal(initialState()), dispatch: (a) => sent.push(a), now: () => 42, picked: signal(null) });
+    const tree = App({ state: signal(initialState()), dispatch: (a) => sent.push(a), now: () => 42, picked: signal(null), drag: signal(null) });
     expect(button(tree, 'End flow')).toBeUndefined();
     button(tree, 'Begin flow')!.props.onClick();
     expect(sent).toEqual([{ type: 'beginFlow', at: 42 }]);
@@ -43,14 +43,14 @@ describe('App', () => {
     };
 
     it('shows only Away N min — Working · Not working while a report is owed', () => {
-      const html = render(<App state={signal(owing(840))} dispatch={noop} now={() => 0} picked={signal(null)} />);
+      const html = render(<App state={signal(owing(840))} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} />);
       expect(html).toMatch(/Away 14 min — <button[^>]*>Working<\/button> · <button[^>]*>Not working<\/button>/);
       expect(html).not.toContain('Begin flow');
     });
 
     it('sends the answer stamped with the time', () => {
       const sent: Action[] = [];
-      const tree = App({ state: signal(owing(840)), dispatch: (a) => sent.push(a), now: () => 7, picked: signal(null) });
+      const tree = App({ state: signal(owing(840)), dispatch: (a) => sent.push(a), now: () => 7, picked: signal(null), drag: signal(null) });
       button(tree, 'Working')!.props.onClick();
       button(tree, 'Not working')!.props.onClick();
       expect(sent).toEqual([
@@ -60,7 +60,7 @@ describe('App', () => {
     });
 
     it('is absent when no report is owed', () => {
-      const html = render(<App state={signal(initialState())} dispatch={noop} now={() => 0} picked={signal(null)} />);
+      const html = render(<App state={signal(initialState())} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} />);
       expect(html).not.toContain('Away');
     });
   });
@@ -68,14 +68,14 @@ describe('App', () => {
   it('offers End flow during flow, dispatching endFlow stamped with the time', () => {
     const sent: Action[] = [];
     const flowing = apply(initialState(), { type: 'beginFlow', at: 0 });
-    const tree = App({ state: signal(flowing), dispatch: (a) => sent.push(a), now: () => 99, picked: signal(null) });
+    const tree = App({ state: signal(flowing), dispatch: (a) => sent.push(a), now: () => 99, picked: signal(null), drag: signal(null) });
     expect(button(tree, 'Begin flow')).toBeUndefined();
     button(tree, 'End flow')!.props.onClick();
     expect(sent).toEqual([{ type: 'endFlow', at: 99 }]);
   });
 
   describe('the opening hive', () => {
-    const html = () => render(<App state={signal(initialState())} dispatch={noop} now={() => 0} picked={signal(null)} />);
+    const html = () => render(<App state={signal(initialState())} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} />);
     const count = (state: string) => html().match(new RegExp(`data-state="${state}"`, 'g'))?.length ?? 0;
 
     it('draws the hive as an SVG', () => {
@@ -101,7 +101,7 @@ describe('App', () => {
     it('draws rings beyond the arc max radius as unmapped, whatever their state', () => {
       const s = initialState();
       const narrowed = { ...s, hive: { ...s.hive, maxRadius: 1 } };
-      const h = render(<App state={signal(narrowed)} dispatch={noop} now={() => 0} picked={signal(null)} />);
+      const h = render(<App state={signal(narrowed)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} />);
       expect(h.match(/data-state="unmapped"/g)).toHaveLength(12 + 18 + 24 + 30);
       expect(h.match(/data-state="open"/g)).toHaveLength(1);
     });
@@ -117,7 +117,7 @@ describe('App', () => {
         ...s,
         hive: { ...s.hive, contents: { '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' } as const } },
       };
-      expect(render(<App state={signal(placed)} dispatch={noop} now={() => 0} picked={signal(null)} />)).toContain('☉ Sol · 1 of 1 placed');
+      expect(render(<App state={signal(placed)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} />)).toContain('☉ Sol · 1 of 1 placed');
     });
 
     it('puts no colour in the hive markup itself', () => {
@@ -139,7 +139,7 @@ describe('App', () => {
   describe('click-to-pick, click-to-place', () => {
     /** One render of the App, its dispatches collected, against a shared picked signal. */
     const ui = (state: GameState, picked: Signal<Picked | null>, sent: Action[] = []) => {
-      const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked });
+      const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked, drag: signal(null) });
       const cell = (k: string) => findAll(tree, (n) => n.props['data-cell'] === k)[0]!;
       const row = (label: string) =>
         findAll(tree, (n) => n.type === 'button' && String(n.props.children).startsWith(label))[0]!;
@@ -223,10 +223,96 @@ describe('App', () => {
     });
 
     it('draws a placed glyph as its planetary symbol with its variety name', () => {
-      const html = render(<App state={signal(withSolOnA())} dispatch={noop} now={() => 0} picked={signal(null)} />);
+      const html = render(<App state={signal(withSolOnA())} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} />);
       const cell = html.match(/<g[^>]*data-cell="1,0"[\s\S]*?<\/g>/)![0];
       expect(cell).toMatch(/class="glyph"[^>]*>☉</);
       expect(cell).toMatch(/class="variety"[^>]*>Sol</);
+    });
+  });
+
+  describe('drag to place', () => {
+    /** A render of the App with shared picked and drag signals, its dispatches collected. */
+    const ui = (state: GameState, drag: Signal<Picked | null>, sent: Action[] = [], picked = signal<Picked | null>(null)) => {
+      const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked, drag });
+      const cell = (k: string) => findAll(tree, (n) => n.props['data-cell'] === k)[0]!;
+      const row = (label: string) =>
+        findAll(tree, (n) => n.type === 'button' && String(n.props.children).startsWith(label))[0]!;
+      const available = () =>
+        findAll(tree, (n) => n.props['data-available'] === true).map((n) => n.props['data-cell'] as string);
+      const fire = (n: { props: Record<string, unknown> }, name: string) =>
+        (n.props[name] as ((e: unknown) => void) | undefined)?.({ pointerId: 1, currentTarget: { releasePointerCapture() {} } });
+      const end = () => findAll(tree, (n) => n.type === 'main')[0]!;
+      return { cell, row, available, end, down: (n: never) => fire(n, 'onPointerDown'), up: (n: never) => fire(n, 'onPointerUp') };
+    };
+    /** Presses on `from`, releases on `to`, and lets the release bubble to the page, re-rendering between. */
+    const dragFrom = (state: GameState, from: (v: ReturnType<typeof ui>) => unknown, to: (v: ReturnType<typeof ui>) => unknown, picked = signal<Picked | null>(null)) => {
+      const drag = signal<Picked | null>(null);
+      const sent: Action[] = [];
+      const a = ui(state, drag, sent, picked);
+      a.down(from(a) as never);
+      const b = ui(state, drag, sent, picked);
+      const during = b.available();
+      b.up(to(b) as never);
+      b.up(b.end() as never);
+      return { sent, during, drag, picked };
+    };
+    const withSolOnA = () => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+
+    it('drags a glyph from the allowance to an open cell, dispatching place stamped with the time', () => {
+      const { sent, drag } = dragFrom(initialState(), (v) => v.row('☉ Sol'), (v) => v.cell('2,0'));
+      expect(sent).toEqual([{ type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 1234 }]);
+      expect(drag.value).toBeNull();
+    });
+
+    it('drags a glyph from one cell to another, dispatching move stamped with the time', () => {
+      const { sent } = dragFrom(withSolOnA(), (v) => v.cell('1,0'), (v) => v.cell('2,0'));
+      expect(sent).toEqual([{ type: 'move', from: { q: 1, r: 0 }, to: { q: 2, r: 0 }, at: 1234 }]);
+    });
+
+    it('shows the cells the dragged glyph can go to while dragging', () => {
+      expect(dragFrom(initialState(), (v) => v.row('☉ Sol'), (v) => v.cell('2,0')).during.sort()).toEqual(['1,0', '2,0']);
+      expect(dragFrom(withSolOnA(), (v) => v.cell('1,0'), (v) => v.cell('2,0')).during).toEqual(['2,0']);
+    });
+
+    it('dispatches nothing when dropped on a cell the glyph cannot go to, or off the hive', () => {
+      for (const to of ['0,0', '1,-1', '3,0', '1,0']) {
+        const { sent, drag } = dragFrom(withSolOnA(), (v) => v.cell('1,0'), (v) => v.cell(to));
+        expect(sent).toEqual([]);
+        expect(drag.value).toBeNull();
+      }
+      const { sent, drag } = dragFrom(initialState(), (v) => v.row('☉ Sol'), (v) => v.row('☽ Luna'));
+      expect(sent).toEqual([]);
+      expect(drag.value).toBeNull();
+    });
+
+    it('does not drag from an allowance that is all placed', () => {
+      const { sent, during } = dragFrom(withSolOnA(), (v) => v.row('☉ Sol'), (v) => v.cell('2,0'));
+      expect(during).toEqual([]);
+      expect(sent).toEqual([]);
+    });
+
+    it('drags nothing and dispatches nothing during flow or a breather', () => {
+      const flowing = apply(withSolOnA(), { type: 'beginFlow', at: 0 });
+      const breather: GameState = { ...withSolOnA(), session: { ...initialState().session, mode: 'breather' } };
+      for (const s of [flowing, breather]) {
+        for (const from of [(v: ReturnType<typeof ui>) => v.row('☽ Luna'), (v: ReturnType<typeof ui>) => v.cell('1,0')]) {
+          const { sent, during, drag } = dragFrom(s, from, (v) => v.cell('2,0'));
+          expect(during).toEqual([]);
+          expect(sent).toEqual([]);
+          expect(drag.value).toBeNull();
+        }
+      }
+    });
+
+    it('leaves click-to-pick unchanged when pressed and released on the same glyph', () => {
+      const picked = signal<Picked | null>(null);
+      const r = dragFrom(withSolOnA(), (v) => v.cell('1,0'), (v) => v.cell('1,0'), picked);
+      expect(r.sent).toEqual([]);
+      const view = ui(withSolOnA(), r.drag, r.sent, picked);
+      (view.cell('1,0').props.onClick as () => void)();
+      expect(picked.value).toEqual({ from: 'cell', cell: { q: 1, r: 0 } });
+      const after = ui(withSolOnA(), r.drag, r.sent, picked);
+      expect(after.available()).toEqual(['2,0']);
     });
   });
 });

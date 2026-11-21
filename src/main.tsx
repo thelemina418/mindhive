@@ -17,6 +17,11 @@ const host = createHost(store.load() ?? initialState(), now());
 const stale = signal(false);
 // What the player has picked up to place on the hive.
 const picked = signal<Picked | null>(null);
+// What the player is dragging; a release anywhere, even off the page, ends it.
+const drag = signal<Picked | null>(null);
+const endDrag = () => (drag.value = null);
+document.addEventListener('pointerup', endDrag);
+document.addEventListener('pointercancel', endDrag);
 const save = () => {
   store.save(host.state.value);
   stale.value = store.stale;
@@ -46,7 +51,7 @@ const importText = (text: string): boolean => {
 render(
   <>
     <StaleNotice stale={stale} reload={() => location.reload()} />
-    <App state={host.state} dispatch={host.dispatch} now={now} picked={picked} />
+    <App state={host.state} dispatch={host.dispatch} now={now} picked={picked} drag={drag} />
     <SaveControls exportText={() => store.exportText(host.state.value)} importText={importText} />
   </>,
   document.getElementById('app')!,
