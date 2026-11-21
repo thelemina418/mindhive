@@ -1,7 +1,7 @@
 import { add, div, gt, min, mul, ZERO, type Num } from './num';
 import type { Hex, Hive, Planet } from './hive';
 import { FIRST_SEED, generateHive } from './generate';
-import { move, place, remaining, remove, swap } from './placement';
+import { move, place, placeSigil, remaining, remove, swap } from './placement';
 import { hiveRates } from './routing';
 import { clearTarget, isTargetable, setTarget } from './target';
 import { absorbing, conquer, unabsorbed } from './conquest';
@@ -18,7 +18,7 @@ export * from './catalogue';
 export * from './routing';
 export * from './state';
 export type { ActivePath } from './paths';
-export { isFree, placedCount, remaining } from './placement';
+export { isFree, placedCount, placedSigils, remaining, sigilAllowance } from './placement';
 export { goal, NIGREDO_GOALS } from './goal';
 export { disclosure, type Disclosed } from './disclosure';
 export { absorbedShare } from './conquest';
@@ -115,6 +115,8 @@ function applyAction(state: GameState, action: Action): GameState {
       return { ...state, visible: true };
     case 'place':
       return layout(state, () => place(state, action.variety, action.cell));
+    case 'placeSigil':
+      return layout(state, (h) => placeSigil(h, action.sigil, action.cell));
     case 'move':
       return layout(state, (h) => move(h, action.from, action.to));
     case 'swap':

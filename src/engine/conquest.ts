@@ -3,7 +3,7 @@
  * diverted qi, and the cell it leaves behind once its resistance is met. Pure.
  */
 import { add, gt, gte, mul, ZERO, type Num } from './num';
-import { keyOf, type CellKey, type Hex } from './hive';
+import { keyOf, type Allowance, type CellKey, type Hex, type Planet, type SigilKind } from './hive';
 import { TUNING } from './catalogue';
 import { hiveRates } from './routing';
 import type { GameState, Mode } from './state';
@@ -51,8 +51,9 @@ export function absorb(state: GameState, qi: Num): GameState {
 /**
  * Conquers the target: its cell becomes open and empty, the target is
  * cleared, its absorbed qi is dropped (none carries over) and the cell joins
- * `hive.conquered`. A sanctum unseals its planet, for good. Unchanged with
- * no sealed target.
+ * `hive.conquered`. A sanctum unseals its planet, for good, and the ☿
+ * sanctum also grants its sigil allowance to this hive (gone on swarm).
+ * Unchanged with no sealed target.
  */
 export function conquer(state: GameState): GameState {
   const at = unabsorbed(state);
@@ -70,6 +71,18 @@ export function conquer(state: GameState): GameState {
       cells: { ...hive.cells, [at.key]: { kind: 'open' } },
       target: null,
       conquered: [...hive.conquered, at.key],
+      allowance: sanctum ? withSanctumSigils(hive.allowance, sanctum) : hive.allowance,
     },
   };
+}
+
+/** The sigil allowance each sanctum grants when conquered (04-conquest.md, Sanctums). */
+const SANCTUM_SIGILS: Partial<Record<Planet, Partial<Record<SigilKind, number>>>> = { Mercury: { Conduit: 1 } };
+
+function withSanctumSigils(allowance: Allowance, sanctum: Planet): Allowance {
+  const granted = Object.entries(SANCTUM_SIGILS[sanctum] ?? {}) as [SigilKind, number][];
+  if (granted.length === 0) return allowance;
+  const sigils = { ...allowance.sigils };
+  for (const [sigil, n] of granted) sigils[sigil] = (sigils[sigil] ?? 0) + n;
+  return { ...allowance, sigils };
 }
