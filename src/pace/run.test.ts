@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { runPace, type Milestone, type Strategy } from './run';
 import { gte, D } from '../engine/num';
+import { STRATEGIES } from './registry';
 
 describe('runPace', () => {
   it('runs tending strategies once per cycle, after a 50-minute flow session and a breather', () => {
@@ -15,10 +16,11 @@ describe('runPace', () => {
   });
 
   it('records a registered milestone once, at the credited hours it was first reached', () => {
-    const honey: Milestone = { id: 'h', label: '3000 honey', target: '—', reached: (s) => gte(s.honey, D(3000)) };
-    const report = runPace({ hours: 4, milestones: [honey], strategies: [] });
-    // 50 min of flow at 1/s gives exactly 3000.
-    expect(report.reached).toEqual([{ id: 'h', label: '3000 honey', target: '—', hours: 50 / 60 }]);
+    const honey: Milestone = { id: 'h', label: '6000 honey', target: '—', reached: (s) => gte(s.honey, D(6000)) };
+    const report = runPace({ hours: 4, milestones: [honey], strategies: STRATEGIES });
+    // The first cycle makes nothing (an empty hive); tending then places Sol on A
+    // (2 honey/s), and the second 50-minute flow session makes exactly 6000.
+    expect(report.reached).toEqual([{ id: 'h', label: '6000 honey', target: '—', hours: 110 / 60 }]);
   });
 
   it('lists registered milestones the run never reached, with their targets', () => {

@@ -1,7 +1,13 @@
-import { add, D, mul, ZERO, type Num } from './num';
-import { openingHive, type Hive } from './hive';
+import { add, mul, ZERO, type Num } from './num';
+import { openingHive, type Hex, type Hive, type Variety } from './hive';
+import { move, place, remove } from './placement';
+import { TUNING } from './catalogue';
+import { hiveRates } from './routing';
 
 export * from './hive';
+export * from './catalogue';
+export * from './routing';
+export { isFree, placedCount, remaining } from './placement';
 
 /**
  * The three things the player can be doing (philosophy.md). Flow and breather
@@ -77,7 +83,10 @@ export type Action =
   | { readonly type: 'endFlow'; readonly at: number }
   | { readonly type: 'hide'; readonly at: number }
   | { readonly type: 'show'; readonly at: number }
-  | { readonly type: 'answerHonesty'; readonly working: boolean; readonly at: number };
+  | { readonly type: 'answerHonesty'; readonly working: boolean; readonly at: number }
+  | { readonly type: 'place'; readonly variety: Variety; readonly cell: Hex; readonly at: number }
+  | { readonly type: 'move'; readonly from: Hex; readonly to: Hex; readonly at: number }
+  | { readonly type: 'remove'; readonly cell: Hex; readonly at: number };
 
 export function initialState(): GameState {
   return {
@@ -119,14 +128,31 @@ export function apply(state: GameState, action: Action): GameState {
         honesty: null,
       };
     }
+    case 'place':
+      return layout(state, (h) => place(h, action.variety, action.cell));
+    case 'move':
+      return layout(state, (h) => move(h, action.from, action.to));
+    case 'remove':
+      return layout(state, (h) => remove(h, action.cell));
   }
 }
 
-/** Placeholder honey per second for each mode, until real production lands. */
-const RATE: Record<Mode, Num> = { flow: D(1), breather: D(2), tending: ZERO };
+/**
+ * Changes the layout, only while tending (placement is locked in flow and
+ * breathers). An illegal change returns the very same state.
+ */
+function layout(state: GameState, change: (hive: Hive) => Hive): GameState {
+  if (state.session.mode !== 'tending') return state;
+  const hive = change(state.hive);
+  return hive === state.hive ? state : { ...state, hive };
+}
+
+/** How fast the hive runs in each mode: a breather runs it ×2, tending is frozen. */
+const SPEED: Record<Mode, number> = { flow: 1, breather: TUNING.breather, tending: 0 };
 
 /**
- * Passes `seconds` of wall-clock time in `mode`. Tending produces nothing.
+ * Passes `seconds` of wall-clock time in `mode`, making the hive's honey/s
+ * (`hiveRates`, cached per layout) times the mode's speed. Tending produces nothing.
  * Visible flow and any breather are trusted: produced and credited at once.
  * Hidden flow is provisional: its time and production are held for the
  * honesty report. Zero, negative or non-finite `seconds` change nothing, so
@@ -134,7 +160,7 @@ const RATE: Record<Mode, Num> = { flow: D(1), breather: D(2), tending: ZERO };
  */
 export function advance(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
-  const made = mul(RATE[mode], seconds);
+  const made = mul(hiveRates(state).honey, SPEED[mode] * seconds);
   const s = state.session;
   if (mode === 'flow' && !state.visible) {
     const p = s.provisional;

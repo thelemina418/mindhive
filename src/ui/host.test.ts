@@ -3,26 +3,29 @@ import { createHost } from './host';
 import { apply, initialState } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 
+/** The opening hive with Sol on A, next to the Heart: 2 honey/s. */
+const hived = () => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+
 describe('host', () => {
   it('advances flow by the wall-clock gap between frames, not the frame count', () => {
-    const host = createHost(initialState(), 0);
+    const host = createHost(hived(), 0);
     host.dispatch({ type: 'beginFlow', at: 0 });
     host.frame(16);
     host.frame(10_016); // a long stall: ten seconds in one frame
-    expect(fmt(host.state.value.honey)).toBe('10');
+    expect(fmt(host.state.value.honey)).toBe('20');
   });
 
   it('keeps honey frozen while tending', () => {
-    const host = createHost(initialState(), 0);
+    const host = createHost(hived(), 0);
     host.dispatch({ type: 'beginFlow', at: 0 });
     host.frame(4_000);
     host.dispatch({ type: 'endFlow', at: 5_000 });
     host.frame(60_000);
-    expect(fmt(host.state.value.honey)).toBe('5');
+    expect(fmt(host.state.value.honey)).toBe('10');
   });
 
   it('holds back the time between hide and show as provisional, with no frames in between', () => {
-    const host = createHost(initialState(), 0);
+    const host = createHost(hived(), 0);
     host.dispatch({ type: 'beginFlow', at: 0 });
     host.frame(5_000);
     host.dispatch({ type: 'hide', at: 5_000 });
@@ -34,20 +37,20 @@ describe('host', () => {
   });
 
   it('credits flow only from the moment Begin flow was dispatched', () => {
-    const host = createHost(initialState(), 0);
+    const host = createHost(hived(), 0);
     host.frame(30_000);
     host.dispatch({ type: 'beginFlow', at: 30_000 });
     host.frame(32_000);
-    expect(fmt(host.state.value.honey)).toBe('2');
+    expect(fmt(host.state.value.honey)).toBe('4');
   });
 
   it('replaces the whole state, as an import does, and keeps the clock', () => {
-    const host = createHost(initialState(), 0);
+    const host = createHost(hived(), 0);
     host.frame(5_000);
-    const imported = apply({ ...initialState(), honey: D(7), clock: 1 }, { type: 'beginFlow', at: 5_000 });
+    const imported = apply({ ...hived(), honey: D(7), clock: 1 }, { type: 'beginFlow', at: 5_000 });
     host.replace(imported);
     host.frame(8_000);
-    expect(fmt(host.state.value.honey)).toBe('10');
+    expect(fmt(host.state.value.honey)).toBe('13');
   });
 
   describe('an import never lowers credited time', () => {
