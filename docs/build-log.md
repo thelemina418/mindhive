@@ -296,6 +296,17 @@ Both flags are expected until conquest (spec 04) and the zodiac (spec 05) add mi
 
 ## 04: Conquest
 
+### #40 Conquest in hidden flow
+
+**Built**: `Away.diverted`, the qi the target would have absorbed in hidden flow, held in the session's provisional record and joined into the owed report like its honey and Tide. In `advance`, hidden flow produces as before and adds its diversion × seconds to `diverted`, capped at the target's remaining resistance; `absorbed` is untouched and nothing conquers mid-gap, so the diverting layout (and its lower honey/s) holds until the report is answered. `answerHonesty` Working adds `diverted` to the target's `absorbed` through `absorb`, conquering when it meets the resistance; Not working drops it. This replaces #38's "hidden flow absorbs nothing". Worked example: 100 s hidden holds 25.2; 5 000 s hidden holds exactly 1 000 and Working conquers.
+
+**Improvised**:
+- **The target is locked while a report is owed**: `target` and `clearTarget` are no-ops and the Inspector offers neither, so the held diversion reaches the qliphah it was diverted into. `targetUnlocked(state)` is exported (tending, no report owed) and `canTarget` uses it. `Away.diverted` carries no cell; the lock makes one unnecessary. Glyph placement is not locked: the held amount is fixed already.
+- **The cap is checked twice**: when held, against the resistance less what is absorbed; and on Working, against what is left then. Visible flow later in the same session absorbs without counting the held amount, and may conquer the target first; Working then has nothing to apply and the held amount is lost, like any qi beyond resistance.
+- **Working with nothing held** writes no `absorbed` entry.
+- **Saves stay version 13**, as #37 and #38 did: the v12→v13 migration writes a zero `diverted` into the session's provisional record and any owed honesty report. A v13 save from before this ticket no longer loads.
+- Seams tested: `advance`/`advanceTo` and `apply` (hidden holding, cap, Working, Not working, mixed visible/hidden, target lock), `canTarget`, the Inspector's target controls in the `App` render, and the save store (round-trip with held diversion, v12 migration).
+
 ### #42 Tzaddi and Peh act on conquest
 
 **Built**: in the router's walk, a glyph bordering a target that accepts its tint diverts `0.25 + (Tzaddi base / 100) × strength` of the qi leaving it (35% at strength 1). With Peh, of L qi/s leaving a drained glyph, `s·L·(1 − d·(1 − p))` is diverted, `p = min(1, Peh base × strength)`, and `(1 − s)·L·(1 − d)` flows on, still drained. Away from the target the walk is unchanged. `CellFlow.drain` still reports the glyph's full drain with Peh active.

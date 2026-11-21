@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absorbedShare, advance, advanceTo, apply, goal, hiveRates, initialState, keyOf, type Action, type GameState, type Hex } from './engine';
+import { absorbedShare, advance, canTarget, advanceTo, apply, goal, hiveRates, initialState, keyOf, type Action, type GameState, type Hex } from './engine';
 import type { Num } from './num';
 import { startFlow } from './flow.test-helper';
 
@@ -87,14 +87,12 @@ describe('conquering', () => {
     expect(once.credited).toBe(5000);
   });
 
-  it('progresses at ×2 in a breather, and not at all in tending, paused flow or hidden flow', () => {
+  it('progresses at ×2 in a breather, and not at all in tending or paused flow', () => {
     // Breather rates divert 0.36 qi/s, run ×2.
     expect(near(advance(puzzle(), 100, 'breather').absorbed[K], 72)).toBe(true);
     expect(advance(puzzle(), 100, 'tending').absorbed).toEqual({});
     const paused = apply(flowing(), { type: 'pause', at: 0 });
     expect(advanceTo(paused, 100_000).absorbed).toEqual({});
-    const hidden = apply(flowing(), { type: 'hide', at: 0 });
-    expect(advanceTo(hidden, 100_000).absorbed).toEqual({});
   });
 
   it('keeps an earlier qliphah’s absorbed qi when the target is switched, and resumes it', () => {
@@ -111,5 +109,90 @@ describe('conquering', () => {
     const s = puzzle();
     expect(goal(s)).toBe('Conquer the shell beside the Heart');
     expect(goal(advance(startFlow(s, 0, 90), 4000, 'flow'))).toBe('Reach the ☿ sanctum');
+  });
+});
+
+/** The worked example in flow with the tab hidden from the start. */
+const hidden = () => apply(flowing(), { type: 'hide', at: 0 });
+
+describe('conquest in hidden flow', () => {
+  it('leaves absorbed unchanged and holds the diversion in the provisional record', () => {
+    const s = advanceTo(hidden(), 100_000);
+    expect(s.absorbed).toEqual({});
+    expect(near(s.session.provisional.diverted, 25.2)).toBe(true);
+  });
+
+  it('Working adds the held diversion to absorbed', () => {
+    const ended = apply(advanceTo(hidden(), 100_000), { type: 'endFlow', at: 100_000 });
+    expect(near(ended.honesty?.diverted, 25.2)).toBe(true);
+    const working = apply(ended, { type: 'answerHonesty', working: true, at: 100_000 });
+    expect(near(working.absorbed[K], 25.2)).toBe(true);
+    expect(working.honesty).toBeNull();
+  });
+
+  it('Working conquers when the held diversion meets the resistance', () => {
+    const ended = apply(advanceTo(hidden(), 5000 * 1000), { type: 'endFlow', at: 5000 * 1000 });
+    expect(ended.hive.cells[K]!.kind).toBe('sealed');
+    const working = apply(ended, { type: 'answerHonesty', working: true, at: 5000 * 1000 });
+    expect(working.hive.cells[K]).toEqual({ kind: 'open' });
+    expect(working.hive.conquered).toEqual([K]);
+    expect(working.hive.target).toBeNull();
+    expect(working.absorbed).toEqual({});
+  });
+
+  it('Not working drops the held diversion, leaving absorbed as before', () => {
+    const ended = apply(advanceTo(hidden(), 5000 * 1000), { type: 'endFlow', at: 5000 * 1000 });
+    const dropped = apply(ended, { type: 'answerHonesty', working: false, at: 5000 * 1000 });
+    expect(dropped.absorbed).toEqual({});
+    expect(dropped.hive.cells[K]!.kind).toBe('sealed');
+    expect(dropped.hive.target).toEqual(BESIDE_A);
+    expect(dropped.honesty).toBeNull();
+  });
+
+  it('never holds more than the target’s remaining resistance', () => {
+    const s = advanceTo(hidden(), 5000 * 1000);
+    expect(near(s.session.provisional.diverted, 1000)).toBe(true);
+    expect(s.hive.cells[K]!.kind).toBe('sealed');
+    // Hidden flow keeps the diverting layout: honey is still made at 0.756/s.
+    expect(near(s.session.provisional.held, 5000 * 0.756, 1e-3)).toBe(true);
+  });
+
+  it('caps the held diversion at what visible flow left unabsorbed', () => {
+    const shown = advanceTo(flowing(), 1000 * 1000);
+    const s = advanceTo(apply(shown, { type: 'hide', at: 1000 * 1000 }), 4000 * 1000);
+    expect(near(s.absorbed[K], 252)).toBe(true);
+    expect(near(s.session.provisional.diverted, 748)).toBe(true);
+  });
+
+  it('adds mixed visible and hidden stretches correctly', () => {
+    let s = advanceTo(flowing(), 1000 * 1000);
+    s = advanceTo(apply(s, { type: 'hide', at: 1000 * 1000 }), 2000 * 1000);
+    s = advanceTo(apply(s, { type: 'show', at: 2000 * 1000 }), 2500 * 1000);
+    s = advanceTo(apply(s, { type: 'hide', at: 2500 * 1000 }), 3000 * 1000);
+    expect(near(s.absorbed[K], 252 + 126)).toBe(true);
+    expect(near(s.session.provisional.diverted, 252 + 126)).toBe(true);
+    const ended = apply(s, { type: 'endFlow', at: 3000 * 1000 });
+    const working = apply(ended, { type: 'answerHonesty', working: true, at: 3000 * 1000 });
+    expect(near(working.absorbed[K], 756)).toBe(true);
+    const dropped = apply(ended, { type: 'answerHonesty', working: false, at: 3000 * 1000 });
+    expect(near(dropped.absorbed[K], 378)).toBe(true);
+  });
+
+  it('keeps the target while the report is owed, so the held diversion reaches it', () => {
+    const ended = apply(advanceTo(hidden(), 100_000), { type: 'endFlow', at: 100_000 });
+    expect(canTarget(ended, BESIDE_HEART)).toBe(false);
+    expect(apply(ended, target(BESIDE_HEART))).toBe(ended);
+    expect(apply(ended, { type: 'clearTarget', at: 100_000 })).toBe(ended);
+    const answered = apply(ended, { type: 'answerHonesty', working: true, at: 100_000 });
+    expect(apply(answered, target(BESIDE_HEART)).hive.target).toEqual(BESIDE_HEART);
+  });
+
+  it('Working with no diversion held leaves absorbed untouched', () => {
+    // The qliphah beside the Heart borders no glyph, so nothing is diverted into it.
+    const aside = run(initialState(), place('Sol', B), place('Luna', A), target(BESIDE_HEART));
+    const s = advanceTo(apply(advanceTo(startFlow(aside, 0, 90), 0), { type: 'hide', at: 0 }), 100_000);
+    const working = apply(apply(s, { type: 'endFlow', at: 100_000 }), { type: 'answerHonesty', working: true, at: 100_000 });
+    expect(working.credited).toBe(100);
+    expect(working.absorbed).toEqual({});
   });
 });

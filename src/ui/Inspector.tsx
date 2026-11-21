@@ -4,6 +4,7 @@ import { percent } from './ConquestBar';
 import {
   absorbedShare,
   canTarget,
+  targetUnlocked,
   CATALOGUE,
   keyOf,
   neighbours,
@@ -107,10 +108,11 @@ function diverting(k: CellKey, rates: HiveRates): string[] {
 
 /**
  * In tending, `Target` on a qliphah that may be targeted, or `Clear target` on
- * the target itself; nothing anywhere else, nor outside tending.
+ * the target itself; nothing anywhere else, nor outside tending or while an
+ * honesty report is owed.
  */
 function TargetControl({ state, cell, dispatch, now }: { state: GameState; cell: Hex; dispatch: (action: Action) => void; now: () => number }) {
-  if (state.session.mode !== 'tending') return null;
+  if (!targetUnlocked(state)) return null;
   const { target } = state.hive;
   if (target && keyOf(target) === keyOf(cell)) {
     return (

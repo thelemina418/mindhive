@@ -28,17 +28,24 @@ const played: GameState = {
   habitCount: 3,
   lastHabit: 'h3',
   planetTime: { Sun: 5400, Moon: 600 },
-  session: { mode: 'flow', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+  session: { mode: 'flow', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false },
   clock: 1_700_000_600_000,
 };
 
-/** Mid-flow and hidden, with provisional time held and a report still owed. */
+/** Mid-flow and hidden, with provisional time held and a report still owed, each holding diversion into the target. */
 const owingReport: GameState = {
   ...played,
   credited: 1800,
   visible: false,
-  session: { ...played.session, provisional: { awaySeconds: 90, held: D(90), tide: D(27), planets: { Moon: 90 } } },
-  honesty: { awaySeconds: 300, held: D('3e300'), tide: D('1e299'), planets: { Sun: 300 } },
+  session: { ...played.session, provisional: { awaySeconds: 90, held: D(90), tide: D(27), planets: { Moon: 90 }, diverted: D(22.5) } },
+  honesty: { awaySeconds: 300, held: D('3e300'), tide: D('1e299'), planets: { Sun: 300 }, diverted: D('1e280') },
+};
+
+/** `owingReport` as a save from before held diversion loads it: none held. */
+const owingNoDiversion: GameState = {
+  ...owingReport,
+  session: { ...owingReport.session, provisional: { ...owingReport.session.provisional, diverted: D(0) } },
+  honesty: { ...owingReport.honesty!, diverted: D(0) },
 };
 
 /** Trust state with and without an outstanding honesty report. */
@@ -98,7 +105,7 @@ describe('save store', () => {
       ...initialState(),
       honey: D(12480),
       credited: 600,
-      honesty: { awaySeconds: 120, held: D(120), tide: D(0), planets: {} },
+      honesty: { awaySeconds: 120, held: D(120), tide: D(0), planets: {}, diverted: D(0) },
       clock: 1_700_000_000_000,
     });
   });
@@ -120,7 +127,7 @@ describe('save store', () => {
     expect(createSaveStore(fakeStorage({ [KEY]: v1 })).load()).toEqual({
       ...initialState(),
       honey: D(10),
-      session: { mode: 'tending', since: 5_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+      session: { mode: 'tending', since: 5_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false },
       credited: 2,
       visible: false,
       clock: 5_000,
@@ -188,7 +195,7 @@ describe('save store', () => {
       ...initialState(),
       honey: D(5000),
       credited: 3600,
-      session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+      session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false },
       clock: 9_000,
     });
   });
@@ -214,10 +221,10 @@ describe('save store', () => {
       honey: D(5000),
       tide: D(40),
       // Mid-flow with no habit: ended at its save time (see the version-4 tests).
-      session: { mode: 'tending', since: 9_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+      session: { mode: 'tending', since: 9_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false },
       credited: 3600,
       visible: false,
-      honesty: { awaySeconds: 120, held: D(240), tide: D(0), planets: {} },
+      honesty: { awaySeconds: 120, held: D(240), tide: D(0), planets: {}, diverted: D(0) },
       clock: 9_000,
       grimoire: TIDE_SHOWN,
     });
@@ -245,7 +252,7 @@ describe('save store', () => {
       honey: D(5000),
       tide: D(40),
       credited: 3600,
-      honesty: { awaySeconds: 120, held: D(240), tide: D(12), planets: {} },
+      honesty: { awaySeconds: 120, held: D(240), tide: D(12), planets: {}, diverted: D(0) },
       clock: 9_000,
       grimoire: TIDE_SHOWN,
     };
@@ -255,7 +262,7 @@ describe('save store', () => {
       const tending = { mode: 'tending', since: 8_000, trusted: 0, provisional: none };
       expect(createSaveStore(fakeStorage({ [KEY]: v4(tending) })).load()).toEqual({
         ...kept,
-        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false },
       });
     });
 
@@ -269,7 +276,7 @@ describe('save store', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v4(flowing) })).load()!;
       expect(loaded).toEqual({
         ...kept,
-        session: { mode: 'tending', since: 9_500, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+        session: { mode: 'tending', since: 9_500, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false },
       });
       // Time passing after the load credits nothing: the session is over.
       expect(advanceTo(loaded, 3_600_000)).toEqual({ ...loaded, clock: 3_600_000 });
@@ -325,7 +332,7 @@ describe('save store', () => {
         habits: [{ id: 'h1', name: 'Writing', planet: 'Sun' }],
         habitCount: 1,
         lastHabit: 'h1',
-        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false },
         history: [],
         banked: null,
         report: null,
@@ -335,7 +342,7 @@ describe('save store', () => {
     it('caught mid-flow keeps flowing, counting the honey made from the load on', () => {
       const flowing = { mode: 'flow', since: 1_000, habit: 'h1', minutes: 25, trusted: 600, provisional: none };
       const loaded = createSaveStore(fakeStorage({ [KEY]: v5(flowing) })).load()!;
-      expect(loaded.session).toEqual({ ...flowing, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: { Sun: 0 } }, paused: false });
+      expect(loaded.session).toEqual({ ...flowing, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: { Sun: 0 }, diverted: D(0) }, paused: false });
     });
   });
 
@@ -378,9 +385,9 @@ describe('save store', () => {
     it('loads with zero planet time, its provisional time held for its session habit’s planet', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v7 })).load()!;
       expect(loaded.planetTime).toEqual({});
-      expect(loaded.session.provisional).toEqual({ awaySeconds: 30, held: D(0), tide: D(0), planets: { Moon: 30 } });
+      expect(loaded.session.provisional).toEqual({ awaySeconds: 30, held: D(0), tide: D(0), planets: { Moon: 30 }, diverted: D(0) });
       // A report already owed cannot tell which planet it was earned on.
-      expect(loaded.honesty).toEqual({ awaySeconds: 120, held: D(0), tide: D(0), planets: {} });
+      expect(loaded.honesty).toEqual({ awaySeconds: 120, held: D(0), tide: D(0), planets: {}, diverted: D(0) });
     });
   });
 
@@ -472,6 +479,8 @@ describe('save store', () => {
       delete blob.state.swarms;
       delete blob.state.absorbed;
       delete blob.state.hive.conquered;
+      delete blob.state.session.provisional.diverted;
+      if (blob.state.honesty) delete blob.state.honesty.diverted;
       const cells: Record<string, unknown> = {};
       for (const c of cellsWithin(5)) {
         const k = keyOf(c);
@@ -498,16 +507,16 @@ describe('save store', () => {
       expect(loaded.hive.conquered).toEqual([]);
     });
 
-    it('caught mid-flow with an honesty report owed loads with its trust accounting kept', () => {
+    it('caught mid-flow with an honesty report owed loads with its trust accounting kept, holding no diversion', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v12(owingReport) })).load()!;
-      expect(loaded).toEqual(owingReport);
+      expect(loaded).toEqual(owingNoDiversion);
     });
 
     it('then round-trips exactly, Decimals included', () => {
       const storage = fakeStorage({ [KEY]: v12(owingReport) });
       const loaded = createSaveStore(storage).load()!;
       createSaveStore(storage).save(loaded);
-      expect(createSaveStore(storage).load()).toEqual(owingReport);
+      expect(createSaveStore(storage).load()).toEqual(owingNoDiversion);
     });
   });
 
