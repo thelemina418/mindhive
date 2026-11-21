@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+import { runPace, type Milestone, type Strategy } from './run';
+import { gte, D } from '../num/num';
+
+describe('runPace', () => {
+  it('runs tending strategies once per cycle, after a 50-minute flow session and a breather', () => {
+    const seen: { credited: number; mode: string }[] = [];
+    const spy: Strategy = { id: 'spy', tend: (s) => (seen.push({ credited: s.credited, mode: s.session.mode }), s) };
+    runPace({ hours: 3, milestones: [], strategies: [spy] });
+    expect(seen).toEqual([
+      { credited: 3600, mode: 'tending' },
+      { credited: 7200, mode: 'tending' },
+      { credited: 10800, mode: 'tending' },
+    ]);
+  });
+
+  it('records a registered milestone once, at the credited hours it was first reached', () => {
+    const honey: Milestone = { id: 'h', label: '3000 honey', target: '—', reached: (s) => gte(s.honey, D(3000)) };
+    const report = runPace({ hours: 4, milestones: [honey], strategies: [] });
+    // 50 min of flow at 1/s gives exactly 3000.
+    expect(report.reached).toEqual([{ id: 'h', label: '3000 honey', target: '—', hours: 50 / 60 }]);
+  });
+
+  it('lists registered milestones the run never reached, with their targets', () => {
+    const never: Milestone = { id: 'n', label: 'First swarm', target: '8–10h', reached: () => false };
+    const report = runPace({ hours: 2, milestones: [never], strategies: [] });
+    expect(report.unreached).toEqual([{ id: 'n', label: 'First swarm', target: '8–10h' }]);
+    expect(report.reached).toEqual([]);
+  });
+
+  it('flags the stretch with no new milestone up to the end of the span', () => {
+    const report = runPace({ hours: 5, milestones: [], strategies: [] });
+    expect(report.endHours).toBe(5);
+    expect(report.gaps).toEqual([{ from: 'start', to: 'end of run', fromHours: 0, toHours: 5 }]);
+  });
+});

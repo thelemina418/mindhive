@@ -1,7 +1,10 @@
 // Pace runner (spec 01): a headless scripted "reasonable player" that prints a
 // milestone timeline in credited hours against progression-map.md targets.
-// Placeholder until the engine exists.
-import { D, fmt } from '../src/num/num';
+// Usage: npm run pace [-- --hours N]
+import { parseHours } from '../src/pace/args';
+import { formatReport } from '../src/pace/format';
+import { MILESTONES, STRATEGIES } from '../src/pace/registry';
+import { runPace } from '../src/pace/run';
 
-console.log('Pace runner: no engine yet, nothing to play.');
-console.log(`Honey · ${fmt(D(0))}`);
+const report = runPace({ hours: parseHours(process.argv.slice(2)), milestones: MILESTONES, strategies: STRATEGIES });
+for (const line of formatReport(report)) console.log(line);
