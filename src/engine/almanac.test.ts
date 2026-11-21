@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { D } from './num';
-import { almanac, apply, initialState, type BreatherEntry, type GameState, type SessionEntry } from './engine';
+import { almanac, apply, initialState, reveal, type BreatherEntry, type GameState, type SessionEntry } from './engine';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -85,7 +85,8 @@ describe('setIntention', () => {
   });
 
   it('changes nothing in the hive, honey, Tide or rates', () => {
-    const rich = { ...s, honey: D(500), tide: D(7) };
+    // Built by hand, so its Grimoire is first brought up to what it shows (Tide).
+    const rich = reveal({ ...s, honey: D(500), tide: D(7) });
     const after = set(rich, 'h1', 45);
     const { intentions: _i, ...rest } = after;
     const { intentions: _j, ...before } = rich;

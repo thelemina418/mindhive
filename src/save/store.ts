@@ -1,4 +1,4 @@
-import { initialState, openingHive, session as freshSession, type GameState } from '../engine/engine';
+import { initialState, openingHive, reveal, session as freshSession, type GameState } from '../engine/engine';
 import { fromParts, isNum, toParts, ZERO } from '../engine/num';
 
 /** The slice of the Web Storage API the store needs; localStorage satisfies it. */
@@ -21,7 +21,7 @@ export interface SaveBlob {
 }
 
 export const SAVE_KEY = 'mindhive.save';
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 
 const NUM_TAG = '$num';
 
@@ -132,7 +132,17 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     if (!isPlain(blob.state)) return { ...blob, version: 10 };
     return { ...blob, version: 10, state: { ...blob.state, intentions: {} } };
   },
+  // v11: the state carries the Grimoire. A v10 save starts with nothing seen
+  // and nothing appeared; `read` then reveals what its state shows, by the
+  // same predicates as play (GRIMOIRE_FROM).
+  10: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 11 };
+    return { ...blob, version: 11, state: { ...blob.state, grimoire: { appeared: [], seen: [] } } };
+  },
 };
+
+/** The first version that saved the Grimoire; an older save's appeared set is recomputed on load. */
+const GRIMOIRE_FROM = 11;
 
 /** Plain JSON with every `Num` replaced by its tagged components. */
 function encode(value: unknown): unknown {
@@ -184,6 +194,7 @@ function read(text: string): { revision: number; state: GameState } {
   }
   if (!isPlain(blob) || typeof blob.version !== 'number' || !('state' in blob)) throw new Unreadable('not a save');
   let b = blob as unknown as SaveBlob;
+  const from = b.version;
   while (b.version < SAVE_VERSION) {
     const step = MIGRATIONS[b.version];
     if (!step) throw new Unreadable(`no migration from version ${b.version}`);
@@ -192,7 +203,8 @@ function read(text: string): { revision: number; state: GameState } {
   if (b.version !== SAVE_VERSION) throw new Unreadable(`unknown version ${b.version}`);
   const state = decode(b.state);
   if (!fits(state, initialState())) throw new Unreadable('wrong shape');
-  return { revision: revisionOf(b.revision), state: state as GameState };
+  const game = state as GameState;
+  return { revision: revisionOf(b.revision), state: from < GRIMOIRE_FROM ? reveal(game) : game };
 }
 
 export interface SaveStoreOptions {

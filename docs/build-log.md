@@ -226,3 +226,24 @@ Both flags are expected until conquest (spec 04) and the zodiac (spec 05) add mi
 - **Intentions** are whole minutes from 1 to 1440 for a known habit; anything else is refused. History is listed oldest first, as stored. Breathers show `Breather` and `—` for credited time.
 - **No hive effect**: `setIntention` touches only `intentions`; `reattune` (existing) moves only the habit's link, leaving `planetTime`.
 - Seams tested: `almanac` and `apply` (`src/engine/almanac.test.ts`), the save store, the `App` tree on the Almanac view (`src/ui/Almanac.test.tsx`), `localDayKey` and the copy test. The seams were chosen by the implementer, not confirmed with the user.
+
+**Built (#31, Grimoire)**: `GameState` gains `grimoire` (`{ appeared, seen }`, arrays of `Concept` in the order each happened; `src/engine/grimoire.ts`, re-exported from the engine). The exported `apply`, `advance` and `advanceTo` each end with `reveal(state)`, which adds every concept the result now shows to `appeared` and returns the very same state when nothing is new; `appeared` never shrinks. A `markSeen` action (any mode; ignored for an entry not appeared or already seen) marks an opened entry. Pure queries `grimoireEntries(state)` (`{ concept, seen }[]`, fixed concepts in `CONCEPTS` order, then milestone entries in the order they appeared) and `hasUnseen(state)` feed the view. Saves are version 11: a v10 save migrates with an empty Grimoire and `read` then runs `reveal` on any save older than v11, so its appeared set comes from the same predicates as play.
+
+**Reveal triggers** (each judged from the state alone):
+- **Heart**, **Qliphoth**: always; a fresh game has these two and nothing else.
+- **Sun**, **Moon**: a glyph of that planet on the hive.
+- **Route**: any source with a route to the Heart (`hiveRates(state).routes`, flow rates, cached per hive). A stranded source reveals nothing.
+- **Tint**: any route whose qi arrives at the Heart tinted (the last entry of its `tints`).
+- **Paths**: any active path (`hiveRates(state).paths`).
+- **Tide**: Tide held, scheduled in a running breather, or released by a breather in the history. Provisional (hidden) Tide reveals it only once confirmed as Working.
+- **Breather**: a breather banked or running, a breather in the history, or a session in the history credited at least `TUNING.banking.minCredited`, so taking the breather never loses it and old saves recompute it.
+- **Variety to come**: `Sun 3`, `Sun 7`, `Sun 12` (and the same for any planet) once `planetLevel(planetTime[planet])` reaches that level.
+
+**Improvised**:
+- **One entry per milestone level**, titled `☉ Sun · Lv 3`, with one templated body for every planet and level (the variety itself is not designed yet).
+- **The view**: the Grimoire placeholder from #29 becomes `Grimoire.tsx`: the appeared entries as a list of title buttons; clicking one opens it in place below the list (title, diagram, body) and sends `markSeen`. The opened entry is a fifth UI signal, `entry`, owned by `main.tsx` and never saved; an optional `App` prop like `view`. Nothing ever opens the Grimoire or an entry by itself.
+- **The dot** is `data-unseen` on the `Grimoire` entry button, drawn by CSS as a small dim gold point after its label, so the button's text and accessible name are unchanged. Inside the Grimoire the same dot marks each unopened entry, so the player can tell which ones are new.
+- **Diagrams** are small inline SVGs in the hive's grammar for Heart, Route, Tint and Paths; the other entries have none.
+- **Entry copy** lives in `Grimoire.tsx`, so the copy test scans it; `Grimoire.test.tsx` also checks every entry's body is at most 80 words with no banned word or exclamation mark.
+- **Hand-built test states** are not revealed until they pass through `apply`/`advance`/`advanceTo`, so a test comparing a state before and after an action should build it through `reveal` (exported from the engine) first, as #30's `setIntention` test now does.
+- Seams tested: `apply`/`advance`/`advanceTo` with `grimoireEntries`/`hasUnseen` (`src/engine/grimoire.test.ts`), the save store, `entryFor`, and the `App` tree. The seams were chosen by the implementer, not confirmed with the user.

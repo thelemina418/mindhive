@@ -3,7 +3,7 @@ import { signal } from '@preact/signals';
 import { App, type BeginDraft, type Picked, type View } from './ui/App';
 import { StaleNotice } from './ui/StaleNotice';
 import { createHost } from './ui/host';
-import { initialState, type Hex } from './engine/engine';
+import { initialState, type Concept, type Hex } from './engine/engine';
 import { createSaveStore } from './save/store';
 import { startAutosave } from './save/autosave';
 import './ui/style.css';
@@ -24,6 +24,8 @@ const inspected = signal<Hex | null>(null);
 const begin = signal<BeginDraft | null>(null);
 // The view on screen: the hive, or the Almanac or Grimoire once disclosed.
 const view = signal<View>('hive');
+// The Grimoire entry opened, shown below its list.
+const entry = signal<Concept | null>(null);
 const endDrag = () => (drag.value = null);
 document.addEventListener('pointerup', endDrag);
 document.addEventListener('pointercancel', endDrag);
@@ -65,6 +67,7 @@ render(
       inspected={inspected}
       begin={begin}
       view={view}
+      entry={entry}
       saves={{ exportText: () => store.exportText(host.state.value), importText }}
     />
   </>,

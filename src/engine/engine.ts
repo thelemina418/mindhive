@@ -4,6 +4,7 @@ import { move, place, remaining, remove, swap } from './placement';
 import { TUNING, type PathName } from './catalogue';
 import { hiveRates } from './routing';
 import { planetAllowance, planetLevel } from './levels';
+import { markSeen, openingGrimoire, reveal, type Concept, type Grimoire } from './grimoire';
 
 export * from './hive';
 export * from './catalogue';
@@ -13,6 +14,7 @@ export { isFree, placedCount, remaining } from './placement';
 export { goal, NIGREDO_GOALS } from './goal';
 export { disclosure, type Disclosed } from './disclosure';
 export { almanac, type Almanac, type AlmanacHabit, type AlmanacRow, type LocalDay } from './almanac';
+export { CONCEPTS, grimoireEntries, hasUnseen, MILESTONES, reveal, type Concept, type Grimoire, type GrimoireEntry, type Milestone } from './grimoire';
 export { levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
 
 /**
@@ -80,6 +82,8 @@ export interface GameState {
    * id. Planning only (the Almanac): it changes nothing in the hive.
    */
   readonly intentions: Readonly<Record<string, number>>;
+  /** The Grimoire's appeared and opened concepts. Appeared only ever grows. */
+  readonly grimoire: Grimoire;
 }
 
 /**
@@ -266,6 +270,7 @@ export type Action =
   | { readonly type: 'answerHonesty'; readonly working: boolean; readonly at: number }
   | { readonly type: 'dismiss'; readonly at: number }
   | { readonly type: 'takeBreather'; readonly at: number }
+  | { readonly type: 'markSeen'; readonly concept: Concept; readonly at: number }
   | { readonly type: 'endBreather'; readonly at: number }
   | { readonly type: 'place'; readonly variety: Variety; readonly cell: Hex; readonly at: number }
   | { readonly type: 'move'; readonly from: Hex; readonly to: Hex; readonly at: number }
@@ -291,10 +296,17 @@ export function initialState(): GameState {
     banked: null,
     breather: null,
     intentions: {},
+    grimoire: openingGrimoire(),
   };
 }
 
-export function apply(state: GameState, action: Action): GameState {
+/**
+ * Applies one action, then reveals any Grimoire concept the result shows.
+ * An action that changes nothing returns the very same state.
+ */
+export const apply = (state: GameState, action: Action): GameState => reveal(applyAction(state, action));
+
+function applyAction(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'beginFlow':
       // The report must be answered first; flow never settles it silently.
@@ -323,6 +335,8 @@ export function apply(state: GameState, action: Action): GameState {
     }
     case 'endBreather':
       return endBreather(state, action.at);
+    case 'markSeen':
+      return markSeen(state, action.concept);
     case 'pause':
     case 'resume': {
       // Only flow pauses, and only a running session pauses (a paused one resumes).
@@ -478,7 +492,9 @@ const SPEED: Record<Mode, number> = { flow: 1, breather: TUNING.breather, tendin
  * also releases its Tide (see `breathe`). Zero, negative or non-finite
  * `seconds` change nothing, so credited time can never fall.
  */
-export function advance(state: GameState, seconds: number, mode: Mode): GameState {
+export const advance = (state: GameState, seconds: number, mode: Mode): GameState => reveal(pass(state, seconds, mode));
+
+function pass(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
   if (mode === 'breather') {
     if (state.session.mode === 'breather' && state.breather) return breathe(state, state.breather, seconds);
@@ -531,7 +547,9 @@ function credit(state: GameState, planet: Planet | null, seconds: number): GameS
  * A paused session passes no time at all. With no clock yet it only starts
  * one; it never runs the clock backwards.
  */
-export function advanceTo(state: GameState, now: number): GameState {
+export const advanceTo = (state: GameState, now: number): GameState => reveal(passTo(state, now));
+
+function passTo(state: GameState, now: number): GameState {
   if (state.clock === null) return { ...state, clock: now };
   if (!(now > state.clock)) return state;
   const seconds = (now - state.clock) / 1000;
@@ -539,12 +557,12 @@ export function advanceTo(state: GameState, now: number): GameState {
   const mode = state.session.paused ? 'tending' : state.session.mode;
   if (mode === 'breather' && state.breather) {
     const left = state.breather.length - state.breather.elapsed;
-    if (seconds < left) return { ...advance(state, seconds, mode), clock: now };
-    return { ...endBreather(advance(state, left, mode), state.clock + left * 1000), clock: now };
+    if (seconds < left) return { ...pass(state, seconds, mode), clock: now };
+    return { ...endBreather(pass(state, left, mode), state.clock + left * 1000), clock: now };
   }
-  if (mode !== 'flow') return { ...advance(state, seconds, mode), clock: now };
+  if (mode !== 'flow') return { ...pass(state, seconds, mode), clock: now };
   const left = remainingSeconds(state);
-  if (seconds < left) return { ...advance(state, seconds, 'flow'), clock: now };
-  const ended = endSession(advance(state, left, 'flow'), state.clock + left * 1000);
+  if (seconds < left) return { ...pass(state, seconds, 'flow'), clock: now };
+  const ended = endSession(pass(state, left, 'flow'), state.clock + left * 1000);
   return { ...ended, clock: now };
 }
