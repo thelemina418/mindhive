@@ -38,3 +38,8 @@ body {
 .save .note {
   margin-left: 0.5rem;
 }
+
+.stale {
+  margin: 0;
+  padding: 1rem 1rem 0;
+}

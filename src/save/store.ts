@@ -106,17 +106,27 @@ export interface SaveStoreOptions {
 export interface SaveStore {
   /** The stored game, or null when storage holds no save or an unreadable one. */
   load(): GameState | null;
-  /** Writes `state` as the next revision. */
-  save(state: GameState): void;
+  /**
+   * Writes `state` as the next revision, unless storage holds a revision
+   * newer than any this store has loaded or written: then the write is
+   * refused, storage is left as it is, and the store turns stale.
+   */
+  save(state: GameState): SaveResult;
+  /** True once a write was refused because another tab saved a newer revision. */
+  readonly stale: boolean;
   /** `state` as save text, for the player to keep. */
   exportText(state: GameState): string;
   /**
    * Reads save text. If it is a readable save, writes it as the newest
-   * revision, whatever storage holds, and returns its state. Otherwise returns
+   * revision, whatever storage holds (clearing any stale status), and returns
+   * its state. A failed write still returns the state; the next save retries. Otherwise returns
    * `{ ok: false }` and writes nothing.
    */
   importText(text: string): ImportResult;
 }
+
+/** `failed`: storage threw (full, or blocked); nothing was claimed, so a later save retries. */
+export type SaveResult = 'saved' | 'stale' | 'failed';
 
 export type ImportResult = { readonly ok: true; readonly state: GameState } | { readonly ok: false };
 
@@ -134,15 +144,23 @@ function revisionIn(text: string | null): number {
 export function createSaveStore(storage: SaveStorage, { now = Date.now }: SaveStoreOptions = {}): SaveStore {
   /** The revision this store last read or wrote. */
   let revision = 0;
+  let stale = false;
 
   const blobText = (state: GameState, rev: number): string => {
     const blob: SaveBlob = { version: SAVE_VERSION, revision: rev, savedAt: now(), state: encode(state) };
     return JSON.stringify(blob);
   };
 
-  const write = (state: GameState): void => {
+  /** Writes the next revision, claiming it only once storage accepts it. */
+  const write = (state: GameState): boolean => {
+    try {
+      storage.setItem(SAVE_KEY, blobText(state, revision + 1));
+    } catch {
+      return false;
+    }
     revision += 1;
-    storage.setItem(SAVE_KEY, blobText(state, revision));
+    stale = false;
+    return true;
   };
 
   return {
@@ -154,11 +172,22 @@ export function createSaveStore(storage: SaveStorage, { now = Date.now }: SaveSt
         revision = loaded.revision;
         return loaded.state;
       } catch (e) {
-        if (e instanceof Unreadable) return null;
-        throw e;
+        if (!(e instanceof Unreadable)) throw e;
+        // This tab has seen that revision, so starting fresh may write past it.
+        revision = revisionIn(text);
+        return null;
       }
     },
-    save: write,
+    save(state) {
+      if (revisionIn(storage.getItem(SAVE_KEY)) > revision) {
+        stale = true;
+        return 'stale';
+      }
+      return write(state) ? 'saved' : 'failed';
+    },
+    get stale() {
+      return stale;
+    },
     exportText: (state) => blobText(state, revision),
     importText(text) {
       let state: GameState;

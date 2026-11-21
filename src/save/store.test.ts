@@ -166,3 +166,82 @@ describe('export and import', () => {
     }
   });
 });
+
+describe('stale-tab guard', () => {
+  /** Two tabs that both loaded the same save from one storage. */
+  function twoTabs() {
+    const storage = fakeStorage();
+    createSaveStore(storage).save(initialState());
+    const older = createSaveStore(storage);
+    const newer = createSaveStore(storage);
+    older.load();
+    newer.load();
+    return { storage, older, newer };
+  }
+
+  it('refuses a write from a tab older than the stored save, leaving the blob as it is', () => {
+    const { storage, older, newer } = twoTabs();
+    newer.save(played);
+    const before = storage.data.get(KEY);
+
+    expect(older.save(initialState())).toBe('stale');
+
+    expect(storage.data.get(KEY)).toBe(before);
+    expect(older.stale).toBe(true);
+    expect(newer.stale).toBe(false);
+  });
+
+  describe('always permits the write when the stored save', () => {
+    const cases: Record<string, string | undefined> = {
+      'is absent': undefined,
+      'is unparseable': '{"version":1,',
+      'has no revision': JSON.stringify({ version: 1, savedAt: 0, state: {} }),
+      'has an unreadable revision': JSON.stringify({ version: 1, revision: 'nine', savedAt: 0, state: {} }),
+    };
+    for (const [name, text] of Object.entries(cases)) {
+      it(name, () => {
+        const storage = fakeStorage(text === undefined ? {} : { [KEY]: text });
+        const store = createSaveStore(storage);
+        expect(store.save(played)).toBe('saved');
+        expect(store.stale).toBe(false);
+        expect(createSaveStore(storage).load()).toEqual(played);
+      });
+    }
+  });
+
+  it('lets an explicit import force its write past a newer save, and is no longer stale', () => {
+    const { storage, older, newer } = twoTabs();
+    for (let i = 0; i < 3; i++) newer.save(initialState());
+    older.save(initialState());
+    expect(older.stale).toBe(true);
+
+    expect(older.importText(createSaveStore(fakeStorage()).exportText(played)).ok).toBe(true);
+
+    expect(older.stale).toBe(false);
+    expect(createSaveStore(storage).load()).toEqual(played);
+    expect(older.save(played)).toBe('saved');
+    expect(newer.save(initialState())).toBe('stale');
+  });
+
+  it('does not claim the revision when storage throws on write', () => {
+    const storage = fakeStorage();
+    createSaveStore(storage).save(initialState()); // revision 1
+    const flaky = createSaveStore({
+      getItem: storage.getItem,
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+    });
+    flaky.load();
+
+    expect(flaky.save(played)).toBe('failed');
+    expect(flaky.stale).toBe(false);
+
+    // Another tab writes revision 2. Had the failed write claimed 2, the
+    // flaky tab would now overwrite it instead of seeing it as newer.
+    const other = createSaveStore(storage);
+    other.load();
+    other.save(initialState());
+    expect(flaky.save(played)).toBe('stale');
+  });
+});
