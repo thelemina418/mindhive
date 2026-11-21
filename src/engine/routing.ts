@@ -36,11 +36,13 @@ export interface HiveRates {
 /**
  * The shortest chain of occupied cells from `source` to the Heart, by BFS that
  * expands neighbours in the order E, NE, NW, W, SW, SE, so the first route
- * found among equals is always the same one. Null when there is none.
+ * found among equals is always the same one. Null when there is none. The
+ * `avoid` cell, if given, is treated as empty.
  */
-function route(hive: Hive, source: Hex): Hex[] | null {
+function route(hive: Hive, source: Hex, avoid?: Hex): Hex[] | null {
   const heart = keyOf(HEART);
   const parent = new Map<CellKey, CellKey | null>([[keyOf(source), null]]);
+  if (avoid) parent.set(keyOf(avoid), null);
   const queue: CellKey[] = [keyOf(source)];
   for (let i = 0; i < queue.length; i++) {
     const here = queue[i]!;
@@ -56,6 +58,23 @@ function route(hive: Hive, source: Hex): Hex[] | null {
       parent.set(k, here);
       queue.push(k);
     }
+  }
+  return null;
+}
+
+/**
+ * An adjacent Aphrodite draws a source's qi into her own route, even when the
+ * source has a shorter one: the source's cell, then her route to the Heart.
+ * Her route here is her shortest one that does not run back through the
+ * source, so the source's glyph applies once; without one she cannot pull it.
+ * The first Aphrodite able to pull, in E, NE, NW, W, SW, SE order, wins.
+ */
+function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
+  for (const n of neighbours(source)) {
+    const content = hive.contents[keyOf(n)];
+    if (content?.kind !== 'glyph' || content.variety !== 'Aphrodite') continue;
+    const hers = route(hive, n, source);
+    if (hers) return [source, ...hers];
   }
   return null;
 }
@@ -98,7 +117,7 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
     if (base === undefined) continue;
     const emitted = content.variety === 'Sol' ? base * solBoost : base;
     const source = hexOf(k);
-    const cells = route(hive, source);
+    const cells = pulledRoute(hive, source) ?? route(hive, source);
     // A stranded source makes nothing (ADR-0001), unless Nun decays its qi into a route.
     if (!cells) {
       routes.push({ source, cells, tints: null });

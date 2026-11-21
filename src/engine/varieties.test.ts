@@ -53,6 +53,39 @@ describe('Aphrodite (♀)', () => {
     const rates = hiveRates(run(opened(), place('Sol', B), place('Aphrodite', A)));
     expect(rates.routes[0]?.tints).toEqual([null, 'Earth', 'Earth']);
   });
+
+  it('pulls an adjacent source through her route even when it has a shorter one, Sulphur applying once', () => {
+    // Sol on A could reach the Heart directly; Aphrodite on NE of the Heart, beside it, pulls it through her.
+    const NE: Hex = { q: 1, r: -1 };
+    const rates = hiveRates(run(opened(NE), place('Sol', A), place('Aphrodite', NE)));
+    expect(rates.routes).toEqual([{ source: A, cells: [A, NE, HEART], tints: [null, 'Earth', 'Earth'] }]);
+    expect(eq(rates.honey, 2)).toBe(true);
+  });
+
+  it('does not pull a source her only route runs back through', () => {
+    const rates = hiveRates(run(opened(), place('Sol', A), place('Aphrodite', B)));
+    expect(rates.routes).toEqual([{ source: A, cells: [A, HEART], tints: [null, null] }]);
+    expect(eq(rates.honey, 2)).toBe(true);
+  });
+
+  it('pulls along her route that avoids the source when she has one', () => {
+    // Aphrodite on B reaches the Heart by Conduits on NW of B and NE of the Heart, not back through Sol on A.
+    const NWofB: Hex = { q: 2, r: -1 };
+    const NE: Hex = { q: 1, r: -1 };
+    const s = run(opened(NWofB, NE), place('Sol', A), place('Aphrodite', B));
+    const rates = hiveRates(withConduits(s, NWofB, NE));
+    expect(rates.routes).toEqual([
+      { source: A, cells: [A, B, NWofB, NE, HEART], tints: [null, 'Earth', 'Earth', 'Earth', 'Earth'] },
+    ]);
+  });
+
+  it('with several beside a source, the first in E, NE, NW, W, SW, SE order pulls it', () => {
+    // Sol on A has Aphrodites to its NE (NE of the Heart) and its SW (SE of the Heart).
+    const NE: Hex = { q: 1, r: -1 };
+    const SE: Hex = { q: 0, r: 1 };
+    const rates = hiveRates(run(opened(NE, SE), place('Sol', A), place('Aphrodite', SE), place('Aphrodite', NE)));
+    expect(rates.routes[0]?.cells).toEqual([A, NE, HEART]);
+  });
 });
 
 /**
