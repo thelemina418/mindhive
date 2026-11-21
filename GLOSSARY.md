@@ -42,6 +42,10 @@ _Avoid_: Boss, vault, gate
 A shell, the hostile presence that occupies sealed cells. Conquering it is how the hive gains cells.
 _Avoid_: Enemy, monster, blocker
 
+**Drain**:
+The share of the qi leaving a glyph that the qliphoth beside it take: 5% for each sealed cell bordering the glyph, up to all of it. Conduits and the Heart are never drained.
+_Avoid_: Leak, loss, damage, tax
+
 **Source**:
 A glyph that emits raw qi of its own, such as Sol. Every route starts at a source.
 _Avoid_: Emitter, generator, producer, spawner

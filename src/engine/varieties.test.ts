@@ -27,9 +27,10 @@ const place = (variety: Variety, cell: Hex): Action => ({ type: 'place', variety
 
 describe('Hermes (☿)', () => {
   it('passes qi on without loss, arriving tinted Air', () => {
-    // Ayin (☉–☿) makes Sol emit 1.5 qi/s; its Sulphur doubles that to 3, and Hermes keeps all of it.
+    // Ayin (☉–☿) makes Sol emit 1.5 qi/s; its Sulphur doubles that to 3, drained 10% to 2.7.
+    // Hermes keeps all of it but loses his own drain of 20%: 2.16.
     const rates = hiveRates(run(opened(), place('Sol', B), place('Hermes', A)));
-    expect(eq(rates.honey, 3)).toBe(true);
+    expect(rates.honey.toNumber()).toBeCloseTo(2.16);
     expect(rates.routes[0]?.tints).toEqual([null, 'Air', 'Air']);
   });
 
@@ -59,13 +60,14 @@ describe('Aphrodite (♀)', () => {
     const NE: Hex = { q: 1, r: -1 };
     const rates = hiveRates(run(opened(NE), place('Sol', A), place('Aphrodite', NE)));
     expect(rates.routes).toEqual([{ source: A, cells: [A, NE, HEART], tints: [null, 'Earth', 'Earth'] }]);
-    expect(eq(rates.honey, 2)).toBe(true);
+    // 2 qi/s, drained 15% at Sol (three sealed neighbours) and 20% at Aphrodite (four).
+    expect(rates.honey.toNumber()).toBeCloseTo(1.36);
   });
 
   it('does not pull a source her only route runs back through', () => {
     const rates = hiveRates(run(opened(), place('Sol', A), place('Aphrodite', B)));
     expect(rates.routes).toEqual([{ source: A, cells: [A, HEART], tints: [null, null] }]);
-    expect(eq(rates.honey, 2)).toBe(true);
+    expect(rates.honey.toNumber()).toBeCloseTo(1.6);
   });
 
   it('pulls along her route that avoids the source when she has one', () => {
@@ -108,7 +110,13 @@ describe('Conduit', () => {
   it('carries a route from Sol to the Heart without a principle or a tint', () => {
     const rates = hiveRates(withConduits(run(initialState(), place('Sol', B)), A));
     expect(rates.routes).toEqual([{ source: B, cells: [B, A, HEART], tints: [null, null, null] }]);
-    expect(eq(rates.honey, 2)).toBe(true);
+  });
+
+  it('is not drained by the qliphoth beside it', () => {
+    // Sol on B: 2 qi/s drained 10% = 1.8; the Conduit on A, beside four qliphoth, passes all of it.
+    const rates = hiveRates(withConduits(run(initialState(), place('Sol', B)), A));
+    expect(eq(rates.honey, 1.8)).toBe(true);
+    expect(rates.byCell['1,0']!.drain).toBe(0);
   });
 
   it('keeps the tint of the qi it carries', () => {

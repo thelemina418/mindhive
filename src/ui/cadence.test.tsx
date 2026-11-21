@@ -65,7 +65,7 @@ describe('App', () => {
   });
 
   describe('the end-of-session summary', () => {
-    /** Sol on A (2 honey/s), then a session of `visible` seconds shown and `hidden` seconds hidden. */
+    /** Sol on A (1.6 honey/s after drain), then a session of `visible` seconds shown and `hidden` seconds hidden. */
     const ended = (visible: number, hidden = 0): GameState => {
       let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
       s = startFlow(s, 0, 90);
@@ -80,7 +80,7 @@ describe('App', () => {
 
     it('after 50 minutes shows the summary, then Breather banked · 10 min, with no honesty report', () => {
       const out = html(ended(3000));
-      expect(out).toContain(`+6${THIN}000 honey · ☉ +50 min`);
+      expect(out).toContain(`+4${THIN}800 honey · ☉ +50 min`);
       expect(out).toContain('Breather banked · 10 min');
       expect(out.indexOf('honey · ☉')).toBeLessThan(out.indexOf('Breather banked'));
       expect(out).not.toContain('Away');
@@ -88,7 +88,7 @@ describe('App', () => {
 
     it('banks nothing under 10 credited minutes', () => {
       const out = html(ended(540));
-      expect(out).toContain(`+1${THIN}080 honey · ☉ +9 min`);
+      expect(out).toContain('+864 honey · ☉ +9 min');
       expect(out).not.toContain('Breather banked');
     });
 
@@ -97,7 +97,7 @@ describe('App', () => {
       expect(html(owing)).toContain('Away 20 min');
       expect(html(owing)).not.toContain('honey · ☉');
       const out = html(apply(owing, { type: 'answerHonesty', working: false, at: 0 }));
-      expect(out).toContain(`+3${THIN}600 honey · ☉ +30 min`);
+      expect(out).toContain(`+2${THIN}880 honey · ☉ +30 min`);
       expect(out).toContain('Breather banked · 6 min');
     });
 
@@ -128,7 +128,7 @@ describe('App', () => {
     it('shows only the hive, honey, Ready to tend, the timer, Pause and End', () => {
       const v = ui(flowing());
       expect(v.buttons).toEqual(['Pause', 'End']);
-      expect(v.html).toContain('Honey · 472');
+      expect(v.html).toContain('Honey · 377');
       expect(v.html).toContain('Ready to tend · 1');
       expect(v.html).toContain('21:04');
       expect(v.html).toContain('class="hive-map"');

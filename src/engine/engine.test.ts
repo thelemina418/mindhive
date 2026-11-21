@@ -3,15 +3,18 @@ import { advance, advanceTo, apply, hiveRates, initialState, type Action, type G
 import { D, eq, fmt } from './num';
 import { startFlow } from './flow.test-helper';
 
-/** The opening hive with Sol on A, next to the Heart: 2 honey/s. */
+/** The opening hive with Sol on A, next to the Heart: 2 qi/s drained 20%, 1.6 honey/s. */
 const hived = (): GameState => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
 
-/** The first puzzle solved: Sol on B behind Luna on A, 1.4 honey/s and 0.6 Tide/s. */
+/** The first puzzle solved: Sol on B behind Luna on A, 1.008 honey/s and 0.54 Tide/s after drain. */
 const lunaPuzzle = (): GameState =>
   [
     { type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 0 },
     { type: 'place', variety: 'Luna', cell: { q: 1, r: 0 }, at: 0 },
   ].reduce<GameState>((s, a) => apply(s, a as Action), initialState());
+
+/** Expects `n` to be `x` to within floating-point error. */
+const near = (n: { toNumber(): number }, x: number) => expect(n.toNumber()).toBeCloseTo(x, 6);
 
 /** A state that already holds some honey, reached only through the public API. */
 function withHoney(): GameState {
@@ -23,22 +26,22 @@ function withHoney(): GameState {
 describe('advance', () => {
   it('makes 1×, 2× and 0× the hive’s computed rate in flow, a breather and tending', () => {
     const s = hived();
-    expect(fmt(hiveRates(s).honey)).toBe('2');
-    expect(fmt(advance(s, 60, 'flow').honey)).toBe('120');
-    expect(fmt(advance(s, 60, 'breather').honey)).toBe('240');
+    near(hiveRates(s).honey, 1.6);
+    near(advance(s, 60, 'flow').honey, 96);
+    near(advance(s, 60, 'breather').honey, 192);
     expect(fmt(advance(s, 60, 'tending').honey)).toBe('0');
   });
 
   it('builds Tide during flow at Tide/s × the seconds passed', () => {
     const s = advance(lunaPuzzle(), 100, 'flow');
-    expect(eq(s.tide, 60)).toBe(true);
-    expect(eq(s.honey, 140)).toBe(true);
+    near(s.tide, 54);
+    near(s.honey, 100.8);
   });
 
-  it('fixes no Tide in a breather: Luna’s share goes on to the Heart, 4 honey/s', () => {
+  it('fixes no Tide in a breather: Luna’s share goes on to the Heart, 2 × 1.44 honey/s', () => {
     const s = advance(lunaPuzzle(), 100, 'breather');
     expect(eq(s.tide, 0)).toBe(true);
-    expect(eq(s.honey, 400)).toBe(true);
+    near(s.honey, 288);
   });
 
   it('leaves Tide unchanged while tending', () => {
@@ -59,7 +62,7 @@ describe('advance', () => {
 
   it('raises honey during flow by honey/s × the seconds passed', () => {
     const s = startFlow(hived(), 0);
-    expect(fmt(advance(s, 90, 'flow').honey)).toBe('180');
+    near(advance(s, 90, 'flow').honey, 144);
   });
 
   it('gives the same result for one call as for several that add up to it', () => {
@@ -101,7 +104,7 @@ describe('advanceTo', () => {
   it('passes the wall-clock gap since the last clock time in the session mode', () => {
     const s = advanceTo(flowing(), 90_000);
     expect(s.credited).toBe(90);
-    expect(fmt(s.honey)).toBe('180');
+    near(s.honey, 144);
     expect(s.clock).toBe(90_000);
   });
 
@@ -133,7 +136,7 @@ describe('apply', () => {
   it('End flow returns to tending and keeps the honey made', () => {
     const s = withHoney();
     expect(s.session).toMatchObject({ mode: 'tending', since: 100_000 });
-    expect(fmt(s.honey)).toBe('200');
+    near(s.honey, 160);
   });
 
   it('never mutates the state it is given', () => {
@@ -154,7 +157,7 @@ describe('trust accounting', () => {
     s = apply(s, { type: 'endFlow', at: 1_500_000 });
     expect(s.credited).toBe(1500);
     expect(s.honesty).toBeNull();
-    expect(eq(s.honey, 3000)).toBe(true);
+    near(s.honey, 2400);
   });
 
   /** 10 min visible, 14 min hidden, 1 min visible, then End flow. */
@@ -187,21 +190,21 @@ describe('trust accounting', () => {
   it('holds hidden flow time back as provisional and owes a report at session end', () => {
     const s = awaySession();
     expect(s.credited).toBe(660);
-    expect(eq(s.honey, 1320)).toBe(true);
+    near(s.honey, 1056);
     expect(s.honesty?.awaySeconds).toBe(840);
   });
 
   it('Working credits the provisional time and applies the held production', () => {
     const s = apply(awaySession(), { type: 'answerHonesty', working: true, at: 1_510_000 });
     expect(s.credited).toBe(1500);
-    expect(eq(s.honey, 3000)).toBe(true);
+    near(s.honey, 2400);
     expect(s.honesty).toBeNull();
   });
 
   it('Not working credits only trusted time and leaves earlier honey and credit untouched', () => {
     const s = apply(awaySession(), { type: 'answerHonesty', working: false, at: 1_510_000 });
     expect(s.credited).toBe(660);
-    expect(eq(s.honey, 1320)).toBe(true);
+    near(s.honey, 1056);
     expect(s.honesty).toBeNull();
   });
 
@@ -216,22 +219,22 @@ describe('trust accounting', () => {
 
   it('holds hidden flow’s Tide alongside its honey for the honesty report', () => {
     const s = hiddenTide();
-    expect(eq(s.tide, 60)).toBe(true);
-    expect(eq(s.honey, 140)).toBe(true);
-    expect(eq(s.honesty!.tide, 60)).toBe(true);
-    expect(eq(s.honesty!.held, 140)).toBe(true);
+    near(s.tide, 54);
+    near(s.honey, 100.8);
+    near(s.honesty!.tide, 54);
+    near(s.honesty!.held, 100.8);
   });
 
   it('Working releases both held honey and held Tide', () => {
     const s = apply(hiddenTide(), { type: 'answerHonesty', working: true, at: 200_000 });
-    expect(eq(s.tide, 120)).toBe(true);
-    expect(eq(s.honey, 280)).toBe(true);
+    near(s.tide, 108);
+    near(s.honey, 201.6);
   });
 
   it('Not working drops both held honey and held Tide', () => {
     const s = apply(hiddenTide(), { type: 'answerHonesty', working: false, at: 200_000 });
-    expect(eq(s.tide, 60)).toBe(true);
-    expect(eq(s.honey, 140)).toBe(true);
+    near(s.tide, 54);
+    near(s.honey, 100.8);
   });
 
   it('credits no breather time, even with the tab hidden, and owes no report: a breather is trusted production, not flow', () => {

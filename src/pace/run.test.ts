@@ -21,21 +21,22 @@ describe('runPace', () => {
   it('records a registered milestone once, at the credited hours it was first reached', () => {
     const honey: Milestone = { id: 'h', label: '6000 honey', target: '—', reached: (s) => gte(s.honey, D(6000)) };
     const report = runPace({ hours: 4, milestones: [honey], strategies: STRATEGIES });
-    // The first cycle makes nothing (an empty hive). The second makes 4200 in
-    // flow and 2400 in its breather, so 6000 is first seen at the end of it,
+    // The first cycle makes nothing (an empty hive). The second makes 3024 in
+    // flow and 4158 in its breather, so 6000 is first seen at the end of it,
     // with 100 minutes of flow credited.
     expect(report.reached).toEqual([{ id: 'h', label: '6000 honey', target: '—', hours: 100 / 60 }]);
   });
 
   it('grows honey and Tide at the opening layout’s computed rates once the allowance is placed', () => {
     const report = runPace({ hours: 3, milestones: [], strategies: STRATEGIES });
-    // Sol on B, Luna on A (02-hive.md): 1.4 honey/s and 0.6 Tide/s in flow
-    // (50 min: 4200 honey, 1800 Tide); 2 honey/s at ×2 in a breather (10 min:
-    // 2400 honey), and the breather releases the 1800 Tide through Samekh
-    // (☉ beside ☽) at ×1.5: 2700 honey, leaving no Tide. Three hours take four
+    // Sol on B, Luna on A (02-hive.md, rebased for drain in spec 04): 1.008
+    // honey/s and 0.54 Tide/s in flow (50 min: 3024 honey, 1620 Tide); 1.44
+    // honey/s at ×2 in a breather (10 min: 1728 honey), and the breather
+    // releases the 1620 Tide through Samekh (☉ beside ☽) at ×1.5: 2430 honey,
+    // leaving no Tide. Three hours take four
     // cycles of 50 credited minutes; the first runs on the empty hive. ☉'s
     // second glyph, from level 1, has no free cell in the opening hive.
-    expect(report.state.honey.toNumber()).toBeCloseTo(3 * (4200 + 2400 + 2700));
+    expect(report.state.honey.toNumber()).toBeCloseTo(3 * (3024 + 1728 + 2430));
     expect(report.state.tide.toNumber()).toBeCloseTo(0);
   });
 

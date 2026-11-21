@@ -3,7 +3,7 @@ import { advance, apply, initialState, type GameState } from './engine';
 import { D } from './num';
 import { startFlow } from './flow.test-helper';
 
-/** The opening hive with Sol on A, next to the Heart: 2 honey/s. */
+/** The opening hive with Sol on A, next to the Heart: 2 qi/s drained 20%, 1.6 honey/s. */
 const hived = (): GameState => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
 
 /** A fully visible flow session of `minutes` credited minutes, ended at its last second. */
@@ -16,7 +16,7 @@ function visibleSession(minutes: number, from: GameState = hived()): GameState {
 describe('the end of a session', () => {
   it('records a report of the credited time, honey made and banked breather', () => {
     const s = visibleSession(50);
-    expect(s.report).toEqual({ kind: 'session', at: 3_000_000, habit: 'h1', planet: 'Sun', credited: 3000, honey: D(6000), breather: 600 });
+    expect(s.report).toEqual({ kind: 'session', at: 3_000_000, habit: 'h1', planet: 'Sun', credited: 3000, honey: D(4800), breather: 600 });
     expect(s.honesty).toBeNull();
   });
 
@@ -46,8 +46,8 @@ describe('the end of a session', () => {
   it('appends one history entry per ended session, with its habit, credited seconds and honey', () => {
     const s = visibleSession(25, visibleSession(50));
     expect(s.history).toEqual([
-      { kind: 'session', at: 3_000_000, habit: 'h1', credited: 3000, honey: D(6000) },
-      { kind: 'session', at: 1_500_000, habit: 'h1', credited: 1500, honey: D(3000) },
+      { kind: 'session', at: 3_000_000, habit: 'h1', credited: 3000, honey: D(4800) },
+      { kind: 'session', at: 1_500_000, habit: 'h1', credited: 1500, honey: D(2400) },
     ]);
   });
 
@@ -79,16 +79,16 @@ describe('the end of a session', () => {
 
     it('Working credits the away time in the summary, the banking and the history', () => {
       const s = apply(owing(), { type: 'answerHonesty', working: true, at: 3_100_000 });
-      expect(s.report).toEqual({ kind: 'session', at: 3_000_000, habit: 'h1', planet: 'Sun', credited: 3000, honey: D(6000), breather: 600 });
+      expect(s.report).toEqual({ kind: 'session', at: 3_000_000, habit: 'h1', planet: 'Sun', credited: 3000, honey: D(4800), breather: 600 });
       expect(s.banked).toBe(600);
-      expect(s.history).toEqual([{ kind: 'session', at: 3_000_000, habit: 'h1', credited: 3000, honey: D(6000) }]);
+      expect(s.history).toEqual([{ kind: 'session', at: 3_000_000, habit: 'h1', credited: 3000, honey: D(4800) }]);
     });
 
     it('Not working excludes the away time', () => {
       const s = apply(owing(), { type: 'answerHonesty', working: false, at: 3_100_000 });
-      expect(s.report).toEqual({ kind: 'session', at: 3_000_000, habit: 'h1', planet: 'Sun', credited: 1800, honey: D(3600), breather: 360 });
+      expect(s.report).toEqual({ kind: 'session', at: 3_000_000, habit: 'h1', planet: 'Sun', credited: 1800, honey: D(2880), breather: 360 });
       expect(s.banked).toBe(360);
-      expect(s.history).toEqual([{ kind: 'session', at: 3_000_000, habit: 'h1', credited: 1800, honey: D(3600) }]);
+      expect(s.history).toEqual([{ kind: 'session', at: 3_000_000, habit: 'h1', credited: 1800, honey: D(2880) }]);
     });
   });
 });
