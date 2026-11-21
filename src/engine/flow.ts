@@ -4,9 +4,9 @@
  * settled result, which banks a breather. Pure.
  */
 import { add, div, ZERO, type Num } from './num';
-import { unabsorbed } from './conquest';
 import type { Planet } from './hive';
 import { TUNING } from './catalogue';
+import { absorb, unabsorbed } from './conquest';
 import { habitById, session, type Away, type GameState, type SessionConquest, type SessionReport } from './state';
 
 /** Whether `minutes` is a flow length the player may choose: whole minutes within the tuned bounds (10 to 180). */
@@ -59,13 +59,20 @@ export const away = (seconds: number, held: Num, tide: Num, planet: Planet | nul
   held,
   tide,
   planets: planet ? { [planet]: seconds } : {},
+  diverted: ZERO,
 });
 
 /** Two stretches of provisional time as one, each planet's seconds kept apart. */
 export function join(a: Away, b: Away): Away {
   const planets: Partial<Record<Planet, number>> = { ...a.planets };
   for (const [p, seconds] of Object.entries(b.planets) as [Planet, number][]) planets[p] = (planets[p] ?? 0) + seconds;
-  return { awaySeconds: a.awaySeconds + b.awaySeconds, held: add(a.held, b.held), tide: add(a.tide, b.tide), planets };
+  return {
+    awaySeconds: a.awaySeconds + b.awaySeconds,
+    held: add(a.held, b.held),
+    tide: add(a.tide, b.tide),
+    planets,
+    diverted: add(a.diverted, b.diverted),
+  };
 }
 
 /**
@@ -117,14 +124,19 @@ function sessionConquest(state: GameState): SessionConquest | null {
 
 /**
  * Answers the honesty report: Working credits its time (each planet its own
- * share) and applies the held production; Not working drops both. Either way
+ * share) and applies the held production, its diversion absorbed by the
+ * target (which may conquer it); Not working drops all of it. Either way
  * the session's result is then settled.
  */
 export function answerHonesty(state: GameState, working: boolean): GameState {
   const owed = state.honesty;
   if (!owed) return state;
   const answered: GameState = working
-    ? credit({ ...state, honey: add(state.honey, owed.held), tide: add(state.tide, owed.tide), honesty: null }, owed.awaySeconds, owed.planets)
+    ? credit(
+        absorb({ ...state, honey: add(state.honey, owed.held), tide: add(state.tide, owed.tide), honesty: null }, owed.diverted),
+        owed.awaySeconds,
+        owed.planets,
+      )
     : { ...state, honesty: null };
   const r = state.report;
   if (!r || r.kind !== 'session') return answered;

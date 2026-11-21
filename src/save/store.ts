@@ -180,13 +180,15 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
   // resistance and locks. A v12 hive was the fixed opening ring, so it is
   // laid out again from the first seed, before any swarm, and its contents
   // carried over: before v13 only the opening cells, which stay open, could
-  // be occupied. Nothing had been absorbed or conquered yet, so the session
-  // has diverted nothing and a session report shown has no conquest.
+  // be occupied. Nothing had been absorbed or conquered yet, nor any
+  // diversion held in provisional time or an owed honesty report, so the
+  // session has diverted nothing and a session report shown has no conquest.
   12: (blob) => {
     if (!isPlain(blob.state)) return { ...blob, version: 13 };
-    const { hive, session, report } = blob.state;
+    const { hive, session, honesty, report } = blob.state;
     const generated = encode(generateHive(FIRST_SEED, 0)) as Plain;
     const contents = isPlain(hive) ? hive.contents : undefined;
+    const undiverted = (away: unknown) => (isPlain(away) ? { ...away, diverted: encode(ZERO) } : away);
     return {
       ...blob,
       version: 13,
@@ -196,7 +198,10 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
         swarms: 0,
         absorbed: {},
         hive: { ...generated, contents },
-        session: isPlain(session) ? { ...session, diverted: encode(ZERO), conquered: [] } : session,
+        session: isPlain(session)
+          ? { ...session, provisional: undiverted(session.provisional), diverted: encode(ZERO), conquered: [] }
+          : session,
+        honesty: undiverted(honesty),
         report: isPlain(report) && report.kind === 'session' ? { ...report, conquest: null } : report,
       },
     };

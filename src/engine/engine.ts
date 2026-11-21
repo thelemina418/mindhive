@@ -1,4 +1,4 @@
-import { add, div, gt, mul, ZERO } from './num';
+import { add, div, gt, min, mul, ZERO, type Num } from './num';
 import type { Hex, Hive, Planet } from './hive';
 import { FIRST_SEED, generateHive } from './generate';
 import { move, place, remaining, remove, swap } from './placement';
@@ -33,9 +33,13 @@ export { breatherLength } from './breather';
  * The flow screen's `Ready to tend · N`: what the next tending could do. For
  * now the unplaced glyph allowance; affordable zodiac levels join it in spec 05.
  */
-/** Whether the player may target `cell` now: in tending, a qliphah within the arc's radius bordering the hive. */
-export const canTarget = (state: Pick<GameState, 'hive' | 'session'>, cell: Hex): boolean =>
-  state.session.mode === 'tending' && isTargetable(state.hive, cell);
+/** Whether the target may change now: in tending, with no honesty report owed (its held diversion is for the target). */
+export const targetUnlocked = (state: Pick<GameState, 'session' | 'honesty'>): boolean =>
+  state.session.mode === 'tending' && !state.honesty;
+
+/** Whether the player may target `cell` now: the target unlocked, and a qliphah within the arc's radius bordering the hive. */
+export const canTarget = (state: Pick<GameState, 'hive' | 'session' | 'honesty'>, cell: Hex): boolean =>
+  targetUnlocked(state) && isTargetable(state.hive, cell);
 
 export function readyToTend(state: GameState): number {
   return allowedPlanets(state).reduce((n, planet) => n + Math.max(0, remaining(state, planet)), 0);
@@ -116,11 +120,12 @@ function applyAction(state: GameState, action: Action): GameState {
       return layout(state, (h) => swap(h, action.a, action.b));
     case 'remove':
       return layout(state, (h) => remove(h, action.cell));
-    // The target lives on the hive, so it is locked outside tending like the layout.
+    // The target lives on the hive, so it is locked outside tending like the
+    // layout, and while a report is owed, so held diversion reaches its target.
     case 'target':
-      return layout(state, (h) => setTarget(h, action.cell));
+      return targetUnlocked(state) ? layout(state, (h) => setTarget(h, action.cell)) : state;
     case 'clearTarget':
-      return layout(state, clearTarget);
+      return targetUnlocked(state) ? layout(state, clearTarget) : state;
   }
 }
 
@@ -139,8 +144,8 @@ function layout(state: GameState, change: (hive: Hive) => Hive): GameState {
  * Tide/s (`hiveRates` for the mode, cached per layout). A breather runs the
  * hive ×`TUNING.breather` and fixes no Tide; tending produces nothing. Visible
  * flow is trusted: produced and credited (to the session habit's planet too)
- * at once. Hidden flow is provisional: its time, honey and Tide are held for
- * the honesty report. A breather is trusted production but credits no time; a
+ * at once. Hidden flow is provisional: its time, honey, Tide and diversion are
+ * held for the honesty report. A breather is trusted production but credits no time; a
  * running one also releases its Tide (see `breathe`). Zero, negative or
  * non-finite `seconds` change nothing, so credited time can never fall.
  */
@@ -151,6 +156,9 @@ function pass(state: GameState, seconds: number, mode: Mode): GameState {
   const rate = absorbing(state, mode);
   const at = unabsorbed(state);
   if (!at || !gt(rate, 0)) return produce(state, seconds, mode);
+  // Hidden flow is provisional: its diversion is held for the report, never
+  // conquering mid-gap, so the layout holds until the report is answered.
+  if (mode === 'flow' && !state.visible) return hold(produce(state, seconds, mode), at.left, mul(rate, seconds));
   const until = div(at.left, rate).toNumber();
   if (until > seconds) {
     const gained = mul(rate, seconds);
@@ -167,6 +175,13 @@ function pass(state: GameState, seconds: number, mode: Mode): GameState {
   const s = conquered.session;
   const counted = mode === 'flow' ? { ...conquered, session: { ...s, diverted: ZERO, conquered: [...s.conquered, at.key] } } : conquered;
   return pass(counted, seconds - until, mode);
+}
+
+/** Adds `diverted` to the provisional record's held diversion, capped at the target's remaining resistance `left`. */
+function hold(state: GameState, left: Num, diverted: Num): GameState {
+  const s = state.session;
+  const held = min(left, add(s.provisional.diverted, diverted));
+  return { ...state, session: { ...s, provisional: { ...s.provisional, diverted: held } } };
 }
 
 /** Runs the hive's production for `seconds` (> 0, or nothing) in a producing `mode`; absorption is `pass`'s. */
