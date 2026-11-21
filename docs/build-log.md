@@ -2,7 +2,7 @@
 
 ## 01: Foundation
 
-**Built**: the Vite + TS + Vitest + Preact project; `num.ts` over break_eternity.js with `fmt` (ADR-0003); a pure engine (`initialState`, `apply`, `advance(state, seconds, mode)`) with placeholder production rates; trust accounting (visible flow and breathers are trusted, hidden flow is provisional until the honesty report); a clock-owning shell with Begin flow / End flow; a versioned save store with autosave, export and import; the stale-tab guard (#6, built in parallel); and the pace runner (`src/pace/`, `npm run pace -- --hours N`).
+**Built**: the Vite + TS + Vitest + Preact project; `num.ts` over break_eternity.js with `fmt` (ADR-0003); a pure engine (`initialState`, `apply`, `advance(state, seconds, mode)`) with placeholder production rates; trust accounting (visible flow and breathers are trusted, hidden flow is provisional until the honesty report); a clock-owning shell with Begin flow / End flow; a versioned save store with autosave, export and import; and the pace runner (`src/pace/`, `npm run pace -- --hours N`). The stale-tab guard (#6) is being built in parallel and is not covered here.
 
 **Improvised**:
 - The pace runner's breather is a placeholder 10 minutes, so each cycle credits exactly 1 hour (50 min flow + 10 min breather). Spec 03 sets the real breather.
