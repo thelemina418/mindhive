@@ -1,10 +1,13 @@
 import { releaseCapture } from './drag';
 import {
   cellsWithin,
+  hiveRates,
   HIVE_RADIUS,
+  PATHS,
   keyOf,
   PLANET_SYMBOL,
   ring,
+  type ActivePath,
   type CellState,
   type Content,
   type Hex,
@@ -109,6 +112,33 @@ function Cell({ hive, cell, picked, available, onClick, onDragStart, onDrop }: C
   );
 }
 
+/**
+ * An active path: a faint line for each of its links between the linked
+ * planets' glyphs, and its Hebrew letter at the midpoint of the first link.
+ */
+function PathLine({ path }: { path: ActivePath }) {
+  const ends = path.links.map(([a, b]) => [centre(a), centre(b)] as const);
+  const [first] = ends;
+  if (first === undefined) return null;
+  const [[ax, ay], [bx, by]] = first;
+  return (
+    <g class="path" data-path={path.path} aria-label={path.path}>
+      {ends.map(([[x1, y1], [x2, y2]], i) => (
+        <line key={i} x1={x1.toFixed(2)} y1={y1.toFixed(2)} x2={x2.toFixed(2)} y2={y2.toFixed(2)} />
+      ))}
+      <text
+        class="letter"
+        x={((ax + bx) / 2).toFixed(2)}
+        y={((ay + by) / 2).toFixed(2)}
+        text-anchor="middle"
+        dominant-baseline="central"
+      >
+        {PATHS[path.path].letter}
+      </text>
+    </g>
+  );
+}
+
 const EXTENT = SIZE * (1.5 * HIVE_RADIUS + 1);
 const VIEW = `${-EXTENT} ${-EXTENT} ${2 * EXTENT} ${2 * EXTENT}`;
 
@@ -146,6 +176,9 @@ export function HiveMap({ hive, picked, available, onCell, onDragStart, onDrop }
           onDragStart={() => onDragStart(c)}
           onDrop={() => onDrop(c)}
         />
+      ))}
+      {hiveRates({ hive }).paths.map((p) => (
+        <PathLine key={p.path} path={p} />
       ))}
     </svg>
   );

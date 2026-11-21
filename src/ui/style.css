@@ -150,3 +150,20 @@ body {
   border-color: var(--gold);
   box-shadow: inset 0 0 0 2px var(--ground), inset 0 0 0 3px var(--gold);
 }
+
+/* Active paths: a faint gold line between linked glyphs, the Hebrew letter at its midpoint. */
+.path {
+  pointer-events: none;
+}
+
+.path line {
+  stroke: var(--gold);
+  stroke-width: 0.4;
+  opacity: 0.35;
+}
+
+.path .letter {
+  fill: var(--gold);
+  font-size: 3.6px;
+  opacity: 0.7;
+}

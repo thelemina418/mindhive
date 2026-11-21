@@ -230,6 +230,32 @@ describe('App', () => {
     });
   });
 
+  describe('active paths', () => {
+    const at = (s: GameState) => render(<App state={signal(s)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} />);
+    const A = { q: 1, r: 0 };
+    const B = { q: 2, r: 0 };
+    const withSolAndLuna = () =>
+      [{ type: 'place', variety: 'Sol', cell: A, at: 0 }, { type: 'place', variety: 'Luna', cell: B, at: 0 }].reduce(
+        (s, a) => apply(s, a as Action),
+        initialState(),
+      );
+
+    it('draws the Samekh line between ☉ and ☽ with its letter at the midpoint while Samekh is active', () => {
+      const html = at(withSolAndLuna());
+      const path = html.match(/<g[^>]*data-path="Samekh"[\s\S]*?<\/g>/)![0];
+      // A at (15, 8.66) and B at (30, 17.32), in SVG units.
+      expect(path).toMatch(/<line[^>]*x1="15(\.00)?"[^>]*y1="8\.66"[^>]*x2="30(\.00)?"[^>]*y2="17\.32"/);
+      expect(path).toMatch(/<text[^>]*x="22\.50"[^>]*y="12\.99"[^>]*>ס<\/text>/);
+    });
+
+    it('draws no Samekh line or letter without both a ☉ and a ☽ in one component', () => {
+      const s = withSolAndLuna();
+      const html = at(apply(s, { type: 'remove', cell: B, at: 0 }));
+      expect(html).not.toContain('data-path');
+      expect(html).not.toContain('ס');
+    });
+  });
+
   describe('drag to place', () => {
     /** A render of the App with shared picked and drag signals, its dispatches collected. */
     const ui = (state: GameState, drag: Signal<Picked | null>, sent: Action[] = [], picked = signal<Picked | null>(null)) => {

@@ -77,3 +77,15 @@ The flag is expected: chunk 01 has no progression to reach.
 - `Element` is `'Fire' | 'Water' | 'Air' | 'Earth'` (Spirit later), exported from `catalogue.ts`. Hermes and Aphrodite still pass qi through untinted until #17.
 - **Save v4**: `Away` gained `tide`, so `session.provisional` and a non-null `honesty` from a v3 save get zero Tide. The opening `tide` store already round-tripped in v3.
 - The foundation's "1×, 2×, 0×" advance test moved from the Luna puzzle to Sol on A, since Luna now changes the flow rate.
+
+**Built (#13, paths and the Samekh line)**: the six Nigredo paths are data in `PATHS` (`src/engine/catalogue.ts`): planets, Hebrew letter, trump, one-sentence effect and base number, the numbers in `TUNING.paths` and the strength coefficient in `TUNING.pathLinks`. `src/engine/paths.ts` finds the connected components of occupied cells and the active paths. `hiveRates` returns `paths` (each `{ path, strength, links }`, in `PATHS` order). Ayin and Nun act on the rates; Samekh, Resh, Tzaddi and Peh are listed but change nothing until spec 03 or 04. `HiveMap` draws each active path as a faint gold line between its linked glyphs with its letter at the midpoint.
+
+**Improvised**:
+- **Components are joined by any occupied cell, glyph or sigil**, and never through the Heart. `components(hive)` is the seam #17's Conduit needs: a sigil already joins a component, so it needs no path change.
+- **When several components activate a path, the one with the most links sets its strength** and supplies its `links`. Links are not summed across components, since the spec counts pairs "in that component".
+- **Path effects are hive-wide.** The effect sentences name no scope, so Ayin boosts every Sol and Nun decays every stranded source, not only those in the path's component.
+- **Effects scale as base × strength.** Ayin makes Sol emit 1 × (1 + 0.5 × strength) qi/s, before its own Sulphur. Nun sends 0.2 × strength of a stranded source's raw emission (after Ayin, before its own principle) into a route. How Samekh's ×1.5 scales is left to spec 03.
+- **Nun's "nearest route"** is the route cell, the Heart included, with the least hex distance from the stranded source. Ties go to the cell met first walking the routes in order, each from source to Heart. The decayed qi enters at that cell and flows on to the Heart through every glyph from there, its own included: Sulphur multiplies it, Luna tints it and fixes its share in flow. With no route anywhere it is lost. Route geometry is unchanged: a stranded source keeps `cells: null`, and no dots show the decay.
+- `strength` is a plain `number`, not a `Num`: it is a multiplier of order 1, never a stored amount.
+- The renderer draws one line per link and the letter once, at the midpoint of the first link (links are listed A glyph by B glyph, in content order). `HiveMap` reads the paths from `hiveRates({ hive })`, which is cached per hive, so it needs no new prop. Path lines take no pointer events, so they never block a click or a drop.
+- Base numbers for the later paths: Resh 0.2 (breather +20%), Tzaddi 10 (diversion points), Peh 1 (the share of a qliphah's drain that is ignored).
