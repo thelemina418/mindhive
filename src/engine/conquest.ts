@@ -2,7 +2,7 @@
  * Conquest (04-conquest.md, Targeting and diversion): the target absorbing
  * diverted qi, and the cell it leaves behind once its resistance is met. Pure.
  */
-import { mul, ZERO, type Num } from './num';
+import { add, gt, gte, mul, ZERO, type Num } from './num';
 import { keyOf, type CellKey, type Hex } from './hive';
 import { TUNING } from './catalogue';
 import { hiveRates } from './routing';
@@ -10,12 +10,12 @@ import type { GameState, Mode } from './state';
 
 /**
  * The qi/s the target absorbs while the hive runs in `mode`: its diversion in
- * visible flow, ×`TUNING.breather` in a breather; nothing in tending, in
- * hidden flow (provisional time builds no layout) or with no target.
+ * flow (in hidden flow `pass` holds it for the report instead), ×`TUNING.breather`
+ * in a breather; nothing in tending or with no target.
  */
 export function absorbing(state: GameState, mode: Mode): Num {
   const { target } = state.hive;
-  if (!target || mode === 'tending' || (mode === 'flow' && !state.visible)) return ZERO;
+  if (!target || mode === 'tending') return ZERO;
   const diverted = hiveRates(state, mode).diversion[keyOf(target)] ?? ZERO;
   return mode === 'breather' ? mul(diverted, TUNING.breather) : diverted;
 }
@@ -35,6 +35,17 @@ export function unabsorbed(state: GameState): { key: CellKey; left: Num } | null
   if (!target || cell?.kind !== 'sealed') return null;
   const key = keyOf(target);
   return { key, left: cell.resistance.sub(state.absorbed[key] ?? ZERO) };
+}
+
+/**
+ * Adds `qi` to the target's absorbed qi, conquering it when that meets its
+ * resistance (none carries over). Unchanged with no sealed target.
+ */
+export function absorb(state: GameState, qi: Num): GameState {
+  const at = unabsorbed(state);
+  if (!at || !gt(qi, 0)) return state;
+  if (gte(qi, at.left)) return conquer(state);
+  return { ...state, absorbed: { ...state.absorbed, [at.key]: add(state.absorbed[at.key] ?? ZERO, qi) } };
 }
 
 /**

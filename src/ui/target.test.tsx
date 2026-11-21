@@ -115,6 +115,14 @@ describe('targeting from the Inspector', () => {
     const flowing = startFlow(run(initialState(), target(BESIDE_A)), 0);
     expect(ui(flowing, BESIDE_A).button('Clear target')).toBeUndefined();
   });
+
+  it('offers neither control while an honesty report is owed', () => {
+    const hidden = apply(startFlow(run(puzzle(), target(BESIDE_A)), 0), { type: 'hide', at: 0 });
+    const owed = apply(advance(hidden, 60, 'flow'), { type: 'endFlow', at: 60_000 });
+    expect(owed.honesty).not.toBeNull();
+    expect(ui(owed, BESIDE_A).button('Clear target')).toBeUndefined();
+    expect(ui(owed, { q: -1, r: 0 }).button('Target')).toBeUndefined();
+  });
 });
 
 describe('the target on the hive', () => {

@@ -168,9 +168,15 @@ export interface Away {
    * planet is in `awaySeconds` only.
    */
   readonly planets: Readonly<Partial<Record<Planet, number>>>;
+  /**
+   * Qi diverted into the target in hidden flow, held for the report: Working
+   * adds it to `absorbed` (and may conquer), Not working drops it. Never more
+   * than the target's remaining resistance.
+   */
+  readonly diverted: Num;
 }
 
-export const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO, tide: ZERO, planets: {} };
+export const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO, tide: ZERO, planets: {}, diverted: ZERO };
 
 /**
  * What the player is doing now, and since when (wall-clock ms). A flow session

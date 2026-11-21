@@ -47,7 +47,7 @@ The share of the qi leaving a glyph that the qliphoth beside it take: 5% for eac
 _Avoid_: Leak, loss, damage, tax
 
 **Target**:
-The one qliphah, bordering the hive, that the player has chosen to conquer. Every glyph bordering it diverts qi into it during flow and breathers. It is chosen and cleared only in tending.
+The one qliphah, bordering the hive, that the player has chosen to conquer. Every glyph bordering it diverts qi into it during flow and breathers. It is chosen and cleared only in tending, and not while an honesty report is owed.
 _Avoid_: Focus, aim, selection, enemy
 
 **Element-locked**:
@@ -104,7 +104,7 @@ Qi fixed by ☽ glyphs during flow and released during the next breather.
 _Avoid_: Reserve, bank, storage
 
 **Diversion**:
-The share of passing qi that a glyph bordering the targeted qliphah sends into its resistance, rather than on toward the Heart.
+The share of passing qi that a glyph bordering the targeted qliphah sends into its resistance, rather than on toward the Heart. In hidden flow it is held with the provisional time: answering Working applies it, Not working drops it.
 _Avoid_: Attack, damage, siphon
 
 **Resistance**:
