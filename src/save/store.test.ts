@@ -316,13 +316,33 @@ describe('save store', () => {
     expect(loaded).toEqual(played);
   });
 
+  it('loads a version-7 save with no breather running', () => {
+    const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(played));
+    delete blob.state.breather;
+    const loaded = createSaveStore(fakeStorage({ [KEY]: JSON.stringify({ ...blob, version: 7 }) })).load();
+    expect(loaded).toEqual(played);
+  });
+
+  it('round-trips a running breather and a breather result in the history', () => {
+    const breathing: GameState = {
+      ...played,
+      session: { ...initialState().session, mode: 'breather', since: 5_000 },
+      breather: { length: 720, elapsed: 300, tide: D(1800), released: D(750), made: D('3e300') },
+      history: [{ at: 4_000, seconds: 600, honey: D(5100), released: D(1800) }],
+      report: { at: 4_000, seconds: 600, honey: D(5100), released: D(1800) },
+    };
+    const storage = fakeStorage();
+    createSaveStore(storage).save(breathing);
+    expect(createSaveStore(storage).load()).toEqual(breathing);
+  });
+
   it('writes one versioned blob: version, revision, savedAt, state', () => {
     const storage = fakeStorage();
     const store = createSaveStore(storage, { now: () => 42 });
     store.save(played);
     store.save(played);
     const blob = JSON.parse(storage.data.get(KEY)!);
-    expect(blob).toMatchObject({ version: 7, revision: 2, savedAt: 42 });
+    expect(blob).toMatchObject({ version: 8, revision: 2, savedAt: 42 });
     expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
   });
 

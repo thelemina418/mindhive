@@ -234,12 +234,13 @@ describe('trust accounting', () => {
     expect(eq(s.honey, 140)).toBe(true);
   });
 
-  it('credits breather time as it elapses, even with the tab hidden, and owes no report', () => {
-    let s = apply(initialState(), { type: 'hide', at: 0 });
+  it('credits no breather time, even with the tab hidden, and owes no report', () => {
+    let s = apply(hived(), { type: 'hide', at: 0 });
     s = advance(s, 120, 'breather');
-    expect(s.credited).toBe(120);
+    expect(s.credited).toBe(0);
+    expect(fmt(s.honey)).toBe('480');
     s = advance(s, 180, 'breather');
-    expect(s.credited).toBe(300);
+    expect(s.credited).toBe(0);
     expect(s.honesty).toBeNull();
     expect(s.session.provisional.awaySeconds).toBe(0);
   });
@@ -287,6 +288,8 @@ describe('trust accounting', () => {
             { type: 'hide', at },
             { type: 'show', at },
             { type: 'answerHonesty', working: rnd() < 0.5, at },
+            { type: 'takeBreather', at },
+            { type: 'endBreather', at },
           ];
           s = apply(s, actions[Math.floor(rnd() * actions.length)]!);
         }
