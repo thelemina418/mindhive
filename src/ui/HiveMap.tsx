@@ -9,6 +9,7 @@ import {
   type Content,
   type Hex,
   type Hive,
+  type Route,
 } from '../engine/engine';
 
 /** Centre-to-corner size of one hex, in SVG units. */
@@ -109,13 +110,53 @@ function Cell({ hive, cell, picked, available, onClick, onDragStart, onDrop }: C
   );
 }
 
+/** Seconds a dot takes to cross one cell. Cosmetic: nothing reads it back. */
+const STEP_SECONDS = 0.9;
+
+/**
+ * Qi in motion: along each route, one dot per step, travelling from a cell
+ * to the next toward the Heart, coloured by the tint of the qi leaving that
+ * cell (raw qi pale gold). The only hue on screen. Stranded routes have none.
+ */
+function Dots({ routes }: { routes: readonly Route[] }) {
+  return (
+    <g class="flow" aria-hidden="true">
+      {routes.flatMap(({ source, cells, tints }) =>
+        !cells || !tints
+          ? []
+          : cells.slice(0, -1).map((from, i) => {
+              const [x1, y1] = centre(from);
+              const [x2, y2] = centre(cells[i + 1]!);
+              const tint = tints[i];
+              return (
+                <circle
+                  key={`${keyOf(source)}:${i}`}
+                  class={`qi ${tint ? tint.toLowerCase() : 'raw'}`}
+                  data-source={keyOf(source)}
+                  data-tint={tint ?? 'raw'}
+                  r={SIZE * 0.12}
+                >
+                  <animateMotion
+                    from={`${x1.toFixed(2)},${y1.toFixed(2)}`}
+                    to={`${x2.toFixed(2)},${y2.toFixed(2)}`}
+                    dur={`${STEP_SECONDS}s`}
+                    repeatCount="indefinite"
+                  />
+                </circle>
+              );
+            }),
+      )}
+    </g>
+  );
+}
+
 const EXTENT = SIZE * (1.5 * HIVE_RADIUS + 1);
 const VIEW = `${-EXTENT} ${-EXTENT} ${2 * EXTENT} ${2 * EXTENT}`;
 
 /**
  * The hive as flat-top hexes: honey-gold strokes on near-black, qliphoth in
  * broken, dim, inverted strokes, and every cell beyond the arc's max radius
- * as unmapped darkness. Hue is reserved for qi, so nothing here carries one.
+ * as unmapped darkness. Hue is reserved for qi in motion, the route dots.
  * A picked-up glyph is drawn inset, and the cells it can go to outlined clearly.
  */
 export interface HiveMapProps {
@@ -129,9 +170,11 @@ export interface HiveMapProps {
   onDragStart: (cell: Hex) => void;
   /** A drag was released over `cell`. */
   onDrop: (cell: Hex) => void;
+  /** The routes qi is flowing along, drawn as moving dots; empty in tending. */
+  routes: readonly Route[];
 }
 
-export function HiveMap({ hive, picked, available, onCell, onDragStart, onDrop }: HiveMapProps) {
+export function HiveMap({ hive, picked, available, onCell, onDragStart, onDrop, routes }: HiveMapProps) {
   const pickedKey = picked && keyOf(picked);
   return (
     <svg class="hive-map" viewBox={VIEW} role="img" aria-label="Hive">
@@ -147,6 +190,7 @@ export function HiveMap({ hive, picked, available, onCell, onDragStart, onDrop }
           onDrop={() => onDrop(c)}
         />
       ))}
+      <Dots routes={routes} />
     </svg>
   );
 }

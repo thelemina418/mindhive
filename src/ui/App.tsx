@@ -1,6 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt } from '../engine/num';
-import { CATALOGUE, isFree, keyOf, remaining, type Action, type GameState, type Hex, type Variety } from '../engine/engine';
+import { CATALOGUE, hiveRates, isFree, keyOf, remaining, type Action, type GameState, type Hex, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 
@@ -91,6 +91,7 @@ export function App({ state, dispatch, now, picked, drag }: AppProps) {
         onCell={onCell}
         onDragStart={(cell) => onDragStart({ from: 'cell', cell })}
         onDrop={onDrop}
+        routes={s.session.mode === 'tending' ? [] : hiveRates(s, s.session.mode).routes}
       />
       <AllowanceReadout
         hive={s.hive}

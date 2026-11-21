@@ -77,3 +77,12 @@ The flag is expected: chunk 01 has no progression to reach.
 - `Element` is `'Fire' | 'Water' | 'Air' | 'Earth'` (Spirit later), exported from `catalogue.ts`. Hermes and Aphrodite still pass qi through untinted until #17.
 - **Save v4**: `Away` gained `tide`, so `session.provisional` and a non-null `honesty` from a v3 save get zero Tide. The opening `tide` store already round-tripped in v3.
 - The foundation's "1×, 2×, 0×" advance test moved from the Luna puzzle to Sol on A, since Luna now changes the flow rate.
+
+**Built (#15, route dots)**: in flow and in a breather, `HiveMap` draws qi dots along every route `hiveRates` computed for that mode, each crossing one step toward the Heart on a loop. A dot is coloured by its tint: raw qi pale gold, Water the Water colour. There are no dots in tending, and none for a stranded source.
+
+**Improvised**:
+- **One dot per step of a route**, from a cell to the next, coloured by `tints[i]` (the tint of the qi leaving that cell). Sol on B → Luna on A shows a pale-gold dot from B to A and a Water dot from A to the Heart, so the colour changes where Luna acts.
+- **The motion is SMIL `<animateMotion>`** (`from`/`to` points, 0.9 s per step, repeating), so no script or timer drives it and nothing reads it back. Preact's types have no `path` on `animateMotion`, hence `from`/`to`. The dots sit in an `aria-hidden` group drawn above the cells.
+- `HiveMap` takes `routes`; `App` passes `hiveRates(s, mode).routes` in flow and breather and `[]` in tending.
+- **Colours**: `--qi` (#f1e3b4, pale gold, lighter than the line-art gold) and `--water` (#4f8fd6) are tokens on `:root`; `docs/design/` names each element's colour but gives no values, so these are placeholders. Only Water has a rule (`.qi.water`), as Water is the only tint so far; a new element needs a token and a `.qi.<element>` rule. A test checks that literal colours appear only on `:root` and that `--qi` and the element tokens are used only by `.qi` rules.
+- Dots ignore `prefers-reduced-motion` for now: SMIL animations are not governed by CSS.
