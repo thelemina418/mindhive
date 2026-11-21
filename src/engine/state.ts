@@ -219,4 +219,6 @@ export type Action =
   | { readonly type: 'place'; readonly variety: Variety; readonly cell: Hex; readonly at: number }
   | { readonly type: 'move'; readonly from: Hex; readonly to: Hex; readonly at: number }
   | { readonly type: 'swap'; readonly a: Hex; readonly b: Hex; readonly at: number }
-  | { readonly type: 'remove'; readonly cell: Hex; readonly at: number };
+  | { readonly type: 'remove'; readonly cell: Hex; readonly at: number }
+  | { readonly type: 'target'; readonly cell: Hex; readonly at: number }
+  | { readonly type: 'clearTarget'; readonly at: number };

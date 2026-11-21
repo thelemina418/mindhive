@@ -110,5 +110,5 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
             ? { kind: 'sealed', sanctum: sanctums.get(k) ?? null, resistance: resistance(n, swarmCount), lock: locks.get(k) ?? null }
             : { kind: 'unmapped' };
   }
-  return { cells, contents: {}, maxRadius: radius, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} } };
+  return { cells, contents: {}, maxRadius: radius, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} }, target: null };
 }

@@ -1,8 +1,9 @@
 import { add, mul, ZERO } from './num';
-import type { Hive, Planet } from './hive';
+import type { Hex, Hive, Planet } from './hive';
 import { FIRST_SEED, generateHive } from './generate';
 import { move, place, remaining, remove, swap } from './placement';
 import { hiveRates } from './routing';
+import { clearTarget, isTargetable, setTarget } from './target';
 import { allowedPlanets } from './levels';
 import { markSeen, openingGrimoire, reveal } from './grimoire';
 import { createHabit, reattune, setIntention } from './habits';
@@ -30,6 +31,10 @@ export { breatherLength } from './breather';
  * The flow screen's `Ready to tend · N`: what the next tending could do. For
  * now the unplaced glyph allowance; affordable zodiac levels join it in spec 05.
  */
+/** Whether the player may target `cell` now: in tending, a qliphah within the arc's radius bordering the hive. */
+export const canTarget = (state: Pick<GameState, 'hive' | 'session'>, cell: Hex): boolean =>
+  state.session.mode === 'tending' && isTargetable(state.hive, cell);
+
 export function readyToTend(state: GameState): number {
   return allowedPlanets(state).reduce((n, planet) => n + Math.max(0, remaining(state, planet)), 0);
 }
@@ -108,6 +113,11 @@ function applyAction(state: GameState, action: Action): GameState {
       return layout(state, (h) => swap(h, action.a, action.b));
     case 'remove':
       return layout(state, (h) => remove(h, action.cell));
+    // The target lives on the hive, so it is locked outside tending like the layout.
+    case 'target':
+      return layout(state, (h) => setTarget(h, action.cell));
+    case 'clearTarget':
+      return layout(state, clearTarget);
   }
 }
 
