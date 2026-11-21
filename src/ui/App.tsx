@@ -29,6 +29,14 @@ export function App({ state, dispatch, now, picked, drag, inspected }: AppProps)
   // A glyph being dragged is shown as picked up, with the cells it can go to.
   const shown = tending ? (drag.value ?? held) : null;
 
+  /** Sends `place` for a glyph from the allowance, or `move` for one from a cell, stamped with the time. */
+  const placeOrMove = (glyph: Picked, cell: Hex) =>
+    dispatch(
+      glyph.from === 'allowance'
+        ? { type: 'place', variety: glyph.variety, cell, at: now() }
+        : { type: 'move', from: glyph.cell, to: cell, at: now() },
+    );
+
   const onCell = (cell: Hex) => {
     // Any click on a cell inspects it, in every mode; picking and placing follow.
     inspected.value = cell;
@@ -40,11 +48,7 @@ export function App({ state, dispatch, now, picked, drag, inspected }: AppProps)
       return;
     }
     if (held && isFree(s.hive, cell)) {
-      dispatch(
-        held.from === 'allowance'
-          ? { type: 'place', variety: held.variety, cell, at: now() }
-          : { type: 'move', from: held.cell, to: cell, at: now() },
-      );
+      placeOrMove(held, cell);
     }
     picked.value = null;
   };
@@ -73,11 +77,7 @@ export function App({ state, dispatch, now, picked, drag, inspected }: AppProps)
   const onDrop = (cell: Hex) => {
     const source = tending ? drag.value : null;
     if (!source || !isFree(s.hive, cell)) return;
-    dispatch(
-      source.from === 'allowance'
-        ? { type: 'place', variety: source.variety, cell, at: now() }
-        : { type: 'move', from: source.cell, to: cell, at: now() },
-    );
+    placeOrMove(source, cell);
     picked.value = null;
     inspected.value = cell;
   };
