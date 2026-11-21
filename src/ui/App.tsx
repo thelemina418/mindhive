@@ -1,6 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt } from '../engine/num';
-import { CATALOGUE, hiveRates, isFree, keyOf, remaining, type Action, type GameState, type Hex, type Variety } from '../engine/engine';
+import { CATALOGUE, goal, hiveRates, isFree, keyOf, remaining, type Action, type GameState, type Hex, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector } from './Inspector';
@@ -116,6 +116,7 @@ export function App({ state, dispatch, now, picked, drag, inspected }: AppProps)
   return (
     <main class="hive" onPointerUp={endDrag} onPointerCancel={endDrag}>
       <p class="readout">Honey · {fmt(s.honey)}</p>
+      {tending && <p class="goal">{goal(s)}</p>}
       <HiveMap
         hive={s.hive}
         picked={shown?.from === 'cell' ? shown.cell : null}
