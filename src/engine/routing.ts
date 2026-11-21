@@ -69,6 +69,16 @@ const bordersTarget = (hive: Hive, cell: Hex): boolean =>
   !!hive.target && neighbours(cell).some((n) => keyOf(n) === keyOf(hive.target!));
 
 /**
+ * Whether the target takes qi of `tint` as it leaves a bordering glyph: an
+ * element-locked target only its own element, an ordinary one any tint, raw included.
+ */
+function accepts(hive: Hive, tint: Element | null): boolean {
+  const at = hive.target && hive.cells[keyOf(hive.target)];
+  const lock = at?.kind === 'sealed' ? at.lock : null;
+  return lock === null || tint === lock;
+}
+
+/**
  * The shortest chain of occupied cells from `source` to the Heart, ties going
  * to the earlier direction in E, NE, NW, W, SW, SE order, so the route found
  * among equals is always the same one. Null when there is none. The `avoid`
@@ -96,8 +106,8 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
 
 /**
  * Walks a route from source to Heart, each glyph applying its principle once,
- * then its tint, then losing its drain, then, beside the target, diverting
- * its share of what is left. `passing` is told, for each occupied cell, the
+ * then its tint, then losing its drain, then, beside a target that accepts
+ * its tint, diverting its share of what is left. `passing` is told, for each occupied cell, the
  * qi/s entering it, the Tide/s its glyph fixes, its drain and the qi/s it diverts.
  */
 function flowAlong(
@@ -121,7 +131,7 @@ function flowAlong(
       if (info.tint) qi = { ...qi, tint: info.tint };
       drain = drainAt(hive, c);
       if (drain > 0) qi = { ...qi, rate: mul(qi.rate, 1 - drain) };
-      if (bordersTarget(hive, c)) {
+      if (bordersTarget(hive, c) && accepts(hive, qi.tint)) {
         diverted = mul(qi.rate, TUNING.diversion);
         qi = { ...qi, rate: sub(qi.rate, diverted) };
       }

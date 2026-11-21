@@ -308,6 +308,15 @@ Both flags are expected until conquest (spec 04) and the zodiac (spec 05) add mi
 - **Breathers outside a running one** (pace runs, previews) absorb at the same ×2.
 - Seams tested: `advance`/`advanceTo` and `apply` (absorbing, conquering, step-splitting, breather, tending, paused, hidden, switching target), `hiveRates` after conquest, `goal`, `disclosure`, `absorbedShare`, the save store (round-trip and v12 migration), `inspect`, the `App` render (Conquest bar, map bar) and the copy collector.
 
+### #39 Element-locked targets
+
+**Built**: in the router's walk, a glyph bordering the target diverts only when the target accepts the tint of the qi leaving it (after its principle, tint and drain): an element-locked target its own element, an ordinary one any tint, raw included. A glyph whose qi doesn't match diverts nothing and passes all of it on, so `diversion`, `forgone` and `CellFlow.diverted` all read 0 from it with no further change.
+
+**Improvised**:
+- **The tint checked is the one leaving the glyph**, so a Luna's own qi is Water and a Sol's is raw whatever it carried in; along one route a raw Sol beside a Water lock diverts nothing while the Luna after it does.
+- **A zero diversion reads `0`**, not `0.00`: `Diverting 0 qi/s · −0 honey/s` on a locked target nothing matches, and `Drain 20% · Diverting 0 qi/s` on the glyph beside it. The lines stay, so the player sees the lock is why.
+- Seams tested: `hiveRates` (matching, raw, wrong tint, mixed route, ordinary target) and `inspect` on the locked target and its glyph.
+
 ### #37 Target a qliphah and divert qi
 
 **Built**: `target { cell }` and `clearTarget`, tending-only, each a no-op when illegal; a new target replaces the old. The target is `Hive.target` (a `Hex` or null), so the per-hive rates cache turns over with it. In the router's walk, a glyph bordering the target diverts `TUNING.diversion` (0.25) of the qi leaving it, after its drain; Tide is fixed before either. `HiveRates.diversion` holds the target's total, `HiveRates.forgone` is the same layout's honey/s without the target minus with it, and `CellFlow.diverted` each glyph's share. **Target** is in `GLOSSARY.md`, and the Conquest Grimoire entry appears with the first target.

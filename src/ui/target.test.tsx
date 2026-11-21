@@ -58,6 +58,31 @@ describe('the Inspector on a target', () => {
   });
 });
 
+describe('the Inspector on an element-locked target', () => {
+  /** Sol on A alone, its raw qi beside BESIDE_A, now locked to Water and targeted. */
+  const waterLocked = (): GameState => {
+    const s = run(initialState(), place('Sol', A));
+    const at = s.hive.cells['1,-1'];
+    if (at?.kind !== 'sealed') throw new Error('(1,-1) is not sealed');
+    const locked: GameState = { ...s, hive: { ...s.hive, cells: { ...s.hive.cells, '1,-1': { ...at, lock: 'Water' } } } };
+    return apply(locked, target(BESIDE_A));
+  };
+
+  it('shows what it accepts and a zero Diverting line when no bordering qi matches', () => {
+    expect(readout(BESIDE_A, waterLocked())).toEqual([
+      'Qliphah · sealed',
+      'Conquering it adds the cell to the hive',
+      'Resistance 1\u2009000 · 0%',
+      'Accepts 🜄 only',
+      'Diverting 0 qi/s · −0 honey/s',
+    ]);
+  });
+
+  it('shows the raw-qi glyph beside it diverting nothing', () => {
+    expect(readout(A, waterLocked()).at(-1)).toBe('Drain 20% · Diverting 0 qi/s');
+  });
+});
+
 describe('targeting from the Inspector', () => {
   const ui = (state: GameState, cell: Hex, sent: Action[] = []) => {
     const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected: signal(cell), begin: signal(null) });

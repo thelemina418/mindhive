@@ -44,8 +44,9 @@ function names(cells: readonly Hex[], state: GameState): string {
 /**
  * A diversion rate: hundredths below 1 qi/s, where tenths would hide the cost
  * (0.25, not 0.2), else as every rate is shown. Floored, like `fmtRate`.
+ * Nothing at all is `0`, as beside a locked target no qi there matches.
  */
-const divertRate = (d: Num): string => (d.lt(1) ? (Math.floor(d.toNumber() * 100 + 1e-6) / 100).toFixed(2) : fmtRate(d));
+const divertRate = (d: Num): string => (d.lte(0) ? '0' : d.lt(1) ? (Math.floor(d.toNumber() * 100 + 1e-6) / 100).toFixed(2) : fmtRate(d));
 
 /** Whether `cell` borders the hive's target. */
 function bordersTarget(cell: Hex, state: GameState): boolean {
