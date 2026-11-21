@@ -1,0 +1,81 @@
+# Progression map
+
+The macro shape of the game. The numbers are targets for the pace runner, not formulas.
+
+## Pacing law
+
+Cost always grows faster than production. When growth slows, the game opens a new unlock rather than flattening the curve. Each arc adds a new kind of play and automates one that the player has mastered.
+
+## Two bottlenecks
+
+- **Real hours buy options.** Planet level (from credited flow time on attuned habits) grants allowance and varieties. Honey cannot speed it up.
+- **Honey buys strength.** Zodiac signs and later decks raise output.
+- **Qi pays for conquest.** Conquest is fed by diverting qi, which means honey forgone, never by spending honey.
+- **Royal jelly buys permanence.** The Queen row holds permanent strength, sigil allowance and starting kits.
+- **Arcs grant automation.** Automation is never bought.
+
+## Horizon
+
+Assumes about 1.5–2 credited hours per day.
+
+| Arc | Credited hours (cumulative) | Max hive radius | Cells |
+|---|---|---|---|
+| Start | 0 | Heart + 2 open | 3 |
+| Nigredo | 0–15h | 2 | 19 |
+| Albedo | 15–60h | 3 | 37 |
+| Citrinitas | 60–140h | 4 | 61 |
+| Rubedo | 140–250h | 5 | 91 |
+| Post-game | 250h+ | 5 | 91 |
+
+Rings beyond the current arc are visible as dark, unmapped territory.
+
+## Arcs
+
+| Arc | New play | Automated | Gate |
+|---|---|---|---|
+| Nigredo | Routing qi to the Heart, first conquests, ☿ and ♀ sanctums, zodiac | none | First swarm (worthwhile at about 8–10h) |
+| Albedo | Paths become the main puzzle, ♂ and ♃ sanctums, deeper ☽ breathers, royal-jelly upgrades | Conquest targeting | Unseal ♄ |
+| Citrinitas | ♄ crystallisation, Spirit qi, more sigils, second upgrade deck (decans) | Zodiac auto-buy | Cross the Abyss (the hardest wall; a large burst of unlocks waits on the far side) |
+| Rubedo | Kether/Spirit routing at the Heart, the Philosopher's Stone | Swarm (auto-swarm at a threshold) | Complete the Stone, then endless post-game |
+
+## Planets
+
+| Planet | Native element | Native principle | Role on the hive |
+|---|---|---|---|
+| ☉ Sun | raw (all four) | Sulphur | Source: radiates fresh qi |
+| ☽ Moon | 🜄 Water | Salt | Reservoir: fixes Tide during flow, releases it in breathers |
+| ☿ Mercury | 🜁 Air | Mercury | Conductor: carries qi and extends path reach |
+| ♀ Venus | 🜄 Water / 🜃 Earth | Mercury | Attractor: pulls qi in, joins chains, harmonises elements |
+| ♂ Mars | 🜂 Fire | Sulphur | Ignition and conquest: burns qi into force against qliphoth |
+| ♃ Jupiter | 🜁 Air / 🜂 Fire | Sulphur | Expansion: multiplies everything in a surrounding ring |
+| ♄ Saturn | 🜃 Earth | Salt | Limit and crystallisation: fixes qi into lasting multipliers, works by restriction |
+
+Varieties can depart from their planet's native element and principle.
+
+Unlock order, ascending the Tree: ☉ ☽ (start) → ☿ → ♀ → ♂ → ♃ → ♄ → (Supernals/Spirit).
+
+- Each locked planet waits in a visible sanctum. Conquering it unseals the planet permanently, and later swarms start with that sanctum open.
+- Planet level thresholds grow roughly quadratically, e.g. 0.5, 1.5, 3, 5, 8, 12, 17h on that planet.
+- Each level grants +1 allowance of that planet. Milestone levels (3, 7, 12…) grant a new variety instead.
+
+## Swarm
+
+| | |
+|---|---|
+| Resets | Honey, placement, conquests (except sanctums), zodiac purchases |
+| Keeps | Planet levels, attunements, lifetime flow time, unsealed planets, royal jelly |
+| Royal jelly | Bounded by geometric milestones reached (conquests and sanctums), not only by raw honey, so that swarm timing stays predictable |
+| New hive | A seeded, fresh qliphoth layout, with resistance scaled by swarm count |
+| Cadence | First swarm at about 8–10h; later swarms every 4–8h during Albedo, lengthening in later arcs |
+
+## Qliphoth
+
+- Each hive's layout is generated from a seed. Sanctums sit in fixed rings: ☿ and ♀ in ring 2, ♂ and ♃ in ring 3, ♄ in ring 4, Supernals in ring 5. Their positions within each ring vary per swarm.
+- Resistance grows super-exponentially by ring, `base × 10^(ring²)`, and is scaled by swarm count.
+- Some qliphoth accept only qi of one tint.
+
+## Stone and post-game
+
+- The Philosopher's Stone is a multi-swarm Rubedo project. Spirit qi routed into the Heart fills it through four colour stages.
+- Completing it ends the designed game with a quiet finale. **Multiplicatio**, the endless post-game, follows: the Stone multiplies itself and numbers pass e308.
+- These are a framework; the builder improvises within it.

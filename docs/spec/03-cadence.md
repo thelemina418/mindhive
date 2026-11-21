@@ -1,0 +1,96 @@
+# 03: Cadence
+
+## Habits
+
+- A habit is a name plus one attuned planet, and nothing else.
+- Only unsealed planets can be chosen.
+- Re-attuning a habit is allowed. Planet level already earned stays with the old planet.
+- Habits can be created inline in the Begin flow dialog:
+
+```
+Begin flow
+Habit   [ Writing · ☉ ▾ ]   + New habit
+Length  [25] [50] [90] [custom]
+                                   [Begin]
+```
+
+## Flow session
+
+- Lengths are 25, 50 or 90 minutes, or a custom 10–180. Pause is allowed, and paused time is not credited.
+- Credited minutes go to the habit's planet's level. Thresholds are 0.5, 1.5, 3, 5, 8, 12, 17h, continuing roughly quadratically.
+- Each level grants +1 allowance of that planet. Levels 3, 7 and 12 grant a variety instead. (Nigredo has one variety per planet, so in Nigredo levels 3, 7 and 12 grant +1 allowance and a Grimoire entry for the variety to come.)
+- The flow screen shows only these:
+
+```
+                      ⬡ hive (qi moving toward the Heart)
+
+Honey  48 210        ☉ Sun · Lv 2 ▕██████░░░▏ 1.1h / 1.5h
+Conquest  ▕████░░░░░░▏ 61%          Ready to tend · 3
+                         31:04   [Pause] [End]
+```
+
+  - `Ready to tend · N` counts affordable zodiac levels plus unplaced allowance.
+  - The flow screen has no other controls and never prompts the player.
+
+## End of session
+
+1. Honesty report, only if provisional time is owed.
+2. Summary, with no paragraphs. Example: `+48 210 honey · ☉ +50 min · Conquest +38%`.
+3. If at least 10 credited minutes: `Breather banked · 10 min`.
+4. → Tending.
+
+## Breather
+
+- Length is credited ÷ 5, from a 5-minute minimum to a 15-minute maximum, plus Resh. At most one is banked, and a newer one replaces it.
+- Tending shows `Take breather · 10 min` while one is banked.
+- Taking it shows a calm screen: `Step away. The hive is working. 9:41`. The hive runs ×2 and Luna releases its Tide, with Samekh's multiplier if active.
+- The breather ends by itself. The next time the app is opened, it shows `Breather complete · +31 400 honey · Tide released 1 840`.
+- An abandoned breather pays nothing beyond the time already elapsed. Nothing already credited is taken back.
+
+## Tending
+
+The hive is frozen. Available actions: arrange the hive, choose the conquest target, buy upgrades, take the breather, Begin flow, open the Almanac or Grimoire.
+
+## Goal line
+
+There is always exactly one Goal, chosen by a fixed priority list per arc. Examples in order:
+1. `Place Sol where its qi reaches the Heart`
+2. `Conquer the shell beside the Heart`
+3. `Reach the ☿ sanctum`
+4. `Unseal ☿`
+5. `Reach the ♀ sanctum`
+6. `Unseal ♀`
+7. `Swarm`
+
+A Goal names a thing the player can see.
+
+## The first screen (exactly seven things)
+
+1. The hive with the Heart
+2. Sol, unplaced
+3. Luna, unplaced
+4. The bordering qliphah
+5. Honey `0`
+6. The Goal
+7. `Begin flow`
+
+The zodiac row appears when the first sign is affordable. The planet panel appears when a second planet is unsealed. The Almanac and Grimoire entries appear after the first session ends.
+
+## Almanac
+
+A planning view with **no effect on the hive**. It contains:
+- **Per habit**: total credited time, the last 7 and 30 days as a small bar strip, and its planet.
+- **Intentions**: an optional daily minutes target per habit, shown as `Writing · 40 / 60 min today`.
+- **History**: a list of sessions and breathers (date, habit, credited minutes, honey).
+
+## Grimoire
+
+- Voluntary concept entries: Heart, Route, Tint, Paths, each planet, Qliphoth, Breather, Swarm…
+- An entry appears when its concept first appears in play.
+- One quiet dot marks unseen entries. There are no popups and no tours.
+- Each entry is at most about 80 words and includes one small diagram where it helps.
+
+## Acceptance
+
+- A full loop works: Begin → 25 minutes → honesty report → summary → tending → breather → reopen → result shown → Begin.
+- With the first session not yet started, the screen contains exactly the seven things.

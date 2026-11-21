@@ -1,0 +1,190 @@
+# Mindhive
+
+An incremental game in which a hive (the mind) grows through real-world focus sessions: planetary glyphs channel elemental qi across a single hex grid, and paths on the Tree of Life connect them.
+
+## Language
+
+### The board
+
+**Hive**:
+The single-layer hex grid where all production happens. It is visible in full from the start, although most of it is sealed or occupied.
+_Avoid_: Board (in player-facing copy), grid, comb, layer
+
+**Cell**:
+One hex of the hive. Cells are rare, precious and unlocked slowly.
+_Avoid_: Tile, slot, hex
+
+**Heart**:
+The fixed central cell of the hive, from which the hive grows outward in rings.
+_Avoid_: Kether cell, queen, core, origin
+
+**Planet**:
+One of the seven classical planets (♄ ♃ ♂ ☉ ♀ ☿ ☽). Each planet is a type that cells' contents belong to. The planets unlock gradually, starting with ☉ and ☽.
+_Avoid_: Class, color, faction
+
+**Path**:
+One of the 22 connections between planets on the Tree of Life. A path becomes active when a connected chain on the hive links its two planets. Each path is named by its Hebrew letter and tarot trump.
+_Avoid_: Chord, synergy, combo, link
+
+**Glyph**:
+A planetary piece placed in a cell. It has a planet, a principle and an element affinity, and is placed from that planet's allowance.
+_Avoid_: Module, unit, tower, piece
+
+**Sigil**:
+A non-planetary occult piece placed in a cell, such as a conduit or a ward, that shapes the hive's geometry. Sigils come from their own scarce allowance.
+_Avoid_: Wire, spacer, connector, module
+
+**Sanctum**:
+A qliphah that holds a locked planet, marked with that planet's dim glyph. Conquering it unseals the planet for good.
+_Avoid_: Boss, vault, gate
+
+**Qliphah** (pl. **Qliphoth**):
+A shell, the hostile presence that occupies sealed cells. Conquering it is how the hive gains cells.
+_Avoid_: Enemy, monster, blocker
+
+**Route**:
+The shortest unbroken chain of occupied cells along which a source's qi travels to the Heart.
+_Avoid_: Path (a path is a Tree connection), line, pipe, chain
+
+**Stranded**:
+Describes a source with no route to the Heart. Its qi produces no honey.
+_Avoid_: Disconnected, orphaned, idle
+
+**Conduit**:
+The first sigil: a cell that carries routes and paths but has no principle and no tint.
+_Avoid_: Wire, spacer, bridge
+
+**Variety names**:
+Each variety has a proper name (Sol, Luna, Hermes, Aphrodite…), which is always shown next to its planet glyph.
+
+### Resources
+
+**Qi**:
+The vital force that flows through the hive. It comes in elemental kinds and behaves according to the alchemical principles.
+_Avoid_: Charge, energy, mana, nectar
+
+**Element**:
+The kind of a portion of qi: 🜂 Fire, 🜄 Water, 🜁 Air, 🜃 Earth, and later 🜀 Spirit.
+_Avoid_: Subtype, flavor, color
+
+**Spirit**:
+The rare fifth element, which crowns the four and unlocks in the mid-game.
+_Avoid_: Aether, quintessence (as UI terms)
+
+**Principle**:
+What a glyph does to qi: ☿ Mercury conducts it, 🜍 Sulphur multiplies it, 🜔 Salt fixes it.
+_Avoid_: Verb, action, mode, behaviour type
+
+**Raw qi**:
+Qi that no glyph has tinted yet. It is emitted by ☉ sources.
+_Avoid_: Neutral qi, base qi
+
+**Tint**:
+The element a glyph gives to the qi passing through it. The last tint wins.
+_Avoid_: Convert, transmute (in UI), dye
+
+**Tide**:
+Qi fixed by ☽ glyphs during flow and released during the next breather.
+_Avoid_: Reserve, bank, storage
+
+**Diversion**:
+The share of passing qi that a glyph bordering the targeted qliphah sends into its resistance, rather than on toward the Heart.
+_Avoid_: Attack, damage, siphon
+
+**Resistance**:
+How much qi a qliphah must absorb before it is conquered.
+_Avoid_: HP, health, armor
+
+**Honey**:
+The single spendable currency, which the hive refines from qi.
+_Avoid_: Gold, points, nous, money
+
+### Progression
+
+**Allowance**:
+The number of glyphs (or sigils) of a given kind that the player may have placed at once. Allowance is granted by progression, never drafted or rolled.
+_Avoid_: Inventory, hand, draft, supply
+
+**Goal**:
+The single line that always names the next thing worth reaching. Exactly one is shown at a time.
+_Avoid_: Quest, objective, mission, task
+
+**Planet level**:
+A planet's standing, earned mainly through credited flow time on habits attuned to it. It grants that planet's allowance and glyph varieties.
+_Avoid_: Planet XP (in UI), rank, tier
+
+**Conquest**:
+The automatic, gradual overcoming of a targeted qliphah by the glyphs that border it, during flow and breathers. A conquered cell belongs to the hive until the next swarm.
+_Avoid_: Combat, attack, battle, clear
+
+**Swarm**:
+The prestige reset: the hive is refounded with a new arrangement of qliphoth, keeping real-life progress and prestige currency.
+_Avoid_: Prestige, rebirth, ascension, era (in player-facing copy)
+
+**Royal jelly**:
+The prestige currency, carried from hive to hive across swarms.
+_Avoid_: Prestige points, arete, essence
+
+**Abyss**:
+The great divide between the seven planets and the Supernals, and the hardest wall in the game.
+_Avoid_: Wall, barrier
+
+**Philosopher's Stone**:
+The final project of Rubedo. Completing it ends the designed game.
+_Avoid_: Endgame, win condition
+
+**Multiplicatio**:
+The endless post-game after the Stone is completed.
+_Avoid_: Endgame, infinity mode, NG+
+
+**Arc**:
+One of the four macro stages of the whole game, named for the stages of the Magnum Opus: Nigredo, Albedo, Citrinitas, Rubedo. Each arc adds new gameplay and automates the old.
+_Avoid_: Act, chapter, layer, era
+
+**Zodiac**:
+The first tier of global upgrades: twelve always-visible signs, each strengthening its ruling planet.
+_Avoid_: Upgrade shop, skill tree, perks
+
+**Variety**:
+A distinct kind of glyph within a planet, unlocked at milestone planet levels.
+_Avoid_: Subtype, upgrade, variant, model
+
+**Attunement**:
+The link between a habit and its one planet. Re-attuning a habit leaves earned planet level where it was.
+_Avoid_: Assignment, tag, category
+
+### Play cadence
+
+**Flow session**:
+A timed period of real-world focused work on one habit, during which the hive produces without player input.
+_Avoid_: Focus session, run, work session
+
+**Breather**:
+A timed step away from the screen, banked at the end of a flow session and taken before the next one. While it runs, the hive progresses more strongly than in flow and has breather-only effects.
+_Avoid_: Break, rest, pause
+
+**Habit**:
+A real-world practice the player works on during flow sessions. A habit is only a name and its attuned planet.
+_Avoid_: Task, activity, skill
+
+**Intention**:
+A player-set daily target of flow time for a habit. It is tracked in the Almanac and has no effect on the hive.
+_Avoid_: Daily goal (Goal is the signpost line), quota, streak
+
+**Tending**:
+The interactive time between flow sessions, when the player spends honey, arranges the hive and buys upgrades. The hive does not produce during tending.
+_Avoid_: Upgrade mode, shop, edit mode, build phase
+
+### Interface
+
+**Grimoire**:
+The voluntary reference where concepts are explained. Nothing forces the player into it.
+_Avoid_: Encyclopedia, help, tutorial, codex, wiki
+
+**Almanac**:
+The planning view: habit performance, intentions and session history. Nothing in the Almanac affects the hive.
+_Avoid_: Planner, dashboard, stats page, journal
+
+**Inspector**:
+The fixed panel that shows the full readout of whatever the player has clicked.
+_Avoid_: Tooltip, popover, details drawer

@@ -1,0 +1,49 @@
+# Nigredo mechanics
+
+Fully specified for the opening arc. All numbers can be tuned through the pace runner. Later arcs follow the framework in `progression-map.md` and are improvised within it.
+
+## Hive physics
+
+- The engine computes output **analytically**: rates per second, recalculated whenever the layout changes. On-screen pulses illustrate the computed routes; they are not the simulation.
+- Each source's qi takes its **route**, the shortest occupied chain to the Heart. Ties are broken by a fixed hex-direction order.
+- Every glyph on a route applies its principle once to the qi passing through.
+- Qi from a stranded source produces no honey.
+- **Tint**: glyphs tint passing qi with their element, and the last tint wins. Raw qi becomes honey at ×1. Tinted qi becomes honey at ×1 plus any zodiac multiplier for its element.
+- **Conquest**: in tending, the player targets one qliphah bordering the hive. Each glyph bordering the target diverts 25% of the qi passing through it into the target's resistance. A qliphah drains the qi of the glyphs bordering it, but never takes cells back. A conquered cell belongs to the hive until the next swarm. Sanctums stay conquered permanently.
+
+## Starting varieties
+
+| Planet | Variety | Principle | Effect |
+|---|---|---|---|
+| ☉ | Sol | Sulphur | Source: emits raw qi at a base rate; multiplies qi passing through it ×2 |
+| ☽ | Luna | Salt | Tints Water. During flow, fixes 30% of passing qi into Tide, which is released in the next breather |
+| ☿ | Hermes | Mercury | Tints Air. Passes qi without loss and counts as distance 0 for path reach |
+| ♀ | Aphrodite | Mercury | Tints Earth. Draws an adjacent stranded source's qi into its own route |
+
+Fire tint arrives with ♂ in Albedo.
+
+## Paths
+
+A path between planets A and B is **active** when a glyph of A and a glyph of B are linked by an unbroken chain of occupied cells. Its strength grows with the number of distinct A–B links, with diminishing returns. Every path effect is one sentence and one number.
+
+| Path | Planets | Trump | Effect |
+|---|---|---|---|
+| Samekh | ☉–☽ | Temperance | Tide releases ×1.5 |
+| Ayin | ☉–☿ | Devil | Sol emission +50% |
+| Nun | ☉–♀ | Death | Stranded qi decays into the nearest route at 20% |
+| Resh | ☿–☽ | Sun | Breather length +20% |
+| Tzaddi | ♀–☽ | Star | Conquest diversion +10 points |
+| Peh | ☿–♀ | Tower | Qi entering a qliphah ignores its drain |
+
+## Sigils
+
+Sigil allowance comes only from conquest milestones. The ☿ sanctum grants the first **Conduit**. During Albedo, royal jelly can buy permanent sigil allowance. Sigil allowance not bought with jelly resets on swarm.
+
+## Sessions and breathers
+
+- Flow session presets are 25, 50 and 90 minutes, plus custom (10–180). Pause is allowed. Every session needs a habit, which can be created inline.
+- Away time is reconciled by wall-clock trust accounting and the honesty report, carried over from flowsynth.
+- A session with at least 10 credited minutes banks a breather. At most one is held, and a newer one replaces it. Starting a flow session does not consume it.
+- Breather length is credited time ÷ 5, from a 5-minute minimum to a 15-minute maximum.
+- During a breather, the whole hive runs ×2, Luna releases its Tide, and the Resh path extends the breather.
+- A breather pays out only if completed. Its result appears the next time the app is opened.

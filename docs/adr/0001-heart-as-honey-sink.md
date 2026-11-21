@@ -1,0 +1,3 @@
+# Honey is made only at the Heart
+
+Qi becomes honey only when it reaches the Heart through a connected chain of occupied cells. Glyphs that are not connected to the Heart produce qi that pools and goes nowhere. We chose this over local, per-glyph production, with connection adding only bonuses, because it is the one rule that makes the hive's geometry matter from the first minute. It sets up the central tension of every layout: a short chain to the Heart against sprawling outward to activate paths and border qliphoth. The rule surprises players at first, and almost every later system (paths, conduits, conquest, Saturn) assumes it, which is why it is recorded here.
