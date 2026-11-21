@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { NIGREDO_GOALS } from '../engine/engine';
 
 // philosophy.md, Words rule 4: banned in UI copy, along with exclamation marks.
 const BANNED = [
@@ -36,6 +37,28 @@ describe('UI copy', () => {
     );
   });
 
+  it('includes the Begin flow dialog', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    expect(all).toEqual(expect.arrayContaining(['Begin flow', '+ New habit', 'Habit', 'Length', 'custom', 'Begin', 'Cancel']));
+  });
+
+  it('includes the end-of-session summary', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    expect(all).toEqual(expect.arrayContaining(['honey ·', 'Breather banked ·']));
+  });
+
+  it('includes the breather', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    expect(all).toEqual(
+      expect.arrayContaining(['Take breather ·', 'Step away. The hive is working.', 'Return early', 'Breather complete · +', 'honey · Tide released']),
+    );
+  });
+
+  it('includes the Almanac', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    expect(all).toEqual(expect.arrayContaining(['min in all', 'min today', 'Intention', 'min a day', 'Planet', 'Breather', 'honey']));
+  });
+
   it('includes the fixed text of template literals, such as the allowance readout', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
     expect(all).toEqual(expect.arrayContaining(['placed']));
@@ -44,6 +67,12 @@ describe('UI copy', () => {
   it('is flagged for a banned word or an exclamation mark', () => {
     expect(offending(copyIn('<p>Boost honey</p><b>Done!</b><i>Hive</i>'))).toEqual(['Boost honey', 'Done!']);
     expect(offending(copyIn('const a = `${n} unlocked`;'))).toEqual(['unlocked']);
+  });
+
+  it('in the Goal lines has no banned word and no exclamation mark', () => {
+    const goals = NIGREDO_GOALS.map((g) => g.text);
+    expect(goals).toContain('Place Sol where its qi reaches the Heart');
+    expect(offending(goals)).toEqual([]);
   });
 
   for (const file of components) {

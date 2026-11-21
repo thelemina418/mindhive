@@ -1,0 +1,169 @@
+import type { Signal } from '@preact/signals';
+import type { JSX } from 'preact';
+import { grimoireEntries, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type Planet } from '../engine/engine';
+
+/** One Grimoire entry's words: at most about 80, and one small diagram where it helps. */
+export interface Entry {
+  readonly title: string;
+  readonly body: string;
+  readonly diagram?: JSX.Element;
+}
+
+const SQRT3 = Math.sqrt(3);
+/** Centre-to-corner size of a diagram hex. */
+const R = 12;
+
+/** A flat-top hex at (x, y) with an optional mark inside. */
+function Hex({ x, y, mark, heart }: { x: number; y: number; mark?: string; heart?: boolean }) {
+  const points = [0, 1, 2, 3, 4, 5]
+    .map((i) => `${(x + R * Math.cos((Math.PI / 3) * i)).toFixed(1)},${(y + R * Math.sin((Math.PI / 3) * i)).toFixed(1)}`)
+    .join(' ');
+  return (
+    <g class={heart ? 'heart' : undefined}>
+      <polygon class="outline" points={points} />
+      {mark && (
+        <text x={x} y={y} text-anchor="middle" dominant-baseline="central">
+          {mark}
+        </text>
+      )}
+    </g>
+  );
+}
+
+/**
+ * A row of hexes from a source on the left to the Heart on the right, the
+ * qi's way drawn as a line beneath (tinted once a glyph has tinted it); each
+ * cell marked by `marks`, the last being the Heart.
+ */
+function Row({ marks, label, tinted = false }: { marks: readonly string[]; label: string; tinted?: boolean }) {
+  const step = R * 1.5 * 1.2;
+  const width = step * (marks.length - 1) + 2 * R + 8;
+  const y = R + 4;
+  return (
+    <svg class="diagram" viewBox={`0 0 ${width.toFixed(0)} ${(2 * R + 18).toFixed(0)}`} role="img" aria-label={label}>
+      {marks.map((mark, i) => (
+        <Hex x={R + 4 + i * step} y={y} mark={mark} heart={i === marks.length - 1} />
+      ))}
+      <line class={tinted ? 'qi tinted' : 'qi'} x1={R + 4} y1={2 * R + 12} x2={R + 4 + (marks.length - 1) * step} y2={2 * R + 12} />
+    </svg>
+  );
+}
+
+/** Two glyphs of a path's planets, a chain apart, with the path drawn between them. */
+function PathDiagram() {
+  const y = R * SQRT3;
+  return (
+    <svg class="diagram" viewBox={`0 0 ${(6 * R).toFixed(0)} ${(2 * y).toFixed(0)}`} role="img" aria-label="☉ and ☽ linked by a path">
+      <Hex x={R + 2} y={y} mark="☉" />
+      <Hex x={R + 2 + R * 1.5} y={y - (R * SQRT3) / 2} />
+      <Hex x={R + 2 + R * 3} y={y} mark="☽" />
+      <line class="path" x1={R + 2} y1={y} x2={R + 2 + R * 3} y2={y} />
+    </svg>
+  );
+}
+
+/** The fixed entries. Plain, dry sentences in glossary terms (philosophy.md, Words). */
+const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
+  Heart: {
+    title: 'Heart',
+    body: 'The fixed central cell of the hive. Qi that reaches the Heart becomes honey. The hive grows outward from it in rings. Nothing is placed on the Heart.',
+    diagram: (
+      <svg class="diagram" viewBox="0 0 30 30" role="img" aria-label="The Heart">
+        <Hex x={15} y={15} heart />
+      </svg>
+    ),
+  },
+  Qliphoth: {
+    title: 'Qliphoth',
+    body: 'A qliphah is a shell that holds a sealed cell. A sealed cell takes no glyph and carries no qi. Conquering a qliphah adds its cell to the hive. A qliphah that holds a planet is a sanctum, and conquering it unseals that planet.',
+  },
+  Sun: {
+    title: '☉ Sun',
+    body: '☉ glyphs are sources. Sol emits raw qi and multiplies the qi passing through it. Its qi makes honey only if a chain of occupied cells leads from it to the Heart.',
+  },
+  Moon: {
+    title: '☽ Moon',
+    body: '☽ glyphs hold qi back for later. During flow, Luna fixes a share of the qi passing through it into Tide, and tints the rest Water.',
+  },
+  Route: {
+    title: 'Route',
+    body: 'A source’s route is the shortest chain of occupied cells from it to the Heart. Its qi follows the route, and each glyph on the way applies its principle once. A source with no route is stranded, and its qi makes no honey.',
+    diagram: <Row marks={['☉', '☽', '']} label="Qi from a ☉ source through a ☽ glyph to the Heart" />,
+  },
+  Tint: {
+    title: 'Tint',
+    body: 'A glyph gives its element to the qi passing through it, and the last tint wins. Tinted qi that reaches the Heart becomes honey at its element’s zodiac multiplier. Raw qi becomes honey at ×1.',
+    diagram: <Row marks={['☉', '🜄', '']} label="Raw qi tinted Water on its way to the Heart" tinted />,
+  },
+  Paths: {
+    title: 'Paths',
+    body: 'A path connects two planets on the Tree of Life. It is active while one connected chain on the hive holds glyphs of both, and stronger the more pairs that chain holds. Each active path changes how the hive works. Path lines show during flow and breathers.',
+    diagram: <PathDiagram />,
+  },
+  Tide: {
+    title: 'Tide',
+    body: 'Tide is qi fixed by ☽ glyphs during flow. It makes no honey while held. The next breather releases it at a steady rate, as honey.',
+  },
+  Breather: {
+    title: 'Breather',
+    body: 'A flow session long enough banks a breather. Take it before the next flow session and step away from the screen: the hive runs at ×2 and releases the Tide held. One breather is banked at a time.',
+  },
+};
+
+/** The words of any concept, a planet's variety-to-come entries included. */
+export function entryFor(concept: Concept): Entry {
+  if (concept in FIXED) return FIXED[concept as keyof typeof FIXED];
+  const [planet, level] = concept.split(' ') as [Planet, string];
+  const symbol = PLANET_SYMBOL[planet];
+  return {
+    title: `${symbol} ${planet} · Lv ${level}`,
+    body: `${symbol} level ${level} marks a new ${symbol} variety to come. Each planet has one variety in this arc, so for now the level grants one more ${symbol} glyph of allowance, like any other level. The variety comes into play in a later arc.`,
+  };
+}
+
+export interface GrimoireProps {
+  state: GameState;
+  /** The entry opened, shown below the list: UI state, never saved. */
+  entry?: Signal<Concept | null> | undefined;
+  dispatch: (action: Action) => void;
+  now: () => number;
+  onBack: () => void;
+}
+
+/**
+ * The Grimoire view: the appeared entries by title. Opening one shows it in
+ * place and marks it seen. The one quiet dot is on the entry point, never here.
+ */
+export function Grimoire({ state, entry, dispatch, now, onBack }: GrimoireProps) {
+  const entries = grimoireEntries(state);
+  const opened = entry?.value && entries.some((e) => e.concept === entry.value) ? entry.value : null;
+  const open = (concept: Concept) => {
+    if (entry) entry.value = concept;
+    dispatch({ type: 'markSeen', concept, at: now() });
+  };
+  const shown = opened ? entryFor(opened) : null;
+  return (
+    <section class="grimoire" aria-label="Grimoire">
+      <h2>Grimoire</h2>
+      <ul class="grimoire-list">
+        {entries.map(({ concept }) => (
+          <li key={concept}>
+            <button type="button" aria-pressed={concept === opened} onClick={() => open(concept)}>
+              {entryFor(concept).title}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {shown && opened && (
+        <article class="grimoire-entry" aria-label={shown.title}>
+          <h3>{shown.title}</h3>
+          {shown.diagram}
+          <p>{shown.body}</p>
+        </article>
+      )}
+      <button type="button" onClick={onBack}>
+        Hive
+      </button>
+    </section>
+  );
+}

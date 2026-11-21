@@ -162,3 +162,134 @@ FLAG: 14.2h with no new milestone (First flow session (placeholder) 0.8h → end
 **Swap and return to the allowance (playtest).** Two gaps from playing the build:
 - **Swapping.** A new engine action `swap` (`a`, `b`, stamped with `at`) exchanges the glyphs on two different occupied cells, only while tending; the allowance is untouched. `move` still refuses an occupied cell, as the spec says, so swap is its own action rather than a looser `move`. In the UI a glyph from the hive can go to a free cell (`move`) or onto another glyph (`swap`), by drag or by click-to-pick; both show as available while it is held. A glyph from the allowance dropped on an occupied cell is still refused (no replace).
 - **Back to the allowance.** Dropping a glyph dragged from the hive onto any allowance readout sends `remove`. While a glyph from the hive is picked up or dragged, the allowance readouts get a clear outline, the same "available" grammar as cells, so the way back is visible. Clicking a readout with a hive glyph picked up still removes it, as before.
+
+## 03: Cadence
+
+**Readings of the spec** (recorded as #22 asks):
+- **The Inspector in flow.** Spec 02 requires live Inspector numbers in flow, and this spec says the flow screen shows "only these". The Inspector is not a control and never prompts, so it stays reachable by clicking a cell during flow (story 24); it is not one of the listed elements because it is shown only on a click.
+- **A breather "pays out only if taken in full"** (`philosophy.md`, line 14) conflicts with this spec's "An abandoned breather pays nothing beyond the time already elapsed. Nothing already credited is taken back." The spec wins: breather production accrues as it runs, ending early (`endBreather`) or abandoning stops it there, and the unreleased Tide stays in the store for the next breather.
+- **The first-screen Goal.** `philosophy.md` line 37 gives the first screen's Goal as `Conquer the shell beside the Heart`; this spec's priority list puts `Place Sol where its qi reaches the Heart` first, and it is what the first screen shows. The spec wins; `Conquer the shell beside the Heart` is the second Goal, shown once Sol has a route.
+
+**Built (#23, habits and the Begin flow dialog)**: `GameState` gains `habits` (ordered `{ id, name, planet }`, ids `h1`, `h2`… from the `habitCount` counter on the state, never random) and `lastHabit`; a flow session records its habit and planned length in minutes. New actions `createHabit` (refused for an empty name or a sealed planet; the name is trimmed) and `reattune` (refused for an unknown habit or a sealed planet; moves only the link, never `planetTime`). `beginFlow` now takes a known habit and whole minutes from 10 to 180. `Begin flow` opens a dialog (`BeginFlowDialog.tsx`): pick a habit (`Writing · ☉`, the last-used one preselected) or make one inline with `+ New habit` (a name and an unsealed planet), pick 25, 50, 90 or a custom length, then `Begin` dispatches `createHabit` (if making one) and `beginFlow`, both stamped with the same time. Saves are version 5.
+- **Unsealed planets** are ☉ and ☽ only, from `unsealedPlanets(state)`; spec 04's unsealing extends it.
+- **The new habit's id** is read with `nextHabitId(state)` before `createHabit` is sent, so the dialog can send `beginFlow` for it in the same click.
+- **The dialog's draft** (habit, new habit, length, custom text) is a UI signal, `begin`, owned by `main.tsx` and never saved. An unreadable or out-of-bounds custom length disables `Begin`.
+- **`Cancel` stays.** The dialog replaces the `Begin flow` button while open and has no other way to close (no Escape handling, no second click on `Begin flow`), so its `Cancel` button is kept as the one way back to tending without beginning.
+- **Migration**: a v4 save has no habit, so one caught mid-flow is ended at its save time and credits nothing new; any report already owed is kept.
+- Seams tested: `apply` (`src/engine/habits.test.ts`), the save store and the `App` tree. The seams were chosen by the implementer, not confirmed with the user.
+
+**Built (#24, the Goal line)**: a pure `goal(state)` (`src/engine/goal.ts`) returns the first not-done item of Nigredo's fixed priority list (`NIGREDO_GOALS`, `{ text, done }`): `Place Sol where its qi reaches the Heart` (done once some Sol has a route to the Heart, from `hiveRates`), then `Conquer the shell beside the Heart`, `Reach the ☿ sanctum`, `Unseal ☿`, `Reach the ♀ sanctum`, `Unseal ♀`, `Swarm`. Tending shows exactly one Goal line above the hive; the flow screen and the breather show none.
+- **Later items are never done** until their specs land (04 onward), so the line never runs out; with all done it would show the last.
+- **Re-evaluated from the state alone**, so taking Sol off its route brings the first Goal back.
+- Seams tested: `goal` (`src/engine/goal.test.ts`), the `App` tree and the copy test. The seams were chosen by the implementer, not confirmed with the user.
+
+**Built (#25, countdown, auto-end, Pause and End)**: a flow session counts down from its planned length: `remainingSeconds(state)` is the length less trusted and provisional seconds, never below zero. `advanceTo` splits a gap at the planned end (flow up to it, the session ended there as `endFlow` does, tending for the rest), so one big gap gives the same result as many small ones, and a tab closed past the end owes honesty only up to it. New actions `pause` and `resume`, legal only in flow: a paused session passes no time (nothing credited, made or held, the countdown frozen). The flow screen shows only the hive, honey, the level bar (#26), `Ready to tend · N`, the timer and `Pause`/`Resume` and `End`. Saves are version 7 (`session.paused`; no v6 session was paused).
+- **The timer** is `M:SS`, rounded up to the whole second, with minutes running past 60 (`90:00`).
+- **`Ready to tend · N`** counts the unplaced allowance (`readyToTend`); affordable zodiac levels join it in spec 05.
+- **A paused session** passes time as tending does in `advanceTo`, so reopening a paused tab credits nothing for the gap.
+- Seams tested: `apply`/`advance`/`advanceTo` with `remainingSeconds` and `readyToTend` (`src/engine/countdown.test.ts`), the save store and the `App` tree. The seams were chosen by the implementer, not confirmed with the user.
+
+**Built (#27, end of session and breather banking)**: ending a flow session records its result as the `report` (`{ at, habit, planet, credited, honey, breather }`), appends a history entry (`{ at, habit, credited, honey }`) and banks a breather of clamp(credited ÷ 5, 5 min, 15 min) when at least 10 minutes were credited, replacing any held (`bankedFor`, numbers in `TUNING.banking`). With provisional time owed, the report holds only the trusted part until `answerHonesty` settles it: Working adds the away time and its honey before banking and the history entry, Not working leaves them out. A session counts the honey its trusted time made (`session.made`). The summary is one line, `+48 210 honey · ☉ +50 min`, then `Breather banked · 10 min`. Saves are version 6 (a v5 save has no history, breather or report).
+- **The `· Conquest +N%` segment** is left out until spec 04.
+- **A report is cleared** by `dismiss` or by the next `beginFlow` (and, since #28, `takeBreather`). See the review fixes below for how it is shown.
+- **`beginFlow` keeps the banked breather**; only a newer session's banking replaces it.
+- Seams tested: `apply`/`advanceTo` (`src/engine/session-end.test.ts`), the save store, the `App` tree and the copy test. The seams were chosen by the implementer, not confirmed with the user.
+
+**Built (#26, planet levels)**: `GameState` gains `planetTime`, credited flow seconds per planet. Visible flow credits the session habit's planet as it elapses; hidden flow's `Away` record carries the `planet` it was earned on, so time confirmed as Working credits that planet even if the habit was re-attuned before the answer, and Not working credits nothing. A pure `planetLevel(seconds)` and `levelThreshold(level)` (`src/engine/levels.ts`) read `TUNING.planetLevels` (`[0.5, 1.5, 3, 5, 8, 12, 17]` hours). A planet's allowance is `planetAllowance`: its opening base (`OPENING_ALLOWANCE`, ☉ 1, ☽ 1) plus one per level; when crediting raises a level, `hive.allowance` is rewritten to it, which shows up in tending as an unplaced glyph. The flow screen shows `☉ Sun · Lv 2 ▕██████░░░▏ 1.1h / 1.5h` for the session habit's planet, from a pure `levelProgress(state, planet)`. Saves are version 8 (a v7 save migrates with zero `planetTime`). Planet time is credited live in `advance` and `answerHonesty`, not in `settle`, so the bar moves during flow; paused time credits nothing.
+
+**Improvised**:
+- **Threshold extension rule**: beyond the table, each gap is one hour longer than the last: 17 → 23 → 30 → 38h… (gaps 6, 7, 8…).
+- **Breather time is no longer credited.** A breather is trusted production, not flow time, so it adds to neither `credited` nor `planetTime`. `credited` still only rises. The pace runner's cycle now credits 50 minutes, not 60.
+- **Milestone levels in Nigredo** (3, 7, 12) grant +1 allowance like every other level, read as the spec's "instead of a variety"; they do not grant an extra one. Their Grimoire entries come later.
+- **The level bar**: 9 cells filled by the share of the way from this level's threshold to the next; hours truncated to one decimal place so a level never reads reached early.
+- **Allowance is rewritten only when a level changes**, so the hive object (and its rates cache) is replaced only then.
+- **Migration**: a v7 session's provisional time is held for its habit's planet; a report already owed credits no planet. A report spanning two planets (re-attuned mid-flow while hidden) credits the first.
+
+**Built (#29, the first screen's seven things)**: a pure `disclosure(state)` (`src/engine/disclosure.ts`, re-exported from the engine) lists the screen elements the game has unlocked, in screen order. A fresh game gives exactly the seven: `hive`, `Sol`, `Luna`, `qliphah`, `honey`, `goal`, `beginFlow`; once `history` is non-empty it adds `almanac` and `grimoire`. `App` reads it for the Goal, `Begin flow` and the Almanac and Grimoire entries. The Inspector renders only once a cell has been clicked (`inspected` non-null), and stays from then on. A fourth UI signal, `view` (`'hive' | 'almanac' | 'grimoire'`), owned by `main.tsx` and never saved, picks what is on screen.
+- **Disclosure is what is unlocked, not what the mode shows.** The flow screen still hides the Goal and `Begin flow`; the Inspector, which waits on UI state, is gated in `App`. Later rules (zodiac row, planet panel) are one more line in `disclosure`.
+- **Sol and Luna** are disclosed per planet with an allowance, by that planet's first variety; the qliphah while any sealed cell remains.
+- **The Almanac and Grimoire entries** are a `nav` of two buttons below the tending screen, never on the flow screen. Each opens a placeholder view (a `section` with its name as `aria-label` and a `Hive` button back) in place of the hive; #30 and #31 fill them.
+- **Export and import moved into the Almanac view**: `main.tsx` passes `saves` (`exportText`, `importText`) to `App`, which renders `SaveControls` there. Before the first session ends there is no way to export; the save still autosaves.
+- `view` and `saves` are optional props, so renders without them (tests) keep working; without `view` the entries render but do nothing.
+- Seams tested: `disclosure`, and the `App` tree. The seams were chosen by the implementer, not confirmed with the user.
+
+**Built (#28, taking the breather)**: a new `takeBreather` action, legal only in tending with a breather banked and no honesty owed, consumes `banked` and starts a breather; `endBreather` is the early return. `GameState` gains `breather` (`{ length, elapsed, tide, released, made }`, null outside one), and saves are version 9 (a v8 save has none running). Tending shows `Take breather · N min` beside `Begin flow` while one is banked; the breather shows the calm screen `Step away. The hive is working. 9:41` (time left) with one quiet `Return early` button and no allowance, Goal or Begin flow. A finished breather's result is the `report` and is appended to `history` as `{ at, seconds, honey, released }` (`BreatherEntry`, told from a session's by `isBreather`); it renders as `Breather complete · +31 400 honey · Tide released 1 840` with `Continue` (`dismiss`).
+- **Length, Resh**: fixed at take time as the banked length × (1 + Resh base × Resh strength) when Resh is active (☿ beside ☽), the banked length otherwise.
+- **Tide release model**: at take time the whole Tide store is scheduled (`breather.tide`) to release at a steady rate over the length. After `elapsed` seconds the released total is `tide × min(1, elapsed / length)`, so the full store is released exactly at the end, and many small gaps give the same totals as one. Released Tide leaves the store and arrives at the Heart as Water qi: honey × the Samekh multiplier (1 + (1.5 − 1) × strength while Samekh is active, 1 otherwise) × (1 + `TUNING.zodiac.Water`, 0 for now). The hive itself runs ×2 with no fixing, as before.
+- **Ends by itself**: `advanceTo` splits a breather's gap at its end, as it does a flow session's, and ends it there (the result's `at` is the end, not the reopen), so a tab closed for hours shows the result on the next render.
+- **Early return** (`endBreather`) pays only for the elapsed time; the unreleased Tide stays in the store. Its result records the seconds actually run.
+- **Trusted and uncredited**: breather time needs no honesty report and adds nothing to `credited` or `planetTime`. `beginFlow` (now legal only in tending) and placement are refused during a breather. `takeBreather` clears a summary still shown.
+- **`advance(state, s, 'breather')` outside a running breather** still makes the hive's ×2 honey with no release, for previews and older tests; inside one it also releases Tide.
+- **The pace runner** now takes the banked breather through `apply` and runs it out, replacing its 10-minute placeholder; on the opening layout (Samekh active) each breather releases the session's 1800 Tide as 2700 honey, so the run ends with no Tide.
+- The spec acceptance loop (Begin → 25 minutes → honesty report → summary → tending → breather → reopen → result shown → Begin) is a test in `src/ui/loop.test.tsx`, reopening through the save store and a new host.
+- Seams tested: `apply`/`advanceTo` (`src/engine/breather.test.ts`), the save store, the `App` tree and the copy test. The seams were chosen by the implementer, not confirmed with the user.
+
+**Built (#32, the pace runner plays the real cadence)**: `runPace` now drives the clock only through `advanceTo`. Each cycle runs `beginFlow` for 50 minutes and lets `advanceTo` reach the planned end, which ends the session; answers honesty with Working if any is owed; runs `takeBreather` and advances to the end the engine set (`breather.length`, so Resh would lengthen it); then tends greedily and advances through 5 minutes of tending. No breather length is a constant in the runner. The "cycle credited no time" check reads `credited`, which since #26 is flow time only. New milestones in `src/pace/registry.ts`: ☉ level 1, ☉ level 3 and ☽ level 1, reached when `planetLevel` of that planet's time gets there.
+
+**Improvised**:
+- **Habit rule**: the player creates two habits at the start, `Writing` (☉) and `Reading` (☽), and alternates them session by session, ☉ first. So each planet gets half the credited time, and ☉ level 3 (3h on ☉) lands in the seventh session.
+- **Targets are written in, not read from tuning**: `0.5h on ☉`, `3h on ☉`, `0.5h on ☽`, from progression-map.md's thresholds, so a retune of `TUNING.planetLevels` shows up as a mismatch against the map. The targets are hours on the planet; the report's hours are total credited hours.
+- The new levels each grant one more Sol or Luna, but the opening hive has no free cell for them, so honey is unchanged by them: every cycle after the first makes 4200 + 2400 + 2700 = 9300 honey.
+- Determinism is tested by running twice and comparing both the report object and its printed lines.
+- Seams tested: `runPace` with the registry's milestones and strategies. The seams were chosen by the implementer, not confirmed with the user.
+
+**Pace runner reported** (default span, 15 credited hours; 17 producing cycles × 9300 honey):
+
+```
+Pace · 18 cycles · 15.0h credited · honey 158 100
+
+Milestones (milestone · credited hours · target)
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 9.2h with no new milestone (☉ level 3 5.8h → end of run 15.0h)
+```
+
+Both flags are expected until conquest (spec 04) and the zodiac (spec 05) add milestones in those stretches. The ☉ level 3 hit at 5.8h total is the alternating rule's doing: on a single ☉ habit it would land at 3.3h.
+
+**Built (#30, the Almanac)**: `GameState` gains `intentions` (habit id → daily minutes), set and cleared by a new `setIntention` action (`minutes: null` clears); saves are version 10 (a v9 save has none set). A pure `almanac(state, localDay)` (`src/engine/almanac.ts`) builds per habit its total credited time, today's, the last 7 and 30 days per local day (oldest first, ending today), its planet and intention; and the history rows (day, habit name or null for a breather, credited seconds, honey). The Almanac view (`src/ui/Almanac.tsx`) shows `Writing · ☉ · 90 min in all`, `Writing · 40 / 60 min today` (`Writing · 40 min today` with no intention), a 7- and a 30-day bar strip, an intention input and a planet select (`reattune`), then the history table; `SaveControls` stay below it.
+- **Today** is the local day of `state.clock` (the last time the host brought the state up), so the query needs no `now`. The strips' days are found by stepping back from it half a day at a time through `localDay`, deduplicating, which never skips a day (none is under 23 hours), so DST needs no special case.
+- **`localDay`** is an optional `App` prop defaulting to `localDayKey` in `src/ui/host.ts` (the browser's calendar day as `YYYY-MM-DD`), which is also the date shown in the history.
+- **Intentions** are whole minutes from 1 to 1440 for a known habit; anything else is refused. History is listed oldest first, as stored. Breathers show `Breather` and `—` for credited time.
+- **No hive effect**: `setIntention` touches only `intentions`; `reattune` (existing) moves only the habit's link, leaving `planetTime`.
+- Seams tested: `almanac` and `apply` (`src/engine/almanac.test.ts`), the save store, the `App` tree on the Almanac view (`src/ui/Almanac.test.tsx`), `localDayKey` and the copy test. The seams were chosen by the implementer, not confirmed with the user.
+
+**Built (#31, Grimoire)**: `GameState` gains `grimoire` (`{ appeared, seen }`, arrays of `Concept` in the order each happened; `src/engine/grimoire.ts`, re-exported from the engine). The exported `apply`, `advance` and `advanceTo` each end with `reveal(state)`, which adds every concept the result now shows to `appeared` and returns the very same state when nothing is new; `appeared` never shrinks. A `markSeen` action (any mode; ignored for an entry not appeared or already seen) marks an opened entry. Pure queries `grimoireEntries(state)` (`{ concept, seen }[]`, fixed concepts in `CONCEPTS` order, then milestone entries in the order they appeared) and `hasUnseen(state)` feed the view. Saves are version 11: a v10 save migrates with an empty Grimoire and `read` then runs `reveal` on any save older than v11, so its appeared set comes from the same predicates as play.
+
+**Reveal triggers** (each judged from the state alone):
+- **Heart**, **Qliphoth**: always; a fresh game has these two and nothing else.
+- **Sun**, **Moon**: a glyph of that planet on the hive.
+- **Route**: any source with a route to the Heart (`hiveRates(state).routes`, flow rates, cached per hive). A stranded source reveals nothing.
+- **Tint**: any route whose qi arrives at the Heart tinted (the last entry of its `tints`).
+- **Paths**: any active path (`hiveRates(state).paths`).
+- **Tide**: Tide held, scheduled in a running breather, or released by a breather in the history. Provisional (hidden) Tide reveals it only once confirmed as Working.
+- **Breather**: a breather banked or running, a breather in the history, or a session in the history credited at least `TUNING.banking.minCredited`, so taking the breather never loses it and old saves recompute it.
+- **Variety to come**: `Sun 3`, `Sun 7`, `Sun 12` (and the same for any planet) once `planetLevel(planetTime[planet])` reaches that level.
+
+**Improvised**:
+- **One entry per milestone level**, titled `☉ Sun · Lv 3`, with one templated body for every planet and level (the variety itself is not designed yet).
+- **The view**: the Grimoire placeholder from #29 becomes `Grimoire.tsx`: the appeared entries as a list of title buttons; clicking one opens it in place below the list (title, diagram, body) and sends `markSeen`. The opened entry is a fifth UI signal, `entry`, owned by `main.tsx` and never saved; an optional `App` prop like `view`. Nothing ever opens the Grimoire or an entry by itself.
+- **The dot** is `data-unseen` on the `Grimoire` entry button, drawn by CSS as a small dim gold point after its label, so the button's text and accessible name are unchanged. Inside the Grimoire the same dot marks each unopened entry, so the player can tell which ones are new.
+- **Diagrams** are small inline SVGs in the hive's grammar for Heart, Route, Tint and Paths; the other entries have none.
+- **Entry copy** lives in `Grimoire.tsx`, so the copy test scans it; `Grimoire.test.tsx` also checks every entry's body is at most 80 words with no banned word or exclamation mark.
+- **Hand-built test states** are not revealed until they pass through `apply`/`advance`/`advanceTo`, so a test comparing a state before and after an action should build it through `reveal` (exported from the engine) first, as #30's `setIntention` test now does.
+- Seams tested: `apply`/`advance`/`advanceTo` with `grimoireEntries`/`hasUnseen` (`src/engine/grimoire.test.ts`), the save store, `entryFor`, and the `App` tree. The seams were chosen by the implementer, not confirmed with the user.
+
+**Review fixes (#22)**:
+- **`endFlow` is a no-op outside flow.** It used to end whatever was running, so sent during a breather it dropped to tending and left the breather dangling. Like every action it now changes nothing when illegal. A test that ended an already-ended session to add to an outstanding report went with it: `beginFlow` is refused while honesty is owed, so that can no longer happen.
+- **`Take breather · N min` shows the length the breather will run**, Resh included, from the same `breatherLength(state)` that `takeBreather` fixes.
+- **The end-of-session lines give way to tending with no extra prompt** (story 42). The summary (`+… honey · ☉ +N min`, `Breather banked · N min`) and the breather's `Breather complete · …` line are shown in tending above `Begin flow` and `Take breather`, with no `Continue` button. They stay until the next `beginFlow` or `takeBreather` clears the report; `dismiss` stays in the engine but the screen no longer sends it. This replaces #27's and #28's `Continue`.
+- **Allowance is derived, not stored.** `hive.allowance.planets` now holds only the base the hive grants (the opening ☉ 1 and ☽ 1); `planetAllowance(state, planet)` adds one per level of that planet's time, and `remaining`, `readyToTend`, `disclosure`, the allowance readout and the pace runner all read it. Crediting time no longer touches the hive. This replaces #26's "allowance is rewritten when a level changes".
+- **Hidden time keeps each planet's share.** `Away.planet` became `Away.planets` (seconds per planet), so a habit re-attuned mid-flow while hidden credits each planet only the time earned on it once confirmed as Working; re-attuning moves no planet time. This replaces #26's "a report spanning two planets credits the first".
+- **History entries and the report carry a `kind`** (`'session'` or `'breather'`), which `isBreather` reads, instead of testing for a `released` field.
+- **Tuning**: `TUNING.flowLengths` (`presets` 25, 50, 90; `min` 10, `max` 180) and `TUNING.varietyLevels` (3, 7, 12) replace the `FLOW_LENGTHS`, `MIN_/MAX_FLOW_MINUTES` and grimoire `MILESTONES` constants. A variety-to-come concept is now typed `${Planet} ${number}`.
+- **Saves are version 12**: a v11 hive's ☉ and ☽ allowance goes back to the opening base (the only way either could have grown was by level); a v11 stretch of hidden time credits its one planet with all of it, as v11 did; history entries and the report get their `kind` from their shape.
+- **The engine is split into modules under 400 lines**: `state.ts` (the state and action types, `session`, `habitById`, `sessionPlanet`, `isBreather`), `habits.ts`, `flow.ts` (lengths, countdown, crediting, end of session, honesty), `breather.ts`, and `engine.ts` (`apply`, `advance`, `advanceTo`, `readyToTend`, `initialState`). `grimoire.ts` and `almanac.ts` import from `state.ts`, so nothing imports `engine.ts` back. `grimoire.ts`'s `rank` (a glossary *Avoid* word) is `listOrder`.
+- **One lookup and one formatter**: `habitById` and `sessionPlanet` are used by the engine, the Almanac query, `LevelBar` and the dialog; `wholeMinutes` (`src/ui/format.ts`) formats minutes for the summary, the Almanac, the honesty line and `Take breather`.
+- **The Grimoire's one dot** is on the entry point only; the entries inside carry none. It is a dim `•` of text after the label, not a filled round shape.
+- **Line work, not shadows or fills**: the chosen length in the Begin flow dialog is an engraved double rule (`border: 3px double`), not a `box-shadow`; the Almanac's day bars are one gold stroke each (`border-left`), not gold fills. A stylesheet test (`src/ui/style.test.ts`) pins both and the dot.
+- **Files under 400 lines**: `App.test.tsx` is split into `App.test.tsx`, `BeginFlowDialog.test.tsx`, `cadence.test.tsx`, `placement.test.tsx` and the Grimoire's half of `Grimoire.test.tsx`; `style.css` keeps the plate (tokens, controls, the hive, the Inspector) and `views.css` holds the cadence views (Begin flow, flow, breather, Almanac, Grimoire). CSS tests read every stylesheet through `css.test-helper.ts`.
+- Seams tested: `apply`/`advance`/`advanceTo` with `remaining`, the save store, the `App` tree and the stylesheets. The seams were chosen by the implementer, not confirmed with the user.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, apply, hiveRates, initialState, type Action, type GameState } from './engine';
 import { D, eq, fmt } from './num';
+import { startFlow } from './flow.test-helper';
 
 /** The opening hive with Sol on A, next to the Heart: 2 honey/s. */
 const hived = (): GameState => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
@@ -14,7 +15,7 @@ const lunaPuzzle = (): GameState =>
 
 /** A state that already holds some honey, reached only through the public API. */
 function withHoney(): GameState {
-  let s = apply(hived(), { type: 'beginFlow', at: 0 });
+  let s = startFlow(hived(), 0);
   s = advance(s, 100, 'flow');
   return apply(s, { type: 'endFlow', at: 100_000 });
 }
@@ -57,12 +58,12 @@ describe('advance', () => {
   });
 
   it('raises honey during flow by honey/s × the seconds passed', () => {
-    const s = apply(hived(), { type: 'beginFlow', at: 0 });
+    const s = startFlow(hived(), 0);
     expect(fmt(advance(s, 90, 'flow').honey)).toBe('180');
   });
 
   it('gives the same result for one call as for several that add up to it', () => {
-    const s = apply(hived(), { type: 'beginFlow', at: 0 });
+    const s = startFlow(hived(), 0);
     const once = advance(s, 3000, 'flow');
     let split = s;
     for (const gap of [0.016, 1.5, 998.484, 1000, 999, 1]) split = advance(split, gap, 'flow');
@@ -74,12 +75,12 @@ describe('advance', () => {
     for (const mode of ['flow', 'breather'] as const) {
       for (const seconds of [0, -600, Number.NaN]) expect(advance(s, seconds, mode)).toEqual(s);
     }
-    const hidden = apply(apply(initialState(), { type: 'beginFlow', at: 0 }), { type: 'hide', at: 0 });
+    const hidden = apply(startFlow(initialState(), 0), { type: 'hide', at: 0 });
     expect(advance(hidden, -600, 'flow')).toEqual(hidden);
   });
 
   it('is not driven by the number of calls', () => {
-    const s = apply(hived(), { type: 'beginFlow', at: 0 });
+    const s = startFlow(hived(), 0);
     let many = s;
     for (let i = 0; i < 1000; i++) many = advance(many, 0, 'flow');
     expect(eq(many.honey, s.honey)).toBe(true);
@@ -88,10 +89,10 @@ describe('advance', () => {
 
 describe('advanceTo', () => {
   /** In flow since 0, with the clock started at 0. */
-  const flowing = () => advanceTo(apply(hived(), { type: 'beginFlow', at: 0 }), 0);
+  const flowing = () => advanceTo(startFlow(hived(), 0), 0);
 
   it('starts the clock without passing time when the state has none yet', () => {
-    const s = apply(initialState(), { type: 'beginFlow', at: 0 });
+    const s = startFlow(initialState(), 0);
     const started = advanceTo(s, 50_000);
     expect(started.clock).toBe(50_000);
     expect(eq(started.honey, 0)).toBe(true);
@@ -125,7 +126,7 @@ describe('advanceTo', () => {
 
 describe('apply', () => {
   it('Begin flow enters flow at the given wall-clock time', () => {
-    const s = apply(initialState(), { type: 'beginFlow', at: 1_700_000_000_000 });
+    const s = startFlow(initialState(), 1_700_000_000_000);
     expect(s.session).toMatchObject({ mode: 'flow', since: 1_700_000_000_000 });
   });
 
@@ -138,14 +139,14 @@ describe('apply', () => {
   it('never mutates the state it is given', () => {
     const before = withHoney();
     const snapshot = JSON.stringify(before);
-    apply(before, { type: 'beginFlow', at: 200_000 });
+    startFlow(before, 200_000);
     advance(before, 50, 'flow');
     expect(JSON.stringify(before)).toBe(snapshot);
   });
 });
 
 describe('trust accounting', () => {
-  const flowFrom = (at: number) => apply(hived(), { type: 'beginFlow', at });
+  const flowFrom = (at: number) => startFlow(hived(), at);
 
   it('credits a fully visible flow session in full and leaves no honesty report', () => {
     let s = flowFrom(0);
@@ -180,7 +181,7 @@ describe('trust accounting', () => {
   it('ignores a second Begin flow, keeping the session and its provisional time', () => {
     let s = apply(flowFrom(0), { type: 'hide', at: 0 });
     s = advance(s, 300, 'flow');
-    expect(apply(s, { type: 'beginFlow', at: 300_000 })).toEqual(s);
+    expect(apply(s, { type: 'beginFlow', habit: 'h1', minutes: 25, at: 300_000 })).toEqual(s);
   });
 
   it('holds hidden flow time back as provisional and owes a report at session end', () => {
@@ -206,7 +207,7 @@ describe('trust accounting', () => {
 
   /** The Luna puzzle, 100 s of visible flow then 100 s hidden, then End flow. */
   const hiddenTide = () => {
-    let s = apply(lunaPuzzle(), { type: 'beginFlow', at: 0 });
+    let s = startFlow(lunaPuzzle(), 0);
     s = advance(s, 100, 'flow');
     s = apply(s, { type: 'hide', at: 100_000 });
     s = advance(s, 100, 'flow');
@@ -233,12 +234,12 @@ describe('trust accounting', () => {
     expect(eq(s.honey, 140)).toBe(true);
   });
 
-  it('credits breather time as it elapses, even with the tab hidden, and owes no report', () => {
-    let s = apply(initialState(), { type: 'hide', at: 0 });
+  it('credits no breather time, even with the tab hidden, and owes no report: a breather is trusted production, not flow', () => {
+    let s = apply(startFlow(initialState(), 0), { type: 'hide', at: 0 });
     s = advance(s, 120, 'breather');
-    expect(s.credited).toBe(120);
     s = advance(s, 180, 'breather');
-    expect(s.credited).toBe(300);
+    expect(s.credited).toBe(0);
+    expect(s.planetTime).toEqual({});
     expect(s.honesty).toBeNull();
     expect(s.session.provisional.awaySeconds).toBe(0);
   });
@@ -251,28 +252,24 @@ describe('trust accounting', () => {
 
   it('ignores Begin flow while a report is outstanding, so the report is never settled silently', () => {
     const owed = awaySession();
-    expect(apply(owed, { type: 'beginFlow', at: 2_000_000 })).toEqual(owed);
+    expect(apply(owed, { type: 'beginFlow', habit: 'h1', minutes: 25, at: 2_000_000 })).toEqual(owed);
   });
 
-  it('adds to an outstanding report when more provisional time ends, losing no held production', () => {
-    let s = apply(awaySession(), { type: 'hide', at: 1_500_000 });
-    s = advance(s, 300, 'flow');
-    s = apply(s, { type: 'endFlow', at: 1_800_000 });
-    expect(s.honesty?.awaySeconds).toBe(1140);
-    s = apply(s, { type: 'answerHonesty', working: true, at: 1_810_000 });
-    expect(s.credited).toBe(1800);
-    expect(eq(s.honey, 3600)).toBe(true);
+  it('ignores endFlow once the session has ended, leaving the outstanding report as it is', () => {
+    const s = awaySession();
+    expect(apply(s, { type: 'endFlow', at: 1_800_000 })).toBe(s);
   });
 
-  it('never decreases credited time over any sequence of actions', () => {
+  it('never decreases credited time or any planet’s time over any sequence of actions', () => {
     // Deterministic pseudo-random walk over every action and mode.
     let seed = 12345;
     const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
     for (let run = 0; run < 200; run++) {
-      let s = initialState();
+      let s = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
       let at = 0;
       for (let step = 0; step < 60; step++) {
         const before = s.credited;
+        const planetsBefore = s.planetTime;
         at += Math.floor(rnd() * 600_000);
         const r = rnd();
         if (r < 0.3) {
@@ -281,15 +278,21 @@ describe('trust accounting', () => {
           s = advanceTo(s, at - Math.floor(rnd() * 1_200_000));
         } else {
           const actions: Action[] = [
-            { type: 'beginFlow', at },
+            { type: 'beginFlow', habit: 'h1', minutes: 25, at },
             { type: 'endFlow', at },
             { type: 'hide', at },
             { type: 'show', at },
             { type: 'answerHonesty', working: rnd() < 0.5, at },
+            { type: 'takeBreather', at },
+            { type: 'endBreather', at },
+            { type: 'reattune', habit: 'h1', planet: rnd() < 0.5 ? 'Sun' : 'Moon', at },
           ];
           s = apply(s, actions[Math.floor(rnd() * actions.length)]!);
         }
         expect(s.credited).toBeGreaterThanOrEqual(before);
+        for (const [planet, time] of Object.entries(planetsBefore)) {
+          expect(s.planetTime[planet as keyof typeof planetsBefore]).toBeGreaterThanOrEqual(time);
+        }
       }
     }
   });
@@ -298,10 +301,11 @@ describe('trust accounting', () => {
 describe('GameState', () => {
   it('is plain data whose economy values are Decimals', () => {
     const Decimal = D(0).constructor;
-    const s = advance(apply(hived(), { type: 'beginFlow', at: 0 }), 5, 'flow');
+    const s = advance(startFlow(hived(), 0), 5, 'flow');
     const check = (v: unknown, path: string): void => {
       if (v === null || ['string', 'number', 'boolean'].includes(typeof v)) return;
       if (v instanceof Decimal) return;
+      if (Array.isArray(v)) return v.forEach((child, i) => check(child, `${path}[${i}]`));
       expect(typeof v, path).toBe('object');
       expect(Object.getPrototypeOf(v), path).toBe(Object.prototype);
       for (const [k, child] of Object.entries(v as object)) check(child, `${path}.${k}`);

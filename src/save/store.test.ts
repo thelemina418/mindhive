@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createSaveStore, type SaveStorage } from './store';
-import { initialState, type GameState } from '../engine/engine';
+import { advanceTo, initialState, remaining, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 
 const KEY = 'mindhive.save';
@@ -15,10 +15,20 @@ function fakeStorage(seed: Record<string, string> = {}): SaveStorage & { data: M
   };
 }
 
+/** The Grimoire an old save holding Tide loads with: recomputed, so Tide has appeared. */
+const TIDE_SHOWN = { appeared: ['Heart', 'Qliphoth', 'Tide'], seen: [] } as GameState['grimoire'];
+
 const played: GameState = {
   ...initialState(),
   honey: D('1.2345678901234567e400'),
-  session: { mode: 'flow', since: 1_700_000_000_000, trusted: 600, provisional: { awaySeconds: 0, held: D(0), tide: D(0) } },
+  habits: [
+    { id: 'h1', name: 'Writing', planet: 'Sun' },
+    { id: 'h3', name: 'Reading', planet: 'Moon' },
+  ],
+  habitCount: 3,
+  lastHabit: 'h3',
+  planetTime: { Sun: 5400, Moon: 600 },
+  session: { mode: 'flow', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
   clock: 1_700_000_600_000,
 };
 
@@ -27,8 +37,8 @@ const owingReport: GameState = {
   ...played,
   credited: 1800,
   visible: false,
-  session: { ...played.session, provisional: { awaySeconds: 90, held: D(90), tide: D(27) } },
-  honesty: { awaySeconds: 300, held: D('3e300'), tide: D('1e299') },
+  session: { ...played.session, provisional: { awaySeconds: 90, held: D(90), tide: D(27), planets: { Moon: 90 } } },
+  honesty: { awaySeconds: 300, held: D('3e300'), tide: D('1e299'), planets: { Sun: 300 } },
 };
 
 /** Trust state with and without an outstanding honesty report. */
@@ -88,12 +98,12 @@ describe('save store', () => {
       ...initialState(),
       honey: D(12480),
       credited: 600,
-      honesty: { awaySeconds: 120, held: D(120), tide: D(0) },
+      honesty: { awaySeconds: 120, held: D(120), tide: D(0), planets: {} },
       clock: 1_700_000_000_000,
     });
   });
 
-  it('moves a version-1 mid-flow provisional time into the session', () => {
+  it('loads a version-1 mid-flow save as ended at its save time, since it has no habit', () => {
     const v1 = JSON.stringify({
       version: 1,
       revision: 1,
@@ -110,7 +120,7 @@ describe('save store', () => {
     expect(createSaveStore(fakeStorage({ [KEY]: v1 })).load()).toEqual({
       ...initialState(),
       honey: D(10),
-      session: { mode: 'flow', since: 0, trusted: 0, provisional: { awaySeconds: 3, held: D(3), tide: D(0) } },
+      session: { mode: 'tending', since: 5_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
       credited: 2,
       visible: false,
       clock: 5_000,
@@ -155,7 +165,7 @@ describe('save store', () => {
       ...initialState(),
       honey: D(5000),
       credited: 3600,
-      session: { mode: 'tending', since: 8_000, trusted: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0) } },
+      session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
       clock: 9_000,
     });
   });
@@ -180,12 +190,275 @@ describe('save store', () => {
       ...initialState(),
       honey: D(5000),
       tide: D(40),
-      session: { mode: 'flow', since: 8_000, trusted: 0, provisional: { awaySeconds: 30, held: D(60), tide: D(0) } },
+      // Mid-flow with no habit: ended at its save time (see the version-4 tests).
+      session: { mode: 'tending', since: 9_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
       credited: 3600,
       visible: false,
-      honesty: { awaySeconds: 120, held: D(240), tide: D(0) },
+      honesty: { awaySeconds: 120, held: D(240), tide: D(0), planets: {} },
       clock: 9_000,
+      grimoire: TIDE_SHOWN,
     });
+  });
+
+  describe('a version-4 save', () => {
+    const v4 = (session: unknown) =>
+      JSON.stringify({
+        version: 4,
+        revision: 7,
+        savedAt: 9_500,
+        state: {
+          honey: { $num: [1, 0, 5000] },
+          tide: { $num: [1, 0, 40] },
+          hive: JSON.parse(JSON.stringify(played.hive)),
+          session,
+          credited: 3600,
+          visible: true,
+          honesty: { awaySeconds: 120, held: { $num: [1, 0, 240] }, tide: { $num: [1, 0, 12] } },
+          clock: 9_000,
+        },
+      });
+    const kept = {
+      ...initialState(),
+      honey: D(5000),
+      tide: D(40),
+      credited: 3600,
+      honesty: { awaySeconds: 120, held: D(240), tide: D(12), planets: {} },
+      clock: 9_000,
+      grimoire: TIDE_SHOWN,
+    };
+    const none = { awaySeconds: 0, held: { $num: [0, 0, 0] }, tide: { $num: [0, 0, 0] } };
+
+    it('loads with no habits, keeping honey, hive, Tide, credited time and its report', () => {
+      const tending = { mode: 'tending', since: 8_000, trusted: 0, provisional: none };
+      expect(createSaveStore(fakeStorage({ [KEY]: v4(tending) })).load()).toEqual({
+        ...kept,
+        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+      });
+    });
+
+    it('caught mid-flow is ended at its save time, crediting nothing new', () => {
+      const flowing = {
+        mode: 'flow',
+        since: 1_000,
+        trusted: 600,
+        provisional: { awaySeconds: 30, held: { $num: [1, 0, 60] }, tide: { $num: [1, 0, 9] } },
+      };
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v4(flowing) })).load()!;
+      expect(loaded).toEqual({
+        ...kept,
+        session: { mode: 'tending', since: 9_500, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+      });
+      // Time passing after the load credits nothing: the session is over.
+      expect(advanceTo(loaded, 3_600_000)).toEqual({ ...loaded, clock: 3_600_000 });
+    });
+  });
+
+  it('round-trips the session history, the banked breather and the report', () => {
+    const ended: GameState = {
+      ...played,
+      history: [
+        { kind: 'session', at: 1_000, habit: 'h1', credited: 3000, honey: D('4.8e310') },
+        { kind: 'session', at: 2_000, habit: 'h3', credited: 540, honey: D(10) },
+      ],
+      banked: 600,
+      report: { kind: 'session', at: 2_000, habit: 'h3', planet: 'Moon', credited: 540, honey: D(10), breather: null },
+    };
+    const storage = fakeStorage();
+    createSaveStore(storage).save(ended);
+    expect(createSaveStore(storage).load()).toEqual(ended);
+  });
+
+  describe('a version-5 save', () => {
+    const v5 = (session: unknown) =>
+      JSON.stringify({
+        version: 5,
+        revision: 3,
+        savedAt: 9_500,
+        state: {
+          honey: { $num: [1, 0, 5000] },
+          tide: { $num: [1, 0, 40] },
+          hive: JSON.parse(JSON.stringify(played.hive)),
+          session,
+          credited: 3600,
+          visible: true,
+          honesty: null,
+          clock: 9_000,
+          habits: [{ id: 'h1', name: 'Writing', planet: 'Sun' }],
+          habitCount: 1,
+          lastHabit: 'h1',
+        },
+      });
+    const none = { awaySeconds: 0, held: { $num: [0, 0, 0] }, tide: { $num: [0, 0, 0] } };
+
+    it('loads with an empty history, no banked breather and no report', () => {
+      const tending = { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, provisional: none };
+      expect(createSaveStore(fakeStorage({ [KEY]: v5(tending) })).load()).toEqual({
+        ...initialState(),
+        honey: D(5000),
+        tide: D(40),
+        credited: 3600,
+        clock: 9_000,
+        grimoire: TIDE_SHOWN,
+        habits: [{ id: 'h1', name: 'Writing', planet: 'Sun' }],
+        habitCount: 1,
+        lastHabit: 'h1',
+        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {} }, paused: false },
+        history: [],
+        banked: null,
+        report: null,
+      });
+    });
+
+    it('caught mid-flow keeps flowing, counting the honey made from the load on', () => {
+      const flowing = { mode: 'flow', since: 1_000, habit: 'h1', minutes: 25, trusted: 600, provisional: none };
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v5(flowing) })).load()!;
+      expect(loaded.session).toEqual({ ...flowing, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: { Sun: 0 } }, paused: false });
+    });
+  });
+
+  it('loads a version-6 save as not paused, mid-flow included', () => {
+    const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(played));
+    delete blob.state.session.paused;
+    delete blob.state.planetTime;
+    const loaded = createSaveStore(fakeStorage({ [KEY]: JSON.stringify({ ...blob, version: 6 }) })).load();
+    // Planet time starts at zero (v8); the session held no provisional time for any planet.
+    expect(loaded).toEqual({ ...played, planetTime: {} });
+  });
+
+  describe('a version-7 save', () => {
+    const none = { awaySeconds: 0, held: { $num: [0, 0, 0] }, tide: { $num: [0, 0, 0] } };
+    const v7 = JSON.stringify({
+      version: 7,
+      revision: 8,
+      savedAt: 9_500,
+      state: {
+        honey: { $num: [1, 0, 5000] },
+        tide: { $num: [1, 0, 40] },
+        hive: JSON.parse(JSON.stringify(initialState().hive)),
+        session: { mode: 'flow', since: 1_000, habit: 'h2', minutes: 25, trusted: 600, made: { $num: [0, 0, 0] }, provisional: { ...none, awaySeconds: 30 }, paused: false },
+        credited: 3600,
+        visible: false,
+        honesty: { ...none, awaySeconds: 120 },
+        clock: 9_000,
+        habits: [
+          { id: 'h1', name: 'Writing', planet: 'Sun' },
+          { id: 'h2', name: 'Reading', planet: 'Moon' },
+        ],
+        habitCount: 2,
+        lastHabit: 'h2',
+        report: null,
+        history: [],
+        banked: null,
+      },
+    });
+
+    it('loads with zero planet time, its provisional time held for its session habit’s planet', () => {
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v7 })).load()!;
+      expect(loaded.planetTime).toEqual({});
+      expect(loaded.session.provisional).toEqual({ awaySeconds: 30, held: D(0), tide: D(0), planets: { Moon: 30 } });
+      // A report already owed cannot tell which planet it was earned on.
+      expect(loaded.honesty).toEqual({ awaySeconds: 120, held: D(0), tide: D(0), planets: {} });
+    });
+  });
+
+  it('loads a version-8 save with no breather running', () => {
+    const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(played));
+    delete blob.state.breather;
+    const loaded = createSaveStore(fakeStorage({ [KEY]: JSON.stringify({ ...blob, version: 8 }) })).load();
+    expect(loaded).toEqual(played);
+  });
+
+  it('loads a version-9 save with no intentions set', () => {
+    const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(played));
+    delete blob.state.intentions;
+    const loaded = createSaveStore(fakeStorage({ [KEY]: JSON.stringify({ ...blob, version: 9 }) })).load();
+    expect(loaded).toEqual(played);
+  });
+
+  it('round-trips the intentions', () => {
+    const planning: GameState = { ...played, intentions: { h1: 60 } };
+    const storage = fakeStorage();
+    createSaveStore(storage).save(planning);
+    expect(createSaveStore(storage).load()).toEqual(planning);
+  });
+
+  describe('a version-10 save', () => {
+    /** `state` exported, then stripped back to version 10: no Grimoire. */
+    const v10 = (state: GameState) => {
+      const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(state));
+      delete blob.state.grimoire;
+      return JSON.stringify({ ...blob, version: 10 });
+    };
+
+    it('loads a fresh game with Heart and Qliphoth appeared and nothing seen', () => {
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v10(initialState()) })).load()!;
+      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth'], seen: [] });
+    });
+
+    it('recomputes its appeared set from the same predicates as play', () => {
+      const hive = initialState().hive;
+      const routed: GameState = {
+        ...played,
+        hive: { ...hive, contents: { '1,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' } } },
+        planetTime: { Sun: 4 * 3600 },
+        // A breather taken and run: nothing banked now, but one was.
+        history: [{ kind: 'breather', at: 4_000, seconds: 600, honey: D(5100), released: D(0) }],
+      };
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v10(routed) })).load()!;
+      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth', 'Sun', 'Route', 'Breather', 'Sun 3'], seen: [] });
+    });
+  });
+
+  describe('a version-11 save', () => {
+    /** `state` exported, then put back as version 11 wrote it: level allowance stored in the hive, no entry kinds. */
+    const v11 = (state: GameState, allowance: Record<string, number>) => {
+      const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(state));
+      blob.state.hive.allowance.planets = allowance;
+      for (const e of blob.state.history) delete e.kind;
+      if (blob.state.report) delete blob.state.report.kind;
+      return JSON.stringify({ ...blob, version: 11 });
+    };
+
+    it('derives its allowance from planet time, not from the stored count', () => {
+      // ☉ level 2 (1.5h) was stored as allowance 3; the hive keeps only the opening base.
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v11(played, { Sun: 3, Moon: 2 }) })).load()!;
+      expect(remaining(loaded, 'Sun')).toBe(3);
+      expect(remaining(loaded, 'Moon')).toBe(1);
+    });
+
+    it('tags each history entry and the report with its kind', () => {
+      const ended: GameState = {
+        ...played,
+        history: [
+          { kind: 'session', at: 3_000, habit: 'h1', credited: 1500, honey: D(10) },
+          { kind: 'breather', at: 4_000, seconds: 600, honey: D(5100), released: D(0) },
+        ],
+        report: { kind: 'breather', at: 4_000, seconds: 600, honey: D(5100), released: D(0) },
+      };
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v11(ended, { Sun: 3, Moon: 1 }) })).load()!;
+      expect(loaded.history).toEqual(ended.history);
+      expect(loaded.report).toEqual(ended.report);
+    });
+  });
+
+  it('round-trips the Grimoire, its seen entries included', () => {
+    const read: GameState = { ...played, grimoire: { appeared: ['Heart', 'Qliphoth', 'Sun', 'Sun 3'], seen: ['Sun', 'Heart'] } };
+    const storage = fakeStorage();
+    createSaveStore(storage).save(read);
+    expect(createSaveStore(storage).load()).toEqual(read);
+  });
+
+  it('round-trips a running breather and a breather result in the history', () => {
+    const breathing: GameState = {
+      ...played,
+      session: { ...initialState().session, mode: 'breather', since: 5_000 },
+      breather: { length: 720, elapsed: 300, tide: D(1800), released: D(750), made: D('3e300') },
+      history: [{ kind: 'breather', at: 4_000, seconds: 600, honey: D(5100), released: D(1800) }],
+      report: { kind: 'breather', at: 4_000, seconds: 600, honey: D(5100), released: D(1800) },
+    };
+    const storage = fakeStorage();
+    createSaveStore(storage).save(breathing);
+    expect(createSaveStore(storage).load()).toEqual(breathing);
   });
 
   it('writes one versioned blob: version, revision, savedAt, state', () => {
@@ -194,7 +467,7 @@ describe('save store', () => {
     store.save(played);
     store.save(played);
     const blob = JSON.parse(storage.data.get(KEY)!);
-    expect(blob).toMatchObject({ version: 4, revision: 2, savedAt: 42 });
+    expect(blob).toMatchObject({ version: 12, revision: 2, savedAt: 42 });
     expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
   });
 

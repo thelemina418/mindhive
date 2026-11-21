@@ -1,6 +1,8 @@
 import type { Milestone, Strategy } from './run';
 import {
+  allowedPlanets,
   apply,
+  planetLevel,
   CATALOGUE,
   cellsWithin,
   HEART,
@@ -33,12 +35,33 @@ const foundationMilestones: Milestone[] = [
   },
 ];
 
+/**
+ * A planet level reached. Its target is the hours on that planet that
+ * progression-map.md sets for the level, written in here (not read from the
+ * tuning), so the report shows the map beside what the engine does.
+ */
+function levelMilestone(planet: Planet, symbol: string, level: number, mapHours: string): Milestone {
+  return {
+    id: `level-${planet.toLowerCase()}-${level}`,
+    label: `${symbol} level ${level}`,
+    target: `${mapHours}h on ${symbol}`,
+    reached: (s) => planetLevel(s.planetTime[planet] ?? 0) >= level,
+  };
+}
+
+/** Chunk 03: planet levels from credited flow time (thresholds 0.5, 1.5, 3… hours). */
+const cadenceMilestones: Milestone[] = [
+  levelMilestone('Sun', '☉', 1, '0.5'),
+  levelMilestone('Sun', '☉', 3, '3'),
+  levelMilestone('Moon', '☽', 1, '0.5'),
+];
+
 /** A glyph the allowance still has room for: one entry per unplaced glyph. */
 function unplaced(state: GameState): Variety[] {
   const out: Variety[] = [];
-  for (const planet of Object.keys(state.hive.allowance.planets) as Planet[]) {
+  for (const planet of allowedPlanets(state)) {
     const variety = VARIETIES[planet]?.[0];
-    if (variety) for (let n = remaining(state.hive, planet); n > 0; n--) out.push(variety);
+    if (variety) for (let n = remaining(state, planet); n > 0; n--) out.push(variety);
   }
   return out;
 }
@@ -105,5 +128,5 @@ const baselineStrategies: Strategy[] = [
   { id: 'target-nearest-conquerable-qliphah', tend: (s) => s },
 ];
 
-export const MILESTONES: readonly Milestone[] = [...foundationMilestones];
+export const MILESTONES: readonly Milestone[] = [...foundationMilestones, ...cadenceMilestones];
 export const STRATEGIES: readonly Strategy[] = [...baselineStrategies];

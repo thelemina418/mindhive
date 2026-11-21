@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+import { apply, goal, initialState, type Action, type GameState, type Hex } from './engine';
+
+const A: Hex = { q: 1, r: 0 };
+const B: Hex = { q: 2, r: 0 };
+
+const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
+const place = (variety: 'Sol' | 'Luna', cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });
+
+describe('goal', () => {
+  it('names placing Sol where its qi reaches the Heart, on the opening hive', () => {
+    expect(goal(initialState())).toBe('Place Sol where its qi reaches the Heart');
+  });
+
+  it('moves on to conquering the shell beside the Heart once Sol on A has a route', () => {
+    expect(goal(run(initialState(), place('Sol', A)))).toBe('Conquer the shell beside the Heart');
+  });
+
+  it('keeps the first Goal while Sol is stranded on B', () => {
+    expect(goal(run(initialState(), place('Sol', B)))).toBe('Place Sol where its qi reaches the Heart');
+  });
+
+  it('moves on once Luna on A gives a stranded Sol on B its route', () => {
+    expect(goal(run(initialState(), place('Sol', B), place('Luna', A)))).toBe('Conquer the shell beside the Heart');
+  });
+
+  it('brings the first Goal back when the routed Sol is removed', () => {
+    const s = run(initialState(), place('Sol', A), { type: 'remove', cell: A, at: 0 });
+    expect(goal(s)).toBe('Place Sol where its qi reaches the Heart');
+  });
+});

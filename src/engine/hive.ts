@@ -130,7 +130,11 @@ export type Content =
   | { readonly kind: 'glyph'; readonly planet: Planet; readonly variety: Variety }
   | { readonly kind: 'sigil'; readonly sigil: SigilKind };
 
-/** How many glyphs of each planet, and sigils of each kind, may be placed at once. */
+/**
+ * The base allowance: how many glyphs of each planet, and sigils of each kind,
+ * the hive grants before planet levels. A planet's allowance is this plus one
+ * per level, derived by `planetAllowance` and never stored here.
+ */
 export interface Allowance {
   readonly planets: Partial<Record<Planet, number>>;
   readonly sigils: Partial<Record<SigilKind, number>>;
@@ -151,6 +155,12 @@ export interface Hive {
  * along it, B two. A constant, so the opening hive is the same every time.
  */
 export const OPENING_DIRECTION: Hex = DIRECTIONS[0]!;
+
+/**
+ * The opening allowance of each planet, before any planet level: ☉ 1 and ☽ 1.
+ * A planet's allowance is this plus one per level (`planetAllowance`).
+ */
+export const OPENING_ALLOWANCE: Readonly<Partial<Record<Planet, number>>> = { Sun: 1, Moon: 1 };
 
 /** Nigredo's max hive radius (progression-map.md). */
 const NIGREDO_RADIUS = 2;
@@ -176,5 +186,5 @@ export function openingHive(): Hive {
             ? { kind: 'sealed', sanctum: null }
             : { kind: 'unmapped' };
   }
-  return { cells, contents: {}, maxRadius: NIGREDO_RADIUS, allowance: { planets: { Sun: 1, Moon: 1 }, sigils: {} } };
+  return { cells, contents: {}, maxRadius: NIGREDO_RADIUS, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} } };
 }

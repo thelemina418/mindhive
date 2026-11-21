@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { inspect } from './Inspector';
 import { D } from '../engine/num';
 import { advance, apply, hiveRates, initialState, type Action, type GameState, type Hex } from '../engine/engine';
+import { startFlow } from '../engine/flow.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -123,7 +124,7 @@ describe('inspect', () => {
   });
 
   it('reads its numbers from the state, so they change as flow advances', () => {
-    let s = apply(run(initialState(), place('Sol', B), place('Luna', A)), { type: 'beginFlow', at: 0 });
+    let s = startFlow(run(initialState(), place('Sol', B), place('Luna', A)), 0);
     const before = readout(A, s);
     s = advance(s, 100, 'flow');
     expect(readout(A, s)[3]).toBe('Tide  60  · releases in next breather');

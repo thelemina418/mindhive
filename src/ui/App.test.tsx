@@ -1,81 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
-import { signal, type Signal } from '@preact/signals';
-import { App, type Picked } from './App';
-import { findAll, findButton as button } from './vnode.test-helper';
+import { signal } from '@preact/signals';
+import { App, type View } from './App';
+import type { VNode } from 'preact';
+import { findAll } from './vnode.test-helper';
 import { D } from '../engine/num';
-import { advance, apply, initialState, type Action, type GameState, type Hex } from '../engine/engine';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { advance, apply, goal, initialState, type GameState } from '../engine/engine';
+import { startFlow } from '../engine/flow.test-helper';
+import { allCss } from './css.test-helper';
 
 const THIN = '\u2009';
 
 const withHoney = (n: number): GameState => ({ ...initialState(), honey: D(n) });
 const noop = () => {};
-
 describe('App', () => {
   it('shows the honey count as a readout through fmt', () => {
     const state = signal(withHoney(12480));
-    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />)).toContain(`Honey · 12${THIN}480`);
+    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />)).toContain(`Honey · 12${THIN}480`);
   });
 
   it('uses the shared formatter for large values', () => {
     const state = signal(withHoney(1.23e45));
-    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />)).toContain('Honey · 1.23e45');
-  });
-
-  it('offers Begin flow while tending, dispatching beginFlow stamped with the time', () => {
-    const sent: Action[] = [];
-    const tree = App({ state: signal(initialState()), dispatch: (a) => sent.push(a), now: () => 42, picked: signal(null), drag: signal(null), inspected: signal(null) });
-    expect(button(tree, 'End flow')).toBeUndefined();
-    button(tree, 'Begin flow')!.props.onClick();
-    expect(sent).toEqual([{ type: 'beginFlow', at: 42 }]);
-  });
-
-  describe('honesty report', () => {
-    /** Ends a flow session with `away` seconds hidden, through the engine API. */
-    const owing = (away: number): GameState => {
-      let s = apply(initialState(), { type: 'beginFlow', at: 0 });
-      s = apply(s, { type: 'hide', at: 0 });
-      s = advance(s, away, 'flow');
-      s = apply(s, { type: 'show', at: away * 1000 });
-      return apply(s, { type: 'endFlow', at: away * 1000 });
-    };
-
-    it('shows only Away N min — Working · Not working while a report is owed', () => {
-      const html = render(<App state={signal(owing(840))} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />);
-      expect(html).toMatch(/Away 14 min — <button[^>]*>Working<\/button> · <button[^>]*>Not working<\/button>/);
-      expect(html).not.toContain('Begin flow');
-    });
-
-    it('sends the answer stamped with the time', () => {
-      const sent: Action[] = [];
-      const tree = App({ state: signal(owing(840)), dispatch: (a) => sent.push(a), now: () => 7, picked: signal(null), drag: signal(null), inspected: signal(null) });
-      button(tree, 'Working')!.props.onClick();
-      button(tree, 'Not working')!.props.onClick();
-      expect(sent).toEqual([
-        { type: 'answerHonesty', working: true, at: 7 },
-        { type: 'answerHonesty', working: false, at: 7 },
-      ]);
-    });
-
-    it('is absent when no report is owed', () => {
-      const html = render(<App state={signal(initialState())} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />);
-      expect(html).not.toContain('Away');
-    });
-  });
-
-  it('offers End flow during flow, dispatching endFlow stamped with the time', () => {
-    const sent: Action[] = [];
-    const flowing = apply(initialState(), { type: 'beginFlow', at: 0 });
-    const tree = App({ state: signal(flowing), dispatch: (a) => sent.push(a), now: () => 99, picked: signal(null), drag: signal(null), inspected: signal(null) });
-    expect(button(tree, 'Begin flow')).toBeUndefined();
-    button(tree, 'End flow')!.props.onClick();
-    expect(sent).toEqual([{ type: 'endFlow', at: 99 }]);
+    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />)).toContain('Honey · 1.23e45');
   });
 
   describe('the opening hive', () => {
-    const html = () => render(<App state={signal(initialState())} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />);
+    const html = () => render(<App state={signal(initialState())} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
     const count = (state: string) => html().match(new RegExp(`data-state="${state}"`, 'g'))?.length ?? 0;
 
     it('draws the hive as an SVG', () => {
@@ -101,7 +51,7 @@ describe('App', () => {
     it('draws rings beyond the arc max radius as unmapped, whatever their state', () => {
       const s = initialState();
       const narrowed = { ...s, hive: { ...s.hive, maxRadius: 1 } };
-      const h = render(<App state={signal(narrowed)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />);
+      const h = render(<App state={signal(narrowed)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
       expect(h.match(/data-state="unmapped"/g)).toHaveLength(12 + 18 + 24 + 30);
       expect(h.match(/data-state="open"/g)).toHaveLength(1);
     });
@@ -109,12 +59,12 @@ describe('App', () => {
     it('draws a sanctum as a qliphah holding its planet’s glyph, dim', () => {
       const s = initialState();
       const withSanctum = { ...s, hive: { ...s.hive, cells: { ...s.hive.cells, '0,1': { kind: 'sealed', sanctum: 'Mercury' } as const } } };
-      const h = render(<App state={signal(withSanctum)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />);
+      const h = render(<App state={signal(withSanctum)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
       const cell = h.match(/<g[^>]*data-cell="0,1"[\s\S]*?<\/g>/)![0];
       expect(cell).toContain('data-state="sealed"');
       expect(cell).toMatch(/<text[^>]*class="sanctum"[^>]*>☿<\/text>/);
       // Dim: the sanctum's glyph is drawn below full opacity.
-      const css = readFileSync(join(import.meta.dirname, 'style.css'), 'utf8');
+      const css = allCss();
       const opacity = css.match(/\.sanctum\s*\{[^}]*opacity\s*:\s*([\d.]+)/)?.[1];
       expect(Number(opacity)).toBeLessThan(1);
       // An ordinary qliphah holds no glyph.
@@ -132,7 +82,7 @@ describe('App', () => {
         ...s,
         hive: { ...s.hive, contents: { '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' } as const } },
       };
-      expect(render(<App state={signal(placed)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />)).toContain('☉ Sol · 1 of 1 placed');
+      expect(render(<App state={signal(placed)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />)).toContain('☉ Sol · 1 of 1 placed');
     });
 
     it('puts no colour in the hive markup itself', () => {
@@ -141,7 +91,7 @@ describe('App', () => {
     });
 
     it('styles cells, the Heart and qliphoth only in gold and ground, never a hue', () => {
-      const css = readFileSync(join(import.meta.dirname, 'style.css'), 'utf8');
+      const css = allCss();
       const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter(([, sel]) => /\.(cell|heart|qliphah|unmapped)/.test(sel!));
       expect(rules.length).toBeGreaterThan(0);
       const colours = rules.flatMap(([, , body]) =>
@@ -153,13 +103,13 @@ describe('App', () => {
     it('lets a whole cell take a click or a drop, not only its stroke', () => {
       // Outlines are unfilled, and SVG only hit-tests painted areas by default,
       // so without this a release over an empty cell's interior misses the cell.
-      const css = readFileSync(join(import.meta.dirname, 'style.css'), 'utf8');
+      const css = allCss();
       const body = css.match(/(?:^|\n)\.cell \.outline\s*\{([^}]*)\}/)?.[1];
       expect(body).toMatch(/pointer-events\s*:\s*all/);
     });
 
     it('gives a hue to qi in motion and nothing else', () => {
-      const css = readFileSync(join(import.meta.dirname, 'style.css'), 'utf8');
+      const css = allCss();
       const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, sel, body]) => ({ sel: sel!.trim(), body: body! }));
       const fill = (sel: string) => rules.find((r) => r.sel === sel)?.body.match(/fill\s*:\s*([^;]+)/)?.[1]!.trim();
       expect(fill('.qi.raw')).toBe('var(--qi)');
@@ -176,359 +126,82 @@ describe('App', () => {
     });
   });
 
-  describe('click-to-pick, click-to-place', () => {
-    /** One render of the App, its dispatches collected, against a shared picked signal. */
-    const ui = (state: GameState, picked: Signal<Picked | null>, sent: Action[] = []) => {
-      const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked, drag: signal(null), inspected: signal(null) });
-      const cell = (k: string) => findAll(tree, (n) => n.props['data-cell'] === k)[0]!;
-      const row = (label: string) =>
-        findAll(tree, (n) => n.type === 'button' && String(n.props.children).startsWith(label))[0]!;
-      const available = () =>
-        findAll(tree, (n) => n.props['data-available'] === true).map((n) => n.props['data-cell'] as string);
-      return { tree, cell, row, available, click: (n: { props: Record<string, unknown> }) => (n.props.onClick as () => void)() };
+  describe('the first screen', () => {
+    const SAVES = { exportText: () => 'save', importText: () => true };
+    /**
+     * The App over `state`, with the view and (when `withSaves`) the save
+     * controls the host passes. The tree walk cannot enter the save controls,
+     * which keep hook state, so tests that click leave them out.
+     */
+    const ui = (state: GameState, withSaves = false, view = signal<View>('hive')) => {
+      const props = { state: signal(state), dispatch: noop, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null), view, ...(withSaves ? { saves: SAVES } : {}) };
+      const html = () => render(<App {...props} />);
+      const tree = () => App(props);
+      const buttons = () => findAll(tree(), (n) => n.type === 'button').map((n) => n.props.children);
+      const click = (label: string) => {
+        const hit = findAll(tree(), (n) => n.type === 'button' && n.props.children === label);
+        expect(hit, label).toHaveLength(1);
+        (hit[0]!.props.onClick as () => void)();
+      };
+      return { view, html, tree, buttons, click };
     };
-    const tending = initialState;
-    const flowing = () => apply(initialState(), { type: 'beginFlow', at: 0 });
-    const withSolOnA = () => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
-
-    it('picks a glyph from the allowance, showing it inset and the open cells it can go to', () => {
-      const picked = signal<Picked | null>(null);
-      const first = ui(tending(), picked);
-      expect(first.available()).toEqual([]);
-      first.click(first.row('☉ Sol'));
-      const after = ui(tending(), picked);
-      expect(after.row('☉ Sol').props['aria-pressed']).toBe(true);
-      expect(after.available().sort()).toEqual(['1,0', '2,0']);
-    });
-
-    it('places the picked glyph on an open cell, dispatching place stamped with the time', () => {
-      const picked = signal<Picked | null>(null);
-      const sent: Action[] = [];
-      const first = ui(tending(), picked);
-      first.click(first.row('☉ Sol'));
-      const then = ui(tending(), picked, sent);
-      then.click(then.cell('2,0'));
-      expect(sent).toEqual([{ type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 1234 }]);
-      expect(picked.value).toBeNull();
-    });
-
-    it('picks up a placed glyph and moves it, dispatching move stamped with the time', () => {
-      const picked = signal<Picked | null>(null);
-      const sent: Action[] = [];
-      const s = withSolOnA();
-      const before = ui(s, picked);
-      before.click(before.cell('1,0'));
-      const after = ui(s, picked, sent);
-      expect(after.cell('1,0').props.class).toContain('picked');
-      expect(after.available()).toEqual(['2,0']);
-      after.click(after.cell('2,0'));
-      expect(sent).toEqual([{ type: 'move', from: { q: 1, r: 0 }, to: { q: 2, r: 0 }, at: 1234 }]);
-    });
-
-    it('returns a picked-up glyph to the allowance, dispatching remove', () => {
-      const picked = signal<Picked | null>(null);
-      const sent: Action[] = [];
-      const s = withSolOnA();
-      const before = ui(s, picked);
-      before.click(before.cell('1,0'));
-      const after = ui(s, picked, sent);
-      after.click(after.row('☉ Sol'));
-      expect(sent).toEqual([{ type: 'remove', cell: { q: 1, r: 0 }, at: 1234 }]);
-    });
-
-    it('swaps a picked-up glyph with the glyph on the cell clicked, dispatching swap', () => {
-      const picked = signal<Picked | null>(null);
-      const sent: Action[] = [];
-      const s = apply(withSolOnA(), { type: 'place', variety: 'Luna', cell: { q: 2, r: 0 }, at: 0 });
-      const before = ui(s, picked);
-      before.click(before.cell('1,0'));
-      const after = ui(s, picked, sent);
-      expect(after.available()).toEqual(['2,0']);
-      after.click(after.cell('2,0'));
-      expect(sent).toEqual([{ type: 'swap', a: { q: 1, r: 0 }, b: { q: 2, r: 0 }, at: 1234 }]);
-      expect(picked.value).toBeNull();
-    });
-
-    it('shows the allowance as where a glyph picked up from the hive can go back', () => {
-      const picked = signal<Picked | null>(null);
-      const tray = (v: ReturnType<typeof ui>) => findAll(v.tree, (n) => n.type === 'ul' && String(n.props.class).includes('allowance'))[0]!;
-      const before = ui(withSolOnA(), picked);
-      expect(tray(before).props['data-return']).toBe(false);
-      before.click(before.cell('1,0'));
-      expect(tray(ui(withSolOnA(), picked)).props['data-return']).toBe(true);
-    });
-
-    it('does not pick from an allowance that is all placed', () => {
-      const picked = signal<Picked | null>(null);
-      const s = withSolOnA();
-      const before = ui(s, picked);
-      before.click(before.row('☉ Sol'));
-      expect(picked.value).toBeNull();
-    });
-
-    it('picks and dispatches nothing during flow or a breather', () => {
-      const breather: GameState = { ...initialState(), session: { ...initialState().session, mode: 'breather' } };
-      for (const s of [flowing(), breather]) {
-        const picked = signal<Picked | null>(null);
-        const sent: Action[] = [];
-        const view = ui(s, picked, sent);
-        view.click(view.row('☉ Sol'));
-        view.click(view.cell('1,0'));
-        expect(picked.value).toBeNull();
-        expect(sent).toEqual([]);
-      }
-    });
-
-    it('shows no cell as available outside tending, even with something picked', () => {
-      const picked = signal<Picked | null>({ from: 'allowance', variety: 'Sol' });
-      expect(ui(flowing(), picked).available()).toEqual([]);
-    });
-
-    it('draws a placed glyph as its planetary symbol with its variety name', () => {
-      const html = render(<App state={signal(withSolOnA())} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />);
-      const cell = html.match(/<g[^>]*data-cell="1,0"[\s\S]*?<\/g>/)![0];
-      expect(cell).toMatch(/class="glyph"[^>]*>☉</);
-      expect(cell).toMatch(/class="variety"[^>]*>Sol</);
-    });
-  });
-
-  describe('active paths', () => {
-    const at = (s: GameState) => render(<App state={signal(s)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} />);
-    const A = { q: 1, r: 0 };
-    const B = { q: 2, r: 0 };
-    const withSolAndLuna = () =>
-      [{ type: 'place', variety: 'Sol', cell: A, at: 0 }, { type: 'place', variety: 'Luna', cell: B, at: 0 }].reduce(
-        (s, a) => apply(s, a as Action),
-        initialState(),
-      );
-
-    const flowing = (s: GameState): GameState => ({ ...s, session: { ...s.session, mode: 'flow' } });
-
-    it('draws the Samekh line between ☉ and ☽ with its letter at the midpoint while Samekh is active in flow', () => {
-      const html = at(flowing(withSolAndLuna()));
-      const path = html.match(/<g[^>]*data-path="Samekh"[\s\S]*?<\/g>/)![0];
-      // A at (15, 8.66) and B at (30, 17.32), in SVG units.
-      expect(path).toMatch(/<line[^>]*x1="15(\.00)?"[^>]*y1="8\.66"[^>]*x2="30(\.00)?"[^>]*y2="17\.32"/);
-      expect(path).toMatch(/<text[^>]*x="22\.50"[^>]*y="12\.99"[^>]*>ס<\/text>/);
-    });
-
-    it('draws path lines in flow and in a breather, and not in tending', () => {
-      const s = withSolAndLuna();
-      expect(at(s)).not.toContain('data-path');
-      expect(at(flowing(s))).toContain('data-path="Samekh"');
-      expect(at({ ...s, session: { ...s.session, mode: 'breather' } })).toContain('data-path="Samekh"');
-    });
-
-    it('draws no Samekh line or letter without both a ☉ and a ☽ in one component', () => {
-      const s = withSolAndLuna();
-      const html = at(flowing(apply(s, { type: 'remove', cell: B, at: 0 })));
-      expect(html).not.toContain('data-path');
-      expect(html).not.toContain('ס');
-    });
-  });
-
-  describe('route dots', () => {
-    /** The qi dots in one render of the App: each its route's source and the tint it carries. */
-    const dots = (state: GameState) =>
-      findAll(App({ state: signal(state), dispatch: noop, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null) }), (n) =>
-        String(n.props.class).split(' ').includes('qi'),
-      ).map((n) => ({ source: n.props['data-source'], tint: n.props['data-tint'] }));
-    const withSolOnA = () => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
-    const inMode = (s: GameState, mode: 'flow' | 'breather'): GameState => ({ ...s, session: { ...s.session, mode } });
-
-    it('travel each route in flow and in a breather, and not in tending', () => {
-      expect(dots(withSolOnA())).toEqual([]);
-      for (const mode of ['flow', 'breather'] as const) {
-        const seen = dots(inMode(withSolOnA(), mode));
-        expect(seen.length).toBeGreaterThan(0);
-        expect(seen.every((d) => d.source === '1,0')).toBe(true);
-      }
-    });
-
-    it('leave a stranded source without dots', () => {
-      const solOnB = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 0 });
-      expect(dots(inMode(solOnB, 'flow'))).toEqual([]);
-    });
-
-    it('take the tint along the route: pale gold before Luna, Water after', () => {
-      let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 0 });
-      s = apply(s, { type: 'place', variety: 'Luna', cell: { q: 1, r: 0 }, at: 0 });
-      // Sol on B → Luna on A → Heart: raw leaving Sol, Water leaving Luna.
-      expect(dots(inMode(s, 'flow'))).toEqual([
-        { source: '2,0', tint: 'raw' },
-        { source: '2,0', tint: 'Water' },
-      ]);
-    });
-  });
-
-  describe('drag to place', () => {
-    /** A render of the App with shared picked and drag signals, its dispatches collected. */
-    const ui = (state: GameState, drag: Signal<Picked | null>, sent: Action[] = [], picked = signal<Picked | null>(null)) => {
-      const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked, drag, inspected: signal(null) });
-      const cell = (k: string) => findAll(tree, (n) => n.props['data-cell'] === k)[0]!;
-      const row = (label: string) =>
-        findAll(tree, (n) => n.type === 'button' && String(n.props.children).startsWith(label))[0]!;
-      const available = () =>
-        findAll(tree, (n) => n.props['data-available'] === true).map((n) => n.props['data-cell'] as string);
-      const fire = (n: { props: Record<string, unknown> }, name: string) =>
-        (n.props[name] as ((e: unknown) => void) | undefined)?.({ pointerId: 1, currentTarget: { releasePointerCapture() {} } });
-      const end = () => findAll(tree, (n) => n.type === 'main')[0]!;
-      return { cell, row, available, end, down: (n: never) => fire(n, 'onPointerDown'), up: (n: never) => fire(n, 'onPointerUp') };
-    };
-    /** Presses on `from`, releases on `to`, and lets the release bubble to the page, re-rendering between. */
-    const dragFrom = (state: GameState, from: (v: ReturnType<typeof ui>) => unknown, to: (v: ReturnType<typeof ui>) => unknown, picked = signal<Picked | null>(null)) => {
-      const drag = signal<Picked | null>(null);
-      const sent: Action[] = [];
-      const a = ui(state, drag, sent, picked);
-      a.down(from(a) as never);
-      const b = ui(state, drag, sent, picked);
-      const during = b.available();
-      b.up(to(b) as never);
-      b.up(b.end() as never);
-      return { sent, during, drag, picked };
-    };
-    const withSolOnA = () => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
-
-    it('drags a glyph from the allowance to an open cell, dispatching place stamped with the time', () => {
-      const { sent, drag } = dragFrom(initialState(), (v) => v.row('☉ Sol'), (v) => v.cell('2,0'));
-      expect(sent).toEqual([{ type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 1234 }]);
-      expect(drag.value).toBeNull();
-    });
-
-    it('drags a glyph from one cell to another, dispatching move stamped with the time', () => {
-      const { sent } = dragFrom(withSolOnA(), (v) => v.cell('1,0'), (v) => v.cell('2,0'));
-      expect(sent).toEqual([{ type: 'move', from: { q: 1, r: 0 }, to: { q: 2, r: 0 }, at: 1234 }]);
-    });
-
-    it('drags a glyph onto another glyph, swapping them', () => {
-      const both = apply(withSolOnA(), { type: 'place', variety: 'Luna', cell: { q: 2, r: 0 }, at: 0 });
-      const { sent, during } = dragFrom(both, (v) => v.cell('1,0'), (v) => v.cell('2,0'));
-      expect(during).toEqual(['2,0']);
-      expect(sent).toEqual([{ type: 'swap', a: { q: 1, r: 0 }, b: { q: 2, r: 0 }, at: 1234 }]);
-    });
-
-    it('drags a glyph from the hive back to the allowance, dispatching remove', () => {
-      const { sent, drag } = dragFrom(withSolOnA(), (v) => v.cell('1,0'), (v) => v.row('☽ Luna'));
-      expect(sent).toEqual([{ type: 'remove', cell: { q: 1, r: 0 }, at: 1234 }]);
-      expect(drag.value).toBeNull();
-    });
-
-    it('shows the cells the dragged glyph can go to while dragging', () => {
-      expect(dragFrom(initialState(), (v) => v.row('☉ Sol'), (v) => v.cell('2,0')).during.sort()).toEqual(['1,0', '2,0']);
-      expect(dragFrom(withSolOnA(), (v) => v.cell('1,0'), (v) => v.cell('2,0')).during).toEqual(['2,0']);
-    });
-
-    it('dispatches nothing when dropped on a cell the glyph cannot go to, or off the hive', () => {
-      for (const to of ['0,0', '1,-1', '3,0', '1,0']) {
-        const { sent, drag } = dragFrom(withSolOnA(), (v) => v.cell('1,0'), (v) => v.cell(to));
-        expect(sent).toEqual([]);
-        expect(drag.value).toBeNull();
-      }
-      const { sent, drag } = dragFrom(initialState(), (v) => v.row('☉ Sol'), (v) => v.row('☽ Luna'));
-      expect(sent).toEqual([]);
-      expect(drag.value).toBeNull();
-    });
-
-    it('does not drag from an allowance that is all placed', () => {
-      const { sent, during } = dragFrom(withSolOnA(), (v) => v.row('☉ Sol'), (v) => v.cell('2,0'));
-      expect(during).toEqual([]);
-      expect(sent).toEqual([]);
-    });
-
-    it('drags nothing and dispatches nothing during flow or a breather', () => {
-      const flowing = apply(withSolOnA(), { type: 'beginFlow', at: 0 });
-      const breather: GameState = { ...withSolOnA(), session: { ...initialState().session, mode: 'breather' } };
-      for (const s of [flowing, breather]) {
-        for (const from of [(v: ReturnType<typeof ui>) => v.row('☽ Luna'), (v: ReturnType<typeof ui>) => v.cell('1,0')]) {
-          const { sent, during, drag } = dragFrom(s, from, (v) => v.cell('2,0'));
-          expect(during).toEqual([]);
-          expect(sent).toEqual([]);
-          expect(drag.value).toBeNull();
-        }
-      }
-    });
-
-    it('leaves click-to-pick unchanged when pressed and released on the same glyph', () => {
-      const picked = signal<Picked | null>(null);
-      const r = dragFrom(withSolOnA(), (v) => v.cell('1,0'), (v) => v.cell('1,0'), picked);
-      expect(r.sent).toEqual([]);
-      const view = ui(withSolOnA(), r.drag, r.sent, picked);
-      (view.cell('1,0').props.onClick as () => void)();
-      expect(picked.value).toEqual({ from: 'cell', cell: { q: 1, r: 0 } });
-      const after = ui(withSolOnA(), r.drag, r.sent, picked);
-      expect(after.available()).toEqual(['2,0']);
-    });
-  });
-
-  describe('the Inspector', () => {
-    const A: Hex = { q: 1, r: 0 };
-    const B: Hex = { q: 2, r: 0 };
-    const puzzle = () =>
-      [
-        { type: 'place', variety: 'Sol', cell: B, at: 0 },
-        { type: 'place', variety: 'Luna', cell: A, at: 0 },
-      ].reduce((s, a) => apply(s, a as Action), initialState());
-    const ui = (state: GameState, inspected: Signal<Hex | null>, picked = signal<Picked | null>(null), sent: Action[] = []) => {
-      const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1, picked, drag: signal(null), inspected });
-      const cell = (k: string) => findAll(tree, (n) => n.props['data-cell'] === k)[0]!;
-      const panel = () => findAll(tree, (n) => n.props.class === 'inspector')[0]!;
-      const lines = () => findAll(panel(), (n) => n.type === 'p').map((n) => String(n.props.children));
-      const click = (k: string) => (cell(k).props.onClick as () => void)();
-      return { tree, cell, panel, lines, click };
+    /** A first session of one minute, ended and dismissed back to tending. */
+    const played = () => {
+      const s = apply(advance(startFlow(initialState(), 0), 60, 'flow'), { type: 'endFlow', at: 60_000 });
+      return apply(s, { type: 'dismiss', at: 60_000 });
     };
 
-    it('is a fixed panel, empty until a cell is clicked', () => {
-      const v = ui(puzzle(), signal(null));
-      expect(v.panel()).toBeDefined();
-      expect(v.lines()).toEqual([]);
+    it('holds exactly the seven things on a fresh game', () => {
+      const v = ui(initialState());
+      const html = v.html();
+      // The hive with the Heart and the bordering qliphah.
+      expect(html).toContain('class="hive-map"');
+      expect(html).toContain('aria-label="Heart"');
+      expect(html).toContain('aria-label="Qliphah"');
+      // Honey 0 and the Goal.
+      expect(html).toContain('Honey · 0');
+      expect(html).toContain(goal(initialState()));
+      // Sol and Luna, unplaced, and Begin flow: the only controls.
+      expect(v.buttons()).toEqual(['☉ Sol · 0 of 1 placed', '☽ Luna · 0 of 1 placed', 'Begin flow']);
+      // Nothing else: the main element's children are exactly these.
+      const main = v.tree() as VNode<{ children: unknown[] }>;
+      expect(main.props.children.filter(Boolean)).toHaveLength(5);
+      expect(html).not.toContain('class="inspector"');
+      expect(html).not.toContain('Save');
+      expect(html).not.toContain('Almanac');
+      expect(html).not.toContain('Grimoire');
     });
 
-    it('fills with the clicked cell’s readout, in flow as in tending', () => {
-      const inspected = signal<Hex | null>(null);
-      const flowing = apply(puzzle(), { type: 'beginFlow', at: 0 });
-      ui(flowing, inspected).click('1,0');
-      expect(inspected.value).toEqual(A);
-      expect(ui(flowing, inspected).lines()).toEqual([
-        '☽ Luna · Salt · tints 🜄',
-        'Fixes 30% of passing qi into Tide',
-        'On route from Sol · 2.0 qi/s through',
-        'Tide  0  · releases in next breather',
-      ]);
+    it('shows the Almanac and Grimoire entries once the first session has ended', () => {
+      const v = ui(played());
+      expect(v.buttons()).toEqual(expect.arrayContaining(['Almanac', 'Grimoire', 'Begin flow']));
     });
 
-    it('updates its numbers as the state advances during flow', () => {
-      const inspected = signal<Hex | null>(A);
-      const flowing = apply(puzzle(), { type: 'beginFlow', at: 0 });
-      expect(ui(advance(flowing, 100, 'flow'), inspected).lines()[3]).toBe('Tide  60  · releases in next breather');
+    it('keeps the entries off the flow screen', () => {
+      const v = ui(startFlow(played(), 120_000));
+      expect(v.buttons()).toEqual(['Pause', 'End']);
     });
 
-    it('inspects a glyph clicked while tending and picks it up, as before', () => {
-      const inspected = signal<Hex | null>(null);
-      const picked = signal<Picked | null>(null);
-      ui(puzzle(), inspected, picked).click('1,0');
-      expect(inspected.value).toEqual(A);
-      expect(picked.value).toEqual({ from: 'cell', cell: A });
-    });
+    for (const entry of ['Almanac', 'Grimoire'] as const) {
+      it(`opens the ${entry} placeholder view and comes back to the hive`, () => {
+        const v = ui(played());
+        v.click(entry);
+        expect(v.view.value).toBe(entry.toLowerCase());
+        expect(v.html()).toMatch(new RegExp(`<section[^>]*aria-label="${entry}"`));
+        expect(v.html()).not.toContain('class="hive-map"');
+        v.click('Hive');
+        expect(v.view.value).toBe('hive');
+        expect(v.html()).toContain('class="hive-map"');
+      });
+    }
 
-    it('inspects the cell a click places a glyph on', () => {
-      const inspected = signal<Hex | null>(null);
-      const picked = signal<Picked | null>({ from: 'allowance', variety: 'Sol' });
-      const sent: Action[] = [];
-      ui(initialState(), inspected, picked, sent).click('2,0');
-      expect(sent).toHaveLength(1);
-      expect(inspected.value).toEqual(B);
-    });
-
-    it('marks the inspected cell on the map', () => {
-      const v = ui(puzzle(), signal<Hex | null>(A));
-      expect(v.cell('1,0').props['data-inspected']).toBe(true);
-      expect(v.cell('2,0').props['data-inspected']).toBe(false);
-    });
-
-    it('never opens on hover: no cell has an enter or over handler', () => {
-      const v = ui(puzzle(), signal(null));
-      const hovers = findAll(v.tree, (n) => Object.keys(n.props).some((p) => /^on(Pointer|Mouse)(Enter|Over|Move)$/.test(p)));
-      expect(hovers).toEqual([]);
+    it('keeps export and import reachable, in the Almanac', () => {
+      const view = signal<View>('hive');
+      ui(played(), false, view).click('Almanac');
+      const html = ui(played(), true, view).html();
+      expect(html).toContain('<summary>Save</summary>');
+      expect(html).toContain('>Export</button>');
+      expect(html).toContain('>Import</button>');
     });
   });
 });

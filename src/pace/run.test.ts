@@ -1,17 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { runPace, type Milestone, type Strategy } from './run';
 import { gte, D } from '../engine/num';
-import { STRATEGIES } from './registry';
+import { MILESTONES, STRATEGIES } from './registry';
+import { formatReport } from './format';
+import { isBreather } from '../engine/engine';
 
 describe('runPace', () => {
-  it('runs tending strategies once per cycle, after a 50-minute flow session and a breather', () => {
+  it('runs tending strategies once per cycle, after a 50-minute flow session and a breather, which credits no time', () => {
     const seen: { credited: number; mode: string }[] = [];
     const spy: Strategy = { id: 'spy', tend: (s) => (seen.push({ credited: s.credited, mode: s.session.mode }), s) };
     runPace({ hours: 3, milestones: [], strategies: [spy] });
     expect(seen).toEqual([
-      { credited: 3600, mode: 'tending' },
-      { credited: 7200, mode: 'tending' },
-      { credited: 10800, mode: 'tending' },
+      { credited: 3000, mode: 'tending' },
+      { credited: 6000, mode: 'tending' },
+      { credited: 9000, mode: 'tending' },
+      { credited: 12000, mode: 'tending' },
     ]);
   });
 
@@ -19,17 +22,21 @@ describe('runPace', () => {
     const honey: Milestone = { id: 'h', label: '6000 honey', target: '—', reached: (s) => gte(s.honey, D(6000)) };
     const report = runPace({ hours: 4, milestones: [honey], strategies: STRATEGIES });
     // The first cycle makes nothing (an empty hive). The second makes 4200 in
-    // flow and 2400 in its breather, so 6000 is first seen at the end of it.
-    expect(report.reached).toEqual([{ id: 'h', label: '6000 honey', target: '—', hours: 2 }]);
+    // flow and 2400 in its breather, so 6000 is first seen at the end of it,
+    // with 100 minutes of flow credited.
+    expect(report.reached).toEqual([{ id: 'h', label: '6000 honey', target: '—', hours: 100 / 60 }]);
   });
 
   it('grows honey and Tide at the opening layout’s computed rates once the allowance is placed', () => {
     const report = runPace({ hours: 3, milestones: [], strategies: STRATEGIES });
     // Sol on B, Luna on A (02-hive.md): 1.4 honey/s and 0.6 Tide/s in flow
     // (50 min: 4200 honey, 1800 Tide); 2 honey/s at ×2 in a breather (10 min:
-    // 2400 honey, no Tide). The first cycle runs on the empty hive.
-    expect(report.state.honey.toNumber()).toBeCloseTo(2 * (4200 + 2400));
-    expect(report.state.tide.toNumber()).toBeCloseTo(2 * 1800);
+    // 2400 honey), and the breather releases the 1800 Tide through Samekh
+    // (☉ beside ☽) at ×1.5: 2700 honey, leaving no Tide. Three hours take four
+    // cycles of 50 credited minutes; the first runs on the empty hive. ☉'s
+    // second glyph, from level 1, has no free cell in the opening hive.
+    expect(report.state.honey.toNumber()).toBeCloseTo(3 * (4200 + 2400 + 2700));
+    expect(report.state.tide.toNumber()).toBeCloseTo(0);
   });
 
   it('lists registered milestones the run never reached, with their targets', () => {
@@ -43,5 +50,25 @@ describe('runPace', () => {
     const report = runPace({ hours: 5, milestones: [], strategies: [] });
     expect(report.endHours).toBe(5);
     expect(report.gaps).toEqual([{ from: { label: 'start', hours: 0 }, to: { label: 'end of run', hours: 5 } }]);
+  });
+
+  it('works ☉ and ☽ habits in turn, starting with ☉', () => {
+    const report = runPace({ hours: 3, milestones: [], strategies: [] });
+    // Four 50-minute sessions: ☉, ☽, ☉, ☽.
+    expect(report.state.planetTime).toEqual({ Sun: 6000, Moon: 6000 });
+  });
+
+  it('takes each breather the session banked and lets it run to its engine-computed end', () => {
+    const report = runPace({ hours: 3, milestones: [], strategies: STRATEGIES });
+    // A 50-minute session banks a 10-minute breather; the opening hive has no Resh.
+    const breathers = report.state.history.filter(isBreather);
+    expect(breathers.map((b) => b.seconds)).toEqual([600, 600, 600, 600]);
+    expect(report.state.breather).toBeNull();
+  });
+
+  it('gives identical reports on two runs', () => {
+    const run = () => runPace({ hours: 15, milestones: MILESTONES, strategies: STRATEGIES });
+    expect(formatReport(run())).toEqual(formatReport(run()));
+    expect(run()).toEqual(run());
   });
 });

@@ -1,0 +1,136 @@
+/**
+ * The flow session and its end (03-cadence.md, Flow session; End of session):
+ * lengths and the countdown, crediting flow time, the honesty report and the
+ * settled result, which banks a breather. Pure.
+ */
+import { add, type Num } from './num';
+import type { Planet } from './hive';
+import { TUNING } from './catalogue';
+import { habitById, session, type Away, type GameState, type SessionReport } from './state';
+
+/** Whether `minutes` is a flow length the player may choose: whole minutes within the tuned bounds (10 to 180). */
+export const isFlowLength = (minutes: number): boolean =>
+  Number.isInteger(minutes) && minutes >= TUNING.flowLengths.min && minutes <= TUNING.flowLengths.max;
+
+/**
+ * The flow countdown, in seconds: the planned length less the session's trusted
+ * and provisional time, never below zero. Zero outside flow.
+ */
+export function remainingSeconds(state: GameState): number {
+  const s = state.session;
+  if (s.mode !== 'flow' || s.minutes === null) return 0;
+  return Math.max(0, s.minutes * 60 - s.trusted - s.provisional.awaySeconds);
+}
+
+/**
+ * The breather banked for `credited` seconds: a share of them, clamped, or
+ * null under the minimum (TUNING.banking).
+ */
+export function bankedFor(credited: number): number | null {
+  const b = TUNING.banking;
+  if (credited < b.minCredited) return null;
+  return Math.round(Math.min(b.maxSeconds, Math.max(b.minSeconds, credited * b.share)));
+}
+
+/**
+ * Begins a flow session on `habit` for `minutes`, at `at`. Refused outside
+ * tending (so during a breather or a session), with honesty owed, for an
+ * unknown habit or for a length out of bounds. A banked breather stays banked;
+ * a report still shown is cleared.
+ */
+export function beginFlow(state: GameState, habit: string, minutes: number, at: number): GameState {
+  // The report must be answered first; flow never settles it silently.
+  if (state.honesty || state.session.mode !== 'tending') return state;
+  if (!isFlowLength(minutes) || !habitById(state, habit)) return state;
+  return { ...state, session: session('flow', at, habit, minutes), lastHabit: habit, report: null };
+}
+
+/** Pauses (`paused` true) or resumes a flow session; only flow pauses, and only a running one. */
+export function pauseFlow(state: GameState, paused: boolean): GameState {
+  const s = state.session;
+  if (s.mode !== 'flow' || s.paused === paused) return state;
+  return { ...state, session: { ...s, paused } };
+}
+
+/** `seconds` of provisional time earned on `planet` (none for null), with the production they held back. */
+export const away = (seconds: number, held: Num, tide: Num, planet: Planet | null): Away => ({
+  awaySeconds: seconds,
+  held,
+  tide,
+  planets: planet ? { [planet]: seconds } : {},
+});
+
+/** Two stretches of provisional time as one, each planet's seconds kept apart. */
+export function join(a: Away, b: Away): Away {
+  const planets: Partial<Record<Planet, number>> = { ...a.planets };
+  for (const [p, seconds] of Object.entries(b.planets) as [Planet, number][]) planets[p] = (planets[p] ?? 0) + seconds;
+  return { awaySeconds: a.awaySeconds + b.awaySeconds, held: add(a.held, b.held), tide: add(a.tide, b.tide), planets };
+}
+
+/**
+ * Credits `seconds` of flow time to `credited`, and to each planet its share
+ * in `planets`. Allowance follows from planet time, so nothing else changes.
+ */
+export function credit(state: GameState, seconds: number, planets: Away['planets']): GameState {
+  const planetTime = { ...state.planetTime };
+  for (const [p, s] of Object.entries(planets) as [Planet, number][]) planetTime[p] = (planetTime[p] ?? 0) + s;
+  return { ...state, credited: state.credited + seconds, planetTime };
+}
+
+/**
+ * Ends the flow session at `at`: provisional time becomes the honesty report
+ * owed, and the session's result becomes the report. With nothing owed the
+ * result is settled at once; otherwise `answerHonesty` settles it. Outside
+ * flow it changes nothing.
+ */
+export function endFlow(state: GameState, at: number): GameState {
+  const s = state.session;
+  if (s.mode !== 'flow') return state;
+  const owed = s.provisional.awaySeconds > 0 ? s.provisional : null;
+  // beginFlow is refused while honesty is owed, so none is owed from before.
+  const honesty = owed && state.honesty ? join(state.honesty, owed) : (owed ?? state.honesty);
+  const ended: GameState = { ...state, session: session('tending', at), honesty };
+  const habit = habitById(state, s.habit);
+  if (!habit) return ended;
+  const report: SessionReport = {
+    kind: 'session',
+    at,
+    habit: habit.id,
+    planet: habit.planet,
+    credited: s.trusted,
+    honey: s.made,
+    breather: null,
+  };
+  return honesty ? { ...ended, report } : settle(ended, report);
+}
+
+/**
+ * Answers the honesty report: Working credits its time (each planet its own
+ * share) and applies the held production; Not working drops both. Either way
+ * the session's result is then settled.
+ */
+export function answerHonesty(state: GameState, working: boolean): GameState {
+  const owed = state.honesty;
+  if (!owed) return state;
+  const answered: GameState = working
+    ? credit({ ...state, honey: add(state.honey, owed.held), tide: add(state.tide, owed.tide), honesty: null }, owed.awaySeconds, owed.planets)
+    : { ...state, honesty: null };
+  const r = state.report;
+  if (!r || r.kind !== 'session') return answered;
+  return settle(answered, working ? { ...r, credited: r.credited + owed.awaySeconds, honey: add(r.honey, owed.held) } : r);
+}
+
+/**
+ * Settles a session's final result: banks its breather (replacing any held),
+ * appends it to the history and shows it as the report.
+ */
+function settle(state: GameState, result: SessionReport): GameState {
+  const breather = bankedFor(result.credited);
+  const { at, habit, credited, honey } = result;
+  return {
+    ...state,
+    report: { ...result, breather },
+    banked: breather ?? state.banked,
+    history: [...state.history, { kind: 'session', at, habit, credited, honey }],
+  };
+}
