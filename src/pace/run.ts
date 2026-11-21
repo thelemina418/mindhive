@@ -60,7 +60,8 @@ export interface PaceReport {
  * attuned to ☉ and one to ☽, and works them in turn, ☉ first. Each cycle is a
  * 50-minute flow session run to its planned end (honesty, if owed, answered
  * Working), the breather it banked run to the end the engine set, then the
- * tending strategies. Milestones are checked after every phase.
+ * tending strategies; the strategies also run once before the first session,
+ * as a new game opens in tending. Milestones are checked after every phase.
  */
 export function runPace({ hours, milestones, strategies, seed = FIRST_SEED }: PaceOptions): PaceReport {
   let at = 0;
@@ -79,6 +80,16 @@ export function runPace({ hours, milestones, strategies, seed = FIRST_SEED }: Pa
       reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600 });
     }
   };
+  const tend = () => {
+    for (const s of strategies) state = s.tend(state, at);
+    at += TENDING_SECONDS * 1000;
+    state = advanceTo(state, at);
+    check();
+  };
+
+  // A new game opens in tending with the opening allowance: the player lays it
+  // out (and sets a target) before the first session, so it is not run empty.
+  tend();
 
   while (state.credited < hours * 3600) {
     const before = state.credited;
@@ -98,10 +109,7 @@ export function runPace({ hours, milestones, strategies, seed = FIRST_SEED }: Pa
     }
     check();
 
-    for (const s of strategies) state = s.tend(state, at);
-    at += TENDING_SECONDS * 1000;
-    state = advanceTo(state, at);
-    check();
+    tend();
 
     cycles++;
     // Credited time is flow time only: breathers and tending credit nothing.

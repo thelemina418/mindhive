@@ -83,15 +83,15 @@ describe('the conquest milestones', () => {
 
   it('reaches First conquest in a default run', () => {
     const report = runPace({ hours: 3, milestones: MILESTONES, strategies: STRATEGIES });
-    // Cycle 1 runs on the empty hive; its tending places Sol on B and Luna on
-    // A and targets (0,1). Diverting 0.252 qi/s, the 1 000 resistance is met
-    // 3 968 s into the target's visible flow: 3 000 s in session 2 absorb 756,
-    // and its breather (×2) the rest, so it is first seen after session 2.
+    // Tending before the first session places Sol on B and Luna on A and
+    // targets (0,1). Diverting 0.252 qi/s, the 1 000 resistance is met 3 968 s
+    // into the target's visible flow: 3 000 s in session 1 absorb 756, and its
+    // breather (×2) the rest, so it is first seen after session 1.
     expect(report.reached.find((m) => m.id === 'first-conquest')).toEqual({
       id: 'first-conquest',
       label: 'First conquest',
       target: '≤1h',
-      hours: 100 / 60,
+      hours: 50 / 60,
     });
   });
 });

@@ -296,6 +296,46 @@ Both flags are expected until conquest (spec 04) and the zodiac (spec 05) add mi
 
 ## 04: Conquest
 
+### Review fixes
+
+**Built**: the integration branch's code-review findings.
+- **Save shape check** moved from `src/save/store.ts` (407 lines) into `src/save/shape.ts` (`fits`, `cellsFit`, the template, `isGameState`), so no file is over 400 lines.
+- **Lock hue**: DESIGN.md's Reagent Rule now records its one exception, #34's: an element-locked qliphah's symbol takes its element's hue; its stroke and bar stay gold.
+- **The target's resistance bar** is strokes only (the Burin Rule): an outlined track and, for the absorbed share, a heavier gold line along its middle (`<line class="bar-fill">`, `fill: none`), drawn only above 0.
+- **`targetUnlocked`, `canTarget` and `bordersTarget`** live in `src/engine/target.ts`, exported through the engine, so `readyToTend`'s doc sits on it again and the router and the Inspector share one `bordersTarget`. The Goal's `sanctumReached` is `isTargetable` on the sanctum's cell (the same test, now within the arc's radius as targeting is).
+- **`percent`** is in `src/ui/format.ts`, used by the Conquest bar, the Inspector and the summary, which floored without its float slack: a 0.29 share read `+28%`, now `+29%`.
+- **`readyToTend` counts unplaced sigils** (a Conduit) as well as glyphs. `remainingSigils(state, sigil)` is exported and used by the `placeSigil` guard, `App`'s pick and drop guards and the pace runner's `unplaced`.
+- **An ordinary qliphah's heading is `Qliphah · ring N`**, as the spec gives it (was `Qliphah · sealed`).
+- **The glyph conquest line**: every glyph whose drain or diversion is non-zero ends with one conquest line, `Drain 20% · Diverting 0.25 qi/s` beside the target, `Drain 20%` alone elsewhere, and the route line no longer carries the drain. This replaces #36's and #37's split. Five lines still hold: a glyph is never both a source (honey line) and a Tide store, so name, effect, route, one of those and the conquest line is the most; a routed Sol beside the target is tested at exactly five.
+- **`TUNING.conquest`** holds `divertShare` (was top-level `diversion`) and `drainPerQliphah`, the spec's shape.
+- **The pace runner tends before the first session**: a new game opens in tending with the opening allowance, so the strategies run once at the start, and session 1 no longer runs on an empty hive. This changes the runner loop, which the registry's doc says never changes; the ticket asked for the tending heuristic, and the empty first session was the loop's.
+- **Cleanups**: `unabsorbed` returns the target's full `resistance` beside `left`, so `sessionConquest` and `answeredConquest` no longer rebuild it (and `left.left` is gone); Decimal arithmetic in `conquest.ts`, `flow.ts` and the Inspector goes through `num.ts` (a new `toNumber`); the Inspector's `dispatch` and `now` are required.
+
+**Improvised**:
+- **Beside a locked target a glyph still shows `Diverting 0 qi/s`** after its drain (#39's choice, so the lock reads as the reason); `Drain N%` stands alone only on a glyph not bordering the target.
+- **A glyph no qi reaches shows no conquest line**: its drain is the router's, reported only for cells qi passes through.
+- Seams tested: `readyToTend`/`remainingSigils` via `apply`; `inspect`; the `SessionSummary` render (0.29); the stylesheet (bar strokes); the `App` render (bar length); `runPace` (tending before session 1) and the registry's First conquest.
+
+**Pace runner reported** (default span, 15 credited hours):
+
+```
+Pace · 18 cycles · 15.0h credited · honey 431 667
+
+Milestones (milestone · credited hours · target)
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 9.2h with no new milestone (☉ level 3 5.8h → end of run 15.0h)
+```
+
+- **First conquest is at 0.8h**, within `≤1h`: (0,1) is targeted before session 1, and session 1's breather finishes it. ☿ and ♀ are still not reached, for #45's reason (no route longer than two glyphs within the 7 cells ring 1 leaves).
+
 ### #45 Pace runner conquers
 
 **Built**: the `target-nearest-conquerable-qliphah` move is real. With no target, it orders the qliphoth `canTarget` allows (bordering the hive, within the arc's radius) nearest ring first, a sanctum before an ordinary qliphah on the same ring, then least resistance left (resistance less `absorbed`), then `cellsWithin` order; it targets the first whose trial diversion in flow (`hiveRates(…).diversion`) is above zero. A target already set is left alone. `place-all-allowance` now places Conduits through `placeSigil`, counted as non-sources so they fill a source's route gaps after the non-source glyphs. New milestones in `src/pace/registry.ts`: First conquest (`≤1h`, any cell in `hive.conquered`), ☿ unsealed (`3–5h`) and ♀ unsealed (`6–9h`, each from `state.unsealed`). Both moves act only through `apply`.
