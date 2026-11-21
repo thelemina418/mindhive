@@ -13,6 +13,16 @@ describe('the baseline place-all-allowance move', () => {
     });
   });
 
+  it('places a Conduit like a non-source glyph, filling the gap on a source’s route', () => {
+    // Allowance edited on the hive, as engine fixtures do: one Sol and one Conduit.
+    const start = initialState();
+    const state = { ...start, hive: { ...start.hive, allowance: { planets: { Sun: 1 }, sigils: { Conduit: 1 } } } };
+    expect(placeAll.tend(state, 0).hive.contents).toEqual({
+      '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' },
+      '1,0': { kind: 'sigil', sigil: 'Conduit' },
+    });
+  });
+
   it('changes nothing once the allowance is all placed', () => {
     const placed = placeAll.tend(initialState(), 0);
     expect(placeAll.tend(placed, 0)).toBe(placed);

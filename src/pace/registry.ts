@@ -17,7 +17,10 @@ import {
   VARIETIES,
   type GameState,
   type Hex,
+  placedSigils,
+  sigilAllowance,
   type Planet,
+  type SigilKind,
   type Variety,
 } from '../engine/engine';
 import { gt, ZERO, type Num } from '../engine/num';
@@ -69,17 +72,26 @@ const conquestMilestones: Milestone[] = [
   { id: 'unseal-venus', label: '♀ unsealed', target: '6–9h', reached: (s) => s.unsealed.includes('Venus') },
 ];
 
-/** A glyph the allowance still has room for: one entry per unplaced glyph. */
-function unplaced(state: GameState): Variety[] {
-  const out: Variety[] = [];
+/** A glyph variety, or a sigil kind (a Conduit). */
+type Piece = Variety | SigilKind;
+
+const isSigil = (p: Piece): p is SigilKind => p === 'Conduit';
+
+/** What the allowance still has room for: one entry per unplaced glyph, then per unplaced sigil. */
+function unplaced(state: GameState): Piece[] {
+  const out: Piece[] = [];
   for (const planet of allowedPlanets(state)) {
     const variety = VARIETIES[planet]?.[0];
     if (variety) for (let n = remaining(state, planet); n > 0; n--) out.push(variety);
   }
+  for (const sigil of Object.keys(state.hive.allowance.sigils) as SigilKind[]) {
+    for (let n = sigilAllowance(state.hive, sigil) - placedSigils(state.hive, sigil); n > 0; n--) out.push(sigil);
+  }
   return out;
 }
 
-const isSource = (v: Variety): boolean => CATALOGUE[v].emits !== undefined;
+/** Sigils carry qi but emit none, so they fill a route's gaps like a non-source glyph. */
+const isSource = (p: Piece): boolean => !isSigil(p) && CATALOGUE[p].emits !== undefined;
 
 /**
  * The cells strictly between `from` and the Heart on the shortest chain that
@@ -94,18 +106,19 @@ function cellsBetween(state: GameState, from: Hex): Hex[] | null {
 }
 
 /**
- * Places every glyph the allowance still has room for, only through `apply`.
+ * Places every glyph and sigil the allowance still has room for, only through `apply`.
  * Each source goes on the free open cell farthest from the Heart that still
- * gets a route once the empty cells between are filled with the glyphs left
+ * gets a route once the empty cells between are filled with the glyphs and Conduits left
  * over; those cells are then filled (nearest the Heart first, non-sources
  * before sources). Any glyph still unplaced goes on the free cell nearest the
  * Heart.
  */
 function placeAllAllowance(state: GameState, at: number): GameState {
   let s = state;
-  const put = (variety: Variety, cell: Hex) => (s = apply(s, { type: 'place', variety, cell, at }));
+  const put = (piece: Piece, cell: Hex) =>
+    (s = apply(s, isSigil(piece) ? { type: 'placeSigil', sigil: piece, cell, at } : { type: 'place', variety: piece, cell, at }));
   // Non-sources first, so they are taken before sources to fill the cells between.
-  const take = (pool: Variety[]) => pool.sort((a, b) => Number(isSource(a)) - Number(isSource(b))).shift()!;
+  const take = (pool: Piece[]) => pool.sort((a, b) => Number(isSource(a)) - Number(isSource(b))).shift()!;
 
   for (;;) {
     const pool = unplaced(s);
@@ -123,10 +136,10 @@ function placeAllAllowance(state: GameState, at: number): GameState {
     for (const c of choice.empty!) put(take(pool), c);
   }
 
-  for (const variety of unplaced(s)) {
+  for (const piece of unplaced(s)) {
     const cell = cellsWithin(HIVE_RADIUS).find((c) => isFree(s.hive, c));
     if (!cell) break;
-    put(variety, cell);
+    put(piece, cell);
   }
   return s;
 }
