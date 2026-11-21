@@ -3,6 +3,7 @@ import { openingHive, type Hex, type Hive, type Planet, type Variety } from './h
 import { move, place, remaining, remove, swap } from './placement';
 import { TUNING } from './catalogue';
 import { hiveRates } from './routing';
+import { planetAllowance, planetLevel } from './levels';
 
 export * from './hive';
 export * from './catalogue';
@@ -11,6 +12,7 @@ export type { ActivePath } from './paths';
 export { isFree, placedCount, remaining } from './placement';
 export { goal, NIGREDO_GOALS } from './goal';
 export { disclosure, type Disclosed } from './disclosure';
+export { levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
 
 /**
  * The three things the player can be doing (philosophy.md). Flow and breather
@@ -35,6 +37,11 @@ export interface GameState {
    * (ADR-0002), so it only ever rises.
    */
   readonly credited: number;
+  /**
+   * Credited flow seconds per planet, from habits attuned to it: what planet
+   * levels key off. Real-life progress (ADR-0002): only ever rises.
+   */
+  readonly planetTime: Readonly<Partial<Record<Planet, number>>>;
   /** Whether the host last reported the tab as visible. */
   readonly visible: boolean;
   /** The honesty report owed for ended flow sessions, or null once answered. */
@@ -120,15 +127,18 @@ export interface Away {
   readonly held: Num;
   /** Tide fixed in hidden flow. */
   readonly tide: Num;
+  /** The planet the time would credit if confirmed as Working, or null for none. */
+  readonly planet: Planet | null;
 }
 
-const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO, tide: ZERO };
+const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO, tide: ZERO, planet: null };
 
 /** Two stretches of provisional time as one. */
 const join = (a: Away, b: Away): Away => ({
   awaySeconds: a.awaySeconds + b.awaySeconds,
   held: add(a.held, b.held),
   tide: add(a.tide, b.tide),
+  planet: a.planet ?? b.planet,
 });
 
 /** Adds `more` provisional time to the report owed, if there is any to add. */
@@ -225,6 +235,7 @@ export function initialState(): GameState {
     hive: openingHive(),
     session: session('tending', null),
     credited: 0,
+    planetTime: {},
     visible: true,
     honesty: null,
     clock: null,
@@ -280,13 +291,11 @@ export function apply(state: GameState, action: Action): GameState {
       const owed = state.honesty;
       if (!owed) return state;
       const answered: GameState = action.working
-        ? {
-            ...state,
-            honey: add(state.honey, owed.held),
-            tide: add(state.tide, owed.tide),
-            credited: state.credited + owed.awaySeconds,
-            honesty: null,
-          }
+        ? credit(
+            { ...state, honey: add(state.honey, owed.held), tide: add(state.tide, owed.tide), honesty: null },
+            owed.planet,
+            owed.awaySeconds,
+          )
         : { ...state, honesty: null };
       const r = state.report;
       if (!r) return answered;
@@ -352,8 +361,9 @@ const SPEED: Record<Mode, number> = { flow: 1, breather: TUNING.breather, tendin
 /**
  * Passes `seconds` of wall-clock time in `mode`, making the hive's honey/s and
  * Tide/s (`hiveRates` for the mode, cached per layout) times the mode's speed.
- * A breather fixes no Tide; tending produces nothing. Visible flow and any
- * breather are trusted: produced and credited at once. Hidden flow is
+ * A breather fixes no Tide; tending produces nothing. Visible flow is trusted:
+ * produced and credited (to the session habit's planet too) at once. A
+ * breather is trusted production but credits no time. Hidden flow is
  * provisional: its time, honey and Tide are held for the honesty report. Zero, negative or non-finite `seconds` change nothing, so
  * credited time can never fall.
  */
@@ -364,16 +374,35 @@ export function advance(state: GameState, seconds: number, mode: Mode): GameStat
   const fixed = mul(rates.tide, SPEED[mode] * seconds);
   const s = state.session;
   if (mode === 'flow' && !state.visible) {
-    const provisional = join(s.provisional, { awaySeconds: seconds, held: made, tide: fixed });
+    const provisional = join(s.provisional, { awaySeconds: seconds, held: made, tide: fixed, planet: sessionPlanet(state) });
     return { ...state, session: { ...s, provisional } };
   }
-  return {
-    ...state,
-    honey: add(state.honey, made),
-    tide: add(state.tide, fixed),
-    credited: state.credited + seconds,
-    session: mode === 'flow' ? { ...s, trusted: s.trusted + seconds, made: add(s.made, made) } : s,
-  };
+  const produced = { ...state, honey: add(state.honey, made), tide: add(state.tide, fixed) };
+  if (mode === 'breather') return produced;
+  return credit({ ...produced, session: { ...s, trusted: s.trusted + seconds, made: add(s.made, made) } }, sessionPlanet(state), seconds);
+}
+
+/** The planet the current session's habit is attuned to, or null without one. */
+const sessionPlanet = (state: GameState): Planet | null =>
+  state.habits.find((h) => h.id === state.session.habit)?.planet ?? null;
+
+/**
+ * Credits `seconds` of flow time: to `credited`, and to `planet`'s time when
+ * there is one. A planet whose level rises gets its new allowance at once, as
+ * unplaced glyphs; the hive is replaced only then, so the rates cache holds.
+ */
+function credit(state: GameState, planet: Planet | null, seconds: number): GameState {
+  const credited = state.credited + seconds;
+  if (!planet) return { ...state, credited };
+  const before = state.planetTime[planet] ?? 0;
+  const time = before + seconds;
+  const planetTime = { ...state.planetTime, [planet]: time };
+  const { allowance } = state.hive;
+  const hive =
+    planetLevel(time) === planetLevel(before)
+      ? state.hive
+      : { ...state.hive, allowance: { ...allowance, planets: { ...allowance.planets, [planet]: planetAllowance(planet, time) } } };
+  return { ...state, credited, planetTime, hive };
 }
 
 /**

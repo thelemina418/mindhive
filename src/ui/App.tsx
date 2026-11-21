@@ -4,6 +4,7 @@ import { CATALOGUE, disclosure, goal, hiveRates, isFree, keyOf, readyToTend, rem
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector } from './Inspector';
+import { LevelBar } from './LevelBar';
 import { BeginFlowDialog, openDraft, type BeginDraft } from './BeginFlowDialog';
 import { SessionSummary } from './SessionSummary';
 import { SaveControls, type SaveControlsProps } from './SaveControls';
@@ -168,6 +169,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
     <main class="hive" onPointerUp={endDrag} onPointerCancel={endDrag}>
       <p class="readout">Honey · {fmt(s.honey)}</p>
       {tending && shows.has('goal') && <p class="goal">{goal(s)}</p>}
+      {s.session.mode === 'flow' && <LevelBar state={s} />}
       <HiveMap
         hive={s.hive}
         picked={shown?.from === 'cell' ? shown.cell : null}

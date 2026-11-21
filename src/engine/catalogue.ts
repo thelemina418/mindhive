@@ -46,6 +46,12 @@ export const TUNING = {
   } as Readonly<Record<PathName, number>>,
   /** Path strength is 1 + this × ln(links). */
   pathLinks: 0.5,
+  /**
+   * Planet level thresholds, in hours of credited flow time on that planet
+   * (spec 03). Beyond the table each gap is one hour longer than the last:
+   * 23, 30, 38h…
+   */
+  planetLevels: [0.5, 1.5, 3, 5, 8, 12, 17] as readonly number[],
 } as const;
 
 /** The six Nigredo paths, by the name of their Hebrew letter. */
