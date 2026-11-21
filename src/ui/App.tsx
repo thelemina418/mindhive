@@ -5,6 +5,7 @@ import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector } from './Inspector';
 import { BeginFlowDialog, openDraft, type BeginDraft } from './BeginFlowDialog';
+import { SessionSummary } from './SessionSummary';
 
 export type { BeginDraft };
 
@@ -175,6 +176,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin }: Ap
             Not working
           </button>
         </p>
+      ) : s.report ? (
+        <SessionSummary report={s.report} onContinue={() => dispatch({ type: 'dismiss', at: now() })} />
       ) : flow ? null : begin.value ? (
         <BeginFlowDialog state={s} draft={begin} dispatch={dispatch} now={now} />
       ) : (

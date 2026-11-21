@@ -68,6 +68,14 @@ describe('auto-end', () => {
     expect(eq(s.honesty!.held, 2400)).toBe(true);
   });
 
+  it('settles like End: a report, a history entry and a 5-minute breather banked', () => {
+    const auto = advanceTo(flowing(), 40 * MIN);
+    expect(auto.report).toMatchObject({ at: 25 * MIN, credited: 1500 });
+    expect(auto.history).toEqual([{ at: 25 * MIN, habit: 'h1', credited: 1500, honey: auto.report!.honey }]);
+    expect(eq(auto.report!.honey, 3000)).toBe(true);
+    expect(auto.banked).toBe(300);
+  });
+
   it('End still ends the session early', () => {
     const s = apply(advanceTo(flowing(), 10 * MIN), { type: 'endFlow', at: 10 * MIN });
     expect(s.session).toMatchObject({ mode: 'tending', since: 10 * MIN });
@@ -97,6 +105,11 @@ describe('pause and resume', () => {
     expect(eq(s.honey, before.honey)).toBe(true);
     expect(remainingSeconds(s)).toBe(1200);
     expect(s.session.mode).toBe('flow');
+  });
+
+  it('counts no honey into the session while paused', () => {
+    const before = paused();
+    expect(eq(advanceTo(before, 65 * MIN).session.made, before.session.made)).toBe(true);
   });
 
   it('builds no provisional time while paused and hidden', () => {

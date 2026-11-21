@@ -53,6 +53,43 @@ export interface GameState {
   readonly habitCount: number;
   /** The habit of the most recent flow session, preselected for the next; null before the first. */
   readonly lastHabit: string | null;
+  /**
+   * The result of the last flow session, shown once at its end and cleared by
+   * `dismiss` or the next `beginFlow`; null when there is none to show. While
+   * an honesty report is owed it holds only the trusted part, and is settled
+   * when the report is answered.
+   */
+  readonly report: SessionReport | null;
+  /** Every ended flow session, oldest first. Append-only real-life record (ADR-0002). */
+  readonly history: readonly SessionEntry[];
+  /** The length in seconds of the banked breather, or null when none is banked. At most one is held. */
+  readonly banked: number | null;
+}
+
+/** One ended flow session, as the history keeps it. `at` is its end (wall-clock ms). */
+export interface SessionEntry {
+  readonly at: number;
+  readonly habit: string;
+  /** Credited seconds. */
+  readonly credited: number;
+  /** Honey made in credited time. */
+  readonly honey: Num;
+}
+
+/** What the end-of-session summary shows: the session, its habit's planet and the breather it banked (seconds, or null). */
+export interface SessionReport extends SessionEntry {
+  readonly planet: Planet;
+  readonly breather: number | null;
+}
+
+/**
+ * The breather banked for `credited` seconds: a share of them, clamped, or
+ * null under the minimum (TUNING.banking).
+ */
+export function bankedFor(credited: number): number | null {
+  const b = TUNING.banking;
+  if (credited < b.minCredited) return null;
+  return Math.round(Math.min(b.maxSeconds, Math.max(b.minSeconds, credited * b.share)));
 }
 
 /** A real-world practice: only a name and its attuned planet. */
@@ -113,6 +150,8 @@ export interface Session {
   readonly habit: string | null;
   readonly minutes: number | null;
   readonly trusted: number;
+  /** Honey made in this session's trusted time. */
+  readonly made: Num;
   readonly provisional: Away;
   readonly paused: boolean;
 }
@@ -123,6 +162,7 @@ export const session = (mode: Mode, since: number | null, habit: string | null =
   habit,
   minutes,
   trusted: 0,
+  made: ZERO,
   provisional: NONE_AWAY,
   paused: false,
 });
@@ -171,6 +211,7 @@ export type Action =
   | { readonly type: 'hide'; readonly at: number }
   | { readonly type: 'show'; readonly at: number }
   | { readonly type: 'answerHonesty'; readonly working: boolean; readonly at: number }
+  | { readonly type: 'dismiss'; readonly at: number }
   | { readonly type: 'place'; readonly variety: Variety; readonly cell: Hex; readonly at: number }
   | { readonly type: 'move'; readonly from: Hex; readonly to: Hex; readonly at: number }
   | { readonly type: 'swap'; readonly a: Hex; readonly b: Hex; readonly at: number }
@@ -189,6 +230,9 @@ export function initialState(): GameState {
     habits: [],
     habitCount: 0,
     lastHabit: null,
+    report: null,
+    history: [],
+    banked: null,
   };
 }
 
@@ -198,13 +242,16 @@ export function apply(state: GameState, action: Action): GameState {
       // The report must be answered first; flow never settles it silently.
       if (state.honesty || state.session.mode === 'flow') return state;
       if (!isFlowLength(action.minutes) || !state.habits.some((h) => h.id === action.habit)) return state;
-      return { ...state, session: session('flow', action.at, action.habit, action.minutes), lastHabit: action.habit };
-    case 'endFlow':
       return {
         ...state,
-        session: session('tending', action.at),
-        honesty: owe(state.honesty, state.session.provisional),
+        session: session('flow', action.at, action.habit, action.minutes),
+        lastHabit: action.habit,
+        report: null,
       };
+    case 'endFlow':
+      return endSession(state, action.at);
+    case 'dismiss':
+      return state.report && !state.honesty ? { ...state, report: null } : state;
     case 'pause':
     case 'resume': {
       // Only flow pauses, and only a running session pauses (a paused one resumes).
@@ -231,14 +278,21 @@ export function apply(state: GameState, action: Action): GameState {
     case 'answerHonesty': {
       const owed = state.honesty;
       if (!owed) return state;
-      if (!action.working) return { ...state, honesty: null };
-      return {
-        ...state,
-        honey: add(state.honey, owed.held),
-        tide: add(state.tide, owed.tide),
-        credited: state.credited + owed.awaySeconds,
-        honesty: null,
-      };
+      const answered: GameState = action.working
+        ? {
+            ...state,
+            honey: add(state.honey, owed.held),
+            tide: add(state.tide, owed.tide),
+            credited: state.credited + owed.awaySeconds,
+            honesty: null,
+          }
+        : { ...state, honesty: null };
+      const r = state.report;
+      if (!r) return answered;
+      return settle(
+        answered,
+        action.working ? { ...r, credited: r.credited + owed.awaySeconds, honey: add(r.honey, owed.held) } : r,
+      );
     }
     case 'place':
       return layout(state, (h) => place(h, action.variety, action.cell));
@@ -249,6 +303,36 @@ export function apply(state: GameState, action: Action): GameState {
     case 'remove':
       return layout(state, (h) => remove(h, action.cell));
   }
+}
+
+/**
+ * Ends the flow session at `at`: provisional time becomes the honesty report
+ * owed, and the session's result becomes the report. With nothing owed the
+ * result is settled at once; otherwise `answerHonesty` settles it.
+ */
+function endSession(state: GameState, at: number): GameState {
+  const s = state.session;
+  const honesty = owe(state.honesty, s.provisional);
+  const ended: GameState = { ...state, session: session('tending', at), honesty };
+  const habit = s.mode === 'flow' ? state.habits.find((h) => h.id === s.habit) : undefined;
+  if (!habit) return ended;
+  const report: SessionReport = { at, habit: habit.id, planet: habit.planet, credited: s.trusted, honey: s.made, breather: null };
+  return honesty ? { ...ended, report } : settle(ended, report);
+}
+
+/**
+ * Settles a session's final result: banks its breather (replacing any held),
+ * appends it to the history and shows it as the report.
+ */
+function settle(state: GameState, result: SessionReport): GameState {
+  const breather = bankedFor(result.credited);
+  const { at, habit, credited, honey } = result;
+  return {
+    ...state,
+    report: { ...result, breather },
+    banked: breather ?? state.banked,
+    history: [...state.history, { at, habit, credited, honey }],
+  };
 }
 
 /**
@@ -287,7 +371,7 @@ export function advance(state: GameState, seconds: number, mode: Mode): GameStat
     honey: add(state.honey, made),
     tide: add(state.tide, fixed),
     credited: state.credited + seconds,
-    session: mode === 'flow' ? { ...s, trusted: s.trusted + seconds } : s,
+    session: mode === 'flow' ? { ...s, trusted: s.trusted + seconds, made: add(s.made, made) } : s,
   };
 }
 
@@ -310,6 +394,6 @@ export function advanceTo(state: GameState, now: number): GameState {
   if (mode !== 'flow') return { ...advance(state, seconds, mode), clock: now };
   const left = remainingSeconds(state);
   if (seconds < left) return { ...advance(state, seconds, 'flow'), clock: now };
-  const ended = apply(advance(state, left, 'flow'), { type: 'endFlow', at: state.clock + left * 1000 });
+  const ended = endSession(advance(state, left, 'flow'), state.clock + left * 1000);
   return { ...ended, clock: now };
 }
