@@ -1,5 +1,5 @@
 import { add, mul, ZERO, type Num } from './num';
-import { openingHive, type Hex, type Hive, type Variety } from './hive';
+import { openingHive, type Hex, type Hive, type Planet, type Variety } from './hive';
 import { move, place, remove, swap } from './placement';
 import { TUNING } from './catalogue';
 import { hiveRates } from './routing';
@@ -43,7 +43,36 @@ export interface GameState {
    * reopened later reconciles the gap since then by the same trust rules.
    */
   readonly clock: number | null;
+  /**
+   * The player's habits, in the order made. Real-life progress: never reset
+   * (ADR-0002).
+   */
+  readonly habits: readonly Habit[];
+  /** How many habits have ever been made; the next habit's id is `h` + (this + 1). */
+  readonly habitCount: number;
+  /** The habit of the most recent flow session, preselected for the next; null before the first. */
+  readonly lastHabit: string | null;
 }
+
+/** A real-world practice: only a name and its attuned planet. */
+export interface Habit {
+  readonly id: string;
+  readonly name: string;
+  readonly planet: Planet;
+}
+
+/**
+ * The planets a habit can be attuned to: the unsealed ones. Only ☉ and ☽ in
+ * Nigredo's opening; unsealing a sanctum will add to this.
+ */
+export function unsealedPlanets(_state: GameState): readonly Planet[] {
+  return ['Sun', 'Moon'];
+}
+
+const isUnsealed = (state: GameState, planet: Planet) => unsealedPlanets(state).includes(planet);
+
+/** The id `createHabit` will give the next habit made. */
+export const nextHabitId = (state: GameState): string => `h${state.habitCount + 1}`;
 
 /** Provisional (hidden flow) time and the production held back with it. */
 export interface Away {
@@ -72,17 +101,37 @@ function owe(owed: Away | null, more: Away): Away | null {
 
 /**
  * What the player is doing now, and since when (wall-clock ms). A flow session
- * records its trusted seconds (already credited) and its provisional seconds
- * (hidden, held for the honesty report).
+ * records its habit and planned length in minutes (null outside flow), its
+ * trusted seconds (already credited) and its provisional seconds (hidden, held
+ * for the honesty report).
  */
 export interface Session {
   readonly mode: Mode;
   readonly since: number | null;
+  readonly habit: string | null;
+  readonly minutes: number | null;
   readonly trusted: number;
   readonly provisional: Away;
 }
 
-const session = (mode: Mode, since: number | null): Session => ({ mode, since, trusted: 0, provisional: NONE_AWAY });
+export const session = (mode: Mode, since: number | null, habit: string | null = null, minutes: number | null = null): Session => ({
+  mode,
+  since,
+  habit,
+  minutes,
+  trusted: 0,
+  provisional: NONE_AWAY,
+});
+
+/** The preset flow lengths, in minutes. */
+export const FLOW_LENGTHS = [25, 50, 90] as const;
+/** The shortest and longest custom flow length, in minutes. */
+export const MIN_FLOW_MINUTES = 10;
+export const MAX_FLOW_MINUTES = 180;
+
+/** Whether `minutes` is a flow length the player may choose: whole minutes from 10 to 180. */
+export const isFlowLength = (minutes: number): boolean =>
+  Number.isInteger(minutes) && minutes >= MIN_FLOW_MINUTES && minutes <= MAX_FLOW_MINUTES;
 
 /**
  * Every discrete change to the game. Each carries `at`, the wall-clock ms at
@@ -90,8 +139,10 @@ const session = (mode: Mode, since: number | null): Session => ({ mode, since, t
  * timestamps without the engine ever reading a clock.
  */
 export type Action =
-  | { readonly type: 'beginFlow'; readonly at: number }
+  | { readonly type: 'beginFlow'; readonly habit: string; readonly minutes: number; readonly at: number }
   | { readonly type: 'endFlow'; readonly at: number }
+  | { readonly type: 'createHabit'; readonly name: string; readonly planet: Planet; readonly at: number }
+  | { readonly type: 'reattune'; readonly habit: string; readonly planet: Planet; readonly at: number }
   | { readonly type: 'hide'; readonly at: number }
   | { readonly type: 'show'; readonly at: number }
   | { readonly type: 'answerHonesty'; readonly working: boolean; readonly at: number }
@@ -110,6 +161,9 @@ export function initialState(): GameState {
     visible: true,
     honesty: null,
     clock: null,
+    habits: [],
+    habitCount: 0,
+    lastHabit: null,
   };
 }
 
@@ -118,13 +172,26 @@ export function apply(state: GameState, action: Action): GameState {
     case 'beginFlow':
       // The report must be answered first; flow never settles it silently.
       if (state.honesty || state.session.mode === 'flow') return state;
-      return { ...state, session: session('flow', action.at) };
+      if (!isFlowLength(action.minutes) || !state.habits.some((h) => h.id === action.habit)) return state;
+      return { ...state, session: session('flow', action.at, action.habit, action.minutes), lastHabit: action.habit };
     case 'endFlow':
       return {
         ...state,
         session: session('tending', action.at),
         honesty: owe(state.honesty, state.session.provisional),
       };
+    case 'createHabit': {
+      const name = action.name.trim();
+      if (!name || !isUnsealed(state, action.planet)) return state;
+      const habit: Habit = { id: nextHabitId(state), name, planet: action.planet };
+      return { ...state, habits: [...state.habits, habit], habitCount: state.habitCount + 1 };
+    }
+    case 'reattune': {
+      // Earned planet level stays with the old planet; only the link moves.
+      if (!isUnsealed(state, action.planet) || !state.habits.some((h) => h.id === action.habit)) return state;
+      const habits = state.habits.map((h) => (h.id === action.habit ? { ...h, planet: action.planet } : h));
+      return { ...state, habits };
+    }
     case 'hide':
       return { ...state, visible: false };
     case 'show':

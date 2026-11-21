@@ -1,4 +1,4 @@
-import { initialState, openingHive, type GameState } from '../engine/engine';
+import { initialState, openingHive, session as freshSession, type GameState } from '../engine/engine';
 import { fromParts, isNum, toParts, ZERO } from '../engine/num';
 
 /** The slice of the Web Storage API the store needs; localStorage satisfies it. */
@@ -21,7 +21,7 @@ export interface SaveBlob {
 }
 
 export const SAVE_KEY = 'mindhive.save';
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 const NUM_TAG = '$num';
 
@@ -69,6 +69,21 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
         honesty: noTide(honesty),
       },
     };
+  },
+  // v5: the state carries habits, and a flow session records its habit and
+  // planned length. A v4 save has no habits; one caught mid-flow has no habit
+  // to credit, so its session is ended at its save time and credits nothing
+  // new (its provisional time is dropped; any report already owed is kept).
+  4: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 5 };
+    const { session } = blob.state;
+    const savedAt = typeof blob.savedAt === 'number' && Number.isFinite(blob.savedAt) ? blob.savedAt : null;
+    const migrated = !isPlain(session)
+      ? session
+      : session.mode === 'flow'
+        ? encode(freshSession('tending', savedAt))
+        : { ...session, habit: null, minutes: null };
+    return { ...blob, version: 5, state: { ...blob.state, session: migrated, habits: [], habitCount: 0, lastHabit: null } };
   },
 };
 

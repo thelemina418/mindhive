@@ -36,6 +36,11 @@ describe('UI copy', () => {
     );
   });
 
+  it('includes the Begin flow dialog', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    expect(all).toEqual(expect.arrayContaining(['Begin flow', '+ New habit', 'Habit', 'Length', 'custom', 'Begin', 'Cancel']));
+  });
+
   it('includes the fixed text of template literals, such as the allowance readout', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
     expect(all).toEqual(expect.arrayContaining(['placed']));

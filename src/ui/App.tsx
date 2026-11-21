@@ -4,6 +4,9 @@ import { CATALOGUE, hiveRates, isFree, keyOf, remaining, type Action, type GameS
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector } from './Inspector';
+import { BeginFlowDialog, openDraft, type BeginDraft } from './BeginFlowDialog';
+
+export type { BeginDraft };
 
 export interface AppProps {
   state: ReadonlySignal<GameState>;
@@ -16,12 +19,14 @@ export interface AppProps {
   drag: Signal<Picked | null>;
   /** The cell shown in the Inspector, set by any click on a cell: UI state, never saved. */
   inspected: Signal<Hex | null>;
+  /** The Begin flow dialog's choices while it is open, else null: UI state, never saved. */
+  begin: Signal<BeginDraft | null>;
 }
 
 /** A glyph picked up from the allowance, or from a cell of the hive. */
 export type Picked = { readonly from: 'allowance'; readonly variety: Variety } | { readonly from: 'cell'; readonly cell: Hex };
 
-export function App({ state, dispatch, now, picked, drag, inspected }: AppProps) {
+export function App({ state, dispatch, now, picked, drag, inspected, begin }: AppProps) {
   const s = state.value;
   // Placement is locked outside tending: nothing is picked, nothing dispatched.
   const tending = s.session.mode === 'tending';
@@ -106,8 +111,7 @@ export function App({ state, dispatch, now, picked, drag, inspected }: AppProps)
     picked.value = null;
   };
 
-  /** A click handler that sends `type` stamped with the time. */
-  const send = (type: 'beginFlow' | 'endFlow') => () => dispatch({ type, at: now() });
+  const endFlow = () => dispatch({ type: 'endFlow', at: now() });
   // Any release ends the drag; a release over a cell has already been handled.
   const endDrag = () => (drag.value = null);
   // The rates of the mode producing now; tending shows what flow would make.
@@ -148,11 +152,13 @@ export function App({ state, dispatch, now, picked, drag, inspected }: AppProps)
           </button>
         </p>
       ) : s.session.mode === 'flow' ? (
-        <button type="button" onClick={send('endFlow')}>
+        <button type="button" onClick={endFlow}>
           End flow
         </button>
+      ) : begin.value ? (
+        <BeginFlowDialog state={s} draft={begin} dispatch={dispatch} now={now} />
       ) : (
-        <button type="button" onClick={send('beginFlow')}>
+        <button type="button" onClick={() => (begin.value = openDraft(s))}>
           Begin flow
         </button>
       )}
