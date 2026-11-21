@@ -21,7 +21,7 @@ export interface SaveBlob {
 }
 
 export const SAVE_KEY = 'mindhive.save';
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 const NUM_TAG = '$num';
 
@@ -126,6 +126,11 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
   8: (blob) => {
     if (!isPlain(blob.state)) return { ...blob, version: 9 };
     return { ...blob, version: 9, state: { ...blob.state, breather: null } };
+  },
+  // v10: the state carries the Almanac's daily intentions. A v9 save set none.
+  9: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 10 };
+    return { ...blob, version: 10, state: { ...blob.state, intentions: {} } };
   },
 };
 

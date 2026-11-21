@@ -363,6 +363,20 @@ describe('save store', () => {
     expect(loaded).toEqual(played);
   });
 
+  it('loads a version-9 save with no intentions set', () => {
+    const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(played));
+    delete blob.state.intentions;
+    const loaded = createSaveStore(fakeStorage({ [KEY]: JSON.stringify({ ...blob, version: 9 }) })).load();
+    expect(loaded).toEqual(played);
+  });
+
+  it('round-trips the intentions', () => {
+    const planning: GameState = { ...played, intentions: { h1: 60 } };
+    const storage = fakeStorage();
+    createSaveStore(storage).save(planning);
+    expect(createSaveStore(storage).load()).toEqual(planning);
+  });
+
   it('round-trips a running breather and a breather result in the history', () => {
     const breathing: GameState = {
       ...played,
@@ -382,7 +396,7 @@ describe('save store', () => {
     store.save(played);
     store.save(played);
     const blob = JSON.parse(storage.data.get(KEY)!);
-    expect(blob).toMatchObject({ version: 9, revision: 2, savedAt: 42 });
+    expect(blob).toMatchObject({ version: 10, revision: 2, savedAt: 42 });
     expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
   });
 

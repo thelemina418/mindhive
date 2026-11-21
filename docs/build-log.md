@@ -219,3 +219,10 @@ FLAG: 9.2h with no new milestone (☉ level 3 5.8h → end of run 15.0h)
 ```
 
 Both flags are expected until conquest (spec 04) and the zodiac (spec 05) add milestones in those stretches. The ☉ level 3 hit at 5.8h total is the alternating rule's doing: on a single ☉ habit it would land at 3.3h.
+
+**Built (#30, the Almanac)**: `GameState` gains `intentions` (habit id → daily minutes), set and cleared by a new `setIntention` action (`minutes: null` clears); saves are version 10 (a v9 save has none set). A pure `almanac(state, localDay)` (`src/engine/almanac.ts`) builds per habit its total credited time, today's, the last 7 and 30 days per local day (oldest first, ending today), its planet and intention; and the history rows (day, habit name or null for a breather, credited seconds, honey). The Almanac view (`src/ui/Almanac.tsx`) shows `Writing · ☉ · 90 min in all`, `Writing · 40 / 60 min today` (`Writing · 40 min today` with no intention), a 7- and a 30-day bar strip, an intention input and a planet select (`reattune`), then the history table; `SaveControls` stay below it.
+- **Today** is the local day of `state.clock` (the last time the host brought the state up), so the query needs no `now`. The strips' days are found by stepping back from it half a day at a time through `localDay`, deduplicating, which never skips a day (none is under 23 hours), so DST needs no special case.
+- **`localDay`** is an optional `App` prop defaulting to `localDayKey` in `src/ui/host.ts` (the browser's calendar day as `YYYY-MM-DD`), which is also the date shown in the history.
+- **Intentions** are whole minutes from 1 to 1440 for a known habit; anything else is refused. History is listed oldest first, as stored. Breathers show `Breather` and `—` for credited time.
+- **No hive effect**: `setIntention` touches only `intentions`; `reattune` (existing) moves only the habit's link, leaving `planetTime`.
+- Seams tested: `almanac` and `apply` (`src/engine/almanac.test.ts`), the save store, the `App` tree on the Almanac view (`src/ui/Almanac.test.tsx`), `localDayKey` and the copy test. The seams were chosen by the implementer, not confirmed with the user.

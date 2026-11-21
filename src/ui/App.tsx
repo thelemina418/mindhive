@@ -8,6 +8,9 @@ import { LevelBar } from './LevelBar';
 import { BeginFlowDialog, openDraft, type BeginDraft } from './BeginFlowDialog';
 import { BreatherSummary, SessionSummary } from './SessionSummary';
 import { SaveControls, type SaveControlsProps } from './SaveControls';
+import { AlmanacView } from './Almanac';
+import { localDayKey } from './host';
+import type { LocalDay } from '../engine/engine';
 
 export type { BeginDraft };
 
@@ -31,6 +34,8 @@ export interface AppProps {
   view?: Signal<View>;
   /** Export and import of the save, shown in the Almanac. */
   saves?: SaveControlsProps;
+  /** The local day of a wall-clock time, for the Almanac. Defaults to the browser's calendar day. */
+  localDay?: LocalDay;
 }
 
 /** The views the screen can show. */
@@ -45,16 +50,17 @@ export function timer(seconds: number): string {
 /** A glyph picked up from the allowance, or from a cell of the hive. */
 export type Picked = { readonly from: 'allowance'; readonly variety: Variety } | { readonly from: 'cell'; readonly cell: Hex };
 
-export function App({ state, dispatch, now, picked, drag, inspected, begin, view, saves }: AppProps) {
+export function App({ state, dispatch, now, picked, drag, inspected, begin, view, saves, localDay = localDayKey }: AppProps) {
   const s = state.value;
   // What the game has disclosed so far (03-cadence.md, the first screen).
   const shows = new Set(disclosure(s));
   const back = () => view && (view.value = 'hive');
   if (view?.value === 'almanac' && shows.has('almanac')) {
-    // A placeholder the Almanac ticket fills; export and import live here, off the first screen.
+    // A planning view with no effect on the hive; export and import live here, off the first screen.
     return (
       <section class="almanac" aria-label="Almanac">
         <h2>Almanac</h2>
+        <AlmanacView state={s} dispatch={dispatch} now={now} localDay={localDay} />
         {saves && <SaveControls {...saves} />}
         <button type="button" onClick={back}>
           Hive
