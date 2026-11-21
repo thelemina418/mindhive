@@ -1,0 +1,125 @@
+import { describe, expect, it } from 'vitest';
+import { inspect } from './Inspector';
+import { D } from '../engine/num';
+import { advance, apply, hiveRates, initialState, type Action, type GameState, type Hex } from '../engine/engine';
+
+const A: Hex = { q: 1, r: 0 };
+const B: Hex = { q: 2, r: 0 };
+const place = (variety: 'Sol' | 'Luna', cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });
+const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
+const readout = (cell: Hex, s: GameState) => inspect(cell, s, hiveRates(s));
+
+describe('inspect', () => {
+  it('with Sol on B and Luna on A, shows Luna’s name, effect, route and Tide lines', () => {
+    const s = { ...run(initialState(), place('Sol', B), place('Luna', A)), tide: D(1840) };
+    expect(readout(A, s)).toEqual([
+      '☽ Luna · Salt · tints 🜄',
+      'Fixes 30% of passing qi into Tide',
+      'On route from Sol · 2.0 qi/s through',
+      'Tide  1 840  · releases in next breather',
+    ]);
+  });
+
+  it('with Sol on A and Luna on B, says no qi passes through Luna', () => {
+    const s = run(initialState(), place('Sol', A), place('Luna', B));
+    expect(readout(B, s)).toContain('No qi passes through');
+  });
+
+  it('shows a routed source’s route and the honey/s its qi makes', () => {
+    const s = run(initialState(), place('Sol', B), place('Luna', A));
+    expect(readout(B, s)).toEqual([
+      '☉ Sol · Sulphur · source',
+      'Emits raw qi and multiplies passing qi ×2',
+      'On route to Heart · 1.0 qi/s through',
+      'Honey · 1.4/s from this source',
+    ]);
+  });
+
+  it('names the other sources on a source’s route', () => {
+    const opened = initialState();
+    const s = run(
+      { ...opened, hive: { ...opened.hive, allowance: { planets: { Sun: 2 }, sigils: {} } } },
+      place('Sol', B),
+      place('Sol', A),
+    );
+    expect(readout(A, s)[2]).toBe('On route from Sol · 3.0 qi/s through');
+  });
+
+  it('marks a stranded source Stranded, with no honey line', () => {
+    const s = run(initialState(), place('Sol', B));
+    expect(readout(B, s).slice(2)).toEqual(['Stranded']);
+  });
+
+  it('names the tint a variety gives, read from its own step', () => {
+    const s = initialState();
+    const hermes: GameState = { ...s, hive: { ...s.hive, contents: { '1,0': { kind: 'glyph', planet: 'Mercury', variety: 'Hermes' } } } };
+    expect(readout(A, hermes)[0]).toBe('☿ Hermes · Mercury · tints 🜁');
+  });
+
+  describe('cells without a glyph', () => {
+    const puzzle = () => ({ ...run(initialState(), place('Sol', B), place('Luna', A)), honey: D(12480) });
+    /** The opening hive with a sanctum holding Mercury beside the Heart and a Conduit on A. */
+    const marked = (): GameState => {
+      const s = initialState();
+      return {
+        ...s,
+        hive: {
+          ...s.hive,
+          cells: { ...s.hive.cells, '0,1': { kind: 'sealed', sanctum: 'Mercury' } },
+          contents: { '1,0': { kind: 'sigil', sigil: 'Conduit' } },
+        },
+      };
+    };
+
+    it('shows the Heart with the honey store and honey/s', () => {
+      expect(readout({ q: 0, r: 0 }, puzzle())).toEqual(['Heart', 'Honey  12\u2009480  · 1.4/s']);
+    });
+
+    it('shows an empty open cell as empty', () => {
+      expect(readout(B, initialState())).toEqual(['Open cell · empty']);
+    });
+
+    it('shows a qliphah as sealed, and what conquering it does', () => {
+      expect(readout({ q: 0, r: -1 }, initialState())).toEqual(['Qliphah · sealed', 'Conquering it adds the cell to the hive']);
+    });
+
+    it('shows a sanctum with the glyph of the planet it holds', () => {
+      expect(readout({ q: 0, r: 1 }, marked())).toEqual(['☿ Sanctum · Mercury', 'Conquering it unseals Mercury']);
+    });
+
+    it('shows a cell beyond the arc as unmapped, whatever its stored state', () => {
+      expect(readout({ q: 3, r: 0 }, initialState())).toEqual(['Unmapped · beyond this arc']);
+    });
+
+    it('shows a Conduit with its effect and route line', () => {
+      expect(readout(A, marked())).toEqual(['◇ Conduit · sigil', 'Carries routes and paths', 'No qi passes through']);
+    });
+
+    it('gives every cell at most 5 lines, none but the effect line (the second) a sentence', () => {
+      const states = [puzzle(), marked(), run(initialState(), place('Sol', A), place('Luna', B)), run(initialState(), place('Sol', B))];
+      const cells: Hex[] = [];
+      for (let q = -3; q <= 3; q++) for (let r = -3; r <= 3; r++) cells.push({ q, r });
+      for (const s of states) {
+        for (const c of cells) {
+          const lines = readout(c, s);
+          expect(lines.length).toBeGreaterThan(0);
+          expect(lines.length).toBeLessThanOrEqual(5);
+          lines.forEach((line, i) => {
+            expect(line).not.toMatch(/[.!]$/);
+            // A readout is name · number · effect: short parts between the dots.
+            if (i !== 1) for (const part of line.split('·')) expect(part.trim().split(/\s+/).length).toBeLessThanOrEqual(5);
+          });
+        }
+      }
+    });
+  });
+
+  it('reads its numbers from the state, so they change as flow advances', () => {
+    let s = apply(run(initialState(), place('Sol', B), place('Luna', A)), { type: 'beginFlow', at: 0 });
+    const before = readout(A, s);
+    s = advance(s, 100, 'flow');
+    expect(readout(A, s)[3]).toBe('Tide  60  · releases in next breather');
+    expect(readout(A, s)).not.toEqual(before);
+    expect(readout({ q: 0, r: 0 }, s)[1]).toBe('Honey  140  · 1.4/s');
+  });
+});

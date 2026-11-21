@@ -31,6 +31,18 @@ export interface HiveRates {
   readonly routes: readonly Route[];
   /** The active paths with their strengths, in PATHS order. */
   readonly paths: readonly ActivePath[];
+  /** The qi passing through each occupied cell that any qi reaches, keyed by cell. */
+  readonly byCell: Readonly<Record<CellKey, CellFlow>>;
+  /** The honey/s each source's qi makes at the Heart, keyed by the source's cell. */
+  readonly bySource: Readonly<Record<CellKey, Num>>;
+}
+
+/** The qi passing through one cell, for the Inspector. */
+export interface CellFlow {
+  /** qi/s entering the cell, before its glyph acts; a source's own emission included. */
+  readonly through: Num;
+  /** The sources whose qi passes through the cell, in route order, each once. */
+  readonly sources: readonly Hex[];
 }
 
 /**
@@ -79,12 +91,22 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
   return null;
 }
 
-/** Walks a route from source to Heart, each glyph applying its principle once. */
-function flowAlong(hive: Hive, cells: readonly Hex[], emitted: number, fixing: boolean) {
+/**
+ * Walks a route from source to Heart, each glyph applying its principle once.
+ * `entering` is told the qi/s entering each occupied cell.
+ */
+function flowAlong(
+  hive: Hive,
+  cells: readonly Hex[],
+  emitted: number,
+  fixing: boolean,
+  entering: (cell: CellKey, rate: Num) => void,
+) {
   let qi: Qi = { rate: D(emitted), tint: null, fixed: ZERO };
   const tints: (Element | null)[] = [];
   for (const c of cells) {
     const content = hive.contents[keyOf(c)];
+    if (content) entering(keyOf(c), qi.rate);
     if (content?.kind === 'glyph') qi = CATALOGUE[content.variety].step(qi, fixing);
     tints.push(qi.tint);
   }
@@ -102,10 +124,19 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
   const solBoost = 1 + TUNING.paths.Ayin * strengthOf('Ayin');
   let honey = ZERO;
   let tide = ZERO;
-  /** Runs `emitted` qi/s along `cells` to the Heart, banking its honey and Tide. */
-  const arrive = (cells: readonly Hex[], emitted: number) => {
-    const { qi, tints } = flowAlong(hive, cells, emitted, fixing);
-    honey = add(honey, honeyOf(qi));
+  const byCell: Record<CellKey, { through: Num; sources: Hex[] }> = {};
+  const bySource: Record<CellKey, Num> = {};
+  /** Runs `source`'s `emitted` qi/s along `cells` to the Heart, banking its honey and Tide. */
+  const arrive = (source: Hex, cells: readonly Hex[], emitted: number) => {
+    const entering = (k: CellKey, rate: Num) => {
+      const at = (byCell[k] ??= { through: ZERO, sources: [] });
+      at.through = add(at.through, rate);
+      if (!at.sources.some((s) => keyOf(s) === keyOf(source))) at.sources.push(source);
+    };
+    const { qi, tints } = flowAlong(hive, cells, emitted, fixing, entering);
+    const made = honeyOf(qi);
+    bySource[keyOf(source)] = add(bySource[keyOf(source)] ?? ZERO, made);
+    honey = add(honey, made);
     tide = add(tide, qi.fixed);
     return tints;
   };
@@ -118,13 +149,14 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
     const emitted = content.variety === 'Sol' ? base * solBoost : base;
     const source = hexOf(k);
     const cells = pulledRoute(hive, source) ?? route(hive, source);
+    bySource[k] = ZERO;
     // A stranded source makes nothing (ADR-0001), unless Nun decays its qi into a route.
     if (!cells) {
       routes.push({ source, cells, tints: null });
       stranded.push({ source, emitted });
       continue;
     }
-    routes.push({ source, cells, tints: arrive(cells, emitted) });
+    routes.push({ source, cells, tints: arrive(source, cells, emitted) });
   }
   // Nun: a share of each stranded source's raw emission enters the nearest
   // route cell and flows on to the Heart from there, through every glyph it meets.
@@ -132,10 +164,10 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
   if (decay > 0) {
     for (const { source, emitted } of stranded) {
       const into = nearestRouteTail(routes, source);
-      if (into) arrive(into, emitted * decay);
+      if (into) arrive(source, into, emitted * decay);
     }
   }
-  return { honey, tide, diversion: {}, routes, paths };
+  return { honey, tide, diversion: {}, routes, paths, byCell, bySource };
 }
 
 /** Hex distance between two cells. */
