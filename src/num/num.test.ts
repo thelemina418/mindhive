@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+import { D, add, sub, mul, div, pow, lt, lte, gt, gte, eq, max, min, fmt } from './num';
+
+const THIN = ' ';
+
+describe('fmt below 1e6: plain digits, thin-space grouping', () => {
+  it('groups thousands with a thin space', () => {
+    expect(fmt(D(12480))).toBe(`12${THIN}480`);
+  });
+
+  it('shows small values without a separator', () => {
+    expect(fmt(D(0))).toBe('0');
+    expect(fmt(D(7))).toBe('7');
+    expect(fmt(D(999))).toBe('999');
+    expect(fmt(D(1000))).toBe(`1${THIN}000`);
+  });
+
+  it('drops the fraction rather than rounding up', () => {
+    expect(fmt(D(41.99))).toBe('41');
+  });
+
+  it('keeps the largest value of the tier as plain digits', () => {
+    expect(fmt(D(999999))).toBe(`999${THIN}999`);
+    expect(fmt(D(999999.9))).toBe(`999${THIN}999`);
+  });
+});
+
+describe('fmt from 1e6 up to e308: scientific', () => {
+  it('switches to scientific at exactly 1e6', () => {
+    expect(fmt(D(1e6))).toBe('1e6');
+  });
+
+  it('shows two mantissa decimals', () => {
+    expect(fmt(D(1.23e45))).toBe('1.23e45');
+  });
+
+  it('truncates the mantissa rather than rounding up', () => {
+    expect(fmt(D(9.999e45))).toBe('9.99e45');
+  });
+
+  it('trims trailing zeros from the mantissa', () => {
+    expect(fmt(D(1.5e7))).toBe('1.5e7');
+  });
+
+  it('stays scientific near e308', () => {
+    expect(fmt(D(1.79e308))).toBe('1.79e308');
+  });
+});
+
+describe('fmt beyond e308: exponent-prefixed', () => {
+  it('shows a value just past e308 by its exponent', () => {
+    // 10^308.3 ≈ 2e308, past the largest float
+    expect(fmt(D(10).pow(308.3))).toBe('e308');
+  });
+
+  it('groups a plain exponent like any plain number', () => {
+    expect(fmt(D(10).pow(12480.5))).toBe(`e12${THIN}480`);
+  });
+
+  it('shows a scientific exponent as e1.2e308', () => {
+    expect(fmt(D(10).pow(1.2e308))).toBe('e1.2e308');
+  });
+
+  it('adds a second e once the exponent itself is past e308', () => {
+    // 10^(10^308.3): the exponent is ≈2e308, whose own exponent is 308
+    expect(fmt(D(10).pow(D(10).pow(308.3)))).toBe('ee308');
+  });
+
+  it('formats the ee tier with a scientific inner exponent', () => {
+    // 10^(10^(10^12))
+    expect(fmt(D(10).pow(D(10).pow(1e12)))).toBe('ee1e12');
+  });
+});
+
+describe('fmt sign', () => {
+  it('prefixes a minus sign and formats the magnitude', () => {
+    expect(fmt(D(-12480.5))).toBe(`-12${THIN}480`);
+    expect(fmt(D(-1.23e45))).toBe('-1.23e45');
+  });
+});
+
+describe('arithmetic and comparison', () => {
+  it('accepts numbers, strings and Decimals', () => {
+    expect(fmt(add(D('1e6'), 5e5))).toBe('1.5e6');
+    expect(fmt(sub(100, D(58)))).toBe('42');
+    expect(fmt(mul(3, 4))).toBe('12');
+    expect(fmt(div(1, 4))).toBe('0');
+    expect(fmt(pow(2, 10))).toBe(`1${THIN}024`);
+  });
+
+  it('keeps working past 1e308 instead of becoming Infinity', () => {
+    const big = mul(1e300, 1e300);
+    expect(fmt(big)).toBe('e600');
+    expect(gt(big, Number.MAX_VALUE)).toBe(true);
+    expect(fmt(div(big, 1e300))).toBe('1e300');
+  });
+
+  it('compares values', () => {
+    expect(lt(1, 2)).toBe(true);
+    expect(lte(2, 2)).toBe(true);
+    expect(gt(1, 2)).toBe(false);
+    expect(gte(D('1e400'), D('1e399'))).toBe(true);
+    expect(eq(D(5), 5)).toBe(true);
+    expect(fmt(max(3, D(7)))).toBe('7');
+    expect(fmt(min(3, D(7)))).toBe('3');
+  });
+});

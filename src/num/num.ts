@@ -1,0 +1,75 @@
+import Decimal, { type DecimalSource } from 'break_eternity.js';
+
+/**
+ * The single gateway to break_eternity.js (ADR-0003). Every economy value is a
+ * `Num`; nothing else in the codebase imports break_eternity directly.
+ */
+export type Num = Decimal;
+
+/** Anything that can become a `Num`: a number, a string such as `'1e400'`, or a `Num`. */
+export type NumLike = DecimalSource;
+
+export function D(x: NumLike): Num {
+  return new Decimal(x);
+}
+
+export const ZERO: Num = D(0);
+export const ONE: Num = D(1);
+
+export const add = (a: NumLike, b: NumLike): Num => D(a).add(b);
+export const sub = (a: NumLike, b: NumLike): Num => D(a).sub(b);
+export const mul = (a: NumLike, b: NumLike): Num => D(a).mul(b);
+export const div = (a: NumLike, b: NumLike): Num => D(a).div(b);
+export const pow = (a: NumLike, b: NumLike): Num => D(a).pow(b);
+export const log10 = (a: NumLike): Num => D(a).log10();
+
+export const lt = (a: NumLike, b: NumLike): boolean => D(a).lt(b);
+export const lte = (a: NumLike, b: NumLike): boolean => D(a).lte(b);
+export const gt = (a: NumLike, b: NumLike): boolean => D(a).gt(b);
+export const gte = (a: NumLike, b: NumLike): boolean => D(a).gte(b);
+export const eq = (a: NumLike, b: NumLike): boolean => D(a).eq(b);
+export const max = (a: NumLike, b: NumLike): Num => Decimal.max(a, b);
+export const min = (a: NumLike, b: NumLike): Num => Decimal.min(a, b);
+
+const THIN = ' ';
+const SCI_FROM = 1e6;
+
+function plain(n: number): string {
+  return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, THIN);
+}
+
+/** The largest float. Below it a value is shown directly; past it, by its exponent. */
+const FLOAT_MAX = new Decimal(Number.MAX_VALUE);
+
+/**
+ * Mantissa truncated (never rounded up) to two decimals, trailing zeros
+ * trimmed. The small slack absorbs float error from pow/log, so that a value
+ * computed as 1.1999999999 still reads 1.2.
+ */
+function mantissa(m: number): string {
+  const cents = Math.floor(m * 100 + 1e-6);
+  return String(cents / 100);
+}
+
+/** Formats a value below FLOAT_MAX. */
+function body(d: Num): string {
+  if (d.lt(SCI_FROM)) return plain(d.toNumber());
+  return `${mantissa(d.mantissa)}e${d.exponent}`;
+}
+
+/**
+ * Display formatter for every economy value.
+ * - below 1e6: plain digits grouped by thin spaces (`12 480`)
+ * - up to e308: `1.23e45`
+ * - beyond: one `e` per exponent taken, then the exponent (`e1.2e308`, `ee1e12`)
+ */
+export function fmt(d: Num): string {
+  if (d.lt(0)) return '-' + fmt(d.neg());
+  let prefix = '';
+  let v = d;
+  while (v.gte(FLOAT_MAX)) {
+    v = v.log10();
+    prefix += 'e';
+  }
+  return prefix + body(v);
+}
