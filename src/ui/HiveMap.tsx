@@ -43,24 +43,52 @@ const LABEL: Record<Drawn, string> = {
   unmapped: 'Unmapped',
 };
 
+/** A placed glyph: its planetary symbol in gold, its variety name beneath. */
 function Mark({ x, y, content }: { x: number; y: number; content: Content }) {
-  const text = content.kind === 'glyph' ? PLANET_SYMBOL[content.planet] : '◇';
+  if (content.kind !== 'glyph') {
+    return (
+      <text class="glyph" x={x} y={y} text-anchor="middle" dominant-baseline="central">
+        ◇
+      </text>
+    );
+  }
   return (
-    <text class="glyph" x={x} y={y} text-anchor="middle" dominant-baseline="central">
-      {text}
-    </text>
+    <>
+      <text class="glyph" x={x} y={y - SIZE * 0.12} text-anchor="middle" dominant-baseline="central">
+        {PLANET_SYMBOL[content.planet]}
+      </text>
+      <text class="variety" x={x} y={y + SIZE * 0.55} text-anchor="middle" dominant-baseline="central">
+        {content.variety}
+      </text>
+    </>
   );
 }
 
-function Cell({ hive, cell }: { hive: Hive; cell: Hex }) {
+interface CellProps {
+  hive: Hive;
+  cell: Hex;
+  picked: boolean;
+  available: boolean;
+  onClick: () => void;
+}
+
+function Cell({ hive, cell, picked, available, onClick }: CellProps) {
   const k = keyOf(cell);
   const state = hive.cells[k]!;
   const drawn: Drawn = ring(cell) > hive.maxRadius ? 'unmapped' : state.kind;
   const [x, y] = centre(cell);
   const content = drawn === 'open' ? hive.contents[k] : undefined;
   return (
-    <g class={`cell ${drawn === 'sealed' ? 'qliphah' : drawn}`} data-state={drawn} data-cell={k} aria-label={LABEL[drawn]}>
+    <g
+      class={`cell ${drawn === 'sealed' ? 'qliphah' : drawn}${picked ? ' picked' : ''}${available ? ' available' : ''}`}
+      data-state={drawn}
+      data-cell={k}
+      data-available={available}
+      aria-label={content?.kind === 'glyph' ? content.variety : LABEL[drawn]}
+      onClick={onClick}
+    >
       <polygon class="outline" points={corners(x, y, SIZE * 0.94)} />
+      {picked && <polygon class="inset" points={corners(x, y, SIZE * 0.78)} />}
       {drawn === 'heart' && <polygon class="engraved" points={corners(x, y, SIZE * 0.7)} />}
       {drawn === 'sealed' && <polygon class="shell" points={inverted(x, y, SIZE)} />}
       {drawn === 'sealed' && state.kind === 'sealed' && state.sanctum && (
@@ -80,12 +108,30 @@ const VIEW = `${-EXTENT} ${-EXTENT} ${2 * EXTENT} ${2 * EXTENT}`;
  * The hive as flat-top hexes: honey-gold strokes on near-black, qliphoth in
  * broken, dim, inverted strokes, and every cell beyond the arc's max radius
  * as unmapped darkness. Hue is reserved for qi, so nothing here carries one.
+ * A picked-up glyph is drawn inset, and the cells it can go to outlined clearly.
  */
-export function HiveMap({ hive }: { hive: Hive }) {
+export interface HiveMapProps {
+  hive: Hive;
+  /** The cell whose glyph is picked up, shown inset, or null. */
+  picked: Hex | null;
+  /** Whether a picked glyph could go to `cell`; such cells get a clear outline. */
+  available: (cell: Hex) => boolean;
+  onCell: (cell: Hex) => void;
+}
+
+export function HiveMap({ hive, picked, available, onCell }: HiveMapProps) {
+  const pickedKey = picked && keyOf(picked);
   return (
     <svg class="hive-map" viewBox={VIEW} role="img" aria-label="Hive">
       {cellsWithin(HIVE_RADIUS).map((c) => (
-        <Cell key={keyOf(c)} hive={hive} cell={c} />
+        <Cell
+          key={keyOf(c)}
+          hive={hive}
+          cell={c}
+          picked={keyOf(c) === pickedKey}
+          available={available(c)}
+          onClick={() => onCell(c)}
+        />
       ))}
     </svg>
   );

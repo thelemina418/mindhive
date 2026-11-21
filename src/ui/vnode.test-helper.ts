@@ -16,3 +16,17 @@ export function findButton(tree: VNode | null, label: string): VNode<{ onClick: 
   }
   return undefined;
 }
+
+type Props = Record<string, unknown> & { children?: unknown };
+
+/**
+ * Test helper: every element in `tree` that `match` accepts, rendering child
+ * function components along the way (they must use no hooks).
+ */
+export function findAll(tree: unknown, match: (node: VNode<Props>) => boolean): VNode<Props>[] {
+  if (Array.isArray(tree)) return tree.flatMap((t) => findAll(t, match));
+  if (!tree || typeof tree !== 'object' || !('props' in tree)) return [];
+  const node = tree as VNode<Props>;
+  if (typeof node.type === 'function') return findAll((node.type as (p: Props) => unknown)(node.props), match);
+  return [...(match(node) ? [node] : []), ...findAll(node.props.children, match)];
+}
