@@ -16,6 +16,47 @@ body {
   font-family: Georgia, 'Times New Roman', serif;
 }
 
+::selection {
+  background: var(--gold);
+  color: var(--ground);
+}
+
+/* Every control is engraved: gold serif on the ground, a thin gold rule, square corners. */
+button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--gold);
+  border-radius: 0;
+  padding: 0.2rem 0.75rem;
+  cursor: pointer;
+}
+
+/* Hover: the rule doubles, a heavier line, never a fill. */
+button:hover {
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+/* Pressed: inset, as a picked glyph is. */
+button:active {
+  box-shadow: inset 0 0 0 2px var(--ground), inset 0 0 0 3px var(--gold);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  box-shadow: none;
+}
+
+:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+}
+
+summary {
+  cursor: pointer;
+}
+
 .hive {
   padding: 2rem 1rem;
 }
@@ -37,7 +78,13 @@ body {
   background: transparent;
   color: inherit;
   border: 1px solid var(--gold);
+  border-radius: 0;
+  caret-color: var(--gold);
   font-family: monospace;
+}
+
+.save button + button {
+  margin-left: 0.5rem;
 }
 
 .save .note {
@@ -162,15 +209,17 @@ body {
   margin: 0 0 1rem;
 }
 
+/* Allowance readouts are readouts first: no rule at rest, a clear one on hover. */
 .allowance button {
-  font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 1px solid transparent;
+  border-color: transparent;
   padding: 0.2rem 0.5rem;
-  cursor: pointer;
   touch-action: none;
   user-select: none;
+}
+
+.allowance:not(.returning) button:not(.picked):hover {
+  border-color: var(--gold);
+  box-shadow: none;
 }
 
 /* A glyph from the hive is held: the allowance is available to take it back. */
