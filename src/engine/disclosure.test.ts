@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { advance, apply, disclosure, initialState } from './engine';
+import { advance, apply, disclosure, grimoireEntries, initialState, reveal, type GameState } from './engine';
+import { D } from './num';
 import { startFlow } from './flow.test-helper';
 
 const SEVEN = ['hive', 'Sol', 'Luna', 'qliphah', 'honey', 'goal', 'beginFlow'];
@@ -24,5 +25,32 @@ describe('disclosure', () => {
     const targeted = apply(initialState(), { type: 'target', cell: { q: 1, r: -1 }, at: 0 });
     expect(disclosure(targeted)).toEqual([...SEVEN, 'target']);
     expect(disclosure(apply(targeted, { type: 'clearTarget', at: 0 }))).toEqual(SEVEN);
+  });
+
+  describe('the zodiac row', () => {
+    const withHoney = (n: number): GameState => reveal({ ...initialState(), honey: D(n) });
+    const appeared = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
+
+    it('is absent while no open sign is affordable', () => {
+      expect(disclosure(withHoney(49))).toEqual(SEVEN);
+      expect(appeared(withHoney(49))).not.toContain('Zodiac');
+    });
+
+    it('is disclosed, with the Zodiac concept, once honey reaches ♌ Leo’s 50', () => {
+      expect(appeared(withHoney(50))).toContain('Zodiac');
+      expect(disclosure(withHoney(50))).toEqual([...SEVEN, 'zodiac']);
+    });
+
+    it('is disclosed when real production first reaches 50 honey', () => {
+      const sol = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+      const flowed = advance(startFlow(sol, 0), 60, 'flow');
+      expect(disclosure(flowed)).toContain('zodiac');
+    });
+
+    it('stays disclosed after the honey is spent below every cost', () => {
+      const spent = apply(withHoney(50), { type: 'buySign', sign: 'Leo', max: false, at: 0 });
+      expect(spent.honey.toNumber()).toBe(0);
+      expect(disclosure(spent)).toEqual([...SEVEN, 'zodiac']);
+    });
   });
 });

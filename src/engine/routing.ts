@@ -145,7 +145,7 @@ function flowAlong(
 }
 
 /** Arriving qi becomes honey at ×(1 + its element's zodiac multiplier); raw qi at ×1. */
-const honeyOf = (qi: Qi): Num => mul(qi.rate, 1 + (qi.tint ? TUNING.zodiac[qi.tint] : 0));
+const honeyOf = (qi: Qi): Num => mul(qi.rate, 1 + (qi.tint ? TUNING.tintHoney[qi.tint] : 0));
 
 function compute(hive: Hive, fixing: boolean): HiveRates {
   const paths = activePaths(hive);
