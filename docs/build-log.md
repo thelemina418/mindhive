@@ -1326,3 +1326,19 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 - **Tests that named an open sign without a cost** now use ♑ with ♄ unsealed; ♑ and ♒ keep no cost until spec 07.
 - **Zeus's honey tests compare against Aphrodite**, not Hermes, for a glyph on the route: Hermes beside a Sol activates Ayin. A future ♃–☉ path (Yod, #72) would put the same trap in a Zeus-beside-Sol layout.
 - Seams tested: the engine API (`generateHive` over 200 seeds, `apply` place/target/createHabit/buySign, `advance` to conquer, `hiveRates` honey and tints with zero and raised sign levels, `planetAllowance`, `signOpen`, `signCost`, `disclosure`, `grimoireEntries`), the Inspector's `inspect`, the copy test, and the pace registry.
+
+### #72 Five new paths
+
+**Built**:
+- **Teth ♃–♂, Lamed ♂–☉, Yod ♃–☉, Kaph ♃–♀, Mem ♂–☿** in `PATHS` with their Golden Dawn letters and trumps, bases in `TUNING.paths`, active and scaled by strength as the six Nigredo paths. Named in `GLOSSARY.md` (Path names) first.
+- **Router** (`routing.ts`): Yod on emission beside Ayin; Kaph in `drainAt`; Teth and Lamed in a glyph's diversion (`takes` replaces `accepts`). **Conquest** (`conquest.ts`): Mem in `conquer` (`weakened`).
+- **UI**: a path's letter on the map inspects the path (`inspectPath`: name, planets and trump; effect; `Active · ×1.34` or `Not active`); `Inspected` gains `PathName`. Grimoire's Paths entry updated. The copy test covers the readout and every path's name, trump and effect.
+
+**Improvised** (recorded in `mechanics-albedo.md`, Paths):
+- **Teth**: qi diverted into the outer ring counts +50% against resistance. **Lamed**: locked qliphoth take other qi at 25%, the route losing the share in full. **Yod**: sources emit +10% per ring from the Heart. **Kaph**: qliphoth in the outer ring drain 50% less. **Mem**: a conquest weakens each qliphah beside it by 10% of its resistance. Each × strength; Lamed's and Kaph's shares are capped at all and none.
+- **The outer ring** is the arc's radius, so Teth and Kaph follow spec 07's radius 4.
+- **Lamed makes a locked qliphah targetable by the automated pick** when the hive's glyphs border it, at 25% speed; Mem's weakened qliphoth are favoured by it. Neither was tuned against the pace.
+- **The Inspector shows paths by clicking the letter**, a third kind of selection beside cells and signs. A glyph's readout already uses its five lines, and the Heart's would overflow with eleven paths.
+- **Zeus tests**: every Zeus there shares a component with the ring-2 Sol, so Yod raises its emission; their expected ratios now carry Yod's factor (×1.2, ×1.27 with two Zeuses). No ♃-free reference can have Yod.
+- **No pinned pace hours moved**: the pace players reach neither ♂ nor ♃ in 60h under the provisional table, so none of the five paths activates for them. #73's derived table may change that; Yod (any Zeus near a Sol) and Mem are the two most likely to show in the players' hours.
+- Seams tested: the engine API (`hiveRates` paths, honey, drain, diversion and `forgone` on fixture layouts; `advance` to conquer for Mem), the Inspector's `inspectPath`, the App's letter click, and the copy test.

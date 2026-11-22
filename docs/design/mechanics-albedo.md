@@ -122,6 +122,27 @@ The second arc, built by spec 06 (`docs/spec/06-albedo.md`, issue #60). Every im
 - **Grimoire**: `Jupiter` appears once a hive has a ♃ sanctum (`hive.sanctums.Jupiter`); `Zeus` once ♃ is unsealed.
 - **Pace runner**: the `♃ unsealed` milestone, target 15–60h. Under the provisional table the default `npm run pace` reports it unreached in 60h, as ♂.
 
+## Paths
+
+Five new paths by the Golden Dawn attributions (#72). Each is active, and scaled by strength (`1 + 0.5·ln links`), exactly as the six Nigredo paths (`mechanics-nigredo.md`, Paths); each base is in `TUNING.paths`. Conquest effects sit on the paths with ♂ (Teth, Lamed, Mem), reach and ring effects on the paths with ♃ (Teth, Yod, Kaph). Teth has both.
+
+| Path | Planets | Trump | Effect | Base |
+|---|---|---|---|---|
+| Teth ט | ♃–♂ | Strength | Qi diverted into the outer ring counts +50% | 0.5 |
+| Lamed ל | ♂–☉ | Justice | Locked qliphoth take other qi at 25% | 0.25 |
+| Yod י | ♃–☉ | Hermit | Sources emit +10% per ring from the Heart | 0.1 |
+| Kaph כ | ♃–♀ | Wheel of Fortune | Qliphoth in the outer ring drain 50% less | 0.5 |
+| Mem מ | ♂–☿ | Hanged Man | A conquest weakens each qliphah beside it by 10% | 0.1 |
+
+- **The outer ring** is the arc's radius (`hive.maxRadius`): ring 3 in Albedo, so Teth and Kaph move outward with spec 07's radius 4.
+- **Teth**: qi diverted into a target in the outer ring counts ×(1 + 0.5 × strength) against its resistance, multiplying with Ares' ×2. A counting factor, as Ares': the route loses only the qi itself, so honey and `forgone` are unchanged (ADR 0001).
+- **Lamed**: an element-locked target takes qi of another tint, raw included, and counts 25% × strength of it (capped at all of it). The route loses the diverted share **in full**: what Justice weighs is what the qliphah counts, not what the hive gives. Qi of the lock's own element is taken in full as before. So with Lamed a locked qliphah beside the hive's glyphs is "diverted into", and the automated pick may choose it when it has the least resistance left.
+- **Yod**: every source's emission ×(1 + 0.1 × strength × its ring), after Ayin's boost. A layout factor, linear in the ring (ADR 0004). A Zeus in a component with a Sol always brings Yod, so no ♃-free reference isolates Zeus's ×1.5: the Zeus tests' ratios carry Yod's factor.
+- **Kaph**: each sealed cell of the outer ring bordering a glyph drains 5% × (1 − 0.5 × strength) of the qi leaving it, never below none; other qliphoth drain as before. Undrained qi also raises what a glyph diverts.
+- **Mem**: when a target is conquered, each sealed cell within the radius beside it counts 10% × strength of its own resistance as absorbed, added to what it holds and never past its resistance. Mem is read from the layout at the conquest. In Albedo the automated pick, made just after, sees their lower remaining resistance.
+- **Inspector**: a path's letter on the map is clickable (in flow and breathers, where path lines show) and inspects the path: `ט Teth · ♃–♂ · Strength`, its effect sentence, and `Active · ×1.34` (strength floored to hundredths) or `Not active`. This applies to all eleven paths.
+- **Grimoire**: the Paths entry says where ♂'s and ♃'s paths act and that the letter can be clicked.
+
 ## Pace runner
 
 - **Both players swarm on a stall** (`swarmOnStall`, `src/pace/moves.ts`), as the first move of every tending, through `apply`: when `canSwarm` holds, the hive conquered nothing since the last tending (one whole cycle), and `jellyGain` is above 0. Never at the opening tending.
