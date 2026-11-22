@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, goal, initialState, type Action, type GameState, type Hex } from './engine';
+import { apply, goal, GOAL_SANCTUMS, GOALS, initialState, type Action, type GameState, type Hex } from './engine';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -27,5 +27,13 @@ describe('goal', () => {
   it('brings the first Goal back when the routed Sol is removed', () => {
     const s = run(initialState(), place('Sol', A), { type: 'remove', cell: A, at: 0 });
     expect(goal(s)).toBe('Place Sol where its qi reaches the Heart');
+  });
+});
+
+describe('GOAL_SANCTUMS', () => {
+  it('names the sanctums in the order the arcs’ Goal lines reach them', () => {
+    const SYMBOL = { Mercury: '☿', Venus: '♀', Mars: '♂', Jupiter: '♃', Saturn: '♄' } as const;
+    const named = [...GOALS.Nigredo, ...GOALS.Albedo].map((g) => g.text).filter((t) => t.startsWith('Reach the'));
+    expect(GOAL_SANCTUMS.map((p) => `Reach the ${SYMBOL[p as keyof typeof SYMBOL]} sanctum`)).toEqual(named);
   });
 });

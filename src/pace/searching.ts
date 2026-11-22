@@ -14,13 +14,13 @@ import {
   keyOf,
   ring,
   shortestChain,
+  divertedInto,
   type GameState,
   type Hex,
 } from '../engine/engine';
 import { gt, type Num } from '../engine/num';
 import {
   buyCheapestAffordable,
-  divertedInto,
   freeCells,
   isSource,
   put,

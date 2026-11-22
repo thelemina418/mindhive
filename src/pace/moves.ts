@@ -7,6 +7,7 @@ import {
   allowedPlanets,
   apply,
   canSwarm,
+  GOAL_SANCTUMS,
   jellyGain,
   QUEEN_ITEMS,
   queenCost,
@@ -14,7 +15,6 @@ import {
   cellsWithin,
   CATALOGUE,
   hexOf,
-  hiveRates,
   HIVE_RADIUS,
   isFree,
   keyOf,
@@ -27,7 +27,6 @@ import {
   VARIETIES,
   type GameState,
   type Hex,
-  type Planet,
   type SigilKind,
   type Sign,
   type Variety,
@@ -62,9 +61,6 @@ export const put = (state: GameState, piece: Piece, cell: Hex, at: number): Game
 /** The free open cells, in `cellsWithin` order. */
 export const freeCells = (state: GameState): Hex[] => cellsWithin(HIVE_RADIUS).filter((c) => isFree(state.hive, c));
 
-/** The qi/s the hive diverts into `cell` in flow, were it the target. */
-export const divertedInto = (state: GameState, cell: Hex): Num => hiveRates(state, 'flow').diversion[keyOf(cell)] ?? ZERO;
-
 /** The resistance `cell` has left to absorb; zero for a cell that is not sealed. */
 export function resistanceLeft(state: GameState, c: Hex): Num {
   const cell = state.hive.cells[keyOf(c)];
@@ -74,12 +70,6 @@ export function resistanceLeft(state: GameState, c: Hex): Num {
 
 /** Whether two cells are the same cell. */
 export const sameCell = (a: Hex, b: Hex): boolean => keyOf(a) === keyOf(b);
-
-/**
- * The sanctums in the order the Goal lines name them: Nigredo's ☿ and ♀
- * (GOALS.Nigredo), then Albedo's ♂, ♃ and ♄ (GOALS.Albedo).
- */
-const GOAL_SANCTUMS: readonly Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
 
 /**
  * The cell of the sanctum the Goal names, or leads toward: the first on the

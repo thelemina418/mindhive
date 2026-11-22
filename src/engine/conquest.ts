@@ -127,11 +127,16 @@ export function nextAutoTarget(state: Pick<GameState, 'hive' | 'zodiac' | 'absor
   return best && best.cell;
 }
 
+/**
+ * The qi/s the hive diverts into `cell` in flow as laid out: zero unless
+ * `cell` is the hive's target. The pace players read it of trial layouts.
+ */
+export const divertedInto = (state: Pick<GameState, 'hive' | 'zodiac'>, cell: Hex): Num =>
+  hiveRates(state, 'flow').diversion[keyOf(cell)] ?? ZERO;
+
 /** Whether some glyph would divert qi into `cell` in flow, were it the target. */
-function divertsInto(hive: Hive, zodiac: GameState['zodiac'], cell: Hex): boolean {
-  const diverted = hiveRates({ hive: { ...hive, target: cell }, zodiac }, 'flow').diversion[keyOf(cell)];
-  return !!diverted && gt(diverted, 0);
-}
+const divertsInto = (hive: Hive, zodiac: GameState['zodiac'], cell: Hex): boolean =>
+  gt(divertedInto({ hive: { ...hive, target: cell }, zodiac }, cell), 0);
 
 /** The sigil allowance each sanctum grants when conquered (04-conquest.md, Sanctums). */
 const SANCTUM_SIGILS: Partial<Record<Planet, Partial<Record<SigilKind, number>>>> = { Mercury: { Conduit: 1 } };
