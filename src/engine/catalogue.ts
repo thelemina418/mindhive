@@ -110,8 +110,11 @@ export const TUNING = {
    * in each ring (rings[0] is ring 1), and each sanctum's as a multiple of
    * its ring's. Set so the plain pace player reaches the progression map's
    * hours; an unsealed planet's cell takes its ring's ordinary value.
-   * Albedo's ring 3 and ♂ and ♃ multiples are provisional (#65, #66): spec 06 derives
-   * them from the plain player's pace once that player swarms (#73).
+   * Albedo's ring 3, its ♂ and ♃ multiples and swarmFactor are still
+   * provisional (#65, #66): #73 scanned them and found no table, rising
+   * outward and across hives, under which the plain player unseals ♂ in
+   * 60h, so they stand until a player rule or an unlock changes that
+   * (docs/build-log.md, #73).
    */
   resistance: {
     Nigredo: { rings: [1_000, 18_000], sanctums: { Mercury: 4 / 3, Venus: 1 } },

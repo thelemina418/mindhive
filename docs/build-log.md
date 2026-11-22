@@ -1418,3 +1418,67 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 - **Zeus tests**: every Zeus there shares a component with the ring-2 Sol, so Yod raises its emission; their expected ratios now carry Yod's factor (×1.2, ×1.27 with two Zeuses). No ♃-free reference can have Yod.
 - **No pinned pace hours moved**: the pace players reach neither ♂ nor ♃ in 60h under the provisional table, so none of the five paths activates for them. #73's derived table may change that; Yod (any Zeus near a Sol) and Mem are the two most likely to show in the players' hours.
 - Seams tested: the engine API (`hiveRates` paths, honey, drain, diversion and `forgone` on fixture layouts; `advance` to conquer for Mem), the Inspector's `inspectPath`, the App's letter click, and the copy test.
+
+### #73 Albedo's resistance table and the arc
+
+**Built**: the scan ADR 0005 asks for, the 60h pins, and the docs. **No table was derived**: `TUNING.resistance.Albedo` keeps its provisional values, rings `[1 000, 18 000, 150 000]`, ♂ ×4/3, ♃ ×1, `swarmFactor` 1.5, because no table the pacing law allows brings ♂ within 60h (below). As in #58, the miss is not the table's to meet, and the decision it needs (a player rule or an unlock) is left open.
+
+**Final table: the provisional values, unchanged.**
+
+| Cell | Resistance (× 1.5^swarms) | Derived |
+|---|---|---|
+| Ring 1 | 1 000 | no, Nigredo's |
+| Ring 2 | 18 000 | no, Nigredo's |
+| ♀ sanctum (×1) | 18 000 | no |
+| ☿ sanctum (×4/3) | 24 000 | no |
+| Ring 3 | 150 000 | no: scanned, not reachable |
+| ♂ sanctum (×4/3) | 200 000 | no: scanned, not reachable |
+| ♃ sanctum (×1) | 150 000 | no: scanned, not reachable |
+
+**The scan** (plain player, the spec's stall rule, seeds 1, 4, 5, 7 and 42, 60h, all with ☿ ×4/3 and ♀ ×1; scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones):
+- **Ring 3 and the multiples, rings 1–2 kept**: ring 3 in {10 000, 18 000, 20 000, 30 000, 40 000, 60 000, 80 000, 120 000, 150 000}, `swarmFactor` in {1, 1.1, 1.2, 1.3, 1.35, 1.5}, ♂ ×1 or ×4/3, ♃ ×1. **With ring 3 at or above ring 2 (18 000), ♂ is unsealed on no seed under any of them.** ♂ appears only with ring 3 *below* ring 2: at 10 000 and `swarmFactor` 1, on seeds 4, 5 and 42 (17.5–20.8h), never on 1 or 7.
+- **Rings 1–2 re-derived as well** (the spec allows it, "under the Queen row's effects"): ring 2 in {6 000, 10 000} with the grid above, 120 tables. ♂ and ♃ are unsealed on four or five seeds only with ring 2 at 6 000–10 000 and ring 3 at 10 000–20 000: for example `[1 000, 6 000, 10 000]` at `swarmFactor` 1 gives ♂ 15.0–23.3h on seeds 1, 4, 5, 42 and 45.0h on seed 7, ♄ sanctum at 26.7–55.8h. That is a later hive asking a third of what the first hive's ring 2 asked, and ring 3 about ring 2's value: the flattening the pacing law forbids. Even then the swarm intervals fail (0–5 in range of 3–6 per run).
+- **Nothing in the scan moves the first swarm**: the first hive is Nigredo's (10.0–10.8h on seeds 1, 4, 5, 42; 16.7h on seed 7).
+
+**Why (traced tending by tending, seed 1 and others):**
+- **A conquest is fed by one Sol's own qi.** The plain player puts each source at the head of the longest route, so the glyph beside a target on the frontier is a Sol whose qi is its own emission: it diverts 0.25 × 2 × ☉'s ruler multiplier, less drain. Every plain hive after the first diverts **2–10 qi/s** into its target (`max div` below); a 2nd hive at 14.2h makes 589 honey/s yet diverts 2.2 qi/s into ♂. That rate follows ♌'s level, which the swarm resets, not the hive's size or the honey it makes.
+- **The stall rule allows one cycle per conquest.** A target not conquered within a cycle (50 minutes of flow and a breather) swarms the hive. At 2–10 qi/s that is about 8 000–40 000 qi, so ring 2 (18 000 × 1.5^swarms) already stalls the second hive, and from the fourth hive on, ring 2 stops every hive; by the tenth, ring 1 (1 000 × 1.5^10 ≈ 58 000) does.
+- **Nothing carried across hives raises diversion.** The Queen row's multiplier and starting honey raise honey, which buys ♌ a little sooner (the ruler multiplier grows with the log of honey); the kit and Conduit open cells and carry qi, not raise what a route head diverts. So conquest power is about the same in every hive while resistance grows ×1.5 a swarm, and later hives pay 1–3 jelly.
+- **The searching player** diverts far more in its first hive (2 000–26 000 qi/s, by search) but stalls the same way after its first swarm (16.7–17.5h), every later hive paying 1 jelly.
+
+**Swarm rules tried (not adopted).** The spec fixes the stall rule and derives the tables against it; the pacing law allows a better plain-player rule instead. Each variant below kept the stall rule in the first hive, so the First swarm pins hold, and was scanned against rings 1–2 kept and ring 3 at 30 000, 60 000 or 120 000, `swarmFactor` 1.1–1.5:
+- *Hold a Goal sanctum that is absorbing* (don't swarm while the target is the Goal's sanctum and something diverts into it): no change, since later hives stall on ring 2 before ♂ borders them.
+- *Swarm only when stuck* (nothing absorbing): ♂ at 22.5–42.5h on every seed, but the second hive then lives to 34–48h or the end of the run: one swarm in the arc, against every 4–8h.
+- *Stall over 2 or 3 cycles, or a target that won't fall in the next cycle*: ♂ on two or three seeds at 22.5–40h (never 7 or 42), ♄ sanctum only on seeds 4 and 5 (45.0–50.0h, three-cycle rule, ring 3 30 000, `swarmFactor` 1.1); intervals 0–7 in range.
+None meets the targets on the five seeds, each trades the swarm interval for ♂, and each departs from the spec's fixed rule, so none is adopted. What would answer it is something that raises conquest across hives: a Queen row item acting on diversion (the spec's list ends "and similar"), or a plain-player placement rule that feeds the frontier from mid-route. That is a design decision for a later ticket.
+
+**Acceptance against the targets** (60h, `npm run pace -- --seed N --player P`; the runs are identical to #64's tables, since this ticket changes no rule or number):
+
+| Player | Seed | First swarm (8–10h) | Worthwhile | Swarm gaps in 4–8h | ♂ / ♃ (15–60h) | ♄ sanctum (50–60h) | Jelly per swarm |
+|---|---|---|---|---|---|---|---|
+| plain | 1 | 10.8h | yes | 8 of 11 | — / — | — | 30 10 8 3 1 6 1 3 3 3 1 1 |
+| plain | 4 | 10.0h | no | 3 of 11 | — / — | — | 28 3 3 1 1 6 3 3 1 1 1 1 |
+| plain | 5 | 10.0h | yes | 3 of 11 | — / — | — | 28 11 3 3 1 6 1 1 3 1 3 1 |
+| plain | 7 | 16.7h | no | 4 of 11 | — / — | — | 47 10 4 3 3 1 3 5 1 1 1 1 |
+| plain | 42 | 10.0h | yes | 4 of 10 | — / — | — | 28 9 3 3 1 1 3 3 3 3 3 |
+| searching | 1, 5, 42 | 17.5h | no | 3 of 12 | — / — | — | 50/48 4 1 1 1 1 1 1 1 1 1 1 1 |
+| searching | 4, 7 | 16.7h | no | 3 of 12 | — / — | — | 50/48 4 1 1 1 1 1 1 1 1 1 1 1 |
+
+Swarm hours as in #64's table. Every plain hive after the first conquers 0–5 ring-1 cells and 0–1 ring-2 cells, never a ring-3 cell.
+
+- **Met**: the First swarm at 10.0h on seeds 4, 5 and 42 (10.8h on seed 1 is 0.8h late), worthwhile on seeds 1, 5 and 42; the searching player does not unseal ♂ more than one hive before the plain player (neither unseals it); the registry pins.
+- **Not met, plain player** (each for the reason above):
+  - ♂ and ♃ unsealed within the arc: no seed.
+  - ♄ sanctum reached at 50–60h: no seed (it is mapped only once ♂ and ♃ are unsealed).
+  - Swarms every 4–8h: 3–8 gaps per run outside it (1.6–10h).
+  - First swarm 8–10h: seed 7 (16.7h; its first hive keeps conquering), seed 1 just after (10.8h).
+  - Worthwhile first swarm: seeds 4 and 7 (#64).
+- **Plain `FLAG:` lines** (5 seeds): flat stretches 7–9 per run, each a later hive of 3.3h or more with no milestone in it, plus seed 5's and seed 1's 3.3h from ♀ to the First swarm (seed 7's 9.2h); buying 37–40 per run, in the first tendings of each hive as the reset zodiac is rebought; allowance 0–2 per run, before 10h.
+- **The searching player's flags**: 7–8 flat stretches, 36–40 buying, 9 interval and the worthwhile flag on every seed.
+
+**Improvised**:
+- **No table moved.** The acceptance's "holds the derived values" is not met; the comment on `TUNING.resistance` says so and points here.
+- **The 60h pins** (`registry.test.ts`, *the Albedo arc over 60h*): both players' First swarm, ♂, ♃ and ♄ sanctum hours on the five seeds, ♂, ♃ and ♄ as not reached. They will move, and must be re-pinned, when an unlock or rule makes ♂ reachable.
+- **The ♂ guard is a registry test**, not a report check: it needs the plain player's run beside the searching one. "One hive earlier" is read as the swarm count of the hive ♂ fell in; a player that never unseals ♂ counts as never.
+- **`mechanics-albedo.md`** gains *Albedo's resistance table (#73)*, and `progression-map.md` says Albedo's table is not yet derived.
+- Seams tested: `runPace` with the registry (the pins, and the guard with both players' runs).

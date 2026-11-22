@@ -72,6 +72,7 @@ Unlock order, ascending the Tree: ☉ ☽ (start) → ☿ → ♀ → ♂ → �
 
 - Each hive's layout is generated from a seed. Sanctums sit in fixed rings: ☿ and ♀ in ring 2, ♂ and ♃ in ring 3, ♄ in ring 4, Supernals in ring 5. Their positions within each ring vary per swarm.
 - Resistance is a table per arc, derived from the pace of a plain player when the arc is built, and scaled by swarm count (ADR 0005).
+- Albedo's table is not yet derived: the scan for it (#73, `docs/build-log.md`) found no table, rising outward and across hives, under which the plain player reaches ♂ within the arc, so ring 3, the ♂ and ♃ multiples and the swarm scaling stay provisional (`mechanics-albedo.md`). Until a player rule or an unlock answers it, Albedo's ♂, ♃ and ♄ targets are unmet.
 - Some qliphoth accept only qi of one tint.
 
 ## Stone and post-game
