@@ -81,6 +81,10 @@ _Avoid_: Upgrade, evolution, replacement
 ☿'s second variety (Mercury, Air). It conducts in a straight line across one empty cell: a route may jump that cell, which counts as no distance for routing and path reach.
 _Avoid_: Bridge, teleport, Hermes II
 
+**Ares**:
+♂'s first variety (Sulphur, Fire). The qi it diverts into the target counts ×2 against the qliphah's resistance; the doubling acts only on conquest, so it never reaches honey.
+_Avoid_: Mars glyph, berserker, damage
+
 ### Resources
 
 **Qi**:
