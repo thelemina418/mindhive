@@ -90,11 +90,20 @@ const zodiacMilestones: Milestone[] = [
   },
 ];
 
+/**
+ * Chunk 06: Albedo (06-albedo.md). ♂ unsealed falls within the arc (15–60h).
+ * The players reach it only once they swarm (#63).
+ */
+const albedoMilestones: Milestone[] = [
+  { id: 'unseal-mars', label: '♂ unsealed', target: '15–60h', reached: (s) => s.unsealed.includes('Mars') },
+];
+
 export const MILESTONES: readonly Milestone[] = [
   ...foundationMilestones,
   ...cadenceMilestones,
   ...conquestMilestones,
   ...zodiacMilestones,
+  ...albedoMilestones,
 ];
 
 /** Each scripted player's tending moves (#55): plain is binding, searching the guard. */

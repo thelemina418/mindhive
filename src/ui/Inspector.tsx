@@ -37,6 +37,7 @@ const EFFECT: Record<Variety, string> = {
   Thoth: 'Conducts across one empty cell in a straight line',
   Aphrodite: 'Pulls adjacent sources’ qi through its route',
   Ishtar: `Diverts into a target up to ${TUNING.ishtarReach} cells away`,
+  Ares: `Qi it diverts counts ×${TUNING.ares} against resistance`,
 };
 
 /** Each sigil's single effect sentence. */

@@ -23,6 +23,11 @@ export const TUNING = {
   /** Luna's Salt: the share of passing qi fixed into Tide during flow. */
   salt: 0.3,
   /**
+   * Ares' Sulphur: the qi it diverts into the target counts ×this against the
+   * qliphah's resistance. It acts only on conquest, never on honey (ADR 0001).
+   */
+  ares: 2,
+  /**
    * The zodiac (spec 05). A sign's next level costs baseCost × costGrowth^level;
    * a sign with no base cost cannot be bought yet. Each level adds rulerBonus
    * to its ruler's multiplier, which applies once per route (ADR 0004), and
@@ -32,7 +37,7 @@ export const TUNING = {
     costGrowth: 1.6,
     rulerBonus: 0.25,
     triplicityBonus: 0.1,
-    baseCost: { Leo: 50, Cancer: 80, Gemini: 2000, Virgo: 3500, Taurus: 6000, Libra: 9000 } as SignLevels,
+    baseCost: { Leo: 50, Cancer: 80, Gemini: 2000, Virgo: 3500, Taurus: 6000, Libra: 9000, Aries: 60_000, Scorpio: 90_000 } as SignLevels,
   },
   /**
    * Each path's base number, which its effect scales by strength
@@ -89,15 +94,17 @@ export const TUNING = {
    * in each ring (rings[0] is ring 1), and each sanctum's as a multiple of
    * its ring's. Set so the plain pace player reaches the progression map's
    * hours; an unsealed planet's cell takes its ring's ordinary value.
-   * Albedo holds Nigredo's values until spec 06 derives its own.
+   * Albedo's ring 3 and ♂ multiple are provisional (#65): spec 06 derives
+   * them from the plain player's pace once that player swarms (#73).
    */
   resistance: {
     Nigredo: { rings: [1_000, 18_000], sanctums: { Mercury: 4 / 3, Venus: 1 } },
-    Albedo: { rings: [1_000, 18_000], sanctums: { Mercury: 4 / 3, Venus: 1 } },
+    Albedo: { rings: [1_000, 18_000, 150_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 4 / 3 } },
   } as Readonly<Record<BuiltArc, ResistanceTable>>,
   /**
    * The elements a qliphah may be locked to in each arc: those the arc can
-   * make. Albedo holds Nigredo's until spec 06 adds Fire.
+   * make. Fire joins them in any hive generated once ♂ is unsealed
+   * (`lockElements` in arc.ts).
    */
   lockElements: {
     Nigredo: ['Water', 'Air', 'Earth'],
@@ -244,6 +251,12 @@ export interface VarietyInfo {
    * it, when absent; Ishtar's is TUNING.ishtarReach.
    */
   readonly reach?: number;
+  /**
+   * The factor the qi this glyph diverts into the target counts by against
+   * its resistance (Ares); 1 when absent. The qi taken from the route is
+   * unchanged, so honey and `forgone` are too.
+   */
+  readonly conquest?: number;
   /** The store this glyph feeds, which the Inspector shows beside it. */
   readonly store?: 'Tide';
   /**
@@ -288,4 +301,6 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
   Thoth: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', jumps: true, step: mercury },
   Aphrodite: { planet: 'Venus', principle: 'Mercury', tint: 'Earth', pulls: true, step: mercury },
   Ishtar: { planet: 'Venus', principle: 'Mercury', tint: 'Water', reach: TUNING.ishtarReach, step: mercury },
+  // Ares' Sulphur multiplies only the qi it diverts; what passes on is unchanged.
+  Ares: { planet: 'Mars', principle: 'Sulphur', tint: 'Fire', conquest: TUNING.ares, step: mercury },
 };

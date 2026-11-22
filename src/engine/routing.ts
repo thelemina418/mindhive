@@ -120,7 +120,9 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
  * loses its drain (none in a breather beside or on a Selene), then, beside a target that accepts its tint, diverting its share of
  * what is left. With Peh the diverted share ignores a share `ignore` of the
  * drain: of L qi/s leaving a glyph, s·L·(1 − d·(1 − ignore)) is diverted and
- * (1 − s)·L·(1 − d) flows on.
+ * (1 − s)·L·(1 − d) flows on. A glyph with a `conquest` factor (Ares)
+ * counts its diverted qi that many times against resistance; what flows on
+ * is the same, so honey is too.
  * `passing` is told, for each occupied cell, the qi/s entering it, the Tide/s
  * fixed from the qi there, its drain and the qi/s it diverts.
  */
@@ -172,7 +174,8 @@ function flowAlong(
       const leaving = qi.rate;
       if (reachesTarget(hive, c) && accepts(hive, qi.tint)) {
         const { share, ignore } = conquest;
-        diverted = mul(leaving, share * (1 - drain * (1 - ignore)));
+        // Ares counts what it diverts ×TUNING.ares against resistance; the route loses only the qi itself.
+        diverted = mul(leaving, share * (1 - drain * (1 - ignore)) * (CATALOGUE[content.variety].conquest ?? 1));
         qi = { ...qi, rate: mul(leaving, (1 - share) * (1 - drain)) };
       } else if (drain > 0) qi = { ...qi, rate: mul(leaving, 1 - drain) };
     }

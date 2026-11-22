@@ -112,7 +112,7 @@ export const PLANET_SYMBOL: Record<Planet, string> = {
 };
 
 /** A glyph's variety, always shown by name next to its planet's symbol. */
-export type Variety = 'Sol' | 'Helios' | 'Luna' | 'Selene' | 'Hermes' | 'Thoth' | 'Aphrodite' | 'Ishtar';
+export type Variety = 'Sol' | 'Helios' | 'Luna' | 'Selene' | 'Hermes' | 'Thoth' | 'Aphrodite' | 'Ishtar' | 'Ares';
 
 /**
  * The varieties of each planet in the order they become available: the first
@@ -123,6 +123,7 @@ export const VARIETIES: Partial<Record<Planet, readonly Variety[]>> = {
   Moon: ['Luna', 'Selene'],
   Mercury: ['Hermes', 'Thoth'],
   Venus: ['Aphrodite', 'Ishtar'],
+  Mars: ['Ares'],
 };
 
 export type SigilKind = 'Conduit';

@@ -3,7 +3,7 @@
  * from a seed. Pure and deterministic: the only randomness is a small seeded
  * PRNG, so the same seed and swarm count always give the same hive.
  */
-import { arcOf, arcRules } from './arc';
+import { arcOf, arcRules, lockElements } from './arc';
 import { TUNING, type Element, type ResistanceTable } from './catalogue';
 import {
   cellsWithin,
@@ -57,13 +57,16 @@ function choose<T>(rand: () => number, xs: readonly T[], k: number): T[] {
 }
 
 /**
- * The sanctums that sit within the first hive's radius, each in its fixed ring and
- * bordering a fixed number of cells of the ring inside it: ☿ on an edge cell
- * (two), so two glyphs can divert into it; ♀ on a corner (one).
+ * The sanctums, each in its fixed ring and bordering a fixed number of cells
+ * of the ring inside it: ☿ on an edge cell (two), so two glyphs can divert
+ * into it; ♀ on a corner (one); ♂ on a ring-3 edge cell (two). A hive places
+ * those whose ring is within its arc's radius, in this order, so a Nigredo
+ * hive draws exactly as it did before ring 3.
  */
 const SANCTUM_CELLS: readonly { planet: Planet; ring: number; inward: number }[] = [
   { planet: 'Mercury', ring: 2, inward: 2 },
   { planet: 'Venus', ring: 2, inward: 1 },
+  { planet: 'Mars', ring: 3, inward: 2 },
 ];
 
 /** How many cells of the ring inside `c`'s it borders. */
@@ -92,15 +95,18 @@ const sealedCell = (table: ResistanceTable, r: number, sanctum: Planet | null, l
  * The opening cells (the Heart,
  * A and B behind it) are open and every other cell within the arc's radius is
  * sealed; beyond it, unmapped. ☿ and ♀ sanctums sit in ring 2, ☿ on an edge
- * cell and ♀ on a corner, never on or beside an opening cell and never beside
- * each other; a planet in `unsealed` gets none, its cell an ordinary
+ * cell and ♀ on a corner, and in Albedo ♂ on a ring-3 edge cell, never on or
+ * beside an opening cell and never beside each other; a planet in `unsealed` gets none, its cell an ordinary
  * qliphah (`sanctums` still records every planet's cell). From `lockFromRing` outward, round(n × lockShare) of each ring's
- * n ordinary qliphoth are element-locked to an element the arc can make.
+ * n ordinary qliphoth are element-locked to an element the arc can make,
+ * Fire among them once ♂ is in `unsealed` (`lockElements`).
  * Allowance is the opening ☉ 1 and ☽ 1.
  */
 export function generateHive(seed: number, swarmCount: number, unsealed: readonly Planet[] = []): Hive {
   const rand = prng(seed);
-  const { radius, resistance: table, lockElements: elements } = arcRules(arcOf({ swarms: swarmCount }));
+  const arc = arcOf({ swarms: swarmCount });
+  const { radius, resistance: table } = arcRules(arc);
+  const elements = lockElements(arc, unsealed);
   const d = OPENING_DIRECTION;
   const opening = [HEART, d, { q: 2 * d.q, r: 2 * d.r }];
   const openKeys = new Set(opening.map(keyOf));
@@ -111,7 +117,7 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
   const sanctums = new Map<CellKey, Planet>();
   const sites: Partial<Record<Planet, CellKey>> = {};
   const placed: Hex[] = [];
-  for (const { planet, ring: r, inward } of SANCTUM_CELLS) {
+  for (const { planet, ring: r, inward } of SANCTUM_CELLS.filter((s) => s.ring <= radius)) {
     const free = cellsWithin(r).filter(
       (c) => ring(c) === r && inwardNeighbours(c) === inward && !near(c, opening) && !near(c, placed),
     );

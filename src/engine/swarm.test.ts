@@ -140,7 +140,9 @@ describe('swarm', () => {
   it('founds a hive from a seed derived from the current one, its unsealed planets’ sanctums ordinary qliphoth', () => {
     expect(after.seed).not.toBe(before.seed);
     expect(after.hive).toEqual(generateHive(after.seed, 1, ['Mercury', 'Venus']));
-    expect(Object.values(after.hive.cells).some((c) => c.kind === 'sealed' && c.sanctum !== null)).toBe(false);
+    // ☿ and ♀ are ordinary qliphoth now; the only sanctum is ♂'s, in ring 3.
+    const sanctums = Object.values(after.hive.cells).flatMap((c) => (c.kind === 'sealed' && c.sanctum !== null ? [c.sanctum] : []));
+    expect(sanctums).toEqual(['Mars']);
   });
 
   it('gives the same next hive for the same seed and actions', () => {

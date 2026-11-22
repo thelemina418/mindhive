@@ -79,3 +79,25 @@ The second arc, built by spec 06 (`docs/spec/06-albedo.md`, issue #60). Every im
 - **Hidden flow** never conquers mid-gap (held diversion is capped at the target's remaining resistance), so the pick happens only when the report is answered Working and conquers; Not working drops the diversion and leaves the old target.
 - **The spec's `nextAutoTarget(hive, state)`** is `nextAutoTarget(state)`: it reads `hive`, `zodiac` and `absorbed` from the one argument, as `hiveRates` does.
 
+
+## Radius 3 and ♂
+
+- **Radius**: Albedo hives map rings 1–3; ring 4 and beyond are unmapped (`arcRules('Albedo').radius`). Existing Nigredo hives keep radius 2 until they swarm.
+- **Sanctum cells**: the generator places each sanctum whose ring is within the arc's radius, in a fixed order: ☿ (ring 2, edge, two inward neighbours), ♀ (ring 2, corner, one), ♂ (ring 3, edge, two ring-2 neighbours). Like ☿ and ♀, ♂ is never on or beside an opening cell or beside another sanctum, and its cell is recorded in `hive.sanctums` whether or not ♂ is already unsealed. Because ♂ is drawn after ☿ and ♀, a Nigredo hive draws exactly as before.
+- **Resistance (provisional)**: `TUNING.resistance.Albedo` is rings `[1 000, 18 000, 150 000]` with ♂ at 4/3 of its ring (the ☿ multiple, since both sit on edge cells two glyphs can divert into), × `swarmFactor^swarms`. Ring 3 and the ♂ multiple are placeholders: #73 derives them from the plain player's pace (ADR 0005).
+- **Lock elements**: `lockElements(arc, unsealed)` (`src/engine/arc.ts`) is the arc's own list plus the tint each unsealed planet adds. Only ♂ adds one, Fire. It is read when a hive is generated, so Fire locks appear only in hives founded after ♂ is unsealed, in every ring from `lockFromRing` (ring 2) outward, ring 3 included. Sanctums are never locked.
+- **Unsealing ♂** goes through the existing sanctum rules: allowance 1, attunement, and its signs ♈ and ♏ open. Their base costs are `Aries 60 000` and `Scorpio 90 000` (Taurus's and Libra's ×10, priced for a planet that arrives in the second or third hive; provisional with ring 3).
+
+| Planet | Variety | Principle | Tint | Effect |
+|---|---|---|---|---|
+| ♂ | Ares | Sulphur | Fire | Qi it diverts counts ×2 against resistance |
+
+### Ares (♂)
+
+- Ares passes the qi entering it on unchanged and tints it Fire. Its Sulphur acts only on conquest: the qi it diverts into the target counts ×`TUNING.ares` (2) against resistance (`VarietyInfo.conquest`).
+- The route loses only the qi itself: what flows on, and so honey and `forgone`, is the same as for any glyph diverting the same share (ADR 0001, ADR 0004: it never compounds into honey). `hiveRates().diversion` and the Inspector's diverted rate show the counted (doubled) qi.
+- The doubling applies once, at the Ares glyph's own diversion, with Tzaddi and Peh as for any glyph.
+- Ares is the only glyph that tints Fire (Helios is raw), so it is the glyph that can conquer a Fire-locked qliphah.
+- Inspector line: `Qi it diverts counts ×2 against resistance`.
+- **Grimoire**: `Mars` appears once a hive has a ♂ sanctum (`hive.sanctums.Mars`), i.e. in the first Albedo hive; `Ares` once ♂ is unsealed.
+- **Pace runner**: the `♂ unsealed` milestone, target 15–60h. The players don't swarm yet (#63), so it is reported unreached.

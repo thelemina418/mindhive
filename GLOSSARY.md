@@ -93,6 +93,10 @@ _Avoid_: Beam, laser, Sol II
 ♀'s second variety (Mercury, Water). It diverts into the target from up to two cells away, so a glyph set back from the qliphoth, out of their drain, can still feed a conquest.
 _Avoid_: Magnet, ranged, Aphrodite II
 
+**Ares**:
+♂'s first variety (Sulphur, Fire). The qi it diverts into the target counts ×2 against the qliphah's resistance; the doubling acts only on conquest, so it never reaches honey.
+_Avoid_: Mars glyph, berserker, damage
+
 ### Resources
 
 **Qi**:
