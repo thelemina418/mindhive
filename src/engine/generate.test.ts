@@ -204,6 +204,42 @@ describe('generateHive', () => {
       }
     });
 
+    it('maps no ♄ sanctum until ♂ and ♃ are both unsealed', () => {
+      for (const seed of SEEDS.slice(0, 50)) {
+        for (const unsealed of [[], ['Mercury', 'Venus'], ['Mercury', 'Venus', 'Mars'], ['Mercury', 'Venus', 'Jupiter']] as Planet[][]) {
+          const hive = generateHive(seed, 1, unsealed);
+          expect(hive.sanctums.Saturn).toBeUndefined();
+          for (const c of cellsWithin(5).filter((c) => ring(c) > 3)) expect(hive.cells[keyOf(c)]!.kind).toBe('unmapped');
+        }
+      }
+    });
+
+    it('maps the ♄ sanctum, one ring-4 cell bordering ring 3, once ♂ and ♃ are unsealed; the rest of ring 4 stays unmapped', () => {
+      const cells = new Set<string>();
+      for (const seed of SEEDS) {
+        const hive = generateHive(seed, 2, ['Mercury', 'Venus', 'Mars', 'Jupiter']);
+        const site = hive.sanctums.Saturn!;
+        expect(site).toBeDefined();
+        const saturn = cellsWithin(5).find((c) => keyOf(c) === site)!;
+        expect(ring(saturn)).toBe(4);
+        expect(neighbours(saturn).some((n) => ring(n) === 3)).toBe(true);
+        expect(hive.cells[site]).toMatchObject({ kind: 'sealed', sanctum: 'Saturn' });
+        for (const p of ['Mars', 'Jupiter'] as const) expect(adjacent(saturn, cellsWithin(3).find((c) => keyOf(c) === hive.sanctums[p])!)).toBe(false);
+        for (const c of cellsWithin(5).filter((c) => ring(c) > 3 && keyOf(c) !== site)) expect(hive.cells[keyOf(c)]!.kind).toBe('unmapped');
+        cells.add(site);
+      }
+      expect(cells.size).toBeGreaterThan(1);
+    });
+
+    it('keeps the ☿ ♀ ♂ ♃ sanctum cells where they were when the ♄ sanctum is mapped', () => {
+      for (const seed of SEEDS.slice(0, 50)) {
+        const before = generateHive(seed, 2, ['Mercury', 'Venus', 'Mars']);
+        const after = generateHive(seed, 2, ['Mercury', 'Venus', 'Mars', 'Jupiter']);
+        const { Saturn: _, ...rest } = after.sanctums;
+        expect(rest).toEqual(before.sanctums);
+      }
+    });
+
     it('locks with Fire only once ♂ is unsealed, and then with all four elements', () => {
       const locks = (unsealed: Planet[]) => new Set(SEEDS.flatMap((s) => sealed(generateHive(s, 1, unsealed)).map(([, x]) => x.lock)));
       expect([...locks(['Mercury', 'Venus'])].sort()).toEqual(['Air', 'Earth', 'Water', null].sort());
