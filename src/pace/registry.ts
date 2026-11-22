@@ -263,10 +263,12 @@ function lastCycleHoney(state: GameState): Num | null {
  * longer pays for a level. It is checked on a state with a whole cycle just
  * ended and no sign affordable, which is the same before and after the buy
  * move (nothing would be bought), so the check after the breather and the one
- * after tending agree.
+ * after tending agree. The runner tends only between sessions, so Leo bought
+ * is first seen at the tending after session 1; its target names that, with
+ * the map's ≤25 min of flow beside it.
  */
 const zodiacMilestones: Milestone[] = [
-  { id: 'leo-bought', label: 'Leo bought', target: 'first session (≤25 min)', reached: (s) => (s.zodiac.Leo ?? 0) > 0 },
+  { id: 'leo-bought', label: 'Leo bought', target: 'tending after session 1 (map: ≤25 min)', reached: (s) => (s.zodiac.Leo ?? 0) > 0 },
   {
     id: 'zodiac-outpaces-production',
     label: 'Zodiac outpaces production',

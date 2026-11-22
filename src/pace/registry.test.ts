@@ -129,7 +129,7 @@ describe('the zodiac milestones', () => {
 
   it('registers Leo bought and Zodiac outpaces production beside the map’s targets', () => {
     expect(zodiac.map(({ id, label, target }) => ({ id, label, target }))).toEqual([
-      { id: 'leo-bought', label: 'Leo bought', target: 'first session (≤25 min)' },
+      { id: 'leo-bought', label: 'Leo bought', target: 'tending after session 1 (map: ≤25 min)' },
       { id: 'zodiac-outpaces-production', label: 'Zodiac outpaces production', target: '~6h' },
     ]);
   });
