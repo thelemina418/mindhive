@@ -12,11 +12,18 @@ describe('each player’s checks', () => {
     tendings: [
       { hours: 2.5, openCells: 4, glyphAllowance: 4, levelsBought: 7, unsealedCount: 0, swarms: 0 },
       { hours: 3.3, openCells: 4, glyphAllowance: 9, levelsBought: 0, unsealedCount: 0, swarms: 0 },
+      // Swarms at 10h and 11h: an hour apart.
+      { hours: 10, openCells: 4, glyphAllowance: 4, levelsBought: 0, unsealedCount: 2, swarms: 1 },
+      { hours: 11, openCells: 4, glyphAllowance: 4, levelsBought: 0, unsealedCount: 2, swarms: 2 },
     ],
   };
 
-  it('holds both players to allowance and buying, and only the searching player to ☿ no earlier than 3h', () => {
-    const common = ['glyph allowance 9 against 4 open cells at 3.3h', '7 sign levels bought in the tending at 2.5h'];
+  it('holds both players to allowance, buying and the swarm interval, and only the searching player to ☿ no earlier than 3h', () => {
+    const common = [
+      'glyph allowance 9 against 4 open cells at 3.3h',
+      '7 sign levels bought in the tending at 2.5h',
+      'swarm 2 at 11.0h, 1.0h after swarm 1, outside 4–8h',
+    ];
     expect(paceFlags(report, PLAYER_CHECKS.plain)).toEqual(common);
     expect(paceFlags(report, PLAYER_CHECKS.searching)).toEqual([...common, '☿ unsealed at 2.5h, before 3h']);
   });

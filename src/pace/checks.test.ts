@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allowanceFlags, buyingFlags, CHECKS, earlyMercuryFlags, paceFlags } from './checks';
+import { allowanceFlags, buyingFlags, CHECKS, earlyMercuryFlags, paceFlags, swarmIntervalFlags } from './checks';
 import { tendingRecord, type TendingRecord } from './tendings';
 import { initialState } from '../engine/engine';
 import { D } from '../engine/num';
@@ -74,6 +74,25 @@ describe('the early ☿ check', () => {
   it('does not flag ☿ at 3h or later, or ☿ not reached', () => {
     expect(earlyMercuryFlags(at(3))).toEqual([]);
     expect(earlyMercuryFlags([])).toEqual([]);
+  });
+});
+
+describe('the swarm interval check', () => {
+  /** Tendings each 0.5h apart from 9h, with the swarm count rising at the hours given. */
+  const swarmingAt = (...hours: number[]) =>
+    Array.from({ length: 80 }, (_, i) => 9 + i / 2).map((h) => tending(h, { swarms: hours.filter((s) => s <= h).length }));
+
+  it('flags a gap between swarms, after the first, shorter than 4h or longer than 8h', () => {
+    expect(swarmIntervalFlags(swarmingAt(10, 12.5, 21, 25))).toEqual([
+      'swarm 2 at 12.5h, 2.5h after swarm 1, outside 4–8h',
+      'swarm 3 at 21.0h, 8.5h after swarm 2, outside 4–8h',
+    ]);
+  });
+
+  it('does not flag gaps of 4h to 8h, the first swarm’s hour, or a run with one swarm or none', () => {
+    expect(swarmIntervalFlags(swarmingAt(10, 14, 22))).toEqual([]);
+    expect(swarmIntervalFlags(swarmingAt(30))).toEqual([]);
+    expect(swarmIntervalFlags(swarmingAt())).toEqual([]);
   });
 });
 
