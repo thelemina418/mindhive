@@ -3,7 +3,7 @@
  * given, unchanged, when the move is not allowed; the caller checks the mode.
  */
 import { keyOf, ring, type Hex, type Hive, type Planet, type SigilKind, type Variety } from './hive';
-import { CATALOGUE } from './catalogue';
+import { CATALOGUE, type VarietyInfo } from './catalogue';
 import { availableVarieties, planetAllowance, type AllowanceJudged } from './levels';
 
 /** How many glyphs of `planet` are on the hive now. */
@@ -13,6 +13,12 @@ export const placedCount = (hive: Hive, planet: Planet): number =>
 /** How many more glyphs of `planet` the allowance lets the player place. */
 export const remaining = (state: AllowanceJudged, planet: Planet): number =>
   planetAllowance(state, planet) - placedCount(state.hive, planet);
+
+/** The catalogue entry of the glyph on `cell`, or undefined when no glyph is there. */
+export function glyphAt(hive: Hive, cell: Hex): VarietyInfo | undefined {
+  const content = hive.contents[keyOf(cell)];
+  return content?.kind === 'glyph' ? CATALOGUE[content.variety] : undefined;
+}
 
 /** Whether `cell` is an open, empty cell within the arc's max radius: somewhere a glyph may go. */
 export function isFree(hive: Hive, cell: Hex): boolean {
