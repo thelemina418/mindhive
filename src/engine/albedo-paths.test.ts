@@ -160,3 +160,38 @@ describe('Kaph (♃–♀): qliphoth in the outer ring drain 50% less, × streng
     expect(drainOnA('Zeus')).toBeCloseTo(drainOnA('Ares'), 9);
   });
 });
+
+describe('Teth (♃–♂): qi diverted into the outer ring counts +50% against resistance, × strength', () => {
+  /** West of the Heart, a component apart from Sol on B and Aphrodite on A: where the Teth glyphs go. */
+  const W: Hex = { q: -1, r: 0 };
+  const W2: Hex = { q: -2, r: 0 };
+  const W2_SOUTH: Hex = { q: -2, r: 1 };
+  /** A ring-3 qliphah bordering B only. */
+  const OUTER: Hex = { q: 3, r: -1 };
+  /** A ring-2 qliphah bordering B (and A). */
+  const INNER: Hex = { q: 2, r: -1 };
+  /** Sol on B diverting into `target`, its qi carried by Aphrodite on A, and `west` laid out apart. */
+  const rates = (target: Hex, ...west: [Hex, Variety][]) =>
+    hiveRates(layout({ glyphs: at([B, 'Sol'], [A, 'Aphrodite'], ...west), target }));
+
+  it('with Teth at strength 1, the ring-3 target counts ×1.5 what it would with Ares in Zeus’s place, and honey is the same', () => {
+    const teth = rates(OUTER, [W, 'Zeus'], [W2, 'Ares']);
+    const plain = rates(OUTER, [W, 'Ares'], [W2, 'Ares']);
+    expect(teth.paths.map((p) => p.path)).toEqual(['Nun', 'Teth']); // Nun has no stranded source to act on
+    expect(near(teth.diversion[keyOf(OUTER)]!.div(plain.diversion[keyOf(OUTER)]!), 1.5)).toBe(true);
+    expect(near(teth.honey, plain.honey.toNumber())).toBe(true);
+    expect(near(teth.forgone, plain.forgone.toNumber())).toBe(true);
+  });
+
+  it('leaves a target inside the outer ring alone', () => {
+    const teth = rates(INNER, [W, 'Zeus'], [W2, 'Ares']);
+    const plain = rates(INNER, [W, 'Ares'], [W2, 'Ares']);
+    expect(near(teth.diversion[keyOf(INNER)]!, plain.diversion[keyOf(INNER)]!.toNumber())).toBe(true);
+  });
+
+  it('scales with strength: two ♂ count 1 + 0.5 × 1.3466', () => {
+    const teth = rates(OUTER, [W, 'Zeus'], [W2, 'Ares'], [W2_SOUTH, 'Ares']);
+    const plain = rates(OUTER, [W, 'Ares'], [W2, 'Ares'], [W2_SOUTH, 'Ares']);
+    expect(near(teth.diversion[keyOf(OUTER)]!.div(plain.diversion[keyOf(OUTER)]!), 1 + 0.5 * (1 + 0.5 * Math.log(2)))).toBe(true);
+  });
+});

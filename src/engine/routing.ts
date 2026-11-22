@@ -151,7 +151,7 @@ function flowAlong(
   emitted: Num,
   fixing: boolean,
   ruler: (planet: Planet) => number,
-  conquest: { share: number; ignore: number; outer: number },
+  conquest: { share: number; ignore: number; outer: number; counts: number },
   passing: (cell: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num) => void,
 ) {
   let qi: Qi = { rate: emitted, tint: null, fixed: ZERO };
@@ -200,9 +200,9 @@ function flowAlong(
       drain = !fixing && [c, ...neighbours(c)].some((n) => salts(hive, n)) ? 0 : drainAt(hive, c, conquest.outer);
       const leaving = qi.rate;
       if (reachesTarget(hive, c) && accepts(hive, qi.tint)) {
-        const { share, ignore } = conquest;
-        // Ares counts what it diverts ×TUNING.ares against resistance; the route loses only the qi itself.
-        diverted = mul(leaving, share * (1 - drain * (1 - ignore)) * (CATALOGUE[content.variety].conquest ?? 1));
+        const { share, ignore, counts } = conquest;
+        // Ares (and Teth) count what is diverted more against resistance; the route loses only the qi itself.
+        diverted = mul(leaving, share * (1 - drain * (1 - ignore)) * (CATALOGUE[content.variety].conquest ?? 1) * counts);
         qi = { ...qi, rate: mul(leaving, (1 - share) * (1 - drain)) };
       } else if (drain > 0) qi = { ...qi, rate: mul(leaving, 1 - drain) };
     }
@@ -230,6 +230,8 @@ function compute(hive: Hive, zodiac: SignLevels, fixing: boolean): HiveRates {
     ignore: Math.min(1, TUNING.paths.Peh * strengthOf('Peh')),
     // Kaph: the share of its drain an outer-ring qliphah keeps, never below none.
     outer: Math.max(0, 1 - TUNING.paths.Kaph * strengthOf('Kaph')),
+    // Teth: qi diverted into a target in the outer ring counts +50% × strength against its resistance.
+    counts: hive.target && ring(hive.target) === hive.maxRadius ? 1 + TUNING.paths.Teth * strengthOf('Teth') : 1,
   };
   let honey = ZERO;
   let tide = ZERO;
