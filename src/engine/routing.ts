@@ -7,6 +7,7 @@ import { add, mul, sub, ZERO, type Num } from './num';
 import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, type Hex, type Hive, type Planet } from './hive';
 import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catalogue';
 import { activePaths, type ActivePath } from './paths';
+import { stepsOn } from './reach';
 import { bordersTarget } from './target';
 import { elementBonus, rulerMultiplier } from './zodiac';
 import type { SignLevels } from './state';
@@ -81,10 +82,11 @@ function accepts(hive: Hive, tint: Element | null): boolean {
  * The shortest chain of occupied cells from `source` to the Heart, ties going
  * to the earlier direction in E, NE, NW, W, SW, SE order, so the route found
  * among equals is always the same one. Null when there is none. The `avoid`
- * cell, if given, is treated as empty.
+ * cell, if given, is treated as empty. A jump across one empty cell (Thoth) is
+ * one step, and the cell jumped is not on the route.
  */
 const route = (hive: Hive, source: Hex, avoid?: Hex): Hex[] | null =>
-  shortestChain(source, HEART, (c) => !!hive.contents[keyOf(c)] && !(avoid && keyOf(c) === keyOf(avoid)));
+  shortestChain(source, HEART, (c) => !!hive.contents[keyOf(c)] && !(avoid && keyOf(c) === keyOf(avoid)), stepsOn(hive));
 
 /**
  * An adjacent Aphrodite draws a source's qi into her own route, even when the

@@ -218,6 +218,11 @@ export interface VarietyInfo {
    * (Aphrodite); the router does the pulling.
    */
   readonly pulls?: true;
+  /**
+   * True when the glyph conducts in a straight line across one empty cell
+   * (Thoth): the router and paths treat the cell beyond the gap as adjacent.
+   */
+  readonly jumps?: true;
   /** The store this glyph feeds, which the Inspector shows beside it. */
   readonly store?: 'Tide';
   /**
@@ -249,5 +254,6 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
       fixing ? { ...qi, rate: mul(qi.rate, 1 - TUNING.salt), fixed: add(qi.fixed, mul(qi.rate, TUNING.salt)) } : qi,
   },
   Hermes: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', step: mercury },
+  Thoth: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', jumps: true, step: mercury },
   Aphrodite: { planet: 'Venus', principle: 'Mercury', tint: 'Earth', pulls: true, step: mercury },
 };
