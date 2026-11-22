@@ -1343,7 +1343,7 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 - **A hive with ♂ and ♃ unsealed but no ♄ cell** (the hive in which ♃ was unsealed) shows `Reach the ♄ sanctum` until it swarms. Taken literally from the list; the next hive maps the cell.
 - **Draw order**: ♄ is drawn after ♃ and before the locks, so hives with ♂ and ♃ unsealed lay out their locks differently. No other hive changes.
 
-**Pace report** (60h): `♄ sanctum reached` is not reached by either player on any seed, since neither reaches ♂ (#73). Aiming the Goal-first step at ♂ changes no recorded run: plain and searching on seeds 1, 4, 5, 7 and 42 report exactly as in #63's table. Of the other seeds checked, only plain seed 9 moves (later swarms about 0.8h earlier, from swarm 2 at 19.2h → 18.3h).
+**Pace report** (60h): `♄ sanctum reached` is not reached by either player on any seed, since neither reaches ♂ (#73). Aiming the Goal-first step at ♂ changes no recorded run: plain and searching on seeds 1, 4, 5, 7 and 42 report exactly as in #63's table. Of the other seeds checked, only plain seed 9 moves (swarms 2–10 come 0.8–0.9h earlier, swarm 2 at 18.3h instead of 19.2h).
 
 **Pinned hours**: unchanged. The First swarm, First conquest, ☿, ♀ and zodiac crossover pins all pass as before.
 
