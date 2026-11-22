@@ -1245,3 +1245,24 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 - **The pace players** are unchanged and no pinned hours moved: they don't swarm yet (#63), so never reach Albedo. In Albedo the plain player's tending already keeps a target something diverts into, so it will rely on the engine's pick after a conquest; #63 decides whether its own choice in tending should call `nextAutoTarget` too.
 - Seams tested: the engine API (`advance` with `startFlow`, `apply` target/hide/endFlow/answerHonesty, `nextAutoTarget`), with Albedo made by editing `swarms` onto the first hive and resistances lowered on the fixture.
 
+
+### #65 Radius 3 and ♂ (Ares, Fire)
+
+**Built**:
+- **Radius 3**: `arcRules('Albedo').radius` is 3. The generator places the sanctums whose ring is within the radius; ♂ sits on a ring-3 edge cell bordering two ring-2 cells, never beside an opening cell or another sanctum, recorded in `hive.sanctums`.
+- **Fire locks**: `lockElements(arc, unsealed)` adds Fire to the arc's lock elements once ♂ is unsealed, read when a hive is generated.
+- **Ares** (♂, Sulphur, Fire): `VarietyInfo.conquest` (`TUNING.ares`, 2) multiplies only the qi counted against resistance; the router's onward qi, honey and `forgone` are unchanged. `VARIETIES.Mars` is `['Ares']`, so unsealing ♂ grants allowance, attunement and ♈ ♏ through the existing rules.
+- **♈ ♏ base costs**: 60 000 and 90 000.
+- **UI**: Inspector line for Ares; Grimoire entries `Mars` (♂ sanctum on the map) and `Ares` (♂ unsealed); the Element lock entry now names Fire.
+- **Pace runner**: `♂ unsealed` milestone (`unseal-mars`, target 15–60h).
+
+**Improvised**:
+- **Ring 3 resistance 150 000 and ♂ at 4/3** are provisional, to be derived by #73. ♂'s multiple follows ☿'s, as both sit on edge cells.
+- **Sanctum draw order** ☿, ♀, ♂: ♂ is drawn last so a Nigredo hive's layout is unchanged; an Albedo hive's locks are drawn after ♂, so Albedo layouts from #62 change (no save holds one yet beyond development, and the swarm tests compare against `generateHive`).
+- **`lockElements` per unsealed planet** (`UNSEALED_LOCKS: { Mars: 'Fire' }`) rather than a second per-arc list, since the spec reads Fire from `unsealed`, not from the arc.
+- **Ares' step passes qi on unchanged**; "Sulphur" is its principle, applied to diverted qi only, so its effect cannot reach honey.
+- **♈ 60 000 and ♏ 90 000**: Taurus and Libra ×10, Fire before Water as ♉ before ♎. Provisional with ring 3.
+- **Grimoire `Mars` reveals on the map, `Ares` on unsealing**, matching the spec's "Mars when its sanctum is mapped" and an entry per variety.
+- **Tests that named ♈ as a sign without a cost** now use ♐; #66 must move them again (to ♑/♒) when ♃'s signs get costs.
+- **The pace players** don't swarm yet (#63), so no pinned hours moved; `♂ unsealed` is reported unreached.
+- Seams tested: the engine API (`generateHive` over 200 seeds, `apply` place/target/createHabit/buySign, `advance` to conquer, `hiveRates` diversion, honey and forgone, `planetAllowance`, `signOpen`, `signCost`, `disclosure`, `grimoireEntries`), the Inspector's `inspect`, the copy test, and the pace registry.
