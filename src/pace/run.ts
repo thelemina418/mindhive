@@ -1,5 +1,6 @@
 import { advanceTo, apply, FIRST_SEED, initialState, type GameState } from '../engine/engine';
 import { findGaps, type Gap } from './gaps';
+import { tendingRecord, type TendingRecord } from './checks';
 
 /** One flow session of the scripted player: 50 minutes, fully visible (all trusted). */
 export const FLOW_SECONDS = 50 * 60;
@@ -48,6 +49,8 @@ export interface PaceReport {
   readonly reached: readonly ReachedMilestone[];
   readonly unreached: readonly Omit<ReachedMilestone, 'hours'>[];
   readonly gaps: readonly Gap[];
+  /** Each tending, in order, as the report's checks read it. */
+  readonly tendings: readonly TendingRecord[];
   readonly cycles: number;
   /** Credited hours when the run stopped. */
   readonly endHours: number;
@@ -80,8 +83,11 @@ export function runPace({ hours, milestones, strategies, seed = FIRST_SEED }: Pa
       reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600 });
     }
   };
+  const tendings: TendingRecord[] = [];
   const tend = () => {
+    const before = state;
     for (const s of strategies) state = s.tend(state, at);
+    tendings.push(tendingRecord(before, state));
     at += TENDING_SECONDS * 1000;
     state = advanceTo(state, at);
     check();
@@ -121,6 +127,7 @@ export function runPace({ hours, milestones, strategies, seed = FIRST_SEED }: Pa
     reached,
     unreached: [...pending].map(({ id, label, target }) => ({ id, label, target })),
     gaps: findGaps(reached, endHours),
+    tendings,
     cycles,
     endHours,
     state,

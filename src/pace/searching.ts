@@ -1,0 +1,144 @@
+/**
+ * The searching player (#55, ADR 0005): the guard that checks the pace
+ * targets do not arrive early. It searches single swaps and moves for the
+ * layout that diverts most, but follows the Goal.
+ */
+import type { Strategy } from './run';
+import {
+  apply,
+  canTarget,
+  cellsWithin,
+  HEART,
+  HIVE_RADIUS,
+  isFree,
+  keyOf,
+  ring,
+  shortestChain,
+  type GameState,
+  type Hex,
+} from '../engine/engine';
+import { gt, type Num } from '../engine/num';
+import { buyCheapestAffordable, divertedInto, freeCells, goalSanctum, isSource, put, resistanceLeft, unplaced, type Piece } from './moves';
+
+/**
+ * The cells strictly between `from` and the Heart on the shortest chain that
+ * could carry qi once every free cell on it is filled (BFS through occupied
+ * and free cells, neighbours in DIRECTIONS order, like the router), or null
+ * when no such chain exists.
+ */
+function cellsBetween(state: GameState, from: Hex): Hex[] | null {
+  const passable = (c: Hex) => !!state.hive.contents[keyOf(c)] || isFree(state.hive, c);
+  // Strictly between, nearest the Heart first.
+  return shortestChain(from, HEART, passable)?.slice(1, -1).reverse() ?? null;
+}
+
+/**
+ * Places every glyph and sigil the allowance still has room for, only through `apply`.
+ * Each source goes on the free open cell farthest from the Heart that still
+ * gets a route once the empty cells between are filled with the glyphs and Conduits left
+ * over; those cells are then filled (nearest the Heart first, non-sources
+ * before sources). Any glyph still unplaced goes on the free cell nearest the
+ * Heart.
+ */
+function placeAllAllowance(state: GameState, at: number): GameState {
+  let s = state;
+  // Non-sources first, so they are taken before sources to fill the cells between.
+  const take = (pool: Piece[]) => pool.sort((a, b) => Number(isSource(a)) - Number(isSource(b))).shift()!;
+
+  for (;;) {
+    const pool = unplaced(s);
+    const source = pool.find(isSource);
+    if (!source) break;
+    pool.splice(pool.indexOf(source), 1);
+    const farthestFirst = freeCells(s).sort((a, b) => ring(b) - ring(a));
+    const choice = farthestFirst
+      .map((cell) => ({ cell, empty: cellsBetween(s, cell)?.filter((c) => isFree(s.hive, c)) }))
+      .find(({ empty }) => empty !== undefined && empty.length <= pool.length);
+    if (!choice) break;
+    s = put(s, source, choice.cell, at);
+    for (const c of choice.empty!) s = put(s, take(pool), c, at);
+  }
+
+  for (const piece of unplaced(s)) {
+    const cell = freeCells(s)[0];
+    if (!cell) break;
+    s = put(s, piece, cell, at);
+  }
+  return s;
+}
+
+/**
+ * The layouts one step from `state`, only through `apply`: each placed glyph
+ * or sigil swapped with another, or moved to a free cell, in `cellsWithin`
+ * order. Each differs from `state`.
+ */
+function rearrangements(state: GameState, at: number): GameState[] {
+  const cells = cellsWithin(HIVE_RADIUS);
+  const occupied = cells.filter((c) => state.hive.contents[keyOf(c)]);
+  const free = cells.filter((c) => isFree(state.hive, c));
+  const out: GameState[] = [];
+  occupied.forEach((a, i) => {
+    for (const b of occupied.slice(i + 1)) out.push(apply(state, { type: 'swap', a, b, at }));
+    for (const to of free) out.push(apply(state, { type: 'move', from: a, to, at }));
+  });
+  return out.filter((s) => s !== state);
+}
+
+/** The targeted layout, as laid out or one swap or move away, diverting most into `cell` (the first on a tie), or null when none diverts any. */
+function bestLayoutFor(state: GameState, cell: Hex, at: number): GameState | null {
+  let best: GameState | null = null;
+  for (const layout of [state, ...rearrangements(state, at)]) {
+    // A refused target (a move that unborders it) diverts nothing, so is never kept.
+    const trial = apply(layout, { type: 'target', cell, at });
+    if (gt(divertedInto(trial, cell), best ? divertedInto(best, cell) : 0)) best = trial;
+  }
+  return best;
+}
+
+/**
+ * Targets through `apply`, following the Goal. Whenever some layout diverts
+ * into the sanctum the Goal names, that sanctum is the target, replacing any
+ * other, with the layout (as laid out, or after any single swap or move of a
+ * placed glyph or sigil) that diverts most into it. Otherwise a target
+ * already set is kept; with none, for each qliphah the player may target it
+ * finds that best layout, and of the qliphoth on the nearest ring that some
+ * layout diverts into it targets the one it would conquer soonest
+ * (resistance left ÷ that diversion), keeping that layout. On a tie the least
+ * resistance left comes first, then `cellsWithin` order. With nothing
+ * diverting, nothing changes.
+ *
+ * Soonest on the way: on ring 2 an ordinary qliphah beside the strong Sol
+ * chain falls far sooner than one beside a weak glyph, and conquering it
+ * lengthens routes (spec 05's pace run, #53). But the Goal comes first: the
+ * player #53 tuned against took ring-2 cells soonest-first and left sanctums
+ * until last, which no person following the Goal does (#55).
+ */
+function targetGoalSanctumFirst(state: GameState, at: number): GameState {
+  const sanctum = goalSanctum(state);
+  const current = state.hive.target;
+  if (sanctum && canTarget(state, sanctum) && !(current && keyOf(current) === keyOf(sanctum))) {
+    const layout = bestLayoutFor(state, sanctum, at);
+    if (layout) return layout;
+  }
+  if (current) return state;
+  const left = (c: Hex): Num => resistanceLeft(state, c);
+  // Array.sort is stable, so cells equal on every key keep cellsWithin order.
+  const options = cellsWithin(HIVE_RADIUS)
+    .filter((c) => canTarget(state, c))
+    .sort((a, b) => ring(a) - ring(b) || left(a).cmp(left(b)))
+    .map((cell) => ({ cell, layout: bestLayoutFor(state, cell, at) }))
+    .filter((o): o is { cell: Hex; layout: GameState } => o.layout !== null);
+  if (options.length === 0) return state;
+  const soonest = (o: { cell: Hex; layout: GameState }) => left(o.cell).div(divertedInto(o.layout, o.cell));
+  // Strictly sooner replaces, so ties keep the sorted order.
+  return options
+    .filter((o) => ring(o.cell) === ring(options[0]!.cell))
+    .reduce((a, b) => (soonest(b).lt(soonest(a)) ? b : a)).layout;
+}
+
+/** The searching player's tending, in order: buy signs, place the allowance, then target. */
+export const SEARCHING: readonly Strategy[] = [
+  { id: 'buy-cheapest-affordable', tend: buyCheapestAffordable },
+  { id: 'place-all-allowance', tend: placeAllAllowance },
+  { id: 'target-goal-sanctum-first', tend: targetGoalSanctumFirst },
+];

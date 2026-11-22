@@ -1,23 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { runPace, type Milestone, type Strategy } from './run';
 import { gte, D } from '../engine/num';
-import { MILESTONES, STRATEGIES } from './registry';
+import { MILESTONES, PLAYERS } from './registry';
+
 import { formatReport } from './format';
 import { FIRST_SEED, generateHive, isBreather } from '../engine/engine';
 
 /** The baseline placement alone, without targeting or buying, so the opening hive keeps its cells and rates. */
-const untargeted = STRATEGIES.filter((s) => s.id === 'place-all-allowance');
+const untargeted = PLAYERS.plain.filter((s) => s.id === 'place-on-joined-cells');
 
 describe('runPace', () => {
   it('plays the hive of the seed given, the first seed by default, the same way each time', () => {
-    expect(runPace({ hours: 1, milestones: [], strategies: STRATEGIES }).state.seed).toBe(FIRST_SEED);
+    expect(runPace({ hours: 1, milestones: [], strategies: PLAYERS.plain }).state.seed).toBe(FIRST_SEED);
     const a = runPace({ hours: 2, milestones: [], strategies: untargeted, seed: 42 });
     expect(a.state.seed).toBe(42);
     expect(a.state.hive.cells).toEqual(generateHive(42, 0).cells);
     expect(runPace({ hours: 2, milestones: [], strategies: untargeted, seed: 42 }).state).toEqual(a.state);
-    const b = runPace({ hours: 6, milestones: [], strategies: STRATEGIES, seed: 42 });
+    const b = runPace({ hours: 6, milestones: [], strategies: PLAYERS.plain, seed: 42 });
     expect(b.state.hive.conquered.length).toBeGreaterThan(0);
-    expect(runPace({ hours: 6, milestones: [], strategies: STRATEGIES, seed: 42 }).state).toEqual(b.state);
+    expect(runPace({ hours: 6, milestones: [], strategies: PLAYERS.plain, seed: 42 }).state).toEqual(b.state);
   });
 
   it('tends once before the first session, then once per cycle, after a 50-minute flow session and a breather, which credits no time', () => {
@@ -75,15 +76,31 @@ describe('runPace', () => {
   });
 
   it('takes each breather the session banked and lets it run to its engine-computed end', () => {
-    const report = runPace({ hours: 3, milestones: [], strategies: STRATEGIES });
+    const report = runPace({ hours: 3, milestones: [], strategies: PLAYERS.plain });
     // A 50-minute session banks a 10-minute breather; the opening hive has no Resh.
     const breathers = report.state.history.filter(isBreather);
     expect(breathers.map((b) => b.seconds)).toEqual([600, 600, 600, 600]);
     expect(report.state.breather).toBeNull();
   });
 
-  it('gives identical reports on two runs', () => {
-    const run = () => runPace({ hours: 15, milestones: MILESTONES, strategies: STRATEGIES });
+  it('records each tending for the report’s checks, from the states before and after the player tended', () => {
+    const report = runPace({ hours: 3, milestones: [], strategies: PLAYERS.plain });
+    // Tending before session 1 and after each of four, sessions ☉, ☽, ☉, ☽.
+    // Opening: A and B open, ☉ 1 and ☽ 1. A planet's levels come at 0.5h and
+    // 1.5h on it, each one more glyph. (1,-1) falls after session 1, (0,-1) after session 2.
+    expect(report.tendings.map((t) => [t.hours, t.openCells, t.glyphAllowance])).toEqual([
+      [0, 2, 2],
+      [50 / 60, 3, 3],
+      [100 / 60, 4, 4],
+      [150 / 60, 4, 5],
+      [200 / 60, 4, 6],
+    ]);
+    expect(report.tendings[0]!.levelsBought).toBe(0);
+    expect(report.tendings[1]!.levelsBought).toBeGreaterThan(0);
+  });
+
+  it.each(['plain', 'searching'] as const)('gives identical reports on two runs of the %s player on a seed', (player) => {
+    const run = () => runPace({ hours: 15, milestones: MILESTONES, strategies: PLAYERS[player], seed: 42 });
     expect(formatReport(run())).toEqual(formatReport(run()));
     expect(run()).toEqual(run());
   }, 30_000);

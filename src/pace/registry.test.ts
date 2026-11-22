@@ -1,38 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { MILESTONES, STRATEGIES } from './registry';
-import { runPace } from './run';
+import { MILESTONES, PLAYERS } from './registry';
+import { runPace, type Strategy } from './run';
 import { canTarget, initialState } from '../engine/engine';
 import { D } from '../engine/num';
 
-const placeAll = STRATEGIES.find((s) => s.id === 'place-all-allowance')!;
-
-describe('the baseline place-all-allowance move', () => {
-  it('puts Sol on B and Luna on A in the opening hive, so Sol routes through Luna', () => {
-    expect(placeAll.tend(initialState(), 0).hive.contents).toEqual({
-      '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' },
-      '1,0': { kind: 'glyph', planet: 'Moon', variety: 'Luna' },
-    });
-  });
-
-  it('places a Conduit like a non-source glyph, filling the gap on a source’s route', () => {
-    // Allowance edited on the hive, as engine fixtures do: one Sol and one Conduit.
-    const start = initialState();
-    const state = { ...start, hive: { ...start.hive, allowance: { planets: { Sun: 1 }, sigils: { Conduit: 1 } } } };
-    expect(placeAll.tend(state, 0).hive.contents).toEqual({
-      '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' },
-      '1,0': { kind: 'sigil', sigil: 'Conduit' },
-    });
-  });
-
-  it('changes nothing once the allowance is all placed', () => {
-    const placed = placeAll.tend(initialState(), 0);
-    expect(placeAll.tend(placed, 0)).toBe(placed);
-  });
-});
-
 describe('the planet-level milestones', () => {
   it('reaches ☉ level 1, ☽ level 1 and ☉ level 3 at their credited hours, beside the map’s targets', () => {
-    const report = runPace({ hours: 15, milestones: MILESTONES, strategies: STRATEGIES });
+    const report = runPace({ hours: 15, milestones: MILESTONES, strategies: PLAYERS.plain });
     const levels = report.reached.filter((m) => m.id.startsWith('level-'));
     // Sessions alternate ☉, ☽ at 50 minutes each. ☉ reaches 0.5h in session 1,
     // ☽ in session 2; ☉ passes 3h (200 minutes) in its fourth session, session 7.
@@ -44,41 +18,24 @@ describe('the planet-level milestones', () => {
   });
 });
 
-const targetMove = STRATEGIES.find((s) => s.id === 'target-nearest-conquerable-qliphah')!;
+describe.each(['plain', 'searching'] as const)('the %s player on today’s model (the wall #55 describes)', (player) => {
+  /** The first seed's ☿ sanctum. */
+  const MERCURY = { q: 0, r: -2 };
 
-describe('the target-nearest-conquerable-qliphah move', () => {
-  it('targets the first ring-1 qliphah a placed glyph diverts into, on the first seed', () => {
-    // Sol on B (2,0), Luna on A (1,0). Ring 1 in cellsWithin order is
-    // (-1,0), (-1,1), (0,-1), (0,1), (1,-1): the first three border no glyph,
-    // so nothing would divert; (0,1) borders Luna on A.
-    const placed = placeAll.tend(initialState(), 0);
-    expect(targetMove.tend(placed, 0).hive.target).toEqual({ q: 0, r: 1 });
-  });
-
-  it('moves a glyph to border a qliphah nothing diverts into, so a default run conquers all of ring 1', () => {
-    const { state } = runPace({ hours: 10, milestones: [], strategies: STRATEGIES });
-    const ring1 = ['-1,0', '-1,1', '0,-1', '0,1', '1,-1'];
-    expect([...state.hive.conquered].sort()).toEqual(expect.arrayContaining(ring1));
-  });
-
-  it('on ring 2 targets the qliphah it would conquer soonest, not a sanctum beside one weak glyph', () => {
-    // Ring 1 falls by 4.17h. On ring 2, ☿ (0,-2) and ♀ (-2,0) each border one
-    // ring-1 glyph; (1,1) borders the Sol chain from B, so it falls far sooner.
-    const { state } = runPace({ hours: 4, milestones: [], strategies: STRATEGIES });
-    expect(state.hive.conquered).toHaveLength(5);
-    expect(canTarget(state, { q: 0, r: -2 }) && canTarget(state, { q: -2, r: 0 })).toBe(true);
-    expect(state.hive.target).toEqual({ q: 1, r: 1 });
-  });
-
-  it('targets nothing when no bordering qliphah would take any qi', () => {
-    const empty = initialState();
-    expect(targetMove.tend(empty, 0)).toBe(empty);
-  });
-
-  it('leaves a target already set alone', () => {
-    const targeted = targetMove.tend(placeAll.tend(initialState(), 0), 0);
-    expect(targetMove.tend(targeted, 0)).toBe(targeted);
-  });
+  it('targets the ☿ sanctum at every tending once it borders the hive, and does not unseal ☿ in 15h', () => {
+    const seen: { reachable: boolean; targeted: boolean }[] = [];
+    const spy: Strategy = {
+      id: 'spy',
+      tend: (s) => {
+        seen.push({ reachable: canTarget(s, MERCURY), targeted: s.hive.target?.q === 0 && s.hive.target.r === -2 });
+        return s;
+      },
+    };
+    const report = runPace({ hours: 15, milestones: MILESTONES, strategies: [...PLAYERS[player], spy] });
+    expect(seen.some((t) => t.reachable)).toBe(true);
+    expect(seen.filter((t) => t.reachable && !t.targeted)).toEqual([]);
+    expect(report.unreached.map((m) => m.id)).toContain('unseal-mercury');
+  }, 30_000);
 });
 
 describe('the conquest milestones', () => {
@@ -92,9 +49,9 @@ describe('the conquest milestones', () => {
   });
 
   it('reaches First conquest in a default run', () => {
-    const report = runPace({ hours: 3, milestones: MILESTONES, strategies: STRATEGIES });
+    const report = runPace({ hours: 3, milestones: MILESTONES, strategies: PLAYERS.plain });
     // Tending before the first session places Sol on B and Luna on A and
-    // targets (0,1). Diverting 0.252 qi/s, the 1 000 resistance is met 3 968 s
+    // targets (1,-1), beside Luna on A. Diverting 0.252 qi/s, the 1 000 resistance is met 3 968 s
     // into the target's visible flow: 3 000 s in session 1 absorb 756, and its
     // breather (×2) the rest, so it is first seen after session 1.
     expect(report.reached.find((m) => m.id === 'first-conquest')).toEqual({
@@ -106,7 +63,7 @@ describe('the conquest milestones', () => {
   });
 });
 
-const buyMove = STRATEGIES.find((s) => s.id === 'buy-cheapest-affordable')!;
+const buyMove = PLAYERS.plain.find((s) => s.id === 'buy-cheapest-affordable')!;
 
 describe('the buy-cheapest-affordable move', () => {
   it('buys one level at a time of the open sign with the lowest next cost, zodiac order on a tie, until none is affordable', () => {
@@ -135,19 +92,16 @@ describe('the zodiac milestones', () => {
   });
 
   it('reaches Leo bought at the tending after the first session on the default seed', () => {
-    const report = runPace({ hours: 1, milestones: MILESTONES, strategies: STRATEGIES });
+    const report = runPace({ hours: 1, milestones: MILESTONES, strategies: PLAYERS.plain });
     // The opening tending has no honey; session 1 makes thousands, and ♌ costs 50.
     expect(report.reached.find((m) => m.id === 'leo-bought')?.hours).toBe(50 / 60);
   });
 
-  it('reports the crossover, ☿ unsealed and ♀ unsealed on the default seed within 15 hours', () => {
-    const report = runPace({ hours: 15, milestones: MILESTONES, strategies: STRATEGIES });
-    const at = (id: string) => report.reached.find((m) => m.id === id)?.hours;
-    // The pace run recorded in docs/build-log.md (05: Zodiac, #53).
-    expect(at('zodiac-outpaces-production')).toBe(300 / 60);
-    expect(at('unseal-mercury')).toBe(650 / 60);
-    expect(at('unseal-venus')).toBe(750 / 60);
-  }, 30_000);
+  it('reports the crossover on the default seed for the plain player', () => {
+    const report = runPace({ hours: 15, milestones: MILESTONES, strategies: PLAYERS.plain });
+    // The pace run recorded in docs/build-log.md (#56).
+    expect(report.reached.find((m) => m.id === 'zodiac-outpaces-production')?.hours).toBe(300 / 60);
+  });
 
   const outpaces = zodiac[1]!;
   const after = (honey: number, cycle: [number, number]) => ({
