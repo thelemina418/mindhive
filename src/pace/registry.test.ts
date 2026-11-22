@@ -122,6 +122,10 @@ describe('the ♂ milestone', () => {
     expect({ id: mars.id, label: mars.label, target: mars.target }).toEqual({ id: 'unseal-mars', label: '♂ unsealed', target: '15–60h' });
   });
 
+  it('is recorded with the hive it fell in', () => {
+    expect(mars.inHive).toBe(true);
+  });
+
   it('is reached once ♂ is unsealed, and not before', () => {
     const s = initialState();
     expect(mars.reached({ ...s, swarms: 1, unsealed: ['Mercury', 'Venus'] })).toBe(false);
@@ -134,6 +138,10 @@ describe('the ♃ milestone', () => {
 
   it('registers ♃ unsealed beside the map’s target, within Albedo', () => {
     expect({ id: jupiter.id, label: jupiter.label, target: jupiter.target }).toEqual({ id: 'unseal-jupiter', label: '♃ unsealed', target: '15–60h' });
+  });
+
+  it('is recorded with the hive it fell in', () => {
+    expect(jupiter.inHive).toBe(true);
   });
 
   it('is reached once ♃ is unsealed, and not before', () => {
@@ -318,12 +326,8 @@ describe('the Albedo arc over 60h (#73)', () => {
   }
 
   it.each([1, 4, 5, 7, 42] as const)('the searching player unseals ♂ no more than one hive before the plain player on seed %i', (seed) => {
-    /** The swarm count of the hive ♂ was unsealed in, Infinity when never. */
-    const hive = (report: ReturnType<typeof runPace>) => {
-      const hours = at(report, 'unseal-mars');
-      if (hours === null) return Infinity;
-      return report.tendings.find((t) => t.hours >= hours - 1e-9)?.swarms ?? Infinity;
-    };
+    /** The hive ♂ was unsealed in, Infinity when never. */
+    const hive = (report: ReturnType<typeof runPace>) => report.reached.find((m) => m.id === 'unseal-mars')?.hive ?? Infinity;
     expect(hive(run('searching', seed))).toBeGreaterThanOrEqual(hive(run('plain', seed)) - 1);
   }, 60_000);
 });

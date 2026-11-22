@@ -93,15 +93,16 @@ const zodiacMilestones: Milestone[] = [
 /**
  * Chunk 06: Albedo (06-albedo.md, #60 Pace runner). First swarm is the
  * first tending at which the player swarmed (#63); ♂ and ♃ unsealed fall
- * within the arc (15–60h). Their hours are recorded, not tuned, until the jelly,
- * Queen row and table tickets tune them. ♄ sanctum reached is the arc's
+ * within the arc (15–60h), recorded with the hive they fell in. Their hours
+ * are recorded, not tuned, until the jelly, Queen row and table tickets tune
+ * them. ♄ sanctum reached is the arc's
  * target (50–60h): the ♄ sanctum, mapped once ♂ and ♃ are unsealed, borders
  * an open cell (#68).
  */
 const albedoMilestones: Milestone[] = [
   { id: 'first-swarm', label: 'First swarm', target: '8–10h', reached: (s) => s.swarms > 0 },
-  { id: 'unseal-mars', label: '♂ unsealed', target: '15–60h', reached: (s) => s.unsealed.includes('Mars') },
-  { id: 'unseal-jupiter', label: '♃ unsealed', target: '15–60h', reached: (s) => s.unsealed.includes('Jupiter') },
+  { id: 'unseal-mars', label: '♂ unsealed', target: '15–60h', inHive: true, reached: (s) => s.unsealed.includes('Mars') },
+  { id: 'unseal-jupiter', label: '♃ unsealed', target: '15–60h', inHive: true, reached: (s) => s.unsealed.includes('Jupiter') },
   { id: 'reach-saturn-sanctum', label: '♄ sanctum reached', target: '50–60h', reached: (s) => sanctumReached(s, 'Saturn') },
 ];
 

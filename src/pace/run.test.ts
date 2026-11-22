@@ -100,6 +100,15 @@ describe('runPace', () => {
     expect(report.tendings[1]!.levelsBought).toBeGreaterThan(0);
   });
 
+  it('records a milestone marked inHive with the hive it fell in, counting the first hive as 1', () => {
+    const swarmed: Milestone = { id: 'swarmed', label: 'Swarmed', target: '—', inHive: true, reached: (s) => s.swarms > 0 };
+    const plain: Milestone = { id: 'flowed', label: 'Flowed', target: '—', reached: (s) => s.credited > 0 };
+    const report = runPace({ hours: 12, milestones: [swarmed, plain], player: PLAYERS.plain, seed: 42 });
+    expect(report.reached.find((m) => m.id === 'swarmed')).toMatchObject({ hive: 2 });
+    expect(report.reached.find((m) => m.id === 'flowed')).not.toHaveProperty('hive');
+    expect(formatReport(report).join('\n')).toContain('Swarmed · 10.0h · hive 2 · target —');
+  }, 30_000);
+
   it.each(['plain', 'searching'] as const)('gives identical reports on two runs of the %s player on a seed', (player) => {
     const run = () => runPace({ hours: 15, milestones: MILESTONES, player: PLAYERS[player], seed: 42 });
     expect(formatReport(run())).toEqual(formatReport(run()));

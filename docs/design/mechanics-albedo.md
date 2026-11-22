@@ -118,7 +118,7 @@ Four permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 - Ares is the only glyph that tints Fire (Helios is raw), so it is the glyph that can conquer a Fire-locked qliphah.
 - Inspector line: `Qi it diverts counts ×2 against resistance`.
 - **Grimoire**: `Mars` appears once a hive has a ♂ sanctum (`hive.sanctums.Mars`), i.e. in the first Albedo hive; `Ares` once ♂ is unsealed.
-- **Pace runner**: the `♂ unsealed` milestone, target 15–60h. The players swarm from #63, but under the provisional table neither reaches ♂ in 60h on seeds 1, 4, 5, 7 or 42.
+- **Pace runner**: the `♂ unsealed` milestone, target 15–60h, recorded with the hive it fell in (`inHive`; the report prints `· hive N`, the first hive being 1). The players swarm from #63, but under the provisional table neither reaches ♂ in 60h on seeds 1, 4, 5, 7 or 42.
 
 ## ♃
 
@@ -139,7 +139,7 @@ Four permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 - A Nun decay stretch is its own walk and can take the factor once more, as it takes ruler multipliers afresh.
 - Inspector line: `Each route through or beside him: qi ×1.5`.
 - **Grimoire**: `Jupiter` appears once a hive has a ♃ sanctum (`hive.sanctums.Jupiter`); `Zeus` once ♃ is unsealed.
-- **Pace runner**: the `♃ unsealed` milestone, target 15–60h. Under the provisional table the default `npm run pace` reports it unreached in 60h, as ♂.
+- **Pace runner**: the `♃ unsealed` milestone, target 15–60h, recorded with its hive as ♂. Under the provisional table the default `npm run pace` reports it unreached in 60h, as ♂.
 
 ## Albedo's Goal line and the ♄ sanctum
 
