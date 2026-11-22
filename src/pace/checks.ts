@@ -6,10 +6,15 @@
  * registry).
  */
 import { hoursText } from './format';
-import { JUDGED_HOURS } from './gaps';
 import type { PaceReport } from './run';
-import type { TendingRecord } from './tendings';
+import { swarmHours, type TendingRecord } from './tendings';
 
+/**
+ * The credited hours the allowance check judges: the first hive. The first
+ * swarm is due at 8–10h, and after it cells outrun allowance by design
+ * (notes-55-core-model.md).
+ */
+export const JUDGED_HOURS = 10;
 /** How far glyph allowance may stand from open cells, either way, through `JUDGED_HOURS`. */
 export const MAX_ALLOWANCE_GAP = 3;
 /** The most sign levels one tending may buy after `BUYING_FROM_HOURS`, but for the tending after an unsealing. */
@@ -46,6 +51,19 @@ export function earlyMercuryFlags(reached: readonly { id: string; hours: number 
   return [`☿ unsealed at ${hoursText(mercury.hours)}, before ${EARLIEST_MERCURY_HOURS}h`];
 }
 
+/** The gap the map sets between swarms, after the first (06-albedo.md, Pace targets). */
+export const SWARM_INTERVAL_HOURS = { min: 4, max: 8 } as const;
+
+/** Each gap between consecutive swarms outside `SWARM_INTERVAL_HOURS`; the first swarm's hour is the First swarm milestone's. */
+export function swarmIntervalFlags(tendings: readonly TendingRecord[]): string[] {
+  const { min, max } = SWARM_INTERVAL_HOURS;
+  return swarmHours(tendings).flatMap((hours, i, all) => {
+    const gap = hours - (all[i - 1] ?? hours);
+    if (i === 0 || (gap >= min && gap <= max)) return [];
+    return [`swarm ${i + 1} at ${hoursText(hours)}, ${hoursText(gap)} after swarm ${i}, outside ${min}–${max}h`];
+  });
+}
+
 /** One of the report's checks, over a whole run. */
 export type PaceCheck = (report: Pick<PaceReport, 'reached' | 'tendings'>) => string[];
 
@@ -54,6 +72,7 @@ export const CHECKS = {
   allowance: (r) => allowanceFlags(r.tendings),
   buying: (r) => buyingFlags(r.tendings),
   earlyMercury: (r) => earlyMercuryFlags(r.reached),
+  swarmInterval: (r) => swarmIntervalFlags(r.tendings),
 } as const satisfies Record<string, PaceCheck>;
 
 /** Every finding of `checks` for a run, in the order given. */

@@ -91,10 +91,13 @@ const zodiacMilestones: Milestone[] = [
 ];
 
 /**
- * Chunk 06: Albedo (06-albedo.md). ♂ and ♃ unsealed fall within the arc (15–60h).
- * The players reach it only once they swarm (#63).
+ * Chunk 06: Albedo (06-albedo.md, #60 Pace runner). First swarm is the
+ * first tending at which the player swarmed (#63); ♂ and ♃ unsealed fall
+ * within the arc (15–60h). Their hours are recorded, not tuned, until the jelly,
+ * Queen row and table tickets tune them.
  */
 const albedoMilestones: Milestone[] = [
+  { id: 'first-swarm', label: 'First swarm', target: '8–10h', reached: (s) => s.swarms > 0 },
   { id: 'unseal-mars', label: '♂ unsealed', target: '15–60h', reached: (s) => s.unsealed.includes('Mars') },
   { id: 'unseal-jupiter', label: '♃ unsealed', target: '15–60h', reached: (s) => s.unsealed.includes('Jupiter') },
 ];
@@ -111,10 +114,11 @@ export const MILESTONES: readonly Milestone[] = [
 export const PLAYERS: Readonly<Record<PlayerId, Player>> = { plain: PLAIN, searching: SEARCHING };
 
 /**
- * The report's checks for each player (#55): both are held to allowance and
- * buying; only the searching player, the guard, to ☿ not arriving early.
+ * The report's checks for each player (#55, #63): both are held to
+ * allowance, buying and the swarm interval; only the searching player, the
+ * guard, to ☿ not arriving early.
  */
 export const PLAYER_CHECKS: Readonly<Record<PlayerId, readonly PaceCheck[]>> = {
-  plain: [CHECKS.allowance, CHECKS.buying],
-  searching: [CHECKS.allowance, CHECKS.buying, CHECKS.earlyMercury],
+  plain: [CHECKS.allowance, CHECKS.buying, CHECKS.swarmInterval],
+  searching: [CHECKS.allowance, CHECKS.buying, CHECKS.swarmInterval, CHECKS.earlyMercury],
 };

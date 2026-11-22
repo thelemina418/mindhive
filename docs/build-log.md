@@ -1267,6 +1267,47 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 - **The pace players** don't swarm yet (#63), so no pinned hours moved; `♂ unsealed` is reported unreached.
 - Seams tested: the engine API (`generateHive` over 200 seeds, `apply` place/target/createHabit/buySign, `advance` to conquer, `hiveRates` diversion, honey and forgone, `planetAllowance`, `signOpen`, `signCost`, `disclosure`, `grimoireEntries`), the Inspector's `inspect`, the copy test, and the pace registry.
 
+### #63 Pace runner swarms
+
+**Built**:
+- **Both players swarm on a stall** (`swarmOnStall` in `src/pace/moves.ts`, the first move of each tending), only through `apply`: `canSwarm` holds, the hive conquered nothing since the last tending, and `jellyGain` is above 0. Tending moves now receive `previous`, the state the last tending ended with (null at the opening tending; optional for callers with no run behind them).
+- **`First swarm`** milestone (target 8–10h); tendings record the swarm count.
+- **`swarmInterval`** check for both players: each gap between consecutive swarms after the first outside 4–8h.
+- **Flat stretches judged per hive**: `findGaps(reached, endHours, swarmHours)` judges each hive from its founding to its swarm, the last to the end of the run. No 0–10h cut; `JUDGED_HOURS` moved to `checks.ts` for the allowance check alone. 00-overview.md's pacing law and 01-foundation.md say so.
+- `npm run pace` defaults to **60h**.
+
+**Improvised**:
+- **The jelly guard on the stall rule.** Read literally, the rule swarms each new hive at its first tending after a cycle, since a refounded hive's first ring-1 cell (1 000 × 1.5^swarms) takes more than a cycle: every plain run swarmed every cycle for 0 jelly from 10h to 60h. A hive that has conquered nothing has not stalled. `#64` should keep the guard when it adds Queen row buys (a starting kit's cells will count toward `hive.conquered` but not jelly, so the guard reads jelly, not conquests).
+- **The plain player's empty-hive layout**: one non-source first, then sources, then the rest. Before, non-sources all came first on an empty hive; a refounded hive has the kept planet levels' allowance but only A and B open, so two Lunas took both and the hive made no honey for 50h. The opening hive (☉ 1, ☽ 1) is laid out as before.
+- **A milestone reached at a swarm** (First swarm itself) counts toward the hive the swarm ends, so the flag reads `♀ unsealed → First swarm`.
+
+**Pace report** (60h, `npm run pace -- --seed N --player P`), measured after merging #65 (radius 3, ♂, Ares), #67 (automated targeting), #70 and #71:
+
+| Player | Seed | ♀ | First swarm | ♂ | Swarm hours | Jelly per swarm |
+|---|---|---|---|---|---|---|
+| plain | 1 | 7.5h | 10.8h | — | 10.8 15.0 17.5 20.0 23.3 29.2 34.2 38.3 43.3 49.2 55.0 | 30 8 3 3 4 8 4 3 3 3 1 |
+| plain | 4 | 7.5h | 10.0h | — | 10.0 12.5 15.0 17.5 20.8 26.7 31.7 35.8 40.8 46.7 52.5 59.2 | 28 3 3 3 4 8 4 3 3 3 1 1 |
+| plain | 5 | 6.7h | 10.0h | — | 10.0 14.2 16.7 19.2 22.5 28.3 33.3 37.5 42.5 48.3 54.2 | 28 8 3 3 4 8 4 3 3 3 1 |
+| plain | 7 | 7.5h | 16.7h | — | 16.7 20.8 23.3 25.8 29.2 35.0 40.0 44.2 49.2 55.0 | 47 8 3 3 4 8 4 3 3 3 |
+| plain | 42 | 7.5h | 10.0h | — | 10.0 14.2 16.7 19.2 22.5 28.3 33.3 37.5 42.5 48.3 54.2 | 28 8 3 3 4 8 4 3 3 3 1 |
+| searching | 1 | 8.3h | 17.5h | — | 17.5 20.0 22.5 25.8 30.8 37.5 40.8 45.0 50.8 57.5 | 50 4 3 4 8 8 1 1 1 1 |
+| searching | 4 | 7.5h | 16.7h | — | 16.7 19.2 22.5 25.8 30.8 37.5 40.8 45.0 50.8 57.5 | 50 4 6 4 8 8 1 1 1 1 |
+| searching | 5 | 7.5h | 17.5h | — | 17.5 20.0 22.5 25.8 30.8 37.5 40.8 45.0 50.8 57.5 | 48 4 3 4 8 8 1 1 1 1 |
+| searching | 7 | 8.3h | 16.7h | — | 16.7 19.2 21.7 25.0 30.0 36.7 40.0 44.2 50.0 56.7 | 48 4 3 4 8 8 1 1 1 1 |
+| searching | 42 | 9.2h | 17.5h | — | 17.5 20.0 22.5 25.8 30.8 37.5 40.8 45.0 50.8 57.5 | 48 4 3 4 8 8 1 1 1 1 |
+
+- **The plain player** (binding): First swarm at 10.0–10.8h on four seeds, 16.7h on seed 7 (its first hive keeps conquering until then). **♂ is never unsealed in 60h** on any seed: later hives stall after a few cells, for 1–8 jelly. `swarmInterval` flags swarms 3–5 (2.5–3.3h apart) on every seed, and swarms 2–4 on seed 4; from swarm 6 the gaps are 4.2–5.8h, in range. Every later hive of 3.3h or more is a flat stretch, since no milestone is reached inside a later hive. The buying check flags 42–44 tendings in each run, in the first hours of each later hive: the zodiac resets to level 0 while production from kept planet levels does not.
+- **The searching player** (guard): First swarm at 16.7–17.5h, later than plain on every seed, since it conquers steadily and stalls later. `swarmInterval` flags swarms 2–4 and 7 on every seed. Flat stretches as plain's, and ♀ → First swarm of 8.3–10.0h on seeds 5, 7 and 42.
+- **Seed 5's stretch after ♀ does not close**: plain, ♀ at 6.7h, First swarm at 10.0h, so `3.3h with no new milestone (♀ unsealed 6.7h → First swarm 10.0h)` is still flagged. Seed 1 shows the same 3.3h (♀ 7.5h → First swarm 10.8h), which the 10h cut used to hide.
+- **Zodiac outpaces production** is no longer reached by the plain player on seed 1 in 40h (pinned at 26.7h by #55): the first swarm at 10.8h clears the zodiac first. The searching player reaches it at 15.8h on seeds 1 and 4, before its first swarm.
+
+**Pinned hours**: First swarm (`registry.test.ts`, 20h runs): plain 1: 10.8h, 4: 10.0h, 5: 10.0h, 7: 16.7h, 42: 10.0h; searching 1: 17.5h, 4: 16.7h, 5: 17.5h, 7: 16.7h, 42: 17.5h. Unchanged by the merge of #65 and #67, which act only after the first swarm. The zodiac crossover pin is now "not reached in 40h". The #55 First conquest, ☿ and ♀ pins (15h runs) are unchanged: no swarm comes before ♀.
+
+**For later tickets**:
+- `#64` (Queen row buys): add the buy move after `swarm-on-stall` and before the sign buys; keep the stall rule and its jelly guard. The guard reads jelly, not conquests, so a starting kit's pre-conquered cells (not counted in jelly) won't stop the guard. Jelly is 28–50 at the first swarm, then 1–8 per later hive.
+- `#73` (table derivation): under the provisional Albedo table (rings 1 000 / 18 000 / 150 000 × 1.5^swarms), later hives stall after a few ring-1 or ring-2 cells, so the stall rule swarms every 2.5–6h and ♂ is never reached. The stall rule (one cycle without a conquest) is what the tables are derived against; re-pin First swarm and the zodiac crossover if the first hive changes.
+- Seams tested: the players' `swarm-on-stall` move on states edited onto `initialState` (stall, still conquering, opening tending, no jelly, before ♀); `runPace` with both players (swarms only after a stalled cycle, play on after, deterministic per seed); the First swarm pins; `swarmIntervalFlags` and `paceFlags` on synthetic tendings; `findGaps` with two and three hives; `parseHours`'s default; the plain player's empty-hive layout with more allowance than cells.
+
 ### #66 ♃ (Zeus)
 
 **Built**:
@@ -1278,7 +1319,7 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 
 **Improvised**:
 - **♃ at 1×** its ring, following ♀ as both sit on corners; provisional, #73 derives it.
-- **Draw order** ☿, ♀, ♂, ♃: Nigredo hives and ♂'s cell are unchanged; Albedo hives' locks change again. No pinned pace hours moved (the players don't reach Albedo before #63).
+- **Draw order** ☿, ♀, ♂, ♃: Nigredo hives and ♂'s cell are unchanged; Albedo hives' locks change again. No pinned pace hours moved: merged with #63, the players swarm into Albedo, the default `npm run pace` reaches neither ring-3 sanctum in 60h, and the pinned runs did not change.
 - **Zeus counts as beside himself**: a route through Zeus takes his factor even when no other glyph on it borders him.
 - **Applied after the ruler multiplier**, at that glyph, before its drain and diversion; a Nun decay stretch is its own walk.
 - **♐ 120 000 and ♓ 180 000**: ♈ and ♏ ×2, Fire before Water. Provisional.

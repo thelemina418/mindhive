@@ -56,7 +56,7 @@ Chunks 1–5 are specified exactly. Chunks 6–8 give a **framework**: fixed str
 - **The hive never produces during tending.**
 - **Real-life progress never resets** (ADR-0002).
 - **Honey is made only at the Heart** (ADR-0001).
-- **The pacing law**: cost grows faster than production. If the pace runner shows a flat stretch longer than 3 credited hours with nothing new reachable, judged over 0–10h of the first hive (#55), add an unlock rather than flattening costs.
+- **The pacing law**: cost grows faster than production. If the pace runner shows a flat stretch longer than 3 credited hours with nothing new reachable, judged per hive from its founding to its swarm (#63; #55 judged 0–10h of the first hive), add an unlock rather than flattening costs.
 
 ## Definition of done for each chunk
 

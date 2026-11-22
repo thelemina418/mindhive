@@ -25,6 +25,7 @@ import {
   isSource,
   put,
   resistanceLeft,
+  swarmOnStall,
   targetGoalSanctumFirst,
   unplaced,
   type Piece,
@@ -143,8 +144,9 @@ function targetGoalFirstSoonestOnTheWay(state: GameState, at: number): GameState
     .reduce((a, b) => (soonest(b).lt(soonest(a)) ? b : a)).layout;
 }
 
-/** The searching player's tending, in order: buy signs, place the allowance, then target. */
+/** The searching player’s tending, in order: swarm on a stall, buy signs, place the allowance, then target. */
 export const SEARCHING: Player = [
+  { id: 'swarm-on-stall', tend: swarmOnStall },
   { id: 'buy-cheapest-affordable', tend: buyCheapestAffordable },
   { id: 'place-all-allowance', tend: placeAllAllowance },
   { id: 'target-goal-sanctum-first', tend: targetGoalFirstSoonestOnTheWay },

@@ -1,7 +1,7 @@
 // Pace runner (spec 01): a headless scripted player that prints a milestone
 // timeline in credited hours against progression-map.md targets, then the
 // report's checks (#55). The plain player is binding; searching is the guard.
-// Usage: npm run pace [-- --hours N] [--seed N] [--player plain|searching]
+// Usage: npm run pace [-- --hours N (default 60)] [--seed N] [--player plain|searching]
 import { parseHours, parsePlayer, parseSeed } from '../src/pace/args';
 import { paceFlags } from '../src/pace/checks';
 import { formatReport } from '../src/pace/format';
