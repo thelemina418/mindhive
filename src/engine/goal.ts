@@ -5,7 +5,7 @@
  */
 import { arcOf } from './arc';
 import type { BuiltArc } from './catalogue';
-import { hexOf, keyOf, ring, type Hive, type Planet } from './hive';
+import { hexOf, keyOf, OPENING_DIRECTION, ring, type Hive, type Planet } from './hive';
 import { isTargetable } from './target';
 import { hiveRates } from './routing';
 
@@ -25,8 +25,13 @@ const solReachesHeart = (state: Judged): boolean =>
     return r.cells !== null && content?.kind === 'glyph' && content.variety === 'Sol';
   });
 
-/** Whether a ring-1 cell, a shell beside the Heart, has been conquered. */
-const shellConquered = (state: Judged): boolean => state.hive.conquered.some((k) => ring(hexOf(k)) === 1);
+/**
+ * Whether a ring-1 cell, a shell beside the Heart, has been conquered, or
+ * opened by the Queen row's starting kit: any open ring-1 cell but the
+ * opening one.
+ */
+const shellConquered = (state: Judged): boolean =>
+  Object.entries(state.hive.cells).some(([k, c]) => c.kind === 'open' && ring(hexOf(k)) === 1 && k !== keyOf(OPENING_DIRECTION));
 
 /** Whether `planet` is unsealed: its sanctum conquered. */
 const unsealed =

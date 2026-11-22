@@ -1,7 +1,7 @@
 /**
- * The router: the hive's analytic rates, computed from the layout and the
- * sign levels (02-hive.md, Routing and rates; 05-zodiac.md). Pure, and cached
- * per hive and zodiac, so it is recomputed only when either changes, never per tick.
+ * The router: the hive's analytic rates, computed from the layout, the
+ * sign levels and the Queen row (02-hive.md, Routing and rates; 05-zodiac.md). Pure, and cached
+ * per hive, zodiac and Queen levels, so it is recomputed only when one changes, never per tick.
  */
 import { add, mul, sub, ZERO, type Num } from './num';
 import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, type Hex, type Hive, type Planet } from './hive';
@@ -10,7 +10,8 @@ import { activePaths, type ActivePath } from './paths';
 import { stepsOn } from './reach';
 import { reachesTarget } from './target';
 import { elementBonus, rulerMultiplier } from './zodiac';
-import type { SignLevels } from './state';
+import { queenMultiplier } from './queen';
+import type { QueenLevels, SignLevels } from './state';
 
 /** One source's route: the cells from the source to the Heart, both included, or null when stranded. */
 export interface Route {
@@ -185,10 +186,14 @@ function flowAlong(
   return { qi, tints };
 }
 
-/** Arriving qi becomes honey at ×its element's triplicity bonus; raw qi counts as Fire. */
-const honeyOf = (qi: Qi, zodiac: SignLevels): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire'));
+/**
+ * Arriving qi becomes honey at ×its element's triplicity bonus (raw qi counts
+ * as Fire) and ×the Queen row's honey multiplier: both only at the Heart (ADR 0001).
+ */
+const honeyOf = (qi: Qi, zodiac: SignLevels, queen: number): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire') * queen);
 
-function compute(hive: Hive, zodiac: SignLevels, fixing: boolean): HiveRates {
+function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, fixing: boolean): HiveRates {
+  const queen = queenMultiplier(queenLevels);
   const ruler = (planet: Planet) => rulerMultiplier(zodiac, planet);
   const paths = activePaths(hive);
   /** A path's strength, 0 while inactive, so `base × strengthOf` is its effect. */
@@ -216,7 +221,7 @@ function compute(hive: Hive, zodiac: SignLevels, fixing: boolean): HiveRates {
       if (!at.sources.some((s) => keyOf(s) === keyOf(source))) at.sources.push(source);
     };
     const { qi, tints } = flowAlong(hive, cells, emitted, fixing, ruler, conquest, passing);
-    const made = honeyOf(qi, zodiac);
+    const made = honeyOf(qi, zodiac, queen);
     bySource[keyOf(source)] = add(bySource[keyOf(source)] ?? ZERO, made);
     honey = add(honey, made);
     tide = add(tide, qi.fixed);
@@ -252,7 +257,7 @@ function compute(hive: Hive, zodiac: SignLevels, fixing: boolean): HiveRates {
   }
   if (!hive.target) return { honey, tide, diversion: {}, forgone: ZERO, routes, paths, byCell, bySource };
   // What the target costs: the same layout's honey without it.
-  const untargeted = compute({ ...hive, target: null }, zodiac, fixing).honey;
+  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, fixing).honey;
   const diversion = { [keyOf(hive.target)]: diverting };
   return { honey, tide, diversion, forgone: sub(untargeted, honey), routes, paths, byCell, bySource };
 }
@@ -282,21 +287,33 @@ export type Producing = 'flow' | 'breather';
 
 /** The sign levels of a state that holds none: the cache key for every such state. */
 const NO_LEVELS: SignLevels = {};
+/** The Queen levels of a state that holds none: the cache key for every such state. */
+const NO_QUEEN: QueenLevels = {};
 
-/** Rates per hive, then per sign levels, so a purchase misses and an unchanged state hits. */
-const cache = new WeakMap<Hive, WeakMap<SignLevels, Partial<Record<Producing, HiveRates>>>>();
+/**
+ * Rates per hive, then per sign levels, then per Queen levels, so a purchase
+ * of either misses and an unchanged state hits.
+ */
+const cache = new WeakMap<Hive, WeakMap<SignLevels, WeakMap<QueenLevels, Partial<Record<Producing, HiveRates>>>>>();
 
 /**
  * The hive's rates per second at speed ×1, in flow (the default) or in a
- * breather, where nothing is fixed into Tide. They depend on the layout and
- * the sign levels (each ruler's multiplier and each element's honey bonus),
- * both immutable, so the result is cached per hive and zodiac object.
+ * breather, where nothing is fixed into Tide. They depend on the layout, the
+ * sign levels (each ruler's multiplier and each element's honey bonus) and
+ * the Queen row's honey multiplier, all immutable, so the result is cached
+ * per hive, zodiac and Queen object.
  */
-export function hiveRates(state: { readonly hive: Hive; readonly zodiac?: SignLevels }, mode: Producing = 'flow'): HiveRates {
+export function hiveRates(
+  state: { readonly hive: Hive; readonly zodiac?: SignLevels; readonly queen?: QueenLevels },
+  mode: Producing = 'flow',
+): HiveRates {
   const zodiac = state.zodiac ?? NO_LEVELS;
+  const queen = state.queen ?? NO_QUEEN;
   let byZodiac = cache.get(state.hive);
   if (!byZodiac) cache.set(state.hive, (byZodiac = new WeakMap()));
-  let byMode = byZodiac.get(zodiac);
-  if (!byMode) byZodiac.set(zodiac, (byMode = {}));
-  return (byMode[mode] ??= compute(state.hive, zodiac, mode === 'flow'));
+  let byQueen = byZodiac.get(zodiac);
+  if (!byQueen) byZodiac.set(zodiac, (byQueen = new WeakMap()));
+  let byMode = byQueen.get(queen);
+  if (!byMode) byQueen.set(queen, (byMode = {}));
+  return (byMode[mode] ??= compute(state.hive, zodiac, queen, mode === 'flow'));
 }
