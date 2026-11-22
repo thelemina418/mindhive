@@ -1199,3 +1199,18 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 - **The Keeps list** omits Queen row purchases until the Queen row ticket adds them to `SWARM`.
 - **The pace players** do not swarm yet (#63), so no pinned hours moved.
 - Seams tested: the engine API (`canSwarm`, `jellyGain`, `apply` swarm, `advance`/`advanceTo` for `hiveHoney`, `disclosure`, `goal`, `grimoireEntries`, `almanac`), the App render (button, confirmation, readout, Almanac row), the copy test, and the save store (v14 fresh, mid-flow owing, past ☿ and ♀; v15 after two swarms round-trips; stale tab).
+
+### #67 Automated targeting
+
+**Built**:
+- **`nextAutoTarget(state)`** (`src/engine/conquest.ts`, exported from the engine): the targetable qliphah with the least resistance left that a bordering glyph would divert into in flow, ties by `cellsWithin` order, else null.
+- **`conquer`** sets it as the target when `arcRules(arcOf(state)).automatedTargeting`; `Albedo` now has `automatedTargeting: true`. The arc name is never checked.
+- **Glossary**: **Target** amended.
+
+**Improvised**:
+- **Applied in `conquer`, not in `advance`**: the same place catches a conquest in flow, a breather and an answered honesty report, so a held conquest picks only on Working and the pick is dropped with the diversion on Not working, with no extra code.
+- **"Would divert into"** is the router's flow diversion into the cell, were it the target, above zero, so locks, tints, drain and stranded glyphs are judged as diversion is. The candidate's resistance is compared first, so the router runs only for a cell that could win.
+- **Signature**: `nextAutoTarget(state)` rather than the spec's `(hive, state)`; the hive is the state's.
+- **The pace players** are unchanged and no pinned hours moved: they don't swarm yet (#63), so never reach Albedo. In Albedo the plain player's tending already keeps a target something diverts into, so it will rely on the engine's pick after a conquest; #63 decides whether its own choice in tending should call `nextAutoTarget` too.
+- Seams tested: the engine API (`advance` with `startFlow`, `apply` target/hide/endFlow/answerHonesty, `nextAutoTarget`), with Albedo made by editing `swarms` onto the first hive and resistances lowered on the fixture.
+
