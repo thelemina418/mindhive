@@ -32,12 +32,14 @@ export type Concept =
   | 'Zodiac'
   | 'Thoth'
   | 'Selene'
+  | 'Helios'
+  | 'Ishtar'
   | 'Swarm'
   | 'Royal jelly'
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Swarm', 'Royal jelly'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
@@ -118,6 +120,8 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   // A second variety, once granted: in Albedo, at its planet's first variety level.
   Thoth: (s) => availableVarieties(s, 'Mercury').includes('Thoth'),
   Selene: (s) => availableVarieties(s, 'Moon').includes('Selene'),
+  Helios: (s) => availableVarieties(s, 'Sun').includes('Helios'),
+  Ishtar: (s) => availableVarieties(s, 'Venus').includes('Ishtar'),
   // Once swarming is possible: ☿ and ♀ unsealed, for good.
   Swarm: (s) => swarmUnsealed(s.unsealed),
   // The first swarm, which pays the first jelly.

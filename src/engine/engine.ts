@@ -21,7 +21,7 @@ export * from './routing';
 export * from './state';
 export type { ActivePath } from './paths';
 export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAllowance } from './placement';
-export { bordersTarget, canTarget, targetUnlocked } from './target';
+export { reachesTarget, canTarget, targetUnlocked } from './target';
 export { arcOf, arcRules, type ArcRules } from './arc';
 export { goal, GOALS } from './goal';
 export { canSwarm, jellyGain, SWARM, type SwarmItem } from './swarm';

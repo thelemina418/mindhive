@@ -80,6 +80,11 @@ export const TUNING = {
    */
   conquest: { swarmFactor: 1.5, divertShare: 0.25, drainPerQliphah: 0.05, lockShare: 0.25, lockFromRing: 2 },
   /**
+   * How far Ishtar, ♀'s second variety, diverts into the target from, in
+   * cells (mechanics-albedo.md); every other glyph must border it.
+   */
+  ishtarReach: 2,
+  /**
    * Each arc's resistance table (ADR 0005): an ordinary qliphah's resistance
    * in each ring (rings[0] is ring 1), and each sanctum's as a multiple of
    * its ring's. Set so the plain pace player reaches the progression map's
@@ -228,6 +233,17 @@ export interface VarietyInfo {
    * route, and spares the glyphs beside it their drain in a breather (Selene).
    */
   readonly salts?: true;
+  /**
+   * True when the glyph links in a straight line across any number of empty
+   * cells to the first cell that is not empty (Helios): the router and paths
+   * treat that cell as adjacent.
+   */
+  readonly shines?: true;
+  /**
+   * How far, in cells, the glyph diverts into the target from: 1, bordering
+   * it, when absent; Ishtar's is TUNING.ishtarReach.
+   */
+  readonly reach?: number;
   /** The store this glyph feeds, which the Inspector shows beside it. */
   readonly store?: 'Tide';
   /**
@@ -237,6 +253,9 @@ export interface VarietyInfo {
    */
   readonly step: (qi: Qi, fixing: boolean) => Qi;
 }
+
+/** Sulphur: multiplies the qi passing through, a source's own included. */
+const sulphur = (qi: Qi): Qi => ({ ...qi, rate: mul(qi.rate, TUNING.sulphur) });
 
 /** Mercury: passes qi on without loss. */
 const mercury = (qi: Qi): Qi => qi;
@@ -252,11 +271,21 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
     tint: null,
     emits: D(TUNING.solEmission),
     ayin: true,
-    step: (qi) => ({ ...qi, rate: mul(qi.rate, TUNING.sulphur) }),
+    step: sulphur,
+  },
+  Helios: {
+    planet: 'Sun',
+    principle: 'Sulphur',
+    tint: null,
+    emits: D(TUNING.solEmission),
+    ayin: true,
+    shines: true,
+    step: sulphur,
   },
   Luna: { planet: 'Moon', principle: 'Salt', tint: 'Water', store: 'Tide', step: salt },
   Selene: { planet: 'Moon', principle: 'Salt', tint: 'Water', store: 'Tide', salts: true, step: salt },
   Hermes: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', step: mercury },
   Thoth: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', jumps: true, step: mercury },
   Aphrodite: { planet: 'Venus', principle: 'Mercury', tint: 'Earth', pulls: true, step: mercury },
+  Ishtar: { planet: 'Venus', principle: 'Mercury', tint: 'Water', reach: TUNING.ishtarReach, step: mercury },
 };

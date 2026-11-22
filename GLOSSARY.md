@@ -85,6 +85,14 @@ _Avoid_: Bridge, teleport, Hermes II
 ☽'s second variety (Salt, Water). During flow it fixes Tide from every route beside it, not only the one through it. During a breather, glyphs beside it are not drained.
 _Avoid_: Luna II, full moon, tide pool
 
+**Helios**:
+☉'s second variety (Sulphur, raw). A source like Sol whose qi shines in a straight line across any number of empty cells to the first glyph or sigil, or to the Heart: that line is one step, and the cells it crosses are not on the route.
+_Avoid_: Beam, laser, Sol II
+
+**Ishtar**:
+♀'s second variety (Mercury, Water). It diverts into the target from up to two cells away, so a glyph set back from the qliphoth, out of their drain, can still feed a conquest.
+_Avoid_: Magnet, ranged, Aphrodite II
+
 ### Resources
 
 **Qi**:
