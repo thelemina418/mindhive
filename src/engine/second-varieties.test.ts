@@ -65,6 +65,11 @@ describe('Thoth (☿)', () => {
     expect(rates.honey.toNumber()).toBeGreaterThan(0);
   });
 
+  it('jumps into the Heart across an empty ring-1 cell', () => {
+    const rates = hiveRates(run(opened(albedo, B, C), place('Sol', C), place('Thoth', B)));
+    expect(rates.routes[0]?.cells).toEqual([C, B, HEART]);
+  });
+
   it('is what makes the jump: Hermes in its place leaves the source stranded', () => {
     const rates = hiveRates(run(opened(albedo, B, C), place('Sol', C), place('Hermes', A)));
     expect(rates.routes).toEqual([{ source: C, cells: null, tints: null }]);
