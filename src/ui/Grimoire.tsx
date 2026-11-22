@@ -79,7 +79,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   'Element lock': {
     title: 'Element lock',
-    body: 'Some qliphoth are element-locked. The element’s symbol shows inside the broken stroke, in its own hue. A locked qliphah accepts only qi of that tint: qi of any other element, or raw qi, passes it by. Bring the right tint to its border to conquer it. The ☿ and ♀ sanctums are never locked, and in this arc a lock is only ever Water, Air or Earth.',
+    body: 'Some qliphoth are element-locked. The element’s symbol shows inside the broken stroke, in its own hue. A locked qliphah accepts only qi of that tint: qi of any other element, or raw qi, passes it by. Bring the right tint to its border to conquer it. Sanctums are never locked. A lock is Water, Air or Earth, and Fire only in hives founded once ♂ is unsealed.',
   },
   Sanctum: {
     title: 'Sanctum',
@@ -141,6 +141,18 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: '☿ Thoth',
     body: 'Thoth is the second ☿ variety, granted at ☿ level 3. It conducts in a straight line across one empty cell: a route may jump that cell, which counts as no distance, and a chain joined across it counts as one for paths. It passes qi on without loss and tints it Air. Thoth and Hermes share the ☿ allowance; choose which to place.',
   },
+  Selene: {
+    title: '☽ Selene',
+    body: `Selene is the second ☽ variety, granted at ☽ level 3. During flow she fixes ${Math.round(TUNING.salt * 100)}% of the qi on every route beside her into Tide, not only on the route through her, and tints the qi passing through her Water. She fixes from each route once. During a breather she fixes nothing, but the glyphs beside her, and she herself, are not drained. Selene and Luna share the ☽ allowance; choose which to place.`,
+  },
+  Helios: {
+    title: '☉ Helios',
+    body: `Helios is the second ☉ variety, granted at ☉ level 3. It is a source like Sol, emitting raw qi and multiplying it ×${TUNING.sulphur}, but its qi shines in a straight line across empty cells to the first glyph or sigil, or to the Heart, as one step. A qliphah stops the line. A chain joined along it counts as one for paths. Helios and Sol share the ☉ allowance; choose which to place.`,
+  },
+  Ishtar: {
+    title: '♀ Ishtar',
+    body: `Ishtar is the second ♀ variety, granted at ♀ level 3. She diverts into the target from up to ${TUNING.ishtarReach} cells away, where every other glyph must border it. Set back from the qliphoth, she escapes their drain and still feeds the conquest. She passes qi on without loss and tints it Water. Ishtar and Aphrodite share the ♀ allowance; choose which to place.`,
+  },
   Swarm: {
     title: 'Swarm',
     body: 'Once ☿ and ♀ are unsealed, the hive can swarm from tending. The hive is refounded with a new arrangement of qliphoth, each a little harder than the last. Honey, Tide, placement, conquests, sign levels and sigil allowance reset. Planet levels, attunements, flow time, unsealed planets and royal jelly are kept: an unsealed planet’s sanctum waits as an ordinary qliphah. A swarm pays royal jelly.',
@@ -148,6 +160,14 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   'Royal jelly': {
     title: 'Royal jelly',
     body: `Royal jelly is paid by each swarm and kept across all of them. It counts the cells the hive conquered, each sanctum as ${1 + TUNING.jelly.sanctum}, and grows gently with the honey the hive made: every tenfold of honey adds a tenth. It is rounded down. Honey held does not count, only honey made, so spending honey costs no jelly.`,
+  },
+  Mars: {
+    title: '♂ Mars',
+    body: 'Mars, the planet of force, waits in a sanctum on ring 3, on a cell that borders two cells of ring 2, so two glyphs can divert into it. Conquering it unseals ♂ for good: its first glyph and its allowance, attunement for habits, and the signs it rules, ♈ Aries and ♏ Scorpio. From then on, new hives may hold qliphoth locked to Fire.',
+  },
+  Ares: {
+    title: '♂ Ares',
+    body: `♂ is unsealed. Ares is a Sulphur glyph that tints the qi passing through it Fire. Its force serves conquest alone: qi it diverts into the target counts ×${TUNING.ares} against the qliphah’s resistance, while the qi taken from its route, and so the honey forgone, is no more than any other glyph’s. It never multiplies honey. Ares is the glyph that can open a Fire-locked qliphah. Habits can now be attuned to ♂, and ♂ levels grant more Ares glyphs.`,
   },
 };
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cellsWithin, generateHive, HEART, keyOf, neighbours, ring, type CellState, type Hex, type Hive, type Planet } from './engine';
 import { D, eq, type Num } from './num';
+import { TUNING } from './catalogue';
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => i * 7919 + 1);
 const A: Hex = { q: 1, r: 0 };
@@ -115,7 +116,8 @@ describe('generateHive', () => {
     const near = (x: Num, y: number) => x.sub(D(y)).abs().lt(1e-6);
     for (const seed of SEEDS.slice(0, 20)) {
       for (const [swarms, factor] of [[0, 1], [1, 1.5], [2, 2.25]] as const) {
-        const cells = sealed(generateHive(seed, swarms));
+        // Albedo holds Nigredo's rings 1 and 2; its ring 3 is checked below.
+        const cells = sealed(generateHive(seed, swarms)).filter(([c]) => ring(c) <= 2);
         for (const [c, s] of cells) {
           const expected = s.sanctum === 'Mercury' ? 24_000 : s.sanctum === 'Venus' ? 18_000 : ring(c) === 1 ? 1_000 : 18_000;
           expect(near(s.resistance, expected * factor)).toBe(true);
@@ -131,4 +133,79 @@ describe('generateHive', () => {
     expect(after.sanctum).toBeNull();
     expect(eq(after.resistance, 27_000)).toBe(true);
   });
+
+  describe('in Albedo', () => {
+    it('maps rings 1 to 3 and leaves ring 4 and beyond unmapped', () => {
+      for (const seed of SEEDS) {
+        const hive = generateHive(seed, 1);
+        expect(hive.maxRadius).toBe(3);
+        for (const c of cellsWithin(5)) {
+          if (OPENING.includes(keyOf(c))) continue;
+          expect(hive.cells[keyOf(c)]!.kind).toBe(ring(c) <= 3 ? 'sealed' : 'unmapped');
+        }
+      }
+    });
+
+    it('places the ♂ sanctum on a ring-3 edge cell bordering two ring-2 cells, never beside an opening cell or another sanctum', () => {
+      const ringTwoNeighbours = (c: Hex) => neighbours(c).filter((n) => ring(n) === 2).length;
+      const cells = new Set<string>();
+      for (const seed of SEEDS) {
+        for (const swarms of [1, 3]) {
+          const hive = generateHive(seed, swarms);
+          const mars = sanctumOf(hive, 'Mars')!;
+          expect(mars).toBeDefined();
+          expect(ring(mars)).toBe(3);
+          expect(ringTwoNeighbours(mars)).toBe(2);
+          for (const o of [HEART, A, B]) expect(adjacent(mars, o)).toBe(false);
+          for (const p of ['Mercury', 'Venus'] as const) expect(adjacent(mars, sanctumOf(hive, p)!)).toBe(false);
+          expect(hive.sanctums.Mars).toBe(keyOf(mars));
+          cells.add(keyOf(mars));
+        }
+      }
+      expect(cells.size).toBeGreaterThan(1);
+    });
+
+    it('keeps ♂’s cell, an ordinary qliphah, once ♂ is unsealed', () => {
+      for (const seed of SEEDS.slice(0, 20)) {
+        const before = generateHive(seed, 1, ['Mercury', 'Venus']);
+        const after = generateHive(seed, 1, ['Mercury', 'Venus', 'Mars']);
+        expect(sanctumOf(after, 'Mars')).toBeUndefined();
+        expect(after.sanctums.Mars).toBe(before.sanctums.Mars);
+        expect((after.cells[after.sanctums.Mars!] as Sealed).sanctum).toBeNull();
+      }
+    });
+
+    it('locks with Fire only once ♂ is unsealed, and then with all four elements', () => {
+      const locks = (unsealed: Planet[]) => new Set(SEEDS.flatMap((s) => sealed(generateHive(s, 1, unsealed)).map(([, x]) => x.lock)));
+      expect([...locks(['Mercury', 'Venus'])].sort()).toEqual(['Air', 'Earth', 'Water', null].sort());
+      expect([...locks(['Mercury', 'Venus', 'Mars'])].sort()).toEqual(['Air', 'Earth', 'Fire', 'Water', null].sort());
+    });
+
+    it('locks round(n/4) of ring 3’s ordinary qliphoth', () => {
+      for (const seed of SEEDS) {
+        const ordinary = sealed(generateHive(seed, 1)).filter(([c, s]) => ring(c) === 3 && s.sanctum === null);
+        expect(ordinary.filter(([, s]) => s.lock !== null)).toHaveLength(Math.round(ordinary.length / 4));
+      }
+    });
+
+    it('reads ring 3 and ♂ from Albedo’s table, ×1.5 per swarm', () => {
+      const near = (x: Num, y: number) => x.sub(D(y)).abs().lt(1e-6);
+      const { rings, sanctums } = TUNING.resistance.Albedo;
+      for (const seed of SEEDS.slice(0, 20)) {
+        const cells = sealed(generateHive(seed, 2));
+        for (const [, s] of cells.filter(([c]) => ring(c) === 3)) {
+          const expected = rings[2]! * (s.sanctum === 'Mars' ? sanctums.Mars! : 1);
+          expect(near(s.resistance, expected * 2.25)).toBe(true);
+        }
+      }
+    });
+  });
+
+  it('lays a Nigredo hive out exactly as before ♂ existed', () => {
+    // FIRST_SEED's first hive, as the sanctum test helper and the pace runner know it.
+    const hive = generateHive(1, 0);
+    expect(hive.sanctums).toEqual({ Mercury: '-1,2', Venus: '-2,0' });
+    expect(hive.maxRadius).toBe(2);
+  });
 });
+

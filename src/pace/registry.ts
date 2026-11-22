@@ -92,11 +92,13 @@ const zodiacMilestones: Milestone[] = [
 
 /**
  * Chunk 06: Albedo (06-albedo.md, #60 Pace runner). First swarm is the
- * first tending at which the player swarmed; its hours are recorded, not
- * tuned, until the jelly and Queen row tickets tune them.
+ * first tending at which the player swarmed (#63); ♂ unsealed falls within
+ * the arc (15–60h). Their hours are recorded, not tuned, until the jelly,
+ * Queen row and table tickets tune them.
  */
 const albedoMilestones: Milestone[] = [
   { id: 'first-swarm', label: 'First swarm', target: '8–10h', reached: (s) => s.swarms > 0 },
+  { id: 'unseal-mars', label: '♂ unsealed', target: '15–60h', reached: (s) => s.unsealed.includes('Mars') },
 ];
 
 export const MILESTONES: readonly Milestone[] = [

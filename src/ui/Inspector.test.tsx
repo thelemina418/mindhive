@@ -88,6 +88,16 @@ describe('inspect', () => {
     expect(effect).not.toMatch(/stranded/i);
   });
 
+  it('names Ares, a Fire-tinting Sulphur, and its doubling of what it diverts, in one line', () => {
+    const s = initialState();
+    const ares: GameState = { ...s, hive: { ...s.hive, contents: { '1,0': { kind: 'glyph', planet: 'Mars', variety: 'Ares' } } } };
+    const [name, effect] = readout(A, ares);
+    expect(name).toBe('♂ Ares · Sulphur · tints 🜂');
+    expect(effect).toBe('Qi it diverts counts ×2 against resistance');
+    expect(effect).not.toMatch(/[.!]$/);
+    expect(effect!.length).toBeLessThanOrEqual(48);
+  });
+
   describe('cells without a glyph', () => {
     const puzzle = () => ({ ...run(initialState(), place('Sol', B), place('Luna', A)), honey: D(12480) });
     /** The first hive (its ☿ sanctum at (-1,2)) with a Conduit on A. */

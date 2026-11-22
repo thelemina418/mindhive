@@ -47,7 +47,7 @@ The share of the qi leaving a glyph that the qliphoth beside it take: 5% for eac
 _Avoid_: Leak, loss, damage, tax
 
 **Target**:
-The one qliphah, bordering the hive, that the player has chosen to conquer. Every glyph bordering it diverts qi into it during flow and breathers. It is chosen and cleared only in tending, and not while an honesty report is owed.
+The one qliphah, bordering the hive, that the hive is set to conquer. Every glyph bordering it diverts qi into it during flow and breathers. The player chooses or clears it only in tending, and not while an honesty report is owed. In Albedo the hive also chooses one itself when a conquest completes: the bordering qliphah with the least resistance left that some glyph would divert into. A target the player chooses stays until it is conquered.
 _Avoid_: Focus, aim, selection, enemy
 
 **Element-locked**:
@@ -80,6 +80,22 @@ _Avoid_: Upgrade, evolution, replacement
 **Thoth**:
 ☿'s second variety (Mercury, Air). It conducts in a straight line across one empty cell: a route may jump that cell, which counts as no distance for routing and path reach.
 _Avoid_: Bridge, teleport, Hermes II
+
+**Selene**:
+☽'s second variety (Salt, Water). During flow it fixes Tide from every route beside it, not only the one through it. During a breather, glyphs beside it are not drained.
+_Avoid_: Luna II, full moon, tide pool
+
+**Helios**:
+☉'s second variety (Sulphur, raw). A source like Sol whose qi shines in a straight line across any number of empty cells to the first glyph or sigil, or to the Heart: that line is one step, and the cells it crosses are not on the route.
+_Avoid_: Beam, laser, Sol II
+
+**Ishtar**:
+♀'s second variety (Mercury, Water). It diverts into the target from up to two cells away, so a glyph set back from the qliphoth, out of their drain, can still feed a conquest.
+_Avoid_: Magnet, ranged, Aphrodite II
+
+**Ares**:
+♂'s first variety (Sulphur, Fire). The qi it diverts into the target counts ×2 against the qliphah's resistance; the doubling acts only on conquest, so it never reaches honey.
+_Avoid_: Mars glyph, berserker, damage
 
 ### Resources
 

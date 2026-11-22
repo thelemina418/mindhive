@@ -1179,6 +1179,21 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 - **The pace players** still place only each planet's first variety (`moves.ts`), so no pinned hours moved. They cannot reach Albedo until swarm (#62) exists; a later ticket decides whether they place Thoth.
 - Seams tested: the engine API (`availableVarieties`, `planetAllowance`, `apply` place, `hiveRates` routes and paths, `grimoireEntries`), with Albedo states made by editing `swarms` onto a fixture; the App render (readouts, drag to place) and `inspect`.
 
+### #71 ☉ and ♀ second varieties: Helios and Ishtar
+
+**Built**:
+- **Helios** (☉, Sulphur, raw): a source like Sol whose qi shines in a straight line across any number of free cells to the first glyph, sigil or Heart, as one step. `stepsOn` (`reach.ts`) now walks each direction once to the end of its free run, so Thoth's one-cell jump and Helios's line share one rule.
+- **Ishtar** (♀, Mercury, Water): diverts into the target from up to `TUNING.ishtarReach` (2) cells away. `bordersTarget` became **`reachesTarget`**, reading each variety's `reach` (1 when absent). The router and the Inspector's conquest line share it.
+- `VARIETIES` gives ☉ `['Sol', 'Helios']` and ♀ `['Aphrodite', 'Ishtar']`, so `availableVarieties`, the drag source and disclosure pick them up unchanged. Inspector lines, and Grimoire entries `Helios` and `Ishtar` revealed when granted.
+
+**Improvised**:
+- **Names**: Helios is the Greek sun as Sol is the Roman; Ishtar is the Babylonian Venus. Like Thoth, each is the same power under another name. In the glossary.
+- **Helios's geometry**: "how far qi travels". The line is symmetric, like Thoth's jump, so path components stay well defined; a glyph at the far end can route back along it. It stops at the first cell that is not free, so it can't pass a qliphah, a glyph or the radius.
+- **Ishtar's geometry**: "what a glyph reaches". Reach is hex distance ≤ 2 in any direction, not a straight line, so she can sit behind the frontier, clear of the drain. She tints Water, ♀'s other native element, so the two ♀ varieties offer different tints for element-locked targets.
+- **ADR 0004**: neither adds a multiplier. Helios takes ☉'s ruler multiplier once per route like Sol (tested along its line); Ishtar's reach is a fixed distance.
+- **The pace players** still place only first varieties, so no pinned hours moved.
+- Seams tested: the engine API (`availableVarieties`, `apply` place, `hiveRates` routes, paths, diversion and `bySource`, `grimoireEntries`) on a fixture with every cell within radius 4 open and `swarms` edited to 1; `inspect` for both effect lines and Ishtar's `Diverting` line.
+
 ### #62 Swarm and royal jelly
 
 **Built**:
@@ -1200,6 +1215,58 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 - **The pace players** do not swarm yet (#63), so no pinned hours moved.
 - Seams tested: the engine API (`canSwarm`, `jellyGain`, `apply` swarm, `advance`/`advanceTo` for `hiveHoney`, `disclosure`, `goal`, `grimoireEntries`, `almanac`), the App render (button, confirmation, readout, Almanac row), the copy test, and the save store (v14 fresh, mid-flow owing, past ☿ and ♀; v15 after two swarms round-trips; stale tab).
 
+### #70 ☽'s second variety and its breather effect (Selene)
+
+**Built**:
+- **Selene**, ☽'s second variety (Salt, Water), available in Albedo from ☽ level 3 through `VARIETIES` and `availableVarieties`, sharing ☽'s allowance with Luna.
+- **In flow** she fixes 30% (`TUNING.salt`) from every route beside her as well as her own, once per route. `VarietyInfo.salts` marks her, and `flowAlong` (`routing.ts`) does the fixing. Luna and Selene share one `salt` step in `catalogue.ts`.
+- **In a breather** the glyphs on and beside her suffer no drain. She fixes nothing, as Salt never does in a breather. Tending produces nothing, as before.
+- Inspector line, drag-source readout, disclosure and a Grimoire entry (`Selene`, a fixed concept revealed when granted).
+
+**Improvised**:
+- **The name Selene**: Luna's Greek name, so ☽'s two varieties are one goddess under two names, as Hermes and Thoth are one god.
+- **Where she fixes from a route beside her**: the qi leaving the first occupied cell beside her, before its drain. On her own cell she fixes from the qi entering, as Luna does. A route that passes beside her and then through her is fixed once.
+- **The Heart is not beside anything**: only occupied route cells count, so a ring-1 Selene does not fix from every route.
+- **Her own cell is spared in a breather** as well as the cells beside her.
+- **The pace players** still place only each planet's first variety, so no pinned hours moved.
+- Seams tested: the engine API (`availableVarieties`, `apply` place, `hiveRates` in flow and breather, `advance` in tending, `grimoireEntries`), with Albedo states made by editing `swarms` onto a fixture; the App render (readouts) and `inspect`.
+
+### #67 Automated targeting
+
+**Built**:
+- **`nextAutoTarget(state)`** (`src/engine/conquest.ts`, exported from the engine): the targetable qliphah with the least resistance left that a bordering glyph would divert into in flow, ties by `cellsWithin` order, else null.
+- **`conquer`** sets it as the target when `arcRules(arcOf(state)).automatedTargeting`; `Albedo` now has `automatedTargeting: true`. The arc name is never checked.
+- **Glossary**: **Target** amended.
+
+**Improvised**:
+- **Applied in `conquer`, not in `advance`**: the same place catches a conquest in flow, a breather and an answered honesty report, so a held conquest picks only on Working and the pick is dropped with the diversion on Not working, with no extra code.
+- **"Would divert into"** is the router's flow diversion into the cell, were it the target, above zero, so locks, tints, drain and stranded glyphs are judged as diversion is. The candidate's resistance is compared first, so the router runs only for a cell that could win.
+- **Signature**: `nextAutoTarget(state)` rather than the spec's `(hive, state)`; the hive is the state's.
+- **The pace players** are unchanged and no pinned hours moved: they don't swarm yet (#63), so never reach Albedo. In Albedo the plain player's tending already keeps a target something diverts into, so it will rely on the engine's pick after a conquest; #63 decides whether its own choice in tending should call `nextAutoTarget` too.
+- Seams tested: the engine API (`advance` with `startFlow`, `apply` target/hide/endFlow/answerHonesty, `nextAutoTarget`), with Albedo made by editing `swarms` onto the first hive and resistances lowered on the fixture.
+
+
+### #65 Radius 3 and ♂ (Ares, Fire)
+
+**Built**:
+- **Radius 3**: `arcRules('Albedo').radius` is 3. The generator places the sanctums whose ring is within the radius; ♂ sits on a ring-3 edge cell bordering two ring-2 cells, never beside an opening cell or another sanctum, recorded in `hive.sanctums`.
+- **Fire locks**: `lockElements(arc, unsealed)` adds Fire to the arc's lock elements once ♂ is unsealed, read when a hive is generated.
+- **Ares** (♂, Sulphur, Fire): `VarietyInfo.conquest` (`TUNING.ares`, 2) multiplies only the qi counted against resistance; the router's onward qi, honey and `forgone` are unchanged. `VARIETIES.Mars` is `['Ares']`, so unsealing ♂ grants allowance, attunement and ♈ ♏ through the existing rules.
+- **♈ ♏ base costs**: 60 000 and 90 000.
+- **UI**: Inspector line for Ares; Grimoire entries `Mars` (♂ sanctum on the map) and `Ares` (♂ unsealed); the Element lock entry now names Fire.
+- **Pace runner**: `♂ unsealed` milestone (`unseal-mars`, target 15–60h).
+
+**Improvised**:
+- **Ring 3 resistance 150 000 and ♂ at 4/3** are provisional, to be derived by #73. ♂'s multiple follows ☿'s, as both sit on edge cells.
+- **Sanctum draw order** ☿, ♀, ♂: ♂ is drawn last so a Nigredo hive's layout is unchanged; an Albedo hive's locks are drawn after ♂, so Albedo layouts from #62 change (no save holds one yet beyond development, and the swarm tests compare against `generateHive`).
+- **`lockElements` per unsealed planet** (`UNSEALED_LOCKS: { Mars: 'Fire' }`) rather than a second per-arc list, since the spec reads Fire from `unsealed`, not from the arc.
+- **Ares' step passes qi on unchanged**; "Sulphur" is its principle, applied to diverted qi only, so its effect cannot reach honey.
+- **♈ 60 000 and ♏ 90 000**: Taurus and Libra ×10, Fire before Water as ♉ before ♎. Provisional with ring 3.
+- **Grimoire `Mars` reveals on the map, `Ares` on unsealing**, matching the spec's "Mars when its sanctum is mapped" and an entry per variety.
+- **Tests that named ♈ as a sign without a cost** now use ♐; #66 must move them again (to ♑/♒) when ♃'s signs get costs.
+- **The pace players** don't swarm yet (#63), so no pinned hours moved; `♂ unsealed` is reported unreached.
+- Seams tested: the engine API (`generateHive` over 200 seeds, `apply` place/target/createHabit/buySign, `advance` to conquer, `hiveRates` diversion, honey and forgone, `planetAllowance`, `signOpen`, `signCost`, `disclosure`, `grimoireEntries`), the Inspector's `inspect`, the copy test, and the pace registry.
+
 ### #63 Pace runner swarms
 
 **Built**:
@@ -1214,29 +1281,29 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 - **The plain player's empty-hive layout**: one non-source first, then sources, then the rest. Before, non-sources all came first on an empty hive; a refounded hive has the kept planet levels' allowance but only A and B open, so two Lunas took both and the hive made no honey for 50h. The opening hive (☉ 1, ☽ 1) is laid out as before.
 - **A milestone reached at a swarm** (First swarm itself) counts toward the hive the swarm ends, so the flag reads `♀ unsealed → First swarm`.
 
-**Pace report** (60h, `npm run pace -- --seed N --player P`). First swarm, then the jelly each swarm paid:
+**Pace report** (60h, `npm run pace -- --seed N --player P`), measured after merging #65 (radius 3, ♂, Ares), #67 (automated targeting), #70 and #71:
 
-| Player | Seed | ♀ | First swarm | Swarms | Jelly per swarm |
-|---|---|---|---|---|---|
-| plain | 1 | 7.5h | 10.8h | 11 | 30, 8 ×4, 1 ×6 |
-| plain | 4 | 7.5h | 10.0h | 11 | 28, 8 ×4, 1 ×6 |
-| plain | 5 | 6.7h | 10.0h | 11 | 28, 8 ×4, 1 ×6 |
-| plain | 7 | 7.5h | 16.7h | 10 | 47, 8 ×4, 1 ×5 |
-| plain | 42 | 7.5h | 10.0h | 11 | 28, 8 ×4, 1 ×6 |
-| searching | 1 | 8.3h | 17.5h | 8 | 50, 13, 8 ×3, 3 ×3 |
-| searching | 4 | 7.5h | 16.7h | 8 | 50, 27, 11, 8, 8, 3 ×3 |
-| searching | 5 | 7.5h | 17.5h | 7 | 48, 27, 27, 8, 8, 3, 3 |
-| searching | 7 | 8.3h | 16.7h | 8 | 48, 25, 9, 8, 8, 3 ×3 |
-| searching | 42 | 9.2h | 17.5h | 8 | 48, 34, 9, 8, 8, 3 ×3 |
+| Player | Seed | ♀ | First swarm | ♂ | Swarm hours | Jelly per swarm |
+|---|---|---|---|---|---|---|
+| plain | 1 | 7.5h | 10.8h | — | 10.8 15.0 17.5 20.0 23.3 29.2 34.2 38.3 43.3 49.2 55.0 | 30 8 3 3 4 8 4 3 3 3 1 |
+| plain | 4 | 7.5h | 10.0h | — | 10.0 12.5 15.0 17.5 20.8 26.7 31.7 35.8 40.8 46.7 52.5 59.2 | 28 3 3 3 4 8 4 3 3 3 1 1 |
+| plain | 5 | 6.7h | 10.0h | — | 10.0 14.2 16.7 19.2 22.5 28.3 33.3 37.5 42.5 48.3 54.2 | 28 8 3 3 4 8 4 3 3 3 1 |
+| plain | 7 | 7.5h | 16.7h | — | 16.7 20.8 23.3 25.8 29.2 35.0 40.0 44.2 49.2 55.0 | 47 8 3 3 4 8 4 3 3 3 |
+| plain | 42 | 7.5h | 10.0h | — | 10.0 14.2 16.7 19.2 22.5 28.3 33.3 37.5 42.5 48.3 54.2 | 28 8 3 3 4 8 4 3 3 3 1 |
+| searching | 1 | 8.3h | 17.5h | — | 17.5 20.0 22.5 25.8 30.8 37.5 40.8 45.0 50.8 57.5 | 50 4 3 4 8 8 1 1 1 1 |
+| searching | 4 | 7.5h | 16.7h | — | 16.7 19.2 22.5 25.8 30.8 37.5 40.8 45.0 50.8 57.5 | 50 4 6 4 8 8 1 1 1 1 |
+| searching | 5 | 7.5h | 17.5h | — | 17.5 20.0 22.5 25.8 30.8 37.5 40.8 45.0 50.8 57.5 | 48 4 3 4 8 8 1 1 1 1 |
+| searching | 7 | 8.3h | 16.7h | — | 16.7 19.2 21.7 25.0 30.0 36.7 40.0 44.2 50.0 56.7 | 48 4 3 4 8 8 1 1 1 1 |
+| searching | 42 | 9.2h | 17.5h | — | 17.5 20.0 22.5 25.8 30.8 37.5 40.8 45.0 50.8 57.5 | 48 4 3 4 8 8 1 1 1 1 |
 
-- **The plain player** (binding): First swarm at 10.0–10.8h on four seeds, 16.7h on seed 7 (its first hive keeps conquering until then). Later hives (seed 1, measured): hives 2–5 each conquer five ring-1 cells and stall, swarming every 5.8h (in range); from hive 6 (resistance ×1.5⁵) each conquers one cell, swarming every 2.5–3.3h for 1 jelly (`swarmInterval` flags swarms 6–9 on every seed). Every later hive is a flat stretch (3.3–5.8h with no milestone), since no milestone is per-hive yet. The buying check flags 6–16 levels per tending in the first hours of each later hive: the zodiac resets to level 0 while production from kept planet levels does not.
-- **The searching player** (guard): First swarm at 16.7–17.5h, later than plain on every seed, since it conquers steadily and stalls later. `swarmInterval` flags swarm 2 at 9.2–10.0h after the first on seeds 4, 5, 7 and 42, and swarm 3 on seed 5 (10.8h). Flat stretches of 7.5–10.8h in its first two hives.
-- **Seed 5's stretch after ♀ does not close**: plain, ♀ at 6.7h, First swarm at 10.0h, so `3.3h with no new milestone (♀ unsealed 6.7h → First swarm 10.0h)` is still flagged. Seed 1 now shows the same 3.3h (♀ 7.5h → First swarm 10.8h), which the 10h cut used to hide.
+- **The plain player** (binding): First swarm at 10.0–10.8h on four seeds, 16.7h on seed 7 (its first hive keeps conquering until then). **♂ is never unsealed in 60h** on any seed: later hives stall after a few cells, for 1–8 jelly. `swarmInterval` flags swarms 3–5 (2.5–3.3h apart) on every seed, and swarms 2–4 on seed 4; from swarm 6 the gaps are 4.2–5.8h, in range. Every later hive of 3.3h or more is a flat stretch, since no milestone is reached inside a later hive. The buying check flags 42–44 tendings in each run, in the first hours of each later hive: the zodiac resets to level 0 while production from kept planet levels does not.
+- **The searching player** (guard): First swarm at 16.7–17.5h, later than plain on every seed, since it conquers steadily and stalls later. `swarmInterval` flags swarms 2–4 and 7 on every seed. Flat stretches as plain's, and ♀ → First swarm of 8.3–10.0h on seeds 5, 7 and 42.
+- **Seed 5's stretch after ♀ does not close**: plain, ♀ at 6.7h, First swarm at 10.0h, so `3.3h with no new milestone (♀ unsealed 6.7h → First swarm 10.0h)` is still flagged. Seed 1 shows the same 3.3h (♀ 7.5h → First swarm 10.8h), which the 10h cut used to hide.
 - **Zodiac outpaces production** is no longer reached by the plain player on seed 1 in 40h (pinned at 26.7h by #55): the first swarm at 10.8h clears the zodiac first. The searching player reaches it at 15.8h on seeds 1 and 4, before its first swarm.
 
-**Pinned hours**: First swarm (`registry.test.ts`, 20h runs): plain 1: 10.8h, 4: 10.0h, 5: 10.0h, 7: 16.7h, 42: 10.0h; searching 1: 17.5h, 4: 16.7h, 5: 17.5h, 7: 16.7h, 42: 17.5h. The zodiac crossover pin is now "not reached in 40h". The #55 First conquest, ☿ and ♀ pins (15h runs) are unchanged: no swarm comes before ♀.
+**Pinned hours**: First swarm (`registry.test.ts`, 20h runs): plain 1: 10.8h, 4: 10.0h, 5: 10.0h, 7: 16.7h, 42: 10.0h; searching 1: 17.5h, 4: 16.7h, 5: 17.5h, 7: 16.7h, 42: 17.5h. Unchanged by the merge of #65 and #67, which act only after the first swarm. The zodiac crossover pin is now "not reached in 40h". The #55 First conquest, ☿ and ♀ pins (15h runs) are unchanged: no swarm comes before ♀.
 
 **For later tickets**:
-- `#64` (Queen row buys): add the buy move after `swarm-on-stall` and before the sign buys; the stall rule and its jelly guard stay. Jelly is 28–47 at the first plain swarm, 8 for the next four, then 1.
-- `#73` (table derivation): with ring 1 at 1 000 × 1.5^swarms and radius 2, hives 2–5 stall after five ring-1 cells and later hives after one, so intervals fall to 2.5h by swarm 6. The plain player's first hive conquers 8 cells (2 sanctums) for 28–47 jelly. Radius 3 (#65) and automated targeting (#67) will move every number above; re-pin First swarm and the zodiac crossover when they land.
+- `#64` (Queen row buys): add the buy move after `swarm-on-stall` and before the sign buys; keep the stall rule and its jelly guard. The guard reads jelly, not conquests, so a starting kit's pre-conquered cells (not counted in jelly) won't stop the guard. Jelly is 28–50 at the first swarm, then 1–8 per later hive.
+- `#73` (table derivation): under the provisional Albedo table (rings 1 000 / 18 000 / 150 000 × 1.5^swarms), later hives stall after a few ring-1 or ring-2 cells, so the stall rule swarms every 2.5–6h and ♂ is never reached. The stall rule (one cycle without a conquest) is what the tables are derived against; re-pin First swarm and the zodiac crossover if the first hive changes.
 - Seams tested: the players' `swarm-on-stall` move on states edited onto `initialState` (stall, still conquering, opening tending, no jelly, before ♀); `runPace` with both players (swarms only after a stalled cycle, play on after, deterministic per seed); the First swarm pins; `swarmIntervalFlags` and `paceFlags` on synthetic tendings; `findGaps` with two and three hives; `parseHours`'s default; the plain player's empty-hive layout with more allowance than cells.
