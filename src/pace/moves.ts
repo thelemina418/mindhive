@@ -6,6 +6,7 @@
 import {
   allowedPlanets,
   apply,
+  canTarget,
   cellsWithin,
   CATALOGUE,
   hexOf,
@@ -67,6 +68,9 @@ export function resistanceLeft(state: GameState, c: Hex): Num {
   return resistance.sub(state.absorbed[keyOf(c)] ?? ZERO);
 }
 
+/** Whether two cells are the same cell. */
+export const sameCell = (a: Hex, b: Hex): boolean => keyOf(a) === keyOf(b);
+
 /** The sanctums in the order Nigredo's Goal line names them (NIGREDO_GOALS): ☿'s, then ♀'s. */
 const GOAL_SANCTUMS: readonly Planet[] = ['Mercury', 'Venus'];
 
@@ -80,6 +84,23 @@ export function goalSanctum(state: GameState): Hex | null {
   const planet = GOAL_SANCTUMS.find((p) => !state.unsealed.includes(p));
   const entry = Object.entries(state.hive.cells).find(([, c]) => c.kind === 'sealed' && c.sanctum === planet);
   return planet && entry ? hexOf(entry[0]) : null;
+}
+
+/**
+ * The players' shared first targeting step: when the sanctum the Goal names
+ * can be targeted and is not already the target, the layout `layoutFor`
+ * finds that diverts into it, targeted. Null when there is no such sanctum,
+ * it is already the target, or `layoutFor` finds none, so the player goes on
+ * to its own choice.
+ */
+export function targetGoalSanctumFirst(
+  state: GameState,
+  layoutFor: (state: GameState, cell: Hex) => GameState | null,
+): GameState | null {
+  const sanctum = goalSanctum(state);
+  const current = state.hive.target;
+  if (!sanctum || !canTarget(state, sanctum) || (current && sameCell(current, sanctum))) return null;
+  return layoutFor(state, sanctum);
 }
 
 /**

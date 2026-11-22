@@ -85,10 +85,10 @@ const sealedCell = (r: number, sanctum: Planet | null, lock: Element | null, swa
  * A and B behind it) are open and every other cell within the arc's radius is
  * sealed; beyond it, unmapped. ☿ and ♀ sanctums sit in ring 2, ☿ on an edge
  * cell and ♀ on a corner, never on or beside an opening cell and never beside
- * each other; a planet in `unsealed`
- * gets none, its cell an ordinary qliphah. From `lockFromRing` outward,
- * round(n × lockShare) of each ring's n ordinary qliphoth are element-locked
- * to an element the arc can make. Allowance is the opening ☉ 1 and ☽ 1.
+ * each other; a planet in `unsealed` gets none, its cell an ordinary
+ * qliphah. From `lockFromRing` outward, round(n × lockShare) of each ring's
+ * n ordinary qliphoth are element-locked to an element the arc can make.
+ * Allowance is the opening ☉ 1 and ☽ 1.
  */
 export function generateHive(seed: number, swarmCount: number, unsealed: readonly Planet[] = []): Hive {
   const rand = prng(seed);

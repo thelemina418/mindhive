@@ -1,6 +1,6 @@
 import { advanceTo, apply, FIRST_SEED, initialState, type GameState } from '../engine/engine';
 import { findGaps, type Gap } from './gaps';
-import { tendingRecord, type TendingRecord } from './checks';
+import { tendingRecord, type TendingRecord } from './tendings';
 
 /** One flow session of the scripted player: 50 minutes, fully visible (all trusted). */
 export const FLOW_SECONDS = 50 * 60;
@@ -22,17 +22,20 @@ export interface Milestone {
  * A tending move the scripted player makes between sessions. It must change
  * the game only through `apply` (actions stamped with `at`, wall-clock ms).
  */
-export interface Strategy {
+export interface TendingMove {
   readonly id: string;
   readonly tend: (state: GameState, at: number) => GameState;
 }
+
+/** A scripted player: the tending moves it makes, in order, at every tending. */
+export type Player = readonly TendingMove[];
 
 export interface PaceOptions {
   /** Span of credited hours to play. */
   readonly hours: number;
   readonly milestones: readonly Milestone[];
-  /** Run in order, each once per tending step. */
-  readonly strategies: readonly Strategy[];
+  /** The scripted player: its tending moves, run in order once per tending. */
+  readonly player: Player;
   /** The seed the hive is laid out from; the first seed by default. */
   readonly seed?: number;
 }
@@ -63,10 +66,10 @@ export interface PaceReport {
  * attuned to ☉ and one to ☽, and works them in turn, ☉ first. Each cycle is a
  * 50-minute flow session run to its planned end (honesty, if owed, answered
  * Working), the breather it banked run to the end the engine set, then the
- * tending strategies; the strategies also run once before the first session,
+ * player's tending moves; they also run once before the first session,
  * as a new game opens in tending. Milestones are checked after every phase.
  */
-export function runPace({ hours, milestones, strategies, seed = FIRST_SEED }: PaceOptions): PaceReport {
+export function runPace({ hours, milestones, player, seed = FIRST_SEED }: PaceOptions): PaceReport {
   let at = 0;
   let state = advanceTo(initialState(seed), at);
   state = apply(state, { type: 'createHabit', name: 'Writing', planet: 'Sun', at });
@@ -86,7 +89,7 @@ export function runPace({ hours, milestones, strategies, seed = FIRST_SEED }: Pa
   const tendings: TendingRecord[] = [];
   const tend = () => {
     const before = state;
-    for (const s of strategies) state = s.tend(state, at);
+    for (const move of player) state = move.tend(state, at);
     tendings.push(tendingRecord(before, state));
     at += TENDING_SECONDS * 1000;
     state = advanceTo(state, at);

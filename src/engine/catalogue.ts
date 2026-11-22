@@ -87,13 +87,23 @@ export const TUNING = {
    */
   resistance: {
     Nigredo: { rings: [1_000, 18_000], sanctums: { Mercury: 4 / 3, Venus: 1 } },
-  } as Readonly<Partial<Record<Arc, { readonly rings: readonly number[]; readonly sanctums: Readonly<Partial<Record<Planet, number>>> }>>>,
+  } as Readonly<Partial<Record<Arc, ResistanceTable>>>,
   /** The elements a qliphah may be locked to in each arc: those the arc can make. */
   lockElements: { Nigredo: ['Water', 'Air', 'Earth'] } as Readonly<Partial<Record<Arc, readonly Element[]>>>,
 } as const;
 
 /** The four macro stages of the game. */
 export type Arc = 'Nigredo' | 'Albedo' | 'Citrinitas' | 'Rubedo';
+
+/**
+ * One arc's resistance table (ADR 0005): an ordinary qliphah's resistance in
+ * each ring (rings[0] is ring 1), and each sanctum's as a multiple of its
+ * ring's.
+ */
+export interface ResistanceTable {
+  readonly rings: readonly number[];
+  readonly sanctums: Readonly<Partial<Record<Planet, number>>>;
+}
 
 /** The six Nigredo paths, by the name of their Hebrew letter. */
 export type PathName = 'Samekh' | 'Ayin' | 'Nun' | 'Resh' | 'Tzaddi' | 'Peh';

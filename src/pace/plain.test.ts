@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYERS } from './registry';
-import { runPace, type Strategy } from './run';
+import { runPace, type TendingMove } from './run';
 import { apply, hexOf, initialState, keyOf, neighbours, type GameState, type Hex, type Planet } from '../engine/engine';
 import { D } from '../engine/num';
 
@@ -39,6 +39,18 @@ describe('the plain player’s placement', () => {
     expect(place.tend(lunaOnA, 0).hive.contents[keyOf(SE)]).toEqual({ kind: 'glyph', planet: 'Moon', variety: 'Luna' });
   });
 
+  it('places sources before other pieces once the hive has glyphs', () => {
+    // Luna on A, Sol on B; (0,1) is open beside the Heart and (0,2) beyond it.
+    // The new Sol takes (0,1), the only joined cell, and the Luna goes beyond it.
+    const laidOut = [
+      { type: 'place' as const, variety: 'Luna' as const, cell: A, at: 0 },
+      { type: 'place' as const, variety: 'Sol' as const, cell: B, at: 0 },
+    ].reduce(apply, hiveWith([SE, { q: 0, r: 2 }], { Sun: 2, Moon: 2 }));
+    const placed = place.tend(laidOut, 0).hive.contents;
+    expect(placed[keyOf(SE)]).toEqual({ kind: 'glyph', planet: 'Sun', variety: 'Sol' });
+    expect(placed['0,2']).toEqual({ kind: 'glyph', planet: 'Moon', variety: 'Luna' });
+  });
+
   it('places a Conduit like a non-source glyph', () => {
     const start = initialState();
     const state = { ...start, hive: { ...start.hive, allowance: { planets: { Sun: 1 }, sigils: { Conduit: 1 } } } };
@@ -74,12 +86,26 @@ describe('the plain player’s targeting', () => {
     expect(target.tend(solInside, 0).hive.target).toEqual(MERCURY);
   });
 
-  it('does not pass over the Goal’s sanctum when nothing diverts into it and no Sol can move beside it', () => {
-    // Luna on (-1,1) with no source behind it carries no qi, and ☿ has no free open cell beside it.
-    const lunaInside = apply(hiveWith([INNER], { Sun: 1, Moon: 1 }), { type: 'place', variety: 'Luna', cell: INNER, at: 0 });
-    const targeted = target.tend(lunaInside, 0);
-    expect(targeted.hive.target).toEqual(MERCURY);
-    expect(targeted.hive.contents).toEqual(lunaInside.hive.contents);
+  it('passes over the Goal’s sanctum when nothing diverts into it and no Sol swap or move fixes that', () => {
+    // Luna on (-1,1) with no source behind it carries no qi, and there is no Sol to bring beside ☿.
+    const lunaInside = apply(hiveWith([INNER], { Moon: 1 }), { type: 'place', variety: 'Luna', cell: INNER, at: 0 });
+    const tended = target.tend(lunaInside, 0);
+    expect(tended.hive.target).toBeNull();
+    expect(tended.hive.contents).toEqual(lunaInside.hive.contents);
+  });
+
+  it('swaps a Sol with a Luna beside the Goal’s sanctum when that Luna has no qi behind it', () => {
+    // Luna on (-1,1), beside ☿, emits nothing; Sol on A feeds the Heart directly.
+    const laidOut = [
+      { type: 'place' as const, variety: 'Luna' as const, cell: INNER, at: 0 },
+      { type: 'place' as const, variety: 'Sol' as const, cell: A, at: 0 },
+    ].reduce(apply, hiveWith([INNER], { Sun: 1, Moon: 1 }));
+    const tended = target.tend(laidOut, 0);
+    expect(tended.hive.target).toEqual(MERCURY);
+    expect(tended.hive.contents).toEqual({
+      '-1,1': { kind: 'glyph', planet: 'Sun', variety: 'Sol' },
+      '1,0': { kind: 'glyph', planet: 'Moon', variety: 'Luna' },
+    });
   });
 
   it('otherwise targets on the nearest ring the qliphah nearest that sanctum, passing over those nothing diverts into', () => {
@@ -104,12 +130,20 @@ describe('the plain player’s targeting', () => {
     });
   });
 
-  it('keeps a target already set, unless the Goal’s sanctum can now be targeted', () => {
+  it('keeps a target already set that something diverts into, unless the Goal’s sanctum can now be targeted', () => {
     const targeted = target.tend(place.tend(initialState(), 0), 0);
     expect(target.tend(targeted, 0)).toBe(targeted);
     const solInside = apply(hiveWith([INNER], { Sun: 1 }), { type: 'place', variety: 'Sol', cell: INNER, at: 0 });
     const elsewhere = apply(solInside, { type: 'target', cell: { q: 1, r: -1 }, at: 0 });
     expect(target.tend(elsewhere, 0).hive.target).toEqual(MERCURY);
+  });
+
+  it('drops a target nothing diverts into for one something does', () => {
+    // Sol on B, Luna on A; (-1,0) borders the Heart but no glyph, so nothing diverts into it.
+    const laidOut = place.tend(initialState(), 0);
+    const idle = apply(laidOut, { type: 'target', cell: { q: -1, r: 0 }, at: 0 });
+    expect(idle.hive.target).toEqual({ q: -1, r: 0 });
+    expect(target.tend(idle, 0).hive.target).toEqual(SE);
   });
 
   it('targets nothing when nothing diverts into any qliphah', () => {
@@ -128,38 +162,56 @@ describe('the plain player’s rearranging', () => {
     readonly after: GameState;
   }
 
-  /** Runs the plain player on `seed` for 15h, recording the state before and after each tending. */
+  /**
+   * Runs the plain player on `seed` for 15h, recording the state before and
+   * after each of its tending moves (buying, placing, targeting), so a piece
+   * placed in a tending can be told from one the targeting move swaps.
+   */
   function tendings(seed: number): Tending[] {
     const seen: Tending[] = [];
-    const watched: Strategy = {
-      id: 'watched',
-      tend: (before, at) => {
-        const after = PLAYERS.plain.reduce((s, m) => m.tend(s, at), before);
-        seen.push({ before, after });
-        return after;
-      },
-    };
-    runPace({ hours: 15, milestones: [], strategies: [watched], seed });
+    const watched = PLAYERS.plain.map(
+      (m): TendingMove => ({
+        id: m.id,
+        tend: (before, at) => {
+          const after = m.tend(before, at);
+          seen.push({ before, after });
+          return after;
+        },
+      }),
+    );
+    runPace({ hours: 15, milestones: [], player: watched, seed });
     return seen;
   }
 
-  /** Whether a tending made at most the one Sol move: one Sol off its cell, onto a cell beside the target that was empty before. */
+  const isSol = (c: GameState['hive']['contents'][string] | undefined) => c?.kind === 'glyph' && c.variety === 'Sol';
+  const sameContent = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+  /**
+   * Whether a tending move made at most the one Sol rearrangement: one Sol
+   * brought onto a cell beside the target, either moved onto a cell that was
+   * empty or swapped with the piece that was there, which takes the Sol's
+   * old cell.
+   */
   function onlyTheSolMove({ before, after }: Tending): boolean {
     const moved = displaced(before, after);
     if (moved.length === 0) return true;
-    const [, piece] = moved[0]!;
-    if (moved.length > 1 || piece.kind !== 'glyph' || piece.variety !== 'Sol' || !after.hive.target) return false;
-    return neighbours(after.hive.target).some((n) => {
-      const c = after.hive.contents[keyOf(n)];
-      return !before.hive.contents[keyOf(n)] && c?.kind === 'glyph' && c.variety === 'Sol';
-    });
+    const target = after.hive.target;
+    const sol = moved.find(([, c]) => isSol(c));
+    if (!target || !sol || moved.length > 2) return false;
+    const beside = new Set(neighbours(target).map(keyOf));
+    const other = moved.find(([k]) => k !== sol[0]);
+    if (other) {
+      const [to, piece] = other;
+      return beside.has(to) && !isSol(piece) && isSol(after.hive.contents[to]) && sameContent(after.hive.contents[sol[0]], piece);
+    }
+    return !after.hive.contents[sol[0]] && [...beside].some((k) => !before.hive.contents[k] && isSol(after.hive.contents[k]));
   }
 
   it.each([1, 4, 5, 7, 42])('never swaps or moves a piece except the one Sol move, over 15h on seed %i', (seed) => {
     expect(tendings(seed).filter((t) => !onlyTheSolMove(t))).toEqual([]);
   });
 
-  it('counts the Sol move, and nothing else, as a rearrangement', () => {
+  it('counts the Sol move and the Sol swap, and nothing else, as a rearrangement', () => {
     const before = [
       { type: 'place' as const, variety: 'Luna' as const, cell: A, at: 0 },
       { type: 'place' as const, variety: 'Sol' as const, cell: B, at: 0 },
@@ -167,8 +219,16 @@ describe('the plain player’s rearranging', () => {
     const after = PLAYERS.plain.reduce((s, m) => m.tend(s, 0), before);
     expect(displaced(before, after).map(([k]) => hexOf(k))).toEqual([B]);
     expect(onlyTheSolMove({ before, after })).toBe(true);
-    // A swap of Sol and Luna is not the Sol move.
-    const swapped = apply(before, { type: 'swap', a: A, b: B, at: 0 });
+    // A Sol swapped with the Luna beside the target is the Sol swap.
+    const lunaInside = [
+      { type: 'place' as const, variety: 'Luna' as const, cell: INNER, at: 0 },
+      { type: 'place' as const, variety: 'Sol' as const, cell: A, at: 0 },
+    ].reduce(apply, hiveWith([INNER], { Sun: 1, Moon: 1 }));
+    const solSwapped = PLAYERS.plain.reduce((s, m) => m.tend(s, 0), lunaInside);
+    expect(displaced(lunaInside, solSwapped).map(([k]) => hexOf(k)).sort((a, b) => a.q - b.q)).toEqual([INNER, A]);
+    expect(onlyTheSolMove({ before: lunaInside, after: solSwapped })).toBe(true);
+    // A swap of Sol and Luna away from the target is not.
+    const swapped = apply(apply(before, { type: 'target', cell: { q: 0, r: -1 }, at: 0 }), { type: 'swap', a: A, b: B, at: 0 });
     expect(onlyTheSolMove({ before, after: swapped })).toBe(false);
   });
 });

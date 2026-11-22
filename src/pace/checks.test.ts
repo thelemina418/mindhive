@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { allowanceFlags, buyingFlags, earlyMercuryFlags, paceFlags, tendingRecord, type TendingRecord } from './checks';
+import { allowanceFlags, buyingFlags, CHECKS, earlyMercuryFlags, paceFlags } from './checks';
+import { tendingRecord, type TendingRecord } from './tendings';
 import { initialState } from '../engine/engine';
 import { D } from '../engine/num';
 
@@ -9,7 +10,7 @@ const tending = (hours: number, over: Partial<TendingRecord> = {}): TendingRecor
   openCells: 4,
   glyphAllowance: 4,
   levelsBought: 0,
-  unsealed: 0,
+  unsealedCount: 0,
   ...over,
 });
 
@@ -27,7 +28,7 @@ describe('tendingRecord', () => {
     };
     const after = { ...before, zodiac: { Leo: 4, Cancer: 1 }, honey: D(0) };
     // A and B and the two opened: 4 open cells. ☉ 1 + 1, ☽ 1 and ☿ 1: 4 glyphs. ♌ 2 → 4 and ♋ 0 → 1: 3 levels.
-    expect(tendingRecord(before, after)).toEqual({ hours: 3, openCells: 4, glyphAllowance: 4, levelsBought: 3, unsealed: 1 });
+    expect(tendingRecord(before, after)).toEqual({ hours: 3, openCells: 4, glyphAllowance: 4, levelsBought: 3, unsealedCount: 1 });
   });
 });
 
@@ -55,8 +56,8 @@ describe('the buying check', () => {
     const history = [
       tending(0.8, { levelsBought: 9 }),
       tending(2.5, { levelsBought: 5 }),
-      tending(3.3, { levelsBought: 18, unsealed: 1 }),
-      tending(4.2, { levelsBought: 2, unsealed: 1 }),
+      tending(3.3, { levelsBought: 18, unsealedCount: 1 }),
+      tending(4.2, { levelsBought: 2, unsealedCount: 1 }),
     ];
     expect(buyingFlags(history)).toEqual([]);
   });
@@ -65,27 +66,35 @@ describe('the buying check', () => {
 describe('the early ☿ check', () => {
   const at = (hours: number) => [{ id: 'unseal-mercury', label: '☿ unsealed', target: '3–5h', hours }];
 
-  it('flags ☿ unsealed before 3h for the searching player', () => {
-    expect(earlyMercuryFlags(at(2.5), 'searching')).toEqual(['☿ unsealed at 2.5h, before 3h, by the searching player']);
+  it('flags ☿ unsealed before 3h', () => {
+    expect(earlyMercuryFlags(at(2.5))).toEqual(['☿ unsealed at 2.5h, before 3h']);
   });
 
-  it('does not flag ☿ at 3h or later, ☿ not reached, or the plain player', () => {
-    expect(earlyMercuryFlags(at(3), 'searching')).toEqual([]);
-    expect(earlyMercuryFlags([], 'searching')).toEqual([]);
-    expect(earlyMercuryFlags(at(2.5), 'plain')).toEqual([]);
+  it('does not flag ☿ at 3h or later, or ☿ not reached', () => {
+    expect(earlyMercuryFlags(at(3))).toEqual([]);
+    expect(earlyMercuryFlags([])).toEqual([]);
   });
 });
 
 describe('paceFlags', () => {
-  it('gathers the allowance, buying and early ☿ checks for a report, in that order', () => {
-    const report = {
-      reached: [{ id: 'unseal-mercury', label: '☿ unsealed', target: '3–5h', hours: 2.5 }],
-      tendings: [tending(2.5, { levelsBought: 7 }), tending(3.3, { glyphAllowance: 9 })],
-    };
-    expect(paceFlags(report, 'searching')).toEqual([
+  const report = {
+    reached: [{ id: 'unseal-mercury', label: '☿ unsealed', target: '3–5h', hours: 2.5 }],
+    tendings: [tending(2.5, { levelsBought: 7 }), tending(3.3, { glyphAllowance: 9 })],
+  };
+
+  it('gathers the checks the caller names for a report, in the order named', () => {
+    expect(paceFlags(report, [CHECKS.allowance, CHECKS.buying, CHECKS.earlyMercury])).toEqual([
       'glyph allowance 9 against 4 open cells at 3.3h',
       '7 sign levels bought in the tending at 2.5h',
-      '☿ unsealed at 2.5h, before 3h, by the searching player',
+      '☿ unsealed at 2.5h, before 3h',
     ]);
+    expect(paceFlags(report, [CHECKS.earlyMercury, CHECKS.allowance])).toEqual([
+      '☿ unsealed at 2.5h, before 3h',
+      'glyph allowance 9 against 4 open cells at 3.3h',
+    ]);
+  });
+
+  it('leaves out a check the caller does not name', () => {
+    expect(paceFlags(report, [CHECKS.allowance, CHECKS.buying])).not.toContain('☿ unsealed at 2.5h, before 3h');
   });
 });

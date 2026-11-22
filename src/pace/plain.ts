@@ -3,7 +3,7 @@
  * ring's resistance is derived from. It follows the Goal, places each glyph
  * by one rule, buys the cheapest sign and never searches layouts.
  */
-import type { Strategy } from './run';
+import type { Player } from './run';
 import {
   apply,
   canTarget,
@@ -18,7 +18,18 @@ import {
   type Hex,
 } from '../engine/engine';
 import { gt } from '../engine/num';
-import { buyCheapestAffordable, divertedInto, freeCells, goalSanctum, isSource, put, resistanceLeft, unplaced } from './moves';
+import {
+  buyCheapestAffordable,
+  divertedInto,
+  freeCells,
+  goalSanctum,
+  isSource,
+  put,
+  resistanceLeft,
+  sameCell,
+  targetGoalSanctumFirst,
+  unplaced,
+} from './moves';
 
 /**
  * The steps from `cell` to the Heart along the shortest chain of occupied
@@ -32,15 +43,17 @@ function chainSteps(state: GameState, cell: Hex): number | null {
 
 /**
  * Places every glyph and sigil the allowance has room for, only through
- * `apply`, each on a free cell joined to the Heart: non-sources first, each
- * on the joined free cell nearest the Heart; then sources, each on the joined
- * free cell with the longest chain. `cellsWithin` order breaks ties. A piece
- * with no joined free cell stays unplaced. In the empty opening hive this is
- * the tutorial's layout: Luna on A, beside the Heart, then Sol on B behind it.
+ * `apply`, each on a free cell joined to the Heart: sources first, each on
+ * the joined free cell with the longest chain, extending that route; then
+ * the rest, each on the joined free cell nearest the Heart. `cellsWithin`
+ * order breaks ties. A piece with no joined free cell stays unplaced. The
+ * empty opening hive is laid out as the tutorial shows, non-sources first:
+ * Luna on A, beside the Heart, then Sol on B behind it.
  */
 function placeOnJoinedCells(state: GameState, at: number): GameState {
   let s = state;
-  const pieces = unplaced(s).sort((a, b) => Number(isSource(a)) - Number(isSource(b)));
+  const opening = Object.keys(s.hive.contents).length === 0;
+  const pieces = unplaced(s).sort((a, b) => (Number(isSource(a)) - Number(isSource(b))) * (opening ? 1 : -1));
   for (const piece of pieces) {
     const joined = freeCells(s)
       .map((cell) => ({ cell, steps: chainSteps(s, cell) }))
@@ -58,66 +71,79 @@ function placeOnJoinedCells(state: GameState, at: number): GameState {
 /** The number of steps between two cells. */
 const distance = (a: Hex, b: Hex): number => ring({ q: a.q - b.q, r: a.r - b.r });
 
-const same = (a: Hex, b: Hex): boolean => keyOf(a) === keyOf(b);
+/** Whether something diverts qi into `cell`, were it the target. */
+const divertsInto = (state: GameState, cell: Hex): boolean => gt(divertedInto(state, cell), 0);
 
 /** `state` with `cell` targeted, through `apply`, when that diverts qi into it; else null. */
 function divertingTarget(state: GameState, cell: Hex, at: number): GameState | null {
   const trial = apply(state, { type: 'target', cell, at });
-  return gt(divertedInto(trial, cell), 0) ? trial : null;
+  return divertsInto(trial, cell) ? trial : null;
 }
 
 /**
- * The plain player's one rearrangement: the Sol nearest `cell` moved, through
- * `apply`, onto the free open cell beside `cell` nearest the Heart, then
- * `cell` targeted, when that diverts qi into it; else null. One move, with no
- * comparison of layouts. `cellsWithin` order breaks ties.
+ * The plain player's one rearrangement, for a qliphah nothing diverts into:
+ * one Sol brought beside `cell` through `apply`, then `cell` targeted. For
+ * each open cell beside `cell`, in DIRECTIONS order, and each Sol not on it,
+ * nearest that cell first (`cellsWithin` order on a tie), the Sol is swapped
+ * with what is there (a Luna with no qi behind it, say), or moved there when
+ * it is free. The first that diverts into `cell` is kept; null when none
+ * does. One swap or move, with no comparison of layouts.
  */
 function withSolBeside(state: GameState, cell: Hex, at: number): GameState | null {
   const sols = cellsWithin(HIVE_RADIUS).filter((c) => {
     const content = state.hive.contents[keyOf(c)];
     return content?.kind === 'glyph' && content.variety === 'Sol';
   });
-  const beside = freeCells(state).filter((c) => neighbours(cell).some((n) => same(n, c)));
-  if (sols.length === 0 || beside.length === 0) return null;
-  const sol = sols.reduce((a, b) => (distance(b, cell) < distance(a, cell) ? b : a));
-  const to = beside.reduce((a, b) => (ring(b) < ring(a) ? b : a));
-  const moved = apply(state, { type: 'move', from: sol, to, at });
-  return moved === state ? null : divertingTarget(moved, cell, at);
+  for (const beside of neighbours(cell)) {
+    if (state.hive.cells[keyOf(beside)]?.kind !== 'open') continue;
+    // Array.sort is stable, so Sols equally near keep cellsWithin order.
+    const near = sols.filter((c) => !sameCell(c, beside)).sort((a, b) => distance(a, beside) - distance(b, beside));
+    for (const sol of near) {
+      const moved = state.hive.contents[keyOf(beside)]
+        ? apply(state, { type: 'swap', a: sol, b: beside, at })
+        : apply(state, { type: 'move', from: sol, to: beside, at });
+      const targeted = moved === state ? null : divertingTarget(moved, cell, at);
+      if (targeted) return targeted;
+    }
+  }
+  return null;
 }
 
+/** `cell` targeted as laid out when something diverts into it, else after the one Sol swap or move; null when neither diverts. */
+const asLaidOutOrSolBeside = (state: GameState, cell: Hex, at: number): GameState | null =>
+  divertingTarget(state, cell, at) ?? withSolBeside(state, cell, at);
+
 /**
- * Targets through `apply`, following the Goal. Once the sanctum the Goal
- * names can be targeted, it is the target, whatever else is targeted and
- * even when nothing diverts into it; then, while nothing does, the one Sol
- * move is tried for it each tending. Until then a target already set is kept;
- * with none, the qliphoth it may target are ordered nearest ring first,
- * nearest that sanctum, least resistance left, `cellsWithin` order, and it
- * targets the first that something diverts into as laid out, passing over the
- * rest. When nothing diverts into the first, it tries the Sol move for it
- * before passing over. With nothing diverting, nothing changes.
+ * Targets through `apply`, following the Goal. The sanctum the Goal names
+ * comes first once it can be targeted (`targetGoalSanctumFirst`), as laid
+ * out or after the one Sol swap or move. Otherwise a target something
+ * diverts into is kept. Else the qliphoth it may target are ordered nearest
+ * ring first, nearest that sanctum, least resistance left, `cellsWithin`
+ * order, and it targets the first that something diverts into, as laid out
+ * or after the Sol swap or move, passing over the rest, the Goal's sanctum
+ * among them. With nothing diverting, nothing changes.
  */
 function targetTowardGoalSanctum(state: GameState, at: number): GameState {
+  const layoutFor = (s: GameState, cell: Hex) => asLaidOutOrSolBeside(s, cell, at);
+  const goal = targetGoalSanctumFirst(state, layoutFor);
+  if (goal) return goal;
+  const current = state.hive.target;
+  if (current && divertsInto(state, current)) return state;
   const sanctum = goalSanctum(state);
-  if (sanctum && canTarget(state, sanctum)) {
-    const targeted = apply(state, { type: 'target', cell: sanctum, at });
-    if (gt(divertedInto(targeted, sanctum), 0)) return targeted;
-    return withSolBeside(targeted, sanctum, at) ?? targeted;
-  }
-  if (state.hive.target) return state;
   const toward = (c: Hex) => (sanctum ? distance(c, sanctum) : 0);
   // Array.sort is stable, so cells equal on every key keep cellsWithin order.
   const wanted = cellsWithin(HIVE_RADIUS)
     .filter((c) => canTarget(state, c))
     .sort((a, b) => ring(a) - ring(b) || toward(a) - toward(b) || resistanceLeft(state, a).cmp(resistanceLeft(state, b)));
-  for (const [i, cell] of wanted.entries()) {
-    const targeted = divertingTarget(state, cell, at) ?? (i === 0 ? withSolBeside(state, cell, at) : null);
+  for (const cell of wanted) {
+    const targeted = layoutFor(state, cell);
     if (targeted) return targeted;
   }
   return state;
 }
 
 /** The plain player's tending, in order: buy signs, place the allowance, then target. */
-export const PLAIN: readonly Strategy[] = [
+export const PLAIN: Player = [
   { id: 'buy-cheapest-affordable', tend: buyCheapestAffordable },
   { id: 'place-on-joined-cells', tend: placeOnJoinedCells },
   { id: 'target-toward-goal-sanctum', tend: targetTowardGoalSanctum },
