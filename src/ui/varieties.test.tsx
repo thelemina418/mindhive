@@ -59,3 +59,19 @@ describe('the Inspector on Thoth', () => {
     expect(lines.slice(0, 2)).toEqual(['☿ Thoth · Mercury · tints 🜁', 'Conducts across one empty cell in a straight line']);
   });
 });
+
+describe('Selene', () => {
+  /** ☽ at level 3 after one swarm. */
+  const moon = (): GameState => ({ ...initialState(), swarms: 1, planetTime: { Moon: 3 * HOUR } });
+
+  it('has her own readout in the drag source', () => {
+    expect(ui(moon()).buttons.filter((b) => b.startsWith('☽'))).toEqual(['☽ Luna · 0 of 4 placed', '☽ Selene · 0 of 4 placed']);
+  });
+
+  it('is named in the Inspector with one effect line', () => {
+    const s = apply(moon(), { type: 'place', variety: 'Selene', cell: A, at: 0 });
+    const lines = inspect(A, s, hiveRates(s));
+    expect(lines.slice(0, 2)).toEqual(['☽ Selene · Salt · tints 🜄', 'Fixes 30% of each route beside it into Tide; no drain beside it in a breather']);
+    expect(lines.length).toBeLessThanOrEqual(5);
+  });
+});

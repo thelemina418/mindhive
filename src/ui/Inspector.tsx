@@ -31,6 +31,7 @@ import {
 const EFFECT: Record<Variety, string> = {
   Sol: `Emits raw qi and multiplies passing qi ×${TUNING.sulphur}`,
   Luna: `Fixes ${Math.round(TUNING.salt * 100)}% of passing qi into Tide`,
+  Selene: `Fixes ${Math.round(TUNING.salt * 100)}% of each route beside it into Tide; no drain beside it in a breather`,
   Hermes: 'Passes qi on without loss',
   Thoth: 'Conducts across one empty cell in a straight line',
   Aphrodite: 'Pulls adjacent sources’ qi through its route',
