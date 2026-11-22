@@ -192,12 +192,12 @@ describe('inspectSign', () => {
 
   it('shows an open sign’s readout, its ruler’s multiplier and its triplicity’s honey bonus', () => {
     const s = { ...initialState(), zodiac: { Leo: 3 } };
-    expect(inspectSign('Leo', s)).toEqual(['♌ Leo · 3 · 879', 'ruled by ☉ · ☉ glyphs ×1.95', '🜂 Fire honey +30%']);
+    expect(inspectSign('Leo', s)).toEqual(['♌ Leo · 3 · 205', 'ruled by ☉ · +25% a level · ☉ ×1.75 once per route', '🜂 Fire honey +30%']);
   });
 
   it('counts the whole triplicity in the honey bonus, and an unbought sign as ×1', () => {
     const s = { ...initialState(), zodiac: { Leo: 2, Aries: 1 } };
-    expect(inspectSign('Cancer', s)).toEqual(['♋ Cancer · 0 · 80', 'ruled by ☽ · ☽ glyphs ×1', '🜄 Water honey +0%']);
+    expect(inspectSign('Cancer', s)).toEqual(['♋ Cancer · 0 · 80', 'ruled by ☽ · +25% a level · ☽ ×1 once per route', '🜄 Water honey +0%']);
     expect(inspectSign('Leo', s)[2]).toBe('🜂 Fire honey +30%');
   });
 });

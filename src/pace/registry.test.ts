@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MILESTONES, PLAYERS } from './registry';
 import { runPace, type Strategy } from './run';
-import { canTarget, initialState } from '../engine/engine';
-import { D } from '../engine/num';
+import { canTarget, hiveRates, initialState, signCost, signOpen, SIGNS, type GameState } from '../engine/engine';
+import { add, D, sub, ZERO, type Num } from '../engine/num';
 
 describe('the planet-level milestones', () => {
   it('reaches ☉ level 1, ☽ level 1 and ☉ level 3 at their credited hours, beside the map’s targets', () => {
@@ -97,11 +97,15 @@ describe('the zodiac milestones', () => {
     expect(report.reached.find((m) => m.id === 'leo-bought')?.hours).toBe(50 / 60);
   });
 
-  it('reports the crossover on the default seed for the plain player', () => {
+  it('reports the crossover on the default seed within 15 hours for the plain player, and neither ☿ nor ♀ unsealed', () => {
     const report = runPace({ hours: 15, milestones: MILESTONES, strategies: PLAYERS.plain });
-    // The pace run recorded in docs/build-log.md (#56).
-    expect(report.reached.find((m) => m.id === 'zodiac-outpaces-production')?.hours).toBe(300 / 60);
-  });
+    const at = (id: string) => report.reached.find((m) => m.id === id)?.hours;
+    // The pace run recorded in docs/build-log.md (#56). Ring 2's 1e6
+    // resistance holds both sanctums until #58.
+    expect(at('zodiac-outpaces-production')).toBe(400 / 60);
+    expect(at('unseal-mercury')).toBeUndefined();
+    expect(at('unseal-venus')).toBeUndefined();
+  }, 30_000);
 
   const outpaces = zodiac[1]!;
   const after = (honey: number, cycle: [number, number]) => ({
@@ -129,4 +133,48 @@ describe('the zodiac milestones', () => {
   it('is not reached before a whole cycle (a session and its breather) has run', () => {
     expect(outpaces.reached({ ...initialState(), honey: D(0) })).toBe(false);
   });
+});
+
+describe('sign levels over a 15h pace run (ADR 0004)', () => {
+  const buy = PLAYERS.searching.find((s) => s.id === 'buy-cheapest-affordable')!;
+  /** The cheapest open sign's next cost, or null when none can be bought. */
+  const cheapest = (s: GameState): Num | null =>
+    SIGNS.filter((x) => signOpen(s, x.name))
+      .map((x) => signCost(s, x.name))
+      .reduce<Num | null>((a, c) => (c === null ? a : a === null || c.lt(a) ? c : a), null);
+
+  /**
+   * Seed 42's 15h pace run with the buying move stepped one level at a time:
+   * it is handed exactly the cheapest cost, so it buys that one level and no
+   * more. Records honey/s before and after each level and the honey spent.
+   */
+  function stepped() {
+    const ratios: number[] = [];
+    let spent: Num = ZERO;
+    const one = (s: GameState, at: number): GameState => {
+      for (;;) {
+        const cost = cheapest(s);
+        if (cost === null || s.honey.lt(cost)) return s;
+        const next = buy.tend({ ...s, honey: cost }, at);
+        if (next.zodiac === s.zodiac) return s;
+        const before = hiveRates(s).honey;
+        if (before.gt(0)) ratios.push(hiveRates(next).honey.div(before).toNumber());
+        spent = add(spent, cost);
+        s = { ...next, honey: sub(s.honey, cost) };
+      }
+    };
+    const strategies = PLAYERS.searching.map((x) => (x === buy ? { id: x.id, tend: one } : x));
+    const report = runPace({ hours: 15, milestones: MILESTONES, strategies, seed: 42 });
+    return { ratios, lifetime: add(report.state.honey, spent) };
+  }
+
+  it('never lets one level multiply honey/s by more than 1.375 (+25% to the ruler, +10% to the triplicity)', () => {
+    const { ratios } = stepped();
+    expect(ratios.length).toBeGreaterThan(10);
+    expect(Math.max(...ratios)).toBeLessThanOrEqual(1.375 + 1e-9);
+  }, 60_000);
+
+  it('ends with lifetime honey below 1e12 on seed 42', () => {
+    expect(stepped().lifetime.lt(1e12)).toBe(true);
+  }, 60_000);
 });

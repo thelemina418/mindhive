@@ -599,3 +599,41 @@ FLAG: 2.5h with no new milestone (♀ unsealed 12.5h → end of run 15.0h)
 - **Pace report**: Leo bought's target reads `tending after session 1 (map: ≤25 min)`, since the runner tends only between sessions and first sees the purchase at 0.8h. The time is unchanged.
 - **Docs and comments**: the spec's readout example is `♌ Leo · 3 · 879`; `zodiac.ts` says signs, not upgrades; the stale max-buy comment in `engine.ts` is gone.
 - **Refactors, behaviour unchanged**: one `SignLevels` type for sign levels and base costs; `signInfo` and `isSign` exported from `zodiac.ts` and used in the Inspector and App; `rulerMultiplier` and `elementBonus` share one level sum; `bulk` → `affordLevels`, `stepped` → `singlyPaidLevels`, `times` → `multiplierReadout`.
+
+## #55: Nigredo's core model
+
+### #57 Sign levels once per route
+
+**Built**: ADR 0004's production rule. `rulerMultiplier(zodiac, planet)` is `1 + TUNING.zodiac.rulerBonus × (the summed levels of the signs it rules)`, with `rulerBonus` 0.25 in place of `rulerMultiplier` 1.25, so ♊ 2 and ♍ 1 give ☿ ×1.75. The router's walk keeps the set of planets whose multiplier it has taken: a glyph applies its principle and tint as before, and its ruler multiplier only if it is the first glyph of its planet on that walk. The order at a glyph is unchanged (principle, tint, ruler multiplier, drain, diversion), Sulphur's ×2 still compounds for every Sol, and Salt still fixes Tide from the qi entering Luna. Nun's decayed qi is a walk of its own from the route cell it enters, so each planet's multiplier applies at its first glyph on that stretch. `costGrowth` is back to 1.6; base costs are unchanged.
+
+Rebased from #49's examples. On the first hive (Sol on B, Luna on A) each planet has one glyph, so nothing moves: Leo 1 makes **1.26 honey/s**, Cancer 1 makes 1.26 × 1.1 = 1.386 with Tide/s still 0.54. The chain is where it changes. Sol on B → Sol on A with Leo 2: Sol on B makes 1 × 2 × 1.5 = 3, drained 10% → 2.7; Sol on A doubles it with no second ×1.5, 5.4, drained 20% → 4.32. Sol on A's own qi makes 3, drained 20% → 2.4. That is 6.72 raw qi/s, and Fire ×1.2 makes **8.064 honey/s**. Under #49's rule Sol on B alone would have made 1 × (2 × 1.25²)² less drain, 7.03.
+
+**Pace run** (15h, every seed tried):
+
+```
+Pace · 18 cycles · 15.0h credited · honey 1.44e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  Zodiac outpaces production · 5.0h · target ~6h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 3.3h with no new milestone (☽ level 1 1.7h → Zodiac outpaces production 5.0h)
+FLAG: 9.2h with no new milestone (☉ level 3 5.8h → end of run 15.0h)
+```
+
+- **Spec 05's crossover ("one cycle no longer pays for a level") is at 5.0h** on seeds 1, 2, 3 and 42, against ~6h. The notes for #55 left it unmeasured.
+- **Lifetime honey at 15h on seed 42 is 1.2e7**, against e317 under #49's rule and ×2.6 costs (#53). The four seeds give the same report: the runner's player never conquers a ring-2 cell, so the seed's sanctum cells and locks never come into play.
+- **One sign level multiplies honey/s by at most 1.375** over all 46 purchases in that run, measured with the buying move stepped one level at a time. 1.375 is the bound by construction, a first level's +25% to the ruler times +10% to the triplicity.
+- **☿ and ♀ are no longer reached.** #53 reached them only because honey ran away; the ring-2 resistance (1e6) now holds both. The resistance table (#58) and the players (#56) answer that, so the registry test pins them as not reached until then.
+
+**Improvised**:
+- **The tuning field is `rulerBonus`** (0.25), named like `triplicityBonus`, since a multiplier that adds per level is no longer a base raised to a power.
+- **The Sign Inspector's middle line reads `ruled by ☉ · +25% a level · ☉ ×1.75 once per route`**, in place of `☉ glyphs ×1.95`: what a level adds, then the planet's multiplier now, then where it applies. The +25% is taken from `TUNING.zodiac`.
+- **The Zodiac Grimoire entry** says each level adds +25% to its ruler's multiplier, which applies once on every route through that planet's glyphs (79 words). The +10% now reads "+10% honey to qi of its element", to stay under 80 words.
+- **The pace criteria do not tell the two rules apart with today's player.** With the multiplier applied at every glyph (additive, ×1.6), seed 42 still ends at 4.4e7 and no level passes 1.375, since this player keeps a two-glyph route until ring 2 falls. The tests guard the players #56 brings, which build longer chains.
+- **Saves are unchanged.** Sign levels and the hive are kept; only rates change.
+- Seams tested: `rulerMultiplier`, `hiveRates` (the two-Sol chain, a route through Sol, Sol, Luna and Hermes, two Sols on separate routes, Nun's decayed qi through two Sols, the first hive, Conduit, drain and diversion), `signCost`, `maxBuy` and `buySign` at ×1.6, `inspectSign`, the zodiac row and Inspector render, the Grimoire entry, the copy collector, and `runPace` with the buying move stepped on seed 42.
