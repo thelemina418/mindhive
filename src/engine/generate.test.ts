@@ -165,6 +165,35 @@ describe('generateHive', () => {
       expect(cells.size).toBeGreaterThan(1);
     });
 
+    it('places the ♃ sanctum on a ring-3 corner cell bordering one ring-2 cell, never beside an opening cell or another sanctum', () => {
+      const ringTwoNeighbours = (c: Hex) => neighbours(c).filter((n) => ring(n) === 2).length;
+      const cells = new Set<string>();
+      for (const seed of SEEDS) {
+        for (const swarms of [1, 3]) {
+          const hive = generateHive(seed, swarms);
+          const jupiter = sanctumOf(hive, 'Jupiter')!;
+          expect(jupiter).toBeDefined();
+          expect(ring(jupiter)).toBe(3);
+          expect(ringTwoNeighbours(jupiter)).toBe(1);
+          for (const o of [HEART, A, B]) expect(adjacent(jupiter, o)).toBe(false);
+          for (const p of ['Mercury', 'Venus', 'Mars'] as const) expect(adjacent(jupiter, sanctumOf(hive, p)!)).toBe(false);
+          expect(hive.sanctums.Jupiter).toBe(keyOf(jupiter));
+          cells.add(keyOf(jupiter));
+        }
+      }
+      expect(cells.size).toBeGreaterThan(1);
+    });
+
+    it('keeps ♃’s cell, an ordinary qliphah, once ♃ is unsealed', () => {
+      for (const seed of SEEDS.slice(0, 20)) {
+        const before = generateHive(seed, 1, ['Mercury', 'Venus']);
+        const after = generateHive(seed, 1, ['Mercury', 'Venus', 'Jupiter']);
+        expect(sanctumOf(after, 'Jupiter')).toBeUndefined();
+        expect(after.sanctums.Jupiter).toBe(before.sanctums.Jupiter);
+        expect((after.cells[after.sanctums.Jupiter!] as Sealed).sanctum).toBeNull();
+      }
+    });
+
     it('keeps ♂’s cell, an ordinary qliphah, once ♂ is unsealed', () => {
       for (const seed of SEEDS.slice(0, 20)) {
         const before = generateHive(seed, 1, ['Mercury', 'Venus']);
@@ -188,13 +217,13 @@ describe('generateHive', () => {
       }
     });
 
-    it('reads ring 3 and ♂ from Albedo’s table, ×1.5 per swarm', () => {
+    it('reads ring 3, ♂ and ♃ from Albedo’s table, ×1.5 per swarm', () => {
       const near = (x: Num, y: number) => x.sub(D(y)).abs().lt(1e-6);
       const { rings, sanctums } = TUNING.resistance.Albedo;
       for (const seed of SEEDS.slice(0, 20)) {
         const cells = sealed(generateHive(seed, 2));
         for (const [, s] of cells.filter(([c]) => ring(c) === 3)) {
-          const expected = rings[2]! * (s.sanctum === 'Mars' ? sanctums.Mars! : 1);
+          const expected = rings[2]! * (s.sanctum === null ? 1 : sanctums[s.sanctum]!);
           expect(near(s.resistance, expected * 2.25)).toBe(true);
         }
       }
