@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { apply, availableVarieties, initialState, keyOf, placedCount, planetAllowance, remaining, type Action, type GameState, type Hex, type Variety } from './engine';
+import { D as num } from './num';
+import { apply, availableVarieties, HEART, hiveRates, initialState, keyOf, placedCount, planetAllowance, remaining, type Action, type GameState, type Hex, type Variety } from './engine';
 
 const HOUR = 3600;
 
@@ -48,5 +49,51 @@ describe('second varieties', () => {
   it('cannot be placed before they are available', () => {
     const s = opened(mercury(3, 0));
     expect(run(s, place('Thoth', { q: 1, r: 0 })).hive).toBe(s.hive);
+  });
+});
+
+describe('Thoth (☿)', () => {
+  const A: Hex = { q: 1, r: 0 };
+  const B: Hex = { q: 2, r: 0 };
+  const C: Hex = { q: 3, r: 0 };
+  const D: Hex = { q: 4, r: 0 };
+  const albedo = mercury(3, 1);
+
+  it('routes qi across one empty cell in a straight line, the gap counting as no distance', () => {
+    const rates = hiveRates(run(opened(albedo, B, C), place('Sol', C), place('Thoth', A)));
+    expect(rates.routes).toEqual([{ source: C, cells: [C, A, HEART], tints: [null, 'Air', 'Air'] }]);
+    expect(rates.honey.toNumber()).toBeGreaterThan(0);
+  });
+
+  it('is what makes the jump: Hermes in its place leaves the source stranded', () => {
+    const rates = hiveRates(run(opened(albedo, B, C), place('Sol', C), place('Hermes', A)));
+    expect(rates.routes).toEqual([{ source: C, cells: null, tints: null }]);
+  });
+
+  it('jumps exactly one cell: not two empty cells', () => {
+    const rates = hiveRates(run(opened(albedo, B, C, D), place('Sol', D), place('Thoth', A)));
+    expect(rates.routes[0]?.cells).toBeNull();
+  });
+
+  it('jumps only an empty open cell, never a qliphah', () => {
+    const s = run(opened(albedo, B, C), place('Sol', C), place('Thoth', A));
+    const qliphah = { kind: 'sealed', sanctum: null, resistance: num(1000), lock: null } as const;
+    const rates = hiveRates({ ...s, hive: { ...s.hive, cells: { ...s.hive.cells, [keyOf(B)]: qliphah } } });
+    expect(rates.routes[0]?.cells).toBeNull();
+  });
+
+  it('jumps only in a straight line', () => {
+    // (2,1) is two steps from A, but not along one direction.
+    const bent: Hex = { q: 2, r: 1 };
+    const rates = hiveRates(run(opened(albedo, B, { q: 1, r: 1 }, bent), place('Sol', bent), place('Thoth', A)));
+    expect(rates.routes[0]?.cells).toBeNull();
+  });
+
+  it('joins the glyph beyond the gap to its chain for path reach, from either end', () => {
+    // Sol beside the Heart, Thoth beyond an empty cell: ☉ and ☿ share a component, so Ayin is active.
+    const rates = hiveRates(run(opened(albedo, B, C), place('Sol', A), place('Thoth', C)));
+    expect(rates.paths.map((p) => [p.path, p.strength])).toEqual([['Ayin', 1]]);
+    const apart = hiveRates(run(opened(albedo, B, C), place('Sol', A), place('Hermes', C)));
+    expect(apart.paths).toEqual([]);
   });
 });
