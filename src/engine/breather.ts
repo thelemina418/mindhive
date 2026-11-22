@@ -6,7 +6,7 @@ import { add, mul, sub, ZERO } from './num';
 import { TUNING, type PathName } from './catalogue';
 import { hiveRates } from './routing';
 import { elementBonus } from './zodiac';
-import { session, type Breather, type BreatherEntry, type GameState } from './state';
+import { earn, session, type Breather, type BreatherEntry, type GameState } from './state';
 
 /** A path's strength in the layout, 0 while inactive. */
 const strengthOf = (state: GameState, path: PathName): number =>
@@ -76,8 +76,7 @@ export function breathe(state: GameState, b: Breather, seconds: number): GameSta
   const samekh = 1 + (TUNING.paths.Samekh - 1) * strengthOf(state, 'Samekh');
   const made = add(hive, mul(releasing, samekh * elementBonus(state.zodiac, 'Water')));
   return {
-    ...state,
-    honey: add(state.honey, made),
+    ...earn(state, made),
     tide: sub(state.tide, releasing),
     breather: { ...b, elapsed, released, made: add(b.made, made) },
   };

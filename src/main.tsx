@@ -26,6 +26,8 @@ const inspected = signal<Inspected | null>(null);
 const begin = signal<BeginDraft | null>(null);
 // The view on screen: the hive, or the Almanac or Grimoire once disclosed.
 const view = signal<View>('hive');
+// Whether the swarm confirmation is open.
+const swarming = signal(false);
 // The Grimoire entry opened, shown below its list.
 const entry = signal<Concept | null>(null);
 const endDrag = () => (drag.value = null);
@@ -70,6 +72,7 @@ render(
       begin={begin}
       view={view}
       entry={entry}
+      swarming={swarming}
       saves={{ exportText: () => store.exportText(host.state.value), importText }}
     />
   </>,

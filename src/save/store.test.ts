@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createSaveStore, type SaveStorage } from './store';
-import { advanceTo, apply, cellsWithin, FIRST_SEED, generateHive, initialState, keyOf, remaining, ring, type GameState } from '../engine/engine';
+import { advanceTo, apply, canSwarm, cellsWithin, FIRST_SEED, generateHive, initialState, keyOf, remaining, ring, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { conquerSanctum } from '../engine/sanctum.test-helper';
 
@@ -34,6 +34,8 @@ const played: GameState = {
   planetTime: { Sun: 5400, Moon: 600 },
   session: { mode: 'flow', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
   clock: 1_700_000_600_000,
+  // The running session's honey so far is all this hive has made (the honey held is edited in).
+  hiveHoney: D(1200),
   // It holds honey enough for ♌ Leo, so the Zodiac has appeared, as play would have revealed it.
   grimoire: HONEY_SHOWN,
 };
@@ -610,6 +612,79 @@ describe('save store', () => {
     });
   });
 
+  describe('a version-14 save', () => {
+    /** `state` exported, then put back as version 14 wrote it: no jelly, no hive honey, no sanctum cells kept. */
+    const v14 = (state: GameState) => {
+      const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(state));
+      delete blob.state.royalJelly;
+      delete blob.state.hiveHoney;
+      delete blob.state.hive.sanctums;
+      return JSON.stringify({ ...blob, version: 14 });
+    };
+
+    it('fresh, loads with no jelly, no swarms, no hive honey and its sanctums’ cells', () => {
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v14(initialState()) })).load()!;
+      expect(loaded).toEqual(initialState());
+      expect(loaded.royalJelly).toEqual(D(0));
+      expect(loaded.swarms).toBe(0);
+    });
+
+    it('caught mid-flow with an honesty report owed, counts as hive honey the history’s, the owed report’s trusted part and the session’s so far', () => {
+      const history = [
+        { kind: 'session', at: 1_000, habit: 'h1', credited: 1500, honey: D(400) },
+        { kind: 'breather', at: 2_000, seconds: 300, honey: D(60), released: D(5) },
+      ] as const;
+      const report = { kind: 'session', at: 3_000, habit: 'h1', planet: 'Sun', credited: 900, honey: D(250), breather: null, conquest: null } as const;
+      const owing: GameState = { ...owingReport, history, report };
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v14(owing) })).load()!;
+      // 400 + 60 settled, 250 trusted in the owed report, 1200 made so far in the running session; the held 3e300 is not made yet.
+      expect(loaded).toEqual({ ...owing, hiveHoney: D(400 + 60 + 250 + 1200) });
+    });
+
+    it('past ☿ and ♀, keeps the cells of the sanctums it conquered, so a swarm counts them', () => {
+      const past = conquerSanctum('Venus', conquerSanctum('Mercury'));
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v14(past) })).load()!;
+      expect(loaded.hive.sanctums).toEqual(initialState().hive.sanctums);
+      expect(loaded).toEqual({ ...past, hiveHoney: loaded.hiveHoney });
+      expect(canSwarm(loaded)).toBe(true);
+    });
+  });
+
+  describe('a version-15 save after swarms', () => {
+    const swarmed = (): GameState => {
+      const past = conquerSanctum('Venus', conquerSanctum('Mercury'));
+      const once = apply(past, { type: 'swarm', at: 5_000_000 });
+      return apply({ ...once, unsealed: ['Mercury', 'Venus'] }, { type: 'swarm', at: 9_000_000 });
+    };
+
+    it('round-trips exactly, jelly, swarm count and swarm history included', () => {
+      const s = swarmed();
+      expect(s.swarms).toBe(2);
+      expect(s.history.filter((e) => e.kind === 'swarm')).toHaveLength(2);
+      const storage = fakeStorage();
+      createSaveStore(storage).save(s);
+      expect(createSaveStore(storage).load()).toEqual(s);
+    });
+
+    it('cannot be overwritten by a stale tab', () => {
+      const storage = fakeStorage();
+      createSaveStore(storage).save(initialState());
+      const older = createSaveStore(storage);
+      const newer = createSaveStore(storage);
+      older.load();
+      newer.load();
+      newer.save(swarmed());
+      expect(older.save(initialState())).toBe('stale');
+      expect(createSaveStore(storage).load()).toEqual(swarmed());
+    });
+
+    it('is rejected with a sanctum cell that is not a cell key', () => {
+      const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(swarmed()));
+      blob.state.hive.sanctums = { Mercury: 3 };
+      expect(createSaveStore(fakeStorage({ [KEY]: JSON.stringify(blob) })).load()).toBeNull();
+    });
+  });
+
   it('round-trips sign levels exactly', () => {
     const levelled: GameState = { ...played, zodiac: { Leo: 7, Cancer: 3, Gemini: 0 } };
     const storage = fakeStorage();
@@ -654,7 +729,7 @@ describe('save store', () => {
     store.save(played);
     store.save(played);
     const blob = JSON.parse(storage.data.get(KEY)!);
-    expect(blob).toMatchObject({ version: 14, revision: 2, savedAt: 42 });
+    expect(blob).toMatchObject({ version: 15, revision: 2, savedAt: 42 });
     expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
   });
 

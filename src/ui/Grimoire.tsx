@@ -145,6 +145,14 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: '☽ Selene',
     body: `Selene is the second ☽ variety, granted at ☽ level 3. During flow she fixes ${Math.round(TUNING.salt * 100)}% of the qi on every route beside her into Tide, not only on the route through her, and tints the qi passing through her Water. She fixes from each route once. During a breather she fixes nothing, but the glyphs beside her, and she herself, are not drained. Selene and Luna share the ☽ allowance; choose which to place.`,
   },
+  Swarm: {
+    title: 'Swarm',
+    body: 'Once ☿ and ♀ are unsealed, the hive can swarm from tending. The hive is refounded with a new arrangement of qliphoth, each a little harder than the last. Honey, Tide, placement, conquests, sign levels and sigil allowance reset. Planet levels, attunements, flow time, unsealed planets and royal jelly are kept: an unsealed planet’s sanctum waits as an ordinary qliphah. A swarm pays royal jelly.',
+  },
+  'Royal jelly': {
+    title: 'Royal jelly',
+    body: `Royal jelly is paid by each swarm and kept across all of them. It counts the cells the hive conquered, each sanctum as ${1 + TUNING.jelly.sanctum}, and grows gently with the honey the hive made: every tenfold of honey adds a tenth. It is rounded down. Honey held does not count, only honey made, so spending honey costs no jelly.`,
+  },
 };
 
 /** The words of any concept, a planet's variety-to-come entries included. */

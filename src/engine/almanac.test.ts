@@ -59,6 +59,13 @@ describe('almanac', () => {
     ]);
   });
 
+  it('lists a swarm with the jelly it paid, crediting no time to any habit', () => {
+    const s = played([session(DAY, 'h1', 25, 120), { kind: 'swarm', at: 2 * DAY, jelly: D(17), swarms: 1 }], 3 * DAY);
+    const a = almanac(s, zone(0));
+    expect(a.history[1]).toEqual({ at: 2 * DAY, day: 'd2', habit: null, credited: 0, honey: D(0), jelly: D(17) });
+    expect(a.habits[0]!.total).toBe(25 * 60);
+  });
+
   it('carries no intention until one is set', () => {
     expect(almanac(played([], 0), zone(0)).habits.map((h) => h.intention)).toEqual([null, null]);
   });

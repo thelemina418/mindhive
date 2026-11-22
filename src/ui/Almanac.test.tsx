@@ -46,6 +46,12 @@ const ui = (state: GameState) => {
 };
 
 describe('the Almanac', () => {
+  it('lists a swarm in the history with the jelly it paid', () => {
+    const s = played();
+    const html = ui({ ...s, history: [...s.history, { kind: 'swarm', at: 5 * DAY + 2 * HOUR, jelly: D(17), swarms: 1 }] }).html();
+    expect(html).toMatch(/<td>Swarm<\/td><td>—<\/td><td>\+17 jelly<\/td>/);
+  });
+
   it('shows each habit with its total credited time and its planet', () => {
     const html = ui(played()).html();
     expect(html).toContain('Writing · ☉ · 90 min in all');
