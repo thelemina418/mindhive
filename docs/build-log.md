@@ -1179,6 +1179,21 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 - **The pace players** still place only each planet's first variety (`moves.ts`), so no pinned hours moved. They cannot reach Albedo until swarm (#62) exists; a later ticket decides whether they place Thoth.
 - Seams tested: the engine API (`availableVarieties`, `planetAllowance`, `apply` place, `hiveRates` routes and paths, `grimoireEntries`), with Albedo states made by editing `swarms` onto a fixture; the App render (readouts, drag to place) and `inspect`.
 
+### #71 ☉ and ♀ second varieties: Helios and Ishtar
+
+**Built**:
+- **Helios** (☉, Sulphur, raw): a source like Sol whose qi shines in a straight line across any number of free cells to the first glyph, sigil or Heart, as one step. `stepsOn` (`reach.ts`) now walks each direction once to the end of its free run, so Thoth's one-cell jump and Helios's line share one rule.
+- **Ishtar** (♀, Mercury, Water): diverts into the target from up to `TUNING.ishtarReach` (2) cells away. `bordersTarget` became **`reachesTarget`**, reading each variety's `reach` (1 when absent). The router and the Inspector's conquest line share it.
+- `VARIETIES` gives ☉ `['Sol', 'Helios']` and ♀ `['Aphrodite', 'Ishtar']`, so `availableVarieties`, the drag source and disclosure pick them up unchanged. Inspector lines, and Grimoire entries `Helios` and `Ishtar` revealed when granted.
+
+**Improvised**:
+- **Names**: Helios is the Greek sun as Sol is the Roman; Ishtar is the Babylonian Venus. Like Thoth, each is the same power under another name. In the glossary.
+- **Helios's geometry**: "how far qi travels". The line is symmetric, like Thoth's jump, so path components stay well defined; a glyph at the far end can route back along it. It stops at the first cell that is not free, so it can't pass a qliphah, a glyph or the radius.
+- **Ishtar's geometry**: "what a glyph reaches". Reach is hex distance ≤ 2 in any direction, not a straight line, so she can sit behind the frontier, clear of the drain. She tints Water, ♀'s other native element, so the two ♀ varieties offer different tints for element-locked targets.
+- **ADR 0004**: neither adds a multiplier. Helios takes ☉'s ruler multiplier once per route like Sol (tested along its line); Ishtar's reach is a fixed distance.
+- **The pace players** still place only first varieties, so no pinned hours moved.
+- Seams tested: the engine API (`availableVarieties`, `apply` place, `hiveRates` routes, paths, diversion and `bySource`, `grimoireEntries`) on a fixture with every cell within radius 4 open and `swarms` edited to 1; `inspect` for both effect lines and Ishtar's `Diverting` line.
+
 ### #62 Swarm and royal jelly
 
 **Built**:
@@ -1199,3 +1214,34 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 - **The Keeps list** omits Queen row purchases until the Queen row ticket adds them to `SWARM`.
 - **The pace players** do not swarm yet (#63), so no pinned hours moved.
 - Seams tested: the engine API (`canSwarm`, `jellyGain`, `apply` swarm, `advance`/`advanceTo` for `hiveHoney`, `disclosure`, `goal`, `grimoireEntries`, `almanac`), the App render (button, confirmation, readout, Almanac row), the copy test, and the save store (v14 fresh, mid-flow owing, past ☿ and ♀; v15 after two swarms round-trips; stale tab).
+
+### #70 ☽'s second variety and its breather effect (Selene)
+
+**Built**:
+- **Selene**, ☽'s second variety (Salt, Water), available in Albedo from ☽ level 3 through `VARIETIES` and `availableVarieties`, sharing ☽'s allowance with Luna.
+- **In flow** she fixes 30% (`TUNING.salt`) from every route beside her as well as her own, once per route. `VarietyInfo.salts` marks her, and `flowAlong` (`routing.ts`) does the fixing. Luna and Selene share one `salt` step in `catalogue.ts`.
+- **In a breather** the glyphs on and beside her suffer no drain. She fixes nothing, as Salt never does in a breather. Tending produces nothing, as before.
+- Inspector line, drag-source readout, disclosure and a Grimoire entry (`Selene`, a fixed concept revealed when granted).
+
+**Improvised**:
+- **The name Selene**: Luna's Greek name, so ☽'s two varieties are one goddess under two names, as Hermes and Thoth are one god.
+- **Where she fixes from a route beside her**: the qi leaving the first occupied cell beside her, before its drain. On her own cell she fixes from the qi entering, as Luna does. A route that passes beside her and then through her is fixed once.
+- **The Heart is not beside anything**: only occupied route cells count, so a ring-1 Selene does not fix from every route.
+- **Her own cell is spared in a breather** as well as the cells beside her.
+- **The pace players** still place only each planet's first variety, so no pinned hours moved.
+- Seams tested: the engine API (`availableVarieties`, `apply` place, `hiveRates` in flow and breather, `advance` in tending, `grimoireEntries`), with Albedo states made by editing `swarms` onto a fixture; the App render (readouts) and `inspect`.
+
+### #67 Automated targeting
+
+**Built**:
+- **`nextAutoTarget(state)`** (`src/engine/conquest.ts`, exported from the engine): the targetable qliphah with the least resistance left that a bordering glyph would divert into in flow, ties by `cellsWithin` order, else null.
+- **`conquer`** sets it as the target when `arcRules(arcOf(state)).automatedTargeting`; `Albedo` now has `automatedTargeting: true`. The arc name is never checked.
+- **Glossary**: **Target** amended.
+
+**Improvised**:
+- **Applied in `conquer`, not in `advance`**: the same place catches a conquest in flow, a breather and an answered honesty report, so a held conquest picks only on Working and the pick is dropped with the diversion on Not working, with no extra code.
+- **"Would divert into"** is the router's flow diversion into the cell, were it the target, above zero, so locks, tints, drain and stranded glyphs are judged as diversion is. The candidate's resistance is compared first, so the router runs only for a cell that could win.
+- **Signature**: `nextAutoTarget(state)` rather than the spec's `(hive, state)`; the hive is the state's.
+- **The pace players** are unchanged and no pinned hours moved: they don't swarm yet (#63), so never reach Albedo. In Albedo the plain player's tending already keeps a target something diverts into, so it will rely on the engine's pick after a conquest; #63 decides whether its own choice in tending should call `nextAutoTarget` too.
+- Seams tested: the engine API (`advance` with `startFlow`, `apply` target/hide/endFlow/answerHonesty, `nextAutoTarget`), with Albedo made by editing `swarms` onto the first hive and resistances lowered on the fixture.
+

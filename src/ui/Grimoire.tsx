@@ -141,6 +141,18 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: '☿ Thoth',
     body: 'Thoth is the second ☿ variety, granted at ☿ level 3. It conducts in a straight line across one empty cell: a route may jump that cell, which counts as no distance, and a chain joined across it counts as one for paths. It passes qi on without loss and tints it Air. Thoth and Hermes share the ☿ allowance; choose which to place.',
   },
+  Selene: {
+    title: '☽ Selene',
+    body: `Selene is the second ☽ variety, granted at ☽ level 3. During flow she fixes ${Math.round(TUNING.salt * 100)}% of the qi on every route beside her into Tide, not only on the route through her, and tints the qi passing through her Water. She fixes from each route once. During a breather she fixes nothing, but the glyphs beside her, and she herself, are not drained. Selene and Luna share the ☽ allowance; choose which to place.`,
+  },
+  Helios: {
+    title: '☉ Helios',
+    body: `Helios is the second ☉ variety, granted at ☉ level 3. It is a source like Sol, emitting raw qi and multiplying it ×${TUNING.sulphur}, but its qi shines in a straight line across empty cells to the first glyph or sigil, or to the Heart, as one step. A qliphah stops the line. A chain joined along it counts as one for paths. Helios and Sol share the ☉ allowance; choose which to place.`,
+  },
+  Ishtar: {
+    title: '♀ Ishtar',
+    body: `Ishtar is the second ♀ variety, granted at ♀ level 3. She diverts into the target from up to ${TUNING.ishtarReach} cells away, where every other glyph must border it. Set back from the qliphoth, she escapes their drain and still feeds the conquest. She passes qi on without loss and tints it Water. Ishtar and Aphrodite share the ♀ allowance; choose which to place.`,
+  },
   Swarm: {
     title: 'Swarm',
     body: 'Once ☿ and ♀ are unsealed, the hive can swarm from tending. The hive is refounded with a new arrangement of qliphoth, each a little harder than the last. Honey, Tide, placement, conquests, sign levels and sigil allowance reset. Planet levels, attunements, flow time, unsealed planets and royal jelly are kept: an unsealed planet’s sanctum waits as an ordinary qliphah. A swarm pays royal jelly.',

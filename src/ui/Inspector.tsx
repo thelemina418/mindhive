@@ -3,7 +3,7 @@ import { ELEMENT_SYMBOL, percent } from './format';
 import { signReadout } from './ZodiacRow';
 import {
   absorbedShare,
-  bordersTarget,
+  reachesTarget,
   canTarget,
   elementBonus,
   rulerMultiplier,
@@ -30,10 +30,13 @@ import {
 /** Each variety's single effect sentence, its numbers taken from TUNING. */
 const EFFECT: Record<Variety, string> = {
   Sol: `Emits raw qi and multiplies passing qi ×${TUNING.sulphur}`,
+  Helios: 'Shines straight across empty cells to the next glyph or the Heart',
   Luna: `Fixes ${Math.round(TUNING.salt * 100)}% of passing qi into Tide`,
+  Selene: `Fixes ${Math.round(TUNING.salt * 100)}% of each route beside it into Tide; no drain beside it in a breather`,
   Hermes: 'Passes qi on without loss',
   Thoth: 'Conducts across one empty cell in a straight line',
   Aphrodite: 'Pulls adjacent sources’ qi through its route',
+  Ishtar: `Diverts into a target up to ${TUNING.ishtarReach} cells away`,
   Ares: `Qi it diverts counts ×${TUNING.ares} against resistance`,
 };
 
@@ -185,7 +188,7 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
 function conquestLine(cell: Hex, state: GameState, rates: HiveRates): string | null {
   const flow = rates.byCell[keyOf(cell)];
   if (!flow) return null;
-  const beside = bordersTarget(state.hive, cell);
+  const beside = reachesTarget(state.hive, cell);
   if (flow.drain <= 0 && !beside) return null;
   const drain = flow.drain > 0 ? [`Drain ${Math.round(flow.drain * 100)}%`] : [];
   const diverting = beside ? [`Diverting ${divertRate(flow.diverted)} qi/s`] : [];

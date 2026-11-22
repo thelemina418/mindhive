@@ -24,12 +24,11 @@ export interface ArcRules {
 
 /**
  * Each arc's fixed rules (progression-map.md). Albedo reaches ring 3, where
- * the ♂ and ♃ sanctums sit; it holds manual targeting until spec 06 gives it
- * automation.
+ * the ♂ and ♃ sanctums sit, and targets automatically (06-albedo.md).
  */
 const RULES: Readonly<Record<BuiltArc, Pick<ArcRules, 'radius' | 'automatedTargeting'>>> = {
   Nigredo: { radius: 2, automatedTargeting: false },
-  Albedo: { radius: 3, automatedTargeting: false },
+  Albedo: { radius: 3, automatedTargeting: true },
 };
 
 /** `arc`'s rules: its radius and targeting, and its tuned resistance table and lock elements. */

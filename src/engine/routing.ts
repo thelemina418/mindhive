@@ -8,7 +8,7 @@ import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, typ
 import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catalogue';
 import { activePaths, type ActivePath } from './paths';
 import { stepsOn } from './reach';
-import { bordersTarget } from './target';
+import { reachesTarget } from './target';
 import { elementBonus, rulerMultiplier } from './zodiac';
 import type { SignLevels } from './state';
 
@@ -49,9 +49,9 @@ export interface CellFlow {
   readonly through: Num;
   /** The sources whose qi passes through the cell, in route order, each once. */
   readonly sources: readonly Hex[];
-  /** The glyph's own contribution: the Tide/s it fixes (Luna in flow), else 0. */
+  /** The Tide/s fixed from the qi here in flow: by its own Luna or Selene, or a Selene beside it; else 0. */
   readonly fixed: Num;
-  /** The share of the qi leaving the cell that the qliphoth beside it drain; 0 for a Conduit or the Heart. */
+  /** The share of the qi leaving the cell that the qliphoth beside it drain; 0 for a Conduit or the Heart, and in a breather on or beside a Selene. */
   readonly drain: number;
   /** qi/s the glyph diverts into the target, after its drain; 0 unless it is a glyph bordering the target. */
   readonly diverted: Num;
@@ -66,6 +66,12 @@ function drainAt(hive: Hive, cell: Hex): number {
     (n) => ring(n) <= hive.maxRadius && hive.cells[keyOf(n)]?.kind === 'sealed',
   ).length;
   return Math.min(1, TUNING.conquest.drainPerQliphah * sealed);
+}
+
+/** Whether `cell` holds a glyph that fixes Tide from the routes beside it (Selene). */
+function salts(hive: Hive, cell: Hex): boolean {
+  const content = hive.contents[keyOf(cell)];
+  return content?.kind === 'glyph' && !!CATALOGUE[content.variety].salts;
 }
 
 /**
@@ -108,15 +114,17 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
 /**
  * Walks a route from source to Heart, each glyph applying its principle once,
  * then its tint, then its ruler multiplier (`ruler`, from sign levels) if it
- * is the first glyph of its planet on this walk (ADR 0004), then losing its
- * drain, then, beside a target that accepts its tint, diverting its share of
+ * is the first glyph of its planet on this walk (ADR 0004). In flow, each
+ * Selene beside an occupied cell then fixes Salt's share of the qi leaving it,
+ * once per walk (passing through her later, she fixes no more). Then the glyph
+ * loses its drain (none in a breather beside or on a Selene), then, beside a target that accepts its tint, diverting its share of
  * what is left. With Peh the diverted share ignores a share `ignore` of the
  * drain: of L qi/s leaving a glyph, s·L·(1 − d·(1 − ignore)) is diverted and
  * (1 − s)·L·(1 − d) flows on. A glyph with a `conquest` factor (Ares)
  * counts its diverted qi that many times against resistance; what flows on
  * is the same, so honey is too.
  * `passing` is told, for each occupied cell, the qi/s entering it, the Tide/s
- * its glyph fixes, its drain and the qi/s it diverts.
+ * fixed from the qi there, its drain and the qi/s it diverts.
  */
 function flowAlong(
   hive: Hive,
@@ -131,6 +139,8 @@ function flowAlong(
   const tints: (Element | null)[] = [];
   /** The planets whose multiplier this walk has already taken. */
   const ruled = new Set<Planet>();
+  /** The Selenes that have already fixed their share of this walk. */
+  const salted = new Set<CellKey>();
   for (const c of cells) {
     const content = hive.contents[keyOf(c)];
     const entering = qi.rate;
@@ -139,7 +149,9 @@ function flowAlong(
     let diverted = ZERO;
     if (content?.kind === 'glyph') {
       const info = CATALOGUE[content.variety];
-      qi = info.step(qi, fixing);
+      // A Selene the walk already passed beside has fixed its share; passing through, she fixes no more.
+      qi = info.step(qi, fixing && !salted.has(keyOf(c)));
+      if (info.salts) salted.add(keyOf(c));
       if (info.tint) qi = { ...qi, tint: info.tint };
       // Salt has already fixed its Tide from the qi entering Luna; only what leaves is multiplied.
       if (!ruled.has(info.planet)) {
@@ -147,12 +159,23 @@ function flowAlong(
         const multiplier = ruler(info.planet);
         if (multiplier !== 1) qi = { ...qi, rate: mul(qi.rate, multiplier) };
       }
-      drain = drainAt(hive, c);
+    }
+    // Each Selene beside the cell fixes Salt's share of the qi leaving it, once per walk, in flow only.
+    if (content && fixing) {
+      for (const n of neighbours(c)) {
+        if (salted.has(keyOf(n)) || !salts(hive, n)) continue;
+        salted.add(keyOf(n));
+        qi = { ...qi, rate: mul(qi.rate, 1 - TUNING.salt), fixed: add(qi.fixed, mul(qi.rate, TUNING.salt)) };
+      }
+    }
+    if (content?.kind === 'glyph') {
+      // In a breather a Selene spares herself and the glyphs beside her their drain.
+      drain = !fixing && [c, ...neighbours(c)].some((n) => salts(hive, n)) ? 0 : drainAt(hive, c);
       const leaving = qi.rate;
-      if (bordersTarget(hive, c) && accepts(hive, qi.tint)) {
+      if (reachesTarget(hive, c) && accepts(hive, qi.tint)) {
         const { share, ignore } = conquest;
         // Ares counts what it diverts ×TUNING.ares against resistance; the route loses only the qi itself.
-        diverted = mul(leaving, share * (1 - drain * (1 - ignore)) * (info.conquest ?? 1));
+        diverted = mul(leaving, share * (1 - drain * (1 - ignore)) * (CATALOGUE[content.variety].conquest ?? 1));
         qi = { ...qi, rate: mul(leaving, (1 - share) * (1 - drain)) };
       } else if (drain > 0) qi = { ...qi, rate: mul(leaving, 1 - drain) };
     }
