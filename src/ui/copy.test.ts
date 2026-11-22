@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { NIGREDO_GOALS, SIGNS } from '../engine/engine';
+import { GOALS, SIGNS } from '../engine/engine';
 
 // philosophy.md, Words rule 4: banned in UI copy, along with exclamation marks.
 const BANNED = [
@@ -100,7 +100,7 @@ describe('UI copy', () => {
   });
 
   it('in the Goal lines has no banned word and no exclamation mark', () => {
-    const goals = NIGREDO_GOALS.map((g) => g.text);
+    const goals = Object.values(GOALS).flatMap((list) => list.map((g) => g.text));
     expect(goals).toContain('Place Sol where its qi reaches the Heart');
     expect(offending(goals)).toEqual([]);
   });

@@ -1144,3 +1144,20 @@ FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
 FLAG: 4.2h with no new milestone (Zodiac outpaces production 5.8h → 10h 10.0h)
 FLAG: 6 sign levels bought in the tending at 2.5h
 ```
+
+## 06: Albedo
+
+### #61 Arc derived from state
+
+**Built**: a refactor with no change a player can see (ADR 0006).
+- **`arcOf(state)`** (`src/engine/arc.ts`) is `Nigredo` while `swarms` is 0 and `Albedo` from the first swarm. It reads only `swarms` and is never stored.
+- **`arcRules(arc)`** gives an arc's `radius`, `resistance` table, `lockElements` and `automatedTargeting`. Radius and targeting are fixed rules in `arc.ts`; the tuned values stay in `TUNING.resistance[arc]` and `TUNING.lockElements[arc]`, now full records over `BuiltArc` (`'Nigredo' | 'Albedo'`) instead of partial ones read with `!`.
+- **The generator** reads its radius, table and lock elements from `arcRules(arcOf({ swarms: swarmCount }))`. `NIGREDO_RADIUS` is gone.
+- **The Goal line** reads `GOALS[arcOf(state)]`, which replaces the exported `NIGREDO_GOALS`. Nigredo's `Swarm` item is done once `swarms ≥ 1`; `goal` now takes `swarms` with the hive and unsealed planets.
+- **Albedo holds Nigredo's values** for now: radius 2, the same table and lock elements, the same Goal list, and manual targeting. Later tickets of spec 06 replace them.
+
+**Improvised**:
+- **`BuiltArc`** names the arcs `arcOf` can return; spec 07 widens it, and the compiler then asks for every arc-keyed value.
+- **`automatedTargeting` is in `arcRules` with no reader yet.** The automated-targeting ticket reads it instead of checking the arc.
+- **The pace players' `GOAL_SANCTUMS`** (`src/pace/moves.ts`) stays ☿ then ♀. It is the players' reading of the Goal, not an engine value, and spec 06's player tickets extend it.
+- Seams tested: `arcOf` on `initialState` with `swarms` edited to 0, 1 and 4. Every existing test passes unchanged except `copy.test.ts`, which now reads all arcs' Goal texts from `GOALS`. The pace runner's output for seeds 1, 5 and 42, both players, is identical to `spec-60-albedo`'s.

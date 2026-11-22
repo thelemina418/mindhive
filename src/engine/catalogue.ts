@@ -84,16 +84,27 @@ export const TUNING = {
    * in each ring (rings[0] is ring 1), and each sanctum's as a multiple of
    * its ring's. Set so the plain pace player reaches the progression map's
    * hours; an unsealed planet's cell takes its ring's ordinary value.
+   * Albedo holds Nigredo's values until spec 06 derives its own.
    */
   resistance: {
     Nigredo: { rings: [1_000, 18_000], sanctums: { Mercury: 4 / 3, Venus: 1 } },
-  } as Readonly<Partial<Record<Arc, ResistanceTable>>>,
-  /** The elements a qliphah may be locked to in each arc: those the arc can make. */
-  lockElements: { Nigredo: ['Water', 'Air', 'Earth'] } as Readonly<Partial<Record<Arc, readonly Element[]>>>,
+    Albedo: { rings: [1_000, 18_000], sanctums: { Mercury: 4 / 3, Venus: 1 } },
+  } as Readonly<Record<BuiltArc, ResistanceTable>>,
+  /**
+   * The elements a qliphah may be locked to in each arc: those the arc can
+   * make. Albedo holds Nigredo's until spec 06 adds Fire.
+   */
+  lockElements: {
+    Nigredo: ['Water', 'Air', 'Earth'],
+    Albedo: ['Water', 'Air', 'Earth'],
+  } as Readonly<Record<BuiltArc, readonly Element[]>>,
 } as const;
 
 /** The four macro stages of the game. */
 export type Arc = 'Nigredo' | 'Albedo' | 'Citrinitas' | 'Rubedo';
+
+/** The arcs built so far: those `arcOf` can return, and every arc-keyed value covers. */
+export type BuiltArc = Extract<Arc, 'Nigredo' | 'Albedo'>;
 
 /**
  * One arc's resistance table (ADR 0005): an ordinary qliphah's resistance in

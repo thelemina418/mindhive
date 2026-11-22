@@ -172,6 +172,3 @@ export const OPENING_DIRECTION: Hex = DIRECTIONS[0]!;
  * A planet's allowance is this plus one per level (`planetAllowance`).
  */
 export const OPENING_ALLOWANCE: Readonly<Partial<Record<Planet, number>>> = { Sun: 1, Moon: 1 };
-
-/** Nigredo's max hive radius (progression-map.md). */
-export const NIGREDO_RADIUS = 2;
