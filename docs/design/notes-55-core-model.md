@@ -72,9 +72,9 @@ The ☿ sanctum sits on a ring-2 edge cell, which borders two ring-1 cells. The 
 
 | Player | What it does | Role |
 |---|---|---|
-| **Plain** (naive+ in the prototype) | Targets the sanctum the Goal names once it can be targeted, else the nearest qliphah toward it. Places a source on the free cell with the longest chain to the Heart, anything else nearest the Heart. Buys the cheapest sign. When nothing diverts into what it wants, moves the nearest Sol beside it. No other rearranging | Binding: the targets must hold for it |
+| **Plain** (naive+ in the prototype) | Targets the sanctum the Goal names once something diverts into it, else the nearest qliphah toward it; keeps a target only while something diverts into it. Places sources first, each on the free cell with the longest chain to the Heart, then anything else nearest the Heart. Buys the cheapest sign. When nothing diverts into what it wants, swaps one Sol with whatever sits beside it (a Luna with no qi behind it, say) or moves one onto a free cell there; if no such swap or move helps, passes it over, the Goal's sanctum included. No other rearranging, and no comparison of layouts | Binding: the targets must hold for it |
 | **Searching** (searcher+) | Tries every single swap and move for the layout that diverts most, but targets the Goal's sanctum first | Guard: the targets must not arrive early for it |
-| Strictly naive | The plain player without the Sol move | A floor, reported but not a target |
+| Strictly naive | The plain player without the Sol swap or move | A floor, reported but not a target |
 
 Two findings shaped these:
 
@@ -112,6 +112,6 @@ Seeds 1, 2, 3, 42, 4, 5 and 7 for the chosen model; seeds 1, 2, 3 and 42 for the
 
 ## Not settled here
 
-- **The zodiac crossover.** Spec 05's "one cycle no longer pays for a level by about 6h" was not re-measured under the chosen model.
+- **The zodiac crossover.** Spec 05's "one cycle no longer pays for a level by about 6h" no longer holds. Measured after the #55 review fixes, it is 26.7–29.2h for the plain player and 15.8–25.8h for the searching player, on seeds 1, 4, 5, 7 and 42: conquering ring 2 keeps production growing through the first hive. It is recorded, not tuned; `costGrowth` stays 1.6.
 - **Existing saves** keep their hive, with its old resistances and sanctum cells, until they swarm. Only the multiplier rule changes under them.
 - **Sanctum variety.** Four cells for ☿ and three for ♀ is little variation between hives. Albedo's generator may want more.

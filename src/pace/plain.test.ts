@@ -116,7 +116,7 @@ describe('the plain player’s targeting', () => {
     expect(target.tend(laidOut, 0).hive.target).toEqual(SE);
   });
 
-  it('when nothing diverts into the one it wants, moves the nearest Sol onto an open cell beside it', () => {
+  it('when nothing diverts into the one it wants, moves a Sol onto the free open cell beside it', () => {
     // ☿ borders the open, empty (-1,1); the Sol on B is moved there, beside the Heart.
     const laidOut = [
       { type: 'place' as const, variety: 'Luna' as const, cell: A, at: 0 },

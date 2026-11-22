@@ -11,5 +11,5 @@
 ## Acceptance
 
 - Leo is affordable within the first 25-minute session.
-- The pace runner shows that by about 6h one cycle no longer pays for a level of any open sign, which pushes the player toward conquest and planets. That is intended.
+- The pace runner records the hour at which one cycle no longer pays for a level of any open sign, which pushes the player toward conquest and planets. It was meant to come by about 6h; under ADR 0004 and ADR 0005 it comes at 26.7–29.2h for the plain player (15.8–25.8h for the searching player), because conquering ring 2 keeps production growing through the first hive. It is recorded, not tuned: `costGrowth` stays 1.6 (#55 review fixes).
 - After the first 2h the pace runner buys at most 5 levels in a tending, except the tending after a planet is unsealed.
