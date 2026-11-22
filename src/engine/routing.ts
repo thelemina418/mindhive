@@ -59,12 +59,15 @@ export interface CellFlow {
 
 /**
  * A glyph's drain: `drainPerQliphah` for each sealed cell within the arc's
- * radius bordering it, capped at 1. Unmapped cells do not count.
+ * radius bordering it, capped at 1. Unmapped cells do not count. With Kaph, a
+ * qliphah in the outer ring (the arc's radius) drains `1 − outer` less.
  */
-function drainAt(hive: Hive, cell: Hex): number {
-  const sealed = neighbours(cell).filter(
-    (n) => ring(n) <= hive.maxRadius && hive.cells[keyOf(n)]?.kind === 'sealed',
-  ).length;
+function drainAt(hive: Hive, cell: Hex, outer: number): number {
+  let sealed = 0;
+  for (const n of neighbours(cell)) {
+    if (ring(n) > hive.maxRadius || hive.cells[keyOf(n)]?.kind !== 'sealed') continue;
+    sealed += ring(n) === hive.maxRadius ? outer : 1;
+  }
   return Math.min(1, TUNING.conquest.drainPerQliphah * sealed);
 }
 
@@ -148,7 +151,7 @@ function flowAlong(
   emitted: Num,
   fixing: boolean,
   ruler: (planet: Planet) => number,
-  conquest: { share: number; ignore: number },
+  conquest: { share: number; ignore: number; outer: number },
   passing: (cell: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num) => void,
 ) {
   let qi: Qi = { rate: emitted, tint: null, fixed: ZERO };
@@ -194,7 +197,7 @@ function flowAlong(
     }
     if (content?.kind === 'glyph') {
       // In a breather a Selene spares herself and the glyphs beside her their drain.
-      drain = !fixing && [c, ...neighbours(c)].some((n) => salts(hive, n)) ? 0 : drainAt(hive, c);
+      drain = !fixing && [c, ...neighbours(c)].some((n) => salts(hive, n)) ? 0 : drainAt(hive, c, conquest.outer);
       const leaving = qi.rate;
       if (reachesTarget(hive, c) && accepts(hive, qi.tint)) {
         const { share, ignore } = conquest;
@@ -225,6 +228,8 @@ function compute(hive: Hive, zodiac: SignLevels, fixing: boolean): HiveRates {
   const conquest = {
     share: TUNING.conquest.divertShare + (TUNING.paths.Tzaddi / 100) * strengthOf('Tzaddi'),
     ignore: Math.min(1, TUNING.paths.Peh * strengthOf('Peh')),
+    // Kaph: the share of its drain an outer-ring qliphah keeps, never below none.
+    outer: Math.max(0, 1 - TUNING.paths.Kaph * strengthOf('Kaph')),
   };
   let honey = ZERO;
   let tide = ZERO;

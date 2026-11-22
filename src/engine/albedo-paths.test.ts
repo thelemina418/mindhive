@@ -131,3 +131,32 @@ describe('Yod (♃–☉): sources emit +10% per ring from the Heart, × strengt
     expect(near(ratio, 1.5 * (1 + 0.1 * (1 + 0.5 * Math.log(2))))).toBe(true);
   });
 });
+
+describe('Kaph (♃–♀): qliphoth in the outer ring drain 50% less, × strength', () => {
+  /** Ring 1, beside A and not B: Zeus or Ares here joins the component without touching B's drain. */
+  const NW_OF_A: Hex = { q: 1, r: -1 };
+  /** Ring 1, beside A and not B. */
+  const SW_OF_A: Hex = { q: 0, r: 1 };
+  /** B's drain with Sol on B, Aphrodite on A, and `more`. B borders two ring-2 and three ring-3 qliphoth. */
+  const drainOnB = (...more: [Hex, Variety][]) =>
+    hiveRates(layout({ glyphs: at([B, 'Sol'], [A, 'Aphrodite'], ...more), open: [SW_OF_A] })).byCell[keyOf(B)]!.drain;
+
+  it('without Kaph, B is drained 5% for each of its five sealed neighbours', () => {
+    expect(drainOnB([NW_OF_A, 'Ares'])).toBeCloseTo(0.25, 9);
+  });
+
+  it('with Kaph at strength 1, each ring-3 qliphah drains 2.5%: 10% + 7.5%', () => {
+    expect(drainOnB([NW_OF_A, 'Zeus'])).toBeCloseTo(0.175, 9);
+  });
+
+  it('scales with strength: two ♀ leave each ring-3 qliphah 5% × (1 − 0.5 × 1.3466)', () => {
+    expect(drainOnB([NW_OF_A, 'Zeus'], [SW_OF_A, 'Aphrodite'])).toBeCloseTo(0.1 + 0.15 * (1 - 0.5 * (1 + 0.5 * Math.log(2))), 9);
+  });
+
+  it('leaves the qliphoth inside the outer ring draining as before', () => {
+    // A is in ring 1: every qliphah beside it lies in ring 1 or 2.
+    const drainOnA = (v: Variety) =>
+      hiveRates(layout({ glyphs: at([B, 'Sol'], [A, 'Aphrodite'], [NW_OF_A, v]), open: [SW_OF_A] })).byCell[keyOf(A)]!.drain;
+    expect(drainOnA('Zeus')).toBeCloseTo(drainOnA('Ares'), 9);
+  });
+});
