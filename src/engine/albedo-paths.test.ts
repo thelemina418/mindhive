@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  advance,
   cellsWithin,
   hiveRates,
   initialState,
@@ -13,6 +14,7 @@ import {
 } from './engine';
 import { D, type Num } from './num';
 import { CATALOGUE, type Element } from './catalogue';
+import { startFlow } from './flow.test-helper';
 
 /** Ring 1, east of the Heart. */
 const A: Hex = { q: 1, r: 0 };
@@ -234,5 +236,46 @@ describe('Lamed (♂–☉): element-locked qliphoth take qi of another tint at 
     const unlocked = hiveRates(layout({ glyphs, target: LOCKED }));
     expect(fire.paths.map((p) => p.path)).toEqual(['Lamed']);
     expect(near(fire.diversion[keyOf(LOCKED)], unlocked.diversion[keyOf(LOCKED)]!.toNumber())).toBe(true);
+  });
+});
+
+describe('Mem (♂–☿): a conquest weakens each qliphah beside it by 10% of its resistance, × strength', () => {
+  /** A ring-1 qliphah bordering A, one qi short of conquered; beside it (2,-1), (2,-2), (1,-2) and (0,-1) are qliphoth. */
+  const TARGET: Hex = { q: 1, r: -1 };
+  const BESIDE = [{ q: 2, r: -1 }, { q: 2, r: -2 }, { q: 1, r: -2 }, { q: 0, r: -1 }].map(keyOf);
+  /** West of the Heart, a component apart from Sol on A: where the Mem glyphs go. */
+  const W: Hex = { q: -1, r: 0 };
+  const W2: Hex = { q: -2, r: 0 };
+  const W_SOUTH: Hex = { q: -2, r: 1 };
+  /**
+   * The absorbed qi once Sol on A has conquered TARGET, with `west` laid out
+   * apart. In Nigredo, so no target is picked after the conquest.
+   */
+  const afterConquest = (absorbed: Record<CellKey, Num>, ...west: [Hex, Variety][]) => {
+    const s = layout({ glyphs: at([A, 'Sol'], ...west), target: TARGET, absorbed: { [keyOf(TARGET)]: D(999), ...absorbed }, swarms: 0 });
+    const after = advance(startFlow(s, 0, 90), 60, 'flow');
+    expect(after.hive.conquered).toContain(keyOf(TARGET));
+    return Object.fromEntries(Object.entries(after.absorbed).map(([k, n]) => [k, n.toNumber()]));
+  };
+
+  it('without Mem, the qliphoth beside a conquest absorb nothing', () => {
+    expect(afterConquest({}, [W, 'Ares'], [W2, 'Luna'])).toEqual({});
+  });
+
+  it('with Mem at strength 1, each sealed cell beside the conquest counts 100 of its 1 000 absorbed', () => {
+    const absorbed = afterConquest({}, [W, 'Ares'], [W2, 'Hermes']);
+    expect(Object.keys(absorbed).sort()).toEqual([...BESIDE].sort());
+    for (const k of BESIDE) expect(absorbed[k]).toBeCloseTo(100, 9);
+  });
+
+  it('scales with strength: two ☿ make 100 × 1.3466', () => {
+    const absorbed = afterConquest({}, [W, 'Ares'], [W2, 'Hermes'], [W_SOUTH, 'Hermes']);
+    for (const k of BESIDE) expect(absorbed[k]).toBeCloseTo(100 * (1 + 0.5 * Math.log(2)), 9);
+  });
+
+  it('adds to what a qliphah has absorbed already, never past its resistance', () => {
+    const absorbed = afterConquest({ [BESIDE[0]!]: D(950), [BESIDE[1]!]: D(300) }, [W, 'Ares'], [W2, 'Hermes']);
+    expect(absorbed[BESIDE[0]!]).toBe(1000);
+    expect(absorbed[BESIDE[1]!]).toBeCloseTo(400, 9);
   });
 });
