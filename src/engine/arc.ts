@@ -4,6 +4,7 @@
  * facts that define it. Every value that differs by arc is looked up by it.
  */
 import { TUNING, type BuiltArc, type Element, type ResistanceTable } from './catalogue';
+import type { Planet } from './hive';
 
 /** The arc the game is in: Nigredo until the first swarm, Albedo after it. */
 export function arcOf(state: { readonly swarms: number }): BuiltArc {
@@ -34,4 +35,23 @@ const RULES: Readonly<Record<BuiltArc, Pick<ArcRules, 'radius' | 'automatedTarge
 /** `arc`'s rules: its radius and targeting, and its tuned resistance table and lock elements. */
 export function arcRules(arc: BuiltArc): ArcRules {
   return { ...RULES[arc], resistance: TUNING.resistance[arc], lockElements: TUNING.lockElements[arc] };
+}
+
+/**
+ * The lock elements an unsealed planet adds, for any arc: the tint its first
+ * variety makes, which no earlier glyph can (spec 06: Fire once ♂ is
+ * unsealed). ☿ and ♀ add none, since every arc's own list already holds Air
+ * and Earth.
+ */
+const UNSEALED_LOCKS: Readonly<Partial<Record<Planet, Element>>> = { Mars: 'Fire' };
+
+/**
+ * The elements a new hive's qliphoth may be locked to: `arc`'s own, then each
+ * one a planet in `unsealed` adds. Read when a hive is generated, so a lock
+ * never asks for a tint the player could not make when the hive was founded.
+ */
+export function lockElements(arc: BuiltArc, unsealed: readonly Planet[]): readonly Element[] {
+  const own = TUNING.lockElements[arc];
+  const added = unsealed.flatMap((p) => UNSEALED_LOCKS[p] ?? []);
+  return [...own, ...added.filter((e) => !own.includes(e))];
 }

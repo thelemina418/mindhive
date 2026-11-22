@@ -93,7 +93,8 @@ export const TUNING = {
   } as Readonly<Record<BuiltArc, ResistanceTable>>,
   /**
    * The elements a qliphah may be locked to in each arc: those the arc can
-   * make. Albedo holds Nigredo's until spec 06 adds Fire.
+   * make. Fire joins them in any hive generated once ♂ is unsealed
+   * (`lockElements` in arc.ts).
    */
   lockElements: {
     Nigredo: ['Water', 'Air', 'Earth'],

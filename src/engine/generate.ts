@@ -3,7 +3,7 @@
  * from a seed. Pure and deterministic: the only randomness is a small seeded
  * PRNG, so the same seed and swarm count always give the same hive.
  */
-import { arcOf, arcRules } from './arc';
+import { arcOf, arcRules, lockElements } from './arc';
 import { TUNING, type Element, type ResistanceTable } from './catalogue';
 import {
   cellsWithin,
@@ -98,12 +98,15 @@ const sealedCell = (table: ResistanceTable, r: number, sanctum: Planet | null, l
  * cell and ♀ on a corner, and in Albedo ♂ on a ring-3 edge cell, never on or
  * beside an opening cell and never beside each other; a planet in `unsealed` gets none, its cell an ordinary
  * qliphah (`sanctums` still records every planet's cell). From `lockFromRing` outward, round(n × lockShare) of each ring's
- * n ordinary qliphoth are element-locked to an element the arc can make.
+ * n ordinary qliphoth are element-locked to an element the arc can make,
+ * Fire among them once ♂ is in `unsealed` (`lockElements`).
  * Allowance is the opening ☉ 1 and ☽ 1.
  */
 export function generateHive(seed: number, swarmCount: number, unsealed: readonly Planet[] = []): Hive {
   const rand = prng(seed);
-  const { radius, resistance: table, lockElements: elements } = arcRules(arcOf({ swarms: swarmCount }));
+  const arc = arcOf({ swarms: swarmCount });
+  const { radius, resistance: table } = arcRules(arc);
+  const elements = lockElements(arc, unsealed);
   const d = OPENING_DIRECTION;
   const opening = [HEART, d, { q: 2 * d.q, r: 2 * d.r }];
   const openKeys = new Set(opening.map(keyOf));

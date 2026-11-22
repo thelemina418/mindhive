@@ -175,6 +175,19 @@ describe('generateHive', () => {
       }
     });
 
+    it('locks with Fire only once ♂ is unsealed, and then with all four elements', () => {
+      const locks = (unsealed: Planet[]) => new Set(SEEDS.flatMap((s) => sealed(generateHive(s, 1, unsealed)).map(([, x]) => x.lock)));
+      expect([...locks(['Mercury', 'Venus'])].sort()).toEqual(['Air', 'Earth', 'Water', null].sort());
+      expect([...locks(['Mercury', 'Venus', 'Mars'])].sort()).toEqual(['Air', 'Earth', 'Fire', 'Water', null].sort());
+    });
+
+    it('locks round(n/4) of ring 3’s ordinary qliphoth', () => {
+      for (const seed of SEEDS) {
+        const ordinary = sealed(generateHive(seed, 1)).filter(([c, s]) => ring(c) === 3 && s.sanctum === null);
+        expect(ordinary.filter(([, s]) => s.lock !== null)).toHaveLength(Math.round(ordinary.length / 4));
+      }
+    });
+
     it('reads ring 3 and ♂ from Albedo’s table, ×1.5 per swarm', () => {
       const near = (x: Num, y: number) => x.sub(D(y)).abs().lt(1e-6);
       const { rings, sanctums } = TUNING.resistance.Albedo;
