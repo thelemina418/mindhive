@@ -160,6 +160,15 @@ describe('the end of a breather', () => {
     expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(3912);
   });
 
+  it('gives the released Tide the Queen honey multiplier: Tide reaching the Heart is honey made there', () => {
+    // Honey multiplier 2: ×1.5 at the Heart, on the hive's honey and on the Tide alike.
+    const before: GameState = { ...afterFlow(apart()), tide: D(1800), queen: { multiplier: 2 } };
+    const s = advanceTo(take(before), T + 600_000);
+    // 600 s × 1.6 honey/s × 1.5 × 2 = 2880, plus 1800 Tide × 1.5 = 2700.
+    expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(5580);
+    expect(s.hiveHoney.sub(before.hiveHoney).toNumber()).toBeCloseTo(5580);
+  });
+
   it('releases Tide at ×1 without Samekh', () => {
     const before: GameState = { ...afterFlow(apart()), tide: D(1800) };
     const s = advanceTo(take(before), T + 600_000);

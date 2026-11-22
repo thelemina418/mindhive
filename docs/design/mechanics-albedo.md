@@ -80,7 +80,7 @@ Four permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 | Conduit | +L permanent Conduit allowance | 8 | ×2 | 3 | at once, and set at each swarm |
 | Starting kit | L ring-1 cells open as conquered | 5 | ×1.8 | 5 | at each swarm |
 
-- **The multiplier** applies in `honeyOf`, only to qi arriving at the Heart, beside the triplicity bonus (ADR 0001); Tide and diversion are untouched. `hiveRates` is cached per hive, zodiac object and Queen object, so a purchase misses and an unchanged state hits.
+- **The multiplier** applies in `honeyOf`, only to qi arriving at the Heart, beside the triplicity bonus (ADR 0001); the Tide rate and diversion are untouched. Tide released in a breather arrives at the Heart, so it takes the multiplier beside its Water bonus (`breathe`). `hiveRates` is cached per hive, zodiac object and Queen object, so a purchase misses and an unchanged state hits.
 - **Conduit**: buying a level adds one to this hive's Conduit allowance at once; each swarm sets the new hive's Conduit allowance to L. The ☿ sanctum's own grant is per hive and is not repeated in a hive where ☿ is already unsealed.
 - **Starting kit cells** are the first L ring-1 cells in `DIRECTIONS` order, skipping the opening cell A (and any sanctum cell), opened empty by the swarm. They are not entered in `hive.conquered`, so they count toward neither conquests nor jelly. The Goal's `Conquer the shell beside the Heart` counts any open ring-1 cell but A, so a kit cell satisfies it.
 - **Cap 5, not 6** (improvised): ring 1 has six cells, but the opening cell A is always open, so five kit cells open the whole ring.
