@@ -219,6 +219,8 @@ function compute(hive: Hive, zodiac: SignLevels, fixing: boolean): HiveRates {
   const strengthOf = (name: PathName) => paths.find((p) => p.path === name)?.strength ?? 0;
   // Ayin: Sol emission +50% × strength, hive-wide, for every source it boosts.
   const ayinBoost = 1 + TUNING.paths.Ayin * strengthOf('Ayin');
+  // Yod: every source emits +10% × strength for each ring it lies from the Heart, a layout factor.
+  const yod = TUNING.paths.Yod * strengthOf('Yod');
   // Tzaddi: diversion +10 points × strength. Peh: diverted qi ignores this share of the drain.
   const conquest = {
     share: TUNING.conquest.divertShare + (TUNING.paths.Tzaddi / 100) * strengthOf('Tzaddi'),
@@ -252,8 +254,8 @@ function compute(hive: Hive, zodiac: SignLevels, fixing: boolean): HiveRates {
     if (content.kind !== 'glyph') continue;
     const { emits: base, ayin } = CATALOGUE[content.variety];
     if (base === undefined) continue;
-    const emitted = ayin ? mul(base, ayinBoost) : base;
     const source = hexOf(k);
+    const emitted = mul(ayin ? mul(base, ayinBoost) : base, 1 + yod * ring(source));
     const cells = pulledRoute(hive, source) ?? route(hive, source);
     bySource[k] = ZERO;
     // A stranded source makes nothing (ADR-0001), unless Nun decays its qi into a route.

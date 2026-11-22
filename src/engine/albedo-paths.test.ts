@@ -25,6 +25,8 @@ const near = (a: Num | undefined, b: number): boolean => a !== undefined && Math
 interface Layout {
   /** The glyph on each cell; each cell named is opened. */
   readonly glyphs: Readonly<Record<CellKey, Variety>>;
+  /** Cells opened empty, so a layout drains as another that has a glyph there. */
+  readonly open?: readonly Hex[];
   /** The target, if any. */
   readonly target?: Hex;
   /** Each qliphah's lock, where it has one. */
@@ -42,14 +44,15 @@ const ALL: Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter'];
  * sanctum) but the Heart and the cells `glyphs` names, laid out by editing
  * only the hive, so every drain and diversion here is known from the layout.
  */
-function layout({ glyphs, target, locks = {}, absorbed = {}, swarms = 1 }: Layout): GameState {
+function layout({ glyphs, open = [], target, locks = {}, absorbed = {}, swarms = 1 }: Layout): GameState {
   const s = initialState();
+  const opened = new Set([...Object.keys(glyphs), ...open.map(keyOf)]);
   const cells: Record<CellKey, GameState['hive']['cells'][CellKey]> = {};
   for (const c of cellsWithin(3)) {
     const k = keyOf(c);
     cells[k] = k === keyOf({ q: 0, r: 0 })
       ? { kind: 'heart' }
-      : glyphs[k]
+      : opened.has(k)
         ? { kind: 'open' }
         : { kind: 'sealed', sanctum: null, resistance: D(1000), lock: locks[k] ?? null };
   }
@@ -101,3 +104,30 @@ describe('the five Albedo paths', () => {
   });
 });
 
+
+describe('Yod (♃–☉): sources emit +10% per ring from the Heart, × strength', () => {
+  /** Ring 2, beside A but not B. */
+  const NE_OF_A: Hex = { q: 2, r: -1 };
+  /** Honey/s with B and NE_OF_A open whether or not a glyph is on them, so every layout drains alike. */
+  const honey = (glyphs: Record<CellKey, Variety>) => hiveRates(layout({ glyphs, open: [B, NE_OF_A] })).honey;
+  /** Ring 3, east of B. */
+  const C: Hex = { q: 3, r: 0 };
+
+  it('a ring-1 Sol beside Zeus emits ×1.1, on top of Zeus’s ×1.5', () => {
+    // Sol on A routes alone to the Heart; Zeus on B borders A, so the route takes ×1.5 as well.
+    const ratio = honey(at([A, 'Sol'], [B, 'Zeus'])).div(honey(at([A, 'Sol'])));
+    expect(near(ratio, 1.65)).toBe(true);
+  });
+
+  it('a ring-2 Sol emits ×1.2 and a ring-3 Sol ×1.3, against Ares in Zeus’s place', () => {
+    // Ares passes qi unchanged and, with no target, Lamed changes nothing: only Zeus's ×1.5 and Yod differ.
+    expect(near(honey(at([B, 'Sol'], [A, 'Zeus'])).div(honey(at([B, 'Sol'], [A, 'Ares']))), 1.5 * 1.2)).toBe(true);
+    expect(near(honey(at([C, 'Sol'], [B, 'Ares'], [A, 'Zeus'])).div(honey(at([C, 'Sol'], [B, 'Ares'], [A, 'Ares']))), 1.5 * 1.3)).toBe(true);
+  });
+
+  it('scales with strength: two Zeuses make 1 + 0.1 × 1.3466 on a ring-1 Sol', () => {
+    // Both Zeuses border A; the route still takes ×1.5 once (ADR 0004).
+    const ratio = honey(at([A, 'Sol'], [B, 'Zeus'], [NE_OF_A, 'Zeus'])).div(honey(at([A, 'Sol'])));
+    expect(near(ratio, 1.5 * (1 + 0.1 * (1 + 0.5 * Math.log(2))))).toBe(true);
+  });
+});
