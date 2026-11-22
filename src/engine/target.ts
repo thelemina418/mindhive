@@ -7,7 +7,7 @@ import { CATALOGUE } from './catalogue';
 import type { GameState } from './state';
 
 /** Whether `cell` borders the hive: an open cell or the Heart lies beside it. */
-const bordersHive = (hive: Hive, cell: Hex): boolean =>
+export const bordersHive = (hive: Hive, cell: Hex): boolean =>
   neighbours(cell).some((n) => {
     const kind = hive.cells[keyOf(n)]?.kind;
     return ring(n) <= hive.maxRadius && (kind === 'open' || kind === 'heart');

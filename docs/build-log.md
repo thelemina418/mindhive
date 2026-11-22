@@ -1326,3 +1326,27 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 - **Tests that named an open sign without a cost** now use ♑ with ♄ unsealed; ♑ and ♒ keep no cost until spec 07.
 - **Zeus's honey tests compare against Aphrodite**, not Hermes, for a glyph on the route: Hermes beside a Sol activates Ayin. A future ♃–☉ path (Yod, #72) would put the same trap in a Zeus-beside-Sol layout.
 - Seams tested: the engine API (`generateHive` over 200 seeds, `apply` place/target/createHabit/buySign, `advance` to conquer, `hiveRates` honey and tints with zero and raised sign levels, `planetAllowance`, `signOpen`, `signCost`, `disclosure`, `grimoireEntries`), the Inspector's `inspect`, the copy test, and the pace registry.
+
+### #68 Albedo Goal line and the ♄ sanctum
+
+**Built**:
+- **Albedo's Goal list** (`GOALS.Albedo`): Place Sol, Conquer the shell, Reach/Unseal ♂, Reach/Unseal ♃, `Reach the ♄ sanctum`, `Swarm`. Unsealing is permanent, so ♂'s and ♃'s items stay done across hives.
+- **`sanctumReached(state, planet)`** (exported from the engine): unsealed, or the sanctum's sealed cell borders an open cell or the Heart. It replaced the Goal's targetable test, which agreed for every sanctum within the radius.
+- **The ♄ sanctum cell**: `SANCTUM_CELLS` gains ♄ after ♃ (ring 4, edge, two ring-3 neighbours), laid out only when ♂ and ♃ are both unsealed. The rest of ring 4 stays unmapped. `hive.sanctums.Saturn` records it.
+- **`isMapped(hive, cell)`**: the radius plus the ♄ cell. The map draws it as a sealed sanctum with ♄'s glyph; the Inspector reads `♄ sanctum · sealed` and has no `Target` button. `target` is refused, because `isTargetable` still requires the radius.
+- **Pace runner**: `♄ sanctum reached` milestone (`reach-saturn-sanctum`, target 50–60h). `GOAL_SANCTUMS` is ☿ ♀ ♂ ♃ ♄, so in Albedo the players' Goal-first step targets ♂'s sanctum, then ♃'s, when it can.
+
+**Improvised**:
+- **♄ on an edge cell**, continuing ☿ edge, ♀ corner, ♂ edge, ♃ corner. Never beside an opening cell or another sanctum.
+- **♄'s resistance** is a never-read placeholder: ring 3's value × `swarmFactor^swarms`. Spec 07 sets it.
+- **The ♄ reading** is recorded in ADR 0006 and `mechanics-albedo.md`: one mapped, reachable, untargetable cell beyond the radius, shown only in hives founded after ♂ and ♃ are unsealed.
+- **A hive with ♂ and ♃ unsealed but no ♄ cell** (the hive in which ♃ was unsealed) shows `Reach the ♄ sanctum` until it swarms. Taken literally from the list; the next hive maps the cell.
+- **Draw order**: ♄ is drawn after ♃ and before the locks, so hives with ♂ and ♃ unsealed lay out their locks differently. No other hive changes.
+
+**Pace report** (60h): `♄ sanctum reached` is not reached by either player on any seed, since neither reaches ♂ (#73). Aiming the Goal-first step at ♂ changes no recorded run: plain and searching on seeds 1, 4, 5, 7 and 42 report exactly as in #63's table. Of the other seeds checked, only plain seed 9 moves (swarms 2–10 come 0.8–0.9h earlier, swarm 2 at 18.3h instead of 19.2h).
+
+**Pinned hours**: unchanged. The First swarm, First conquest, ☿, ♀ and zodiac crossover pins all pass as before.
+
+**For later tickets**:
+- `#73`: once a run unseals ♂ and ♃, the next hive maps ♄'s cell. `♄ sanctum reached` is then measurable, and the players' Goal-first step will try ♂, then ♃, then steer toward ♄ (which it cannot target). Re-pin if the Goal-first step to ♂ moves a pinned run.
+- Seams tested: `generateHive` over 200 seeds (no ♄ before ♂ and ♃, ♄ on ring 4 bordering ring 3 after, the rest of ring 4 unmapped, the other sanctums kept), `apply`/`canTarget` refusing ♄, `goal` through the Albedo list, `GOALS.Albedo`, the Inspector's `inspect` and the App render (♄ drawn, no Target), the save round-trip, the pace registry milestone and the plain player's ♂ Goal-first targeting.

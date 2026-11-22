@@ -23,7 +23,7 @@ export type { ActivePath } from './paths';
 export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAllowance } from './placement';
 export { reachesTarget, canTarget, targetUnlocked } from './target';
 export { arcOf, arcRules, type ArcRules } from './arc';
-export { goal, GOALS } from './goal';
+export { goal, GOALS, sanctumReached } from './goal';
 export { canSwarm, jellyGain, SWARM, type SwarmItem } from './swarm';
 export { disclosure, type Disclosed } from './disclosure';
 export { absorbedShare, nextAutoTarget } from './conquest';

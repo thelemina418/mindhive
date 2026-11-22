@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYERS } from './registry';
 import { runPace, type TendingMove } from './run';
-import { apply, hexOf, initialState, keyOf, neighbours, type GameState, type Hex, type Planet } from '../engine/engine';
+import { apply, generateHive, hexOf, initialState, keyOf, neighbours, ring, type GameState, type Hex, type Planet } from '../engine/engine';
 import { D } from '../engine/num';
 
 const move = (id: string) => PLAYERS.plain.find((s) => s.id === id)!;
@@ -153,6 +153,22 @@ describe('the plain player’s targeting', () => {
     const idle = apply(laidOut, { type: 'target', cell: { q: -1, r: 0 }, at: 0 });
     expect(idle.hive.target).toEqual({ q: -1, r: 0 });
     expect(target.tend(idle, 0).hive.target).toEqual(SE);
+  });
+
+  it('in Albedo, targets the ♂ sanctum the Goal names once it can be targeted', () => {
+    // A hive with ☿ and ♀ unsealed; a ring-2 cell beside ♂ and a ring-1 cell inside it opened, Sol on the ring-2 one and Luna carrying its qi to the Heart.
+    const s0 = initialState();
+    const unsealed: Planet[] = ['Mercury', 'Venus'];
+    const hive = generateHive(s0.seed, 1, unsealed);
+    const mars = hexOf(hive.sanctums.Mars!);
+    const two = neighbours(mars).find((n) => ring(n) === 2)!;
+    const one = neighbours(two).find((n) => ring(n) === 1)!;
+    const opened = { ...hive, cells: { ...hive.cells, [keyOf(two)]: { kind: 'open' as const }, [keyOf(one)]: { kind: 'open' as const } } };
+    const solBeside = [
+      { type: 'place' as const, variety: 'Sol' as const, cell: two, at: 0 },
+      { type: 'place' as const, variety: 'Luna' as const, cell: one, at: 0 },
+    ].reduce(apply, { ...s0, swarms: 1, unsealed, hive: opened });
+    expect(target.tend(solBeside, 0).hive.target).toEqual(mars);
   });
 
   it('targets nothing when nothing diverts into any qliphah', () => {
