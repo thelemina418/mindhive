@@ -1,7 +1,8 @@
 /**
  * The shape check a loaded save must pass: the state
- * against a fresh `initialState()`, and the hive's cells on their own, since
- * which cell holds which state depends on the seed and on play.
+ * against a fresh `initialState()`, and the hive's cells and the sign levels
+ * on their own, since which cell holds which state depends on the seed and on
+ * play, and a fresh game has no levels to compare against.
  */
 import { initialState, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
@@ -42,13 +43,17 @@ function cellsFit(cells: unknown): boolean {
   );
 }
 
+/** Whether `zodiac` is a record of sign levels, each a non-negative whole number. */
+const levelsFit = (zodiac: unknown): boolean =>
+  isPlain(zodiac) && Object.values(zodiac).every((l) => typeof l === 'number' && Number.isInteger(l) && l >= 0);
+
 /** The shape a saved state must have, the hive's cells checked by `cellsFit` instead. */
 const template = (): unknown => {
   const fresh = initialState();
   return { ...fresh, hive: { ...fresh.hive, cells: {} } };
 };
 
-/** Whether a decoded `state` has a game state's shape: `fits` the template, and its hive's cells `cellsFit`. */
+/** Whether a decoded `state` has a game state's shape: `fits` the template, its hive's cells `cellsFit` and its sign levels `levelsFit`. */
 export function isGameState(state: unknown): state is GameState {
-  return fits(state, template()) && cellsFit((state as GameState).hive.cells);
+  return fits(state, template()) && cellsFit((state as GameState).hive.cells) && levelsFit((state as GameState).zodiac);
 }

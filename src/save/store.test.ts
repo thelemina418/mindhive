@@ -555,6 +555,45 @@ describe('save store', () => {
     });
   });
 
+  describe('a version-13 save', () => {
+    /** `state` exported, then put back as version 13 wrote it: no sign levels. */
+    const v13 = (state: GameState) => {
+      const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(state));
+      delete blob.state.zodiac;
+      return JSON.stringify({ ...blob, version: 13 });
+    };
+
+    it('fresh, loads with every sign at level 0', () => {
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v13(initialState()) })).load()!;
+      expect(loaded).toEqual(initialState());
+      expect(loaded.zodiac).toEqual({});
+    });
+
+    it('caught mid-flow with an honesty report owed, loads with its trust accounting kept and no sign levels', () => {
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v13(owingReport) })).load()!;
+      expect(loaded).toEqual(owingReport);
+      expect(loaded.zodiac).toEqual({});
+    });
+  });
+
+  it('round-trips sign levels exactly', () => {
+    const levelled: GameState = { ...played, zodiac: { Leo: 7, Cancer: 3, Gemini: 0 } };
+    const storage = fakeStorage();
+    createSaveStore(storage).save(levelled);
+    expect(createSaveStore(storage).load()).toEqual(levelled);
+  });
+
+  describe('rejects a save whose sign levels are', () => {
+    const bad: Record<string, unknown> = { negative: { Leo: -1 }, fractional: { Leo: 1.5 }, 'not numbers': { Leo: '3' }, 'not a record': [3] };
+    for (const [name, zodiac] of Object.entries(bad)) {
+      it(name, () => {
+        const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(played));
+        blob.state.zodiac = zodiac;
+        expect(createSaveStore(fakeStorage({ [KEY]: JSON.stringify(blob) })).load()).toBeNull();
+      });
+    }
+  });
+
   it('round-trips the Grimoire, its seen entries included', () => {
     const read: GameState = { ...played, grimoire: { appeared: ['Heart', 'Qliphoth', 'Sun', 'Sun 3'], seen: ['Sun', 'Heart'] } };
     const storage = fakeStorage();
@@ -581,7 +620,7 @@ describe('save store', () => {
     store.save(played);
     store.save(played);
     const blob = JSON.parse(storage.data.get(KEY)!);
-    expect(blob).toMatchObject({ version: 13, revision: 2, savedAt: 42 });
+    expect(blob).toMatchObject({ version: 14, revision: 2, savedAt: 42 });
     expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
   });
 

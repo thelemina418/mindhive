@@ -22,7 +22,7 @@ export interface SaveBlob {
 }
 
 export const SAVE_KEY = 'mindhive.save';
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
 
 const NUM_TAG = '$num';
 
@@ -205,6 +205,12 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
         report: isPlain(report) && report.kind === 'session' ? { ...report, conquest: null } : report,
       },
     };
+  },
+  // v14: the state carries the zodiac's sign levels (spec 05). No v13 sign
+  // had been bought, so every sign starts at level 0.
+  13: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 14 };
+    return { ...blob, version: 14, state: { ...blob.state, zodiac: {} } };
   },
 };
 
