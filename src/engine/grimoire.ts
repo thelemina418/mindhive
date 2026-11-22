@@ -38,10 +38,12 @@ export type Concept =
   | 'Royal jelly'
   | 'Mars'
   | 'Ares'
+  | 'Jupiter'
+  | 'Zeus'
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Mars', 'Ares'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Mars', 'Ares', 'Jupiter', 'Zeus'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
@@ -132,6 +134,10 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   Mars: (s) => s.hive.sanctums.Mars !== undefined,
   // ♂'s variety, once its sanctum is conquered.
   Ares: (s) => s.unsealed.includes('Mars'),
+  // The ♃ sanctum on the map: every Albedo hive lays one out in ring 3.
+  Jupiter: (s) => s.hive.sanctums.Jupiter !== undefined,
+  // ♃'s variety, once its sanctum is conquered.
+  Zeus: (s) => s.unsealed.includes('Jupiter'),
 };
 
 /** The variety-to-come entries each planet's credited time has reached. */
