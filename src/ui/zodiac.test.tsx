@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest';
+import { signal } from '@preact/signals';
+import { App } from './App';
+import { findAll } from './vnode.test-helper';
+import { cssRules } from './css.test-helper';
+import { D } from '../engine/num';
+import { initialState, NONE_AWAY, reveal, type Action, type GameState } from '../engine/engine';
+import { startFlow } from '../engine/flow.test-helper';
+import { conquerSanctum } from '../engine/sanctum.test-helper';
+
+/** `state` holding `honey`, its reveals applied, as play would have them. */
+const holding = (honey: number, state: GameState = initialState()): GameState => reveal({ ...state, honey: D(honey) });
+
+/** One render of the App, its dispatches collected; the zodiac row's buttons in order. */
+const ui = (state: GameState) => {
+  const sent: Action[] = [];
+  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) });
+  const rows = findAll(tree, (n) => n.props['aria-label'] === 'Zodiac');
+  const signs = findAll(rows, (n) => n.type === 'button');
+  const sign = (name: string) => signs.find((b) => b.props['data-sign'] === name)!;
+  const click = (name: string) => (sign(name).props.onClick as (e: { shiftKey: boolean }) => void)({ shiftKey: false });
+  return { sent, rows, signs, sign, click };
+};
+
+const SYMBOLS = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
+
+describe('the zodiac row', () => {
+  it('is absent on a fresh game', () => {
+    expect(ui(initialState()).rows).toHaveLength(0);
+  });
+
+  it('shows twelve buttons in zodiac order once disclosed', () => {
+    const { rows, signs } = ui(holding(50));
+    expect(rows).toHaveLength(1);
+    expect(signs.map((b) => String(b.props.children).slice(0, 1))).toEqual(SYMBOLS);
+  });
+
+  it('stays once the honey is spent below every cost', () => {
+    const spent = { ...holding(50), honey: D(0) };
+    expect(ui(spent).signs).toHaveLength(12);
+  });
+
+  it('reads an open sign as its name, level and next cost: ♌ Leo · 3 · 205', () => {
+    const { sign } = ui(holding(300, { ...initialState(), zodiac: { Leo: 3 } }));
+    expect(sign('Leo').props.children).toBe('♌ Leo · 3 · 205');
+    expect(sign('Cancer').props.children).toBe('♋ Cancer · 0 · 80');
+  });
+
+  it('draws an open sign it cannot afford as unavailable, and an affordable one not', () => {
+    const { sign } = ui(holding(60));
+    expect(sign('Leo').props['aria-disabled']).toBeUndefined();
+    expect(sign('Cancer').props['aria-disabled']).toBe(true);
+  });
+
+  it('shows a sealed sign as its symbol only, labelled with its name', () => {
+    const { sign } = ui(holding(50));
+    expect(sign('Scorpio').props.children).toBe('♏');
+    expect(sign('Scorpio').props['aria-label']).toBe('Scorpio');
+    expect(sign('Gemini').props.children).toBe('♊');
+  });
+
+  it('opens ♊ and ♍ once ☿ is unsealed, and ♉ and ♎ once ♀ is', () => {
+    const mercury = ui(holding(50, conquerSanctum('Mercury')));
+    expect(mercury.sign('Gemini').props.children).toBe('♊ Gemini · 0 · 2\u2009000');
+    expect(mercury.sign('Virgo').props.children).toBe('♍ Virgo · 0 · 3 500');
+    expect(mercury.sign('Taurus').props.children).toBe('♉');
+    const venus = ui(holding(50, conquerSanctum('Venus')));
+    expect(venus.sign('Taurus').props.children).toBe('♉ Taurus · 0 · 6 000');
+    expect(venus.sign('Libra').props.children).toBe('♎ Libra · 0 · 9 000');
+  });
+
+  it('buys a level of an open, affordable sign on a click, sending buySign stamped with the time', () => {
+    const u = ui(holding(50));
+    u.click('Leo');
+    expect(u.sent).toEqual([{ type: 'buySign', sign: 'Leo', max: false, at: 1234 }]);
+  });
+
+  it('sends nothing for a click on a sealed or unaffordable sign', () => {
+    const u = ui(holding(60));
+    u.click('Scorpio');
+    u.click('Cancer');
+    expect(u.sent).toEqual([]);
+  });
+
+  it('sends nothing while an honesty report is owed', () => {
+    const u = ui(holding(60, { ...initialState(), honesty: { ...NONE_AWAY, awaySeconds: 60 } }));
+    u.click('Leo');
+    expect(u.sent).toEqual([]);
+  });
+
+  it('is not shown outside tending, so nothing can be bought there', () => {
+    expect(ui(startFlow(holding(500), 0)).rows).toHaveLength(0);
+  });
+
+  it('uses gold and ground only, never an element hue, and dims a sealed sign', () => {
+    const rules = cssRules().filter((r) => /\.zodiac\b/.test(r.sel));
+    expect(rules.length).toBeGreaterThan(0);
+    for (const { sel, body } of rules) {
+      const colours = [...body.matchAll(/(?:fill|stroke|color|background|border-color)\s*:\s*([^;]+)/g)].map((m) => m[1]!.trim());
+      for (const c of colours) expect(c, sel).toMatch(/^(var\(--(gold|ground)\)|none|transparent|inherit)$/);
+      expect(body, sel).not.toMatch(/var\(--(fire|water|air|earth|spirit|qi)\)/);
+    }
+    const dim = rules.find((r) => r.sel === '.zodiac button.sealed')?.body.match(/opacity\s*:\s*([\d.]+)/)?.[1];
+    expect(Number(dim)).toBeLessThan(1);
+  });
+});

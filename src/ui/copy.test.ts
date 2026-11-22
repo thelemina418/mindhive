@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { NIGREDO_GOALS } from '../engine/engine';
+import { NIGREDO_GOALS, SIGNS } from '../engine/engine';
 
 // philosophy.md, Words rule 4: banned in UI copy, along with exclamation marks.
 const BANNED = [
@@ -103,6 +103,19 @@ describe('UI copy', () => {
     const goals = NIGREDO_GOALS.map((g) => g.text);
     expect(goals).toContain('Place Sol where its qi reaches the Heart');
     expect(offending(goals)).toEqual([]);
+  });
+
+  it('in the zodiac row’s sign names has no banned word and no exclamation mark', () => {
+    const names = SIGNS.map((s) => s.name);
+    expect(names).toEqual(
+      expect.arrayContaining(['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']),
+    );
+    expect(offending(names)).toEqual([]);
+  });
+
+  it('includes the Zodiac row', () => {
+    const all = copyIn(readFileSync(join(UI, 'ZodiacRow.tsx'), 'utf8'));
+    expect(all).toEqual(expect.arrayContaining(['Zodiac', '·']));
   });
 
   for (const file of components) {

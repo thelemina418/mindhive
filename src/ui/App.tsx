@@ -6,6 +6,7 @@ import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector } from './Inspector';
 import { LevelBar } from './LevelBar';
 import { PlanetPanel } from './PlanetPanel';
+import { ZodiacRow } from './ZodiacRow';
 import { ConquestBar } from './ConquestBar';
 import { BeginFlowDialog, openDraft, type BeginDraft } from './BeginFlowDialog';
 import { BreatherSummary, SessionSummary } from './SessionSummary';
@@ -247,6 +248,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           onReturn={onReturn}
         />
       )}
+      {tending && shows.has('zodiac') && <ZodiacRow state={s} dispatch={dispatch} now={now} />}
       {tending && shows.has('planets') && <PlanetPanel state={s} />}
       {s.honesty ? (
         <p class="honesty">

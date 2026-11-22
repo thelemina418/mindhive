@@ -486,3 +486,19 @@ FLAG: 9.2h with no new milestone (☉ level 3 5.8h → end of run 15.0h)
 - **Saves are version 13.** A v12 hive is generated again from `FIRST_SEED` and its `contents` are carried over. The v2→v3 migration also writes that hive now that `openingHive` is gone. Which cell holds which state depends on the seed and on play, so the shape check no longer compares `hive.cells` against the template. A separate check requires each cell to be a known kind, and a sealed cell to have a `Num` resistance.
 - **The host picks a new game's seed** with `freshSeed()` (`Math.random` × 2³²). The pace runner takes `--seed N` and uses `FIRST_SEED` by default.
 - Seams tested: `generateHive` directly over 200 seeds, `initialState(seed)`, the Grimoire via `reveal`/`apply`, the save store, `inspect`, the `App` render with the stylesheets, `parseSeed`, `runPace` and `freshSeed`.
+
+## 05: Zodiac
+
+### #48 Zodiac row
+
+**Built**: the zodiac row, end to end, with no effect on rates yet. **Sign**, **Ruler** and **Triplicity** are in `GLOSSARY.md`. `src/engine/zodiac.ts` holds the catalogue (`SIGNS`, in zodiac order, each with symbol, name, ruler and triplicity element) and the queries `signOpen`, `signCost`, `signAffordable` and `anySignAffordable`, and `buySign`. `GameState.zodiac` holds sign levels (absent is 0). The action is `buySign { sign, max, at }`. `TUNING.zodiac` has the spec's shape (`costGrowth`, `rulerMultiplier`, `triplicityBonus`, `baseCost`). `src/ui/ZodiacRow.tsx` is the row. Saves are version 14.
+
+**Improvised**:
+- **The old per-element constant is `TUNING.tintHoney`** (all 0), still read by the router and the breather, so that `TUNING.zodiac` can take the spec's shape now. The triplicity-bonus ticket (#50) removes it.
+- **`max: true` is a no-op for now.** The max-buy ticket (#51) gives it `maxBuy`. The row sends `max: false` on every click, shift or not.
+- **The row shows a cost rounded up to whole honey** (`fmt(cost.ceil())`), so `50 × 1.6³ = 204.8` reads `205` as the spec's readout does, and a cost is never shown below what it takes. `fmt` floors, which would read `204`. `signCost` and the purchase stay exact: buying spends `204.8`.
+- **Disclosure goes through the Grimoire.** The `Zodiac` concept appears the first time any open sign is affordable, and `disclosure` gains `zodiac` once the concept has appeared. Appeared only grows, so the row stays after honey is spent (and, later, after a swarm). A fresh game still shows the seven things. Saves from before v11 recompute the appeared set on load, so an old save holding 50 honey now also gains `Zodiac`. Their tests expect it.
+- **The row is shown only in tending**, between the allowance and the planet panel. It sends nothing while an honesty report is owed, as `buySign` refuses then too. An unaffordable open sign is `aria-disabled` (dimmed, still a button, so the Sign Inspector ticket can select it). A sealed sign is its symbol alone, dim and unruled, with its name as `aria-label`. An open sign with no cost yet (none in Nigredo) would read its name and level only.
+- **The shape check** requires `zodiac` to be a record of non-negative whole numbers (`levelsFit` in `src/save/shape.ts`). A v13 save gets `zodiac: {}`.
+- **The Zodiac Grimoire entry** (77 words) describes the ruler multiplier, the triplicity bonus and raw qi counting as Fire, which #49 and #50 build. The Tint entry is left for #50.
+- Seams tested: the engine API (`signOpen` via conquering each sanctum, `signCost`, `buySign` via `apply` and its refusals as the same state, `disclosure` and the Grimoire via `reveal`, `advance` and `apply`), the save store (v13 migration fresh and with honesty owed, v14 round-trip, rejected levels), the `App` render and its dispatches, the stylesheet (gold and ground only, sealed dim), the Grimoire entry and the copy collector.
