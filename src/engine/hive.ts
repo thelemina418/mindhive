@@ -178,16 +178,6 @@ export interface Hive {
 }
 
 /**
- * Whether `cell` is mapped: within the arc's radius, or the ♄ sanctum, the one
- * cell spec 06 maps beyond Albedo's radius (reachable, never targetable).
- */
-export function isMapped(hive: Hive, cell: Hex): boolean {
-  if (ring(cell) <= hive.maxRadius) return true;
-  const at = hive.cells[keyOf(cell)];
-  return at?.kind === 'sealed' && at.sanctum === 'Saturn';
-}
-
-/**
  * The direction of the opening hive's open cells from the Heart: A is one step
  * along it, B two. A constant, so the opening hive is the same every time.
  */
