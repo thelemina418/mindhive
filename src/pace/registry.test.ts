@@ -291,3 +291,39 @@ describe('the First swarm milestone', () => {
     }, 60_000);
   }
 });
+
+describe('the Albedo arc over 60h (#73)', () => {
+  // docs/build-log.md (#73): the scan found no Albedo table, rising outward
+  // and across hives, under which either player unseals ♂ within 60h, so
+  // the provisional table stands and these are pinned as not reached.
+  const ARC = ['first-swarm', 'unseal-mars', 'unseal-jupiter', 'reach-saturn-sanctum'] as const;
+  /** Credited minutes of each Albedo milestone, null when not reached in 60h. */
+  const recorded = {
+    plain: { 1: [650, null, null, null], 4: [600, null, null, null], 5: [600, null, null, null], 7: [1000, null, null, null], 42: [600, null, null, null] },
+    searching: { 1: [1050, null, null, null], 4: [1000, null, null, null], 5: [1050, null, null, null], 7: [1000, null, null, null], 42: [1050, null, null, null] },
+  } as const;
+  const runs = new Map<string, ReturnType<typeof runPace>>();
+  const run = (player: 'plain' | 'searching', seed: number) => {
+    const key = `${player} ${seed}`;
+    if (!runs.has(key)) runs.set(key, runPace({ hours: 60, milestones: MILESTONES, player: PLAYERS[player], seed }));
+    return runs.get(key)!;
+  };
+  const at = (report: ReturnType<typeof runPace>, id: string) => report.reached.find((m) => m.id === id)?.hours ?? null;
+
+  for (const player of ['plain', 'searching'] as const) {
+    it.each([1, 4, 5, 7, 42] as const)(`pins the ${player} player’s First swarm, ♂, ♃ and ♄ sanctum hours on seed %i`, (seed) => {
+      const minutes = recorded[player][seed].map((m) => (m === null ? null : m / 60));
+      expect(ARC.map((id) => at(run(player, seed), id))).toEqual(minutes);
+    }, 60_000);
+  }
+
+  it.each([1, 4, 5, 7, 42] as const)('the searching player unseals ♂ no more than one hive before the plain player on seed %i', (seed) => {
+    /** The swarm count of the hive ♂ was unsealed in, Infinity when never. */
+    const hive = (report: ReturnType<typeof runPace>) => {
+      const hours = at(report, 'unseal-mars');
+      if (hours === null) return Infinity;
+      return report.tendings.find((t) => t.hours >= hours - 1e-9)?.swarms ?? Infinity;
+    };
+    expect(hive(run('searching', seed))).toBeGreaterThanOrEqual(hive(run('plain', seed)) - 1);
+  }, 60_000);
+});
