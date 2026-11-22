@@ -1266,3 +1266,22 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 - **Tests that named ♈ as a sign without a cost** now use ♐; #66 must move them again (to ♑/♒) when ♃'s signs get costs.
 - **The pace players** don't swarm yet (#63), so no pinned hours moved; `♂ unsealed` is reported unreached.
 - Seams tested: the engine API (`generateHive` over 200 seeds, `apply` place/target/createHabit/buySign, `advance` to conquer, `hiveRates` diversion, honey and forgone, `planetAllowance`, `signOpen`, `signCost`, `disclosure`, `grimoireEntries`), the Inspector's `inspect`, the copy test, and the pace registry.
+
+### #66 ♃ (Zeus)
+
+**Built**:
+- **♃ sanctum**: `SANCTUM_CELLS` places ♃ after ♂, on a ring-3 corner cell bordering one ring-2 cell, never beside an opening cell or another sanctum; ♃'s multiple in `TUNING.resistance.Albedo` is 1.
+- **Zeus** (♃, Sulphur, Air): `VarietyInfo.amplifies` (`TUNING.zeus`, 1.5). The router multiplies a walk's qi once, at the first glyph that is a Zeus or borders one. `VARIETIES.Jupiter` is `['Zeus']`, so unsealing ♃ grants allowance, attunement and ♐ ♓ through the existing rules.
+- **♐ ♓ base costs**: 120 000 and 180 000.
+- **UI**: Inspector line for Zeus; Grimoire entries `Jupiter` (♃ sanctum on the map) and `Zeus` (♃ unsealed).
+- **Pace runner**: `♃ unsealed` milestone (`unseal-jupiter`, target 15–60h).
+
+**Improvised**:
+- **♃ at 1×** its ring, following ♀ as both sit on corners; provisional, #73 derives it.
+- **Draw order** ☿, ♀, ♂, ♃: Nigredo hives and ♂'s cell are unchanged; Albedo hives' locks change again. No pinned pace hours moved (the players don't reach Albedo before #63).
+- **Zeus counts as beside himself**: a route through Zeus takes his factor even when no other glyph on it borders him.
+- **Applied after the ruler multiplier**, at that glyph, before its drain and diversion; a Nun decay stretch is its own walk.
+- **♐ 120 000 and ♓ 180 000**: ♈ and ♏ ×2, Fire before Water. Provisional.
+- **Tests that named an open sign without a cost** now use ♑ with ♄ unsealed; ♑ and ♒ keep no cost until spec 07.
+- **Zeus's honey tests compare against Aphrodite**, not Hermes, for a glyph on the route: Hermes beside a Sol activates Ayin. A future ♃–☉ path (Yod, #72) would put the same trap in a Zeus-beside-Sol layout.
+- Seams tested: the engine API (`generateHive` over 200 seeds, `apply` place/target/createHabit/buySign, `advance` to conquer, `hiveRates` honey and tints with zero and raised sign levels, `planetAllowance`, `signOpen`, `signCost`, `disclosure`, `grimoireEntries`), the Inspector's `inspect`, the copy test, and the pace registry.

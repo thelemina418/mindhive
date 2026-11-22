@@ -101,3 +101,24 @@ The second arc, built by spec 06 (`docs/spec/06-albedo.md`, issue #60). Every im
 - Inspector line: `Qi it diverts counts ×2 against resistance`.
 - **Grimoire**: `Mars` appears once a hive has a ♂ sanctum (`hive.sanctums.Mars`), i.e. in the first Albedo hive; `Ares` once ♂ is unsealed.
 - **Pace runner**: the `♂ unsealed` milestone, target 15–60h. The players don't swarm yet (#63), so it is reported unreached.
+
+## ♃
+
+- **Sanctum cell**: ♃ is drawn after ♂, on a ring-3 corner cell bordering one ring-2 cell (as ♀ in ring 2), never on or beside an opening cell or beside another sanctum, and recorded in `hive.sanctums` whether or not ♃ is already unsealed. Nigredo hives and ♂'s cell draw as before; an Albedo hive's locks, drawn after the sanctums, change.
+- **Resistance (provisional)**: ♃'s multiple in `TUNING.resistance.Albedo` is 1, the ♀ multiple, since both sit on corners a single glyph can divert into. #73 derives it with ring 3.
+- **Unsealing ♃** goes through the existing sanctum rules: allowance 1, attunement, and its signs ♐ and ♓ open, at base costs `Sagittarius 120 000` and `Pisces 180 000` (♈'s and ♏'s ×2, provisional). ♑ and ♒ stay without a cost (spec 07). ♃ adds no lock element: Air is already in every arc's list.
+
+| Planet | Variety | Principle | Tint | Effect |
+|---|---|---|---|---|
+| ♃ | Zeus | Sulphur | Air | Each route through or beside him: qi ×1.5 |
+
+### Zeus (♃)
+
+- Zeus passes the qi entering him on unchanged and tints it Air. His Sulphur acts on the routes around him: a walk takes `TUNING.zeus` (1.5) at the first glyph on it that is a Zeus or borders one (`VarietyInfo.amplifies`), after that glyph's ruler multiplier, and never again on that walk, however many Zeuses or glyphs beside them it passes (ADR 0004).
+- **"Beside Zeus" includes Zeus himself**: a route through a Zeus takes the factor even when no other glyph on it borders him (a Thoth or Helios link into him, or Zeus beside the Heart). The spec says "a glyph beside Zeus"; reading it to exclude Zeus would make a route through him sometimes miss his own factor.
+- It is a geometry factor: read from the layout alone, never from a sign or planet level. ♃'s ruler multiplier (♐ ♓) applies separately, only to routes that pass a Zeus glyph.
+- The factor multiplies the qi travelling on, so everything downstream of it scales: diversion, Tide fixed by a later Luna, honey. Qi already fixed or diverted before it does not.
+- A Nun decay stretch is its own walk and can take the factor once more, as it takes ruler multipliers afresh.
+- Inspector line: `Each route through or beside him: qi ×1.5`.
+- **Grimoire**: `Jupiter` appears once a hive has a ♃ sanctum (`hive.sanctums.Jupiter`); `Zeus` once ♃ is unsealed.
+- **Pace runner**: the `♃ unsealed` milestone, target 15–60h.
