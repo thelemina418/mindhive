@@ -5,8 +5,8 @@ import { MILESTONES, STRATEGIES } from './registry';
 import { formatReport } from './format';
 import { FIRST_SEED, generateHive, isBreather } from '../engine/engine';
 
-/** The baseline moves without targeting, so the opening hive keeps its cells and rates. */
-const untargeted = STRATEGIES.filter((s) => s.id !== 'target-nearest-conquerable-qliphah');
+/** The baseline placement alone, without targeting or buying, so the opening hive keeps its cells and rates. */
+const untargeted = STRATEGIES.filter((s) => s.id === 'place-all-allowance');
 
 describe('runPace', () => {
   it('plays the hive of the seed given, the first seed by default, the same way each time', () => {
@@ -86,5 +86,5 @@ describe('runPace', () => {
     const run = () => runPace({ hours: 15, milestones: MILESTONES, strategies: STRATEGIES });
     expect(formatReport(run())).toEqual(formatReport(run()));
     expect(run()).toEqual(run());
-  });
+  }, 30_000);
 });

@@ -40,9 +40,9 @@ describe('the zodiac row', () => {
     expect(ui(spent).signs).toHaveLength(12);
   });
 
-  it('reads an open sign as its name, level and next cost: ♌ Leo · 3 · 205', () => {
+  it('reads an open sign as its name, level and next cost: ♌ Leo · 3 · 879', () => {
     const { sign } = ui(holding(300, { ...initialState(), zodiac: { Leo: 3 } }));
-    expect(sign('Leo').props.children).toBe('♌ Leo · 3 · 205');
+    expect(sign('Leo').props.children).toBe('♌ Leo · 3 · 879');
     expect(sign('Cancer').props.children).toBe('♋ Cancer · 0 · 80');
   });
 

@@ -11,7 +11,7 @@ export interface ZodiacRowProps {
 /** A cost as the row shows it: rounded up to whole honey, so it is never shown below what it takes. */
 const cost = (c: Num): string => fmt(c.ceil());
 
-/** An open sign's readout, `♌ Leo · 3 · 205`; a sign with no cost yet shows no cost. */
+/** An open sign's readout, `♌ Leo · 3 · 879`; a sign with no cost yet shows no cost. */
 function readout(state: GameState, sign: SignInfo): string {
   const level = `${sign.symbol} ${sign.name} · ${state.zodiac[sign.name] ?? 0}`;
   const next = signCost(state, sign.name);
