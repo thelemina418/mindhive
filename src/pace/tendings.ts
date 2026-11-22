@@ -32,3 +32,8 @@ export function tendingRecord(before: GameState, after: GameState): TendingRecor
     swarms: after.swarms,
   };
 }
+
+/** The credited hours of each swarm, in order, from the swarm count each tending ended with. `tendings` must be in order. */
+export function swarmHours(tendings: readonly TendingRecord[]): number[] {
+  return tendings.flatMap((t, i) => Array<number>(Math.max(0, t.swarms - (tendings[i - 1]?.swarms ?? 0))).fill(t.hours));
+}

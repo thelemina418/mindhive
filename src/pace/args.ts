@@ -1,7 +1,7 @@
 import { FIRST_SEED } from '../engine/engine';
 
-/** Default span of credited hours: the end of Nigredo in progression-map.md. */
-export const DEFAULT_HOURS = 15;
+/** Default span of credited hours: the end of Albedo in progression-map.md (#60, Pace runner). */
+export const DEFAULT_HOURS = 60;
 
 /** The raw value of `--name N` or `--name=N`, or undefined when absent. */
 function flag(argv: readonly string[], name: string): string | undefined {

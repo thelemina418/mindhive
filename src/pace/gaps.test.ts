@@ -19,11 +19,24 @@ describe('findGaps', () => {
     expect(findGaps([{ label: 'A', hours: 1 }], 5)).toEqual([{ from: { label: 'A', hours: 1 }, to: { label: 'end of run', hours: 5 } }]);
   });
 
-  it('judges only 0–10h: a stretch is cut at 10h, and milestones after it are not counted', () => {
-    // A 6.5h → 14h stretch is 3.5h long within 0–10h; 7.5h → 14h is 2.5h.
-    const late = [2, 4.5, 6.5, 14].map((hours, i) => ({ label: `M${i}`, hours }));
-    expect(findGaps(late, 15)).toEqual([{ from: { label: 'M2', hours: 6.5 }, to: { label: '10h', hours: 10 } }]);
-    const steady = [2.5, 5, 7.5, 14].map((hours, i) => ({ label: `M${i}`, hours }));
-    expect(findGaps(steady, 15)).toEqual([]);
+  it('judges each hive from its founding to its swarm, the last to the end of the run', () => {
+    // Hive 1: 0h → swarm at 10h, where First swarm is reached; M2 at 6.5h
+    // leaves 3.5h. Hive 2: 10h → swarm at 16h, nothing reached in it, 6h.
+    // Hive 3: 16h → end at 18h, 2h.
+    const reached = [2, 4.5, 6.5, 10].map((hours, i) => ({ label: `M${i}`, hours }));
+    expect(findGaps(reached, 18, [10, 16])).toEqual([
+      { from: { label: 'M2', hours: 6.5 }, to: { label: 'M3', hours: 10 } },
+      { from: { label: 'swarm 1', hours: 10 }, to: { label: 'swarm 2', hours: 16 } },
+    ]);
+  });
+
+  it('counts a milestone reached within a later hive toward that hive', () => {
+    const reached = [2.5, 5, 7.5, 10, 13].map((hours, i) => ({ label: `M${i}`, hours }));
+    expect(findGaps(reached, 15, [10])).toEqual([]);
+  });
+
+  it('judges a run with no swarm as one hive to its end, past 10h', () => {
+    const steady = [2.5, 5, 7.5].map((hours, i) => ({ label: `M${i}`, hours }));
+    expect(findGaps(steady, 15)).toEqual([{ from: { label: 'M2', hours: 7.5 }, to: { label: 'end of run', hours: 15 } }]);
   });
 });

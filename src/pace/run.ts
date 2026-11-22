@@ -1,6 +1,6 @@
 import { advanceTo, apply, FIRST_SEED, initialState, type GameState } from '../engine/engine';
 import { findGaps, type Gap } from './gaps';
-import { tendingRecord, type TendingRecord } from './tendings';
+import { swarmHours, tendingRecord, type TendingRecord } from './tendings';
 
 /** One flow session of the scripted player: 50 minutes, fully visible (all trusted). */
 export const FLOW_SECONDS = 50 * 60;
@@ -134,7 +134,7 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED }: PaceOp
   return {
     reached,
     unreached: [...pending].map(({ id, label, target }) => ({ id, label, target })),
-    gaps: findGaps(reached, endHours),
+    gaps: findGaps(reached, endHours, swarmHours(tendings)),
     tendings,
     cycles,
     endHours,

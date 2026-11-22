@@ -1,5 +1,5 @@
 import { fmt } from '../engine/num';
-import { JUDGED_HOURS, MAX_GAP_HOURS } from './gaps';
+import { MAX_GAP_HOURS } from './gaps';
 import type { PaceReport } from './run';
 
 /** Credited hours as the report prints them: one decimal, then h (`4.2h`). */
@@ -14,7 +14,7 @@ export function formatReport(r: PaceReport, flags: readonly string[] = []): stri
   if (r.reached.length + r.unreached.length === 0) lines.push('  (none registered)');
   lines.push('');
   if (r.gaps.length + flags.length === 0) {
-    lines.push(`No stretch over ${MAX_GAP_HOURS}h without a new milestone through ${JUDGED_HOURS}h, and no other check flagged.`);
+    lines.push(`No stretch over ${MAX_GAP_HOURS}h without a new milestone in any hive, and no other check flagged.`);
   }
   for (const g of r.gaps) {
     lines.push(

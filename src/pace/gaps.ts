@@ -4,13 +4,6 @@
  */
 export const MAX_GAP_HOURS = 3;
 
-/**
- * The credited hours the report's checks judge: the first hive. The first
- * swarm is due at 8–10h, and after it cells outrun allowance and milestones
- * thin out by design (notes-55-core-model.md).
- */
-export const JUDGED_HOURS = 10;
-
 /** A credited-hour point on the timeline: a milestone, or the run's start or end. */
 export interface Point {
   readonly label: string;
@@ -25,20 +18,28 @@ export interface Gap {
 
 /**
  * Every stretch of more than `MAX_GAP_HOURS` credited hours with no new
- * milestone within 0–`JUDGED_HOURS`, counting the start of the run (0h) and
- * its end (`endHours`) as bounds. A stretch running past `JUDGED_HOURS` is
- * cut there, and milestones after it are not counted. `reached` must be in
- * credited-hour order.
+ * milestone, judged per hive (#63): each hive from its founding (the start
+ * of the run, or the swarm that founded it) to the swarm that ended it, or
+ * the end of the run (`endHours`) for the last. A milestone counts toward
+ * the hive it was reached in, one reached at the swarm toward the hive the
+ * swarm ends. `reached` must be in credited-hour order, and
+ * `swarms` the hours of each swarm, in order.
  */
-export function findGaps(reached: readonly Point[], endHours: number): Gap[] {
-  const cut = endHours > JUDGED_HOURS;
-  const end: Point = cut ? { label: `${JUDGED_HOURS}h`, hours: JUDGED_HOURS } : { label: 'end of run', hours: endHours };
-  const points: Point[] = [{ label: 'start', hours: 0 }, ...reached.filter((p) => !cut || p.hours < JUDGED_HOURS), end];
-  const gaps: Gap[] = [];
+export function findGaps(reached: readonly Point[], endHours: number, swarms: readonly number[] = []): Gap[] {
+  const bounds: Point[] = [
+    { label: 'start', hours: 0 },
+    ...swarms.map((hours, i) => ({ label: `swarm ${i + 1}`, hours })),
+    { label: 'end of run', hours: endHours },
+  ];
   const point = ({ label, hours }: Point): Point => ({ label, hours });
-  for (const [i, to] of points.entries()) {
-    const from = points[i - 1];
-    if (from && to.hours - from.hours > MAX_GAP_HOURS) gaps.push({ from: point(from), to: point(to) });
+  const gaps: Gap[] = [];
+  for (const [i, from] of bounds.slice(0, -1).entries()) {
+    const to = bounds[i + 1]!;
+    const points = [from, ...reached.filter((p) => p.hours > from.hours && p.hours <= to.hours), to];
+    for (const [j, b] of points.entries()) {
+      const a = points[j - 1];
+      if (a && b.hours - a.hours > MAX_GAP_HOURS) gaps.push({ from: point(a), to: point(b) });
+    }
   }
   return gaps;
 }
