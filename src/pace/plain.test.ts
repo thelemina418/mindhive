@@ -28,6 +28,15 @@ describe('the plain player’s placement', () => {
     });
   });
 
+  it('lays out an empty hive with more allowance than cells the same way, as a swarm founds one', () => {
+    // A hive after a swarm: planet levels are kept, so ☉ 3 and ☽ 2 glyphs for A and B.
+    const refounded = hiveWith([], { Sun: 3, Moon: 2 });
+    expect(place.tend(refounded, 0).hive.contents).toEqual({
+      '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' },
+      '1,0': { kind: 'glyph', planet: 'Moon', variety: 'Luna' },
+    });
+  });
+
   it('places a source on the joined free cell with the longest chain to the Heart', () => {
     // Luna on A: B is two steps from the Heart through A, (0,1) one.
     const lunaOnA = apply(hiveWith([SE], { Sun: 1, Moon: 1 }), { type: 'place', variety: 'Luna', cell: A, at: 0 });

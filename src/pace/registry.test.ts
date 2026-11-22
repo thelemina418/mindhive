@@ -10,8 +10,8 @@ describe('each player’s checks', () => {
   const report = {
     reached: [{ id: 'unseal-mercury', label: '☿ unsealed', target: '3–5h', hours: 2.5 }],
     tendings: [
-      { hours: 2.5, openCells: 4, glyphAllowance: 4, levelsBought: 7, unsealedCount: 0 },
-      { hours: 3.3, openCells: 4, glyphAllowance: 9, levelsBought: 0, unsealedCount: 0 },
+      { hours: 2.5, openCells: 4, glyphAllowance: 4, levelsBought: 7, unsealedCount: 0, swarms: 0 },
+      { hours: 3.3, openCells: 4, glyphAllowance: 9, levelsBought: 0, unsealedCount: 0, swarms: 0 },
     ],
   };
 
@@ -140,11 +140,13 @@ describe('the zodiac milestones', () => {
     expect(report.reached.find((m) => m.id === 'leo-bought')?.hours).toBe(50 / 60);
   });
 
-  it('reports the crossover on the default seed for the plain player, past the first hive', () => {
+  it('is not reached in 40h on the default seed for the plain player, who swarms and so clears the zodiac', () => {
     const report = runPace({ hours: 40, milestones: MILESTONES, player: PLAYERS.plain });
     const at = (id: string) => report.reached.find((m) => m.id === id)?.hours;
-    // The pace run recorded in docs/build-log.md (#55 review fixes): 26.7h.
-    expect(at('zodiac-outpaces-production')).toBe(1600 / 60);
+    // docs/build-log.md (#63): the first swarm, at 10.8h, comes before the
+    // crossover #55 recorded at 26.7h, and each hive after it swarms again
+    // before its zodiac outpaces production.
+    expect(at('zodiac-outpaces-production')).toBeUndefined();
   }, 60_000);
 
   const outpaces = zodiac[1]!;

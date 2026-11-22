@@ -21,10 +21,13 @@ export interface Milestone {
 /**
  * A tending move the scripted player makes between sessions. It must change
  * the game only through `apply` (actions stamped with `at`, wall-clock ms).
+ * `previous` is the state the last tending ended with, so a move can read
+ * what the whole cycle since did; null at the opening tending, and left
+ * out by a caller with no run behind it.
  */
 export interface TendingMove {
   readonly id: string;
-  readonly tend: (state: GameState, at: number) => GameState;
+  readonly tend: (state: GameState, at: number, previous?: GameState | null) => GameState;
 }
 
 /** A scripted player: the tending moves it makes, in order, at every tending. */
@@ -87,9 +90,11 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED }: PaceOp
     }
   };
   const tendings: TendingRecord[] = [];
+  let previous: GameState | null = null;
   const tend = () => {
     const before = state;
-    for (const move of player) state = move.tend(state, at);
+    for (const move of player) state = move.tend(state, at, previous);
+    previous = state;
     tendings.push(tendingRecord(before, state));
     at += TENDING_SECONDS * 1000;
     state = advanceTo(state, at);

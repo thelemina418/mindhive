@@ -17,6 +17,8 @@ export interface TendingRecord {
   readonly levelsBought: number;
   /** How many planets have been unsealed, as of the end of the tending. */
   readonly unsealedCount: number;
+  /** The swarm count, as of the end of the tending. */
+  readonly swarms: number;
 }
 
 /** The record of one tending, from the state before the player tended and the state after. */
@@ -27,5 +29,6 @@ export function tendingRecord(before: GameState, after: GameState): TendingRecor
     glyphAllowance: allowedPlanets(after).reduce((sum, p) => sum + planetAllowance(after, p), 0),
     levelsBought: levelsOf(after.zodiac) - levelsOf(before.zodiac),
     unsealedCount: after.unsealed.length,
+    swarms: after.swarms,
   };
 }

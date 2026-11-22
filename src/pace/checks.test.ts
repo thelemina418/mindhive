@@ -11,6 +11,7 @@ const tending = (hours: number, over: Partial<TendingRecord> = {}): TendingRecor
   glyphAllowance: 4,
   levelsBought: 0,
   unsealedCount: 0,
+  swarms: 0,
   ...over,
 });
 
@@ -28,7 +29,7 @@ describe('tendingRecord', () => {
     };
     const after = { ...before, zodiac: { Leo: 4, Cancer: 1 }, honey: D(0) };
     // A and B and the two opened: 4 open cells. ☉ 1 + 1, ☽ 1 and ☿ 1: 4 glyphs. ♌ 2 → 4 and ♋ 0 → 1: 3 levels.
-    expect(tendingRecord(before, after)).toEqual({ hours: 3, openCells: 4, glyphAllowance: 4, levelsBought: 3, unsealedCount: 1 });
+    expect(tendingRecord(before, after)).toEqual({ hours: 3, openCells: 4, glyphAllowance: 4, levelsBought: 3, unsealedCount: 1, swarms: 0 });
   });
 });
 

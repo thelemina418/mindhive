@@ -27,6 +27,7 @@ import {
   put,
   resistanceLeft,
   sameCell,
+  swarmOnStall,
   targetGoalSanctumFirst,
   unplaced,
 } from './moves';
@@ -46,14 +47,17 @@ function chainSteps(state: GameState, cell: Hex): number | null {
  * `apply`, each on a free cell joined to the Heart: sources first, each on
  * the joined free cell with the longest chain, extending that route; then
  * the rest, each on the joined free cell nearest the Heart. `cellsWithin`
- * order breaks ties. A piece with no joined free cell stays unplaced. The
- * empty opening hive is laid out as the tutorial shows, non-sources first:
- * Luna on A, beside the Heart, then Sol on B behind it.
+ * order breaks ties. A piece with no joined free cell stays unplaced. An
+ * empty hive, the opening one or one a swarm founds, is laid out as the
+ * tutorial shows: one non-source first, Luna on A beside the Heart, then
+ * Sol on B behind it, and the rest as above.
  */
 function placeOnJoinedCells(state: GameState, at: number): GameState {
   let s = state;
-  const opening = Object.keys(s.hive.contents).length === 0;
-  const pieces = unplaced(s).sort((a, b) => (Number(isSource(a)) - Number(isSource(b))) * (opening ? 1 : -1));
+  const empty = Object.keys(s.hive.contents).length === 0;
+  const pieces = unplaced(s).sort((a, b) => Number(isSource(b)) - Number(isSource(a)));
+  const first = pieces.findIndex((p) => !isSource(p));
+  if (empty && first >= 0) pieces.unshift(...pieces.splice(first, 1));
   for (const piece of pieces) {
     const joined = freeCells(s)
       .map((cell) => ({ cell, steps: chainSteps(s, cell) }))
@@ -142,8 +146,9 @@ function targetTowardGoalSanctum(state: GameState, at: number): GameState {
   return state;
 }
 
-/** The plain player's tending, in order: buy signs, place the allowance, then target. */
+/** The plain player’s tending, in order: swarm on a stall, buy signs, place the allowance, then target. */
 export const PLAIN: Player = [
+  { id: 'swarm-on-stall', tend: swarmOnStall },
   { id: 'buy-cheapest-affordable', tend: buyCheapestAffordable },
   { id: 'place-on-joined-cells', tend: placeOnJoinedCells },
   { id: 'target-toward-goal-sanctum', tend: targetTowardGoalSanctum },
