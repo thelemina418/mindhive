@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, apply, availableVarieties, HEART, hiveRates, initialState, keyOf, type Action, type GameState, type Hex, type Variety } from './engine';
+import { advance, apply, availableVarieties, HEART, hiveRates, grimoireEntries, initialState, keyOf, reveal, type Action, type GameState, type Hex, type Variety } from './engine';
 
 const HOUR = 3600;
 
@@ -110,5 +110,15 @@ describe('Selene in tending', () => {
     const after = advance(s, 600, 'tending');
     expect(after.honey).toEqual(s.honey);
     expect(after.tide).toEqual(s.tide);
+  });
+});
+
+describe('the Grimoire', () => {
+  const appeared = (s: GameState) => grimoireEntries(reveal(s)).map((e) => e.concept);
+
+  it('reveals Selene’s entry when she is granted, not before', () => {
+    expect(appeared(moon(3, 1))).toContain('Selene');
+    expect(appeared(moon(3, 0))).not.toContain('Selene');
+    expect(appeared(moon(1.5, 1))).not.toContain('Selene');
   });
 });

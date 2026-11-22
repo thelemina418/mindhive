@@ -141,6 +141,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: '☿ Thoth',
     body: 'Thoth is the second ☿ variety, granted at ☿ level 3. It conducts in a straight line across one empty cell: a route may jump that cell, which counts as no distance, and a chain joined across it counts as one for paths. It passes qi on without loss and tints it Air. Thoth and Hermes share the ☿ allowance; choose which to place.',
   },
+  Selene: {
+    title: '☽ Selene',
+    body: `Selene is the second ☽ variety, granted at ☽ level 3. During flow she fixes ${Math.round(TUNING.salt * 100)}% of the qi on every route beside her into Tide, not only on the route through her, and tints the qi passing through her Water. She fixes from each route once. During a breather she fixes nothing, but the glyphs beside her, and she herself, are not drained. Selene and Luna share the ☽ allowance; choose which to place.`,
+  },
 };
 
 /** The words of any concept, a planet's variety-to-come entries included. */
