@@ -1178,3 +1178,19 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 - **The readout** for each variety shows the planet's shared count, so both ☿ readouts read the same `n of m`.
 - **The pace players** still place only each planet's first variety (`moves.ts`), so no pinned hours moved. They cannot reach Albedo until swarm (#62) exists; a later ticket decides whether they place Thoth.
 - Seams tested: the engine API (`availableVarieties`, `planetAllowance`, `apply` place, `hiveRates` routes and paths, `grimoireEntries`), with Albedo states made by editing `swarms` onto a fixture; the App render (readouts, drag to place) and `inspect`.
+
+### #70 ☽'s second variety and its breather effect (Selene)
+
+**Built**:
+- **Selene**, ☽'s second variety (Salt, Water), available in Albedo from ☽ level 3 through `VARIETIES` and `availableVarieties`, sharing ☽'s allowance with Luna.
+- **In flow** she fixes 30% (`TUNING.salt`) from every route beside her as well as her own, once per route. `VarietyInfo.salts` marks her, and `flowAlong` (`routing.ts`) does the fixing. Luna and Selene share one `salt` step in `catalogue.ts`.
+- **In a breather** the glyphs on and beside her suffer no drain. She fixes nothing, as Salt never does in a breather. Tending produces nothing, as before.
+- Inspector line, drag-source readout, disclosure and a Grimoire entry (`Selene`, a fixed concept revealed when granted).
+
+**Improvised**:
+- **The name Selene**: Luna's Greek name, so ☽'s two varieties are one goddess under two names, as Hermes and Thoth are one god.
+- **Where she fixes from a route beside her**: the qi leaving the first occupied cell beside her, before its drain. On her own cell she fixes from the qi entering, as Luna does. A route that passes beside her and then through her is fixed once.
+- **The Heart is not beside anything**: only occupied route cells count, so a ring-1 Selene does not fix from every route.
+- **Her own cell is spared in a breather** as well as the cells beside her.
+- **The pace players** still place only each planet's first variety, so no pinned hours moved.
+- Seams tested: the engine API (`availableVarieties`, `apply` place, `hiveRates` in flow and breather, `advance` in tending, `grimoireEntries`), with Albedo states made by editing `swarms` onto a fixture; the App render (readouts) and `inspect`.
