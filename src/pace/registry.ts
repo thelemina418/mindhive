@@ -117,11 +117,11 @@ export const MILESTONES: readonly Milestone[] = [
 export const PLAYERS: Readonly<Record<PlayerId, Player>> = { plain: PLAIN, searching: SEARCHING };
 
 /**
- * The report's checks for each player (#55, #63): both are held to
- * allowance, buying and the swarm interval; only the searching player, the
- * guard, to ☿ not arriving early.
+ * The report's checks for each player (#55, #63, #64): both are held to
+ * allowance, buying, the swarm interval and a worthwhile first swarm; only
+ * the searching player, the guard, to ☿ not arriving early.
  */
 export const PLAYER_CHECKS: Readonly<Record<PlayerId, readonly PaceCheck[]>> = {
-  plain: [CHECKS.allowance, CHECKS.buying, CHECKS.swarmInterval],
-  searching: [CHECKS.allowance, CHECKS.buying, CHECKS.swarmInterval, CHECKS.earlyMercury],
+  plain: [CHECKS.allowance, CHECKS.buying, CHECKS.swarmInterval, CHECKS.worthwhileSwarm],
+  searching: [CHECKS.allowance, CHECKS.buying, CHECKS.swarmInterval, CHECKS.worthwhileSwarm, CHECKS.earlyMercury],
 };

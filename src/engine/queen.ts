@@ -1,0 +1,102 @@
+/**
+ * The Queen row (06-albedo.md, Royal jelly and the Queen row): permanent
+ * upgrades bought with royal jelly, a level at a time, kept across every
+ * swarm. The catalogue and the queries over a state's Queen levels. Pure.
+ */
+import { add, gte, lte, mul, pow, sub, ZERO, type Num } from './num';
+import { TUNING } from './catalogue';
+import type { GameState, QueenItem, QueenLevels } from './state';
+
+export interface QueenItemInfo {
+  readonly item: QueenItem;
+  /** The row's and the Inspector's name for it. */
+  readonly label: string;
+}
+
+/** The four items, in the row's order. */
+export const QUEEN_ITEMS: readonly QueenItemInfo[] = [
+  { item: 'startingHoney', label: 'Starting honey' },
+  { item: 'multiplier', label: 'Honey multiplier' },
+  { item: 'conduit', label: 'Conduit' },
+  { item: 'kit', label: 'Starting kit' },
+];
+
+/** Whether `x` names one of the Queen row's items. */
+export const isQueenItem = (x: unknown): x is QueenItem => QUEEN_ITEMS.some((q) => q.item === x);
+
+type Judged = Pick<GameState, 'queen'>;
+
+const levelOf = (queen: QueenLevels, item: QueenItem): number => queen[item] ?? 0;
+
+/** The cost in royal jelly of `item`'s next level, base × growth^level, or null at its cap. */
+export function queenCost(state: Judged, item: QueenItem): Num | null {
+  const { base, growth, cap } = TUNING.queen[item];
+  const level = levelOf(state.queen, item);
+  if (cap !== null && level >= cap) return null;
+  return mul(base, pow(growth, level));
+}
+
+/**
+ * How many levels of `item` royal jelly covers now, bought from its current
+ * level up to its cap, and the jelly left after them, paid one level at a
+ * time just as +1 buys would: jelly exactly equal to the total of k levels
+ * buys k, and what is left is below the next level's cost.
+ */
+function affordLevels(state: Pick<GameState, 'queen' | 'royalJelly'>, item: QueenItem): { count: number; left: Num } {
+  let count = 0;
+  let left = state.royalJelly;
+  for (;;) {
+    const next = queenCost({ queen: { ...state.queen, [item]: levelOf(state.queen, item) + count } }, item);
+    // The last guard stops a cost too small to change jelly at all.
+    if (!next || !lte(next, left) || sub(left, next).eq(left)) return { count, left };
+    count += 1;
+    left = sub(left, next);
+  }
+}
+
+/** How many levels of `item` royal jelly covers now, and their total cost; zero levels, costing zero, at its cap. */
+export function queenMaxBuy(state: Pick<GameState, 'queen' | 'royalJelly'>, item: QueenItem): { count: number; cost: Num } {
+  const { count, left } = affordLevels(state, item);
+  return { count, cost: sub(state.royalJelly, left) };
+}
+
+/**
+ * What `item` does at the levels held: starting honey's honey, the honey
+ * multiplier's factor at the Heart, the permanent Conduit allowance, or the
+ * starting kit's ring-1 cells.
+ */
+export function queenEffect(queen: QueenLevels, item: QueenItem): Num {
+  const l = levelOf(queen, item);
+  switch (item) {
+    case 'startingHoney':
+      return mul(TUNING.queen.startingHoney.honey, l * l);
+    case 'multiplier':
+      return add(1, TUNING.queen.multiplier.step * l);
+    case 'conduit':
+    case 'kit':
+      return add(ZERO, l);
+  }
+}
+
+/** The honey multiplier at the Heart, ×(1 + step × L): ×1 with none bought. */
+export const queenMultiplier = (queen: QueenLevels): number => 1 + TUNING.queen.multiplier.step * levelOf(queen, 'multiplier');
+
+/**
+ * Buys one level of `item`, spending exactly its cost, or with `max` as many
+ * as royal jelly covers (`queenMaxBuy`). Refused outside tending, with an
+ * honesty report owed, at the cap, or when jelly is short of the next level:
+ * the very same state comes back. A Conduit level also adds to this hive's
+ * Conduit allowance at once, as a swarm will to every hive after.
+ */
+export function buyQueen(state: GameState, item: QueenItem, max = false): GameState {
+  if (state.session.mode !== 'tending' || state.honesty) return state;
+  const cost = queenCost(state, item);
+  if (!cost || !gte(state.royalJelly, cost)) return state;
+  const bought = max ? affordLevels(state, item) : { count: 1, left: sub(state.royalJelly, cost) };
+  const queen = { ...state.queen, [item]: levelOf(state.queen, item) + bought.count };
+  const royalJelly = bought.left;
+  if (item !== 'conduit') return { ...state, royalJelly, queen };
+  const { allowance } = state.hive;
+  const sigils = { ...allowance.sigils, Conduit: (allowance.sigils.Conduit ?? 0) + bought.count };
+  return { ...state, royalJelly, queen, hive: { ...state.hive, allowance: { ...allowance, sigils } } };
+}

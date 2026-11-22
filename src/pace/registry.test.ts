@@ -11,19 +11,20 @@ describe('each player’s checks', () => {
   const report = {
     reached: [{ id: 'unseal-mercury', label: '☿ unsealed', target: '3–5h', hours: 2.5 }],
     tendings: [
-      { hours: 2.5, openCells: 4, glyphAllowance: 4, levelsBought: 7, unsealedCount: 0, swarms: 0 },
-      { hours: 3.3, openCells: 4, glyphAllowance: 9, levelsBought: 0, unsealedCount: 0, swarms: 0 },
-      // Swarms at 10h and 11h: an hour apart.
-      { hours: 10, openCells: 4, glyphAllowance: 4, levelsBought: 0, unsealedCount: 2, swarms: 1 },
-      { hours: 11, openCells: 4, glyphAllowance: 4, levelsBought: 0, unsealedCount: 2, swarms: 2 },
+      { hours: 2.5, openCells: 4, glyphAllowance: 4, levelsBought: 7, unsealedCount: 0, swarms: 0, honeyRate: 4 },
+      { hours: 3.3, openCells: 4, glyphAllowance: 9, levelsBought: 0, unsealedCount: 0, swarms: 0, honeyRate: 8 },
+      // Swarms at 10h and 11h: an hour apart, the second hive never back at 8 honey/s.
+      { hours: 10, openCells: 4, glyphAllowance: 4, levelsBought: 0, unsealedCount: 2, swarms: 1, honeyRate: 2 },
+      { hours: 11, openCells: 4, glyphAllowance: 4, levelsBought: 0, unsealedCount: 2, swarms: 2, honeyRate: 9 },
     ],
   };
 
-  it('holds both players to allowance, buying and the swarm interval, and only the searching player to ☿ no earlier than 3h', () => {
+  it('holds both players to allowance, buying, the swarm interval and a worthwhile first swarm, and only the searching player to ☿ no earlier than 3h', () => {
     const common = [
       'glyph allowance 9 against 4 open cells at 3.3h',
       '7 sign levels bought in the tending at 2.5h',
       'swarm 2 at 11.0h, 1.0h after swarm 1, outside 4–8h',
+      'second hive never reached the first hive’s peak 8 honey/s',
     ];
     expect(paceFlags(report, PLAYER_CHECKS.plain)).toEqual(common);
     expect(paceFlags(report, PLAYER_CHECKS.searching)).toEqual([...common, '☿ unsealed at 2.5h, before 3h']);

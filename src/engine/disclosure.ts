@@ -26,6 +26,7 @@ export type Disclosed =
   | 'swarm'
   | 'target'
   | 'zodiac'
+  | 'queen'
   | 'planets'
   | 'almanac'
   | 'grimoire';
@@ -66,6 +67,8 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     // The zodiac row, once the Grimoire's Zodiac concept has appeared (the first
     // affordable sign); the appeared set only grows, so the row never flickers.
     ...(state.grimoire.appeared.includes('Zodiac') ? (['zodiac'] as const) : []),
+    // The Queen row, from the first swarm on, when there is first jelly to spend.
+    ...(state.swarms >= 1 ? (['queen'] as const) : []),
     // The planet panel, once a sanctum has unsealed its planet.
     ...(state.unsealed.length > 0 ? (['planets'] as const) : []),
     ...(played ? (['almanac', 'grimoire'] as const) : []),

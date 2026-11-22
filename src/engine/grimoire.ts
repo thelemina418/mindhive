@@ -36,6 +36,7 @@ export type Concept =
   | 'Ishtar'
   | 'Swarm'
   | 'Royal jelly'
+  | 'Queen row'
   | 'Mars'
   | 'Ares'
   | 'Jupiter'
@@ -43,7 +44,7 @@ export type Concept =
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Mars', 'Ares', 'Jupiter', 'Zeus'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Jupiter', 'Zeus'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
@@ -130,6 +131,8 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   Swarm: (s) => swarmUnsealed(s.unsealed),
   // The first swarm, which pays the first jelly.
   'Royal jelly': (s) => s.swarms >= 1,
+  // The Queen row appears with the first jelly to spend.
+  'Queen row': (s) => s.swarms >= 1,
   // The ♂ sanctum on the map: every Albedo hive lays one out in ring 3.
   Mars: (s) => s.hive.sanctums.Mars !== undefined,
   // ♂'s variety, once its sanctum is conquered.

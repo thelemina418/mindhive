@@ -1,10 +1,10 @@
 /**
  * The shape check a loaded save must pass: the state
- * against a fresh `initialState()`, and the hive's cells and the sign levels
- * on their own, since which cell holds which state depends on the seed and on
+ * against a fresh `initialState()`, and the hive's cells, the sign levels and
+ * the Queen levels on their own, since which cell holds which state depends on the seed and on
  * play, and a fresh game has no levels to compare against.
  */
-import { initialState, type GameState } from '../engine/engine';
+import { initialState, QUEEN_ITEMS, TUNING, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -47,6 +47,15 @@ function cellsFit(cells: unknown): boolean {
 const levelsFit = (zodiac: unknown): boolean =>
   isPlain(zodiac) && Object.values(zodiac).every((l) => typeof l === 'number' && Number.isInteger(l) && l >= 0);
 
+/** Whether `queen` is a record of Queen row levels: each a known item's, a non-negative whole number within its cap. */
+const queenFits = (queen: unknown): boolean =>
+  levelsFit(queen) &&
+  Object.entries(queen as Plain).every(([item, level]) => {
+    const known = QUEEN_ITEMS.find((q) => q.item === item);
+    const cap = known && TUNING.queen[known.item].cap;
+    return known !== undefined && (cap === null || (level as number) <= cap!);
+  });
+
 /** Whether `sanctums` maps planets to cell keys: which planets a hive placed depends on its arc, not a template. */
 const sanctumsFit = (sanctums: unknown): boolean => isPlain(sanctums) && Object.values(sanctums).every((k) => typeof k === 'string');
 
@@ -56,8 +65,11 @@ const template = (): unknown => {
   return { ...fresh, hive: { ...fresh.hive, cells: {}, sanctums: {} } };
 };
 
-/** Whether a decoded `state` has a game state's shape: `fits` the template, its hive's cells `cellsFit` and its sign levels `levelsFit`. */
+/**
+ * Whether a decoded `state` has a game state's shape: `fits` the template, its
+ * hive's cells `cellsFit`, its sign levels `levelsFit` and its Queen levels `queenFits`.
+ */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
-  return fits(state, template()) && cellsFit(s.hive.cells) && sanctumsFit(s.hive.sanctums) && levelsFit(s.zodiac);
+  return fits(state, template()) && cellsFit(s.hive.cells) && sanctumsFit(s.hive.sanctums) && levelsFit(s.zodiac) && queenFits(s.queen);
 }

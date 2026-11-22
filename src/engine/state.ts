@@ -105,7 +105,18 @@ export interface GameState {
    * purchase like honey, so not real-life progress (ADR-0002).
    */
   readonly zodiac: SignLevels;
+  /**
+   * Each Queen row item's level, 0 when absent. Bought with royal jelly in
+   * tending and kept across every swarm.
+   */
+  readonly queen: QueenLevels;
 }
+
+/** The Queen row's four items (spec 06, #64). */
+export type QueenItem = 'startingHoney' | 'multiplier' | 'conduit' | 'kit';
+
+/** A level for each Queen row item, 0 when absent. */
+export type QueenLevels = Readonly<Partial<Record<QueenItem, number>>>;
 
 /** A level for each sign, 0 when absent: a state's sign levels, or a per-sign number like a base cost. */
 export type SignLevels = Readonly<Partial<Record<Sign, number>>>;
@@ -317,4 +328,5 @@ export type Action =
   | { readonly type: 'target'; readonly cell: Hex; readonly at: number }
   | { readonly type: 'clearTarget'; readonly at: number }
   | { readonly type: 'buySign'; readonly sign: Sign; readonly max: boolean; readonly at: number }
+  | { readonly type: 'buyQueen'; readonly item: QueenItem; readonly max: boolean; readonly at: number }
   | { readonly type: 'swarm'; readonly at: number };

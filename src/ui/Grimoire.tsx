@@ -155,11 +155,15 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Swarm: {
     title: 'Swarm',
-    body: 'Once ☿ and ♀ are unsealed, the hive can swarm from tending. The hive is refounded with a new arrangement of qliphoth, each a little harder than the last. Honey, Tide, placement, conquests, sign levels and sigil allowance reset. Planet levels, attunements, flow time, unsealed planets and royal jelly are kept: an unsealed planet’s sanctum waits as an ordinary qliphah. A swarm pays royal jelly.',
+    body: 'Once ☿ and ♀ are unsealed, the hive can swarm from tending. The hive is refounded with a new arrangement of qliphoth, each a little harder than the last. Honey, Tide, placement, conquests, sign levels and sigil allowance reset. Planet levels, attunements, flow time, unsealed planets, royal jelly and the Queen row are kept: an unsealed planet’s sanctum waits as an ordinary qliphah. A swarm pays royal jelly.',
   },
   'Royal jelly': {
     title: 'Royal jelly',
     body: `Royal jelly is paid by each swarm and kept across all of them. It counts the cells the hive conquered, each sanctum as ${1 + TUNING.jelly.sanctum}, and grows gently with the honey the hive made: every tenfold of honey adds a tenth. It is rounded down. Honey held does not count, only honey made, so spending honey costs no jelly.`,
+  },
+  'Queen row': {
+    title: 'Queen row',
+    body: `The Queen row spends royal jelly on what no swarm takes away. Starting honey opens each new hive with honey. The honey multiplier adds ${Math.round(TUNING.queen.multiplier.step * 100)}% to the honey made at the Heart for each level. Conduit adds a Conduit to every hive’s allowance. The starting kit opens cells beside the Heart as already conquered; they pay no jelly. Each level costs more than the last. Click buys one level; shift-click buys all the jelly covers.`,
   },
   Mars: {
     title: '♂ Mars',

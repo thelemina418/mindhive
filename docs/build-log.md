@@ -1350,3 +1350,55 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 **For later tickets**:
 - `#73`: once a run unseals ♂ and ♃, the next hive maps ♄'s cell. `♄ sanctum reached` is then measurable, and the players' Goal-first step will try ♂, then ♃, then steer toward ♄ (which it cannot target). Re-pin if the Goal-first step to ♂ moves a pinned run.
 - Seams tested: `generateHive` over 200 seeds (no ♄ before ♂ and ♃, ♄ on ring 4 bordering ring 3 after, the rest of ring 4 unmapped, the other sanctums kept), `apply`/`canTarget` refusing ♄, `goal` through the Albedo list, `GOALS.Albedo`, the Inspector's `inspect` and the App render (♄ drawn, no Target), the save round-trip, the pace registry milestone and the plain player's ♂ Goal-first targeting.
+
+### #64 Queen row
+
+**Built**:
+- **Glossary**: Queen row and Starting kit.
+- **Engine** (`src/engine/queen.ts`): `queen: QueenLevels` on the state, `buyQueen { item, max, at }` (tending only, no honesty owed, refused on an unaffordable or capped item, spends exactly the cost, max paid one level at a time), `queenCost`, `queenMaxBuy`, `queenEffect`, `QUEEN_ITEMS`. The four items: starting honey (`100 × L²` honey in each new hive), honey multiplier (×`(1 + 0.25 L)` at the Heart, in `hiveRates`), Conduit (+L permanent Conduit allowance) and starting kit (L ring-1 cells opened by each swarm).
+- **Swarm** furnishes the new hive from the Queen row: starting honey, the starting kit's cells and the Conduit allowance. `Queen row purchases` joins Keeps in the `SWARM` table and the confirmation.
+- **Rates cache** keyed on hive, zodiac and Queen objects.
+- **Disclosure** `queen` and the Grimoire's `Queen row` entry, both at the first swarm. The Swarm entry now names the Queen row among what is kept.
+- **UI**: `QueenRow` (its own component, after the zodiac row, gold and ground only), readouts `Starting kit · 2 · 17`, owned at the cap, click/shift-click; Inspector readout and effect line.
+- **Save**: still v15; the v14 migration adds `queen: {}`, and the shape check holds Queen levels to known items, whole, non-negative and within caps.
+- **Pace runner**: both players buy Queen levels cheapest first (`buy-queen-cheapest`) right after `swarm-on-stall`; tendings record the layout's honey/s; the `worthwhileSwarm` check for both players.
+
+**Improvised**:
+- **Kit cells are not entered in `hive.conquered`.** They are opened by the swarm, so jelly (which counts `hive.conquered`) leaves them out with no bookkeeping, and the stall rule's count is unchanged. The Goal's `Conquer the shell beside the Heart` now reads any open ring-1 cell but A, so a kit cell satisfies it (in Nigredo the two readings agree).
+- **Kit cap 5, not 6**: ring 1 has six cells and A is always open, so five kit cells open the whole ring.
+- **Conduit acts at once**: a bought level also adds one to this hive's Conduit allowance, and each swarm sets the new hive's Conduit to L. Starting honey and the kit act only at the next swarm (they describe how a hive opens).
+- **Which items act on the second hive.** The first jelly arrives at the first swarm and is spent in the same tending, after the second hive is founded, so only the multiplier and Conduit can act on it. `worthwhileSwarm` judges the second hive, so the multiplier is the cheap item.
+- **`worthwhileSwarm` reads each tending's flow honey/s as the tending leaves the layout**; the tending that swarms counts toward the second hive.
+
+**Tuning** (`TUNING.queen`, 60h runs, five seeds; the tables below are measured after merging #66 and #68): with the first-pass numbers (starting honey 3, multiplier 5 ×1.5, Conduit 8 ×2, kit 4 ×1.8), cheapest first spent the 28–30 jelly across all four items, the multiplier reached 1–3, and the second hive peaked at 55–250 honey/s against the first hive's 267–358: no seed worthwhile. A scan of multiplier base 1–2 / growth 1.25–1.35, with the other bases raised, passed seeds 1, 5 and 42 every time and failed seeds 4 and 7 every time. Chosen: **starting honey 5 ×1.6, multiplier 2 ×1.3, Conduit 8 ×2 (cap 3), kit 5 ×1.8 (cap 5)**. The first swarm buys multiplier 6 (×2.5), starting honey 2, kit 2 and Conduit 1 (7 on seed 7).
+
+| Player | Seed | Peak honey/s, hive 1 | Hive 2 peak, before → after | Hive 2 reaches hive 1's peak | Worthwhile |
+|---|---|---|---|---|---|
+| plain | 1 | 358 | 186 → 550 | 2.5h (limit 5.4h) | yes |
+| plain | 4 | 349 | 44 → 101 | never | no |
+| plain | 5 | 267 | 186 → 503 | 2.5h (limit 5.0h) | yes |
+| plain | 7 | 4 750 | 206 → 661 | never | no |
+| plain | 42 | 349 | 191 → 489 | 3.3h (limit 5.0h) | yes |
+| searching | all | 14 100–185 000 | 46 → 142–144 | never | no |
+
+- **Seed 4**: the stall rule swarms the second hive at 12.5h, 2.5h after the first swarm, once two ring-1 cells are conquered and a cycle passes without a third; no Queen number moves conquest pace in that hive (only Conduit touches qi). That's #73's table and the stall rule.
+- **Seed 7** (and every searching run): the first hive runs to 16.7–17.5h and peaks at 4 750–185 000 honey/s, built on zodiac levels a hive of 2.5–4h cannot rebuild. The first swarm is late against its 8–10h target, so judging the second hive against that peak is out of the Queen row's reach.
+
+**Pace report** (60h), after (♂ and ♃ are unsealed on no run, before or after):
+
+| Player | Seed | First swarm | ♂ | Swarm hours | Jelly per swarm |
+|---|---|---|---|---|---|
+| plain | 1 | 10.8h | — | 10.8 15.0 19.2 21.7 23.3 28.3 30.8 35.0 40.0 46.7 54.2 59.2 | 30 10 8 3 1 6 1 3 3 3 1 1 |
+| plain | 4 | 10.0h | — | 10.0 12.5 15.0 16.7 18.3 23.3 26.7 30.8 34.2 37.5 41.7 51.7 | 28 3 3 1 1 6 3 3 1 1 1 1 |
+| plain | 5 | 10.0h | — | 10.0 15.0 17.5 20.0 21.7 26.7 29.2 31.7 36.7 40.0 48.3 58.3 | 28 11 3 3 1 6 1 1 3 1 3 1 |
+| plain | 7 | 16.7h | — | 16.7 20.8 23.3 25.8 28.3 30.8 34.2 39.2 42.5 45.8 50.0 55.0 | 47 10 4 3 3 1 3 5 1 1 1 1 |
+| plain | 42 | 10.0h | — | 10.0 14.2 16.7 19.2 20.8 23.3 26.7 30.8 35.8 42.5 50.8 | 28 9 3 3 1 1 3 3 3 3 3 |
+| searching | 1, 5, 42 | 17.5h | — | 17.5 20.0 21.7 23.3 25.0 27.5 30.0 32.5 35.8 39.2 43.3 48.3 55.0 | 50/48 4 1 1 1 1 1 1 1 1 1 1 1 |
+| searching | 4, 7 | 16.7h | — | 16.7 19.2 20.8 22.5 24.2 26.7 29.2 31.7 35.0 38.3 42.5 47.5 54.2 | 50/48 4 1 1 1 1 1 1 1 1 1 1 1 |
+
+- **First swarm unchanged** on every seed for both players (the Queen row acts only after it), so no pinned hour moved: the First swarm, First conquest, ☿, ♀ and zodiac crossover pins stand.
+- **Swarm intervals**: the plain player's `swarmInterval` flags go from 3–4 per run to 3–8, the searching player's from 4 to 9. Later hives swarm 1.6–10h apart (before 2.5–6h), more often early in the arc and some for 1 jelly: the starting kit opens ring-1 cells that are then no conquest to make, so a hive reaches its ring-2 stall sooner, and the searching player's later hives pay 1 jelly each. ♂ is still never unsealed.
+
+**For later tickets**:
+- `#73` (table derivation): derive ring 3 and the sanctum multiples with these Queen numbers in place; later hives open with up to five ring-1 cells (the kit) and a multiplier of ×2.5 or more, and are stalled by ring 2 (18 000 × 1.5^swarms) within 2.5–5h. Seed 4's worthwhile flag comes from its second hive stalling after two ring-1 cells; seed 7's from its first swarm at 16.7h. If rings 1–2 are re-derived under the Queen row's effects (the spec allows it), re-check `worthwhileSwarm`. Queen bases and growth are first-pass; retune them only alongside the table, and keep the multiplier the item the first jelly mostly buys, since it is one of only two that act on the second hive.
+- Seams tested: the engine API (`apply` buyQueen and swarm, `queenCost`, `queenMaxBuy`, `hiveRates` and its cache, `jellyGain`, `disclosure`, `grimoireEntries`, the Goal list), the App render (Queen row, Inspector, stylesheet guard), the save store (v14 migration, v15 round-trip with Queen levels, rejected Queen levels), and the pace runner (`buy-queen-cheapest` on edited states, `runPace` across hives, `worthwhileSwarmFlags`, `tendingRecord`, each player's checks).

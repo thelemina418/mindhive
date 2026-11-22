@@ -12,6 +12,7 @@ import { answerHonesty, away, beginFlow, credit, endFlow, join, pauseFlow, remai
 import { breathe, breatherHoney, endBreather, takeBreather } from './breather';
 import { buySign, signAffordable, SIGNS } from './zodiac';
 import { swarm } from './swarm';
+import { buyQueen } from './queen';
 import { earn, session, sessionPlanet, type Action, type GameState, type Mode } from './state';
 
 export * from './hive';
@@ -24,6 +25,7 @@ export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAll
 export { reachesTarget, canTarget, targetUnlocked } from './target';
 export { arcOf, arcRules, type ArcRules } from './arc';
 export { goal, GOALS, sanctumReached } from './goal';
+export { isQueenItem, QUEEN_ITEMS, queenCost, queenEffect, queenMaxBuy, type QueenItemInfo } from './queen';
 export { canSwarm, jellyGain, SWARM, type SwarmItem } from './swarm';
 export { disclosure, type Disclosed } from './disclosure';
 export { absorbedShare, nextAutoTarget } from './conquest';
@@ -79,6 +81,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     intentions: {},
     grimoire: openingGrimoire(),
     zodiac: {},
+    queen: {},
   });
 }
 
@@ -137,6 +140,8 @@ function applyAction(state: GameState, action: Action): GameState {
     // One level, or with `max` as many as honey covers.
     case 'buySign':
       return buySign(state, action.sign, action.max);
+    case 'buyQueen':
+      return buyQueen(state, action.item, action.max);
     case 'swarm':
       return swarm(state, action.at);
   }

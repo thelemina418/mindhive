@@ -28,6 +28,7 @@ import {
   resistanceLeft,
   sameCell,
   swarmOnStall,
+  buyQueenCheapest,
   targetGoalSanctumFirst,
   unplaced,
 } from './moves';
@@ -146,9 +147,10 @@ function targetTowardGoalSanctum(state: GameState, at: number): GameState {
   return state;
 }
 
-/** The plain player’s tending, in order: swarm on a stall, buy signs, place the allowance, then target. */
+/** The plain player’s tending, in order: swarm on a stall, buy Queen levels, buy signs, place the allowance, then target. */
 export const PLAIN: Player = [
   { id: 'swarm-on-stall', tend: swarmOnStall },
+  { id: 'buy-queen-cheapest', tend: buyQueenCheapest },
   { id: 'buy-cheapest-affordable', tend: buyCheapestAffordable },
   { id: 'place-on-joined-cells', tend: placeOnJoinedCells },
   { id: 'target-toward-goal-sanctum', tend: targetTowardGoalSanctum },
