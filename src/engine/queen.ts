@@ -1,6 +1,6 @@
 /**
  * The Queen row (06-albedo.md, Royal jelly and the Queen row): permanent
- * upgrades bought with royal jelly, a level at a time, kept across every
+ * items bought with royal jelly, a level at a time, kept across every
  * swarm. The catalogue and the queries over a state's Queen levels. Pure.
  */
 import { add, gte, lte, mul, pow, sub, ZERO, type Num } from './num';
@@ -71,7 +71,7 @@ export function queenEffect(queen: QueenLevels, item: QueenItem): Num {
     case 'startingHoney':
       return mul(TUNING.queen.startingHoney.honey, l * l);
     case 'multiplier':
-      return add(1, TUNING.queen.multiplier.step * l);
+      return add(ZERO, queenMultiplier(queen));
     case 'conduit':
     case 'kit':
       return add(ZERO, l);
@@ -79,7 +79,9 @@ export function queenEffect(queen: QueenLevels, item: QueenItem): Num {
 }
 
 /** The honey multiplier at the Heart, ×(1 + step × L): ×1 with none bought. */
-export const queenMultiplier = (queen: QueenLevels): number => 1 + TUNING.queen.multiplier.step * levelOf(queen, 'multiplier');
+export function queenMultiplier(queen: QueenLevels): number {
+  return 1 + TUNING.queen.multiplier.step * levelOf(queen, 'multiplier');
+}
 
 /**
  * Buys one level of `item`, spending exactly its cost, or with `max` as many

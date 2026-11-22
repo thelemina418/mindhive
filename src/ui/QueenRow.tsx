@@ -1,4 +1,4 @@
-import { fmt, gte } from '../engine/num';
+import { fmt, gte, type Num } from '../engine/num';
 import { QUEEN_ITEMS, queenCost, queenEffect, type Action, type GameState, type QueenItem, type QueenItemInfo } from '../engine/engine';
 
 export interface QueenRowProps {
@@ -17,20 +17,20 @@ export function queenReadout(state: GameState, { item, label }: QueenItemInfo): 
   return next === null ? level : `${level} · ${fmt(next.ceil())}`;
 }
 
+/**
+ * Each item's effect line, given its effect at the levels held. The
+ * multiplier is a small factor (×1.25, ×1.5), which `fmt` would truncate to
+ * a whole number, so it prints as the number itself.
+ */
+const EFFECT_LINES: Record<QueenItem, (effect: Num) => string> = {
+  startingHoney: (e) => `each new hive opens with ${fmt(e)} honey`,
+  multiplier: (e) => `honey at the Heart ×${e.toNumber()}`,
+  conduit: (e) => `+${fmt(e)} Conduit in every hive`,
+  kit: (e) => `${fmt(e)} ring-1 cells open in each new hive`,
+};
+
 /** What `item` does at the levels held: the Inspector's effect line. */
-export function queenEffectLine(state: GameState, item: QueenItem): string {
-  const effect = queenEffect(state.queen, item);
-  switch (item) {
-    case 'startingHoney':
-      return `each new hive opens with ${fmt(effect)} honey`;
-    case 'multiplier':
-      return `honey at the Heart ×${effect.toNumber()}`;
-    case 'conduit':
-      return `+${fmt(effect)} Conduit in every hive`;
-    case 'kit':
-      return `${fmt(effect)} ring-1 cells open in each new hive`;
-  }
-}
+export const queenEffectLine = (state: GameState, item: QueenItem): string => EFFECT_LINES[item](queenEffect(state.queen, item));
 
 /**
  * The Queen row (spec 06): the four permanent items bought with royal jelly,
