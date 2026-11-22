@@ -223,6 +223,11 @@ export interface VarietyInfo {
    * (Thoth): the router and paths treat the cell beyond the gap as adjacent.
    */
   readonly jumps?: true;
+  /**
+   * True when the glyph also fixes Tide from every route beside it, once per
+   * route, and spares the glyphs beside it their drain in a breather (Selene).
+   */
+  readonly salts?: true;
   /** The store this glyph feeds, which the Inspector shows beside it. */
   readonly store?: 'Tide';
   /**
@@ -236,6 +241,10 @@ export interface VarietyInfo {
 /** Mercury: passes qi on without loss. */
 const mercury = (qi: Qi): Qi => qi;
 
+/** Salt: in flow, fixes its share of the qi entering the glyph into Tide; in a breather, nothing. */
+const salt = (qi: Qi, fixing: boolean): Qi =>
+  fixing ? { ...qi, rate: mul(qi.rate, 1 - TUNING.salt), fixed: add(qi.fixed, mul(qi.rate, TUNING.salt)) } : qi;
+
 export const CATALOGUE: Record<Variety, VarietyInfo> = {
   Sol: {
     planet: 'Sun',
@@ -245,14 +254,8 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
     ayin: true,
     step: (qi) => ({ ...qi, rate: mul(qi.rate, TUNING.sulphur) }),
   },
-  Luna: {
-    planet: 'Moon',
-    principle: 'Salt',
-    tint: 'Water',
-    store: 'Tide',
-    step: (qi, fixing) =>
-      fixing ? { ...qi, rate: mul(qi.rate, 1 - TUNING.salt), fixed: add(qi.fixed, mul(qi.rate, TUNING.salt)) } : qi,
-  },
+  Luna: { planet: 'Moon', principle: 'Salt', tint: 'Water', store: 'Tide', step: salt },
+  Selene: { planet: 'Moon', principle: 'Salt', tint: 'Water', store: 'Tide', salts: true, step: salt },
   Hermes: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', step: mercury },
   Thoth: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', jumps: true, step: mercury },
   Aphrodite: { planet: 'Venus', principle: 'Mercury', tint: 'Earth', pulls: true, step: mercury },
