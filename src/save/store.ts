@@ -213,9 +213,10 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     if (!isPlain(blob.state)) return { ...blob, version: 14 };
     return { ...blob, version: 14, state: { ...blob.state, zodiac: {} } };
   },
-  // v15: the state carries royal jelly, the honey made by this hive and, on
-  // the hive, the cell of each sanctum (spec 06). No v14 save had swarmed, so
-  // it has no jelly and its first hive is its only hive: hive honey is all the
+  // v15: the state carries royal jelly, the Queen row's levels, the honey
+  // made by this hive and, on the hive, the cell of each sanctum (spec 06).
+  // No v14 save had swarmed, so it has no jelly, nothing bought, and its
+  // first hive is its only hive: hive honey is all the
   // honey it made, read from what it recorded (sanctumSites, hiveHoneyOf).
   14: (blob) => {
     if (!isPlain(blob.state)) return { ...blob, version: 15 };
@@ -226,6 +227,7 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
       state: {
         ...blob.state,
         royalJelly: encode(ZERO),
+        queen: {},
         hiveHoney: hiveHoneyOf(blob.state),
         hive: isPlain(hive) ? { ...hive, sanctums: sanctumSites(blob.state, hive) } : hive,
       },

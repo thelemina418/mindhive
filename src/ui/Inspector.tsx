@@ -1,6 +1,7 @@
 import { fmt, fmtRate, gt, lt, lte, toNumber, type Num } from '../engine/num';
 import { ELEMENT_SYMBOL, percent } from './format';
 import { signReadout } from './ZodiacRow';
+import { queenEffectLine, queenReadout } from './QueenRow';
 import {
   absorbedShare,
   reachesTarget,
@@ -8,12 +9,15 @@ import {
   elementBonus,
   rulerMultiplier,
   isPath,
+  isQueenItem,
   isSign,
   PATHS,
+  QUEEN_ITEMS,
   signInfo,
   signOpen,
   targetUnlocked,
   CATALOGUE,
+  isMapped,
   keyOf,
   PLANET_SYMBOL,
   ring,
@@ -25,6 +29,7 @@ import {
   type HiveRates,
   type PathName,
   type SigilKind,
+  type QueenItem,
   type Sign,
   type Variety,
 } from '../engine/engine';
@@ -77,8 +82,8 @@ function routeLine(k: CellKey, state: GameState, rates: HiveRates): string {
 export interface InspectorProps {
   state: GameState;
   rates: HiveRates;
-  /** The cell, sign or path clicked last. */
-  inspected: Hex | Sign | PathName;
+  /** The cell, sign, Queen item or path clicked last. */
+  inspected: Hex | Sign | QueenItem | PathName;
   /** Sends `target` and `clearTarget`. */
   dispatch: (action: Action) => void;
   /** Wall-clock ms, stamping the actions sent. */
@@ -86,14 +91,20 @@ export interface InspectorProps {
 }
 
 /**
- * The fixed Inspector panel: the clicked cell's or sign's readout, one line
+ * The fixed Inspector panel: the clicked cell's, sign's or Queen item's readout, one line
  * each. A sanctum's name line is dim, as its planet's glyph is on the map.
  */
 export function Inspector({ state, rates, inspected, dispatch, now }: InspectorProps) {
-  const cell = isSign(inspected) || isPath(inspected) ? null : inspected;
-  const lines = isSign(inspected) ? inspectSign(inspected, state) : isPath(inspected) ? inspectPath(inspected, rates) : inspect(inspected, state, rates);
+  const cell = isSign(inspected) || isQueenItem(inspected) || isPath(inspected) ? null : inspected;
+  const lines = isSign(inspected)
+    ? inspectSign(inspected, state)
+    : isQueenItem(inspected)
+      ? inspectQueen(inspected, state)
+      : isPath(inspected)
+        ? inspectPath(inspected, rates)
+        : inspect(inspected, state, rates);
   const cellState = cell && state.hive.cells[keyOf(cell)];
-  const sanctum = cellState?.kind === 'sealed' && cellState.sanctum !== null && ring(cell!) <= state.hive.maxRadius;
+  const sanctum = cellState?.kind === 'sealed' && cellState.sanctum !== null && isMapped(state.hive, cell!);
   return (
     <aside class="inspector" aria-label="Inspector">
       {lines.map((line, i) => (
@@ -142,7 +153,7 @@ function TargetControl({ state, cell, dispatch, now }: { state: GameState; cell:
 export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[] {
   const k = keyOf(cell);
   const { hive } = state;
-  const at = ring(cell) > hive.maxRadius ? undefined : hive.cells[k];
+  const at = isMapped(hive, cell) ? hive.cells[k] : undefined;
   switch (at?.kind) {
     case undefined:
     case 'unmapped':
@@ -150,6 +161,8 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
     case 'heart':
       return ['Heart', `Honey  ${fmt(state.honey)}  · ${fmtRate(rates.honey)}/s`];
     case 'sealed':
+      // ♄'s sanctum is mapped beyond the radius, reached but sealed until spec 07.
+      if (ring(cell) > hive.maxRadius) return [`${PLANET_SYMBOL.Saturn} sanctum · sealed`];
       return [
         ...(at.sanctum
           ? [`${PLANET_SYMBOL[at.sanctum]} Sanctum · ${at.sanctum}`, `Conquering it unseals ${at.sanctum}`]
@@ -238,3 +251,9 @@ export function inspectSign(sign: Sign, state: GameState): string[] {
   }
   return [`${details.symbol} ${details.name} · ruled by ${ruler} · sealed`];
 }
+
+/** The Inspector's readout for a Queen row item: its readout as the row shows it (level and next cost), then its effect. */
+export const inspectQueen = (item: QueenItem, state: GameState): string[] => [
+  queenReadout(state, QUEEN_ITEMS.find((q) => q.item === item)!),
+  queenEffectLine(state, item),
+];

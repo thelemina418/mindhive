@@ -6,7 +6,8 @@
 import { add, floor, gt, log10, mul, ZERO, type Num } from './num';
 import { TUNING } from './catalogue';
 import { generateHive, nextSeed } from './generate';
-import type { Planet } from './hive';
+import { DIRECTIONS, keyOf, OPENING_DIRECTION, type Hive, type Planet } from './hive';
+import { queenEffect } from './queen';
 import type { GameState, SwarmEntry } from './state';
 
 /** One line of the swarm's ledger: its copy, and the part of the state it names. */
@@ -20,8 +21,8 @@ export interface SwarmItem {
  * What a swarm resets and what it keeps, in the words of progression-map.md.
  * The one table the confirmation renders and the swarm tests check the action
  * against, so the two cannot disagree. Every reset item is back to a fresh
- * game's value after a swarm; every kept item is unchanged, but royal jelly,
- * which the swarm adds to.
+ * game's value after a swarm with nothing bought on the Queen row; every kept
+ * item is unchanged, but royal jelly, which the swarm adds to.
  */
 export const SWARM: { readonly resets: readonly SwarmItem[]; readonly keeps: readonly SwarmItem[] } = {
   resets: [
@@ -38,6 +39,7 @@ export const SWARM: { readonly resets: readonly SwarmItem[]; readonly keeps: rea
     { label: 'Lifetime flow time', of: (s) => s.credited },
     { label: 'Unsealed planets', of: (s) => s.unsealed },
     { label: 'Royal jelly', of: (s) => s.royalJelly },
+    { label: 'Queen row purchases', of: (s) => s.queen },
   ],
 };
 
@@ -65,12 +67,33 @@ export function jellyGain(state: Pick<GameState, 'hive' | 'hiveHoney'>): Num {
 }
 
 /**
+ * `hive` with the Queen row's starting kit and permanent Conduit applied: the
+ * first `kit` ring-1 cells in DIRECTIONS order, skipping the opening cell and
+ * any sanctum's, opened empty and left out of `conquered` (so of jelly), and
+ * the sigil allowance set to the permanent Conduit.
+ */
+function furnish(hive: Hive, queen: GameState['queen']): Hive {
+  const kit = queenEffect(queen, 'kit').toNumber();
+  const conduit = queenEffect(queen, 'conduit').toNumber();
+  const sites = new Set(Object.values(hive.sanctums));
+  const cells = { ...hive.cells };
+  DIRECTIONS.map(keyOf)
+    .filter((k) => k !== keyOf(OPENING_DIRECTION) && !sites.has(k) && cells[k]?.kind === 'sealed')
+    .slice(0, kit)
+    .forEach((k) => (cells[k] = { kind: 'open' }));
+  const sigils = conduit > 0 ? { ...hive.allowance.sigils, Conduit: conduit } : hive.allowance.sigils;
+  return { ...hive, cells, allowance: { ...hive.allowance, sigils } };
+}
+
+/**
  * Swarms at `at`: refused (the very same state) unless `canSwarm`. Pays
  * `jellyGain` into royal jelly, counts the swarm, founds the next hive from a
  * seed derived from this one (`nextSeed`), in the arc the new count gives,
- * with every unsealed planet's sanctum an ordinary qliphah. Honey, hive honey,
- * Tide, absorbed qi, sign levels and the report are cleared, and the swarm
- * joins the history. Everything else, real-life progress above all, is kept.
+ * with every unsealed planet's sanctum an ordinary qliphah, then furnishes it
+ * from the Queen row: its starting kit, permanent Conduit and starting honey.
+ * Hive honey, Tide, absorbed qi, sign levels and the report are cleared, and
+ * the swarm joins the history. Everything else, real-life progress and the
+ * Queen row above all, is kept.
  */
 export function swarm(state: GameState, at: number): GameState {
   if (!canSwarm(state)) return state;
@@ -83,8 +106,8 @@ export function swarm(state: GameState, at: number): GameState {
     seed,
     swarms,
     royalJelly: add(state.royalJelly, jelly),
-    hive: generateHive(seed, swarms, state.unsealed),
-    honey: ZERO,
+    hive: furnish(generateHive(seed, swarms, state.unsealed), state.queen),
+    honey: queenEffect(state.queen, 'startingHoney'),
     hiveHoney: ZERO,
     tide: ZERO,
     absorbed: {},

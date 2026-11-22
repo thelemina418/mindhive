@@ -5,8 +5,8 @@
  */
 import { arcOf } from './arc';
 import type { BuiltArc } from './catalogue';
-import { hexOf, keyOf, ring, type Hive, type Planet } from './hive';
-import { isTargetable } from './target';
+import { hexOf, keyOf, OPENING_DIRECTION, ring, type Hive, type Planet } from './hive';
+import { bordersHive } from './target';
 import { hiveRates } from './routing';
 
 /** What a Goal is judged from: the layout, the unsealed planets and the swarm count (which gives the arc). */
@@ -25,8 +25,13 @@ const solReachesHeart = (state: Judged): boolean =>
     return r.cells !== null && content?.kind === 'glyph' && content.variety === 'Sol';
   });
 
-/** Whether a ring-1 cell, a shell beside the Heart, has been conquered. */
-const shellConquered = (state: Judged): boolean => state.hive.conquered.some((k) => ring(hexOf(k)) === 1);
+/**
+ * Whether a ring-1 cell, a shell beside the Heart, has been conquered, or
+ * opened by the Queen row's starting kit: any open ring-1 cell but the
+ * opening one.
+ */
+const shellConquered = (state: Judged): boolean =>
+  Object.entries(state.hive.cells).some(([k, c]) => c.kind === 'open' && ring(hexOf(k)) === 1 && k !== keyOf(OPENING_DIRECTION));
 
 /** Whether `planet` is unsealed: its sanctum conquered. */
 const unsealed =
@@ -36,13 +41,21 @@ const unsealed =
 
 /**
  * Whether `planet`'s sanctum is reached: its cell borders an open cell or the
- * Heart, so it can be targeted. Done for good once the planet is unsealed.
+ * Heart, so it can be targeted (all but ♄'s, which spec 06 maps beyond the
+ * radius to be reached and not targeted). Done for good once the planet is
+ * unsealed.
  */
-const sanctumReached =
+export function sanctumReached(state: Pick<Judged, 'hive' | 'unsealed'>, planet: Planet): boolean {
+  return (
+    state.unsealed.includes(planet) ||
+    Object.entries(state.hive.cells).some(([k, c]) => c.kind === 'sealed' && c.sanctum === planet && bordersHive(state.hive, hexOf(k)))
+  );
+}
+
+const reached =
   (planet: Planet) =>
   (state: Judged): boolean =>
-    unsealed(planet)(state) ||
-    Object.entries(state.hive.cells).some(([k, c]) => c.kind === 'sealed' && c.sanctum === planet && isTargetable(state.hive, hexOf(k)));
+    sanctumReached(state, planet);
 
 /** Whether the hive has swarmed at least once. */
 const swarmed = (state: Judged): boolean => state.swarms >= 1;
@@ -51,17 +64,33 @@ const swarmed = (state: Judged): boolean => state.swarms >= 1;
 const NIGREDO_GOALS: readonly GoalItem[] = [
   { text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
   { text: 'Conquer the shell beside the Heart', done: shellConquered },
-  { text: 'Reach the ☿ sanctum', done: sanctumReached('Mercury') },
+  { text: 'Reach the ☿ sanctum', done: reached('Mercury') },
   { text: 'Unseal ☿', done: unsealed('Mercury') },
-  { text: 'Reach the ♀ sanctum', done: sanctumReached('Venus') },
+  { text: 'Reach the ♀ sanctum', done: reached('Venus') },
   { text: 'Unseal ♀', done: unsealed('Venus') },
   { text: 'Swarm', done: swarmed },
 ];
 
-/** Each arc's priority list. Albedo holds Nigredo's until spec 06 gives it its own. */
+/**
+ * Albedo's priority list (spec 06, Goal line). Unsealing is permanent, so ♂'s
+ * and ♃'s items stay done in every later hive. Its last item, `Swarm`, is
+ * always done in Albedo, so it shows once ♄'s sanctum is reached.
+ */
+const ALBEDO_GOALS: readonly GoalItem[] = [
+  { text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
+  { text: 'Conquer the shell beside the Heart', done: shellConquered },
+  { text: 'Reach the ♂ sanctum', done: reached('Mars') },
+  { text: 'Unseal ♂', done: unsealed('Mars') },
+  { text: 'Reach the ♃ sanctum', done: reached('Jupiter') },
+  { text: 'Unseal ♃', done: unsealed('Jupiter') },
+  { text: 'Reach the ♄ sanctum', done: reached('Saturn') },
+  { text: 'Swarm', done: swarmed },
+];
+
+/** Each arc's priority list. */
 export const GOALS: Readonly<Record<BuiltArc, readonly GoalItem[]>> = {
   Nigredo: NIGREDO_GOALS,
-  Albedo: NIGREDO_GOALS,
+  Albedo: ALBEDO_GOALS,
 };
 
 /** The one Goal to show now: the first not-done item of the arc's list, or the last when all are done. */

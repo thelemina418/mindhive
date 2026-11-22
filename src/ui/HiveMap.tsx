@@ -3,10 +3,10 @@ import { ELEMENT_SYMBOL } from './format';
 import {
   cellsWithin,
   HIVE_RADIUS,
+  isMapped,
   PATHS,
   keyOf,
   PLANET_SYMBOL,
-  ring,
   type ActivePath,
   type CellState,
   type Content,
@@ -86,7 +86,7 @@ interface CellProps {
 function Cell({ hive, targetShare, cell, picked, inspected, available, onClick, onDragStart, onDrop }: CellProps) {
   const k = keyOf(cell);
   const state = hive.cells[k]!;
-  const drawn: Drawn = ring(cell) > hive.maxRadius ? 'unmapped' : state.kind;
+  const drawn: Drawn = isMapped(hive, cell) ? state.kind : 'unmapped';
   const [x, y] = centre(cell);
   const content = drawn === 'open' ? hive.contents[k] : undefined;
   // The target is drawn selected, inset like a picked glyph, with its resistance bar.

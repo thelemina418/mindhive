@@ -8,6 +8,8 @@ import {
   apply,
   canSwarm,
   jellyGain,
+  QUEEN_ITEMS,
+  queenCost,
   canTarget,
   cellsWithin,
   CATALOGUE,
@@ -30,7 +32,7 @@ import {
   type Sign,
   type Variety,
 } from '../engine/engine';
-import { gt, ZERO, type Num } from '../engine/num';
+import { gt, gte, ZERO, type Num } from '../engine/num';
 
 /** A glyph variety, or a sigil kind (a Conduit). */
 export type Piece = Variety | SigilKind;
@@ -73,14 +75,18 @@ export function resistanceLeft(state: GameState, c: Hex): Num {
 /** Whether two cells are the same cell. */
 export const sameCell = (a: Hex, b: Hex): boolean => keyOf(a) === keyOf(b);
 
-/** The sanctums in the order Nigredo's Goal line names them (GOALS.Nigredo): ☿'s, then ♀'s. */
-const GOAL_SANCTUMS: readonly Planet[] = ['Mercury', 'Venus'];
+/**
+ * The sanctums in the order the Goal lines name them: Nigredo's ☿ and ♀
+ * (GOALS.Nigredo), then Albedo's ♂, ♃ and ♄ (GOALS.Albedo).
+ */
+const GOAL_SANCTUMS: readonly Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
 
 /**
- * The cell of the sanctum the Goal names, or leads toward: ☿'s until ☿ is
- * unsealed, then ♀'s. Before the Goal reaches ☿ (Place Sol, Conquer the
- * shell) it is still ☿'s, the first sanctum on the line. Null once both are
- * unsealed, or when this hive has no such sanctum.
+ * The cell of the sanctum the Goal names, or leads toward: the first on the
+ * line whose planet is still sealed, ☿'s, then ♀'s, ♂'s, ♃'s and ♄'s. Before
+ * the Goal reaches it (Place Sol, Conquer the shell) it is still that one.
+ * Null when this hive has no such sanctum (♄'s before ♂ and ♃ are both
+ * unsealed). ♄'s cannot be targeted, so it only steers targeting toward it.
  */
 export function goalSanctum(state: GameState): Hex | null {
   const planet = GOAL_SANCTUMS.find((p) => !state.unsealed.includes(p));
@@ -145,4 +151,24 @@ export function swarmOnStall(state: GameState, at: number, previous: GameState |
   if (!previous || !canSwarm(state) || !gt(jellyGain(state), 0)) return state;
   if (state.hive.conquered.length !== previous.hive.conquered.length) return state;
   return apply(state, { type: 'swarm', at });
+}
+
+/**
+ * Spends royal jelly on the Queen row, only through `apply`: while any
+ * item's next level is affordable, buys one level of the one whose next
+ * level costs least, the row's order on a tie (#60, Pace runner: as it buys
+ * signs). An item at its cap is passed over.
+ */
+export function buyQueenCheapest(state: GameState, at: number): GameState {
+  let s = state;
+  for (;;) {
+    const cheapest = QUEEN_ITEMS.map(({ item }) => ({ item, cost: queenCost(s, item) }))
+      .filter((c): c is { item: (typeof c)['item']; cost: Num } => c.cost !== null)
+      .sort((a, b) => a.cost.cmp(b.cost))[0];
+    if (!cheapest || !gte(s.royalJelly, cheapest.cost)) return s;
+    const next = apply(s, { type: 'buyQueen', item: cheapest.item, max: false, at });
+    // Refused (outside tending, or an honesty report owed): nothing more to buy now.
+    if (next === s) return s;
+    s = next;
+  }
 }

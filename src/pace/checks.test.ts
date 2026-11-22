@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { allowanceFlags, buyingFlags, CHECKS, earlyMercuryFlags, paceFlags, swarmIntervalFlags } from './checks';
+import { allowanceFlags, buyingFlags, CHECKS, earlyMercuryFlags, paceFlags, swarmIntervalFlags, worthwhileSwarmFlags } from './checks';
 import { tendingRecord, type TendingRecord } from './tendings';
-import { initialState } from '../engine/engine';
+import { hiveRates, initialState } from '../engine/engine';
 import { D } from '../engine/num';
 
 /** A tending at `hours` with nothing else of note: allowance equal to open cells, nothing bought or unsealed. */
@@ -12,6 +12,7 @@ const tending = (hours: number, over: Partial<TendingRecord> = {}): TendingRecor
   levelsBought: 0,
   unsealedCount: 0,
   swarms: 0,
+  honeyRate: 0,
   ...over,
 });
 
@@ -27,9 +28,10 @@ describe('tendingRecord', () => {
       zodiac: { Leo: 2 },
       hive: { ...start.hive, cells: { ...start.hive.cells, '0,1': { kind: 'open' as const }, '1,-1': { kind: 'open' as const } } },
     };
-    const after = { ...before, zodiac: { Leo: 4, Cancer: 1 }, honey: D(0) };
+    const after = { ...before, zodiac: { Leo: 4, Cancer: 1 }, honey: D(0), queen: { multiplier: 2 } };
     // A and B and the two opened: 4 open cells. ☉ 1 + 1, ☽ 1 and ☿ 1: 4 glyphs. ♌ 2 → 4 and ♋ 0 → 1: 3 levels.
-    expect(tendingRecord(before, after)).toEqual({ hours: 3, openCells: 4, glyphAllowance: 4, levelsBought: 3, unsealedCount: 1, swarms: 0 });
+    // The layout makes the after state's honey/s in flow, Queen multiplier included.
+    expect(tendingRecord(before, after)).toEqual({ hours: 3, openCells: 4, glyphAllowance: 4, levelsBought: 3, unsealedCount: 1, swarms: 0, honeyRate: hiveRates(after).honey.toNumber() });
   });
 });
 
@@ -116,5 +118,40 @@ describe('paceFlags', () => {
 
   it('leaves out a check the caller does not name', () => {
     expect(paceFlags(report, [CHECKS.allowance, CHECKS.buying])).not.toContain('☿ unsealed at 2.5h, before 3h');
+  });
+});
+
+describe('the worthwhile swarm check', () => {
+  /** A first hive peaking at 10 honey/s and swarming at 10h, then the second hive's tendings. */
+  const run = (...second: TendingRecord[]) => [
+    tending(4, { honeyRate: 6 }),
+    tending(8, { honeyRate: 10 }),
+    tending(9, { honeyRate: 9 }),
+    tending(10, { honeyRate: 1, swarms: 1 }),
+    ...second,
+  ];
+
+  it('passes when the second hive reaches the first hive’s peak within half the first hive’s time', () => {
+    expect(worthwhileSwarmFlags(run(tending(12, { honeyRate: 5, swarms: 1 }), tending(15, { honeyRate: 10, swarms: 1 })))).toEqual([]);
+  });
+
+  it('flags a second hive that takes more than half the first hive’s time to reach its peak', () => {
+    expect(worthwhileSwarmFlags(run(tending(15.5, { honeyRate: 10, swarms: 1 })))).toEqual([
+      'second hive reached the first hive’s peak 10 honey/s 5.5h after the first swarm, more than half the first hive’s 10.0h',
+    ]);
+  });
+
+  it('flags a second hive that never reaches the first hive’s peak, a third hive’s rate not counted', () => {
+    expect(worthwhileSwarmFlags(run(tending(12, { honeyRate: 9, swarms: 1 }), tending(13, { honeyRate: 50, swarms: 2 })))).toEqual([
+      'second hive never reached the first hive’s peak 10 honey/s',
+    ]);
+  });
+
+  it('says nothing before the first swarm', () => {
+    expect(worthwhileSwarmFlags([tending(4, { honeyRate: 6 })])).toEqual([]);
+  });
+
+  it('is one of the named checks', () => {
+    expect(CHECKS.worthwhileSwarm({ reached: [], tendings: run() })).toEqual(['second hive never reached the first hive’s peak 10 honey/s']);
   });
 });

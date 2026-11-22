@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createSaveStore, type SaveStorage } from './store';
-import { advanceTo, apply, canSwarm, cellsWithin, FIRST_SEED, generateHive, initialState, keyOf, remaining, ring, type GameState } from '../engine/engine';
+import { advanceTo, apply, canSwarm, cellsWithin, FIRST_SEED, generateHive, initialState, keyOf, remaining, ring, TUNING, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { conquerSanctum } from '../engine/sanctum.test-helper';
+import { besideSaturn } from '../engine/saturn.test-helper';
 
 const KEY = 'mindhive.save';
 
@@ -161,6 +162,13 @@ describe('save store', () => {
     const storage = fakeStorage();
     createSaveStore(storage).save(arranged);
     expect(createSaveStore(storage).load()).toEqual(arranged);
+  });
+
+  it('round-trips a hive with the ♄ sanctum mapped beyond its radius', () => {
+    const { state } = besideSaturn();
+    const storage = fakeStorage();
+    createSaveStore(storage).save(state);
+    expect(createSaveStore(storage).load()).toEqual(state);
   });
 
   it('loads a hive saved under the old generator unchanged: its sanctum cells and 1e6 resistances kept', () => {
@@ -617,15 +625,17 @@ describe('save store', () => {
     const v14 = (state: GameState) => {
       const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(state));
       delete blob.state.royalJelly;
+      delete blob.state.queen;
       delete blob.state.hiveHoney;
       delete blob.state.hive.sanctums;
       return JSON.stringify({ ...blob, version: 14 });
     };
 
-    it('fresh, loads with no jelly, no swarms, no hive honey and its sanctums’ cells', () => {
+    it('fresh, loads with no jelly, nothing bought, no swarms, no hive honey and its sanctums’ cells', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v14(initialState()) })).load()!;
       expect(loaded).toEqual(initialState());
       expect(loaded.royalJelly).toEqual(D(0));
+      expect(loaded.queen).toEqual({});
       expect(loaded.swarms).toBe(0);
     });
 
@@ -654,12 +664,14 @@ describe('save store', () => {
     const swarmed = (): GameState => {
       const past = conquerSanctum('Venus', conquerSanctum('Mercury'));
       const once = apply(past, { type: 'swarm', at: 5_000_000 });
-      return apply({ ...once, unsealed: ['Mercury', 'Venus'] }, { type: 'swarm', at: 9_000_000 });
+      const bought = apply(once, { type: 'buyQueen', item: 'multiplier', max: true, at: 5_000_000 });
+      return apply({ ...bought, unsealed: ['Mercury', 'Venus'] }, { type: 'swarm', at: 9_000_000 });
     };
 
-    it('round-trips exactly, jelly, swarm count and swarm history included', () => {
+    it('round-trips exactly, jelly, Queen levels, swarm count and swarm history included', () => {
       const s = swarmed();
       expect(s.swarms).toBe(2);
+      expect(s.queen.multiplier).toBeGreaterThan(0);
       expect(s.history.filter((e) => e.kind === 'swarm')).toHaveLength(2);
       const storage = fakeStorage();
       createSaveStore(storage).save(s);
@@ -676,6 +688,18 @@ describe('save store', () => {
       newer.save(swarmed());
       expect(older.save(initialState())).toBe('stale');
       expect(createSaveStore(storage).load()).toEqual(swarmed());
+    });
+
+    it.each([
+      ['negative', { kit: -1 }],
+      ['fractional', { multiplier: 1.5 }],
+      ['beyond its cap', { kit: TUNING.queen.kit.cap! + 1 }],
+      ['not a Queen item', { wings: 1 }],
+      ['not a record', [1]],
+    ])('is rejected with Queen levels %s', (_, queen) => {
+      const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(swarmed()));
+      blob.state.queen = queen;
+      expect(createSaveStore(fakeStorage({ [KEY]: JSON.stringify(blob) })).load()).toBeNull();
     });
 
     it('is rejected with a sanctum cell that is not a cell key', () => {

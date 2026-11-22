@@ -132,6 +132,23 @@ export const TUNING = {
    * also a conquest, so it counts 1 + 5. Fixed by the spec, not tuned.
    */
   jelly: { conquest: 1, sanctum: 5, logDivisor: 10 },
+  /**
+   * The Queen row (spec 06, #64): each item's next level costs base ×
+   * growth^level royal jelly, up to its cap (null for none). Starting honey
+   * opens each new hive with honey × L²; the honey multiplier makes honey at
+   * the Heart ×(1 + step × L) (ADR 0001); Conduit is +L permanent Conduit
+   * allowance; the starting kit opens L ring-1 cells, at most the five
+   * beside the Heart that are not the opening cell. Only the multiplier and
+   * Conduit act on the hive a purchase is made in, so the multiplier is the
+   * cheap one: the first swarm's 28–30 jelly buys six levels of it, which
+   * makes the first swarm worthwhile on seeds 1, 5 and 42 (docs/build-log.md, #64).
+   */
+  queen: {
+    startingHoney: { base: 5, growth: 1.6, cap: null, honey: 100 },
+    multiplier: { base: 2, growth: 1.3, cap: null, step: 0.25 },
+    conduit: { base: 8, growth: 2, cap: 3 },
+    kit: { base: 5, growth: 1.8, cap: 5 },
+  },
 } as const;
 
 /** The four macro stages of the game. */

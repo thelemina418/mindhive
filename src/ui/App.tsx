@@ -1,12 +1,13 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt } from '../engine/num';
-import { absorbedShare, breatherLength, canSwarm, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, isPath, isSign, jellyGain, keyOf, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type PathName, type Sign, type SigilKind, type Variety } from '../engine/engine';
+import { absorbedShare, breatherLength, canSwarm, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, isPath, isQueenItem, isSign, jellyGain, keyOf, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type PathName, type QueenItem, type Sign, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector } from './Inspector';
 import { LevelBar } from './LevelBar';
 import { PlanetPanel } from './PlanetPanel';
 import { ZodiacRow } from './ZodiacRow';
+import { QueenRow } from './QueenRow';
 import { ConquestBar } from './ConquestBar';
 import { BeginFlowDialog, openDraft, type BeginDraft } from './BeginFlowDialog';
 import { SwarmDialog } from './SwarmDialog';
@@ -48,8 +49,8 @@ export interface AppProps {
   localDay?: LocalDay;
 }
 
-/** What the Inspector shows: a cell of the hive, or a sign of the zodiac row. */
-export type Inspected = Hex | Sign | PathName;
+/** What the Inspector shows: a cell of the hive, a sign of the zodiac row, an item of the Queen row or a path on the map. */
+export type Inspected = Hex | Sign | QueenItem | PathName;
 
 /** The views the screen can show. */
 export type View = 'hive' | 'almanac' | 'grimoire';
@@ -195,7 +196,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const endDrag = () => (drag.value = null);
   // The rates of the mode producing now; tending shows what flow would make.
   const selected = inspected.value;
-  const inspectedCell = selected === null || isSign(selected) || isPath(selected) ? null : selected;
+  const inspectedCell = selected === null || isSign(selected) || isQueenItem(selected) || isPath(selected) ? null : selected;
   const rates = hiveRates(s, s.session.mode === 'breather' ? 'breather' : 'flow');
   // The length the banked breather would run, Resh included, or null with none banked.
   const breather = breatherLength(s);
@@ -267,6 +268,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         />
       )}
       {tending && shows.has('zodiac') && <ZodiacRow state={s} dispatch={dispatch} now={now} onSelect={(sign) => (inspected.value = sign)} />}
+      {tending && shows.has('queen') && <QueenRow state={s} dispatch={dispatch} now={now} onSelect={(item) => (inspected.value = item)} />}
       {tending && shows.has('planets') && <PlanetPanel state={s} />}
       {s.honesty ? (
         <p class="honesty">

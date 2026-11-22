@@ -343,3 +343,30 @@ summary {
 .inspector p.dim {
   opacity: 0.6;
 }
+
+/* The Queen row: the zodiac row's engraved readouts, gold and ground only (hue is element only). */
+.queen {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.queen button {
+  padding: 0.2rem 0.5rem;
+}
+
+/* An item the jelly can't cover yet: drawn unavailable, still a control. */
+.queen button[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* An item at its cap: owned, drawn in full gold, no cost left. */
+.queen button.owned {
+  border-color: var(--gold);
+  color: var(--gold);
+  opacity: 1;
+}
