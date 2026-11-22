@@ -86,7 +86,7 @@ Four permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 - **Cap 5, not 6** (improvised): ring 1 has six cells, but the opening cell A is always open, so five kit cells open the whole ring.
 - **UI**: `QueenRow` in tending once disclosed (`queen`, from `swarms ≥ 1`), after the zodiac row, gold and ground only. Readout `Starting kit · 2 · 17` (level, next cost rounded up); an item at its cap reads `Starting kit · 5`, drawn owned. Click buys one, shift-click max. The Inspector shows the readout and one effect line: `each new hive opens with 400 honey`, `honey at the Heart ×1.5`, `+1 Conduit in every hive`, `2 ring-1 cells open in each new hive`.
 - **Grimoire**: `Queen row` appears at the first swarm.
-- **Save**: still v15. The v14 migration adds `queen: {}`; the shape check holds Queen levels to known items, whole, non-negative and within caps.
+- **Save**: still v15. The v14 migration adds `queen: {}`; the shape check holds Queen levels to known items, whole, non-negative and within caps, and each history entry to its kind's fields: a swarm entry's `at` a number, `jelly` a `Num` and `swarms` a whole number, a session's and a breather's as their types say.
 
 ## Automated targeting
 
