@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inspect } from './Inspector';
+import { inspect, inspectSign } from './Inspector';
 import { D } from '../engine/num';
 import { advance, apply, hiveRates, initialState, type Action, type GameState, type Hex } from '../engine/engine';
 import { startFlow } from '../engine/flow.test-helper';
@@ -182,5 +182,22 @@ describe('inspect with sign levels', () => {
     expect(readout(A, s)[2]).toBe('On route from Sol · 2.2 qi/s through');
     expect(readout(B, s)[3]).toBe('Honey · 1.2/s from this source');
     expect(readout({ q: 0, r: 0 }, s)[1]).toMatch(/· 1\.2\/s$/);
+  });
+});
+
+describe('inspectSign', () => {
+  it('shows a sealed sign as its name, ruler and sealed', () => {
+    expect(inspectSign('Scorpio', initialState())).toEqual(['♏ Scorpio · ruled by ♂ · sealed']);
+  });
+
+  it('shows an open sign’s readout, its ruler’s multiplier and its triplicity’s honey bonus', () => {
+    const s = { ...initialState(), zodiac: { Leo: 3 } };
+    expect(inspectSign('Leo', s)).toEqual(['♌ Leo · 3 · 205', 'ruled by ☉ · ☉ glyphs ×1.95', '🜂 Fire honey +30%']);
+  });
+
+  it('counts the whole triplicity in the honey bonus, and an unbought sign as ×1', () => {
+    const s = { ...initialState(), zodiac: { Leo: 2, Aries: 1 } };
+    expect(inspectSign('Cancer', s)).toEqual(['♋ Cancer · 0 · 80', 'ruled by ☽ · ☽ glyphs ×1', '🜄 Water honey +0%']);
+    expect(inspectSign('Leo', s)[2]).toBe('🜂 Fire honey +30%');
   });
 });

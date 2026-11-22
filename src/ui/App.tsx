@@ -1,6 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt } from '../engine/num';
-import { absorbedShare, breatherLength, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, keyOf, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
+import { absorbedShare, breatherLength, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, keyOf, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type Sign, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector } from './Inspector';
@@ -28,8 +28,8 @@ export interface AppProps {
   picked: Signal<Picked | null>;
   /** What the player is dragging, from press to release: UI state, never saved. */
   drag: Signal<Picked | null>;
-  /** The cell shown in the Inspector, set by any click on a cell: UI state, never saved. */
-  inspected: Signal<Hex | null>;
+  /** The cell or sign shown in the Inspector, set by any click on either: UI state, never saved. */
+  inspected: Signal<Inspected | null>;
   /** The Begin flow dialog's choices while it is open, else null: UI state, never saved. */
   begin: Signal<BeginDraft | null>;
   /**
@@ -44,6 +44,9 @@ export interface AppProps {
   /** The local day of a wall-clock time, for the Almanac. Defaults to the browser's calendar day. */
   localDay?: LocalDay;
 }
+
+/** What the Inspector shows: a cell of the hive, or a sign of the zodiac row. */
+export type Inspected = Hex | Sign;
 
 /** The views the screen can show. */
 export type View = 'hive' | 'almanac' | 'grimoire';
@@ -188,6 +191,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   // Any release ends the drag; a release over a cell has already been handled.
   const endDrag = () => (drag.value = null);
   // The rates of the mode producing now; tending shows what flow would make.
+  const selected = inspected.value;
+  const inspectedCell = typeof selected === 'string' ? null : selected;
   const rates = hiveRates(s, s.session.mode === 'breather' ? 'breather' : 'flow');
   // The length the banked breather would run, Resh included, or null with none banked.
   const breather = breatherLength(s);
@@ -205,7 +210,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         hive={s.hive}
         targetShare={s.hive.target ? absorbedShare(s, s.hive.target) : 0}
         picked={shown?.from === 'cell' ? shown.cell : null}
-        inspected={inspected.value}
+        inspected={inspectedCell}
         available={(c) => shown !== null && canGo(shown, c)}
         onCell={onCell}
         onDragStart={(cell) => onDragStart({ from: 'cell', cell })}
@@ -213,7 +218,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         routes={tending ? [] : rates.routes}
         paths={tending ? [] : rates.paths}
       />
-      {inspected.value && <Inspector state={s} rates={rates} cell={inspected.value} dispatch={dispatch} now={now} />}
+      {selected && <Inspector state={s} rates={rates} inspected={selected} dispatch={dispatch} now={now} />}
       {flow ? (
         // The flow screen never prompts: only what is ready, the countdown, Pause and End.
         <section class="flow" aria-label="Flow">
@@ -248,7 +253,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           onReturn={onReturn}
         />
       )}
-      {tending && shows.has('zodiac') && <ZodiacRow state={s} dispatch={dispatch} now={now} />}
+      {tending && shows.has('zodiac') && <ZodiacRow state={s} dispatch={dispatch} now={now} onSelect={(sign) => (inspected.value = sign)} />}
       {tending && shows.has('planets') && <PlanetPanel state={s} />}
       {s.honesty ? (
         <p class="honesty">

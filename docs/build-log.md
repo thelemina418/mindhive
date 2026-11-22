@@ -536,3 +536,13 @@ Rebased from the first hive (Sol on B, Luna on A, 1.008 honey/s, 0.54 Tide/s): w
 - **`maxBuy` gives zero levels, costing zero**, for a sealed sign or one with no cost.
 - **Tests that read `Ready to tend` with honey held** now count affordable signs: the flow-screen test (377 honey, ♌ and ♋) reads 3, and the sanctum tests zero the honey to keep counting allowance alone.
 - Seams tested: the engine API (`maxBuy`, `buySign` via `apply` with `max: true` and its refusals as the same state, `readyToTend`), the `App` render (shift-click dispatch, the flow screen's count).
+
+### #52 Sign Inspector
+
+**Built**: any click on a sign in the zodiac row selects it in the Inspector, sealed or open, affordable or not; a click on an open, affordable sign in tending still buys too. `inspectSign(sign, state)` in `src/ui/Inspector.tsx` gives the lines: sealed, `♏ Scorpio · ruled by ♂ · sealed`; open, `♌ Leo · 3 · 205` (the row's own readout), `ruled by ☉ · ☉ glyphs ×1.95` (`rulerMultiplier`) and `🜂 Fire honey +30%` (`elementBonus`, the whole triplicity).
+
+**Improvised**:
+- **`inspected` widens to `Inspected = Hex | Sign`** (a sign is its name, a string), one signal for both, so selecting a sign replaces a selected cell and vice versa. The map marks a cell only when a cell is selected.
+- **The multiplier is floored to hundredths** (1.25³ = 1.953… reads ×1.95; no levels reads ×1), so it is never shown above what it gives; the bonus is rounded to a whole percent.
+- **The lines read the state each render**, so they follow a purchase with no extra wiring.
+- Seams tested: `inspectSign` (fixtures), the `App` render (a sign click's dispatch and Inspector lines, before and after a purchase, cell ↔ sign replacement) and the copy test.
