@@ -86,7 +86,7 @@ describe('UI copy', () => {
 
   it('includes the sanctum and planet Grimoire entries', () => {
     const all = copyIn(readFileSync(join(UI, 'Grimoire.tsx'), 'utf8'));
-    expect(all).toEqual(expect.arrayContaining(['Sanctum', '☿ Mercury', '♀ Venus']));
+    expect(all).toEqual(expect.arrayContaining(['Sanctum', '☿ Mercury', '♀ Venus', '♂ Mars', '♂ Ares']));
   });
 
   it('includes targeting and diversion', () => {
