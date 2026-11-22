@@ -7,7 +7,7 @@ import { hexOf, ring, type Planet } from './hive';
 import { isBreather, type GameState } from './state';
 import { TUNING } from './catalogue';
 import { hiveRates } from './routing';
-import { planetLevel } from './levels';
+import { availableVarieties, planetLevel } from './levels';
 import { gt, ZERO } from './num';
 import { anySignAffordable } from './zodiac';
 
@@ -29,10 +29,11 @@ export type Concept =
   | 'Tide'
   | 'Breather'
   | 'Zodiac'
+  | 'Thoth'
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
@@ -110,6 +111,8 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
     s.history.some((e) => isBreather(e) || e.credited >= TUNING.banking.minCredited),
   // The first time any open sign is affordable; appeared only grows, so the row stays after honey is spent.
   Zodiac: anySignAffordable,
+  // A second variety, once granted: in Albedo, at its planet's first variety level.
+  Thoth: (s) => availableVarieties(s, 'Mercury').includes('Thoth'),
 };
 
 /** The variety-to-come entries each planet's credited time has reached. */

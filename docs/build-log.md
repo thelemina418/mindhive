@@ -1161,3 +1161,20 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 - **`automatedTargeting` is in `arcRules` with no reader yet.** The automated-targeting ticket reads it instead of checking the arc.
 - **The pace players' `GOAL_SANCTUMS`** (`src/pace/moves.ts`) stays ☿ then ♀. It is the players' reading of the Goal, not an engine value, and spec 06's player tickets extend it.
 - Seams tested: `arcOf` on `initialState` with `swarms` edited to 0, 1 and 4. Every existing test passes unchanged except `copy.test.ts`, which now reads all arcs' Goal texts from `GOALS`. The pace runner's output for seeds 1, 5 and 42, both players, is identical to `spec-60-albedo`'s.
+
+### #69 Second varieties: choosing a variety, and ☿'s jump
+
+**Built**:
+- **`availableVarieties(state, planet)`** (`levels.ts`): a planet's first variety while it has allowance, and in Albedo its second from `TUNING.varietyLevels[0]` (level 3). `AllowanceJudged` now includes `swarms`, since the arc decides the varieties.
+- **Allowance is shared** by a planet's varieties and unchanged by the grant; `place` also refuses a variety that is not available.
+- **Thoth**, ☿'s second variety (Mercury, Air): routes and path reach jump one free cell in a straight line, the cell counting as distance 0. Both step by `stepsOn(hive)` in the new `src/engine/reach.ts`; `shortestChain` and `reachable` take an optional `steps` function.
+- **UI**: the drag source has one readout per available variety (`☿ Thoth · 0 of 4 placed`), and disclosure lists the same varieties. Inspector line and a Grimoire entry (`Thoth`, a fixed concept revealed when granted).
+- `progression-map.md`'s "instead" line now says alongside.
+
+**Improvised**:
+- **The name Thoth**: the Egyptian god identified with Hermes (Hermes Trismegistus), so ☿'s two varieties are one god under two names. In the glossary with **Second variety**.
+- **What can be jumped**: only a free cell (open, empty, within the radius). Not a qliphah, the Heart, an occupied cell or unmapped territory. The link is symmetric, so a Thoth beyond the gap from a glyph links too.
+- **Tie order**: adjacent steps before jumps, each in direction order, so every existing route is unchanged.
+- **The readout** for each variety shows the planet's shared count, so both ☿ readouts read the same `n of m`.
+- **The pace players** still place only each planet's first variety (`moves.ts`), so no pinned hours moved. They cannot reach Albedo until swarm (#62) exists; a later ticket decides whether they place Thoth.
+- Seams tested: the engine API (`availableVarieties`, `planetAllowance`, `apply` place, `hiveRates` routes and paths, `grimoireEntries`), with Albedo states made by editing `swarms` onto a fixture; the App render (readouts, drag to place) and `inspect`.

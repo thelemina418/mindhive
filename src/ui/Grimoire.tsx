@@ -137,6 +137,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: 'Zodiac',
     body: `The zodiac is a row of twelve signs, bought with honey in tending, a level at a time. Each sign has a ruler, the planet it strengthens: each level adds +${Math.round(TUNING.zodiac.rulerBonus * 100)}% to its ruler’s multiplier, which applies once on every route through that planet’s glyphs. The three signs of one element form a triplicity, and each level adds +${Math.round(TUNING.zodiac.triplicityBonus * 100)}% honey to qi of its element. Raw qi counts as Fire. A sign whose ruler is sealed cannot be bought.`,
   },
+  Thoth: {
+    title: '☿ Thoth',
+    body: 'Thoth is the second ☿ variety, granted at ☿ level 3. It conducts in a straight line across one empty cell: a route may jump that cell, which counts as no distance, and a chain joined across it counts as one for paths. It passes qi on without loss and tints it Air. Thoth and Hermes share the ☿ allowance; choose which to place.',
+  },
 };
 
 /** The words of any concept, a planet's variety-to-come entries included. */

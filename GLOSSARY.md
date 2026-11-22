@@ -73,6 +73,14 @@ _Avoid_: Wire, spacer, bridge
 **Variety names**:
 Each variety has a proper name (Sol, Luna, Hermes, Aphrodite…), which is always shown next to its planet glyph.
 
+**Second variety**:
+A planet's second kind of glyph, available in Albedo from that planet's level 3. It comes alongside the level's +1 allowance, never instead of it: a planet's allowance is shared by all its varieties, and the player chooses which to place.
+_Avoid_: Upgrade, evolution, replacement
+
+**Thoth**:
+☿'s second variety (Mercury, Air). It conducts in a straight line across one empty cell: a route may jump that cell, which counts as no distance for routing and path reach.
+_Avoid_: Bridge, teleport, Hermes II
+
 ### Resources
 
 **Qi**:
@@ -174,7 +182,7 @@ The three signs of one element (Fire ♈♌♐, Earth ♉♍♑, Air ♊♎♒, 
 _Avoid_: Group, set, family
 
 **Variety**:
-A distinct kind of glyph within a planet, unlocked at milestone planet levels.
+A distinct kind of glyph within a planet, unlocked at milestone planet levels. The planet's allowance is shared by its varieties.
 _Avoid_: Subtype, upgrade, variant, model
 
 **Attunement**:
