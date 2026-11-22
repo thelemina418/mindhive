@@ -10,13 +10,20 @@ describe('each player’s checks', () => {
   const report = {
     reached: [{ id: 'unseal-mercury', label: '☿ unsealed', target: '3–5h', hours: 2.5 }],
     tendings: [
-      { hours: 2.5, openCells: 4, glyphAllowance: 4, levelsBought: 7, unsealedCount: 0 },
-      { hours: 3.3, openCells: 4, glyphAllowance: 9, levelsBought: 0, unsealedCount: 0 },
+      { hours: 2.5, openCells: 4, glyphAllowance: 4, levelsBought: 7, unsealedCount: 0, swarms: 0 },
+      { hours: 3.3, openCells: 4, glyphAllowance: 9, levelsBought: 0, unsealedCount: 0, swarms: 0 },
+      // Swarms at 10h and 11h: an hour apart.
+      { hours: 10, openCells: 4, glyphAllowance: 4, levelsBought: 0, unsealedCount: 2, swarms: 1 },
+      { hours: 11, openCells: 4, glyphAllowance: 4, levelsBought: 0, unsealedCount: 2, swarms: 2 },
     ],
   };
 
-  it('holds both players to allowance and buying, and only the searching player to ☿ no earlier than 3h', () => {
-    const common = ['glyph allowance 9 against 4 open cells at 3.3h', '7 sign levels bought in the tending at 2.5h'];
+  it('holds both players to allowance, buying and the swarm interval, and only the searching player to ☿ no earlier than 3h', () => {
+    const common = [
+      'glyph allowance 9 against 4 open cells at 3.3h',
+      '7 sign levels bought in the tending at 2.5h',
+      'swarm 2 at 11.0h, 1.0h after swarm 1, outside 4–8h',
+    ];
     expect(paceFlags(report, PLAYER_CHECKS.plain)).toEqual(common);
     expect(paceFlags(report, PLAYER_CHECKS.searching)).toEqual([...common, '☿ unsealed at 2.5h, before 3h']);
   });
@@ -154,11 +161,13 @@ describe('the zodiac milestones', () => {
     expect(report.reached.find((m) => m.id === 'leo-bought')?.hours).toBe(50 / 60);
   });
 
-  it('reports the crossover on the default seed for the plain player, past the first hive', () => {
+  it('is not reached in 40h on the default seed for the plain player, who swarms and so clears the zodiac', () => {
     const report = runPace({ hours: 40, milestones: MILESTONES, player: PLAYERS.plain });
     const at = (id: string) => report.reached.find((m) => m.id === id)?.hours;
-    // The pace run recorded in docs/build-log.md (#55 review fixes): 26.7h.
-    expect(at('zodiac-outpaces-production')).toBe(1600 / 60);
+    // docs/build-log.md (#63): the first swarm, at 10.8h, comes before the
+    // crossover #55 recorded at 26.7h, and each hive after it swarms again
+    // before its zodiac outpaces production.
+    expect(at('zodiac-outpaces-production')).toBeUndefined();
   }, 60_000);
 
   const outpaces = zodiac[1]!;
@@ -231,4 +240,25 @@ describe('sign levels over a 15h pace run (ADR 0004)', () => {
   it('ends with lifetime honey below 1e12 on seed 42', () => {
     expect(stepped().lifetime.lt(1e12)).toBe(true);
   }, 60_000);
+});
+
+describe('the First swarm milestone', () => {
+  it('is registered beside the map’s 8–10h', () => {
+    const swarm = MILESTONES.find((m) => m.id === 'first-swarm')!;
+    expect({ label: swarm.label, target: swarm.target }).toEqual({ label: 'First swarm', target: '8–10h' });
+  });
+
+  // docs/build-log.md (#63): recorded, not tuned. Credited minutes of the
+  // tending at which each player first swarmed, over 20h.
+  const recorded = {
+    plain: { 1: 650, 4: 600, 5: 600, 7: 1000, 42: 600 },
+    searching: { 1: 1050, 4: 1000, 5: 1050, 7: 1000, 42: 1050 },
+  } as const;
+
+  for (const player of ['plain', 'searching'] as const) {
+    it.each([1, 4, 5, 7, 42] as const)(`${player} player, seed %i`, (seed) => {
+      const report = runPace({ hours: 20, milestones: MILESTONES, player: PLAYERS[player], seed });
+      expect(report.reached.find((m) => m.id === 'first-swarm')?.hours).toBe(recorded[player][seed] / 60);
+    }, 60_000);
+  }
 });

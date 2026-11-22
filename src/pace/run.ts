@@ -1,6 +1,6 @@
 import { advanceTo, apply, FIRST_SEED, initialState, type GameState } from '../engine/engine';
 import { findGaps, type Gap } from './gaps';
-import { tendingRecord, type TendingRecord } from './tendings';
+import { swarmHours, tendingRecord, type TendingRecord } from './tendings';
 
 /** One flow session of the scripted player: 50 minutes, fully visible (all trusted). */
 export const FLOW_SECONDS = 50 * 60;
@@ -21,10 +21,13 @@ export interface Milestone {
 /**
  * A tending move the scripted player makes between sessions. It must change
  * the game only through `apply` (actions stamped with `at`, wall-clock ms).
+ * `previous` is the state the last tending ended with, so a move can read
+ * what the whole cycle since did; null at the opening tending, and left
+ * out by a caller with no run behind it.
  */
 export interface TendingMove {
   readonly id: string;
-  readonly tend: (state: GameState, at: number) => GameState;
+  readonly tend: (state: GameState, at: number, previous?: GameState | null) => GameState;
 }
 
 /** A scripted player: the tending moves it makes, in order, at every tending. */
@@ -87,9 +90,11 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED }: PaceOp
     }
   };
   const tendings: TendingRecord[] = [];
+  let previous: GameState | null = null;
   const tend = () => {
     const before = state;
-    for (const move of player) state = move.tend(state, at);
+    for (const move of player) state = move.tend(state, at, previous);
+    previous = state;
     tendings.push(tendingRecord(before, state));
     at += TENDING_SECONDS * 1000;
     state = advanceTo(state, at);
@@ -129,7 +134,7 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED }: PaceOp
   return {
     reached,
     unreached: [...pending].map(({ id, label, target }) => ({ id, label, target })),
-    gaps: findGaps(reached, endHours),
+    gaps: findGaps(reached, endHours, swarmHours(tendings)),
     tendings,
     cycles,
     endHours,

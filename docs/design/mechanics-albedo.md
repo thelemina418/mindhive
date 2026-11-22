@@ -79,7 +79,6 @@ The second arc, built by spec 06 (`docs/spec/06-albedo.md`, issue #60). Every im
 - **Hidden flow** never conquers mid-gap (held diversion is capped at the target's remaining resistance), so the pick happens only when the report is answered Working and conquers; Not working drops the diversion and leaves the old target.
 - **The spec's `nextAutoTarget(hive, state)`** is `nextAutoTarget(state)`: it reads `hive`, `zodiac` and `absorbed` from the one argument, as `hiveRates` does.
 
-
 ## Radius 3 and ♂
 
 - **Radius**: Albedo hives map rings 1–3; ring 4 and beyond are unmapped (`arcRules('Albedo').radius`). Existing Nigredo hives keep radius 2 until they swarm.
@@ -100,4 +99,16 @@ The second arc, built by spec 06 (`docs/spec/06-albedo.md`, issue #60). Every im
 - Ares is the only glyph that tints Fire (Helios is raw), so it is the glyph that can conquer a Fire-locked qliphah.
 - Inspector line: `Qi it diverts counts ×2 against resistance`.
 - **Grimoire**: `Mars` appears once a hive has a ♂ sanctum (`hive.sanctums.Mars`), i.e. in the first Albedo hive; `Ares` once ♂ is unsealed.
-- **Pace runner**: the `♂ unsealed` milestone, target 15–60h. The players don't swarm yet (#63), so it is reported unreached.
+- **Pace runner**: the `♂ unsealed` milestone, target 15–60h. The players swarm from #63, but under the provisional table neither reaches ♂ in 60h on seeds 1, 4, 5, 7 or 42.
+
+## Pace runner
+
+- **Both players swarm on a stall** (`swarmOnStall`, `src/pace/moves.ts`), as the first move of every tending, through `apply`: when `canSwarm` holds, the hive conquered nothing since the last tending (one whole cycle), and `jellyGain` is above 0. Never at the opening tending.
+  - **The jelly guard** is improvised: without it the stall rule swarms every hive just founded, whose first conquest takes more than a cycle, for 0 jelly, every cycle. A hive that has conquered nothing has not stalled; it has not started.
+  - Tending moves receive `previous`, the state the last tending ended with, to read what the cycle did.
+- **An empty hive is laid out as the tutorial shows** by the plain player: one non-source on A, then the sources (Sol on B), then the rest. A hive a swarm founds has the planet levels' allowance but only A and B open; laying out non-sources first put Lunas on both and the hive made nothing.
+- **Milestone** `First swarm`, target 8–10h, at the first tending that swarms.
+- **Checks**:
+  - `swarmInterval` (both players): each gap between consecutive swarms, after the first, outside 4–8h. Swarm hours come from the tendings' swarm counts.
+  - **Flat stretches per hive**: each hive from its founding (0h or the swarm that founded it) to the swarm that ended it, the last hive to the end of the run. A milestone reached at a swarm counts toward the hive the swarm ends. The 0–10h cut is gone; `JUDGED_HOURS` now bounds only the allowance check.
+- `npm run pace` plays **60h** by default.

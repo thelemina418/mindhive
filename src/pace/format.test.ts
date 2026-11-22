@@ -36,6 +36,6 @@ describe('formatReport', () => {
 
   it('says when no check flagged anything', () => {
     const clean = formatReport({ ...report, gaps: [] });
-    expect(clean.slice(-1)).toEqual(['No stretch over 3h without a new milestone through 10h, and no other check flagged.']);
+    expect(clean.slice(-1)).toEqual(['No stretch over 3h without a new milestone in any hive, and no other check flagged.']);
   });
 });

@@ -20,7 +20,7 @@
 - **Pace runner** (`npm run pace`): a headless script that plays a scripted "reasonable player":
   - Sessions are 50 minutes, followed by a breather, followed by greedy tending (buy the cheapest affordable item, place all allowance by a simple heuristic, target the nearest conquerable qliphah).
   - It prints a timeline of milestones in credited hours (first conquest, each sanctum, each zodiac level 5, first swarm…) next to the targets in `progression-map.md`.
-  - It flags any stretch over 3 credited hours with no new milestone, judged over 0–10h (the pacing law, 00-overview.md, as #55 settled it).
+  - It flags any stretch over 3 credited hours with no new milestone, judged per hive, from its founding to its swarm or the end of the run (the pacing law, 00-overview.md, as #63 settled it).
   - It grows with every chunk. It is a tool you consult, not a gate on commits.
 
 ## Acceptance

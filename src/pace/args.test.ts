@@ -3,9 +3,9 @@ import { DEFAULT_HOURS, parseHours, parsePlayer, parseSeed } from './args';
 import { FIRST_SEED } from '../engine/engine';
 
 describe('parseHours', () => {
-  it('defaults to the end of Nigredo when no span is given', () => {
-    expect(parseHours([])).toBe(15);
-    expect(DEFAULT_HOURS).toBe(15);
+  it('defaults to the end of Albedo when no span is given', () => {
+    expect(parseHours([])).toBe(60);
+    expect(DEFAULT_HOURS).toBe(60);
   });
 
   it('reads --hours N and --hours=N', () => {
