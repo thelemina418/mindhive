@@ -105,11 +105,12 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
 
 /**
  * Walks a route from source to Heart, each glyph applying its principle once,
- * then its tint, then its ruler multiplier (`ruler`, from sign levels), then
- * losing its drain, then, beside a target that accepts
- * its tint, diverting its share of what is left. With Peh the diverted share
- * ignores a share `ignore` of the drain: of L qi/s leaving a glyph,
- * s·L·(1 − d·(1 − ignore)) is diverted and (1 − s)·L·(1 − d) flows on.
+ * then its tint, then its ruler multiplier (`ruler`, from sign levels) if it
+ * is the first glyph of its planet on this walk (ADR 0004), then losing its
+ * drain, then, beside a target that accepts its tint, diverting its share of
+ * what is left. With Peh the diverted share ignores a share `ignore` of the
+ * drain: of L qi/s leaving a glyph, s·L·(1 − d·(1 − ignore)) is diverted and
+ * (1 − s)·L·(1 − d) flows on.
  * `passing` is told, for each occupied cell, the qi/s entering it, the Tide/s
  * its glyph fixes, its drain and the qi/s it diverts.
  */
@@ -124,6 +125,8 @@ function flowAlong(
 ) {
   let qi: Qi = { rate: emitted, tint: null, fixed: ZERO };
   const tints: (Element | null)[] = [];
+  /** The planets whose multiplier this walk has already taken. */
+  const ruled = new Set<Planet>();
   for (const c of cells) {
     const content = hive.contents[keyOf(c)];
     const entering = qi.rate;
@@ -135,8 +138,11 @@ function flowAlong(
       qi = info.step(qi, fixing);
       if (info.tint) qi = { ...qi, tint: info.tint };
       // Salt has already fixed its Tide from the qi entering Luna; only what leaves is multiplied.
-      const multiplier = ruler(info.planet);
-      if (multiplier !== 1) qi = { ...qi, rate: mul(qi.rate, multiplier) };
+      if (!ruled.has(info.planet)) {
+        ruled.add(info.planet);
+        const multiplier = ruler(info.planet);
+        if (multiplier !== 1) qi = { ...qi, rate: mul(qi.rate, multiplier) };
+      }
       drain = drainAt(hive, c);
       const leaving = qi.rate;
       if (bordersTarget(hive, c) && accepts(hive, qi.tint)) {
@@ -207,7 +213,8 @@ function compute(hive: Hive, zodiac: SignLevels, fixing: boolean): HiveRates {
     routes.push({ source, cells, tints: arrive(source, cells, emitted) });
   }
   // Nun: a share of each stranded source's raw emission enters the nearest
-  // route cell and flows on to the Heart from there, through every glyph it meets.
+  // route cell and flows on to the Heart from there, through every glyph it
+  // meets, as a walk of its own: each planet's multiplier at its first glyph on that stretch.
   const decay = TUNING.paths.Nun * strengthOf('Nun');
   if (decay > 0) {
     for (const { source, emitted } of stranded) {

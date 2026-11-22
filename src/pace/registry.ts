@@ -1,38 +1,16 @@
-import type { Milestone, Strategy } from './run';
-import {
-  allowedPlanets,
-  apply,
-  canTarget,
-  hiveRates,
-  planetLevel,
-  CATALOGUE,
-  cellsWithin,
-  HEART,
-  HIVE_RADIUS,
-  isFree,
-  keyOf,
-  remaining,
-  remainingSigils,
-  ring,
-  shortestChain,
-  signAffordable,
-  signOpen,
-  signCost,
-  SIGNS,
-  VARIETIES,
-  type GameState,
-  type Hex,
-  type Planet,
-  type SigilKind,
-  type Sign,
-  type Variety,
-} from '../engine/engine';
-import { add, gt, gte, ZERO, type Num } from '../engine/num';
+import type { Milestone, Player } from './run';
+import { CHECKS, type PaceCheck } from './checks';
+import type { PlayerId } from './args';
+import { planetLevel, type GameState, type Planet } from '../engine/engine';
+import { add, gt, gte, type Num } from '../engine/num';
+import { cheapestOpenSigns } from './moves';
+import { PLAIN } from './plain';
+import { SEARCHING } from './searching';
 
 /**
  * The pace runner's registries. Each chunk adds its milestones (with targets
- * from progression-map.md) and its tending moves here; the runner loop never
- * changes.
+ * from progression-map.md) here, and the players' tending moves live in
+ * `plain.ts` and `searching.ts`; the runner loop never changes.
  */
 
 /** Chunk 01 has no progression yet: one placeholder so the timeline has a row. */
@@ -76,176 +54,6 @@ const conquestMilestones: Milestone[] = [
   { id: 'unseal-venus', label: '♀ unsealed', target: '6–9h', reached: (s) => s.unsealed.includes('Venus') },
 ];
 
-/** A glyph variety, or a sigil kind (a Conduit). */
-type Piece = Variety | SigilKind;
-
-const isSigil = (p: Piece): p is SigilKind => p === 'Conduit';
-
-/** What the allowance still has room for: one entry per unplaced glyph, then per unplaced sigil. */
-function unplaced(state: GameState): Piece[] {
-  const out: Piece[] = [];
-  for (const planet of allowedPlanets(state)) {
-    const variety = VARIETIES[planet]?.[0];
-    if (variety) for (let n = remaining(state, planet); n > 0; n--) out.push(variety);
-  }
-  for (const sigil of Object.keys(state.hive.allowance.sigils) as SigilKind[]) {
-    for (let n = remainingSigils(state, sigil); n > 0; n--) out.push(sigil);
-  }
-  return out;
-}
-
-/** Sigils carry qi but emit none, so they fill a route's gaps like a non-source glyph. */
-const isSource = (p: Piece): boolean => !isSigil(p) && CATALOGUE[p].emits !== undefined;
-
-/**
- * The cells strictly between `from` and the Heart on the shortest chain that
- * could carry qi once every free cell on it is filled (BFS through occupied
- * and free cells, neighbours in DIRECTIONS order, like the router), or null
- * when no such chain exists.
- */
-function cellsBetween(state: GameState, from: Hex): Hex[] | null {
-  const passable = (c: Hex) => !!state.hive.contents[keyOf(c)] || isFree(state.hive, c);
-  // Strictly between, nearest the Heart first.
-  return shortestChain(from, HEART, passable)?.slice(1, -1).reverse() ?? null;
-}
-
-/**
- * Places every glyph and sigil the allowance still has room for, only through `apply`.
- * Each source goes on the free open cell farthest from the Heart that still
- * gets a route once the empty cells between are filled with the glyphs and Conduits left
- * over; those cells are then filled (nearest the Heart first, non-sources
- * before sources). Any glyph still unplaced goes on the free cell nearest the
- * Heart.
- */
-function placeAllAllowance(state: GameState, at: number): GameState {
-  let s = state;
-  const put = (piece: Piece, cell: Hex) =>
-    (s = apply(s, isSigil(piece) ? { type: 'placeSigil', sigil: piece, cell, at } : { type: 'place', variety: piece, cell, at }));
-  // Non-sources first, so they are taken before sources to fill the cells between.
-  const take = (pool: Piece[]) => pool.sort((a, b) => Number(isSource(a)) - Number(isSource(b))).shift()!;
-
-  for (;;) {
-    const pool = unplaced(s);
-    const source = pool.find(isSource);
-    if (!source) break;
-    pool.splice(pool.indexOf(source), 1);
-    const farthestFirst = cellsWithin(HIVE_RADIUS)
-      .filter((c) => isFree(s.hive, c))
-      .sort((a, b) => ring(b) - ring(a));
-    const choice = farthestFirst
-      .map((cell) => ({ cell, empty: cellsBetween(s, cell)?.filter((c) => isFree(s.hive, c)) }))
-      .find(({ empty }) => empty !== undefined && empty.length <= pool.length);
-    if (!choice) break;
-    put(source, choice.cell);
-    for (const c of choice.empty!) put(take(pool), c);
-  }
-
-  for (const piece of unplaced(s)) {
-    const cell = cellsWithin(HIVE_RADIUS).find((c) => isFree(s.hive, c));
-    if (!cell) break;
-    put(piece, cell);
-  }
-  return s;
-}
-
-/** The qi/s the hive diverts into `cell` in flow, were it the target. */
-const divertedInto = (state: GameState, cell: Hex): Num => hiveRates(state, 'flow').diversion[keyOf(cell)] ?? ZERO;
-
-/**
- * The layouts one step from `state`, only through `apply`: each placed glyph
- * or sigil swapped with another, or moved to a free cell, in `cellsWithin`
- * order. Each differs from `state`.
- */
-function rearrangements(state: GameState, at: number): GameState[] {
-  const cells = cellsWithin(HIVE_RADIUS);
-  const occupied = cells.filter((c) => state.hive.contents[keyOf(c)]);
-  const free = cells.filter((c) => isFree(state.hive, c));
-  const out: GameState[] = [];
-  occupied.forEach((a, i) => {
-    for (const b of occupied.slice(i + 1)) out.push(apply(state, { type: 'swap', a, b, at }));
-    for (const to of free) out.push(apply(state, { type: 'move', from: a, to, at }));
-  });
-  return out.filter((s) => s !== state);
-}
-
-/**
- * Targets a qliphah when none is targeted, only through `apply`. For each
- * qliphah the player may target it finds the layout that diverts most into it
- * (in flow): as laid out, or after any single swap or move of a placed glyph
- * or sigil (the first on a tie, the layout as it stands first). Of the
- * qliphoth on the nearest ring that some layout diverts into, it targets the
- * one it would conquer soonest (resistance left ÷ that diversion), keeping
- * that layout. On a tie a sanctum comes before an ordinary qliphah, then the
- * least resistance left, then `cellsWithin` order. With nothing diverting,
- * nothing changes.
- *
- * Soonest, not sanctum first: on ring 2 an ordinary qliphah beside the strong
- * Sol chain falls far sooner than a sanctum with one weak glyph beside it, and
- * conquering it lengthens routes (spec 05's pace run, #53).
- */
-function targetNearestConquerable(state: GameState, at: number): GameState {
-  if (state.hive.target) return state;
-  const left = (c: Hex): Num => {
-    const cell = state.hive.cells[keyOf(c)];
-    const resistance = cell?.kind === 'sealed' ? cell.resistance : ZERO;
-    return resistance.sub(state.absorbed[keyOf(c)] ?? ZERO);
-  };
-  const sanctum = (c: Hex) => {
-    const cell = state.hive.cells[keyOf(c)];
-    return cell?.kind === 'sealed' && cell.sanctum !== null;
-  };
-  /** The targeted layout diverting most into `cell`, or null when none diverts any. */
-  const bestFor = (cell: Hex): GameState | null => {
-    let best: GameState | null = null;
-    for (const layout of [state, ...rearrangements(state, at)]) {
-      // A refused target (a move that unborders it) diverts nothing, so is never kept.
-      const trial = apply(layout, { type: 'target', cell, at });
-      if (gt(divertedInto(trial, cell), best ? divertedInto(best, cell) : 0)) best = trial;
-    }
-    return best;
-  };
-  // Array.sort is stable, so cells equal on every key keep cellsWithin order.
-  const options = cellsWithin(HIVE_RADIUS)
-    .filter((c) => canTarget(state, c))
-    .sort((a, b) => ring(a) - ring(b) || Number(sanctum(b)) - Number(sanctum(a)) || left(a).cmp(left(b)))
-    .map((cell) => ({ cell, layout: bestFor(cell) }))
-    .filter((o): o is { cell: Hex; layout: GameState } => o.layout !== null);
-  if (options.length === 0) return state;
-  const soonest = (o: { cell: Hex; layout: GameState }) => left(o.cell).div(divertedInto(o.layout, o.cell));
-  // Strictly sooner replaces, so ties keep the sorted order.
-  return options
-    .filter((o) => ring(o.cell) === ring(options[0]!.cell))
-    .reduce((a, b) => (soonest(b).lt(soonest(a)) ? b : a)).layout;
-}
-
-/**
- * The open signs, cheapest next level first (zodiac order on a tie, as
- * Array.sort is stable), each with that cost; a sign with no cost is left out.
- */
-function cheapestOpenSigns(state: GameState): { sign: Sign; cost: Num }[] {
-  return SIGNS.filter((s) => signOpen(state, s.name))
-    .map((s) => ({ sign: s.name, cost: signCost(state, s.name) }))
-    .filter((c): c is { sign: Sign; cost: Num } => c.cost !== null)
-    .sort((a, b) => a.cost.cmp(b.cost));
-}
-
-/**
- * Spends honey on the zodiac, only through `apply`: while any open sign is
- * affordable, buys one level of the one whose next level costs least, zodiac
- * order on a tie.
- */
-function buyCheapestAffordable(state: GameState, at: number): GameState {
-  let s = state;
-  for (;;) {
-    const cheapest = cheapestOpenSigns(s)[0];
-    if (!cheapest || !signAffordable(s, cheapest.sign)) return s;
-    const next = apply(s, { type: 'buySign', sign: cheapest.sign, max: false, at });
-    // Refused (outside tending, or an honesty report owed): nothing more to buy now.
-    if (next === s) return s;
-    s = next;
-  }
-}
-
 /**
  * The honey the last whole cycle made, its flow session's and its breather's,
  * or null before a cycle has ended with its breather.
@@ -265,14 +73,15 @@ function lastCycleHoney(state: GameState): Num | null {
  * move (nothing would be bought), so the check after the breather and the one
  * after tending agree. The runner tends only between sessions, so Leo bought
  * is first seen at the tending after session 1; its target names that, with
- * the map's ≤25 min of flow beside it.
+ * the map's ≤25 min of flow beside it. Spec 05 no longer sets an hour for
+ * the crossover; the report records it (#55 review fixes).
  */
 const zodiacMilestones: Milestone[] = [
   { id: 'leo-bought', label: 'Leo bought', target: 'tending after session 1 (map: ≤25 min)', reached: (s) => (s.zodiac.Leo ?? 0) > 0 },
   {
     id: 'zodiac-outpaces-production',
     label: 'Zodiac outpaces production',
-    target: '~6h',
+    target: 'recorded, not tuned',
     reached: (s) => {
       const made = lastCycleHoney(s);
       const cheapest = cheapestOpenSigns(s)[0];
@@ -281,20 +90,21 @@ const zodiacMilestones: Milestone[] = [
   },
 ];
 
-/**
- * The baseline greedy tending strategy (spec 01), in order: buy signs, place
- * the allowance, then target.
- */
-const baselineStrategies: Strategy[] = [
-  { id: 'buy-cheapest-affordable', tend: buyCheapestAffordable },
-  { id: 'place-all-allowance', tend: placeAllAllowance },
-  { id: 'target-nearest-conquerable-qliphah', tend: targetNearestConquerable },
-];
-
 export const MILESTONES: readonly Milestone[] = [
   ...foundationMilestones,
   ...cadenceMilestones,
   ...conquestMilestones,
   ...zodiacMilestones,
 ];
-export const STRATEGIES: readonly Strategy[] = [...baselineStrategies];
+
+/** Each scripted player's tending moves (#55): plain is binding, searching the guard. */
+export const PLAYERS: Readonly<Record<PlayerId, Player>> = { plain: PLAIN, searching: SEARCHING };
+
+/**
+ * The report's checks for each player (#55): both are held to allowance and
+ * buying; only the searching player, the guard, to ☿ not arriving early.
+ */
+export const PLAYER_CHECKS: Readonly<Record<PlayerId, readonly PaceCheck[]>> = {
+  plain: [CHECKS.allowance, CHECKS.buying],
+  searching: [CHECKS.allowance, CHECKS.buying, CHECKS.earlyMercury],
+};

@@ -166,7 +166,7 @@ One of the twelve zodiac purchases (♈ to ♓), each with a level and a ruling 
 _Avoid_: Upgrade, perk, node
 
 **Ruler**:
-The planet a sign strengthens. A sign can be bought only once its ruler is unsealed.
+The planet a sign strengthens. The levels of a planet's signs add up to one multiplier, which applies once to the qi on every route that passes one of that planet's glyphs, however many of them the route passes. A sign can be bought only once its ruler is unsealed.
 _Avoid_: Owner, parent
 
 **Triplicity**:

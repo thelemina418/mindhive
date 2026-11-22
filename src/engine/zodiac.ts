@@ -41,8 +41,8 @@ export const SIGNS: readonly SignInfo[] = [
 export const elementBonus = (zodiac: SignLevels, element: Element): number =>
   1 + TUNING.zodiac.triplicityBonus * levelsOf(zodiac, (s) => s.element === element);
 
-/** The sum of the levels of the signs `which` picks. */
-const levelsOf = (zodiac: SignLevels, which: (s: SignInfo) => boolean): number =>
+/** The sum of the levels of the signs `which` picks, every sign by default. */
+export const levelsOf = (zodiac: SignLevels, which: (s: SignInfo) => boolean = () => true): number =>
   SIGNS.reduce((sum, s) => (which(s) ? sum + (zodiac[s.name] ?? 0) : sum), 0);
 
 /** Whether `x` names one of the twelve signs. */
@@ -76,7 +76,7 @@ export const anySignAffordable = (state: Pick<GameState, 'unsealed' | 'zodiac' |
  * The levels a bulk purchase pays one at a time; any beyond are paid in
  * closed form first. At most 64, and few enough that the cheapest of them is
  * within 1e12 of the dearest, so subtracting it still changes honey (Num
- * drops an addend about 1e15 or more below the other): 28 at ×2.6 a level.
+ * drops an addend about 1e15 or more below the other): 58 at ×1.6 a level.
  */
 const singlyPaidLevels = (g: number): number => Math.min(64, Math.floor(12 / Math.log10(g)));
 
@@ -134,8 +134,8 @@ export function buySign(state: GameState, sign: Sign, max = false): GameState {
 }
 
 /**
- * The multiplier on the qi leaving `planet`'s glyphs:
- * rulerMultiplier^(the sum of the levels of the signs it rules), ×1 with none.
+ * `planet`'s ruler multiplier: 1 + rulerBonus × (the sum of the levels of the
+ * signs it rules), ×1 with none. The router applies it once per route (ADR 0004).
  */
 export const rulerMultiplier = (zodiac: SignLevels, planet: Planet): number =>
-  TUNING.zodiac.rulerMultiplier ** levelsOf(zodiac, (s) => s.ruler === planet);
+  1 + TUNING.zodiac.rulerBonus * levelsOf(zodiac, (s) => s.ruler === planet);

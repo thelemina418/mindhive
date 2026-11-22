@@ -599,3 +599,548 @@ FLAG: 2.5h with no new milestone (♀ unsealed 12.5h → end of run 15.0h)
 - **Pace report**: Leo bought's target reads `tending after session 1 (map: ≤25 min)`, since the runner tends only between sessions and first sees the purchase at 0.8h. The time is unchanged.
 - **Docs and comments**: the spec's readout example is `♌ Leo · 3 · 879`; `zodiac.ts` says signs, not upgrades; the stale max-buy comment in `engine.ts` is gone.
 - **Refactors, behaviour unchanged**: one `SignLevels` type for sign levels and base costs; `signInfo` and `isSign` exported from `zodiac.ts` and used in the Inspector and App; `rulerMultiplier` and `elementBonus` share one level sum; `bulk` → `affordLevels`, `stepped` → `singlyPaidLevels`, `times` → `multiplierReadout`.
+
+## #55: Nigredo's core model
+
+### #55 review fixes
+
+**Built**: the code-review findings on spec #55 (#56, #57, #58).
+
+- **The plain player takes the prototype's rule** (`t3/pace-evidence-prototype`, `solBeside`), as decided after review. #56's player as written missed ♀ on every seed and ☿ on seed 7 (#58, below).
+  - **The Sol swap or move.** When nothing diverts into a qliphah it wants, it tries one Sol beside it: for each open cell beside it, in DIRECTIONS order, and each Sol not on that cell, nearest first, the Sol is swapped with what is there (a Luna with no qi behind it, a Hermes) or moved there when it is free. The first that diverts into the qliphah is kept. It tries this for every candidate target in order, not just the first.
+  - **Passing over.** A qliphah that nothing diverts into, and that no single swap or move fixes, is passed over, the Goal's sanctum included. A target is kept only while something diverts into it; otherwise the player re-chooses.
+  - **Placement.** Sources go first, each on the joined free cell with the longest chain, then the rest nearest the Heart, as the prototype does. The empty opening hive keeps the tutorial layout (Luna on A, Sol on B). The order does not move ☿ or ♀ on any seed, but it changes honey and the buying flags after 10h (seed 1 ends holding 5.6e5 honey, against 8.7e6 with non-sources first).
+  - It is still one rearrangement per tending, with no comparison of whole layouts. The "never swaps or moves" test now accepts that one Sol swap as well as the move, and watches each tending move separately, so a Sol swapped with a piece placed in the same tending is told apart from a second rearrangement.
+- **The Goal-first step is shared.** `targetGoalSanctumFirst` in `moves.ts` takes the Goal's sanctum when it can be targeted and is not already the target, with the layout the player finds (plain: as laid out, or the Sol swap or move; searching: the best single swap or move). One key-equality helper, `sameCell`.
+- **Standards.** `Strategy` is now `TendingMove`, a `Player` is a list of them, and `runPace` takes `player`. Tending records live in `tendings.ts`, so `run.ts` and `checks.ts` no longer import each other. `TendingRecord.unsealed` is `unsealedCount`. The checks reuse `hoursText` (`format.ts`) and `levelsOf` (`zodiac.ts`, now exported). `paceFlags(report, checks)` takes the checks the caller names; `PLAYER_CHECKS` in the registry gives both players allowance and buying, and only the searching player the early-☿ check, whose flag no longer names a player. `TUNING.resistance` values are typed `ResistanceTable`. Doc comments reflowed in `generateHive`, `flowAlong` and `inspectSign`.
+- **Docs.** ADR 0005 and the #55 notes describe the new Sol rule. `00-overview.md` and `01-foundation.md` give the flat-stretch limit as 3h over 0–10h. Spec 05 records the crossover instead of claiming about 6h.
+
+**Final table: the starting values, unchanged.** Ring 1 1 000, ring 2 18 000, ♀ sanctum 18 000 (×1), ☿ sanctum 24 000 (×4/3), each × 1.5^swarms. `docs/spec/04-conquest.md` and `docs/design/mechanics-nigredo.md` already carry these values.
+
+**Tuning.** Both players were run on seeds 1, 4, 5, 7 and 42 for 15h. With the starting table every #58 window is met, so nothing had to move. To check whether the table could clear the plain player's remaining flags, the plain player was run against 135 more tables: ring 1 700, 1 000 or 1 300; ordinary ring 2 from 10 000 to 31 600; the ☿ sanctum from 10 000 to 56 000 and ♀ from 5 600 to 56 000. Every table that keeps all five seeds in the windows leaves at least 3 flags over 0–10h, so the starting values stay.
+
+- **Seed 5's 3.3h flat stretch, ♀ at 6.7h → 10h.** ♀ is the last milestone registered before the first swarm, due at 8–10h but not built yet, so the stretch from ♀ to 10h is empty by construction. Ring 2 or ♀ values that move seed 5's ♀ to 7.5h shorten it to 2.5h, but then seed 5 holds more glyphs than cells (allowance 9 against 5 open cells at 6.7h, 10 against 6 at 7.5h). Nothing in the table clears both. It closes when the swarm milestone exists.
+- **Seed 5, allowance 10 against 6 open cells at 6.7h.** That is the tending ♀ is unsealed, which grants its glyph before any cell beyond ♀ is conquered. By 7.5h it is back within 3.
+- **Seed 7, 6 sign levels bought at 2.5h.** This is one level over the limit, in the ☿ siege. It shows under every table scanned, because it happens before ring 2 matters and does not move with ring 1 from 700 to 1 300.
+- The other four seeds give no plain flag over 0–10h.
+
+**Acceptance against #58's criteria** (15h; lifetime honey is the honey made, summed over the history's sessions and breathers):
+
+| | First conquest | ☿ unsealed | ♀ unsealed | log10 lifetime honey at 15h |
+|---|---|---|---|---|
+| Plain, seed 1 | 0.8h | 4.2h | 7.5h | 7.65 |
+| Plain, seed 4 | 0.8h | 4.2h | 7.5h | 7.72 |
+| Plain, seed 5 | 0.8h | 4.2h | 6.7h | 7.72 |
+| Plain, seed 7 | 0.8h | 4.2h | 7.5h | 8.05 |
+| Plain, seed 42 | 0.8h | 4.2h | 7.5h | 7.90 |
+| Searching, seed 1 | 0.8h | 4.2h | 8.3h | 9.24 |
+| Searching, seed 4 | 0.8h | 4.2h | 7.5h | 9.51 |
+| Searching, seed 5 | 0.8h | 4.2h | 7.5h | 7.98 |
+| Searching, seed 7 | 0.8h | 5.0h | 8.3h | 8.30 |
+| Searching, seed 42 | 0.8h | 4.2h | 9.2h | 8.39 |
+
+- **Met**: plain first conquest within 1h, ☿ at 3–5h and ♀ at 6–9h on all five seeds; searching ☿ no earlier than 3h and ♀ by 9.5h on all five; lifetime honey within two orders of magnitude for each player (spread 0.40 plain, 1.53 searching).
+- **Plain flags over 0–10h**: the three explained above. #55's "no flat stretch longer than about 3h" holds on four seeds; seed 5's 3.3h is the empty stretch after ♀.
+- **The searching player is unchanged** by these fixes. Its runs match #58's to the tending. Its flags (two 3.3h stretches, buying from 9.2h) are as #58 recorded.
+
+**Spec 05's crossover** ("one cycle no longer pays for a level"), over 40h:
+
+| Seed | 1 | 4 | 5 | 7 | 42 |
+|---|---|---|---|---|---|
+| Plain | 26.7h | 29.2h | 28.3h | 29.2h | 26.7h |
+| Searching | 15.8h | 15.8h | 22.5h | 25.8h | 23.3h |
+
+The spec said about 6h. #58's player reached it at 13.3h on seed 1. With the Sol swap the plain player keeps conquering ring 2 through the first hive, so production keeps growing, and the crossover moves past the first swarm. It is recorded, not tuned: `costGrowth` stays 1.6. Spec 05 now says so, and the milestone's target reads "recorded, not tuned".
+
+**Improvised**:
+- **A target is re-chosen only when nothing diverts into it.** The Goal's sanctum still replaces any target as soon as something diverts into it, by the Sol swap or move if needed, as #56 asks ("targets the sanctum the Goal names once it can be targeted"). The prototype kept a diverting target even then. Over the five seeds both readings give the same hours.
+- **The swap may take any piece beside the target**: a Luna, a Hermes, a Conduit. Seed 42 swaps a Sol with a just-placed Hermes at 5.8h.
+- **The registry pins the new runs**: plain ☿ at 4.2h on all five seeds, and ♀ at 7.5h, or 6.7h on seed 5. The crossover test runs 40h and pins seed 1's 26.7h.
+- Seams tested: the plain targeting move on edited `initialState` fixtures (the Sol swap with a Luna beside ☿, passing over ☿ with no Sol, dropping a target nothing diverts into, sources placed first), `runPace` with each plain tending move watched over 15h on the five seeds, `paceFlags` with the checks named, `PLAYER_CHECKS` and `tendingRecord`.
+
+**Plain player** (`npm run pace -- --player plain --seed N`):
+
+```
+# seed 1
+Pace · 18 cycles · 15.0h credited · honey 563 160
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 4.2h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 7.5h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+No stretch over 3h without a new milestone through 10h, and no other check flagged.
+
+# seed 4
+Pace · 18 cycles · 15.0h credited · honey 265 233
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 4.2h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 7.5h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+FLAG: 7 sign levels bought in the tending at 14.2h
+FLAG: 6 sign levels bought in the tending at 15.0h
+
+# seed 5
+Pace · 18 cycles · 15.0h credited · honey 764 006
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 4.2h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 6.7h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+FLAG: 3.3h with no new milestone (♀ unsealed 6.7h → 10h 10.0h)
+FLAG: glyph allowance 10 against 6 open cells at 6.7h
+FLAG: 8 sign levels bought in the tending at 14.2h
+FLAG: 6 sign levels bought in the tending at 15.0h
+
+# seed 7
+Pace · 18 cycles · 15.0h credited · honey 1.08e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 4.2h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 7.5h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+FLAG: 6 sign levels bought in the tending at 2.5h
+FLAG: 9 sign levels bought in the tending at 11.7h
+
+# seed 42
+Pace · 18 cycles · 15.0h credited · honey 3.86e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 4.2h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 7.5h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+FLAG: 8 sign levels bought in the tending at 13.3h
+FLAG: 6 sign levels bought in the tending at 14.2h
+```
+
+**Searching player** (`npm run pace -- --player searching --seed N`):
+
+```
+# seed 1
+Pace · 18 cycles · 15.0h credited · honey 2.1e7
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 4.2h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 8.3h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+FLAG: 7 sign levels bought in the tending at 11.7h
+FLAG: 15 sign levels bought in the tending at 12.5h
+FLAG: 11 sign levels bought in the tending at 13.3h
+FLAG: 19 sign levels bought in the tending at 14.2h
+FLAG: 12 sign levels bought in the tending at 15.0h
+
+# seed 4
+Pace · 18 cycles · 15.0h credited · honey 2.49e8
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 4.2h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 7.5h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+FLAG: 6 sign levels bought in the tending at 2.5h
+FLAG: 6 sign levels bought in the tending at 9.2h
+FLAG: 7 sign levels bought in the tending at 10.0h
+FLAG: 10 sign levels bought in the tending at 11.7h
+FLAG: 23 sign levels bought in the tending at 13.3h
+FLAG: 13 sign levels bought in the tending at 14.2h
+FLAG: 8 sign levels bought in the tending at 15.0h
+
+# seed 5
+Pace · 18 cycles · 15.0h credited · honey 6.15e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 4.2h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 7.5h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+FLAG: 12 sign levels bought in the tending at 12.5h
+
+# seed 7
+Pace · 18 cycles · 15.0h credited · honey 2.9e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 5.0h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 8.3h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+FLAG: 3.3h with no new milestone (☽ level 1 1.7h → ☿ unsealed 5.0h)
+FLAG: 6 sign levels bought in the tending at 2.5h
+FLAG: 6 sign levels bought in the tending at 9.2h
+FLAG: 7 sign levels bought in the tending at 10.0h
+FLAG: 10 sign levels bought in the tending at 11.7h
+
+# seed 42
+Pace · 18 cycles · 15.0h credited · honey 1.37e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 4.2h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 9.2h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+FLAG: 3.3h with no new milestone (☉ level 3 5.8h → ♀ unsealed 9.2h)
+FLAG: 7 sign levels bought in the tending at 11.7h
+FLAG: 12 sign levels bought in the tending at 12.5h
+FLAG: 12 sign levels bought in the tending at 13.3h
+```
+
+### #58 The ☿ sanctum on an edge cell, and Nigredo's resistance table
+
+**Built**: ADR 0005's resistance and the first sanctum's geometry.
+- **Generator.** The ☿ sanctum is placed on a ring-2 edge cell, which borders two ring-1 cells; the ♀ sanctum on a ring-2 corner, which borders one. The other rules hold: neither is on or beside an opening cell, nor beside the other, and the cell is still chosen by seed. With B a corner and its two edge neighbours ruled out, that leaves four cells for ☿ and three for ♀ once ☿ is placed. Seed 1's ☿ is now at (-1,2) (was the corner (0,-2)); its ♀ stays at (-2,0).
+- **Resistance table.** `TUNING.resistance.Nigredo` is `{ rings: [1 000, 18 000], sanctums: { Mercury: 4/3, Venus: 1 } }`, times `swarmFactor^swarms` (1.5). A sanctum's value is a multiple of its ring's, and an unsealed planet's cell takes its ring's ordinary value. `resistanceBase` and `100 × 10^(ring²)` are gone.
+- **Saves**: no migration. A saved hive keeps its cells, sanctum positions and resistances (a hive with ☿ on a corner and 1e6 in ring 2 loads unchanged); the new generator and table apply from the next hive generated.
+
+**Final table: the starting values, unchanged.**
+
+| Cell | Resistance | Moved from the starting values |
+|---|---|---|
+| Ring 1 | 1 000 | no |
+| Ring 2, ordinary | 18 000 | no |
+| ♀ sanctum | 18 000 (×1) | no |
+| ☿ sanctum | 24 000 (×4/3) | no |
+
+The ☿ multiple is stored as 4/3 so the sanctum is exactly 24 000 (×1.33 would give 23 940).
+
+**Tuning.** Nothing moved, because the misses below are not the table's. To check, the plain player was run on seeds 1, 4, 5, 7 and 42 for 15h against 675 tables: ring 1 in {250, 500, 1 000, 1 800, 3 200}; ordinary ring 2 from 10^3.5 to 10^5.25 in steps of 10^0.125; ☿ ×1, ×4/3 or ×10^0.25; ♀ ×10^-0.25, ×1 or ×10^0.25.
+- **♀ is reached on one seed at most, by any table.** Seeds 1, 4, 5 and 42 never reach it under any of the 675.
+- **☿ on seed 7 is reached only with ring 1 at 1 800 or more.** Under every such table the first conquest falls to 1.7h, and seeds 1, 4, 5 and 42 then lose ☿. Seed 7 also reaches ♀ only under those tables (6.7–8.3h).
+- **With ring 1 at 1 000 or less, ☿ lands at 3–5h on seeds 1, 4, 5 and 42** for 36 combinations of ring 2 (7 500–31 600) and ☿ multiple; the starting values are among them (☿ 4.2h on all four).
+
+**Why the plain player stalls (not met, and not the table's to meet).** Traced tending by tending, every miss has one cause: a Luna with no source behind it sits on the only open cell beside the sanctum the plain player wants, and there is no move left. Diversion into the sanctum is 0. The Sol move needs a free open cell beside it, and none exists. The placement rule puts each new non-source on the joined free cell nearest the Heart, which is the cell just conquered toward the sanctum. Resistance only changes when cells fall, not which cells or where the glyphs go.
+- **Seed 7, ☿ at (-2,1).** (0,1) falls in session 1 and (-1,1) in session 2. ☽ level 1 at 1.7h puts a Luna on (-1,1), the one open cell beside ☿. From 1.7h to 15h, 0 qi reaches ☿, and every cell is filled.
+- **Seeds 1 and 4 (♀ at (-2,0)) and 42 (♀ at (0,-2)).** After ☿, the player conquers ring-1 and ring-2 cells near the glyphs that divert, which lie on the far side of the hive from ♀. By 7.5–8.3h every open cell is filled and nothing diverts into the first candidate toward ♀, so it holds no target to the end.
+- **Seed 5, ♀ at (2,-2).** ♀ borders the hive from 5.0h through a Luna on (1,-1), which carries no qi. It stays targeted, with 0 absorbed, through 15h. Hermes, granted at 4.2h, is never placed: there is no free cell.
+- The searching player, which may swap and move, reaches ♀ at 7.5–9.2h on every seed, under the same table.
+
+This is the plain player's placement and Sol-move rules, which the ticket keeps fixed. Answering it means changing the player, or what a non-source glyph does with no source behind it. That decision is left open here. (The #55 review fixes, above, answer it: the plain player takes the prototype's Sol swap, and ♀ is reached on every seed.)
+
+**Acceptance against the criteria** (15h; lifetime honey is the honey made, summed over the history's sessions and breathers):
+
+| | First conquest | ☿ unsealed | ♀ unsealed | log10 lifetime honey at 15h |
+|---|---|---|---|---|
+| Plain, seed 1 | 0.8h | 4.2h | not reached | 7.33 |
+| Plain, seed 4 | 0.8h | 4.2h | not reached | 7.48 |
+| Plain, seed 5 | 0.8h | 4.2h | not reached | 7.04 |
+| Plain, seed 7 | 0.8h | not reached | not reached | 7.09 |
+| Plain, seed 42 | 0.8h | 4.2h | not reached | 7.37 |
+| Searching, seed 1 | 0.8h | 4.2h | 8.3h | 9.24 |
+| Searching, seed 4 | 0.8h | 4.2h | 7.5h | 9.51 |
+| Searching, seed 5 | 0.8h | 4.2h | 7.5h | 7.98 |
+| Searching, seed 7 | 0.8h | 5.0h | 8.3h | 8.30 |
+| Searching, seed 42 | 0.8h | 4.2h | 9.2h | 8.39 |
+
+- **Met**: sanctum geometry over 200 seeds; determinism and saves; the plain first conquest within 1h; plain ☿ at 3–5h on four of five seeds; searching ☿ no earlier than 3h and ♀ by 9.5h on all five; lifetime honey within two orders of magnitude for each player (spread 0.44 plain, 1.53 searching).
+- **Not met**: plain ☿ on seed 7, and plain ♀ on every seed, for the reason above.
+- **Plain `FLAG:` lines over 0–10h**, each from that stall:
+  - The 4.2h stretch from ☉ level 3 (5.8h) to 10h on seeds 1, 4, 5 and 42 is the ♀ stall.
+  - Seed 5's allowance flags (9–11 against 5 open cells, 6.7–10h) come from the same stall: no cell opens after 4.2h.
+  - Seed 7's flags (two flat stretches, allowance 8–10 against 4 open cells, 6 levels bought at 2.5h) all follow from its ☿ stall: honey with nothing to divert into buys signs, and no cell opens after 1.7h.
+- **The searching player's flags** are not judged by the criteria, which name the plain player's. They are recorded here:
+  - Two flat stretches of 3.3h: seed 7 before ☿, and seed 42 before ♀.
+  - 6 levels bought at 2.5h on seeds 4 and 7.
+  - From 9.2h, 6–23 levels bought in a tending on every seed, after ♀ falls and ring 2 opens up. Honey there runs ahead of sign costs. The notes for #55 give the stretch past the first swarm (due at 8–10h) to the second hive.
+
+**Improvised**:
+- **The ☿ multiple is 4/3**, not 1.33, so the table's 24 000 is exact.
+- **The table lives at `TUNING.resistance[arc]`**, keyed like `lockElements`, with `rings` indexed from ring 1 and `sanctums` as multiples. `swarmFactor` stays in `TUNING.conquest`.
+- **Spec 05's crossover moved.** On seed 1 the plain player now reaches "Zodiac outpaces production" at 13.3h (6.7h in #56), since conquering ring 2 keeps its production growing. The notes for #55 left the crossover unmeasured, and it was not re-tuned.
+- **The test fixtures for the first hive's ☿** moved to (-1,2), with the ring-1 cell (0,1) or (-1,1) inside it (`SANCTUM` in `sanctum.test-helper.ts`, the pace player tests, the App, Inspector and target tests).
+- **The registry pins the recorded runs.** For both players on the five seeds, it pins the hours of first conquest, ☿ and ♀ (the plain misses as `null`). The "wall" tests became: each player targets ☿ at every tending from when it borders the hive until it is unsealed, at 3–5h on seed 1.
+- Seams tested: `generateHive` (edge and corner sanctums over 200 seeds at 0 and 2 swarms; the table at 0, 1 and 2 swarms; an unsealed planet's cell at ring 2's ordinary value), the save store (an old-generator hive loads unchanged), `runPace` with each player.
+
+**Pace reports**: replaced by the reports under **#55 review fixes**, above, after the plain player took the prototype's Sol rule. #58's runs of the searching player are unchanged there.
+
+### #57 Sign levels once per route
+
+**Built**: ADR 0004's production rule. `rulerMultiplier(zodiac, planet)` is `1 + TUNING.zodiac.rulerBonus × (the summed levels of the signs it rules)`, with `rulerBonus` 0.25 in place of `rulerMultiplier` 1.25, so ♊ 2 and ♍ 1 give ☿ ×1.75. The router's walk keeps the set of planets whose multiplier it has taken: a glyph applies its principle and tint as before, and its ruler multiplier only if it is the first glyph of its planet on that walk. The order at a glyph is unchanged (principle, tint, ruler multiplier, drain, diversion), Sulphur's ×2 still compounds for every Sol, and Salt still fixes Tide from the qi entering Luna. Nun's decayed qi is a walk of its own from the route cell it enters, so each planet's multiplier applies at its first glyph on that stretch. `costGrowth` is back to 1.6; base costs are unchanged.
+
+Rebased from #49's examples. On the first hive (Sol on B, Luna on A) each planet has one glyph, so nothing moves: Leo 1 makes **1.26 honey/s**, Cancer 1 makes 1.26 × 1.1 = 1.386 with Tide/s still 0.54. The chain is where it changes. Sol on B → Sol on A with Leo 2: Sol on B makes 1 × 2 × 1.5 = 3, drained 10% → 2.7; Sol on A doubles it with no second ×1.5, 5.4, drained 20% → 4.32. Sol on A's own qi makes 3, drained 20% → 2.4. That is 6.72 raw qi/s, and Fire ×1.2 makes **8.064 honey/s**. Under #49's rule Sol on B alone would have made 1 × (2 × 1.25²)² less drain, 7.03.
+
+**Pace run** (15h, every seed tried):
+
+```
+Pace · 18 cycles · 15.0h credited · honey 1.44e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  Zodiac outpaces production · 5.0h · target ~6h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 3.3h with no new milestone (☽ level 1 1.7h → Zodiac outpaces production 5.0h)
+FLAG: 9.2h with no new milestone (☉ level 3 5.8h → end of run 15.0h)
+```
+
+- **Spec 05's crossover ("one cycle no longer pays for a level") is at 5.0h** on seeds 1, 2, 3 and 42, against ~6h. The notes for #55 left it unmeasured.
+- **Lifetime honey at 15h on seed 42 is 1.2e7**, against e317 under #49's rule and ×2.6 costs (#53). The four seeds give the same report: the runner's player never conquers a ring-2 cell, so the seed's sanctum cells and locks never come into play.
+- **One sign level multiplies honey/s by at most 1.375** over all 46 purchases in that run, measured with the buying move stepped one level at a time. 1.375 is the bound by construction, a first level's +25% to the ruler times +10% to the triplicity.
+- **☿ and ♀ are no longer reached.** #53 reached them only because honey ran away; the ring-2 resistance (1e6) now holds both. The resistance table (#58) and the players (#56) answer that, so the registry test pins them as not reached until then.
+
+**Improvised**:
+- **The tuning field is `rulerBonus`** (0.25), named like `triplicityBonus`, since a multiplier that adds per level is no longer a base raised to a power.
+- **The Sign Inspector's middle line reads `ruled by ☉ · +25% a level · ☉ ×1.75 once per route`**, in place of `☉ glyphs ×1.95`: what a level adds, then the planet's multiplier now, then where it applies. The +25% is taken from `TUNING.zodiac`.
+- **The Zodiac Grimoire entry** says each level adds +25% to its ruler's multiplier, which applies once on every route through that planet's glyphs (79 words). The +10% now reads "+10% honey to qi of its element", to stay under 80 words.
+- **The pace criteria do not tell the two rules apart with today's player.** With the multiplier applied at every glyph (additive, ×1.6), seed 42 still ends at 4.4e7 and no level passes 1.375, since this player keeps a two-glyph route until ring 2 falls. The tests guard the players #56 brings, which build longer chains.
+- **Saves are unchanged.** Sign levels and the hive are kept; only rates change.
+- Seams tested: `rulerMultiplier`, `hiveRates` (the two-Sol chain, a route through Sol, Sol, Luna and Hermes, two Sols on separate routes, Nun's decayed qi through two Sols, the first hive, Conduit, drain and diversion), `signCost`, `maxBuy` and `buySign` at ×1.6, `inspectSign`, the zodiac row and Inspector render, the Grimoire entry, the copy collector, and `runPace` with the buying move stepped on seed 42.
+
+### #56 Pace runner: a plain player and a Goal-first searching player
+
+**Built**: `npm run pace -- --player plain|searching` (plain by default; `parsePlayer` in `src/pace/args.ts`). The registry's `PLAYERS` maps each to its tending moves, and `STRATEGIES` is gone. Both players buy the cheapest affordable sign first, as before. No engine rule changed. Every move acts through `apply`.
+
+- **The plain player** (`src/pace/plain.ts`):
+  - **Placement.** Non-sources first, then sources. A non-source (Luna, a Conduit) goes on the free cell joined to the Heart that is nearest the Heart. A source goes on the joined free cell with the longest chain to the Heart. "Joined" means a chain of occupied cells already reaches the Heart. In the empty opening hive this gives the tutorial layout with no special case: Luna on A, then Sol on B behind it.
+  - **Targeting.** Once the sanctum the Goal names can be targeted, it is the target. While nothing diverts into it, the player tries the one Sol move each tending. Before that, a target already set is kept. With no target, the candidates are ordered nearest ring first, then nearest that sanctum, then least resistance left, and the player targets the first one something diverts into. It passes over the rest, except that it tries the Sol move for the first candidate.
+  - **The Sol move.** The Sol nearest the wanted qliphah moves onto the free open cell beside it that is nearest the Heart. If that diverts nothing, the move is not kept.
+- **The searching player** (`src/pace/searching.ts`): #53's placement and its single swap-or-move search. Whenever some layout diverts into the Goal's sanctum, it targets that sanctum (replacing any target) with the best such layout. Otherwise it keeps #53's soonest-on-the-nearest-ring choice.
+- **Shared moves** (`src/pace/moves.ts`): what the allowance still has room for, diversion into a cell, resistance left, the Goal's sanctum and cheapest-first buying.
+- **Report checks** (`src/pace/checks.ts`). The runner records each tending (`PaceReport.tendings`: credited hours, open cells, glyph allowance, levels bought, planets unsealed). `paceFlags` turns those records into `FLAG:` lines:
+  - Glyph allowance more than 3 from open cells, either way, at a tending through 10h.
+  - More than 5 sign levels bought in one tending after 2h, unless a planet was unsealed since the last tending.
+  - For the searching player, ☿ unsealed before 3h.
+- **The flat-stretch check** (`findGaps`) now flags a stretch over 3h, judged over 0–10h only. A stretch that runs past 10h is cut there and shows as `→ 10h 10.0h`.
+
+**Improvised**:
+- **Which sanctum the Goal names.** It is ☿'s until ☿ is unsealed, then ♀'s, in `NIGREDO_GOALS` order. Before the Goal line reaches "Reach the ☿ sanctum" (while it still reads Place Sol or Conquer the shell), the plain player already steers toward ☿'s cell.
+- **The plain player does not pass over the Goal's sanctum**, even when nothing diverts into it. "Targets the sanctum the Goal names once it can be targeted" is read as unconditional, and the pass-over rule as applying to the qliphoth on the way. This reproduces the notes' "current, plain" column: the last conquest falls by 1.7h, after which the player holds ☿.
+- **The plain player keeps its target until the Goal's sanctum can be targeted.** It does not re-choose each tending.
+- **Seeds 1 and 42 give the same reports.** The current generator puts their sanctums on the same cells.
+- **"Open cells" counts cells of kind `open`**, occupied or free, without the Heart. **Glyph allowance** is `planetAllowance` summed over the allowed planets, with sigils not counted.
+- **The plain player's crossover moved to 6.7h** on the default seed (5.0h in #57 with #53's player). The registry test pins the plain player's run. #57's sign-level tests now step the searching player's buying move, and both still hold (no level above ×1.375, seed 42 under 1e12).
+- Seams tested:
+  - `parsePlayer`.
+  - The plain and searching moves called directly on `initialState` fixtures, with the hive edited to open cells.
+  - `runPace` with a watcher over each plain tending on seeds 1, 4, 5, 7 and 42, checking that the plain player never swaps or moves a piece except the one Sol move.
+  - `runPace` on both players: ☿ targeted at every tending once it borders the hive, and not unsealed in 15h.
+  - Determinism of both players on seed 42.
+  - `tendingRecord` on an edited state; `findGaps`, `allowanceFlags`, `buyingFlags`, `earlyMercuryFlags` and `paceFlags` on edited records, flagged and not; `formatReport`.
+
+**Pace reports** (15h, today's model with #57 merged): the wall #55 describes. On every seed both players target ☿ as soon as it borders the hive and hold it to the end of the run. Neither conquers a ring-2 cell, and ☿ and ♀ are not reached. The allowance check fires from about 6h on most seeds (allowance 8–10 against 3–4 open cells). #58's resistance table and sanctum geometry are meant to clear these flags.
+
+**Plain player** (`npm run pace -- --player plain --seed N`):
+
+```
+# seed 1
+Pace · 18 cycles · 15.0h credited · honey 1.46e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 6.7h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 3.3h with no new milestone (Zodiac outpaces production 6.7h → 10h 10.0h)
+FLAG: glyph allowance 8 against 4 open cells at 6.7h
+FLAG: glyph allowance 8 against 4 open cells at 7.5h
+FLAG: glyph allowance 8 against 4 open cells at 8.3h
+FLAG: glyph allowance 9 against 4 open cells at 9.2h
+FLAG: glyph allowance 10 against 4 open cells at 10.0h
+FLAG: 6 sign levels bought in the tending at 2.5h
+
+# seed 4
+Pace · 18 cycles · 15.0h credited · honey 446 773
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 5.8h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 4.2h with no new milestone (Zodiac outpaces production 5.8h → 10h 10.0h)
+FLAG: glyph allowance 7 against 3 open cells at 5.8h
+FLAG: glyph allowance 8 against 3 open cells at 6.7h
+FLAG: glyph allowance 8 against 3 open cells at 7.5h
+FLAG: glyph allowance 8 against 3 open cells at 8.3h
+FLAG: glyph allowance 9 against 3 open cells at 9.2h
+FLAG: glyph allowance 10 against 3 open cells at 10.0h
+
+# seed 5
+Pace · 18 cycles · 15.0h credited · honey 446 773
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 5.8h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 4.2h with no new milestone (Zodiac outpaces production 5.8h → 10h 10.0h)
+FLAG: glyph allowance 7 against 3 open cells at 5.8h
+FLAG: glyph allowance 8 against 3 open cells at 6.7h
+FLAG: glyph allowance 8 against 3 open cells at 7.5h
+FLAG: glyph allowance 8 against 3 open cells at 8.3h
+FLAG: glyph allowance 9 against 3 open cells at 9.2h
+FLAG: glyph allowance 10 against 3 open cells at 10.0h
+
+# seed 7
+Pace · 18 cycles · 15.0h credited · honey 1.63e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 5.8h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 4.2h with no new milestone (Zodiac outpaces production 5.8h → 10h 10.0h)
+FLAG: glyph allowance 10 against 6 open cells at 10.0h
+FLAG: 6 sign levels bought in the tending at 2.5h
+
+# seed 42
+Pace · 18 cycles · 15.0h credited · honey 1.46e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 6.7h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 3.3h with no new milestone (Zodiac outpaces production 6.7h → 10h 10.0h)
+FLAG: glyph allowance 8 against 4 open cells at 6.7h
+FLAG: glyph allowance 8 against 4 open cells at 7.5h
+FLAG: glyph allowance 8 against 4 open cells at 8.3h
+FLAG: glyph allowance 9 against 4 open cells at 9.2h
+FLAG: glyph allowance 10 against 4 open cells at 10.0h
+FLAG: 6 sign levels bought in the tending at 2.5h
+```
+
+**Searching player** (`npm run pace -- --player searching --seed N`):
+
+```
+# seed 1
+Pace · 18 cycles · 15.0h credited · honey 3.63e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 5.8h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 4.2h with no new milestone (Zodiac outpaces production 5.8h → 10h 10.0h)
+FLAG: 6 sign levels bought in the tending at 2.5h
+
+# seed 4
+Pace · 18 cycles · 15.0h credited · honey 1.2e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 6.7h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 3.3h with no new milestone (Zodiac outpaces production 6.7h → 10h 10.0h)
+FLAG: glyph allowance 8 against 4 open cells at 6.7h
+FLAG: glyph allowance 8 against 4 open cells at 7.5h
+FLAG: glyph allowance 8 against 4 open cells at 8.3h
+FLAG: glyph allowance 9 against 4 open cells at 9.2h
+FLAG: glyph allowance 10 against 4 open cells at 10.0h
+FLAG: 6 sign levels bought in the tending at 2.5h
+
+# seed 5
+Pace · 18 cycles · 15.0h credited · honey 484 750
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 5.8h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 4.2h with no new milestone (Zodiac outpaces production 5.8h → 10h 10.0h)
+FLAG: glyph allowance 7 against 3 open cells at 5.8h
+FLAG: glyph allowance 8 against 3 open cells at 6.7h
+FLAG: glyph allowance 8 against 3 open cells at 7.5h
+FLAG: glyph allowance 8 against 3 open cells at 8.3h
+FLAG: glyph allowance 9 against 3 open cells at 9.2h
+FLAG: glyph allowance 10 against 3 open cells at 10.0h
+
+# seed 7
+Pace · 18 cycles · 15.0h credited · honey 1.52e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 5.8h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 4.2h with no new milestone (Zodiac outpaces production 5.8h → 10h 10.0h)
+FLAG: glyph allowance 10 against 6 open cells at 10.0h
+FLAG: 6 sign levels bought in the tending at 2.5h
+
+# seed 42
+Pace · 18 cycles · 15.0h credited · honey 3.63e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 5.8h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 4.2h with no new milestone (Zodiac outpaces production 5.8h → 10h 10.0h)
+FLAG: 6 sign levels bought in the tending at 2.5h
+```

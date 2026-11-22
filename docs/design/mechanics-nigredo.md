@@ -8,8 +8,10 @@ Fully specified for the opening arc. All numbers can be tuned through the pace r
 - Each source's qi takes its **route**, the shortest occupied chain to the Heart. Ties are broken by a fixed hex-direction order.
 - Every glyph on a route applies its principle once to the qi passing through.
 - Qi from a stranded source produces no honey.
-- **Tint**: glyphs tint passing qi with their element, and the last tint wins. Raw qi becomes honey at ×1. Tinted qi becomes honey at ×1 plus any zodiac multiplier for its element.
+- **Tint**: glyphs tint passing qi with their element, and the last tint wins. Raw qi becomes honey at ×1. Tinted qi becomes honey at ×1 plus its element's triplicity bonus.
+- **Zodiac**: a planet's sign levels add into one multiplier, `1 + 0.25 × levels`. It applies once to the qi on every route that passes one of that planet's glyphs, at the first of them the qi meets. Sulphur's ×2 is separate and compounds for every Sol on the route.
 - **Conquest**: in tending, the player targets one qliphah bordering the hive. Each glyph bordering the target diverts 25% of the qi passing through it into the target's resistance. A qliphah drains the qi of the glyphs bordering it, but never takes cells back. A conquered cell belongs to the hive until the next swarm. Sanctums stay conquered permanently.
+- **Resistance**: ring 1 is 1 000 and ring 2 is 18 000. The ♀ sanctum is 18 000 and the ☿ sanctum 24 000. The ☿ sanctum borders two ring-1 cells and the ♀ sanctum one.
 
 ## Starting varieties
 

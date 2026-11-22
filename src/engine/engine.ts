@@ -30,7 +30,7 @@ export { allowedPlanets, levelProgress, levelThreshold, planetAllowance, planetL
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
 export { bankedFor, isFlowLength, remainingSeconds } from './flow';
 export { breatherLength } from './breather';
-export { anySignAffordable, elementBonus, isSign, maxBuy, rulerMultiplier, signAffordable, signCost, signInfo, signOpen, SIGNS, type SignInfo } from './zodiac';
+export { anySignAffordable, elementBonus, isSign, levelsOf, maxBuy, rulerMultiplier, signAffordable, signCost, signInfo, signOpen, SIGNS, type SignInfo } from './zodiac';
 
 /**
  * The flow screen's `Ready to tend · N`: what the next tending could do. The

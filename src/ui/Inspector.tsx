@@ -195,9 +195,10 @@ const multiplierReadout = (x: number): string => `×${Math.floor(x * 100 + 1e-9)
 
 /**
  * The Inspector's readout for `sign`: a sealed sign's one line, its name and
- * ruler; an open sign's three, its readout as the row shows it, what its ruler
- * gains from the levels of every sign it rules, and the honey bonus of its
- * whole triplicity. Pure: the sign and the game state in, lines out.
+ * ruler; an open sign's three, its readout as the row shows it, what a level
+ * adds to its ruler's multiplier and that multiplier, from every sign it
+ * rules, and the honey bonus of its whole triplicity. Pure: the sign and the
+ * game state in, lines out.
  */
 export function inspectSign(sign: Sign, state: GameState): string[] {
   const details = signInfo(sign);
@@ -207,7 +208,7 @@ export function inspectSign(sign: Sign, state: GameState): string[] {
     const bonus = Math.round((elementBonus(state.zodiac, details.element) - 1) * 100);
     return [
       signReadout(state, details),
-      `ruled by ${ruler} · ${ruler} glyphs ${multiplierReadout(rulerMultiplier(state.zodiac, details.ruler))}`,
+      `ruled by ${ruler} · +${percent(TUNING.zodiac.rulerBonus)} a level · ${ruler} ${multiplierReadout(rulerMultiplier(state.zodiac, details.ruler))} once per route`,
       `${ELEMENT_SYMBOL[details.element]} ${details.element} honey +${bonus}%`,
     ];
   }

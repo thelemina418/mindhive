@@ -4,7 +4,7 @@ The macro shape of the game. The numbers are targets for the pace runner, not fo
 
 ## Pacing law
 
-Cost always grows faster than production. When growth slows, the game opens a new unlock rather than flattening the curve. Each arc adds a new kind of play and automates one that the player has mastered.
+Cost always grows faster than production. When growth slows, the game opens a new unlock rather than flattening the curve. The law holds by construction: anything bought repeatedly with honey costs exponentially more per level and adds polynomially to production (ADR 0004). Each arc adds a new kind of play and automates one that the player has mastered.
 
 ## Two bottlenecks
 
@@ -71,7 +71,7 @@ Unlock order, ascending the Tree: ☉ ☽ (start) → ☿ → ♀ → ♂ → �
 ## Qliphoth
 
 - Each hive's layout is generated from a seed. Sanctums sit in fixed rings: ☿ and ♀ in ring 2, ♂ and ♃ in ring 3, ♄ in ring 4, Supernals in ring 5. Their positions within each ring vary per swarm.
-- Resistance grows super-exponentially by ring, `base × 10^(ring²)`, and is scaled by swarm count.
+- Resistance is a table per arc, derived from the pace of a plain player when the arc is built, and scaled by swarm count (ADR 0005).
 - Some qliphoth accept only qi of one tint.
 
 ## Stone and post-game

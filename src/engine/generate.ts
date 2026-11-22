@@ -49,26 +49,46 @@ function choose<T>(rand: () => number, xs: readonly T[], k: number): T[] {
   return out.slice(0, k);
 }
 
-/** The sanctums that sit within Nigredo's radius, each in its fixed ring. */
-const SANCTUM_RINGS: readonly [Planet, number][] = [
-  ['Mercury', 2],
-  ['Venus', 2],
+/**
+ * The sanctums that sit within Nigredo's radius, each in its fixed ring and
+ * bordering a fixed number of cells of the ring inside it: ☿ on an edge cell
+ * (two), so two glyphs can divert into it; ♀ on a corner (one).
+ */
+const SANCTUM_CELLS: readonly { planet: Planet; ring: number; inward: number }[] = [
+  { planet: 'Mercury', ring: 2, inward: 2 },
+  { planet: 'Venus', ring: 2, inward: 1 },
 ];
 
-/** A qliphah's resistance on `r`, after `swarms` swarms. */
-export const resistance = (r: number, swarms: number): Num => {
-  const { resistanceBase, swarmFactor } = TUNING.conquest;
-  return mul(mul(resistanceBase, pow(10, r * r)), pow(swarmFactor, swarms));
+/** How many cells of the ring inside `c`'s it borders. */
+const inwardNeighbours = (c: Hex): number => neighbours(c).filter((n) => ring(n) === ring(c) - 1).length;
+
+/**
+ * A qliphah's resistance on ring `r` after `swarms` swarms, from Nigredo's
+ * table: its ring's ordinary value, times the sanctum's multiple if it holds
+ * one, times swarmFactor per swarm.
+ */
+const resistance = (r: number, sanctum: Planet | null, swarms: number): Num => {
+  const table = TUNING.resistance.Nigredo!;
+  const multiple = sanctum === null ? 1 : table.sanctums[sanctum]!;
+  return mul(table.rings[r - 1]! * multiple, pow(TUNING.conquest.swarmFactor, swarms));
 };
+
+const sealedCell = (r: number, sanctum: Planet | null, lock: Element | null, swarms: number): CellState => ({
+  kind: 'sealed',
+  sanctum,
+  resistance: resistance(r, sanctum, swarms),
+  lock,
+});
 
 /**
  * The hive for `seed` after `swarmCount` swarms. The opening cells (the Heart,
  * A and B behind it) are open and every other cell within the arc's radius is
- * sealed; beyond it, unmapped. ☿ and ♀ sanctums sit in ring 2, never on or
- * beside an opening cell and never beside each other; a planet in `unsealed`
- * gets none, its cell an ordinary qliphah. From `lockFromRing` outward,
- * round(n × lockShare) of each ring's n ordinary qliphoth are element-locked
- * to an element the arc can make. Allowance is the opening ☉ 1 and ☽ 1.
+ * sealed; beyond it, unmapped. ☿ and ♀ sanctums sit in ring 2, ☿ on an edge
+ * cell and ♀ on a corner, never on or beside an opening cell and never beside
+ * each other; a planet in `unsealed` gets none, its cell an ordinary
+ * qliphah. From `lockFromRing` outward, round(n × lockShare) of each ring's
+ * n ordinary qliphoth are element-locked to an element the arc can make.
+ * Allowance is the opening ☉ 1 and ☽ 1.
  */
 export function generateHive(seed: number, swarmCount: number, unsealed: readonly Planet[] = []): Hive {
   const rand = prng(seed);
@@ -82,8 +102,10 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
   // Every sanctum is placed, so a planet's cell does not move when another is unsealed.
   const sanctums = new Map<CellKey, Planet>();
   const placed: Hex[] = [];
-  for (const [planet, r] of SANCTUM_RINGS) {
-    const free = cellsWithin(r).filter((c) => ring(c) === r && !near(c, opening) && !near(c, placed));
+  for (const { planet, ring: r, inward } of SANCTUM_CELLS) {
+    const free = cellsWithin(r).filter(
+      (c) => ring(c) === r && inwardNeighbours(c) === inward && !near(c, opening) && !near(c, placed),
+    );
     const cell = pick(rand, free);
     placed.push(cell);
     if (!unsealed.includes(planet)) sanctums.set(keyOf(cell), planet);
@@ -107,7 +129,7 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
         : openKeys.has(k)
           ? { kind: 'open' }
           : n <= radius
-            ? { kind: 'sealed', sanctum: sanctums.get(k) ?? null, resistance: resistance(n, swarmCount), lock: locks.get(k) ?? null }
+            ? sealedCell(n, sanctums.get(k) ?? null, locks.get(k) ?? null, swarmCount)
             : { kind: 'unmapped' };
   }
   return { cells, contents: {}, maxRadius: radius, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} }, target: null, conquered: [] };
