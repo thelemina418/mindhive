@@ -1,4 +1,4 @@
-import { FIRST_SEED, generateHive, OPENING_ALLOWANCE, reveal, session as freshSession, type GameState } from '../engine/engine';
+import { anySignAffordable, FIRST_SEED, generateHive, OPENING_ALLOWANCE, reveal, session as freshSession, type GameState } from '../engine/engine';
 import { fromParts, isNum, toParts, ZERO } from '../engine/num';
 import { isGameState, isPlain, type Plain } from './shape';
 
@@ -22,7 +22,7 @@ export interface SaveBlob {
 }
 
 export const SAVE_KEY = 'mindhive.save';
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
 
 const NUM_TAG = '$num';
 
@@ -206,10 +206,29 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
       },
     };
   },
+  // v14: the state carries the zodiac's sign levels (spec 05). No v13 sign
+  // had been bought, so every sign starts at level 0. `read` then reveals the
+  // Zodiac if the save holds honey enough for an open sign (ZODIAC_FROM).
+  13: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 14 };
+    return { ...blob, version: 14, state: { ...blob.state, zodiac: {} } };
+  },
 };
 
 /** The first version that saved the Grimoire; an older save's appeared set is recomputed on load. */
 const GRIMOIRE_FROM = 11;
+
+/** The first version that knew the Zodiac; an older save reveals it on load if its honey covers an open sign. */
+const ZODIAC_FROM = 14;
+
+/** `game`, read from version `from`, with the Grimoire concepts its version could not have recorded revealed. */
+function revealUnrecorded(game: GameState, from: number): GameState {
+  if (from < GRIMOIRE_FROM) return reveal(game);
+  if (from < ZODIAC_FROM && anySignAffordable(game) && !game.grimoire.appeared.includes('Zodiac')) {
+    return { ...game, grimoire: { ...game.grimoire, appeared: [...game.grimoire.appeared, 'Zodiac'] } };
+  }
+  return game;
+}
 
 /** Plain JSON with every `Num` replaced by its tagged components. */
 function encode(value: unknown): unknown {
@@ -255,7 +274,7 @@ function read(text: string): { revision: number; state: GameState } {
   const state = decode(b.state);
   if (!isGameState(state)) throw new Unreadable('wrong shape');
   const game = state as GameState;
-  return { revision: revisionOf(b.revision), state: from < GRIMOIRE_FROM ? reveal(game) : game };
+  return { revision: revisionOf(b.revision), state: revealUnrecorded(game, from) };
 }
 
 export interface SaveStoreOptions {

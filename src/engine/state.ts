@@ -92,7 +92,30 @@ export interface GameState {
   readonly intentions: Readonly<Record<string, number>>;
   /** The Grimoire's appeared and opened concepts. Appeared only ever grows. */
   readonly grimoire: Grimoire;
+  /**
+   * Each sign's level, 0 when absent. Bought with honey in tending; a hive-era
+   * purchase like honey, so not real-life progress (ADR-0002).
+   */
+  readonly zodiac: SignLevels;
 }
+
+/** A level for each sign, 0 when absent: a state's sign levels, or a per-sign number like a base cost. */
+export type SignLevels = Readonly<Partial<Record<Sign, number>>>;
+
+/** The twelve signs of the zodiac, in zodiac order (♈ to ♓). */
+export type Sign =
+  | 'Aries'
+  | 'Taurus'
+  | 'Gemini'
+  | 'Cancer'
+  | 'Leo'
+  | 'Virgo'
+  | 'Libra'
+  | 'Scorpio'
+  | 'Sagittarius'
+  | 'Capricorn'
+  | 'Aquarius'
+  | 'Pisces';
 
 /**
  * A breather in progress. Its length is fixed when it is taken, and the whole
@@ -266,4 +289,5 @@ export type Action =
   | { readonly type: 'swap'; readonly a: Hex; readonly b: Hex; readonly at: number }
   | { readonly type: 'remove'; readonly cell: Hex; readonly at: number }
   | { readonly type: 'target'; readonly cell: Hex; readonly at: number }
-  | { readonly type: 'clearTarget'; readonly at: number };
+  | { readonly type: 'clearTarget'; readonly at: number }
+  | { readonly type: 'buySign'; readonly sign: Sign; readonly max: boolean; readonly at: number };

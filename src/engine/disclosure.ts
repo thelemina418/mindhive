@@ -10,9 +10,10 @@
  */
 import { VARIETIES, type Hive, type Planet, type SigilKind, type Variety } from './hive';
 import { allowedPlanets } from './levels';
+import type { Grimoire } from './grimoire';
 
 /** An element the screen can show, a placeable variety or sigil readout by its name. */
-export type Disclosed = 'hive' | Variety | SigilKind | 'qliphah' | 'honey' | 'goal' | 'beginFlow' | 'target' | 'planets' | 'almanac' | 'grimoire';
+export type Disclosed = 'hive' | Variety | SigilKind | 'qliphah' | 'honey' | 'goal' | 'beginFlow' | 'target' | 'zodiac' | 'planets' | 'almanac' | 'grimoire';
 
 /** What disclosure is judged from. */
 type Judged = {
@@ -20,6 +21,7 @@ type Judged = {
   readonly planetTime: Readonly<Partial<Record<Planet, number>>>;
   readonly unsealed: readonly Planet[];
   readonly history: readonly unknown[];
+  readonly grimoire: Grimoire;
 };
 
 /** The unlocked elements, in screen order. A fresh game gives exactly the seven of the first screen. */
@@ -41,6 +43,9 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     'beginFlow',
     // The flow screen's Conquest bar, only while a target is set.
     ...(hive.target ? (['target'] as const) : []),
+    // The zodiac row, once the Grimoire's Zodiac concept has appeared (the first
+    // affordable sign); the appeared set only grows, so the row never flickers.
+    ...(state.grimoire.appeared.includes('Zodiac') ? (['zodiac'] as const) : []),
     // The planet panel, once a sanctum has unsealed its planet.
     ...(state.unsealed.length > 0 ? (['planets'] as const) : []),
     ...(played ? (['almanac', 'grimoire'] as const) : []),

@@ -16,8 +16,11 @@ function fakeStorage(seed: Record<string, string> = {}): SaveStorage & { data: M
   };
 }
 
-/** The Grimoire an old save holding Tide loads with: recomputed, so Tide (and the first hive's locks) have appeared. */
-const TIDE_SHOWN = { appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Tide'], seen: [] } as GameState['grimoire'];
+/** The Grimoire an old save holding honey loads with: recomputed, so an affordable ♌ Leo brings the Zodiac. */
+const HONEY_SHOWN = { appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Zodiac'], seen: [] } as GameState['grimoire'];
+
+/** The Grimoire an old save holding Tide and honey loads with: recomputed, so Tide (and the first hive's locks) have appeared. */
+const TIDE_SHOWN = { appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Tide', 'Zodiac'], seen: [] } as GameState['grimoire'];
 
 const played: GameState = {
   ...initialState(),
@@ -31,6 +34,8 @@ const played: GameState = {
   planetTime: { Sun: 5400, Moon: 600 },
   session: { mode: 'flow', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
   clock: 1_700_000_600_000,
+  // It holds honey enough for ♌ Leo, so the Zodiac has appeared, as play would have revealed it.
+  grimoire: HONEY_SHOWN,
 };
 
 /** Mid-flow and hidden, with provisional time held and a report still owed, each holding diversion into the target. */
@@ -108,6 +113,7 @@ describe('save store', () => {
       credited: 600,
       honesty: { awaySeconds: 120, held: D(120), tide: D(0), planets: {}, diverted: D(0) },
       clock: 1_700_000_000_000,
+      grimoire: HONEY_SHOWN,
     });
   });
 
@@ -218,7 +224,7 @@ describe('save store', () => {
       honey: D(5000),
       credited: 3600,
       session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
-      clock: 9_000,
+      clock: 9_000,  grimoire: HONEY_SHOWN,
     });
   });
 
@@ -458,7 +464,7 @@ describe('save store', () => {
         history: [{ kind: 'breather', at: 4_000, seconds: 600, honey: D(5100), released: D(0) }],
       };
       const loaded = createSaveStore(fakeStorage({ [KEY]: v10(routed) })).load()!;
-      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Sun', 'Route', 'Breather', 'Sun 3'], seen: [] });
+      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Sun', 'Route', 'Breather', 'Zodiac', 'Sun 3'], seen: [] });
     });
   });
 
@@ -555,6 +561,57 @@ describe('save store', () => {
     });
   });
 
+  describe('a version-13 save', () => {
+    /** `state` exported, then put back as version 13 wrote it: no sign levels. */
+    const v13 = (state: GameState) => {
+      const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(state));
+      delete blob.state.zodiac;
+      return JSON.stringify({ ...blob, version: 13 });
+    };
+
+    it('fresh, loads with every sign at level 0', () => {
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v13(initialState()) })).load()!;
+      expect(loaded).toEqual(initialState());
+      expect(loaded.zodiac).toEqual({});
+    });
+
+    it('caught mid-flow with an honesty report owed, loads with its trust accounting kept and no sign levels', () => {
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v13(owingReport) })).load()!;
+      expect(loaded).toEqual(owingReport);
+      expect(loaded.zodiac).toEqual({});
+    });
+
+    it('holding honey enough for ♌ Leo, loads with the Zodiac appeared in the Grimoire', () => {
+      const before: GameState = { ...played, grimoire: { appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum'], seen: ['Heart'] } };
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v13(before) })).load()!;
+      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Zodiac'], seen: ['Heart'] });
+    });
+
+    it('short of honey for any sign, loads without the Zodiac', () => {
+      const poor: GameState = { ...initialState(), honey: D(10) };
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v13(poor) })).load()!;
+      expect(loaded.grimoire.appeared).not.toContain('Zodiac');
+    });
+  });
+
+  it('round-trips sign levels exactly', () => {
+    const levelled: GameState = { ...played, zodiac: { Leo: 7, Cancer: 3, Gemini: 0 } };
+    const storage = fakeStorage();
+    createSaveStore(storage).save(levelled);
+    expect(createSaveStore(storage).load()).toEqual(levelled);
+  });
+
+  describe('rejects a save whose sign levels are', () => {
+    const bad: Record<string, unknown> = { negative: { Leo: -1 }, fractional: { Leo: 1.5 }, 'not numbers': { Leo: '3' }, 'not a record': [3] };
+    for (const [name, zodiac] of Object.entries(bad)) {
+      it(name, () => {
+        const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(played));
+        blob.state.zodiac = zodiac;
+        expect(createSaveStore(fakeStorage({ [KEY]: JSON.stringify(blob) })).load()).toBeNull();
+      });
+    }
+  });
+
   it('round-trips the Grimoire, its seen entries included', () => {
     const read: GameState = { ...played, grimoire: { appeared: ['Heart', 'Qliphoth', 'Sun', 'Sun 3'], seen: ['Sun', 'Heart'] } };
     const storage = fakeStorage();
@@ -581,7 +638,7 @@ describe('save store', () => {
     store.save(played);
     store.save(played);
     const blob = JSON.parse(storage.data.get(KEY)!);
-    expect(blob).toMatchObject({ version: 13, revision: 2, savedAt: 42 });
+    expect(blob).toMatchObject({ version: 14, revision: 2, savedAt: 42 });
     expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
   });
 

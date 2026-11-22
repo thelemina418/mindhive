@@ -15,14 +15,19 @@ import {
   remainingSigils,
   ring,
   shortestChain,
+  signAffordable,
+  signOpen,
+  signCost,
+  SIGNS,
   VARIETIES,
   type GameState,
   type Hex,
   type Planet,
   type SigilKind,
+  type Sign,
   type Variety,
 } from '../engine/engine';
-import { gt, ZERO, type Num } from '../engine/num';
+import { add, gt, gte, ZERO, type Num } from '../engine/num';
 
 /**
  * The pace runner's registries. Each chunk adds its milestones (with targets
@@ -164,16 +169,19 @@ function rearrangements(state: GameState, at: number): GameState[] {
 }
 
 /**
- * Targets a qliphah when none is targeted, only through `apply`. It tries each
- * qliphah the player may target, nearest ring first, a sanctum before an
- * ordinary qliphah on the same ring, then the least resistance left, then
- * `cellsWithin` order, and keeps the first whose trial diversion (in flow)
- * is above zero. When nothing would divert into a candidate as laid out, it
- * tries every single swap or move of a placed glyph or sigil before going on
- * to the next candidate, and keeps the one that diverts most into it (the
- * first on a tie), so glyphs come to border a near target rather than the
- * player reaching past it. With no candidate diverting either way, nothing
- * changes.
+ * Targets a qliphah when none is targeted, only through `apply`. For each
+ * qliphah the player may target it finds the layout that diverts most into it
+ * (in flow): as laid out, or after any single swap or move of a placed glyph
+ * or sigil (the first on a tie, the layout as it stands first). Of the
+ * qliphoth on the nearest ring that some layout diverts into, it targets the
+ * one it would conquer soonest (resistance left ÷ that diversion), keeping
+ * that layout. On a tie a sanctum comes before an ordinary qliphah, then the
+ * least resistance left, then `cellsWithin` order. With nothing diverting,
+ * nothing changes.
+ *
+ * Soonest, not sanctum first: on ring 2 an ordinary qliphah beside the strong
+ * Sol chain falls far sooner than a sanctum with one weak glyph beside it, and
+ * conquering it lengthens routes (spec 05's pace run, #53).
  */
 function targetNearestConquerable(state: GameState, at: number): GameState {
   if (state.hive.target) return state;
@@ -186,33 +194,107 @@ function targetNearestConquerable(state: GameState, at: number): GameState {
     const cell = state.hive.cells[keyOf(c)];
     return cell?.kind === 'sealed' && cell.sanctum !== null;
   };
-  // Array.sort is stable, so cells equal on every key keep cellsWithin order.
-  const candidates = cellsWithin(HIVE_RADIUS)
-    .filter((c) => canTarget(state, c))
-    .sort((a, b) => ring(a) - ring(b) || Number(sanctum(b)) - Number(sanctum(a)) || left(a).cmp(left(b)));
-  for (const cell of candidates) {
-    const trial = apply(state, { type: 'target', cell, at });
-    if (gt(divertedInto(trial, cell), 0)) return trial;
+  /** The targeted layout diverting most into `cell`, or null when none diverts any. */
+  const bestFor = (cell: Hex): GameState | null => {
     let best: GameState | null = null;
-    for (const layout of rearrangements(state, at)) {
-      // A move may border a new qliphah but never unborders one, so the target stays legal.
+    for (const layout of [state, ...rearrangements(state, at)]) {
+      // A refused target (a move that unborders it) diverts nothing, so is never kept.
       const trial = apply(layout, { type: 'target', cell, at });
       if (gt(divertedInto(trial, cell), best ? divertedInto(best, cell) : 0)) best = trial;
     }
-    if (best) return best;
-  }
-  return state;
+    return best;
+  };
+  // Array.sort is stable, so cells equal on every key keep cellsWithin order.
+  const options = cellsWithin(HIVE_RADIUS)
+    .filter((c) => canTarget(state, c))
+    .sort((a, b) => ring(a) - ring(b) || Number(sanctum(b)) - Number(sanctum(a)) || left(a).cmp(left(b)))
+    .map((cell) => ({ cell, layout: bestFor(cell) }))
+    .filter((o): o is { cell: Hex; layout: GameState } => o.layout !== null);
+  if (options.length === 0) return state;
+  const soonest = (o: { cell: Hex; layout: GameState }) => left(o.cell).div(divertedInto(o.layout, o.cell));
+  // Strictly sooner replaces, so ties keep the sorted order.
+  return options
+    .filter((o) => ring(o.cell) === ring(options[0]!.cell))
+    .reduce((a, b) => (soonest(b).lt(soonest(a)) ? b : a)).layout;
 }
 
 /**
- * The baseline greedy tending strategy (spec 01). A move is a no-op until the
- * chunk that builds what it acts on (purchases, conquest).
+ * The open signs, cheapest next level first (zodiac order on a tie, as
+ * Array.sort is stable), each with that cost; a sign with no cost is left out.
+ */
+function cheapestOpenSigns(state: GameState): { sign: Sign; cost: Num }[] {
+  return SIGNS.filter((s) => signOpen(state, s.name))
+    .map((s) => ({ sign: s.name, cost: signCost(state, s.name) }))
+    .filter((c): c is { sign: Sign; cost: Num } => c.cost !== null)
+    .sort((a, b) => a.cost.cmp(b.cost));
+}
+
+/**
+ * Spends honey on the zodiac, only through `apply`: while any open sign is
+ * affordable, buys one level of the one whose next level costs least, zodiac
+ * order on a tie.
+ */
+function buyCheapestAffordable(state: GameState, at: number): GameState {
+  let s = state;
+  for (;;) {
+    const cheapest = cheapestOpenSigns(s)[0];
+    if (!cheapest || !signAffordable(s, cheapest.sign)) return s;
+    const next = apply(s, { type: 'buySign', sign: cheapest.sign, max: false, at });
+    // Refused (outside tending, or an honesty report owed): nothing more to buy now.
+    if (next === s) return s;
+    s = next;
+  }
+}
+
+/**
+ * The honey the last whole cycle made, its flow session's and its breather's,
+ * or null before a cycle has ended with its breather.
+ */
+function lastCycleHoney(state: GameState): Num | null {
+  const [session, breather] = state.history.slice(-2);
+  if (session?.kind !== 'session' || breather?.kind !== 'breather') return null;
+  return add(session.honey, breather.honey);
+}
+
+/**
+ * Chunk 05: the zodiac (05-zodiac.md). Zodiac outpaces production is the
+ * first tending where, once the player has bought all it can, the cheapest
+ * open sign's next level costs more than the last cycle made: one cycle no
+ * longer pays for a level. It is checked on a state with a whole cycle just
+ * ended and no sign affordable, which is the same before and after the buy
+ * move (nothing would be bought), so the check after the breather and the one
+ * after tending agree. The runner tends only between sessions, so Leo bought
+ * is first seen at the tending after session 1; its target names that, with
+ * the map's ≤25 min of flow beside it.
+ */
+const zodiacMilestones: Milestone[] = [
+  { id: 'leo-bought', label: 'Leo bought', target: 'tending after session 1 (map: ≤25 min)', reached: (s) => (s.zodiac.Leo ?? 0) > 0 },
+  {
+    id: 'zodiac-outpaces-production',
+    label: 'Zodiac outpaces production',
+    target: '~6h',
+    reached: (s) => {
+      const made = lastCycleHoney(s);
+      const cheapest = cheapestOpenSigns(s)[0];
+      return made !== null && cheapest !== undefined && !gte(s.honey, cheapest.cost) && gt(cheapest.cost, made);
+    },
+  },
+];
+
+/**
+ * The baseline greedy tending strategy (spec 01), in order: buy signs, place
+ * the allowance, then target.
  */
 const baselineStrategies: Strategy[] = [
-  { id: 'buy-cheapest-affordable', tend: (s) => s },
+  { id: 'buy-cheapest-affordable', tend: buyCheapestAffordable },
   { id: 'place-all-allowance', tend: placeAllAllowance },
   { id: 'target-nearest-conquerable-qliphah', tend: targetNearestConquerable },
 ];
 
-export const MILESTONES: readonly Milestone[] = [...foundationMilestones, ...cadenceMilestones, ...conquestMilestones];
+export const MILESTONES: readonly Milestone[] = [
+  ...foundationMilestones,
+  ...cadenceMilestones,
+  ...conquestMilestones,
+  ...zodiacMilestones,
+];
 export const STRATEGIES: readonly Strategy[] = [...baselineStrategies];

@@ -486,3 +486,116 @@ FLAG: 9.2h with no new milestone (☉ level 3 5.8h → end of run 15.0h)
 - **Saves are version 13.** A v12 hive is generated again from `FIRST_SEED` and its `contents` are carried over. The v2→v3 migration also writes that hive now that `openingHive` is gone. Which cell holds which state depends on the seed and on play, so the shape check no longer compares `hive.cells` against the template. A separate check requires each cell to be a known kind, and a sealed cell to have a `Num` resistance.
 - **The host picks a new game's seed** with `freshSeed()` (`Math.random` × 2³²). The pace runner takes `--seed N` and uses `FIRST_SEED` by default.
 - Seams tested: `generateHive` directly over 200 seeds, `initialState(seed)`, the Grimoire via `reveal`/`apply`, the save store, `inspect`, the `App` render with the stylesheets, `parseSeed`, `runPace` and `freshSeed`.
+
+## 05: Zodiac
+
+### #48 Zodiac row
+
+**Built**: the zodiac row, end to end, with no effect on rates yet. **Sign**, **Ruler** and **Triplicity** are in `GLOSSARY.md`. `src/engine/zodiac.ts` holds the catalogue (`SIGNS`, in zodiac order, each with symbol, name, ruler and triplicity element) and the queries `signOpen`, `signCost`, `signAffordable` and `anySignAffordable`, and `buySign`. `GameState.zodiac` holds sign levels (absent is 0). The action is `buySign { sign, max, at }`. `TUNING.zodiac` has the spec's shape (`costGrowth`, `rulerMultiplier`, `triplicityBonus`, `baseCost`). `src/ui/ZodiacRow.tsx` is the row. Saves are version 14.
+
+**Improvised**:
+- **The old per-element constant is `TUNING.tintHoney`** (all 0), still read by the router and the breather, so that `TUNING.zodiac` can take the spec's shape now. The triplicity-bonus ticket (#50) removes it.
+- **`max: true` is a no-op for now.** The max-buy ticket (#51) gives it `maxBuy`. The row sends `max: false` on every click, shift or not.
+- **The row shows a cost rounded up to whole honey** (`fmt(cost.ceil())`), so `50 × 1.6³ = 204.8` reads `205` as the spec's readout does, and a cost is never shown below what it takes. `fmt` floors, which would read `204`. `signCost` and the purchase stay exact: buying spends `204.8`.
+- **Disclosure goes through the Grimoire.** The `Zodiac` concept appears the first time any open sign is affordable, and `disclosure` gains `zodiac` once the concept has appeared. Appeared only grows, so the row stays after honey is spent (and, later, after a swarm). A fresh game still shows the seven things. Saves from before v11 recompute the appeared set on load, so an old save holding 50 honey now also gains `Zodiac`. Their tests expect it.
+- **The row is shown only in tending**, between the allowance and the planet panel. It sends nothing while an honesty report is owed, as `buySign` refuses then too. An unaffordable open sign is `aria-disabled` (dimmed, still a button, so the Sign Inspector ticket can select it). A sealed sign is its symbol alone, dim and unruled, with its name as `aria-label`. An open sign with no cost yet (none in Nigredo) would read its name and level only.
+- **The shape check** requires `zodiac` to be a record of non-negative whole numbers (`levelsFit` in `src/save/shape.ts`). A v13 save gets `zodiac: {}`.
+- **The Zodiac Grimoire entry** (77 words) describes the ruler multiplier, the triplicity bonus and raw qi counting as Fire, which #49 and #50 build. The Tint entry is left for #50.
+- Seams tested: the engine API (`signOpen` via conquering each sanctum, `signCost`, `buySign` via `apply` and its refusals as the same state, `disclosure` and the Grimoire via `reveal`, `advance` and `apply`), the save store (v13 migration fresh and with honesty owed, v14 round-trip, rejected levels), the `App` render and its dispatches, the stylesheet (gold and ground only, sealed dim), the Grimoire entry and the copy collector.
+
+### #49 Ruler multiplier
+
+**Built**: `rulerMultiplier(zodiac, planet)` in `src/engine/zodiac.ts` is `TUNING.zodiac.rulerMultiplier` (1.25) to the power of the summed levels of the signs that planet rules, so ♊ 2 and ♍ 1 give ☿ ×1.25³. **Its place in the walk**: at each glyph on a route the router applies the principle, then the tint, then the ruler multiplier, then the drain, then the diversion. Every glyph is multiplied, sources included, so a chain of Sols compounds ×(2 × 1.25^L) per Sol; Nun's decayed qi meets the same glyphs and is multiplied too. Salt fixes Tide from the qi entering Luna, before the multiplier, so Cancer leaves Tide/s unchanged and multiplies only what Luna passes on. Conduits and the Heart are not multiplied. Diversion is taken from the multiplied, drained qi, and `forgone` is still the untargeted honey minus the targeted.
+
+Rebased from the first hive (Sol on B, Luna on A, 1.008 honey/s, 0.54 Tide/s): with Leo 1, Sol makes 1 × 2 × 1.25 = 2.5, drained 10% → 2.25; Luna fixes 0.675 Tide/s, passes 1.575, drained 20% → **1.26 honey/s**. With Cancer 1, Sol gives 1.8; Luna fixes 0.54, passes 1.26 × 1.25 = 1.575, drained 20% → 1.26 honey/s, Tide/s still 0.54.
+
+**Improvised**:
+- **`hiveRates` takes `{ hive, zodiac? }`** and caches per hive, then per `zodiac` object (a nested `WeakMap`). A state with no `zodiac` field (some tests and helpers pass only the hive) shares one empty levels object as its key. `buySign` makes a new `zodiac` object, so rates change at once; an unchanged state is still a lookup.
+- **The multiplier is a plain `number`**, as drain and the Conquest shares are; 1.25^L stays well inside a double for any level reachable in Nigredo.
+- Seams tested: `rulerMultiplier`, `hiveRates` (Leo, Cancer, chained Sols, Conduit, drain, diversion and `forgone`), `apply(buySign)` then `hiveRates`, `advance` split many ways, the cache identity, and `inspect` against `hiveRates`. The Inspector, the Heart, honey/s and the Conquest diversion all read `hiveRates`, so they follow the multiplier with no UI change.
+
+### #50 Triplicity honey bonus
+
+**Built**: sign levels raise honey. `elementBonus(zodiac, element)` in `src/engine/zodiac.ts` is 1 + `TUNING.zodiac.triplicityBonus` × the sum of the levels of that element's three signs. `TUNING.tintHoney` is gone. The router and the breather read `state.zodiac`.
+
+**Improvised**:
+- **Raw qi counts as Fire.** Qi arriving at the Heart becomes honey at ×`elementBonus(zodiac, tint ?? 'Fire')`, so Leo, Aries and Sagittarius levels raise a raw-qi hive as well as a Fire-tinted one. Diverted qi never reaches the Heart and gets no bonus. `forgone` is still the untargeted honey less the targeted honey, both with the bonus, so it equals the honey drop.
+- **The Tide release gets the Water bonus.** Tide released in a breather becomes honey at × the Samekh multiplier × `elementBonus(zodiac, 'Water')`. The hive's own breather honey (×2) carries its arriving qi's bonus as in flow.
+- **`hiveRates` takes `{ hive, zodiac? }`** (no levels when absent) and caches on a second `WeakMap` keyed on the `zodiac` object, inside the per-hive one. A state whose levels change gets a new `zodiac` object (as `buySign` does), so the cache stays correct.
+- **The Tint Grimoire entry** now says raw qi counts as Fire for the zodiac, in place of "raw qi becomes honey at ×1".
+- **Tests isolate the bonus from the ruler multiplier (#49)** with signs whose ruler is absent from the hive (Aries for Fire, Pisces for Water). The Leo and Cancer tests expect the bonus alone, so they take ×1.25 on top once the ruler multiplier lands.
+- Seams tested: `elementBonus` (fixtures), `hiveRates` honey, diversion and `forgone` on fixture levels, the breather through `apply` and `advanceTo`, and the Tint Grimoire entry.
+
+### #51 Max-buy and Ready to tend
+
+**Built**: shift-click on an open, affordable sign sends `buySign { max: true }`, which buys as many levels as honey covers. `maxBuy(state, sign)` (exported) gives the count and total cost. `readyToTend` adds one for each open sign whose next level is affordable, so the flow screen's `Ready to tend · N` counts it.
+
+**Improvised**:
+- **Max-buy pays one level at a time, as +1 buys would**, subtracting each level's cost from what is left, so honey exactly equal to k levels' total buys k (no closed-form float error at the boundary), and max-buy leaves the very honey that k single buys would. For large honey the geometric series estimates k; all but the last 64 levels of the estimate are paid in closed form first, where float error is negligible against honey. A cost too small to change honey stops the loop.
+- **`maxBuy` ignores mode and honesty**: it answers what honey covers. `buySign` keeps the legality checks, shared by +1 and max, so `max: true` is the same no-op in the same cases.
+- **`maxBuy` gives zero levels, costing zero**, for a sealed sign or one with no cost.
+- **Tests that read `Ready to tend` with honey held** now count affordable signs: the flow-screen test (377 honey, ♌ and ♋) reads 3, and the sanctum tests zero the honey to keep counting allowance alone.
+- Seams tested: the engine API (`maxBuy`, `buySign` via `apply` with `max: true` and its refusals as the same state, `readyToTend`), the `App` render (shift-click dispatch, the flow screen's count).
+
+### #52 Sign Inspector
+
+**Built**: any click on a sign in the zodiac row selects it in the Inspector, sealed or open, affordable or not; a click on an open, affordable sign in tending still buys too. `inspectSign(sign, state)` in `src/ui/Inspector.tsx` gives the lines: sealed, `♏ Scorpio · ruled by ♂ · sealed`; open, `♌ Leo · 3 · 205` (the row's own readout), `ruled by ☉ · ☉ glyphs ×1.95` (`rulerMultiplier`) and `🜂 Fire honey +30%` (`elementBonus`, the whole triplicity).
+
+**Improvised**:
+- **`inspected` widens to `Inspected = Hex | Sign`** (a sign is its name, a string), one signal for both, so selecting a sign replaces a selected cell and vice versa. The map marks a cell only when a cell is selected.
+- **The multiplier is floored to hundredths** (1.25³ = 1.953… reads ×1.95; no levels reads ×1), so it is never shown above what it gives; the bonus is rounded to a whole percent.
+- **The lines read the state each render**, so they follow a purchase with no extra wiring.
+- Seams tested: `inspectSign` (fixtures), the `App` render (a sign click's dispatch and Inspector lines, before and after a purchase, cell ↔ sign replacement) and the copy test.
+
+### #53 Pace runner buys signs
+
+**Built**: the pace runner's `buy-cheapest-affordable` move is real. While any open sign is affordable it buys one level (`buySign`, `max: false`, through `apply`) of the open sign whose next level costs least, zodiac order on a tie; a refused buy stops it. It runs first in tending, before placement and targeting. New milestones in `src/pace/registry.ts`: **Leo bought** (`first session (≤25 min)`, any ♌ level) and **Zodiac outpaces production** (`~6h`).
+
+**Pace report** (default seed, 15h, after the tuning below):
+
+```
+Pace · 18 cycles · 15.0h credited · honey 2.4e29
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target first session (≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  Zodiac outpaces production · 5.0h · target ~6h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ☿ unsealed · 10.8h · target 3–5h
+  ♀ unsealed · 12.5h · target 6–9h
+FLAG: 3.3h with no new milestone (☽ level 1 1.7h → Zodiac outpaces production 5.0h)
+FLAG: 5.0h with no new milestone (☉ level 3 5.8h → ☿ unsealed 10.8h)
+FLAG: 2.5h with no new milestone (♀ unsealed 12.5h → end of run 15.0h)
+```
+
+- **Leo bought: met.** The opening tending has no honey and the runner tends only between sessions, so the first purchase is seen at the tending after session 1 (0.8h credited); session 1 and its breather make about 6 200 honey against ♌'s 50, so the 50 itself comes inside the first minute or so of flow.
+- **Zodiac outpaces production: 5.0h against ~6h.** It holds on seeds 1, 2, 3 and 42 too (all 5.0h).
+- **☿ and ♀ are now reached, but late**: ☿ at 10.8h (target 3–5h), ♀ at 12.5h (target 6–9h). Spec 04's run never reached either (#45's gap). Other seeds: seed 2 ☿ 7.5h, ♀ 10.8h; seed 3 ☿ 7.5h, ♀ 13.3h; seed 42 ♀ 12.5h, ☿ 13.3h. All are late; none is missed.
+
+**Tuning (pacing law)**:
+- **`costGrowth` 1.6 → 2.6; base costs unchanged.** At 1.6 production never fell behind: cheapest-first kept ♌ and ♋ level with each other, and on the opening chain (Sol on B → Sol on A, or Sol → Luna) each pair of levels multiplies honey by about 1.25² × the triplicity bonus, which keeps pace with 1.6 a level. Honey reached 1e22 by 6.7h, and a 15h run no longer finishes in reasonable time (thousands of levels bought one at a time each tending). Swept costGrowth 1.8–3.0 and ♌/♋ base costs ×1–×40: 2.5–2.6 give a 4–5h crossover with ☿ and ♀ reached; 2.7 and up, or larger base costs, stall at the ring-2 resistance (1e6) and reach neither; 2.4 and below cross only after 11h or never. 2.6 keeps the spec's base costs and is nearest ~6h of the settings that still reach ☿ and ♀.
+- **2.6 departs from user story 15**, which asked for `base × 1.6^level` so "each purchase is a little harder than the last". At ×2.6 each level costs well over twice the last, not a little more. The story's 1.6 predates the pace run, and at 1.6 production never fell behind (above), so the pacing law wins over the story's wording. The story's intent, that each level costs more than the last, still holds.
+- **The targeting heuristic, not resistance, closes ☿ and ♀.** Before, the runner targeted a ring-2 sanctum first: each sanctum borders one ring-1 glyph, which diverted 10–40 qi/s into 1e6 resistance, while honey ran into the thousands per second. Now `target-nearest-conquerable-qliphah` finds, for each targetable qliphah, the layout (as it stands or after one swap or move) that diverts most into it, and of the nearest ring's qliphoth targets the one it would conquer soonest (resistance left ÷ that diversion). On ring 2 that is (1,1), beside the Sol chain from B; conquering ordinary ring-2 cells lengthens routes, and the sanctums follow. Trying layouts is needed: soonest-first without it reaches neither in 15h at 2.6. Re-laying out for a target already set was tried and changed nothing, so it was dropped.
+- **The map's ☿ target is still missed.** Conquest of ring 2 is the bottleneck: with ring 1 fallen at 4.2h, ring 2 needs about 6 more hours whatever the costs, since only the conquests open the cells that longer chains need. Reaching ☿ by 3–5h needs an unlock that lets qi reach a sanctum before ring 2 falls (more ring-1-reachable qi, or a sanctum not walled behind one glyph), not flatter resistance. Left for the next chunk.
+
+**Found and fixed**:
+- **A breather with a fractional length never ended.** `advanceTo` compared seconds, `(now − clock) / 1000`, with the length left; a Resh-bonus length like 816.566… s does not survive the round trip through ms, falls about 6e-13 s short, and the breather ran on for ever. The pace runner then tended inside it, where buys and targets are refused: in a costGrowth 2.5 trial the zodiac froze from 11.7h and ♀ was never targeted. The check is now made in ms (`now < clock + left × 1000`).
+- **Max-buy stopped early at large honey under faster cost growth.** `bulk` paid the last 64 levels one at a time, but at ×2.6 those 64 span 2.6⁶⁴ ≈ 1e26, and `Num` drops a cost about 1e15 below honey, so subtracting it changed nothing and the loop stopped tens of levels short. It now steps at most 64 levels and few enough to span 1e12: 28 at ×2.6, still 64 at ×1.6.
+
+**Improvised** (the points #47's Further Notes asked to record; #49–#51 above already record the multiplier's place in the walk, raw qi as Fire, the Water bonus on Tide release, disclosure through the Grimoire's appeared set and the row hidden outside tending):
+- **"Glyph effects" reads as the qi leaving the glyph.** One rule covers every planet with no per-variety number, and Hermes and Aphrodite, which only conduct, have nothing else to scale. So Leo compounds along chains of Sols. The pace run shows the cost of that reading: once ring 2 falls, three-glyph chains compound ×1.25 per level per Sol, faster than ×2.6 a level, and honey runs away (1e29 at 15h on the default seed, e317 on seed 42). A per-glyph multiplier with no fixed chain length can't be held by any one `costGrowth`. That is a design question for the next arc's costs, not fixed here.
+- **`Ready to tend` counts signs, not levels**: an affordable sign adds one however many levels honey covers (#51).
+- **The Inspector's sign lines** are the Sign Inspector ticket's (#52), built in parallel; not recorded here.
+- **The buy order**: one level at a time, cheapest next level first, zodiac order on a tie, before placement and targeting. Cheapest-first spreads honey over every open sign, so ♌ and ♋ stay within a level of each other.
+- **The crossover's definition**: the first tending where, once the player has bought all it can (no open sign affordable), the cheapest open sign's next level costs more than the last whole cycle made (its session's honey plus its breather's, from `history`). One cycle no longer pays for a level. It is checked on a state just after a breather with nothing affordable, which is the same before and after the buy move, so the check after the breather and the one after tending agree. Later explosions don't undo it: it is the first such tending.
+- **The `costGrowth` change moved the readouts**: ♌ at level 3 now reads `♌ Leo · 3 · 879` (878.8) in the row and in the Inspector's first line, where #48 and #52 recorded `205`.
+- Seams tested: the registry's `buy-cheapest-affordable` move and the crossover milestone called directly on `initialState` fixtures (honey and `history` edited), `runPace` with the registry's milestones and strategies (Leo bought, the ring-2 target, the crossover and ☿/♀ hours), `advanceTo` on a fractional breather, and `maxBuy`/`buySign` at the new growth.
+
+### Review fixes
+
+- **Save**: a v13 save now reveals the Zodiac in the Grimoire on load when its honey covers an open sign, as #47 asked. Before, the appeared set was recomputed only for saves older than v11, so a v13 save holding ≥50 honey loaded without it until play next revealed it.
+- **Grimoire copy**: the Tint entry says honey comes "plus its element's triplicity bonus", not "at its element's zodiac multiplier" (not a glossary term). The Zodiac entry's ×1.25 and +10% are taken from `TUNING.zodiac`.
+- **Pace report**: Leo bought's target reads `tending after session 1 (map: ≤25 min)`, since the runner tends only between sessions and first sees the purchase at 0.8h. The time is unchanged.
+- **Docs and comments**: the spec's readout example is `♌ Leo · 3 · 879`; `zodiac.ts` says signs, not upgrades; the stale max-buy comment in `engine.ts` is gone.
+- **Refactors, behaviour unchanged**: one `SignLevels` type for sign levels and base costs; `signInfo` and `isSign` exported from `zodiac.ts` and used in the Inspector and App; `rulerMultiplier` and `elementBonus` share one level sum; `bulk` → `affordLevels`, `stepped` → `singlyPaidLevels`, `times` → `multiplierReadout`.

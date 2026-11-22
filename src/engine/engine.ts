@@ -10,6 +10,7 @@ import { markSeen, openingGrimoire, reveal } from './grimoire';
 import { createHabit, reattune, setIntention } from './habits';
 import { answerHonesty, away, beginFlow, credit, endFlow, join, pauseFlow, remainingSeconds } from './flow';
 import { breathe, breatherHoney, endBreather, takeBreather } from './breather';
+import { buySign, signAffordable, SIGNS } from './zodiac';
 import { session, sessionPlanet, type Action, type GameState, type Mode } from './state';
 
 export * from './hive';
@@ -29,16 +30,18 @@ export { allowedPlanets, levelProgress, levelThreshold, planetAllowance, planetL
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
 export { bankedFor, isFlowLength, remainingSeconds } from './flow';
 export { breatherLength } from './breather';
+export { anySignAffordable, elementBonus, isSign, maxBuy, rulerMultiplier, signAffordable, signCost, signInfo, signOpen, SIGNS, type SignInfo } from './zodiac';
 
 /**
- * The flow screen's `Ready to tend · N`: what the next tending could do. For
- * now the unplaced glyph and sigil allowance; affordable zodiac levels join it
- * in spec 05.
+ * The flow screen's `Ready to tend · N`: what the next tending could do. The
+ * unplaced glyph and sigil allowance, and each open sign whose next level is
+ * affordable, counted once however many levels honey covers.
  */
 export function readyToTend(state: GameState): number {
   const glyphs = allowedPlanets(state).reduce((n, planet) => n + Math.max(0, remaining(state, planet)), 0);
   const sigils = Object.keys(state.hive.allowance.sigils) as SigilKind[];
-  return sigils.reduce((n, sigil) => n + Math.max(0, remainingSigils(state, sigil)), glyphs);
+  const signs = SIGNS.filter((s) => signAffordable(state, s.name)).length;
+  return sigils.reduce((n, sigil) => n + Math.max(0, remainingSigils(state, sigil)), glyphs + signs);
 }
 
 /**
@@ -70,6 +73,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     breather: null,
     intentions: {},
     grimoire: openingGrimoire(),
+    zodiac: {},
   });
 }
 
@@ -125,6 +129,9 @@ function applyAction(state: GameState, action: Action): GameState {
       return targetUnlocked(state) ? layout(state, (h) => setTarget(h, action.cell)) : state;
     case 'clearTarget':
       return targetUnlocked(state) ? layout(state, clearTarget) : state;
+    // One level, or with `max` as many as honey covers.
+    case 'buySign':
+      return buySign(state, action.sign, action.max);
   }
 }
 
@@ -226,7 +233,9 @@ function passTo(state: GameState, now: number): GameState {
   const mode = state.session.paused ? 'tending' : state.session.mode;
   if (mode === 'breather' && state.breather) {
     const left = state.breather.length - state.breather.elapsed;
-    if (seconds < left) return { ...pass(state, seconds, mode), clock: now };
+    // Compared in ms, as `now` is given: a fractional length (a Resh bonus)
+    // need not survive the round trip through seconds, and would never end.
+    if (now < state.clock + left * 1000) return { ...pass(state, seconds, mode), clock: now };
     return { ...endBreather(pass(state, left, mode), state.clock + left * 1000), clock: now };
   }
   if (mode !== 'flow') return { ...pass(state, seconds, mode), clock: now };

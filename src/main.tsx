@@ -1,9 +1,9 @@
 import { render } from 'preact';
 import { signal } from '@preact/signals';
-import { App, type BeginDraft, type Picked, type View } from './ui/App';
+import { App, type BeginDraft, type Inspected, type Picked, type View } from './ui/App';
 import { StaleNotice } from './ui/StaleNotice';
 import { createHost, freshSeed } from './ui/host';
-import { initialState, type Concept, type Hex } from './engine/engine';
+import { initialState, type Concept } from './engine/engine';
 import { createSaveStore } from './save/store';
 import { startAutosave } from './save/autosave';
 import './ui/style.css';
@@ -21,7 +21,7 @@ const picked = signal<Picked | null>(null);
 // What the player is dragging; a release anywhere, even off the page, ends it.
 const drag = signal<Picked | null>(null);
 // The cell shown in the Inspector; any click on a cell sets it.
-const inspected = signal<Hex | null>(null);
+const inspected = signal<Inspected | null>(null);
 // The Begin flow dialog's choices while it is open.
 const begin = signal<BeginDraft | null>(null);
 // The view on screen: the hive, or the Almanac or Grimoire once disclosed.

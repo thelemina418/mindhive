@@ -1,6 +1,6 @@
 import type { Signal } from '@preact/signals';
 import type { JSX } from 'preact';
-import { grimoireEntries, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type Planet } from '../engine/engine';
+import { grimoireEntries, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type Planet, TUNING } from '../engine/engine';
 
 /** One Grimoire entry's words: at most about 80, and one small diagram where it helps. */
 export interface Entry {
@@ -117,7 +117,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Tint: {
     title: 'Tint',
-    body: 'A glyph gives its element to the qi passing through it, and the last tint wins. Tinted qi that reaches the Heart becomes honey at its element’s zodiac multiplier. Raw qi becomes honey at ×1.',
+    body: 'A glyph gives its element to the qi passing through it, and the last tint wins. Qi that reaches the Heart becomes honey, plus its element’s triplicity bonus. Raw qi counts as Fire.',
     diagram: <Row marks={['☉', '🜄', '']} label="Raw qi tinted Water on its way to the Heart" tinted />,
   },
   Paths: {
@@ -132,6 +132,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   Breather: {
     title: 'Breather',
     body: 'A flow session long enough banks a breather. Take it before the next flow session and step away from the screen: the hive runs at ×2 and releases the Tide held. One breather is banked at a time.',
+  },
+  Zodiac: {
+    title: 'Zodiac',
+    body: `The zodiac is a row of twelve signs, bought with honey in tending, a level at a time. Each sign has a ruler, the planet it strengthens: each level multiplies the qi leaving that planet’s glyphs ×${TUNING.zodiac.rulerMultiplier}. The three signs of one element form a triplicity, and each level adds +${Math.round(TUNING.zodiac.triplicityBonus * 100)}% to the honey that qi of its element makes at the Heart. Raw qi counts as Fire. A sign whose ruler is sealed cannot be bought.`,
   },
 };
 

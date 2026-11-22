@@ -234,6 +234,32 @@ summary {
   margin: 0 0 1rem;
 }
 
+/* The zodiac row: twelve engraved readouts in one line, gold and ground only (hue is element only). */
+.zodiac {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.zodiac button {
+  padding: 0.2rem 0.5rem;
+}
+
+/* An open sign the honey can't cover yet: drawn unavailable, still a control. */
+.zodiac button[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* A sealed sign: its symbol alone, dim, with no rule. */
+.zodiac button.sealed {
+  border-color: transparent;
+  opacity: 0.35;
+}
+
 /* Allowance readouts are readouts first: no rule at rest, a clear one on hover. */
 .allowance button {
   border-color: transparent;

@@ -1,9 +1,15 @@
 import { fmt, fmtRate, gt, lt, lte, toNumber, type Num } from '../engine/num';
 import { ELEMENT_SYMBOL, percent } from './format';
+import { signReadout } from './ZodiacRow';
 import {
   absorbedShare,
   bordersTarget,
   canTarget,
+  elementBonus,
+  rulerMultiplier,
+  isSign,
+  signInfo,
+  signOpen,
   targetUnlocked,
   CATALOGUE,
   keyOf,
@@ -16,6 +22,7 @@ import {
   type Hex,
   type HiveRates,
   type SigilKind,
+  type Sign,
   type Variety,
 } from '../engine/engine';
 
@@ -61,8 +68,8 @@ function routeLine(k: CellKey, state: GameState, rates: HiveRates): string {
 export interface InspectorProps {
   state: GameState;
   rates: HiveRates;
-  /** The cell clicked last, or null before any. */
-  cell: Hex | null;
+  /** The cell or sign clicked last. */
+  inspected: Hex | Sign;
   /** Sends `target` and `clearTarget`. */
   dispatch: (action: Action) => void;
   /** Wall-clock ms, stamping the actions sent. */
@@ -70,11 +77,12 @@ export interface InspectorProps {
 }
 
 /**
- * The fixed Inspector panel: the clicked cell's readout, one line each. A
- * sanctum's name line is dim, as its planet's glyph is on the map.
+ * The fixed Inspector panel: the clicked cell's or sign's readout, one line
+ * each. A sanctum's name line is dim, as its planet's glyph is on the map.
  */
-export function Inspector({ state, rates, cell, dispatch, now }: InspectorProps) {
-  const lines = cell ? inspect(cell, state, rates) : [];
+export function Inspector({ state, rates, inspected, dispatch, now }: InspectorProps) {
+  const cell = isSign(inspected) ? null : inspected;
+  const lines = isSign(inspected) ? inspectSign(inspected, state) : inspect(inspected, state, rates);
   const cellState = cell && state.hive.cells[keyOf(cell)];
   const sanctum = cellState?.kind === 'sealed' && cellState.sanctum !== null && ring(cell!) <= state.hive.maxRadius;
   return (
@@ -180,4 +188,28 @@ function conquestLine(cell: Hex, state: GameState, rates: HiveRates): string | n
   const drain = flow.drain > 0 ? [`Drain ${Math.round(flow.drain * 100)}%`] : [];
   const diverting = beside ? [`Diverting ${divertRate(flow.diverted)} qi/s`] : [];
   return [...drain, ...diverting].join(' · ');
+}
+
+/** A multiplier to hundredths, floored so it is never shown above what it gives: ×1.95, ×1. */
+const multiplierReadout = (x: number): string => `×${Math.floor(x * 100 + 1e-9) / 100}`;
+
+/**
+ * The Inspector's readout for `sign`: a sealed sign's one line, its name and
+ * ruler; an open sign's three, its readout as the row shows it, what its ruler
+ * gains from the levels of every sign it rules, and the honey bonus of its
+ * whole triplicity. Pure: the sign and the game state in, lines out.
+ */
+export function inspectSign(sign: Sign, state: GameState): string[] {
+  const details = signInfo(sign);
+  const ruler = PLANET_SYMBOL[details.ruler];
+  // Open first: the copy test reads `!` in code beside JSX-like text as copy.
+  if (signOpen(state, sign)) {
+    const bonus = Math.round((elementBonus(state.zodiac, details.element) - 1) * 100);
+    return [
+      signReadout(state, details),
+      `ruled by ${ruler} · ${ruler} glyphs ${multiplierReadout(rulerMultiplier(state.zodiac, details.ruler))}`,
+      `${ELEMENT_SYMBOL[details.element]} ${details.element} honey +${bonus}%`,
+    ];
+  }
+  return [`${details.symbol} ${details.name} · ruled by ${ruler} · sealed`];
 }
