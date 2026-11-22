@@ -20,6 +20,7 @@ type Judged = {
   readonly hive: Hive;
   readonly planetTime: Readonly<Partial<Record<Planet, number>>>;
   readonly unsealed: readonly Planet[];
+  readonly swarms: number;
   readonly history: readonly unknown[];
   readonly grimoire: Grimoire;
 };

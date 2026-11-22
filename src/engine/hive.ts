@@ -107,13 +107,16 @@ export const PLANET_SYMBOL: Record<Planet, string> = {
 };
 
 /** A glyph's variety, always shown by name next to its planet's symbol. */
-export type Variety = 'Sol' | 'Luna' | 'Hermes' | 'Aphrodite';
+export type Variety = 'Sol' | 'Luna' | 'Hermes' | 'Thoth' | 'Aphrodite';
 
-/** The varieties of each planet in the order they become available. */
+/**
+ * The varieties of each planet in the order they become available: the first
+ * with the planet, the second in Albedo at the planet's first variety level.
+ */
 export const VARIETIES: Partial<Record<Planet, readonly Variety[]>> = {
   Sun: ['Sol'],
   Moon: ['Luna'],
-  Mercury: ['Hermes'],
+  Mercury: ['Hermes', 'Thoth'],
   Venus: ['Aphrodite'],
 };
 

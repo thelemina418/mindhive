@@ -2,8 +2,8 @@ import { releaseCapture } from './drag';
 import { allowedPlanets, PLANET_SYMBOL, placedCount, placedSigils, planetAllowance, sigilAllowance, VARIETIES, type GameState, type SigilKind, type Variety } from '../engine/engine';
 
 export interface AllowanceReadoutProps {
-  /** The hive, unsealed planets and planet time, from which the allowance is derived. */
-  state: Pick<GameState, 'hive' | 'planetTime' | 'unsealed'>;
+  /** The hive, unsealed planets, planet time and swarm count, from which the allowance and its varieties are derived. */
+  state: Pick<GameState, 'hive' | 'planetTime' | 'unsealed' | 'swarms'>;
   /** The variety or sigil picked from the allowance, shown inset, or null. */
   picked: Variety | SigilKind | null;
   onPick: (variety: Variety) => void;
