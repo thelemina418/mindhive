@@ -20,6 +20,8 @@
   - Every effect fits one Inspector line.
   - Nothing produces during tending.
   - No new currency.
+  - Anything bought repeatedly with honey grows production polynomially in its level, never exponentially. A geometry factor depends on the layout and never on levels (ADR 0004).
+  - Ring 3's resistance is derived from the plain player's pace when this arc is built, not taken from a formula (ADR 0005).
 
 ## Pace targets
 

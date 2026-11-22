@@ -18,6 +18,8 @@
 - The decan effects. Each is one line, and they should mainly reward specific geometry (rings, lines, triangles).
 - Paths involving ♄.
 
+Guardrails as in 06. ♄'s lasting multipliers and the decans fall under its rule on multipliers: polynomial in a bought level, or a factor of the layout.
+
 ## Pace targets
 
 - The Abyss is crossed at about 130–140h cumulative.
