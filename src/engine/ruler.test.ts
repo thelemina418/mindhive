@@ -57,24 +57,27 @@ describe('the ruler multiplier in the router', () => {
 });
 
 describe('the ruler multiplier along a route', () => {
-  it('with Cancer 1, multiplies the qi Luna passes on but not the Tide she fixes: 1.26 honey/s, 0.54 Tide/s', () => {
+  it('with Cancer 1, multiplies the qi Luna passes on but not the Tide she fixes: 1.386 honey/s, 0.54 Tide/s', () => {
     // Sol: 2, drained 10% → 1.8. Luna fixes 0.54 from the qi entering her, passes 1.26 ×1.25 = 1.575, drained 20% → 1.26.
+    // The Water qi then gets Cancer's triplicity bonus at the Heart: 1.26 ×1.1 = 1.386.
     const rates = hiveRates(levels(firstHive(), { Cancer: 1 }));
-    near(rates.honey, 1.26);
+    near(rates.honey, 1.386);
     near(rates.tide, 0.54);
     near(rates.byCell[keyOf(A)]!.fixed, 0.54);
   });
 
-  it('compounds through two Sols in a chain, ×(2 × 1.25) per Sol: 6.5 honey/s with Leo 1', () => {
+  it('compounds through two Sols in a chain, ×(2 × 1.25) per Sol: 6.5 qi/s, 7.15 honey/s with Leo 1', () => {
     // Sol on B: 1 ×2.5 = 2.5, drained 10% → 2.25, ×2.5 at A = 5.625, drained 20% → 4.5.
-    // Sol on A: 1 ×2.5, drained 20% → 2. (4.48 with no levels.)
-    near(hiveRates(levels(twoSols(), { Leo: 1 })).honey, 6.5);
+    // Sol on A: 1 ×2.5, drained 20% → 2. 6.5 raw qi/s arrives (4.48 with no levels),
+    // and raw qi counts as Fire, so Leo's bonus makes it 6.5 ×1.1 = 7.15 honey/s.
+    near(hiveRates(levels(twoSols(), { Leo: 1 })).honey, 7.15);
   });
 
   it('applies the drain after the multiplier, and leaves a Conduit unmultiplied', () => {
     // Sol on B: 1 ×2 ×1.25 = 2.5, drained 10% → 2.25; the Conduit on A passes it whole.
+    // The raw qi counts as Fire at the Heart: 2.25 ×1.1 = 2.475 honey/s.
     const rates = hiveRates(levels(conduitOnA(), { Leo: 1 }));
-    near(rates.honey, 2.25);
+    near(rates.honey, 2.475);
     near(rates.byCell[keyOf(A)]!.through, 2.25);
   });
 

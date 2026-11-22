@@ -132,6 +132,22 @@ describe('the end of a breather', () => {
     expect(many.report).toMatchObject({ kind: 'breather', at: T + 600_000, seconds: 600 });
   });
 
+  it('gives the released Tide the Water bonus on top of Samekh, and the hive its bonus at ×2', () => {
+    // Pisces 2: Water ×1.2, its ruler ♃ absent from the hive.
+    const before: GameState = { ...afterFlow(lunaPuzzle()), zodiac: { Pisces: 2 } };
+    const s = advanceTo(take(before), T + 600_000);
+    // 600 s × 1.44 Water honey/s × 1.2 × 2 = 2073.6, plus 1620 Tide × 1.5 × 1.2 = 2916.
+    expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(4989.6);
+  });
+
+  it('gives the released Tide no Fire bonus: raw qi gets it, the Tide does not', () => {
+    // Aries 1: Fire ×1.1. Sol on A makes 1.6 raw qi/s, ×1.1 = 1.76, ×2 in the breather.
+    const before: GameState = { ...afterFlow(apart()), tide: D(1800), zodiac: { Aries: 1 } };
+    const s = advanceTo(take(before), T + 600_000);
+    // 600 s × 1.76 × 2 = 2112, plus 1800 Tide × 1.
+    expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(3912);
+  });
+
   it('releases Tide at ×1 without Samekh', () => {
     const before: GameState = { ...afterFlow(apart()), tide: D(1800) };
     const s = advanceTo(take(before), T + 600_000);

@@ -8,7 +8,7 @@ import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, typ
 import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catalogue';
 import { activePaths, type ActivePath } from './paths';
 import { bordersTarget } from './target';
-import { rulerMultiplier } from './zodiac';
+import { elementBonus, rulerMultiplier } from './zodiac';
 import type { GameState } from './state';
 
 /** One source's route: the cells from the source to the Heart, both included, or null when stranded. */
@@ -151,8 +151,8 @@ function flowAlong(
   return { qi, tints };
 }
 
-/** Arriving qi becomes honey at ×(1 + its element's zodiac multiplier); raw qi at ×1. */
-const honeyOf = (qi: Qi): Num => mul(qi.rate, 1 + (qi.tint ? TUNING.tintHoney[qi.tint] : 0));
+/** Arriving qi becomes honey at ×its element's triplicity bonus; raw qi counts as Fire. */
+const honeyOf = (qi: Qi, zodiac: Zodiac): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire'));
 
 function compute(hive: Hive, zodiac: Zodiac, fixing: boolean): HiveRates {
   const ruler = (planet: Planet) => rulerMultiplier(zodiac, planet);
@@ -182,7 +182,7 @@ function compute(hive: Hive, zodiac: Zodiac, fixing: boolean): HiveRates {
       if (!at.sources.some((s) => keyOf(s) === keyOf(source))) at.sources.push(source);
     };
     const { qi, tints } = flowAlong(hive, cells, emitted, fixing, ruler, conquest, passing);
-    const made = honeyOf(qi);
+    const made = honeyOf(qi, zodiac);
     bySource[keyOf(source)] = add(bySource[keyOf(source)] ?? ZERO, made);
     honey = add(honey, made);
     tide = add(tide, qi.fixed);
@@ -255,8 +255,8 @@ const cache = new WeakMap<Hive, WeakMap<Zodiac, Partial<Record<Producing, HiveRa
 /**
  * The hive's rates per second at speed ×1, in flow (the default) or in a
  * breather, where nothing is fixed into Tide. They depend on the layout and
- * the sign levels (each ruler's multiplier), both immutable, so the result is
- * cached per hive and zodiac object.
+ * the sign levels (each ruler's multiplier and each element's honey bonus),
+ * both immutable, so the result is cached per hive and zodiac object.
  */
 export function hiveRates(state: { readonly hive: Hive; readonly zodiac?: Zodiac }, mode: Producing = 'flow'): HiveRates {
   const zodiac = state.zodiac ?? NO_LEVELS;

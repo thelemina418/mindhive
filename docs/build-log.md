@@ -513,3 +513,15 @@ Rebased from the first hive (Sol on B, Luna on A, 1.008 honey/s, 0.54 Tide/s): w
 - **`hiveRates` takes `{ hive, zodiac? }`** and caches per hive, then per `zodiac` object (a nested `WeakMap`). A state with no `zodiac` field (some tests and helpers pass only the hive) shares one empty levels object as its key. `buySign` makes a new `zodiac` object, so rates change at once; an unchanged state is still a lookup.
 - **The multiplier is a plain `number`**, as drain and the Conquest shares are; 1.25^L stays well inside a double for any level reachable in Nigredo.
 - Seams tested: `rulerMultiplier`, `hiveRates` (Leo, Cancer, chained Sols, Conduit, drain, diversion and `forgone`), `apply(buySign)` then `hiveRates`, `advance` split many ways, the cache identity, and `inspect` against `hiveRates`. The Inspector, the Heart, honey/s and the Conquest diversion all read `hiveRates`, so they follow the multiplier with no UI change.
+
+### #50 Triplicity honey bonus
+
+**Built**: sign levels raise honey. `elementBonus(zodiac, element)` in `src/engine/zodiac.ts` is 1 + `TUNING.zodiac.triplicityBonus` × the sum of the levels of that element's three signs. `TUNING.tintHoney` is gone. The router and the breather read `state.zodiac`.
+
+**Improvised**:
+- **Raw qi counts as Fire.** Qi arriving at the Heart becomes honey at ×`elementBonus(zodiac, tint ?? 'Fire')`, so Leo, Aries and Sagittarius levels raise a raw-qi hive as well as a Fire-tinted one. Diverted qi never reaches the Heart and gets no bonus. `forgone` is still the untargeted honey less the targeted honey, both with the bonus, so it equals the honey drop.
+- **The Tide release gets the Water bonus.** Tide released in a breather becomes honey at × the Samekh multiplier × `elementBonus(zodiac, 'Water')`. The hive's own breather honey (×2) carries its arriving qi's bonus as in flow.
+- **`hiveRates` takes `{ hive, zodiac? }`** (no levels when absent) and caches on a second `WeakMap` keyed on the `zodiac` object, inside the per-hive one. A state whose levels change gets a new `zodiac` object (as `buySign` does), so the cache stays correct.
+- **The Tint Grimoire entry** now says raw qi counts as Fire for the zodiac, in place of "raw qi becomes honey at ×1".
+- **Tests isolate the bonus from the ruler multiplier (#49)** with signs whose ruler is absent from the hive (Aries for Fire, Pisces for Water). The Leo and Cancer tests expect the bonus alone, so they take ×1.25 on top once the ruler multiplier lands.
+- Seams tested: `elementBonus` (fixtures), `hiveRates` honey, diversion and `forgone` on fixture levels, the breather through `apply` and `advanceTo`, and the Tint Grimoire entry.
