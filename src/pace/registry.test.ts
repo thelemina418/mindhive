@@ -220,3 +220,24 @@ describe('sign levels over a 15h pace run (ADR 0004)', () => {
     expect(stepped().lifetime.lt(1e12)).toBe(true);
   }, 60_000);
 });
+
+describe('the First swarm milestone', () => {
+  it('is registered beside the map’s 8–10h', () => {
+    const swarm = MILESTONES.find((m) => m.id === 'first-swarm')!;
+    expect({ label: swarm.label, target: swarm.target }).toEqual({ label: 'First swarm', target: '8–10h' });
+  });
+
+  // docs/build-log.md (#63): recorded, not tuned. Credited minutes of the
+  // tending at which each player first swarmed, over 20h.
+  const recorded = {
+    plain: { 1: 650, 4: 600, 5: 600, 7: 1000, 42: 600 },
+    searching: { 1: 1050, 4: 1000, 5: 1050, 7: 1000, 42: 1050 },
+  } as const;
+
+  for (const player of ['plain', 'searching'] as const) {
+    it.each([1, 4, 5, 7, 42] as const)(`${player} player, seed %i`, (seed) => {
+      const report = runPace({ hours: 20, milestones: MILESTONES, player: PLAYERS[player], seed });
+      expect(report.reached.find((m) => m.id === 'first-swarm')?.hours).toBe(recorded[player][seed] / 60);
+    }, 60_000);
+  }
+});

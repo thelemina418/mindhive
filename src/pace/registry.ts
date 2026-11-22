@@ -90,11 +90,21 @@ const zodiacMilestones: Milestone[] = [
   },
 ];
 
+/**
+ * Chunk 06: Albedo (06-albedo.md, #60 Pace runner). First swarm is the
+ * first tending at which the player swarmed; its hours are recorded, not
+ * tuned, until the jelly and Queen row tickets tune them.
+ */
+const albedoMilestones: Milestone[] = [
+  { id: 'first-swarm', label: 'First swarm', target: '8–10h', reached: (s) => s.swarms > 0 },
+];
+
 export const MILESTONES: readonly Milestone[] = [
   ...foundationMilestones,
   ...cadenceMilestones,
   ...conquestMilestones,
   ...zodiacMilestones,
+  ...albedoMilestones,
 ];
 
 /** Each scripted player's tending moves (#55): plain is binding, searching the guard. */
