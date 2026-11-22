@@ -4,7 +4,7 @@
  */
 import { add, D, mul, type Num } from './num';
 import type { Planet, Variety } from './hive';
-import type { Sign } from './state';
+import type { SignLevels } from './state';
 
 /** Every tunable number of the hive, in one place (mechanics-nigredo.md). */
 export const TUNING = {
@@ -32,7 +32,7 @@ export const TUNING = {
     costGrowth: 2.6,
     rulerMultiplier: 1.25,
     triplicityBonus: 0.1,
-    baseCost: { Leo: 50, Cancer: 80, Gemini: 2000, Virgo: 3500, Taurus: 6000, Libra: 9000 } as Readonly<Partial<Record<Sign, number>>>,
+    baseCost: { Leo: 50, Cancer: 80, Gemini: 2000, Virgo: 3500, Taurus: 6000, Libra: 9000 } as SignLevels,
   },
   /**
    * Each path's base number, which its effect scales by strength

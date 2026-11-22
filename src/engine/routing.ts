@@ -9,7 +9,7 @@ import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catal
 import { activePaths, type ActivePath } from './paths';
 import { bordersTarget } from './target';
 import { elementBonus, rulerMultiplier } from './zodiac';
-import type { GameState } from './state';
+import type { SignLevels } from './state';
 
 /** One source's route: the cells from the source to the Heart, both included, or null when stranded. */
 export interface Route {
@@ -152,9 +152,9 @@ function flowAlong(
 }
 
 /** Arriving qi becomes honey at ×its element's triplicity bonus; raw qi counts as Fire. */
-const honeyOf = (qi: Qi, zodiac: Zodiac): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire'));
+const honeyOf = (qi: Qi, zodiac: SignLevels): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire'));
 
-function compute(hive: Hive, zodiac: Zodiac, fixing: boolean): HiveRates {
+function compute(hive: Hive, zodiac: SignLevels, fixing: boolean): HiveRates {
   const ruler = (planet: Planet) => rulerMultiplier(zodiac, planet);
   const paths = activePaths(hive);
   /** A path's strength, 0 while inactive, so `base × strengthOf` is its effect. */
@@ -245,12 +245,11 @@ function nearestRouteTail(routes: readonly Route[], from: Hex): readonly Hex[] |
 /** Whether the hive is producing in flow or in a breather; Salt fixes Tide only in flow. */
 export type Producing = 'flow' | 'breather';
 
-type Zodiac = GameState['zodiac'];
 /** The sign levels of a state that holds none: the cache key for every such state. */
-const NO_LEVELS: Zodiac = {};
+const NO_LEVELS: SignLevels = {};
 
 /** Rates per hive, then per sign levels, so a purchase misses and an unchanged state hits. */
-const cache = new WeakMap<Hive, WeakMap<Zodiac, Partial<Record<Producing, HiveRates>>>>();
+const cache = new WeakMap<Hive, WeakMap<SignLevels, Partial<Record<Producing, HiveRates>>>>();
 
 /**
  * The hive's rates per second at speed ×1, in flow (the default) or in a
@@ -258,7 +257,7 @@ const cache = new WeakMap<Hive, WeakMap<Zodiac, Partial<Record<Producing, HiveRa
  * the sign levels (each ruler's multiplier and each element's honey bonus),
  * both immutable, so the result is cached per hive and zodiac object.
  */
-export function hiveRates(state: { readonly hive: Hive; readonly zodiac?: Zodiac }, mode: Producing = 'flow'): HiveRates {
+export function hiveRates(state: { readonly hive: Hive; readonly zodiac?: SignLevels }, mode: Producing = 'flow'): HiveRates {
   const zodiac = state.zodiac ?? NO_LEVELS;
   let byZodiac = cache.get(state.hive);
   if (!byZodiac) cache.set(state.hive, (byZodiac = new WeakMap()));

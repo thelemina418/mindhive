@@ -1,6 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt } from '../engine/num';
-import { absorbedShare, breatherLength, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, keyOf, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type Sign, type SigilKind, type Variety } from '../engine/engine';
+import { absorbedShare, breatherLength, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, isSign, keyOf, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type Sign, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector } from './Inspector';
@@ -192,7 +192,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const endDrag = () => (drag.value = null);
   // The rates of the mode producing now; tending shows what flow would make.
   const selected = inspected.value;
-  const inspectedCell = typeof selected === 'string' ? null : selected;
+  const inspectedCell = selected === null || isSign(selected) ? null : selected;
   const rates = hiveRates(s, s.session.mode === 'breather' ? 'breather' : 'flow');
   // The length the banked breather would run, Resh included, or null with none banked.
   const breather = breatherLength(s);
