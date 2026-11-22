@@ -8,6 +8,10 @@ import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, typ
 import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catalogue';
 import { activePaths, type ActivePath } from './paths';
 import { bordersTarget } from './target';
+import { elementBonus } from './zodiac';
+import type { GameState } from './state';
+
+type Zodiac = GameState['zodiac'];
 
 /** One source's route: the cells from the source to the Heart, both included, or null when stranded. */
 export interface Route {
@@ -144,10 +148,10 @@ function flowAlong(
   return { qi, tints };
 }
 
-/** Arriving qi becomes honey at ×(1 + its element's zodiac multiplier); raw qi at ×1. */
-const honeyOf = (qi: Qi): Num => mul(qi.rate, 1 + (qi.tint ? TUNING.tintHoney[qi.tint] : 0));
+/** Arriving qi becomes honey at ×its element's triplicity bonus; raw qi counts as Fire. */
+const honeyOf = (qi: Qi, zodiac: Zodiac): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire'));
 
-function compute(hive: Hive, fixing: boolean): HiveRates {
+function compute(hive: Hive, zodiac: Zodiac, fixing: boolean): HiveRates {
   const paths = activePaths(hive);
   /** A path's strength, 0 while inactive, so `base × strengthOf` is its effect. */
   const strengthOf = (name: PathName) => paths.find((p) => p.path === name)?.strength ?? 0;
@@ -174,7 +178,7 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
       if (!at.sources.some((s) => keyOf(s) === keyOf(source))) at.sources.push(source);
     };
     const { qi, tints } = flowAlong(hive, cells, emitted, fixing, conquest, passing);
-    const made = honeyOf(qi);
+    const made = honeyOf(qi, zodiac);
     bySource[keyOf(source)] = add(bySource[keyOf(source)] ?? ZERO, made);
     honey = add(honey, made);
     tide = add(tide, qi.fixed);
@@ -209,7 +213,7 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
   }
   if (!hive.target) return { honey, tide, diversion: {}, forgone: ZERO, routes, paths, byCell, bySource };
   // What the target costs: the same layout's honey without it.
-  const untargeted = compute({ ...hive, target: null }, fixing).honey;
+  const untargeted = compute({ ...hive, target: null }, zodiac, fixing).honey;
   const diversion = { [keyOf(hive.target)]: diverting };
   return { honey, tide, diversion, forgone: sub(untargeted, honey), routes, paths, byCell, bySource };
 }
@@ -237,15 +241,21 @@ function nearestRouteTail(routes: readonly Route[], from: Hex): readonly Hex[] |
 /** Whether the hive is producing in flow or in a breather; Salt fixes Tide only in flow. */
 export type Producing = 'flow' | 'breather';
 
-const cache = new WeakMap<Hive, Partial<Record<Producing, HiveRates>>>();
+const NO_LEVELS: Zodiac = {};
+/** Keyed on the hive, then on the sign levels; both are immutable. */
+const cache = new WeakMap<Hive, WeakMap<Zodiac, Partial<Record<Producing, HiveRates>>>>();
 
 /**
  * The hive's rates per second at speed ×1, in flow (the default) or in a
- * breather, where nothing is fixed into Tide. The hive is immutable, so the
- * result is cached per hive.
+ * breather, where nothing is fixed into Tide. Honey reads the state's sign
+ * levels (no levels without them). The hive and the levels are immutable, so
+ * the result is cached per hive and levels.
  */
-export function hiveRates(state: { readonly hive: Hive }, mode: Producing = 'flow'): HiveRates {
-  let byMode = cache.get(state.hive);
-  if (!byMode) cache.set(state.hive, (byMode = {}));
-  return (byMode[mode] ??= compute(state.hive, mode === 'flow'));
+export function hiveRates(state: { readonly hive: Hive; readonly zodiac?: Zodiac }, mode: Producing = 'flow'): HiveRates {
+  const zodiac = state.zodiac ?? NO_LEVELS;
+  let byZodiac = cache.get(state.hive);
+  if (!byZodiac) cache.set(state.hive, (byZodiac = new WeakMap()));
+  let byMode = byZodiac.get(zodiac);
+  if (!byMode) byZodiac.set(zodiac, (byMode = {}));
+  return (byMode[mode] ??= compute(state.hive, zodiac, mode === 'flow'));
 }

@@ -117,7 +117,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Tint: {
     title: 'Tint',
-    body: 'A glyph gives its element to the qi passing through it, and the last tint wins. Tinted qi that reaches the Heart becomes honey at its element’s zodiac multiplier. Raw qi becomes honey at ×1.',
+    body: 'A glyph gives its element to the qi passing through it, and the last tint wins. Qi that reaches the Heart becomes honey at its element’s zodiac multiplier. Raw qi counts as Fire for the zodiac.',
     diagram: <Row marks={['☉', '🜄', '']} label="Raw qi tinted Water on its way to the Heart" tinted />,
   },
   Paths: {

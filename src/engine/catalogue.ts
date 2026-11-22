@@ -23,12 +23,6 @@ export const TUNING = {
   /** Luna's Salt: the share of passing qi fixed into Tide during flow. */
   salt: 0.3,
   /**
-   * The honey multiplier for each element, until the triplicity bonus comes
-   * from sign levels (spec 05, #50): tinted qi becomes honey at ×(1 + this).
-   * Every one is 0.
-   */
-  tintHoney: { Fire: 0, Water: 0, Air: 0, Earth: 0 } as Readonly<Record<Element, number>>,
-  /**
    * The zodiac (spec 05). A sign's next level costs baseCost × costGrowth^level;
    * a sign with no base cost cannot be bought yet. Each level multiplies the
    * qi leaving its ruler's glyphs ×rulerMultiplier, and adds triplicityBonus

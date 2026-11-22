@@ -34,6 +34,13 @@ export const SIGNS: readonly SignInfo[] = [
   { name: 'Pisces', symbol: '♓', ruler: 'Jupiter', element: 'Water' },
 ];
 
+/**
+ * The honey multiplier for qi of `element` arriving at the Heart:
+ * 1 + triplicityBonus × the sum of the levels of that element's three signs.
+ */
+export const elementBonus = (zodiac: GameState['zodiac'], element: Element): number =>
+  1 + TUNING.zodiac.triplicityBonus * SIGNS.reduce((sum, s) => sum + (s.element === element ? (zodiac[s.name] ?? 0) : 0), 0);
+
 const info = (sign: Sign): SignInfo => SIGNS.find((s) => s.name === sign)!;
 
 /** Whether `sign` can be bought from: its ruler is unsealed. */

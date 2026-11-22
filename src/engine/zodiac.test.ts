@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, initialState, NONE_AWAY, reveal, signCost, signOpen, SIGNS, type GameState, type Sign } from './engine';
+import { apply, elementBonus, hiveRates, initialState, keyOf, NONE_AWAY, reveal, signCost, signOpen, SIGNS, type Action, type GameState, type Hex, type Sign } from './engine';
 import { D, toNumber } from './num';
 import { conquerSanctum } from './sanctum.test-helper';
 import { startFlow } from './flow.test-helper';
@@ -103,5 +103,64 @@ describe('buySign', () => {
         expect(buy(state, sign)).toBe(state);
       });
     }
+  });
+});
+
+describe('elementBonus', () => {
+  it('is ×1 with no sign levels, for every element', () => {
+    expect((['Fire', 'Water', 'Air', 'Earth'] as const).map((e) => elementBonus({}, e))).toEqual([1, 1, 1, 1]);
+  });
+
+  it('adds the levels within a triplicity: Leo 3 and Aries 2 make Fire ×1.5, and leave the others ×1', () => {
+    const zodiac = { Leo: 3, Aries: 2 };
+    expect(elementBonus(zodiac, 'Fire')).toBeCloseTo(1.5);
+    expect([elementBonus(zodiac, 'Water'), elementBonus(zodiac, 'Air'), elementBonus(zodiac, 'Earth')]).toEqual([1, 1, 1]);
+  });
+
+  it('gives each triplicity its own three signs: Cancer 1, Scorpio 1, Pisces 1 make Water ×1.3', () => {
+    expect(elementBonus({ Cancer: 1, Scorpio: 1, Pisces: 1, Gemini: 4 }, 'Water')).toBeCloseTo(1.3);
+    expect(elementBonus({ Gemini: 1, Libra: 1, Aquarius: 2 }, 'Air')).toBeCloseTo(1.4);
+    expect(elementBonus({ Taurus: 1, Virgo: 2, Capricorn: 3 }, 'Earth')).toBeCloseTo(1.6);
+  });
+});
+
+describe('the triplicity bonus at the Heart', () => {
+  const A: Hex = { q: 1, r: 0 };
+  const B: Hex = { q: 2, r: 0 };
+  const place = (variety: 'Sol' | 'Luna', cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });
+  const levels = (s: GameState, zodiac: GameState['zodiac']): GameState => ({ ...s, zodiac });
+  /** Sol on A beside the Heart: 1.6 raw qi/s arrives. */
+  const raw = () => apply(initialState(), place('Sol', A));
+  /** Sol on B behind Luna on A: 1.008 Water qi/s arrives. */
+  const water = () => [place('Sol', B), place('Luna', A)].reduce(apply, initialState());
+
+  it('counts raw qi as Fire: Aries 1 (its ruler ♂ absent) makes 1.6 raw qi/s into 1.76 honey/s', () => {
+    expect(toNumber(hiveRates(levels(raw(), { Aries: 1 })).honey)).toBeCloseTo(1.76);
+  });
+
+  it('makes raw qi ×1.1 honey with Leo at level 1', () => {
+    expect(toNumber(hiveRates(levels(raw(), { Leo: 1 })).honey)).toBeCloseTo(1.6 * 1.1);
+  });
+
+  it('gives Water-tinted qi the Water bonus and not the Fire one: Cancer 1 makes 1.008 into 1.1088', () => {
+    expect(toNumber(hiveRates(levels(water(), { Cancer: 1 })).honey)).toBeCloseTo(1.1088);
+    expect(toNumber(hiveRates(levels(water(), { Aries: 3 })).honey)).toBeCloseTo(1.008);
+    expect(toNumber(hiveRates(levels(raw(), { Pisces: 3 })).honey)).toBeCloseTo(1.6);
+  });
+
+  it('reads the levels of the state it is given, for the same hive', () => {
+    const s = raw();
+    expect(toNumber(hiveRates(s).honey)).toBeCloseTo(1.6);
+    expect(toNumber(hiveRates(levels(s, { Aries: 2 })).honey)).toBeCloseTo(1.92);
+    expect(toNumber(hiveRates(s).honey)).toBeCloseTo(1.6);
+  });
+
+  it('leaves diversion alone, and forgone is still the honey drop', () => {
+    // Luna passes 1.26, drained 20% → 1.008, diverts 25% → 0.252, leaving 0.756 Water qi/s.
+    const targeted = apply(water(), { type: 'target', cell: { q: 1, r: -1 }, at: 0 });
+    const rates = hiveRates(levels(targeted, { Pisces: 2 }));
+    expect(toNumber(rates.diversion[keyOf({ q: 1, r: -1 })]!)).toBeCloseTo(0.252);
+    expect(toNumber(rates.honey)).toBeCloseTo(0.756 * 1.2);
+    expect(toNumber(rates.forgone)).toBeCloseTo(1.008 * 1.2 - 0.756 * 1.2);
   });
 });

@@ -48,6 +48,12 @@ describe('Grimoire entries', () => {
     for (const part of ['ruler', `×${TUNING.zodiac.rulerMultiplier}`, 'triplicity', '+10%', 'Raw qi counts as Fire']) expect(body).toContain(part);
   });
 
+  it('says raw qi counts as Fire for the zodiac in the Tint entry, and no longer that it makes honey at ×1', () => {
+    const { body } = entryFor('Tint');
+    expect(body).toContain('Raw qi counts as Fire for the zodiac');
+    expect(body).not.toContain('×1.');
+  });
+
   it('draws a small diagram for the entries a picture helps', () => {
     for (const concept of ['Heart', 'Route', 'Tint', 'Paths'] as const) expect(entryFor(concept).diagram, concept).toBeTruthy();
   });
