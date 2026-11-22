@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { D as num } from './num';
-import { apply, availableVarieties, HEART, hiveRates, initialState, keyOf, placedCount, planetAllowance, remaining, type Action, type GameState, type Hex, type Variety } from './engine';
+import { apply, availableVarieties, grimoireEntries, HEART, hiveRates, initialState, keyOf, reveal, placedCount, planetAllowance, remaining, type Action, type GameState, type Hex, type Variety } from './engine';
 
 const HOUR = 3600;
 
@@ -95,5 +95,15 @@ describe('Thoth (☿)', () => {
     expect(rates.paths.map((p) => [p.path, p.strength])).toEqual([['Ayin', 1]]);
     const apart = hiveRates(run(opened(albedo, B, C), place('Sol', A), place('Hermes', C)));
     expect(apart.paths).toEqual([]);
+  });
+});
+
+describe('the Grimoire', () => {
+  const appeared = (s: GameState) => grimoireEntries(reveal(s)).map((e) => e.concept);
+
+  it('reveals a second variety’s entry when it is granted, not before', () => {
+    expect(appeared(mercury(3, 1))).toContain('Thoth');
+    expect(appeared(mercury(3, 0))).not.toContain('Thoth');
+    expect(appeared(mercury(1.5, 1))).not.toContain('Thoth');
   });
 });
