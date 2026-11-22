@@ -8,8 +8,8 @@
  * screen still hides the Goal and `Begin flow`, and the Inspector, which waits
  * on a click (UI state), is gated by the UI.
  */
-import { VARIETIES, type Hive, type Planet, type SigilKind, type Variety } from './hive';
-import { allowedPlanets } from './levels';
+import type { Hive, Planet, SigilKind, Variety } from './hive';
+import { allowedPlanets, availableVarieties } from './levels';
 import type { Grimoire } from './grimoire';
 
 /** An element the screen can show, a placeable variety or sigil readout by its name. */
@@ -28,7 +28,7 @@ type Judged = {
 /** The unlocked elements, in screen order. A fresh game gives exactly the seven of the first screen. */
 export function disclosure(state: Judged): readonly Disclosed[] {
   const { hive } = state;
-  const placeable = allowedPlanets(state).flatMap((p) => VARIETIES[p]?.slice(0, 1) ?? []);
+  const placeable = allowedPlanets(state).flatMap((p) => availableVarieties(state, p));
   // A sigil with any allowance gets its readout; only the ☿ sanctum grants one (the Conduit).
   const sigils = (Object.entries(hive.allowance.sigils) as [SigilKind, number][]).filter(([, n]) => n > 0).map(([k]) => k);
   const qliphah = Object.values(hive.cells).some((c) => c.kind === 'sealed');
