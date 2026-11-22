@@ -75,6 +75,20 @@ function salts(hive: Hive, cell: Hex): boolean {
 }
 
 /**
+ * The factor a walk takes at `cell` from the Zeuses around it: `amplifies` of
+ * a glyph on the cell or beside it, 1 when there is none. Two Zeuses beside
+ * one cell still give one factor; the walk takes it once (ADR 0004).
+ */
+function amplifierAt(hive: Hive, cell: Hex): number {
+  let factor = 1;
+  for (const n of [cell, ...neighbours(cell)]) {
+    const content = hive.contents[keyOf(n)];
+    if (content?.kind === 'glyph') factor = Math.max(factor, CATALOGUE[content.variety].amplifies ?? 1);
+  }
+  return factor;
+}
+
+/**
  * Whether the target takes qi of `tint` as it leaves a bordering glyph: an
  * element-locked target only its own element, an ordinary one any tint, raw included.
  */
@@ -114,7 +128,9 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
 /**
  * Walks a route from source to Heart, each glyph applying its principle once,
  * then its tint, then its ruler multiplier (`ruler`, from sign levels) if it
- * is the first glyph of its planet on this walk (ADR 0004). In flow, each
+ * is the first glyph of its planet on this walk (ADR 0004), then, at the
+ * first glyph that is a Zeus or borders one, Zeus's factor, once per walk
+ * however many such glyphs or Zeuses it passes (ADR 0004). In flow, each
  * Selene beside an occupied cell then fixes Salt's share of the qi leaving it,
  * once per walk (passing through her later, she fixes no more). Then the glyph
  * loses its drain (none in a breather beside or on a Selene), then, beside a target that accepts its tint, diverting its share of
@@ -141,6 +157,8 @@ function flowAlong(
   const ruled = new Set<Planet>();
   /** The Selenes that have already fixed their share of this walk. */
   const salted = new Set<CellKey>();
+  /** Whether this walk has already taken Zeus's factor. */
+  let amplified = false;
   for (const c of cells) {
     const content = hive.contents[keyOf(c)];
     const entering = qi.rate;
@@ -158,6 +176,12 @@ function flowAlong(
         ruled.add(info.planet);
         const multiplier = ruler(info.planet);
         if (multiplier !== 1) qi = { ...qi, rate: mul(qi.rate, multiplier) };
+      }
+      // Zeus is a geometry factor: the layout alone decides it, once per walk.
+      const factor = amplified ? 1 : amplifierAt(hive, c);
+      if (factor !== 1) {
+        amplified = true;
+        qi = { ...qi, rate: mul(qi.rate, factor) };
       }
     }
     // Each Selene beside the cell fixes Salt's share of the qi leaving it, once per walk, in flow only.
