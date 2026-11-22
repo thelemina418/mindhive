@@ -1,13 +1,15 @@
 /**
- * The router: the hive's analytic rates, computed from the layout alone
- * (02-hive.md, Routing and rates). Pure, and cached per hive, so it is
- * recomputed only when the layout changes, never per tick.
+ * The router: the hive's analytic rates, computed from the layout and the
+ * sign levels (02-hive.md, Routing and rates; 05-zodiac.md). Pure, and cached
+ * per hive and zodiac, so it is recomputed only when either changes, never per tick.
  */
 import { add, mul, sub, ZERO, type Num } from './num';
-import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, type Hex, type Hive } from './hive';
+import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, type Hex, type Hive, type Planet } from './hive';
 import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catalogue';
 import { activePaths, type ActivePath } from './paths';
 import { bordersTarget } from './target';
+import { rulerMultiplier } from './zodiac';
+import type { GameState } from './state';
 
 /** One source's route: the cells from the source to the Heart, both included, or null when stranded. */
 export interface Route {
@@ -103,7 +105,8 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
 
 /**
  * Walks a route from source to Heart, each glyph applying its principle once,
- * then its tint, then losing its drain, then, beside a target that accepts
+ * then its tint, then its ruler multiplier (`ruler`, from sign levels), then
+ * losing its drain, then, beside a target that accepts
  * its tint, diverting its share of what is left. With Peh the diverted share
  * ignores a share `ignore` of the drain: of L qi/s leaving a glyph,
  * s·L·(1 − d·(1 − ignore)) is diverted and (1 − s)·L·(1 − d) flows on.
@@ -115,6 +118,7 @@ function flowAlong(
   cells: readonly Hex[],
   emitted: Num,
   fixing: boolean,
+  ruler: (planet: Planet) => number,
   conquest: { share: number; ignore: number },
   passing: (cell: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num) => void,
 ) {
@@ -130,6 +134,9 @@ function flowAlong(
       const info = CATALOGUE[content.variety];
       qi = info.step(qi, fixing);
       if (info.tint) qi = { ...qi, tint: info.tint };
+      // Salt has already fixed its Tide from the qi entering Luna; only what leaves is multiplied.
+      const multiplier = ruler(info.planet);
+      if (multiplier !== 1) qi = { ...qi, rate: mul(qi.rate, multiplier) };
       drain = drainAt(hive, c);
       const leaving = qi.rate;
       if (bordersTarget(hive, c) && accepts(hive, qi.tint)) {
@@ -147,7 +154,8 @@ function flowAlong(
 /** Arriving qi becomes honey at ×(1 + its element's zodiac multiplier); raw qi at ×1. */
 const honeyOf = (qi: Qi): Num => mul(qi.rate, 1 + (qi.tint ? TUNING.tintHoney[qi.tint] : 0));
 
-function compute(hive: Hive, fixing: boolean): HiveRates {
+function compute(hive: Hive, zodiac: Zodiac, fixing: boolean): HiveRates {
+  const ruler = (planet: Planet) => rulerMultiplier(zodiac, planet);
   const paths = activePaths(hive);
   /** A path's strength, 0 while inactive, so `base × strengthOf` is its effect. */
   const strengthOf = (name: PathName) => paths.find((p) => p.path === name)?.strength ?? 0;
@@ -173,7 +181,7 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
       diverting = add(diverting, diverted);
       if (!at.sources.some((s) => keyOf(s) === keyOf(source))) at.sources.push(source);
     };
-    const { qi, tints } = flowAlong(hive, cells, emitted, fixing, conquest, passing);
+    const { qi, tints } = flowAlong(hive, cells, emitted, fixing, ruler, conquest, passing);
     const made = honeyOf(qi);
     bySource[keyOf(source)] = add(bySource[keyOf(source)] ?? ZERO, made);
     honey = add(honey, made);
@@ -209,7 +217,7 @@ function compute(hive: Hive, fixing: boolean): HiveRates {
   }
   if (!hive.target) return { honey, tide, diversion: {}, forgone: ZERO, routes, paths, byCell, bySource };
   // What the target costs: the same layout's honey without it.
-  const untargeted = compute({ ...hive, target: null }, fixing).honey;
+  const untargeted = compute({ ...hive, target: null }, zodiac, fixing).honey;
   const diversion = { [keyOf(hive.target)]: diverting };
   return { honey, tide, diversion, forgone: sub(untargeted, honey), routes, paths, byCell, bySource };
 }
@@ -237,15 +245,24 @@ function nearestRouteTail(routes: readonly Route[], from: Hex): readonly Hex[] |
 /** Whether the hive is producing in flow or in a breather; Salt fixes Tide only in flow. */
 export type Producing = 'flow' | 'breather';
 
-const cache = new WeakMap<Hive, Partial<Record<Producing, HiveRates>>>();
+type Zodiac = GameState['zodiac'];
+/** The sign levels of a state that holds none: the cache key for every such state. */
+const NO_LEVELS: Zodiac = {};
+
+/** Rates per hive, then per sign levels, so a purchase misses and an unchanged state hits. */
+const cache = new WeakMap<Hive, WeakMap<Zodiac, Partial<Record<Producing, HiveRates>>>>();
 
 /**
  * The hive's rates per second at speed ×1, in flow (the default) or in a
- * breather, where nothing is fixed into Tide. The hive is immutable, so the
- * result is cached per hive.
+ * breather, where nothing is fixed into Tide. They depend on the layout and
+ * the sign levels (each ruler's multiplier), both immutable, so the result is
+ * cached per hive and zodiac object.
  */
-export function hiveRates(state: { readonly hive: Hive }, mode: Producing = 'flow'): HiveRates {
-  let byMode = cache.get(state.hive);
-  if (!byMode) cache.set(state.hive, (byMode = {}));
-  return (byMode[mode] ??= compute(state.hive, mode === 'flow'));
+export function hiveRates(state: { readonly hive: Hive; readonly zodiac?: Zodiac }, mode: Producing = 'flow'): HiveRates {
+  const zodiac = state.zodiac ?? NO_LEVELS;
+  let byZodiac = cache.get(state.hive);
+  if (!byZodiac) cache.set(state.hive, (byZodiac = new WeakMap()));
+  let byMode = byZodiac.get(zodiac);
+  if (!byMode) byZodiac.set(zodiac, (byMode = {}));
+  return (byMode[mode] ??= compute(state.hive, zodiac, mode === 'flow'));
 }
