@@ -84,11 +84,12 @@ export const TUNING = {
    * in each ring (rings[0] is ring 1), and each sanctum's as a multiple of
    * its ring's. Set so the plain pace player reaches the progression map's
    * hours; an unsealed planet's cell takes its ring's ordinary value.
-   * Albedo holds Nigredo's values until spec 06 derives its own.
+   * Albedo's ring 3 and ♂ multiple are provisional (#65): spec 06 derives
+   * them from the plain player's pace once that player swarms (#73).
    */
   resistance: {
     Nigredo: { rings: [1_000, 18_000], sanctums: { Mercury: 4 / 3, Venus: 1 } },
-    Albedo: { rings: [1_000, 18_000], sanctums: { Mercury: 4 / 3, Venus: 1 } },
+    Albedo: { rings: [1_000, 18_000, 150_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 4 / 3 } },
   } as Readonly<Record<BuiltArc, ResistanceTable>>,
   /**
    * The elements a qliphah may be locked to in each arc: those the arc can
