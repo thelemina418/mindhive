@@ -169,6 +169,14 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: '♂ Ares',
     body: `♂ is unsealed. Ares is a Sulphur glyph that tints the qi passing through it Fire. Its force serves conquest alone: qi it diverts into the target counts ×${TUNING.ares} against the qliphah’s resistance, while the qi taken from its route, and so the honey forgone, is no more than any other glyph’s. It never multiplies honey. Ares is the glyph that can open a Fire-locked qliphah. Habits can now be attuned to ♂, and ♂ levels grant more Ares glyphs.`,
   },
+  Jupiter: {
+    title: '♃ Jupiter',
+    body: 'Jupiter, the planet of expansion, waits in a sanctum on a corner of ring 3, a cell that borders only one cell of ring 2, so a single glyph can divert into it. Conquering it unseals ♃ for good: its first glyph and its allowance, attunement for habits, and the signs it rules, ♐ Sagittarius and ♓ Pisces.',
+  },
+  Zeus: {
+    title: '♃ Zeus',
+    body: `♃ is unsealed. Zeus is a Sulphur glyph that tints the qi passing through it Air. His bounty spreads to the routes around him: the qi on any route that passes him, or a glyph beside him, is multiplied ×${TUNING.zeus}. Each route takes it once, however many such glyphs or Zeuses it passes. It comes from where he stands, never from a level. Habits can now be attuned to ♃, and ♃ levels grant more Zeus glyphs.`,
+  },
 };
 
 /** The words of any concept, a planet's variety-to-come entries included. */

@@ -127,6 +127,20 @@ describe('the ♂ milestone', () => {
   });
 });
 
+describe('the ♃ milestone', () => {
+  const jupiter = MILESTONES.find((m) => m.id === 'unseal-jupiter')!;
+
+  it('registers ♃ unsealed beside the map’s target, within Albedo', () => {
+    expect({ id: jupiter.id, label: jupiter.label, target: jupiter.target }).toEqual({ id: 'unseal-jupiter', label: '♃ unsealed', target: '15–60h' });
+  });
+
+  it('is reached once ♃ is unsealed, and not before', () => {
+    const s = initialState();
+    expect(jupiter.reached({ ...s, swarms: 1, unsealed: ['Mercury', 'Venus', 'Mars'] })).toBe(false);
+    expect(jupiter.reached({ ...s, swarms: 1, unsealed: ['Mercury', 'Venus', 'Jupiter'] })).toBe(true);
+  });
+});
+
 const buyMove = PLAYERS.plain.find((s) => s.id === 'buy-cheapest-affordable')!;
 
 describe('the buy-cheapest-affordable move', () => {

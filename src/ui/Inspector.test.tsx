@@ -98,6 +98,16 @@ describe('inspect', () => {
     expect(effect!.length).toBeLessThanOrEqual(48);
   });
 
+  it('names Zeus, an Air-tinting Sulphur, and his once-per-route factor, in one line', () => {
+    const s = initialState();
+    const zeus: GameState = { ...s, hive: { ...s.hive, contents: { '1,0': { kind: 'glyph', planet: 'Jupiter', variety: 'Zeus' } } } };
+    const [name, effect] = readout(A, zeus);
+    expect(name).toBe('♃ Zeus · Sulphur · tints 🜁');
+    expect(effect).toBe('Each route through or beside him: qi ×1.5');
+    expect(effect).not.toMatch(/[.!]$/);
+    expect(effect!.length).toBeLessThanOrEqual(48);
+  });
+
   describe('cells without a glyph', () => {
     const puzzle = () => ({ ...run(initialState(), place('Sol', B), place('Luna', A)), honey: D(12480) });
     /** The first hive (its ☿ sanctum at (-1,2)) with a Conduit on A. */

@@ -84,9 +84,9 @@ describe('UI copy', () => {
     expect(all).toEqual(expect.arrayContaining(['Drain']));
   });
 
-  it('includes the sanctum and planet Grimoire entries', () => {
+  it('includes the sanctum and planet Grimoire entries, Mars, Ares, Jupiter and Zeus among them', () => {
     const all = copyIn(readFileSync(join(UI, 'Grimoire.tsx'), 'utf8'));
-    expect(all).toEqual(expect.arrayContaining(['Sanctum', '☿ Mercury', '♀ Venus', '♂ Mars', '♂ Ares']));
+    expect(all).toEqual(expect.arrayContaining(['Sanctum', '☿ Mercury', '♀ Venus', '♂ Mars', '♂ Ares', '♃ Jupiter', '♃ Zeus']));
   });
 
   it('includes targeting and diversion', () => {
