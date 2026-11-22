@@ -165,6 +165,14 @@ _Avoid_: Prestige, rebirth, ascension, era (in player-facing copy)
 The prestige currency, carried from hive to hive across swarms.
 _Avoid_: Prestige points, arete, essence
 
+**Queen row**:
+The row of permanent upgrades bought with royal jelly, shown in tending from the first swarm on: starting honey, a honey multiplier, permanent Conduit allowance and a starting kit.
+_Avoid_: Prestige shop, upgrade tree, perks
+
+**Starting kit**:
+Ring-1 cells a new hive opens with already conquered, bought on the Queen row. They count toward no conquest and no royal jelly.
+_Avoid_: Head start, bonus
+
 **Abyss**:
 The great divide between the seven planets and the Supernals, and the hardest wall in the game.
 _Avoid_: Wall, barrier
