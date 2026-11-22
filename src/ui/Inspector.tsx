@@ -1,13 +1,16 @@
 import { fmt, fmtRate, gt, lt, lte, toNumber, type Num } from '../engine/num';
 import { ELEMENT_SYMBOL, percent } from './format';
 import { signReadout } from './ZodiacRow';
+import { queenEffectLine, queenReadout } from './QueenRow';
 import {
   absorbedShare,
   reachesTarget,
   canTarget,
   elementBonus,
   rulerMultiplier,
+  isQueenItem,
   isSign,
+  QUEEN_ITEMS,
   signInfo,
   signOpen,
   targetUnlocked,
@@ -22,6 +25,7 @@ import {
   type Hex,
   type HiveRates,
   type SigilKind,
+  type QueenItem,
   type Sign,
   type Variety,
 } from '../engine/engine';
@@ -73,8 +77,8 @@ function routeLine(k: CellKey, state: GameState, rates: HiveRates): string {
 export interface InspectorProps {
   state: GameState;
   rates: HiveRates;
-  /** The cell or sign clicked last. */
-  inspected: Hex | Sign;
+  /** The cell, sign or Queen item clicked last. */
+  inspected: Hex | Sign | QueenItem;
   /** Sends `target` and `clearTarget`. */
   dispatch: (action: Action) => void;
   /** Wall-clock ms, stamping the actions sent. */
@@ -82,12 +86,16 @@ export interface InspectorProps {
 }
 
 /**
- * The fixed Inspector panel: the clicked cell's or sign's readout, one line
+ * The fixed Inspector panel: the clicked cell's, sign's or Queen item's readout, one line
  * each. A sanctum's name line is dim, as its planet's glyph is on the map.
  */
 export function Inspector({ state, rates, inspected, dispatch, now }: InspectorProps) {
-  const cell = isSign(inspected) ? null : inspected;
-  const lines = isSign(inspected) ? inspectSign(inspected, state) : inspect(inspected, state, rates);
+  const cell = isSign(inspected) || isQueenItem(inspected) ? null : inspected;
+  const lines = isSign(inspected)
+    ? inspectSign(inspected, state)
+    : isQueenItem(inspected)
+      ? inspectQueen(inspected, state)
+      : inspect(inspected, state, rates);
   const cellState = cell && state.hive.cells[keyOf(cell)];
   const sanctum = cellState?.kind === 'sealed' && cellState.sanctum !== null && ring(cell!) <= state.hive.maxRadius;
   return (
@@ -219,3 +227,9 @@ export function inspectSign(sign: Sign, state: GameState): string[] {
   }
   return [`${details.symbol} ${details.name} · ruled by ${ruler} · sealed`];
 }
+
+/** The Inspector's readout for a Queen row item: its readout as the row shows it (level and next cost), then its effect. */
+export const inspectQueen = (item: QueenItem, state: GameState): string[] => [
+  queenReadout(state, QUEEN_ITEMS.find((q) => q.item === item)!),
+  queenEffectLine(state, item),
+];

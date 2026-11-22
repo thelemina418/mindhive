@@ -25,7 +25,7 @@ export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAll
 export { reachesTarget, canTarget, targetUnlocked } from './target';
 export { arcOf, arcRules, type ArcRules } from './arc';
 export { goal, GOALS } from './goal';
-export { QUEEN_ITEMS, queenCost, queenEffect, queenMaxBuy, type QueenItemInfo } from './queen';
+export { isQueenItem, QUEEN_ITEMS, queenCost, queenEffect, queenMaxBuy, type QueenItemInfo } from './queen';
 export { canSwarm, jellyGain, SWARM, type SwarmItem } from './swarm';
 export { disclosure, type Disclosed } from './disclosure';
 export { absorbedShare, nextAutoTarget } from './conquest';

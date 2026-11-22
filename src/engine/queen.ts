@@ -21,6 +21,9 @@ export const QUEEN_ITEMS: readonly QueenItemInfo[] = [
   { item: 'kit', label: 'Starting kit' },
 ];
 
+/** Whether `x` names one of the Queen row's items. */
+export const isQueenItem = (x: unknown): x is QueenItem => QUEEN_ITEMS.some((q) => q.item === x);
+
 type Judged = Pick<GameState, 'queen'>;
 
 const levelOf = (queen: QueenLevels, item: QueenItem): number => queen[item] ?? 0;
