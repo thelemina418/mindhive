@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { GOALS, SIGNS, SWARM } from '../engine/engine';
+import { GOALS, PATHS, SIGNS, SWARM } from '../engine/engine';
 
 // philosophy.md, Words rule 4: banned in UI copy, along with exclamation marks.
 const BANNED = [
@@ -132,6 +132,17 @@ describe('UI copy', () => {
   it('includes the Zodiac row', () => {
     const all = copyIn(readFileSync(join(UI, 'ZodiacRow.tsx'), 'utf8'));
     expect(all).toEqual(expect.arrayContaining(['Zodiac', '·']));
+  });
+
+  it('includes a path in the Inspector', () => {
+    const all = copyIn(readFileSync(join(UI, 'Inspector.tsx'), 'utf8'));
+    expect(all).toEqual(expect.arrayContaining(['Active ·', 'Not active']));
+  });
+
+  it('in the paths’ names, trumps and effect sentences has no banned word and no exclamation mark', () => {
+    const copy = Object.entries(PATHS).flatMap(([name, p]) => [name, p.trump, p.effect]);
+    expect(copy).toEqual(expect.arrayContaining(['Teth', 'Wheel of Fortune', 'Locked qliphoth take other qi at 25%']));
+    expect(offending(copy)).toEqual([]);
   });
 
   it('includes a sign in the Inspector', () => {

@@ -1,6 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt } from '../engine/num';
-import { absorbedShare, breatherLength, canSwarm, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, isSign, jellyGain, keyOf, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type Sign, type SigilKind, type Variety } from '../engine/engine';
+import { absorbedShare, breatherLength, canSwarm, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, isPath, isSign, jellyGain, keyOf, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type PathName, type Sign, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector } from './Inspector';
@@ -49,7 +49,7 @@ export interface AppProps {
 }
 
 /** What the Inspector shows: a cell of the hive, or a sign of the zodiac row. */
-export type Inspected = Hex | Sign;
+export type Inspected = Hex | Sign | PathName;
 
 /** The views the screen can show. */
 export type View = 'hive' | 'almanac' | 'grimoire';
@@ -195,7 +195,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const endDrag = () => (drag.value = null);
   // The rates of the mode producing now; tending shows what flow would make.
   const selected = inspected.value;
-  const inspectedCell = selected === null || isSign(selected) ? null : selected;
+  const inspectedCell = selected === null || isSign(selected) || isPath(selected) ? null : selected;
   const rates = hiveRates(s, s.session.mode === 'breather' ? 'breather' : 'flow');
   // The length the banked breather would run, Resh included, or null with none banked.
   const breather = breatherLength(s);
@@ -229,6 +229,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         onDrop={onDrop}
         routes={tending ? [] : rates.routes}
         paths={tending ? [] : rates.paths}
+        onPath={(path) => (inspected.value = path)}
       />
       {selected && <Inspector state={s} rates={rates} inspected={selected} dispatch={dispatch} now={now} />}
       {flow ? (

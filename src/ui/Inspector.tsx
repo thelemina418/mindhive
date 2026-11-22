@@ -7,7 +7,9 @@ import {
   canTarget,
   elementBonus,
   rulerMultiplier,
+  isPath,
   isSign,
+  PATHS,
   signInfo,
   signOpen,
   targetUnlocked,
@@ -21,6 +23,7 @@ import {
   type GameState,
   type Hex,
   type HiveRates,
+  type PathName,
   type SigilKind,
   type Sign,
   type Variety,
@@ -74,8 +77,8 @@ function routeLine(k: CellKey, state: GameState, rates: HiveRates): string {
 export interface InspectorProps {
   state: GameState;
   rates: HiveRates;
-  /** The cell or sign clicked last. */
-  inspected: Hex | Sign;
+  /** The cell, sign or path clicked last. */
+  inspected: Hex | Sign | PathName;
   /** Sends `target` and `clearTarget`. */
   dispatch: (action: Action) => void;
   /** Wall-clock ms, stamping the actions sent. */
@@ -87,8 +90,8 @@ export interface InspectorProps {
  * each. A sanctum's name line is dim, as its planet's glyph is on the map.
  */
 export function Inspector({ state, rates, inspected, dispatch, now }: InspectorProps) {
-  const cell = isSign(inspected) ? null : inspected;
-  const lines = isSign(inspected) ? inspectSign(inspected, state) : inspect(inspected, state, rates);
+  const cell = isSign(inspected) || isPath(inspected) ? null : inspected;
+  const lines = isSign(inspected) ? inspectSign(inspected, state) : isPath(inspected) ? inspectPath(inspected, rates) : inspect(inspected, state, rates);
   const cellState = cell && state.hive.cells[keyOf(cell)];
   const sanctum = cellState?.kind === 'sealed' && cellState.sanctum !== null && ring(cell!) <= state.hive.maxRadius;
   return (
@@ -198,6 +201,21 @@ function conquestLine(cell: Hex, state: GameState, rates: HiveRates): string | n
 
 /** A multiplier to hundredths, floored so it is never shown above what it gives: ×1.95, ×1. */
 const multiplierReadout = (x: number): string => `×${Math.floor(x * 100 + 1e-9) / 100}`;
+
+/**
+ * The Inspector's readout for `path`: its letter, name, planets and trump;
+ * its one effect sentence, the base number written in; and its strength while
+ * active, by which that number is scaled. Pure: the path and the rates in, lines out.
+ */
+export function inspectPath(path: PathName, rates: HiveRates): string[] {
+  const { letter, planets, trump, effect } = PATHS[path];
+  const active = rates.paths.find((p) => p.path === path);
+  return [
+    `${letter} ${path} · ${PLANET_SYMBOL[planets[0]]}–${PLANET_SYMBOL[planets[1]]} · ${trump}`,
+    effect,
+    active ? `Active · ${multiplierReadout(active.strength)}` : 'Not active',
+  ];
+}
 
 /**
  * The Inspector's readout for `sign`: a sealed sign's one line, its name and

@@ -250,6 +250,9 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   },
 };
 
+/** Whether `x` names a path. */
+export const isPath = (x: unknown): x is PathName => typeof x === 'string' && Object.hasOwn(PATHS, x);
+
 /** The four elements a glyph may tint qi with. Spirit comes later. */
 export type Element = 'Fire' | 'Water' | 'Air' | 'Earth';
 
