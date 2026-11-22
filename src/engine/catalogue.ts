@@ -217,6 +217,12 @@ export interface VarietyInfo {
    * (Thoth): the router and paths treat the cell beyond the gap as adjacent.
    */
   readonly jumps?: true;
+  /**
+   * True when the glyph links in a straight line across any number of empty
+   * cells to the first cell that is not empty (Helios): the router and paths
+   * treat that cell as adjacent.
+   */
+  readonly shines?: true;
   /** The store this glyph feeds, which the Inspector shows beside it. */
   readonly store?: 'Tide';
   /**
@@ -226,6 +232,9 @@ export interface VarietyInfo {
    */
   readonly step: (qi: Qi, fixing: boolean) => Qi;
 }
+
+/** Sulphur: multiplies the qi passing through, a source's own included. */
+const sulphur = (qi: Qi): Qi => ({ ...qi, rate: mul(qi.rate, TUNING.sulphur) });
 
 /** Mercury: passes qi on without loss. */
 const mercury = (qi: Qi): Qi => qi;
@@ -237,7 +246,16 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
     tint: null,
     emits: D(TUNING.solEmission),
     ayin: true,
-    step: (qi) => ({ ...qi, rate: mul(qi.rate, TUNING.sulphur) }),
+    step: sulphur,
+  },
+  Helios: {
+    planet: 'Sun',
+    principle: 'Sulphur',
+    tint: null,
+    emits: D(TUNING.solEmission),
+    ayin: true,
+    shines: true,
+    step: sulphur,
   },
   Luna: {
     planet: 'Moon',
