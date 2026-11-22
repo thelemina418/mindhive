@@ -113,11 +113,13 @@ describe('UI copy', () => {
   it('in the swarm’s Resets and Keeps lists uses the progression map’s words, with no banned word', () => {
     const map = readFileSync(join(UI, '../../docs/design/progression-map.md'), 'utf8').toLowerCase();
     const labels = [...SWARM.resets, ...SWARM.keeps].map((i) => i.label);
-    // Each label's first words are the map's (Swarm: Resets, Keeps), or the spec's additions: Tide, sigil allowance and Queen row purchases.
+    // Each label's first words are the map's (Swarm: Resets, Keeps).
     for (const label of labels) {
       const head = label.toLowerCase().split(',')[0]!;
-      expect(map.includes(head) || ['tide', 'sigil allowance', 'queen row purchases'].includes(head), label).toBe(true);
+      expect(map.includes(head), label).toBe(true);
     }
+    // Only the sigil allowance not bought with jelly resets (06-albedo.md, story 8).
+    expect(labels).toContain('Sigil allowance not bought with jelly');
     expect(offending(labels)).toEqual([]);
   });
 
