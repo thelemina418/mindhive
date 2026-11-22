@@ -29,7 +29,7 @@ export const TUNING = {
    * to its element's honey.
    */
   zodiac: {
-    costGrowth: 1.6,
+    costGrowth: 2.6,
     rulerMultiplier: 1.25,
     triplicityBonus: 0.1,
     baseCost: { Leo: 50, Cancer: 80, Gemini: 2000, Virgo: 3500, Taurus: 6000, Libra: 9000 } as Readonly<Partial<Record<Sign, number>>>,

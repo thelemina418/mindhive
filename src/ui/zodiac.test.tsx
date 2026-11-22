@@ -43,9 +43,9 @@ describe('the zodiac row', () => {
     expect(ui(spent).signs).toHaveLength(12);
   });
 
-  it('reads an open sign as its name, level and next cost: ♌ Leo · 3 · 205', () => {
+  it('reads an open sign as its name, level and next cost: ♌ Leo · 3 · 879', () => {
     const { sign } = ui(holding(300, { ...initialState(), zodiac: { Leo: 3 } }));
-    expect(sign('Leo').props.children).toBe('♌ Leo · 3 · 205');
+    expect(sign('Leo').props.children).toBe('♌ Leo · 3 · 879');
     expect(sign('Cancer').props.children).toBe('♋ Cancer · 0 · 80');
   });
 
@@ -134,7 +134,7 @@ describe('a sign in the Inspector', () => {
     const inspected = signal<Inspected | null>(null);
     const s = holding(100, { ...initialState(), zodiac: { Leo: 3 } });
     ui(s, inspected).click('Leo');
-    expect(ui(s, inspected).lines).toEqual(['♌ Leo · 3 · 205', 'ruled by ☉ · ☉ glyphs ×1.95', '🜂 Fire honey +30%']);
+    expect(ui(s, inspected).lines).toEqual(['♌ Leo · 3 · 879', 'ruled by ☉ · ☉ glyphs ×1.95', '🜂 Fire honey +30%']);
     ui(s, inspected).click('Cancer');
     expect(ui(s, inspected).lines).toEqual(['♋ Cancer · 0 · 80', 'ruled by ☽ · ☽ glyphs ×1', '🜄 Water honey +0%']);
   });
@@ -146,7 +146,7 @@ describe('a sign in the Inspector', () => {
     u.click('Leo');
     expect(u.sent).toEqual([{ type: 'buySign', sign: 'Leo', max: false, at: 1234 }]);
     const bought = apply(s, u.sent[0]!);
-    expect(ui(bought, inspected).lines).toEqual(['♌ Leo · 1 · 80', 'ruled by ☉ · ☉ glyphs ×1.25', '🜂 Fire honey +10%']);
+    expect(ui(bought, inspected).lines).toEqual(['♌ Leo · 1 · 130', 'ruled by ☉ · ☉ glyphs ×1.25', '🜂 Fire honey +10%']);
   });
 
   it('replaces a selected cell, and is replaced by one', () => {

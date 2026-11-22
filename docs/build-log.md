@@ -546,3 +546,47 @@ Rebased from the first hive (Sol on B, Luna on A, 1.008 honey/s, 0.54 Tide/s): w
 - **The multiplier is floored to hundredths** (1.25³ = 1.953… reads ×1.95; no levels reads ×1), so it is never shown above what it gives; the bonus is rounded to a whole percent.
 - **The lines read the state each render**, so they follow a purchase with no extra wiring.
 - Seams tested: `inspectSign` (fixtures), the `App` render (a sign click's dispatch and Inspector lines, before and after a purchase, cell ↔ sign replacement) and the copy test.
+
+### #53 Pace runner buys signs
+
+**Built**: the pace runner's `buy-cheapest-affordable` move is real. While any open sign is affordable it buys one level (`buySign`, `max: false`, through `apply`) of the open sign whose next level costs least, zodiac order on a tie; a refused buy stops it. It runs first in tending, before placement and targeting. New milestones in `src/pace/registry.ts`: **Leo bought** (`first session (≤25 min)`, any ♌ level) and **Zodiac outpaces production** (`~6h`).
+
+**Pace report** (default seed, 15h, after the tuning below):
+
+```
+Pace · 18 cycles · 15.0h credited · honey 2.4e29
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target first session (≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  Zodiac outpaces production · 5.0h · target ~6h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ☿ unsealed · 10.8h · target 3–5h
+  ♀ unsealed · 12.5h · target 6–9h
+FLAG: 3.3h with no new milestone (☽ level 1 1.7h → Zodiac outpaces production 5.0h)
+FLAG: 5.0h with no new milestone (☉ level 3 5.8h → ☿ unsealed 10.8h)
+FLAG: 2.5h with no new milestone (♀ unsealed 12.5h → end of run 15.0h)
+```
+
+- **Leo bought: met.** The opening tending has no honey and the runner tends only between sessions, so the first purchase is seen at the tending after session 1 (0.8h credited); session 1 and its breather make about 6 200 honey against ♌'s 50, so the 50 itself comes inside the first minute or so of flow.
+- **Zodiac outpaces production: 5.0h against ~6h.** It holds on seeds 1, 2, 3 and 42 too (all 5.0h).
+- **☿ and ♀ are now reached, but late**: ☿ at 10.8h (target 3–5h), ♀ at 12.5h (target 6–9h). Spec 04's run never reached either (#45's gap). Other seeds: seed 2 ☿ 7.5h, ♀ 10.8h; seed 3 ☿ 7.5h, ♀ 13.3h; seed 42 ♀ 12.5h, ☿ 13.3h. All are late; none is missed.
+
+**Tuning (pacing law)**:
+- **`costGrowth` 1.6 → 2.6; base costs unchanged.** At 1.6 production never fell behind: cheapest-first kept ♌ and ♋ level with each other, and on the opening chain (Sol on B → Sol on A, or Sol → Luna) each pair of levels multiplies honey by about 1.25² × the triplicity bonus, which keeps pace with 1.6 a level. Honey reached 1e22 by 6.7h, and a 15h run no longer finishes in reasonable time (thousands of levels bought one at a time each tending). Swept costGrowth 1.8–3.0 and ♌/♋ base costs ×1–×40: 2.5–2.6 give a 4–5h crossover with ☿ and ♀ reached; 2.7 and up, or larger base costs, stall at the ring-2 resistance (1e6) and reach neither; 2.4 and below cross only after 11h or never. 2.6 keeps the spec's base costs and is nearest ~6h of the settings that still reach ☿ and ♀.
+- **The targeting heuristic, not resistance, closes ☿ and ♀.** Before, the runner targeted a ring-2 sanctum first: each sanctum borders one ring-1 glyph, which diverted 10–40 qi/s into 1e6 resistance, while honey ran into the thousands per second. Now `target-nearest-conquerable-qliphah` finds, for each targetable qliphah, the layout (as it stands or after one swap or move) that diverts most into it, and of the nearest ring's qliphoth targets the one it would conquer soonest (resistance left ÷ that diversion). On ring 2 that is (1,1), beside the Sol chain from B; conquering ordinary ring-2 cells lengthens routes, and the sanctums follow. Trying layouts is needed: soonest-first without it reaches neither in 15h at 2.6. Re-laying out for a target already set was tried and changed nothing, so it was dropped.
+- **The map's ☿ target is still missed.** Conquest of ring 2 is the bottleneck: with ring 1 fallen at 4.2h, ring 2 needs about 6 more hours whatever the costs, since only the conquests open the cells that longer chains need. Reaching ☿ by 3–5h needs an unlock that lets qi reach a sanctum before ring 2 falls (more ring-1-reachable qi, or a sanctum not walled behind one glyph), not flatter resistance. Left for the next chunk.
+
+**Found and fixed**:
+- **A breather with a fractional length never ended.** `advanceTo` compared seconds, `(now − clock) / 1000`, with the length left; a Resh-bonus length like 816.566… s does not survive the round trip through ms, falls about 6e-13 s short, and the breather ran on for ever. The pace runner then tended inside it, where buys and targets are refused: in a costGrowth 2.5 trial the zodiac froze from 11.7h and ♀ was never targeted. The check is now made in ms (`now < clock + left × 1000`).
+- **Max-buy stopped early at large honey under faster cost growth.** `bulk` paid the last 64 levels one at a time, but at ×2.6 those 64 span 2.6⁶⁴ ≈ 1e26, and `Num` drops a cost about 1e15 below honey, so subtracting it changed nothing and the loop stopped tens of levels short. It now steps at most 64 levels and few enough to span 1e12: 28 at ×2.6, still 64 at ×1.6.
+
+**Improvised** (the points #47's Further Notes asked to record; #49–#51 above already record the multiplier's place in the walk, raw qi as Fire, the Water bonus on Tide release, disclosure through the Grimoire's appeared set and the row hidden outside tending):
+- **"Glyph effects" reads as the qi leaving the glyph.** One rule covers every planet with no per-variety number, and Hermes and Aphrodite, which only conduct, have nothing else to scale. So Leo compounds along chains of Sols. The pace run shows the cost of that reading: once ring 2 falls, three-glyph chains compound ×1.25 per level per Sol, faster than ×2.6 a level, and honey runs away (1e29 at 15h on the default seed, e317 on seed 42). A per-glyph multiplier with no fixed chain length can't be held by any one `costGrowth`. That is a design question for the next arc's costs, not fixed here.
+- **`Ready to tend` counts signs, not levels**: an affordable sign adds one however many levels honey covers (#51).
+- **The Inspector's sign lines** are the Sign Inspector ticket's (#52), built in parallel; not recorded here.
+- **The buy order**: one level at a time, cheapest next level first, zodiac order on a tie, before placement and targeting. Cheapest-first spreads honey over every open sign, so ♌ and ♋ stay within a level of each other.
+- **The crossover's definition**: the first tending where, once the player has bought all it can (no open sign affordable), the cheapest open sign's next level costs more than the last whole cycle made (its session's honey plus its breather's, from `history`). One cycle no longer pays for a level. It is checked on a state just after a breather with nothing affordable, which is the same before and after the buy move, so the check after the breather and the one after tending agree. Later explosions don't undo it: it is the first such tending.
+- **The `costGrowth` change moved the readouts**: ♌ at level 3 now reads `♌ Leo · 3 · 879` (878.8) in the row and in the Inspector's first line, where #48 and #52 recorded `205`.
+- Seams tested: the registry's `buy-cheapest-affordable` move and the crossover milestone called directly on `initialState` fixtures (honey and `history` edited), `runPace` with the registry's milestones and strategies (Leo bought, the ring-2 target, the crossover and ☿/♀ hours), `advanceTo` on a fractional breather, and `maxBuy`/`buySign` at the new growth.

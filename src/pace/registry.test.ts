@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MILESTONES, STRATEGIES } from './registry';
 import { runPace } from './run';
-import { initialState } from '../engine/engine';
+import { canTarget, initialState } from '../engine/engine';
+import { D } from '../engine/num';
 
 const placeAll = STRATEGIES.find((s) => s.id === 'place-all-allowance')!;
 
@@ -60,6 +61,15 @@ describe('the target-nearest-conquerable-qliphah move', () => {
     expect([...state.hive.conquered].sort()).toEqual(expect.arrayContaining(ring1));
   });
 
+  it('on ring 2 targets the qliphah it would conquer soonest, not a sanctum beside one weak glyph', () => {
+    // Ring 1 falls by 4.17h. On ring 2, ☿ (0,-2) and ♀ (-2,0) each border one
+    // ring-1 glyph; (1,1) borders the Sol chain from B, so it falls far sooner.
+    const { state } = runPace({ hours: 4, milestones: [], strategies: STRATEGIES });
+    expect(state.hive.conquered).toHaveLength(5);
+    expect(canTarget(state, { q: 0, r: -2 }) && canTarget(state, { q: -2, r: 0 })).toBe(true);
+    expect(state.hive.target).toEqual({ q: 1, r: 1 });
+  });
+
   it('targets nothing when no bordering qliphah would take any qi', () => {
     const empty = initialState();
     expect(targetMove.tend(empty, 0)).toBe(empty);
@@ -93,5 +103,76 @@ describe('the conquest milestones', () => {
       target: '≤1h',
       hours: 50 / 60,
     });
+  });
+});
+
+const buyMove = STRATEGIES.find((s) => s.id === 'buy-cheapest-affordable')!;
+
+describe('the buy-cheapest-affordable move', () => {
+  it('buys one level at a time of the open sign with the lowest next cost, zodiac order on a tie, until none is affordable', () => {
+    // ☉ and ☽ open ♌ (50) and ♋ (80). 200 honey: ♌ for 50 (♌ next 80), then
+    // ♋ and ♌ tie at 80 and ♋ comes first in the zodiac; 70 left is short of ♌'s 80.
+    const state = { ...initialState(), honey: D(200) };
+    const bought = buyMove.tend(state, 0);
+    expect(bought.zodiac).toEqual({ Leo: 1, Cancer: 1 });
+    expect(bought.honey.toNumber()).toBeCloseTo(70);
+  });
+
+  it('changes nothing when no open sign is affordable', () => {
+    const state = { ...initialState(), honey: D(49) };
+    expect(buyMove.tend(state, 0)).toBe(state);
+  });
+});
+
+describe('the zodiac milestones', () => {
+  const zodiac = MILESTONES.filter((m) => ['leo-bought', 'zodiac-outpaces-production'].includes(m.id));
+
+  it('registers Leo bought and Zodiac outpaces production beside the map’s targets', () => {
+    expect(zodiac.map(({ id, label, target }) => ({ id, label, target }))).toEqual([
+      { id: 'leo-bought', label: 'Leo bought', target: 'first session (≤25 min)' },
+      { id: 'zodiac-outpaces-production', label: 'Zodiac outpaces production', target: '~6h' },
+    ]);
+  });
+
+  it('reaches Leo bought at the tending after the first session on the default seed', () => {
+    const report = runPace({ hours: 1, milestones: MILESTONES, strategies: STRATEGIES });
+    // The opening tending has no honey; session 1 makes thousands, and ♌ costs 50.
+    expect(report.reached.find((m) => m.id === 'leo-bought')?.hours).toBe(50 / 60);
+  });
+
+  it('reports the crossover, ☿ unsealed and ♀ unsealed on the default seed within 15 hours', () => {
+    const report = runPace({ hours: 15, milestones: MILESTONES, strategies: STRATEGIES });
+    const at = (id: string) => report.reached.find((m) => m.id === id)?.hours;
+    // The pace run recorded in docs/build-log.md (05: Zodiac, #53).
+    expect(at('zodiac-outpaces-production')).toBe(300 / 60);
+    expect(at('unseal-mercury')).toBe(650 / 60);
+    expect(at('unseal-venus')).toBe(750 / 60);
+  }, 30_000);
+
+  const outpaces = zodiac[1]!;
+  const after = (honey: number, cycle: [number, number]) => ({
+    ...initialState(),
+    honey: D(honey),
+    history: [
+      { kind: 'session' as const, at: 0, habit: 'h', credited: 3000, honey: D(cycle[0]) },
+      { kind: 'breather' as const, at: 0, seconds: 600, honey: D(cycle[1]), released: D(0) },
+    ],
+  });
+
+  it('is reached once the cheapest open sign costs more than the last cycle made and none is affordable', () => {
+    // ♌ at 50 is the cheapest open sign; the cycle made 30 + 19 = 49.
+    expect(outpaces.reached(after(10, [30, 19]))).toBe(true);
+  });
+
+  it('is not reached while the last cycle made at least the cheapest cost', () => {
+    expect(outpaces.reached(after(10, [30, 20]))).toBe(false);
+  });
+
+  it('is not reached while a sign is still affordable, so the player has not yet bought', () => {
+    expect(outpaces.reached(after(60, [30, 19]))).toBe(false);
+  });
+
+  it('is not reached before a whole cycle (a session and its breather) has run', () => {
+    expect(outpaces.reached({ ...initialState(), honey: D(0) })).toBe(false);
   });
 });

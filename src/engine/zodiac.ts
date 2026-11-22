@@ -64,14 +64,19 @@ export function signAffordable(state: Pick<GameState, 'unsealed' | 'zodiac' | 'h
 export const anySignAffordable = (state: Pick<GameState, 'unsealed' | 'zodiac' | 'honey'>): boolean =>
   SIGNS.some((s) => signAffordable(state, s.name));
 
-/** The levels a bulk purchase pays one at a time; any beyond are paid in closed form first. */
-const STEPPED = 64;
+/**
+ * The levels a bulk purchase pays one at a time; any beyond are paid in
+ * closed form first. At most 64, and few enough that the cheapest of them is
+ * within 1e12 of the dearest, so subtracting it still changes honey (Num
+ * drops an addend about 1e15 or more below the other): 28 at ×2.6 a level.
+ */
+const stepped = (g: number): number => Math.min(64, Math.floor(12 / Math.log10(g)));
 
 /**
  * How many levels of `sign` honey covers now, bought from its current level
  * up, and the honey left after them, paid one level at a time just as +1 buys
  * would: honey exactly equal to the total of k levels buys k, and what is left
- * is below the next level's cost. Levels beyond the last STEPPED of the
+ * is below the next level's cost. Levels beyond the last `stepped` of the
  * geometric-series estimate are paid in closed form first, where honey is too
  * large for float error to matter.
  */
@@ -80,8 +85,9 @@ function bulk(state: Pick<GameState, 'zodiac' | 'honey'>, sign: Sign, first: Num
   const level = state.zodiac[sign] ?? 0;
   const series = (k: number): Num => div(mul(first, sub(pow(g, k), 1)), g - 1);
   const estimate = Math.floor(toNumber(div(log10(add(1, div(mul(state.honey, g - 1), first))), Math.log10(g))));
-  let count = Math.max(0, estimate - STEPPED);
-  while (count > 0 && !lte(series(count), state.honey)) count = Math.max(0, count - STEPPED);
+  const step = stepped(g);
+  let count = Math.max(0, estimate - step);
+  while (count > 0 && !lte(series(count), state.honey)) count = Math.max(0, count - step);
   let left = count === 0 ? state.honey : sub(state.honey, series(count));
   for (;;) {
     const next = signCost({ zodiac: { [sign]: level + count } }, sign)!;

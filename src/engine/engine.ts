@@ -233,7 +233,9 @@ function passTo(state: GameState, now: number): GameState {
   const mode = state.session.paused ? 'tending' : state.session.mode;
   if (mode === 'breather' && state.breather) {
     const left = state.breather.length - state.breather.elapsed;
-    if (seconds < left) return { ...pass(state, seconds, mode), clock: now };
+    // Compared in ms, as `now` is given: a fractional length (a Resh bonus)
+    // need not survive the round trip through seconds, and would never end.
+    if (now < state.clock + left * 1000) return { ...pass(state, seconds, mode), clock: now };
     return { ...endBreather(pass(state, left, mode), state.clock + left * 1000), clock: now };
   }
   if (mode !== 'flow') return { ...pass(state, seconds, mode), clock: now };

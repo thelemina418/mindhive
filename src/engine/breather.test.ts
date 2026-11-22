@@ -120,6 +120,18 @@ describe('the end of a breather', () => {
     expect('honey' in entry && entry.honey.toNumber()).toBeCloseTo(4158);
   });
 
+  it('ends at the instant its length runs out, a fractional length included (a Resh bonus)', () => {
+    // Taken at 7 620 000 ms, 816.566… s does not survive the ms round trip:
+    // (at + 1000 × length − at) / 1000 falls just short of it.
+    const length = 816.5662747460461;
+    const at = 7_620_000;
+    const s = take(advanceTo({ ...afterFlow(lunaPuzzle()), banked: length }, at), at);
+    expect(s.breather?.length).toBe(length);
+    const ended = advanceTo(s, at + length * 1000);
+    expect(ended.session.mode).toBe('tending');
+    expect(ended.breather).toBeNull();
+  });
+
   it('gives the same totals over many small gaps', () => {
     const start = take(afterFlow(lunaPuzzle()));
     const once = advanceTo(start, T + 900_000);
