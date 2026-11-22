@@ -1178,3 +1178,19 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 - **The readout** for each variety shows the planet's shared count, so both ☿ readouts read the same `n of m`.
 - **The pace players** still place only each planet's first variety (`moves.ts`), so no pinned hours moved. They cannot reach Albedo until swarm (#62) exists; a later ticket decides whether they place Thoth.
 - Seams tested: the engine API (`availableVarieties`, `planetAllowance`, `apply` place, `hiveRates` routes and paths, `grimoireEntries`), with Albedo states made by editing `swarms` onto a fixture; the App render (readouts, drag to place) and `inspect`.
+
+### #71 ☉ and ♀ second varieties: Helios and Ishtar
+
+**Built**:
+- **Helios** (☉, Sulphur, raw): a source like Sol whose qi shines in a straight line across any number of free cells to the first glyph, sigil or Heart, as one step. `stepsOn` (`reach.ts`) now walks each direction once to the end of its free run, so Thoth's one-cell jump and Helios's line share one rule.
+- **Ishtar** (♀, Mercury, Water): diverts into the target from up to `TUNING.ishtarReach` (2) cells away. `bordersTarget` became **`reachesTarget`**, reading each variety's `reach` (1 when absent). The router and the Inspector's conquest line share it.
+- `VARIETIES` gives ☉ `['Sol', 'Helios']` and ♀ `['Aphrodite', 'Ishtar']`, so `availableVarieties`, the drag source and disclosure pick them up unchanged. Inspector lines, and Grimoire entries `Helios` and `Ishtar` revealed when granted.
+
+**Improvised**:
+- **Names**: Helios is the Greek sun as Sol is the Roman; Ishtar is the Babylonian Venus. Like Thoth, each is the same power under another name. In the glossary.
+- **Helios's geometry**: "how far qi travels". The line is symmetric, like Thoth's jump, so path components stay well defined; a glyph at the far end can route back along it. It stops at the first cell that is not free, so it can't pass a qliphah, a glyph or the radius.
+- **Ishtar's geometry**: "what a glyph reaches". Reach is hex distance ≤ 2 in any direction, not a straight line, so she can sit behind the frontier, clear of the drain. She tints Water, ♀'s other native element, so the two ♀ varieties offer different tints for element-locked targets.
+- **ADR 0004**: neither adds a multiplier. Helios takes ☉'s ruler multiplier once per route like Sol (tested along its line); Ishtar's reach is a fixed distance.
+- **The pace players** still place only first varieties, so no pinned hours moved.
+- Seams tested: the engine API (`availableVarieties`, `apply` place, `hiveRates` routes, paths, diversion and `bySource`, `grimoireEntries`) on a fixture with every cell within radius 4 open and `swarms` edited to 1; `inspect` for both effect lines and Ishtar's `Diverting` line.
+
