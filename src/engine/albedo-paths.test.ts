@@ -195,3 +195,44 @@ describe('Teth (♃–♂): qi diverted into the outer ring counts +50% against 
     expect(near(teth.diversion[keyOf(OUTER)]!.div(plain.diversion[keyOf(OUTER)]!), 1 + 0.5 * (1 + 0.5 * Math.log(2)))).toBe(true);
   });
 });
+
+describe('Lamed (♂–☉): element-locked qliphoth take qi of another tint at 25%, × strength', () => {
+  /** A ring-1 qliphah bordering A, not B. */
+  const LOCKED: Hex = { q: 1, r: -1 };
+  /** Ring 1, beside A, off the route of Sol on A. */
+  const SW_OF_A: Hex = { q: 0, r: 1 };
+  /** Ring 1, beside SW_OF_A only. */
+  const BEYOND: Hex = { q: -1, r: 1 };
+  /** Sol on A diverting raw qi into LOCKED, locked to `lock`, with `more` off the route. */
+  const rates = (lock: Element | null, ...more: [Hex, Variety][]) =>
+    hiveRates(layout({ glyphs: at([A, 'Sol'], ...more), target: LOCKED, locks: lock ? { [keyOf(LOCKED)]: lock } : {} }));
+
+  it('without Lamed, a Water-locked qliphah takes none of Sol’s raw qi', () => {
+    // Luna off the route changes no rate in flow; Samekh acts only on a breather's release.
+    expect(near(rates('Water', [SW_OF_A, 'Luna']).diversion[keyOf(LOCKED)], 0)).toBe(true);
+  });
+
+  it('with Lamed at strength 1, it counts 25% of the qi it takes, and the route loses that qi in full', () => {
+    const lamed = rates('Water', [SW_OF_A, 'Ares']);
+    const unlocked = rates(null, [SW_OF_A, 'Ares']);
+    expect(lamed.paths.map((p) => p.path)).toEqual(['Lamed']);
+    expect(near(lamed.diversion[keyOf(LOCKED)]!.div(unlocked.diversion[keyOf(LOCKED)]!), 0.25)).toBe(true);
+    expect(near(lamed.honey, unlocked.honey.toNumber())).toBe(true);
+    expect(near(lamed.forgone, unlocked.forgone.toNumber())).toBe(true);
+  });
+
+  it('scales with strength: two ♂ count 25% × 1.3466', () => {
+    const lamed = rates('Water', [SW_OF_A, 'Ares'], [BEYOND, 'Ares']);
+    const unlocked = rates(null, [SW_OF_A, 'Ares'], [BEYOND, 'Ares']);
+    expect(near(lamed.diversion[keyOf(LOCKED)]!.div(unlocked.diversion[keyOf(LOCKED)]!), 0.25 * (1 + 0.5 * Math.log(2)))).toBe(true);
+  });
+
+  it('leaves qi of the lock’s own element taken in full', () => {
+    // Ares on A, with Sol on B, makes Lamed and tints the qi leaving A Fire, which a Fire lock takes in full.
+    const glyphs = at([B, 'Sol'], [A, 'Ares']);
+    const fire = hiveRates(layout({ glyphs, target: LOCKED, locks: { [keyOf(LOCKED)]: 'Fire' } }));
+    const unlocked = hiveRates(layout({ glyphs, target: LOCKED }));
+    expect(fire.paths.map((p) => p.path)).toEqual(['Lamed']);
+    expect(near(fire.diversion[keyOf(LOCKED)], unlocked.diversion[keyOf(LOCKED)]!.toNumber())).toBe(true);
+  });
+});

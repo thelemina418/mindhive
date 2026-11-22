@@ -92,13 +92,15 @@ function amplifierAt(hive: Hive, cell: Hex): number {
 }
 
 /**
- * Whether the target takes qi of `tint` as it leaves a bordering glyph: an
- * element-locked target only its own element, an ordinary one any tint, raw included.
+ * The share of the qi of `tint` the target counts as it leaves a bordering
+ * glyph: all of it for an ordinary target, any tint, raw included, or for an
+ * element-locked one of its own element; `other` of any other tint (Lamed,
+ * else none).
  */
-function accepts(hive: Hive, tint: Element | null): boolean {
+function takes(hive: Hive, tint: Element | null, other: number): number {
   const at = hive.target && hive.cells[keyOf(hive.target)];
   const lock = at?.kind === 'sealed' ? at.lock : null;
-  return lock === null || tint === lock;
+  return lock === null || tint === lock ? 1 : other;
 }
 
 /**
@@ -151,7 +153,7 @@ function flowAlong(
   emitted: Num,
   fixing: boolean,
   ruler: (planet: Planet) => number,
-  conquest: { share: number; ignore: number; outer: number; counts: number },
+  conquest: { share: number; ignore: number; outer: number; counts: number; other: number },
   passing: (cell: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num) => void,
 ) {
   let qi: Qi = { rate: emitted, tint: null, fixed: ZERO };
@@ -199,10 +201,11 @@ function flowAlong(
       // In a breather a Selene spares herself and the glyphs beside her their drain.
       drain = !fixing && [c, ...neighbours(c)].some((n) => salts(hive, n)) ? 0 : drainAt(hive, c, conquest.outer);
       const leaving = qi.rate;
-      if (reachesTarget(hive, c) && accepts(hive, qi.tint)) {
+      const taken = reachesTarget(hive, c) ? takes(hive, qi.tint, conquest.other) : 0;
+      if (taken > 0) {
         const { share, ignore, counts } = conquest;
-        // Ares (and Teth) count what is diverted more against resistance; the route loses only the qi itself.
-        diverted = mul(leaving, share * (1 - drain * (1 - ignore)) * (CATALOGUE[content.variety].conquest ?? 1) * counts);
+        // Ares and Teth count what is diverted more against resistance, Lamed less; the route loses only the qi itself.
+        diverted = mul(leaving, share * (1 - drain * (1 - ignore)) * (CATALOGUE[content.variety].conquest ?? 1) * counts * taken);
         qi = { ...qi, rate: mul(leaving, (1 - share) * (1 - drain)) };
       } else if (drain > 0) qi = { ...qi, rate: mul(leaving, 1 - drain) };
     }
@@ -232,6 +235,8 @@ function compute(hive: Hive, zodiac: SignLevels, fixing: boolean): HiveRates {
     outer: Math.max(0, 1 - TUNING.paths.Kaph * strengthOf('Kaph')),
     // Teth: qi diverted into a target in the outer ring counts +50% × strength against its resistance.
     counts: hive.target && ring(hive.target) === hive.maxRadius ? 1 + TUNING.paths.Teth * strengthOf('Teth') : 1,
+    // Lamed: a locked target counts this share of qi of another tint.
+    other: Math.min(1, TUNING.paths.Lamed * strengthOf('Lamed')),
   };
   let honey = ZERO;
   let tide = ZERO;
