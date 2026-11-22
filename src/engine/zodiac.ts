@@ -47,6 +47,16 @@ export function signCost(state: Pick<GameState, 'zodiac'>, sign: Sign): Num | nu
   return mul(base, pow(TUNING.zodiac.costGrowth, state.zodiac[sign] ?? 0));
 }
 
+/** Whether `sign` is open and its next level is affordable now. */
+export function signAffordable(state: Pick<GameState, 'unsealed' | 'zodiac' | 'honey'>, sign: Sign): boolean {
+  const cost = signCost(state, sign);
+  return cost !== null && signOpen(state, sign) && gte(state.honey, cost);
+}
+
+/** Whether any open sign's next level is affordable now. */
+export const anySignAffordable = (state: Pick<GameState, 'unsealed' | 'zodiac' | 'honey'>): boolean =>
+  SIGNS.some((s) => signAffordable(state, s.name));
+
 /**
  * Buys one level of `sign`, spending exactly its cost. Refused outside
  * tending, with an honesty report owed (honey not yet earned can't be spent),
@@ -54,8 +64,7 @@ export function signCost(state: Pick<GameState, 'zodiac'>, sign: Sign): Num | nu
  * state comes back.
  */
 export function buySign(state: GameState, sign: Sign): GameState {
-  if (state.session.mode !== 'tending' || state.honesty || !signOpen(state, sign)) return state;
-  const cost = signCost(state, sign);
-  if (cost === null || !gte(state.honey, cost)) return state;
+  if (state.session.mode !== 'tending' || state.honesty || !signAffordable(state, sign)) return state;
+  const cost = signCost(state, sign)!;
   return { ...state, honey: sub(state.honey, cost), zodiac: { ...state.zodiac, [sign]: (state.zodiac[sign] ?? 0) + 1 } };
 }

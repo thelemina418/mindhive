@@ -133,6 +133,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: 'Breather',
     body: 'A flow session long enough banks a breather. Take it before the next flow session and step away from the screen: the hive runs at ×2 and releases the Tide held. One breather is banked at a time.',
   },
+  Zodiac: {
+    title: 'Zodiac',
+    body: 'The zodiac is a row of twelve signs, bought with honey in tending, a level at a time. Each sign has a ruler, the planet it strengthens: each level multiplies the qi leaving that planet’s glyphs ×1.25. The three signs of one element form a triplicity, and each level adds +10% to the honey that qi of its element makes at the Heart. Raw qi counts as Fire. A sign whose ruler is sealed cannot be bought.',
+  },
 };
 
 /** The words of any concept, a planet's variety-to-come entries included. */

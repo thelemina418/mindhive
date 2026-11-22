@@ -16,8 +16,11 @@ function fakeStorage(seed: Record<string, string> = {}): SaveStorage & { data: M
   };
 }
 
-/** The Grimoire an old save holding Tide loads with: recomputed, so Tide (and the first hive's locks) have appeared. */
-const TIDE_SHOWN = { appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Tide'], seen: [] } as GameState['grimoire'];
+/** The Grimoire an old save holding honey loads with: recomputed, so an affordable ♌ Leo brings the Zodiac. */
+const HONEY_SHOWN = { appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Zodiac'], seen: [] } as GameState['grimoire'];
+
+/** The Grimoire an old save holding Tide and honey loads with: recomputed, so Tide (and the first hive's locks) have appeared. */
+const TIDE_SHOWN = { appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Tide', 'Zodiac'], seen: [] } as GameState['grimoire'];
 
 const played: GameState = {
   ...initialState(),
@@ -31,6 +34,8 @@ const played: GameState = {
   planetTime: { Sun: 5400, Moon: 600 },
   session: { mode: 'flow', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
   clock: 1_700_000_600_000,
+  // It holds honey enough for ♌ Leo, so the Zodiac has appeared, as play would have revealed it.
+  grimoire: HONEY_SHOWN,
 };
 
 /** Mid-flow and hidden, with provisional time held and a report still owed, each holding diversion into the target. */
@@ -108,6 +113,7 @@ describe('save store', () => {
       credited: 600,
       honesty: { awaySeconds: 120, held: D(120), tide: D(0), planets: {}, diverted: D(0) },
       clock: 1_700_000_000_000,
+      grimoire: HONEY_SHOWN,
     });
   });
 
@@ -218,7 +224,7 @@ describe('save store', () => {
       honey: D(5000),
       credited: 3600,
       session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
-      clock: 9_000,
+      clock: 9_000,  grimoire: HONEY_SHOWN,
     });
   });
 
@@ -458,7 +464,7 @@ describe('save store', () => {
         history: [{ kind: 'breather', at: 4_000, seconds: 600, honey: D(5100), released: D(0) }],
       };
       const loaded = createSaveStore(fakeStorage({ [KEY]: v10(routed) })).load()!;
-      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Sun', 'Route', 'Breather', 'Sun 3'], seen: [] });
+      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Sun', 'Route', 'Breather', 'Zodiac', 'Sun 3'], seen: [] });
     });
   });
 
