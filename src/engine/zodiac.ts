@@ -3,7 +3,7 @@
  * bought with honey, each strengthening its ruling planet. The catalogue and
  * the queries over a state's sign levels. Pure.
  */
-import { gte, mul, pow, sub, type Num } from './num';
+import { add, div, gte, log10, lte, mul, pow, sub, toNumber, ZERO, type Num } from './num';
 import type { Planet } from './hive';
 import { TUNING, type Element } from './catalogue';
 import { unsealedPlanets } from './habits';
@@ -64,16 +64,59 @@ export function signAffordable(state: Pick<GameState, 'unsealed' | 'zodiac' | 'h
 export const anySignAffordable = (state: Pick<GameState, 'unsealed' | 'zodiac' | 'honey'>): boolean =>
   SIGNS.some((s) => signAffordable(state, s.name));
 
+/** The levels a bulk purchase pays one at a time; any beyond are paid in closed form first. */
+const STEPPED = 64;
+
 /**
- * Buys one level of `sign`, spending exactly its cost. Refused outside
- * tending, with an honesty report owed (honey not yet earned can't be spent),
- * on a sealed sign, on one with no cost, or when honey is short: the very same
- * state comes back.
+ * How many levels of `sign` honey covers now, bought from its current level
+ * up, and the honey left after them, paid one level at a time just as +1 buys
+ * would: honey exactly equal to the total of k levels buys k, and what is left
+ * is below the next level's cost. Levels beyond the last STEPPED of the
+ * geometric-series estimate are paid in closed form first, where honey is too
+ * large for float error to matter.
  */
-export function buySign(state: GameState, sign: Sign): GameState {
+function bulk(state: Pick<GameState, 'zodiac' | 'honey'>, sign: Sign, first: Num): { count: number; left: Num } {
+  const g = TUNING.zodiac.costGrowth;
+  const level = state.zodiac[sign] ?? 0;
+  const series = (k: number): Num => div(mul(first, sub(pow(g, k), 1)), g - 1);
+  const estimate = Math.floor(toNumber(div(log10(add(1, div(mul(state.honey, g - 1), first))), Math.log10(g))));
+  let count = Math.max(0, estimate - STEPPED);
+  while (count > 0 && !lte(series(count), state.honey)) count = Math.max(0, count - STEPPED);
+  let left = count === 0 ? state.honey : sub(state.honey, series(count));
+  for (;;) {
+    const next = signCost({ zodiac: { [sign]: level + count } }, sign)!;
+    const after = sub(left, next);
+    // The last guard stops a cost too small to change honey at all.
+    if (!lte(next, left) || after.eq(left)) return { count, left };
+    count += 1;
+    left = after;
+  }
+}
+
+/**
+ * How many levels of `sign` honey covers now, and their total cost: zero
+ * levels, costing zero, for a sealed sign or one with no cost. After paying
+ * `cost` honey is below the next level's cost.
+ */
+export function maxBuy(state: Pick<GameState, 'unsealed' | 'zodiac' | 'honey'>, sign: Sign): { count: number; cost: Num } {
+  const first = signCost(state, sign);
+  if (first === null || !signOpen(state, sign)) return { count: 0, cost: ZERO };
+  const { count, left } = bulk(state, sign, first);
+  return { count, cost: sub(state.honey, left) };
+}
+
+/**
+ * Buys one level of `sign`, spending exactly its cost, or with `max` as many
+ * as honey covers (`maxBuy`). Refused outside tending, with an honesty report
+ * owed (honey not yet earned can't be spent), on a sealed sign, on one with no
+ * cost, or when honey is short of the next level: the very same state comes
+ * back.
+ */
+export function buySign(state: GameState, sign: Sign, max = false): GameState {
   if (state.session.mode !== 'tending' || state.honesty || !signAffordable(state, sign)) return state;
   const cost = signCost(state, sign)!;
-  return { ...state, honey: sub(state.honey, cost), zodiac: { ...state.zodiac, [sign]: (state.zodiac[sign] ?? 0) + 1 } };
+  const { count, left } = max ? bulk(state, sign, cost) : { count: 1, left: sub(state.honey, cost) };
+  return { ...state, honey: left, zodiac: { ...state.zodiac, [sign]: (state.zodiac[sign] ?? 0) + count } };
 }
 
 /**

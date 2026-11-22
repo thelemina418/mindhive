@@ -525,3 +525,14 @@ Rebased from the first hive (Sol on B, Luna on A, 1.008 honey/s, 0.54 Tide/s): w
 - **The Tint Grimoire entry** now says raw qi counts as Fire for the zodiac, in place of "raw qi becomes honey at ×1".
 - **Tests isolate the bonus from the ruler multiplier (#49)** with signs whose ruler is absent from the hive (Aries for Fire, Pisces for Water). The Leo and Cancer tests expect the bonus alone, so they take ×1.25 on top once the ruler multiplier lands.
 - Seams tested: `elementBonus` (fixtures), `hiveRates` honey, diversion and `forgone` on fixture levels, the breather through `apply` and `advanceTo`, and the Tint Grimoire entry.
+
+### #51 Max-buy and Ready to tend
+
+**Built**: shift-click on an open, affordable sign sends `buySign { max: true }`, which buys as many levels as honey covers. `maxBuy(state, sign)` (exported) gives the count and total cost. `readyToTend` adds one for each open sign whose next level is affordable, so the flow screen's `Ready to tend · N` counts it.
+
+**Improvised**:
+- **Max-buy pays one level at a time, as +1 buys would**, subtracting each level's cost from what is left, so honey exactly equal to k levels' total buys k (no closed-form float error at the boundary), and max-buy leaves the very honey that k single buys would. For large honey the geometric series estimates k; all but the last 64 levels of the estimate are paid in closed form first, where float error is negligible against honey. A cost too small to change honey stops the loop.
+- **`maxBuy` ignores mode and honesty**: it answers what honey covers. `buySign` keeps the legality checks, shared by +1 and max, so `max: true` is the same no-op in the same cases.
+- **`maxBuy` gives zero levels, costing zero**, for a sealed sign or one with no cost.
+- **Tests that read `Ready to tend` with honey held** now count affordable signs: the flow-screen test (377 honey, ♌ and ♋) reads 3, and the sanctum tests zero the honey to keep counting allowance alone.
+- Seams tested: the engine API (`maxBuy`, `buySign` via `apply` with `max: true` and its refusals as the same state, `readyToTend`), the `App` render (shift-click dispatch, the flow screen's count).

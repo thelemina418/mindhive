@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { advance, allowedPlanets, apply, disclosure, goal, grimoireEntries, initialState, keyOf, planetAllowance, readyToTend, reveal, unsealedPlanets, type Action, type GameState, type Hex, type Planet } from './engine';
+import { ZERO } from './num';
 import { startFlow } from './flow.test-helper';
 import { besideSanctum, conquerSanctum, SANCTUM } from './sanctum.test-helper';
 
@@ -43,8 +44,8 @@ describe.each([
   it(`shows ${variety} in disclosure and its allowance in Ready to tend`, () => {
     expect(disclosure(initialState())).not.toContain(variety);
     expect(disclosure(unsealed())).toContain(variety);
-    // ☉ 1, ☽ 1 and the new planet's 1, nothing placed; ☿'s sanctum also grants a Conduit.
-    expect(readyToTend(unsealed())).toBe(variety === 'Hermes' ? 4 : 3);
+    // ☉ 1, ☽ 1 and the new planet's 1, nothing placed; ☿'s sanctum also grants a Conduit. No honey, so no sign counts.
+    expect(readyToTend({ ...unsealed(), honey: ZERO })).toBe(variety === 'Hermes' ? 4 : 3);
   });
 
   it('lets habits be made and re-attuned to it', () => {

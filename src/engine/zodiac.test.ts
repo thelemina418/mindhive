@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, elementBonus, hiveRates, initialState, keyOf, NONE_AWAY, reveal, signCost, signOpen, SIGNS, type Action, type GameState, type Hex, type Sign } from './engine';
+import { apply, elementBonus, hiveRates, initialState, keyOf, maxBuy, NONE_AWAY, readyToTend, reveal, signCost, signOpen, SIGNS, type Action, type GameState, type Hex, type Sign } from './engine';
 import { D, toNumber } from './num';
 import { conquerSanctum } from './sanctum.test-helper';
 import { startFlow } from './flow.test-helper';
@@ -163,5 +163,96 @@ describe('the triplicity bonus at the Heart', () => {
     expect(toNumber(rates.diversion[keyOf({ q: 1, r: -1 })]!)).toBeCloseTo(0.252);
     expect(toNumber(rates.honey)).toBeCloseTo(0.756 * 1.2);
     expect(toNumber(rates.forgone)).toBeCloseTo(1.008 * 1.2 - 0.756 * 1.2);
+  });
+});
+
+describe('maxBuy', () => {
+  const withHoney = (n: number, state: GameState = initialState()): GameState => reveal({ ...state, honey: D(n) });
+
+  // Leo from level 0: 50, 80, 128, 204.8, so three levels total 258 and four 462.8.
+  it('buys k levels with honey exactly their total, and k − 1 with one less', () => {
+    expect(maxBuy(withHoney(258), 'Leo')).toMatchObject({ count: 3 });
+    expect(toNumber(maxBuy(withHoney(258), 'Leo').cost)).toBe(258);
+    expect(maxBuy(withHoney(257), 'Leo')).toMatchObject({ count: 2 });
+    expect(toNumber(maxBuy(withHoney(257), 'Leo').cost)).toBe(130);
+  });
+
+  it('counts from the sign’s current level', () => {
+    // Leo 3: 204.8, then 327.68, together 532.48.
+    const s = withHoney(532.48, { ...initialState(), zodiac: { Leo: 3 } });
+    expect(maxBuy(s, 'Leo').count).toBe(2);
+  });
+
+  it('is zero when the next level is unaffordable, the sign sealed, or without a cost', () => {
+    expect(maxBuy(withHoney(49), 'Leo').count).toBe(0);
+    expect(maxBuy(withHoney(1e9), 'Gemini').count).toBe(0);
+    expect(maxBuy(withHoney(1e9, { ...initialState(), unsealed: ['Mars'] }), 'Aries').count).toBe(0);
+  });
+
+  it('reaches the boundary at large honey, leaving less than the next cost', () => {
+    const s = withHoney(1e30);
+    const { count, cost } = maxBuy(s, 'Leo');
+    expect(count).toBeGreaterThan(100);
+    const after = { ...s, honey: s.honey.sub(cost), zodiac: { Leo: count } };
+    expect(after.honey.gte(0)).toBe(true);
+    expect(after.honey.lt(signCost(after, 'Leo')!)).toBe(true);
+  });
+});
+
+describe('buySign with max', () => {
+  const withHoney = (n: number, state: GameState = initialState()): GameState => reveal({ ...state, honey: D(n) });
+  const buyMax = (state: GameState, sign: Sign) => apply(state, { type: 'buySign', sign, max: true, at: 0 });
+
+  it('buys as many levels as honey covers, spending the sum of their costs and leaving less than the next', () => {
+    const bought = buyMax(withHoney(300), 'Leo');
+    expect(bought.zodiac).toEqual({ Leo: 3 });
+    expect(toNumber(bought.honey)).toBe(42);
+    expect(bought.honey.lt(signCost(bought, 'Leo')!)).toBe(true);
+  });
+
+  it('buys the last level at exactly its cost', () => {
+    const bought = buyMax(withHoney(258), 'Leo');
+    expect(bought.zodiac).toEqual({ Leo: 3 });
+    expect(toNumber(bought.honey)).toBe(0);
+  });
+
+  it('spends the same as that many single buys', () => {
+    const one = (s: GameState) => apply(s, { type: 'buySign', sign: 'Cancer', max: false, at: 0 });
+    const start = withHoney(5000, { ...initialState(), zodiac: { Cancer: 2 } });
+    const max = buyMax(start, 'Cancer');
+    let single = start;
+    for (let i = 0; i < (max.zodiac.Cancer ?? 0) - 2; i++) single = one(single);
+    expect(max.zodiac).toEqual(single.zodiac);
+    expect(max.honey.eq(single.honey)).toBe(true);
+  });
+
+  describe('is a no-op, returning the same state,', () => {
+    const cases: Record<string, [GameState, Sign]> = {
+      'outside tending': [startFlow(withHoney(1000), 0), 'Leo'],
+      'with an honesty report owed': [withHoney(1000, { ...initialState(), honesty: { ...NONE_AWAY, awaySeconds: 60 } }), 'Leo'],
+      'on a sealed sign': [withHoney(1e9), 'Gemini'],
+      'on an open sign with no cost': [withHoney(1e9, { ...initialState(), unsealed: ['Mars'] }), 'Aries'],
+      'when unaffordable': [withHoney(49), 'Leo'],
+    };
+    for (const [name, [state, sign]] of Object.entries(cases)) {
+      it(name, () => {
+        expect(buyMax(state, sign)).toBe(state);
+      });
+    }
+  });
+});
+
+describe('readyToTend with signs', () => {
+  const withHoney = (n: number, state: GameState = initialState()): GameState => ({ ...state, honey: D(n) });
+
+  it('adds each affordable open sign once, however many levels honey covers', () => {
+    expect(readyToTend(withHoney(49))).toBe(2);
+    expect(readyToTend(withHoney(50))).toBe(3);
+    expect(readyToTend(withHoney(1e6))).toBe(4);
+  });
+
+  it('counts a sign only once it is open', () => {
+    const mercury = { ...initialState(), unsealed: ['Mercury' as const] };
+    expect(readyToTend(withHoney(1e6, mercury)) - readyToTend(withHoney(0, mercury))).toBe(4);
   });
 });

@@ -18,7 +18,7 @@ const ui = (state: GameState) => {
   const rows = findAll(tree, (n) => n.props['aria-label'] === 'Zodiac');
   const signs = findAll(rows, (n) => n.type === 'button');
   const sign = (name: string) => signs.find((b) => b.props['data-sign'] === name)!;
-  const click = (name: string) => (sign(name).props.onClick as (e: { shiftKey: boolean }) => void)({ shiftKey: false });
+  const click = (name: string, shiftKey = false) => (sign(name).props.onClick as (e: { shiftKey: boolean }) => void)({ shiftKey });
   return { sent, rows, signs, sign, click };
 };
 
@@ -73,6 +73,19 @@ describe('the zodiac row', () => {
     const u = ui(holding(50));
     u.click('Leo');
     expect(u.sent).toEqual([{ type: 'buySign', sign: 'Leo', max: false, at: 1234 }]);
+  });
+
+  it('buys as many levels as honey covers on a shift-click, sending buySign with max stamped with the time', () => {
+    const u = ui(holding(300));
+    u.click('Leo', true);
+    expect(u.sent).toEqual([{ type: 'buySign', sign: 'Leo', max: true, at: 1234 }]);
+  });
+
+  it('sends nothing for a shift-click on a sealed or unaffordable sign', () => {
+    const u = ui(holding(60));
+    u.click('Scorpio', true);
+    u.click('Cancer', true);
+    expect(u.sent).toEqual([]);
   });
 
   it('sends nothing for a click on a sealed or unaffordable sign', () => {

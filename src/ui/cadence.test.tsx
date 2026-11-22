@@ -162,11 +162,18 @@ describe('App', () => {
       return { sent, tree, html, buttons };
     };
 
+    it('counts each affordable sign in Ready to tend, once', () => {
+      expect(ui({ ...flowing(), honey: D(49) }).html).toContain('Ready to tend · 1');
+      expect(ui({ ...flowing(), honey: D(50) }).html).toContain('Ready to tend · 2');
+      expect(ui({ ...flowing(), honey: D(1e6) }).html).toContain('Ready to tend · 3');
+    });
+
     it('shows only the hive, honey, Ready to tend, the timer, Pause and End', () => {
       const v = ui(flowing());
       expect(v.buttons).toEqual(['Pause', 'End']);
       expect(v.html).toContain('Honey · 377');
-      expect(v.html).toContain('Ready to tend · 1');
+      // ☽ unplaced, and 377 honey affords ♌ and ♋.
+      expect(v.html).toContain('Ready to tend · 3');
       expect(v.html).toContain('21:04');
       expect(v.html).toContain('class="hive-map"');
       expect(v.html).not.toContain(goal(flowing()));
