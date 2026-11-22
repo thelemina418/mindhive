@@ -26,6 +26,10 @@ _Avoid_: Class, color, faction
 One of the 22 connections between planets on the Tree of Life. A path becomes active when a connected chain on the hive links its two planets. Each path is named by its Hebrew letter and tarot trump.
 _Avoid_: Chord, synergy, combo, link
 
+**Path names**:
+Each path is named by its Hebrew letter, following the Golden Dawn attributions. Nigredo: Samekh ☉–☽ (Temperance), Ayin ☉–☿ (Devil), Nun ☉–♀ (Death), Resh ☿–☽ (Sun), Tzaddi ♀–☽ (Star), Peh ☿–♀ (Tower). Albedo: Teth ♃–♂ (Strength), Lamed ♂–☉ (Justice), Yod ♃–☉ (Hermit), Kaph ♃–♀ (Wheel of Fortune), Mem ♂–☿ (Hanged Man).
+_Avoid_: Numbering paths, naming them by their trump alone
+
 **Glyph**:
 A planetary piece placed in a cell. It has a planet, a principle and an element affinity, and is placed from that planet's allowance.
 _Avoid_: Module, unit, tower, piece
