@@ -21,3 +21,20 @@ The second arc, built by spec 06 (`docs/spec/06-albedo.md`, issue #60). Every im
 - Among equal routes, adjacent steps are tried before jumps, each in E, NE, NW, W, SW, SE order.
 - Thoth is otherwise Hermes: Mercury passes qi without loss.
 - Inspector line: `Conducts across one empty cell in a straight line`.
+
+## Swarm and royal jelly
+
+- **Availability** (`canSwarm`): ☿ and ♀ unsealed, in tending, with no honesty report owed. The `Swarm · N jelly` button stands beside the Goal only while it holds; the confirmation lists *Resets* and *Keeps* and the jelly to be gained, and only its `Swarm` dispatches `swarm { at }`.
+- **Resets and Keeps** are one engine table, `SWARM` (`src/engine/swarm.ts`). Each line is a label in the words of `progression-map.md` and the part of the state it names; the confirmation renders the labels and the swarm tests check the action against the selectors.
+  - Resets: Honey, Tide, Placement, Conquests, except sanctums, Zodiac purchases, Sigil allowance.
+  - Keeps: Planet levels, Attunements, Lifetime flow time, Unsealed planets, Royal jelly. The Queen row adds its purchases here.
+  - Also cleared, not listed: hive honey, absorbed qi, the target and the shown report. Also kept, not listed: habits' intentions, the history (the swarm is appended), the Grimoire, a banked breather and the last habit.
+- **The banked breather is kept.** It was banked by real flow time, and the lists name neither way; resetting it would take away something a real session earned.
+- **The next seed** is `nextSeed(seed, swarms)`: mulberry32 seeded by `seed XOR (swarms × 0x9e3779b9)`, its first draw as a 32-bit integer. The new hive is `generateHive(nextSeed, swarms, unsealed)`, so a run is reproducible from its first seed, and resistance scales by `swarmFactor^swarms` as before.
+- **Royal jelly** = `floor((conquests + 5 × sanctums) × (1 + log10(hive honey) / 10))`; the weights and divisor are `TUNING.jelly`. `log10` of hive honey below 1 counts as 0. A hair (10⁻⁹) is added before rounding down, so a whole product the float arithmetic misses by an ulp still counts.
+  - *Conquests* is `hive.conquered.length` (the starting kit's cells will be left out when the Queen row adds them).
+  - *Sanctums* are the conquered cells that are a sanctum's cell. **`hive.sanctums`** records, for each planet the generator placed, its cell, whether or not the planet was already unsealed. So an already-unsealed planet's cell, an ordinary qliphah at its ring's resistance, still counts as a sanctum, and a sanctum conquered this hive still counts once it is open.
+  - *Hive honey* is **`hiveHoney`** on state: honey made since the hive was founded, in visible flow, breathers (released Tide included) and hidden flow once answered Working. Spending never lowers it; a swarm resets it. Every honey-making site goes through one `earn` helper.
+- **The history** gains a `swarm` entry: `{ kind: 'swarm', at, jelly, swarms }`. The Almanac lists it as `Swarm · — · +N jelly`; it credits no time to any habit.
+- **Disclosure** gains `swarm` (once ☿ and ♀ are unsealed) and `jelly` (the `Royal jelly · N` readout beside honey, from the first swarm on). A fresh state still discloses seven things. The Queen row's `queen` is its own ticket's.
+- **Grimoire**: `Swarm` appears once ☿ and ♀ are unsealed, `Royal jelly` at the first swarm.

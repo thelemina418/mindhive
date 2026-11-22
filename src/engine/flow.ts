@@ -7,7 +7,7 @@ import { add, div, sub, toNumber, ZERO, type Num } from './num';
 import type { Planet } from './hive';
 import { TUNING } from './catalogue';
 import { absorb, unabsorbed } from './conquest';
-import { habitById, session, type Away, type GameState, type SessionConquest, type SessionReport } from './state';
+import { earn, habitById, session, type Away, type GameState, type SessionConquest, type SessionReport } from './state';
 
 /** Whether `minutes` is a flow length the player may choose: whole minutes within the tuned bounds (10 to 180). */
 export const isFlowLength = (minutes: number): boolean =>
@@ -132,7 +132,7 @@ export function answerHonesty(state: GameState, working: boolean): GameState {
   if (!owed) return state;
   const answered: GameState = working
     ? credit(
-        absorb({ ...state, honey: add(state.honey, owed.held), tide: add(state.tide, owed.tide), honesty: null }, owed.diverted),
+        absorb({ ...earn(state, owed.held), tide: add(state.tide, owed.tide), honesty: null }, owed.diverted),
         owed.awaySeconds,
         owed.planets,
       )

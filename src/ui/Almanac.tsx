@@ -87,9 +87,9 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
             {a.history.map((r) => (
               <tr key={r.at}>
                 <td>{r.day}</td>
-                <td>{r.habit ?? 'Breather'}</td>
+                <td>{r.habit ?? (r.jelly ? 'Swarm' : 'Breather')}</td>
                 <td>{r.habit === null ? '—' : `${minutes(r.credited)} min`}</td>
-                <td>{`+${fmt(r.honey)} honey`}</td>
+                <td>{r.jelly ? `+${fmt(r.jelly)} jelly` : `+${fmt(r.honey)} honey`}</td>
               </tr>
             ))}
           </tbody>
