@@ -26,7 +26,7 @@ export { arcOf, arcRules, type ArcRules } from './arc';
 export { goal, GOALS } from './goal';
 export { canSwarm, jellyGain, SWARM, type SwarmItem } from './swarm';
 export { disclosure, type Disclosed } from './disclosure';
-export { absorbedShare } from './conquest';
+export { absorbedShare, nextAutoTarget } from './conquest';
 export { almanac, type Almanac, type AlmanacHabit, type AlmanacRow, type LocalDay } from './almanac';
 export { CONCEPTS, grimoireEntries, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry } from './grimoire';
 export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';

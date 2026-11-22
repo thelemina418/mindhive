@@ -2,10 +2,12 @@
  * Conquest (04-conquest.md, Targeting and diversion): the target absorbing
  * diverted qi, and the cell it leaves behind once its resistance is met. Pure.
  */
-import { add, div, gt, gte, min, mul, sub, toNumber, ZERO, type Num } from './num';
-import { keyOf, type Allowance, type CellKey, type Hex, type Planet, type SigilKind } from './hive';
+import { add, div, gt, gte, lt, min, mul, sub, toNumber, ZERO, type Num } from './num';
+import { cellsWithin, keyOf, type Allowance, type CellKey, type Hex, type Hive, type Planet, type SigilKind } from './hive';
 import { TUNING } from './catalogue';
+import { arcOf, arcRules } from './arc';
 import { hiveRates } from './routing';
+import { isTargetable } from './target';
 import type { GameState, Mode } from './state';
 
 /**
@@ -62,7 +64,7 @@ export function conquer(state: GameState): GameState {
   const { hive } = state;
   const cell = hive.cells[at.key];
   const sanctum = cell?.kind === 'sealed' ? cell.sanctum : null;
-  return {
+  const conquered: GameState = {
     ...state,
     absorbed,
     unsealed: sanctum && !state.unsealed.includes(sanctum) ? [...state.unsealed, sanctum] : state.unsealed,
@@ -74,6 +76,39 @@ export function conquer(state: GameState): GameState {
       allowance: sanctum ? withSanctumSigils(hive.allowance, sanctum) : hive.allowance,
     },
   };
+  if (!arcRules(arcOf(state)).automatedTargeting) return conquered;
+  const next = nextAutoTarget(conquered);
+  return next ? { ...conquered, hive: { ...conquered.hive, target: next } } : conquered;
+}
+
+/**
+ * The qliphah the hive would target itself (06-albedo.md, Automated
+ * targeting): of the qliphoth it may target, those that some bordering glyph
+ * would divert qi into in flow (so a locked one needs its own tint), the one
+ * with the least resistance left; ties go by `cellsWithin` order. Null when
+ * none qualifies. The engine applies it after a conquest in an arc with
+ * automated targeting; the pace players read the same rule.
+ */
+export function nextAutoTarget(state: Pick<GameState, 'hive' | 'zodiac' | 'absorbed'>): Hex | null {
+  const { hive } = state;
+  let best: { cell: Hex; left: Num } | null = null;
+  for (const cell of cellsWithin(hive.maxRadius)) {
+    if (!isTargetable(hive, cell)) continue;
+    const at = hive.cells[keyOf(cell)];
+    if (at?.kind !== 'sealed') continue;
+    const left = sub(at.resistance, state.absorbed[keyOf(cell)] ?? ZERO);
+    // Strictly less replaces, so a tie keeps the earlier cell.
+    if (best && !lt(left, best.left)) continue;
+    if (!divertsInto(hive, state.zodiac, cell)) continue;
+    best = { cell, left };
+  }
+  return best && best.cell;
+}
+
+/** Whether some glyph would divert qi into `cell` in flow, were it the target. */
+function divertsInto(hive: Hive, zodiac: GameState['zodiac'], cell: Hex): boolean {
+  const diverted = hiveRates({ hive: { ...hive, target: cell }, zodiac }, 'flow').diversion[keyOf(cell)];
+  return !!diverted && gt(diverted, 0);
 }
 
 /** The sigil allowance each sanctum grants when conquered (04-conquest.md, Sanctums). */

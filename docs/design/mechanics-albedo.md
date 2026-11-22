@@ -68,3 +68,14 @@ The second arc, built by spec 06 (`docs/spec/06-albedo.md`, issue #60). Every im
 - **The history** gains a `swarm` entry: `{ kind: 'swarm', at, jelly, swarms }`. The Almanac lists it as `Swarm · — · +N jelly`; it credits no time to any habit.
 - **Disclosure** gains `swarm` (once ☿ and ♀ are unsealed) and `jelly` (the `Royal jelly · N` readout beside honey, from the first swarm on). A fresh state still discloses seven things. The Queen row's `queen` is its own ticket's.
 - **Grimoire**: `Swarm` appears once ☿ and ♀ are unsealed, `Royal jelly` at the first swarm.
+
+## Automated targeting
+
+- **When**: a conquest completes in an arc whose `arcRules(arc).automatedTargeting` is true (Albedo). It is applied inside `conquer`, so it covers every conquest: during `advance` in visible flow and breathers, and when an honesty report is answered Working. Nigredo still clears the target.
+- **The rule** is one pure query, `nextAutoTarget(state)` (`src/engine/conquest.ts`): of the qliphoth the hive may target (`isTargetable`), those some bordering glyph would divert qi into, the one with the least resistance left (resistance − absorbed). Ties go by `cellsWithin` order (ring, then q, then r). With none, the target stays empty.
+- **"Would divert into"** is read from the router: the cell's flow diversion, were it the target, is above zero. So element locks are honoured through the tint qi leaves each bordering glyph with, a stranded glyph or one fully drained counts for nothing, and a qliphah beside no glyph is skipped. Flow, not a breather, is the mode asked; the two divert into the same cells.
+- **The pick continues the step**: `advance` runs the rest of a step after a conquest with the new layout, so the picked qliphah starts absorbing at once, and a step long enough can conquer it too.
+- **Overrides**: `target` and `clearTarget` work in tending as before. The hive picks only after a conquest, so a target the player chose stays until it is conquered.
+- **Hidden flow** never conquers mid-gap (held diversion is capped at the target's remaining resistance), so the pick happens only when the report is answered Working and conquers; Not working drops the diversion and leaves the old target.
+- **The spec's `nextAutoTarget(hive, state)`** is `nextAutoTarget(state)`: it reads `hive`, `zodiac` and `absorbed` from the one argument, as `hiveRates` does.
+

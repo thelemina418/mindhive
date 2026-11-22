@@ -47,7 +47,7 @@ The share of the qi leaving a glyph that the qliphoth beside it take: 5% for eac
 _Avoid_: Leak, loss, damage, tax
 
 **Target**:
-The one qliphah, bordering the hive, that the player has chosen to conquer. Every glyph bordering it diverts qi into it during flow and breathers. It is chosen and cleared only in tending, and not while an honesty report is owed.
+The one qliphah, bordering the hive, that the hive is set to conquer. Every glyph bordering it diverts qi into it during flow and breathers. The player chooses or clears it only in tending, and not while an honesty report is owed. In Albedo the hive also chooses one itself when a conquest completes: the bordering qliphah with the least resistance left that some glyph would divert into. A target the player chooses stays until it is conquered.
 _Avoid_: Focus, aim, selection, enemy
 
 **Element-locked**:
