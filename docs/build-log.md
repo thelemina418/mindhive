@@ -1346,25 +1346,25 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 - **Which items act on the second hive.** The first jelly arrives at the first swarm and is spent in the same tending, after the second hive is founded, so only the multiplier and Conduit can act on it. `worthwhileSwarm` judges the second hive, so the multiplier is the cheap item.
 - **`worthwhileSwarm` reads each tending's flow honey/s as the tending leaves the layout**; the tending that swarms counts toward the second hive.
 
-**Tuning** (`TUNING.queen`, 60h runs, five seeds): with the first-pass numbers (starting honey 3, multiplier 5 ×1.5, Conduit 8 ×2, kit 4 ×1.8), cheapest first spent the 28–30 jelly across all four items, the multiplier reached 1–3, and the second hive peaked at 55–250 honey/s against the first hive's 267–358: no seed worthwhile. A scan of multiplier base 1–2 / growth 1.25–1.35, with the other bases raised, passed seeds 1, 5 and 42 every time and failed seeds 4 and 7 every time. Chosen: **starting honey 5 ×1.6, multiplier 2 ×1.3, Conduit 8 ×2 (cap 3), kit 5 ×1.8 (cap 5)**. The first swarm buys multiplier 6 (×2.5), starting honey 2, kit 2 and Conduit 1.
+**Tuning** (`TUNING.queen`, 60h runs, five seeds; the table below is measured after merging #66): with the first-pass numbers (starting honey 3, multiplier 5 ×1.5, Conduit 8 ×2, kit 4 ×1.8), cheapest first spent the 28–30 jelly across all four items, the multiplier reached 1–3, and the second hive peaked at 55–250 honey/s against the first hive's 267–358: no seed worthwhile. A scan of multiplier base 1–2 / growth 1.25–1.35, with the other bases raised, passed seeds 1, 5 and 42 every time and failed seeds 4 and 7 every time. Chosen: **starting honey 5 ×1.6, multiplier 2 ×1.3, Conduit 8 ×2 (cap 3), kit 5 ×1.8 (cap 5)**. The first swarm buys multiplier 6 (×2.5), starting honey 2, kit 2 and Conduit 1 (multiplier 7 on seed 1 by its second swarm, 8 on seed 7).
 
 | Player | Seed | Peak honey/s, hive 1 | Hive 2 peak, before → after | Hive 2 reaches hive 1's peak | Worthwhile |
 |---|---|---|---|---|---|
-| plain | 1 | 358 | 153 → 458 | 3.3h (limit 5.4h) | yes |
+| plain | 1 | 358 | 186 → 550 | 2.5h (limit 5.4h) | yes |
 | plain | 4 | 349 | 44 → 101 | never | no |
 | plain | 5 | 267 | 186 → 503 | 2.5h (limit 5.0h) | yes |
 | plain | 7 | 4 750 | 206 → 661 | never | no |
-| plain | 42 | 349 | 186 → 489 | 3.3h (limit 5.0h) | yes |
-| searching | all | 14 100–185 000 | 46 → 144 | never | no |
+| plain | 42 | 349 | 191 → 489 | 3.3h (limit 5.0h) | yes |
+| searching | all | 14 100–185 000 | 46 → 142–144 | never | no |
 
 - **Seed 4**: the stall rule swarms the second hive at 12.5h, 2.5h after the first swarm, once two ring-1 cells are conquered and a cycle passes without a third; no Queen number moves conquest pace in that hive (only Conduit touches qi). That's #73's table and the stall rule.
 - **Seed 7** (and every searching run): the first hive runs to 16.7–17.5h and peaks at 4 750–185 000 honey/s, built on zodiac levels a hive of 2.5–4h cannot rebuild. The first swarm is late against its 8–10h target, so judging the second hive against that peak is out of the Queen row's reach.
 
-**Pace report** (60h), after:
+**Pace report** (60h), after (♂ and ♃ are unsealed on no run, before or after):
 
 | Player | Seed | First swarm | ♂ | Swarm hours | Jelly per swarm |
 |---|---|---|---|---|---|
-| plain | 1 | 10.8h | — | 10.8 15.0 17.5 20.0 22.5 27.5 30.8 35.0 40.0 46.7 54.2 | 30 9 3 3 3 6 3 3 3 3 1 |
+| plain | 1 | 10.8h | — | 10.8 15.0 19.2 21.7 24.2 29.2 32.5 36.7 41.7 48.3 55.8 | 30 10 8 3 3 6 3 3 3 3 1 |
 | plain | 4 | 10.0h | — | 10.0 12.5 15.0 17.5 20.0 25.0 28.3 32.5 37.5 44.2 52.5 | 28 3 3 3 3 6 3 3 3 3 3 |
 | plain | 5 | 10.0h | — | 10.0 15.0 17.5 20.0 22.5 27.5 30.8 35.0 40.0 46.7 54.2 | 28 11 3 3 3 6 3 3 3 3 1 |
 | plain | 7 | 16.7h | — | 16.7 20.8 23.3 25.8 28.3 32.5 35.8 40.8 45.8 52.5 60.0 | 47 10 4 3 3 5 3 5 3 3 1 |
@@ -1373,7 +1373,7 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 | searching | 4, 7 | 16.7h | — | 16.7 19.2 20.8 22.5 24.2 26.7 29.2 31.7 35.0 38.3 42.5 47.5 54.2 | 50/48 4 1 1 1 1 1 1 1 1 1 1 1 |
 
 - **First swarm unchanged** on every seed for both players (the Queen row acts only after it), so no pinned hour moved: the First swarm, First conquest, ☿, ♀ and zodiac crossover pins stand.
-- **Swarm intervals**: the plain player's `swarmInterval` flags go from 3–4 per run to 4–6, the searching player's from 4 to 9. Later hives swarm a little sooner, 2.5–5h apart (before 2.5–6h): the starting kit opens ring-1 cells that are then no conquest to make, so a hive reaches its ring-2 stall sooner, and the searching player's later hives pay 1 jelly each. ♂ is still never unsealed.
+- **Swarm intervals**: the plain player's `swarmInterval` flags go from 3–4 per run to 3–6, the searching player's from 4 to 9. Later hives swarm a little sooner, 2.5–5h apart (before 2.5–6h): the starting kit opens ring-1 cells that are then no conquest to make, so a hive reaches its ring-2 stall sooner, and the searching player's later hives pay 1 jelly each. ♂ is still never unsealed.
 
 **For later tickets**:
 - `#73` (table derivation): derive ring 3 and the sanctum multiples with these Queen numbers in place; later hives open with up to five ring-1 cells (the kit) and a multiplier of ×2.5 or more, and are stalled by ring 2 (18 000 × 1.5^swarms) within 2.5–5h. Seed 4's worthwhile flag comes from its second hive stalling after two ring-1 cells; seed 7's from its first swarm at 16.7h. If rings 1–2 are re-derived under the Queen row's effects (the spec allows it), re-check `worthwhileSwarm`. Queen bases and growth are first-pass; retune them only alongside the table, and keep the multiplier the item the first jelly mostly buys, since it is one of only two that act on the second hive.
