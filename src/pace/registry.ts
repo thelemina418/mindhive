@@ -91,11 +91,12 @@ const zodiacMilestones: Milestone[] = [
 ];
 
 /**
- * Chunk 06: Albedo (06-albedo.md). ♂ unsealed falls within the arc (15–60h).
+ * Chunk 06: Albedo (06-albedo.md). ♂ and ♃ unsealed fall within the arc (15–60h).
  * The players reach it only once they swarm (#63).
  */
 const albedoMilestones: Milestone[] = [
   { id: 'unseal-mars', label: '♂ unsealed', target: '15–60h', reached: (s) => s.unsealed.includes('Mars') },
+  { id: 'unseal-jupiter', label: '♃ unsealed', target: '15–60h', reached: (s) => s.unsealed.includes('Jupiter') },
 ];
 
 export const MILESTONES: readonly Milestone[] = [
