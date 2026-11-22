@@ -580,6 +580,18 @@ describe('save store', () => {
       expect(loaded).toEqual(owingReport);
       expect(loaded.zodiac).toEqual({});
     });
+
+    it('holding honey enough for ♌ Leo, loads with the Zodiac appeared in the Grimoire', () => {
+      const before: GameState = { ...played, grimoire: { appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum'], seen: ['Heart'] } };
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v13(before) })).load()!;
+      expect(loaded.grimoire).toEqual({ appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Zodiac'], seen: ['Heart'] });
+    });
+
+    it('short of honey for any sign, loads without the Zodiac', () => {
+      const poor: GameState = { ...initialState(), honey: D(10) };
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v13(poor) })).load()!;
+      expect(loaded.grimoire.appeared).not.toContain('Zodiac');
+    });
   });
 
   it('round-trips sign levels exactly', () => {
