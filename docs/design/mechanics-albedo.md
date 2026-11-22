@@ -57,17 +57,36 @@ The second arc, built by spec 06 (`docs/spec/06-albedo.md`, issue #60). Every im
 - **Availability** (`canSwarm`): ☿ and ♀ unsealed, in tending, with no honesty report owed. The `Swarm · N jelly` button stands beside the Goal only while it holds; the confirmation lists *Resets* and *Keeps* and the jelly to be gained, and only its `Swarm` dispatches `swarm { at }`.
 - **Resets and Keeps** are one engine table, `SWARM` (`src/engine/swarm.ts`). Each line is a label in the words of `progression-map.md` and the part of the state it names; the confirmation renders the labels and the swarm tests check the action against the selectors.
   - Resets: Honey, Tide, Placement, Conquests, except sanctums, Zodiac purchases, Sigil allowance.
-  - Keeps: Planet levels, Attunements, Lifetime flow time, Unsealed planets, Royal jelly. The Queen row adds its purchases here.
+  - Keeps: Planet levels, Attunements, Lifetime flow time, Unsealed planets, Royal jelly, Queen row purchases.
   - Also cleared, not listed: hive honey, absorbed qi, the target and the shown report. Also kept, not listed: habits' intentions, the history (the swarm is appended), the Grimoire, a banked breather and the last habit.
 - **The banked breather is kept.** It was banked by real flow time, and the lists name neither way; resetting it would take away something a real session earned.
 - **The next seed** is `nextSeed(seed, swarms)`: mulberry32 seeded by `seed XOR (swarms × 0x9e3779b9)`, its first draw as a 32-bit integer. The new hive is `generateHive(nextSeed, swarms, unsealed)`, so a run is reproducible from its first seed, and resistance scales by `swarmFactor^swarms` as before.
 - **Royal jelly** = `floor((conquests + 5 × sanctums) × (1 + log10(hive honey) / 10))`; the weights and divisor are `TUNING.jelly`. `log10` of hive honey below 1 counts as 0. A hair (10⁻⁹) is added before rounding down, so a whole product the float arithmetic misses by an ulp still counts.
-  - *Conquests* is `hive.conquered.length` (the starting kit's cells will be left out when the Queen row adds them).
+  - *Conquests* is `hive.conquered.length`. The starting kit's cells are opened by the swarm but never entered in `hive.conquered`, so they count toward neither conquests nor jelly.
   - *Sanctums* are the conquered cells that are a sanctum's cell. **`hive.sanctums`** records, for each planet the generator placed, its cell, whether or not the planet was already unsealed. So an already-unsealed planet's cell, an ordinary qliphah at its ring's resistance, still counts as a sanctum, and a sanctum conquered this hive still counts once it is open.
   - *Hive honey* is **`hiveHoney`** on state: honey made since the hive was founded, in visible flow, breathers (released Tide included) and hidden flow once answered Working. Spending never lowers it; a swarm resets it. Every honey-making site goes through one `earn` helper.
 - **The history** gains a `swarm` entry: `{ kind: 'swarm', at, jelly, swarms }`. The Almanac lists it as `Swarm · — · +N jelly`; it credits no time to any habit.
-- **Disclosure** gains `swarm` (once ☿ and ♀ are unsealed) and `jelly` (the `Royal jelly · N` readout beside honey, from the first swarm on). A fresh state still discloses seven things. The Queen row's `queen` is its own ticket's.
+- **Disclosure** gains `swarm` (once ☿ and ♀ are unsealed) and `jelly` (the `Royal jelly · N` readout beside honey, from the first swarm on). A fresh state still discloses seven things. `queen` (the Queen row) joins from the first swarm on (#64).
 - **Grimoire**: `Swarm` appears once ☿ and ♀ are unsealed, `Royal jelly` at the first swarm.
+
+## The Queen row
+
+Four permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirroring `buySign`: tending only, no honesty owed, refused on an unaffordable or capped item, spends exactly the cost; `max` buys as many as jelly covers, paid one level at a time). Each level costs `base × growth^level` jelly (`TUNING.queen`). Queries: `queenCost` (null at the cap), `queenMaxBuy`, `queenEffect`.
+
+| Item | Effect at level L | Base | Growth | Cap | When it acts |
+|---|---|---|---|---|---|
+| Starting honey | the new hive opens with `100 × L²` honey | 5 | ×1.6 | none | at each swarm |
+| Honey multiplier | honey at the Heart ×`(1 + 0.25 × L)` | 2 | ×1.3 | none | at once (`hiveRates`) |
+| Conduit | +L permanent Conduit allowance | 8 | ×2 | 3 | at once, and set at each swarm |
+| Starting kit | L ring-1 cells open as conquered | 5 | ×1.8 | 5 | at each swarm |
+
+- **The multiplier** applies in `honeyOf`, only to qi arriving at the Heart, beside the triplicity bonus (ADR 0001); Tide and diversion are untouched. `hiveRates` is cached per hive, zodiac object and Queen object, so a purchase misses and an unchanged state hits.
+- **Conduit**: buying a level adds one to this hive's Conduit allowance at once; each swarm sets the new hive's Conduit allowance to L. The ☿ sanctum's own grant is per hive and is not repeated in a hive where ☿ is already unsealed.
+- **Starting kit cells** are the first L ring-1 cells in `DIRECTIONS` order, skipping the opening cell A (and any sanctum cell), opened empty by the swarm. They are not entered in `hive.conquered`, so they count toward neither conquests nor jelly. The Goal's `Conquer the shell beside the Heart` counts any open ring-1 cell but A, so a kit cell satisfies it.
+- **Cap 5, not 6** (improvised): ring 1 has six cells, but the opening cell A is always open, so five kit cells open the whole ring.
+- **UI**: `QueenRow` in tending once disclosed (`queen`, from `swarms ≥ 1`), after the zodiac row, gold and ground only. Readout `Starting kit · 2 · 17` (level, next cost rounded up); an item at its cap reads `Starting kit · 5`, drawn owned. Click buys one, shift-click max. The Inspector shows the readout and one effect line: `each new hive opens with 400 honey`, `honey at the Heart ×1.5`, `+1 Conduit in every hive`, `2 ring-1 cells open in each new hive`.
+- **Grimoire**: `Queen row` appears at the first swarm.
+- **Save**: still v15. The v14 migration adds `queen: {}`; the shape check holds Queen levels to known items, whole, non-negative and within caps.
 
 ## Automated targeting
 
@@ -107,8 +126,10 @@ The second arc, built by spec 06 (`docs/spec/06-albedo.md`, issue #60). Every im
   - **The jelly guard** is improvised: without it the stall rule swarms every hive just founded, whose first conquest takes more than a cycle, for 0 jelly, every cycle. A hive that has conquered nothing has not stalled; it has not started.
   - Tending moves receive `previous`, the state the last tending ended with, to read what the cycle did.
 - **An empty hive is laid out as the tutorial shows** by the plain player: one non-source on A, then the sources (Sol on B), then the rest. A hive a swarm founds has the planet levels' allowance but only A and B open; laying out non-sources first put Lunas on both and the hive made nothing.
+- **Both players buy Queen row levels** (`buyQueenCheapest`, #64) right after `swarm-on-stall` and before the sign buys: one level at a time of the item whose next level costs least, the row's order on a tie, until none is affordable.
 - **Milestone** `First swarm`, target 8–10h, at the first tending that swarms.
 - **Checks**:
   - `swarmInterval` (both players): each gap between consecutive swarms, after the first, outside 4–8h. Swarm hours come from the tendings' swarm counts.
+  - `worthwhileSwarm` (both players, #64): the first swarm is worthwhile when the second hive's honey/s (each tending's flow rate as the tending leaves the layout) reaches the first hive's peak within half the first hive's credited time. Flags otherwise; nothing before the first swarm.
   - **Flat stretches per hive**: each hive from its founding (0h or the swarm that founded it) to the swarm that ended it, the last hive to the end of the run. A milestone reached at a swarm counts toward the hive the swarm ends. The 0–10h cut is gone; `JUDGED_HOURS` now bounds only the allowance check.
 - `npm run pace` plays **60h** by default.

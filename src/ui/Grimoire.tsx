@@ -155,7 +155,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Swarm: {
     title: 'Swarm',
-    body: 'Once ☿ and ♀ are unsealed, the hive can swarm from tending. The hive is refounded with a new arrangement of qliphoth, each a little harder than the last. Honey, Tide, placement, conquests, sign levels and sigil allowance reset. Planet levels, attunements, flow time, unsealed planets and royal jelly are kept: an unsealed planet’s sanctum waits as an ordinary qliphah. A swarm pays royal jelly.',
+    body: 'Once ☿ and ♀ are unsealed, the hive can swarm from tending. The hive is refounded with a new arrangement of qliphoth, each a little harder than the last. Honey, Tide, placement, conquests, sign levels and sigil allowance reset. Planet levels, attunements, flow time, unsealed planets, royal jelly and the Queen row are kept: an unsealed planet’s sanctum waits as an ordinary qliphah. A swarm pays royal jelly.',
   },
   'Royal jelly': {
     title: 'Royal jelly',
