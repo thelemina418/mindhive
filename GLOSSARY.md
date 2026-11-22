@@ -161,6 +161,18 @@ _Avoid_: Act, chapter, layer, era
 The first tier of global upgrades: twelve always-visible signs, each strengthening its ruling planet.
 _Avoid_: Upgrade shop, skill tree, perks
 
+**Sign**:
+One of the twelve zodiac purchases (♈ to ♓), each with a level and a ruling planet. It is bought with honey, a level at a time.
+_Avoid_: Upgrade, perk, node
+
+**Ruler**:
+The planet a sign strengthens. A sign can be bought only once its ruler is unsealed.
+_Avoid_: Owner, parent
+
+**Triplicity**:
+The three signs of one element (Fire ♈♌♐, Earth ♉♍♑, Air ♊♎♒, Water ♋♏♓), whose levels add to that element's honey.
+_Avoid_: Group, set, family
+
 **Variety**:
 A distinct kind of glyph within a planet, unlocked at milestone planet levels.
 _Avoid_: Subtype, upgrade, variant, model

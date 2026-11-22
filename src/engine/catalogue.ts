@@ -4,6 +4,7 @@
  */
 import { add, D, mul, type Num } from './num';
 import type { Planet, Variety } from './hive';
+import type { Sign } from './state';
 
 /** Every tunable number of the hive, in one place (mechanics-nigredo.md). */
 export const TUNING = {
@@ -22,10 +23,23 @@ export const TUNING = {
   /** Luna's Salt: the share of passing qi fixed into Tide during flow. */
   salt: 0.3,
   /**
-   * The zodiac multiplier for each element: tinted qi becomes honey at ×(1 +
-   * this). Every one is 0 until the zodiac lands (spec 05).
+   * The honey multiplier for each element, until the triplicity bonus comes
+   * from sign levels (spec 05, #50): tinted qi becomes honey at ×(1 + this).
+   * Every one is 0.
    */
-  zodiac: { Fire: 0, Water: 0, Air: 0, Earth: 0 } as Readonly<Record<Element, number>>,
+  tintHoney: { Fire: 0, Water: 0, Air: 0, Earth: 0 } as Readonly<Record<Element, number>>,
+  /**
+   * The zodiac (spec 05). A sign's next level costs baseCost × costGrowth^level;
+   * a sign with no base cost cannot be bought yet. Each level multiplies the
+   * qi leaving its ruler's glyphs ×rulerMultiplier, and adds triplicityBonus
+   * to its element's honey.
+   */
+  zodiac: {
+    costGrowth: 1.6,
+    rulerMultiplier: 1.25,
+    triplicityBonus: 0.1,
+    baseCost: { Leo: 50, Cancer: 80, Gemini: 2000, Virgo: 3500, Taurus: 6000, Libra: 9000 } as Readonly<Partial<Record<Sign, number>>>,
+  },
   /**
    * Each path's base number, which its effect scales by strength
    * (mechanics-nigredo.md, Paths).

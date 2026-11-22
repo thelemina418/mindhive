@@ -73,7 +73,7 @@ export function breathe(state: GameState, b: Breather, seconds: number): GameSta
   const released = mul(b.tide, Math.min(1, elapsed / b.length));
   const releasing = sub(released, b.released);
   const samekh = 1 + (TUNING.paths.Samekh - 1) * strengthOf(state, 'Samekh');
-  const made = add(hive, mul(releasing, samekh * (1 + TUNING.zodiac.Water)));
+  const made = add(hive, mul(releasing, samekh * (1 + TUNING.tintHoney.Water)));
   return {
     ...state,
     honey: add(state.honey, made),

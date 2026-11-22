@@ -10,6 +10,7 @@ import { markSeen, openingGrimoire, reveal } from './grimoire';
 import { createHabit, reattune, setIntention } from './habits';
 import { answerHonesty, away, beginFlow, credit, endFlow, join, pauseFlow, remainingSeconds } from './flow';
 import { breathe, breatherHoney, endBreather, takeBreather } from './breather';
+import { buySign } from './zodiac';
 import { session, sessionPlanet, type Action, type GameState, type Mode } from './state';
 
 export * from './hive';
@@ -29,6 +30,7 @@ export { allowedPlanets, levelProgress, levelThreshold, planetAllowance, planetL
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
 export { bankedFor, isFlowLength, remainingSeconds } from './flow';
 export { breatherLength } from './breather';
+export { signCost, signOpen, SIGNS, type SignInfo } from './zodiac';
 
 /**
  * The flow screen's `Ready to tend · N`: what the next tending could do. For
@@ -70,6 +72,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     breather: null,
     intentions: {},
     grimoire: openingGrimoire(),
+    zodiac: {},
   });
 }
 
@@ -125,6 +128,9 @@ function applyAction(state: GameState, action: Action): GameState {
       return targetUnlocked(state) ? layout(state, (h) => setTarget(h, action.cell)) : state;
     case 'clearTarget':
       return targetUnlocked(state) ? layout(state, clearTarget) : state;
+    // One level at a time; max-buy comes with spec 05's max-buy ticket.
+    case 'buySign':
+      return action.max ? state : buySign(state, action.sign);
   }
 }
 
