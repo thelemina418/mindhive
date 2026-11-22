@@ -71,7 +71,7 @@ export function resistanceLeft(state: GameState, c: Hex): Num {
 /** Whether two cells are the same cell. */
 export const sameCell = (a: Hex, b: Hex): boolean => keyOf(a) === keyOf(b);
 
-/** The sanctums in the order Nigredo's Goal line names them (NIGREDO_GOALS): ☿'s, then ♀'s. */
+/** The sanctums in the order Nigredo's Goal line names them (GOALS.Nigredo): ☿'s, then ♀'s. */
 const GOAL_SANCTUMS: readonly Planet[] = ['Mercury', 'Venus'];
 
 /**

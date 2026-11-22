@@ -3,14 +3,14 @@
  * from a seed. Pure and deterministic: the only randomness is a small seeded
  * PRNG, so the same seed and swarm count always give the same hive.
  */
-import { TUNING, type Element } from './catalogue';
+import { arcOf, arcRules } from './arc';
+import { TUNING, type Element, type ResistanceTable } from './catalogue';
 import {
   cellsWithin,
   HEART,
   HIVE_RADIUS,
   keyOf,
   neighbours,
-  NIGREDO_RADIUS,
   OPENING_ALLOWANCE,
   OPENING_DIRECTION,
   ring,
@@ -50,7 +50,7 @@ function choose<T>(rand: () => number, xs: readonly T[], k: number): T[] {
 }
 
 /**
- * The sanctums that sit within Nigredo's radius, each in its fixed ring and
+ * The sanctums that sit within the first hive's radius, each in its fixed ring and
  * bordering a fixed number of cells of the ring inside it: ☿ on an edge cell
  * (two), so two glyphs can divert into it; ♀ on a corner (one).
  */
@@ -63,25 +63,26 @@ const SANCTUM_CELLS: readonly { planet: Planet; ring: number; inward: number }[]
 const inwardNeighbours = (c: Hex): number => neighbours(c).filter((n) => ring(n) === ring(c) - 1).length;
 
 /**
- * A qliphah's resistance on ring `r` after `swarms` swarms, from Nigredo's
+ * A qliphah's resistance on ring `r` after `swarms` swarms, from the arc's
  * table: its ring's ordinary value, times the sanctum's multiple if it holds
  * one, times swarmFactor per swarm.
  */
-const resistance = (r: number, sanctum: Planet | null, swarms: number): Num => {
-  const table = TUNING.resistance.Nigredo!;
+const resistance = (table: ResistanceTable, r: number, sanctum: Planet | null, swarms: number): Num => {
   const multiple = sanctum === null ? 1 : table.sanctums[sanctum]!;
   return mul(table.rings[r - 1]! * multiple, pow(TUNING.conquest.swarmFactor, swarms));
 };
 
-const sealedCell = (r: number, sanctum: Planet | null, lock: Element | null, swarms: number): CellState => ({
+const sealedCell = (table: ResistanceTable, r: number, sanctum: Planet | null, lock: Element | null, swarms: number): CellState => ({
   kind: 'sealed',
   sanctum,
-  resistance: resistance(r, sanctum, swarms),
+  resistance: resistance(table, r, sanctum, swarms),
   lock,
 });
 
 /**
- * The hive for `seed` after `swarmCount` swarms. The opening cells (the Heart,
+ * The hive for `seed` after `swarmCount` swarms, in the arc that swarm count
+ * puts the game in (`arcOf`): its radius, resistance table and lock elements.
+ * The opening cells (the Heart,
  * A and B behind it) are open and every other cell within the arc's radius is
  * sealed; beyond it, unmapped. ☿ and ♀ sanctums sit in ring 2, ☿ on an edge
  * cell and ♀ on a corner, never on or beside an opening cell and never beside
@@ -92,7 +93,7 @@ const sealedCell = (r: number, sanctum: Planet | null, lock: Element | null, swa
  */
 export function generateHive(seed: number, swarmCount: number, unsealed: readonly Planet[] = []): Hive {
   const rand = prng(seed);
-  const radius = NIGREDO_RADIUS;
+  const { radius, resistance: table, lockElements: elements } = arcRules(arcOf({ swarms: swarmCount }));
   const d = OPENING_DIRECTION;
   const opening = [HEART, d, { q: 2 * d.q, r: 2 * d.r }];
   const openKeys = new Set(opening.map(keyOf));
@@ -112,7 +113,6 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
   }
 
   const locks = new Map<CellKey, Element>();
-  const elements = TUNING.lockElements.Nigredo!;
   for (let r = TUNING.conquest.lockFromRing; r <= radius; r++) {
     const ordinary = cellsWithin(r).filter((c) => ring(c) === r && !openKeys.has(keyOf(c)) && !sanctums.has(keyOf(c)));
     const k = Math.round(ordinary.length * TUNING.conquest.lockShare);
@@ -129,7 +129,7 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
         : openKeys.has(k)
           ? { kind: 'open' }
           : n <= radius
-            ? sealedCell(n, sanctums.get(k) ?? null, locks.get(k) ?? null, swarmCount)
+            ? sealedCell(table, n, sanctums.get(k) ?? null, locks.get(k) ?? null, swarmCount)
             : { kind: 'unmapped' };
   }
   return { cells, contents: {}, maxRadius: radius, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} }, target: null, conquered: [] };
