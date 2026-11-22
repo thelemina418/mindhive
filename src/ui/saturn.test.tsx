@@ -3,20 +3,11 @@ import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import { App } from './App';
 import { inspect } from './Inspector';
-import { generateHive, hexOf, hiveRates, initialState, keyOf, neighbours, ring, type CellKey, type GameState, type Hex, type Planet } from '../engine/engine';
+import { hiveRates, keyOf, type GameState, type Hex } from '../engine/engine';
+import { besideSaturn } from '../engine/saturn.test-helper';
 
-/** A hive of a game with ♂ and ♃ unsealed, a path of open cells reaching its ♄ sanctum, edited onto public state. */
-function reachedSaturn(): { cell: Hex; state: GameState } {
-  const s = initialState();
-  const unsealed: Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter'];
-  const hive = generateHive(s.seed, 2, unsealed);
-  const cell = hexOf(hive.sanctums.Saturn!);
-  const three = neighbours(cell).find((n) => ring(n) === 3)!;
-  const two = neighbours(three).find((n) => ring(n) === 2)!;
-  const one = neighbours(two).find((n) => ring(n) === 1)!;
-  const opened: Record<CellKey, { kind: 'open' }> = Object.fromEntries([three, two, one].map((c) => [keyOf(c), { kind: 'open' } as const]));
-  return { cell, state: { ...s, swarms: 2, unsealed, hive: { ...hive, cells: { ...hive.cells, ...opened } } } };
-}
+/** The ♄ sanctum's cell, and a hive whose open cells reach it. */
+const reachedSaturn = (): { cell: Hex; state: GameState } => besideSaturn();
 
 const html = (s: GameState, inspected: Hex | null = null) =>
   render(<App state={signal(s)} dispatch={() => {}} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(inspected)} begin={signal(null)} />);
