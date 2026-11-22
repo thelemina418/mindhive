@@ -161,6 +161,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: 'Royal jelly',
     body: `Royal jelly is paid by each swarm and kept across all of them. It counts the cells the hive conquered, each sanctum as ${1 + TUNING.jelly.sanctum}, and grows gently with the honey the hive made: every tenfold of honey adds a tenth. It is rounded down. Honey held does not count, only honey made, so spending honey costs no jelly.`,
   },
+  'Queen row': {
+    title: 'Queen row',
+    body: `The Queen row spends royal jelly on what no swarm takes away. Starting honey opens each new hive with honey. The honey multiplier adds ${Math.round(TUNING.queen.multiplier.step * 100)}% to the honey made at the Heart for each level. Conduit adds a Conduit to every hive’s allowance. The starting kit opens cells beside the Heart as already conquered; they pay no jelly. Each level costs more than the last. Click buys one level; shift-click buys all the jelly covers.`,
+  },
   Mars: {
     title: '♂ Mars',
     body: 'Mars, the planet of force, waits in a sanctum on ring 3, on a cell that borders two cells of ring 2, so two glyphs can divert into it. Conquering it unseals ♂ for good: its first glyph and its allowance, attunement for habits, and the signs it rules, ♈ Aries and ♏ Scorpio. From then on, new hives may hold qliphoth locked to Fire.',

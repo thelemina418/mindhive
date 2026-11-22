@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, apply, GOALS, hexOf, hiveRates, initialState, jellyGain, reveal, ring, queenCost, queenMaxBuy, TUNING, type GameState, type QueenItem } from './engine';
+import { advance, apply, disclosure, GOALS, grimoireEntries, hexOf, hiveRates, initialState, jellyGain, reveal, ring, queenCost, queenMaxBuy, TUNING, type GameState, type QueenItem } from './engine';
 import { D, eq } from './num';
 import { startFlow } from './flow.test-helper';
 
@@ -143,5 +143,17 @@ describe('the Goal with a starting kit', () => {
     const shell = GOALS.Albedo.find((g) => g.text === 'Conquer the shell beside the Heart')!;
     expect(shell.done(swarmed({}))).toBe(false);
     expect(shell.done(swarmed({ kit: 1 }))).toBe(true);
+  });
+});
+
+describe('disclosure and the Grimoire', () => {
+  it('disclose the Queen row and reveal its entry at the first swarm, never before', () => {
+    const before = readyToSwarm({});
+    expect(disclosure(before)).not.toContain('queen');
+    expect(grimoireEntries(before).map((e) => e.concept)).not.toContain('Queen row');
+    const after = swarmed({});
+    expect(disclosure(after)).toContain('queen');
+    expect(grimoireEntries(after).map((e) => e.concept)).toContain('Queen row');
+    expect(disclosure(initialState())).toHaveLength(7);
   });
 });
