@@ -1,6 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt } from '../engine/num';
-import { absorbedShare, breatherLength, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, isSign, keyOf, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type Sign, type SigilKind, type Variety } from '../engine/engine';
+import { absorbedShare, breatherLength, canSwarm, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, isSign, jellyGain, keyOf, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type Sign, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector } from './Inspector';
@@ -9,6 +9,7 @@ import { PlanetPanel } from './PlanetPanel';
 import { ZodiacRow } from './ZodiacRow';
 import { ConquestBar } from './ConquestBar';
 import { BeginFlowDialog, openDraft, type BeginDraft } from './BeginFlowDialog';
+import { SwarmDialog } from './SwarmDialog';
 import { BreatherSummary, SessionSummary } from './SessionSummary';
 import { Grimoire } from './Grimoire';
 import { SaveControls, type SaveControlsProps } from './SaveControls';
@@ -39,6 +40,8 @@ export interface AppProps {
   view?: Signal<View>;
   /** The Grimoire entry opened: UI state, never saved. Optional, like `view`. */
   entry?: Signal<Concept | null>;
+  /** Whether the swarm confirmation is open: UI state, never saved. Optional, like `view`. */
+  swarming?: Signal<boolean>;
   /** Export and import of the save, shown in the Almanac. */
   saves?: SaveControlsProps;
   /** The local day of a wall-clock time, for the Almanac. Defaults to the browser's calendar day. */
@@ -63,7 +66,7 @@ export type Picked =
   | { readonly from: 'sigils'; readonly sigil: SigilKind }
   | { readonly from: 'cell'; readonly cell: Hex };
 
-export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, saves, localDay = localDayKey }: AppProps) {
+export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, saves, localDay = localDayKey }: AppProps) {
   const s = state.value;
   // What the game has disclosed so far (03-cadence.md, the first screen).
   const shows = new Set(disclosure(s));
@@ -200,10 +203,19 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const hideBegin = !shows.has('beginFlow');
   const dialog = tending && !hideBegin && begin.value;
   const answer = (working: boolean) => () => dispatch({ type: 'answerHonesty', working, at: now() });
+  // The Swarm button beside the Goal, and its confirmation, only while a swarm is possible.
+  const swarmable = shows.has('swarm') && canSwarm(s);
   return (
     <main class="hive" onPointerUp={endDrag} onPointerCancel={endDrag}>
       <p class="readout">Honey · {fmt(s.honey)}</p>
+      {shows.has('jelly') && <p class="readout">Royal jelly · {fmt(s.royalJelly)}</p>}
       {tending && shows.has('goal') && <p class="goal">{goal(s)}</p>}
+      {swarmable && (
+        <button type="button" class="swarm-button" onClick={() => swarming && (swarming.value = true)}>
+          {`Swarm · ${fmt(jellyGain(s))} jelly`}
+        </button>
+      )}
+      {swarmable && swarming?.value && <SwarmDialog state={s} open={swarming} dispatch={dispatch} now={now} />}
       {s.session.mode === 'flow' && <LevelBar state={s} />}
       {s.session.mode === 'flow' && shows.has('target') && <ConquestBar state={s} />}
       <HiveMap
