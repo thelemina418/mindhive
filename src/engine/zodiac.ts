@@ -41,8 +41,8 @@ export const SIGNS: readonly SignInfo[] = [
 export const elementBonus = (zodiac: SignLevels, element: Element): number =>
   1 + TUNING.zodiac.triplicityBonus * levelsOf(zodiac, (s) => s.element === element);
 
-/** The sum of the levels of the signs `which` picks. */
-const levelsOf = (zodiac: SignLevels, which: (s: SignInfo) => boolean): number =>
+/** The sum of the levels of the signs `which` picks, every sign by default. */
+export const levelsOf = (zodiac: SignLevels, which: (s: SignInfo) => boolean = () => true): number =>
   SIGNS.reduce((sum, s) => (which(s) ? sum + (zodiac[s.name] ?? 0) : sum), 0);
 
 /** Whether `x` names one of the twelve signs. */

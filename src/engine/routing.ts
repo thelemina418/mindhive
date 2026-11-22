@@ -105,11 +105,12 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
 
 /**
  * Walks a route from source to Heart, each glyph applying its principle once,
- * then its tint, then its ruler multiplier (`ruler`, from sign levels) if it is
- * the first glyph of its planet on this walk (ADR 0004), then losing its drain, then, beside a target that accepts
- * its tint, diverting its share of what is left. With Peh the diverted share
- * ignores a share `ignore` of the drain: of L qi/s leaving a glyph,
- * s·L·(1 − d·(1 − ignore)) is diverted and (1 − s)·L·(1 − d) flows on.
+ * then its tint, then its ruler multiplier (`ruler`, from sign levels) if it
+ * is the first glyph of its planet on this walk (ADR 0004), then losing its
+ * drain, then, beside a target that accepts its tint, diverting its share of
+ * what is left. With Peh the diverted share ignores a share `ignore` of the
+ * drain: of L qi/s leaving a glyph, s·L·(1 − d·(1 − ignore)) is diverted and
+ * (1 − s)·L·(1 − d) flows on.
  * `passing` is told, for each occupied cell, the qi/s entering it, the Tide/s
  * its glyph fixes, its drain and the qi/s it diverts.
  */

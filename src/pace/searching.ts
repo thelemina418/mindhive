@@ -3,7 +3,7 @@
  * targets do not arrive early. It searches single swaps and moves for the
  * layout that diverts most, but follows the Goal.
  */
-import type { Strategy } from './run';
+import type { Player } from './run';
 import {
   apply,
   canTarget,
@@ -18,7 +18,17 @@ import {
   type Hex,
 } from '../engine/engine';
 import { gt, type Num } from '../engine/num';
-import { buyCheapestAffordable, divertedInto, freeCells, goalSanctum, isSource, put, resistanceLeft, unplaced, type Piece } from './moves';
+import {
+  buyCheapestAffordable,
+  divertedInto,
+  freeCells,
+  isSource,
+  put,
+  resistanceLeft,
+  targetGoalSanctumFirst,
+  unplaced,
+  type Piece,
+} from './moves';
 
 /**
  * The cells strictly between `from` and the Heart on the shortest chain that
@@ -98,8 +108,9 @@ function bestLayoutFor(state: GameState, cell: Hex, at: number): GameState | nul
 /**
  * Targets through `apply`, following the Goal. Whenever some layout diverts
  * into the sanctum the Goal names, that sanctum is the target, replacing any
- * other, with the layout (as laid out, or after any single swap or move of a
- * placed glyph or sigil) that diverts most into it. Otherwise a target
+ * other (`targetGoalSanctumFirst`), with the layout (as laid out, or after
+ * any single swap or move of a placed glyph or sigil) that diverts most into
+ * it. Otherwise a target
  * already set is kept; with none, for each qliphah the player may target it
  * finds that best layout, and of the qliphoth on the nearest ring that some
  * layout diverts into it targets the one it would conquer soonest
@@ -113,14 +124,10 @@ function bestLayoutFor(state: GameState, cell: Hex, at: number): GameState | nul
  * player #53 tuned against took ring-2 cells soonest-first and left sanctums
  * until last, which no person following the Goal does (#55).
  */
-function targetGoalSanctumFirst(state: GameState, at: number): GameState {
-  const sanctum = goalSanctum(state);
-  const current = state.hive.target;
-  if (sanctum && canTarget(state, sanctum) && !(current && keyOf(current) === keyOf(sanctum))) {
-    const layout = bestLayoutFor(state, sanctum, at);
-    if (layout) return layout;
-  }
-  if (current) return state;
+function targetGoalFirstSoonestOnTheWay(state: GameState, at: number): GameState {
+  const goal = targetGoalSanctumFirst(state, (s, cell) => bestLayoutFor(s, cell, at));
+  if (goal) return goal;
+  if (state.hive.target) return state;
   const left = (c: Hex): Num => resistanceLeft(state, c);
   // Array.sort is stable, so cells equal on every key keep cellsWithin order.
   const options = cellsWithin(HIVE_RADIUS)
@@ -137,8 +144,8 @@ function targetGoalSanctumFirst(state: GameState, at: number): GameState {
 }
 
 /** The searching player's tending, in order: buy signs, place the allowance, then target. */
-export const SEARCHING: readonly Strategy[] = [
+export const SEARCHING: Player = [
   { id: 'buy-cheapest-affordable', tend: buyCheapestAffordable },
   { id: 'place-all-allowance', tend: placeAllAllowance },
-  { id: 'target-goal-sanctum-first', tend: targetGoalSanctumFirst },
+  { id: 'target-goal-sanctum-first', tend: targetGoalFirstSoonestOnTheWay },
 ];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { runPace, type Milestone, type Strategy } from './run';
+import { runPace, type Milestone, type TendingMove } from './run';
 import { gte, D } from '../engine/num';
 import { MILESTONES, PLAYERS } from './registry';
 
@@ -11,20 +11,20 @@ const untargeted = PLAYERS.plain.filter((s) => s.id === 'place-on-joined-cells')
 
 describe('runPace', () => {
   it('plays the hive of the seed given, the first seed by default, the same way each time', () => {
-    expect(runPace({ hours: 1, milestones: [], strategies: PLAYERS.plain }).state.seed).toBe(FIRST_SEED);
-    const a = runPace({ hours: 2, milestones: [], strategies: untargeted, seed: 42 });
+    expect(runPace({ hours: 1, milestones: [], player: PLAYERS.plain }).state.seed).toBe(FIRST_SEED);
+    const a = runPace({ hours: 2, milestones: [], player: untargeted, seed: 42 });
     expect(a.state.seed).toBe(42);
     expect(a.state.hive.cells).toEqual(generateHive(42, 0).cells);
-    expect(runPace({ hours: 2, milestones: [], strategies: untargeted, seed: 42 }).state).toEqual(a.state);
-    const b = runPace({ hours: 6, milestones: [], strategies: PLAYERS.plain, seed: 42 });
+    expect(runPace({ hours: 2, milestones: [], player: untargeted, seed: 42 }).state).toEqual(a.state);
+    const b = runPace({ hours: 6, milestones: [], player: PLAYERS.plain, seed: 42 });
     expect(b.state.hive.conquered.length).toBeGreaterThan(0);
-    expect(runPace({ hours: 6, milestones: [], strategies: PLAYERS.plain, seed: 42 }).state).toEqual(b.state);
+    expect(runPace({ hours: 6, milestones: [], player: PLAYERS.plain, seed: 42 }).state).toEqual(b.state);
   });
 
   it('tends once before the first session, then once per cycle, after a 50-minute flow session and a breather, which credits no time', () => {
     const seen: { credited: number; mode: string }[] = [];
-    const spy: Strategy = { id: 'spy', tend: (s) => (seen.push({ credited: s.credited, mode: s.session.mode }), s) };
-    runPace({ hours: 3, milestones: [], strategies: [spy] });
+    const spy: TendingMove = { id: 'spy', tend: (s) => (seen.push({ credited: s.credited, mode: s.session.mode }), s) };
+    runPace({ hours: 3, milestones: [], player: [spy] });
     expect(seen).toEqual([
       { credited: 0, mode: 'tending' },
       { credited: 3000, mode: 'tending' },
@@ -36,7 +36,7 @@ describe('runPace', () => {
 
   it('records a registered milestone once, at the credited hours it was first reached', () => {
     const honey: Milestone = { id: 'h', label: '6000 honey', target: '—', reached: (s) => gte(s.honey, D(6000)) };
-    const report = runPace({ hours: 4, milestones: [honey], strategies: untargeted });
+    const report = runPace({ hours: 4, milestones: [honey], player: untargeted });
     // Tending before the first session lays out Sol on B and Luna on A. The
     // first cycle makes 3024 in flow, then 1728 + 2430 in its breather, so
     // 6000 is first seen at the end of it, with 50 minutes of flow credited.
@@ -44,7 +44,7 @@ describe('runPace', () => {
   });
 
   it('grows honey and Tide at the opening layout’s computed rates once the allowance is placed', () => {
-    const report = runPace({ hours: 3, milestones: [], strategies: untargeted });
+    const report = runPace({ hours: 3, milestones: [], player: untargeted });
     // Sol on B, Luna on A (02-hive.md, rebased for drain in spec 04): 1.008
     // honey/s and 0.54 Tide/s in flow (50 min: 3024 honey, 1620 Tide); 1.44
     // honey/s at ×2 in a breather (10 min: 1728 honey), and the breather
@@ -58,25 +58,25 @@ describe('runPace', () => {
 
   it('lists registered milestones the run never reached, with their targets', () => {
     const never: Milestone = { id: 'n', label: 'First swarm', target: '8–10h', reached: () => false };
-    const report = runPace({ hours: 2, milestones: [never], strategies: [] });
+    const report = runPace({ hours: 2, milestones: [never], player: [] });
     expect(report.unreached).toEqual([{ id: 'n', label: 'First swarm', target: '8–10h' }]);
     expect(report.reached).toEqual([]);
   });
 
   it('flags the stretch with no new milestone up to the end of the span', () => {
-    const report = runPace({ hours: 5, milestones: [], strategies: [] });
+    const report = runPace({ hours: 5, milestones: [], player: [] });
     expect(report.endHours).toBe(5);
     expect(report.gaps).toEqual([{ from: { label: 'start', hours: 0 }, to: { label: 'end of run', hours: 5 } }]);
   });
 
   it('works ☉ and ☽ habits in turn, starting with ☉', () => {
-    const report = runPace({ hours: 3, milestones: [], strategies: [] });
+    const report = runPace({ hours: 3, milestones: [], player: [] });
     // Four 50-minute sessions: ☉, ☽, ☉, ☽.
     expect(report.state.planetTime).toEqual({ Sun: 6000, Moon: 6000 });
   });
 
   it('takes each breather the session banked and lets it run to its engine-computed end', () => {
-    const report = runPace({ hours: 3, milestones: [], strategies: PLAYERS.plain });
+    const report = runPace({ hours: 3, milestones: [], player: PLAYERS.plain });
     // A 50-minute session banks a 10-minute breather; the opening hive has no Resh.
     const breathers = report.state.history.filter(isBreather);
     expect(breathers.map((b) => b.seconds)).toEqual([600, 600, 600, 600]);
@@ -84,7 +84,7 @@ describe('runPace', () => {
   });
 
   it('records each tending for the report’s checks, from the states before and after the player tended', () => {
-    const report = runPace({ hours: 3, milestones: [], strategies: PLAYERS.plain });
+    const report = runPace({ hours: 3, milestones: [], player: PLAYERS.plain });
     // Tending before session 1 and after each of four, sessions ☉, ☽, ☉, ☽.
     // Opening: A and B open, ☉ 1 and ☽ 1. A planet's levels come at 0.5h and
     // 1.5h on it, each one more glyph. (0,1) falls in session 1; then the ☿
@@ -101,7 +101,7 @@ describe('runPace', () => {
   });
 
   it.each(['plain', 'searching'] as const)('gives identical reports on two runs of the %s player on a seed', (player) => {
-    const run = () => runPace({ hours: 15, milestones: MILESTONES, strategies: PLAYERS[player], seed: 42 });
+    const run = () => runPace({ hours: 15, milestones: MILESTONES, player: PLAYERS[player], seed: 42 });
     expect(formatReport(run())).toEqual(formatReport(run()));
     expect(run()).toEqual(run());
   }, 30_000);

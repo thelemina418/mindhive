@@ -1,4 +1,5 @@
-import type { Milestone, Strategy } from './run';
+import type { Milestone, Player } from './run';
+import { CHECKS, type PaceCheck } from './checks';
 import type { PlayerId } from './args';
 import { planetLevel, type GameState, type Planet } from '../engine/engine';
 import { add, gt, gte, type Num } from '../engine/num';
@@ -72,14 +73,15 @@ function lastCycleHoney(state: GameState): Num | null {
  * move (nothing would be bought), so the check after the breather and the one
  * after tending agree. The runner tends only between sessions, so Leo bought
  * is first seen at the tending after session 1; its target names that, with
- * the map's ≤25 min of flow beside it.
+ * the map's ≤25 min of flow beside it. Spec 05 no longer sets an hour for
+ * the crossover; the report records it (#55 review fixes).
  */
 const zodiacMilestones: Milestone[] = [
   { id: 'leo-bought', label: 'Leo bought', target: 'tending after session 1 (map: ≤25 min)', reached: (s) => (s.zodiac.Leo ?? 0) > 0 },
   {
     id: 'zodiac-outpaces-production',
     label: 'Zodiac outpaces production',
-    target: '~6h',
+    target: 'recorded, not tuned',
     reached: (s) => {
       const made = lastCycleHoney(s);
       const cheapest = cheapestOpenSigns(s)[0];
@@ -96,4 +98,13 @@ export const MILESTONES: readonly Milestone[] = [
 ];
 
 /** Each scripted player's tending moves (#55): plain is binding, searching the guard. */
-export const PLAYERS: Readonly<Record<PlayerId, readonly Strategy[]>> = { plain: PLAIN, searching: SEARCHING };
+export const PLAYERS: Readonly<Record<PlayerId, Player>> = { plain: PLAIN, searching: SEARCHING };
+
+/**
+ * The report's checks for each player (#55): both are held to allowance and
+ * buying; only the searching player, the guard, to ☿ not arriving early.
+ */
+export const PLAYER_CHECKS: Readonly<Record<PlayerId, readonly PaceCheck[]>> = {
+  plain: [CHECKS.allowance, CHECKS.buying],
+  searching: [CHECKS.allowance, CHECKS.buying, CHECKS.earlyMercury],
+};
