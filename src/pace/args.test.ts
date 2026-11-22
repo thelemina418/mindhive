@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_HOURS, parseHours, parseSeed } from './args';
+import { DEFAULT_HOURS, parseHours, parsePlayer, parseSeed } from './args';
 import { FIRST_SEED } from '../engine/engine';
 
 describe('parseHours', () => {
@@ -32,5 +32,20 @@ describe('parseSeed', () => {
   it('rejects a seed that is not a whole number', () => {
     expect(() => parseSeed(['--seed', 'x'])).toThrow(/whole number/);
     expect(() => parseSeed(['--seed', '1.5'])).toThrow(/whole number/);
+  });
+});
+
+describe('parsePlayer', () => {
+  it('defaults to the plain player', () => {
+    expect(parsePlayer([])).toBe('plain');
+  });
+
+  it('reads --player plain|searching and --player=…', () => {
+    expect(parsePlayer(['--player', 'searching'])).toBe('searching');
+    expect(parsePlayer(['--seed', '4', '--player=plain'])).toBe('plain');
+  });
+
+  it('rejects any other player', () => {
+    expect(() => parsePlayer(['--player', 'naive'])).toThrow(/plain or searching/);
   });
 });
