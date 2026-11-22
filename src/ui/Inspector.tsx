@@ -34,6 +34,7 @@ const EFFECT: Record<Variety, string> = {
   Hermes: 'Passes qi on without loss',
   Thoth: 'Conducts across one empty cell in a straight line',
   Aphrodite: 'Pulls adjacent sources’ qi through its route',
+  Ares: `Qi it diverts counts ×${TUNING.ares} against resistance`,
 };
 
 /** Each sigil's single effect sentence. */

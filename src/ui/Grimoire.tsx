@@ -79,7 +79,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   'Element lock': {
     title: 'Element lock',
-    body: 'Some qliphoth are element-locked. The element’s symbol shows inside the broken stroke, in its own hue. A locked qliphah accepts only qi of that tint: qi of any other element, or raw qi, passes it by. Bring the right tint to its border to conquer it. The ☿ and ♀ sanctums are never locked, and in this arc a lock is only ever Water, Air or Earth.',
+    body: 'Some qliphoth are element-locked. The element’s symbol shows inside the broken stroke, in its own hue. A locked qliphah accepts only qi of that tint: qi of any other element, or raw qi, passes it by. Bring the right tint to its border to conquer it. Sanctums are never locked. A lock is Water, Air or Earth, and Fire only in hives founded once ♂ is unsealed.',
   },
   Sanctum: {
     title: 'Sanctum',
@@ -148,6 +148,14 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   'Royal jelly': {
     title: 'Royal jelly',
     body: `Royal jelly is paid by each swarm and kept across all of them. It counts the cells the hive conquered, each sanctum as ${1 + TUNING.jelly.sanctum}, and grows gently with the honey the hive made: every tenfold of honey adds a tenth. It is rounded down. Honey held does not count, only honey made, so spending honey costs no jelly.`,
+  },
+  Mars: {
+    title: '♂ Mars',
+    body: 'Mars, the planet of force, waits in a sanctum on ring 3, on a cell that borders two cells of ring 2, so two glyphs can divert into it. Conquering it unseals ♂ for good: its first glyph and its allowance, attunement for habits, and the signs it rules, ♈ Aries and ♏ Scorpio. From then on, new hives may hold qliphoth locked to Fire.',
+  },
+  Ares: {
+    title: '♂ Ares',
+    body: `♂ is unsealed. Ares is a Sulphur glyph that tints the qi passing through it Fire. Its force serves conquest alone: qi it diverts into the target counts ×${TUNING.ares} against the qliphah’s resistance, while the qi taken from its route, and so the honey forgone, is no more than any other glyph’s. It never multiplies honey. Ares is the glyph that can open a Fire-locked qliphah. Habits can now be attuned to ♂, and ♂ levels grant more Ares glyphs.`,
   },
 };
 

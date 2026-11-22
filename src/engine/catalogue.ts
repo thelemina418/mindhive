@@ -23,6 +23,11 @@ export const TUNING = {
   /** Luna's Salt: the share of passing qi fixed into Tide during flow. */
   salt: 0.3,
   /**
+   * Ares' Sulphur: the qi it diverts into the target counts ×this against the
+   * qliphah's resistance. It acts only on conquest, never on honey (ADR 0001).
+   */
+  ares: 2,
+  /**
    * The zodiac (spec 05). A sign's next level costs baseCost × costGrowth^level;
    * a sign with no base cost cannot be bought yet. Each level adds rulerBonus
    * to its ruler's multiplier, which applies once per route (ADR 0004), and
@@ -32,7 +37,7 @@ export const TUNING = {
     costGrowth: 1.6,
     rulerBonus: 0.25,
     triplicityBonus: 0.1,
-    baseCost: { Leo: 50, Cancer: 80, Gemini: 2000, Virgo: 3500, Taurus: 6000, Libra: 9000 } as SignLevels,
+    baseCost: { Leo: 50, Cancer: 80, Gemini: 2000, Virgo: 3500, Taurus: 6000, Libra: 9000, Aries: 60_000, Scorpio: 90_000 } as SignLevels,
   },
   /**
    * Each path's base number, which its effect scales by strength
@@ -225,6 +230,12 @@ export interface VarietyInfo {
    * (Thoth): the router and paths treat the cell beyond the gap as adjacent.
    */
   readonly jumps?: true;
+  /**
+   * The factor the qi this glyph diverts into the target counts by against
+   * its resistance (Ares); 1 when absent. The qi taken from the route is
+   * unchanged, so honey and `forgone` are too.
+   */
+  readonly conquest?: number;
   /** The store this glyph feeds, which the Inspector shows beside it. */
   readonly store?: 'Tide';
   /**
@@ -258,4 +269,6 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
   Hermes: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', step: mercury },
   Thoth: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', jumps: true, step: mercury },
   Aphrodite: { planet: 'Venus', principle: 'Mercury', tint: 'Earth', pulls: true, step: mercury },
+  // Ares' Sulphur multiplies only the qi it diverts; what passes on is unchanged.
+  Ares: { planet: 'Mars', principle: 'Sulphur', tint: 'Fire', conquest: TUNING.ares, step: mercury },
 };
