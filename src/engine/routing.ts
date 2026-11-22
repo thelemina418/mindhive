@@ -8,7 +8,7 @@ import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, typ
 import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catalogue';
 import { activePaths, type ActivePath } from './paths';
 import { stepsOn } from './reach';
-import { bordersTarget } from './target';
+import { reachesTarget } from './target';
 import { elementBonus, rulerMultiplier } from './zodiac';
 import type { SignLevels } from './state';
 
@@ -147,7 +147,7 @@ function flowAlong(
       }
       drain = drainAt(hive, c);
       const leaving = qi.rate;
-      if (bordersTarget(hive, c) && accepts(hive, qi.tint)) {
+      if (reachesTarget(hive, c) && accepts(hive, qi.tint)) {
         const { share, ignore } = conquest;
         diverted = mul(leaving, share * (1 - drain * (1 - ignore)));
         qi = { ...qi, rate: mul(leaving, (1 - share) * (1 - drain)) };

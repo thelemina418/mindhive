@@ -80,6 +80,11 @@ export const TUNING = {
    */
   conquest: { swarmFactor: 1.5, divertShare: 0.25, drainPerQliphah: 0.05, lockShare: 0.25, lockFromRing: 2 },
   /**
+   * How far Ishtar, ♀'s second variety, diverts into the target from, in
+   * cells (mechanics-albedo.md); every other glyph must border it.
+   */
+  ishtarReach: 2,
+  /**
    * Each arc's resistance table (ADR 0005): an ordinary qliphah's resistance
    * in each ring (rings[0] is ring 1), and each sanctum's as a multiple of
    * its ring's. Set so the plain pace player reaches the progression map's
@@ -223,6 +228,11 @@ export interface VarietyInfo {
    * treat that cell as adjacent.
    */
   readonly shines?: true;
+  /**
+   * How far, in cells, the glyph diverts into the target from: 1, bordering
+   * it, when absent; Ishtar's is TUNING.ishtarReach.
+   */
+  readonly reach?: number;
   /** The store this glyph feeds, which the Inspector shows beside it. */
   readonly store?: 'Tide';
   /**
@@ -268,4 +278,5 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
   Hermes: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', step: mercury },
   Thoth: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', jumps: true, step: mercury },
   Aphrodite: { planet: 'Venus', principle: 'Mercury', tint: 'Earth', pulls: true, step: mercury },
+  Ishtar: { planet: 'Venus', principle: 'Mercury', tint: 'Water', reach: TUNING.ishtarReach, step: mercury },
 };

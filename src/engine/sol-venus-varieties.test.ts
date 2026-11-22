@@ -70,3 +70,41 @@ describe('Helios (☉)', () => {
     expect(apart.paths).toEqual([]);
   });
 });
+
+describe('Ishtar (♀)', () => {
+  const albedo = clear(3);
+  // A source and Ishtar run to the Heart along the E line; the target T sits two beyond Ishtar.
+  const I: Hex = { q: 1, r: 0 };
+  const S: Hex = { q: 1, r: 1 };
+  const T: Hex = { q: 3, r: 0 };
+  const diverted = (s: GameState, into = T) => hiveRates(s).diversion[keyOf(into)]?.toNumber() ?? 0;
+
+  it('gives ♀ Ishtar only in Albedo, at ♀ level 3 or above', () => {
+    expect(availableVarieties(albedo, 'Venus')).toEqual(['Aphrodite', 'Ishtar']);
+    expect(availableVarieties(clear(3, 0), 'Venus')).toEqual(['Aphrodite']);
+    expect(availableVarieties(clear(1.5), 'Venus')).toEqual(['Aphrodite']);
+  });
+
+  it('diverts into a target two cells away', () => {
+    const s = run(sealed(albedo, T, true), place('Sol', S), place('Ishtar', I));
+    expect(hiveRates(s).routes[0]?.cells).toEqual([S, I, HEART]);
+    // Sol makes 2 qi/s; Ishtar, out of the qliphah's drain, diverts a quarter of it.
+    expect(diverted(s)).toBe(0.5);
+  });
+
+  it('is what reaches: Aphrodite in her place diverts nothing', () => {
+    expect(diverted(run(sealed(albedo, T, true), place('Sol', S), place('Aphrodite', I)))).toBe(0);
+  });
+
+  it('reaches no further than two cells', () => {
+    const far: Hex = { q: 4, r: 0 };
+    expect(diverted(run(sealed(albedo, far, true), place('Sol', S), place('Ishtar', I)))).toBe(0);
+  });
+
+  it('diverts beside the target like any glyph, and is drained there', () => {
+    // A target at (2,-1) borders Ishtar but not Sol: its drain takes 5% of what leaves her first.
+    const beside: Hex = { q: 2, r: -1 };
+    const s = run(sealed(albedo, beside, true), place('Sol', S), place('Ishtar', I));
+    expect(diverted(s, beside)).toBeCloseTo(0.5 * 0.95);
+  });
+});
