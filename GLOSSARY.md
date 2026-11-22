@@ -81,6 +81,14 @@ _Avoid_: Upgrade, evolution, replacement
 ☿'s second variety (Mercury, Air). It conducts in a straight line across one empty cell: a route may jump that cell, which counts as no distance for routing and path reach.
 _Avoid_: Bridge, teleport, Hermes II
 
+**Helios**:
+☉'s second variety (Sulphur, raw). A source like Sol whose qi shines in a straight line across any number of empty cells to the first glyph or sigil, or to the Heart: that line is one step, and the cells it crosses are not on the route.
+_Avoid_: Beam, laser, Sol II
+
+**Ishtar**:
+♀'s second variety (Mercury, Water). It diverts into the target from up to two cells away, so a glyph set back from the qliphoth, out of their drain, can still feed a conquest.
+_Avoid_: Magnet, ranged, Aphrodite II
+
 ### Resources
 
 **Qi**:
