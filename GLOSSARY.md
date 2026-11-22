@@ -81,6 +81,10 @@ _Avoid_: Upgrade, evolution, replacement
 ☿'s second variety (Mercury, Air). It conducts in a straight line across one empty cell: a route may jump that cell, which counts as no distance for routing and path reach.
 _Avoid_: Bridge, teleport, Hermes II
 
+**Selene**:
+☽'s second variety (Salt, Water). During flow it fixes Tide from every route beside it, not only the one through it. During a breather, glyphs beside it are not drained.
+_Avoid_: Luna II, full moon, tide pool
+
 ### Resources
 
 **Qi**:
