@@ -8,13 +8,13 @@ describe('rulerMultiplier', () => {
     expect(rulerMultiplier({}, 'Sun')).toBe(1);
   });
 
-  it('is 1.25 per level of a sign the planet rules', () => {
+  it('adds +25% per level of a sign the planet rules', () => {
     expect(rulerMultiplier({ Leo: 1 }, 'Sun')).toBeCloseTo(1.25);
-    expect(rulerMultiplier({ Leo: 3 }, 'Sun')).toBeCloseTo(1.953125);
+    expect(rulerMultiplier({ Leo: 3 }, 'Sun')).toBeCloseTo(1.75);
   });
 
-  it('stacks signs with the same ruler multiplicatively: ♊ 2 and ♍ 1 give ☿ ×1.25³', () => {
-    expect(rulerMultiplier({ Gemini: 2, Virgo: 1 }, 'Mercury')).toBeCloseTo(1.953125);
+  it('adds the levels of signs with the same ruler: ♊ 2 and ♍ 1 give ☿ ×1.75', () => {
+    expect(rulerMultiplier({ Gemini: 2, Virgo: 1 }, 'Mercury')).toBeCloseTo(1.75);
   });
 
   it('ignores signs ruled by other planets', () => {
@@ -66,11 +66,12 @@ describe('the ruler multiplier along a route', () => {
     near(rates.byCell[keyOf(A)]!.fixed, 0.54);
   });
 
-  it('compounds through two Sols in a chain, ×(2 × 1.25) per Sol: 6.5 qi/s, 7.15 honey/s with Leo 1', () => {
-    // Sol on B: 1 ×2.5 = 2.5, drained 10% → 2.25, ×2.5 at A = 5.625, drained 20% → 4.5.
-    // Sol on A: 1 ×2.5, drained 20% → 2. 6.5 raw qi/s arrives (4.48 with no levels),
-    // and raw qi counts as Fire, so Leo's bonus makes it 6.5 ×1.1 = 7.15 honey/s.
-    near(hiveRates(levels(twoSols(), { Leo: 1 })).honey, 7.15);
+  it('takes ☉’s multiplier once and Sulphur’s ×2 twice through two Sols: 1 × 2 × 2 × 1.5, less drain, with Leo 2', () => {
+    // Sol on B: 1 ×2 ×1.5 = 3, drained 10% → 2.7; Sol on A doubles it with no second ×1.5: 5.4, drained 20% → 4.32.
+    // Sol on A's own qi: 1 ×2 ×1.5 = 3, drained 20% → 2.4. 6.72 raw qi/s, Fire ×1.2 at the Heart: 8.064 honey/s.
+    const rates = hiveRates(levels(twoSols(), { Leo: 2 }));
+    near(rates.bySource[keyOf(B)]!, 4.32 * 1.2);
+    near(rates.honey, 8.064);
   });
 
   it('applies the drain after the multiplier, and leaves a Conduit unmultiplied', () => {
@@ -117,5 +118,44 @@ describe('rates after buying a sign', () => {
     for (let i = 0; i < 1000; i++) many = advance(many, 0.1, 'flow');
     near(many.honey, advance(flowing, 100, 'flow').honey.toNumber());
     near(advance(flowing, 100, 'flow').honey, 126);
+  });
+});
+
+describe('the ruler multiplier once per route', () => {
+  const C: Hex = { q: 3, r: 0 };
+  const D: Hex = { q: 4, r: 0 };
+  const WEST: Hex = { q: -1, r: 0 };
+  const FAR: Hex = { q: 3, r: -2 };
+  /** The opening hive with `cells` opened, out to ring 4, and allowance to spare, reached by editing only the hive. */
+  function opened(...cells: Hex[]): GameState {
+    const s = initialState();
+    const extra = Object.fromEntries(cells.map((c) => [keyOf(c), { kind: 'open' } as const]));
+    const allowance = { planets: { Sun: 3, Moon: 3, Mercury: 2, Venus: 2 }, sigils: {} };
+    return { ...s, hive: { ...s.hive, maxRadius: 4, cells: { ...s.hive.cells, ...extra }, allowance } };
+  }
+  const put = (variety: 'Sol' | 'Luna' | 'Hermes' | 'Aphrodite', cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });
+  /** How many times `source`'s honey/s grows when `zodiac` is bought on `s`. */
+  const gain = (s: GameState, source: Hex, zodiac: GameState['zodiac']): number =>
+    hiveRates(levels(s, zodiac)).bySource[keyOf(source)]!.div(hiveRates(s).bySource[keyOf(source)]!).toNumber();
+
+  it('takes each of ☉, ☽ and ☿ once on a route through Sol, Sol, Luna and Hermes: ×1.5³ with Leo, Cancer and Virgo at 2', () => {
+    // Air qi arrives (Hermes tints last), so none of the three Fire, Water and Earth levels adds a triplicity bonus.
+    const s = run(opened(B, C, D), put('Sol', D), put('Sol', C), put('Luna', B), put('Hermes', A));
+    const zodiac = { Leo: 2, Cancer: 2, Virgo: 2 };
+    expect(gain(s, D, zodiac)).toBeCloseTo(3.375, 9);
+    expect(gain(s, C, zodiac)).toBeCloseTo(3.375, 9);
+  });
+
+  it('gives each of two Sols on separate routes ☉’s multiplier: ×1.5, and Fire ×1.2, with Leo 2', () => {
+    const s = run(opened(WEST), put('Sol', A), put('Sol', WEST));
+    expect(gain(s, A, { Leo: 2 })).toBeCloseTo(1.8, 9);
+    expect(gain(s, WEST, { Leo: 2 })).toBeCloseTo(1.8, 9);
+  });
+
+  it('walks Nun’s decayed qi along its own stretch: ☉’s multiplier once through Sol on B and Sol on A', () => {
+    // FAR is stranded and decays into B, the nearest route cell, then passes Sol on B and Sol on A.
+    const s = run(opened(B, FAR, { q: 2, r: 1 }), put('Sol', B), put('Sol', A), put('Aphrodite', { q: 2, r: 1 }), put('Sol', FAR));
+    expect(hiveRates(s).paths.map((p) => p.path)).toContain('Nun');
+    expect(gain(s, FAR, { Leo: 2 })).toBeCloseTo(1.8, 9);
   });
 });

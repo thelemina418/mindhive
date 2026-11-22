@@ -120,7 +120,7 @@ describe('UI copy', () => {
 
   it('includes a sign in the Inspector', () => {
     const all = copyIn(readFileSync(join(UI, 'Inspector.tsx'), 'utf8'));
-    expect(all).toEqual(expect.arrayContaining(['· ruled by', '· sealed', 'ruled by', 'glyphs', 'honey +']));
+    expect(all).toEqual(expect.arrayContaining(['· ruled by', '· sealed', 'ruled by', 'a level ·', 'once per route', 'honey +']));
   });
 
   for (const file of components) {

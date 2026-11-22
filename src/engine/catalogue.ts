@@ -24,13 +24,13 @@ export const TUNING = {
   salt: 0.3,
   /**
    * The zodiac (spec 05). A sign's next level costs baseCost × costGrowth^level;
-   * a sign with no base cost cannot be bought yet. Each level multiplies the
-   * qi leaving its ruler's glyphs ×rulerMultiplier, and adds triplicityBonus
-   * to its element's honey.
+   * a sign with no base cost cannot be bought yet. Each level adds rulerBonus
+   * to its ruler's multiplier, which applies once per route (ADR 0004), and
+   * adds triplicityBonus to its element's honey.
    */
   zodiac: {
-    costGrowth: 2.6,
-    rulerMultiplier: 1.25,
+    costGrowth: 1.6,
+    rulerBonus: 0.25,
     triplicityBonus: 0.1,
     baseCost: { Leo: 50, Cancer: 80, Gemini: 2000, Virgo: 3500, Taurus: 6000, Libra: 9000 } as SignLevels,
   },

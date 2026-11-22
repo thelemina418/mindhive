@@ -135,7 +135,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Zodiac: {
     title: 'Zodiac',
-    body: `The zodiac is a row of twelve signs, bought with honey in tending, a level at a time. Each sign has a ruler, the planet it strengthens: each level multiplies the qi leaving that planet’s glyphs ×${TUNING.zodiac.rulerMultiplier}. The three signs of one element form a triplicity, and each level adds +${Math.round(TUNING.zodiac.triplicityBonus * 100)}% to the honey that qi of its element makes at the Heart. Raw qi counts as Fire. A sign whose ruler is sealed cannot be bought.`,
+    body: `The zodiac is a row of twelve signs, bought with honey in tending, a level at a time. Each sign has a ruler, the planet it strengthens: each level adds +${Math.round(TUNING.zodiac.rulerBonus * 100)}% to its ruler’s multiplier, which applies once on every route through that planet’s glyphs. The three signs of one element form a triplicity, and each level adds +${Math.round(TUNING.zodiac.triplicityBonus * 100)}% honey to qi of its element. Raw qi counts as Fire. A sign whose ruler is sealed cannot be bought.`,
   },
 };
 
