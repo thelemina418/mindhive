@@ -137,6 +137,14 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: 'Zodiac',
     body: `The zodiac is a row of twelve signs, bought with honey in tending, a level at a time. Each sign has a ruler, the planet it strengthens: each level adds +${Math.round(TUNING.zodiac.rulerBonus * 100)}% to its ruler’s multiplier, which applies once on every route through that planet’s glyphs. The three signs of one element form a triplicity, and each level adds +${Math.round(TUNING.zodiac.triplicityBonus * 100)}% honey to qi of its element. Raw qi counts as Fire. A sign whose ruler is sealed cannot be bought.`,
   },
+  Swarm: {
+    title: 'Swarm',
+    body: 'Once ☿ and ♀ are unsealed, the hive can swarm from tending. The hive is refounded with a new arrangement of qliphoth, each a little harder than the last. Honey, Tide, placement, conquests, sign levels and sigil allowance reset. Planet levels, attunements, flow time, unsealed planets and royal jelly are kept: an unsealed planet’s sanctum waits as an ordinary qliphah. A swarm pays royal jelly.',
+  },
+  'Royal jelly': {
+    title: 'Royal jelly',
+    body: `Royal jelly is paid by each swarm and kept across all of them. It counts the cells the hive conquered, each sanctum as ${1 + TUNING.jelly.sanctum}, and grows gently with the honey the hive made: every tenfold of honey adds a tenth. It is rounded down. Honey held does not count, only honey made, so spending honey costs no jelly.`,
+  },
 };
 
 /** The words of any concept, a planet's variety-to-come entries included. */

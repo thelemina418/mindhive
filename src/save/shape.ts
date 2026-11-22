@@ -47,13 +47,17 @@ function cellsFit(cells: unknown): boolean {
 const levelsFit = (zodiac: unknown): boolean =>
   isPlain(zodiac) && Object.values(zodiac).every((l) => typeof l === 'number' && Number.isInteger(l) && l >= 0);
 
-/** The shape a saved state must have, the hive's cells checked by `cellsFit` instead. */
+/** Whether `sanctums` maps planets to cell keys: which planets a hive placed depends on its arc, not a template. */
+const sanctumsFit = (sanctums: unknown): boolean => isPlain(sanctums) && Object.values(sanctums).every((k) => typeof k === 'string');
+
+/** The shape a saved state must have, the hive's cells and sanctums checked by `cellsFit` and `sanctumsFit` instead. */
 const template = (): unknown => {
   const fresh = initialState();
-  return { ...fresh, hive: { ...fresh.hive, cells: {} } };
+  return { ...fresh, hive: { ...fresh.hive, cells: {}, sanctums: {} } };
 };
 
 /** Whether a decoded `state` has a game state's shape: `fits` the template, its hive's cells `cellsFit` and its sign levels `levelsFit`. */
 export function isGameState(state: unknown): state is GameState {
-  return fits(state, template()) && cellsFit((state as GameState).hive.cells) && levelsFit((state as GameState).zodiac);
+  const s = state as GameState;
+  return fits(state, template()) && cellsFit(s.hive.cells) && sanctumsFit(s.hive.sanctums) && levelsFit(s.zodiac);
 }

@@ -159,6 +159,12 @@ export interface Hive {
   readonly target: Hex | null;
   /** The cells conquered from qliphoth, in the order conquered. Kept until the next swarm. */
   readonly conquered: readonly CellKey[];
+  /**
+   * The cell each sanctum was laid out on, kept when its planet was already
+   * unsealed (the cell is then an ordinary qliphah) and after it is
+   * conquered, so royal jelly can count it as a sanctum.
+   */
+  readonly sanctums: Readonly<Partial<Record<Planet, CellKey>>>;
 }
 
 /**

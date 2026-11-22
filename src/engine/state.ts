@@ -3,7 +3,7 @@
  * lookups every engine module shares. Imports no other engine logic, so the
  * engine's modules can depend on it without depending on each other.
  */
-import { ZERO, type Num } from './num';
+import { add, ZERO, type Num } from './num';
 import type { CellKey, Hex, Hive, Planet, SigilKind, Variety } from './hive';
 import type { Concept, Grimoire } from './grimoire';
 
@@ -23,6 +23,14 @@ export interface GameState {
   /** How many swarms have refounded the hive; 0 until spec 06. */
   readonly swarms: number;
   readonly honey: Num;
+  /**
+   * Honey made since the hive was founded, in flow and breathers (confirmed
+   * hidden flow included), whatever has been spent: what royal jelly scales by.
+   * Reset by a swarm.
+   */
+  readonly hiveHoney: Num;
+  /** The prestige currency, paid by each swarm and kept across all of them. */
+  readonly royalJelly: Num;
   /** Qi fixed by ☽ glyphs during flow, held for the next breather. */
   readonly tide: Num;
   /**
@@ -79,7 +87,7 @@ export interface GameState {
    * part, and is settled when the report is answered.
    */
   readonly report: SessionReport | BreatherEntry | null;
-  /** Every ended flow session and breather, oldest first. Append-only real-life record (ADR-0002). */
+  /** Every ended flow session and breather, and every swarm, oldest first. Append-only real-life record (ADR-0002). */
   readonly history: readonly HistoryEntry[];
   /** The length in seconds of the banked breather, or null when none is banked. At most one is held. */
   readonly banked: number | null;
@@ -156,11 +164,29 @@ export interface SessionEntry {
   readonly honey: Num;
 }
 
-/** One entry of the history: a flow session or a breather. */
-export type HistoryEntry = SessionEntry | BreatherEntry;
+/** One swarm, as the history keeps it: when, the royal jelly it paid, and the swarm count it made. */
+export interface SwarmEntry {
+  readonly kind: 'swarm';
+  readonly at: number;
+  readonly jelly: Num;
+  readonly swarms: number;
+}
+
+/** One entry of the history: a flow session, a breather or a swarm. */
+export type HistoryEntry = SessionEntry | BreatherEntry | SwarmEntry;
+
+/** `state` with `made` honey made by the hive: added to honey and to the hive's honey made. */
+export const earn = <S extends Pick<GameState, 'honey' | 'hiveHoney'>>(state: S, made: Num): S => ({
+  ...state,
+  honey: add(state.honey, made),
+  hiveHoney: add(state.hiveHoney, made),
+});
 
 /** Whether a history entry or report is a breather's. */
 export const isBreather = (e: HistoryEntry): e is BreatherEntry => e.kind === 'breather';
+
+/** Whether a history entry is a flow session's. */
+export const isSession = (e: HistoryEntry): e is SessionEntry => e.kind === 'session';
 
 /**
  * What the end-of-session summary shows: the session, its habit's planet, the
@@ -290,4 +316,5 @@ export type Action =
   | { readonly type: 'remove'; readonly cell: Hex; readonly at: number }
   | { readonly type: 'target'; readonly cell: Hex; readonly at: number }
   | { readonly type: 'clearTarget'; readonly at: number }
-  | { readonly type: 'buySign'; readonly sign: Sign; readonly max: boolean; readonly at: number };
+  | { readonly type: 'buySign'; readonly sign: Sign; readonly max: boolean; readonly at: number }
+  | { readonly type: 'swarm'; readonly at: number };

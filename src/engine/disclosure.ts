@@ -11,9 +11,24 @@
 import { VARIETIES, type Hive, type Planet, type SigilKind, type Variety } from './hive';
 import { allowedPlanets } from './levels';
 import type { Grimoire } from './grimoire';
+import { swarmUnsealed } from './swarm';
 
 /** An element the screen can show, a placeable variety or sigil readout by its name. */
-export type Disclosed = 'hive' | Variety | SigilKind | 'qliphah' | 'honey' | 'goal' | 'beginFlow' | 'target' | 'zodiac' | 'planets' | 'almanac' | 'grimoire';
+export type Disclosed =
+  | 'hive'
+  | Variety
+  | SigilKind
+  | 'qliphah'
+  | 'honey'
+  | 'jelly'
+  | 'goal'
+  | 'beginFlow'
+  | 'swarm'
+  | 'target'
+  | 'zodiac'
+  | 'planets'
+  | 'almanac'
+  | 'grimoire';
 
 /** What disclosure is judged from. */
 type Judged = {
@@ -22,6 +37,7 @@ type Judged = {
   readonly unsealed: readonly Planet[];
   readonly history: readonly unknown[];
   readonly grimoire: Grimoire;
+  readonly swarms: number;
 };
 
 /** The unlocked elements, in screen order. A fresh game gives exactly the seven of the first screen. */
@@ -39,8 +55,12 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     ...sigils,
     ...(qliphah ? (['qliphah'] as const) : []),
     'honey',
+    // The royal jelly readout, from the first swarm on.
+    ...(state.swarms >= 1 ? (['jelly'] as const) : []),
     'goal',
     'beginFlow',
+    // The Swarm button, once ☿ and ♀ are unsealed (permanent, so it never flickers).
+    ...(swarmUnsealed(state.unsealed) ? (['swarm'] as const) : []),
     // The flow screen's Conquest bar, only while a target is set.
     ...(hive.target ? (['target'] as const) : []),
     // The zodiac row, once the Grimoire's Zodiac concept has appeared (the first

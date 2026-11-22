@@ -5,7 +5,8 @@
  */
 import type { Num } from './num';
 import type { Planet } from './hive';
-import { habitById, isBreather, type GameState } from './state';
+import { habitById, isSession, type GameState, type HistoryEntry } from './state';
+import { ZERO } from './num';
 
 /**
  * The host's local day for a wall-clock time (ms), as a key that is equal for
@@ -31,7 +32,7 @@ export interface AlmanacHabit {
   readonly intention: number | null;
 }
 
-/** One ended session or breather. A breather has no habit and credits no time. */
+/** One ended session or breather, or a swarm. A breather or swarm has no habit and credits no time. */
 export interface AlmanacRow {
   readonly at: number;
   /** The local day it ended on. */
@@ -41,11 +42,13 @@ export interface AlmanacRow {
   /** Credited seconds. */
   readonly credited: number;
   readonly honey: Num;
+  /** The royal jelly a swarm paid; present only on a swarm's row. */
+  readonly jelly?: Num;
 }
 
 export interface Almanac {
   readonly habits: readonly AlmanacHabit[];
-  /** Sessions and breathers, oldest first. */
+  /** Sessions, breathers and swarms, oldest first. */
   readonly history: readonly AlmanacRow[];
 }
 
@@ -71,7 +74,7 @@ export function almanac(state: GameState, localDay: LocalDay): Almanac {
     const perDay = new Map<string, number>();
     let total = 0;
     for (const e of state.history) {
-      if (isBreather(e) || e.habit !== h.id) continue;
+      if (!isSession(e) || e.habit !== h.id) continue;
       total += e.credited;
       const day = localDay(e.at);
       perDay.set(day, (perDay.get(day) ?? 0) + e.credited);
@@ -89,12 +92,13 @@ export function almanac(state: GameState, localDay: LocalDay): Almanac {
     };
   });
 
-  const history = state.history.map(
-    (e): AlmanacRow =>
-      isBreather(e)
-        ? { at: e.at, day: localDay(e.at), habit: null, credited: 0, honey: e.honey }
-        : { at: e.at, day: localDay(e.at), habit: habitById(state, e.habit)?.name ?? null, credited: e.credited, honey: e.honey },
-  );
+  const row = (e: HistoryEntry): AlmanacRow => {
+    const day = localDay(e.at);
+    if (e.kind === 'swarm') return { at: e.at, day, habit: null, credited: 0, honey: ZERO, jelly: e.jelly };
+    if (e.kind === 'breather') return { at: e.at, day, habit: null, credited: 0, honey: e.honey };
+    return { at: e.at, day, habit: habitById(state, e.habit)?.name ?? null, credited: e.credited, honey: e.honey };
+  };
+  const history = state.history.map(row);
 
   return { habits, history };
 }

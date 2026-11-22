@@ -1,5 +1,5 @@
 import { anySignAffordable, FIRST_SEED, generateHive, OPENING_ALLOWANCE, reveal, session as freshSession, type GameState } from '../engine/engine';
-import { fromParts, isNum, toParts, ZERO } from '../engine/num';
+import { add, fromParts, isNum, toParts, ZERO, type Num } from '../engine/num';
 import { isGameState, isPlain, type Plain } from './shape';
 
 /** The slice of the Web Storage API the store needs; localStorage satisfies it. */
@@ -22,7 +22,7 @@ export interface SaveBlob {
 }
 
 export const SAVE_KEY = 'mindhive.save';
-export const SAVE_VERSION = 14;
+export const SAVE_VERSION = 15;
 
 const NUM_TAG = '$num';
 
@@ -213,7 +213,65 @@ const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     if (!isPlain(blob.state)) return { ...blob, version: 14 };
     return { ...blob, version: 14, state: { ...blob.state, zodiac: {} } };
   },
+  // v15: the state carries royal jelly, the honey made by this hive and, on
+  // the hive, the cell of each sanctum (spec 06). No v14 save had swarmed, so
+  // it has no jelly and its first hive is its only hive: hive honey is all the
+  // honey it made, read from what it recorded (sanctumSites, hiveHoneyOf).
+  14: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 15 };
+    const { hive } = blob.state;
+    return {
+      ...blob,
+      version: 15,
+      state: {
+        ...blob.state,
+        royalJelly: encode(ZERO),
+        hiveHoney: hiveHoneyOf(blob.state),
+        hive: isPlain(hive) ? { ...hive, sanctums: sanctumSites(blob.state, hive) } : hive,
+      },
+    };
+  },
 };
+
+/** A tagged number's value, or zero for anything else (the shape check rejects what matters). */
+const numOf = (x: unknown) => (isPlain(x) && NUM_TAG in x ? (fromParts(x[NUM_TAG]) ?? ZERO) : ZERO);
+
+/**
+ * The honey a v14 save's one hive made: every history entry's, the trusted
+ * part of a report still owed (not yet in the history), and what a running
+ * session or breather has made so far. Honey held for an owed report is not
+ * made until it is answered Working, which then counts it.
+ */
+function hiveHoneyOf(state: Plain): unknown {
+  const { history, report, honesty, session, breather } = state;
+  const parts = [
+    ...(Array.isArray(history) ? history.map((e) => (isPlain(e) ? e.honey : null)) : []),
+    honesty && isPlain(report) && report.kind === 'session' ? report.honey : null,
+    isPlain(session) && session.mode === 'flow' ? session.made : null,
+    isPlain(breather) ? breather.made : null,
+  ];
+  return encode(parts.reduce<Num>((sum, p) => add(sum, numOf(p)), ZERO));
+}
+
+/**
+ * The cell of each sanctum of a v14 hive: a sealed sanctum where one stands,
+ * and, for a planet already unsealed, the cell its seed's generator placed it
+ * on, if that cell was conquered. A hive laid out before #58 moved the
+ * sanctums may not match: its conquered sanctum then counts as an ordinary
+ * conquest.
+ */
+function sanctumSites(state: Plain, hive: Plain): Record<string, string> {
+  const sites: Record<string, string> = {};
+  if (isPlain(hive.cells)) {
+    for (const [k, c] of Object.entries(hive.cells)) if (isPlain(c) && c.kind === 'sealed' && typeof c.sanctum === 'string') sites[c.sanctum] = k;
+  }
+  const conquered = Array.isArray(hive.conquered) ? hive.conquered : [];
+  const seed = typeof state.seed === 'number' ? state.seed : FIRST_SEED;
+  for (const [planet, k] of Object.entries(generateHive(seed, 0).sanctums)) {
+    if (!(planet in sites) && Array.isArray(state.unsealed) && state.unsealed.includes(planet) && conquered.includes(k)) sites[planet] = k!;
+  }
+  return sites;
+}
 
 /** The first version that saved the Grimoire; an older save's appeared set is recomputed on load. */
 const GRIMOIRE_FROM = 11;
