@@ -102,7 +102,7 @@ Four permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 
 - **Radius**: Albedo hives map rings 1–3; ring 4 and beyond are unmapped (`arcRules('Albedo').radius`). Existing Nigredo hives keep radius 2 until they swarm.
 - **Sanctum cells**: the generator places each sanctum whose ring is within the arc's radius, in a fixed order: ☿ (ring 2, edge, two inward neighbours), ♀ (ring 2, corner, one), ♂ (ring 3, edge, two ring-2 neighbours). Like ☿ and ♀, ♂ is never on or beside an opening cell or beside another sanctum, and its cell is recorded in `hive.sanctums` whether or not ♂ is already unsealed. Because ♂ is drawn after ☿ and ♀, a Nigredo hive draws exactly as before.
-- **Resistance (provisional)**: `TUNING.resistance.Albedo` is rings `[1 000, 18 000, 150 000]` with ♂ at 4/3 of its ring (the ☿ multiple, since both sit on edge cells two glyphs can divert into), × `swarmFactor^swarms`. Ring 3 and the ♂ multiple are placeholders: #73 derives them from the plain player's pace (ADR 0005).
+- **Resistance (provisional)**: `TUNING.resistance.Albedo` is rings `[1 000, 18 000, 150 000]` with ♂ at 4/3 of its ring (the ☿ multiple, since both sit on edge cells two glyphs can divert into), × `swarmFactor^swarms`. Ring 3 and the ♂ multiple are placeholders. #73 scanned them and could not derive them (below, Albedo's resistance table), so they stand.
 - **Lock elements**: `lockElements(arc, unsealed)` (`src/engine/arc.ts`) is the arc's own list plus the tint each unsealed planet adds. Only ♂ adds one, Fire. It is read when a hive is generated, so Fire locks appear only in hives founded after ♂ is unsealed, in every ring from `lockFromRing` (ring 2) outward, ring 3 included. Sanctums are never locked.
 - **Unsealing ♂** goes through the existing sanctum rules: allowance 1, attunement, and its signs ♈ and ♏ open. Their base costs are `Aries 60 000` and `Scorpio 90 000` (Taurus's and Libra's ×10, priced for a planet that arrives in the second or third hive; provisional with ring 3).
 
@@ -123,7 +123,7 @@ Four permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 ## ♃
 
 - **Sanctum cell**: ♃ is drawn after ♂, on a ring-3 corner cell bordering one ring-2 cell (as ♀ in ring 2), never on or beside an opening cell or beside another sanctum, and recorded in `hive.sanctums` whether or not ♃ is already unsealed. Nigredo hives and ♂'s cell draw as before; an Albedo hive's locks, drawn after the sanctums, change.
-- **Resistance (provisional)**: ♃'s multiple in `TUNING.resistance.Albedo` is 1, the ♀ multiple, since both sit on corners a single glyph can divert into. #73 derives it with ring 3.
+- **Resistance (provisional)**: ♃'s multiple in `TUNING.resistance.Albedo` is 1, the ♀ multiple, since both sit on corners a single glyph can divert into. #73 could not derive it (below).
 - **Unsealing ♃** goes through the existing sanctum rules: allowance 1, attunement, and its signs ♐ and ♓ open, at base costs `Sagittarius 120 000` and `Pisces 180 000` (♈'s and ♏'s ×2, provisional). ♑ and ♒ stay without a cost (spec 07). ♃ adds no lock element: Air is already in every arc's list.
 
 | Planet | Variety | Principle | Tint | Effect |
@@ -185,3 +185,11 @@ Five new paths by the Golden Dawn attributions (#72). Each is active, and scaled
   - `worthwhileSwarm` (both players, #64): the first swarm is worthwhile when the second hive's honey/s (each tending's flow rate as the tending leaves the layout) reaches the first hive's peak within half the first hive's credited time. Flags otherwise; nothing before the first swarm.
   - **Flat stretches per hive**: each hive from its founding (0h or the swarm that founded it) to the swarm that ended it, the last hive to the end of the run. A milestone reached at a swarm counts toward the hive the swarm ends. The 0–10h cut is gone; `JUDGED_HOURS` now bounds only the allowance check.
 - `npm run pace` plays **60h** by default.
+
+## Albedo's resistance table (#73)
+
+**Not derived.** `TUNING.resistance.Albedo` keeps the provisional values: rings `[1 000, 18 000, 150 000]`, ♂ ×4/3, ♃ ×1, × `swarmFactor^swarms` with `swarmFactor` 1.5. The scan (`docs/build-log.md`, #73) found no table under which the plain player, with the spec's stall rule, unseals ♂ within 60h, except tables that fall outward (ring 3 below ring 2) or below the first hive's (Albedo ring 2 at a third of Nigredo's, with `swarmFactor` near 1). The pacing law rules both out.
+
+- **Why**: in the plain player's layouts the glyph beside a target is a Sol at the head of its route, so a conquest is fed by about one Sol's own qi: 0.25 × 2 × ☉'s ruler multiplier, 2–10 qi/s. That rate is set by ♌'s level, which the zodiac reset rebuilds in each hive, not by the hive's size. The stall rule swarms any hive whose target takes more than one cycle, about 18 000 qi at those rates. Resistance grows ×1.5 a swarm, and nothing the Queen row buys raises diversion, so later hives stall sooner, on ring 2 and then on ring 1.
+- **What it would take**: a plain-player rule or an unlock that raises conquest across hives (for example a Queen row item acting on diversion, which the spec allows: "and similar"). Neither is decided here.
+- **Pinned**: `registry.test.ts` pins both players' First swarm, ♂, ♃ and ♄ sanctum hours over 60h on seeds 1, 4, 5, 7 and 42 (♂, ♃ and ♄ not reached), and that the searching player unseals ♂ no more than one hive before the plain player.
