@@ -71,14 +71,23 @@ export const TUNING = {
    */
   varietyLevels: [3, 7, 12] as readonly number[],
   /**
-   * Conquest (spec 04). A qliphah's resistance is resistanceBase ×
-   * 10^(ring²) × swarmFactor^swarms. From ring lockFromRing outward, lockShare
-   * of each ring's ordinary qliphoth (rounded) are element-locked. A glyph
-   * bordering the target sends divertShare of the qi leaving it, after its
-   * drain, into the target; each sealed cell bordering a glyph drains
+   * Conquest (spec 04). A qliphah's resistance is read from its arc's table
+   * (resistance below) × swarmFactor^swarms. From ring lockFromRing outward,
+   * lockShare of each ring's ordinary qliphoth (rounded) are element-locked. A
+   * glyph bordering the target sends divertShare of the qi leaving it, after
+   * its drain, into the target; each sealed cell bordering a glyph drains
    * drainPerQliphah of the qi leaving it, capped at all of it.
    */
-  conquest: { resistanceBase: 100, swarmFactor: 1.5, divertShare: 0.25, drainPerQliphah: 0.05, lockShare: 0.25, lockFromRing: 2 },
+  conquest: { swarmFactor: 1.5, divertShare: 0.25, drainPerQliphah: 0.05, lockShare: 0.25, lockFromRing: 2 },
+  /**
+   * Each arc's resistance table (ADR 0005): an ordinary qliphah's resistance
+   * in each ring (rings[0] is ring 1), and each sanctum's as a multiple of
+   * its ring's. Set so the plain pace player reaches the progression map's
+   * hours; an unsealed planet's cell takes its ring's ordinary value.
+   */
+  resistance: {
+    Nigredo: { rings: [1_000, 18_000], sanctums: { Mercury: 4 / 3, Venus: 1 } },
+  } as Readonly<Partial<Record<Arc, { readonly rings: readonly number[]; readonly sanctums: Readonly<Partial<Record<Planet, number>>> }>>>,
   /** The elements a qliphah may be locked to in each arc: those the arc can make. */
   lockElements: { Nigredo: ['Water', 'Air', 'Earth'] } as Readonly<Partial<Record<Arc, readonly Element[]>>>,
 } as const;

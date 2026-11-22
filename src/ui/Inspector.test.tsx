@@ -90,7 +90,7 @@ describe('inspect', () => {
 
   describe('cells without a glyph', () => {
     const puzzle = () => ({ ...run(initialState(), place('Sol', B), place('Luna', A)), honey: D(12480) });
-    /** The first hive (its ☿ sanctum at (0,-2)) with a Conduit on A. */
+    /** The first hive (its ☿ sanctum at (-1,2)) with a Conduit on A. */
     const marked = (): GameState => {
       const s = initialState();
       return {
@@ -119,7 +119,7 @@ describe('inspect', () => {
     });
 
     it('shows a sanctum with the glyph of the planet it holds, and its resistance', () => {
-      expect(readout({ q: 0, r: -2 }, marked())).toEqual(['☿ Sanctum · Mercury', 'Conquering it unseals Mercury', 'Resistance 1e6 · 0%']);
+      expect(readout({ q: -1, r: 2 }, marked())).toEqual(['☿ Sanctum · Mercury', 'Conquering it unseals Mercury', 'Resistance 24\u2009000 · 0%']);
     });
 
     it('shows the one tint a locked qliphah accepts', () => {
@@ -127,7 +127,7 @@ describe('inspect', () => {
       expect(readout({ q: 2, r: -1 }, initialState())).toEqual([
         'Qliphah · ring 2',
         'Conquering it adds the cell to the hive',
-        'Resistance 1e6 · 0%',
+        'Resistance 18\u2009000 · 0%',
         'Accepts 🜁 only',
       ]);
       const s = initialState();

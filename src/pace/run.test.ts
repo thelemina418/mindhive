@@ -87,13 +87,14 @@ describe('runPace', () => {
     const report = runPace({ hours: 3, milestones: [], strategies: PLAYERS.plain });
     // Tending before session 1 and after each of four, sessions ☉, ☽, ☉, ☽.
     // Opening: A and B open, ☉ 1 and ☽ 1. A planet's levels come at 0.5h and
-    // 1.5h on it, each one more glyph. (1,-1) falls after session 1, (0,-1) after session 2.
+    // 1.5h on it, each one more glyph. (0,1) falls in session 1; then the ☿
+    // sanctum beside it is the target, and nothing else falls by 3h.
     expect(report.tendings.map((t) => [t.hours, t.openCells, t.glyphAllowance])).toEqual([
       [0, 2, 2],
       [50 / 60, 3, 3],
-      [100 / 60, 4, 4],
-      [150 / 60, 4, 5],
-      [200 / 60, 4, 6],
+      [100 / 60, 3, 4],
+      [150 / 60, 3, 5],
+      [200 / 60, 3, 6],
     ]);
     expect(report.tendings[0]!.levelsBought).toBe(0);
     expect(report.tendings[1]!.levelsBought).toBeGreaterThan(0);

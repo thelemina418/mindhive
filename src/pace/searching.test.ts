@@ -5,9 +5,9 @@ import { apply, initialState, keyOf, type GameState, type Hex } from '../engine/
 const move = (id: string) => PLAYERS.searching.find((s) => s.id === id)!;
 const target = move('target-goal-sanctum-first');
 
-/** The first seed's ☿ sanctum, and the ring-1 cell between it and the Heart. */
-const MERCURY = { q: 0, r: -2 };
-const INNER = { q: 0, r: -1 };
+/** The first seed's ☿ sanctum, on a ring-2 edge cell, and one of the two ring-1 cells between it and the Heart. */
+const MERCURY = { q: -1, r: 2 };
+const INNER = { q: -1, r: 1 };
 const A = { q: 1, r: 0 };
 const B = { q: 2, r: 0 };
 
@@ -50,8 +50,8 @@ describe('the searching player’s placement', () => {
 
 describe('the searching player’s targeting', () => {
   it('targets the Goal’s sanctum first when some layout diverts into it, keeping that layout', () => {
-    // ☿ borders the open, empty (0,-1). Nothing diverts into it as laid out,
-    // but moving a glyph onto (0,-1) does; ring-1 qliphoth would fall far sooner.
+    // ☿ borders the open, empty (-1,1). Nothing diverts into it as laid out,
+    // but moving a glyph onto (-1,1) does; ring-1 qliphoth would fall far sooner.
     const targeted = target.tend(laidOutWith([INNER]), 0);
     expect(targeted.hive.target).toEqual(MERCURY);
     expect(targeted.hive.contents[keyOf(INNER)]).toBeDefined();

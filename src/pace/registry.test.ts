@@ -18,24 +18,50 @@ describe('the planet-level milestones', () => {
   });
 });
 
-describe.each(['plain', 'searching'] as const)('the %s player on today’s model (the wall #55 describes)', (player) => {
-  /** The first seed's ☿ sanctum. */
-  const MERCURY = { q: 0, r: -2 };
+describe.each(['plain', 'searching'] as const)('the %s player against Nigredo’s resistance table', (player) => {
+  /** The first seed's ☿ sanctum, on a ring-2 edge cell. */
+  const MERCURY = { q: -1, r: 2 };
 
-  it('targets the ☿ sanctum at every tending once it borders the hive, and does not unseal ☿ in 15h', () => {
+  it('targets the ☿ sanctum at every tending from when it borders the hive until it is unsealed, in 3–5h', () => {
     const seen: { reachable: boolean; targeted: boolean }[] = [];
     const spy: Strategy = {
       id: 'spy',
       tend: (s) => {
-        seen.push({ reachable: canTarget(s, MERCURY), targeted: s.hive.target?.q === 0 && s.hive.target.r === -2 });
+        if (s.unsealed.includes('Mercury')) return s;
+        seen.push({ reachable: canTarget(s, MERCURY), targeted: s.hive.target?.q === MERCURY.q && s.hive.target.r === MERCURY.r });
         return s;
       },
     };
     const report = runPace({ hours: 15, milestones: MILESTONES, strategies: [...PLAYERS[player], spy] });
     expect(seen.some((t) => t.reachable)).toBe(true);
     expect(seen.filter((t) => t.reachable && !t.targeted)).toEqual([]);
-    expect(report.unreached.map((m) => m.id)).toContain('unseal-mercury');
+    const mercury = report.reached.find((m) => m.id === 'unseal-mercury')!.hours;
+    expect(mercury).toBeGreaterThanOrEqual(3);
+    expect(mercury).toBeLessThanOrEqual(5);
   }, 30_000);
+});
+
+describe('the pace runs recorded for #58', () => {
+  /** First conquest, ☿ and ♀ unsealed, in credited hours (null if not reached), over 15h. */
+  const run = (player: 'plain' | 'searching', seed: number) => {
+    const report = runPace({ hours: 15, milestones: MILESTONES, strategies: PLAYERS[player], seed });
+    const at = (id: string) => report.reached.find((m) => m.id === id)?.hours ?? null;
+    return [at('first-conquest'), at('unseal-mercury'), at('unseal-venus')];
+  };
+  // docs/build-log.md (#58). The plain player stalls once a Luna with no
+  // source behind it holds the one open cell beside the sanctum it wants: ♀
+  // on every seed, ☿ on seed 7. No resistance table moves that.
+  const recorded = {
+    plain: { 1: [50, 250, null], 4: [50, 250, null], 5: [50, 250, null], 7: [50, null, null], 42: [50, 250, null] },
+    searching: { 1: [50, 250, 500], 4: [50, 250, 450], 5: [50, 250, 450], 7: [50, 300, 500], 42: [50, 250, 550] },
+  } as const;
+
+  for (const player of ['plain', 'searching'] as const) {
+    it.each([1, 4, 5, 7, 42] as const)(`${player} player, seed %i`, (seed) => {
+      const minutes = recorded[player][seed].map((m) => (m === null ? null : m / 60));
+      expect(run(player, seed)).toEqual(minutes);
+    }, 30_000);
+  }
 });
 
 describe('the conquest milestones', () => {
@@ -97,14 +123,11 @@ describe('the zodiac milestones', () => {
     expect(report.reached.find((m) => m.id === 'leo-bought')?.hours).toBe(50 / 60);
   });
 
-  it('reports the crossover on the default seed within 15 hours for the plain player, and neither ☿ nor ♀ unsealed', () => {
+  it('reports the crossover on the default seed within 15 hours for the plain player', () => {
     const report = runPace({ hours: 15, milestones: MILESTONES, strategies: PLAYERS.plain });
     const at = (id: string) => report.reached.find((m) => m.id === id)?.hours;
-    // The pace run recorded in docs/build-log.md (#56). Ring 2's 1e6
-    // resistance holds both sanctums until #58.
-    expect(at('zodiac-outpaces-production')).toBe(400 / 60);
-    expect(at('unseal-mercury')).toBeUndefined();
-    expect(at('unseal-venus')).toBeUndefined();
+    // The pace run recorded in docs/build-log.md (#58).
+    expect(at('zodiac-outpaces-production')).toBe(800 / 60);
   }, 30_000);
 
   const outpaces = zodiac[1]!;
