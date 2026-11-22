@@ -37,6 +37,13 @@ function prng(seed: number): () => number {
   };
 }
 
+/**
+ * The seed of the hive the `swarms`-th swarm founds, from the seed of the hive
+ * before it: the PRNG's first draw, seeded by both, as a 32-bit integer. A run
+ * is reproducible from its first seed.
+ */
+export const nextSeed = (seed: number, swarms: number): number => Math.floor(prng((seed ^ Math.imul(swarms, 0x9e3779b9)) >>> 0)() * 4294967296);
+
 const pick = <T>(rand: () => number, xs: readonly T[]): T => xs[Math.floor(rand() * xs.length)]!;
 
 /** The first `k` of a seeded shuffle of `xs`. */
@@ -87,7 +94,7 @@ const sealedCell = (table: ResistanceTable, r: number, sanctum: Planet | null, l
  * sealed; beyond it, unmapped. ☿ and ♀ sanctums sit in ring 2, ☿ on an edge
  * cell and ♀ on a corner, never on or beside an opening cell and never beside
  * each other; a planet in `unsealed` gets none, its cell an ordinary
- * qliphah. From `lockFromRing` outward, round(n × lockShare) of each ring's
+ * qliphah (`sanctums` still records every planet's cell). From `lockFromRing` outward, round(n × lockShare) of each ring's
  * n ordinary qliphoth are element-locked to an element the arc can make.
  * Allowance is the opening ☉ 1 and ☽ 1.
  */
@@ -102,6 +109,7 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
 
   // Every sanctum is placed, so a planet's cell does not move when another is unsealed.
   const sanctums = new Map<CellKey, Planet>();
+  const sites: Partial<Record<Planet, CellKey>> = {};
   const placed: Hex[] = [];
   for (const { planet, ring: r, inward } of SANCTUM_CELLS) {
     const free = cellsWithin(r).filter(
@@ -109,6 +117,7 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
     );
     const cell = pick(rand, free);
     placed.push(cell);
+    sites[planet] = keyOf(cell);
     if (!unsealed.includes(planet)) sanctums.set(keyOf(cell), planet);
   }
 
@@ -132,5 +141,5 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
             ? sealedCell(table, n, sanctums.get(k) ?? null, locks.get(k) ?? null, swarmCount)
             : { kind: 'unmapped' };
   }
-  return { cells, contents: {}, maxRadius: radius, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} }, target: null, conquered: [] };
+  return { cells, contents: {}, maxRadius: radius, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} }, target: null, conquered: [], sanctums: sites };
 }

@@ -1194,3 +1194,23 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 - **The pace players** still place only first varieties, so no pinned hours moved.
 - Seams tested: the engine API (`availableVarieties`, `apply` place, `hiveRates` routes, paths, diversion and `bySource`, `grimoireEntries`) on a fixture with every cell within radius 4 open and `swarms` edited to 1; `inspect` for both effect lines and Ishtar's `Diverting` line.
 
+### #62 Swarm and royal jelly
+
+**Built**:
+- **`canSwarm(state)` and `swarm { at }`** (`src/engine/swarm.ts`): refused, the same state, before ☿ and ♀, outside tending or with an honesty report owed. A swarm pays `jellyGain` into `royalJelly`, raises `swarms`, founds `generateHive(nextSeed(seed, swarms), swarms, unsealed)`, clears honey, `hiveHoney`, Tide, `absorbed`, `zodiac` and the report, and appends a `swarm` history entry with the jelly it paid.
+- **`jellyGain(state)`**: `floor((conquests + 5 × sanctums) × (1 + log10(hiveHoney) / 10))`, weights in `TUNING.jelly`.
+- **`SWARM`**: the one Resets/Keeps table. The confirmation renders it; the swarm tests iterate it (every reset item equals a fresh game's, every kept item is unchanged).
+- **UI**: `Swarm · N jelly` beside the Goal while `canSwarm` holds; `SwarmDialog` (its own component) with `Resets`, `Keeps`, `+N royal jelly`, `Cancel` and `Swarm`; `Royal jelly · N` beside honey from the first swarm. The dialog's open flag is a new optional `swarming` signal on `App`.
+- **Almanac** lists a swarm with its jelly; **Grimoire** gains `Swarm` and `Royal jelly`; **disclosure** gains `swarm` and `jelly`.
+- **Save v15**: v14 migrates with `royalJelly` 0, `hiveHoney` rebuilt, and `hive.sanctums` filled. The shape check takes `hive.sanctums` apart from the template (which planets are placed depends on the arc).
+
+**Improvised**:
+- **`hive.sanctums`** (planet → cell key) on the hive. Jelly must count an already-unsealed planet's cell as a sanctum, but the generator leaves that cell an ordinary qliphah, and a conquered sanctum is an open cell. Deriving the cells again from the seed was rejected: #58 moved the sanctums without a save migration, so an older save's hive need not match its seed's.
+- **The v14 migration's `hiveHoney`** is every history entry's honey, plus the trusted honey of a report still owed (not yet in the history), plus what a running session or breather has made so far. Honey held in an owed report is counted when it is answered Working. Its `hive.sanctums` takes the sealed sanctums, and for an unsealed planet the generator's cell for the save's seed if that cell was conquered; a pre-#58 hive whose cell doesn't match counts that conquest as ordinary.
+- **The banked breather survives a swarm** (real flow time banked it; neither list names it). Intentions, the Grimoire and the last habit are kept too.
+- **`nextSeed`**: mulberry32 seeded by `seed XOR (swarms × 0x9e3779b9)`, first draw as a 32-bit integer.
+- **The rounding hair**: 10⁻⁹ added before `floor`, so `floor(11 × 1.6)` is 17 even if `log10(10⁶)` comes back a ulp short.
+- **The Swarm button** shows only while `canSwarm` holds (not merely once disclosed), so it disappears while a report is owed, as Begin flow's controls do.
+- **The Keeps list** omits Queen row purchases until the Queen row ticket adds them to `SWARM`.
+- **The pace players** do not swarm yet (#63), so no pinned hours moved.
+- Seams tested: the engine API (`canSwarm`, `jellyGain`, `apply` swarm, `advance`/`advanceTo` for `hiveHoney`, `disclosure`, `goal`, `grimoireEntries`, `almanac`), the App render (button, confirmation, readout, Almanac row), the copy test, and the save store (v14 fresh, mid-flow owing, past ☿ and ♀; v15 after two swarms round-trips; stale tab).

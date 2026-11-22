@@ -103,6 +103,12 @@ export const TUNING = {
     Nigredo: ['Water', 'Air', 'Earth'],
     Albedo: ['Water', 'Air', 'Earth'],
   } as Readonly<Record<BuiltArc, readonly Element[]>>,
+  /**
+   * Royal jelly paid by a swarm (spec 06): floor((conquest × conquests +
+   * sanctum × sanctums) × (1 + log10(hive honey) / logDivisor)). A sanctum is
+   * also a conquest, so it counts 1 + 5. Fixed by the spec, not tuned.
+   */
+  jelly: { conquest: 1, sanctum: 5, logDivisor: 10 },
 } as const;
 
 /** The four macro stages of the game. */

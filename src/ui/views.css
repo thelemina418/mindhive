@@ -190,3 +190,31 @@ button[data-unseen]::after {
   stroke-width: 0.8;
   opacity: 0.5;
 }
+
+/* The swarm confirmation: engraved like the Begin flow dialog, its two lists side by side. */
+.swarm {
+  max-width: 32rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--gold);
+}
+
+.swarm .ledger {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+}
+
+.swarm h3 {
+  margin: 0 0 0.25rem;
+  font-size: inherit;
+}
+
+.swarm ul {
+  margin: 0 0 0.75rem;
+  padding-left: 1.2rem;
+}
+
+.swarm .swarm-actions {
+  margin: 0;
+  text-align: right;
+}

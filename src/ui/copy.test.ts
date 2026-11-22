@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { GOALS, SIGNS } from '../engine/engine';
+import { GOALS, SIGNS, SWARM } from '../engine/engine';
 
 // philosophy.md, Words rule 4: banned in UI copy, along with exclamation marks.
 const BANNED = [
@@ -103,6 +103,22 @@ describe('UI copy', () => {
     const goals = Object.values(GOALS).flatMap((list) => list.map((g) => g.text));
     expect(goals).toContain('Place Sol where its qi reaches the Heart');
     expect(offending(goals)).toEqual([]);
+  });
+
+  it('includes the swarm: its button, confirmation and the royal jelly readout', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    expect(all).toEqual(expect.arrayContaining(['Swarm ·', 'jelly', 'Resets', 'Keeps', 'royal jelly', 'Royal jelly ·', 'Swarm', 'Cancel']));
+  });
+
+  it('in the swarm’s Resets and Keeps lists uses the progression map’s words, with no banned word', () => {
+    const map = readFileSync(join(UI, '../../docs/design/progression-map.md'), 'utf8').toLowerCase();
+    const labels = [...SWARM.resets, ...SWARM.keeps].map((i) => i.label);
+    // Each label's first words are the map's (Swarm: Resets, Keeps), or the spec's two additions, Tide and sigil allowance.
+    for (const label of labels) {
+      const head = label.toLowerCase().split(',')[0]!;
+      expect(map.includes(head) || ['tide', 'sigil allowance'].includes(head), label).toBe(true);
+    }
+    expect(offending(labels)).toEqual([]);
   });
 
   it('in the zodiac row’s sign names has no banned word and no exclamation mark', () => {
