@@ -6,4 +6,6 @@ Everything that differs by arc is looked up by it, never read as a Nigredo const
 
 The generator takes the arc from the swarm count it is given (`generateHive(seed, swarms, unsealed)`), so a hive is laid out in the arc it will be played in. A hive already saved keeps its cells and `maxRadius`; only the next hive generated follows a new arc's rules.
 
+An arc may also map a cell beyond its radius when its target needs one. Albedo's target is "♄ sanctum reachable", but ♄ sits in ring 4, Citrinitas's territory. The reading (spec 06, #68): once ♂ and ♃ are both unsealed, each new Albedo hive maps the ♄ sanctum's one ring-4 cell, which may be reached (it borders an open cell) but not targeted, since targeting stays bounded by the radius. `maxRadius` is unchanged; `isMapped(hive, cell)` is the radius plus that cell. Spec 07 may adopt this cell as ♄'s sanctum or replace it when Citrinitas maps ring 4.
+
 We rejected storing the arc beside `swarms`. It would have made the arc readable without a query, but every place that changes the facts would also have to change the arc, and a save edited by hand or exported mid-change could hold an arc the facts deny. We also rejected an arc that "advances" through an action: the map's gates (first swarm, ♄ unsealed, ☉ at level 25) are already facts in the state, so there is nothing for such an action to add.

@@ -15,6 +15,7 @@ import {
   signOpen,
   targetUnlocked,
   CATALOGUE,
+  isMapped,
   keyOf,
   PLANET_SYMBOL,
   ring,
@@ -98,7 +99,7 @@ export function Inspector({ state, rates, inspected, dispatch, now }: InspectorP
       ? inspectQueen(inspected, state)
       : inspect(inspected, state, rates);
   const cellState = cell && state.hive.cells[keyOf(cell)];
-  const sanctum = cellState?.kind === 'sealed' && cellState.sanctum !== null && ring(cell!) <= state.hive.maxRadius;
+  const sanctum = cellState?.kind === 'sealed' && cellState.sanctum !== null && isMapped(state.hive, cell!);
   return (
     <aside class="inspector" aria-label="Inspector">
       {lines.map((line, i) => (
@@ -147,7 +148,7 @@ function TargetControl({ state, cell, dispatch, now }: { state: GameState; cell:
 export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[] {
   const k = keyOf(cell);
   const { hive } = state;
-  const at = ring(cell) > hive.maxRadius ? undefined : hive.cells[k];
+  const at = isMapped(hive, cell) ? hive.cells[k] : undefined;
   switch (at?.kind) {
     case undefined:
     case 'unmapped':
@@ -155,6 +156,8 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
     case 'heart':
       return ['Heart', `Honey  ${fmt(state.honey)}  · ${fmtRate(rates.honey)}/s`];
     case 'sealed':
+      // ♄'s sanctum is mapped beyond the radius, reached but sealed until spec 07.
+      if (ring(cell) > hive.maxRadius) return [`${PLANET_SYMBOL.Saturn} sanctum · sealed`];
       return [
         ...(at.sanctum
           ? [`${PLANET_SYMBOL[at.sanctum]} Sanctum · ${at.sanctum}`, `Conquering it unseals ${at.sanctum}`]

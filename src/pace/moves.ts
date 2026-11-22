@@ -75,14 +75,18 @@ export function resistanceLeft(state: GameState, c: Hex): Num {
 /** Whether two cells are the same cell. */
 export const sameCell = (a: Hex, b: Hex): boolean => keyOf(a) === keyOf(b);
 
-/** The sanctums in the order Nigredo's Goal line names them (GOALS.Nigredo): ☿'s, then ♀'s. */
-const GOAL_SANCTUMS: readonly Planet[] = ['Mercury', 'Venus'];
+/**
+ * The sanctums in the order the Goal lines name them: Nigredo's ☿ and ♀
+ * (GOALS.Nigredo), then Albedo's ♂, ♃ and ♄ (GOALS.Albedo).
+ */
+const GOAL_SANCTUMS: readonly Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
 
 /**
- * The cell of the sanctum the Goal names, or leads toward: ☿'s until ☿ is
- * unsealed, then ♀'s. Before the Goal reaches ☿ (Place Sol, Conquer the
- * shell) it is still ☿'s, the first sanctum on the line. Null once both are
- * unsealed, or when this hive has no such sanctum.
+ * The cell of the sanctum the Goal names, or leads toward: the first on the
+ * line whose planet is still sealed, ☿'s, then ♀'s, ♂'s, ♃'s and ♄'s. Before
+ * the Goal reaches it (Place Sol, Conquer the shell) it is still that one.
+ * Null when this hive has no such sanctum (♄'s before ♂ and ♃ are both
+ * unsealed). ♄'s cannot be targeted, so it only steers targeting toward it.
  */
 export function goalSanctum(state: GameState): Hex | null {
   const planet = GOAL_SANCTUMS.find((p) => !state.unsealed.includes(p));

@@ -3,6 +3,7 @@ import { createSaveStore, type SaveStorage } from './store';
 import { advanceTo, apply, canSwarm, cellsWithin, FIRST_SEED, generateHive, initialState, keyOf, remaining, ring, TUNING, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { conquerSanctum } from '../engine/sanctum.test-helper';
+import { besideSaturn } from '../engine/saturn.test-helper';
 
 const KEY = 'mindhive.save';
 
@@ -161,6 +162,13 @@ describe('save store', () => {
     const storage = fakeStorage();
     createSaveStore(storage).save(arranged);
     expect(createSaveStore(storage).load()).toEqual(arranged);
+  });
+
+  it('round-trips a hive with the ♄ sanctum mapped beyond its radius', () => {
+    const { state } = besideSaturn();
+    const storage = fakeStorage();
+    createSaveStore(storage).save(state);
+    expect(createSaveStore(storage).load()).toEqual(state);
   });
 
   it('loads a hive saved under the old generator unchanged: its sanctum cells and 1e6 resistances kept', () => {

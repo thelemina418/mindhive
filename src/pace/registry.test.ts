@@ -4,6 +4,7 @@ import { runPace, type TendingMove } from './run';
 import { paceFlags } from './checks';
 import { canTarget, hiveRates, initialState, signCost, signOpen, SIGNS, type GameState } from '../engine/engine';
 import { add, D, sub, ZERO, type Num } from '../engine/num';
+import { besideSaturn, saturnHive } from '../engine/saturn.test-helper';
 
 describe('each player’s checks', () => {
   // ☿ at 2.5h, a tending that buys 7 levels at 2.5h, and allowance 9 against 4 open cells at 3.3h.
@@ -139,6 +140,19 @@ describe('the ♃ milestone', () => {
     const s = initialState();
     expect(jupiter.reached({ ...s, swarms: 1, unsealed: ['Mercury', 'Venus', 'Mars'] })).toBe(false);
     expect(jupiter.reached({ ...s, swarms: 1, unsealed: ['Mercury', 'Venus', 'Jupiter'] })).toBe(true);
+  });
+});
+
+describe('the ♄ sanctum milestone', () => {
+  const saturn = MILESTONES.find((m) => m.id === 'reach-saturn-sanctum')!;
+
+  it('registers ♄ sanctum reached beside the arc’s target', () => {
+    expect({ id: saturn.id, label: saturn.label, target: saturn.target }).toEqual({ id: 'reach-saturn-sanctum', label: '♄ sanctum reached', target: '50–60h' });
+  });
+
+  it('is reached once the ♄ sanctum borders an open cell, and not while it is only mapped', () => {
+    expect(saturn.reached(saturnHive())).toBe(false);
+    expect(saturn.reached(besideSaturn().state)).toBe(true);
   });
 });
 
