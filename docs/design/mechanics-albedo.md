@@ -122,6 +122,16 @@ The second arc, built by spec 06 (`docs/spec/06-albedo.md`, issue #60). Every im
 - **Grimoire**: `Jupiter` appears once a hive has a ♃ sanctum (`hive.sanctums.Jupiter`); `Zeus` once ♃ is unsealed.
 - **Pace runner**: the `♃ unsealed` milestone, target 15–60h. Under the provisional table the default `npm run pace` reports it unreached in 60h, as ♂.
 
+## Albedo's Goal line and the ♄ sanctum
+
+- **Goal list** (`GOALS.Albedo`, `src/engine/goal.ts`): `Place Sol where its qi reaches the Heart`, `Conquer the shell beside the Heart`, `Reach the ♂ sanctum`, `Unseal ♂`, `Reach the ♃ sanctum`, `Unseal ♃`, `Reach the ♄ sanctum`, `Swarm`. The first two are per hive; `Unseal ♂` and `Unseal ♃` read `unsealed`, so they and their `Reach` items stay done in every later hive. `Swarm` is always done in Albedo (`swarms ≥ 1`), so it shows only once ♄'s sanctum is reached; before that, a hive with ♂ and ♃ unsealed shows `Reach the ♄ sanctum`.
+- **Reached** (`sanctumReached(state, planet)`, exported for the pace runner): the planet is unsealed, or a sealed cell holding its sanctum borders an open cell or the Heart. Before #68 it also asked that the cell be targetable; for ☿, ♀, ♂ and ♃, always within the radius, the two agree.
+- **The ♄ sanctum** (the spec's one framework gap; ADR 0006 records it as an arc reading). Once ♂ and ♃ are both in `unsealed`, a newly generated Albedo hive maps one cell of ring 4 for ♄; the rest of ring 4 stays unmapped. The current hive is never changed: the cell appears in the next hive a swarm founds.
+  - **Cell**: a ring-4 edge cell (two ring-3 neighbours), drawn last in `SANCTUM_CELLS`, after ♃, never beside an opening cell or another sanctum, recorded in `hive.sanctums.Saturn`. ☿, ♀, ♂ and ♃ keep their cells; locks, drawn after the sanctums, change in those hives only.
+  - **Mapped, not targetable**: `isMapped(hive, cell)` (`src/engine/hive.ts`) is the radius plus this cell. The map draws it as a sealed sanctum with a dim ♄; the Inspector reads only `♄ sanctum · sealed`, and offers no `Target`. Targeting still requires the radius (`isTargetable`), so `target` is refused and automated targeting never picks it.
+  - **Resistance**: spec 07's. The cell holds ring 3's ordinary resistance (×`swarmFactor^swarms`) as a placeholder, never read, since it cannot be targeted.
+- **Pace runner**: `♄ sanctum reached` (`reach-saturn-sanctum`, target 50–60h) reads `sanctumReached(s, 'Saturn')`. The players' Goal-first step (`goalSanctum`, `GOAL_SANCTUMS` in `src/pace/moves.ts`) follows the lists: ☿, ♀, then ♂, ♃, ♄, the first still sealed. In Albedo it now aims at ♂'s sanctum, where before it named none.
+
 ## Pace runner
 
 - **Both players swarm on a stall** (`swarmOnStall`, `src/pace/moves.ts`), as the first move of every tending, through `apply`: when `canSwarm` holds, the hive conquered nothing since the last tending (one whole cycle), and `jellyGain` is above 0. Never at the opening tending.
