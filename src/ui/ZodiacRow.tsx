@@ -22,7 +22,8 @@ function readout(state: GameState, sign: SignInfo): string {
  * The zodiac row (spec 05): the twelve signs in zodiac order. An open sign
  * reads its name, level and next cost, drawn unavailable when unaffordable; a
  * sealed sign is its dim symbol only. A click on an open, affordable sign buys
- * one level. Shown only in tending, so it never buys during flow or a breather.
+ * one level; a shift-click buys as many as honey covers. Shown only in
+ * tending, so it never buys during flow or a breather.
  * Gold and ground only: hue is reserved for elements.
  */
 export function ZodiacRow({ state, dispatch, now }: ZodiacRowProps) {
@@ -40,7 +41,7 @@ export function ZodiacRow({ state, dispatch, now }: ZodiacRowProps) {
               class={open ? undefined : 'sealed'}
               aria-label={open ? undefined : sign.name}
               aria-disabled={open && affordable ? undefined : true}
-              onClick={() => buying && affordable && dispatch({ type: 'buySign', sign: sign.name, max: false, at: now() })}
+              onClick={(e: { shiftKey: boolean }) => buying && affordable && dispatch({ type: 'buySign', sign: sign.name, max: e.shiftKey, at: now() })}
             >
               {open ? readout(state, sign) : sign.symbol}
             </button>

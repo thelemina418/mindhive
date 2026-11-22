@@ -502,3 +502,14 @@ FLAG: 9.2h with no new milestone (☉ level 3 5.8h → end of run 15.0h)
 - **The shape check** requires `zodiac` to be a record of non-negative whole numbers (`levelsFit` in `src/save/shape.ts`). A v13 save gets `zodiac: {}`.
 - **The Zodiac Grimoire entry** (77 words) describes the ruler multiplier, the triplicity bonus and raw qi counting as Fire, which #49 and #50 build. The Tint entry is left for #50.
 - Seams tested: the engine API (`signOpen` via conquering each sanctum, `signCost`, `buySign` via `apply` and its refusals as the same state, `disclosure` and the Grimoire via `reveal`, `advance` and `apply`), the save store (v13 migration fresh and with honesty owed, v14 round-trip, rejected levels), the `App` render and its dispatches, the stylesheet (gold and ground only, sealed dim), the Grimoire entry and the copy collector.
+
+### #51 Max-buy and Ready to tend
+
+**Built**: shift-click on an open, affordable sign sends `buySign { max: true }`, which buys as many levels as honey covers. `maxBuy(state, sign)` (exported) gives the count and total cost. `readyToTend` adds one for each open sign whose next level is affordable, so the flow screen's `Ready to tend · N` counts it.
+
+**Improvised**:
+- **Max-buy pays one level at a time, as +1 buys would**, subtracting each level's cost from what is left, so honey exactly equal to k levels' total buys k (no closed-form float error at the boundary), and max-buy leaves the very honey that k single buys would. For large honey the geometric series estimates k; all but the last 64 levels of the estimate are paid in closed form first, where float error is negligible against honey. A cost too small to change honey stops the loop.
+- **`maxBuy` ignores mode and honesty**: it answers what honey covers. `buySign` keeps the legality checks, shared by +1 and max, so `max: true` is the same no-op in the same cases.
+- **`maxBuy` gives zero levels, costing zero**, for a sealed sign or one with no cost.
+- **Tests that read `Ready to tend` with honey held** now count affordable signs: the flow-screen test (377 honey, ♌ and ♋) reads 3, and the sanctum tests zero the honey to keep counting allowance alone.
+- Seams tested: the engine API (`maxBuy`, `buySign` via `apply` with `max: true` and its refusals as the same state, `readyToTend`), the `App` render (shift-click dispatch, the flow screen's count).

@@ -10,7 +10,7 @@ import { markSeen, openingGrimoire, reveal } from './grimoire';
 import { createHabit, reattune, setIntention } from './habits';
 import { answerHonesty, away, beginFlow, credit, endFlow, join, pauseFlow, remainingSeconds } from './flow';
 import { breathe, breatherHoney, endBreather, takeBreather } from './breather';
-import { buySign } from './zodiac';
+import { buySign, signAffordable, SIGNS } from './zodiac';
 import { session, sessionPlanet, type Action, type GameState, type Mode } from './state';
 
 export * from './hive';
@@ -30,17 +30,18 @@ export { allowedPlanets, levelProgress, levelThreshold, planetAllowance, planetL
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
 export { bankedFor, isFlowLength, remainingSeconds } from './flow';
 export { breatherLength } from './breather';
-export { signAffordable, signCost, signOpen, SIGNS, type SignInfo } from './zodiac';
+export { maxBuy, signAffordable, signCost, signOpen, SIGNS, type SignInfo } from './zodiac';
 
 /**
- * The flow screen's `Ready to tend · N`: what the next tending could do. For
- * now the unplaced glyph and sigil allowance; affordable zodiac levels join it
- * in spec 05.
+ * The flow screen's `Ready to tend · N`: what the next tending could do. The
+ * unplaced glyph and sigil allowance, and each open sign whose next level is
+ * affordable, counted once however many levels honey covers.
  */
 export function readyToTend(state: GameState): number {
   const glyphs = allowedPlanets(state).reduce((n, planet) => n + Math.max(0, remaining(state, planet)), 0);
   const sigils = Object.keys(state.hive.allowance.sigils) as SigilKind[];
-  return sigils.reduce((n, sigil) => n + Math.max(0, remainingSigils(state, sigil)), glyphs);
+  const signs = SIGNS.filter((s) => signAffordable(state, s.name)).length;
+  return sigils.reduce((n, sigil) => n + Math.max(0, remainingSigils(state, sigil)), glyphs + signs);
 }
 
 /**
@@ -130,7 +131,7 @@ function applyAction(state: GameState, action: Action): GameState {
       return targetUnlocked(state) ? layout(state, clearTarget) : state;
     // One level at a time; max-buy comes with spec 05's max-buy ticket.
     case 'buySign':
-      return action.max ? state : buySign(state, action.sign);
+      return buySign(state, action.sign, action.max);
   }
 }
 
