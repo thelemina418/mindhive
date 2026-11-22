@@ -68,3 +68,12 @@ export function buySign(state: GameState, sign: Sign): GameState {
   const cost = signCost(state, sign)!;
   return { ...state, honey: sub(state.honey, cost), zodiac: { ...state.zodiac, [sign]: (state.zodiac[sign] ?? 0) + 1 } };
 }
+
+/**
+ * The multiplier on the qi leaving `planet`'s glyphs:
+ * rulerMultiplier^(the sum of the levels of the signs it rules), ×1 with none.
+ */
+export function rulerMultiplier(zodiac: GameState['zodiac'], planet: Planet): number {
+  const levels = SIGNS.reduce((n, s) => (s.ruler === planet ? n + (zodiac[s.name] ?? 0) : n), 0);
+  return TUNING.zodiac.rulerMultiplier ** levels;
+}

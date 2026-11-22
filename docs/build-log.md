@@ -502,3 +502,14 @@ FLAG: 9.2h with no new milestone (☉ level 3 5.8h → end of run 15.0h)
 - **The shape check** requires `zodiac` to be a record of non-negative whole numbers (`levelsFit` in `src/save/shape.ts`). A v13 save gets `zodiac: {}`.
 - **The Zodiac Grimoire entry** (77 words) describes the ruler multiplier, the triplicity bonus and raw qi counting as Fire, which #49 and #50 build. The Tint entry is left for #50.
 - Seams tested: the engine API (`signOpen` via conquering each sanctum, `signCost`, `buySign` via `apply` and its refusals as the same state, `disclosure` and the Grimoire via `reveal`, `advance` and `apply`), the save store (v13 migration fresh and with honesty owed, v14 round-trip, rejected levels), the `App` render and its dispatches, the stylesheet (gold and ground only, sealed dim), the Grimoire entry and the copy collector.
+
+### #49 Ruler multiplier
+
+**Built**: `rulerMultiplier(zodiac, planet)` in `src/engine/zodiac.ts` is `TUNING.zodiac.rulerMultiplier` (1.25) to the power of the summed levels of the signs that planet rules, so ♊ 2 and ♍ 1 give ☿ ×1.25³. **Its place in the walk**: at each glyph on a route the router applies the principle, then the tint, then the ruler multiplier, then the drain, then the diversion. Every glyph is multiplied, sources included, so a chain of Sols compounds ×(2 × 1.25^L) per Sol; Nun's decayed qi meets the same glyphs and is multiplied too. Salt fixes Tide from the qi entering Luna, before the multiplier, so Cancer leaves Tide/s unchanged and multiplies only what Luna passes on. Conduits and the Heart are not multiplied. Diversion is taken from the multiplied, drained qi, and `forgone` is still the untargeted honey minus the targeted.
+
+Rebased from the first hive (Sol on B, Luna on A, 1.008 honey/s, 0.54 Tide/s): with Leo 1, Sol makes 1 × 2 × 1.25 = 2.5, drained 10% → 2.25; Luna fixes 0.675 Tide/s, passes 1.575, drained 20% → **1.26 honey/s**. With Cancer 1, Sol gives 1.8; Luna fixes 0.54, passes 1.26 × 1.25 = 1.575, drained 20% → 1.26 honey/s, Tide/s still 0.54.
+
+**Improvised**:
+- **`hiveRates` takes `{ hive, zodiac? }`** and caches per hive, then per `zodiac` object (a nested `WeakMap`). A state with no `zodiac` field (some tests and helpers pass only the hive) shares one empty levels object as its key. `buySign` makes a new `zodiac` object, so rates change at once; an unchanged state is still a lookup.
+- **The multiplier is a plain `number`**, as drain and the Conquest shares are; 1.25^L stays well inside a double for any level reachable in Nigredo.
+- Seams tested: `rulerMultiplier`, `hiveRates` (Leo, Cancer, chained Sols, Conduit, drain, diversion and `forgone`), `apply(buySign)` then `hiveRates`, `advance` split many ways, the cache identity, and `inspect` against `hiveRates`. The Inspector, the Heart, honey/s and the Conquest diversion all read `hiveRates`, so they follow the multiplier with no UI change.

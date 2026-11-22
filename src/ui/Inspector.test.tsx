@@ -174,3 +174,13 @@ describe('inspect', () => {
     expect(readout({ q: 0, r: 0 }, s)[1]).toBe('Honey  100  · 1.0/s');
   });
 });
+
+describe('inspect with sign levels', () => {
+  it('with Leo 1 on the first hive, reads the multiplied rates hiveRates reports', () => {
+    // Sol: 1 ×2 ×1.25 = 2.5, drained 10% → 2.25 into Luna; 1.26 honey/s at the Heart.
+    const s = { ...run(initialState(), place('Sol', B), place('Luna', A)), zodiac: { Leo: 1 } };
+    expect(readout(A, s)[2]).toBe('On route from Sol · 2.2 qi/s through');
+    expect(readout(B, s)[3]).toBe('Honey · 1.2/s from this source');
+    expect(readout({ q: 0, r: 0 }, s)[1]).toMatch(/· 1\.2\/s$/);
+  });
+});
