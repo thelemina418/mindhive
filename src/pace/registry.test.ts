@@ -106,6 +106,20 @@ describe('the conquest milestones', () => {
   });
 });
 
+describe('the ♂ milestone', () => {
+  const mars = MILESTONES.find((m) => m.id === 'unseal-mars')!;
+
+  it('registers ♂ unsealed beside the map’s target, within Albedo', () => {
+    expect({ id: mars.id, label: mars.label, target: mars.target }).toEqual({ id: 'unseal-mars', label: '♂ unsealed', target: '15–60h' });
+  });
+
+  it('is reached once ♂ is unsealed, and not before', () => {
+    const s = initialState();
+    expect(mars.reached({ ...s, swarms: 1, unsealed: ['Mercury', 'Venus'] })).toBe(false);
+    expect(mars.reached({ ...s, swarms: 1, unsealed: ['Mercury', 'Venus', 'Mars'] })).toBe(true);
+  });
+});
+
 const buyMove = PLAYERS.plain.find((s) => s.id === 'buy-cheapest-affordable')!;
 
 describe('the buy-cheapest-affordable move', () => {
