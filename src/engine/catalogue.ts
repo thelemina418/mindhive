@@ -62,6 +62,16 @@ export const TUNING = {
     Tzaddi: 10,
     /** The share of a qliphah's drain that qi entering it ignores (spec 04). */
     Peh: 1,
+    /** Qi diverted into a qliphah in the outer ring counts +this share against resistance (mechanics-albedo.md). */
+    Teth: 0.5,
+    /** The share of qi of another tint an element-locked qliphah takes (mechanics-albedo.md). */
+    Lamed: 0.25,
+    /** A source's emission +this share for each ring it lies from the Heart (mechanics-albedo.md). */
+    Yod: 0.1,
+    /** The share of their drain qliphoth in the outer ring lose (mechanics-albedo.md). */
+    Kaph: 0.5,
+    /** The share of its resistance each qliphah beside a conquest counts as absorbed (mechanics-albedo.md). */
+    Mem: 0.1,
   } as Readonly<Record<PathName, number>>,
   /** Path strength is 1 + this × ln(links). */
   pathLinks: 0.5,
@@ -157,8 +167,8 @@ export interface ResistanceTable {
   readonly sanctums: Readonly<Partial<Record<Planet, number>>>;
 }
 
-/** The six Nigredo paths, by the name of their Hebrew letter. */
-export type PathName = 'Samekh' | 'Ayin' | 'Nun' | 'Resh' | 'Tzaddi' | 'Peh';
+/** The six Nigredo paths and the five Albedo ones, by the name of their Hebrew letter. */
+export type PathName = 'Samekh' | 'Ayin' | 'Nun' | 'Resh' | 'Tzaddi' | 'Peh' | 'Teth' | 'Lamed' | 'Yod' | 'Kaph' | 'Mem';
 
 export interface PathInfo {
   /** The two planets the path joins. */
@@ -219,7 +229,46 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
     effect: 'Qi entering a qliphah ignores its drain',
     base: TUNING.paths.Peh,
   },
+  // The five Albedo paths (mechanics-albedo.md, Paths): conquest on ♂'s, reach and rings on ♃'s.
+  Teth: {
+    planets: ['Jupiter', 'Mars'],
+    letter: 'ט',
+    trump: 'Strength',
+    effect: `Qi diverted into the outer ring counts +${percent(TUNING.paths.Teth)}`,
+    base: TUNING.paths.Teth,
+  },
+  Lamed: {
+    planets: ['Mars', 'Sun'],
+    letter: 'ל',
+    trump: 'Justice',
+    effect: `Locked qliphoth take other qi at ${percent(TUNING.paths.Lamed)}`,
+    base: TUNING.paths.Lamed,
+  },
+  Yod: {
+    planets: ['Jupiter', 'Sun'],
+    letter: 'י',
+    trump: 'Hermit',
+    effect: `Sources emit +${percent(TUNING.paths.Yod)} per ring from the Heart`,
+    base: TUNING.paths.Yod,
+  },
+  Kaph: {
+    planets: ['Jupiter', 'Venus'],
+    letter: 'כ',
+    trump: 'Wheel of Fortune',
+    effect: `Qliphoth in the outer ring drain ${percent(TUNING.paths.Kaph)} less`,
+    base: TUNING.paths.Kaph,
+  },
+  Mem: {
+    planets: ['Mars', 'Mercury'],
+    letter: 'מ',
+    trump: 'Hanged Man',
+    effect: `A conquest weakens each qliphah beside it by ${percent(TUNING.paths.Mem)}`,
+    base: TUNING.paths.Mem,
+  },
 };
+
+/** Whether `x` names a path. */
+export const isPath = (x: unknown): x is PathName => typeof x === 'string' && Object.hasOwn(PATHS, x);
 
 /** The four elements a glyph may tint qi with. Spirit comes later. */
 export type Element = 'Fire' | 'Water' | 'Air' | 'Earth';

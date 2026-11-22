@@ -122,7 +122,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Paths: {
     title: 'Paths',
-    body: 'A path connects two planets on the Tree of Life. It is active while one connected chain on the hive holds glyphs of both, and stronger the more pairs that chain holds. Each active path changes how the hive works. Path lines show during flow and breathers.',
+    body: 'A path connects two planets on the Tree of Life. It is active while one connected chain on the hive holds glyphs of both, and stronger the more pairs that chain holds. Each active path changes how the hive works: conquest on the paths of ♂, reach and rings on those of ♃. Path lines show during flow and breathers; click a path’s letter to read its effect.',
     diagram: <PathDiagram />,
   },
   Tide: {

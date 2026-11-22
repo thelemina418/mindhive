@@ -299,6 +299,9 @@ summary {
   fill: var(--gold);
   font-size: 3.6px;
   opacity: 0.7;
+  /* The letter alone takes clicks, to inspect its path; the lines leave them to the cells. */
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 /* The target's resistance bar: a faint outlined track, its absorbed share a heavier gold stroke along it. */

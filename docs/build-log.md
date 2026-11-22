@@ -1402,3 +1402,19 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 **For later tickets**:
 - `#73` (table derivation): derive ring 3 and the sanctum multiples with these Queen numbers in place; later hives open with up to five ring-1 cells (the kit) and a multiplier of ×2.5 or more, and are stalled by ring 2 (18 000 × 1.5^swarms) within 2.5–5h. Seed 4's worthwhile flag comes from its second hive stalling after two ring-1 cells; seed 7's from its first swarm at 16.7h. If rings 1–2 are re-derived under the Queen row's effects (the spec allows it), re-check `worthwhileSwarm`. Queen bases and growth are first-pass; retune them only alongside the table, and keep the multiplier the item the first jelly mostly buys, since it is one of only two that act on the second hive.
 - Seams tested: the engine API (`apply` buyQueen and swarm, `queenCost`, `queenMaxBuy`, `hiveRates` and its cache, `jellyGain`, `disclosure`, `grimoireEntries`, the Goal list), the App render (Queen row, Inspector, stylesheet guard), the save store (v14 migration, v15 round-trip with Queen levels, rejected Queen levels), and the pace runner (`buy-queen-cheapest` on edited states, `runPace` across hives, `worthwhileSwarmFlags`, `tendingRecord`, each player's checks).
+
+### #72 Five new paths
+
+**Built**:
+- **Teth ♃–♂, Lamed ♂–☉, Yod ♃–☉, Kaph ♃–♀, Mem ♂–☿** in `PATHS` with their Golden Dawn letters and trumps, bases in `TUNING.paths`, active and scaled by strength as the six Nigredo paths. Named in `GLOSSARY.md` (Path names) first.
+- **Router** (`routing.ts`): Yod on emission beside Ayin; Kaph in `drainAt`; Teth and Lamed in a glyph's diversion (`takes` replaces `accepts`). **Conquest** (`conquest.ts`): Mem in `conquer` (`weakened`).
+- **UI**: a path's letter on the map inspects the path (`inspectPath`: name, planets and trump; effect; `Active · ×1.34` or `Not active`); `Inspected` gains `PathName`. Grimoire's Paths entry updated. The copy test covers the readout and every path's name, trump and effect.
+
+**Improvised** (recorded in `mechanics-albedo.md`, Paths):
+- **Teth**: qi diverted into the outer ring counts +50% against resistance. **Lamed**: locked qliphoth take other qi at 25%, the route losing the share in full. **Yod**: sources emit +10% per ring from the Heart. **Kaph**: qliphoth in the outer ring drain 50% less. **Mem**: a conquest weakens each qliphah beside it by 10% of its resistance. Each × strength; Lamed's and Kaph's shares are capped at all and none.
+- **The outer ring** is the arc's radius, so Teth and Kaph follow spec 07's radius 4.
+- **Lamed makes a locked qliphah targetable by the automated pick** when the hive's glyphs border it, at 25% speed; Mem's weakened qliphoth are favoured by it. Neither was tuned against the pace.
+- **The Inspector shows paths by clicking the letter**, a third kind of selection beside cells and signs. A glyph's readout already uses its five lines, and the Heart's would overflow with eleven paths.
+- **Zeus tests**: every Zeus there shares a component with the ring-2 Sol, so Yod raises its emission; their expected ratios now carry Yod's factor (×1.2, ×1.27 with two Zeuses). No ♃-free reference can have Yod.
+- **No pinned pace hours moved**: the pace players reach neither ♂ nor ♃ in 60h under the provisional table, so none of the five paths activates for them. #73's derived table may change that; Yod (any Zeus near a Sol) and Mem are the two most likely to show in the players' hours.
+- Seams tested: the engine API (`hiveRates` paths, honey, drain, diversion and `forgone` on fixture layouts; `advance` to conquer for Mem), the Inspector's `inspectPath`, the App's letter click, and the copy test.

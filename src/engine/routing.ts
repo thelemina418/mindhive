@@ -60,12 +60,15 @@ export interface CellFlow {
 
 /**
  * A glyph's drain: `drainPerQliphah` for each sealed cell within the arc's
- * radius bordering it, capped at 1. Unmapped cells do not count.
+ * radius bordering it, capped at 1. Unmapped cells do not count. With Kaph, a
+ * qliphah in the outer ring (the arc's radius) drains `1 − outer` less.
  */
-function drainAt(hive: Hive, cell: Hex): number {
-  const sealed = neighbours(cell).filter(
-    (n) => ring(n) <= hive.maxRadius && hive.cells[keyOf(n)]?.kind === 'sealed',
-  ).length;
+function drainAt(hive: Hive, cell: Hex, outer: number): number {
+  let sealed = 0;
+  for (const n of neighbours(cell)) {
+    if (ring(n) > hive.maxRadius || hive.cells[keyOf(n)]?.kind !== 'sealed') continue;
+    sealed += ring(n) === hive.maxRadius ? outer : 1;
+  }
   return Math.min(1, TUNING.conquest.drainPerQliphah * sealed);
 }
 
@@ -90,13 +93,15 @@ function amplifierAt(hive: Hive, cell: Hex): number {
 }
 
 /**
- * Whether the target takes qi of `tint` as it leaves a bordering glyph: an
- * element-locked target only its own element, an ordinary one any tint, raw included.
+ * The share of the qi of `tint` the target counts as it leaves a bordering
+ * glyph: all of it for an ordinary target, any tint, raw included, or for an
+ * element-locked one of its own element; `other` of any other tint (Lamed,
+ * else none).
  */
-function accepts(hive: Hive, tint: Element | null): boolean {
+function takes(hive: Hive, tint: Element | null, other: number): number {
   const at = hive.target && hive.cells[keyOf(hive.target)];
   const lock = at?.kind === 'sealed' ? at.lock : null;
-  return lock === null || tint === lock;
+  return lock === null || tint === lock ? 1 : other;
 }
 
 /**
@@ -138,8 +143,11 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
  * what is left. With Peh the diverted share ignores a share `ignore` of the
  * drain: of L qi/s leaving a glyph, s·L·(1 − d·(1 − ignore)) is diverted and
  * (1 − s)·L·(1 − d) flows on. A glyph with a `conquest` factor (Ares)
- * counts its diverted qi that many times against resistance; what flows on
- * is the same, so honey is too.
+ * counts its diverted qi that many times against resistance, and so does a
+ * target in the outer ring by `counts` (Teth); a locked target counts qi of
+ * another tint by `other` (Lamed, else it takes none). What flows on is the
+ * same, so honey is too. With Kaph, outer-ring qliphoth drain `outer` of
+ * their share.
  * `passing` is told, for each occupied cell, the qi/s entering it, the Tide/s
  * fixed from the qi there, its drain and the qi/s it diverts.
  */
@@ -149,7 +157,7 @@ function flowAlong(
   emitted: Num,
   fixing: boolean,
   ruler: (planet: Planet) => number,
-  conquest: { share: number; ignore: number },
+  conquest: { share: number; ignore: number; outer: number; counts: number; other: number },
   passing: (cell: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num) => void,
 ) {
   let qi: Qi = { rate: emitted, tint: null, fixed: ZERO };
@@ -195,12 +203,13 @@ function flowAlong(
     }
     if (content?.kind === 'glyph') {
       // In a breather a Selene spares herself and the glyphs beside her their drain.
-      drain = !fixing && [c, ...neighbours(c)].some((n) => salts(hive, n)) ? 0 : drainAt(hive, c);
+      drain = !fixing && [c, ...neighbours(c)].some((n) => salts(hive, n)) ? 0 : drainAt(hive, c, conquest.outer);
       const leaving = qi.rate;
-      if (reachesTarget(hive, c) && accepts(hive, qi.tint)) {
-        const { share, ignore } = conquest;
-        // Ares counts what it diverts ×TUNING.ares against resistance; the route loses only the qi itself.
-        diverted = mul(leaving, share * (1 - drain * (1 - ignore)) * (CATALOGUE[content.variety].conquest ?? 1));
+      const taken = reachesTarget(hive, c) ? takes(hive, qi.tint, conquest.other) : 0;
+      if (taken > 0) {
+        const { share, ignore, counts } = conquest;
+        // Ares and Teth count what is diverted more against resistance, Lamed less; the route loses only the qi itself.
+        diverted = mul(leaving, share * (1 - drain * (1 - ignore)) * (CATALOGUE[content.variety].conquest ?? 1) * counts * taken);
         qi = { ...qi, rate: mul(leaving, (1 - share) * (1 - drain)) };
       } else if (drain > 0) qi = { ...qi, rate: mul(leaving, 1 - drain) };
     }
@@ -224,10 +233,18 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, fixin
   const strengthOf = (name: PathName) => paths.find((p) => p.path === name)?.strength ?? 0;
   // Ayin: Sol emission +50% × strength, hive-wide, for every source it boosts.
   const ayinBoost = 1 + TUNING.paths.Ayin * strengthOf('Ayin');
+  // Yod: every source emits +10% × strength for each ring it lies from the Heart, a layout factor.
+  const yod = TUNING.paths.Yod * strengthOf('Yod');
   // Tzaddi: diversion +10 points × strength. Peh: diverted qi ignores this share of the drain.
   const conquest = {
     share: TUNING.conquest.divertShare + (TUNING.paths.Tzaddi / 100) * strengthOf('Tzaddi'),
     ignore: Math.min(1, TUNING.paths.Peh * strengthOf('Peh')),
+    // Kaph: the share of its drain an outer-ring qliphah keeps, never below none.
+    outer: Math.max(0, 1 - TUNING.paths.Kaph * strengthOf('Kaph')),
+    // Teth: qi diverted into a target in the outer ring counts +50% × strength against its resistance.
+    counts: hive.target && ring(hive.target) === hive.maxRadius ? 1 + TUNING.paths.Teth * strengthOf('Teth') : 1,
+    // Lamed: a locked target counts this share of qi of another tint.
+    other: Math.min(1, TUNING.paths.Lamed * strengthOf('Lamed')),
   };
   let honey = ZERO;
   let tide = ZERO;
@@ -257,8 +274,8 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, fixin
     if (content.kind !== 'glyph') continue;
     const { emits: base, ayin } = CATALOGUE[content.variety];
     if (base === undefined) continue;
-    const emitted = ayin ? mul(base, ayinBoost) : base;
     const source = hexOf(k);
+    const emitted = mul(ayin ? mul(base, ayinBoost) : base, 1 + yod * ring(source));
     const cells = pulledRoute(hive, source) ?? route(hive, source);
     bySource[k] = ZERO;
     // A stranded source makes nothing (ADR-0001), unless Nun decays its qi into a route.
