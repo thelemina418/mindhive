@@ -28,6 +28,12 @@ export const TUNING = {
    */
   ares: 2,
   /**
+   * Zeus' Sulphur: the qi on any route passing Zeus or a glyph beside him is
+   * multiplied ×this, once per route however many it passes (ADR 0004). A
+   * geometry factor: it depends on the layout, never on a level.
+   */
+  zeus: 1.5,
+  /**
    * The zodiac (spec 05). A sign's next level costs baseCost × costGrowth^level;
    * a sign with no base cost cannot be bought yet. Each level adds rulerBonus
    * to its ruler's multiplier, which applies once per route (ADR 0004), and
@@ -37,7 +43,7 @@ export const TUNING = {
     costGrowth: 1.6,
     rulerBonus: 0.25,
     triplicityBonus: 0.1,
-    baseCost: { Leo: 50, Cancer: 80, Gemini: 2000, Virgo: 3500, Taurus: 6000, Libra: 9000, Aries: 60_000, Scorpio: 90_000 } as SignLevels,
+    baseCost: { Leo: 50, Cancer: 80, Gemini: 2000, Virgo: 3500, Taurus: 6000, Libra: 9000, Aries: 60_000, Scorpio: 90_000, Sagittarius: 120_000, Pisces: 180_000 } as SignLevels,
   },
   /**
    * Each path's base number, which its effect scales by strength
@@ -94,12 +100,12 @@ export const TUNING = {
    * in each ring (rings[0] is ring 1), and each sanctum's as a multiple of
    * its ring's. Set so the plain pace player reaches the progression map's
    * hours; an unsealed planet's cell takes its ring's ordinary value.
-   * Albedo's ring 3 and ♂ multiple are provisional (#65): spec 06 derives
+   * Albedo's ring 3 and ♂ and ♃ multiples are provisional (#65, #66): spec 06 derives
    * them from the plain player's pace once that player swarms (#73).
    */
   resistance: {
     Nigredo: { rings: [1_000, 18_000], sanctums: { Mercury: 4 / 3, Venus: 1 } },
-    Albedo: { rings: [1_000, 18_000, 150_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 4 / 3 } },
+    Albedo: { rings: [1_000, 18_000, 150_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 4 / 3, Jupiter: 1 } },
   } as Readonly<Record<BuiltArc, ResistanceTable>>,
   /**
    * The elements a qliphah may be locked to in each arc: those the arc can
@@ -274,6 +280,12 @@ export interface VarietyInfo {
    * unchanged, so honey and `forgone` are too.
    */
   readonly conquest?: number;
+  /**
+   * The factor on the qi of any route that passes this glyph or a glyph
+   * beside it (Zeus), once per route however many such glyphs it passes;
+   * absent for every other glyph. The router applies it.
+   */
+  readonly amplifies?: number;
   /** The store this glyph feeds, which the Inspector shows beside it. */
   readonly store?: 'Tide';
   /**
@@ -320,4 +332,6 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
   Ishtar: { planet: 'Venus', principle: 'Mercury', tint: 'Water', reach: TUNING.ishtarReach, step: mercury },
   // Ares' Sulphur multiplies only the qi it diverts; what passes on is unchanged.
   Ares: { planet: 'Mars', principle: 'Sulphur', tint: 'Fire', conquest: TUNING.ares, step: mercury },
+  // Zeus' Sulphur acts on the routes around him, once each; the router applies it.
+  Zeus: { planet: 'Jupiter', principle: 'Sulphur', tint: 'Air', amplifies: TUNING.zeus, step: mercury },
 };

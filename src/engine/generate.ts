@@ -59,7 +59,8 @@ function choose<T>(rand: () => number, xs: readonly T[], k: number): T[] {
 /**
  * The sanctums, each in its fixed ring and bordering a fixed number of cells
  * of the ring inside it: ☿ on an edge cell (two), so two glyphs can divert
- * into it; ♀ on a corner (one); ♂ on a ring-3 edge cell (two). A hive places
+ * into it; ♀ on a corner (one); ♂ on a ring-3 edge cell (two); ♃ on a
+ * ring-3 corner (one). A hive places
  * those whose ring is within its arc's radius, in this order, so a Nigredo
  * hive draws exactly as it did before ring 3.
  */
@@ -67,6 +68,7 @@ const SANCTUM_CELLS: readonly { planet: Planet; ring: number; inward: number }[]
   { planet: 'Mercury', ring: 2, inward: 2 },
   { planet: 'Venus', ring: 2, inward: 1 },
   { planet: 'Mars', ring: 3, inward: 2 },
+  { planet: 'Jupiter', ring: 3, inward: 1 },
 ];
 
 /** How many cells of the ring inside `c`'s it borders. */
@@ -95,7 +97,8 @@ const sealedCell = (table: ResistanceTable, r: number, sanctum: Planet | null, l
  * The opening cells (the Heart,
  * A and B behind it) are open and every other cell within the arc's radius is
  * sealed; beyond it, unmapped. ☿ and ♀ sanctums sit in ring 2, ☿ on an edge
- * cell and ♀ on a corner, and in Albedo ♂ on a ring-3 edge cell, never on or
+ * cell and ♀ on a corner, and in Albedo ♂ on a ring-3 edge cell and ♃ on a
+ * ring-3 corner, never on or
  * beside an opening cell and never beside each other; a planet in `unsealed` gets none, its cell an ordinary
  * qliphah (`sanctums` still records every planet's cell). From `lockFromRing` outward, round(n × lockShare) of each ring's
  * n ordinary qliphoth are element-locked to an element the arc can make,

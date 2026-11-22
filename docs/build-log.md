@@ -1308,6 +1308,25 @@ FLAG: 6 sign levels bought in the tending at 2.5h
 - `#73` (table derivation): under the provisional Albedo table (rings 1 000 / 18 000 / 150 000 × 1.5^swarms), later hives stall after a few ring-1 or ring-2 cells, so the stall rule swarms every 2.5–6h and ♂ is never reached. The stall rule (one cycle without a conquest) is what the tables are derived against; re-pin First swarm and the zodiac crossover if the first hive changes.
 - Seams tested: the players' `swarm-on-stall` move on states edited onto `initialState` (stall, still conquering, opening tending, no jelly, before ♀); `runPace` with both players (swarms only after a stalled cycle, play on after, deterministic per seed); the First swarm pins; `swarmIntervalFlags` and `paceFlags` on synthetic tendings; `findGaps` with two and three hives; `parseHours`'s default; the plain player's empty-hive layout with more allowance than cells.
 
+### #66 ♃ (Zeus)
+
+**Built**:
+- **♃ sanctum**: `SANCTUM_CELLS` places ♃ after ♂, on a ring-3 corner cell bordering one ring-2 cell, never beside an opening cell or another sanctum; ♃'s multiple in `TUNING.resistance.Albedo` is 1.
+- **Zeus** (♃, Sulphur, Air): `VarietyInfo.amplifies` (`TUNING.zeus`, 1.5). The router multiplies a walk's qi once, at the first glyph that is a Zeus or borders one. `VARIETIES.Jupiter` is `['Zeus']`, so unsealing ♃ grants allowance, attunement and ♐ ♓ through the existing rules.
+- **♐ ♓ base costs**: 120 000 and 180 000.
+- **UI**: Inspector line for Zeus; Grimoire entries `Jupiter` (♃ sanctum on the map) and `Zeus` (♃ unsealed).
+- **Pace runner**: `♃ unsealed` milestone (`unseal-jupiter`, target 15–60h).
+
+**Improvised**:
+- **♃ at 1×** its ring, following ♀ as both sit on corners; provisional, #73 derives it.
+- **Draw order** ☿, ♀, ♂, ♃: Nigredo hives and ♂'s cell are unchanged; Albedo hives' locks change again. No pinned pace hours moved: merged with #63, the players swarm into Albedo, the default `npm run pace` reaches neither ring-3 sanctum in 60h, and the pinned runs did not change.
+- **Zeus counts as beside himself**: a route through Zeus takes his factor even when no other glyph on it borders him.
+- **Applied after the ruler multiplier**, at that glyph, before its drain and diversion; a Nun decay stretch is its own walk.
+- **♐ 120 000 and ♓ 180 000**: ♈ and ♏ ×2, Fire before Water. Provisional.
+- **Tests that named an open sign without a cost** now use ♑ with ♄ unsealed; ♑ and ♒ keep no cost until spec 07.
+- **Zeus's honey tests compare against Aphrodite**, not Hermes, for a glyph on the route: Hermes beside a Sol activates Ayin. A future ♃–☉ path (Yod, #72) would put the same trap in a Zeus-beside-Sol layout.
+- Seams tested: the engine API (`generateHive` over 200 seeds, `apply` place/target/createHabit/buySign, `advance` to conquer, `hiveRates` honey and tints with zero and raised sign levels, `planetAllowance`, `signOpen`, `signCost`, `disclosure`, `grimoireEntries`), the Inspector's `inspect`, the copy test, and the pace registry.
+
 ### #64 Queen row
 
 **Built**:

@@ -97,6 +97,10 @@ _Avoid_: Magnet, ranged, Aphrodite II
 ♂'s first variety (Sulphur, Fire). The qi it diverts into the target counts ×2 against the qliphah's resistance; the doubling acts only on conquest, so it never reaches honey.
 _Avoid_: Mars glyph, berserker, damage
 
+**Zeus**:
+♃'s first variety (Sulphur, Air). The qi on any route passing Zeus or a glyph beside him is multiplied ×1.5, once per route however many such glyphs or Zeuses it passes. A geometry factor: it depends on the layout, never on a level.
+_Avoid_: Jupiter glyph, aura, buff
+
 ### Resources
 
 **Qi**:
