@@ -4,7 +4,7 @@
  * facts that define it. Every value that differs by arc is looked up by it.
  */
 import { TUNING, type BuiltArc, type Element, type ResistanceTable } from './catalogue';
-import type { Planet } from './hive';
+import { keyOf, ring, type Hex, type Hive, type Planet } from './hive';
 
 /** The arc the game is in: Nigredo until the first swarm, Albedo after it. */
 export function arcOf(state: { readonly swarms: number }): BuiltArc {
@@ -34,6 +34,19 @@ const RULES: Readonly<Record<BuiltArc, Pick<ArcRules, 'radius' | 'automatedTarge
 /** `arc`'s rules: its radius and targeting, and its tuned resistance table and lock elements. */
 export function arcRules(arc: BuiltArc): ArcRules {
   return { ...RULES[arc], resistance: TUNING.resistance[arc], lockElements: TUNING.lockElements[arc] };
+}
+
+/**
+ * The sanctums mapped beyond the arc's radius: ♄'s, the one cell spec 06
+ * maps past Albedo's ring 3 (reachable, never targetable).
+ */
+const MAPPED_BEYOND_RADIUS: readonly Planet[] = ['Saturn'];
+
+/** Whether `cell` is mapped: within the arc's radius, or a sanctum mapped beyond it. */
+export function isMapped(hive: Hive, cell: Hex): boolean {
+  if (ring(cell) <= hive.maxRadius) return true;
+  const at = hive.cells[keyOf(cell)];
+  return at?.kind === 'sealed' && at.sanctum !== null && MAPPED_BEYOND_RADIUS.includes(at.sanctum);
 }
 
 /**

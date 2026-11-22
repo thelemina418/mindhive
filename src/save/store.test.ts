@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createSaveStore, type SaveStorage } from './store';
+import type { Plain } from './shape';
 import { advanceTo, apply, canSwarm, cellsWithin, FIRST_SEED, generateHive, initialState, keyOf, remaining, ring, TUNING, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { conquerSanctum } from '../engine/sanctum.test-helper';
@@ -700,6 +701,24 @@ describe('save store', () => {
       const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(swarmed()));
       blob.state.queen = queen;
       expect(createSaveStore(fakeStorage({ [KEY]: JSON.stringify(blob) })).load()).toBeNull();
+    });
+
+    it.each([
+      ['jelly not a number', (e: Plain) => ({ ...e, jelly: 'lots' })],
+      ['a fractional swarm count', (e: Plain) => ({ ...e, swarms: 1.5 })],
+      ['no time', ({ at: _, ...e }: Plain) => e],
+      ['an unknown kind', (e: Plain) => ({ ...e, kind: 'nap' })],
+      ['a session entry with no honey', ({ jelly: _j, swarms: _s, ...e }: Plain) => ({ ...e, kind: 'session', habit: 'h', credited: 3000 })],
+    ])('is rejected with a history entry with %s', (_, spoil) => {
+      const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(swarmed()));
+      const i = blob.state.history.findIndex((e: Plain) => e.kind === 'swarm');
+      blob.state.history[i] = spoil(blob.state.history[i]);
+      expect(createSaveStore(fakeStorage({ [KEY]: JSON.stringify(blob) })).load()).toBeNull();
+    });
+
+    it('loads with each swarm entry whole', () => {
+      const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(swarmed()));
+      expect(createSaveStore(fakeStorage({ [KEY]: JSON.stringify(blob) })).load()).toEqual(swarmed());
     });
 
     it('is rejected with a sanctum cell that is not a cell key', () => {

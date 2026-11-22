@@ -14,13 +14,13 @@ import {
   neighbours,
   ring,
   shortestChain,
+  divertedInto,
   type GameState,
   type Hex,
 } from '../engine/engine';
 import { gt } from '../engine/num';
 import {
   buyCheapestAffordable,
-  divertedInto,
   freeCells,
   goalSanctum,
   isSource,

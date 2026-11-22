@@ -56,7 +56,7 @@ The second arc, built by spec 06 (`docs/spec/06-albedo.md`, issue #60). Every im
 
 - **Availability** (`canSwarm`): ☿ and ♀ unsealed, in tending, with no honesty report owed. The `Swarm · N jelly` button stands beside the Goal only while it holds; the confirmation lists *Resets* and *Keeps* and the jelly to be gained, and only its `Swarm` dispatches `swarm { at }`.
 - **Resets and Keeps** are one engine table, `SWARM` (`src/engine/swarm.ts`). Each line is a label in the words of `progression-map.md` and the part of the state it names; the confirmation renders the labels and the swarm tests check the action against the selectors.
-  - Resets: Honey, Tide, Placement, Conquests, except sanctums, Zodiac purchases, Sigil allowance.
+  - Resets: Honey, Tide, Placement, Conquests, except sanctums, Zodiac purchases, Sigil allowance not bought with jelly.
   - Keeps: Planet levels, Attunements, Lifetime flow time, Unsealed planets, Royal jelly, Queen row purchases.
   - Also cleared, not listed: hive honey, absorbed qi, the target and the shown report. Also kept, not listed: habits' intentions, the history (the swarm is appended), the Grimoire, a banked breather and the last habit.
 - **The banked breather is kept.** It was banked by real flow time, and the lists name neither way; resetting it would take away something a real session earned.
@@ -80,13 +80,13 @@ Four permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 | Conduit | +L permanent Conduit allowance | 8 | ×2 | 3 | at once, and set at each swarm |
 | Starting kit | L ring-1 cells open as conquered | 5 | ×1.8 | 5 | at each swarm |
 
-- **The multiplier** applies in `honeyOf`, only to qi arriving at the Heart, beside the triplicity bonus (ADR 0001); Tide and diversion are untouched. `hiveRates` is cached per hive, zodiac object and Queen object, so a purchase misses and an unchanged state hits.
+- **The multiplier** applies in `honeyOf`, only to qi arriving at the Heart, beside the triplicity bonus (ADR 0001); the Tide rate and diversion are untouched. Tide released in a breather arrives at the Heart, so it takes the multiplier beside its Water bonus (`breathe`). `hiveRates` is cached per hive, zodiac object and Queen object, so a purchase misses and an unchanged state hits.
 - **Conduit**: buying a level adds one to this hive's Conduit allowance at once; each swarm sets the new hive's Conduit allowance to L. The ☿ sanctum's own grant is per hive and is not repeated in a hive where ☿ is already unsealed.
 - **Starting kit cells** are the first L ring-1 cells in `DIRECTIONS` order, skipping the opening cell A (and any sanctum cell), opened empty by the swarm. They are not entered in `hive.conquered`, so they count toward neither conquests nor jelly. The Goal's `Conquer the shell beside the Heart` counts any open ring-1 cell but A, so a kit cell satisfies it.
 - **Cap 5, not 6** (improvised): ring 1 has six cells, but the opening cell A is always open, so five kit cells open the whole ring.
 - **UI**: `QueenRow` in tending once disclosed (`queen`, from `swarms ≥ 1`), after the zodiac row, gold and ground only. Readout `Starting kit · 2 · 17` (level, next cost rounded up); an item at its cap reads `Starting kit · 5`, drawn owned. Click buys one, shift-click max. The Inspector shows the readout and one effect line: `each new hive opens with 400 honey`, `honey at the Heart ×1.5`, `+1 Conduit in every hive`, `2 ring-1 cells open in each new hive`.
 - **Grimoire**: `Queen row` appears at the first swarm.
-- **Save**: still v15. The v14 migration adds `queen: {}`; the shape check holds Queen levels to known items, whole, non-negative and within caps.
+- **Save**: still v15. The v14 migration adds `queen: {}`; the shape check holds Queen levels to known items, whole, non-negative and within caps, and each history entry to its kind's fields: a swarm entry's `at` a number, `jelly` a `Num` and `swarms` a whole number, a session's and a breather's as their types say.
 
 ## Automated targeting
 
@@ -118,7 +118,7 @@ Four permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 - Ares is the only glyph that tints Fire (Helios is raw), so it is the glyph that can conquer a Fire-locked qliphah.
 - Inspector line: `Qi it diverts counts ×2 against resistance`.
 - **Grimoire**: `Mars` appears once a hive has a ♂ sanctum (`hive.sanctums.Mars`), i.e. in the first Albedo hive; `Ares` once ♂ is unsealed.
-- **Pace runner**: the `♂ unsealed` milestone, target 15–60h. The players swarm from #63, but under the provisional table neither reaches ♂ in 60h on seeds 1, 4, 5, 7 or 42.
+- **Pace runner**: the `♂ unsealed` milestone, target 15–60h, recorded with the hive it fell in (`inHive`; the report prints `· hive N`, the first hive being 1). The players swarm from #63, but under the provisional table neither reaches ♂ in 60h on seeds 1, 4, 5, 7 or 42.
 
 ## ♃
 
@@ -139,7 +139,7 @@ Four permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 - A Nun decay stretch is its own walk and can take the factor once more, as it takes ruler multipliers afresh.
 - Inspector line: `Each route through or beside him: qi ×1.5`.
 - **Grimoire**: `Jupiter` appears once a hive has a ♃ sanctum (`hive.sanctums.Jupiter`); `Zeus` once ♃ is unsealed.
-- **Pace runner**: the `♃ unsealed` milestone, target 15–60h. Under the provisional table the default `npm run pace` reports it unreached in 60h, as ♂.
+- **Pace runner**: the `♃ unsealed` milestone, target 15–60h, recorded with its hive as ♂. Under the provisional table the default `npm run pace` reports it unreached in 60h, as ♂.
 
 ## Albedo's Goal line and the ♄ sanctum
 
@@ -147,9 +147,9 @@ Four permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 - **Reached** (`sanctumReached(state, planet)`, exported for the pace runner): the planet is unsealed, or a sealed cell holding its sanctum borders an open cell or the Heart. Before #68 it also asked that the cell be targetable; for ☿, ♀, ♂ and ♃, always within the radius, the two agree.
 - **The ♄ sanctum** (the spec's one framework gap; ADR 0006 records it as an arc reading). Once ♂ and ♃ are both in `unsealed`, a newly generated Albedo hive maps one cell of ring 4 for ♄; the rest of ring 4 stays unmapped. The current hive is never changed: the cell appears in the next hive a swarm founds.
   - **Cell**: a ring-4 edge cell (two ring-3 neighbours), drawn last in `SANCTUM_CELLS`, after ♃, never beside an opening cell or another sanctum, recorded in `hive.sanctums.Saturn`. ☿, ♀, ♂ and ♃ keep their cells; locks, drawn after the sanctums, change in those hives only.
-  - **Mapped, not targetable**: `isMapped(hive, cell)` (`src/engine/hive.ts`) is the radius plus this cell. The map draws it as a sealed sanctum with a dim ♄; the Inspector reads only `♄ sanctum · sealed`, and offers no `Target`. Targeting still requires the radius (`isTargetable`), so `target` is refused and automated targeting never picks it.
+  - **Mapped, not targetable**: `isMapped(hive, cell)` (`src/engine/arc.ts`, beside the arc's rules) is the radius plus this cell. The map draws it as a sealed sanctum with a dim ♄; the Inspector reads only `♄ sanctum · sealed`, and offers no `Target`. Targeting still requires the radius (`isTargetable`), so `target` is refused and automated targeting never picks it.
   - **Resistance**: spec 07's. The cell holds ring 3's ordinary resistance (×`swarmFactor^swarms`) as a placeholder, never read, since it cannot be targeted.
-- **Pace runner**: `♄ sanctum reached` (`reach-saturn-sanctum`, target 50–60h) reads `sanctumReached(s, 'Saturn')`. The players' Goal-first step (`goalSanctum`, `GOAL_SANCTUMS` in `src/pace/moves.ts`) follows the lists: ☿, ♀, then ♂, ♃, ♄, the first still sealed. In Albedo it now aims at ♂'s sanctum, where before it named none.
+- **Pace runner**: `♄ sanctum reached` (`reach-saturn-sanctum`, target 50–60h) reads `sanctumReached(s, 'Saturn')`. The players' Goal-first step (`goalSanctum`, `GOAL_SANCTUMS` in `src/engine/goal.ts`) follows the lists: ☿, ♀, then ♂, ♃, ♄, the first still sealed. In Albedo it now aims at ♂'s sanctum, where before it named none.
 
 ## Paths
 

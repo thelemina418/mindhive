@@ -5,15 +5,11 @@
  * Thoth jumps exactly one empty cell; Helios shines across any number of them.
  * The router and paths both step by it, so routing and path reach agree.
  */
-import { DIRECTIONS, keyOf, type Hex, type Hive, type Steps } from './hive';
-import { CATALOGUE } from './catalogue';
-import { isFree } from './placement';
+import { DIRECTIONS, type Hex, type Hive, type Steps } from './hive';
+import { glyphAt, isFree } from './placement';
 
 /** Whether `c` holds a glyph whose variety has `link`. */
-const links = (hive: Hive, c: Hex, link: 'jumps' | 'shines'): boolean => {
-  const content = hive.contents[keyOf(c)];
-  return content?.kind === 'glyph' && !!CATALOGUE[content.variety][link];
-};
+const links = (hive: Hive, c: Hex, link: 'jumps' | 'shines'): boolean => !!glyphAt(hive, c)?.[link];
 
 /**
  * Walking from `c` along `d` across free cells (open, empty, within the

@@ -6,6 +6,7 @@ import { add, mul, sub, ZERO } from './num';
 import { TUNING, type PathName } from './catalogue';
 import { hiveRates } from './routing';
 import { elementBonus } from './zodiac';
+import { queenMultiplier } from './queen';
 import { earn, session, type Breather, type BreatherEntry, type GameState } from './state';
 
 /** A path's strength in the layout, 0 while inactive. */
@@ -64,7 +65,8 @@ export const breatherHoney = (state: GameState, seconds: number) =>
 /**
  * Runs the breather for `seconds`: the hive at ×2 with no fixing, plus the
  * Tide released over them, which arrives at the Heart as Water qi and becomes
- * honey × the Samekh multiplier × the Water triplicity bonus. Release
+ * honey × the Samekh multiplier × the Water triplicity bonus × the Queen
+ * honey multiplier, both of which act only at the Heart (ADR 0001). Release
  * stops once the whole scheduled Tide is out. Breather time is trusted and is
  * not credited.
  */
@@ -74,7 +76,7 @@ export function breathe(state: GameState, b: Breather, seconds: number): GameSta
   const released = mul(b.tide, Math.min(1, elapsed / b.length));
   const releasing = sub(released, b.released);
   const samekh = 1 + (TUNING.paths.Samekh - 1) * strengthOf(state, 'Samekh');
-  const made = add(hive, mul(releasing, samekh * elementBonus(state.zodiac, 'Water')));
+  const made = add(hive, mul(releasing, samekh * elementBonus(state.zodiac, 'Water') * queenMultiplier(state.queen)));
   return {
     ...earn(state, made),
     tide: sub(state.tide, releasing),

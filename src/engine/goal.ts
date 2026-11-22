@@ -87,6 +87,12 @@ const ALBEDO_GOALS: readonly GoalItem[] = [
   { text: 'Swarm', done: swarmed },
 ];
 
+/**
+ * The sanctums in the order the Goal lines name them: Nigredo's ☿ and ♀,
+ * then Albedo's ♂, ♃ and ♄. The pace players aim at the first still sealed.
+ */
+export const GOAL_SANCTUMS: readonly Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
+
 /** Each arc's priority list. */
 export const GOALS: Readonly<Record<BuiltArc, readonly GoalItem[]>> = {
   Nigredo: NIGREDO_GOALS,

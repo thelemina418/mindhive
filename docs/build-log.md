@@ -1482,3 +1482,14 @@ Swarm hours as in #64's table. Every plain hive after the first conquers 0–5 r
 - **The ♂ guard is a registry test**, not a report check: it needs the plain player's run beside the searching one. "One hive earlier" is read as the swarm count of the hive ♂ fell in; a player that never unseals ♂ counts as never.
 - **`mechanics-albedo.md`** gains *Albedo's resistance table (#73)*, and `progression-map.md` says Albedo's table is not yet derived.
 - Seams tested: `runPace` with the registry (the pins, and the guard with both players' runs).
+
+### #60 review fixes
+
+Fixes from the review of the integration branch `spec-60-albedo`.
+
+- **Breather Tide takes the Queen honey multiplier.** Tide released in a breather arrives at the Heart, so it is honey made at the Heart and takes `queenMultiplier` beside its Water triplicity bonus (ADR 0001). It goes through `earn()`, so honey and hive honey rise together. No pinned pace hour moved.
+- **Swarm lists.** The Resets line reads `Sigil allowance not bought with jelly` (story 8), and the Grimoire's Swarm entry says the same. `progression-map.md`'s Swarm table now names Tide, that allowance and Queen row purchases, so the copy test's whitelist of spec additions is gone.
+- **♂ and ♃ unsealed are recorded with the hive they fell in.** A milestone marked `inHive` records `hive` (the first hive is 1) and the report prints `♂ unsealed · 32.1h · hive 3 · target 15–60h`. The #73 ♂ guard reads it instead of rebuilding it from the tendings.
+- **Save shape check.** `historyFits` holds each history entry to its kind: a session's `at`, `habit`, `credited`, `honey`; a breather's `at`, `seconds`, `honey`, `released`; a swarm's `at`, `jelly` (a `Num`) and `swarms` (a whole number). An unknown kind is rejected.
+- **Refactors, no behaviour change**: `queenEffect('multiplier')` reads `queenMultiplier`; the Inspector's Queen effect lines are one table (the multiplier keeps its decimal, which `fmt` would truncate); `GOAL_SANCTUMS` lives in `goal.ts`, pinned to the Goal lines by a test; `divertedInto` is one exported query in `conquest.ts`; `glyphAt` (placement.ts) replaces four catalogue lookups in `reach.ts` and `routing.ts`; `flowAlong` takes a named `ConquestFactors`; `isMapped` moves to `arc.ts` with `MAPPED_BEYOND_RADIUS`; `queen.ts`'s header no longer says "upgrades".
+- **Grimoire**: ♂, Ares, ♃ and Zeus say what they do in plain sentences (philosophy.md, Words rule 6); the mystical voice stays in the names.

@@ -62,8 +62,8 @@ Unlock order, ascending the Tree: ☉ ☽ (start) → ☿ → ♀ → ♂ → �
 
 | | |
 |---|---|
-| Resets | Honey, placement, conquests (except sanctums), zodiac purchases |
-| Keeps | Planet levels, attunements, lifetime flow time, unsealed planets, royal jelly |
+| Resets | Honey, Tide, placement, conquests (except sanctums), zodiac purchases, sigil allowance not bought with jelly |
+| Keeps | Planet levels, attunements, lifetime flow time, unsealed planets, royal jelly, Queen row purchases |
 | Royal jelly | Bounded by geometric milestones reached (conquests and sanctums), not only by raw honey, so that swarm timing stays predictable |
 | New hive | A seeded, fresh qliphoth layout, with resistance scaled by swarm count |
 | Cadence | First swarm at about 8–10h; later swarms every 4–8h during Albedo, lengthening in later arcs |

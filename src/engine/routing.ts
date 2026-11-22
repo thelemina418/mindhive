@@ -7,6 +7,7 @@ import { add, mul, sub, ZERO, type Num } from './num';
 import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, type Hex, type Hive, type Planet } from './hive';
 import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catalogue';
 import { activePaths, type ActivePath } from './paths';
+import { glyphAt } from './placement';
 import { stepsOn } from './reach';
 import { reachesTarget } from './target';
 import { elementBonus, rulerMultiplier } from './zodiac';
@@ -73,10 +74,7 @@ function drainAt(hive: Hive, cell: Hex, outer: number): number {
 }
 
 /** Whether `cell` holds a glyph that fixes Tide from the routes beside it (Selene). */
-function salts(hive: Hive, cell: Hex): boolean {
-  const content = hive.contents[keyOf(cell)];
-  return content?.kind === 'glyph' && !!CATALOGUE[content.variety].salts;
-}
+const salts = (hive: Hive, cell: Hex): boolean => !!glyphAt(hive, cell)?.salts;
 
 /**
  * The factor a walk takes at `cell` from the Zeuses around it: `amplifies` of
@@ -85,10 +83,7 @@ function salts(hive: Hive, cell: Hex): boolean {
  */
 function amplifierAt(hive: Hive, cell: Hex): number {
   let factor = 1;
-  for (const n of [cell, ...neighbours(cell)]) {
-    const content = hive.contents[keyOf(n)];
-    if (content?.kind === 'glyph') factor = Math.max(factor, CATALOGUE[content.variety].amplifies ?? 1);
-  }
+  for (const n of [cell, ...neighbours(cell)]) factor = Math.max(factor, glyphAt(hive, n)?.amplifies ?? 1);
   return factor;
 }
 
@@ -123,12 +118,25 @@ const route = (hive: Hive, source: Hex, avoid?: Hex): Hex[] | null =>
  */
 function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
   for (const n of neighbours(source)) {
-    const content = hive.contents[keyOf(n)];
-    if (content?.kind !== 'glyph' || !CATALOGUE[content.variety].pulls) continue;
+    if (!glyphAt(hive, n)?.pulls) continue;
     const hers = route(hive, n, source);
     if (hers) return [source, ...hers];
   }
   return null;
+}
+
+/** The path factors on conquest a walk reads, fixed per hive (`compute`). */
+interface ConquestFactors {
+  /** The share of the qi leaving a glyph beside the target that it diverts (Tzaddi raises it). */
+  readonly share: number;
+  /** The share of the drain diverted qi ignores (Peh). */
+  readonly ignore: number;
+  /** The share of its drain an outer-ring qliphah keeps (Kaph). */
+  readonly outer: number;
+  /** How many times qi diverted into an outer-ring target counts against its resistance (Teth). */
+  readonly counts: number;
+  /** The share a locked target counts of qi of another tint (Lamed). */
+  readonly other: number;
 }
 
 /**
@@ -157,7 +165,7 @@ function flowAlong(
   emitted: Num,
   fixing: boolean,
   ruler: (planet: Planet) => number,
-  conquest: { share: number; ignore: number; outer: number; counts: number; other: number },
+  conquest: ConquestFactors,
   passing: (cell: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num) => void,
 ) {
   let qi: Qi = { rate: emitted, tint: null, fixed: ZERO };
@@ -236,7 +244,7 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, fixin
   // Yod: every source emits +10% × strength for each ring it lies from the Heart, a layout factor.
   const yod = TUNING.paths.Yod * strengthOf('Yod');
   // Tzaddi: diversion +10 points × strength. Peh: diverted qi ignores this share of the drain.
-  const conquest = {
+  const conquest: ConquestFactors = {
     share: TUNING.conquest.divertShare + (TUNING.paths.Tzaddi / 100) * strengthOf('Tzaddi'),
     ignore: Math.min(1, TUNING.paths.Peh * strengthOf('Peh')),
     // Kaph: the share of its drain an outer-ring qliphah keeps, never below none.

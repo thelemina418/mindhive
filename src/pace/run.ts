@@ -15,6 +15,8 @@ export interface Milestone {
   readonly id: string;
   readonly label: string;
   readonly target: string;
+  /** Recorded with the hive it fell in (`ReachedMilestone.hive`). */
+  readonly inHive?: boolean;
   readonly reached: (state: GameState) => boolean;
 }
 
@@ -49,6 +51,8 @@ export interface ReachedMilestone {
   readonly target: string;
   /** Credited hours at which it was first reached. */
   readonly hours: number;
+  /** The hive it fell in, the first hive being 1; only for a milestone marked `inHive`. */
+  readonly hive?: number;
 }
 
 export interface PaceReport {
@@ -86,7 +90,8 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED }: PaceOp
     for (const m of [...pending]) {
       if (!m.reached(state)) continue;
       pending.delete(m);
-      reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600 });
+      const hours = state.credited / 3600;
+      reached.push({ id: m.id, label: m.label, target: m.target, hours, ...(m.inHive ? { hive: state.swarms + 1 } : {}) });
     }
   };
   const tendings: TendingRecord[] = [];
