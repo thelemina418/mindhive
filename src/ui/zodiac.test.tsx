@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { signal } from '@preact/signals';
-import { App } from './App';
+import { App, type Inspected } from './App';
 import { findAll } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
-import { initialState, NONE_AWAY, reveal, type Action, type GameState } from '../engine/engine';
+import { apply, initialState, NONE_AWAY, reveal, type Action, type GameState } from '../engine/engine';
 import { startFlow } from '../engine/flow.test-helper';
 import { conquerSanctum } from '../engine/sanctum.test-helper';
 
@@ -12,14 +12,17 @@ import { conquerSanctum } from '../engine/sanctum.test-helper';
 const holding = (honey: number, state: GameState = initialState()): GameState => reveal({ ...state, honey: D(honey) });
 
 /** One render of the App, its dispatches collected; the zodiac row's buttons in order. */
-const ui = (state: GameState) => {
+const ui = (state: GameState, inspected = signal<Inspected | null>(null)) => {
   const sent: Action[] = [];
-  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) });
+  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null) });
   const rows = findAll(tree, (n) => n.props['aria-label'] === 'Zodiac');
   const signs = findAll(rows, (n) => n.type === 'button');
   const sign = (name: string) => signs.find((b) => b.props['data-sign'] === name)!;
   const click = (name: string, shiftKey = false) => (sign(name).props.onClick as (e: { shiftKey: boolean }) => void)({ shiftKey });
-  return { sent, rows, signs, sign, click };
+  const panel = findAll(tree, (n) => n.props.class === 'inspector')[0];
+  const lines = panel ? findAll(panel, (n) => n.type === 'p').map((n) => String(n.props.children)) : undefined;
+  const cell = (k: string) => (findAll(tree, (n) => n.props['data-cell'] === k)[0]!.props.onClick as () => void)();
+  return { sent, rows, signs, sign, click, lines, cell };
 };
 
 const SYMBOLS = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
@@ -115,5 +118,44 @@ describe('the zodiac row', () => {
     }
     const dim = rules.find((r) => r.sel === '.zodiac button.sealed')?.body.match(/opacity\s*:\s*([\d.]+)/)?.[1];
     expect(Number(dim)).toBeLessThan(1);
+  });
+});
+
+describe('a sign in the Inspector', () => {
+  it('shows a clicked sealed sign as its name, ruler and sealed, and sends nothing', () => {
+    const inspected = signal<Inspected | null>(null);
+    const s = holding(60);
+    ui(s, inspected).click('Scorpio');
+    expect(ui(s, inspected).sent).toEqual([]);
+    expect(ui(s, inspected).lines).toEqual(['♏ Scorpio · ruled by ♂ · sealed']);
+  });
+
+  it('shows a clicked open sign’s three lines, unaffordable or not', () => {
+    const inspected = signal<Inspected | null>(null);
+    const s = holding(100, { ...initialState(), zodiac: { Leo: 3 } });
+    ui(s, inspected).click('Leo');
+    expect(ui(s, inspected).lines).toEqual(['♌ Leo · 3 · 879', 'ruled by ☉ · ☉ glyphs ×1.95', '🜂 Fire honey +30%']);
+    ui(s, inspected).click('Cancer');
+    expect(ui(s, inspected).lines).toEqual(['♋ Cancer · 0 · 80', 'ruled by ☽ · ☽ glyphs ×1', '🜄 Water honey +0%']);
+  });
+
+  it('still buys an open, affordable sign it selects, and its lines follow the purchase', () => {
+    const inspected = signal<Inspected | null>(null);
+    const s = holding(60);
+    const u = ui(s, inspected);
+    u.click('Leo');
+    expect(u.sent).toEqual([{ type: 'buySign', sign: 'Leo', max: false, at: 1234 }]);
+    const bought = apply(s, u.sent[0]!);
+    expect(ui(bought, inspected).lines).toEqual(['♌ Leo · 1 · 130', 'ruled by ☉ · ☉ glyphs ×1.25', '🜂 Fire honey +10%']);
+  });
+
+  it('replaces a selected cell, and is replaced by one', () => {
+    const inspected = signal<Inspected | null>({ q: 0, r: 0 });
+    const s = holding(60);
+    expect(ui(s, inspected).lines?.[0]).toBe('Heart');
+    ui(s, inspected).click('Scorpio');
+    expect(ui(s, inspected).lines).toEqual(['♏ Scorpio · ruled by ♂ · sealed']);
+    ui(s, inspected).cell('0,0');
+    expect(ui(s, inspected).lines?.[0]).toBe('Heart');
   });
 });

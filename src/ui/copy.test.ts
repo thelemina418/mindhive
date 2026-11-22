@@ -118,6 +118,11 @@ describe('UI copy', () => {
     expect(all).toEqual(expect.arrayContaining(['Zodiac', '·']));
   });
 
+  it('includes a sign in the Inspector', () => {
+    const all = copyIn(readFileSync(join(UI, 'Inspector.tsx'), 'utf8'));
+    expect(all).toEqual(expect.arrayContaining(['· ruled by', '· sealed', 'ruled by', 'glyphs', 'honey +']));
+  });
+
   for (const file of components) {
     it(`in ${file} has no banned word and no exclamation mark`, () => {
       expect(offending(copyIn(readFileSync(join(UI, file), 'utf8')))).toEqual([]);
