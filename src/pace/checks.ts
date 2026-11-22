@@ -64,6 +64,25 @@ export function swarmIntervalFlags(tendings: readonly TendingRecord[]): string[]
   });
 }
 
+/**
+ * The first swarm is worthwhile (#60, Pace runner) when the second hive
+ * reaches the first hive's peak honey/s in at most half the credited time the
+ * first hive took (founded at 0h, swarmed at the First swarm). Rates are each
+ * tending's as it leaves the layout; the tending that swarms counts toward the
+ * second hive. Flags otherwise, and says nothing before the first swarm.
+ */
+export function worthwhileSwarmFlags(tendings: readonly TendingRecord[]): string[] {
+  const first = swarmHours(tendings)[0];
+  if (first === undefined) return [];
+  const peak = Math.max(...tendings.filter((t) => t.swarms === 0).map((t) => t.honeyRate));
+  const shown = `${Number(peak.toPrecision(3))} honey/s`;
+  const reached = tendings.find((t) => t.swarms === 1 && t.honeyRate >= peak);
+  if (!reached) return [`second hive never reached the first hive’s peak ${shown}`];
+  const took = reached.hours - first;
+  if (took <= first / 2) return [];
+  return [`second hive reached the first hive’s peak ${shown} ${hoursText(took)} after the first swarm, more than half the first hive’s ${hoursText(first)}`];
+}
+
 /** One of the report's checks, over a whole run. */
 export type PaceCheck = (report: Pick<PaceReport, 'reached' | 'tendings'>) => string[];
 
@@ -73,6 +92,7 @@ export const CHECKS = {
   buying: (r) => buyingFlags(r.tendings),
   earlyMercury: (r) => earlyMercuryFlags(r.reached),
   swarmInterval: (r) => swarmIntervalFlags(r.tendings),
+  worthwhileSwarm: (r) => worthwhileSwarmFlags(r.tendings),
 } as const satisfies Record<string, PaceCheck>;
 
 /** Every finding of `checks` for a run, in the order given. */

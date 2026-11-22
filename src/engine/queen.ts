@@ -38,20 +38,26 @@ export function queenCost(state: Judged, item: QueenItem): Num | null {
 
 /**
  * How many levels of `item` royal jelly covers now, bought from its current
- * level up to its cap, and their total cost, paid one level at a time just
- * as +1 buys would: jelly exactly equal to the total of k levels buys k.
+ * level up to its cap, and the jelly left after them, paid one level at a
+ * time just as +1 buys would: jelly exactly equal to the total of k levels
+ * buys k, and what is left is below the next level's cost.
  */
-export function queenMaxBuy(state: Pick<GameState, 'queen' | 'royalJelly'>, item: QueenItem): { count: number; cost: Num } {
+function affordLevels(state: Pick<GameState, 'queen' | 'royalJelly'>, item: QueenItem): { count: number; left: Num } {
   let count = 0;
   let left = state.royalJelly;
   for (;;) {
     const next = queenCost({ queen: { ...state.queen, [item]: levelOf(state.queen, item) + count } }, item);
-    const after = next && sub(left, next);
     // The last guard stops a cost too small to change jelly at all.
-    if (!next || !lte(next, left) || after!.eq(left)) return { count, cost: sub(state.royalJelly, left) };
+    if (!next || !lte(next, left) || sub(left, next).eq(left)) return { count, left };
     count += 1;
-    left = after!;
+    left = sub(left, next);
   }
+}
+
+/** How many levels of `item` royal jelly covers now, and their total cost; zero levels, costing zero, at its cap. */
+export function queenMaxBuy(state: Pick<GameState, 'queen' | 'royalJelly'>, item: QueenItem): { count: number; cost: Num } {
+  const { count, left } = affordLevels(state, item);
+  return { count, cost: sub(state.royalJelly, left) };
 }
 
 /**
@@ -86,9 +92,9 @@ export function buyQueen(state: GameState, item: QueenItem, max = false): GameSt
   if (state.session.mode !== 'tending' || state.honesty) return state;
   const cost = queenCost(state, item);
   if (!cost || !gte(state.royalJelly, cost)) return state;
-  const bought = max ? queenMaxBuy(state, item) : { count: 1, cost };
+  const bought = max ? affordLevels(state, item) : { count: 1, left: sub(state.royalJelly, cost) };
   const queen = { ...state.queen, [item]: levelOf(state.queen, item) + bought.count };
-  const royalJelly = sub(state.royalJelly, bought.cost);
+  const royalJelly = bought.left;
   if (item !== 'conduit') return { ...state, royalJelly, queen };
   const { allowance } = state.hive;
   const sigils = { ...allowance.sigils, Conduit: (allowance.sigils.Conduit ?? 0) + bought.count };

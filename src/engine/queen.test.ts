@@ -55,13 +55,28 @@ describe('queenMaxBuy', () => {
     return sum;
   };
 
+  // Conduit's costs are whole (8, 16, 32 at base 8, ×2 a level), so their totals are exact in floating point.
   it('buys k levels with jelly exactly their total, and k − 1 with a hair less', () => {
-    const exact = total('multiplier', 4);
-    expect(queenMaxBuy(withJelly(exact), 'multiplier').count).toBe(4);
-    expect(queenMaxBuy(withJelly(exact - 1e-6), 'multiplier').count).toBe(3);
-    const after = buy(withJelly(exact), 'multiplier', true);
-    expect(after.queen.multiplier).toBe(4);
+    const exact = total('conduit', 2);
+    expect(Number.isInteger(exact)).toBe(true);
+    expect(queenMaxBuy(withJelly(exact), 'conduit')).toMatchObject({ count: 2 });
+    expect(queenMaxBuy(withJelly(exact), 'conduit').cost.toNumber()).toBe(exact);
+    expect(queenMaxBuy(withJelly(exact - 1e-6), 'conduit').count).toBe(1);
+    const after = buy(withJelly(exact), 'conduit', true);
+    expect(after.queen.conduit).toBe(2);
     expect(eq(after.royalJelly, 0)).toBe(true);
+  });
+
+  it('spends the same as that many single buys', () => {
+    const one = (s: GameState) => buy(s, 'multiplier');
+    const start = withJelly(40);
+    const k = queenMaxBuy(start, 'multiplier').count;
+    let singly = start;
+    for (let i = 0; i < k; i++) singly = one(singly);
+    const max = buy(start, 'multiplier', true);
+    expect(max.queen).toEqual(singly.queen);
+    expect(eq(max.royalJelly, singly.royalJelly)).toBe(true);
+    expect(one(singly)).toBe(singly);
   });
 
   it('stops at the cap however much jelly there is', () => {

@@ -8,6 +8,8 @@ import {
   apply,
   canSwarm,
   jellyGain,
+  QUEEN_ITEMS,
+  queenCost,
   canTarget,
   cellsWithin,
   CATALOGUE,
@@ -30,7 +32,7 @@ import {
   type Sign,
   type Variety,
 } from '../engine/engine';
-import { gt, ZERO, type Num } from '../engine/num';
+import { gt, gte, ZERO, type Num } from '../engine/num';
 
 /** A glyph variety, or a sigil kind (a Conduit). */
 export type Piece = Variety | SigilKind;
@@ -145,4 +147,24 @@ export function swarmOnStall(state: GameState, at: number, previous: GameState |
   if (!previous || !canSwarm(state) || !gt(jellyGain(state), 0)) return state;
   if (state.hive.conquered.length !== previous.hive.conquered.length) return state;
   return apply(state, { type: 'swarm', at });
+}
+
+/**
+ * Spends royal jelly on the Queen row, only through `apply`: while any
+ * item's next level is affordable, buys one level of the one whose next
+ * level costs least, the row's order on a tie (#60, Pace runner: as it buys
+ * signs). An item at its cap is passed over.
+ */
+export function buyQueenCheapest(state: GameState, at: number): GameState {
+  let s = state;
+  for (;;) {
+    const cheapest = QUEEN_ITEMS.map(({ item }) => ({ item, cost: queenCost(s, item) }))
+      .filter((c): c is { item: (typeof c)['item']; cost: Num } => c.cost !== null)
+      .sort((a, b) => a.cost.cmp(b.cost))[0];
+    if (!cheapest || !gte(s.royalJelly, cheapest.cost)) return s;
+    const next = apply(s, { type: 'buyQueen', item: cheapest.item, max: false, at });
+    // Refused (outside tending, or an honesty report owed): nothing more to buy now.
+    if (next === s) return s;
+    s = next;
+  }
 }

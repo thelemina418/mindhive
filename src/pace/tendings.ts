@@ -3,7 +3,7 @@
  * (`checks.ts`). Kept apart from the checks so the runner, which records,
  * and the checks, which read a whole report, do not import each other.
  */
-import { allowedPlanets, levelsOf, planetAllowance, type GameState } from '../engine/engine';
+import { allowedPlanets, hiveRates, levelsOf, planetAllowance, type GameState } from '../engine/engine';
 
 /** What the checks read from one tending. */
 export interface TendingRecord {
@@ -19,6 +19,8 @@ export interface TendingRecord {
   readonly unsealedCount: number;
   /** The swarm count, as of the end of the tending. */
   readonly swarms: number;
+  /** The honey/s the layout makes in flow as the tending leaves it, the Queen multiplier included. */
+  readonly honeyRate: number;
 }
 
 /** The record of one tending, from the state before the player tended and the state after. */
@@ -30,6 +32,7 @@ export function tendingRecord(before: GameState, after: GameState): TendingRecor
     levelsBought: levelsOf(after.zodiac) - levelsOf(before.zodiac),
     unsealedCount: after.unsealed.length,
     swarms: after.swarms,
+    honeyRate: hiveRates(after, 'flow').honey.toNumber(),
   };
 }
 

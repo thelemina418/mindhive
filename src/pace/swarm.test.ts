@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYERS } from './registry';
 import { runPace, type TendingMove } from './run';
-import { canSwarm, initialState, isSession, type GameState } from '../engine/engine';
+import { canSwarm, initialState, isSession, queenCost, TUNING, type GameState } from '../engine/engine';
+import { D } from '../engine/num';
 
 /** The first hive past ☿ and ♀, in tending, with `conquered` cells taken in it (edited onto public state). */
 const pastVenus = (conquered: string[]): GameState => {
@@ -48,6 +49,45 @@ describe.each(['plain', 'searching'] as const)('the %s player’s swarm', (playe
   });
 });
 
+describe.each(['plain', 'searching'] as const)('the %s player’s Queen row buys', (player) => {
+  const moves = PLAYERS[player];
+  const buyMove = moves.find((m) => m.id === 'buy-queen-cheapest')!;
+
+  it('come right after the swarm and before the sign buys', () => {
+    const ids = moves.map((m) => m.id);
+    expect(ids.indexOf('buy-queen-cheapest')).toBe(ids.indexOf('swarm-on-stall') + 1);
+    expect(ids.indexOf('buy-queen-cheapest')).toBeLessThan(ids.findIndex((id) => id.startsWith('buy-') && id !== 'buy-queen-cheapest'));
+  });
+
+  it('buy the cheapest next level first, one at a time through apply, until none is affordable', () => {
+    const s: GameState = { ...initialState(), swarms: 1, royalJelly: D(100), queen: { kit: TUNING.queen.kit.cap } };
+    const after = buyMove.tend(s, 0, null);
+    expect(after.queen.kit).toBe(TUNING.queen.kit.cap);
+    // Whatever is left is below every item's next cost, and each bought level was the cheapest when bought.
+    const items = ['startingHoney', 'multiplier', 'conduit', 'kit'] as const;
+    for (const item of items) {
+      const next = queenCost(after, item);
+      if (next) expect(after.royalJelly.lt(next)).toBe(true);
+    }
+    let replay: GameState = s;
+    for (;;) {
+      const cheapest = items
+        .map((item) => ({ item, cost: queenCost(replay, item) }))
+        .filter((c) => c.cost !== null)
+        .sort((a, b) => a.cost!.cmp(b.cost!))[0];
+      if (!cheapest || replay.royalJelly.lt(cheapest.cost!)) break;
+      replay = { ...replay, royalJelly: replay.royalJelly.sub(cheapest.cost!), queen: { ...replay.queen, [cheapest.item]: (replay.queen[cheapest.item] ?? 0) + 1 } };
+    }
+    expect(after.queen).toEqual(replay.queen);
+    expect(after.royalJelly.toNumber()).toBeCloseTo(replay.royalJelly.toNumber());
+  });
+
+  it('buy nothing with no jelly', () => {
+    const s = initialState();
+    expect(buyMove.tend(s, 0, null)).toBe(s);
+  });
+});
+
 describe.each(['plain', 'searching'] as const)('the %s player across hives', (player) => {
   /** A run of 20h, with whether each tending's last cycle conquered anything (null at the opening tending). */
   function played(seed: number) {
@@ -74,6 +114,8 @@ describe.each(['plain', 'searching'] as const)('the %s player across hives', (pl
     // Flow sessions keep running in the hive the first swarm founded.
     const firstSwarm = report.state.history.findIndex((e) => e.kind === 'swarm');
     expect(report.state.history.slice(firstSwarm).some(isSession)).toBe(true);
+    // The jelly the first swarm paid went on the Queen row.
+    expect(Object.values(report.state.queen).some((l) => l > 0)).toBe(true);
   }, 60_000);
 
   it('gives identical runs on a seed', () => {

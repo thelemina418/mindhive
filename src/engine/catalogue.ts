@@ -121,14 +121,17 @@ export const TUNING = {
    * growth^level royal jelly, up to its cap (null for none). Starting honey
    * opens each new hive with honey × L²; the honey multiplier makes honey at
    * the Heart ×(1 + step × L) (ADR 0001); Conduit is +L permanent Conduit
-   * allowance; the starting kit opens L ring-1 cells. Tuned so the first swarm
-   * is worthwhile (docs/build-log.md, #64).
+   * allowance; the starting kit opens L ring-1 cells, at most the five
+   * beside the Heart that are not the opening cell. Only the multiplier and
+   * Conduit act on the hive a purchase is made in, so the multiplier is the
+   * cheap one: the first swarm's 28–30 jelly buys six levels of it, which
+   * makes the first swarm worthwhile on seeds 1, 5 and 42 (docs/build-log.md, #64).
    */
   queen: {
-    startingHoney: { base: 3, growth: 1.6, cap: null, honey: 100 },
-    multiplier: { base: 5, growth: 1.5, cap: null, step: 0.25 },
+    startingHoney: { base: 5, growth: 1.6, cap: null, honey: 100 },
+    multiplier: { base: 2, growth: 1.3, cap: null, step: 0.25 },
     conduit: { base: 8, growth: 2, cap: 3 },
-    kit: { base: 4, growth: 1.8, cap: 5 },
+    kit: { base: 5, growth: 1.8, cap: 5 },
   },
 } as const;
 
