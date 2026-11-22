@@ -30,7 +30,7 @@ export { allowedPlanets, levelProgress, levelThreshold, planetAllowance, planetL
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
 export { bankedFor, isFlowLength, remainingSeconds } from './flow';
 export { breatherLength } from './breather';
-export { elementBonus, maxBuy, rulerMultiplier, signAffordable, signCost, signOpen, SIGNS, type SignInfo } from './zodiac';
+export { anySignAffordable, elementBonus, isSign, maxBuy, rulerMultiplier, signAffordable, signCost, signInfo, signOpen, SIGNS, type SignInfo } from './zodiac';
 
 /**
  * The flow screen's `Ready to tend · N`: what the next tending could do. The
@@ -129,7 +129,7 @@ function applyAction(state: GameState, action: Action): GameState {
       return targetUnlocked(state) ? layout(state, (h) => setTarget(h, action.cell)) : state;
     case 'clearTarget':
       return targetUnlocked(state) ? layout(state, clearTarget) : state;
-    // One level at a time; max-buy comes with spec 05's max-buy ticket.
+    // One level, or with `max` as many as honey covers.
     case 'buySign':
       return buySign(state, action.sign, action.max);
   }

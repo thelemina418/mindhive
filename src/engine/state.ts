@@ -96,8 +96,11 @@ export interface GameState {
    * Each sign's level, 0 when absent. Bought with honey in tending; a hive-era
    * purchase like honey, so not real-life progress (ADR-0002).
    */
-  readonly zodiac: Readonly<Partial<Record<Sign, number>>>;
+  readonly zodiac: SignLevels;
 }
+
+/** A level for each sign, 0 when absent: a state's sign levels, or a per-sign number like a base cost. */
+export type SignLevels = Readonly<Partial<Record<Sign, number>>>;
 
 /** The twelve signs of the zodiac, in zodiac order (♈ to ♓). */
 export type Sign =

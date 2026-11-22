@@ -7,8 +7,9 @@ import {
   canTarget,
   elementBonus,
   rulerMultiplier,
+  isSign,
+  signInfo,
   signOpen,
-  SIGNS,
   targetUnlocked,
   CATALOGUE,
   keyOf,
@@ -22,7 +23,6 @@ import {
   type HiveRates,
   type SigilKind,
   type Sign,
-  type SignInfo,
   type Variety,
 } from '../engine/engine';
 
@@ -81,8 +81,8 @@ export interface InspectorProps {
  * each. A sanctum's name line is dim, as its planet's glyph is on the map.
  */
 export function Inspector({ state, rates, inspected, dispatch, now }: InspectorProps) {
-  const cell = typeof inspected === 'string' ? null : inspected;
-  const lines = cell ? inspect(cell, state, rates) : inspectSign(inspected as Sign, state);
+  const cell = isSign(inspected) ? null : inspected;
+  const lines = isSign(inspected) ? inspectSign(inspected, state) : inspect(inspected, state, rates);
   const cellState = cell && state.hive.cells[keyOf(cell)];
   const sanctum = cellState?.kind === 'sealed' && cellState.sanctum !== null && ring(cell!) <= state.hive.maxRadius;
   return (
@@ -191,7 +191,7 @@ function conquestLine(cell: Hex, state: GameState, rates: HiveRates): string | n
 }
 
 /** A multiplier to hundredths, floored so it is never shown above what it gives: ×1.95, ×1. */
-const times = (x: number): string => `×${Math.floor(x * 100 + 1e-9) / 100}`;
+const multiplierReadout = (x: number): string => `×${Math.floor(x * 100 + 1e-9) / 100}`;
 
 /**
  * The Inspector's readout for `sign`: a sealed sign's one line, its name and
@@ -200,16 +200,16 @@ const times = (x: number): string => `×${Math.floor(x * 100 + 1e-9) / 100}`;
  * whole triplicity. Pure: the sign and the game state in, lines out.
  */
 export function inspectSign(sign: Sign, state: GameState): string[] {
-  const info = SIGNS.find((s) => s.name === sign) as SignInfo;
-  const ruler = PLANET_SYMBOL[info.ruler];
+  const details = signInfo(sign);
+  const ruler = PLANET_SYMBOL[details.ruler];
   // Open first: the copy test reads `!` in code beside JSX-like text as copy.
   if (signOpen(state, sign)) {
-    const bonus = Math.round((elementBonus(state.zodiac, info.element) - 1) * 100);
+    const bonus = Math.round((elementBonus(state.zodiac, details.element) - 1) * 100);
     return [
-      signReadout(state, info),
-      `ruled by ${ruler} · ${ruler} glyphs ${times(rulerMultiplier(state.zodiac, info.ruler))}`,
-      `${ELEMENT_SYMBOL[info.element]} ${info.element} honey +${bonus}%`,
+      signReadout(state, details),
+      `ruled by ${ruler} · ${ruler} glyphs ${multiplierReadout(rulerMultiplier(state.zodiac, details.ruler))}`,
+      `${ELEMENT_SYMBOL[details.element]} ${details.element} honey +${bonus}%`,
     ];
   }
-  return [`${info.symbol} ${info.name} · ruled by ${ruler} · sealed`];
+  return [`${details.symbol} ${details.name} · ruled by ${ruler} · sealed`];
 }
