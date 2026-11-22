@@ -30,10 +30,12 @@ export type Concept =
   | 'Breather'
   | 'Zodiac'
   | 'Thoth'
+  | 'Helios'
+  | 'Ishtar'
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Helios', 'Ishtar'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
@@ -113,6 +115,8 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   Zodiac: anySignAffordable,
   // A second variety, once granted: in Albedo, at its planet's first variety level.
   Thoth: (s) => availableVarieties(s, 'Mercury').includes('Thoth'),
+  Helios: (s) => availableVarieties(s, 'Sun').includes('Helios'),
+  Ishtar: (s) => availableVarieties(s, 'Venus').includes('Ishtar'),
 };
 
 /** The variety-to-come entries each planet's credited time has reached. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { D as num } from './num';
-import { apply, availableVarieties, cellsWithin, HEART, hiveRates, initialState, keyOf, type Action, type CellState, type GameState, type Hex, type Variety } from './engine';
+import { apply, availableVarieties, cellsWithin, grimoireEntries, HEART, reveal, hiveRates, initialState, keyOf, type Action, type CellState, type GameState, type Hex, type Variety } from './engine';
 
 const HOUR = 3600;
 
@@ -106,5 +106,15 @@ describe('Ishtar (♀)', () => {
     const beside: Hex = { q: 2, r: -1 };
     const s = run(sealed(albedo, beside, true), place('Sol', S), place('Ishtar', I));
     expect(diverted(s, beside)).toBeCloseTo(0.5 * 0.95);
+  });
+});
+
+describe('the Grimoire', () => {
+  const appeared = (s: GameState) => grimoireEntries(reveal(s)).map((e) => e.concept);
+
+  it('reveals Helios and Ishtar when each is granted, not before', () => {
+    expect(appeared(clear(3))).toEqual(expect.arrayContaining(['Helios', 'Ishtar']));
+    expect(appeared(clear(3, 0))).not.toContain('Helios');
+    expect(appeared(clear(1.5))).not.toContain('Ishtar');
   });
 });
