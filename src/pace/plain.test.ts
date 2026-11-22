@@ -63,19 +63,19 @@ describe('the plain player’s placement', () => {
 });
 
 const target = move('target-toward-goal-sanctum');
-/** The first seed's ☿ sanctum, and the ring-1 cell between it and the Heart. */
-const MERCURY = { q: 0, r: -2 };
-const INNER = { q: 0, r: -1 };
+/** The first seed's ☿ sanctum, on a ring-2 edge cell, and one of the two ring-1 cells between it and the Heart. */
+const MERCURY = { q: -1, r: 2 };
+const INNER = { q: -1, r: 1 };
 
 describe('the plain player’s targeting', () => {
   it('targets the sanctum the Goal names once it can be targeted', () => {
-    // (0,-1) open with Sol on it: ☿ borders the hive, and so do ring-1 qliphoth with far less resistance.
+    // (-1,1) open with Sol on it: ☿ borders the hive, and so do ring-1 qliphoth with far less resistance.
     const solInside = apply(hiveWith([INNER], { Sun: 1 }), { type: 'place', variety: 'Sol', cell: INNER, at: 0 });
     expect(target.tend(solInside, 0).hive.target).toEqual(MERCURY);
   });
 
   it('does not pass over the Goal’s sanctum when nothing diverts into it and no Sol can move beside it', () => {
-    // Luna on (0,-1) with no source behind it carries no qi, and ☿ has no free open cell beside it.
+    // Luna on (-1,1) with no source behind it carries no qi, and ☿ has no free open cell beside it.
     const lunaInside = apply(hiveWith([INNER], { Sun: 1, Moon: 1 }), { type: 'place', variety: 'Luna', cell: INNER, at: 0 });
     const targeted = target.tend(lunaInside, 0);
     expect(targeted.hive.target).toEqual(MERCURY);
@@ -83,15 +83,15 @@ describe('the plain player’s targeting', () => {
   });
 
   it('otherwise targets on the nearest ring the qliphah nearest that sanctum, passing over those nothing diverts into', () => {
-    // Sol on B, Luna on A. Of ring 1, (0,-1) is nearest ☿ but borders no glyph
-    // and has no open cell beside it for a Sol; (-1,0) and (1,-1) are next,
-    // equal in resistance, and only (1,-1) borders a glyph (Luna on A).
+    // Sol on B, Luna on A. Of ring 1, (-1,1) and (0,1) border ☿, equal in
+    // resistance; (-1,1) borders no glyph and has no open cell beside it for a
+    // Sol, and (0,1) borders Luna on A.
     const laidOut = place.tend(initialState(), 0);
-    expect(target.tend(laidOut, 0).hive.target).toEqual({ q: 1, r: -1 });
+    expect(target.tend(laidOut, 0).hive.target).toEqual(SE);
   });
 
   it('when nothing diverts into the one it wants, moves the nearest Sol onto an open cell beside it', () => {
-    // ☿ borders the open, empty (0,-1); the Sol on B is moved there, beside the Heart.
+    // ☿ borders the open, empty (-1,1); the Sol on B is moved there, beside the Heart.
     const laidOut = [
       { type: 'place' as const, variety: 'Luna' as const, cell: A, at: 0 },
       { type: 'place' as const, variety: 'Sol' as const, cell: B, at: 0 },
@@ -99,7 +99,7 @@ describe('the plain player’s targeting', () => {
     const targeted = target.tend(laidOut, 0);
     expect(targeted.hive.target).toEqual(MERCURY);
     expect(targeted.hive.contents).toEqual({
-      '0,-1': { kind: 'glyph', planet: 'Sun', variety: 'Sol' },
+      '-1,1': { kind: 'glyph', planet: 'Sun', variety: 'Sol' },
       '1,0': { kind: 'glyph', planet: 'Moon', variety: 'Luna' },
     });
   });

@@ -7,7 +7,7 @@ const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(ap
 
 /** The first hive's sanctums (FIRST_SEED), and the ring-1 cell between each and the Heart. */
 export const SANCTUM: Record<'Mercury' | 'Venus', { cell: Hex; inner: Hex }> = {
-  Mercury: { cell: { q: 0, r: -2 }, inner: { q: 0, r: -1 } },
+  Mercury: { cell: { q: -1, r: 2 }, inner: { q: 0, r: 1 } },
   Venus: { cell: { q: -2, r: 0 }, inner: { q: -1, r: 0 } },
 };
 

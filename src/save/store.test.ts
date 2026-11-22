@@ -161,6 +161,22 @@ describe('save store', () => {
     expect(createSaveStore(storage).load()).toEqual(arranged);
   });
 
+  it('loads a hive saved under the old generator unchanged: its sanctum cells and 1e6 resistances kept', () => {
+    // Before #58: ☿ on the corner (-2,0) and every ring-2 qliphah at 100 × 10^4.
+    const base = initialState();
+    const cells = { ...base.hive.cells };
+    for (const c of cellsWithin(2)) {
+      const k = keyOf(c);
+      const cell = cells[k]!;
+      if (cell.kind !== 'sealed') continue;
+      cells[k] = { ...cell, sanctum: k === '-2,0' ? 'Mercury' : null, resistance: D(ring(c) === 1 ? 1e3 : 1e6) };
+    }
+    const old: GameState = { ...played, hive: { ...base.hive, cells } };
+    const storage = fakeStorage();
+    createSaveStore(storage).save(old);
+    expect(createSaveStore(storage).load()!.hive).toEqual(old.hive);
+  });
+
   it('round-trips the target, and no target', () => {
     const s = initialState();
     const targeted: GameState = { ...played, hive: { ...s.hive, target: { q: 1, r: -1 } } };

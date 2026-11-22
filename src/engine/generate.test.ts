@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cellsWithin, generateHive, HEART, keyOf, neighbours, ring, type CellState, type Hex, type Hive, type Planet } from './engine';
-import { D, eq } from './num';
+import { D, eq, type Num } from './num';
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => i * 7919 + 1);
 const A: Hex = { q: 1, r: 0 };
@@ -63,6 +63,17 @@ describe('generateHive', () => {
     }
   });
 
+  it('places ☿ on a ring-2 edge cell bordering two ring-1 cells, and ♀ on a corner bordering one', () => {
+    const ringOneNeighbours = (c: Hex) => neighbours(c).filter((n) => ring(n) === 1).length;
+    for (const seed of SEEDS) {
+      for (const swarms of [0, 2]) {
+        const hive = generateHive(seed, swarms);
+        expect(ringOneNeighbours(sanctumOf(hive, 'Mercury')!)).toBe(2);
+        expect(ringOneNeighbours(sanctumOf(hive, 'Venus')!)).toBe(1);
+      }
+    }
+  });
+
   it('places the sanctums in cells chosen by the seed', () => {
     const cells = new Set(SEEDS.map((s) => keyOf(sanctumOf(generateHive(s, 0), 'Mercury')!)));
     expect(cells.size).toBeGreaterThan(1);
@@ -100,12 +111,24 @@ describe('generateHive', () => {
     expect([...elements].sort()).toEqual(['Air', 'Earth', 'Water', null].sort());
   });
 
-  it('gives resistance 1e3 in ring 1 and 1e6 in ring 2 at swarm 0, ×1.5 per swarm', () => {
-    const at = (swarms: number, r: number) =>
-      sealed(generateHive(SEEDS[0]!, swarms)).filter(([c]) => ring(c) === r).map(([, s]) => s.resistance);
-    for (const res of at(0, 1)) expect(eq(res, 1e3)).toBe(true);
-    for (const res of at(0, 2)) expect(eq(res, 1e6)).toBe(true);
-    for (const res of at(1, 1)) expect(eq(res, 1.5e3)).toBe(true);
-    for (const res of at(2, 2)) expect(res.sub(D(2.25e6)).abs().lt(1e-6)).toBe(true);
+  it('reads resistance from Nigredo’s table: ring 1 1 000, ring 2 18 000, ♀ 18 000, ☿ 24 000, ×1.5 per swarm', () => {
+    const near = (x: Num, y: number) => x.sub(D(y)).abs().lt(1e-6);
+    for (const seed of SEEDS.slice(0, 20)) {
+      for (const [swarms, factor] of [[0, 1], [1, 1.5], [2, 2.25]] as const) {
+        const cells = sealed(generateHive(seed, swarms));
+        for (const [c, s] of cells) {
+          const expected = s.sanctum === 'Mercury' ? 24_000 : s.sanctum === 'Venus' ? 18_000 : ring(c) === 1 ? 1_000 : 18_000;
+          expect(near(s.resistance, expected * factor)).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('gives an unsealed planet’s cell the ordinary ring-2 resistance', () => {
+    const hive = generateHive(SEEDS[0]!, 0);
+    const mercury = keyOf(sanctumOf(hive, 'Mercury')!);
+    const after = generateHive(SEEDS[0]!, 1, ['Mercury']).cells[mercury] as Sealed;
+    expect(after.sanctum).toBeNull();
+    expect(eq(after.resistance, 27_000)).toBe(true);
   });
 });
