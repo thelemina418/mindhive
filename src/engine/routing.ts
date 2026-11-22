@@ -142,8 +142,11 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
  * what is left. With Peh the diverted share ignores a share `ignore` of the
  * drain: of L qi/s leaving a glyph, s·L·(1 − d·(1 − ignore)) is diverted and
  * (1 − s)·L·(1 − d) flows on. A glyph with a `conquest` factor (Ares)
- * counts its diverted qi that many times against resistance; what flows on
- * is the same, so honey is too.
+ * counts its diverted qi that many times against resistance, and so does a
+ * target in the outer ring by `counts` (Teth); a locked target counts qi of
+ * another tint by `other` (Lamed, else it takes none). What flows on is the
+ * same, so honey is too. With Kaph, outer-ring qliphoth drain `outer` of
+ * their share.
  * `passing` is told, for each occupied cell, the qi/s entering it, the Tide/s
  * fixed from the qi there, its drain and the qi/s it diverts.
  */
