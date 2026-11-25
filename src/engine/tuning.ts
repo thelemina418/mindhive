@@ -132,7 +132,7 @@ export const TUNING = {
   resistance: {
     Nigredo: { rings: [1_000, 18_000], sanctums: { Mercury: 4 / 3, Venus: 1 } },
     Albedo: { rings: [1_000, 18_000, 40_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Saturn: 80 } },
-    // Provisional (#18): Albedo's, with ring 4 above ring 3. #19 and #31 derive it.
+    // Provisional (#18, #19): Albedo's rings and multiples, ring 4 at ×2.5 ring 3, the shared swarmFactor. #31 derives it.
     Citrinitas: { rings: [1_000, 18_000, 40_000, 100_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60 } },
   } as Readonly<Record<BuiltArc, ResistanceTable>>,
   /**

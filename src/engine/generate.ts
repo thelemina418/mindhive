@@ -62,7 +62,8 @@ function choose<T>(rand: () => number, xs: readonly T[], k: number): T[] {
  * into it; ♀ on a corner (one); ♂ on a ring-3 edge cell (two); ♃ on a
  * ring-3 corner (one); ♄ on a ring-4 edge cell (two). A hive places
  * those whose ring is within its arc's radius, in this order, so a Nigredo
- * hive draws exactly as it did before ring 3. ♄ is the exception (spec 06,
+ * hive draws exactly as it did before ring 3, and a Citrinitas hive (radius
+ * 4) lays ♄'s cell like the others (spec 07). ♄ is the exception (spec 06,
  * the ♄ sanctum): beyond Albedo's radius, its one cell is mapped once every
  * planet in `after` is unsealed and the swarms have paid `saturnJelly` royal
  * jelly in all, and last, so the others keep their cells.
@@ -76,11 +77,15 @@ const SANCTUM_CELLS: readonly { planet: Planet; ring: number; inward: number; af
 ];
 
 /**
- * Whether a hive of `radius` with `unsealed` planets lays out `s`'s sanctum.
- * ♄'s also waits until the swarms have paid `saturnJelly` royal jelly in all.
+ * Whether a hive of `radius` with `unsealed` planets lays out `s`'s sanctum:
+ * any whose ring is within the radius, so a Citrinitas hive (radius 4) lays
+ * ♄'s cell in ring 4 like the others. Beyond the radius, only ♄'s, one ring
+ * out, once the planets in `after` are unsealed and the swarms have paid
+ * `saturnJelly` royal jelly in all.
  */
 const laidOut = (s: (typeof SANCTUM_CELLS)[number], radius: number, unsealed: readonly Planet[], jellyPaid: Num): boolean =>
-  s.after ? s.ring === radius + 1 && gte(jellyPaid, TUNING.saturnJelly) && s.after.every((p) => unsealed.includes(p)) : s.ring <= radius;
+  s.ring <= radius ||
+  (s.after !== undefined && s.ring === radius + 1 && gte(jellyPaid, TUNING.saturnJelly) && s.after.every((p) => unsealed.includes(p)));
 
 /** How many cells of the ring inside `c`'s it borders. */
 const inwardNeighbours = (c: Hex): number => neighbours(c).filter((n) => ring(n) === ring(c) - 1).length;
@@ -117,7 +122,10 @@ const saturnCell = (table: ResistanceTable, swarms: number): CellState => sealed
  * cell and ♀ on a corner, and in Albedo ♂ on a ring-3 edge cell and ♃ on a
  * ring-3 corner; once ♂ and ♃ are unsealed and the swarms have paid
  * `saturnJelly` royal jelly in all (`jellyPaid`), ♄ on a ring-4 edge cell,
- * the one mapped cell beyond the radius (targetable once it borders the hive). Never on or
+ * the one mapped cell beyond the radius (targetable once it borders the hive).
+ * In Citrinitas the radius is 4, so ♄'s cell lies within it: with ♄ unsealed,
+ * an ordinary qliphah at ring 4's resistance, still a sanctum for royal jelly
+ * (`sanctums` records it). Never on or
  * beside an opening cell and never beside each other; a planet in `unsealed` gets none, its cell an ordinary
  * qliphah (`sanctums` still records every planet's cell). From `lockFromRing` outward, round(n × lockShare) of each ring's
  * n ordinary qliphoth are element-locked to an element the arc can make,
