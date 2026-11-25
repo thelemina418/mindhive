@@ -53,4 +53,18 @@ describe('disclosure', () => {
       expect(disclosure(spent)).toEqual([...SEVEN, 'zodiac']);
     });
   });
+
+  describe('the auto-buy toggle', () => {
+    const zodiacShown = (s: GameState): GameState => reveal({ ...s, honey: D(50) });
+
+    it('follows the zodiac row from Citrinitas', () => {
+      const shown = disclosure(zodiacShown({ ...initialState(), swarms: 1, unsealed: ['Saturn'] }));
+      expect(shown.slice(shown.indexOf('zodiac'), shown.indexOf('zodiac') + 2)).toEqual(['zodiac', 'autoBuy']);
+    });
+
+    it('is absent before Citrinitas, the zodiac row shown or not', () => {
+      expect(disclosure(zodiacShown({ ...initialState(), swarms: 1 }))).not.toContain('autoBuy');
+      expect(disclosure({ ...initialState(), swarms: 1, unsealed: ['Saturn'] })).not.toContain('autoBuy');
+    });
+  });
 });

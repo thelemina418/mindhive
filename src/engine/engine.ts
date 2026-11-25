@@ -13,6 +13,7 @@ import { breathe, breatherHoney, endBreather, takeBreather } from './breather';
 import { buySign, signAffordable, SIGNS } from './zodiac';
 import { swarm } from './swarm';
 import { buyQueen } from './queen';
+import { autoBuy } from './auto-buy';
 import { buyDecan, revealDecans } from './decans';
 import { earn, session, sessionPlanet, type Action, type GameState, type Mode } from './state';
 
@@ -36,6 +37,7 @@ export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, plan
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
 export { bankedFor, isFlowLength, remainingSeconds } from './flow';
 export { breatherLength } from './breather';
+export { autoBuy, buyCheapest, cheapestOpenSigns } from './auto-buy';
 export { buyDecan, decanAffordable, decanCost, decanEffect, decanInfo, decanLevel, decanMaxBuy, DECANS, isDecan, REVEAL_LEVEL, type DecanInfo, type Shape } from './decans';
 export { shapeCells, shapeMet } from './shapes';
 export { anySignAffordable, elementBonus, isSign, levelsOf, maxBuy, rulerMultiplier, signAffordable, signCost, signInfo, signOpen, SIGNS, type SignInfo } from './zodiac';
@@ -85,6 +87,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     grimoire: openingGrimoire(),
     zodiac: {},
     queen: {},
+    autoBuy: true,
     decans: {},
     revealedDecans: [],
   });
@@ -108,19 +111,20 @@ function applyAction(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'beginFlow':
       return beginFlow(state, action.habit, action.minutes, action.at);
+    // Honey credited (a visible session's end, Working, a breather's end) is auto-bought.
     case 'endFlow':
-      return endFlow(state, action.at);
+      return autoBuy(endFlow(state, action.at));
     case 'pause':
     case 'resume':
       return pauseFlow(state, action.type === 'pause');
     case 'dismiss':
       return state.report && !state.honesty ? { ...state, report: null } : state;
     case 'answerHonesty':
-      return answerHonesty(state, action.working);
+      return action.working ? autoBuy(answerHonesty(state, true)) : answerHonesty(state, false);
     case 'takeBreather':
       return takeBreather(state, action.at);
     case 'endBreather':
-      return endBreather(state, action.at);
+      return autoBuy(endBreather(state, action.at));
     case 'markSeen':
       return markSeen(state, action.concept);
     case 'createHabit':
@@ -158,6 +162,9 @@ function applyAction(state: GameState, action: Action): GameState {
       return buyQueen(state, action.item, action.max);
     case 'swarm':
       return swarm(state, action.at);
+    // A setting, so allowed at any time; it buys nothing itself.
+    case 'setAutoBuy':
+      return state.autoBuy === action.on ? state : { ...state, autoBuy: action.on };
   }
 }
 
@@ -262,11 +269,11 @@ function passTo(state: GameState, now: number): GameState {
     // Compared in ms, as `now` is given: a fractional length (a Resh bonus)
     // need not survive the round trip through seconds, and would never end.
     if (now < state.clock + left * 1000) return { ...pass(state, seconds, mode), clock: now };
-    return { ...endBreather(pass(state, left, mode), state.clock + left * 1000), clock: now };
+    return { ...autoBuy(endBreather(pass(state, left, mode), state.clock + left * 1000)), clock: now };
   }
   if (mode !== 'flow') return { ...pass(state, seconds, mode), clock: now };
   const left = remainingSeconds(state);
   if (seconds < left) return { ...pass(state, seconds, 'flow'), clock: now };
-  const ended = endFlow(pass(state, left, 'flow'), state.clock + left * 1000);
+  const ended = autoBuy(endFlow(pass(state, left, 'flow'), state.clock + left * 1000));
   return { ...ended, clock: now };
 }

@@ -225,6 +225,10 @@ _Avoid_: Pattern, formation, combo
 The planet a sign strengthens. The levels of a planet's signs add up to one multiplier, which applies once to the qi on every route that passes one of that planet's glyphs, however many of them the route passes. A sign can be bought only once its ruler is unsealed.
 _Avoid_: Owner, parent
 
+**Auto-buy**:
+Citrinitas's zodiac automation: whenever honey is credited (a visible flow session ending, a breather ending, a report answered Working), sign levels are bought one at a time, the cheapest next level first, until none is affordable. Never with a report owed, and never decans or the Queen row. A permanent toggle, on by default and kept across swarms.
+_Avoid_: Autobuyer, auto-purchase, automation (alone)
+
 **Triplicity**:
 The three signs of one element (Fire ♈♌♐, Earth ♉♍♑, Air ♊♎♒, Water ♋♏♓), whose levels add to that element's honey.
 _Avoid_: Group, set, family

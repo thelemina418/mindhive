@@ -111,6 +111,11 @@ export interface GameState {
    */
   readonly queen: QueenLevels;
   /**
+   * The zodiac auto-buy toggle (spec 07): a permanent setting, on by default
+   * and kept across swarms. Buys only in an arc whose rules have `autoBuy`.
+   */
+  readonly autoBuy: boolean;
+  /**
    * Each decan's level, 0 when absent. Bought with honey in tending, like
    * sign levels, and cleared by a swarm.
    */
@@ -350,4 +355,5 @@ export type Action =
   | { readonly type: 'buySign'; readonly sign: Sign; readonly max: boolean; readonly at: number }
   | { readonly type: 'buyDecan'; readonly decan: Decan; readonly max: boolean; readonly at: number }
   | { readonly type: 'buyQueen'; readonly item: QueenItem; readonly max: boolean; readonly at: number }
-  | { readonly type: 'swarm'; readonly at: number };
+  | { readonly type: 'swarm'; readonly at: number }
+  | { readonly type: 'setAutoBuy'; readonly on: boolean; readonly at: number };

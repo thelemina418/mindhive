@@ -1600,6 +1600,25 @@ On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end 
 - #19: `laidOut` in `generate.ts` places ♄'s cell only when its ring is radius + 1, so a Citrinitas hive (radius 4) lays out no ♄ cell yet. Place it in ring 4 as an ordinary qliphah there.
 - Teth counts a target "in the outer ring" by `ring === maxRadius`, so the ♄ sanctum, beyond the radius, takes no Teth.
 
+### #19 Radius 4 hives
+
+**Built**: a hive founded once ♄ is unsealed reaches ring 4. `laidOut` lays every sanctum whose ring is within the radius, so ♄'s ring-4 edge cell is laid in a Citrinitas hive like the others, after them, from the seed: an ordinary qliphah at ring 4's resistance, still named in `hive.sanctums`, so it counts toward `jellyGain` as a sanctum. Locks use all four elements from ring 2 outward. An Albedo hive draws as before (♄ is last in the sanctum order, so the others' draws are unchanged). Tests: `generate.citrinitas.test.ts`, `goal.citrinitas.test.ts` (the Goal list #18 began, now pinned).
+
+**Improvised** (provisional; #31 derives them):
+- Ring 4 at 100 000 (×2.5 ring 3); the Citrinitas table keeps Albedo's rings and sanctum multiples and the shared swarmFactor 1.05.
+- An unsealed planet's sanctum cell may be locked (only sealed sanctums never are), as in Albedo.
+
+**Notes for the next ticket**
+- In a Citrinitas hive `maxRadius` is 4, so Teth's outer ring is ring 4, and `nextAutoTarget` scans to ring 5 (where the Supernals cell will be).
+
+### #23 Zodiac auto-buy
+
+**Built**: in an arc whose rules have `autoBuy` (Citrinitas), with the toggle on, the engine spends honey on signs whenever honey is credited: a visible session's end, a breather's end, a report answered Working. `buyCheapest` buys one level at a time, the cheapest open sign first (zodiac order on a tie), until none is affordable; never with a report owed, never decans or the Queen row. `setAutoBuy { on }` is a permanent setting (`GameState.autoBuy`), on by default and kept across swarms. Disclosure `autoBuy`; the zodiac row ends in `Auto-buy · on`. The pace runner's `buy-cheapest-affordable` move now calls `buyCheapest` (it and `cheapestOpenSigns` moved from `pace/moves.ts` into `engine/auto-buy.ts`). Save v16's migration adds `autoBuy: true`. Glossary: **Auto-buy**.
+
+**Improvised**:
+- Answered Not working buys nothing (nothing is credited); the session's trusted honey waits for the next credit.
+- The toggle is the zodiac row's last item, a pressed/unpressed button, usable with a report owed (it is a setting).
+
 ### #24 Decans: reveal, buy, the row and the three shapes
 
 **Built**: the second honey row. 36 decans in Chaldean order (`DECANS`), revealed per sign at level 10 in Citrinitas and kept across swarms; `buyDecan` mirroring `buySign` (tending, no report owed, revealed only, max-buy shared with the zodiac via `geometric.ts`); the shape engine (`shapes.ts`: line, triangle, ring) folded into `hiveRates` as one factor per planet per route, beside the signs' ruler multiplier, with the cache keyed on decan levels; `DecanRow`, the Inspector's decan lines, disclosure `decans`, the Grimoire's Decans entry; *Resets* `Zodiac and decan purchases`, *Keeps* `Revealed decans`; `decans` and `revealedDecans` in the v16 save. Glossary: Decan, Shape. Details are in `docs/design/mechanics-citrinitas.md`.
@@ -1612,4 +1631,3 @@ On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end 
 - Reveal runs after every action and every clock advance, so signs already at 10 when ♄ falls reveal at the next action.
 
 **Pace runner**: not re-run; the plain player buys no decans yet (#30).
-

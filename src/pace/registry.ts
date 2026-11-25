@@ -1,9 +1,8 @@
 import type { Milestone, Player } from './run';
 import { CHECKS, type PaceCheck } from './checks';
 import type { PlayerId } from './args';
-import { planetLevel, sanctumReached, type GameState, type Planet } from '../engine/engine';
+import { cheapestOpenSigns, planetLevel, sanctumReached, type GameState, type Planet } from '../engine/engine';
 import { add, gt, gte, type Num } from '../engine/num';
-import { cheapestOpenSigns } from './moves';
 import { PLAIN } from './plain';
 import { SEARCHING } from './searching';
 

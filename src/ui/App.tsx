@@ -267,7 +267,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           onReturn={onReturn}
         />
       )}
-      {tending && shows.has('zodiac') && <ZodiacRow state={s} dispatch={dispatch} now={now} onSelect={(sign) => (inspected.value = sign)} />}
+      {tending && shows.has('zodiac') && <ZodiacRow state={s} dispatch={dispatch} now={now} onSelect={(sign) => (inspected.value = sign)} autoBuy={shows.has('autoBuy')} />}
       {tending && shows.has('decans') && <DecanRow state={s} dispatch={dispatch} now={now} onSelect={(decan) => (inspected.value = decan)} />}
       {tending && shows.has('queen') && <QueenRow state={s} dispatch={dispatch} now={now} onSelect={(item) => (inspected.value = item)} />}
       {tending && shows.has('planets') && <PlanetPanel state={s} />}
