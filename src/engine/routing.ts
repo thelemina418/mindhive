@@ -9,6 +9,7 @@ import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catal
 import { activePaths, type ActivePath } from './paths';
 import { glyphAt } from './placement';
 import { meetingsOf } from './meeting';
+import { intoTheHeart } from './heart';
 import { stepsOn } from './reach';
 import { reachesTarget } from './target';
 import { elementBonus, rulerMultiplier } from './zodiac';
@@ -330,7 +331,7 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
       if (!cell.sources.some((s) => keyOf(s) === keyOf(source))) cell.sources.push(source);
     };
     const ruler = (planet: Planet) => rulerMultiplier(zodiac, planet) * decanFactor(planet, cells);
-    const { qi, tints } = flowAlong(hive, cells, emitted, fixing, ruler, conquest, meetings, crystal, passing);
+    const { qi, tints } = intoTheHeart(hive, cells, flowAlong(hive, cells, emitted, fixing, ruler, conquest, meetings, crystal, passing));
     const made = honeyOf(qi, zodiac, queen);
     bySource[keyOf(source)] = add(bySource[keyOf(source)] ?? ZERO, made);
     honey = add(honey, made);

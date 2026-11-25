@@ -1681,3 +1681,16 @@ On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end 
 - Zain: a crystal's factor **+0.5** × strength (×2 at strength 1, from ×1.5).
 - Cheth: diverted qi counts **+25%** × strength against resistance, on every ring.
 - The crystal cell's Inspector line keeps the base ×1.5; the Zain entry gives the rest.
+
+### #27 Third varieties, and ☉'s Spirit at the Heart
+
+**Built**: `availableVarieties` grants a planet's third variety (`VARIETIES[planet][2]`) at `TUNING.varietyLevels[1]` (7) from Citrinitas on, allowance unchanged. ☉'s is **Shemesh** (Sulphur, Fire, a source like Sol): the qi it sends into the Heart arrives as Spirit. The router step lives in its own module, `src/engine/heart.ts` (`intoTheHeart`, run on each walk after `flowAlong`), behind a new `VarietyInfo.quickens` flag; routing.ts grows by one import line. Inspector line, Grimoire entry `☉ Shemesh`, glossary entry, and the variety-to-come text reworded. Tests: `src/engine/shemesh.test.ts`, `src/ui/shemesh.test.tsx`. No save change.
+
+**Improvised**:
+- The name, Shemesh (the Hebrew for the Sun), the Fire tint, and that it is a source (Sol's emission and Sulphur, Ayin-boosted).
+- The geometry: only walks whose last step into the Heart is from Shemesh arrive Spirit, so it acts only on ring 1. It is not a meeting, and qi it diverts is not Spirit.
+- No new number.
+
+**Notes for the next ticket**
+- #28: append each third variety at index 2 of `VARIETIES`; the grant, the drag source, placement refusal and the `${planet} 7` skip come for free. Add a `PREDICATES` entry and a Grimoire `FIXED` entry (copy.test lists the titles).
+- #30 / #31: the plain player never places Shemesh, so the hours are unchanged. A player who moves a ring-1 Sol to Shemesh trades the Fire triplicity bonus for Spirit honey ×1, and makes Spirit (the `Make Spirit` Goal) without a meeting.

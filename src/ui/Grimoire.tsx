@@ -201,6 +201,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: '🜀 Spirit',
     body: 'Spirit, the fifth element, has formed. It forms at a meeting: a glyph or Conduit with qi passing through, where the qi leaving it and the qi leaving the cells beside it carry Fire, Water, Air and Earth between them. All the qi leaving a meeting is Spirit, and no glyph tints it again. At the Heart it makes honey like any qi, with no triplicity bonus. The Heart’s Inspector shows how much arrives.',
   },
+  Shemesh: {
+    title: '☉ Shemesh',
+    body: 'Shemesh is the third ☉ variety, granted at ☉ level 7. Like Sol it is a Sulphur source, and it tints its qi Fire. The qi it sends into the Heart arrives as Spirit: its own and any route’s it passes on, so it must stand beside the Heart. That Spirit makes honey with no triplicity bonus. Sol, Helios and Shemesh share the ☉ allowance; choose which to place.',
+  },
 };
 
 /** The words of any concept, a planet's variety-to-come entries included. */
@@ -210,7 +214,7 @@ export function entryFor(concept: Concept): Entry {
   const symbol = PLANET_SYMBOL[planet];
   return {
     title: `${symbol} ${planet} · Lv ${level}`,
-    body: `${symbol} level ${level} marks a new ${symbol} variety to come. Each planet has one variety in this arc, so for now the level grants one more ${symbol} glyph of allowance, like any other level. The variety comes into play in a later arc.`,
+    body: `${symbol} level ${level} marks a new ${symbol} variety to come, which comes into play in a later arc. For now the level grants one more ${symbol} glyph of allowance, like any other level.`,
   };
 }
 
