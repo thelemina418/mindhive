@@ -1640,8 +1640,18 @@ On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end 
 - One effect form for every decan: its ruler's qi ×(1 + Σ bonus × level) on a route through its shape.
 - Bonus a level: line 0.2, triangle 0.3, ring 0.6. Base 100 × the sign's base cost (×2 for II, ×4 for III), growth 1.8.
 - ♈–♋ shapes: ♈ ♂ line, ☉ triangle, ♀ ring; ♉ ☿ line, ☽ triangle, ♄ line; ♊ ♃ line, ♂ triangle, ☉ ring; ♋ ♀ line, ☿ triangle, ☽ ring.
-- ♌–♓ take I line, II triangle, III ring until #25 chooses theirs.
+- ♌–♓ took I line, II triangle, III ring until #25 chose theirs.
 - Reveal runs after every action and every clock advance, so signs already at 10 when ♄ falls reveal at the next action.
+
+**Pace runner**: not re-run; the plain player buys no decans yet (#30).
+
+### #25 Decans: the remaining 24 effects
+
+**Built**: shapes for ♌–♓ (`SHAPES` in `decans.ts`, now complete, `DEFAULT_SHAPES` removed) and their bonuses in `TUNING.decans`, under #24's one effect form: the ruler's qi ×(1 + Σ bonus × level) on a route through the shape. Effect lines are still generated, so each is one Inspector line and passes the copy guard. Tests: `src/engine/decan-effects.test.ts` (the chosen table, and met versus not met for a ♌–♓ line, triangle and ring through `hiveRates`); the hand-laid hive fixture moved to `decan-shapes.test-helper.ts`. No save change.
+
+**Improvised** (provisional; #31 derives them):
+- ♌ ♄ line, ♃ triangle, ♂ line; ♍ ☉ triangle, ♀ ring, ☿ line; ♎ ☽ ring, ♄ triangle, ♃ line; ♏ ♂ triangle, ☉ ring, ♀ triangle; ♐ ☿ triangle, ☽ triangle, ♄ line; ♑ ♃ triangle, ♂ line, ☉ ring; ♒ ♀ ring, ☿ triangle, ☽ ring; ♓ ♄ triangle, ♃ line, ♂ triangle.
+- Rings stay with ☉ ☽ ♀ (largest allowance), as #24 decided for ♈–♋. Bonus by shape (line 0.2, triangle 0.3, ring 0.6), so ♌ III, ♎ III and others changed from the placeholder ring 0.6 to a line 0.2. Bases and growth unchanged from #24's rule.
 
 **Pace runner**: not re-run; the plain player buys no decans yet (#30).
 

@@ -85,7 +85,36 @@ The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every
 
   Rings go to ☉ ☽ ♀, whose allowance runs largest; ♂ ♃ ♄, whose glyphs are few, get lines or a triangle. A ring asks six glyphs, so it pays most.
 - **Base and growth rule** (all 36, provisional): base = 100 × its sign's base cost, ×2 for II and ×4 for III; growth 1.8. Bonus 0.2 for a line, 0.3 for a triangle, 0.6 for a ring. All in `TUNING.decans`.
-- **♌–♓ are placeholders for #25**: each takes I a line, II a triangle, III a ring (`DEFAULT_SHAPES` in `decans.ts`), with the same bonus rule, so a revealed ♌ decan already works. #25 chooses their shapes and lines.
+- **♌–♓ (chosen in #25)**, the same one effect form and the same base, growth and bonus rules, **provisional** numbers:
+
+| Decan | Ruler | Shape | Bonus a level | Base | Growth |
+|---|---|---|---|---|---|
+| ♌ I | ♄ | line | +20% | 5 000 | 1.8 |
+| ♌ II | ♃ | triangle | +30% | 10 000 | 1.8 |
+| ♌ III | ♂ | line | +20% | 20 000 | 1.8 |
+| ♍ I | ☉ | triangle | +30% | 350 000 | 1.8 |
+| ♍ II | ♀ | ring | +60% | 700 000 | 1.8 |
+| ♍ III | ☿ | line | +20% | 1 400 000 | 1.8 |
+| ♎ I | ☽ | ring | +60% | 900 000 | 1.8 |
+| ♎ II | ♄ | triangle | +30% | 1 800 000 | 1.8 |
+| ♎ III | ♃ | line | +20% | 3 600 000 | 1.8 |
+| ♏ I | ♂ | triangle | +30% | 9 000 000 | 1.8 |
+| ♏ II | ☉ | ring | +60% | 18 000 000 | 1.8 |
+| ♏ III | ♀ | triangle | +30% | 36 000 000 | 1.8 |
+| ♐ I | ☿ | triangle | +30% | 12 000 000 | 1.8 |
+| ♐ II | ☽ | triangle | +30% | 24 000 000 | 1.8 |
+| ♐ III | ♄ | line | +20% | 48 000 000 | 1.8 |
+| ♑ I | ♃ | triangle | +30% | 25 000 000 | 1.8 |
+| ♑ II | ♂ | line | +20% | 50 000 000 | 1.8 |
+| ♑ III | ☉ | ring | +60% | 100 000 000 | 1.8 |
+| ♒ I | ♀ | ring | +60% | 36 000 000 | 1.8 |
+| ♒ II | ☿ | triangle | +30% | 72 000 000 | 1.8 |
+| ♒ III | ☽ | ring | +60% | 144 000 000 | 1.8 |
+| ♓ I | ♄ | triangle | +30% | 18 000 000 | 1.8 |
+| ♓ II | ♃ | line | +20% | 36 000 000 | 1.8 |
+| ♓ III | ♂ | triangle | +30% | 72 000 000 | 1.8 |
+
+  The same rule as ♈–♋: rings only for ☉ ☽ ♀ (six of their nine ♌–♓ decans), lines and triangles for ♂ ♃ ♄ ☿, alternating so each of those planets has both. Each line reads `Routes through <shape>: <planet> qi +N% a level`, generated from the shape and `TUNING.decans[d].bonus`. Over all 36: 12 lines, 15 triangles, 9 rings; every planet has at least one line or triangle, so no planet's decans all ask for six glyphs.
 - **The row**: `DecanRow`, below the zodiac row, gold and ground only, revealed decans only, one `<li>` per sign. Readout `♈ II · ☉ · 3 · 6.99e7` (the spec's `4.1M` is written in the game's own number format). Click buys +1, shift-click buys max. Inspector: readout, effect line, `Shape met` or `Shape not met`.
 - **Disclosure** `decans` once the first decan is revealed. **Grimoire** `Decans` at the first reveal.
 - **Save**: `decans` and `revealedDecans` added by `MIGRATIONS[15]` (v16). The shape check accepts only known decan ids, as levels (whole, non-negative) and as revealed entries.
