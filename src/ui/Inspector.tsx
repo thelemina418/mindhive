@@ -47,9 +47,21 @@ const EFFECT: Record<Variety, string> = {
   Ishtar: `Diverts into a target up to ${TUNING.ishtarReach} cells away`,
   Ares: `Qi it diverts counts ×${TUNING.ares} against resistance`,
   Zeus: `Each route through or beside him: qi ×${TUNING.zeus}`,
-  // A plain glyph until #20 gives it its restriction and crystals.
-  Kronos: 'Passes qi on without loss',
+  Kronos: 'Closed on two sides; leaves a crystal where its qi passes',
 };
+
+/** A crystal cell's line, whatever occupies it. */
+const CRYSTAL_LINE = `Crystal · ×${TUNING.crystal} on each route through it`;
+
+/**
+ * `lines` with a crystal cell's line after the first three (or appended to a
+ * shorter list), kept to five lines: past five, the last two share one line.
+ */
+function withCrystal(lines: string[], crystal: boolean): string[] {
+  if (!crystal) return lines;
+  const out = [...lines.slice(0, 3), CRYSTAL_LINE, ...lines.slice(3)];
+  return out.length > 5 ? [...out.slice(0, 4), out.slice(4).join(' · ')] : out;
+}
 
 /** Each sigil's single effect sentence. */
 const SIGIL_EFFECT: Record<SigilKind, string> = { Conduit: 'Carries routes and paths' };
@@ -157,7 +169,7 @@ function TargetControl({ state, cell, dispatch, now }: { state: GameState; cell:
 
 /**
  * The Inspector's readout for `cell`: at most 5 lines, only the effect line a
- * sentence. Pure: the cell, the game state and the hive's rates in, lines out.
+ * sentence. A crystal cell adds its line (`withCrystal`). Pure: the cell, the game state and the hive's rates in, lines out.
  */
 export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[] {
   const k = keyOf(cell);
@@ -180,9 +192,10 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
         ...diverting(k, rates),
       ];
   }
+  const crystal = hive.crystals.includes(k);
   const content = hive.contents[k];
-  if (!content) return ['Open cell · empty'];
-  if (content.kind === 'sigil') return [`◇ ${content.sigil} · sigil`, SIGIL_EFFECT[content.sigil], routeLine(k, state, rates)];
+  if (!content) return withCrystal(['Open cell · empty'], crystal);
+  if (content.kind === 'sigil') return withCrystal([`◇ ${content.sigil} · sigil`, SIGIL_EFFECT[content.sigil], routeLine(k, state, rates)], crystal);
   const { variety, planet } = content;
   const info = CATALOGUE[variety];
   const { tint } = info;
@@ -199,7 +212,7 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
   if (info.store === 'Tide') lines.push(`Tide  ${fmt(state.tide)}  · releases in next breather`);
   const conquest = conquestLine(cell, state, rates);
   if (conquest) lines.push(conquest);
-  return lines;
+  return withCrystal(lines, crystal);
 }
 
 /**

@@ -1618,3 +1618,16 @@ On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end 
 **Improvised**:
 - Answered Not working buys nothing (nothing is credited); the session's trusted honey waits for the next credit.
 - The toggle is the zodiac row's last item, a pressed/unpressed button, usable with a report owed (it is a setting).
+
+### #20 Kronos restriction and crystals
+
+**Built**: Kronos closes the two sides along its own ring to routes and path reach (the shared step rule), and leaves a crystal on its cell at the end of each credited flow session in which qi passes through it. A crystal multiplies a route walk once, however many it passes. Crystals live on the hive (`hive.crystals`), so a swarm clears them, and they are in the v16 save and its shape check. The map draws the closed sides and the crystal marks in gold. The Inspector reads Kronos's line and a crystal's. The swarm table's *Resets* gains `Crystals`. Glossary: **Crystal**. Details are in `docs/design/mechanics-citrinitas.md`.
+
+**Improvised** (provisional unless noted; #31 derives them):
+- `TUNING.crystal` **×1.5**.
+- A session with hidden time answered Not working leaves no crystal, even for its visible part.
+- A Thoth jump or Helios line that would land on Kronos along its ring is refused too.
+- A crystal's Inspector line is the fourth; past five lines, the last two share one line.
+
+**Notes for the next ticket**
+- #30 (pace player): crystals change nothing until the plain player places Kronos, so the hours up to ♄ unsealed are unchanged.

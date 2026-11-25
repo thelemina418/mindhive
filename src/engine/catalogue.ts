@@ -176,6 +176,16 @@ export interface VarietyInfo {
    */
   readonly shines?: true;
   /**
+   * True when the glyph closes the two sides along its own ring (Kronos):
+   * routes and path reach step to and from it only inward and outward.
+   */
+  readonly closes?: true;
+  /**
+   * True when the glyph leaves a crystal on its cell at the end of each
+   * credited flow session in which qi passes through it (Kronos).
+   */
+  readonly crystallises?: true;
+  /**
    * How far, in cells, the glyph diverts into the target from: 1, bordering
    * it, when absent; Ishtar's is TUNING.ishtarReach.
    */
@@ -240,6 +250,6 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
   Ares: { planet: 'Mars', principle: 'Sulphur', tint: 'Fire', conquest: TUNING.ares, step: mercury },
   // Zeus' Sulphur acts on the routes around him, once each; the router applies it.
   Zeus: { planet: 'Jupiter', principle: 'Sulphur', tint: 'Air', amplifies: TUNING.zeus, step: mercury },
-  // Kronos' Salt fixes no Tide: it is spent on crystals (#20). Until then it passes qi on, tinting it Earth.
-  Kronos: { planet: 'Saturn', principle: 'Salt', tint: 'Earth', step: mercury },
+  // Kronos' Salt fixes no Tide: it is spent on crystals. It passes qi on, tinting it Earth.
+  Kronos: { planet: 'Saturn', principle: 'Salt', tint: 'Earth', closes: true, crystallises: true, step: mercury },
 };

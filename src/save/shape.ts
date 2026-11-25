@@ -62,6 +62,10 @@ const queenFits = (queen: unknown): boolean =>
 /** Whether `sanctums` maps planets to cell keys: which planets a hive placed depends on its arc, not a template. */
 const sanctumsFit = (sanctums: unknown): boolean => isPlain(sanctums) && Object.values(sanctums).every((k) => typeof k === 'string');
 
+/** Whether `crystals` is a list of cell keys, each a cell of the hive's own `cells`. */
+const crystalsFit = (crystals: unknown, cells: Plain): boolean =>
+  Array.isArray(crystals) && crystals.every((k) => typeof k === 'string' && Object.hasOwn(cells, k));
+
 /**
  * Whether `history` is a list of history entries: each a flow session's
  * (`at`, `habit`, `credited`, `honey`), a breather's (`at`, `seconds`,
@@ -92,10 +96,18 @@ const template = (): unknown => {
 
 /**
  * Whether a decoded `state` has a game state's shape: `fits` the template, its
- * hive's cells `cellsFit`, its sign levels `levelsFit`, its Queen levels
+ * hive's cells `cellsFit`, its crystals `crystalsFit`, its sign levels `levelsFit`, its Queen levels
  * `queenFits` and its history `historyFits`.
  */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
-  return fits(state, template()) && cellsFit(s.hive.cells) && sanctumsFit(s.hive.sanctums) && levelsFit(s.zodiac) && queenFits(s.queen) && historyFits(s.history);
+  return (
+    fits(state, template()) &&
+    cellsFit(s.hive.cells) &&
+    sanctumsFit(s.hive.sanctums) &&
+    crystalsFit(s.hive.crystals, s.hive.cells as Plain) &&
+    levelsFit(s.zodiac) &&
+    queenFits(s.queen) &&
+    historyFits(s.history)
+  );
 }

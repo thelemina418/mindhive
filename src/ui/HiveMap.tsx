@@ -1,7 +1,10 @@
 import { releaseCapture } from './drag';
 import { ELEMENT_SYMBOL } from './format';
 import {
+  CATALOGUE,
   cellsWithin,
+  neighbours,
+  ring,
   HIVE_RADIUS,
   isMapped,
   PATHS,
@@ -70,6 +73,31 @@ function Mark({ x, y, content }: { x: number; y: number; content: Content }) {
   );
 }
 
+/**
+ * A closing glyph's (Kronos's) closed sides: a short stroke on each hex edge
+ * it shares with a cell of its own ring, where routes may not pass.
+ */
+function ClosedSides({ cell }: { cell: Hex }) {
+  const [x, y] = centre(cell);
+  const half = SIZE * 0.4;
+  return (
+    <>
+      {neighbours(cell)
+        .filter((n) => ring(n) === ring(cell))
+        .map((n) => {
+          const [nx, ny] = centre(n);
+          // The edge's midpoint lies halfway to the neighbour's centre; the edge runs across that line.
+          const [mx, my] = [(x + nx) / 2, (y + ny) / 2];
+          const len = Math.hypot(nx - x, ny - y);
+          const [dx, dy] = [(-(ny - y) / len) * half, ((nx - x) / len) * half];
+          return (
+            <line key={keyOf(n)} class="closed" x1={(mx - dx).toFixed(2)} y1={(my - dy).toFixed(2)} x2={(mx + dx).toFixed(2)} y2={(my + dy).toFixed(2)} />
+          );
+        })}
+    </>
+  );
+}
+
 interface CellProps {
   hive: Hive;
   /** The share of the target's resistance absorbed, 0 to 1. */
@@ -109,6 +137,7 @@ function Cell({ hive, targetShare, cell, picked, inspected, available, onClick, 
       <polygon class="outline" points={corners(x, y, SIZE * 0.94)} />
       {(picked || targeted) && <polygon class="inset" points={corners(x, y, SIZE * 0.78)} />}
       {drawn === 'heart' && <polygon class="engraved" points={corners(x, y, SIZE * 0.7)} />}
+      {drawn === 'open' && hive.crystals.includes(k) && <polygon class="crystal" points={corners(x, y, SIZE * 0.62)} />}
       {drawn === 'sealed' && <polygon class="shell" points={inverted(x, y, SIZE)} />}
       {drawn === 'sealed' && state.kind === 'sealed' && state.sanctum && (
         <text class="sanctum" x={x} y={y} text-anchor="middle" dominant-baseline="central">
@@ -121,6 +150,7 @@ function Cell({ hive, targetShare, cell, picked, inspected, available, onClick, 
         </text>
       )}
       {content && <Mark x={x} y={y} content={content} />}
+      {content?.kind === 'glyph' && CATALOGUE[content.variety].closes && <ClosedSides cell={cell} />}
       {targeted && <Bar x={x} y={y} share={targetShare} />}
     </g>
   );

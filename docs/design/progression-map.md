@@ -62,7 +62,7 @@ Unlock order, ascending the Tree: ☉ ☽ (start) → ☿ → ♀ → ♂ → �
 
 | | |
 |---|---|
-| Resets | Honey, Tide, placement, conquests (except sanctums), zodiac purchases, sigil allowance not bought with jelly |
+| Resets | Honey, Tide, placement, conquests (except sanctums), zodiac purchases, sigil allowance not bought with jelly, crystals |
 | Keeps | Planet levels, attunements, lifetime flow time, unsealed planets, royal jelly, Queen row purchases |
 | Royal jelly | Bounded by geometric milestones reached (conquests and sanctums), not only by raw honey, so that swarm timing stays predictable |
 | New hive | A seeded, fresh qliphoth layout, with resistance scaled by swarm count |

@@ -32,6 +32,7 @@ export const SWARM: { readonly resets: readonly SwarmItem[]; readonly keeps: rea
     { label: 'Placement', part: (s) => s.hive.contents },
     { label: 'Conquests, except sanctums', part: (s) => s.hive.conquered },
     { label: 'Zodiac purchases', part: (s) => s.zodiac },
+    { label: 'Crystals', part: (s) => s.hive.crystals },
     { label: 'Sigil allowance not bought with jelly', part: (s) => s.hive.allowance.sigils },
   ],
   keeps: [

@@ -74,7 +74,7 @@ describe('jellyGain', () => {
 /**
  * A first hive well into play past ☿ and ♀: habits, intentions, planet time
  * and history from a real flow session, then honey, Tide, a placed Sol and
- * Conduit, conquests, absorbed qi, a target, sign levels and jelly edited in.
+ * Conduit, conquests, absorbed qi, a target, sign levels, a crystal and jelly edited in.
  */
 function played(): GameState {
   let s = pastVenus();
@@ -84,7 +84,7 @@ function played(): GameState {
   s = apply(s, { type: 'endFlow', at: 1_500_000 });
   s = conquered(s, [...ORDINARY, SANCTUM.Mercury.cell], 1e6);
   s = { ...s, honey: D(5000), tide: D(40), zodiac: { Leo: 2 }, royalJelly: D(3), absorbed: { [keyOf(SANCTUM.Venus.cell)]: D(7) } };
-  s = { ...s, hive: { ...s.hive, allowance: { ...s.hive.allowance, sigils: { Conduit: 1 } } } };
+  s = { ...s, hive: { ...s.hive, allowance: { ...s.hive.allowance, sigils: { Conduit: 1 } }, crystals: [keyOf(ORDINARY[0]!)] } };
   s = apply(s, { type: 'place', variety: 'Sol', cell: ORDINARY[0]!, at: 0 });
   s = apply(s, { type: 'placeSigil', sigil: 'Conduit', cell: ORDINARY[1]!, at: 0 });
   return apply(s, { type: 'target', cell: SANCTUM.Venus.cell, at: 0 });

@@ -179,5 +179,5 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
               ? saturnCell(table, swarmCount)
               : { kind: 'unmapped' };
   }
-  return { cells, contents: {}, maxRadius: radius, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} }, target: null, conquered: [], sanctums: sites };
+  return { cells, contents: {}, maxRadius: radius, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} }, target: null, conquered: [], sanctums: sites, crystals: [] };
 }
