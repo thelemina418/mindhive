@@ -29,7 +29,7 @@ export interface GameState {
    * Reset by a swarm.
    */
   readonly hiveHoney: Num;
-  /** The prestige currency, paid by each swarm and kept across all of them. */
+  /** The swarm currency, paid by each swarm and kept across all of them. */
   readonly royalJelly: Num;
   /** Qi fixed by ☽ glyphs during flow, held for the next breather. */
   readonly tide: Num;

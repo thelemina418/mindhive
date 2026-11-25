@@ -1,5 +1,5 @@
 /**
- * Swarm (06-albedo.md, Swarm): the prestige reset. The hive is refounded from
+ * Swarm (06-albedo.md, Swarm): the hive is refounded from
  * a seed derived from the current one and royal jelly is paid out; real-life
  * progress is never touched (ADR 0002). Pure.
  */

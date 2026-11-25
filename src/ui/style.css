@@ -234,8 +234,9 @@ summary {
   margin: 0 0 1rem;
 }
 
-/* The zodiac row: twelve engraved readouts in one line, gold and ground only (hue is element only). */
-.zodiac {
+/* The zodiac row and the Queen row: engraved readouts in one line, gold and ground only (hue is element only). */
+.zodiac,
+.queen {
   list-style: none;
   padding: 0;
   margin: 0 0 1rem;
@@ -244,12 +245,14 @@ summary {
   gap: 0.25rem;
 }
 
-.zodiac button {
+.zodiac button,
+.queen button {
   padding: 0.2rem 0.5rem;
 }
 
-/* An open sign the honey can't cover yet: drawn unavailable, still a control. */
-.zodiac button[aria-disabled='true'] {
+/* An open sign or Queen item the honey or jelly can't cover yet: drawn unavailable, still a control. */
+.zodiac button[aria-disabled='true'],
+.queen button[aria-disabled='true'] {
   opacity: 0.55;
   cursor: default;
 }
@@ -344,27 +347,7 @@ summary {
   opacity: 0.6;
 }
 
-/* The Queen row: the zodiac row's engraved readouts, gold and ground only (hue is element only). */
-.queen {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 1rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-
-.queen button {
-  padding: 0.2rem 0.5rem;
-}
-
-/* An item the jelly can't cover yet: drawn unavailable, still a control. */
-.queen button[aria-disabled='true'] {
-  opacity: 0.55;
-  cursor: default;
-}
-
-/* An item at its cap: owned, drawn in full gold, no cost left. */
+/* A Queen item at its cap: owned, drawn in full gold, no cost left. */
 .queen button.owned {
   border-color: var(--gold);
   color: var(--gold);

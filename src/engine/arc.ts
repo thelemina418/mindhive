@@ -11,13 +11,15 @@ export function arcOf(state: { readonly swarms: number }): BuiltArc {
   return state.swarms === 0 ? 'Nigredo' : 'Albedo';
 }
 
-/** What an arc decides about the hive (the Goal list is keyed by arc in `goal.ts`). */
+/**
+ * What an arc decides about the hive. The Goal list is keyed by arc in
+ * `goal.ts`; the lock elements depend on the unsealed planets too, so they
+ * come from `lockElements(arc, unsealed)` below.
+ */
 export interface ArcRules {
   /** The hive's max radius: rings 1 to this are mapped, the rest unmapped. */
   readonly radius: number;
   readonly resistance: ResistanceTable;
-  /** The elements a qliphah may be locked to: those the arc can make. */
-  readonly lockElements: readonly Element[];
   /** Whether the hive targets the next qliphah itself when a conquest completes. */
   readonly automatedTargeting: boolean;
 }
@@ -31,9 +33,9 @@ const RULES: Readonly<Record<BuiltArc, Pick<ArcRules, 'radius' | 'automatedTarge
   Albedo: { radius: 3, automatedTargeting: true },
 };
 
-/** `arc`'s rules: its radius and targeting, and its tuned resistance table and lock elements. */
+/** `arc`'s rules: its radius and targeting, and its tuned resistance table. */
 export function arcRules(arc: BuiltArc): ArcRules {
-  return { ...RULES[arc], resistance: TUNING.resistance[arc], lockElements: TUNING.lockElements[arc] };
+  return { ...RULES[arc], resistance: TUNING.resistance[arc] };
 }
 
 /**
