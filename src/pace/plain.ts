@@ -3,7 +3,6 @@
  * ring's resistance is derived from. It follows the Goal, places each glyph
  * by one rule, buys the cheapest sign and never searches layouts.
  */
-import type { Player } from './run';
 import {
   apply,
   canTarget,
@@ -14,11 +13,13 @@ import {
   neighbours,
   ring,
   shortestChain,
+  canSwarm,
   divertedInto,
   type GameState,
   type Hex,
 } from '../engine/engine';
-import { gt } from '../engine/num';
+import { gt, gte, mul } from '../engine/num';
+import { FLOW_SECONDS, type Player } from './run';
 import {
   buyCheapestAffordable,
   freeCells,
@@ -127,14 +128,21 @@ const asLaidOutOrSolBeside = (state: GameState, cell: Hex, at: number): GameStat
  * order, and it targets the first that something diverts into, as laid out
  * or after the Sol swap or move, passing over the rest, the Goal's sanctum
  * among them. With nothing diverting, nothing changes.
+ *
+ * In a hive that can swarm, a sanctum the coming flow session would not
+ * finish is neither put first nor kept (`stallsOn`, #75), whether the Goal
+ * names it or the hive targeted it itself after a conquest: a cycle spent on
+ * it conquers nothing, and the stall rule then swarms the hive with nearer
+ * qliphoth still sealed. It is targeted when its turn comes in the order,
+ * after the rings inside it.
  */
 function targetTowardGoalSanctum(state: GameState, at: number): GameState {
   const layoutFor = (s: GameState, cell: Hex) => asLaidOutOrSolBeside(s, cell, at);
-  const goal = targetGoalSanctumFirst(state, layoutFor);
-  if (goal) return goal;
-  const current = state.hive.target;
-  if (current && divertsInto(state, current)) return state;
   const sanctum = goalSanctum(state);
+  const goal = targetGoalSanctumFirst(state, layoutFor);
+  if (goal && sanctum && !stallsOn(goal, sanctum)) return goal;
+  const current = state.hive.target;
+  if (current && divertsInto(state, current) && !stallsOn(state, current)) return state;
   const toward = (c: Hex) => (sanctum ? distance(c, sanctum) : 0);
   // Array.sort is stable, so cells equal on every key keep cellsWithin order.
   const wanted = cellsWithin(HIVE_RADIUS)
@@ -145,6 +153,20 @@ function targetTowardGoalSanctum(state: GameState, at: number): GameState {
     if (targeted) return targeted;
   }
   return state;
+}
+
+/** Whether one flow session's diversion into `cell`, at the rate `state` is laid out for, covers the resistance it has left. */
+const fallsThisSession = (state: GameState, cell: Hex): boolean =>
+  gte(mul(divertedInto(state, cell), FLOW_SECONDS), resistanceLeft(state, cell));
+
+/**
+ * Whether targeting `cell` would stall the hive into a swarm (#75): a sanctum
+ * the coming flow session would not finish, in a hive that can swarm. An
+ * ordinary qliphah never counts, and no cell does in a hive that cannot swarm.
+ */
+function stallsOn(state: GameState, cell: Hex): boolean {
+  const at = state.hive.cells[keyOf(cell)];
+  return canSwarm(state) && at?.kind === 'sealed' && at.sanctum !== null && !fallsThisSession(state, cell);
 }
 
 /** The plain player’s tending, in order: swarm on a stall, buy Queen levels, buy signs, place the allowance, then target. */

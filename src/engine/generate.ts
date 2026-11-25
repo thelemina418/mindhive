@@ -20,7 +20,7 @@ import {
   type Hive,
   type Planet,
 } from './hive';
-import { mul, pow, type Num } from './num';
+import { gte, mul, pow, ZERO, type Num } from './num';
 
 /** The seed of the first hive: old saves migrate to it, tests and the pace runner start from it. */
 export const FIRST_SEED = 1;
@@ -64,7 +64,8 @@ function choose<T>(rand: () => number, xs: readonly T[], k: number): T[] {
  * those whose ring is within its arc's radius, in this order, so a Nigredo
  * hive draws exactly as it did before ring 3. ♄ is the exception (spec 06,
  * the ♄ sanctum): beyond Albedo's radius, its one cell is mapped once every
- * planet in `after` is unsealed, and last, so the others keep their cells.
+ * planet in `after` is unsealed and the swarms have paid `saturnJelly` royal
+ * jelly in all, and last, so the others keep their cells.
  */
 const SANCTUM_CELLS: readonly { planet: Planet; ring: number; inward: number; after?: readonly Planet[] }[] = [
   { planet: 'Mercury', ring: 2, inward: 2 },
@@ -74,9 +75,12 @@ const SANCTUM_CELLS: readonly { planet: Planet; ring: number; inward: number; af
   { planet: 'Saturn', ring: 4, inward: 2, after: ['Mars', 'Jupiter'] },
 ];
 
-/** Whether a hive of `radius` with `unsealed` planets lays out `s`'s sanctum. */
-const laidOut = (s: (typeof SANCTUM_CELLS)[number], radius: number, unsealed: readonly Planet[]): boolean =>
-  s.after ? s.ring === radius + 1 && s.after.every((p) => unsealed.includes(p)) : s.ring <= radius;
+/**
+ * Whether a hive of `radius` with `unsealed` planets lays out `s`'s sanctum.
+ * ♄'s also waits until the swarms have paid `saturnJelly` royal jelly in all.
+ */
+const laidOut = (s: (typeof SANCTUM_CELLS)[number], radius: number, unsealed: readonly Planet[], jellyPaid: Num): boolean =>
+  s.after ? s.ring === radius + 1 && gte(jellyPaid, TUNING.saturnJelly) && s.after.every((p) => unsealed.includes(p)) : s.ring <= radius;
 
 /** How many cells of the ring inside `c`'s it borders. */
 const inwardNeighbours = (c: Hex): number => neighbours(c).filter((n) => ring(n) === ring(c) - 1).length;
@@ -112,15 +116,16 @@ const saturnCell = (table: ResistanceTable, swarms: number): CellState =>
  * A and B behind it) are open and every other cell within the arc's radius is
  * sealed; beyond it, unmapped. ☿ and ♀ sanctums sit in ring 2, ☿ on an edge
  * cell and ♀ on a corner, and in Albedo ♂ on a ring-3 edge cell and ♃ on a
- * ring-3 corner; once ♂ and ♃ are unsealed, ♄ on a ring-4 edge cell, the one
- * mapped cell beyond the radius (reachable, not targetable). Never on or
+ * ring-3 corner; once ♂ and ♃ are unsealed and the swarms have paid
+ * `saturnJelly` royal jelly in all (`jellyPaid`), ♄ on a ring-4 edge cell,
+ * the one mapped cell beyond the radius (reachable, not targetable). Never on or
  * beside an opening cell and never beside each other; a planet in `unsealed` gets none, its cell an ordinary
  * qliphah (`sanctums` still records every planet's cell). From `lockFromRing` outward, round(n × lockShare) of each ring's
  * n ordinary qliphoth are element-locked to an element the arc can make,
  * Fire among them once ♂ is in `unsealed` (`lockElements`).
  * Allowance is the opening ☉ 1 and ☽ 1.
  */
-export function generateHive(seed: number, swarmCount: number, unsealed: readonly Planet[] = []): Hive {
+export function generateHive(seed: number, swarmCount: number, unsealed: readonly Planet[] = [], jellyPaid: Num = ZERO): Hive {
   const rand = prng(seed);
   const arc = arcOf({ swarms: swarmCount });
   const { radius, resistance: table } = arcRules(arc);
@@ -135,7 +140,7 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
   const sanctums = new Map<CellKey, Planet>();
   const sites: Partial<Record<Planet, CellKey>> = {};
   const placed: Hex[] = [];
-  for (const { planet, ring: r, inward } of SANCTUM_CELLS.filter((s) => laidOut(s, radius, unsealed))) {
+  for (const { planet, ring: r, inward } of SANCTUM_CELLS.filter((s) => laidOut(s, radius, unsealed, jellyPaid))) {
     const free = cellsWithin(r).filter(
       (c) => ring(c) === r && inwardNeighbours(c) === inward && !near(c, opening) && !near(c, placed),
     );

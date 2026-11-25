@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYERS } from './registry';
 import { runPace, type TendingMove } from './run';
-import { canSwarm, initialState, isSession, queenCost, TUNING, type GameState } from '../engine/engine';
+import { canSwarm, canTarget, cellsWithin, HIVE_RADIUS, initialState, isSession, QUEEN_ITEMS, queenCost, TUNING, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 
 /** The first hive past ☿ and ♀, in tending, with `conquered` cells taken in it (edited onto public state). */
@@ -29,6 +29,15 @@ describe.each(['plain', 'searching'] as const)('the %s player’s swarm', (playe
     const last = pastVenus(['0,1']);
     const now = pastVenus(['0,1', '1,-1']);
     expect(swarmMove.tend(now, 0, last)).toBe(now);
+  });
+
+  it('swarms a hive that has just conquered its last qliphah, without waiting out a cycle', () => {
+    const last = pastVenus(['0,1']);
+    const now = pastVenus(['0,1', '1,-1']);
+    // Every qliphah opened, so nothing is left to target.
+    const cells = Object.fromEntries(Object.entries(now.hive.cells).map(([k, c]) => [k, c.kind === 'sealed' ? ({ kind: 'open' } as const) : c]));
+    const done = { ...now, hive: { ...now.hive, cells } };
+    expect(swarmMove.tend(done, 7_000, last).swarms).toBe(1);
   });
 
   it('does not swarm at the opening tending, before a whole cycle has run', () => {
@@ -64,7 +73,7 @@ describe.each(['plain', 'searching'] as const)('the %s player’s Queen row buys
     const after = buyMove.tend(s, 0, null);
     expect(after.queen.kit).toBe(TUNING.queen.kit.cap);
     // Whatever is left is below every item's next cost, and each bought level was the cheapest when bought.
-    const items = ['startingHoney', 'multiplier', 'conduit', 'kit'] as const;
+    const items = QUEEN_ITEMS.map((q) => q.item);
     for (const item of items) {
       const next = queenCost(after, item);
       if (next) expect(after.royalJelly.lt(next)).toBe(true);
@@ -89,14 +98,16 @@ describe.each(['plain', 'searching'] as const)('the %s player’s Queen row buys
 });
 
 describe.each(['plain', 'searching'] as const)('the %s player across hives', (player) => {
-  /** A run of 20h, with whether each tending's last cycle conquered anything (null at the opening tending). */
+  /** A run of 20h, with whether each tending's last cycle conquered anything (null at the opening tending) and whether any qliphah is left to target. */
   function played(seed: number) {
-    const seen: { conqueredSinceLast: boolean | null }[] = [];
+    const seen: { conqueredSinceLast: boolean | null; nothingLeft: boolean; mode: string }[] = [];
     const spy: TendingMove = {
       id: 'spy',
       tend: (s, _at, previous) => {
         seen.push({
           conqueredSinceLast: previous ? s.hive.conquered.length !== previous.hive.conquered.length : null,
+          nothingLeft: !cellsWithin(HIVE_RADIUS).some((c) => canTarget(s, c)),
+          mode: s.session.mode,
         });
         return s;
       },
@@ -105,12 +116,14 @@ describe.each(['plain', 'searching'] as const)('the %s player across hives', (pl
     return { report, seen };
   }
 
-  it('swarms only at tendings after a whole cycle that conquered nothing, and plays on in the new hive', () => {
+  it('swarms only at tendings after a whole cycle that conquered nothing, or with nothing left to target, and plays on in the new hive', () => {
     const { report, seen } = played(1);
     expect(report.state.swarms).toBeGreaterThan(0);
     const swarmTendings = report.tendings.flatMap((t, i) => (t.swarms > (report.tendings[i - 1]?.swarms ?? 0) ? [i] : []));
     expect(swarmTendings.length).toBe(report.state.swarms);
-    for (const i of swarmTendings) expect(seen[i]!.conqueredSinceLast).toBe(false);
+    for (const i of swarmTendings) expect(seen[i]!.conqueredSinceLast === false || seen[i]!.nothingLeft).toBe(true);
+    // Every flow session has ended by its tending: a move made in flow would be refused.
+    expect(new Set(seen.map((t) => t.mode))).toEqual(new Set(['tending']));
     // Flow sessions keep running in the hive the first swarm founded.
     const firstSwarm = report.state.history.findIndex((e) => e.kind === 'swarm');
     expect(report.state.history.slice(firstSwarm).some(isSession)).toBe(true);

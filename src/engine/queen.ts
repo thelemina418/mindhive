@@ -13,10 +13,11 @@ export interface QueenItemInfo {
   readonly label: string;
 }
 
-/** The four items, in the row's order. */
+/** The five items, in the row's order. */
 export const QUEEN_ITEMS: readonly QueenItemInfo[] = [
   { item: 'startingHoney', label: 'Starting honey' },
   { item: 'multiplier', label: 'Honey multiplier' },
+  { item: 'conquest', label: 'Conquest multiplier' },
   { item: 'conduit', label: 'Conduit' },
   { item: 'kit', label: 'Starting kit' },
 ];
@@ -62,8 +63,9 @@ export function queenMaxBuy(state: Pick<GameState, 'queen' | 'royalJelly'>, item
 
 /**
  * What `item` does at the levels held: starting honey's honey, the honey
- * multiplier's factor at the Heart, the permanent Conduit allowance, or the
- * starting kit's ring-1 cells.
+ * multiplier's factor at the Heart, the conquest multiplier's factor on
+ * diverted qi, the permanent Conduit allowance, or the starting kit's ring-1
+ * cells.
  */
 export function queenEffect(queen: QueenLevels, item: QueenItem): Num {
   const l = levelOf(queen, item);
@@ -72,6 +74,8 @@ export function queenEffect(queen: QueenLevels, item: QueenItem): Num {
       return mul(TUNING.queen.startingHoney.honey, l * l);
     case 'multiplier':
       return add(ZERO, queenMultiplier(queen));
+    case 'conquest':
+      return add(ZERO, queenConquest(queen));
     case 'conduit':
     case 'kit':
       return add(ZERO, l);
@@ -81,6 +85,11 @@ export function queenEffect(queen: QueenLevels, item: QueenItem): Num {
 /** The honey multiplier at the Heart, ×(1 + step × L): ×1 with none bought. */
 export function queenMultiplier(queen: QueenLevels): number {
   return 1 + TUNING.queen.multiplier.step * levelOf(queen, 'multiplier');
+}
+
+/** The Queen row's conquest multiplier: how many times diverted qi counts against resistance, ×(1 + step × L), ×1 with none bought. */
+export function queenConquest(queen: QueenLevels): number {
+  return 1 + TUNING.queen.conquest.step * levelOf(queen, 'conquest');
 }
 
 /**

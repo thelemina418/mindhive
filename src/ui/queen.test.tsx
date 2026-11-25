@@ -24,17 +24,17 @@ const ui = (state: GameState, inspected = signal<Inspected | null>(null)) => {
   return { sent, rows, items, item, click, lines };
 };
 
-const { startingHoney, multiplier, conduit, kit } = TUNING.queen;
+const { startingHoney, multiplier, conquest, conduit, kit } = TUNING.queen;
 
 describe('the Queen row', () => {
   it('is absent before the first swarm, however much jelly is held', () => {
     expect(ui(reveal({ ...initialState(), royalJelly: D(100) })).rows).toHaveLength(0);
   });
 
-  it('shows its four items in order once the hive has swarmed', () => {
+  it('shows its five items in order once the hive has swarmed', () => {
     const { rows, items } = ui(swarmed(0));
     expect(rows).toHaveLength(1);
-    expect(items.map((b) => b.props['data-queen'])).toEqual(['startingHoney', 'multiplier', 'conduit', 'kit']);
+    expect(items.map((b) => b.props['data-queen'])).toEqual(['startingHoney', 'multiplier', 'conquest', 'conduit', 'kit']);
   });
 
   it('reads each item as its name, level and next cost: Starting kit · 2 · 13', () => {
@@ -95,6 +95,7 @@ describe('a Queen item in the Inspector', () => {
   it.each([
     ['startingHoney', { startingHoney: 2 }, `Starting honey · 2 · ${Math.ceil(startingHoney.base * startingHoney.growth ** 2)}`, `each new hive opens with ${4 * startingHoney.honey} honey`],
     ['multiplier', { multiplier: 2 }, `Honey multiplier · 2 · ${Math.ceil(multiplier.base * multiplier.growth ** 2)}`, 'honey at the Heart ×1.5'],
+    ['conquest', { conquest: 2 }, `Conquest multiplier · 2 · ${Math.ceil(conquest.base * conquest.growth ** 2)}`, `diverted qi counts ×${1 + 2 * conquest.step} against resistance`],
     ['conduit', { conduit: 1 }, `Conduit · 1 · ${Math.ceil(conduit.base * conduit.growth)}`, '+1 Conduit in every hive'],
     ['kit', { kit: kit.cap }, `Starting kit · ${kit.cap}`, `${kit.cap} ring-1 cells open in each new hive`],
   ] as const)('shows %s’s level, next cost and effect', (item, queen, readout, effect) => {

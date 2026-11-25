@@ -163,7 +163,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   'Queen row': {
     title: 'Queen row',
-    body: `The Queen row spends royal jelly on what no swarm takes away. Starting honey opens each new hive with honey. The honey multiplier adds ${Math.round(TUNING.queen.multiplier.step * 100)}% to the honey made at the Heart for each level. Conduit adds a Conduit to every hive’s allowance. The starting kit opens cells beside the Heart as already conquered; they pay no jelly. Each level costs more than the last. Click buys one level; shift-click buys all the jelly covers.`,
+    body: `The Queen row spends royal jelly on what no swarm takes away. Starting honey opens each new hive with honey. The honey multiplier adds ${Math.round(TUNING.queen.multiplier.step * 100)}% honey at the Heart per level. The conquest multiplier counts diverted qi ${TUNING.queen.conquest.step} more times against resistance per level. Conduit adds a Conduit to every hive. The starting kit opens cells beside the Heart as conquered; they pay no jelly. Each level costs more than the last. Click buys one; shift-click buys all jelly covers.`,
   },
   Mars: {
     title: '♂ Mars',
