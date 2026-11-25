@@ -109,6 +109,10 @@ _Avoid_: Jupiter glyph, aura, buff
 ♄'s first variety (Salt, Earth), granted when ♄ is unsealed and Citrinitas begins. Its Salt fixes no Tide. It works by restriction and crystallisation: it closes two of its sides to routes and leaves a crystal where its qi passes.
 _Avoid_: Saturn glyph, blocker, wall
 
+**Shabbathai**:
+♄'s second variety (Salt, Air), granted at ♄ level 3 in Citrinitas. Kronos's counterpart: it closes the sides Kronos leaves open, so routes step to and from it only along its own ring, and like Kronos it leaves a crystal where its qi passes. Its Salt fixes no Tide.
+_Avoid_: second Kronos, gate, turnstile
+
 ### Resources
 
 **Qi**:

@@ -189,6 +189,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: '♄ Kronos',
     body: '♄ is unsealed, and Citrinitas begins. Kronos is a Salt glyph that tints the qi passing through it Earth. Saturn is the planet of limits and of what lasts. Its Salt fixes no Tide. Habits can now be attuned to ♄, and ♄ levels grant more Kronos glyphs. The hive ♄ fell in keeps its shape; hives founded from now on reach further.',
   },
+  Shabbathai: {
+    title: '♄ Shabbathai',
+    body: `Shabbathai is the second ♄ variety, granted at ♄ level 3. Where Kronos closes the sides along its ring, Shabbathai closes the rest: qi steps to and from it only along its ring, turning a route sideways. Like Kronos, it leaves a crystal where its qi passes. Its Salt fixes no Tide; it tints passing qi Air. Shabbathai and Kronos share the ♄ allowance; choose which to place.`,
+  },
 };
 
 /** The words of any concept, a planet's variety-to-come entries included. */
