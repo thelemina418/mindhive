@@ -1,5 +1,5 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
-import { fmt } from '../engine/num';
+import { fmt, fmtRate } from '../engine/num';
 import { absorbedShare, breatherLength, canSwarm, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, jellyGain, keyOf, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
@@ -208,6 +208,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   return (
     <main class="hive" onPointerUp={endDrag} onPointerCancel={endDrag}>
       <p class="readout">Honey · {fmt(s.honey)}</p>
+      {shows.has('spirit') && <p class="readout">Spirit · {fmtRate(rates.spirit)} qi/s at the Heart</p>}
       {shows.has('jelly') && <p class="readout">Royal jelly · {fmt(s.royalJelly)}</p>}
       {tending && shows.has('goal') && <p class="goal">{goal(s)}</p>}
       {swarmable && (

@@ -189,6 +189,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: '♄ Kronos',
     body: '♄ is unsealed, and Citrinitas begins. Kronos is a Salt glyph that tints the qi passing through it Earth. Saturn is the planet of limits and of what lasts. Its Salt fixes no Tide. Habits can now be attuned to ♄, and ♄ levels grant more Kronos glyphs. The hive ♄ fell in keeps its shape; hives founded from now on reach further.',
   },
+  Spirit: {
+    title: '🜀 Spirit',
+    body: 'Spirit, the fifth element, has formed. It forms at a meeting: a glyph or Conduit with qi passing through, where the qi leaving it and the qi leaving the cells beside it carry Fire, Water, Air and Earth between them. All the qi leaving a meeting is Spirit, and no glyph tints it again. At the Heart it makes honey like any qi, with no triplicity bonus. The Heart’s Inspector shows how much arrives.',
+  },
 };
 
 /** The words of any concept, a planet's variety-to-come entries included. */

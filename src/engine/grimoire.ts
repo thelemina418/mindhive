@@ -7,6 +7,7 @@ import { hexOf, ring, type Planet } from './hive';
 import { isBreather, isSession, type GameState } from './state';
 import { TUNING } from './catalogue';
 import { hiveRates } from './routing';
+import { spiritForms } from './meeting';
 import { availableVarieties, planetLevel } from './levels';
 import { gt, ZERO } from './num';
 import { anySignAffordable } from './zodiac';
@@ -43,10 +44,11 @@ export type Concept =
   | 'Zeus'
   | 'Saturn'
   | 'Kronos'
+  | 'Spirit'
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Jupiter', 'Zeus', 'Saturn', 'Kronos'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Jupiter', 'Zeus', 'Saturn', 'Kronos', 'Spirit'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
@@ -147,6 +149,8 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   Saturn: (s) => s.hive.sanctums.Saturn !== undefined,
   // ♄'s first variety, once its sanctum is conquered.
   Kronos: (s) => s.unsealed.includes('Saturn'),
+  // The first time Spirit forms: a meeting with qi through it, or Spirit at the Heart.
+  Spirit: (s) => spiritForms(hiveRates(s)),
 };
 
 /** The variety-to-come entries each planet's credited time has reached. */

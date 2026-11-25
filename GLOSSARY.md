@@ -120,8 +120,12 @@ The kind of a portion of qi: 🜂 Fire, 🜄 Water, 🜁 Air, 🜃 Earth, and la
 _Avoid_: Subtype, flavor, color
 
 **Spirit**:
-The rare fifth element, which crowns the four and unlocks in the mid-game.
+The rare fifth element (🜀), which crowns the four and unlocks in Citrinitas. It forms only at a **Meeting** (or at the Heart by ☉'s Spirit variety). No glyph tints qi Spirit, and Spirit is never tinted again. It has its own hue, used for nothing else. At the Heart it makes honey with no triplicity bonus.
 _Avoid_: Aether, quintessence (as UI terms)
+
+**Meeting**:
+A glyph or Conduit that qi passes through, where the qi leaving the cell itself and the qi leaving the occupied cells beside it carry Fire, Water, Air and Earth between them. The Heart and stranded cells count for nothing. All the qi leaving a meeting is Spirit.
+_Avoid_: Fusion, combo, synergy
 
 **Principle**:
 What a glyph does to qi: ☿ Mercury conducts it, 🜍 Sulphur multiplies it, 🜔 Salt fixes it.
@@ -132,7 +136,7 @@ Qi that no glyph has tinted yet. It is emitted by ☉ sources.
 _Avoid_: Neutral qi, base qi
 
 **Tint**:
-The element a glyph gives to the qi passing through it. The last tint wins.
+The element a glyph gives to the qi passing through it. The last tint wins, except over Spirit, which keeps its own.
 _Avoid_: Convert, transmute (in UI), dye
 
 **Tide**:

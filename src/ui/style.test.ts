@@ -37,3 +37,25 @@ describe('the stylesheets keep the Burin Rule', () => {
     expect(value(sel, 'border-radius')).toBeUndefined();
   });
 });
+
+// Spec 07: Spirit has its own hue, and nothing else is drawn in it.
+describe('the stylesheets hold Spirit’s hue to Spirit', () => {
+  it('declare a --spirit token on :root, and the Spirit qi dot is drawn in it', () => {
+    expect(value(':root', '--spirit')).toMatch(/^#[0-9a-f]{3,8}$/i);
+    expect(value('.qi.spirit', 'fill')).toBe('var(--spirit)');
+  });
+
+  it('use var(--spirit) in no other rule', () => {
+    const using = cssRules()
+      .filter((r) => /var\(--spirit\)/.test(r.body))
+      .map((r) => r.sel);
+    expect(using).toEqual(['.qi.spirit']);
+  });
+
+  it('give --spirit a hue of its own, shared with no other token', () => {
+    const root = cssRules().find((r) => r.sel === ':root')!.body;
+    const tokens = [...root.matchAll(/(--[a-z-]+)\s*:\s*([^;]+)/g)].map(([, name, v]) => ({ name, v: v!.trim().toLowerCase() }));
+    const spirit = tokens.find((t) => t.name === '--spirit')!;
+    expect(tokens.filter((t) => t.v === spirit.v).map((t) => t.name)).toEqual(['--spirit']);
+  });
+});

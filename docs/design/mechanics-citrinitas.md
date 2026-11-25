@@ -40,6 +40,18 @@ The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every
 - **Saturn** appears when the ♄ sanctum is first mapped (`hive.sanctums.Saturn` set).
 - **Kronos** appears when ♄ is unsealed.
 
+## Spirit and meetings (#21)
+
+- `Element` gains **Spirit** (🜀). Glyphs tint with `TintElement` (the four), so no variety can tint Spirit, by type. The signs' triplicities are the four too, so `elementBonus(…, 'Spirit')` is 1: Spirit honey takes no triplicity bonus, and takes the Queen honey multiplier as any qi does (ADR 0001).
+- **A meeting** is an occupied cell (glyph or Conduit) that some walk passes through, where the tints of the qi leaving it and of the qi leaving the occupied cells beside it include all four elements. A cell's "leaving tints" are the union over every walk through it (each source's route, and Nun's stretches). Raw qi carries no tint; the Heart and stranded cells have no leaving qi, so they count for nothing. A glyph with no qi through it counts for nothing either.
+- **One pass** (`meetingsOf` in `meeting.ts`): the router finds every walk first, reads each cell's leaving tints from the glyphs' tints alone (before any conversion), marks the meetings, then runs the walks. Meetings never feed each other and the result doesn't depend on walk order. Downstream cells of a meeting are judged by their own pre-conversion tints.
+- **Conversion**: at a meeting all the qi leaving the cell turns Spirit, after its principle, tint, ruler, Zeus and Selene steps and before its drain and diversion, so diverted qi from a meeting is Spirit. Once qi is Spirit later glyphs' tints don't change it (overrides "the last tint wins" for Spirit only).
+- **Reported**: `HiveRates.spirit` (Spirit qi/s arriving at the Heart), `CellFlow.meeting` and `CellFlow.spirit` (Spirit qi/s flowing on from the cell, after drain and diversion). `spiritForms(rates)` (a meeting with qi through it, or Spirit at the Heart) drives the Grimoire, the disclosure and the Goal.
+- **Hue**: `--spirit: #b48be8` (improvised: a violet none of the four nor raw qi uses), used only by `.qi.spirit`. The stylesheet guard pins it.
+- **UI**: a meeting's route line ends ` · makes 🜀 Spirit` (it stays within five lines). The Heart's Inspector adds `🜀 Spirit · <rate> qi/s` once any arrives. Disclosure `spirit` shows a readout under honey, `Spirit · <rate> qi/s at the Heart`, from the first Spirit on (gated on the Grimoire's Spirit concept, so it never flickers).
+- **Grimoire**: Spirit appears the first time Spirit forms (or reaches the Heart, for #27).
+- **Goal**: Citrinitas's list gains `Make Spirit` after `Swarm`, done while Spirit flows in this hive's layout (per hive: a new hive must build a meeting again).
+
 ## Save
 
 - Version 16 (#18). The v15 → v16 migration changes no field: ♄ unsealed and Kronos placed are new values a v15 reader cannot load, so the version rises. Later Citrinitas tickets add their fields to the same migration (`MIGRATIONS[15]`) rather than bumping again.
