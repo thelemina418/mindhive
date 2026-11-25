@@ -8,6 +8,7 @@ import { LevelBar } from './LevelBar';
 import { PlanetPanel } from './PlanetPanel';
 import { ZodiacRow } from './ZodiacRow';
 import { QueenRow } from './QueenRow';
+import { DecanRow } from './DecanRow';
 import { ConquestBar } from './ConquestBar';
 import { BeginFlowDialog, openDraft, type BeginDraft } from './BeginFlowDialog';
 import { SwarmDialog } from './SwarmDialog';
@@ -30,7 +31,7 @@ export interface AppProps {
   picked: Signal<Picked | null>;
   /** What the player is dragging, from press to release: UI state, never saved. */
   drag: Signal<Picked | null>;
-  /** The cell or sign shown in the Inspector, set by any click on either: UI state, never saved. */
+  /** The cell, sign, decan, Queen item or path shown in the Inspector, set by any click on one: UI state, never saved. */
   inspected: Signal<Inspected | null>;
   /** The Begin flow dialog's choices while it is open, else null: UI state, never saved. */
   begin: Signal<BeginDraft | null>;
@@ -267,6 +268,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         />
       )}
       {tending && shows.has('zodiac') && <ZodiacRow state={s} dispatch={dispatch} now={now} onSelect={(sign) => (inspected.value = sign)} />}
+      {tending && shows.has('decans') && <DecanRow state={s} dispatch={dispatch} now={now} onSelect={(decan) => (inspected.value = decan)} />}
       {tending && shows.has('queen') && <QueenRow state={s} dispatch={dispatch} now={now} onSelect={(item) => (inspected.value = item)} />}
       {tending && shows.has('planets') && <PlanetPanel state={s} />}
       {s.honesty ? (

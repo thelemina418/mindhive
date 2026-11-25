@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { GOALS, PATHS, SIGNS, SWARM } from '../engine/engine';
+import { DECANS, GOALS, PATHS, SIGNS, SWARM } from '../engine/engine';
 
 // philosophy.md, Words rule 4: banned in UI copy, along with exclamation marks.
 const BANNED = [
@@ -145,6 +145,18 @@ describe('UI copy', () => {
     const copy = Object.entries(PATHS).flatMap(([name, p]) => [name, p.trump, p.effect]);
     expect(copy).toEqual(expect.arrayContaining(['Teth', 'Wheel of Fortune', 'Locked qliphoth take other qi at 25%']));
     expect(offending(copy)).toEqual([]);
+  });
+
+  it('in the decans’ effect lines has no banned word and no exclamation mark, each one line', () => {
+    const lines = DECANS.map((d) => d.line);
+    expect(lines).toContain('Routes through three ♂ in a line: ♂ qi +20% a level');
+    expect(offending(lines)).toEqual([]);
+    for (const line of lines) expect(line).not.toMatch(/\n/);
+  });
+
+  it('includes the decan row and a decan in the Inspector', () => {
+    expect(copyIn(readFileSync(join(UI, 'DecanRow.tsx'), 'utf8'))).toEqual(expect.arrayContaining(['Decans']));
+    expect(copyIn(readFileSync(join(UI, 'Inspector.tsx'), 'utf8'))).toEqual(expect.arrayContaining(['Shape met', 'Shape not met']));
   });
 
   it('includes a sign in the Inspector', () => {

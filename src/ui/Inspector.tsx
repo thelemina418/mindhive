@@ -2,6 +2,7 @@ import { fmt, fmtRate, gt, lt, lte, toNumber, type Num } from '../engine/num';
 import { ELEMENT_SYMBOL, percent } from './format';
 import { signReadout } from './ZodiacRow';
 import { queenEffectLine, queenReadout } from './QueenRow';
+import { decanReadout } from './DecanRow';
 import {
   absorbedShare,
   reachesTarget,
@@ -9,8 +10,11 @@ import {
   elementBonus,
   rulerMultiplier,
   isPath,
+  isDecan,
   isQueenItem,
   isSign,
+  decanInfo,
+  shapeMet,
   PATHS,
   QUEEN_ITEMS,
   signInfo,
@@ -24,6 +28,7 @@ import {
   TUNING,
   type Action,
   type CellKey,
+  type Decan,
   type GameState,
   type Hex,
   type HiveRates,
@@ -84,7 +89,7 @@ function routeLine(k: CellKey, state: GameState, rates: HiveRates): string {
 export interface InspectorProps {
   state: GameState;
   rates: HiveRates;
-  /** The cell, sign, Queen item or path clicked last. */
+  /** The cell, sign, decan, Queen item or path clicked last. */
   inspected: Inspected;
   /** Sends `target` and `clearTarget`. */
   dispatch: (action: Action) => void;
@@ -92,12 +97,12 @@ export interface InspectorProps {
   now: () => number;
 }
 
-/** What the Inspector shows: a cell of the hive, a sign of the zodiac row, an item of the Queen row or a path on the map. */
-export type Inspected = Hex | Sign | QueenItem | PathName;
+/** What the Inspector shows: a cell of the hive, a sign of the zodiac row, a decan, an item of the Queen row or a path on the map. */
+export type Inspected = Hex | Sign | Decan | QueenItem | PathName;
 
-/** The cell `inspected` names, or null when it names a sign, Queen item or path. */
+/** The cell `inspected` names, or null when it names a sign, decan, Queen item or path. */
 export const inspectedCell = (inspected: Inspected): Hex | null =>
-  isSign(inspected) || isQueenItem(inspected) || isPath(inspected) ? null : inspected;
+  isSign(inspected) || isDecan(inspected) || isQueenItem(inspected) || isPath(inspected) ? null : inspected;
 
 /**
  * The fixed Inspector panel: the clicked cell's, sign's or Queen item's readout, one line
@@ -107,11 +112,13 @@ export function Inspector({ state, rates, inspected, dispatch, now }: InspectorP
   const cell = inspectedCell(inspected);
   const lines = isSign(inspected)
     ? inspectSign(inspected, state)
-    : isQueenItem(inspected)
-      ? inspectQueen(inspected, state)
-      : isPath(inspected)
-        ? inspectPath(inspected, rates)
-        : inspect(inspected, state, rates);
+    : isDecan(inspected)
+      ? inspectDecan(inspected, state)
+      : isQueenItem(inspected)
+        ? inspectQueen(inspected, state)
+        : isPath(inspected)
+          ? inspectPath(inspected, rates)
+          : inspect(inspected, state, rates);
   const cellState = cell && state.hive.cells[keyOf(cell)];
   const sanctum = cellState?.kind === 'sealed' && cellState.sanctum !== null && isMapped(state.hive, cell!);
   return (
@@ -258,6 +265,17 @@ export function inspectSign(sign: Sign, state: GameState): string[] {
   }
   return [`${details.symbol} ${details.name} · ruled by ${ruler} · sealed`];
 }
+
+/**
+ * The Inspector's readout for `decan`: its readout as the row shows it (level
+ * and next cost), its effect line, and whether its ruler's glyphs form its
+ * shape on the hive now.
+ */
+export const inspectDecan = (decan: Decan, state: GameState): string[] => [
+  decanReadout(state, decan),
+  decanInfo(decan).line,
+  shapeMet(state.hive, decan) ? 'Shape met' : 'Shape not met',
+];
 
 /** The Inspector's readout for a Queen row item: its readout as the row shows it (level and next cost), then its effect. */
 export const inspectQueen = (item: QueenItem, state: GameState): string[] => [

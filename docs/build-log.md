@@ -1599,3 +1599,17 @@ On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end 
 **Notes for the next ticket**
 - #19: `laidOut` in `generate.ts` places ♄'s cell only when its ring is radius + 1, so a Citrinitas hive (radius 4) lays out no ♄ cell yet. Place it in ring 4 as an ordinary qliphah there.
 - Teth counts a target "in the outer ring" by `ring === maxRadius`, so the ♄ sanctum, beyond the radius, takes no Teth.
+
+### #24 Decans: reveal, buy, the row and the three shapes
+
+**Built**: the second honey row. 36 decans in Chaldean order (`DECANS`), revealed per sign at level 10 in Citrinitas and kept across swarms; `buyDecan` mirroring `buySign` (tending, no report owed, revealed only, max-buy shared with the zodiac via `geometric.ts`); the shape engine (`shapes.ts`: line, triangle, ring) folded into `hiveRates` as one factor per planet per route, beside the signs' ruler multiplier, with the cache keyed on decan levels; `DecanRow`, the Inspector's decan lines, disclosure `decans`, the Grimoire's Decans entry; *Resets* `Zodiac and decan purchases`, *Keeps* `Revealed decans`; `decans` and `revealedDecans` in the v16 save. Glossary: Decan, Shape. Details are in `docs/design/mechanics-citrinitas.md`.
+
+**Improvised** (provisional; #31 derives them):
+- One effect form for every decan: its ruler's qi ×(1 + Σ bonus × level) on a route through its shape.
+- Bonus a level: line 0.2, triangle 0.3, ring 0.6. Base 100 × the sign's base cost (×2 for II, ×4 for III), growth 1.8.
+- ♈–♋ shapes: ♈ ♂ line, ☉ triangle, ♀ ring; ♉ ☿ line, ☽ triangle, ♄ line; ♊ ♃ line, ♂ triangle, ☉ ring; ♋ ♀ line, ☿ triangle, ☽ ring.
+- ♌–♓ take I line, II triangle, III ring until #25 chooses theirs.
+- Reveal runs after every action and every clock advance, so signs already at 10 when ♄ falls reveal at the next action.
+
+**Pace runner**: not re-run; the plain player buys no decans yet (#30).
+
