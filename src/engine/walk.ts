@@ -1,0 +1,171 @@
+/**
+ * The route walk: one walk of qi from a source to the Heart, each glyph on
+ * it applying its principle, tint, ruler, Zeus, crystal, Selene, meeting,
+ * drain and diversion in turn (02-hive.md, Routing and rates). The router
+ * (routing.ts) finds the walks and sums them.
+ */
+import { add, mul, sub, ZERO, type Num } from './num';
+import { keyOf, neighbours, ring, type CellKey, type Hex, type Hive, type Planet } from './hive';
+import { CATALOGUE, TUNING, type Element, type Qi } from './catalogue';
+import { glyphAt } from './placement';
+import { reachesTarget } from './target';
+
+/**
+ * A glyph's drain: `drainPerQliphah` for each sealed cell within the arc's
+ * radius bordering it, capped at 1. Unmapped cells do not count. With Kaph, a
+ * qliphah in the outer ring (the arc's radius) drains `1 − outer` less.
+ */
+function drainAt(hive: Hive, cell: Hex, outer: number): number {
+  let sealed = 0;
+  for (const n of neighbours(cell)) {
+    if (ring(n) > hive.maxRadius || hive.cells[keyOf(n)]?.kind !== 'sealed') continue;
+    sealed += ring(n) === hive.maxRadius ? outer : 1;
+  }
+  return Math.min(1, TUNING.conquest.drainPerQliphah * sealed);
+}
+
+/** Whether `cell` holds a glyph that fixes Tide from the routes beside it (Selene). */
+const salts = (hive: Hive, cell: Hex): boolean => !!glyphAt(hive, cell)?.salts;
+
+/**
+ * The factor a walk takes at `cell` from the Zeuses around it: `amplifies` of
+ * a glyph on the cell or beside it, 1 when there is none. Two Zeuses beside
+ * one cell still give one factor; the walk takes it once (ADR 0004).
+ */
+function amplifierAt(hive: Hive, cell: Hex): number {
+  let factor = 1;
+  for (const n of [cell, ...neighbours(cell)]) factor = Math.max(factor, glyphAt(hive, n)?.amplifies ?? 1);
+  return factor;
+}
+
+/**
+ * The share of the qi of `tint` the target counts as it leaves a bordering
+ * glyph: all of it for an ordinary target, any tint, raw included, or for an
+ * element-locked one of its own element; `other` of any other tint (Lamed,
+ * else none).
+ */
+function takes(hive: Hive, tint: Element | null, other: number): number {
+  const at = hive.target && hive.cells[keyOf(hive.target)];
+  const lock = at?.kind === 'sealed' ? at.lock : null;
+  return lock === null || tint === lock ? 1 : other;
+}
+
+/** The path factors on conquest a walk reads, fixed per hive (`compute`). */
+export interface ConquestFactors {
+  /** The share of the qi leaving a glyph beside the target that it diverts (Tzaddi raises it). */
+  readonly share: number;
+  /** The share of the drain diverted qi ignores (Peh). */
+  readonly ignore: number;
+  /** The share of its drain an outer-ring qliphah keeps (Kaph). */
+  readonly outer: number;
+  /** How many times diverted qi counts against the target's resistance: the Queen row's conquest multiplier and Cheth's, times Teth's for an outer-ring target. */
+  readonly counts: number;
+  /** The share a locked target counts of qi of another tint (Lamed). */
+  readonly other: number;
+}
+
+/**
+ * Walks a route from source to Heart, each glyph applying its principle once,
+ * then its tint (never over Spirit), then its ruler multiplier (`ruler`, from sign levels and the
+ * decans whose shapes the route passes) if it
+ * is the first glyph of its planet on this walk (ADR 0004), then, at the
+ * first glyph that is a Zeus or borders one, Zeus's factor, once per walk
+ * however many such glyphs or Zeuses it passes (ADR 0004), and at the first
+ * crystal cell, ×`crystal` (`TUNING.crystal`, more with Zain), once per walk however many it passes. In flow, each
+ * Selene beside an occupied cell then fixes Salt's share of the qi leaving it,
+ * once per walk (passing through her later, she fixes no more). At one of the
+ * `meetings` the qi then turns Spirit, all of it. Then the glyph
+ * loses its drain (none in a breather beside or on a Selene), then, beside a target that accepts its tint, diverting its share of
+ * what is left. With Peh the diverted share ignores a share `ignore` of the
+ * drain: of L qi/s leaving a glyph, s·L·(1 − d·(1 − ignore)) is diverted and
+ * (1 − s)·L·(1 − d) flows on. A glyph with a `conquest` factor (Ares)
+ * counts its diverted qi that many times against resistance, and so does a
+ * target in the outer ring by `counts` (Teth), and any target by the Queen
+ * row's conquest multiplier, also in `counts`; a locked target counts qi of
+ * another tint by `other` (Lamed, else it takes none). What flows on is the
+ * same, so honey is too. With Kaph, outer-ring qliphoth drain `outer` of
+ * their share.
+ * `passing` is told, for each occupied cell, the qi/s entering it, the Tide/s
+ * fixed from the qi there, its drain, the qi/s it diverts and the Spirit qi/s
+ * flowing on from it.
+ */
+export function flowAlong(
+  hive: Hive,
+  cells: readonly Hex[],
+  emitted: Num,
+  fixing: boolean,
+  ruler: (planet: Planet) => number,
+  conquest: ConquestFactors,
+  meetings: ReadonlySet<CellKey>,
+  crystal: number,
+  passing: (cell: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num, spirit: Num) => void,
+) {
+  let qi: Qi = { rate: emitted, tint: null, fixed: ZERO };
+  const tints: (Element | null)[] = [];
+  /** The planets whose multiplier this walk has already taken. */
+  const ruled = new Set<Planet>();
+  /** The Selenes that have already fixed their share of this walk. */
+  const salted = new Set<CellKey>();
+  /** Whether this walk has already taken Zeus's factor. */
+  let amplified = false;
+  /** Whether this walk has already taken a crystal's factor. */
+  let crystalled = false;
+  const crystals = new Set(hive.crystals);
+  for (const c of cells) {
+    const content = hive.contents[keyOf(c)];
+    const entering = qi.rate;
+    const before = qi.fixed;
+    let drain = 0;
+    let diverted = ZERO;
+    if (content?.kind === 'glyph') {
+      const info = CATALOGUE[content.variety];
+      // A Selene the walk already passed beside has fixed its share; passing through, she fixes no more.
+      qi = info.step(qi, fixing && !salted.has(keyOf(c)));
+      if (info.salts) salted.add(keyOf(c));
+      // Spirit is never tinted again.
+      if (info.tint && qi.tint !== 'Spirit') qi = { ...qi, tint: info.tint };
+      // Salt has already fixed its Tide from the qi entering Luna; only what leaves is multiplied.
+      if (!ruled.has(info.planet)) {
+        ruled.add(info.planet);
+        const multiplier = ruler(info.planet);
+        if (multiplier !== 1) qi = { ...qi, rate: mul(qi.rate, multiplier) };
+      }
+      // Zeus is a geometry factor: the layout alone decides it, once per walk.
+      const factor = amplified ? 1 : amplifierAt(hive, c);
+      if (factor !== 1) {
+        amplified = true;
+        qi = { ...qi, rate: mul(qi.rate, factor) };
+      }
+    }
+    // A crystal is a layout factor on its cell, whatever occupies it now: once per walk (ADR 0004).
+    if (content && !crystalled && crystals.has(keyOf(c))) {
+      crystalled = true;
+      qi = { ...qi, rate: mul(qi.rate, crystal) };
+    }
+    // Each Selene beside the cell fixes Salt's share of the qi leaving it, once per walk, in flow only.
+    if (content && fixing) {
+      for (const n of neighbours(c)) {
+        if (salted.has(keyOf(n)) || !salts(hive, n)) continue;
+        salted.add(keyOf(n));
+        qi = { ...qi, rate: mul(qi.rate, 1 - TUNING.salt), fixed: add(qi.fixed, mul(qi.rate, TUNING.salt)) };
+      }
+    }
+    // All the qi leaving a meeting is Spirit, before it is drained or diverted.
+    if (meetings.has(keyOf(c))) qi = { ...qi, tint: 'Spirit' };
+    if (content?.kind === 'glyph') {
+      // In a breather a Selene spares herself and the glyphs beside her their drain.
+      drain = !fixing && [c, ...neighbours(c)].some((n) => salts(hive, n)) ? 0 : drainAt(hive, c, conquest.outer);
+      const leaving = qi.rate;
+      const taken = reachesTarget(hive, c) ? takes(hive, qi.tint, conquest.other) : 0;
+      if (taken > 0) {
+        const { share, ignore, counts } = conquest;
+        // Ares and Teth count what is diverted more against resistance, Lamed less; the route loses only the qi itself.
+        diverted = mul(leaving, share * (1 - drain * (1 - ignore)) * (CATALOGUE[content.variety].conquest ?? 1) * counts * taken);
+        qi = { ...qi, rate: mul(leaving, (1 - share) * (1 - drain)) };
+      } else if (drain > 0) qi = { ...qi, rate: mul(leaving, 1 - drain) };
+    }
+    if (content) passing(keyOf(c), entering, sub(qi.fixed, before), drain, diverted, qi.tint === 'Spirit' ? qi.rate : ZERO);
+    tints.push(qi.tint);
+  }
+  return { qi, tints };
+}
