@@ -1,0 +1,96 @@
+/** Zodiac auto-buy (spec 07, #23): Citrinitas buys sign levels itself as honey is credited. */
+import { describe, expect, it } from 'vitest';
+import { advance, advanceTo, apply, initialState, type GameState } from './engine';
+import { D, toNumber } from './num';
+import { startFlow } from './flow.test-helper';
+
+/** A fresh game moved into Citrinitas: one swarm made and ♄ unsealed. ♑ and ♒ open, far beyond 200 honey. */
+const citrinitas = (state: GameState = initialState()): GameState => ({ ...state, swarms: 1, unsealed: ['Saturn'] });
+
+/** `state` in a visible flow session, holding `honey` by its end. */
+const flowing = (state: GameState, honey: number): GameState => ({ ...startFlow(state, 0), honey: D(honey) });
+
+describe('zodiac auto-buy', () => {
+  it('in Citrinitas, buys at a visible session end one level at a time, cheapest first, ties in zodiac order, until none is affordable', () => {
+    // ♌ for 50 (next 80), then ♋ and ♌ tie at 80 and ♋ comes first; 70 left is short of ♌'s 80.
+    const ended = apply(flowing(citrinitas(), 200), { type: 'endFlow', at: 1 });
+    expect(ended.zodiac).toEqual({ Leo: 1, Cancer: 1 });
+    expect(toNumber(ended.honey)).toBeCloseTo(70);
+  });
+
+  it('buys at a breather ending, early or by itself', () => {
+    const resting = apply({ ...citrinitas(), banked: 300 }, { type: 'takeBreather', at: 0 });
+    const early = apply({ ...resting, honey: D(200) }, { type: 'endBreather', at: 1000 });
+    expect(early.zodiac).toEqual({ Leo: 1, Cancer: 1 });
+    const clocked = { ...resting, clock: 0 };
+    const byItself = advanceTo({ ...clocked, honey: D(200) }, 300_000);
+    expect(byItself.session.mode).toBe('tending');
+    expect(byItself.zodiac.Leo).toBeGreaterThan(0);
+  });
+
+  it('buys when a session runs out by itself', () => {
+    const s = { ...flowing(citrinitas(), 200), clock: 0 };
+    const ended = advanceTo(s, 25 * 60_000);
+    expect(ended.session.mode).toBe('tending');
+    expect(ended.zodiac.Leo).toBeGreaterThan(0);
+  });
+
+  it('with a report owed buys nothing, until it is answered Working', () => {
+    const hidden = advance(apply(startFlow(citrinitas(), 0), { type: 'hide', at: 0 }), 60, 'flow');
+    const owed = apply({ ...hidden, honey: D(200) }, { type: 'endFlow', at: 60_000 });
+    expect(owed.honesty).not.toBeNull();
+    expect(owed.zodiac).toEqual({});
+    const working = apply(owed, { type: 'answerHonesty', working: true, at: 61_000 });
+    expect(working.zodiac).toEqual({ Leo: 1, Cancer: 1 });
+  });
+
+  it('buys nothing when the report is answered Not working, since nothing is credited', () => {
+    const hidden = advance(apply(startFlow(citrinitas(), 0), { type: 'hide', at: 0 }), 60, 'flow');
+    const owed = apply({ ...hidden, honey: D(200) }, { type: 'endFlow', at: 60_000 });
+    expect(apply(owed, { type: 'answerHonesty', working: false, at: 61_000 }).zodiac).toEqual({});
+  });
+
+  it('buys nothing with the toggle off', () => {
+    const ended = apply(flowing({ ...citrinitas(), autoBuy: false }, 200), { type: 'endFlow', at: 1 });
+    expect(ended.zodiac).toEqual({});
+    expect(toNumber(ended.honey)).toBe(200);
+  });
+
+  it('buys nothing before Citrinitas: in Nigredo or Albedo', () => {
+    for (const swarms of [0, 1]) {
+      const ended = apply(flowing({ ...initialState(), swarms }, 200), { type: 'endFlow', at: 1 });
+      expect(ended.zodiac).toEqual({});
+    }
+  });
+
+  it('never touches the Queen row, however much royal jelly is held', () => {
+    const ended = apply(flowing({ ...citrinitas(), royalJelly: D(1e6) }, 200), { type: 'endFlow', at: 1 });
+    expect(ended.queen).toEqual({});
+    expect(toNumber(ended.royalJelly)).toBe(1e6);
+  });
+});
+
+describe('setAutoBuy', () => {
+  it('turns the toggle off and on, buying nothing itself', () => {
+    const rich = { ...citrinitas(), honey: D(200) };
+    const off = apply(rich, { type: 'setAutoBuy', on: false, at: 0 });
+    expect(off.autoBuy).toBe(false);
+    expect(off.zodiac).toEqual({});
+    const on = apply(off, { type: 'setAutoBuy', on: true, at: 0 });
+    expect(on.autoBuy).toBe(true);
+    expect(on.zodiac).toEqual({});
+  });
+
+  it('changes nothing when the toggle is already so', () => {
+    const s = initialState();
+    expect(apply(s, { type: 'setAutoBuy', on: true, at: 0 })).toBe(s);
+  });
+
+  it('is on in a new game and kept across a swarm', () => {
+    expect(initialState().autoBuy).toBe(true);
+    const off = { ...initialState(), unsealed: ['Mercury', 'Venus'] as const, autoBuy: false };
+    const swarmed = apply({ ...off, unsealed: [...off.unsealed] }, { type: 'swarm', at: 0 });
+    expect(swarmed.swarms).toBe(1);
+    expect(swarmed.autoBuy).toBe(false);
+  });
+});

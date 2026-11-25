@@ -1625,3 +1625,11 @@ On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end 
 **Notes for the next ticket**
 - #22: `takes()` (routing.ts) already gives a Spirit-locked target all Spirit and `other` of the rest; the Supernals' "Lamed doesn't apply" needs `other` forced to 0 there. `CellFlow.spirit` and `diverted` let the Inspector show Spirit diverted.
 - #27: make Spirit at the Heart by setting the arriving qi's tint to Spirit in the walk (e.g. at the variety's cell, after the meeting step); `HiveRates.spirit`, `spiritForms`, the Grimoire and disclosure follow with no change.
+
+### #23 Zodiac auto-buy
+
+**Built**: in an arc whose rules have `autoBuy` (Citrinitas), with the toggle on, the engine spends honey on signs whenever honey is credited: a visible session's end, a breather's end, a report answered Working. `buyCheapest` buys one level at a time, the cheapest open sign first (zodiac order on a tie), until none is affordable; never with a report owed, never decans or the Queen row. `setAutoBuy { on }` is a permanent setting (`GameState.autoBuy`), on by default and kept across swarms. Disclosure `autoBuy`; the zodiac row ends in `Auto-buy · on`. The pace runner's `buy-cheapest-affordable` move now calls `buyCheapest` (it and `cheapestOpenSigns` moved from `pace/moves.ts` into `engine/auto-buy.ts`). Save v16's migration adds `autoBuy: true`. Glossary: **Auto-buy**.
+
+**Improvised**:
+- Answered Not working buys nothing (nothing is credited); the session's trusted honey waits for the next credit.
+- The toggle is the zodiac row's last item, a pressed/unpressed button, usable with a report owed (it is a setting).

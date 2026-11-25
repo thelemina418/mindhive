@@ -121,6 +121,37 @@ describe('the zodiac row', () => {
   });
 });
 
+describe('the auto-buy toggle', () => {
+  /** A Citrinitas game, ♄ unsealed after a swarm, with the zodiac row disclosed. */
+  const citrinitas = (state: GameState = initialState()) => holding(50, { ...state, swarms: 1, unsealed: ['Saturn'] });
+  const toggle = (state: GameState) => findAll(ui(state).rows, (n) => n.props['data-auto-buy'] !== undefined)[0];
+
+  it('ends the zodiac row from Citrinitas, reading Auto-buy · on, pressed', () => {
+    const t = toggle(citrinitas())!;
+    expect(t.props.children).toBe('Auto-buy · on');
+    expect(t.props['aria-pressed']).toBe(true);
+    expect(ui(citrinitas()).signs.at(-1)!.props['data-auto-buy']).toBe(true);
+  });
+
+  it('reads Auto-buy · off once turned off', () => {
+    const t = toggle(citrinitas({ ...initialState(), autoBuy: false }))!;
+    expect(t.props.children).toBe('Auto-buy · off');
+    expect(t.props['aria-pressed']).toBe(false);
+  });
+
+  it('sends setAutoBuy with the opposite setting on a click, stamped with the time', () => {
+    for (const on of [true, false]) {
+      const u = ui(citrinitas({ ...initialState(), autoBuy: on }));
+      (findAll(u.rows, (n) => n.props['data-auto-buy'] !== undefined)[0]!.props.onClick as () => void)();
+      expect(u.sent).toEqual([{ type: 'setAutoBuy', on: !on, at: 1234 }]);
+    }
+  });
+
+  it('is absent before Citrinitas', () => {
+    expect(toggle(holding(50, { ...initialState(), swarms: 1 }))).toBeUndefined();
+  });
+});
+
 describe('a sign in the Inspector', () => {
   it('shows a clicked sealed sign as its name, ruler and sealed, and sends nothing', () => {
     const inspected = signal<Inspected | null>(null);

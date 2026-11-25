@@ -1,11 +1,13 @@
 /**
  * What the pace runner's players share: the pieces the allowance still has
  * room for, what a target would take, the Goal's sanctum, and buying signs.
- * Every move acts only through `apply`.
+ * Every move acts through `apply`, but buying signs (`buyCheapestAffordable`).
  */
 import {
   allowedPlanets,
   apply,
+  buyCheapest,
+  reveal,
   canSwarm,
   GOAL_SANCTUMS,
   jellyGain,
@@ -20,15 +22,10 @@ import {
   keyOf,
   remaining,
   remainingSigils,
-  signAffordable,
-  signCost,
-  signOpen,
-  SIGNS,
   VARIETIES,
   type GameState,
   type Hex,
   type SigilKind,
-  type Sign,
   type Variety,
 } from '../engine/engine';
 import { gt, gte, ZERO, type Num } from '../engine/num';
@@ -102,32 +99,13 @@ export function targetGoalSanctumFirst(
 }
 
 /**
- * The open signs, cheapest next level first (zodiac order on a tie, as
- * Array.sort is stable), each with that cost; a sign with no cost is left out.
+ * Spends honey on the zodiac by the engine's own auto-buy rule
+ * (`buyCheapest`): one level at a time of the open sign whose next level
+ * costs least, zodiac order on a tie, until none is affordable. The one move
+ * not made through `apply`, since the rule is no action; its reveals are
+ * applied as `apply` would.
  */
-export function cheapestOpenSigns(state: GameState): { sign: Sign; cost: Num }[] {
-  return SIGNS.filter((s) => signOpen(state, s.name))
-    .map((s) => ({ sign: s.name, cost: signCost(state, s.name) }))
-    .filter((c): c is { sign: Sign; cost: Num } => c.cost !== null)
-    .sort((a, b) => a.cost.cmp(b.cost));
-}
-
-/**
- * Spends honey on the zodiac, only through `apply`: while any open sign is
- * affordable, buys one level of the one whose next level costs least, zodiac
- * order on a tie.
- */
-export function buyCheapestAffordable(state: GameState, at: number): GameState {
-  let s = state;
-  for (;;) {
-    const cheapest = cheapestOpenSigns(s)[0];
-    if (!cheapest || !signAffordable(s, cheapest.sign)) return s;
-    const next = apply(s, { type: 'buySign', sign: cheapest.sign, max: false, at });
-    // Refused (outside tending, or an honesty report owed): nothing more to buy now.
-    if (next === s) return s;
-    s = next;
-  }
-}
+export const buyCheapestAffordable = (state: GameState): GameState => reveal(buyCheapest(state));
 
 /**
  * Swarms through `apply` at the first tending where it can (`canSwarm`) and
