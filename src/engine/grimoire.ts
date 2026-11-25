@@ -47,10 +47,11 @@ export type Concept =
   | 'Shabbathai'
   | 'Decans'
   | 'Spirit'
+  | 'Abyss'
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Jupiter', 'Zeus', 'Saturn', 'Kronos', 'Shabbathai', 'Decans', 'Spirit'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Jupiter', 'Zeus', 'Saturn', 'Kronos', 'Shabbathai', 'Decans', 'Spirit', 'Abyss'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
@@ -157,6 +158,8 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   Decans: (s) => s.revealedDecans.length > 0,
   // The first time Spirit forms: a meeting with qi through it, or Spirit at the Heart.
   Spirit: (s) => spiritForms(hiveRates(s)),
+  // The Abyss, first drawn the moment ♄ is unsealed; the UI adds its coda once it is crossed.
+  Abyss: (s) => s.unsealed.includes('Saturn'),
 };
 
 /**

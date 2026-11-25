@@ -22,6 +22,8 @@ import {
   targetUnlocked,
   CATALOGUE,
   isMapped,
+  abyssDrawn,
+  HIVE_RADIUS,
   keyOf,
   PLANET_SYMBOL,
   ring,
@@ -190,7 +192,7 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
   switch (at?.kind) {
     case undefined:
     case 'unmapped':
-      return ['Unmapped · beyond this arc'];
+      return [ring(cell) === HIVE_RADIUS && abyssDrawn(hive) ? 'Abyss · beyond this arc' : 'Unmapped · beyond this arc'];
     case 'heart':
       return [
         'Heart',
@@ -199,6 +201,15 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
         ...(gt(rates.spirit, 0) ? [`${ELEMENT_SYMBOL.Spirit} Spirit · ${fmtRate(rates.spirit)} qi/s`] : []),
       ];
     case 'sealed':
+      if (at.sanctum === 'Supernals') {
+        // The Supernals read like a sanctum, their Spirit lock on the name line.
+        return [
+          `Supernals · ${fmt(at.resistance)} · Spirit only`,
+          'Conquering it crosses the Abyss',
+          `Absorbed ${percent(absorbedShare(state, cell))}`,
+          ...diverting(k, rates),
+        ];
+      }
       return [
         ...(at.sanctum
           ? [`${PLANET_SYMBOL[at.sanctum]} Sanctum · ${at.sanctum}`, `Conquering it unseals ${at.sanctum}`]

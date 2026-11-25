@@ -144,7 +144,8 @@ export const TUNING = {
     Nigredo: { rings: [1_000, 18_000], sanctums: { Mercury: 4 / 3, Venus: 1 } },
     Albedo: { rings: [1_000, 18_000, 40_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Saturn: 80 } },
     // Provisional (#18, #19): Albedo's rings and multiples, ring 4 at ×2.5 ring 3, the shared swarmFactor. #31 derives it.
-    Citrinitas: { rings: [1_000, 18_000, 40_000, 100_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60 } },
+    // Provisional (#22): the Supernals at ×1000 ring 4's, far beyond ♄'s ×80 of ring 3; read in any hive that maps its cell.
+    Citrinitas: { rings: [1_000, 18_000, 40_000, 100_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Supernals: 1_000 } },
   } as Readonly<Record<BuiltArc, ResistanceTable>>,
   /**
    * The elements a qliphah may be locked to in each arc: those the arc can

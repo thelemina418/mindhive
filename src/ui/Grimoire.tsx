@@ -201,7 +201,14 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: '🜀 Spirit',
     body: 'Spirit, the fifth element, has formed. It forms at a meeting: a glyph or Conduit with qi passing through, where the qi leaving it and the qi leaving the cells beside it carry Fire, Water, Air and Earth between them. All the qi leaving a meeting is Spirit, and no glyph tints it again. At the Heart it makes honey like any qi, with no triplicity bonus. The Heart’s Inspector shows how much arrives.',
   },
+  Abyss: {
+    title: 'Abyss',
+    body: 'Beyond ring 4 lies the Abyss, a dark ring between the hive and the Supernals, the three highest sephiroth. One cell of it is their sanctum, marked by three dim points. It accepts only Spirit: no other qi is diverted into it, whatever paths stand. Its resistance is far beyond any ring. It can be targeted once it borders the hive. Conquering it crosses the Abyss, for good.',
+  },
 };
+
+/** The Abyss entry's coda, once it is crossed. */
+const ABYSS_CODA = 'The Abyss is crossed. The Supernals are reached, and every hive keeps it.';
 
 /** The words of any concept, a planet's variety-to-come entries included. */
 export function entryFor(concept: Concept): Entry {
@@ -252,6 +259,7 @@ export function Grimoire({ state, entry, dispatch, now, onBack }: GrimoireProps)
           <h3>{shown.title}</h3>
           {shown.diagram}
           <p>{shown.body}</p>
+          {opened === 'Abyss' && state.abyssCrossed && <p class="coda">{ABYSS_CODA}</p>}
         </article>
       )}
       <button type="button" onClick={onBack}>

@@ -19,6 +19,7 @@ import {
   type Hex,
   type Hive,
   type Planet,
+  type SanctumHolder,
 } from './hive';
 import { gte, mul, pow, ZERO, type Num } from './num';
 
@@ -95,12 +96,12 @@ const inwardNeighbours = (c: Hex): number => neighbours(c).filter((n) => ring(n)
  * table: its ring's ordinary value, times the sanctum's multiple if it holds
  * one, times swarmFactor per swarm.
  */
-const resistance = (table: ResistanceTable, r: number, sanctum: Planet | null, swarms: number): Num => {
+const resistance = (table: ResistanceTable, r: number, sanctum: SanctumHolder | null, swarms: number): Num => {
   const multiple = sanctum === null ? 1 : table.sanctums[sanctum]!;
   return mul(table.rings[r - 1]! * multiple, pow(TUNING.conquest.swarmFactor, swarms));
 };
 
-const sealedCell = (table: ResistanceTable, r: number, sanctum: Planet | null, lock: Element | null, swarms: number): CellState => ({
+const sealedCell = (table: ResistanceTable, r: number, sanctum: SanctumHolder | null, lock: Element | null, swarms: number): CellState => ({
   kind: 'sealed',
   sanctum,
   resistance: resistance(table, r, sanctum, swarms),
@@ -112,6 +113,21 @@ const sealedCell = (table: ResistanceTable, r: number, sanctum: Planet | null, l
  * resistance (Albedo's ring 3) times ♄'s sanctum multiple (spec 07).
  */
 const saturnCell = (table: ResistanceTable, swarms: number): CellState => sealedCell(table, table.rings.length, 'Saturn', null, swarms);
+
+/**
+ * The Supernals sanctum's cell (spec 07, the Abyss): one ring-5 cell bordering
+ * two ring-4 cells, never on or beside an opening cell or `placed` (the other
+ * sanctums), drawn by `rand` after everything else, so no earlier draw moves.
+ * Sealed and Spirit-locked at Citrinitas's ring 4 × its Supernals multiple,
+ * in any arc; open once the Abyss is `crossed`, a wall that falls only once.
+ */
+function supernals(rand: () => number, placed: readonly Hex[], near: (c: Hex, others: readonly Hex[]) => boolean, swarms: number, crossed: boolean) {
+  const free = cellsWithin(5).filter((c) => ring(c) === 5 && inwardNeighbours(c) === 2 && !near(c, placed));
+  const cell = pick(rand, free);
+  const table = TUNING.resistance.Citrinitas;
+  const state: CellState = crossed ? { kind: 'open' } : sealedCell(table, 4, 'Supernals', 'Spirit', swarms);
+  return { key: keyOf(cell), state };
+}
 
 /**
  * The hive for `seed` after `swarmCount` swarms, in the arc that swarm count
@@ -130,9 +146,11 @@ const saturnCell = (table: ResistanceTable, swarms: number): CellState => sealed
  * qliphah (`sanctums` still records every planet's cell). From `lockFromRing` outward, round(n × lockShare) of each ring's
  * n ordinary qliphoth are element-locked to an element the arc can make,
  * Fire among them once ♂ is in `unsealed` (`lockElements`).
+ * Wherever the ♄ sanctum is mapped, the Supernals sanctum is drawn last, in
+ * ring 5 (`supernals`): sealed until the Abyss is `crossed`, then open.
  * Allowance is the opening ☉ 1 and ☽ 1.
  */
-export function generateHive(seed: number, swarmCount: number, unsealed: readonly Planet[] = [], jellyPaid: Num = ZERO): Hive {
+export function generateHive(seed: number, swarmCount: number, unsealed: readonly Planet[] = [], jellyPaid: Num = ZERO, crossed = false): Hive {
   const rand = prng(seed);
   const arc = arcOf({ swarms: swarmCount, unsealed });
   const { radius, resistance: table } = arcRules(arc);
@@ -145,7 +163,7 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
 
   // Every sanctum is placed, so a planet's cell does not move when another is unsealed.
   const sanctums = new Map<CellKey, Planet>();
-  const sites: Partial<Record<Planet, CellKey>> = {};
+  const sites: Partial<Record<SanctumHolder, CellKey>> = {};
   const placed: Hex[] = [];
   for (const { planet, ring: r, inward } of SANCTUM_CELLS.filter((s) => laidOut(s, radius, unsealed, jellyPaid))) {
     const free = cellsWithin(r).filter(
@@ -178,6 +196,12 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
             : sanctums.get(k) === 'Saturn'
               ? saturnCell(table, swarmCount)
               : { kind: 'unmapped' };
+  }
+  if (sites.Saturn) {
+    // Drawn after the locks, so every hive's other cells are as they were before the Abyss.
+    const { key, state } = supernals(rand, placed, near, swarmCount, crossed);
+    sites.Supernals = key;
+    cells[key] = state;
   }
   return { cells, contents: {}, maxRadius: radius, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} }, target: null, conquered: [], sanctums: sites, crystals: [] };
 }

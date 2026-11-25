@@ -42,12 +42,13 @@ function amplifierAt(hive: Hive, cell: Hex): number {
  * The share of the qi of `tint` the target counts as it leaves a bordering
  * glyph: all of it for an ordinary target, any tint, raw included, or for an
  * element-locked one of its own element; `other` of any other tint (Lamed,
- * else none).
+ * else none). A Spirit-locked target (the Supernals sanctum) takes no other
+ * qi, Lamed or not.
  */
 function takes(hive: Hive, tint: Element | null, other: number): number {
   const at = hive.target && hive.cells[keyOf(hive.target)];
   const lock = at?.kind === 'sealed' ? at.lock : null;
-  return lock === null || tint === lock ? 1 : other;
+  return lock === null || tint === lock ? 1 : lock === 'Spirit' ? 0 : other;
 }
 
 /** The path factors on conquest a walk reads, fixed per hive (`compute`). */

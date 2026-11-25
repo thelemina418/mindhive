@@ -39,7 +39,7 @@ A non-planetary occult piece placed in a cell, such as a conduit or a ward, that
 _Avoid_: Wire, spacer, connector, module
 
 **Sanctum**:
-A qliphah that holds a locked planet, marked with that planet's dim glyph. Conquering it unseals the planet for good.
+A qliphah that holds a locked planet, marked with that planet's dim glyph. Conquering it unseals the planet for good. One sanctum holds the **Supernals** instead of a planet: conquering it crosses the **Abyss**.
 _Avoid_: Boss, vault, gate
 
 **Qliphah** (pl. **Qliphoth**):
@@ -202,8 +202,12 @@ Ring-1 cells a new hive opens with already conquered, bought on the Queen row. T
 _Avoid_: Head start, bonus
 
 **Abyss**:
-The great divide between the seven planets and the Supernals, and the hardest wall in the game.
+The great divide between the seven planets and the Supernals, and the hardest wall in the game. On the map it is ring 5, drawn as a dark ring from the moment ♄ is unsealed, with the Supernals sanctum on it. Conquering that sanctum crosses the Abyss: a permanent fact, kept by every swarm.
 _Avoid_: Wall, barrier
+
+**Supernals**:
+The three highest sephiroth beyond the Abyss, and the sanctum that holds them: one ring-5 cell, marked by three dim points. It accepts only Spirit, and its resistance is far beyond any ring's.
+_Avoid_: Boss, final gate
 
 **Philosopher's Stone**:
 The final project of Rubedo. Completing it ends the designed game.

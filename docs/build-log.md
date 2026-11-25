@@ -1681,3 +1681,19 @@ On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end 
 - Zain: a crystal's factor **+0.5** × strength (×2 at strength 1, from ×1.5).
 - Cheth: diverted qi counts **+25%** × strength against resistance, on every ring.
 - The crystal cell's Inspector line keeps the base ×1.5; the Zain entry gives the rest.
+
+### #22 The Abyss and the Supernals sanctum
+
+**Built**: the Supernals sanctum, one seeded ring-5 cell drawn wherever the ♄ sanctum is mapped (last, after the locks, so no earlier draw moves); the Abyss ring and its three dim points from the moment ♄ falls (`abyssDrawn`); targeting beyond the radius through `isMapped`; the Spirit-only lock (`takes` gives other qi 0, Lamed included); `abyssCrossed`, set by conquering it, kept by swarms, open Supernals cells in later hives; Goals `Reach the Abyss`, `Cross the Abyss`, `The Abyss is crossed`; disclosure `abyss`; Grimoire `Abyss` and its coda; *Keeps* `The Abyss crossed`; `abyssCrossed` in the v16 save; pace milestones `Abyss reached` and `Abyss crossed`; ADR 0006's crossing contract; glossary **Supernals**, Sanctum and Abyss amended. First, `routing.ts` (416 lines) was split: the route walk moved to `walk.ts`. Tests: `src/engine/abyss.test.ts`, `src/engine/goal.citrinitas.test.ts`, `src/ui/abyss.test.tsx`, `src/ui/style.test.ts`, `src/save/migrations.citrinitas.test.ts`, `src/pace/registry.test.ts`.
+
+**Improvised** (provisional; #31 derives them):
+- The Supernals multiple: **×1000** Citrinitas's ring 4 (1e8 before swarms).
+- After the crossing, later hives lay the Supernals cell open (spec 08 decides what lies beyond).
+- Once crossed, the Goal reads `The Abyss is crossed` in every later hive, skipping the earlier Citrinitas Goals.
+- A migrated v15 hive mapping ♄ gets no Supernals cell until its next swarm.
+- The Abyss's look: ground-filled ring-5 hexes with a broken gold edge; three gold points at 0.45 opacity.
+
+**Notes for the next ticket**
+- #30: the milestones exist but the plain player can't make Spirit yet, so `Abyss reached` needs a hive grown to ring 4 beside the Supernals cell and `Abyss crossed` needs a meeting bordering it. `abyssReached(state)` (engine) is the reach test.
+- #31: the Supernals multiple lives in `TUNING.resistance.Citrinitas.sanctums.Supernals`.
+

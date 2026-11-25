@@ -125,6 +125,11 @@ export interface GameState {
    * reaches level 10 in Citrinitas. A permanent record, kept by every swarm.
    */
   readonly revealedDecans: readonly Decan[];
+  /**
+   * Whether the Abyss is crossed: the Supernals sanctum conquered (spec 07).
+   * A permanent fact, kept by every swarm; spec 08 opens its far side from it.
+   */
+  readonly abyssCrossed: boolean;
 }
 
 /** One of the 36 decans: a sign's first, second or third ten degrees (spec 07). */

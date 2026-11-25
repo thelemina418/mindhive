@@ -25,8 +25,8 @@ export * from './state';
 export type { ActivePath } from './paths';
 export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAllowance } from './placement';
 export { reachesTarget, canTarget, targetUnlocked } from './target';
-export { arcOf, arcRules, isMapped, type ArcRules } from './arc';
-export { goal, GOAL_SANCTUMS, GOALS, sanctumReached } from './goal';
+export { abyssDrawn, arcOf, arcRules, isMapped, type ArcRules } from './arc';
+export { abyssReached, goal, GOAL_SANCTUMS, GOALS, sanctumReached } from './goal';
 export { isQueenItem, QUEEN_ITEMS, queenCost, queenEffect, queenMaxBuy, type QueenItemInfo } from './queen';
 export { canSwarm, jellyGain, SWARM, type SwarmItem } from './swarm';
 export { disclosure, type Disclosed } from './disclosure';
@@ -90,6 +90,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     autoBuy: true,
     decans: {},
     revealedDecans: [],
+    abyssCrossed: false,
   });
 }
 

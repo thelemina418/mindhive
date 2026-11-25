@@ -13,7 +13,14 @@ import { gte } from './num';
 import { jellyPaid, type HistoryEntry } from './state';
 
 /** What a Goal is judged from: the layout, the unsealed planets, the swarm count (which gives the arc) and the history (the jelly the swarms paid). */
-type Judged = { readonly hive: Hive; readonly unsealed: readonly Planet[]; readonly swarms: number; readonly history: readonly HistoryEntry[] };
+type Judged = {
+  readonly hive: Hive;
+  readonly unsealed: readonly Planet[];
+  readonly swarms: number;
+  readonly history: readonly HistoryEntry[];
+  /** Whether the Abyss is crossed; absent counts as not. */
+  readonly abyssCrossed?: boolean;
+};
 
 export interface GoalItem {
   /** The Goal line's copy, naming a thing the player can see. */
@@ -103,16 +110,39 @@ const citrinitasHive = (state: Judged): boolean => state.hive.maxRadius >= 4;
 /** Whether Spirit flows in this hive's layout: per hive, so a new hive must make it again. */
 const spiritMade = (state: Judged): boolean => spiritForms(hiveRates(state));
 
+/** Whether the Abyss is crossed: the Supernals sanctum conquered, a permanent fact. */
+const crossed = (state: Judged): boolean => !!state.abyssCrossed;
+
 /**
- * Citrinitas's priority list (spec 07, Goal line), begun: a new hive's first
- * two Goals, then `Swarm`, done once a hive has been founded in Citrinitas,
- * then `Make Spirit`. The Abyss ticket adds its items after it.
+ * Whether the Abyss is reached: the Supernals sanctum borders an open cell or
+ * the Heart, so it can be targeted. Done for good once the Abyss is crossed.
+ */
+export function abyssReached(state: Pick<Judged, 'hive' | 'abyssCrossed'>): boolean {
+  const site = state.hive.sanctums.Supernals;
+  return crossed(state as Judged) || (!!site && state.hive.cells[site]?.kind === 'sealed' && bordersHive(state.hive, hexOf(site)));
+}
+
+/** `done`, or the Abyss crossed: once it is, every earlier Citrinitas Goal is done, in every later hive. */
+const orCrossed =
+  (done: GoalItem['done']) =>
+  (state: Judged): boolean =>
+    crossed(state) || done(state);
+
+/**
+ * Citrinitas's priority list (spec 07, Goal line): a new hive's first two
+ * Goals, then `Swarm`, done once a hive has been founded in Citrinitas, then
+ * `Make Spirit` before the Abyss, the tool before the wall. Once the Abyss is
+ * crossed the Goal reads `The Abyss is crossed`, never done, in every hive
+ * until spec 08 replaces it.
  */
 const CITRINITAS_GOALS: readonly GoalItem[] = [
-  { text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
-  { text: 'Conquer the shell beside the Heart', done: shellConquered },
-  { text: 'Swarm', done: citrinitasHive },
-  { text: 'Make Spirit', done: spiritMade },
+  { text: 'Place Sol where its qi reaches the Heart', done: orCrossed(solReachesHeart) },
+  { text: 'Conquer the shell beside the Heart', done: orCrossed(shellConquered) },
+  { text: 'Swarm', done: orCrossed(citrinitasHive) },
+  { text: 'Make Spirit', done: orCrossed(spiritMade) },
+  { text: 'Reach the Abyss', done: abyssReached },
+  { text: 'Cross the Abyss', done: crossed },
+  { text: 'The Abyss is crossed', done: () => false },
 ];
 
 /**

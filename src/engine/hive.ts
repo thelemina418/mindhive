@@ -111,6 +111,12 @@ export const PLANET_SYMBOL: Record<Planet, string> = {
   Moon: '☽',
 };
 
+/**
+ * What a sanctum holds: a planet, or the Supernals, the three highest
+ * sephiroth beyond the Abyss (spec 07), whose one cell lies in ring 5.
+ */
+export type SanctumHolder = Planet | 'Supernals';
+
 /** A glyph's variety, always shown by name next to its planet's symbol. */
 export type Variety = 'Sol' | 'Helios' | 'Luna' | 'Selene' | 'Hermes' | 'Thoth' | 'Aphrodite' | 'Ishtar' | 'Ares' | 'Zeus' | 'Kronos' | 'Shabbathai';
 
@@ -140,7 +146,7 @@ export type SigilKind = 'Conduit';
 export type CellState =
   | { readonly kind: 'heart' }
   | { readonly kind: 'open' }
-  | { readonly kind: 'sealed'; readonly sanctum: Planet | null; readonly resistance: Num; readonly lock: Element | null }
+  | { readonly kind: 'sealed'; readonly sanctum: SanctumHolder | null; readonly resistance: Num; readonly lock: Element | null }
   | { readonly kind: 'unmapped' };
 
 /** What occupies an open cell. An open cell with no entry in `contents` is empty. */
@@ -173,9 +179,10 @@ export interface Hive {
   /**
    * The cell each sanctum was laid out on, kept when its planet was already
    * unsealed (the cell is then an ordinary qliphah) and after it is
-   * conquered, so royal jelly can count it as a sanctum.
+   * conquered, so royal jelly can count it as a sanctum. The Supernals'
+   * cell too, wherever the ♄ sanctum is mapped.
    */
-  readonly sanctums: Readonly<Partial<Record<Planet, CellKey>>>;
+  readonly sanctums: Readonly<Partial<Record<SanctumHolder, CellKey>>>;
   /**
    * The crystals Kronos has left, in the order made: marks on cells, not
    * occupants. Kept when the glyph moves on; only a swarm (a new hive) clears them.

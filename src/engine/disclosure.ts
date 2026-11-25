@@ -20,6 +20,7 @@ export type Disclosed =
   | Variety
   | SigilKind
   | 'qliphah'
+  | 'abyss'
   | 'honey'
   | 'spirit'
   | 'jelly'
@@ -61,6 +62,8 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     ...placeable,
     ...sigils,
     ...(qliphah ? (['qliphah'] as const) : []),
+    // The Abyss ring and the Supernals mark, from the moment ♄ is unsealed (permanent, so it never flickers).
+    ...(state.unsealed.includes('Saturn') ? (['abyss'] as const) : []),
     'honey',
     // The Spirit readout, from the first time Spirit forms (the Grimoire's Spirit
     // concept); the appeared set only grows, so it never flickers.

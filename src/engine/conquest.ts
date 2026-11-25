@@ -55,7 +55,8 @@ export function absorb(state: GameState, qi: Num): GameState {
  * Conquers the target: its cell becomes open and empty, the target is
  * cleared, its absorbed qi is dropped (none carries over) and the cell joins
  * `hive.conquered`. With Mem, each qliphah beside it counts a share of its own
- * resistance as absorbed (`weakened`). A sanctum unseals its planet, for good, and the ☿
+ * resistance as absorbed (`weakened`). A sanctum unseals its planet, for good, or,
+ * the Supernals', crosses the Abyss, for good; the ☿
  * sanctum also grants its sigil allowance to this hive (gone on swarm).
  * Unchanged with no sealed target.
  */
@@ -66,11 +67,14 @@ export function conquer(state: GameState): GameState {
   const { hive } = state;
   const absorbed = weakened(hive, at.key, kept);
   const cell = hive.cells[at.key];
-  const sanctum = cell?.kind === 'sealed' ? cell.sanctum : null;
+  const holder = cell?.kind === 'sealed' ? cell.sanctum : null;
+  // The Supernals unseal no planet: conquering them crosses the Abyss, for good.
+  const sanctum = holder === 'Supernals' ? null : holder;
   const conquered: GameState = {
     ...state,
     absorbed,
     unsealed: sanctum && !state.unsealed.includes(sanctum) ? [...state.unsealed, sanctum] : state.unsealed,
+    abyssCrossed: state.abyssCrossed || holder === 'Supernals',
     hive: {
       ...hive,
       cells: { ...hive.cells, [at.key]: { kind: 'open' } },

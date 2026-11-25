@@ -59,3 +59,16 @@ describe('the stylesheets hold Spirit’s hue to Spirit', () => {
     expect(tokens.filter((t) => t.v === spirit.v).map((t) => t.name)).toEqual(['--spirit']);
   });
 });
+
+// Spec 07: the Abyss and the Supernals mark are drawn in gold and ground only.
+describe('the stylesheets draw the Abyss in gold and ground only', () => {
+  it('fill the Abyss ring with the ground and outline it in gold', () => {
+    expect(value('.cell.abyss .outline', 'fill')).toBe('var(--ground)');
+    expect(value('.cell.abyss .outline', 'stroke')).toBe('var(--gold)');
+  });
+
+  it('draw the three Supernal points in gold, dim', () => {
+    expect(value('.cell .supernal', 'fill')).toBe('var(--gold)');
+    expect(Number(value('.cell .supernal', 'opacity'))).toBeLessThan(1);
+  });
+});

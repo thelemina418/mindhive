@@ -4,7 +4,7 @@
  * facts that define it. Every value that differs by arc is looked up by it.
  */
 import { TUNING, type BuiltArc, type Element, type ResistanceTable } from './catalogue';
-import { keyOf, ring, type Hex, type Hive, type Planet } from './hive';
+import { keyOf, ring, type Hex, type Hive, type Planet, type SanctumHolder } from './hive';
 
 /**
  * The arc the game is in: Nigredo until the first swarm, Albedo from it while
@@ -49,21 +49,35 @@ export function arcRules(arc: BuiltArc): ArcRules {
 
 /**
  * The sanctums mapped beyond the arc's radius: ♄'s, the one cell spec 06
- * maps past Albedo's ring 3. Spec 07 makes it targetable once it borders the
- * hive (`isTargetable`).
+ * maps past Albedo's ring 3, and the Supernals', in ring 5 (spec 07). Each is
+ * targetable once it borders the hive (`isTargetable`).
  */
-const MAPPED_BEYOND_RADIUS: readonly Planet[] = ['Saturn'];
+const MAPPED_BEYOND_RADIUS: readonly SanctumHolder[] = ['Saturn', 'Supernals'];
+
+/**
+ * Whether the Abyss is drawn on `hive`: once ♄ is unsealed, that is once its
+ * cell no longer holds the sealed ♄ sanctum (in Citrinitas an ordinary
+ * qliphah; in the Albedo hive ♄ fell in, open).
+ */
+export function abyssDrawn(hive: Hive): boolean {
+  const saturn = hive.sanctums.Saturn;
+  const at = saturn && hive.cells[saturn];
+  return !!at && !(at.kind === 'sealed' && at.sanctum === 'Saturn');
+}
 
 /**
  * Whether `cell` is mapped: within the arc's radius, or the cell of a sanctum
  * mapped beyond it, sealed or, once conquered, open. The hive in which ♄
- * falls keeps its radius, and its ♄ cell stays drawn (ADR 0006).
+ * falls keeps its radius, and its ♄ cell stays drawn (ADR 0006). The
+ * Supernals' cell is mapped only once the Abyss is drawn (`abyssDrawn`).
  */
 export function isMapped(hive: Hive, cell: Hex): boolean {
   if (ring(cell) <= hive.maxRadius) return true;
   const k = keyOf(cell);
   const kind = hive.cells[k]?.kind;
-  return (kind === 'sealed' || kind === 'open') && MAPPED_BEYOND_RADIUS.some((p) => hive.sanctums[p] === k);
+  if (kind !== 'sealed' && kind !== 'open') return false;
+  const holder = MAPPED_BEYOND_RADIUS.find((p) => hive.sanctums[p] === k);
+  return holder === 'Saturn' || (holder === 'Supernals' && abyssDrawn(hive));
 }
 
 /**

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { apply, generateHive, goal, GOALS, initialState, keyOf, neighbours, type GameState, type Hex, type Planet } from './engine';
 import { SATURN_JELLY, swarmsPaying } from './saturn.test-helper';
 import { FOUR, laid, THREE } from './spirit.test-helper';
+import { besideSupernals } from './abyss.test-helper';
 
 const ALL: Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
 const A: Hex = { q: 1, r: 0 };
@@ -57,5 +58,28 @@ describe('Citrinitas’s Goal line', () => {
     const made = GOALS.Citrinitas.find((g) => g.text === 'Make Spirit')!;
     const met = laid(FOUR, citrinitas(4));
     expect(made.done({ ...met, hive: citrinitas(4).hive })).toBe(false);
+  });
+});
+
+describe('Citrinitas’s Goal line at the Abyss', () => {
+  /** A Citrinitas hive with Spirit made, its shell conquered and Sol placed: past the first four Goals. */
+  const spiritMade = (s: GameState): GameState => shellOpened(laid(FOUR, s));
+
+  it('names the Abyss after `Make Spirit`, ending with the crossing', () => {
+    expect(GOALS.Citrinitas.slice(3).map((g) => g.text)).toEqual(['Make Spirit', 'Reach the Abyss', 'Cross the Abyss', 'The Abyss is crossed']);
+  });
+
+  it('asks to reach the Abyss until the Supernals sanctum borders the hive', () => {
+    expect(goal(spiritMade(citrinitas(4)))).toBe('Reach the Abyss');
+    expect(goal(spiritMade(besideSupernals(citrinitas(4)).state))).toBe('Cross the Abyss');
+  });
+
+  it('reads `The Abyss is crossed` once it is, in every later hive', () => {
+    expect(goal({ ...spiritMade(citrinitas(4)), abyssCrossed: true })).toBe('The Abyss is crossed');
+    expect(goal({ ...citrinitas(4), abyssCrossed: true })).toBe('The Abyss is crossed');
+    const cross = GOALS.Citrinitas.find((g) => g.text === 'Cross the Abyss')!;
+    const reach = GOALS.Citrinitas.find((g) => g.text === 'Reach the Abyss')!;
+    expect(cross.done({ ...citrinitas(4), abyssCrossed: true })).toBe(true);
+    expect(reach.done({ ...citrinitas(4), abyssCrossed: true })).toBe(true);
   });
 });
