@@ -16,7 +16,7 @@ import {
   type Planet,
   type Variety,
 } from './engine';
-import { CATALOGUE } from './catalogue';
+import { CATALOGUE, TUNING } from './catalogue';
 import { startFlow } from './flow.test-helper';
 
 /** A Citrinitas game (♄ unsealed, one swarm) with `hours` of credited ♄ time. */
@@ -107,9 +107,10 @@ describe('Shabbathai (♄): crystals', () => {
     expect(session(idle).hive.crystals).toEqual([]);
   });
 
-  it('its crystal multiplies the route along the ring ×1.5 from then on', () => {
+  it('its crystal multiplies the route along the ring by the crystal factor from then on (Zain active here: Sol beside it)', () => {
     const before = turned();
     const after = { ...before, hive: { ...before.hive, crystals: session(before).hive.crystals } };
-    expect(honey(after) / honey(before)).toBeCloseTo(1.5, 9);
+    const zain = hiveRates(before).paths.find((p) => p.path === 'Zain')?.strength ?? 0;
+    expect(honey(after) / honey(before)).toBeCloseTo(TUNING.crystal + TUNING.paths.Zain * zain, 9);
   });
 });
