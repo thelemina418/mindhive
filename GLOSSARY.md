@@ -174,8 +174,12 @@ The prestige currency, carried from hive to hive across swarms.
 _Avoid_: Prestige points, arete, essence
 
 **Queen row**:
-The row of permanent upgrades bought with royal jelly, shown in tending from the first swarm on: starting honey, a honey multiplier, permanent Conduit allowance and a starting kit.
+The row of permanent upgrades bought with royal jelly, shown in tending from the first swarm on: starting honey, a honey multiplier, a conquest multiplier, permanent Conduit allowance and a starting kit.
 _Avoid_: Prestige shop, upgrade tree, perks
+
+**Conquest multiplier**:
+The Queen row item that makes qi diverted into the target count more times against its resistance. It adds no honey: the route loses only the qi itself.
+_Avoid_: Damage boost, attack, power
 
 **Starting kit**:
 Ring-1 cells a new hive opens with already conquered, bought on the Queen row. They count toward no conquest and no royal jelly.
