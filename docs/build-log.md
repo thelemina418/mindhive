@@ -1599,3 +1599,14 @@ On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end 
 **Notes for the next ticket**
 - #19: `laidOut` in `generate.ts` places ♄'s cell only when its ring is radius + 1, so a Citrinitas hive (radius 4) lays out no ♄ cell yet. Place it in ring 4 as an ordinary qliphah there.
 - Teth counts a target "in the outer ring" by `ring === maxRadius`, so the ♄ sanctum, beyond the radius, takes no Teth.
+
+### #19 Radius 4 hives
+
+**Built**: a hive founded once ♄ is unsealed reaches ring 4. `laidOut` lays every sanctum whose ring is within the radius, so ♄'s ring-4 edge cell is laid in a Citrinitas hive like the others, after them, from the seed: an ordinary qliphah at ring 4's resistance, still named in `hive.sanctums`, so it counts toward `jellyGain` as a sanctum. Locks use all four elements from ring 2 outward. An Albedo hive draws as before (♄ is last in the sanctum order, so the others' draws are unchanged). Tests: `generate.citrinitas.test.ts`, `goal.citrinitas.test.ts` (the Goal list #18 began, now pinned).
+
+**Improvised** (provisional; #31 derives them):
+- Ring 4 at 100 000 (×2.5 ring 3); the Citrinitas table keeps Albedo's rings and sanctum multiples and the shared swarmFactor 1.05.
+- An unsealed planet's sanctum cell may be locked (only sealed sanctums never are), as in Albedo.
+
+**Notes for the next ticket**
+- In a Citrinitas hive `maxRadius` is 4, so Teth's outer ring is ring 4, and `nextAutoTarget` scans to ring 5 (where the Supernals cell will be).
