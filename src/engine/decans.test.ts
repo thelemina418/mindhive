@@ -116,7 +116,7 @@ describe('buying decans', () => {
     expect(decanEffect({}, 'Leo I')).toBe(0);
     expect(decanEffect({ 'Leo I': 1 }, 'Leo I')).toBeCloseTo(0.2);
     expect(decanEffect({ 'Leo I': 3 }, 'Leo I')).toBeCloseTo(0.6);
-    expect(decanEffect({ 'Leo III': 2 }, 'Leo III')).toBeCloseTo(1.2);
+    expect(decanEffect({ 'Virgo II': 2 }, 'Virgo II')).toBeCloseTo(1.2);
   });
 });
 

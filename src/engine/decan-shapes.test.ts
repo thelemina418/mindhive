@@ -1,25 +1,7 @@
 /** The decans' shapes on the hive (spec 07): met versus not met, in `hiveRates`. */
 import { describe, expect, it } from 'vitest';
-import { type CellState, cellsWithin, hiveRates, initialState, keyOf, shapeMet, type Content, type DecanLevels, type GameState, type Hex, type Hive } from './engine';
-
-const SOL: Content = { kind: 'glyph', planet: 'Sun', variety: 'Sol' };
-const HERMES: Content = { kind: 'glyph', planet: 'Mercury', variety: 'Hermes' };
-const LUNA: Content = { kind: 'glyph', planet: 'Moon', variety: 'Luna' };
-
-/** A radius-4 hive, every cell open, so nothing drains, holding `glyphs`, set into the contents directly. */
-function hiveOf(glyphs: readonly [Hex, Content][]): Hive {
-  const { hive } = initialState();
-  const cells = Object.fromEntries(cellsWithin(4).map((c): [string, CellState] => [keyOf(c), keyOf(c) === '0,0' ? { kind: 'heart' } : { kind: 'open' }]));
-  return { ...hive, maxRadius: 4, cells, contents: Object.fromEntries(glyphs.map(([c, g]) => [keyOf(c), g])) };
-}
-
-/** Honey/s with `decans` over honey/s with none, on the same hive. */
-const factor = (hive: Hive, decans: DecanLevels): number => {
-  const state = { ...initialState(), hive } as GameState;
-  return hiveRates({ ...state, decans }).honey.toNumber() / hiveRates({ ...state, decans: {} }).honey.toNumber();
-};
-
-const at = (q: number, r: number): Hex => ({ q, r });
+import { hiveRates, initialState, shapeMet, type Content, type Hex } from './engine';
+import { at, factor, HERMES, hiveOf, LUNA, RING, SOL } from './decan-shapes.test-helper';
 
 describe('a line of three (♉ I, ☿)', () => {
   // Sol on (4,0) runs to the Heart through Hermes on (3,0), (2,0) and (1,0).
@@ -52,8 +34,6 @@ describe('a triangle of three (♋ II, ☿)', () => {
 });
 
 describe('a ring of six (♋ III, ☽)', () => {
-  const RING = [at(3, 0), at(3, -1), at(2, -1), at(1, 0), at(1, 1), at(2, 1)];
-
   it('is met by six ☽ around one cell, and multiplies a route through it by 1 + 0.6 × level', () => {
     const ring = hiveOf([[at(4, 0), SOL], ...RING.map((c) => [c, LUNA] as [Hex, Content])]);
     expect(shapeMet(ring, 'Cancer III')).toBe(true);

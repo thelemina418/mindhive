@@ -36,17 +36,24 @@ const CHALDEAN: readonly Planet[] = ['Saturn', 'Jupiter', 'Mars', 'Sun', 'Venus'
 const NUMERALS = ['I', 'II', 'III'] as const;
 
 /**
- * Each decan's shape. ♈ to ♋ are chosen (#24): a ring for the three planets
- * with the largest allowance, a line for ♂, ♃ and ♄, whose glyphs are few.
- * ♌ to ♓ take I a line, II a triangle, III a ring until #25 chooses theirs.
+ * Each decan's shape: a ring only for ☉, ☽ and ♀, whose allowance runs
+ * largest; lines and triangles for ♂, ♃, ♄ and ☿, whose glyphs are fewer
+ * (♈–♋ chosen in #24, ♌–♓ in #25; mechanics-citrinitas.md).
  */
-const SHAPES: Readonly<Partial<Record<Sign, readonly Shape[]>>> = {
+const SHAPES: Readonly<Record<Sign, readonly Shape[]>> = {
   Aries: ['line', 'triangle', 'ring'],
   Taurus: ['line', 'triangle', 'line'],
   Gemini: ['line', 'triangle', 'ring'],
   Cancer: ['line', 'triangle', 'ring'],
+  Leo: ['line', 'triangle', 'line'],
+  Virgo: ['triangle', 'ring', 'line'],
+  Libra: ['ring', 'triangle', 'line'],
+  Scorpio: ['triangle', 'ring', 'triangle'],
+  Sagittarius: ['triangle', 'triangle', 'line'],
+  Capricorn: ['triangle', 'line', 'ring'],
+  Aquarius: ['ring', 'triangle', 'ring'],
+  Pisces: ['triangle', 'line', 'triangle'],
 };
-const DEFAULT_SHAPES: readonly Shape[] = ['line', 'triangle', 'ring'];
 
 /** What each shape asks for, in an effect line. */
 const SHAPE_WORDS: Record<Shape, (symbol: string) => string> = {
@@ -66,7 +73,7 @@ export const DECANS: readonly DecanInfo[] = SIGNS.flatMap((s, i) =>
   NUMERALS.map((numeral, n): DecanInfo => {
     const decan: Decan = `${s.name} ${numeral}`;
     const ruler = CHALDEAN[(2 + 3 * i + n) % 7]!;
-    const shape = (SHAPES[s.name] ?? DEFAULT_SHAPES)[n]!;
+    const shape = SHAPES[s.name][n]!;
     return { decan, sign: s.name, numeral, ruler, shape, line: lineOf(decan, ruler, shape) };
   }),
 );
