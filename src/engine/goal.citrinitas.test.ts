@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { apply, generateHive, goal, GOALS, initialState, keyOf, neighbours, type GameState, type Hex, type Planet } from './engine';
 import { SATURN_JELLY, swarmsPaying } from './saturn.test-helper';
+import { FOUR, laid, THREE } from './spirit.test-helper';
 
 const ALL: Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
 const A: Hex = { q: 1, r: 0 };
@@ -39,5 +40,22 @@ describe('Citrinitas’s Goal line', () => {
     const swarm = GOALS.Citrinitas.find((g) => g.text === 'Swarm')!;
     expect(swarm.done(citrinitas(3))).toBe(false);
     expect(swarm.done(citrinitas(4))).toBe(true);
+  });
+
+  it('names `Make Spirit` after `Swarm`', () => {
+    expect(GOALS.Citrinitas.slice(2, 4).map((g) => g.text)).toEqual(['Swarm', 'Make Spirit']);
+  });
+
+  it('asks a new Citrinitas hive to make Spirit once its shell is conquered, until a meeting stands in its layout', () => {
+    expect(goal(shellOpened(laid(THREE, citrinitas(4))))).toBe('Make Spirit');
+    const made = GOALS.Citrinitas.find((g) => g.text === 'Make Spirit')!;
+    expect(made.done(laid(THREE, citrinitas(4)))).toBe(false);
+    expect(made.done(laid(FOUR, citrinitas(4)))).toBe(true);
+  });
+
+  it('judges `Make Spirit` per hive: a new hive with no meeting has not made it', () => {
+    const made = GOALS.Citrinitas.find((g) => g.text === 'Make Spirit')!;
+    const met = laid(FOUR, citrinitas(4));
+    expect(made.done({ ...met, hive: citrinitas(4).hive })).toBe(false);
   });
 });

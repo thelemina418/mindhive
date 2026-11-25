@@ -1611,6 +1611,21 @@ On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end 
 **Notes for the next ticket**
 - In a Citrinitas hive `maxRadius` is 4, so Teth's outer ring is ring 4, and `nextAutoTarget` scans to ring 5 (where the Supernals cell will be).
 
+### #21 Spirit and meetings
+
+**Built**: Spirit (🜀), the fifth element, and the meeting that makes it. The router finds every walk first, reads each cell's outgoing tints in one pass (`meetingsOf`, `src/engine/meeting.ts`), and turns all the qi leaving a meeting into Spirit, which no later glyph retints. Spirit honey takes no triplicity bonus (the signs' triplicities are the four) and takes the Queen multiplier. The router reports `spirit` at the Heart and `meeting`/`spirit` per cell. Spirit routes are drawn in `--spirit`; a meeting's Inspector route line says `makes 🜀 Spirit`; the Heart's shows the Spirit rate once any arrives. Disclosure `spirit` (a readout under honey), the Grimoire's Spirit entry and the Goal `Make Spirit` (per hive). Glossary: Meeting; Spirit and Tint amended. Tests: `spirit.test.ts` (fixtures in `spirit.test-helper.ts`), `goal.citrinitas.test.ts`, `src/ui/spirit.test.tsx`, `style.test.ts`.
+
+**Improvised**:
+- Spirit's hue `#b48be8`.
+- Conversion happens before the meeting's drain and diversion, so qi a meeting diverts is Spirit.
+- A cell's outgoing tints are the union over every walk through it, Nun's stretches included; raw qi adds none.
+- The Spirit readout copy `Spirit · <rate> qi/s at the Heart`, and the meeting suffix on the Inspector's route line rather than a line of its own (five lines at most).
+- No save change: Spirit is derived from the layout, and the Grimoire concept is a new value in the v16 appeared set.
+
+**Notes for the next ticket**
+- #22: `takes()` (routing.ts) already gives a Spirit-locked target all Spirit and `other` of the rest; the Supernals' "Lamed doesn't apply" needs `other` forced to 0 there. `CellFlow.spirit` and `diverted` let the Inspector show Spirit diverted.
+- #27: make Spirit at the Heart by setting the arriving qi's tint to Spirit in the walk (e.g. at the variety's cell, after the meeting step); `HiveRates.spirit`, `spiritForms`, the Grimoire and disclosure follow with no change.
+
 ### #23 Zodiac auto-buy
 
 **Built**: in an arc whose rules have `autoBuy` (Citrinitas), with the toggle on, the engine spends honey on signs whenever honey is credited: a visible session's end, a breather's end, a report answered Working. `buyCheapest` buys one level at a time, the cheapest open sign first (zodiac order on a tie), until none is affordable; never with a report owed, never decans or the Queen row. `setAutoBuy { on }` is a permanent setting (`GameState.autoBuy`), on by default and kept across swarms. Disclosure `autoBuy`; the zodiac row ends in `Auto-buy · on`. The pace runner's `buy-cheapest-affordable` move now calls `buyCheapest` (it and `cheapestOpenSigns` moved from `pace/moves.ts` into `engine/auto-buy.ts`). Save v16's migration adds `autoBuy: true`. Glossary: **Auto-buy**.

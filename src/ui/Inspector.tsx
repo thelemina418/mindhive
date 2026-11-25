@@ -89,14 +89,18 @@ function names(cells: readonly Hex[], state: GameState): string {
  */
 const divertRate = (d: Num): string => (lte(d, 0) ? '0' : lt(d, 1) ? (Math.floor(toNumber(d) * 100 + 1e-6) / 100).toFixed(2) : fmtRate(d));
 
-/** Where an occupied cell's qi comes from and how much passes through it; its drain is on the conquest line. */
+/**
+ * Where an occupied cell's qi comes from and how much passes through it, and
+ * at a meeting that it makes Spirit; its drain is on the conquest line.
+ */
 function routeLine(k: CellKey, state: GameState, rates: HiveRates): string {
   if (rates.routes.some((r) => r.cells === null && keyOf(r.source) === k)) return 'Stranded';
   const flow = rates.byCell[k];
   if (!flow) return 'No qi passes through';
   const others = flow.sources.filter((s) => keyOf(s) !== k);
   const from = others.length > 0 ? `On route from ${names(others, state)}` : 'On route to Heart';
-  return `${from} · ${fmtRate(flow.through)} qi/s through`;
+  const meeting = flow.meeting ? ` · makes ${ELEMENT_SYMBOL.Spirit} Spirit` : '';
+  return `${from} · ${fmtRate(flow.through)} qi/s through${meeting}`;
 }
 
 export interface InspectorProps {
@@ -188,7 +192,12 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
     case 'unmapped':
       return ['Unmapped · beyond this arc'];
     case 'heart':
-      return ['Heart', `Honey  ${fmt(state.honey)}  · ${fmtRate(rates.honey)}/s`];
+      return [
+        'Heart',
+        `Honey  ${fmt(state.honey)}  · ${fmtRate(rates.honey)}/s`,
+        // Spirit makes honey here too; its rate shows once any arrives.
+        ...(gt(rates.spirit, 0) ? [`${ELEMENT_SYMBOL.Spirit} Spirit · ${fmtRate(rates.spirit)} qi/s`] : []),
+      ];
     case 'sealed':
       return [
         ...(at.sanctum

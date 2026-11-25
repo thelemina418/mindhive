@@ -21,6 +21,7 @@ export type Disclosed =
   | SigilKind
   | 'qliphah'
   | 'honey'
+  | 'spirit'
   | 'jelly'
   | 'goal'
   | 'beginFlow'
@@ -61,6 +62,9 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     ...sigils,
     ...(qliphah ? (['qliphah'] as const) : []),
     'honey',
+    // The Spirit readout, from the first time Spirit forms (the Grimoire's Spirit
+    // concept); the appeared set only grows, so it never flickers.
+    ...(state.grimoire.appeared.includes('Spirit') ? (['spirit'] as const) : []),
     // The royal jelly readout, from the first swarm on.
     ...(state.swarms >= 1 ? (['jelly'] as const) : []),
     'goal',
