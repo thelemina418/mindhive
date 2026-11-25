@@ -1,6 +1,6 @@
 import { advanceTo, apply, FIRST_SEED, initialState, type GameState } from '../engine/engine';
 import { findGaps, type Gap } from './gaps';
-import { tendingRecord, type TendingRecord } from './tendings';
+import { swarmHours, tendingRecord, type TendingRecord } from './tendings';
 
 /** One flow session of the scripted player: 50 minutes, fully visible (all trusted). */
 export const FLOW_SECONDS = 50 * 60;
@@ -15,16 +15,21 @@ export interface Milestone {
   readonly id: string;
   readonly label: string;
   readonly target: string;
+  /** Recorded with the hive it fell in (`ReachedMilestone.hive`). */
+  readonly inHive?: boolean;
   readonly reached: (state: GameState) => boolean;
 }
 
 /**
  * A tending move the scripted player makes between sessions. It must change
  * the game only through `apply` (actions stamped with `at`, wall-clock ms).
+ * `previous` is the state the last tending ended with, so a move can read
+ * what the whole cycle since did; null at the opening tending, and left
+ * out by a caller with no run behind it.
  */
 export interface TendingMove {
   readonly id: string;
-  readonly tend: (state: GameState, at: number) => GameState;
+  readonly tend: (state: GameState, at: number, previous?: GameState | null) => GameState;
 }
 
 /** A scripted player: the tending moves it makes, in order, at every tending. */
@@ -46,6 +51,8 @@ export interface ReachedMilestone {
   readonly target: string;
   /** Credited hours at which it was first reached. */
   readonly hours: number;
+  /** The hive it fell in, the first hive being 1; only for a milestone marked `inHive`. */
+  readonly hive?: number;
 }
 
 export interface PaceReport {
@@ -83,13 +90,16 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED }: PaceOp
     for (const m of [...pending]) {
       if (!m.reached(state)) continue;
       pending.delete(m);
-      reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600 });
+      const hours = state.credited / 3600;
+      reached.push({ id: m.id, label: m.label, target: m.target, hours, ...(m.inHive ? { hive: state.swarms + 1 } : {}) });
     }
   };
   const tendings: TendingRecord[] = [];
+  let previous: GameState | null = null;
   const tend = () => {
     const before = state;
-    for (const move of player) state = move.tend(state, at);
+    for (const move of player) state = move.tend(state, at, previous);
+    previous = state;
     tendings.push(tendingRecord(before, state));
     at += TENDING_SECONDS * 1000;
     state = advanceTo(state, at);
@@ -113,7 +123,8 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED }: PaceOp
     // The scripted player takes the breather the session banked and lets it run out.
     state = apply(state, { type: 'takeBreather', at });
     if (state.breather) {
-      at += state.breather.length * 1000;
+      // Whole milliseconds: a fractional clock can leave the next flow session a rounding step short of its end.
+      at += Math.ceil(state.breather.length * 1000);
       state = advanceTo(state, at);
     }
     check();
@@ -129,7 +140,7 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED }: PaceOp
   return {
     reached,
     unreached: [...pending].map(({ id, label, target }) => ({ id, label, target })),
-    gaps: findGaps(reached, endHours),
+    gaps: findGaps(reached, endHours, swarmHours(tendings)),
     tendings,
     cycles,
     endHours,

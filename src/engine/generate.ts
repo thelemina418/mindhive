@@ -3,14 +3,14 @@
  * from a seed. Pure and deterministic: the only randomness is a small seeded
  * PRNG, so the same seed and swarm count always give the same hive.
  */
-import { TUNING, type Element } from './catalogue';
+import { arcOf, arcRules, lockElements } from './arc';
+import { TUNING, type Element, type ResistanceTable } from './catalogue';
 import {
   cellsWithin,
   HEART,
   HIVE_RADIUS,
   keyOf,
   neighbours,
-  NIGREDO_RADIUS,
   OPENING_ALLOWANCE,
   OPENING_DIRECTION,
   ring,
@@ -20,7 +20,7 @@ import {
   type Hive,
   type Planet,
 } from './hive';
-import { mul, pow, type Num } from './num';
+import { gte, mul, pow, ZERO, type Num } from './num';
 
 /** The seed of the first hive: old saves migrate to it, tests and the pace runner start from it. */
 export const FIRST_SEED = 1;
@@ -37,6 +37,13 @@ function prng(seed: number): () => number {
   };
 }
 
+/**
+ * The seed of the hive the `swarms`-th swarm founds, from the seed of the hive
+ * before it: the PRNG's first draw, seeded by both, as a 32-bit integer. A run
+ * is reproducible from its first seed.
+ */
+export const nextSeed = (seed: number, swarms: number): number => Math.floor(prng((seed ^ Math.imul(swarms, 0x9e3779b9)) >>> 0)() * 4294967296);
+
 const pick = <T>(rand: () => number, xs: readonly T[]): T => xs[Math.floor(rand() * xs.length)]!;
 
 /** The first `k` of a seeded shuffle of `xs`. */
@@ -50,49 +57,79 @@ function choose<T>(rand: () => number, xs: readonly T[], k: number): T[] {
 }
 
 /**
- * The sanctums that sit within Nigredo's radius, each in its fixed ring and
- * bordering a fixed number of cells of the ring inside it: ☿ on an edge cell
- * (two), so two glyphs can divert into it; ♀ on a corner (one).
+ * The sanctums, each in its fixed ring and bordering a fixed number of cells
+ * of the ring inside it: ☿ on an edge cell (two), so two glyphs can divert
+ * into it; ♀ on a corner (one); ♂ on a ring-3 edge cell (two); ♃ on a
+ * ring-3 corner (one); ♄ on a ring-4 edge cell (two). A hive places
+ * those whose ring is within its arc's radius, in this order, so a Nigredo
+ * hive draws exactly as it did before ring 3. ♄ is the exception (spec 06,
+ * the ♄ sanctum): beyond Albedo's radius, its one cell is mapped once every
+ * planet in `after` is unsealed and the swarms have paid `saturnJelly` royal
+ * jelly in all, and last, so the others keep their cells.
  */
-const SANCTUM_CELLS: readonly { planet: Planet; ring: number; inward: number }[] = [
+const SANCTUM_CELLS: readonly { planet: Planet; ring: number; inward: number; after?: readonly Planet[] }[] = [
   { planet: 'Mercury', ring: 2, inward: 2 },
   { planet: 'Venus', ring: 2, inward: 1 },
+  { planet: 'Mars', ring: 3, inward: 2 },
+  { planet: 'Jupiter', ring: 3, inward: 1 },
+  { planet: 'Saturn', ring: 4, inward: 2, after: ['Mars', 'Jupiter'] },
 ];
+
+/**
+ * Whether a hive of `radius` with `unsealed` planets lays out `s`'s sanctum.
+ * ♄'s also waits until the swarms have paid `saturnJelly` royal jelly in all.
+ */
+const laidOut = (s: (typeof SANCTUM_CELLS)[number], radius: number, unsealed: readonly Planet[], jellyPaid: Num): boolean =>
+  s.after ? s.ring === radius + 1 && gte(jellyPaid, TUNING.saturnJelly) && s.after.every((p) => unsealed.includes(p)) : s.ring <= radius;
 
 /** How many cells of the ring inside `c`'s it borders. */
 const inwardNeighbours = (c: Hex): number => neighbours(c).filter((n) => ring(n) === ring(c) - 1).length;
 
 /**
- * A qliphah's resistance on ring `r` after `swarms` swarms, from Nigredo's
+ * A qliphah's resistance on ring `r` after `swarms` swarms, from the arc's
  * table: its ring's ordinary value, times the sanctum's multiple if it holds
  * one, times swarmFactor per swarm.
  */
-const resistance = (r: number, sanctum: Planet | null, swarms: number): Num => {
-  const table = TUNING.resistance.Nigredo!;
+const resistance = (table: ResistanceTable, r: number, sanctum: Planet | null, swarms: number): Num => {
   const multiple = sanctum === null ? 1 : table.sanctums[sanctum]!;
   return mul(table.rings[r - 1]! * multiple, pow(TUNING.conquest.swarmFactor, swarms));
 };
 
-const sealedCell = (r: number, sanctum: Planet | null, lock: Element | null, swarms: number): CellState => ({
+const sealedCell = (table: ResistanceTable, r: number, sanctum: Planet | null, lock: Element | null, swarms: number): CellState => ({
   kind: 'sealed',
   sanctum,
-  resistance: resistance(r, sanctum, swarms),
+  resistance: resistance(table, r, sanctum, swarms),
   lock,
 });
 
 /**
- * The hive for `seed` after `swarmCount` swarms. The opening cells (the Heart,
+ * The ♄ sanctum's cell. Its resistance is spec 07's to set; until then it is
+ * the outermost ring's, never read, since the cell cannot be targeted.
+ */
+const saturnCell = (table: ResistanceTable, swarms: number): CellState =>
+  sealedCell({ rings: table.rings, sanctums: { ...table.sanctums, Saturn: 1 } }, table.rings.length, 'Saturn', null, swarms);
+
+/**
+ * The hive for `seed` after `swarmCount` swarms, in the arc that swarm count
+ * puts the game in (`arcOf`): its radius, resistance table and lock elements.
+ * The opening cells (the Heart,
  * A and B behind it) are open and every other cell within the arc's radius is
  * sealed; beyond it, unmapped. ☿ and ♀ sanctums sit in ring 2, ☿ on an edge
- * cell and ♀ on a corner, never on or beside an opening cell and never beside
- * each other; a planet in `unsealed` gets none, its cell an ordinary
- * qliphah. From `lockFromRing` outward, round(n × lockShare) of each ring's
- * n ordinary qliphoth are element-locked to an element the arc can make.
+ * cell and ♀ on a corner, and in Albedo ♂ on a ring-3 edge cell and ♃ on a
+ * ring-3 corner; once ♂ and ♃ are unsealed and the swarms have paid
+ * `saturnJelly` royal jelly in all (`jellyPaid`), ♄ on a ring-4 edge cell,
+ * the one mapped cell beyond the radius (reachable, not targetable). Never on or
+ * beside an opening cell and never beside each other; a planet in `unsealed` gets none, its cell an ordinary
+ * qliphah (`sanctums` still records every planet's cell). From `lockFromRing` outward, round(n × lockShare) of each ring's
+ * n ordinary qliphoth are element-locked to an element the arc can make,
+ * Fire among them once ♂ is in `unsealed` (`lockElements`).
  * Allowance is the opening ☉ 1 and ☽ 1.
  */
-export function generateHive(seed: number, swarmCount: number, unsealed: readonly Planet[] = []): Hive {
+export function generateHive(seed: number, swarmCount: number, unsealed: readonly Planet[] = [], jellyPaid: Num = ZERO): Hive {
   const rand = prng(seed);
-  const radius = NIGREDO_RADIUS;
+  const arc = arcOf({ swarms: swarmCount });
+  const { radius, resistance: table } = arcRules(arc);
+  const elements = lockElements(arc, unsealed);
   const d = OPENING_DIRECTION;
   const opening = [HEART, d, { q: 2 * d.q, r: 2 * d.r }];
   const openKeys = new Set(opening.map(keyOf));
@@ -101,18 +138,19 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
 
   // Every sanctum is placed, so a planet's cell does not move when another is unsealed.
   const sanctums = new Map<CellKey, Planet>();
+  const sites: Partial<Record<Planet, CellKey>> = {};
   const placed: Hex[] = [];
-  for (const { planet, ring: r, inward } of SANCTUM_CELLS) {
+  for (const { planet, ring: r, inward } of SANCTUM_CELLS.filter((s) => laidOut(s, radius, unsealed, jellyPaid))) {
     const free = cellsWithin(r).filter(
       (c) => ring(c) === r && inwardNeighbours(c) === inward && !near(c, opening) && !near(c, placed),
     );
     const cell = pick(rand, free);
     placed.push(cell);
+    sites[planet] = keyOf(cell);
     if (!unsealed.includes(planet)) sanctums.set(keyOf(cell), planet);
   }
 
   const locks = new Map<CellKey, Element>();
-  const elements = TUNING.lockElements.Nigredo!;
   for (let r = TUNING.conquest.lockFromRing; r <= radius; r++) {
     const ordinary = cellsWithin(r).filter((c) => ring(c) === r && !openKeys.has(keyOf(c)) && !sanctums.has(keyOf(c)));
     const k = Math.round(ordinary.length * TUNING.conquest.lockShare);
@@ -129,8 +167,10 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
         : openKeys.has(k)
           ? { kind: 'open' }
           : n <= radius
-            ? sealedCell(n, sanctums.get(k) ?? null, locks.get(k) ?? null, swarmCount)
-            : { kind: 'unmapped' };
+            ? sealedCell(table, n, sanctums.get(k) ?? null, locks.get(k) ?? null, swarmCount)
+            : sanctums.get(k) === 'Saturn'
+              ? saturnCell(table, swarmCount)
+              : { kind: 'unmapped' };
   }
-  return { cells, contents: {}, maxRadius: radius, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} }, target: null, conquered: [] };
+  return { cells, contents: {}, maxRadius: radius, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} }, target: null, conquered: [], sanctums: sites };
 }

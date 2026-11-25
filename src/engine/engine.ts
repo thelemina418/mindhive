@@ -11,7 +11,9 @@ import { createHabit, reattune, setIntention } from './habits';
 import { answerHonesty, away, beginFlow, credit, endFlow, join, pauseFlow, remainingSeconds } from './flow';
 import { breathe, breatherHoney, endBreather, takeBreather } from './breather';
 import { buySign, signAffordable, SIGNS } from './zodiac';
-import { session, sessionPlanet, type Action, type GameState, type Mode } from './state';
+import { swarm } from './swarm';
+import { buyQueen } from './queen';
+import { earn, session, sessionPlanet, type Action, type GameState, type Mode } from './state';
 
 export * from './hive';
 export { FIRST_SEED, generateHive } from './generate';
@@ -20,13 +22,16 @@ export * from './routing';
 export * from './state';
 export type { ActivePath } from './paths';
 export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAllowance } from './placement';
-export { bordersTarget, canTarget, targetUnlocked } from './target';
-export { goal, NIGREDO_GOALS } from './goal';
+export { reachesTarget, canTarget, targetUnlocked } from './target';
+export { arcOf, arcRules, isMapped, type ArcRules } from './arc';
+export { goal, GOAL_SANCTUMS, GOALS, sanctumReached } from './goal';
+export { isQueenItem, QUEEN_ITEMS, queenCost, queenEffect, queenMaxBuy, type QueenItemInfo } from './queen';
+export { canSwarm, jellyGain, SWARM, type SwarmItem } from './swarm';
 export { disclosure, type Disclosed } from './disclosure';
-export { absorbedShare } from './conquest';
+export { absorbedShare, divertedInto, nextAutoTarget } from './conquest';
 export { almanac, type Almanac, type AlmanacHabit, type AlmanacRow, type LocalDay } from './almanac';
 export { CONCEPTS, grimoireEntries, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry } from './grimoire';
-export { allowedPlanets, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
+export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
 export { bankedFor, isFlowLength, remainingSeconds } from './flow';
 export { breatherLength } from './breather';
@@ -54,6 +59,8 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     seed,
     swarms: 0,
     honey: ZERO,
+    hiveHoney: ZERO,
+    royalJelly: ZERO,
     tide: ZERO,
     hive: generateHive(seed, 0),
     absorbed: {},
@@ -74,6 +81,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     intentions: {},
     grimoire: openingGrimoire(),
     zodiac: {},
+    queen: {},
   });
 }
 
@@ -132,6 +140,10 @@ function applyAction(state: GameState, action: Action): GameState {
     // One level, or with `max` as many as honey covers.
     case 'buySign':
       return buySign(state, action.sign, action.max);
+    case 'buyQueen':
+      return buyQueen(state, action.item, action.max);
+    case 'swarm':
+      return swarm(state, action.at);
   }
 }
 
@@ -197,7 +209,7 @@ function produce(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'breather') {
     if (state.session.mode === 'breather' && state.breather) return breathe(state, state.breather, seconds);
     // Outside a running breather (pace runs, previews): the hive at ×2, nothing released.
-    return { ...state, honey: add(state.honey, breatherHoney(state, seconds)) };
+    return earn(state, breatherHoney(state, seconds));
   }
   const rates = hiveRates(state, mode);
   const made = mul(rates.honey, seconds);
@@ -208,7 +220,7 @@ function produce(state: GameState, seconds: number, mode: Mode): GameState {
     const provisional = join(s.provisional, away(seconds, made, fixed, planet));
     return { ...state, session: { ...s, provisional } };
   }
-  const produced = { ...state, honey: add(state.honey, made), tide: add(state.tide, fixed) };
+  const produced = { ...earn(state, made), tide: add(state.tide, fixed) };
   return credit({ ...produced, session: { ...s, trusted: s.trusted + seconds, made: add(s.made, made) } }, seconds, planet ? { [planet]: seconds } : {});
 }
 

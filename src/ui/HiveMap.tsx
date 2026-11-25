@@ -3,15 +3,16 @@ import { ELEMENT_SYMBOL } from './format';
 import {
   cellsWithin,
   HIVE_RADIUS,
+  isMapped,
   PATHS,
   keyOf,
   PLANET_SYMBOL,
-  ring,
   type ActivePath,
   type CellState,
   type Content,
   type Hex,
   type Hive,
+  type PathName,
   type Route,
 } from '../engine/engine';
 
@@ -85,7 +86,7 @@ interface CellProps {
 function Cell({ hive, targetShare, cell, picked, inspected, available, onClick, onDragStart, onDrop }: CellProps) {
   const k = keyOf(cell);
   const state = hive.cells[k]!;
-  const drawn: Drawn = ring(cell) > hive.maxRadius ? 'unmapped' : state.kind;
+  const drawn: Drawn = isMapped(hive, cell) ? state.kind : 'unmapped';
   const [x, y] = centre(cell);
   const content = drawn === 'open' ? hive.contents[k] : undefined;
   // The target is drawn selected, inset like a picked glyph, with its resistance bar.
@@ -152,13 +153,13 @@ function Bar({ x, y, share }: { x: number; y: number; share: number }) {
  * An active path: a faint line for each of its links between the linked
  * planets' glyphs, and its Hebrew letter at the midpoint of the first link.
  */
-function PathLine({ path }: { path: ActivePath }) {
+function PathLine({ path, onClick }: { path: ActivePath; onClick: () => void }) {
   const ends = path.links.map(([a, b]) => [centre(a), centre(b)] as const);
   const [first] = ends;
   if (first === undefined) return null;
   const [[ax, ay], [bx, by]] = first;
   return (
-    <g class="path" data-path={path.path} aria-label={path.path}>
+    <g class="path" data-path={path.path} aria-label={path.path} onClick={onClick}>
       {ends.map(([[x1, y1], [x2, y2]], i) => (
         <line key={i} x1={x1.toFixed(2)} y1={y1.toFixed(2)} x2={x2.toFixed(2)} y2={y2.toFixed(2)} />
       ))}
@@ -244,9 +245,11 @@ export interface HiveMapProps {
   routes: readonly Route[];
   /** The active paths, drawn as faint lines between their glyphs; empty in tending. */
   paths: readonly ActivePath[];
+  /** A path's letter was clicked. */
+  onPath: (path: PathName) => void;
 }
 
-export function HiveMap({ hive, targetShare = 0, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths }: HiveMapProps) {
+export function HiveMap({ hive, targetShare = 0, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, onPath }: HiveMapProps) {
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
   return (
@@ -266,7 +269,7 @@ export function HiveMap({ hive, targetShare = 0, picked, inspected, available, o
         />
       ))}
       {paths.map((p) => (
-        <PathLine key={p.path} path={p} />
+        <PathLine key={p.path} path={p} onClick={() => onPath(p.path)} />
       ))}
       <Dots routes={routes} />
     </svg>

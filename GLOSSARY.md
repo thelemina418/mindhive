@@ -26,6 +26,10 @@ _Avoid_: Class, color, faction
 One of the 22 connections between planets on the Tree of Life. A path becomes active when a connected chain on the hive links its two planets. Each path is named by its Hebrew letter and tarot trump.
 _Avoid_: Chord, synergy, combo, link
 
+**Path names**:
+Each path is named by its Hebrew letter, following the Golden Dawn attributions. Nigredo: Samekh ☉–☽ (Temperance), Ayin ☉–☿ (Devil), Nun ☉–♀ (Death), Resh ☿–☽ (Sun), Tzaddi ♀–☽ (Star), Peh ☿–♀ (Tower). Albedo: Teth ♃–♂ (Strength), Lamed ♂–☉ (Justice), Yod ♃–☉ (Hermit), Kaph ♃–♀ (Wheel of Fortune), Mem ♂–☿ (Hanged Man).
+_Avoid_: Numbering paths, naming them by their trump alone
+
 **Glyph**:
 A planetary piece placed in a cell. It has a planet, a principle and an element affinity, and is placed from that planet's allowance.
 _Avoid_: Module, unit, tower, piece
@@ -47,7 +51,7 @@ The share of the qi leaving a glyph that the qliphoth beside it take: 5% for eac
 _Avoid_: Leak, loss, damage, tax
 
 **Target**:
-The one qliphah, bordering the hive, that the player has chosen to conquer. Every glyph bordering it diverts qi into it during flow and breathers. It is chosen and cleared only in tending, and not while an honesty report is owed.
+The one qliphah, bordering the hive, that the hive is set to conquer. Every glyph bordering it diverts qi into it during flow and breathers. The player chooses or clears it only in tending, and not while an honesty report is owed. In Albedo the hive also chooses one itself when a conquest completes: the bordering qliphah with the least resistance left that some glyph would divert into. A target the player chooses stays until it is conquered.
 _Avoid_: Focus, aim, selection, enemy
 
 **Element-locked**:
@@ -72,6 +76,34 @@ _Avoid_: Wire, spacer, bridge
 
 **Variety names**:
 Each variety has a proper name (Sol, Luna, Hermes, Aphrodite…), which is always shown next to its planet glyph.
+
+**Second variety**:
+A planet's second kind of glyph, available in Albedo from that planet's level 3. It comes alongside the level's +1 allowance, never instead of it: a planet's allowance is shared by all its varieties, and the player chooses which to place.
+_Avoid_: Upgrade, evolution, replacement
+
+**Thoth**:
+☿'s second variety (Mercury, Air). It conducts in a straight line across one empty cell: a route may jump that cell, which counts as no distance for routing and path reach.
+_Avoid_: Bridge, teleport, Hermes II
+
+**Selene**:
+☽'s second variety (Salt, Water). During flow it fixes Tide from every route beside it, not only the one through it. During a breather, glyphs beside it are not drained.
+_Avoid_: Luna II, full moon, tide pool
+
+**Helios**:
+☉'s second variety (Sulphur, raw). A source like Sol whose qi shines in a straight line across any number of empty cells to the first glyph or sigil, or to the Heart: that line is one step, and the cells it crosses are not on the route.
+_Avoid_: Beam, laser, Sol II
+
+**Ishtar**:
+♀'s second variety (Mercury, Water). It diverts into the target from up to two cells away, so a glyph set back from the qliphoth, out of their drain, can still feed a conquest.
+_Avoid_: Magnet, ranged, Aphrodite II
+
+**Ares**:
+♂'s first variety (Sulphur, Fire). The qi it diverts into the target counts ×2 against the qliphah's resistance; the doubling acts only on conquest, so it never reaches honey.
+_Avoid_: Mars glyph, berserker, damage
+
+**Zeus**:
+♃'s first variety (Sulphur, Air). The qi on any route passing Zeus or a glyph beside him is multiplied ×1.5, once per route however many such glyphs or Zeuses it passes. A geometry factor: it depends on the layout, never on a level.
+_Avoid_: Jupiter glyph, aura, buff
 
 ### Resources
 
@@ -141,6 +173,18 @@ _Avoid_: Prestige, rebirth, ascension, era (in player-facing copy)
 The prestige currency, carried from hive to hive across swarms.
 _Avoid_: Prestige points, arete, essence
 
+**Queen row**:
+The row of permanent upgrades bought with royal jelly, shown in tending from the first swarm on: starting honey, a honey multiplier, a conquest multiplier, permanent Conduit allowance and a starting kit.
+_Avoid_: Prestige shop, upgrade tree, perks
+
+**Conquest multiplier**:
+The Queen row item that makes qi diverted into the target count more times against its resistance. It adds no honey: the route loses only the qi itself.
+_Avoid_: Damage boost, attack, power
+
+**Starting kit**:
+Ring-1 cells a new hive opens with already conquered, bought on the Queen row. They count toward no conquest and no royal jelly.
+_Avoid_: Head start, bonus
+
 **Abyss**:
 The great divide between the seven planets and the Supernals, and the hardest wall in the game.
 _Avoid_: Wall, barrier
@@ -154,7 +198,7 @@ The endless post-game after the Stone is completed.
 _Avoid_: Endgame, infinity mode, NG+
 
 **Arc**:
-One of the four macro stages of the whole game, named for the stages of the Magnum Opus: Nigredo, Albedo, Citrinitas, Rubedo. Each arc adds new gameplay and automates the old.
+One of the four macro stages of the whole game, named for the stages of the Magnum Opus: Nigredo, Albedo, Citrinitas, Rubedo. Each arc adds new gameplay and automates the old. The arc is derived from the state (Nigredo until the first swarm, Albedo after), never stored (ADR 0006).
 _Avoid_: Act, chapter, layer, era
 
 **Zodiac**:
@@ -174,7 +218,7 @@ The three signs of one element (Fire ♈♌♐, Earth ♉♍♑, Air ♊♎♒, 
 _Avoid_: Group, set, family
 
 **Variety**:
-A distinct kind of glyph within a planet, unlocked at milestone planet levels.
+A distinct kind of glyph within a planet, unlocked at milestone planet levels. The planet's allowance is shared by its varieties.
 _Avoid_: Subtype, upgrade, variant, model
 
 **Attunement**:

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYERS } from './registry';
 import { runPace, type TendingMove } from './run';
-import { apply, hexOf, initialState, keyOf, neighbours, type GameState, type Hex, type Planet } from '../engine/engine';
+import { apply, canSwarm, generateHive, hexOf, initialState, keyOf, neighbours, ring, type GameState, type Hex, type Planet } from '../engine/engine';
 import { D } from '../engine/num';
 
 const move = (id: string) => PLAYERS.plain.find((s) => s.id === id)!;
@@ -23,6 +23,15 @@ const SE = { q: 0, r: 1 };
 describe('the plain player’s placement', () => {
   it('lays out the empty opening hive as the tutorial shows: Sol on B, Luna on A', () => {
     expect(place.tend(initialState(), 0).hive.contents).toEqual({
+      '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' },
+      '1,0': { kind: 'glyph', planet: 'Moon', variety: 'Luna' },
+    });
+  });
+
+  it('lays out an empty hive with more allowance than cells the same way, as a swarm founds one', () => {
+    // A hive after a swarm: planet levels are kept, so ☉ 3 and ☽ 2 glyphs for A and B.
+    const refounded = hiveWith([], { Sun: 3, Moon: 2 });
+    expect(place.tend(refounded, 0).hive.contents).toEqual({
       '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' },
       '1,0': { kind: 'glyph', planet: 'Moon', variety: 'Luna' },
     });
@@ -144,6 +153,59 @@ describe('the plain player’s targeting', () => {
     const idle = apply(laidOut, { type: 'target', cell: { q: -1, r: 0 }, at: 0 });
     expect(idle.hive.target).toEqual({ q: -1, r: 0 });
     expect(target.tend(idle, 0).hive.target).toEqual(SE);
+  });
+
+  describe('in Albedo, a hive that can swarm', () => {
+    /**
+     * A hive with ☿ and ♀ unsealed; a ring-2 cell beside ♂ and a ring-1 cell
+     * inside it opened, Sol on the ring-2 one and Luna carrying its qi to the
+     * Heart; the ♂ sanctum's resistance set to `resistance`.
+     */
+    const besideMars = (resistance: number) => {
+      const s0 = initialState();
+      const unsealed: Planet[] = ['Mercury', 'Venus'];
+      const hive = generateHive(s0.seed, 1, unsealed);
+      const mars = hexOf(hive.sanctums.Mars!);
+      const two = neighbours(mars).find((n) => ring(n) === 2)!;
+      const one = neighbours(two).find((n) => ring(n) === 1)!;
+      const cells = {
+        ...hive.cells,
+        [keyOf(two)]: { kind: 'open' as const },
+        [keyOf(one)]: { kind: 'open' as const },
+        [keyOf(mars)]: { kind: 'sealed' as const, sanctum: 'Mars' as const, lock: null, resistance: D(resistance) },
+      };
+      const state = [
+        { type: 'place' as const, variety: 'Sol' as const, cell: two, at: 0 },
+        { type: 'place' as const, variety: 'Luna' as const, cell: one, at: 0 },
+      ].reduce(apply, { ...s0, swarms: 1, unsealed, hive: { ...hive, cells } });
+      return { state, mars };
+    };
+
+    it('targets the ♂ sanctum the Goal names when the coming flow session would finish it', () => {
+      const { state, mars } = besideMars(1);
+      expect(canSwarm(state)).toBe(true);
+      expect(target.tend(state, 0).hive.target).toEqual(mars);
+    });
+
+    it('passes over a ♂ sanctum the coming flow session would not finish, for a qliphah nearer the Heart', () => {
+      const { state, mars } = besideMars(1e12);
+      const targeted = target.tend(state, 0).hive.target!;
+      expect(targeted).not.toEqual(mars);
+      expect(ring(targeted)).toBe(1);
+    });
+
+    it('does not keep such a sanctum as its target, as the hive picks it after a conquest, while a nearer qliphah is left', () => {
+      const { state, mars } = besideMars(1e12);
+      const picked = apply(state, { type: 'target', cell: mars, at: 0 });
+      expect(picked.hive.target).toEqual(mars);
+      expect(ring(target.tend(picked, 0).hive.target!)).toBe(1);
+    });
+
+    it('keeps a sanctum target the coming flow session would finish', () => {
+      const { state, mars } = besideMars(1);
+      const picked = apply(state, { type: 'target', cell: mars, at: 0 });
+      expect(target.tend(picked, 0)).toBe(picked);
+    });
   });
 
   it('targets nothing when nothing diverts into any qliphah', () => {

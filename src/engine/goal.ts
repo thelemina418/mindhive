@@ -3,12 +3,16 @@
  * priority list. Re-evaluated from the state alone, so undoing a condition
  * brings an earlier Goal back.
  */
-import { hexOf, keyOf, ring, type Hive, type Planet } from './hive';
-import { isTargetable } from './target';
+import { arcOf } from './arc';
+import { TUNING, type BuiltArc } from './catalogue';
+import { hexOf, keyOf, OPENING_DIRECTION, ring, type Hive, type Planet } from './hive';
+import { bordersHive } from './target';
 import { hiveRates } from './routing';
+import { gte } from './num';
+import { jellyPaid, type HistoryEntry } from './state';
 
-/** What a Goal is judged from: the layout and the unsealed planets. */
-type Judged = { readonly hive: Hive; readonly unsealed: readonly Planet[] };
+/** What a Goal is judged from: the layout, the unsealed planets, the swarm count (which gives the arc) and the history (the jelly the swarms paid). */
+type Judged = { readonly hive: Hive; readonly unsealed: readonly Planet[]; readonly swarms: number; readonly history: readonly HistoryEntry[] };
 
 export interface GoalItem {
   /** The Goal line's copy, naming a thing the player can see. */
@@ -23,8 +27,13 @@ const solReachesHeart = (state: Judged): boolean =>
     return r.cells !== null && content?.kind === 'glyph' && content.variety === 'Sol';
   });
 
-/** Whether a ring-1 cell, a shell beside the Heart, has been conquered. */
-const shellConquered = (state: Judged): boolean => state.hive.conquered.some((k) => ring(hexOf(k)) === 1);
+/**
+ * Whether a ring-1 cell, a shell beside the Heart, has been conquered, or
+ * opened by the Queen row's starting kit: any open ring-1 cell but the
+ * opening one.
+ */
+const shellConquered = (state: Judged): boolean =>
+  Object.entries(state.hive.cells).some(([k, c]) => c.kind === 'open' && ring(hexOf(k)) === 1 && k !== keyOf(OPENING_DIRECTION));
 
 /** Whether `planet` is unsealed: its sanctum conquered. */
 const unsealed =
@@ -34,32 +43,72 @@ const unsealed =
 
 /**
  * Whether `planet`'s sanctum is reached: its cell borders an open cell or the
- * Heart, so it can be targeted. Done for good once the planet is unsealed.
+ * Heart, so it can be targeted (all but ♄'s, which spec 06 maps beyond the
+ * radius to be reached and not targeted). Done for good once the planet is
+ * unsealed.
  */
-const sanctumReached =
+export function sanctumReached(state: Pick<Judged, 'hive' | 'unsealed'>, planet: Planet): boolean {
+  return (
+    state.unsealed.includes(planet) ||
+    Object.entries(state.hive.cells).some(([k, c]) => c.kind === 'sealed' && c.sanctum === planet && bordersHive(state.hive, hexOf(k)))
+  );
+}
+
+const reached =
   (planet: Planet) =>
   (state: Judged): boolean =>
-    unsealed(planet)(state) ||
-    Object.entries(state.hive.cells).some(([k, c]) => c.kind === 'sealed' && c.sanctum === planet && isTargetable(state.hive, hexOf(k)));
+    sanctumReached(state, planet);
 
-/** Not yet reachable: Swarm arrives with spec 06. */
-const later = (): boolean => false;
+/** Whether the swarms have paid the royal jelly a new hive needs to map the ♄ sanctum (`saturnJelly`). */
+const saturnJellyPaid = (state: Judged): boolean => gte(jellyPaid(state), TUNING.saturnJelly);
 
-/**
- * Nigredo's priority list. `Swarm` cannot be completed until spec 06, but is
- * listed so the line never runs out.
- */
-export const NIGREDO_GOALS: readonly GoalItem[] = [
+/** Whether the hive has swarmed at least once. */
+const swarmed = (state: Judged): boolean => state.swarms >= 1;
+
+/** Nigredo's priority list. Its last item, `Swarm`, is done once the hive has swarmed. */
+const NIGREDO_GOALS: readonly GoalItem[] = [
   { text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
   { text: 'Conquer the shell beside the Heart', done: shellConquered },
-  { text: 'Reach the ☿ sanctum', done: sanctumReached('Mercury') },
+  { text: 'Reach the ☿ sanctum', done: reached('Mercury') },
   { text: 'Unseal ☿', done: unsealed('Mercury') },
-  { text: 'Reach the ♀ sanctum', done: sanctumReached('Venus') },
+  { text: 'Reach the ♀ sanctum', done: reached('Venus') },
   { text: 'Unseal ♀', done: unsealed('Venus') },
-  { text: 'Swarm', done: later },
+  { text: 'Swarm', done: swarmed },
 ];
 
-/** The one Goal to show now: the first not-done item, or the last when all are done. */
+/**
+ * Albedo's priority list (spec 06, Goal line). Unsealing is permanent, so ♂'s
+ * and ♃'s items stay done in every later hive. The ♄ sanctum is mapped only
+ * in a hive founded once the swarms have paid `saturnJelly` royal jelly in
+ * all, so that comes before reaching it. Its last item, `Swarm`, is always
+ * done in Albedo, so it shows once ♄'s sanctum is reached.
+ */
+const ALBEDO_GOALS: readonly GoalItem[] = [
+  { text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
+  { text: 'Conquer the shell beside the Heart', done: shellConquered },
+  { text: 'Reach the ♂ sanctum', done: reached('Mars') },
+  { text: 'Unseal ♂', done: unsealed('Mars') },
+  { text: 'Reach the ♃ sanctum', done: reached('Jupiter') },
+  { text: 'Unseal ♃', done: unsealed('Jupiter') },
+  { text: `Swarm until ${TUNING.saturnJelly} royal jelly has been paid in all`, done: saturnJellyPaid },
+  { text: 'Reach the ♄ sanctum', done: reached('Saturn') },
+  { text: 'Swarm', done: swarmed },
+];
+
+/**
+ * The sanctums in the order the Goal lines name them: Nigredo's ☿ and ♀,
+ * then Albedo's ♂, ♃ and ♄. The pace players aim at the first still sealed.
+ */
+export const GOAL_SANCTUMS: readonly Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
+
+/** Each arc's priority list. */
+export const GOALS: Readonly<Record<BuiltArc, readonly GoalItem[]>> = {
+  Nigredo: NIGREDO_GOALS,
+  Albedo: ALBEDO_GOALS,
+};
+
+/** The one Goal to show now: the first not-done item of the arc's list, or the last when all are done. */
 export function goal(state: Judged): string {
-  return (NIGREDO_GOALS.find((g) => !g.done(state)) ?? NIGREDO_GOALS[NIGREDO_GOALS.length - 1]!).text;
+  const list = GOALS[arcOf(state)];
+  return (list.find((g) => !g.done(state)) ?? list[list.length - 1]!).text;
 }

@@ -56,14 +56,14 @@ Unlock order, ascending the Tree: ☉ ☽ (start) → ☿ → ♀ → ♂ → �
 
 - Each locked planet waits in a visible sanctum. Conquering it unseals the planet permanently, and later swarms start with that sanctum open.
 - Planet level thresholds grow roughly quadratically, e.g. 0.5, 1.5, 3, 5, 8, 12, 17h on that planet.
-- Each level grants +1 allowance of that planet. Milestone levels (3, 7, 12…) grant a new variety instead.
+- Each level grants +1 allowance of that planet. Milestone levels (3, 7, 12…) also grant a new variety, alongside the allowance rather than instead of it: a planet's allowance is shared by its varieties, so no placed glyph loses its allowance.
 
 ## Swarm
 
 | | |
 |---|---|
-| Resets | Honey, placement, conquests (except sanctums), zodiac purchases |
-| Keeps | Planet levels, attunements, lifetime flow time, unsealed planets, royal jelly |
+| Resets | Honey, Tide, placement, conquests (except sanctums), zodiac purchases, sigil allowance not bought with jelly |
+| Keeps | Planet levels, attunements, lifetime flow time, unsealed planets, royal jelly, Queen row purchases |
 | Royal jelly | Bounded by geometric milestones reached (conquests and sanctums), not only by raw honey, so that swarm timing stays predictable |
 | New hive | A seeded, fresh qliphoth layout, with resistance scaled by swarm count |
 | Cadence | First swarm at about 8–10h; later swarms every 4–8h during Albedo, lengthening in later arcs |
@@ -72,6 +72,8 @@ Unlock order, ascending the Tree: ☉ ☽ (start) → ☿ → ♀ → ♂ → �
 
 - Each hive's layout is generated from a seed. Sanctums sit in fixed rings: ☿ and ♀ in ring 2, ♂ and ♃ in ring 3, ♄ in ring 4, Supernals in ring 5. Their positions within each ring vary per swarm.
 - Resistance is a table per arc, derived from the pace of a plain player when the arc is built, and scaled by swarm count (ADR 0005).
+- Albedo's table is derived (#75, `docs/build-log.md`) together with the Queen row's conquest multiplier and the royal jelly the ♄ sanctum waits for: ring 3 is low enough that a hive conquers all of it, and the ♂ and ♃ sanctums are the cells a hive must grow strong enough for (`mechanics-albedo.md`).
+- The ♄ sanctum is mapped once ♂ and ♃ are unsealed and the swarms have paid 500 royal jelly in all.
 - Some qliphoth accept only qi of one tint.
 
 ## Stone and post-game

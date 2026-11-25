@@ -1,17 +1,23 @@
 import { fmt, fmtRate, gt, lt, lte, toNumber, type Num } from '../engine/num';
 import { ELEMENT_SYMBOL, percent } from './format';
 import { signReadout } from './ZodiacRow';
+import { queenEffectLine, queenReadout } from './QueenRow';
 import {
   absorbedShare,
-  bordersTarget,
+  reachesTarget,
   canTarget,
   elementBonus,
   rulerMultiplier,
+  isPath,
+  isQueenItem,
   isSign,
+  PATHS,
+  QUEEN_ITEMS,
   signInfo,
   signOpen,
   targetUnlocked,
   CATALOGUE,
+  isMapped,
   keyOf,
   PLANET_SYMBOL,
   ring,
@@ -21,7 +27,9 @@ import {
   type GameState,
   type Hex,
   type HiveRates,
+  type PathName,
   type SigilKind,
+  type QueenItem,
   type Sign,
   type Variety,
 } from '../engine/engine';
@@ -30,9 +38,15 @@ import {
 /** Each variety's single effect sentence, its numbers taken from TUNING. */
 const EFFECT: Record<Variety, string> = {
   Sol: `Emits raw qi and multiplies passing qi ×${TUNING.sulphur}`,
+  Helios: 'Shines straight across empty cells to the next glyph or the Heart',
   Luna: `Fixes ${Math.round(TUNING.salt * 100)}% of passing qi into Tide`,
+  Selene: `Fixes ${Math.round(TUNING.salt * 100)}% of each route beside it into Tide; no drain beside it in a breather`,
   Hermes: 'Passes qi on without loss',
+  Thoth: 'Conducts across one empty cell in a straight line',
   Aphrodite: 'Pulls adjacent sources’ qi through its route',
+  Ishtar: `Diverts into a target up to ${TUNING.ishtarReach} cells away`,
+  Ares: `Qi it diverts counts ×${TUNING.ares} against resistance`,
+  Zeus: `Each route through or beside him: qi ×${TUNING.zeus}`,
 };
 
 /** Each sigil's single effect sentence. */
@@ -68,23 +82,36 @@ function routeLine(k: CellKey, state: GameState, rates: HiveRates): string {
 export interface InspectorProps {
   state: GameState;
   rates: HiveRates;
-  /** The cell or sign clicked last. */
-  inspected: Hex | Sign;
+  /** The cell, sign, Queen item or path clicked last. */
+  inspected: Inspected;
   /** Sends `target` and `clearTarget`. */
   dispatch: (action: Action) => void;
   /** Wall-clock ms, stamping the actions sent. */
   now: () => number;
 }
 
+/** What the Inspector shows: a cell of the hive, a sign of the zodiac row, an item of the Queen row or a path on the map. */
+export type Inspected = Hex | Sign | QueenItem | PathName;
+
+/** The cell `inspected` names, or null when it names a sign, Queen item or path. */
+export const inspectedCell = (inspected: Inspected): Hex | null =>
+  isSign(inspected) || isQueenItem(inspected) || isPath(inspected) ? null : inspected;
+
 /**
- * The fixed Inspector panel: the clicked cell's or sign's readout, one line
+ * The fixed Inspector panel: the clicked cell's, sign's or Queen item's readout, one line
  * each. A sanctum's name line is dim, as its planet's glyph is on the map.
  */
 export function Inspector({ state, rates, inspected, dispatch, now }: InspectorProps) {
-  const cell = isSign(inspected) ? null : inspected;
-  const lines = isSign(inspected) ? inspectSign(inspected, state) : inspect(inspected, state, rates);
+  const cell = inspectedCell(inspected);
+  const lines = isSign(inspected)
+    ? inspectSign(inspected, state)
+    : isQueenItem(inspected)
+      ? inspectQueen(inspected, state)
+      : isPath(inspected)
+        ? inspectPath(inspected, rates)
+        : inspect(inspected, state, rates);
   const cellState = cell && state.hive.cells[keyOf(cell)];
-  const sanctum = cellState?.kind === 'sealed' && cellState.sanctum !== null && ring(cell!) <= state.hive.maxRadius;
+  const sanctum = cellState?.kind === 'sealed' && cellState.sanctum !== null && isMapped(state.hive, cell!);
   return (
     <aside class="inspector" aria-label="Inspector">
       {lines.map((line, i) => (
@@ -133,7 +160,7 @@ function TargetControl({ state, cell, dispatch, now }: { state: GameState; cell:
 export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[] {
   const k = keyOf(cell);
   const { hive } = state;
-  const at = ring(cell) > hive.maxRadius ? undefined : hive.cells[k];
+  const at = isMapped(hive, cell) ? hive.cells[k] : undefined;
   switch (at?.kind) {
     case undefined:
     case 'unmapped':
@@ -141,6 +168,8 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
     case 'heart':
       return ['Heart', `Honey  ${fmt(state.honey)}  · ${fmtRate(rates.honey)}/s`];
     case 'sealed':
+      // ♄'s sanctum is mapped beyond the radius, reached but sealed until spec 07.
+      if (ring(cell) > hive.maxRadius && at.sanctum) return [`${PLANET_SYMBOL[at.sanctum]} sanctum · sealed`];
       return [
         ...(at.sanctum
           ? [`${PLANET_SYMBOL[at.sanctum]} Sanctum · ${at.sanctum}`, `Conquering it unseals ${at.sanctum}`]
@@ -183,7 +212,7 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
 function conquestLine(cell: Hex, state: GameState, rates: HiveRates): string | null {
   const flow = rates.byCell[keyOf(cell)];
   if (!flow) return null;
-  const beside = bordersTarget(state.hive, cell);
+  const beside = reachesTarget(state.hive, cell);
   if (flow.drain <= 0 && !beside) return null;
   const drain = flow.drain > 0 ? [`Drain ${Math.round(flow.drain * 100)}%`] : [];
   const diverting = beside ? [`Diverting ${divertRate(flow.diverted)} qi/s`] : [];
@@ -192,6 +221,21 @@ function conquestLine(cell: Hex, state: GameState, rates: HiveRates): string | n
 
 /** A multiplier to hundredths, floored so it is never shown above what it gives: ×1.95, ×1. */
 const multiplierReadout = (x: number): string => `×${Math.floor(x * 100 + 1e-9) / 100}`;
+
+/**
+ * The Inspector's readout for `path`: its letter, name, planets and trump;
+ * its one effect sentence, the base number written in; and its strength while
+ * active, by which that number is scaled. Pure: the path and the rates in, lines out.
+ */
+export function inspectPath(path: PathName, rates: HiveRates): string[] {
+  const { letter, planets, trump, effect } = PATHS[path];
+  const active = rates.paths.find((p) => p.path === path);
+  return [
+    `${letter} ${path} · ${PLANET_SYMBOL[planets[0]]}–${PLANET_SYMBOL[planets[1]]} · ${trump}`,
+    effect,
+    active ? `Active · ${multiplierReadout(active.strength)}` : 'Not active',
+  ];
+}
 
 /**
  * The Inspector's readout for `sign`: a sealed sign's one line, its name and
@@ -214,3 +258,9 @@ export function inspectSign(sign: Sign, state: GameState): string[] {
   }
   return [`${details.symbol} ${details.name} · ruled by ${ruler} · sealed`];
 }
+
+/** The Inspector's readout for a Queen row item: its readout as the row shows it (level and next cost), then its effect. */
+export const inspectQueen = (item: QueenItem, state: GameState): string[] => [
+  queenReadout(state, QUEEN_ITEMS.find((q) => q.item === item)!),
+  queenEffectLine(state, item),
+];

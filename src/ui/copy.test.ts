@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { NIGREDO_GOALS, SIGNS } from '../engine/engine';
+import { GOALS, PATHS, SIGNS, SWARM } from '../engine/engine';
 
 // philosophy.md, Words rule 4: banned in UI copy, along with exclamation marks.
 const BANNED = [
@@ -84,9 +84,9 @@ describe('UI copy', () => {
     expect(all).toEqual(expect.arrayContaining(['Drain']));
   });
 
-  it('includes the sanctum and planet Grimoire entries', () => {
+  it('includes the sanctum and planet Grimoire entries, Mars, Ares, Jupiter and Zeus among them', () => {
     const all = copyIn(readFileSync(join(UI, 'Grimoire.tsx'), 'utf8'));
-    expect(all).toEqual(expect.arrayContaining(['Sanctum', '☿ Mercury', '♀ Venus']));
+    expect(all).toEqual(expect.arrayContaining(['Sanctum', '☿ Mercury', '♀ Venus', '♂ Mars', '♂ Ares', '♃ Jupiter', '♃ Zeus']));
   });
 
   it('includes targeting and diversion', () => {
@@ -100,9 +100,27 @@ describe('UI copy', () => {
   });
 
   it('in the Goal lines has no banned word and no exclamation mark', () => {
-    const goals = NIGREDO_GOALS.map((g) => g.text);
+    const goals = Object.values(GOALS).flatMap((list) => list.map((g) => g.text));
     expect(goals).toContain('Place Sol where its qi reaches the Heart');
     expect(offending(goals)).toEqual([]);
+  });
+
+  it('includes the swarm: its button, confirmation and the royal jelly readout', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    expect(all).toEqual(expect.arrayContaining(['Swarm ·', 'jelly', 'Resets', 'Keeps', 'royal jelly', 'Royal jelly ·', 'Swarm', 'Cancel']));
+  });
+
+  it('in the swarm’s Resets and Keeps lists uses the progression map’s words, with no banned word', () => {
+    const map = readFileSync(join(UI, '../../docs/design/progression-map.md'), 'utf8').toLowerCase();
+    const labels = [...SWARM.resets, ...SWARM.keeps].map((i) => i.label);
+    // Each label's first words are the map's (Swarm: Resets, Keeps).
+    for (const label of labels) {
+      const head = label.toLowerCase().split(',')[0]!;
+      expect(map.includes(head), label).toBe(true);
+    }
+    // Only the sigil allowance not bought with jelly resets (06-albedo.md, story 8).
+    expect(labels).toContain('Sigil allowance not bought with jelly');
+    expect(offending(labels)).toEqual([]);
   });
 
   it('in the zodiac row’s sign names has no banned word and no exclamation mark', () => {
@@ -116,6 +134,17 @@ describe('UI copy', () => {
   it('includes the Zodiac row', () => {
     const all = copyIn(readFileSync(join(UI, 'ZodiacRow.tsx'), 'utf8'));
     expect(all).toEqual(expect.arrayContaining(['Zodiac', '·']));
+  });
+
+  it('includes a path in the Inspector', () => {
+    const all = copyIn(readFileSync(join(UI, 'Inspector.tsx'), 'utf8'));
+    expect(all).toEqual(expect.arrayContaining(['Active ·', 'Not active']));
+  });
+
+  it('in the paths’ names, trumps and effect sentences has no banned word and no exclamation mark', () => {
+    const copy = Object.entries(PATHS).flatMap(([name, p]) => [name, p.trump, p.effect]);
+    expect(copy).toEqual(expect.arrayContaining(['Teth', 'Wheel of Fortune', 'Locked qliphoth take other qi at 25%']));
+    expect(offending(copy)).toEqual([]);
   });
 
   it('includes a sign in the Inspector', () => {

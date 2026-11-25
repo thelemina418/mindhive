@@ -3,7 +3,6 @@
  * ring's resistance is derived from. It follows the Goal, places each glyph
  * by one rule, buys the cheapest sign and never searches layouts.
  */
-import type { Player } from './run';
 import {
   apply,
   canTarget,
@@ -14,19 +13,23 @@ import {
   neighbours,
   ring,
   shortestChain,
+  canSwarm,
+  divertedInto,
   type GameState,
   type Hex,
 } from '../engine/engine';
-import { gt } from '../engine/num';
+import { gt, gte, mul } from '../engine/num';
+import { FLOW_SECONDS, type Player } from './run';
 import {
   buyCheapestAffordable,
-  divertedInto,
   freeCells,
   goalSanctum,
   isSource,
   put,
   resistanceLeft,
   sameCell,
+  swarmOnStall,
+  buyQueenCheapest,
   targetGoalSanctumFirst,
   unplaced,
 } from './moves';
@@ -46,14 +49,17 @@ function chainSteps(state: GameState, cell: Hex): number | null {
  * `apply`, each on a free cell joined to the Heart: sources first, each on
  * the joined free cell with the longest chain, extending that route; then
  * the rest, each on the joined free cell nearest the Heart. `cellsWithin`
- * order breaks ties. A piece with no joined free cell stays unplaced. The
- * empty opening hive is laid out as the tutorial shows, non-sources first:
- * Luna on A, beside the Heart, then Sol on B behind it.
+ * order breaks ties. A piece with no joined free cell stays unplaced. An
+ * empty hive, the opening one or one a swarm founds, is laid out as the
+ * tutorial shows: one non-source first, Luna on A beside the Heart, then
+ * Sol on B behind it, and the rest as above.
  */
 function placeOnJoinedCells(state: GameState, at: number): GameState {
   let s = state;
-  const opening = Object.keys(s.hive.contents).length === 0;
-  const pieces = unplaced(s).sort((a, b) => (Number(isSource(a)) - Number(isSource(b))) * (opening ? 1 : -1));
+  const empty = Object.keys(s.hive.contents).length === 0;
+  const pieces = unplaced(s).sort((a, b) => Number(isSource(b)) - Number(isSource(a)));
+  const first = pieces.findIndex((p) => !isSource(p));
+  if (empty && first >= 0) pieces.unshift(...pieces.splice(first, 1));
   for (const piece of pieces) {
     const joined = freeCells(s)
       .map((cell) => ({ cell, steps: chainSteps(s, cell) }))
@@ -122,14 +128,21 @@ const asLaidOutOrSolBeside = (state: GameState, cell: Hex, at: number): GameStat
  * order, and it targets the first that something diverts into, as laid out
  * or after the Sol swap or move, passing over the rest, the Goal's sanctum
  * among them. With nothing diverting, nothing changes.
+ *
+ * In a hive that can swarm, a sanctum the coming flow session would not
+ * finish is neither put first nor kept (`stallsOn`, #75), whether the Goal
+ * names it or the hive targeted it itself after a conquest: a cycle spent on
+ * it conquers nothing, and the stall rule then swarms the hive with nearer
+ * qliphoth still sealed. It is targeted when its turn comes in the order,
+ * after the rings inside it.
  */
 function targetTowardGoalSanctum(state: GameState, at: number): GameState {
   const layoutFor = (s: GameState, cell: Hex) => asLaidOutOrSolBeside(s, cell, at);
-  const goal = targetGoalSanctumFirst(state, layoutFor);
-  if (goal) return goal;
-  const current = state.hive.target;
-  if (current && divertsInto(state, current)) return state;
   const sanctum = goalSanctum(state);
+  const goal = targetGoalSanctumFirst(state, layoutFor);
+  if (goal && sanctum && !stallsOn(goal, sanctum)) return goal;
+  const current = state.hive.target;
+  if (current && divertsInto(state, current) && !stallsOn(state, current)) return state;
   const toward = (c: Hex) => (sanctum ? distance(c, sanctum) : 0);
   // Array.sort is stable, so cells equal on every key keep cellsWithin order.
   const wanted = cellsWithin(HIVE_RADIUS)
@@ -142,8 +155,24 @@ function targetTowardGoalSanctum(state: GameState, at: number): GameState {
   return state;
 }
 
-/** The plain player's tending, in order: buy signs, place the allowance, then target. */
+/** Whether one flow session's diversion into `cell`, at the rate `state` is laid out for, covers the resistance it has left. */
+const fallsThisSession = (state: GameState, cell: Hex): boolean =>
+  gte(mul(divertedInto(state, cell), FLOW_SECONDS), resistanceLeft(state, cell));
+
+/**
+ * Whether targeting `cell` would stall the hive into a swarm (#75): a sanctum
+ * the coming flow session would not finish, in a hive that can swarm. An
+ * ordinary qliphah never counts, and no cell does in a hive that cannot swarm.
+ */
+function stallsOn(state: GameState, cell: Hex): boolean {
+  const at = state.hive.cells[keyOf(cell)];
+  return canSwarm(state) && at?.kind === 'sealed' && at.sanctum !== null && !fallsThisSession(state, cell);
+}
+
+/** The plain player’s tending, in order: swarm on a stall, buy Queen levels, buy signs, place the allowance, then target. */
 export const PLAIN: Player = [
+  { id: 'swarm-on-stall', tend: swarmOnStall },
+  { id: 'buy-queen-cheapest', tend: buyQueenCheapest },
   { id: 'buy-cheapest-affordable', tend: buyCheapestAffordable },
   { id: 'place-on-joined-cells', tend: placeOnJoinedCells },
   { id: 'target-toward-goal-sanctum', tend: targetTowardGoalSanctum },

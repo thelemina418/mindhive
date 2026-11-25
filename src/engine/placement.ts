@@ -3,8 +3,8 @@
  * given, unchanged, when the move is not allowed; the caller checks the mode.
  */
 import { keyOf, ring, type Hex, type Hive, type Planet, type SigilKind, type Variety } from './hive';
-import { CATALOGUE } from './catalogue';
-import { planetAllowance, type AllowanceJudged } from './levels';
+import { CATALOGUE, type VarietyInfo } from './catalogue';
+import { availableVarieties, planetAllowance, type AllowanceJudged } from './levels';
 
 /** How many glyphs of `planet` are on the hive now. */
 export const placedCount = (hive: Hive, planet: Planet): number =>
@@ -14,17 +14,26 @@ export const placedCount = (hive: Hive, planet: Planet): number =>
 export const remaining = (state: AllowanceJudged, planet: Planet): number =>
   planetAllowance(state, planet) - placedCount(state.hive, planet);
 
+/** The catalogue entry of the glyph on `cell`, or undefined when no glyph is there. */
+export function glyphAt(hive: Hive, cell: Hex): VarietyInfo | undefined {
+  const content = hive.contents[keyOf(cell)];
+  return content?.kind === 'glyph' ? CATALOGUE[content.variety] : undefined;
+}
+
 /** Whether `cell` is an open, empty cell within the arc's max radius: somewhere a glyph may go. */
 export function isFree(hive: Hive, cell: Hex): boolean {
   const k = keyOf(cell);
   return hive.cells[k]?.kind === 'open' && ring(cell) <= hive.maxRadius && !hive.contents[k];
 }
 
-/** Places `variety` on `cell`, if it is free and `state`'s allowance has room for another of its planet. */
+/**
+ * Places `variety` on `cell`, if it is free, the variety is available, and
+ * `state`'s allowance has room for another of its planet, which its varieties share.
+ */
 export function place(state: AllowanceJudged, variety: Variety, cell: Hex): Hive {
   const { hive } = state;
   const { planet } = CATALOGUE[variety];
-  if (!isFree(hive, cell) || remaining(state, planet) <= 0) return hive;
+  if (!isFree(hive, cell) || remaining(state, planet) <= 0 || !availableVarieties(state, planet).includes(variety)) return hive;
   return { ...hive, contents: { ...hive.contents, [keyOf(cell)]: { kind: 'glyph', planet, variety } } };
 }
 

@@ -58,7 +58,7 @@ describe('signCost', () => {
   });
 
   it('is null for a sign with no base cost yet', () => {
-    for (const sign of ['Aries', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'] as const) {
+    for (const sign of ['Capricorn', 'Aquarius'] as const) {
       expect(signCost(initialState(), sign), sign).toBeNull();
     }
   });
@@ -95,7 +95,7 @@ describe('buySign', () => {
       'outside tending': [startFlow(withHoney(1000), 0), 'Leo'],
       'with an honesty report owed': [withHoney(1000, { ...initialState(), honesty: { ...NONE_AWAY, awaySeconds: 60 } }), 'Leo'],
       'on a sealed sign': [withHoney(1e9), 'Gemini'],
-      'on an open sign with no cost': [withHoney(1e9, { ...initialState(), unsealed: ['Mars'] }), 'Aries'],
+      'on an open sign with no cost': [withHoney(1e9, { ...initialState(), unsealed: ['Saturn'] }), 'Capricorn'],
       'when unaffordable': [withHoney(49), 'Leo'],
     };
     for (const [name, [state, sign]] of Object.entries(cases)) {
@@ -193,7 +193,7 @@ describe('maxBuy', () => {
   it('is zero when the next level is unaffordable, the sign sealed, or without a cost', () => {
     expect(maxBuy(withHoney(49), 'Leo').count).toBe(0);
     expect(maxBuy(withHoney(1e9), 'Gemini').count).toBe(0);
-    expect(maxBuy(withHoney(1e9, { ...initialState(), unsealed: ['Mars'] }), 'Aries').count).toBe(0);
+    expect(maxBuy(withHoney(1e9, { ...initialState(), unsealed: ['Saturn'] }), 'Capricorn').count).toBe(0);
   });
 
   it('reaches the boundary at large honey, leaving less than the next cost', () => {
@@ -239,7 +239,7 @@ describe('buySign with max', () => {
       'outside tending': [startFlow(withHoney(1000), 0), 'Leo'],
       'with an honesty report owed': [withHoney(1000, { ...initialState(), honesty: { ...NONE_AWAY, awaySeconds: 60 } }), 'Leo'],
       'on a sealed sign': [withHoney(1e9), 'Gemini'],
-      'on an open sign with no cost': [withHoney(1e9, { ...initialState(), unsealed: ['Mars'] }), 'Aries'],
+      'on an open sign with no cost': [withHoney(1e9, { ...initialState(), unsealed: ['Saturn'] }), 'Capricorn'],
       'when unaffordable': [withHoney(49), 'Leo'],
     };
     for (const [name, [state, sign]] of Object.entries(cases)) {

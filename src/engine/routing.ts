@@ -1,15 +1,18 @@
 /**
- * The router: the hive's analytic rates, computed from the layout and the
- * sign levels (02-hive.md, Routing and rates; 05-zodiac.md). Pure, and cached
- * per hive and zodiac, so it is recomputed only when either changes, never per tick.
+ * The router: the hive's analytic rates, computed from the layout, the
+ * sign levels and the Queen row (02-hive.md, Routing and rates; 05-zodiac.md). Pure, and cached
+ * per hive, zodiac and Queen levels, so it is recomputed only when one changes, never per tick.
  */
 import { add, mul, sub, ZERO, type Num } from './num';
 import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, type Hex, type Hive, type Planet } from './hive';
 import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catalogue';
 import { activePaths, type ActivePath } from './paths';
-import { bordersTarget } from './target';
+import { glyphAt } from './placement';
+import { stepsOn } from './reach';
+import { reachesTarget } from './target';
 import { elementBonus, rulerMultiplier } from './zodiac';
-import type { SignLevels } from './state';
+import { queenConquest, queenMultiplier } from './queen';
+import type { QueenLevels, SignLevels } from './state';
 
 /** One source's route: the cells from the source to the Heart, both included, or null when stranded. */
 export interface Route {
@@ -48,9 +51,9 @@ export interface CellFlow {
   readonly through: Num;
   /** The sources whose qi passes through the cell, in route order, each once. */
   readonly sources: readonly Hex[];
-  /** The glyph's own contribution: the Tide/s it fixes (Luna in flow), else 0. */
+  /** The Tide/s fixed from the qi here in flow: by its own Luna or Selene, or a Selene beside it; else 0. */
   readonly fixed: Num;
-  /** The share of the qi leaving the cell that the qliphoth beside it drain; 0 for a Conduit or the Heart. */
+  /** The share of the qi leaving the cell that the qliphoth beside it drain; 0 for a Conduit or the Heart, and in a breather on or beside a Selene. */
   readonly drain: number;
   /** qi/s the glyph diverts into the target, after its drain; 0 unless it is a glyph bordering the target. */
   readonly diverted: Num;
@@ -58,33 +61,53 @@ export interface CellFlow {
 
 /**
  * A glyph's drain: `drainPerQliphah` for each sealed cell within the arc's
- * radius bordering it, capped at 1. Unmapped cells do not count.
+ * radius bordering it, capped at 1. Unmapped cells do not count. With Kaph, a
+ * qliphah in the outer ring (the arc's radius) drains `1 − outer` less.
  */
-function drainAt(hive: Hive, cell: Hex): number {
-  const sealed = neighbours(cell).filter(
-    (n) => ring(n) <= hive.maxRadius && hive.cells[keyOf(n)]?.kind === 'sealed',
-  ).length;
+function drainAt(hive: Hive, cell: Hex, outer: number): number {
+  let sealed = 0;
+  for (const n of neighbours(cell)) {
+    if (ring(n) > hive.maxRadius || hive.cells[keyOf(n)]?.kind !== 'sealed') continue;
+    sealed += ring(n) === hive.maxRadius ? outer : 1;
+  }
   return Math.min(1, TUNING.conquest.drainPerQliphah * sealed);
 }
 
+/** Whether `cell` holds a glyph that fixes Tide from the routes beside it (Selene). */
+const salts = (hive: Hive, cell: Hex): boolean => !!glyphAt(hive, cell)?.salts;
+
 /**
- * Whether the target takes qi of `tint` as it leaves a bordering glyph: an
- * element-locked target only its own element, an ordinary one any tint, raw included.
+ * The factor a walk takes at `cell` from the Zeuses around it: `amplifies` of
+ * a glyph on the cell or beside it, 1 when there is none. Two Zeuses beside
+ * one cell still give one factor; the walk takes it once (ADR 0004).
  */
-function accepts(hive: Hive, tint: Element | null): boolean {
+function amplifierAt(hive: Hive, cell: Hex): number {
+  let factor = 1;
+  for (const n of [cell, ...neighbours(cell)]) factor = Math.max(factor, glyphAt(hive, n)?.amplifies ?? 1);
+  return factor;
+}
+
+/**
+ * The share of the qi of `tint` the target counts as it leaves a bordering
+ * glyph: all of it for an ordinary target, any tint, raw included, or for an
+ * element-locked one of its own element; `other` of any other tint (Lamed,
+ * else none).
+ */
+function takes(hive: Hive, tint: Element | null, other: number): number {
   const at = hive.target && hive.cells[keyOf(hive.target)];
   const lock = at?.kind === 'sealed' ? at.lock : null;
-  return lock === null || tint === lock;
+  return lock === null || tint === lock ? 1 : other;
 }
 
 /**
  * The shortest chain of occupied cells from `source` to the Heart, ties going
  * to the earlier direction in E, NE, NW, W, SW, SE order, so the route found
  * among equals is always the same one. Null when there is none. The `avoid`
- * cell, if given, is treated as empty.
+ * cell, if given, is treated as empty. A jump across one empty cell (Thoth) is
+ * one step, and the cell jumped is not on the route.
  */
 const route = (hive: Hive, source: Hex, avoid?: Hex): Hex[] | null =>
-  shortestChain(source, HEART, (c) => !!hive.contents[keyOf(c)] && !(avoid && keyOf(c) === keyOf(avoid)));
+  shortestChain(source, HEART, (c) => !!hive.contents[keyOf(c)] && !(avoid && keyOf(c) === keyOf(avoid)), stepsOn(hive));
 
 /**
  * An adjacent Aphrodite draws a source's qi into her own route, even when the
@@ -95,24 +118,47 @@ const route = (hive: Hive, source: Hex, avoid?: Hex): Hex[] | null =>
  */
 function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
   for (const n of neighbours(source)) {
-    const content = hive.contents[keyOf(n)];
-    if (content?.kind !== 'glyph' || !CATALOGUE[content.variety].pulls) continue;
+    if (!glyphAt(hive, n)?.pulls) continue;
     const hers = route(hive, n, source);
     if (hers) return [source, ...hers];
   }
   return null;
 }
 
+/** The path factors on conquest a walk reads, fixed per hive (`compute`). */
+interface ConquestFactors {
+  /** The share of the qi leaving a glyph beside the target that it diverts (Tzaddi raises it). */
+  readonly share: number;
+  /** The share of the drain diverted qi ignores (Peh). */
+  readonly ignore: number;
+  /** The share of its drain an outer-ring qliphah keeps (Kaph). */
+  readonly outer: number;
+  /** How many times diverted qi counts against the target's resistance: the Queen row's conquest multiplier, times Teth's for an outer-ring target. */
+  readonly counts: number;
+  /** The share a locked target counts of qi of another tint (Lamed). */
+  readonly other: number;
+}
+
 /**
  * Walks a route from source to Heart, each glyph applying its principle once,
  * then its tint, then its ruler multiplier (`ruler`, from sign levels) if it
- * is the first glyph of its planet on this walk (ADR 0004), then losing its
- * drain, then, beside a target that accepts its tint, diverting its share of
+ * is the first glyph of its planet on this walk (ADR 0004), then, at the
+ * first glyph that is a Zeus or borders one, Zeus's factor, once per walk
+ * however many such glyphs or Zeuses it passes (ADR 0004). In flow, each
+ * Selene beside an occupied cell then fixes Salt's share of the qi leaving it,
+ * once per walk (passing through her later, she fixes no more). Then the glyph
+ * loses its drain (none in a breather beside or on a Selene), then, beside a target that accepts its tint, diverting its share of
  * what is left. With Peh the diverted share ignores a share `ignore` of the
  * drain: of L qi/s leaving a glyph, s·L·(1 − d·(1 − ignore)) is diverted and
- * (1 − s)·L·(1 − d) flows on.
+ * (1 − s)·L·(1 − d) flows on. A glyph with a `conquest` factor (Ares)
+ * counts its diverted qi that many times against resistance, and so does a
+ * target in the outer ring by `counts` (Teth), and any target by the Queen
+ * row's conquest multiplier, also in `counts`; a locked target counts qi of
+ * another tint by `other` (Lamed, else it takes none). What flows on is the
+ * same, so honey is too. With Kaph, outer-ring qliphoth drain `outer` of
+ * their share.
  * `passing` is told, for each occupied cell, the qi/s entering it, the Tide/s
- * its glyph fixes, its drain and the qi/s it diverts.
+ * fixed from the qi there, its drain and the qi/s it diverts.
  */
 function flowAlong(
   hive: Hive,
@@ -120,13 +166,17 @@ function flowAlong(
   emitted: Num,
   fixing: boolean,
   ruler: (planet: Planet) => number,
-  conquest: { share: number; ignore: number },
+  conquest: ConquestFactors,
   passing: (cell: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num) => void,
 ) {
   let qi: Qi = { rate: emitted, tint: null, fixed: ZERO };
   const tints: (Element | null)[] = [];
   /** The planets whose multiplier this walk has already taken. */
   const ruled = new Set<Planet>();
+  /** The Selenes that have already fixed their share of this walk. */
+  const salted = new Set<CellKey>();
+  /** Whether this walk has already taken Zeus's factor. */
+  let amplified = false;
   for (const c of cells) {
     const content = hive.contents[keyOf(c)];
     const entering = qi.rate;
@@ -135,7 +185,9 @@ function flowAlong(
     let diverted = ZERO;
     if (content?.kind === 'glyph') {
       const info = CATALOGUE[content.variety];
-      qi = info.step(qi, fixing);
+      // A Selene the walk already passed beside has fixed its share; passing through, she fixes no more.
+      qi = info.step(qi, fixing && !salted.has(keyOf(c)));
+      if (info.salts) salted.add(keyOf(c));
       if (info.tint) qi = { ...qi, tint: info.tint };
       // Salt has already fixed its Tide from the qi entering Luna; only what leaves is multiplied.
       if (!ruled.has(info.planet)) {
@@ -143,11 +195,30 @@ function flowAlong(
         const multiplier = ruler(info.planet);
         if (multiplier !== 1) qi = { ...qi, rate: mul(qi.rate, multiplier) };
       }
-      drain = drainAt(hive, c);
+      // Zeus is a geometry factor: the layout alone decides it, once per walk.
+      const factor = amplified ? 1 : amplifierAt(hive, c);
+      if (factor !== 1) {
+        amplified = true;
+        qi = { ...qi, rate: mul(qi.rate, factor) };
+      }
+    }
+    // Each Selene beside the cell fixes Salt's share of the qi leaving it, once per walk, in flow only.
+    if (content && fixing) {
+      for (const n of neighbours(c)) {
+        if (salted.has(keyOf(n)) || !salts(hive, n)) continue;
+        salted.add(keyOf(n));
+        qi = { ...qi, rate: mul(qi.rate, 1 - TUNING.salt), fixed: add(qi.fixed, mul(qi.rate, TUNING.salt)) };
+      }
+    }
+    if (content?.kind === 'glyph') {
+      // In a breather a Selene spares herself and the glyphs beside her their drain.
+      drain = !fixing && [c, ...neighbours(c)].some((n) => salts(hive, n)) ? 0 : drainAt(hive, c, conquest.outer);
       const leaving = qi.rate;
-      if (bordersTarget(hive, c) && accepts(hive, qi.tint)) {
-        const { share, ignore } = conquest;
-        diverted = mul(leaving, share * (1 - drain * (1 - ignore)));
+      const taken = reachesTarget(hive, c) ? takes(hive, qi.tint, conquest.other) : 0;
+      if (taken > 0) {
+        const { share, ignore, counts } = conquest;
+        // Ares and Teth count what is diverted more against resistance, Lamed less; the route loses only the qi itself.
+        diverted = mul(leaving, share * (1 - drain * (1 - ignore)) * (CATALOGUE[content.variety].conquest ?? 1) * counts * taken);
         qi = { ...qi, rate: mul(leaving, (1 - share) * (1 - drain)) };
       } else if (drain > 0) qi = { ...qi, rate: mul(leaving, 1 - drain) };
     }
@@ -157,20 +228,33 @@ function flowAlong(
   return { qi, tints };
 }
 
-/** Arriving qi becomes honey at ×its element's triplicity bonus; raw qi counts as Fire. */
-const honeyOf = (qi: Qi, zodiac: SignLevels): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire'));
+/**
+ * Arriving qi becomes honey at ×its element's triplicity bonus (raw qi counts
+ * as Fire) and ×the Queen row's honey multiplier: both only at the Heart (ADR 0001).
+ */
+const honeyOf = (qi: Qi, zodiac: SignLevels, queen: number): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire') * queen);
 
-function compute(hive: Hive, zodiac: SignLevels, fixing: boolean): HiveRates {
+function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, fixing: boolean): HiveRates {
+  const queen = queenMultiplier(queenLevels);
   const ruler = (planet: Planet) => rulerMultiplier(zodiac, planet);
   const paths = activePaths(hive);
   /** A path's strength, 0 while inactive, so `base × strengthOf` is its effect. */
   const strengthOf = (name: PathName) => paths.find((p) => p.path === name)?.strength ?? 0;
   // Ayin: Sol emission +50% × strength, hive-wide, for every source it boosts.
   const ayinBoost = 1 + TUNING.paths.Ayin * strengthOf('Ayin');
+  // Yod: every source emits +10% × strength for each ring it lies from the Heart, a layout factor.
+  const yod = TUNING.paths.Yod * strengthOf('Yod');
   // Tzaddi: diversion +10 points × strength. Peh: diverted qi ignores this share of the drain.
-  const conquest = {
+  const conquest: ConquestFactors = {
     share: TUNING.conquest.divertShare + (TUNING.paths.Tzaddi / 100) * strengthOf('Tzaddi'),
     ignore: Math.min(1, TUNING.paths.Peh * strengthOf('Peh')),
+    // Kaph: the share of its drain an outer-ring qliphah keeps, never below none.
+    outer: Math.max(0, 1 - TUNING.paths.Kaph * strengthOf('Kaph')),
+    // Teth: qi diverted into a target in the outer ring counts +50% × strength against its resistance.
+    // The Queen row's conquest multiplier applies to every target, and to nothing that reaches the Heart.
+    counts: (hive.target && ring(hive.target) === hive.maxRadius ? 1 + TUNING.paths.Teth * strengthOf('Teth') : 1) * queenConquest(queenLevels),
+    // Lamed: a locked target counts this share of qi of another tint.
+    other: Math.min(1, TUNING.paths.Lamed * strengthOf('Lamed')),
   };
   let honey = ZERO;
   let tide = ZERO;
@@ -188,7 +272,7 @@ function compute(hive: Hive, zodiac: SignLevels, fixing: boolean): HiveRates {
       if (!at.sources.some((s) => keyOf(s) === keyOf(source))) at.sources.push(source);
     };
     const { qi, tints } = flowAlong(hive, cells, emitted, fixing, ruler, conquest, passing);
-    const made = honeyOf(qi, zodiac);
+    const made = honeyOf(qi, zodiac, queen);
     bySource[keyOf(source)] = add(bySource[keyOf(source)] ?? ZERO, made);
     honey = add(honey, made);
     tide = add(tide, qi.fixed);
@@ -200,8 +284,8 @@ function compute(hive: Hive, zodiac: SignLevels, fixing: boolean): HiveRates {
     if (content.kind !== 'glyph') continue;
     const { emits: base, ayin } = CATALOGUE[content.variety];
     if (base === undefined) continue;
-    const emitted = ayin ? mul(base, ayinBoost) : base;
     const source = hexOf(k);
+    const emitted = mul(ayin ? mul(base, ayinBoost) : base, 1 + yod * ring(source));
     const cells = pulledRoute(hive, source) ?? route(hive, source);
     bySource[k] = ZERO;
     // A stranded source makes nothing (ADR-0001), unless Nun decays its qi into a route.
@@ -224,7 +308,7 @@ function compute(hive: Hive, zodiac: SignLevels, fixing: boolean): HiveRates {
   }
   if (!hive.target) return { honey, tide, diversion: {}, forgone: ZERO, routes, paths, byCell, bySource };
   // What the target costs: the same layout's honey without it.
-  const untargeted = compute({ ...hive, target: null }, zodiac, fixing).honey;
+  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, fixing).honey;
   const diversion = { [keyOf(hive.target)]: diverting };
   return { honey, tide, diversion, forgone: sub(untargeted, honey), routes, paths, byCell, bySource };
 }
@@ -254,21 +338,33 @@ export type Producing = 'flow' | 'breather';
 
 /** The sign levels of a state that holds none: the cache key for every such state. */
 const NO_LEVELS: SignLevels = {};
+/** The Queen levels of a state that holds none: the cache key for every such state. */
+const NO_QUEEN: QueenLevels = {};
 
-/** Rates per hive, then per sign levels, so a purchase misses and an unchanged state hits. */
-const cache = new WeakMap<Hive, WeakMap<SignLevels, Partial<Record<Producing, HiveRates>>>>();
+/**
+ * Rates per hive, then per sign levels, then per Queen levels, so a purchase
+ * of either misses and an unchanged state hits.
+ */
+const cache = new WeakMap<Hive, WeakMap<SignLevels, WeakMap<QueenLevels, Partial<Record<Producing, HiveRates>>>>>();
 
 /**
  * The hive's rates per second at speed ×1, in flow (the default) or in a
- * breather, where nothing is fixed into Tide. They depend on the layout and
- * the sign levels (each ruler's multiplier and each element's honey bonus),
- * both immutable, so the result is cached per hive and zodiac object.
+ * breather, where nothing is fixed into Tide. They depend on the layout, the
+ * sign levels (each ruler's multiplier and each element's honey bonus) and
+ * the Queen row's honey multiplier, all immutable, so the result is cached
+ * per hive, zodiac and Queen object.
  */
-export function hiveRates(state: { readonly hive: Hive; readonly zodiac?: SignLevels }, mode: Producing = 'flow'): HiveRates {
+export function hiveRates(
+  state: { readonly hive: Hive; readonly zodiac?: SignLevels; readonly queen?: QueenLevels },
+  mode: Producing = 'flow',
+): HiveRates {
   const zodiac = state.zodiac ?? NO_LEVELS;
+  const queen = state.queen ?? NO_QUEEN;
   let byZodiac = cache.get(state.hive);
   if (!byZodiac) cache.set(state.hive, (byZodiac = new WeakMap()));
-  let byMode = byZodiac.get(zodiac);
-  if (!byMode) byZodiac.set(zodiac, (byMode = {}));
-  return (byMode[mode] ??= compute(state.hive, zodiac, mode === 'flow'));
+  let byQueen = byZodiac.get(zodiac);
+  if (!byQueen) byZodiac.set(zodiac, (byQueen = new WeakMap()));
+  let byMode = byQueen.get(queen);
+  if (!byMode) byQueen.set(queen, (byMode = {}));
+  return (byMode[mode] ??= compute(state.hive, zodiac, queen, mode === 'flow'));
 }

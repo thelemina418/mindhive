@@ -234,8 +234,9 @@ summary {
   margin: 0 0 1rem;
 }
 
-/* The zodiac row: twelve engraved readouts in one line, gold and ground only (hue is element only). */
-.zodiac {
+/* The zodiac row and the Queen row: engraved readouts in one line, gold and ground only (hue is element only). */
+.zodiac,
+.queen {
   list-style: none;
   padding: 0;
   margin: 0 0 1rem;
@@ -244,12 +245,14 @@ summary {
   gap: 0.25rem;
 }
 
-.zodiac button {
+.zodiac button,
+.queen button {
   padding: 0.2rem 0.5rem;
 }
 
-/* An open sign the honey can't cover yet: drawn unavailable, still a control. */
-.zodiac button[aria-disabled='true'] {
+/* An open sign or Queen item the honey or jelly can't cover yet: drawn unavailable, still a control. */
+.zodiac button[aria-disabled='true'],
+.queen button[aria-disabled='true'] {
   opacity: 0.55;
   cursor: default;
 }
@@ -299,6 +302,9 @@ summary {
   fill: var(--gold);
   font-size: 3.6px;
   opacity: 0.7;
+  /* The letter alone takes clicks, to inspect its path; the lines leave them to the cells. */
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 /* The target's resistance bar: a faint outlined track, its absorbed share a heavier gold stroke along it. */
@@ -339,4 +345,11 @@ summary {
 /* A sanctum's name line: dim, like its planet's glyph on the map. */
 .inspector p.dim {
   opacity: 0.6;
+}
+
+/* A Queen item at its cap: owned, drawn in full gold, no cost left. */
+.queen button.owned {
+  border-color: var(--gold);
+  color: var(--gold);
+  opacity: 1;
 }

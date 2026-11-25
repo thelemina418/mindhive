@@ -1,7 +1,7 @@
 import type { Milestone, Player } from './run';
 import { CHECKS, type PaceCheck } from './checks';
 import type { PlayerId } from './args';
-import { planetLevel, type GameState, type Planet } from '../engine/engine';
+import { planetLevel, sanctumReached, type GameState, type Planet } from '../engine/engine';
 import { add, gt, gte, type Num } from '../engine/num';
 import { cheapestOpenSigns } from './moves';
 import { PLAIN } from './plain';
@@ -90,21 +90,39 @@ const zodiacMilestones: Milestone[] = [
   },
 ];
 
+/**
+ * Chunk 06: Albedo (06-albedo.md, #60 Pace runner). First swarm is the
+ * first tending at which the player swarmed (#63); ♂ and ♃ unsealed fall
+ * within the arc (15–60h), recorded with the hive they fell in. Their hours
+ * are recorded, not tuned, until the jelly, Queen row and table tickets tune
+ * them. ♄ sanctum reached is the arc's
+ * target (50–60h): the ♄ sanctum, mapped once ♂ and ♃ are unsealed, borders
+ * an open cell (#68).
+ */
+const albedoMilestones: Milestone[] = [
+  { id: 'first-swarm', label: 'First swarm', target: '8–10h', reached: (s) => s.swarms > 0 },
+  { id: 'unseal-mars', label: '♂ unsealed', target: '15–60h', inHive: true, reached: (s) => s.unsealed.includes('Mars') },
+  { id: 'unseal-jupiter', label: '♃ unsealed', target: '15–60h', inHive: true, reached: (s) => s.unsealed.includes('Jupiter') },
+  { id: 'reach-saturn-sanctum', label: '♄ sanctum reached', target: '50–60h', reached: (s) => sanctumReached(s, 'Saturn') },
+];
+
 export const MILESTONES: readonly Milestone[] = [
   ...foundationMilestones,
   ...cadenceMilestones,
   ...conquestMilestones,
   ...zodiacMilestones,
+  ...albedoMilestones,
 ];
 
 /** Each scripted player's tending moves (#55): plain is binding, searching the guard. */
 export const PLAYERS: Readonly<Record<PlayerId, Player>> = { plain: PLAIN, searching: SEARCHING };
 
 /**
- * The report's checks for each player (#55): both are held to allowance and
- * buying; only the searching player, the guard, to ☿ not arriving early.
+ * The report's checks for each player (#55, #63, #64): both are held to
+ * allowance, buying, the swarm interval and a worthwhile first swarm; only
+ * the searching player, the guard, to ☿ not arriving early.
  */
 export const PLAYER_CHECKS: Readonly<Record<PlayerId, readonly PaceCheck[]>> = {
-  plain: [CHECKS.allowance, CHECKS.buying],
-  searching: [CHECKS.allowance, CHECKS.buying, CHECKS.earlyMercury],
+  plain: [CHECKS.allowance, CHECKS.buying, CHECKS.swarmInterval, CHECKS.worthwhileSwarm],
+  searching: [CHECKS.allowance, CHECKS.buying, CHECKS.swarmInterval, CHECKS.worthwhileSwarm, CHECKS.earlyMercury],
 };
