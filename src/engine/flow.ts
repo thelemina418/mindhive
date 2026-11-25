@@ -7,6 +7,7 @@ import { add, div, sub, toNumber, ZERO, type Num } from './num';
 import type { Planet } from './hive';
 import { TUNING } from './catalogue';
 import { absorb, unabsorbed } from './conquest';
+import { crystallise } from './crystal';
 import { earn, habitById, session, type Away, type GameState, type SessionConquest, type SessionReport } from './state';
 
 /** Whether `minutes` is a flow length the player may choose: whole minutes within the tuned bounds (10 to 180). */
@@ -88,8 +89,8 @@ export function credit(state: GameState, seconds: number, planets: Away['planets
 /**
  * Ends the flow session at `at`: provisional time becomes the honesty report
  * owed, and the session's result becomes the report. With nothing owed the
- * result is settled at once; otherwise `answerHonesty` settles it. Outside
- * flow it changes nothing.
+ * result is settled at once, and a Kronos qi passed leaves its crystal;
+ * otherwise `answerHonesty` settles it. Outside flow it changes nothing.
  */
 export function endFlow(state: GameState, at: number): GameState {
   const s = state.session;
@@ -97,7 +98,9 @@ export function endFlow(state: GameState, at: number): GameState {
   const owed = s.provisional.awaySeconds > 0 ? s.provisional : null;
   // beginFlow is refused while honesty is owed, so none is owed from before.
   const honesty = owed && state.honesty ? join(state.honesty, owed) : (owed ?? state.honesty);
-  const ended: GameState = { ...state, session: session('tending', at), honesty };
+  // A visible ending is credited at once, so Kronos crystallises its cell now; hidden time waits for Working.
+  const visible = !owed && s.trusted > 0 ? crystallise(state) : state;
+  const ended: GameState = { ...visible, session: session('tending', at), honesty };
   const habit = habitById(state, s.habit);
   if (!habit) return ended;
   const report: SessionReport = {
@@ -125,14 +128,15 @@ function sessionConquest(state: GameState): SessionConquest | null {
  * Answers the honesty report: Working credits its time (each planet its own
  * share) and applies the held production, its diversion absorbed by the
  * target (which may conquer it); Not working drops all of it. Either way
- * the session's result is then settled.
+ * the session's result is then settled. Working also leaves Kronos's crystals.
  */
 export function answerHonesty(state: GameState, working: boolean): GameState {
   const owed = state.honesty;
   if (!owed) return state;
+  // Working credits the hidden time, so Kronos crystallises its cell before the held diversion may conquer.
   const answered: GameState = working
     ? credit(
-        absorb({ ...earn(state, owed.held), tide: add(state.tide, owed.tide), honesty: null }, owed.diverted),
+        absorb({ ...earn(crystallise(state), owed.held), tide: add(state.tide, owed.tide), honesty: null }, owed.diverted),
         owed.awaySeconds,
         owed.planets,
       )

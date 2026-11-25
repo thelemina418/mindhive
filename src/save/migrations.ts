@@ -227,10 +227,13 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     };
   },
   // v16: Citrinitas (spec 07). ♄ can be unsealed and Kronos placed, which a
-  // v15 reader cannot load, so the version rises even though no v15 field
-  // changes. Later Citrinitas tickets add their fields here (crystals,
-  // decans, auto-buy, the Abyss crossed) rather than bumping again.
-  15: (blob) => ({ ...blob, version: 16 }),
+  // v15 reader cannot load. No v15 hive had a Kronos, so it has no crystals.
+  // Later Citrinitas tickets add their fields here (decans, auto-buy, the
+  // Abyss crossed) rather than bumping again.
+  15: (blob) => {
+    if (!isPlain(blob.state) || !isPlain(blob.state.hive)) return { ...blob, version: 16 };
+    return { ...blob, version: 16, state: { ...blob.state, hive: { ...blob.state.hive, crystals: [] } } };
+  },
 };
 
 /**

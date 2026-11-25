@@ -25,8 +25,13 @@ The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every
 
 ## Kronos (♄'s first variety)
 
-- **Kronos**: Salt, tints Earth. It arrives in #18 as a plain glyph: its Salt fixes no Tide, and it passes qi on unchanged but for its Earth tint. Inspector line, until #20: `Passes qi on without loss`.
-- #20 adds its restriction (two closed sides) and its crystals.
+- **Kronos**: Salt, tints Earth. Its Salt fixes no Tide: it is spent on the crystal, and the qi passes on unchanged but for its Earth tint.
+- **Restriction** (#20). A route can't step between Kronos and the two cells beside it in its own ring, in either direction. It steps only to and from its inward and outward neighbours (on ring 1, inward includes the Heart). The rule lives in the shared step rule (`stepsOn`, `reach.ts`), so routing and path reach agree, and it also refuses a Thoth jump or a Helios line that would land on Kronos along its ring. Every hex cell has exactly two neighbours in its own ring, so Kronos always closes two sides.
+- **Crystals** (#20). At the end of each credited flow session, every cell holding a Kronos with qi passing through it (`byCell[k].through > 0` in the flow layout) becomes a crystal. "Credited" means a visible session ending with trusted time, or hidden time answered Working. A session with hidden time answered Not working leaves none, even for its visible part, and neither does a breather. Crystals are `hive.crystals`, a list of cell keys in the order made. A crystal is a mark, not an occupant: it stays when Kronos is moved or removed, anything may be placed on the cell, and a swarm clears it, because it founds a new hive.
+- **A crystal's factor**: a route walk passing a crystal cell (whatever occupies it) takes ×`TUNING.crystal` **(1.5, provisional)**, once per walk however many crystals it passes (ADR 0004). It applies at the first crystal cell, after that cell's glyph, so diversion, Tide and honey downstream all scale.
+- **Inspector**: Kronos's line is `Closed on two sides; leaves a crystal where its qi passes`. A crystal cell adds `Crystal · ×1.5 on each route through it` as its fourth line. When that would make six lines (a source or Tide store with a conquest line), the last two share one line, joined by ` · `, so the Inspector stays at five.
+- **Map**: the closed sides are heavy gold strokes on the two edges Kronos shares with its own ring. A crystal is a fine dashed inner hex in gold. Both are gold and ground only.
+- **Swarm**: *Resets* gains `Crystals`.
 
 ## Grimoire
 
@@ -35,7 +40,8 @@ The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every
 
 ## Save
 
-- Version 16 (#18). The v15 → v16 migration changes no field: ♄ unsealed and Kronos placed are new values a v15 reader cannot load, so the version rises. Later Citrinitas tickets add their fields to the same migration (`MIGRATIONS[15]`) rather than bumping again.
+- Version 16 (#18). ♄ unsealed and Kronos placed are new values a v15 reader cannot load, so the version rises. Later Citrinitas tickets add their fields to the same migration (`MIGRATIONS[15]`) rather than bumping again.
+- #20: the migration gives the hive `crystals: []`. The shape check accepts crystals as a list of cell keys of the hive's own `cells`.
 
 ## Pace runner
 

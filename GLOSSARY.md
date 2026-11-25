@@ -173,6 +173,10 @@ _Avoid_: Combat, attack, battle, clear
 The prestige reset: the hive is refounded with a new arrangement of qliphoth, keeping real-life progress and prestige currency.
 _Avoid_: Prestige, rebirth, ascension, era (in player-facing copy)
 
+**Crystal**:
+A cell's lasting multiplier left by ♄. At the end of each credited flow session, a cell holding a Kronos with qi passing through it becomes a crystal. It is a mark on the cell, not an occupant. It stays when Kronos moves on, until the swarm, and a route through it takes ×1.5 once, however many crystals it passes.
+_Avoid_: buff, stack, charge
+
 **Royal jelly**:
 The prestige currency, carried from hive to hive across swarms.
 _Avoid_: Prestige points, arete, essence

@@ -34,6 +34,12 @@ export const TUNING = {
    */
   zeus: 1.5,
   /**
+   * A crystal (Kronos, mechanics-citrinitas.md): a route walk passing a
+   * crystal cell takes ×this, once however many crystals it passes (ADR 0004).
+   * A layout factor, never levelled. Provisional: #31 may tune it.
+   */
+  crystal: 1.5,
+  /**
    * The zodiac (spec 05). A sign's next level costs baseCost × costGrowth^level;
    * a sign with no base cost cannot be bought yet. Each level adds rulerBonus
    * to its ruler's multiplier, which applies once per route (ADR 0004), and

@@ -176,6 +176,11 @@ export interface Hive {
    * conquered, so royal jelly can count it as a sanctum.
    */
   readonly sanctums: Readonly<Partial<Record<Planet, CellKey>>>;
+  /**
+   * The crystals Kronos has left, in the order made: marks on cells, not
+   * occupants. Kept when the glyph moves on; only a swarm (a new hive) clears them.
+   */
+  readonly crystals: readonly CellKey[];
 }
 
 /**

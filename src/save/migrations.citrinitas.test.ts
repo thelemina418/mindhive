@@ -5,9 +5,10 @@ import { fakeStorage, KEY, owingReport } from './store.test-helper';
 import { apply, arcOf, hexOf, initialState, keyOf, neighbours, ring, type GameState } from '../engine/engine';
 import { besideSaturn } from '../engine/saturn.test-helper';
 
-/** `state` exported, then put back as version 15 wrote it. */
+/** `state` exported, then put back as version 15 wrote it: no crystals on its hive. */
 const v15 = (state: GameState): string => {
   const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(state));
+  delete blob.state.hive.crystals;
   return JSON.stringify({ ...blob, version: 15 });
 };
 
@@ -63,6 +64,27 @@ describe('save version 16', () => {
       const loaded = createSaveStore(storage).load()!;
       expect(loaded).toEqual(s);
       expect(hexOf(loaded.hive.sanctums.Saturn!)).toEqual(hexOf(s.hive.sanctums.Saturn!));
+    });
+
+    it('round-trips its crystals exactly, through save and through export and import', () => {
+      const s = unsealedSaturn();
+      const crystalled: GameState = { ...s, hive: { ...s.hive, crystals: [s.hive.sanctums.Saturn!, '1,0'] } };
+      const storage = fakeStorage();
+      createSaveStore(storage).save(crystalled);
+      expect(createSaveStore(storage).load()).toEqual(crystalled);
+      const text = createSaveStore(fakeStorage()).exportText(crystalled);
+      expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state: crystalled });
+    });
+
+    describe('is rejected when its crystals are', () => {
+      const bad: Record<string, unknown> = { 'not a list': {}, 'not cell keys': [3], 'cells the hive does not hold': ['40,40'] };
+      for (const [name, crystals] of Object.entries(bad)) {
+        it(name, () => {
+          const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(unsealedSaturn()));
+          blob.state.hive.crystals = crystals;
+          expect(createSaveStore(fakeStorage({ [KEY]: JSON.stringify(blob) })).load()).toBeNull();
+        });
+      }
     });
 
     it('cannot be overwritten by a stale tab', () => {

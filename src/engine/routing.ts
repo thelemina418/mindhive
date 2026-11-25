@@ -144,7 +144,8 @@ interface ConquestFactors {
  * then its tint, then its ruler multiplier (`ruler`, from sign levels) if it
  * is the first glyph of its planet on this walk (ADR 0004), then, at the
  * first glyph that is a Zeus or borders one, Zeus's factor, once per walk
- * however many such glyphs or Zeuses it passes (ADR 0004). In flow, each
+ * however many such glyphs or Zeuses it passes (ADR 0004), and at the first
+ * crystal cell, ×`TUNING.crystal`, once per walk however many it passes. In flow, each
  * Selene beside an occupied cell then fixes Salt's share of the qi leaving it,
  * once per walk (passing through her later, she fixes no more). Then the glyph
  * loses its drain (none in a breather beside or on a Selene), then, beside a target that accepts its tint, diverting its share of
@@ -177,6 +178,9 @@ function flowAlong(
   const salted = new Set<CellKey>();
   /** Whether this walk has already taken Zeus's factor. */
   let amplified = false;
+  /** Whether this walk has already taken a crystal's factor. */
+  let crystalled = false;
+  const crystals = new Set(hive.crystals);
   for (const c of cells) {
     const content = hive.contents[keyOf(c)];
     const entering = qi.rate;
@@ -201,6 +205,11 @@ function flowAlong(
         amplified = true;
         qi = { ...qi, rate: mul(qi.rate, factor) };
       }
+    }
+    // A crystal is a layout factor on its cell, whatever occupies it now: once per walk (ADR 0004).
+    if (content && !crystalled && crystals.has(keyOf(c))) {
+      crystalled = true;
+      qi = { ...qi, rate: mul(qi.rate, TUNING.crystal) };
     }
     // Each Selene beside the cell fixes Salt's share of the qi leaving it, once per walk, in flow only.
     if (content && fixing) {
