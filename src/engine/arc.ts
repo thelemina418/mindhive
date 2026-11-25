@@ -6,9 +6,14 @@
 import { TUNING, type BuiltArc, type Element, type ResistanceTable } from './catalogue';
 import { keyOf, ring, type Hex, type Hive, type Planet } from './hive';
 
-/** The arc the game is in: Nigredo until the first swarm, Albedo after it. */
-export function arcOf(state: { readonly swarms: number }): BuiltArc {
-  return state.swarms === 0 ? 'Nigredo' : 'Albedo';
+/**
+ * The arc the game is in: Nigredo until the first swarm, Albedo from it while
+ * ♄ is sealed, Citrinitas once ♄ is unsealed. It reads only the swarm count
+ * and the unsealed planets (ADR 0006).
+ */
+export function arcOf(state: { readonly swarms: number; readonly unsealed: readonly Planet[] }): BuiltArc {
+  if (state.swarms === 0) return 'Nigredo';
+  return state.unsealed.includes('Saturn') ? 'Citrinitas' : 'Albedo';
 }
 
 /**
@@ -22,15 +27,19 @@ export interface ArcRules {
   readonly resistance: ResistanceTable;
   /** Whether the hive targets the next qliphah itself when a conquest completes. */
   readonly automatedTargeting: boolean;
+  /** Whether the engine buys zodiac levels as honey is credited (spec 07): automation is a property of the arc. */
+  readonly autoBuy: boolean;
 }
 
 /**
  * Each arc's fixed rules (progression-map.md). Albedo reaches ring 3, where
  * the ♂ and ♃ sanctums sit, and targets automatically (06-albedo.md).
+ * Citrinitas reaches ring 4 and buys zodiac levels itself (07-citrinitas.md).
  */
-const RULES: Readonly<Record<BuiltArc, Pick<ArcRules, 'radius' | 'automatedTargeting'>>> = {
-  Nigredo: { radius: 2, automatedTargeting: false },
-  Albedo: { radius: 3, automatedTargeting: true },
+const RULES: Readonly<Record<BuiltArc, Omit<ArcRules, 'resistance'>>> = {
+  Nigredo: { radius: 2, automatedTargeting: false, autoBuy: false },
+  Albedo: { radius: 3, automatedTargeting: true, autoBuy: false },
+  Citrinitas: { radius: 4, automatedTargeting: true, autoBuy: true },
 };
 
 /** `arc`'s rules: its radius and targeting, and its tuned resistance table. */
@@ -40,15 +49,21 @@ export function arcRules(arc: BuiltArc): ArcRules {
 
 /**
  * The sanctums mapped beyond the arc's radius: ♄'s, the one cell spec 06
- * maps past Albedo's ring 3 (reachable, never targetable).
+ * maps past Albedo's ring 3. Spec 07 makes it targetable once it borders the
+ * hive (`isTargetable`).
  */
 const MAPPED_BEYOND_RADIUS: readonly Planet[] = ['Saturn'];
 
-/** Whether `cell` is mapped: within the arc's radius, or a sanctum mapped beyond it. */
+/**
+ * Whether `cell` is mapped: within the arc's radius, or the cell of a sanctum
+ * mapped beyond it, sealed or, once conquered, open. The hive in which ♄
+ * falls keeps its radius, and its ♄ cell stays drawn (ADR 0006).
+ */
 export function isMapped(hive: Hive, cell: Hex): boolean {
   if (ring(cell) <= hive.maxRadius) return true;
-  const at = hive.cells[keyOf(cell)];
-  return at?.kind === 'sealed' && at.sanctum !== null && MAPPED_BEYOND_RADIUS.includes(at.sanctum);
+  const k = keyOf(cell);
+  const kind = hive.cells[k]?.kind;
+  return (kind === 'sealed' || kind === 'open') && MAPPED_BEYOND_RADIUS.some((p) => hive.sanctums[p] === k);
 }
 
 /**

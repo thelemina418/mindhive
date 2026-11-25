@@ -105,6 +105,10 @@ _Avoid_: Mars glyph, berserker, damage
 ♃'s first variety (Sulphur, Air). The qi on any route passing Zeus or a glyph beside him is multiplied ×1.5, once per route however many such glyphs or Zeuses it passes. A geometry factor: it depends on the layout, never on a level.
 _Avoid_: Jupiter glyph, aura, buff
 
+**Kronos**:
+♄'s first variety (Salt, Earth), granted when ♄ is unsealed and Citrinitas begins. Its Salt fixes no Tide. It works by restriction and crystallisation: it closes two of its sides to routes and leaves a crystal where its qi passes.
+_Avoid_: Saturn glyph, blocker, wall
+
 ### Resources
 
 **Qi**:
@@ -198,7 +202,7 @@ The endless post-game after the Stone is completed.
 _Avoid_: Endgame, infinity mode, NG+
 
 **Arc**:
-One of the four macro stages of the whole game, named for the stages of the Magnum Opus: Nigredo, Albedo, Citrinitas, Rubedo. Each arc adds new gameplay and automates the old. The arc is derived from the state (Nigredo until the first swarm, Albedo after), never stored (ADR 0006).
+One of the four macro stages of the whole game, named for the stages of the Magnum Opus: Nigredo, Albedo, Citrinitas, Rubedo. Each arc adds new gameplay and automates the old. The arc is derived from the state (Nigredo until the first swarm, Albedo from it while ♄ is sealed, Citrinitas once ♄ is unsealed), never stored (ADR 0006).
 _Avoid_: Act, chapter, layer, era
 
 **Zodiac**:

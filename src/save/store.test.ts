@@ -213,7 +213,7 @@ describe('save store', () => {
     });
   });
 
-  describe('a version-15 save after swarms', () => {
+  describe('a save after swarms', () => {
     const swarmed = (): GameState => {
       const past = conquerSanctum('Venus', conquerSanctum('Mercury'));
       const once = apply(past, { type: 'swarm', at: 5_000_000 });
@@ -324,7 +324,7 @@ describe('save store', () => {
     store.save(played);
     store.save(played);
     const blob = JSON.parse(storage.data.get(KEY)!);
-    expect(blob).toMatchObject({ version: 15, revision: 2, savedAt: 42 });
+    expect(blob).toMatchObject({ version: 16, revision: 2, savedAt: 42 });
     expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
   });
 

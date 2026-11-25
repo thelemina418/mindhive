@@ -103,11 +103,10 @@ const sealedCell = (table: ResistanceTable, r: number, sanctum: Planet | null, l
 });
 
 /**
- * The ♄ sanctum's cell. Its resistance is spec 07's to set; until then it is
- * the outermost ring's, never read, since the cell cannot be targeted.
+ * The ♄ sanctum's cell, mapped beyond the radius: the arc's outermost ring's
+ * resistance (Albedo's ring 3) times ♄'s sanctum multiple (spec 07).
  */
-const saturnCell = (table: ResistanceTable, swarms: number): CellState =>
-  sealedCell({ rings: table.rings, sanctums: { ...table.sanctums, Saturn: 1 } }, table.rings.length, 'Saturn', null, swarms);
+const saturnCell = (table: ResistanceTable, swarms: number): CellState => sealedCell(table, table.rings.length, 'Saturn', null, swarms);
 
 /**
  * The hive for `seed` after `swarmCount` swarms, in the arc that swarm count
@@ -118,7 +117,7 @@ const saturnCell = (table: ResistanceTable, swarms: number): CellState =>
  * cell and ♀ on a corner, and in Albedo ♂ on a ring-3 edge cell and ♃ on a
  * ring-3 corner; once ♂ and ♃ are unsealed and the swarms have paid
  * `saturnJelly` royal jelly in all (`jellyPaid`), ♄ on a ring-4 edge cell,
- * the one mapped cell beyond the radius (reachable, not targetable). Never on or
+ * the one mapped cell beyond the radius (targetable once it borders the hive). Never on or
  * beside an opening cell and never beside each other; a planet in `unsealed` gets none, its cell an ordinary
  * qliphah (`sanctums` still records every planet's cell). From `lockFromRing` outward, round(n × lockShare) of each ring's
  * n ordinary qliphoth are element-locked to an element the arc can make,
@@ -127,7 +126,7 @@ const saturnCell = (table: ResistanceTable, swarms: number): CellState =>
  */
 export function generateHive(seed: number, swarmCount: number, unsealed: readonly Planet[] = [], jellyPaid: Num = ZERO): Hive {
   const rand = prng(seed);
-  const arc = arcOf({ swarms: swarmCount });
+  const arc = arcOf({ swarms: swarmCount, unsealed });
   const { radius, resistance: table } = arcRules(arc);
   const elements = lockElements(arc, unsealed);
   const d = OPENING_DIRECTION;

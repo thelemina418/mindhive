@@ -43,9 +43,8 @@ const unsealed =
 
 /**
  * Whether `planet`'s sanctum is reached: its cell borders an open cell or the
- * Heart, so it can be targeted (all but ♄'s, which spec 06 maps beyond the
- * radius to be reached and not targeted). Done for good once the planet is
- * unsealed.
+ * Heart, so it can be targeted (♄'s too, though it lies beyond Albedo's
+ * radius). Done for good once the planet is unsealed.
  */
 export function sanctumReached(state: Pick<Judged, 'hive' | 'unsealed'>, planet: Planet): boolean {
   return (
@@ -80,8 +79,9 @@ const NIGREDO_GOALS: readonly GoalItem[] = [
  * Albedo's priority list (spec 06, Goal line). Unsealing is permanent, so ♂'s
  * and ♃'s items stay done in every later hive. The ♄ sanctum is mapped only
  * in a hive founded once the swarms have paid `saturnJelly` royal jelly in
- * all, so that comes before reaching it. Its last item, `Swarm`, is always
- * done in Albedo, so it shows once ♄'s sanctum is reached.
+ * all, so that comes before reaching it, and unsealing ♄ (spec 07) after.
+ * Its last item, `Swarm`, is always done in Albedo; once ♄ is unsealed the
+ * arc is Citrinitas and its own list applies.
  */
 const ALBEDO_GOALS: readonly GoalItem[] = [
   { text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
@@ -92,7 +92,22 @@ const ALBEDO_GOALS: readonly GoalItem[] = [
   { text: 'Unseal ♃', done: unsealed('Jupiter') },
   { text: `Swarm until ${TUNING.saturnJelly} royal jelly has been paid in all`, done: saturnJellyPaid },
   { text: 'Reach the ♄ sanctum', done: reached('Saturn') },
+  { text: 'Unseal ♄', done: unsealed('Saturn') },
   { text: 'Swarm', done: swarmed },
+];
+
+/** Whether this hive was founded in Citrinitas: it reaches ring 4. */
+const citrinitasHive = (state: Judged): boolean => state.hive.maxRadius >= 4;
+
+/**
+ * Citrinitas's priority list (spec 07, Goal line), begun: a new hive's first
+ * two Goals, then `Swarm`, done once a hive has been founded in Citrinitas.
+ * The Spirit and Abyss tickets add their items after it.
+ */
+const CITRINITAS_GOALS: readonly GoalItem[] = [
+  { text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
+  { text: 'Conquer the shell beside the Heart', done: shellConquered },
+  { text: 'Swarm', done: citrinitasHive },
 ];
 
 /**
@@ -105,6 +120,7 @@ export const GOAL_SANCTUMS: readonly Planet[] = ['Mercury', 'Venus', 'Mars', 'Ju
 export const GOALS: Readonly<Record<BuiltArc, readonly GoalItem[]>> = {
   Nigredo: NIGREDO_GOALS,
   Albedo: ALBEDO_GOALS,
+  Citrinitas: CITRINITAS_GOALS,
 };
 
 /** The one Goal to show now: the first not-done item of the arc's list, or the last when all are done. */

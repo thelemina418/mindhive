@@ -1,14 +1,116 @@
 import { describe, expect, it } from 'vitest';
-import { apply, canTarget, generateHive, goal, GOALS, hexOf, initialState, keyOf, neighbours, ring, type GameState, type Hex, type Planet } from './engine';
+import { advance, apply, arcOf, availableVarieties, canTarget, isMapped, planetAllowance, reveal, signCost, signOpen, generateHive, goal, GOALS, hexOf, initialState, keyOf, neighbours, nextAutoTarget, ring, type Action, type GameState, type Hex, type Planet } from './engine';
 import { besideSaturn, saturnHive, swarmsPaying } from './saturn.test-helper';
 import { TUNING } from './catalogue';
-
+import { D, sub } from './num';
+import { startFlow } from './flow.test-helper';
 
 describe('the ♄ sanctum', () => {
-  it('cannot be targeted even when it borders an open cell', () => {
+  it('can be targeted once it borders the hive, though it lies beyond the radius', () => {
     const { cell, state } = besideSaturn();
+    expect(canTarget(state, cell)).toBe(true);
+    expect(apply(state, { type: 'target', cell, at: 0 }).hive.target).toEqual(cell);
+  });
+
+  it('is refused while it does not border the hive', () => {
+    const state = saturnHive();
+    const cell = hexOf(state.hive.sanctums.Saturn!);
     expect(canTarget(state, cell)).toBe(false);
     expect(apply(state, { type: 'target', cell, at: 0 }).hive.target).toBeNull();
+  });
+
+  it('leaves ordinary cells beyond the radius untargetable, even sealed and bordering the hive', () => {
+    const { cell, state } = besideSaturn();
+    const three = neighbours(cell).find((n) => ring(n) === 3)!;
+    const other = neighbours(three).find((n) => ring(n) === 4 && keyOf(n) !== keyOf(cell))!;
+    const sealed = { kind: 'sealed', sanctum: null, resistance: D(1), lock: null } as const;
+    const edited = { ...state, hive: { ...state.hive, cells: { ...state.hive.cells, [keyOf(other)]: sealed } } };
+    expect(canTarget(edited, other)).toBe(false);
+  });
+
+  it('has a resistance of the Albedo ring 3’s times ♄’s multiple, grown per swarm', () => {
+    const state = saturnHive();
+    const at = state.hive.cells[state.hive.sanctums.Saturn!]!;
+    const { rings, sanctums } = TUNING.resistance.Albedo;
+    expect(at.kind === 'sealed' && at.resistance.toNumber()).toBeCloseTo(rings[2]! * sanctums.Saturn! * TUNING.conquest.swarmFactor ** state.swarms);
+  });
+
+  it('can be the hive’s own pick after a conquest', () => {
+    const { cell, state } = nearlyConquered();
+    expect(nextAutoTarget(state)).toEqual(cell);
+  });
+});
+
+/**
+ * The ♄ sanctum reached, with Sol beside it chained to the Heart by Luna and
+ * Hermes along the opened path, and all but one qi of its resistance absorbed.
+ */
+function nearlyConquered(): { cell: Hex; state: GameState } {
+  const { cell, state } = besideSaturn();
+  const three = neighbours(cell).find((n) => ring(n) === 3)!;
+  const two = neighbours(three).find((n) => ring(n) === 2)!;
+  const one = neighbours(two).find((n) => ring(n) === 1)!;
+  const placed = [
+    { variety: 'Sol', cell: three },
+    { variety: 'Luna', cell: two },
+    { variety: 'Hermes', cell: one },
+  ].reduce((s, p) => apply(s, { type: 'place', ...p, at: 0 } as Action), state);
+  const at = placed.hive.cells[keyOf(cell)]!;
+  if (at.kind !== 'sealed') throw new Error('the ♄ sanctum is not sealed');
+  return { cell, state: { ...placed, absorbed: { [keyOf(cell)]: sub(at.resistance, 1) } } };
+}
+
+describe('the Saturn Grimoire entry', () => {
+  it('appears when the ♄ sanctum is first mapped, before Kronos', () => {
+    expect(reveal(saturnHive()).grimoire.appeared).toContain('Saturn');
+    expect(reveal(saturnHive()).grimoire.appeared).not.toContain('Kronos');
+  });
+
+  it('does not appear while no hive maps it', () => {
+    const s = initialState();
+    expect(reveal({ ...s, swarms: 1, hive: generateHive(s.seed, 1, []) }).grimoire.appeared).not.toContain('Saturn');
+  });
+});
+
+describe('conquering the ♄ sanctum', () => {
+  /** The ♄ sanctum targeted, then conquered by a minute of visible flow. */
+  const unsealing = (): { cell: Hex; state: GameState } => {
+    const { cell, state } = nearlyConquered();
+    const targeted = apply(state, { type: 'target', cell, at: 0 });
+    return { cell, state: advance(startFlow(targeted, 0), 60, 'flow') };
+  };
+
+  it('unseals ♄ for good, with allowance 1 for its first variety, Kronos', () => {
+    const { state } = unsealing();
+    expect(state.unsealed).toContain('Saturn');
+    expect(planetAllowance(state, 'Saturn')).toBe(1);
+    expect(availableVarieties(state, 'Saturn')).toEqual(['Kronos']);
+  });
+
+  it('lets habits be attuned to ♄', () => {
+    const { state } = unsealing();
+    const made = apply(state, { type: 'createHabit', name: 'Ledger', planet: 'Saturn', at: 0 });
+    expect(made.habits.at(-1)).toMatchObject({ name: 'Ledger', planet: 'Saturn' });
+  });
+
+  it('opens ♑ and ♒, each with a base cost', () => {
+    const { state } = unsealing();
+    for (const sign of ['Capricorn', 'Aquarius'] as const) {
+      expect(signOpen(state, sign)).toBe(true);
+      expect(signCost(state, sign)).not.toBeNull();
+    }
+  });
+
+  it('reveals the Kronos Grimoire entry', () => {
+    expect(unsealing().state.grimoire.appeared).toContain('Kronos');
+  });
+
+  it('starts Citrinitas, while the hive ♄ fell in keeps its radius and its cells, the ♄ cell open', () => {
+    const { cell, state } = unsealing();
+    expect(arcOf(state)).toBe('Citrinitas');
+    expect(state.hive.maxRadius).toBe(3);
+    expect(state.hive.cells[keyOf(cell)]).toEqual({ kind: 'open' });
+    expect(isMapped(state.hive, cell)).toBe(true);
   });
 });
 
@@ -56,9 +158,9 @@ describe('Albedo’s Goal line', () => {
     expect(goal(reached)).toBe('Unseal ♂');
   });
 
-  it('counts the ♄ sanctum reached once it borders an open cell, and then names Swarm', () => {
+  it('counts the ♄ sanctum reached once it borders an open cell, and then names Unseal ♄', () => {
     const { state } = besideSaturn(opened(saturnHive()));
-    expect(goal(state)).toBe('Swarm');
+    expect(goal(state)).toBe('Unseal ♄');
   });
 
   it('keeps ♂ and ♃ done in a later hive, since unsealing is permanent', () => {
@@ -76,6 +178,7 @@ describe('Albedo’s Goal line', () => {
       'Unseal ♃',
       `Swarm until ${TUNING.saturnJelly} royal jelly has been paid in all`,
       'Reach the ♄ sanctum',
+      'Unseal ♄',
       'Swarm',
     ]);
   });

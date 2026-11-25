@@ -164,6 +164,24 @@ describe('the ♄ sanctum milestone', () => {
   });
 });
 
+describe('the ♄ milestone', () => {
+  const saturn = MILESTONES.find((m) => m.id === 'unseal-saturn')!;
+
+  it('registers ♄ unsealed beside the map’s target, where Citrinitas begins', () => {
+    expect({ id: saturn.id, label: saturn.label, target: saturn.target }).toEqual({ id: 'unseal-saturn', label: '♄ unsealed', target: '~60h' });
+  });
+
+  it('is recorded with the hive it fell in', () => {
+    expect(saturn.inHive).toBe(true);
+  });
+
+  it('is reached once ♄ is unsealed, and not while its sanctum is only reached', () => {
+    const { state } = besideSaturn();
+    expect(saturn.reached(state)).toBe(false);
+    expect(saturn.reached({ ...state, unsealed: [...state.unsealed, 'Saturn'] })).toBe(true);
+  });
+});
+
 const buyMove = PLAYERS.plain.find((s) => s.id === 'buy-cheapest-affordable')!;
 
 describe('the buy-cheapest-affordable move', () => {

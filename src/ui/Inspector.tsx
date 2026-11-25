@@ -47,6 +47,8 @@ const EFFECT: Record<Variety, string> = {
   Ishtar: `Diverts into a target up to ${TUNING.ishtarReach} cells away`,
   Ares: `Qi it diverts counts ×${TUNING.ares} against resistance`,
   Zeus: `Each route through or beside him: qi ×${TUNING.zeus}`,
+  // A plain glyph until #20 gives it its restriction and crystals.
+  Kronos: 'Passes qi on without loss',
 };
 
 /** Each sigil's single effect sentence. */
@@ -168,8 +170,6 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
     case 'heart':
       return ['Heart', `Honey  ${fmt(state.honey)}  · ${fmtRate(rates.honey)}/s`];
     case 'sealed':
-      // ♄'s sanctum is mapped beyond the radius, reached but sealed until spec 07.
-      if (ring(cell) > hive.maxRadius && at.sanctum) return [`${PLANET_SYMBOL[at.sanctum]} sanctum · sealed`];
       return [
         ...(at.sanctum
           ? [`${PLANET_SYMBOL[at.sanctum]} Sanctum · ${at.sanctum}`, `Conquering it unseals ${at.sanctum}`]

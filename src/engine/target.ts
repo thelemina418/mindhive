@@ -4,6 +4,7 @@
  */
 import { keyOf, neighbours, ring, type Hex, type Hive } from './hive';
 import { CATALOGUE } from './catalogue';
+import { isMapped } from './arc';
 import type { GameState } from './state';
 
 /** Whether `cell` borders the hive: an open cell or the Heart lies beside it. */
@@ -13,9 +14,13 @@ export const bordersHive = (hive: Hive, cell: Hex): boolean =>
     return ring(n) <= hive.maxRadius && (kind === 'open' || kind === 'heart');
   });
 
-/** Whether `cell` may be targeted: a qliphah within the arc's radius, bordering the hive. */
+/**
+ * Whether `cell` may be targeted: a mapped qliphah bordering the hive. That is
+ * one within the arc's radius, or a sealed sanctum mapped beyond it (the ♄
+ * sanctum in Albedo, spec 07). Ordinary cells beyond the radius are never mapped.
+ */
 export function isTargetable(hive: Hive, cell: Hex): boolean {
-  return ring(cell) <= hive.maxRadius && hive.cells[keyOf(cell)]?.kind === 'sealed' && bordersHive(hive, cell);
+  return hive.cells[keyOf(cell)]?.kind === 'sealed' && isMapped(hive, cell) && bordersHive(hive, cell);
 }
 
 /**
@@ -35,7 +40,7 @@ export function reachesTarget(hive: Hive, cell: Hex): boolean {
 export const targetUnlocked = (state: Pick<GameState, 'session' | 'honesty'>): boolean =>
   state.session.mode === 'tending' && !state.honesty;
 
-/** Whether the player may target `cell` now: the target unlocked, and a qliphah within the arc's radius bordering the hive. */
+/** Whether the player may target `cell` now: the target unlocked, and `cell` targetable (`isTargetable`). */
 export const canTarget = (state: Pick<GameState, 'hive' | 'session' | 'honesty'>, cell: Hex): boolean =>
   targetUnlocked(state) && isTargetable(state.hive, cell);
 

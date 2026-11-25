@@ -1,174 +1,18 @@
 /**
- * The variety catalogue and the one table of tunable numbers. Every number the
- * pace runner may tune lives in TUNING; the catalogue only refers to it.
+ * The variety catalogue. Its numbers come from TUNING (tuning.ts), which every
+ * number the pace runner may tune lives in; it is re-exported here.
  */
 import { add, D, mul, type Num } from './num';
 import type { Planet, Variety } from './hive';
-import type { SignLevels } from './state';
+import { TUNING } from './tuning';
 
-/** Every tunable number of the hive, in one place (mechanics-nigredo.md). */
-export const TUNING = {
-  /** Raw qi/s a Sol emits. */
-  solEmission: 1,
-  /** Sol's Sulphur: the multiplier on qi passing through it, its own included. */
-  sulphur: 2,
-  /** How much faster the whole hive runs during a breather. */
-  breather: 2,
-  /**
-   * Banking a breather at the end of a flow session (spec 03): its length is
-   * this share of the credited time, clamped to [minSeconds, maxSeconds], and
-   * none is banked under minCredited seconds credited.
-   */
-  banking: { share: 1 / 5, minSeconds: 5 * 60, maxSeconds: 15 * 60, minCredited: 10 * 60 },
-  /** Luna's Salt: the share of passing qi fixed into Tide during flow. */
-  salt: 0.3,
-  /**
-   * Ares' Sulphur: the qi it diverts into the target counts ×this against the
-   * qliphah's resistance. It acts only on conquest, never on honey (ADR 0001).
-   */
-  ares: 2,
-  /**
-   * Zeus' Sulphur: the qi on any route passing Zeus or a glyph beside him is
-   * multiplied ×this, once per route however many it passes (ADR 0004). A
-   * geometry factor: it depends on the layout, never on a level.
-   */
-  zeus: 1.5,
-  /**
-   * The zodiac (spec 05). A sign's next level costs baseCost × costGrowth^level;
-   * a sign with no base cost cannot be bought yet. Each level adds rulerBonus
-   * to its ruler's multiplier, which applies once per route (ADR 0004), and
-   * adds triplicityBonus to its element's honey.
-   */
-  zodiac: {
-    costGrowth: 1.6,
-    rulerBonus: 0.25,
-    triplicityBonus: 0.1,
-    baseCost: { Leo: 50, Cancer: 80, Gemini: 2000, Virgo: 3500, Taurus: 6000, Libra: 9000, Aries: 60_000, Scorpio: 90_000, Sagittarius: 120_000, Pisces: 180_000 } as SignLevels,
-  },
-  /**
-   * Each path's base number, which its effect scales by strength
-   * (mechanics-nigredo.md, Paths).
-   */
-  paths: {
-    /** Tide releases ×this (spec 03). */
-    Samekh: 1.5,
-    /** Sol emission +this share. */
-    Ayin: 0.5,
-    /** The share of a stranded source's qi that decays into the nearest route. */
-    Nun: 0.2,
-    /** Breather length +this share (spec 03). */
-    Resh: 0.2,
-    /** Conquest diversion +this many points (spec 04). */
-    Tzaddi: 10,
-    /** The share of a qliphah's drain that qi entering it ignores (spec 04). */
-    Peh: 1,
-    /** Qi diverted into a qliphah in the outer ring counts +this share against resistance (mechanics-albedo.md). */
-    Teth: 0.5,
-    /** The share of qi of another tint an element-locked qliphah takes (mechanics-albedo.md). */
-    Lamed: 0.25,
-    /** A source's emission +this share for each ring it lies from the Heart (mechanics-albedo.md). */
-    Yod: 0.1,
-    /** The share of their drain qliphoth in the outer ring lose (mechanics-albedo.md). */
-    Kaph: 0.5,
-    /** The share of its resistance each qliphah beside a conquest counts as absorbed (mechanics-albedo.md). */
-    Mem: 0.1,
-  } as Readonly<Record<PathName, number>>,
-  /** Path strength is 1 + this × ln(links). */
-  pathLinks: 0.5,
-  /**
-   * Planet level thresholds, in hours of credited flow time on that planet
-   * (spec 03). Beyond the table each gap is one hour longer than the last:
-   * 23, 30, 38h…
-   */
-  planetLevels: [0.5, 1.5, 3, 5, 8, 12, 17] as readonly number[],
-  /**
-   * Flow session lengths in minutes (spec 03): the presets offered, and the
-   * bounds of a custom length.
-   */
-  flowLengths: { presets: [25, 50, 90] as readonly number[], min: 10, max: 180 },
-  /**
-   * The planet levels that, in Nigredo, bring a Grimoire entry for the variety
-   * to come (spec 03). They grant +1 allowance like any other level.
-   */
-  varietyLevels: [3, 7, 12] as readonly number[],
-  /**
-   * Conquest (spec 04). A qliphah's resistance is read from its arc's table
-   * (resistance below) × swarmFactor^swarms. From ring lockFromRing outward,
-   * lockShare of each ring's ordinary qliphoth (rounded) are element-locked. A
-   * glyph bordering the target sends divertShare of the qi leaving it, after
-   * its drain, into the target; each sealed cell bordering a glyph drains
-   * drainPerQliphah of the qi leaving it, capped at all of it.
-   */
-  conquest: { swarmFactor: 1.05, divertShare: 0.25, drainPerQliphah: 0.05, lockShare: 0.25, lockFromRing: 2 },
-  /**
-   * How far Ishtar, ♀'s second variety, diverts into the target from, in
-   * cells (mechanics-albedo.md); every other glyph must border it.
-   */
-  ishtarReach: 2,
-  /**
-   * The royal jelly every swarm so far must have paid, in all, before a new
-   * hive maps the ♄ sanctum (spec 06; ♂ and ♃ must be unsealed too). Derived
-   * with the Albedo table: it puts ♄ sanctum reached at 50–60h for the plain
-   * player (docs/build-log.md, #75).
-   */
-  saturnJelly: 500,
-  /**
-   * Each arc's resistance table (ADR 0005): an ordinary qliphah's resistance
-   * in each ring (rings[0] is ring 1), and each sanctum's as a multiple of
-   * its ring's. Set so the plain pace player reaches the progression map's
-   * hours; an unsealed planet's cell takes its ring's ordinary value.
-   * Albedo's ring 3, its ♂ and ♃ multiples and swarmFactor are derived
-   * together with the Queen row's conquest multiplier and saturnJelly
-   * (docs/build-log.md, #75): ring 3 is low enough that a hive conquers all
-   * of it, and the ♂ and ♃ sanctums are the cells a hive must grow strong
-   * enough for.
-   */
-  resistance: {
-    Nigredo: { rings: [1_000, 18_000], sanctums: { Mercury: 4 / 3, Venus: 1 } },
-    Albedo: { rings: [1_000, 18_000, 40_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60 } },
-  } as Readonly<Record<BuiltArc, ResistanceTable>>,
-  /**
-   * The elements a qliphah may be locked to in each arc: those the arc can
-   * make. Fire joins them in any hive generated once ♂ is unsealed
-   * (`lockElements` in arc.ts).
-   */
-  lockElements: {
-    Nigredo: ['Water', 'Air', 'Earth'],
-    Albedo: ['Water', 'Air', 'Earth'],
-  } as Readonly<Record<BuiltArc, readonly Element[]>>,
-  /**
-   * Royal jelly paid by a swarm (spec 06): floor((conquest × conquests +
-   * sanctum × sanctums) × (1 + log10(hive honey) / logDivisor)). A sanctum is
-   * also a conquest, so it counts 1 + 5. Fixed by the spec, not tuned.
-   */
-  jelly: { conquest: 1, sanctum: 5, logDivisor: 10 },
-  /**
-   * The Queen row (spec 06, #64): each item's next level costs base ×
-   * growth^level royal jelly, up to its cap (null for none). Starting honey
-   * opens each new hive with honey × L²; the honey multiplier makes honey at
-   * the Heart ×(1 + step × L) (ADR 0001); the conquest multiplier makes
-   * diverted qi count ×(1 + step × L) against resistance, and never reaches
-   * honey (#75); Conduit is +L permanent Conduit allowance; the starting kit
-   * opens L ring-1 cells, at most the five beside the Heart that are not the
-   * opening cell. Only the two multipliers and Conduit act on the hive a
-   * purchase is made in, so the multipliers are the cheap ones: the first
-   * swarm's 28–30 jelly buys four levels of each, and the first swarm is
-   * worthwhile on seeds 1, 4, 5, 7 and 42 (docs/build-log.md, #64 and #75).
-   */
-  queen: {
-    startingHoney: { base: 5, growth: 1.6, cap: null, honey: 100 },
-    multiplier: { base: 2, growth: 1.3, cap: null, step: 0.25 },
-    conquest: { base: 2, growth: 1.3, cap: null, step: 4 },
-    conduit: { base: 8, growth: 2, cap: 3 },
-    kit: { base: 5, growth: 1.8, cap: 5 },
-  },
-} as const;
+export { TUNING };
 
 /** The four macro stages of the game. */
 export type Arc = 'Nigredo' | 'Albedo' | 'Citrinitas' | 'Rubedo';
 
 /** The arcs built so far: those `arcOf` can return, and every arc-keyed value covers. */
-export type BuiltArc = Extract<Arc, 'Nigredo' | 'Albedo'>;
+export type BuiltArc = Extract<Arc, 'Nigredo' | 'Albedo' | 'Citrinitas'>;
 
 /**
  * One arc's resistance table (ADR 0005): an ordinary qliphah's resistance in
@@ -396,4 +240,6 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
   Ares: { planet: 'Mars', principle: 'Sulphur', tint: 'Fire', conquest: TUNING.ares, step: mercury },
   // Zeus' Sulphur acts on the routes around him, once each; the router applies it.
   Zeus: { planet: 'Jupiter', principle: 'Sulphur', tint: 'Air', amplifies: TUNING.zeus, step: mercury },
+  // Kronos' Salt fixes no Tide: it is spent on crystals (#20). Until then it passes qi on, tinting it Earth.
+  Kronos: { planet: 'Saturn', principle: 'Salt', tint: 'Earth', step: mercury },
 };

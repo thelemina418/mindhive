@@ -1568,3 +1568,34 @@ Plain swarm hours: seed 1 at 10.8, 19.2, 25.0, 30.0, 40.8, 49.2, 55.0; seed 4 at
 - A plain-player placement rule that keeps a glyph beside the hive's border would shorten the 8.3–10.8h hives and is the remaining swarm-gap miss.
 - Show royal jelly paid in all beside the Goal, so the 500 can be watched.
 - The searching player could take the sanctum rule; its seed-7 run shows what the plain player did before it.
+
+## 07: Citrinitas
+
+### #18 Citrinitas arc and unsealing ♄
+
+**Built**: the end of Albedo. The ♄ sanctum can be targeted once it borders the hive, by the player and by automated targeting, and conquering it unseals ♄ for good: allowance 1, attunement, ♑ and ♒, and ♄'s first variety, Kronos, as a plain glyph. `arcOf` returns Citrinitas once ♄ is unsealed, and `BuiltArc` covers it in every arc-keyed record (rules with `autoBuy`, resistance table, lock elements, Goal list). The Albedo Goal list continues `Reach the ♄ sanctum` → `Unseal ♄`. Grimoire: Saturn and Kronos. Save version 16. Pace runner: `♄ unsealed`. `TUNING` moved from `catalogue.ts` into `tuning.ts`, re-exported, so the catalogue stays under 400 lines. Details are in `docs/design/mechanics-citrinitas.md`.
+
+**Improvised** (provisional unless noted; #31 derives them):
+- ♄ sanctum multiple: **×80** of Albedo's ring 3 (3 200 000 × 1.05^swarms).
+- ♑ Capricorn 250 000 and ♒ Aquarius 360 000 base cost.
+- `TUNING.resistance.Citrinitas`: Albedo's table with ring 4 at 100 000. Lock elements Water, Air, Earth, Fire.
+- The Citrinitas Goal list begun with `Place Sol…`, `Conquer the shell…`, `Swarm` (done once the hive reaches ring 4).
+- Kronos's Inspector line, until #20: `Passes qi on without loss`.
+- The conquered ♄ cell stays drawn as open beyond the radius (`isMapped`), but takes no glyph.
+- The v15 → v16 migration changes no field; the bump keeps a v15 reader from loading ♄ unsealed and Kronos.
+
+**Pace runner reported** (plain player, `npm run pace -- --hours 75–80 --seed N`): the hours before ♄ are unchanged from #75.
+
+| Seed | ♄ sanctum reached (50–60h) | ♄ unsealed (~60h) |
+|---|---|---|
+| 1 | 56.7h | 62.5h, hive 8 |
+| 4 | 55.8h | 60.0h, hive 8 |
+| 5 | 51.7h | 57.5h, hive 8 |
+| 7 | 56.7h | 57.5h, hive 8 |
+| 42 | 54.2h | 57.5h, hive 9 |
+
+On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end of the 80h run: nothing in it is built yet (radius 4 is #19, the pace player's Citrinitas rules #30).
+
+**Notes for the next ticket**
+- #19: `laidOut` in `generate.ts` places ♄'s cell only when its ring is radius + 1, so a Citrinitas hive (radius 4) lays out no ♄ cell yet. Place it in ring 4 as an ordinary qliphah there.
+- Teth counts a target "in the outer ring" by `ring === maxRadius`, so the ♄ sanctum, beyond the radius, takes no Teth.

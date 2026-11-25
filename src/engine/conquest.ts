@@ -114,7 +114,8 @@ function weakened(hive: Hive, conquered: CellKey, absorbed: Record<CellKey, Num>
 export function nextAutoTarget(state: Pick<GameState, 'hive' | 'zodiac' | 'absorbed'>): Hex | null {
   const { hive } = state;
   let best: { cell: Hex; left: Num } | null = null;
-  for (const cell of cellsWithin(hive.maxRadius)) {
+  // One ring past the radius, for a sanctum mapped beyond it (the ♄ sanctum).
+  for (const cell of cellsWithin(hive.maxRadius + 1)) {
     if (!isTargetable(hive, cell)) continue;
     const at = hive.cells[keyOf(cell)];
     if (at?.kind !== 'sealed') continue;

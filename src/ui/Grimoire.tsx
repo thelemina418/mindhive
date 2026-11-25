@@ -181,6 +181,14 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: '♃ Zeus',
     body: `♃ is unsealed. Zeus is a Sulphur glyph that tints the qi passing through it Air. The qi on any route that passes Zeus, or a glyph beside Zeus, is multiplied ×${TUNING.zeus}. Each route takes this once, however many such glyphs or Zeuses it passes. It comes from where Zeus stands, never from a level. Habits can now be attuned to ♃, and ♃ levels grant more Zeus glyphs.`,
   },
+  Saturn: {
+    title: '♄ Saturn',
+    body: '♄’s sanctum lies on ring 4, past the hive’s edge, on a cell bordering two cells of ring 3. It is mapped once ♂ and ♃ are unsealed and the swarms have paid enough royal jelly. Once the hive borders it, target it like any sanctum; its resistance is far greater. Conquering it unseals ♄ for good: its first glyph and allowance, attunement for habits, and its signs, ♑ Capricorn and ♒ Aquarius.',
+  },
+  Kronos: {
+    title: '♄ Kronos',
+    body: '♄ is unsealed, and Citrinitas begins. Kronos is a Salt glyph that tints the qi passing through it Earth. Saturn is the planet of limits and of what lasts. Its Salt fixes no Tide. Habits can now be attuned to ♄, and ♄ levels grant more Kronos glyphs. The hive ♄ fell in keeps its shape; hives founded from now on reach further.',
+  },
 };
 
 /** The words of any concept, a planet's variety-to-come entries included. */

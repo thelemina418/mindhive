@@ -106,12 +106,21 @@ const albedoMilestones: Milestone[] = [
   { id: 'reach-saturn-sanctum', label: '♄ sanctum reached', target: '50–60h', reached: (s) => sanctumReached(s, 'Saturn') },
 ];
 
+/**
+ * Chunk 07: Citrinitas (07-citrinitas.md). ♄ unsealed begins the arc, at
+ * about 60h on the progression map, recorded with the hive it fell in (#18).
+ */
+const citrinitasMilestones: Milestone[] = [
+  { id: 'unseal-saturn', label: '♄ unsealed', target: '~60h', inHive: true, reached: (s) => s.unsealed.includes('Saturn') },
+];
+
 export const MILESTONES: readonly Milestone[] = [
   ...foundationMilestones,
   ...cadenceMilestones,
   ...conquestMilestones,
   ...zodiacMilestones,
   ...albedoMilestones,
+  ...citrinitasMilestones,
 ];
 
 /** Each scripted player's tending moves (#55): plain is binding, searching the guard. */

@@ -57,10 +57,9 @@ describe('signCost', () => {
     expect(cost(at(3), 'Leo')).toBeCloseTo(204.8);
   });
 
-  it('is null for a sign with no base cost yet', () => {
-    for (const sign of ['Capricorn', 'Aquarius'] as const) {
-      expect(signCost(initialState(), sign), sign).toBeNull();
-    }
+  it('prices every sign, ♑ and ♒ for when ♄ is unsealed (spec 07)', () => {
+    for (const { name } of SIGNS) expect(signCost(initialState(), name), name).not.toBeNull();
+    expect(cost(initialState(), 'Capricorn')).toBeGreaterThan(cost(initialState(), 'Pisces')!);
   });
 });
 
@@ -95,7 +94,6 @@ describe('buySign', () => {
       'outside tending': [startFlow(withHoney(1000), 0), 'Leo'],
       'with an honesty report owed': [withHoney(1000, { ...initialState(), honesty: { ...NONE_AWAY, awaySeconds: 60 } }), 'Leo'],
       'on a sealed sign': [withHoney(1e9), 'Gemini'],
-      'on an open sign with no cost': [withHoney(1e9, { ...initialState(), unsealed: ['Saturn'] }), 'Capricorn'],
       'when unaffordable': [withHoney(49), 'Leo'],
     };
     for (const [name, [state, sign]] of Object.entries(cases)) {
@@ -190,10 +188,9 @@ describe('maxBuy', () => {
     expect(maxBuy(s, 'Leo').count).toBe(2);
   });
 
-  it('is zero when the next level is unaffordable, the sign sealed, or without a cost', () => {
+  it('is zero when the next level is unaffordable or the sign sealed', () => {
     expect(maxBuy(withHoney(49), 'Leo').count).toBe(0);
     expect(maxBuy(withHoney(1e9), 'Gemini').count).toBe(0);
-    expect(maxBuy(withHoney(1e9, { ...initialState(), unsealed: ['Saturn'] }), 'Capricorn').count).toBe(0);
   });
 
   it('reaches the boundary at large honey, leaving less than the next cost', () => {
@@ -239,7 +236,6 @@ describe('buySign with max', () => {
       'outside tending': [startFlow(withHoney(1000), 0), 'Leo'],
       'with an honesty report owed': [withHoney(1000, { ...initialState(), honesty: { ...NONE_AWAY, awaySeconds: 60 } }), 'Leo'],
       'on a sealed sign': [withHoney(1e9), 'Gemini'],
-      'on an open sign with no cost': [withHoney(1e9, { ...initialState(), unsealed: ['Saturn'] }), 'Capricorn'],
       'when unaffordable': [withHoney(49), 'Leo'],
     };
     for (const [name, [state, sign]] of Object.entries(cases)) {
