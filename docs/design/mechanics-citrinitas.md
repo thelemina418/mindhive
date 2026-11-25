@@ -28,6 +28,15 @@ The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every
 - **Kronos**: Salt, tints Earth. It arrives in #18 as a plain glyph: its Salt fixes no Tide, and it passes qi on unchanged but for its Earth tint. Inspector line, until #20: `Passes qi on without loss`.
 - #20 adds its restriction (two closed sides) and its crystals.
 
+## Zodiac auto-buy (#23)
+
+- **When**: whenever honey is credited, the engine runs `autoBuy`: at a visible flow session's end (`endFlow`, by the player or by the countdown in `advanceTo`), at a breather's end (early or by itself) and when a report is answered Working. Answered Not working credits nothing, so it buys nothing (the session's trusted honey waits for the next credit). Honey made during flow is not spent mid-session: it is bought at the end.
+- **What**: `buyCheapest` buys one level at a time of the open sign whose next level costs least, zodiac order on a tie, until none is affordable. Signs only: never decans or the Queen row.
+- **Gates**: the arc's rules must have `autoBuy` (Citrinitas only) and the player's toggle `autoBuy` must be on. Refused as `buySign` is, so never with an honesty report owed.
+- **Toggle**: `setAutoBuy { on }`, a permanent setting allowed at any time, on by default, kept across swarms (a swarm keeps every field it does not reset). Toggling buys nothing by itself. Disclosure `autoBuy` follows `zodiac` from Citrinitas; the zodiac row ends in `Auto-buy · on` / `Auto-buy · off` (`aria-pressed`), and a click toggles it.
+- **Pace runner**: the players' `buy-cheapest-affordable` move is `buyCheapest` itself, so it is unchanged before Citrinitas; in Citrinitas the engine has usually bought already at the session's end, and the move finds nothing left.
+- **Improvised**: Not working triggers no auto-buy; the toggle is a `<li>` at the end of the zodiac row rather than a separate control.
+
 ## Grimoire
 
 - **Saturn** appears when the ♄ sanctum is first mapped (`hive.sanctums.Saturn` set).
@@ -35,7 +44,7 @@ The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every
 
 ## Save
 
-- Version 16 (#18). The v15 → v16 migration changes no field: ♄ unsealed and Kronos placed are new values a v15 reader cannot load, so the version rises. Later Citrinitas tickets add their fields to the same migration (`MIGRATIONS[15]`) rather than bumping again.
+- Version 16 (#18). ♄ unsealed and Kronos placed are new values a v15 reader cannot load, so the version rises. The migration adds the auto-buy toggle, on (#23). Later Citrinitas tickets add their fields to the same migration (`MIGRATIONS[15]`) rather than bumping again.
 
 ## Pace runner
 

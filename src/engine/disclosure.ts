@@ -12,6 +12,7 @@ import type { Hive, Planet, SigilKind, Variety } from './hive';
 import { allowedPlanets, availableVarieties } from './levels';
 import type { Grimoire } from './grimoire';
 import { swarmUnsealed } from './swarm';
+import { arcOf, arcRules } from './arc';
 
 /** An element the screen can show, a placeable variety or sigil readout by its name. */
 export type Disclosed =
@@ -26,6 +27,7 @@ export type Disclosed =
   | 'swarm'
   | 'target'
   | 'zodiac'
+  | 'autoBuy'
   | 'queen'
   | 'planets'
   | 'almanac'
@@ -50,6 +52,7 @@ export function disclosure(state: Judged): readonly Disclosed[] {
   const qliphah = Object.values(hive.cells).some((c) => c.kind === 'sealed');
   // The Almanac and Grimoire wait for the first ended session.
   const played = state.history.length > 0;
+  const zodiac = state.grimoire.appeared.includes('Zodiac');
   return [
     'hive',
     ...placeable,
@@ -66,7 +69,9 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     ...(hive.target ? (['target'] as const) : []),
     // The zodiac row, once the Grimoire's Zodiac concept has appeared (the first
     // affordable sign); the appeared set only grows, so the row never flickers.
-    ...(state.grimoire.appeared.includes('Zodiac') ? (['zodiac'] as const) : []),
+    ...(zodiac ? (['zodiac'] as const) : []),
+    // Its auto-buy toggle, in an arc that buys the zodiac itself (Citrinitas on).
+    ...(zodiac && arcRules(arcOf(state)).autoBuy ? (['autoBuy'] as const) : []),
     // The Queen row, from the first swarm on, when there is first jelly to spend.
     ...(state.swarms >= 1 ? (['queen'] as const) : []),
     // The planet panel, once a sanctum has unsealed its planet.

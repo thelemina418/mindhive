@@ -227,10 +227,10 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     };
   },
   // v16: Citrinitas (spec 07). ♄ can be unsealed and Kronos placed, which a
-  // v15 reader cannot load, so the version rises even though no v15 field
-  // changes. Later Citrinitas tickets add their fields here (crystals,
-  // decans, auto-buy, the Abyss crossed) rather than bumping again.
-  15: (blob) => ({ ...blob, version: 16 }),
+  // v15 reader cannot load. The zodiac auto-buy toggle starts on. Later
+  // Citrinitas tickets add their fields here (crystals, decans, the Abyss
+  // crossed) rather than bumping again.
+  15: (blob) => (isPlain(blob.state) ? { ...blob, version: 16, state: { ...blob.state, autoBuy: true } } : { ...blob, version: 16 }),
 };
 
 /**

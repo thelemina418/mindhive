@@ -5,9 +5,10 @@ import { fakeStorage, KEY, owingReport } from './store.test-helper';
 import { apply, arcOf, hexOf, initialState, keyOf, neighbours, ring, type GameState } from '../engine/engine';
 import { besideSaturn } from '../engine/saturn.test-helper';
 
-/** `state` exported, then put back as version 15 wrote it. */
+/** `state` exported, then put back as version 15 wrote it: with no auto-buy toggle. */
 const v15 = (state: GameState): string => {
   const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(state));
+  delete blob.state.autoBuy;
   return JSON.stringify({ ...blob, version: 15 });
 };
 
@@ -52,7 +53,19 @@ describe('save version 16', () => {
     });
   });
 
+  it('gives a version-15 save the auto-buy toggle, on', () => {
+    expect(createSaveStore(fakeStorage({ [KEY]: v15({ ...initialState(), autoBuy: false }) })).load()!.autoBuy).toBe(true);
+  });
+
   describe('a save after ♄ is unsealed', () => {
+    it('keeps the auto-buy toggle off', () => {
+      const s = { ...unsealedSaturn(), autoBuy: false };
+      const storage = fakeStorage();
+      createSaveStore(storage).save(s);
+      expect(createSaveStore(storage).load()).toEqual(s);
+    });
+
+
     it('round-trips exactly, Kronos and the open ♄ cell included', () => {
       const s = unsealedSaturn();
       expect(arcOf(s)).toBe('Citrinitas');
