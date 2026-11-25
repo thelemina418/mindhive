@@ -227,12 +227,14 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     };
   },
   // v16: Citrinitas (spec 07). ♄ can be unsealed and Kronos placed, which a
-  // v15 reader cannot load. The zodiac auto-buy toggle starts on, and no v15
-  // hive had a Kronos, so it has no crystals. Later Citrinitas tickets add
-  // their fields here (decans, the Abyss crossed) rather than bumping again.
+  // v15 reader cannot load. The zodiac auto-buy toggle starts on (#23). No v15
+  // hive had a Kronos, so it has no crystals (#20). The state carries decan
+  // levels and the revealed decans (#24): no v15 save could reveal or buy one.
+  // Later Citrinitas tickets add their fields here (the Abyss crossed) rather
+  // than bumping again.
   15: (blob) => {
     if (!isPlain(blob.state)) return { ...blob, version: 16 };
-    const state: Record<string, unknown> = { ...blob.state, autoBuy: true };
+    const state: Record<string, unknown> = { ...blob.state, autoBuy: true, decans: {}, revealedDecans: [] };
     if (isPlain(blob.state.hive)) state.hive = { ...blob.state.hive, crystals: [] };
     return { ...blob, version: 16, state };
   },

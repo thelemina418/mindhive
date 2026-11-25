@@ -249,8 +249,9 @@ summary {
   margin: 0 0 1rem;
 }
 
-/* The zodiac row and the Queen row: engraved readouts in one line, gold and ground only (hue is element only). */
+/* The zodiac row, the decan row and the Queen row: engraved readouts in one line, gold and ground only (hue is element only). */
 .zodiac,
+.decans,
 .queen {
   list-style: none;
   padding: 0;
@@ -261,15 +262,23 @@ summary {
 }
 
 .zodiac button,
+.decans button,
 .queen button {
   padding: 0.2rem 0.5rem;
 }
 
-/* An open sign or Queen item the honey or jelly can't cover yet: drawn unavailable, still a control. */
+/* An open sign, decan or Queen item the honey or jelly can't cover yet: drawn unavailable, still a control. */
 .zodiac button[aria-disabled='true'],
+.decans button[aria-disabled='true'],
 .queen button[aria-disabled='true'] {
   opacity: 0.55;
   cursor: default;
+}
+
+/* A sign's three decans, kept together within the row. */
+.decans li {
+  display: flex;
+  gap: 0.25rem;
 }
 
 /* A sealed sign: its symbol alone, dim, with no rule. */

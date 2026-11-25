@@ -5,12 +5,19 @@ import { fakeStorage, KEY, owingReport } from './store.test-helper';
 import { apply, arcOf, hexOf, initialState, keyOf, neighbours, ring, type GameState } from '../engine/engine';
 import { besideSaturn } from '../engine/saturn.test-helper';
 
-/** `state` exported, then put back as version 15 wrote it: no auto-buy toggle and no crystals on its hive. */
+/** `state` exported, then put back as version 15 wrote it: with none of the fields version 16 adds (auto-buy, decans, crystals). */
 const v15 = (state: GameState): string => {
   const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(state));
-  delete blob.state.autoBuy;
-  delete blob.state.hive.crystals;
-  return JSON.stringify({ ...blob, version: 15 });
+  const { autoBuy: _autoBuy, decans: _decans, revealedDecans: _revealed, ...older } = blob.state;
+  delete older.hive.crystals;
+  return JSON.stringify({ ...blob, version: 15, state: older });
+};
+
+/** `state` saved and loaded back through a fresh store, or null when the load refuses it. */
+const roundTrip = (state: GameState): GameState | null => {
+  const storage = fakeStorage();
+  createSaveStore(storage).save(state);
+  return createSaveStore(storage).load();
 };
 
 /**
@@ -38,6 +45,12 @@ describe('save version 16', () => {
   });
 
   describe('a version-15 save', () => {
+    it('loads with no decan levels and no decans revealed', () => {
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v15({ ...unsealedSaturn(), zodiac: { Leo: 12 } }) })).load()!;
+      expect(loaded.decans).toEqual({});
+      expect(loaded.revealedDecans).toEqual([]);
+    });
+
     it('fresh, loads unchanged', () => {
       expect(createSaveStore(fakeStorage({ [KEY]: v15(initialState()) })).load()).toEqual(initialState());
     });
@@ -98,6 +111,18 @@ describe('save version 16', () => {
           expect(createSaveStore(fakeStorage({ [KEY]: JSON.stringify(blob) })).load()).toBeNull();
         });
       }
+    });
+
+    it('round-trips decan levels and revealed decans exactly', () => {
+      const s = { ...unsealedSaturn(), zodiac: { Leo: 10 }, decans: { 'Leo I': 3, 'Leo III': 1 }, revealedDecans: ['Leo I', 'Leo II', 'Leo III'] } as GameState;
+      expect(roundTrip(s)).toEqual(s);
+    });
+
+    it('is refused with an unknown decan, a decan level not a whole number, or an unknown decan revealed', () => {
+      const s = unsealedSaturn();
+      expect(roundTrip({ ...s, decans: { 'Leo IV': 1 } } as unknown as GameState)).toBeNull();
+      expect(roundTrip({ ...s, decans: { 'Leo I': 1.5 } })).toBeNull();
+      expect(roundTrip({ ...s, revealedDecans: ['Leo'] } as unknown as GameState)).toBeNull();
     });
 
     it('cannot be overwritten by a stale tab', () => {

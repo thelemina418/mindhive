@@ -31,7 +31,7 @@ export const SWARM: { readonly resets: readonly SwarmItem[]; readonly keeps: rea
     { label: 'Tide', part: (s) => s.tide },
     { label: 'Placement', part: (s) => s.hive.contents },
     { label: 'Conquests, except sanctums', part: (s) => s.hive.conquered },
-    { label: 'Zodiac purchases', part: (s) => s.zodiac },
+    { label: 'Zodiac and decan purchases', part: (s) => ({ zodiac: s.zodiac, decans: s.decans }) },
     { label: 'Crystals', part: (s) => s.hive.crystals },
     { label: 'Sigil allowance not bought with jelly', part: (s) => s.hive.allowance.sigils },
   ],
@@ -42,6 +42,7 @@ export const SWARM: { readonly resets: readonly SwarmItem[]; readonly keeps: rea
     { label: 'Unsealed planets', part: (s) => s.unsealed },
     { label: 'Royal jelly', part: (s) => s.royalJelly },
     { label: 'Queen row purchases', part: (s) => s.queen },
+    { label: 'Revealed decans', part: (s) => s.revealedDecans },
   ],
 };
 
@@ -95,7 +96,7 @@ function furnish(hive: Hive, queen: GameState['queen']): Hive {
  * mapped once the jelly paid in all, this swarm's included, reaches
  * `saturnJelly`, then furnishes it
  * from the Queen row: its starting kit, permanent Conduit and starting honey.
- * Hive honey, Tide, absorbed qi, sign levels and the report are cleared, and
+ * Hive honey, Tide, absorbed qi, sign and decan levels and the report are cleared, and
  * the swarm joins the history. Everything else, real-life progress and the
  * Queen row above all, is kept.
  */
@@ -116,6 +117,7 @@ export function swarm(state: GameState, at: number): GameState {
     tide: ZERO,
     absorbed: {},
     zodiac: {},
+    decans: {},
     report: null,
     history: [...state.history, entry],
   };
