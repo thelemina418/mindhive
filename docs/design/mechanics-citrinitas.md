@@ -49,6 +49,38 @@ The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every
 - **Pace runner**: the players' `buy-cheapest-affordable` move is `buyCheapest` itself, so it is unchanged before Citrinitas; in Citrinitas the engine has usually bought already at the session's end, and the move finds nothing left.
 - **Improvised**: Not working triggers no auto-buy; the toggle is a `<li>` at the end of the zodiac row rather than a separate control.
 
+## Decans (#24)
+
+- **The 36 decans**, `DECANS` in `src/engine/decans.ts`: three per sign, in zodiac order, ids `Aries I` to `Pisces III`. Rulers follow the Chaldean order (♄ ♃ ♂ ☉ ♀ ☿ ☽) from ♂ at ♈ I, the Golden Dawn attributions: ♈ ♂ ☉ ♀, ♉ ☿ ☽ ♄, ♊ ♃ ♂ ☉, ♋ ♀ ☿ ☽, … ♓ ♄ ♃ ♂.
+- **Revealed** when its sign is at level 10 or more in Citrinitas (`revealDecans`, run after every action and every `advance`/`advanceTo`, before the Grimoire's reveal). So when ♄ falls, every sign already at 10 reveals its decans at the next action. `revealedDecans` is permanent, kept by every swarm. A v15 save loads with none revealed; they appear at its first action.
+- **Buying**: `buyDecan { decan, max, at }`, tending only, no honesty report owed, revealed only. Cost `base × growth^level`. Max-buy shares the zodiac's rule (`affordLevels` in `geometric.ts`), so a bulk buy spends exactly what single buys would. Levels are cleared on swarm. *Resets* reads `Zodiac and decan purchases`; *Keeps* gains `Revealed decans`.
+- **One effect form.** Every decan multiplies its ruler's qi on a route that passes through its shape: the route's factor for that planet is `1 + Σ bonus × level` over that planet's decans whose shape cells the route passes. The factor is taken once per route walk at the first glyph of the planet, beside (multiplied with) the signs' ruler multiplier: decans of one planet sum, never compound (ADR 0004). The shape is a layout condition and never depends on a level. Honey is still made only at the Heart (ADR 0001).
+- **Shapes** (`src/engine/shapes.ts`): `line`, three of the ruler's glyphs in consecutive cells along one axis; `triangle`, three mutually adjacent; `ring`, six on every neighbour of one cell (the centre may hold anything). A glyph is in a shape's cells if it belongs to any instance of it. The Inspector shows `Shape met` when any instance stands on the hive.
+- **Effect lines** are generated from the data: `Routes through three ♂ in a line: ♂ qi +20% a level` (line), `three ☉ in a triangle` (triangle), `six ♀ ringing a cell` (ring).
+- **♈–♋ (chosen in #24)**, **provisional** numbers:
+
+| Decan | Ruler | Shape | Bonus a level | Base | Growth |
+|---|---|---|---|---|---|
+| ♈ I | ♂ | line | +20% | 6 000 000 | 1.8 |
+| ♈ II | ☉ | triangle | +30% | 12 000 000 | 1.8 |
+| ♈ III | ♀ | ring | +60% | 24 000 000 | 1.8 |
+| ♉ I | ☿ | line | +20% | 600 000 | 1.8 |
+| ♉ II | ☽ | triangle | +30% | 1 200 000 | 1.8 |
+| ♉ III | ♄ | line | +20% | 2 400 000 | 1.8 |
+| ♊ I | ♃ | line | +20% | 200 000 | 1.8 |
+| ♊ II | ♂ | triangle | +30% | 400 000 | 1.8 |
+| ♊ III | ☉ | ring | +60% | 800 000 | 1.8 |
+| ♋ I | ♀ | line | +20% | 8 000 | 1.8 |
+| ♋ II | ☿ | triangle | +30% | 16 000 | 1.8 |
+| ♋ III | ☽ | ring | +60% | 32 000 | 1.8 |
+
+  Rings go to ☉ ☽ ♀, whose allowance runs largest; ♂ ♃ ♄, whose glyphs are few, get lines or a triangle. A ring asks six glyphs, so it pays most.
+- **Base and growth rule** (all 36, provisional): base = 100 × its sign's base cost, ×2 for II and ×4 for III; growth 1.8. Bonus 0.2 for a line, 0.3 for a triangle, 0.6 for a ring. All in `TUNING.decans`.
+- **♌–♓ are placeholders for #25**: each takes I a line, II a triangle, III a ring (`DEFAULT_SHAPES` in `decans.ts`), with the same bonus rule, so a revealed ♌ decan already works. #25 chooses their shapes and lines.
+- **The row**: `DecanRow`, below the zodiac row, gold and ground only, revealed decans only, one `<li>` per sign. Readout `♈ II · ☉ · 3 · 6.99e7` (the spec's `4.1M` is written in the game's own number format). Click buys +1, shift-click buys max. Inspector: readout, effect line, `Shape met` or `Shape not met`.
+- **Disclosure** `decans` once the first decan is revealed. **Grimoire** `Decans` at the first reveal.
+- **Save**: `decans` and `revealedDecans` added by `MIGRATIONS[15]` (v16). The shape check accepts only known decan ids, as levels (whole, non-negative) and as revealed entries.
+
 ## Paths: Zain and Cheth (#29)
 
 Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scaled by strength (`1 + 0.5·ln links`) like the eleven; each base is in `TUNING.paths`. Crystals sit on ♄'s path with ☉, conquest on its path with ♂.

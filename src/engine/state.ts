@@ -115,7 +115,23 @@ export interface GameState {
    * and kept across swarms. Buys only in an arc whose rules have `autoBuy`.
    */
   readonly autoBuy: boolean;
+  /**
+   * Each decan's level, 0 when absent. Bought with honey in tending, like
+   * sign levels, and cleared by a swarm.
+   */
+  readonly decans: DecanLevels;
+  /**
+   * The decans revealed, in the order revealed: a sign's three once it first
+   * reaches level 10 in Citrinitas. A permanent record, kept by every swarm.
+   */
+  readonly revealedDecans: readonly Decan[];
 }
+
+/** One of the 36 decans: a sign's first, second or third ten degrees (spec 07). */
+export type Decan = `${Sign} ${'I' | 'II' | 'III'}`;
+
+/** A level for each decan, 0 when absent. */
+export type DecanLevels = Readonly<Partial<Record<Decan, number>>>;
 
 /** The Queen row's five items (spec 06, #64, #75). */
 export type QueenItem = 'startingHoney' | 'multiplier' | 'conquest' | 'conduit' | 'kit';
@@ -337,6 +353,7 @@ export type Action =
   | { readonly type: 'target'; readonly cell: Hex; readonly at: number }
   | { readonly type: 'clearTarget'; readonly at: number }
   | { readonly type: 'buySign'; readonly sign: Sign; readonly max: boolean; readonly at: number }
+  | { readonly type: 'buyDecan'; readonly decan: Decan; readonly max: boolean; readonly at: number }
   | { readonly type: 'buyQueen'; readonly item: QueenItem; readonly max: boolean; readonly at: number }
   | { readonly type: 'swarm'; readonly at: number }
   | { readonly type: 'setAutoBuy'; readonly on: boolean; readonly at: number };

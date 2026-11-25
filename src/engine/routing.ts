@@ -1,7 +1,7 @@
 /**
  * The router: the hive's analytic rates, computed from the layout, the
- * sign levels and the Queen row (02-hive.md, Routing and rates; 05-zodiac.md). Pure, and cached
- * per hive, zodiac and Queen levels, so it is recomputed only when one changes, never per tick.
+ * sign levels, the Queen row and the decans (02-hive.md, Routing and rates; 05-zodiac.md). Pure, and cached
+ * per hive, zodiac, Queen and decan levels, so it is recomputed only when one changes, never per tick.
  */
 import { add, mul, sub, ZERO, type Num } from './num';
 import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, type Hex, type Hive, type Planet } from './hive';
@@ -12,7 +12,8 @@ import { stepsOn } from './reach';
 import { reachesTarget } from './target';
 import { elementBonus, rulerMultiplier } from './zodiac';
 import { queenConquest, queenMultiplier } from './queen';
-import type { QueenLevels, SignLevels } from './state';
+import { decanFactors } from './shapes';
+import type { DecanLevels, QueenLevels, SignLevels } from './state';
 
 /** One source's route: the cells from the source to the Heart, both included, or null when stranded. */
 export interface Route {
@@ -141,7 +142,8 @@ interface ConquestFactors {
 
 /**
  * Walks a route from source to Heart, each glyph applying its principle once,
- * then its tint, then its ruler multiplier (`ruler`, from sign levels) if it
+ * then its tint, then its ruler multiplier (`ruler`, from sign levels and the
+ * decans whose shapes the route passes) if it
  * is the first glyph of its planet on this walk (ADR 0004), then, at the
  * first glyph that is a Zeus or borders one, Zeus's factor, once per walk
  * however many such glyphs or Zeuses it passes (ADR 0004), and at the first
@@ -244,9 +246,10 @@ function flowAlong(
  */
 const honeyOf = (qi: Qi, zodiac: SignLevels, queen: number): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire') * queen);
 
-function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, fixing: boolean): HiveRates {
+function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean): HiveRates {
   const queen = queenMultiplier(queenLevels);
-  const ruler = (planet: Planet) => rulerMultiplier(zodiac, planet);
+  // A planet's decans whose shapes the route passes sum into one factor beside its signs' (ADR 0004).
+  const decanFactor = decanFactors(hive, decans);
   const paths = activePaths(hive);
   /** A path's strength, 0 while inactive, so `base × strengthOf` is its effect. */
   const strengthOf = (name: PathName) => paths.find((p) => p.path === name)?.strength ?? 0;
@@ -283,6 +286,7 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, fixin
       diverting = add(diverting, diverted);
       if (!at.sources.some((s) => keyOf(s) === keyOf(source))) at.sources.push(source);
     };
+    const ruler = (planet: Planet) => rulerMultiplier(zodiac, planet) * decanFactor(planet, cells);
     const { qi, tints } = flowAlong(hive, cells, emitted, fixing, ruler, conquest, crystal, passing);
     const made = honeyOf(qi, zodiac, queen);
     bySource[keyOf(source)] = add(bySource[keyOf(source)] ?? ZERO, made);
@@ -320,7 +324,7 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, fixin
   }
   if (!hive.target) return { honey, tide, diversion: {}, forgone: ZERO, routes, paths, byCell, bySource };
   // What the target costs: the same layout's honey without it.
-  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, fixing).honey;
+  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, decans, fixing).honey;
   const diversion = { [keyOf(hive.target)]: diverting };
   return { honey, tide, diversion, forgone: sub(untargeted, honey), routes, paths, byCell, bySource };
 }
@@ -352,22 +356,24 @@ export type Producing = 'flow' | 'breather';
 const NO_LEVELS: SignLevels = {};
 /** The Queen levels of a state that holds none: the cache key for every such state. */
 const NO_QUEEN: QueenLevels = {};
+/** The decan levels of a state that holds none: the cache key for every such state. */
+const NO_DECANS: DecanLevels = {};
 
 /**
- * Rates per hive, then per sign levels, then per Queen levels, so a purchase
- * of either misses and an unchanged state hits.
+ * Rates per hive, then per sign levels, then per Queen levels, then per decan
+ * levels, so a purchase of any misses and an unchanged state hits.
  */
-const cache = new WeakMap<Hive, WeakMap<SignLevels, WeakMap<QueenLevels, Partial<Record<Producing, HiveRates>>>>>();
+const cache = new WeakMap<Hive, WeakMap<SignLevels, WeakMap<QueenLevels, WeakMap<DecanLevels, Partial<Record<Producing, HiveRates>>>>>>();
 
 /**
  * The hive's rates per second at speed ×1, in flow (the default) or in a
  * breather, where nothing is fixed into Tide. They depend on the layout, the
  * sign levels (each ruler's multiplier and each element's honey bonus) and
- * the Queen row's honey multiplier, all immutable, so the result is cached
- * per hive, zodiac and Queen object.
+ * the Queen row's honey multiplier and the decan levels, all immutable, so
+ * the result is cached per hive, zodiac, Queen and decan object.
  */
 export function hiveRates(
-  state: { readonly hive: Hive; readonly zodiac?: SignLevels; readonly queen?: QueenLevels },
+  state: { readonly hive: Hive; readonly zodiac?: SignLevels; readonly queen?: QueenLevels; readonly decans?: DecanLevels },
   mode: Producing = 'flow',
 ): HiveRates {
   const zodiac = state.zodiac ?? NO_LEVELS;
@@ -376,7 +382,10 @@ export function hiveRates(
   if (!byZodiac) cache.set(state.hive, (byZodiac = new WeakMap()));
   let byQueen = byZodiac.get(zodiac);
   if (!byQueen) byZodiac.set(zodiac, (byQueen = new WeakMap()));
-  let byMode = byQueen.get(queen);
-  if (!byMode) byQueen.set(queen, (byMode = {}));
-  return (byMode[mode] ??= compute(state.hive, zodiac, queen, mode === 'flow'));
+  let byDecans = byQueen.get(queen);
+  if (!byDecans) byQueen.set(queen, (byDecans = new WeakMap()));
+  const decans = state.decans ?? NO_DECANS;
+  let byMode = byDecans.get(decans);
+  if (!byMode) byDecans.set(decans, (byMode = {}));
+  return (byMode[mode] ??= compute(state.hive, zodiac, queen, decans, mode === 'flow'));
 }

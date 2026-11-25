@@ -4,7 +4,14 @@
  * the catalogue only refers to it, and re-exports it.
  */
 import type { BuiltArc, Element, PathName, ResistanceTable } from './catalogue';
-import type { SignLevels } from './state';
+import type { Decan, SignLevels } from './state';
+
+/** A decan's tunable numbers: its first level's cost, the growth of each next, and the share a level adds. */
+export interface DecanTuning {
+  readonly base: number;
+  readonly growth: number;
+  readonly bonus: number;
+}
 
 /** Every tunable number of the hive, in one place (mechanics-nigredo.md). */
 export const TUNING = {
@@ -168,6 +175,28 @@ export const TUNING = {
    * swarm's 28–30 jelly buys four levels of each, and the first swarm is
    * worthwhile on seeds 1, 4, 5, 7 and 42 (docs/build-log.md, #64 and #75).
    */
+  /**
+   * The decans (spec 07, #24): each decan's next level costs base ×
+   * growth^level honey, and each level adds `bonus` to its ruler's factor on
+   * a route through its shape (ADR 0004). Provisional: base is 100 × its
+   * sign's base cost, ×2 for II and ×4 for III; growth 1.8; bonus 0.2 for a
+   * line, 0.3 for a triangle and 0.6 for a ring (mechanics-citrinitas.md).
+   * #31 derives them.
+   */
+  decans: {
+    'Aries I': { base: 6_000_000, growth: 1.8, bonus: 0.2 }, 'Aries II': { base: 12_000_000, growth: 1.8, bonus: 0.3 }, 'Aries III': { base: 24_000_000, growth: 1.8, bonus: 0.6 },
+    'Taurus I': { base: 600_000, growth: 1.8, bonus: 0.2 }, 'Taurus II': { base: 1_200_000, growth: 1.8, bonus: 0.3 }, 'Taurus III': { base: 2_400_000, growth: 1.8, bonus: 0.2 },
+    'Gemini I': { base: 200_000, growth: 1.8, bonus: 0.2 }, 'Gemini II': { base: 400_000, growth: 1.8, bonus: 0.3 }, 'Gemini III': { base: 800_000, growth: 1.8, bonus: 0.6 },
+    'Cancer I': { base: 8_000, growth: 1.8, bonus: 0.2 }, 'Cancer II': { base: 16_000, growth: 1.8, bonus: 0.3 }, 'Cancer III': { base: 32_000, growth: 1.8, bonus: 0.6 },
+    'Leo I': { base: 5_000, growth: 1.8, bonus: 0.2 }, 'Leo II': { base: 10_000, growth: 1.8, bonus: 0.3 }, 'Leo III': { base: 20_000, growth: 1.8, bonus: 0.6 },
+    'Virgo I': { base: 350_000, growth: 1.8, bonus: 0.2 }, 'Virgo II': { base: 700_000, growth: 1.8, bonus: 0.3 }, 'Virgo III': { base: 1_400_000, growth: 1.8, bonus: 0.6 },
+    'Libra I': { base: 900_000, growth: 1.8, bonus: 0.2 }, 'Libra II': { base: 1_800_000, growth: 1.8, bonus: 0.3 }, 'Libra III': { base: 3_600_000, growth: 1.8, bonus: 0.6 },
+    'Scorpio I': { base: 9_000_000, growth: 1.8, bonus: 0.2 }, 'Scorpio II': { base: 18_000_000, growth: 1.8, bonus: 0.3 }, 'Scorpio III': { base: 36_000_000, growth: 1.8, bonus: 0.6 },
+    'Sagittarius I': { base: 12_000_000, growth: 1.8, bonus: 0.2 }, 'Sagittarius II': { base: 24_000_000, growth: 1.8, bonus: 0.3 }, 'Sagittarius III': { base: 48_000_000, growth: 1.8, bonus: 0.6 },
+    'Capricorn I': { base: 25_000_000, growth: 1.8, bonus: 0.2 }, 'Capricorn II': { base: 50_000_000, growth: 1.8, bonus: 0.3 }, 'Capricorn III': { base: 100_000_000, growth: 1.8, bonus: 0.6 },
+    'Aquarius I': { base: 36_000_000, growth: 1.8, bonus: 0.2 }, 'Aquarius II': { base: 72_000_000, growth: 1.8, bonus: 0.3 }, 'Aquarius III': { base: 144_000_000, growth: 1.8, bonus: 0.6 },
+    'Pisces I': { base: 18_000_000, growth: 1.8, bonus: 0.2 }, 'Pisces II': { base: 36_000_000, growth: 1.8, bonus: 0.3 }, 'Pisces III': { base: 72_000_000, growth: 1.8, bonus: 0.6 },
+  } as Readonly<Record<Decan, DecanTuning>>,
   queen: {
     startingHoney: { base: 5, growth: 1.6, cap: null, honey: 100 },
     multiplier: { base: 2, growth: 1.3, cap: null, step: 0.25 },

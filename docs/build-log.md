@@ -1632,6 +1632,19 @@ On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end 
 **Notes for the next ticket**
 - #30 (pace player): crystals change nothing until the plain player places Kronos, so the hours up to ♄ unsealed are unchanged.
 
+### #24 Decans: reveal, buy, the row and the three shapes
+
+**Built**: the second honey row. 36 decans in Chaldean order (`DECANS`), revealed per sign at level 10 in Citrinitas and kept across swarms; `buyDecan` mirroring `buySign` (tending, no report owed, revealed only, max-buy shared with the zodiac via `geometric.ts`); the shape engine (`shapes.ts`: line, triangle, ring) folded into `hiveRates` as one factor per planet per route, beside the signs' ruler multiplier, with the cache keyed on decan levels; `DecanRow`, the Inspector's decan lines, disclosure `decans`, the Grimoire's Decans entry; *Resets* `Zodiac and decan purchases`, *Keeps* `Revealed decans`; `decans` and `revealedDecans` in the v16 save. Glossary: Decan, Shape. Details are in `docs/design/mechanics-citrinitas.md`.
+
+**Improvised** (provisional; #31 derives them):
+- One effect form for every decan: its ruler's qi ×(1 + Σ bonus × level) on a route through its shape.
+- Bonus a level: line 0.2, triangle 0.3, ring 0.6. Base 100 × the sign's base cost (×2 for II, ×4 for III), growth 1.8.
+- ♈–♋ shapes: ♈ ♂ line, ☉ triangle, ♀ ring; ♉ ☿ line, ☽ triangle, ♄ line; ♊ ♃ line, ♂ triangle, ☉ ring; ♋ ♀ line, ☿ triangle, ☽ ring.
+- ♌–♓ take I line, II triangle, III ring until #25 chooses theirs.
+- Reveal runs after every action and every clock advance, so signs already at 10 when ♄ falls reveal at the next action.
+
+**Pace runner**: not re-run; the plain player buys no decans yet (#30).
+
 ### #29 Zain and Cheth
 
 **Built**: the two paths that join ♄. Zain ♄–☉ (Lovers) raises a crystal's factor; Cheth ♄–♂ (Chariot) makes diverted qi count more against any target's resistance. Both are `PathName`s in `PATHS` with bases in `TUNING.paths`, so path lines, letters and the Inspector entry work as for the eleven. The router takes the crystal factor as a parameter of `flowAlong`; Cheth multiplies `ConquestFactors.counts`. Glossary **Path names** and the Grimoire Paths entry name both. Tests: `src/engine/saturn-paths.test.ts`, `src/ui/paths.test.tsx`, `src/ui/Grimoire.test.tsx`. No save change (paths are derived from the layout).
@@ -1640,4 +1653,3 @@ On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end 
 - Zain: a crystal's factor **+0.5** × strength (×2 at strength 1, from ×1.5).
 - Cheth: diverted qi counts **+25%** × strength against resistance, on every ring.
 - The crystal cell's Inspector line keeps the base ×1.5; the Zain entry gives the rest.
-
