@@ -197,6 +197,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: 'Decans',
     body: 'Each sign holds three decans of ten degrees, each ruled by a planet in the old Chaldean order. A sign’s decans are revealed when it reaches level 10, and stay revealed in every later hive. They are bought with honey, and a swarm clears their levels as it clears the signs’. A decan acts only where its ruler’s glyphs form its shape: a line, a triangle or a ring. A route through that shape carries more of its ruler’s qi.',
   },
+  Spirit: {
+    title: '🜀 Spirit',
+    body: 'Spirit, the fifth element, has formed. It forms at a meeting: a glyph or Conduit with qi passing through, where the qi leaving it and the qi leaving the cells beside it carry Fire, Water, Air and Earth between them. All the qi leaving a meeting is Spirit, and no glyph tints it again. At the Heart it makes honey like any qi, with no triplicity bonus. The Heart’s Inspector shows how much arrives.',
+  },
 };
 
 /** The words of any concept, a planet's variety-to-come entries included. */

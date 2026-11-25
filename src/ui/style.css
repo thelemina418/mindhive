@@ -6,6 +6,8 @@
   --water: #4f8fd6;
   --air: #d8d27a;
   --earth: #7a9a52;
+  /* Spirit's own hue: used for Spirit qi and nothing else. */
+  --spirit: #b48be8;
   color-scheme: dark;
 }
 
@@ -234,6 +236,10 @@ summary {
 
 .qi.earth {
   fill: var(--earth);
+}
+
+.qi.spirit {
+  fill: var(--spirit);
 }
 
 .allowance {

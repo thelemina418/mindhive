@@ -127,8 +127,14 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
 /** Whether `x` names a path. */
 export const isPath = (x: unknown): x is PathName => typeof x === 'string' && Object.hasOwn(PATHS, x);
 
-/** The four elements a glyph may tint qi with. Spirit comes later. */
-export type Element = 'Fire' | 'Water' | 'Air' | 'Earth';
+/** The four elements a glyph may tint qi with. No glyph tints qi Spirit. */
+export type TintElement = 'Fire' | 'Water' | 'Air' | 'Earth';
+
+/** The kind of a portion of qi: one of the four, or Spirit (🜀), which forms only at a meeting. */
+export type Element = TintElement | 'Spirit';
+
+/** The four elements whose meeting makes Spirit. */
+export const FOUR_ELEMENTS: readonly TintElement[] = ['Fire', 'Water', 'Air', 'Earth'];
 
 export type Principle = 'Sulphur' | 'Salt' | 'Mercury';
 
@@ -139,7 +145,7 @@ export type Principle = 'Sulphur' | 'Salt' | 'Mercury';
 export interface Qi {
   /** qi/s still travelling to the Heart. */
   readonly rate: Num;
-  /** The element of the last glyph that tinted it, or null while raw. */
+  /** The element of the last glyph that tinted it, or null while raw; Spirit from a meeting on, for good. */
   readonly tint: Element | null;
   /** qi/s fixed into Tide along the way so far. */
   readonly fixed: Num;
@@ -148,8 +154,8 @@ export interface Qi {
 export interface VarietyInfo {
   readonly planet: Planet;
   readonly principle: Principle;
-  /** The element this glyph tints passing qi with, or null if it leaves the tint alone. */
-  readonly tint: Element | null;
+  /** The element this glyph tints passing qi with, or null if it leaves the tint alone. Never Spirit. */
+  readonly tint: TintElement | null;
   /** Raw qi/s emitted, for a source; absent for a glyph that emits nothing. */
   readonly emits?: Num;
   /** True when Ayin boosts this source's emission ("Sol emission +50%"). */

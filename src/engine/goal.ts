@@ -8,6 +8,7 @@ import { TUNING, type BuiltArc } from './catalogue';
 import { hexOf, keyOf, OPENING_DIRECTION, ring, type Hive, type Planet } from './hive';
 import { bordersHive } from './target';
 import { hiveRates } from './routing';
+import { spiritForms } from './meeting';
 import { gte } from './num';
 import { jellyPaid, type HistoryEntry } from './state';
 
@@ -99,15 +100,19 @@ const ALBEDO_GOALS: readonly GoalItem[] = [
 /** Whether this hive was founded in Citrinitas: it reaches ring 4. */
 const citrinitasHive = (state: Judged): boolean => state.hive.maxRadius >= 4;
 
+/** Whether Spirit flows in this hive's layout: per hive, so a new hive must make it again. */
+const spiritMade = (state: Judged): boolean => spiritForms(hiveRates(state));
+
 /**
  * Citrinitas's priority list (spec 07, Goal line), begun: a new hive's first
- * two Goals, then `Swarm`, done once a hive has been founded in Citrinitas.
- * The Spirit and Abyss tickets add their items after it.
+ * two Goals, then `Swarm`, done once a hive has been founded in Citrinitas,
+ * then `Make Spirit`. The Abyss ticket adds its items after it.
  */
 const CITRINITAS_GOALS: readonly GoalItem[] = [
   { text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
   { text: 'Conquer the shell beside the Heart', done: shellConquered },
   { text: 'Swarm', done: citrinitasHive },
+  { text: 'Make Spirit', done: spiritMade },
 ];
 
 /**

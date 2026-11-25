@@ -6,7 +6,7 @@
 import { gte, mul, pow, sub, ZERO, type Num } from './num';
 import { affordLevels } from './geometric';
 import type { Planet } from './hive';
-import { TUNING, type Element } from './catalogue';
+import { TUNING, type Element, type TintElement } from './catalogue';
 import { unsealedPlanets } from './habits';
 import type { GameState, Sign, SignLevels } from './state';
 
@@ -15,8 +15,8 @@ export interface SignInfo {
   readonly symbol: string;
   /** The planet the sign strengthens; the sign opens once it is unsealed. */
   readonly ruler: Planet;
-  /** The element of the sign's triplicity. */
-  readonly element: Element;
+  /** The element of the sign's triplicity: one of the four, never Spirit, so Spirit honey takes no bonus. */
+  readonly element: TintElement;
 }
 
 /** The twelve signs, in zodiac order. */
