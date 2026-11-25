@@ -78,6 +78,10 @@ export const TUNING = {
     Kaph: 0.5,
     /** The share of its resistance each qliphah beside a conquest counts as absorbed (mechanics-albedo.md). */
     Mem: 0.1,
+    /** A crystal's factor +this (mechanics-citrinitas.md, provisional). */
+    Zain: 0.5,
+    /** Qi diverted into any qliphah counts +this share against resistance (mechanics-citrinitas.md, provisional). */
+    Cheth: 0.25,
   } as Readonly<Record<PathName, number>>,
   /** Path strength is 1 + this × ln(links). */
   pathLinks: 0.5,

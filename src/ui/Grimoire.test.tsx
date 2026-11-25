@@ -63,6 +63,12 @@ describe('Grimoire entries', () => {
     expect(body).toContain(`+${Math.round(TUNING.zodiac.triplicityBonus * 100)}%`);
   });
 
+  it('mentions the two ♄ paths in the Paths entry', () => {
+    const { body } = entryFor('Paths');
+    expect(body).toContain('crystals on Zain (♄–☉)');
+    expect(body).toContain('conquest on Cheth (♄–♂)');
+  });
+
   it('draws a small diagram for the entries a picture helps', () => {
     for (const concept of ['Heart', 'Route', 'Tint', 'Paths'] as const) expect(entryFor(concept).diagram, concept).toBeTruthy();
   });

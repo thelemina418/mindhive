@@ -1631,3 +1631,13 @@ On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end 
 
 **Notes for the next ticket**
 - #30 (pace player): crystals change nothing until the plain player places Kronos, so the hours up to ♄ unsealed are unchanged.
+
+### #29 Zain and Cheth
+
+**Built**: the two paths that join ♄. Zain ♄–☉ (Lovers) raises a crystal's factor; Cheth ♄–♂ (Chariot) makes diverted qi count more against any target's resistance. Both are `PathName`s in `PATHS` with bases in `TUNING.paths`, so path lines, letters and the Inspector entry work as for the eleven. The router takes the crystal factor as a parameter of `flowAlong`; Cheth multiplies `ConquestFactors.counts`. Glossary **Path names** and the Grimoire Paths entry name both. Tests: `src/engine/saturn-paths.test.ts`, `src/ui/paths.test.tsx`, `src/ui/Grimoire.test.tsx`. No save change (paths are derived from the layout).
+
+**Improvised** (provisional; #31 derives them):
+- Zain: a crystal's factor **+0.5** × strength (×2 at strength 1, from ×1.5).
+- Cheth: diverted qi counts **+25%** × strength against resistance, on every ring.
+- The crystal cell's Inspector line keeps the base ×1.5; the Zain entry gives the rest.
+
