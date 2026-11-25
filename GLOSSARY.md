@@ -93,6 +93,10 @@ _Avoid_: Luna II, full moon, tide pool
 ☉'s second variety (Sulphur, raw). A source like Sol whose qi shines in a straight line across any number of empty cells to the first glyph or sigil, or to the Heart: that line is one step, and the cells it crosses are not on the route.
 _Avoid_: Beam, laser, Sol II
 
+**Shemesh**:
+☉'s third variety (Sulphur, Fire), granted at ☉ level 7 in Citrinitas. A source like Sol. The qi it sends into the Heart (its own, and any route's it passes on) arrives as **Spirit**, so it works only from ring 1. It is not a **Meeting**.
+_Avoid_: Sol III, Spirit glyph, quickener
+
 **Ishtar**:
 ♀'s second variety (Mercury, Water). It diverts into the target from up to two cells away, so a glyph set back from the qliphoth, out of their drain, can still feed a conquest.
 _Avoid_: Magnet, ranged, Aphrodite II
@@ -124,7 +128,7 @@ The kind of a portion of qi: 🜂 Fire, 🜄 Water, 🜁 Air, 🜃 Earth, and la
 _Avoid_: Subtype, flavor, color
 
 **Spirit**:
-The rare fifth element (🜀), which crowns the four and unlocks in Citrinitas. It forms only at a **Meeting** (or at the Heart by ☉'s Spirit variety). No glyph tints qi Spirit, and Spirit is never tinted again. It has its own hue, used for nothing else. At the Heart it makes honey with no triplicity bonus.
+The rare fifth element (🜀), which crowns the four and unlocks in Citrinitas. It forms only at a **Meeting** (or at the Heart by ☉'s **Shemesh**). No glyph tints qi Spirit, and Spirit is never tinted again. It has its own hue, used for nothing else. At the Heart it makes honey with no triplicity bonus.
 _Avoid_: Aether, quintessence (as UI terms)
 
 **Meeting**:

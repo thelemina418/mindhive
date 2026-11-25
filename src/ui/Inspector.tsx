@@ -43,6 +43,7 @@ import {
 /** Each variety's single effect sentence, its numbers taken from TUNING. */
 const EFFECT: Record<Variety, string> = {
   Sol: `Emits raw qi and multiplies passing qi ×${TUNING.sulphur}`,
+  Shemesh: `Emits qi; what it sends into the Heart arrives as ${ELEMENT_SYMBOL.Spirit} Spirit`,
   Helios: 'Shines straight across empty cells to the next glyph or the Heart',
   Luna: `Fixes ${Math.round(TUNING.salt * 100)}% of passing qi into Tide`,
   Selene: `Fixes ${Math.round(TUNING.salt * 100)}% of each route beside it into Tide; no drain beside it in a breather`,

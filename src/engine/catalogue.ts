@@ -208,6 +208,12 @@ export interface VarietyInfo {
    */
   readonly crystallises?: true;
   /**
+   * True when the qi the glyph sends into the Heart, its own and any route's
+   * it passes on, arrives as Spirit (Shemesh): the router reads it at the
+   * Heart's step (`heart.ts`), so it acts only from ring 1.
+   */
+  readonly quickens?: true;
+  /**
    * How far, in cells, the glyph diverts into the target from: 1, bordering
    * it, when absent; Ishtar's is TUNING.ishtarReach.
    */
@@ -260,6 +266,16 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
     emits: D(TUNING.solEmission),
     ayin: true,
     shines: true,
+    step: sulphur,
+  },
+  // Shemesh is a source like Sol; its Fire tint is what it shows its neighbours, since what it sends into the Heart is Spirit.
+  Shemesh: {
+    planet: 'Sun',
+    principle: 'Sulphur',
+    tint: 'Fire',
+    emits: D(TUNING.solEmission),
+    ayin: true,
+    quickens: true,
     step: sulphur,
   },
   Luna: { planet: 'Moon', principle: 'Salt', tint: 'Water', store: 'Tide', step: salt },

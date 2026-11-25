@@ -28,13 +28,17 @@ export const planetAllowance = (state: Judged, planet: Planet): number =>
 /**
  * The varieties a planet's allowance can be spent on, in the order granted:
  * its first while it has any allowance, and in Albedo its second from the
- * first variety level (TUNING.varietyLevels[0]). They share the allowance.
+ * first variety level (TUNING.varietyLevels[0]), and from Citrinitas its third
+ * from the second (TUNING.varietyLevels[1]). They share the allowance.
  */
 export function availableVarieties(state: Judged, planet: Planet): readonly Variety[] {
   if (planetAllowance(state, planet) <= 0) return [];
-  const [first, second] = VARIETIES[planet] ?? [];
-  const deeper = arcOf(state) !== 'Nigredo' && planetLevel(state.planetTime[planet] ?? 0) >= TUNING.varietyLevels[0]!;
-  return [first, ...(deeper ? [second] : [])].filter((v): v is Variety => v !== undefined);
+  const [first, second, third] = VARIETIES[planet] ?? [];
+  const arc = arcOf(state);
+  const level = planetLevel(state.planetTime[planet] ?? 0);
+  const deeper = arc !== 'Nigredo' && level >= TUNING.varietyLevels[0]!;
+  const deepest = arc !== 'Nigredo' && arc !== 'Albedo' && level >= TUNING.varietyLevels[1]!;
+  return [first, ...(deeper ? [second] : []), ...(deepest ? [third] : [])].filter((v): v is Variety => v !== undefined);
 }
 
 /** The planets with any glyph allowance, base or earned by level. */

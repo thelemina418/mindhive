@@ -49,6 +49,16 @@ The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every
 - **Grimoire**: `♄ Shabbathai` appears when it is granted. A planet's variety-to-come entry (`Saturn 3`) is no longer revealed once that level's variety is already granted, since its own entry stands instead (it said the variety comes "in a later arc"). This applies to every planet; it changes nothing for a planet whose level entry appeared in an earlier arc.
 - **Save**: none. A v16 save may hold a Shabbathai, which the shape check accepts as any catalogue variety.
 
+## Third varieties and Shemesh (☉'s third variety, #27)
+
+- **Grant**: in Citrinitas (any arc after Albedo), a planet at `TUNING.varietyLevels[1]` (7) or above has its third variety, `VARIETIES[planet][2]`, in `availableVarieties`. The level's +1 allowance is unchanged in every arc, and all three varieties share it (ADR 0002). In Albedo a level-7 planet keeps its two and its `Sun 7` variety-to-come entry. Level 12 grants only +1 allowance. Only ☉ has a third variety so far; ☽ ☿ ♀ append theirs at index 2 (#28) and get the grant, the Grimoire's variety-to-come skip and the drag source for free. ♂ ♃ get none in this chunk.
+- **Shemesh** (the Hebrew for the Sun, as Shabbathai is Saturn's), **improvised**: Sulphur, tints **Fire**, a source like Sol (`emits` `TUNING.solEmission`, boosted by Ayin, doubling passing qi). Its role is decided: the qi it sends into the Heart arrives as **Spirit**. The geometry: it does so only for walks whose last step into the Heart is from its cell, so it must stand on ring 1, and routes must be laid to pass through it. From further out it is a Fire Sol. **No new number.**
+- **Fire tint** (improvised): what its neighbours read for meetings, since what it sends into the Heart is Spirit. It also means a ring-1 Shemesh can help close a meeting beside it.
+- **Router**: `intoTheHeart` (`heart.ts`) runs after `flowAlong` on every walk: if the cell before the Heart quickens (`VarietyInfo.quickens`), the arriving qi and the route's last tint (the Heart's entry) turn Spirit. It is not a meeting (`meetings` untouched, `CellFlow.meeting` false), and the cell's own `CellFlow.spirit` stays 0, since it is the Heart that makes it. Qi it diverts into a target is not Spirit: only what it sends into the Heart is. `HiveRates.spirit`, honey (×1, no triplicity bonus; ×Queen), the route hue, the Grimoire Spirit entry, the `spirit` disclosure and the `Make Spirit` Goal follow with no further change.
+- **Inspector**: `Emits qi; what it sends into the Heart arrives as 🜀 Spirit`. The Heart's Inspector shows the Spirit rate (#21's line).
+- **Grimoire**: `☉ Shemesh` appears when granted, in place of `Sun 7`. The variety-to-come text no longer says "each planet has one variety in this arc" (false from Albedo on): it now says the variety comes into play in a later arc, and that for now the level grants +1 allowance.
+- **Save**: none. Shemesh is a new catalogue variety, which the v16 shape check accepts as any.
+
 ## Zodiac auto-buy (#23)
 
 - **When**: whenever honey is credited, the engine runs `autoBuy`: at a visible flow session's end (`endFlow`, by the player or by the countdown in `advanceTo`), at a breather's end (early or by itself) and when a report is answered Working. Answered Not working credits nothing, so it buys nothing (the session's trusted honey waits for the next credit). Honey made during flow is not spent mid-session: it is bought at the end.
@@ -133,6 +143,7 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 - **Saturn** appears when the ♄ sanctum is first mapped (`hive.sanctums.Saturn` set).
 - **Kronos** appears when ♄ is unsealed.
 - **Shabbathai** appears when it is granted, at ♄ level 3 (#26).
+- **Shemesh** appears when it is granted, at ☉ level 7 in Citrinitas (#27).
 
 ## Spirit and meetings (#21)
 
