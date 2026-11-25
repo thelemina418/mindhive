@@ -4,7 +4,7 @@
  * the Queen levels and the history entries on their own, since which cell holds which state depends on the seed and on
  * play, and a fresh game has no levels to compare against.
  */
-import { initialState, QUEEN_ITEMS, TUNING, type GameState } from '../engine/engine';
+import { initialState, isDecan, QUEEN_ITEMS, TUNING, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -59,6 +59,12 @@ const queenFits = (queen: unknown): boolean =>
     return known !== undefined && (cap === null || (level as number) <= cap!);
   });
 
+/** Whether `decans` is a record of decan levels, each a known decan's, a non-negative whole number. */
+const decansFit = (decans: unknown): boolean => levelsFit(decans) && Object.keys(decans as Plain).every(isDecan);
+
+/** Whether `revealed` lists known decans. */
+const revealedFit = (revealed: unknown): boolean => Array.isArray(revealed) && revealed.every(isDecan);
+
 /** Whether `sanctums` maps planets to cell keys: which planets a hive placed depends on its arc, not a template. */
 const sanctumsFit = (sanctums: unknown): boolean => isPlain(sanctums) && Object.values(sanctums).every((k) => typeof k === 'string');
 
@@ -93,9 +99,9 @@ const template = (): unknown => {
 /**
  * Whether a decoded `state` has a game state's shape: `fits` the template, its
  * hive's cells `cellsFit`, its sign levels `levelsFit`, its Queen levels
- * `queenFits` and its history `historyFits`.
+ * `queenFits`, its decans `decansFit` and `revealedFit` and its history `historyFits`.
  */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
-  return fits(state, template()) && cellsFit(s.hive.cells) && sanctumsFit(s.hive.sanctums) && levelsFit(s.zodiac) && queenFits(s.queen) && historyFits(s.history);
+  return fits(state, template()) && cellsFit(s.hive.cells) && sanctumsFit(s.hive.sanctums) && levelsFit(s.zodiac) && queenFits(s.queen) && decansFit(s.decans) && revealedFit(s.revealedDecans) && historyFits(s.history);
 }

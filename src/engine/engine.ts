@@ -13,6 +13,7 @@ import { breathe, breatherHoney, endBreather, takeBreather } from './breather';
 import { buySign, signAffordable, SIGNS } from './zodiac';
 import { swarm } from './swarm';
 import { buyQueen } from './queen';
+import { buyDecan, revealDecans } from './decans';
 import { earn, session, sessionPlanet, type Action, type GameState, type Mode } from './state';
 
 export * from './hive';
@@ -35,6 +36,8 @@ export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, plan
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
 export { bankedFor, isFlowLength, remainingSeconds } from './flow';
 export { breatherLength } from './breather';
+export { buyDecan, decanAffordable, decanCost, decanEffect, decanInfo, decanLevel, decanMaxBuy, DECANS, isDecan, REVEAL_LEVEL, type DecanInfo, type Shape } from './decans';
+export { shapeCells, shapeMet } from './shapes';
 export { anySignAffordable, elementBonus, isSign, levelsOf, maxBuy, rulerMultiplier, signAffordable, signCost, signInfo, signOpen, SIGNS, type SignInfo } from './zodiac';
 
 /**
@@ -82,15 +85,24 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     grimoire: openingGrimoire(),
     zodiac: {},
     queen: {},
+    decans: {},
+    revealedDecans: [],
   });
 }
 
 /**
- * Applies one action, then reveals any Grimoire concept the result shows.
+ * Reveals what a changed state now shows: the decans of signs at level 10
+ * (in an arc that reveals them), then the Grimoire's concepts, which the
+ * first decan revealed may be one of.
+ */
+const settle = (state: GameState): GameState => reveal(revealDecans(state));
+
+/**
+ * Applies one action, then reveals any decan and Grimoire concept the result shows.
  * An action that changes nothing returns the very same state; each is a
  * no-op when illegal.
  */
-export const apply = (state: GameState, action: Action): GameState => reveal(applyAction(state, action));
+export const apply = (state: GameState, action: Action): GameState => settle(applyAction(state, action));
 
 function applyAction(state: GameState, action: Action): GameState {
   switch (action.type) {
@@ -140,6 +152,8 @@ function applyAction(state: GameState, action: Action): GameState {
     // One level, or with `max` as many as honey covers.
     case 'buySign':
       return buySign(state, action.sign, action.max);
+    case 'buyDecan':
+      return buyDecan(state, action.decan, action.max);
     case 'buyQueen':
       return buyQueen(state, action.item, action.max);
     case 'swarm':
@@ -167,7 +181,7 @@ function layout(state: GameState, change: (hive: Hive) => Hive): GameState {
  * running one also releases its Tide (see `breathe`). Zero, negative or
  * non-finite `seconds` change nothing, so credited time can never fall.
  */
-export const advance = (state: GameState, seconds: number, mode: Mode): GameState => reveal(pass(state, seconds, mode));
+export const advance = (state: GameState, seconds: number, mode: Mode): GameState => settle(pass(state, seconds, mode));
 
 function pass(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
@@ -235,7 +249,7 @@ function produce(state: GameState, seconds: number, mode: Mode): GameState {
  * A paused session passes no time at all. With no clock yet it only starts
  * one; it never runs the clock backwards.
  */
-export const advanceTo = (state: GameState, now: number): GameState => reveal(passTo(state, now));
+export const advanceTo = (state: GameState, now: number): GameState => settle(passTo(state, now));
 
 function passTo(state: GameState, now: number): GameState {
   if (state.clock === null) return { ...state, clock: now };

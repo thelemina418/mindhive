@@ -26,6 +26,7 @@ export type Disclosed =
   | 'swarm'
   | 'target'
   | 'zodiac'
+  | 'decans'
   | 'queen'
   | 'planets'
   | 'almanac'
@@ -39,6 +40,7 @@ type Judged = {
   readonly swarms: number;
   readonly history: readonly unknown[];
   readonly grimoire: Grimoire;
+  readonly revealedDecans: readonly unknown[];
 };
 
 /** The unlocked elements, in screen order. A fresh game gives exactly the seven of the first screen. */
@@ -67,6 +69,8 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     // The zodiac row, once the Grimoire's Zodiac concept has appeared (the first
     // affordable sign); the appeared set only grows, so the row never flickers.
     ...(state.grimoire.appeared.includes('Zodiac') ? (['zodiac'] as const) : []),
+    // The decan row, once the first decan is revealed; revealed decans are kept, so it never flickers.
+    ...(state.revealedDecans.length > 0 ? (['decans'] as const) : []),
     // The Queen row, from the first swarm on, when there is first jelly to spend.
     ...(state.swarms >= 1 ? (['queen'] as const) : []),
     // The planet panel, once a sanctum has unsealed its planet.
