@@ -74,16 +74,17 @@ function Mark({ x, y, content }: { x: number; y: number; content: Content }) {
 }
 
 /**
- * A closing glyph's (Kronos's) closed sides: a short stroke on each hex edge
- * it shares with a cell of its own ring, where routes may not pass.
+ * A closing glyph's closed sides, where routes may not pass: a short stroke on
+ * each hex edge it shares with a cell of its own ring (Kronos, `along`), or
+ * with a cell of another ring (Shabbathai, `across`).
  */
-function ClosedSides({ cell }: { cell: Hex }) {
+function ClosedSides({ cell, side }: { cell: Hex; side: 'along' | 'across' }) {
   const [x, y] = centre(cell);
   const half = SIZE * 0.4;
   return (
     <>
       {neighbours(cell)
-        .filter((n) => ring(n) === ring(cell))
+        .filter((n) => (ring(n) === ring(cell)) === (side === 'along'))
         .map((n) => {
           const [nx, ny] = centre(n);
           // The edge's midpoint lies halfway to the neighbour's centre; the edge runs across that line.
@@ -117,6 +118,7 @@ function Cell({ hive, targetShare, cell, picked, inspected, available, onClick, 
   const drawn: Drawn = isMapped(hive, cell) ? state.kind : 'unmapped';
   const [x, y] = centre(cell);
   const content = drawn === 'open' ? hive.contents[k] : undefined;
+  const closes = content?.kind === 'glyph' ? CATALOGUE[content.variety].closes : undefined;
   // The target is drawn selected, inset like a picked glyph, with its resistance bar.
   const targeted = drawn === 'sealed' && hive.target ? keyOf(hive.target) === k : false;
   return (
@@ -150,7 +152,7 @@ function Cell({ hive, targetShare, cell, picked, inspected, available, onClick, 
         </text>
       )}
       {content && <Mark x={x} y={y} content={content} />}
-      {content?.kind === 'glyph' && CATALOGUE[content.variety].closes && <ClosedSides cell={cell} />}
+      {closes && <ClosedSides cell={cell} side={closes} />}
       {targeted && <Bar x={x} y={y} share={targetShare} />}
     </g>
   );

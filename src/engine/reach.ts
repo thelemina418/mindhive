@@ -3,17 +3,23 @@
  * neighbours of each cell, and the straight-line links some glyphs make across
  * empty cells, each one step long, the cells crossed counting as no distance.
  * Thoth jumps exactly one empty cell; Helios shines across any number of them.
- * Kronos closes the two sides along its own ring.
+ * Kronos closes the two sides along its own ring; Shabbathai the sides across it.
  * The router and paths both step by it, so routing and path reach agree.
  */
 import { DIRECTIONS, ring, type Hex, type Hive, type Steps } from './hive';
 import { glyphAt, isFree } from './placement';
 
 /** Whether `c` holds a glyph whose variety has `link`. */
-const links = (hive: Hive, c: Hex, link: 'jumps' | 'shines' | 'closes'): boolean => !!glyphAt(hive, c)?.[link];
+const links = (hive: Hive, c: Hex, link: 'jumps' | 'shines'): boolean => !!glyphAt(hive, c)?.[link];
 
-/** Whether a step between `a` and `b` runs along one ring with a closing glyph (Kronos) at either end. */
-const closed = (hive: Hive, a: Hex, b: Hex): boolean => ring(a) === ring(b) && (links(hive, a, 'closes') || links(hive, b, 'closes'));
+/**
+ * Whether a step between `a` and `b` is refused by a closing glyph at either
+ * end: along one ring by Kronos, across rings by Shabbathai.
+ */
+function closed(hive: Hive, a: Hex, b: Hex): boolean {
+  const side = ring(a) === ring(b) ? 'along' : 'across';
+  return glyphAt(hive, a)?.closes === side || glyphAt(hive, b)?.closes === side;
+}
 
 /**
  * Walking from `c` along `d` across free cells (open, empty, within the
@@ -36,8 +42,9 @@ function lineEnd(hive: Hive, c: Hex, d: Hex): { end: Hex; crossed: number } | nu
  * of free cells along each direction when either end holds a glyph that links
  * that far: a jumping glyph (Thoth) across exactly one, a shining glyph
  * (Helios) across any number. Every link runs both ways. A step along a ring
- * to or from a closing glyph (Kronos) is refused, in either direction; its
- * inward and outward steps, the Heart included, stay open.
+ * to or from Kronos is refused, in either direction, its inward and outward
+ * steps, the Heart included, staying open; Shabbathai refuses those instead,
+ * leaving only its steps along its ring.
  */
 export function stepsOn(hive: Hive): Steps {
   return (c) => {

@@ -3,7 +3,7 @@
  * appeared in play, and which the player has opened. The entries' words live
  * in the UI; here are only the predicates that reveal them. Pure.
  */
-import { hexOf, ring, type Planet } from './hive';
+import { hexOf, ring, VARIETIES, type Planet } from './hive';
 import { isBreather, isSession, type GameState } from './state';
 import { TUNING } from './catalogue';
 import { hiveRates } from './routing';
@@ -43,11 +43,12 @@ export type Concept =
   | 'Zeus'
   | 'Saturn'
   | 'Kronos'
+  | 'Shabbathai'
   | 'Decans'
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Jupiter', 'Zeus', 'Saturn', 'Kronos', 'Decans'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Jupiter', 'Zeus', 'Saturn', 'Kronos', 'Shabbathai', 'Decans'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
@@ -148,15 +149,27 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   Saturn: (s) => s.hive.sanctums.Saturn !== undefined,
   // ♄'s first variety, once its sanctum is conquered.
   Kronos: (s) => s.unsealed.includes('Saturn'),
+  // ♄'s second variety, once granted: in Citrinitas, at ♄'s first variety level.
+  Shabbathai: (s) => availableVarieties(s, 'Saturn').includes('Shabbathai'),
   // The first decan revealed: a sign at level 10 in Citrinitas. Revealed decans are kept, so the entry is too.
   Decans: (s) => s.revealedDecans.length > 0,
 };
 
-/** The variety-to-come entries each planet's credited time has reached. */
+/**
+ * The variety-to-come entries each planet's credited time has reached, but
+ * for a level whose variety is already granted: its own entry stands instead.
+ */
 const varietiesToCome = (state: GameState): Concept[] =>
   (Object.entries(state.planetTime) as [Planet, number][]).flatMap(([planet, seconds]) => {
     const level = planetLevel(seconds);
-    return TUNING.varietyLevels.filter((m) => level >= m).map((m): Concept => `${planet} ${m}`);
+    const granted = availableVarieties(state, planet);
+    const comes = (i: number) => {
+      const variety = VARIETIES[planet]?.[i + 1];
+      return !variety || !granted.includes(variety);
+    };
+    return TUNING.varietyLevels
+      .filter((m, i) => level >= m && comes(i))
+      .map((m): Concept => `${planet} ${m}`);
   });
 
 /** The concepts `state` shows that have not appeared yet. */

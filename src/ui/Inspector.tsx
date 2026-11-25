@@ -53,6 +53,7 @@ const EFFECT: Record<Variety, string> = {
   Ares: `Qi it diverts counts ×${TUNING.ares} against resistance`,
   Zeus: `Each route through or beside him: qi ×${TUNING.zeus}`,
   Kronos: 'Closed on two sides; leaves a crystal where its qi passes',
+  Shabbathai: 'Open only along its ring; leaves a crystal where its qi passes',
 };
 
 /** A crystal cell's line, whatever occupies it. */

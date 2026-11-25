@@ -1644,3 +1644,16 @@ On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end 
 - Reveal runs after every action and every clock advance, so signs already at 10 when ♄ falls reveal at the next action.
 
 **Pace runner**: not re-run; the plain player buys no decans yet (#30).
+
+### #26 ♄'s second variety: Shabbathai
+
+**Built**: Shabbathai (Salt, Air), ♄'s second variety at ♄ level 3 in Citrinitas, sharing ♄'s allowance with Kronos. It closes the sides Kronos leaves open: routes and path reach step to and from it only along its own ring, so it turns routes sideways, and it crystallises its cell like Kronos. `VarietyInfo.closes` became `'along' | 'across'`. Inspector line, gold closed-side strokes on its cross-ring edges, Grimoire entry `♄ Shabbathai`, glossary entry. A variety-to-come entry is no longer revealed once its level's variety is granted. Tests: `src/engine/shabbathai.test.ts`, `src/ui/shabbathai.test.tsx`. No save change.
+
+**Improvised**:
+- The name, Shabbathai (Saturn's Hebrew name on the Tree), and the Air tint (♒).
+- The mechanic: Kronos's restriction mirrored, with the same crystallisation; no new number (the crystal factor stays `TUNING.crystal`, provisional).
+- `Saturn 3` (and any planet's level entry whose variety is already granted) is not revealed.
+
+**Notes for the next ticket**
+- #31 / #30: the plain pace player never places Shabbathai, so the hours are unchanged.
+- ♄'s third variety (at level 7) appends to `VARIETIES.Saturn` and can reuse `closes`/`crystallises`.

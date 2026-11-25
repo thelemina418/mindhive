@@ -176,13 +176,14 @@ export interface VarietyInfo {
    */
   readonly shines?: true;
   /**
-   * True when the glyph closes the two sides along its own ring (Kronos):
-   * routes and path reach step to and from it only inward and outward.
+   * The sides the glyph closes to routes and path reach: `along` its own ring
+   * (Kronos), so they step to and from it only inward and outward, or
+   * `across` rings (Shabbathai), so they step to and from it only along its ring.
    */
-  readonly closes?: true;
+  readonly closes?: 'along' | 'across';
   /**
    * True when the glyph leaves a crystal on its cell at the end of each
-   * credited flow session in which qi passes through it (Kronos).
+   * credited flow session in which qi passes through it (Kronos, Shabbathai).
    */
   readonly crystallises?: true;
   /**
@@ -251,5 +252,7 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
   // Zeus' Sulphur acts on the routes around him, once each; the router applies it.
   Zeus: { planet: 'Jupiter', principle: 'Sulphur', tint: 'Air', amplifies: TUNING.zeus, step: mercury },
   // Kronos' Salt fixes no Tide: it is spent on crystals. It passes qi on, tinting it Earth.
-  Kronos: { planet: 'Saturn', principle: 'Salt', tint: 'Earth', closes: true, crystallises: true, step: mercury },
+  Kronos: { planet: 'Saturn', principle: 'Salt', tint: 'Earth', closes: 'along', crystallises: true, step: mercury },
+  // Shabbathai's Salt, like Kronos's, fixes no Tide: it is spent on crystals. It passes qi on, tinting it Air (♒).
+  Shabbathai: { planet: 'Saturn', principle: 'Salt', tint: 'Air', closes: 'across', crystallises: true, step: mercury },
 };

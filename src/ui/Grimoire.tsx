@@ -189,6 +189,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: '♄ Kronos',
     body: '♄ is unsealed, and Citrinitas begins. Kronos is a Salt glyph that tints the qi passing through it Earth. Saturn is the planet of limits and of what lasts. Its Salt fixes no Tide. Habits can now be attuned to ♄, and ♄ levels grant more Kronos glyphs. The hive ♄ fell in keeps its shape; hives founded from now on reach further.',
   },
+  Shabbathai: {
+    title: '♄ Shabbathai',
+    body: `Shabbathai is the second ♄ variety, granted at ♄ level 3. Where Kronos closes the sides along its ring, Shabbathai closes the rest: qi steps to and from it only along its ring, turning a route sideways. Like Kronos, it leaves a crystal where its qi passes. Its Salt fixes no Tide; it tints passing qi Air. Shabbathai and Kronos share the ♄ allowance; choose which to place.`,
+  },
   Decans: {
     title: 'Decans',
     body: 'Each sign holds three decans of ten degrees, each ruled by a planet in the old Chaldean order. A sign’s decans are revealed when it reaches level 10, and stay revealed in every later hive. They are bought with honey, and a swarm clears their levels as it clears the signs’. A decan acts only where its ruler’s glyphs form its shape: a line, a triangle or a ring. A route through that shape carries more of its ruler’s qi.',

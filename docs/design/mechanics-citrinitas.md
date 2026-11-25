@@ -40,6 +40,15 @@ The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every
 - **Map**: the closed sides are heavy gold strokes on the two edges Kronos shares with its own ring. A crystal is a fine dashed inner hex in gold. Both are gold and ground only.
 - **Swarm**: *Resets* gains `Crystals`.
 
+## Shabbathai (♄'s second variety, #26)
+
+- **Shabbathai** (the Hebrew name of Saturn on the Tree), **improvised**: Salt, tints **Air** (for ♒, the sign ♄ rules beside ♑'s Earth, which Kronos already carries). Granted at ♄ level 3 (`TUNING.varietyLevels[0]`) by the same rule as every second variety (`availableVarieties`); ♄ can only have levels once unsealed, so only in Citrinitas. It comes alongside the level's +1 allowance and shares ♄'s allowance with Kronos (ADR 0002): the grant never changes the allowance.
+- **Restriction**: Kronos's mirror. A route can't step between Shabbathai and any cell of another ring, in either direction: it steps to and from it only along its own ring (the two ring neighbours every hex cell has). So it turns a route sideways round a ring: a route through it must run on along the ring before it can turn inward. On ring 1 it never steps into the Heart. Same shared step rule (`stepsOn`, `reach.ts`), so routing and path reach agree, and a Thoth jump or Helios line landing on it across rings is refused. `VarietyInfo.closes` is now `'along'` (Kronos) or `'across'` (Shabbathai).
+- **Crystals**: it crystallises exactly as Kronos does (`crystallises`), so with it the player can lay crystals on routes that run along a ring, where Kronos cannot stand. No new multiplier: the crystal's factor is the existing layout factor `TUNING.crystal`, once per walk.
+- **Inspector**: `Open only along its ring; leaves a crystal where its qi passes`. **Map**: the closed sides are the same gold strokes as Kronos's, on the edges it shares with other rings (four on an edge cell, four on a corner cell).
+- **Grimoire**: `♄ Shabbathai` appears when it is granted. A planet's variety-to-come entry (`Saturn 3`) is no longer revealed once that level's variety is already granted, since its own entry stands instead (it said the variety comes "in a later arc"). This applies to every planet; it changes nothing for a planet whose level entry appeared in an earlier arc.
+- **Save**: none. A v16 save may hold a Shabbathai, which the shape check accepts as any catalogue variety.
+
 ## Zodiac auto-buy (#23)
 
 - **When**: whenever honey is credited, the engine runs `autoBuy`: at a visible flow session's end (`endFlow`, by the player or by the countdown in `advanceTo`), at a breather's end (early or by itself) and when a report is answered Working. Answered Not working credits nothing, so it buys nothing (the session's trusted honey waits for the next credit). Honey made during flow is not spent mid-session: it is bought at the end.
@@ -85,6 +94,7 @@ The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every
 
 - **Saturn** appears when the ♄ sanctum is first mapped (`hive.sanctums.Saturn` set).
 - **Kronos** appears when ♄ is unsealed.
+- **Shabbathai** appears when it is granted, at ♄ level 3 (#26).
 
 ## Save
 
