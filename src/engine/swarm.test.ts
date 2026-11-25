@@ -102,12 +102,12 @@ describe('swarm', () => {
   });
 
   it.each(SWARM.resets.map((item) => [item.label, item] as const))('clears %s', (_, item) => {
-    expect(item.of(before)).not.toEqual(item.of(fresh));
-    expect(item.of(after)).toEqual(item.of(fresh));
+    expect(item.part(before)).not.toEqual(item.part(fresh));
+    expect(item.part(after)).toEqual(item.part(fresh));
   });
 
   it.each(SWARM.keeps.filter((i) => i.label !== 'Royal jelly').map((item) => [item.label, item] as const))('keeps %s', (_, item) => {
-    expect(item.of(after)).toEqual(item.of(before));
+    expect(item.part(after)).toEqual(item.part(before));
   });
 
   it('raises royal jelly by jellyGain and the swarm count by 1', () => {

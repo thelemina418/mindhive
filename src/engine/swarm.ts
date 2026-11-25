@@ -14,7 +14,8 @@ import { jellyPaid, type GameState, type SwarmEntry } from './state';
 export interface SwarmItem {
   /** The confirmation's words for it (progression-map.md, Swarm). */
   readonly label: string;
-  readonly of: (state: GameState) => unknown;
+  /** Reads that part from a state, so a test can check a swarm resets or keeps it. */
+  readonly part: (state: GameState) => unknown;
 }
 
 /**
@@ -26,20 +27,20 @@ export interface SwarmItem {
  */
 export const SWARM: { readonly resets: readonly SwarmItem[]; readonly keeps: readonly SwarmItem[] } = {
   resets: [
-    { label: 'Honey', of: (s) => s.honey },
-    { label: 'Tide', of: (s) => s.tide },
-    { label: 'Placement', of: (s) => s.hive.contents },
-    { label: 'Conquests, except sanctums', of: (s) => s.hive.conquered },
-    { label: 'Zodiac purchases', of: (s) => s.zodiac },
-    { label: 'Sigil allowance not bought with jelly', of: (s) => s.hive.allowance.sigils },
+    { label: 'Honey', part: (s) => s.honey },
+    { label: 'Tide', part: (s) => s.tide },
+    { label: 'Placement', part: (s) => s.hive.contents },
+    { label: 'Conquests, except sanctums', part: (s) => s.hive.conquered },
+    { label: 'Zodiac purchases', part: (s) => s.zodiac },
+    { label: 'Sigil allowance not bought with jelly', part: (s) => s.hive.allowance.sigils },
   ],
   keeps: [
-    { label: 'Planet levels', of: (s) => s.planetTime },
-    { label: 'Attunements', of: (s) => s.habits },
-    { label: 'Lifetime flow time', of: (s) => s.credited },
-    { label: 'Unsealed planets', of: (s) => s.unsealed },
-    { label: 'Royal jelly', of: (s) => s.royalJelly },
-    { label: 'Queen row purchases', of: (s) => s.queen },
+    { label: 'Planet levels', part: (s) => s.planetTime },
+    { label: 'Attunements', part: (s) => s.habits },
+    { label: 'Lifetime flow time', part: (s) => s.credited },
+    { label: 'Unsealed planets', part: (s) => s.unsealed },
+    { label: 'Royal jelly', part: (s) => s.royalJelly },
+    { label: 'Queen row purchases', part: (s) => s.queen },
   ],
 };
 
@@ -59,11 +60,11 @@ export const canSwarm = (state: GameState): boolean =>
 export function jellyGain(state: Pick<GameState, 'hive' | 'hiveHoney'>): Num {
   const { conquered, sanctums } = state.hive;
   const sites = new Set(Object.values(sanctums));
-  const j = TUNING.jelly;
-  const weight = conquered.length * j.conquest + conquered.filter((k) => sites.has(k)).length * j.sanctum;
+  const weights = TUNING.jelly;
+  const weight = conquered.length * weights.conquest + conquered.filter((k) => sites.has(k)).length * weights.sanctum;
   const log = gt(state.hiveHoney, 1) ? log10(state.hiveHoney) : ZERO;
   // A hair added before rounding down, so a whole product the float arithmetic just misses still counts.
-  return floor(add(mul(weight, add(1, log.div(j.logDivisor))), 1e-9));
+  return floor(add(mul(weight, add(1, log.div(weights.logDivisor))), 1e-9));
 }
 
 /**

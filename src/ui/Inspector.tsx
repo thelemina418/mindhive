@@ -83,19 +83,26 @@ export interface InspectorProps {
   state: GameState;
   rates: HiveRates;
   /** The cell, sign, Queen item or path clicked last. */
-  inspected: Hex | Sign | QueenItem | PathName;
+  inspected: Inspected;
   /** Sends `target` and `clearTarget`. */
   dispatch: (action: Action) => void;
   /** Wall-clock ms, stamping the actions sent. */
   now: () => number;
 }
 
+/** What the Inspector shows: a cell of the hive, a sign of the zodiac row, an item of the Queen row or a path on the map. */
+export type Inspected = Hex | Sign | QueenItem | PathName;
+
+/** The cell `inspected` names, or null when it names a sign, Queen item or path. */
+export const inspectedCell = (inspected: Inspected): Hex | null =>
+  isSign(inspected) || isQueenItem(inspected) || isPath(inspected) ? null : inspected;
+
 /**
  * The fixed Inspector panel: the clicked cell's, sign's or Queen item's readout, one line
  * each. A sanctum's name line is dim, as its planet's glyph is on the map.
  */
 export function Inspector({ state, rates, inspected, dispatch, now }: InspectorProps) {
-  const cell = isSign(inspected) || isQueenItem(inspected) || isPath(inspected) ? null : inspected;
+  const cell = inspectedCell(inspected);
   const lines = isSign(inspected)
     ? inspectSign(inspected, state)
     : isQueenItem(inspected)
@@ -162,7 +169,7 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
       return ['Heart', `Honey  ${fmt(state.honey)}  · ${fmtRate(rates.honey)}/s`];
     case 'sealed':
       // ♄'s sanctum is mapped beyond the radius, reached but sealed until spec 07.
-      if (ring(cell) > hive.maxRadius) return [`${PLANET_SYMBOL.Saturn} sanctum · sealed`];
+      if (ring(cell) > hive.maxRadius && at.sanctum) return [`${PLANET_SYMBOL[at.sanctum]} sanctum · sealed`];
       return [
         ...(at.sanctum
           ? [`${PLANET_SYMBOL[at.sanctum]} Sanctum · ${at.sanctum}`, `Conquering it unseals ${at.sanctum}`]

@@ -1,9 +1,9 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt } from '../engine/num';
-import { absorbedShare, breatherLength, canSwarm, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, isPath, isQueenItem, isSign, jellyGain, keyOf, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type PathName, type QueenItem, type Sign, type SigilKind, type Variety } from '../engine/engine';
+import { absorbedShare, breatherLength, canSwarm, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, jellyGain, keyOf, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
-import { Inspector } from './Inspector';
+import { Inspector, inspectedCell, type Inspected } from './Inspector';
 import { LevelBar } from './LevelBar';
 import { PlanetPanel } from './PlanetPanel';
 import { ZodiacRow } from './ZodiacRow';
@@ -49,8 +49,7 @@ export interface AppProps {
   localDay?: LocalDay;
 }
 
-/** What the Inspector shows: a cell of the hive, a sign of the zodiac row, an item of the Queen row or a path on the map. */
-export type Inspected = Hex | Sign | QueenItem | PathName;
+export type { Inspected } from './Inspector';
 
 /** The views the screen can show. */
 export type View = 'hive' | 'almanac' | 'grimoire';
@@ -196,7 +195,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const endDrag = () => (drag.value = null);
   // The rates of the mode producing now; tending shows what flow would make.
   const selected = inspected.value;
-  const inspectedCell = selected === null || isSign(selected) || isQueenItem(selected) || isPath(selected) ? null : selected;
+  const selectedCell = selected === null ? null : inspectedCell(selected);
   const rates = hiveRates(s, s.session.mode === 'breather' ? 'breather' : 'flow');
   // The length the banked breather would run, Resh included, or null with none banked.
   const breather = breatherLength(s);
@@ -223,7 +222,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         hive={s.hive}
         targetShare={s.hive.target ? absorbedShare(s, s.hive.target) : 0}
         picked={shown?.from === 'cell' ? shown.cell : null}
-        inspected={inspectedCell}
+        inspected={selectedCell}
         available={(c) => shown !== null && canGo(shown, c)}
         onCell={onCell}
         onDragStart={(cell) => onDragStart({ from: 'cell', cell })}

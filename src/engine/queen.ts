@@ -68,29 +68,28 @@ export function queenMaxBuy(state: Pick<GameState, 'queen' | 'royalJelly'>, item
  * cells.
  */
 export function queenEffect(queen: QueenLevels, item: QueenItem): Num {
-  const l = levelOf(queen, item);
+  const level = levelOf(queen, item);
   switch (item) {
     case 'startingHoney':
-      return mul(TUNING.queen.startingHoney.honey, l * l);
+      return mul(TUNING.queen.startingHoney.honey, level * level);
     case 'multiplier':
       return add(ZERO, queenMultiplier(queen));
     case 'conquest':
       return add(ZERO, queenConquest(queen));
     case 'conduit':
     case 'kit':
-      return add(ZERO, l);
+      return add(ZERO, level);
   }
 }
 
+/** A stepped multiplier item's factor, ×(1 + step × L): ×1 with none bought. */
+const steppedFactor = (queen: QueenLevels, item: 'multiplier' | 'conquest'): number => 1 + TUNING.queen[item].step * levelOf(queen, item);
+
 /** The honey multiplier at the Heart, ×(1 + step × L): ×1 with none bought. */
-export function queenMultiplier(queen: QueenLevels): number {
-  return 1 + TUNING.queen.multiplier.step * levelOf(queen, 'multiplier');
-}
+export const queenMultiplier = (queen: QueenLevels): number => steppedFactor(queen, 'multiplier');
 
 /** The Queen row's conquest multiplier: how many times diverted qi counts against resistance, ×(1 + step × L), ×1 with none bought. */
-export function queenConquest(queen: QueenLevels): number {
-  return 1 + TUNING.queen.conquest.step * levelOf(queen, 'conquest');
-}
+export const queenConquest = (queen: QueenLevels): number => steppedFactor(queen, 'conquest');
 
 /**
  * Buys one level of `item`, spending exactly its cost, or with `max` as many
