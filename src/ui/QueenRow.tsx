@@ -25,6 +25,7 @@ export function queenReadout(state: GameState, { item, label }: QueenItemInfo): 
 const EFFECT_LINES: Record<QueenItem, (effect: Num) => string> = {
   startingHoney: (e) => `each new hive opens with ${fmt(e)} honey`,
   multiplier: (e) => `honey at the Heart ×${e.toNumber()}`,
+  conquest: (e) => `diverted qi counts ×${e.toNumber()} against resistance`,
   conduit: (e) => `+${fmt(e)} Conduit in every hive`,
   kit: (e) => `${fmt(e)} ring-1 cells open in each new hive`,
 };
@@ -33,7 +34,7 @@ const EFFECT_LINES: Record<QueenItem, (effect: Num) => string> = {
 export const queenEffectLine = (state: GameState, item: QueenItem): string => EFFECT_LINES[item](queenEffect(state.queen, item));
 
 /**
- * The Queen row (spec 06): the four permanent items bought with royal jelly,
+ * The Queen row (spec 06): the five permanent items bought with royal jelly,
  * in the zodiac row's style. Each reads its name, level and next cost, drawn
  * unavailable when unaffordable, and owned at its cap. Any click selects the
  * item in the Inspector; a click on an affordable item buys one level, a

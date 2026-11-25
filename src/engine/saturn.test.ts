@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { apply, canTarget, generateHive, goal, GOALS, hexOf, initialState, keyOf, neighbours, ring, type GameState, type Hex, type Planet } from './engine';
-import { besideSaturn, saturnHive } from './saturn.test-helper';
+import { besideSaturn, saturnHive, swarmsPaying } from './saturn.test-helper';
+import { TUNING } from './catalogue';
 
 
 describe('the ♄ sanctum', () => {
@@ -31,10 +32,19 @@ describe('Albedo’s Goal line', () => {
     expect(goal(apply(s, { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 }))).toBe('Conquer the shell beside the Heart');
   });
 
-  it('names reaching ♂’s sanctum, then unsealing ♂, ♃ the same, then reaching ♄’s', () => {
+  /** `s` with its swarms having paid `jelly` royal jelly in all. */
+  const paid = (s: GameState, jelly: number): GameState => ({ ...s, history: swarmsPaying(jelly, s.swarms) });
+
+  it('names reaching ♂’s sanctum, then unsealing ♂, ♃ the same, then swarming for the jelly, then reaching ♄’s', () => {
     expect(goal(opened(at(['Mercury', 'Venus'])))).toBe('Reach the ♂ sanctum');
     expect(goal(opened(at(['Mercury', 'Venus', 'Mars'])))).toBe('Reach the ♃ sanctum');
-    expect(goal(opened(at(['Mercury', 'Venus', 'Mars', 'Jupiter'], 2)))).toBe('Reach the ♄ sanctum');
+    const both = opened(at(['Mercury', 'Venus', 'Mars', 'Jupiter'], 2));
+    expect(goal(paid(both, TUNING.saturnJelly - 1))).toBe(`Swarm until ${TUNING.saturnJelly} royal jelly has been paid in all`);
+    expect(goal(paid(both, TUNING.saturnJelly))).toBe('Reach the ♄ sanctum');
+  });
+
+  it('counts the jelly paid while ♂ or ♃ is still sealed, so the ♄ Goals wait for both', () => {
+    expect(goal(paid(opened(at(['Mercury', 'Venus', 'Mars'])), TUNING.saturnJelly))).toBe('Reach the ♃ sanctum');
   });
 
   it('names unsealing a planet once its sanctum borders the hive', () => {
@@ -52,7 +62,7 @@ describe('Albedo’s Goal line', () => {
   });
 
   it('keeps ♂ and ♃ done in a later hive, since unsealing is permanent', () => {
-    const later = opened(at(['Mercury', 'Venus', 'Mars', 'Jupiter'], 5));
+    const later = paid(opened(at(['Mercury', 'Venus', 'Mars', 'Jupiter'], 5)), TUNING.saturnJelly);
     expect(goal(later)).toBe('Reach the ♄ sanctum');
   });
 
@@ -64,6 +74,7 @@ describe('Albedo’s Goal line', () => {
       'Unseal ♂',
       'Reach the ♃ sanctum',
       'Unseal ♃',
+      `Swarm until ${TUNING.saturnJelly} royal jelly has been paid in all`,
       'Reach the ♄ sanctum',
       'Swarm',
     ]);

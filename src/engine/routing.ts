@@ -11,7 +11,7 @@ import { glyphAt } from './placement';
 import { stepsOn } from './reach';
 import { reachesTarget } from './target';
 import { elementBonus, rulerMultiplier } from './zodiac';
-import { queenMultiplier } from './queen';
+import { queenConquest, queenMultiplier } from './queen';
 import type { QueenLevels, SignLevels } from './state';
 
 /** One source's route: the cells from the source to the Heart, both included, or null when stranded. */
@@ -133,7 +133,7 @@ interface ConquestFactors {
   readonly ignore: number;
   /** The share of its drain an outer-ring qliphah keeps (Kaph). */
   readonly outer: number;
-  /** How many times qi diverted into an outer-ring target counts against its resistance (Teth). */
+  /** How many times diverted qi counts against the target's resistance: the Queen row's conquest multiplier, times Teth's for an outer-ring target. */
   readonly counts: number;
   /** The share a locked target counts of qi of another tint (Lamed). */
   readonly other: number;
@@ -152,7 +152,8 @@ interface ConquestFactors {
  * drain: of L qi/s leaving a glyph, s·L·(1 − d·(1 − ignore)) is diverted and
  * (1 − s)·L·(1 − d) flows on. A glyph with a `conquest` factor (Ares)
  * counts its diverted qi that many times against resistance, and so does a
- * target in the outer ring by `counts` (Teth); a locked target counts qi of
+ * target in the outer ring by `counts` (Teth), and any target by the Queen
+ * row's conquest multiplier, also in `counts`; a locked target counts qi of
  * another tint by `other` (Lamed, else it takes none). What flows on is the
  * same, so honey is too. With Kaph, outer-ring qliphoth drain `outer` of
  * their share.
@@ -250,7 +251,8 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, fixin
     // Kaph: the share of its drain an outer-ring qliphah keeps, never below none.
     outer: Math.max(0, 1 - TUNING.paths.Kaph * strengthOf('Kaph')),
     // Teth: qi diverted into a target in the outer ring counts +50% × strength against its resistance.
-    counts: hive.target && ring(hive.target) === hive.maxRadius ? 1 + TUNING.paths.Teth * strengthOf('Teth') : 1,
+    // The Queen row's conquest multiplier applies to every target, and to nothing that reaches the Heart.
+    counts: (hive.target && ring(hive.target) === hive.maxRadius ? 1 + TUNING.paths.Teth * strengthOf('Teth') : 1) * queenConquest(queenLevels),
     // Lamed: a locked target counts this share of qi of another tint.
     other: Math.min(1, TUNING.paths.Lamed * strengthOf('Lamed')),
   };

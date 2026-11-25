@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, canSwarm, disclosure, generateHive, goal, grimoireEntries, hexOf, initialState, jellyGain, keyOf, reveal, SWARM, type GameState, type Hex } from './engine';
+import { advance, advanceTo, apply, canSwarm, disclosure, generateHive, goal, grimoireEntries, hexOf, initialState, jellyGain, keyOf, reveal, SWARM, TUNING, type GameState, type Hex, type Planet } from './engine';
 import { add, D, eq, gt, lt } from './num';
 import { startFlow } from './flow.test-helper';
 import { SANCTUM } from './sanctum.test-helper';
+import { swarmsPaying } from './saturn.test-helper';
 
 /** A first hive past ☿ and ♀, in tending: unsealed by editing public state, as the sanctum tests do. */
 const pastVenus = (s: GameState = initialState()): GameState => reveal({ ...s, unsealed: ['Mercury', 'Venus'] });
@@ -192,6 +193,28 @@ describe('hiveHoney', () => {
     expect(gt(working.hiveHoney, 0)).toBe(true);
     expect(eq(working.hiveHoney, working.honey)).toBe(true);
     expect(eq(apply(hidden, { type: 'answerHonesty', working: false, at: 600_000 }).hiveHoney, 0)).toBe(true);
+  });
+});
+
+describe('the ♄ sanctum across swarms', () => {
+  const all: Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter'];
+  /** `played()` with `unsealed` planets and earlier swarms having paid `paid` royal jelly in all. */
+  const having = (unsealed: Planet[], paid: number): GameState => ({ ...played(), unsealed, history: swarmsPaying(paid, 1) });
+
+  it('is mapped by the swarm whose jelly brings the total paid to saturnJelly, with ♂ and ♃ unsealed', () => {
+    const gain = jellyGain(having(all, 0)).toNumber();
+    expect(gain).toBeGreaterThan(1);
+    expect(swarm(having(all, TUNING.saturnJelly - gain - 1)).hive.sanctums.Saturn).toBeUndefined();
+    expect(swarm(having(all, TUNING.saturnJelly - gain)).hive.sanctums.Saturn).toBeDefined();
+  });
+
+  it('is not mapped while ♂ or ♃ is sealed, whatever was paid', () => {
+    expect(swarm(having(['Mercury', 'Venus', 'Mars'], TUNING.saturnJelly * 10)).hive.sanctums.Saturn).toBeUndefined();
+  });
+
+  it('counts jelly paid, not jelly held: spending it on the Queen row changes nothing', () => {
+    const spent = { ...having(all, TUNING.saturnJelly), royalJelly: D(0) };
+    expect(swarm(spent).hive.sanctums.Saturn).toBeDefined();
   });
 });
 

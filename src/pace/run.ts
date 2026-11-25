@@ -123,7 +123,8 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED }: PaceOp
     // The scripted player takes the breather the session banked and lets it run out.
     state = apply(state, { type: 'takeBreather', at });
     if (state.breather) {
-      at += state.breather.length * 1000;
+      // Whole milliseconds: a fractional clock can leave the next flow session a rounding step short of its end.
+      at += Math.ceil(state.breather.length * 1000);
       state = advanceTo(state, at);
     }
     check();

@@ -132,14 +132,18 @@ export function buyCheapestAffordable(state: GameState, at: number): GameState {
 /**
  * Swarms through `apply` at the first tending where it can (`canSwarm`) and
  * the hive conquered nothing in the whole cycle since `previous`, the last
- * tending: a stall (#60, Pace runner). Never at the opening tending, and
+ * tending: a stall (#60, Pace runner). A hive with no qliphah left that it
+ * may target has stalled already, so it swarms without waiting out a cycle
+ * that could conquer nothing (#75). Never at the opening tending, and
  * never with no jelly to gain: a hive that has conquered nothing has not
  * stalled, it has not started (else each new hive, whose first conquest takes
  * more than a cycle, would be swarmed at once for nothing).
  */
 export function swarmOnStall(state: GameState, at: number, previous: GameState | null = null): GameState {
   if (!previous || !canSwarm(state) || !gt(jellyGain(state), 0)) return state;
-  if (state.hive.conquered.length !== previous.hive.conquered.length) return state;
+  const conqueredSince = state.hive.conquered.length !== previous.hive.conquered.length;
+  const nothingLeft = !cellsWithin(HIVE_RADIUS).some((c) => canTarget(state, c));
+  if (conqueredSince && !nothingLeft) return state;
   return apply(state, { type: 'swarm', at });
 }
 

@@ -112,8 +112,8 @@ export interface GameState {
   readonly queen: QueenLevels;
 }
 
-/** The Queen row's four items (spec 06, #64). */
-export type QueenItem = 'startingHoney' | 'multiplier' | 'conduit' | 'kit';
+/** The Queen row's five items (spec 06, #64, #75). */
+export type QueenItem = 'startingHoney' | 'multiplier' | 'conquest' | 'conduit' | 'kit';
 
 /** A level for each Queen row item, 0 when absent. */
 export type QueenLevels = Readonly<Partial<Record<QueenItem, number>>>;
@@ -192,6 +192,10 @@ export const earn = <S extends Pick<GameState, 'honey' | 'hiveHoney'>>(state: S,
   honey: add(state.honey, made),
   hiveHoney: add(state.hiveHoney, made),
 });
+
+/** The royal jelly every swarm so far has paid, in all: spent or not, it only grows. */
+export const jellyPaid = (state: Pick<GameState, 'history'>): Num =>
+  state.history.reduce((paid, e) => (e.kind === 'swarm' ? add(paid, e.jelly) : paid), ZERO);
 
 /** Whether a history entry or report is a breather's. */
 export const isBreather = (e: HistoryEntry): e is BreatherEntry => e.kind === 'breather';

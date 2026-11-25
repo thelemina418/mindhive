@@ -99,26 +99,33 @@ export const TUNING = {
    * its drain, into the target; each sealed cell bordering a glyph drains
    * drainPerQliphah of the qi leaving it, capped at all of it.
    */
-  conquest: { swarmFactor: 1.5, divertShare: 0.25, drainPerQliphah: 0.05, lockShare: 0.25, lockFromRing: 2 },
+  conquest: { swarmFactor: 1.05, divertShare: 0.25, drainPerQliphah: 0.05, lockShare: 0.25, lockFromRing: 2 },
   /**
    * How far Ishtar, ♀'s second variety, diverts into the target from, in
    * cells (mechanics-albedo.md); every other glyph must border it.
    */
   ishtarReach: 2,
   /**
+   * The royal jelly every swarm so far must have paid, in all, before a new
+   * hive maps the ♄ sanctum (spec 06; ♂ and ♃ must be unsealed too). Derived
+   * with the Albedo table: it puts ♄ sanctum reached at 50–60h for the plain
+   * player (docs/build-log.md, #75).
+   */
+  saturnJelly: 500,
+  /**
    * Each arc's resistance table (ADR 0005): an ordinary qliphah's resistance
    * in each ring (rings[0] is ring 1), and each sanctum's as a multiple of
    * its ring's. Set so the plain pace player reaches the progression map's
    * hours; an unsealed planet's cell takes its ring's ordinary value.
-   * Albedo's ring 3, its ♂ and ♃ multiples and swarmFactor are still
-   * provisional (#65, #66): #73 scanned them and found no table, rising
-   * outward and across hives, under which the plain player unseals ♂ in
-   * 60h, so they stand until a player rule or an unlock changes that
-   * (docs/build-log.md, #73).
+   * Albedo's ring 3, its ♂ and ♃ multiples and swarmFactor are derived
+   * together with the Queen row's conquest multiplier and saturnJelly
+   * (docs/build-log.md, #75): ring 3 is low enough that a hive conquers all
+   * of it, and the ♂ and ♃ sanctums are the cells a hive must grow strong
+   * enough for.
    */
   resistance: {
     Nigredo: { rings: [1_000, 18_000], sanctums: { Mercury: 4 / 3, Venus: 1 } },
-    Albedo: { rings: [1_000, 18_000, 150_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 4 / 3, Jupiter: 1 } },
+    Albedo: { rings: [1_000, 18_000, 40_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60 } },
   } as Readonly<Record<BuiltArc, ResistanceTable>>,
   /**
    * The elements a qliphah may be locked to in each arc: those the arc can
@@ -139,16 +146,19 @@ export const TUNING = {
    * The Queen row (spec 06, #64): each item's next level costs base ×
    * growth^level royal jelly, up to its cap (null for none). Starting honey
    * opens each new hive with honey × L²; the honey multiplier makes honey at
-   * the Heart ×(1 + step × L) (ADR 0001); Conduit is +L permanent Conduit
-   * allowance; the starting kit opens L ring-1 cells, at most the five
-   * beside the Heart that are not the opening cell. Only the multiplier and
-   * Conduit act on the hive a purchase is made in, so the multiplier is the
-   * cheap one: the first swarm's 28–30 jelly buys six levels of it, which
-   * makes the first swarm worthwhile on seeds 1, 5 and 42 (docs/build-log.md, #64).
+   * the Heart ×(1 + step × L) (ADR 0001); the conquest multiplier makes
+   * diverted qi count ×(1 + step × L) against resistance, and never reaches
+   * honey (#75); Conduit is +L permanent Conduit allowance; the starting kit
+   * opens L ring-1 cells, at most the five beside the Heart that are not the
+   * opening cell. Only the two multipliers and Conduit act on the hive a
+   * purchase is made in, so the multipliers are the cheap ones: the first
+   * swarm's 28–30 jelly buys four levels of each, and the first swarm is
+   * worthwhile on seeds 1, 4, 5, 7 and 42 (docs/build-log.md, #64 and #75).
    */
   queen: {
     startingHoney: { base: 5, growth: 1.6, cap: null, honey: 100 },
     multiplier: { base: 2, growth: 1.3, cap: null, step: 0.25 },
+    conquest: { base: 2, growth: 1.3, cap: null, step: 4 },
     conduit: { base: 8, growth: 2, cap: 3 },
     kit: { base: 5, growth: 1.8, cap: 5 },
   },

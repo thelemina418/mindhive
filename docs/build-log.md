@@ -1493,3 +1493,78 @@ Fixes from the review of the integration branch `spec-60-albedo`.
 - **Save shape check.** `historyFits` holds each history entry to its kind: a session's `at`, `habit`, `credited`, `honey`; a breather's `at`, `seconds`, `honey`, `released`; a swarm's `at`, `jelly` (a `Num`) and `swarms` (a whole number). An unknown kind is rejected.
 - **Refactors, no behaviour change**: `queenEffect('multiplier')` reads `queenMultiplier`; the Inspector's Queen effect lines are one table (the multiplier keeps its decimal, which `fmt` would truncate); `GOAL_SANCTUMS` lives in `goal.ts`, pinned to the Goal lines by a test; `divertedInto` is one exported query in `conquest.ts`; `glyphAt` (placement.ts) replaces four catalogue lookups in `reach.ts` and `routing.ts`; `flowAlong` takes a named `ConquestFactors`; `isMapped` moves to `arc.ts` with `MAPPED_BEYOND_RADIUS`; `queen.ts`'s header no longer says "upgrades".
 - **Grimoire**: ♂, Ares, ♃ and Zeus say what they do in plain sentences (philosophy.md, Words rule 6); the mystical voice stays in the names.
+
+### #75 Albedo pacing: the conquest multiplier, the ♄ sanctum's jelly, and the derived table
+
+**Built**: a fifth Queen row item that raises conquest across hives, a rule for when the ♄ sanctum is mapped, two pace-player rules, and the Albedo table derived against them (ADR 0005). The plain player now unseals ♂ and ♃ and reaches the ♄ sanctum inside the map's hours on all five seeds.
+
+**Final numbers** (`TUNING`):
+
+| What | Value | Was |
+|---|---|---|
+| Ring 3 | 40 000 | 150 000 |
+| ♂ sanctum | ×45 (1 800 000) | ×4/3 |
+| ♃ sanctum | ×60 (2 400 000) | ×1 |
+| `swarmFactor` | 1.05 | 1.5 |
+| Queen conquest multiplier | diverted qi counts ×(1 + 4 × L); cost 2 × 1.3^L | new |
+| `saturnJelly` | 500 royal jelly paid in all | new |
+
+Rings 1 and 2 and the ☿ and ♀ multiples are Nigredo's, unchanged.
+
+**What was decided, and why**
+- **Conquest multiplier** (#75 direction 1). #73 found nothing carried across hives raised diversion. This item multiplies what is diverted into the target, as Ares and Teth do: the route loses only the qi itself, so honey is unchanged (ADR 0001), and it is linear in its level (ADR 0004).
+- **The ♄ sanctum waits for royal jelly paid, not strength.** Every ring-3 qliphah asks about the same, so a hive conquers all of ring 3 or none. No table made "strong enough for ♄" arrive at the same hour across seeds: diversion into one target varies tenfold with the layout. The sanctum is now mapped in a hive founded once ♂ and ♃ are unsealed and the swarms have paid 500 royal jelly in all. Spec 06 says so, and the Goal line reads `Swarm until 500 royal jelly has been paid in all` until then.
+- **A swarm count was tried first** (♄ mapped from the 6th swarm) and rejected: under ♂ ×30, ♃ ×30 seed 4 reached the sanctum at 35h through four short hives. Jelly paid per hour is steadier than swarms per hour.
+- **Ring 3 low, the sanctums high.** With ring 3 at 40 000 every hive conquers it once rings 1 and 2 are done, so the ♄ sanctum is reached two cycles (1.7h) after the swarm that maps it, on every seed. The ♂ and ♃ sanctums are what a hive must grow strong enough for.
+
+**Pace-player rules**
+- **Plain: leave a sanctum it cannot finish** (`stallsOn`). In a hive that can swarm, a sanctum is put first or kept as the target only when the coming flow session would finish it; otherwise the player goes on by ring and takes the sanctum when its turn comes. ADR 0005 records it.
+- **Both: a hive with nothing left to target swarms at once** (`swarmOnStall`), not after one more cycle that could conquer nothing. This moved the First swarm where the first hive conquers everything: seed 7 plain 16.7h → 15.8h, and the searching player 0.8h earlier on every seed.
+- **Runner fix**: the clock advanced by a breather's length in fractional milliseconds, so a later flow session could end one rounding step short of 50 minutes. The next tending then ran in flow, where every move is refused, and the searching player's placement loop never ended (seed 42, 28.3h). The runner now advances whole milliseconds. No plain run changed.
+
+**The scan** (plain player, seeds 1, 4, 5, 7 and 42, 60h; scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones; about 600 tables in all):
+- **Conquest multiplier alone, and with the first sanctum rule** (about 450 tables): several steps, linear to cubic in level, cost base and growth, `swarmFactor` 1.0–1.5, ring 3 20 000–1 000 000, sanctum multiples from below 1 to 4/3. ♂ and ♃ fall on all five seeds across many tables (14–28h). The ♄ sanctum lands at 25h to never; no table puts it at 50–60h on more than two seeds.
+- **♄ from the 6th swarm**: step 1, 2, 4, 8; ring 3 20 000–100 000; `swarmFactor` 1.0–1.2; multiples (1, 1) to (100, 300). ♄ at 52–60h on four or five seeds for step 4 or 8 with ring 3 at 40 000, but 35–47h where a seed has several short hives.
+- **♄ at royal jelly paid** 450, 480, 500, 520, 600, with step 4 or 6, ring 3 40 000 or 60 000, `swarmFactor` 1.0 or 1.05, multiples (10, 10) to (100, 300). 480, 500 and 520 give the same hours; 450 lets one or two seeds in at 45–49h; 600 misses 60h on three or four. Ring 3 at 60 000 with step 4 leaves ♃ unreached on one seed. `swarmFactor` 1.0 and 1.05 run close; 1.05 is kept so that resistance still rises across hives. One grid of 24 ran with ring 3 left at 150 000 by mistake: ♂ or ♃ unreached on two or more seeds.
+- **Sanctum rule variants**, each at multiples (30, 30) to (100, 100):
+  - *Goal's sanctum only*: 27 of 38 gaps in range, but seed 4's hives 3–5 stall after 2.5–3.3h on a sanctum the hive picked itself, and ♂ falls in hive 6 against the searching player's hive 2.
+  - *Never target a sanctum it cannot finish while anything else is left*: the second hive runs 10–15h; 11–17 of 27–28 gaps in range.
+  - *Not first and not kept, but taken in ring order* (adopted): 25–27 of 32–34.
+- **♂'s multiple** 30–60 with ♃ at 60 or 80: at 30 and 35 seed 5 unseals ♂ at 15.0h, on the edge; at 50 and 60 seed 4 unseals ♂ in hive 4, two hives after the searching player; ♃ at 80 leaves ♄ unreached on seed 7. ×45 and ×60 are in the middle of what holds.
+
+**60h reports** (`npm run pace -- --seed N --player P`):
+
+| Player | Seed | First swarm (8–10h) | Worthwhile | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum (50–60h) | Swarm gaps in 4–8h | Jelly per swarm |
+|---|---|---|---|---|---|---|---|---|
+| plain | 1 | 10.8h | yes | 16.7h, hive 2 | 32.5h, hive 5 | 56.7h | 3 of 6 | 30 83 67 74 107 101 103 |
+| plain | 4 | 10.0h | yes | 20.0h, hive 3 | 19.2h, hive 3 | 55.8h | 4 of 6 | 28 53 104 106 99 105 96 |
+| plain | 5 | 10.0h | yes | 15.8h, hive 2 | 31.7h, hive 5 | 51.7h | 6 of 7 | 28 78 66 72 104 102 102 107 |
+| plain | 7 | 15.8h | yes | 25.8h, hive 3 | 37.5h, hive 5 | 56.7h | 5 of 6 | 47 53 77 72 100 99 109 |
+| plain | 42 | 10.0h | yes | 25.0h, hive 4 | 35.8h, hive 6 | 54.2h | 7 of 8 | 28 57 55 76 72 99 100 99 101 |
+| searching | 1 | 16.7h | no | 27.5h, hive 5 | 33.3h, hive 6 | 57.5h | 3 of 7 | 50 22 43 3 73 106 103 111 |
+| searching | 4 | 15.8h | yes | 19.2h, hive 2 | 19.2h, hive 2 | — | 2 of 5 | 50 115 106 114 101 111 |
+| searching | 5 | 16.7h | no | 31.7h, hive 5 | 35.0h, hive 5 | — | 3 of 6 | 48 60 50 14 104 105 108 |
+| searching | 7 | 15.8h | no | 52.5h, hive 15 | 54.2h, hive 15 | — | 3 of 14 | 48 47 17 21 8 8 52 6 18 18 9 27 16 33 100 |
+| searching | 42 | 16.7h | yes | 31.7h, hive 5 | 35.0h, hive 6 | 59.2h | 2 of 7 | 48 37 63 25 48 105 122 102 |
+
+Plain swarm hours: seed 1 at 10.8, 19.2, 25.0, 30.0, 40.8, 49.2, 55.0; seed 4 at 10.0, 14.2, 25.0, 33.3, 40.0, 46.7, 54.2; seed 5 at 10.0, 17.5, 23.3, 27.5, 34.2, 43.3, 50.0, 56.7; seed 7 at 15.8, 21.7, 27.5, 32.5, 40.0, 46.7, 55.0; seed 42 at 10.0, 16.7, 21.7, 27.5, 33.3, 38.3, 45.8, 52.5, 60.8. The plain player ends with the multipliers at levels 12–13, starting honey 5–6, kit 4, Conduit 3.
+
+**Acceptance**
+- **Met, plain player, all five seeds**: ♂ and ♃ unsealed within 15–60h; ♄ sanctum reached at 50–60h; the first swarm worthwhile (seeds 4 and 7 were not in #73).
+- **Met**: the searching player unseals ♂ no more than one hive before the plain player (it is later on four seeds and one hive earlier on seed 4); `TUNING.resistance.Albedo` holds the derived values; the registry pins.
+- **Swarm gaps: 25 of 33 in 4–8h. The 8 misses are all long**: 8.3h five times (seed 1 swarms 2 and 6, seed 4 swarm 4, seed 7 swarm 7, seed 42 swarm 9), 9.2h once (seed 5 swarm 6) and 10.8h twice (seed 1 swarm 5, seed 4 swarm 3). **Reason**: each is a hive that conquers most or all of ring 3. The plain player brings one Sol beside one uncovered qliphah per tending, so the outlying ring-3 cells fall about one per cycle and such a hive takes 10–13 cycles of 50 minutes. Strength does not shorten it; a placement rule that covers the border would. That is the plain-player placement rule #75 lists as direction 2, not taken here.
+- **Not met, as before** (Nigredo's, not this ticket's): First swarm 8–10h on seed 1 (10.8h) and seed 7 (15.8h).
+- **The searching player** is not held to the hours. Without the sanctum rule it still stalls on sanctums: seed 7 swarms 14 times after the first and unseals ♂ at 52.5h; ♄ is not reached in 60h on seeds 4, 5 and 7; the worthwhile flag stands on seeds 1, 5 and 7.
+- **`FLAG:` lines, plain**: 1–3 interval, 47–50 buying (the zodiac rebought in each hive), 0–2 allowance, 7–9 flat stretches per run, no worthwhile flag.
+
+**Improvised**
+- **Goal line**: `Swarm until 500 royal jelly has been paid in all` sits between `Unseal ♃` and `Reach the ♄ sanctum`. Jelly paid is the sum of the history's swarm entries (`jellyPaid`), so it is derived, not stored, and the save version does not change. Nothing else in the UI shows jelly paid in all yet.
+- **Glossary**: *Conquest multiplier* is a new term; the Queen row entry lists five items. The Grimoire's Queen row entry was shortened to stay within 80 words.
+- **Pins compare whole credited minutes**, since credited seconds gather rounding error over 60h (32.49999999999998h against 32.5h).
+- **The suite is slower**: the searching player's 60h runs now play far larger hives, 20–55s a seed, so `registry.test.ts` takes about 3.7 minutes (the whole suite about 50s before). The 60h tests' timeout is 240s.
+- Seams tested: `hiveRates` (the multiplier on diversion, not honey), `generateHive` and `swarm` (the ♄ sanctum's jelly), `goal`, the plain player's targeting move, `swarmOnStall`, and `runPace` with the registry (pins and the ♂ guard).
+
+**Notes for the next ticket**
+- A plain-player placement rule that keeps a glyph beside the hive's border would shorten the 8.3–10.8h hives and is the remaining swarm-gap miss.
+- Show royal jelly paid in all beside the Goal, so the 500 can be watched.
+- The searching player could take the sanctum rule; its seed-7 run shows what the plain player did before it.

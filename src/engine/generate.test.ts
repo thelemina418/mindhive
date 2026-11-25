@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cellsWithin, generateHive, HEART, keyOf, neighbours, ring, type CellState, type Hex, type Hive, type Planet } from './engine';
 import { D, eq, type Num } from './num';
 import { TUNING } from './catalogue';
+import { SATURN_JELLY } from './saturn.test-helper';
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => i * 7919 + 1);
 const A: Hex = { q: 1, r: 0 };
@@ -112,10 +113,11 @@ describe('generateHive', () => {
     expect([...elements].sort()).toEqual(['Air', 'Earth', 'Water', null].sort());
   });
 
-  it('reads resistance from Nigredo’s table: ring 1 1 000, ring 2 18 000, ♀ 18 000, ☿ 24 000, ×1.5 per swarm', () => {
+  it('reads resistance from Nigredo’s table: ring 1 1 000, ring 2 18 000, ♀ 18 000, ☿ 24 000, × swarmFactor per swarm', () => {
     const near = (x: Num, y: number) => x.sub(D(y)).abs().lt(1e-6);
     for (const seed of SEEDS.slice(0, 20)) {
-      for (const [swarms, factor] of [[0, 1], [1, 1.5], [2, 2.25]] as const) {
+      const f = TUNING.conquest.swarmFactor;
+      for (const [swarms, factor] of [[0, 1], [1, f], [2, f * f]] as const) {
         // Albedo holds Nigredo's rings 1 and 2; its ring 3 is checked below.
         const cells = sealed(generateHive(seed, swarms)).filter(([c]) => ring(c) <= 2);
         for (const [c, s] of cells) {
@@ -131,7 +133,7 @@ describe('generateHive', () => {
     const mercury = keyOf(sanctumOf(hive, 'Mercury')!);
     const after = generateHive(SEEDS[0]!, 1, ['Mercury']).cells[mercury] as Sealed;
     expect(after.sanctum).toBeNull();
-    expect(eq(after.resistance, 27_000)).toBe(true);
+    expect(eq(after.resistance, 18_000 * TUNING.conquest.swarmFactor)).toBe(true);
   });
 
   describe('in Albedo', () => {
@@ -207,17 +209,30 @@ describe('generateHive', () => {
     it('maps no ♄ sanctum until ♂ and ♃ are both unsealed', () => {
       for (const seed of SEEDS.slice(0, 50)) {
         for (const unsealed of [[], ['Mercury', 'Venus'], ['Mercury', 'Venus', 'Mars'], ['Mercury', 'Venus', 'Jupiter']] as Planet[][]) {
-          const hive = generateHive(seed, 1, unsealed);
+          const hive = generateHive(seed, 1, unsealed, SATURN_JELLY);
           expect(hive.sanctums.Saturn).toBeUndefined();
           for (const c of cellsWithin(5).filter((c) => ring(c) > 3)) expect(hive.cells[keyOf(c)]!.kind).toBe('unmapped');
         }
       }
     });
 
-    it('maps the ♄ sanctum, one ring-4 cell bordering ring 3, once ♂ and ♃ are unsealed; the rest of ring 4 stays unmapped', () => {
+    it('maps no ♄ sanctum, with ♂ and ♃ unsealed, until the swarms have paid saturnJelly royal jelly in all', () => {
+      const all: Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter'];
+      for (const seed of SEEDS.slice(0, 50)) {
+        for (const paid of [undefined, D(0), SATURN_JELLY.sub(1)]) {
+          const hive = generateHive(seed, 2, all, paid);
+          expect(hive.sanctums.Saturn).toBeUndefined();
+          for (const c of cellsWithin(5).filter((c) => ring(c) > 3)) expect(hive.cells[keyOf(c)]!.kind).toBe('unmapped');
+        }
+        expect(generateHive(seed, 2, all, SATURN_JELLY).sanctums.Saturn).toBeDefined();
+        expect(generateHive(seed, 2, all, SATURN_JELLY.add(1)).sanctums.Saturn).toBeDefined();
+      }
+    });
+
+    it('maps the ♄ sanctum, one ring-4 cell bordering ring 3, once ♂ and ♃ are unsealed and the jelly is paid; the rest of ring 4 stays unmapped', () => {
       const cells = new Set<string>();
       for (const seed of SEEDS) {
-        const hive = generateHive(seed, 2, ['Mercury', 'Venus', 'Mars', 'Jupiter']);
+        const hive = generateHive(seed, 2, ['Mercury', 'Venus', 'Mars', 'Jupiter'], SATURN_JELLY);
         const site = hive.sanctums.Saturn!;
         expect(site).toBeDefined();
         const saturn = cellsWithin(5).find((c) => keyOf(c) === site)!;
@@ -234,7 +249,7 @@ describe('generateHive', () => {
     it('keeps the ☿ ♀ ♂ ♃ sanctum cells where they were when the ♄ sanctum is mapped', () => {
       for (const seed of SEEDS.slice(0, 50)) {
         const before = generateHive(seed, 2, ['Mercury', 'Venus', 'Mars']);
-        const after = generateHive(seed, 2, ['Mercury', 'Venus', 'Mars', 'Jupiter']);
+        const after = generateHive(seed, 2, ['Mercury', 'Venus', 'Mars', 'Jupiter'], SATURN_JELLY);
         const { Saturn: _, ...rest } = after.sanctums;
         expect(rest).toEqual(before.sanctums);
       }
@@ -253,14 +268,14 @@ describe('generateHive', () => {
       }
     });
 
-    it('reads ring 3, ♂ and ♃ from Albedo’s table, ×1.5 per swarm', () => {
+    it('reads ring 3, ♂ and ♃ from Albedo’s table, × swarmFactor per swarm', () => {
       const near = (x: Num, y: number) => x.sub(D(y)).abs().lt(1e-6);
       const { rings, sanctums } = TUNING.resistance.Albedo;
       for (const seed of SEEDS.slice(0, 20)) {
         const cells = sealed(generateHive(seed, 2));
         for (const [, s] of cells.filter(([c]) => ring(c) === 3)) {
           const expected = rings[2]! * (s.sanctum === null ? 1 : sanctums[s.sanctum]!);
-          expect(near(s.resistance, expected * 2.25)).toBe(true);
+          expect(near(s.resistance, expected * TUNING.conquest.swarmFactor ** 2)).toBe(true);
         }
       }
     });

@@ -4,13 +4,15 @@
  * brings an earlier Goal back.
  */
 import { arcOf } from './arc';
-import type { BuiltArc } from './catalogue';
+import { TUNING, type BuiltArc } from './catalogue';
 import { hexOf, keyOf, OPENING_DIRECTION, ring, type Hive, type Planet } from './hive';
 import { bordersHive } from './target';
 import { hiveRates } from './routing';
+import { gte } from './num';
+import { jellyPaid, type HistoryEntry } from './state';
 
-/** What a Goal is judged from: the layout, the unsealed planets and the swarm count (which gives the arc). */
-type Judged = { readonly hive: Hive; readonly unsealed: readonly Planet[]; readonly swarms: number };
+/** What a Goal is judged from: the layout, the unsealed planets, the swarm count (which gives the arc) and the history (the jelly the swarms paid). */
+type Judged = { readonly hive: Hive; readonly unsealed: readonly Planet[]; readonly swarms: number; readonly history: readonly HistoryEntry[] };
 
 export interface GoalItem {
   /** The Goal line's copy, naming a thing the player can see. */
@@ -57,6 +59,9 @@ const reached =
   (state: Judged): boolean =>
     sanctumReached(state, planet);
 
+/** Whether the swarms have paid the royal jelly a new hive needs to map the ♄ sanctum (`saturnJelly`). */
+const saturnJellyPaid = (state: Judged): boolean => gte(jellyPaid(state), TUNING.saturnJelly);
+
 /** Whether the hive has swarmed at least once. */
 const swarmed = (state: Judged): boolean => state.swarms >= 1;
 
@@ -73,8 +78,10 @@ const NIGREDO_GOALS: readonly GoalItem[] = [
 
 /**
  * Albedo's priority list (spec 06, Goal line). Unsealing is permanent, so ♂'s
- * and ♃'s items stay done in every later hive. Its last item, `Swarm`, is
- * always done in Albedo, so it shows once ♄'s sanctum is reached.
+ * and ♃'s items stay done in every later hive. The ♄ sanctum is mapped only
+ * in a hive founded once the swarms have paid `saturnJelly` royal jelly in
+ * all, so that comes before reaching it. Its last item, `Swarm`, is always
+ * done in Albedo, so it shows once ♄'s sanctum is reached.
  */
 const ALBEDO_GOALS: readonly GoalItem[] = [
   { text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
@@ -83,6 +90,7 @@ const ALBEDO_GOALS: readonly GoalItem[] = [
   { text: 'Unseal ♂', done: unsealed('Mars') },
   { text: 'Reach the ♃ sanctum', done: reached('Jupiter') },
   { text: 'Unseal ♃', done: unsealed('Jupiter') },
+  { text: `Swarm until ${TUNING.saturnJelly} royal jelly has been paid in all`, done: saturnJellyPaid },
   { text: 'Reach the ♄ sanctum', done: reached('Saturn') },
   { text: 'Swarm', done: swarmed },
 ];

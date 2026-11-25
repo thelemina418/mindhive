@@ -107,6 +107,19 @@ describe('each Queen item on the next hive', () => {
     expect(eq(two.tide, hiveRates(plain).tide)).toBe(true);
   });
 
+  it('conquest multiplier: diverted qi counts ×(1 + step × L) against resistance, honey and Tide untouched', () => {
+    const cell = { q: 1, r: -1 };
+    const plain = apply(withSol(initialState()), { type: 'target', cell, at: 0 });
+    const none = hiveRates(plain);
+    const two = hiveRates({ ...plain, queen: { conquest: 2 } });
+    expect(none.diversion['1,-1']!.toNumber()).toBeGreaterThan(0);
+    expect(two.diversion['1,-1']!.toNumber()).toBeCloseTo(none.diversion['1,-1']!.toNumber() * (1 + 2 * TUNING.queen.conquest.step));
+    expect(eq(two.honey, none.honey)).toBe(true);
+    expect(eq(two.tide, none.tide)).toBe(true);
+    // The honey multiplier does not reach conquest either.
+    expect(eq(hiveRates({ ...plain, queen: { multiplier: 2 } }).diversion['1,-1']!, none.diversion['1,-1']!)).toBe(true);
+  });
+
   it('Conduit: +L Conduit allowance in every hive after a swarm, and at once in this one when bought', () => {
     expect(swarmed({ conduit: 2 }).hive.allowance.sigils.Conduit).toBe(2);
     expect(swarmed({}).hive.allowance.sigils.Conduit ?? 0).toBe(0);

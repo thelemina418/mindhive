@@ -7,3 +7,5 @@ Resistance was first `100 × 10^(ring²)`, chosen before production had a shape.
 We did not fit a new closed form. Nigredo has two rings, so any exponent fits them, and the right values for rings 3 to 5 depend on varieties and multipliers that do not exist yet. Each later arc derives its own rings when it is built.
 
 Geometry carries part of the load. The ☿ sanctum sits on a ring-2 cell that borders two ring-1 cells, so two glyphs can divert into it and the Goal's first sanctum is the right thing to target. ♀ sits on a corner, bordering one, so reaching it takes expansion.
+
+Albedo (#75) added one rule to the plain player. In a hive that can swarm, it targets the Goal's sanctum first only when the coming flow session would finish it; otherwise it goes on ring by ring. A sanctum it cannot finish would stall the hive into a swarm. This is a rule a person follows without searching layouts, and it leaves the first hive as it was. Albedo also answered its missed targets the way this ADR asks, with an unlock: a Queen row item that makes diverted qi count more against resistance.

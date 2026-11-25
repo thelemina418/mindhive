@@ -288,8 +288,8 @@ describe('the First swarm milestone', () => {
   // docs/build-log.md (#63): recorded, not tuned. Credited minutes of the
   // tending at which each player first swarmed, over 20h.
   const recorded = {
-    plain: { 1: 650, 4: 600, 5: 600, 7: 1000, 42: 600 },
-    searching: { 1: 1050, 4: 1000, 5: 1050, 7: 1000, 42: 1050 },
+    plain: { 1: 650, 4: 600, 5: 600, 7: 950, 42: 600 },
+    searching: { 1: 1000, 4: 950, 5: 1000, 7: 950, 42: 1000 },
   } as const;
 
   for (const player of ['plain', 'searching'] as const) {
@@ -300,15 +300,16 @@ describe('the First swarm milestone', () => {
   }
 });
 
-describe('the Albedo arc over 60h (#73)', () => {
-  // docs/build-log.md (#73): the scan found no Albedo table, rising outward
-  // and across hives, under which either player unseals ♂ within 60h, so
-  // the provisional table stands and these are pinned as not reached.
+describe('the Albedo arc over 60h (#75)', () => {
+  // docs/build-log.md (#75): the derived Albedo table, with the Queen row's
+  // conquest multiplier and the ♄ sanctum mapped at saturnJelly royal jelly.
+  // The plain player meets ♂ and ♃ at 15–60h and the ♄ sanctum at 50–60h on
+  // every seed; the searching player's hours are recorded, not targets.
   const ARC = ['first-swarm', 'unseal-mars', 'unseal-jupiter', 'reach-saturn-sanctum'] as const;
   /** Credited minutes of each Albedo milestone, null when not reached in 60h. */
   const recorded = {
-    plain: { 1: [650, null, null, null], 4: [600, null, null, null], 5: [600, null, null, null], 7: [1000, null, null, null], 42: [600, null, null, null] },
-    searching: { 1: [1050, null, null, null], 4: [1000, null, null, null], 5: [1050, null, null, null], 7: [1000, null, null, null], 42: [1050, null, null, null] },
+    plain: { 1: [650, 1000, 1950, 3400], 4: [600, 1200, 1150, 3350], 5: [600, 950, 1900, 3100], 7: [950, 1550, 2250, 3400], 42: [600, 1500, 2150, 3250] },
+    searching: { 1: [1000, 1650, 2000, 3450], 4: [950, 1150, 1150, null], 5: [1000, 1900, 2100, null], 7: [950, 3150, 3250, null], 42: [1000, 1900, 2100, 3550] },
   } as const;
   const runs = new Map<string, ReturnType<typeof runPace>>();
   const run = (player: 'plain' | 'searching', seed: number) => {
@@ -316,18 +317,21 @@ describe('the Albedo arc over 60h (#73)', () => {
     if (!runs.has(key)) runs.set(key, runPace({ hours: 60, milestones: MILESTONES, player: PLAYERS[player], seed }));
     return runs.get(key)!;
   };
-  const at = (report: ReturnType<typeof runPace>, id: string) => report.reached.find((m) => m.id === id)?.hours ?? null;
+  /** The credited minute a milestone was reached at, rounded: credited seconds gather rounding error over 60h. */
+  const at = (report: ReturnType<typeof runPace>, id: string) => {
+    const hours = report.reached.find((m) => m.id === id)?.hours;
+    return hours === undefined ? null : Math.round(hours * 60);
+  };
 
   for (const player of ['plain', 'searching'] as const) {
     it.each([1, 4, 5, 7, 42] as const)(`pins the ${player} player’s First swarm, ♂, ♃ and ♄ sanctum hours on seed %i`, (seed) => {
-      const minutes = recorded[player][seed].map((m) => (m === null ? null : m / 60));
-      expect(ARC.map((id) => at(run(player, seed), id))).toEqual(minutes);
-    }, 60_000);
+      expect(ARC.map((id) => at(run(player, seed), id))).toEqual(recorded[player][seed]);
+    }, 240_000);
   }
 
   it.each([1, 4, 5, 7, 42] as const)('the searching player unseals ♂ no more than one hive before the plain player on seed %i', (seed) => {
     /** The hive ♂ was unsealed in, Infinity when never. */
     const hive = (report: ReturnType<typeof runPace>) => report.reached.find((m) => m.id === 'unseal-mars')?.hive ?? Infinity;
     expect(hive(run('searching', seed))).toBeGreaterThanOrEqual(hive(run('plain', seed)) - 1);
-  }, 60_000);
+  }, 240_000);
 });

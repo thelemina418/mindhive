@@ -8,7 +8,7 @@ import { TUNING } from './catalogue';
 import { generateHive, nextSeed } from './generate';
 import { DIRECTIONS, keyOf, OPENING_DIRECTION, type Hive, type Planet } from './hive';
 import { queenEffect } from './queen';
-import type { GameState, SwarmEntry } from './state';
+import { jellyPaid, type GameState, type SwarmEntry } from './state';
 
 /** One line of the swarm's ledger: its copy, and the part of the state it names. */
 export interface SwarmItem {
@@ -89,7 +89,9 @@ function furnish(hive: Hive, queen: GameState['queen']): Hive {
  * Swarms at `at`: refused (the very same state) unless `canSwarm`. Pays
  * `jellyGain` into royal jelly, counts the swarm, founds the next hive from a
  * seed derived from this one (`nextSeed`), in the arc the new count gives,
- * with every unsealed planet's sanctum an ordinary qliphah, then furnishes it
+ * with every unsealed planet's sanctum an ordinary qliphah and the ♄ sanctum
+ * mapped once the jelly paid in all, this swarm's included, reaches
+ * `saturnJelly`, then furnishes it
  * from the Queen row: its starting kit, permanent Conduit and starting honey.
  * Hive honey, Tide, absorbed qi, sign levels and the report are cleared, and
  * the swarm joins the history. Everything else, real-life progress and the
@@ -106,7 +108,7 @@ export function swarm(state: GameState, at: number): GameState {
     seed,
     swarms,
     royalJelly: add(state.royalJelly, jelly),
-    hive: furnish(generateHive(seed, swarms, state.unsealed), state.queen),
+    hive: furnish(generateHive(seed, swarms, state.unsealed, add(jellyPaid(state), jelly)), state.queen),
     honey: queenEffect(state.queen, 'startingHoney'),
     hiveHoney: ZERO,
     tide: ZERO,
