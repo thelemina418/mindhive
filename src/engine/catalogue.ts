@@ -24,8 +24,8 @@ export interface ResistanceTable {
   readonly sanctums: Readonly<Partial<Record<Planet, number>>>;
 }
 
-/** The six Nigredo paths and the five Albedo ones, by the name of their Hebrew letter. */
-export type PathName = 'Samekh' | 'Ayin' | 'Nun' | 'Resh' | 'Tzaddi' | 'Peh' | 'Teth' | 'Lamed' | 'Yod' | 'Kaph' | 'Mem';
+/** The six Nigredo paths, the five Albedo ones and the Citrinitas ones, by the name of their Hebrew letter. */
+export type PathName = 'Samekh' | 'Ayin' | 'Nun' | 'Resh' | 'Tzaddi' | 'Peh' | 'Teth' | 'Lamed' | 'Yod' | 'Kaph' | 'Mem' | 'Zain' | 'Cheth';
 
 export interface PathInfo {
   /** The two planets the path joins. */
@@ -121,6 +121,21 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
     trump: 'Hanged Man',
     effect: `A conquest weakens each qliphah beside it by ${percent(TUNING.paths.Mem)}`,
     base: TUNING.paths.Mem,
+  },
+  // The Citrinitas paths joining ♄ (mechanics-citrinitas.md, Paths): crystals on ☉'s, conquest on ♂'s.
+  Zain: {
+    planets: ['Saturn', 'Sun'],
+    letter: 'ז',
+    trump: 'Lovers',
+    effect: `A crystal’s factor +${TUNING.paths.Zain}`,
+    base: TUNING.paths.Zain,
+  },
+  Cheth: {
+    planets: ['Saturn', 'Mars'],
+    letter: 'ח',
+    trump: 'Chariot',
+    effect: `Qi diverted counts +${percent(TUNING.paths.Cheth)} against resistance`,
+    base: TUNING.paths.Cheth,
   },
 };
 

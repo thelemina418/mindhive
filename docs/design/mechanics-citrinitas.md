@@ -90,6 +90,15 @@ The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every
 - **Disclosure** `decans` once the first decan is revealed. **Grimoire** `Decans` at the first reveal.
 - **Save**: `decans` and `revealedDecans` added by `MIGRATIONS[15]` (v16). The shape check accepts only known decan ids, as levels (whole, non-negative) and as revealed entries.
 
+## Paths: Zain and Cheth (#29)
+
+Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scaled by strength (`1 + 0.5·ln links`) like the eleven; each base is in `TUNING.paths`. Crystals sit on ♄'s path with ☉, conquest on its path with ♂.
+
+- **Zain** ♄–☉ (Lovers): `A crystal’s factor +0.5`. A crystal multiplies a route walk by `TUNING.crystal + 0.5 × strength` (×2 at strength 1), still once per walk. **0.5 is provisional.**
+- **Cheth** ♄–♂ (Chariot): `Qi diverted counts +25% against resistance`. Every target, any ring, multiplies `counts` by `1 + 0.25 × strength`, alongside the Queen row's conquest multiplier and Teth's outer-ring factor. Honey is unchanged. **0.25 is provisional.**
+- **Inspector**: `ז Zain · ♄–☉ · Lovers`, `ח Cheth · ♄–♂ · Chariot`, then the effect and `Active · ×s` or `Not active`. The crystal cell's line still reads the base `×1.5`.
+- **Grimoire**: the Paths entry adds `Two join ♄: crystals on Zain (♄–☉), conquest on Cheth (♄–♂).`
+
 ## Grimoire
 
 - **Saturn** appears when the ♄ sanctum is first mapped (`hive.sanctums.Saturn` set).

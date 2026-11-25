@@ -141,7 +141,7 @@ interface ConquestFactors {
   readonly ignore: number;
   /** The share of its drain an outer-ring qliphah keeps (Kaph). */
   readonly outer: number;
-  /** How many times diverted qi counts against the target's resistance: the Queen row's conquest multiplier, times Teth's for an outer-ring target. */
+  /** How many times diverted qi counts against the target's resistance: the Queen row's conquest multiplier and Cheth's, times Teth's for an outer-ring target. */
   readonly counts: number;
   /** The share a locked target counts of qi of another tint (Lamed). */
   readonly other: number;
@@ -154,7 +154,7 @@ interface ConquestFactors {
  * is the first glyph of its planet on this walk (ADR 0004), then, at the
  * first glyph that is a Zeus or borders one, Zeus's factor, once per walk
  * however many such glyphs or Zeuses it passes (ADR 0004), and at the first
- * crystal cell, ×`TUNING.crystal`, once per walk however many it passes. In flow, each
+ * crystal cell, ×`crystal` (`TUNING.crystal`, more with Zain), once per walk however many it passes. In flow, each
  * Selene beside an occupied cell then fixes Salt's share of the qi leaving it,
  * once per walk (passing through her later, she fixes no more). At one of the
  * `meetings` the qi then turns Spirit, all of it. Then the glyph
@@ -180,6 +180,7 @@ function flowAlong(
   ruler: (planet: Planet) => number,
   conquest: ConquestFactors,
   meetings: ReadonlySet<CellKey>,
+  crystal: number,
   passing: (cell: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num, spirit: Num) => void,
 ) {
   let qi: Qi = { rate: emitted, tint: null, fixed: ZERO };
@@ -222,7 +223,7 @@ function flowAlong(
     // A crystal is a layout factor on its cell, whatever occupies it now: once per walk (ADR 0004).
     if (content && !crystalled && crystals.has(keyOf(c))) {
       crystalled = true;
-      qi = { ...qi, rate: mul(qi.rate, TUNING.crystal) };
+      qi = { ...qi, rate: mul(qi.rate, crystal) };
     }
     // Each Selene beside the cell fixes Salt's share of the qi leaving it, once per walk, in flow only.
     if (content && fixing) {
@@ -276,11 +277,13 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
     // Kaph: the share of its drain an outer-ring qliphah keeps, never below none.
     outer: Math.max(0, 1 - TUNING.paths.Kaph * strengthOf('Kaph')),
     // Teth: qi diverted into a target in the outer ring counts +50% × strength against its resistance.
-    // The Queen row's conquest multiplier applies to every target, and to nothing that reaches the Heart.
-    counts: (hive.target && ring(hive.target) === hive.maxRadius ? 1 + TUNING.paths.Teth * strengthOf('Teth') : 1) * queenConquest(queenLevels),
+    // The Queen row's conquest multiplier and Cheth's +25% × strength apply to every target, and to nothing that reaches the Heart.
+    counts: (hive.target && ring(hive.target) === hive.maxRadius ? 1 + TUNING.paths.Teth * strengthOf('Teth') : 1) * (1 + TUNING.paths.Cheth * strengthOf('Cheth')) * queenConquest(queenLevels),
     // Lamed: a locked target counts this share of qi of another tint.
     other: Math.min(1, TUNING.paths.Lamed * strengthOf('Lamed')),
   };
+  // Zain: a crystal's factor +0.5 × strength.
+  const crystal = TUNING.crystal + TUNING.paths.Zain * strengthOf('Zain');
   let honey = ZERO;
   let spirit = ZERO;
   let tide = ZERO;
@@ -327,7 +330,7 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
       if (!cell.sources.some((s) => keyOf(s) === keyOf(source))) cell.sources.push(source);
     };
     const ruler = (planet: Planet) => rulerMultiplier(zodiac, planet) * decanFactor(planet, cells);
-    const { qi, tints } = flowAlong(hive, cells, emitted, fixing, ruler, conquest, meetings, passing);
+    const { qi, tints } = flowAlong(hive, cells, emitted, fixing, ruler, conquest, meetings, crystal, passing);
     const made = honeyOf(qi, zodiac, queen);
     bySource[keyOf(source)] = add(bySource[keyOf(source)] ?? ZERO, made);
     honey = add(honey, made);

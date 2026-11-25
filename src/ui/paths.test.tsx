@@ -37,6 +37,12 @@ describe('inspectPath', () => {
       'Not active',
     ]);
   });
+
+  it('shows the two ♄ paths, Not active while Kronos is apart from ☉ and ♂', () => {
+    const rates = hiveRates(initialState());
+    expect(inspectPath('Zain', rates)).toEqual(['ז Zain · ♄–☉ · Lovers', 'A crystal’s factor +0.5', 'Not active']);
+    expect(inspectPath('Cheth', rates)).toEqual(['ח Cheth · ♄–♂ · Chariot', 'Qi diverted counts +25% against resistance', 'Not active']);
+  });
 });
 
 describe('a path letter on the map', () => {
