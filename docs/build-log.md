@@ -1807,7 +1807,7 @@ On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end 
 | plain | 7 | 57.5 (8) | 125.0 (13) | 125.0 | 138.3 (13) | 7, longest 15.8h |
 | plain | 42 | 57.5 (9) | 125.0 (14) | 125.0 | 130.0 (14) | 7, longest 15.8h |
 | searching | 1 | 58.3 (9) | 43.3 (7) | 125.8 | 145.0 (14) | 7, longest 19.2h |
-| searching | 4 | SEARCHING4 |
+| searching | 4 | 62.5 (7) | 137.5 (12) | 129.2 | 146.7 (12) | 8, longest 16.7h |
 | searching | 5 | 64.2 (9) | 97.5 (11) | 136.7 | 138.3 (14) | 6, longest 15.8h |
 | searching | 7 | 69.2 (18) | 54.2 (15) | 134.2 | 135.0 (23) | 5 |
 | searching | 42 | 60.0 (9) | 43.3 (7) | 125.8 | 130.8 (14) | 7 |
@@ -1816,7 +1816,7 @@ The earlier milestones are #75's, unchanged (no Albedo pin moved). The plain pla
 
 **Acceptance**
 - **Met, plain, all five seeds**: ♄ unsealed at 57.5–62.5h. Abyss crossed in 130–140h on seeds 1, 4, 7 and 42; **seed 5 crosses at 129.2h, one 50-minute cycle early** (its gated hive is founded at 115.0h, the earliest of the five). Every multiple that brings seed 5 to 130h puts seed 7 past 140h (×47 500 → 139.2h, ×50 000 → 140.8h), so ×45 000 is the middle of what holds.
-- **Met**: the searching player never crosses more than one hive before the plain player (it crosses in the same hive or later on every seed, and later in hours on four). `TUNING` holds the derived values; the registry pins them.
+- **Met**: the searching player never crosses more than one hive before the plain player: the same hive or later on seeds 1, 5, 7 and 42, one hive earlier on seed 4 (hive 12 against 13, though 10.9h later in hours, since its hives are fewer and longer). It crosses later in hours on four seeds; on seed 7 3.3h earlier, in hive 23. The first searching run of seed 4 died without output alongside four other runs; a rerun with a larger Node heap finished. `TUNING` holds the derived values; the registry pins them.
 - **Not met: no flat stretch over 2h in Citrinitas hives.** Each plain run has 6–7, one per Citrinitas hive. Citrinitas has four milestones (♄ unsealed, First Spirit, Abyss reached, Abyss crossed) over 70–80h, so every hive that does not reach the Abyss is one flat stretch from founding to swarm (12.5–17.5h), and the crossing hive adds one from First Spirit to the crossing (2.5–13.3h). A hive conquering its 54 qliphoth one tending at a time cannot be under 2h, and no table moves that. What would answer it is new things to reach inside the arc (decan reveals, crystals, the third varieties as milestones, or a reward partway across the Abyss), which is content rather than a table; left for a decision.
 
 **Improvised**
