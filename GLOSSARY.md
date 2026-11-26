@@ -42,6 +42,10 @@ _Avoid_: Wire, spacer, connector, module
 A qliphah that holds a locked planet, marked with that planet's dim glyph. Conquering it unseals the planet for good. One sanctum holds the **Supernals** instead of a planet: conquering it crosses the **Abyss**.
 _Avoid_: Boss, vault, gate
 
+**Averse shell**:
+A named greater qliphah on ring 4 of a Citrinitas hive, the averse of one of the six planets other than ♄: Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃. Their resistance rises in that order, so they fall one after another; each fall is a milestone and grants nothing. ♄'s averse, Satariel, is its sanctum.
+_Avoid_: Boss, elite, named qliphah, miniboss
+
 **Qliphah** (pl. **Qliphoth**):
 A shell, the hostile presence that occupies sealed cells. Conquering it is how the hive gains cells.
 _Avoid_: Enemy, monster, blocker
@@ -201,6 +205,14 @@ _Avoid_: Prestige, rebirth, ascension, era (in player-facing copy)
 A cell's lasting multiplier left by ♄. At the end of each credited flow session, a cell holding a Kronos with qi passing through it becomes a crystal. It is a mark on the cell, not an occupant. It stays when Kronos moves on, until the swarm, and a route through it takes ×1.5 once, however many crystals it passes.
 _Avoid_: buff, stack, charge
 
+**Milestone**:
+A moment the player sees when something new becomes reachable: an unlock, a reveal, a new variety, a Grimoire entry, or the Goal line moving on. A measurable step, such as a ring falling, is a milestone only when the game marks it as such a moment; a number rising on its own is not. Most milestones recur in every hive; a recurring one counts when it opens something in that hive (a new ring to target, a new Goal line), and needs grant nothing.
+_Avoid_: Beat (in docs), achievement, checkpoint
+
+**Flat stretch**:
+Credited time within one hive with no milestone. The pacing law allows none longer than 3h, in every arc; past that, add something to reach rather than flatten costs.
+_Avoid_: Gap, dead zone, grind
+
 **Royal jelly**:
 The prestige currency, carried from hive to hive across swarms.
 _Avoid_: Prestige points, arete, essence
@@ -222,7 +234,7 @@ The great divide between the seven planets and the Supernals, and the hardest wa
 _Avoid_: Wall, barrier
 
 **Supernals**:
-The three highest sephiroth beyond the Abyss, and the sanctum that holds them: one ring-5 cell, marked by three dim points. It accepts only Spirit, and its resistance is far beyond any ring's.
+The three highest sephiroth beyond the Abyss, and the sanctum that holds them: one ring-5 cell, marked by three dim points. It accepts only Spirit, and its resistance is far beyond any ring's. Its points light one by one, Binah, Chokmah, then Kether, as the Spirit it has absorbed climbs toward its resistance; each is a milestone, and only the last crosses the Abyss.
 _Avoid_: Boss, final gate
 
 **Philosopher's Stone**:
