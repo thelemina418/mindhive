@@ -1839,6 +1839,26 @@ The earlier milestones are #75's, unchanged (no Albedo pin moved). The plain pla
 
 **Pace**: the plain player's 150h pins all hold (no meeting formed in Albedo). The searching player's runs, 150h, changed only at First Spirit, which now never comes before ♄ unsealed: seed 1 43.3h (hive 7) → 58.3h (hive 9, the tending ♄ is unsealed); seed 7 54.2h (15) → 134.2h (23); seed 42 43.3h (7) → 108.3h (12). Every other milestone on those seeds, the crossing included, is unchanged. Seeds 4 and 5 made no Spirit before ♄ and weren't rerun.
 
+## 07 amended: Citrinitas milestones (#33)
+
+### #35 Averse shells on ring 4
+
+**Built**: the six averse shells (Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃) on ring 4's six corners of every hive founded in Citrinitas, planet to corner a seeded shuffle drawn last of all (after the Supernals), so no earlier draw moves; `hive.shells`; resistance ring 4 × `TUNING.resistance.Citrinitas.shells` × swarmFactor per swarm; the queries `fallenShells`, `nextShell`, `shellAt`, `SHELLS`, `SATURN_AVERSE` (`src/engine/shells.ts`); six Goals `Conquer <name>` after `Swarm`; the map's inverted dim glyph (`.averse`); the Inspector's `Thagirion · averse of ☉` and `♄ Sanctum · Saturn · Satariel`; Grimoire *Averse shells* when the first falls; save v17 (`shells: {}` for older hives, which keep their layout until their next swarm); DESIGN.md's averse glyph and its legibility check. Tests: `src/engine/shells.test.ts` (with a digest pinning every earlier draw over 40 seeds per arc), `src/engine/goal.citrinitas.test.ts`, `src/ui/shells.test.tsx`, `src/save/migrations.shells.test.ts`.
+
+**Improvised** (provisional; #37 derives them):
+- The multiples: ☽ ×1.5, ☿ ×2, ♀ ×2.5, ☉ ×3, ♂ ×4, ♃ ×5 of ring 4.
+- Shell Goals sit after `Swarm` and before `Swarm until 1300 royal jelly…`, so every Citrinitas hive names them, and count done once the Abyss is crossed.
+- On a locked shell the glyph shrinks to 5 units and rises so the lock symbol keeps the centre.
+- The save version rises to 17 rather than adding to `MIGRATIONS[15]`, since a v16 save from the integration branch would otherwise fail the shape check.
+
+**Not met as written**: "never beside a sanctum". With all six corners taken and no earlier draw moved, ♃'s site always borders a corner, ♄'s in 64% of hives and the Supernals' in 51% (1 000 seeds). No corner is on or beside an opening cell or on a sanctum's cell. In Citrinitas only the Supernals cell is a sealed sanctum.
+
+**Pace** (plain, 150h): Abyss crossed 145.0h on seed 1 (was 134.2h), 138.3 on 4, 128.3 on 5, 133.3 on 7, 130.8 on 42; pins re-recorded; seed 1 (late) and seed 5 (128.3h, early; it was already 129.2h, the edge) are outside 130–140h, owed to #37. ×1.1–1.6 gave the same hours as ×1.5–5.
+
+**Notes for the next ticket**
+- #34: the recurring milestone reads `fallenShells(state.hive)` (planets, in sphere order); it is empty in hives with no shells.
+- #37: the multiples are `TUNING.resistance.Citrinitas.shells`; automated targeting takes the least resistance, so the shells fall after the ordinary ring-4 cells beside them.
+
 ### #36 The Supernals' points light in turn
 
 **Built** (spec 07, The Abyss; #33's grilling): the Supernals' three points light one by one as the sanctum absorbs Spirit. Binah at `TUNING.supernalPoints.Binah` of its resistance, Chokmah at `TUNING.supernalPoints.Chokmah`, Kether with the crossing alone. The rule is `supernals.ts` (`pointLit`, `pointsLit`, `nextPoint`, `supernalThreshold`), derived from `absorbed` and `abyssCrossed`, so the save is unchanged. Nothing is granted before the crossing (ADR 0002).
@@ -1858,41 +1878,42 @@ The earlier milestones are #75's, unchanged (no Albedo pin moved). The plain pla
 
 **Built**: milestones that recur in every hive, and Citrinitas judged at the pacing law's 3h.
 - **Recurring milestones** (`Milestone.recurs`, `run.ts`): recorded once in each hive they are reached in, with the hive and `recurs: true`. One-time milestones keep one record per run, and every existing pin holds (the 150h Citrinitas minutes are unchanged). A recurring milestone that never falls in any hive is listed as not reached.
-- **Registered** (`registry.ts`): `Ring 1 falls` to `Ring 4 falls`, and the six averse shells falling in the order of the spheres (Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃).
-- **The averse-shell seam for #35**: `averseShellCell(hive, planet)` in `registry.ts` returns `undefined`, because no hive holds a shell yet. So the six milestones are never reached and are listed as not reached. #35 makes it read the hive's marker for each shell. A shell's milestone is reached once that cell is open and the Abyss isn't crossed. #35 also adds the shells to the Goal line ("the Goal line names the next").
+- **Registered** (`registry.ts`), in the order the Goal line names them: `Ring 1 falls` to `Ring 3 falls`, the six averse shells falling in the order of the spheres (Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃), then `Ring 4 falls`.
+- **Averse shells** (wired once #35 merged): `shellFallMovedGoal(state, planet)` in `goal.ts`. A shell counts once it is conquered and the Goal line is past it.
 - **`CITRINITAS_GAP_HOURS` is 3**, `MAX_GAP_HOURS` itself (spec 07, Pace targets). `citrinitasGap` still judges each hive from ♄ unsealed to the Abyss crossed, and counts recurring milestones in the hive they were recorded in.
 - **Report**: the one-time milestones come first as before, then `Recurring milestones, per hive`, one line per hive.
 
-**A ring falling moves the Goal line on** (engine, `goal.ts`). Before this, a Citrinitas hive's Goal line stayed on `Swarm until 1300 royal jelly has been paid in all` for the whole hive, so a ring falling was not a moment the player saw. Citrinitas's list now names `Conquer ring 1` to `Conquer ring 4` after `Swarm`:
+**A ring falling moves the Goal line on** (engine, `goal.ts`). Before this, a Citrinitas hive's Goal line stayed on `Swarm until 1300 royal jelly has been paid in all` for the whole hive, so a ring falling was not a moment the player saw. Citrinitas's list now names, after `Swarm`, `Conquer ring 1` to `Conquer ring 3`, then #35's six shells, then `Conquer ring 4` (the shells sit on ring 4):
 - **Ring 4** is named only in a hive that does not map the Supernals. In the hive that does, the Abyss stands in its place: `Make Spirit`, `Reach the Abyss`, then #36's points and `Cross the Abyss`. Otherwise `Reach the Abyss` would never show, since ring 4 falling reaches it.
-- **Once the Abyss is reached**, no ring is named: the Goal line names the Abyss.
-- **The milestone** is `ringFallMovedGoal(state, n)`, and it holds when all of these are true:
+- **Once the Abyss is reached**, no ring is named: the Goal line names the Abyss. #35's shells stay named.
+- **The milestone** is `ringFallMovedGoal(state, n)` (and `shellFallMovedGoal` for the shells, sharing `goalPast`). It holds when all of these are true:
   - the hive was founded in Citrinitas (the hive ♄ fell in asks to `Swarm`);
   - the Abyss isn't crossed;
   - the ring is named in this hive and has fallen;
   - the Goal line is past it. A ring that falls while an earlier one stands counts once the earlier one falls.
-- **Where the Goal line doesn't move**, the fall is not counted. In the crossing hive on seeds 4, 5, 7 and 42, the Abyss is reached before ring 3 (or ring 2) falls, so those falls are not counted.
+- **Where the Goal line doesn't move**, the fall is not counted: a ring that falls in the crossing hive after the Abyss is reached.
 - **Tests**:
   - `goal.citrinitas.test.ts`: the list and `ringFallMovedGoal`.
   - `run.test.ts`: recording per hive.
   - `citrinitas-checks.test.ts`: 3h, and recurring milestones per hive.
   - `registry.citrinitas.test.ts` and `format.test.ts`.
 
-**150h plain reports** (`npm run pace -- --seed N`), with #36's Supernals points merged. Every one-time milestone, and every flag outside Citrinitas, is unchanged from #31 and #36.
+**150h plain reports** (`npm run pace -- --seed N`), on the integration branch with #35's averse shells and #36's points merged. Every one-time milestone, and every flag outside Citrinitas, is #35's: seed 1 crosses at 145.0h and seed 5 at 128.3h, owed to #37.
 
-| Seed | Citrinitas flat stretches over 3h | Longest | Ring 3 → Ring 4 | Crossing hive's stretches over 3h |
-|---|---|---|---|---|
-| 1 | 11 | 9.2h (Ring 3 121.7h → Abyss reached 130.8h) | 5.8–7.5h (3 of 4 hives) | Ring 3 → Abyss reached 9.2h |
-| 4 | 12 | 9.2h (Ring 3 → Ring 4, hives 11 and 12) | 5.8–9.2h (all 4) | First Spirit → Binah 6.7h; Binah → Chokmah 3.3h |
-| 5 | 10 | 10.8h (Ring 3 78.3h → Ring 4 89.2h) | 6.7–10.8h (all 4) | First Spirit → Binah 5.0h; Chokmah → crossed 3.3h |
-| 7 | 13 | 9.2h (Ring 3 98.3h → Ring 4 107.5h) | 5.8–9.2h (all 4) | First Spirit → Binah 5.0h; Chokmah → crossed 5.8h |
-| 42 | 12 | 8.3h (Ring 3 → Ring 4, hives 11 and 12) | 7.5–8.3h (3 of 4; hive 10's runs to Zodiac outpaces production) | First Spirit → Binah 3.3h |
+| Seed | Citrinitas flat stretches over 3h | Longest | Ring 2 → Ring 3 | Ring 3 → Gamaliel | Crossing hive |
+|---|---|---|---|---|---|
+| 1 | 13 | 5.8h (Ring 3 97.5h → Gamaliel 103.3h; Gamaliel → Samael 81.7h → 87.5h) | 3.3–5.0h (×4) | 3.3–5.8h (×3) | Gamaliel → Abyss reached 3.3h; Binah → Chokmah 5.0h; Chokmah → crossed 5.0h |
+| 4 | 10 | 7.5h (Ring 3 → Gamaliel; First Spirit → Binah) | 3.3–5.0h (×2) | 6.7–7.5h (×3) | First Spirit → Binah 7.5h |
+| 5 | 9 | 8.3h (Ring 3 79.2h → Gamaliel 87.5h) | 3.3–4.2h (×4) | 6.7–8.3h (×3) | First Spirit → Binah 5.0h |
+| 7 | 11 | 6.7h (♄ unsealed 57.5h → swarm 8 64.2h, the ♄ hive) | 3.3–4.2h (×4) | 3.3–5.8h (×2) | last shell → Binah 4.2h |
+| 42 | 12 | 6.7h (Ring 3 115.0h → Gamaliel 121.7h) | 4.2h (×4) | 4.2–6.7h (×2) | none over 3h |
 
-Before #36 merged, the counts were 11, 11, 9, 12 and 12. The hold from First Spirit to the crossing was then one stretch of 5.0–13.3h.
+The other flags: swarm → Ring 2 at 3.3–4.2h (Ring 1 falls at the hive's first tending), and between shells at 3.3–5.8h. Before the shells and points merged, the counts were 11, 11, 9, 12 and 12, longest 9.2–13.3h. Most of that was Ring 3 → Ring 4 (5.8–10.8h) and the hold to the crossing (5.0–13.3h).
 
-- **Still failing, as expected until #35 and #37.** Each hive founded in Citrinitas now has four milestones. Ring 1 falls at its first tending, and ring 2 and ring 3 come 1.6–5h apart. What's flagged:
-  - **Ring 3 → Ring 4**: 5.8–10.8h in nearly every hive. #35's averse shells sit on ring 4's corners.
-  - **The crossing hive**: what's left is First Spirit → Binah, and Chokmah → crossed, 3.3–6.7h. Seed 1's Ring 3 → Abyss reached is 9.2h. #37 derives the point thresholds.
-  - **Ring 1 → 2 and ring 2 → 3**: 3.3–5h at times. The ♄ hive (seed 7: ♄ unsealed → swarm, 6.7h; seed 42 3.3h) has none of the recurring milestones, since its Goal line asks to `Swarm`.
-- **More flagged stretches than #31's 6–7 at 2h**, though most are far shorter: #31's one whole-hive stretch (12.5–17.5h) per hive now splits into two or three.
+- **Still failing, as expected until #37.** Each hive founded in Citrinitas now has ten recurring milestones: rings 1–3, six shells, then ring 4 at the swarm. What is left over 3h:
+  - **Ring 3 → Gamaliel**: up to 8.3h. The first shell's resistance sits well above ring 3's.
+  - **Ring 2 → Ring 3**: 3.3–5.0h on every seed.
+  - **The crossing hive's holds**: 3.3–7.5h.
+  - **The ♄ hive** has none of the recurring milestones, since its Goal line asks to `Swarm` (seed 7: 6.7h; seed 42: 3.3h).
+- **Shells taken out of order** count when the Goal line reaches them, so several often fall at the same tending (seed 1 hive 9: Samael, A'arab Zaraq and Thagirion at 74.2h).
 - **Ring 4 falls at the swarm**: the stall rule swarms once nothing is left to target, so ring 4's milestone comes at the hive's last tending.

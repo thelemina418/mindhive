@@ -1,7 +1,7 @@
 import type { Milestone, Player } from './run';
 import { CHECKS, type PaceCheck } from './checks';
 import type { PlayerId } from './args';
-import { cheapestOpenSigns, hiveRates, planetLevel, abyssReached, pointLit, ringFallMovedGoal, sanctumReached, spiritForms, type CellKey, type GameState, type Hive, type Planet } from '../engine/engine';
+import { cheapestOpenSigns, hiveRates, planetLevel, abyssReached, pointLit, ringFallMovedGoal, sanctumReached, shellFallMovedGoal, SHELLS, spiritForms, type GameState, type Planet, type ShellPlanet } from '../engine/engine';
 import { add, gt, gte, type Num } from '../engine/num';
 import { PLAIN } from './plain';
 import { SEARCHING } from './searching';
@@ -127,52 +127,35 @@ const citrinitasMilestones: Milestone[] = [
   { id: 'abyss-crossed', label: 'Abyss crossed', target: '130–140h', inHive: true, reached: (s) => s.abyssCrossed },
 ];
 
-/**
- * Chunk 07's recurring milestones (#34; spec 07, Milestones inside the
- * hive): each ring falling, recorded in every hive where its fall moves the
- * Goal line on (`ringFallMovedGoal`), so a hive founded in Citrinitas
- * conquering out to ring 4 has four of them.
- */
-const ringMilestones: Milestone[] = [1, 2, 3, 4].map((n) => ({
+/** A planet's symbol, for the averse shells' labels. */
+const SYMBOL: Readonly<Record<ShellPlanet, string>> = { Moon: '☽', Mercury: '☿', Venus: '♀', Sun: '☉', Mars: '♂', Jupiter: '♃' };
+
+/** Ring `n` falling (#34), recorded in every hive where its fall moves the Goal line on (`ringFallMovedGoal`). */
+const ringMilestone = (n: number): Milestone => ({
   id: `ring-${n}-falls`,
   label: `Ring ${n} falls`,
   target: 'each Citrinitas hive',
   recurs: true,
-  reached: (s: GameState) => ringFallMovedGoal(s, n),
-}));
+  reached: (s) => ringFallMovedGoal(s, n),
+});
 
-/** The averse shells (GLOSSARY: Averse shell), in the order their resistance rises: the order of the spheres outward. */
-const AVERSE_SHELLS: readonly { planet: Planet; name: string; symbol: string }[] = [
-  { planet: 'Moon', name: 'Gamaliel', symbol: '☽' },
-  { planet: 'Mercury', name: 'Samael', symbol: '☿' },
-  { planet: 'Venus', name: 'A’arab Zaraq', symbol: '♀' },
-  { planet: 'Sun', name: 'Thagirion', symbol: '☉' },
-  { planet: 'Mars', name: 'Golachab', symbol: '♂' },
-  { planet: 'Jupiter', name: 'Gamchicoth', symbol: '♃' },
+/**
+ * Chunk 07's recurring milestones (#34; spec 07, Milestones inside the
+ * hive), in the order the Goal line names them: rings 1–3, the averse
+ * shells in the order of the spheres (#35), then ring 4. Each is recorded in
+ * every hive where its fall moves the Goal line on.
+ */
+const recurringCitrinitasMilestones: Milestone[] = [
+  ...[1, 2, 3].map(ringMilestone),
+  ...SHELLS.map(({ planet, name }) => ({
+    id: `averse-${planet.toLowerCase()}-falls`,
+    label: `${name} ${SYMBOL[planet]} falls`,
+    target: 'each Citrinitas hive',
+    recurs: true,
+    reached: (s: GameState) => shellFallMovedGoal(s, planet),
+  })),
+  ringMilestone(4),
 ];
-
-/**
- * The cell `planet`'s averse shell was laid on in this hive, undefined when
- * the hive has none. SEAM for #35, which lays the shells on ring 4's
- * corners: no hive holds one yet, so this finds none and the averse-shell
- * milestones are never reached. #35 reads the hive's marker for the shell here.
- */
-const averseShellCell = (_hive: Hive, _planet: Planet): CellKey | undefined => undefined;
-
-/**
- * Each averse shell falling (#33, #35), recurring in every hive: reached
- * once its cell is conquered, before the Abyss is crossed.
- */
-const averseShellMilestones: Milestone[] = AVERSE_SHELLS.map(({ planet, name, symbol }) => ({
-  id: `averse-${planet.toLowerCase()}-falls`,
-  label: `${name} ${symbol} falls`,
-  target: 'each Citrinitas hive',
-  recurs: true,
-  reached: (s: GameState) => {
-    const cell = averseShellCell(s.hive, planet);
-    return cell !== undefined && !s.abyssCrossed && s.hive.cells[cell]?.kind === 'open';
-  },
-}));
 
 export const MILESTONES: readonly Milestone[] = [
   ...foundationMilestones,
@@ -181,8 +164,7 @@ export const MILESTONES: readonly Milestone[] = [
   ...zodiacMilestones,
   ...albedoMilestones,
   ...citrinitasMilestones,
-  ...ringMilestones,
-  ...averseShellMilestones,
+  ...recurringCitrinitasMilestones,
 ];
 
 /** Each scripted player's tending moves (#55): plain is binding, searching the guard. */

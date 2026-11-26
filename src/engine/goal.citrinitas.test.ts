@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, generateHive, goal, GOALS, hexOf, initialState, keyOf, neighbours, ring, ringFallMovedGoal, type GameState, type Hex, type Planet } from './engine';
+import { apply, generateHive, goal, GOALS, hexOf, initialState, keyOf, neighbours, ring, ringFallMovedGoal, shellFallMovedGoal, type GameState, type Hex, type Planet } from './engine';
 import { SATURN_JELLY, swarmsPaying } from './saturn.test-helper';
 import { TUNING } from './catalogue';
 import { D } from './num';
@@ -15,6 +15,11 @@ const citrinitas = (radius: 3 | 4): GameState => {
   const hive = radius === 4 ? generateHive(s.seed, 3, ALL, ABYSS_JELLY) : generateHive(s.seed, 2, ALL.slice(0, 4), SATURN_JELLY);
   return { ...s, swarms: radius === 4 ? 3 : 2, unsealed: ALL, history: swarmsPaying(radius === 4 ? TUNING.abyssJelly : TUNING.saturnJelly, radius === 4 ? 3 : 2), hive };
 };
+/** `s` with the averse shells of `planets` conquered (all six by default), by editing only the hive's cells. */
+const shellsFallen = (s: GameState, planets: Planet[] = ['Moon', 'Mercury', 'Venus', 'Sun', 'Mars', 'Jupiter']): GameState => ({
+  ...s,
+  hive: { ...s.hive, cells: { ...s.hive.cells, ...Object.fromEntries(planets.map((p) => [s.hive.shells[p as keyof typeof s.hive.shells]!, { kind: 'open' } as const])) } },
+});
 const solPlaced = (s: GameState): GameState => apply(s, { type: 'place', variety: 'Sol', cell: A, at: 0 });
 const shellOpened = (s: GameState): GameState => {
   const shell = neighbours({ q: 0, r: 0 }).find((n) => keyOf(n) !== keyOf(A) && s.hive.cells[keyOf(n)]?.kind === 'sealed')!;
@@ -43,7 +48,7 @@ describe('Citrinitas’s Goal line as the rings fall (#34)', () => {
       'Conquer ring 1',
       'Conquer ring 2',
       'Conquer ring 3',
-      'Conquer ring 4',
+      'Conquer Gamaliel',
       `Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all`,
     ]);
   });
@@ -55,7 +60,8 @@ describe('Citrinitas’s Goal line as the rings fall (#34)', () => {
   it('names rings 1–3 but not ring 4 in a hive that maps the Supernals, where the Abyss stands in its place', () => {
     const start = shellOpened(laid(THREE, citrinitas(4)));
     expect(goal(ringsFallen(start, 2))).toBe('Conquer ring 3');
-    expect(goal(ringsFallen(start, 3))).toBe('Make Spirit');
+    expect(goal(ringsFallen(start, 3))).toBe('Conquer Gamaliel');
+    expect(goal(shellsFallen(ringsFallen(start, 3)))).toBe('Make Spirit');
   });
 
   it('counts a ring’s fall a milestone when it moves the Goal line on in a hive founded in Citrinitas', () => {
@@ -83,8 +89,18 @@ describe('Citrinitas’s Goal line as the rings fall (#34)', () => {
     expect(ringFallMovedGoal(crossed, 1)).toBe(false);
   });
 
+  it('counts an averse shell’s fall a milestone when it moves the Goal line on, in the order of the spheres', () => {
+    const begun = ringsFallen(shellOpened(solPlaced(ungated())), 3);
+    expect(shellFallMovedGoal(begun, 'Moon')).toBe(false);
+    expect(shellFallMovedGoal(shellsFallen(begun, ['Moon']), 'Moon')).toBe(true);
+    expect(shellFallMovedGoal(shellsFallen(begun, ['Mercury']), 'Mercury')).toBe(false);
+    expect(shellFallMovedGoal(shellsFallen(begun, ['Moon', 'Mercury']), 'Mercury')).toBe(true);
+    // Before ring 3 falls the Goal line still names a ring.
+    expect(shellFallMovedGoal(shellsFallen(ringsFallen(shellOpened(solPlaced(ungated())), 2), ['Moon']), 'Moon')).toBe(false);
+  });
+
   it('counts no ring that falls once the Abyss is reached, when the Goal line already names the Abyss', () => {
-    const reached = besideSupernals(shellOpened(laid(FOUR, citrinitas(4)))).state;
+    const reached = shellsFallen(besideSupernals(shellOpened(laid(FOUR, citrinitas(4)))).state);
     expect(goal(reached)).toBe('Light Binah');
     expect(ringFallMovedGoal(ringsFallen(reached, 3), 3)).toBe(false);
   });
@@ -114,27 +130,48 @@ describe('Citrinitas’s Goal line', () => {
     expect(swarm.done(citrinitas(4))).toBe(true);
   });
 
-  it('names swarming until `abyssJelly` is paid, then `Make Spirit`, after `Swarm` and the rings', () => {
-    expect(GOALS.Citrinitas.slice(2, 9).map((g) => g.text)).toEqual([
+  it('names rings 1–3, the averse shells in the order of the spheres, then ring 4 after `Swarm`, then swarming until `abyssJelly` is paid, then `Make Spirit`', () => {
+    expect(GOALS.Citrinitas.slice(2, 15).map((g) => g.text)).toEqual([
       'Swarm',
       'Conquer ring 1',
       'Conquer ring 2',
       'Conquer ring 3',
+      'Conquer Gamaliel',
+      'Conquer Samael',
+      "Conquer A'arab Zaraq",
+      'Conquer Thagirion',
+      'Conquer Golachab',
+      'Conquer Gamchicoth',
       'Conquer ring 4',
       `Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all`,
       'Make Spirit',
     ]);
   });
 
+  it('names the next averse shell standing, in the order of the spheres, once the shell beside the Heart is conquered', () => {
+    const begun = ringsFallen(shellOpened(solPlaced(citrinitas(4))), 3);
+    expect(goal(begun)).toBe('Conquer Gamaliel');
+    expect(goal(shellsFallen(begun, ['Moon']))).toBe('Conquer Samael');
+    expect(goal(shellsFallen(begun, ['Moon', 'Mercury', 'Venus']))).toBe('Conquer Thagirion');
+    // Taken out of order, the Goal still names the first standing.
+    expect(goal(shellsFallen(begun, ['Sun', 'Mars']))).toBe('Conquer Gamaliel');
+  });
+
+  it('moves past the shells once all six have fallen, and names none in the hive ♄ fell in or once the Abyss is crossed', () => {
+    expect(goal(shellsFallen(ringsFallen(shellOpened(laid(THREE, citrinitas(4))), 3)))).toBe('Make Spirit');
+    expect(goal(shellOpened(solPlaced(citrinitas(3))))).toBe('Swarm');
+    expect(goal({ ...shellOpened(solPlaced(citrinitas(4))), abyssCrossed: true })).toBe('The Abyss is crossed');
+  });
+
   it('asks a Citrinitas hive to swarm until the swarms have paid `abyssJelly` in all, the jelly that maps the Supernals', () => {
     const short = { ...citrinitas(4), history: swarmsPaying(TUNING.abyssJelly - 1, 3) };
-    expect(goal(ringsFallen(shellOpened(laid(FOUR, short)), 4))).toBe(`Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all`);
-    expect(goal(ringsFallen(shellOpened(laid(FOUR, citrinitas(4))), 3))).not.toContain('royal jelly');
+    expect(goal(shellsFallen(ringsFallen(shellOpened(laid(FOUR, short)), 4)))).toBe(`Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all`);
+    expect(goal(shellsFallen(ringsFallen(shellOpened(laid(FOUR, citrinitas(4))), 3)))).not.toContain('royal jelly');
     expect(goal({ ...short, abyssCrossed: true })).toBe('The Abyss is crossed');
   });
 
-  it('asks a new Citrinitas hive to make Spirit once rings 1–3 have fallen, until a meeting stands in its layout', () => {
-    expect(goal(ringsFallen(shellOpened(laid(THREE, citrinitas(4))), 3))).toBe('Make Spirit');
+  it('asks a new Citrinitas hive to make Spirit once rings 1–3 and the shells have fallen, until a meeting stands in its layout', () => {
+    expect(goal(shellsFallen(ringsFallen(shellOpened(laid(THREE, citrinitas(4))), 3)))).toBe('Make Spirit');
     const made = GOALS.Citrinitas.find((g) => g.text === 'Make Spirit')!;
     expect(made.done(laid(THREE, citrinitas(4)))).toBe(false);
     expect(made.done(laid(FOUR, citrinitas(4)))).toBe(true);
@@ -148,11 +185,11 @@ describe('Citrinitas’s Goal line', () => {
 });
 
 describe('Citrinitas’s Goal line at the Abyss', () => {
-  /** A Citrinitas hive with Spirit made, its shell conquered, Sol placed and rings 1–3 fallen: past the Goals before the Abyss. */
-  const spiritMade = (s: GameState): GameState => ringsFallen(shellOpened(laid(FOUR, s)), 3);
+  /** A Citrinitas hive with Spirit made, its shell conquered, Sol placed, rings 1–3 and the averse shells fallen: past the Goals before the Abyss. */
+  const spiritMade = (s: GameState): GameState => shellsFallen(ringsFallen(shellOpened(laid(FOUR, s)), 3));
 
   it('names the Abyss after `Make Spirit`, ending with the crossing', () => {
-    const after = GOALS.Citrinitas.slice(8).map((g) => g.text);
+    const after = GOALS.Citrinitas.slice(14).map((g) => g.text);
     expect([after[0], after[1], ...after.slice(-2)]).toEqual(['Make Spirit', 'Reach the Abyss', 'Cross the Abyss', 'The Abyss is crossed']);
   });
 
@@ -173,10 +210,10 @@ describe('Citrinitas’s Goal line at the Abyss', () => {
 
 describe('Citrinitas’s Goal line through the Supernals’ points (#36)', () => {
   /** The Abyss reached with Spirit made, the Supernals sanctum holding `share` of its resistance. */
-  const holding = (share: number): GameState => holdingSupernals(shellOpened(laid(FOUR, besideSupernals(citrinitas(4)).state)), share);
+  const holding = (share: number): GameState => holdingSupernals(shellsFallen(shellOpened(laid(FOUR, besideSupernals(citrinitas(4)).state))), share);
 
   it('names Binah, then Chokmah, between reaching and crossing the Abyss', () => {
-    expect(GOALS.Citrinitas.slice(9).map((g) => g.text)).toEqual(['Reach the Abyss', 'Light Binah', 'Light Chokmah', 'Cross the Abyss', 'The Abyss is crossed']);
+    expect(GOALS.Citrinitas.slice(15).map((g) => g.text)).toEqual(['Reach the Abyss', 'Light Binah', 'Light Chokmah', 'Cross the Abyss', 'The Abyss is crossed']);
   });
 
   it('asks to light Binah until a third of the resistance is absorbed, then Chokmah until two thirds, then to cross', () => {

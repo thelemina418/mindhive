@@ -13,6 +13,7 @@ import { hiveRates } from './routing';
 import { spiritForms } from './meeting';
 import { gte } from './num';
 import { jellyPaid, type HistoryEntry } from './state';
+import { SHELLS, type ShellPlanet } from './shells';
 
 /** What a Goal is judged from: the layout, the unsealed planets, the swarm count (which gives the arc) and the history (the jelly the swarms paid). */
 type Judged = {
@@ -129,6 +130,20 @@ export function abyssReached(state: Pick<Judged, 'hive' | 'abyssCrossed'>): bool
   return crossed(state) || (!!site && state.hive.cells[site]?.kind === 'sealed' && bordersHive(state.hive, hexOf(site)));
 }
 
+/**
+ * Whether `planet`'s averse shell is not standing in this hive: conquered, or
+ * never laid (the hive ♄ fell in, or one saved before the shells).
+ */
+const shellDown =
+  (planet: ShellPlanet) =>
+  (state: Judged): boolean => {
+    const k = state.hive.shells[planet];
+    return k === undefined || state.hive.cells[k]?.kind !== 'sealed';
+  };
+
+/** The Goal naming `planet`'s averse shell. */
+const conquerShellText = (planet: ShellPlanet): string => `Conquer ${SHELLS.find((s) => s.planet === planet)!.name}`;
+
 /** `done`, or the Abyss crossed: once it is, every earlier Citrinitas Goal is done, in every later hive. */
 const orCrossed =
   (done: GoalItem['done']) =>
@@ -138,9 +153,6 @@ const orCrossed =
 /** Whether ring `n` has fallen: none of its cells is sealed. */
 export const ringFallen = (hive: Hive, n: number): boolean =>
   !Object.entries(hive.cells).some(([k, c]) => c.kind === 'sealed' && ring(hexOf(k)) === n);
-
-/** The rings a Citrinitas hive's Goal line names in turn (#34). */
-const GOAL_RINGS = [1, 2, 3, 4] as const;
 
 /**
  * Whether the Goal line names ring `n` in this hive: rings 1–3 in every
@@ -165,17 +177,21 @@ const lit =
 /**
  * Citrinitas's priority list (spec 07, Goal line): a new hive's first two
  * Goals, then `Swarm`, done once a hive has been founded in Citrinitas, then
- * each ring in turn (#34; ring 4 only where the Supernals are not mapped),
- * then `Make Spirit` before the Abyss, since only Spirit crosses it. Once
- * reached, the Supernals' points light in turn, Binah, Chokmah, then Kether,
- * which is the crossing (#36). Once the Abyss is crossed the Goal reads `The
- * Abyss is crossed`, never done, in every hive until spec 08 replaces it.
+ * rings 1–3, each averse shell in the order of the spheres (#35) and ring 4
+ * (#34; ring 4 only where the Supernals are not mapped), so every hive's Goal
+ * moves on as they fall, then `Make Spirit` before the Abyss, since only
+ * Spirit crosses it. Once reached, the Supernals' points light in turn,
+ * Binah, Chokmah, then Kether, which is the crossing (#36). Once the Abyss is
+ * crossed the Goal reads `The Abyss is crossed`, never done, in every hive
+ * until spec 08 replaces it.
  */
 const CITRINITAS_GOALS: readonly GoalItem[] = [
   { text: 'Place Sol where its qi reaches the Heart', done: orCrossed(solReachesHeart) },
   { text: 'Conquer the shell beside the Heart', done: orCrossed(shellConquered) },
   { text: 'Swarm', done: orCrossed(citrinitasHive) },
-  ...GOAL_RINGS.map(conquerRing),
+  ...[1, 2, 3].map(conquerRing),
+  ...SHELLS.map(({ planet }) => ({ text: conquerShellText(planet), done: orCrossed(shellDown(planet)) })),
+  conquerRing(4),
   { text: `Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all`, done: orCrossed(abyssJellyPaid) },
   { text: 'Make Spirit', done: orCrossed(spiritMade) },
   { text: 'Reach the Abyss', done: abyssReached },
@@ -199,18 +215,34 @@ export const GOALS: Readonly<Record<BuiltArc, readonly GoalItem[]>> = {
 };
 
 /**
+ * Whether the Goal line, in a hive founded in Citrinitas with the Abyss not
+ * crossed, is past the item `text`: it and every item before it done.
+ */
+function goalPast(state: Judged, text: string): boolean {
+  if (arcOf(state) !== 'Citrinitas' || !citrinitasHive(state) || crossed(state)) return false;
+  const list = GOALS.Citrinitas;
+  const at = list.findIndex((g) => g.text === text);
+  return at >= 0 && list.slice(0, at + 1).every((g) => g.done(state));
+}
+
+/**
  * Whether ring `n`'s fall has moved the Goal line on in this hive, so it is a
- * milestone the player sees (GLOSSARY: Milestone; #34): a hive founded in
- * Citrinitas, the Abyss not crossed, ring `n` named and fallen, and the Goal
- * line past it (so a ring that falls while an earlier one stands counts once
- * that one falls).
+ * milestone the player sees (GLOSSARY: Milestone; #34): ring `n` named and
+ * fallen, and the Goal line past it (`goalPast`), so a ring that falls while
+ * an earlier item stands counts once that one is done.
  */
 export function ringFallMovedGoal(state: Judged, n: number): boolean {
-  if (arcOf(state) !== 'Citrinitas' || !citrinitasHive(state) || crossed(state)) return false;
-  if (!ringNamed(state, n) || !ringFallen(state.hive, n)) return false;
-  const list = GOALS.Citrinitas;
-  const at = list.findIndex((g) => g.text === conquerRing(n).text);
-  return list.slice(0, at + 1).every((g) => g.done(state));
+  return ringNamed(state, n) && ringFallen(state.hive, n) && goalPast(state, conquerRing(n).text);
+}
+
+/**
+ * Whether `planet`'s averse shell falling has moved the Goal line on in this
+ * hive (#34, #35): the shell laid and conquered, and the Goal line past it.
+ * A shell taken out of order counts once those before it have fallen.
+ */
+export function shellFallMovedGoal(state: Judged, planet: ShellPlanet): boolean {
+  const k = state.hive.shells[planet];
+  return k !== undefined && state.hive.cells[k]?.kind !== 'sealed' && goalPast(state, conquerShellText(planet));
 }
 
 /** The one Goal to show now: the first not-done item of the arc's list, or the last when all are done. */

@@ -188,6 +188,12 @@ export interface Hive {
    */
   readonly sanctums: Readonly<Partial<Record<SanctumHolder, CellKey>>>;
   /**
+   * The cell each averse shell was laid on (spec 07, #35): ring 4's six
+   * corners in a hive founded in Citrinitas, none in any other. Kept after
+   * a shell falls, so the hive knows which have fallen (`fallenShells`).
+   */
+  readonly shells: Readonly<Partial<Record<Exclude<Planet, 'Saturn'>, CellKey>>>;
+  /**
    * The crystals Kronos has left, in the order made: marks on cells, not
    * occupants. Kept when the glyph moves on; only a swarm (a new hive) clears them.
    */

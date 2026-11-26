@@ -18,7 +18,7 @@ describe('the ♄ sanctum in the UI', () => {
     const { cell, state } = reachedSaturn();
     const at = state.hive.cells[keyOf(cell)]!;
     const resistance = at.kind === 'sealed' ? fmt(at.resistance) : '';
-    expect(inspect(cell, state, hiveRates(state))).toEqual(['♄ Sanctum · Saturn', 'Conquering it unseals Saturn', `Resistance ${resistance} · 0%`]);
+    expect(inspect(cell, state, hiveRates(state))).toEqual(['♄ Sanctum · Saturn · Satariel', 'Conquering it unseals Saturn', `Resistance ${resistance} · 0%`]);
   });
 
   it('draws the cell as a sealed sanctum with ♄’s glyph, and the rest of ring 4 unmapped', () => {
