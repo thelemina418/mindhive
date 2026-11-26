@@ -163,11 +163,11 @@ export const TUNING = {
     Nigredo: { rings: [1_000, 18_000], sanctums: { Mercury: 4 / 3, Venus: 1 } },
     Albedo: { rings: [1_000, 18_000, 40_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Saturn: 80 } },
     // Derived (#31, docs/build-log.md): Albedo's rings 1–3 and multiples, ring 4 at 100 000 and the shared swarmFactor,
-    // confirmed by the scan; the Supernals at ×45 000 of ring 4, mapped once `abyssJelly` is paid, set so the hive
-    // that may cross does so at about 130–140h. ♄'s ×80 (Albedo's table) confirmed: ♄ unsealed at 57.5–62.5h.
+    // confirmed by the scan; the Supernals, mapped once `abyssJelly` is paid, set so the hive that may cross does so
+    // at about 130–140h. ♄'s ×80 (Albedo's table) confirmed: ♄ unsealed at 57.5–62.5h.
     // #37 re-derived it with the averse shells (#35) and the Supernals' points (#36): the shells' multiples of ring 4
     // rise in the order of the spheres from ring 4's own (no corner easier than before the shells), and the Supernals
-    // rise to ×60 000 of ring 4, so the hive that may cross holds the Abyss long enough with the shells in.
+    // rise from #31's ×45 000 to ×60 000 of ring 4, so the hive that may cross holds the Abyss long enough.
     Citrinitas: {
       rings: [1_000, 18_000, 40_000, 100_000],
       sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Supernals: 60_000 },

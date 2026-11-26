@@ -1917,3 +1917,113 @@ The other flags: swarm → Ring 2 at 3.3–4.2h (Ring 1 falls at the hive's firs
   - **The ♄ hive** has none of the recurring milestones, since its Goal line asks to `Swarm` (seed 7: 6.7h; seed 42: 3.3h).
 - **Shells taken out of order** count when the Goal line reaches them, so several often fall at the same tending (seed 1 hive 9: Samael, A'arab Zaraq and Thagirion at 74.2h).
 - **Ring 4 falls at the swarm**: the stall rule swarms once nothing is left to target, so ring 4's milestone comes at the hive's last tending.
+
+### #37 Re-derive the tables with shells and points
+
+**Built**: Citrinitas's table re-derived against the plain player (ADR 0005) with #35's averse shells and #36's points in, the pins re-recorded, and the docs. No engine or player rule changed: only `TUNING` and the tests that read its numbers.
+
+**Final numbers** (`TUNING`):
+
+| What | Value | Was | How |
+|---|---|---|---|
+| Averse shells (× ring 4) | ☽ 1, ☿ 1.02, ♀ 1.05, ☉ 1.1, ♂ 1.3, ♃ 1.6 | 1.5, 2, 2.5, 3, 4, 5 (#35, provisional) | derived |
+| Supernals sanctum | **×60 000** of ring 4 | ×45 000 | derived |
+| `supernalPoints` | Binah **0.1**, Chokmah **0.3** | ⅓, ⅔ (#36, provisional) | derived |
+| `abyssJelly` | 1 300 | same | confirmed: 1 250 and 1 350 give the same hours |
+| Rings 1–4, ♄ ×80, the rest | as #31 | same | kept: no scan showed they must move (below) |
+
+**What was decided, and why**
+- **The shells barely act through their resistance.** By ring 4 a hive's qi is far above 100 000 a cell (seed 4's hive 10 makes 1e7–1e8 honey/s). A hive conquers two or three cells a tending, as fast as the player's glyphs reach them. So the multiples set the *order* the cells fall in, not how long they take. ♃ at ×5 or ×48 gave the same runs; only Gamaliel's multiple, and whether the others sit near ring 4's, moved anything.
+- **Near ring 4's own, they fall among the ordinary cells.** Automated targeting takes the least resistance *left*, which counts the share each conquest beside a cell absorbs (Mem). A shell well above ring 4 waits until every ordinary ring-4 cell is down. Then the six fall within a tending or two, and ring 3 → Gamaliel is the hive's longest stretch (up to 8.3h). With Gamaliel at ×1 and the rest a little above, the shells come during ring 4.
+- **Never below ×1.** Gamaliel at ×0.5–×0.6, below ring 4's ordinary cells, spread the shells furthest. With ☽ ×0.6 … ♃ ×2 and the Supernals at ×75 000, every crossing fell in 130–140h (135.0, 138.3, 130.8, 139.2, 130.0h). But a corner below ×1 is easier than it was before the shells. That lowers resistance to meet a target, which #33 rules out. So the multiples rise from ring 4's own, and the #35 test now reads "from ring 4's ordinary qliphah" (≥, where it said above).
+- **Of the profiles from ×1, ☽ 1 … ♃ 1.6 has the most crossings in range.** It does not have the fewest flat hours: ☽ 1, ☿ 1.1 … ♃ 3 had fewer, but put seed 1's crossing at 144–148h for every multiple from ×35 000 to ×55 000.
+- **The Supernals multiple trades seed 5 against seed 7, as in #31.** Seed 5's gated hive is founded at 112.5h and seed 7's at 125.8h, and the multiple lengthens both holds at much the same rate.
+  - ×55 000–×60 000 keeps seed 7 at 140.0h, with seed 5 at 128.3–129.2h.
+  - ×62 500 moves seed 7 to 140.8h. Seed 5 first reaches 130.0h at ×63 500, with seed 7 still at 140.8h.
+  - ×60 000 is the largest that keeps four seeds in range and seed 5 within one cycle.
+- **The points split the hold most evenly when they light early.** A meeting's Spirit into the sanctum grows through the hold (auto-buy, decans, crystals). So at ⅓ and ⅔ most of the hold falls before Binah: seed 4 goes 9.1h from First Spirit to Binah. With Binah at a tenth and Chokmah at three tenths, the hold's hours over 3h, summed over the five seeds, fall from 10.8h to 2.7h. Uneven thresholds are what the ticket allowed for.
+- **The jelly gate stays.** 1 250–1 350 give the same hours. 1 200 moves seeds 4 and 42 a hive earlier. From 1 400, seeds 1, 5 and 7 move to the next hive, founded at 127.5–134.2h, which crosses at 143.3–150h. At 1 450–1 550, seed 4 (and seed 1, at 1 550) doesn't cross by 150h.
+- **Seed 7's 13.3h hold, the ticket's risk.** With the table it is 11.7h (128.3 → 140.0h). The two points and the shells falling in the crossing hive split it into four steps: Binah 3.4h in, Chokmah 2.5h later, then 3.3h to Samael falling and 2.5h to the crossing. Two of them are over 3h.
+  - Seed 5's hold is the longest, 14.2h (115.0 → 129.2h), with two steps of 3.3h.
+  - Seed 4's 10.8h has three steps of 3.3–4.2h.
+  - No Goal line was added between the points: nothing else in the hold makes anything new reachable.
+
+**The scan** (plain player, seeds 1, 4, 5, 7 and 42, 150h). A script outside the repo set `TUNING` and ran `runPace` with the registry's milestones and a probe for each 1% of the Supernals absorbed. The points grant nothing, so any pair of thresholds could be judged after a run.
+- "Excess" is the hours over 3h of Citrinitas's flat stretches, summed over the seeds.
+- "Before the gate" counts the stretches that end before the hive that may cross is founded, which the Supernals and the points can't move.
+- Crossings are listed for seeds 1, 4, 5, 7 and 42.
+
+**Shell profiles**, with the Supernals at ×45 000:
+  - ×1.5 … ×5 (#35): before the gate 71.7h, crossings 145.0, 138.3, 128.3, 133.3, 130.8h.
+  - ×1.5, 3, 6, 12, 24, 48: the same runs to the minute.
+  - ×1.2 … ×10: 69.3h, crossings 145.0, 138.3, 129.2, 133.3, 130.8h.
+  - ×1.02, 1.05, 1.1, 1.15, 1.2, 1.3: 72.9h, crossings 135.8, 138.3, 128.3, 140.0, 131.7h.
+  - ×1.01, 1.1, 1.3, 1.6, 2, 2.5: 59.7h, crossings 146.7, 138.3, 128.3, 134.2, 131.7h.
+  - ×1, 1.1, 1.25, 1.5, 2, 3: 50.0h, crossings 145.8, 137.5, 127.5, 135.0, 130.8h. Five other profiles from ×1 that rise to ×1.5–×5 gave the same, or within one tending.
+  - ×1, 1.02, 1.05, 1.1, 1.2, 1.3: 59.5h, crossings 137.5, 135.0, 126.7, 138.3, 130.8h.
+  - ×1, 1.02, 1.05, 1.1, 1.3, 1.6 (the table) and four neighbours from ☽ ×1 (♃ ×1.2–×1.5), at ×60 000: 57.5–62.4h. Seeds 4, 5, 7 and 42 cross at the same hours on all five, seed 1 at 137.5–139.2h. The table has the least.
+  - Below ×1, ruled out (above): ×0.6, 0.8, 1, 1.25, 1.5, 2 gave 40.2h, crossings 134.2, 135.0, 125.8, 135.8, 129.2h. ×0.45 … ×1.2 and ×0.5, 1, 2, 4, 8, 16 gave more flat stretches.
+
+**Supernals multiple**, with the table's shells (or ×1, 1.02 … ×1.3, the same to the cycle):
+
+| Multiple | Crossings (seeds 1, 4, 5, 7, 42) |
+|---|---|
+| ×45 000 | 137.5, 135.0, 126.7, 138.3, 130.8h |
+| ×50 000 | 137.5, 135.0, 127.5, 139.2, 130.8h |
+| ×55 000 | 138.3, 135.0, 128.3, 140.0, 130.8h |
+| **×60 000** | **138.3, 135.0, 129.2, 140.0, 131.7h** |
+| ×62 500 | seed 5 129.2h, seed 7 140.8h |
+| ×63 500, ×65 000 | seed 5 130.0h, seed 7 140.8h |
+| ×70 000 | seed 5 130.8h, seed 7 141.7h |
+| ×80 000 | seed 5 132.5h, seed 7 143.3h |
+
+With ☽ ×1, ☿ ×1.1 … ♃ ×3, ×35 000 puts seed 1 at 144.2h and seed 5 at 125.0h; ×55 000 puts them at 148.3h and 129.2h.
+
+**`abyssJelly`**, with the provisional shells:
+  - 1 250 and 1 350: the same as 1 300.
+  - 1 200: seed 4 crosses at 135.0h (hive 12) and seed 42 at 132.5h (hive 13); the rest unchanged.
+  - 1 400, at ×20 000: 143.3, 135.0, 146.7, 144.2, 129.2h.
+  - 1 450, at ×10 000–×30 000: seed 4 never crosses, and seed 42 crosses at 149.2h or never.
+  - 1 550: seeds 1 and 4 never cross.
+
+**Points**: every pair on a 1% grid, with the table's shells and ×60 000. Each cell gives the hold's excess, summed over the seeds, then the longest stretch from Abyss reached:
+
+| Binah, Chokmah | ⅓, ⅔ | 0.25, 0.5 | 0.2, 0.4 | 0.15, 0.35 | 0.1, 0.25 | **0.1, 0.3** | 0.05, 0.3 |
+|---|---|---|---|---|---|---|---|
+| Excess, longest | 10.8h, 9.2h | 8.0h, 7.5h | 4.9h, 5.8h | 4.4h, 5.0h | 3.6h, 4.2h | **2.7h, 4.2h** | 3.3h, 4.2h |
+
+**Kept without a scan of their own**: rings 1–4 and ♄'s multiple. The stretches left run from ring 1 through rings 2 and 3 to the first shell, set by how many cells a tending conquers. Raising ring 1 or 2 would shift a fall, not split a stretch, and lowering ring 3 is flattening. ♄ unsealed is unchanged (no Albedo number moved).
+
+**150h reports** (`npm run pace -- --seed N --player P`; credited hours, hive in brackets). Flat stretches are Citrinitas's, over 3h (`CHECKS.citrinitasGap`); "excess" is their hours over 3h.
+
+| Player | Seed | ♄ unsealed (~60h) | First Spirit | Abyss reached | Binah | Chokmah | Abyss crossed (130–140h) | Flat stretches (longest; excess) |
+|---|---|---|---|---|---|---|---|---|
+| plain | 1 | 62.5 (8) | 135.8 (13) | 132.5 | 136.7 | 136.7 | 138.3 (13) | 11 (5.0h; 9.4h) |
+| plain | 4 | 60.0 (8) | 124.2 (13) | 124.2 | 128.3 | 131.7 | 135.0 (13) | 13 (5.8h; 15.0h) |
+| plain | 5 | 57.5 (8) | 115.8 (13) | 115.0 | 118.3 | 120.8 | 129.2 (13) | 10 (8.3h; 12.4h) |
+| plain | 7 | 57.5 (8) | 128.3 (13) | 128.3 | 131.7 | 134.2 | 140.0 (13) | 12 (6.7h; 13.0h) |
+| plain | 42 | 57.5 (9) | 125.8 (14) | 125.8 | 128.3 | 129.2 | 131.7 (14) | 13 (5.0h; 11.0h) |
+| searching | 1 | 58.3 (9) | 58.3 (9) | 125.0 | 131.7 | 135.8 | 148.3 (14) | 16 (12.5h; 28.6h) |
+| searching | 4 | 62.5 (7) | 137.5 (12) | 129.2 | 139.2 | 141.7 | 150.0 (12) | 14 (8.3h; 22.8h) |
+| searching | 5 | 64.2 (9) | 130.8 (14) | 136.7 | 137.5 | 137.5 | 138.3 (14) | 13 (5.8h; 16.8h) |
+| searching | 7 | 69.2 (18) | 134.2 (23) | 134.2 | 135.0 | 135.0 | 135.8 (23) | 8 (9.2h; 13.5h) |
+| searching | 42 | 60.0 (9) | 112.5 (13) | 125.8 | 130.0 | 130.0 | 130.8 (14) | 12 (6.7h; 18.2h) |
+
+With #35's provisional multiples and #36's thirds, the plain player had 55 flat stretches (13, 10, 9, 11 and 12; longest 5.8–8.3h; 84.0h excess). With the table it has 59 (longest 5.0–8.3h; 60.8h excess). The count rose, since a shell now falls in the middle of what was one long stretch and can leave two just over 3h. The excess fell by more than a quarter. What is left, per hive:
+- **Ring 2 → ring 3**: 3.3–5.0h on every seed: 18 cells, conquered two or three a tending.
+- **Ring 3 → Gamaliel, and between the first shells**: 3.3–8.3h. The longest stretch of each seed is here (seed 5's hive 10: ring 3 at 78.3h, Gamaliel at 86.7h).
+- **Swarm → ring 2**: 3.3h. Ring 1 falls at the hive's first tending.
+- **The crossing hive's hold**: up to three steps of 3.3–4.2h (seed 4); none on seeds 1 and 42.
+- **The ♄ hive**: 6.7h on seed 7 and 3.3h on seed 42, from ♄ unsealed to the swarm. It is an Albedo hive, whose Goal line asks to `Swarm`.
+
+**Acceptance**
+- **Met, plain, all five seeds: ♄ unsealed at 57.5–62.5h.**
+- **Abyss crossed in 130–140h: met on seeds 1, 4, 7 and 42 (131.7–140.0h). Not met on seed 5, at 129.2h**, one 50-minute cycle early, as with #31's table (128.3h with the provisional shells). Every multiple that brings seed 5 to 130h puts seed 7 at 140.8h or later. The pin test holds every seed to 129–140h and says why.
+- **Not met: no flat stretch over 3h in Citrinitas hives** (10–13 per seed). The shells and points can only move what happens on ring 4 and at the Abyss. The rest is ring 1 to the first shell, set by how many cells a ring holds and how many a tending conquers. Splitting those stretches needs a milestone inside rings 2 and 3, which is content, not a table. Lowering ring 3, or the shells below ring 4, would flatten resistance (#33).
+- **Met: the searching player never crosses more than one hive before the plain player.** It crosses in the same hive on seed 42 (14), later on seeds 1 and 5 (14 against 13) and on seed 7 (23 against 13), and one hive earlier on seed 4 (12 against 13; 15.0h later in hours, since its hives are fewer and longer), as with #31's table. Each searching run took 34–65 minutes, five at once, with an 8 GB Node heap.
+- **Met**: `TUNING` holds the derived values. `registry.citrinitas.test.ts` pins them, and each seed's four Citrinitas minutes and crossing hive.
+
+**Improvised**
+- **The shells' resistance test** (`shells.test.ts`) now reads Gamaliel ≥ ring 4's ordinary qliphah, where #35 had it strictly above. The rules kept are #35's acceptance (rising in the order of the spheres) and #33's (no resistance lowered).
+- **The generator digest** (`shells.test.ts`) now leaves out the Supernals cell's resistance, as it does a corner's, since the multiple sets it. `citrinitasAbyss` is re-pinned once, and gives the same digest at ×45 000 and ×60 000. Every other arc's digest is unchanged.
+- **Inspector**: `Binah lights at 10%` and `Chokmah lights at 30%`, read from `TUNING`.
