@@ -59,6 +59,17 @@ The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every
 - **Grimoire**: `☉ Shemesh` appears when granted, in place of `Sun 7`. The variety-to-come text no longer says "each planet has one variety in this arc" (false from Albedo on): it now says the variety comes into play in a later arc, and that for now the level grants +1 allowance.
 - **Save**: none. Shemesh is a new catalogue variety, which the v16 shape check accepts as any.
 
+## Third varieties of ☽, ☿ and ♀ (#28)
+
+All three are **improvised**, named in Hebrew like Shemesh and Shabbathai (the Moon, the star Mercury, the brightness of Venus), appended at index 2 of `VARIETIES`, so the grant at level 7 in Citrinitas, the drag source, placement refusal and the `${planet} 7` skip come for free. Each keeps its first variety's principle and changes geometry only. **No new number.**
+
+- **Levanah** (☽): Salt, Water, fixes Tide as Luna (`TUNING.salt`, store Tide). `VarietyInfo.reflects`: for meetings (`meeting.ts`, `besideForMeetings`), a cell reads the cells two steps away along each of the six straight lines as well as its neighbours when either end reflects, whatever lies between (the Heart included). Routes, paths and drain are unchanged. Inspector: `Fixes 30% of passing qi into Tide; its tint reaches meetings two cells away`.
+- **Kokab** (☿), **the meeting helper**: Mercury, Air, passes qi on. `VarietyInfo.gathers`: in `meetingsOf`, the qi leaving it carries every tint its walk has taken so far (each walk's own, not other routes'). So one route through a Fire, a Water and an Earth glyph, then Kokab, is a meeting at Kokab, with nothing beside it; and a qi-carrying cell beside it reads the four too, so it meets as well. The router needs no change: a meeting's qi turns Spirit as before. Inspector: `Its qi carries every tint its route has taken, for meetings`.
+- **Nogah** (♀): Mercury, Earth, passes qi on. `VarietyInfo.bridges`: in `stepsOn` (`reach.ts`), a cell links to the six cells two steps away between the straight lines (two neighbouring directions summed) when either end bridges, whatever lies between, each one step. So routing and path reach agree, and Kronos/Shabbathai still refuse a closed side (a bridge step changes ring or stays on it like any other). Inspector: `Links to the six cells two steps away between the straight lines`.
+- **Spirit for a plain player** (Kokab): a straight spoke **Shemesh (ring 4) → Luna (3) → Kronos (2) → Kokab (1) → Heart** carries Fire, Water, Earth, Air on one route. Kokab and Kronos beside it are meetings, and Spirit reaches the Heart. The same cells with Hermes or Thoth make none (`src/engine/third-varieties.test.ts`). Any Fire source/glyph (Shemesh, Ares), Water (Luna, Selene, Ishtar) and Earth (Kronos, Aphrodite, Nogah) on one route, in any order, before Kokab will do; only the walk's own tints count, so they must be on the same route.
+- **Why these**: Kokab turns a meeting into a line, which needs no search; Levanah and Nogah stretch adjacency in two different shapes (straight two-step for meetings, off-line two-step for routes), distinct from Thoth's one-gap jump and Helios's line.
+- **Save**: none (three new catalogue varieties, accepted by the shape check as any).
+
 ## Zodiac auto-buy (#23)
 
 - **When**: whenever honey is credited, the engine runs `autoBuy`: at a visible flow session's end (`endFlow`, by the player or by the countdown in `advanceTo`), at a breather's end (early or by itself) and when a report is answered Working. Answered Not working credits nothing, so it buys nothing (the session's trusted honey waits for the next credit). Honey made during flow is not spent mid-session: it is bought at the end.
@@ -158,6 +169,7 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 - **Kronos** appears when ♄ is unsealed.
 - **Shabbathai** appears when it is granted, at ♄ level 3 (#26).
 - **Shemesh** appears when it is granted, at ☉ level 7 in Citrinitas (#27).
+- **Levanah**, **Kokab** and **Nogah** appear when granted, at ☽ ☿ ♀ level 7 in Citrinitas, in place of `Moon 7`, `Mercury 7`, `Venus 7` (#28).
 
 ## Spirit and meetings (#21)
 

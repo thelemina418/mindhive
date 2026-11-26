@@ -1720,3 +1720,17 @@ On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end 
 - #30: the milestones exist but the plain player can't make Spirit yet, so `Abyss reached` needs a hive grown to ring 4 beside the Supernals cell and `Abyss crossed` needs a meeting bordering it. `abyssReached(state)` (engine) is the reach test.
 - #31: the Supernals multiple lives in `TUNING.resistance.Citrinitas.sanctums.Supernals`.
 
+### #28 ☽, ☿ and ♀ third varieties
+
+**Built**: Levanah (☽, Salt, Water), Kokab (☿, Mercury, Air) and Nogah (♀, Mercury, Earth), at index 2 of `VARIETIES`, granted at level 7 in Citrinitas by #27's rule. Three `VarietyInfo` flags: `reflects` and `gathers` are read by `meetingsOf` (meeting.ts); `bridges` by `stepsOn` (reach.ts). routing.ts untouched. Inspector lines, Grimoire entries `☽ Levanah`, `☿ Kokab`, `♀ Nogah`, glossary entries. Tests: `src/engine/third-varieties.test.ts` (grants, and each geometry against its plain siblings in the same cells, Kokab's spoke fixture among them). No save change.
+
+**Improvised**:
+- The names (Hebrew: Levanah the Moon, Kokab the star Mercury, Nogah Venus's brightness) and tints (each keeps its first variety's).
+- Levanah: for meetings, it and the cells two steps along a straight line count as beside each other, whatever lies between.
+- Kokab: for meetings, its leaving qi carries every tint its walk has taken; the cells beside it read that too, so they meet when qi passes them.
+- Nogah: links to the six off-line cells two steps away, for routes and paths.
+- No new number.
+
+**Notes for the next ticket**
+- #30: the plain player's meeting rule is a straight spoke Shemesh (ring 4) → Luna → Kronos → Kokab (ring 1) → Heart (see mechanics-citrinitas.md). Needs ☉ ☿ at level 7 and ♄ unsealed.
+
