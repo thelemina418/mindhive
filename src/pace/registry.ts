@@ -1,7 +1,7 @@
 import type { Milestone, Player } from './run';
 import { CHECKS, type PaceCheck } from './checks';
 import type { PlayerId } from './args';
-import { cheapestOpenSigns, planetLevel, sanctumReached, type GameState, type Planet } from '../engine/engine';
+import { cheapestOpenSigns, planetLevel, abyssReached, sanctumReached, type GameState, type Planet } from '../engine/engine';
 import { add, gt, gte, type Num } from '../engine/num';
 import { PLAIN } from './plain';
 import { SEARCHING } from './searching';
@@ -108,9 +108,14 @@ const albedoMilestones: Milestone[] = [
 /**
  * Chunk 07: Citrinitas (07-citrinitas.md). ♄ unsealed begins the arc, at
  * about 60h on the progression map, recorded with the hive it fell in (#18).
+ * Abyss reached is the Supernals sanctum bordering the hive (the Goal's
+ * `Reach the Abyss`), recorded, not tuned; Abyss crossed ends the arc, its
+ * target 130–140h, recorded with the hive it fell in (#22). #30 pins them.
  */
 const citrinitasMilestones: Milestone[] = [
   { id: 'unseal-saturn', label: '♄ unsealed', target: '~60h', inHive: true, reached: (s) => s.unsealed.includes('Saturn') },
+  { id: 'abyss-reached', label: 'Abyss reached', target: 'recorded, not tuned', reached: abyssReached },
+  { id: 'abyss-crossed', label: 'Abyss crossed', target: '130–140h', inHive: true, reached: (s) => s.abyssCrossed },
 ];
 
 export const MILESTONES: readonly Milestone[] = [

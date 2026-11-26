@@ -1,6 +1,7 @@
 import { releaseCapture } from './drag';
 import { ELEMENT_SYMBOL } from './format';
 import {
+  abyssDrawn,
   CATALOGUE,
   cellsWithin,
   neighbours,
@@ -42,15 +43,43 @@ function inverted(x: number, y: number, size: number): string {
   return `${x - h},${(y - h * 0.6).toFixed(2)} ${x + h},${(y - h * 0.6).toFixed(2)} ${x},${(y + h).toFixed(2)}`;
 }
 
-/** How a cell is drawn: its state, or unmapped when it lies beyond the arc's max radius. */
-type Drawn = CellState['kind'];
+/**
+ * How a cell is drawn: its state, or unmapped when it lies beyond the arc's
+ * max radius; once ♄ is unsealed, unmapped ring 5 is the Abyss.
+ */
+type Drawn = CellState['kind'] | 'abyss';
 
 const LABEL: Record<Drawn, string> = {
   heart: 'Heart',
   open: 'Open cell',
   sealed: 'Qliphah',
   unmapped: 'Unmapped',
+  abyss: 'Abyss',
 };
+
+/** How `cell` is drawn on `hive` (`Drawn`). */
+function drawnAs(hive: Hive, cell: Hex): Drawn {
+  const kind = isMapped(hive, cell) ? hive.cells[keyOf(cell)]!.kind : 'unmapped';
+  return kind === 'unmapped' && ring(cell) === HIVE_RADIUS && abyssDrawn(hive) ? 'abyss' : kind;
+}
+
+/** The Supernals sanctum's mark: three dim points, the Supernal triad, in place of a planet's glyph. */
+function Supernals({ x, y }: { x: number; y: number }) {
+  const r = SIZE * 0.28;
+  return (
+    <>
+      {[-90, 30, 150].map((deg) => (
+        <circle
+          key={deg}
+          class="supernal"
+          cx={(x + r * Math.cos((deg * Math.PI) / 180)).toFixed(2)}
+          cy={(y + r * Math.sin((deg * Math.PI) / 180)).toFixed(2)}
+          r={(SIZE * 0.09).toFixed(2)}
+        />
+      ))}
+    </>
+  );
+}
 
 /** A placed glyph: its planetary symbol in gold, its variety name beneath. */
 function Mark({ x, y, content }: { x: number; y: number; content: Content }) {
@@ -115,7 +144,7 @@ interface CellProps {
 function Cell({ hive, targetShare, cell, picked, inspected, available, onClick, onDragStart, onDrop }: CellProps) {
   const k = keyOf(cell);
   const state = hive.cells[k]!;
-  const drawn: Drawn = isMapped(hive, cell) ? state.kind : 'unmapped';
+  const drawn = drawnAs(hive, cell);
   const [x, y] = centre(cell);
   const content = drawn === 'open' ? hive.contents[k] : undefined;
   const closes = content?.kind === 'glyph' ? CATALOGUE[content.variety].closes : undefined;
@@ -141,12 +170,14 @@ function Cell({ hive, targetShare, cell, picked, inspected, available, onClick, 
       {drawn === 'heart' && <polygon class="engraved" points={corners(x, y, SIZE * 0.7)} />}
       {drawn === 'open' && hive.crystals.includes(k) && <polygon class="crystal" points={corners(x, y, SIZE * 0.62)} />}
       {drawn === 'sealed' && <polygon class="shell" points={inverted(x, y, SIZE)} />}
-      {drawn === 'sealed' && state.kind === 'sealed' && state.sanctum && (
+      {drawn === 'sealed' && state.kind === 'sealed' && state.sanctum === 'Supernals' && <Supernals x={x} y={y} />}
+      {drawn === 'sealed' && state.kind === 'sealed' && state.sanctum && state.sanctum !== 'Supernals' && (
         <text class="sanctum" x={x} y={y} text-anchor="middle" dominant-baseline="central">
           {PLANET_SYMBOL[state.sanctum]}
         </text>
       )}
-      {drawn === 'sealed' && state.kind === 'sealed' && state.lock && (
+      {/* The Supernals' Spirit lock is their mark: Spirit's hue stays on Spirit qi alone. */}
+      {drawn === 'sealed' && state.kind === 'sealed' && state.lock && state.lock !== 'Spirit' && (
         <text class={`lock ${state.lock.toLowerCase()}`} x={x} y={y + SIZE * 0.1} text-anchor="middle" dominant-baseline="central">
           {ELEMENT_SYMBOL[state.lock]}
         </text>
@@ -254,7 +285,7 @@ const VIEW = `${-EXTENT} ${-EXTENT} ${2 * EXTENT} ${2 * EXTENT}`;
 /**
  * The hive as flat-top hexes: honey-gold strokes on near-black, qliphoth in
  * broken, dim, inverted strokes, and every cell beyond the arc's max radius
- * as unmapped darkness. Hue is reserved for qi in motion, the route dots,
+ * as unmapped darkness, ring 5 a darker Abyss once ♄ is unsealed. Hue is reserved for qi in motion, the route dots,
  * and for an element-locked qliphah's symbol, drawn in its element's hue.
  * A picked-up glyph is drawn inset, and the cells it can go to outlined clearly.
  */

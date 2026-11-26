@@ -28,12 +28,12 @@ const SHAPE: Partial<Record<Planet, [ring: number, inward: number]>> = {
 };
 
 describe('generateHive in Citrinitas', () => {
-  it('maps rings 1 to 4, seals all but the opening cells, and leaves ring 5 unmapped', () => {
+  it('maps rings 1 to 4, seals all but the opening cells, and leaves ring 5 unmapped but for the Supernals sanctum', () => {
     for (const seed of SEEDS) {
       const hive = citrinitasHive(seed);
       expect(hive.maxRadius).toBe(4);
       for (const c of cellsWithin(5)) {
-        if (OPENING.some((o) => keyOf(o) === keyOf(c))) continue;
+        if (OPENING.some((o) => keyOf(o) === keyOf(c)) || keyOf(c) === hive.sanctums.Supernals) continue;
         expect(hive.cells[keyOf(c)]!.kind).toBe(ring(c) <= 4 ? 'sealed' : 'unmapped');
       }
     }

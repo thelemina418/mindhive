@@ -240,7 +240,8 @@ describe('generateHive', () => {
         expect(neighbours(saturn).some((n) => ring(n) === 3)).toBe(true);
         expect(hive.cells[site]).toMatchObject({ kind: 'sealed', sanctum: 'Saturn' });
         for (const p of ['Mars', 'Jupiter'] as const) expect(adjacent(saturn, cellsWithin(3).find((c) => keyOf(c) === hive.sanctums[p])!)).toBe(false);
-        for (const c of cellsWithin(5).filter((c) => ring(c) > 3 && keyOf(c) !== site)) expect(hive.cells[keyOf(c)]!.kind).toBe('unmapped');
+        // The Supernals sanctum is laid in ring 5 too, drawn only once ♄ is unsealed (abyss.test.ts).
+        for (const c of cellsWithin(5).filter((c) => ring(c) > 3 && keyOf(c) !== site && keyOf(c) !== hive.sanctums.Supernals)) expect(hive.cells[keyOf(c)]!.kind).toBe('unmapped');
         cells.add(site);
       }
       expect(cells.size).toBeGreaterThan(1);
@@ -250,7 +251,7 @@ describe('generateHive', () => {
       for (const seed of SEEDS.slice(0, 50)) {
         const before = generateHive(seed, 2, ['Mercury', 'Venus', 'Mars']);
         const after = generateHive(seed, 2, ['Mercury', 'Venus', 'Mars', 'Jupiter'], SATURN_JELLY);
-        const { Saturn: _, ...rest } = after.sanctums;
+        const { Saturn: _, Supernals: _s, ...rest } = after.sanctums;
         expect(rest).toEqual(before.sanctums);
       }
     });

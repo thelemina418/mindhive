@@ -4,7 +4,7 @@
  * the Queen levels and the history entries on their own, since which cell holds which state depends on the seed and on
  * play, and a fresh game has no levels to compare against.
  */
-import { initialState, isDecan, QUEEN_ITEMS, TUNING, type GameState } from '../engine/engine';
+import { initialState, isDecan, QUEEN_ITEMS, TREE_ORDER, TUNING, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -65,8 +65,15 @@ const decansFit = (decans: unknown): boolean => levelsFit(decans) && Object.keys
 /** Whether `revealed` lists known decans. */
 const revealedFit = (revealed: unknown): boolean => Array.isArray(revealed) && revealed.every(isDecan);
 
-/** Whether `sanctums` maps planets to cell keys: which planets a hive placed depends on its arc, not a template. */
-const sanctumsFit = (sanctums: unknown): boolean => isPlain(sanctums) && Object.values(sanctums).every((k) => typeof k === 'string');
+/** The holders a sanctum may have: the seven planets and the Supernals. */
+const HOLDERS: readonly string[] = [...TREE_ORDER, 'Supernals'];
+
+/**
+ * Whether `sanctums` maps sanctum holders (planets, or the Supernals) to cell
+ * keys: which holders a hive placed depends on its arc, not a template.
+ */
+const sanctumsFit = (sanctums: unknown): boolean =>
+  isPlain(sanctums) && Object.entries(sanctums).every(([holder, k]) => HOLDERS.includes(holder) && typeof k === 'string');
 
 /** Whether `crystals` is a list of cell keys, each a cell of the hive's own `cells`. */
 const crystalsFit = (crystals: unknown, cells: Plain): boolean =>

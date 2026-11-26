@@ -138,6 +138,20 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 - **Inspector**: `ז Zain · ♄–☉ · Lovers`, `ח Cheth · ♄–♂ · Chariot`, then the effect and `Active · ×s` or `Not active`. The crystal cell's line still reads the base `×1.5`.
 - **Grimoire**: the Paths entry adds `Two join ♄: crystals on Zain (♄–☉), conquest on Cheth (♄–♂).`
 
+## The Abyss and the Supernals sanctum (#22)
+
+- **Reading**: the spec's "dark ring with three dim Supernal points" is one sanctum whose mark is the three points (the Supernal triad), with ring 5 around it drawn as the Abyss.
+- **Placement**: wherever the ♄ sanctum is mapped (an Albedo hive past 500 jelly with ♂ and ♃ unsealed, and every Citrinitas hive), the generator draws one ring-5 cell bordering two ring-4 cells, never on or beside an opening cell or another sanctum. It is drawn after the locks, the last draw of the seeded PRNG, so every other cell of every hive is unchanged. `hive.sanctums.Supernals` names it; `SanctumHolder = Planet | 'Supernals'`, and a sealed cell's `sanctum` may be `'Supernals'`. The rest of ring 5 stays unmapped.
+- **Drawn**: `abyssDrawn(hive)`: the hive's ♄ cell no longer holds the sealed ♄ sanctum, i.e. ♄ is unsealed. From then the map draws unmapped ring 5 as the Abyss (`.cell.abyss`: ground fill, a broken gold edge) and the Supernals cell with three dim gold points (`.cell .supernal`); `isMapped` counts the Supernals cell. In the Albedo hive ♄ fell in, the cell is drawn but borders nothing of the hive (ring 4 there is only the ♄ cell, beyond the radius), so it can't be reached. Inspector on an Abyss cell: `Abyss · beyond this arc`.
+- **Spirit only**: the cell is sealed with `lock: 'Spirit'`. `takes` (walk.ts) gives a Spirit-locked target all of Spirit and none of any other qi, Lamed's share forced to 0. No glyph tints Spirit, so only a meeting's qi counts.
+- **Resistance** (provisional, #31 derives it): Citrinitas's ring 4 (100 000) × the Supernals multiple **×1000** (`TUNING.resistance.Citrinitas.sanctums.Supernals`), × swarmFactor per swarm, read in any arc that draws the cell. ♄'s is ×80 of ring 3, so the Supernals are "far beyond".
+- **Targeting**: by the same `isTargetable` rule as ♄'s (mapped beyond the radius, bordering the hive). `nextAutoTarget` scans `maxRadius + 1`, which in Citrinitas includes ring 5, and needs some glyph to divert into it, so only Spirit beside it makes it the hive's pick.
+- **Inspector**: `Supernals · <resistance> · Spirit only` (dim, as a sanctum's name), `Conquering it crosses the Abyss`, `Absorbed <share>`, and the diverting line while targeted. No 🜀 is drawn on the map: Spirit's hue stays on Spirit qi.
+- **Crossing**: conquering it unseals no planet and sets `GameState.abyssCrossed` (permanent, kept by every swarm). It counts as a sanctum for royal jelly (it is a `hive.sanctums` site). Every later hive lays the Supernals cell **open** (`generateHive(…, crossed)`): mapped, beyond the radius, holding nothing, as the ♄ cell does in the hive ♄ fell in. *Keeps* gains `The Abyss crossed`.
+- **Goal**: Citrinitas's list ends `Make Spirit`, `Reach the Abyss` (the Supernals sanctum, sealed, borders the hive; `abyssReached`), `Cross the Abyss` (the fact), `The Abyss is crossed` (never done). Once crossed, every earlier Citrinitas item counts done, so the Goal reads `The Abyss is crossed` in every later hive.
+- **Disclosure** `abyss`, once ♄ is unsealed, after `qliphah`. **Grimoire** `Abyss`, at the same moment; the entry adds the coda `The Abyss is crossed. …` once it is.
+- **Contract for spec 08** (ADR 0006): the whole far side opens at once from `abyssCrossed`.
+
 ## Grimoire
 
 - **Saturn** appears when the ♄ sanctum is first mapped (`hive.sanctums.Saturn` set).
@@ -161,7 +175,9 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 
 - Version 16 (#18). ♄ unsealed and Kronos placed are new values a v15 reader cannot load, so the version rises. The migration adds the auto-buy toggle, on (#23). Later Citrinitas tickets add their fields to the same migration (`MIGRATIONS[15]`) rather than bumping again.
 - #20: the migration gives the hive `crystals: []`. The shape check accepts crystals as a list of cell keys of the hive's own `cells`.
+- #22: the migration sets `abyssCrossed: false`. No v15 hive drew the Supernals sanctum, and the migration doesn't add one: a migrated hive mapping ♄ keeps ring 5 unmapped (the Abyss ring is still drawn once ♄ falls, without the mark) until its next swarm. The shape check now accepts `hive.sanctums` keys only for the seven planets and `Supernals`.
 
 ## Pace runner
 
+- `Abyss reached` (recorded, not tuned) and `Abyss crossed` (target 130–140h, recorded with its hive) milestones (#22). The plain player doesn't yet build Spirit, so neither is reached until #30.
 - A `♄ unsealed` milestone, target ~60h, recorded with the hive it fell in. With ×80 the plain player unseals ♄ at 57.5–62.5h on seeds 1, 4, 5, 7 and 42 (`docs/build-log.md`, #18).

@@ -205,7 +205,14 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: '☉ Shemesh',
     body: 'Shemesh is the third ☉ variety, granted at ☉ level 7. Like Sol it is a Sulphur source, and it tints its qi Fire. The qi it sends into the Heart arrives as Spirit: its own and any route’s it passes on, so it must stand beside the Heart. That Spirit makes honey with no triplicity bonus. Sol, Helios and Shemesh share the ☉ allowance; choose which to place.',
   },
+  Abyss: {
+    title: 'Abyss',
+    body: 'Beyond ring 4 lies the Abyss, a dark ring between the hive and the Supernals, the three highest sephiroth. One cell of it is their sanctum, marked by three dim points. It accepts only Spirit: no other qi is diverted into it, whatever paths stand. Its resistance is far beyond any ring. It can be targeted once it borders the hive. Conquering it crosses the Abyss, for good.',
+  },
 };
+
+/** The Abyss entry's coda, once it is crossed. */
+const ABYSS_CODA = 'The Abyss is crossed. The Supernals are reached, and every hive keeps it.';
 
 /** The words of any concept, a planet's variety-to-come entries included. */
 export function entryFor(concept: Concept): Entry {
@@ -256,6 +263,7 @@ export function Grimoire({ state, entry, dispatch, now, onBack }: GrimoireProps)
           <h3>{shown.title}</h3>
           {shown.diagram}
           <p>{shown.body}</p>
+          {opened === 'Abyss' && state.abyssCrossed && <p class="coda">{ABYSS_CODA}</p>}
         </article>
       )}
       <button type="button" onClick={onBack}>

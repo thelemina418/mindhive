@@ -43,6 +43,7 @@ export const SWARM: { readonly resets: readonly SwarmItem[]; readonly keeps: rea
     { label: 'Royal jelly', part: (s) => s.royalJelly },
     { label: 'Queen row purchases', part: (s) => s.queen },
     { label: 'Revealed decans', part: (s) => s.revealedDecans },
+    { label: 'The Abyss crossed', part: (s) => s.abyssCrossed },
   ],
 };
 
@@ -94,7 +95,7 @@ function furnish(hive: Hive, queen: GameState['queen']): Hive {
  * seed derived from this one (`nextSeed`), in the arc the new count gives,
  * with every unsealed planet's sanctum an ordinary qliphah and the ♄ sanctum
  * mapped once the jelly paid in all, this swarm's included, reaches
- * `saturnJelly`, then furnishes it
+ * `saturnJelly`, its Supernals cell open once the Abyss is crossed, then furnishes it
  * from the Queen row: its starting kit, permanent Conduit and starting honey.
  * Hive honey, Tide, absorbed qi, sign and decan levels and the report are cleared, and
  * the swarm joins the history. Everything else, real-life progress and the
@@ -111,7 +112,7 @@ export function swarm(state: GameState, at: number): GameState {
     seed,
     swarms,
     royalJelly: add(state.royalJelly, jelly),
-    hive: furnish(generateHive(seed, swarms, state.unsealed, add(jellyPaid(state), jelly)), state.queen),
+    hive: furnish(generateHive(seed, swarms, state.unsealed, add(jellyPaid(state), jelly), state.abyssCrossed), state.queen),
     honey: queenEffect(state.queen, 'startingHoney'),
     hiveHoney: ZERO,
     tide: ZERO,

@@ -3,7 +3,7 @@
  * number the pace runner may tune lives in; it is re-exported here.
  */
 import { add, D, mul, type Num } from './num';
-import type { Planet, Variety } from './hive';
+import type { Planet, SanctumHolder, Variety } from './hive';
 import { TUNING } from './tuning';
 
 export { TUNING };
@@ -21,7 +21,8 @@ export type BuiltArc = Extract<Arc, 'Nigredo' | 'Albedo' | 'Citrinitas'>;
  */
 export interface ResistanceTable {
   readonly rings: readonly number[];
-  readonly sanctums: Readonly<Partial<Record<Planet, number>>>;
+  /** Each sanctum's multiple of its ring's resistance; the Supernals' of ring 4's (Citrinitas only). */
+  readonly sanctums: Readonly<Partial<Record<SanctumHolder, number>>>;
 }
 
 /** The six Nigredo paths, the five Albedo ones and the Citrinitas ones, by the name of their Hebrew letter. */

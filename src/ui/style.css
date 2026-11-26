@@ -166,6 +166,21 @@ summary {
   fill: var(--earth);
 }
 
+/* The Abyss (ring 5, once ♄ is unsealed): a dark ring, its edges a heavier, broken gold than unmapped darkness. */
+.cell.abyss .outline {
+  fill: var(--ground);
+  stroke: var(--gold);
+  stroke-width: 0.6;
+  stroke-dasharray: 0.5 1.5;
+  opacity: 0.35;
+}
+
+/* The Supernals sanctum's mark: three dim points, the Supernal triad, gold only. */
+.cell .supernal {
+  fill: var(--gold);
+  opacity: 0.45;
+}
+
 /* Unmapped: darkness, barely outlined. */
 .cell.unmapped .outline {
   fill: none;

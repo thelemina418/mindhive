@@ -5,6 +5,7 @@ import { paceFlags } from './checks';
 import { canTarget, hiveRates, initialState, signCost, signOpen, SIGNS, type GameState } from '../engine/engine';
 import { add, D, sub, ZERO, type Num } from '../engine/num';
 import { besideSaturn, saturnHive } from '../engine/saturn.test-helper';
+import { besideSupernals, citrinitasState } from '../engine/abyss.test-helper';
 
 describe('each player’s checks', () => {
   // ☿ at 2.5h, a tending that buys 7 levels at 2.5h, and allowance 9 against 4 open cells at 3.3h.
@@ -352,4 +353,26 @@ describe('the Albedo arc over 60h (#75)', () => {
     const hive = (report: ReturnType<typeof runPace>) => report.reached.find((m) => m.id === 'unseal-mars')?.hive ?? Infinity;
     expect(hive(run('searching', seed))).toBeGreaterThanOrEqual(hive(run('plain', seed)) - 1);
   }, 240_000);
+});
+
+describe('the Abyss milestones', () => {
+  const reached = MILESTONES.find((m) => m.id === 'abyss-reached')!;
+  const crossed = MILESTONES.find((m) => m.id === 'abyss-crossed')!;
+
+  it('register Abyss reached and Abyss crossed, the crossing beside the spec’s 130–140h, after ♄ unsealed', () => {
+    expect([reached, crossed].map((m) => ({ id: m.id, label: m.label, target: m.target }))).toEqual([
+      { id: 'abyss-reached', label: 'Abyss reached', target: 'recorded, not tuned' },
+      { id: 'abyss-crossed', label: 'Abyss crossed', target: '130–140h' },
+    ]);
+    const ids = MILESTONES.map((m) => m.id);
+    expect(ids.indexOf('abyss-reached')).toBeGreaterThan(ids.indexOf('unseal-saturn'));
+    expect(ids.indexOf('abyss-crossed')).toBe(ids.indexOf('abyss-reached') + 1);
+  });
+
+  it('reach the Abyss once the Supernals sanctum borders the hive, and cross it once it is conquered', () => {
+    expect(reached.reached(citrinitasState())).toBe(false);
+    expect(reached.reached(besideSupernals().state)).toBe(true);
+    expect(crossed.reached(besideSupernals().state)).toBe(false);
+    expect(crossed.reached({ ...citrinitasState(), abyssCrossed: true })).toBe(true);
+  });
 });
