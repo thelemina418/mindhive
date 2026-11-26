@@ -34,6 +34,15 @@ describe('formatReport', () => {
     ]);
   });
 
+  it('lists recurring milestones on one line per hive, after the one-time ones', () => {
+    const ring = (n: number, hours: number, hive: number) => ({ id: `ring-${n}-falls`, label: `Ring ${n} falls`, target: '—', hours, hive, recurs: true as const });
+    const lines = formatReport({ ...report, reached: [...report.reached, ring(1, 60.5, 9), ring(2, 62, 9), ring(1, 75, 10)] });
+    const at = lines.indexOf('Recurring milestones, per hive (milestone credited hours)');
+    expect(at).toBeGreaterThan(lines.indexOf('  First swarm · not reached · target 8–10h'));
+    expect(lines.slice(at + 1, at + 3)).toEqual(['  hive 9 · Ring 1 falls 60.5h · Ring 2 falls 62.0h', '  hive 10 · Ring 1 falls 75.0h']);
+    expect(lines.filter((l) => l.includes('Ring 1 falls'))).toHaveLength(2);
+  });
+
   it('says when no check flagged anything', () => {
     const clean = formatReport({ ...report, gaps: [] });
     expect(clean.slice(-1)).toEqual(['No stretch over 3h without a new milestone in any hive, and no other check flagged.']);

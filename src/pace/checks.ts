@@ -8,7 +8,7 @@
 import { hoursText } from './format';
 import type { PaceReport } from './run';
 import { swarmHours, type TendingRecord } from './tendings';
-import { stretches, type Point } from './gaps';
+import { MAX_GAP_HOURS, stretches, type Point } from './gaps';
 
 /**
  * The credited hours the allowance check judges: the first hive. The first
@@ -90,8 +90,11 @@ export function worthwhileSwarmFlags(tendings: readonly TendingRecord[]): string
   return [`second hive reached the first hive’s peak ${shown} ${hoursText(took)} after the first swarm, more than half the first hive’s ${hoursText(first)}`];
 }
 
-/** The longest stretch a Citrinitas hive may go without a new milestone (spec 07, Pace targets). */
-export const CITRINITAS_GAP_HOURS = 2;
+/**
+ * The longest stretch a Citrinitas hive may go without a new milestone (spec
+ * 07, Pace targets): the pacing law's threshold, `MAX_GAP_HOURS` (#33).
+ */
+export const CITRINITAS_GAP_HOURS = MAX_GAP_HOURS;
 
 /** The credited hour a milestone was first reached, Infinity when never. */
 const hourOf = (reached: readonly { id: string; hours: number }[], id: string): number => reached.find((m) => m.id === id)?.hours ?? Infinity;
@@ -101,7 +104,8 @@ export const citrinitasFrom = (reached: readonly { id: string; hours: number }[]
 
 /**
  * Each stretch of more than `CITRINITAS_GAP_HOURS` with no new milestone, per
- * hive (`stretches`), from ♄ unsealed to the Abyss crossed. A stretch from
+ * hive (`stretches`), from ♄ unsealed to the Abyss crossed. A recurring
+ * milestone counts in each hive it is recorded in (#34). A stretch from
  * the crossing on is spec 08's, and not judged. The run's end is its last
  * tending, which the runner makes once the hours are played.
  */
