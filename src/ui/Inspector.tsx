@@ -1,5 +1,5 @@
 import { fmt, fmtRate, gt, lt, lte, toNumber, type Num } from '../engine/num';
-import { ELEMENT_SYMBOL, percent } from './format';
+import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
 import { signReadout } from './ZodiacRow';
 import { queenEffectLine, queenReadout } from './QueenRow';
 import { decanReadout } from './DecanRow';
@@ -151,11 +151,11 @@ export function Inspector({ state, rates, inspected, dispatch, now }: InspectorP
           : inspect(inspected, state, rates);
   const cellState = cell && state.hive.cells[keyOf(cell)];
   // A sanctum's name line is dim, and an averse shell's: their glyphs are dim on the map.
-  const sanctum = cellState?.kind === 'sealed' && (cellState.sanctum !== null || shellAt(state.hive, keyOf(cell!)) !== null) && isMapped(state.hive, cell!);
+  const dimName = cellState?.kind === 'sealed' && (cellState.sanctum !== null || shellAt(state.hive, keyOf(cell!)) !== null) && isMapped(state.hive, cell!);
   return (
     <aside class="inspector" aria-label="Inspector">
       {lines.map((line, i) => (
-        <p key={i} class={i === 0 && sanctum ? 'dim' : undefined}>
+        <p key={i} class={i === 0 && dimName ? 'dim' : undefined}>
           {line}
         </p>
       ))}
@@ -164,7 +164,6 @@ export function Inspector({ state, rates, inspected, dispatch, now }: InspectorP
   );
 }
 
-/** The target's cost: the qi/s diverted into it and the honey/s forgone. None on any other qliphah. */
 /**
  * The Supernals sanctum's share absorbed, the points lit and the share the
  * next lights at (#36). The threshold reads rounded up, so once the share
@@ -176,10 +175,11 @@ function supernalsLine(state: GameState, cell: Hex): string {
   return [
     `Absorbed ${percent(absorbedShare(state, cell))}`,
     ...(lit.length > 0 ? [`${lit.join(', ')} lit`] : []),
-    ...(next ? [`${next} ${next === 'Kether' ? 'crosses' : 'lights'} at ${Math.ceil(supernalThreshold(next) * 100 - 1e-9)}%`] : []),
+    ...(next ? [`${next} ${next === 'Kether' ? 'crosses' : 'lights'} at ${Math.ceil(supernalThreshold(next) * 100 - FLOAT_SLACK)}%`] : []),
   ].join(' · ');
 }
 
+/** The target's cost: the qi/s diverted into it and the honey/s forgone. None on any other qliphah. */
 function diverting(k: CellKey, rates: HiveRates): string[] {
   const into = rates.diversion[k];
   return into ? [`Diverting ${divertRate(into)} qi/s · −${divertRate(rates.forgone)} honey/s`] : [];
@@ -302,7 +302,7 @@ function conquestLine(cell: Hex, state: GameState, rates: HiveRates): string | n
 }
 
 /** A multiplier to hundredths, floored so it is never shown above what it gives: ×1.95, ×1. */
-const multiplierReadout = (x: number): string => `×${Math.floor(x * 100 + 1e-9) / 100}`;
+const multiplierReadout = (x: number): string => `×${Math.floor(x * 100 + FLOAT_SLACK) / 100}`;
 
 /**
  * The Inspector's readout for `path`: its letter, name, planets and trump;

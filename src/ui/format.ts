@@ -6,5 +6,8 @@ export const ELEMENT_SYMBOL: Record<Element, string> = { Fire: '🜂', Water: '�
 /** Seconds as whole minutes, rounded, for display: the one minutes formatter of the UI. */
 export const wholeMinutes = (seconds: number): number => Math.round(seconds / 60);
 
+/** Slack for float error when a share or multiplier is rounded to a whole percent or hundredth, so 0.1 × 100 never reads 11 rounded up, nor 0.29 × 100 read 28 floored. */
+export const FLOAT_SLACK = 1e-9;
+
 /** A share as a whole percentage, floored (with float slack, so 0.29 reads 29%) so a conquest is never shown done early. */
-export const percent = (share: number): string => `${Math.floor(share * 100 + 1e-9)}%`;
+export const percent = (share: number): string => `${Math.floor(share * 100 + FLOAT_SLACK)}%`;

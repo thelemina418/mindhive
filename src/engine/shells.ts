@@ -31,7 +31,7 @@ export function shellAt(hive: Pick<Hive, 'shells'>, k: CellKey): ShellPlanet | n
 }
 
 /** Whether `planet`'s shell, laid in this hive, still stands: its cell still sealed. */
-const standing = (hive: Pick<Hive, 'shells' | 'cells'>, planet: ShellPlanet): boolean => {
+export const standing = (hive: Pick<Hive, 'shells' | 'cells'>, planet: ShellPlanet): boolean => {
   const k = hive.shells[planet];
   return k !== undefined && hive.cells[k]?.kind === 'sealed';
 };

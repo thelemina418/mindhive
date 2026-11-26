@@ -4,6 +4,7 @@
  */
 import type { Element } from './catalogue';
 import type { Num } from './num';
+import type { ShellPlanet } from './shells';
 
 /** A cell's axial coordinates. The Heart is (0, 0). */
 export interface Hex {
@@ -192,7 +193,7 @@ export interface Hive {
    * corners in a hive founded in Citrinitas, none in any other. Kept after
    * a shell falls, so the hive knows which have fallen (`fallenShells`).
    */
-  readonly shells: Readonly<Partial<Record<Exclude<Planet, 'Saturn'>, CellKey>>>;
+  readonly shells: Readonly<Partial<Record<ShellPlanet, CellKey>>>;
   /**
    * The crystals Kronos has left, in the order made: marks on cells, not
    * occupants. Kept when the glyph moves on; only a swarm (a new hive) clears them.

@@ -212,7 +212,7 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
     sites.Supernals = key;
     cells[key] = state;
   }
-  const shells = table.shells ? averseShells(rand, cells, table.shells, swarmCount) : {};
+  const shells = table.shells ? averseShells(rand, cells, table.rings[3]!, table.shells, swarmCount) : {};
   return { cells, contents: {}, maxRadius: radius, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} }, target: null, conquered: [], sanctums: sites, shells, crystals: [] };
 }
 
@@ -220,15 +220,17 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
  * The averse shells (spec 07, #35), in an arc whose table gives their
  * multiples (Citrinitas): one on each of ring 4's six corners, which planet on
  * which corner drawn by `rand` after everything else, so no earlier draw
- * moves. Each keeps its corner's lock as drawn; its resistance is ring 4's ×
- * its `multiples` × swarmFactor per swarm. No corner is an opening cell or
- * beside one, nor a sanctum's cell. Writes the shells' cells into `cells`.
+ * moves. Each keeps its corner's lock as drawn; its resistance is `ring4`,
+ * the arc table's ring-4 resistance, × its `multiples` × swarmFactor per
+ * swarm. No corner is an opening cell or beside one (the opening cells lie in
+ * rings 0–2), nor a sanctum's cell (every sanctum in ring 4 sits on an edge
+ * cell); a corner may lie beside a sanctum. Writes the shells' cells into
+ * `cells`.
  */
-function averseShells(rand: () => number, cells: Record<CellKey, CellState>, multiples: Readonly<Record<ShellPlanet, number>>, swarms: number) {
+function averseShells(rand: () => number, cells: Record<CellKey, CellState>, ring4: number, multiples: Readonly<Record<ShellPlanet, number>>, swarms: number) {
   const corners = cellsWithin(4).filter((c) => ring(c) === 4 && inwardNeighbours(c) === 1);
   const order = choose(rand, SHELLS, SHELLS.length);
   const shells: Partial<Record<ShellPlanet, CellKey>> = {};
-  const ring4 = TUNING.resistance.Citrinitas.rings[3]!;
   corners.forEach((c, i) => {
     const { planet } = order[i]!;
     const k = keyOf(c);

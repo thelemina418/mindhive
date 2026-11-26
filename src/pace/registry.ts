@@ -1,7 +1,7 @@
 import type { Milestone, Player } from './run';
 import { CHECKS, type PaceCheck } from './checks';
 import type { PlayerId } from './args';
-import { cheapestOpenSigns, hiveRates, planetLevel, abyssReached, pointLit, ringFallMovedGoal, sanctumReached, shellFallMovedGoal, SHELLS, spiritForms, type GameState, type Planet, type ShellPlanet } from '../engine/engine';
+import { cheapestOpenSigns, hiveRates, planetLevel, abyssReached, PLANET_SYMBOL, pointLitMovedGoal, ringFallMovedGoal, sanctumReached, shellFallMovedGoal, SHELLS, spiritForms, type GameState, type Planet } from '../engine/engine';
 import { add, gt, gte, type Num } from '../engine/num';
 import { PLAIN } from './plain';
 import { SEARCHING } from './searching';
@@ -115,20 +115,18 @@ const albedoMilestones: Milestone[] = [
  * target 130–140h, recorded with the hive it fell in (#22). #30 pins them.
  * Binah lit and Chokmah lit are the Supernals' first two points lighting as
  * the sanctum absorbs Spirit (the Goal's `Light Binah`, `Light Chokmah`),
- * recorded, not tuned, with their hive (#36); #37 derives their thresholds.
+ * recorded, not tuned, with their hive (#36), once the Goal line has moved
+ * past them (`pointLitMovedGoal`, #33); #37 derives their thresholds.
  * Kether lit is the crossing itself.
  */
 const citrinitasMilestones: Milestone[] = [
   { id: 'unseal-saturn', label: '♄ unsealed', target: '~60h', inHive: true, reached: (s) => s.unsealed.includes('Saturn') },
   { id: 'first-spirit', label: 'First Spirit', target: 'recorded, not tuned', inHive: true, reached: (s) => spiritForms(hiveRates(s)) },
   { id: 'abyss-reached', label: 'Abyss reached', target: 'recorded, not tuned', reached: abyssReached },
-  { id: 'binah-lit', label: 'Binah lit', target: 'recorded, not tuned', inHive: true, reached: (s) => pointLit(s, 'Binah') },
-  { id: 'chokmah-lit', label: 'Chokmah lit', target: 'recorded, not tuned', inHive: true, reached: (s) => pointLit(s, 'Chokmah') },
+  { id: 'binah-lit', label: 'Binah lit', target: 'recorded, not tuned', inHive: true, reached: (s) => pointLitMovedGoal(s, 'Binah') },
+  { id: 'chokmah-lit', label: 'Chokmah lit', target: 'recorded, not tuned', inHive: true, reached: (s) => pointLitMovedGoal(s, 'Chokmah') },
   { id: 'abyss-crossed', label: 'Abyss crossed', target: '130–140h', inHive: true, reached: (s) => s.abyssCrossed },
 ];
-
-/** A planet's symbol, for the averse shells' labels. */
-const SYMBOL: Readonly<Record<ShellPlanet, string>> = { Moon: '☽', Mercury: '☿', Venus: '♀', Sun: '☉', Mars: '♂', Jupiter: '♃' };
 
 /** Ring `n` falling (#34), recorded in every hive where its fall moves the Goal line on (`ringFallMovedGoal`). */
 const ringMilestone = (n: number): Milestone => ({
@@ -149,7 +147,7 @@ const recurringCitrinitasMilestones: Milestone[] = [
   ...[1, 2, 3].map(ringMilestone),
   ...SHELLS.map(({ planet, name }) => ({
     id: `averse-${planet.toLowerCase()}-falls`,
-    label: `${name} ${SYMBOL[planet]} falls`,
+    label: `${name} ${PLANET_SYMBOL[planet]} falls`,
     target: 'each Citrinitas hive',
     recurs: true,
     reached: (s: GameState) => shellFallMovedGoal(s, planet),
