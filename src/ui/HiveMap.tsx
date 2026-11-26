@@ -1,7 +1,7 @@
 import { releaseCapture } from './drag';
 import { ELEMENT_SYMBOL } from './format';
 import {
-  abyssDrawn,
+  inTheAbyss,
   CATALOGUE,
   cellsWithin,
   neighbours,
@@ -60,7 +60,7 @@ const LABEL: Record<Drawn, string> = {
 /** How `cell` is drawn on `hive` (`Drawn`). */
 function drawnAs(hive: Hive, cell: Hex): Drawn {
   const kind = isMapped(hive, cell) ? hive.cells[keyOf(cell)]!.kind : 'unmapped';
-  return kind === 'unmapped' && ring(cell) === HIVE_RADIUS && abyssDrawn(hive) ? 'abyss' : kind;
+  return inTheAbyss(hive, cell) ? 'abyss' : kind;
 }
 
 /** The Supernals sanctum's mark: three dim points, the Supernal triad, in place of a planet's glyph. */

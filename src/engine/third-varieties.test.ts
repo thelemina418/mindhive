@@ -75,7 +75,7 @@ describe('Kokab (☿’s third): gathers the tints of its route', () => {
   });
 });
 
-describe('Levanah (☽’s third): reflects its Water across a cell', () => {
+describe('Levanah (☽’s third): its Water meets across a cell', () => {
   /**
    * Kronos K (1,0) 🜃 carries Shemesh's (2,0) 🜂; Sol (1,-3) runs through the
    * ☽ glyph (1,-2) 🜄 and Hermes (1,-1) 🜁 to the Heart. Around K: Fire, Air,

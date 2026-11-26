@@ -164,7 +164,10 @@ describe('crossing the Abyss', () => {
 describe('the Abyss on the screen', () => {
   it('is disclosed once ♄ is unsealed, in the hive it fell in too', () => {
     expect(disclosure(saturnHive())).not.toContain('abyss');
-    expect(disclosure({ ...saturnHive(), unsealed: ALL })).toContain('abyss');
+    // ♄ falls in: its cell opens and the planet is unsealed.
+    const fell = saturnHive();
+    const opened = { ...fell.hive, cells: { ...fell.hive.cells, [fell.hive.sanctums.Saturn!]: { kind: 'open' } as const } };
+    expect(disclosure({ ...fell, hive: opened, unsealed: ALL })).toContain('abyss');
     expect(disclosure(citrinitasState())).toContain('abyss');
   });
 

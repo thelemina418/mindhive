@@ -12,6 +12,7 @@ import { availableVarieties, planetLevel } from './levels';
 import { gt, ZERO } from './num';
 import { anySignAffordable } from './zodiac';
 import { swarmUnsealed } from './swarm';
+import { abyssDrawn } from './arc';
 
 /** A concept the Grimoire can hold: a fixed one, or a planet's variety to come at a variety level (TUNING.varietyLevels). */
 export type Concept =
@@ -169,7 +170,7 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   Kokab: (s) => availableVarieties(s, 'Mercury').includes('Kokab'),
   Nogah: (s) => availableVarieties(s, 'Venus').includes('Nogah'),
   // The Abyss, first drawn the moment ♄ is unsealed; the UI adds its coda once it is crossed.
-  Abyss: (s) => s.unsealed.includes('Saturn'),
+  Abyss: (s) => abyssDrawn(s.hive),
 };
 
 /**

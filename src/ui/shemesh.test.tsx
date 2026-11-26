@@ -8,7 +8,7 @@ import { HEART, hiveRates, levelThreshold, type GameState, type Planet } from '.
 import { laid } from '../engine/spirit.test-helper';
 
 /** Shemesh on ring 1, sending into the Heart, a Sol behind it; Citrinitas with ☉ at level 7 unless `arc` says Albedo. */
-function quickened(arc: 'Albedo' | 'Citrinitas' = 'Citrinitas'): GameState {
+function withShemesh(arc: 'Albedo' | 'Citrinitas' = 'Citrinitas'): GameState {
   const s = laid({ '1,0': 'Shemesh', '2,0': 'Sol' });
   const unsealed: Planet[] = arc === 'Citrinitas' ? ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'] : ['Mercury', 'Venus', 'Mars', 'Jupiter'];
   return { ...s, swarms: 1, unsealed, planetTime: { Sun: levelThreshold(7) * 3600 } };
@@ -19,20 +19,20 @@ const html = (s: GameState) =>
 
 describe('Shemesh in the UI', () => {
   it('reads its Spirit at the Heart in one Inspector line', () => {
-    const s = quickened();
+    const s = withShemesh();
     const lines = inspect({ q: 1, r: 0 }, s, hiveRates(s));
     expect(lines[0]).toBe('☉ Shemesh · Sulphur · tints 🜂 · source');
     expect(lines[1]).toBe('Emits qi; what it sends into the Heart arrives as 🜀 Spirit');
   });
 
   it('shows the Heart’s Spirit rate', () => {
-    const s = quickened();
+    const s = withShemesh();
     expect(inspect(HEART, s, hiveRates(s)).some((l) => l.startsWith('🜀 Spirit · '))).toBe(true);
   });
 
   it('offers it as a drag source once granted, and not in Albedo', () => {
-    expect(html(quickened())).toContain('☉ Shemesh · 2 of 8 placed');
-    expect(html(quickened('Albedo'))).not.toContain('☉ Shemesh');
+    expect(html(withShemesh())).toContain('☉ Shemesh · 2 of 8 placed');
+    expect(html(withShemesh('Albedo'))).not.toContain('☉ Shemesh');
   });
 
   it('has a Grimoire entry that names ☉ level 7, the Heart and Spirit', () => {

@@ -115,7 +115,7 @@ function weakened(hive: Hive, conquered: CellKey, absorbed: Record<CellKey, Num>
  * none qualifies. The engine applies it after a conquest in an arc with
  * automated targeting; the pace players read the same rule.
  */
-export function nextAutoTarget(state: Pick<GameState, 'hive' | 'zodiac' | 'absorbed'>): Hex | null {
+export function nextAutoTarget(state: Pick<GameState, 'hive' | 'zodiac' | 'absorbed' | 'swarms' | 'unsealed'>): Hex | null {
   const { hive } = state;
   let best: { cell: Hex; left: Num } | null = null;
   // One ring past the radius, for a sanctum mapped beyond it (the ♄ sanctum).
@@ -126,7 +126,7 @@ export function nextAutoTarget(state: Pick<GameState, 'hive' | 'zodiac' | 'absor
     const left = sub(at.resistance, state.absorbed[keyOf(cell)] ?? ZERO);
     // Strictly less replaces, so a tie keeps the earlier cell.
     if (best && !lt(left, best.left)) continue;
-    if (!divertsInto(hive, state.zodiac, cell)) continue;
+    if (!divertsInto(state, cell)) continue;
     best = { cell, left };
   }
   return best && best.cell;
@@ -136,12 +136,12 @@ export function nextAutoTarget(state: Pick<GameState, 'hive' | 'zodiac' | 'absor
  * The qi/s the hive diverts into `cell` in flow as laid out: zero unless
  * `cell` is the hive's target. The pace players read it of trial layouts.
  */
-export const divertedInto = (state: Pick<GameState, 'hive' | 'zodiac'>, cell: Hex): Num =>
+export const divertedInto = (state: Pick<GameState, 'hive' | 'zodiac' | 'swarms' | 'unsealed'>, cell: Hex): Num =>
   hiveRates(state, 'flow').diversion[keyOf(cell)] ?? ZERO;
 
 /** Whether some glyph would divert qi into `cell` in flow, were it the target. */
-const divertsInto = (hive: Hive, zodiac: GameState['zodiac'], cell: Hex): boolean =>
-  gt(divertedInto({ hive: { ...hive, target: cell }, zodiac }, cell), 0);
+const divertsInto = (state: Pick<GameState, 'hive' | 'zodiac' | 'swarms' | 'unsealed'>, cell: Hex): boolean =>
+  gt(divertedInto({ ...state, hive: { ...state.hive, target: cell } }, cell), 0);
 
 /** The sigil allowance each sanctum grants when conquered (04-conquest.md, Sanctums). */
 const SANCTUM_SIGILS: Partial<Record<Planet, Partial<Record<SigilKind, number>>>> = { Mercury: { Conduit: 1 } };

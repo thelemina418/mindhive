@@ -25,7 +25,7 @@ export * from './state';
 export type { ActivePath } from './paths';
 export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAllowance } from './placement';
 export { reachesTarget, canTarget, targetUnlocked } from './target';
-export { abyssDrawn, arcOf, arcRules, isMapped, type ArcRules } from './arc';
+export { abyssDrawn, arcOf, inTheAbyss, arcRules, isMapped, type ArcRules } from './arc';
 export { abyssReached, goal, GOAL_SANCTUMS, GOALS, sanctumReached } from './goal';
 export { isQueenItem, QUEEN_ITEMS, queenCost, queenEffect, queenMaxBuy, type QueenItemInfo } from './queen';
 export { canSwarm, jellyGain, SWARM, type SwarmItem } from './swarm';
@@ -37,8 +37,9 @@ export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, plan
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
 export { bankedFor, isFlowLength, remainingSeconds } from './flow';
 export { breatherLength } from './breather';
-export { autoBuy, buyCheapest, cheapestOpenSigns } from './auto-buy';
-export { buyDecan, decanAffordable, decanCost, decanEffect, decanInfo, decanLevel, decanMaxBuy, DECANS, isDecan, REVEAL_LEVEL, type DecanInfo, type Shape } from './decans';
+export { autoBuy, buyCheapest, buyCheapestWhileAffordable, cheapestOpenSigns } from './auto-buy';
+export { spiritForms } from './meeting';
+export { buyDecan, decanAffordable, decanCost, decanEffect, decanInfo, decanLevel, decanMaxBuy, DECANS, isDecan, type DecanInfo, type Shape } from './decans';
 export { shapeCells, shapeMet } from './shapes';
 export { anySignAffordable, elementBonus, isSign, levelsOf, maxBuy, rulerMultiplier, signAffordable, signCost, signInfo, signOpen, SIGNS, type SignInfo } from './zodiac';
 

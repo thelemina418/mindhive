@@ -8,11 +8,10 @@
  */
 import { gte, mul, pow, sub, ZERO, type Num } from './num';
 import { PLANET_SYMBOL, type Planet } from './hive';
-import { TUNING } from './catalogue';
-import { arcOf } from './arc';
+import { percent, TUNING } from './catalogue';
+import { arcOf, arcRules } from './arc';
 import { affordLevels } from './geometric';
 import { SIGNS } from './zodiac';
-import type { BuiltArc } from './catalogue';
 import type { Decan, DecanLevels, GameState, Sign } from './state';
 
 /** The shapes a decan asks of its ruler's glyphs: three in a straight line, three mutually adjacent, or six around one cell. */
@@ -65,7 +64,7 @@ const SHAPE_WORDS: Record<Shape, (symbol: string) => string> = {
 /** `decan`'s effect line: `Routes through three ♂ in a line: ♂ qi +20% a level`. */
 const lineOf = (decan: Decan, ruler: Planet, shape: Shape): string => {
   const p = PLANET_SYMBOL[ruler];
-  return `Routes through ${SHAPE_WORDS[shape](p)}: ${p} qi +${Math.round(TUNING.decans[decan].bonus * 100)}% a level`;
+  return `Routes through ${SHAPE_WORDS[shape](p)}: ${p} qi +${percent(TUNING.decans[decan].bonus)} a level`;
 };
 
 /** The 36 decans, in zodiac order: ♈ I, ♈ II, ♈ III, ♉ I… */
@@ -130,20 +129,14 @@ export function buyDecan(state: GameState, decan: Decan, max = false): GameState
 /** The share `decan` adds to its ruler's factor on a route through its shape: bonus × level, linear in the level (ADR 0004). */
 export const decanEffect = (decans: DecanLevels, decan: Decan): number => TUNING.decans[decan].bonus * decanLevel(decans, decan);
 
-/** The arcs in which a sign at level 10 reveals its decans. */
-const REVEALING: readonly BuiltArc[] = ['Citrinitas'];
-
-/** The sign level that reveals a sign's three decans. */
-export const REVEAL_LEVEL = 10;
-
 /**
- * `state` with the decans of every sign at level 10 or more revealed, in an
- * arc that reveals them, appended in zodiac order. Revealed decans are never
+ * `state` with the decans of every sign at `TUNING.decanRevealLevel` or more
+ * revealed, in an arc that reveals them (`ArcRules.revealsDecans`), appended in zodiac order. Revealed decans are never
  * taken back. The very same state when nothing is new.
  */
 export function revealDecans(state: GameState): GameState {
-  if (!REVEALING.includes(arcOf(state))) return state;
-  const fresh = DECANS.filter((d) => (state.zodiac[d.sign] ?? 0) >= REVEAL_LEVEL && !state.revealedDecans.includes(d.decan));
+  if (!arcRules(arcOf(state)).revealsDecans) return state;
+  const fresh = DECANS.filter((d) => (state.zodiac[d.sign] ?? 0) >= TUNING.decanRevealLevel && !state.revealedDecans.includes(d.decan));
   if (fresh.length === 0) return state;
   return { ...state, revealedDecans: [...state.revealedDecans, ...fresh.map((d) => d.decan)] };
 }

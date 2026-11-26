@@ -39,7 +39,10 @@ export const DIRECTIONS: readonly Hex[] = [
   { q: 0, r: 1 }, // SE
 ];
 
-export const neighbours = (c: Hex): Hex[] => DIRECTIONS.map((d) => ({ q: c.q + d.q, r: c.r + d.r }));
+/** The cell `times` steps from `c` along offset `d` (a direction, or any sum of them). */
+export const along = (c: Hex, d: Hex, times = 1): Hex => ({ q: c.q + d.q * times, r: c.r + d.r * times });
+
+export const neighbours = (c: Hex): Hex[] => DIRECTIONS.map((d) => along(c, d));
 
 /** Which cells a chain may step to next from a cell: its six neighbours, unless a glyph links further. */
 export type Steps = (c: Hex) => readonly Hex[];

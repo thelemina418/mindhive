@@ -121,7 +121,7 @@ const saturnCell = (table: ResistanceTable, swarms: number): CellState => sealed
  * Sealed and Spirit-locked at Citrinitas's ring 4 × its Supernals multiple,
  * in any arc, once the swarms have paid `abyssJelly` royal jelly in all
  * (`jellyPaid`); before that its site is kept but its cell unmapped (#31).
- * Open once the Abyss is `crossed`, a wall that falls only once.
+ * Open once the Abyss is `crossed`, and only ever crossed once.
  */
 function supernals(rand: () => number, placed: readonly Hex[], near: (c: Hex, others: readonly Hex[]) => boolean, swarms: number, jellyPaid: Num, crossed: boolean) {
   const free = cellsWithin(5).filter((c) => ring(c) === 5 && inwardNeighbours(c) === 2 && !near(c, placed));

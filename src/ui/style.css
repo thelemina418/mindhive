@@ -7,7 +7,7 @@
   --air: #d8d27a;
   --earth: #7a9a52;
   /* Spirit's own hue: used for Spirit qi and nothing else. */
-  --spirit: #b48be8;
+  --spirit: #bee9f4;
   color-scheme: dark;
 }
 
@@ -208,7 +208,7 @@ summary {
   stroke-dasharray: 0.8 0.6;
 }
 
-/* Kronos's two closed sides: heavy strokes on the edges along its ring. */
+/* A closing glyph's closed sides (Kronos along its ring, Shabbathai across it): heavy strokes. */
 .cell .closed {
   fill: none;
   stroke: var(--gold);

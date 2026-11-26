@@ -8,14 +8,15 @@ import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, typ
 import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catalogue';
 import { activePaths, type ActivePath } from './paths';
 import { glyphAt } from './placement';
-import { flowAlong, type ConquestFactors } from './walk';
+import { flowAlong, type ConquestFactors, type WalkContext } from './walk';
 import { meetingsOf } from './meeting';
-import { intoTheHeart } from './heart';
+import { intoTheHeart, type Walked } from './heart';
 import { stepsOn } from './reach';
 import { elementBonus, rulerMultiplier } from './zodiac';
 import { queenConquest, queenMultiplier } from './queen';
 import { decanFactors } from './shapes';
 import type { DecanLevels, QueenLevels, SignLevels } from './state';
+import { arcOf, arcRules } from './arc';
 
 /** One source's route: the cells from the source to the Heart, both included, or null when stranded. */
 export interface Route {
@@ -100,7 +101,7 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
  */
 const honeyOf = (qi: Qi, zodiac: SignLevels, queen: number): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire') * queen);
 
-function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean): HiveRates {
+function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean, spiritForms: boolean): HiveRates {
   const queen = queenMultiplier(queenLevels);
   // A planet's decans whose shapes the route passes sum into one factor beside its signs' (ADR 0004).
   const decanFactor = decanFactors(hive, decans);
@@ -158,7 +159,10 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
       if (into) walks.push({ source, cells: into, emitted: mul(emitted, decay), route: null });
     }
   }
-  const meetings = meetingsOf(hive, walks);
+  // Before ♄ is unsealed no Spirit forms (`ArcRules.spirit`): no meeting, and every walk arrives as walked.
+  const meetings = spiritForms ? meetingsOf(hive, walks) : new Set<CellKey>();
+  const atTheHeart = spiritForms ? intoTheHeart : (_h: Hive, _c: readonly Hex[], walked: Walked) => walked;
+  const context: WalkContext = { hive, fixing, conquest, meetings, crystal };
   // Runs each walk's qi to the Heart, banking its honey, Spirit and Tide; a source's own route keeps its tints.
   for (const { source, cells, emitted, route: at } of walks) {
     const passing = (k: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num, leaving: Num) => {
@@ -171,7 +175,7 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
       if (!cell.sources.some((s) => keyOf(s) === keyOf(source))) cell.sources.push(source);
     };
     const ruler = (planet: Planet) => rulerMultiplier(zodiac, planet) * decanFactor(planet, cells);
-    const { qi, tints } = intoTheHeart(hive, cells, flowAlong(hive, cells, emitted, fixing, ruler, conquest, meetings, crystal, passing));
+    const { qi, tints } = atTheHeart(hive, cells, flowAlong(context, cells, emitted, ruler, passing));
     const made = honeyOf(qi, zodiac, queen);
     bySource[keyOf(source)] = add(bySource[keyOf(source)] ?? ZERO, made);
     honey = add(honey, made);
@@ -181,7 +185,7 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
   }
   if (!hive.target) return { honey, spirit, tide, diversion: {}, forgone: ZERO, routes, paths, byCell, bySource };
   // What the target costs: the same layout's honey without it.
-  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, decans, fixing).honey;
+  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, decans, fixing, spiritForms).honey;
   const diversion = { [keyOf(hive.target)]: diverting };
   return { honey, spirit, tide, diversion, forgone: sub(untargeted, honey), routes, paths, byCell, bySource };
 }
@@ -225,21 +229,33 @@ const NO_QUEEN: QueenLevels = {};
 /** The decan levels of a state that holds none: the cache key for every such state. */
 const NO_DECANS: DecanLevels = {};
 
+/** The cache's last key: the mode, and whether Spirit forms in the state's arc. */
+type ModeKey = `${Producing}:${boolean}`;
+
 /**
  * Rates per hive, then per sign levels, then per Queen levels, then per decan
- * levels, so a purchase of any misses and an unchanged state hits.
+ * levels, then per mode and arc, so a purchase of any misses and an unchanged state hits.
  */
-const cache = new WeakMap<Hive, WeakMap<SignLevels, WeakMap<QueenLevels, WeakMap<DecanLevels, Partial<Record<Producing, HiveRates>>>>>>();
+const cache = new WeakMap<Hive, WeakMap<SignLevels, WeakMap<QueenLevels, WeakMap<DecanLevels, Partial<Record<ModeKey, HiveRates>>>>>>();
 
 /**
  * The hive's rates per second at speed ×1, in flow (the default) or in a
  * breather, where nothing is fixed into Tide. They depend on the layout, the
  * sign levels (each ruler's multiplier and each element's honey bonus) and
  * the Queen row's honey multiplier and the decan levels, all immutable, so
- * the result is cached per hive, zodiac, Queen and decan object.
+ * the result is cached per hive, zodiac, Queen and decan object. Spirit forms
+ * only in an arc whose rules allow it (`ArcRules.spirit`), read from the swarm
+ * count and the unsealed planets.
  */
 export function hiveRates(
-  state: { readonly hive: Hive; readonly zodiac?: SignLevels; readonly queen?: QueenLevels; readonly decans?: DecanLevels },
+  state: {
+    readonly hive: Hive;
+    readonly zodiac?: SignLevels;
+    readonly queen?: QueenLevels;
+    readonly decans?: DecanLevels;
+    readonly swarms: number;
+    readonly unsealed: readonly Planet[];
+  },
   mode: Producing = 'flow',
 ): HiveRates {
   const zodiac = state.zodiac ?? NO_LEVELS;
@@ -253,5 +269,6 @@ export function hiveRates(
   const decans = state.decans ?? NO_DECANS;
   let byMode = byDecans.get(decans);
   if (!byMode) byDecans.set(decans, (byMode = {}));
-  return (byMode[mode] ??= compute(state.hive, zodiac, queen, decans, mode === 'flow'));
+  const spirit = arcRules(arcOf(state)).spirit;
+  return (byMode[`${mode}:${spirit}`] ??= compute(state.hive, zodiac, queen, decans, mode === 'flow', spirit));
 }

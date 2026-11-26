@@ -60,7 +60,7 @@ describe('a placed Conduit', () => {
   const stranded = () => run(conquerSanctum('Mercury'), { type: 'place', variety: 'Sol', cell: B, at: 0 });
   const bridged = () => run(stranded(), { type: 'placeSigil', sigil: 'Conduit', cell: A, at: 0 });
 
-  it('bridges a route that was stranded without it', () => {
+  it('joins a route that was stranded without it', () => {
     expect(eq(hiveRates(stranded()).honey, 0)).toBe(true);
     // Sol: 2 qi/s drained 10% = 1.8; the Conduit passes all of it.
     expect(eq(hiveRates(bridged()).honey, 1.8)).toBe(true);

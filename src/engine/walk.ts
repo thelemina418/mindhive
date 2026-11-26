@@ -65,8 +65,20 @@ export interface ConquestFactors {
   readonly other: number;
 }
 
+/** What every walk in one computation of a hive's rates shares. */
+export interface WalkContext {
+  readonly hive: Hive;
+  /** Whether Salt fixes Tide: in flow, not in a breather. */
+  readonly fixing: boolean;
+  readonly conquest: ConquestFactors;
+  /** The cells where the qi turns Spirit (`meetingsOf`); empty where no Spirit forms. */
+  readonly meetings: ReadonlySet<CellKey>;
+  /** A crystal's factor: `TUNING.crystal`, more with Zain. */
+  readonly crystal: number;
+}
+
 /**
- * Walks a route from source to Heart, each glyph applying its principle once,
+ * Walks a route from source to Heart, in the shared `context`, each glyph applying its principle once,
  * then its tint (never over Spirit), then its ruler multiplier (`ruler`, from sign levels and the
  * decans whose shapes the route passes) if it
  * is the first glyph of its planet on this walk (ADR 0004), then, at the
@@ -91,14 +103,10 @@ export interface ConquestFactors {
  * flowing on from it.
  */
 export function flowAlong(
-  hive: Hive,
+  { hive, fixing, conquest, meetings, crystal }: WalkContext,
   cells: readonly Hex[],
   emitted: Num,
-  fixing: boolean,
   ruler: (planet: Planet) => number,
-  conquest: ConquestFactors,
-  meetings: ReadonlySet<CellKey>,
-  crystal: number,
   passing: (cell: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num, spirit: Num) => void,
 ) {
   let qi: Qi = { rate: emitted, tint: null, fixed: ZERO };

@@ -2,9 +2,23 @@
  * The pace players' Citrinitas rules (spec 07, Pace runner; #30): the ♄
  * habit, Kronos and decans, beside the meeting rule in `meeting.ts`. Each acts only through `apply`.
  */
-import { apply, CATALOGUE, cellsWithin, decanCost, DECANS, hexOf, hiveRates, keyOf, type CellKey, type GameState, type Hex, type Route } from '../engine/engine';
-import { spiritForms } from '../engine/meeting';
-import { gt, gte, ZERO } from '../engine/num';
+import {
+  apply,
+  buyCheapestWhileAffordable,
+  CATALOGUE,
+  cellsWithin,
+  decanCost,
+  DECANS,
+  hexOf,
+  hiveRates,
+  keyOf,
+  spiritForms,
+  type CellKey,
+  type GameState,
+  type Hex,
+  type Route,
+} from '../engine/engine';
+import { gt, ZERO } from '../engine/num';
 
 /** The name of the habit the players attune to ♄. */
 export const SATURN_HABIT = 'Study';
@@ -114,16 +128,10 @@ function ontoBusyRoute(state: GameState, from: Hex, routes: readonly Wanted[], a
  * through `apply`: while any revealed decan's next level is affordable, one
  * level of the one whose next level costs least, DECANS order on a tie.
  */
-export function buyDecansCheapest(state: GameState, at: number): GameState {
-  let s = state;
-  for (;;) {
-    const open = DECANS.filter((d) => s.revealedDecans.includes(d.decan)).map((d) => ({ decan: d.decan, cost: decanCost(s, d.decan) }));
-    // Strictly cheaper replaces, so ties keep DECANS order.
-    const cheapest = open.reduce<(typeof open)[number] | null>((a, d) => (a === null || d.cost.lt(a.cost) ? d : a), null);
-    if (!cheapest || !gte(s.honey, cheapest.cost)) return s;
-    const next = apply(s, { type: 'buyDecan', decan: cheapest.decan, max: false, at });
+export const buyDecansCheapest = (state: GameState, at: number): GameState =>
+  buyCheapestWhileAffordable(
+    state,
+    (s) => DECANS.filter((d) => s.revealedDecans.includes(d.decan)).map((d) => ({ item: d.decan, cost: decanCost(s, d.decan) })),
     // Refused (outside tending, or an honesty report owed): nothing more to buy now.
-    if (next === s) return s;
-    s = next;
-  }
-}
+    (s, decan) => apply(s, { type: 'buyDecan', decan, max: false, at }),
+  );

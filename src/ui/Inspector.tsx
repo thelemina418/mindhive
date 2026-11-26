@@ -22,8 +22,7 @@ import {
   targetUnlocked,
   CATALOGUE,
   isMapped,
-  abyssDrawn,
-  HIVE_RADIUS,
+  inTheAbyss,
   keyOf,
   PLANET_SYMBOL,
   ring,
@@ -47,9 +46,9 @@ const EFFECT: Record<Variety, string> = {
   Sol: `Emits raw qi and multiplies passing qi ×${TUNING.sulphur}`,
   Shemesh: `Emits qi; what it sends into the Heart arrives as ${ELEMENT_SYMBOL.Spirit} Spirit`,
   Helios: 'Shines straight across empty cells to the next glyph or the Heart',
-  Luna: `Fixes ${Math.round(TUNING.salt * 100)}% of passing qi into Tide`,
-  Selene: `Fixes ${Math.round(TUNING.salt * 100)}% of each route beside it into Tide; no drain beside it in a breather`,
-  Levanah: `Fixes ${Math.round(TUNING.salt * 100)}% of passing qi into Tide; its tint reaches meetings two cells away`,
+  Luna: `Fixes ${percent(TUNING.salt)} of passing qi into Tide`,
+  Selene: `Fixes ${percent(TUNING.salt)} of each route beside it into Tide; no drain beside it in a breather`,
+  Levanah: `Fixes ${percent(TUNING.salt)} of passing qi into Tide; its tint reaches meetings two cells away`,
   Hermes: 'Passes qi on without loss',
   Thoth: 'Conducts across one empty cell in a straight line',
   Kokab: 'Its qi carries every tint its route has taken, for meetings',
@@ -196,7 +195,7 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
   switch (at?.kind) {
     case undefined:
     case 'unmapped':
-      if (ring(cell) !== HIVE_RADIUS || !abyssDrawn(hive)) return ['Unmapped · beyond this arc'];
+      if (!inTheAbyss(hive, cell)) return ['Unmapped · beyond this arc'];
       // The Supernals' mark stands on the Abyss before their cell is mapped (#31).
       return hive.sanctums.Supernals === k
         ? ['Supernals · beyond this arc', `Mapped once ${TUNING.abyssJelly} royal jelly has been paid in all`]

@@ -40,7 +40,7 @@ export interface PathInfo {
 }
 
 /** A share as a whole percentage: 0.5 → `50%`. */
-const percent = (share: number): string => `${Math.round(share * 100)}%`;
+export const percent = (share: number): string => `${Math.round(share * 100)}%`;
 
 /** The paths, in the order they are reported (mechanics-nigredo.md, Paths). */
 export const PATHS: Readonly<Record<PathName, PathInfo>> = {
@@ -213,13 +213,13 @@ export interface VarietyInfo {
    * it passes on, arrives as Spirit (Shemesh): the router reads it at the
    * Heart's step (`heart.ts`), so it acts only from ring 1.
    */
-  readonly quickens?: true;
+  readonly sendsSpirit?: true;
   /**
    * True when, for meetings, the glyph and the cells two steps from it in a
    * straight line count as beside each other, across the cell between
    * (Levanah). Meetings read it (`meeting.ts`); routes do not.
    */
-  readonly reflects?: true;
+  readonly meetsAcross?: true;
   /**
    * True when the qi leaving the glyph carries, for meetings, every tint its
    * walk has taken so far as well as its own (Kokab), so one route through
@@ -231,7 +231,7 @@ export interface VarietyInfo {
    * straight lines, each one step long (Nogah): the router and paths treat
    * them as adjacent (`reach.ts`).
    */
-  readonly bridges?: true;
+  readonly stepsBetween?: true;
   /**
    * How far, in cells, the glyph diverts into the target from: 1, bordering
    * it, when absent; Ishtar's is TUNING.ishtarReach.
@@ -294,18 +294,18 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
     tint: 'Fire',
     emits: D(TUNING.solEmission),
     ayin: true,
-    quickens: true,
+    sendsSpirit: true,
     step: sulphur,
   },
   Luna: { planet: 'Moon', principle: 'Salt', tint: 'Water', store: 'Tide', step: salt },
   Selene: { planet: 'Moon', principle: 'Salt', tint: 'Water', store: 'Tide', salts: true, step: salt },
-  Levanah: { planet: 'Moon', principle: 'Salt', tint: 'Water', store: 'Tide', reflects: true, step: salt },
+  Levanah: { planet: 'Moon', principle: 'Salt', tint: 'Water', store: 'Tide', meetsAcross: true, step: salt },
   Hermes: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', step: mercury },
   Thoth: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', jumps: true, step: mercury },
   Kokab: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', gathers: true, step: mercury },
   Aphrodite: { planet: 'Venus', principle: 'Mercury', tint: 'Earth', pulls: true, step: mercury },
   Ishtar: { planet: 'Venus', principle: 'Mercury', tint: 'Water', reach: TUNING.ishtarReach, step: mercury },
-  Nogah: { planet: 'Venus', principle: 'Mercury', tint: 'Earth', bridges: true, step: mercury },
+  Nogah: { planet: 'Venus', principle: 'Mercury', tint: 'Earth', stepsBetween: true, step: mercury },
   // Ares' Sulphur multiplies only the qi it diverts; what passes on is unchanged.
   Ares: { planet: 'Mars', principle: 'Sulphur', tint: 'Fire', conquest: TUNING.ares, step: mercury },
   // Zeus' Sulphur acts on the routes around him, once each; the router applies it.

@@ -12,7 +12,7 @@ import type { Hive, Planet, SigilKind, Variety } from './hive';
 import { allowedPlanets, availableVarieties } from './levels';
 import type { Grimoire } from './grimoire';
 import { swarmUnsealed } from './swarm';
-import { arcOf, arcRules } from './arc';
+import { abyssDrawn, arcOf, arcRules } from './arc';
 
 /** An element the screen can show, a placeable variety or sigil readout by its name. */
 export type Disclosed =
@@ -62,8 +62,8 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     ...placeable,
     ...sigils,
     ...(qliphah ? (['qliphah'] as const) : []),
-    // The Abyss ring and the Supernals mark, from the moment ♄ is unsealed (permanent, so it never flickers).
-    ...(state.unsealed.includes('Saturn') ? (['abyss'] as const) : []),
+    // The Abyss ring and the Supernals mark, from the moment ♄ is unsealed: whenever the map draws the Abyss.
+    ...(abyssDrawn(hive) ? (['abyss'] as const) : []),
     'honey',
     // The Spirit readout, from the first time Spirit forms (the Grimoire's Spirit
     // concept); the appeared set only grows, so it never flickers.

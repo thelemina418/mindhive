@@ -13,7 +13,7 @@ export interface Walked {
 }
 
 /**
- * A walk entering the Heart from a glyph that quickens (Shemesh, ☉'s third
+ * A walk entering the Heart from a glyph that sends Spirit (Shemesh, ☉'s third
  * variety) arrives as Spirit, all of it: the qi it sends into the Heart, its
  * own or a route's it passes on. It is not a meeting, so the cell's own
  * outgoing tint, which its neighbours read, is unchanged. Any other walk
@@ -21,6 +21,6 @@ export interface Walked {
  */
 export function intoTheHeart(hive: Hive, cells: readonly Hex[], walked: Walked): Walked {
   const last = cells[cells.length - 2];
-  if (!last || !glyphAt(hive, last)?.quickens || walked.qi.tint === 'Spirit') return walked;
+  if (!last || !glyphAt(hive, last)?.sendsSpirit || walked.qi.tint === 'Spirit') return walked;
   return { qi: { ...walked.qi, tint: 'Spirit' }, tints: [...walked.tints.slice(0, -1), 'Spirit'] };
 }

@@ -4,7 +4,7 @@
  * facts that define it. Every value that differs by arc is looked up by it.
  */
 import { TUNING, type BuiltArc, type Element, type ResistanceTable } from './catalogue';
-import { keyOf, ring, type Hex, type Hive, type Planet, type SanctumHolder } from './hive';
+import { HIVE_RADIUS, keyOf, ring, type Hex, type Hive, type Planet, type SanctumHolder } from './hive';
 
 /**
  * The arc the game is in: Nigredo until the first swarm, Albedo from it while
@@ -29,6 +29,19 @@ export interface ArcRules {
   readonly automatedTargeting: boolean;
   /** Whether the engine buys zodiac levels as honey is credited (spec 07): automation is a property of the arc. */
   readonly autoBuy: boolean;
+  /**
+   * Whether Spirit forms (spec 07): meetings, and Shemesh's walks arriving at
+   * the Heart as Spirit. Citrinitas content, so it forms only once ♄ is unsealed.
+   */
+  readonly spirit: boolean;
+  /** Whether a sign at `TUNING.decanRevealLevel` reveals its three decans (spec 07). */
+  readonly revealsDecans: boolean;
+  /**
+   * How many of each planet's varieties can be placed: its first, then each
+   * later one from its variety level (`TUNING.varietyLevels`). Nigredo has the
+   * first only, Albedo adds the second, Citrinitas the third.
+   */
+  readonly varieties: number;
 }
 
 /**
@@ -37,9 +50,9 @@ export interface ArcRules {
  * Citrinitas reaches ring 4 and buys zodiac levels itself (07-citrinitas.md).
  */
 const RULES: Readonly<Record<BuiltArc, Omit<ArcRules, 'resistance'>>> = {
-  Nigredo: { radius: 2, automatedTargeting: false, autoBuy: false },
-  Albedo: { radius: 3, automatedTargeting: true, autoBuy: false },
-  Citrinitas: { radius: 4, automatedTargeting: true, autoBuy: true },
+  Nigredo: { radius: 2, automatedTargeting: false, autoBuy: false, spirit: false, revealsDecans: false, varieties: 1 },
+  Albedo: { radius: 3, automatedTargeting: true, autoBuy: false, spirit: false, revealsDecans: false, varieties: 2 },
+  Citrinitas: { radius: 4, automatedTargeting: true, autoBuy: true, spirit: true, revealsDecans: true, varieties: 3 },
 };
 
 /** `arc`'s rules: its radius and targeting, and its tuned resistance table. */
@@ -57,13 +70,18 @@ const MAPPED_BEYOND_RADIUS: readonly SanctumHolder[] = ['Saturn', 'Supernals'];
 /**
  * Whether the Abyss is drawn on `hive`: once ♄ is unsealed, that is once its
  * cell no longer holds the sealed ♄ sanctum (in Citrinitas an ordinary
- * qliphah; in the Albedo hive ♄ fell in, open).
+ * qliphah; in the Albedo hive ♄ fell in, open). Every hive generated with ♄
+ * unsealed lays ♄'s cell, so this is the one test of "♄ is unsealed" the map,
+ * the Inspector, the disclosure and the Grimoire share.
  */
 export function abyssDrawn(hive: Hive): boolean {
   const saturn = hive.sanctums.Saturn;
   const at = saturn && hive.cells[saturn];
   return !!at && !(at.kind === 'sealed' && at.sanctum === 'Saturn');
 }
+
+/** Whether `cell` lies in the Abyss as drawn: the unmapped outer ring, once the Abyss is drawn. */
+export const inTheAbyss = (hive: Hive, cell: Hex): boolean => ring(cell) === HIVE_RADIUS && abyssDrawn(hive) && !isMapped(hive, cell);
 
 /**
  * Whether `cell` is mapped: within the arc's radius, or the cell of a sanctum

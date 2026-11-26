@@ -3,9 +3,9 @@
  * `autoBuy`, honey credited is spent on sign levels at once, cheapest first.
  * The pace runner's sign buying is the same rule (`buyCheapest`). Pure.
  */
-import type { Num } from './num';
+import { gte, type Num } from './num';
 import { arcOf, arcRules } from './arc';
-import { buySign, signAffordable, signCost, signOpen, SIGNS } from './zodiac';
+import { buySign, signCost, signOpen, SIGNS } from './zodiac';
 import type { GameState, Sign } from './state';
 
 /**
@@ -26,12 +26,26 @@ export function cheapestOpenSigns(state: GameState): { sign: Sign; cost: Num }[]
  * honesty report owed: the very same state comes back, as it does with
  * nothing affordable.
  */
-export function buyCheapest(state: GameState): GameState {
+export const buyCheapest = (state: GameState): GameState =>
+  buyCheapestWhileAffordable(state, (s) => cheapestOpenSigns(s).map((c) => ({ item: c.sign, cost: c.cost })), buySign);
+
+/**
+ * Buys one level at a time of the cheapest of `offered(s)`, the first on a tie,
+ * re-reading the offer after each, until the cheapest is not affordable or
+ * `buy` refuses it (the very same state back). Shared by the zodiac
+ * auto-buy and the pace players' decan buying.
+ */
+export function buyCheapestWhileAffordable<T>(
+  state: GameState,
+  offered: (s: GameState) => readonly { readonly item: T; readonly cost: Num }[],
+  buy: (s: GameState, item: T) => GameState,
+): GameState {
   let s = state;
   for (;;) {
-    const cheapest = cheapestOpenSigns(s)[0];
-    if (!cheapest || !signAffordable(s, cheapest.sign)) return s;
-    const next = buySign(s, cheapest.sign);
+    // Strictly cheaper replaces, so ties keep the offer's order.
+    const cheapest = offered(s).reduce<{ item: T; cost: Num } | null>((a, o) => (a === null || o.cost.lt(a.cost) ? o : a), null);
+    if (!cheapest || !gte(s.honey, cheapest.cost)) return s;
+    const next = buy(s, cheapest.item);
     if (next === s) return s;
     s = next;
   }

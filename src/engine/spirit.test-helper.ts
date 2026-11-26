@@ -3,8 +3,15 @@ import { initialState, VARIETIES, type GameState, type Hive, type Planet, type V
 const planetOf = (variety: Variety): Planet =>
   (Object.entries(VARIETIES) as [Planet, readonly Variety[]][]).find(([, vs]) => vs.includes(variety))![0];
 
-/** Test helper: `s` (the opening state by default) with exactly `layout` on the hive, each of its cells opened. Keys are `q,r`. */
-export function laid(layout: Record<string, Variety | 'Conduit'>, s: GameState = initialState()): GameState {
+/**
+ * The opening state's hive in Citrinitas: one swarm and ♄ unsealed, so Spirit
+ * forms (`ArcRules.spirit`). The hive itself is the opening one: no ♄ cell, so
+ * no Abyss is drawn.
+ */
+export const afterSaturn = (): GameState => ({ ...initialState(), swarms: 1, unsealed: ['Saturn'] });
+
+/** Test helper: `s` (`afterSaturn()` by default) with exactly `layout` on the hive, each of its cells opened. Keys are `q,r`. */
+export function laid(layout: Record<string, Variety | 'Conduit'>, s: GameState = afterSaturn()): GameState {
   const cells = { ...s.hive.cells };
   const contents: Record<string, Hive['contents'][string]> = {};
   for (const [k, v] of Object.entries(layout)) {

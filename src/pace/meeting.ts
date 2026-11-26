@@ -12,7 +12,7 @@
  *     Shemesh's qi through M (a source beside her is drawn into her route),
  *   Hermes (Air) on the ring-3 cell x inward of M, on her route,
  *   Levanah (Water) on y, the ring-2 cell straight on from M through x: she
- *     reflects, so M counts her as beside it.
+ *     meets across a cell, so M counts her as beside it.
  *
  * M then meets (Earth, Fire, Air, Water) and its qi leaves as Spirit,
  * diverting into the Supernals when it is the target. Each piece is put on

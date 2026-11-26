@@ -3,7 +3,7 @@
  * priority list. Re-evaluated from the state alone, so undoing a condition
  * brings an earlier Goal back.
  */
-import { arcOf } from './arc';
+import { arcOf, arcRules } from './arc';
 import { TUNING, type BuiltArc } from './catalogue';
 import { hexOf, keyOf, OPENING_DIRECTION, ring, type Hive, type Planet } from './hive';
 import { bordersHive } from './target';
@@ -107,14 +107,14 @@ const ALBEDO_GOALS: readonly GoalItem[] = [
   { text: 'Swarm', done: swarmed },
 ];
 
-/** Whether this hive was founded in Citrinitas: it reaches ring 4. */
-const citrinitasHive = (state: Judged): boolean => state.hive.maxRadius >= 4;
+/** Whether this hive was founded in Citrinitas: it reaches Citrinitas's radius. */
+const citrinitasHive = (state: Judged): boolean => state.hive.maxRadius >= arcRules('Citrinitas').radius;
 
 /** Whether Spirit flows in this hive's layout: per hive, so a new hive must make it again. */
 const spiritMade = (state: Judged): boolean => spiritForms(hiveRates(state));
 
 /** Whether the Abyss is crossed: the Supernals sanctum conquered, a permanent fact. */
-const crossed = (state: Judged): boolean => !!state.abyssCrossed;
+const crossed = (state: Pick<Judged, 'abyssCrossed'>): boolean => !!state.abyssCrossed;
 
 /**
  * Whether the Abyss is reached: the Supernals sanctum borders an open cell or
@@ -122,7 +122,7 @@ const crossed = (state: Judged): boolean => !!state.abyssCrossed;
  */
 export function abyssReached(state: Pick<Judged, 'hive' | 'abyssCrossed'>): boolean {
   const site = state.hive.sanctums.Supernals;
-  return crossed(state as Judged) || (!!site && state.hive.cells[site]?.kind === 'sealed' && bordersHive(state.hive, hexOf(site)));
+  return crossed(state) || (!!site && state.hive.cells[site]?.kind === 'sealed' && bordersHive(state.hive, hexOf(site)));
 }
 
 /** `done`, or the Abyss crossed: once it is, every earlier Citrinitas Goal is done, in every later hive. */
@@ -134,7 +134,7 @@ const orCrossed =
 /**
  * Citrinitas's priority list (spec 07, Goal line): a new hive's first two
  * Goals, then `Swarm`, done once a hive has been founded in Citrinitas, then
- * `Make Spirit` before the Abyss, the tool before the wall. Once the Abyss is
+ * `Make Spirit` before the Abyss, since only Spirit crosses it. Once the Abyss is
  * crossed the Goal reads `The Abyss is crossed`, never done, in every hive
  * until spec 08 replaces it.
  */

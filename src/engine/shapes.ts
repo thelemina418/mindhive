@@ -4,22 +4,20 @@
  * six around one cell. A layout condition only, never a level (ADR 0004).
  * Pure.
  */
-import { DIRECTIONS, keyOf, neighbours, type CellKey, type Hex, type Hive, type Planet } from './hive';
+import { along, DIRECTIONS, keyOf, neighbours, type CellKey, type Hex, type Hive, type Planet } from './hive';
 import { DECANS, decanEffect, decanInfo, type Shape } from './decans';
 import type { Decan, DecanLevels } from './state';
-
-const plus = (a: Hex, b: Hex, times = 1): Hex => ({ q: a.q + b.q * times, r: a.r + b.r * times });
 
 /** Each shape's instances through one glyph `at`: the cells of each, `at` among them, found from the glyph set `has`. */
 const INSTANCES: Record<Shape, (at: Hex, has: (c: Hex) => boolean) => Hex[][]> = {
   // Three in a straight line, `at` first: E, NE and NW cover every axis once.
   line: (at, has) =>
     DIRECTIONS.slice(0, 3)
-      .map((d) => [at, plus(at, d), plus(at, d, 2)])
+      .map((d) => [at, along(at, d), along(at, d, 2)])
       .filter((cells) => cells.every(has)),
   // Two neighbours of `at` in consecutive directions are adjacent to each other.
   triangle: (at, has) =>
-    DIRECTIONS.map((d, i) => [at, plus(at, d), plus(at, DIRECTIONS[(i + 1) % 6]!)]).filter((cells) => cells.every(has)),
+    DIRECTIONS.map((d, i) => [at, along(at, d), along(at, DIRECTIONS[(i + 1) % 6]!)]).filter((cells) => cells.every(has)),
   // The six around any cell beside `at`.
   ring: (at, has) =>
     neighbours(at)

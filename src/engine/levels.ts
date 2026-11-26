@@ -4,7 +4,7 @@
  */
 import { TUNING } from './catalogue';
 import { VARIETIES, type Planet, type Variety } from './hive';
-import { arcOf } from './arc';
+import { arcOf, arcRules } from './arc';
 import type { GameState } from './state';
 
 /**
@@ -27,18 +27,17 @@ export const planetAllowance = (state: Judged, planet: Planet): number =>
 
 /**
  * The varieties a planet's allowance can be spent on, in the order granted:
- * its first while it has any allowance, and in Albedo its second from the
- * first variety level (TUNING.varietyLevels[0]), and from Citrinitas its third
- * from the second (TUNING.varietyLevels[1]). They share the allowance.
+ * its first while it has any allowance, then as many more as the arc grants
+ * (`ArcRules.varieties`), each from its variety level: the second from
+ * TUNING.varietyLevels[0], the third from TUNING.varietyLevels[1]. They share
+ * the allowance.
  */
 export function availableVarieties(state: Judged, planet: Planet): readonly Variety[] {
   if (planetAllowance(state, planet) <= 0) return [];
-  const [first, second, third] = VARIETIES[planet] ?? [];
-  const arc = arcOf(state);
   const level = planetLevel(state.planetTime[planet] ?? 0);
-  const deeper = arc !== 'Nigredo' && level >= TUNING.varietyLevels[0]!;
-  const deepest = arc !== 'Nigredo' && arc !== 'Albedo' && level >= TUNING.varietyLevels[1]!;
-  return [first, ...(deeper ? [second] : []), ...(deepest ? [third] : [])].filter((v): v is Variety => v !== undefined);
+  return (VARIETIES[planet] ?? [])
+    .slice(0, arcRules(arcOf(state)).varieties)
+    .filter((_, i) => i === 0 || level >= TUNING.varietyLevels[i - 1]!);
 }
 
 /** The planets with any glyph allowance, base or earned by level. */

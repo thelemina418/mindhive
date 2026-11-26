@@ -9,18 +9,18 @@
  * straight line count as beside each other.
  */
 import { CATALOGUE, FOUR_ELEMENTS, type TintElement } from './catalogue';
-import { DIRECTIONS, hexOf, keyOf, neighbours, type CellKey, type Hex, type Hive } from './hive';
+import { along, DIRECTIONS, hexOf, keyOf, neighbours, type CellKey, type Hex, type Hive } from './hive';
 import { glyphAt } from './placement';
 import { gt, ZERO } from './num';
 import type { HiveRates } from './routing';
 
 /**
  * The cells a meeting at `c` reads: its six neighbours, then the cells two
- * steps away along each straight line when either end reflects (Levanah).
+ * steps away along each straight line when either end meets across (Levanah).
  */
 function besideForMeetings(hive: Hive, c: Hex): Hex[] {
-  const reflects = (x: Hex) => !!glyphAt(hive, x)?.reflects;
-  const far = DIRECTIONS.map((d) => ({ q: c.q + 2 * d.q, r: c.r + 2 * d.r })).filter((x) => reflects(c) || reflects(x));
+  const across = (x: Hex) => !!glyphAt(hive, x)?.meetsAcross;
+  const far = DIRECTIONS.map((d) => along(c, d, 2)).filter((x) => across(c) || across(x));
   return [...neighbours(c), ...far];
 }
 

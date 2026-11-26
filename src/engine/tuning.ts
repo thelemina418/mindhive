@@ -186,6 +186,8 @@ export const TUNING = {
    * swarm's 28–30 jelly buys four levels of each, and the first swarm is
    * worthwhile on seeds 1, 4, 5, 7 and 42 (docs/build-log.md, #64 and #75).
    */
+  /** The sign level that reveals a sign's three decans, in an arc that reveals them (spec 07, #24). */
+  decanRevealLevel: 10,
   /**
    * The decans (spec 07, #24): each decan's next level costs base ×
    * growth^level honey, and each level adds `bonus` to its ruler's factor on
