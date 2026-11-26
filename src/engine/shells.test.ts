@@ -19,16 +19,16 @@ const isCorner = (c: Hex) => ring(c) === 4 && neighbours(c).filter((n) => ring(n
 
 /**
  * A digest of 40 hives' cells and sanctum sites, a ring-4 corner's resistance
- * left out (the shells' multiples set it): pinned from the generator before
+ * and the Supernals cell's left out (the shells' and the Supernals'
+ * multiples set them, and #37 derives both): pinned from the generator before
  * the shells, so no earlier draw may move.
  */
 function digest(unsealed: Planet[], jelly: number, swarms: number, crossed = false): string {
   const h = createHash('sha256');
   for (const seed of SEEDS.slice(0, 40)) {
     const hive = generateHive(seed, swarms, unsealed, D(jelly), crossed);
-    const cells = Object.entries(hive.cells).map(([k, c]) =>
-      c.kind === 'sealed' ? { ...c, resistance: isCorner(hexOf(k)) ? null : c.resistance.toString() } : c,
-    );
+    const multiplied = (k: string) => isCorner(hexOf(k)) || k === hive.sanctums.Supernals;
+    const cells = Object.entries(hive.cells).map(([k, c]) => (c.kind === 'sealed' ? { ...c, resistance: multiplied(k) ? null : c.resistance.toString() } : c));
     h.update(JSON.stringify([cells, hive.sanctums, hive.maxRadius]));
   }
   return h.digest('hex').slice(0, 16);
@@ -87,7 +87,7 @@ describe('averse shells in the generator', () => {
       albedo: 'bacbd723125cb485',
       albedoSaturn: '6c31e85db325148c',
       citrinitas: 'dd26b6313fb3fcc5',
-      citrinitasAbyss: 'ed06df77f9bab73d',
+      citrinitasAbyss: '7548de93d480d971',
       crossed: '81124cbd94031527',
     });
   });
@@ -103,11 +103,11 @@ describe('averse shells’ resistance', () => {
     expect(thagirion.resistance.sub(D(ring4 * TUNING.resistance.Citrinitas.shells!.Sun * TUNING.conquest.swarmFactor ** swarms)).abs().lt(1e-6)).toBe(true);
   });
 
-  it('rises in the order of the spheres, from above ring 4’s ordinary qliphah', () => {
+  it('rises in the order of the spheres, from ring 4’s ordinary qliphah: no corner is easier than it was before the shells (#37)', () => {
     for (const seed of SEEDS.slice(0, 20)) {
       const hive = citrinitasHive(seed, 4);
       const resistances = SPHERES.map((p) => (hive.cells[hive.shells[p as keyof Hive['shells']]!] as Sealed).resistance);
-      resistances.forEach((r, i) => expect(r.gt(i === 0 ? D(ring4 * TUNING.conquest.swarmFactor ** 4) : resistances[i - 1]!)).toBe(true));
+      resistances.forEach((r, i) => expect(i === 0 ? r.gte(D(ring4 * TUNING.conquest.swarmFactor ** 4).sub(1e-6)) : r.gt(resistances[i - 1]!)).toBe(true));
     }
   });
 

@@ -135,17 +135,19 @@ export const TUNING = {
    * hive maps the Supernals sanctum (spec 07; its mark is drawn from the start
    * of Citrinitas, but it cannot be reached before). Derived with the
    * Supernals multiple: it puts the Abyss crossed at about 130–140h for the
-   * plain player (docs/build-log.md, #31).
+   * plain player (docs/build-log.md, #31; confirmed with the shells and
+   * points by #37: 1 250–1 350 give the same hours).
    */
   abyssJelly: 1300,
   /**
    * The share of the Supernals sanctum's resistance absorbed at which each of
    * its points lights (spec 07, #36): Binah, then Chokmah. Kether's is the
    * whole resistance, the crossing itself, so it has no number here.
-   * Provisional (⅓, ⅔): #37 derives them so the hold at the Abyss fits into
-   * flat stretches of 3h or less. Lighting grants nothing (ADR 0002).
+   * Derived (#37, docs/build-log.md): a tenth and three tenths. Spirit into
+   * the sanctum grows through the hold, so uneven, early thresholds split it
+   * most evenly. Lighting grants nothing (ADR 0002).
    */
-  supernalPoints: { Binah: 1 / 3, Chokmah: 2 / 3 },
+  supernalPoints: { Binah: 0.1, Chokmah: 0.3 },
   /**
    * Each arc's resistance table (ADR 0005): an ordinary qliphah's resistance
    * in each ring (rings[0] is ring 1), and each sanctum's as a multiple of
@@ -163,11 +165,13 @@ export const TUNING = {
     // Derived (#31, docs/build-log.md): Albedo's rings 1–3 and multiples, ring 4 at 100 000 and the shared swarmFactor,
     // confirmed by the scan; the Supernals at ×45 000 of ring 4, mapped once `abyssJelly` is paid, set so the hive
     // that may cross does so at about 130–140h. ♄'s ×80 (Albedo's table) confirmed: ♄ unsealed at 57.5–62.5h.
-    // The averse shells' multiples of ring 4 (#35) are provisional, rising in the order of the spheres; #37 derives them.
+    // #37 re-derived it with the averse shells (#35) and the Supernals' points (#36): the shells' multiples of ring 4
+    // rise in the order of the spheres from ring 4's own (no corner easier than before the shells), and the Supernals
+    // rise to ×60 000 of ring 4, so the hive that may cross holds the Abyss long enough with the shells in.
     Citrinitas: {
       rings: [1_000, 18_000, 40_000, 100_000],
-      sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Supernals: 45_000 },
-      shells: { Moon: 1.5, Mercury: 2, Venus: 2.5, Sun: 3, Mars: 4, Jupiter: 5 },
+      sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Supernals: 60_000 },
+      shells: { Moon: 1, Mercury: 1.02, Venus: 1.05, Sun: 1.1, Mars: 1.3, Jupiter: 1.6 },
     },
   } as Readonly<Record<BuiltArc, ResistanceTable>>,
   /**

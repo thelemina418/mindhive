@@ -48,9 +48,9 @@ describe('the Abyss on the map', () => {
     const { cell, state } = besideSupernals();
     const litAt = (s: GameState) => [...drawn(html(s), cell)[2]!.matchAll(/class="supernal lit" data-point="([A-Za-z]+)"/g)].map((m) => m[1]);
     expect(litAt(state)).toEqual([]);
-    expect(litAt(holdingSupernals(state, 0.34))).toEqual(['Binah']);
-    expect(litAt(holdingSupernals(state, 0.67))).toEqual(['Binah', 'Chokmah']);
-    expect(drawn(html(holdingSupernals(state, 0.67)), cell)[2]!.match(/class="supernal"/g)).toHaveLength(1);
+    expect(litAt(holdingSupernals(state, 0.2))).toEqual(['Binah']);
+    expect(litAt(holdingSupernals(state, 0.3))).toEqual(['Binah', 'Chokmah']);
+    expect(drawn(html(holdingSupernals(state, 0.3)), cell)[2]!.match(/class="supernal"/g)).toHaveLength(1);
   });
 
   it('draws the Abyss in the Albedo hive ♄ fell in, from that moment', () => {
@@ -67,7 +67,7 @@ describe('the Supernals sanctum in the Inspector', () => {
     const { cell, state } = besideSupernals();
     const at = state.hive.cells[keyOf(cell)]!;
     const resistance = at.kind === 'sealed' ? fmt(at.resistance) : '';
-    expect(inspect(cell, state, hiveRates(state))).toEqual([`Supernals · ${resistance} · Spirit only`, 'Conquering it crosses the Abyss', 'Absorbed 0% · Binah lights at 34%']);
+    expect(inspect(cell, state, hiveRates(state))).toEqual([`Supernals · ${resistance} · Spirit only`, 'Conquering it crosses the Abyss', 'Absorbed 0% · Binah lights at 10%']);
   });
 
   it('names the points lit and the share the next lights at (#36)', () => {
@@ -77,9 +77,9 @@ describe('the Supernals sanctum in the Inspector', () => {
       return inspect(cell, s, hiveRates(s))[2];
     };
     // A threshold reads rounded up, so once the floored share absorbed reaches it the point is lit.
-    expect(absorbedLine(0.2)).toBe('Absorbed 20% · Binah lights at 34%');
-    expect(absorbedLine(0.4)).toBe('Absorbed 40% · Binah lit · Chokmah lights at 67%');
-    expect(absorbedLine(0.8)).toBe('Absorbed 80% · Binah, Chokmah lit · Kether crosses at 100%');
+    expect(absorbedLine(0.05)).toBe('Absorbed 5% · Binah lights at 10%');
+    expect(absorbedLine(0.2)).toBe('Absorbed 20% · Binah lit · Chokmah lights at 30%');
+    expect(absorbedLine(0.4)).toBe('Absorbed 40% · Binah, Chokmah lit · Kether crosses at 100%');
   });
 
   it('offers Target once it borders the hive, and not before', () => {
