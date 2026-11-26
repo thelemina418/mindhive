@@ -3,7 +3,7 @@ import { apply, generateHive, goal, GOALS, hexOf, initialState, keyOf, neighbour
 import { SATURN_JELLY, swarmsPaying } from './saturn.test-helper';
 import { TUNING } from './catalogue';
 import { D } from './num';
-import { ABYSS_JELLY, besideSupernals } from './abyss.test-helper';
+import { ABYSS_JELLY, besideSupernals, holdingSupernals } from './abyss.test-helper';
 import { FOUR, laid, THREE } from './spirit.test-helper';
 
 const ALL: Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
@@ -85,7 +85,7 @@ describe('Citrinitas’s Goal line as the rings fall (#34)', () => {
 
   it('counts no ring that falls once the Abyss is reached, when the Goal line already names the Abyss', () => {
     const reached = besideSupernals(shellOpened(laid(FOUR, citrinitas(4)))).state;
-    expect(goal(reached)).toBe('Cross the Abyss');
+    expect(goal(reached)).toBe('Light Binah');
     expect(ringFallMovedGoal(ringsFallen(reached, 3), 3)).toBe(false);
   });
 });
@@ -152,12 +152,13 @@ describe('Citrinitas’s Goal line at the Abyss', () => {
   const spiritMade = (s: GameState): GameState => ringsFallen(shellOpened(laid(FOUR, s)), 3);
 
   it('names the Abyss after `Make Spirit`, ending with the crossing', () => {
-    expect(GOALS.Citrinitas.slice(8).map((g) => g.text)).toEqual(['Make Spirit', 'Reach the Abyss', 'Cross the Abyss', 'The Abyss is crossed']);
+    const after = GOALS.Citrinitas.slice(8).map((g) => g.text);
+    expect([after[0], after[1], ...after.slice(-2)]).toEqual(['Make Spirit', 'Reach the Abyss', 'Cross the Abyss', 'The Abyss is crossed']);
   });
 
   it('asks to reach the Abyss until the Supernals sanctum borders the hive', () => {
     expect(goal(spiritMade(citrinitas(4)))).toBe('Reach the Abyss');
-    expect(goal(spiritMade(besideSupernals(citrinitas(4)).state))).toBe('Cross the Abyss');
+    expect(goal(spiritMade(besideSupernals(citrinitas(4)).state))).not.toBe('Reach the Abyss');
   });
 
   it('reads `The Abyss is crossed` once it is, in every later hive', () => {
@@ -167,5 +168,29 @@ describe('Citrinitas’s Goal line at the Abyss', () => {
     const reach = GOALS.Citrinitas.find((g) => g.text === 'Reach the Abyss')!;
     expect(cross.done({ ...citrinitas(4), abyssCrossed: true })).toBe(true);
     expect(reach.done({ ...citrinitas(4), abyssCrossed: true })).toBe(true);
+  });
+});
+
+describe('Citrinitas’s Goal line through the Supernals’ points (#36)', () => {
+  /** The Abyss reached with Spirit made, the Supernals sanctum holding `share` of its resistance. */
+  const holding = (share: number): GameState => holdingSupernals(shellOpened(laid(FOUR, besideSupernals(citrinitas(4)).state)), share);
+
+  it('names Binah, then Chokmah, between reaching and crossing the Abyss', () => {
+    expect(GOALS.Citrinitas.slice(9).map((g) => g.text)).toEqual(['Reach the Abyss', 'Light Binah', 'Light Chokmah', 'Cross the Abyss', 'The Abyss is crossed']);
+  });
+
+  it('asks to light Binah until a third of the resistance is absorbed, then Chokmah until two thirds, then to cross', () => {
+    expect(goal(holding(0))).toBe('Light Binah');
+    expect(goal(holding(0.33))).toBe('Light Binah');
+    expect(goal(holding(0.34))).toBe('Light Chokmah');
+    expect(goal(holding(0.66))).toBe('Light Chokmah');
+    expect(goal(holding(0.67))).toBe('Cross the Abyss');
+    expect(goal(holding(0.99))).toBe('Cross the Abyss');
+  });
+
+  it('counts every point lit once the Abyss is crossed', () => {
+    for (const text of ['Light Binah', 'Light Chokmah']) {
+      expect(GOALS.Citrinitas.find((g) => g.text === text)!.done({ ...citrinitas(4), abyssCrossed: true })).toBe(true);
+    }
   });
 });

@@ -139,6 +139,14 @@ export const TUNING = {
    */
   abyssJelly: 1300,
   /**
+   * The share of the Supernals sanctum's resistance absorbed at which each of
+   * its points lights (spec 07, #36): Binah, then Chokmah. Kether's is the
+   * whole resistance, the crossing itself, so it has no number here.
+   * Provisional (⅓, ⅔): #37 derives them so the hold at the Abyss fits into
+   * flat stretches of 3h or less. Lighting grants nothing (ADR 0002).
+   */
+  supernalPoints: { Binah: 1 / 3, Chokmah: 2 / 3 },
+  /**
    * Each arc's resistance table (ADR 0005): an ordinary qliphah's resistance
    * in each ring (rings[0] is ring 1), and each sanctum's as a multiple of
    * its ring's. Set so the plain pace player reaches the progression map's

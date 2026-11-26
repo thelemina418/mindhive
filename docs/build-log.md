@@ -1839,6 +1839,21 @@ The earlier milestones are #75's, unchanged (no Albedo pin moved). The plain pla
 
 **Pace**: the plain player's 150h pins all hold (no meeting formed in Albedo). The searching player's runs, 150h, changed only at First Spirit, which now never comes before ♄ unsealed: seed 1 43.3h (hive 7) → 58.3h (hive 9, the tending ♄ is unsealed); seed 7 54.2h (15) → 134.2h (23); seed 42 43.3h (7) → 108.3h (12). Every other milestone on those seeds, the crossing included, is unchanged. Seeds 4 and 5 made no Spirit before ♄ and weren't rerun.
 
+### #36 The Supernals' points light in turn
+
+**Built** (spec 07, The Abyss; #33's grilling): the Supernals' three points light one by one as the sanctum absorbs Spirit. Binah at `TUNING.supernalPoints.Binah` of its resistance, Chokmah at `TUNING.supernalPoints.Chokmah`, Kether with the crossing alone. The rule is `supernals.ts` (`pointLit`, `pointsLit`, `nextPoint`, `supernalThreshold`), derived from `absorbed` and `abyssCrossed`, so the save is unchanged. Nothing is granted before the crossing (ADR 0002).
+- **Goal**: `Reach the Abyss` → `Light Binah` → `Light Chokmah` → `Cross the Abyss`.
+- **Map**: the three points stand as on the Tree (Kether above, Chokmah right, Binah left); a lit point is drawn `.supernal.lit`, gold at full opacity.
+- **Inspector**: `Absorbed 40% · Binah lit · Chokmah lights at 67%`. Thresholds read rounded up, so ⅓ shows as 34%: once the floored share absorbed reaches the figure shown, the point is lit.
+- **Pace**: `binah-lit` and `chokmah-lit`, once per run, recorded with their hive, between `abyss-reached` and `abyss-crossed`.
+
+**Pace** (plain, 150h, provisional ⅓ and ⅔): every crossing pin holds, since the points grant nothing. Binah and Chokmah light in the crossing hive on every seed (credited hours, reached → Binah → Chokmah → crossed): seed 1 130.8 → 132.5 → 133.3 → 134.2; seed 4 124.2 → 130.8 → 134.2 → 135.8; seed 5 117.5 → 123.3 → 125.8 → 129.2; seed 7 125.0 → 130.0 → 132.5 → 138.3; seed 42 125.0 → 128.3 → 129.2 → 130.0. Seed 7's 13.3h hold is now three stretches, 5.0h, 2.5h and 5.8h (First Spirit falls with Abyss reached there), and seed 4's First Spirit → Binah is 6.7h: even thresholds put most of the hold before Binah and after Chokmah. That is #37's to derive.
+
+**Improvised**
+- `TUNING.supernalPoints` holds Binah and Chokmah only: Kether's share is the whole resistance, the crossing, so a number for it could only disagree.
+- A player who swarms while holding absorbed Spirit loses the hive's points with it (points are per hive, as the absorbed qi is). The pace players never do (`holdsTheAbyss`).
+- Seams tested: `goal` (`goal.citrinitas.test.ts`), the HiveMap and Inspector (`abyss.test.tsx`), the stylesheet guard, and `runPace` with the registry (`registry.citrinitas.test.ts`).
+
 ### #34 Pace runner judges recurring milestones at 3h
 
 **Built**: milestones that recur in every hive, and Citrinitas judged at the pacing law's 3h.
@@ -1849,7 +1864,7 @@ The earlier milestones are #75's, unchanged (no Albedo pin moved). The plain pla
 - **Report**: the one-time milestones come first as before, then `Recurring milestones, per hive`, one line per hive.
 
 **A ring falling moves the Goal line on** (engine, `goal.ts`). Before this, a Citrinitas hive's Goal line stayed on `Swarm until 1300 royal jelly has been paid in all` for the whole hive, so a ring falling was not a moment the player saw. Citrinitas's list now names `Conquer ring 1` to `Conquer ring 4` after `Swarm`:
-- **Ring 4** is named only in a hive that does not map the Supernals. In the hive that does, the Abyss stands in its place: `Make Spirit`, `Reach the Abyss`, `Cross the Abyss`. Otherwise `Reach the Abyss` would never show, since ring 4 falling reaches it.
+- **Ring 4** is named only in a hive that does not map the Supernals. In the hive that does, the Abyss stands in its place: `Make Spirit`, `Reach the Abyss`, then #36's points and `Cross the Abyss`. Otherwise `Reach the Abyss` would never show, since ring 4 falling reaches it.
 - **Once the Abyss is reached**, no ring is named: the Goal line names the Abyss.
 - **The milestone** is `ringFallMovedGoal(state, n)`, and it holds when all of these are true:
   - the hive was founded in Citrinitas (the hive ♄ fell in asks to `Swarm`);
@@ -1863,19 +1878,21 @@ The earlier milestones are #75's, unchanged (no Albedo pin moved). The plain pla
   - `citrinitas-checks.test.ts`: 3h, and recurring milestones per hive.
   - `registry.citrinitas.test.ts` and `format.test.ts`.
 
-**150h plain reports** (`npm run pace -- --seed N`). Every one-time milestone and every flag outside Citrinitas is unchanged from #31.
+**150h plain reports** (`npm run pace -- --seed N`), with #36's Supernals points merged. Every one-time milestone, and every flag outside Citrinitas, is unchanged from #31 and #36.
 
-| Seed | Citrinitas flat stretches over 3h | Longest | Ring 3 → Ring 4 | Crossing hive: last milestone → crossing |
+| Seed | Citrinitas flat stretches over 3h | Longest | Ring 3 → Ring 4 | Crossing hive's stretches over 3h |
 |---|---|---|---|---|
-| 1 | 11 | 9.2h (Ring 3 121.7h → Abyss reached 130.8h) | 5.8–7.5h (3 of 4 hives) | Ring 3 → Abyss reached 9.2h; crossed 3.4h later |
-| 4 | 11 | 11.7h (First Spirit 124.2h → Abyss crossed 135.8h) | 5.8–9.2h (all 4) | 11.7h |
-| 5 | 9 | 10.8h (Ring 3 78.3h → Ring 4 89.2h; and First Spirit → crossed) | 6.7–10.8h (all 4) | 10.8h |
-| 7 | 12 | 13.3h (First Spirit 125.0h → Abyss crossed 138.3h) | 5.8–9.2h (all 4) | 13.3h |
-| 42 | 12 | 8.3h (Ring 3 → Ring 4, hives 11 and 12) | 7.5–8.3h (3 of 4; hive 10's runs to Zodiac outpaces production) | 5.0h |
+| 1 | 11 | 9.2h (Ring 3 121.7h → Abyss reached 130.8h) | 5.8–7.5h (3 of 4 hives) | Ring 3 → Abyss reached 9.2h |
+| 4 | 12 | 9.2h (Ring 3 → Ring 4, hives 11 and 12) | 5.8–9.2h (all 4) | First Spirit → Binah 6.7h; Binah → Chokmah 3.3h |
+| 5 | 10 | 10.8h (Ring 3 78.3h → Ring 4 89.2h) | 6.7–10.8h (all 4) | First Spirit → Binah 5.0h; Chokmah → crossed 3.3h |
+| 7 | 13 | 9.2h (Ring 3 98.3h → Ring 4 107.5h) | 5.8–9.2h (all 4) | First Spirit → Binah 5.0h; Chokmah → crossed 5.8h |
+| 42 | 12 | 8.3h (Ring 3 → Ring 4, hives 11 and 12) | 7.5–8.3h (3 of 4; hive 10's runs to Zodiac outpaces production) | First Spirit → Binah 3.3h |
 
-- **Still failing, as expected until #35–#37.** Each hive founded in Citrinitas now has four milestones. Ring 1 falls at its first tending, and ring 2 and ring 3 come 1.6–5h apart. What's flagged:
+Before #36 merged, the counts were 11, 11, 9, 12 and 12. The hold from First Spirit to the crossing was then one stretch of 5.0–13.3h.
+
+- **Still failing, as expected until #35 and #37.** Each hive founded in Citrinitas now has four milestones. Ring 1 falls at its first tending, and ring 2 and ring 3 come 1.6–5h apart. What's flagged:
   - **Ring 3 → Ring 4**: 5.8–10.8h in nearly every hive. #35's averse shells sit on ring 4's corners.
-  - **The hold in the crossing hive**: 5.0–13.3h from First Spirit (or seed 1's ring 3) to the crossing. #36's Supernals points fall here.
+  - **The crossing hive**: what's left is First Spirit → Binah, and Chokmah → crossed, 3.3–6.7h. Seed 1's Ring 3 → Abyss reached is 9.2h. #37 derives the point thresholds.
   - **Ring 1 → 2 and ring 2 → 3**: 3.3–5h at times. The ♄ hive (seed 7: ♄ unsealed → swarm, 6.7h; seed 42 3.3h) has none of the recurring milestones, since its Goal line asks to `Swarm`.
 - **More flagged stretches than #31's 6–7 at 2h**, though most are far shorter: #31's one whole-hive stretch (12.5–17.5h) per hive now splits into two or three.
 - **Ring 4 falls at the swarm**: the stall rule swarms once nothing is left to target, so ring 4's milestone comes at the hive's last tending.
