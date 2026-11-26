@@ -8,6 +8,7 @@ colors:
   element-water: "#4f8fd6"
   element-air: "#d8d27a"
   element-earth: "#7a9a52"
+  element-spirit: "#bee9f4"
 typography:
   body:
     fontFamily: "Georgia, 'Times New Roman', serif"
@@ -97,10 +98,11 @@ A two-tone engraving palette, plus a small reserved set of element hues that app
 - **Water** (`element-water`): a clear mid blue, qi tinted 🜄.
 - **Air** (`element-air`): a pale straw yellow, qi tinted 🜁.
 - **Earth** (`element-earth`): a mossy green, qi tinted 🜃.
-- **Fire 🜂 and Spirit 🜀**: owed. `docs/design/philosophy.md` gives each one colour, but no chunk has introduced them yet. They are unresolved until a spec needs them; when they land, they must stay distinguishable from the four existing qi hues under common colour-vision deficiencies.
+- **Spirit** (`element-spirit`): a pale, luminous ice blue, qi tinted 🜀 (spec 07). Used by `.qi.spirit` and nothing else; `src/ui/style.test.ts` guards that. Colour-vision check (Machado et al. 2009 simulation at full severity, CIEDE2000 against raw qi, Water, Air, Earth, Gold and Plate Black): the nearest pair is ΔE00 23.1 (Water, tritanopia); under protanopia and deuteranopia the nearest is raw qi at 24.2 and 27.1. Spirit was first `#b48be8`, a violet, which failed: under protanopia it sat ΔE00 3.5 from Water, under deuteranopia 7.9.
+- **Fire 🜂**: owed. `docs/design/philosophy.md` gives it one colour, but no chunk has given it a hue yet. When it lands, it must stay distinguishable from the existing qi hues, Spirit included, under common colour-vision deficiencies, by the same check.
 
 ### Named Rules
-**The Reagent Rule.** Hue means element and nothing else. An element hue may appear only on qi in motion (and, when it is written as a tint, beside its element glyph). No button, border, state, warning or chart takes a hue. The one exception (spec 04, #34): an element-locked qliphah's element symbol, drawn inside its broken stroke, takes that element's hue, since the lock names the element it accepts. The hue stays on the symbol; the qliphah's stroke, its resistance bar and everything else about it stay gold.
+**The Reagent Rule.** Hue means element and nothing else. An element hue may appear only on qi in motion (and, when it is written as a tint, beside its element glyph). No button, border, state, warning or chart takes a hue. The one exception (spec 04, #34): an element-locked qliphah's element symbol, drawn inside its broken stroke, takes that element's hue, since the lock names the element it accepts. The hue stays on the symbol; the qliphah's stroke, its resistance bar and everything else about it stay gold. The exception covers the four element locks only: the Supernals' Spirit lock (spec 07) draws no symbol. Their three-circle mark already tells them apart, and the Inspector names the lock (`Spirit only`), so a 🜀 in Spirit's hue would add nothing and would put Spirit's hue on something other than Spirit qi.
 
 **The One Gold Rule.** There is one gold. Emphasis, dimness and state come from stroke width and opacity (from 0.08 for unmapped cells to full strength), never from a lighter or darker gold token.
 
