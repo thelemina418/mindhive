@@ -11,6 +11,7 @@ import {
   PATHS,
   keyOf,
   PLANET_SYMBOL,
+  shellAt,
   type ActivePath,
   type CellState,
   type Content,
@@ -177,6 +178,7 @@ function Cell({ hive, targetShare, cell, picked, inspected, available, onClick, 
           {PLANET_SYMBOL[state.sanctum]}
         </text>
       )}
+      {drawn === 'sealed' && state.kind === 'sealed' && <Averse hive={hive} k={k} x={x} y={y} locked={state.lock !== null} />}
       {/* The Supernals' Spirit lock is their mark: Spirit's hue stays on Spirit qi alone. */}
       {drawn === 'sealed' && state.kind === 'sealed' && state.lock && state.lock !== 'Spirit' && (
         <text class={`lock ${state.lock.toLowerCase()}`} x={x} y={y + SIZE * 0.1} text-anchor="middle" dominant-baseline="central">
@@ -187,6 +189,22 @@ function Cell({ hive, targetShare, cell, picked, inspected, available, onClick, 
       {closes && <ClosedSides cell={cell} side={closes} />}
       {targeted && <Bar x={x} y={y} share={targetShare} />}
     </g>
+  );
+}
+
+/**
+ * An averse shell's mark (#35): its planet's glyph turned upside down and dim,
+ * where a sanctum's stands upright. Gold only. On a locked shell it is smaller
+ * and raised clear of the lock's element symbol, which keeps the centre.
+ */
+function Averse({ hive, k, x, y, locked }: { hive: Hive; k: string; x: number; y: number; locked: boolean }) {
+  const planet = shellAt(hive, k);
+  if (!planet) return null;
+  const gy = locked ? y - SIZE * 0.35 : y;
+  return (
+    <text class={`averse${locked ? ' locked' : ''}`} x={x} y={gy} transform={`rotate(180 ${x} ${gy.toFixed(2)})`} text-anchor="middle" dominant-baseline="central">
+      {PLANET_SYMBOL[planet]}
+    </text>
   );
 }
 

@@ -120,6 +120,7 @@ A two-tone engraving palette, plus a small reserved set of element hues that app
 - **Body** (400, 1rem): plain instructions and buttons (`Begin flow`, `Reload`).
 - **Map glyph** (planet symbols, 8 units in the hive's SVG space, where a hex is 10 units centre-to-corner): the dominant mark in a cell.
 - **Sanctum glyph** (7 units, dimmed): the planet a sealed cell holds, shown faintly as a lure.
+- **Averse glyph** (7 units, dimmed, turned 180°; 5 units and raised 3.5 units on a locked shell, so the lock's 4-unit symbol keeps the centre): the planet whose averse shell a ring-4 corner holds (spec 07, #35). Gold only, as dim as a sanctum glyph, so it adds no hue and passes the colour-vision check by having none; it differs from a sanctum glyph by orientation, never by colour. Legibility check: ☉ turned over looks like ☉ upright and ☽ like ☾, but no planet's sanctum is sealed in a hive that lays shells (every planet is unsealed by then), so neither can be taken for a sanctum, and the Inspector names the shell (`Thagirion · averse of ☉`).
 - **Path letter** (3.6 units, 70% opacity): the Hebrew letter at the midpoint of an active path.
 - **Variety name** (2.6 units, letter-spacing 0.1 unit): the small caption under a placed planet glyph.
 - **Save text** (monospace, inherits size): the export/import blob only.

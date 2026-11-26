@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import { render } from 'preact-render-to-string';
+import { signal } from '@preact/signals';
+import { App } from './App';
+import { inspect } from './Inspector';
+import { entryFor } from './Grimoire';
+import { hexOf, hiveRates, keyOf, PLANET_SYMBOL, type CellState, type GameState, type Hex } from '../engine/engine';
+import { ELEMENT_SYMBOL } from './format';
+import { fmt } from '../engine/num';
+import { citrinitasState } from '../engine/abyss.test-helper';
+import { besideSaturn } from '../engine/saturn.test-helper';
+
+const html = (s: GameState, inspected: Hex | null = null) =>
+  render(<App state={signal(s)} dispatch={() => {}} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(inspected)} begin={signal(null)} />);
+
+/** The inner markup of `cell` as the map draws it. */
+const drawn = (h: string, cell: Hex) => h.match(new RegExp(`<g[^>]*data-cell="${keyOf(cell)}"[^>]*>(.*?)</g>`))![1]!;
+
+type Sealed = Extract<CellState, { kind: 'sealed' }>;
+
+describe('the averse shells on the map', () => {
+  it('draws each shell’s planet glyph inverted and dim, apart from a sanctum’s', () => {
+    const s = citrinitasState();
+    const h = html(s);
+    for (const [planet, k] of Object.entries(s.hive.shells)) {
+      const inner = drawn(h, hexOf(k!));
+      expect(inner).toMatch(new RegExp(`<text class="averse"[^>]*transform="rotate\\(180[^"]*"[^>]*>${PLANET_SYMBOL[planet as keyof typeof PLANET_SYMBOL]}</text>`));
+      expect(inner).not.toContain('class="sanctum"');
+    }
+  });
+
+  it('keeps a locked shell’s lock symbol, the glyph moved clear of it', () => {
+    const s = citrinitasState();
+    const locked = Object.values(s.hive.shells).map((k) => k!).find((k) => (s.hive.cells[k] as Sealed).lock !== null);
+    const k = locked ?? s.hive.shells.Moon!;
+    const cells = { ...s.hive.cells, [k]: { ...(s.hive.cells[k] as Sealed), lock: 'Water' as const } };
+    const inner = drawn(html({ ...s, hive: { ...s.hive, cells } }), hexOf(k));
+    expect(inner).toContain(`class="lock water"`);
+    expect(inner).toContain(ELEMENT_SYMBOL.Water);
+    expect(inner).toContain('class="averse locked"');
+  });
+
+  it('draws no averse glyph once the shell has fallen', () => {
+    const s = citrinitasState();
+    const k = s.hive.shells.Sun!;
+    const h = html({ ...s, hive: { ...s.hive, cells: { ...s.hive.cells, [k]: { kind: 'open' } }, conquered: [k] } });
+    expect(drawn(h, hexOf(k))).not.toContain('averse');
+  });
+});
+
+describe('the averse shells in the Inspector', () => {
+  it('reads the shell’s name and planet, then as any qliphah', () => {
+    const s = citrinitasState();
+    const cell = hexOf(s.hive.shells.Sun!);
+    const at = s.hive.cells[keyOf(cell)] as Sealed;
+    const lines = inspect(cell, s, hiveRates(s));
+    expect(lines.slice(0, 3)).toEqual(['Thagirion · averse of ☉', 'Conquering it adds the cell to the hive', `Resistance ${fmt(at.resistance)} · 0%`]);
+    if (at.lock) expect(lines[3]).toBe(`Accepts ${ELEMENT_SYMBOL[at.lock]} only`);
+  });
+
+  it('dims the name line, as the glyph is on the map', () => {
+    const s = citrinitasState();
+    expect(html(s, hexOf(s.hive.shells.Moon!))).toMatch(/<p class="dim">Gamaliel · averse of ☽<\/p>/);
+  });
+
+  it('names ♄’s sanctum by its averse, Satariel', () => {
+    const { cell, state } = besideSaturn();
+    expect(inspect(cell, state, hiveRates(state))[0]).toBe('♄ Sanctum · Saturn · Satariel');
+  });
+});
+
+describe('the Averse shells Grimoire entry', () => {
+  it('is titled Averse shells and names all six and Satariel', () => {
+    const { title, body } = entryFor('Averse shells');
+    expect(title).toBe('Averse shells');
+    for (const name of ['Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', 'Gamchicoth', 'Satariel']) expect(body).toContain(name);
+  });
+});

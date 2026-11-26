@@ -149,6 +149,18 @@ summary {
   opacity: 0.6;
 }
 
+/* An averse shell: its planet's glyph inverted (rotated in the markup) and dim, as a sanctum's is upright and dim. */
+.cell.qliphah .averse {
+  fill: var(--gold);
+  font-size: 7px;
+  opacity: 0.6;
+}
+
+/* On a locked shell, smaller and raised, so the lock's symbol keeps the centre. */
+.cell.qliphah .averse.locked {
+  font-size: 5px;
+}
+
 /* An element-locked qliphah: its element's symbol in the broken stroke, in that element's hue. */
 .cell.qliphah .lock {
   font-size: 4px;
