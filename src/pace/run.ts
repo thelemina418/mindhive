@@ -1,5 +1,6 @@
 import { advanceTo, apply, FIRST_SEED, initialState, type GameState } from '../engine/engine';
 import { findGaps, type Gap } from './gaps';
+import { citrinitasFrom } from './checks';
 import { swarmHours, tendingRecord, type TendingRecord } from './tendings';
 
 /** One flow session of the scripted player: 50 minutes, fully visible (all trusted). */
@@ -70,7 +71,8 @@ export interface PaceReport {
 /**
  * Plays the scripted reasonable player through the engine's `apply` and
  * `advanceTo` until `hours` credited hours. The player keeps two habits, one
- * attuned to ☉ and one to ☽, and works them in turn, ☉ first. Each cycle is a
+ * attuned to ☉ and one to ☽, and works every habit in turn, ☉ first, with
+ * any a tending move adds (♄'s, #30) after them. Each cycle is a
  * 50-minute flow session run to its planned end (honesty, if owed, answered
  * Working), the breather it banked run to the end the engine set, then the
  * player's tending moves; they also run once before the first session,
@@ -81,7 +83,6 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED }: PaceOp
   let state = advanceTo(initialState(seed), at);
   state = apply(state, { type: 'createHabit', name: 'Writing', planet: 'Sun', at });
   state = apply(state, { type: 'createHabit', name: 'Reading', planet: 'Moon', at });
-  const habits = state.habits.map((h) => h.id);
   let cycles = 0;
   const reached: ReachedMilestone[] = [];
   const pending = new Set(milestones);
@@ -113,7 +114,8 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED }: PaceOp
   while (state.credited < hours * 3600) {
     const before = state.credited;
 
-    const habit = habits[cycles % habits.length]!;
+    // Every habit in turn, including any a tending move attuned (♄'s, #30).
+    const habit = state.habits[cycles % state.habits.length]!.id;
     state = apply(state, { type: 'beginFlow', habit, minutes: FLOW_SECONDS / 60, at });
     at += FLOW_SECONDS * 1000;
     state = advanceTo(state, at);
@@ -140,7 +142,7 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED }: PaceOp
   return {
     reached,
     unreached: [...pending].map(({ id, label, target }) => ({ id, label, target })),
-    gaps: findGaps(reached, endHours, swarmHours(tendings)),
+    gaps: findGaps(reached, endHours, swarmHours(tendings), citrinitasFrom(reached)),
     tendings,
     cycles,
     endHours,

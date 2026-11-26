@@ -31,6 +31,8 @@ import {
   unplaced,
   type Piece,
 } from './moves';
+import { buildMeeting } from './meeting';
+import { attuneSaturn, buyDecansCheapest, placeKronos } from './citrinitas';
 
 /**
  * The cells strictly between `from` and the Heart on the shortest chain that
@@ -108,6 +110,20 @@ function bestLayoutFor(state: GameState, cell: Hex, at: number): GameState | nul
 }
 
 /**
+ * Past the Abyss, which spec 08 judges, the searching player stops searching
+ * (#30, so a 150h run stays tractable): it targets the first qliphah, nearest
+ * ring first, then `cellsWithin` order, that something diverts into as laid
+ * out; with none, nothing changes.
+ */
+function nearestAsLaidOut(state: GameState, at: number): GameState {
+  for (const cell of cellsWithin(HIVE_RADIUS).filter((c) => canTarget(state, c)).sort((a, b) => ring(a) - ring(b))) {
+    const trial = apply(state, { type: 'target', cell, at });
+    if (gt(divertedInto(trial, cell), 0)) return trial;
+  }
+  return state;
+}
+
+/**
  * Targets through `apply`, following the Goal. Whenever some layout diverts
  * into the sanctum the Goal names, that sanctum is the target, replacing any
  * other (`targetGoalSanctumFirst`), with the layout (as laid out, or after
@@ -118,7 +134,9 @@ function bestLayoutFor(state: GameState, cell: Hex, at: number): GameState | nul
  * layout diverts into it targets the one it would conquer soonest
  * (resistance left ÷ that diversion), keeping that layout. On a tie the least
  * resistance left comes first, then `cellsWithin` order. With nothing
- * diverting, nothing changes.
+ * diverting, nothing changes. Rings are searched nearest first, stopping at
+ * the first some layout diverts into; once the Abyss is crossed it no longer
+ * searches (`nearestAsLaidOut`).
  *
  * Soonest on the way: on ring 2 an ordinary qliphah beside the strong Sol
  * chain falls far sooner than one beside a weak glyph, and conquering it
@@ -130,26 +148,40 @@ function targetGoalFirstSoonestOnTheWay(state: GameState, at: number): GameState
   const goal = targetGoalSanctumFirst(state, (s, cell) => bestLayoutFor(s, cell, at));
   if (goal) return goal;
   if (state.hive.target) return state;
+  if (state.abyssCrossed) return nearestAsLaidOut(state, at);
   const left = (c: Hex): Num => resistanceLeft(state, c);
   // Array.sort is stable, so cells equal on every key keep cellsWithin order.
-  const options = cellsWithin(HIVE_RADIUS)
+  const wanted = cellsWithin(HIVE_RADIUS)
     .filter((c) => canTarget(state, c))
-    .sort((a, b) => ring(a) - ring(b) || left(a).cmp(left(b)))
-    .map((cell) => ({ cell, layout: bestLayoutFor(state, cell, at) }))
-    .filter((o): o is { cell: Hex; layout: GameState } => o.layout !== null);
-  if (options.length === 0) return state;
-  const soonest = (o: { cell: Hex; layout: GameState }) => left(o.cell).div(divertedInto(o.layout, o.cell));
-  // Strictly sooner replaces, so ties keep the sorted order.
-  return options
-    .filter((o) => ring(o.cell) === ring(options[0]!.cell))
-    .reduce((a, b) => (soonest(b).lt(soonest(a)) ? b : a)).layout;
+    .sort((a, b) => ring(a) - ring(b) || left(a).cmp(left(b)));
+  // Ring by ring, nearest first, so the search stops at the nearest ring some layout diverts into (#30: radius-4 hives).
+  for (const r of [...new Set(wanted.map(ring))]) {
+    const options = wanted
+      .filter((c) => ring(c) === r)
+      .map((cell) => ({ cell, layout: bestLayoutFor(state, cell, at) }))
+      .filter((o): o is { cell: Hex; layout: GameState } => o.layout !== null);
+    if (options.length === 0) continue;
+    const soonest = (o: { cell: Hex; layout: GameState }) => left(o.cell).div(divertedInto(o.layout, o.cell));
+    // Strictly sooner replaces, so ties keep the sorted order.
+    return options.reduce((a, b) => (soonest(b).lt(soonest(a)) ? b : a)).layout;
+  }
+  return state;
 }
 
-/** The searching player’s tending, in order: swarm on a stall, buy Queen levels, buy signs, place the allowance, then target. */
+/**
+ * The searching player’s tending, in order: swarm on a stall, buy Queen
+ * levels, buy signs, then decans, attune a habit to ♄, place the allowance,
+ * place Kronos, build a meeting beside the Abyss (the plain player's
+ * Citrinitas rules, #30), then target.
+ */
 export const SEARCHING: Player = [
   { id: 'swarm-on-stall', tend: swarmOnStall },
   { id: 'buy-queen-cheapest', tend: buyQueenCheapest },
   { id: 'buy-cheapest-affordable', tend: buyCheapestAffordable },
+  { id: 'buy-decans-cheapest', tend: buyDecansCheapest },
+  { id: 'attune-saturn', tend: attuneSaturn },
   { id: 'place-all-allowance', tend: placeAllAllowance },
+  { id: 'place-kronos', tend: placeKronos },
+  { id: 'build-meeting', tend: buildMeeting(placeAllAllowance) },
   { id: 'target-goal-sanctum-first', tend: targetGoalFirstSoonestOnTheWay },
 ];

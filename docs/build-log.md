@@ -1734,3 +1734,30 @@ On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end 
 **Notes for the next ticket**
 - #30: the plain player's meeting rule is a straight spoke Shemesh (ring 4) → Luna → Kronos → Kokab (ring 1) → Heart (see mechanics-citrinitas.md). Needs ☉ ☿ at level 7 and ♄ unsealed.
 
+
+### #30 Pace runner plays Citrinitas
+
+**Built**: both pace players play Citrinitas. New tending moves (`src/pace/citrinitas.ts`, `src/pace/meeting.ts`), each acting only through `apply`: `buy-decans-cheapest` (after the signs, one level at a time of the cheapest revealed decan, DECANS order on a tie), `attune-saturn` (a habit `Study` attuned to ♄ once it is unsealed; the runner now works every habit in turn), `place-kronos` and `build-meeting`. Sign buying in Citrinitas is the engine's auto-buy (#23), unchanged. Milestone `First Spirit` (recorded, not tuned, with its hive) after `♄ unsealed`. Runs default to 150h. Citrinitas's flat-stretch check (`CHECKS.citrinitasGap`): any stretch over 2h from ♄ unsealed to the Abyss crossed, per hive; `findGaps`' 3h check stops at ♄ unsealed and the stretch after the crossing is not judged (spec 08). `swarmInterval`'s 4–8h now holds only hives founded before ♄ unsealed. Tests: `src/pace/citrinitas.test.ts` (fixture `citrinitas.test-helper.ts`), `citrinitas-checks.test.ts`, `registry.citrinitas.test.ts` (150h pins), `searching.citrinitas.test.ts` (the guard).
+
+**Improvised**:
+- **The meeting rule.** Routes run inward, so the cells beside a ring-4 cell with qi through them carry three tints at most. The rule uses the third varieties: Shemesh (Fire, a source) on a ring-4 cell S beside M; Aphrodite (Earth) on M, a ring-4 cell beside the Supernals, pulling Shemesh's qi through M; Hermes (Air) on the ring-3 cell x inward of M; Levanah (Water) on y, the ring-2 cell straight on from M through x, which M counts as beside it because she reflects. M meets, and its Spirit diverts into the Supernals. Each piece goes on its cell through `apply`: the cell is cleared, and when the planet's allowance is all placed, the planet's least-used glyph off the plan comes off first. The player's own placement then lays out whatever came off. Plans are tried in a fixed order (each M around the Supernals, each S and x around M), and the first that meets is kept, as the Sol swap rule keeps the first that diverts. It needs ☉ and ☽ at level 7 (both habits get there by about 34h) and ☿ and ♀ unsealed, but no ♄. #28's Kokab spoke wasn't used: it makes Spirit at ring 2, and its Kokab needs ☿ at level 7, which no habit earns. The rule runs whenever a sealed Supernals cell has two open ring-4 cells beside it and no meeting stands there yet, so the milestone order is Abyss reached, then First Spirit at the same tending.
+- **Kronos.** Each Kronos stays on its cell while the cell is uncrystallised and on a wanted route that no earlier Kronos holds. A wanted route has qi, isn't through a crystal yet, and comes busiest first by its source's honey. Otherwise the Kronos is swapped with a non-source glyph or Conduit on the busiest cell of the first free wanted route. A swap is refused when it strands a source, turns the route away from the Kronos (its closed sides can), or unmakes Spirit. One crystal per route, because a walk takes a crystal's factor once.
+- **The ♄ habit** is a new habit, not a re-attuned one, so ☉ and ☽ keep earning. Nothing before ♄ is unsealed changes, so every Albedo pin holds.
+- **The searching player** shares the four rules. To stay tractable at 150h it searches rings nearest first and stops at the first ring some layout diverts into, which gives the same choice as before with fewer searches. Past the Abyss it no longer searches: it targets the nearest qliphah that diverts as laid out, a stretch spec 08 will judge.
+
+**The provisional numbers over 150h** (credited hours, hive in brackets):
+
+| Seed | Plain ♄ unsealed | Plain First Spirit | Plain Abyss reached | Plain Abyss crossed | Searching Abyss crossed |
+|---|---|---|---|---|---|
+| 1 | 62.5 (8) | 67.5 (9) | 67.5 | 68.3 (9) | 68.3 (10) |
+| 4 | 60.0 (8) | 74.2 (9) | 74.2 | 75.0 (9) | 69.2 (8) |
+| 5 | 57.5 (8) | 70.0 (9) | 70.0 | 71.7 (9) | 79.2 (10) |
+| 7 | 57.5 (8) | 75.8 (9) | 75.8 | 76.7 (9) | 80.8 (19) |
+| 42 | 57.5 (9) | 67.5 (10) | 67.5 | 68.3 (10) | 75.0 (10) |
+
+- **The plain player makes Spirit and crosses the Abyss on every seed**, by a plausible rule and without loosening the lock. No unlock is needed.
+- **Too fast.** The crossing comes 1–2h after First Spirit, at 68–77h, against a 130–140h target. A meeting's Spirit is a whole route's qi, so ×1000 of ring 4 falls within a session or two. #31 derives the Supernals multiple (and ring 4) from these runs.
+- **Flat stretches in Citrinitas**: the long one runs from the first Citrinitas hive's founding to Abyss reached, 5–11.7h, while the player conquers out to ring 4. The searching player also flags Abyss reached → First Spirit on seed 5 (7.5h) and → Abyss crossed on seed 7 (6.7h).
+- **The searching player made Spirit by accident in Albedo** on seeds 1 and 42 (43.3h), with a layout that happened to meet. First Spirit records it, so the milestone can fall before ♄ unsealed for that player.
+- **Guard**: the searching player never crosses more than one hive before the plain player (seed 4: hive 8 against 9; all the others the same hive or later). The test checks seed 4 only, running searching to the plain player's crossing hour, because a searching 150h run takes minutes per seed. The CLI runs all five.
+- **Albedo** is unchanged: First swarm, ♂, ♃ and the ♄ sanctum hours match #75's pins.

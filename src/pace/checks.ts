@@ -8,6 +8,7 @@
 import { hoursText } from './format';
 import type { PaceReport } from './run';
 import { swarmHours, type TendingRecord } from './tendings';
+import { stretches, type Point } from './gaps';
 
 /**
  * The credited hours the allowance check judges: the first hive. The first
@@ -54,12 +55,18 @@ export function earlyMercuryFlags(reached: readonly { id: string; hours: number 
 /** The gap the map sets between swarms, after the first (06-albedo.md, Pace targets). */
 export const SWARM_INTERVAL_HOURS = { min: 4, max: 8 } as const;
 
-/** Each gap between consecutive swarms outside `SWARM_INTERVAL_HOURS`; the first swarm's hour is the First swarm milestone's. */
-export function swarmIntervalFlags(tendings: readonly TendingRecord[]): string[] {
+/**
+ * Each gap between consecutive swarms outside `SWARM_INTERVAL_HOURS`; the
+ * first swarm's hour is the First swarm milestone's. Only Albedo hives are
+ * held to it (spec 07: swarms may lengthen in Citrinitas): a hive founded
+ * from `citrinitas` on, the hour ♄ was unsealed, is not judged.
+ */
+export function swarmIntervalFlags(tendings: readonly TendingRecord[], citrinitas = Infinity): string[] {
   const { min, max } = SWARM_INTERVAL_HOURS;
   return swarmHours(tendings).flatMap((hours, i, all) => {
-    const gap = hours - (all[i - 1] ?? hours);
-    if (i === 0 || (gap >= min && gap <= max)) return [];
+    const founded = all[i - 1] ?? hours;
+    const gap = hours - founded;
+    if (i === 0 || founded >= citrinitas || (gap >= min && gap <= max)) return [];
     return [`swarm ${i + 1} at ${hoursText(hours)}, ${hoursText(gap)} after swarm ${i}, outside ${min}–${max}h`];
   });
 }
@@ -83,6 +90,34 @@ export function worthwhileSwarmFlags(tendings: readonly TendingRecord[]): string
   return [`second hive reached the first hive’s peak ${shown} ${hoursText(took)} after the first swarm, more than half the first hive’s ${hoursText(first)}`];
 }
 
+/** The longest stretch a Citrinitas hive may go without a new milestone (spec 07, Pace targets). */
+export const CITRINITAS_GAP_HOURS = 2;
+
+/** The credited hour a milestone was first reached, Infinity when never. */
+const hourOf = (reached: readonly { id: string; hours: number }[], id: string): number => reached.find((m) => m.id === id)?.hours ?? Infinity;
+
+/** The hour Citrinitas begins: ♄ unsealed. */
+export const citrinitasFrom = (reached: readonly { id: string; hours: number }[]): number => hourOf(reached, 'unseal-saturn');
+
+/**
+ * Each stretch of more than `CITRINITAS_GAP_HOURS` with no new milestone, per
+ * hive (`stretches`), from ♄ unsealed to the Abyss crossed. A stretch from
+ * the crossing on is spec 08's, and not judged. The run's end is its last
+ * tending, which the runner makes once the hours are played.
+ */
+export function citrinitasGapFlags(reached: readonly (Point & { id: string })[], tendings: readonly TendingRecord[]): string[] {
+  const from = citrinitasFrom(reached);
+  const end = tendings[tendings.length - 1]?.hours;
+  if (from === Infinity || end === undefined) return [];
+  const crossed = hourOf(reached, 'abyss-crossed');
+  return stretches(reached, end, swarmHours(tendings))
+    .filter((g) => g.from.hours >= from && g.from.hours < crossed && g.to.hours - g.from.hours > CITRINITAS_GAP_HOURS)
+    .map(
+      (g) =>
+        `${hoursText(g.to.hours - g.from.hours)} with no new milestone in Citrinitas (${g.from.label} ${hoursText(g.from.hours)} → ${g.to.label} ${hoursText(g.to.hours)})`,
+    );
+}
+
 /** One of the report's checks, over a whole run. */
 export type PaceCheck = (report: Pick<PaceReport, 'reached' | 'tendings'>) => string[];
 
@@ -91,7 +126,8 @@ export const CHECKS = {
   allowance: (r) => allowanceFlags(r.tendings),
   buying: (r) => buyingFlags(r.tendings),
   earlyMercury: (r) => earlyMercuryFlags(r.reached),
-  swarmInterval: (r) => swarmIntervalFlags(r.tendings),
+  swarmInterval: (r) => swarmIntervalFlags(r.tendings, citrinitasFrom(r.reached)),
+  citrinitasGap: (r) => citrinitasGapFlags(r.reached, r.tendings),
   worthwhileSwarm: (r) => worthwhileSwarmFlags(r.tendings),
 } as const satisfies Record<string, PaceCheck>;
 

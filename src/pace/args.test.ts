@@ -3,9 +3,9 @@ import { DEFAULT_HOURS, parseHours, parsePlayer, parseSeed } from './args';
 import { FIRST_SEED } from '../engine/engine';
 
 describe('parseHours', () => {
-  it('defaults to the end of Albedo when no span is given', () => {
-    expect(parseHours([])).toBe(60);
-    expect(DEFAULT_HOURS).toBe(60);
+  it('defaults to 150h, past the Abyss crossed, when no span is given', () => {
+    expect(parseHours([])).toBe(150);
+    expect(DEFAULT_HOURS).toBe(150);
   });
 
   it('reads --hours N and --hours=N', () => {

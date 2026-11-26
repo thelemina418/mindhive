@@ -1,7 +1,7 @@
 import { FIRST_SEED } from '../engine/engine';
 
-/** Default span of credited hours: the end of Albedo in progression-map.md (#60, Pace runner). */
-export const DEFAULT_HOURS = 60;
+/** Default span of credited hours: past the Abyss crossed at 130–140h, so the hours around it show (spec 07, Pace runner). */
+export const DEFAULT_HOURS = 150;
 
 /** The raw value of `--name N` or `--name=N`, or undefined when absent. */
 function flag(argv: readonly string[], name: string): string | undefined {

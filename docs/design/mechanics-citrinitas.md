@@ -191,5 +191,7 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 
 ## Pace runner
 
-- `Abyss reached` (recorded, not tuned) and `Abyss crossed` (target 130–140h, recorded with its hive) milestones (#22). The plain player doesn't yet build Spirit, so neither is reached until #30.
+- `Abyss reached` (recorded, not tuned) and `Abyss crossed` (target 130–140h, recorded with its hive) milestones (#22), and `First Spirit` (recorded, not tuned, with its hive, #30).
+- #30: both players attune a habit to ♄ once it is unsealed, buy decans cheapest first after the signs (which the engine's auto-buy buys), place each Kronos on the busiest route that has no crystal yet and move it once its cell has crystallised, and build a meeting beside the Supernals sanctum: Shemesh on a ring-4 cell, pulled by Aphrodite on the ring-4 cell beside the Supernals, then Hermes inward of her and Levanah two straight steps in. She meets with Earth, Fire, Air and Water (Levanah's reflection) around her, and her Spirit diverts into the Supernals. The full rule and the 150h hours are in `docs/build-log.md` (#30).
+- #30: runs default to 150h. From ♄ unsealed to the Abyss crossed, flat stretches are judged against 2h (`CHECKS.citrinitasGap`) instead of 3h. The stretch after the crossing is spec 08's, and only hives founded before ♄ unsealed are held to the 4–8h swarm interval.
 - A `♄ unsealed` milestone, target ~60h, recorded with the hive it fell in. With ×80 the plain player unseals ♄ at 57.5–62.5h on seeds 1, 4, 5, 7 and 42 (`docs/build-log.md`, #18).
