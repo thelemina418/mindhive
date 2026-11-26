@@ -1859,3 +1859,17 @@ The earlier milestones are #75's, unchanged (no Albedo pin moved). The plain pla
 - #34: the recurring milestone reads `fallenShells(state.hive)` (planets, in sphere order); it is empty in hives with no shells.
 - #37: the multiples are `TUNING.resistance.Citrinitas.shells`; automated targeting takes the least resistance, so the shells fall after the ordinary ring-4 cells beside them.
 
+### #36 The Supernals' points light in turn
+
+**Built** (spec 07, The Abyss; #33's grilling): the Supernals' three points light one by one as the sanctum absorbs Spirit. Binah at `TUNING.supernalPoints.Binah` of its resistance, Chokmah at `TUNING.supernalPoints.Chokmah`, Kether with the crossing alone. The rule is `supernals.ts` (`pointLit`, `pointsLit`, `nextPoint`, `supernalThreshold`), derived from `absorbed` and `abyssCrossed`, so the save is unchanged. Nothing is granted before the crossing (ADR 0002).
+- **Goal**: `Reach the Abyss` → `Light Binah` → `Light Chokmah` → `Cross the Abyss`.
+- **Map**: the three points stand as on the Tree (Kether above, Chokmah right, Binah left); a lit point is drawn `.supernal.lit`, gold at full opacity.
+- **Inspector**: `Absorbed 40% · Binah lit · Chokmah lights at 67%`. Thresholds read rounded up, so ⅓ shows as 34%: once the floored share absorbed reaches the figure shown, the point is lit.
+- **Pace**: `binah-lit` and `chokmah-lit`, once per run, recorded with their hive, between `abyss-reached` and `abyss-crossed`.
+
+**Pace** (plain, 150h, provisional ⅓ and ⅔): every crossing pin holds, since the points grant nothing. Binah and Chokmah light in the crossing hive on every seed (credited hours, reached → Binah → Chokmah → crossed): seed 1 130.8 → 132.5 → 133.3 → 134.2; seed 4 124.2 → 130.8 → 134.2 → 135.8; seed 5 117.5 → 123.3 → 125.8 → 129.2; seed 7 125.0 → 130.0 → 132.5 → 138.3; seed 42 125.0 → 128.3 → 129.2 → 130.0. Seed 7's 13.3h hold is now three stretches, 5.0h, 2.5h and 5.8h (First Spirit falls with Abyss reached there), and seed 4's First Spirit → Binah is 6.7h: even thresholds put most of the hold before Binah and after Chokmah. That is #37's to derive.
+
+**Improvised**
+- `TUNING.supernalPoints` holds Binah and Chokmah only: Kether's share is the whole resistance, the crossing, so a number for it could only disagree.
+- A player who swarms while holding absorbed Spirit loses the hive's points with it (points are per hive, as the absorbed qi is). The pace players never do (`holdsTheAbyss`).
+- Seams tested: `goal` (`goal.citrinitas.test.ts`), the HiveMap and Inspector (`abyss.test.tsx`), the stylesheet guard, and `runPace` with the registry (`registry.citrinitas.test.ts`).

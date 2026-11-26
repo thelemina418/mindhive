@@ -193,6 +193,11 @@ summary {
   opacity: 0.45;
 }
 
+/* A lit point (Binah, Chokmah, Kether in turn, #36): the same gold, at full strength. */
+.cell .supernal.lit {
+  opacity: 1;
+}
+
 /* Unmapped: darkness, barely outlined. */
 .cell.unmapped .outline {
   fill: none;

@@ -2,7 +2,7 @@
 import { generateHive, hexOf, initialState, keyOf, neighbours, ring, type CellKey, type GameState, type Hex, type Planet } from './engine';
 import { swarmsPaying } from './saturn.test-helper';
 import { TUNING } from './catalogue';
-import { D } from './num';
+import { D, mul } from './num';
 
 /** The royal jelly a new hive needs paid, in all, to map the Supernals sanctum (it maps the ♄ sanctum too). */
 export const ABYSS_JELLY = D(TUNING.abyssJelly);
@@ -29,4 +29,12 @@ export function besideSupernals(state: GameState = citrinitasState()): { cell: H
     path,
     state: { ...state, hive: { ...state.hive, cells: { ...state.hive.cells, ...opened }, conquered: [...state.hive.conquered, ...Object.keys(opened)] } },
   };
+}
+
+/** `state` with its Supernals sanctum holding `share` of its resistance as absorbed, by editing only `absorbed`. */
+export function holdingSupernals(state: GameState, share: number): GameState {
+  const site = state.hive.sanctums.Supernals!;
+  const at = state.hive.cells[site]!;
+  if (at.kind !== 'sealed') throw new Error('the Supernals sanctum must be sealed');
+  return { ...state, absorbed: { ...state.absorbed, [site]: mul(at.resistance, share) } };
 }

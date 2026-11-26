@@ -5,6 +5,9 @@ import { queenEffectLine, queenReadout } from './QueenRow';
 import { decanReadout } from './DecanRow';
 import {
   absorbedShare,
+  nextPoint,
+  pointsLit,
+  supernalThreshold,
   reachesTarget,
   canTarget,
   elementBonus,
@@ -162,6 +165,21 @@ export function Inspector({ state, rates, inspected, dispatch, now }: InspectorP
 }
 
 /** The target's cost: the qi/s diverted into it and the honey/s forgone. None on any other qliphah. */
+/**
+ * The Supernals sanctum's share absorbed, the points lit and the share the
+ * next lights at (#36). The threshold reads rounded up, so once the share
+ * absorbed (floored) reaches it the point is lit. Kether's is the crossing.
+ */
+function supernalsLine(state: GameState, cell: Hex): string {
+  const lit = pointsLit(state);
+  const next = nextPoint(state);
+  return [
+    `Absorbed ${percent(absorbedShare(state, cell))}`,
+    ...(lit.length > 0 ? [`${lit.join(', ')} lit`] : []),
+    ...(next ? [`${next} ${next === 'Kether' ? 'crosses' : 'lights'} at ${Math.ceil(supernalThreshold(next) * 100 - 1e-9)}%`] : []),
+  ].join(' · ');
+}
+
 function diverting(k: CellKey, rates: HiveRates): string[] {
   const into = rates.diversion[k];
   return into ? [`Diverting ${divertRate(into)} qi/s · −${divertRate(rates.forgone)} honey/s`] : [];
@@ -219,7 +237,7 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
         return [
           `Supernals · ${fmt(at.resistance)} · Spirit only`,
           'Conquering it crosses the Abyss',
-          `Absorbed ${percent(absorbedShare(state, cell))}`,
+          supernalsLine(state, cell),
           ...diverting(k, rates),
         ];
       }
