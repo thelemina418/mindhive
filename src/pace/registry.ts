@@ -1,7 +1,7 @@
 import type { Milestone, Player } from './run';
 import { CHECKS, type PaceCheck } from './checks';
 import type { PlayerId } from './args';
-import { cheapestOpenSigns, hiveRates, planetLevel, abyssReached, pointLit, sanctumReached, spiritForms, type GameState, type Planet } from '../engine/engine';
+import { cheapestOpenSigns, hiveRates, planetLevel, abyssReached, pointLit, ringFallMovedGoal, sanctumReached, shellFallMovedGoal, SHELLS, spiritForms, type GameState, type Planet, type ShellPlanet } from '../engine/engine';
 import { add, gt, gte, type Num } from '../engine/num';
 import { PLAIN } from './plain';
 import { SEARCHING } from './searching';
@@ -127,6 +127,36 @@ const citrinitasMilestones: Milestone[] = [
   { id: 'abyss-crossed', label: 'Abyss crossed', target: '130–140h', inHive: true, reached: (s) => s.abyssCrossed },
 ];
 
+/** A planet's symbol, for the averse shells' labels. */
+const SYMBOL: Readonly<Record<ShellPlanet, string>> = { Moon: '☽', Mercury: '☿', Venus: '♀', Sun: '☉', Mars: '♂', Jupiter: '♃' };
+
+/** Ring `n` falling (#34), recorded in every hive where its fall moves the Goal line on (`ringFallMovedGoal`). */
+const ringMilestone = (n: number): Milestone => ({
+  id: `ring-${n}-falls`,
+  label: `Ring ${n} falls`,
+  target: 'each Citrinitas hive',
+  recurs: true,
+  reached: (s) => ringFallMovedGoal(s, n),
+});
+
+/**
+ * Chunk 07's recurring milestones (#34; spec 07, Milestones inside the
+ * hive), in the order the Goal line names them: rings 1–3, the averse
+ * shells in the order of the spheres (#35), then ring 4. Each is recorded in
+ * every hive where its fall moves the Goal line on.
+ */
+const recurringCitrinitasMilestones: Milestone[] = [
+  ...[1, 2, 3].map(ringMilestone),
+  ...SHELLS.map(({ planet, name }) => ({
+    id: `averse-${planet.toLowerCase()}-falls`,
+    label: `${name} ${SYMBOL[planet]} falls`,
+    target: 'each Citrinitas hive',
+    recurs: true,
+    reached: (s: GameState) => shellFallMovedGoal(s, planet),
+  })),
+  ringMilestone(4),
+];
+
 export const MILESTONES: readonly Milestone[] = [
   ...foundationMilestones,
   ...cadenceMilestones,
@@ -134,6 +164,7 @@ export const MILESTONES: readonly Milestone[] = [
   ...zodiacMilestones,
   ...albedoMilestones,
   ...citrinitasMilestones,
+  ...recurringCitrinitasMilestones,
 ];
 
 /** Each scripted player's tending moves (#55): plain is binding, searching the guard. */
@@ -142,7 +173,7 @@ export const PLAYERS: Readonly<Record<PlayerId, Player>> = { plain: PLAIN, searc
 /**
  * The report's checks for each player (#55, #63, #64): both are held to
  * allowance, buying, the swarm interval (Albedo hives), a worthwhile first
- * swarm and Citrinitas's 2h flat stretches (#30); only
+ * swarm and Citrinitas's flat stretches (#30; 3h since #34); only
  * the searching player, the guard, to ☿ not arriving early.
  */
 export const PLAYER_CHECKS: Readonly<Record<PlayerId, readonly PaceCheck[]>> = {

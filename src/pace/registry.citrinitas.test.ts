@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { MILESTONES, PLAYERS } from './registry';
 import { openToTheAbyss } from './citrinitas.test-helper';
+import { cellsWithin, keyOf, ring } from '../engine/engine';
 import { runPace, type PaceReport } from './run';
 import { formatReport } from './format';
 import { DEFAULT_HOURS } from './args';
-import { besideSupernals, holdingSupernals } from '../engine/abyss.test-helper';
+import { besideSupernals, citrinitasState, holdingSupernals } from '../engine/abyss.test-helper';
 
 describe('the First Spirit milestone', () => {
   const spirit = MILESTONES.find((m) => m.id === 'first-spirit')!;
@@ -16,7 +17,7 @@ describe('the First Spirit milestone', () => {
       target: 'recorded, not tuned',
       inHive: true,
     });
-    const ids = MILESTONES.map((m) => m.id);
+    const ids = MILESTONES.filter((m) => !m.recurs).map((m) => m.id);
     expect(ids.slice(ids.indexOf('unseal-saturn'))).toEqual(['unseal-saturn', 'first-spirit', 'abyss-reached', 'binah-lit', 'chokmah-lit', 'abyss-crossed']);
   });
 
@@ -25,6 +26,49 @@ describe('the First Spirit milestone', () => {
     expect(spirit.reached(laid)).toBe(false);
     const meeting = PLAYERS.plain.find((m) => m.id === 'build-meeting')!;
     expect(spirit.reached(meeting.tend(laid, 0))).toBe(true);
+  });
+});
+
+describe('the recurring Citrinitas milestones (#34)', () => {
+  const recurring = MILESTONES.filter((m) => m.recurs);
+
+  it('registers rings 1–3, each averse shell in the order of the spheres, then ring 4 falling, recurring in every hive, as the Goal line names them', () => {
+    expect(recurring.map((m) => [m.id, m.label])).toEqual([
+      ['ring-1-falls', 'Ring 1 falls'],
+      ['ring-2-falls', 'Ring 2 falls'],
+      ['ring-3-falls', 'Ring 3 falls'],
+      ['averse-moon-falls', 'Gamaliel ☽ falls'],
+      ['averse-mercury-falls', 'Samael ☿ falls'],
+      ['averse-venus-falls', "A'arab Zaraq ♀ falls"],
+      ['averse-sun-falls', 'Thagirion ☉ falls'],
+      ['averse-mars-falls', 'Golachab ♂ falls'],
+      ['averse-jupiter-falls', 'Gamchicoth ♃ falls'],
+      ['ring-4-falls', 'Ring 4 falls'],
+    ]);
+  });
+
+  it('reaches a ring’s milestone when its fall moves the Goal line on: rings 1–3 in a hive mapping the Supernals, and none once the Abyss is reached', () => {
+    const s = citrinitasState();
+    const opened = Object.fromEntries(cellsWithin(3).filter((c) => ring(c) > 0).map((c) => [keyOf(c), { kind: 'open' } as const]));
+    const toRing3 = PLAYERS.plain
+      .find((m) => m.id === 'place-on-joined-cells')!
+      .tend({ ...s, hive: { ...s.hive, cells: { ...s.hive.cells, ...opened }, conquered: Object.keys(opened) } }, 0);
+    const rings = recurring.filter((m) => m.id.startsWith('ring-'));
+    expect(rings.map((m) => m.reached(toRing3))).toEqual([true, true, true, false]);
+    expect(rings.some((m) => m.reached(openToTheAbyss()))).toBe(false);
+  });
+
+  it('reaches an averse shell’s milestone once it falls with the Goal line on it, the Abyss reached or not', () => {
+    const shells = recurring.filter((m) => m.id.startsWith('averse-'));
+    const s = citrinitasState();
+    const opened = Object.fromEntries(
+      [...cellsWithin(3).filter((c) => ring(c) > 0).map(keyOf), s.hive.shells.Moon!].map((k) => [k, { kind: 'open' } as const]),
+    );
+    const moonDown = PLAYERS.plain
+      .find((m) => m.id === 'place-on-joined-cells')!
+      .tend({ ...s, hive: { ...s.hive, cells: { ...s.hive.cells, ...opened }, conquered: Object.keys(opened) } }, 0);
+    expect(shells.map((m) => m.reached(moonDown))).toEqual([true, false, false, false, false, false]);
+    expect(shells.every((m) => m.reached(openToTheAbyss()))).toBe(true);
   });
 });
 
