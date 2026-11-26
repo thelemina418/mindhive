@@ -1838,3 +1838,24 @@ The earlier milestones are #75's, unchanged (no Albedo pin moved). The plain pla
 - **Spirit's hue** is now `#bee9f4`, a pale ice blue. The improvised `#b48be8` violet failed the colour-vision check DESIGN.md asks for: ΔE00 3.5 from Water under protanopia, 7.9 under deuteranopia. The new hue's nearest pair under any simulated deficiency is ΔE00 23.1. DESIGN.md records the hue, the check, and why the Supernals' Spirit lock draws no symbol.
 
 **Pace**: the plain player's 150h pins all hold (no meeting formed in Albedo). The searching player's runs, 150h, changed only at First Spirit, which now never comes before ♄ unsealed: seed 1 43.3h (hive 7) → 58.3h (hive 9, the tending ♄ is unsealed); seed 7 54.2h (15) → 134.2h (23); seed 42 43.3h (7) → 108.3h (12). Every other milestone on those seeds, the crossing included, is unchanged. Seeds 4 and 5 made no Spirit before ♄ and weren't rerun.
+
+## 07 amended: Citrinitas milestones (#33)
+
+### #35 Averse shells on ring 4
+
+**Built**: the six averse shells (Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃) on ring 4's six corners of every hive founded in Citrinitas, planet to corner a seeded shuffle drawn last of all (after the Supernals), so no earlier draw moves; `hive.shells`; resistance ring 4 × `TUNING.resistance.Citrinitas.shells` × swarmFactor per swarm; the queries `fallenShells`, `nextShell`, `shellAt`, `SHELLS`, `SATURN_AVERSE` (`src/engine/shells.ts`); six Goals `Conquer <name>` after `Swarm`; the map's inverted dim glyph (`.averse`); the Inspector's `Thagirion · averse of ☉` and `♄ Sanctum · Saturn · Satariel`; Grimoire *Averse shells* when the first falls; save v17 (`shells: {}` for older hives, which keep their layout until their next swarm); DESIGN.md's averse glyph and its legibility check. Tests: `src/engine/shells.test.ts` (with a digest pinning every earlier draw over 40 seeds per arc), `src/engine/goal.citrinitas.test.ts`, `src/ui/shells.test.tsx`, `src/save/migrations.shells.test.ts`.
+
+**Improvised** (provisional; #37 derives them):
+- The multiples: ☽ ×1.5, ☿ ×2, ♀ ×2.5, ☉ ×3, ♂ ×4, ♃ ×5 of ring 4.
+- Shell Goals sit after `Swarm` and before `Swarm until 1300 royal jelly…`, so every Citrinitas hive names them, and count done once the Abyss is crossed.
+- On a locked shell the glyph shrinks to 5 units and rises so the lock symbol keeps the centre.
+- The save version rises to 17 rather than adding to `MIGRATIONS[15]`, since a v16 save from the integration branch would otherwise fail the shape check.
+
+**Not met as written**: "never beside a sanctum". With all six corners taken and no earlier draw moved, ♃'s site always borders a corner, ♄'s in 64% of hives and the Supernals' in 51% (1 000 seeds). No corner is on or beside an opening cell or on a sanctum's cell. In Citrinitas only the Supernals cell is a sealed sanctum.
+
+**Pace** (plain, 150h): Abyss crossed 145.0h on seed 1 (was 134.2h), 138.3 on 4, 128.3 on 5, 133.3 on 7, 130.8 on 42; pins re-recorded; seed 1 (late) and seed 5 (128.3h, early; it was already 129.2h, the edge) are outside 130–140h, owed to #37. ×1.1–1.6 gave the same hours as ×1.5–5.
+
+**Notes for the next ticket**
+- #34: the recurring milestone reads `fallenShells(state.hive)` (planets, in sphere order); it is empty in hives with no shells.
+- #37: the multiples are `TUNING.resistance.Citrinitas.shells`; automated targeting takes the least resistance, so the shells fall after the ordinary ring-4 cells beside them.
+

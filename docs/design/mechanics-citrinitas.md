@@ -164,6 +164,19 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 - **Disclosure** `abyss`, once ♄ is unsealed, after `qliphah`. **Grimoire** `Abyss`, at the same moment; the entry adds the coda `The Abyss is crossed. …` once it is.
 - **Contract for spec 08** (ADR 0006): the whole far side opens at once from `abyssCrossed`.
 
+## Averse shells (#35)
+
+- **Laid**: every hive founded in Citrinitas (an arc whose resistance table has `shells`) lays the six shells on ring 4's six corners: Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃. Which planet takes which corner is a seeded shuffle drawn **last** (`averseShells` in `generate.ts`, after the Supernals), so every earlier draw of every hive is unchanged (pinned by a digest test over 40 seeds in each arc). Albedo and Nigredo hives, and the hive ♄ fell in, lay none. `hive.shells` records each shell's cell and keeps it after it falls.
+- **Placement and the ticket's "never beside a sanctum"**: no corner is an opening cell or beside one, and none is a sanctum's cell. But all six corners are taken and no earlier draw may move, so "never beside a sanctum" cannot hold: ♃'s site (a ring-3 corner) always borders a ring-4 corner, ♄'s ring-4 edge site does in 64% of hives and the Supernals cell in 51% (1 000 seeds). In a Citrinitas hive ♃'s and ♄'s sites are ordinary qliphoth; only the Supernals cell is a sealed sanctum, and a shell beside it changes nothing but which cell borders it first.
+- **Resistance**: Citrinitas's ring 4 (100 000) × the shell's multiple × swarmFactor per swarm. The multiples, `TUNING.resistance.Citrinitas.shells`, are **provisional**: ☽ ×1.5, ☿ ×2, ♀ ×2.5, ☉ ×3, ♂ ×4, ♃ ×5, rising in the order of the spheres, so automated targeting (least resistance left) takes them in that order once each borders the hive. #37 derives them.
+- **Otherwise ordinary**: each keeps its corner's lock as drawn, drains like any sealed cell, counts 1 toward royal jelly (not a sanctum), and grants nothing when it falls. Automated targeting and the stall rule are unchanged.
+- **Queries** (`shells.ts`): `SHELLS` (order of the spheres, with names), `shellAt(hive, key)`, `fallenShells(hive)` (the planets whose shells this hive laid and has conquered, in sphere order) and `nextShell(hive)`. The pace runner's recurring milestone (#34) reads `fallenShells`.
+- **Goal**: Citrinitas's list gains `Conquer Gamaliel` … `Conquer Gamchicoth` after `Swarm` and before `Swarm until 1300 royal jelly…`, each done once that shell is down (or never laid). So every Citrinitas hive's Goal names the next shell standing, in sphere order, while one remains; once the Abyss is crossed they count done.
+- **Map**: the planet's glyph turned 180°, gold, as dim as a sanctum glyph (`.averse`); on a locked shell 5 units and raised so the lock symbol keeps the centre. DESIGN.md records the legibility check.
+- **Inspector**: `Thagirion · averse of ☉` (dim, as a sanctum's name), then the ordinary qliphah lines. ♄'s sealed sanctum reads `♄ Sanctum · Saturn · Satariel`.
+- **Grimoire**: *Averse shells*, when the first shell falls.
+- **Pace** (plain player, 150h, provisional multiples): ♄ unsealed unchanged; Abyss crossed 145.0h (13) on seed 1 (was 134.2), 138.3h on 4, 128.3h on 5, 133.3h on 7, 130.8h (14) on 42. Seeds 1 and 5 now fall outside 130–140h; the pin test records them as owed to #37. The multiples barely move the hours (×1.1–1.6 gave the same crossings), so the shift is the Abyss hold's timing, not the shells' added resistance.
+
 ## Grimoire
 
 - **Saturn** appears when the ♄ sanctum is first mapped (`hive.sanctums.Saturn` set).
@@ -189,6 +202,7 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 - Version 16 (#18). ♄ unsealed and Kronos placed are new values a v15 reader cannot load, so the version rises. The migration adds the auto-buy toggle, on (#23). Later Citrinitas tickets add their fields to the same migration (`MIGRATIONS[15]`) rather than bumping again.
 - #20: the migration gives the hive `crystals: []`. The shape check accepts crystals as a list of cell keys of the hive's own `cells`.
 - #22: the migration sets `abyssCrossed: false`. No v15 hive drew the Supernals sanctum, and the migration doesn't add one: a migrated hive mapping ♄ keeps ring 5 unmapped (the Abyss ring is still drawn once ♄ falls, without the mark) until its next swarm. The shape check now accepts `hive.sanctums` keys only for the seven planets and `Supernals`.
+- Version 17 (#35): the hive records `shells`. The v16 → v17 migration gives the hive `shells: {}`: a hive saved before keeps its layout (corners at ring 4's ordinary resistance, no shells) until its next swarm. The shape check accepts `hive.shells` keys only for the six planets other than ♄, each a cell key.
 
 ## Pace runner
 
