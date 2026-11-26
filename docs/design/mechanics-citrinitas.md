@@ -1,6 +1,6 @@
 # Citrinitas mechanics
 
-The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every improvised number and effect of Citrinitas is recorded here. `mechanics-albedo.md` and `mechanics-nigredo.md` still hold everything Citrinitas leaves as it was. All numbers can be tuned through the pace runner. #31 derived or confirmed every number that was provisional (ADR 0005); its scan is in `docs/build-log.md` and the result is under *Citrinitas's resistance table (#31)* below.
+The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every improvised number and effect of Citrinitas is recorded here. `mechanics-albedo.md` and `mechanics-nigredo.md` still hold everything Citrinitas leaves as it was. All numbers can be tuned through the pace runner. #31 derived or confirmed every number that was provisional (ADR 0005), and #37 re-derived the table with the averse shells and the Supernals' points; their scans are in `docs/build-log.md` and the result is under *Citrinitas's resistance table* below.
 
 ## The arc
 
@@ -156,7 +156,7 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 - **Placement**: wherever the ♄ sanctum is mapped (an Albedo hive past 500 jelly with ♂ and ♃ unsealed, and every Citrinitas hive), the generator draws one ring-5 cell bordering two ring-4 cells, never on or beside an opening cell or another sanctum. It is drawn after the locks, the last draw of the seeded PRNG, so every other cell of every hive is unchanged. `hive.sanctums.Supernals` names it; `SanctumHolder = Planet | 'Supernals'`, and a sealed cell's `sanctum` may be `'Supernals'`. The rest of ring 5 stays unmapped.
 - **Drawn**: `abyssDrawn(hive)`: the hive's ♄ cell no longer holds the sealed ♄ sanctum, i.e. ♄ is unsealed. From then the map draws unmapped ring 5 as the Abyss (`.cell.abyss`: ground fill, a broken gold edge) and the Supernals cell with three dim gold points (`.cell .supernal`); `isMapped` counts the Supernals cell. In the Albedo hive ♄ fell in, the cell is drawn but borders nothing of the hive (ring 4 there is only the ♄ cell, beyond the radius), so it can't be reached. Inspector on an Abyss cell: `Abyss · beyond this arc`.
 - **Spirit only**: the cell is sealed with `lock: 'Spirit'`. `takes` (walk.ts) gives a Spirit-locked target all of Spirit and none of any other qi, Lamed's share forced to 0. No glyph tints Spirit, so only a meeting's qi counts.
-- **Resistance** (derived, #31): Citrinitas's ring 4 (100 000) × the Supernals multiple **×45 000** (`TUNING.resistance.Citrinitas.sanctums.Supernals`), × swarmFactor per swarm: 4.5e9 before the factor. ♄'s is ×80 of ring 3, so the Supernals are "far beyond".
+- **Resistance** (derived, #31; re-derived with the shells and points, #37): Citrinitas's ring 4 (100 000) × the Supernals multiple **×60 000** (`TUNING.resistance.Citrinitas.sanctums.Supernals`; #31's was ×45 000), × swarmFactor per swarm: 6e9 before the factor. ♄'s is ×80 of ring 3, so the Supernals are "far beyond".
 - **Targeting**: by the same `isTargetable` rule as ♄'s (mapped beyond the radius, bordering the hive). `nextAutoTarget` scans `maxRadius + 1`, which in Citrinitas includes ring 5, and needs some glyph to divert into it, so only Spirit beside it makes it the hive's pick.
 - **Inspector**: `Supernals · <resistance> · Spirit only` (dim, as a sanctum's name), `Conquering it crosses the Abyss`, `Absorbed <share>` (with the points, #36, below), and the diverting line while targeted. No 🜀 is drawn on the map: Spirit's hue stays on Spirit qi.
 - **Crossing**: conquering it unseals no planet and sets `GameState.abyssCrossed` (permanent, kept by every swarm). It counts as a sanctum for royal jelly (it is a `hive.sanctums` site). Every later hive lays the Supernals cell **open** (`generateHive(…, crossed)`): mapped, beyond the radius, holding nothing, as the ♄ cell does in the hive ♄ fell in. *Keeps* gains `The Abyss crossed`.
@@ -167,25 +167,25 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 ### The Supernals' points (#36)
 
 - **Rule** (`supernals.ts`): Binah, Chokmah and Kether light in turn as the Supernals sanctum absorbs Spirit. Binah lights once the sanctum's absorbed qi reaches `TUNING.supernalPoints.Binah` of its resistance, Chokmah at `TUNING.supernalPoints.Chokmah`; Kether is the whole resistance, so it lights only with the crossing, and nothing else changes it. Once the Abyss is crossed all three are lit, in every later hive.
-- **Provisional** ⅓ and ⅔ (`TUNING.supernalPoints`). #37 derives them so the hold at the Abyss fits into stretches of 3h or less; they may be uneven.
+- **Derived** (#37): Binah at **0.1**, Chokmah at **0.3** (`TUNING.supernalPoints`; #36's provisional ⅓ and ⅔). The Spirit a meeting diverts grows through the hold, so even thresholds put most of the hold before Binah; a tenth and three tenths split it most evenly over the five seeds (the scan is in `docs/build-log.md`, #37). The hold still does not fit into steps of 3h on every seed: see *Citrinitas's resistance table* below.
 - **Derived, no save change**: lighting reads `absorbed[<Supernals site>]` and `abyssCrossed`, both already kept. `pointLit(state, point)`, `pointsLit(state)` and `nextPoint(state)` are the queries; `supernalThreshold(point)` gives the share (Kether's 1).
 - **Grants nothing** (ADR 0002): no honey, jelly or unlock before the crossing. The hold rule (`holdsTheAbyss`) already keeps the pace players from swarming while Spirit diverts into the sanctum, so a lit point is not thrown away by them. A player who swarms anyway loses the absorbed qi with the hive, and its points with it: points are per hive, like the absorbed qi they read.
 - **Map**: the three points stand as on the Tree, Kether above, Chokmah right, Binah left (`data-point`). A lit point gains `.lit`, the same gold at full opacity (dim points stay at 0.45).
-- **Inspector**: the absorbed line names the points lit and the next one's share, rounded up so that once the floored share absorbed reaches it the point is lit: `Absorbed 0% · Binah lights at 34%`, `Absorbed 40% · Binah lit · Chokmah lights at 67%`, `Absorbed 80% · Binah, Chokmah lit · Kether crosses at 100%`. The Supernals' readout stays within five lines.
+- **Inspector**: the absorbed line names the points lit and the next one's share, rounded up so that once the floored share absorbed reaches it the point is lit: `Absorbed 0% · Binah lights at 10%`, `Absorbed 20% · Binah lit · Chokmah lights at 30%`, `Absorbed 40% · Binah, Chokmah lit · Kether crosses at 100%`. The Supernals' readout stays within five lines.
 - **Goal**: `Light Binah` and `Light Chokmah` between `Reach the Abyss` and `Cross the Abyss` (Kether), each done once its point is lit, so for good once crossed.
 
 ## Averse shells (#35)
 
 - **Laid**: every hive founded in Citrinitas (an arc whose resistance table has `shells`) lays the six shells on ring 4's six corners: Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃. Which planet takes which corner is a seeded shuffle drawn **last** (`averseShells` in `generate.ts`, after the Supernals), so every earlier draw of every hive is unchanged (pinned by a digest test over 40 seeds in each arc). Albedo and Nigredo hives, and the hive ♄ fell in, lay none. `hive.shells` records each shell's cell and keeps it after it falls.
 - **Placement and the ticket's "never beside a sanctum"**: no corner is an opening cell or beside one, and none is a sanctum's cell. But all six corners are taken and no earlier draw may move, so "never beside a sanctum" cannot hold: ♃'s site (a ring-3 corner) always borders a ring-4 corner, ♄'s ring-4 edge site does in 64% of hives and the Supernals cell in 51% (1 000 seeds). In a Citrinitas hive ♃'s and ♄'s sites are ordinary qliphoth; only the Supernals cell is a sealed sanctum, and a shell beside it changes nothing but which cell borders it first.
-- **Resistance**: Citrinitas's ring 4 (100 000) × the shell's multiple × swarmFactor per swarm. The multiples, `TUNING.resistance.Citrinitas.shells`, are **provisional**: ☽ ×1.5, ☿ ×2, ♀ ×2.5, ☉ ×3, ♂ ×4, ♃ ×5, rising in the order of the spheres, so automated targeting (least resistance left) takes them in that order once each borders the hive. #37 derives them.
+- **Resistance**: Citrinitas's ring 4 (100 000) × the shell's multiple × swarmFactor per swarm. The multiples, `TUNING.resistance.Citrinitas.shells`, are **derived** (#37): ☽ ×1, ☿ ×1.02, ♀ ×1.05, ☉ ×1.1, ♂ ×1.3, ♃ ×1.6, rising in the order of the spheres from ring 4's own, so no corner is easier than it was before the shells (#35's provisional ×1.5–×5). A hive conquers ring 4 as fast as its glyphs reach it, not as fast as its qi meets resistance, so multiples well above ring 4's put every shell after the ordinary ring-4 cells and they fall together at the hive's end; near ring 4's, automated targeting (least resistance *left*, which counts what beside conquests absorb) takes them among the ordinary cells. Below ×1 would spread them further, but that lowers the corners' resistance, which #33 rules out.
 - **Otherwise ordinary**: each keeps its corner's lock as drawn, drains like any sealed cell, counts 1 toward royal jelly (not a sanctum), and grants nothing when it falls. Automated targeting and the stall rule are unchanged.
 - **Queries** (`shells.ts`): `SHELLS` (order of the spheres, with names), `shellAt(hive, key)`, `fallenShells(hive)` (the planets whose shells this hive laid and has conquered, in sphere order) and `nextShell(hive)`. The pace runner's recurring milestone (#34) reads `fallenShells`.
 - **Goal**: Citrinitas's list gains `Conquer Gamaliel` … `Conquer Gamchicoth` after `Swarm` and before `Swarm until 1300 royal jelly…`, each done once that shell is down (or never laid). So every Citrinitas hive's Goal names the next shell standing, in sphere order, while one remains; once the Abyss is crossed they count done.
 - **Map**: the planet's glyph turned 180°, gold, as dim as a sanctum glyph (`.averse`); on a locked shell 5 units and raised so the lock symbol keeps the centre. DESIGN.md records the legibility check.
 - **Inspector**: `Thagirion · averse of ☉` (dim, as a sanctum's name), then the ordinary qliphah lines. ♄'s sealed sanctum reads `♄ Sanctum · Saturn · Satariel`.
 - **Grimoire**: *Averse shells*, when the first shell falls.
-- **Pace** (plain player, 150h, provisional multiples): ♄ unsealed unchanged; Abyss crossed 145.0h (13) on seed 1 (was 134.2), 138.3h on 4, 128.3h on 5, 133.3h on 7, 130.8h (14) on 42. Seeds 1 and 5 now fall outside 130–140h; the pin test records them as owed to #37. The multiples barely move the hours (×1.1–1.6 gave the same crossings), so the shift is the Abyss hold's timing, not the shells' added resistance.
+- **Pace** (plain player, 150h): with #35's provisional multiples the Abyss was crossed at 145.0h on seed 1 and 128.3h on seed 5. With #37's table: 138.3h (13) on seed 1, 135.0h on 4, 129.2h on 5, 140.0h on 7, 131.7h (14) on 42. The multiples move the hours through which cell each hive's last tendings take, and so when the hive that may cross is founded and reaches the Abyss, not through their added resistance.
 
 ## Grimoire
 
@@ -231,26 +231,29 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 | 7 | 125.0 | 130.0 | 132.5 | 138.3 |
 | 42 | 125.0 | 128.3 | 129.2 | 130.0 |
 
-## Citrinitas's resistance table (#31)
+## Citrinitas's resistance table (#31, re-derived by #37)
 
 | What | Value |
 |---|---|
 | Rings 1–4 | 1 000, 18 000, 40 000, 100 000 |
 | ♄ sanctum (Albedo's table) | ×80 of ring 3 |
-| Supernals sanctum | ×45 000 of ring 4, Spirit only |
+| Averse shells (#37) | ☽ ×1, ☿ ×1.02, ♀ ×1.05, ☉ ×1.1, ♂ ×1.3, ♃ ×1.6 of ring 4 |
+| Supernals sanctum | ×60 000 of ring 4, Spirit only (#31: ×45 000) |
+| Supernals' points (#37) | Binah at 0.1, Chokmah at 0.3 of its resistance |
 | Supernals mapped | in a hive founded once the swarms have paid 1 300 royal jelly in all (`TUNING.abyssJelly`) |
 | Swarm factor | 1.05 per swarm, shared |
 
-Every other Citrinitas number (crystal, decans, Zain, Cheth, ♑ ♒) was scanned and kept. The plain player over 150h (credited hours, hive):
+Every other Citrinitas number (crystal, decans, Zain, Cheth, ♑ ♒) was scanned by #31 and kept; #37 kept rings 1–4, ♄'s multiple and `abyssJelly` (1 250–1 350 give the same hours). The plain player over 150h (credited hours, hive):
 
-| Seed | ♄ unsealed (~60h) | Abyss reached | Abyss crossed (130–140h) |
-|---|---|---|---|
-| 1 | 62.5 (8) | 130.8 | 134.2 (13) |
-| 4 | 60.0 (8) | 124.2 | 135.8 (13) |
-| 5 | 57.5 (8) | 117.5 | 129.2 (13) |
-| 7 | 57.5 (8) | 125.0 | 138.3 (13) |
-| 42 | 57.5 (9) | 125.0 | 130.0 (14) |
+| Seed | ♄ unsealed (~60h) | Abyss reached | Binah | Chokmah | Abyss crossed (130–140h) | Citrinitas flat stretches over 3h (longest) |
+|---|---|---|---|---|---|---|
+| 1 | 62.5 (8) | 132.5 | 136.7 | 136.7 | 138.3 (13) | 11 (5.0h) |
+| 4 | 60.0 (8) | 124.2 | 128.3 | 131.7 | 135.0 (13) | 13 (5.8h) |
+| 5 | 57.5 (8) | 115.0 | 118.3 | 120.8 | 129.2 (13) | 10 (8.3h) |
+| 7 | 57.5 (8) | 128.3 | 131.7 | 134.2 | 140.0 (13) | 12 (6.7h) |
+| 42 | 57.5 (9) | 125.8 | 128.3 | 129.2 | 131.7 (14) | 13 (5.0h) |
 
-- Seed 5 crosses one cycle early; no multiple fits seeds 5 and 7 both.
-- The 2h flat-stretch target is **not met**: each Citrinitas hive (12.5–17.5h) is one stretch, since the arc has only four milestones. Meeting it needs new things to reach inside the arc, not a table.
-- The scan, the searching player's runs and the reasons are in `docs/build-log.md` (#31).
+- Seed 5 crosses one cycle early, as with #31's table; every Supernals multiple that brings it to 130h puts seed 7 past 140h.
+- The searching player crosses in hive 14, 12, 14, 23 and 14 on these seeds: never more than one hive before the plain player (seed 4, a hive earlier but 15.0h later).
+- The 3h flat-stretch target (#33) is **not met**. Most of what is left is inside rings 2 and 3 (3.3–5.0h) and between ring 3 and the first shell (3.3–8.3h): a hive conquers about two or three cells a tending, as fast as its glyphs reach them, so these stretches are set by the cells a ring holds, not by any resistance or multiple. The hold at the Abyss now leaves at most two stretches over 3h per seed, each 3.3–4.2h.
+- The scan, the searching player's runs and the reasons are in `docs/build-log.md` (#31, #37).

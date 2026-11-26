@@ -74,7 +74,7 @@ Unlock order, ascending the Tree: ☉ ☽ (start) → ☿ → ♀ → ♂ → �
 - Resistance is a table per arc, derived from the pace of a plain player when the arc is built, and scaled by swarm count (ADR 0005).
 - Albedo's table is derived (#75, `docs/build-log.md`) together with the Queen row's conquest multiplier and the royal jelly the ♄ sanctum waits for: ring 3 is low enough that a hive conquers all of it, and the ♂ and ♃ sanctums are the cells a hive must grow strong enough for (`mechanics-albedo.md`).
 - The ♄ sanctum is mapped once ♂ and ♃ are unsealed and the swarms have paid 500 royal jelly in all.
-- Citrinitas's table is derived (#31, `docs/build-log.md`): rings 1–3 and the sanctum multiples are Albedo's, ring 4 is 100 000, and the Supernals sanctum is ×45 000 of ring 4, accepting only Spirit. It is mapped (its mark is drawn from the start of the arc) once the swarms have paid 1 300 royal jelly in all, and a hive holds it rather than swarming while Spirit diverts into it (`mechanics-citrinitas.md`).
+- Citrinitas's table is derived (#31, re-derived with the averse shells and the Supernals' points by #37, `docs/build-log.md`): rings 1–3 and the sanctum multiples are Albedo's, ring 4 is 100 000, the six averse shells on ring 4's corners are ×1 to ×1.6 of ring 4, rising in the order of the spheres, and the Supernals sanctum is ×60 000 of ring 4, accepting only Spirit, its points Binah and Chokmah lighting at a tenth and three tenths of it. It is mapped (its mark is drawn from the start of the arc) once the swarms have paid 1 300 royal jelly in all, and a hive holds it rather than swarming while Spirit diverts into it (`mechanics-citrinitas.md`).
 - Some qliphoth accept only qi of one tint.
 
 ## Stone and post-game

@@ -5,6 +5,7 @@ import { cellsWithin, keyOf, ring } from '../engine/engine';
 import { runPace, type PaceReport } from './run';
 import { formatReport } from './format';
 import { DEFAULT_HOURS } from './args';
+import { TUNING } from '../engine/catalogue';
 import { besideSupernals, citrinitasState, holdingSupernals } from '../engine/abyss.test-helper';
 
 describe('the First Spirit milestone', () => {
@@ -83,11 +84,11 @@ describe('the Supernals’ points milestones (#36)', () => {
     ]);
   });
 
-  it('is reached as the Supernals sanctum absorbs a third, then two thirds, of its resistance', () => {
+  it('is reached as the Supernals sanctum absorbs a tenth, then three tenths, of its resistance (#37)', () => {
     const { state } = besideSupernals();
-    expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.3)))).toEqual([false, false]);
-    expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.4)))).toEqual([true, false]);
-    expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.7)))).toEqual([true, true]);
+    expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.05)))).toEqual([false, false]);
+    expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.2)))).toEqual([true, false]);
+    expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.35)))).toEqual([true, true]);
   });
 });
 
@@ -102,23 +103,30 @@ const minuteOf = (report: PaceReport, id: string) => {
 /** The hive a milestone fell in, null when not reached. */
 const hiveOf = (report: PaceReport, id: string) => report.reached.find((m) => m.id === id)?.hive ?? null;
 
-describe('the Citrinitas arc over 150h (#30, #31)', () => {
-  // docs/build-log.md (#31): the derived Citrinitas table (the Supernals at
-  // ×45 000 of ring 4, mapped once 1300 royal jelly is paid, and the players
+describe('Citrinitas’s table re-derived with the shells and points (#37)', () => {
+  // docs/build-log.md (#37): the scan against the plain player (ADR 0005).
+  it('holds the derived shells’ multiples, the Supernals’ points and multiple, and the jelly gate', () => {
+    expect(TUNING.resistance.Citrinitas.shells).toEqual({ Moon: 1, Mercury: 1.02, Venus: 1.05, Sun: 1.1, Mars: 1.3, Jupiter: 1.6 });
+    expect(TUNING.supernalPoints).toEqual({ Binah: 0.1, Chokmah: 0.3 });
+    expect(TUNING.resistance.Citrinitas.sanctums.Supernals).toBe(60_000);
+    expect(TUNING.abyssJelly).toBe(1300);
+  });
+});
+
+describe('the Citrinitas arc over 150h (#30, #31, #37)', () => {
+  // docs/build-log.md (#31, #37): the derived Citrinitas table (the Supernals at
+  // ×60 000 of ring 4, mapped once 1300 royal jelly is paid, and the players
   // holding the Abyss while Spirit diverts into it). Credited minutes of ♄
   // unsealed, First Spirit, Abyss reached and Abyss crossed for the plain
   // player, and the hive the Abyss was crossed in.
   const recorded = {
-    // Re-recorded with the averse shells at their provisional multiples (#35); #37 re-derives them.
-    1: { minutes: [3750, 7750, 7750, 8700], hive: 13 },
-    4: { minutes: [3600, 7600, 7600, 8300], hive: 13 },
-    5: { minutes: [3450, 7050, 7000, 7700], hive: 13 },
-    7: { minutes: [3450, 7400, 7400, 8000], hive: 13 },
-    42: { minutes: [3450, 7550, 7550, 7850], hive: 14 },
+    // Re-recorded with #37's table: the averse shells, the Supernals' points and the Supernals at ×60 000.
+    1: { minutes: [3750, 8150, 7950, 8300], hive: 13 },
+    4: { minutes: [3600, 7450, 7450, 8100], hive: 13 },
+    5: { minutes: [3450, 6950, 6900, 7750], hive: 13 },
+    7: { minutes: [3450, 7700, 7700, 8400], hive: 13 },
+    42: { minutes: [3450, 7550, 7550, 7900], hive: 14 },
   } as const;
-  // Seeds 1 and 5 cross at 145h and 128.3h with the shells’ provisional multiples, outside the target: owed to #37,
-  // which derives the multiples (docs/build-log.md, #35).
-  const crossingOwed: readonly number[] = [1, 5];
   const runs = new Map<number, PaceReport>();
   const run = (seed: number) => {
     if (!runs.has(seed)) runs.set(seed, runPace({ hours: DEFAULT_HOURS, milestones: MILESTONES, player: PLAYERS.plain, seed }));
@@ -128,12 +136,12 @@ describe('the Citrinitas arc over 150h (#30, #31)', () => {
   it.each(SEEDS)('pins the plain player’s ♄ unsealed, First Spirit, Abyss reached and Abyss crossed on seed %i', (seed) => {
     const report = run(seed);
     // The map's targets: ♄ unsealed at about 60h, the Abyss crossed at about 130–140h.
+    // Seed 5 crosses at 129.2h, one cycle early: every multiple that brings it to 130h puts seed 7 past 140h
+    // (docs/build-log.md, #37), hence 129 here.
     const [saturn, , , crossed] = recorded[seed].minutes;
     expect(Math.abs(saturn / 60 - 60)).toBeLessThanOrEqual(3);
-    if (!crossingOwed.includes(seed)) {
-      expect(crossed / 60).toBeGreaterThan(129);
-      expect(crossed / 60).toBeLessThanOrEqual(140);
-    }
+    expect(crossed / 60).toBeGreaterThan(129);
+    expect(crossed / 60).toBeLessThanOrEqual(140);
     expect(ARC.map((id) => minuteOf(report, id))).toEqual(recorded[seed].minutes);
     expect(hiveOf(report, 'abyss-crossed')).toBe(recorded[seed].hive);
   }, 120_000);
