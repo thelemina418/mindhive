@@ -366,7 +366,8 @@ describe('the Abyss milestones', () => {
     ]);
     const ids = MILESTONES.map((m) => m.id);
     expect(ids.indexOf('abyss-reached')).toBeGreaterThan(ids.indexOf('unseal-saturn'));
-    expect(ids.indexOf('abyss-crossed')).toBe(ids.indexOf('abyss-reached') + 1);
+    // The Supernals' first two points (#36) fall between reaching and crossing.
+    expect(ids.slice(ids.indexOf('abyss-reached'), ids.indexOf('abyss-crossed') + 1)).toEqual(['abyss-reached', 'binah-lit', 'chokmah-lit', 'abyss-crossed']);
   });
 
   it('reach the Abyss once the Supernals sanctum borders the hive, and cross it once it is conquered', () => {

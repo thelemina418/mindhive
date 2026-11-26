@@ -158,11 +158,21 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 - **Spirit only**: the cell is sealed with `lock: 'Spirit'`. `takes` (walk.ts) gives a Spirit-locked target all of Spirit and none of any other qi, Lamed's share forced to 0. No glyph tints Spirit, so only a meeting's qi counts.
 - **Resistance** (derived, #31): Citrinitas's ring 4 (100 000) × the Supernals multiple **×45 000** (`TUNING.resistance.Citrinitas.sanctums.Supernals`), × swarmFactor per swarm: 4.5e9 before the factor. ♄'s is ×80 of ring 3, so the Supernals are "far beyond".
 - **Targeting**: by the same `isTargetable` rule as ♄'s (mapped beyond the radius, bordering the hive). `nextAutoTarget` scans `maxRadius + 1`, which in Citrinitas includes ring 5, and needs some glyph to divert into it, so only Spirit beside it makes it the hive's pick.
-- **Inspector**: `Supernals · <resistance> · Spirit only` (dim, as a sanctum's name), `Conquering it crosses the Abyss`, `Absorbed <share>`, and the diverting line while targeted. No 🜀 is drawn on the map: Spirit's hue stays on Spirit qi.
+- **Inspector**: `Supernals · <resistance> · Spirit only` (dim, as a sanctum's name), `Conquering it crosses the Abyss`, `Absorbed <share>` (with the points, #36, below), and the diverting line while targeted. No 🜀 is drawn on the map: Spirit's hue stays on Spirit qi.
 - **Crossing**: conquering it unseals no planet and sets `GameState.abyssCrossed` (permanent, kept by every swarm). It counts as a sanctum for royal jelly (it is a `hive.sanctums` site). Every later hive lays the Supernals cell **open** (`generateHive(…, crossed)`): mapped, beyond the radius, holding nothing, as the ♄ cell does in the hive ♄ fell in. *Keeps* gains `The Abyss crossed`.
-- **Goal**: Citrinitas's list goes `Swarm`, `Swarm until 1300 royal jelly has been paid in all` (#31), `Make Spirit`, `Reach the Abyss` (the Supernals sanctum, sealed, borders the hive; `abyssReached`), `Cross the Abyss` (the fact), `The Abyss is crossed` (never done). Once crossed, every earlier Citrinitas item counts done, so the Goal reads `The Abyss is crossed` in every later hive.
+- **Goal**: Citrinitas's list goes `Swarm`, `Swarm until 1300 royal jelly has been paid in all` (#31), `Make Spirit`, `Reach the Abyss` (the Supernals sanctum, sealed, borders the hive; `abyssReached`), `Light Binah`, `Light Chokmah` (#36), `Cross the Abyss` (the fact), `The Abyss is crossed` (never done). Once crossed, every earlier Citrinitas item counts done, so the Goal reads `The Abyss is crossed` in every later hive.
 - **Disclosure** `abyss`, once ♄ is unsealed, after `qliphah`. **Grimoire** `Abyss`, at the same moment; the entry adds the coda `The Abyss is crossed. …` once it is.
 - **Contract for spec 08** (ADR 0006): the whole far side opens at once from `abyssCrossed`.
+
+### The Supernals' points (#36)
+
+- **Rule** (`supernals.ts`): Binah, Chokmah and Kether light in turn as the Supernals sanctum absorbs Spirit. Binah lights once the sanctum's absorbed qi reaches `TUNING.supernalPoints.Binah` of its resistance, Chokmah at `TUNING.supernalPoints.Chokmah`; Kether is the whole resistance, so it lights only with the crossing, and nothing else changes it. Once the Abyss is crossed all three are lit, in every later hive.
+- **Provisional** ⅓ and ⅔ (`TUNING.supernalPoints`). #37 derives them so the hold at the Abyss fits into stretches of 3h or less; they may be uneven.
+- **Derived, no save change**: lighting reads `absorbed[<Supernals site>]` and `abyssCrossed`, both already kept. `pointLit(state, point)`, `pointsLit(state)` and `nextPoint(state)` are the queries; `supernalThreshold(point)` gives the share (Kether's 1).
+- **Grants nothing** (ADR 0002): no honey, jelly or unlock before the crossing. The hold rule (`holdsTheAbyss`) already keeps the pace players from swarming while Spirit diverts into the sanctum, so a lit point is not thrown away by them. A player who swarms anyway loses the absorbed qi with the hive, and its points with it: points are per hive, like the absorbed qi they read.
+- **Map**: the three points stand as on the Tree, Kether above, Chokmah right, Binah left (`data-point`). A lit point gains `.lit`, the same gold at full opacity (dim points stay at 0.45).
+- **Inspector**: the absorbed line names the points lit and the next one's share, rounded up so that once the floored share absorbed reaches it the point is lit: `Absorbed 0% · Binah lights at 34%`, `Absorbed 40% · Binah lit · Chokmah lights at 67%`, `Absorbed 80% · Binah, Chokmah lit · Kether crosses at 100%`. The Supernals' readout stays within five lines.
+- **Goal**: `Light Binah` and `Light Chokmah` between `Reach the Abyss` and `Cross the Abyss` (Kether), each done once its point is lit, so for good once crossed.
 
 ## Grimoire
 
@@ -197,6 +207,15 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 - #30: runs default to 150h. From ♄ unsealed to the Abyss crossed, flat stretches are judged against 2h (`CHECKS.citrinitasGap`) instead of 3h. The stretch after the crossing is spec 08's, and only hives founded before ♄ unsealed are held to the 4–8h swarm interval.
 - A `♄ unsealed` milestone, target ~60h, recorded with the hive it fell in. With ×80 the plain player unseals ♄ at 57.5–62.5h on seeds 1, 4, 5, 7 and 42 (`docs/build-log.md`, #18).
 - #31: both players **hold the Abyss**: while Spirit would divert into the Supernals sanctum they don't swarm on a stall (`holdsTheAbyss`), since a swarm throws away what it has absorbed (ADR 0005).
+- #36: `Binah lit` and `Chokmah lit` milestones (`binah-lit`, `chokmah-lit`; recorded, not tuned, with their hive), once per run, between `Abyss reached` and `Abyss crossed`. They grant nothing, so every crossing pin is unchanged. The plain player, 150h, at ⅓ and ⅔ (credited hours; all in the crossing hive):
+
+| Seed | Abyss reached | Binah lit | Chokmah lit | Abyss crossed |
+|---|---|---|---|---|
+| 1 | 130.8 | 132.5 | 133.3 | 134.2 |
+| 4 | 124.2 | 130.8 | 134.2 | 135.8 |
+| 5 | 117.5 | 123.3 | 125.8 | 129.2 |
+| 7 | 125.0 | 130.0 | 132.5 | 138.3 |
+| 42 | 125.0 | 128.3 | 129.2 | 130.0 |
 
 ## Citrinitas's resistance table (#31)
 

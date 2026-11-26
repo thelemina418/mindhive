@@ -1,7 +1,7 @@
 import type { Milestone, Player } from './run';
 import { CHECKS, type PaceCheck } from './checks';
 import type { PlayerId } from './args';
-import { cheapestOpenSigns, hiveRates, planetLevel, abyssReached, sanctumReached, spiritForms, type GameState, type Planet } from '../engine/engine';
+import { cheapestOpenSigns, hiveRates, planetLevel, abyssReached, pointLit, sanctumReached, spiritForms, type GameState, type Planet } from '../engine/engine';
 import { add, gt, gte, type Num } from '../engine/num';
 import { PLAIN } from './plain';
 import { SEARCHING } from './searching';
@@ -113,11 +113,17 @@ const albedoMilestones: Milestone[] = [
  * Abyss reached is the Supernals sanctum bordering the hive (the Goal's
  * `Reach the Abyss`), recorded, not tuned; Abyss crossed ends the arc, its
  * target 130–140h, recorded with the hive it fell in (#22). #30 pins them.
+ * Binah lit and Chokmah lit are the Supernals' first two points lighting as
+ * the sanctum absorbs Spirit (the Goal's `Light Binah`, `Light Chokmah`),
+ * recorded, not tuned, with their hive (#36); #37 derives their thresholds.
+ * Kether lit is the crossing itself.
  */
 const citrinitasMilestones: Milestone[] = [
   { id: 'unseal-saturn', label: '♄ unsealed', target: '~60h', inHive: true, reached: (s) => s.unsealed.includes('Saturn') },
   { id: 'first-spirit', label: 'First Spirit', target: 'recorded, not tuned', inHive: true, reached: (s) => spiritForms(hiveRates(s)) },
   { id: 'abyss-reached', label: 'Abyss reached', target: 'recorded, not tuned', reached: abyssReached },
+  { id: 'binah-lit', label: 'Binah lit', target: 'recorded, not tuned', inHive: true, reached: (s) => pointLit(s, 'Binah') },
+  { id: 'chokmah-lit', label: 'Chokmah lit', target: 'recorded, not tuned', inHive: true, reached: (s) => pointLit(s, 'Chokmah') },
   { id: 'abyss-crossed', label: 'Abyss crossed', target: '130–140h', inHive: true, reached: (s) => s.abyssCrossed },
 ];
 

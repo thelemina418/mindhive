@@ -4,6 +4,7 @@ import { openToTheAbyss } from './citrinitas.test-helper';
 import { runPace, type PaceReport } from './run';
 import { formatReport } from './format';
 import { DEFAULT_HOURS } from './args';
+import { besideSupernals, holdingSupernals } from '../engine/abyss.test-helper';
 
 describe('the First Spirit milestone', () => {
   const spirit = MILESTONES.find((m) => m.id === 'first-spirit')!;
@@ -16,7 +17,7 @@ describe('the First Spirit milestone', () => {
       inHive: true,
     });
     const ids = MILESTONES.map((m) => m.id);
-    expect(ids.slice(ids.indexOf('unseal-saturn'))).toEqual(['unseal-saturn', 'first-spirit', 'abyss-reached', 'abyss-crossed']);
+    expect(ids.slice(ids.indexOf('unseal-saturn'))).toEqual(['unseal-saturn', 'first-spirit', 'abyss-reached', 'binah-lit', 'chokmah-lit', 'abyss-crossed']);
   });
 
   it('is reached once Spirit forms in the hive, and not before', () => {
@@ -24,6 +25,25 @@ describe('the First Spirit milestone', () => {
     expect(spirit.reached(laid)).toBe(false);
     const meeting = PLAYERS.plain.find((m) => m.id === 'build-meeting')!;
     expect(spirit.reached(meeting.tend(laid, 0))).toBe(true);
+  });
+});
+
+describe('the Supernals’ points milestones (#36)', () => {
+  const binah = MILESTONES.find((m) => m.id === 'binah-lit')!;
+  const chokmah = MILESTONES.find((m) => m.id === 'chokmah-lit')!;
+
+  it('registers Binah lit and Chokmah lit, once per run, recorded with their hive', () => {
+    expect([binah, chokmah].map(({ id, label, target, inHive }) => ({ id, label, target, inHive }))).toEqual([
+      { id: 'binah-lit', label: 'Binah lit', target: 'recorded, not tuned', inHive: true },
+      { id: 'chokmah-lit', label: 'Chokmah lit', target: 'recorded, not tuned', inHive: true },
+    ]);
+  });
+
+  it('is reached as the Supernals sanctum absorbs a third, then two thirds, of its resistance', () => {
+    const { state } = besideSupernals();
+    expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.3)))).toEqual([false, false]);
+    expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.4)))).toEqual([true, false]);
+    expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.7)))).toEqual([true, true]);
   });
 });
 
@@ -68,9 +88,19 @@ describe('the Citrinitas arc over 150h (#30, #31)', () => {
     expect(hiveOf(report, 'abyss-crossed')).toBe(recorded[seed].hive);
   }, 120_000);
 
+  it.each(SEEDS)('records Binah, then Chokmah, lit after the Abyss is reached and before it is crossed, in the crossing hive, on seed %i (#36)', (seed) => {
+    const report = run(seed);
+    const [reached, binah, chokmah, crossed] = ['abyss-reached', 'binah-lit', 'chokmah-lit', 'abyss-crossed'].map((id) => minuteOf(report, id)!);
+    expect(reached).toBeLessThanOrEqual(binah!);
+    expect(binah).toBeLessThanOrEqual(chokmah!);
+    expect(chokmah).toBeLessThanOrEqual(crossed!);
+    expect(hiveOf(report, 'binah-lit')).toBe(recorded[seed].hive);
+    expect(hiveOf(report, 'chokmah-lit')).toBe(recorded[seed].hive);
+  }, 120_000);
+
   it.each(SEEDS)('prints every Citrinitas milestone in the 150h report on seed %i, reached or not', (seed) => {
     const lines = formatReport(run(seed));
-    for (const label of ['♄ unsealed', 'First Spirit', 'Abyss reached', 'Abyss crossed']) {
+    for (const label of ['♄ unsealed', 'First Spirit', 'Abyss reached', 'Binah lit', 'Chokmah lit', 'Abyss crossed']) {
       expect(lines.filter((l) => l.startsWith(`  ${label} · `))).toHaveLength(1);
     }
   }, 120_000);

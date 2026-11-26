@@ -5,7 +5,9 @@
  */
 import { arcOf, arcRules } from './arc';
 import { TUNING, type BuiltArc } from './catalogue';
-import { hexOf, keyOf, OPENING_DIRECTION, ring, type Hive, type Planet } from './hive';
+import { hexOf, keyOf, OPENING_DIRECTION, ring, type CellKey, type Hive, type Planet } from './hive';
+import { pointLit, type SupernalPoint } from './supernals';
+import type { Num } from './num';
 import { bordersHive } from './target';
 import { hiveRates } from './routing';
 import { spiritForms } from './meeting';
@@ -20,6 +22,8 @@ type Judged = {
   readonly history: readonly HistoryEntry[];
   /** Whether the Abyss is crossed; absent counts as not. */
   readonly abyssCrossed?: boolean;
+  /** The qi each qliphah has absorbed, which lights the Supernals' points; absent counts as none. */
+  readonly absorbed?: Readonly<Record<CellKey, Num>>;
 };
 
 export interface GoalItem {
@@ -131,12 +135,19 @@ const orCrossed =
   (state: Judged): boolean =>
     crossed(state) || done(state);
 
+/** Whether the Supernals' `point` is lit (supernals.ts): every point once the Abyss is crossed. */
+const lit =
+  (point: SupernalPoint) =>
+  (state: Judged): boolean =>
+    pointLit(state, point);
+
 /**
  * Citrinitas's priority list (spec 07, Goal line): a new hive's first two
  * Goals, then `Swarm`, done once a hive has been founded in Citrinitas, then
- * `Make Spirit` before the Abyss, since only Spirit crosses it. Once the Abyss is
- * crossed the Goal reads `The Abyss is crossed`, never done, in every hive
- * until spec 08 replaces it.
+ * `Make Spirit` before the Abyss, since only Spirit crosses it. Once reached,
+ * the Supernals' points light in turn, Binah, Chokmah, then Kether, which is
+ * the crossing (#36). Once the Abyss is crossed the Goal reads `The Abyss is
+ * crossed`, never done, in every hive until spec 08 replaces it.
  */
 const CITRINITAS_GOALS: readonly GoalItem[] = [
   { text: 'Place Sol where its qi reaches the Heart', done: orCrossed(solReachesHeart) },
@@ -145,6 +156,8 @@ const CITRINITAS_GOALS: readonly GoalItem[] = [
   { text: `Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all`, done: orCrossed(abyssJellyPaid) },
   { text: 'Make Spirit', done: orCrossed(spiritMade) },
   { text: 'Reach the Abyss', done: abyssReached },
+  { text: 'Light Binah', done: lit('Binah') },
+  { text: 'Light Chokmah', done: lit('Chokmah') },
   { text: 'Cross the Abyss', done: crossed },
   { text: 'The Abyss is crossed', done: () => false },
 ];
