@@ -1704,3 +1704,18 @@ On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end 
 **Notes for the next ticket**
 - #28: append each third variety at index 2 of `VARIETIES`; the grant, the drag source, placement refusal and the `${planet} 7` skip come for free. Add a `PREDICATES` entry and a Grimoire `FIXED` entry (copy.test lists the titles).
 - #30 / #31: the plain player never places Shemesh, so the hours are unchanged. A player who moves a ring-1 Sol to Shemesh trades the Fire triplicity bonus for Spirit honey ×1, and makes Spirit (the `Make Spirit` Goal) without a meeting.
+
+### #28 ☽, ☿ and ♀ third varieties
+
+**Built**: Levanah (☽, Salt, Water), Kokab (☿, Mercury, Air) and Nogah (♀, Mercury, Earth), at index 2 of `VARIETIES`, granted at level 7 in Citrinitas by #27's rule. Three `VarietyInfo` flags: `reflects` and `gathers` are read by `meetingsOf` (meeting.ts); `bridges` by `stepsOn` (reach.ts). routing.ts untouched. Inspector lines, Grimoire entries `☽ Levanah`, `☿ Kokab`, `♀ Nogah`, glossary entries. Tests: `src/engine/third-varieties.test.ts` (grants, and each geometry against its plain siblings in the same cells, Kokab's spoke fixture among them). No save change.
+
+**Improvised**:
+- The names (Hebrew: Levanah the Moon, Kokab the star Mercury, Nogah Venus's brightness) and tints (each keeps its first variety's).
+- Levanah: for meetings, it and the cells two steps along a straight line count as beside each other, whatever lies between.
+- Kokab: for meetings, its leaving qi carries every tint its walk has taken; the cells beside it read that too, so they meet when qi passes them.
+- Nogah: links to the six off-line cells two steps away, for routes and paths.
+- No new number.
+
+**Notes for the next ticket**
+- #30: the plain player's meeting rule is a straight spoke Shemesh (ring 4) → Luna → Kronos → Kokab (ring 1) → Heart (see mechanics-citrinitas.md). Needs ☉ ☿ at level 7 and ♄ unsealed.
+

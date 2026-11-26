@@ -97,6 +97,18 @@ _Avoid_: Beam, laser, Sol II
 ☉'s third variety (Sulphur, Fire), granted at ☉ level 7 in Citrinitas. A source like Sol. The qi it sends into the Heart (its own, and any route's it passes on) arrives as **Spirit**, so it works only from ring 1. It is not a **Meeting**.
 _Avoid_: Sol III, Spirit glyph, quickener
 
+**Levanah**:
+☽'s third variety (Salt, Water), granted at ☽ level 7 in Citrinitas. It fixes Tide like Luna. For **Meetings**, Levanah and the cells two steps from it in a straight line count as beside each other, whatever lies between; routes are unchanged.
+_Avoid_: Luna III, mirror, reflector
+
+**Kokab**:
+☿'s third variety (Mercury, Air), granted at ☿ level 7 in Citrinitas. For **Meetings**, the qi leaving it carries every tint its route has taken so far, not only the last, so one route through Fire, Water and Earth glyphs, then Kokab, meets there.
+_Avoid_: Hermes III, collector, prism
+
+**Nogah**:
+♀'s third variety (Mercury, Earth), granted at ♀ level 7 in Citrinitas. It links to the six cells two steps away that lie between the straight lines, each one step long for routing and path reach, whatever lies between.
+_Avoid_: Aphrodite III, knight, bridge
+
 **Ishtar**:
 ♀'s second variety (Mercury, Water). It diverts into the target from up to two cells away, so a glyph set back from the qliphoth, out of their drain, can still feed a conquest.
 _Avoid_: Magnet, ranged, Aphrodite II

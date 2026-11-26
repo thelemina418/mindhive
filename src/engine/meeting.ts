@@ -4,11 +4,25 @@
  * the qi leaving the occupied cells beside it carry Fire, Water, Air and Earth
  * between them. The Heart and stranded cells count for nothing: no qi leaves
  * them. All the qi leaving a meeting is Spirit (the router converts it).
+ * Two third varieties stretch the rule: the qi leaving Kokab carries every
+ * tint its walk has taken, and Levanah and the cells two steps from it in a
+ * straight line count as beside each other.
  */
 import { CATALOGUE, FOUR_ELEMENTS, type TintElement } from './catalogue';
-import { hexOf, keyOf, neighbours, type CellKey, type Hex, type Hive } from './hive';
+import { DIRECTIONS, hexOf, keyOf, neighbours, type CellKey, type Hex, type Hive } from './hive';
+import { glyphAt } from './placement';
 import { gt, ZERO } from './num';
 import type { HiveRates } from './routing';
+
+/**
+ * The cells a meeting at `c` reads: its six neighbours, then the cells two
+ * steps away along each straight line when either end reflects (Levanah).
+ */
+function besideForMeetings(hive: Hive, c: Hex): Hex[] {
+  const reflects = (x: Hex) => !!glyphAt(hive, x)?.reflects;
+  const far = DIRECTIONS.map((d) => ({ q: c.q + 2 * d.q, r: c.r + 2 * d.r })).filter((x) => reflects(c) || reflects(x));
+  return [...neighbours(c), ...far];
+}
 
 /**
  * The meetings among the cells `walks` pass through, read in one pass: each
@@ -21,20 +35,24 @@ export function meetingsOf(hive: Hive, walks: readonly { readonly cells: readonl
   const leaving = new Map<CellKey, Set<TintElement>>();
   for (const { cells } of walks) {
     let tint: TintElement | null = null;
+    /** Every tint the walk has taken so far, which a gathering glyph (Kokab) carries on. */
+    const taken = new Set<TintElement>();
     for (const c of cells) {
       const k = keyOf(c);
       const content = hive.contents[k];
       if (!content) continue;
-      if (content.kind === 'glyph') tint = CATALOGUE[content.variety].tint ?? tint;
+      const info = content.kind === 'glyph' ? CATALOGUE[content.variety] : null;
+      tint = info?.tint ?? tint;
+      if (tint) taken.add(tint);
       const at = leaving.get(k) ?? new Set<TintElement>();
       leaving.set(k, at);
-      if (tint) at.add(tint);
+      for (const t of info?.gathers ? taken : tint ? [tint] : []) at.add(t);
     }
   }
   const meetings = new Set<CellKey>();
   for (const [k, own] of leaving) {
     const met = new Set(own);
-    for (const n of neighbours(hexOf(k))) for (const t of leaving.get(keyOf(n)) ?? []) met.add(t);
+    for (const n of besideForMeetings(hive, hexOf(k))) for (const t of leaving.get(keyOf(n)) ?? []) met.add(t);
     if (FOUR_ELEMENTS.every((e) => met.has(e))) meetings.add(k);
   }
   return meetings;

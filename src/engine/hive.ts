@@ -112,17 +112,18 @@ export const PLANET_SYMBOL: Record<Planet, string> = {
 };
 
 /** A glyph's variety, always shown by name next to its planet's symbol. */
-export type Variety = 'Sol' | 'Helios' | 'Shemesh' | 'Luna' | 'Selene' | 'Hermes' | 'Thoth' | 'Aphrodite' | 'Ishtar' | 'Ares' | 'Zeus' | 'Kronos' | 'Shabbathai';
+export type Variety = 'Sol' | 'Helios' | 'Shemesh' | 'Luna' | 'Selene' | 'Levanah' | 'Hermes' | 'Thoth' | 'Kokab' | 'Aphrodite' | 'Ishtar' | 'Nogah' | 'Ares' | 'Zeus' | 'Kronos' | 'Shabbathai';
 
 /**
  * The varieties of each planet in the order they become available: the first
- * with the planet, the second in Albedo at the planet's first variety level.
+ * with the planet, the second in Albedo at the planet's first variety level,
+ * the third in Citrinitas at its second (each third named in Hebrew).
  */
 export const VARIETIES: Partial<Record<Planet, readonly Variety[]>> = {
   Sun: ['Sol', 'Helios', 'Shemesh'],
-  Moon: ['Luna', 'Selene'],
-  Mercury: ['Hermes', 'Thoth'],
-  Venus: ['Aphrodite', 'Ishtar'],
+  Moon: ['Luna', 'Selene', 'Levanah'],
+  Mercury: ['Hermes', 'Thoth', 'Kokab'],
+  Venus: ['Aphrodite', 'Ishtar', 'Nogah'],
   Mars: ['Ares'],
   Jupiter: ['Zeus'],
   Saturn: ['Kronos', 'Shabbathai'],

@@ -48,10 +48,13 @@ export type Concept =
   | 'Decans'
   | 'Spirit'
   | 'Shemesh'
+  | 'Levanah'
+  | 'Kokab'
+  | 'Nogah'
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Jupiter', 'Zeus', 'Saturn', 'Kronos', 'Shabbathai', 'Decans', 'Spirit', 'Shemesh'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Jupiter', 'Zeus', 'Saturn', 'Kronos', 'Shabbathai', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
@@ -160,6 +163,10 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   Spirit: (s) => spiritForms(hiveRates(s)),
   // ☉'s third variety, once granted: in Citrinitas, at ☉'s second variety level.
   Shemesh: (s) => availableVarieties(s, 'Sun').includes('Shemesh'),
+  // ☽ ☿ ♀'s third varieties, likewise.
+  Levanah: (s) => availableVarieties(s, 'Moon').includes('Levanah'),
+  Kokab: (s) => availableVarieties(s, 'Mercury').includes('Kokab'),
+  Nogah: (s) => availableVarieties(s, 'Venus').includes('Nogah'),
 };
 
 /**
