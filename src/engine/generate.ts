@@ -119,13 +119,19 @@ const saturnCell = (table: ResistanceTable, swarms: number): CellState => sealed
  * two ring-4 cells, never on or beside an opening cell or `placed` (the other
  * sanctums), drawn by `rand` after everything else, so no earlier draw moves.
  * Sealed and Spirit-locked at Citrinitas's ring 4 × its Supernals multiple,
- * in any arc; open once the Abyss is `crossed`, a wall that falls only once.
+ * in any arc, once the swarms have paid `abyssJelly` royal jelly in all
+ * (`jellyPaid`); before that its site is kept but its cell unmapped (#31).
+ * Open once the Abyss is `crossed`, a wall that falls only once.
  */
-function supernals(rand: () => number, placed: readonly Hex[], near: (c: Hex, others: readonly Hex[]) => boolean, swarms: number, crossed: boolean) {
+function supernals(rand: () => number, placed: readonly Hex[], near: (c: Hex, others: readonly Hex[]) => boolean, swarms: number, jellyPaid: Num, crossed: boolean) {
   const free = cellsWithin(5).filter((c) => ring(c) === 5 && inwardNeighbours(c) === 2 && !near(c, placed));
   const cell = pick(rand, free);
   const table = TUNING.resistance.Citrinitas;
-  const state: CellState = crossed ? { kind: 'open' } : sealedCell(table, 4, 'Supernals', 'Spirit', swarms);
+  const state: CellState = crossed
+    ? { kind: 'open' }
+    : gte(jellyPaid, TUNING.abyssJelly)
+      ? sealedCell(table, 4, 'Supernals', 'Spirit', swarms)
+      : { kind: 'unmapped' };
   return { key: keyOf(cell), state };
 }
 
@@ -147,7 +153,7 @@ function supernals(rand: () => number, placed: readonly Hex[], near: (c: Hex, ot
  * n ordinary qliphoth are element-locked to an element the arc can make,
  * Fire among them once ♂ is in `unsealed` (`lockElements`).
  * Wherever the ♄ sanctum is mapped, the Supernals sanctum is drawn last, in
- * ring 5 (`supernals`): sealed until the Abyss is `crossed`, then open.
+ * ring 5 (`supernals`): mapped and sealed once `abyssJelly` is paid, open once the Abyss is `crossed`.
  * Allowance is the opening ☉ 1 and ☽ 1.
  */
 export function generateHive(seed: number, swarmCount: number, unsealed: readonly Planet[] = [], jellyPaid: Num = ZERO, crossed = false): Hive {
@@ -199,7 +205,7 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
   }
   if (sites.Saturn) {
     // Drawn after the locks, so every hive's other cells are as they were before the Abyss.
-    const { key, state } = supernals(rand, placed, near, swarmCount, crossed);
+    const { key, state } = supernals(rand, placed, near, swarmCount, jellyPaid, crossed);
     sites.Supernals = key;
     cells[key] = state;
   }

@@ -4,9 +4,9 @@ import { signal } from '@preact/signals';
 import { App } from './App';
 import { inspect } from './Inspector';
 import { entryFor, Grimoire } from './Grimoire';
-import { hexOf, hiveRates, keyOf, ring, type Concept, type GameState, type Hex } from '../engine/engine';
+import { generateHive, hexOf, hiveRates, TUNING, keyOf, ring, type Concept, type GameState, type Hex } from '../engine/engine';
 import { fmt } from '../engine/num';
-import { saturnHive } from '../engine/saturn.test-helper';
+import { SATURN_JELLY, saturnHive } from '../engine/saturn.test-helper';
 import { besideSupernals, citrinitasState } from '../engine/abyss.test-helper';
 
 const html = (s: GameState, inspected: Hex | null = null) =>
@@ -36,6 +36,14 @@ describe('the Abyss on the map', () => {
     expect(h).not.toContain('class="supernal"');
   });
 
+  it('draws the Supernals mark from the start of Citrinitas, on its unmapped cell before `abyssJelly` is paid', () => {
+    const s = citrinitasState();
+    const early = { ...s, hive: generateHive(s.seed, 3, s.unsealed, SATURN_JELLY) };
+    const [, kind, inner] = drawn(html(early), hexOf(early.hive.sanctums.Supernals!));
+    expect(kind).toBe('abyss');
+    expect(inner!.match(/class="supernal"/g)).toHaveLength(3);
+  });
+
   it('draws the Abyss in the Albedo hive ♄ fell in, from that moment', () => {
     const s = saturnHive();
     const fell = { ...s, unsealed: [...s.unsealed, 'Saturn' as const], hive: { ...s.hive, cells: { ...s.hive.cells, [s.hive.sanctums.Saturn!]: { kind: 'open' as const } } } };
@@ -58,6 +66,13 @@ describe('the Supernals sanctum in the Inspector', () => {
     expect(html(state, cell)).toMatch(/>Target</);
     const far = citrinitasState();
     expect(html(far, hexOf(far.hive.sanctums.Supernals!))).not.toMatch(/>Target</);
+  });
+
+  it('says when an unmapped Supernals sanctum will be mapped', () => {
+    const s = citrinitasState();
+    const early = { ...s, hive: generateHive(s.seed, 3, s.unsealed, SATURN_JELLY) };
+    const site = hexOf(early.hive.sanctums.Supernals!);
+    expect(inspect(site, early, hiveRates(early))).toEqual(['Supernals · beyond this arc', `Mapped once ${TUNING.abyssJelly} royal jelly has been paid in all`]);
   });
 
   it('names an Abyss cell', () => {

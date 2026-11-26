@@ -43,7 +43,8 @@ export const TUNING = {
   /**
    * A crystal (Kronos, mechanics-citrinitas.md): a route walk passing a
    * crystal cell takes ×this, once however many crystals it passes (ADR 0004).
-   * A layout factor, never levelled. Provisional: #31 may tune it.
+   * A layout factor, never levelled. Confirmed by #31's scan: 1.25–2 moves
+   * no milestone hour.
    */
   crystal: 1.5,
   /**
@@ -85,9 +86,9 @@ export const TUNING = {
     Kaph: 0.5,
     /** The share of its resistance each qliphah beside a conquest counts as absorbed (mechanics-albedo.md). */
     Mem: 0.1,
-    /** A crystal's factor +this (mechanics-citrinitas.md, provisional). */
+    /** A crystal's factor +this (mechanics-citrinitas.md; confirmed by #31's scan). */
     Zain: 0.5,
-    /** Qi diverted into any qliphah counts +this share against resistance (mechanics-citrinitas.md, provisional). */
+    /** Qi diverted into any qliphah counts +this share against resistance (mechanics-citrinitas.md; derived with the Supernals multiple, #31). */
     Cheth: 0.25,
   } as Readonly<Record<PathName, number>>,
   /** Path strength is 1 + this × ln(links). */
@@ -130,6 +131,14 @@ export const TUNING = {
    */
   saturnJelly: 500,
   /**
+   * The royal jelly every swarm so far must have paid, in all, before a new
+   * hive maps the Supernals sanctum (spec 07; its mark is drawn from the start
+   * of Citrinitas, but it cannot be reached before). Derived with the
+   * Supernals multiple: it puts the Abyss crossed at about 130–140h for the
+   * plain player (docs/build-log.md, #31).
+   */
+  abyssJelly: 1300,
+  /**
    * Each arc's resistance table (ADR 0005): an ordinary qliphah's resistance
    * in each ring (rings[0] is ring 1), and each sanctum's as a multiple of
    * its ring's. Set so the plain pace player reaches the progression map's
@@ -143,9 +152,10 @@ export const TUNING = {
   resistance: {
     Nigredo: { rings: [1_000, 18_000], sanctums: { Mercury: 4 / 3, Venus: 1 } },
     Albedo: { rings: [1_000, 18_000, 40_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Saturn: 80 } },
-    // Provisional (#18, #19): Albedo's rings and multiples, ring 4 at ×2.5 ring 3, the shared swarmFactor. #31 derives it.
-    // Provisional (#22): the Supernals at ×1000 ring 4's, far beyond ♄'s ×80 of ring 3; read in any hive that maps its cell.
-    Citrinitas: { rings: [1_000, 18_000, 40_000, 100_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Supernals: 1_000 } },
+    // Derived (#31, docs/build-log.md): Albedo's rings 1–3 and multiples, ring 4 at 100 000 and the shared swarmFactor,
+    // confirmed by the scan; the Supernals at ×45 000 of ring 4, mapped once `abyssJelly` is paid, set so the hive
+    // that may cross does so at about 130–140h. ♄'s ×80 (Albedo's table) confirmed: ♄ unsealed at 57.5–62.5h.
+    Citrinitas: { rings: [1_000, 18_000, 40_000, 100_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Supernals: 45_000 } },
   } as Readonly<Record<BuiltArc, ResistanceTable>>,
   /**
    * The elements a qliphah may be locked to in each arc: those the arc can
@@ -179,10 +189,11 @@ export const TUNING = {
   /**
    * The decans (spec 07, #24): each decan's next level costs base ×
    * growth^level honey, and each level adds `bonus` to its ruler's factor on
-   * a route through its shape (ADR 0004). Provisional: base is 100 × its
+   * a route through its shape (ADR 0004). Base is 100 × its
    * sign's base cost, ×2 for II and ×4 for III; growth 1.8; bonus 0.2 for a
    * line, 0.3 for a triangle and 0.6 for a ring (mechanics-citrinitas.md).
-   * #31 derives them.
+   * Confirmed by #31's scan: growth 1.5–2.2, bases ×0.3–×3 and bonuses
+   * ×0.5–×2 move the plain player's crossing by at most 1.7h.
    */
   decans: {
     'Aries I': { base: 6_000_000, growth: 1.8, bonus: 0.2 }, 'Aries II': { base: 12_000_000, growth: 1.8, bonus: 0.3 }, 'Aries III': { base: 24_000_000, growth: 1.8, bonus: 0.6 },

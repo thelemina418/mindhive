@@ -38,17 +38,18 @@ const minuteOf = (report: PaceReport, id: string) => {
 /** The hive a milestone fell in, null when not reached. */
 const hiveOf = (report: PaceReport, id: string) => report.reached.find((m) => m.id === id)?.hive ?? null;
 
-describe('the Citrinitas arc over 150h (#30)', () => {
-  // docs/build-log.md (#30): recorded against the provisional Citrinitas
-  // numbers, which #31 derives. Credited minutes of ♄ unsealed, First Spirit,
-  // Abyss reached and Abyss crossed for the plain player, and the hive the
-  // Abyss was crossed in.
+describe('the Citrinitas arc over 150h (#30, #31)', () => {
+  // docs/build-log.md (#31): the derived Citrinitas table (the Supernals at
+  // ×45 000 of ring 4, mapped once 1300 royal jelly is paid, and the players
+  // holding the Abyss while Spirit diverts into it). Credited minutes of ♄
+  // unsealed, First Spirit, Abyss reached and Abyss crossed for the plain
+  // player, and the hive the Abyss was crossed in.
   const recorded = {
-    1: { minutes: [3750, 4050, 4050, 4100], hive: 9 },
-    4: { minutes: [3600, 4450, 4450, 4500], hive: 9 },
-    5: { minutes: [3450, 4200, 4200, 4300], hive: 9 },
-    7: { minutes: [3450, 4550, 4550, 4600], hive: 9 },
-    42: { minutes: [3450, 4050, 4050, 4100], hive: 10 },
+    1: { minutes: [3750, 7900, 7850, 8050], hive: 13 },
+    4: { minutes: [3600, 7450, 7450, 8150], hive: 13 },
+    5: { minutes: [3450, 7100, 7050, 7750], hive: 13 },
+    7: { minutes: [3450, 7500, 7500, 8300], hive: 13 },
+    42: { minutes: [3450, 7500, 7500, 7800], hive: 14 },
   } as const;
   const runs = new Map<number, PaceReport>();
   const run = (seed: number) => {
@@ -58,6 +59,11 @@ describe('the Citrinitas arc over 150h (#30)', () => {
 
   it.each(SEEDS)('pins the plain player’s ♄ unsealed, First Spirit, Abyss reached and Abyss crossed on seed %i', (seed) => {
     const report = run(seed);
+    // The map's targets: ♄ unsealed at about 60h, the Abyss crossed at about 130–140h.
+    const [saturn, , , crossed] = recorded[seed].minutes;
+    expect(Math.abs(saturn / 60 - 60)).toBeLessThanOrEqual(3);
+    expect(crossed / 60).toBeGreaterThan(129);
+    expect(crossed / 60).toBeLessThanOrEqual(140);
     expect(ARC.map((id) => minuteOf(report, id))).toEqual(recorded[seed].minutes);
     expect(hiveOf(report, 'abyss-crossed')).toBe(recorded[seed].hive);
   }, 120_000);

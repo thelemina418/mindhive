@@ -15,6 +15,7 @@ import {
   queenCost,
   canTarget,
   cellsWithin,
+  divertedInto,
   CATALOGUE,
   hexOf,
   HIVE_RADIUS,
@@ -108,6 +109,18 @@ export function targetGoalSanctumFirst(
 export const buyCheapestAffordable = (state: GameState): GameState => reveal(buyCheapest(state));
 
 /**
+ * Whether the hive is crossing the Abyss (#31): the Supernals sanctum can be
+ * targeted and, were it the target, Spirit would divert into it. A swarm
+ * would throw away what it has absorbed, so the players hold the hive.
+ */
+export function holdsTheAbyss(state: GameState): boolean {
+  const site = state.hive.sanctums.Supernals;
+  if (!site || !canTarget(state, hexOf(site))) return false;
+  const cell = hexOf(site);
+  return gt(divertedInto({ ...state, hive: { ...state.hive, target: cell } }, cell), 0);
+}
+
+/**
  * Swarms through `apply` at the first tending where it can (`canSwarm`) and
  * the hive conquered nothing in the whole cycle since `previous`, the last
  * tending: a stall (#60, Pace runner). A hive with no qliphah left that it
@@ -115,10 +128,11 @@ export const buyCheapestAffordable = (state: GameState): GameState => reveal(buy
  * that could conquer nothing (#75). Never at the opening tending, and
  * never with no jelly to gain: a hive that has conquered nothing has not
  * stalled, it has not started (else each new hive, whose first conquest takes
- * more than a cycle, would be swarmed at once for nothing).
+ * more than a cycle, would be swarmed at once for nothing). Never while the
+ * hive holds the Abyss (`holdsTheAbyss`, #31): the Goal is to cross it.
  */
 export function swarmOnStall(state: GameState, at: number, previous: GameState | null = null): GameState {
-  if (!previous || !canSwarm(state) || !gt(jellyGain(state), 0)) return state;
+  if (!previous || !canSwarm(state) || !gt(jellyGain(state), 0) || holdsTheAbyss(state)) return state;
   const conqueredSince = state.hive.conquered.length !== previous.hive.conquered.length;
   const nothingLeft = !cellsWithin(HIVE_RADIUS).some((c) => canTarget(state, c));
   if (conqueredSince && !nothingLeft) return state;

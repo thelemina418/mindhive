@@ -69,6 +69,9 @@ const reached =
 /** Whether the swarms have paid the royal jelly a new hive needs to map the ♄ sanctum (`saturnJelly`). */
 const saturnJellyPaid = (state: Judged): boolean => gte(jellyPaid(state), TUNING.saturnJelly);
 
+/** Whether the swarms have paid the royal jelly a new hive needs to map the Supernals sanctum (`abyssJelly`, #31). */
+const abyssJellyPaid = (state: Judged): boolean => gte(jellyPaid(state), TUNING.abyssJelly);
+
 /** Whether the hive has swarmed at least once. */
 const swarmed = (state: Judged): boolean => state.swarms >= 1;
 
@@ -139,6 +142,7 @@ const CITRINITAS_GOALS: readonly GoalItem[] = [
   { text: 'Place Sol where its qi reaches the Heart', done: orCrossed(solReachesHeart) },
   { text: 'Conquer the shell beside the Heart', done: orCrossed(shellConquered) },
   { text: 'Swarm', done: orCrossed(citrinitasHive) },
+  { text: `Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all`, done: orCrossed(abyssJellyPaid) },
   { text: 'Make Spirit', done: orCrossed(spiritMade) },
   { text: 'Reach the Abyss', done: abyssReached },
   { text: 'Cross the Abyss', done: crossed },

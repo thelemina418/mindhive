@@ -1,13 +1,13 @@
 # Citrinitas mechanics
 
-The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every improvised number and effect of Citrinitas is recorded here. `mechanics-albedo.md` and `mechanics-nigredo.md` still hold everything Citrinitas leaves as it was. All numbers can be tuned through the pace runner. A number marked **provisional** is a placeholder for #31 (Derive Citrinitas's tables) to derive (ADR 0005).
+The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every improvised number and effect of Citrinitas is recorded here. `mechanics-albedo.md` and `mechanics-nigredo.md` still hold everything Citrinitas leaves as it was. All numbers can be tuned through the pace runner. #31 derived or confirmed every number that was provisional (ADR 0005); its scan is in `docs/build-log.md` and the result is under *Citrinitas's resistance table (#31)* below.
 
 ## The arc
 
 - `arcOf(state)` is Citrinitas once ♄ is unsealed (and the hive has swarmed). It reads only `swarms` and `unsealed` (ADR 0006).
 - Citrinitas's rules (`arcRules`): radius 4, automated targeting on, `autoBuy` on. `autoBuy` is false in Nigredo and Albedo, so automation is a property of the arc.
 - When ♄ falls the arc changes at once, but the hive ♄ fell in keeps its Albedo cells and radius 3. The next hive a swarm founds is a Citrinitas hive, because the generator reads `unsealed`.
-- `TUNING.resistance.Citrinitas` is **provisional** (#18, kept by #19): Albedo's rings 1–3 (1 000, 18 000, 40 000) with ring 4 at **100 000** (×2.5 ring 3), the same ☿ ♀ ♂ ♃ sanctum multiples, and no ♄ multiple, since ♄ is unsealed in every Citrinitas hive. The swarm factor is the shared `TUNING.conquest.swarmFactor` (1.05 per swarm); the table has no factor of its own. #31 derives all of it (ADR 0005).
+- `TUNING.resistance.Citrinitas` is **derived** (#31; set by #18, kept by #19): Albedo's rings 1–3 (1 000, 18 000, 40 000) with ring 4 at **100 000** (×2.5 ring 3), the same ☿ ♀ ♂ ♃ sanctum multiples, and no ♄ multiple, since ♄ is unsealed in every Citrinitas hive. The swarm factor is the shared `TUNING.conquest.swarmFactor` (1.05 per swarm); the table has no factor of its own. #31's scan confirmed rings 1–4 and the shared factor, and set the Supernals multiple (below).
 - `TUNING.lockElements.Citrinitas` is Water, Air, Earth and Fire, in that order, so a Citrinitas hive draws locks from the same list an Albedo hive with ♂ unsealed does.
 - The Citrinitas Goal list is begun (#18, so that every arc-keyed record covers the arc): `Place Sol where its qi reaches the Heart`, `Conquer the shell beside the Heart`, `Swarm` (done once the hive reaches ring 4, so once a hive has been founded in Citrinitas). The Spirit and Abyss tickets add their items.
 
@@ -22,10 +22,10 @@ The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every
 
 - The ♄ cell from #68 and #75 is **adopted** as ♄'s sanctum. It is a ring-4 edge cell, mapped beyond the radius in an Albedo hive once ♂ and ♃ are unsealed and 500 royal jelly has been paid.
 - **Targetable beyond the radius.** A sealed sanctum mapped beyond the radius can be targeted once it borders the hive (`isTargetable` asks `isMapped`). Automated targeting follows the same rule, and `nextAutoTarget` looks one ring past the radius for it. Ordinary qliphoth beyond the radius stay unmapped and untargetable.
-- **Resistance**: Albedo's ring 3 (40 000) × ♄'s sanctum multiple × `swarmFactor`^swarms. The multiple, `TUNING.resistance.Albedo.sanctums.Saturn`, is **provisional at ×80** (3 200 000 before the per-swarm factor). It replaces the placeholder #68 set, which was never read.
+- **Resistance**: Albedo's ring 3 (40 000) × ♄'s sanctum multiple × `swarmFactor`^swarms. The multiple, `TUNING.resistance.Albedo.sanctums.Saturn`, is **×80**, confirmed by #31 (3 200 000 before the per-swarm factor). It replaces the placeholder #68 set, which was never read.
 - **Inspector**: the cell reads as every sanctum does (`♄ Sanctum · Saturn`, `Conquering it unseals Saturn`, `Resistance … · …%`) and offers `Target` once it borders the hive. It no longer reads `♄ sanctum · sealed`.
 - **Unsealing** goes through the existing sanctum rules: ♄ joins `unsealed` for good, its allowance is 1 (plus its levels), habits can be attuned to it, and ♑ and ♒ open.
-- **♑ and ♒ base costs** are **provisional**: Capricorn 250 000 and Aquarius 360 000, after Pisces's 180 000, priced for when ♄ arrives (about 60h).
+- **♑ and ♒ base costs** are confirmed by #31 (×0.3 to ×3 moves no milestone): Capricorn 250 000 and Aquarius 360 000, after Pisces's 180 000, priced for when ♄ arrives (about 60h).
 - **Lock elements**: ♄ adds none, since Earth is already in every arc's list.
 - Once conquered, the ♄ cell is open and stays drawn, since `hive.sanctums` still names it. It lies past the hive's radius, so nothing can be placed on it and it borders nothing for targeting.
 - **Goal**: Albedo's list continues `Reach the ♄ sanctum` → `Unseal ♄` → `Swarm`. Once ♄ is unsealed the arc is Citrinitas and its list applies.
@@ -35,7 +35,7 @@ The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every
 - **Kronos**: Salt, tints Earth. Its Salt fixes no Tide: it is spent on the crystal, and the qi passes on unchanged but for its Earth tint.
 - **Restriction** (#20). A route can't step between Kronos and the two cells beside it in its own ring, in either direction. It steps only to and from its inward and outward neighbours (on ring 1, inward includes the Heart). The rule lives in the shared step rule (`stepsOn`, `reach.ts`), so routing and path reach agree, and it also refuses a Thoth jump or a Helios line that would land on Kronos along its ring. Every hex cell has exactly two neighbours in its own ring, so Kronos always closes two sides.
 - **Crystals** (#20). At the end of each credited flow session, every cell holding a Kronos with qi passing through it (`byCell[k].through > 0` in the flow layout) becomes a crystal. "Credited" means a visible session ending with trusted time, or hidden time answered Working. A session with hidden time answered Not working leaves none, even for its visible part, and neither does a breather. Crystals are `hive.crystals`, a list of cell keys in the order made. A crystal is a mark, not an occupant: it stays when Kronos is moved or removed, anything may be placed on the cell, and a swarm clears it, because it founds a new hive.
-- **A crystal's factor**: a route walk passing a crystal cell (whatever occupies it) takes ×`TUNING.crystal` **(1.5, provisional)**, once per walk however many crystals it passes (ADR 0004). It applies at the first crystal cell, after that cell's glyph, so diversion, Tide and honey downstream all scale.
+- **A crystal's factor**: a route walk passing a crystal cell (whatever occupies it) takes ×`TUNING.crystal` **(1.5, confirmed by #31)**, once per walk however many crystals it passes (ADR 0004). It applies at the first crystal cell, after that cell's glyph, so diversion, Tide and honey downstream all scale.
 - **Inspector**: Kronos's line is `Closed on two sides; leaves a crystal where its qi passes`. A crystal cell adds `Crystal · ×1.5 on each route through it` as its fourth line. When that would make six lines (a source or Tide store with a conquest line), the last two share one line, joined by ` · `, so the Inspector stays at five.
 - **Map**: the closed sides are heavy gold strokes on the two edges Kronos shares with its own ring. A crystal is a fine dashed inner hex in gold. Both are gold and ground only.
 - **Swarm**: *Resets* gains `Crystals`.
@@ -87,7 +87,7 @@ All three are **improvised**, named in Hebrew like Shemesh and Shabbathai (the M
 - **One effect form.** Every decan multiplies its ruler's qi on a route that passes through its shape: the route's factor for that planet is `1 + Σ bonus × level` over that planet's decans whose shape cells the route passes. The factor is taken once per route walk at the first glyph of the planet, beside (multiplied with) the signs' ruler multiplier: decans of one planet sum, never compound (ADR 0004). The shape is a layout condition and never depends on a level. Honey is still made only at the Heart (ADR 0001).
 - **Shapes** (`src/engine/shapes.ts`): `line`, three of the ruler's glyphs in consecutive cells along one axis; `triangle`, three mutually adjacent; `ring`, six on every neighbour of one cell (the centre may hold anything). A glyph is in a shape's cells if it belongs to any instance of it. The Inspector shows `Shape met` when any instance stands on the hive.
 - **Effect lines** are generated from the data: `Routes through three ♂ in a line: ♂ qi +20% a level` (line), `three ☉ in a triangle` (triangle), `six ♀ ringing a cell` (ring).
-- **♈–♋ (chosen in #24)**, **provisional** numbers:
+- **♈–♋ (chosen in #24)**, numbers confirmed by #31:
 
 | Decan | Ruler | Shape | Bonus a level | Base | Growth |
 |---|---|---|---|---|---|
@@ -105,8 +105,8 @@ All three are **improvised**, named in Hebrew like Shemesh and Shabbathai (the M
 | ♋ III | ☽ | ring | +60% | 32 000 | 1.8 |
 
   Rings go to ☉ ☽ ♀, whose allowance runs largest; ♂ ♃ ♄, whose glyphs are few, get lines or a triangle. A ring asks six glyphs, so it pays most.
-- **Base and growth rule** (all 36, provisional): base = 100 × its sign's base cost, ×2 for II and ×4 for III; growth 1.8. Bonus 0.2 for a line, 0.3 for a triangle, 0.6 for a ring. All in `TUNING.decans`.
-- **♌–♓ (chosen in #25)**, the same one effect form and the same base, growth and bonus rules, **provisional** numbers:
+- **Base and growth rule** (all 36, confirmed by #31): base = 100 × its sign's base cost, ×2 for II and ×4 for III; growth 1.8. Bonus 0.2 for a line, 0.3 for a triangle, 0.6 for a ring. All in `TUNING.decans`.
+- **♌–♓ (chosen in #25)**, the same one effect form and the same base, growth and bonus rules, numbers confirmed by #31:
 
 | Decan | Ruler | Shape | Bonus a level | Base | Growth |
 |---|---|---|---|---|---|
@@ -144,22 +144,23 @@ All three are **improvised**, named in Hebrew like Shemesh and Shabbathai (the M
 
 Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scaled by strength (`1 + 0.5·ln links`) like the eleven; each base is in `TUNING.paths`. Crystals sit on ♄'s path with ☉, conquest on its path with ♂.
 
-- **Zain** ♄–☉ (Lovers): `A crystal’s factor +0.5`. A crystal multiplies a route walk by `TUNING.crystal + 0.5 × strength` (×2 at strength 1), still once per walk. **0.5 is provisional.**
-- **Cheth** ♄–♂ (Chariot): `Qi diverted counts +25% against resistance`. Every target, any ring, multiplies `counts` by `1 + 0.25 × strength`, alongside the Queen row's conquest multiplier and Teth's outer-ring factor. Honey is unchanged. **0.25 is provisional.**
+- **Zain** ♄–☉ (Lovers): `A crystal’s factor +0.5`. A crystal multiplies a route walk by `TUNING.crystal + 0.5 × strength` (×2 at strength 1), still once per walk. **0.5, confirmed by #31.**
+- **Cheth** ♄–♂ (Chariot): `Qi diverted counts +25% against resistance`. Every target, any ring, multiplies `counts` by `1 + 0.25 × strength`, alongside the Queen row's conquest multiplier and Teth's outer-ring factor. Honey is unchanged. **0.25, kept by #31**: it is the one Citrinitas number besides the Supernals multiple that moves the crossing (Cheth 0 → 130.8–145.8h, 1 → 125.0–133.3h), and the multiple is derived with it.
 - **Inspector**: `ז Zain · ♄–☉ · Lovers`, `ח Cheth · ♄–♂ · Chariot`, then the effect and `Active · ×s` or `Not active`. The crystal cell's line still reads the base `×1.5`.
 - **Grimoire**: the Paths entry adds `Two join ♄: crystals on Zain (♄–☉), conquest on Cheth (♄–♂).`
 
 ## The Abyss and the Supernals sanctum (#22)
 
 - **Reading**: the spec's "dark ring with three dim Supernal points" is one sanctum whose mark is the three points (the Supernal triad), with ring 5 around it drawn as the Abyss.
+- **Mapped once 1 300 royal jelly is paid** (#31, `TUNING.abyssJelly`): in a hive founded before the swarms have paid it in all, the Supernals site is drawn (same seeded draw, so nothing moves) but its cell is `unmapped`. The map still draws the three points there on the Abyss, so the mark is visible from the start of Citrinitas; the Inspector reads `Supernals · beyond this arc` and `Mapped once 1300 royal jelly has been paid in all`. It cannot be reached or targeted, and the pace players build no meeting beside it. A save migrated or made before #31 keeps its hive until the next swarm.
 - **Placement**: wherever the ♄ sanctum is mapped (an Albedo hive past 500 jelly with ♂ and ♃ unsealed, and every Citrinitas hive), the generator draws one ring-5 cell bordering two ring-4 cells, never on or beside an opening cell or another sanctum. It is drawn after the locks, the last draw of the seeded PRNG, so every other cell of every hive is unchanged. `hive.sanctums.Supernals` names it; `SanctumHolder = Planet | 'Supernals'`, and a sealed cell's `sanctum` may be `'Supernals'`. The rest of ring 5 stays unmapped.
 - **Drawn**: `abyssDrawn(hive)`: the hive's ♄ cell no longer holds the sealed ♄ sanctum, i.e. ♄ is unsealed. From then the map draws unmapped ring 5 as the Abyss (`.cell.abyss`: ground fill, a broken gold edge) and the Supernals cell with three dim gold points (`.cell .supernal`); `isMapped` counts the Supernals cell. In the Albedo hive ♄ fell in, the cell is drawn but borders nothing of the hive (ring 4 there is only the ♄ cell, beyond the radius), so it can't be reached. Inspector on an Abyss cell: `Abyss · beyond this arc`.
 - **Spirit only**: the cell is sealed with `lock: 'Spirit'`. `takes` (walk.ts) gives a Spirit-locked target all of Spirit and none of any other qi, Lamed's share forced to 0. No glyph tints Spirit, so only a meeting's qi counts.
-- **Resistance** (provisional, #31 derives it): Citrinitas's ring 4 (100 000) × the Supernals multiple **×1000** (`TUNING.resistance.Citrinitas.sanctums.Supernals`), × swarmFactor per swarm, read in any arc that draws the cell. ♄'s is ×80 of ring 3, so the Supernals are "far beyond".
+- **Resistance** (derived, #31): Citrinitas's ring 4 (100 000) × the Supernals multiple **×45 000** (`TUNING.resistance.Citrinitas.sanctums.Supernals`), × swarmFactor per swarm: 4.5e9 before the factor. ♄'s is ×80 of ring 3, so the Supernals are "far beyond".
 - **Targeting**: by the same `isTargetable` rule as ♄'s (mapped beyond the radius, bordering the hive). `nextAutoTarget` scans `maxRadius + 1`, which in Citrinitas includes ring 5, and needs some glyph to divert into it, so only Spirit beside it makes it the hive's pick.
 - **Inspector**: `Supernals · <resistance> · Spirit only` (dim, as a sanctum's name), `Conquering it crosses the Abyss`, `Absorbed <share>`, and the diverting line while targeted. No 🜀 is drawn on the map: Spirit's hue stays on Spirit qi.
 - **Crossing**: conquering it unseals no planet and sets `GameState.abyssCrossed` (permanent, kept by every swarm). It counts as a sanctum for royal jelly (it is a `hive.sanctums` site). Every later hive lays the Supernals cell **open** (`generateHive(…, crossed)`): mapped, beyond the radius, holding nothing, as the ♄ cell does in the hive ♄ fell in. *Keeps* gains `The Abyss crossed`.
-- **Goal**: Citrinitas's list ends `Make Spirit`, `Reach the Abyss` (the Supernals sanctum, sealed, borders the hive; `abyssReached`), `Cross the Abyss` (the fact), `The Abyss is crossed` (never done). Once crossed, every earlier Citrinitas item counts done, so the Goal reads `The Abyss is crossed` in every later hive.
+- **Goal**: Citrinitas's list goes `Swarm`, `Swarm until 1300 royal jelly has been paid in all` (#31), `Make Spirit`, `Reach the Abyss` (the Supernals sanctum, sealed, borders the hive; `abyssReached`), `Cross the Abyss` (the fact), `The Abyss is crossed` (never done). Once crossed, every earlier Citrinitas item counts done, so the Goal reads `The Abyss is crossed` in every later hive.
 - **Disclosure** `abyss`, once ♄ is unsealed, after `qliphah`. **Grimoire** `Abyss`, at the same moment; the entry adds the coda `The Abyss is crossed. …` once it is.
 - **Contract for spec 08** (ADR 0006): the whole far side opens at once from `abyssCrossed`.
 
@@ -181,7 +182,7 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 - **Hue**: `--spirit: #b48be8` (improvised: a violet none of the four nor raw qi uses), used only by `.qi.spirit`. The stylesheet guard pins it.
 - **UI**: a meeting's route line ends ` · makes 🜀 Spirit` (it stays within five lines). The Heart's Inspector adds `🜀 Spirit · <rate> qi/s` once any arrives. Disclosure `spirit` shows a readout under honey, `Spirit · <rate> qi/s at the Heart`, from the first Spirit on (gated on the Grimoire's Spirit concept, so it never flickers).
 - **Grimoire**: Spirit appears the first time Spirit forms (or reaches the Heart, for #27).
-- **Goal**: Citrinitas's list gains `Make Spirit` after `Swarm`, done while Spirit flows in this hive's layout (per hive: a new hive must build a meeting again).
+- **Goal**: Citrinitas's list gains `Make Spirit` after `Swarm` (and, from #31, after swarming until the Abyss jelly is paid), done while Spirit flows in this hive's layout (per hive: a new hive must build a meeting again).
 
 ## Save
 
@@ -195,3 +196,28 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 - #30: both players attune a habit to ♄ once it is unsealed, buy decans cheapest first after the signs (which the engine's auto-buy buys), place each Kronos on the busiest route that has no crystal yet and move it once its cell has crystallised, and build a meeting beside the Supernals sanctum: Shemesh on a ring-4 cell, pulled by Aphrodite on the ring-4 cell beside the Supernals, then Hermes inward of her and Levanah two straight steps in. She meets with Earth, Fire, Air and Water (Levanah's reflection) around her, and her Spirit diverts into the Supernals. The full rule and the 150h hours are in `docs/build-log.md` (#30).
 - #30: runs default to 150h. From ♄ unsealed to the Abyss crossed, flat stretches are judged against 2h (`CHECKS.citrinitasGap`) instead of 3h. The stretch after the crossing is spec 08's, and only hives founded before ♄ unsealed are held to the 4–8h swarm interval.
 - A `♄ unsealed` milestone, target ~60h, recorded with the hive it fell in. With ×80 the plain player unseals ♄ at 57.5–62.5h on seeds 1, 4, 5, 7 and 42 (`docs/build-log.md`, #18).
+- #31: both players **hold the Abyss**: while Spirit would divert into the Supernals sanctum they don't swarm on a stall (`holdsTheAbyss`), since a swarm throws away what it has absorbed (ADR 0005).
+
+## Citrinitas's resistance table (#31)
+
+| What | Value |
+|---|---|
+| Rings 1–4 | 1 000, 18 000, 40 000, 100 000 |
+| ♄ sanctum (Albedo's table) | ×80 of ring 3 |
+| Supernals sanctum | ×45 000 of ring 4, Spirit only |
+| Supernals mapped | in a hive founded once the swarms have paid 1 300 royal jelly in all (`TUNING.abyssJelly`) |
+| Swarm factor | 1.05 per swarm, shared |
+
+Every other Citrinitas number (crystal, decans, Zain, Cheth, ♑ ♒) was scanned and kept. The plain player over 150h (credited hours, hive):
+
+| Seed | ♄ unsealed (~60h) | Abyss reached | Abyss crossed (130–140h) |
+|---|---|---|---|
+| 1 | 62.5 (8) | 130.8 | 134.2 (13) |
+| 4 | 60.0 (8) | 124.2 | 135.8 (13) |
+| 5 | 57.5 (8) | 117.5 | 129.2 (13) |
+| 7 | 57.5 (8) | 125.0 | 138.3 (13) |
+| 42 | 57.5 (9) | 125.0 | 130.0 (14) |
+
+- Seed 5 crosses one cycle early; no multiple fits seeds 5 and 7 both.
+- The 2h flat-stretch target is **not met**: each Citrinitas hive (12.5–17.5h) is one stretch, since the arc has only four milestones. Meeting it needs new things to reach inside the arc, not a table.
+- The scan, the searching player's runs and the reasons are in `docs/build-log.md` (#31).

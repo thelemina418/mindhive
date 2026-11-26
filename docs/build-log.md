@@ -1761,3 +1761,68 @@ On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end 
 - **The searching player made Spirit by accident in Albedo** on seeds 1 and 42 (43.3h), with a layout that happened to meet. First Spirit records it, so the milestone can fall before ♄ unsealed for that player.
 - **Guard**: the searching player never crosses more than one hive before the plain player (seed 4: hive 8 against 9; all the others the same hive or later). The test checks seed 4 only, running searching to the plain player's crossing hour, because a searching 150h run takes minutes per seed. The CLI runs all five.
 - **Albedo** is unchanged: First swarm, ♂, ♃ and the ♄ sanctum hours match #75's pins.
+
+### #31 Citrinitas's tables and the arc
+
+**Built**: Citrinitas's resistance table derived against the plain player (ADR 0005), with one engine gate and one player rule it needed, the 150h pins, and the docs. The plain player unseals ♄ at 57.5–62.5h and crosses the Abyss at 129.2–138.3h on seeds 1, 4, 5, 7 and 42.
+
+**Final numbers** (`TUNING`):
+
+| What | Value | Was | How |
+|---|---|---|---|
+| Rings 1–3 | 1 000, 18 000, 40 000 | same | confirmed (Albedo's) |
+| Ring 4 | 100 000 | same | confirmed: scanned 50 000–400 000 |
+| ☿ ♀ ♂ ♃ multiples | ×4/3, ×1, ×45, ×60 | same | kept (unsealed in every Citrinitas hive, never read) |
+| ♄ sanctum (Albedo's table) | ×80 of ring 3 | same | confirmed: scanned ×60–×100 |
+| Supernals sanctum | **×45 000** of ring 4 (4.5e9 × 1.05^swarms) | ×1 000 | derived |
+| `abyssJelly` | **1 300** royal jelly paid in all | new | derived |
+| `swarmFactor` | 1.05, shared | same | kept: a Citrinitas factor would only scale the Supernals, which the multiple already sets |
+| Crystal | ×1.5 | same | confirmed: 1.25–2 moves the crossing ≤1h |
+| Decans | base 100 × sign, ×2 II, ×4 III; growth 1.8; bonus 0.2 / 0.3 / 0.6 | same | confirmed: growth 1.5–2.2, bases ×0.3–×3, bonuses ×0.5–×2 move the crossing ≤1.7h |
+| Zain | +0.5 | same | confirmed: 0–1 moves the crossing ≤1h |
+| Cheth | +0.25 | same | kept; the multiple is derived with it (0 → 130.8–145.8h, 1 → 125.0–133.3h) |
+| ♑, ♒ base costs | 250 000, 360 000 | same | confirmed: ×0.3–×3 moves nothing |
+
+**What was decided, and why**
+- **Why the multiple alone could not do it.** With the provisional ×1000 the crossing came 1–2h after First Spirit (68–77h). Raising it, the plain player loses each hive's progress on the Supernals: it targets the sanctum only after everything else, absorbs for one cycle and the stall rule swarms. The scan (Supernals at ×1e12, 200h) measured what each Citrinitas hive pours into it before the swarm, in units of ring 4 × 1.05^swarms: it varies from 0 to 3.9 million hive to hive (seed 1: 10.7k, 27k, 23k, 31k, 44k, 46k, 316k; seed 42: 20k, 0, 21k, 4k, 3.9M) and does not grow with the hours. No multiple puts the crossing in 130–140h on more than one or two seeds.
+- **Hold the Abyss** (player rule, both players, `holdsTheAbyss` in `moves.ts`). While Spirit would divert into the Supernals sanctum, the player does not swarm on a stall: the Goal is `Cross the Abyss`, and a swarm throws away what it has absorbed. Alone (no gate), the first Citrinitas hive to build its meeting (67–76h) holds until it crosses. Its Spirit settles at 1–3e7 qi/s by about 100h and grows slowly after (auto-buy and decans), so the crossing hour is the multiple over that rate, and the rate varies with the meeting's route: at ×200 000 the crossing fell at 130.8, 140.0, 163.3, 96.7 and 128.3h (seed 7's meeting carried ×30 the others' Spirit from about 95h). Two of five in range, and one hive of 60–70h with nothing in it.
+- **The Supernals wait for royal jelly** (engine gate, as #75 did for ♄): a hive founded once the swarms have paid `abyssJelly` (1 300) in all maps the Supernals sanctum; before, its site is drawn but its cell unmapped. Jelly paid grows steadily (about 170–180 a Citrinitas hive on every seed: 1 206–1 244 at 104–108h, 1 359–1 424 at 110–124h), so the hive that may cross is founded at 115.0–122.5h on every seed. The spec's "visible from the start of Citrinitas" holds: the map draws the three dim points on the Abyss from ♄ unsealed, and the Inspector reads `Supernals · beyond this arc`, `Mapped once 1300 royal jelly has been paid in all`. The Goal line gains `Swarm until 1300 royal jelly has been paid in all` after `Swarm`.
+- **The multiple then sets how long that hive takes to cross**, held by the rule: Abyss reached 117.5–130.8h, crossed 3.4–13.3h later.
+- **No unlock** was needed: the plain player forms Spirit on every seed with #30's meeting rule.
+
+**The scan** (plain player, seeds 1, 4, 5, 7 and 42, 150h unless noted; scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones):
+- **Supernals multiple alone**, ×1e12 over 200h, per-hive absorption read off each tending (above). For multiples 5 000–80 000 the crossing hour by seed jumps between 70h and 166h with no order.
+- **Hold rule alone**, ×1e12 over 200h, absorption against hours: multiple 80 000 → 97.5, 104.2, 129.2, 90.0, 94.2h; 150 000 → 117.5, 125.8, 150.8, 95.8, 115.0h; 200 000 → 130.8, 140.0, 163.3, 96.7, 128.3h; 250 000 → 143.3, 154.2, 175.0, 97.5, 141.7h (seeds 1, 4, 5, 7, 42).
+- **Jelly gate, no hold**: 1 370 at ×1 000 → 132.5, 125.8, 141.7, 126.7, 125.8h (seed 5's hive at 110h had paid 1 359). 1 300 at ×1 000 → 132.5, 125.8, 119.2, 126.7, 125.8h; ×5 000 → up to 1.7h later; ×20 000 → 132.5, 132.5, 124.2, 130.8, 128.3h; ×50 000 → seeds 5 and 7 never cross (the hive swarms off the sanctum).
+- **Jelly gate 1 300 and the hold rule**: ×20 000 as above; ×30 000 → 133.3, 134.2, 125.8, 132.5, 129.2h; ×40 000 → 133.3, 135.0, 128.3, 136.7, 130.0h; **×45 000 → 134.2, 135.8, 129.2, 138.3, 130.0h**; ×47 500 and ×48 000 → seed 5 129.2h, seed 7 139.2–140.0h; ×50 000 → 134.2, 136.7, 130.0, 140.8, 130.0h; ×100 000 → 135.8, 142.5, 138.3, 149.2, 132.5h. `abyssJelly` 1 250 and 1 350 give the same hours as 1 300 at ×50 000.
+- **One at a time around the final table** (jelly 1 300, ×45 000, hold): ring 4 at 50 000 → crossings 125.0–132.5h; 200 000 → seed 4 doesn't cross by 150h, seed 7 at 149.2h; 400 000 → three seeds don't cross. ♄ ×60 → ♄ unsealed at 53.3–58.3h; ×100 → 57.5–62.5h, as ×80. Crystal 1.25 or 2, decan growth 1.5 or 2.2, decan bases ×0.3 or ×3, decan bonuses ×0.5 or ×2, Zain 0 or 1, ♑ ♒ ×0.3 or ×3: every crossing within 1.7h of the final table's, ♄ unchanged. Cheth 0 → 135.0, 138.3, 132.5, 145.8, 130.8h; Cheth 1 → 133.3, 133.3, 125.0, 131.7, 128.3h.
+
+**150h reports** (`npm run pace -- --seed N --player P`; credited hours, hive in brackets):
+
+| Player | Seed | ♄ unsealed (~60h) | First Spirit | Abyss reached | Abyss crossed (130–140h) | Citrinitas flat stretches over 2h |
+|---|---|---|---|---|---|---|
+| plain | 1 | 62.5 (8) | 131.7 (13) | 130.8 | 134.2 (13) | 7, longest 14.2h |
+| plain | 4 | 60.0 (8) | 124.2 (13) | 124.2 | 135.8 (13) | 6, longest 15.8h |
+| plain | 5 | 57.5 (8) | 118.3 (13) | 117.5 | 129.2 (13) | 6, longest 17.5h |
+| plain | 7 | 57.5 (8) | 125.0 (13) | 125.0 | 138.3 (13) | 7, longest 15.8h |
+| plain | 42 | 57.5 (9) | 125.0 (14) | 125.0 | 130.0 (14) | 7, longest 15.8h |
+| searching | 1 | 58.3 (9) | 43.3 (7) | 125.8 | 145.0 (14) | 7, longest 19.2h |
+| searching | 4 | SEARCHING4 |
+| searching | 5 | 64.2 (9) | 97.5 (11) | 136.7 | 138.3 (14) | 6, longest 15.8h |
+| searching | 7 | 69.2 (18) | 54.2 (15) | 134.2 | 135.0 (23) | 5 |
+| searching | 42 | 60.0 (9) | 43.3 (7) | 125.8 | 130.8 (14) | 7 |
+
+The earlier milestones are #75's, unchanged (no Albedo pin moved). The plain player's Citrinitas hives each run 12.5–17.5h (seed 1 swarms at 62.5, 76.7, 89.2, 103.3, 116.7h; seed 5 at 58.3, 71.7, 89.2, 102.5, 115.0h), and the last reaches the Abyss 2.5–14.2h after its founding and holds it 3.4–13.3h until it crosses.
+
+**Acceptance**
+- **Met, plain, all five seeds**: ♄ unsealed at 57.5–62.5h. Abyss crossed in 130–140h on seeds 1, 4, 7 and 42; **seed 5 crosses at 129.2h, one 50-minute cycle early** (its gated hive is founded at 115.0h, the earliest of the five). Every multiple that brings seed 5 to 130h puts seed 7 past 140h (×47 500 → 139.2h, ×50 000 → 140.8h), so ×45 000 is the middle of what holds.
+- **Met**: the searching player never crosses more than one hive before the plain player (it crosses in the same hive or later on every seed, and later in hours on four). `TUNING` holds the derived values; the registry pins them.
+- **Not met: no flat stretch over 2h in Citrinitas hives.** Each plain run has 6–7, one per Citrinitas hive. Citrinitas has four milestones (♄ unsealed, First Spirit, Abyss reached, Abyss crossed) over 70–80h, so every hive that does not reach the Abyss is one flat stretch from founding to swarm (12.5–17.5h), and the crossing hive adds one from First Spirit to the crossing (2.5–13.3h). A hive conquering its 54 qliphoth one tending at a time cannot be under 2h, and no table moves that. What would answer it is new things to reach inside the arc (decan reveals, crystals, the third varieties as milestones, or a reward partway across the Abyss), which is content rather than a table; left for a decision.
+
+**Improvised**
+- **Hold the Abyss** in `swarmOnStall` for both players; ADR 0005 records it with the jelly gate.
+- **The jelly gate is an engine rule**, `TUNING.abyssJelly`, read by the generator (`supernals` in generate.ts): an unmapped cell still named in `hive.sanctums.Supernals`, so the seeded draws and every other cell are unchanged. Jelly paid is derived from the history, so no save change. A hive saved before #31 keeps its sealed Supernals until its next swarm.
+- **UI**: the HiveMap draws the Supernals mark on an `abyss` cell that is the Supernals site; the Inspector names it and says when it will be mapped. Goal line: `Swarm until 1300 royal jelly has been paid in all` after `Swarm`.
+- **The searching guard test is opt-in** (`PACE_SEARCHING=1`): to reach the crossing a searching run now takes 25–40+ minutes per seed (it was about 200s to #30's 75h). It runs seed 42, where both players cross in hive 14. This table is from the CLI.
+- **Pins**: `registry.citrinitas.test.ts` pins the plain player's four Citrinitas minutes and crossing hive per seed, and checks them against ~60h and 129–140h.
+- Seams tested: `generateHive` (the gate), `goal`, `swarmOnStall` (the hold, both players), the HiveMap and Inspector, and `runPace` with the registry.

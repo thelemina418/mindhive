@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYERS } from './registry';
 import { runPace, type TendingMove } from './run';
-import { canSwarm, canTarget, cellsWithin, HIVE_RADIUS, initialState, isSession, QUEEN_ITEMS, queenCost, TUNING, type GameState } from '../engine/engine';
-import { D } from '../engine/num';
+import { apply, canSwarm, canTarget, divertedInto, cellsWithin, HIVE_RADIUS, initialState, isSession, QUEEN_ITEMS, queenCost, TUNING, type GameState } from '../engine/engine';
+import { D, gt } from '../engine/num';
+import { openToTheAbyss, supernals } from './citrinitas.test-helper';
 
 /** The first hive past ☿ and ♀, in tending, with `conquered` cells taken in it (edited onto public state). */
 const pastVenus = (conquered: string[]): GameState => {
@@ -49,6 +50,17 @@ describe.each(['plain', 'searching'] as const)('the %s player’s swarm', (playe
     const last = pastVenus([]);
     expect(canSwarm(last)).toBe(true);
     expect(swarmMove.tend(last, 0, last)).toBe(last);
+  });
+
+  it('holds the Abyss: does not swarm on a stall while Spirit diverts into the Supernals sanctum, and swarms once none does', () => {
+    const laid = openToTheAbyss();
+    const met = PLAYERS.plain.find((m) => m.id === 'build-meeting')!.tend(laid, 0);
+    const target = supernals(met);
+    const absorbing = apply(met, { type: 'target', cell: target, at: 0 });
+    expect(gt(divertedInto(absorbing, target), 0)).toBe(true);
+    expect(swarmMove.tend(absorbing, 0, absorbing)).toBe(absorbing);
+    const none = apply(laid, { type: 'target', cell: target, at: 0 });
+    expect(swarmMove.tend(none, 0, none).swarms).toBe(none.swarms + 1);
   });
 
   it('does not swarm when it cannot: ☿ and ♀ not both unsealed', () => {

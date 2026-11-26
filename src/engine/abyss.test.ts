@@ -4,7 +4,7 @@ import { FOUR, laid, THREE } from './spirit.test-helper';
 import { TUNING } from './catalogue';
 import { D, eq, gt } from './num';
 import { besideSaturn, SATURN_JELLY, saturnHive } from './saturn.test-helper';
-import { besideSupernals, citrinitasState } from './abyss.test-helper';
+import { ABYSS_JELLY, besideSupernals, citrinitasState } from './abyss.test-helper';
 import { isTargetable } from './target';
 import { startFlow } from './flow.test-helper';
 
@@ -36,8 +36,25 @@ describe('the Supernals sanctum', () => {
     expect(generateHive(1, 1, ['Mercury', 'Venus']).sanctums.Supernals).toBeUndefined();
   });
 
+  it('is mapped only in a hive founded once the swarms have paid `abyssJelly` royal jelly in all; before, its site is kept but unmapped', () => {
+    const before = generateHive(1, 3, ALL, D(TUNING.abyssJelly - 1));
+    const after = generateHive(1, 3, ALL, D(TUNING.abyssJelly));
+    expect(before.sanctums.Supernals).toBe(after.sanctums.Supernals);
+    expect(before.cells[before.sanctums.Supernals!]).toEqual({ kind: 'unmapped' });
+    expect(after.cells[after.sanctums.Supernals!]).toMatchObject({ kind: 'sealed', sanctum: 'Supernals' });
+    expect(isMapped(before, hexOf(before.sanctums.Supernals!))).toBe(false);
+    const { [before.sanctums.Supernals!]: _b, ...restBefore } = before.cells;
+    const { [after.sanctums.Supernals!]: _a, ...restAfter } = after.cells;
+    expect(restBefore).toEqual(restAfter);
+  });
+
+  it('opens once the Abyss is crossed, whatever the jelly paid', () => {
+    const hive = generateHive(1, 3, ALL, SATURN_JELLY, true);
+    expect(hive.cells[hive.sanctums.Supernals!]).toEqual({ kind: 'open' });
+  });
+
   it('is a Spirit-locked sealed sanctum at the Supernals multiple of ring 4', () => {
-    const hive = generateHive(1, 3, ALL, SATURN_JELLY);
+    const hive = generateHive(1, 3, ALL, ABYSS_JELLY);
     const cell = hive.cells[hive.sanctums.Supernals!]!;
     expect(cell).toMatchObject({ kind: 'sealed', sanctum: 'Supernals', lock: 'Spirit' });
     const ring4 = TUNING.resistance.Citrinitas.rings[3]!;
@@ -47,7 +64,7 @@ describe('the Supernals sanctum', () => {
   });
 
   it('leaves the rest of ring 5 unmapped', () => {
-    const before = generateHive(42, 3, ALL, SATURN_JELLY);
+    const before = generateHive(42, 3, ALL, ABYSS_JELLY);
     const { [before.sanctums.Supernals!]: _s, ...rest } = before.cells;
     for (const [k, c] of Object.entries(rest)) if (ring(hexOf(k)) === 5) expect(c.kind).toBe('unmapped');
   });
@@ -93,8 +110,8 @@ describe('reaching the Supernals sanctum', () => {
     expect(apply(state, { type: 'target', cell, at: 0 }).hive.target).toEqual(cell);
   });
 
-  it('is mapped only once ♄ is unsealed', () => {
-    const albedo = saturnHive();
+  it('is mapped only once ♄ is unsealed (in a hive founded with `abyssJelly` paid)', () => {
+    const albedo = { ...saturnHive(), hive: generateHive(1, 2, FOUR_SEALED, ABYSS_JELLY) };
     expect(isMapped(albedo.hive, hexOf(albedo.hive.sanctums.Supernals!))).toBe(false);
     const fell = { ...albedo.hive, cells: { ...albedo.hive.cells, [albedo.hive.sanctums.Saturn!]: { kind: 'open' as const } } };
     expect(isMapped(fell, hexOf(albedo.hive.sanctums.Supernals!))).toBe(true);

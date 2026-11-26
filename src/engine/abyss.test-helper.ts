@@ -1,13 +1,18 @@
 /** Test helpers: a Citrinitas game, and its Supernals sanctum reached. */
 import { generateHive, hexOf, initialState, keyOf, neighbours, ring, type CellKey, type GameState, type Hex, type Planet } from './engine';
-import { SATURN_JELLY, swarmsPaying } from './saturn.test-helper';
+import { swarmsPaying } from './saturn.test-helper';
+import { TUNING } from './catalogue';
+import { D } from './num';
+
+/** The royal jelly a new hive needs paid, in all, to map the Supernals sanctum (it maps the ♄ sanctum too). */
+export const ABYSS_JELLY = D(TUNING.abyssJelly);
 
 export const ALL_UNSEALED: Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
 
-/** A game with ♄ unsealed, in its first hive founded in Citrinitas (radius 4, after three swarms), made by editing the public state. */
+/** A game with ♄ unsealed and `abyssJelly` paid, in a hive founded in Citrinitas (radius 4, after three swarms) with the Supernals mapped, made by editing the public state. */
 export function citrinitasState(): GameState {
   const s = initialState();
-  return { ...s, swarms: 3, unsealed: ALL_UNSEALED, history: swarmsPaying(500, 3), hive: generateHive(s.seed, 3, ALL_UNSEALED, SATURN_JELLY) };
+  return { ...s, swarms: 3, unsealed: ALL_UNSEALED, history: swarmsPaying(TUNING.abyssJelly, 3), hive: generateHive(s.seed, 3, ALL_UNSEALED, ABYSS_JELLY) };
 }
 
 /**

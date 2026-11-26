@@ -170,7 +170,8 @@ function Cell({ hive, targetShare, cell, picked, inspected, available, onClick, 
       {drawn === 'heart' && <polygon class="engraved" points={corners(x, y, SIZE * 0.7)} />}
       {drawn === 'open' && hive.crystals.includes(k) && <polygon class="crystal" points={corners(x, y, SIZE * 0.62)} />}
       {drawn === 'sealed' && <polygon class="shell" points={inverted(x, y, SIZE)} />}
-      {drawn === 'sealed' && state.kind === 'sealed' && state.sanctum === 'Supernals' && <Supernals x={x} y={y} />}
+      {/* Visible from the start of Citrinitas, on the Abyss before the swarms have paid enough to map it (#31). */}
+      {((drawn === 'sealed' && state.kind === 'sealed' && state.sanctum === 'Supernals') || (drawn === 'abyss' && hive.sanctums.Supernals === k)) && <Supernals x={x} y={y} />}
       {drawn === 'sealed' && state.kind === 'sealed' && state.sanctum && state.sanctum !== 'Supernals' && (
         <text class="sanctum" x={x} y={y} text-anchor="middle" dominant-baseline="central">
           {PLANET_SYMBOL[state.sanctum]}

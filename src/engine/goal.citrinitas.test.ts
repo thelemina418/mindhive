@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { apply, generateHive, goal, GOALS, initialState, keyOf, neighbours, type GameState, type Hex, type Planet } from './engine';
 import { SATURN_JELLY, swarmsPaying } from './saturn.test-helper';
+import { TUNING } from './catalogue';
+import { ABYSS_JELLY, besideSupernals } from './abyss.test-helper';
 import { FOUR, laid, THREE } from './spirit.test-helper';
-import { besideSupernals } from './abyss.test-helper';
 
 const ALL: Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
 const A: Hex = { q: 1, r: 0 };
@@ -10,8 +11,8 @@ const A: Hex = { q: 1, r: 0 };
 /** A game with ♄ unsealed, in a hive generated after `swarms` swarms (radius 3 if ♄ fell in it, 4 if founded in Citrinitas). */
 const citrinitas = (radius: 3 | 4): GameState => {
   const s = initialState();
-  const hive = radius === 4 ? generateHive(s.seed, 3, ALL, SATURN_JELLY) : generateHive(s.seed, 2, ALL.slice(0, 4), SATURN_JELLY);
-  return { ...s, swarms: radius === 4 ? 3 : 2, unsealed: ALL, history: swarmsPaying(500, radius === 4 ? 3 : 2), hive };
+  const hive = radius === 4 ? generateHive(s.seed, 3, ALL, ABYSS_JELLY) : generateHive(s.seed, 2, ALL.slice(0, 4), SATURN_JELLY);
+  return { ...s, swarms: radius === 4 ? 3 : 2, unsealed: ALL, history: swarmsPaying(radius === 4 ? TUNING.abyssJelly : TUNING.saturnJelly, radius === 4 ? 3 : 2), hive };
 };
 const solPlaced = (s: GameState): GameState => apply(s, { type: 'place', variety: 'Sol', cell: A, at: 0 });
 const shellOpened = (s: GameState): GameState => {
@@ -43,8 +44,19 @@ describe('Citrinitas’s Goal line', () => {
     expect(swarm.done(citrinitas(4))).toBe(true);
   });
 
-  it('names `Make Spirit` after `Swarm`', () => {
-    expect(GOALS.Citrinitas.slice(2, 4).map((g) => g.text)).toEqual(['Swarm', 'Make Spirit']);
+  it('names swarming until `abyssJelly` is paid, then `Make Spirit`, after `Swarm`', () => {
+    expect(GOALS.Citrinitas.slice(2, 5).map((g) => g.text)).toEqual([
+      'Swarm',
+      `Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all`,
+      'Make Spirit',
+    ]);
+  });
+
+  it('asks a Citrinitas hive to swarm until the swarms have paid `abyssJelly` in all, the jelly that maps the Supernals', () => {
+    const short = { ...citrinitas(4), history: swarmsPaying(TUNING.abyssJelly - 1, 3) };
+    expect(goal(shellOpened(laid(FOUR, short)))).toBe(`Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all`);
+    expect(goal(shellOpened(laid(FOUR, citrinitas(4))))).not.toContain('royal jelly');
+    expect(goal({ ...short, abyssCrossed: true })).toBe('The Abyss is crossed');
   });
 
   it('asks a new Citrinitas hive to make Spirit once its shell is conquered, until a meeting stands in its layout', () => {
@@ -66,7 +78,7 @@ describe('Citrinitas’s Goal line at the Abyss', () => {
   const spiritMade = (s: GameState): GameState => shellOpened(laid(FOUR, s));
 
   it('names the Abyss after `Make Spirit`, ending with the crossing', () => {
-    expect(GOALS.Citrinitas.slice(3).map((g) => g.text)).toEqual(['Make Spirit', 'Reach the Abyss', 'Cross the Abyss', 'The Abyss is crossed']);
+    expect(GOALS.Citrinitas.slice(4).map((g) => g.text)).toEqual(['Make Spirit', 'Reach the Abyss', 'Cross the Abyss', 'The Abyss is crossed']);
   });
 
   it('asks to reach the Abyss until the Supernals sanctum borders the hive', () => {
