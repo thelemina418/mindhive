@@ -29,14 +29,19 @@ import {
   keyOf,
   PLANET_SYMBOL,
   ring,
+  SATURN_AVERSE,
+  shellAt,
+  shellName,
   TUNING,
   type Action,
   type CellKey,
   type Decan,
   type GameState,
   type Hex,
+  type Hive,
   type HiveRates,
   type PathName,
+  type Planet,
   type SigilKind,
   type QueenItem,
   type Sign,
@@ -145,7 +150,8 @@ export function Inspector({ state, rates, inspected, dispatch, now }: InspectorP
           ? inspectPath(inspected, rates)
           : inspect(inspected, state, rates);
   const cellState = cell && state.hive.cells[keyOf(cell)];
-  const sanctum = cellState?.kind === 'sealed' && cellState.sanctum !== null && isMapped(state.hive, cell!);
+  // A sanctum's name line is dim, and an averse shell's: their glyphs are dim on the map.
+  const sanctum = cellState?.kind === 'sealed' && (cellState.sanctum !== null || shellAt(state.hive, keyOf(cell!)) !== null) && isMapped(state.hive, cell!);
   return (
     <aside class="inspector" aria-label="Inspector">
       {lines.map((line, i) => (
@@ -237,8 +243,8 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
       }
       return [
         ...(at.sanctum
-          ? [`${PLANET_SYMBOL[at.sanctum]} Sanctum · ${at.sanctum}`, `Conquering it unseals ${at.sanctum}`]
-          : [`Qliphah · ring ${ring(cell)}`, 'Conquering it adds the cell to the hive']),
+          ? [sanctumName(at.sanctum), `Conquering it unseals ${at.sanctum}`]
+          : [qliphahName(hive, cell), 'Conquering it adds the cell to the hive']),
         // Absorbed qi is kept per qliphah, so a former target shows its share too.
         `Resistance ${fmt(at.resistance)} · ${percent(absorbedShare(state, cell))}`,
         ...(at.lock ? [`Accepts ${ELEMENT_SYMBOL[at.lock]} only`] : []),
@@ -266,6 +272,16 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
   const conquest = conquestLine(cell, state, rates);
   if (conquest) lines.push(conquest);
   return withCrystal(lines, crystal);
+}
+
+/** A planet's sanctum by name: ♄'s adds its averse, Satariel (#35). */
+const sanctumName = (planet: Planet): string =>
+  `${PLANET_SYMBOL[planet]} Sanctum · ${planet}${planet === 'Saturn' ? ` · ${SATURN_AVERSE}` : ''}`;
+
+/** An ordinary qliphah's name line: an averse shell's name and planet (#35), or its ring. */
+function qliphahName(hive: Hive, cell: Hex): string {
+  const shell = shellAt(hive, keyOf(cell));
+  return shell ? `${shellName(shell)} · averse of ${PLANET_SYMBOL[shell]}` : `Qliphah · ring ${ring(cell)}`;
 }
 
 /**

@@ -22,6 +22,7 @@ import {
   type SanctumHolder,
 } from './hive';
 import { gte, mul, pow, ZERO, type Num } from './num';
+import { SHELLS, type ShellPlanet } from './shells';
 
 /** The seed of the first hive: old saves migrate to it, tests and the pace runner start from it. */
 export const FIRST_SEED = 1;
@@ -154,6 +155,8 @@ function supernals(rand: () => number, placed: readonly Hex[], near: (c: Hex, ot
  * Fire among them once ♂ is in `unsealed` (`lockElements`).
  * Wherever the ♄ sanctum is mapped, the Supernals sanctum is drawn last, in
  * ring 5 (`supernals`): mapped and sealed once `abyssJelly` is paid, open once the Abyss is `crossed`.
+ * In an arc whose table gives the averse shells' multiples (Citrinitas), the
+ * six shells take ring 4's corners, drawn last of all (`averseShells`).
  * Allowance is the opening ☉ 1 and ☽ 1.
  */
 export function generateHive(seed: number, swarmCount: number, unsealed: readonly Planet[] = [], jellyPaid: Num = ZERO, crossed = false): Hive {
@@ -209,5 +212,30 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
     sites.Supernals = key;
     cells[key] = state;
   }
-  return { cells, contents: {}, maxRadius: radius, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} }, target: null, conquered: [], sanctums: sites, crystals: [] };
+  const shells = table.shells ? averseShells(rand, cells, table.shells, swarmCount) : {};
+  return { cells, contents: {}, maxRadius: radius, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} }, target: null, conquered: [], sanctums: sites, shells, crystals: [] };
+}
+
+/**
+ * The averse shells (spec 07, #35), in an arc whose table gives their
+ * multiples (Citrinitas): one on each of ring 4's six corners, which planet on
+ * which corner drawn by `rand` after everything else, so no earlier draw
+ * moves. Each keeps its corner's lock as drawn; its resistance is ring 4's ×
+ * its `multiples` × swarmFactor per swarm. No corner is an opening cell or
+ * beside one, nor a sanctum's cell. Writes the shells' cells into `cells`.
+ */
+function averseShells(rand: () => number, cells: Record<CellKey, CellState>, multiples: Readonly<Record<ShellPlanet, number>>, swarms: number) {
+  const corners = cellsWithin(4).filter((c) => ring(c) === 4 && inwardNeighbours(c) === 1);
+  const order = choose(rand, SHELLS, SHELLS.length);
+  const shells: Partial<Record<ShellPlanet, CellKey>> = {};
+  const ring4 = TUNING.resistance.Citrinitas.rings[3]!;
+  corners.forEach((c, i) => {
+    const { planet } = order[i]!;
+    const k = keyOf(c);
+    const cell = cells[k]!;
+    if (cell.kind !== 'sealed') throw new Error(`ring 4's corner ${k} is not sealed`);
+    shells[planet] = k;
+    cells[k] = { ...cell, resistance: mul(ring4 * multiples[planet], pow(TUNING.conquest.swarmFactor, swarms)) };
+  });
+  return shells;
 }

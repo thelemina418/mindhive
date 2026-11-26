@@ -163,7 +163,12 @@ export const TUNING = {
     // Derived (#31, docs/build-log.md): Albedo's rings 1–3 and multiples, ring 4 at 100 000 and the shared swarmFactor,
     // confirmed by the scan; the Supernals at ×45 000 of ring 4, mapped once `abyssJelly` is paid, set so the hive
     // that may cross does so at about 130–140h. ♄'s ×80 (Albedo's table) confirmed: ♄ unsealed at 57.5–62.5h.
-    Citrinitas: { rings: [1_000, 18_000, 40_000, 100_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Supernals: 45_000 } },
+    // The averse shells' multiples of ring 4 (#35) are provisional, rising in the order of the spheres; #37 derives them.
+    Citrinitas: {
+      rings: [1_000, 18_000, 40_000, 100_000],
+      sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Supernals: 45_000 },
+      shells: { Moon: 1.5, Mercury: 2, Venus: 2.5, Sun: 3, Mars: 4, Jupiter: 5 },
+    },
   } as Readonly<Record<BuiltArc, ResistanceTable>>,
   /**
    * The elements a qliphah may be locked to in each arc: those the arc can

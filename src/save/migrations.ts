@@ -239,6 +239,13 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     if (isPlain(blob.state.hive)) state.hive = { ...blob.state.hive, crystals: [] };
     return { ...blob, version: 16, state };
   },
+  // v17: the hive records its averse shells (#35). No v16 hive laid any: a
+  // Citrinitas hive keeps its corners as ordinary qliphoth until its next
+  // swarm lays the shells.
+  16: (blob) => {
+    if (!isPlain(blob.state) || !isPlain(blob.state.hive)) return { ...blob, version: 17 };
+    return { ...blob, version: 17, state: { ...blob.state, hive: { ...blob.state.hive, shells: {} } } };
+  },
 };
 
 /**

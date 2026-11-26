@@ -13,6 +13,7 @@ import { hiveRates } from './routing';
 import { spiritForms } from './meeting';
 import { gte } from './num';
 import { jellyPaid, type HistoryEntry } from './state';
+import { SHELLS, type ShellPlanet } from './shells';
 
 /** What a Goal is judged from: the layout, the unsealed planets, the swarm count (which gives the arc) and the history (the jelly the swarms paid). */
 type Judged = {
@@ -129,6 +130,17 @@ export function abyssReached(state: Pick<Judged, 'hive' | 'abyssCrossed'>): bool
   return crossed(state) || (!!site && state.hive.cells[site]?.kind === 'sealed' && bordersHive(state.hive, hexOf(site)));
 }
 
+/**
+ * Whether `planet`'s averse shell is not standing in this hive: conquered, or
+ * never laid (the hive ♄ fell in, or one saved before the shells).
+ */
+const shellDown =
+  (planet: ShellPlanet) =>
+  (state: Judged): boolean => {
+    const k = state.hive.shells[planet];
+    return k === undefined || state.hive.cells[k]?.kind !== 'sealed';
+  };
+
 /** `done`, or the Abyss crossed: once it is, every earlier Citrinitas Goal is done, in every later hive. */
 const orCrossed =
   (done: GoalItem['done']) =>
@@ -144,15 +156,18 @@ const lit =
 /**
  * Citrinitas's priority list (spec 07, Goal line): a new hive's first two
  * Goals, then `Swarm`, done once a hive has been founded in Citrinitas, then
- * `Make Spirit` before the Abyss, since only Spirit crosses it. Once reached,
- * the Supernals' points light in turn, Binah, Chokmah, then Kether, which is
- * the crossing (#36). Once the Abyss is crossed the Goal reads `The Abyss is
- * crossed`, never done, in every hive until spec 08 replaces it.
+ * each averse shell in the order of the spheres (#35), so every hive's Goal
+ * moves on as they fall, then `Make Spirit` before the Abyss, since only
+ * Spirit crosses it. Once reached, the Supernals' points light in turn,
+ * Binah, Chokmah, then Kether, which is the crossing (#36). Once the Abyss is
+ * crossed the Goal reads `The Abyss is crossed`, never done, in every hive
+ * until spec 08 replaces it.
  */
 const CITRINITAS_GOALS: readonly GoalItem[] = [
   { text: 'Place Sol where its qi reaches the Heart', done: orCrossed(solReachesHeart) },
   { text: 'Conquer the shell beside the Heart', done: orCrossed(shellConquered) },
   { text: 'Swarm', done: orCrossed(citrinitasHive) },
+  ...SHELLS.map(({ planet, name }) => ({ text: `Conquer ${name}`, done: orCrossed(shellDown(planet)) })),
   { text: `Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all`, done: orCrossed(abyssJellyPaid) },
   { text: 'Make Spirit', done: orCrossed(spiritMade) },
   { text: 'Reach the Abyss', done: abyssReached },
