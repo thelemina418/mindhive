@@ -1,6 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt, fmtRate } from '../engine/num';
-import { absorbedShare, breatherLength, canSwarm, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, jellyGain, keyOf, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
+import { absorbedShare, breatherLength, canSwarm, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, jellyGain, keyOf, pointsLit, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector, inspectedCell, type Inspected } from './Inspector';
@@ -223,6 +223,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       <HiveMap
         hive={s.hive}
         targetShare={s.hive.target ? absorbedShare(s, s.hive.target) : 0}
+        supernalsLit={pointsLit(s)}
         picked={shown?.from === 'cell' ? shown.cell : null}
         inspected={selectedCell}
         available={(c) => shown !== null && canGo(shown, c)}

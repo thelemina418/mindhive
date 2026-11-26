@@ -71,4 +71,8 @@ describe('the stylesheets draw the Abyss in gold and ground only', () => {
     expect(value('.cell .supernal', 'fill')).toBe('var(--gold)');
     expect(Number(value('.cell .supernal', 'opacity'))).toBeLessThan(1);
   });
+
+  it('draw a lit Supernal point in full gold (#36)', () => {
+    expect(Number(value('.cell .supernal.lit', 'opacity'))).toBe(1);
+  });
 });
