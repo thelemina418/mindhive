@@ -5,7 +5,7 @@
  */
 import { hexOf, ring, VARIETIES, type Planet } from './hive';
 import { isBreather, isSession, type GameState } from './state';
-import { TUNING } from './catalogue';
+import { TUNING, type PathName } from './catalogue';
 import { hiveRates } from './routing';
 import { spiritForms } from './meeting';
 import { availableVarieties, planetLevel } from './levels';
@@ -55,10 +55,12 @@ export type Concept =
   | 'Nogah'
   | 'Abyss'
   | 'Averse shells'
+  | 'Beth'
+  | 'Gimel'
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Jupiter', 'Zeus', 'Saturn', 'Kronos', 'Shabbathai', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Jupiter', 'Zeus', 'Saturn', 'Kronos', 'Shabbathai', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Beth', 'Gimel'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
@@ -175,7 +177,15 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   Abyss: (s) => abyssDrawn(s.hive),
   // The first averse shell to fall (#35); appeared only grows, so a swarm keeps the entry.
   'Averse shells': (s) => fallenShells(s.hive).length > 0 || fallenSignShells(s.hive).length > 0,
+  // Each Rubedo path, when it is first active (spec 08); appeared only grows, so it stays.
+  Beth: (s) => pathActive(s, 'Beth'),
+  Gimel: (s) => pathActive(s, 'Gimel'),
 };
+
+/** Whether `path` is active in the state's layout and arc. */
+function pathActive(s: GameState, path: PathName): boolean {
+  return hiveRates(s).paths.some((p) => p.path === path);
+}
 
 /**
  * The variety-to-come entries each planet's credited time has reached, but
