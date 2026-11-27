@@ -4,9 +4,9 @@
  * progress (`stone`) and the Stones made (`stonesMade`) are kept by every
  * swarm. Pure.
  */
-import { add, D, div, gte, sub, toNumber, ZERO, type Num } from './num';
+import { add, D, div, gte, mul, sub, toNumber, ZERO, type Num } from './num';
 import { TUNING } from './tuning';
-import { hiveRates, type Producing } from './routing';
+import { hiveRates, type HiveRates, type Producing } from './routing';
 import { arcOf, arcRules, type ArcFacts } from './arc';
 import type { GameState } from './state';
 
@@ -68,7 +68,15 @@ export function fillStone<S extends StoneFacts>(state: S, spirit: Num): S {
   return { ...state, stone, stonesMade: made };
 }
 
-/** The Spirit qi/s that fills the Stone in `mode` at speed ×1: the Spirit arriving at the Heart in an arc whose rules fill it, otherwise none. */
+/**
+ * The Spirit qi/s a hive's `rates` put into the Stone: the Spirit arriving at
+ * the Heart, +25% × strength with Aleph, once on the whole (ADR 0004). Spirit
+ * already makes no honey where it fills the Stone, so Aleph makes none.
+ */
+export const intoTheStone = (rates: Pick<HiveRates, 'spirit' | 'paths'>): Num =>
+  mul(rates.spirit, 1 + TUNING.paths.Aleph * (rates.paths.find((p) => p.path === 'Aleph')?.strength ?? 0));
+
+/** The Spirit qi/s that fills the Stone in `mode` at speed ×1: `intoTheStone`, in an arc whose rules fill it, otherwise none. */
 export function stoneRate(state: Parameters<typeof hiveRates>[0] & ArcFacts, mode: Producing = 'flow'): Num {
-  return arcRules(arcOf(state)).fillsStone ? hiveRates(state, mode).spirit : ZERO;
+  return arcRules(arcOf(state)).fillsStone ? intoTheStone(hiveRates(state, mode)) : ZERO;
 }

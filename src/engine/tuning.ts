@@ -94,6 +94,14 @@ export const TUNING = {
     Beth: 0.5,
     /** Spirit reaching the Heart +this share, once per walk (mechanics-rubedo.md, #56; provisional until the derive ticket). */
     Gimel: 0.5,
+    /** The Stone fills +this share (mechanics-rubedo.md, #57; provisional until the derive ticket). */
+    Aleph: 0.25,
+    /** A crystal's factor +this for each further crystal cell on the route (mechanics-rubedo.md, #57; provisional). */
+    Daleth: 0.25,
+    /** Every source emits +this share (mechanics-rubedo.md, #57; provisional). */
+    Heh: 0.2,
+    /** Zeus's factor +this (mechanics-rubedo.md, #57; provisional). */
+    Vav: 0.25,
   } as Readonly<Record<PathName, number>>,
   /** Path strength is 1 + this × ln(links). */
   pathLinks: 0.5,

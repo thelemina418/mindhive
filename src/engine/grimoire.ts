@@ -59,11 +59,15 @@ export type Concept =
   | 'Stone'
   | 'Beth'
   | 'Gimel'
+  | 'Aleph'
+  | 'Daleth'
+  | 'Heh'
+  | 'Vav'
   | 'Auto-swarm'
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Jupiter', 'Zeus', 'Saturn', 'Kronos', 'Shabbathai', 'Kaiwan', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Stone', 'Beth', 'Gimel', 'Auto-swarm'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Jupiter', 'Zeus', 'Saturn', 'Kronos', 'Shabbathai', 'Kaiwan', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Stone', 'Beth', 'Gimel', 'Aleph', 'Daleth', 'Heh', 'Vav', 'Auto-swarm'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
@@ -187,6 +191,10 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   // Each Rubedo path, when it is first active (spec 08); appeared only grows, so it stays.
   Beth: (s) => pathActive(s, 'Beth'),
   Gimel: (s) => pathActive(s, 'Gimel'),
+  Aleph: (s) => pathActive(s, 'Aleph'),
+  Daleth: (s) => pathActive(s, 'Daleth'),
+  Heh: (s) => pathActive(s, 'Heh'),
+  Vav: (s) => pathActive(s, 'Vav'),
   // From the crossing: Rubedo is the arc that swarms by itself (#55).
   'Auto-swarm': (s) => arcRules(arcOf(s)).autoSwarm,
 };
