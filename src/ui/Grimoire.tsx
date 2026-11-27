@@ -225,6 +225,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: 'Averse shells',
     body: "Eighteen qliphoth in every hive past ♄ are the averse of a planet or a sign, the glyph upside down. Six planetary shells hold ring 4's corners: Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃. ♄'s averse, Satariel, held its sanctum. Twelve zodiacal shells, one for each sign, stand on rings 3 and 4. They fall in whatever order the hive reaches them. A fallen shell rectifies its planet or sign until the swarm.",
   },
+  'Auto-swarm': {
+    title: 'Auto-swarm',
+    body: 'Past the Abyss the hive can swarm by itself. Set a threshold in royal jelly on the Auto-swarm control. Whenever a flow session or breather ends, or a report is answered Working, the hive swarms if a swarm would pay at least that much: the same swarm as your own, resetting and keeping the same things. A report owed waits for its answer. The setting is kept by every swarm.',
+  },
 };
 
 /** The Abyss entry's coda, once it is crossed. */

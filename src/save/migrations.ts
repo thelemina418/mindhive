@@ -256,6 +256,19 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     const hive = blob.state.hive;
     return { ...blob, version: 18, state: { ...blob.state, hive: { ...hive, signShells: {}, ...(targetsGatedSupernals(hive) ? { target: null } : {}) } } };
   },
+  // v19: Rubedo (spec 08). Each field below is one no v18 save could hold,
+  // one per line. Auto-swarm (#55) starts off with no threshold set.
+  18: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 19 };
+    return {
+      ...blob,
+      version: 19,
+      state: {
+        ...blob.state,
+        autoSwarm: { on: false, threshold: null },
+      },
+    };
+  },
 };
 
 /**

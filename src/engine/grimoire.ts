@@ -12,7 +12,7 @@ import { availableVarieties, planetLevel } from './levels';
 import { gt, ZERO } from './num';
 import { anySignAffordable } from './zodiac';
 import { swarmUnsealed } from './swarm';
-import { abyssDrawn } from './arc';
+import { abyssDrawn, arcOf, arcRules } from './arc';
 import { fallenShells, fallenSignShells } from './shells';
 
 /** A concept the Grimoire can hold: a fixed one, or a planet's variety to come at a variety level (TUNING.varietyLevels). */
@@ -55,10 +55,11 @@ export type Concept =
   | 'Nogah'
   | 'Abyss'
   | 'Averse shells'
+  | 'Auto-swarm'
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Jupiter', 'Zeus', 'Saturn', 'Kronos', 'Shabbathai', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Jupiter', 'Zeus', 'Saturn', 'Kronos', 'Shabbathai', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Auto-swarm'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
@@ -175,6 +176,8 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   Abyss: (s) => abyssDrawn(s.hive),
   // The first averse shell to fall (#35); appeared only grows, so a swarm keeps the entry.
   'Averse shells': (s) => fallenShells(s.hive).length > 0 || fallenSignShells(s.hive).length > 0,
+  // From the crossing: Rubedo is the arc that swarms by itself (#55).
+  'Auto-swarm': (s) => arcRules(arcOf(s)).autoSwarm,
 };
 
 /**

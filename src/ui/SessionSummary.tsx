@@ -1,5 +1,5 @@
-import { fmt } from '../engine/num';
-import { PLANET_SYMBOL, type BreatherEntry, type SessionConquest, type SessionReport } from '../engine/engine';
+import { fmt, type Num } from '../engine/num';
+import { PLANET_SYMBOL, type BreatherReport, type SessionConquest, type SessionReport } from '../engine/engine';
 import { percent, wholeMinutes } from './format';
 
 /**
@@ -16,6 +16,7 @@ export function SessionSummary({ report }: { report: SessionReport }) {
     <div class="summary">
       <p>{`+${fmt(report.honey)} honey · ${PLANET_SYMBOL[report.planet]} +${wholeMinutes(report.credited)} min${conquestSegment(report.conquest)}`}</p>
       {report.breather !== null && <p>{`Breather banked · ${wholeMinutes(report.breather)} min`}</p>}
+      <Swarmed jelly={report.swarmed} />
     </div>
   );
 }
@@ -29,10 +30,16 @@ function conquestSegment(conquest: SessionConquest | null): string {
 }
 
 /** A finished breather's result (spec 03): what it made and the Tide it released, in one line, shown in tending like the summary. */
-export function BreatherSummary({ result }: { result: BreatherEntry }) {
+export function BreatherSummary({ result }: { result: BreatherReport }) {
   return (
     <div class="summary">
       <p>{`Breather complete · +${fmt(result.honey)} honey · Tide released ${fmt(result.released)}`}</p>
+      <Swarmed jelly={result.swarmed} />
     </div>
   );
+}
+
+/** The summary's swarm line, when auto-swarm swarmed as the session or breather ended (#55): `Swarmed · +<jelly> royal jelly`. */
+function Swarmed({ jelly }: { jelly: Num | undefined }) {
+  return jelly ? <p>{`Swarmed · +${fmt(jelly)} royal jelly`}</p> : null;
 }

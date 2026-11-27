@@ -1,4 +1,5 @@
 import { fmt, fmtRate, gt, lt, lte, toNumber, type Num } from '../engine/num';
+import { AutoSwarmInspector } from './AutoSwarm';
 import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
 import { signReadout } from './ZodiacRow';
 import { queenEffectLine, queenReadout } from './QueenRow';
@@ -135,18 +136,20 @@ export interface InspectorProps {
   now: () => number;
 }
 
-/** What the Inspector shows: a cell of the hive, a sign of the zodiac row, a decan, an item of the Queen row or a path on the map. */
-export type Inspected = Hex | Sign | Decan | QueenItem | PathName;
+/** What the Inspector shows: a cell of the hive, a sign of the zodiac row, a decan, an item of the Queen row, a path on the map or the auto-swarm setting. */
+export type Inspected = Hex | Sign | Decan | QueenItem | PathName | 'autoSwarm';
 
-/** The cell `inspected` names, or null when it names a sign, decan, Queen item or path. */
+/** The cell `inspected` names, or null when it names a sign, decan, Queen item, path or auto-swarm. */
 export const inspectedCell = (inspected: Inspected): Hex | null =>
-  isSign(inspected) || isDecan(inspected) || isQueenItem(inspected) || isPath(inspected) ? null : inspected;
+  inspected === 'autoSwarm' || isSign(inspected) || isDecan(inspected) || isQueenItem(inspected) || isPath(inspected) ? null : inspected;
 
 /**
  * The fixed Inspector panel: the clicked cell's, sign's or Queen item's readout, one line
  * each. A sanctum's name line is dim, as its planet's glyph is on the map.
  */
 export function Inspector({ state, rates, inspected, dispatch, now }: InspectorProps) {
+  // Auto-swarm has a panel of its own, with a threshold to type and a switch.
+  if (inspected === 'autoSwarm') return AutoSwarmInspector({ state, dispatch, now });
   const cell = inspectedCell(inspected);
   const lines = isSign(inspected)
     ? inspectSign(inspected, state)

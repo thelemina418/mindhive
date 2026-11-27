@@ -210,7 +210,7 @@ The automatic, gradual overcoming of a targeted qliphah by the glyphs that borde
 _Avoid_: Combat, attack, battle, clear
 
 **Swarm**:
-The prestige reset: the hive is refounded with a new arrangement of qliphoth, keeping real-life progress and prestige currency.
+The prestige reset: the hive is refounded with a new arrangement of qliphoth, keeping real-life progress and prestige currency. Taken by the player in tending, or, in Rubedo, by **auto-swarm** under the same rules.
 _Avoid_: Prestige, rebirth, ascension, era (in player-facing copy)
 
 **Crystal**:
@@ -284,6 +284,10 @@ _Avoid_: Owner, parent
 **Auto-buy**:
 Citrinitas's zodiac automation: whenever honey is credited (a visible flow session ending, a breather ending, a report answered Working), sign levels are bought one at a time, the cheapest next level first, until none is affordable. Never with a report owed, and never decans or the Queen row. A permanent toggle, on by default and kept across swarms.
 _Avoid_: Autobuyer, auto-purchase, automation (alone)
+
+**Auto-swarm**:
+Rubedo's swarm automation, granted by the arc and never bought: the player sets a royal jelly threshold, and whenever honey is credited (a visible flow session ending, a breather ending, a report answered Working), the hive swarms by itself if the jelly the swarm would pay has reached it. The same swarm as the player's, resetting and keeping the same things; auto-buy then runs on the new hive. Never with a report owed, never in flow or a breather. A setting, off by default and kept across swarms.
+_Avoid_: Autoswarm, auto-prestige, auto-reset
 
 **Triplicity**:
 The three signs of one element (Fire ♈♌♐, Earth ♉♍♑, Air ♊♎♒, Water ♋♏♓), whose levels add to that element's honey.

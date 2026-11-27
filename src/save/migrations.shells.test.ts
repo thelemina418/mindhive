@@ -19,8 +19,8 @@ describe('save version 18', () => {
   it('is the version written', () => {
     const storage = fakeStorage();
     createSaveStore(storage).save(initialState());
-    expect(JSON.parse(storage.data.get(KEY)!).version).toBe(18);
-    expect(SAVE_VERSION).toBe(18);
+    expect(JSON.parse(storage.data.get(KEY)!).version).toBe(19);
+    expect(SAVE_VERSION).toBe(19);
   });
 
   it('loads a version-17 Citrinitas hive with its planetary shells and no zodiacal ones, until its next swarm lays them', () => {

@@ -86,7 +86,7 @@ export interface GameState {
    * none to show. While an honesty report is owed it holds only the trusted
    * part, and is settled when the report is answered.
    */
-  readonly report: SessionReport | BreatherEntry | null;
+  readonly report: SessionReport | BreatherReport | null;
   /** Every ended flow session and breather, and every swarm, oldest first. Append-only real-life record (ADR-0002). */
   readonly history: readonly HistoryEntry[];
   /** The length in seconds of the banked breather, or null when none is banked. At most one is held. */
@@ -130,6 +130,19 @@ export interface GameState {
    * A permanent fact, kept by every swarm; spec 08 opens its far side from it.
    */
   readonly abyssCrossed: boolean;
+  /**
+   * The auto-swarm setting (spec 08, #55): whether it is on, and the royal
+   * jelly a swarm must pay for the hive to swarm by itself (a whole number of
+   * at least 1, or null before one is set). Off with no threshold in a new
+   * game, and kept across swarms. Acts only in an arc whose rules have `autoSwarm`.
+   */
+  readonly autoSwarm: AutoSwarm;
+}
+
+/** The auto-swarm setting: on or off, and its royal jelly threshold (null for none set). */
+export interface AutoSwarm {
+  readonly on: boolean;
+  readonly threshold: Num | null;
 }
 
 /** One of the 36 decans: a sign's first, second or third ten degrees (spec 07). */
@@ -190,6 +203,15 @@ export interface BreatherEntry {
   readonly released: Num;
 }
 
+/**
+ * A finished breather's result, as the summary shows it: its history entry,
+ * and `swarmed`, the royal jelly paid when auto-swarm swarmed at its end
+ * (absent when it did not).
+ */
+export interface BreatherReport extends BreatherEntry {
+  readonly swarmed?: Num;
+}
+
 /** One ended flow session, as the history keeps it. `at` is its end (wall-clock ms). */
 export interface SessionEntry {
   readonly kind: 'session';
@@ -246,6 +268,8 @@ export interface SessionReport extends SessionEntry {
   readonly planet: Planet;
   readonly breather: number | null;
   readonly conquest: SessionConquest | null;
+  /** The royal jelly paid when auto-swarm swarmed at the session's end (on Working, for a report owed); absent when it did not. */
+  readonly swarmed?: Num;
 }
 
 /**
@@ -369,4 +393,5 @@ export type Action =
   | { readonly type: 'buyDecan'; readonly decan: Decan; readonly max: boolean; readonly at: number }
   | { readonly type: 'buyQueen'; readonly item: QueenItem; readonly max: boolean; readonly at: number }
   | { readonly type: 'swarm'; readonly at: number }
-  | { readonly type: 'setAutoBuy'; readonly on: boolean; readonly at: number };
+  | { readonly type: 'setAutoBuy'; readonly on: boolean; readonly at: number }
+  | { readonly type: 'setAutoSwarm'; readonly on: boolean; readonly threshold: Num | null; readonly at: number };

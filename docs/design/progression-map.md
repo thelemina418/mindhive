@@ -67,6 +67,7 @@ Unlock order, ascending the Tree: ☉ ☽ (start) → ☿ → ♀ → ♂ → �
 | Royal jelly | Bounded by geometric milestones reached (conquests and sanctums), not only by raw honey, so that swarm timing stays predictable |
 | New hive | A seeded, fresh qliphoth layout, with resistance scaled by swarm count |
 | Cadence | First swarm at about 8–10h; later swarms every 4–8h during Albedo, lengthening in later arcs |
+| Auto-swarm | From Rubedo, the same swarm taken by itself where honey is credited, once its jelly reaches the player's threshold; the setting is kept by every swarm |
 
 ## Qliphoth
 

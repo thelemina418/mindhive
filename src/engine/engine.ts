@@ -14,6 +14,7 @@ import { buySign, signAffordable, SIGNS } from './zodiac';
 import { swarm } from './swarm';
 import { buyQueen } from './queen';
 import { autoBuy } from './auto-buy';
+import { autoSwarm, setAutoSwarm } from './auto-swarm';
 import { buyDecan, revealDecans } from './decans';
 import { earn, session, sessionPlanet, type Action, type GameState, type Mode } from './state';
 
@@ -37,6 +38,7 @@ export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, plan
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
 export { bankedFor, isFlowLength, remainingSeconds } from './flow';
 export { breatherLength } from './breather';
+export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
 export { autoBuy, buyCheapest, buyCheapestWhileAffordable, cheapestOpenSigns } from './auto-buy';
 export { spiritForms } from './meeting';
 export { planetRectification, planetRectified, rectifiedLevels, signRectified } from './rectified';
@@ -95,6 +97,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     decans: {},
     revealedDecans: [],
     abyssCrossed: false,
+    autoSwarm: { on: false, threshold: null },
   });
 }
 
@@ -116,20 +119,21 @@ function applyAction(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'beginFlow':
       return beginFlow(state, action.habit, action.minutes, action.at);
-    // Honey credited (a visible session's end, Working, a breather's end) is auto-bought.
+    // Honey credited (a visible session's end, Working, a breather's end) may
+    // auto-swarm, then is auto-bought.
     case 'endFlow':
-      return autoBuy(endFlow(state, action.at));
+      return credited(endFlow(state, action.at), action.at);
     case 'pause':
     case 'resume':
       return pauseFlow(state, action.type === 'pause');
     case 'dismiss':
       return state.report && !state.honesty ? { ...state, report: null } : state;
     case 'answerHonesty':
-      return action.working ? autoBuy(answerHonesty(state, true)) : answerHonesty(state, false);
+      return action.working ? credited(answerHonesty(state, true), action.at) : answerHonesty(state, false);
     case 'takeBreather':
       return takeBreather(state, action.at);
     case 'endBreather':
-      return autoBuy(endBreather(state, action.at));
+      return credited(endBreather(state, action.at), action.at);
     case 'markSeen':
       return markSeen(state, action.concept);
     case 'createHabit':
@@ -170,8 +174,18 @@ function applyAction(state: GameState, action: Action): GameState {
     // A setting, so allowed at any time; it buys nothing itself.
     case 'setAutoBuy':
       return state.autoBuy === action.on ? state : { ...state, autoBuy: action.on };
+    // A setting, but tending only; it swarms nothing itself.
+    case 'setAutoSwarm':
+      return setAutoSwarm(state, { on: action.on, threshold: action.threshold });
   }
 }
+
+/**
+ * What follows honey credited at `at` (a visible session's end, a breather's
+ * end, a report answered Working): auto-swarm, then auto-buy, on the new hive
+ * when it swarmed.
+ */
+const credited = (state: GameState, at: number): GameState => autoBuy(autoSwarm(state, at));
 
 /**
  * Changes the layout, only while tending (placement is locked in flow and
@@ -274,11 +288,13 @@ function passTo(state: GameState, now: number): GameState {
     // Compared in ms, as `now` is given: a fractional length (a Resh bonus)
     // need not survive the round trip through seconds, and would never end.
     if (now < state.clock + left * 1000) return { ...pass(state, seconds, mode), clock: now };
-    return { ...autoBuy(endBreather(pass(state, left, mode), state.clock + left * 1000)), clock: now };
+    const end = state.clock + left * 1000;
+    return { ...credited(endBreather(pass(state, left, mode), end), end), clock: now };
   }
   if (mode !== 'flow') return { ...pass(state, seconds, mode), clock: now };
   const left = remainingSeconds(state);
   if (seconds < left) return { ...pass(state, seconds, 'flow'), clock: now };
-  const ended = autoBuy(endFlow(pass(state, left, 'flow'), state.clock + left * 1000));
+  const end = state.clock + left * 1000;
+  const ended = credited(endFlow(pass(state, left, 'flow'), end), end);
   return { ...ended, clock: now };
 }
