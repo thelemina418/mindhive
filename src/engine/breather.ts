@@ -6,6 +6,7 @@ import { add, mul, sub, ZERO } from './num';
 import { TUNING, type PathName } from './catalogue';
 import { hiveRates } from './routing';
 import { elementBonus } from './zodiac';
+import { rectifiedLevels } from './rectified';
 import { queenMultiplier } from './queen';
 import { earn, session, type Breather, type BreatherEntry, type GameState } from './state';
 
@@ -76,7 +77,7 @@ export function breathe(state: GameState, b: Breather, seconds: number): GameSta
   const released = mul(b.tide, Math.min(1, elapsed / b.length));
   const releasing = sub(released, b.released);
   const samekh = 1 + (TUNING.paths.Samekh - 1) * strengthOf(state, 'Samekh');
-  const made = add(hive, mul(releasing, samekh * elementBonus(state.zodiac, 'Water') * queenMultiplier(state.queen)));
+  const made = add(hive, mul(releasing, samekh * elementBonus(rectifiedLevels(state.hive, state.zodiac), 'Water') * queenMultiplier(state.queen)));
   return {
     ...earn(state, made),
     tide: sub(state.tide, releasing),

@@ -203,6 +203,13 @@ export const TUNING = {
    * swarm's 28–30 jelly buys four levels of each, and the first swarm is
    * worthwhile on seeds 1, 4, 5, 7 and 42 (docs/build-log.md, #64 and #75).
    */
+  /**
+   * Rectification (spec 07, #46): once its averse shell has fallen in a hive,
+   * a sign's levels count × `sign` in both of its effects, and a planet's
+   * multiplier on each route through its glyphs is × `planet`, until the
+   * swarm. Provisional; #48 derives both.
+   */
+  rectified: { sign: 1.5, planet: 1.5 },
   /** The sign level that reveals a sign's three decans, in an arc that reveals them (spec 07, #24). */
   decanRevealLevel: 10,
   /**

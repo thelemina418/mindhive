@@ -320,6 +320,11 @@ summary {
 }
 
 /* A sealed sign: its symbol alone, dim, with no rule. */
+/* A rectified sign (#46): a solid gold underline until the swarm. Its readout says ×, so the state never rests on the line alone. */
+.zodiac button.rectified {
+  border-bottom: 2px solid var(--gold);
+}
+
 .zodiac button.sealed {
   border-color: transparent;
   opacity: 0.35;

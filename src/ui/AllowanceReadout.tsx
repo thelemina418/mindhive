@@ -1,5 +1,5 @@
 import { releaseCapture } from './drag';
-import { allowedPlanets, availableVarieties, PLANET_SYMBOL, placedCount, placedSigils, planetAllowance, sigilAllowance, type GameState, type SigilKind, type Variety } from '../engine/engine';
+import { allowedPlanets, availableVarieties, PLANET_SYMBOL, placedCount, placedSigils, planetAllowance, planetRectified, sigilAllowance, TUNING, type GameState, type SigilKind, type Variety } from '../engine/engine';
 
 export interface AllowanceReadoutProps {
   /** The hive, unsealed planets, planet time and swarm count, from which the allowance and its varieties are derived. */
@@ -44,7 +44,7 @@ export function AllowanceReadout({ state, picked, onPick, onDragStart, onPickSig
               }}
               onPointerUp={onReturn}
             >
-              {`${PLANET_SYMBOL[planet]} ${variety} · ${placedCount(state.hive, planet)} of ${planetAllowance(state, planet)} placed`}
+              {`${PLANET_SYMBOL[planet]} ${variety} · ${placedCount(state.hive, planet)} of ${planetAllowance(state, planet)} placed${planetRectified(state.hive, planet) ? ` · rectified ×${TUNING.rectified.planet}` : ''}`}
             </button>
           </li>
         )),

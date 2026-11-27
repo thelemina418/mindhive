@@ -31,6 +31,10 @@ import {
   ring,
   abyssGated,
   planetaryStanding,
+  planetRectification,
+  planetRectified,
+  rectifiedLevels,
+  signRectified,
   SATURN_AVERSE,
   shellAt,
   shellName,
@@ -250,7 +254,7 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
       return [
         ...(at.sanctum
           ? [sanctumName(at.sanctum), `Conquering it unseals ${at.sanctum}`]
-          : [qliphahName(hive, cell), 'Conquering it adds the cell to the hive']),
+          : [qliphahName(hive, cell), conqueringLine(hive, cell)]),
         // Absorbed qi is kept per qliphah, so a former target shows its share too.
         `Resistance ${fmt(at.resistance)} · ${percent(absorbedShare(state, cell))}`,
         ...(at.lock ? [`Accepts ${ELEMENT_SYMBOL[at.lock]} only`] : []),
@@ -290,6 +294,14 @@ function qliphahName(hive: Hive, cell: Hex): string {
   if (shell) return `${shellName(shell)} · averse of ${PLANET_SYMBOL[shell]}`;
   const sign = signShellAt(hive, keyOf(cell));
   return sign ? `${signShellName(sign)} · averse of ${signInfo(sign).symbol}` : `Qliphah · ring ${ring(cell)}`;
+}
+
+/** What conquering an ordinary qliphah does: an averse shell's fall rectifies its planet or sign until the swarm (#46). */
+function conqueringLine(hive: Hive, cell: Hex): string {
+  const planet = shellAt(hive, keyOf(cell));
+  const sign = signShellAt(hive, keyOf(cell));
+  const averse = planet ? PLANET_SYMBOL[planet] : sign ? signInfo(sign).symbol : null;
+  return averse ? `Conquering it rectifies ${averse} until the swarm` : 'Conquering it adds the cell to the hive';
 }
 
 /**
@@ -339,10 +351,15 @@ export function inspectSign(sign: Sign, state: GameState): string[] {
   const ruler = PLANET_SYMBOL[details.ruler];
   // Open first: the copy test reads `!` in code beside JSX-like text as copy.
   if (signOpen(state, sign)) {
-    const bonus = Math.round((elementBonus(state.zodiac, details.element) - 1) * 100);
+    // As the levels count in this hive: a rectified sign's for more (#46).
+    const counted = rectifiedLevels(state.hive, state.zodiac);
+    const bonus = Math.round((elementBonus(counted, details.element) - 1) * 100);
+    const multiplier = rulerMultiplier(counted, details.ruler) * planetRectification(state.hive, details.ruler);
     return [
       signReadout(state, details),
-      `ruled by ${ruler} · +${percent(TUNING.zodiac.rulerBonus)} a level · ${ruler} ${multiplierReadout(rulerMultiplier(state.zodiac, details.ruler))} once per route`,
+      ...(signRectified(state.hive, sign) ? [`Rectified until the swarm · its levels count ${multiplierReadout(TUNING.rectified.sign)}`] : []),
+      `ruled by ${ruler} · +${percent(TUNING.zodiac.rulerBonus)} a level · ${ruler} ${multiplierReadout(multiplier)} once per route`,
+      ...(planetRectified(state.hive, details.ruler) ? [`${ruler} rectified until the swarm · ${multiplierReadout(TUNING.rectified.planet)}`] : []),
       `${ELEMENT_SYMBOL[details.element]} ${details.element} honey +${bonus}%`,
     ];
   }

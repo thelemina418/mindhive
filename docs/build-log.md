@@ -2146,3 +2146,31 @@ This is the probe's result, now from the runner. The hold shows only one because
 - **Everything before the gate passes on all five seeds**: no flat stretch inside the rings, in any hive.
 - **The hold is not yet a short last stretch on every seed.** Seeds 1 and 4 reach the Abyss with their meeting long built and cross in two cycles, with both points lighting at once. Seeds 5, 7 and 42 hold 7.5h to over 17h: a meeting's Spirit varies tenfold with the layout (#31), and the gate removed the early hours that used to hide it.
 - **Seed 42 does not cross within 150h**, and seed 7 crosses at 146.7h. The pins record these; the pin test's 130–140h bound is a `todo` until #48, which re-derives the Supernals multiple and the points for the gated hold.
+
+### #46 A fallen shell rectifies its sign or planet until the swarm
+
+**Built** (#33's second grilling, 5): every averse shell's fall leaves its sign or planet **rectified** in that hive.
+- **Rule** (`rectified.ts`): derived from the hive's fallen shells (`fallenSignShells`, `fallenShells`), so nothing is saved and the swarm's new hive clears it (ADR 0002).
+  - **A rectified sign**: `rectifiedLevels(hive, zodiac)` gives its levels × `TUNING.rectified.sign`, and `hiveRates` and the breather's Tide read those. So both of its effects grow: its ruler's multiplier and its element's honey bonus. `signCost`, the decans' reveal at level 10 and the save all read the level bought.
+  - **A rectified planet**: its multiplier on a route through its glyphs is × `TUNING.rectified.planet`, once per route, beside its signs' and decans' (ADR 0004).
+  - Both multiples are ×1.5, provisional, for #48.
+- **UI**: the zodiac row reads `♌ Leo · 3 ×1.5 · 879` with a solid gold underline (`.rectified`: the × says it, never the line alone); the sign's Inspector gains `Rectified until the swarm · its levels count ×1.5` and, for its ruler, `☉ rectified until the swarm · ×1.5`; the allowance readout reads `☉ Sol · 2 of 3 placed · rectified ×1.5`; a shell's Inspector line reads `Conquering it rectifies ♌ until the swarm`. These are the mark that makes each fall a moment the player sees (#44's note).
+- Tests: `rectified.test.ts`, `shells.test.tsx`.
+
+**Improvised**
+- **"A rectified planet's glyphs make a multiple of their qi"** is built as the planet's multiplier, once on each route through its glyphs. That is where every planet's factor already acts, and it reaches planets whose glyphs emit nothing (☽, ☿, ♀'s, ♃'s), which a multiple on emission would leave untouched.
+- **The memo in `rectifiedLevels`** returns the same object for the same hive and levels, since `hiveRates` caches by the levels' identity.
+
+**Pace** (plain, 150h, with #47's gate; credited hours):
+
+| Seed | Abyss reached | Abyss crossed (#47) | Hold | Flat stretches over 3h |
+|---|---|---|---|---|
+| 1 | 136.7 | 136.7 (138.3) | none | 0 |
+| 4 | 135.8 | 140.0 (137.5) | 4.2h | 1: Chokmah → crossed 3.3h |
+| 5 | 125.8 | 126.7 (135.0) | 0.8h | 0 |
+| 7 | 140.8 | 141.7 (146.7) | 0.8h | 0 |
+| 42 | 138.3 | 138.3 (not by 150h) | none | 0 |
+
+- **Rectification does not speed conquest.** In hives 9–13 every ring and shell falls at the same hour as without it (seed 5, to the tending). A hive conquers as fast as its glyphs reach cells, not as fast as it makes qi (#37). So Citrinitas hives keep their 12.5–17.5h, and rings 3 and 4 have nothing to take back.
+- **It shortens the hold**, since by the gate all six planets are rectified and the meeting's Spirit is several times stronger. At ×60 000 the hold is 0–5 cycles; seeds 1 and 42 cross at the tending the gate opens, lighting every point at once, so no point is recorded there.
+- The pins record these hours. The crossing's 130–140h bound stays a `todo` for #48.

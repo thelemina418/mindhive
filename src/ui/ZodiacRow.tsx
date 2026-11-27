@@ -1,5 +1,5 @@
 import { fmt, type Num } from '../engine/num';
-import { signAffordable, signCost, signOpen, SIGNS, type Action, type GameState, type Sign, type SignInfo } from '../engine/engine';
+import { signAffordable, signCost, signOpen, signRectified, SIGNS, TUNING, type Action, type GameState, type Sign, type SignInfo } from '../engine/engine';
 
 export interface ZodiacRowProps {
   state: GameState;
@@ -15,9 +15,14 @@ export interface ZodiacRowProps {
 /** A cost as the row shows it: rounded up to whole honey, so it is never shown below what it takes. */
 const cost = (c: Num): string => fmt(c.ceil());
 
-/** An open sign's readout, `♌ Leo · 3 · 879`; a sign with no cost yet shows no cost. */
+/**
+ * An open sign's readout, `♌ Leo · 3 · 879`; a sign with no cost yet shows no
+ * cost. A rectified sign's level reads with what it counts for until the
+ * swarm, `♌ Leo · 3 ×1.5 · 879` (#46): the level bought, and its cost, are unchanged.
+ */
 export function signReadout(state: GameState, sign: SignInfo): string {
-  const level = `${sign.symbol} ${sign.name} · ${state.zodiac[sign.name] ?? 0}`;
+  const counts = signRectified(state.hive, sign.name) ? ` ×${TUNING.rectified.sign}` : '';
+  const level = `${sign.symbol} ${sign.name} · ${state.zodiac[sign.name] ?? 0}${counts}`;
   const next = signCost(state, sign.name);
   return next === null ? level : `${level} · ${cost(next)}`;
 }
@@ -45,7 +50,7 @@ export function ZodiacRow({ state, dispatch, now, onSelect, autoBuy = false }: Z
             <button
               type="button"
               data-sign={sign.name}
-              class={open ? undefined : 'sealed'}
+              class={open ? (signRectified(state.hive, sign.name) ? 'rectified' : undefined) : 'sealed'}
               aria-label={open ? undefined : sign.name}
               aria-disabled={open && affordable ? undefined : true}
               onClick={(e: { shiftKey: boolean }) => {

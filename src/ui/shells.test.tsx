@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import { App } from './App';
-import { inspect } from './Inspector';
+import { inspect, inspectSign } from './Inspector';
+import { signReadout, ZodiacRow } from './ZodiacRow';
 import { entryFor } from './Grimoire';
 import { hexOf, hiveRates, keyOf, PLANET_SYMBOL, SIGNS, type CellState, type GameState, type Hex } from '../engine/engine';
 import { ELEMENT_SYMBOL } from './format';
@@ -54,7 +55,7 @@ describe('the averse shells in the Inspector', () => {
     const cell = hexOf(s.hive.shells.Sun!);
     const at = s.hive.cells[keyOf(cell)] as Sealed;
     const lines = inspect(cell, s, hiveRates(s));
-    expect(lines.slice(0, 3)).toEqual(['Thagirion · averse of ☉', 'Conquering it adds the cell to the hive', `Resistance ${fmt(at.resistance)} · 0%`]);
+    expect(lines.slice(0, 3)).toEqual(['Thagirion · averse of ☉', 'Conquering it rectifies ☉ until the swarm', `Resistance ${fmt(at.resistance)} · 0%`]);
     if (at.lock) expect(lines[3]).toBe(`Accepts ${ELEMENT_SYMBOL[at.lock]} only`);
   });
 
@@ -90,7 +91,7 @@ describe('the zodiacal shells on the map and in the Inspector (#45)', () => {
   it('reads the shell’s name and sign, then as any qliphah', () => {
     const s = citrinitasState();
     const cell = hexOf(s.hive.signShells.Leo!);
-    expect(inspect(cell, s, hiveRates(s)).slice(0, 2)).toEqual(['Shalehbiron · averse of ♌', 'Conquering it adds the cell to the hive']);
+    expect(inspect(cell, s, hiveRates(s)).slice(0, 2)).toEqual(['Shalehbiron · averse of ♌', 'Conquering it rectifies ♌ until the swarm']);
   });
 });
 
@@ -101,5 +102,29 @@ describe('the gated Abyss in the Inspector (#47)', () => {
     expect(inspect(cell, s, hiveRates(s))).toContain('Closed while 6 of the six planetary shells stand');
     const open = besideSupernals(s).state;
     expect(inspect(cell, open, hiveRates(open)).some((l) => l.startsWith('Closed while'))).toBe(false);
+  });
+});
+
+describe('rectified signs and planets on screen (#46)', () => {
+  const open = (s: GameState, k: string): GameState => ({ ...s, hive: { ...s.hive, cells: { ...s.hive.cells, [k]: { kind: 'open' } }, conquered: [...s.hive.conquered, k] } });
+
+  it('reads a rectified sign’s level with what it counts for, in the zodiac row and the Inspector', () => {
+    const s = { ...citrinitasState(), zodiac: { Leo: 3 } };
+    expect(signReadout(s, SIGNS.find((x) => x.name === 'Leo')!)).toMatch(/^♌ Leo · 3 · /);
+    const rectified = open(s, s.hive.signShells.Leo!);
+    expect(signReadout(rectified, SIGNS.find((x) => x.name === 'Leo')!)).toMatch(/^♌ Leo · 3 ×1\.5 · /);
+    const row = render(<ZodiacRow state={rectified} dispatch={() => {}} now={() => 0} onSelect={() => {}} />);
+    expect(row).toMatch(/<button[^>]*data-sign="Leo"[^>]*class="rectified"/);
+    expect(row.match(/class="rectified"/g)).toHaveLength(1);
+    expect(inspectSign('Leo', rectified)).toContain('Rectified until the swarm · its levels count ×1.5');
+    expect(inspectSign('Leo', s).some((l) => l.includes('Rectified'))).toBe(false);
+  });
+
+  it('reads a rectified planet beside its allowance and under its signs', () => {
+    const s = citrinitasState();
+    const rectified = open(s, s.hive.shells.Sun!);
+    expect(html(s)).not.toContain('rectified ×');
+    expect(html(rectified)).toMatch(/☉ Sol · \d+ of \d+ placed · rectified ×1\.5/);
+    expect(inspectSign('Leo', rectified)).toContain('☉ rectified until the swarm · ×1.5');
   });
 });
