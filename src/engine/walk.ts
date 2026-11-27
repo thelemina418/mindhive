@@ -75,6 +75,8 @@ export interface WalkContext {
   readonly meetings: ReadonlySet<CellKey>;
   /** A crystal's factor: `TUNING.crystal`, more with Zain. */
   readonly crystal: number;
+  /** The share of its drain qi leaving a crystal cell keeps: 1, less with Beth. */
+  readonly crystalDrain: number;
 }
 
 /**
@@ -97,13 +99,13 @@ export interface WalkContext {
  * row's conquest multiplier, also in `counts`; a locked target counts qi of
  * another tint by `other` (Lamed, else it takes none). What flows on is the
  * same, so honey is too. With Kaph, outer-ring qliphoth drain `outer` of
- * their share.
+ * their share, and with Beth a crystal cell's glyph `crystalDrain` of its own.
  * `passing` is told, for each occupied cell, the qi/s entering it, the Tide/s
  * fixed from the qi there, its drain, the qi/s it diverts and the Spirit qi/s
  * flowing on from it.
  */
 export function flowAlong(
-  { hive, fixing, conquest, meetings, crystal }: WalkContext,
+  { hive, fixing, conquest, meetings, crystal, crystalDrain }: WalkContext,
   cells: readonly Hex[],
   emitted: Num,
   ruler: (planet: Planet) => number,
@@ -164,6 +166,8 @@ export function flowAlong(
     if (content?.kind === 'glyph') {
       // In a breather a Selene spares herself and the glyphs beside her their drain.
       drain = !fixing && [c, ...neighbours(c)].some((n) => salts(hive, n)) ? 0 : drainAt(hive, c, conquest.outer);
+      // Beth: qi leaving a crystal cell keeps only `crystalDrain` of the drain.
+      if (crystals.has(keyOf(c))) drain *= crystalDrain;
       const leaving = qi.rate;
       const taken = reachesTarget(hive, c) ? takes(hive, qi.tint, conquest.other) : 0;
       if (taken > 0) {

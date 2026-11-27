@@ -94,7 +94,7 @@ describe('the five Albedo paths', () => {
 
   it('follows the Golden Dawn attributions, each with its letter and trump', () => {
     const table = Object.fromEntries(
-      (['Teth', 'Lamed', 'Yod', 'Kaph', 'Mem'] as const).map((p) => [p, [PATHS[p].planets, PATHS[p].letter, PATHS[p].trump]]),
+      (['Teth', 'Lamed', 'Yod', 'Kaph', 'Mem'] as const).map((p) => [p, [PATHS[p].ends, PATHS[p].letter, PATHS[p].trump]]),
     );
     expect(table).toEqual({
       Teth: [['Jupiter', 'Mars'], 'ט', 'Strength'],

@@ -211,6 +211,8 @@ describe('the path table', () => {
       Mem: 'A conquest weakens each qliphah beside it by 10%',
       Zain: 'A crystal’s factor +0.5',
       Cheth: 'Qi diverted counts +25% against resistance',
+      Beth: 'Qi leaving a crystal is drained 50% less',
+      Gimel: 'Spirit reaching the Heart +50%',
     });
   });
 });

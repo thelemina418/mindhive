@@ -1,5 +1,6 @@
 import type { Signal } from '@preact/signals';
 import type { JSX } from 'preact';
+import { RUBEDO_PATH_ENTRIES } from './GrimoirePaths';
 import { grimoireEntries, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type Planet, TUNING } from '../engine/engine';
 
 /** One Grimoire entry's words: at most about 80, and one small diagram where it helps. */
@@ -229,6 +230,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: 'Averse shells',
     body: "Eighteen qliphoth in every hive past ♄ are the averse of a planet or a sign, the glyph upside down. Six planetary shells hold ring 4's corners: Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃. ♄'s averse, Satariel, held its sanctum. Twelve zodiacal shells, one for each sign, stand on rings 3 and 4. They fall in whatever order the hive reaches them. A fallen shell rectifies its planet or sign until the swarm.",
   },
+  ...RUBEDO_PATH_ENTRIES,
 };
 
 /** The Abyss entry's coda, once it is crossed. */

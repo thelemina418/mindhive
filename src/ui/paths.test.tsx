@@ -63,3 +63,31 @@ describe('a path letter on the map', () => {
     ]);
   });
 });
+
+describe('a path from the Heart', () => {
+  /** Rubedo, with Hermes beside the Heart and Sol outward of it: Gimel at strength 1. */
+  const gimel = (): GameState => {
+    const s = { ...initialState(), swarms: 1, unsealed: ['Saturn'] as const, abyssCrossed: true };
+    const cells = { ...s.hive.cells, '1,0': { kind: 'open' } as const, '2,0': { kind: 'open' } as const };
+    const contents = { '1,0': { kind: 'glyph', planet: 'Mercury', variety: 'Hermes' }, '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' } } as const;
+    return { ...s, unsealed: ['Saturn'], session: { ...s.session, mode: 'flow' }, hive: { ...s.hive, cells, contents } };
+  };
+
+  it('names the Heart as its end in the Inspector', () => {
+    expect(inspectPath('Gimel', hiveRates(gimel()))).toEqual(['ג Gimel · Heart–☉ · High Priestess', 'Spirit reaching the Heart +50%', 'Active · ×1']);
+    expect(inspectPath('Beth', hiveRates(initialState()))).toEqual(['ב Beth · Heart–♄ · Magician', 'Qi leaving a crystal is drained 50% less', 'Not active']);
+  });
+
+  it('is drawn from the Heart to the glyph, with its letter at the midpoint', () => {
+    const props = { dispatch: () => {}, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal<Inspected | null>(null), begin: signal(null) };
+    const line = findAll(App({ state: signal(gimel()), ...props }), (n) => n.props['data-path'] === 'Gimel')[0]!;
+    const [segment] = findAll(line, (n) => n.type === 'line');
+    const [letter] = findAll(line, (n) => n.type === 'text');
+    const { x1, y1, x2, y2 } = segment!.props as Record<string, string>;
+    // The Heart is the map's centre.
+    expect([x1, y1]).toEqual(['0.00', '0.00']);
+    expect(letter!.props.x).toBe(((Number(x1) + Number(x2)) / 2).toFixed(2));
+    expect(letter!.props.y).toBe(((Number(y1) + Number(y2)) / 2).toFixed(2));
+    expect(letter!.props.children).toBe('ג');
+  });
+});
