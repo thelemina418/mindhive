@@ -164,6 +164,13 @@ describe('UI copy', () => {
     expect(all).toEqual(expect.arrayContaining(['· ruled by', '· sealed', 'ruled by', 'a level ·', 'once per route', 'honey +']));
   });
 
+  it('in the finale is exactly one line, The Stone is made. (#53)', () => {
+    // Words, not attribute values (class names, the viewBox): copy with letters and a space.
+    const words = copyIn(readFileSync(join(UI, 'Finale.tsx'), 'utf8')).filter((s) => /[a-z]{2}/i.test(s) && /\s/.test(s));
+    expect(words).toEqual(['The Stone is made.']);
+    expect(offending(words)).toEqual([]);
+  });
+
   for (const file of components) {
     it(`in ${file} has no banned word and no exclamation mark`, () => {
       expect(offending(copyIn(readFileSync(join(UI, file), 'utf8')))).toEqual([]);

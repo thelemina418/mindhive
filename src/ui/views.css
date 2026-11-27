@@ -218,3 +218,39 @@ button[data-unseen]::after {
   margin: 0;
   text-align: right;
 }
+
+/* The finale (#53): the completed Stone engraved on the ground, one line beneath it. Gold and ground only. */
+.finale {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  background: var(--ground);
+  color: var(--gold);
+  cursor: default;
+}
+
+.finale .finale-stone {
+  width: min(16rem, 60vw);
+  height: auto;
+}
+
+.finale .finale-ring {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.5;
+}
+
+.finale .stone-quarter {
+  fill: var(--ground);
+  stroke: var(--gold);
+  stroke-width: 0.5;
+}
+
+/* Every quarter engraved: the Stone complete. */
+.finale .stone-quarter.engraved {
+  fill: var(--gold);
+  opacity: 0.6;
+}
