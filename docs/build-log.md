@@ -2226,7 +2226,7 @@ This is the probe's result, now from the runner. The hold shows only one because
 
 | Rectified sign / planet | ×60 000 | ×90 000 | ×120 000 |
 |---|---|---|---|
-| ×1 / ×1 | 138.3 / 137.5 / 135.0 / 146.7 / – · 5 | 139.2 / 137.5 / 140.0 / 150.0 / – · 5 | 140.0 / 138.3 / 144.2 / – / – · 5 |
+| ×1 / ×1 | 138.3 / 137.5 / 135.0 / 146.7 / – · 4 | 139.2 / 137.5 / 140.0 / 150.0 / – · 5 | 140.0 / 138.3 / 144.2 / – / – · 5 |
 | ×1.25 / ×1.25 | 136.7 / 135.8 / 129.2 / 143.3 / 142.5 · 1 | 137.5 / 135.8 / 130.8 / 145.0 / 149.2 · 3 | 137.5 / 136.7 / 132.5 / 145.8 / – · 4 |
 | ×1.25 / ×1.5 | 136.7 / 135.8 / 127.5 / 142.5 / 138.3 · 1 | 136.7 / 135.8 / 129.2 / 143.3 / 143.3 · 1 | 137.5 / 135.8 / 130.0 / 144.2 / 147.5 · 2 |
 | ×1.5 / ×1.25 | 136.7 / 141.7 / 127.5 / 142.5 / 138.3 · 2 | 136.7 / 142.5 / 129.2 / 143.3 / 142.5 · 2 | 136.7 / 143.3 / 130.0 / 144.2 / 146.7 · 3 |
@@ -2234,7 +2234,7 @@ This is the probe's result, now from the runner. The hold shows only one because
 | ×2 / ×2 | 136.7 / 136.7 / 125.8 / 140.8 / 133.3 · 0 | 136.7 / 137.5 / 125.8 / 140.8 / 133.3 · 0 | 136.7 / 137.5 / 125.8 / 140.8 / 134.2 · 0 |
 
 - **×1.5 and ×1.5 kept.** Weaker boons lengthen the hold unevenly: at ×1.25 seed 42 holds 9.2h at ×60 000 and does not cross by 150h at ×120 000. At ×2 the hold is gone on four seeds and seed 42's last hives run 10.8h, under the 12.5h floor.
-- **The one stretch left at ×1.5 / ×1.5 is the points', not the multiple's**: seed 4, Chokmah lit → crossed, 3.3h at ×60 000. Its Supernals absorb evenly through the hold (35% a cycle after the gate opens, then about 20% a cycle), since every planet is rectified before the gate opens. With the points at **0.3 and 0.6** the hold goes 0.8h, 1.7h, 1.7h, and all five seeds have no flat stretch. 0.35 and 0.7 give seed 4 the same hours but on seed 7 Chokmah lights only with the crossing.
+- **The one stretch left at ×1.5 / ×1.5 is the points', not the multiple's**: seed 4, Chokmah lit → crossed, 3.3h at ×60 000. Its Supernals absorb evenly through the hold (about a fifth each cycle from the gate opening), since every planet is rectified before the gate opens. With the points at **0.3 and 0.6** the hold goes 0.8h, 1.7h, 1.7h, and all five seeds have no flat stretch. 0.35 and 0.7 give seed 4 the same hours but on seed 7 Chokmah lights only with the crossing.
 - **×60 000 kept.** With the points at 0.3 and 0.6, ×90 000 and ×120 000 also leave no flat stretch, but seed 4's crossing hive runs 19.2h, over the 17.5h ceiling, and seeds 1 and 42 still cross at the tending the gate opens.
 
 **The plain player with the derived table** (`npm run pace -- --seed N`, 150h; credited hours, hive):
