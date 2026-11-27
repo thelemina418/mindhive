@@ -12,6 +12,8 @@ import {
   keyOf,
   PLANET_SYMBOL,
   shellAt,
+  signInfo,
+  signShellAt,
   SUPERNAL_POINTS,
   type ActivePath,
   type SupernalPoint,
@@ -207,17 +209,19 @@ function Cell({ hive, targetShare, supernalsLit, cell, picked, inspected, availa
 }
 
 /**
- * An averse shell's mark (#35): its planet's glyph turned upside down and dim,
- * where a sanctum's stands upright. Gold only. On a locked shell it is smaller
- * and raised clear of the lock's element symbol, which keeps the centre.
+ * An averse shell's mark (#35, #45): its planet's or sign's glyph turned
+ * upside down and dim, where a sanctum's stands upright. Gold only. On a
+ * locked shell it is smaller and raised clear of the lock's element symbol,
+ * which keeps the centre.
  */
 function Averse({ hive, k, x, y, locked }: { hive: Hive; k: string; x: number; y: number; locked: boolean }) {
   const planet = shellAt(hive, k);
-  if (!planet) return null;
+  const sign = signShellAt(hive, k);
+  if (!planet && !sign) return null;
   const gy = locked ? y - SIZE * 0.35 : y;
   return (
     <text class={`averse${locked ? ' locked' : ''}`} x={x} y={gy} transform={`rotate(180 ${x} ${gy.toFixed(2)})`} text-anchor="middle" dominant-baseline="central">
-      {PLANET_SYMBOL[planet]}
+      {planet ? PLANET_SYMBOL[planet] : signInfo(sign!).symbol}
     </text>
   );
 }

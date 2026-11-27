@@ -324,7 +324,7 @@ describe('save store', () => {
     store.save(played);
     store.save(played);
     const blob = JSON.parse(storage.data.get(KEY)!);
-    expect(blob).toMatchObject({ version: 17, revision: 2, savedAt: 42 });
+    expect(blob).toMatchObject({ version: 18, revision: 2, savedAt: 42 });
     expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
   });
 

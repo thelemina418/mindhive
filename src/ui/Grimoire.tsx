@@ -223,7 +223,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   'Averse shells': {
     title: 'Averse shells',
-    body: "Six greater qliphoth hold ring 4's corners in every hive past ♄, each the averse of a planet, its glyph upside down: Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃. ♄'s averse, Satariel, held its sanctum. Their resistance rises in the order of the spheres, so they fall one after another. Otherwise they are qliphoth: each keeps its lock, drains the glyphs beside it, and grants nothing when it falls.",
+    body: "Eighteen greater qliphoth stand in every hive past ♄, each the averse of a planet or a sign, its glyph upside down. Six planetary shells hold ring 4's corners: Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃. ♄'s averse, Satariel, held its sanctum. Twelve zodiacal shells, one for each sign, stand on rings 3 and 4. They fall in whatever order the hive reaches them, and each keeps its lock.",
   },
 };
 

@@ -13,7 +13,7 @@ import { gt, ZERO } from './num';
 import { anySignAffordable } from './zodiac';
 import { swarmUnsealed } from './swarm';
 import { abyssDrawn } from './arc';
-import { fallenShells } from './shells';
+import { fallenShells, fallenSignShells } from './shells';
 
 /** A concept the Grimoire can hold: a fixed one, or a planet's variety to come at a variety level (TUNING.varietyLevels). */
 export type Concept =
@@ -174,7 +174,7 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   // The Abyss, first drawn the moment ♄ is unsealed; the UI adds its coda once it is crossed.
   Abyss: (s) => abyssDrawn(s.hive),
   // The first averse shell to fall (#35); appeared only grows, so a swarm keeps the entry.
-  'Averse shells': (s) => fallenShells(s.hive).length > 0,
+  'Averse shells': (s) => fallenShells(s.hive).length > 0 || fallenSignShells(s.hive).length > 0,
 };
 
 /**

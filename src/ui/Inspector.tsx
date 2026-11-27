@@ -32,6 +32,8 @@ import {
   SATURN_AVERSE,
   shellAt,
   shellName,
+  signShellAt,
+  signShellName,
   TUNING,
   type Action,
   type CellKey,
@@ -151,7 +153,7 @@ export function Inspector({ state, rates, inspected, dispatch, now }: InspectorP
           : inspect(inspected, state, rates);
   const cellState = cell && state.hive.cells[keyOf(cell)];
   // A sanctum's name line is dim, and an averse shell's: their glyphs are dim on the map.
-  const dimName = cellState?.kind === 'sealed' && (cellState.sanctum !== null || shellAt(state.hive, keyOf(cell!)) !== null) && isMapped(state.hive, cell!);
+  const dimName = cellState?.kind === 'sealed' && (cellState.sanctum !== null || shellAt(state.hive, keyOf(cell!)) !== null || signShellAt(state.hive, keyOf(cell!)) !== null) && isMapped(state.hive, cell!);
   return (
     <aside class="inspector" aria-label="Inspector">
       {lines.map((line, i) => (
@@ -278,10 +280,12 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
 const sanctumName = (planet: Planet): string =>
   `${PLANET_SYMBOL[planet]} Sanctum · ${planet}${planet === 'Saturn' ? ` · ${SATURN_AVERSE}` : ''}`;
 
-/** An ordinary qliphah's name line: an averse shell's name and planet (#35), or its ring. */
+/** An ordinary qliphah's name line: an averse shell's name and its planet (#35) or sign (#45), or its ring. */
 function qliphahName(hive: Hive, cell: Hex): string {
   const shell = shellAt(hive, keyOf(cell));
-  return shell ? `${shellName(shell)} · averse of ${PLANET_SYMBOL[shell]}` : `Qliphah · ring ${ring(cell)}`;
+  if (shell) return `${shellName(shell)} · averse of ${PLANET_SYMBOL[shell]}`;
+  const sign = signShellAt(hive, keyOf(cell));
+  return sign ? `${signShellName(sign)} · averse of ${signInfo(sign).symbol}` : `Qliphah · ring ${ring(cell)}`;
 }
 
 /**

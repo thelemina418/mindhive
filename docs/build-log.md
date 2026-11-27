@@ -2096,3 +2096,25 @@ With #35's provisional multiples and #36's thirds, the plain player had 55 flat 
 | 42 | 8 (4.2h) | 13 |
 
 What is left is ring 2 → ring 3 and around it (3.3–4.2h), a few stretches between shells, and the hold (seed 4: Chokmah → Gamaliel 3.3h; seed 5: Gamchicoth → crossed 3.3h). In the crossing hive a shell that falls during the hold now counts, which is why the hold shows fewer than the probe's seven; #47's gate ends that.
+
+### #45 Twelve zodiacal shells on rings 3 and 4
+
+**Built** (#33's second grilling, 4): twelve more averse shells in every hive founded in Citrinitas, the averse of the signs.
+- **Names** (`SIGN_SHELLS`, shells.ts), from the glossary: Ba'airiron ♈, Adimiron ♉, Tzalalimiron ♊, Shichiriron ♋, Shalehbiron ♌, Tzaphiriron ♍, A'abiriron ♎, Necheshthiron ♏, Nachashiron ♐, Dagdagiron ♑, Bahimiron ♒, Nashimiron ♓. The maintainer still checks the spellings.
+- **Generator** (`zodiacalShells`, generate.ts): ring 3's six corners and the middle cell of each ring-4 side (`zodiacalCells`), sign to cell a seeded shuffle drawn after the planetary shells, the last draw of all. A shell whose cell is a sanctum's site moves to the next cell around its ring that is sealed, no sanctum's, no planetary shell's and no other zodiacal shell's. ♃'s sanctum is always a ring-3 corner, so one shell moves in every hive; ♄'s is sometimes a ring-4 midpoint. They change no cell: each keeps its lock and its ring's ordinary resistance, with no multiple.
+- **`hive.signShells`**, sign to cell, kept after a fall (`fallenSignShells`, `signShellAt`). Save v18: older hives get `{}` and keep their layout until their next swarm.
+- **UI**: the map's inverted dim glyph (the same `.averse`), the Inspector's `Shalehbiron · averse of ♌`, and the Grimoire's *Averse shells* rewritten for all eighteen, disclosed when any shell first falls. DESIGN.md's averse glyph covers the signs.
+- **Pace**: twelve recurring milestones, `averse-<sign>-falls`, each recorded in the hive at the tending it falls.
+- Tests: `sign-shells.test.ts`, `shells.test.tsx`, `migrations.shells.test.ts`, `registry.citrinitas.test.ts`. The generator digest in `shells.test.ts` is unchanged: no earlier draw moved.
+
+**Pace** (plain, 150h): the shells change no cell and grant nothing yet, so every milestone hour and pin holds. Citrinitas flat stretches over 3h:
+
+| Seed | Now | #44 |
+|---|---|---|
+| 1 | 0 | 7 |
+| 4 | 0 | 6 |
+| 5 | 1: Gamchicoth 125.8h → Abyss crossed 129.2h, 3.3h | 5 |
+| 7 | 0 | 7 |
+| 42 | 0 | 8 |
+
+This is the probe's result, now from the runner. The hold shows only one because zodiacal shells that fall during it count; #47's gate and #46's boons both change the runs, and #48 re-derives.

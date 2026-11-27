@@ -1,7 +1,7 @@
 import type { Milestone, Player } from './run';
 import { CHECKS, type PaceCheck } from './checks';
 import type { PlayerId } from './args';
-import { cheapestOpenSigns, hiveRates, planetLevel, abyssReached, PLANET_SYMBOL, fallenShells, pointLitMovedGoal, ringFallMovedGoal, sanctumReached, SHELLS, spiritForms, type GameState, type Planet } from '../engine/engine';
+import { cheapestOpenSigns, hiveRates, planetLevel, abyssReached, PLANET_SYMBOL, fallenShells, fallenSignShells, pointLitMovedGoal, ringFallMovedGoal, sanctumReached, SHELLS, SIGN_SHELLS, signInfo, spiritForms, type GameState, type Planet } from '../engine/engine';
 import { add, gt, gte, type Num } from '../engine/num';
 import { PLAIN } from './plain';
 import { SEARCHING } from './searching';
@@ -154,6 +154,13 @@ const recurringCitrinitasMilestones: Milestone[] = [
     reached: (s: GameState) => fallenShells(s.hive).includes(planet),
   })),
   ringMilestone(4),
+  ...SIGN_SHELLS.map(({ sign, name }) => ({
+    id: `averse-${sign.toLowerCase()}-falls`,
+    label: `${name} ${signInfo(sign).symbol} falls`,
+    target: 'each Citrinitas hive',
+    recurs: true,
+    reached: (s: GameState) => fallenSignShells(s.hive).includes(sign),
+  })),
 ];
 
 export const MILESTONES: readonly Milestone[] = [

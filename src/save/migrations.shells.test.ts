@@ -1,4 +1,4 @@
-/** Saves across the averse shells (#35): the v16 → v17 migration, and a hive holding shells. */
+/** Saves across the averse shells: v16 → v17 (the planetary shells, #35), v17 → v18 (the zodiacal shells, #45), and a hive holding shells. */
 import { describe, expect, it } from 'vitest';
 import { createSaveStore, SAVE_VERSION } from './store';
 import { fakeStorage, KEY } from './store.test-helper';
@@ -9,17 +9,36 @@ import { citrinitasState } from '../engine/abyss.test-helper';
 const v16 = (state: GameState): string => {
   const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(state));
   delete blob.state.hive.shells;
+  delete blob.state.hive.signShells;
   return JSON.stringify({ ...blob, version: 16 });
 };
 
 const load = (text: string): GameState | null => createSaveStore(fakeStorage({ [KEY]: text })).load();
 
-describe('save version 17', () => {
+describe('save version 18', () => {
   it('is the version written', () => {
     const storage = fakeStorage();
     createSaveStore(storage).save(initialState());
-    expect(JSON.parse(storage.data.get(KEY)!).version).toBe(17);
-    expect(SAVE_VERSION).toBe(17);
+    expect(JSON.parse(storage.data.get(KEY)!).version).toBe(18);
+    expect(SAVE_VERSION).toBe(18);
+  });
+
+  it('loads a version-17 Citrinitas hive with its planetary shells and no zodiacal ones, until its next swarm lays them', () => {
+    const s = citrinitasState();
+    const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(s));
+    delete blob.state.hive.signShells;
+    const loaded = load(JSON.stringify({ ...blob, version: 17 }))!;
+    expect(loaded.hive.signShells).toEqual({});
+    expect(loaded.hive.shells).toEqual(s.hive.shells);
+    expect(loaded.hive.cells).toEqual(s.hive.cells);
+    expect(Object.keys(apply(loaded, { type: 'swarm', at: 0 }).hive.signShells)).toHaveLength(12);
+  });
+
+  it('is refused when a zodiacal shell is not a sign’s, or not a cell key', () => {
+    const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(citrinitasState()));
+    const withShells = (signShells: unknown) => JSON.stringify({ ...blob, state: { ...blob.state, hive: { ...blob.state.hive, signShells } } });
+    expect(load(withShells({ Moon: '3,0' }))).toBeNull();
+    expect(load(withShells({ Leo: 3 }))).toBeNull();
   });
 
   it('loads a fresh version-16 save unchanged', () => {

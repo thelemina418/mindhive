@@ -246,6 +246,13 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     if (!isPlain(blob.state) || !isPlain(blob.state.hive)) return { ...blob, version: 17 };
     return { ...blob, version: 17, state: { ...blob.state, hive: { ...blob.state.hive, shells: {} } } };
   },
+  // v18: the hive records its zodiacal shells (#45). No v17 hive laid any: a
+  // Citrinitas hive keeps its cells as ordinary qliphoth until its next swarm
+  // lays them.
+  17: (blob) => {
+    if (!isPlain(blob.state) || !isPlain(blob.state.hive)) return { ...blob, version: 18 };
+    return { ...blob, version: 18, state: { ...blob.state, hive: { ...blob.state.hive, signShells: {} } } };
+  },
 };
 
 /**

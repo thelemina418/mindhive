@@ -4,7 +4,7 @@ import { signal } from '@preact/signals';
 import { App } from './App';
 import { inspect } from './Inspector';
 import { entryFor } from './Grimoire';
-import { hexOf, hiveRates, keyOf, PLANET_SYMBOL, type CellState, type GameState, type Hex } from '../engine/engine';
+import { hexOf, hiveRates, keyOf, PLANET_SYMBOL, SIGNS, type CellState, type GameState, type Hex } from '../engine/engine';
 import { ELEMENT_SYMBOL } from './format';
 import { fmt } from '../engine/num';
 import { citrinitasState } from '../engine/abyss.test-helper';
@@ -74,5 +74,22 @@ describe('the Averse shells Grimoire entry', () => {
     const { title, body } = entryFor('Averse shells');
     expect(title).toBe('Averse shells');
     for (const name of ['Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', 'Gamchicoth', 'Satariel']) expect(body).toContain(name);
+  });
+});
+
+describe('the zodiacal shells on the map and in the Inspector (#45)', () => {
+  it('draws each shell’s sign glyph inverted and dim', () => {
+    const s = citrinitasState();
+    const h = html(s);
+    for (const [sign, k] of Object.entries(s.hive.signShells)) {
+      const { symbol } = SIGNS.find((x) => x.name === sign)!;
+      expect(drawn(h, hexOf(k!))).toMatch(new RegExp(`<text class="averse[^"]*"[^>]*transform="rotate\\(180[^"]*"[^>]*>${symbol}</text>`));
+    }
+  });
+
+  it('reads the shell’s name and sign, then as any qliphah', () => {
+    const s = citrinitasState();
+    const cell = hexOf(s.hive.signShells.Leo!);
+    expect(inspect(cell, s, hiveRates(s)).slice(0, 2)).toEqual(['Shalehbiron · averse of ♌', 'Conquering it adds the cell to the hive']);
   });
 });

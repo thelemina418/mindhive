@@ -1,10 +1,13 @@
 /**
- * The averse shells (spec 07, #35): six named greater qliphoth on ring 4's
- * corners of every Citrinitas hive, each the averse of a planet but ♄. In
- * every rule but their names and resistance they are ordinary qliphoth: their
- * fall grants nothing. ♄'s averse, Satariel, is its sanctum.
+ * The averse shells (spec 07, #35, #45): eighteen named greater qliphoth in
+ * every Citrinitas hive. Six planetary shells on ring 4's corners, each the
+ * averse of a planet but ♄, whose averse, Satariel, is its sanctum; twelve
+ * zodiacal shells, each the averse of a sign, on rings 3 and 4. In every
+ * rule but their names, and the planetary shells' resistance, they are
+ * ordinary qliphoth.
  */
 import type { CellKey, Hive, Planet } from './hive';
+import type { Sign } from './state';
 
 /** A planet with an averse shell: every planet but ♄, whose averse is its sanctum. */
 export type ShellPlanet = Exclude<Planet, 'Saturn'>;
@@ -43,3 +46,34 @@ export const fallenShells = (hive: Pick<Hive, 'shells' | 'cells'>): readonly She
 /** The first shell, in the order of the spheres, still standing in this hive, or null when none remains (or none was laid). */
 export const nextShell = (hive: Pick<Hive, 'shells' | 'cells'>): ShellPlanet | null =>
   SHELLS.find((s) => standing(hive, s.planet))?.planet ?? null;
+
+/** The zodiacal shells (#45), in zodiac order: the averse of each sign. */
+export const SIGN_SHELLS: readonly { readonly sign: Sign; readonly name: string }[] = [
+  { sign: 'Aries', name: "Ba'airiron" },
+  { sign: 'Taurus', name: 'Adimiron' },
+  { sign: 'Gemini', name: 'Tzalalimiron' },
+  { sign: 'Cancer', name: 'Shichiriron' },
+  { sign: 'Leo', name: 'Shalehbiron' },
+  { sign: 'Virgo', name: 'Tzaphiriron' },
+  { sign: 'Libra', name: "A'abiriron" },
+  { sign: 'Scorpio', name: 'Necheshthiron' },
+  { sign: 'Sagittarius', name: 'Nachashiron' },
+  { sign: 'Capricorn', name: 'Dagdagiron' },
+  { sign: 'Aquarius', name: 'Bahimiron' },
+  { sign: 'Pisces', name: 'Nashimiron' },
+];
+
+/** The zodiacal shell's name of `sign`. */
+export const signShellName = (sign: Sign): string => SIGN_SHELLS.find((s) => s.sign === sign)!.name;
+
+/** The sign whose zodiacal shell this hive laid on `k`, or null. */
+export function signShellAt(hive: Pick<Hive, 'signShells'>, k: CellKey): Sign | null {
+  return SIGN_SHELLS.find((s) => hive.signShells[s.sign] === k)?.sign ?? null;
+}
+
+/** The signs whose shells this hive laid and has conquered, in zodiac order. Empty in a hive with no zodiacal shells. */
+export const fallenSignShells = (hive: Pick<Hive, 'signShells' | 'cells'>): readonly Sign[] =>
+  SIGN_SHELLS.filter((s) => {
+    const k = hive.signShells[s.sign];
+    return k !== undefined && hive.cells[k]?.kind !== 'sealed';
+  }).map((s) => s.sign);

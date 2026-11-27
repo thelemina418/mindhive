@@ -33,7 +33,7 @@ describe('the First Spirit milestone', () => {
 describe('the recurring Citrinitas milestones (#34)', () => {
   const recurring = MILESTONES.filter((m) => m.recurs);
 
-  it('registers rings 1–3, each planetary shell, then ring 4 falling, recurring in every hive', () => {
+  it('registers rings 1–3, each planetary shell, ring 4 falling, then each zodiacal shell, recurring in every hive', () => {
     expect(recurring.map((m) => [m.id, m.label])).toEqual([
       ['ring-1-falls', 'Ring 1 falls'],
       ['ring-2-falls', 'Ring 2 falls'],
@@ -45,6 +45,18 @@ describe('the recurring Citrinitas milestones (#34)', () => {
       ['averse-mars-falls', 'Golachab ♂ falls'],
       ['averse-jupiter-falls', 'Gamchicoth ♃ falls'],
       ['ring-4-falls', 'Ring 4 falls'],
+      ['averse-aries-falls', "Ba'airiron ♈ falls"],
+      ['averse-taurus-falls', 'Adimiron ♉ falls'],
+      ['averse-gemini-falls', 'Tzalalimiron ♊ falls'],
+      ['averse-cancer-falls', 'Shichiriron ♋ falls'],
+      ['averse-leo-falls', 'Shalehbiron ♌ falls'],
+      ['averse-virgo-falls', 'Tzaphiriron ♍ falls'],
+      ['averse-libra-falls', "A'abiriron ♎ falls"],
+      ['averse-scorpio-falls', 'Necheshthiron ♏ falls'],
+      ['averse-sagittarius-falls', 'Nachashiron ♐ falls'],
+      ['averse-capricorn-falls', 'Dagdagiron ♑ falls'],
+      ['averse-aquarius-falls', 'Bahimiron ♒ falls'],
+      ['averse-pisces-falls', 'Nashimiron ♓ falls'],
     ]);
   });
 
@@ -60,7 +72,7 @@ describe('the recurring Citrinitas milestones (#34)', () => {
   });
 
   it('reaches an averse shell’s milestone once it falls, whatever the order and whatever the Goal line names (#44)', () => {
-    const shells = recurring.filter((m) => m.id.startsWith('averse-'));
+    const shells = recurring.filter((m) => m.id.startsWith('averse-')).slice(0, 6);
     const s = citrinitasState();
     const opened = Object.fromEntries(
       [...cellsWithin(3).filter((c) => ring(c) > 0).map(keyOf), s.hive.shells.Sun!].map((k) => [k, { kind: 'open' } as const]),
