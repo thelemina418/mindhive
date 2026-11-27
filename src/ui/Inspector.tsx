@@ -78,6 +78,8 @@ const EFFECT: Record<Variety, string> = {
   Nogah: 'Links to the six cells two steps away between the straight lines',
   Ares: `Qi it diverts counts ×${TUNING.ares} against resistance`,
   Zeus: `Each route through or beside him: qi ×${TUNING.zeus}`,
+  Marduk: `Each route within two cells of him: qi ×${TUNING.zeus}`,
+  Tzedek: `Beside a meeting: the qi leaving him and his neighbours is ${ELEMENT_SYMBOL.Spirit} Spirit`,
   Kronos: 'Closed on two sides; leaves a crystal where its qi passes',
   Shabbathai: 'Open only along its ring; leaves a crystal where its qi passes',
   Kaiwan: 'Closed toward the Heart; leaves a crystal where its qi passes',

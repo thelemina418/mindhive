@@ -290,6 +290,18 @@ export interface VarietyInfo {
    * absent for every other glyph. The router applies it.
    */
   readonly amplifies?: number;
+  /**
+   * How far, in cells, `amplifies` reaches: 1, the glyph and those beside it
+   * (Zeus), when absent; Marduk's is 2.
+   */
+  readonly amplifiesWithin?: number;
+  /**
+   * True when a meeting at the glyph or beside it widens to it and every
+   * glyph beside it (Tzedek, the Spirit carrier): the qi leaving each is
+   * Spirit. Only a true meeting widens, never a cell already widened
+   * (`meeting.ts`, `widened`).
+   */
+  readonly widens?: true;
   /** The store this glyph feeds, which the Inspector shows beside it. */
   readonly store?: 'Tide';
   /**
@@ -351,6 +363,10 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
   Ares: { planet: 'Mars', principle: 'Sulphur', tint: 'Fire', conquest: TUNING.ares, step: mercury },
   // Zeus' Sulphur acts on the routes around him, once each; the router applies it.
   Zeus: { planet: 'Jupiter', principle: 'Sulphur', tint: 'Air', amplifies: TUNING.zeus, step: mercury },
+  // Marduk's Sulphur is Zeus's, reaching two cells: the router applies it. It tints passing qi Fire (♐).
+  Marduk: { planet: 'Jupiter', principle: 'Sulphur', tint: 'Fire', amplifies: TUNING.zeus, amplifiesWithin: 2, step: mercury },
+  // Tzedek's Sulphur widens a meeting at or beside it; it passes qi on, tinting it Air like Zeus.
+  Tzedek: { planet: 'Jupiter', principle: 'Sulphur', tint: 'Air', widens: true, step: mercury },
   // Kronos' Salt fixes no Tide: it is spent on crystals. It passes qi on, tinting it Earth.
   Kronos: { planet: 'Saturn', principle: 'Salt', tint: 'Earth', closes: 'along', crystallises: true, step: mercury },
   // Shabbathai's Salt, like Kronos's, fixes no Tide: it is spent on crystals. It passes qi on, tinting it Air (♒).

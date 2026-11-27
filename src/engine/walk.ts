@@ -5,7 +5,7 @@
  * (routing.ts) finds the walks and sums them.
  */
 import { add, mul, sub, ZERO, type Num } from './num';
-import { keyOf, neighbours, ring, type CellKey, type Hex, type Hive, type Planet } from './hive';
+import { hexOf, keyOf, neighbours, ring, type CellKey, type Hex, type Hive, type Planet } from './hive';
 import { CATALOGUE, TUNING, type Element, type Qi } from './catalogue';
 import { glyphAt } from './placement';
 import { reachesTarget } from './target';
@@ -27,15 +27,35 @@ function drainAt(hive: Hive, cell: Hex, outer: number): number {
 /** Whether `cell` holds a glyph that fixes Tide from the routes beside it (Selene). */
 const salts = (hive: Hive, cell: Hex): boolean => !!glyphAt(hive, cell)?.salts;
 
+/** Each hive's amplifier factors, keyed by cell: computed once per hive, which is immutable. */
+const amplifiers = new WeakMap<Hive, ReadonlyMap<CellKey, number>>();
+
 /**
- * The factor a walk takes at `cell` from the Zeuses around it: `amplifies` of
- * a glyph on the cell or beside it, 1 when there is none. Two Zeuses beside
- * one cell still give one factor; the walk takes it once (ADR 0004).
+ * The factor a walk takes at `cell` from the amplifying glyphs around it:
+ * `amplifies` of a glyph within its reach (`amplifiesWithin`: Zeus on the cell
+ * or beside it, Marduk up to two cells away), 1 when there is none. Two of
+ * them still give one factor; the walk takes it once (ADR 0004).
  */
 function amplifierAt(hive: Hive, cell: Hex): number {
-  let factor = 1;
-  for (const n of [cell, ...neighbours(cell)]) factor = Math.max(factor, glyphAt(hive, n)?.amplifies ?? 1);
-  return factor;
+  let factors = amplifiers.get(hive);
+  if (!factors) {
+    const found = new Map<CellKey, number>();
+    for (const [k, content] of Object.entries(hive.contents)) {
+      const info = content.kind === 'glyph' ? CATALOGUE[content.variety] : null;
+      if (!info?.amplifies) continue;
+      // The cells within reach: the glyph's own, then each step outward.
+      let reached = [hexOf(k)];
+      const within = new Map<CellKey, Hex>([[k, hexOf(k)]]);
+      for (let step = 0; step < (info.amplifiesWithin ?? 1); step++) {
+        reached = reached.flatMap(neighbours).filter((n) => !within.has(keyOf(n)));
+        for (const n of reached) within.set(keyOf(n), n);
+      }
+      for (const at of within.keys()) found.set(at, Math.max(found.get(at) ?? 1, info.amplifies));
+    }
+    factors = found;
+    amplifiers.set(hive, factors);
+  }
+  return factors.get(keyOf(cell)) ?? 1;
 }
 
 /**
@@ -71,7 +91,7 @@ export interface WalkContext {
   /** Whether Salt fixes Tide: in flow, not in a breather. */
   readonly fixing: boolean;
   readonly conquest: ConquestFactors;
-  /** The cells where the qi turns Spirit (`meetingsOf`); empty where no Spirit forms. */
+  /** The cells where the qi turns Spirit: the meetings (`meetingsOf`), widened by Tzedek (`widened`); empty where no Spirit forms. */
   readonly meetings: ReadonlySet<CellKey>;
   /** A crystal's factor: `TUNING.crystal`, more with Zain. */
   readonly crystal: number;
@@ -84,7 +104,7 @@ export interface WalkContext {
  * then its tint (never over Spirit), then its ruler multiplier (`ruler`, from sign levels and the
  * decans whose shapes the route passes) if it
  * is the first glyph of its planet on this walk (ADR 0004), then, at the
- * first glyph that is a Zeus or borders one, Zeus's factor, once per walk
+ * first glyph that is a Zeus or borders one, or lies within two cells of a Marduk, Zeus's factor, once per walk
  * however many such glyphs or Zeuses it passes (ADR 0004), and at the first
  * crystal cell, ×`crystal` (`TUNING.crystal`, more with Zain), once per walk however many it passes. In flow, each
  * Selene beside an occupied cell then fixes Salt's share of the qi leaving it,
