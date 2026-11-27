@@ -137,9 +137,13 @@ export const TUNING = {
    * Supernals multiple (docs/build-log.md, #31; confirmed with the shells and
    * points by #37: 1 250–1 350 give the same hours). Since the six planetary
    * shells gate the Abyss (#47) it picks the crossing hive, and the Abyss is
-   * crossed at about 125–145h for the plain player (#48).
+   * crossed at about 125–145h for the plain player (#48). #48 raised it from
+   * 1 300: the plain player pays every total from 1 300 to 1 400 at the same
+   * swarm on all five seeds, so its hours are unchanged, while rectification's
+   * honey had the searching player pay 1 300 a hive sooner on seed 4 and
+   * cross two hives before the plain player.
    */
-  abyssJelly: 1300,
+  abyssJelly: 1350,
   /**
    * The share of the Supernals sanctum's resistance absorbed at which each of
    * its points lights (spec 07, #36): Binah, then Chokmah. Kether's is the

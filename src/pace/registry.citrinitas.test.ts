@@ -128,13 +128,13 @@ describe('Citrinitas’s table re-derived with the shells and points (#37), then
     expect(TUNING.supernalPoints).toEqual({ Binah: 0.3, Chokmah: 0.6 });
     expect(TUNING.rectified).toEqual({ sign: 1.5, planet: 1.5 });
     expect(TUNING.resistance.Citrinitas.sanctums.Supernals).toBe(60_000);
-    expect(TUNING.abyssJelly).toBe(1300);
+    expect(TUNING.abyssJelly).toBe(1350);
   });
 });
 
 describe('the Citrinitas arc over 150h (#30, #31, #37, #48)', () => {
   // docs/build-log.md (#31, #37, #48): the derived Citrinitas table (the Supernals at
-  // ×60 000 of ring 4, mapped once 1300 royal jelly is paid, and the players
+  // ×60 000 of ring 4, mapped once 1350 royal jelly is paid, and the players
   // holding the Abyss while Spirit diverts into it). Credited minutes of ♄
   // unsealed, First Spirit, Abyss reached and Abyss crossed for the plain
   // player, and the hive the Abyss was crossed in.

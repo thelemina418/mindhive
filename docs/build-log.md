@@ -2216,7 +2216,8 @@ This is the probe's result, now from the runner. The hold shows only one because
 
 | What | Was (#46) | Now |
 |---|---|---|
-| Rings 1–4, ♄ ×80, planetary shells ×1–×1.6, `abyssJelly` 1 300 | | kept |
+| Rings 1–4, ♄ ×80, planetary shells ×1–×1.6 | | kept |
+| `abyssJelly` | 1 300 | **1 350** |
 | Zodiacal shells | ring's resistance | kept, no multiple |
 | Supernals multiple | ×60 000 | kept |
 | Supernals' points | 0.1, 0.3 | **0.3, 0.6** |
@@ -2253,3 +2254,19 @@ This is the probe's result, now from the runner. The hold shows only one because
 - No flat stretch over 3h (`CHECKS.citrinitasGap`): met on all five seeds.
 - Citrinitas hives 12.5–17.5h: met, **but seed 7's hive 12, 19.2h**. It has no flat stretch. It is 16.7h with the signs unrectified and 19.2h at every sign multiple tried above 1 (×1.1, ×1.2, ×1.25, ×1.35, ×1.5, ×1.75, ×2, ×3), with the planets at ×1 too, so no multiple moves it: with a sign rectified the hive before it swarms a cycle sooner (15.8h for 16.7h) and this one runs three cycles longer. Left to the maintainer.
 - On seeds 1 and 42 the Supernals fall at the tending the gate opens, so `Light Binah` and `Light Chokmah` never show there. No multiple up to ×500 000 gives seed 42 a hold.
+
+**The searching player** (`npm run pace -- --seed N --player searching`, 150h), and why `abyssJelly` rose to 1 350.
+
+| Seed | Plain: crossed (hive) | Searching at 1 300 | Searching at 1 350 |
+|---|---|---|---|
+| 1 | 136.7 (13) | 135.0 (14) | 135.0 (14) |
+| 4 | 140.0 (13) | **124.2 (11)** | 141.7 (12) |
+| 5 | 126.7 (13) | 125.8 (13) | 144.2 (14) |
+| 7 | 141.7 (13) | 130.0 (22) | 143.3 (23) |
+| 42 | 138.3 (14) | 134.2 (14) | 134.2 (14) |
+
+- **At 1 300 the guard failed on seed 4**: hive 11 against the plain player's 13, two hives before, and 15.8h sooner. With #37's table it was hive 12. Rectification raises honey, royal jelly grows with honey, and the searching player's paid 1 300 at its swarm at 110.8h where it used to a hive later.
+- **A probe of the royal jelly paid at each swarm**: the plain player pays 1 300, 1 350 and 1 400 at the same swarm on every seed (the one that founds its crossing hive: 119.2h, 122.5h, 112.5h, 127.5h, 123.3h), 1 250 a swarm sooner on seeds 4 and 42, and 1 450 a swarm later on seeds 1, 4, 5 and 7. The searching player on seed 4 pays 1 300 at 110.8h and 1 350 at 124.2h.
+- **1 350** therefore leaves the plain player's five reports identical to the line (but the Goal's `Swarm until 1350 royal jelly…`), and the searching player crosses in hive 14, 12, 14, 23 and 14: never more than one hive before the plain player, and at 134.2–144.2h. On seeds 5 and 7 it now crosses a hive later than at 1 300.
+- The searching player's Citrinitas check passes on all five seeds. (Seed 7 flags 5.0h before ♄ is unsealed, at 64.2–69.2h, in an Albedo hive, as before.)
+- **Acceptance, the searching player**: met.
