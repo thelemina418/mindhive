@@ -120,16 +120,17 @@ function Mark({ x, y, content }: { x: number; y: number; content: Content }) {
 
 /**
  * A closing glyph's closed sides, where routes may not pass: a short stroke on
- * each hex edge it shares with a cell of its own ring (Kronos, `along`), or
- * with a cell of another ring (Shabbathai, `across`).
+ * each hex edge it shares with a cell of its own ring (Kronos, `along`), with
+ * a cell of another ring (Shabbathai, `across`), or with a cell of the ring
+ * inward of it, the Heart from ring 1 (Kaiwan, `inward`).
  */
-function ClosedSides({ cell, side }: { cell: Hex; side: 'along' | 'across' }) {
+function ClosedSides({ cell, side }: { cell: Hex; side: 'along' | 'across' | 'inward' }) {
   const [x, y] = centre(cell);
   const half = SIZE * 0.4;
   return (
     <>
       {neighbours(cell)
-        .filter((n) => (ring(n) === ring(cell)) === (side === 'along'))
+        .filter((n) => (side === 'inward' ? ring(n) < ring(cell) : (ring(n) === ring(cell)) === (side === 'along')))
         .map((n) => {
           const [nx, ny] = centre(n);
           // The edge's midpoint lies halfway to the neighbour's centre; the edge runs across that line.

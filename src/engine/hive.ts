@@ -2,7 +2,7 @@
  * The hive: an axial hex grid centred on the Heart, and the plain-data shapes
  * that describe it. Pure: no DOM, no clock. A qliphah's resistance is a `Num`.
  */
-import type { Element } from './catalogue';
+import type { BuiltArc, Element } from './catalogue';
 import type { Num } from './num';
 import type { ShellPlanet } from './shells';
 import type { Sign } from './state';
@@ -123,12 +123,13 @@ export const PLANET_SYMBOL: Record<Planet, string> = {
 export type SanctumHolder = Planet | 'Supernals';
 
 /** A glyph's variety, always shown by name next to its planet's symbol. */
-export type Variety = 'Sol' | 'Helios' | 'Shemesh' | 'Luna' | 'Selene' | 'Levanah' | 'Hermes' | 'Thoth' | 'Kokab' | 'Aphrodite' | 'Ishtar' | 'Nogah' | 'Ares' | 'Zeus' | 'Kronos' | 'Shabbathai';
+export type Variety = 'Sol' | 'Helios' | 'Shemesh' | 'Luna' | 'Selene' | 'Levanah' | 'Hermes' | 'Thoth' | 'Kokab' | 'Aphrodite' | 'Ishtar' | 'Nogah' | 'Ares' | 'Zeus' | 'Kronos' | 'Shabbathai' | 'Kaiwan';
 
 /**
  * The varieties of each planet in the order they become available: the first
  * with the planet, the second in Albedo at the planet's first variety level,
- * the third in Citrinitas at its second (each third named in Hebrew).
+ * the third in Citrinitas at its second (each third named in Hebrew). An
+ * entry held back to a later arc (`VARIETY_FROM_ARC`) comes only from then.
  */
 export const VARIETIES: Partial<Record<Planet, readonly Variety[]>> = {
   Sun: ['Sol', 'Helios', 'Shemesh'],
@@ -137,7 +138,16 @@ export const VARIETIES: Partial<Record<Planet, readonly Variety[]>> = {
   Venus: ['Aphrodite', 'Ishtar', 'Nogah'],
   Mars: ['Ares'],
   Jupiter: ['Zeus'],
-  Saturn: ['Kronos', 'Shabbathai'],
+  Saturn: ['Kronos', 'Shabbathai', 'Kaiwan'],
+};
+
+/**
+ * The varieties granted only from a later arc than their place in `VARIETIES`
+ * gives (spec 08): from this arc on, at their variety level as usual, and never
+ * before it, whatever the planet's level. Kaiwan, ♄'s third, comes in Rubedo.
+ */
+export const VARIETY_FROM_ARC: Partial<Record<Variety, BuiltArc>> = {
+  Kaiwan: 'Rubedo',
 };
 
 export type SigilKind = 'Conduit';

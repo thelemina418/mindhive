@@ -239,12 +239,14 @@ export interface VarietyInfo {
   /**
    * The sides the glyph closes to routes and path reach: `along` its own ring
    * (Kronos), so they step to and from it only inward and outward, or
-   * `across` rings (Shabbathai), so they step to and from it only along its ring.
+   * `across` rings (Shabbathai), so they step to and from it only along its ring,
+   * or `inward`, to the ring inward of it and the Heart (Kaiwan), so they never
+   * step from it toward the Heart, nor to it from there.
    */
-  readonly closes?: 'along' | 'across';
+  readonly closes?: 'along' | 'across' | 'inward';
   /**
    * True when the glyph leaves a crystal on its cell at the end of each
-   * credited flow session in which qi passes through it (Kronos, Shabbathai).
+   * credited flow session in which qi passes through it (Kronos, Shabbathai, Kaiwan).
    */
   readonly crystallises?: true;
   /**
@@ -353,4 +355,6 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
   Kronos: { planet: 'Saturn', principle: 'Salt', tint: 'Earth', closes: 'along', crystallises: true, step: mercury },
   // Shabbathai's Salt, like Kronos's, fixes no Tide: it is spent on crystals. It passes qi on, tinting it Air (♒).
   Shabbathai: { planet: 'Saturn', principle: 'Salt', tint: 'Air', closes: 'across', crystallises: true, step: mercury },
+  // Kaiwan's Salt, like theirs, fixes no Tide: it is spent on crystals. It passes qi on, tinting it Earth (Tav, ♄'s path, is Earth's).
+  Kaiwan: { planet: 'Saturn', principle: 'Salt', tint: 'Earth', closes: 'inward', crystallises: true, step: mercury },
 };
