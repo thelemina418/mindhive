@@ -33,7 +33,7 @@ describe('the First Spirit milestone', () => {
 describe('the recurring Citrinitas milestones (#34)', () => {
   const recurring = MILESTONES.filter((m) => m.recurs);
 
-  it('registers rings 1–3, each averse shell in the order of the spheres, then ring 4 falling, recurring in every hive, as the Goal line names them', () => {
+  it('registers rings 1–3, each planetary shell, then ring 4 falling, recurring in every hive', () => {
     expect(recurring.map((m) => [m.id, m.label])).toEqual([
       ['ring-1-falls', 'Ring 1 falls'],
       ['ring-2-falls', 'Ring 2 falls'],
@@ -59,17 +59,17 @@ describe('the recurring Citrinitas milestones (#34)', () => {
     expect(rings.some((m) => m.reached(openToTheAbyss()))).toBe(false);
   });
 
-  it('reaches an averse shell’s milestone once it falls with the Goal line on it, and none once the Abyss is reached', () => {
+  it('reaches an averse shell’s milestone once it falls, whatever the order and whatever the Goal line names (#44)', () => {
     const shells = recurring.filter((m) => m.id.startsWith('averse-'));
     const s = citrinitasState();
     const opened = Object.fromEntries(
-      [...cellsWithin(3).filter((c) => ring(c) > 0).map(keyOf), s.hive.shells.Moon!].map((k) => [k, { kind: 'open' } as const]),
+      [...cellsWithin(3).filter((c) => ring(c) > 0).map(keyOf), s.hive.shells.Sun!].map((k) => [k, { kind: 'open' } as const]),
     );
-    const moonDown = PLAYERS.plain
+    const sunDown = PLAYERS.plain
       .find((m) => m.id === 'place-on-joined-cells')!
       .tend({ ...s, hive: { ...s.hive, cells: { ...s.hive.cells, ...opened }, conquered: Object.keys(opened) } }, 0);
-    expect(shells.map((m) => m.reached(moonDown))).toEqual([true, false, false, false, false, false]);
-    expect(shells.some((m) => m.reached(openToTheAbyss()))).toBe(false);
+    expect(shells.map((m) => m.reached(sunDown))).toEqual([false, false, false, true, false, false]);
+    expect(shells.some((m) => m.reached(s))).toBe(false);
   });
 });
 

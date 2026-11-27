@@ -20,15 +20,21 @@ const at = (id: string, label: string, hours: number) => ({ id, label, target: '
 describe.each(['plain', 'searching'] as const)('the %s player’s flat stretches in Citrinitas', (player) => {
   const checks = PLAYER_CHECKS[player];
 
-  it('flags a stretch of more than 3h from ♄ unsealed, and none of 3h in Citrinitas or 3.5h in Albedo before it', () => {
-    // Albedo: 50h → 53.5h. Citrinitas: ♄ unsealed 55h → First Spirit 58.5h, then 61.5h (3h) and 62h.
+  it('flags a stretch of more than 3h from the first Citrinitas hive’s founding, and none of 3h, in the ♄ hive or 3.5h in Albedo before it', () => {
+    // Albedo: 50h → 53.5h. The ♄ hive: ♄ unsealed 55h → its swarm at 59h, 4h, left to the swarm interval (#44).
+    // The first Citrinitas hive: swarm 1 59h → First Spirit 62.5h, then 65.5h (3h) and 66h.
     const report = {
-      reached: [at('a', 'A', 50), at('b', 'B', 53.5), at('unseal-saturn', '♄ unsealed', 55), at('first-spirit', 'First Spirit', 58.5), at('c', 'C', 61.5), at('abyss-reached', 'Abyss reached', 62)],
-      tendings: [tending(50), tending(55), tending(62)],
+      reached: [at('a', 'A', 50), at('b', 'B', 53.5), at('unseal-saturn', '♄ unsealed', 55), at('first-spirit', 'First Spirit', 62.5), at('c', 'C', 65.5), at('abyss-reached', 'Abyss reached', 66)],
+      tendings: [tending(50), tending(55), tending(59, 1), tending(66, 1)],
     };
     expect(paceFlags(report, checks).filter((f) => f.includes('Citrinitas'))).toEqual([
-      '3.5h with no new milestone in Citrinitas (♄ unsealed 55.0h → First Spirit 58.5h)',
+      '3.5h with no new milestone in Citrinitas (swarm 1 59.0h → First Spirit 62.5h)',
     ]);
+  });
+
+  it('judges nothing before a hive is founded in Citrinitas', () => {
+    const report = { reached: [at('unseal-saturn', '♄ unsealed', 55)], tendings: [tending(55), tending(65)] };
+    expect(paceFlags(report, checks).filter((f) => f.includes('Citrinitas'))).toEqual([]);
   });
 
   it('counts a recurring milestone in each hive it is recorded in', () => {

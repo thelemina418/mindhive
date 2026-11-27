@@ -2074,3 +2074,25 @@ With #35's provisional multiples and #36's thirds, the plain player had 55 flat 
 - Whether the shells count as they fall, or the Goal line keeps the order of the spheres.
 - The hold: a shorter one, or more steps than three points.
 - The ♄ hive: whether its hours after ♄ is unsealed are judged at all.
+
+### #44 Shells count as they fall, and the check starts at the first Citrinitas hive
+
+**Built** (#33's second grilling, 1, 2 and 6):
+- **A shell's fall is a milestone when it falls.** The registry's six `averse-…-falls` read `fallenShells(hive)`, in any order. `shellFallMovedGoal` is gone: it waited for the Goal line to reach each shell in the order of the spheres, so shells that fell early were credited late, several at one tending.
+- **The Goal line names rings only**: `Conquer ring 1` … `Conquer ring 4`. The six `Conquer <shell>` items are removed. In the hive that maps the Supernals, `Make Spirit` follows ring 3 until #47 adds its count-down line.
+- **`citrinitasGap` starts at the first swarm once ♄ is unsealed**, the founding of the first hive founded in Citrinitas. The hive ♄ fell in was founded in Albedo, so `swarmInterval` already judges it (`founded < citrinitas`); the two checks neither overlap nor leave a hive out. `findGaps` is unchanged, so the ♄ hive's hours after ♄ is unsealed are judged by the swarm interval alone.
+- Tests: `goal.citrinitas.test.ts`, `citrinitas-checks.test.ts`, `registry.citrinitas.test.ts`.
+
+**How the game marks a fall, for now**: the shell's inverted glyph leaves the map and its Inspector line goes with it. That is thin for a milestone (glossary). #46's rectified sign or planet is the mark that completes it.
+
+**Pace** (plain, 150h): no player or engine rule changed, so every milestone hour and pin holds. Citrinitas flat stretches over 3h:
+
+| Seed | Now (longest) | Was |
+|---|---|---|
+| 1 | 7 (4.2h) | 12 |
+| 4 | 6 (4.2h) | 13 |
+| 5 | 5 (4.2h) | 9 |
+| 7 | 7 (5.0h) | 13 |
+| 42 | 8 (4.2h) | 13 |
+
+What is left is ring 2 → ring 3 and around it (3.3–4.2h), a few stretches between shells, and the hold (seed 4: Chokmah → Gamaliel 3.3h; seed 5: Gamchicoth → crossed 3.3h). In the crossing hive a shell that falls during the hold now counts, which is why the hold shows fewer than the probe's seven; #47's gate ends that.

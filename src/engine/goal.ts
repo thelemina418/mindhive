@@ -12,7 +12,6 @@ import { hiveRates } from './routing';
 import { spiritForms } from './meeting';
 import { gte } from './num';
 import { jellyPaid, type Judged } from './state';
-import { fallenShells, shellName, SHELLS, standing, type ShellPlanet } from './shells';
 
 export interface GoalItem {
   /** A stable name for the item, which its copy may change without moving. */
@@ -144,20 +143,6 @@ const conquerRing = (n: number): GoalItem => ({
   done: orCrossed((state) => ringFallen(state.hive, n) || !ringNamed(state, n)),
 });
 
-/**
- * Whether the Goal line names `planet`'s averse shell in this hive: until the
- * Abyss is reached, when it names the Supernals' points instead, ahead of any
- * shell still standing (spec 07: each point has its own Goal line).
- */
-const shellNamed = (state: Judged): boolean => !abyssReached(state);
-
-/** `Conquer <shell>`: done once it is not standing (conquered, or never laid in this hive), or where the Goal line does not name it. */
-const conquerShell = (planet: ShellPlanet): GoalItem => ({
-  id: `conquer-shell-${planet.toLowerCase()}`,
-  text: `Conquer ${shellName(planet)}`,
-  done: orCrossed((state) => !standing(state.hive, planet) || !shellNamed(state)),
-});
-
 /** Whether the Supernals' `point` is lit (supernals.ts): every point once the Abyss is crossed. */
 const lit =
   (point: SupernalPoint) =>
@@ -167,12 +152,12 @@ const lit =
 /**
  * Citrinitas's priority list (spec 07, Goal line): a new hive's first two
  * Goals, then `Swarm`, done once a hive has been founded in Citrinitas, then
- * rings 1–3, each averse shell in the order of the spheres (#35) and ring 4
- * (#34; ring 4 only where the Supernals are not mapped), so every hive's Goal
- * moves on as they fall, then `Make Spirit` before the Abyss, since only
- * Spirit crosses it. Once reached, the Supernals' points light in turn,
- * Binah, Chokmah, then Kether, which is the crossing (#36); from then the
- * Goal line names the next point, not any shell still standing. Once the Abyss is
+ * rings 1–4 (#34; ring 4 only where the Supernals are not mapped), so every
+ * hive's Goal moves on as they fall, then `Make Spirit` before the Abyss,
+ * since only Spirit crosses it. No averse shell is named (#44): they fall in
+ * whatever order the hive reaches them, and the rings lead to them. Once the
+ * Abyss is reached, the Supernals' points light in turn, Binah, Chokmah,
+ * then Kether, which is the crossing (#36). Once the Abyss is
  * crossed the Goal reads `The Abyss is crossed`, never done, in every hive
  * until spec 08 replaces it.
  */
@@ -181,7 +166,6 @@ const CITRINITAS_GOALS: readonly GoalItem[] = [
   { id: 'conquer-heart-shell', text: 'Conquer the shell beside the Heart', done: orCrossed(shellConquered) },
   { id: 'swarm', text: 'Swarm', done: orCrossed(citrinitasHive) },
   ...[1, 2, 3].map(conquerRing),
-  ...SHELLS.map(({ planet }) => conquerShell(planet)),
   conquerRing(4),
   { id: 'pay-abyss-jelly', text: `Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all`, done: orCrossed(abyssJellyPaid) },
   { id: 'make-spirit', text: 'Make Spirit', done: orCrossed(spiritMade) },
@@ -224,16 +208,6 @@ function goalPast(state: Judged, id: string): boolean {
  */
 export function ringFallMovedGoal(state: Judged, n: number): boolean {
   return ringNamed(state, n) && ringFallen(state.hive, n) && goalPast(state, conquerRing(n).id);
-}
-
-/**
- * Whether `planet`'s averse shell falling has moved the Goal line on in this
- * hive (#34, #35): the shell laid and conquered, named (the Abyss not yet
- * reached), and the Goal line past it. A shell taken out of order counts once
- * those before it have fallen.
- */
-export function shellFallMovedGoal(state: Judged, planet: ShellPlanet): boolean {
-  return fallenShells(state.hive).includes(planet) && shellNamed(state) && goalPast(state, conquerShell(planet).id);
 }
 
 /**

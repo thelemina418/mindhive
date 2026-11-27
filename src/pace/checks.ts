@@ -104,15 +104,18 @@ export const citrinitasFrom = (reached: readonly { id: string; hours: number }[]
 
 /**
  * Each stretch of more than `CITRINITAS_GAP_HOURS` with no new milestone, per
- * hive (`stretches`), from ♄ unsealed to the Abyss crossed. A recurring
- * milestone counts in each hive it is recorded in (#34). A stretch from
- * the crossing on is spec 08's, and not judged. The run's end is its last
- * tending, which the runner makes once the hours are played.
+ * hive (`stretches`), from the founding of the first hive founded in
+ * Citrinitas, the first swarm once ♄ is unsealed, to the Abyss crossed. The
+ * hive ♄ fell in is Albedo's, judged by `swarmIntervalFlags` (#44). A
+ * recurring milestone counts in each hive it is recorded in (#34). A stretch
+ * from the crossing on is spec 08's, and not judged. The run's end is its
+ * last tending, which the runner makes once the hours are played.
  */
 export function citrinitasGapFlags(reached: readonly (Point & { id: string })[], tendings: readonly TendingRecord[]): string[] {
-  const from = citrinitasFrom(reached);
+  const unsealed = citrinitasFrom(reached);
   const end = tendings[tendings.length - 1]?.hours;
-  if (from === Infinity || end === undefined) return [];
+  const from = swarmHours(tendings).find((hours) => hours >= unsealed);
+  if (from === undefined || end === undefined) return [];
   const crossed = hourOf(reached, 'abyss-crossed');
   return stretches(reached, end, swarmHours(tendings))
     .filter((g) => g.from.hours >= from && g.from.hours < crossed && g.to.hours - g.from.hours > CITRINITAS_GAP_HOURS)

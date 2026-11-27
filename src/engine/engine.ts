@@ -26,7 +26,7 @@ export type { ActivePath } from './paths';
 export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAllowance } from './placement';
 export { reachesTarget, canTarget, targetUnlocked } from './target';
 export { abyssDrawn, arcOf, inTheAbyss, arcRules, isMapped, type ArcRules } from './arc';
-export { abyssReached, goal, GOAL_SANCTUMS, GOALS, pointLitMovedGoal, ringFallen, ringFallMovedGoal, sanctumReached, shellFallMovedGoal } from './goal';
+export { abyssReached, goal, GOAL_SANCTUMS, GOALS, pointLitMovedGoal, ringFallen, ringFallMovedGoal, sanctumReached } from './goal';
 export { isQueenItem, QUEEN_ITEMS, queenCost, queenEffect, queenMaxBuy, type QueenItemInfo } from './queen';
 export { canSwarm, jellyGain, SWARM, type SwarmItem } from './swarm';
 export { disclosure, type Disclosed } from './disclosure';

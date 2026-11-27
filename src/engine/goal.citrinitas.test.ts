@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, generateHive, goal, GOALS, hexOf, initialState, keyOf, neighbours, ring, ringFallMovedGoal, shellFallMovedGoal, type GameState, type Hex, type Planet } from './engine';
+import { apply, generateHive, goal, GOALS, hexOf, initialState, keyOf, neighbours, ring, ringFallMovedGoal, SHELLS, type GameState, type Hex, type Planet } from './engine';
 import { SATURN_JELLY, swarmsPaying } from './saturn.test-helper';
 import { TUNING } from './catalogue';
 import { D } from './num';
@@ -48,7 +48,7 @@ describe('Citrinitas’s Goal line as the rings fall (#34)', () => {
       'Conquer ring 1',
       'Conquer ring 2',
       'Conquer ring 3',
-      'Conquer Gamaliel',
+      'Conquer ring 4',
       `Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all`,
     ]);
   });
@@ -60,8 +60,7 @@ describe('Citrinitas’s Goal line as the rings fall (#34)', () => {
   it('names rings 1–3 but not ring 4 in a hive that maps the Supernals, where the Abyss stands in its place', () => {
     const start = shellOpened(laid(THREE, citrinitas(4)));
     expect(goal(ringsFallen(start, 2))).toBe('Conquer ring 3');
-    expect(goal(ringsFallen(start, 3))).toBe('Conquer Gamaliel');
-    expect(goal(shellsFallen(ringsFallen(start, 3)))).toBe('Make Spirit');
+    expect(goal(ringsFallen(start, 3))).toBe('Make Spirit');
   });
 
   it('counts a ring’s fall a milestone when it moves the Goal line on in a hive founded in Citrinitas', () => {
@@ -89,14 +88,8 @@ describe('Citrinitas’s Goal line as the rings fall (#34)', () => {
     expect(ringFallMovedGoal(crossed, 1)).toBe(false);
   });
 
-  it('counts an averse shell’s fall a milestone when it moves the Goal line on, in the order of the spheres', () => {
-    const begun = ringsFallen(shellOpened(solPlaced(ungated())), 3);
-    expect(shellFallMovedGoal(begun, 'Moon')).toBe(false);
-    expect(shellFallMovedGoal(shellsFallen(begun, ['Moon']), 'Moon')).toBe(true);
-    expect(shellFallMovedGoal(shellsFallen(begun, ['Mercury']), 'Mercury')).toBe(false);
-    expect(shellFallMovedGoal(shellsFallen(begun, ['Moon', 'Mercury']), 'Mercury')).toBe(true);
-    // Before ring 3 falls the Goal line still names a ring.
-    expect(shellFallMovedGoal(shellsFallen(ringsFallen(shellOpened(solPlaced(ungated())), 2), ['Moon']), 'Moon')).toBe(false);
+  it('names no single averse shell: they fall in whatever order the hive reaches them (#44)', () => {
+    for (const { name } of SHELLS) expect(GOALS.Citrinitas.some((g) => g.text.includes(name))).toBe(false);
   });
 
   it('counts no ring that falls once the Abyss is reached, when the Goal line already names the Abyss', () => {
@@ -130,31 +123,16 @@ describe('Citrinitas’s Goal line', () => {
     expect(swarm.done(citrinitas(4))).toBe(true);
   });
 
-  it('names rings 1–3, the averse shells in the order of the spheres, then ring 4 after `Swarm`, then swarming until `abyssJelly` is paid, then `Make Spirit`', () => {
-    expect(GOALS.Citrinitas.slice(2, 15).map((g) => g.text)).toEqual([
+  it('names rings 1–4 after `Swarm`, then swarming until `abyssJelly` is paid, then `Make Spirit`', () => {
+    expect(GOALS.Citrinitas.slice(2, GOALS.Citrinitas.findIndex((g) => g.id === 'make-spirit') + 1).map((g) => g.text)).toEqual([
       'Swarm',
       'Conquer ring 1',
       'Conquer ring 2',
       'Conquer ring 3',
-      'Conquer Gamaliel',
-      'Conquer Samael',
-      "Conquer A'arab Zaraq",
-      'Conquer Thagirion',
-      'Conquer Golachab',
-      'Conquer Gamchicoth',
       'Conquer ring 4',
       `Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all`,
       'Make Spirit',
     ]);
-  });
-
-  it('names the next averse shell standing, in the order of the spheres, once the shell beside the Heart is conquered', () => {
-    const begun = ringsFallen(shellOpened(solPlaced(citrinitas(4))), 3);
-    expect(goal(begun)).toBe('Conquer Gamaliel');
-    expect(goal(shellsFallen(begun, ['Moon']))).toBe('Conquer Samael');
-    expect(goal(shellsFallen(begun, ['Moon', 'Mercury', 'Venus']))).toBe('Conquer Thagirion');
-    // Taken out of order, the Goal still names the first standing.
-    expect(goal(shellsFallen(begun, ['Sun', 'Mars']))).toBe('Conquer Gamaliel');
   });
 
   it('moves past the shells once all six have fallen, and names none in the hive ♄ fell in or once the Abyss is crossed', () => {
@@ -189,7 +167,7 @@ describe('Citrinitas’s Goal line at the Abyss', () => {
   const spiritMade = (s: GameState): GameState => shellsFallen(ringsFallen(shellOpened(laid(FOUR, s)), 3));
 
   it('names the Abyss after `Make Spirit`, ending with the crossing', () => {
-    const after = GOALS.Citrinitas.slice(14).map((g) => g.text);
+    const after = GOALS.Citrinitas.map((g) => g.text).slice(GOALS.Citrinitas.findIndex((g) => g.id === 'make-spirit'));
     expect([after[0], after[1], ...after.slice(-2)]).toEqual(['Make Spirit', 'Reach the Abyss', 'Cross the Abyss', 'The Abyss is crossed']);
   });
 
@@ -213,7 +191,7 @@ describe('Citrinitas’s Goal line through the Supernals’ points (#36)', () =>
   const holding = (share: number): GameState => holdingSupernals(shellsFallen(shellOpened(laid(FOUR, besideSupernals(citrinitas(4)).state))), share);
 
   it('names Binah, then Chokmah, between reaching and crossing the Abyss', () => {
-    expect(GOALS.Citrinitas.slice(15).map((g) => g.text)).toEqual(['Reach the Abyss', 'Light Binah', 'Light Chokmah', 'Cross the Abyss', 'The Abyss is crossed']);
+    expect(GOALS.Citrinitas.map((g) => g.text).slice(GOALS.Citrinitas.findIndex((g) => g.id === 'reach-abyss'))).toEqual(['Reach the Abyss', 'Light Binah', 'Light Chokmah', 'Cross the Abyss', 'The Abyss is crossed']);
   });
 
   it('asks to light Binah until a tenth of the resistance is absorbed, then Chokmah until three tenths, then to cross (#37)', () => {
@@ -231,11 +209,6 @@ describe('Citrinitas’s Goal line through the Supernals’ points (#36)', () =>
     expect(goal(standing(0))).toBe('Light Binah');
     expect(goal(standing(0.11))).toBe('Light Chokmah');
     expect(goal(standing(0.31))).toBe('Cross the Abyss');
-  });
-
-  it('counts no averse shell that falls once the Abyss is reached, when the Goal line names a point', () => {
-    const reached = shellOpened(laid(FOUR, besideSupernals(citrinitas(4)).state));
-    expect(shellFallMovedGoal(shellsFallen(reached, ['Moon']), 'Moon')).toBe(false);
   });
 
   it('counts every point lit once the Abyss is crossed', () => {

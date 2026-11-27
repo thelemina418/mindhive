@@ -1,7 +1,7 @@
 import type { Milestone, Player } from './run';
 import { CHECKS, type PaceCheck } from './checks';
 import type { PlayerId } from './args';
-import { cheapestOpenSigns, hiveRates, planetLevel, abyssReached, PLANET_SYMBOL, pointLitMovedGoal, ringFallMovedGoal, sanctumReached, shellFallMovedGoal, SHELLS, spiritForms, type GameState, type Planet } from '../engine/engine';
+import { cheapestOpenSigns, hiveRates, planetLevel, abyssReached, PLANET_SYMBOL, fallenShells, pointLitMovedGoal, ringFallMovedGoal, sanctumReached, SHELLS, spiritForms, type GameState, type Planet } from '../engine/engine';
 import { add, gt, gte, type Num } from '../engine/num';
 import { PLAIN } from './plain';
 import { SEARCHING } from './searching';
@@ -139,9 +139,10 @@ const ringMilestone = (n: number): Milestone => ({
 
 /**
  * Chunk 07's recurring milestones (#34; spec 07, Milestones inside the
- * hive), in the order the Goal line names them: rings 1–3, the averse
- * shells in the order of the spheres (#35), then ring 4. Each is recorded in
- * every hive where its fall moves the Goal line on.
+ * hive): rings 1–3, the planetary shells (#35), then ring 4. A ring is
+ * recorded in every hive where its fall moves the Goal line on; a shell in
+ * every hive it falls in, at the tending it falls, in whatever order the
+ * hive reaches them (#44).
  */
 const recurringCitrinitasMilestones: Milestone[] = [
   ...[1, 2, 3].map(ringMilestone),
@@ -150,7 +151,7 @@ const recurringCitrinitasMilestones: Milestone[] = [
     label: `${name} ${PLANET_SYMBOL[planet]} falls`,
     target: 'each Citrinitas hive',
     recurs: true,
-    reached: (s: GameState) => shellFallMovedGoal(s, planet),
+    reached: (s: GameState) => fallenShells(s.hive).includes(planet),
   })),
   ringMilestone(4),
 ];
