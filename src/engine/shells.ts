@@ -12,7 +12,7 @@ import type { Sign } from './state';
 /** A planet with an averse shell: every planet but ♄, whose averse is its sanctum. */
 export type ShellPlanet = Exclude<Planet, 'Saturn'>;
 
-/** The averse shells in the order of the spheres outward, the order their resistance rises in and the Goal line names them. */
+/** The averse shells in the order of the spheres outward, the order their resistance rises in. They fall in whatever order the hive reaches them (#44). */
 export const SHELLS: readonly { readonly planet: ShellPlanet; readonly name: string }[] = [
   { planet: 'Moon', name: 'Gamaliel' },
   { planet: 'Mercury', name: 'Samael' },

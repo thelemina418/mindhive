@@ -246,7 +246,7 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
           `Supernals · ${fmt(at.resistance)} · Spirit only`,
           'Conquering it crosses the Abyss',
           // Gated (#47): it takes no Spirit while a planetary shell stands.
-          ...(abyssGated(state.hive) ? [`Closed while ${planetaryStanding(state.hive)} of the six planetary shells stand`] : []),
+          ...(abyssGated(state.hive) ? [`Closed while ${planetaryStanding(state.hive)} of the six planetary shells ${planetaryStanding(state.hive) === 1 ? 'stands' : 'stand'}`] : []),
           supernalsLine(state, cell),
           ...diverting(k, rates),
         ];

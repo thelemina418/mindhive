@@ -139,7 +139,8 @@ const ringMilestone = (n: number): Milestone => ({
 
 /**
  * Chunk 07's recurring milestones (#34; spec 07, Milestones inside the
- * hive): rings 1–3, the planetary shells (#35), then ring 4. A ring is
+ * hive): rings 1–3, the planetary shells (#35), ring 4, then the twelve
+ * zodiacal shells (#45). A ring is
  * recorded in every hive where its fall moves the Goal line on; a shell in
  * every hive it falls in, at the tending it falls, in whatever order the
  * hive reaches them (#44).

@@ -210,7 +210,7 @@ describe('Citrinitas’s Goal line through the Supernals’ points (#36)', () =>
     const open = shellOpened(laid(FOUR, besideSupernals(citrinitas(4)).state));
     const moon = citrinitas(4).hive.shells.Moon!;
     const gated = { ...open, hive: { ...open.hive, cells: { ...open.hive.cells, [moon]: citrinitas(4).hive.cells[moon]! } } };
-    expect(goal(ringsFallen(gated, 3))).toBe('Conquer the six planetary shells · 1 stand');
+    expect(goal(ringsFallen(gated, 3))).toBe('Conquer the six planetary shells · 1 stands');
     expect(GOALS.Citrinitas.find((g) => g.id === 'reach-abyss')!.done(gated)).toBe(false);
     expect(goal(ringsFallen(open, 3))).toBe('Light Binah');
   });

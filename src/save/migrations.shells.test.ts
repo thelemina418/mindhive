@@ -34,6 +34,17 @@ describe('save version 18', () => {
     expect(Object.keys(apply(loaded, { type: 'swarm', at: 0 }).hive.signShells)).toHaveLength(12);
   });
 
+  it('drops a version-17 hive’s target on the Supernals sanctum while a planetary shell stands, and keeps any other target (#47)', () => {
+    const s = citrinitasState();
+    const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(s));
+    delete blob.state.hive.signShells;
+    const [q, r] = s.hive.sanctums.Supernals!.split(',').map(Number);
+    const targeting = (target: unknown) => JSON.stringify({ ...blob, version: 17, state: { ...blob.state, hive: { ...blob.state.hive, target } } });
+    expect(load(targeting({ q, r }))!.hive.target).toBeNull();
+    const [mq, mr] = s.hive.shells.Moon!.split(',').map(Number);
+    expect(load(targeting({ q: mq, r: mr }))!.hive.target).toEqual({ q: mq, r: mr });
+  });
+
   it('is refused when a zodiacal shell is not a sign’s, or not a cell key', () => {
     const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(citrinitasState()));
     const withShells = (signShells: unknown) => JSON.stringify({ ...blob, state: { ...blob.state, hive: { ...blob.state.hive, signShells } } });

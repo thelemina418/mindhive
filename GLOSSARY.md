@@ -55,7 +55,7 @@ The averse shell of one of the twelve signs, at its ring's ordinary resistance: 
 _Avoid_: Lesser shell, sign shell
 
 **Rectified**:
-The state of a planet or sign whose averse shell has fallen in this hive, until the swarm. A rectified sign's levels count for a multiple in both of its effects, at the same cost; a rectified planet's glyphs make a multiple of their qi.
+The state of a planet or sign whose averse shell has fallen in this hive, until the swarm. A rectified sign's levels count for a multiple in both of its effects, at the same cost; qi on a route through a rectified planet's glyphs is multiplied, once however many of them it passes (the planet's own multiplier, raised).
 _Avoid_: Buffed, blessed, boosted, empowered
 
 **Qliphah** (pl. **Qliphoth**):

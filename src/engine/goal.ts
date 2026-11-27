@@ -162,7 +162,7 @@ const supernalsSealed = (state: Judged): boolean => {
 const conquerPlanetaryShells: GoalItem = {
   id: 'conquer-planetary-shells',
   text: 'Conquer the six planetary shells',
-  textFor: (state) => `Conquer the six planetary shells · ${planetaryStanding(state.hive)} stand`,
+  textFor: (state) => `Conquer the six planetary shells · ${planetaryStanding(state.hive)} ${planetaryStanding(state.hive) === 1 ? 'stands' : 'stand'}`,
   done: orCrossed((state) => !supernalsSealed(state) || planetaryStanding(state.hive) === 0),
 };
 
