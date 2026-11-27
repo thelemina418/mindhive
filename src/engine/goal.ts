@@ -202,6 +202,28 @@ const CITRINITAS_GOALS: readonly GoalItem[] = [
 ];
 
 /**
+ * Whether this hive was founded in Rubedo, once the Abyss was crossed: its
+ * Supernals cell was laid open, so it is not among the hive's conquests (in
+ * the hive the Abyss fell in, it is).
+ */
+export function rubedoHive(state: Pick<Judged, 'hive' | 'abyssCrossed'>): boolean {
+  const site = state.hive.sanctums.Supernals;
+  return crossed(state) && !!site && state.hive.cells[site]?.kind === 'open' && !state.hive.conquered.includes(site);
+}
+
+/**
+ * Rubedo's priority list (spec 08), from the moment the Abyss is crossed.
+ * The first two are per hive; `Swarm` is done once a hive has been founded
+ * in Rubedo (`rubedoHive`), so the hive the Abyss fell in shows it. Later
+ * Rubedo tickets append their items.
+ */
+const RUBEDO_GOALS: readonly GoalItem[] = [
+  { id: 'place-sol', text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
+  { id: 'conquer-heart-shell', text: 'Conquer the shell beside the Heart', done: shellConquered },
+  { id: 'swarm', text: 'Swarm', done: rubedoHive },
+];
+
+/**
  * The sanctums in the order the Goal lines name them: Nigredo's ☿ and ♀,
  * then Albedo's ♂, ♃ and ♄. The pace players aim at the first still sealed.
  */
@@ -212,6 +234,7 @@ export const GOALS: Readonly<Record<BuiltArc, readonly GoalItem[]>> = {
   Nigredo: NIGREDO_GOALS,
   Albedo: ALBEDO_GOALS,
   Citrinitas: CITRINITAS_GOALS,
+  Rubedo: RUBEDO_GOALS,
 };
 
 /**

@@ -183,7 +183,13 @@ export const TUNING = {
       sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Supernals: 60_000 },
       shells: { Moon: 1, Mercury: 1.02, Venus: 1.05, Sun: 1.1, Mars: 1.3, Jupiter: 1.6 },
     },
-  } as Readonly<Record<BuiltArc, ResistanceTable>>,
+    // Provisional (#50): Citrinitas's table, until the radius 5 ticket (#51) adds ring 5 and the derive ticket tunes it.
+    Rubedo: {
+      rings: [1_000, 18_000, 40_000, 100_000],
+      sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Supernals: 60_000 },
+      shells: { Moon: 1, Mercury: 1.02, Venus: 1.05, Sun: 1.1, Mars: 1.3, Jupiter: 1.6 },
+    },
+  } satisfies Record<BuiltArc, ResistanceTable> as Readonly<Record<BuiltArc, ResistanceTable>>,
   /**
    * The elements a qliphah may be locked to in each arc: those the arc can
    * make. Fire joins them in any hive generated once ♂ is unsealed
@@ -193,7 +199,8 @@ export const TUNING = {
     Nigredo: ['Water', 'Air', 'Earth'],
     Albedo: ['Water', 'Air', 'Earth'],
     Citrinitas: ['Water', 'Air', 'Earth', 'Fire'],
-  } as Readonly<Record<BuiltArc, readonly Element[]>>,
+    Rubedo: ['Water', 'Air', 'Earth', 'Fire'],
+  } satisfies Record<BuiltArc, readonly Element[]> as Readonly<Record<BuiltArc, readonly Element[]>>,
   /**
    * Royal jelly paid by a swarm (spec 06): floor((conquest × conquests +
    * sanctum × sanctums) × (1 + log10(hive honey) / logDivisor)). A sanctum is

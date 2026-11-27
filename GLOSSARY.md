@@ -258,7 +258,7 @@ The endless post-game after the Stone is completed.
 _Avoid_: Endgame, infinity mode, NG+
 
 **Arc**:
-One of the four macro stages of the whole game, named for the stages of the Magnum Opus: Nigredo, Albedo, Citrinitas, Rubedo. Each arc adds new gameplay and automates the old. The arc is derived from the state (Nigredo until the first swarm, Albedo from it while ♄ is sealed, Citrinitas once ♄ is unsealed), never stored (ADR 0006).
+One of the four macro stages of the whole game, named for the stages of the Magnum Opus: Nigredo, Albedo, Citrinitas, Rubedo. Each arc adds new gameplay and automates the old. The arc is derived from the state (Nigredo until the first swarm, Albedo from it while ♄ is sealed, Citrinitas once ♄ is unsealed, Rubedo from the moment the Abyss is crossed), never stored (ADR 0006). Rubedo keeps Citrinitas's automation and adds auto-swarm; the hive the Abyss fell in keeps its cells and radius.
 _Avoid_: Act, chapter, layer, era
 
 **Zodiac**:

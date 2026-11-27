@@ -6,12 +6,22 @@
 import { TUNING, type BuiltArc, type Element, type ResistanceTable } from './catalogue';
 import { HIVE_RADIUS, keyOf, ring, type Hex, type Hive, type Planet, type SanctumHolder } from './hive';
 
+/** The state facts `arcOf` reads (ADR 0006). */
+export interface ArcFacts {
+  readonly swarms: number;
+  readonly unsealed: readonly Planet[];
+  /** Whether the Abyss is crossed; absent reads as not crossed. */
+  readonly abyssCrossed?: boolean;
+}
+
 /**
  * The arc the game is in: Nigredo until the first swarm, Albedo from it while
- * ♄ is sealed, Citrinitas once ♄ is unsealed. It reads only the swarm count
- * and the unsealed planets (ADR 0006).
+ * ♄ is sealed, Citrinitas once ♄ is unsealed, and Rubedo from the moment the
+ * Abyss is crossed (spec 08). It reads only the swarm count, the unsealed
+ * planets and whether the Abyss is crossed (ADR 0006).
  */
-export function arcOf(state: { readonly swarms: number; readonly unsealed: readonly Planet[] }): BuiltArc {
+export function arcOf(state: ArcFacts): BuiltArc {
+  if (state.abyssCrossed) return 'Rubedo';
   if (state.swarms === 0) return 'Nigredo';
   return state.unsealed.includes('Saturn') ? 'Citrinitas' : 'Albedo';
 }
@@ -42,17 +52,26 @@ export interface ArcRules {
    * first only, Albedo adds the second, Citrinitas the third.
    */
   readonly varieties: number;
+  /**
+   * Whether the arc grants auto-swarm (spec 08): the hive swarms by itself
+   * once the jelly a swarm would pay reaches the player's threshold. Rubedo only.
+   */
+  readonly autoSwarm: boolean;
 }
 
 /**
  * Each arc's fixed rules (progression-map.md). Albedo reaches ring 3, where
  * the ♂ and ♃ sanctums sit, and targets automatically (06-albedo.md).
  * Citrinitas reaches ring 4 and buys zodiac levels itself (07-citrinitas.md).
+ * Rubedo keeps Citrinitas's rules and adds auto-swarm (08-rubedo.md); its
+ * radius stays 4 until the radius 5 ticket (#51), so a hive founded in Rubedo
+ * is laid out as a Citrinitas hive with the Abyss crossed.
  */
 const RULES: Readonly<Record<BuiltArc, Omit<ArcRules, 'resistance'>>> = {
-  Nigredo: { radius: 2, automatedTargeting: false, autoBuy: false, spirit: false, revealsDecans: false, varieties: 1 },
-  Albedo: { radius: 3, automatedTargeting: true, autoBuy: false, spirit: false, revealsDecans: false, varieties: 2 },
-  Citrinitas: { radius: 4, automatedTargeting: true, autoBuy: true, spirit: true, revealsDecans: true, varieties: 3 },
+  Nigredo: { radius: 2, automatedTargeting: false, autoBuy: false, spirit: false, revealsDecans: false, varieties: 1, autoSwarm: false },
+  Albedo: { radius: 3, automatedTargeting: true, autoBuy: false, spirit: false, revealsDecans: false, varieties: 2, autoSwarm: false },
+  Citrinitas: { radius: 4, automatedTargeting: true, autoBuy: true, spirit: true, revealsDecans: true, varieties: 3, autoSwarm: false },
+  Rubedo: { radius: 4, automatedTargeting: true, autoBuy: true, spirit: true, revealsDecans: true, varieties: 3, autoSwarm: true },
 };
 
 /** `arc`'s rules: its radius and targeting, and its tuned resistance table. */

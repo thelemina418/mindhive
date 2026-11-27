@@ -13,7 +13,7 @@ export { TUNING };
 export type Arc = 'Nigredo' | 'Albedo' | 'Citrinitas' | 'Rubedo';
 
 /** The arcs built so far: those `arcOf` can return, and every arc-keyed value covers. */
-export type BuiltArc = Extract<Arc, 'Nigredo' | 'Albedo' | 'Citrinitas'>;
+export type BuiltArc = Arc;
 
 /**
  * One arc's resistance table (ADR 0005): an ordinary qliphah's resistance in

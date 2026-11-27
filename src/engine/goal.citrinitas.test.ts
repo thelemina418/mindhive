@@ -138,17 +138,17 @@ describe('Citrinitas’s Goal line', () => {
     ]);
   });
 
-  it('moves past the shells once all six have fallen, and names none in the hive ♄ fell in or once the Abyss is crossed', () => {
+  it('moves past the shells once all six have fallen, and names none in the hive ♄ fell in or once the Abyss is crossed (then the Rubedo list applies)', () => {
     expect(goal(shellsFallen(ringsFallen(shellOpened(laid(THREE, citrinitas(4))), 3)))).toBe('Make Spirit');
     expect(goal(shellOpened(solPlaced(citrinitas(3))))).toBe('Swarm');
-    expect(goal({ ...shellOpened(solPlaced(citrinitas(4))), abyssCrossed: true })).toBe('The Abyss is crossed');
+    expect(goal({ ...shellOpened(solPlaced(citrinitas(4))), abyssCrossed: true })).toBe('Swarm');
   });
 
   it('asks a Citrinitas hive to swarm until the swarms have paid `abyssJelly` in all, the jelly that maps the Supernals', () => {
     const short = { ...citrinitas(4), history: swarmsPaying(TUNING.abyssJelly - 1, 3) };
     expect(goal(shellsFallen(ringsFallen(shellOpened(laid(FOUR, short)), 4)))).toBe(`Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all`);
     expect(goal(shellsFallen(ringsFallen(shellOpened(laid(FOUR, citrinitas(4))), 3)))).not.toContain('royal jelly');
-    expect(goal({ ...short, abyssCrossed: true })).toBe('The Abyss is crossed');
+    expect(goal({ ...short, abyssCrossed: true })).toBe('Place Sol where its qi reaches the Heart');
   });
 
   it('asks a new Citrinitas hive to make Spirit once rings 1–3 and the shells have fallen, until a meeting stands in its layout', () => {
@@ -179,9 +179,9 @@ describe('Citrinitas’s Goal line at the Abyss', () => {
     expect(goal(spiritMade(besideSupernals(citrinitas(4)).state))).not.toBe('Reach the Abyss');
   });
 
-  it('reads `The Abyss is crossed` once it is, in every later hive', () => {
-    expect(goal({ ...spiritMade(citrinitas(4)), abyssCrossed: true })).toBe('The Abyss is crossed');
-    expect(goal({ ...citrinitas(4), abyssCrossed: true })).toBe('The Abyss is crossed');
+  it('gives way to the Rubedo list once the Abyss is crossed, its Abyss items done in every later hive', () => {
+    expect(goal({ ...spiritMade(citrinitas(4)), abyssCrossed: true })).toBe('Swarm');
+    expect(goal({ ...citrinitas(4), abyssCrossed: true })).toBe('Place Sol where its qi reaches the Heart');
     const cross = GOALS.Citrinitas.find((g) => g.text === 'Cross the Abyss')!;
     const reach = GOALS.Citrinitas.find((g) => g.text === 'Reach the Abyss')!;
     expect(cross.done({ ...citrinitas(4), abyssCrossed: true })).toBe(true);

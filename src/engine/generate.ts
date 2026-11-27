@@ -164,7 +164,7 @@ function supernals(rand: () => number, placed: readonly Hex[], near: (c: Hex, ot
  */
 export function generateHive(seed: number, swarmCount: number, unsealed: readonly Planet[] = [], jellyPaid: Num = ZERO, crossed = false): Hive {
   const rand = prng(seed);
-  const arc = arcOf({ swarms: swarmCount, unsealed });
+  const arc = arcOf({ swarms: swarmCount, unsealed, abyssCrossed: crossed });
   const { radius, resistance: table } = arcRules(arc);
   const elements = lockElements(arc, unsealed);
   const d = OPENING_DIRECTION;
