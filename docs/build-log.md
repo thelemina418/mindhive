@@ -2207,3 +2207,49 @@ This is the probe's result, now from the runner. The hold shows only one because
 - **Rings 3 and 4**: rectification does not speed conquest (#46), so there is nothing to take back, and raising them would lengthen every hive alike.
 
 **Owed to the maintainer**: the crossing hour now follows the crossing hive's end, and that hour is set by hive boundaries, not by a number. Either the window is restated (at ×60 000 the five cross at 126.7–141.7h, with holds of 0–4.2h), or the crossing is tied to something steadier than the hive the jelly gate picks, or the gate is given up for a hold that is exempt from the 3h rule.
+
+### #48 Re-derive the tables, with the window restated to 125–145h
+
+**The maintainer's ruling** on the stop above: restate the window. The gate stays, and spec 07's **Pace targets** now read "the Abyss is crossed at about 125–145h" (was 130–140h). With that, the derivation went on.
+
+**Derived** (plain player, seeds 1, 4, 5, 7 and 42, 150h, ADR 0005):
+
+| What | Was (#46) | Now |
+|---|---|---|
+| Rings 1–4, ♄ ×80, planetary shells ×1–×1.6, `abyssJelly` 1 300 | | kept |
+| Zodiacal shells | ring's resistance | kept, no multiple |
+| Supernals multiple | ×60 000 | kept |
+| Supernals' points | 0.1, 0.3 | **0.3, 0.6** |
+| Rectified sign, planet | ×1.5, ×1.5 (provisional) | ×1.5, ×1.5 (derived) |
+
+**The scan**: six pairs of rectified multiples against three Supernals multiples (points at 0.1 and 0.3). Each cell is the Abyss crossed in credited hours on seeds 1 / 4 / 5 / 7 / 42, then the Citrinitas flat stretches over 3h summed over the five seeds. `–` is not crossed by 150h.
+
+| Rectified sign / planet | ×60 000 | ×90 000 | ×120 000 |
+|---|---|---|---|
+| ×1 / ×1 | 138.3 / 137.5 / 135.0 / 146.7 / – · 5 | 139.2 / 137.5 / 140.0 / 150.0 / – · 5 | 140.0 / 138.3 / 144.2 / – / – · 5 |
+| ×1.25 / ×1.25 | 136.7 / 135.8 / 129.2 / 143.3 / 142.5 · 1 | 137.5 / 135.8 / 130.8 / 145.0 / 149.2 · 3 | 137.5 / 136.7 / 132.5 / 145.8 / – · 4 |
+| ×1.25 / ×1.5 | 136.7 / 135.8 / 127.5 / 142.5 / 138.3 · 1 | 136.7 / 135.8 / 129.2 / 143.3 / 143.3 · 1 | 137.5 / 135.8 / 130.0 / 144.2 / 147.5 · 2 |
+| ×1.5 / ×1.25 | 136.7 / 141.7 / 127.5 / 142.5 / 138.3 · 2 | 136.7 / 142.5 / 129.2 / 143.3 / 142.5 · 2 | 136.7 / 143.3 / 130.0 / 144.2 / 146.7 · 3 |
+| **×1.5 / ×1.5** | **136.7 / 140.0 / 126.7 / 141.7 / 138.3 · 1** | 136.7 / 141.7 / 127.5 / 142.5 / 138.3 · 1 | 136.7 / 141.7 / 128.3 / 143.3 / 138.3 · 1 |
+| ×2 / ×2 | 136.7 / 136.7 / 125.8 / 140.8 / 133.3 · 0 | 136.7 / 137.5 / 125.8 / 140.8 / 133.3 · 0 | 136.7 / 137.5 / 125.8 / 140.8 / 134.2 · 0 |
+
+- **×1.5 and ×1.5 kept.** Weaker boons lengthen the hold unevenly: at ×1.25 seed 42 holds 9.2h at ×60 000 and does not cross by 150h at ×120 000. At ×2 the hold is gone on four seeds and seed 42's last hives run 10.8h, under the 12.5h floor.
+- **The one stretch left at ×1.5 / ×1.5 is the points', not the multiple's**: seed 4, Chokmah lit → crossed, 3.3h at ×60 000. Its Supernals absorb evenly through the hold (35% a cycle after the gate opens, then about 20% a cycle), since every planet is rectified before the gate opens. With the points at **0.3 and 0.6** the hold goes 0.8h, 1.7h, 1.7h, and all five seeds have no flat stretch. 0.35 and 0.7 give seed 4 the same hours but on seed 7 Chokmah lights only with the crossing.
+- **×60 000 kept.** With the points at 0.3 and 0.6, ×90 000 and ×120 000 also leave no flat stretch, but seed 4's crossing hive runs 19.2h, over the 17.5h ceiling, and seeds 1 and 42 still cross at the tending the gate opens.
+
+**The plain player with the derived table** (`npm run pace -- --seed N`, 150h; credited hours, hive):
+
+| Seed | ♄ unsealed | Abyss reached | Binah | Chokmah | Abyss crossed | Citrinitas flat stretches over 3h |
+|---|---|---|---|---|---|---|
+| 1 | 62.5 (8) | 136.7 | with the crossing | with the crossing | 136.7 (13) | 0 |
+| 4 | 60.0 (8) | 135.8 | 136.7 | 138.3 | 140.0 (13) | 0 |
+| 5 | 57.5 (8) | 125.8 | 125.8 | 126.7 | 126.7 (13) | 0 |
+| 7 | 57.5 (8) | 140.8 | 140.8 | 140.8 | 141.7 (13) | 0 |
+| 42 | 57.5 (9) | 138.3 | with the crossing | with the crossing | 138.3 (14) | 0 |
+
+**Acceptance**
+- ♄ unsealed at about 60h: met, 57.5–62.5h.
+- The Abyss crossed at 125–145h: met, 126.7–141.7h.
+- No flat stretch over 3h (`CHECKS.citrinitasGap`): met on all five seeds.
+- Citrinitas hives 12.5–17.5h: met, **but seed 7's hive 12, 19.2h**. It has no flat stretch. It is 16.7h with the signs unrectified and 19.2h at every sign multiple tried above 1 (×1.1, ×1.2, ×1.25, ×1.35, ×1.5, ×1.75, ×2, ×3), with the planets at ×1 too, so no multiple moves it: with a sign rectified the hive before it swarms a cycle sooner (15.8h for 16.7h) and this one runs three cycles longer. Left to the maintainer.
+- On seeds 1 and 42 the Supernals fall at the tending the gate opens, so `Light Binah` and `Light Chokmah` never show there. No multiple up to ×500 000 gives seed 42 a hold.

@@ -32,7 +32,7 @@ Guardrails as in 06. ♄'s lasting multipliers and the decans fall under its rul
 
 ## Pace targets
 
-- The Abyss is crossed at about 130–140h cumulative.
+- The Abyss is crossed at about 125–145h cumulative. Was 130–140h; #48 restated it, since the six planetary shells gate the Abyss: it opens when the crossing hive's last planetary shell falls, and the hour that hive is founded differs by seed over more than 10h.
 - No flat stretch over 3h inside a Citrinitas hive, judged from the founding of the first hive founded in Citrinitas to the crossing; the hive ♄ is unsealed in is Albedo's. 3h is the pacing law's threshold (00, **The pacing law**). Was 2h; #33 set it to the law's, since nothing makes Citrinitas stricter.
   - The fix is milestones inside hives of today's length, never shorter hives or flatter resistance (ADR 0005). Citrinitas hives stay 12.5–17.5h: what the rectified signs and planets add, rings 3 and 4 take back.
-- These hold together on seeds 1, 4, 5, 7 and 42 for the plain player: ♄ unsealed at about 60h, the Abyss crossed at 130–140h, no flat stretch over 3h. The searching player crosses no more than one hive before the plain player.
+- These hold together on seeds 1, 4, 5, 7 and 42 for the plain player: ♄ unsealed at about 60h, the Abyss crossed at 125–145h, no flat stretch over 3h. The searching player crosses no more than one hive before the plain player.

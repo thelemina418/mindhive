@@ -197,12 +197,12 @@ describe('Citrinitas’s Goal line through the Supernals’ points (#36)', () =>
     expect(GOALS.Citrinitas.map((g) => g.text).slice(GOALS.Citrinitas.findIndex((g) => g.id === 'reach-abyss'))).toEqual(['Reach the Abyss', 'Light Binah', 'Light Chokmah', 'Cross the Abyss', 'The Abyss is crossed']);
   });
 
-  it('asks to light Binah until a tenth of the resistance is absorbed, then Chokmah until three tenths, then to cross (#37)', () => {
+  it('asks to light Binah until three tenths of the resistance is absorbed, then Chokmah until six tenths, then to cross (#48)', () => {
     expect(goal(holding(0))).toBe('Light Binah');
-    expect(goal(holding(0.09))).toBe('Light Binah');
-    expect(goal(holding(0.11))).toBe('Light Chokmah');
-    expect(goal(holding(0.29))).toBe('Light Chokmah');
-    expect(goal(holding(0.31))).toBe('Cross the Abyss');
+    expect(goal(holding(0.29))).toBe('Light Binah');
+    expect(goal(holding(0.31))).toBe('Light Chokmah');
+    expect(goal(holding(0.59))).toBe('Light Chokmah');
+    expect(goal(holding(0.61))).toBe('Cross the Abyss');
     expect(goal(holding(0.99))).toBe('Cross the Abyss');
   });
 

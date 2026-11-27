@@ -112,7 +112,7 @@ const albedoMilestones: Milestone[] = [
  * recorded, not tuned, with its hive (#30).
  * Abyss reached is the Supernals sanctum bordering the hive (the Goal's
  * `Reach the Abyss`), recorded, not tuned; Abyss crossed ends the arc, its
- * target 130–140h, recorded with the hive it fell in (#22). #30 pins them.
+ * target 125–145h (#48), recorded with the hive it fell in (#22). #30 pins them.
  * Binah lit and Chokmah lit are the Supernals' first two points lighting as
  * the sanctum absorbs Spirit (the Goal's `Light Binah`, `Light Chokmah`),
  * recorded, not tuned, with their hive (#36), once the Goal line has moved
@@ -125,7 +125,7 @@ const citrinitasMilestones: Milestone[] = [
   { id: 'abyss-reached', label: 'Abyss reached', target: 'recorded, not tuned', reached: abyssReached },
   { id: 'binah-lit', label: 'Binah lit', target: 'recorded, not tuned', inHive: true, reached: (s) => pointLitMovedGoal(s, 'Binah') },
   { id: 'chokmah-lit', label: 'Chokmah lit', target: 'recorded, not tuned', inHive: true, reached: (s) => pointLitMovedGoal(s, 'Chokmah') },
-  { id: 'abyss-crossed', label: 'Abyss crossed', target: '130–140h', inHive: true, reached: (s) => s.abyssCrossed },
+  { id: 'abyss-crossed', label: 'Abyss crossed', target: '125–145h', inHive: true, reached: (s) => s.abyssCrossed },
 ];
 
 /** Ring `n` falling (#34), recorded in every hive where its fall moves the Goal line on (`ringFallMovedGoal`). */

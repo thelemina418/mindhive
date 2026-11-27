@@ -167,11 +167,11 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 ### The Supernals' points (#36)
 
 - **Rule** (`supernals.ts`): Binah, Chokmah and Kether light in turn as the Supernals sanctum absorbs Spirit. Binah lights once the sanctum's absorbed qi reaches `TUNING.supernalPoints.Binah` of its resistance, Chokmah at `TUNING.supernalPoints.Chokmah`; Kether is the whole resistance, so it lights only with the crossing, and nothing else changes it. Once the Abyss is crossed all three are lit, in every later hive.
-- **Derived** (#37): Binah at **0.1**, Chokmah at **0.3** (`TUNING.supernalPoints`; #36's provisional ⅓ and ⅔). The Spirit a meeting diverts grows through the hold, so even thresholds put most of the hold before Binah; a tenth and three tenths split it most evenly over the five seeds (the scan is in `docs/build-log.md`, #37). The hold still does not fit into steps of 3h on every seed: see *Citrinitas's resistance table* below.
+- **Derived** (#48): Binah at **0.3**, Chokmah at **0.6** (`TUNING.supernalPoints`). #37 had set a tenth and three tenths, for a hold in which the Spirit a meeting diverts grew. Since the six planetary shells gate the Abyss (#47), every planet is rectified before the sanctum absorbs anything, Spirit flows evenly through the hold, and near-even thresholds split it best: seed 4's hold of five cycles goes 0.8h, 1.7h, 1.7h, where a tenth and three tenths left 3.3h after Chokmah (the scan is in `docs/build-log.md`, #48).
 - **Derived, no save change**: lighting reads `absorbed[<Supernals site>]` and `abyssCrossed`, both already kept. `pointLit(state, point)`, `pointsLit(state)` and `nextPoint(state)` are the queries; `supernalThreshold(point)` gives the share (Kether's 1).
 - **Grants nothing** (ADR 0002): no honey, jelly or unlock before the crossing. The hold rule (`holdsTheAbyss`) already keeps the pace players from swarming while Spirit diverts into the sanctum, so a lit point is not thrown away by them. A player who swarms anyway loses the absorbed qi with the hive, and its points with it: points are per hive, like the absorbed qi they read.
 - **Map**: the three points stand as on the Tree, Kether above, Chokmah right, Binah left (`data-point`). A lit point gains `.lit`, the same gold at full opacity (dim points stay at 0.45).
-- **Inspector**: the absorbed line names the points lit and the next one's share, rounded up so that once the floored share absorbed reaches it the point is lit: `Absorbed 0% · Binah lights at 10%`, `Absorbed 20% · Binah lit · Chokmah lights at 30%`, `Absorbed 40% · Binah, Chokmah lit · Kether crosses at 100%`. The Supernals' readout stays within five lines.
+- **Inspector**: the absorbed line names the points lit and the next one's share, rounded up so that once the floored share absorbed reaches it the point is lit: `Absorbed 0% · Binah lights at 30%`, `Absorbed 40% · Binah lit · Chokmah lights at 60%`, `Absorbed 70% · Binah, Chokmah lit · Kether crosses at 100%`. The Supernals' readout stays within five lines.
 - **Goal**: `Light Binah` and `Light Chokmah` between `Reach the Abyss` and `Cross the Abyss` (Kether), each done once its point is lit, so for good once crossed.
 
 ## Averse shells (#35)
@@ -184,7 +184,7 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 - **Goal** (#44): the Goal line names no single shell. They fall in whatever order the hive reaches their corners, not the order of the spheres, so the list goes `Conquer ring 1` … `Conquer ring 4` and the rings lead to them. A shell's fall is a milestone at the tending it falls (`fallenShells`), in every hive that laid it.
 - **Zodiacal shells** (#45): twelve more, the averse of the signs (`SIGN_SHELLS`), on ring 3's six corners and the middle cell of each ring-4 side, sign to cell a seeded shuffle drawn last of all. One whose cell is a sanctum's site (♃'s ring-3 corner in every hive, ♄'s ring-4 edge cell in some) moves to the next free cell around its ring. They keep their cell's lock and their ring's ordinary resistance, with no multiple. `hive.signShells` records them; each fall is a recurring milestone at the tending it falls.
 - **The gate** (#47): while a planetary shell laid in this hive stands, the Supernals sanctum cannot be targeted (`abyssGated`, `isTargetable`), so it absorbs no Spirit; `Abyss reached` is the sanctum bordering the hive with the gate open. The hive that maps the Supernals reads `Conquer the six planetary shells · n stand` after ring 3, then `Make Spirit` and `Reach the Abyss`. The Inspector's Supernals cell reads `Closed while n of the six planetary shells stand`. Zodiacal shells do not gate, and a hive that laid no shells is not gated.
-- **Rectified** (#46): a fallen shell's sign or planet, until the swarm (`rectified.ts`, derived from the hive's fallen shells; nothing saved). A rectified sign's levels count × `TUNING.rectified.sign` in its ruler's multiplier and its element's honey bonus, at the cost of the level bought. A rectified planet's multiplier on each route through its glyphs is × `TUNING.rectified.planet`. Both ×1.5, provisional. It raises honey and Spirit, not the pace of conquest.
+- **Rectified** (#46): a fallen shell's sign or planet, until the swarm (`rectified.ts`, derived from the hive's fallen shells; nothing saved). A rectified sign's levels count × `TUNING.rectified.sign` in its ruler's multiplier and its element's honey bonus, at the cost of the level bought. A rectified planet's multiplier on each route through its glyphs is × `TUNING.rectified.planet`. Both ×1.5, derived (#48). It raises honey and Spirit, not the pace of conquest: every ring and shell falls at the same hour with and without it, and what it sets is how long the gated hold at the Abyss lasts.
 - **Map**: the planet's glyph turned 180°, gold, as dim as a sanctum glyph (`.averse`); on a locked shell 5 units and raised so the lock symbol keeps the centre. DESIGN.md records the legibility check.
 - **Inspector**: `Thagirion · averse of ☉` (dim, as a sanctum's name), then the ordinary qliphah lines. ♄'s sealed sanctum reads `♄ Sanctum · Saturn · Satariel`.
 - **Grimoire**: *Averse shells*, when the first shell falls.
@@ -219,7 +219,7 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 
 ## Pace runner
 
-- `Abyss reached` (recorded, not tuned) and `Abyss crossed` (target 130–140h, recorded with its hive) milestones (#22), and `First Spirit` (recorded, not tuned, with its hive, #30).
+- `Abyss reached` (recorded, not tuned) and `Abyss crossed` (target 125–145h since #48, was 130–140h; recorded with its hive) milestones (#22), and `First Spirit` (recorded, not tuned, with its hive, #30).
 - #30: both players attune a habit to ♄ once it is unsealed, buy decans cheapest first after the signs (which the engine's auto-buy buys), place each Kronos on the busiest route that has no crystal yet and move it once its cell has crystallised, and build a meeting beside the Supernals sanctum: Shemesh on a ring-4 cell, pulled by Aphrodite on the ring-4 cell beside the Supernals, then Hermes inward of her and Levanah two straight steps in. She meets with Earth, Fire, Air and Water (Levanah's reflection) around her, and her Spirit diverts into the Supernals. The full rule and the 150h hours are in `docs/build-log.md` (#30).
 - #30: runs default to 150h. From ♄ unsealed to the Abyss crossed, flat stretches are judged against 2h (`CHECKS.citrinitasGap`) instead of 3h. The stretch after the crossing is spec 08's, and only hives founded before ♄ unsealed are held to the 4–8h swarm interval.
 - A `♄ unsealed` milestone, target ~60h, recorded with the hive it fell in. With ×80 the plain player unseals ♄ at 57.5–62.5h on seeds 1, 4, 5, 7 and 42 (`docs/build-log.md`, #18).
@@ -260,3 +260,31 @@ Every other Citrinitas number (crystal, decans, Zain, Cheth, ♑ ♒) was scanne
 - The searching player crosses in hive 14, 12, 14, 23 and 14 on these seeds: never more than one hive before the plain player (seed 4, a hive earlier but 15.0h later).
 - The 3h flat-stretch target (#33) is **not met**. Most of what is left is inside rings 2 and 3 (3.3–5.0h) and between ring 3 and the first shell (3.3–8.3h): a hive conquers about two or three cells a tending, as fast as its glyphs reach them, so these stretches are set by the cells a ring holds, not by any resistance or multiple. The hold at the Abyss leaves at most three stretches over 3h per seed, 3.3–8.3h: since the review of #33 a shell that falls once the Abyss is reached is no milestone, so seed 5's Chokmah → crossed is one 8.3h stretch and seed 7's 5.8h.
 - The scan, the searching player's runs and the reasons are in `docs/build-log.md` (#31, #37).
+
+### With the gate and rectification (#48)
+
+#44–#47 added the eighteen shells as milestones, the gate and rectification. #48 re-derived the table against the plain player and kept every multiple; only the Supernals' points moved.
+
+| What | Value |
+|---|---|
+| Rings 1–4, ♄'s multiple, the planetary shells' multiples, `abyssJelly`, swarm factor | as #37 |
+| Zodiacal shells | their ring's ordinary resistance, no multiple |
+| Supernals sanctum | ×60 000 of ring 4, kept |
+| Supernals' points | Binah at 0.3, Chokmah at 0.6 (#37: 0.1 and 0.3) |
+| Rectified | a sign's levels ×1.5, a planet's multiplier ×1.5 |
+
+The plain player over 150h (credited hours, hive):
+
+| Seed | ♄ unsealed (~60h) | Abyss reached (gate opens) | Binah | Chokmah | Abyss crossed (125–145h) | Citrinitas flat stretches over 3h |
+|---|---|---|---|---|---|---|
+| 1 | 62.5 (8) | 136.7 | with the crossing | with the crossing | 136.7 (13) | 0 |
+| 4 | 60.0 (8) | 135.8 | 136.7 | 138.3 | 140.0 (13) | 0 |
+| 5 | 57.5 (8) | 125.8 | 125.8 | 126.7 | 126.7 (13) | 0 |
+| 7 | 57.5 (8) | 140.8 | 140.8 | 140.8 | 141.7 (13) | 0 |
+| 42 | 57.5 (9) | 138.3 | with the crossing | with the crossing | 138.3 (14) | 0 |
+
+- **The window is 125–145h** (spec 07, restated by the maintainer for #48; was 130–140h). The Abyss opens when the crossing hive's last planetary shell falls. That hive is the first founded once 1 300 royal jelly is paid, and it is founded at 112.5–127.5h, so the gate opens over 15h (125.8–140.8h) and no Supernals multiple fits the crossings into 10h: a multiple moves every seed's hold together, and the holds differ more than fiftyfold.
+- **The hold is 0–5 cycles.** Every planet is rectified by the time the gate opens, so on seeds 1 and 42 the sanctum falls at the tending it is reached, and the crossing lights all three points at once. A higher multiple puts seed 4's crossing hive over length before it gives seeds 1 and 42 a hold (×90 000 and ×120 000: seed 4 crosses at 141.7h in a hive of 19.2h; seed 42 still crosses at once at ×500 000).
+- **Rectified ×1.5 and ×1.5**: weaker boons lengthen the hold unevenly (at ×1.25 seed 42 holds 9.2h, with a stretch over 3h); stronger ones (×2) remove it on four seeds and shorten seed 42's last hives to 10.8h.
+- **One hive is over length.** Seed 7's hive 12 runs 19.2h (16.7h unrectified), against 12.5–17.5h. It has no flat stretch. Any sign multiple above 1 gives the same 19.2h (×1.1 to ×3), so it is not a matter of the multiple: with the signs rectified the hive before it swarms one cycle sooner and this one runs three cycles longer. Every other Citrinitas hive on the five seeds runs 12.5–17.5h.
+- The scan and both players' reports are in `docs/build-log.md` (#48).

@@ -96,17 +96,17 @@ describe('the Supernals’ points milestones (#36)', () => {
     ]);
   });
 
-  it('is reached as the Supernals sanctum absorbs a tenth, then three tenths, of its resistance (#37)', () => {
+  it('is reached as the Supernals sanctum absorbs three tenths, then six tenths, of its resistance (#48)', () => {
     const state = PLAYERS.plain.find((m) => m.id === 'build-meeting')!.tend(openToTheAbyss(), 0);
-    expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.05)))).toEqual([false, false]);
-    expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.2)))).toEqual([true, false]);
-    expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.35)))).toEqual([true, true]);
+    expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.25)))).toEqual([false, false]);
+    expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.35)))).toEqual([true, false]);
+    expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.65)))).toEqual([true, true]);
   });
 
   it('is not reached while the Goal line names an earlier item, so a point lit unseen does not count (#33)', () => {
     // Sol never placed: the Goal line still asks for it as the points light.
     const { state } = besideSupernals();
-    expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.35)))).toEqual([false, false]);
+    expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.65)))).toEqual([false, false]);
   });
 });
 
@@ -121,26 +121,27 @@ const minuteOf = (report: PaceReport, id: string) => {
 /** The hive a milestone fell in, null when not reached. */
 const hiveOf = (report: PaceReport, id: string) => report.reached.find((m) => m.id === id)?.hive ?? null;
 
-describe('Citrinitas’s table re-derived with the shells and points (#37)', () => {
-  // docs/build-log.md (#37): the scan against the plain player (ADR 0005).
-  it('holds the derived shells’ multiples, the Supernals’ points and multiple, and the jelly gate', () => {
+describe('Citrinitas’s table re-derived with the shells and points (#37), then with the gate and rectification (#48)', () => {
+  // docs/build-log.md (#37, #48): the scans against the plain player (ADR 0005).
+  it('holds the derived shells’ multiples, the Supernals’ points and multiple, the rectified multiples, and the jelly gate', () => {
     expect(TUNING.resistance.Citrinitas.shells).toEqual({ Moon: 1, Mercury: 1.02, Venus: 1.05, Sun: 1.1, Mars: 1.3, Jupiter: 1.6 });
-    expect(TUNING.supernalPoints).toEqual({ Binah: 0.1, Chokmah: 0.3 });
+    expect(TUNING.supernalPoints).toEqual({ Binah: 0.3, Chokmah: 0.6 });
+    expect(TUNING.rectified).toEqual({ sign: 1.5, planet: 1.5 });
     expect(TUNING.resistance.Citrinitas.sanctums.Supernals).toBe(60_000);
     expect(TUNING.abyssJelly).toBe(1300);
   });
 });
 
-describe('the Citrinitas arc over 150h (#30, #31, #37)', () => {
-  // docs/build-log.md (#31, #37): the derived Citrinitas table (the Supernals at
+describe('the Citrinitas arc over 150h (#30, #31, #37, #48)', () => {
+  // docs/build-log.md (#31, #37, #48): the derived Citrinitas table (the Supernals at
   // ×60 000 of ring 4, mapped once 1300 royal jelly is paid, and the players
   // holding the Abyss while Spirit diverts into it). Credited minutes of ♄
   // unsealed, First Spirit, Abyss reached and Abyss crossed for the plain
   // player, and the hive the Abyss was crossed in.
   const recorded = {
-    // Re-recorded with the gate (#47) and rectification at its provisional ×1.5 (#46). The Abyss opens once the
-    // six planetary shells have fallen, and with every planet rectified by then the hold is 0–5 cycles: seeds 1
-    // and 42 cross at the tending they reach it. The targets wait on #48's re-derivation.
+    // Recorded with the gate (#47) and rectification at ×1.5 (#46), and kept by #48's derivation. The Abyss opens
+    // once the six planetary shells have fallen, and with every planet rectified by then the hold is 0–5 cycles:
+    // seeds 1 and 42 cross at the tending they reach it.
     1: { minutes: [3750, 8150, 8200, 8200], hive: 13 },
     4: { minutes: [3600, 7450, 8150, 8400], hive: 13 },
     5: { minutes: [3450, 6950, 7550, 7600], hive: 13 },
@@ -153,12 +154,17 @@ describe('the Citrinitas arc over 150h (#30, #31, #37)', () => {
     return runs.get(seed)!;
   };
 
-  it.todo('holds every seed’s crossing to 130–140h, once #48 re-derives the table with the gate');
+  it('records every seed’s crossing inside the spec’s 125–145h (#48)', () => {
+    for (const seed of SEEDS) {
+      const hours = recorded[seed].minutes[3] / 60;
+      expect(hours).toBeGreaterThanOrEqual(125);
+      expect(hours).toBeLessThanOrEqual(145);
+    }
+  });
 
   it.each(SEEDS)('pins the plain player’s ♄ unsealed, First Spirit, Abyss reached and Abyss crossed on seed %i', (seed) => {
     const report = run(seed);
-    // The map's targets: ♄ unsealed at about 60h, the Abyss crossed at about 130–140h. The crossing's
-    // target is not held here until #48 re-derives the table with the gate (docs/build-log.md, #47).
+    // The map's targets: ♄ unsealed at about 60h here, the Abyss crossed at about 125–145h in the test above.
     const [saturn, , , crossed] = recorded[seed].minutes;
     expect(Math.abs(saturn / 60 - 60)).toBeLessThanOrEqual(3);
     expect(ARC.map((id) => minuteOf(report, id))).toEqual(recorded[seed].minutes);
@@ -168,8 +174,8 @@ describe('the Citrinitas arc over 150h (#30, #31, #37)', () => {
   it.each(SEEDS)('records Binah, then Chokmah, lit after the Abyss is reached and before it is crossed, in the crossing hive, on seed %i (#36)', (seed) => {
     const report = run(seed);
     const [reached, binah, chokmah, crossed] = ['abyss-reached', 'binah-lit', 'chokmah-lit', 'abyss-crossed'].map((id) => minuteOf(report, id));
-    // Until #48 re-derives the Supernals for the gated hold, seeds 1 and 42 cross at the tending they reach the
-    // Abyss, and the crossing lights every point at once: no point is recorded.
+    // Seeds 1 and 42 cross at the tending they reach the Abyss, and the crossing lights every point at once:
+    // no point is recorded (#48).
     if (binah == null || chokmah == null) return;
     expect(reached).toBeLessThanOrEqual(binah);
     expect(binah).toBeLessThanOrEqual(chokmah);

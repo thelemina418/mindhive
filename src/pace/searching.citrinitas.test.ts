@@ -5,7 +5,7 @@ import { runPace, type PaceReport } from './run';
 /** The hive a milestone fell in, null when not reached. */
 const hiveOf = (report: PaceReport, id: string) => report.reached.find((m) => m.id === id)?.hive ?? null;
 
-// Since #31 the Abyss is crossed at 130–140h, and a searching run that far
+// Since #31 the Abyss is crossed at 125–145h, and a searching run that far
 // takes 25–40 minutes per seed, so the guard runs only when asked:
 // `PACE_SEARCHING=1 npx vitest run src/pace/searching.citrinitas.test.ts`.
 // docs/build-log.md (#31) records all five seeds from the CLI.
@@ -14,7 +14,7 @@ describe.skipIf(!process.env.PACE_SEARCHING)('the searching player’s guard ove
   // the plain player has crossed: a searching crossing later than that falls
   // in its current hive or a later one.
   it('crosses the Abyss no more than one hive before the plain player on seed 42', () => {
-    const plain = runPace({ hours: 140, milestones: MILESTONES, player: PLAYERS.plain, seed: 42 });
+    const plain = runPace({ hours: 145, milestones: MILESTONES, player: PLAYERS.plain, seed: 42 });
     const plainHive = hiveOf(plain, 'abyss-crossed')!;
     const hours = plain.reached.find((m) => m.id === 'abyss-crossed')!.hours;
     const searching = runPace({ hours, milestones: MILESTONES, player: PLAYERS.searching, seed: 42 });
