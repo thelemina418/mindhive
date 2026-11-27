@@ -29,7 +29,7 @@ export interface ResistanceTable {
 }
 
 /** The six Nigredo paths, the five Albedo ones, the Citrinitas ones and the Rubedo ones, by the name of their Hebrew letter. */
-export type PathName = 'Samekh' | 'Ayin' | 'Nun' | 'Resh' | 'Tzaddi' | 'Peh' | 'Teth' | 'Lamed' | 'Yod' | 'Kaph' | 'Mem' | 'Zain' | 'Cheth' | 'Beth' | 'Gimel';
+export type PathName = 'Samekh' | 'Ayin' | 'Nun' | 'Resh' | 'Tzaddi' | 'Peh' | 'Teth' | 'Lamed' | 'Yod' | 'Kaph' | 'Mem' | 'Zain' | 'Cheth' | 'Beth' | 'Gimel' | 'Tav' | 'Shin' | 'Qoph';
 
 /**
  * The three sephiroth on the Tree that are not planets, each anchored on the
@@ -176,6 +176,31 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
     trump: 'High Priestess',
     effect: `Spirit reaching the Heart +${percent(TUNING.paths.Gimel)}`,
     base: TUNING.paths.Gimel,
+  },
+  // The Rubedo paths to Malkuth, ring 5 (mechanics-rubedo.md, Paths): Tide on ☽'s, conquest on ring 5 on ☿'s, drain on ♀'s.
+  Tav: {
+    ends: ['Moon', 'Malkuth'],
+    from: 'Rubedo',
+    letter: 'ת',
+    trump: 'Universe',
+    effect: `Tide fixed +${percent(TUNING.paths.Tav)}`,
+    base: TUNING.paths.Tav,
+  },
+  Shin: {
+    ends: ['Mercury', 'Malkuth'],
+    from: 'Rubedo',
+    letter: 'ש',
+    trump: 'Judgement',
+    effect: `Qi diverted into ring 5 counts +${percent(TUNING.paths.Shin)}`,
+    base: TUNING.paths.Shin,
+  },
+  Qoph: {
+    ends: ['Venus', 'Malkuth'],
+    from: 'Rubedo',
+    letter: 'ק',
+    trump: 'Moon',
+    effect: `Qi leaving a ring-5 glyph is drained ${percent(TUNING.paths.Qoph)} less`,
+    base: TUNING.paths.Qoph,
   },
 };
 

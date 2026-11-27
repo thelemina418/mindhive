@@ -69,3 +69,12 @@ The fourth arc, built by spec 08 (`docs/spec/08-rubedo.md`, issue #49). Every im
 - **Inspector**: `Closed toward the Heart; leaves a crystal where its qi passes`. **Map**: the same gold strokes as Kronos's, on the edges it shares with the ring inward of it.
 - **Grimoire**: `♄ Kaiwan` appears when it is granted, in place of `Saturn 7`.
 - **Save**: none. A Kaiwan is a catalogue variety, which the shape check accepts.
+
+## Paths: Tav, Shin and Qoph, to Malkuth (#58)
+
+- **Activation.** Each joins a planet to Malkuth: active in Rubedo while one component holds a glyph of the planet and another glyph on ring 5, not on the Supernals cell. A cell is never paired with itself, so a lone ☽ glyph on ring 5 is not ☽–ring 5 (#56's reading, kept: the spec's "a glyph on ring 5 … linked to its planet" names two glyphs).
+- **Pairs count once.** `linksBetween` now counts each unordered pair of cells once. It matters only when cells stand for both ends, as two ☽ glyphs side by side on ring 5 do: one link, not two. The spec's "links counts the distinct pairs" is read this way. No earlier path is affected, since two planets' glyphs are never the same cells.
+- **Tav**, ☽–ring 5 (Universe): `Tide fixed +50%`. Wherever Salt fixes Tide on a walk (Luna's step, or a Selene beside the cell), the Tide fixed there counts `1 + TUNING.paths.Tav × strength` times. The qi taken to fix it, and so what flows on and the honey, is unchanged (`WalkContext.tideFixed`). Tide is banked, never honey, until a breather releases it at the Heart (ADR 0001); it is a layout factor, read once per Salt fixing per walk (ADR 0004). **0.5, provisional.**
+- **Shin**, ☿–ring 5 (Judgement): `Qi diverted into ring 5 counts +25%`. A target on ring 5 counts diverted qi `1 + TUNING.paths.Shin × strength` times against its resistance, in `ConquestFactors.counts` beside Teth, Cheth and the Queen row; what flows on is the same, so honey is too. In a radius-5 hive ring 5 is also Teth's outer ring, and the two multiply. **0.25, provisional.**
+- **Qoph**, ♀–ring 5 (Moon): `Qi leaving a ring-5 glyph is drained 50% less`. A glyph on ring 5 keeps `1 − TUNING.paths.Qoph × strength` of its drain, never below none (`WalkContext.rimDrain`), a per-cell factor like Beth's. A glyph on the Supernals cell is on ring 5 and is spared too. **0.5, provisional.**
+- **Grimoire.** `Tav`, `Shin` and `Qoph` are concepts, each revealed when its path is first active; words in `ui/GrimoirePaths.tsx` (`toRing5`).

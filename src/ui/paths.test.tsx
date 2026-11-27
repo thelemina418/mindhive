@@ -91,3 +91,13 @@ describe('a path from the Heart', () => {
     expect(letter!.props.children).toBe('ג');
   });
 });
+
+describe('a path to ring 5', () => {
+  it('names ring 5 as its end in the Inspector, its effect within the line', () => {
+    const rates = hiveRates(initialState());
+    expect(inspectPath('Tav', rates)).toEqual(['ת Tav · ☽–ring 5 · Universe', 'Tide fixed +50%', 'Not active']);
+    expect(inspectPath('Shin', rates)).toEqual(['ש Shin · ☿–ring 5 · Judgement', 'Qi diverted into ring 5 counts +25%', 'Not active']);
+    expect(inspectPath('Qoph', rates)).toEqual(['ק Qoph · ♀–ring 5 · Moon', 'Qi leaving a ring-5 glyph is drained 50% less', 'Not active']);
+    for (const path of ['Tav', 'Shin', 'Qoph'] as const) expect(inspectPath(path, rates)[1]!.length).toBeLessThanOrEqual(48);
+  });
+});

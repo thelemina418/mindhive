@@ -79,14 +79,25 @@ function endCells(hive: Hive, group: readonly CellKey[], end: PathEnd): Hex[] {
 /**
  * The links between two ends in the component where they are most: each
  * distinct pair of cells, one standing for each end, never a cell with
- * itself. Empty when no component holds both. `groups` are the hive's
+ * itself, and a pair whose cells each stand for both ends only once. Empty when no component holds both. `groups` are the hive's
  * components, passed when already found.
  */
 export function linksBetween(hive: Hive, [a, b]: readonly [PathEnd, PathEnd], groups: readonly CellKey[][] = components(hive)): (readonly [Hex, Hex])[] {
   let best: (readonly [Hex, Hex])[] = [];
   for (const group of groups) {
     const bs = endCells(hive, group, b);
-    const links = endCells(hive, group, a).flatMap((x) => bs.filter((y) => keyOf(x) !== keyOf(y)).map((y) => [x, y] as const));
+    const links: (readonly [Hex, Hex])[] = [];
+    const seen = new Set<string>();
+    for (const x of endCells(hive, group, a)) {
+      for (const y of bs) {
+        if (keyOf(x) === keyOf(y)) continue;
+        // A pair of cells each standing for both ends (two ☽ glyphs on ring 5) counts once.
+        const pair = [keyOf(x), keyOf(y)].sort().join('|');
+        if (seen.has(pair)) continue;
+        seen.add(pair);
+        links.push([x, y]);
+      }
+    }
     if (links.length > best.length) best = links;
   }
   return best;

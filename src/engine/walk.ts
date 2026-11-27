@@ -9,6 +9,7 @@ import { keyOf, neighbours, ring, type CellKey, type Hex, type Hive, type Planet
 import { CATALOGUE, TUNING, type Element, type Qi } from './catalogue';
 import { glyphAt } from './placement';
 import { reachesTarget } from './target';
+import { MALKUTH_RING } from './paths';
 
 /**
  * A glyph's drain: `drainPerQliphah` for each sealed cell within the arc's
@@ -77,6 +78,10 @@ export interface WalkContext {
   readonly crystal: number;
   /** The share of its drain qi leaving a crystal cell keeps: 1, less with Beth. */
   readonly crystalDrain: number;
+  /** The factor on the Tide/s Salt fixes at each cell, from the same qi: 1, more with Tav. */
+  readonly tideFixed: number;
+  /** The share of its drain qi leaving a ring-5 glyph keeps: 1, less with Qoph. */
+  readonly rimDrain: number;
 }
 
 /**
@@ -99,13 +104,15 @@ export interface WalkContext {
  * row's conquest multiplier, also in `counts`; a locked target counts qi of
  * another tint by `other` (Lamed, else it takes none). What flows on is the
  * same, so honey is too. With Kaph, outer-ring qliphoth drain `outer` of
- * their share, and with Beth a crystal cell's glyph `crystalDrain` of its own.
+ * their share, with Beth a crystal cell's glyph `crystalDrain` of its own,
+ * and with Qoph a ring-5 glyph `rimDrain` of its own. With Tav the Tide fixed
+ * at each cell counts `tideFixed` times, from the same qi.
  * `passing` is told, for each occupied cell, the qi/s entering it, the Tide/s
  * fixed from the qi there, its drain, the qi/s it diverts and the Spirit qi/s
  * flowing on from it.
  */
 export function flowAlong(
-  { hive, fixing, conquest, meetings, crystal, crystalDrain }: WalkContext,
+  { hive, fixing, conquest, meetings, crystal, crystalDrain, tideFixed, rimDrain }: WalkContext,
   cells: readonly Hex[],
   emitted: Num,
   ruler: (planet: Planet) => number,
@@ -161,6 +168,8 @@ export function flowAlong(
         qi = { ...qi, rate: mul(qi.rate, 1 - TUNING.salt), fixed: add(qi.fixed, mul(qi.rate, TUNING.salt)) };
       }
     }
+    // Tav: the Tide fixed at this cell, by Luna's step or a Selene beside it, counts `tideFixed` times; the qi flowing on is unchanged.
+    if (tideFixed !== 1 && qi.fixed.gt(before)) qi = { ...qi, fixed: add(before, mul(sub(qi.fixed, before), tideFixed)) };
     // All the qi leaving a meeting is Spirit, before it is drained or diverted.
     if (meetings.has(keyOf(c))) qi = { ...qi, tint: 'Spirit' };
     if (content?.kind === 'glyph') {
@@ -168,6 +177,8 @@ export function flowAlong(
       drain = !fixing && [c, ...neighbours(c)].some((n) => salts(hive, n)) ? 0 : drainAt(hive, c, conquest.outer);
       // Beth: qi leaving a crystal cell keeps only `crystalDrain` of the drain.
       if (crystals.has(keyOf(c))) drain *= crystalDrain;
+      // Qoph: qi leaving a ring-5 glyph keeps only `rimDrain` of the drain.
+      if (ring(c) === MALKUTH_RING) drain *= rimDrain;
       const leaving = qi.rate;
       const taken = reachesTarget(hive, c) ? takes(hive, qi.tint, conquest.other) : 0;
       if (taken > 0) {

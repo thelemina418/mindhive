@@ -143,7 +143,7 @@ describe('UI copy', () => {
 
   it('in the paths’ names, trumps and effect sentences has no banned word and no exclamation mark', () => {
     const copy = Object.entries(PATHS).flatMap(([name, p]) => [name, p.trump, p.effect]);
-    expect(copy).toEqual(expect.arrayContaining(['Teth', 'Wheel of Fortune', 'Locked qliphoth take other qi at 25%', 'Zain', 'Lovers', 'Cheth', 'Chariot', 'Beth', 'Magician', 'Gimel', 'High Priestess']));
+    expect(copy).toEqual(expect.arrayContaining(['Teth', 'Wheel of Fortune', 'Locked qliphoth take other qi at 25%', 'Zain', 'Lovers', 'Cheth', 'Chariot', 'Beth', 'Magician', 'Gimel', 'High Priestess', 'Tav', 'Universe', 'Shin', 'Judgement', 'Qoph', 'Moon']));
     expect(offending(copy)).toEqual([]);
   });
 

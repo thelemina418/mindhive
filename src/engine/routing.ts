@@ -6,7 +6,7 @@
 import { add, mul, sub, ZERO, type Num } from './num';
 import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, type Hex, type Hive, type Planet } from './hive';
 import { CATALOGUE, TUNING, type BuiltArc, type Element, type PathName, type Qi } from './catalogue';
-import { activePaths, type ActivePath } from './paths';
+import { activePaths, MALKUTH_RING, type ActivePath } from './paths';
 import { glyphAt } from './placement';
 import { flowAlong, type ConquestFactors, type WalkContext } from './walk';
 import { meetingsOf } from './meeting';
@@ -122,7 +122,12 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
     outer: Math.max(0, 1 - TUNING.paths.Kaph * strengthOf('Kaph')),
     // Teth: qi diverted into a target in the outer ring counts +50% × strength against its resistance.
     // The Queen row's conquest multiplier and Cheth's +25% × strength apply to every target, and to nothing that reaches the Heart.
-    counts: (hive.target && ring(hive.target) === hive.maxRadius ? 1 + TUNING.paths.Teth * strengthOf('Teth') : 1) * (1 + TUNING.paths.Cheth * strengthOf('Cheth')) * queenConquest(queenLevels),
+    // Shin: qi diverted into a ring-5 target counts +25% × strength.
+    counts:
+      (hive.target && ring(hive.target) === hive.maxRadius ? 1 + TUNING.paths.Teth * strengthOf('Teth') : 1) *
+      (hive.target && ring(hive.target) === MALKUTH_RING ? 1 + TUNING.paths.Shin * strengthOf('Shin') : 1) *
+      (1 + TUNING.paths.Cheth * strengthOf('Cheth')) *
+      queenConquest(queenLevels),
     // Lamed: a locked target counts this share of qi of another tint.
     other: Math.min(1, TUNING.paths.Lamed * strengthOf('Lamed')),
   };
@@ -132,6 +137,9 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
   const crystalDrain = Math.max(0, 1 - TUNING.paths.Beth * strengthOf('Beth'));
   // Gimel: Spirit reaching the Heart +50% × strength, once per walk as it arrives.
   const gimel = 1 + TUNING.paths.Gimel * strengthOf('Gimel');
+  // Tav: Tide fixed +50% × strength, from no more qi. Qoph: qi leaving a ring-5 glyph keeps 1 − 0.5 × strength of its drain.
+  const tideFixed = 1 + TUNING.paths.Tav * strengthOf('Tav');
+  const rimDrain = Math.max(0, 1 - TUNING.paths.Qoph * strengthOf('Qoph'));
   let honey = ZERO;
   let spirit = ZERO;
   let tide = ZERO;
@@ -168,7 +176,7 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
   // Before ♄ is unsealed no Spirit forms (`ArcRules.spirit`): no meeting, and every walk arrives as walked.
   const meetings = spiritForms ? meetingsOf(hive, walks) : new Set<CellKey>();
   const atTheHeart = spiritForms ? intoTheHeart : (_h: Hive, _c: readonly Hex[], walked: Walked) => walked;
-  const context: WalkContext = { hive, fixing, conquest, meetings, crystal, crystalDrain };
+  const context: WalkContext = { hive, fixing, conquest, meetings, crystal, crystalDrain, tideFixed, rimDrain };
   // Runs each walk's qi to the Heart, banking its honey, Spirit and Tide; a source's own route keeps its tints.
   for (const { source, cells, emitted, route: at } of walks) {
     const passing = (k: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num, leaving: Num) => {
