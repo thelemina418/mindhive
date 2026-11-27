@@ -242,7 +242,7 @@ Ring-1 cells a new hive opens with already conquered, bought on the Queen row. T
 _Avoid_: Head start, bonus
 
 **Abyss**:
-The great divide between the seven planets and the Supernals, and the hardest wall in the game. On the map it is ring 5, drawn as a dark ring from the moment ♄ is unsealed, with the Supernals sanctum on it. Conquering that sanctum crosses the Abyss: a permanent fact, kept by every swarm.
+The great divide between the seven planets and the Supernals, and the hardest wall in the game. On the map it is ring 5, drawn as a dark ring from the moment ♄ is unsealed, with the Supernals sanctum on it. Conquering that sanctum crosses the Abyss: a permanent fact, kept by every swarm. The hive it fell in still draws it; a hive founded in Rubedo maps ring 5 as cells to conquer, with the Supernals cell open on it.
 _Avoid_: Wall, barrier
 
 **Supernals**:
@@ -262,7 +262,7 @@ The endless post-game after the Stone is completed.
 _Avoid_: Endgame, infinity mode, NG+
 
 **Arc**:
-One of the four macro stages of the whole game, named for the stages of the Magnum Opus: Nigredo, Albedo, Citrinitas, Rubedo. Each arc adds new gameplay and automates the old. The arc is derived from the state (Nigredo until the first swarm, Albedo from it while ♄ is sealed, Citrinitas once ♄ is unsealed, Rubedo from the moment the Abyss is crossed), never stored (ADR 0006). Rubedo keeps Citrinitas's automation and adds auto-swarm; the hive the Abyss fell in keeps its cells and radius.
+One of the four macro stages of the whole game, named for the stages of the Magnum Opus: Nigredo, Albedo, Citrinitas, Rubedo. Each arc adds new gameplay and automates the old. The arc is derived from the state (Nigredo until the first swarm, Albedo from it while ♄ is sealed, Citrinitas once ♄ is unsealed, Rubedo from the moment the Abyss is crossed), never stored (ADR 0006). Rubedo keeps Citrinitas's automation, adds auto-swarm and reaches ring 5, the lifetime maximum (91 cells); the hive the Abyss fell in keeps its cells and radius 4.
 _Avoid_: Act, chapter, layer, era
 
 **Zodiac**:

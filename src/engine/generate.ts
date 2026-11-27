@@ -158,8 +158,11 @@ function supernals(rand: () => number, placed: readonly Hex[], near: (c: Hex, ot
  * ring 5 (`supernals`): mapped and sealed once `abyssJelly` is paid, open once the Abyss is `crossed`.
  * In an arc whose table gives the averse shells' multiples (Citrinitas), the
  * six planetary shells take ring 4's corners (`averseShells`), then the
- * twelve zodiacal shells ring 3's corners and ring 4's side midpoints, drawn
- * last of all (`zodiacalShells`).
+ * twelve zodiacal shells ring 3's corners and ring 4's side midpoints
+ * (`zodiacalShells`). In Rubedo the radius is 5 (#51): ring 5's ordinary
+ * qliphoth take ring 5's resistance, and their locks, by ring 2's rule, are
+ * drawn last of all, so every earlier cell is where a Citrinitas hive puts
+ * it. The Supernals cell, laid open, takes none.
  * Allowance is the opening ☉ 1 and ☽ 1.
  */
 export function generateHive(seed: number, swarmCount: number, unsealed: readonly Planet[] = [], jellyPaid: Num = ZERO, crossed = false): Hive {
@@ -188,11 +191,13 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
   }
 
   const locks = new Map<CellKey, Element>();
-  for (let r = TUNING.conquest.lockFromRing; r <= radius; r++) {
-    const ordinary = cellsWithin(r).filter((c) => ring(c) === r && !openKeys.has(keyOf(c)) && !sanctums.has(keyOf(c)));
+  const lockRing = (r: number, skip: ReadonlySet<CellKey>) => {
+    const ordinary = cellsWithin(r).filter((c) => ring(c) === r && !openKeys.has(keyOf(c)) && !sanctums.has(keyOf(c)) && !skip.has(keyOf(c)));
     const k = Math.round(ordinary.length * TUNING.conquest.lockShare);
     for (const c of choose(rand, ordinary, k)) locks.set(keyOf(c), pick(rand, elements));
-  }
+  };
+  // Ring 5's locks are drawn last of all (#51), so no earlier cell of any hive moves.
+  for (let r = TUNING.conquest.lockFromRing; r <= Math.min(radius, HIVE_RADIUS - 1); r++) lockRing(r, new Set());
 
   const cells: Record<CellKey, CellState> = {};
   for (const c of cellsWithin(HIVE_RADIUS)) {
@@ -217,6 +222,15 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
   }
   const shells = table.shells ? averseShells(rand, cells, table.rings[3]!, table.shells, swarmCount) : {};
   const signShells = table.shells ? zodiacalShells(rand, cells, [...Object.values(sites), ...Object.values(shells)]) : {};
+  if (radius === HIVE_RADIUS) {
+    lockRing(HIVE_RADIUS, new Set(sites.Supernals ? [sites.Supernals] : []));
+    for (const c of cellsWithin(HIVE_RADIUS).filter((c) => ring(c) === HIVE_RADIUS)) {
+      const k = keyOf(c);
+      const cell = cells[k]!;
+      const lock = locks.get(k);
+      if (cell.kind === 'sealed' && lock) cells[k] = { ...cell, lock };
+    }
+  }
   return { cells, contents: {}, maxRadius: radius, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} }, target: null, conquered: [], sanctums: sites, shells, signShells, crystals: [] };
 }
 
