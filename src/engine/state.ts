@@ -86,7 +86,7 @@ export interface GameState {
    * none to show. While an honesty report is owed it holds only the trusted
    * part, and is settled when the report is answered.
    */
-  readonly report: SessionReport | BreatherEntry | null;
+  readonly report: SessionReport | BreatherReport | null;
   /** Every ended flow session and breather, and every swarm, oldest first. Append-only real-life record (ADR-0002). */
   readonly history: readonly HistoryEntry[];
   /** The length in seconds of the banked breather, or null when none is banked. At most one is held. */
@@ -130,6 +130,13 @@ export interface GameState {
    * A permanent fact, kept by every swarm; spec 08 opens its far side from it.
    */
   readonly abyssCrossed: boolean;
+  /**
+   * The Spirit gathered towards the current Philosopher's Stone (spec 08,
+   * #52), filled in Rubedo by Spirit at the Heart. Kept by every swarm.
+   */
+  readonly stone: Num;
+  /** How many Stones have been made. Kept by every swarm. */
+  readonly stonesMade: number;
 }
 
 /** One of the 36 decans: a sign's first, second or third ten degrees (spec 07). */
@@ -177,6 +184,8 @@ export interface Breather {
   readonly released: Num;
   /** Honey made so far, the hive's and the released Tide's. */
   readonly made: Num;
+  /** Stages of the Stone filled so far (`stoneProgress`), for the report's `Stone +N%`. */
+  readonly stone: number;
 }
 
 /** One ended breather, as the history keeps it and the report shows it. `at` is its end (wall-clock ms). */
@@ -188,6 +197,11 @@ export interface BreatherEntry {
   readonly honey: Num;
   /** Tide released. */
   readonly released: Num;
+}
+
+/** A finished breather's report: its history entry and the stages of the Stone it filled (`stoneProgress`). */
+export interface BreatherReport extends BreatherEntry {
+  readonly stone: number;
 }
 
 /** One ended flow session, as the history keeps it. `at` is its end (wall-clock ms). */
@@ -223,9 +237,10 @@ export const earn = <S extends Pick<GameState, 'honey' | 'hiveHoney'>>(state: S,
  * What the Goal line and the Supernals' points are judged from: the layout,
  * the unsealed planets, the swarm count (which gives the arc), the history
  * (the jelly the swarms paid), whether the Abyss is crossed and the qi each
- * qliphah has absorbed (absent counts as not crossed and none absorbed).
+ * qliphah has absorbed, and the Stone's progress (absent counts as not
+ * crossed, none absorbed and no Stone gathered).
  */
-export type Judged = Pick<GameState, 'hive' | 'unsealed' | 'swarms' | 'history'> & Partial<Pick<GameState, 'abyssCrossed' | 'absorbed'>>;
+export type Judged = Pick<GameState, 'hive' | 'unsealed' | 'swarms' | 'history'> & Partial<Pick<GameState, 'abyssCrossed' | 'absorbed' | 'stone' | 'stonesMade'>>;
 
 /** The royal jelly every swarm so far has paid, in all: spent or not, it only grows. */
 export const jellyPaid = (state: Pick<GameState, 'history'>): Num =>
@@ -244,6 +259,8 @@ export const isSession = (e: HistoryEntry): e is SessionEntry => e.kind === 'ses
  */
 export interface SessionReport extends SessionEntry {
   readonly planet: Planet;
+  /** Stages of the Stone its credited time filled (`stoneProgress`): 0.06 shows as `Stone +6%`. */
+  readonly stone: number;
   readonly breather: number | null;
   readonly conquest: SessionConquest | null;
 }
@@ -293,9 +310,11 @@ export interface Away {
    * than the target's remaining resistance.
    */
   readonly diverted: Num;
+  /** Spirit that would have filled the Stone in hidden flow, held for the report: Working fills it, Not working drops it. */
+  readonly stone: Num;
 }
 
-export const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO, tide: ZERO, planets: {}, diverted: ZERO };
+export const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO, tide: ZERO, planets: {}, diverted: ZERO, stone: ZERO };
 
 /**
  * What the player is doing now, and since when (wall-clock ms). A flow session
@@ -314,6 +333,8 @@ export interface Session {
   readonly trusted: number;
   /** Honey made in this session's trusted time. */
   readonly made: Num;
+  /** Stages of the Stone this session's trusted time filled (`stoneProgress`). */
+  readonly stone: number;
   readonly provisional: Away;
   readonly paused: boolean;
   /** Qi absorbed by the target in this session's trusted time; reset when a cell is conquered. */
@@ -331,6 +352,7 @@ export const session = (mode: Mode, since: number | null, habit: string | null =
   minutes,
   trusted: 0,
   made: ZERO,
+  stone: 0,
   provisional: NONE_AWAY,
   paused: false,
   diverted: ZERO,

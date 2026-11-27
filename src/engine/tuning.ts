@@ -254,6 +254,14 @@ export const TUNING = {
     'Aquarius I': { base: 36_000_000, growth: 1.8, bonus: 0.6 }, 'Aquarius II': { base: 72_000_000, growth: 1.8, bonus: 0.3 }, 'Aquarius III': { base: 144_000_000, growth: 1.8, bonus: 0.6 },
     'Pisces I': { base: 18_000_000, growth: 1.8, bonus: 0.3 }, 'Pisces II': { base: 36_000_000, growth: 1.8, bonus: 0.2 }, 'Pisces III': { base: 72_000_000, growth: 1.8, bonus: 0.3 },
   } as Readonly<Record<Decan, DecanTuning>>,
+  /**
+   * The Philosopher's Stone (spec 08, #52): the Spirit each of its four
+   * stages, Black, White, Yellow and Red, needs in the first Stone, filled in
+   * turn. Provisional, until the derive ticket sets them so the plain player
+   * makes the first Stone at about 250h (ADR 0005); each doubles the last,
+   * the first about three Supernals' resistances.
+   */
+  stone: { stages: [2e10, 4e10, 8e10, 1.6e11] },
   queen: {
     startingHoney: { base: 5, growth: 1.6, cap: null, honey: 100 },
     multiplier: { base: 2, growth: 1.3, cap: null, step: 0.25 },

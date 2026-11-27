@@ -23,6 +23,7 @@ export type Disclosed =
   | 'abyss'
   | 'honey'
   | 'spirit'
+  | 'stone'
   | 'jelly'
   | 'goal'
   | 'beginFlow'
@@ -45,6 +46,7 @@ type Judged = {
   readonly history: readonly unknown[];
   readonly grimoire: Grimoire;
   readonly revealedDecans: readonly unknown[];
+  readonly abyssCrossed?: boolean;
 };
 
 /** The unlocked elements, in screen order. A fresh game gives exactly the seven of the first screen. */
@@ -68,6 +70,8 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     // The Spirit readout, from the first time Spirit forms (the Grimoire's Spirit
     // concept); the appeared set only grows, so it never flickers.
     ...(state.grimoire.appeared.includes('Spirit') ? (['spirit'] as const) : []),
+    // The Philosopher's Stone, from the crossing (#52): permanent, so it never flickers.
+    ...(state.abyssCrossed ? (['stone'] as const) : []),
     // The royal jelly readout, from the first swarm on.
     ...(state.swarms >= 1 ? (['jelly'] as const) : []),
     'goal',

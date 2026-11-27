@@ -225,6 +225,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: 'Averse shells',
     body: "Eighteen qliphoth in every hive past ♄ are the averse of a planet or a sign, the glyph upside down. Six planetary shells hold ring 4's corners: Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃. ♄'s averse, Satariel, held its sanctum. Twelve zodiacal shells, one for each sign, stand on rings 3 and 4. They fall in whatever order the hive reaches them. A fallen shell rectifies its planet or sign until the swarm.",
   },
+  Stone: {
+    title: "Philosopher's Stone",
+    body: "The last work. Now that the Abyss is crossed, Spirit that reaches the Heart no longer makes honey: it fills the Philosopher's Stone instead, so every Spirit route sent inward is honey forgone. The Stone fills in four stages, Black, White, Yellow and Red, each in turn. It fills only in flow and breathers, a breather at ×2, and hidden time only once answered Working. Every swarm keeps it, so the work spans many hives.",
+  },
 };
 
 /** The Abyss entry's coda, once it is crossed. */

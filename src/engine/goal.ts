@@ -11,7 +11,8 @@ import { bordersHive, isTargetable } from './target';
 import { planetaryStanding } from './shells';
 import { hiveRates } from './routing';
 import { spiritForms } from './meeting';
-import { gte } from './num';
+import { gt, gte, ZERO } from './num';
+import { STAGES, stoneRate, stoneStage, type StoneFacts } from './stone';
 import { jellyPaid, type Judged } from './state';
 
 export interface GoalItem {
@@ -211,6 +212,21 @@ export function rubedoHive(state: Pick<Judged, 'hive' | 'abyssCrossed'>): boolea
   return crossed(state) && !!site && state.hive.cells[site]?.kind === 'open' && !state.hive.conquered.includes(site);
 }
 
+/** The Stone's progress in `state`, none for a state that holds none. */
+const stoneOf = (state: Judged): StoneFacts => ({ stone: state.stone ?? ZERO, stonesMade: state.stonesMade ?? 0 });
+
+/**
+ * Whether Spirit is sent into the Heart (#52): arriving there in this hive,
+ * or any already gathered towards the Stone, so it stays done for good.
+ */
+const spiritSent = (state: Judged): boolean => gt(stoneRate(state), 0) || gt(stoneOf(state).stone, 0) || stoneOf(state).stonesMade > 0;
+
+/** Whether stage `index` of the first Stone is filled (#52): read from the kept Stone, so done in every later hive. */
+const stageFilled =
+  (index: number) =>
+  (state: Judged): boolean =>
+    stoneOf(state).stonesMade > 0 || stoneStage(stoneOf(state)).index > index;
+
 /**
  * Rubedo's priority list (spec 08), from the moment the Abyss is crossed.
  * The first two are per hive; `Swarm` is done once a hive has been founded
@@ -221,6 +237,8 @@ const RUBEDO_GOALS: readonly GoalItem[] = [
   { id: 'place-sol', text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
   { id: 'conquer-heart-shell', text: 'Conquer the shell beside the Heart', done: shellConquered },
   { id: 'swarm', text: 'Swarm', done: rubedoHive },
+  { id: 'send-spirit', text: 'Send Spirit into the Heart', done: spiritSent },
+  ...STAGES.map((stage, i): GoalItem => ({ id: `fill-${stage.toLowerCase()}`, text: `Fill the Stone · ${stage}`, done: stageFilled(i) })),
 ];
 
 /**

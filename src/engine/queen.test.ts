@@ -39,7 +39,7 @@ describe('buyQueen', () => {
     ['short of the cost', () => withJelly(queenCost(withJelly(0), 'kit')!.toNumber() - 0.5)],
     ['at the cap', () => withJelly(1e9, { kit: TUNING.queen.kit.cap! })],
     ['outside tending', () => startFlow(withJelly(1e9), 0)],
-    ['with an honesty report owed', () => ({ ...withJelly(1e9), honesty: { awaySeconds: 60, held: D(0), tide: D(0), planets: {}, diverted: D(0) } })],
+    ['with an honesty report owed', () => ({ ...withJelly(1e9), honesty: { awaySeconds: 60, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) } })],
   ])('is refused %s: the very same state', (_, make) => {
     const s = make();
     expect(buy(s, 'kit')).toBe(s);

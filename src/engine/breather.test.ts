@@ -64,7 +64,7 @@ describe('taking the breather', () => {
     expect(take(none)).toBe(none);
     const flowing = startFlow(afterFlow(lunaPuzzle()), T);
     expect(take(flowing)).toBe(flowing);
-    const owed: GameState = { ...afterFlow(lunaPuzzle()), honesty: { awaySeconds: 60, held: D(1), tide: D(0), planets: { Sun: 60 }, diverted: D(0) } };
+    const owed: GameState = { ...afterFlow(lunaPuzzle()), honesty: { awaySeconds: 60, held: D(1), tide: D(0), planets: { Sun: 60 }, diverted: D(0), stone: D(0) } };
     expect(take(owed)).toBe(owed);
   });
 

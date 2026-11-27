@@ -34,7 +34,7 @@ export interface Route {
 export interface HiveRates {
   /** Honey per second made at the Heart. */
   readonly honey: Num;
-  /** Spirit qi per second arriving at the Heart. */
+  /** Spirit qi per second arriving at the Heart: in Rubedo, what fills the Philosopher's Stone (#52). */
   readonly spirit: Num;
   /** Qi per second fixed into Tide. */
   readonly tide: Num;
@@ -102,7 +102,7 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
  */
 const honeyOf = (qi: Qi, zodiac: SignLevels, queen: number): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire') * queen);
 
-function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean, spiritForms: boolean): HiveRates {
+function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean, spiritForms: boolean, fillsStone: boolean): HiveRates {
   const queen = queenMultiplier(queenLevels);
   // A planet's decans whose shapes the route passes sum into one factor beside its signs' (ADR 0004).
   const decanFactor = decanFactors(hive, decans);
@@ -178,7 +178,8 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
     // A rectified planet's multiplier takes its factor here too, once per route (#46).
     const ruler = (planet: Planet) => rulerMultiplier(zodiac, planet) * decanFactor(planet, cells) * planetRectification(hive, planet);
     const { qi, tints } = atTheHeart(hive, cells, flowAlong(context, cells, emitted, ruler, passing));
-    const made = honeyOf(qi, zodiac, queen);
+    // In Rubedo, Spirit at the Heart fills the Stone instead of making honey (#52).
+    const made = fillsStone && qi.tint === 'Spirit' ? ZERO : honeyOf(qi, zodiac, queen);
     bySource[keyOf(source)] = add(bySource[keyOf(source)] ?? ZERO, made);
     honey = add(honey, made);
     if (qi.tint === 'Spirit') spirit = add(spirit, qi.rate);
@@ -187,7 +188,7 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
   }
   if (!hive.target) return { honey, spirit, tide, diversion: {}, forgone: ZERO, routes, paths, byCell, bySource };
   // What the target costs: the same layout's honey without it.
-  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, decans, fixing, spiritForms).honey;
+  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, decans, fixing, spiritForms, fillsStone).honey;
   const diversion = { [keyOf(hive.target)]: diverting };
   return { honey, spirit, tide, diversion, forgone: sub(untargeted, honey), routes, paths, byCell, bySource };
 }
@@ -231,8 +232,8 @@ const NO_QUEEN: QueenLevels = {};
 /** The decan levels of a state that holds none: the cache key for every such state. */
 const NO_DECANS: DecanLevels = {};
 
-/** The cache's last key: the mode, and whether Spirit forms in the state's arc. */
-type ModeKey = `${Producing}:${boolean}`;
+/** The cache's last key: the mode, whether Spirit forms in the state's arc, and whether Spirit at the Heart fills the Stone. */
+type ModeKey = `${Producing}:${boolean}:${boolean}`;
 
 /**
  * Rates per hive, then per sign levels, then per Queen levels, then per decan
@@ -258,6 +259,7 @@ export function hiveRates(
     readonly decans?: DecanLevels;
     readonly swarms: number;
     readonly unsealed: readonly Planet[];
+    readonly abyssCrossed?: boolean;
   },
   mode: Producing = 'flow',
 ): HiveRates {
@@ -273,6 +275,6 @@ export function hiveRates(
   const decans = state.decans ?? NO_DECANS;
   let byMode = byDecans.get(decans);
   if (!byMode) byDecans.set(decans, (byMode = {}));
-  const spirit = arcRules(arcOf(state)).spirit;
-  return (byMode[`${mode}:${spirit}`] ??= compute(state.hive, zodiac, queen, decans, mode === 'flow', spirit));
+  const { spirit, fillsStone } = arcRules(arcOf(state));
+  return (byMode[`${mode}:${spirit}:${fillsStone}`] ??= compute(state.hive, zodiac, queen, decans, mode === 'flow', spirit, fillsStone));
 }
