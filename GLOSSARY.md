@@ -145,6 +145,10 @@ _Avoid_: Saturn glyph, blocker, wall
 ♄'s second variety (Salt, Air), granted at ♄ level 3 in Citrinitas. Kronos's counterpart: it closes the sides Kronos leaves open, so routes step to and from it only along its own ring, and like Kronos it leaves a crystal where its qi passes. Its Salt fixes no Tide.
 _Avoid_: second Kronos, gate, turnstile
 
+**Kaiwan**:
+♄'s third variety (Salt, Earth), granted at ♄ level 7 in Rubedo only. It closes the sides it shares with the ring inward of it, so routes never step from it toward the Heart: a route coming in through it must turn along its ring. It is the corner between a Kronos spoke and a Shabbathai ring. Like them it leaves a crystal where its qi passes, and its Salt fixes no Tide.
+_Avoid_: third Kronos, elbow, valve
+
 ### Resources
 
 **Qi**:

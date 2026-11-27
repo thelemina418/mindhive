@@ -193,6 +193,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: '♄ Shabbathai',
     body: `Shabbathai is the second ♄ variety, granted at ♄ level 3. Where Kronos closes the sides along its ring, Shabbathai closes the rest: qi steps to and from it only along its ring, turning a route sideways. Like Kronos, it leaves a crystal where its qi passes. Its Salt fixes no Tide; it tints passing qi Air. Shabbathai and Kronos share the ♄ allowance; choose which to place.`,
   },
+  Kaiwan: {
+    title: '♄ Kaiwan',
+    body: 'Kaiwan is the third ♄ variety, granted at ♄ level 7 in Rubedo. It closes the sides toward the Heart: qi steps to it from outward or along its ring, never inward, so a route through it turns along its ring, joining a Kronos spoke to a Shabbathai ring. It leaves a crystal where its qi passes. Its Salt fixes no Tide; it tints passing qi Earth. Kronos, Shabbathai and Kaiwan share the ♄ allowance; choose which to place.',
+  },
   Decans: {
     title: 'Decans',
     body: 'Each sign holds three decans of ten degrees, each ruled by a planet in the old Chaldean order. A sign’s decans are revealed when it reaches level 10, and stay revealed in every later hive. They are bought with honey, and a swarm clears their levels as it clears the signs’. A decan acts only where its ruler’s glyphs form its shape: a line, a triangle or a ring. A route through that shape carries more of its ruler’s qi.',
