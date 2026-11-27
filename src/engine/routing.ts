@@ -13,6 +13,7 @@ import { meetingsOf } from './meeting';
 import { intoTheHeart, type Walked } from './heart';
 import { stepsOn } from './reach';
 import { elementBonus, rulerMultiplier } from './zodiac';
+import { planetRectification, rectifiedLevels } from './rectified';
 import { queenConquest, queenMultiplier } from './queen';
 import { decanFactors } from './shapes';
 import type { DecanLevels, QueenLevels, SignLevels } from './state';
@@ -174,7 +175,8 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
       diverting = add(diverting, diverted);
       if (!cell.sources.some((s) => keyOf(s) === keyOf(source))) cell.sources.push(source);
     };
-    const ruler = (planet: Planet) => rulerMultiplier(zodiac, planet) * decanFactor(planet, cells);
+    // A rectified planet's multiplier takes its factor here too, once per route (#46).
+    const ruler = (planet: Planet) => rulerMultiplier(zodiac, planet) * decanFactor(planet, cells) * planetRectification(hive, planet);
     const { qi, tints } = atTheHeart(hive, cells, flowAlong(context, cells, emitted, ruler, passing));
     const made = honeyOf(qi, zodiac, queen);
     bySource[keyOf(source)] = add(bySource[keyOf(source)] ?? ZERO, made);
@@ -241,7 +243,8 @@ const cache = new WeakMap<Hive, WeakMap<SignLevels, WeakMap<QueenLevels, WeakMap
 /**
  * The hive's rates per second at speed ×1, in flow (the default) or in a
  * breather, where nothing is fixed into Tide. They depend on the layout, the
- * sign levels (each ruler's multiplier and each element's honey bonus) and
+ * sign levels as they count in this hive (`rectifiedLevels`: each ruler's
+ * multiplier and each element's honey bonus) and
  * the Queen row's honey multiplier and the decan levels, all immutable, so
  * the result is cached per hive, zodiac, Queen and decan object. Spirit forms
  * only in an arc whose rules allow it (`ArcRules.spirit`), read from the swarm
@@ -258,7 +261,8 @@ export function hiveRates(
   },
   mode: Producing = 'flow',
 ): HiveRates {
-  const zodiac = state.zodiac ?? NO_LEVELS;
+  // A rectified sign's levels count for more in this hive (#46); the same object for the same hive and levels.
+  const zodiac = rectifiedLevels(state.hive, state.zodiac ?? NO_LEVELS);
   const queen = state.queen ?? NO_QUEEN;
   let byZodiac = cache.get(state.hive);
   if (!byZodiac) cache.set(state.hive, (byZodiac = new WeakMap()));

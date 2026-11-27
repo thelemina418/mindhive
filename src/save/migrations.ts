@@ -239,7 +239,38 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     if (isPlain(blob.state.hive)) state.hive = { ...blob.state.hive, crystals: [] };
     return { ...blob, version: 16, state };
   },
+  // v17: the hive records its averse shells (#35). No v16 hive laid any: a
+  // Citrinitas hive keeps its corners as ordinary qliphoth until its next
+  // swarm lays the shells.
+  16: (blob) => {
+    if (!isPlain(blob.state) || !isPlain(blob.state.hive)) return { ...blob, version: 17 };
+    return { ...blob, version: 17, state: { ...blob.state, hive: { ...blob.state.hive, shells: {} } } };
+  },
+  // v18: the hive records its zodiacal shells (#45). No v17 hive laid any: a
+  // Citrinitas hive keeps its cells as ordinary qliphoth until its next swarm
+  // lays them. A v17 hive may be targeting the Supernals sanctum with a
+  // planetary shell still standing, which the gate now forbids (#47): the
+  // target is dropped, and what the sanctum has absorbed is kept.
+  17: (blob) => {
+    if (!isPlain(blob.state) || !isPlain(blob.state.hive)) return { ...blob, version: 18 };
+    const hive = blob.state.hive;
+    return { ...blob, version: 18, state: { ...blob.state, hive: { ...hive, signShells: {}, ...(targetsGatedSupernals(hive) ? { target: null } : {}) } } };
+  },
 };
+
+/**
+ * Whether a saved hive targets its Supernals sanctum while a planetary shell
+ * it laid still stands: allowed before the gate (#47), refused since.
+ */
+function targetsGatedSupernals(hive: Plain): boolean {
+  const { target, sanctums, shells, cells } = hive;
+  if (!isPlain(target) || !isPlain(sanctums) || !isPlain(shells) || !isPlain(cells)) return false;
+  if (`${target.q},${target.r}` !== sanctums.Supernals) return false;
+  return Object.values(shells).some((key) => {
+    const cell = typeof key === 'string' ? cells[key] : undefined;
+    return isPlain(cell) && cell.kind === 'sealed';
+  });
+}
 
 /**
  * The honey a v14 save's one hive made: every history entry's, the trusted

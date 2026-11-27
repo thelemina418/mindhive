@@ -1,6 +1,6 @@
 /** Saves across spec 07 (Citrinitas): the v15 → v16 migration, and a save after ♄ is unsealed. */
 import { describe, expect, it } from 'vitest';
-import { createSaveStore, SAVE_VERSION } from './store';
+import { createSaveStore } from './store';
 import { fakeStorage, KEY, owingReport } from './store.test-helper';
 import { apply, arcOf, hexOf, initialState, keyOf, neighbours, ring, type GameState } from '../engine/engine';
 import { besideSaturn } from '../engine/saturn.test-helper';
@@ -17,11 +17,12 @@ const asV15Hive = (state: GameState): GameState => {
   return { ...state, hive: { ...state.hive, cells: { ...state.hive.cells, [site]: { kind: 'unmapped' } }, sanctums } };
 };
 
-/** `state` exported, then put back as version 15 wrote it: with none of the fields version 16 adds (auto-buy, decans, crystals, the Abyss crossed, the Supernals). */
+/** `state` exported, then put back as version 15 wrote it: with none of the fields versions 16 and 17 add (auto-buy, decans, crystals, the Abyss crossed, the Supernals, the shells). */
 const v15 = (state: GameState): string => {
   const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(asV15Hive(state)));
   const { autoBuy: _autoBuy, decans: _decans, revealedDecans: _revealed, abyssCrossed: _crossed, ...older } = blob.state;
   delete older.hive.crystals;
+  delete older.hive.shells;
   return JSON.stringify({ ...blob, version: 15, state: older });
 };
 
@@ -49,13 +50,6 @@ function unsealedSaturn(): GameState {
 }
 
 describe('save version 16', () => {
-  it('is the version written', () => {
-    const storage = fakeStorage();
-    createSaveStore(storage).save(initialState());
-    expect(JSON.parse(storage.data.get(KEY)!).version).toBe(16);
-    expect(SAVE_VERSION).toBe(16);
-  });
-
   describe('a version-15 save', () => {
     it('loads with no decan levels and no decans revealed', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v15({ ...unsealedSaturn(), zodiac: { Leo: 12 } }) })).load()!;

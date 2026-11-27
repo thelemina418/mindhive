@@ -11,11 +11,15 @@
   - It must be visible from the start of Citrinitas, as a dark ring with three dim Supernal points.
   - Crossing it opens a large burst of new content at once.
   - The Supernals' three points light one by one, Binah, Chokmah, then Kether, as the Spirit the sanctum has absorbed climbs toward its resistance. Each is a milestone with its own Goal line, and only Kether crosses. Nothing is granted before the crossing (#33).
-- **Averse shells** (#33): six named greater qliphoth on ring 4's corners, the averse of each planet but ♄: Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃. ♄'s averse, Satariel, is its sanctum.
-  - Their resistance rises in that order (the order of the spheres outward), so automated targeting takes them one after another and the Goal line names the next.
-  - In every other rule they are ordinary qliphoth: ring 4's element lock, drain, royal jelly. Their fall grants nothing.
-  - On the map each shows its planet's glyph inverted and dim; the Inspector names it and its planet; the Grimoire gains *Averse shells* when the first falls.
-- **Milestones inside the hive** (#33): a Citrinitas hive runs 12–17h, so most of its milestones recur in every hive. A ring falling and an averse shell falling count, each with the Goal line moving on.
+- **Averse shells** (#33): eighteen named greater qliphoth in every Citrinitas hive, the averse of the planets and the signs.
+  - Six **planetary shells** on ring 4's corners, the averse of each planet but ♄: Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃. ♄'s averse, Satariel, is its sanctum. Their resistance rises in that order from ring 4's own.
+  - Twelve **zodiacal shells**, the averse of each sign (the glossary lists them), at their ring's ordinary resistance: six on ring 3's corners and six on the middle cell of each side of ring 4. Sign to cell is drawn from the seed, after every earlier draw. One whose cell is a sanctum's moves to the next free cell along its ring.
+  - A shell falls when the hive reaches it, in any order, and each fall is a milestone. It leaves its planet or sign **rectified** until the swarm: a rectified sign's levels count for a multiple in both of its effects, at the same cost, and qi on a route through a rectified planet's glyphs is multiplied, once however many of them it passes (the planet's own multiplier, raised). Nothing lasting is granted (ADR 0002).
+  - In every other rule they are ordinary qliphoth: their cell's element lock, drain, royal jelly.
+  - On the map each shows its planet's or sign's glyph inverted and dim; the Inspector names it; the Grimoire gains *Averse shells* when the first falls.
+  - **The six planetary shells gate the Abyss**: the Supernals sanctum accepts Spirit only once they have fallen in that hive, so the hold is the crossing hive's last stretch.
+- **Milestones inside the hive** (#33): a Citrinitas hive runs 12–17h, so most of its milestones recur in every hive. A ring falling counts, with the Goal line moving on, and so does each averse shell falling, with its planet or sign rectified.
+- **Goal line** (#33): it names rings 1–4 in turn and no single shell. In the hive that may cross, `Conquer the six planetary shells`, counting those that stand, takes ring 4's place, then `Reach the Abyss` and the three points.
 
 ## Improvise within
 
@@ -28,7 +32,7 @@ Guardrails as in 06. ♄'s lasting multipliers and the decans fall under its rul
 
 ## Pace targets
 
-- The Abyss is crossed at about 130–140h cumulative.
-- No flat stretch over 3h inside a Citrinitas hive, the pacing law's threshold (00, **The pacing law**). Was 2h; #33 set it to the law's, since nothing makes Citrinitas stricter.
-  - The fix is milestones inside hives of today's length, never shorter hives or flatter resistance (ADR 0005).
-- These hold together on seeds 1, 4, 5, 7 and 42 for the plain player: ♄ unsealed at about 60h, the Abyss crossed at 130–140h, no flat stretch over 3h.
+- The Abyss is crossed at about 125–145h cumulative. Was 130–140h; #48 restated it, since the six planetary shells gate the Abyss: it opens when the crossing hive's last planetary shell falls, and the hour that hive is founded differs by seed over more than 10h.
+- No flat stretch over 3h inside a Citrinitas hive, judged from the founding of the first hive founded in Citrinitas to the crossing; the hive ♄ is unsealed in is Albedo's. 3h is the pacing law's threshold (00, **The pacing law**). Was 2h; #33 set it to the law's, since nothing makes Citrinitas stricter.
+  - The fix is milestones inside hives of today's length, never shorter hives or flatter resistance (ADR 0005). Citrinitas hives stay 12.5–17.5h. Rectification does not shorten them (#48): a hive conquers as fast as its glyphs reach cells, so rings 3 and 4 are unchanged.
+- These hold together on seeds 1, 4, 5, 7 and 42 for the plain player: ♄ unsealed at about 60h, the Abyss crossed at 125–145h, no flat stretch over 3h. The searching player crosses no more than one hive before the plain player.

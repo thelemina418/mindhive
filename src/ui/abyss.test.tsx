@@ -7,7 +7,7 @@ import { entryFor, Grimoire } from './Grimoire';
 import { generateHive, hexOf, hiveRates, TUNING, keyOf, ring, type Concept, type GameState, type Hex } from '../engine/engine';
 import { fmt } from '../engine/num';
 import { SATURN_JELLY, saturnHive } from '../engine/saturn.test-helper';
-import { besideSupernals, citrinitasState } from '../engine/abyss.test-helper';
+import { besideSupernals, citrinitasState, holdingSupernals } from '../engine/abyss.test-helper';
 
 const html = (s: GameState, inspected: Hex | null = null) =>
   render(<App state={signal(s)} dispatch={() => {}} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(inspected)} begin={signal(null)} />);
@@ -44,6 +44,15 @@ describe('the Abyss on the map', () => {
     expect(inner!.match(/class="supernal"/g)).toHaveLength(3);
   });
 
+  it('brightens the Supernals’ points in turn, Binah, Chokmah, then Kether, as the sanctum absorbs Spirit (#36)', () => {
+    const { cell, state } = besideSupernals();
+    const litAt = (s: GameState) => [...drawn(html(s), cell)[2]!.matchAll(/class="supernal lit" data-point="([A-Za-z]+)"/g)].map((m) => m[1]);
+    expect(litAt(state)).toEqual([]);
+    expect(litAt(holdingSupernals(state, 0.4))).toEqual(['Binah']);
+    expect(litAt(holdingSupernals(state, 0.6))).toEqual(['Binah', 'Chokmah']);
+    expect(drawn(html(holdingSupernals(state, 0.6)), cell)[2]!.match(/class="supernal"/g)).toHaveLength(1);
+  });
+
   it('draws the Abyss in the Albedo hive ♄ fell in, from that moment', () => {
     const s = saturnHive();
     const fell = { ...s, unsealed: [...s.unsealed, 'Saturn' as const], hive: { ...s.hive, cells: { ...s.hive.cells, [s.hive.sanctums.Saturn!]: { kind: 'open' as const } } } };
@@ -58,7 +67,19 @@ describe('the Supernals sanctum in the Inspector', () => {
     const { cell, state } = besideSupernals();
     const at = state.hive.cells[keyOf(cell)]!;
     const resistance = at.kind === 'sealed' ? fmt(at.resistance) : '';
-    expect(inspect(cell, state, hiveRates(state))).toEqual([`Supernals · ${resistance} · Spirit only`, 'Conquering it crosses the Abyss', 'Absorbed 0%']);
+    expect(inspect(cell, state, hiveRates(state))).toEqual([`Supernals · ${resistance} · Spirit only`, 'Conquering it crosses the Abyss', 'Absorbed 0% · Binah lights at 30%']);
+  });
+
+  it('names the points lit and the share the next lights at (#36)', () => {
+    const { cell, state } = besideSupernals();
+    const absorbedLine = (share: number) => {
+      const s = holdingSupernals(state, share);
+      return inspect(cell, s, hiveRates(s))[2];
+    };
+    // A threshold reads rounded up, so once the floored share absorbed reaches it the point is lit.
+    expect(absorbedLine(0.05)).toBe('Absorbed 5% · Binah lights at 30%');
+    expect(absorbedLine(0.4)).toBe('Absorbed 40% · Binah lit · Chokmah lights at 60%');
+    expect(absorbedLine(0.7)).toBe('Absorbed 70% · Binah, Chokmah lit · Kether crosses at 100%');
   });
 
   it('offers Target once it borders the hive, and not before', () => {

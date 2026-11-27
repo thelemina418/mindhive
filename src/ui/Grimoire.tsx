@@ -219,7 +219,11 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Abyss: {
     title: 'Abyss',
-    body: 'Beyond ring 4 lies the Abyss, a dark ring between the hive and the Supernals, the three highest sephiroth. One cell of it is their sanctum, marked by three dim points. It accepts only Spirit: no other qi is diverted into it, whatever paths stand. Its resistance is far beyond any ring. It can be targeted once it borders the hive. Conquering it crosses the Abyss, for good.',
+    body: 'Beyond ring 4 lies the Abyss, a dark ring between the hive and the Supernals, the three highest sephiroth. One cell of it is their sanctum, marked by three dim points. It accepts only Spirit: no other qi is diverted into it, whatever paths stand. Its resistance is far beyond any ring. It can be targeted once it borders the hive and the six planetary shells have fallen. Conquering it crosses the Abyss, for good.',
+  },
+  'Averse shells': {
+    title: 'Averse shells',
+    body: "Eighteen qliphoth in every hive past ♄ are the averse of a planet or a sign, the glyph upside down. Six planetary shells hold ring 4's corners: Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃. ♄'s averse, Satariel, held its sanctum. Twelve zodiacal shells, one for each sign, stand on rings 3 and 4. They fall in whatever order the hive reaches them. A fallen shell rectifies its planet or sign until the swarm.",
   },
 };
 

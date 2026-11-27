@@ -5,16 +5,29 @@ import type { PaceReport } from './run';
 /** Credited hours as the report prints them: one decimal, then h (`4.2h`). */
 export const hoursText = (hours: number): string => `${hours.toFixed(1)}h`;
 
-/** The runner's printout: the milestone timeline (with the hive, for a milestone recorded with it), then flagged stretches, then the other checks' `flags` (`checks.ts`). */
+/**
+ * The runner's printout: the milestone timeline (with the hive, for a
+ * milestone recorded with it), then the recurring milestones, one line per
+ * hive (#34), then flagged stretches, then the other checks' `flags` (`checks.ts`).
+ */
 export function formatReport(r: PaceReport, flags: readonly string[] = []): string[] {
   const lines = [`Pace · ${r.cycles} cycles · ${hoursText(r.endHours)} credited · honey ${fmt(r.state.honey)}`, ''];
   lines.push('Milestones (milestone · credited hours · target)');
-  for (const m of r.reached) {
+  const recurring = r.reached.filter((m) => m.recurs);
+  for (const m of r.reached.filter((m) => !m.recurs)) {
     const hive = m.hive === undefined ? '' : ` · hive ${m.hive}`;
     lines.push(`  ${m.label} · ${hoursText(m.hours)}${hive} · target ${m.target}`);
   }
   for (const m of r.unreached) lines.push(`  ${m.label} · not reached · target ${m.target}`);
   if (r.reached.length + r.unreached.length === 0) lines.push('  (none registered)');
+  if (recurring.length > 0) {
+    lines.push('Recurring milestones, per hive (milestone credited hours)');
+    const hives = [...new Set(recurring.map((m) => m.hive))];
+    for (const hive of hives) {
+      const inHive = recurring.filter((m) => m.hive === hive).map((m) => `${m.label} ${hoursText(m.hours)}`);
+      lines.push(`  hive ${hive} · ${inHive.join(' · ')}`);
+    }
+  }
   lines.push('');
   if (r.gaps.length + flags.length === 0) {
     lines.push(`No stretch over ${MAX_GAP_HOURS}h without a new milestone in any hive, and no other check flagged.`);

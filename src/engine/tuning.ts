@@ -134,10 +134,27 @@ export const TUNING = {
    * The royal jelly every swarm so far must have paid, in all, before a new
    * hive maps the Supernals sanctum (spec 07; its mark is drawn from the start
    * of Citrinitas, but it cannot be reached before). Derived with the
-   * Supernals multiple: it puts the Abyss crossed at about 130–140h for the
-   * plain player (docs/build-log.md, #31).
+   * Supernals multiple (docs/build-log.md, #31; confirmed with the shells and
+   * points by #37: 1 250–1 350 give the same hours). Since the six planetary
+   * shells gate the Abyss (#47) it picks the crossing hive, and the Abyss is
+   * crossed at about 125–145h for the plain player (#48). #48 raised it from
+   * 1 300: the plain player pays every total from 1 300 to 1 400 at the same
+   * swarm on all five seeds, so its hours are unchanged, while rectification's
+   * honey had the searching player pay 1 300 a hive sooner on seed 4 and
+   * cross two hives before the plain player.
    */
-  abyssJelly: 1300,
+  abyssJelly: 1350,
+  /**
+   * The share of the Supernals sanctum's resistance absorbed at which each of
+   * its points lights (spec 07, #36): Binah, then Chokmah. Kether's is the
+   * whole resistance, the crossing itself, so it has no number here.
+   * Derived (#48, docs/build-log.md): three tenths and six tenths. With the
+   * Abyss gated by the six planetary shells (#47), every planet is rectified
+   * before Spirit reaches the sanctum, so it flows evenly through the hold
+   * and near-even thresholds split it best (#37's tenth and three tenths
+   * fitted a hold in which Spirit grew). Lighting grants nothing (ADR 0002).
+   */
+  supernalPoints: { Binah: 0.3, Chokmah: 0.6 },
   /**
    * Each arc's resistance table (ADR 0005): an ordinary qliphah's resistance
    * in each ring (rings[0] is ring 1), and each sanctum's as a multiple of
@@ -153,9 +170,19 @@ export const TUNING = {
     Nigredo: { rings: [1_000, 18_000], sanctums: { Mercury: 4 / 3, Venus: 1 } },
     Albedo: { rings: [1_000, 18_000, 40_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Saturn: 80 } },
     // Derived (#31, docs/build-log.md): Albedo's rings 1–3 and multiples, ring 4 at 100 000 and the shared swarmFactor,
-    // confirmed by the scan; the Supernals at ×45 000 of ring 4, mapped once `abyssJelly` is paid, set so the hive
-    // that may cross does so at about 130–140h. ♄'s ×80 (Albedo's table) confirmed: ♄ unsealed at 57.5–62.5h.
-    Citrinitas: { rings: [1_000, 18_000, 40_000, 100_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Supernals: 45_000 } },
+    // confirmed by the scan; the Supernals, mapped once `abyssJelly` is paid, set so the hive that may cross does so
+    // at about 130–140h. ♄'s ×80 (Albedo's table) confirmed: ♄ unsealed at 57.5–62.5h.
+    // #37 re-derived it with the averse shells (#35) and the Supernals' points (#36): the shells' multiples of ring 4
+    // rise in the order of the spheres from ring 4's own (no corner easier than before the shells), and the Supernals
+    // rise from #31's ×45 000 to ×60 000 of ring 4, so the hive that may cross holds the Abyss long enough.
+    // #48 kept every multiple with the gate (#47) and rectification (#46) in: the Abyss opens at 125.8–140.8h, when
+    // the crossing hive's last planetary shell falls, and is crossed 0–5 cycles later, at 126.7–141.7h (about
+    // 125–145h, spec 07).
+    Citrinitas: {
+      rings: [1_000, 18_000, 40_000, 100_000],
+      sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Supernals: 60_000 },
+      shells: { Moon: 1, Mercury: 1.02, Venus: 1.05, Sun: 1.1, Mars: 1.3, Jupiter: 1.6 },
+    },
   } as Readonly<Record<BuiltArc, ResistanceTable>>,
   /**
    * The elements a qliphah may be locked to in each arc: those the arc can
@@ -186,6 +213,15 @@ export const TUNING = {
    * swarm's 28–30 jelly buys four levels of each, and the first swarm is
    * worthwhile on seeds 1, 4, 5, 7 and 42 (docs/build-log.md, #64 and #75).
    */
+  /**
+   * Rectification (spec 07, #46): once its averse shell has fallen in a hive,
+   * a sign's levels count × `sign` in both of its effects, and a planet's
+   * multiplier on each route through its glyphs is × `planet`, until the
+   * swarm. Derived (#48, docs/build-log.md): ×1.5 each. Neither moves when a
+   * cell falls, since a hive conquers as fast as its glyphs reach cells; they
+   * set how long the gated hold at the Abyss lasts.
+   */
+  rectified: { sign: 1.5, planet: 1.5 },
   /** The sign level that reveals a sign's three decans, in an arc that reveals them (spec 07, #24). */
   decanRevealLevel: 10,
   /**

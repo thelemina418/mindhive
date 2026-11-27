@@ -11,7 +11,12 @@ import {
   PATHS,
   keyOf,
   PLANET_SYMBOL,
+  shellAt,
+  signInfo,
+  signShellAt,
+  SUPERNAL_POINTS,
   type ActivePath,
+  type SupernalPoint,
   type CellState,
   type Content,
   type Hex,
@@ -63,20 +68,30 @@ function drawnAs(hive: Hive, cell: Hex): Drawn {
   return inTheAbyss(hive, cell) ? 'abyss' : kind;
 }
 
-/** The Supernals sanctum's mark: three dim points, the Supernal triad, in place of a planet's glyph. */
-function Supernals({ x, y }: { x: number; y: number }) {
+/** Where each Supernal point stands, in degrees, as on the Tree: Kether above, Chokmah to the right, Binah to the left. */
+const POINT_ANGLE: Readonly<Record<SupernalPoint, number>> = { Binah: 150, Chokmah: 30, Kether: -90 };
+
+/**
+ * The Supernals sanctum's mark: three dim points, the Supernal triad, in place
+ * of a planet's glyph. Each brightens once lit (#36).
+ */
+function Supernals({ x, y, lit }: { x: number; y: number; lit: readonly SupernalPoint[] }) {
   const r = SIZE * 0.28;
   return (
     <>
-      {[-90, 30, 150].map((deg) => (
-        <circle
-          key={deg}
-          class="supernal"
-          cx={(x + r * Math.cos((deg * Math.PI) / 180)).toFixed(2)}
-          cy={(y + r * Math.sin((deg * Math.PI) / 180)).toFixed(2)}
-          r={(SIZE * 0.09).toFixed(2)}
-        />
-      ))}
+      {SUPERNAL_POINTS.map((point) => {
+        const deg = POINT_ANGLE[point];
+        return (
+          <circle
+            key={point}
+            class={lit.includes(point) ? 'supernal lit' : 'supernal'}
+            data-point={point}
+            cx={(x + r * Math.cos((deg * Math.PI) / 180)).toFixed(2)}
+            cy={(y + r * Math.sin((deg * Math.PI) / 180)).toFixed(2)}
+            r={(SIZE * 0.09).toFixed(2)}
+          />
+        );
+      })}
     </>
   );
 }
@@ -132,6 +147,8 @@ interface CellProps {
   hive: Hive;
   /** The share of the target's resistance absorbed, 0 to 1. */
   targetShare: number;
+  /** The Supernals' points lit. */
+  supernalsLit: readonly SupernalPoint[];
   cell: Hex;
   picked: boolean;
   inspected: boolean;
@@ -141,7 +158,7 @@ interface CellProps {
   onDrop: () => void;
 }
 
-function Cell({ hive, targetShare, cell, picked, inspected, available, onClick, onDragStart, onDrop }: CellProps) {
+function Cell({ hive, targetShare, supernalsLit, cell, picked, inspected, available, onClick, onDragStart, onDrop }: CellProps) {
   const k = keyOf(cell);
   const state = hive.cells[k]!;
   const drawn = drawnAs(hive, cell);
@@ -171,12 +188,13 @@ function Cell({ hive, targetShare, cell, picked, inspected, available, onClick, 
       {drawn === 'open' && hive.crystals.includes(k) && <polygon class="crystal" points={corners(x, y, SIZE * 0.62)} />}
       {drawn === 'sealed' && <polygon class="shell" points={inverted(x, y, SIZE)} />}
       {/* Visible from the start of Citrinitas, on the Abyss before the swarms have paid enough to map it (#31). */}
-      {((drawn === 'sealed' && state.kind === 'sealed' && state.sanctum === 'Supernals') || (drawn === 'abyss' && hive.sanctums.Supernals === k)) && <Supernals x={x} y={y} />}
+      {((drawn === 'sealed' && state.kind === 'sealed' && state.sanctum === 'Supernals') || (drawn === 'abyss' && hive.sanctums.Supernals === k)) && <Supernals x={x} y={y} lit={supernalsLit} />}
       {drawn === 'sealed' && state.kind === 'sealed' && state.sanctum && state.sanctum !== 'Supernals' && (
         <text class="sanctum" x={x} y={y} text-anchor="middle" dominant-baseline="central">
           {PLANET_SYMBOL[state.sanctum]}
         </text>
       )}
+      {drawn === 'sealed' && state.kind === 'sealed' && <Averse hive={hive} k={k} x={x} y={y} locked={state.lock !== null} />}
       {/* The Supernals' Spirit lock is their mark: Spirit's hue stays on Spirit qi alone. */}
       {drawn === 'sealed' && state.kind === 'sealed' && state.lock && state.lock !== 'Spirit' && (
         <text class={`lock ${state.lock.toLowerCase()}`} x={x} y={y + SIZE * 0.1} text-anchor="middle" dominant-baseline="central">
@@ -187,6 +205,24 @@ function Cell({ hive, targetShare, cell, picked, inspected, available, onClick, 
       {closes && <ClosedSides cell={cell} side={closes} />}
       {targeted && <Bar x={x} y={y} share={targetShare} />}
     </g>
+  );
+}
+
+/**
+ * An averse shell's mark (#35, #45): its planet's or sign's glyph turned
+ * upside down and dim, where a sanctum's stands upright. Gold only. On a
+ * locked shell it is smaller and raised clear of the lock's element symbol,
+ * which keeps the centre.
+ */
+function Averse({ hive, k, x, y, locked }: { hive: Hive; k: string; x: number; y: number; locked: boolean }) {
+  const planet = shellAt(hive, k);
+  const sign = signShellAt(hive, k);
+  if (!planet && !sign) return null;
+  const gy = locked ? y - SIZE * 0.35 : y;
+  return (
+    <text class={`averse${locked ? ' locked' : ''}`} x={x} y={gy} transform={`rotate(180 ${x} ${gy.toFixed(2)})`} text-anchor="middle" dominant-baseline="central">
+      {planet ? PLANET_SYMBOL[planet] : signInfo(sign!).symbol}
+    </text>
   );
 }
 
@@ -294,6 +330,8 @@ export interface HiveMapProps {
   hive: Hive;
   /** The share of the target's resistance absorbed, 0 to 1; 0 with no target. */
   targetShare?: number;
+  /** The Supernals' points lit (#36), brightened on their mark; none by default. */
+  supernalsLit?: readonly SupernalPoint[];
   /** The cell whose glyph is picked up, shown inset, or null. */
   picked: Hex | null;
   /** The cell shown in the Inspector, marked on the map, or null. */
@@ -313,7 +351,7 @@ export interface HiveMapProps {
   onPath: (path: PathName) => void;
 }
 
-export function HiveMap({ hive, targetShare = 0, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, onPath }: HiveMapProps) {
+export function HiveMap({ hive, targetShare = 0, supernalsLit = [], picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, onPath }: HiveMapProps) {
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
   return (
@@ -323,6 +361,7 @@ export function HiveMap({ hive, targetShare = 0, picked, inspected, available, o
           key={keyOf(c)}
           hive={hive}
           targetShare={targetShare}
+          supernalsLit={supernalsLit}
           cell={c}
           picked={keyOf(c) === pickedKey}
           inspected={keyOf(c) === inspectedKey}

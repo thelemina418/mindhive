@@ -46,7 +46,7 @@ export function stretches(reached: readonly Point[], endHours: number, swarms: r
 /**
  * Every stretch (`stretches`) of more than `MAX_GAP_HOURS` credited hours
  * with no new milestone, but those from `citrinitas` on, the hour ♄ was
- * unsealed, which the tighter Citrinitas check judges (`checks.ts`, #30).
+ * unsealed, which the Citrinitas check judges per hive to the Abyss crossed (`checks.ts`, #30).
  */
 export function findGaps(reached: readonly Point[], endHours: number, swarms: readonly number[] = [], citrinitas = Infinity): Gap[] {
   return stretches(reached, endHours, swarms).filter((g) => g.from.hours < citrinitas && g.to.hours - g.from.hours > MAX_GAP_HOURS);

@@ -359,14 +359,15 @@ describe('the Abyss milestones', () => {
   const reached = MILESTONES.find((m) => m.id === 'abyss-reached')!;
   const crossed = MILESTONES.find((m) => m.id === 'abyss-crossed')!;
 
-  it('register Abyss reached and Abyss crossed, the crossing beside the spec’s 130–140h, after ♄ unsealed', () => {
+  it('register Abyss reached and Abyss crossed, the crossing beside the spec’s 125–145h, after ♄ unsealed', () => {
     expect([reached, crossed].map((m) => ({ id: m.id, label: m.label, target: m.target }))).toEqual([
       { id: 'abyss-reached', label: 'Abyss reached', target: 'recorded, not tuned' },
-      { id: 'abyss-crossed', label: 'Abyss crossed', target: '130–140h' },
+      { id: 'abyss-crossed', label: 'Abyss crossed', target: '125–145h' },
     ]);
     const ids = MILESTONES.map((m) => m.id);
     expect(ids.indexOf('abyss-reached')).toBeGreaterThan(ids.indexOf('unseal-saturn'));
-    expect(ids.indexOf('abyss-crossed')).toBe(ids.indexOf('abyss-reached') + 1);
+    // The Supernals' first two points (#36) fall between reaching and crossing.
+    expect(ids.slice(ids.indexOf('abyss-reached'), ids.indexOf('abyss-crossed') + 1)).toEqual(['abyss-reached', 'binah-lit', 'chokmah-lit', 'abyss-crossed']);
   });
 
   it('reach the Abyss once the Supernals sanctum borders the hive, and cross it once it is conquered', () => {

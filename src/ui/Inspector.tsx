@@ -1,10 +1,13 @@
 import { fmt, fmtRate, gt, lt, lte, toNumber, type Num } from '../engine/num';
-import { ELEMENT_SYMBOL, percent } from './format';
+import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
 import { signReadout } from './ZodiacRow';
 import { queenEffectLine, queenReadout } from './QueenRow';
 import { decanReadout } from './DecanRow';
 import {
   absorbedShare,
+  nextPoint,
+  pointsLit,
+  supernalThreshold,
   reachesTarget,
   canTarget,
   elementBonus,
@@ -26,14 +29,27 @@ import {
   keyOf,
   PLANET_SYMBOL,
   ring,
+  abyssGated,
+  planetaryStanding,
+  planetRectification,
+  planetRectified,
+  rectifiedLevels,
+  signRectified,
+  SATURN_AVERSE,
+  shellAt,
+  shellName,
+  signShellAt,
+  signShellName,
   TUNING,
   type Action,
   type CellKey,
   type Decan,
   type GameState,
   type Hex,
+  type Hive,
   type HiveRates,
   type PathName,
+  type Planet,
   type SigilKind,
   type QueenItem,
   type Sign,
@@ -142,17 +158,33 @@ export function Inspector({ state, rates, inspected, dispatch, now }: InspectorP
           ? inspectPath(inspected, rates)
           : inspect(inspected, state, rates);
   const cellState = cell && state.hive.cells[keyOf(cell)];
-  const sanctum = cellState?.kind === 'sealed' && cellState.sanctum !== null && isMapped(state.hive, cell!);
+  // A sanctum's name line is dim, and an averse shell's: their glyphs are dim on the map.
+  const dimName = cellState?.kind === 'sealed' && (cellState.sanctum !== null || shellAt(state.hive, keyOf(cell!)) !== null || signShellAt(state.hive, keyOf(cell!)) !== null) && isMapped(state.hive, cell!);
   return (
     <aside class="inspector" aria-label="Inspector">
       {lines.map((line, i) => (
-        <p key={i} class={i === 0 && sanctum ? 'dim' : undefined}>
+        <p key={i} class={i === 0 && dimName ? 'dim' : undefined}>
           {line}
         </p>
       ))}
       {cell && <TargetControl state={state} cell={cell} dispatch={dispatch} now={now} />}
     </aside>
   );
+}
+
+/**
+ * The Supernals sanctum's share absorbed, the points lit and the share the
+ * next lights at (#36). The threshold reads rounded up, so once the share
+ * absorbed (floored) reaches it the point is lit. Kether's is the crossing.
+ */
+function supernalsLine(state: GameState, cell: Hex): string {
+  const lit = pointsLit(state);
+  const next = nextPoint(state);
+  return [
+    `Absorbed ${percent(absorbedShare(state, cell))}`,
+    ...(lit.length > 0 ? [`${lit.join(', ')} lit`] : []),
+    ...(next ? [`${next} ${next === 'Kether' ? 'crosses' : 'lights'} at ${Math.ceil(supernalThreshold(next) * 100 - FLOAT_SLACK)}%`] : []),
+  ].join(' · ');
 }
 
 /** The target's cost: the qi/s diverted into it and the honey/s forgone. None on any other qliphah. */
@@ -213,14 +245,16 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
         return [
           `Supernals · ${fmt(at.resistance)} · Spirit only`,
           'Conquering it crosses the Abyss',
-          `Absorbed ${percent(absorbedShare(state, cell))}`,
+          // Gated (#47): it takes no Spirit while a planetary shell stands.
+          ...(abyssGated(state.hive) ? [`Closed while ${planetaryStanding(state.hive)} of the six planetary shells ${planetaryStanding(state.hive) === 1 ? 'stands' : 'stand'}`] : []),
+          supernalsLine(state, cell),
           ...diverting(k, rates),
         ];
       }
       return [
         ...(at.sanctum
-          ? [`${PLANET_SYMBOL[at.sanctum]} Sanctum · ${at.sanctum}`, `Conquering it unseals ${at.sanctum}`]
-          : [`Qliphah · ring ${ring(cell)}`, 'Conquering it adds the cell to the hive']),
+          ? [sanctumName(at.sanctum), `Conquering it unseals ${at.sanctum}`]
+          : [qliphahName(hive, cell), conqueringLine(hive, cell)]),
         // Absorbed qi is kept per qliphah, so a former target shows its share too.
         `Resistance ${fmt(at.resistance)} · ${percent(absorbedShare(state, cell))}`,
         ...(at.lock ? [`Accepts ${ELEMENT_SYMBOL[at.lock]} only`] : []),
@@ -250,6 +284,26 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
   return withCrystal(lines, crystal);
 }
 
+/** A planet's sanctum by name: ♄'s adds its averse, Satariel (#35). */
+const sanctumName = (planet: Planet): string =>
+  `${PLANET_SYMBOL[planet]} Sanctum · ${planet}${planet === 'Saturn' ? ` · ${SATURN_AVERSE}` : ''}`;
+
+/** An ordinary qliphah's name line: an averse shell's name and its planet (#35) or sign (#45), or its ring. */
+function qliphahName(hive: Hive, cell: Hex): string {
+  const shell = shellAt(hive, keyOf(cell));
+  if (shell) return `${shellName(shell)} · averse of ${PLANET_SYMBOL[shell]}`;
+  const sign = signShellAt(hive, keyOf(cell));
+  return sign ? `${signShellName(sign)} · averse of ${signInfo(sign).symbol}` : `Qliphah · ring ${ring(cell)}`;
+}
+
+/** What conquering an ordinary qliphah does: an averse shell's fall rectifies its planet or sign until the swarm (#46). */
+function conqueringLine(hive: Hive, cell: Hex): string {
+  const planet = shellAt(hive, keyOf(cell));
+  const sign = signShellAt(hive, keyOf(cell));
+  const averse = planet ? PLANET_SYMBOL[planet] : sign ? signInfo(sign).symbol : null;
+  return averse ? `Conquering it rectifies ${averse} until the swarm` : 'Conquering it adds the cell to the hive';
+}
+
 /**
  * A glyph's one conquest line, while its drain or diversion is non-zero:
  * `Drain 20% · Diverting 0.25 qi/s` beside the target (`Diverting 0` when the
@@ -268,7 +322,7 @@ function conquestLine(cell: Hex, state: GameState, rates: HiveRates): string | n
 }
 
 /** A multiplier to hundredths, floored so it is never shown above what it gives: ×1.95, ×1. */
-const multiplierReadout = (x: number): string => `×${Math.floor(x * 100 + 1e-9) / 100}`;
+const multiplierReadout = (x: number): string => `×${Math.floor(x * 100 + FLOAT_SLACK) / 100}`;
 
 /**
  * The Inspector's readout for `path`: its letter, name, planets and trump;
@@ -297,10 +351,15 @@ export function inspectSign(sign: Sign, state: GameState): string[] {
   const ruler = PLANET_SYMBOL[details.ruler];
   // Open first: the copy test reads `!` in code beside JSX-like text as copy.
   if (signOpen(state, sign)) {
-    const bonus = Math.round((elementBonus(state.zodiac, details.element) - 1) * 100);
+    // As the levels count in this hive: a rectified sign's for more (#46).
+    const counted = rectifiedLevels(state.hive, state.zodiac);
+    const bonus = Math.round((elementBonus(counted, details.element) - 1) * 100);
+    const multiplier = rulerMultiplier(counted, details.ruler) * planetRectification(state.hive, details.ruler);
     return [
       signReadout(state, details),
-      `ruled by ${ruler} · +${percent(TUNING.zodiac.rulerBonus)} a level · ${ruler} ${multiplierReadout(rulerMultiplier(state.zodiac, details.ruler))} once per route`,
+      ...(signRectified(state.hive, sign) ? [`Rectified until the swarm · its levels count ${multiplierReadout(TUNING.rectified.sign)}`] : []),
+      `ruled by ${ruler} · +${percent(TUNING.zodiac.rulerBonus)} a level · ${ruler} ${multiplierReadout(multiplier)} once per route`,
+      ...(planetRectified(state.hive, details.ruler) ? [`${ruler} rectified until the swarm · ${multiplierReadout(TUNING.rectified.planet)}`] : []),
       `${ELEMENT_SYMBOL[details.element]} ${details.element} honey +${bonus}%`,
     ];
   }

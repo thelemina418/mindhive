@@ -4,6 +4,8 @@
  */
 import type { Element } from './catalogue';
 import type { Num } from './num';
+import type { ShellPlanet } from './shells';
+import type { Sign } from './state';
 
 /** A cell's axial coordinates. The Heart is (0, 0). */
 export interface Hex {
@@ -187,6 +189,18 @@ export interface Hive {
    * cell too, wherever the ♄ sanctum is mapped.
    */
   readonly sanctums: Readonly<Partial<Record<SanctumHolder, CellKey>>>;
+  /**
+   * The cell each averse shell was laid on (spec 07, #35): ring 4's six
+   * corners in a hive founded in Citrinitas, none in any other. Kept after
+   * a shell falls, so the hive knows which have fallen (`fallenShells`).
+   */
+  readonly shells: Readonly<Partial<Record<ShellPlanet, CellKey>>>;
+  /**
+   * The cell each zodiacal shell was laid on (spec 07, #45): twelve in a
+   * hive founded in Citrinitas, on rings 3 and 4, none in any other. Kept
+   * after a shell falls (`fallenSignShells`).
+   */
+  readonly signShells: Readonly<Partial<Record<Sign, CellKey>>>;
   /**
    * The crystals Kronos has left, in the order made: marks on cells, not
    * occupants. Kept when the glyph moves on; only a swarm (a new hive) clears them.

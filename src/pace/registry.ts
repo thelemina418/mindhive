@@ -1,7 +1,7 @@
 import type { Milestone, Player } from './run';
 import { CHECKS, type PaceCheck } from './checks';
 import type { PlayerId } from './args';
-import { cheapestOpenSigns, hiveRates, planetLevel, abyssReached, sanctumReached, spiritForms, type GameState, type Planet } from '../engine/engine';
+import { cheapestOpenSigns, hiveRates, planetLevel, abyssReached, PLANET_SYMBOL, fallenShells, fallenSignShells, pointLitMovedGoal, ringFallMovedGoal, sanctumReached, SHELLS, SIGN_SHELLS, signInfo, spiritForms, type GameState, type Planet } from '../engine/engine';
 import { add, gt, gte, type Num } from '../engine/num';
 import { PLAIN } from './plain';
 import { SEARCHING } from './searching';
@@ -112,13 +112,56 @@ const albedoMilestones: Milestone[] = [
  * recorded, not tuned, with its hive (#30).
  * Abyss reached is the Supernals sanctum bordering the hive (the Goal's
  * `Reach the Abyss`), recorded, not tuned; Abyss crossed ends the arc, its
- * target 130–140h, recorded with the hive it fell in (#22). #30 pins them.
+ * target 125–145h (#48), recorded with the hive it fell in (#22). #30 pins them.
+ * Binah lit and Chokmah lit are the Supernals' first two points lighting as
+ * the sanctum absorbs Spirit (the Goal's `Light Binah`, `Light Chokmah`),
+ * recorded, not tuned, with their hive (#36), once the Goal line has moved
+ * past them (`pointLitMovedGoal`, #33); #37 derives their thresholds.
+ * Kether lit is the crossing itself.
  */
 const citrinitasMilestones: Milestone[] = [
   { id: 'unseal-saturn', label: '♄ unsealed', target: '~60h', inHive: true, reached: (s) => s.unsealed.includes('Saturn') },
   { id: 'first-spirit', label: 'First Spirit', target: 'recorded, not tuned', inHive: true, reached: (s) => spiritForms(hiveRates(s)) },
   { id: 'abyss-reached', label: 'Abyss reached', target: 'recorded, not tuned', reached: abyssReached },
-  { id: 'abyss-crossed', label: 'Abyss crossed', target: '130–140h', inHive: true, reached: (s) => s.abyssCrossed },
+  { id: 'binah-lit', label: 'Binah lit', target: 'recorded, not tuned', inHive: true, reached: (s) => pointLitMovedGoal(s, 'Binah') },
+  { id: 'chokmah-lit', label: 'Chokmah lit', target: 'recorded, not tuned', inHive: true, reached: (s) => pointLitMovedGoal(s, 'Chokmah') },
+  { id: 'abyss-crossed', label: 'Abyss crossed', target: '125–145h', inHive: true, reached: (s) => s.abyssCrossed },
+];
+
+/** Ring `n` falling (#34), recorded in every hive where its fall moves the Goal line on (`ringFallMovedGoal`). */
+const ringMilestone = (n: number): Milestone => ({
+  id: `ring-${n}-falls`,
+  label: `Ring ${n} falls`,
+  target: 'each Citrinitas hive',
+  recurs: true,
+  reached: (s) => ringFallMovedGoal(s, n),
+});
+
+/**
+ * Chunk 07's recurring milestones (#34; spec 07, Milestones inside the
+ * hive): rings 1–3, the planetary shells (#35), ring 4, then the twelve
+ * zodiacal shells (#45). A ring is
+ * recorded in every hive where its fall moves the Goal line on; a shell in
+ * every hive it falls in, at the tending it falls, in whatever order the
+ * hive reaches them (#44).
+ */
+const recurringCitrinitasMilestones: Milestone[] = [
+  ...[1, 2, 3].map(ringMilestone),
+  ...SHELLS.map(({ planet, name }) => ({
+    id: `averse-${planet.toLowerCase()}-falls`,
+    label: `${name} ${PLANET_SYMBOL[planet]} falls`,
+    target: 'each Citrinitas hive',
+    recurs: true,
+    reached: (s: GameState) => fallenShells(s.hive).includes(planet),
+  })),
+  ringMilestone(4),
+  ...SIGN_SHELLS.map(({ sign, name }) => ({
+    id: `averse-${sign.toLowerCase()}-falls`,
+    label: `${name} ${signInfo(sign).symbol} falls`,
+    target: 'each Citrinitas hive',
+    recurs: true,
+    reached: (s: GameState) => fallenSignShells(s.hive).includes(sign),
+  })),
 ];
 
 export const MILESTONES: readonly Milestone[] = [
@@ -128,6 +171,7 @@ export const MILESTONES: readonly Milestone[] = [
   ...zodiacMilestones,
   ...albedoMilestones,
   ...citrinitasMilestones,
+  ...recurringCitrinitasMilestones,
 ];
 
 /** Each scripted player's tending moves (#55): plain is binding, searching the guard. */
@@ -136,7 +180,7 @@ export const PLAYERS: Readonly<Record<PlayerId, Player>> = { plain: PLAIN, searc
 /**
  * The report's checks for each player (#55, #63, #64): both are held to
  * allowance, buying, the swarm interval (Albedo hives), a worthwhile first
- * swarm and Citrinitas's 2h flat stretches (#30); only
+ * swarm and Citrinitas's flat stretches (#30; 3h since #34); only
  * the searching player, the guard, to ☿ not arriving early.
  */
 export const PLAYER_CHECKS: Readonly<Record<PlayerId, readonly PaceCheck[]>> = {

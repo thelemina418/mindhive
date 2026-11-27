@@ -4,6 +4,7 @@
  */
 import { add, D, mul, type Num } from './num';
 import type { Planet, SanctumHolder, Variety } from './hive';
+import type { ShellPlanet } from './shells';
 import { TUNING } from './tuning';
 
 export { TUNING };
@@ -23,6 +24,8 @@ export interface ResistanceTable {
   readonly rings: readonly number[];
   /** Each sanctum's multiple of its ring's resistance; the Supernals' of ring 4's (Citrinitas only). */
   readonly sanctums: Readonly<Partial<Record<SanctumHolder, number>>>;
+  /** Each averse shell's multiple of ring 4's resistance (Citrinitas only, #35), rising in the order of the spheres. */
+  readonly shells?: Readonly<Record<ShellPlanet, number>>;
 }
 
 /** The six Nigredo paths, the five Albedo ones and the Citrinitas ones, by the name of their Hebrew letter. */

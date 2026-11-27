@@ -6,6 +6,7 @@ import { keyOf, neighbours, ring, type Hex, type Hive } from './hive';
 import { CATALOGUE } from './catalogue';
 import { isMapped } from './arc';
 import type { GameState } from './state';
+import { abyssGated } from './shells';
 
 /** Whether `cell` borders the hive: an open cell or the Heart lies beside it. */
 export const bordersHive = (hive: Hive, cell: Hex): boolean =>
@@ -18,9 +19,13 @@ export const bordersHive = (hive: Hive, cell: Hex): boolean =>
  * Whether `cell` may be targeted: a mapped qliphah bordering the hive. That is
  * one within the arc's radius, or a sealed sanctum mapped beyond it (the ♄
  * sanctum in Albedo, spec 07). Ordinary cells beyond the radius are never mapped.
+ * The Supernals sanctum cannot be targeted while the Abyss is gated: until
+ * the hive's six planetary shells have fallen (`abyssGated`, #47).
  */
 export function isTargetable(hive: Hive, cell: Hex): boolean {
-  return hive.cells[keyOf(cell)]?.kind === 'sealed' && isMapped(hive, cell) && bordersHive(hive, cell);
+  const k = keyOf(cell);
+  if (k === hive.sanctums.Supernals && abyssGated(hive)) return false;
+  return hive.cells[k]?.kind === 'sealed' && isMapped(hive, cell) && bordersHive(hive, cell);
 }
 
 /**

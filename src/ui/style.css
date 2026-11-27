@@ -149,6 +149,18 @@ summary {
   opacity: 0.6;
 }
 
+/* An averse shell: its planet's glyph inverted (rotated in the markup) and dim, as a sanctum's is upright and dim. */
+.cell.qliphah .averse {
+  fill: var(--gold);
+  font-size: 7px;
+  opacity: 0.6;
+}
+
+/* On a locked shell, smaller and raised, so the lock's symbol keeps the centre. */
+.cell.qliphah .averse.locked {
+  font-size: 5px;
+}
+
 /* An element-locked qliphah: its element's symbol in the broken stroke, in that element's hue. */
 .cell.qliphah .lock {
   font-size: 4px;
@@ -179,6 +191,11 @@ summary {
 .cell .supernal {
   fill: var(--gold);
   opacity: 0.45;
+}
+
+/* A lit point (Binah, Chokmah, Kether in turn, #36): the same gold, at full strength. */
+.cell .supernal.lit {
+  opacity: 1;
 }
 
 /* Unmapped: darkness, barely outlined. */
@@ -302,7 +319,12 @@ summary {
   gap: 0.25rem;
 }
 
+/* A rectified sign (#46): a solid gold underline until the swarm. Its readout says ×, so the state never rests on the line alone. */
+.zodiac button.rectified {
+  border-bottom: 2px solid var(--gold);
+}
 /* A sealed sign: its symbol alone, dim, with no rule. */
+
 .zodiac button.sealed {
   border-color: transparent;
   opacity: 0.35;

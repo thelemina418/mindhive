@@ -22,6 +22,8 @@ import {
   type SanctumHolder,
 } from './hive';
 import { gte, mul, pow, ZERO, type Num } from './num';
+import { SHELLS, SIGN_SHELLS, type ShellPlanet } from './shells';
+import type { Sign } from './state';
 
 /** The seed of the first hive: old saves migrate to it, tests and the pace runner start from it. */
 export const FIRST_SEED = 1;
@@ -154,6 +156,10 @@ function supernals(rand: () => number, placed: readonly Hex[], near: (c: Hex, ot
  * Fire among them once ♂ is in `unsealed` (`lockElements`).
  * Wherever the ♄ sanctum is mapped, the Supernals sanctum is drawn last, in
  * ring 5 (`supernals`): mapped and sealed once `abyssJelly` is paid, open once the Abyss is `crossed`.
+ * In an arc whose table gives the averse shells' multiples (Citrinitas), the
+ * six planetary shells take ring 4's corners (`averseShells`), then the
+ * twelve zodiacal shells ring 3's corners and ring 4's side midpoints, drawn
+ * last of all (`zodiacalShells`).
  * Allowance is the opening ☉ 1 and ☽ 1.
  */
 export function generateHive(seed: number, swarmCount: number, unsealed: readonly Planet[] = [], jellyPaid: Num = ZERO, crossed = false): Hive {
@@ -209,5 +215,81 @@ export function generateHive(seed: number, swarmCount: number, unsealed: readonl
     sites.Supernals = key;
     cells[key] = state;
   }
-  return { cells, contents: {}, maxRadius: radius, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} }, target: null, conquered: [], sanctums: sites, crystals: [] };
+  const shells = table.shells ? averseShells(rand, cells, table.rings[3]!, table.shells, swarmCount) : {};
+  const signShells = table.shells ? zodiacalShells(rand, cells, [...Object.values(sites), ...Object.values(shells)]) : {};
+  return { cells, contents: {}, maxRadius: radius, allowance: { planets: { ...OPENING_ALLOWANCE }, sigils: {} }, target: null, conquered: [], sanctums: sites, shells, signShells, crystals: [] };
+}
+
+/**
+ * The averse shells (spec 07, #35), in an arc whose table gives their
+ * multiples (Citrinitas): one on each of ring 4's six corners, which planet on
+ * which corner drawn by `rand` after everything else, so no earlier draw
+ * moves. Each keeps its corner's lock as drawn; its resistance is `ring4`,
+ * the arc table's ring-4 resistance, × its `multiples` × swarmFactor per
+ * swarm. No corner is an opening cell or beside one (the opening cells lie in
+ * rings 0–2), nor a sanctum's cell (every sanctum in ring 4 sits on an edge
+ * cell); a corner may lie beside a sanctum. Writes the shells' cells into
+ * `cells`.
+ */
+function averseShells(rand: () => number, cells: Record<CellKey, CellState>, ring4: number, multiples: Readonly<Record<ShellPlanet, number>>, swarms: number) {
+  const corners = cellsWithin(4).filter((c) => ring(c) === 4 && inwardNeighbours(c) === 1);
+  const order = choose(rand, SHELLS, SHELLS.length);
+  const shells: Partial<Record<ShellPlanet, CellKey>> = {};
+  corners.forEach((c, i) => {
+    const { planet } = order[i]!;
+    const k = keyOf(c);
+    const cell = cells[k]!;
+    if (cell.kind !== 'sealed') throw new Error(`ring 4's corner ${k} is not sealed`);
+    shells[planet] = k;
+    cells[k] = { ...cell, resistance: mul(ring4 * multiples[planet], pow(TUNING.conquest.swarmFactor, swarms)) };
+  });
+  return shells;
+}
+
+/** Ring `n`'s cells in order around the ring, by angle from the Heart. */
+function around(n: number): Hex[] {
+  const angle = (c: Hex) => Math.atan2((c.r * Math.sqrt(3)) / 2, c.q + c.r / 2);
+  return cellsWithin(n)
+    .filter((c) => ring(c) === n)
+    .sort((a, b) => angle(a) - angle(b));
+}
+
+/**
+ * The cells the zodiacal shells are laid on, before any moves for a sanctum:
+ * ring 3's six corners and the middle cell of each of ring 4's six sides,
+ * in `cellsWithin` order.
+ */
+export const zodiacalCells = (): Hex[] =>
+  cellsWithin(4).filter(
+    (c) => (ring(c) === 3 && inwardNeighbours(c) === 1) || (ring(c) === 4 && Math.min(Math.abs(c.q), Math.abs(c.r), Math.abs(c.q + c.r)) === 2),
+  );
+
+/**
+ * The zodiacal shells (spec 07, #45), in an arc that lays the averse shells
+ * (Citrinitas): one on each of `zodiacalCells`, which sign on which cell
+ * drawn by `rand` after everything else, so no earlier draw moves. A shell
+ * whose cell is `taken` (a sanctum's site, as ♃'s ring-3 corner always is,
+ * or a planetary shell's) moves to the next cell around its ring that is
+ * sealed, not `taken` and not another zodiacal shell's. Every hive lays all
+ * twelve. They change no cell: each keeps its lock and its ring's ordinary
+ * resistance.
+ */
+function zodiacalShells(rand: () => number, cells: Readonly<Record<CellKey, CellState>>, taken: readonly (CellKey | undefined)[]) {
+  const order = choose(rand, SIGN_SHELLS, SIGN_SHELLS.length);
+  const base = zodiacalCells();
+  const used = new Set<CellKey | undefined>([...taken, ...base.map(keyOf).filter((k) => !taken.includes(k))]);
+  const signShells: Partial<Record<Sign, CellKey>> = {};
+  base.forEach((c, i) => {
+    let k = keyOf(c);
+    if (taken.includes(k)) {
+      const walk = around(ring(c)).map(keyOf);
+      const from = walk.indexOf(k);
+      const next = walk.map((_, step) => walk[(from + step) % walk.length]!).find((w) => cells[w]?.kind === 'sealed' && !used.has(w));
+      if (next === undefined) throw new Error(`no cell on ring ${ring(c)} for the zodiacal shell of ${k}`);
+      k = next;
+      used.add(k);
+    }
+    signShells[order[i]!.sign] = k;
+  });
+  return signShells;
 }
