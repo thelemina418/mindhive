@@ -7,7 +7,8 @@ import { arcOf, arcRules } from './arc';
 import { TUNING, type BuiltArc } from './catalogue';
 import { hexOf, keyOf, OPENING_DIRECTION, ring, type Hive, type Planet } from './hive';
 import { pointLit, type SupernalPoint } from './supernals';
-import { bordersHive } from './target';
+import { bordersHive, isTargetable } from './target';
+import { planetaryStanding } from './shells';
 import { hiveRates } from './routing';
 import { spiritForms } from './meeting';
 import { gte } from './num';
@@ -18,6 +19,8 @@ export interface GoalItem {
   readonly id: string;
   /** The Goal line's copy, naming a thing the player can see. */
   readonly text: string;
+  /** The copy for this state, where it counts something; `text` otherwise. */
+  readonly textFor?: (state: Judged) => string;
   readonly done: (state: Judged) => boolean;
 }
 
@@ -110,12 +113,13 @@ const spiritMade = (state: Judged): boolean => spiritForms(hiveRates(state));
 const crossed = (state: Pick<Judged, 'abyssCrossed'>): boolean => !!state.abyssCrossed;
 
 /**
- * Whether the Abyss is reached: the Supernals sanctum borders an open cell or
- * the Heart, so it can be targeted. Done for good once the Abyss is crossed.
+ * Whether the Abyss is reached: the Supernals sanctum can be targeted. It
+ * borders an open cell, and the hive's six planetary shells have fallen
+ * (#47). Done for good once the Abyss is crossed.
  */
 export function abyssReached(state: Pick<Judged, 'hive' | 'abyssCrossed'>): boolean {
   const site = state.hive.sanctums.Supernals;
-  return crossed(state) || (!!site && state.hive.cells[site]?.kind === 'sealed' && bordersHive(state.hive, hexOf(site)));
+  return crossed(state) || (!!site && isTargetable(state.hive, hexOf(site)));
 }
 
 /** `done`, or the Abyss crossed: once it is, every earlier Citrinitas Goal is done, in every later hive. */
@@ -143,6 +147,25 @@ const conquerRing = (n: number): GoalItem => ({
   done: orCrossed((state) => ringFallen(state.hive, n) || !ringNamed(state, n)),
 });
 
+/** Whether this hive maps the Supernals sanctum, still sealed: the hive that may cross. */
+const supernalsSealed = (state: Judged): boolean => {
+  const site = state.hive.sanctums.Supernals;
+  return site !== undefined && state.hive.cells[site]?.kind === 'sealed';
+};
+
+/**
+ * `Conquer the six planetary shells` (#47), in the hive that may cross, where
+ * it takes ring 4's place: the Supernals sanctum accepts Spirit only once
+ * they have fallen. Its copy counts those that stand. Done where the
+ * Supernals are not sealed, and in a hive that laid no shells.
+ */
+const conquerPlanetaryShells: GoalItem = {
+  id: 'conquer-planetary-shells',
+  text: 'Conquer the six planetary shells',
+  textFor: (state) => `Conquer the six planetary shells · ${planetaryStanding(state.hive)} stand`,
+  done: orCrossed((state) => !supernalsSealed(state) || planetaryStanding(state.hive) === 0),
+};
+
 /** Whether the Supernals' `point` is lit (supernals.ts): every point once the Abyss is crossed. */
 const lit =
   (point: SupernalPoint) =>
@@ -155,8 +178,9 @@ const lit =
  * rings 1–4 (#34; ring 4 only where the Supernals are not mapped), so every
  * hive's Goal moves on as they fall, then `Make Spirit` before the Abyss,
  * since only Spirit crosses it. No averse shell is named (#44): they fall in
- * whatever order the hive reaches them, and the rings lead to them. Once the
- * Abyss is reached, the Supernals' points light in turn, Binah, Chokmah,
+ * whatever order the hive reaches them, and the rings lead to them. In the
+ * hive that may cross, one line counts the planetary shells standing, which
+ * gate the Abyss (#47). Once the Abyss is reached, the Supernals' points light in turn, Binah, Chokmah,
  * then Kether, which is the crossing (#36). Once the Abyss is
  * crossed the Goal reads `The Abyss is crossed`, never done, in every hive
  * until spec 08 replaces it.
@@ -167,6 +191,7 @@ const CITRINITAS_GOALS: readonly GoalItem[] = [
   { id: 'swarm', text: 'Swarm', done: orCrossed(citrinitasHive) },
   ...[1, 2, 3].map(conquerRing),
   conquerRing(4),
+  conquerPlanetaryShells,
   { id: 'pay-abyss-jelly', text: `Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all`, done: orCrossed(abyssJellyPaid) },
   { id: 'make-spirit', text: 'Make Spirit', done: orCrossed(spiritMade) },
   { id: 'reach-abyss', text: 'Reach the Abyss', done: abyssReached },
@@ -223,5 +248,6 @@ export function pointLitMovedGoal(state: Judged, point: Exclude<SupernalPoint, '
 /** The one Goal to show now: the first not-done item of the arc's list, or the last when all are done. */
 export function goal(state: Judged): string {
   const list = GOALS[arcOf(state)];
-  return (list.find((g) => !g.done(state)) ?? list[list.length - 1]!).text;
+  const item = list.find((g) => !g.done(state)) ?? list[list.length - 1]!;
+  return item.textFor?.(state) ?? item.text;
 }

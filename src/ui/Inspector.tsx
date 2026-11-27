@@ -29,6 +29,8 @@ import {
   keyOf,
   PLANET_SYMBOL,
   ring,
+  abyssGated,
+  planetaryStanding,
   SATURN_AVERSE,
   shellAt,
   shellName,
@@ -239,6 +241,8 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
         return [
           `Supernals · ${fmt(at.resistance)} · Spirit only`,
           'Conquering it crosses the Abyss',
+          // Gated (#47): it takes no Spirit while a planetary shell stands.
+          ...(abyssGated(state.hive) ? [`Closed while ${planetaryStanding(state.hive)} of the six planetary shells stand`] : []),
           supernalsLine(state, cell),
           ...diverting(k, rates),
         ];

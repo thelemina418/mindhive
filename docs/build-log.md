@@ -2118,3 +2118,31 @@ What is left is ring 2 → ring 3 and around it (3.3–4.2h), a few stretches be
 | 42 | 0 | 8 |
 
 This is the probe's result, now from the runner. The hold shows only one because zodiacal shells that fall during it count; #47's gate and #46's boons both change the runs, and #48 re-derives.
+
+### #47 The six planetary shells gate the Abyss
+
+**Built** (#33's second grilling, 3 and 6): the Supernals sanctum accepts Spirit only once the hive's six planetary shells have fallen.
+- **Rule** (`abyssGated`, shells.ts; `isTargetable`, target.ts): while a planetary shell laid in this hive stands, the sealed Supernals sanctum cannot be targeted, by the player or by automated targeting. Qi is absorbed only by the target, so it absorbs nothing. A hive that laid no shells is never gated, and zodiacal shells do not gate.
+- **`abyssReached`** is now "the Supernals sanctum can be targeted": it borders the hive and the gate is open. So `Abyss reached` falls when the sixth shell does, if the hive already borders the sanctum.
+- **Goal line**: `Conquer the six planetary shells · n stand` after ring 3 in the hive that maps the Supernals (ring 4 is not named there), then `Make Spirit`, `Reach the Abyss`, `Light Binah`, `Light Chokmah`, `Cross the Abyss`. `GoalItem` gains `textFor`, a copy that reads the state; `text` stays the item's fixed name.
+- **Inspector**: the Supernals cell reads `Closed while n of the six planetary shells stand`. The Grimoire's *Abyss* entry says the shells must fall first.
+- **Pace players**: no rule changed. `holdsTheAbyss` and the first-targeting step both ask `canTarget`, so neither holds nor targets a gated sanctum, and both do once it opens. The meeting rule still builds its meeting as soon as the cells beside the sanctum are open, before the gate.
+- Tests: `abyss-gate.test.ts`, `goal.citrinitas.test.ts`, `shells.test.tsx`. The helper `besideSupernals` now fells the six shells, since every test that uses it wants a sanctum that can be targeted.
+
+**Improvised**
+- **`Make Spirit` comes after the shells line**, the question the ticket left open. The meeting stands on ring 4 beside the sanctum and the shells are ring 4's corners, so the hive is at the shells first; and a Goal that asked for Spirit while the Abyss is closed would ask for something that cannot yet be used.
+- **A save already holding the Abyss with shells standing** (a v17 hold) keeps its target: `isTargetable` is asked when a target is set, not while one is held. Its Goal line reads the shells line until they fall.
+
+**Pace** (plain, 150h; credited hours). No number changed, so the Supernals are still at ×60 000, derived for a hold that began when the hive first bordered the sanctum:
+
+| Seed | Abyss reached (was) | Binah | Chokmah | Abyss crossed (was) | Hold | Flat stretches over 3h |
+|---|---|---|---|---|---|---|
+| 1 | 136.7 (132.5) | 136.7 | 136.7 | 138.3 (138.3) | 1.7h | 0 |
+| 4 | 135.8 (124.2) | 135.8 | 135.8 | 137.5 (135.0) | 1.7h | 0 |
+| 5 | 125.8 (115.0) | 126.7 | 128.3 | 135.0 (129.2) | 9.2h | 1: Chokmah → crossed 6.7h |
+| 7 | 139.2 (128.3) | 140.0 | 140.8 | 146.7 (140.0) | 7.5h | 1: Chokmah → crossed 5.8h |
+| 42 | 133.3 (125.8) | 134.2 | 140.8 | not by 150h (131.7) | over 17h | 2: 6.7h to Chokmah, then to the end of the run |
+
+- **Everything before the gate passes on all five seeds**: no flat stretch inside the rings, in any hive.
+- **The hold is not yet a short last stretch on every seed.** Seeds 1 and 4 reach the Abyss with their meeting long built and cross in two cycles, with both points lighting at once. Seeds 5, 7 and 42 hold 7.5h to over 17h: a meeting's Spirit varies tenfold with the layout (#31), and the gate removed the early hours that used to hide it.
+- **Seed 42 does not cross within 150h**, and seed 7 crosses at 146.7h. The pins record these; the pin test's 130–140h bound is a `todo` until #48, which re-derives the Supernals multiple and the points for the gated hold.

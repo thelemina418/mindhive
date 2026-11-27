@@ -60,7 +60,9 @@ describe('Citrinitas’s Goal line as the rings fall (#34)', () => {
   it('names rings 1–3 but not ring 4 in a hive that maps the Supernals, where the Abyss stands in its place', () => {
     const start = shellOpened(laid(THREE, citrinitas(4)));
     expect(goal(ringsFallen(start, 2))).toBe('Conquer ring 3');
-    expect(goal(ringsFallen(start, 3))).toBe('Make Spirit');
+    expect(goal(ringsFallen(start, 3))).toBe('Conquer the six planetary shells · 6 stand');
+    expect(goal(shellsFallen(ringsFallen(start, 3), ['Sun', 'Moon']))).toBe('Conquer the six planetary shells · 4 stand');
+    expect(goal(shellsFallen(ringsFallen(start, 3)))).toBe('Make Spirit');
   });
 
   it('counts a ring’s fall a milestone when it moves the Goal line on in a hive founded in Citrinitas', () => {
@@ -130,6 +132,7 @@ describe('Citrinitas’s Goal line', () => {
       'Conquer ring 2',
       'Conquer ring 3',
       'Conquer ring 4',
+      'Conquer the six planetary shells',
       `Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all`,
       'Make Spirit',
     ]);
@@ -203,12 +206,21 @@ describe('Citrinitas’s Goal line through the Supernals’ points (#36)', () =>
     expect(goal(holding(0.99))).toBe('Cross the Abyss');
   });
 
-  it('names the next point once the Abyss is reached, ahead of any averse shell still standing', () => {
-    const standing = (share: number): GameState => holdingSupernals(shellOpened(laid(FOUR, besideSupernals(citrinitas(4)).state)), share);
-    expect(standing(0).hive.cells[standing(0).hive.shells.Moon!]!.kind).toBe('sealed');
-    expect(goal(standing(0))).toBe('Light Binah');
-    expect(goal(standing(0.11))).toBe('Light Chokmah');
-    expect(goal(standing(0.31))).toBe('Cross the Abyss');
+  it('names the planetary shells, not a point, while one stands beside a Supernals sanctum the hive borders: the Abyss is gated (#47)', () => {
+    const open = shellOpened(laid(FOUR, besideSupernals(citrinitas(4)).state));
+    const moon = citrinitas(4).hive.shells.Moon!;
+    const gated = { ...open, hive: { ...open.hive, cells: { ...open.hive.cells, [moon]: citrinitas(4).hive.cells[moon]! } } };
+    expect(goal(ringsFallen(gated, 3))).toBe('Conquer the six planetary shells · 1 stand');
+    expect(GOALS.Citrinitas.find((g) => g.id === 'reach-abyss')!.done(gated)).toBe(false);
+    expect(goal(ringsFallen(open, 3))).toBe('Light Binah');
+  });
+
+  it('asks nothing of the planetary shells in a hive that does not map the Supernals, or laid no shells', () => {
+    const shells = GOALS.Citrinitas.find((g) => g.id === 'conquer-planetary-shells')!;
+    expect(shells.done(ungated())).toBe(true);
+    expect(shells.done(citrinitas(4))).toBe(false);
+    expect(shells.done({ ...citrinitas(4), hive: { ...citrinitas(4).hive, shells: {} } })).toBe(true);
+    expect(shells.done({ ...citrinitas(4), abyssCrossed: true })).toBe(true);
   });
 
   it('counts every point lit once the Abyss is crossed', () => {

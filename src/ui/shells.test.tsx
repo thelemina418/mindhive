@@ -7,7 +7,7 @@ import { entryFor } from './Grimoire';
 import { hexOf, hiveRates, keyOf, PLANET_SYMBOL, SIGNS, type CellState, type GameState, type Hex } from '../engine/engine';
 import { ELEMENT_SYMBOL } from './format';
 import { fmt } from '../engine/num';
-import { citrinitasState } from '../engine/abyss.test-helper';
+import { besideSupernals, citrinitasState } from '../engine/abyss.test-helper';
 import { besideSaturn } from '../engine/saturn.test-helper';
 
 const html = (s: GameState, inspected: Hex | null = null) =>
@@ -91,5 +91,15 @@ describe('the zodiacal shells on the map and in the Inspector (#45)', () => {
     const s = citrinitasState();
     const cell = hexOf(s.hive.signShells.Leo!);
     expect(inspect(cell, s, hiveRates(s)).slice(0, 2)).toEqual(['Shalehbiron · averse of ♌', 'Conquering it adds the cell to the hive']);
+  });
+});
+
+describe('the gated Abyss in the Inspector (#47)', () => {
+  it('says the Supernals sanctum is closed while planetary shells stand, and no longer once they have fallen', () => {
+    const s = citrinitasState();
+    const cell = hexOf(s.hive.sanctums.Supernals!);
+    expect(inspect(cell, s, hiveRates(s))).toContain('Closed while 6 of the six planetary shells stand');
+    const open = besideSupernals(s).state;
+    expect(inspect(cell, open, hiveRates(open)).some((l) => l.startsWith('Closed while'))).toBe(false);
   });
 });

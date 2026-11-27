@@ -77,3 +77,17 @@ export const fallenSignShells = (hive: Pick<Hive, 'signShells' | 'cells'>): read
     const k = hive.signShells[s.sign];
     return k !== undefined && hive.cells[k]?.kind !== 'sealed';
   }).map((s) => s.sign);
+
+/** How many of the planetary shells this hive laid still stand. None in a hive that laid none. */
+export const planetaryStanding = (hive: Pick<Hive, 'shells' | 'cells'>): number => SHELLS.filter((s) => standing(hive, s.planet)).length;
+
+/**
+ * Whether the Abyss is gated (spec 07, #47): the hive's Supernals sanctum is
+ * sealed and a planetary shell it laid still stands. The sanctum then cannot
+ * be targeted, so it absorbs no Spirit. A hive that laid no shells (one saved
+ * before them) is never gated; zodiacal shells do not gate.
+ */
+export function abyssGated(hive: Pick<Hive, 'shells' | 'cells' | 'sanctums'>): boolean {
+  const site = hive.sanctums.Supernals;
+  return site !== undefined && hive.cells[site]?.kind === 'sealed' && planetaryStanding(hive) > 0;
+}
