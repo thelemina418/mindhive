@@ -259,7 +259,8 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
   // v19: Rubedo (spec 08). Every Rubedo ticket's new fields join this one
   // migration (`atV19`): no v18 save could hold any of them. A crossed v18
   // save is in Rubedo as soon as it loads (#50) and keeps its hive until its
-  // next swarm. Auto-swarm (#55) starts off with no threshold set.
+  // next swarm. Auto-swarm (#55) starts off with no threshold set, and the
+  // finale (#53) unseen.
   18: (blob) => {
     if (!isPlain(blob.state)) return { ...blob, version: 19 };
     return { ...blob, version: 19, state: atV19(blob.state) };
@@ -274,11 +275,11 @@ const adding = (nested: unknown, fields: Plain): unknown => (isPlain(nested) ? {
  * Stone (#52): none gathered and no Stone made, and nothing filled by the
  * running session, the Spirit held in provisional time and in an owed report,
  * the running breather or the report shown. Auto-swarm (#55): off, with no
- * threshold set. A later Rubedo ticket adds its
+ * threshold set. The finale (#53): not seen. A later Rubedo ticket adds its
  * own fields here, top-level ones to `top` and nested ones beside the Stone's.
  */
 function atV19(state: Plain): Plain {
-  const top: Plain = { stone: encode(ZERO), stonesMade: 0, autoSwarm: { on: false, threshold: null } };
+  const top: Plain = { stone: encode(ZERO), stonesMade: 0, autoSwarm: { on: false, threshold: null }, finaleSeen: false };
   const { session, honesty, breather, report } = state;
   return {
     ...state,

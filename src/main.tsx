@@ -2,6 +2,7 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type BeginDraft, type Inspected, type Picked, type View } from './ui/App';
 import { StaleNotice } from './ui/StaleNotice';
+import { leaveFinaleByKey } from './ui/Finale';
 import { createHost, freshSeed } from './ui/host';
 import { initialState, type Concept } from './engine/engine';
 import { createSaveStore } from './save/store';
@@ -33,6 +34,8 @@ const entry = signal<Concept | null>(null);
 const endDrag = () => (drag.value = null);
 document.addEventListener('pointerup', endDrag);
 document.addEventListener('pointercancel', endDrag);
+// Any key leaves the finale (#53) while it shows.
+document.addEventListener('keydown', () => leaveFinaleByKey(host.state.value, host.dispatch, now()));
 const save = () => {
   store.save(host.state.value);
   stale.value = store.stale;

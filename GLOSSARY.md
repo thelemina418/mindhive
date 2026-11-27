@@ -261,6 +261,10 @@ _Avoid_: Endgame, win condition
 One of the Philosopher's Stone's four, Black, White, Yellow and Red, filled in turn by Spirit at the Heart.
 _Avoid_: Phase, level, tier
 
+**Finale**:
+The quiet screen shown once, the first time a Philosopher's Stone is made: one engraved image of the completed Stone and the line `The Stone is made.` A click or any key leaves it, and it never shows again.
+_Avoid_: Victory screen, ending, credits
+
 **Multiplicatio**:
 The endless post-game after the Stone is completed.
 _Avoid_: Endgame, infinity mode, NG+

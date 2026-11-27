@@ -50,6 +50,13 @@ The fourth arc, built by spec 08 (`docs/spec/08-rubedo.md`, issue #49). Every im
 - **Goal.** After `Swarm`: `Send Spirit into the Heart` (done while Spirit reaches the Heart, and for good once any has gathered towards the Stone), then `Fill the Stone · Black` to `· Red`, each done for good once its stage is filled or a Stone is made, so in every later hive. `Reach ring 5` (#51) goes between `Send Spirit into the Heart` and the first stage.
 - **Save v19.** A v18 save migrates with `stone` 0 and `stonesMade` 0, and nothing filled in the running session, its provisional time, an owed report, a running breather or a shown report. The shape check requires `stonesMade` to be a whole non-negative number. Every later Rubedo ticket adds its fields to the same `18:` migration (`atV19` in `save/migrations.ts`).
 
+## The finale (#53)
+
+- **When.** `showsFinale(state)`: `stonesMade ≥ 1`, `finaleSeen` false, the mode tending and no honesty report owed. So a flow session that makes a Stone shows it once the session has ended and its report (if any) is answered, Working or Not working; it never shows on the flow or breather screen. It replaces the whole screen, the Almanac and Grimoire views included, with the session's summary waiting beneath it.
+- **The screen** (`ui/Finale.tsx`): the completed Stone (the Heart's mark with all four quarters engraved, inside a gold ring) and the one line `The Stone is made.` No buttons, no other text. Gold and ground only.
+- **Leaving it.** A click on it, or any key (a `keydown` listener in `main.tsx`), dispatches `seeFinale`, which sets `finaleSeen`. `seeFinale` changes nothing unless the finale is showing. `finaleSeen` is kept by every swarm and never cleared, so later Stones (Multiplicatio, #54) show nothing.
+- **Save v19.** `finaleSeen: false` joins `atV19`'s `top`; the shape check takes its type from the template.
+
 ## Radius 5 (#51)
 
 - A hive founded in Rubedo has radius **5**: rings 1–5, all 91 cells mapped, nothing unmapped. The hive the Abyss fell in keeps radius 4 and still draws ring 5 as the Abyss; the map draws the Abyss only there and in Citrinitas hives (`inTheAbyss` is false wherever every ring-5 cell is mapped). `abyssDrawn` is unchanged, so the disclosure and the Grimoire's Abyss entry keep it once seen.
