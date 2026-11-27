@@ -43,8 +43,20 @@ A qliphah that holds a locked planet, marked with that planet's dim glyph. Conqu
 _Avoid_: Boss, vault, gate
 
 **Averse shell**:
-A named greater qliphah on ring 4 of a Citrinitas hive, the averse of one of the six planets other than ♄: Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃. Their resistance rises in that order, so they fall one after another; each fall is a milestone and grants nothing. ♄'s averse, Satariel, is its sanctum.
+A named greater qliphah in a Citrinitas hive, the averse of a planet or a sign. There are eighteen: six **planetary shells** and twelve **zodiacal shells**. Each fall is a milestone, counted when it falls, in whatever order the hive reaches them, and leaves its planet or sign **rectified**. ♄ has no shell: its averse, Satariel, is its sanctum.
 _Avoid_: Boss, elite, named qliphah, miniboss
+
+**Planetary shell**:
+The averse shell of one of the six planets other than ♄, on ring 4's corners: Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃. Their resistance rises in that order from ring 4's own. The Supernals sanctum accepts Spirit only once the hive's six have fallen.
+_Avoid_: Corner shell, greater shell
+
+**Zodiacal shell**:
+The averse shell of one of the twelve signs, at its ring's ordinary resistance: Ba'airiron ♈, Adimiron ♉, Tzalalimiron ♊, Shichiriron ♋, Shalehbiron ♌, Tzaphiriron ♍, A'abiriron ♎, Necheshthiron ♏, Nachashiron ♐, Dagdagiron ♑, Bahimiron ♒, Nashimiron ♓. Six lie on ring 3's corners and six on the middle cell of each side of ring 4, sign to cell drawn from the seed; one whose cell is a sanctum's moves to the next free cell along its ring.
+_Avoid_: Lesser shell, sign shell
+
+**Rectified**:
+The state of a planet or sign whose averse shell has fallen in this hive, until the swarm. A rectified sign's levels count for a multiple in both of its effects, at the same cost; a rectified planet's glyphs make a multiple of their qi.
+_Avoid_: Buffed, blessed, boosted, empowered
 
 **Qliphah** (pl. **Qliphoth**):
 A shell, the hostile presence that occupies sealed cells. Conquering it is how the hive gains cells.
