@@ -90,6 +90,10 @@ export const TUNING = {
     Zain: 0.5,
     /** Qi diverted into any qliphah counts +this share against resistance (mechanics-citrinitas.md; derived with the Supernals multiple, #31). */
     Cheth: 0.25,
+    /** The share of its drain qi leaving a crystal cell is spared (mechanics-rubedo.md, #56; provisional until the derive ticket). */
+    Beth: 0.5,
+    /** Spirit reaching the Heart +this share, once per walk (mechanics-rubedo.md, #56; provisional until the derive ticket). */
+    Gimel: 0.5,
   } as Readonly<Record<PathName, number>>,
   /** Path strength is 1 + this × ln(links). */
   pathLinks: 0.5,

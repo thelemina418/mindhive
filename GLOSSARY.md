@@ -23,11 +23,11 @@ One of the seven classical planets (♄ ♃ ♂ ☉ ♀ ☿ ☽). Each planet is
 _Avoid_: Class, color, faction
 
 **Path**:
-One of the 22 connections between planets on the Tree of Life. A path becomes active when a connected chain on the hive links its two planets. Each path is named by its Hebrew letter and tarot trump.
+One of the 22 connections on the Tree of Life, most between two planets. A path becomes active when a connected chain on the hive links its two ends. In Rubedo an end may also be one of three anchors: the Heart (Kether), met by the chain of glyphs that borders the Heart; the Supernals cell (Chokmah), met by a glyph on it; or ring 5 (Malkuth), met by a glyph on any other ring-5 cell. Each path is named by its Hebrew letter and tarot trump.
 _Avoid_: Chord, synergy, combo, link
 
 **Path names**:
-Each path is named by its Hebrew letter, following the Golden Dawn attributions. Nigredo: Samekh ☉–☽ (Temperance), Ayin ☉–☿ (Devil), Nun ☉–♀ (Death), Resh ☿–☽ (Sun), Tzaddi ♀–☽ (Star), Peh ☿–♀ (Tower). Albedo: Teth ♃–♂ (Strength), Lamed ♂–☉ (Justice), Yod ♃–☉ (Hermit), Kaph ♃–♀ (Wheel of Fortune), Mem ♂–☿ (Hanged Man). Citrinitas: Zain ♄–☉ (Lovers), Cheth ♄–♂ (Chariot).
+Each path is named by its Hebrew letter, following the Golden Dawn attributions. Nigredo: Samekh ☉–☽ (Temperance), Ayin ☉–☿ (Devil), Nun ☉–♀ (Death), Resh ☿–☽ (Sun), Tzaddi ♀–☽ (Star), Peh ☿–♀ (Tower). Albedo: Teth ♃–♂ (Strength), Lamed ♂–☉ (Justice), Yod ♃–☉ (Hermit), Kaph ♃–♀ (Wheel of Fortune), Mem ♂–☿ (Hanged Man). Citrinitas: Zain ♄–☉ (Lovers), Cheth ♄–♂ (Chariot). Rubedo: Beth Heart–♄ (Magician), Gimel Heart–☉ (High Priestess).
 _Avoid_: Numbering paths, naming them by their trump alone
 
 **Glyph**:

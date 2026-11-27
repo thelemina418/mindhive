@@ -11,6 +11,21 @@ The fourth arc, built by spec 08 (`docs/spec/08-rubedo.md`, issue #49). Every im
 - `TUNING.resistance.Rubedo` is **provisional**: a copy of Citrinitas's table, until #51 adds ring 5 and the derive ticket tunes it. `TUNING.lockElements.Rubedo` is Citrinitas's list: Water, Air, Earth, Fire.
 - The Rubedo Goal list is begun: `Place Sol where its qi reaches the Heart`, `Conquer the shell beside the Heart` (both per hive, as in every arc), `Swarm`. `Swarm` is done once a hive has been founded in Rubedo (`rubedoHive` in `goal.ts`): its Supernals cell open and not among the hive's conquests, which tells a hive founded with the Abyss crossed from the one the Abyss fell in. Later tickets append their items.
 
+## Paths: the anchors, Beth and Gimel (#56)
+
+- **Ends.** `PathInfo.planets` became `PathInfo.ends`: two `PathEnd`s, each a planet or an `Anchor` (`'Kether' | 'Chokmah' | 'Malkuth'`, engine names only; copy says `Heart`, `Supernals` and `ring 5`, `ANCHOR_LABEL`). A path may name its first arc in `PathInfo.from`; the nine Rubedo paths are `from: 'Rubedo'`, so `activePaths(hive, arc)` takes the arc and they are never active before the crossing.
+- **The anchor rule** (`anchorCells(hive, component, anchor)` in `paths.ts`, used by `linksBetween`):
+  - **Kether** is the Heart. It stands in a component when some cell of the component steps on to the Heart as routes step (`stepsOn`: a neighbour, or a Thoth or Helios link). The Heart still joins no component, so two chains beside it stay two.
+  - **Chokmah** is a glyph on the hive's Supernals cell (`chokmahCell`, `hive.sanctums.Supernals`).
+  - **Malkuth** is each glyph on ring 5 (`MALKUTH_RING`) other than the Supernals cell.
+  - Links are the distinct pairs of cells standing for the two ends in one component, never a cell with itself (a lone ☽ glyph on ring 5 is not ☽–ring 5). Strength is `1 + 0.5·ln(links)` over the strongest component, as before; for a Kether path, links is the count of the other end's glyphs in the chain bordering the Heart.
+  - These need nothing from the radius: the rule reads only the hive's contents and its Supernals key, so it holds once ring 5 and the Supernals cell are placeable (#51).
+- **Renderer.** A link is a pair of cells, so a Kether path's line runs from the Heart's centre to the glyph, its letter at the midpoint, with no renderer change. The Inspector's first line names the anchor: `ב Beth · Heart–♄ · Magician`.
+- **Beth**, Heart–♄ (Magician): `Qi leaving a crystal is drained 50% less`. A glyph on a crystal cell keeps `1 − TUNING.paths.Beth × strength` of its drain, never below none (`WalkContext.crystalDrain`). A per-cell factor on drain, like Kaph's. **0.5, provisional** until the derive ticket.
+- **Gimel**, Heart–☉ (High Priestess): `Spirit reaching the Heart +50%`. A walk that arrives at the Heart as Spirit takes `1 + TUNING.paths.Gimel × strength`, once per walk, after `intoTheHeart` (Shemesh) and before honey or the Stone read it. Qi arriving with any other tint is unchanged. It scales qi, never honey (ADR 0001). **0.5, provisional.**
+- **Rates cache.** `hiveRates`'s last key is now `${mode}:${arc}`, since the arc decides both whether Spirit forms and which paths may be active.
+- **Grimoire.** Each Rubedo path is a concept of its own (`Beth`, `Gimel`), revealed when the path is first active; its words are in `ui/GrimoirePaths.tsx`.
+
 ## The Philosopher's Stone (#52)
 
 - **State.** `stone` (a `Num`): the Spirit gathered towards the current Stone. `stonesMade` (a whole number): the Stones completed. Both are kept by every swarm and listed under *Keeps* as `The Stone` and `Stones made`.

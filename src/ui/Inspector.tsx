@@ -14,6 +14,8 @@ import {
   elementBonus,
   rulerMultiplier,
   isPath,
+  isAnchor,
+  ANCHOR_LABEL,
   isDecan,
   isQueenItem,
   isSign,
@@ -50,6 +52,7 @@ import {
   type Hive,
   type HiveRates,
   type PathName,
+  type PathEnd,
   type Planet,
   type SigilKind,
   type QueenItem,
@@ -326,15 +329,16 @@ function conquestLine(cell: Hex, state: GameState, rates: HiveRates): string | n
 const multiplierReadout = (x: number): string => `×${Math.floor(x * 100 + FLOAT_SLACK) / 100}`;
 
 /**
- * The Inspector's readout for `path`: its letter, name, planets and trump;
+ * The Inspector's readout for `path`: its letter, name, ends and trump;
  * its one effect sentence, the base number written in; and its strength while
  * active, by which that number is scaled. Pure: the path and the rates in, lines out.
  */
 export function inspectPath(path: PathName, rates: HiveRates): string[] {
-  const { letter, planets, trump, effect } = PATHS[path];
+  const { letter, ends, trump, effect } = PATHS[path];
   const active = rates.paths.find((p) => p.path === path);
+  const end = (e: PathEnd) => (isAnchor(e) ? ANCHOR_LABEL[e] : PLANET_SYMBOL[e]);
   return [
-    `${letter} ${path} · ${PLANET_SYMBOL[planets[0]]}–${PLANET_SYMBOL[planets[1]]} · ${trump}`,
+    `${letter} ${path} · ${end(ends[0])}–${end(ends[1])} · ${trump}`,
     effect,
     active ? `Active · ${multiplierReadout(active.strength)}` : 'Not active',
   ];

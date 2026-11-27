@@ -1,5 +1,6 @@
 import type { Signal } from '@preact/signals';
 import type { JSX } from 'preact';
+import { RUBEDO_PATH_ENTRIES } from './GrimoirePaths';
 import { grimoireEntries, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type Planet, TUNING } from '../engine/engine';
 
 /** One Grimoire entry's words: at most about 80, and one small diagram where it helps. */
@@ -229,6 +230,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: "Philosopher's Stone",
     body: "The last work. Now that the Abyss is crossed, Spirit that reaches the Heart no longer makes honey: it fills the Philosopher's Stone instead, so every Spirit route sent inward is honey forgone. The Stone fills in four stages, Black, White, Yellow and Red, each in turn. It fills only in flow and breathers, a breather at ×2, and hidden time only once answered Working. Every swarm keeps it, so the work spans many hives.",
   },
+  ...RUBEDO_PATH_ENTRIES,
 };
 
 /** The Abyss entry's coda, once it is crossed. */

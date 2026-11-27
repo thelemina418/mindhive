@@ -15,8 +15,8 @@ describe('Spirit at the Heart in Rubedo', () => {
     const crossed = hiveRates(laid(FOUR, rubedo()));
     expect(gt(citrinitas.bySource['3,0']!, 0)).toBe(true);
     expect(eq(crossed.bySource['3,0']!, 0)).toBe(true);
-    // The same Spirit arrives; only its honey is gone.
-    expect(eq(crossed.spirit, citrinitas.spirit)).toBe(true);
+    // Spirit still arrives (Gimel, #56, may scale it in Rubedo); only its honey is gone.
+    expect(gt(crossed.spirit, 0)).toBe(true);
     expect(gt(citrinitas.honey, crossed.honey)).toBe(true);
     // Other qi at the Heart makes honey as before: the second Sol's Fire route.
     expect(eq(crossed.bySource['3,-2']!, citrinitas.bySource['3,-2']!)).toBe(true);
@@ -105,8 +105,6 @@ describe('diverted Spirit', () => {
     const crossed = hiveRates(targeting(laid(FOUR, rubedo())));
     expect(gt(crossed.diversion['1,-1']!, 0)).toBe(true);
     expect(eq(crossed.diversion['1,-1']!, citrinitas.diversion['1,-1']!)).toBe(true);
-    // And the Spirit that reaches the Heart is what is left after it.
-    expect(eq(crossed.spirit, citrinitas.spirit)).toBe(true);
   });
 });
 
