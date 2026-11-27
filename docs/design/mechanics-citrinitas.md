@@ -247,13 +247,13 @@ Every other Citrinitas number (crystal, decans, Zain, Cheth, ♑ ♒) was scanne
 
 | Seed | ♄ unsealed (~60h) | Abyss reached | Binah | Chokmah | Abyss crossed (130–140h) | Citrinitas flat stretches over 3h (longest) |
 |---|---|---|---|---|---|---|
-| 1 | 62.5 (8) | 132.5 | 136.7 | 136.7 | 138.3 (13) | 11 (5.0h) |
+| 1 | 62.5 (8) | 132.5 | 136.7 | 136.7 | 138.3 (13) | 12 (5.0h) |
 | 4 | 60.0 (8) | 124.2 | 128.3 | 131.7 | 135.0 (13) | 13 (5.8h) |
-| 5 | 57.5 (8) | 115.0 | 118.3 | 120.8 | 129.2 (13) | 10 (8.3h) |
-| 7 | 57.5 (8) | 128.3 | 131.7 | 134.2 | 140.0 (13) | 12 (6.7h) |
+| 5 | 57.5 (8) | 115.0 | 118.3 | 120.8 | 129.2 (13) | 9 (8.3h) |
+| 7 | 57.5 (8) | 128.3 | 131.7 | 134.2 | 140.0 (13) | 13 (6.7h) |
 | 42 | 57.5 (9) | 125.8 | 128.3 | 129.2 | 131.7 (14) | 13 (5.0h) |
 
 - Seed 5 crosses one cycle early, as with #31's table; every Supernals multiple that brings it to 130h puts seed 7 past 140h.
 - The searching player crosses in hive 14, 12, 14, 23 and 14 on these seeds: never more than one hive before the plain player (seed 4, a hive earlier but 15.0h later).
-- The 3h flat-stretch target (#33) is **not met**. Most of what is left is inside rings 2 and 3 (3.3–5.0h) and between ring 3 and the first shell (3.3–8.3h): a hive conquers about two or three cells a tending, as fast as its glyphs reach them, so these stretches are set by the cells a ring holds, not by any resistance or multiple. The hold at the Abyss now leaves at most two stretches over 3h per seed, each 3.3–4.2h.
+- The 3h flat-stretch target (#33) is **not met**. Most of what is left is inside rings 2 and 3 (3.3–5.0h) and between ring 3 and the first shell (3.3–8.3h): a hive conquers about two or three cells a tending, as fast as its glyphs reach them, so these stretches are set by the cells a ring holds, not by any resistance or multiple. The hold at the Abyss leaves at most three stretches over 3h per seed, 3.3–8.3h: since the review of #33 a shell that falls once the Abyss is reached is no milestone, so seed 5's Chokmah → crossed is one 8.3h stretch and seed 7's 5.8h.
 - The scan, the searching player's runs and the reasons are in `docs/build-log.md` (#31, #37).
