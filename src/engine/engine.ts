@@ -1,8 +1,9 @@
-import { add, div, gt, min, mul, ZERO, type Num } from './num';
+import { add, div, gt, min, mul, sub, ZERO, type Num } from './num';
 import type { Hive, Planet, SigilKind } from './hive';
 import { FIRST_SEED, generateHive } from './generate';
 import { move, place, placeSigil, remaining, remainingSigils, remove, swap } from './placement';
-import { hiveRates } from './routing';
+import { hiveRates, type Producing } from './routing';
+import { TUNING } from './tuning';
 import { clearTarget, setTarget, targetUnlocked } from './target';
 import { absorbing, conquer, unabsorbed } from './conquest';
 import { allowedPlanets } from './levels';
@@ -10,7 +11,7 @@ import { markSeen, openingGrimoire, reveal } from './grimoire';
 import { createHabit, reattune, setIntention } from './habits';
 import { answerHonesty, away, beginFlow, credit, endFlow, join, pauseFlow, remainingSeconds } from './flow';
 import { breathe, breatherHoney, breatherSpirit, endBreather, takeBreather } from './breather';
-import { fillStone, stoneProgress, stoneRate } from './stone';
+import { fillStone, stoneProgress, stoneRate, stoneTotal } from './stone';
 import { buySign, signAffordable, SIGNS } from './zodiac';
 import { swarm } from './swarm';
 import { buyQueen } from './queen';
@@ -41,7 +42,8 @@ export { isIntention, nextHabitId, unsealedPlanets } from './habits';
 export { bankedFor, isFlowLength, remainingSeconds } from './flow';
 export { breatherLength } from './breather';
 export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
-export { fillStone, STAGES, stageSize, stoneProgress, stoneRate, stoneStage, stoneTotal, type Stage, type StoneStage } from './stone';
+export { fillStone, STAGES, stageSize, stoneMadeBy, stoneProgress, stoneRate, stoneStage, stoneTotal, type Stage, type StoneStage } from './stone';
+export { multiplicatio, type Multiplicatio } from './multiplicatio';
 export { autoBuy, buyCheapest, buyCheapestWhileAffordable, cheapestOpenSigns } from './auto-buy';
 export { spiritForms } from './meeting';
 export { planetRectification, planetRectified, rectifiedLevels, signRectified } from './rectified';
@@ -248,9 +250,30 @@ function hold(state: GameState, left: Num, diverted: Num): GameState {
   return { ...state, session: { ...s, provisional: { ...s.provisional, diverted: held } } };
 }
 
-/** Runs the hive's production for `seconds` (> 0, or nothing) in a producing `mode`; absorption is `pass`'s. */
+/**
+ * Runs the hive's production for `seconds` (> 0, or nothing) in a producing
+ * `mode`; absorption is `pass`'s. A Stone made within the step raises every
+ * rate (Multiplicatio, #54), so trusted time runs up to that instant, then
+ * the rest at the new rates. Each Stone takes longer than the last, so a long
+ * advance splits only a few times.
+ */
 function produce(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending' || !(seconds > 0)) return state;
+  if (mode === 'breather' || state.visible) {
+    const rate = mode === 'breather' ? mul(stoneRate(state, 'breather'), TUNING.breather) : stoneRate(state, mode);
+    const until = gt(rate, 0) ? div(sub(stoneTotal(state.stonesMade), state.stone), rate).toNumber() : Infinity;
+    if (until < seconds) {
+      const made = producing(state, until, mode);
+      // Rounding may leave the Stone a hair short: then the whole step runs at the old rates, as before.
+      if (made.stonesMade > state.stonesMade) return produce(made, seconds - until, mode);
+    }
+  }
+  return producing(state, seconds, mode);
+}
+
+/** `produce` at the rates of `state` throughout. */
+function producing(state: GameState, seconds: number, mode: Producing): GameState {
+  if (!(seconds > 0)) return state;
   if (mode === 'breather') {
     if (state.session.mode === 'breather' && state.breather) return breathe(state, state.breather, seconds);
     // Outside a running breather (pace runs, previews): the hive at ×2, nothing released.

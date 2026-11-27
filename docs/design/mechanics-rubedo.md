@@ -69,3 +69,15 @@ The fourth arc, built by spec 08 (`docs/spec/08-rubedo.md`, issue #49). Every im
 - **Inspector**: `Closed toward the Heart; leaves a crystal where its qi passes`. **Map**: the same gold strokes as Kronos's, on the edges it shares with the ring inward of it.
 - **Grimoire**: `♄ Kaiwan` appears when it is granted, in place of `Saturn 7`.
 - **Save**: none. A Kaiwan is a catalogue variety, which the shape check accepts.
+
+## Multiplicatio (#54)
+
+- **A query, not an arc.** `multiplicatio(state)` gives `{ made, multiplier }` from `stonesMade` alone: ×1 before the first Stone, then `TUNING.stone.multiplier^(n(n+1)/2)` after *n* (completion *k* multiplies by `multiplier^k`). The triangle is taken in `Num`, so a count of Stones whose square overflows a float stays finite. ADR 0007 is the exception to ADR 0004 that allows it.
+- **At emission.** The router multiplies every source's emission once, after Ayin and Yod, so honey, Spirit (and so the Stone), Tide, diversion, Nun's decay and `forgone` all scale. `hiveRates`'s cache key is now `${mode}:${arc}:${stonesMade}`; a state without `stonesMade` counts as none.
+- **The next Stone.** A completion carries its excess into a Stone begun again at Black. Stone *k* (index *k* − 1) needs the first Stone's Spirit × `growth^(k−1)` × `multiplier^(k(k−1)/2)`, the multiplier its Spirit is made at (`stageSize(k, i)`, `stoneTotal(k)`), so on the same hive each Stone takes `growth` times the hours of the last. **Deviation from the ticket**, which gave the first's × `growth^(k−1)`: with that, no fixed `growth` keeps each Stone slower than the last once the quadratic exponent outruns it (ADR 0007). **Provisional**: `multiplier` 10, `growth` 2, until the derive ticket.
+- **Advance.** Trusted production (visible flow, breathers) is split at the instant a Stone is made, the rest of the step at the new rates, as `pass` splits at a conquest. Hidden flow holds its Spirit unchanged until the report. Each Stone takes longer than the last, so a long advance splits only a few times.
+- **Auto-buy past e308.** With honey at least 1e30 times the cheapest sign level, `buyCheapest` first buys in bulk every level below the cost whose levels together take half the honey (a binary search in log10), then goes on one level at a time. Cheapest first buys every level in order of cost, so the levels bought are the same; the honey left may differ in the last digits. Before, honey of e400 took seconds and e20000 minutes.
+- **Readouts.** The Heart's Inspector, from the first Stone made, adds `Multiplicatio · <n> · ×<multiplier>` beneath the Stone's stage (five lines in all). The summary and the breather's result add `The Stone is made · <n>` for a Stone made from the second on; the first is the finale's (#53). Which Stone a report made is read from its `stone` stages against the Stones made (`stoneMadeBy`), so nothing new is kept.
+- **Goal.** Rubedo's last item is `Make the Stone again · <n+1>`, never done.
+- **Disclosure** `multiplicatio` and the Grimoire's `Multiplicatio` entry appear at the first Stone made.
+- **Save.** None: the multiplier is derived from `stonesMade`, already in v19.

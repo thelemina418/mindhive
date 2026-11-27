@@ -265,8 +265,15 @@ export const TUNING = {
    * turn. Provisional, until the derive ticket sets them so the plain player
    * makes the first Stone at about 250h (ADR 0005); each doubles the last,
    * the first about three Supernals' resistances.
+   *
+   * Multiplicatio (#54): completion k multiplies the qi every source emits by
+   * `multiplier^k`, so after n Stones by `multiplier^(n(n+1)/2)` (ADR 0007).
+   * Stone k's total is the first's × `growth^(k−1)` × the multiplier its
+   * Spirit is made at, `multiplier^(k(k−1)/2)`: its requirement outgrows its
+   * multiplier, so each Stone takes `growth` times the hours of the last on
+   * the same hive. Both provisional, until the derive ticket.
    */
-  stone: { stages: [2e10, 4e10, 8e10, 1.6e11] },
+  stone: { stages: [2e10, 4e10, 8e10, 1.6e11], multiplier: 10, growth: 2 },
   queen: {
     startingHoney: { base: 5, growth: 1.6, cap: null, honey: 100 },
     multiplier: { base: 2, growth: 1.3, cap: null, step: 0.25 },

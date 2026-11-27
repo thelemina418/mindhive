@@ -1,6 +1,6 @@
 /** The Philosopher's Stone (#52): Spirit at the Heart fills it in Rubedo instead of making honey. */
 import { describe, expect, it } from 'vitest';
-import { advance, apply, disclosure, grimoireEntries, hiveRates, reveal, STAGES, stoneStage, SWARM, TUNING, type GameState } from './engine';
+import { advance, apply, disclosure, grimoireEntries, hiveRates, reveal, STAGES, stoneStage, stoneTotal, SWARM, TUNING, type GameState } from './engine';
 import { startFlow } from './flow.test-helper';
 import { GOALS } from './goal';
 import { D, eq, gt, mul } from './num';
@@ -84,16 +84,28 @@ describe('the stages', () => {
     expect(stoneStage(holding(black + white)).stage).toBe('Yellow');
   });
 
-  it('completes a Stone at its total, the excess carried over, and counts each Stone in one long advance', () => {
+  it('completes a Stone at its total, the excess carried over at the new rates', () => {
     const total = TUNING.stone.stages.reduce((a, b) => a + b, 0);
     const s = laid(FOUR, holding(total - 10));
     const rate = hiveRates(s, 'breather').spirit.toNumber() * TUNING.breather;
-    // Long enough for the 10 left and two whole Stones more, and a half of Black.
-    const seconds = (10 + 2 * total + black / 2) / rate;
-    const after = advance(s, seconds, 'breather');
-    expect(after.stonesMade).toBe(3);
-    expect(stoneStage(after).stage).toBe('Black');
-    expect(stoneStage(after).share).toBeCloseTo(0.5, 3);
+    // 10 s past the Stone's completion, at the rate one Stone made gives (Multiplicatio, #54).
+    const after = advance(s, 10 / rate + 10, 'breather');
+    expect(after.stonesMade).toBe(1);
+    expect(after.stone.toNumber() / (rate * TUNING.stone.multiplier * 10)).toBeCloseTo(1, 6);
+  });
+
+  it('counts each Stone one long advance makes, as the same time in short steps does', () => {
+    const s = laid(FOUR, holding(0));
+    const rate = hiveRates(s, 'breather').spirit.toNumber() * TUNING.breather;
+    // Long enough for three Stones: each takes `growth` times the last on the same hive.
+    const seconds = ((1 + TUNING.stone.growth + TUNING.stone.growth ** 2 + 0.5) * stoneTotal(0).toNumber()) / rate;
+    const once = advance(s, seconds, 'breather');
+    let stepped = s;
+    for (let i = 0; i < 1000; i++) stepped = advance(stepped, seconds / 1000, 'breather');
+    expect(once.stonesMade).toBe(3);
+    expect(stepped.stonesMade).toBe(3);
+    expect(stoneStage(once).stage).toBe(stoneStage(stepped).stage);
+    expect(stoneStage(once).share).toBeCloseTo(stoneStage(stepped).share, 1);
   });
 });
 
@@ -138,7 +150,7 @@ describe('the Goal', () => {
     const texts = GOALS.Rubedo.map((g) => g.text);
     const at = texts.indexOf('Send Spirit into the Heart');
     expect(at).toBeGreaterThan(texts.indexOf('Swarm'));
-    expect(texts.slice(-4)).toEqual(['Fill the Stone · Black', 'Fill the Stone · White', 'Fill the Stone · Yellow', 'Fill the Stone · Red']);
+    expect(texts.slice(-5, -1)).toEqual(['Fill the Stone · Black', 'Fill the Stone · White', 'Fill the Stone · Yellow', 'Fill the Stone · Red']);
   });
 
   it('is past Send Spirit once Spirit reaches the Heart, and for good once any has filled the Stone', () => {

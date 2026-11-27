@@ -247,7 +247,8 @@ function ring5Reached({ hive }: Pick<Judged, 'hive'>): boolean {
  * The first two are per hive; `Swarm` is done once a hive has been founded
  * in Rubedo (`rubedoHive`), so the hive the Abyss fell in shows it. Then
  * `Send Spirit into the Heart` (#52), `Reach ring 5`, per hive (#51), and the
- * Stone's four stages (#52). Later Rubedo tickets append their items.
+ * Stone's four stages (#52), then `Make the Stone again · <n+1>`, never done
+ * (Multiplicatio, #54).
  */
 const RUBEDO_GOALS: readonly GoalItem[] = [
   { id: 'place-sol', text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
@@ -256,6 +257,8 @@ const RUBEDO_GOALS: readonly GoalItem[] = [
   { id: 'send-spirit', text: 'Send Spirit into the Heart', done: spiritSent },
   { id: 'reach-ring-5', text: 'Reach ring 5', done: ring5Reached },
   ...STAGES.map((stage, i): GoalItem => ({ id: `fill-${stage.toLowerCase()}`, text: `Fill the Stone · ${stage}`, done: stageFilled(i) })),
+  // Multiplicatio (#54): once a Stone is made, the next, counted; never done.
+  { id: 'make-again', text: 'Make the Stone again', textFor: (s) => `Make the Stone again · ${stoneOf(s).stonesMade + 1}`, done: () => false },
 ];
 
 /**

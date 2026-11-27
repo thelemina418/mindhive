@@ -4,8 +4,8 @@
  * the Heart carries. Gold and ground only: the stages' colours are names,
  * never hues (hue is element only).
  */
-import { arcOf, arcRules, STAGES, stoneStage, type GameState, type HiveRates } from '../engine/engine';
-import { fmtRate } from '../engine/num';
+import { arcOf, arcRules, multiplicatio, STAGES, stoneStage, type GameState, type HiveRates } from '../engine/engine';
+import { fmt, fmtRate } from '../engine/num';
 import { ELEMENT_SYMBOL, percent } from './format';
 
 /** How many cells the bar has, as the Conquest bar. */
@@ -14,11 +14,23 @@ const CELLS = 10;
 /** Whether the state's arc fills the Stone: Rubedo, from the crossing. */
 export const fillsStone = (state: GameState): boolean => arcRules(arcOf(state)).fillsStone;
 
-/** The Heart's Stone lines: `Stone · White · 42%` and the Spirit rate into it. */
+/**
+ * The Heart's Stone lines: `Stone · White · 42%`, from the first Stone made
+ * `Multiplicatio · <n> · ×<multiplier>` (#54), and the Spirit rate into it.
+ */
 export function heartStoneLines(state: GameState, rates: HiveRates): string[] {
   const { stage, share } = stoneStage(state);
-  return [`Stone · ${stage} · ${percent(share)}`, `${ELEMENT_SYMBOL.Spirit} Spirit · ${fmtRate(rates.spirit)} qi/s into the Stone`];
+  return [`Stone · ${stage} · ${percent(share)}`, ...multiplicatioLine(state), `${ELEMENT_SYMBOL.Spirit} Spirit · ${fmtRate(rates.spirit)} qi/s into the Stone`];
 }
+
+/** `Multiplicatio · 3 · ×1 000 000`, once a Stone is made; nothing before. */
+function multiplicatioLine(state: GameState): string[] {
+  const { made, multiplier } = multiplicatio(state);
+  return made > 0 ? [`Multiplicatio · ${made} · ×${fmt(multiplier)}`] : [];
+}
+
+/** The summary's line for a Stone made in Multiplicatio, `The Stone is made · <n>`: the first is the finale's (#53), so nothing for it, or for none. */
+export const stoneMadeLine = (made: number | null | undefined): string | null => (made != null && made >= 2 ? `The Stone is made · ${made}` : null);
 
 /** `Stone · Black ▕█████░░░░░▏ 50%`: the current stage and its share filled. */
 export function stoneLine(state: GameState): string {

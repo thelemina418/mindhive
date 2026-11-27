@@ -1,6 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt, fmtRate } from '../engine/num';
-import { absorbedShare, breatherLength, canSwarm, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, jellyGain, keyOf, pointsLit, readyToTend, remaining, stoneStage, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
+import { absorbedShare, breatherLength, canSwarm, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, jellyGain, keyOf, pointsLit, readyToTend, remaining, stoneMadeBy, stoneStage, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector, inspectedCell, type Inspected } from './Inspector';
@@ -295,7 +295,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           <>
             {/* The last result, shown beside the usual controls: no prompt stands between it and tending. */}
             {s.report &&
-              (isBreather(s.report) ? <BreatherSummary result={s.report} /> : <SessionSummary report={s.report} />)}
+              (isBreather(s.report) ? <BreatherSummary result={s.report} made={stoneMadeBy(s, s.report.stone)} /> : <SessionSummary report={s.report} made={stoneMadeBy(s, s.report.stone)} />)}
             {dialog ? (
               <BeginFlowDialog state={s} draft={begin} dispatch={dispatch} now={now} />
             ) : (
