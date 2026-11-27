@@ -59,7 +59,7 @@ describe('the recurring Citrinitas milestones (#34)', () => {
     expect(rings.some((m) => m.reached(openToTheAbyss()))).toBe(false);
   });
 
-  it('reaches an averse shell’s milestone once it falls with the Goal line on it, the Abyss reached or not', () => {
+  it('reaches an averse shell’s milestone once it falls with the Goal line on it, and none once the Abyss is reached', () => {
     const shells = recurring.filter((m) => m.id.startsWith('averse-'));
     const s = citrinitasState();
     const opened = Object.fromEntries(
@@ -69,7 +69,7 @@ describe('the recurring Citrinitas milestones (#34)', () => {
       .find((m) => m.id === 'place-on-joined-cells')!
       .tend({ ...s, hive: { ...s.hive, cells: { ...s.hive.cells, ...opened }, conquered: Object.keys(opened) } }, 0);
     expect(shells.map((m) => m.reached(moonDown))).toEqual([true, false, false, false, false, false]);
-    expect(shells.every((m) => m.reached(openToTheAbyss()))).toBe(true);
+    expect(shells.some((m) => m.reached(openToTheAbyss()))).toBe(false);
   });
 });
 
@@ -85,10 +85,16 @@ describe('the Supernals’ points milestones (#36)', () => {
   });
 
   it('is reached as the Supernals sanctum absorbs a tenth, then three tenths, of its resistance (#37)', () => {
-    const { state } = besideSupernals();
+    const state = PLAYERS.plain.find((m) => m.id === 'build-meeting')!.tend(openToTheAbyss(), 0);
     expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.05)))).toEqual([false, false]);
     expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.2)))).toEqual([true, false]);
     expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.35)))).toEqual([true, true]);
+  });
+
+  it('is not reached while the Goal line names an earlier item, so a point lit unseen does not count (#33)', () => {
+    // Sol never placed: the Goal line still asks for it as the points light.
+    const { state } = besideSupernals();
+    expect([binah, chokmah].map((m) => m.reached(holdingSupernals(state, 0.35)))).toEqual([false, false]);
   });
 });
 

@@ -219,6 +219,14 @@ export const earn = <S extends Pick<GameState, 'honey' | 'hiveHoney'>>(state: S,
   hiveHoney: add(state.hiveHoney, made),
 });
 
+/**
+ * What the Goal line and the Supernals' points are judged from: the layout,
+ * the unsealed planets, the swarm count (which gives the arc), the history
+ * (the jelly the swarms paid), whether the Abyss is crossed and the qi each
+ * qliphah has absorbed (absent counts as not crossed and none absorbed).
+ */
+export type Judged = Pick<GameState, 'hive' | 'unsealed' | 'swarms' | 'history'> & Partial<Pick<GameState, 'abyssCrossed' | 'absorbed'>>;
+
 /** The royal jelly every swarm so far has paid, in all: spent or not, it only grows. */
 export const jellyPaid = (state: Pick<GameState, 'history'>): Num =>
   state.history.reduce((paid, e) => (e.kind === 'swarm' ? add(paid, e.jelly) : paid), ZERO);

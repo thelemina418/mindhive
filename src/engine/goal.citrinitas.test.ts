@@ -225,6 +225,19 @@ describe('Citrinitas’s Goal line through the Supernals’ points (#36)', () =>
     expect(goal(holding(0.99))).toBe('Cross the Abyss');
   });
 
+  it('names the next point once the Abyss is reached, ahead of any averse shell still standing', () => {
+    const standing = (share: number): GameState => holdingSupernals(shellOpened(laid(FOUR, besideSupernals(citrinitas(4)).state)), share);
+    expect(standing(0).hive.cells[standing(0).hive.shells.Moon!]!.kind).toBe('sealed');
+    expect(goal(standing(0))).toBe('Light Binah');
+    expect(goal(standing(0.11))).toBe('Light Chokmah');
+    expect(goal(standing(0.31))).toBe('Cross the Abyss');
+  });
+
+  it('counts no averse shell that falls once the Abyss is reached, when the Goal line names a point', () => {
+    const reached = shellOpened(laid(FOUR, besideSupernals(citrinitas(4)).state));
+    expect(shellFallMovedGoal(shellsFallen(reached, ['Moon']), 'Moon')).toBe(false);
+  });
+
   it('counts every point lit once the Abyss is crossed', () => {
     for (const text of ['Light Binah', 'Light Chokmah']) {
       expect(GOALS.Citrinitas.find((g) => g.text === text)!.done({ ...citrinitas(4), abyssCrossed: true })).toBe(true);

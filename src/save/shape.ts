@@ -4,7 +4,7 @@
  * the Queen levels and the history entries on their own, since which cell holds which state depends on the seed and on
  * play, and a fresh game has no levels to compare against.
  */
-import { initialState, isDecan, QUEEN_ITEMS, TREE_ORDER, TUNING, type GameState } from '../engine/engine';
+import { initialState, isDecan, QUEEN_ITEMS, SHELLS, TREE_ORDER, TUNING, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -76,7 +76,7 @@ const sanctumsFit = (sanctums: unknown): boolean =>
   isPlain(sanctums) && Object.entries(sanctums).every(([holder, k]) => HOLDERS.includes(holder) && typeof k === 'string');
 
 /** The planets an averse shell may be laid for: every planet but ♄ (#35). */
-const SHELL_PLANETS: readonly string[] = TREE_ORDER.filter((p) => p !== 'Saturn');
+const SHELL_PLANETS: readonly string[] = SHELLS.map((s) => s.planet);
 
 /**
  * Whether `shells` maps planets with an averse shell to cell keys: which

@@ -5,29 +5,18 @@
  */
 import { arcOf, arcRules } from './arc';
 import { TUNING, type BuiltArc } from './catalogue';
-import { hexOf, keyOf, OPENING_DIRECTION, ring, type CellKey, type Hive, type Planet } from './hive';
+import { hexOf, keyOf, OPENING_DIRECTION, ring, type Hive, type Planet } from './hive';
 import { pointLit, type SupernalPoint } from './supernals';
-import type { Num } from './num';
 import { bordersHive } from './target';
 import { hiveRates } from './routing';
 import { spiritForms } from './meeting';
 import { gte } from './num';
-import { jellyPaid, type HistoryEntry } from './state';
-import { SHELLS, type ShellPlanet } from './shells';
-
-/** What a Goal is judged from: the layout, the unsealed planets, the swarm count (which gives the arc) and the history (the jelly the swarms paid). */
-type Judged = {
-  readonly hive: Hive;
-  readonly unsealed: readonly Planet[];
-  readonly swarms: number;
-  readonly history: readonly HistoryEntry[];
-  /** Whether the Abyss is crossed; absent counts as not. */
-  readonly abyssCrossed?: boolean;
-  /** The qi each qliphah has absorbed, which lights the Supernals' points; absent counts as none. */
-  readonly absorbed?: Readonly<Record<CellKey, Num>>;
-};
+import { jellyPaid, type Judged } from './state';
+import { fallenShells, shellName, SHELLS, standing, type ShellPlanet } from './shells';
 
 export interface GoalItem {
+  /** A stable name for the item, which its copy may change without moving. */
+  readonly id: string;
   /** The Goal line's copy, naming a thing the player can see. */
   readonly text: string;
   readonly done: (state: Judged) => boolean;
@@ -82,13 +71,13 @@ const swarmed = (state: Judged): boolean => state.swarms >= 1;
 
 /** Nigredo's priority list. Its last item, `Swarm`, is done once the hive has swarmed. */
 const NIGREDO_GOALS: readonly GoalItem[] = [
-  { text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
-  { text: 'Conquer the shell beside the Heart', done: shellConquered },
-  { text: 'Reach the ☿ sanctum', done: reached('Mercury') },
-  { text: 'Unseal ☿', done: unsealed('Mercury') },
-  { text: 'Reach the ♀ sanctum', done: reached('Venus') },
-  { text: 'Unseal ♀', done: unsealed('Venus') },
-  { text: 'Swarm', done: swarmed },
+  { id: 'place-sol', text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
+  { id: 'conquer-heart-shell', text: 'Conquer the shell beside the Heart', done: shellConquered },
+  { id: 'reach-mercury', text: 'Reach the ☿ sanctum', done: reached('Mercury') },
+  { id: 'unseal-mercury', text: 'Unseal ☿', done: unsealed('Mercury') },
+  { id: 'reach-venus', text: 'Reach the ♀ sanctum', done: reached('Venus') },
+  { id: 'unseal-venus', text: 'Unseal ♀', done: unsealed('Venus') },
+  { id: 'swarm', text: 'Swarm', done: swarmed },
 ];
 
 /**
@@ -100,16 +89,16 @@ const NIGREDO_GOALS: readonly GoalItem[] = [
  * arc is Citrinitas and its own list applies.
  */
 const ALBEDO_GOALS: readonly GoalItem[] = [
-  { text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
-  { text: 'Conquer the shell beside the Heart', done: shellConquered },
-  { text: 'Reach the ♂ sanctum', done: reached('Mars') },
-  { text: 'Unseal ♂', done: unsealed('Mars') },
-  { text: 'Reach the ♃ sanctum', done: reached('Jupiter') },
-  { text: 'Unseal ♃', done: unsealed('Jupiter') },
-  { text: `Swarm until ${TUNING.saturnJelly} royal jelly has been paid in all`, done: saturnJellyPaid },
-  { text: 'Reach the ♄ sanctum', done: reached('Saturn') },
-  { text: 'Unseal ♄', done: unsealed('Saturn') },
-  { text: 'Swarm', done: swarmed },
+  { id: 'place-sol', text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
+  { id: 'conquer-heart-shell', text: 'Conquer the shell beside the Heart', done: shellConquered },
+  { id: 'reach-mars', text: 'Reach the ♂ sanctum', done: reached('Mars') },
+  { id: 'unseal-mars', text: 'Unseal ♂', done: unsealed('Mars') },
+  { id: 'reach-jupiter', text: 'Reach the ♃ sanctum', done: reached('Jupiter') },
+  { id: 'unseal-jupiter', text: 'Unseal ♃', done: unsealed('Jupiter') },
+  { id: 'pay-saturn-jelly', text: `Swarm until ${TUNING.saturnJelly} royal jelly has been paid in all`, done: saturnJellyPaid },
+  { id: 'reach-saturn', text: 'Reach the ♄ sanctum', done: reached('Saturn') },
+  { id: 'unseal-saturn', text: 'Unseal ♄', done: unsealed('Saturn') },
+  { id: 'swarm', text: 'Swarm', done: swarmed },
 ];
 
 /** Whether this hive was founded in Citrinitas: it reaches Citrinitas's radius. */
@@ -129,20 +118,6 @@ export function abyssReached(state: Pick<Judged, 'hive' | 'abyssCrossed'>): bool
   const site = state.hive.sanctums.Supernals;
   return crossed(state) || (!!site && state.hive.cells[site]?.kind === 'sealed' && bordersHive(state.hive, hexOf(site)));
 }
-
-/**
- * Whether `planet`'s averse shell is not standing in this hive: conquered, or
- * never laid (the hive ♄ fell in, or one saved before the shells).
- */
-const shellDown =
-  (planet: ShellPlanet) =>
-  (state: Judged): boolean => {
-    const k = state.hive.shells[planet];
-    return k === undefined || state.hive.cells[k]?.kind !== 'sealed';
-  };
-
-/** The Goal naming `planet`'s averse shell. */
-const conquerShellText = (planet: ShellPlanet): string => `Conquer ${SHELLS.find((s) => s.planet === planet)!.name}`;
 
 /** `done`, or the Abyss crossed: once it is, every earlier Citrinitas Goal is done, in every later hive. */
 const orCrossed =
@@ -164,8 +139,23 @@ const ringNamed = (state: Judged, n: number): boolean => !abyssReached(state) &&
 
 /** `Conquer ring n`: done once it has fallen, or where the Goal line does not name it. */
 const conquerRing = (n: number): GoalItem => ({
+  id: `conquer-ring-${n}`,
   text: `Conquer ring ${n}`,
   done: orCrossed((state) => ringFallen(state.hive, n) || !ringNamed(state, n)),
+});
+
+/**
+ * Whether the Goal line names `planet`'s averse shell in this hive: until the
+ * Abyss is reached, when it names the Supernals' points instead, ahead of any
+ * shell still standing (spec 07: each point has its own Goal line).
+ */
+const shellNamed = (state: Judged): boolean => !abyssReached(state);
+
+/** `Conquer <shell>`: done once it is not standing (conquered, or never laid in this hive), or where the Goal line does not name it. */
+const conquerShell = (planet: ShellPlanet): GoalItem => ({
+  id: `conquer-shell-${planet.toLowerCase()}`,
+  text: `Conquer ${shellName(planet)}`,
+  done: orCrossed((state) => !standing(state.hive, planet) || !shellNamed(state)),
 });
 
 /** Whether the Supernals' `point` is lit (supernals.ts): every point once the Abyss is crossed. */
@@ -181,24 +171,25 @@ const lit =
  * (#34; ring 4 only where the Supernals are not mapped), so every hive's Goal
  * moves on as they fall, then `Make Spirit` before the Abyss, since only
  * Spirit crosses it. Once reached, the Supernals' points light in turn,
- * Binah, Chokmah, then Kether, which is the crossing (#36). Once the Abyss is
+ * Binah, Chokmah, then Kether, which is the crossing (#36); from then the
+ * Goal line names the next point, not any shell still standing. Once the Abyss is
  * crossed the Goal reads `The Abyss is crossed`, never done, in every hive
  * until spec 08 replaces it.
  */
 const CITRINITAS_GOALS: readonly GoalItem[] = [
-  { text: 'Place Sol where its qi reaches the Heart', done: orCrossed(solReachesHeart) },
-  { text: 'Conquer the shell beside the Heart', done: orCrossed(shellConquered) },
-  { text: 'Swarm', done: orCrossed(citrinitasHive) },
+  { id: 'place-sol', text: 'Place Sol where its qi reaches the Heart', done: orCrossed(solReachesHeart) },
+  { id: 'conquer-heart-shell', text: 'Conquer the shell beside the Heart', done: orCrossed(shellConquered) },
+  { id: 'swarm', text: 'Swarm', done: orCrossed(citrinitasHive) },
   ...[1, 2, 3].map(conquerRing),
-  ...SHELLS.map(({ planet }) => ({ text: conquerShellText(planet), done: orCrossed(shellDown(planet)) })),
+  ...SHELLS.map(({ planet }) => conquerShell(planet)),
   conquerRing(4),
-  { text: `Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all`, done: orCrossed(abyssJellyPaid) },
-  { text: 'Make Spirit', done: orCrossed(spiritMade) },
-  { text: 'Reach the Abyss', done: abyssReached },
-  { text: 'Light Binah', done: lit('Binah') },
-  { text: 'Light Chokmah', done: lit('Chokmah') },
-  { text: 'Cross the Abyss', done: crossed },
-  { text: 'The Abyss is crossed', done: () => false },
+  { id: 'pay-abyss-jelly', text: `Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all`, done: orCrossed(abyssJellyPaid) },
+  { id: 'make-spirit', text: 'Make Spirit', done: orCrossed(spiritMade) },
+  { id: 'reach-abyss', text: 'Reach the Abyss', done: abyssReached },
+  { id: 'light-binah', text: 'Light Binah', done: lit('Binah') },
+  { id: 'light-chokmah', text: 'Light Chokmah', done: lit('Chokmah') },
+  { id: 'cross-abyss', text: 'Cross the Abyss', done: crossed },
+  { id: 'abyss-crossed', text: 'The Abyss is crossed', done: () => false },
 ];
 
 /**
@@ -216,12 +207,12 @@ export const GOALS: Readonly<Record<BuiltArc, readonly GoalItem[]>> = {
 
 /**
  * Whether the Goal line, in a hive founded in Citrinitas with the Abyss not
- * crossed, is past the item `text`: it and every item before it done.
+ * crossed, is past the item `id`: it and every item before it done.
  */
-function goalPast(state: Judged, text: string): boolean {
+function goalPast(state: Judged, id: string): boolean {
   if (arcOf(state) !== 'Citrinitas' || !citrinitasHive(state) || crossed(state)) return false;
   const list = GOALS.Citrinitas;
-  const at = list.findIndex((g) => g.text === text);
+  const at = list.findIndex((g) => g.id === id);
   return at >= 0 && list.slice(0, at + 1).every((g) => g.done(state));
 }
 
@@ -232,17 +223,27 @@ function goalPast(state: Judged, text: string): boolean {
  * an earlier item stands counts once that one is done.
  */
 export function ringFallMovedGoal(state: Judged, n: number): boolean {
-  return ringNamed(state, n) && ringFallen(state.hive, n) && goalPast(state, conquerRing(n).text);
+  return ringNamed(state, n) && ringFallen(state.hive, n) && goalPast(state, conquerRing(n).id);
 }
 
 /**
  * Whether `planet`'s averse shell falling has moved the Goal line on in this
- * hive (#34, #35): the shell laid and conquered, and the Goal line past it.
- * A shell taken out of order counts once those before it have fallen.
+ * hive (#34, #35): the shell laid and conquered, named (the Abyss not yet
+ * reached), and the Goal line past it. A shell taken out of order counts once
+ * those before it have fallen.
  */
 export function shellFallMovedGoal(state: Judged, planet: ShellPlanet): boolean {
-  const k = state.hive.shells[planet];
-  return k !== undefined && state.hive.cells[k]?.kind !== 'sealed' && goalPast(state, conquerShellText(planet));
+  return fallenShells(state.hive).includes(planet) && shellNamed(state) && goalPast(state, conquerShell(planet).id);
+}
+
+/**
+ * Whether the Supernals' `point` lighting has moved the Goal line on in this
+ * hive (#33, #36): the point lit and the Goal line past `Light <point>`, so a
+ * point that lights while an earlier item stands counts once that one is done.
+ * Never once the Abyss is crossed, which lights every point at once.
+ */
+export function pointLitMovedGoal(state: Judged, point: Exclude<SupernalPoint, 'Kether'>): boolean {
+  return pointLit(state, point) && goalPast(state, `light-${point.toLowerCase()}`);
 }
 
 /** The one Goal to show now: the first not-done item of the arc's list, or the last when all are done. */

@@ -2027,3 +2027,22 @@ With #35's provisional multiples and #36's thirds, the plain player had 55 flat 
 - **The shells' resistance test** (`shells.test.ts`) now reads Gamaliel ≥ ring 4's ordinary qliphah, where #35 had it strictly above. The rules kept are #35's acceptance (rising in the order of the spheres) and #33's (no resistance lowered).
 - **The generator digest** (`shells.test.ts`) now leaves out the Supernals cell's resistance, as it does a corner's, since the multiple sets it. `citrinitasAbyss` is re-pinned once, and gives the same digest at ×45 000 and ×60 000. Every other arc's digest is unchanged.
 - **Inspector**: `Binah lights at 10%` and `Chokmah lights at 30%`, read from `TUNING`.
+
+### Review fixes on the Citrinitas milestones branch (#33)
+
+**Built**: the integration review's fixes. One behaviour change, the rest refactors with behaviour kept.
+- **The Supernals' points show on the Goal line** (spec 07: each point has its own Goal line; #33: a milestone counts only when the game marks it). `Conquer <shell>` stood before `Reach the Abyss`, so in the crossing hive the Goal named a shell still standing while Binah and Chokmah lit unseen (seed 7). Now, once the Abyss is reached, every shell counts done for the Goal line (`shellNamed`), so it names the next point. A shell that falls after that is no milestone (`shellFallMovedGoal`), as no ring is. `binah-lit` and `chokmah-lit` count only once the Goal line is past `Light Binah` / `Light Chokmah` (`pointLitMovedGoal`, like `ringFallMovedGoal`). Tests: `goal.citrinitas.test.ts`, `registry.citrinitas.test.ts`.
+- **Goal ids**: every `GoalItem` has a stable `id`; `goalPast` matches on it, not the display text.
+- **ADR 0006**: `averseShells` takes ring 4 from the arc table it is given (`table.rings[3]`), not `TUNING.resistance.Citrinitas`. Its comment now says what the code guarantees (no corner on or beside an opening cell, none on a sanctum's cell; a corner may border one), and `mechanics-citrinitas.md` gives the geometric reason.
+- **Refactors**: one `Judged` type (`state.ts`) for the Goal line and the points; `shellName` and `standing` (shells.ts) replace goal.ts's copies; `PLANET_SYMBOL` replaces the registry's own symbols; `ShellPlanet` in catalogue.ts and hive.ts, and the save shape reads `SHELLS`. Inspector: each doc comment back on its function, `sanctum` → `dimName`, the `1e-9` is `FLOAT_SLACK` (format.ts).
+- **DESIGN.md**: the Supernal points' lit state is opacity (0.45 → 1), never hue.
+
+**Pace** (150h, seeds 1, 4, 5, 7, 42, both players): no player rule changed, so every milestone hour, the crossings and every pin are unchanged, and the searching player's reports are #37's to the line. Only the plain player's Citrinitas flat stretches moved, where shells that fell after the Abyss was reached no longer count:
+
+| Seed | Abyss crossed | Flat stretches over 3h (longest; excess) | Was (#37) |
+|---|---|---|---|
+| 1 | 138.3 (13) | 12 (5.0h; 9.7h) | 11 (5.0h; 9.4h) |
+| 4 | 135.0 (13) | 13 (5.8h; 15.0h) | same |
+| 5 | 129.2 (13) | 9 (8.3h; 17.1h): Chokmah 120.8h → crossed 129.2h is now one stretch | 10 (8.3h; 12.4h) |
+| 7 | 140.0 (13) | 13 (6.7h; 15.8h): Chokmah 134.2h → crossed 140.0h, 5.8h | 12 (6.7h; 13.0h) |
+| 42 | 131.7 (14) | 13 (5.0h; 11.0h) | same |
