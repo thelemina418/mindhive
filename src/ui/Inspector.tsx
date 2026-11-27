@@ -4,6 +4,7 @@ import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
 import { signReadout } from './ZodiacRow';
 import { queenEffectLine, queenReadout } from './QueenRow';
 import { decanReadout } from './DecanRow';
+import { fillsStone, heartStoneLines } from './Stone';
 import {
   absorbedShare,
   nextPoint,
@@ -242,8 +243,8 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
       return [
         'Heart',
         `Honey  ${fmt(state.honey)}  · ${fmtRate(rates.honey)}/s`,
-        // Spirit makes honey here too; its rate shows once any arrives.
-        ...(gt(rates.spirit, 0) ? [`${ELEMENT_SYMBOL.Spirit} Spirit · ${fmtRate(rates.spirit)} qi/s`] : []),
+        // In Rubedo, Spirit here fills the Stone (#52); before, it makes honey, its rate shown once any arrives.
+        ...(fillsStone(state) ? heartStoneLines(state, rates) : gt(rates.spirit, 0) ? [`${ELEMENT_SYMBOL.Spirit} Spirit · ${fmtRate(rates.spirit)} qi/s`] : []),
       ];
     case 'sealed':
       if (at.sanctum === 'Supernals') {

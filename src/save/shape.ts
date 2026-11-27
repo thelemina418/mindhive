@@ -135,7 +135,7 @@ const template = (): unknown => {
 /**
  * Whether a decoded `state` has a game state's shape: `fits` the template, its
  * hive's cells `cellsFit`, its sanctums `sanctumsFit`, its shells `shellsFit` and `signShellsFit`, its crystals `crystalsFit`, its sign levels `levelsFit`, its Queen levels
- * `queenFits`, its decans `decansFit` and `revealedFit`, its history `historyFits` and its auto-swarm setting `autoSwarmFits`.
+ * `queenFits`, its decans `decansFit` and `revealedFit`, its history `historyFits`, its Stones made `isCount` and its auto-swarm setting `autoSwarmFits`.
  */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
@@ -151,6 +151,7 @@ export function isGameState(state: unknown): state is GameState {
     decansFit(s.decans) &&
     revealedFit(s.revealedDecans) &&
     historyFits(s.history) &&
+    isCount(s.stonesMade) &&
     autoSwarmFits(s.autoSwarm)
   );
 }

@@ -49,7 +49,7 @@ describe('the Swarm button', () => {
 
   it('is absent outside tending and while an honesty report is owed', () => {
     expect(ui(startFlow(pastVenus(), 0)).html()).not.toContain('Swarm ·');
-    const owing: GameState = { ...pastVenus(), honesty: { awaySeconds: 60, held: D(0), tide: D(0), planets: {}, diverted: D(0) } };
+    const owing: GameState = { ...pastVenus(), honesty: { awaySeconds: 60, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) } };
     expect(ui(owing).html()).not.toContain('Swarm ·');
   });
 

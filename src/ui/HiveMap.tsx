@@ -1,5 +1,6 @@
 import { releaseCapture } from './drag';
 import { ELEMENT_SYMBOL } from './format';
+import { StoneMark } from './Stone';
 import {
   inTheAbyss,
   CATALOGUE,
@@ -149,6 +150,8 @@ interface CellProps {
   targetShare: number;
   /** The Supernals' points lit. */
   supernalsLit: readonly SupernalPoint[];
+  /** The stages the current Stone has completed, engraved on the Heart's mark; null draws no mark. */
+  stoneStages: number | null;
   cell: Hex;
   picked: boolean;
   inspected: boolean;
@@ -158,7 +161,7 @@ interface CellProps {
   onDrop: () => void;
 }
 
-function Cell({ hive, targetShare, supernalsLit, cell, picked, inspected, available, onClick, onDragStart, onDrop }: CellProps) {
+function Cell({ hive, targetShare, supernalsLit, stoneStages, cell, picked, inspected, available, onClick, onDragStart, onDrop }: CellProps) {
   const k = keyOf(cell);
   const state = hive.cells[k]!;
   const drawn = drawnAs(hive, cell);
@@ -185,6 +188,7 @@ function Cell({ hive, targetShare, supernalsLit, cell, picked, inspected, availa
       <polygon class="outline" points={corners(x, y, SIZE * 0.94)} />
       {(picked || targeted) && <polygon class="inset" points={corners(x, y, SIZE * 0.78)} />}
       {drawn === 'heart' && <polygon class="engraved" points={corners(x, y, SIZE * 0.7)} />}
+      {drawn === 'heart' && stoneStages !== null && <StoneMark x={x} y={y} r={SIZE * 0.45} stages={stoneStages} />}
       {drawn === 'open' && hive.crystals.includes(k) && <polygon class="crystal" points={corners(x, y, SIZE * 0.62)} />}
       {drawn === 'sealed' && <polygon class="shell" points={inverted(x, y, SIZE)} />}
       {/* Visible from the start of Citrinitas, on the Abyss before the swarms have paid enough to map it (#31). */}
@@ -332,6 +336,8 @@ export interface HiveMapProps {
   targetShare?: number;
   /** The Supernals' points lit (#36), brightened on their mark; none by default. */
   supernalsLit?: readonly SupernalPoint[];
+  /** The stages the current Stone has completed (#52), its mark drawn at the Heart from the crossing; null (the default) draws none. */
+  stoneStages?: number | null;
   /** The cell whose glyph is picked up, shown inset, or null. */
   picked: Hex | null;
   /** The cell shown in the Inspector, marked on the map, or null. */
@@ -351,7 +357,7 @@ export interface HiveMapProps {
   onPath: (path: PathName) => void;
 }
 
-export function HiveMap({ hive, targetShare = 0, supernalsLit = [], picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, onPath }: HiveMapProps) {
+export function HiveMap({ hive, targetShare = 0, supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, onPath }: HiveMapProps) {
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
   return (
@@ -362,6 +368,7 @@ export function HiveMap({ hive, targetShare = 0, supernalsLit = [], picked, insp
           hive={hive}
           targetShare={targetShare}
           supernalsLit={supernalsLit}
+          stoneStages={stoneStages}
           cell={c}
           picked={keyOf(c) === pickedKey}
           inspected={keyOf(c) === inspectedKey}

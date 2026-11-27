@@ -8,6 +8,7 @@ import { hiveRates } from './routing';
 import { elementBonus } from './zodiac';
 import { rectifiedLevels } from './rectified';
 import { queenMultiplier } from './queen';
+import { fillStone, stoneProgress, stoneRate } from './stone';
 import { earn, session, type Breather, type BreatherEntry, type GameState } from './state';
 
 /** A path's strength in the layout, 0 while inactive. */
@@ -35,7 +36,7 @@ export function takeBreather(state: GameState, at: number): GameState {
   return {
     ...state,
     session: session('breather', at),
-    breather: { length, elapsed: 0, tide: state.tide, released: ZERO, made: ZERO },
+    breather: { length, elapsed: 0, tide: state.tide, released: ZERO, made: ZERO, stone: 0 },
     banked: null,
     report: null,
   };
@@ -54,10 +55,13 @@ export function endBreather(state: GameState, at: number): GameState {
     ...state,
     session: session('tending', at),
     breather: null,
-    report: result,
+    report: { ...result, stone: b.stone },
     history: [...state.history, result],
   };
 }
+
+/** The Spirit into the Stone over `seconds` of breather: its breather rate, run ×`TUNING.breather` (#52). */
+export const breatherSpirit = (state: GameState, seconds: number) => mul(stoneRate(state, 'breather'), TUNING.breather * seconds);
 
 /** The hive's honey over `seconds` of breather: its breather rates, run ×`TUNING.breather`. */
 export const breatherHoney = (state: GameState, seconds: number) =>
@@ -78,9 +82,11 @@ export function breathe(state: GameState, b: Breather, seconds: number): GameSta
   const releasing = sub(released, b.released);
   const samekh = 1 + (TUNING.paths.Samekh - 1) * strengthOf(state, 'Samekh');
   const made = add(hive, mul(releasing, samekh * elementBonus(rectifiedLevels(state.hive, state.zodiac), 'Water') * queenMultiplier(state.queen)));
+  // The hive at ×2 fills the Stone too; the released Tide arrives as Water, never Spirit.
+  const filled = fillStone(earn(state, made), breatherSpirit(state, seconds));
   return {
-    ...earn(state, made),
+    ...filled,
     tide: sub(state.tide, releasing),
-    breather: { ...b, elapsed, released, made: add(b.made, made) },
+    breather: { ...b, elapsed, released, made: add(b.made, made), stone: b.stone + stoneProgress(filled) - stoneProgress(state) },
   };
 }

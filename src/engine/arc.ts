@@ -57,6 +57,11 @@ export interface ArcRules {
    * once the jelly a swarm would pay reaches the player's threshold. Rubedo only.
    */
   readonly autoSwarm: boolean;
+  /**
+   * Whether Spirit that reaches the Heart fills the Philosopher's Stone
+   * instead of making honey (spec 08, #52). Rubedo only.
+   */
+  readonly fillsStone: boolean;
 }
 
 /**
@@ -68,10 +73,10 @@ export interface ArcRules {
  * is laid out as a Citrinitas hive with the Abyss crossed.
  */
 const RULES: Readonly<Record<BuiltArc, Omit<ArcRules, 'resistance'>>> = {
-  Nigredo: { radius: 2, automatedTargeting: false, autoBuy: false, spirit: false, revealsDecans: false, varieties: 1, autoSwarm: false },
-  Albedo: { radius: 3, automatedTargeting: true, autoBuy: false, spirit: false, revealsDecans: false, varieties: 2, autoSwarm: false },
-  Citrinitas: { radius: 4, automatedTargeting: true, autoBuy: true, spirit: true, revealsDecans: true, varieties: 3, autoSwarm: false },
-  Rubedo: { radius: 4, automatedTargeting: true, autoBuy: true, spirit: true, revealsDecans: true, varieties: 3, autoSwarm: true },
+  Nigredo: { radius: 2, automatedTargeting: false, autoBuy: false, spirit: false, revealsDecans: false, varieties: 1, autoSwarm: false, fillsStone: false },
+  Albedo: { radius: 3, automatedTargeting: true, autoBuy: false, spirit: false, revealsDecans: false, varieties: 2, autoSwarm: false, fillsStone: false },
+  Citrinitas: { radius: 4, automatedTargeting: true, autoBuy: true, spirit: true, revealsDecans: true, varieties: 3, autoSwarm: false, fillsStone: false },
+  Rubedo: { radius: 4, automatedTargeting: true, autoBuy: true, spirit: true, revealsDecans: true, varieties: 3, autoSwarm: true, fillsStone: true },
 };
 
 /** `arc`'s rules: its radius and targeting, and its tuned resistance table. */

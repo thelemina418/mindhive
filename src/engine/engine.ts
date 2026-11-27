@@ -9,7 +9,8 @@ import { allowedPlanets } from './levels';
 import { markSeen, openingGrimoire, reveal } from './grimoire';
 import { createHabit, reattune, setIntention } from './habits';
 import { answerHonesty, away, beginFlow, credit, endFlow, join, pauseFlow, remainingSeconds } from './flow';
-import { breathe, breatherHoney, endBreather, takeBreather } from './breather';
+import { breathe, breatherHoney, breatherSpirit, endBreather, takeBreather } from './breather';
+import { fillStone, stoneProgress, stoneRate } from './stone';
 import { buySign, signAffordable, SIGNS } from './zodiac';
 import { swarm } from './swarm';
 import { buyQueen } from './queen';
@@ -40,6 +41,7 @@ export { isIntention, nextHabitId, unsealedPlanets } from './habits';
 export { bankedFor, isFlowLength, remainingSeconds } from './flow';
 export { breatherLength } from './breather';
 export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
+export { fillStone, STAGES, stageSize, stoneProgress, stoneRate, stoneStage, stoneTotal, type Stage, type StoneStage } from './stone';
 export { autoBuy, buyCheapest, buyCheapestWhileAffordable, cheapestOpenSigns } from './auto-buy';
 export { spiritForms } from './meeting';
 export { planetRectification, planetRectified, rectifiedLevels, signRectified } from './rectified';
@@ -99,6 +101,8 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     revealedDecans: [],
     abyssCrossed: false,
     autoSwarm: { on: false, threshold: null },
+    stone: ZERO,
+    stonesMade: 0,
   });
 }
 
@@ -250,19 +254,22 @@ function produce(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'breather') {
     if (state.session.mode === 'breather' && state.breather) return breathe(state, state.breather, seconds);
     // Outside a running breather (pace runs, previews): the hive at ×2, nothing released.
-    return earn(state, breatherHoney(state, seconds));
+    return fillStone(earn(state, breatherHoney(state, seconds)), breatherSpirit(state, seconds));
   }
   const rates = hiveRates(state, mode);
   const made = mul(rates.honey, seconds);
   const fixed = mul(rates.tide, seconds);
+  // In Rubedo the Spirit at the Heart fills the Stone, held like honey in hidden flow (#52).
+  const spirit = mul(stoneRate(state, mode), seconds);
   const s = state.session;
   const planet: Planet | null = sessionPlanet(state);
   if (!state.visible) {
-    const provisional = join(s.provisional, away(seconds, made, fixed, planet));
+    const provisional = join(s.provisional, away(seconds, made, fixed, planet, spirit));
     return { ...state, session: { ...s, provisional } };
   }
-  const produced = { ...earn(state, made), tide: add(state.tide, fixed) };
-  return credit({ ...produced, session: { ...s, trusted: s.trusted + seconds, made: add(s.made, made) } }, seconds, planet ? { [planet]: seconds } : {});
+  const produced = fillStone({ ...earn(state, made), tide: add(state.tide, fixed) }, spirit);
+  const stone = s.stone + stoneProgress(produced) - stoneProgress(state);
+  return credit({ ...produced, session: { ...s, trusted: s.trusted + seconds, made: add(s.made, made), stone } }, seconds, planet ? { [planet]: seconds } : {});
 }
 
 /**

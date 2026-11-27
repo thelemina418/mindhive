@@ -15,7 +15,7 @@ One hex of the hive. Cells are rare, precious and unlocked slowly.
 _Avoid_: Tile, slot, hex
 
 **Heart**:
-The fixed central cell of the hive, from which the hive grows outward in rings.
+The fixed central cell of the hive, from which the hive grows outward in rings. In Rubedo, Spirit that reaches it fills the Philosopher's Stone instead of making honey. Kether is the Heart's role on the Tree, never its name in copy.
 _Avoid_: Kether cell, queen, core, origin
 
 **Planet**:
@@ -250,8 +250,12 @@ The three highest sephiroth beyond the Abyss, and the sanctum that holds them: o
 _Avoid_: Boss, final gate
 
 **Philosopher's Stone**:
-The final project of Rubedo. Completing it ends the designed game.
+The final project of Rubedo. In Rubedo, Spirit that reaches the Heart fills it instead of making honey, through four stages in turn, and its progress is kept by every swarm. Completing it ends the designed game.
 _Avoid_: Endgame, win condition
+
+**Stage**:
+One of the Philosopher's Stone's four, Black, White, Yellow and Red, filled in turn by Spirit at the Heart.
+_Avoid_: Phase, level, tier
 
 **Multiplicatio**:
 The endless post-game after the Stone is completed.

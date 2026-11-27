@@ -34,7 +34,7 @@ export interface Route {
 export interface HiveRates {
   /** Honey per second made at the Heart. */
   readonly honey: Num;
-  /** Spirit qi per second arriving at the Heart. */
+  /** Spirit qi per second arriving at the Heart: in Rubedo, what fills the Philosopher's Stone (#52). */
   readonly spirit: Num;
   /** Qi per second fixed into Tide. */
   readonly tide: Num;
@@ -103,7 +103,7 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
 const honeyOf = (qi: Qi, zodiac: SignLevels, queen: number): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire') * queen);
 
 function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean, arc: BuiltArc): HiveRates {
-  const spiritForms = arcRules(arc).spirit;
+  const { spirit: spiritForms, fillsStone } = arcRules(arc);
   const queen = queenMultiplier(queenLevels);
   // A planet's decans whose shapes the route passes sum into one factor beside its signs' (ADR 0004).
   const decanFactor = decanFactors(hive, decans);
@@ -185,7 +185,8 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
     const arrived = atTheHeart(hive, cells, flowAlong(context, cells, emitted, ruler, passing));
     const { tints } = arrived;
     const qi = arrived.qi.tint === 'Spirit' && gimel !== 1 ? { ...arrived.qi, rate: mul(arrived.qi.rate, gimel) } : arrived.qi;
-    const made = honeyOf(qi, zodiac, queen);
+    // In Rubedo, Spirit at the Heart fills the Stone instead of making honey (#52).
+    const made = fillsStone && qi.tint === 'Spirit' ? ZERO : honeyOf(qi, zodiac, queen);
     bySource[keyOf(source)] = add(bySource[keyOf(source)] ?? ZERO, made);
     honey = add(honey, made);
     if (qi.tint === 'Spirit') spirit = add(spirit, qi.rate);
