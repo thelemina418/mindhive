@@ -1,93 +1,35 @@
 /**
- * The variety catalogue and the one table of tunable numbers. Every number the
- * pace runner may tune lives in TUNING; the catalogue only refers to it.
+ * The variety catalogue. Its numbers come from TUNING (tuning.ts), which every
+ * number the pace runner may tune lives in; it is re-exported here.
  */
 import { add, D, mul, type Num } from './num';
-import type { Planet, Variety } from './hive';
-import type { SignLevels } from './state';
+import type { Planet, SanctumHolder, Variety } from './hive';
+import type { ShellPlanet } from './shells';
+import { TUNING } from './tuning';
 
-/** Every tunable number of the hive, in one place (mechanics-nigredo.md). */
-export const TUNING = {
-  /** Raw qi/s a Sol emits. */
-  solEmission: 1,
-  /** Sol's Sulphur: the multiplier on qi passing through it, its own included. */
-  sulphur: 2,
-  /** How much faster the whole hive runs during a breather. */
-  breather: 2,
-  /**
-   * Banking a breather at the end of a flow session (spec 03): its length is
-   * this share of the credited time, clamped to [minSeconds, maxSeconds], and
-   * none is banked under minCredited seconds credited.
-   */
-  banking: { share: 1 / 5, minSeconds: 5 * 60, maxSeconds: 15 * 60, minCredited: 10 * 60 },
-  /** Luna's Salt: the share of passing qi fixed into Tide during flow. */
-  salt: 0.3,
-  /**
-   * The zodiac (spec 05). A sign's next level costs baseCost × costGrowth^level;
-   * a sign with no base cost cannot be bought yet. Each level multiplies the
-   * qi leaving its ruler's glyphs ×rulerMultiplier, and adds triplicityBonus
-   * to its element's honey.
-   */
-  zodiac: {
-    costGrowth: 2.6,
-    rulerMultiplier: 1.25,
-    triplicityBonus: 0.1,
-    baseCost: { Leo: 50, Cancer: 80, Gemini: 2000, Virgo: 3500, Taurus: 6000, Libra: 9000 } as SignLevels,
-  },
-  /**
-   * Each path's base number, which its effect scales by strength
-   * (mechanics-nigredo.md, Paths).
-   */
-  paths: {
-    /** Tide releases ×this (spec 03). */
-    Samekh: 1.5,
-    /** Sol emission +this share. */
-    Ayin: 0.5,
-    /** The share of a stranded source's qi that decays into the nearest route. */
-    Nun: 0.2,
-    /** Breather length +this share (spec 03). */
-    Resh: 0.2,
-    /** Conquest diversion +this many points (spec 04). */
-    Tzaddi: 10,
-    /** The share of a qliphah's drain that qi entering it ignores (spec 04). */
-    Peh: 1,
-  } as Readonly<Record<PathName, number>>,
-  /** Path strength is 1 + this × ln(links). */
-  pathLinks: 0.5,
-  /**
-   * Planet level thresholds, in hours of credited flow time on that planet
-   * (spec 03). Beyond the table each gap is one hour longer than the last:
-   * 23, 30, 38h…
-   */
-  planetLevels: [0.5, 1.5, 3, 5, 8, 12, 17] as readonly number[],
-  /**
-   * Flow session lengths in minutes (spec 03): the presets offered, and the
-   * bounds of a custom length.
-   */
-  flowLengths: { presets: [25, 50, 90] as readonly number[], min: 10, max: 180 },
-  /**
-   * The planet levels that, in Nigredo, bring a Grimoire entry for the variety
-   * to come (spec 03). They grant +1 allowance like any other level.
-   */
-  varietyLevels: [3, 7, 12] as readonly number[],
-  /**
-   * Conquest (spec 04). A qliphah's resistance is resistanceBase ×
-   * 10^(ring²) × swarmFactor^swarms. From ring lockFromRing outward, lockShare
-   * of each ring's ordinary qliphoth (rounded) are element-locked. A glyph
-   * bordering the target sends divertShare of the qi leaving it, after its
-   * drain, into the target; each sealed cell bordering a glyph drains
-   * drainPerQliphah of the qi leaving it, capped at all of it.
-   */
-  conquest: { resistanceBase: 100, swarmFactor: 1.5, divertShare: 0.25, drainPerQliphah: 0.05, lockShare: 0.25, lockFromRing: 2 },
-  /** The elements a qliphah may be locked to in each arc: those the arc can make. */
-  lockElements: { Nigredo: ['Water', 'Air', 'Earth'] } as Readonly<Partial<Record<Arc, readonly Element[]>>>,
-} as const;
+export { TUNING };
 
 /** The four macro stages of the game. */
 export type Arc = 'Nigredo' | 'Albedo' | 'Citrinitas' | 'Rubedo';
 
-/** The six Nigredo paths, by the name of their Hebrew letter. */
-export type PathName = 'Samekh' | 'Ayin' | 'Nun' | 'Resh' | 'Tzaddi' | 'Peh';
+/** The arcs built so far: those `arcOf` can return, and every arc-keyed value covers. */
+export type BuiltArc = Extract<Arc, 'Nigredo' | 'Albedo' | 'Citrinitas'>;
+
+/**
+ * One arc's resistance table (ADR 0005): an ordinary qliphah's resistance in
+ * each ring (rings[0] is ring 1), and each sanctum's as a multiple of its
+ * ring's.
+ */
+export interface ResistanceTable {
+  readonly rings: readonly number[];
+  /** Each sanctum's multiple of its ring's resistance; the Supernals' of ring 4's (Citrinitas only). */
+  readonly sanctums: Readonly<Partial<Record<SanctumHolder, number>>>;
+  /** Each averse shell's multiple of ring 4's resistance (Citrinitas only, #35), rising in the order of the spheres. */
+  readonly shells?: Readonly<Record<ShellPlanet, number>>;
+}
+
+/** The six Nigredo paths, the five Albedo ones and the Citrinitas ones, by the name of their Hebrew letter. */
+export type PathName = 'Samekh' | 'Ayin' | 'Nun' | 'Resh' | 'Tzaddi' | 'Peh' | 'Teth' | 'Lamed' | 'Yod' | 'Kaph' | 'Mem' | 'Zain' | 'Cheth';
 
 export interface PathInfo {
   /** The two planets the path joins. */
@@ -101,7 +43,7 @@ export interface PathInfo {
 }
 
 /** A share as a whole percentage: 0.5 → `50%`. */
-const percent = (share: number): string => `${Math.round(share * 100)}%`;
+export const percent = (share: number): string => `${Math.round(share * 100)}%`;
 
 /** The paths, in the order they are reported (mechanics-nigredo.md, Paths). */
 export const PATHS: Readonly<Record<PathName, PathInfo>> = {
@@ -148,10 +90,70 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
     effect: 'Qi entering a qliphah ignores its drain',
     base: TUNING.paths.Peh,
   },
+  // The five Albedo paths (mechanics-albedo.md, Paths): conquest on ♂'s, reach and rings on ♃'s.
+  Teth: {
+    planets: ['Jupiter', 'Mars'],
+    letter: 'ט',
+    trump: 'Strength',
+    effect: `Qi diverted into the outer ring counts +${percent(TUNING.paths.Teth)}`,
+    base: TUNING.paths.Teth,
+  },
+  Lamed: {
+    planets: ['Mars', 'Sun'],
+    letter: 'ל',
+    trump: 'Justice',
+    effect: `Locked qliphoth take other qi at ${percent(TUNING.paths.Lamed)}`,
+    base: TUNING.paths.Lamed,
+  },
+  Yod: {
+    planets: ['Jupiter', 'Sun'],
+    letter: 'י',
+    trump: 'Hermit',
+    effect: `Sources emit +${percent(TUNING.paths.Yod)} per ring from the Heart`,
+    base: TUNING.paths.Yod,
+  },
+  Kaph: {
+    planets: ['Jupiter', 'Venus'],
+    letter: 'כ',
+    trump: 'Wheel of Fortune',
+    effect: `Qliphoth in the outer ring drain ${percent(TUNING.paths.Kaph)} less`,
+    base: TUNING.paths.Kaph,
+  },
+  Mem: {
+    planets: ['Mars', 'Mercury'],
+    letter: 'מ',
+    trump: 'Hanged Man',
+    effect: `A conquest weakens each qliphah beside it by ${percent(TUNING.paths.Mem)}`,
+    base: TUNING.paths.Mem,
+  },
+  // The Citrinitas paths joining ♄ (mechanics-citrinitas.md, Paths): crystals on ☉'s, conquest on ♂'s.
+  Zain: {
+    planets: ['Saturn', 'Sun'],
+    letter: 'ז',
+    trump: 'Lovers',
+    effect: `A crystal’s factor +${TUNING.paths.Zain}`,
+    base: TUNING.paths.Zain,
+  },
+  Cheth: {
+    planets: ['Saturn', 'Mars'],
+    letter: 'ח',
+    trump: 'Chariot',
+    effect: `Qi diverted counts +${percent(TUNING.paths.Cheth)} against resistance`,
+    base: TUNING.paths.Cheth,
+  },
 };
 
-/** The four elements a glyph may tint qi with. Spirit comes later. */
-export type Element = 'Fire' | 'Water' | 'Air' | 'Earth';
+/** Whether `x` names a path. */
+export const isPath = (x: unknown): x is PathName => typeof x === 'string' && Object.hasOwn(PATHS, x);
+
+/** The four elements a glyph may tint qi with. No glyph tints qi Spirit. */
+export type TintElement = 'Fire' | 'Water' | 'Air' | 'Earth';
+
+/** The kind of a portion of qi: one of the four, or Spirit (🜀), which forms only at a meeting. */
+export type Element = TintElement | 'Spirit';
+
+/** The four elements whose meeting makes Spirit. */
+export const FOUR_ELEMENTS: readonly TintElement[] = ['Fire', 'Water', 'Air', 'Earth'];
 
 export type Principle = 'Sulphur' | 'Salt' | 'Mercury';
 
@@ -162,7 +164,7 @@ export type Principle = 'Sulphur' | 'Salt' | 'Mercury';
 export interface Qi {
   /** qi/s still travelling to the Heart. */
   readonly rate: Num;
-  /** The element of the last glyph that tinted it, or null while raw. */
+  /** The element of the last glyph that tinted it, or null while raw; Spirit from a meeting on, for good. */
   readonly tint: Element | null;
   /** qi/s fixed into Tide along the way so far. */
   readonly fixed: Num;
@@ -171,8 +173,8 @@ export interface Qi {
 export interface VarietyInfo {
   readonly planet: Planet;
   readonly principle: Principle;
-  /** The element this glyph tints passing qi with, or null if it leaves the tint alone. */
-  readonly tint: Element | null;
+  /** The element this glyph tints passing qi with, or null if it leaves the tint alone. Never Spirit. */
+  readonly tint: TintElement | null;
   /** Raw qi/s emitted, for a source; absent for a glyph that emits nothing. */
   readonly emits?: Num;
   /** True when Ayin boosts this source's emission ("Sol emission +50%"). */
@@ -182,6 +184,74 @@ export interface VarietyInfo {
    * (Aphrodite); the router does the pulling.
    */
   readonly pulls?: true;
+  /**
+   * True when the glyph conducts in a straight line across one empty cell
+   * (Thoth): the router and paths treat the cell beyond the gap as adjacent.
+   */
+  readonly jumps?: true;
+  /**
+   * True when the glyph also fixes Tide from every route beside it, once per
+   * route, and spares the glyphs beside it their drain in a breather (Selene).
+   */
+  readonly salts?: true;
+  /**
+   * True when the glyph links in a straight line across any number of empty
+   * cells to the first cell that is not empty (Helios): the router and paths
+   * treat that cell as adjacent.
+   */
+  readonly shines?: true;
+  /**
+   * The sides the glyph closes to routes and path reach: `along` its own ring
+   * (Kronos), so they step to and from it only inward and outward, or
+   * `across` rings (Shabbathai), so they step to and from it only along its ring.
+   */
+  readonly closes?: 'along' | 'across';
+  /**
+   * True when the glyph leaves a crystal on its cell at the end of each
+   * credited flow session in which qi passes through it (Kronos, Shabbathai).
+   */
+  readonly crystallises?: true;
+  /**
+   * True when the qi the glyph sends into the Heart, its own and any route's
+   * it passes on, arrives as Spirit (Shemesh): the router reads it at the
+   * Heart's step (`heart.ts`), so it acts only from ring 1.
+   */
+  readonly sendsSpirit?: true;
+  /**
+   * True when, for meetings, the glyph and the cells two steps from it in a
+   * straight line count as beside each other, across the cell between
+   * (Levanah). Meetings read it (`meeting.ts`); routes do not.
+   */
+  readonly meetsAcross?: true;
+  /**
+   * True when the qi leaving the glyph carries, for meetings, every tint its
+   * walk has taken so far as well as its own (Kokab), so one route through
+   * the four tints meets there. Meetings read it (`meeting.ts`).
+   */
+  readonly gathers?: true;
+  /**
+   * True when the glyph links to the six cells two steps away between the
+   * straight lines, each one step long (Nogah): the router and paths treat
+   * them as adjacent (`reach.ts`).
+   */
+  readonly stepsBetween?: true;
+  /**
+   * How far, in cells, the glyph diverts into the target from: 1, bordering
+   * it, when absent; Ishtar's is TUNING.ishtarReach.
+   */
+  readonly reach?: number;
+  /**
+   * The factor the qi this glyph diverts into the target counts by against
+   * its resistance (Ares); 1 when absent. The qi taken from the route is
+   * unchanged, so honey and `forgone` are too.
+   */
+  readonly conquest?: number;
+  /**
+   * The factor on the qi of any route that passes this glyph or a glyph
+   * beside it (Zeus), once per route however many such glyphs it passes;
+   * absent for every other glyph. The router applies it.
+   */
+  readonly amplifies?: number;
   /** The store this glyph feeds, which the Inspector shows beside it. */
   readonly store?: 'Tide';
   /**
@@ -192,8 +262,15 @@ export interface VarietyInfo {
   readonly step: (qi: Qi, fixing: boolean) => Qi;
 }
 
+/** Sulphur: multiplies the qi passing through, a source's own included. */
+const sulphur = (qi: Qi): Qi => ({ ...qi, rate: mul(qi.rate, TUNING.sulphur) });
+
 /** Mercury: passes qi on without loss. */
 const mercury = (qi: Qi): Qi => qi;
+
+/** Salt: in flow, fixes its share of the qi entering the glyph into Tide; in a breather, nothing. */
+const salt = (qi: Qi, fixing: boolean): Qi =>
+  fixing ? { ...qi, rate: mul(qi.rate, 1 - TUNING.salt), fixed: add(qi.fixed, mul(qi.rate, TUNING.salt)) } : qi;
 
 export const CATALOGUE: Record<Variety, VarietyInfo> = {
   Sol: {
@@ -202,16 +279,42 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
     tint: null,
     emits: D(TUNING.solEmission),
     ayin: true,
-    step: (qi) => ({ ...qi, rate: mul(qi.rate, TUNING.sulphur) }),
+    step: sulphur,
   },
-  Luna: {
-    planet: 'Moon',
-    principle: 'Salt',
-    tint: 'Water',
-    store: 'Tide',
-    step: (qi, fixing) =>
-      fixing ? { ...qi, rate: mul(qi.rate, 1 - TUNING.salt), fixed: add(qi.fixed, mul(qi.rate, TUNING.salt)) } : qi,
+  Helios: {
+    planet: 'Sun',
+    principle: 'Sulphur',
+    tint: null,
+    emits: D(TUNING.solEmission),
+    ayin: true,
+    shines: true,
+    step: sulphur,
   },
+  // Shemesh is a source like Sol; its Fire tint is what it shows its neighbours, since what it sends into the Heart is Spirit.
+  Shemesh: {
+    planet: 'Sun',
+    principle: 'Sulphur',
+    tint: 'Fire',
+    emits: D(TUNING.solEmission),
+    ayin: true,
+    sendsSpirit: true,
+    step: sulphur,
+  },
+  Luna: { planet: 'Moon', principle: 'Salt', tint: 'Water', store: 'Tide', step: salt },
+  Selene: { planet: 'Moon', principle: 'Salt', tint: 'Water', store: 'Tide', salts: true, step: salt },
+  Levanah: { planet: 'Moon', principle: 'Salt', tint: 'Water', store: 'Tide', meetsAcross: true, step: salt },
   Hermes: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', step: mercury },
+  Thoth: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', jumps: true, step: mercury },
+  Kokab: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', gathers: true, step: mercury },
   Aphrodite: { planet: 'Venus', principle: 'Mercury', tint: 'Earth', pulls: true, step: mercury },
+  Ishtar: { planet: 'Venus', principle: 'Mercury', tint: 'Water', reach: TUNING.ishtarReach, step: mercury },
+  Nogah: { planet: 'Venus', principle: 'Mercury', tint: 'Earth', stepsBetween: true, step: mercury },
+  // Ares' Sulphur multiplies only the qi it diverts; what passes on is unchanged.
+  Ares: { planet: 'Mars', principle: 'Sulphur', tint: 'Fire', conquest: TUNING.ares, step: mercury },
+  // Zeus' Sulphur acts on the routes around him, once each; the router applies it.
+  Zeus: { planet: 'Jupiter', principle: 'Sulphur', tint: 'Air', amplifies: TUNING.zeus, step: mercury },
+  // Kronos' Salt fixes no Tide: it is spent on crystals. It passes qi on, tinting it Earth.
+  Kronos: { planet: 'Saturn', principle: 'Salt', tint: 'Earth', closes: 'along', crystallises: true, step: mercury },
+  // Shabbathai's Salt, like Kronos's, fixes no Tide: it is spent on crystals. It passes qi on, tinting it Air (♒).
+  Shabbathai: { planet: 'Saturn', principle: 'Salt', tint: 'Air', closes: 'across', crystallises: true, step: mercury },
 };

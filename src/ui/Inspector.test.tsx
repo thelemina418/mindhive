@@ -88,9 +88,29 @@ describe('inspect', () => {
     expect(effect).not.toMatch(/stranded/i);
   });
 
+  it('names Ares, a Fire-tinting Sulphur, and its doubling of what it diverts, in one line', () => {
+    const s = initialState();
+    const ares: GameState = { ...s, hive: { ...s.hive, contents: { '1,0': { kind: 'glyph', planet: 'Mars', variety: 'Ares' } } } };
+    const [name, effect] = readout(A, ares);
+    expect(name).toBe('♂ Ares · Sulphur · tints 🜂');
+    expect(effect).toBe('Qi it diverts counts ×2 against resistance');
+    expect(effect).not.toMatch(/[.!]$/);
+    expect(effect!.length).toBeLessThanOrEqual(48);
+  });
+
+  it('names Zeus, an Air-tinting Sulphur, and his once-per-route factor, in one line', () => {
+    const s = initialState();
+    const zeus: GameState = { ...s, hive: { ...s.hive, contents: { '1,0': { kind: 'glyph', planet: 'Jupiter', variety: 'Zeus' } } } };
+    const [name, effect] = readout(A, zeus);
+    expect(name).toBe('♃ Zeus · Sulphur · tints 🜁');
+    expect(effect).toBe('Each route through or beside him: qi ×1.5');
+    expect(effect).not.toMatch(/[.!]$/);
+    expect(effect!.length).toBeLessThanOrEqual(48);
+  });
+
   describe('cells without a glyph', () => {
     const puzzle = () => ({ ...run(initialState(), place('Sol', B), place('Luna', A)), honey: D(12480) });
-    /** The first hive (its ☿ sanctum at (0,-2)) with a Conduit on A. */
+    /** The first hive (its ☿ sanctum at (-1,2)) with a Conduit on A. */
     const marked = (): GameState => {
       const s = initialState();
       return {
@@ -119,7 +139,7 @@ describe('inspect', () => {
     });
 
     it('shows a sanctum with the glyph of the planet it holds, and its resistance', () => {
-      expect(readout({ q: 0, r: -2 }, marked())).toEqual(['☿ Sanctum · Mercury', 'Conquering it unseals Mercury', 'Resistance 1e6 · 0%']);
+      expect(readout({ q: -1, r: 2 }, marked())).toEqual(['☿ Sanctum · Mercury', 'Conquering it unseals Mercury', 'Resistance 24\u2009000 · 0%']);
     });
 
     it('shows the one tint a locked qliphah accepts', () => {
@@ -127,7 +147,7 @@ describe('inspect', () => {
       expect(readout({ q: 2, r: -1 }, initialState())).toEqual([
         'Qliphah · ring 2',
         'Conquering it adds the cell to the hive',
-        'Resistance 1e6 · 0%',
+        'Resistance 18\u2009000 · 0%',
         'Accepts 🜁 only',
       ]);
       const s = initialState();
@@ -192,12 +212,12 @@ describe('inspectSign', () => {
 
   it('shows an open sign’s readout, its ruler’s multiplier and its triplicity’s honey bonus', () => {
     const s = { ...initialState(), zodiac: { Leo: 3 } };
-    expect(inspectSign('Leo', s)).toEqual(['♌ Leo · 3 · 879', 'ruled by ☉ · ☉ glyphs ×1.95', '🜂 Fire honey +30%']);
+    expect(inspectSign('Leo', s)).toEqual(['♌ Leo · 3 · 205', 'ruled by ☉ · +25% a level · ☉ ×1.75 once per route', '🜂 Fire honey +30%']);
   });
 
   it('counts the whole triplicity in the honey bonus, and an unbought sign as ×1', () => {
     const s = { ...initialState(), zodiac: { Leo: 2, Aries: 1 } };
-    expect(inspectSign('Cancer', s)).toEqual(['♋ Cancer · 0 · 80', 'ruled by ☽ · ☽ glyphs ×1', '🜄 Water honey +0%']);
+    expect(inspectSign('Cancer', s)).toEqual(['♋ Cancer · 0 · 80', 'ruled by ☽ · +25% a level · ☽ ×1 once per route', '🜄 Water honey +0%']);
     expect(inspectSign('Leo', s)[2]).toBe('🜂 Fire honey +30%');
   });
 });

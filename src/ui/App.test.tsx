@@ -57,9 +57,9 @@ describe('App', () => {
     });
 
     it('draws a sanctum as a qliphah holding its planet’s glyph, dim', () => {
-      // The first hive holds the ☿ sanctum at (0,-2).
+      // The first hive holds the ☿ sanctum at (-1,2).
       const h = html();
-      const cell = h.match(/<g[^>]*data-cell="0,-2"[\s\S]*?<\/g>/)![0];
+      const cell = h.match(/<g[^>]*data-cell="-1,2"[\s\S]*?<\/g>/)![0];
       expect(cell).toContain('data-state="sealed"');
       expect(cell).toMatch(/<text[^>]*class="sanctum"[^>]*>☿<\/text>/);
       // Dim: the sanctum's glyph is drawn below full opacity.

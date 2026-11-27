@@ -1,5 +1,7 @@
 import { advanceTo, apply, FIRST_SEED, initialState, type GameState } from '../engine/engine';
 import { findGaps, type Gap } from './gaps';
+import { citrinitasFrom } from './checks';
+import { swarmHours, tendingRecord, type TendingRecord } from './tendings';
 
 /** One flow session of the scripted player: 50 minutes, fully visible (all trusted). */
 export const FLOW_SECONDS = 50 * 60;
@@ -14,24 +16,37 @@ export interface Milestone {
   readonly id: string;
   readonly label: string;
   readonly target: string;
+  /** Recorded with the hive it fell in (`ReachedMilestone.hive`). */
+  readonly inHive?: boolean;
+  /**
+   * Recurs in every hive (#34): recorded once in each hive it is reached in,
+   * with that hive, not only the first time in the run.
+   */
+  readonly recurs?: boolean;
   readonly reached: (state: GameState) => boolean;
 }
 
 /**
  * A tending move the scripted player makes between sessions. It must change
  * the game only through `apply` (actions stamped with `at`, wall-clock ms).
+ * `previous` is the state the last tending ended with, so a move can read
+ * what the whole cycle since did; null at the opening tending, and left
+ * out by a caller with no run behind it.
  */
-export interface Strategy {
+export interface TendingMove {
   readonly id: string;
-  readonly tend: (state: GameState, at: number) => GameState;
+  readonly tend: (state: GameState, at: number, previous?: GameState | null) => GameState;
 }
+
+/** A scripted player: the tending moves it makes, in order, at every tending. */
+export type Player = readonly TendingMove[];
 
 export interface PaceOptions {
   /** Span of credited hours to play. */
   readonly hours: number;
   readonly milestones: readonly Milestone[];
-  /** Run in order, each once per tending step. */
-  readonly strategies: readonly Strategy[];
+  /** The scripted player: its tending moves, run in order once per tending. */
+  readonly player: Player;
   /** The seed the hive is laid out from; the first seed by default. */
   readonly seed?: number;
 }
@@ -40,14 +55,20 @@ export interface ReachedMilestone {
   readonly id: string;
   readonly label: string;
   readonly target: string;
-  /** Credited hours at which it was first reached. */
+  /** Credited hours at which it was first reached (in its hive, for a milestone that `recurs`). */
   readonly hours: number;
+  /** The hive it fell in, the first hive being 1; only for a milestone marked `inHive` or `recurs`. */
+  readonly hive?: number;
+  /** A record of a milestone that `recurs`, one of one per hive. */
+  readonly recurs?: true;
 }
 
 export interface PaceReport {
   readonly reached: readonly ReachedMilestone[];
   readonly unreached: readonly Omit<ReachedMilestone, 'hours'>[];
   readonly gaps: readonly Gap[];
+  /** Each tending, in order, as the report's checks read it. */
+  readonly tendings: readonly TendingRecord[];
   readonly cycles: number;
   /** Credited hours when the run stopped. */
   readonly endHours: number;
@@ -57,31 +78,56 @@ export interface PaceReport {
 /**
  * Plays the scripted reasonable player through the engine's `apply` and
  * `advanceTo` until `hours` credited hours. The player keeps two habits, one
- * attuned to ☉ and one to ☽, and works them in turn, ☉ first. Each cycle is a
+ * attuned to ☉ and one to ☽, and works every habit in turn, ☉ first, with
+ * any a tending move adds (♄'s, #30) after them. Each cycle is a
  * 50-minute flow session run to its planned end (honesty, if owed, answered
  * Working), the breather it banked run to the end the engine set, then the
- * tending strategies; the strategies also run once before the first session,
- * as a new game opens in tending. Milestones are checked after every phase.
+ * player's tending moves; they also run once before the first session,
+ * as a new game opens in tending. Milestones are checked after every phase; one that
+ * `recurs` is recorded once in each hive it is reached in.
  */
-export function runPace({ hours, milestones, strategies, seed = FIRST_SEED }: PaceOptions): PaceReport {
+export function runPace({ hours, milestones, player, seed = FIRST_SEED }: PaceOptions): PaceReport {
   let at = 0;
   let state = advanceTo(initialState(seed), at);
   state = apply(state, { type: 'createHabit', name: 'Writing', planet: 'Sun', at });
   state = apply(state, { type: 'createHabit', name: 'Reading', planet: 'Moon', at });
-  const habits = state.habits.map((h) => h.id);
   let cycles = 0;
   const reached: ReachedMilestone[] = [];
-  const pending = new Set(milestones);
+  const pending = new Set(milestones.filter((m) => !m.recurs));
+  const recurring = milestones.filter((m) => m.recurs);
+  /** The hives each recurring milestone has been recorded in. */
+  const recordedIn = new Map<Milestone, Set<number>>(recurring.map((m) => [m, new Set()]));
 
+  const record = (m: Milestone, hive?: number) =>
+    reached.push({
+      id: m.id,
+      label: m.label,
+      target: m.target,
+      hours: state.credited / 3600,
+      ...(hive === undefined ? {} : { hive }),
+      ...(m.recurs ? { recurs: true as const } : {}),
+    });
   const check = () => {
+    const hive = state.swarms + 1;
     for (const m of [...pending]) {
       if (!m.reached(state)) continue;
       pending.delete(m);
-      reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600 });
+      record(m, m.inHive ? hive : undefined);
+    }
+    for (const m of recurring) {
+      const hives = recordedIn.get(m)!;
+      if (hives.has(hive) || !m.reached(state)) continue;
+      hives.add(hive);
+      record(m, hive);
     }
   };
+  const tendings: TendingRecord[] = [];
+  let previous: GameState | null = null;
   const tend = () => {
-    for (const s of strategies) state = s.tend(state, at);
+    const before = state;
+    for (const move of player) state = move.tend(state, at, previous);
+    previous = state;
+    tendings.push(tendingRecord(before, state));
     at += TENDING_SECONDS * 1000;
     state = advanceTo(state, at);
     check();
@@ -94,7 +140,8 @@ export function runPace({ hours, milestones, strategies, seed = FIRST_SEED }: Pa
   while (state.credited < hours * 3600) {
     const before = state.credited;
 
-    const habit = habits[cycles % habits.length]!;
+    // Every habit in turn, including any a tending move attuned (♄'s, #30).
+    const habit = state.habits[cycles % state.habits.length]!.id;
     state = apply(state, { type: 'beginFlow', habit, minutes: FLOW_SECONDS / 60, at });
     at += FLOW_SECONDS * 1000;
     state = advanceTo(state, at);
@@ -104,7 +151,8 @@ export function runPace({ hours, milestones, strategies, seed = FIRST_SEED }: Pa
     // The scripted player takes the breather the session banked and lets it run out.
     state = apply(state, { type: 'takeBreather', at });
     if (state.breather) {
-      at += state.breather.length * 1000;
+      // Whole milliseconds: a fractional clock can leave the next flow session a rounding step short of its end.
+      at += Math.ceil(state.breather.length * 1000);
       state = advanceTo(state, at);
     }
     check();
@@ -119,8 +167,9 @@ export function runPace({ hours, milestones, strategies, seed = FIRST_SEED }: Pa
   const endHours = state.credited / 3600;
   return {
     reached,
-    unreached: [...pending].map(({ id, label, target }) => ({ id, label, target })),
-    gaps: findGaps(reached, endHours),
+    unreached: milestones.filter((m) => pending.has(m) || recordedIn.get(m)?.size === 0).map(({ id, label, target }) => ({ id, label, target })),
+    gaps: findGaps(reached, endHours, swarmHours(tendings), citrinitasFrom(reached)),
+    tendings,
     cycles,
     endHours,
     state,

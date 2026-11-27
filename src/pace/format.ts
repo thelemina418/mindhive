@@ -2,21 +2,41 @@ import { fmt } from '../engine/num';
 import { MAX_GAP_HOURS } from './gaps';
 import type { PaceReport } from './run';
 
-const h = (hours: number) => `${hours.toFixed(1)}h`;
+/** Credited hours as the report prints them: one decimal, then h (`4.2h`). */
+export const hoursText = (hours: number): string => `${hours.toFixed(1)}h`;
 
-/** The runner's printout: the milestone timeline, then flagged stretches. */
-export function formatReport(r: PaceReport): string[] {
-  const lines = [`Pace · ${r.cycles} cycles · ${h(r.endHours)} credited · honey ${fmt(r.state.honey)}`, ''];
+/**
+ * The runner's printout: the milestone timeline (with the hive, for a
+ * milestone recorded with it), then the recurring milestones, one line per
+ * hive (#34), then flagged stretches, then the other checks' `flags` (`checks.ts`).
+ */
+export function formatReport(r: PaceReport, flags: readonly string[] = []): string[] {
+  const lines = [`Pace · ${r.cycles} cycles · ${hoursText(r.endHours)} credited · honey ${fmt(r.state.honey)}`, ''];
   lines.push('Milestones (milestone · credited hours · target)');
-  for (const m of r.reached) lines.push(`  ${m.label} · ${h(m.hours)} · target ${m.target}`);
+  const recurring = r.reached.filter((m) => m.recurs);
+  for (const m of r.reached.filter((m) => !m.recurs)) {
+    const hive = m.hive === undefined ? '' : ` · hive ${m.hive}`;
+    lines.push(`  ${m.label} · ${hoursText(m.hours)}${hive} · target ${m.target}`);
+  }
   for (const m of r.unreached) lines.push(`  ${m.label} · not reached · target ${m.target}`);
   if (r.reached.length + r.unreached.length === 0) lines.push('  (none registered)');
+  if (recurring.length > 0) {
+    lines.push('Recurring milestones, per hive (milestone credited hours)');
+    const hives = [...new Set(recurring.map((m) => m.hive))];
+    for (const hive of hives) {
+      const inHive = recurring.filter((m) => m.hive === hive).map((m) => `${m.label} ${hoursText(m.hours)}`);
+      lines.push(`  hive ${hive} · ${inHive.join(' · ')}`);
+    }
+  }
   lines.push('');
-  if (r.gaps.length === 0) lines.push(`No stretch over ${MAX_GAP_HOURS}h without a new milestone.`);
+  if (r.gaps.length + flags.length === 0) {
+    lines.push(`No stretch over ${MAX_GAP_HOURS}h without a new milestone in any hive, and no other check flagged.`);
+  }
   for (const g of r.gaps) {
     lines.push(
-      `FLAG: ${h(g.to.hours - g.from.hours)} with no new milestone (${g.from.label} ${h(g.from.hours)} → ${g.to.label} ${h(g.to.hours)})`,
+      `FLAG: ${hoursText(g.to.hours - g.from.hours)} with no new milestone (${g.from.label} ${hoursText(g.from.hours)} → ${g.to.label} ${hoursText(g.to.hours)})`,
     );
   }
+  for (const f of flags) lines.push(`FLAG: ${f}`);
   return lines;
 }

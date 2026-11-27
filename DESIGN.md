@@ -8,6 +8,7 @@ colors:
   element-water: "#4f8fd6"
   element-air: "#d8d27a"
   element-earth: "#7a9a52"
+  element-spirit: "#bee9f4"
 typography:
   body:
     fontFamily: "Georgia, 'Times New Roman', serif"
@@ -97,10 +98,11 @@ A two-tone engraving palette, plus a small reserved set of element hues that app
 - **Water** (`element-water`): a clear mid blue, qi tinted 🜄.
 - **Air** (`element-air`): a pale straw yellow, qi tinted 🜁.
 - **Earth** (`element-earth`): a mossy green, qi tinted 🜃.
-- **Fire 🜂 and Spirit 🜀**: owed. `docs/design/philosophy.md` gives each one colour, but no chunk has introduced them yet. They are unresolved until a spec needs them; when they land, they must stay distinguishable from the four existing qi hues under common colour-vision deficiencies.
+- **Spirit** (`element-spirit`): a pale, luminous ice blue, qi tinted 🜀 (spec 07). Used by `.qi.spirit` and nothing else; `src/ui/style.test.ts` guards that. Colour-vision check (Machado et al. 2009 simulation at full severity, CIEDE2000 against raw qi, Water, Air, Earth, Gold and Plate Black): the nearest pair is ΔE00 23.1 (Water, tritanopia); under protanopia and deuteranopia the nearest is raw qi at 24.2 and 27.1. Spirit was first `#b48be8`, a violet, which failed: under protanopia it sat ΔE00 3.5 from Water, under deuteranopia 7.9.
+- **Fire 🜂**: owed. `docs/design/philosophy.md` gives it one colour, but no chunk has given it a hue yet. When it lands, it must stay distinguishable from the existing qi hues, Spirit included, under common colour-vision deficiencies, by the same check.
 
 ### Named Rules
-**The Reagent Rule.** Hue means element and nothing else. An element hue may appear only on qi in motion (and, when it is written as a tint, beside its element glyph). No button, border, state, warning or chart takes a hue. The one exception (spec 04, #34): an element-locked qliphah's element symbol, drawn inside its broken stroke, takes that element's hue, since the lock names the element it accepts. The hue stays on the symbol; the qliphah's stroke, its resistance bar and everything else about it stay gold.
+**The Reagent Rule.** Hue means element and nothing else. An element hue may appear only on qi in motion (and, when it is written as a tint, beside its element glyph). No button, border, state, warning or chart takes a hue. The one exception (spec 04, #34): an element-locked qliphah's element symbol, drawn inside its broken stroke, takes that element's hue, since the lock names the element it accepts. The hue stays on the symbol; the qliphah's stroke, its resistance bar and everything else about it stay gold. The exception covers the four element locks only: the Supernals' Spirit lock (spec 07) draws no symbol. Their three-circle mark already tells them apart, and the Inspector names the lock (`Spirit only`), so a 🜀 in Spirit's hue would add nothing and would put Spirit's hue on something other than Spirit qi.
 
 **The One Gold Rule.** There is one gold. Emphasis, dimness and state come from stroke width and opacity (from 0.08 for unmapped cells to full strength), never from a lighter or darker gold token.
 
@@ -118,6 +120,8 @@ A two-tone engraving palette, plus a small reserved set of element hues that app
 - **Body** (400, 1rem): plain instructions and buttons (`Begin flow`, `Reload`).
 - **Map glyph** (planet symbols, 8 units in the hive's SVG space, where a hex is 10 units centre-to-corner): the dominant mark in a cell.
 - **Sanctum glyph** (7 units, dimmed): the planet a sealed cell holds, shown faintly as a lure.
+- **Averse glyph** (7 units, dimmed, turned 180°; 5 units and raised 3.5 units on a locked shell, so the lock's 4-unit symbol keeps the centre): the planet whose averse shell a ring-4 corner holds (spec 07, #35). Gold only, as dim as a sanctum glyph, so it adds no hue and passes the colour-vision check by having none; it differs from a sanctum glyph by orientation, never by colour. Legibility check: ☉ turned over looks like ☉ upright and ☽ like ☾, but no planet's sanctum is sealed in a hive that lays shells (every planet is unsealed by then), so neither can be taken for a sanctum, and the Inspector names the shell (`Thagirion · averse of ☉`). A zodiacal shell (#45) shows its sign's glyph the same way, on rings 3 and 4. No sign's glyph stands upright anywhere on the map, so an inverted one cannot be taken for anything else, though ♊, ♋ and ♓ look much the same turned over; the Inspector names it (`Shalehbiron · averse of ♌`).
+- **Supernal points** (the Supernals sanctum's three-point mark, spec 07, #36): gold at 45% opacity while dark; a lit point (Binah, Chokmah, then Kether) rises to full opacity, the same gold. Lit is told by opacity, never by hue, so the mark keeps the Reagent Rule.
 - **Path letter** (3.6 units, 70% opacity): the Hebrew letter at the midpoint of an active path.
 - **Variety name** (2.6 units, letter-spacing 0.1 unit): the small caption under a placed planet glyph.
 - **Save text** (monospace, inherits size): the export/import blob only.

@@ -1,10 +1,10 @@
 /**
  * The shape check a loaded save must pass: the state
- * against a fresh `initialState()`, and the hive's cells and the sign levels
- * on their own, since which cell holds which state depends on the seed and on
+ * against a fresh `initialState()`, and the hive's cells, the sign levels,
+ * the Queen levels and the history entries on their own, since which cell holds which state depends on the seed and on
  * play, and a fresh game has no levels to compare against.
  */
-import { initialState, type GameState } from '../engine/engine';
+import { initialState, isDecan, isSign, QUEEN_ITEMS, SHELLS, TREE_ORDER, TUNING, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -43,17 +43,102 @@ function cellsFit(cells: unknown): boolean {
   );
 }
 
+/** Whether `x` is a non-negative whole number. */
+const isCount = (x: unknown): boolean => typeof x === 'number' && Number.isInteger(x) && x >= 0;
+
 /** Whether `zodiac` is a record of sign levels, each a non-negative whole number. */
 const levelsFit = (zodiac: unknown): boolean =>
-  isPlain(zodiac) && Object.values(zodiac).every((l) => typeof l === 'number' && Number.isInteger(l) && l >= 0);
+  isPlain(zodiac) && Object.values(zodiac).every(isCount);
 
-/** The shape a saved state must have, the hive's cells checked by `cellsFit` instead. */
+/** Whether `queen` is a record of Queen row levels: each a known item's, a non-negative whole number within its cap. */
+const queenFits = (queen: unknown): boolean =>
+  levelsFit(queen) &&
+  Object.entries(queen as Plain).every(([item, level]) => {
+    const known = QUEEN_ITEMS.find((q) => q.item === item);
+    const cap = known && TUNING.queen[known.item].cap;
+    return known !== undefined && (cap === null || (level as number) <= cap!);
+  });
+
+/** Whether `decans` is a record of decan levels, each a known decan's, a non-negative whole number. */
+const decansFit = (decans: unknown): boolean => levelsFit(decans) && Object.keys(decans as Plain).every(isDecan);
+
+/** Whether `revealed` lists known decans. */
+const revealedFit = (revealed: unknown): boolean => Array.isArray(revealed) && revealed.every(isDecan);
+
+/** The holders a sanctum may have: the seven planets and the Supernals. */
+const HOLDERS: readonly string[] = [...TREE_ORDER, 'Supernals'];
+
+/**
+ * Whether `sanctums` maps sanctum holders (planets, or the Supernals) to cell
+ * keys: which holders a hive placed depends on its arc, not a template.
+ */
+const sanctumsFit = (sanctums: unknown): boolean =>
+  isPlain(sanctums) && Object.entries(sanctums).every(([holder, k]) => HOLDERS.includes(holder) && typeof k === 'string');
+
+/** The planets an averse shell may be laid for: every planet but ♄ (#35). */
+const SHELL_PLANETS: readonly string[] = SHELLS.map((s) => s.planet);
+
+/**
+ * Whether `shells` maps planets with an averse shell to cell keys: which
+ * shells a hive laid depends on its arc, not a template.
+ */
+const shellsFit = (shells: unknown): boolean =>
+  isPlain(shells) && Object.entries(shells).every(([planet, k]) => SHELL_PLANETS.includes(planet) && typeof k === 'string');
+
+/** Whether `signShells` maps signs to cell keys (#45): which a hive laid depends on its arc, not a template. */
+const signShellsFit = (signShells: unknown): boolean =>
+  isPlain(signShells) && Object.entries(signShells).every(([sign, k]) => isSign(sign) && typeof k === 'string');
+
+/** Whether `crystals` is a list of cell keys, each a cell of the hive's own `cells`. */
+const crystalsFit = (crystals: unknown, cells: Plain): boolean =>
+  Array.isArray(crystals) && crystals.every((k) => typeof k === 'string' && Object.hasOwn(cells, k));
+
+/**
+ * Whether `history` is a list of history entries: each a flow session's
+ * (`at`, `habit`, `credited`, `honey`), a breather's (`at`, `seconds`,
+ * `honey`, `released`) or a swarm's (`at`, `jelly` a `Num`, `swarms` a whole
+ * number). Checked apart from `fits`, since a fresh game's history is empty.
+ */
+const historyFits = (history: unknown): boolean =>
+  Array.isArray(history) &&
+  history.every((e) => {
+    if (!isPlain(e) || typeof e.at !== 'number') return false;
+    switch (e.kind) {
+      case 'session':
+        return typeof e.habit === 'string' && typeof e.credited === 'number' && isNum(e.honey);
+      case 'breather':
+        return typeof e.seconds === 'number' && isNum(e.honey) && isNum(e.released);
+      case 'swarm':
+        return isNum(e.jelly) && isCount(e.swarms);
+      default:
+        return false;
+    }
+  });
+
+/** The shape a saved state must have, the hive's cells, sanctums and shells checked by `cellsFit`, `sanctumsFit` and `shellsFit` instead. */
 const template = (): unknown => {
   const fresh = initialState();
-  return { ...fresh, hive: { ...fresh.hive, cells: {} } };
+  return { ...fresh, hive: { ...fresh.hive, cells: {}, sanctums: {}, shells: {}, signShells: {} } };
 };
 
-/** Whether a decoded `state` has a game state's shape: `fits` the template, its hive's cells `cellsFit` and its sign levels `levelsFit`. */
+/**
+ * Whether a decoded `state` has a game state's shape: `fits` the template, its
+ * hive's cells `cellsFit`, its sanctums `sanctumsFit`, its shells `shellsFit` and `signShellsFit`, its crystals `crystalsFit`, its sign levels `levelsFit`, its Queen levels
+ * `queenFits`, its decans `decansFit` and `revealedFit` and its history `historyFits`.
+ */
 export function isGameState(state: unknown): state is GameState {
-  return fits(state, template()) && cellsFit((state as GameState).hive.cells) && levelsFit((state as GameState).zodiac);
+  const s = state as GameState;
+  return (
+    fits(state, template()) &&
+    cellsFit(s.hive.cells) &&
+    sanctumsFit(s.hive.sanctums) &&
+    shellsFit(s.hive.shells) &&
+    signShellsFit(s.hive.signShells) &&
+    crystalsFit(s.hive.crystals, s.hive.cells as Plain) &&
+    levelsFit(s.zodiac) &&
+    queenFits(s.queen) &&
+    decansFit(s.decans) &&
+    revealedFit(s.revealedDecans) &&
+    historyFits(s.history)
+  );
 }

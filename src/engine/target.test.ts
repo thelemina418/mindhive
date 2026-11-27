@@ -51,9 +51,9 @@ describe('target', () => {
   });
 
   it('is refused on a qliphah that borders no open cell nor the Heart', () => {
-    // (0,-2) is the ☿ sanctum of the first hive, in ring 2, away from A and B.
+    // (-1,2) is the ☿ sanctum of the first hive, in ring 2, away from A and B.
     const s = initialState();
-    expect(apply(s, target({ q: 0, r: -2 }))).toBe(s);
+    expect(apply(s, target({ q: -1, r: 2 }))).toBe(s);
   });
 
   it('replaces the target with a second one, and clearTarget clears it', () => {

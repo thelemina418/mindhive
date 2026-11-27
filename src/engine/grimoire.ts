@@ -3,13 +3,17 @@
  * appeared in play, and which the player has opened. The entries' words live
  * in the UI; here are only the predicates that reveal them. Pure.
  */
-import { hexOf, ring, type Planet } from './hive';
-import { isBreather, type GameState } from './state';
+import { hexOf, ring, VARIETIES, type Planet } from './hive';
+import { isBreather, isSession, type GameState } from './state';
 import { TUNING } from './catalogue';
 import { hiveRates } from './routing';
-import { planetLevel } from './levels';
+import { spiritForms } from './meeting';
+import { availableVarieties, planetLevel } from './levels';
 import { gt, ZERO } from './num';
 import { anySignAffordable } from './zodiac';
+import { swarmUnsealed } from './swarm';
+import { abyssDrawn } from './arc';
+import { fallenShells, fallenSignShells } from './shells';
 
 /** A concept the Grimoire can hold: a fixed one, or a planet's variety to come at a variety level (TUNING.varietyLevels). */
 export type Concept =
@@ -29,10 +33,32 @@ export type Concept =
   | 'Tide'
   | 'Breather'
   | 'Zodiac'
+  | 'Thoth'
+  | 'Selene'
+  | 'Helios'
+  | 'Ishtar'
+  | 'Swarm'
+  | 'Royal jelly'
+  | 'Queen row'
+  | 'Mars'
+  | 'Ares'
+  | 'Jupiter'
+  | 'Zeus'
+  | 'Saturn'
+  | 'Kronos'
+  | 'Shabbathai'
+  | 'Decans'
+  | 'Spirit'
+  | 'Shemesh'
+  | 'Levanah'
+  | 'Kokab'
+  | 'Nogah'
+  | 'Abyss'
+  | 'Averse shells'
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Jupiter', 'Zeus', 'Saturn', 'Kronos', 'Shabbathai', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
@@ -107,16 +133,65 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   Breather: (s) =>
     s.banked !== null ||
     s.breather !== null ||
-    s.history.some((e) => isBreather(e) || e.credited >= TUNING.banking.minCredited),
+    s.history.some((e) => isBreather(e) || (isSession(e) && e.credited >= TUNING.banking.minCredited)),
   // The first time any open sign is affordable; appeared only grows, so the row stays after honey is spent.
   Zodiac: anySignAffordable,
+  // A second variety, once granted: in Albedo, at its planet's first variety level.
+  Thoth: (s) => availableVarieties(s, 'Mercury').includes('Thoth'),
+  Selene: (s) => availableVarieties(s, 'Moon').includes('Selene'),
+  Helios: (s) => availableVarieties(s, 'Sun').includes('Helios'),
+  Ishtar: (s) => availableVarieties(s, 'Venus').includes('Ishtar'),
+  // Once swarming is possible: ☿ and ♀ unsealed, for good.
+  Swarm: (s) => swarmUnsealed(s.unsealed),
+  // The first swarm, which pays the first jelly.
+  'Royal jelly': (s) => s.swarms >= 1,
+  // The Queen row appears with the first jelly to spend.
+  'Queen row': (s) => s.swarms >= 1,
+  // The ♂ sanctum on the map: every Albedo hive lays one out in ring 3.
+  Mars: (s) => s.hive.sanctums.Mars !== undefined,
+  // ♂'s variety, once its sanctum is conquered.
+  Ares: (s) => s.unsealed.includes('Mars'),
+  // The ♃ sanctum on the map: every Albedo hive lays one out in ring 3.
+  Jupiter: (s) => s.hive.sanctums.Jupiter !== undefined,
+  // ♃'s variety, once its sanctum is conquered.
+  Zeus: (s) => s.unsealed.includes('Jupiter'),
+  // The ♄ sanctum on the map: mapped beyond the radius once ♂ and ♃ are unsealed and the jelly is paid.
+  Saturn: (s) => s.hive.sanctums.Saturn !== undefined,
+  // ♄'s first variety, once its sanctum is conquered.
+  Kronos: (s) => s.unsealed.includes('Saturn'),
+  // ♄'s second variety, once granted: in Citrinitas, at ♄'s first variety level.
+  Shabbathai: (s) => availableVarieties(s, 'Saturn').includes('Shabbathai'),
+  // The first decan revealed: a sign at level 10 in Citrinitas. Revealed decans are kept, so the entry is too.
+  Decans: (s) => s.revealedDecans.length > 0,
+  // The first time Spirit forms: a meeting with qi through it, or Spirit at the Heart.
+  Spirit: (s) => spiritForms(hiveRates(s)),
+  // ☉'s third variety, once granted: in Citrinitas, at ☉'s second variety level.
+  Shemesh: (s) => availableVarieties(s, 'Sun').includes('Shemesh'),
+  // ☽ ☿ ♀'s third varieties, likewise.
+  Levanah: (s) => availableVarieties(s, 'Moon').includes('Levanah'),
+  Kokab: (s) => availableVarieties(s, 'Mercury').includes('Kokab'),
+  Nogah: (s) => availableVarieties(s, 'Venus').includes('Nogah'),
+  // The Abyss, first drawn the moment ♄ is unsealed; the UI adds its coda once it is crossed.
+  Abyss: (s) => abyssDrawn(s.hive),
+  // The first averse shell to fall (#35); appeared only grows, so a swarm keeps the entry.
+  'Averse shells': (s) => fallenShells(s.hive).length > 0 || fallenSignShells(s.hive).length > 0,
 };
 
-/** The variety-to-come entries each planet's credited time has reached. */
+/**
+ * The variety-to-come entries each planet's credited time has reached, but
+ * for a level whose variety is already granted: its own entry stands instead.
+ */
 const varietiesToCome = (state: GameState): Concept[] =>
   (Object.entries(state.planetTime) as [Planet, number][]).flatMap(([planet, seconds]) => {
     const level = planetLevel(seconds);
-    return TUNING.varietyLevels.filter((m) => level >= m).map((m): Concept => `${planet} ${m}`);
+    const granted = availableVarieties(state, planet);
+    const comes = (i: number) => {
+      const variety = VARIETIES[planet]?.[i + 1];
+      return !variety || !granted.includes(variety);
+    };
+    return TUNING.varietyLevels
+      .filter((m, i) => level >= m && comes(i))
+      .map((m): Concept => `${planet} ${m}`);
   });
 
 /** The concepts `state` shows that have not appeared yet. */

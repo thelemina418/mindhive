@@ -4,7 +4,7 @@ The macro shape of the game. The numbers are targets for the pace runner, not fo
 
 ## Pacing law
 
-Cost always grows faster than production. When growth slows, the game opens a new unlock rather than flattening the curve. Each arc adds a new kind of play and automates one that the player has mastered.
+Cost always grows faster than production. When growth slows, the game opens a new unlock rather than flattening the curve. The law holds by construction: anything bought repeatedly with honey costs exponentially more per level and adds polynomially to production (ADR 0004). Each arc adds a new kind of play and automates one that the player has mastered.
 
 ## Two bottlenecks
 
@@ -56,14 +56,14 @@ Unlock order, ascending the Tree: ☉ ☽ (start) → ☿ → ♀ → ♂ → �
 
 - Each locked planet waits in a visible sanctum. Conquering it unseals the planet permanently, and later swarms start with that sanctum open.
 - Planet level thresholds grow roughly quadratically, e.g. 0.5, 1.5, 3, 5, 8, 12, 17h on that planet.
-- Each level grants +1 allowance of that planet. Milestone levels (3, 7, 12…) grant a new variety instead.
+- Each level grants +1 allowance of that planet. Milestone levels (3, 7, 12…) also grant a new variety, alongside the allowance rather than instead of it: a planet's allowance is shared by its varieties, so no placed glyph loses its allowance.
 
 ## Swarm
 
 | | |
 |---|---|
-| Resets | Honey, placement, conquests (except sanctums), zodiac purchases |
-| Keeps | Planet levels, attunements, lifetime flow time, unsealed planets, royal jelly |
+| Resets | Honey, Tide, placement, conquests (except sanctums), zodiac and decan purchases, sigil allowance not bought with jelly, crystals |
+| Keeps | Planet levels, attunements, lifetime flow time, unsealed planets, royal jelly, Queen row purchases, revealed decans, the Abyss crossed |
 | Royal jelly | Bounded by geometric milestones reached (conquests and sanctums), not only by raw honey, so that swarm timing stays predictable |
 | New hive | A seeded, fresh qliphoth layout, with resistance scaled by swarm count |
 | Cadence | First swarm at about 8–10h; later swarms every 4–8h during Albedo, lengthening in later arcs |
@@ -71,7 +71,10 @@ Unlock order, ascending the Tree: ☉ ☽ (start) → ☿ → ♀ → ♂ → �
 ## Qliphoth
 
 - Each hive's layout is generated from a seed. Sanctums sit in fixed rings: ☿ and ♀ in ring 2, ♂ and ♃ in ring 3, ♄ in ring 4, Supernals in ring 5. Their positions within each ring vary per swarm.
-- Resistance grows super-exponentially by ring, `base × 10^(ring²)`, and is scaled by swarm count.
+- Resistance is a table per arc, derived from the pace of a plain player when the arc is built, and scaled by swarm count (ADR 0005).
+- Albedo's table is derived (#75, `docs/build-log.md`) together with the Queen row's conquest multiplier and the royal jelly the ♄ sanctum waits for: ring 3 is low enough that a hive conquers all of it, and the ♂ and ♃ sanctums are the cells a hive must grow strong enough for (`mechanics-albedo.md`).
+- The ♄ sanctum is mapped once ♂ and ♃ are unsealed and the swarms have paid 500 royal jelly in all.
+- Citrinitas's table is derived (#31, re-derived with the averse shells and the Supernals' points by #37, `docs/build-log.md`): rings 1–3 and the sanctum multiples are Albedo's, ring 4 is 100 000, the six averse shells on ring 4's corners are ×1 to ×1.6 of ring 4, rising in the order of the spheres, and the Supernals sanctum is ×60 000 of ring 4, accepting only Spirit, its points Binah and Chokmah lighting at three tenths and six tenths of it (#48). Twelve zodiacal shells stand on ring 3's corners and ring 4's side midpoints at their ring's resistance, the six planetary shells gate the Supernals, and a fallen shell rectifies its sign or planet ×1.5 until the swarm (#44–#48). With the gate the Abyss is crossed at about 125–145h (spec 07), so the table's 140h boundary falls inside that window. It is mapped (its mark is drawn from the start of the arc) once the swarms have paid 1 350 royal jelly in all, and a hive holds it rather than swarming while Spirit diverts into it (`mechanics-citrinitas.md`).
 - Some qliphoth accept only qi of one tint.
 
 ## Stone and post-game

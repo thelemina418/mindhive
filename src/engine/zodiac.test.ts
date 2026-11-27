@@ -50,17 +50,16 @@ describe('signCost', () => {
     expect((['Leo', 'Cancer', 'Gemini', 'Virgo', 'Taurus', 'Libra'] as const).map((x) => cost(s, x))).toEqual([50, 80, 2000, 3500, 6000, 9000]);
   });
 
-  it('grows ×2.6 a level: Leo at levels 1, 2 and 3 costs 130, 338 and 878.8', () => {
+  it('grows ×1.6 a level: Leo at levels 1, 2 and 3 costs 80, 128 and 204.8', () => {
     const at = (level: number): GameState => ({ ...initialState(), zodiac: { Leo: level } });
-    expect(cost(at(1), 'Leo')).toBeCloseTo(130);
-    expect(cost(at(2), 'Leo')).toBeCloseTo(338);
-    expect(cost(at(3), 'Leo')).toBeCloseTo(878.8);
+    expect(cost(at(1), 'Leo')).toBeCloseTo(80);
+    expect(cost(at(2), 'Leo')).toBeCloseTo(128);
+    expect(cost(at(3), 'Leo')).toBeCloseTo(204.8);
   });
 
-  it('is null for a sign with no base cost yet', () => {
-    for (const sign of ['Aries', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'] as const) {
-      expect(signCost(initialState(), sign), sign).toBeNull();
-    }
+  it('prices every sign, ♑ and ♒ for when ♄ is unsealed (spec 07)', () => {
+    for (const { name } of SIGNS) expect(signCost(initialState(), name), name).not.toBeNull();
+    expect(cost(initialState(), 'Capricorn')).toBeGreaterThan(cost(initialState(), 'Pisces')!);
   });
 });
 
@@ -70,13 +69,13 @@ describe('buySign', () => {
   const buy = (state: GameState, sign: Sign) => apply(state, { type: 'buySign', sign, max: false, at: 0 });
 
   it('buys one level of Leo for 50, leaving the rest of the honey', () => {
-    const bought = buy(withHoney(180), 'Leo');
+    const bought = buy(withHoney(130), 'Leo');
     expect(bought.zodiac).toEqual({ Leo: 1 });
-    expect(toNumber(bought.honey)).toBe(130);
+    expect(toNumber(bought.honey)).toBe(80);
   });
 
-  it('then charges the next level’s cost, 130, and sets level 2', () => {
-    const twice = buy(buy(withHoney(180), 'Leo'), 'Leo');
+  it('then charges the next level’s cost, 80, and sets level 2', () => {
+    const twice = buy(buy(withHoney(130), 'Leo'), 'Leo');
     expect(twice.zodiac).toEqual({ Leo: 2 });
     expect(toNumber(twice.honey)).toBe(0);
   });
@@ -95,7 +94,6 @@ describe('buySign', () => {
       'outside tending': [startFlow(withHoney(1000), 0), 'Leo'],
       'with an honesty report owed': [withHoney(1000, { ...initialState(), honesty: { ...NONE_AWAY, awaySeconds: 60 } }), 'Leo'],
       'on a sealed sign': [withHoney(1e9), 'Gemini'],
-      'on an open sign with no cost': [withHoney(1e9, { ...initialState(), unsealed: ['Mars'] }), 'Aries'],
       'when unaffordable': [withHoney(49), 'Leo'],
     };
     for (const [name, [state, sign]] of Object.entries(cases)) {
@@ -168,7 +166,7 @@ describe('the triplicity bonus at the Heart', () => {
 
 /**
  * The total of Leo's next `k` levels from `from`, each as signCost charges it
- * (×2.6 a level is not exact in floating point: level 2 is 338.00000000000006).
+ * (×1.6 a level is not exact in floating point: level 2 is 128.00000000000003).
  */
 const leoTotal = (from: number, k: number): number =>
   Array.from({ length: k }, (_, i) => toNumber(signCost({ zodiac: { Leo: from + i } }, 'Leo')!)).reduce((a, b) => a + b, 0);
@@ -176,24 +174,23 @@ const leoTotal = (from: number, k: number): number =>
 describe('maxBuy', () => {
   const withHoney = (n: number, state: GameState = initialState()): GameState => reveal({ ...state, honey: D(n) });
 
-  // Leo from level 0: 50, 130, 338, 878.8, so two levels total 180 and three 518.
+  // Leo from level 0: 50, 80, 128, 204.8, so two levels total 130 and three 258.
   it('buys k levels with honey exactly their total, and k − 1 with one less', () => {
-    expect(maxBuy(withHoney(180), 'Leo')).toMatchObject({ count: 2 });
-    expect(toNumber(maxBuy(withHoney(180), 'Leo').cost)).toBe(180);
-    expect(maxBuy(withHoney(179), 'Leo')).toMatchObject({ count: 1 });
-    expect(toNumber(maxBuy(withHoney(179), 'Leo').cost)).toBe(50);
+    expect(maxBuy(withHoney(130), 'Leo')).toMatchObject({ count: 2 });
+    expect(toNumber(maxBuy(withHoney(130), 'Leo').cost)).toBe(130);
+    expect(maxBuy(withHoney(129), 'Leo')).toMatchObject({ count: 1 });
+    expect(toNumber(maxBuy(withHoney(129), 'Leo').cost)).toBe(50);
   });
 
   it('counts from the sign’s current level', () => {
-    // Leo 3: 878.8, then 2 284.88, together 3 163.68.
+    // Leo 3: 204.8, then 327.68, together 532.48.
     const s = withHoney(leoTotal(3, 2) + 1e-9, { ...initialState(), zodiac: { Leo: 3 } });
     expect(maxBuy(s, 'Leo').count).toBe(2);
   });
 
-  it('is zero when the next level is unaffordable, the sign sealed, or without a cost', () => {
+  it('is zero when the next level is unaffordable or the sign sealed', () => {
     expect(maxBuy(withHoney(49), 'Leo').count).toBe(0);
     expect(maxBuy(withHoney(1e9), 'Gemini').count).toBe(0);
-    expect(maxBuy(withHoney(1e9, { ...initialState(), unsealed: ['Mars'] }), 'Aries').count).toBe(0);
   });
 
   it('reaches the boundary at large honey, leaving less than the next cost', () => {
@@ -211,14 +208,15 @@ describe('buySign with max', () => {
   const buyMax = (state: GameState, sign: Sign) => apply(state, { type: 'buySign', sign, max: true, at: 0 });
 
   it('buys as many levels as honey covers, spending the sum of their costs and leaving less than the next', () => {
+    // Four levels total 462.8, the fifth costs 327.68.
     const bought = buyMax(withHoney(600), 'Leo');
-    expect(bought.zodiac).toEqual({ Leo: 3 });
-    expect(toNumber(bought.honey)).toBeCloseTo(82, 9);
+    expect(bought.zodiac).toEqual({ Leo: 4 });
+    expect(toNumber(bought.honey)).toBeCloseTo(137.2, 9);
     expect(bought.honey.lt(signCost(bought, 'Leo')!)).toBe(true);
   });
 
   it('buys the last level at exactly its cost', () => {
-    const bought = buyMax(withHoney(180), 'Leo');
+    const bought = buyMax(withHoney(130), 'Leo');
     expect(bought.zodiac).toEqual({ Leo: 2 });
     expect(toNumber(bought.honey)).toBe(0);
   });
@@ -238,7 +236,6 @@ describe('buySign with max', () => {
       'outside tending': [startFlow(withHoney(1000), 0), 'Leo'],
       'with an honesty report owed': [withHoney(1000, { ...initialState(), honesty: { ...NONE_AWAY, awaySeconds: 60 } }), 'Leo'],
       'on a sealed sign': [withHoney(1e9), 'Gemini'],
-      'on an open sign with no cost': [withHoney(1e9, { ...initialState(), unsealed: ['Mars'] }), 'Aries'],
       'when unaffordable': [withHoney(49), 'Leo'],
     };
     for (const [name, [state, sign]] of Object.entries(cases)) {

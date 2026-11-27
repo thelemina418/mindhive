@@ -1,14 +1,17 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
-import { fmt } from '../engine/num';
-import { absorbedShare, breatherLength, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, isSign, keyOf, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type Sign, type SigilKind, type Variety } from '../engine/engine';
+import { fmt, fmtRate } from '../engine/num';
+import { absorbedShare, breatherLength, canSwarm, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, jellyGain, keyOf, pointsLit, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
-import { Inspector } from './Inspector';
+import { Inspector, inspectedCell, type Inspected } from './Inspector';
 import { LevelBar } from './LevelBar';
 import { PlanetPanel } from './PlanetPanel';
 import { ZodiacRow } from './ZodiacRow';
+import { QueenRow } from './QueenRow';
+import { DecanRow } from './DecanRow';
 import { ConquestBar } from './ConquestBar';
 import { BeginFlowDialog, openDraft, type BeginDraft } from './BeginFlowDialog';
+import { SwarmDialog } from './SwarmDialog';
 import { BreatherSummary, SessionSummary } from './SessionSummary';
 import { Grimoire } from './Grimoire';
 import { SaveControls, type SaveControlsProps } from './SaveControls';
@@ -28,7 +31,7 @@ export interface AppProps {
   picked: Signal<Picked | null>;
   /** What the player is dragging, from press to release: UI state, never saved. */
   drag: Signal<Picked | null>;
-  /** The cell or sign shown in the Inspector, set by any click on either: UI state, never saved. */
+  /** The cell, sign, decan, Queen item or path shown in the Inspector, set by any click on one: UI state, never saved. */
   inspected: Signal<Inspected | null>;
   /** The Begin flow dialog's choices while it is open, else null: UI state, never saved. */
   begin: Signal<BeginDraft | null>;
@@ -39,14 +42,15 @@ export interface AppProps {
   view?: Signal<View>;
   /** The Grimoire entry opened: UI state, never saved. Optional, like `view`. */
   entry?: Signal<Concept | null>;
+  /** Whether the swarm confirmation is open: UI state, never saved. Optional, like `view`. */
+  swarming?: Signal<boolean>;
   /** Export and import of the save, shown in the Almanac. */
   saves?: SaveControlsProps;
   /** The local day of a wall-clock time, for the Almanac. Defaults to the browser's calendar day. */
   localDay?: LocalDay;
 }
 
-/** What the Inspector shows: a cell of the hive, or a sign of the zodiac row. */
-export type Inspected = Hex | Sign;
+export type { Inspected } from './Inspector';
 
 /** The views the screen can show. */
 export type View = 'hive' | 'almanac' | 'grimoire';
@@ -63,7 +67,7 @@ export type Picked =
   | { readonly from: 'sigils'; readonly sigil: SigilKind }
   | { readonly from: 'cell'; readonly cell: Hex };
 
-export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, saves, localDay = localDayKey }: AppProps) {
+export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, saves, localDay = localDayKey }: AppProps) {
   const s = state.value;
   // What the game has disclosed so far (03-cadence.md, the first screen).
   const shows = new Set(disclosure(s));
@@ -192,7 +196,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const endDrag = () => (drag.value = null);
   // The rates of the mode producing now; tending shows what flow would make.
   const selected = inspected.value;
-  const inspectedCell = selected === null || isSign(selected) ? null : selected;
+  const selectedCell = selected === null ? null : inspectedCell(selected);
   const rates = hiveRates(s, s.session.mode === 'breather' ? 'breather' : 'flow');
   // The length the banked breather would run, Resh included, or null with none banked.
   const breather = breatherLength(s);
@@ -200,23 +204,35 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const hideBegin = !shows.has('beginFlow');
   const dialog = tending && !hideBegin && begin.value;
   const answer = (working: boolean) => () => dispatch({ type: 'answerHonesty', working, at: now() });
+  // The Swarm button beside the Goal, and its confirmation, only while a swarm is possible.
+  const swarmable = shows.has('swarm') && canSwarm(s);
   return (
     <main class="hive" onPointerUp={endDrag} onPointerCancel={endDrag}>
       <p class="readout">Honey · {fmt(s.honey)}</p>
+      {shows.has('spirit') && <p class="readout">Spirit · {fmtRate(rates.spirit)} qi/s at the Heart</p>}
+      {shows.has('jelly') && <p class="readout">Royal jelly · {fmt(s.royalJelly)}</p>}
       {tending && shows.has('goal') && <p class="goal">{goal(s)}</p>}
+      {swarmable && (
+        <button type="button" class="swarm-button" onClick={() => swarming && (swarming.value = true)}>
+          {`Swarm · ${fmt(jellyGain(s))} jelly`}
+        </button>
+      )}
+      {swarmable && swarming?.value && <SwarmDialog state={s} open={swarming} dispatch={dispatch} now={now} />}
       {s.session.mode === 'flow' && <LevelBar state={s} />}
       {s.session.mode === 'flow' && shows.has('target') && <ConquestBar state={s} />}
       <HiveMap
         hive={s.hive}
         targetShare={s.hive.target ? absorbedShare(s, s.hive.target) : 0}
+        supernalsLit={pointsLit(s)}
         picked={shown?.from === 'cell' ? shown.cell : null}
-        inspected={inspectedCell}
+        inspected={selectedCell}
         available={(c) => shown !== null && canGo(shown, c)}
         onCell={onCell}
         onDragStart={(cell) => onDragStart({ from: 'cell', cell })}
         onDrop={onDrop}
         routes={tending ? [] : rates.routes}
         paths={tending ? [] : rates.paths}
+        onPath={(path) => (inspected.value = path)}
       />
       {selected && <Inspector state={s} rates={rates} inspected={selected} dispatch={dispatch} now={now} />}
       {flow ? (
@@ -253,7 +269,9 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           onReturn={onReturn}
         />
       )}
-      {tending && shows.has('zodiac') && <ZodiacRow state={s} dispatch={dispatch} now={now} onSelect={(sign) => (inspected.value = sign)} />}
+      {tending && shows.has('zodiac') && <ZodiacRow state={s} dispatch={dispatch} now={now} onSelect={(sign) => (inspected.value = sign)} autoBuy={shows.has('autoBuy')} />}
+      {tending && shows.has('decans') && <DecanRow state={s} dispatch={dispatch} now={now} onSelect={(decan) => (inspected.value = decan)} />}
+      {tending && shows.has('queen') && <QueenRow state={s} dispatch={dispatch} now={now} onSelect={(item) => (inspected.value = item)} />}
       {tending && shows.has('planets') && <PlanetPanel state={s} />}
       {s.honesty ? (
         <p class="honesty">

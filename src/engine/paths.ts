@@ -4,6 +4,7 @@
  */
 import { HEART, hexOf, keyOf, reachable, type CellKey, type Hex, type Hive } from './hive';
 import { PATHS, TUNING, type PathName } from './catalogue';
+import { stepsOn } from './reach';
 
 export interface ActivePath {
   readonly path: PathName;
@@ -15,16 +16,18 @@ export interface ActivePath {
 
 /**
  * The connected components of occupied cells, each a list of cell keys. Any
- * occupied cell, glyph or sigil, joins a component; the Heart joins none.
+ * occupied cell, glyph or sigil, joins a component; the Heart joins none. A
+ * jump across one empty cell (Thoth) connects like adjacency.
  */
 export function components(hive: Hive): CellKey[][] {
   const heart = keyOf(HEART);
   const joins = (c: Hex) => keyOf(c) !== heart && !!hive.contents[keyOf(c)];
   const seen = new Set<CellKey>();
   const out: CellKey[][] = [];
+  const steps = stepsOn(hive);
   for (const start of Object.keys(hive.contents)) {
     if (seen.has(start)) continue;
-    const group = reachable(hexOf(start), joins).map(keyOf);
+    const group = reachable(hexOf(start), joins, steps).map(keyOf);
     for (const k of group) seen.add(k);
     out.push(group);
   }

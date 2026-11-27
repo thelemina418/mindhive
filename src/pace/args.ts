@@ -1,7 +1,7 @@
 import { FIRST_SEED } from '../engine/engine';
 
-/** Default span of credited hours: the end of Nigredo in progression-map.md. */
-export const DEFAULT_HOURS = 15;
+/** Default span of credited hours: past the Abyss crossed at 125–145h, so the hours around it show (spec 07, Pace runner). */
+export const DEFAULT_HOURS = 150;
 
 /** The raw value of `--name N` or `--name=N`, or undefined when absent. */
 function flag(argv: readonly string[], name: string): string | undefined {
@@ -29,4 +29,17 @@ export function parseSeed(argv: readonly string[]): number {
   const seed = Number(raw);
   if (!Number.isInteger(seed)) throw new Error(`--seed must be a whole number, got "${raw}"`);
   return seed;
+}
+
+/** The scripted players (#55): plain is binding for the pace targets, searching guards them from arriving early. */
+export const PLAYER_IDS = ['plain', 'searching'] as const;
+export type PlayerId = (typeof PLAYER_IDS)[number];
+
+/** Reads the scripted player from `--player plain|searching` or `--player=…`; plain by default. */
+export function parsePlayer(argv: readonly string[]): PlayerId {
+  const raw = flag(argv, 'player');
+  if (raw === undefined) return 'plain';
+  const player = PLAYER_IDS.find((p) => p === raw);
+  if (!player) throw new Error(`--player must be plain or searching, got "${raw}"`);
+  return player;
 }

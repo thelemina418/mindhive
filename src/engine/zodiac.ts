@@ -3,9 +3,10 @@
  * a time, each strengthening its ruling planet. The catalogue and
  * the queries over a state's sign levels. Pure.
  */
-import { add, div, gte, log10, lte, mul, pow, sub, toNumber, ZERO, type Num } from './num';
+import { gte, mul, pow, sub, ZERO, type Num } from './num';
+import { affordLevels } from './geometric';
 import type { Planet } from './hive';
-import { TUNING, type Element } from './catalogue';
+import { TUNING, type Element, type TintElement } from './catalogue';
 import { unsealedPlanets } from './habits';
 import type { GameState, Sign, SignLevels } from './state';
 
@@ -14,8 +15,8 @@ export interface SignInfo {
   readonly symbol: string;
   /** The planet the sign strengthens; the sign opens once it is unsealed. */
   readonly ruler: Planet;
-  /** The element of the sign's triplicity. */
-  readonly element: Element;
+  /** The element of the sign's triplicity: one of the four, never Spirit, so Spirit honey takes no bonus. */
+  readonly element: TintElement;
 }
 
 /** The twelve signs, in zodiac order. */
@@ -41,8 +42,8 @@ export const SIGNS: readonly SignInfo[] = [
 export const elementBonus = (zodiac: SignLevels, element: Element): number =>
   1 + TUNING.zodiac.triplicityBonus * levelsOf(zodiac, (s) => s.element === element);
 
-/** The sum of the levels of the signs `which` picks. */
-const levelsOf = (zodiac: SignLevels, which: (s: SignInfo) => boolean): number =>
+/** The sum of the levels of the signs `which` picks, every sign by default. */
+export const levelsOf = (zodiac: SignLevels, which: (s: SignInfo) => boolean = () => true): number =>
   SIGNS.reduce((sum, s) => (which(s) ? sum + (zodiac[s.name] ?? 0) : sum), 0);
 
 /** Whether `x` names one of the twelve signs. */
@@ -72,40 +73,9 @@ export function signAffordable(state: Pick<GameState, 'unsealed' | 'zodiac' | 'h
 export const anySignAffordable = (state: Pick<GameState, 'unsealed' | 'zodiac' | 'honey'>): boolean =>
   SIGNS.some((s) => signAffordable(state, s.name));
 
-/**
- * The levels a bulk purchase pays one at a time; any beyond are paid in
- * closed form first. At most 64, and few enough that the cheapest of them is
- * within 1e12 of the dearest, so subtracting it still changes honey (Num
- * drops an addend about 1e15 or more below the other): 28 at ×2.6 a level.
- */
-const singlyPaidLevels = (g: number): number => Math.min(64, Math.floor(12 / Math.log10(g)));
-
-/**
- * How many levels of `sign` honey covers now, bought from its current level
- * up, and the honey left after them, paid one level at a time just as +1 buys
- * would: honey exactly equal to the total of k levels buys k, and what is left
- * is below the next level's cost. Levels beyond the last `singlyPaidLevels` of the
- * geometric-series estimate are paid in closed form first, where honey is too
- * large for float error to matter.
- */
-function affordLevels(state: Pick<GameState, 'zodiac' | 'honey'>, sign: Sign, first: Num): { count: number; left: Num } {
-  const g = TUNING.zodiac.costGrowth;
-  const level = state.zodiac[sign] ?? 0;
-  const series = (k: number): Num => div(mul(first, sub(pow(g, k), 1)), g - 1);
-  const estimate = Math.floor(toNumber(div(log10(add(1, div(mul(state.honey, g - 1), first))), Math.log10(g))));
-  const step = singlyPaidLevels(g);
-  let count = Math.max(0, estimate - step);
-  while (count > 0 && !lte(series(count), state.honey)) count = Math.max(0, count - step);
-  let left = count === 0 ? state.honey : sub(state.honey, series(count));
-  for (;;) {
-    const next = signCost({ zodiac: { [sign]: level + count } }, sign)!;
-    const after = sub(left, next);
-    // The last guard stops a cost too small to change honey at all.
-    if (!lte(next, left) || after.eq(left)) return { count, left };
-    count += 1;
-    left = after;
-  }
-}
+/** The cost of the k-th next level of `sign`, from its current level up. */
+const levelCost = (state: Pick<GameState, 'zodiac'>, sign: Sign) => (k: number): Num =>
+  signCost({ zodiac: { [sign]: (state.zodiac[sign] ?? 0) + k } }, sign)!;
 
 /**
  * How many levels of `sign` honey covers now, and their total cost: zero
@@ -115,7 +85,7 @@ function affordLevels(state: Pick<GameState, 'zodiac' | 'honey'>, sign: Sign, fi
 export function maxBuy(state: Pick<GameState, 'unsealed' | 'zodiac' | 'honey'>, sign: Sign): { count: number; cost: Num } {
   const first = signCost(state, sign);
   if (first === null || !signOpen(state, sign)) return { count: 0, cost: ZERO };
-  const { count, left } = affordLevels(state, sign, first);
+  const { count, left } = affordLevels(state.honey, TUNING.zodiac.costGrowth, levelCost(state, sign));
   return { count, cost: sub(state.honey, left) };
 }
 
@@ -129,13 +99,13 @@ export function maxBuy(state: Pick<GameState, 'unsealed' | 'zodiac' | 'honey'>, 
 export function buySign(state: GameState, sign: Sign, max = false): GameState {
   if (state.session.mode !== 'tending' || state.honesty || !signAffordable(state, sign)) return state;
   const cost = signCost(state, sign)!;
-  const { count, left } = max ? affordLevels(state, sign, cost) : { count: 1, left: sub(state.honey, cost) };
+  const { count, left } = max ? affordLevels(state.honey, TUNING.zodiac.costGrowth, levelCost(state, sign)) : { count: 1, left: sub(state.honey, cost) };
   return { ...state, honey: left, zodiac: { ...state.zodiac, [sign]: (state.zodiac[sign] ?? 0) + count } };
 }
 
 /**
- * The multiplier on the qi leaving `planet`'s glyphs:
- * rulerMultiplier^(the sum of the levels of the signs it rules), ×1 with none.
+ * `planet`'s ruler multiplier: 1 + rulerBonus × (the sum of the levels of the
+ * signs it rules), ×1 with none. The router applies it once per route (ADR 0004).
  */
 export const rulerMultiplier = (zodiac: SignLevels, planet: Planet): number =>
-  TUNING.zodiac.rulerMultiplier ** levelsOf(zodiac, (s) => s.ruler === planet);
+  1 + TUNING.zodiac.rulerBonus * levelsOf(zodiac, (s) => s.ruler === planet);

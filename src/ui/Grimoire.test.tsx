@@ -42,10 +42,11 @@ describe('Grimoire entries', () => {
     expect(body).toContain('☉');
   });
 
-  it('covers rulers, ×1.25 a level, triplicities, +10% a level and raw qi counting as Fire in the Zodiac entry', () => {
+  it('covers rulers, +25% to the ruler’s multiplier once per route, triplicities, +10% a level and raw qi counting as Fire in the Zodiac entry', () => {
     const { title, body } = entryFor('Zodiac');
     expect(title).toBe('Zodiac');
-    for (const part of ['ruler', `×${TUNING.zodiac.rulerMultiplier}`, 'triplicity', '+10%', 'Raw qi counts as Fire']) expect(body).toContain(part);
+    for (const part of ['ruler', '+25% to its ruler’s multiplier', 'once', 'every route', 'triplicity', '+10%', 'Raw qi counts as Fire']) expect(body).toContain(part);
+    expect(body).not.toContain('×1.25');
   });
 
   it('says in the Tint entry that honey follows its element’s triplicity and raw qi counts as Fire, not a zodiac multiplier or ×1', () => {
@@ -58,8 +59,14 @@ describe('Grimoire entries', () => {
 
   it('takes the Zodiac entry’s numbers from TUNING', () => {
     const { body } = entryFor('Zodiac');
-    expect(body).toContain(`×${TUNING.zodiac.rulerMultiplier}`);
+    expect(body).toContain(`+${Math.round(TUNING.zodiac.rulerBonus * 100)}% to its ruler’s multiplier`);
     expect(body).toContain(`+${Math.round(TUNING.zodiac.triplicityBonus * 100)}%`);
+  });
+
+  it('mentions the two ♄ paths in the Paths entry', () => {
+    const { body } = entryFor('Paths');
+    expect(body).toContain('crystals on Zain (♄–☉)');
+    expect(body).toContain('conquest on Cheth (♄–♂)');
   });
 
   it('draws a small diagram for the entries a picture helps', () => {

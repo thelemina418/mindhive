@@ -11,7 +11,11 @@ import { createHabit, reattune, setIntention } from './habits';
 import { answerHonesty, away, beginFlow, credit, endFlow, join, pauseFlow, remainingSeconds } from './flow';
 import { breathe, breatherHoney, endBreather, takeBreather } from './breather';
 import { buySign, signAffordable, SIGNS } from './zodiac';
-import { session, sessionPlanet, type Action, type GameState, type Mode } from './state';
+import { swarm } from './swarm';
+import { buyQueen } from './queen';
+import { autoBuy } from './auto-buy';
+import { buyDecan, revealDecans } from './decans';
+import { earn, session, sessionPlanet, type Action, type GameState, type Mode } from './state';
 
 export * from './hive';
 export { FIRST_SEED, generateHive } from './generate';
@@ -20,17 +24,27 @@ export * from './routing';
 export * from './state';
 export type { ActivePath } from './paths';
 export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAllowance } from './placement';
-export { bordersTarget, canTarget, targetUnlocked } from './target';
-export { goal, NIGREDO_GOALS } from './goal';
+export { reachesTarget, canTarget, targetUnlocked } from './target';
+export { abyssDrawn, arcOf, inTheAbyss, arcRules, isMapped, type ArcRules } from './arc';
+export { abyssReached, goal, GOAL_SANCTUMS, GOALS, pointLitMovedGoal, ringFallen, ringFallMovedGoal, sanctumReached } from './goal';
+export { isQueenItem, QUEEN_ITEMS, queenCost, queenEffect, queenMaxBuy, type QueenItemInfo } from './queen';
+export { canSwarm, jellyGain, SWARM, type SwarmItem } from './swarm';
 export { disclosure, type Disclosed } from './disclosure';
-export { absorbedShare } from './conquest';
+export { absorbedShare, divertedInto, nextAutoTarget } from './conquest';
 export { almanac, type Almanac, type AlmanacHabit, type AlmanacRow, type LocalDay } from './almanac';
 export { CONCEPTS, grimoireEntries, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry } from './grimoire';
-export { allowedPlanets, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
+export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
 export { bankedFor, isFlowLength, remainingSeconds } from './flow';
 export { breatherLength } from './breather';
-export { anySignAffordable, elementBonus, isSign, maxBuy, rulerMultiplier, signAffordable, signCost, signInfo, signOpen, SIGNS, type SignInfo } from './zodiac';
+export { autoBuy, buyCheapest, buyCheapestWhileAffordable, cheapestOpenSigns } from './auto-buy';
+export { spiritForms } from './meeting';
+export { planetRectification, planetRectified, rectifiedLevels, signRectified } from './rectified';
+export { abyssGated, fallenShells, fallenSignShells, planetaryStanding, nextShell, SATURN_AVERSE, shellAt, shellName, SHELLS, SIGN_SHELLS, signShellAt, signShellName, type ShellPlanet } from './shells';
+export { nextPoint, pointLit, pointsLit, SUPERNAL_POINTS, supernalThreshold, type SupernalPoint } from './supernals';
+export { buyDecan, decanAffordable, decanCost, decanEffect, decanInfo, decanLevel, decanMaxBuy, DECANS, isDecan, type DecanInfo, type Shape } from './decans';
+export { shapeCells, shapeMet } from './shapes';
+export { anySignAffordable, elementBonus, isSign, levelsOf, maxBuy, rulerMultiplier, signAffordable, signCost, signInfo, signOpen, SIGNS, type SignInfo } from './zodiac';
 
 /**
  * The flow screen's `Ready to tend · N`: what the next tending could do. The
@@ -54,6 +68,8 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     seed,
     swarms: 0,
     honey: ZERO,
+    hiveHoney: ZERO,
+    royalJelly: ZERO,
     tide: ZERO,
     hive: generateHive(seed, 0),
     absorbed: {},
@@ -74,33 +90,46 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     intentions: {},
     grimoire: openingGrimoire(),
     zodiac: {},
+    queen: {},
+    autoBuy: true,
+    decans: {},
+    revealedDecans: [],
+    abyssCrossed: false,
   });
 }
 
 /**
- * Applies one action, then reveals any Grimoire concept the result shows.
+ * Reveals what a changed state now shows: the decans of signs at level 10
+ * (in an arc that reveals them), then the Grimoire's concepts, which the
+ * first decan revealed may be one of.
+ */
+const settle = (state: GameState): GameState => reveal(revealDecans(state));
+
+/**
+ * Applies one action, then reveals any decan and Grimoire concept the result shows.
  * An action that changes nothing returns the very same state; each is a
  * no-op when illegal.
  */
-export const apply = (state: GameState, action: Action): GameState => reveal(applyAction(state, action));
+export const apply = (state: GameState, action: Action): GameState => settle(applyAction(state, action));
 
 function applyAction(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'beginFlow':
       return beginFlow(state, action.habit, action.minutes, action.at);
+    // Honey credited (a visible session's end, Working, a breather's end) is auto-bought.
     case 'endFlow':
-      return endFlow(state, action.at);
+      return autoBuy(endFlow(state, action.at));
     case 'pause':
     case 'resume':
       return pauseFlow(state, action.type === 'pause');
     case 'dismiss':
       return state.report && !state.honesty ? { ...state, report: null } : state;
     case 'answerHonesty':
-      return answerHonesty(state, action.working);
+      return action.working ? autoBuy(answerHonesty(state, true)) : answerHonesty(state, false);
     case 'takeBreather':
       return takeBreather(state, action.at);
     case 'endBreather':
-      return endBreather(state, action.at);
+      return autoBuy(endBreather(state, action.at));
     case 'markSeen':
       return markSeen(state, action.concept);
     case 'createHabit':
@@ -132,6 +161,15 @@ function applyAction(state: GameState, action: Action): GameState {
     // One level, or with `max` as many as honey covers.
     case 'buySign':
       return buySign(state, action.sign, action.max);
+    case 'buyDecan':
+      return buyDecan(state, action.decan, action.max);
+    case 'buyQueen':
+      return buyQueen(state, action.item, action.max);
+    case 'swarm':
+      return swarm(state, action.at);
+    // A setting, so allowed at any time; it buys nothing itself.
+    case 'setAutoBuy':
+      return state.autoBuy === action.on ? state : { ...state, autoBuy: action.on };
   }
 }
 
@@ -155,7 +193,7 @@ function layout(state: GameState, change: (hive: Hive) => Hive): GameState {
  * running one also releases its Tide (see `breathe`). Zero, negative or
  * non-finite `seconds` change nothing, so credited time can never fall.
  */
-export const advance = (state: GameState, seconds: number, mode: Mode): GameState => reveal(pass(state, seconds, mode));
+export const advance = (state: GameState, seconds: number, mode: Mode): GameState => settle(pass(state, seconds, mode));
 
 function pass(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
@@ -197,7 +235,7 @@ function produce(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'breather') {
     if (state.session.mode === 'breather' && state.breather) return breathe(state, state.breather, seconds);
     // Outside a running breather (pace runs, previews): the hive at ×2, nothing released.
-    return { ...state, honey: add(state.honey, breatherHoney(state, seconds)) };
+    return earn(state, breatherHoney(state, seconds));
   }
   const rates = hiveRates(state, mode);
   const made = mul(rates.honey, seconds);
@@ -208,7 +246,7 @@ function produce(state: GameState, seconds: number, mode: Mode): GameState {
     const provisional = join(s.provisional, away(seconds, made, fixed, planet));
     return { ...state, session: { ...s, provisional } };
   }
-  const produced = { ...state, honey: add(state.honey, made), tide: add(state.tide, fixed) };
+  const produced = { ...earn(state, made), tide: add(state.tide, fixed) };
   return credit({ ...produced, session: { ...s, trusted: s.trusted + seconds, made: add(s.made, made) } }, seconds, planet ? { [planet]: seconds } : {});
 }
 
@@ -223,7 +261,7 @@ function produce(state: GameState, seconds: number, mode: Mode): GameState {
  * A paused session passes no time at all. With no clock yet it only starts
  * one; it never runs the clock backwards.
  */
-export const advanceTo = (state: GameState, now: number): GameState => reveal(passTo(state, now));
+export const advanceTo = (state: GameState, now: number): GameState => settle(passTo(state, now));
 
 function passTo(state: GameState, now: number): GameState {
   if (state.clock === null) return { ...state, clock: now };
@@ -236,11 +274,11 @@ function passTo(state: GameState, now: number): GameState {
     // Compared in ms, as `now` is given: a fractional length (a Resh bonus)
     // need not survive the round trip through seconds, and would never end.
     if (now < state.clock + left * 1000) return { ...pass(state, seconds, mode), clock: now };
-    return { ...endBreather(pass(state, left, mode), state.clock + left * 1000), clock: now };
+    return { ...autoBuy(endBreather(pass(state, left, mode), state.clock + left * 1000)), clock: now };
   }
   if (mode !== 'flow') return { ...pass(state, seconds, mode), clock: now };
   const left = remainingSeconds(state);
   if (seconds < left) return { ...pass(state, seconds, 'flow'), clock: now };
-  const ended = endFlow(pass(state, left, 'flow'), state.clock + left * 1000);
+  const ended = autoBuy(endFlow(pass(state, left, 'flow'), state.clock + left * 1000));
   return { ...ended, clock: now };
 }

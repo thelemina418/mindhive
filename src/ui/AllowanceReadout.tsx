@@ -1,9 +1,9 @@
 import { releaseCapture } from './drag';
-import { allowedPlanets, PLANET_SYMBOL, placedCount, placedSigils, planetAllowance, sigilAllowance, VARIETIES, type GameState, type SigilKind, type Variety } from '../engine/engine';
+import { allowedPlanets, availableVarieties, PLANET_SYMBOL, placedCount, placedSigils, planetAllowance, planetRectified, sigilAllowance, TUNING, type GameState, type SigilKind, type Variety } from '../engine/engine';
 
 export interface AllowanceReadoutProps {
-  /** The hive, unsealed planets and planet time, from which the allowance is derived. */
-  state: Pick<GameState, 'hive' | 'planetTime' | 'unsealed'>;
+  /** The hive, unsealed planets, planet time and swarm count, from which the allowance and its varieties are derived. */
+  state: Pick<GameState, 'hive' | 'planetTime' | 'unsealed' | 'swarms'>;
   /** The variety or sigil picked from the allowance, shown inset, or null. */
   picked: Variety | SigilKind | null;
   onPick: (variety: Variety) => void;
@@ -23,32 +23,32 @@ const allowedSigils = (state: Pick<GameState, 'hive'>): SigilKind[] =>
   (Object.keys(state.hive.allowance.sigils) as SigilKind[]).filter((k) => sigilAllowance(state.hive, k) > 0);
 
 /**
- * One `☉ Sol · 0 of 1 placed` readout per planet with an allowance, then one
+ * One `☉ Sol · 0 of 1 placed` readout per available variety of each planet with
+ * an allowance, the planet's varieties counting its one shared allowance, then one
  * `◇ Conduit · 0 of 1 placed` per sigil with one; each picks its glyph or sigil.
  */
 export function AllowanceReadout({ state, picked, onPick, onDragStart, onPickSigil, onDragSigil, returning, onReturn }: AllowanceReadoutProps) {
   return (
     <ul class={`allowance${returning ? ' returning' : ''}`} data-return={returning}>
-      {allowedPlanets(state).map((planet) => {
-        const variety = VARIETIES[planet]?.[0];
-        return (
-          <li key={planet} class="readout">
+      {allowedPlanets(state).flatMap((planet) =>
+        availableVarieties(state, planet).map((variety) => (
+          <li key={variety} class="readout">
             <button
               type="button"
-              class={variety && variety === picked ? 'picked' : undefined}
-              aria-pressed={variety !== undefined && variety === picked}
-              onClick={() => variety && onPick(variety)}
+              class={variety === picked ? 'picked' : undefined}
+              aria-pressed={variety === picked}
+              onClick={() => onPick(variety)}
               onPointerDown={(e) => {
                 releaseCapture(e);
-                if (variety) onDragStart(variety);
+                onDragStart(variety);
               }}
               onPointerUp={onReturn}
             >
-              {`${PLANET_SYMBOL[planet]} ${variety ?? planet} · ${placedCount(state.hive, planet)} of ${planetAllowance(state, planet)} placed`}
+              {`${PLANET_SYMBOL[planet]} ${variety} · ${placedCount(state.hive, planet)} of ${planetAllowance(state, planet)} placed${planetRectified(state.hive, planet) ? ` · rectified ×${TUNING.rectified.planet}` : ''}`}
             </button>
           </li>
-        );
-      })}
+        )),
+      )}
       {allowedSigils(state).map((sigil) => (
         <li key={sigil} class="readout">
           <button

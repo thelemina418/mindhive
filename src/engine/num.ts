@@ -22,6 +22,8 @@ export const mul = (a: NumLike, b: NumLike): Num => D(a).mul(b);
 export const div = (a: NumLike, b: NumLike): Num => D(a).div(b);
 export const pow = (a: NumLike, b: NumLike): Num => D(a).pow(b);
 export const log10 = (a: NumLike): Num => D(a).log10();
+/** Rounded down to a whole number. */
+export const floor = (a: NumLike): Num => D(a).floor();
 
 /** A `Num` as a plain number, for shares and display; Infinity past the float range. */
 export const toNumber = (a: NumLike): number => D(a).toNumber();

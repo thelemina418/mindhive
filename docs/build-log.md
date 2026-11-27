@@ -599,3 +599,1674 @@ FLAG: 2.5h with no new milestone (♀ unsealed 12.5h → end of run 15.0h)
 - **Pace report**: Leo bought's target reads `tending after session 1 (map: ≤25 min)`, since the runner tends only between sessions and first sees the purchase at 0.8h. The time is unchanged.
 - **Docs and comments**: the spec's readout example is `♌ Leo · 3 · 879`; `zodiac.ts` says signs, not upgrades; the stale max-buy comment in `engine.ts` is gone.
 - **Refactors, behaviour unchanged**: one `SignLevels` type for sign levels and base costs; `signInfo` and `isSign` exported from `zodiac.ts` and used in the Inspector and App; `rulerMultiplier` and `elementBonus` share one level sum; `bulk` → `affordLevels`, `stepped` → `singlyPaidLevels`, `times` → `multiplierReadout`.
+
+## #55: Nigredo's core model
+
+### #55 review fixes
+
+**Built**: the code-review findings on spec #55 (#56, #57, #58).
+
+- **The plain player takes the prototype's rule** (`t3/pace-evidence-prototype`, `solBeside`), as decided after review. #56's player as written missed ♀ on every seed and ☿ on seed 7 (#58, below).
+  - **The Sol swap or move.** When nothing diverts into a qliphah it wants, it tries one Sol beside it: for each open cell beside it, in DIRECTIONS order, and each Sol not on that cell, nearest first, the Sol is swapped with what is there (a Luna with no qi behind it, a Hermes) or moved there when it is free. The first that diverts into the qliphah is kept. It tries this for every candidate target in order, not just the first.
+  - **Passing over.** A qliphah that nothing diverts into, and that no single swap or move fixes, is passed over, the Goal's sanctum included. A target is kept only while something diverts into it; otherwise the player re-chooses.
+  - **Placement.** Sources go first, each on the joined free cell with the longest chain, then the rest nearest the Heart, as the prototype does. The empty opening hive keeps the tutorial layout (Luna on A, Sol on B). The order does not move ☿ or ♀ on any seed, but it changes honey and the buying flags after 10h (seed 1 ends holding 5.6e5 honey, against 8.7e6 with non-sources first).
+  - It is still one rearrangement per tending, with no comparison of whole layouts. The "never swaps or moves" test now accepts that one Sol swap as well as the move, and watches each tending move separately, so a Sol swapped with a piece placed in the same tending is told apart from a second rearrangement.
+- **The Goal-first step is shared.** `targetGoalSanctumFirst` in `moves.ts` takes the Goal's sanctum when it can be targeted and is not already the target, with the layout the player finds (plain: as laid out, or the Sol swap or move; searching: the best single swap or move). One key-equality helper, `sameCell`.
+- **Standards.** `Strategy` is now `TendingMove`, a `Player` is a list of them, and `runPace` takes `player`. Tending records live in `tendings.ts`, so `run.ts` and `checks.ts` no longer import each other. `TendingRecord.unsealed` is `unsealedCount`. The checks reuse `hoursText` (`format.ts`) and `levelsOf` (`zodiac.ts`, now exported). `paceFlags(report, checks)` takes the checks the caller names; `PLAYER_CHECKS` in the registry gives both players allowance and buying, and only the searching player the early-☿ check, whose flag no longer names a player. `TUNING.resistance` values are typed `ResistanceTable`. Doc comments reflowed in `generateHive`, `flowAlong` and `inspectSign`.
+- **Docs.** ADR 0005 and the #55 notes describe the new Sol rule. `00-overview.md` and `01-foundation.md` give the flat-stretch limit as 3h over 0–10h. Spec 05 records the crossover instead of claiming about 6h.
+
+**Final table: the starting values, unchanged.** Ring 1 1 000, ring 2 18 000, ♀ sanctum 18 000 (×1), ☿ sanctum 24 000 (×4/3), each × 1.5^swarms. `docs/spec/04-conquest.md` and `docs/design/mechanics-nigredo.md` already carry these values.
+
+**Tuning.** Both players were run on seeds 1, 4, 5, 7 and 42 for 15h. With the starting table every #58 window is met, so nothing had to move. To check whether the table could clear the plain player's remaining flags, the plain player was run against 135 more tables: ring 1 700, 1 000 or 1 300; ordinary ring 2 from 10 000 to 31 600; the ☿ sanctum from 10 000 to 56 000 and ♀ from 5 600 to 56 000. Every table that keeps all five seeds in the windows leaves at least 3 flags over 0–10h, so the starting values stay.
+
+- **Seed 5's 3.3h flat stretch, ♀ at 6.7h → 10h.** ♀ is the last milestone registered before the first swarm, due at 8–10h but not built yet, so the stretch from ♀ to 10h is empty by construction. Ring 2 or ♀ values that move seed 5's ♀ to 7.5h shorten it to 2.5h, but then seed 5 holds more glyphs than cells (allowance 9 against 5 open cells at 6.7h, 10 against 6 at 7.5h). Nothing in the table clears both. It closes when the swarm milestone exists.
+- **Seed 5, allowance 10 against 6 open cells at 6.7h.** That is the tending ♀ is unsealed, which grants its glyph before any cell beyond ♀ is conquered. By 7.5h it is back within 3.
+- **Seed 7, 6 sign levels bought at 2.5h.** This is one level over the limit, in the ☿ siege. It shows under every table scanned, because it happens before ring 2 matters and does not move with ring 1 from 700 to 1 300.
+- The other four seeds give no plain flag over 0–10h.
+
+**Acceptance against #58's criteria** (15h; lifetime honey is the honey made, summed over the history's sessions and breathers):
+
+| | First conquest | ☿ unsealed | ♀ unsealed | log10 lifetime honey at 15h |
+|---|---|---|---|---|
+| Plain, seed 1 | 0.8h | 4.2h | 7.5h | 7.65 |
+| Plain, seed 4 | 0.8h | 4.2h | 7.5h | 7.72 |
+| Plain, seed 5 | 0.8h | 4.2h | 6.7h | 7.72 |
+| Plain, seed 7 | 0.8h | 4.2h | 7.5h | 8.05 |
+| Plain, seed 42 | 0.8h | 4.2h | 7.5h | 7.90 |
+| Searching, seed 1 | 0.8h | 4.2h | 8.3h | 9.24 |
+| Searching, seed 4 | 0.8h | 4.2h | 7.5h | 9.51 |
+| Searching, seed 5 | 0.8h | 4.2h | 7.5h | 7.98 |
+| Searching, seed 7 | 0.8h | 5.0h | 8.3h | 8.30 |
+| Searching, seed 42 | 0.8h | 4.2h | 9.2h | 8.39 |
+
+- **Met**: plain first conquest within 1h, ☿ at 3–5h and ♀ at 6–9h on all five seeds; searching ☿ no earlier than 3h and ♀ by 9.5h on all five; lifetime honey within two orders of magnitude for each player (spread 0.40 plain, 1.53 searching).
+- **Plain flags over 0–10h**: the three explained above. #55's "no flat stretch longer than about 3h" holds on four seeds; seed 5's 3.3h is the empty stretch after ♀.
+- **The searching player is unchanged** by these fixes. Its runs match #58's to the tending. Its flags (two 3.3h stretches, buying from 9.2h) are as #58 recorded.
+
+**Spec 05's crossover** ("one cycle no longer pays for a level"), over 40h:
+
+| Seed | 1 | 4 | 5 | 7 | 42 |
+|---|---|---|---|---|---|
+| Plain | 26.7h | 29.2h | 28.3h | 29.2h | 26.7h |
+| Searching | 15.8h | 15.8h | 22.5h | 25.8h | 23.3h |
+
+The spec said about 6h. #58's player reached it at 13.3h on seed 1. With the Sol swap the plain player keeps conquering ring 2 through the first hive, so production keeps growing, and the crossover moves past the first swarm. It is recorded, not tuned: `costGrowth` stays 1.6. Spec 05 now says so, and the milestone's target reads "recorded, not tuned".
+
+**Improvised**:
+- **A target is re-chosen only when nothing diverts into it.** The Goal's sanctum still replaces any target as soon as something diverts into it, by the Sol swap or move if needed, as #56 asks ("targets the sanctum the Goal names once it can be targeted"). The prototype kept a diverting target even then. Over the five seeds both readings give the same hours.
+- **The swap may take any piece beside the target**: a Luna, a Hermes, a Conduit. Seed 42 swaps a Sol with a just-placed Hermes at 5.8h.
+- **The registry pins the new runs**: plain ☿ at 4.2h on all five seeds, and ♀ at 7.5h, or 6.7h on seed 5. The crossover test runs 40h and pins seed 1's 26.7h.
+- Seams tested: the plain targeting move on edited `initialState` fixtures (the Sol swap with a Luna beside ☿, passing over ☿ with no Sol, dropping a target nothing diverts into, sources placed first), `runPace` with each plain tending move watched over 15h on the five seeds, `paceFlags` with the checks named, `PLAYER_CHECKS` and `tendingRecord`.
+
+**Plain player** (`npm run pace -- --player plain --seed N`):
+
+```
+# seed 1
+Pace · 18 cycles · 15.0h credited · honey 563 160
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 4.2h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 7.5h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+No stretch over 3h without a new milestone through 10h, and no other check flagged.
+
+# seed 4
+Pace · 18 cycles · 15.0h credited · honey 265 233
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 4.2h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 7.5h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+FLAG: 7 sign levels bought in the tending at 14.2h
+FLAG: 6 sign levels bought in the tending at 15.0h
+
+# seed 5
+Pace · 18 cycles · 15.0h credited · honey 764 006
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 4.2h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 6.7h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+FLAG: 3.3h with no new milestone (♀ unsealed 6.7h → 10h 10.0h)
+FLAG: glyph allowance 10 against 6 open cells at 6.7h
+FLAG: 8 sign levels bought in the tending at 14.2h
+FLAG: 6 sign levels bought in the tending at 15.0h
+
+# seed 7
+Pace · 18 cycles · 15.0h credited · honey 1.08e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 4.2h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 7.5h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+FLAG: 6 sign levels bought in the tending at 2.5h
+FLAG: 9 sign levels bought in the tending at 11.7h
+
+# seed 42
+Pace · 18 cycles · 15.0h credited · honey 3.86e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 4.2h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 7.5h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+FLAG: 8 sign levels bought in the tending at 13.3h
+FLAG: 6 sign levels bought in the tending at 14.2h
+```
+
+**Searching player** (`npm run pace -- --player searching --seed N`):
+
+```
+# seed 1
+Pace · 18 cycles · 15.0h credited · honey 2.1e7
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 4.2h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 8.3h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+FLAG: 7 sign levels bought in the tending at 11.7h
+FLAG: 15 sign levels bought in the tending at 12.5h
+FLAG: 11 sign levels bought in the tending at 13.3h
+FLAG: 19 sign levels bought in the tending at 14.2h
+FLAG: 12 sign levels bought in the tending at 15.0h
+
+# seed 4
+Pace · 18 cycles · 15.0h credited · honey 2.49e8
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 4.2h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 7.5h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+FLAG: 6 sign levels bought in the tending at 2.5h
+FLAG: 6 sign levels bought in the tending at 9.2h
+FLAG: 7 sign levels bought in the tending at 10.0h
+FLAG: 10 sign levels bought in the tending at 11.7h
+FLAG: 23 sign levels bought in the tending at 13.3h
+FLAG: 13 sign levels bought in the tending at 14.2h
+FLAG: 8 sign levels bought in the tending at 15.0h
+
+# seed 5
+Pace · 18 cycles · 15.0h credited · honey 6.15e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 4.2h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 7.5h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+FLAG: 12 sign levels bought in the tending at 12.5h
+
+# seed 7
+Pace · 18 cycles · 15.0h credited · honey 2.9e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 5.0h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 8.3h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+FLAG: 3.3h with no new milestone (☽ level 1 1.7h → ☿ unsealed 5.0h)
+FLAG: 6 sign levels bought in the tending at 2.5h
+FLAG: 6 sign levels bought in the tending at 9.2h
+FLAG: 7 sign levels bought in the tending at 10.0h
+FLAG: 10 sign levels bought in the tending at 11.7h
+
+# seed 42
+Pace · 18 cycles · 15.0h credited · honey 1.37e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☿ unsealed · 4.2h · target 3–5h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ♀ unsealed · 9.2h · target 6–9h
+  Zodiac outpaces production · not reached · target recorded, not tuned
+FLAG: 3.3h with no new milestone (☉ level 3 5.8h → ♀ unsealed 9.2h)
+FLAG: 7 sign levels bought in the tending at 11.7h
+FLAG: 12 sign levels bought in the tending at 12.5h
+FLAG: 12 sign levels bought in the tending at 13.3h
+```
+
+### #58 The ☿ sanctum on an edge cell, and Nigredo's resistance table
+
+**Built**: ADR 0005's resistance and the first sanctum's geometry.
+- **Generator.** The ☿ sanctum is placed on a ring-2 edge cell, which borders two ring-1 cells; the ♀ sanctum on a ring-2 corner, which borders one. The other rules hold: neither is on or beside an opening cell, nor beside the other, and the cell is still chosen by seed. With B a corner and its two edge neighbours ruled out, that leaves four cells for ☿ and three for ♀ once ☿ is placed. Seed 1's ☿ is now at (-1,2) (was the corner (0,-2)); its ♀ stays at (-2,0).
+- **Resistance table.** `TUNING.resistance.Nigredo` is `{ rings: [1 000, 18 000], sanctums: { Mercury: 4/3, Venus: 1 } }`, times `swarmFactor^swarms` (1.5). A sanctum's value is a multiple of its ring's, and an unsealed planet's cell takes its ring's ordinary value. `resistanceBase` and `100 × 10^(ring²)` are gone.
+- **Saves**: no migration. A saved hive keeps its cells, sanctum positions and resistances (a hive with ☿ on a corner and 1e6 in ring 2 loads unchanged); the new generator and table apply from the next hive generated.
+
+**Final table: the starting values, unchanged.**
+
+| Cell | Resistance | Moved from the starting values |
+|---|---|---|
+| Ring 1 | 1 000 | no |
+| Ring 2, ordinary | 18 000 | no |
+| ♀ sanctum | 18 000 (×1) | no |
+| ☿ sanctum | 24 000 (×4/3) | no |
+
+The ☿ multiple is stored as 4/3 so the sanctum is exactly 24 000 (×1.33 would give 23 940).
+
+**Tuning.** Nothing moved, because the misses below are not the table's. To check, the plain player was run on seeds 1, 4, 5, 7 and 42 for 15h against 675 tables: ring 1 in {250, 500, 1 000, 1 800, 3 200}; ordinary ring 2 from 10^3.5 to 10^5.25 in steps of 10^0.125; ☿ ×1, ×4/3 or ×10^0.25; ♀ ×10^-0.25, ×1 or ×10^0.25.
+- **♀ is reached on one seed at most, by any table.** Seeds 1, 4, 5 and 42 never reach it under any of the 675.
+- **☿ on seed 7 is reached only with ring 1 at 1 800 or more.** Under every such table the first conquest falls to 1.7h, and seeds 1, 4, 5 and 42 then lose ☿. Seed 7 also reaches ♀ only under those tables (6.7–8.3h).
+- **With ring 1 at 1 000 or less, ☿ lands at 3–5h on seeds 1, 4, 5 and 42** for 36 combinations of ring 2 (7 500–31 600) and ☿ multiple; the starting values are among them (☿ 4.2h on all four).
+
+**Why the plain player stalls (not met, and not the table's to meet).** Traced tending by tending, every miss has one cause: a Luna with no source behind it sits on the only open cell beside the sanctum the plain player wants, and there is no move left. Diversion into the sanctum is 0. The Sol move needs a free open cell beside it, and none exists. The placement rule puts each new non-source on the joined free cell nearest the Heart, which is the cell just conquered toward the sanctum. Resistance only changes when cells fall, not which cells or where the glyphs go.
+- **Seed 7, ☿ at (-2,1).** (0,1) falls in session 1 and (-1,1) in session 2. ☽ level 1 at 1.7h puts a Luna on (-1,1), the one open cell beside ☿. From 1.7h to 15h, 0 qi reaches ☿, and every cell is filled.
+- **Seeds 1 and 4 (♀ at (-2,0)) and 42 (♀ at (0,-2)).** After ☿, the player conquers ring-1 and ring-2 cells near the glyphs that divert, which lie on the far side of the hive from ♀. By 7.5–8.3h every open cell is filled and nothing diverts into the first candidate toward ♀, so it holds no target to the end.
+- **Seed 5, ♀ at (2,-2).** ♀ borders the hive from 5.0h through a Luna on (1,-1), which carries no qi. It stays targeted, with 0 absorbed, through 15h. Hermes, granted at 4.2h, is never placed: there is no free cell.
+- The searching player, which may swap and move, reaches ♀ at 7.5–9.2h on every seed, under the same table.
+
+This is the plain player's placement and Sol-move rules, which the ticket keeps fixed. Answering it means changing the player, or what a non-source glyph does with no source behind it. That decision is left open here. (The #55 review fixes, above, answer it: the plain player takes the prototype's Sol swap, and ♀ is reached on every seed.)
+
+**Acceptance against the criteria** (15h; lifetime honey is the honey made, summed over the history's sessions and breathers):
+
+| | First conquest | ☿ unsealed | ♀ unsealed | log10 lifetime honey at 15h |
+|---|---|---|---|---|
+| Plain, seed 1 | 0.8h | 4.2h | not reached | 7.33 |
+| Plain, seed 4 | 0.8h | 4.2h | not reached | 7.48 |
+| Plain, seed 5 | 0.8h | 4.2h | not reached | 7.04 |
+| Plain, seed 7 | 0.8h | not reached | not reached | 7.09 |
+| Plain, seed 42 | 0.8h | 4.2h | not reached | 7.37 |
+| Searching, seed 1 | 0.8h | 4.2h | 8.3h | 9.24 |
+| Searching, seed 4 | 0.8h | 4.2h | 7.5h | 9.51 |
+| Searching, seed 5 | 0.8h | 4.2h | 7.5h | 7.98 |
+| Searching, seed 7 | 0.8h | 5.0h | 8.3h | 8.30 |
+| Searching, seed 42 | 0.8h | 4.2h | 9.2h | 8.39 |
+
+- **Met**: sanctum geometry over 200 seeds; determinism and saves; the plain first conquest within 1h; plain ☿ at 3–5h on four of five seeds; searching ☿ no earlier than 3h and ♀ by 9.5h on all five; lifetime honey within two orders of magnitude for each player (spread 0.44 plain, 1.53 searching).
+- **Not met**: plain ☿ on seed 7, and plain ♀ on every seed, for the reason above.
+- **Plain `FLAG:` lines over 0–10h**, each from that stall:
+  - The 4.2h stretch from ☉ level 3 (5.8h) to 10h on seeds 1, 4, 5 and 42 is the ♀ stall.
+  - Seed 5's allowance flags (9–11 against 5 open cells, 6.7–10h) come from the same stall: no cell opens after 4.2h.
+  - Seed 7's flags (two flat stretches, allowance 8–10 against 4 open cells, 6 levels bought at 2.5h) all follow from its ☿ stall: honey with nothing to divert into buys signs, and no cell opens after 1.7h.
+- **The searching player's flags** are not judged by the criteria, which name the plain player's. They are recorded here:
+  - Two flat stretches of 3.3h: seed 7 before ☿, and seed 42 before ♀.
+  - 6 levels bought at 2.5h on seeds 4 and 7.
+  - From 9.2h, 6–23 levels bought in a tending on every seed, after ♀ falls and ring 2 opens up. Honey there runs ahead of sign costs. The notes for #55 give the stretch past the first swarm (due at 8–10h) to the second hive.
+
+**Improvised**:
+- **The ☿ multiple is 4/3**, not 1.33, so the table's 24 000 is exact.
+- **The table lives at `TUNING.resistance[arc]`**, keyed like `lockElements`, with `rings` indexed from ring 1 and `sanctums` as multiples. `swarmFactor` stays in `TUNING.conquest`.
+- **Spec 05's crossover moved.** On seed 1 the plain player now reaches "Zodiac outpaces production" at 13.3h (6.7h in #56), since conquering ring 2 keeps its production growing. The notes for #55 left the crossover unmeasured, and it was not re-tuned.
+- **The test fixtures for the first hive's ☿** moved to (-1,2), with the ring-1 cell (0,1) or (-1,1) inside it (`SANCTUM` in `sanctum.test-helper.ts`, the pace player tests, the App, Inspector and target tests).
+- **The registry pins the recorded runs.** For both players on the five seeds, it pins the hours of first conquest, ☿ and ♀ (the plain misses as `null`). The "wall" tests became: each player targets ☿ at every tending from when it borders the hive until it is unsealed, at 3–5h on seed 1.
+- Seams tested: `generateHive` (edge and corner sanctums over 200 seeds at 0 and 2 swarms; the table at 0, 1 and 2 swarms; an unsealed planet's cell at ring 2's ordinary value), the save store (an old-generator hive loads unchanged), `runPace` with each player.
+
+**Pace reports**: replaced by the reports under **#55 review fixes**, above, after the plain player took the prototype's Sol rule. #58's runs of the searching player are unchanged there.
+
+### #57 Sign levels once per route
+
+**Built**: ADR 0004's production rule. `rulerMultiplier(zodiac, planet)` is `1 + TUNING.zodiac.rulerBonus × (the summed levels of the signs it rules)`, with `rulerBonus` 0.25 in place of `rulerMultiplier` 1.25, so ♊ 2 and ♍ 1 give ☿ ×1.75. The router's walk keeps the set of planets whose multiplier it has taken: a glyph applies its principle and tint as before, and its ruler multiplier only if it is the first glyph of its planet on that walk. The order at a glyph is unchanged (principle, tint, ruler multiplier, drain, diversion), Sulphur's ×2 still compounds for every Sol, and Salt still fixes Tide from the qi entering Luna. Nun's decayed qi is a walk of its own from the route cell it enters, so each planet's multiplier applies at its first glyph on that stretch. `costGrowth` is back to 1.6; base costs are unchanged.
+
+Rebased from #49's examples. On the first hive (Sol on B, Luna on A) each planet has one glyph, so nothing moves: Leo 1 makes **1.26 honey/s**, Cancer 1 makes 1.26 × 1.1 = 1.386 with Tide/s still 0.54. The chain is where it changes. Sol on B → Sol on A with Leo 2: Sol on B makes 1 × 2 × 1.5 = 3, drained 10% → 2.7; Sol on A doubles it with no second ×1.5, 5.4, drained 20% → 4.32. Sol on A's own qi makes 3, drained 20% → 2.4. That is 6.72 raw qi/s, and Fire ×1.2 makes **8.064 honey/s**. Under #49's rule Sol on B alone would have made 1 × (2 × 1.25²)² less drain, 7.03.
+
+**Pace run** (15h, every seed tried):
+
+```
+Pace · 18 cycles · 15.0h credited · honey 1.44e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  Zodiac outpaces production · 5.0h · target ~6h
+  ☉ level 3 · 5.8h · target 3h on ☉
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 3.3h with no new milestone (☽ level 1 1.7h → Zodiac outpaces production 5.0h)
+FLAG: 9.2h with no new milestone (☉ level 3 5.8h → end of run 15.0h)
+```
+
+- **Spec 05's crossover ("one cycle no longer pays for a level") is at 5.0h** on seeds 1, 2, 3 and 42, against ~6h. The notes for #55 left it unmeasured.
+- **Lifetime honey at 15h on seed 42 is 1.2e7**, against e317 under #49's rule and ×2.6 costs (#53). The four seeds give the same report: the runner's player never conquers a ring-2 cell, so the seed's sanctum cells and locks never come into play.
+- **One sign level multiplies honey/s by at most 1.375** over all 46 purchases in that run, measured with the buying move stepped one level at a time. 1.375 is the bound by construction, a first level's +25% to the ruler times +10% to the triplicity.
+- **☿ and ♀ are no longer reached.** #53 reached them only because honey ran away; the ring-2 resistance (1e6) now holds both. The resistance table (#58) and the players (#56) answer that, so the registry test pins them as not reached until then.
+
+**Improvised**:
+- **The tuning field is `rulerBonus`** (0.25), named like `triplicityBonus`, since a multiplier that adds per level is no longer a base raised to a power.
+- **The Sign Inspector's middle line reads `ruled by ☉ · +25% a level · ☉ ×1.75 once per route`**, in place of `☉ glyphs ×1.95`: what a level adds, then the planet's multiplier now, then where it applies. The +25% is taken from `TUNING.zodiac`.
+- **The Zodiac Grimoire entry** says each level adds +25% to its ruler's multiplier, which applies once on every route through that planet's glyphs (79 words). The +10% now reads "+10% honey to qi of its element", to stay under 80 words.
+- **The pace criteria do not tell the two rules apart with today's player.** With the multiplier applied at every glyph (additive, ×1.6), seed 42 still ends at 4.4e7 and no level passes 1.375, since this player keeps a two-glyph route until ring 2 falls. The tests guard the players #56 brings, which build longer chains.
+- **Saves are unchanged.** Sign levels and the hive are kept; only rates change.
+- Seams tested: `rulerMultiplier`, `hiveRates` (the two-Sol chain, a route through Sol, Sol, Luna and Hermes, two Sols on separate routes, Nun's decayed qi through two Sols, the first hive, Conduit, drain and diversion), `signCost`, `maxBuy` and `buySign` at ×1.6, `inspectSign`, the zodiac row and Inspector render, the Grimoire entry, the copy collector, and `runPace` with the buying move stepped on seed 42.
+
+### #56 Pace runner: a plain player and a Goal-first searching player
+
+**Built**: `npm run pace -- --player plain|searching` (plain by default; `parsePlayer` in `src/pace/args.ts`). The registry's `PLAYERS` maps each to its tending moves, and `STRATEGIES` is gone. Both players buy the cheapest affordable sign first, as before. No engine rule changed. Every move acts through `apply`.
+
+- **The plain player** (`src/pace/plain.ts`):
+  - **Placement.** Non-sources first, then sources. A non-source (Luna, a Conduit) goes on the free cell joined to the Heart that is nearest the Heart. A source goes on the joined free cell with the longest chain to the Heart. "Joined" means a chain of occupied cells already reaches the Heart. In the empty opening hive this gives the tutorial layout with no special case: Luna on A, then Sol on B behind it.
+  - **Targeting.** Once the sanctum the Goal names can be targeted, it is the target. While nothing diverts into it, the player tries the one Sol move each tending. Before that, a target already set is kept. With no target, the candidates are ordered nearest ring first, then nearest that sanctum, then least resistance left, and the player targets the first one something diverts into. It passes over the rest, except that it tries the Sol move for the first candidate.
+  - **The Sol move.** The Sol nearest the wanted qliphah moves onto the free open cell beside it that is nearest the Heart. If that diverts nothing, the move is not kept.
+- **The searching player** (`src/pace/searching.ts`): #53's placement and its single swap-or-move search. Whenever some layout diverts into the Goal's sanctum, it targets that sanctum (replacing any target) with the best such layout. Otherwise it keeps #53's soonest-on-the-nearest-ring choice.
+- **Shared moves** (`src/pace/moves.ts`): what the allowance still has room for, diversion into a cell, resistance left, the Goal's sanctum and cheapest-first buying.
+- **Report checks** (`src/pace/checks.ts`). The runner records each tending (`PaceReport.tendings`: credited hours, open cells, glyph allowance, levels bought, planets unsealed). `paceFlags` turns those records into `FLAG:` lines:
+  - Glyph allowance more than 3 from open cells, either way, at a tending through 10h.
+  - More than 5 sign levels bought in one tending after 2h, unless a planet was unsealed since the last tending.
+  - For the searching player, ☿ unsealed before 3h.
+- **The flat-stretch check** (`findGaps`) now flags a stretch over 3h, judged over 0–10h only. A stretch that runs past 10h is cut there and shows as `→ 10h 10.0h`.
+
+**Improvised**:
+- **Which sanctum the Goal names.** It is ☿'s until ☿ is unsealed, then ♀'s, in `NIGREDO_GOALS` order. Before the Goal line reaches "Reach the ☿ sanctum" (while it still reads Place Sol or Conquer the shell), the plain player already steers toward ☿'s cell.
+- **The plain player does not pass over the Goal's sanctum**, even when nothing diverts into it. "Targets the sanctum the Goal names once it can be targeted" is read as unconditional, and the pass-over rule as applying to the qliphoth on the way. This reproduces the notes' "current, plain" column: the last conquest falls by 1.7h, after which the player holds ☿.
+- **The plain player keeps its target until the Goal's sanctum can be targeted.** It does not re-choose each tending.
+- **Seeds 1 and 42 give the same reports.** The current generator puts their sanctums on the same cells.
+- **"Open cells" counts cells of kind `open`**, occupied or free, without the Heart. **Glyph allowance** is `planetAllowance` summed over the allowed planets, with sigils not counted.
+- **The plain player's crossover moved to 6.7h** on the default seed (5.0h in #57 with #53's player). The registry test pins the plain player's run. #57's sign-level tests now step the searching player's buying move, and both still hold (no level above ×1.375, seed 42 under 1e12).
+- Seams tested:
+  - `parsePlayer`.
+  - The plain and searching moves called directly on `initialState` fixtures, with the hive edited to open cells.
+  - `runPace` with a watcher over each plain tending on seeds 1, 4, 5, 7 and 42, checking that the plain player never swaps or moves a piece except the one Sol move.
+  - `runPace` on both players: ☿ targeted at every tending once it borders the hive, and not unsealed in 15h.
+  - Determinism of both players on seed 42.
+  - `tendingRecord` on an edited state; `findGaps`, `allowanceFlags`, `buyingFlags`, `earlyMercuryFlags` and `paceFlags` on edited records, flagged and not; `formatReport`.
+
+**Pace reports** (15h, today's model with #57 merged): the wall #55 describes. On every seed both players target ☿ as soon as it borders the hive and hold it to the end of the run. Neither conquers a ring-2 cell, and ☿ and ♀ are not reached. The allowance check fires from about 6h on most seeds (allowance 8–10 against 3–4 open cells). #58's resistance table and sanctum geometry are meant to clear these flags.
+
+**Plain player** (`npm run pace -- --player plain --seed N`):
+
+```
+# seed 1
+Pace · 18 cycles · 15.0h credited · honey 1.46e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 6.7h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 3.3h with no new milestone (Zodiac outpaces production 6.7h → 10h 10.0h)
+FLAG: glyph allowance 8 against 4 open cells at 6.7h
+FLAG: glyph allowance 8 against 4 open cells at 7.5h
+FLAG: glyph allowance 8 against 4 open cells at 8.3h
+FLAG: glyph allowance 9 against 4 open cells at 9.2h
+FLAG: glyph allowance 10 against 4 open cells at 10.0h
+FLAG: 6 sign levels bought in the tending at 2.5h
+
+# seed 4
+Pace · 18 cycles · 15.0h credited · honey 446 773
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 5.8h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 4.2h with no new milestone (Zodiac outpaces production 5.8h → 10h 10.0h)
+FLAG: glyph allowance 7 against 3 open cells at 5.8h
+FLAG: glyph allowance 8 against 3 open cells at 6.7h
+FLAG: glyph allowance 8 against 3 open cells at 7.5h
+FLAG: glyph allowance 8 against 3 open cells at 8.3h
+FLAG: glyph allowance 9 against 3 open cells at 9.2h
+FLAG: glyph allowance 10 against 3 open cells at 10.0h
+
+# seed 5
+Pace · 18 cycles · 15.0h credited · honey 446 773
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 5.8h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 4.2h with no new milestone (Zodiac outpaces production 5.8h → 10h 10.0h)
+FLAG: glyph allowance 7 against 3 open cells at 5.8h
+FLAG: glyph allowance 8 against 3 open cells at 6.7h
+FLAG: glyph allowance 8 against 3 open cells at 7.5h
+FLAG: glyph allowance 8 against 3 open cells at 8.3h
+FLAG: glyph allowance 9 against 3 open cells at 9.2h
+FLAG: glyph allowance 10 against 3 open cells at 10.0h
+
+# seed 7
+Pace · 18 cycles · 15.0h credited · honey 1.63e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 5.8h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 4.2h with no new milestone (Zodiac outpaces production 5.8h → 10h 10.0h)
+FLAG: glyph allowance 10 against 6 open cells at 10.0h
+FLAG: 6 sign levels bought in the tending at 2.5h
+
+# seed 42
+Pace · 18 cycles · 15.0h credited · honey 1.46e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 6.7h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 3.3h with no new milestone (Zodiac outpaces production 6.7h → 10h 10.0h)
+FLAG: glyph allowance 8 against 4 open cells at 6.7h
+FLAG: glyph allowance 8 against 4 open cells at 7.5h
+FLAG: glyph allowance 8 against 4 open cells at 8.3h
+FLAG: glyph allowance 9 against 4 open cells at 9.2h
+FLAG: glyph allowance 10 against 4 open cells at 10.0h
+FLAG: 6 sign levels bought in the tending at 2.5h
+```
+
+**Searching player** (`npm run pace -- --player searching --seed N`):
+
+```
+# seed 1
+Pace · 18 cycles · 15.0h credited · honey 3.63e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 5.8h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 4.2h with no new milestone (Zodiac outpaces production 5.8h → 10h 10.0h)
+FLAG: 6 sign levels bought in the tending at 2.5h
+
+# seed 4
+Pace · 18 cycles · 15.0h credited · honey 1.2e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 6.7h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 3.3h with no new milestone (Zodiac outpaces production 6.7h → 10h 10.0h)
+FLAG: glyph allowance 8 against 4 open cells at 6.7h
+FLAG: glyph allowance 8 against 4 open cells at 7.5h
+FLAG: glyph allowance 8 against 4 open cells at 8.3h
+FLAG: glyph allowance 9 against 4 open cells at 9.2h
+FLAG: glyph allowance 10 against 4 open cells at 10.0h
+FLAG: 6 sign levels bought in the tending at 2.5h
+
+# seed 5
+Pace · 18 cycles · 15.0h credited · honey 484 750
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 5.8h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 4.2h with no new milestone (Zodiac outpaces production 5.8h → 10h 10.0h)
+FLAG: glyph allowance 7 against 3 open cells at 5.8h
+FLAG: glyph allowance 8 against 3 open cells at 6.7h
+FLAG: glyph allowance 8 against 3 open cells at 7.5h
+FLAG: glyph allowance 8 against 3 open cells at 8.3h
+FLAG: glyph allowance 9 against 3 open cells at 9.2h
+FLAG: glyph allowance 10 against 3 open cells at 10.0h
+
+# seed 7
+Pace · 18 cycles · 15.0h credited · honey 1.52e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 5.8h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 4.2h with no new milestone (Zodiac outpaces production 5.8h → 10h 10.0h)
+FLAG: glyph allowance 10 against 6 open cells at 10.0h
+FLAG: 6 sign levels bought in the tending at 2.5h
+
+# seed 42
+Pace · 18 cycles · 15.0h credited · honey 3.63e6
+  First flow session (placeholder) · 0.8h · target —
+  ☉ level 1 · 0.8h · target 0.5h on ☉
+  First conquest · 0.8h · target ≤1h
+  Leo bought · 0.8h · target tending after session 1 (map: ≤25 min)
+  ☽ level 1 · 1.7h · target 0.5h on ☽
+  ☉ level 3 · 5.8h · target 3h on ☉
+  Zodiac outpaces production · 5.8h · target ~6h
+  ☿ unsealed · not reached · target 3–5h
+  ♀ unsealed · not reached · target 6–9h
+FLAG: 4.2h with no new milestone (☽ level 1 1.7h → ☉ level 3 5.8h)
+FLAG: 4.2h with no new milestone (Zodiac outpaces production 5.8h → 10h 10.0h)
+FLAG: 6 sign levels bought in the tending at 2.5h
+```
+
+## 06: Albedo
+
+### #61 Arc derived from state
+
+**Built**: a refactor with no change a player can see (ADR 0006).
+- **`arcOf(state)`** (`src/engine/arc.ts`) is `Nigredo` while `swarms` is 0 and `Albedo` from the first swarm. It reads only `swarms` and is never stored.
+- **`arcRules(arc)`** gives an arc's `radius`, `resistance` table, `lockElements` and `automatedTargeting`. Radius and targeting are fixed rules in `arc.ts`; the tuned values stay in `TUNING.resistance[arc]` and `TUNING.lockElements[arc]`, now full records over `BuiltArc` (`'Nigredo' | 'Albedo'`) instead of partial ones read with `!`.
+- **The generator** reads its radius, table and lock elements from `arcRules(arcOf({ swarms: swarmCount }))`. `NIGREDO_RADIUS` is gone.
+- **The Goal line** reads `GOALS[arcOf(state)]`, which replaces the exported `NIGREDO_GOALS`. Nigredo's `Swarm` item is done once `swarms ≥ 1`; `goal` now takes `swarms` with the hive and unsealed planets.
+- **Albedo holds Nigredo's values** for now: radius 2, the same table and lock elements, the same Goal list, and manual targeting. Later tickets of spec 06 replace them.
+
+**Improvised**:
+- **`BuiltArc`** names the arcs `arcOf` can return; spec 07 widens it, and the compiler then asks for every arc-keyed value.
+- **`automatedTargeting` is in `arcRules` with no reader yet.** The automated-targeting ticket reads it instead of checking the arc.
+- **The pace players' `GOAL_SANCTUMS`** (`src/pace/moves.ts`) stays ☿ then ♀. It is the players' reading of the Goal, not an engine value, and spec 06's player tickets extend it.
+- Seams tested: `arcOf` on `initialState` with `swarms` edited to 0, 1 and 4. Every existing test passes unchanged except `copy.test.ts`, which now reads all arcs' Goal texts from `GOALS`. The pace runner's output for seeds 1, 5 and 42, both players, is identical to `spec-60-albedo`'s.
+
+### #69 Second varieties: choosing a variety, and ☿'s jump
+
+**Built**:
+- **`availableVarieties(state, planet)`** (`levels.ts`): a planet's first variety while it has allowance, and in Albedo its second from `TUNING.varietyLevels[0]` (level 3). `AllowanceJudged` now includes `swarms`, since the arc decides the varieties.
+- **Allowance is shared** by a planet's varieties and unchanged by the grant; `place` also refuses a variety that is not available.
+- **Thoth**, ☿'s second variety (Mercury, Air): routes and path reach jump one free cell in a straight line, the cell counting as distance 0. Both step by `stepsOn(hive)` in the new `src/engine/reach.ts`; `shortestChain` and `reachable` take an optional `steps` function.
+- **UI**: the drag source has one readout per available variety (`☿ Thoth · 0 of 4 placed`), and disclosure lists the same varieties. Inspector line and a Grimoire entry (`Thoth`, a fixed concept revealed when granted).
+- `progression-map.md`'s "instead" line now says alongside.
+
+**Improvised**:
+- **The name Thoth**: the Egyptian god identified with Hermes (Hermes Trismegistus), so ☿'s two varieties are one god under two names. In the glossary with **Second variety**.
+- **What can be jumped**: only a free cell (open, empty, within the radius). Not a qliphah, the Heart, an occupied cell or unmapped territory. The link is symmetric, so a Thoth beyond the gap from a glyph links too.
+- **Tie order**: adjacent steps before jumps, each in direction order, so every existing route is unchanged.
+- **The readout** for each variety shows the planet's shared count, so both ☿ readouts read the same `n of m`.
+- **The pace players** still place only each planet's first variety (`moves.ts`), so no pinned hours moved. They cannot reach Albedo until swarm (#62) exists; a later ticket decides whether they place Thoth.
+- Seams tested: the engine API (`availableVarieties`, `planetAllowance`, `apply` place, `hiveRates` routes and paths, `grimoireEntries`), with Albedo states made by editing `swarms` onto a fixture; the App render (readouts, drag to place) and `inspect`.
+
+### #71 ☉ and ♀ second varieties: Helios and Ishtar
+
+**Built**:
+- **Helios** (☉, Sulphur, raw): a source like Sol whose qi shines in a straight line across any number of free cells to the first glyph, sigil or Heart, as one step. `stepsOn` (`reach.ts`) now walks each direction once to the end of its free run, so Thoth's one-cell jump and Helios's line share one rule.
+- **Ishtar** (♀, Mercury, Water): diverts into the target from up to `TUNING.ishtarReach` (2) cells away. `bordersTarget` became **`reachesTarget`**, reading each variety's `reach` (1 when absent). The router and the Inspector's conquest line share it.
+- `VARIETIES` gives ☉ `['Sol', 'Helios']` and ♀ `['Aphrodite', 'Ishtar']`, so `availableVarieties`, the drag source and disclosure pick them up unchanged. Inspector lines, and Grimoire entries `Helios` and `Ishtar` revealed when granted.
+
+**Improvised**:
+- **Names**: Helios is the Greek sun as Sol is the Roman; Ishtar is the Babylonian Venus. Like Thoth, each is the same power under another name. In the glossary.
+- **Helios's geometry**: "how far qi travels". The line is symmetric, like Thoth's jump, so path components stay well defined; a glyph at the far end can route back along it. It stops at the first cell that is not free, so it can't pass a qliphah, a glyph or the radius.
+- **Ishtar's geometry**: "what a glyph reaches". Reach is hex distance ≤ 2 in any direction, not a straight line, so she can sit behind the frontier, clear of the drain. She tints Water, ♀'s other native element, so the two ♀ varieties offer different tints for element-locked targets.
+- **ADR 0004**: neither adds a multiplier. Helios takes ☉'s ruler multiplier once per route like Sol (tested along its line); Ishtar's reach is a fixed distance.
+- **The pace players** still place only first varieties, so no pinned hours moved.
+- Seams tested: the engine API (`availableVarieties`, `apply` place, `hiveRates` routes, paths, diversion and `bySource`, `grimoireEntries`) on a fixture with every cell within radius 4 open and `swarms` edited to 1; `inspect` for both effect lines and Ishtar's `Diverting` line.
+
+### #62 Swarm and royal jelly
+
+**Built**:
+- **`canSwarm(state)` and `swarm { at }`** (`src/engine/swarm.ts`): refused, the same state, before ☿ and ♀, outside tending or with an honesty report owed. A swarm pays `jellyGain` into `royalJelly`, raises `swarms`, founds `generateHive(nextSeed(seed, swarms), swarms, unsealed)`, clears honey, `hiveHoney`, Tide, `absorbed`, `zodiac` and the report, and appends a `swarm` history entry with the jelly it paid.
+- **`jellyGain(state)`**: `floor((conquests + 5 × sanctums) × (1 + log10(hiveHoney) / 10))`, weights in `TUNING.jelly`.
+- **`SWARM`**: the one Resets/Keeps table. The confirmation renders it; the swarm tests iterate it (every reset item equals a fresh game's, every kept item is unchanged).
+- **UI**: `Swarm · N jelly` beside the Goal while `canSwarm` holds; `SwarmDialog` (its own component) with `Resets`, `Keeps`, `+N royal jelly`, `Cancel` and `Swarm`; `Royal jelly · N` beside honey from the first swarm. The dialog's open flag is a new optional `swarming` signal on `App`.
+- **Almanac** lists a swarm with its jelly; **Grimoire** gains `Swarm` and `Royal jelly`; **disclosure** gains `swarm` and `jelly`.
+- **Save v15**: v14 migrates with `royalJelly` 0, `hiveHoney` rebuilt, and `hive.sanctums` filled. The shape check takes `hive.sanctums` apart from the template (which planets are placed depends on the arc).
+
+**Improvised**:
+- **`hive.sanctums`** (planet → cell key) on the hive. Jelly must count an already-unsealed planet's cell as a sanctum, but the generator leaves that cell an ordinary qliphah, and a conquered sanctum is an open cell. Deriving the cells again from the seed was rejected: #58 moved the sanctums without a save migration, so an older save's hive need not match its seed's.
+- **The v14 migration's `hiveHoney`** is every history entry's honey, plus the trusted honey of a report still owed (not yet in the history), plus what a running session or breather has made so far. Honey held in an owed report is counted when it is answered Working. Its `hive.sanctums` takes the sealed sanctums, and for an unsealed planet the generator's cell for the save's seed if that cell was conquered; a pre-#58 hive whose cell doesn't match counts that conquest as ordinary.
+- **The banked breather survives a swarm** (real flow time banked it; neither list names it). Intentions, the Grimoire and the last habit are kept too.
+- **`nextSeed`**: mulberry32 seeded by `seed XOR (swarms × 0x9e3779b9)`, first draw as a 32-bit integer.
+- **The rounding hair**: 10⁻⁹ added before `floor`, so `floor(11 × 1.6)` is 17 even if `log10(10⁶)` comes back a ulp short.
+- **The Swarm button** shows only while `canSwarm` holds (not merely once disclosed), so it disappears while a report is owed, as Begin flow's controls do.
+- **The Keeps list** omits Queen row purchases until the Queen row ticket adds them to `SWARM`.
+- **The pace players** do not swarm yet (#63), so no pinned hours moved.
+- Seams tested: the engine API (`canSwarm`, `jellyGain`, `apply` swarm, `advance`/`advanceTo` for `hiveHoney`, `disclosure`, `goal`, `grimoireEntries`, `almanac`), the App render (button, confirmation, readout, Almanac row), the copy test, and the save store (v14 fresh, mid-flow owing, past ☿ and ♀; v15 after two swarms round-trips; stale tab).
+
+### #70 ☽'s second variety and its breather effect (Selene)
+
+**Built**:
+- **Selene**, ☽'s second variety (Salt, Water), available in Albedo from ☽ level 3 through `VARIETIES` and `availableVarieties`, sharing ☽'s allowance with Luna.
+- **In flow** she fixes 30% (`TUNING.salt`) from every route beside her as well as her own, once per route. `VarietyInfo.salts` marks her, and `flowAlong` (`routing.ts`) does the fixing. Luna and Selene share one `salt` step in `catalogue.ts`.
+- **In a breather** the glyphs on and beside her suffer no drain. She fixes nothing, as Salt never does in a breather. Tending produces nothing, as before.
+- Inspector line, drag-source readout, disclosure and a Grimoire entry (`Selene`, a fixed concept revealed when granted).
+
+**Improvised**:
+- **The name Selene**: Luna's Greek name, so ☽'s two varieties are one goddess under two names, as Hermes and Thoth are one god.
+- **Where she fixes from a route beside her**: the qi leaving the first occupied cell beside her, before its drain. On her own cell she fixes from the qi entering, as Luna does. A route that passes beside her and then through her is fixed once.
+- **The Heart is not beside anything**: only occupied route cells count, so a ring-1 Selene does not fix from every route.
+- **Her own cell is spared in a breather** as well as the cells beside her.
+- **The pace players** still place only each planet's first variety, so no pinned hours moved.
+- Seams tested: the engine API (`availableVarieties`, `apply` place, `hiveRates` in flow and breather, `advance` in tending, `grimoireEntries`), with Albedo states made by editing `swarms` onto a fixture; the App render (readouts) and `inspect`.
+
+### #67 Automated targeting
+
+**Built**:
+- **`nextAutoTarget(state)`** (`src/engine/conquest.ts`, exported from the engine): the targetable qliphah with the least resistance left that a bordering glyph would divert into in flow, ties by `cellsWithin` order, else null.
+- **`conquer`** sets it as the target when `arcRules(arcOf(state)).automatedTargeting`; `Albedo` now has `automatedTargeting: true`. The arc name is never checked.
+- **Glossary**: **Target** amended.
+
+**Improvised**:
+- **Applied in `conquer`, not in `advance`**: the same place catches a conquest in flow, a breather and an answered honesty report, so a held conquest picks only on Working and the pick is dropped with the diversion on Not working, with no extra code.
+- **"Would divert into"** is the router's flow diversion into the cell, were it the target, above zero, so locks, tints, drain and stranded glyphs are judged as diversion is. The candidate's resistance is compared first, so the router runs only for a cell that could win.
+- **Signature**: `nextAutoTarget(state)` rather than the spec's `(hive, state)`; the hive is the state's.
+- **The pace players** are unchanged and no pinned hours moved: they don't swarm yet (#63), so never reach Albedo. In Albedo the plain player's tending already keeps a target something diverts into, so it will rely on the engine's pick after a conquest; #63 decides whether its own choice in tending should call `nextAutoTarget` too.
+- Seams tested: the engine API (`advance` with `startFlow`, `apply` target/hide/endFlow/answerHonesty, `nextAutoTarget`), with Albedo made by editing `swarms` onto the first hive and resistances lowered on the fixture.
+
+
+### #65 Radius 3 and ♂ (Ares, Fire)
+
+**Built**:
+- **Radius 3**: `arcRules('Albedo').radius` is 3. The generator places the sanctums whose ring is within the radius; ♂ sits on a ring-3 edge cell bordering two ring-2 cells, never beside an opening cell or another sanctum, recorded in `hive.sanctums`.
+- **Fire locks**: `lockElements(arc, unsealed)` adds Fire to the arc's lock elements once ♂ is unsealed, read when a hive is generated.
+- **Ares** (♂, Sulphur, Fire): `VarietyInfo.conquest` (`TUNING.ares`, 2) multiplies only the qi counted against resistance; the router's onward qi, honey and `forgone` are unchanged. `VARIETIES.Mars` is `['Ares']`, so unsealing ♂ grants allowance, attunement and ♈ ♏ through the existing rules.
+- **♈ ♏ base costs**: 60 000 and 90 000.
+- **UI**: Inspector line for Ares; Grimoire entries `Mars` (♂ sanctum on the map) and `Ares` (♂ unsealed); the Element lock entry now names Fire.
+- **Pace runner**: `♂ unsealed` milestone (`unseal-mars`, target 15–60h).
+
+**Improvised**:
+- **Ring 3 resistance 150 000 and ♂ at 4/3** are provisional, to be derived by #73. ♂'s multiple follows ☿'s, as both sit on edge cells.
+- **Sanctum draw order** ☿, ♀, ♂: ♂ is drawn last so a Nigredo hive's layout is unchanged; an Albedo hive's locks are drawn after ♂, so Albedo layouts from #62 change (no save holds one yet beyond development, and the swarm tests compare against `generateHive`).
+- **`lockElements` per unsealed planet** (`UNSEALED_LOCKS: { Mars: 'Fire' }`) rather than a second per-arc list, since the spec reads Fire from `unsealed`, not from the arc.
+- **Ares' step passes qi on unchanged**; "Sulphur" is its principle, applied to diverted qi only, so its effect cannot reach honey.
+- **♈ 60 000 and ♏ 90 000**: Taurus and Libra ×10, Fire before Water as ♉ before ♎. Provisional with ring 3.
+- **Grimoire `Mars` reveals on the map, `Ares` on unsealing**, matching the spec's "Mars when its sanctum is mapped" and an entry per variety.
+- **Tests that named ♈ as a sign without a cost** now use ♐; #66 must move them again (to ♑/♒) when ♃'s signs get costs.
+- **The pace players** don't swarm yet (#63), so no pinned hours moved; `♂ unsealed` is reported unreached.
+- Seams tested: the engine API (`generateHive` over 200 seeds, `apply` place/target/createHabit/buySign, `advance` to conquer, `hiveRates` diversion, honey and forgone, `planetAllowance`, `signOpen`, `signCost`, `disclosure`, `grimoireEntries`), the Inspector's `inspect`, the copy test, and the pace registry.
+
+### #63 Pace runner swarms
+
+**Built**:
+- **Both players swarm on a stall** (`swarmOnStall` in `src/pace/moves.ts`, the first move of each tending), only through `apply`: `canSwarm` holds, the hive conquered nothing since the last tending, and `jellyGain` is above 0. Tending moves now receive `previous`, the state the last tending ended with (null at the opening tending; optional for callers with no run behind them).
+- **`First swarm`** milestone (target 8–10h); tendings record the swarm count.
+- **`swarmInterval`** check for both players: each gap between consecutive swarms after the first outside 4–8h.
+- **Flat stretches judged per hive**: `findGaps(reached, endHours, swarmHours)` judges each hive from its founding to its swarm, the last to the end of the run. No 0–10h cut; `JUDGED_HOURS` moved to `checks.ts` for the allowance check alone. 00-overview.md's pacing law and 01-foundation.md say so.
+- `npm run pace` defaults to **60h**.
+
+**Improvised**:
+- **The jelly guard on the stall rule.** Read literally, the rule swarms each new hive at its first tending after a cycle, since a refounded hive's first ring-1 cell (1 000 × 1.5^swarms) takes more than a cycle: every plain run swarmed every cycle for 0 jelly from 10h to 60h. A hive that has conquered nothing has not stalled. `#64` should keep the guard when it adds Queen row buys (a starting kit's cells will count toward `hive.conquered` but not jelly, so the guard reads jelly, not conquests).
+- **The plain player's empty-hive layout**: one non-source first, then sources, then the rest. Before, non-sources all came first on an empty hive; a refounded hive has the kept planet levels' allowance but only A and B open, so two Lunas took both and the hive made no honey for 50h. The opening hive (☉ 1, ☽ 1) is laid out as before.
+- **A milestone reached at a swarm** (First swarm itself) counts toward the hive the swarm ends, so the flag reads `♀ unsealed → First swarm`.
+
+**Pace report** (60h, `npm run pace -- --seed N --player P`), measured after merging #65 (radius 3, ♂, Ares), #67 (automated targeting), #70 and #71:
+
+| Player | Seed | ♀ | First swarm | ♂ | Swarm hours | Jelly per swarm |
+|---|---|---|---|---|---|---|
+| plain | 1 | 7.5h | 10.8h | — | 10.8 15.0 17.5 20.0 23.3 29.2 34.2 38.3 43.3 49.2 55.0 | 30 8 3 3 4 8 4 3 3 3 1 |
+| plain | 4 | 7.5h | 10.0h | — | 10.0 12.5 15.0 17.5 20.8 26.7 31.7 35.8 40.8 46.7 52.5 59.2 | 28 3 3 3 4 8 4 3 3 3 1 1 |
+| plain | 5 | 6.7h | 10.0h | — | 10.0 14.2 16.7 19.2 22.5 28.3 33.3 37.5 42.5 48.3 54.2 | 28 8 3 3 4 8 4 3 3 3 1 |
+| plain | 7 | 7.5h | 16.7h | — | 16.7 20.8 23.3 25.8 29.2 35.0 40.0 44.2 49.2 55.0 | 47 8 3 3 4 8 4 3 3 3 |
+| plain | 42 | 7.5h | 10.0h | — | 10.0 14.2 16.7 19.2 22.5 28.3 33.3 37.5 42.5 48.3 54.2 | 28 8 3 3 4 8 4 3 3 3 1 |
+| searching | 1 | 8.3h | 17.5h | — | 17.5 20.0 22.5 25.8 30.8 37.5 40.8 45.0 50.8 57.5 | 50 4 3 4 8 8 1 1 1 1 |
+| searching | 4 | 7.5h | 16.7h | — | 16.7 19.2 22.5 25.8 30.8 37.5 40.8 45.0 50.8 57.5 | 50 4 6 4 8 8 1 1 1 1 |
+| searching | 5 | 7.5h | 17.5h | — | 17.5 20.0 22.5 25.8 30.8 37.5 40.8 45.0 50.8 57.5 | 48 4 3 4 8 8 1 1 1 1 |
+| searching | 7 | 8.3h | 16.7h | — | 16.7 19.2 21.7 25.0 30.0 36.7 40.0 44.2 50.0 56.7 | 48 4 3 4 8 8 1 1 1 1 |
+| searching | 42 | 9.2h | 17.5h | — | 17.5 20.0 22.5 25.8 30.8 37.5 40.8 45.0 50.8 57.5 | 48 4 3 4 8 8 1 1 1 1 |
+
+- **The plain player** (binding): First swarm at 10.0–10.8h on four seeds, 16.7h on seed 7 (its first hive keeps conquering until then). **♂ is never unsealed in 60h** on any seed: later hives stall after a few cells, for 1–8 jelly. `swarmInterval` flags swarms 3–5 (2.5–3.3h apart) on every seed, and swarms 2–4 on seed 4; from swarm 6 the gaps are 4.2–5.8h, in range. Every later hive of 3.3h or more is a flat stretch, since no milestone is reached inside a later hive. The buying check flags 42–44 tendings in each run, in the first hours of each later hive: the zodiac resets to level 0 while production from kept planet levels does not.
+- **The searching player** (guard): First swarm at 16.7–17.5h, later than plain on every seed, since it conquers steadily and stalls later. `swarmInterval` flags swarms 2–4 and 7 on every seed. Flat stretches as plain's, and ♀ → First swarm of 8.3–10.0h on seeds 5, 7 and 42.
+- **Seed 5's stretch after ♀ does not close**: plain, ♀ at 6.7h, First swarm at 10.0h, so `3.3h with no new milestone (♀ unsealed 6.7h → First swarm 10.0h)` is still flagged. Seed 1 shows the same 3.3h (♀ 7.5h → First swarm 10.8h), which the 10h cut used to hide.
+- **Zodiac outpaces production** is no longer reached by the plain player on seed 1 in 40h (pinned at 26.7h by #55): the first swarm at 10.8h clears the zodiac first. The searching player reaches it at 15.8h on seeds 1 and 4, before its first swarm.
+
+**Pinned hours**: First swarm (`registry.test.ts`, 20h runs): plain 1: 10.8h, 4: 10.0h, 5: 10.0h, 7: 16.7h, 42: 10.0h; searching 1: 17.5h, 4: 16.7h, 5: 17.5h, 7: 16.7h, 42: 17.5h. Unchanged by the merge of #65 and #67, which act only after the first swarm. The zodiac crossover pin is now "not reached in 40h". The #55 First conquest, ☿ and ♀ pins (15h runs) are unchanged: no swarm comes before ♀.
+
+**For later tickets**:
+- `#64` (Queen row buys): add the buy move after `swarm-on-stall` and before the sign buys; keep the stall rule and its jelly guard. The guard reads jelly, not conquests, so a starting kit's pre-conquered cells (not counted in jelly) won't stop the guard. Jelly is 28–50 at the first swarm, then 1–8 per later hive.
+- `#73` (table derivation): under the provisional Albedo table (rings 1 000 / 18 000 / 150 000 × 1.5^swarms), later hives stall after a few ring-1 or ring-2 cells, so the stall rule swarms every 2.5–6h and ♂ is never reached. The stall rule (one cycle without a conquest) is what the tables are derived against; re-pin First swarm and the zodiac crossover if the first hive changes.
+- Seams tested: the players' `swarm-on-stall` move on states edited onto `initialState` (stall, still conquering, opening tending, no jelly, before ♀); `runPace` with both players (swarms only after a stalled cycle, play on after, deterministic per seed); the First swarm pins; `swarmIntervalFlags` and `paceFlags` on synthetic tendings; `findGaps` with two and three hives; `parseHours`'s default; the plain player's empty-hive layout with more allowance than cells.
+
+### #66 ♃ (Zeus)
+
+**Built**:
+- **♃ sanctum**: `SANCTUM_CELLS` places ♃ after ♂, on a ring-3 corner cell bordering one ring-2 cell, never beside an opening cell or another sanctum; ♃'s multiple in `TUNING.resistance.Albedo` is 1.
+- **Zeus** (♃, Sulphur, Air): `VarietyInfo.amplifies` (`TUNING.zeus`, 1.5). The router multiplies a walk's qi once, at the first glyph that is a Zeus or borders one. `VARIETIES.Jupiter` is `['Zeus']`, so unsealing ♃ grants allowance, attunement and ♐ ♓ through the existing rules.
+- **♐ ♓ base costs**: 120 000 and 180 000.
+- **UI**: Inspector line for Zeus; Grimoire entries `Jupiter` (♃ sanctum on the map) and `Zeus` (♃ unsealed).
+- **Pace runner**: `♃ unsealed` milestone (`unseal-jupiter`, target 15–60h).
+
+**Improvised**:
+- **♃ at 1×** its ring, following ♀ as both sit on corners; provisional, #73 derives it.
+- **Draw order** ☿, ♀, ♂, ♃: Nigredo hives and ♂'s cell are unchanged; Albedo hives' locks change again. No pinned pace hours moved: merged with #63, the players swarm into Albedo, the default `npm run pace` reaches neither ring-3 sanctum in 60h, and the pinned runs did not change.
+- **Zeus counts as beside himself**: a route through Zeus takes his factor even when no other glyph on it borders him.
+- **Applied after the ruler multiplier**, at that glyph, before its drain and diversion; a Nun decay stretch is its own walk.
+- **♐ 120 000 and ♓ 180 000**: ♈ and ♏ ×2, Fire before Water. Provisional.
+- **Tests that named an open sign without a cost** now use ♑ with ♄ unsealed; ♑ and ♒ keep no cost until spec 07.
+- **Zeus's honey tests compare against Aphrodite**, not Hermes, for a glyph on the route: Hermes beside a Sol activates Ayin. A future ♃–☉ path (Yod, #72) would put the same trap in a Zeus-beside-Sol layout.
+- Seams tested: the engine API (`generateHive` over 200 seeds, `apply` place/target/createHabit/buySign, `advance` to conquer, `hiveRates` honey and tints with zero and raised sign levels, `planetAllowance`, `signOpen`, `signCost`, `disclosure`, `grimoireEntries`), the Inspector's `inspect`, the copy test, and the pace registry.
+
+### #68 Albedo Goal line and the ♄ sanctum
+
+**Built**:
+- **Albedo's Goal list** (`GOALS.Albedo`): Place Sol, Conquer the shell, Reach/Unseal ♂, Reach/Unseal ♃, `Reach the ♄ sanctum`, `Swarm`. Unsealing is permanent, so ♂'s and ♃'s items stay done across hives.
+- **`sanctumReached(state, planet)`** (exported from the engine): unsealed, or the sanctum's sealed cell borders an open cell or the Heart. It replaced the Goal's targetable test, which agreed for every sanctum within the radius.
+- **The ♄ sanctum cell**: `SANCTUM_CELLS` gains ♄ after ♃ (ring 4, edge, two ring-3 neighbours), laid out only when ♂ and ♃ are both unsealed. The rest of ring 4 stays unmapped. `hive.sanctums.Saturn` records it.
+- **`isMapped(hive, cell)`**: the radius plus the ♄ cell. The map draws it as a sealed sanctum with ♄'s glyph; the Inspector reads `♄ sanctum · sealed` and has no `Target` button. `target` is refused, because `isTargetable` still requires the radius.
+- **Pace runner**: `♄ sanctum reached` milestone (`reach-saturn-sanctum`, target 50–60h). `GOAL_SANCTUMS` is ☿ ♀ ♂ ♃ ♄, so in Albedo the players' Goal-first step targets ♂'s sanctum, then ♃'s, when it can.
+
+**Improvised**:
+- **♄ on an edge cell**, continuing ☿ edge, ♀ corner, ♂ edge, ♃ corner. Never beside an opening cell or another sanctum.
+- **♄'s resistance** is a never-read placeholder: ring 3's value × `swarmFactor^swarms`. Spec 07 sets it.
+- **The ♄ reading** is recorded in ADR 0006 and `mechanics-albedo.md`: one mapped, reachable, untargetable cell beyond the radius, shown only in hives founded after ♂ and ♃ are unsealed.
+- **A hive with ♂ and ♃ unsealed but no ♄ cell** (the hive in which ♃ was unsealed) shows `Reach the ♄ sanctum` until it swarms. Taken literally from the list; the next hive maps the cell.
+- **Draw order**: ♄ is drawn after ♃ and before the locks, so hives with ♂ and ♃ unsealed lay out their locks differently. No other hive changes.
+
+**Pace report** (60h): `♄ sanctum reached` is not reached by either player on any seed, since neither reaches ♂ (#73). Aiming the Goal-first step at ♂ changes no recorded run: plain and searching on seeds 1, 4, 5, 7 and 42 report exactly as in #63's table. Of the other seeds checked, only plain seed 9 moves (swarms 2–10 come 0.8–0.9h earlier, swarm 2 at 18.3h instead of 19.2h).
+
+**Pinned hours**: unchanged. The First swarm, First conquest, ☿, ♀ and zodiac crossover pins all pass as before.
+
+**For later tickets**:
+- `#73`: once a run unseals ♂ and ♃, the next hive maps ♄'s cell. `♄ sanctum reached` is then measurable, and the players' Goal-first step will try ♂, then ♃, then steer toward ♄ (which it cannot target). Re-pin if the Goal-first step to ♂ moves a pinned run.
+- Seams tested: `generateHive` over 200 seeds (no ♄ before ♂ and ♃, ♄ on ring 4 bordering ring 3 after, the rest of ring 4 unmapped, the other sanctums kept), `apply`/`canTarget` refusing ♄, `goal` through the Albedo list, `GOALS.Albedo`, the Inspector's `inspect` and the App render (♄ drawn, no Target), the save round-trip, the pace registry milestone and the plain player's ♂ Goal-first targeting.
+
+### #64 Queen row
+
+**Built**:
+- **Glossary**: Queen row and Starting kit.
+- **Engine** (`src/engine/queen.ts`): `queen: QueenLevels` on the state, `buyQueen { item, max, at }` (tending only, no honesty owed, refused on an unaffordable or capped item, spends exactly the cost, max paid one level at a time), `queenCost`, `queenMaxBuy`, `queenEffect`, `QUEEN_ITEMS`. The four items: starting honey (`100 × L²` honey in each new hive), honey multiplier (×`(1 + 0.25 L)` at the Heart, in `hiveRates`), Conduit (+L permanent Conduit allowance) and starting kit (L ring-1 cells opened by each swarm).
+- **Swarm** furnishes the new hive from the Queen row: starting honey, the starting kit's cells and the Conduit allowance. `Queen row purchases` joins Keeps in the `SWARM` table and the confirmation.
+- **Rates cache** keyed on hive, zodiac and Queen objects.
+- **Disclosure** `queen` and the Grimoire's `Queen row` entry, both at the first swarm. The Swarm entry now names the Queen row among what is kept.
+- **UI**: `QueenRow` (its own component, after the zodiac row, gold and ground only), readouts `Starting kit · 2 · 17`, owned at the cap, click/shift-click; Inspector readout and effect line.
+- **Save**: still v15; the v14 migration adds `queen: {}`, and the shape check holds Queen levels to known items, whole, non-negative and within caps.
+- **Pace runner**: both players buy Queen levels cheapest first (`buy-queen-cheapest`) right after `swarm-on-stall`; tendings record the layout's honey/s; the `worthwhileSwarm` check for both players.
+
+**Improvised**:
+- **Kit cells are not entered in `hive.conquered`.** They are opened by the swarm, so jelly (which counts `hive.conquered`) leaves them out with no bookkeeping, and the stall rule's count is unchanged. The Goal's `Conquer the shell beside the Heart` now reads any open ring-1 cell but A, so a kit cell satisfies it (in Nigredo the two readings agree).
+- **Kit cap 5, not 6**: ring 1 has six cells and A is always open, so five kit cells open the whole ring.
+- **Conduit acts at once**: a bought level also adds one to this hive's Conduit allowance, and each swarm sets the new hive's Conduit to L. Starting honey and the kit act only at the next swarm (they describe how a hive opens).
+- **Which items act on the second hive.** The first jelly arrives at the first swarm and is spent in the same tending, after the second hive is founded, so only the multiplier and Conduit can act on it. `worthwhileSwarm` judges the second hive, so the multiplier is the cheap item.
+- **`worthwhileSwarm` reads each tending's flow honey/s as the tending leaves the layout**; the tending that swarms counts toward the second hive.
+
+**Tuning** (`TUNING.queen`, 60h runs, five seeds; the tables below are measured after merging #66 and #68): with the first-pass numbers (starting honey 3, multiplier 5 ×1.5, Conduit 8 ×2, kit 4 ×1.8), cheapest first spent the 28–30 jelly across all four items, the multiplier reached 1–3, and the second hive peaked at 55–250 honey/s against the first hive's 267–358: no seed worthwhile. A scan of multiplier base 1–2 / growth 1.25–1.35, with the other bases raised, passed seeds 1, 5 and 42 every time and failed seeds 4 and 7 every time. Chosen: **starting honey 5 ×1.6, multiplier 2 ×1.3, Conduit 8 ×2 (cap 3), kit 5 ×1.8 (cap 5)**. The first swarm buys multiplier 6 (×2.5), starting honey 2, kit 2 and Conduit 1 (7 on seed 7).
+
+| Player | Seed | Peak honey/s, hive 1 | Hive 2 peak, before → after | Hive 2 reaches hive 1's peak | Worthwhile |
+|---|---|---|---|---|---|
+| plain | 1 | 358 | 186 → 550 | 2.5h (limit 5.4h) | yes |
+| plain | 4 | 349 | 44 → 101 | never | no |
+| plain | 5 | 267 | 186 → 503 | 2.5h (limit 5.0h) | yes |
+| plain | 7 | 4 750 | 206 → 661 | never | no |
+| plain | 42 | 349 | 191 → 489 | 3.3h (limit 5.0h) | yes |
+| searching | all | 14 100–185 000 | 46 → 142–144 | never | no |
+
+- **Seed 4**: the stall rule swarms the second hive at 12.5h, 2.5h after the first swarm, once two ring-1 cells are conquered and a cycle passes without a third; no Queen number moves conquest pace in that hive (only Conduit touches qi). That's #73's table and the stall rule.
+- **Seed 7** (and every searching run): the first hive runs to 16.7–17.5h and peaks at 4 750–185 000 honey/s, built on zodiac levels a hive of 2.5–4h cannot rebuild. The first swarm is late against its 8–10h target, so judging the second hive against that peak is out of the Queen row's reach.
+
+**Pace report** (60h), after (♂ and ♃ are unsealed on no run, before or after):
+
+| Player | Seed | First swarm | ♂ | Swarm hours | Jelly per swarm |
+|---|---|---|---|---|---|
+| plain | 1 | 10.8h | — | 10.8 15.0 19.2 21.7 23.3 28.3 30.8 35.0 40.0 46.7 54.2 59.2 | 30 10 8 3 1 6 1 3 3 3 1 1 |
+| plain | 4 | 10.0h | — | 10.0 12.5 15.0 16.7 18.3 23.3 26.7 30.8 34.2 37.5 41.7 51.7 | 28 3 3 1 1 6 3 3 1 1 1 1 |
+| plain | 5 | 10.0h | — | 10.0 15.0 17.5 20.0 21.7 26.7 29.2 31.7 36.7 40.0 48.3 58.3 | 28 11 3 3 1 6 1 1 3 1 3 1 |
+| plain | 7 | 16.7h | — | 16.7 20.8 23.3 25.8 28.3 30.8 34.2 39.2 42.5 45.8 50.0 55.0 | 47 10 4 3 3 1 3 5 1 1 1 1 |
+| plain | 42 | 10.0h | — | 10.0 14.2 16.7 19.2 20.8 23.3 26.7 30.8 35.8 42.5 50.8 | 28 9 3 3 1 1 3 3 3 3 3 |
+| searching | 1, 5, 42 | 17.5h | — | 17.5 20.0 21.7 23.3 25.0 27.5 30.0 32.5 35.8 39.2 43.3 48.3 55.0 | 50/48 4 1 1 1 1 1 1 1 1 1 1 1 |
+| searching | 4, 7 | 16.7h | — | 16.7 19.2 20.8 22.5 24.2 26.7 29.2 31.7 35.0 38.3 42.5 47.5 54.2 | 50/48 4 1 1 1 1 1 1 1 1 1 1 1 |
+
+- **First swarm unchanged** on every seed for both players (the Queen row acts only after it), so no pinned hour moved: the First swarm, First conquest, ☿, ♀ and zodiac crossover pins stand.
+- **Swarm intervals**: the plain player's `swarmInterval` flags go from 3–4 per run to 3–8, the searching player's from 4 to 9. Later hives swarm 1.6–10h apart (before 2.5–6h), more often early in the arc and some for 1 jelly: the starting kit opens ring-1 cells that are then no conquest to make, so a hive reaches its ring-2 stall sooner, and the searching player's later hives pay 1 jelly each. ♂ is still never unsealed.
+
+**For later tickets**:
+- `#73` (table derivation): derive ring 3 and the sanctum multiples with these Queen numbers in place; later hives open with up to five ring-1 cells (the kit) and a multiplier of ×2.5 or more, and are stalled by ring 2 (18 000 × 1.5^swarms) within 2.5–5h. Seed 4's worthwhile flag comes from its second hive stalling after two ring-1 cells; seed 7's from its first swarm at 16.7h. If rings 1–2 are re-derived under the Queen row's effects (the spec allows it), re-check `worthwhileSwarm`. Queen bases and growth are first-pass; retune them only alongside the table, and keep the multiplier the item the first jelly mostly buys, since it is one of only two that act on the second hive.
+- Seams tested: the engine API (`apply` buyQueen and swarm, `queenCost`, `queenMaxBuy`, `hiveRates` and its cache, `jellyGain`, `disclosure`, `grimoireEntries`, the Goal list), the App render (Queen row, Inspector, stylesheet guard), the save store (v14 migration, v15 round-trip with Queen levels, rejected Queen levels), and the pace runner (`buy-queen-cheapest` on edited states, `runPace` across hives, `worthwhileSwarmFlags`, `tendingRecord`, each player's checks).
+
+### #72 Five new paths
+
+**Built**:
+- **Teth ♃–♂, Lamed ♂–☉, Yod ♃–☉, Kaph ♃–♀, Mem ♂–☿** in `PATHS` with their Golden Dawn letters and trumps, bases in `TUNING.paths`, active and scaled by strength as the six Nigredo paths. Named in `GLOSSARY.md` (Path names) first.
+- **Router** (`routing.ts`): Yod on emission beside Ayin; Kaph in `drainAt`; Teth and Lamed in a glyph's diversion (`takes` replaces `accepts`). **Conquest** (`conquest.ts`): Mem in `conquer` (`weakened`).
+- **UI**: a path's letter on the map inspects the path (`inspectPath`: name, planets and trump; effect; `Active · ×1.34` or `Not active`); `Inspected` gains `PathName`. Grimoire's Paths entry updated. The copy test covers the readout and every path's name, trump and effect.
+
+**Improvised** (recorded in `mechanics-albedo.md`, Paths):
+- **Teth**: qi diverted into the outer ring counts +50% against resistance. **Lamed**: locked qliphoth take other qi at 25%, the route losing the share in full. **Yod**: sources emit +10% per ring from the Heart. **Kaph**: qliphoth in the outer ring drain 50% less. **Mem**: a conquest weakens each qliphah beside it by 10% of its resistance. Each × strength; Lamed's and Kaph's shares are capped at all and none.
+- **The outer ring** is the arc's radius, so Teth and Kaph follow spec 07's radius 4.
+- **Lamed makes a locked qliphah targetable by the automated pick** when the hive's glyphs border it, at 25% speed; Mem's weakened qliphoth are favoured by it. Neither was tuned against the pace.
+- **The Inspector shows paths by clicking the letter**, a third kind of selection beside cells and signs. A glyph's readout already uses its five lines, and the Heart's would overflow with eleven paths.
+- **Zeus tests**: every Zeus there shares a component with the ring-2 Sol, so Yod raises its emission; their expected ratios now carry Yod's factor (×1.2, ×1.27 with two Zeuses). No ♃-free reference can have Yod.
+- **No pinned pace hours moved**: the pace players reach neither ♂ nor ♃ in 60h under the provisional table, so none of the five paths activates for them. #73's derived table may change that; Yod (any Zeus near a Sol) and Mem are the two most likely to show in the players' hours.
+- Seams tested: the engine API (`hiveRates` paths, honey, drain, diversion and `forgone` on fixture layouts; `advance` to conquer for Mem), the Inspector's `inspectPath`, the App's letter click, and the copy test.
+
+### #73 Albedo's resistance table and the arc
+
+**Built**: the scan ADR 0005 asks for, the 60h pins, and the docs. **No table was derived**: `TUNING.resistance.Albedo` keeps its provisional values, rings `[1 000, 18 000, 150 000]`, ♂ ×4/3, ♃ ×1, `swarmFactor` 1.5, because no table the pacing law allows brings ♂ within 60h (below). As in #58, the miss is not the table's to meet, and the decision it needs (a player rule or an unlock) is left open.
+
+**Final table: the provisional values, unchanged.**
+
+| Cell | Resistance (× 1.5^swarms) | Derived |
+|---|---|---|
+| Ring 1 | 1 000 | no, Nigredo's |
+| Ring 2 | 18 000 | no, Nigredo's |
+| ♀ sanctum (×1) | 18 000 | no |
+| ☿ sanctum (×4/3) | 24 000 | no |
+| Ring 3 | 150 000 | no: scanned, not reachable |
+| ♂ sanctum (×4/3) | 200 000 | no: scanned, not reachable |
+| ♃ sanctum (×1) | 150 000 | no: scanned, not reachable |
+
+**The scan** (plain player, the spec's stall rule, seeds 1, 4, 5, 7 and 42, 60h, all with ☿ ×4/3 and ♀ ×1; scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones):
+- **Ring 3 and the multiples, rings 1–2 kept**: ring 3 in {10 000, 18 000, 20 000, 30 000, 40 000, 60 000, 80 000, 120 000, 150 000}, `swarmFactor` in {1, 1.1, 1.2, 1.3, 1.35, 1.5}, ♂ ×1 or ×4/3, ♃ ×1. **With ring 3 at or above ring 2 (18 000), ♂ is unsealed on no seed under any of them.** ♂ appears only with ring 3 *below* ring 2: at 10 000 and `swarmFactor` 1, on seeds 4, 5 and 42 (17.5–20.8h), never on 1 or 7.
+- **Rings 1–2 re-derived as well** (the spec allows it, "under the Queen row's effects"): ring 2 in {6 000, 10 000} with the grid above, 120 tables. ♂ and ♃ are unsealed on four or five seeds only with ring 2 at 6 000–10 000 and ring 3 at 10 000–20 000: for example `[1 000, 6 000, 10 000]` at `swarmFactor` 1 gives ♂ 15.0–23.3h on seeds 1, 4, 5, 42 and 45.0h on seed 7, ♄ sanctum at 26.7–55.8h. That is a later hive asking a third of what the first hive's ring 2 asked, and ring 3 about ring 2's value: the flattening the pacing law forbids. Even then the swarm intervals fail (0–5 in range of 3–6 per run).
+- **Nothing in the scan moves the first swarm**: the first hive is Nigredo's (10.0–10.8h on seeds 1, 4, 5, 42; 16.7h on seed 7).
+
+**Why (traced tending by tending, seed 1 and others):**
+- **A conquest is fed by one Sol's own qi.** The plain player puts each source at the head of the longest route, so the glyph beside a target on the frontier is a Sol whose qi is its own emission: it diverts 0.25 × 2 × ☉'s ruler multiplier, less drain. Every plain hive after the first diverts **2–10 qi/s** into its target (`max div` below); a 2nd hive at 14.2h makes 589 honey/s yet diverts 2.2 qi/s into ♂. That rate follows ♌'s level, which the swarm resets, not the hive's size or the honey it makes.
+- **The stall rule allows one cycle per conquest.** A target not conquered within a cycle (50 minutes of flow and a breather) swarms the hive. At 2–10 qi/s that is about 8 000–40 000 qi, so ring 2 (18 000 × 1.5^swarms) already stalls the second hive, and from the fourth hive on, ring 2 stops every hive; by the tenth, ring 1 (1 000 × 1.5^10 ≈ 58 000) does.
+- **Nothing carried across hives raises diversion.** The Queen row's multiplier and starting honey raise honey, which buys ♌ a little sooner (the ruler multiplier grows with the log of honey); the kit and Conduit open cells and carry qi, not raise what a route head diverts. So conquest power is about the same in every hive while resistance grows ×1.5 a swarm, and later hives pay 1–3 jelly.
+- **The searching player** diverts far more in its first hive (2 000–26 000 qi/s, by search) but stalls the same way after its first swarm (16.7–17.5h), every later hive paying 1 jelly.
+
+**Swarm rules tried (not adopted).** The spec fixes the stall rule and derives the tables against it; the pacing law allows a better plain-player rule instead. Each variant below kept the stall rule in the first hive, so the First swarm pins hold, and was scanned against rings 1–2 kept and ring 3 at 30 000, 60 000 or 120 000, `swarmFactor` 1.1–1.5:
+- *Hold a Goal sanctum that is absorbing* (don't swarm while the target is the Goal's sanctum and something diverts into it): no change, since later hives stall on ring 2 before ♂ borders them.
+- *Swarm only when stuck* (nothing absorbing): ♂ at 22.5–42.5h on every seed, but the second hive then lives to 34–48h or the end of the run: one swarm in the arc, against every 4–8h.
+- *Stall over 2 or 3 cycles, or a target that won't fall in the next cycle*: ♂ on two or three seeds at 22.5–40h (never 7 or 42), ♄ sanctum only on seeds 4 and 5 (45.0–50.0h, three-cycle rule, ring 3 30 000, `swarmFactor` 1.1); intervals 0–7 in range.
+None meets the targets on the five seeds, each trades the swarm interval for ♂, and each departs from the spec's fixed rule, so none is adopted. What would answer it is something that raises conquest across hives: a Queen row item acting on diversion (the spec's list ends "and similar"), or a plain-player placement rule that feeds the frontier from mid-route. That is a design decision for a later ticket.
+
+**Acceptance against the targets** (60h, `npm run pace -- --seed N --player P`; the runs are identical to #64's tables, since this ticket changes no rule or number):
+
+| Player | Seed | First swarm (8–10h) | Worthwhile | Swarm gaps in 4–8h | ♂ / ♃ (15–60h) | ♄ sanctum (50–60h) | Jelly per swarm |
+|---|---|---|---|---|---|---|---|
+| plain | 1 | 10.8h | yes | 8 of 11 | — / — | — | 30 10 8 3 1 6 1 3 3 3 1 1 |
+| plain | 4 | 10.0h | no | 3 of 11 | — / — | — | 28 3 3 1 1 6 3 3 1 1 1 1 |
+| plain | 5 | 10.0h | yes | 3 of 11 | — / — | — | 28 11 3 3 1 6 1 1 3 1 3 1 |
+| plain | 7 | 16.7h | no | 4 of 11 | — / — | — | 47 10 4 3 3 1 3 5 1 1 1 1 |
+| plain | 42 | 10.0h | yes | 4 of 10 | — / — | — | 28 9 3 3 1 1 3 3 3 3 3 |
+| searching | 1, 5, 42 | 17.5h | no | 3 of 12 | — / — | — | 50/48 4 1 1 1 1 1 1 1 1 1 1 1 |
+| searching | 4, 7 | 16.7h | no | 3 of 12 | — / — | — | 50/48 4 1 1 1 1 1 1 1 1 1 1 1 |
+
+Swarm hours as in #64's table. Every plain hive after the first conquers 0–5 ring-1 cells and 0–1 ring-2 cells, never a ring-3 cell.
+
+- **Met**: the First swarm at 10.0h on seeds 4, 5 and 42 (10.8h on seed 1 is 0.8h late), worthwhile on seeds 1, 5 and 42; the searching player does not unseal ♂ more than one hive before the plain player (neither unseals it); the registry pins.
+- **Not met, plain player** (each for the reason above):
+  - ♂ and ♃ unsealed within the arc: no seed.
+  - ♄ sanctum reached at 50–60h: no seed (it is mapped only once ♂ and ♃ are unsealed).
+  - Swarms every 4–8h: 3–8 gaps per run outside it (1.6–10h).
+  - First swarm 8–10h: seed 7 (16.7h; its first hive keeps conquering), seed 1 just after (10.8h).
+  - Worthwhile first swarm: seeds 4 and 7 (#64).
+- **Plain `FLAG:` lines** (5 seeds): flat stretches 7–9 per run, each a later hive of 3.3h or more with no milestone in it, plus seed 5's and seed 1's 3.3h from ♀ to the First swarm (seed 7's 9.2h); buying 37–40 per run, in the first tendings of each hive as the reset zodiac is rebought; allowance 0–2 per run, before 10h.
+- **The searching player's flags**: 7–8 flat stretches, 36–40 buying, 9 interval and the worthwhile flag on every seed.
+
+**Improvised**:
+- **No table moved.** The acceptance's "holds the derived values" is not met; the comment on `TUNING.resistance` says so and points here.
+- **The 60h pins** (`registry.test.ts`, *the Albedo arc over 60h*): both players' First swarm, ♂, ♃ and ♄ sanctum hours on the five seeds, ♂, ♃ and ♄ as not reached. They will move, and must be re-pinned, when an unlock or rule makes ♂ reachable.
+- **The ♂ guard is a registry test**, not a report check: it needs the plain player's run beside the searching one. "One hive earlier" is read as the swarm count of the hive ♂ fell in; a player that never unseals ♂ counts as never.
+- **`mechanics-albedo.md`** gains *Albedo's resistance table (#73)*, and `progression-map.md` says Albedo's table is not yet derived.
+- Seams tested: `runPace` with the registry (the pins, and the guard with both players' runs).
+
+### #60 review fixes
+
+Fixes from the review of the integration branch `spec-60-albedo`.
+
+- **Breather Tide takes the Queen honey multiplier.** Tide released in a breather arrives at the Heart, so it is honey made at the Heart and takes `queenMultiplier` beside its Water triplicity bonus (ADR 0001). It goes through `earn()`, so honey and hive honey rise together. No pinned pace hour moved.
+- **Swarm lists.** The Resets line reads `Sigil allowance not bought with jelly` (story 8), and the Grimoire's Swarm entry says the same. `progression-map.md`'s Swarm table now names Tide, that allowance and Queen row purchases, so the copy test's whitelist of spec additions is gone.
+- **♂ and ♃ unsealed are recorded with the hive they fell in.** A milestone marked `inHive` records `hive` (the first hive is 1) and the report prints `♂ unsealed · 32.1h · hive 3 · target 15–60h`. The #73 ♂ guard reads it instead of rebuilding it from the tendings.
+- **Save shape check.** `historyFits` holds each history entry to its kind: a session's `at`, `habit`, `credited`, `honey`; a breather's `at`, `seconds`, `honey`, `released`; a swarm's `at`, `jelly` (a `Num`) and `swarms` (a whole number). An unknown kind is rejected.
+- **Refactors, no behaviour change**: `queenEffect('multiplier')` reads `queenMultiplier`; the Inspector's Queen effect lines are one table (the multiplier keeps its decimal, which `fmt` would truncate); `GOAL_SANCTUMS` lives in `goal.ts`, pinned to the Goal lines by a test; `divertedInto` is one exported query in `conquest.ts`; `glyphAt` (placement.ts) replaces four catalogue lookups in `reach.ts` and `routing.ts`; `flowAlong` takes a named `ConquestFactors`; `isMapped` moves to `arc.ts` with `MAPPED_BEYOND_RADIUS`; `queen.ts`'s header no longer says "upgrades".
+- **Grimoire**: ♂, Ares, ♃ and Zeus say what they do in plain sentences (philosophy.md, Words rule 6); the mystical voice stays in the names.
+
+### #75 Albedo pacing: the conquest multiplier, the ♄ sanctum's jelly, and the derived table
+
+**Built**: a fifth Queen row item that raises conquest across hives, a rule for when the ♄ sanctum is mapped, two pace-player rules, and the Albedo table derived against them (ADR 0005). The plain player now unseals ♂ and ♃ and reaches the ♄ sanctum inside the map's hours on all five seeds.
+
+**Final numbers** (`TUNING`):
+
+| What | Value | Was |
+|---|---|---|
+| Ring 3 | 40 000 | 150 000 |
+| ♂ sanctum | ×45 (1 800 000) | ×4/3 |
+| ♃ sanctum | ×60 (2 400 000) | ×1 |
+| `swarmFactor` | 1.05 | 1.5 |
+| Queen conquest multiplier | diverted qi counts ×(1 + 4 × L); cost 2 × 1.3^L | new |
+| `saturnJelly` | 500 royal jelly paid in all | new |
+
+Rings 1 and 2 and the ☿ and ♀ multiples are Nigredo's, unchanged.
+
+**What was decided, and why**
+- **Conquest multiplier** (#75 direction 1). #73 found nothing carried across hives raised diversion. This item multiplies what is diverted into the target, as Ares and Teth do: the route loses only the qi itself, so honey is unchanged (ADR 0001), and it is linear in its level (ADR 0004).
+- **The ♄ sanctum waits for royal jelly paid, not strength.** Every ring-3 qliphah asks about the same, so a hive conquers all of ring 3 or none. No table made "strong enough for ♄" arrive at the same hour across seeds: diversion into one target varies tenfold with the layout. The sanctum is now mapped in a hive founded once ♂ and ♃ are unsealed and the swarms have paid 500 royal jelly in all. Spec 06 says so, and the Goal line reads `Swarm until 500 royal jelly has been paid in all` until then.
+- **A swarm count was tried first** (♄ mapped from the 6th swarm) and rejected: under ♂ ×30, ♃ ×30 seed 4 reached the sanctum at 35h through four short hives. Jelly paid per hour is steadier than swarms per hour.
+- **Ring 3 low, the sanctums high.** With ring 3 at 40 000 every hive conquers it once rings 1 and 2 are done, so the ♄ sanctum is reached two cycles (1.7h) after the swarm that maps it, on every seed. The ♂ and ♃ sanctums are what a hive must grow strong enough for.
+
+**Pace-player rules**
+- **Plain: leave a sanctum it cannot finish** (`stallsOn`). In a hive that can swarm, a sanctum is put first or kept as the target only when the coming flow session would finish it; otherwise the player goes on by ring and takes the sanctum when its turn comes. ADR 0005 records it.
+- **Both: a hive with nothing left to target swarms at once** (`swarmOnStall`), not after one more cycle that could conquer nothing. This moved the First swarm where the first hive conquers everything: seed 7 plain 16.7h → 15.8h, and the searching player 0.8h earlier on every seed.
+- **Runner fix**: the clock advanced by a breather's length in fractional milliseconds, so a later flow session could end one rounding step short of 50 minutes. The next tending then ran in flow, where every move is refused, and the searching player's placement loop never ended (seed 42, 28.3h). The runner now advances whole milliseconds. No plain run changed.
+
+**The scan** (plain player, seeds 1, 4, 5, 7 and 42, 60h; scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones; about 600 tables in all):
+- **Conquest multiplier alone, and with the first sanctum rule** (about 450 tables): several steps, linear to cubic in level, cost base and growth, `swarmFactor` 1.0–1.5, ring 3 20 000–1 000 000, sanctum multiples from below 1 to 4/3. ♂ and ♃ fall on all five seeds across many tables (14–28h). The ♄ sanctum lands at 25h to never; no table puts it at 50–60h on more than two seeds.
+- **♄ from the 6th swarm**: step 1, 2, 4, 8; ring 3 20 000–100 000; `swarmFactor` 1.0–1.2; multiples (1, 1) to (100, 300). ♄ at 52–60h on four or five seeds for step 4 or 8 with ring 3 at 40 000, but 35–47h where a seed has several short hives.
+- **♄ at royal jelly paid** 450, 480, 500, 520, 600, with step 4 or 6, ring 3 40 000 or 60 000, `swarmFactor` 1.0 or 1.05, multiples (10, 10) to (100, 300). 480, 500 and 520 give the same hours; 450 lets one or two seeds in at 45–49h; 600 misses 60h on three or four. Ring 3 at 60 000 with step 4 leaves ♃ unreached on one seed. `swarmFactor` 1.0 and 1.05 run close; 1.05 is kept so that resistance still rises across hives. One grid of 24 ran with ring 3 left at 150 000 by mistake: ♂ or ♃ unreached on two or more seeds.
+- **Sanctum rule variants**, each at multiples (30, 30) to (100, 100):
+  - *Goal's sanctum only*: 27 of 38 gaps in range, but seed 4's hives 3–5 stall after 2.5–3.3h on a sanctum the hive picked itself, and ♂ falls in hive 6 against the searching player's hive 2.
+  - *Never target a sanctum it cannot finish while anything else is left*: the second hive runs 10–15h; 11–17 of 27–28 gaps in range.
+  - *Not first and not kept, but taken in ring order* (adopted): 25–27 of 32–34.
+- **♂'s multiple** 30–60 with ♃ at 60 or 80: at 30 and 35 seed 5 unseals ♂ at 15.0h, on the edge; at 50 and 60 seed 4 unseals ♂ in hive 4, two hives after the searching player; ♃ at 80 leaves ♄ unreached on seed 7. ×45 and ×60 are in the middle of what holds.
+
+**60h reports** (`npm run pace -- --seed N --player P`):
+
+| Player | Seed | First swarm (8–10h) | Worthwhile | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum (50–60h) | Swarm gaps in 4–8h | Jelly per swarm |
+|---|---|---|---|---|---|---|---|---|
+| plain | 1 | 10.8h | yes | 16.7h, hive 2 | 32.5h, hive 5 | 56.7h | 3 of 6 | 30 83 67 74 107 101 103 |
+| plain | 4 | 10.0h | yes | 20.0h, hive 3 | 19.2h, hive 3 | 55.8h | 4 of 6 | 28 53 104 106 99 105 96 |
+| plain | 5 | 10.0h | yes | 15.8h, hive 2 | 31.7h, hive 5 | 51.7h | 6 of 7 | 28 78 66 72 104 102 102 107 |
+| plain | 7 | 15.8h | yes | 25.8h, hive 3 | 37.5h, hive 5 | 56.7h | 5 of 6 | 47 53 77 72 100 99 109 |
+| plain | 42 | 10.0h | yes | 25.0h, hive 4 | 35.8h, hive 6 | 54.2h | 7 of 8 | 28 57 55 76 72 99 100 99 101 |
+| searching | 1 | 16.7h | no | 27.5h, hive 5 | 33.3h, hive 6 | 57.5h | 3 of 7 | 50 22 43 3 73 106 103 111 |
+| searching | 4 | 15.8h | yes | 19.2h, hive 2 | 19.2h, hive 2 | — | 2 of 5 | 50 115 106 114 101 111 |
+| searching | 5 | 16.7h | no | 31.7h, hive 5 | 35.0h, hive 5 | — | 3 of 6 | 48 60 50 14 104 105 108 |
+| searching | 7 | 15.8h | no | 52.5h, hive 15 | 54.2h, hive 15 | — | 3 of 14 | 48 47 17 21 8 8 52 6 18 18 9 27 16 33 100 |
+| searching | 42 | 16.7h | yes | 31.7h, hive 5 | 35.0h, hive 6 | 59.2h | 2 of 7 | 48 37 63 25 48 105 122 102 |
+
+Plain swarm hours: seed 1 at 10.8, 19.2, 25.0, 30.0, 40.8, 49.2, 55.0; seed 4 at 10.0, 14.2, 25.0, 33.3, 40.0, 46.7, 54.2; seed 5 at 10.0, 17.5, 23.3, 27.5, 34.2, 43.3, 50.0, 56.7; seed 7 at 15.8, 21.7, 27.5, 32.5, 40.0, 46.7, 55.0; seed 42 at 10.0, 16.7, 21.7, 27.5, 33.3, 38.3, 45.8, 52.5, 60.8. The plain player ends with the multipliers at levels 12–13, starting honey 5–6, kit 4, Conduit 3.
+
+**Acceptance**
+- **Met, plain player, all five seeds**: ♂ and ♃ unsealed within 15–60h; ♄ sanctum reached at 50–60h; the first swarm worthwhile (seeds 4 and 7 were not in #73).
+- **Met**: the searching player unseals ♂ no more than one hive before the plain player (it is later on four seeds and one hive earlier on seed 4); `TUNING.resistance.Albedo` holds the derived values; the registry pins.
+- **Swarm gaps: 25 of 33 in 4–8h. The 8 misses are all long**: 8.3h five times (seed 1 swarms 2 and 6, seed 4 swarm 4, seed 7 swarm 7, seed 42 swarm 9), 9.2h once (seed 5 swarm 6) and 10.8h twice (seed 1 swarm 5, seed 4 swarm 3). **Reason**: each is a hive that conquers most or all of ring 3. The plain player brings one Sol beside one uncovered qliphah per tending, so the outlying ring-3 cells fall about one per cycle and such a hive takes 10–13 cycles of 50 minutes. Strength does not shorten it; a placement rule that covers the border would. That is the plain-player placement rule #75 lists as direction 2, not taken here.
+- **Not met, as before** (Nigredo's, not this ticket's): First swarm 8–10h on seed 1 (10.8h) and seed 7 (15.8h).
+- **The searching player** is not held to the hours. Without the sanctum rule it still stalls on sanctums: seed 7 swarms 14 times after the first and unseals ♂ at 52.5h; ♄ is not reached in 60h on seeds 4, 5 and 7; the worthwhile flag stands on seeds 1, 5 and 7.
+- **`FLAG:` lines, plain**: 1–3 interval, 47–50 buying (the zodiac rebought in each hive), 0–2 allowance, 7–9 flat stretches per run, no worthwhile flag.
+
+**Improvised**
+- **Goal line**: `Swarm until 500 royal jelly has been paid in all` sits between `Unseal ♃` and `Reach the ♄ sanctum`. Jelly paid is the sum of the history's swarm entries (`jellyPaid`), so it is derived, not stored, and the save version does not change. Nothing else in the UI shows jelly paid in all yet.
+- **Glossary**: *Conquest multiplier* is a new term; the Queen row entry lists five items. The Grimoire's Queen row entry was shortened to stay within 80 words.
+- **Pins compare whole credited minutes**, since credited seconds gather rounding error over 60h (32.49999999999998h against 32.5h).
+- **The suite is slower**: the searching player's 60h runs now play far larger hives, 20–55s a seed, so `registry.test.ts` takes about 3.7 minutes (the whole suite about 50s before). The 60h tests' timeout is 240s.
+- Seams tested: `hiveRates` (the multiplier on diversion, not honey), `generateHive` and `swarm` (the ♄ sanctum's jelly), `goal`, the plain player's targeting move, `swarmOnStall`, and `runPace` with the registry (pins and the ♂ guard).
+
+**Notes for the next ticket**
+- A plain-player placement rule that keeps a glyph beside the hive's border would shorten the 8.3–10.8h hives and is the remaining swarm-gap miss.
+- Show royal jelly paid in all beside the Goal, so the 500 can be watched.
+- The searching player could take the sanctum rule; its seed-7 run shows what the plain player did before it.
+
+## 07: Citrinitas
+
+### #18 Citrinitas arc and unsealing ♄
+
+**Built**: the end of Albedo. The ♄ sanctum can be targeted once it borders the hive, by the player and by automated targeting, and conquering it unseals ♄ for good: allowance 1, attunement, ♑ and ♒, and ♄'s first variety, Kronos, as a plain glyph. `arcOf` returns Citrinitas once ♄ is unsealed, and `BuiltArc` covers it in every arc-keyed record (rules with `autoBuy`, resistance table, lock elements, Goal list). The Albedo Goal list continues `Reach the ♄ sanctum` → `Unseal ♄`. Grimoire: Saturn and Kronos. Save version 16. Pace runner: `♄ unsealed`. `TUNING` moved from `catalogue.ts` into `tuning.ts`, re-exported, so the catalogue stays under 400 lines. Details are in `docs/design/mechanics-citrinitas.md`.
+
+**Improvised** (provisional unless noted; #31 derives them):
+- ♄ sanctum multiple: **×80** of Albedo's ring 3 (3 200 000 × 1.05^swarms).
+- ♑ Capricorn 250 000 and ♒ Aquarius 360 000 base cost.
+- `TUNING.resistance.Citrinitas`: Albedo's table with ring 4 at 100 000. Lock elements Water, Air, Earth, Fire.
+- The Citrinitas Goal list begun with `Place Sol…`, `Conquer the shell…`, `Swarm` (done once the hive reaches ring 4).
+- Kronos's Inspector line, until #20: `Passes qi on without loss`.
+- The conquered ♄ cell stays drawn as open beyond the radius (`isMapped`), but takes no glyph.
+- The v15 → v16 migration changes no field; the bump keeps a v15 reader from loading ♄ unsealed and Kronos.
+
+**Pace runner reported** (plain player, `npm run pace -- --hours 75–80 --seed N`): the hours before ♄ are unchanged from #75.
+
+| Seed | ♄ sanctum reached (50–60h) | ♄ unsealed (~60h) |
+|---|---|---|
+| 1 | 56.7h | 62.5h, hive 8 |
+| 4 | 55.8h | 60.0h, hive 8 |
+| 5 | 51.7h | 57.5h, hive 8 |
+| 7 | 56.7h | 57.5h, hive 8 |
+| 42 | 54.2h | 57.5h, hive 9 |
+
+On seed 1 the next hive, the first founded in Citrinitas, runs 17.5h to the end of the 80h run: nothing in it is built yet (radius 4 is #19, the pace player's Citrinitas rules #30).
+
+**Notes for the next ticket**
+- #19: `laidOut` in `generate.ts` places ♄'s cell only when its ring is radius + 1, so a Citrinitas hive (radius 4) lays out no ♄ cell yet. Place it in ring 4 as an ordinary qliphah there.
+- Teth counts a target "in the outer ring" by `ring === maxRadius`, so the ♄ sanctum, beyond the radius, takes no Teth.
+
+### #19 Radius 4 hives
+
+**Built**: a hive founded once ♄ is unsealed reaches ring 4. `laidOut` lays every sanctum whose ring is within the radius, so ♄'s ring-4 edge cell is laid in a Citrinitas hive like the others, after them, from the seed: an ordinary qliphah at ring 4's resistance, still named in `hive.sanctums`, so it counts toward `jellyGain` as a sanctum. Locks use all four elements from ring 2 outward. An Albedo hive draws as before (♄ is last in the sanctum order, so the others' draws are unchanged). Tests: `generate.citrinitas.test.ts`, `goal.citrinitas.test.ts` (the Goal list #18 began, now pinned).
+
+**Improvised** (provisional; #31 derives them):
+- Ring 4 at 100 000 (×2.5 ring 3); the Citrinitas table keeps Albedo's rings and sanctum multiples and the shared swarmFactor 1.05.
+- An unsealed planet's sanctum cell may be locked (only sealed sanctums never are), as in Albedo.
+
+**Notes for the next ticket**
+- In a Citrinitas hive `maxRadius` is 4, so Teth's outer ring is ring 4, and `nextAutoTarget` scans to ring 5 (where the Supernals cell will be).
+
+### #21 Spirit and meetings
+
+**Built**: Spirit (🜀), the fifth element, and the meeting that makes it. The router finds every walk first, reads each cell's outgoing tints in one pass (`meetingsOf`, `src/engine/meeting.ts`), and turns all the qi leaving a meeting into Spirit, which no later glyph retints. Spirit honey takes no triplicity bonus (the signs' triplicities are the four) and takes the Queen multiplier. The router reports `spirit` at the Heart and `meeting`/`spirit` per cell. Spirit routes are drawn in `--spirit`; a meeting's Inspector route line says `makes 🜀 Spirit`; the Heart's shows the Spirit rate once any arrives. Disclosure `spirit` (a readout under honey), the Grimoire's Spirit entry and the Goal `Make Spirit` (per hive). Glossary: Meeting; Spirit and Tint amended. Tests: `spirit.test.ts` (fixtures in `spirit.test-helper.ts`), `goal.citrinitas.test.ts`, `src/ui/spirit.test.tsx`, `style.test.ts`.
+
+**Improvised**:
+- Spirit's hue `#b48be8`.
+- Conversion happens before the meeting's drain and diversion, so qi a meeting diverts is Spirit.
+- A cell's outgoing tints are the union over every walk through it, Nun's stretches included; raw qi adds none.
+- The Spirit readout copy `Spirit · <rate> qi/s at the Heart`, and the meeting suffix on the Inspector's route line rather than a line of its own (five lines at most).
+- No save change: Spirit is derived from the layout, and the Grimoire concept is a new value in the v16 appeared set.
+
+**Notes for the next ticket**
+- #22: `takes()` (routing.ts) already gives a Spirit-locked target all Spirit and `other` of the rest; the Supernals' "Lamed doesn't apply" needs `other` forced to 0 there. `CellFlow.spirit` and `diverted` let the Inspector show Spirit diverted.
+- #27: make Spirit at the Heart by setting the arriving qi's tint to Spirit in the walk (e.g. at the variety's cell, after the meeting step); `HiveRates.spirit`, `spiritForms`, the Grimoire and disclosure follow with no change.
+
+### #23 Zodiac auto-buy
+
+**Built**: in an arc whose rules have `autoBuy` (Citrinitas), with the toggle on, the engine spends honey on signs whenever honey is credited: a visible session's end, a breather's end, a report answered Working. `buyCheapest` buys one level at a time, the cheapest open sign first (zodiac order on a tie), until none is affordable; never with a report owed, never decans or the Queen row. `setAutoBuy { on }` is a permanent setting (`GameState.autoBuy`), on by default and kept across swarms. Disclosure `autoBuy`; the zodiac row ends in `Auto-buy · on`. The pace runner's `buy-cheapest-affordable` move now calls `buyCheapest` (it and `cheapestOpenSigns` moved from `pace/moves.ts` into `engine/auto-buy.ts`). Save v16's migration adds `autoBuy: true`. Glossary: **Auto-buy**.
+
+**Improvised**:
+- Answered Not working buys nothing (nothing is credited); the session's trusted honey waits for the next credit.
+- The toggle is the zodiac row's last item, a pressed/unpressed button, usable with a report owed (it is a setting).
+
+### #20 Kronos restriction and crystals
+
+**Built**: Kronos closes the two sides along its own ring to routes and path reach (the shared step rule), and leaves a crystal on its cell at the end of each credited flow session in which qi passes through it. A crystal multiplies a route walk once, however many it passes. Crystals live on the hive (`hive.crystals`), so a swarm clears them, and they are in the v16 save and its shape check. The map draws the closed sides and the crystal marks in gold. The Inspector reads Kronos's line and a crystal's. The swarm table's *Resets* gains `Crystals`. Glossary: **Crystal**. Details are in `docs/design/mechanics-citrinitas.md`.
+
+**Improvised** (provisional unless noted; #31 derives them):
+- `TUNING.crystal` **×1.5**.
+- A session with hidden time answered Not working leaves no crystal, even for its visible part.
+- A Thoth jump or Helios line that would land on Kronos along its ring is refused too.
+- A crystal's Inspector line is the fourth; past five lines, the last two share one line.
+
+**Notes for the next ticket**
+- #30 (pace player): crystals change nothing until the plain player places Kronos, so the hours up to ♄ unsealed are unchanged.
+
+### #24 Decans: reveal, buy, the row and the three shapes
+
+**Built**: the second honey row. 36 decans in Chaldean order (`DECANS`), revealed per sign at level 10 in Citrinitas and kept across swarms; `buyDecan` mirroring `buySign` (tending, no report owed, revealed only, max-buy shared with the zodiac via `geometric.ts`); the shape engine (`shapes.ts`: line, triangle, ring) folded into `hiveRates` as one factor per planet per route, beside the signs' ruler multiplier, with the cache keyed on decan levels; `DecanRow`, the Inspector's decan lines, disclosure `decans`, the Grimoire's Decans entry; *Resets* `Zodiac and decan purchases`, *Keeps* `Revealed decans`; `decans` and `revealedDecans` in the v16 save. Glossary: Decan, Shape. Details are in `docs/design/mechanics-citrinitas.md`.
+
+**Improvised** (provisional; #31 derives them):
+- One effect form for every decan: its ruler's qi ×(1 + Σ bonus × level) on a route through its shape.
+- Bonus a level: line 0.2, triangle 0.3, ring 0.6. Base 100 × the sign's base cost (×2 for II, ×4 for III), growth 1.8.
+- ♈–♋ shapes: ♈ ♂ line, ☉ triangle, ♀ ring; ♉ ☿ line, ☽ triangle, ♄ line; ♊ ♃ line, ♂ triangle, ☉ ring; ♋ ♀ line, ☿ triangle, ☽ ring.
+- ♌–♓ took I line, II triangle, III ring until #25 chose theirs.
+- Reveal runs after every action and every clock advance, so signs already at 10 when ♄ falls reveal at the next action.
+
+**Pace runner**: not re-run; the plain player buys no decans yet (#30).
+
+### #25 Decans: the remaining 24 effects
+
+**Built**: shapes for ♌–♓ (`SHAPES` in `decans.ts`, now complete, `DEFAULT_SHAPES` removed) and their bonuses in `TUNING.decans`, under #24's one effect form: the ruler's qi ×(1 + Σ bonus × level) on a route through the shape. Effect lines are still generated, so each is one Inspector line and passes the copy guard. Tests: `src/engine/decan-effects.test.ts` (the chosen table, and met versus not met for a ♌–♓ line, triangle and ring through `hiveRates`); the hand-laid hive fixture moved to `decan-shapes.test-helper.ts`. No save change.
+
+**Improvised** (provisional; #31 derives them):
+- ♌ ♄ line, ♃ triangle, ♂ line; ♍ ☉ triangle, ♀ ring, ☿ line; ♎ ☽ ring, ♄ triangle, ♃ line; ♏ ♂ triangle, ☉ ring, ♀ triangle; ♐ ☿ triangle, ☽ triangle, ♄ line; ♑ ♃ triangle, ♂ line, ☉ ring; ♒ ♀ ring, ☿ triangle, ☽ ring; ♓ ♄ triangle, ♃ line, ♂ triangle.
+- Rings stay with ☉ ☽ ♀ (largest allowance), as #24 decided for ♈–♋. Bonus by shape (line 0.2, triangle 0.3, ring 0.6), so ♌ III, ♎ III and others changed from the placeholder ring 0.6 to a line 0.2. Bases and growth unchanged from #24's rule.
+
+**Pace runner**: not re-run; the plain player buys no decans yet (#30).
+
+### #26 ♄'s second variety: Shabbathai
+
+**Built**: Shabbathai (Salt, Air), ♄'s second variety at ♄ level 3 in Citrinitas, sharing ♄'s allowance with Kronos. It closes the sides Kronos leaves open: routes and path reach step to and from it only along its own ring, so it turns routes sideways, and it crystallises its cell like Kronos. `VarietyInfo.closes` became `'along' | 'across'`. Inspector line, gold closed-side strokes on its cross-ring edges, Grimoire entry `♄ Shabbathai`, glossary entry. A variety-to-come entry is no longer revealed once its level's variety is granted. Tests: `src/engine/shabbathai.test.ts`, `src/ui/shabbathai.test.tsx`. No save change.
+
+**Improvised**:
+- The name, Shabbathai (Saturn's Hebrew name on the Tree), and the Air tint (♒).
+- The mechanic: Kronos's restriction mirrored, with the same crystallisation; no new number (the crystal factor stays `TUNING.crystal`, provisional).
+- `Saturn 3` (and any planet's level entry whose variety is already granted) is not revealed.
+
+**Notes for the next ticket**
+- #31 / #30: the plain pace player never places Shabbathai, so the hours are unchanged.
+- ♄'s third variety (at level 7) appends to `VARIETIES.Saturn` and can reuse `closes`/`crystallises`.
+
+### #29 Zain and Cheth
+
+**Built**: the two paths that join ♄. Zain ♄–☉ (Lovers) raises a crystal's factor; Cheth ♄–♂ (Chariot) makes diverted qi count more against any target's resistance. Both are `PathName`s in `PATHS` with bases in `TUNING.paths`, so path lines, letters and the Inspector entry work as for the eleven. The router takes the crystal factor as a parameter of `flowAlong`; Cheth multiplies `ConquestFactors.counts`. Glossary **Path names** and the Grimoire Paths entry name both. Tests: `src/engine/saturn-paths.test.ts`, `src/ui/paths.test.tsx`, `src/ui/Grimoire.test.tsx`. No save change (paths are derived from the layout).
+
+**Improvised** (provisional; #31 derives them):
+- Zain: a crystal's factor **+0.5** × strength (×2 at strength 1, from ×1.5).
+- Cheth: diverted qi counts **+25%** × strength against resistance, on every ring.
+- The crystal cell's Inspector line keeps the base ×1.5; the Zain entry gives the rest.
+
+### #27 Third varieties, and ☉'s Spirit at the Heart
+
+**Built**: `availableVarieties` grants a planet's third variety (`VARIETIES[planet][2]`) at `TUNING.varietyLevels[1]` (7) from Citrinitas on, allowance unchanged. ☉'s is **Shemesh** (Sulphur, Fire, a source like Sol): the qi it sends into the Heart arrives as Spirit. The router step lives in its own module, `src/engine/heart.ts` (`intoTheHeart`, run on each walk after `flowAlong`), behind a new `VarietyInfo.quickens` flag; routing.ts grows by one import line. Inspector line, Grimoire entry `☉ Shemesh`, glossary entry, and the variety-to-come text reworded. Tests: `src/engine/shemesh.test.ts`, `src/ui/shemesh.test.tsx`. No save change.
+
+**Improvised**:
+- The name, Shemesh (the Hebrew for the Sun), the Fire tint, and that it is a source (Sol's emission and Sulphur, Ayin-boosted).
+- The geometry: only walks whose last step into the Heart is from Shemesh arrive Spirit, so it acts only on ring 1. It is not a meeting, and qi it diverts is not Spirit.
+- No new number.
+
+**Notes for the next ticket**
+- #28: append each third variety at index 2 of `VARIETIES`; the grant, the drag source, placement refusal and the `${planet} 7` skip come for free. Add a `PREDICATES` entry and a Grimoire `FIXED` entry (copy.test lists the titles).
+- #30 / #31: the plain player never places Shemesh, so the hours are unchanged. A player who moves a ring-1 Sol to Shemesh trades the Fire triplicity bonus for Spirit honey ×1, and makes Spirit (the `Make Spirit` Goal) without a meeting.
+
+### #22 The Abyss and the Supernals sanctum
+
+**Built**: the Supernals sanctum, one seeded ring-5 cell drawn wherever the ♄ sanctum is mapped (last, after the locks, so no earlier draw moves); the Abyss ring and its three dim points from the moment ♄ falls (`abyssDrawn`); targeting beyond the radius through `isMapped`; the Spirit-only lock (`takes` gives other qi 0, Lamed included); `abyssCrossed`, set by conquering it, kept by swarms, open Supernals cells in later hives; Goals `Reach the Abyss`, `Cross the Abyss`, `The Abyss is crossed`; disclosure `abyss`; Grimoire `Abyss` and its coda; *Keeps* `The Abyss crossed`; `abyssCrossed` in the v16 save; pace milestones `Abyss reached` and `Abyss crossed`; ADR 0006's crossing contract; glossary **Supernals**, Sanctum and Abyss amended. First, `routing.ts` (416 lines) was split: the route walk moved to `walk.ts`. Tests: `src/engine/abyss.test.ts`, `src/engine/goal.citrinitas.test.ts`, `src/ui/abyss.test.tsx`, `src/ui/style.test.ts`, `src/save/migrations.citrinitas.test.ts`, `src/pace/registry.test.ts`.
+
+**Improvised** (provisional; #31 derives them):
+- The Supernals multiple: **×1000** Citrinitas's ring 4 (1e8 before swarms).
+- After the crossing, later hives lay the Supernals cell open (spec 08 decides what lies beyond).
+- Once crossed, the Goal reads `The Abyss is crossed` in every later hive, skipping the earlier Citrinitas Goals.
+- A migrated v15 hive mapping ♄ gets no Supernals cell until its next swarm.
+- The Abyss's look: ground-filled ring-5 hexes with a broken gold edge; three gold points at 0.45 opacity.
+
+**Notes for the next ticket**
+- #30: the milestones exist but the plain player can't make Spirit yet, so `Abyss reached` needs a hive grown to ring 4 beside the Supernals cell and `Abyss crossed` needs a meeting bordering it. `abyssReached(state)` (engine) is the reach test.
+- #31: the Supernals multiple lives in `TUNING.resistance.Citrinitas.sanctums.Supernals`.
+
+### #28 ☽, ☿ and ♀ third varieties
+
+**Built**: Levanah (☽, Salt, Water), Kokab (☿, Mercury, Air) and Nogah (♀, Mercury, Earth), at index 2 of `VARIETIES`, granted at level 7 in Citrinitas by #27's rule. Three `VarietyInfo` flags: `reflects` and `gathers` are read by `meetingsOf` (meeting.ts); `bridges` by `stepsOn` (reach.ts). routing.ts untouched. Inspector lines, Grimoire entries `☽ Levanah`, `☿ Kokab`, `♀ Nogah`, glossary entries. Tests: `src/engine/third-varieties.test.ts` (grants, and each geometry against its plain siblings in the same cells, Kokab's spoke fixture among them). No save change.
+
+**Improvised**:
+- The names (Hebrew: Levanah the Moon, Kokab the star Mercury, Nogah Venus's brightness) and tints (each keeps its first variety's).
+- Levanah: for meetings, it and the cells two steps along a straight line count as beside each other, whatever lies between.
+- Kokab: for meetings, its leaving qi carries every tint its walk has taken; the cells beside it read that too, so they meet when qi passes them.
+- Nogah: links to the six off-line cells two steps away, for routes and paths.
+- No new number.
+
+**Notes for the next ticket**
+- #30: the plain player's meeting rule is a straight spoke Shemesh (ring 4) → Luna → Kronos → Kokab (ring 1) → Heart (see mechanics-citrinitas.md). Needs ☉ ☿ at level 7 and ♄ unsealed.
+
+
+### #30 Pace runner plays Citrinitas
+
+**Built**: both pace players play Citrinitas. New tending moves (`src/pace/citrinitas.ts`, `src/pace/meeting.ts`), each acting only through `apply`: `buy-decans-cheapest` (after the signs, one level at a time of the cheapest revealed decan, DECANS order on a tie), `attune-saturn` (a habit `Study` attuned to ♄ once it is unsealed; the runner now works every habit in turn), `place-kronos` and `build-meeting`. Sign buying in Citrinitas is the engine's auto-buy (#23), unchanged. Milestone `First Spirit` (recorded, not tuned, with its hive) after `♄ unsealed`. Runs default to 150h. Citrinitas's flat-stretch check (`CHECKS.citrinitasGap`): any stretch over 2h from ♄ unsealed to the Abyss crossed, per hive; `findGaps`' 3h check stops at ♄ unsealed and the stretch after the crossing is not judged (spec 08). `swarmInterval`'s 4–8h now holds only hives founded before ♄ unsealed. Tests: `src/pace/citrinitas.test.ts` (fixture `citrinitas.test-helper.ts`), `citrinitas-checks.test.ts`, `registry.citrinitas.test.ts` (150h pins), `searching.citrinitas.test.ts` (the guard).
+
+**Improvised**:
+- **The meeting rule.** Routes run inward, so the cells beside a ring-4 cell with qi through them carry three tints at most. The rule uses the third varieties: Shemesh (Fire, a source) on a ring-4 cell S beside M; Aphrodite (Earth) on M, a ring-4 cell beside the Supernals, pulling Shemesh's qi through M; Hermes (Air) on the ring-3 cell x inward of M; Levanah (Water) on y, the ring-2 cell straight on from M through x, which M counts as beside it because she reflects. M meets, and its Spirit diverts into the Supernals. Each piece goes on its cell through `apply`: the cell is cleared, and when the planet's allowance is all placed, the planet's least-used glyph off the plan comes off first. The player's own placement then lays out whatever came off. Plans are tried in a fixed order (each M around the Supernals, each S and x around M), and the first that meets is kept, as the Sol swap rule keeps the first that diverts. It needs ☉ and ☽ at level 7 (both habits get there by about 34h) and ☿ and ♀ unsealed, but no ♄. #28's Kokab spoke wasn't used: it makes Spirit at ring 2, and its Kokab needs ☿ at level 7, which no habit earns. The rule runs whenever a sealed Supernals cell has two open ring-4 cells beside it and no meeting stands there yet, so the milestone order is Abyss reached, then First Spirit at the same tending.
+- **Kronos.** Each Kronos stays on its cell while the cell is uncrystallised and on a wanted route that no earlier Kronos holds. A wanted route has qi, isn't through a crystal yet, and comes busiest first by its source's honey. Otherwise the Kronos is swapped with a non-source glyph or Conduit on the busiest cell of the first free wanted route. A swap is refused when it strands a source, turns the route away from the Kronos (its closed sides can), or unmakes Spirit. One crystal per route, because a walk takes a crystal's factor once.
+- **The ♄ habit** is a new habit, not a re-attuned one, so ☉ and ☽ keep earning. Nothing before ♄ is unsealed changes, so every Albedo pin holds.
+- **The searching player** shares the four rules. To stay tractable at 150h it searches rings nearest first and stops at the first ring some layout diverts into, which gives the same choice as before with fewer searches. Past the Abyss it no longer searches: it targets the nearest qliphah that diverts as laid out, a stretch spec 08 will judge.
+
+**The provisional numbers over 150h** (credited hours, hive in brackets):
+
+| Seed | Plain ♄ unsealed | Plain First Spirit | Plain Abyss reached | Plain Abyss crossed | Searching Abyss crossed |
+|---|---|---|---|---|---|
+| 1 | 62.5 (8) | 67.5 (9) | 67.5 | 68.3 (9) | 68.3 (10) |
+| 4 | 60.0 (8) | 74.2 (9) | 74.2 | 75.0 (9) | 69.2 (8) |
+| 5 | 57.5 (8) | 70.0 (9) | 70.0 | 71.7 (9) | 79.2 (10) |
+| 7 | 57.5 (8) | 75.8 (9) | 75.8 | 76.7 (9) | 80.8 (19) |
+| 42 | 57.5 (9) | 67.5 (10) | 67.5 | 68.3 (10) | 75.0 (10) |
+
+- **The plain player makes Spirit and crosses the Abyss on every seed**, by a plausible rule and without loosening the lock. No unlock is needed.
+- **Too fast.** The crossing comes 1–2h after First Spirit, at 68–77h, against a 130–140h target. A meeting's Spirit is a whole route's qi, so ×1000 of ring 4 falls within a session or two. #31 derives the Supernals multiple (and ring 4) from these runs.
+- **Flat stretches in Citrinitas**: the long one runs from the first Citrinitas hive's founding to Abyss reached, 5–11.7h, while the player conquers out to ring 4. The searching player also flags Abyss reached → First Spirit on seed 5 (7.5h) and → Abyss crossed on seed 7 (6.7h).
+- **The searching player made Spirit by accident in Albedo** on seeds 1 and 42 (43.3h), with a layout that happened to meet. First Spirit records it, so the milestone can fall before ♄ unsealed for that player.
+- **Guard**: the searching player never crosses more than one hive before the plain player (seed 4: hive 8 against 9; all the others the same hive or later). The test checks seed 4 only, running searching to the plain player's crossing hour, because a searching 150h run takes minutes per seed. The CLI runs all five.
+- **Albedo** is unchanged: First swarm, ♂, ♃ and the ♄ sanctum hours match #75's pins.
+
+### #31 Citrinitas's tables and the arc
+
+**Built**: Citrinitas's resistance table derived against the plain player (ADR 0005), with one engine gate and one player rule it needed, the 150h pins, and the docs. The plain player unseals ♄ at 57.5–62.5h and crosses the Abyss at 129.2–138.3h on seeds 1, 4, 5, 7 and 42.
+
+**Final numbers** (`TUNING`):
+
+| What | Value | Was | How |
+|---|---|---|---|
+| Rings 1–3 | 1 000, 18 000, 40 000 | same | confirmed (Albedo's) |
+| Ring 4 | 100 000 | same | confirmed: scanned 50 000–400 000 |
+| ☿ ♀ ♂ ♃ multiples | ×4/3, ×1, ×45, ×60 | same | kept (unsealed in every Citrinitas hive, never read) |
+| ♄ sanctum (Albedo's table) | ×80 of ring 3 | same | confirmed: scanned ×60–×100 |
+| Supernals sanctum | **×45 000** of ring 4 (4.5e9 × 1.05^swarms) | ×1 000 | derived |
+| `abyssJelly` | **1 300** royal jelly paid in all | new | derived |
+| `swarmFactor` | 1.05, shared | same | kept: a Citrinitas factor would only scale the Supernals, which the multiple already sets |
+| Crystal | ×1.5 | same | confirmed: 1.25–2 moves the crossing ≤1h |
+| Decans | base 100 × sign, ×2 II, ×4 III; growth 1.8; bonus 0.2 / 0.3 / 0.6 | same | confirmed: growth 1.5–2.2, bases ×0.3–×3, bonuses ×0.5–×2 move the crossing ≤1.7h |
+| Zain | +0.5 | same | confirmed: 0–1 moves the crossing ≤1h |
+| Cheth | +0.25 | same | kept; the multiple is derived with it (0 → 130.8–145.8h, 1 → 125.0–133.3h) |
+| ♑, ♒ base costs | 250 000, 360 000 | same | confirmed: ×0.3–×3 moves nothing |
+
+**What was decided, and why**
+- **Why the multiple alone could not do it.** With the provisional ×1000 the crossing came 1–2h after First Spirit (68–77h). Raising it, the plain player loses each hive's progress on the Supernals: it targets the sanctum only after everything else, absorbs for one cycle and the stall rule swarms. The scan (Supernals at ×1e12, 200h) measured what each Citrinitas hive pours into it before the swarm, in units of ring 4 × 1.05^swarms: it varies from 0 to 3.9 million hive to hive (seed 1: 10.7k, 27k, 23k, 31k, 44k, 46k, 316k; seed 42: 20k, 0, 21k, 4k, 3.9M) and does not grow with the hours. No multiple puts the crossing in 130–140h on more than one or two seeds.
+- **Hold the Abyss** (player rule, both players, `holdsTheAbyss` in `moves.ts`). While Spirit would divert into the Supernals sanctum, the player does not swarm on a stall: the Goal is `Cross the Abyss`, and a swarm throws away what it has absorbed. Alone (no gate), the first Citrinitas hive to build its meeting (67–76h) holds until it crosses. Its Spirit settles at 1–3e7 qi/s by about 100h and grows slowly after (auto-buy and decans), so the crossing hour is the multiple over that rate, and the rate varies with the meeting's route: at ×200 000 the crossing fell at 130.8, 140.0, 163.3, 96.7 and 128.3h (seed 7's meeting carried ×30 the others' Spirit from about 95h). Two of five in range, and one hive of 60–70h with nothing in it.
+- **The Supernals wait for royal jelly** (engine gate, as #75 did for ♄): a hive founded once the swarms have paid `abyssJelly` (1 300) in all maps the Supernals sanctum; before, its site is drawn but its cell unmapped. Jelly paid grows steadily (about 170–180 a Citrinitas hive on every seed: 1 206–1 244 at 104–108h, 1 359–1 424 at 110–124h), so the hive that may cross is founded at 115.0–122.5h on every seed. The spec's "visible from the start of Citrinitas" holds: the map draws the three dim points on the Abyss from ♄ unsealed, and the Inspector reads `Supernals · beyond this arc`, `Mapped once 1300 royal jelly has been paid in all`. The Goal line gains `Swarm until 1300 royal jelly has been paid in all` after `Swarm`.
+- **The multiple then sets how long that hive takes to cross**, held by the rule: Abyss reached 117.5–130.8h, crossed 3.4–13.3h later.
+- **No unlock** was needed: the plain player forms Spirit on every seed with #30's meeting rule.
+
+**The scan** (plain player, seeds 1, 4, 5, 7 and 42, 150h unless noted; scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones):
+- **Supernals multiple alone**, ×1e12 over 200h, per-hive absorption read off each tending (above). For multiples 5 000–80 000 the crossing hour by seed jumps between 70h and 166h with no order.
+- **Hold rule alone**, ×1e12 over 200h, absorption against hours: multiple 80 000 → 97.5, 104.2, 129.2, 90.0, 94.2h; 150 000 → 117.5, 125.8, 150.8, 95.8, 115.0h; 200 000 → 130.8, 140.0, 163.3, 96.7, 128.3h; 250 000 → 143.3, 154.2, 175.0, 97.5, 141.7h (seeds 1, 4, 5, 7, 42).
+- **Jelly gate, no hold**: 1 370 at ×1 000 → 132.5, 125.8, 141.7, 126.7, 125.8h (seed 5's hive at 110h had paid 1 359). 1 300 at ×1 000 → 132.5, 125.8, 119.2, 126.7, 125.8h; ×5 000 → up to 1.7h later; ×20 000 → 132.5, 132.5, 124.2, 130.8, 128.3h; ×50 000 → seeds 5 and 7 never cross (the hive swarms off the sanctum).
+- **Jelly gate 1 300 and the hold rule**: ×20 000 as above; ×30 000 → 133.3, 134.2, 125.8, 132.5, 129.2h; ×40 000 → 133.3, 135.0, 128.3, 136.7, 130.0h; **×45 000 → 134.2, 135.8, 129.2, 138.3, 130.0h**; ×47 500 and ×48 000 → seed 5 129.2h, seed 7 139.2–140.0h; ×50 000 → 134.2, 136.7, 130.0, 140.8, 130.0h; ×100 000 → 135.8, 142.5, 138.3, 149.2, 132.5h. `abyssJelly` 1 250 and 1 350 give the same hours as 1 300 at ×50 000.
+- **One at a time around the final table** (jelly 1 300, ×45 000, hold): ring 4 at 50 000 → crossings 125.0–132.5h; 200 000 → seed 4 doesn't cross by 150h, seed 7 at 149.2h; 400 000 → three seeds don't cross. ♄ ×60 → ♄ unsealed at 53.3–58.3h; ×100 → 57.5–62.5h, as ×80. Crystal 1.25 or 2, decan growth 1.5 or 2.2, decan bases ×0.3 or ×3, decan bonuses ×0.5 or ×2, Zain 0 or 1, ♑ ♒ ×0.3 or ×3: every crossing within 1.7h of the final table's, ♄ unchanged. Cheth 0 → 135.0, 138.3, 132.5, 145.8, 130.8h; Cheth 1 → 133.3, 133.3, 125.0, 131.7, 128.3h.
+
+**150h reports** (`npm run pace -- --seed N --player P`; credited hours, hive in brackets):
+
+| Player | Seed | ♄ unsealed (~60h) | First Spirit | Abyss reached | Abyss crossed (130–140h) | Citrinitas flat stretches over 2h |
+|---|---|---|---|---|---|---|
+| plain | 1 | 62.5 (8) | 131.7 (13) | 130.8 | 134.2 (13) | 7, longest 14.2h |
+| plain | 4 | 60.0 (8) | 124.2 (13) | 124.2 | 135.8 (13) | 6, longest 15.8h |
+| plain | 5 | 57.5 (8) | 118.3 (13) | 117.5 | 129.2 (13) | 6, longest 17.5h |
+| plain | 7 | 57.5 (8) | 125.0 (13) | 125.0 | 138.3 (13) | 7, longest 15.8h |
+| plain | 42 | 57.5 (9) | 125.0 (14) | 125.0 | 130.0 (14) | 7, longest 15.8h |
+| searching | 1 | 58.3 (9) | 43.3 (7) | 125.8 | 145.0 (14) | 7, longest 19.2h |
+| searching | 4 | 62.5 (7) | 137.5 (12) | 129.2 | 146.7 (12) | 8, longest 16.7h |
+| searching | 5 | 64.2 (9) | 97.5 (11) | 136.7 | 138.3 (14) | 6, longest 15.8h |
+| searching | 7 | 69.2 (18) | 54.2 (15) | 134.2 | 135.0 (23) | 5 |
+| searching | 42 | 60.0 (9) | 43.3 (7) | 125.8 | 130.8 (14) | 7 |
+
+The earlier milestones are #75's, unchanged (no Albedo pin moved). The plain player's Citrinitas hives each run 12.5–17.5h (seed 1 swarms at 62.5, 76.7, 89.2, 103.3, 116.7h; seed 5 at 58.3, 71.7, 89.2, 102.5, 115.0h), and the last reaches the Abyss 2.5–14.2h after its founding and holds it 3.4–13.3h until it crosses.
+
+**Acceptance**
+- **Met, plain, all five seeds**: ♄ unsealed at 57.5–62.5h. Abyss crossed in 130–140h on seeds 1, 4, 7 and 42; **seed 5 crosses at 129.2h, one 50-minute cycle early** (its gated hive is founded at 115.0h, the earliest of the five). Every multiple that brings seed 5 to 130h puts seed 7 past 140h (×47 500 → 139.2h, ×50 000 → 140.8h), so ×45 000 is the middle of what holds.
+- **Met**: the searching player never crosses more than one hive before the plain player: the same hive or later on seeds 1, 5, 7 and 42, one hive earlier on seed 4 (hive 12 against 13, though 10.9h later in hours, since its hives are fewer and longer). It crosses later in hours on four seeds; on seed 7 3.3h earlier, in hive 23. The first searching run of seed 4 died without output alongside four other runs; a rerun with a larger Node heap finished. `TUNING` holds the derived values; the registry pins them.
+- **Not met: no flat stretch over 2h in Citrinitas hives.** Each plain run has 6–7, one per Citrinitas hive. Citrinitas has four milestones (♄ unsealed, First Spirit, Abyss reached, Abyss crossed) over 70–80h, so every hive that does not reach the Abyss is one flat stretch from founding to swarm (12.5–17.5h), and the crossing hive adds one from First Spirit to the crossing (2.5–13.3h). A hive conquering its 54 qliphoth one tending at a time cannot be under 2h, and no table moves that. What would answer it is new things to reach inside the arc (decan reveals, crystals, the third varieties as milestones, or a reward partway across the Abyss), which is content rather than a table; left for a decision.
+
+**Improvised**
+- **Hold the Abyss** in `swarmOnStall` for both players; ADR 0005 records it with the jelly gate.
+- **The jelly gate is an engine rule**, `TUNING.abyssJelly`, read by the generator (`supernals` in generate.ts): an unmapped cell still named in `hive.sanctums.Supernals`, so the seeded draws and every other cell are unchanged. Jelly paid is derived from the history, so no save change. A hive saved before #31 keeps its sealed Supernals until its next swarm.
+- **UI**: the HiveMap draws the Supernals mark on an `abyss` cell that is the Supernals site; the Inspector names it and says when it will be mapped. Goal line: `Swarm until 1300 royal jelly has been paid in all` after `Swarm`.
+- **The searching guard test is opt-in** (`PACE_SEARCHING=1`): to reach the crossing a searching run now takes 25–40+ minutes per seed (it was about 200s to #30's 75h). It runs seed 42, where both players cross in hive 14. This table is from the CLI.
+- **Pins**: `registry.citrinitas.test.ts` pins the plain player's four Citrinitas minutes and crossing hive per seed, and checks them against ~60h and 129–140h.
+- Seams tested: `generateHive` (the gate), `goal`, `swarmOnStall` (the hold, both players), the HiveMap and Inspector, and `runPace` with the registry.
+
+### Review fixes on the Citrinitas branch
+
+**Built**: the integration review's fixes. One behaviour change, the rest refactors with behaviour kept.
+- **Spirit waits for ♄** (spec 07: nothing of Citrinitas is shown before ♄ is unsealed). `ArcRules.spirit`, true only in Citrinitas: before it, `hiveRates` finds no meeting and Shemesh's walks arrive as walked, so no Spirit, no `spirit` disclosure, no Grimoire entry and no First Spirit. `hiveRates` now needs `swarms` and `unsealed` to read the arc; `nextAutoTarget` and `divertedInto` carry them, so the Supernals stay targetable. Tests: `spirit-gate.test.ts`; the Spirit fixtures (`laid`) now default to `afterSaturn()`, the opening hive with ♄ unsealed.
+- **Arc rules** (ADR 0006): `ArcRules` gains `revealsDecans` and `varieties` (1, 2, 3 by arc); goal.ts reads Citrinitas's radius from it. The decan reveal level is `TUNING.decanRevealLevel` (10).
+- **Names**: `quickens` → `sendsSpirit`, `reflects` → `meetsAcross`, `bridges` → `stepsBetween` (GLOSSARY _Avoid_ words); no Abyss "wall" in comments. The Grimoire's Kronos entry loses "Saturn is the planet of limits and of what lasts."
+- **One Abyss test**: `abyssDrawn(hive)` now gives the disclosure and the Grimoire concept as well as the map; `inTheAbyss(hive, cell)` is the map's and the Inspector's query. Every hive generated with ♄ unsealed lays ♄'s cell, so this matches "♄ unsealed" (checked over seeds and swarm counts).
+- **Refactors**: `along(c, d, times)` in hive.ts for every hand-rolled offset; `buyCheapestWhileAffordable` shared by the zodiac auto-buy and the pace players' decans; `flowAlong` takes a `WalkContext`; pace code imports `spiritForms` through `engine`; `percent()` for the new percentage lines.
+- **Spirit's hue** is now `#bee9f4`, a pale ice blue. The improvised `#b48be8` violet failed the colour-vision check DESIGN.md asks for: ΔE00 3.5 from Water under protanopia, 7.9 under deuteranopia. The new hue's nearest pair under any simulated deficiency is ΔE00 23.1. DESIGN.md records the hue, the check, and why the Supernals' Spirit lock draws no symbol.
+
+**Pace**: the plain player's 150h pins all hold (no meeting formed in Albedo). The searching player's runs, 150h, changed only at First Spirit, which now never comes before ♄ unsealed: seed 1 43.3h (hive 7) → 58.3h (hive 9, the tending ♄ is unsealed); seed 7 54.2h (15) → 134.2h (23); seed 42 43.3h (7) → 108.3h (12). Every other milestone on those seeds, the crossing included, is unchanged. Seeds 4 and 5 made no Spirit before ♄ and weren't rerun.
+
+## 07 amended: Citrinitas milestones (#33)
+
+### #35 Averse shells on ring 4
+
+**Built**: the six averse shells (Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃) on ring 4's six corners of every hive founded in Citrinitas, planet to corner a seeded shuffle drawn last of all (after the Supernals), so no earlier draw moves; `hive.shells`; resistance ring 4 × `TUNING.resistance.Citrinitas.shells` × swarmFactor per swarm; the queries `fallenShells`, `nextShell`, `shellAt`, `SHELLS`, `SATURN_AVERSE` (`src/engine/shells.ts`); six Goals `Conquer <name>` after `Swarm`; the map's inverted dim glyph (`.averse`); the Inspector's `Thagirion · averse of ☉` and `♄ Sanctum · Saturn · Satariel`; Grimoire *Averse shells* when the first falls; save v17 (`shells: {}` for older hives, which keep their layout until their next swarm); DESIGN.md's averse glyph and its legibility check. Tests: `src/engine/shells.test.ts` (with a digest pinning every earlier draw over 40 seeds per arc), `src/engine/goal.citrinitas.test.ts`, `src/ui/shells.test.tsx`, `src/save/migrations.shells.test.ts`.
+
+**Improvised** (provisional; #37 derives them):
+- The multiples: ☽ ×1.5, ☿ ×2, ♀ ×2.5, ☉ ×3, ♂ ×4, ♃ ×5 of ring 4.
+- Shell Goals sit after `Swarm` and before `Swarm until 1300 royal jelly…`, so every Citrinitas hive names them, and count done once the Abyss is crossed.
+- On a locked shell the glyph shrinks to 5 units and rises so the lock symbol keeps the centre.
+- The save version rises to 17 rather than adding to `MIGRATIONS[15]`, since a v16 save from the integration branch would otherwise fail the shape check.
+
+**Not met as written**: "never beside a sanctum". With all six corners taken and no earlier draw moved, ♃'s site always borders a corner, ♄'s in 64% of hives and the Supernals' in 51% (1 000 seeds). No corner is on or beside an opening cell or on a sanctum's cell. In Citrinitas only the Supernals cell is a sealed sanctum.
+
+**Pace** (plain, 150h): Abyss crossed 145.0h on seed 1 (was 134.2h), 138.3 on 4, 128.3 on 5, 133.3 on 7, 130.8 on 42; pins re-recorded; seed 1 (late) and seed 5 (128.3h, early; it was already 129.2h, the edge) are outside 130–140h, owed to #37. ×1.1–1.6 gave the same hours as ×1.5–5.
+
+**Notes for the next ticket**
+- #34: the recurring milestone reads `fallenShells(state.hive)` (planets, in sphere order); it is empty in hives with no shells.
+- #37: the multiples are `TUNING.resistance.Citrinitas.shells`; automated targeting takes the least resistance, so the shells fall after the ordinary ring-4 cells beside them.
+
+### #36 The Supernals' points light in turn
+
+**Built** (spec 07, The Abyss; #33's grilling): the Supernals' three points light one by one as the sanctum absorbs Spirit. Binah at `TUNING.supernalPoints.Binah` of its resistance, Chokmah at `TUNING.supernalPoints.Chokmah`, Kether with the crossing alone. The rule is `supernals.ts` (`pointLit`, `pointsLit`, `nextPoint`, `supernalThreshold`), derived from `absorbed` and `abyssCrossed`, so the save is unchanged. Nothing is granted before the crossing (ADR 0002).
+- **Goal**: `Reach the Abyss` → `Light Binah` → `Light Chokmah` → `Cross the Abyss`.
+- **Map**: the three points stand as on the Tree (Kether above, Chokmah right, Binah left); a lit point is drawn `.supernal.lit`, gold at full opacity.
+- **Inspector**: `Absorbed 40% · Binah lit · Chokmah lights at 67%`. Thresholds read rounded up, so ⅓ shows as 34%: once the floored share absorbed reaches the figure shown, the point is lit.
+- **Pace**: `binah-lit` and `chokmah-lit`, once per run, recorded with their hive, between `abyss-reached` and `abyss-crossed`.
+
+**Pace** (plain, 150h, provisional ⅓ and ⅔): every crossing pin holds, since the points grant nothing. Binah and Chokmah light in the crossing hive on every seed (credited hours, reached → Binah → Chokmah → crossed): seed 1 130.8 → 132.5 → 133.3 → 134.2; seed 4 124.2 → 130.8 → 134.2 → 135.8; seed 5 117.5 → 123.3 → 125.8 → 129.2; seed 7 125.0 → 130.0 → 132.5 → 138.3; seed 42 125.0 → 128.3 → 129.2 → 130.0. Seed 7's 13.3h hold is now three stretches, 5.0h, 2.5h and 5.8h (First Spirit falls with Abyss reached there), and seed 4's First Spirit → Binah is 6.7h: even thresholds put most of the hold before Binah and after Chokmah. That is #37's to derive.
+
+**Improvised**
+- `TUNING.supernalPoints` holds Binah and Chokmah only: Kether's share is the whole resistance, the crossing, so a number for it could only disagree.
+- A player who swarms while holding absorbed Spirit loses the hive's points with it (points are per hive, as the absorbed qi is). The pace players never do (`holdsTheAbyss`).
+- Seams tested: `goal` (`goal.citrinitas.test.ts`), the HiveMap and Inspector (`abyss.test.tsx`), the stylesheet guard, and `runPace` with the registry (`registry.citrinitas.test.ts`).
+
+### #34 Pace runner judges recurring milestones at 3h
+
+**Built**: milestones that recur in every hive, and Citrinitas judged at the pacing law's 3h.
+- **Recurring milestones** (`Milestone.recurs`, `run.ts`): recorded once in each hive they are reached in, with the hive and `recurs: true`. One-time milestones keep one record per run, and every existing pin holds (the 150h Citrinitas minutes are unchanged). A recurring milestone that never falls in any hive is listed as not reached.
+- **Registered** (`registry.ts`), in the order the Goal line names them: `Ring 1 falls` to `Ring 3 falls`, the six averse shells falling in the order of the spheres (Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃), then `Ring 4 falls`.
+- **Averse shells** (wired once #35 merged): `shellFallMovedGoal(state, planet)` in `goal.ts`. A shell counts once it is conquered and the Goal line is past it.
+- **`CITRINITAS_GAP_HOURS` is 3**, `MAX_GAP_HOURS` itself (spec 07, Pace targets). `citrinitasGap` still judges each hive from ♄ unsealed to the Abyss crossed, and counts recurring milestones in the hive they were recorded in.
+- **Report**: the one-time milestones come first as before, then `Recurring milestones, per hive`, one line per hive.
+
+**A ring falling moves the Goal line on** (engine, `goal.ts`). Before this, a Citrinitas hive's Goal line stayed on `Swarm until 1300 royal jelly has been paid in all` for the whole hive, so a ring falling was not a moment the player saw. Citrinitas's list now names, after `Swarm`, `Conquer ring 1` to `Conquer ring 3`, then #35's six shells, then `Conquer ring 4` (the shells sit on ring 4):
+- **Ring 4** is named only in a hive that does not map the Supernals. In the hive that does, the Abyss stands in its place: `Make Spirit`, `Reach the Abyss`, then #36's points and `Cross the Abyss`. Otherwise `Reach the Abyss` would never show, since ring 4 falling reaches it.
+- **Once the Abyss is reached**, no ring is named: the Goal line names the Abyss. #35's shells stay named.
+- **The milestone** is `ringFallMovedGoal(state, n)` (and `shellFallMovedGoal` for the shells, sharing `goalPast`). It holds when all of these are true:
+  - the hive was founded in Citrinitas (the hive ♄ fell in asks to `Swarm`);
+  - the Abyss isn't crossed;
+  - the ring is named in this hive and has fallen;
+  - the Goal line is past it. A ring that falls while an earlier one stands counts once the earlier one falls.
+- **Where the Goal line doesn't move**, the fall is not counted: a ring that falls in the crossing hive after the Abyss is reached.
+- **Tests**:
+  - `goal.citrinitas.test.ts`: the list and `ringFallMovedGoal`.
+  - `run.test.ts`: recording per hive.
+  - `citrinitas-checks.test.ts`: 3h, and recurring milestones per hive.
+  - `registry.citrinitas.test.ts` and `format.test.ts`.
+
+**150h plain reports** (`npm run pace -- --seed N`), on the integration branch with #35's averse shells and #36's points merged. Every one-time milestone, and every flag outside Citrinitas, is #35's: seed 1 crosses at 145.0h and seed 5 at 128.3h, owed to #37.
+
+| Seed | Citrinitas flat stretches over 3h | Longest | Ring 2 → Ring 3 | Ring 3 → Gamaliel | Crossing hive |
+|---|---|---|---|---|---|
+| 1 | 13 | 5.8h (Ring 3 97.5h → Gamaliel 103.3h; Gamaliel → Samael 81.7h → 87.5h) | 3.3–5.0h (×4) | 3.3–5.8h (×3) | Gamaliel → Abyss reached 3.3h; Binah → Chokmah 5.0h; Chokmah → crossed 5.0h |
+| 4 | 10 | 7.5h (Ring 3 → Gamaliel; First Spirit → Binah) | 3.3–5.0h (×2) | 6.7–7.5h (×3) | First Spirit → Binah 7.5h |
+| 5 | 9 | 8.3h (Ring 3 79.2h → Gamaliel 87.5h) | 3.3–4.2h (×4) | 6.7–8.3h (×3) | First Spirit → Binah 5.0h |
+| 7 | 11 | 6.7h (♄ unsealed 57.5h → swarm 8 64.2h, the ♄ hive) | 3.3–4.2h (×4) | 3.3–5.8h (×2) | last shell → Binah 4.2h |
+| 42 | 12 | 6.7h (Ring 3 115.0h → Gamaliel 121.7h) | 4.2h (×4) | 4.2–6.7h (×2) | none over 3h |
+
+The other flags: swarm → Ring 2 at 3.3–4.2h (Ring 1 falls at the hive's first tending), and between shells at 3.3–5.8h. Before the shells and points merged, the counts were 11, 11, 9, 12 and 12, longest 9.2–13.3h. Most of that was Ring 3 → Ring 4 (5.8–10.8h) and the hold to the crossing (5.0–13.3h).
+
+- **Still failing, as expected until #37.** Each hive founded in Citrinitas now has ten recurring milestones: rings 1–3, six shells, then ring 4 at the swarm. What is left over 3h:
+  - **Ring 3 → Gamaliel**: up to 8.3h. The first shell's resistance sits well above ring 3's.
+  - **Ring 2 → Ring 3**: 3.3–5.0h on every seed.
+  - **The crossing hive's holds**: 3.3–7.5h.
+  - **The ♄ hive** has none of the recurring milestones, since its Goal line asks to `Swarm` (seed 7: 6.7h; seed 42: 3.3h).
+- **Shells taken out of order** count when the Goal line reaches them, so several often fall at the same tending (seed 1 hive 9: Samael, A'arab Zaraq and Thagirion at 74.2h).
+- **Ring 4 falls at the swarm**: the stall rule swarms once nothing is left to target, so ring 4's milestone comes at the hive's last tending.
+
+### #37 Re-derive the tables with shells and points
+
+**Built**: Citrinitas's table re-derived against the plain player (ADR 0005) with #35's averse shells and #36's points in, the pins re-recorded, and the docs. No engine or player rule changed: only `TUNING` and the tests that read its numbers.
+
+**Final numbers** (`TUNING`):
+
+| What | Value | Was | How |
+|---|---|---|---|
+| Averse shells (× ring 4) | ☽ 1, ☿ 1.02, ♀ 1.05, ☉ 1.1, ♂ 1.3, ♃ 1.6 | 1.5, 2, 2.5, 3, 4, 5 (#35, provisional) | derived |
+| Supernals sanctum | **×60 000** of ring 4 | ×45 000 | derived |
+| `supernalPoints` | Binah **0.1**, Chokmah **0.3** | ⅓, ⅔ (#36, provisional) | derived |
+| `abyssJelly` | 1 300 | same | confirmed: 1 250 and 1 350 give the same hours |
+| Rings 1–4, ♄ ×80, the rest | as #31 | same | kept: no scan showed they must move (below) |
+
+**What was decided, and why**
+- **The shells barely act through their resistance.** By ring 4 a hive's qi is far above 100 000 a cell (seed 4's hive 10 makes 1e7–1e8 honey/s). A hive conquers two or three cells a tending, as fast as the player's glyphs reach them. So the multiples set the *order* the cells fall in, not how long they take. ♃ at ×5 or ×48 gave the same runs; only Gamaliel's multiple, and whether the others sit near ring 4's, moved anything.
+- **Near ring 4's own, they fall among the ordinary cells.** Automated targeting takes the least resistance *left*, which counts the share each conquest beside a cell absorbs (Mem). A shell well above ring 4 waits until every ordinary ring-4 cell is down. Then the six fall within a tending or two, and ring 3 → Gamaliel is the hive's longest stretch (up to 8.3h). With Gamaliel at ×1 and the rest a little above, the shells come during ring 4.
+- **Never below ×1.** Gamaliel at ×0.5–×0.6, below ring 4's ordinary cells, spread the shells furthest. With ☽ ×0.6 … ♃ ×2 and the Supernals at ×75 000, every crossing fell in 130–140h (135.0, 138.3, 130.8, 139.2, 130.0h). But a corner below ×1 is easier than it was before the shells. That lowers resistance to meet a target, which #33 rules out. So the multiples rise from ring 4's own, and the #35 test now reads "from ring 4's ordinary qliphah" (≥, where it said above).
+- **Of the profiles from ×1, ☽ 1 … ♃ 1.6 has the most crossings in range.** It does not have the fewest flat hours: ☽ 1, ☿ 1.1 … ♃ 3 had fewer, but put seed 1's crossing at 144–148h for every multiple from ×35 000 to ×55 000.
+- **The Supernals multiple trades seed 5 against seed 7, as in #31.** Seed 5's gated hive is founded at 112.5h and seed 7's at 125.8h, and the multiple lengthens both holds at much the same rate.
+  - ×55 000–×60 000 keeps seed 7 at 140.0h, with seed 5 at 128.3–129.2h.
+  - ×62 500 moves seed 7 to 140.8h. Seed 5 first reaches 130.0h at ×63 500, with seed 7 still at 140.8h.
+  - ×60 000 is the largest that keeps four seeds in range and seed 5 within one cycle.
+- **The points split the hold most evenly when they light early.** A meeting's Spirit into the sanctum grows through the hold (auto-buy, decans, crystals). So at ⅓ and ⅔ most of the hold falls before Binah: seed 4 goes 9.1h from First Spirit to Binah. With Binah at a tenth and Chokmah at three tenths, the hold's hours over 3h, summed over the five seeds, fall from 10.8h to 2.7h. Uneven thresholds are what the ticket allowed for.
+- **The jelly gate stays.** 1 250–1 350 give the same hours. 1 200 moves seeds 4 and 42 a hive earlier. From 1 400, seeds 1, 5 and 7 move to the next hive, founded at 127.5–134.2h, which crosses at 143.3–150h. At 1 450–1 550, seed 4 (and seed 1, at 1 550) doesn't cross by 150h.
+- **Seed 7's 13.3h hold, the ticket's risk.** With the table it is 11.7h (128.3 → 140.0h). The two points and the shells falling in the crossing hive split it into four steps: Binah 3.4h in, Chokmah 2.5h later, then 3.3h to Samael falling and 2.5h to the crossing. Two of them are over 3h.
+  - Seed 5's hold is the longest, 14.2h (115.0 → 129.2h), with two steps of 3.3h.
+  - Seed 4's 10.8h has three steps of 3.3–4.2h.
+  - No Goal line was added between the points: nothing else in the hold makes anything new reachable.
+
+**The scan** (plain player, seeds 1, 4, 5, 7 and 42, 150h). A script outside the repo set `TUNING` and ran `runPace` with the registry's milestones and a probe for each 1% of the Supernals absorbed. The points grant nothing, so any pair of thresholds could be judged after a run.
+- "Excess" is the hours over 3h of Citrinitas's flat stretches, summed over the seeds.
+- "Before the gate" counts the stretches that end before the hive that may cross is founded, which the Supernals and the points can't move.
+- Crossings are listed for seeds 1, 4, 5, 7 and 42.
+
+**Shell profiles**, with the Supernals at ×45 000:
+  - ×1.5 … ×5 (#35): before the gate 71.7h, crossings 145.0, 138.3, 128.3, 133.3, 130.8h.
+  - ×1.5, 3, 6, 12, 24, 48: the same runs to the minute.
+  - ×1.2 … ×10: 69.3h, crossings 145.0, 138.3, 129.2, 133.3, 130.8h.
+  - ×1.02, 1.05, 1.1, 1.15, 1.2, 1.3: 72.9h, crossings 135.8, 138.3, 128.3, 140.0, 131.7h.
+  - ×1.01, 1.1, 1.3, 1.6, 2, 2.5: 59.7h, crossings 146.7, 138.3, 128.3, 134.2, 131.7h.
+  - ×1, 1.1, 1.25, 1.5, 2, 3: 50.0h, crossings 145.8, 137.5, 127.5, 135.0, 130.8h. Five other profiles from ×1 that rise to ×1.5–×5 gave the same, or within one tending.
+  - ×1, 1.02, 1.05, 1.1, 1.2, 1.3: 59.5h, crossings 137.5, 135.0, 126.7, 138.3, 130.8h.
+  - ×1, 1.02, 1.05, 1.1, 1.3, 1.6 (the table) and four neighbours from ☽ ×1 (♃ ×1.2–×1.5), at ×60 000: 57.5–62.4h. Seeds 4, 5, 7 and 42 cross at the same hours on all five, seed 1 at 137.5–139.2h. The table has the least.
+  - Below ×1, ruled out (above): ×0.6, 0.8, 1, 1.25, 1.5, 2 gave 40.2h, crossings 134.2, 135.0, 125.8, 135.8, 129.2h. ×0.45 … ×1.2 and ×0.5, 1, 2, 4, 8, 16 gave more flat stretches.
+
+**Supernals multiple**, with the table's shells (or ×1, 1.02 … ×1.3, the same to the cycle):
+
+| Multiple | Crossings (seeds 1, 4, 5, 7, 42) |
+|---|---|
+| ×45 000 | 137.5, 135.0, 126.7, 138.3, 130.8h |
+| ×50 000 | 137.5, 135.0, 127.5, 139.2, 130.8h |
+| ×55 000 | 138.3, 135.0, 128.3, 140.0, 130.8h |
+| **×60 000** | **138.3, 135.0, 129.2, 140.0, 131.7h** |
+| ×62 500 | seed 5 129.2h, seed 7 140.8h |
+| ×63 500, ×65 000 | seed 5 130.0h, seed 7 140.8h |
+| ×70 000 | seed 5 130.8h, seed 7 141.7h |
+| ×80 000 | seed 5 132.5h, seed 7 143.3h |
+
+With ☽ ×1, ☿ ×1.1 … ♃ ×3, ×35 000 puts seed 1 at 144.2h and seed 5 at 125.0h; ×55 000 puts them at 148.3h and 129.2h.
+
+**`abyssJelly`**, with the provisional shells:
+  - 1 250 and 1 350: the same as 1 300.
+  - 1 200: seed 4 crosses at 135.0h (hive 12) and seed 42 at 132.5h (hive 13); the rest unchanged.
+  - 1 400, at ×20 000: 143.3, 135.0, 146.7, 144.2, 129.2h.
+  - 1 450, at ×10 000–×30 000: seed 4 never crosses, and seed 42 crosses at 149.2h or never.
+  - 1 550: seeds 1 and 4 never cross.
+
+**Points**: every pair on a 1% grid, with the table's shells and ×60 000. Each cell gives the hold's excess, summed over the seeds, then the longest stretch from Abyss reached:
+
+| Binah, Chokmah | ⅓, ⅔ | 0.25, 0.5 | 0.2, 0.4 | 0.15, 0.35 | 0.1, 0.25 | **0.1, 0.3** | 0.05, 0.3 |
+|---|---|---|---|---|---|---|---|
+| Excess, longest | 10.8h, 9.2h | 8.0h, 7.5h | 4.9h, 5.8h | 4.4h, 5.0h | 3.6h, 4.2h | **2.7h, 4.2h** | 3.3h, 4.2h |
+
+**Kept without a scan of their own**: rings 1–4 and ♄'s multiple. The stretches left run from ring 1 through rings 2 and 3 to the first shell, set by how many cells a tending conquers. Raising ring 1 or 2 would shift a fall, not split a stretch, and lowering ring 3 is flattening. ♄ unsealed is unchanged (no Albedo number moved).
+
+**150h reports** (`npm run pace -- --seed N --player P`; credited hours, hive in brackets). Flat stretches are Citrinitas's, over 3h (`CHECKS.citrinitasGap`); "excess" is their hours over 3h.
+
+| Player | Seed | ♄ unsealed (~60h) | First Spirit | Abyss reached | Binah | Chokmah | Abyss crossed (130–140h) | Flat stretches (longest; excess) |
+|---|---|---|---|---|---|---|---|---|
+| plain | 1 | 62.5 (8) | 135.8 (13) | 132.5 | 136.7 | 136.7 | 138.3 (13) | 11 (5.0h; 9.4h) |
+| plain | 4 | 60.0 (8) | 124.2 (13) | 124.2 | 128.3 | 131.7 | 135.0 (13) | 13 (5.8h; 15.0h) |
+| plain | 5 | 57.5 (8) | 115.8 (13) | 115.0 | 118.3 | 120.8 | 129.2 (13) | 10 (8.3h; 12.4h) |
+| plain | 7 | 57.5 (8) | 128.3 (13) | 128.3 | 131.7 | 134.2 | 140.0 (13) | 12 (6.7h; 13.0h) |
+| plain | 42 | 57.5 (9) | 125.8 (14) | 125.8 | 128.3 | 129.2 | 131.7 (14) | 13 (5.0h; 11.0h) |
+| searching | 1 | 58.3 (9) | 58.3 (9) | 125.0 | 131.7 | 135.8 | 148.3 (14) | 16 (12.5h; 28.6h) |
+| searching | 4 | 62.5 (7) | 137.5 (12) | 129.2 | 139.2 | 141.7 | 150.0 (12) | 14 (8.3h; 22.8h) |
+| searching | 5 | 64.2 (9) | 130.8 (14) | 136.7 | 137.5 | 137.5 | 138.3 (14) | 13 (5.8h; 16.8h) |
+| searching | 7 | 69.2 (18) | 134.2 (23) | 134.2 | 135.0 | 135.0 | 135.8 (23) | 8 (9.2h; 13.5h) |
+| searching | 42 | 60.0 (9) | 112.5 (13) | 125.8 | 130.0 | 130.0 | 130.8 (14) | 12 (6.7h; 18.2h) |
+
+With #35's provisional multiples and #36's thirds, the plain player had 55 flat stretches (13, 10, 9, 11 and 12; longest 5.8–8.3h; 84.0h excess). With the table it has 59 (longest 5.0–8.3h; 60.8h excess). The count rose, since a shell now falls in the middle of what was one long stretch and can leave two just over 3h. The excess fell by more than a quarter. What is left, per hive:
+- **Ring 2 → ring 3**: 3.3–5.0h on every seed: 18 cells, conquered two or three a tending.
+- **Ring 3 → Gamaliel, and between the first shells**: 3.3–8.3h. The longest stretch of each seed is here (seed 5's hive 10: ring 3 at 78.3h, Gamaliel at 86.7h).
+- **Swarm → ring 2**: 3.3h. Ring 1 falls at the hive's first tending.
+- **The crossing hive's hold**: up to three steps of 3.3–4.2h (seed 4); none on seeds 1 and 42.
+- **The ♄ hive**: 6.7h on seed 7 and 3.3h on seed 42, from ♄ unsealed to the swarm. It is an Albedo hive, whose Goal line asks to `Swarm`.
+
+**Acceptance**
+- **Met, plain, all five seeds: ♄ unsealed at 57.5–62.5h.**
+- **Abyss crossed in 130–140h: met on seeds 1, 4, 7 and 42 (131.7–140.0h). Not met on seed 5, at 129.2h**, one 50-minute cycle early, as with #31's table (128.3h with the provisional shells). Every multiple that brings seed 5 to 130h puts seed 7 at 140.8h or later. The pin test holds every seed to 129–140h and says why.
+- **Not met: no flat stretch over 3h in Citrinitas hives** (10–13 per seed). The shells and points can only move what happens on ring 4 and at the Abyss. The rest is ring 1 to the first shell, set by how many cells a ring holds and how many a tending conquers. Splitting those stretches needs a milestone inside rings 2 and 3, which is content, not a table. Lowering ring 3, or the shells below ring 4, would flatten resistance (#33).
+- **Met: the searching player never crosses more than one hive before the plain player.** It crosses in the same hive on seed 42 (14), later on seeds 1 and 5 (14 against 13) and on seed 7 (23 against 13), and one hive earlier on seed 4 (12 against 13; 15.0h later in hours, since its hives are fewer and longer), as with #31's table. Each searching run took 34–65 minutes, five at once, with an 8 GB Node heap.
+- **Met**: `TUNING` holds the derived values. `registry.citrinitas.test.ts` pins them, and each seed's four Citrinitas minutes and crossing hive.
+
+**Improvised**
+- **The shells' resistance test** (`shells.test.ts`) now reads Gamaliel ≥ ring 4's ordinary qliphah, where #35 had it strictly above. The rules kept are #35's acceptance (rising in the order of the spheres) and #33's (no resistance lowered).
+- **The generator digest** (`shells.test.ts`) now leaves out the Supernals cell's resistance, as it does a corner's, since the multiple sets it. `citrinitasAbyss` is re-pinned once, and gives the same digest at ×45 000 and ×60 000. Every other arc's digest is unchanged.
+- **Inspector**: `Binah lights at 10%` and `Chokmah lights at 30%`, read from `TUNING`.
+
+### Review fixes on the Citrinitas milestones branch (#33)
+
+**Built**: the integration review's fixes. One behaviour change, the rest refactors with behaviour kept.
+- **The Supernals' points show on the Goal line** (spec 07: each point has its own Goal line; #33: a milestone counts only when the game marks it). `Conquer <shell>` stood before `Reach the Abyss`, so in the crossing hive the Goal named a shell still standing while Binah and Chokmah lit unseen (seed 7). Now, once the Abyss is reached, every shell counts done for the Goal line (`shellNamed`), so it names the next point. A shell that falls after that is no milestone (`shellFallMovedGoal`), as no ring is. `binah-lit` and `chokmah-lit` count only once the Goal line is past `Light Binah` / `Light Chokmah` (`pointLitMovedGoal`, like `ringFallMovedGoal`). Tests: `goal.citrinitas.test.ts`, `registry.citrinitas.test.ts`.
+- **Goal ids**: every `GoalItem` has a stable `id`; `goalPast` matches on it, not the display text.
+- **ADR 0006**: `averseShells` takes ring 4 from the arc table it is given (`table.rings[3]`), not `TUNING.resistance.Citrinitas`. Its comment now says what the code guarantees (no corner on or beside an opening cell, none on a sanctum's cell; a corner may border one), and `mechanics-citrinitas.md` gives the geometric reason.
+- **Refactors**: one `Judged` type (`state.ts`) for the Goal line and the points; `shellName` and `standing` (shells.ts) replace goal.ts's copies; `PLANET_SYMBOL` replaces the registry's own symbols; `ShellPlanet` in catalogue.ts and hive.ts, and the save shape reads `SHELLS`. Inspector: each doc comment back on its function, `sanctum` → `dimName`, the `1e-9` is `FLOAT_SLACK` (format.ts).
+- **DESIGN.md**: the Supernal points' lit state is opacity (0.45 → 1), never hue.
+
+**Pace** (150h, seeds 1, 4, 5, 7, 42, both players): no player rule changed, so every milestone hour, the crossings and every pin are unchanged, and the searching player's reports are #37's to the line. Only the plain player's Citrinitas flat stretches moved, where shells that fell after the Abyss was reached no longer count:
+
+| Seed | Abyss crossed | Flat stretches over 3h (longest; excess) | Was (#37) |
+|---|---|---|---|
+| 1 | 138.3 (13) | 12 (5.0h; 9.7h) | 11 (5.0h; 9.4h) |
+| 4 | 135.0 (13) | 13 (5.8h; 15.0h) | same |
+| 5 | 129.2 (13) | 9 (8.3h; 17.1h): Chokmah 120.8h → crossed 129.2h is now one stretch | 10 (8.3h; 12.4h) |
+| 7 | 140.0 (13) | 13 (6.7h; 15.8h): Chokmah 134.2h → crossed 140.0h, 5.8h | 12 (6.7h; 13.0h) |
+| 42 | 131.7 (14) | 13 (5.0h; 11.0h) | same |
+
+### #33 re-opened: what no milestone inside the rings can reach
+
+**Not built.** #34–#37 are all on the branch and nothing of theirs is owed. This is a probe of what would still be flat if more milestones were added, for the next grilling round. No code changed.
+
+**The probe** (plain player, seeds 1, 4, 5, 7 and 42, 150h; a script outside the repo). It ran `runPace` with the registry's milestones and one recurring probe for every cell conquered in a Citrinitas hive, by ring and in all, and for each shell at the tending it actually fell. A milestone that grants nothing does not change the run, so any set could be judged afterwards with `citrinitasGap`'s rule. Probes between Abyss reached and the crossing are left out, as the Goal line names the points there.
+
+| Milestones counted | Flat stretches over 3h (seeds 1, 4, 5, 7, 42) | Longest |
+|---|---|---|
+| Today's (rings, shells in the order of the spheres, points) | 12, 13, 9, 13, 13 | 5.0–8.3h |
+| Each shell when it falls, in any order | 8, 8, 5, 10, 9 | 4.2–8.3h |
+| The same, with each ring's halfway mark | 6, 5, 4, 8, 7 | 4.2–8.3h |
+| The same, with ring 3 in thirds and ring 4 in quarters | 3, 4, 3, 5, 4 | 3.3–8.3h |
+| Every sixth conquest, then every third after the 36th | 1, 3, 1, 3, 1 | 3.3–8.3h |
+| **Every single conquest** | **1, 3, 1, 3, 1** | 3.3–8.3h |
+
+**What it shows**
+- **A hive is fast, then slow.** It conquers about 35 of its 60 cells in its first 2.5h and the other 25 at one to three a tending, over 10–15h. Ring 4's cells fall while ring 3 still stands, so `Conquer ring 3` and the shells' Goal lines wait on a few last cells.
+- **The shells do not fall in the order of the spheres.** They fall as the hive reaches their corners (seed 1's hive 9: ☉, ♀, ☽, ☿, ♂, ♃). The Goal line names them in order, so a shell that fell early is counted late, several at one tending. Counting each as it falls removes about a third of the flat stretches.
+- **Nine flat stretches are left even when every conquest counts**, so no milestone inside the rings can pass the check:
+  - **The hold**, seven of them. Two points split it into three steps, and it lasts 14.2h on seed 5, 11.7h on seed 7 and 10.8h on seed 4: at least one step is over 3h whatever the thresholds. Steps of three cycles (2.5h) need a hold of 7.5h or less, or more steps. (Seed 1: Abyss reached → First Spirit, 3.3h. Seed 4: three steps of 3.3–4.2h. Seed 5: Chokmah → crossed, 8.3h. Seed 7: 3.3h and 5.8h.)
+  - **The ♄ hive**, two: 6.7h on seed 7 and 3.3h on seed 42, from ♄ unsealed to its swarm. It is an Albedo hive with no recurring milestone, and its Goal line asks to `Swarm`.
+
+**Owed to the maintainer** (#33 says the shape of new content is theirs):
+- Something to reach inside rings 3 and 4, about every third conquest once the hive slows.
+- Whether the shells count as they fall, or the Goal line keeps the order of the spheres.
+- The hold: a shorter one, or more steps than three points.
+- The ♄ hive: whether its hours after ♄ is unsealed are judged at all.
+
+### #44 Shells count as they fall, and the check starts at the first Citrinitas hive
+
+**Built** (#33's second grilling, 1, 2 and 6):
+- **A shell's fall is a milestone when it falls.** The registry's six `averse-…-falls` read `fallenShells(hive)`, in any order. `shellFallMovedGoal` is gone: it waited for the Goal line to reach each shell in the order of the spheres, so shells that fell early were credited late, several at one tending.
+- **The Goal line names rings only**: `Conquer ring 1` … `Conquer ring 4`. The six `Conquer <shell>` items are removed. In the hive that maps the Supernals, `Make Spirit` follows ring 3 until #47 adds its count-down line.
+- **`citrinitasGap` starts at the first swarm once ♄ is unsealed**, the founding of the first hive founded in Citrinitas. The hive ♄ fell in was founded in Albedo, so `swarmInterval` already judges it (`founded < citrinitas`); the two checks neither overlap nor leave a hive out. `findGaps` is unchanged, so the ♄ hive's hours after ♄ is unsealed are judged by the swarm interval alone.
+- Tests: `goal.citrinitas.test.ts`, `citrinitas-checks.test.ts`, `registry.citrinitas.test.ts`.
+
+**How the game marks a fall, for now**: the shell's inverted glyph leaves the map and its Inspector line goes with it. That is thin for a milestone (glossary). #46's rectified sign or planet is the mark that completes it.
+
+**Pace** (plain, 150h): no player or engine rule changed, so every milestone hour and pin holds. Citrinitas flat stretches over 3h:
+
+| Seed | Now (longest) | Was |
+|---|---|---|
+| 1 | 7 (4.2h) | 12 |
+| 4 | 6 (4.2h) | 13 |
+| 5 | 5 (4.2h) | 9 |
+| 7 | 7 (5.0h) | 13 |
+| 42 | 8 (4.2h) | 13 |
+
+What is left is ring 2 → ring 3 and around it (3.3–4.2h), a few stretches between shells, and the hold (seed 4: Chokmah → Gamaliel 3.3h; seed 5: Gamchicoth → crossed 3.3h). In the crossing hive a shell that falls during the hold now counts, which is why the hold shows fewer than the probe's seven; #47's gate ends that.
+
+### #45 Twelve zodiacal shells on rings 3 and 4
+
+**Built** (#33's second grilling, 4): twelve more averse shells in every hive founded in Citrinitas, the averse of the signs.
+- **Names** (`SIGN_SHELLS`, shells.ts), from the glossary: Ba'airiron ♈, Adimiron ♉, Tzalalimiron ♊, Shichiriron ♋, Shalehbiron ♌, Tzaphiriron ♍, A'abiriron ♎, Necheshthiron ♏, Nachashiron ♐, Dagdagiron ♑, Bahimiron ♒, Nashimiron ♓. The maintainer still checks the spellings.
+- **Generator** (`zodiacalShells`, generate.ts): ring 3's six corners and the middle cell of each ring-4 side (`zodiacalCells`), sign to cell a seeded shuffle drawn after the planetary shells, the last draw of all. A shell whose cell is a sanctum's site moves to the next cell around its ring that is sealed, no sanctum's, no planetary shell's and no other zodiacal shell's. ♃'s sanctum is always a ring-3 corner, so one shell moves in every hive; ♄'s is sometimes a ring-4 midpoint. They change no cell: each keeps its lock and its ring's ordinary resistance, with no multiple.
+- **`hive.signShells`**, sign to cell, kept after a fall (`fallenSignShells`, `signShellAt`). Save v18: older hives get `{}` and keep their layout until their next swarm.
+- **UI**: the map's inverted dim glyph (the same `.averse`), the Inspector's `Shalehbiron · averse of ♌`, and the Grimoire's *Averse shells* rewritten for all eighteen, disclosed when any shell first falls. DESIGN.md's averse glyph covers the signs.
+- **Pace**: twelve recurring milestones, `averse-<sign>-falls`, each recorded in the hive at the tending it falls.
+- Tests: `sign-shells.test.ts`, `shells.test.tsx`, `migrations.shells.test.ts`, `registry.citrinitas.test.ts`. The generator digest in `shells.test.ts` is unchanged: no earlier draw moved.
+
+**Pace** (plain, 150h): the shells change no cell and grant nothing yet, so every milestone hour and pin holds. Citrinitas flat stretches over 3h:
+
+| Seed | Now | #44 |
+|---|---|---|
+| 1 | 0 | 7 |
+| 4 | 0 | 6 |
+| 5 | 1: Gamchicoth 125.8h → Abyss crossed 129.2h, 3.3h | 5 |
+| 7 | 0 | 7 |
+| 42 | 0 | 8 |
+
+This is the probe's result, now from the runner. The hold shows only one because zodiacal shells that fall during it count; #47's gate and #46's boons both change the runs, and #48 re-derives.
+
+### #47 The six planetary shells gate the Abyss
+
+**Built** (#33's second grilling, 3 and 6): the Supernals sanctum accepts Spirit only once the hive's six planetary shells have fallen.
+- **Rule** (`abyssGated`, shells.ts; `isTargetable`, target.ts): while a planetary shell laid in this hive stands, the sealed Supernals sanctum cannot be targeted, by the player or by automated targeting. Qi is absorbed only by the target, so it absorbs nothing. A hive that laid no shells is never gated, and zodiacal shells do not gate.
+- **`abyssReached`** is now "the Supernals sanctum can be targeted": it borders the hive and the gate is open. So `Abyss reached` falls when the sixth shell does, if the hive already borders the sanctum.
+- **Goal line**: `Conquer the six planetary shells · n stand` after ring 3 in the hive that maps the Supernals (ring 4 is not named there), then `Make Spirit`, `Reach the Abyss`, `Light Binah`, `Light Chokmah`, `Cross the Abyss`. `GoalItem` gains `textFor`, a copy that reads the state; `text` stays the item's fixed name.
+- **Inspector**: the Supernals cell reads `Closed while n of the six planetary shells stand`. The Grimoire's *Abyss* entry says the shells must fall first.
+- **Pace players**: no rule changed. `holdsTheAbyss` and the first-targeting step both ask `canTarget`, so neither holds nor targets a gated sanctum, and both do once it opens. The meeting rule still builds its meeting as soon as the cells beside the sanctum are open, before the gate.
+- Tests: `abyss-gate.test.ts`, `goal.citrinitas.test.ts`, `shells.test.tsx`. The helper `besideSupernals` now fells the six shells, since every test that uses it wants a sanctum that can be targeted.
+
+**Improvised**
+- **`Make Spirit` comes after the shells line**, the question the ticket left open. The meeting stands on ring 4 beside the sanctum and the shells are ring 4's corners, so the hive is at the shells first; and a Goal that asked for Spirit while the Abyss is closed would ask for something that cannot yet be used.
+- **A save already holding the Abyss with shells standing** (a v17 hold) keeps its target: `isTargetable` is asked when a target is set, not while one is held. Its Goal line reads the shells line until they fall.
+
+**Pace** (plain, 150h; credited hours). No number changed, so the Supernals are still at ×60 000, derived for a hold that began when the hive first bordered the sanctum:
+
+| Seed | Abyss reached (was) | Binah | Chokmah | Abyss crossed (was) | Hold | Flat stretches over 3h |
+|---|---|---|---|---|---|---|
+| 1 | 136.7 (132.5) | 136.7 | 136.7 | 138.3 (138.3) | 1.7h | 0 |
+| 4 | 135.8 (124.2) | 135.8 | 135.8 | 137.5 (135.0) | 1.7h | 0 |
+| 5 | 125.8 (115.0) | 126.7 | 128.3 | 135.0 (129.2) | 9.2h | 1: Chokmah → crossed 6.7h |
+| 7 | 139.2 (128.3) | 140.0 | 140.8 | 146.7 (140.0) | 7.5h | 1: Chokmah → crossed 5.8h |
+| 42 | 133.3 (125.8) | 134.2 | 140.8 | not by 150h (131.7) | over 17h | 2: 6.7h to Chokmah, then to the end of the run |
+
+- **Everything before the gate passes on all five seeds**: no flat stretch inside the rings, in any hive.
+- **The hold is not yet a short last stretch on every seed.** Seeds 1 and 4 reach the Abyss with their meeting long built and cross in two cycles, with both points lighting at once. Seeds 5, 7 and 42 hold 7.5h to over 17h: a meeting's Spirit varies tenfold with the layout (#31), and the gate removed the early hours that used to hide it.
+- **Seed 42 does not cross within 150h**, and seed 7 crosses at 146.7h. The pins record these; the pin test's 130–140h bound is a `todo` until #48, which re-derives the Supernals multiple and the points for the gated hold.
+
+### #46 A fallen shell rectifies its sign or planet until the swarm
+
+**Built** (#33's second grilling, 5): every averse shell's fall leaves its sign or planet **rectified** in that hive.
+- **Rule** (`rectified.ts`): derived from the hive's fallen shells (`fallenSignShells`, `fallenShells`), so nothing is saved and the swarm's new hive clears it (ADR 0002).
+  - **A rectified sign**: `rectifiedLevels(hive, zodiac)` gives its levels × `TUNING.rectified.sign`, and `hiveRates` and the breather's Tide read those. So both of its effects grow: its ruler's multiplier and its element's honey bonus. `signCost`, the decans' reveal at level 10 and the save all read the level bought.
+  - **A rectified planet**: its multiplier on a route through its glyphs is × `TUNING.rectified.planet`, once per route, beside its signs' and decans' (ADR 0004).
+  - Both multiples are ×1.5, provisional, for #48.
+- **UI**: the zodiac row reads `♌ Leo · 3 ×1.5 · 879` with a solid gold underline (`.rectified`: the × says it, never the line alone); the sign's Inspector gains `Rectified until the swarm · its levels count ×1.5` and, for its ruler, `☉ rectified until the swarm · ×1.5`; the allowance readout reads `☉ Sol · 2 of 3 placed · rectified ×1.5`; a shell's Inspector line reads `Conquering it rectifies ♌ until the swarm`. These are the mark that makes each fall a moment the player sees (#44's note).
+- Tests: `rectified.test.ts`, `shells.test.tsx`.
+
+**Improvised**
+- **"A rectified planet's glyphs make a multiple of their qi"** is built as the planet's multiplier, once on each route through its glyphs. That is where every planet's factor already acts, and it reaches planets whose glyphs emit nothing (☽, ☿, ♀'s, ♃'s), which a multiple on emission would leave untouched.
+- **The memo in `rectifiedLevels`** returns the same object for the same hive and levels, since `hiveRates` caches by the levels' identity.
+
+**Pace** (plain, 150h, with #47's gate; credited hours):
+
+| Seed | Abyss reached | Abyss crossed (#47) | Hold | Flat stretches over 3h |
+|---|---|---|---|---|
+| 1 | 136.7 | 136.7 (138.3) | none | 0 |
+| 4 | 135.8 | 140.0 (137.5) | 4.2h | 1: Chokmah → crossed 3.3h |
+| 5 | 125.8 | 126.7 (135.0) | 0.8h | 0 |
+| 7 | 140.8 | 141.7 (146.7) | 0.8h | 0 |
+| 42 | 138.3 | 138.3 (not by 150h) | none | 0 |
+
+- **Rectification does not speed conquest.** In hives 9–13 every ring and shell falls at the same hour as without it (seed 5, to the tending). A hive conquers as fast as its glyphs reach cells, not as fast as it makes qi (#37). So Citrinitas hives keep their 12.5–17.5h, and rings 3 and 4 have nothing to take back.
+- **It shortens the hold**, since by the gate all six planets are rectified and the meeting's Spirit is several times stronger. At ×60 000 the hold is 0–5 cycles; seeds 1 and 42 cross at the tending the gate opens, lighting every point at once, so no point is recorded there.
+- The pins record these hours. The crossing's 130–140h bound stays a `todo` for #48.
+
+### #48 Re-derive the tables: stopped, the crossing window cannot be met with the gate
+
+**Not built.** The scan shows no table meets #33's acceptance, so by its rule the ticket stops here and nothing is relaxed. `TUNING` is as #46 left it (Supernals ×60 000, points 0.1 and 0.3, rectified ×1.5 and ×1.5), and the pin test's 130–140h bound is still a `todo`.
+
+**The scan** (plain player, seeds 1, 4, 5, 7 and 42, 150h; a script outside the repo that sets `TUNING` and runs `runPace` with the registry and a probe for each 5% of the Supernals absorbed). Credited hours; "gate" is `Abyss reached`, the sixth planetary shell falling.
+
+| Seed | Crossing hive founded | Gate opens | Crossed at ×60 000 | ×120 000 | ×250 000 | ×500 000 | ×60 000, no rectification |
+|---|---|---|---|---|---|---|---|
+| 1 | 119.2 | 136.7 | 136.7 | 136.7 | 137.5 | 138.3 | 138.3 |
+| 4 | 122.5 | 135.8 | 140.0 | 141.7 | 145.0 | 150.0 | 137.5 |
+| 5 | 112.5 | 125.8 | 126.7 | 128.3 | 131.7 | 137.5 | 135.0 |
+| 7 | 127.5 | 140.8 | 141.7 | 143.3 | 145.8 | 150.0 | 146.7 |
+| 42 | 123.3 | 138.3 | 138.3 | 138.3 | 138.3 | 138.3 | not by 150h |
+
+**Met**
+- ♄ unsealed at 57.5–62.5h on every seed.
+- No flat stretch over 3h inside the rings, on every seed, in every hive, at every multiple.
+- Citrinitas hives before the crossing hive run 12.5–16.7h, but seed 7's hive 12, which is 19.2h with rectification (16.7h without).
+
+**Not met: the Abyss crossed at 130–140h on all five seeds.** Three things stand in the way, and no number in the table moves any of them:
+- **The gate opens over a 15h spread, 125.8–140.8h, against a 10h window.** It opens when the crossing hive's last corner falls, 13–17h after that hive is founded, and the hive is founded at 112.5–127.5h: the jelly gate picks the hive, and hive lengths differ by seed (12.5–17.5h each, five hives on from ♄). Before the gate, a hold that began early in the hive hid this.
+- **Seed 7's gate opens at 140.8h**, so it is late before any hold. Seed 5's opens at 125.8h, so it needs a hold of 4.2h or more.
+- **The Supernals multiple moves every hold together, and the holds differ more than fiftyfold.** Seed 42 crosses at the tending the gate opens even at ×500 000; seed 4 takes 14.2h there. Seed 5 first reaches 130h at ×250 000, where seed 4 crosses at 145.0h and seed 7 at 145.8h. A meeting's Spirit depends on the layout (#31), and on which planets' glyphs it runs through once they are rectified.
+
+**The hold's steps** follow from the same spread. At ×60 000 two seeds have no hold at all and light no point; at ×500 000 three seeds have steps of 3.3–7.5h. No pair of thresholds was derived, since no multiple is kept.
+
+**What was ruled out**
+- **`abyssJelly`**: it moves whole hives, 12.5–17.5h at a time, and several seeds at once (#37: 1 200 moves seeds 4 and 42 a hive earlier, 1 400 moves seeds 1, 5 and 7 a hive later).
+- **A plain-player rule that heads for the shells the Goal names**: it would open the gate earlier on every seed, which does not narrow the spread. Seed 5 would then need the longest hold and seed 7 the shortest, while their Spirit differs by a fifth.
+- **Rings 3 and 4**: rectification does not speed conquest (#46), so there is nothing to take back, and raising them would lengthen every hive alike.
+
+**Owed to the maintainer**: the crossing hour now follows the crossing hive's end, and that hour is set by hive boundaries, not by a number. Either the window is restated (at ×60 000 the five cross at 126.7–141.7h, with holds of 0–4.2h), or the crossing is tied to something steadier than the hive the jelly gate picks, or the gate is given up for a hold that is exempt from the 3h rule.
+
+### #48 Re-derive the tables, with the window restated to 125–145h
+
+**The maintainer's ruling** on the stop above: restate the window. The gate stays, and spec 07's **Pace targets** now read "the Abyss is crossed at about 125–145h" (was 130–140h). With that, the derivation went on.
+
+**Derived** (plain player, seeds 1, 4, 5, 7 and 42, 150h, ADR 0005):
+
+| What | Was (#46) | Now |
+|---|---|---|
+| Rings 1–4, ♄ ×80, planetary shells ×1–×1.6 | | kept |
+| `abyssJelly` | 1 300 | **1 350** |
+| Zodiacal shells | ring's resistance | kept, no multiple |
+| Supernals multiple | ×60 000 | kept |
+| Supernals' points | 0.1, 0.3 | **0.3, 0.6** |
+| Rectified sign, planet | ×1.5, ×1.5 (provisional) | ×1.5, ×1.5 (derived) |
+
+**The scan**: six pairs of rectified multiples against three Supernals multiples (points at 0.1 and 0.3). Each cell is the Abyss crossed in credited hours on seeds 1 / 4 / 5 / 7 / 42, then the Citrinitas flat stretches over 3h summed over the five seeds. `–` is not crossed by 150h.
+
+| Rectified sign / planet | ×60 000 | ×90 000 | ×120 000 |
+|---|---|---|---|
+| ×1 / ×1 | 138.3 / 137.5 / 135.0 / 146.7 / – · 4 | 139.2 / 137.5 / 140.0 / 150.0 / – · 5 | 140.0 / 138.3 / 144.2 / – / – · 5 |
+| ×1.25 / ×1.25 | 136.7 / 135.8 / 129.2 / 143.3 / 142.5 · 1 | 137.5 / 135.8 / 130.8 / 145.0 / 149.2 · 3 | 137.5 / 136.7 / 132.5 / 145.8 / – · 4 |
+| ×1.25 / ×1.5 | 136.7 / 135.8 / 127.5 / 142.5 / 138.3 · 1 | 136.7 / 135.8 / 129.2 / 143.3 / 143.3 · 1 | 137.5 / 135.8 / 130.0 / 144.2 / 147.5 · 2 |
+| ×1.5 / ×1.25 | 136.7 / 141.7 / 127.5 / 142.5 / 138.3 · 2 | 136.7 / 142.5 / 129.2 / 143.3 / 142.5 · 2 | 136.7 / 143.3 / 130.0 / 144.2 / 146.7 · 3 |
+| **×1.5 / ×1.5** | **136.7 / 140.0 / 126.7 / 141.7 / 138.3 · 1** | 136.7 / 141.7 / 127.5 / 142.5 / 138.3 · 1 | 136.7 / 141.7 / 128.3 / 143.3 / 138.3 · 1 |
+| ×2 / ×2 | 136.7 / 136.7 / 125.8 / 140.8 / 133.3 · 0 | 136.7 / 137.5 / 125.8 / 140.8 / 133.3 · 0 | 136.7 / 137.5 / 125.8 / 140.8 / 134.2 · 0 |
+
+- **×1.5 and ×1.5 kept.** Weaker boons lengthen the hold unevenly: at ×1.25 seed 42 holds 9.2h at ×60 000 and does not cross by 150h at ×120 000. At ×2 the hold is gone on four seeds and seed 42's last hives run 10.8h, under the 12.5h floor.
+- **The one stretch left at ×1.5 / ×1.5 is the points', not the multiple's**: seed 4, Chokmah lit → crossed, 3.3h at ×60 000. Its Supernals absorb evenly through the hold (about a fifth each cycle from the gate opening), since every planet is rectified before the gate opens. With the points at **0.3 and 0.6** the hold goes 0.8h, 1.7h, 1.7h, and all five seeds have no flat stretch. 0.35 and 0.7 give seed 4 the same hours but on seed 7 Chokmah lights only with the crossing.
+- **×60 000 kept.** With the points at 0.3 and 0.6, ×90 000 and ×120 000 also leave no flat stretch, but seed 4's crossing hive runs 19.2h, over the 17.5h ceiling, and seeds 1 and 42 still cross at the tending the gate opens.
+
+**The plain player with the derived table** (`npm run pace -- --seed N`, 150h; credited hours, hive):
+
+| Seed | ♄ unsealed | Abyss reached | Binah | Chokmah | Abyss crossed | Citrinitas flat stretches over 3h |
+|---|---|---|---|---|---|---|
+| 1 | 62.5 (8) | 136.7 | with the crossing | with the crossing | 136.7 (13) | 0 |
+| 4 | 60.0 (8) | 135.8 | 136.7 | 138.3 | 140.0 (13) | 0 |
+| 5 | 57.5 (8) | 125.8 | 125.8 | 126.7 | 126.7 (13) | 0 |
+| 7 | 57.5 (8) | 140.8 | 140.8 | 140.8 | 141.7 (13) | 0 |
+| 42 | 57.5 (9) | 138.3 | with the crossing | with the crossing | 138.3 (14) | 0 |
+
+**Acceptance**
+- ♄ unsealed at about 60h: met, 57.5–62.5h.
+- The Abyss crossed at 125–145h: met, 126.7–141.7h.
+- No flat stretch over 3h (`CHECKS.citrinitasGap`): met on all five seeds.
+- Citrinitas hives 12.5–17.5h: met, **but seed 7's hive 12, 19.2h**. It has no flat stretch. It is 16.7h with the signs unrectified and 19.2h at every sign multiple tried above 1 (×1.1, ×1.2, ×1.25, ×1.35, ×1.5, ×1.75, ×2, ×3), with the planets at ×1 too, so no multiple moves it: with a sign rectified the hive before it swarms a cycle sooner (15.8h for 16.7h) and this one runs three cycles longer. Left to the maintainer.
+- On seeds 1 and 42 the Supernals fall at the tending the gate opens, so `Light Binah` and `Light Chokmah` never show there. No multiple up to ×500 000 gives seed 42 a hold.
+
+**The searching player** (`npm run pace -- --seed N --player searching`, 150h), and why `abyssJelly` rose to 1 350.
+
+| Seed | Plain: crossed (hive) | Searching at 1 300 | Searching at 1 350 |
+|---|---|---|---|
+| 1 | 136.7 (13) | 135.0 (14) | 135.0 (14) |
+| 4 | 140.0 (13) | **124.2 (11)** | 141.7 (12) |
+| 5 | 126.7 (13) | 125.8 (13) | 144.2 (14) |
+| 7 | 141.7 (13) | 130.0 (22) | 143.3 (23) |
+| 42 | 138.3 (14) | 134.2 (14) | 134.2 (14) |
+
+- **At 1 300 the guard failed on seed 4**: hive 11 against the plain player's 13, two hives before, and 15.8h sooner. With #37's table it was hive 12. Rectification raises honey, royal jelly grows with honey, and the searching player's paid 1 300 at its swarm at 110.8h where it used to a hive later.
+- **A probe of the royal jelly paid at each swarm**: the plain player pays 1 300, 1 350 and 1 400 at the same swarm on every seed (the one that founds its crossing hive: 119.2h, 122.5h, 112.5h, 127.5h, 123.3h), 1 250 a swarm sooner on seeds 4 and 42, and 1 450 a swarm later on seeds 1, 4, 5 and 7. The searching player on seed 4 pays 1 300 at 110.8h and 1 350 at 124.2h.
+- **1 350** therefore leaves the plain player's five reports identical to the line (but the Goal's `Swarm until 1350 royal jelly…`), and the searching player crosses in hive 14, 12, 14, 23 and 14: never more than one hive before the plain player, and at 134.2–144.2h. On seeds 5 and 7 it now crosses a hive later than at 1 300.
+- The searching player's Citrinitas check passes on all five seeds. (Seed 7 flags 5.0h before ♄ is unsealed, at 64.2–69.2h, in an Albedo hive, as before.)
+- **Acceptance, the searching player**: met.

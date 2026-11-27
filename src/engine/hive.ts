@@ -4,6 +4,8 @@
  */
 import type { Element } from './catalogue';
 import type { Num } from './num';
+import type { ShellPlanet } from './shells';
+import type { Sign } from './state';
 
 /** A cell's axial coordinates. The Heart is (0, 0). */
 export interface Hex {
@@ -39,20 +41,26 @@ export const DIRECTIONS: readonly Hex[] = [
   { q: 0, r: 1 }, // SE
 ];
 
-export const neighbours = (c: Hex): Hex[] => DIRECTIONS.map((d) => ({ q: c.q + d.q, r: c.r + d.r }));
+/** The cell `times` steps from `c` along offset `d` (a direction, or any sum of them). */
+export const along = (c: Hex, d: Hex, times = 1): Hex => ({ q: c.q + d.q * times, r: c.r + d.r * times });
+
+export const neighbours = (c: Hex): Hex[] => DIRECTIONS.map((d) => along(c, d));
+
+/** Which cells a chain may step to next from a cell: its six neighbours, unless a glyph links further. */
+export type Steps = (c: Hex) => readonly Hex[];
 
 /**
  * Breadth-first search from `from`, stepping only onto cells `canPass` allows
- * and expanding neighbours in DIRECTIONS order, so among equal chains the one
- * through the earlier direction (at the earliest step) is found first. Stops
- * at `to`, which need not pass. Returns each reached cell's parent, and
- * whether `to` was reached.
+ * and expanding each cell's `steps` (its neighbours, by default) in order, so
+ * among equal chains the one through the earlier step (at the earliest step)
+ * is found first. Stops at `to`, which need not pass. Returns each reached
+ * cell's parent, and whether `to` was reached.
  */
-function search(from: Hex, canPass: (c: Hex) => boolean, to?: Hex) {
+function search(from: Hex, canPass: (c: Hex) => boolean, to?: Hex, steps: Steps = neighbours) {
   const goal = to && keyOf(to);
   const parent = new Map<CellKey, CellKey | null>([[keyOf(from), null]]);
   for (const here of parent.keys()) {
-    for (const n of neighbours(hexOf(here))) {
+    for (const n of steps(hexOf(here))) {
       const k = keyOf(n);
       if (parent.has(k)) continue;
       if (k === goal) return { parent: parent.set(k, here), found: true };
@@ -65,10 +73,11 @@ function search(from: Hex, canPass: (c: Hex) => boolean, to?: Hex) {
 /**
  * The shortest chain from `from` to `to` through cells `canPass` allows, both
  * ends included (`to` need not pass), or null when there is none. Ties go to
- * the earlier direction in E, NE, NW, W, SW, SE order.
+ * the earlier direction in E, NE, NW, W, SW, SE order. `steps` may add links
+ * beyond the six neighbours, each one step long.
  */
-export function shortestChain(from: Hex, to: Hex, canPass: (c: Hex) => boolean): Hex[] | null {
-  const { parent, found } = search(from, canPass, to);
+export function shortestChain(from: Hex, to: Hex, canPass: (c: Hex) => boolean, steps?: Steps): Hex[] | null {
+  const { parent, found } = search(from, canPass, to, steps);
   if (!found) return null;
   const chain: Hex[] = [];
   for (let at: CellKey | null = keyOf(to); at !== null; at = parent.get(at)!) chain.unshift(hexOf(at));
@@ -76,7 +85,8 @@ export function shortestChain(from: Hex, to: Hex, canPass: (c: Hex) => boolean):
 }
 
 /** Every cell reachable from `from` through cells `canPass` allows, `from` first, in the order met. */
-export const reachable = (from: Hex, canPass: (c: Hex) => boolean): Hex[] => [...search(from, canPass).parent.keys()].map(hexOf);
+export const reachable = (from: Hex, canPass: (c: Hex) => boolean, steps?: Steps): Hex[] =>
+  [...search(from, canPass, undefined, steps).parent.keys()].map(hexOf);
 
 /** The ring a cell lies on: its hex distance from the Heart. */
 export const ring = (c: Hex): number => Math.max(Math.abs(c.q), Math.abs(c.r), Math.abs(c.q + c.r));
@@ -106,15 +116,28 @@ export const PLANET_SYMBOL: Record<Planet, string> = {
   Moon: '☽',
 };
 
-/** A glyph's variety, always shown by name next to its planet's symbol. */
-export type Variety = 'Sol' | 'Luna' | 'Hermes' | 'Aphrodite';
+/**
+ * What a sanctum holds: a planet, or the Supernals, the three highest
+ * sephiroth beyond the Abyss (spec 07), whose one cell lies in ring 5.
+ */
+export type SanctumHolder = Planet | 'Supernals';
 
-/** The varieties of each planet in the order they become available. */
+/** A glyph's variety, always shown by name next to its planet's symbol. */
+export type Variety = 'Sol' | 'Helios' | 'Shemesh' | 'Luna' | 'Selene' | 'Levanah' | 'Hermes' | 'Thoth' | 'Kokab' | 'Aphrodite' | 'Ishtar' | 'Nogah' | 'Ares' | 'Zeus' | 'Kronos' | 'Shabbathai';
+
+/**
+ * The varieties of each planet in the order they become available: the first
+ * with the planet, the second in Albedo at the planet's first variety level,
+ * the third in Citrinitas at its second (each third named in Hebrew).
+ */
 export const VARIETIES: Partial<Record<Planet, readonly Variety[]>> = {
-  Sun: ['Sol'],
-  Moon: ['Luna'],
-  Mercury: ['Hermes'],
-  Venus: ['Aphrodite'],
+  Sun: ['Sol', 'Helios', 'Shemesh'],
+  Moon: ['Luna', 'Selene', 'Levanah'],
+  Mercury: ['Hermes', 'Thoth', 'Kokab'],
+  Venus: ['Aphrodite', 'Ishtar', 'Nogah'],
+  Mars: ['Ares'],
+  Jupiter: ['Zeus'],
+  Saturn: ['Kronos', 'Shabbathai'],
 };
 
 export type SigilKind = 'Conduit';
@@ -129,7 +152,7 @@ export type SigilKind = 'Conduit';
 export type CellState =
   | { readonly kind: 'heart' }
   | { readonly kind: 'open' }
-  | { readonly kind: 'sealed'; readonly sanctum: Planet | null; readonly resistance: Num; readonly lock: Element | null }
+  | { readonly kind: 'sealed'; readonly sanctum: SanctumHolder | null; readonly resistance: Num; readonly lock: Element | null }
   | { readonly kind: 'unmapped' };
 
 /** What occupies an open cell. An open cell with no entry in `contents` is empty. */
@@ -159,6 +182,30 @@ export interface Hive {
   readonly target: Hex | null;
   /** The cells conquered from qliphoth, in the order conquered. Kept until the next swarm. */
   readonly conquered: readonly CellKey[];
+  /**
+   * The cell each sanctum was laid out on, kept when its planet was already
+   * unsealed (the cell is then an ordinary qliphah) and after it is
+   * conquered, so royal jelly can count it as a sanctum. The Supernals'
+   * cell too, wherever the ♄ sanctum is mapped.
+   */
+  readonly sanctums: Readonly<Partial<Record<SanctumHolder, CellKey>>>;
+  /**
+   * The cell each averse shell was laid on (spec 07, #35): ring 4's six
+   * corners in a hive founded in Citrinitas, none in any other. Kept after
+   * a shell falls, so the hive knows which have fallen (`fallenShells`).
+   */
+  readonly shells: Readonly<Partial<Record<ShellPlanet, CellKey>>>;
+  /**
+   * The cell each zodiacal shell was laid on (spec 07, #45): twelve in a
+   * hive founded in Citrinitas, on rings 3 and 4, none in any other. Kept
+   * after a shell falls (`fallenSignShells`).
+   */
+  readonly signShells: Readonly<Partial<Record<Sign, CellKey>>>;
+  /**
+   * The crystals Kronos has left, in the order made: marks on cells, not
+   * occupants. Kept when the glyph moves on; only a swarm (a new hive) clears them.
+   */
+  readonly crystals: readonly CellKey[];
 }
 
 /**
@@ -172,6 +219,3 @@ export const OPENING_DIRECTION: Hex = DIRECTIONS[0]!;
  * A planet's allowance is this plus one per level (`planetAllowance`).
  */
 export const OPENING_ALLOWANCE: Readonly<Partial<Record<Planet, number>>> = { Sun: 1, Moon: 1 };
-
-/** Nigredo's max hive radius (progression-map.md). */
-export const NIGREDO_RADIUS = 2;

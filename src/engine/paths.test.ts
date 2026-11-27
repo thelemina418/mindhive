@@ -204,6 +204,13 @@ describe('the path table', () => {
       Resh: 'Breather length +20%',
       Tzaddi: 'Conquest diversion +10 points',
       Peh: 'Qi entering a qliphah ignores its drain',
+      Teth: 'Qi diverted into the outer ring counts +50%',
+      Lamed: 'Locked qliphoth take other qi at 25%',
+      Yod: 'Sources emit +10% per ring from the Heart',
+      Kaph: 'Qliphoth in the outer ring drain 50% less',
+      Mem: 'A conquest weakens each qliphah beside it by 10%',
+      Zain: 'A crystal’s factor +0.5',
+      Cheth: 'Qi diverted counts +25% against resistance',
     });
   });
 });

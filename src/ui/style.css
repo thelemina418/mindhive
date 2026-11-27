@@ -6,6 +6,8 @@
   --water: #4f8fd6;
   --air: #d8d27a;
   --earth: #7a9a52;
+  /* Spirit's own hue: used for Spirit qi and nothing else. */
+  --spirit: #bee9f4;
   color-scheme: dark;
 }
 
@@ -147,6 +149,18 @@ summary {
   opacity: 0.6;
 }
 
+/* An averse shell: its planet's glyph inverted (rotated in the markup) and dim, as a sanctum's is upright and dim. */
+.cell.qliphah .averse {
+  fill: var(--gold);
+  font-size: 7px;
+  opacity: 0.6;
+}
+
+/* On a locked shell, smaller and raised, so the lock's symbol keeps the centre. */
+.cell.qliphah .averse.locked {
+  font-size: 5px;
+}
+
 /* An element-locked qliphah: its element's symbol in the broken stroke, in that element's hue. */
 .cell.qliphah .lock {
   font-size: 4px;
@@ -162,6 +176,26 @@ summary {
 
 .lock.earth {
   fill: var(--earth);
+}
+
+/* The Abyss (ring 5, once ♄ is unsealed): a dark ring, its edges a heavier, broken gold than unmapped darkness. */
+.cell.abyss .outline {
+  fill: var(--ground);
+  stroke: var(--gold);
+  stroke-width: 0.6;
+  stroke-dasharray: 0.5 1.5;
+  opacity: 0.35;
+}
+
+/* The Supernals sanctum's mark: three dim points, the Supernal triad, gold only. */
+.cell .supernal {
+  fill: var(--gold);
+  opacity: 0.45;
+}
+
+/* A lit point (Binah, Chokmah, Kether in turn, #36): the same gold, at full strength. */
+.cell .supernal.lit {
+  opacity: 1;
 }
 
 /* Unmapped: darkness, barely outlined. */
@@ -181,6 +215,21 @@ summary {
   fill: var(--gold);
   font-size: 2.6px;
   letter-spacing: 0.1px;
+}
+
+/* A crystal Kronos left: a fine inner hex, gold only, under whatever occupies the cell. */
+.cell .crystal {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.4;
+  stroke-dasharray: 0.8 0.6;
+}
+
+/* A closing glyph's closed sides (Kronos along its ring, Shabbathai across it): heavy strokes. */
+.cell .closed {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.4;
 }
 
 /* Click-to-pick: a picked-up glyph sits inset; where it can go is outlined clearly. */
@@ -221,6 +270,10 @@ summary {
   fill: var(--earth);
 }
 
+.qi.spirit {
+  fill: var(--spirit);
+}
+
 .allowance {
   list-style: none;
   padding: 0;
@@ -234,8 +287,10 @@ summary {
   margin: 0 0 1rem;
 }
 
-/* The zodiac row: twelve engraved readouts in one line, gold and ground only (hue is element only). */
-.zodiac {
+/* The zodiac row, the decan row and the Queen row: engraved readouts in one line, gold and ground only (hue is element only). */
+.zodiac,
+.decans,
+.queen {
   list-style: none;
   padding: 0;
   margin: 0 0 1rem;
@@ -244,17 +299,32 @@ summary {
   gap: 0.25rem;
 }
 
-.zodiac button {
+.zodiac button,
+.decans button,
+.queen button {
   padding: 0.2rem 0.5rem;
 }
 
-/* An open sign the honey can't cover yet: drawn unavailable, still a control. */
-.zodiac button[aria-disabled='true'] {
+/* An open sign, decan or Queen item the honey or jelly can't cover yet: drawn unavailable, still a control. */
+.zodiac button[aria-disabled='true'],
+.decans button[aria-disabled='true'],
+.queen button[aria-disabled='true'] {
   opacity: 0.55;
   cursor: default;
 }
 
+/* A sign's three decans, kept together within the row. */
+.decans li {
+  display: flex;
+  gap: 0.25rem;
+}
+
+/* A rectified sign (#46): a solid gold underline until the swarm. Its readout says ×, so the state never rests on the line alone. */
+.zodiac button.rectified {
+  border-bottom: 2px solid var(--gold);
+}
 /* A sealed sign: its symbol alone, dim, with no rule. */
+
 .zodiac button.sealed {
   border-color: transparent;
   opacity: 0.35;
@@ -299,6 +369,9 @@ summary {
   fill: var(--gold);
   font-size: 3.6px;
   opacity: 0.7;
+  /* The letter alone takes clicks, to inspect its path; the lines leave them to the cells. */
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 /* The target's resistance bar: a faint outlined track, its absorbed share a heavier gold stroke along it. */
@@ -339,4 +412,11 @@ summary {
 /* A sanctum's name line: dim, like its planet's glyph on the map. */
 .inspector p.dim {
   opacity: 0.6;
+}
+
+/* A Queen item at its cap: owned, drawn in full gold, no cost left. */
+.queen button.owned {
+  border-color: var(--gold);
+  color: var(--gold);
+  opacity: 1;
 }

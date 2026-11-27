@@ -1,15 +1,23 @@
 /**
- * The router: the hive's analytic rates, computed from the layout and the
- * sign levels (02-hive.md, Routing and rates; 05-zodiac.md). Pure, and cached
- * per hive and zodiac, so it is recomputed only when either changes, never per tick.
+ * The router: the hive's analytic rates, computed from the layout, the
+ * sign levels, the Queen row and the decans (02-hive.md, Routing and rates; 05-zodiac.md). Pure, and cached
+ * per hive, zodiac, Queen and decan levels, so it is recomputed only when one changes, never per tick.
  */
 import { add, mul, sub, ZERO, type Num } from './num';
 import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, type Hex, type Hive, type Planet } from './hive';
 import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catalogue';
 import { activePaths, type ActivePath } from './paths';
-import { bordersTarget } from './target';
+import { glyphAt } from './placement';
+import { flowAlong, type ConquestFactors, type WalkContext } from './walk';
+import { meetingsOf } from './meeting';
+import { intoTheHeart, type Walked } from './heart';
+import { stepsOn } from './reach';
 import { elementBonus, rulerMultiplier } from './zodiac';
-import type { SignLevels } from './state';
+import { planetRectification, rectifiedLevels } from './rectified';
+import { queenConquest, queenMultiplier } from './queen';
+import { decanFactors } from './shapes';
+import type { DecanLevels, QueenLevels, SignLevels } from './state';
+import { arcOf, arcRules } from './arc';
 
 /** One source's route: the cells from the source to the Heart, both included, or null when stranded. */
 export interface Route {
@@ -26,6 +34,8 @@ export interface Route {
 export interface HiveRates {
   /** Honey per second made at the Heart. */
   readonly honey: Num;
+  /** Spirit qi per second arriving at the Heart. */
+  readonly spirit: Num;
   /** Qi per second fixed into Tide. */
   readonly tide: Num;
   /** Qi per second diverted into each targeted qliphah, keyed by cell; empty with no target. */
@@ -48,43 +58,27 @@ export interface CellFlow {
   readonly through: Num;
   /** The sources whose qi passes through the cell, in route order, each once. */
   readonly sources: readonly Hex[];
-  /** The glyph's own contribution: the Tide/s it fixes (Luna in flow), else 0. */
+  /** The Tide/s fixed from the qi here in flow: by its own Luna or Selene, or a Selene beside it; else 0. */
   readonly fixed: Num;
-  /** The share of the qi leaving the cell that the qliphoth beside it drain; 0 for a Conduit or the Heart. */
+  /** The share of the qi leaving the cell that the qliphoth beside it drain; 0 for a Conduit or the Heart, and in a breather on or beside a Selene. */
   readonly drain: number;
   /** qi/s the glyph diverts into the target, after its drain; 0 unless it is a glyph bordering the target. */
   readonly diverted: Num;
-}
-
-/**
- * A glyph's drain: `drainPerQliphah` for each sealed cell within the arc's
- * radius bordering it, capped at 1. Unmapped cells do not count.
- */
-function drainAt(hive: Hive, cell: Hex): number {
-  const sealed = neighbours(cell).filter(
-    (n) => ring(n) <= hive.maxRadius && hive.cells[keyOf(n)]?.kind === 'sealed',
-  ).length;
-  return Math.min(1, TUNING.conquest.drainPerQliphah * sealed);
-}
-
-/**
- * Whether the target takes qi of `tint` as it leaves a bordering glyph: an
- * element-locked target only its own element, an ordinary one any tint, raw included.
- */
-function accepts(hive: Hive, tint: Element | null): boolean {
-  const at = hive.target && hive.cells[keyOf(hive.target)];
-  const lock = at?.kind === 'sealed' ? at.lock : null;
-  return lock === null || tint === lock;
+  /** Whether the cell is a meeting: all four elements meet around it, and the qi leaving it is Spirit. */
+  readonly meeting: boolean;
+  /** Spirit qi/s flowing on from the cell, made here or passing through. */
+  readonly spirit: Num;
 }
 
 /**
  * The shortest chain of occupied cells from `source` to the Heart, ties going
  * to the earlier direction in E, NE, NW, W, SW, SE order, so the route found
  * among equals is always the same one. Null when there is none. The `avoid`
- * cell, if given, is treated as empty.
+ * cell, if given, is treated as empty. A jump across one empty cell (Thoth) is
+ * one step, and the cell jumped is not on the route.
  */
 const route = (hive: Hive, source: Hex, avoid?: Hex): Hex[] | null =>
-  shortestChain(source, HEART, (c) => !!hive.contents[keyOf(c)] && !(avoid && keyOf(c) === keyOf(avoid)));
+  shortestChain(source, HEART, (c) => !!hive.contents[keyOf(c)] && !(avoid && keyOf(c) === keyOf(avoid)), stepsOn(hive));
 
 /**
  * An adjacent Aphrodite draws a source's qi into her own route, even when the
@@ -95,8 +89,7 @@ const route = (hive: Hive, source: Hex, avoid?: Hex): Hex[] | null =>
  */
 function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
   for (const n of neighbours(source)) {
-    const content = hive.contents[keyOf(n)];
-    if (content?.kind !== 'glyph' || !CATALOGUE[content.variety].pulls) continue;
+    if (!glyphAt(hive, n)?.pulls) continue;
     const hers = route(hive, n, source);
     if (hers) return [source, ...hers];
   }
@@ -104,122 +97,108 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
 }
 
 /**
- * Walks a route from source to Heart, each glyph applying its principle once,
- * then its tint, then its ruler multiplier (`ruler`, from sign levels), then
- * losing its drain, then, beside a target that accepts
- * its tint, diverting its share of what is left. With Peh the diverted share
- * ignores a share `ignore` of the drain: of L qi/s leaving a glyph,
- * s·L·(1 − d·(1 − ignore)) is diverted and (1 − s)·L·(1 − d) flows on.
- * `passing` is told, for each occupied cell, the qi/s entering it, the Tide/s
- * its glyph fixes, its drain and the qi/s it diverts.
+ * Arriving qi becomes honey at ×its element's triplicity bonus (raw qi counts
+ * as Fire) and ×the Queen row's honey multiplier: both only at the Heart (ADR 0001).
  */
-function flowAlong(
-  hive: Hive,
-  cells: readonly Hex[],
-  emitted: Num,
-  fixing: boolean,
-  ruler: (planet: Planet) => number,
-  conquest: { share: number; ignore: number },
-  passing: (cell: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num) => void,
-) {
-  let qi: Qi = { rate: emitted, tint: null, fixed: ZERO };
-  const tints: (Element | null)[] = [];
-  for (const c of cells) {
-    const content = hive.contents[keyOf(c)];
-    const entering = qi.rate;
-    const before = qi.fixed;
-    let drain = 0;
-    let diverted = ZERO;
-    if (content?.kind === 'glyph') {
-      const info = CATALOGUE[content.variety];
-      qi = info.step(qi, fixing);
-      if (info.tint) qi = { ...qi, tint: info.tint };
-      // Salt has already fixed its Tide from the qi entering Luna; only what leaves is multiplied.
-      const multiplier = ruler(info.planet);
-      if (multiplier !== 1) qi = { ...qi, rate: mul(qi.rate, multiplier) };
-      drain = drainAt(hive, c);
-      const leaving = qi.rate;
-      if (bordersTarget(hive, c) && accepts(hive, qi.tint)) {
-        const { share, ignore } = conquest;
-        diverted = mul(leaving, share * (1 - drain * (1 - ignore)));
-        qi = { ...qi, rate: mul(leaving, (1 - share) * (1 - drain)) };
-      } else if (drain > 0) qi = { ...qi, rate: mul(leaving, 1 - drain) };
-    }
-    if (content) passing(keyOf(c), entering, sub(qi.fixed, before), drain, diverted);
-    tints.push(qi.tint);
-  }
-  return { qi, tints };
-}
+const honeyOf = (qi: Qi, zodiac: SignLevels, queen: number): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire') * queen);
 
-/** Arriving qi becomes honey at ×its element's triplicity bonus; raw qi counts as Fire. */
-const honeyOf = (qi: Qi, zodiac: SignLevels): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire'));
-
-function compute(hive: Hive, zodiac: SignLevels, fixing: boolean): HiveRates {
-  const ruler = (planet: Planet) => rulerMultiplier(zodiac, planet);
+function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean, spiritForms: boolean): HiveRates {
+  const queen = queenMultiplier(queenLevels);
+  // A planet's decans whose shapes the route passes sum into one factor beside its signs' (ADR 0004).
+  const decanFactor = decanFactors(hive, decans);
   const paths = activePaths(hive);
   /** A path's strength, 0 while inactive, so `base × strengthOf` is its effect. */
   const strengthOf = (name: PathName) => paths.find((p) => p.path === name)?.strength ?? 0;
   // Ayin: Sol emission +50% × strength, hive-wide, for every source it boosts.
   const ayinBoost = 1 + TUNING.paths.Ayin * strengthOf('Ayin');
+  // Yod: every source emits +10% × strength for each ring it lies from the Heart, a layout factor.
+  const yod = TUNING.paths.Yod * strengthOf('Yod');
   // Tzaddi: diversion +10 points × strength. Peh: diverted qi ignores this share of the drain.
-  const conquest = {
+  const conquest: ConquestFactors = {
     share: TUNING.conquest.divertShare + (TUNING.paths.Tzaddi / 100) * strengthOf('Tzaddi'),
     ignore: Math.min(1, TUNING.paths.Peh * strengthOf('Peh')),
+    // Kaph: the share of its drain an outer-ring qliphah keeps, never below none.
+    outer: Math.max(0, 1 - TUNING.paths.Kaph * strengthOf('Kaph')),
+    // Teth: qi diverted into a target in the outer ring counts +50% × strength against its resistance.
+    // The Queen row's conquest multiplier and Cheth's +25% × strength apply to every target, and to nothing that reaches the Heart.
+    counts: (hive.target && ring(hive.target) === hive.maxRadius ? 1 + TUNING.paths.Teth * strengthOf('Teth') : 1) * (1 + TUNING.paths.Cheth * strengthOf('Cheth')) * queenConquest(queenLevels),
+    // Lamed: a locked target counts this share of qi of another tint.
+    other: Math.min(1, TUNING.paths.Lamed * strengthOf('Lamed')),
   };
+  // Zain: a crystal's factor +0.5 × strength.
+  const crystal = TUNING.crystal + TUNING.paths.Zain * strengthOf('Zain');
   let honey = ZERO;
+  let spirit = ZERO;
   let tide = ZERO;
-  const byCell: Record<CellKey, { through: Num; sources: Hex[]; fixed: Num; drain: number; diverted: Num }> = {};
+  const byCell: Record<CellKey, { through: Num; sources: Hex[]; fixed: Num; drain: number; diverted: Num; meeting: boolean; spirit: Num }> = {};
   let diverting = ZERO;
   const bySource: Record<CellKey, Num> = {};
-  /** Runs `source`'s `emitted` qi/s along `cells` to the Heart, banking its honey and Tide. */
-  const arrive = (source: Hex, cells: readonly Hex[], emitted: Num) => {
-    const passing = (k: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num) => {
-      const at = (byCell[k] ??= { through: ZERO, sources: [], fixed: ZERO, drain, diverted: ZERO });
-      at.through = add(at.through, entering);
-      at.fixed = add(at.fixed, fixed);
-      at.diverted = add(at.diverted, diverted);
-      diverting = add(diverting, diverted);
-      if (!at.sources.some((s) => keyOf(s) === keyOf(source))) at.sources.push(source);
-    };
-    const { qi, tints } = flowAlong(hive, cells, emitted, fixing, ruler, conquest, passing);
-    const made = honeyOf(qi, zodiac);
-    bySource[keyOf(source)] = add(bySource[keyOf(source)] ?? ZERO, made);
-    honey = add(honey, made);
-    tide = add(tide, qi.fixed);
-    return tints;
-  };
+  // Every walk is found first, so the meetings are read from all of them in one pass.
   const routes: Route[] = [];
+  const walks: Walk[] = [];
   const stranded: { source: Hex; emitted: Num }[] = [];
   for (const [k, content] of Object.entries(hive.contents)) {
     if (content.kind !== 'glyph') continue;
     const { emits: base, ayin } = CATALOGUE[content.variety];
     if (base === undefined) continue;
-    const emitted = ayin ? mul(base, ayinBoost) : base;
     const source = hexOf(k);
+    const emitted = mul(ayin ? mul(base, ayinBoost) : base, 1 + yod * ring(source));
     const cells = pulledRoute(hive, source) ?? route(hive, source);
     bySource[k] = ZERO;
     // A stranded source makes nothing (ADR-0001), unless Nun decays its qi into a route.
-    if (!cells) {
-      routes.push({ source, cells, tints: null });
-      stranded.push({ source, emitted });
-      continue;
-    }
-    routes.push({ source, cells, tints: arrive(source, cells, emitted) });
+    if (!cells) stranded.push({ source, emitted });
+    else walks.push({ source, cells, emitted, route: routes.length });
+    routes.push({ source, cells, tints: null });
   }
   // Nun: a share of each stranded source's raw emission enters the nearest
-  // route cell and flows on to the Heart from there, through every glyph it meets.
+  // route cell and flows on to the Heart from there, through every glyph it
+  // meets, as a walk of its own: each planet's multiplier at its first glyph on that stretch.
   const decay = TUNING.paths.Nun * strengthOf('Nun');
   if (decay > 0) {
     for (const { source, emitted } of stranded) {
       const into = nearestRouteTail(routes, source);
-      if (into) arrive(source, into, mul(emitted, decay));
+      if (into) walks.push({ source, cells: into, emitted: mul(emitted, decay), route: null });
     }
   }
-  if (!hive.target) return { honey, tide, diversion: {}, forgone: ZERO, routes, paths, byCell, bySource };
+  // Before ♄ is unsealed no Spirit forms (`ArcRules.spirit`): no meeting, and every walk arrives as walked.
+  const meetings = spiritForms ? meetingsOf(hive, walks) : new Set<CellKey>();
+  const atTheHeart = spiritForms ? intoTheHeart : (_h: Hive, _c: readonly Hex[], walked: Walked) => walked;
+  const context: WalkContext = { hive, fixing, conquest, meetings, crystal };
+  // Runs each walk's qi to the Heart, banking its honey, Spirit and Tide; a source's own route keeps its tints.
+  for (const { source, cells, emitted, route: at } of walks) {
+    const passing = (k: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num, leaving: Num) => {
+      const cell = (byCell[k] ??= { through: ZERO, sources: [], fixed: ZERO, drain, diverted: ZERO, meeting: meetings.has(k), spirit: ZERO });
+      cell.through = add(cell.through, entering);
+      cell.fixed = add(cell.fixed, fixed);
+      cell.diverted = add(cell.diverted, diverted);
+      cell.spirit = add(cell.spirit, leaving);
+      diverting = add(diverting, diverted);
+      if (!cell.sources.some((s) => keyOf(s) === keyOf(source))) cell.sources.push(source);
+    };
+    // A rectified planet's multiplier takes its factor here too, once per route (#46).
+    const ruler = (planet: Planet) => rulerMultiplier(zodiac, planet) * decanFactor(planet, cells) * planetRectification(hive, planet);
+    const { qi, tints } = atTheHeart(hive, cells, flowAlong(context, cells, emitted, ruler, passing));
+    const made = honeyOf(qi, zodiac, queen);
+    bySource[keyOf(source)] = add(bySource[keyOf(source)] ?? ZERO, made);
+    honey = add(honey, made);
+    if (qi.tint === 'Spirit') spirit = add(spirit, qi.rate);
+    tide = add(tide, qi.fixed);
+    if (at !== null) routes[at] = { source, cells, tints };
+  }
+  if (!hive.target) return { honey, spirit, tide, diversion: {}, forgone: ZERO, routes, paths, byCell, bySource };
   // What the target costs: the same layout's honey without it.
-  const untargeted = compute({ ...hive, target: null }, zodiac, fixing).honey;
+  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, decans, fixing, spiritForms).honey;
   const diversion = { [keyOf(hive.target)]: diverting };
-  return { honey, tide, diversion, forgone: sub(untargeted, honey), routes, paths, byCell, bySource };
+  return { honey, spirit, tide, diversion, forgone: sub(untargeted, honey), routes, paths, byCell, bySource };
+}
+
+/** One walk of qi to the Heart: a source's route, or a stretch Nun decays stranded qi into (`route` null). */
+interface Walk {
+  readonly source: Hex;
+  readonly cells: readonly Hex[];
+  readonly emitted: Num;
+  /** The index of the source's own route in `routes`, whose tints this walk gives; null for a Nun stretch. */
+  readonly route: number | null;
 }
 
 /** Hex distance between two cells. */
@@ -247,21 +226,53 @@ export type Producing = 'flow' | 'breather';
 
 /** The sign levels of a state that holds none: the cache key for every such state. */
 const NO_LEVELS: SignLevels = {};
+/** The Queen levels of a state that holds none: the cache key for every such state. */
+const NO_QUEEN: QueenLevels = {};
+/** The decan levels of a state that holds none: the cache key for every such state. */
+const NO_DECANS: DecanLevels = {};
 
-/** Rates per hive, then per sign levels, so a purchase misses and an unchanged state hits. */
-const cache = new WeakMap<Hive, WeakMap<SignLevels, Partial<Record<Producing, HiveRates>>>>();
+/** The cache's last key: the mode, and whether Spirit forms in the state's arc. */
+type ModeKey = `${Producing}:${boolean}`;
+
+/**
+ * Rates per hive, then per sign levels, then per Queen levels, then per decan
+ * levels, then per mode and arc, so a purchase of any misses and an unchanged state hits.
+ */
+const cache = new WeakMap<Hive, WeakMap<SignLevels, WeakMap<QueenLevels, WeakMap<DecanLevels, Partial<Record<ModeKey, HiveRates>>>>>>();
 
 /**
  * The hive's rates per second at speed ×1, in flow (the default) or in a
- * breather, where nothing is fixed into Tide. They depend on the layout and
- * the sign levels (each ruler's multiplier and each element's honey bonus),
- * both immutable, so the result is cached per hive and zodiac object.
+ * breather, where nothing is fixed into Tide. They depend on the layout, the
+ * sign levels as they count in this hive (`rectifiedLevels`: each ruler's
+ * multiplier and each element's honey bonus) and
+ * the Queen row's honey multiplier and the decan levels, all immutable, so
+ * the result is cached per hive, zodiac, Queen and decan object. Spirit forms
+ * only in an arc whose rules allow it (`ArcRules.spirit`), read from the swarm
+ * count and the unsealed planets.
  */
-export function hiveRates(state: { readonly hive: Hive; readonly zodiac?: SignLevels }, mode: Producing = 'flow'): HiveRates {
-  const zodiac = state.zodiac ?? NO_LEVELS;
+export function hiveRates(
+  state: {
+    readonly hive: Hive;
+    readonly zodiac?: SignLevels;
+    readonly queen?: QueenLevels;
+    readonly decans?: DecanLevels;
+    readonly swarms: number;
+    readonly unsealed: readonly Planet[];
+  },
+  mode: Producing = 'flow',
+): HiveRates {
+  // A rectified sign's levels count for more in this hive (#46); the same object for the same hive and levels.
+  const zodiac = rectifiedLevels(state.hive, state.zodiac ?? NO_LEVELS);
+  const queen = state.queen ?? NO_QUEEN;
   let byZodiac = cache.get(state.hive);
   if (!byZodiac) cache.set(state.hive, (byZodiac = new WeakMap()));
-  let byMode = byZodiac.get(zodiac);
-  if (!byMode) byZodiac.set(zodiac, (byMode = {}));
-  return (byMode[mode] ??= compute(state.hive, zodiac, mode === 'flow'));
+  let byQueen = byZodiac.get(zodiac);
+  if (!byQueen) byZodiac.set(zodiac, (byQueen = new WeakMap()));
+  let byDecans = byQueen.get(queen);
+  if (!byDecans) byQueen.set(queen, (byDecans = new WeakMap()));
+  const decans = state.decans ?? NO_DECANS;
+  let byMode = byDecans.get(decans);
+  if (!byMode) byDecans.set(decans, (byMode = {}));
+  const spirit = arcRules(arcOf(state)).spirit;
+  return (byMode[`${mode}:${spirit}`] ??= compute(state.hive, zodiac, queen, decans, mode === 'flow', spirit));
 }

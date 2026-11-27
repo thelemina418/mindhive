@@ -1,29 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { runPace, type Milestone, type Strategy } from './run';
+import { runPace, type Milestone, type TendingMove } from './run';
 import { gte, D } from '../engine/num';
-import { MILESTONES, STRATEGIES } from './registry';
+import { MILESTONES, PLAYERS } from './registry';
+
 import { formatReport } from './format';
 import { FIRST_SEED, generateHive, isBreather } from '../engine/engine';
 
 /** The baseline placement alone, without targeting or buying, so the opening hive keeps its cells and rates. */
-const untargeted = STRATEGIES.filter((s) => s.id === 'place-all-allowance');
+const untargeted = PLAYERS.plain.filter((s) => s.id === 'place-on-joined-cells');
 
 describe('runPace', () => {
   it('plays the hive of the seed given, the first seed by default, the same way each time', () => {
-    expect(runPace({ hours: 1, milestones: [], strategies: STRATEGIES }).state.seed).toBe(FIRST_SEED);
-    const a = runPace({ hours: 2, milestones: [], strategies: untargeted, seed: 42 });
+    expect(runPace({ hours: 1, milestones: [], player: PLAYERS.plain }).state.seed).toBe(FIRST_SEED);
+    const a = runPace({ hours: 2, milestones: [], player: untargeted, seed: 42 });
     expect(a.state.seed).toBe(42);
     expect(a.state.hive.cells).toEqual(generateHive(42, 0).cells);
-    expect(runPace({ hours: 2, milestones: [], strategies: untargeted, seed: 42 }).state).toEqual(a.state);
-    const b = runPace({ hours: 6, milestones: [], strategies: STRATEGIES, seed: 42 });
+    expect(runPace({ hours: 2, milestones: [], player: untargeted, seed: 42 }).state).toEqual(a.state);
+    const b = runPace({ hours: 6, milestones: [], player: PLAYERS.plain, seed: 42 });
     expect(b.state.hive.conquered.length).toBeGreaterThan(0);
-    expect(runPace({ hours: 6, milestones: [], strategies: STRATEGIES, seed: 42 }).state).toEqual(b.state);
+    expect(runPace({ hours: 6, milestones: [], player: PLAYERS.plain, seed: 42 }).state).toEqual(b.state);
   });
 
   it('tends once before the first session, then once per cycle, after a 50-minute flow session and a breather, which credits no time', () => {
     const seen: { credited: number; mode: string }[] = [];
-    const spy: Strategy = { id: 'spy', tend: (s) => (seen.push({ credited: s.credited, mode: s.session.mode }), s) };
-    runPace({ hours: 3, milestones: [], strategies: [spy] });
+    const spy: TendingMove = { id: 'spy', tend: (s) => (seen.push({ credited: s.credited, mode: s.session.mode }), s) };
+    runPace({ hours: 3, milestones: [], player: [spy] });
     expect(seen).toEqual([
       { credited: 0, mode: 'tending' },
       { credited: 3000, mode: 'tending' },
@@ -35,7 +36,7 @@ describe('runPace', () => {
 
   it('records a registered milestone once, at the credited hours it was first reached', () => {
     const honey: Milestone = { id: 'h', label: '6000 honey', target: '—', reached: (s) => gte(s.honey, D(6000)) };
-    const report = runPace({ hours: 4, milestones: [honey], strategies: untargeted });
+    const report = runPace({ hours: 4, milestones: [honey], player: untargeted });
     // Tending before the first session lays out Sol on B and Luna on A. The
     // first cycle makes 3024 in flow, then 1728 + 2430 in its breather, so
     // 6000 is first seen at the end of it, with 50 minutes of flow credited.
@@ -43,7 +44,7 @@ describe('runPace', () => {
   });
 
   it('grows honey and Tide at the opening layout’s computed rates once the allowance is placed', () => {
-    const report = runPace({ hours: 3, milestones: [], strategies: untargeted });
+    const report = runPace({ hours: 3, milestones: [], player: untargeted });
     // Sol on B, Luna on A (02-hive.md, rebased for drain in spec 04): 1.008
     // honey/s and 0.54 Tide/s in flow (50 min: 3024 honey, 1620 Tide); 1.44
     // honey/s at ×2 in a breather (10 min: 1728 honey), and the breather
@@ -57,34 +58,76 @@ describe('runPace', () => {
 
   it('lists registered milestones the run never reached, with their targets', () => {
     const never: Milestone = { id: 'n', label: 'First swarm', target: '8–10h', reached: () => false };
-    const report = runPace({ hours: 2, milestones: [never], strategies: [] });
+    const report = runPace({ hours: 2, milestones: [never], player: [] });
     expect(report.unreached).toEqual([{ id: 'n', label: 'First swarm', target: '8–10h' }]);
     expect(report.reached).toEqual([]);
   });
 
   it('flags the stretch with no new milestone up to the end of the span', () => {
-    const report = runPace({ hours: 5, milestones: [], strategies: [] });
+    const report = runPace({ hours: 5, milestones: [], player: [] });
     expect(report.endHours).toBe(5);
     expect(report.gaps).toEqual([{ from: { label: 'start', hours: 0 }, to: { label: 'end of run', hours: 5 } }]);
   });
 
   it('works ☉ and ☽ habits in turn, starting with ☉', () => {
-    const report = runPace({ hours: 3, milestones: [], strategies: [] });
+    const report = runPace({ hours: 3, milestones: [], player: [] });
     // Four 50-minute sessions: ☉, ☽, ☉, ☽.
     expect(report.state.planetTime).toEqual({ Sun: 6000, Moon: 6000 });
   });
 
   it('takes each breather the session banked and lets it run to its engine-computed end', () => {
-    const report = runPace({ hours: 3, milestones: [], strategies: STRATEGIES });
+    const report = runPace({ hours: 3, milestones: [], player: PLAYERS.plain });
     // A 50-minute session banks a 10-minute breather; the opening hive has no Resh.
     const breathers = report.state.history.filter(isBreather);
     expect(breathers.map((b) => b.seconds)).toEqual([600, 600, 600, 600]);
     expect(report.state.breather).toBeNull();
   });
 
-  it('gives identical reports on two runs', () => {
-    const run = () => runPace({ hours: 15, milestones: MILESTONES, strategies: STRATEGIES });
+  it('records each tending for the report’s checks, from the states before and after the player tended', () => {
+    const report = runPace({ hours: 3, milestones: [], player: PLAYERS.plain });
+    // Tending before session 1 and after each of four, sessions ☉, ☽, ☉, ☽.
+    // Opening: A and B open, ☉ 1 and ☽ 1. A planet's levels come at 0.5h and
+    // 1.5h on it, each one more glyph. (0,1) falls in session 1; then the ☿
+    // sanctum beside it is the target, and nothing else falls by 3h.
+    expect(report.tendings.map((t) => [t.hours, t.openCells, t.glyphAllowance])).toEqual([
+      [0, 2, 2],
+      [50 / 60, 3, 3],
+      [100 / 60, 3, 4],
+      [150 / 60, 3, 5],
+      [200 / 60, 3, 6],
+    ]);
+    expect(report.tendings[0]!.levelsBought).toBe(0);
+    expect(report.tendings[1]!.levelsBought).toBeGreaterThan(0);
+  });
+
+  it('records a milestone marked inHive with the hive it fell in, counting the first hive as 1', () => {
+    const swarmed: Milestone = { id: 'swarmed', label: 'Swarmed', target: '—', inHive: true, reached: (s) => s.swarms > 0 };
+    const plain: Milestone = { id: 'flowed', label: 'Flowed', target: '—', reached: (s) => s.credited > 0 };
+    const report = runPace({ hours: 12, milestones: [swarmed, plain], player: PLAYERS.plain, seed: 42 });
+    expect(report.reached.find((m) => m.id === 'swarmed')).toMatchObject({ hive: 2 });
+    expect(report.reached.find((m) => m.id === 'flowed')).not.toHaveProperty('hive');
+    expect(formatReport(report).join('\n')).toContain('Swarmed · 10.0h · hive 2 · target —');
+  }, 30_000);
+
+  it('records a recurring milestone once in each hive it is reached in, with its hive', () => {
+    // Seed 42's plain player swarms at 10.0h (#63); a cell conquered is reached in both hives.
+    const conquered: Milestone = { id: 'c', label: 'Conquered', target: '—', recurs: true, reached: (s) => s.hive.conquered.length > 0 };
+    const report = runPace({ hours: 12, milestones: [conquered], player: PLAYERS.plain, seed: 42 });
+    const records = report.reached.filter((m) => m.id === 'c');
+    expect(records.map((m) => m.hive)).toEqual([1, 2]);
+    expect(records[0]!.hours).toBeLessThan(10);
+    expect(records[1]!.hours).toBeGreaterThan(10);
+    expect(report.unreached).toEqual([]);
+  }, 30_000);
+
+  it('lists a recurring milestone never reached in any hive as unreached', () => {
+    const never: Milestone = { id: 'n', label: 'Never', target: '—', recurs: true, reached: () => false };
+    expect(runPace({ hours: 1, milestones: [never], player: [] }).unreached).toEqual([{ id: 'n', label: 'Never', target: '—' }]);
+  });
+
+  it.each(['plain', 'searching'] as const)('gives identical reports on two runs of the %s player on a seed', (player) => {
+    const run = () => runPace({ hours: 15, milestones: MILESTONES, player: PLAYERS[player], seed: 42 });
     expect(formatReport(run())).toEqual(formatReport(run()));
     expect(run()).toEqual(run());
-  }, 30_000);
+  }, 120_000);
 });

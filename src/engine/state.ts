@@ -3,7 +3,7 @@
  * lookups every engine module shares. Imports no other engine logic, so the
  * engine's modules can depend on it without depending on each other.
  */
-import { ZERO, type Num } from './num';
+import { add, ZERO, type Num } from './num';
 import type { CellKey, Hex, Hive, Planet, SigilKind, Variety } from './hive';
 import type { Concept, Grimoire } from './grimoire';
 
@@ -23,6 +23,14 @@ export interface GameState {
   /** How many swarms have refounded the hive; 0 until spec 06. */
   readonly swarms: number;
   readonly honey: Num;
+  /**
+   * Honey made since the hive was founded, in flow and breathers (confirmed
+   * hidden flow included), whatever has been spent: what royal jelly scales by.
+   * Reset by a swarm.
+   */
+  readonly hiveHoney: Num;
+  /** The swarm currency, paid by each swarm and kept across all of them. */
+  readonly royalJelly: Num;
   /** Qi fixed by ☽ glyphs during flow, held for the next breather. */
   readonly tide: Num;
   /**
@@ -79,7 +87,7 @@ export interface GameState {
    * part, and is settled when the report is answered.
    */
   readonly report: SessionReport | BreatherEntry | null;
-  /** Every ended flow session and breather, oldest first. Append-only real-life record (ADR-0002). */
+  /** Every ended flow session and breather, and every swarm, oldest first. Append-only real-life record (ADR-0002). */
   readonly history: readonly HistoryEntry[];
   /** The length in seconds of the banked breather, or null when none is banked. At most one is held. */
   readonly banked: number | null;
@@ -97,7 +105,44 @@ export interface GameState {
    * purchase like honey, so not real-life progress (ADR-0002).
    */
   readonly zodiac: SignLevels;
+  /**
+   * Each Queen row item's level, 0 when absent. Bought with royal jelly in
+   * tending and kept across every swarm.
+   */
+  readonly queen: QueenLevels;
+  /**
+   * The zodiac auto-buy toggle (spec 07): a permanent setting, on by default
+   * and kept across swarms. Buys only in an arc whose rules have `autoBuy`.
+   */
+  readonly autoBuy: boolean;
+  /**
+   * Each decan's level, 0 when absent. Bought with honey in tending, like
+   * sign levels, and cleared by a swarm.
+   */
+  readonly decans: DecanLevels;
+  /**
+   * The decans revealed, in the order revealed: a sign's three once it first
+   * reaches level 10 in Citrinitas. A permanent record, kept by every swarm.
+   */
+  readonly revealedDecans: readonly Decan[];
+  /**
+   * Whether the Abyss is crossed: the Supernals sanctum conquered (spec 07).
+   * A permanent fact, kept by every swarm; spec 08 opens its far side from it.
+   */
+  readonly abyssCrossed: boolean;
 }
+
+/** One of the 36 decans: a sign's first, second or third ten degrees (spec 07). */
+export type Decan = `${Sign} ${'I' | 'II' | 'III'}`;
+
+/** A level for each decan, 0 when absent. */
+export type DecanLevels = Readonly<Partial<Record<Decan, number>>>;
+
+/** The Queen row's five items (spec 06, #64, #75). */
+export type QueenItem = 'startingHoney' | 'multiplier' | 'conquest' | 'conduit' | 'kit';
+
+/** A level for each Queen row item, 0 when absent. */
+export type QueenLevels = Readonly<Partial<Record<QueenItem, number>>>;
 
 /** A level for each sign, 0 when absent: a state's sign levels, or a per-sign number like a base cost. */
 export type SignLevels = Readonly<Partial<Record<Sign, number>>>;
@@ -156,11 +201,41 @@ export interface SessionEntry {
   readonly honey: Num;
 }
 
-/** One entry of the history: a flow session or a breather. */
-export type HistoryEntry = SessionEntry | BreatherEntry;
+/** One swarm, as the history keeps it: when, the royal jelly it paid, and the swarm count it made. */
+export interface SwarmEntry {
+  readonly kind: 'swarm';
+  readonly at: number;
+  readonly jelly: Num;
+  readonly swarms: number;
+}
+
+/** One entry of the history: a flow session, a breather or a swarm. */
+export type HistoryEntry = SessionEntry | BreatherEntry | SwarmEntry;
+
+/** `state` with `made` honey made by the hive: added to honey and to the hive's honey made. */
+export const earn = <S extends Pick<GameState, 'honey' | 'hiveHoney'>>(state: S, made: Num): S => ({
+  ...state,
+  honey: add(state.honey, made),
+  hiveHoney: add(state.hiveHoney, made),
+});
+
+/**
+ * What the Goal line and the Supernals' points are judged from: the layout,
+ * the unsealed planets, the swarm count (which gives the arc), the history
+ * (the jelly the swarms paid), whether the Abyss is crossed and the qi each
+ * qliphah has absorbed (absent counts as not crossed and none absorbed).
+ */
+export type Judged = Pick<GameState, 'hive' | 'unsealed' | 'swarms' | 'history'> & Partial<Pick<GameState, 'abyssCrossed' | 'absorbed'>>;
+
+/** The royal jelly every swarm so far has paid, in all: spent or not, it only grows. */
+export const jellyPaid = (state: Pick<GameState, 'history'>): Num =>
+  state.history.reduce((paid, e) => (e.kind === 'swarm' ? add(paid, e.jelly) : paid), ZERO);
 
 /** Whether a history entry or report is a breather's. */
 export const isBreather = (e: HistoryEntry): e is BreatherEntry => e.kind === 'breather';
+
+/** Whether a history entry is a flow session's. */
+export const isSession = (e: HistoryEntry): e is SessionEntry => e.kind === 'session';
 
 /**
  * What the end-of-session summary shows: the session, its habit's planet, the
@@ -290,4 +365,8 @@ export type Action =
   | { readonly type: 'remove'; readonly cell: Hex; readonly at: number }
   | { readonly type: 'target'; readonly cell: Hex; readonly at: number }
   | { readonly type: 'clearTarget'; readonly at: number }
-  | { readonly type: 'buySign'; readonly sign: Sign; readonly max: boolean; readonly at: number };
+  | { readonly type: 'buySign'; readonly sign: Sign; readonly max: boolean; readonly at: number }
+  | { readonly type: 'buyDecan'; readonly decan: Decan; readonly max: boolean; readonly at: number }
+  | { readonly type: 'buyQueen'; readonly item: QueenItem; readonly max: boolean; readonly at: number }
+  | { readonly type: 'swarm'; readonly at: number }
+  | { readonly type: 'setAutoBuy'; readonly on: boolean; readonly at: number };

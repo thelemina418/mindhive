@@ -26,6 +26,10 @@ _Avoid_: Class, color, faction
 One of the 22 connections between planets on the Tree of Life. A path becomes active when a connected chain on the hive links its two planets. Each path is named by its Hebrew letter and tarot trump.
 _Avoid_: Chord, synergy, combo, link
 
+**Path names**:
+Each path is named by its Hebrew letter, following the Golden Dawn attributions. Nigredo: Samekh ☉–☽ (Temperance), Ayin ☉–☿ (Devil), Nun ☉–♀ (Death), Resh ☿–☽ (Sun), Tzaddi ♀–☽ (Star), Peh ☿–♀ (Tower). Albedo: Teth ♃–♂ (Strength), Lamed ♂–☉ (Justice), Yod ♃–☉ (Hermit), Kaph ♃–♀ (Wheel of Fortune), Mem ♂–☿ (Hanged Man). Citrinitas: Zain ♄–☉ (Lovers), Cheth ♄–♂ (Chariot).
+_Avoid_: Numbering paths, naming them by their trump alone
+
 **Glyph**:
 A planetary piece placed in a cell. It has a planet, a principle and an element affinity, and is placed from that planet's allowance.
 _Avoid_: Module, unit, tower, piece
@@ -35,8 +39,24 @@ A non-planetary occult piece placed in a cell, such as a conduit or a ward, that
 _Avoid_: Wire, spacer, connector, module
 
 **Sanctum**:
-A qliphah that holds a locked planet, marked with that planet's dim glyph. Conquering it unseals the planet for good.
+A qliphah that holds a locked planet, marked with that planet's dim glyph. Conquering it unseals the planet for good. One sanctum holds the **Supernals** instead of a planet: conquering it crosses the **Abyss**.
 _Avoid_: Boss, vault, gate
+
+**Averse shell**:
+A named greater qliphah in a Citrinitas hive, the averse of a planet or a sign. There are eighteen: six **planetary shells** and twelve **zodiacal shells**. Each fall is a milestone, counted when it falls, in whatever order the hive reaches them, and leaves its planet or sign **rectified**. ♄ has no shell: its averse, Satariel, is its sanctum.
+_Avoid_: Boss, elite, named qliphah, miniboss
+
+**Planetary shell**:
+The averse shell of one of the six planets other than ♄, on ring 4's corners: Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃. Their resistance rises in that order from ring 4's own. The Supernals sanctum accepts Spirit only once the hive's six have fallen.
+_Avoid_: Corner shell, greater shell
+
+**Zodiacal shell**:
+The averse shell of one of the twelve signs, at its ring's ordinary resistance: Ba'airiron ♈, Adimiron ♉, Tzalalimiron ♊, Shichiriron ♋, Shalehbiron ♌, Tzaphiriron ♍, A'abiriron ♎, Necheshthiron ♏, Nachashiron ♐, Dagdagiron ♑, Bahimiron ♒, Nashimiron ♓. Six lie on ring 3's corners and six on the middle cell of each side of ring 4, sign to cell drawn from the seed; one whose cell is a sanctum's moves to the next free cell along its ring.
+_Avoid_: Lesser shell, sign shell
+
+**Rectified**:
+The state of a planet or sign whose averse shell has fallen in this hive, until the swarm. A rectified sign's levels count for a multiple in both of its effects, at the same cost; qi on a route through a rectified planet's glyphs is multiplied, once however many of them it passes (the planet's own multiplier, raised).
+_Avoid_: Buffed, blessed, boosted, empowered
 
 **Qliphah** (pl. **Qliphoth**):
 A shell, the hostile presence that occupies sealed cells. Conquering it is how the hive gains cells.
@@ -47,7 +67,7 @@ The share of the qi leaving a glyph that the qliphoth beside it take: 5% for eac
 _Avoid_: Leak, loss, damage, tax
 
 **Target**:
-The one qliphah, bordering the hive, that the player has chosen to conquer. Every glyph bordering it diverts qi into it during flow and breathers. It is chosen and cleared only in tending, and not while an honesty report is owed.
+The one qliphah, bordering the hive, that the hive is set to conquer. Every glyph bordering it diverts qi into it during flow and breathers. The player chooses or clears it only in tending, and not while an honesty report is owed. In Albedo the hive also chooses one itself when a conquest completes: the bordering qliphah with the least resistance left that some glyph would divert into. A target the player chooses stays until it is conquered.
 _Avoid_: Focus, aim, selection, enemy
 
 **Element-locked**:
@@ -73,6 +93,58 @@ _Avoid_: Wire, spacer, bridge
 **Variety names**:
 Each variety has a proper name (Sol, Luna, Hermes, Aphrodite…), which is always shown next to its planet glyph.
 
+**Second variety**:
+A planet's second kind of glyph, available in Albedo from that planet's level 3. It comes alongside the level's +1 allowance, never instead of it: a planet's allowance is shared by all its varieties, and the player chooses which to place.
+_Avoid_: Upgrade, evolution, replacement
+
+**Thoth**:
+☿'s second variety (Mercury, Air). It conducts in a straight line across one empty cell: a route may jump that cell, which counts as no distance for routing and path reach.
+_Avoid_: Bridge, teleport, Hermes II
+
+**Selene**:
+☽'s second variety (Salt, Water). During flow it fixes Tide from every route beside it, not only the one through it. During a breather, glyphs beside it are not drained.
+_Avoid_: Luna II, full moon, tide pool
+
+**Helios**:
+☉'s second variety (Sulphur, raw). A source like Sol whose qi shines in a straight line across any number of empty cells to the first glyph or sigil, or to the Heart: that line is one step, and the cells it crosses are not on the route.
+_Avoid_: Beam, laser, Sol II
+
+**Shemesh**:
+☉'s third variety (Sulphur, Fire), granted at ☉ level 7 in Citrinitas. A source like Sol. The qi it sends into the Heart (its own, and any route's it passes on) arrives as **Spirit**, so it works only from ring 1. It is not a **Meeting**.
+_Avoid_: Sol III, Spirit glyph, quickener
+
+**Levanah**:
+☽'s third variety (Salt, Water), granted at ☽ level 7 in Citrinitas. It fixes Tide like Luna. For **Meetings**, Levanah and the cells two steps from it in a straight line count as beside each other, whatever lies between; routes are unchanged.
+_Avoid_: Luna III, mirror, reflector
+
+**Kokab**:
+☿'s third variety (Mercury, Air), granted at ☿ level 7 in Citrinitas. For **Meetings**, the qi leaving it carries every tint its route has taken so far, not only the last, so one route through Fire, Water and Earth glyphs, then Kokab, meets there.
+_Avoid_: Hermes III, collector, prism
+
+**Nogah**:
+♀'s third variety (Mercury, Earth), granted at ♀ level 7 in Citrinitas. It links to the six cells two steps away that lie between the straight lines, each one step long for routing and path reach, whatever lies between.
+_Avoid_: Aphrodite III, knight, bridge
+
+**Ishtar**:
+♀'s second variety (Mercury, Water). It diverts into the target from up to two cells away, so a glyph set back from the qliphoth, out of their drain, can still feed a conquest.
+_Avoid_: Magnet, ranged, Aphrodite II
+
+**Ares**:
+♂'s first variety (Sulphur, Fire). The qi it diverts into the target counts ×2 against the qliphah's resistance; the doubling acts only on conquest, so it never reaches honey.
+_Avoid_: Mars glyph, berserker, damage
+
+**Zeus**:
+♃'s first variety (Sulphur, Air). The qi on any route passing Zeus or a glyph beside him is multiplied ×1.5, once per route however many such glyphs or Zeuses it passes. A geometry factor: it depends on the layout, never on a level.
+_Avoid_: Jupiter glyph, aura, buff
+
+**Kronos**:
+♄'s first variety (Salt, Earth), granted when ♄ is unsealed and Citrinitas begins. Its Salt fixes no Tide. It works by restriction and crystallisation: it closes two of its sides to routes and leaves a crystal where its qi passes.
+_Avoid_: Saturn glyph, blocker, wall
+
+**Shabbathai**:
+♄'s second variety (Salt, Air), granted at ♄ level 3 in Citrinitas. Kronos's counterpart: it closes the sides Kronos leaves open, so routes step to and from it only along its own ring, and like Kronos it leaves a crystal where its qi passes. Its Salt fixes no Tide.
+_Avoid_: second Kronos, gate, turnstile
+
 ### Resources
 
 **Qi**:
@@ -84,8 +156,12 @@ The kind of a portion of qi: 🜂 Fire, 🜄 Water, 🜁 Air, 🜃 Earth, and la
 _Avoid_: Subtype, flavor, color
 
 **Spirit**:
-The rare fifth element, which crowns the four and unlocks in the mid-game.
+The rare fifth element (🜀), which crowns the four and unlocks in Citrinitas. It forms only at a **Meeting** (or at the Heart by ☉'s **Shemesh**). No glyph tints qi Spirit, and Spirit is never tinted again. It has its own hue, used for nothing else. At the Heart it makes honey with no triplicity bonus.
 _Avoid_: Aether, quintessence (as UI terms)
+
+**Meeting**:
+A glyph or Conduit that qi passes through, where the qi leaving the cell itself and the qi leaving the occupied cells beside it carry Fire, Water, Air and Earth between them. The Heart and stranded cells count for nothing. All the qi leaving a meeting is Spirit.
+_Avoid_: Fusion, combo, synergy
 
 **Principle**:
 What a glyph does to qi: ☿ Mercury conducts it, 🜍 Sulphur multiplies it, 🜔 Salt fixes it.
@@ -96,7 +172,7 @@ Qi that no glyph has tinted yet. It is emitted by ☉ sources.
 _Avoid_: Neutral qi, base qi
 
 **Tint**:
-The element a glyph gives to the qi passing through it. The last tint wins.
+The element a glyph gives to the qi passing through it. The last tint wins, except over Spirit, which keeps its own.
 _Avoid_: Convert, transmute (in UI), dye
 
 **Tide**:
@@ -137,13 +213,41 @@ _Avoid_: Combat, attack, battle, clear
 The prestige reset: the hive is refounded with a new arrangement of qliphoth, keeping real-life progress and prestige currency.
 _Avoid_: Prestige, rebirth, ascension, era (in player-facing copy)
 
+**Crystal**:
+A cell's lasting multiplier left by ♄. At the end of each credited flow session, a cell holding a Kronos with qi passing through it becomes a crystal. It is a mark on the cell, not an occupant. It stays when Kronos moves on, until the swarm, and a route through it takes ×1.5 once, however many crystals it passes.
+_Avoid_: buff, stack, charge
+
+**Milestone**:
+A moment the player sees when something new becomes reachable: an unlock, a reveal, a new variety, a Grimoire entry, or the Goal line moving on. A measurable step, such as a ring falling, is a milestone only when the game marks it as such a moment; a number rising on its own is not. Most milestones recur in every hive; a recurring one counts when it opens something in that hive (a new ring to target, a new Goal line), and needs grant nothing.
+_Avoid_: Beat (in docs), achievement, checkpoint
+
+**Flat stretch**:
+Credited time within one hive with no milestone. The pacing law allows none longer than 3h, in every arc; past that, add something to reach rather than flatten costs.
+_Avoid_: Gap, dead zone, grind
+
 **Royal jelly**:
 The prestige currency, carried from hive to hive across swarms.
 _Avoid_: Prestige points, arete, essence
 
+**Queen row**:
+The row of permanent upgrades bought with royal jelly, shown in tending from the first swarm on: starting honey, a honey multiplier, a conquest multiplier, permanent Conduit allowance and a starting kit.
+_Avoid_: Prestige shop, upgrade tree, perks
+
+**Conquest multiplier**:
+The Queen row item that makes qi diverted into the target count more times against its resistance. It adds no honey: the route loses only the qi itself.
+_Avoid_: Damage boost, attack, power
+
+**Starting kit**:
+Ring-1 cells a new hive opens with already conquered, bought on the Queen row. They count toward no conquest and no royal jelly.
+_Avoid_: Head start, bonus
+
 **Abyss**:
-The great divide between the seven planets and the Supernals, and the hardest wall in the game.
+The great divide between the seven planets and the Supernals, and the hardest wall in the game. On the map it is ring 5, drawn as a dark ring from the moment ♄ is unsealed, with the Supernals sanctum on it. Conquering that sanctum crosses the Abyss: a permanent fact, kept by every swarm.
 _Avoid_: Wall, barrier
+
+**Supernals**:
+The three highest sephiroth beyond the Abyss, and the sanctum that holds them: one ring-5 cell, marked by three dim points. It accepts only Spirit, and its resistance is far beyond any ring's. Its points light one by one, Binah, Chokmah, then Kether, as the Spirit it has absorbed climbs toward its resistance; each is a milestone, and only the last crosses the Abyss.
+_Avoid_: Boss, final gate
 
 **Philosopher's Stone**:
 The final project of Rubedo. Completing it ends the designed game.
@@ -154,7 +258,7 @@ The endless post-game after the Stone is completed.
 _Avoid_: Endgame, infinity mode, NG+
 
 **Arc**:
-One of the four macro stages of the whole game, named for the stages of the Magnum Opus: Nigredo, Albedo, Citrinitas, Rubedo. Each arc adds new gameplay and automates the old.
+One of the four macro stages of the whole game, named for the stages of the Magnum Opus: Nigredo, Albedo, Citrinitas, Rubedo. Each arc adds new gameplay and automates the old. The arc is derived from the state (Nigredo until the first swarm, Albedo from it while ♄ is sealed, Citrinitas once ♄ is unsealed), never stored (ADR 0006).
 _Avoid_: Act, chapter, layer, era
 
 **Zodiac**:
@@ -165,16 +269,28 @@ _Avoid_: Upgrade shop, skill tree, perks
 One of the twelve zodiac purchases (♈ to ♓), each with a level and a ruling planet. It is bought with honey, a level at a time.
 _Avoid_: Upgrade, perk, node
 
+**Decan**:
+One of the 36 ten-degree divisions of the zodiac, three per sign, each ruled by a planet in the Chaldean order: the second honey row, from Citrinitas. A sign's three decans are revealed when it reaches level 10 and stay revealed for good; their levels are bought with honey and cleared by a swarm. A decan acts only on routes through its shape, formed by its ruler's glyphs.
+_Avoid_: Sub-sign, perk, node
+
+**Shape**:
+The arrangement a decan asks of its ruler's glyphs: a line (three in a straight line), a triangle (three mutually adjacent) or a ring (six around one cell). A layout condition, never a level.
+_Avoid_: Pattern, formation, combo
+
 **Ruler**:
-The planet a sign strengthens. A sign can be bought only once its ruler is unsealed.
+The planet a sign strengthens. The levels of a planet's signs add up to one multiplier, which applies once to the qi on every route that passes one of that planet's glyphs, however many of them the route passes. A sign can be bought only once its ruler is unsealed.
 _Avoid_: Owner, parent
+
+**Auto-buy**:
+Citrinitas's zodiac automation: whenever honey is credited (a visible flow session ending, a breather ending, a report answered Working), sign levels are bought one at a time, the cheapest next level first, until none is affordable. Never with a report owed, and never decans or the Queen row. A permanent toggle, on by default and kept across swarms.
+_Avoid_: Autobuyer, auto-purchase, automation (alone)
 
 **Triplicity**:
 The three signs of one element (Fire ♈♌♐, Earth ♉♍♑, Air ♊♎♒, Water ♋♏♓), whose levels add to that element's honey.
 _Avoid_: Group, set, family
 
 **Variety**:
-A distinct kind of glyph within a planet, unlocked at milestone planet levels.
+A distinct kind of glyph within a planet, unlocked at milestone planet levels. The planet's allowance is shared by its varieties.
 _Avoid_: Subtype, upgrade, variant, model
 
 **Attunement**:
