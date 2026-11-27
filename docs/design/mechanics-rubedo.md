@@ -25,3 +25,13 @@ The fourth arc, built by spec 08 (`docs/spec/08-rubedo.md`, issue #49). Every im
 - **Gimel**, Heart–☉ (High Priestess): `Spirit reaching the Heart +50%`. A walk that arrives at the Heart as Spirit takes `1 + TUNING.paths.Gimel × strength`, once per walk, after `intoTheHeart` (Shemesh) and before honey or the Stone read it. Qi arriving with any other tint is unchanged. It scales qi, never honey (ADR 0001). **0.5, provisional.**
 - **Rates cache.** `hiveRates`'s last key is now `${mode}:${arc}`, since the arc decides both whether Spirit forms and which paths may be active.
 - **Grimoire.** Each Rubedo path is a concept of its own (`Beth`, `Gimel`), revealed when the path is first active; its words are in `ui/GrimoirePaths.tsx`.
+
+## Auto-swarm (#55)
+
+- `state.autoSwarm` is `{ on, threshold }`: off with a null threshold in a new game, kept by every swarm (not listed among `SWARM.keeps`, like the auto-buy toggle). The threshold is a whole number of royal jelly, at least 1, held as a `Num`.
+- `setAutoSwarm { on, threshold }` is tending only. It refuses (the very same state) a threshold that is not null or whole and at least 1, and turning on with no threshold. Turning off keeps the threshold.
+- `autoSwarm(state, at)` runs at each point where honey is credited in tending, before auto-buy: `endFlow`, `answerHonesty` with Working, `endBreather`, and a breather or flow session running out in `advanceTo`. It acts only in an arc whose rules have `autoSwarm` (Rubedo), with the setting on, when `canSwarm` holds (so never with a report owed) and `jellyGain` ≥ the threshold. It is the player's `swarm`, then auto-buy runs on the new hive, spending its starting honey.
+- The report just made survives the swarm (a manual swarm clears it) and gains `swarmed`, the jelly paid; the summary adds `Swarmed · +<jelly> royal jelly`. `swarmed` is report-only: `SessionReport.swarmed?` and `BreatherReport` (a `BreatherEntry` with `swarmed?`); the history keeps the breather entry and the swarm entry apart, as before.
+- The Inspector on auto-swarm (`Inspected` `'autoSwarm'`) suggests the jelly the last swarm paid (`lastSwarmJelly`) when no threshold is set.
+- Disclosure `autoSwarm` and the Grimoire's `Auto-swarm` concept appear from the crossing (`arcRules(arcOf(s)).autoSwarm`).
+- Save v19 adds `autoSwarm: { on: false, threshold: null }`. `isGameState` checks it with `autoSwarmFits`, since the template's null threshold lets `fits` accept anything.

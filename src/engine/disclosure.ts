@@ -27,6 +27,7 @@ export type Disclosed =
   | 'goal'
   | 'beginFlow'
   | 'swarm'
+  | 'autoSwarm'
   | 'target'
   | 'zodiac'
   | 'decans'
@@ -74,6 +75,8 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     'beginFlow',
     // The Swarm button, once ☿ and ♀ are unsealed (permanent, so it never flickers).
     ...(swarmUnsealed(state.unsealed) ? (['swarm'] as const) : []),
+    // The auto-swarm control beside it, in an arc that swarms by itself (from the crossing).
+    ...(arcRules(arcOf(state)).autoSwarm ? (['autoSwarm'] as const) : []),
     // The flow screen's Conquest bar, only while a target is set.
     ...(hive.target ? (['target'] as const) : []),
     // The zodiac row, once the Grimoire's Zodiac concept has appeared (the first

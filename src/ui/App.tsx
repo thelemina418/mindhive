@@ -12,6 +12,7 @@ import { DecanRow } from './DecanRow';
 import { ConquestBar } from './ConquestBar';
 import { BeginFlowDialog, openDraft, type BeginDraft } from './BeginFlowDialog';
 import { SwarmDialog } from './SwarmDialog';
+import { AutoSwarmControl } from './AutoSwarm';
 import { BreatherSummary, SessionSummary } from './SessionSummary';
 import { Grimoire } from './Grimoire';
 import { SaveControls, type SaveControlsProps } from './SaveControls';
@@ -217,6 +218,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           {`Swarm · ${fmt(jellyGain(s))} jelly`}
         </button>
       )}
+      {tending && shows.has('autoSwarm') && <AutoSwarmControl state={s} onOpen={() => (inspected.value = 'autoSwarm')} />}
       {swarmable && swarming?.value && <SwarmDialog state={s} open={swarming} dispatch={dispatch} now={now} />}
       {s.session.mode === 'flow' && <LevelBar state={s} />}
       {s.session.mode === 'flow' && shows.has('target') && <ConquestBar state={s} />}

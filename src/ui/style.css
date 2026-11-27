@@ -420,3 +420,22 @@ summary {
   color: var(--gold);
   opacity: 1;
 }
+
+/* Auto-swarm (#55): its control beside the Swarm button and its Inspector, engraved in gold on the ground, like every control. */
+.auto-swarm {
+  color: var(--gold);
+  background: var(--ground);
+}
+
+button.auto-swarm {
+  margin-left: 0.5rem;
+}
+
+.auto-swarm input {
+  width: 6rem;
+  font: inherit;
+  color: var(--gold);
+  background: var(--ground);
+  border: 1px solid var(--gold);
+  border-radius: 0;
+}
