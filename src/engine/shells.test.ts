@@ -81,14 +81,15 @@ describe('averse shells in the generator', () => {
       albedoSaturn: digest(['Mercury', 'Venus', 'Mars', 'Jupiter'], 600, 2),
       citrinitas: digest(ALL, 0, 3),
       citrinitasAbyss: digest(ALL, 2000, 5),
-      crossed: digest(ALL, 2000, 6, true),
+      // A hive founded in Rubedo (#51): radius 5, ring 5's draws after every other.
+      rubedo: digest(ALL, 2000, 6, true),
     }).toEqual({
       nigredo: '84c28918e7812ad6',
       albedo: 'bacbd723125cb485',
       albedoSaturn: '6c31e85db325148c',
       citrinitas: 'dd26b6313fb3fcc5',
       citrinitasAbyss: '7548de93d480d971',
-      crossed: '81124cbd94031527',
+      rubedo: 'b8b12ff74c2e2050',
     });
   });
 });

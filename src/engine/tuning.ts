@@ -183,9 +183,10 @@ export const TUNING = {
       sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Supernals: 60_000 },
       shells: { Moon: 1, Mercury: 1.02, Venus: 1.05, Sun: 1.1, Mars: 1.3, Jupiter: 1.6 },
     },
-    // Provisional (#50): Citrinitas's table, until the radius 5 ticket (#51) adds ring 5 and the derive ticket tunes it.
+    // Provisional (#50, #51): Citrinitas's table, with ring 5 at ×2.5 ring 4's resistance, until the derive ticket tunes it.
+    // Rubedo's Supernals cell is laid open, so its multiple here is never read.
     Rubedo: {
-      rings: [1_000, 18_000, 40_000, 100_000],
+      rings: [1_000, 18_000, 40_000, 100_000, 100_000 * 2.5],
       sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Supernals: 60_000 },
       shells: { Moon: 1, Mercury: 1.02, Venus: 1.05, Sun: 1.1, Mars: 1.3, Jupiter: 1.6 },
     },

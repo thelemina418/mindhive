@@ -63,15 +63,15 @@ export interface ArcRules {
  * Each arc's fixed rules (progression-map.md). Albedo reaches ring 3, where
  * the ♂ and ♃ sanctums sit, and targets automatically (06-albedo.md).
  * Citrinitas reaches ring 4 and buys zodiac levels itself (07-citrinitas.md).
- * Rubedo keeps Citrinitas's rules and adds auto-swarm (08-rubedo.md); its
- * radius stays 4 until the radius 5 ticket (#51), so a hive founded in Rubedo
- * is laid out as a Citrinitas hive with the Abyss crossed.
+ * Rubedo keeps Citrinitas's rules, adds auto-swarm and reaches ring 5, the
+ * lifetime maximum (08-rubedo.md, #51): a hive founded in Rubedo maps all 91
+ * cells, its Supernals cell open within the radius.
  */
 const RULES: Readonly<Record<BuiltArc, Omit<ArcRules, 'resistance'>>> = {
   Nigredo: { radius: 2, automatedTargeting: false, autoBuy: false, spirit: false, revealsDecans: false, varieties: 1, autoSwarm: false },
   Albedo: { radius: 3, automatedTargeting: true, autoBuy: false, spirit: false, revealsDecans: false, varieties: 2, autoSwarm: false },
   Citrinitas: { radius: 4, automatedTargeting: true, autoBuy: true, spirit: true, revealsDecans: true, varieties: 3, autoSwarm: false },
-  Rubedo: { radius: 4, automatedTargeting: true, autoBuy: true, spirit: true, revealsDecans: true, varieties: 3, autoSwarm: true },
+  Rubedo: { radius: 5, automatedTargeting: true, autoBuy: true, spirit: true, revealsDecans: true, varieties: 3, autoSwarm: true },
 };
 
 /** `arc`'s rules: its radius and targeting, and its tuned resistance table. */

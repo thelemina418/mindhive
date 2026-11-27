@@ -5,7 +5,7 @@
  */
 import { arcOf, arcRules } from './arc';
 import { TUNING, type BuiltArc } from './catalogue';
-import { hexOf, keyOf, OPENING_DIRECTION, ring, type Hive, type Planet } from './hive';
+import { hexOf, HIVE_RADIUS, keyOf, neighbours, OPENING_DIRECTION, ring, type Hex, type Hive, type Planet } from './hive';
 import { pointLit, type SupernalPoint } from './supernals';
 import { bordersHive, isTargetable } from './target';
 import { planetaryStanding } from './shells';
@@ -212,15 +212,31 @@ export function rubedoHive(state: Pick<Judged, 'hive' | 'abyssCrossed'>): boolea
 }
 
 /**
+ * Whether ring 5 is reached (#51): one of its qliphoth, within the hive's
+ * radius, can be targeted from the hive grown out of the Heart, that is it
+ * borders an open cell other than the Supernals cell, which a Rubedo hive
+ * lays open on ring 5 from the start. Per hive; never in the hive the Abyss
+ * fell in, whose radius is 4.
+ */
+function ring5Reached({ hive }: Pick<Judged, 'hive'>): boolean {
+  const grown = (n: Hex) => keyOf(n) !== hive.sanctums.Supernals && hive.cells[keyOf(n)]?.kind === 'open';
+  return Object.keys(hive.cells).some((k) => {
+    const c = hexOf(k);
+    return ring(c) === HIVE_RADIUS && ring(c) <= hive.maxRadius && isTargetable(hive, c) && neighbours(c).some(grown);
+  });
+}
+
+/**
  * Rubedo's priority list (spec 08), from the moment the Abyss is crossed.
  * The first two are per hive; `Swarm` is done once a hive has been founded
- * in Rubedo (`rubedoHive`), so the hive the Abyss fell in shows it. Later
- * Rubedo tickets append their items.
+ * in Rubedo (`rubedoHive`), so the hive the Abyss fell in shows it. Then
+ * `Reach ring 5`, per hive (#51). Later Rubedo tickets append their items.
  */
 const RUBEDO_GOALS: readonly GoalItem[] = [
   { id: 'place-sol', text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
   { id: 'conquer-heart-shell', text: 'Conquer the shell beside the Heart', done: shellConquered },
   { id: 'swarm', text: 'Swarm', done: rubedoHive },
+  { id: 'reach-ring-5', text: 'Reach ring 5', done: ring5Reached },
 ];
 
 /**
