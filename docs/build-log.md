@@ -2046,3 +2046,31 @@ With #35's provisional multiples and #36's thirds, the plain player had 55 flat 
 | 5 | 129.2 (13) | 9 (8.3h; 17.1h): Chokmah 120.8h → crossed 129.2h is now one stretch | 10 (8.3h; 12.4h) |
 | 7 | 140.0 (13) | 13 (6.7h; 15.8h): Chokmah 134.2h → crossed 140.0h, 5.8h | 12 (6.7h; 13.0h) |
 | 42 | 131.7 (14) | 13 (5.0h; 11.0h) | same |
+
+### #33 re-opened: what no milestone inside the rings can reach
+
+**Not built.** #34–#37 are all on the branch and nothing of theirs is owed. This is a probe of what would still be flat if more milestones were added, for the next grilling round. No code changed.
+
+**The probe** (plain player, seeds 1, 4, 5, 7 and 42, 150h; a script outside the repo). It ran `runPace` with the registry's milestones and one recurring probe for every cell conquered in a Citrinitas hive, by ring and in all, and for each shell at the tending it actually fell. A milestone that grants nothing does not change the run, so any set could be judged afterwards with `citrinitasGap`'s rule. Probes between Abyss reached and the crossing are left out, as the Goal line names the points there.
+
+| Milestones counted | Flat stretches over 3h (seeds 1, 4, 5, 7, 42) | Longest |
+|---|---|---|
+| Today's (rings, shells in the order of the spheres, points) | 12, 13, 9, 13, 13 | 5.0–8.3h |
+| Each shell when it falls, in any order | 8, 8, 5, 10, 9 | 4.2–8.3h |
+| The same, with each ring's halfway mark | 6, 5, 4, 8, 7 | 4.2–8.3h |
+| The same, with ring 3 in thirds and ring 4 in quarters | 3, 4, 3, 5, 4 | 3.3–8.3h |
+| Every sixth conquest, then every third after the 36th | 1, 3, 1, 3, 1 | 3.3–8.3h |
+| **Every single conquest** | **1, 3, 1, 3, 1** | 3.3–8.3h |
+
+**What it shows**
+- **A hive is fast, then slow.** It conquers about 35 of its 60 cells in its first 2.5h and the other 25 at one to three a tending, over 10–15h. Ring 4's cells fall while ring 3 still stands, so `Conquer ring 3` and the shells' Goal lines wait on a few last cells.
+- **The shells do not fall in the order of the spheres.** They fall as the hive reaches their corners (seed 1's hive 9: ☉, ♀, ☽, ☿, ♂, ♃). The Goal line names them in order, so a shell that fell early is counted late, several at one tending. Counting each as it falls removes about a third of the flat stretches.
+- **Nine flat stretches are left even when every conquest counts**, so no milestone inside the rings can pass the check:
+  - **The hold**, seven of them. Two points split it into three steps, and it lasts 14.2h on seed 5, 11.7h on seed 7 and 10.8h on seed 4: at least one step is over 3h whatever the thresholds. Steps of three cycles (2.5h) need a hold of 7.5h or less, or more steps. (Seed 1: Abyss reached → First Spirit, 3.3h. Seed 4: three steps of 3.3–4.2h. Seed 5: Chokmah → crossed, 8.3h. Seed 7: 3.3h and 5.8h.)
+  - **The ♄ hive**, two: 6.7h on seed 7 and 3.3h on seed 42, from ♄ unsealed to its swarm. It is an Albedo hive with no recurring milestone, and its Goal line asks to `Swarm`.
+
+**Owed to the maintainer** (#33 says the shape of new content is theirs):
+- Something to reach inside rings 3 and 4, about every third conquest once the hive slows.
+- Whether the shells count as they fall, or the Goal line keeps the order of the spheres.
+- The hold: a shorter one, or more steps than three points.
+- The ♄ hive: whether its hours after ♄ is unsealed are judged at all.
