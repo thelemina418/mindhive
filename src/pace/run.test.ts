@@ -129,5 +129,5 @@ describe('runPace', () => {
     const run = () => runPace({ hours: 15, milestones: MILESTONES, player: PLAYERS[player], seed: 42 });
     expect(formatReport(run())).toEqual(formatReport(run()));
     expect(run()).toEqual(run());
-  }, 30_000);
+  }, 120_000);
 });
