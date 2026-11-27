@@ -2174,3 +2174,36 @@ This is the probe's result, now from the runner. The hold shows only one because
 - **Rectification does not speed conquest.** In hives 9–13 every ring and shell falls at the same hour as without it (seed 5, to the tending). A hive conquers as fast as its glyphs reach cells, not as fast as it makes qi (#37). So Citrinitas hives keep their 12.5–17.5h, and rings 3 and 4 have nothing to take back.
 - **It shortens the hold**, since by the gate all six planets are rectified and the meeting's Spirit is several times stronger. At ×60 000 the hold is 0–5 cycles; seeds 1 and 42 cross at the tending the gate opens, lighting every point at once, so no point is recorded there.
 - The pins record these hours. The crossing's 130–140h bound stays a `todo` for #48.
+
+### #48 Re-derive the tables: stopped, the crossing window cannot be met with the gate
+
+**Not built.** The scan shows no table meets #33's acceptance, so by its rule the ticket stops here and nothing is relaxed. `TUNING` is as #46 left it (Supernals ×60 000, points 0.1 and 0.3, rectified ×1.5 and ×1.5), and the pin test's 130–140h bound is still a `todo`.
+
+**The scan** (plain player, seeds 1, 4, 5, 7 and 42, 150h; a script outside the repo that sets `TUNING` and runs `runPace` with the registry and a probe for each 5% of the Supernals absorbed). Credited hours; "gate" is `Abyss reached`, the sixth planetary shell falling.
+
+| Seed | Crossing hive founded | Gate opens | Crossed at ×60 000 | ×120 000 | ×250 000 | ×500 000 | ×60 000, no rectification |
+|---|---|---|---|---|---|---|---|
+| 1 | 119.2 | 136.7 | 136.7 | 136.7 | 137.5 | 138.3 | 138.3 |
+| 4 | 122.5 | 135.8 | 140.0 | 141.7 | 145.0 | 150.0 | 137.5 |
+| 5 | 112.5 | 125.8 | 126.7 | 128.3 | 131.7 | 137.5 | 135.0 |
+| 7 | 127.5 | 140.8 | 141.7 | 143.3 | 145.8 | 150.0 | 146.7 |
+| 42 | 123.3 | 138.3 | 138.3 | 138.3 | 138.3 | 138.3 | not by 150h |
+
+**Met**
+- ♄ unsealed at 57.5–62.5h on every seed.
+- No flat stretch over 3h inside the rings, on every seed, in every hive, at every multiple.
+- Citrinitas hives before the crossing hive run 12.5–16.7h, but seed 7's hive 12, which is 19.2h with rectification (16.7h without).
+
+**Not met: the Abyss crossed at 130–140h on all five seeds.** Three things stand in the way, and no number in the table moves any of them:
+- **The gate opens over a 15h spread, 125.8–140.8h, against a 10h window.** It opens when the crossing hive's last corner falls, 13–17h after that hive is founded, and the hive is founded at 112.5–127.5h: the jelly gate picks the hive, and hive lengths differ by seed (12.5–17.5h each, five hives on from ♄). Before the gate, a hold that began early in the hive hid this.
+- **Seed 7's gate opens at 140.8h**, so it is late before any hold. Seed 5's opens at 125.8h, so it needs a hold of 4.2h or more.
+- **The Supernals multiple moves every hold together, and the holds differ more than fiftyfold.** Seed 42 crosses at the tending the gate opens even at ×500 000; seed 4 takes 14.2h there. Seed 5 first reaches 130h at ×250 000, where seed 4 crosses at 145.0h and seed 7 at 145.8h. A meeting's Spirit depends on the layout (#31), and on which planets' glyphs it runs through once they are rectified.
+
+**The hold's steps** follow from the same spread. At ×60 000 two seeds have no hold at all and light no point; at ×500 000 three seeds have steps of 3.3–7.5h. No pair of thresholds was derived, since no multiple is kept.
+
+**What was ruled out**
+- **`abyssJelly`**: it moves whole hives, 12.5–17.5h at a time, and several seeds at once (#37: 1 200 moves seeds 4 and 42 a hive earlier, 1 400 moves seeds 1, 5 and 7 a hive later).
+- **A plain-player rule that heads for the shells the Goal names**: it would open the gate earlier on every seed, which does not narrow the spread. Seed 5 would then need the longest hold and seed 7 the shortest, while their Spirit differs by a fifth.
+- **Rings 3 and 4**: rectification does not speed conquest (#46), so there is nothing to take back, and raising them would lengthen every hive alike.
+
+**Owed to the maintainer**: the crossing hour now follows the crossing hive's end, and that hour is set by hive boundaries, not by a number. Either the window is restated (at ×60 000 the five cross at 126.7–141.7h, with holds of 0–4.2h), or the crossing is tied to something steadier than the hive the jelly gate picks, or the gate is given up for a hold that is exempt from the 3h rule.
