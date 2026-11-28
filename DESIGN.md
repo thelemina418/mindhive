@@ -11,14 +11,26 @@ colors:
   element-spirit: "#bee9f4"
 typography:
   body:
-    fontFamily: "Georgia, 'Times New Roman', serif"
+    fontFamily: "'EB Garamond', Georgia, serif"
     fontSize: "1rem"
     fontWeight: 400
   readout:
-    fontFamily: "Georgia, 'Times New Roman', serif"
+    fontFamily: "'EB Garamond', Georgia, serif"
     fontSize: "1rem"
     fontWeight: 400
     fontFeature: "tnum"
+  label:
+    fontFamily: "'EB Garamond', Georgia, serif"
+    fontSize: "0.8rem"
+    fontWeight: 400
+    fontFeature: "smcp"
+  clock:
+    fontFamily: "'EB Garamond', Georgia, serif"
+    fontSize: "2.25rem"
+    fontWeight: 400
+    fontFeature: "tnum"
+  symbol:
+    fontFamily: "'Noto Sans Symbols 2', 'EB Garamond', serif"
   save-text:
     fontFamily: "monospace"
 rounded:
@@ -37,7 +49,6 @@ components:
     typography: "{typography.readout}"
     rounded: "{rounded.none}"
     padding: "0.5rem 0.75rem"
-    width: "36rem"
     height: "6.5rem"
   button:
     backgroundColor: "transparent"
@@ -110,12 +121,15 @@ A two-tone engraving palette, plus a small reserved set of element hues that app
 
 ## Typography
 
-**Body Font:** Georgia (with Times New Roman, serif)
+**Body Font:** EB Garamond, bundled with the build (Georgia as the fallback)
+**Symbol Font:** Noto Sans Symbols 2, bundled, for every planet, sign, element and alchemical glyph. Each sign is followed by U+FE0E so it is drawn as text, never as colour emoji (spec 09: before this, browsers drew ♈–♓ from Noto Color Emoji as filled coloured discs).
 **Label/Mono Font:** the system monospace, only inside the save text field.
 
-**Character:** One bookish serif carries everything, like captions set beneath an engraving. Hierarchy comes from position and the symbols in the text, not from size or weight changes.
+**Character:** One bookish serif carries everything, like captions set beneath an engraving. Hierarchy comes from position, the symbols in the text, and three sizes (spec 09), never from weight.
 
 ### Hierarchy
+- **Clock** (400, 2.25rem, tabular numerals): the session bar's clock, the largest text on the screen.
+- **Label** (400, 0.8rem, small caps): tab names, the session bar's status word, the ledger's names.
 - **Readout** (400, 1rem, tabular numerals): honey count, allowance lines, Inspector lines. Shape is `name · number · effect`, e.g. `☉ Sol · 0 of 1 placed`.
 - **Body** (400, 1rem): plain instructions and buttons (`Begin flow`, `Reload`).
 - **Map glyph** (planet symbols, 8 units in the hive's SVG space, where a hex is 10 units centre-to-corner): the dominant mark in a cell.
@@ -127,17 +141,20 @@ A two-tone engraving palette, plus a small reserved set of element hues that app
 - **Save text** (monospace, inherits size): the export/import blob only.
 
 ### Named Rules
-**The Single Face Rule.** One serif family, one weight. Don't add a display face, bold, or italics to build hierarchy; use placement, symbols and the hive itself.
+**The Single Face Rule.** One serif family, one weight, three sizes (clock, label, body). Don't add a display face, bold, or italics to build hierarchy; use placement, size, symbols and the hive itself. The symbol font draws glyphs only, never words.
 
 **The Tabular Rule.** Every element that shows a changing number sets `font-variant-numeric: tabular-nums`, so counts tick without the line jittering.
 
 ## Layout
 
-A single left-aligned column inside `main`, padded 2rem top/bottom and 1rem at the sides. The order is fixed: honey readout, the hive map, the Inspector, the allowance list, then the session control (Begin flow / End flow, or the honesty question). The save controls fold away beneath, behind a `<details>` summary.
+Spec 09 sets the frame, as follows.
 
-The hive map and the Inspector share a 36rem maximum width, so the caption block lines up under the figure; the save field may run to 40rem. Below that width the map scales fluidly (`width: 100%`), so nothing overflows at phone width.
+- **Session bar** at the top of every view but the Finale, with a fixed height: status word left, clock centre, Pause and the main action then the view buttons right, and a gold progress hairline along its bottom edge. It reports state; its buttons name their action.
+- **Ledger** strip beneath it: the hive's stores and the Goal, with Swarm.
+- **Desktop (1280×720 and up)**: the page never scrolls. The map fills the left and centre to the height left under the bar and ledger. A side column (about 22–26rem) on the right holds the docked Inspector, then the tending panel (tending), the flow panel (flow) or the calm line (breather), and scrolls inside itself.
+- **Phones**: one column (bar, ledger, map, Inspector, panel). The bar sticks to the top and keeps the status, clock and main action; the rest moves to a second row. The panel's tabs scroll sideways.
 
-Spacing is small and quiet: 1rem between blocks, 0.5rem to 0.75rem inside the Inspector, 0.15rem between Inspector lines. There is no grid system, no sidebar and no card layout.
+Spacing is small and quiet: 1rem between blocks, 0.5rem to 0.75rem inside the Inspector, 0.15rem between Inspector lines. There is no card layout; the side column is divided by 1px gold rules, not by surfaces.
 
 ## Elevation & Depth
 
@@ -159,7 +176,10 @@ The state grammar is a vocabulary of hex lines:
 - **Clear** (heavier solid): open and available.
 - **Inset** (a second hex at 78%): picked up.
 - **Engraved** (a second hex at 70%, both at 1.1): the Heart, owned.
-- **Broken** (dashed 1.6/1.4, with a point-down triangle inside): a qliphah, sealed.
+- **Broken** (dashed 1.6/1.4): a qliphah, sealed. The point-down inner triangle was removed in spec 09; the dashed outline alone says sealed.
+- **Lattice** (a single dot at each corner, fading toward the map's edge): unmapped.
+
+A cell carries **one mark at its centre**: a sanctum's planet glyph, else a shell's averse glyph, else an element lock. When a cell is element-locked, the lock keeps the centre and the sanctum or averse glyph moves to a small mark at the cell's top corner, so marks never overlap.
 
 Lines between cells (active paths) are straight, thin and faint, with their Hebrew letter at the midpoint.
 
@@ -168,8 +188,17 @@ Lines between cells (active paths) are straight, thin and faint, with their Hebr
 ### The Hive Map (signature)
 The plate's figure, an SVG of flat-top hexes. Each cell is a gold outline with no fill, but the whole hex is hit-tested so a click or drop anywhere inside lands. Cells use the Shapes grammar above. A placed glyph is its planet symbol with the variety name beneath. Qi in motion is a small dot (radius 0.12 of a hex) per route step, coloured by its tint, crossing one cell every 0.9s. The map suppresses touch panning and text selection so glyphs can be dragged.
 
+### Session bar
+- **Character:** the instrument panel of the cadence. The only place the mode and the clock are read.
+- **States:** `Tending` (Begin flow, Take breather when banked), `In flow` (Pause, End), `Paused` (Resume, End), `Breather` (Return early). The honesty question replaces the centre and right until answered. Begin flow opens a sheet that drops down from the bar.
+- **Progress line:** a gold hairline along the bottom edge that fills as a planned session runs, holds while paused, and runs down through a breather. Mode is never shown by hue.
+
+### Tending panel and flow panel
+- **Tending panel:** a Last session card, then tabs (Glyphs, Zodiac, Queen, Planets), each shown once disclosed. Glyphs are tiles grouped by planet (`glyph · name · N left`); a fully placed tile is muted in place. Zodiac is one 12-row table: sign, level, cost, then decans I–III with ruler, level and cost.
+- **Flow panel:** level, Conquest, Stone, Ready to tend. It only reads.
+
 ### Inspector
-- **Character:** a fixed engraved cartouche for readouts, never a tooltip.
+- **Character:** a fixed engraved cartouche for readouts, never a tooltip. Docked at the top of the side column; with nothing selected it shows the Heart.
 - **Shape:** a 1px gold rule on all sides, square corners, minimum height 6.5rem so the column doesn't jump when it fills.
 - **Content:** at most five readout lines, wrapped with `pre-wrap` so the spaces in readouts hold. A sanctum's name line is dimmed to 0.6, matching its dim glyph on the map.
 
@@ -206,7 +235,9 @@ A transparent textarea with a 1px gold rule, monospace text, up to 40rem wide, i
 - **Do** keep element hues on qi in motion, and pair every hue with its element glyph where it is named.
 - **Do** set every changing number with tabular numerals, in the `name · number · effect` shape.
 - **Do** keep the Inspector a fixed panel with a stable minimum height.
-- **Do** keep the map fluid to 100% width with a 36rem cap, so phones never overflow.
+- **Do** keep the map fluid, filling its area on desktop and 100% width on phones, so nothing overflows.
+- **Do** draw every glyph from the symbol font with text presentation (U+FE0E after signs), never leaving it to emoji fallback.
+- **Do** keep motion to what is changing: qi in flow, the progress line, 150ms state fades, the Inspector cross-fade. Under `prefers-reduced-motion` only the progress line moves.
 
 ### Don't:
 - **Don't** use hue for state, emphasis, warnings or decoration. Hue is element (The Reagent Rule).
@@ -214,5 +245,5 @@ A transparent textarea with a 1px gold rule, monospace text, up to 40rem wide, i
 - **Don't** fill hexes, panels or buttons with colour, and don't add drop shadows, gradients or glows.
 - **Don't** round corners on any HTML element.
 - **Don't** add hover tooltips; inspection is a click into the Inspector.
-- **Don't** add a second typeface, bold weights or a size scale for hierarchy.
+- **Don't** add a second text typeface, bold weights, or sizes beyond clock, label and body.
 - **Don't** leave controls in the browser's default grey button style.
