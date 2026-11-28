@@ -32,6 +32,7 @@ import {
   type Piece,
 } from './moves';
 import { buildMeeting } from './meeting';
+import { withSolBeside } from './plain';
 import { attuneSaturn, buyDecansCheapest, placeKronos } from './citrinitas';
 import { attuneMarsJupiter, buildSpiritRoute, setAutoSwarmToLastSwarm } from './rubedo';
 
@@ -111,15 +112,24 @@ function bestLayoutFor(state: GameState, cell: Hex, at: number): GameState | nul
 }
 
 /**
- * Past the Abyss, which spec 08 judges, the searching player stops searching
- * (#30, so a 150h run stays tractable): it targets the first qliphah, nearest
- * ring first, then `cellsWithin` order, that something diverts into as laid
- * out; with none, nothing changes.
+ * Past the Abyss the searching player stops searching (#30, so a long run
+ * stays tractable): it targets the first qliphah, nearest ring first, then
+ * `cellsWithin` order, that something diverts into as laid out. With none, it
+ * makes the plain player's one rearrangement (`withSolBeside`), in the same
+ * order (#63): in Rubedo no stall swarms the hive, so without it a hive whose
+ * glyphs border no sealed cell waits for ever (both players' rules, ADR
+ * 0005, and the searching player is never weaker than the plain one). With
+ * neither, nothing changes.
  */
 function nearestAsLaidOut(state: GameState, at: number): GameState {
-  for (const cell of cellsWithin(HIVE_RADIUS).filter((c) => canTarget(state, c)).sort((a, b) => ring(a) - ring(b))) {
+  const wanted = cellsWithin(HIVE_RADIUS).filter((c) => canTarget(state, c)).sort((a, b) => ring(a) - ring(b));
+  for (const cell of wanted) {
     const trial = apply(state, { type: 'target', cell, at });
     if (gt(divertedInto(trial, cell), 0)) return trial;
+  }
+  for (const cell of wanted) {
+    const moved = withSolBeside(state, cell, at);
+    if (moved) return moved;
   }
   return state;
 }
@@ -170,8 +180,8 @@ function targetGoalFirstSoonestOnTheWay(state: GameState, at: number): GameState
 }
 
 /**
- * The searching player’s tending, in order: swarm on a stall (before
- * Rubedo), buy Queen levels, buy signs, then decans, keep auto-swarm at the
+ * The searching player’s tending, in order: swarm on a stall (in Rubedo,
+ * only a whole cycle with nothing conquered, #63), buy Queen levels, buy signs, then decans, keep auto-swarm at the
  * last swarm's jelly, attune habits to ♄, ♂ and ♃, place the allowance,
  * place Kronos, build a meeting beside the Abyss and the Spirit route into
  * the Heart (the plain player's Citrinitas and Rubedo rules, #30, #62), then target.

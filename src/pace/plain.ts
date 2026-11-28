@@ -98,7 +98,7 @@ function divertingTarget(state: GameState, cell: Hex, at: number): GameState | n
  * it is free. The first that diverts into `cell` is kept; null when none
  * does. One swap or move, with no comparison of layouts.
  */
-function withSolBeside(state: GameState, cell: Hex, at: number): GameState | null {
+export function withSolBeside(state: GameState, cell: Hex, at: number): GameState | null {
   const sols = cellsWithin(HIVE_RADIUS).filter((c) => {
     const content = state.hive.contents[keyOf(c)];
     return content?.kind === 'glyph' && content.variety === 'Sol';
@@ -173,7 +173,8 @@ function stallsOn(state: GameState, cell: Hex): boolean {
 }
 
 /**
- * The plain player’s tending, in order: swarm on a stall (before Rubedo), buy
+ * The plain player’s tending, in order: swarm on a stall (in Rubedo, only a
+ * whole cycle with nothing conquered, #63), buy
  * Queen levels, buy signs, then decans, keep auto-swarm at the last swarm's
  * jelly (Rubedo, #62), attune habits to ♄, then to ♂ and ♃ (Rubedo), place
  * the allowance, place Kronos, build a meeting beside the Abyss (Citrinitas,

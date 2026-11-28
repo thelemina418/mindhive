@@ -175,7 +175,7 @@ const rubedoDone = (id: string) => GOALS.Rubedo.find((g) => g.id === id)!.done;
  * is the first Stone, the arc's target (about 250h). Each is recorded with its
  * hive. #63 derived the tables: the stages are recorded, not tuned (White,
  * Yellow and Red each fill in the hive that pays their royal jelly), and
- * the Stone is made at 253.3–259.2h on seeds 1, 4, 5, 7 and 42.
+ * the Stone is made at 237.5–240.0h on seeds 1, 4, 5, 7 and 42.
  */
 const rubedoMilestones: Milestone[] = [
   { id: 'first-rubedo-hive', label: 'First Rubedo hive', target: 'recorded, not tuned', inHive: true, reached: rubedoHive },

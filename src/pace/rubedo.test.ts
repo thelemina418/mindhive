@@ -83,12 +83,17 @@ describe.each(['plain', 'searching'] as const)('the %s player’s auto-swarm', (
     expect(set.tend(s, 0)).toBe(s);
   });
 
-  it('no longer swarms on a stall once the Abyss is crossed: the engine’s auto-swarm does', () => {
+  it('once the Abyss is crossed, swarms only a hive that conquered nothing in the whole cycle: auto-swarm swarms the rest (#63)', () => {
     const s = crossed();
     expect(canSwarm(s) && gt(jellyGain(s), 0)).toBe(true);
-    // The whole cycle since conquered nothing: before the crossing, a stall.
-    expect(stall.tend(s, 0, s)).toBe(s);
-    expect(stall.tend({ ...s, abyssCrossed: false }, 0, s).swarms).toBe(s.swarms + 1);
+    expect(s.hive.conquered.length).toBeGreaterThan(0);
+    // The whole cycle since conquered nothing: a hive that will never pay the threshold, swarmed by hand.
+    expect(stall.tend(s, 0, s).swarms).toBe(s.swarms + 1);
+    // A cycle that conquered something is left to auto-swarm, even with nothing left to target (#75's shortcut is not taken).
+    const before = { ...s, hive: { ...s.hive, conquered: s.hive.conquered.slice(0, -1) } };
+    expect(stall.tend(s, 0, before)).toBe(s);
+    const exhausted = { ...s, hive: { ...s.hive, cells: Object.fromEntries(Object.entries(s.hive.cells).map(([k, c]) => [k, c.kind === 'sealed' ? { kind: 'open' as const } : c])) } };
+    expect(stall.tend(exhausted, 0, { ...before, hive: { ...exhausted.hive, conquered: before.hive.conquered } })).toBe(exhausted);
   });
 });
 

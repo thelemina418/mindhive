@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYERS } from './registry';
-import { apply, initialState, keyOf, type GameState, type Hex } from '../engine/engine';
+import { apply, canTarget, cellsWithin, divertedInto, generateHive, initialState, keyOf, ring, type GameState, type Hex, type Planet } from '../engine/engine';
+import { D, gt } from '../engine/num';
 
 const move = (id: string) => PLAYERS.searching.find((s) => s.id === id)!;
 const target = move('target-goal-sanctum-first');
@@ -76,5 +77,37 @@ describe('the searching player’s targeting', () => {
   it('targets nothing when no bordering qliphah would take any qi', () => {
     const empty = initialState();
     expect(target.tend(empty, 0)).toBe(empty);
+  });
+});
+
+describe('the searching player’s targeting past the Abyss (#63)', () => {
+  const ALL: Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
+  /**
+   * A Rubedo hive with rings 1 and 2 open (as if conquered), Luna on A and
+   * Sol on (0,1), both on ring 1, editing the public state: nothing borders a
+   * sealed cell, so nothing diverts into any qliphah as laid out, but Sol
+   * moved onto B, routed through Luna, borders ring 3.
+   */
+  function rimless(): GameState {
+    const s = initialState();
+    const hive = generateHive(s.seed, 14, ALL, D(3000), true);
+    const cells = { ...hive.cells, ...Object.fromEntries(cellsWithin(2).filter((c) => ring(c) > 0).map((c) => [keyOf(c), { kind: 'open' as const }])) };
+    const contents = { [keyOf(A)]: { kind: 'glyph' as const, planet: 'Moon' as const, variety: 'Luna' as const }, '0,1': { kind: 'glyph' as const, planet: 'Sun' as const, variety: 'Sol' as const } };
+    return { ...s, swarms: 14, unsealed: ALL, abyssCrossed: true, hive: { ...hive, cells, contents, target: null } };
+  }
+
+  it('falls back to the plain player’s one Sol swap or move when nothing diverts as laid out, so a Rubedo hive never stalls', () => {
+    const s = rimless();
+    const targetable = cellsWithin(5).filter((c) => canTarget(s, c));
+    expect(targetable.length).toBeGreaterThan(0);
+    expect(targetable.every((c) => !gt(divertedInto(apply(s, { type: 'target', cell: c, at: 0 }), c), 0))).toBe(true);
+    const tended = target.tend(s, 0);
+    expect(tended.hive.target).not.toBeNull();
+    expect(ring(tended.hive.target!)).toBe(3);
+    expect(gt(divertedInto(tended, tended.hive.target!), 0)).toBe(true);
+    // One Sol moved, nothing else.
+    expect(tended.hive.contents[keyOf(A)]).toEqual(s.hive.contents[keyOf(A)]);
+    expect(tended.hive.contents['0,1']).toBeUndefined();
+    expect(Object.values(tended.hive.contents).filter((c) => c.kind === 'glyph' && c.variety === 'Sol')).toHaveLength(1);
   });
 });

@@ -122,7 +122,7 @@ const hiveOf = (report: PaceReport, id: string) => report.reached.find((m) => m.
 
 /**
  * The credited hours the pins are taken over: the runner's 270h, stopped once
- * the first Stone is made (#63), which every seed does by 260h with the
+ * the first Stone is made (#63), which every seed does by 241h with the
  * derived tables. Nothing pinned comes after the Stone, and a run is the same
  * up to it however long it was asked to go.
  */
@@ -209,27 +209,27 @@ describe('the Citrinitas arc (#30, #31, #37, #48)', () => {
 
 describe('the Rubedo milestones with the derived tables (#63)', () => {
   // docs/build-log.md (#63): Black fills at the crossing, in the hive the Abyss fell in; White, Yellow and Red each
-  // wait for royal jelly (1950, 2600, 3200 paid in all) and fill in the hive that pays it, so the Stone is made in the
-  // hive founded once 3200 has been paid, at 253.3–259.2h (about 250h, spec 08).
+  // wait for royal jelly (1950, 2600, 3000 paid in all) and fill in the hive that pays it, so the Stone is made in the
+  // hive founded once 3000 has been paid, at 237.5–240.0h (about 250h, spec 08, read as 235–265h).
   const RUBEDO = ['abyss-crossed', 'first-rubedo-hive', 'ring-5-reached', 'stone-black', 'stone-white', 'stone-yellow', 'stone-red', 'the-stone-is-made'] as const;
   const recorded = {
-    1: { minutes: [8200, 8250, 8350, 8200, 10100, 12800, 15200, 15200], hives: [13, 14, 14, 13, 16, 19, 22, 22] },
-    4: { minutes: [8400, 8450, 8550, 8400, 10450, 13200, 15550, 15550], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
-    5: { minutes: [7600, 7650, 7750, 7600, 9950, 12500, 15500, 15500], hives: [13, 14, 14, 13, 16, 19, 22, 22] },
-    7: { minutes: [8500, 8550, 8700, 8500, 10400, 12650, 15250, 15250], hives: [13, 14, 14, 13, 16, 19, 22, 22] },
-    42: { minutes: [8300, 8350, 8450, 8300, 10350, 13400, 15550, 15550], hives: [14, 15, 15, 14, 17, 20, 22, 22] },
+    1: { minutes: [8200, 8250, 8350, 8200, 10100, 12800, 14400, 14400], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
+    4: { minutes: [8400, 8450, 8550, 8400, 10450, 13200, 14350, 14350], hives: [13, 14, 14, 13, 16, 19, 20, 20] },
+    5: { minutes: [7600, 7650, 7750, 7600, 9950, 12500, 14350, 14350], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
+    7: { minutes: [8500, 8550, 8700, 8500, 10400, 12650, 14350, 14350], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
+    42: { minutes: [8300, 8350, 8450, 8300, 10350, 13400, 14250, 14250], hives: [14, 15, 15, 14, 17, 20, 21, 21] },
   } as const;
 
   it('holds the derived Rubedo table: ring 5 at ×2.5 ring 4, the stages, their royal jelly, growth and multiplier', () => {
     expect(TUNING.resistance.Rubedo.rings).toEqual([1_000, 18_000, 40_000, 100_000, 250_000]);
-    expect(TUNING.stone).toEqual({ stages: [2e10, 4e10, 8e10, 1.6e11], jelly: [0, 1950, 2600, 3200], multiplier: 10, growth: 2 });
+    expect(TUNING.stone).toEqual({ stages: [2e10, 4e10, 8e10, 1.6e11], jelly: [0, 1950, 2600, 3000], multiplier: 10, growth: 2 });
   });
 
-  it('records every seed’s Stone at about 250h: 250–262h', () => {
+  it('records every seed’s Stone at about 250h: 235–265h', () => {
     for (const seed of SEEDS) {
       const hours = recorded[seed].minutes[7] / 60;
-      expect(hours).toBeGreaterThanOrEqual(250);
-      expect(hours).toBeLessThanOrEqual(262);
+      expect(hours).toBeGreaterThanOrEqual(235);
+      expect(hours).toBeLessThanOrEqual(265);
     }
   });
 

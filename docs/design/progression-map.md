@@ -81,6 +81,6 @@ Unlock order, ascending the Tree: ☉ ☽ (start) → ☿ → ♀ → ♂ → �
 
 ## Stone and post-game
 
-- The Philosopher's Stone is a multi-swarm Rubedo project. Spirit qi routed into the Heart fills it through four colour stages. In the first Stone, White, Yellow and Red wait for 1 950, 2 600 and 3 200 royal jelly paid in all, so the Stone is made at about 250h on every seed (#63).
+- The Philosopher's Stone is a multi-swarm Rubedo project. Spirit qi routed into the Heart fills it through four colour stages. In the first Stone, White, Yellow and Red wait for 1 950, 2 600 and 3 000 royal jelly paid in all, so the Stone is made at about 250h on every seed (237.5–240.0h, #63).
 - Completing it ends the designed game with a quiet finale. **Multiplicatio**, the endless post-game, follows: the Stone multiplies itself and numbers pass e308.
 - These are a framework; the builder improvises within it.

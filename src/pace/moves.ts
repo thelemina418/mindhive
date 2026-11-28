@@ -135,14 +135,17 @@ export function holdsTheAbyss(state: GameState): boolean {
  * stalled, it has not started (else each new hive, whose first conquest takes
  * more than a cycle, would be swarmed at once for nothing). Never while the
  * hive holds the Abyss (`holdsTheAbyss`, #31): the Goal is to cross it.
- * Never in an arc with auto-swarm (Rubedo, #62): the engine swarms there, at
- * the threshold the players set (`setAutoSwarmToLastSwarm`).
+ * In an arc with auto-swarm (Rubedo, #62) the engine swarms each hive at the
+ * threshold the players set (`setAutoSwarmToLastSwarm`), so only a true
+ * stall is swarmed by hand: a whole cycle with nothing conquered, which a
+ * hive that will never pay the threshold reaches (#63). #75's shortcut is not
+ * taken there, so a hive that has just conquered its last cell is left to
+ * auto-swarm. The plain player never stalls a cycle in Rubedo.
  */
 export function swarmOnStall(state: GameState, at: number, previous: GameState | null = null): GameState {
-  if (arcRules(arcOf(state)).autoSwarm) return state;
   if (!previous || !canSwarm(state) || !gt(jellyGain(state), 0) || holdsTheAbyss(state)) return state;
   const conqueredSince = state.hive.conquered.length !== previous.hive.conquered.length;
-  const nothingLeft = !cellsWithin(HIVE_RADIUS).some((c) => canTarget(state, c));
+  const nothingLeft = !arcRules(arcOf(state)).autoSwarm && !cellsWithin(HIVE_RADIUS).some((c) => canTarget(state, c));
   if (conqueredSince && !nothingLeft) return state;
   return apply(state, { type: 'swarm', at });
 }
