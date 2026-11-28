@@ -186,7 +186,7 @@ function applyAction(state: GameState, action: Action): GameState {
       return state.autoBuy === action.on ? state : { ...state, autoBuy: action.on };
     // A setting, but tending only; it swarms nothing itself.
     case 'setAutoSwarm':
-      return setAutoSwarm(state, { on: action.on, threshold: action.threshold });
+      return setAutoSwarm(state, action.setting);
     // Leaving the finale: a click or any key while it shows.
     case 'seeFinale':
       return seeFinale(state);

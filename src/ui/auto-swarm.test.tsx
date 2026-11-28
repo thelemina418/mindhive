@@ -59,19 +59,21 @@ describe('the auto-swarm Inspector', () => {
   it('suggests the jelly the last swarm paid, and turns on at it', () => {
     const u = ui(rubedo(), 'autoSwarm');
     expect(u.html()).toContain('Last swarm paid 17 royal jelly');
+    expect(u.html()).toContain('A swarm now · 6 royal jelly');
+    expect(u.html()).not.toContain('Swarms by itself');
     u.click('Turn on at 17');
     expect(u.sent).toHaveLength(1);
     const [sent] = u.sent as [Extract<Action, { type: 'setAutoSwarm' }>];
-    expect(sent).toMatchObject({ type: 'setAutoSwarm', on: true, at: 7 });
-    expect(sent.threshold!.eq(17)).toBe(true);
+    expect(sent).toMatchObject({ type: 'setAutoSwarm', setting: { on: true }, at: 7 });
+    expect(sent.setting.threshold!.eq(17)).toBe(true);
   });
 
   it('sets the threshold typed, keeping the switch as it is', () => {
     const u = ui(rubedo({ on: true, threshold: D(40) }), 'autoSwarm');
     u.input('Auto-swarm threshold, royal jelly', '60');
     const [sent] = u.sent as [Extract<Action, { type: 'setAutoSwarm' }>];
-    expect(sent).toMatchObject({ type: 'setAutoSwarm', on: true });
-    expect(sent.threshold!.eq(60)).toBe(true);
+    expect(sent).toMatchObject({ type: 'setAutoSwarm', setting: { on: true } });
+    expect(sent.setting.threshold!.eq(60)).toBe(true);
   });
 
   it('sends nothing for a threshold left empty', () => {
@@ -84,8 +86,8 @@ describe('the auto-swarm Inspector', () => {
     const u = ui(rubedo({ on: true, threshold: D(40) }), 'autoSwarm');
     u.click('Turn off');
     const [sent] = u.sent as [Extract<Action, { type: 'setAutoSwarm' }>];
-    expect(sent).toMatchObject({ type: 'setAutoSwarm', on: false });
-    expect(sent.threshold!.eq(40)).toBe(true);
+    expect(sent).toMatchObject({ type: 'setAutoSwarm', setting: { on: false } });
+    expect(sent.setting.threshold!.eq(40)).toBe(true);
   });
 
   it('applies what it sends', () => {

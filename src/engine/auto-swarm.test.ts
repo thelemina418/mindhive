@@ -117,7 +117,7 @@ describe('setAutoSwarm', () => {
 
   it('sets the switch and threshold in tending, swarming nothing itself', () => {
     const s = rubedo(at(null, false));
-    const set = apply(s, { type: 'setAutoSwarm', on: true, threshold: D(40), at: 0 });
+    const set = apply(s, { type: 'setAutoSwarm', setting: { on: true, threshold: D(40) }, at: 0 });
     expect(set.autoSwarm.on).toBe(true);
     expect(jelly(set.autoSwarm.threshold!)).toBe(40);
     expect(set.swarms).toBe(s.swarms);
@@ -125,17 +125,23 @@ describe('setAutoSwarm', () => {
 
   it('is refused outside tending', () => {
     const s = flowing(rubedo(at(null, false)));
-    expect(apply(s, { type: 'setAutoSwarm', on: true, threshold: D(40), at: 0 })).toBe(s);
+    expect(apply(s, { type: 'setAutoSwarm', setting: { on: true, threshold: D(40) }, at: 0 })).toBe(s);
   });
 
-  it('refuses a threshold that is not a whole number of at least 1, and turning on with none', () => {
+  it('accepts a threshold of 0, a swarm at every credit that can swarm', () => {
+    const set = apply(rubedo(at(null, false)), { type: 'setAutoSwarm', setting: { on: true, threshold: D(0) }, at: 0 });
+    expect(set.autoSwarm.on).toBe(true);
+    expect(jelly(set.autoSwarm.threshold!)).toBe(0);
+  });
+
+  it('refuses a threshold that is not a non-negative whole number, and turning on with none', () => {
     const s = rubedo(at(null, false));
-    for (const threshold of [D(0), D(2.5), D(-3)]) expect(apply(s, { type: 'setAutoSwarm', on: true, threshold, at: 0 }).autoSwarm).toEqual(s.autoSwarm);
-    expect(apply(s, { type: 'setAutoSwarm', on: true, threshold: null, at: 0 }).autoSwarm).toEqual(s.autoSwarm);
+    for (const threshold of [D(2.5), D(-3), D(-1)]) expect(apply(s, { type: 'setAutoSwarm', setting: { on: true, threshold }, at: 0 }).autoSwarm).toEqual(s.autoSwarm);
+    expect(apply(s, { type: 'setAutoSwarm', setting: { on: true, threshold: null }, at: 0 }).autoSwarm).toEqual(s.autoSwarm);
   });
 
   it('may be turned off keeping its threshold', () => {
-    const off = apply(rubedo(at(40)), { type: 'setAutoSwarm', on: false, threshold: D(40), at: 0 });
+    const off = apply(rubedo(at(40)), { type: 'setAutoSwarm', setting: { on: false, threshold: D(40) }, at: 0 });
     expect(off.autoSwarm.on).toBe(false);
     expect(jelly(off.autoSwarm.threshold!)).toBe(40);
   });

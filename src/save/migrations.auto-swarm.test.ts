@@ -38,11 +38,12 @@ describe('the auto-swarm setting in a save', () => {
     const off = roundTrip({ ...initialState(), autoSwarm: { on: false, threshold: D(40) } })!;
     expect(off.autoSwarm.on).toBe(false);
     expect(toNumber(off.autoSwarm.threshold!)).toBe(40);
+    expect(toNumber(roundTrip({ ...initialState(), autoSwarm: { on: true, threshold: D(0) } })!.autoSwarm.threshold!)).toBe(0);
   });
 
-  it('refuses a save whose threshold is not null or a whole number of at least 1, or whose switch is not true or false', () => {
+  it('refuses a save whose threshold is not null or a non-negative whole number, or whose switch is not true or false', () => {
     const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(initialState()));
-    for (const autoSwarm of [{ on: false, threshold: 40 }, { on: false, threshold: { $num: [1, 0, 0] } }, { on: false, threshold: { $num: [1, 0, 2.5] } }, { on: 'yes', threshold: null }, { on: false }, null]) {
+    for (const autoSwarm of [{ on: false, threshold: 40 }, { on: false, threshold: { $num: [-1, 0, 3] } }, { on: false, threshold: { $num: [1, 0, 2.5] } }, { on: 'yes', threshold: null }, { on: false }, null]) {
       expect(load(JSON.stringify({ ...blob, state: { ...blob.state, autoSwarm } }))).toBeNull();
     }
   });

@@ -419,5 +419,5 @@ export type Action =
   | { readonly type: 'buyQueen'; readonly item: QueenItem; readonly max: boolean; readonly at: number }
   | { readonly type: 'swarm'; readonly at: number }
   | { readonly type: 'setAutoBuy'; readonly on: boolean; readonly at: number }
-  | { readonly type: 'setAutoSwarm'; readonly on: boolean; readonly threshold: Num | null; readonly at: number }
+  | { readonly type: 'setAutoSwarm'; readonly setting: AutoSwarm; readonly at: number }
   | { readonly type: 'seeFinale'; readonly at: number };

@@ -9,8 +9,8 @@ import { arcOf, arcRules } from './arc';
 import { canSwarm, jellyGain, swarm } from './swarm';
 import type { AutoSwarm, GameState } from './state';
 
-/** Whether `threshold` is one auto-swarm can be set to: a whole number of royal jelly, at least 1. */
-export const isThreshold = (threshold: Num): boolean => gte(threshold, 1) && eq(floor(threshold), threshold);
+/** Whether `threshold` is one auto-swarm can be set to: a non-negative whole number of royal jelly. */
+export const isThreshold = (threshold: Num): boolean => gte(threshold, 0) && eq(floor(threshold), threshold);
 
 /** The jelly the last swarm paid, or null before the first: what the Inspector suggests as the threshold. */
 export function lastSwarmJelly(state: Pick<GameState, 'history'>): Num | null {
@@ -32,7 +32,7 @@ export function setAutoSwarm(state: GameState, setting: AutoSwarm): GameState {
   if (setting.on && setting.threshold === null) return state;
   const { on, threshold } = state.autoSwarm;
   const same = on === setting.on && (threshold === null ? setting.threshold === null : setting.threshold !== null && eq(threshold, setting.threshold));
-  return same ? state : { ...state, autoSwarm: { on: setting.on, threshold: setting.threshold } };
+  return same ? state : { ...state, autoSwarm: setting };
 }
 
 /**

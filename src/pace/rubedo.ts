@@ -62,7 +62,7 @@ export function setAutoSwarmToLastSwarm(state: GameState, at: number): GameState
   if (!arcRules(arcOf(state)).autoSwarm) return state;
   const threshold = lastSwarmJelly(state);
   if (!threshold || !isThreshold(threshold)) return state;
-  return apply(state, { type: 'setAutoSwarm', on: true, threshold, at });
+  return apply(state, { type: 'setAutoSwarm', setting: { on: true, threshold }, at });
 }
 
 /** Whether the Goal line has reached `Send Spirit into the Heart`: Rubedo, and every item before it done. */

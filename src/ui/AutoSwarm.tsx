@@ -1,5 +1,5 @@
 import { D, fmt, type Num } from '../engine/num';
-import { lastSwarmJelly, type Action, type GameState } from '../engine/engine';
+import { jellyGain, lastSwarmJelly, type Action, type AutoSwarm, type GameState } from '../engine/engine';
 
 /** The control's words: `Auto-swarm · off`, or `Auto-swarm · at <n> royal jelly` while on. */
 export const autoSwarmLabel = ({ autoSwarm: { on, threshold } }: GameState): string =>
@@ -29,26 +29,26 @@ export interface AutoSwarmInspectorProps {
 }
 
 /**
- * The Inspector on auto-swarm: the setting, what it does, the jelly the last
- * swarm paid, a threshold to type and one switch. With no threshold set it
- * suggests the last swarm's jelly; the engine refuses a threshold that is
- * not a whole number of at least 1.
+ * The Inspector on auto-swarm: the setting, the jelly a swarm would pay now
+ * and the jelly the last swarm paid, a threshold to type and one switch. With
+ * no threshold set it suggests the last swarm's jelly; the engine refuses a
+ * threshold that is not a non-negative whole number.
  */
 export function AutoSwarmInspector({ state, dispatch, now }: AutoSwarmInspectorProps) {
   const { on, threshold } = state.autoSwarm;
   const last = lastSwarmJelly(state);
   const shown: Num | null = threshold ?? last;
-  const send = (setting: { on: boolean; threshold: Num | null }) => dispatch({ type: 'setAutoSwarm', ...setting, at: now() });
+  const send = (setting: AutoSwarm) => dispatch({ type: 'setAutoSwarm', setting, at: now() });
   return (
     <aside class="inspector auto-swarm" aria-label="Inspector">
       <p>{autoSwarmLabel(state)}</p>
-      <p>Swarms by itself as a session or breather ends, once a swarm would pay the threshold</p>
+      <p>{`A swarm now · ${fmt(jellyGain(state))} royal jelly`}</p>
       {last && <p>{`Last swarm paid ${fmt(last)} royal jelly`}</p>}
       <label>
         Threshold{' '}
         <input
           type="number"
-          min={1}
+          min={0}
           step={1}
           aria-label="Auto-swarm threshold, royal jelly"
           value={shown ? shown.toString() : ''}
