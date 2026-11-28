@@ -5,14 +5,14 @@
  */
 import { hexOf, ring, VARIETIES, type Planet } from './hive';
 import { isBreather, isSession, type GameState } from './state';
-import { TUNING } from './catalogue';
+import { TUNING, type PathName } from './catalogue';
 import { hiveRates } from './routing';
 import { spiritForms } from './meeting';
 import { availableVarieties, planetLevel } from './levels';
 import { gt, ZERO } from './num';
 import { anySignAffordable } from './zodiac';
 import { swarmUnsealed } from './swarm';
-import { abyssDrawn } from './arc';
+import { abyssDrawn, arcOf, arcRules } from './arc';
 import { fallenShells, fallenSignShells } from './shells';
 
 /** A concept the Grimoire can hold: a fixed one, or a planet's variety to come at a variety level (TUNING.varietyLevels). */
@@ -44,9 +44,12 @@ export type Concept =
   | 'Ares'
   | 'Jupiter'
   | 'Zeus'
+  | 'Marduk'
+  | 'Tzedek'
   | 'Saturn'
   | 'Kronos'
   | 'Shabbathai'
+  | 'Kaiwan'
   | 'Decans'
   | 'Spirit'
   | 'Shemesh'
@@ -55,10 +58,24 @@ export type Concept =
   | 'Nogah'
   | 'Abyss'
   | 'Averse shells'
+  | 'Stone'
+  | 'Beth'
+  | 'Gimel'
+  | 'Tav'
+  | 'Shin'
+  | 'Qoph'
+  | 'Aleph'
+  | 'Daleth'
+  | 'Heh'
+  | 'Vav'
+  | 'Auto-swarm'
+  | 'Multiplicatio'
+  | 'Enyalios'
+  | 'Madim'
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Jupiter', 'Zeus', 'Saturn', 'Kronos', 'Shabbathai', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Enyalios', 'Madim', 'Jupiter', 'Zeus', 'Marduk', 'Tzedek', 'Saturn', 'Kronos', 'Shabbathai', 'Kaiwan', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Stone', 'Beth', 'Gimel', 'Aleph', 'Daleth', 'Heh', 'Vav', 'Tav', 'Shin', 'Qoph', 'Auto-swarm', 'Multiplicatio'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
@@ -155,12 +172,17 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   Jupiter: (s) => s.hive.sanctums.Jupiter !== undefined,
   // ♃'s variety, once its sanctum is conquered.
   Zeus: (s) => s.unsealed.includes('Jupiter'),
+  // ♃'s second and third varieties, once granted: in Rubedo only, at ♃'s first and second variety levels.
+  Marduk: (s) => availableVarieties(s, 'Jupiter').includes('Marduk'),
+  Tzedek: (s) => availableVarieties(s, 'Jupiter').includes('Tzedek'),
   // The ♄ sanctum on the map: mapped beyond the radius once ♂ and ♃ are unsealed and the jelly is paid.
   Saturn: (s) => s.hive.sanctums.Saturn !== undefined,
   // ♄'s first variety, once its sanctum is conquered.
   Kronos: (s) => s.unsealed.includes('Saturn'),
   // ♄'s second variety, once granted: in Citrinitas, at ♄'s first variety level.
   Shabbathai: (s) => availableVarieties(s, 'Saturn').includes('Shabbathai'),
+  // ♄'s third variety, once granted: in Rubedo only, at ♄'s second variety level.
+  Kaiwan: (s) => availableVarieties(s, 'Saturn').includes('Kaiwan'),
   // The first decan revealed: a sign at level 10 in Citrinitas. Revealed decans are kept, so the entry is too.
   Decans: (s) => s.revealedDecans.length > 0,
   // The first time Spirit forms: a meeting with qi through it, or Spirit at the Heart.
@@ -175,7 +197,31 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   Abyss: (s) => abyssDrawn(s.hive),
   // The first averse shell to fall (#35); appeared only grows, so a swarm keeps the entry.
   'Averse shells': (s) => fallenShells(s.hive).length > 0 || fallenSignShells(s.hive).length > 0,
+  // The Philosopher's Stone, at the crossing (#52).
+  Stone: (s) => s.abyssCrossed,
+  // Each Rubedo path, when it is first active (spec 08); appeared only grows, so it stays.
+  Beth: (s) => pathActive(s, 'Beth'),
+  Gimel: (s) => pathActive(s, 'Gimel'),
+  Tav: (s) => pathActive(s, 'Tav'),
+  Shin: (s) => pathActive(s, 'Shin'),
+  Qoph: (s) => pathActive(s, 'Qoph'),
+  Aleph: (s) => pathActive(s, 'Aleph'),
+  Daleth: (s) => pathActive(s, 'Daleth'),
+  Heh: (s) => pathActive(s, 'Heh'),
+  Vav: (s) => pathActive(s, 'Vav'),
+  // From the crossing: Rubedo is the arc that swarms by itself (#55).
+  'Auto-swarm': (s) => arcRules(arcOf(s)).autoSwarm,
+  // The endless post-game, from the first Stone made (#54).
+  Multiplicatio: (s) => s.stonesMade >= 1,
+  // ♂'s second and third varieties, once granted: in Rubedo only, at ♂'s variety levels.
+  Enyalios: (s) => availableVarieties(s, 'Mars').includes('Enyalios'),
+  Madim: (s) => availableVarieties(s, 'Mars').includes('Madim'),
 };
+
+/** Whether `path` is active in the state's layout and arc. */
+function pathActive(s: GameState, path: PathName): boolean {
+  return hiveRates(s).paths.some((p) => p.path === path);
+}
 
 /**
  * The variety-to-come entries each planet's credited time has reached, but

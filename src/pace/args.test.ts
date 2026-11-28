@@ -3,9 +3,9 @@ import { DEFAULT_HOURS, parseHours, parsePlayer, parseSeed } from './args';
 import { FIRST_SEED } from '../engine/engine';
 
 describe('parseHours', () => {
-  it('defaults to 150h, past the Abyss crossed, when no span is given', () => {
-    expect(parseHours([])).toBe(150);
-    expect(DEFAULT_HOURS).toBe(150);
+  it('defaults to 270h, past the Stone made at about 250h, when no span is given', () => {
+    expect(parseHours([])).toBe(270);
+    expect(DEFAULT_HOURS).toBe(270);
   });
 
   it('reads --hours N and --hours=N', () => {

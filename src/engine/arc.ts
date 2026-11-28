@@ -6,15 +6,38 @@
 import { TUNING, type BuiltArc, type Element, type ResistanceTable } from './catalogue';
 import { HIVE_RADIUS, keyOf, ring, type Hex, type Hive, type Planet, type SanctumHolder } from './hive';
 
+/** The state facts `arcOf` reads (ADR 0006). */
+export interface ArcFacts {
+  readonly swarms: number;
+  readonly unsealed: readonly Planet[];
+  /** Whether the Abyss is crossed; absent reads as not crossed. */
+  readonly abyssCrossed?: boolean;
+}
+
+/**
+ * Whether the game is in Rubedo, that is the Abyss is crossed (the Supernals
+ * sanctum conquered, a permanent fact): the one test of "crossed" that
+ * `arcOf` and every other module share.
+ */
+export const inRubedo = (state: Pick<ArcFacts, 'abyssCrossed'>): boolean => !!state.abyssCrossed;
+
 /**
  * The arc the game is in: Nigredo until the first swarm, Albedo from it while
- * ♄ is sealed, Citrinitas once ♄ is unsealed. It reads only the swarm count
- * and the unsealed planets (ADR 0006).
+ * ♄ is sealed, Citrinitas once ♄ is unsealed, and Rubedo from the moment the
+ * Abyss is crossed (spec 08). It reads only the swarm count, the unsealed
+ * planets and whether the Abyss is crossed (ADR 0006).
  */
-export function arcOf(state: { readonly swarms: number; readonly unsealed: readonly Planet[] }): BuiltArc {
+export function arcOf(state: ArcFacts): BuiltArc {
+  if (inRubedo(state)) return 'Rubedo';
   if (state.swarms === 0) return 'Nigredo';
   return state.unsealed.includes('Saturn') ? 'Citrinitas' : 'Albedo';
 }
+
+/** The arcs in the order the game passes through them. */
+const ARC_ORDER: readonly BuiltArc[] = ['Nigredo', 'Albedo', 'Citrinitas', 'Rubedo'];
+
+/** Whether `arc` is `from` or a later arc: content that opens in `from` is there from then on. */
+export const arcReached = (arc: BuiltArc, from: BuiltArc): boolean => ARC_ORDER.indexOf(arc) >= ARC_ORDER.indexOf(from);
 
 /**
  * What an arc decides about the hive. The Goal list is keyed by arc in
@@ -42,23 +65,40 @@ export interface ArcRules {
    * first only, Albedo adds the second, Citrinitas the third.
    */
   readonly varieties: number;
+  /**
+   * Whether the arc grants auto-swarm (spec 08): the hive swarms by itself
+   * once the jelly a swarm would pay reaches the player's threshold. Rubedo only.
+   */
+  readonly autoSwarm: boolean;
+  /**
+   * Whether Spirit that reaches the Heart fills the Philosopher's Stone
+   * instead of making honey (spec 08, #52). Rubedo only.
+   */
+  readonly fillsStone: boolean;
 }
 
 /**
  * Each arc's fixed rules (progression-map.md). Albedo reaches ring 3, where
  * the ♂ and ♃ sanctums sit, and targets automatically (06-albedo.md).
  * Citrinitas reaches ring 4 and buys zodiac levels itself (07-citrinitas.md).
+ * Rubedo keeps Citrinitas's rules, adds auto-swarm and reaches ring 5, the
+ * lifetime maximum (08-rubedo.md, #51): a hive founded in Rubedo maps all 91
+ * cells, its Supernals cell open within the radius.
  */
 const RULES: Readonly<Record<BuiltArc, Omit<ArcRules, 'resistance'>>> = {
-  Nigredo: { radius: 2, automatedTargeting: false, autoBuy: false, spirit: false, revealsDecans: false, varieties: 1 },
-  Albedo: { radius: 3, automatedTargeting: true, autoBuy: false, spirit: false, revealsDecans: false, varieties: 2 },
-  Citrinitas: { radius: 4, automatedTargeting: true, autoBuy: true, spirit: true, revealsDecans: true, varieties: 3 },
+  Nigredo: { radius: 2, automatedTargeting: false, autoBuy: false, spirit: false, revealsDecans: false, varieties: 1, autoSwarm: false, fillsStone: false },
+  Albedo: { radius: 3, automatedTargeting: true, autoBuy: false, spirit: false, revealsDecans: false, varieties: 2, autoSwarm: false, fillsStone: false },
+  Citrinitas: { radius: 4, automatedTargeting: true, autoBuy: true, spirit: true, revealsDecans: true, varieties: 3, autoSwarm: false, fillsStone: false },
+  Rubedo: { radius: 5, automatedTargeting: true, autoBuy: true, spirit: true, revealsDecans: true, varieties: 3, autoSwarm: true, fillsStone: true },
 };
 
 /** `arc`'s rules: its radius and targeting, and its tuned resistance table. */
 export function arcRules(arc: BuiltArc): ArcRules {
   return { ...RULES[arc], resistance: TUNING.resistance[arc] };
 }
+
+/** Whether the state's arc fills the Philosopher's Stone (`ArcRules.fillsStone`): Rubedo, from the crossing. */
+export const fillsStone = (state: ArcFacts): boolean => arcRules(arcOf(state)).fillsStone;
 
 /**
  * The sanctums mapped beyond the arc's radius: ♄'s, the one cell spec 06

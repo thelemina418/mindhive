@@ -6,7 +6,7 @@
 - **`num.ts`**: wraps `Decimal`. Exports `D(x)`, arithmetic helpers, comparison, and `fmt(d)`, a display formatter:
   - Below 1e6: plain digits with thin-space grouping (`12 480`)
   - Up to e308: `1.23e45`
-  - Beyond that: `e1.2e308` or `ee12`
+  - Beyond that: `e1.2e308` or `ee1e12`
 
   Every formatter case has a unit test.
 - **State**: one serialisable `GameState`. All mutation goes through `apply(state, action): state`, and time goes through `advance(state, seconds, mode)`, where `mode` is `'flow' | 'breather' | 'tending'`. With `tending`, `advance` is a no-op for production.

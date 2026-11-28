@@ -4,7 +4,8 @@
  * empty cells, each one step long, the cells crossed counting as no distance.
  * Thoth jumps exactly one empty cell; Helios shines across any number of them;
  * Nogah steps to the six cells two steps away between the straight lines.
- * Kronos closes the two sides along its own ring; Shabbathai the sides across it.
+ * Kronos closes the two sides along its own ring; Shabbathai the sides across it;
+ * Kaiwan the sides toward the ring inward of it.
  * The router and paths both step by it, so routing and path reach agree.
  */
 import { along, DIRECTIONS, neighbours, ring, type Hex, type Hive, type Steps } from './hive';
@@ -17,13 +18,19 @@ const links = (hive: Hive, c: Hex, link: 'jumps' | 'shines' | 'stepsBetween'): b
 const BETWEEN: readonly Hex[] = DIRECTIONS.map((d, i) => along(d, DIRECTIONS[(i + 1) % DIRECTIONS.length]!));
 
 /**
- * Whether a step between `a` and `b` is refused by a closing glyph at either
- * end: along one ring by Kronos, across rings by Shabbathai.
+ * Whether the side of `c` facing `n` is closed by a glyph on `c`: along its
+ * ring by Kronos, across rings by Shabbathai, toward the ring inward of it
+ * (the Heart, from ring 1) by Kaiwan.
  */
-function closed(hive: Hive, a: Hex, b: Hex): boolean {
-  const side = ring(a) === ring(b) ? 'along' : 'across';
-  return glyphAt(hive, a)?.closes === side || glyphAt(hive, b)?.closes === side;
+function closes(hive: Hive, c: Hex, n: Hex): boolean {
+  const side = glyphAt(hive, c)?.closes;
+  if (!side) return false;
+  if (ring(c) === ring(n)) return side === 'along';
+  return side === 'across' || (side === 'inward' && ring(n) < ring(c));
 }
+
+/** Whether a step between `a` and `b` is refused by a closing glyph at either end. */
+const closed = (hive: Hive, a: Hex, b: Hex): boolean => closes(hive, a, b) || closes(hive, b, a);
 
 /**
  * Walking from `c` along `d` across free cells (open, empty, within the
@@ -48,7 +55,8 @@ function lineEnd(hive: Hive, c: Hex, d: Hex): { end: Hex; crossed: number } | nu
  * (Helios) across any number. Every link runs both ways. A step along a ring
  * to or from Kronos is refused, in either direction, its inward and outward
  * steps, the Heart included, staying open; Shabbathai refuses those instead,
- * leaving only its steps along its ring. Last, the six cells between the
+ * leaving only its steps along its ring; Kaiwan refuses its inward steps, the
+ * Heart included, leaving its steps along its ring and outward. Last, the six cells between the
  * straight lines two steps away (`BETWEEN`) when either end steps between (Nogah),
  * whatever lies between.
  */

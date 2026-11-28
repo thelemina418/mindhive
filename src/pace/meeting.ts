@@ -43,7 +43,7 @@ import type { TendingMove } from './run';
 
 /** The Supernals sanctum's cell while it is sealed, in a Citrinitas hive not yet past the Abyss; else null. */
 function sealedSupernals(state: GameState): Hex | null {
-  if (arcOf(state) !== 'Citrinitas' || state.abyssCrossed) return null;
+  if (arcOf(state) !== 'Citrinitas') return null;
   const site = state.hive.sanctums.Supernals;
   return site && state.hive.cells[site]?.kind === 'sealed' ? hexOf(site) : null;
 }
@@ -64,7 +64,7 @@ export function meetsBeside(state: GameState, supernals: Hex): boolean {
  * planet's allowance is all placed, the least-used glyph of that planet off
  * `plan`; null when the engine refuses.
  */
-function putOn(state: GameState, cell: Hex, variety: Variety, plan: readonly Hex[], at: number): GameState | null {
+export function putOn(state: GameState, cell: Hex, variety: Variety, plan: readonly Hex[], at: number): GameState | null {
   const here = state.hive.contents[keyOf(cell)];
   if (here?.kind === 'glyph' && here.variety === variety) return state;
   let s = here ? apply(state, { type: 'remove', cell, at }) : state;

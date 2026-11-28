@@ -211,6 +211,15 @@ describe('the path table', () => {
       Mem: 'A conquest weakens each qliphah beside it by 10%',
       Zain: 'A crystal’s factor +0.5',
       Cheth: 'Qi diverted counts +25% against resistance',
+      Beth: 'Qi leaving a crystal is drained 50% less',
+      Gimel: 'Spirit reaching the Heart +50%',
+      Tav: 'Tide fixed +50%',
+      Shin: 'Qi diverted into ring 5 counts +25%',
+      Qoph: 'Qi leaving a ring-5 glyph is drained 50% less',
+      Aleph: 'The Stone fills +25%',
+      Daleth: 'A crystal’s factor +0.25 per further crystal',
+      Heh: 'Sources emit +20%',
+      Vav: 'Zeus’s factor +0.25',
     });
   });
 });

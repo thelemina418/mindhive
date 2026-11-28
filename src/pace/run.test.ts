@@ -34,6 +34,14 @@ describe('runPace', () => {
     ]);
   });
 
+  it('stops at the end of the first cycle where `until` holds, before the hours given (#63)', () => {
+    const report = runPace({ hours: 10, milestones: [], player: untargeted, until: (s) => s.credited >= 2 * 3000 });
+    expect(report.endHours).toBe(100 / 60);
+    expect(report.cycles).toBe(2);
+    // A condition that never holds changes nothing: a 1h run still plays its two cycles to 100 minutes.
+    expect(runPace({ hours: 1, milestones: [], player: untargeted, until: () => false }).endHours).toBe(100 / 60);
+  });
+
   it('records a registered milestone once, at the credited hours it was first reached', () => {
     const honey: Milestone = { id: 'h', label: '6000 honey', target: '—', reached: (s) => gte(s.honey, D(6000)) };
     const report = runPace({ hours: 4, milestones: [honey], player: untargeted });
@@ -54,6 +62,25 @@ describe('runPace', () => {
     // glyph, from level 1, has no free cell in the opening hive.
     expect(report.state.honey.toNumber()).toBeCloseTo(4 * (3024 + 1728 + 2430));
     expect(report.state.tide.toNumber()).toBeCloseTo(0);
+  });
+
+  it('records a counted milestone once for each new count from its first, each with its hive, as a recurring record', () => {
+    // Placed glyphs counted from 2: the opening tending places two, then nothing (no targeting or buying).
+    const placed: Milestone = {
+      id: 'placed',
+      label: 'Placed',
+      target: '—',
+      reached: () => false,
+      counted: { from: 1, count: (s) => Object.keys(s.hive.contents).length },
+    };
+    const report = runPace({ hours: 2, milestones: [placed], player: untargeted });
+    expect(report.reached).toEqual([
+      { id: 'placed-1', label: 'Placed 1', target: '—', hours: 0, hive: 1, recurs: true },
+      { id: 'placed-2', label: 'Placed 2', target: '—', hours: 0, hive: 1, recurs: true },
+    ]);
+    expect(report.unreached).toEqual([]);
+    const never = runPace({ hours: 1, milestones: [{ ...placed, counted: { from: 3, count: placed.counted!.count } }], player: untargeted });
+    expect(never.unreached).toEqual([{ id: 'placed-3', label: 'Placed 3', target: '—' }]);
   });
 
   it('lists registered milestones the run never reached, with their targets', () => {

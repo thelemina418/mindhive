@@ -5,10 +5,11 @@
  * (routing.ts) finds the walks and sums them.
  */
 import { add, mul, sub, ZERO, type Num } from './num';
-import { keyOf, neighbours, ring, type CellKey, type Hex, type Hive, type Planet } from './hive';
+import { hexOf, keyOf, neighbours, ring, type CellKey, type Hex, type Hive, type Planet } from './hive';
 import { CATALOGUE, TUNING, type Element, type Qi } from './catalogue';
 import { glyphAt } from './placement';
 import { reachesTarget } from './target';
+import { MALKUTH_RING } from './paths';
 
 /**
  * A glyph's drain: `drainPerQliphah` for each sealed cell within the arc's
@@ -27,15 +28,35 @@ function drainAt(hive: Hive, cell: Hex, outer: number): number {
 /** Whether `cell` holds a glyph that fixes Tide from the routes beside it (Selene). */
 const salts = (hive: Hive, cell: Hex): boolean => !!glyphAt(hive, cell)?.salts;
 
+/** Each hive's amplifier factors, keyed by cell: computed once per hive, which is immutable. */
+const amplifiers = new WeakMap<Hive, ReadonlyMap<CellKey, number>>();
+
 /**
- * The factor a walk takes at `cell` from the Zeuses around it: `amplifies` of
- * a glyph on the cell or beside it, 1 when there is none. Two Zeuses beside
- * one cell still give one factor; the walk takes it once (ADR 0004).
+ * The factor a walk takes at `cell` from the amplifying glyphs around it:
+ * `amplifies` of a glyph within its reach (`amplifiesWithin`: Zeus on the cell
+ * or beside it, Marduk up to two cells away), 1 when there is none. Two of
+ * them still give one factor; the walk takes it once (ADR 0004).
  */
 function amplifierAt(hive: Hive, cell: Hex): number {
-  let factor = 1;
-  for (const n of [cell, ...neighbours(cell)]) factor = Math.max(factor, glyphAt(hive, n)?.amplifies ?? 1);
-  return factor;
+  let factors = amplifiers.get(hive);
+  if (!factors) {
+    const found = new Map<CellKey, number>();
+    for (const [k, content] of Object.entries(hive.contents)) {
+      const info = content.kind === 'glyph' ? CATALOGUE[content.variety] : null;
+      if (!info?.amplifies) continue;
+      // The cells within reach: the glyph's own, then each step outward.
+      let reached = [hexOf(k)];
+      const within = new Map<CellKey, Hex>([[k, hexOf(k)]]);
+      for (let step = 0; step < (info.amplifiesWithin ?? 1); step++) {
+        reached = reached.flatMap(neighbours).filter((n) => !within.has(keyOf(n)));
+        for (const n of reached) within.set(keyOf(n), n);
+      }
+      for (const at of within.keys()) found.set(at, Math.max(found.get(at) ?? 1, info.amplifies));
+    }
+    factors = found;
+    amplifiers.set(hive, factors);
+  }
+  return factors.get(keyOf(cell)) ?? 1;
 }
 
 /**
@@ -71,10 +92,20 @@ export interface WalkContext {
   /** Whether Salt fixes Tide: in flow, not in a breather. */
   readonly fixing: boolean;
   readonly conquest: ConquestFactors;
-  /** The cells where the qi turns Spirit (`meetingsOf`); empty where no Spirit forms. */
+  /** The cells where the qi turns Spirit: the meetings (`meetingsOf`), widened by Tzedek (`widened`); empty where no Spirit forms. */
   readonly meetings: ReadonlySet<CellKey>;
   /** A crystal's factor: `TUNING.crystal`, more with Zain. */
   readonly crystal: number;
+  /** The share of its drain qi leaving a crystal cell keeps: 1, less with Beth. */
+  readonly crystalDrain: number;
+  /** The factor on the Tide/s Salt fixes at each cell, from the same qi: 1, more with Tav. */
+  readonly tideFixed: number;
+  /** The share of its drain qi leaving a ring-5 glyph keeps: 1, less with Qoph. */
+  readonly rimDrain: number;
+  /** What a crystal's factor gains for each further occupied crystal cell on the walk: 0, more with Daleth. */
+  readonly crystalEach: number;
+  /** What Zeus's factor gains: 0, more with Vav. */
+  readonly zeusBonus: number;
 }
 
 /**
@@ -82,9 +113,11 @@ export interface WalkContext {
  * then its tint (never over Spirit), then its ruler multiplier (`ruler`, from sign levels and the
  * decans whose shapes the route passes) if it
  * is the first glyph of its planet on this walk (ADR 0004), then, at the
- * first glyph that is a Zeus or borders one, Zeus's factor, once per walk
+ * first glyph that is a Zeus or borders one, or lies within two cells of a Marduk, Zeus's factor, once per walk
  * however many such glyphs or Zeuses it passes (ADR 0004), and at the first
- * crystal cell, ×`crystal` (`TUNING.crystal`, more with Zain), once per walk however many it passes. In flow, each
+ * crystal cell, ×`crystal` (`TUNING.crystal`, more with Zain, and with Daleth `crystalEach` more for each further
+ * occupied crystal cell the walk passes), once per walk however many it passes. With Vav, Zeus's factor is
+ * `zeusBonus` more. In flow, each
  * Selene beside an occupied cell then fixes Salt's share of the qi leaving it,
  * once per walk (passing through her later, she fixes no more). At one of the
  * `meetings` the qi then turns Spirit, all of it. Then the glyph
@@ -97,13 +130,15 @@ export interface WalkContext {
  * row's conquest multiplier, also in `counts`; a locked target counts qi of
  * another tint by `other` (Lamed, else it takes none). What flows on is the
  * same, so honey is too. With Kaph, outer-ring qliphoth drain `outer` of
- * their share.
+ * their share, with Beth a crystal cell's glyph `crystalDrain` of its own,
+ * and with Qoph a ring-5 glyph `rimDrain` of its own. With Tav the Tide fixed
+ * at each cell counts `tideFixed` times, from the same qi.
  * `passing` is told, for each occupied cell, the qi/s entering it, the Tide/s
  * fixed from the qi there, its drain, the qi/s it diverts and the Spirit qi/s
  * flowing on from it.
  */
 export function flowAlong(
-  { hive, fixing, conquest, meetings, crystal }: WalkContext,
+  { hive, fixing, conquest, meetings, crystal, crystalDrain, crystalEach, zeusBonus, tideFixed, rimDrain }: WalkContext,
   cells: readonly Hex[],
   emitted: Num,
   ruler: (planet: Planet) => number,
@@ -120,6 +155,9 @@ export function flowAlong(
   /** Whether this walk has already taken a crystal's factor. */
   let crystalled = false;
   const crystals = new Set(hive.crystals);
+  // Daleth: the one crystal factor this walk takes counts every further occupied crystal cell on it.
+  const crystalCells = crystalEach === 0 ? 0 : cells.filter((c) => crystals.has(keyOf(c)) && !!hive.contents[keyOf(c)]).length;
+  const crystalFactor = crystal + crystalEach * Math.max(0, crystalCells - 1);
   for (const c of cells) {
     const content = hive.contents[keyOf(c)];
     const entering = qi.rate;
@@ -143,13 +181,13 @@ export function flowAlong(
       const factor = amplified ? 1 : amplifierAt(hive, c);
       if (factor !== 1) {
         amplified = true;
-        qi = { ...qi, rate: mul(qi.rate, factor) };
+        qi = { ...qi, rate: mul(qi.rate, factor + zeusBonus) };
       }
     }
     // A crystal is a layout factor on its cell, whatever occupies it now: once per walk (ADR 0004).
     if (content && !crystalled && crystals.has(keyOf(c))) {
       crystalled = true;
-      qi = { ...qi, rate: mul(qi.rate, crystal) };
+      qi = { ...qi, rate: mul(qi.rate, crystalFactor) };
     }
     // Each Selene beside the cell fixes Salt's share of the qi leaving it, once per walk, in flow only.
     if (content && fixing) {
@@ -159,11 +197,17 @@ export function flowAlong(
         qi = { ...qi, rate: mul(qi.rate, 1 - TUNING.salt), fixed: add(qi.fixed, mul(qi.rate, TUNING.salt)) };
       }
     }
+    // Tav: the Tide fixed at this cell, by Luna's step or a Selene beside it, counts `tideFixed` times; the qi flowing on is unchanged.
+    if (tideFixed !== 1 && qi.fixed.gt(before)) qi = { ...qi, fixed: add(before, mul(sub(qi.fixed, before), tideFixed)) };
     // All the qi leaving a meeting is Spirit, before it is drained or diverted.
     if (meetings.has(keyOf(c))) qi = { ...qi, tint: 'Spirit' };
     if (content?.kind === 'glyph') {
       // In a breather a Selene spares herself and the glyphs beside her their drain.
       drain = !fixing && [c, ...neighbours(c)].some((n) => salts(hive, n)) ? 0 : drainAt(hive, c, conquest.outer);
+      // Beth: qi leaving a crystal cell keeps only `crystalDrain` of the drain.
+      if (crystals.has(keyOf(c))) drain *= crystalDrain;
+      // Qoph: qi leaving a ring-5 glyph keeps only `rimDrain` of the drain.
+      if (ring(c) === MALKUTH_RING) drain *= rimDrain;
       const leaving = qi.rate;
       const taken = reachesTarget(hive, c) ? takes(hive, qi.tint, conquest.other) : 0;
       if (taken > 0) {

@@ -1,7 +1,7 @@
 import type { Milestone, Player } from './run';
 import { CHECKS, type PaceCheck } from './checks';
 import type { PlayerId } from './args';
-import { cheapestOpenSigns, hiveRates, planetLevel, abyssReached, PLANET_SYMBOL, fallenShells, fallenSignShells, pointLitMovedGoal, ringFallMovedGoal, sanctumReached, SHELLS, SIGN_SHELLS, signInfo, spiritForms, type GameState, type Planet } from '../engine/engine';
+import { cheapestOpenSigns, hiveRates, planetLevel, abyssReached, PLANET_SYMBOL, fallenShells, fallenSignShells, pointLitMovedGoal, ringFallMovedGoal, rubedoHive, sanctumReached, SHELLS, STAGES, GOALS, SIGN_SHELLS, signInfo, spiritForms, type GameState, type Planet } from '../engine/engine';
 import { add, gt, gte, type Num } from '../engine/num';
 import { PLAIN } from './plain';
 import { SEARCHING } from './searching';
@@ -164,6 +164,43 @@ const recurringCitrinitasMilestones: Milestone[] = [
   })),
 ];
 
+/** A Rubedo Goal item's `done`, by id (#62): the milestones read the Goal line as the player sees it. */
+const rubedoDone = (id: string) => GOALS.Rubedo.find((g) => g.id === id)!.done;
+
+/**
+ * Chunk 08: Rubedo (08-rubedo.md, #62). First Rubedo hive is the first hive
+ * founded with the Abyss crossed; Ring 5 reached is the Goal's `Reach ring
+ * 5`, a ring-5 qliphah bordering the grown hive; the four stages are the
+ * Goal's `Fill the Stone`, each done for good once filled; The Stone is made
+ * is the first Stone, the arc's target (about 250h). Each is recorded with its
+ * hive. #63 derived the tables: the stages are recorded, not tuned (White,
+ * Yellow and Red each fill in the hive that pays their royal jelly), and
+ * the Stone is made at 237.5–240.0h on seeds 1, 4, 5, 7 and 42.
+ */
+const rubedoMilestones: Milestone[] = [
+  { id: 'first-rubedo-hive', label: 'First Rubedo hive', target: 'recorded, not tuned', inHive: true, reached: rubedoHive },
+  { id: 'ring-5-reached', label: 'Ring 5 reached', target: 'recorded, not tuned', inHive: true, reached: rubedoDone('reach-ring-5') },
+  ...STAGES.map((stage) => ({
+    id: `stone-${stage.toLowerCase()}`,
+    label: `Stone · ${stage}`,
+    target: 'recorded, not tuned',
+    inHive: true,
+    reached: rubedoDone(`fill-${stage.toLowerCase()}`),
+  })),
+  { id: 'the-stone-is-made', label: 'The Stone is made', target: '~250h', inHive: true, reached: (s) => (s.stonesMade ?? 0) >= 1 },
+];
+
+/**
+ * Multiplicatio's Stones (#62): Stone 2 on, each recorded once with the hive
+ * it was made in and shown among the recurring milestones, so the report
+ * shows each Stone's hours. The Stone is kept by every swarm, so #34's rule
+ * (once per hive it is reached in) would repeat each Stone in every later
+ * hive: each is counted once instead. Not judged for flat stretches.
+ */
+const multiplicatioMilestones: Milestone[] = [
+  { id: 'stone', label: 'Stone', target: 'recorded, not tuned', reached: () => false, counted: { from: 2, count: (s) => s.stonesMade ?? 0 } },
+];
+
 export const MILESTONES: readonly Milestone[] = [
   ...foundationMilestones,
   ...cadenceMilestones,
@@ -172,6 +209,8 @@ export const MILESTONES: readonly Milestone[] = [
   ...albedoMilestones,
   ...citrinitasMilestones,
   ...recurringCitrinitasMilestones,
+  ...rubedoMilestones,
+  ...multiplicatioMilestones,
 ];
 
 /** Each scripted player's tending moves (#55): plain is binding, searching the guard. */
@@ -180,10 +219,11 @@ export const PLAYERS: Readonly<Record<PlayerId, Player>> = { plain: PLAIN, searc
 /**
  * The report's checks for each player (#55, #63, #64): both are held to
  * allowance, buying, the swarm interval (Albedo hives), a worthwhile first
- * swarm and Citrinitas's flat stretches (#30; 3h since #34); only
+ * swarm, Citrinitas's flat stretches (#30; 3h since #34) and Rubedo's
+ * (2h, from the crossing to the Stone, #62); only
  * the searching player, the guard, to ☿ not arriving early.
  */
 export const PLAYER_CHECKS: Readonly<Record<PlayerId, readonly PaceCheck[]>> = {
-  plain: [CHECKS.allowance, CHECKS.buying, CHECKS.swarmInterval, CHECKS.worthwhileSwarm, CHECKS.citrinitasGap],
-  searching: [CHECKS.allowance, CHECKS.buying, CHECKS.swarmInterval, CHECKS.worthwhileSwarm, CHECKS.citrinitasGap, CHECKS.earlyMercury],
+  plain: [CHECKS.allowance, CHECKS.buying, CHECKS.swarmInterval, CHECKS.worthwhileSwarm, CHECKS.citrinitasGap, CHECKS.rubedoGap],
+  searching: [CHECKS.allowance, CHECKS.buying, CHECKS.swarmInterval, CHECKS.worthwhileSwarm, CHECKS.citrinitasGap, CHECKS.rubedoGap, CHECKS.earlyMercury],
 };

@@ -63,3 +63,83 @@ describe('a path letter on the map', () => {
     ]);
   });
 });
+
+describe('a path from the Heart', () => {
+  /** Rubedo, with Hermes beside the Heart and Sol outward of it: Gimel at strength 1. */
+  const gimel = (): GameState => {
+    const s = { ...initialState(), swarms: 1, unsealed: ['Saturn'] as const, abyssCrossed: true };
+    const cells = { ...s.hive.cells, '1,0': { kind: 'open' } as const, '2,0': { kind: 'open' } as const };
+    const contents = { '1,0': { kind: 'glyph', planet: 'Mercury', variety: 'Hermes' }, '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' } } as const;
+    return { ...s, unsealed: ['Saturn'], session: { ...s.session, mode: 'flow' }, hive: { ...s.hive, cells, contents } };
+  };
+
+  it('names the Heart as its end in the Inspector', () => {
+    expect(inspectPath('Gimel', hiveRates(gimel()))).toEqual(['ג Gimel · Heart–☉ · High Priestess', 'Spirit reaching the Heart +50%', 'Active · ×1']);
+    expect(inspectPath('Beth', hiveRates(initialState()))).toEqual(['ב Beth · Heart–♄ · Magician', 'Qi leaving a crystal is drained 50% less', 'Not active']);
+  });
+
+  it('is drawn from the Heart to the glyph, with its letter at the midpoint', () => {
+    const props = { dispatch: () => {}, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal<Inspected | null>(null), begin: signal(null) };
+    const line = findAll(App({ state: signal(gimel()), ...props }), (n) => n.props['data-path'] === 'Gimel')[0]!;
+    const [segment] = findAll(line, (n) => n.type === 'line');
+    const [letter] = findAll(line, (n) => n.type === 'text');
+    const { x1, y1, x2, y2 } = segment!.props as Record<string, string>;
+    // The Heart is the map's centre.
+    expect([x1, y1]).toEqual(['0.00', '0.00']);
+    expect(letter!.props.x).toBe(((Number(x1) + Number(x2)) / 2).toFixed(2));
+    expect(letter!.props.y).toBe(((Number(y1) + Number(y2)) / 2).toFixed(2));
+    expect(letter!.props.children).toBe('ג');
+  });
+});
+
+describe('a path to ring 5', () => {
+  it('names ring 5 as its end in the Inspector, its effect within the line', () => {
+    const rates = hiveRates(initialState());
+    expect(inspectPath('Tav', rates)).toEqual(['ת Tav · ☽–ring 5 · Universe', 'Tide fixed +50%', 'Not active']);
+    expect(inspectPath('Shin', rates)).toEqual(['ש Shin · ☿–ring 5 · Judgement', 'Qi diverted into ring 5 counts +25%', 'Not active']);
+    expect(inspectPath('Qoph', rates)).toEqual(['ק Qoph · ♀–ring 5 · Moon', 'Qi leaving a ring-5 glyph is drained 50% less', 'Not active']);
+    for (const path of ['Tav', 'Shin', 'Qoph'] as const) expect(inspectPath(path, rates)[1]!.length).toBeLessThanOrEqual(48);
+  });
+});
+
+describe('a path from the Supernals cell', () => {
+  /** Rubedo, with Sol on ring 2 joined by Hermes to a Hermes on the Supernals cell (5,0): Heh at strength 1. */
+  const heh = (): GameState => {
+    const s = { ...initialState(), swarms: 1, unsealed: ['Saturn'] as const, abyssCrossed: true };
+    const keys = ['2,0', '3,0', '4,0', '5,0'];
+    const cells = { ...s.hive.cells, ...Object.fromEntries(keys.map((k) => [k, { kind: 'open' } as const])) };
+    const hermes = { kind: 'glyph', planet: 'Mercury', variety: 'Hermes' } as const;
+    const contents = { '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' }, '3,0': hermes, '4,0': hermes, '5,0': hermes } as const;
+    const hive = { ...s.hive, cells, contents, sanctums: { ...s.hive.sanctums, Supernals: '5,0' } };
+    return { ...s, unsealed: ['Saturn'], session: { ...s.session, mode: 'flow' }, hive };
+  };
+
+  it('names the Supernals as its end in the Inspector, each line fitting', () => {
+    const rates = hiveRates(heh());
+    const shown = (['Aleph', 'Daleth', 'Heh', 'Vav'] as const).map((p) => inspectPath(p, rates));
+    expect(shown).toEqual([
+      ['א Aleph · Heart–Supernals · Fool', 'The Stone fills +25%', 'Not active'],
+      ['ד Daleth · Supernals–♄ · Empress', 'A crystal’s factor +0.25 per further crystal', 'Not active'],
+      ['ה Heh · Supernals–☉ · Emperor', 'Sources emit +20%', 'Active · ×1'],
+      ['ו Vav · Supernals–♃ · Hierophant', 'Zeus’s factor +0.25', 'Not active'],
+    ]);
+    for (const [name, effect] of shown) {
+      expect(effect!.length).toBeLessThanOrEqual(48);
+      expect(effect).not.toMatch(/[.!]$/);
+      for (const part of name!.split('·')) expect(part.trim().split(/\s+/).length).toBeLessThanOrEqual(5);
+    }
+  });
+
+  it('is drawn from the Supernals cell to the glyph, with its letter at the midpoint', () => {
+    const props = { dispatch: () => {}, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal<Inspected | null>(null), begin: signal(null) };
+    const line = findAll(App({ state: signal(heh()), ...props }), (n) => n.props['data-path'] === 'Heh')[0]!;
+    const [segment] = findAll(line, (n) => n.type === 'line');
+    const [letter] = findAll(line, (n) => n.type === 'text');
+    const { x1, y1, x2, y2 } = segment!.props as Record<string, string>;
+    // From 5,0 to 2,0: the Supernals end is 5/2 as far from the centre, on the same ray.
+    expect(Number(x1)).toBeCloseTo((5 / 2) * Number(x2), 1);
+    expect(Number(y1)).toBeCloseTo((5 / 2) * Number(y2), 1);
+    expect(letter!.props.x).toBe(((Number(x1) + Number(x2)) / 2).toFixed(2));
+    expect(letter!.props.children).toBe('ה');
+  });
+});

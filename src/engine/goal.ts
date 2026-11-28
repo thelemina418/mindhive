@@ -3,15 +3,16 @@
  * priority list. Re-evaluated from the state alone, so undoing a condition
  * brings an earlier Goal back.
  */
-import { arcOf, arcRules } from './arc';
+import { arcOf, arcRules, inRubedo } from './arc';
 import { TUNING, type BuiltArc } from './catalogue';
-import { hexOf, keyOf, OPENING_DIRECTION, ring, type Hive, type Planet } from './hive';
+import { hexOf, HIVE_RADIUS, keyOf, neighbours, OPENING_DIRECTION, ring, type Hex, type Hive, type Planet } from './hive';
 import { pointLit, type SupernalPoint } from './supernals';
 import { bordersHive, isTargetable } from './target';
 import { planetaryStanding } from './shells';
 import { hiveRates } from './routing';
 import { spiritForms } from './meeting';
-import { gte } from './num';
+import { gt, gte, ZERO } from './num';
+import { STAGES, stoneRate, stoneStage, type StoneFacts } from './stone';
 import { jellyPaid, type Judged } from './state';
 
 export interface GoalItem {
@@ -109,9 +110,6 @@ const citrinitasHive = (state: Judged): boolean => state.hive.maxRadius >= arcRu
 /** Whether Spirit flows in this hive's layout: per hive, so a new hive must make it again. */
 const spiritMade = (state: Judged): boolean => spiritForms(hiveRates(state));
 
-/** Whether the Abyss is crossed: the Supernals sanctum conquered, a permanent fact. */
-const crossed = (state: Pick<Judged, 'abyssCrossed'>): boolean => !!state.abyssCrossed;
-
 /**
  * Whether the Abyss is reached: the Supernals sanctum can be targeted. It
  * borders an open cell, and the hive's six planetary shells have fallen
@@ -119,14 +117,14 @@ const crossed = (state: Pick<Judged, 'abyssCrossed'>): boolean => !!state.abyssC
  */
 export function abyssReached(state: Pick<Judged, 'hive' | 'abyssCrossed'>): boolean {
   const site = state.hive.sanctums.Supernals;
-  return crossed(state) || (!!site && isTargetable(state.hive, hexOf(site)));
+  return inRubedo(state) || (!!site && isTargetable(state.hive, hexOf(site)));
 }
 
 /** `done`, or the Abyss crossed: once it is, every earlier Citrinitas Goal is done, in every later hive. */
 const orCrossed =
   (done: GoalItem['done']) =>
   (state: Judged): boolean =>
-    crossed(state) || done(state);
+    inRubedo(state) || done(state);
 
 /** Whether ring `n` has fallen: none of its cells is sealed. */
 export const ringFallen = (hive: Hive, n: number): boolean =>
@@ -197,8 +195,74 @@ const CITRINITAS_GOALS: readonly GoalItem[] = [
   { id: 'reach-abyss', text: 'Reach the Abyss', done: abyssReached },
   { id: 'light-binah', text: 'Light Binah', done: lit('Binah') },
   { id: 'light-chokmah', text: 'Light Chokmah', done: lit('Chokmah') },
-  { id: 'cross-abyss', text: 'Cross the Abyss', done: crossed },
+  { id: 'cross-abyss', text: 'Cross the Abyss', done: inRubedo },
   { id: 'abyss-crossed', text: 'The Abyss is crossed', done: () => false },
+];
+
+/**
+ * Whether this hive was founded in Rubedo, once the Abyss was crossed: its
+ * Supernals cell was laid open, so it is not among the hive's conquests (in
+ * the hive the Abyss fell in, it is).
+ */
+export function rubedoHive(state: Pick<Judged, 'hive' | 'abyssCrossed'>): boolean {
+  const site = state.hive.sanctums.Supernals;
+  return inRubedo(state) && !!site && state.hive.cells[site]?.kind === 'open' && !state.hive.conquered.includes(site);
+}
+
+/** The Stone's progress in `state`, none for a state that holds none. */
+const stoneOf = (state: Judged): StoneFacts => ({ stone: state.stone ?? ZERO, stonesMade: state.stonesMade ?? 0 });
+
+/**
+ * Whether Spirit is sent into the Heart (#52): arriving there in this hive,
+ * or any already gathered towards the Stone, so it stays done for good.
+ */
+const spiritSent = (state: Judged): boolean => gt(stoneRate(state), 0) || gt(stoneOf(state).stone, 0) || stoneOf(state).stonesMade > 0;
+
+/** Whether stage `index` of the first Stone is filled (#52): read from the kept Stone, so done in every later hive. */
+const stageFilled =
+  (index: number) =>
+  (state: Judged): boolean =>
+    stoneOf(state).stonesMade > 0 || stoneStage(stoneOf(state)).index > index;
+
+/**
+ * Whether ring 5 is reached (#51): one of its qliphoth, within the hive's
+ * radius, can be targeted from the hive grown out of the Heart, that is it
+ * borders an open cell other than the Supernals cell, which a Rubedo hive
+ * lays open on ring 5 from the start. Per hive; never in the hive the Abyss
+ * fell in, whose radius is 4.
+ */
+function ring5Reached({ hive }: Pick<Judged, 'hive'>): boolean {
+  const grown = (n: Hex) => keyOf(n) !== hive.sanctums.Supernals && hive.cells[keyOf(n)]?.kind === 'open';
+  return Object.keys(hive.cells).some((k) => {
+    const c = hexOf(k);
+    return ring(c) === HIVE_RADIUS && ring(c) <= hive.maxRadius && isTargetable(hive, c) && neighbours(c).some(grown);
+  });
+}
+
+/**
+ * Rubedo's priority list (spec 08), from the moment the Abyss is crossed.
+ * The first two are per hive; `Swarm` is done once a hive has been founded
+ * in Rubedo (`rubedoHive`), so the hive the Abyss fell in shows it. Then
+ * `Send Spirit into the Heart` (#52), `Reach ring 5`, per hive (#51), and the
+ * Stone's four stages (#52), each after `Swarm until <n> royal jelly has
+ * been paid in all` when it waits for jelly (#63), then `Make the Stone
+ * again · <n+1>`, never done (Multiplicatio, #54).
+ */
+const RUBEDO_GOALS: readonly GoalItem[] = [
+  { id: 'place-sol', text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
+  { id: 'conquer-heart-shell', text: 'Conquer the shell beside the Heart', done: shellConquered },
+  { id: 'swarm', text: 'Swarm', done: rubedoHive },
+  { id: 'send-spirit', text: 'Send Spirit into the Heart', done: spiritSent },
+  { id: 'reach-ring-5', text: 'Reach ring 5', done: ring5Reached },
+  // Each stage that waits for royal jelly (#63) is preceded by the jelly it waits for, done once paid or the stage filled.
+  ...STAGES.flatMap((stage, i): GoalItem[] => [
+    ...(TUNING.stone.jelly[i]! > 0
+      ? [{ id: `pay-stone-jelly-${stage.toLowerCase()}`, text: `Swarm until ${TUNING.stone.jelly[i]} royal jelly has been paid in all`, done: (s: Judged) => stageFilled(i)(s) || gte(jellyPaid(s), TUNING.stone.jelly[i]!) }]
+      : []),
+    { id: `fill-${stage.toLowerCase()}`, text: `Fill the Stone · ${stage}`, done: stageFilled(i) },
+  ]),
+  // Multiplicatio (#54): once a Stone is made, the next, counted; never done.
+  { id: 'make-again', text: 'Make the Stone again', textFor: (s) => `Make the Stone again · ${stoneOf(s).stonesMade + 1}`, done: () => false },
 ];
 
 /**
@@ -212,6 +276,7 @@ export const GOALS: Readonly<Record<BuiltArc, readonly GoalItem[]>> = {
   Nigredo: NIGREDO_GOALS,
   Albedo: ALBEDO_GOALS,
   Citrinitas: CITRINITAS_GOALS,
+  Rubedo: RUBEDO_GOALS,
 };
 
 /**
@@ -219,7 +284,7 @@ export const GOALS: Readonly<Record<BuiltArc, readonly GoalItem[]>> = {
  * crossed, is past the item `id`: it and every item before it done.
  */
 function goalPast(state: Judged, id: string): boolean {
-  if (arcOf(state) !== 'Citrinitas' || !citrinitasHive(state) || crossed(state)) return false;
+  if (arcOf(state) !== 'Citrinitas' || !citrinitasHive(state) || inRubedo(state)) return false;
   const list = GOALS.Citrinitas;
   const at = list.findIndex((g) => g.id === id);
   return at >= 0 && list.slice(0, at + 1).every((g) => g.done(state));

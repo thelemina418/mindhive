@@ -1,6 +1,7 @@
 import type { Signal } from '@preact/signals';
 import type { JSX } from 'preact';
-import { grimoireEntries, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type Planet, TUNING } from '../engine/engine';
+import { RUBEDO_PATH_ENTRIES } from './GrimoirePaths';
+import { grimoireEntries, inRubedo, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type Planet, TUNING } from '../engine/engine';
 
 /** One Grimoire entry's words: at most about 80, and one small diagram where it helps. */
 export interface Entry {
@@ -173,6 +174,14 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: '♂ Ares',
     body: `♂ is unsealed. Ares is a Sulphur glyph that tints the qi passing through it Fire. It helps only conquest: qi it diverts into the target counts ×${TUNING.ares} against the qliphah’s resistance, while the qi taken from its route, and so the honey forgone, is no more than any other glyph’s. It never multiplies honey. Ares is the glyph that can open a Fire-locked qliphah. Habits can now be attuned to ♂, and ♂ levels grant more Ares glyphs.`,
   },
+  Enyalios: {
+    title: '♂ Enyalios',
+    body: 'Enyalios is the second ♂ variety, granted at ♂ level 3 once the Abyss is crossed. It charges: besides the target beside it, it diverts into a target at the end of any straight line of empty cells from it, however long. Anything on the line stops the charge. It passes qi on without loss and tints it Fire. Ares and Enyalios share the ♂ allowance; choose which to place.',
+  },
+  Madim: {
+    title: '♂ Madim',
+    body: `Madim is the third ♂ variety, granted at ♂ level 7 once the Abyss is crossed. A source the qliphoth kindle: it emits ${TUNING.madimKindling} raw qi/s for each sealed cell beside it, none with none, then multiplies it like Sol and tints it Fire. Those qliphoth drain it too, and it dims as they are conquered. Ares, Enyalios and Madim share the ♂ allowance; choose which to place.`,
+  },
   Jupiter: {
     title: '♃ Jupiter',
     body: '♃’s sanctum is on a corner of ring 3, a cell that borders only one cell of ring 2, so a single glyph can divert into it. Conquering it unseals ♃ for good: its first glyph and its allowance, attunement for habits, and the signs it rules, ♐ Sagittarius and ♓ Pisces.',
@@ -180,6 +189,14 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   Zeus: {
     title: '♃ Zeus',
     body: `♃ is unsealed. Zeus is a Sulphur glyph that tints the qi passing through it Air. The qi on any route that passes Zeus, or a glyph beside Zeus, is multiplied ×${TUNING.zeus}. Each route takes this once, however many such glyphs or Zeuses it passes. It comes from where Zeus stands, never from a level. Habits can now be attuned to ♃, and ♃ levels grant more Zeus glyphs.`,
+  },
+  Marduk: {
+    title: '♃ Marduk',
+    body: `Marduk is the second ♃ variety, granted at ♃ level 3 in Rubedo. His Sulphur is Zeus’s, reaching farther: the qi on any route that passes within two cells of Marduk is multiplied ×${TUNING.zeus}, once per route, and never again with a Zeus. It comes from where Marduk stands, never from a level. He tints passing qi Fire. Zeus, Marduk and Tzedek share the ♃ allowance; choose which to place.`,
+  },
+  Tzedek: {
+    title: '♃ Tzedek',
+    body: 'Tzedek is the third ♃ variety, granted at ♃ level 7 in Rubedo, and carries Spirit. Where a meeting is at Tzedek or beside him, the meeting widens: the qi leaving Tzedek and every glyph beside him is Spirit, so more routes send Spirit into the Heart to fill the Stone. Only a true meeting widens. He tints passing qi Air. Zeus, Marduk and Tzedek share the ♃ allowance; choose which to place.',
   },
   Saturn: {
     title: '♄ Saturn',
@@ -192,6 +209,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   Shabbathai: {
     title: '♄ Shabbathai',
     body: `Shabbathai is the second ♄ variety, granted at ♄ level 3. Where Kronos closes the sides along its ring, Shabbathai closes the rest: qi steps to and from it only along its ring, turning a route sideways. Like Kronos, it leaves a crystal where its qi passes. Its Salt fixes no Tide; it tints passing qi Air. Shabbathai and Kronos share the ♄ allowance; choose which to place.`,
+  },
+  Kaiwan: {
+    title: '♄ Kaiwan',
+    body: 'Kaiwan is the third ♄ variety, granted at ♄ level 7 in Rubedo. It closes the sides toward the Heart: qi steps to it from outward or along its ring, never inward, so a route through it turns along its ring, joining a Kronos spoke to a Shabbathai ring. It leaves a crystal where its qi passes. Its Salt fixes no Tide; it tints passing qi Earth. Kronos, Shabbathai and Kaiwan share the ♄ allowance; choose which to place.',
   },
   Decans: {
     title: 'Decans',
@@ -224,6 +245,19 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   'Averse shells': {
     title: 'Averse shells',
     body: "Eighteen qliphoth in every hive past ♄ are the averse of a planet or a sign, the glyph upside down. Six planetary shells hold ring 4's corners: Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gamchicoth ♃. ♄'s averse, Satariel, held its sanctum. Twelve zodiacal shells, one for each sign, stand on rings 3 and 4. They fall in whatever order the hive reaches them. A fallen shell rectifies its planet or sign until the swarm.",
+  },
+  Stone: {
+    title: "Philosopher's Stone",
+    body: "The last work. Now that the Abyss is crossed, Spirit that reaches the Heart no longer makes honey: it fills the Philosopher's Stone instead, so every Spirit route sent inward is honey forgone. The Stone fills in four stages, Black, White, Yellow and Red, each in turn. It fills only in flow and breathers, a breather at ×2, and hidden time only once answered Working. Every swarm keeps it, so the work spans many hives.",
+  },
+  ...RUBEDO_PATH_ENTRIES,
+  'Auto-swarm': {
+    title: 'Auto-swarm',
+    body: 'Past the Abyss the hive can swarm by itself. Set a threshold in royal jelly on the Auto-swarm control. Whenever a flow session or breather ends, or a report is answered Working, the hive swarms if a swarm would pay at least that much: the same swarm as your own, resetting and keeping the same things. A report owed waits for its answer. The setting is kept by every swarm.',
+  },
+  Multiplicatio: {
+    title: 'Multiplicatio',
+    body: 'The Stone, once made, multiplies itself. A new Stone begins at Black. Every Stone made multiplies the qi every glyph emits, each by more than the last, so honey, Spirit and Tide all grow with it, and every swarm keeps the multiplier. Each Stone asks for more Spirit than the last, more than its multiplier gives, so each takes longer. The work has no end.',
   },
 };
 
@@ -279,7 +313,7 @@ export function Grimoire({ state, entry, dispatch, now, onBack }: GrimoireProps)
           <h3>{shown.title}</h3>
           {shown.diagram}
           <p>{shown.body}</p>
-          {opened === 'Abyss' && state.abyssCrossed && <p class="coda">{ABYSS_CODA}</p>}
+          {opened === 'Abyss' && inRubedo(state) && <p class="coda">{ABYSS_CODA}</p>}
         </article>
       )}
       <button type="button" onClick={onBack}>

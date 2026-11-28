@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYERS } from './registry';
 import { runPace } from './run';
-import { apply, divertedInto, hiveRates, keyOf, type Decan, type GameState } from '../engine/engine';
+import { apply, divertedInto, hiveRates, keyOf, reveal, type Decan, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { spiritForms } from '../engine/meeting';
 import { laid } from '../engine/spirit.test-helper';
@@ -143,7 +143,8 @@ describe.each(['plain', 'searching'] as const)('the %s player’s decans', (play
   });
 
   it('buys none that are not revealed', () => {
-    const s = { ...citrinitasState(), honey: D(1e9) };
+    // Settled (`reveal`) as every state reached through `apply` is, so only buying could change it.
+    const s = reveal({ ...citrinitasState(), honey: D(1e9) });
     expect(buy.tend(s, 0)).toBe(s);
   });
 });

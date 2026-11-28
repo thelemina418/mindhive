@@ -198,6 +198,19 @@ summary {
   opacity: 1;
 }
 
+/* The Philosopher's Stone's mark at the Heart (#52): four quarters, gold and ground only; the stages' colours are names, never hues. */
+.cell.heart .stone-quarter {
+  fill: var(--ground);
+  stroke: var(--gold);
+  stroke-width: 0.5;
+}
+
+/* A completed stage's quarter: engraved, a dim gold fill. */
+.cell.heart .stone-quarter.engraved {
+  fill: var(--gold);
+  opacity: 0.6;
+}
+
 /* Unmapped: darkness, barely outlined. */
 .cell.unmapped .outline {
   fill: none;
@@ -419,4 +432,23 @@ summary {
   border-color: var(--gold);
   color: var(--gold);
   opacity: 1;
+}
+
+/* Auto-swarm (#55): its control beside the Swarm button and its Inspector, engraved in gold on the ground, like every control. */
+.auto-swarm {
+  color: var(--gold);
+  background: var(--ground);
+}
+
+button.auto-swarm {
+  margin-left: 0.5rem;
+}
+
+.auto-swarm input {
+  width: 6rem;
+  font: inherit;
+  color: var(--gold);
+  background: var(--ground);
+  border: 1px solid var(--gold);
+  border-radius: 0;
 }

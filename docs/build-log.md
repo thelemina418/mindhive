@@ -2270,3 +2270,104 @@ This is the probe's result, now from the runner. The hold shows only one because
 - **1 350** therefore leaves the plain player's five reports identical to the line (but the Goal's `Swarm until 1350 royal jelly…`), and the searching player crosses in hive 14, 12, 14, 23 and 14: never more than one hive before the plain player, and at 134.2–144.2h. On seeds 5 and 7 it now crosses a hive later than at 1 300.
 - The searching player's Citrinitas check passes on all five seeds. (Seed 7 flags 5.0h before ♄ is unsealed, at 64.2–69.2h, in an Albedo hive, as before.)
 - **Acceptance, the searching player**: met.
+
+## 08: Rubedo
+
+The Rubedo tickets #50–#62 are recorded in `docs/design/mechanics-rubedo.md`, each under its own heading; this section holds the derivation.
+
+### #63 Rubedo's tables and the arc
+
+**Built**: Rubedo's numbers derived against the plain player (ADR 0005), with one engine gate they needed (the first Stone's later stages wait for royal jelly), two fixes to the players' Rubedo rules that the searching player needed to get past its first Rubedo hive, the pins, the searching guard made to finish, and the docs (mechanics-rubedo.md, ADR 0005 and 0006, the progression map, the glossary's Stage). The plain player makes the Stone at 237.5–240.0h on seeds 1, 4, 5, 7 and 42, and the searching player no more than one hive before it.
+
+**Final numbers** (`TUNING`):
+
+| What | Value | Was | How |
+|---|---|---|---|
+| Rings 1–4 | 1 000, 18 000, 40 000, 100 000 | same | kept (Citrinitas's) |
+| Ring 5 | 250 000 (×2.5 ring 4) | same | confirmed: ×1.5 and ×5 move the Stone ≤2.5h |
+| Stage sizes | 2e10, 4e10, 8e10, 1.6e11 Spirit | same | confirmed: ×0.5 and ×5 move the Stone ≤2.5h |
+| Stage jelly (`stone.jelly`) | **0, 1 950, 2 600, 3 000** royal jelly paid in all | new | derived |
+| `multiplier`, `growth` | 10, 2 | same | confirmed: numbers pass e308 at 272.5–303.3h |
+| Beth, Gimel, Tav, Qoph · Shin, Aleph, Daleth, Vav · Heh | 0.5 · 0.25 · 0.2 | same | confirmed: all nine ×0.5 and ×2 move the Stone ≤5h |
+| `madimKindling` | 0.5 | same | not exercised: no player places Madim, Enyalios or Marduk |
+
+**What was decided, and why**
+- **Why no stage size could do it.** With the stages held out of reach (×1e30), each run records the Spirit the Heart gathers. It comes in one or two jackpot hives: a Rubedo hive sends 1e7–1e8 qi/s of Spirit late in its life, but one whose Spirit route happens to pick up a long Sol chain sends 1e11 (seed 1's hive 20 at 229h: 2.0e11 qi/s, its honey 1.0e9/s). By 250h the five seeds had gathered 2.6e15, 7.8e15, 5.4e13, 2.7e14 and 3.8e15 Spirit (seeds 1, 4, 5, 7, 42), and each curve is flat for tens of hours between jumps, so any total puts the Stone near 250h on one seed and near 160h or past 270h on others. Ring 5 at ×1, ×5 and ×10 of ring 4 left the spread as it was (by 250h, seed 5: 5.4e13, 4.0e14, 1.1e14; seed 4: 7.8e15, 5.3e15, 1.4e16).
+- **The stages wait for royal jelly** (engine rule, as #31's `abyssJelly` and #75's `saturnJelly`). The royal jelly paid in all is steady where the Spirit is not: each Rubedo hive auto-swarms at the last swarm's jelly, about 200–240 more each time, on every seed. Jelly paid in all at each swarm (credited hours: jelly):
+  - plain, seed 1: 137.5: 1 609 · 150.8: 1 813 · 163.3: 2 021 · 176.7: 2 230 · 192.5: 2 441 · 207.5: 2 656 · 220.8: 2 871 · 230.8: 3 086 · 246.7: 3 301
+  - plain, seed 4: 140.8: 1 660 · 155.8: 1 881 · 170.0: 2 102 · 184.2: 2 326 · 200.8: 2 552 · 214.2: 2 780 · 233.3: 3 009 · 251.7: 3 243
+  - plain, seed 5: 127.5: 1 639 · 143.3: 1 850 · 158.3: 2 061 · 170.0: 2 275 · 184.2: 2 490 · 201.7: 2 711 · 213.3: 2 943 · 229.2: 3 176 · 249.2: 3 409
+  - plain, seed 7: 142.5: 1 624 · 155.8: 1 822 · 169.2: 2 022 · 177.5: 2 224 · 193.3: 2 430 · 205.8: 2 638 · 217.5: 2 850 · 232.5: 3 066 · 247.5: 3 283
+  - plain, seed 42: 139.2: 1 686 · 149.2: 1 907 · 167.5: 2 128 · 181.7: 2 349 · 198.3: 2 576 · 214.2: 2 807 · 232.5: 3 038 · 251.7: 3 274
+  - searching, seed 4: 142.5: 1 799 · 153.3: 2 027 · 168.3: 2 258 · 182.5: 2 493 · 199.2: 2 737 · 215.8: 2 988 · 232.5: 3 244 · 239.2: 3 584 (seeds 1, 5, 7, 42: 2 974, 3 073, 3 063, 3 015 at the swarms of 222.5h, 230.0h, 238.3h, 235.8h)
+- **The jelly**: each stage's is set between two swarms on every seed, so the hive it opens in is the same on all five. **1 950** for White opens the hive founded at 158.3–170.0h (seed 42's 1 907 is 43 short); **2 600** for Yellow at 201.7–214.2h (seed 42's 2 576 is 24 short). Black waits for none: the crossing hive's Spirit fills it in the tending of the crossing on every seed. A stage then fills once that hive's Spirit route is built, 4–10h in.
+- **Red: 3 000, not 3 200, for the searching guard.** At 3 200 Red opens the plain player's hive founded at 246.7–251.7h and the Stone comes at 253.3, 259.2, 258.3, 254.2 and 259.2h, nearer 250h; but the searching player, its jelly a swarm ahead on seed 4 (it crossed a hive sooner, in hive 12, and its Rubedo hives pay 228–256 to the plain player's 221–234), pays 3 244 a swarm before the plain player's 3 243 and makes the Stone in hive 19 against 21, at 237.5h. No Red that keeps the plain player's hives delays it (3 244 against 3 243). At 3 000 Red opens the plain player's hive founded at 229.2–233.3h (seed 4 pays 3 009, 9 over; seed 5's 2 943 is 57 short) and the searching player's at 230.0–238.3h (its seed 4 pays 2 988 the swarm before, 12 short), so both make the Stone in the hive after: the window is 2 989–3 009, and 3 000 sits in it. It is narrow; a change that moves seed 4's jelly by ten moves its Stone a hive.
+- The Spirit held back while a stage waits makes no honey either (it is Spirit at the Heart, which fills the Stone in Rubedo), so the gate changes nothing else a hive does: the jelly at each swarm above is the same with or without it.
+- **The stage sizes** then set only how far into its hive each stage fills (below), so the provisional sizes are kept.
+- **No new plain-player rule** was needed, and none was found that would help: the Spirit route is #62's fixed list, and a person laying it does not know which layouts carry a long Sol chain.
+
+**The scan** (plain player, seeds 1, 4, 5, 7 and 42, 270h). Each run was taken from a checkpoint at the cycle before the crossing (identical for every Rubedo number, since none acts before it) and continued with `TUNING` patched, by a scratch harness that copies `runPace`'s loop; the CLI runs agree with it to the cycle. Stone made, credited hours, seeds 1 / 4 / 5 / 7 / 42; Rubedo stretches over 2h summed over the five seeds:
+
+| Variant | Stone made | Rubedo stretches |
+|---|---|---|
+| **final** (Red 3 000) | **240.0 / 239.2 / 239.2 / 239.2 / 237.5** | 16 |
+| stages ×0.5 | 240.0 / 239.2 / 238.3 / 238.3 / 237.5 | 16 |
+| stages ×5 | 242.5 / 240.0 / 240.0 / 241.7 / 239.2 | 16 |
+| ring 5 ×1.5 | 240.0 / 239.2 / 238.3 / 239.2 / 238.3 | 16 |
+| ring 5 ×5 | 240.0 / 242.5 / 238.3 / 239.2 / 237.5 | 14 |
+| nine Rubedo paths ×0.5 | 245.0 / 242.5 / 238.3 / 240.8 / 237.5 | 13 |
+| nine Rubedo paths ×2 | 235.8 / 240.0 / 238.3 / 235.8 / 233.3 | 15 |
+| Red 3 200 | 253.3 / 259.2 / 258.3 / 254.2 / 259.2 | 19 |
+| Red 3 200, stages ×0.5 / ×5 / ×50 | 252.5–259.2 / 255.8–261.7 / 257.5–267.5, seed 7 none by 270h | 19 / 19 / 21 |
+| Red 3 200, ring 5 ×1.5 / ×5 | 252.5–259.2 / 252.5–262.5 | 18 / 16 |
+| Red 3 200, paths ×0.5 / ×2 | 255.0–262.5 / 248.3–257.5 | 15 / 18 |
+
+In every variant each stage fills in the same hive as in the final table.
+- **Before the gate**, stages ×1e30: Spirit gathered by 200h / 250h: seed 1 8.9e13 / 2.6e15; seed 4 2.8e15 / 7.8e15; seed 5 3.2e13 / 5.4e13; seed 7 2.4e13 / 2.7e14; seed 42 2.2e15 / 3.8e15.
+- **Multiplicatio, the long run** (final table, 400h): 40, 56, 47, 40 and 51 Stones; honey first past e308 at **292.5, 280.8, 276.7, 303.3 and 272.5h** (seeds 1, 4, 5, 7, 42), at the tending after a Stone, and e838–e1 616 at 400h (seed 5 had just swarmed). Numbers keep going: Multiplicatio's hives run 1.7–3.3h, and each new hive's honey is back past e600 within a cycle (seed 1, 300–340h, in the Red 3 200 run).
+- **Multiplicatio, `growth`** (Red 3 200, stages ×0.5, 400h): `growth` 2 → 40–62 Stones, numbers past e308 at 275.8–311.7h; `growth` 30 → 4–6 Stones, the second at 256.7–284.2h, no e308 by 400h; `growth` 300 → 2–3 Stones, the second at 265.0–280.0h. The spec expects numbers to pass e308, so 2 is kept.
+
+**270h reports** (credited hours, hive in brackets). Plain, `npm run pace -- --seed N`:
+
+| Seed | Abyss crossed | Stone · Black | First Rubedo hive | Ring 5 reached | Stone · White | Stone · Yellow | The Stone is made (~250h) | Stones by 270h | Honey at 270h | Rubedo stretches over 2h |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 136.7 (13) | 136.7 (13) | 137.5 (14) | 139.2 (14) | 168.3 (16) | 213.3 (19) | **240.0 (21)** | 9 | 1.25e53 | 3, longest 3.3h |
+| 4 | 140.0 (13) | 140.0 (13) | 140.8 (14) | 142.5 (14) | 174.2 (16) | 220.0 (19) | **239.2 (20)** | 22 | 8.81e268 | 4, longest 2.5h |
+| 5 | 126.7 (13) | 126.7 (13) | 127.5 (14) | 129.2 (14) | 165.8 (16) | 208.3 (19) | **239.2 (21)** | 21 | 2.18e242 | 6, longest 3.3h |
+| 7 | 141.7 (13) | 141.7 (13) | 142.5 (14) | 145.0 (14) | 173.3 (16) | 210.8 (19) | **239.2 (21)** | 15 | 2.02e125 | 0 |
+| 42 | 138.3 (14) | 138.3 (14) | 139.2 (15) | 140.8 (15) | 172.5 (17) | 223.3 (20) | **237.5 (21)** | 19 | 2.59e200 | 3, longest 4.2h |
+
+Stone · Red is the Stone made on every seed. Everything before the crossing is #48's, unchanged (no Citrinitas pin moved).
+
+Searching (`--player searching`; the scan harness from each seed's searching checkpoint, which agreed with the CLI to the cycle at Red 3 200):
+
+| Seed | ♄ unsealed | Abyss crossed | First Rubedo hive | Stone · White | Stone · Yellow | The Stone is made | Plain's Stone | Stones by 270h | Rubedo stretches over 2h |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 58.3 (9) | 135.0 (14) | 135.8 (15) | 170.0 (17) | 214.2 (20) | 244.2 (**22**) | 240.0 (21) | 15 | 3, longest 3.3h |
+| 4 | 62.5 (7) | 141.7 (12) | 142.5 (13) | 159.2 (14) | 207.5 (17) | 237.5 (**19**) | 239.2 (20) | 28 | 2, longest 3.3h |
+| 5 | 64.2 (9) | 144.2 (14) | 145.0 (15) | 175.8 (17) | 208.3 (19) | 236.7 (**21**) | 239.2 (21) | 52 | 1, 2.5h |
+| 7 | 69.2 (18) | 143.3 (23) | 145.0 (24) | 168.3 (25) | 216.7 (28) | 245.8 (**30**) | 239.2 (21) | 17 | 2, longest 2.5h |
+| 42 | 60.0 (9) | 134.2 (14) | 135.0 (15) | 173.3 (17) | 224.2 (20) | 240.8 (**21**) | 237.5 (21) | 25 | 5, longest 5.0h |
+
+**Acceptance**
+- **Met, plain, all five seeds**: the Stone at 237.5–240.0h, about 250h (read as 235–265h; the registry checks that band and pins every Rubedo milestone). It is 10–12.5h early; the 3 200 gate that puts it at 253.3–259.2h fails the guard (above).
+- **Met**: the searching player makes the Stone no more than one hive before the plain player on all five seeds: a hive later on seed 1, the same hive on 5 and 42, one before on seed 4 (19 against 20), and in hive 30 on seed 7, whose searching hives run short. In hours it is 3.3–6.6h later on seeds 1, 7 and 42, 1.7–2.5h sooner on seeds 4 and 5. `searching.rubedo.test.ts` (`PACE_SEARCHING=1`, seed 42) passes, in 46.6 minutes (62.6 at Red 3 200 under a load of 6–13); #62's version never finished.
+- **Met**: the registry pins the Stone-made hours (`registry.citrinitas.test.ts`, now run to the Stone, stopped there by `runPace`'s new `until`).
+- **Not met: no flat stretch over 2h in Rubedo hives.** 16 stretches over the five seeds, 2.5–4.2h; seed 7 has none. They are of two kinds: a hive's last hours, after its last shell has fallen, when it takes one or two ring-5 cells a cycle until its jelly reaches the auto-swarm threshold (seed 42: `Golachab ♂ falls 163.3h → swarm 16 167.5h`), and gaps between shells mid-hive. No number scanned removes them: ring 5 at ×1–×10 moves the count by a few, since a lower ring 5 makes each hive conquer more ring-5 cells before its jelly reaches the last swarm's. The glossary's answer is something new to reach in a Rubedo hive; candidates are a Goal line that names ring 5's fall (so a ring-5 conquest moves it on), or the auto-swarm rule's threshold. Left for a decision. (The 2h line is #62's; against the glossary's 3h, three are over: 3.3h on seeds 1 and 5 and 4.2h on seed 42.)
+
+**Improvised**
+- **The first Stone's stages wait for royal jelly** (`TUNING.stone.jelly`, `stoneOpen`), the Goal's `Swarm until <n> royal jelly has been paid in all` before White, Yellow and Red, and the Inspector's `· waits for <n> royal jelly paid`. Derived from the history, so no save change.
+- **The searching player's fallback past the Abyss** (`nearestAsLaidOut`): when nothing diverts into any qliphah as laid out, it makes the plain player's one Sol swap or move (`withSolBeside`), nearest ring first. Without it the searching player founded its first Rubedo hive and then never swarmed again on seeds 1 and 42 (132.5h and 133.3h with nothing new, to the end of the run): once rings 1 and 2 had fallen its glyphs bordered no sealed cell, nothing was targeted, and auto-swarm needs the jelly a stalled hive never pays. On the saved seed-42 state at 140h, 30 qliphoth were targetable, none fed as laid out, and the Sol move found 13. #62's guard could not have shown it: with the provisional stages it stopped the searching player at the plain player's Stone, in the crossing's tending.
+- **A true stall swarms in Rubedo** (`swarmOnStall`, both players): a hive that conquered nothing in the whole cycle since the last tending is swarmed, as before the crossing; #75's shortcut for a hive with nothing left to target is not taken in Rubedo (it would swarm the hive the Abyss fell in at the crossing's tending, a cycle before auto-swarm). #62 had the stall rule do nothing in Rubedo, and with the fallback above the searching player still stalled in the hive the Abyss fell in: it never paid the threshold its last Citrinitas swarm set, so it waited for ever on seed 4 (128.3h to the end of the run) and 28.3h on seed 5. The plain player has no cycle with nothing conquered in Rubedo on any seed to 400h, and its reports are identical with the rule.
+- **`runPace`'s `until`**: a run may stop at the end of the first cycle where a condition holds. The pins stop at the first Stone; the searching guard stops the plain player at its Stone and the searching player at its Stone or at the founding of the hive before the plain player's, since any later Stone falls in that hive or later. Neither stop changes the verdict.
+- **The searching guard's cost** is almost all the searching player before the crossing (its layout search applies every swap and move and computes the rates of each: 94% of a profile to 75h), 30h in 25s and the crossing in 45–60 minutes. It is unchanged; the stops save only Rubedo's hours.
+
+### Review fixes (spec 08)
+
+**Built**: the code-review findings on the spec 08 branch. No pace result moved: every registry pin, plain and searching, holds as #63 left it.
+- **The pace players' decan buying goes through `apply`**: one action, `buyCheapestDecans`, buys the revealed decans cheapest first (DECANS order on a tie) until none is affordable, its bulk phase first, so `bulkBoughtDecans`, the one step made outside `apply` (spec 01; spec 08's Seam 3), is gone. The sign and decan bulk paths are one shape (`Levels` and `bulkBought` in `auto-buy.ts`).
+- **One test of the crossing**, `inRubedo` (`arc.ts`), which `arcOf` reads, and one of filling the Stone, `fillsStone`, exported from the engine for the UI. The arc order and `arcReached` sit beside `arcOf`; `MALKUTH_RING` is `HIVE_RADIUS`.
+- **`setAutoSwarm { setting, at }`** carries an `AutoSwarm`; the threshold may be 0 (spec 08: a non-negative whole `Num`). The save shape follows.
+- **Readouts.** The auto-swarm Inspector reads `A swarm now · <jelly> royal jelly` in place of its explanatory line; the flow screen shows `Multiplicatio · <n> · ×<total>` under the Stone bar once a Stone is made.
+- **Names.** `stoneFilled(before, after)` is the Stone progress a session, breather or report records; `produce`/`producing` are `produceThroughStones`/`produceAtCurrentRates`, and `credited` is `autoSwarmThenBuy`.
+- **Docs.** Spec 08 gains an Amendments section (Stone *k*'s size per ADR 0007, `fmt`'s `ee1e12`); spec 01's `fmt` example reads `ee1e12`; `mechanics-rubedo.md` records swarm-on-stall in Rubedo and the searching player's `withSolBeside` as open deviations.

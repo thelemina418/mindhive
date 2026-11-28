@@ -2,15 +2,19 @@
  * Paths on the Tree of Life (02-hive.md, Routing and rates, step 5): which are
  * active in a layout, and how strongly. Pure; the router calls it once per hive.
  */
-import { HEART, hexOf, keyOf, reachable, type CellKey, type Hex, type Hive } from './hive';
-import { PATHS, TUNING, type PathName } from './catalogue';
+import { arcReached } from './arc';
+import { HEART, HIVE_RADIUS, hexOf, keyOf, reachable, ring, type CellKey, type Hex, type Hive } from './hive';
+import { isAnchor, PATHS, TUNING, type Anchor, type BuiltArc, type PathEnd, type PathName } from './catalogue';
 import { stepsOn } from './reach';
 
 export interface ActivePath {
   readonly path: PathName;
   /** 1 + 0.5·ln(links); the path's effects scale by it. */
   readonly strength: number;
-  /** Each distinct (A glyph, B glyph) pair in the component it is strongest in, for the renderer. */
+  /**
+   * Each distinct pair of cells standing for its two ends in the component it
+   * is strongest in, for the renderer: two glyphs, or the Heart and a glyph.
+   */
   readonly links: readonly (readonly [Hex, Hex])[];
 }
 
@@ -34,23 +38,83 @@ export function components(hive: Hive): CellKey[][] {
   return out;
 }
 
-/** Every active path, in PATHS order, at the strength of its strongest component. */
-export function activePaths(hive: Hive): ActivePath[] {
+/** The ring Malkuth is anchored on (spec 08): the hive's lifetime edge. */
+export const MALKUTH_RING = HIVE_RADIUS;
+
+/** The cell Chokmah is anchored on: the hive's Supernals cell, or null when it has none. */
+export const chokmahCell = (hive: Hive): CellKey | null => hive.sanctums.Supernals ?? null;
+
+/**
+ * The anchor rule (spec 08, The nine paths): the cells of `group`, a
+ * component, that stand for `anchor`. Kether is the Heart, standing for it
+ * when some cell of the group steps on to the Heart (it borders the Heart, or
+ * links to it as routes do). Chokmah is a glyph on the Supernals cell.
+ * Malkuth is each glyph on ring 5 other than the Supernals cell.
+ */
+export function anchorCells(hive: Hive, group: readonly CellKey[], anchor: Anchor): Hex[] {
+  const glyph = (k: CellKey) => hive.contents[k]?.kind === 'glyph';
+  switch (anchor) {
+    case 'Kether': {
+      const heart = keyOf(HEART);
+      const steps = stepsOn(hive);
+      return group.some((k) => steps(hexOf(k)).some((n) => keyOf(n) === heart)) ? [HEART] : [];
+    }
+    case 'Chokmah':
+      return group.filter((k) => k === chokmahCell(hive) && glyph(k)).map(hexOf);
+    case 'Malkuth':
+      return group.filter((k) => k !== chokmahCell(hive) && glyph(k) && ring(hexOf(k)) === MALKUTH_RING).map(hexOf);
+  }
+}
+
+/** The cells of `group` that stand for `end`: an anchor's (`anchorCells`), or each glyph of a planet. */
+function endCells(hive: Hive, group: readonly CellKey[], end: PathEnd): Hex[] {
+  if (isAnchor(end)) return anchorCells(hive, group, end);
+  return group
+    .filter((k) => {
+      const c = hive.contents[k];
+      return c?.kind === 'glyph' && c.planet === end;
+    })
+    .map(hexOf);
+}
+
+/**
+ * The links between two ends in the component where they are most: each
+ * distinct pair of cells, one standing for each end, never a cell with
+ * itself, and a pair whose cells each stand for both ends only once. Empty when no component holds both. `groups` are the hive's
+ * components, passed when already found.
+ */
+export function linksBetween(hive: Hive, [a, b]: readonly [PathEnd, PathEnd], groups: readonly CellKey[][] = components(hive)): (readonly [Hex, Hex])[] {
+  let best: (readonly [Hex, Hex])[] = [];
+  for (const group of groups) {
+    const bs = endCells(hive, group, b);
+    const links: (readonly [Hex, Hex])[] = [];
+    const seen = new Set<string>();
+    for (const x of endCells(hive, group, a)) {
+      for (const y of bs) {
+        if (keyOf(x) === keyOf(y)) continue;
+        // A pair of cells each standing for both ends (two ☽ glyphs on ring 5) counts once.
+        const pair = [keyOf(x), keyOf(y)].sort().join('|');
+        if (seen.has(pair)) continue;
+        seen.add(pair);
+        links.push([x, y]);
+      }
+    }
+    if (links.length > best.length) best = links;
+  }
+  return best;
+}
+
+/** Whether a path whose first arc is `from` can be active in `arc`. */
+const opensIn = (from: BuiltArc | undefined, arc: BuiltArc): boolean => !from || arcReached(arc, from);
+
+/** Every path active in `arc`, in PATHS order, at the strength of its strongest component. */
+export function activePaths(hive: Hive, arc: BuiltArc): ActivePath[] {
   const groups = components(hive);
   const out: ActivePath[] = [];
   for (const [path, info] of Object.entries(PATHS) as [PathName, (typeof PATHS)[PathName]][]) {
-    const [a, b] = info.planets;
-    let best: (readonly [Hex, Hex])[] = [];
-    for (const group of groups) {
-      const of = (planet: string) =>
-        group.filter((k) => {
-          const c = hive.contents[k];
-          return c?.kind === 'glyph' && c.planet === planet;
-        });
-      const links = of(a).flatMap((x) => of(b).map((y) => [hexOf(x), hexOf(y)] as const));
-      if (links.length > best.length) best = links;
-    }
-    if (best.length > 0) out.push({ path, strength: 1 + TUNING.pathLinks * Math.log(best.length), links: best });
+    if (!opensIn(info.from, arc)) continue;
+    const links = linksBetween(hive, info.ends, groups);
+    if (links.length > 0) out.push({ path, strength: 1 + TUNING.pathLinks * Math.log(links.length), links });
   }
   return out;
 }

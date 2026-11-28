@@ -8,6 +8,7 @@ import type { Planet } from './hive';
 import { TUNING } from './catalogue';
 import { absorb, unabsorbed } from './conquest';
 import { crystallise } from './crystal';
+import { fillStone, stoneFilled } from './stone';
 import { earn, habitById, session, type Away, type GameState, type SessionConquest, type SessionReport } from './state';
 
 /** Whether `minutes` is a flow length the player may choose: whole minutes within the tuned bounds (10 to 180). */
@@ -54,13 +55,14 @@ export function pauseFlow(state: GameState, paused: boolean): GameState {
   return { ...state, session: { ...s, paused } };
 }
 
-/** `seconds` of provisional time earned on `planet` (none for null), with the production they held back. */
-export const away = (seconds: number, held: Num, tide: Num, planet: Planet | null): Away => ({
+/** `seconds` of provisional time earned on `planet` (none for null), with the production they held back: honey, Tide and the Spirit into the Stone. */
+export const away = (seconds: number, held: Num, tide: Num, planet: Planet | null, stone: Num = ZERO): Away => ({
   awaySeconds: seconds,
   held,
   tide,
   planets: planet ? { [planet]: seconds } : {},
   diverted: ZERO,
+  stone,
 });
 
 /** Two stretches of provisional time as one, each planet's seconds kept apart. */
@@ -73,6 +75,7 @@ export function join(a: Away, b: Away): Away {
     tide: add(a.tide, b.tide),
     planets,
     diverted: add(a.diverted, b.diverted),
+    stone: add(a.stone, b.stone),
   };
 }
 
@@ -110,6 +113,7 @@ export function endFlow(state: GameState, at: number): GameState {
     planet: habit.planet,
     credited: s.trusted,
     honey: s.made,
+    stone: s.stone,
     breather: null,
     conquest: sessionConquest(state),
   };
@@ -136,7 +140,7 @@ export function answerHonesty(state: GameState, working: boolean): GameState {
   // Working credits the hidden time, so Kronos crystallises its cell before the held diversion may conquer.
   const answered: GameState = working
     ? credit(
-        absorb({ ...earn(crystallise(state), owed.held), tide: add(state.tide, owed.tide), honesty: null }, owed.diverted),
+        absorb({ ...fillStone(earn(crystallise(state), owed.held), owed.stone), tide: add(state.tide, owed.tide), honesty: null }, owed.diverted),
         owed.awaySeconds,
         owed.planets,
       )
@@ -145,7 +149,8 @@ export function answerHonesty(state: GameState, working: boolean): GameState {
   if (!r || r.kind !== 'session') return answered;
   if (!working) return settle(answered, r);
   const conquest = answeredConquest(r.conquest, state, answered);
-  return settle(answered, { ...r, credited: r.credited + owed.awaySeconds, honey: add(r.honey, owed.held), conquest });
+  const stone = r.stone + stoneFilled(state, answered);
+  return settle(answered, { ...r, credited: r.credited + owed.awaySeconds, honey: add(r.honey, owed.held), stone, conquest });
 }
 
 /**

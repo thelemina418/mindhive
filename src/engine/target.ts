@@ -2,11 +2,12 @@
  * Targeting (04-conquest.md, Targeting and diversion): which qliphah the
  * hive's bordering glyphs divert qi into. Pure; the caller checks the mode.
  */
-import { keyOf, neighbours, ring, type Hex, type Hive } from './hive';
+import { along, DIRECTIONS, keyOf, neighbours, ring, type Hex, type Hive } from './hive';
 import { CATALOGUE } from './catalogue';
 import { isMapped } from './arc';
 import type { GameState } from './state';
 import { abyssGated } from './shells';
+import { isFree } from './placement';
 
 /** Whether `cell` borders the hive: an open cell or the Heart lies beside it. */
 export const bordersHive = (hive: Hive, cell: Hex): boolean =>
@@ -28,17 +29,29 @@ export function isTargetable(hive: Hive, cell: Hex): boolean {
   return hive.cells[k]?.kind === 'sealed' && isMapped(hive, cell) && bordersHive(hive, cell);
 }
 
+/** Whether `target` is the first cell that is not empty along a straight line from `cell`, in any direction. */
+function chargesInto(hive: Hive, cell: Hex, target: Hex): boolean {
+  return DIRECTIONS.some((d) => {
+    let at = along(cell, d);
+    while (isFree(hive, at)) at = along(at, d);
+    return keyOf(at) === keyOf(target);
+  });
+}
+
 /**
  * Whether the glyph on `cell` reaches the hive's target, and so diverts into
  * it: the target lies within its variety's reach (1, bordering, unless the
- * variety says more, as Ishtar does). False with no target or no glyph.
+ * variety says more, as Ishtar does), or, for a charging glyph (Enyalios), at
+ * the end of a straight line of empty cells from it. False with no target or
+ * no glyph.
  */
 export function reachesTarget(hive: Hive, cell: Hex): boolean {
   const { target } = hive;
   const content = hive.contents[keyOf(cell)];
   if (!target || content?.kind !== 'glyph') return false;
+  const info = CATALOGUE[content.variety];
   const apart = ring({ q: target.q - cell.q, r: target.r - cell.r });
-  return apart >= 1 && apart <= (CATALOGUE[content.variety].reach ?? 1);
+  return (apart >= 1 && apart <= (info.reach ?? 1)) || (!!info.charges && chargesInto(hive, cell, target));
 }
 
 /** Whether the target may change now: in tending, with no honesty report owed (its held diversion is for the target). */

@@ -1,8 +1,9 @@
 /** Zodiac auto-buy (spec 07, #23): Citrinitas buys sign levels itself as honey is credited. */
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, initialState, type GameState } from './engine';
-import { D, toNumber } from './num';
+import { advance, advanceTo, apply, buyCheapest, cheapestOpenSigns, decanCost, DECANS, initialState, type GameState } from './engine';
+import { D, div, gt, gte, pow, toNumber } from './num';
 import { startFlow } from './flow.test-helper';
+import { buySign } from './zodiac';
 
 /** A fresh game moved into Citrinitas: one swarm made and ♄ unsealed. ♑ and ♒ open, far beyond 200 honey. */
 const citrinitas = (state: GameState = initialState()): GameState => ({ ...state, swarms: 1, unsealed: ['Saturn'] });
@@ -92,5 +93,78 @@ describe('setAutoBuy', () => {
     const swarmed = apply({ ...off, unsealed: [...off.unsealed] }, { type: 'swarm', at: 0 });
     expect(swarmed.swarms).toBe(1);
     expect(swarmed.autoBuy).toBe(false);
+  });
+});
+
+describe('auto-buy past e308 (Multiplicatio, #54)', () => {
+  /** Every sign open, holding 10^`e` honey, in tending. */
+  const rich = (e: number): GameState => ({ ...citrinitas(), unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'], honey: pow(10, e) });
+  /** The rule bought one level at a time, as the auto-buy states it. */
+  const oneByOne = (state: GameState): GameState => {
+    let s = state;
+    for (;;) {
+      const [cheapest] = cheapestOpenSigns(s);
+      if (!cheapest || !gte(s.honey, cheapest.cost)) return s;
+      s = buySign(s, cheapest.sign);
+    }
+  };
+
+  it('buys the same levels as one at a time, cheapest first', () => {
+    const s = rich(60);
+    const bought = buyCheapest(s);
+    expect(bought.zodiac).toEqual(oneByOne(s).zodiac);
+    expect(div(bought.honey, oneByOne(s).honey).toNumber()).toBeCloseTo(1, 6);
+  });
+
+  it('stays fast however much honey it holds, and leaves every next level unaffordable', () => {
+    const t = performance.now();
+    const bought = buyCheapest(rich(20_000));
+    expect(performance.now() - t).toBeLessThan(500);
+    for (const { cost } of cheapestOpenSigns(bought)) expect(gt(cost, bought.honey)).toBe(true);
+    expect(gte(bought.honey, 0)).toBe(true);
+  });
+});
+
+describe('buyCheapestDecans (the pace players\' decan buying, #62)', () => {
+  /** Every sign open and the ♌ and ♋ decans revealed, holding 10^`e` honey, in tending. */
+  const rich = (e: number): GameState => ({
+    ...citrinitas(),
+    unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'],
+    revealedDecans: ['Cancer I', 'Cancer II', 'Cancer III', 'Leo I', 'Leo II', 'Leo III'],
+    honey: pow(10, e),
+  });
+  /** The rule bought through `apply` one level at a time: the revealed decan whose next level costs least, DECANS order on a tie. */
+  const oneByOne = (state: GameState): GameState => {
+    let s = state;
+    for (;;) {
+      const offers = DECANS.filter((d) => s.revealedDecans.includes(d.decan)).map((d) => ({ decan: d.decan, cost: decanCost(s, d.decan) }));
+      const cheapest = offers.reduce<(typeof offers)[number] | null>((a, o) => (a === null || o.cost.lt(a.cost) ? o : a), null);
+      if (!cheapest || !gte(s.honey, cheapest.cost)) return s;
+      s = apply(s, { type: 'buyDecan', decan: cheapest.decan, max: false, at: 0 });
+    }
+  };
+
+  it('buys the same levels as one at a time through apply, cheapest first', () => {
+    for (const e of [6, 45]) {
+      const s = rich(e);
+      const bought = apply(s, { type: 'buyCheapestDecans', at: 0 });
+      expect(bought.decans, `1e${e}`).toEqual(oneByOne(s).decans);
+      expect(div(bought.honey, oneByOne(s).honey).toNumber()).toBeCloseTo(1, 6);
+    }
+  });
+
+  it('stays fast however much honey it holds, and leaves every next level unaffordable', () => {
+    const t = performance.now();
+    const bought = apply(rich(20_000), { type: 'buyCheapestDecans', at: 0 });
+    expect(performance.now() - t).toBeLessThan(500);
+    for (const d of bought.revealedDecans) expect(gt(decanCost(bought, d), bought.honey)).toBe(true);
+  });
+
+  it('is refused outside tending or with a report owed: the very same state', () => {
+    const flowing = startFlow(rich(60), 0);
+    expect(apply(flowing, { type: 'buyCheapestDecans', at: 0 })).toBe(flowing);
+    const owed = apply(advance(apply(startFlow(rich(60), 0), { type: 'hide', at: 0 }), 60, 'flow'), { type: 'endFlow', at: 60_000 });
+    expect(owed.honesty).not.toBeNull();
+    expect(apply(owed, { type: 'buyCheapestDecans', at: 0 })).toBe(owed);
   });
 });

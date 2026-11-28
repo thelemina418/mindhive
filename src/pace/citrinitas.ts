@@ -4,11 +4,8 @@
  */
 import {
   apply,
-  buyCheapestWhileAffordable,
   CATALOGUE,
   cellsWithin,
-  decanCost,
-  DECANS,
   hexOf,
   hiveRates,
   keyOf,
@@ -126,12 +123,9 @@ function ontoBusyRoute(state: GameState, from: Hex, routes: readonly Wanted[], a
 /**
  * Spends the honey the signs leave on decans (spec 07, Pace runner), only
  * through `apply`: while any revealed decan's next level is affordable, one
- * level of the one whose next level costs least, DECANS order on a tie.
+ * level of the one whose next level costs least, DECANS order on a tie
+ * (`buyCheapestDecans`, which with Multiplicatio's honey, #62, first buys in
+ * bulk the levels that rule buys first). Refused outside tending or with an
+ * honesty report owed: nothing to buy now.
  */
-export const buyDecansCheapest = (state: GameState, at: number): GameState =>
-  buyCheapestWhileAffordable(
-    state,
-    (s) => DECANS.filter((d) => s.revealedDecans.includes(d.decan)).map((d) => ({ item: d.decan, cost: decanCost(s, d.decan) })),
-    // Refused (outside tending, or an honesty report owed): nothing more to buy now.
-    (s, decan) => apply(s, { type: 'buyDecan', decan, max: false, at }),
-  );
+export const buyDecansCheapest = (state: GameState, at: number): GameState => apply(state, { type: 'buyCheapestDecans', at });

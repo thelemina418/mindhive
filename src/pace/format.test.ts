@@ -43,6 +43,17 @@ describe('formatReport', () => {
     expect(lines.filter((l) => l.includes('Ring 1 falls'))).toHaveLength(2);
   });
 
+  it('shows each Stone’s credited hours and hive on one line, the first and Multiplicatio’s, not among the per-hive lines (#62)', () => {
+    const stone = (n: number, hours: number, hive: number) => ({ id: `stone-${n}`, label: `Stone ${n}`, target: '—', hours, hive, recurs: true as const });
+    const lines = formatReport({
+      ...report,
+      reached: [...report.reached, { id: 'the-stone-is-made', label: 'The Stone is made', target: '~250h', hours: 240, hive: 20 }, stone(2, 250.5, 21), stone(3, 268, 23)],
+    });
+    expect(lines).toContain('  The Stone is made · 240.0h · hive 20 · target ~250h');
+    expect(lines).toContain('Stones made (Stone credited hours, hive) · Stone 1 240.0h, hive 20 · Stone 2 250.5h, hive 21 · Stone 3 268.0h, hive 23');
+    expect(lines.filter((l) => l.startsWith('  hive '))).toEqual([]);
+  });
+
   it('says when no check flagged anything', () => {
     const clean = formatReport({ ...report, gaps: [] });
     expect(clean.slice(-1)).toEqual(['No stretch over 3h without a new milestone in any hive, and no other check flagged.']);

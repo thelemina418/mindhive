@@ -1,19 +1,23 @@
-import { add, div, gt, min, mul, ZERO, type Num } from './num';
+import { add, div, gt, min, mul, sub, ZERO, type Num } from './num';
 import type { Hive, Planet, SigilKind } from './hive';
 import { FIRST_SEED, generateHive } from './generate';
 import { move, place, placeSigil, remaining, remainingSigils, remove, swap } from './placement';
-import { hiveRates } from './routing';
+import { hiveRates, type Producing } from './routing';
+import { TUNING } from './tuning';
 import { clearTarget, setTarget, targetUnlocked } from './target';
 import { absorbing, conquer, unabsorbed } from './conquest';
 import { allowedPlanets } from './levels';
 import { markSeen, openingGrimoire, reveal } from './grimoire';
 import { createHabit, reattune, setIntention } from './habits';
 import { answerHonesty, away, beginFlow, credit, endFlow, join, pauseFlow, remainingSeconds } from './flow';
-import { breathe, breatherHoney, endBreather, takeBreather } from './breather';
+import { breathe, breatherHoney, breatherSpirit, endBreather, takeBreather } from './breather';
+import { fillStone, stoneFilled, stoneRate, stoneTotal } from './stone';
 import { buySign, signAffordable, SIGNS } from './zodiac';
 import { swarm } from './swarm';
 import { buyQueen } from './queen';
-import { autoBuy } from './auto-buy';
+import { autoBuy, buyCheapestDecans } from './auto-buy';
+import { autoSwarm, setAutoSwarm } from './auto-swarm';
+import { seeFinale } from './finale';
 import { buyDecan, revealDecans } from './decans';
 import { earn, session, sessionPlanet, type Action, type GameState, type Mode } from './state';
 
@@ -23,10 +27,11 @@ export * from './catalogue';
 export * from './routing';
 export * from './state';
 export type { ActivePath } from './paths';
+export { anchorCells, chokmahCell, linksBetween, MALKUTH_RING } from './paths';
 export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAllowance } from './placement';
 export { reachesTarget, canTarget, targetUnlocked } from './target';
-export { abyssDrawn, arcOf, inTheAbyss, arcRules, isMapped, type ArcRules } from './arc';
-export { abyssReached, goal, GOAL_SANCTUMS, GOALS, pointLitMovedGoal, ringFallen, ringFallMovedGoal, sanctumReached } from './goal';
+export { abyssDrawn, arcOf, arcReached, fillsStone, inRubedo, inTheAbyss, arcRules, isMapped, type ArcRules } from './arc';
+export { abyssReached, goal, GOAL_SANCTUMS, GOALS, pointLitMovedGoal, ringFallen, ringFallMovedGoal, rubedoHive, sanctumReached } from './goal';
 export { isQueenItem, QUEEN_ITEMS, queenCost, queenEffect, queenMaxBuy, type QueenItemInfo } from './queen';
 export { canSwarm, jellyGain, SWARM, type SwarmItem } from './swarm';
 export { disclosure, type Disclosed } from './disclosure';
@@ -37,7 +42,11 @@ export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, plan
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
 export { bankedFor, isFlowLength, remainingSeconds } from './flow';
 export { breatherLength } from './breather';
-export { autoBuy, buyCheapest, buyCheapestWhileAffordable, cheapestOpenSigns } from './auto-buy';
+export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
+export { seeFinale, showsFinale } from './finale';
+export { fillStone, intoTheStone, STAGES, stageSize, stoneOpen, stoneFilled, stoneMadeBy, stoneProgress, stoneRate, stoneStage, stoneTotal, type Stage, type StoneStage } from './stone';
+export { multiplicatio, type Multiplicatio } from './multiplicatio';
+export { autoBuy, buyCheapest, buyCheapestDecans, cheapestOpenSigns } from './auto-buy';
 export { spiritForms } from './meeting';
 export { planetRectification, planetRectified, rectifiedLevels, signRectified } from './rectified';
 export { abyssGated, fallenShells, fallenSignShells, planetaryStanding, nextShell, SATURN_AVERSE, shellAt, shellName, SHELLS, SIGN_SHELLS, signShellAt, signShellName, type ShellPlanet } from './shells';
@@ -95,6 +104,10 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     decans: {},
     revealedDecans: [],
     abyssCrossed: false,
+    autoSwarm: { on: false, threshold: null },
+    stone: ZERO,
+    stonesMade: 0,
+    finaleSeen: false,
   });
 }
 
@@ -116,20 +129,21 @@ function applyAction(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'beginFlow':
       return beginFlow(state, action.habit, action.minutes, action.at);
-    // Honey credited (a visible session's end, Working, a breather's end) is auto-bought.
+    // Honey credited (a visible session's end, Working, a breather's end) may
+    // auto-swarm, then is auto-bought.
     case 'endFlow':
-      return autoBuy(endFlow(state, action.at));
+      return autoSwarmThenBuy(endFlow(state, action.at), action.at);
     case 'pause':
     case 'resume':
       return pauseFlow(state, action.type === 'pause');
     case 'dismiss':
       return state.report && !state.honesty ? { ...state, report: null } : state;
     case 'answerHonesty':
-      return action.working ? autoBuy(answerHonesty(state, true)) : answerHonesty(state, false);
+      return action.working ? autoSwarmThenBuy(answerHonesty(state, true), action.at) : answerHonesty(state, false);
     case 'takeBreather':
       return takeBreather(state, action.at);
     case 'endBreather':
-      return autoBuy(endBreather(state, action.at));
+      return autoSwarmThenBuy(endBreather(state, action.at), action.at);
     case 'markSeen':
       return markSeen(state, action.concept);
     case 'createHabit':
@@ -165,13 +179,29 @@ function applyAction(state: GameState, action: Action): GameState {
       return buyDecan(state, action.decan, action.max);
     case 'buyQueen':
       return buyQueen(state, action.item, action.max);
+    // The pace players' decan buying: cheapest first until none is affordable.
+    case 'buyCheapestDecans':
+      return buyCheapestDecans(state);
     case 'swarm':
       return swarm(state, action.at);
     // A setting, so allowed at any time; it buys nothing itself.
     case 'setAutoBuy':
       return state.autoBuy === action.on ? state : { ...state, autoBuy: action.on };
+    // A setting, but tending only; it swarms nothing itself.
+    case 'setAutoSwarm':
+      return setAutoSwarm(state, action.setting);
+    // Leaving the finale: a click or any key while it shows.
+    case 'seeFinale':
+      return seeFinale(state);
   }
 }
+
+/**
+ * What follows honey credited at `at` (a visible session's end, a breather's
+ * end, a report answered Working): auto-swarm, then auto-buy, on the new hive
+ * when it swarmed.
+ */
+const autoSwarmThenBuy = (state: GameState, at: number): GameState => autoBuy(autoSwarm(state, at));
 
 /**
  * Changes the layout, only while tending (placement is locked in flow and
@@ -199,14 +229,14 @@ function pass(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
   const rate = absorbing(state, mode);
   const at = unabsorbed(state);
-  if (!at || !gt(rate, 0)) return produce(state, seconds, mode);
+  if (!at || !gt(rate, 0)) return produceThroughStones(state, seconds, mode);
   // Hidden flow is provisional: its diversion is held for the report, never
   // conquering mid-gap, so the layout holds until the report is answered.
-  if (mode === 'flow' && !state.visible) return hold(produce(state, seconds, mode), at.left, mul(rate, seconds));
+  if (mode === 'flow' && !state.visible) return hold(produceThroughStones(state, seconds, mode), at.left, mul(rate, seconds));
   const until = div(at.left, rate).toNumber();
   if (until > seconds) {
     const gained = mul(rate, seconds);
-    const produced = produce(state, seconds, mode);
+    const produced = produceThroughStones(state, seconds, mode);
     const absorbed = { ...state.absorbed, [at.key]: add(state.absorbed[at.key] ?? ZERO, gained) };
     // Only a flow session's own absorption counts towards its summary.
     if (mode !== 'flow') return { ...produced, absorbed };
@@ -215,7 +245,7 @@ function pass(state: GameState, seconds: number, mode: Mode): GameState {
   }
   // The resistance is met within the step: run up to that instant, conquer,
   // then run the rest with the new layout's rates.
-  const conquered = conquer(produce(state, until, mode));
+  const conquered = conquer(produceThroughStones(state, until, mode));
   const s = conquered.session;
   const unsealed = [...s.unsealed, ...conquered.unsealed.slice(state.unsealed.length)];
   const counted = mode === 'flow' ? { ...conquered, session: { ...s, diverted: ZERO, conquered: [...s.conquered, at.key], unsealed } } : conquered;
@@ -229,25 +259,49 @@ function hold(state: GameState, left: Num, diverted: Num): GameState {
   return { ...state, session: { ...s, provisional: { ...s.provisional, diverted: held } } };
 }
 
-/** Runs the hive's production for `seconds` (> 0, or nothing) in a producing `mode`; absorption is `pass`'s. */
-function produce(state: GameState, seconds: number, mode: Mode): GameState {
+/**
+ * Runs the hive's production for `seconds` (> 0, or nothing) in a producing
+ * `mode`; absorption is `pass`'s. A Stone made within the step raises every
+ * rate (Multiplicatio, #54), so trusted time runs up to that instant, then
+ * the rest at the new rates. Each Stone takes longer than the last, so a long
+ * advance splits only a few times.
+ */
+function produceThroughStones(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending' || !(seconds > 0)) return state;
+  if (mode === 'breather' || state.visible) {
+    const rate = mode === 'breather' ? mul(stoneRate(state, 'breather'), TUNING.breather) : stoneRate(state, mode);
+    const until = gt(rate, 0) ? div(sub(stoneTotal(state.stonesMade), state.stone), rate).toNumber() : Infinity;
+    if (until < seconds) {
+      const made = produceAtCurrentRates(state, until, mode);
+      // Rounding may leave the Stone a hair short: then the whole step runs at the old rates, as before.
+      if (made.stonesMade > state.stonesMade) return produceThroughStones(made, seconds - until, mode);
+    }
+  }
+  return produceAtCurrentRates(state, seconds, mode);
+}
+
+/** `produceThroughStones` without the split: the hive's production for `seconds` at the rates of `state` throughout. */
+function produceAtCurrentRates(state: GameState, seconds: number, mode: Producing): GameState {
+  if (!(seconds > 0)) return state;
   if (mode === 'breather') {
     if (state.session.mode === 'breather' && state.breather) return breathe(state, state.breather, seconds);
     // Outside a running breather (pace runs, previews): the hive at ×2, nothing released.
-    return earn(state, breatherHoney(state, seconds));
+    return fillStone(earn(state, breatherHoney(state, seconds)), breatherSpirit(state, seconds));
   }
   const rates = hiveRates(state, mode);
   const made = mul(rates.honey, seconds);
   const fixed = mul(rates.tide, seconds);
+  // In Rubedo the Spirit at the Heart fills the Stone, held like honey in hidden flow (#52).
+  const spirit = mul(stoneRate(state, mode), seconds);
   const s = state.session;
   const planet: Planet | null = sessionPlanet(state);
   if (!state.visible) {
-    const provisional = join(s.provisional, away(seconds, made, fixed, planet));
+    const provisional = join(s.provisional, away(seconds, made, fixed, planet, spirit));
     return { ...state, session: { ...s, provisional } };
   }
-  const produced = { ...earn(state, made), tide: add(state.tide, fixed) };
-  return credit({ ...produced, session: { ...s, trusted: s.trusted + seconds, made: add(s.made, made) } }, seconds, planet ? { [planet]: seconds } : {});
+  const produced = fillStone({ ...earn(state, made), tide: add(state.tide, fixed) }, spirit);
+  const stone = s.stone + stoneFilled(state, produced);
+  return credit({ ...produced, session: { ...s, trusted: s.trusted + seconds, made: add(s.made, made), stone } }, seconds, planet ? { [planet]: seconds } : {});
 }
 
 /**
@@ -274,11 +328,13 @@ function passTo(state: GameState, now: number): GameState {
     // Compared in ms, as `now` is given: a fractional length (a Resh bonus)
     // need not survive the round trip through seconds, and would never end.
     if (now < state.clock + left * 1000) return { ...pass(state, seconds, mode), clock: now };
-    return { ...autoBuy(endBreather(pass(state, left, mode), state.clock + left * 1000)), clock: now };
+    const end = state.clock + left * 1000;
+    return { ...autoSwarmThenBuy(endBreather(pass(state, left, mode), end), end), clock: now };
   }
   if (mode !== 'flow') return { ...pass(state, seconds, mode), clock: now };
   const left = remainingSeconds(state);
   if (seconds < left) return { ...pass(state, seconds, 'flow'), clock: now };
-  const ended = autoBuy(endFlow(pass(state, left, 'flow'), state.clock + left * 1000));
+  const end = state.clock + left * 1000;
+  const ended = autoSwarmThenBuy(endFlow(pass(state, left, 'flow'), end), end);
   return { ...ended, clock: now };
 }

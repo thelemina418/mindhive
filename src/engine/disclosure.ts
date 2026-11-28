@@ -12,7 +12,7 @@ import type { Hive, Planet, SigilKind, Variety } from './hive';
 import { allowedPlanets, availableVarieties } from './levels';
 import type { Grimoire } from './grimoire';
 import { swarmUnsealed } from './swarm';
-import { abyssDrawn, arcOf, arcRules } from './arc';
+import { abyssDrawn, arcOf, arcRules, fillsStone } from './arc';
 
 /** An element the screen can show, a placeable variety or sigil readout by its name. */
 export type Disclosed =
@@ -23,10 +23,13 @@ export type Disclosed =
   | 'abyss'
   | 'honey'
   | 'spirit'
+  | 'stone'
+  | 'multiplicatio'
   | 'jelly'
   | 'goal'
   | 'beginFlow'
   | 'swarm'
+  | 'autoSwarm'
   | 'target'
   | 'zodiac'
   | 'decans'
@@ -45,6 +48,8 @@ type Judged = {
   readonly history: readonly unknown[];
   readonly grimoire: Grimoire;
   readonly revealedDecans: readonly unknown[];
+  readonly abyssCrossed?: boolean;
+  readonly stonesMade?: number;
 };
 
 /** The unlocked elements, in screen order. A fresh game gives exactly the seven of the first screen. */
@@ -68,12 +73,18 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     // The Spirit readout, from the first time Spirit forms (the Grimoire's Spirit
     // concept); the appeared set only grows, so it never flickers.
     ...(state.grimoire.appeared.includes('Spirit') ? (['spirit'] as const) : []),
+    // The Philosopher's Stone, in an arc that fills it (from the crossing, #52): permanent, so it never flickers.
+    ...(fillsStone(state) ? (['stone'] as const) : []),
+    // Multiplicatio, from the first Stone made (#54): Stones made only grow, so it never flickers.
+    ...((state.stonesMade ?? 0) >= 1 ? (['multiplicatio'] as const) : []),
     // The royal jelly readout, from the first swarm on.
     ...(state.swarms >= 1 ? (['jelly'] as const) : []),
     'goal',
     'beginFlow',
     // The Swarm button, once ☿ and ♀ are unsealed (permanent, so it never flickers).
     ...(swarmUnsealed(state.unsealed) ? (['swarm'] as const) : []),
+    // The auto-swarm control beside it, in an arc that swarms by itself (from the crossing).
+    ...(arcRules(arcOf(state)).autoSwarm ? (['autoSwarm'] as const) : []),
     // The flow screen's Conquest bar, only while a target is set.
     ...(hive.target ? (['target'] as const) : []),
     // The zodiac row, once the Grimoire's Zodiac concept has appeared (the first

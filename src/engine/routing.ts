@@ -3,13 +3,13 @@
  * sign levels, the Queen row and the decans (02-hive.md, Routing and rates; 05-zodiac.md). Pure, and cached
  * per hive, zodiac, Queen and decan levels, so it is recomputed only when one changes, never per tick.
  */
-import { add, mul, sub, ZERO, type Num } from './num';
+import { add, D, mul, sub, ZERO, type Num } from './num';
 import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, type Hex, type Hive, type Planet } from './hive';
-import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catalogue';
-import { activePaths, type ActivePath } from './paths';
+import { CATALOGUE, TUNING, type BuiltArc, type Element, type PathName, type Qi } from './catalogue';
+import { activePaths, MALKUTH_RING, type ActivePath } from './paths';
 import { glyphAt } from './placement';
 import { flowAlong, type ConquestFactors, type WalkContext } from './walk';
-import { meetingsOf } from './meeting';
+import { meetingsOf, widened } from './meeting';
 import { intoTheHeart, type Walked } from './heart';
 import { stepsOn } from './reach';
 import { elementBonus, rulerMultiplier } from './zodiac';
@@ -18,6 +18,7 @@ import { queenConquest, queenMultiplier } from './queen';
 import { decanFactors } from './shapes';
 import type { DecanLevels, QueenLevels, SignLevels } from './state';
 import { arcOf, arcRules } from './arc';
+import { multiplicatio } from './multiplicatio';
 
 /** One source's route: the cells from the source to the Heart, both included, or null when stranded. */
 export interface Route {
@@ -34,7 +35,7 @@ export interface Route {
 export interface HiveRates {
   /** Honey per second made at the Heart. */
   readonly honey: Num;
-  /** Spirit qi per second arriving at the Heart. */
+  /** Spirit qi per second arriving at the Heart: in Rubedo, what fills the Philosopher's Stone (#52). */
   readonly spirit: Num;
   /** Qi per second fixed into Tide. */
   readonly tide: Num;
@@ -102,17 +103,20 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
  */
 const honeyOf = (qi: Qi, zodiac: SignLevels, queen: number): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire') * queen);
 
-function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean, spiritForms: boolean): HiveRates {
+function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean, arc: BuiltArc, multiplier: Num): HiveRates {
+  const { spirit: spiritForms, fillsStone } = arcRules(arc);
   const queen = queenMultiplier(queenLevels);
   // A planet's decans whose shapes the route passes sum into one factor beside its signs' (ADR 0004).
   const decanFactor = decanFactors(hive, decans);
-  const paths = activePaths(hive);
+  const paths = activePaths(hive, arc);
   /** A path's strength, 0 while inactive, so `base × strengthOf` is its effect. */
   const strengthOf = (name: PathName) => paths.find((p) => p.path === name)?.strength ?? 0;
   // Ayin: Sol emission +50% × strength, hive-wide, for every source it boosts.
   const ayinBoost = 1 + TUNING.paths.Ayin * strengthOf('Ayin');
   // Yod: every source emits +10% × strength for each ring it lies from the Heart, a layout factor.
   const yod = TUNING.paths.Yod * strengthOf('Yod');
+  // Heh: every source emits +20% × strength, once at its emission.
+  const heh = 1 + TUNING.paths.Heh * strengthOf('Heh');
   // Tzaddi: diversion +10 points × strength. Peh: diverted qi ignores this share of the drain.
   const conquest: ConquestFactors = {
     share: TUNING.conquest.divertShare + (TUNING.paths.Tzaddi / 100) * strengthOf('Tzaddi'),
@@ -121,12 +125,27 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
     outer: Math.max(0, 1 - TUNING.paths.Kaph * strengthOf('Kaph')),
     // Teth: qi diverted into a target in the outer ring counts +50% × strength against its resistance.
     // The Queen row's conquest multiplier and Cheth's +25% × strength apply to every target, and to nothing that reaches the Heart.
-    counts: (hive.target && ring(hive.target) === hive.maxRadius ? 1 + TUNING.paths.Teth * strengthOf('Teth') : 1) * (1 + TUNING.paths.Cheth * strengthOf('Cheth')) * queenConquest(queenLevels),
+    // Shin: qi diverted into a ring-5 target counts +25% × strength.
+    counts:
+      (hive.target && ring(hive.target) === hive.maxRadius ? 1 + TUNING.paths.Teth * strengthOf('Teth') : 1) *
+      (hive.target && ring(hive.target) === MALKUTH_RING ? 1 + TUNING.paths.Shin * strengthOf('Shin') : 1) *
+      (1 + TUNING.paths.Cheth * strengthOf('Cheth')) *
+      queenConquest(queenLevels),
     // Lamed: a locked target counts this share of qi of another tint.
     other: Math.min(1, TUNING.paths.Lamed * strengthOf('Lamed')),
   };
   // Zain: a crystal's factor +0.5 × strength.
   const crystal = TUNING.crystal + TUNING.paths.Zain * strengthOf('Zain');
+  // Beth: qi leaving a crystal keeps 1 − 0.5 × strength of its drain, never below none.
+  const crystalDrain = Math.max(0, 1 - TUNING.paths.Beth * strengthOf('Beth'));
+  // Gimel: Spirit reaching the Heart +50% × strength, once per walk as it arrives.
+  const gimel = 1 + TUNING.paths.Gimel * strengthOf('Gimel');
+  // Tav: Tide fixed +50% × strength, from no more qi. Qoph: qi leaving a ring-5 glyph keeps 1 − 0.5 × strength of its drain.
+  const tideFixed = 1 + TUNING.paths.Tav * strengthOf('Tav');
+  const rimDrain = Math.max(0, 1 - TUNING.paths.Qoph * strengthOf('Qoph'));
+  // Daleth: a crystal's factor +0.25 × strength for each further crystal on the walk. Vav: Zeus's factor +0.25 × strength.
+  const crystalEach = TUNING.paths.Daleth * strengthOf('Daleth');
+  const zeusBonus = TUNING.paths.Vav * strengthOf('Vav');
   let honey = ZERO;
   let spirit = ZERO;
   let tide = ZERO;
@@ -139,10 +158,13 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
   const stranded: { source: Hex; emitted: Num }[] = [];
   for (const [k, content] of Object.entries(hive.contents)) {
     if (content.kind !== 'glyph') continue;
-    const { emits: base, ayin } = CATALOGUE[content.variety];
-    if (base === undefined) continue;
+    const { emits, ayin, kindles } = CATALOGUE[content.variety];
     const source = hexOf(k);
-    const emitted = mul(ayin ? mul(base, ayinBoost) : base, 1 + yod * ring(source));
+    // Madim emits for each sealed cell beside it within the radius: a layout factor, nothing with none.
+    const base = kindles === undefined ? emits : D(kindles * sealedBeside(hive, source));
+    if (base === undefined) continue;
+    // Multiplicatio (#54) multiplies every source's emission once, in `Num`, so all that flows from it scales.
+    const emitted = mul(mul(ayin ? mul(base, ayinBoost) : base, (1 + yod * ring(source)) * heh), multiplier);
     const cells = pulledRoute(hive, source) ?? route(hive, source);
     bySource[k] = ZERO;
     // A stranded source makes nothing (ADR-0001), unless Nun decays its qi into a route.
@@ -163,7 +185,8 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
   // Before ♄ is unsealed no Spirit forms (`ArcRules.spirit`): no meeting, and every walk arrives as walked.
   const meetings = spiritForms ? meetingsOf(hive, walks) : new Set<CellKey>();
   const atTheHeart = spiritForms ? intoTheHeart : (_h: Hive, _c: readonly Hex[], walked: Walked) => walked;
-  const context: WalkContext = { hive, fixing, conquest, meetings, crystal };
+  // Tzedek widens a meeting at or beside it: the qi leaving it and the glyphs beside it turns Spirit too.
+  const context: WalkContext = { hive, fixing, conquest, meetings: widened(hive, meetings), crystal, crystalDrain, crystalEach, zeusBonus, tideFixed, rimDrain };
   // Runs each walk's qi to the Heart, banking its honey, Spirit and Tide; a source's own route keeps its tints.
   for (const { source, cells, emitted, route: at } of walks) {
     const passing = (k: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num, leaving: Num) => {
@@ -177,8 +200,11 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
     };
     // A rectified planet's multiplier takes its factor here too, once per route (#46).
     const ruler = (planet: Planet) => rulerMultiplier(zodiac, planet) * decanFactor(planet, cells) * planetRectification(hive, planet);
-    const { qi, tints } = atTheHeart(hive, cells, flowAlong(context, cells, emitted, ruler, passing));
-    const made = honeyOf(qi, zodiac, queen);
+    const arrived = atTheHeart(hive, cells, flowAlong(context, cells, emitted, ruler, passing));
+    const { tints } = arrived;
+    const qi = arrived.qi.tint === 'Spirit' && gimel !== 1 ? { ...arrived.qi, rate: mul(arrived.qi.rate, gimel) } : arrived.qi;
+    // In Rubedo, Spirit at the Heart fills the Stone instead of making honey (#52).
+    const made = fillsStone && qi.tint === 'Spirit' ? ZERO : honeyOf(qi, zodiac, queen);
     bySource[keyOf(source)] = add(bySource[keyOf(source)] ?? ZERO, made);
     honey = add(honey, made);
     if (qi.tint === 'Spirit') spirit = add(spirit, qi.rate);
@@ -187,7 +213,7 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
   }
   if (!hive.target) return { honey, spirit, tide, diversion: {}, forgone: ZERO, routes, paths, byCell, bySource };
   // What the target costs: the same layout's honey without it.
-  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, decans, fixing, spiritForms).honey;
+  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, decans, fixing, arc, multiplier).honey;
   const diversion = { [keyOf(hive.target)]: diverting };
   return { honey, spirit, tide, diversion, forgone: sub(untargeted, honey), routes, paths, byCell, bySource };
 }
@@ -200,6 +226,10 @@ interface Walk {
   /** The index of the source's own route in `routes`, whose tints this walk gives; null for a Nun stretch. */
   readonly route: number | null;
 }
+
+/** How many sealed cells within the arc's radius border `cell`. */
+const sealedBeside = (hive: Hive, cell: Hex): number =>
+  neighbours(cell).filter((n) => ring(n) <= hive.maxRadius && hive.cells[keyOf(n)]?.kind === 'sealed').length;
 
 /** Hex distance between two cells. */
 const distance = (a: Hex, b: Hex): number => ring({ q: a.q - b.q, r: a.r - b.r });
@@ -231,8 +261,8 @@ const NO_QUEEN: QueenLevels = {};
 /** The decan levels of a state that holds none: the cache key for every such state. */
 const NO_DECANS: DecanLevels = {};
 
-/** The cache's last key: the mode, and whether Spirit forms in the state's arc. */
-type ModeKey = `${Producing}:${boolean}`;
+/** The cache's last key: the mode and the state's arc (whether Spirit forms, which paths may be active). */
+type ModeKey = `${Producing}:${BuiltArc}:${number}`;
 
 /**
  * Rates per hive, then per sign levels, then per Queen levels, then per decan
@@ -246,9 +276,12 @@ const cache = new WeakMap<Hive, WeakMap<SignLevels, WeakMap<QueenLevels, WeakMap
  * sign levels as they count in this hive (`rectifiedLevels`: each ruler's
  * multiplier and each element's honey bonus) and
  * the Queen row's honey multiplier and the decan levels, all immutable, so
- * the result is cached per hive, zodiac, Queen and decan object. Spirit forms
- * only in an arc whose rules allow it (`ArcRules.spirit`), read from the swarm
- * count and the unsealed planets.
+ * the result is cached per hive, zodiac, Queen and decan object, then per
+ * mode, arc and Stones made. Spirit forms only in an arc whose rules allow it
+ * (`ArcRules.spirit`), and a path only from its first arc (`PathInfo.from`);
+ * the arc is read from the swarm count, the unsealed planets and whether the
+ * Abyss is crossed. Every source's emission is multiplied by Multiplicatio's
+ * multiplier, from the Stones made (none counts as none, #54).
  */
 export function hiveRates(
   state: {
@@ -258,6 +291,8 @@ export function hiveRates(
     readonly decans?: DecanLevels;
     readonly swarms: number;
     readonly unsealed: readonly Planet[];
+    readonly abyssCrossed?: boolean;
+    readonly stonesMade?: number;
   },
   mode: Producing = 'flow',
 ): HiveRates {
@@ -273,6 +308,7 @@ export function hiveRates(
   const decans = state.decans ?? NO_DECANS;
   let byMode = byDecans.get(decans);
   if (!byMode) byDecans.set(decans, (byMode = {}));
-  const spirit = arcRules(arcOf(state)).spirit;
-  return (byMode[`${mode}:${spirit}`] ??= compute(state.hive, zodiac, queen, decans, mode === 'flow', spirit));
+  const arc = arcOf(state);
+  const made = state.stonesMade ?? 0;
+  return (byMode[`${mode}:${arc}:${made}`] ??= compute(state.hive, zodiac, queen, decans, mode === 'flow', arc, multiplicatio({ stonesMade: made }).multiplier));
 }

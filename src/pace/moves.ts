@@ -6,6 +6,8 @@
 import {
   allowedPlanets,
   apply,
+  arcOf,
+  arcRules,
   buyCheapest,
   reveal,
   canSwarm,
@@ -36,8 +38,11 @@ export type Piece = Variety | SigilKind;
 
 export const isSigil = (p: Piece): p is SigilKind => p === 'Conduit';
 
-/** Sigils carry qi but emit none, so they fill a route's gaps like a non-source glyph. */
-export const isSource = (p: Piece): boolean => !isSigil(p) && CATALOGUE[p].emits !== undefined;
+/**
+ * Whether the piece is a source: it emits, or the qliphoth beside it kindle it
+ * (Madim, #59). Sigils carry qi but emit none, so they fill a route's gaps like a non-source glyph.
+ */
+export const isSource = (p: Piece): boolean => !isSigil(p) && (CATALOGUE[p].emits !== undefined || CATALOGUE[p].kindles !== undefined);
 
 /** What the allowance still has room for: one entry per unplaced glyph, then per unplaced sigil. */
 export function unplaced(state: GameState): Piece[] {
@@ -130,11 +135,17 @@ export function holdsTheAbyss(state: GameState): boolean {
  * stalled, it has not started (else each new hive, whose first conquest takes
  * more than a cycle, would be swarmed at once for nothing). Never while the
  * hive holds the Abyss (`holdsTheAbyss`, #31): the Goal is to cross it.
+ * In an arc with auto-swarm (Rubedo, #62) the engine swarms each hive at the
+ * threshold the players set (`setAutoSwarmToLastSwarm`), so only a true
+ * stall is swarmed by hand: a whole cycle with nothing conquered, which a
+ * hive that will never pay the threshold reaches (#63). #75's shortcut is not
+ * taken there, so a hive that has just conquered its last cell is left to
+ * auto-swarm. The plain player never stalls a cycle in Rubedo.
  */
 export function swarmOnStall(state: GameState, at: number, previous: GameState | null = null): GameState {
   if (!previous || !canSwarm(state) || !gt(jellyGain(state), 0) || holdsTheAbyss(state)) return state;
   const conqueredSince = state.hive.conquered.length !== previous.hive.conquered.length;
-  const nothingLeft = !cellsWithin(HIVE_RADIUS).some((c) => canTarget(state, c));
+  const nothingLeft = !arcRules(arcOf(state)).autoSwarm && !cellsWithin(HIVE_RADIUS).some((c) => canTarget(state, c));
   if (conqueredSince && !nothingLeft) return state;
   return apply(state, { type: 'swarm', at });
 }

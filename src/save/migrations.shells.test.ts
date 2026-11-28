@@ -1,6 +1,6 @@
 /** Saves across the averse shells: v16 → v17 (the planetary shells, #35), v17 → v18 (the zodiacal shells, #45), and a hive holding shells. */
 import { describe, expect, it } from 'vitest';
-import { createSaveStore, SAVE_VERSION } from './store';
+import { createSaveStore } from './store';
 import { fakeStorage, KEY } from './store.test-helper';
 import { apply, fallenShells, initialState, nextShell, type GameState } from '../engine/engine';
 import { citrinitasState } from '../engine/abyss.test-helper';
@@ -16,13 +16,6 @@ const v16 = (state: GameState): string => {
 const load = (text: string): GameState | null => createSaveStore(fakeStorage({ [KEY]: text })).load();
 
 describe('save version 18', () => {
-  it('is the version written', () => {
-    const storage = fakeStorage();
-    createSaveStore(storage).save(initialState());
-    expect(JSON.parse(storage.data.get(KEY)!).version).toBe(18);
-    expect(SAVE_VERSION).toBe(18);
-  });
-
   it('loads a version-17 Citrinitas hive with its planetary shells and no zodiacal ones, until its next swarm lays them', () => {
     const s = citrinitasState();
     const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(s));

@@ -35,6 +35,7 @@ import {
 } from './moves';
 import { buildMeeting } from './meeting';
 import { attuneSaturn, buyDecansCheapest, placeKronos } from './citrinitas';
+import { attuneMarsJupiter, buildSpiritRoute, setAutoSwarmToLastSwarm } from './rubedo';
 
 /**
  * The steps from `cell` to the Heart along the shortest chain of occupied
@@ -97,7 +98,7 @@ function divertingTarget(state: GameState, cell: Hex, at: number): GameState | n
  * it is free. The first that diverts into `cell` is kept; null when none
  * does. One swap or move, with no comparison of layouts.
  */
-function withSolBeside(state: GameState, cell: Hex, at: number): GameState | null {
+export function withSolBeside(state: GameState, cell: Hex, at: number): GameState | null {
   const sols = cellsWithin(HIVE_RADIUS).filter((c) => {
     const content = state.hive.contents[keyOf(c)];
     return content?.kind === 'glyph' && content.variety === 'Sol';
@@ -172,18 +173,24 @@ function stallsOn(state: GameState, cell: Hex): boolean {
 }
 
 /**
- * The plain player’s tending, in order: swarm on a stall, buy Queen levels,
- * buy signs, then decans, attune a habit to ♄, place the allowance, place
- * Kronos, build a meeting beside the Abyss (Citrinitas, #30), then target.
+ * The plain player’s tending, in order: swarm on a stall (in Rubedo, only a
+ * whole cycle with nothing conquered, #63), buy
+ * Queen levels, buy signs, then decans, keep auto-swarm at the last swarm's
+ * jelly (Rubedo, #62), attune habits to ♄, then to ♂ and ♃ (Rubedo), place
+ * the allowance, place Kronos, build a meeting beside the Abyss (Citrinitas,
+ * #30), build the Spirit route into the Heart (Rubedo), then target.
  */
 export const PLAIN: Player = [
   { id: 'swarm-on-stall', tend: swarmOnStall },
   { id: 'buy-queen-cheapest', tend: buyQueenCheapest },
   { id: 'buy-cheapest-affordable', tend: buyCheapestAffordable },
   { id: 'buy-decans-cheapest', tend: buyDecansCheapest },
+  { id: 'set-auto-swarm', tend: setAutoSwarmToLastSwarm },
   { id: 'attune-saturn', tend: attuneSaturn },
+  { id: 'attune-mars-jupiter', tend: attuneMarsJupiter },
   { id: 'place-on-joined-cells', tend: placeOnJoinedCells },
   { id: 'place-kronos', tend: placeKronos },
   { id: 'build-meeting', tend: buildMeeting(placeOnJoinedCells) },
+  { id: 'build-spirit-route', tend: buildSpiritRoute(placeOnJoinedCells) },
   { id: 'target-toward-goal-sanctum', tend: targetTowardGoalSanctum },
 ];

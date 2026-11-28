@@ -4,7 +4,7 @@
  */
 import { add, div, gt, gte, lt, min, mul, sub, toNumber, ZERO, type Num } from './num';
 import { cellsWithin, hexOf, keyOf, neighbours, ring, type Allowance, type CellKey, type Hex, type Hive, type Planet, type SigilKind } from './hive';
-import { TUNING } from './catalogue';
+import { TUNING, type BuiltArc } from './catalogue';
 import { arcOf, arcRules } from './arc';
 import { hiveRates } from './routing';
 import { activePaths } from './paths';
@@ -65,7 +65,7 @@ export function conquer(state: GameState): GameState {
   if (!at) return state;
   const { [at.key]: _dropped, ...kept } = state.absorbed;
   const { hive } = state;
-  const absorbed = weakened(hive, at.key, kept);
+  const absorbed = weakened(hive, arcOf(state), at.key, kept);
   const cell = hive.cells[at.key];
   const holder = cell?.kind === 'sealed' ? cell.sanctum : null;
   // The Supernals unseal no planet: conquering them crosses the Abyss, for good.
@@ -94,8 +94,8 @@ export function conquer(state: GameState): GameState {
  * added to what it holds, never past its resistance. `absorbed` unchanged
  * without Mem.
  */
-function weakened(hive: Hive, conquered: CellKey, absorbed: Record<CellKey, Num>): Record<CellKey, Num> {
-  const mem = activePaths(hive).find((p) => p.path === 'Mem');
+function weakened(hive: Hive, arc: BuiltArc, conquered: CellKey, absorbed: Record<CellKey, Num>): Record<CellKey, Num> {
+  const mem = activePaths(hive, arc).find((p) => p.path === 'Mem');
   if (!mem) return absorbed;
   const share = TUNING.paths.Mem * mem.strength;
   const out = { ...absorbed };

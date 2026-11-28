@@ -130,7 +130,7 @@ describe('App', () => {
     });
 
     it('floors a share like the Conquest bar, with its float slack: 0.29 reads +29%', () => {
-      const report = { kind: 'session', at: 0, habit: 'h1', planet: 'Sun', credited: 600, honey: D(1), breather: null, conquest: { gained: 0.29, conquered: [], unsealed: [] } } as const;
+      const report = { kind: 'session', at: 0, habit: 'h1', planet: 'Sun', credited: 600, honey: D(1), stone: 0, breather: null, conquest: { gained: 0.29, conquered: [], unsealed: [] } } as const;
       expect(render(<SessionSummary report={report} />)).toContain('Conquest +29%');
     });
 
@@ -271,7 +271,7 @@ describe('App', () => {
 
     it('shows the result once it ends, in tending beside Begin flow, with no prompt', () => {
       const s = advanceTo(apply(banked(), { type: 'takeBreather', at: 3_000_000 }), 9_000_000);
-      const v = ui({ ...s, report: { kind: 'breather', at: 3_600_000, seconds: 600, honey: D(31_400), released: D(1_840) } });
+      const v = ui({ ...s, report: { kind: 'breather', at: 3_600_000, seconds: 600, honey: D(31_400), released: D(1_840), stone: 0 } });
       expect(v.html).toContain(`Breather complete · +31${THIN}400 honey · Tide released 1${THIN}840`);
       expect(v.buttons).toContain('Begin flow');
       expect(v.buttons).not.toContain('Continue');

@@ -7,3 +7,5 @@ Spec 05 first applied `1.25^levels` at every glyph. A route of *n* Sols then mad
 The cost of this choice is that honey grows close to linearly in time within one layout. Later arcs must get their growth from geometry, royal jelly and new unlocks, not from deeper sign levels.
 
 Later arcs must keep to two rules. Anything bought repeatedly with honey grows production polynomially in its level, never exponentially. A geometry factor depends on the layout and never on levels. Sulphur planets added later (♂, ♃) are sized against a chain of Sols that already compounds.
+
+Multiplicatio is the one exception (ADR 0007): its multiplier is exponential in Stones made, which are paid for in Spirit and hours, never bought with honey.
