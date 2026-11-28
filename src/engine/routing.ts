@@ -114,6 +114,8 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
   const ayinBoost = 1 + TUNING.paths.Ayin * strengthOf('Ayin');
   // Yod: every source emits +10% × strength for each ring it lies from the Heart, a layout factor.
   const yod = TUNING.paths.Yod * strengthOf('Yod');
+  // Heh: every source emits +20% × strength, once at its emission.
+  const heh = 1 + TUNING.paths.Heh * strengthOf('Heh');
   // Tzaddi: diversion +10 points × strength. Peh: diverted qi ignores this share of the drain.
   const conquest: ConquestFactors = {
     share: TUNING.conquest.divertShare + (TUNING.paths.Tzaddi / 100) * strengthOf('Tzaddi'),
@@ -140,6 +142,9 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
   // Tav: Tide fixed +50% × strength, from no more qi. Qoph: qi leaving a ring-5 glyph keeps 1 − 0.5 × strength of its drain.
   const tideFixed = 1 + TUNING.paths.Tav * strengthOf('Tav');
   const rimDrain = Math.max(0, 1 - TUNING.paths.Qoph * strengthOf('Qoph'));
+  // Daleth: a crystal's factor +0.25 × strength for each further crystal on the walk. Vav: Zeus's factor +0.25 × strength.
+  const crystalEach = TUNING.paths.Daleth * strengthOf('Daleth');
+  const zeusBonus = TUNING.paths.Vav * strengthOf('Vav');
   let honey = ZERO;
   let spirit = ZERO;
   let tide = ZERO;
@@ -155,7 +160,7 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
     const { emits: base, ayin } = CATALOGUE[content.variety];
     if (base === undefined) continue;
     const source = hexOf(k);
-    const emitted = mul(ayin ? mul(base, ayinBoost) : base, 1 + yod * ring(source));
+    const emitted = mul(ayin ? mul(base, ayinBoost) : base, (1 + yod * ring(source)) * heh);
     const cells = pulledRoute(hive, source) ?? route(hive, source);
     bySource[k] = ZERO;
     // A stranded source makes nothing (ADR-0001), unless Nun decays its qi into a route.
@@ -176,7 +181,7 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
   // Before ♄ is unsealed no Spirit forms (`ArcRules.spirit`): no meeting, and every walk arrives as walked.
   const meetings = spiritForms ? meetingsOf(hive, walks) : new Set<CellKey>();
   const atTheHeart = spiritForms ? intoTheHeart : (_h: Hive, _c: readonly Hex[], walked: Walked) => walked;
-  const context: WalkContext = { hive, fixing, conquest, meetings, crystal, crystalDrain, tideFixed, rimDrain };
+  const context: WalkContext = { hive, fixing, conquest, meetings, crystal, crystalDrain, crystalEach, zeusBonus, tideFixed, rimDrain };
   // Runs each walk's qi to the Heart, banking its honey, Spirit and Tide; a source's own route keeps its tints.
   for (const { source, cells, emitted, route: at } of walks) {
     const passing = (k: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num, leaving: Num) => {

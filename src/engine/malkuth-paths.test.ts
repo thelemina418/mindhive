@@ -30,9 +30,8 @@ describe('the three Malkuth paths', () => {
     expect([PATHS.Qoph.ends, PATHS.Qoph.letter, PATHS.Qoph.trump, PATHS.Qoph.from]).toEqual([['Venus', 'Malkuth'], 'ק', 'Moon', 'Rubedo']);
   });
 
-  // MERGE (#57): with the four Chokmah paths (Aleph, Daleth, Heh, Vav) this is 22, all of the Tree.
-  it('complete the Tree but for the Chokmah paths: 18 of the 22 exist', () => {
-    expect(Object.keys(PATHS)).toHaveLength(18);
+  it('complete the Tree: all 22 paths exist', () => {
+    expect(Object.keys(PATHS)).toHaveLength(22);
   });
 
   for (const [path, glyph] of [['Tav', 'Luna'], ['Shin', 'Hermes'], ['Qoph', 'Aphrodite']] as const) {

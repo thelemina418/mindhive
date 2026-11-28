@@ -77,6 +77,18 @@ The fourth arc, built by spec 08 (`docs/spec/08-rubedo.md`, issue #49). Every im
 - **Grimoire**: `♄ Kaiwan` appears when it is granted, in place of `Saturn 7`.
 - **Save**: none. A Kaiwan is a catalogue variety, which the shape check accepts.
 
+## Paths: the Chokmah paths, Aleph, Daleth, Heh and Vav (#57)
+
+Each is `from: 'Rubedo'`, one sentence and one number in `TUNING.paths`, scaled by strength. Every number is **provisional** until the derive ticket. Fixtures: `src/engine/chokmah-paths.test.ts`.
+
+- **Activation** uses #56's anchor rule unchanged: Chokmah is a glyph on the Supernals cell, and the path is active while that glyph is in one component with its other end. The Supernals glyph is one cell, so Daleth, Heh and Vav count the other end's glyphs in its component (a ☉ glyph on the Supernals cell is never ☉–Supernals by itself). **Aleph's strength is always 1**: its ends, the Heart and the Supernals glyph, are one cell each, so it has one link at most. It is active while the chain that borders the Heart reaches the Supernals glyph, rings 1 to 5.
+- **Aleph**, Heart–Supernals (Fool): `The Stone fills +25%`. `intoTheStone(rates)` (`stone.ts`) is the Spirit at the Heart × (1 + `TUNING.paths.Aleph` × strength), applied once to the hive's whole Spirit (ADR 0004). `stoneRate`, and so `advance`, breathers and the Heart's `qi/s into the Stone` line, read it; `HiveRates.spirit` stays the Spirit arriving at the Heart. Spirit makes no honey where it fills the Stone, so Aleph makes none (ADR 0001).
+- **Daleth**, Supernals–♄ (Empress): `A crystal’s factor +0.25 per further crystal`. A walk still takes one crystal factor, at its first crystal cell (ADR 0004); with Daleth that factor is `TUNING.crystal` (+ Zain) + `TUNING.paths.Daleth` × strength × (the occupied crystal cells on the walk − 1) (`WalkContext.crystalEach`). A walk with one crystal is unchanged.
+- **Heh**, Supernals–☉ (Emperor): `Sources emit +20%`. Every source's emission × (1 + `TUNING.paths.Heh` × strength), once as it is emitted, beside Ayin and Yod. It scales qi, never honey at the Heart (ADR 0001).
+- **Vav**, Supernals–♃ (Hierophant): `Zeus’s factor +0.25`. A walk that takes Zeus's factor takes `TUNING.zeus` + `TUNING.paths.Vav` × strength instead (`WalkContext.zeusBonus`), still once per walk. "♃'s ring" is read as the ring of glyphs around Zeus that his factor covers (progression map: ♃ multiplies everything in a surrounding ring); a route that passes no Zeus is unchanged.
+- **Renderer.** A Chokmah link is the pair (Supernals cell, glyph), so its line runs from the Supernals cell, letter at the midpoint, with no renderer change; Aleph's runs from the Heart to the Supernals cell. Inspector: `ה Heh · Supernals–☉ · Emperor`.
+- **Grimoire.** `Aleph`, `Daleth`, `Heh` and `Vav` are concepts of their own, each revealed when first active; words in `ui/GrimoirePaths.tsx`.
+
 ## Paths: Tav, Shin and Qoph, to Malkuth (#58)
 
 - **Activation.** Each joins a planet to Malkuth: active in Rubedo while one component holds a glyph of the planet and another glyph on ring 5, not on the Supernals cell. A cell is never paired with itself, so a lone ☽ glyph on ring 5 is not ☽–ring 5 (#56's reading, kept: the spec's "a glyph on ring 5 … linked to its planet" names two glyphs).

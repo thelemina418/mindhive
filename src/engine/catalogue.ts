@@ -29,7 +29,7 @@ export interface ResistanceTable {
 }
 
 /** The six Nigredo paths, the five Albedo ones, the Citrinitas ones and the Rubedo ones, by the name of their Hebrew letter. */
-export type PathName = 'Samekh' | 'Ayin' | 'Nun' | 'Resh' | 'Tzaddi' | 'Peh' | 'Teth' | 'Lamed' | 'Yod' | 'Kaph' | 'Mem' | 'Zain' | 'Cheth' | 'Beth' | 'Gimel' | 'Tav' | 'Shin' | 'Qoph';
+export type PathName = 'Samekh' | 'Ayin' | 'Nun' | 'Resh' | 'Tzaddi' | 'Peh' | 'Teth' | 'Lamed' | 'Yod' | 'Kaph' | 'Mem' | 'Zain' | 'Cheth' | 'Beth' | 'Gimel' | 'Aleph' | 'Daleth' | 'Heh' | 'Vav' | 'Tav' | 'Shin' | 'Qoph';
 
 /**
  * The three sephiroth on the Tree that are not planets, each anchored on the
@@ -176,6 +176,40 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
     trump: 'High Priestess',
     effect: `Spirit reaching the Heart +${percent(TUNING.paths.Gimel)}`,
     base: TUNING.paths.Gimel,
+  },
+  // The Rubedo paths joining Chokmah, a glyph on the Supernals cell (mechanics-rubedo.md, Paths): the Stone on
+  // Aleph's, crystals on ♄'s, emission on ☉'s, Zeus's ring on ♃'s.
+  Aleph: {
+    ends: ['Kether', 'Chokmah'],
+    from: 'Rubedo',
+    letter: 'א',
+    trump: 'Fool',
+    effect: `The Stone fills +${percent(TUNING.paths.Aleph)}`,
+    base: TUNING.paths.Aleph,
+  },
+  Daleth: {
+    ends: ['Chokmah', 'Saturn'],
+    from: 'Rubedo',
+    letter: 'ד',
+    trump: 'Empress',
+    effect: `A crystal’s factor +${TUNING.paths.Daleth} per further crystal`,
+    base: TUNING.paths.Daleth,
+  },
+  Heh: {
+    ends: ['Chokmah', 'Sun'],
+    from: 'Rubedo',
+    letter: 'ה',
+    trump: 'Emperor',
+    effect: `Sources emit +${percent(TUNING.paths.Heh)}`,
+    base: TUNING.paths.Heh,
+  },
+  Vav: {
+    ends: ['Chokmah', 'Jupiter'],
+    from: 'Rubedo',
+    letter: 'ו',
+    trump: 'Hierophant',
+    effect: `Zeus’s factor +${TUNING.paths.Vav}`,
+    base: TUNING.paths.Vav,
   },
   // The Rubedo paths to Malkuth, ring 5 (mechanics-rubedo.md, Paths): Tide on ☽'s, conquest on ring 5 on ☿'s, drain on ♀'s.
   Tav: {

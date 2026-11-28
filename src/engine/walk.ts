@@ -82,6 +82,10 @@ export interface WalkContext {
   readonly tideFixed: number;
   /** The share of its drain qi leaving a ring-5 glyph keeps: 1, less with Qoph. */
   readonly rimDrain: number;
+  /** What a crystal's factor gains for each further occupied crystal cell on the walk: 0, more with Daleth. */
+  readonly crystalEach: number;
+  /** What Zeus's factor gains: 0, more with Vav. */
+  readonly zeusBonus: number;
 }
 
 /**
@@ -91,7 +95,9 @@ export interface WalkContext {
  * is the first glyph of its planet on this walk (ADR 0004), then, at the
  * first glyph that is a Zeus or borders one, Zeus's factor, once per walk
  * however many such glyphs or Zeuses it passes (ADR 0004), and at the first
- * crystal cell, ×`crystal` (`TUNING.crystal`, more with Zain), once per walk however many it passes. In flow, each
+ * crystal cell, ×`crystal` (`TUNING.crystal`, more with Zain, and with Daleth `crystalEach` more for each further
+ * occupied crystal cell the walk passes), once per walk however many it passes. With Vav, Zeus's factor is
+ * `zeusBonus` more. In flow, each
  * Selene beside an occupied cell then fixes Salt's share of the qi leaving it,
  * once per walk (passing through her later, she fixes no more). At one of the
  * `meetings` the qi then turns Spirit, all of it. Then the glyph
@@ -112,7 +118,7 @@ export interface WalkContext {
  * flowing on from it.
  */
 export function flowAlong(
-  { hive, fixing, conquest, meetings, crystal, crystalDrain, tideFixed, rimDrain }: WalkContext,
+  { hive, fixing, conquest, meetings, crystal, crystalDrain, crystalEach, zeusBonus, tideFixed, rimDrain }: WalkContext,
   cells: readonly Hex[],
   emitted: Num,
   ruler: (planet: Planet) => number,
@@ -129,6 +135,9 @@ export function flowAlong(
   /** Whether this walk has already taken a crystal's factor. */
   let crystalled = false;
   const crystals = new Set(hive.crystals);
+  // Daleth: the one crystal factor this walk takes counts every further occupied crystal cell on it.
+  const crystalCells = crystalEach === 0 ? 0 : cells.filter((c) => crystals.has(keyOf(c)) && !!hive.contents[keyOf(c)]).length;
+  const crystalFactor = crystal + crystalEach * Math.max(0, crystalCells - 1);
   for (const c of cells) {
     const content = hive.contents[keyOf(c)];
     const entering = qi.rate;
@@ -152,13 +161,13 @@ export function flowAlong(
       const factor = amplified ? 1 : amplifierAt(hive, c);
       if (factor !== 1) {
         amplified = true;
-        qi = { ...qi, rate: mul(qi.rate, factor) };
+        qi = { ...qi, rate: mul(qi.rate, factor + zeusBonus) };
       }
     }
     // A crystal is a layout factor on its cell, whatever occupies it now: once per walk (ADR 0004).
     if (content && !crystalled && crystals.has(keyOf(c))) {
       crystalled = true;
-      qi = { ...qi, rate: mul(qi.rate, crystal) };
+      qi = { ...qi, rate: mul(qi.rate, crystalFactor) };
     }
     // Each Selene beside the cell fixes Salt's share of the qi leaving it, once per walk, in flow only.
     if (content && fixing) {

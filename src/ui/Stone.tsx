@@ -4,7 +4,7 @@
  * the Heart carries. Gold and ground only: the stages' colours are names,
  * never hues (hue is element only).
  */
-import { arcOf, arcRules, STAGES, stoneStage, type GameState, type HiveRates } from '../engine/engine';
+import { arcOf, arcRules, intoTheStone, STAGES, stoneStage, type GameState, type HiveRates } from '../engine/engine';
 import { fmtRate } from '../engine/num';
 import { ELEMENT_SYMBOL, percent } from './format';
 
@@ -17,7 +17,7 @@ export const fillsStone = (state: GameState): boolean => arcRules(arcOf(state)).
 /** The Heart's Stone lines: `Stone · White · 42%` and the Spirit rate into it. */
 export function heartStoneLines(state: GameState, rates: HiveRates): string[] {
   const { stage, share } = stoneStage(state);
-  return [`Stone · ${stage} · ${percent(share)}`, `${ELEMENT_SYMBOL.Spirit} Spirit · ${fmtRate(rates.spirit)} qi/s into the Stone`];
+  return [`Stone · ${stage} · ${percent(share)}`, `${ELEMENT_SYMBOL.Spirit} Spirit · ${fmtRate(intoTheStone(rates))} qi/s into the Stone`];
 }
 
 /** `Stone · Black ▕█████░░░░░▏ 50%`: the current stage and its share filled. */

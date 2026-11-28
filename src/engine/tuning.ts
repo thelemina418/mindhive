@@ -100,6 +100,14 @@ export const TUNING = {
     Shin: 0.25,
     /** The share of its drain qi leaving a ring-5 glyph is spared (mechanics-rubedo.md, #58; provisional until the derive ticket). */
     Qoph: 0.5,
+    /** The Stone fills +this share (mechanics-rubedo.md, #57; provisional until the derive ticket). */
+    Aleph: 0.25,
+    /** A crystal's factor +this for each further crystal cell on the route (mechanics-rubedo.md, #57; provisional). */
+    Daleth: 0.25,
+    /** Every source emits +this share (mechanics-rubedo.md, #57; provisional). */
+    Heh: 0.2,
+    /** Zeus's factor +this (mechanics-rubedo.md, #57; provisional). */
+    Vav: 0.25,
   } as Readonly<Record<PathName, number>>,
   /** Path strength is 1 + this × ln(links). */
   pathLinks: 0.5,
