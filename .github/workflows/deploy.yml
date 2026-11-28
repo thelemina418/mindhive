@@ -1,0 +1,105 @@
+# Deploys, per ADR 0008 (docs/adr/0008-release-channels-promote-tested-build.md).
+#
+# Next (next.mindhive.thelemina.dev): every push to master is tested, built
+# here, deployed to Vercel's production target WITHOUT the production
+# domains (--skip-domain), and aliased to the Next domain.
+#
+# Production (mindhive.thelemina.dev): publishing a GitHub Release (not a
+# draft or pre-release) tagged vX.Y.Z, matching package.json, promotes the
+# deployment Next built from the tag's commit. It never rebuilds, and fails
+# if Next never built that commit.
+#
+# Vercel's git integration is connected but its deployments are disabled, so
+# this workflow is the only thing that deploys.
+name: deploy
+
+on:
+  push:
+    branches: [master]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+env:
+  VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  VERCEL_CLI: vercel@65.12.1
+  NEXT_DOMAIN: next.mindhive.thelemina.dev
+
+jobs:
+  next:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-next
+      cancel-in-progress: false
+    environment:
+      name: next
+      url: https://next.mindhive.thelemina.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build with Vercel
+        run: |
+          npx --yes "$VERCEL_CLI" pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes "$VERCEL_CLI" build --prod --token="$VERCEL_TOKEN"
+      - name: Deploy without production domains
+        id: deploy
+        run: |
+          url=$(npx --yes "$VERCEL_CLI" deploy --prebuilt --prod --skip-domain \
+            --meta commitSha="$GITHUB_SHA" --token="$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed $url for $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Alias to Next
+        run: |
+          npx --yes "$VERCEL_CLI" alias set "${{ steps.deploy.outputs.url }}" "$NEXT_DOMAIN" \
+            --scope "$VERCEL_ORG_ID" --token="$VERCEL_TOKEN"
+          echo "Next: https://$NEXT_DOMAIN" >> "$GITHUB_STEP_SUMMARY"
+
+  production:
+    if: github.event_name == 'release' && !github.event.release.draft && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://mindhive.thelemina.dev
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag is vX.Y.Z and matches package.json
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Release tag '$TAG' is not vX.Y.Z"; exit 1
+          fi
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Release tag '$TAG' does not match package.json version '$version'"; exit 1
+          fi
+      - name: Find the Next deployment for this commit
+        id: find
+        run: |
+          sha=$(git rev-parse HEAD)
+          url=$(npx --yes "$VERCEL_CLI" ls mindhive --json --environment production --status READY \
+              --meta commitSha="$sha" --scope "$VERCEL_ORG_ID" --token="$VERCEL_TOKEN" \
+            | jq -r '.deployments[0].url // empty')
+          if [ -z "$url" ]; then
+            echo "::error::Next never built $sha, so there is nothing tested to promote. Push it to master first."
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Promote it
+        run: |
+          npx --yes "$VERCEL_CLI" promote "${{ steps.find.outputs.url }}" --yes \
+            --scope "$VERCEL_ORG_ID" --token="$VERCEL_TOKEN"
+          echo "Promoted ${{ steps.find.outputs.url }} to https://mindhive.thelemina.dev" >> "$GITHUB_STEP_SUMMARY"
