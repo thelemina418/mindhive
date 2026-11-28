@@ -18,6 +18,7 @@ import { queenConquest, queenMultiplier } from './queen';
 import { decanFactors } from './shapes';
 import type { DecanLevels, QueenLevels, SignLevels } from './state';
 import { arcOf, arcRules } from './arc';
+import { multiplicatio } from './multiplicatio';
 
 /** One source's route: the cells from the source to the Heart, both included, or null when stranded. */
 export interface Route {
@@ -102,7 +103,7 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
  */
 const honeyOf = (qi: Qi, zodiac: SignLevels, queen: number): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire') * queen);
 
-function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean, arc: BuiltArc): HiveRates {
+function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean, arc: BuiltArc, multiplier: Num): HiveRates {
   const { spirit: spiritForms, fillsStone } = arcRules(arc);
   const queen = queenMultiplier(queenLevels);
   // A planet's decans whose shapes the route passes sum into one factor beside its signs' (ADR 0004).
@@ -160,7 +161,8 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
     const { emits: base, ayin } = CATALOGUE[content.variety];
     if (base === undefined) continue;
     const source = hexOf(k);
-    const emitted = mul(ayin ? mul(base, ayinBoost) : base, (1 + yod * ring(source)) * heh);
+    // Multiplicatio (#54) multiplies every source's emission once, in `Num`, so all that flows from it scales.
+    const emitted = mul(mul(ayin ? mul(base, ayinBoost) : base, (1 + yod * ring(source)) * heh), multiplier);
     const cells = pulledRoute(hive, source) ?? route(hive, source);
     bySource[k] = ZERO;
     // A stranded source makes nothing (ADR-0001), unless Nun decays its qi into a route.
@@ -208,7 +210,7 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
   }
   if (!hive.target) return { honey, spirit, tide, diversion: {}, forgone: ZERO, routes, paths, byCell, bySource };
   // What the target costs: the same layout's honey without it.
-  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, decans, fixing, arc).honey;
+  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, decans, fixing, arc, multiplier).honey;
   const diversion = { [keyOf(hive.target)]: diverting };
   return { honey, spirit, tide, diversion, forgone: sub(untargeted, honey), routes, paths, byCell, bySource };
 }
@@ -253,7 +255,7 @@ const NO_QUEEN: QueenLevels = {};
 const NO_DECANS: DecanLevels = {};
 
 /** The cache's last key: the mode and the state's arc (whether Spirit forms, which paths may be active). */
-type ModeKey = `${Producing}:${BuiltArc}`;
+type ModeKey = `${Producing}:${BuiltArc}:${number}`;
 
 /**
  * Rates per hive, then per sign levels, then per Queen levels, then per decan
@@ -268,10 +270,11 @@ const cache = new WeakMap<Hive, WeakMap<SignLevels, WeakMap<QueenLevels, WeakMap
  * multiplier and each element's honey bonus) and
  * the Queen row's honey multiplier and the decan levels, all immutable, so
  * the result is cached per hive, zodiac, Queen and decan object, then per
- * mode and arc. Spirit forms only in an arc whose rules allow it
+ * mode, arc and Stones made. Spirit forms only in an arc whose rules allow it
  * (`ArcRules.spirit`), and a path only from its first arc (`PathInfo.from`);
  * the arc is read from the swarm count, the unsealed planets and whether the
- * Abyss is crossed.
+ * Abyss is crossed. Every source's emission is multiplied by Multiplicatio's
+ * multiplier, from the Stones made (none counts as none, #54).
  */
 export function hiveRates(
   state: {
@@ -282,6 +285,7 @@ export function hiveRates(
     readonly swarms: number;
     readonly unsealed: readonly Planet[];
     readonly abyssCrossed?: boolean;
+    readonly stonesMade?: number;
   },
   mode: Producing = 'flow',
 ): HiveRates {
@@ -298,5 +302,6 @@ export function hiveRates(
   let byMode = byDecans.get(decans);
   if (!byMode) byDecans.set(decans, (byMode = {}));
   const arc = arcOf(state);
-  return (byMode[`${mode}:${arc}`] ??= compute(state.hive, zodiac, queen, decans, mode === 'flow', arc));
+  const made = state.stonesMade ?? 0;
+  return (byMode[`${mode}:${arc}:${made}`] ??= compute(state.hive, zodiac, queen, decans, mode === 'flow', arc, multiplicatio({ stonesMade: made }).multiplier));
 }

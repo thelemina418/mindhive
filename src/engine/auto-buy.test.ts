@@ -1,8 +1,9 @@
 /** Zodiac auto-buy (spec 07, #23): Citrinitas buys sign levels itself as honey is credited. */
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, initialState, type GameState } from './engine';
-import { D, toNumber } from './num';
+import { advance, advanceTo, apply, buyCheapest, cheapestOpenSigns, initialState, type GameState } from './engine';
+import { D, div, gt, gte, pow, toNumber } from './num';
 import { startFlow } from './flow.test-helper';
+import { buySign } from './zodiac';
 
 /** A fresh game moved into Citrinitas: one swarm made and ♄ unsealed. ♑ and ♒ open, far beyond 200 honey. */
 const citrinitas = (state: GameState = initialState()): GameState => ({ ...state, swarms: 1, unsealed: ['Saturn'] });
@@ -92,5 +93,34 @@ describe('setAutoBuy', () => {
     const swarmed = apply({ ...off, unsealed: [...off.unsealed] }, { type: 'swarm', at: 0 });
     expect(swarmed.swarms).toBe(1);
     expect(swarmed.autoBuy).toBe(false);
+  });
+});
+
+describe('auto-buy past e308 (Multiplicatio, #54)', () => {
+  /** Every sign open, holding 10^`e` honey, in tending. */
+  const rich = (e: number): GameState => ({ ...citrinitas(), unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'], honey: pow(10, e) });
+  /** The rule bought one level at a time, as the auto-buy states it. */
+  const oneByOne = (state: GameState): GameState => {
+    let s = state;
+    for (;;) {
+      const [cheapest] = cheapestOpenSigns(s);
+      if (!cheapest || !gte(s.honey, cheapest.cost)) return s;
+      s = buySign(s, cheapest.sign);
+    }
+  };
+
+  it('buys the same levels as one at a time, cheapest first', () => {
+    const s = rich(60);
+    const bought = buyCheapest(s);
+    expect(bought.zodiac).toEqual(oneByOne(s).zodiac);
+    expect(div(bought.honey, oneByOne(s).honey).toNumber()).toBeCloseTo(1, 6);
+  });
+
+  it('stays fast however much honey it holds, and leaves every next level unaffordable', () => {
+    const t = performance.now();
+    const bought = buyCheapest(rich(20_000));
+    expect(performance.now() - t).toBeLessThan(500);
+    for (const { cost } of cheapestOpenSigns(bought)) expect(gt(cost, bought.honey)).toBe(true);
+    expect(gte(bought.honey, 0)).toBe(true);
   });
 });
