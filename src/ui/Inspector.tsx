@@ -2,6 +2,7 @@ import { fmt, fmtRate, gt, lt, lte, toNumber, type Num } from '../engine/num';
 import { AutoSwarmInspector } from './AutoSwarm';
 import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
 import { signReadout } from './ZodiacRow';
+import { textPresentation } from './glyph';
 import { queenEffectLine, queenReadout } from './QueenRow';
 import { decanReadout } from './DecanRow';
 import { heartStoneLines } from './Stone';
@@ -177,7 +178,7 @@ export function Inspector({ state, rates, inspected, dispatch, now }: InspectorP
     <aside class="inspector" aria-label="Inspector">
       {lines.map((line, i) => (
         <p key={i} class={i === 0 && dimName ? 'dim' : undefined}>
-          {line}
+          {textPresentation(line)}
         </p>
       ))}
       {cell && <TargetControl state={state} cell={cell} dispatch={dispatch} now={now} />}

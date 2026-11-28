@@ -1,4 +1,5 @@
 import { fmt } from '../engine/num';
+import { textPresentation } from './glyph';
 import { decanAffordable, decanCost, decanInfo, DECANS, PLANET_SYMBOL, signInfo, SIGNS, type Action, type Decan, type GameState } from '../engine/engine';
 
 export interface DecanRowProps {
@@ -44,7 +45,7 @@ export function DecanRow({ state, dispatch, now, onSelect }: DecanRowProps) {
                   if (buying && affordable) dispatch({ type: 'buyDecan', decan, max: e.shiftKey, at: now() });
                 }}
               >
-                {decanReadout(state, decan)}
+                {textPresentation(decanReadout(state, decan))}
               </button>
             );
           })}

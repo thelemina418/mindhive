@@ -30,7 +30,7 @@ typography:
     fontWeight: 400
     fontFeature: "tnum"
   symbol:
-    fontFamily: "'Noto Sans Symbols 2', 'EB Garamond', serif"
+    fontFamily: "'Noto Sans Symbols', 'Noto Sans Symbols 2', 'EB Garamond', serif"
   save-text:
     fontFamily: "monospace"
 rounded:
@@ -80,7 +80,7 @@ components:
 <!-- impeccable:design-map -->
 Name: Mindhive
 Colors: primary: gold #c9a45c; tertiary: qi-raw #f1e3b4; neutral: ground #0b0a08; tertiary: element-water #4f8fd6; tertiary: element-air #d8d27a; tertiary: element-earth #7a9a52 (+1 more in the sidecar)
-Fonts: EB Garamond (body, readout, label, clock); Noto Sans Symbols 2 (symbol); monospace (save-text)
+Fonts: EB Garamond (body, readout, label, clock); Noto Sans Symbols with Noto Sans Symbols 2 (symbol); monospace (save-text)
 Spacing: hairline 0.15rem, xs 0.2rem, sm 0.5rem, md 0.75rem, lg 1rem, xl 2rem
 Radius: none 0
 North Star: "The Engraved Plate"

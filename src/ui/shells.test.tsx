@@ -38,7 +38,7 @@ describe('the averse shells on the map', () => {
     const inner = drawn(html({ ...s, hive: { ...s.hive, cells } }), hexOf(k));
     expect(inner).toContain(`class="lock water"`);
     expect(inner).toContain(ELEMENT_SYMBOL.Water);
-    expect(inner).toContain('class="averse locked"');
+    expect(inner).toContain('class="averse corner"');
   });
 
   it('draws no averse glyph once the shell has fallen', () => {
@@ -84,7 +84,7 @@ describe('the zodiacal shells on the map and in the Inspector (#45)', () => {
     const h = html(s);
     for (const [sign, k] of Object.entries(s.hive.signShells)) {
       const { symbol } = SIGNS.find((x) => x.name === sign)!;
-      expect(drawn(h, hexOf(k!))).toMatch(new RegExp(`<text class="averse[^"]*"[^>]*transform="rotate\\(180[^"]*"[^>]*>${symbol}</text>`));
+      expect(drawn(h, hexOf(k!))).toMatch(new RegExp(`<text class="averse[^"]*"[^>]*transform="rotate\\(180[^"]*"[^>]*>${symbol}\uFE0E</text>`));
     }
   });
 

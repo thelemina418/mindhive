@@ -39,7 +39,7 @@ describe('the decan row', () => {
 
   it('reads sign and decan, ruler, level and next cost: ♈ II · ☉ · 3 · 6.99e7', () => {
     const { decan } = ui(citrinitas(0, undefined, { decans: { 'Aries II': 3 } }));
-    expect(decan('Aries II').props.children).toBe('♈ II · ☉ · 3 · 6.99e7');
+    expect(decan('Aries II').props.children).toBe('♈\uFE0E II · ☉ · 3 · 6.99e7');
   });
 
   it('buys a level on a click and as many as honey covers on a shift-click, stamped with the time', () => {
@@ -82,7 +82,7 @@ describe('a decan in the Inspector', () => {
     const inspected = signal<Inspected | null>(null);
     const s = citrinitas(0, undefined, { decans: { 'Aries II': 3 } });
     ui(s, inspected).click('Aries II');
-    expect(ui(s, inspected).lines).toEqual(['♈ II · ☉ · 3 · 6.99e7', 'Routes through three ☉ in a triangle: ☉ qi +30% a level', 'Shape not met']);
+    expect(ui(s, inspected).lines).toEqual(['♈\uFE0E II · ☉ · 3 · 6.99e7', 'Routes through three ☉ in a triangle: ☉ qi +30% a level', 'Shape not met']);
   });
 
   it('shows Shape met once its ruler’s glyphs form its shape', () => {
@@ -90,7 +90,7 @@ describe('a decan in the Inspector', () => {
     const s = citrinitas(0);
     const line = { '1,0': MARS, '2,0': MARS, '3,0': MARS };
     const met = { ...s, hive: { ...s.hive, contents: { ...s.hive.contents, ...line } } };
-    expect(ui(met, inspected).lines).toEqual(['♈ I · ♂ · 0 · 6e6', 'Routes through three ♂ in a line: ♂ qi +20% a level', 'Shape met']);
+    expect(ui(met, inspected).lines).toEqual(['♈\uFE0E I · ♂ · 0 · 6e6', 'Routes through three ♂ in a line: ♂ qi +20% a level', 'Shape met']);
   });
 
   it('follows a purchase', () => {
@@ -98,6 +98,6 @@ describe('a decan in the Inspector', () => {
     const s = citrinitas(6e6);
     const u = ui(s, inspected);
     u.click('Aries I');
-    expect(ui(apply(s, u.sent[0]!), inspected).lines?.[0]).toBe('♈ I · ♂ · 1 · 1.08e7');
+    expect(ui(apply(s, u.sent[0]!), inspected).lines?.[0]).toBe('♈\uFE0E I · ♂ · 1 · 1.08e7');
   });
 });

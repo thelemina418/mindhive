@@ -1,4 +1,5 @@
 import { fmt, type Num } from '../engine/num';
+import { textPresentation } from './glyph';
 import { signAffordable, signCost, signOpen, signRectified, SIGNS, TUNING, type Action, type GameState, type Sign, type SignInfo } from '../engine/engine';
 
 export interface ZodiacRowProps {
@@ -58,7 +59,7 @@ export function ZodiacRow({ state, dispatch, now, onSelect, autoBuy = false }: Z
                 if (buying && affordable) dispatch({ type: 'buySign', sign: sign.name, max: e.shiftKey, at: now() });
               }}
             >
-              {open ? signReadout(state, sign) : sign.symbol}
+              {textPresentation(open ? signReadout(state, sign) : sign.symbol)}
             </button>
           </li>
         );
