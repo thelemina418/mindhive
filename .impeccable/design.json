@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-21T10:10:00Z",
+  "generatedAt": "2026-11-28T16:02:33Z",
   "title": "Design System: Mindhive",
   "extensions": {
     "colorMeta": {
@@ -93,16 +93,43 @@
           "oklch(87% 0.05 130)",
           "oklch(95% 0.02 130)"
         ]
+      },
+      "element-spirit": {
+        "role": "tertiary",
+        "displayName": "Spirit",
+        "canonical": "#bee9f4",
+        "tonalRamp": [
+          "oklch(25% 0.03 215)",
+          "oklch(38% 0.04 215)",
+          "oklch(50% 0.05 215)",
+          "oklch(62% 0.06 215)",
+          "oklch(74% 0.06 215)",
+          "oklch(84% 0.06 215)",
+          "oklch(91% 0.05 215)",
+          "oklch(97% 0.02 215)"
+        ]
       }
     },
     "typographyMeta": {
-      "body": {
-        "displayName": "Body",
-        "purpose": "Plain instructions and button labels."
+      "clock": {
+        "displayName": "Clock",
+        "purpose": "The session bar's clock, the largest text on the screen."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Tab names, the session bar's status word, the ledger's names, in small caps."
       },
       "readout": {
         "displayName": "Readout",
         "purpose": "Every name · number · effect line, with tabular numerals."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Plain instructions and button labels."
+      },
+      "symbol": {
+        "displayName": "Symbol",
+        "purpose": "Every planet, sign, element and alchemical glyph, with U+FE0E after signs; never words."
       },
       "save-text": {
         "displayName": "Save Text",
@@ -125,33 +152,61 @@
       {
         "name": "qi-step",
         "value": "0.9s linear, infinite (SVG animateMotion)",
-        "purpose": "One qi dot crossing one cell toward the Heart. Must respect prefers-reduced-motion."
+        "purpose": "One qi dot crossing one cell toward the Heart. Stops under prefers-reduced-motion."
+      },
+      {
+        "name": "state-fade",
+        "value": "150ms",
+        "purpose": "State changes on cells and controls. Stops under prefers-reduced-motion."
+      },
+      {
+        "name": "inspector-crossfade",
+        "value": "cross-fade",
+        "purpose": "The Inspector changing what it shows. Stops under prefers-reduced-motion."
+      },
+      {
+        "name": "progress-line",
+        "value": "linear, the length of the planned session",
+        "purpose": "The session bar's gold hairline filling through flow and running down through a breather. The one motion kept under prefers-reduced-motion."
       }
     ],
     "breakpoints": [
       {
-        "name": "map-cap",
-        "value": "36rem",
-        "purpose": "Max width of the hive map and Inspector; below it they scale fluidly."
+        "name": "desktop",
+        "value": "1280×720",
+        "purpose": "And up: the page never scrolls; map left and centre, a 22–26rem side column on the right that scrolls inside itself."
+      },
+      {
+        "name": "phone",
+        "value": "below desktop",
+        "purpose": "One column: bar, ledger, map, Inspector, panel. The bar sticks with status, clock and main action; the rest takes a second row."
       }
     ]
   },
   "components": [
+    {
+      "name": "Session Bar",
+      "kind": "nav",
+      "refersTo": "session-bar",
+      "description": "The cadence's instrument panel: status word left, clock centre, actions right, a gold progress hairline along the bottom.",
+      "html": "<header class=\"ds-bar\"><span class=\"ds-status\">In flow</span><span class=\"ds-clock\">18:42</span><span class=\"ds-actions\"><button>Pause</button><button>End</button></span><span class=\"ds-progress\"></span></header>",
+      "css": ".ds-bar { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0.5rem 1rem; background: #0b0a08; color: #c9a45c; font-family: 'EB Garamond', Georgia, serif; border-bottom: 1px solid rgba(201,164,92,0.3); } .ds-status { font-size: 0.8rem; font-variant-caps: small-caps; } .ds-clock { font-size: 2.25rem; font-variant-numeric: tabular-nums; } .ds-actions { justify-self: end; display: flex; gap: 0.5rem; } .ds-actions button { font: inherit; font-size: 1rem; color: #c9a45c; background: transparent; border: 1px solid #c9a45c; border-radius: 0; padding: 0.2rem 0.75rem; cursor: pointer; } .ds-actions button:hover { box-shadow: inset 0 0 0 1px #c9a45c; } .ds-actions button:focus-visible { outline: 1px solid #c9a45c; outline-offset: 2px; } .ds-progress { position: absolute; left: 0; bottom: -1px; height: 1px; width: 40%; background: #c9a45c; }"
+    },
     {
       "name": "Button",
       "kind": "button",
       "refersTo": "button",
       "description": "Every session and save control: an engraved gold rule, doubled on hover, inset when pressed.",
       "html": "<button class=\"ds-btn\">Begin flow</button>",
-      "css": ".ds-btn { font-family: Georgia, 'Times New Roman', serif; font-size: 1rem; color: #c9a45c; background: transparent; border: 1px solid #c9a45c; border-radius: 0; padding: 0.2rem 0.75rem; cursor: pointer; } .ds-btn:hover { box-shadow: inset 0 0 0 1px #c9a45c; } .ds-btn:active { box-shadow: inset 0 0 0 2px #0b0a08, inset 0 0 0 3px #c9a45c; } .ds-btn:focus-visible { outline: 1px solid #c9a45c; outline-offset: 2px; } .ds-btn:disabled { opacity: 0.4; box-shadow: none; cursor: default; }"
+      "css": ".ds-btn { font-family: 'EB Garamond', Georgia, serif; font-size: 1rem; color: #c9a45c; background: transparent; border: 1px solid #c9a45c; border-radius: 0; padding: 0.2rem 0.75rem; cursor: pointer; } .ds-btn:hover { box-shadow: inset 0 0 0 1px #c9a45c; } .ds-btn:active { box-shadow: inset 0 0 0 2px #0b0a08, inset 0 0 0 3px #c9a45c; } .ds-btn:focus-visible { outline: 1px solid #c9a45c; outline-offset: 2px; } .ds-btn:disabled { opacity: 0.4; box-shadow: none; cursor: default; }"
     },
     {
       "name": "Inspector",
       "kind": "card",
       "refersTo": "inspector",
-      "description": "The fixed readout panel a clicked cell fills; never a tooltip.",
+      "description": "The fixed readout cartouche docked at the top of the side column; shows the Heart when nothing is selected. Never a tooltip.",
       "html": "<aside class=\"ds-inspector\"><p>☉ Sol · Sulphur · source</p><p>Emits raw qi and multiplies passing qi ×2</p><p class=\"ds-dim\">On route to Heart · 1.2 qi/s through</p></aside>",
-      "css": ".ds-inspector { min-height: 6.5rem; max-width: 36rem; padding: 0.5rem 0.75rem; border: 1px solid #c9a45c; background: #0b0a08; color: #c9a45c; font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: tabular-nums; white-space: pre-wrap; } .ds-inspector p { margin: 0.15rem 0; } .ds-inspector .ds-dim { opacity: 0.6; }"
+      "css": ".ds-inspector { min-height: 6.5rem; max-width: 26rem; padding: 0.5rem 0.75rem; border: 1px solid #c9a45c; background: #0b0a08; color: #c9a45c; font-family: 'EB Garamond', Georgia, serif; font-variant-numeric: tabular-nums; white-space: pre-wrap; } .ds-inspector p { margin: 0.15rem 0; } .ds-inspector .ds-dim { opacity: 0.6; }"
     },
     {
       "name": "Allowance Readout",
@@ -159,7 +214,7 @@
       "refersTo": "allowance-readout",
       "description": "A pressable readout that picks a glyph from the allowance.",
       "html": "<button class=\"ds-readout\">☉ Sol · 0 of 1 placed</button>",
-      "css": ".ds-readout { font-family: Georgia, 'Times New Roman', serif; font-size: 1rem; font-variant-numeric: tabular-nums; color: #c9a45c; background: transparent; border: 1px solid transparent; border-radius: 0; padding: 0.2rem 0.5rem; cursor: pointer; } .ds-readout:hover { border-color: #c9a45c; } .ds-readout:focus-visible { outline: 1px solid #c9a45c; outline-offset: 2px; }"
+      "css": ".ds-readout { font-family: 'EB Garamond', Georgia, serif; font-size: 1rem; font-variant-numeric: tabular-nums; color: #c9a45c; background: transparent; border: 1px solid transparent; border-radius: 0; padding: 0.2rem 0.5rem; cursor: pointer; } .ds-readout:hover { border-color: #c9a45c; } .ds-readout:focus-visible { outline: 1px solid #c9a45c; outline-offset: 2px; }"
     },
     {
       "name": "Allowance Readout, Picked",
@@ -167,7 +222,7 @@
       "refersTo": "allowance-readout-picked",
       "description": "The inset state: a glyph picked up from the allowance.",
       "html": "<button class=\"ds-readout-picked\" aria-pressed=\"true\">☽ Luna · 0 of 1 placed</button>",
-      "css": ".ds-readout-picked { font-family: Georgia, 'Times New Roman', serif; font-size: 1rem; font-variant-numeric: tabular-nums; color: #c9a45c; background: transparent; border: 1px solid #c9a45c; border-radius: 0; padding: 0.2rem 0.5rem; box-shadow: inset 0 0 0 2px #0b0a08, inset 0 0 0 3px #c9a45c; cursor: pointer; } .ds-readout-picked:focus-visible { outline: 1px solid #c9a45c; outline-offset: 2px; }"
+      "css": ".ds-readout-picked { font-family: 'EB Garamond', Georgia, serif; font-size: 1rem; font-variant-numeric: tabular-nums; color: #c9a45c; background: transparent; border: 1px solid #c9a45c; border-radius: 0; padding: 0.2rem 0.5rem; box-shadow: inset 0 0 0 2px #0b0a08, inset 0 0 0 3px #c9a45c; cursor: pointer; } .ds-readout-picked:focus-visible { outline: 1px solid #c9a45c; outline-offset: 2px; }"
     },
     {
       "name": "Save Field",
@@ -181,14 +236,14 @@
       "name": "Hex Cell States",
       "kind": "custom",
       "refersTo": "hive-map",
-      "description": "The outline grammar: unmapped, qliphah, open, Heart, picked, with one qi dot.",
-      "html": "<svg class=\"ds-hexes\" viewBox=\"0 0 110 24\"><polygon class=\"u\" points=\"21.4,12 16.7,20.1 7.3,20.1 2.6,12 7.3,3.9 16.7,3.9\"/><g class=\"q\"><polygon points=\"43.4,12 38.7,20.1 29.3,20.1 24.6,12 29.3,3.9 38.7,3.9\"/><polygon points=\"29,9 39,9 34,17\"/></g><polygon class=\"o\" points=\"65.4,12 60.7,20.1 51.3,20.1 46.6,12 51.3,3.9 60.7,3.9\"/><g class=\"h\"><polygon points=\"87.4,12 82.7,20.1 73.3,20.1 68.6,12 73.3,3.9 82.7,3.9\"/><polygon points=\"85,12 81.5,18.1 74.5,18.1 71,12 74.5,5.9 81.5,5.9\"/></g><polygon class=\"o\" points=\"109.4,12 104.7,20.1 95.3,20.1 90.6,12 95.3,3.9 104.7,3.9\"/><text x=\"100\" y=\"13\" text-anchor=\"middle\" dominant-baseline=\"central\">☉</text><circle cx=\"66\" cy=\"12\" r=\"1.2\" fill=\"#4f8fd6\"/></svg>",
-      "css": ".ds-hexes { width: 100%; max-width: 28rem; background: #0b0a08; } .ds-hexes polygon { fill: none; stroke: #c9a45c; } .ds-hexes .u { stroke-width: 0.3; opacity: 0.25; } .ds-hexes .q { opacity: 0.4; } .ds-hexes .q polygon { stroke-width: 0.5; stroke-dasharray: 1.6 1.4; } .ds-hexes .o { stroke-width: 0.9; } .ds-hexes .h polygon { stroke-width: 1.1; } .ds-hexes text { fill: #c9a45c; font-family: Georgia, serif; font-size: 8px; }"
+      "description": "The outline grammar: unmapped (lattice dots), qliphah (broken), open (clear), Heart (engraved), and a placed glyph, with one qi dot.",
+      "html": "<svg class=\"ds-hexes\" viewBox=\"0 0 110 24\"><circle class=\"u\" cx=\"21.4\" cy=\"12\" r=\"0.5\"/><circle class=\"u\" cx=\"16.7\" cy=\"20.1\" r=\"0.5\"/><circle class=\"u\" cx=\"7.3\" cy=\"20.1\" r=\"0.5\"/><circle class=\"u\" cx=\"2.6\" cy=\"12\" r=\"0.5\"/><circle class=\"u\" cx=\"7.3\" cy=\"3.9\" r=\"0.5\"/><circle class=\"u\" cx=\"16.7\" cy=\"3.9\" r=\"0.5\"/><polygon class=\"q\" points=\"43.4,12 38.7,20.1 29.3,20.1 24.6,12 29.3,3.9 38.7,3.9\"/><polygon class=\"o\" points=\"65.4,12 60.7,20.1 51.3,20.1 46.6,12 51.3,3.9 60.7,3.9\"/><g class=\"h\"><polygon points=\"87.4,12 82.7,20.1 73.3,20.1 68.6,12 73.3,3.9 82.7,3.9\"/><polygon points=\"85,12 81.5,18.1 74.5,18.1 71,12 74.5,5.9 81.5,5.9\"/></g><polygon class=\"o\" points=\"109.4,12 104.7,20.1 95.3,20.1 90.6,12 95.3,3.9 104.7,3.9\"/><text x=\"100\" y=\"13\" text-anchor=\"middle\" dominant-baseline=\"central\">☉</text><circle cx=\"66\" cy=\"12\" r=\"1.2\" fill=\"#4f8fd6\"/></svg>",
+      "css": ".ds-hexes { width: 100%; max-width: 28rem; background: #0b0a08; } .ds-hexes polygon { fill: none; stroke: #c9a45c; } .ds-hexes circle.u { fill: #c9a45c; opacity: 0.25; } .ds-hexes .q { stroke-width: 0.5; stroke-dasharray: 1.6 1.4; opacity: 0.4; } .ds-hexes .o { stroke-width: 0.9; } .ds-hexes .h polygon { stroke-width: 1.1; } .ds-hexes text { fill: #c9a45c; font-family: 'Noto Sans Symbols 2', 'EB Garamond', Georgia, serif; font-size: 8px; }"
     }
   ],
   "narrative": {
     "northStar": "The Engraved Plate",
-    "overview": "The screen is a 17th-century emblem plate: thin honey-gold lines cut into a near-black ground, precise and restrained, never ornamental for its own sake. The hive is the plate's single figure, a field of flat-top hexagons in gold line art. Everything around it (the honey count, the Inspector, the allowance) is set in the same gold serif, as captions engraved beneath the figure. There are no fills, no gradients, no surfaces stacked on surfaces. Depth and state come from line weight, dash and opacity alone, as they would on a copper plate.\n\nColour is not decoration in this world; it is a reagent. Hue means element, and nothing else. Raw qi is a pale gold, and each element carries one colour, but colour only ever appears on qi in motion: the small dots travelling a route toward the Heart. A still hive in tending is entirely monochrome gold. When flow begins, colour enters the plate as movement.\n\nDensity is low and deliberate. The first screen shows exactly seven things, and the plate grows only as the player earns it. Copy is dry readout (name · number · effect); the mystical voice lives in the names and glyphs, never in sentences.",
+    "overview": "The screen is a 17th-century emblem plate: thin honey-gold lines cut into a near-black ground, precise and restrained, never ornamental for its own sake. The hive is the plate's single figure, a field of flat-top hexagons in gold line art. Everything around it (the honey count, the Inspector, the allowance) is set in the same gold serif, as captions engraved beneath the figure. There are no fills, no gradients, no surfaces stacked on surfaces. Depth and state come from line weight, dash and opacity alone, as they would on a copper plate.\n\nColour is not decoration in this world; it is a reagent. Hue means element, and nothing else. Raw qi is a pale gold, and each element carries one colour, but colour only ever appears on qi in motion: the small dots travelling a route toward the Heart. A still hive in tending is entirely monochrome gold. When flow begins, colour enters the plate as movement.\n\nDensity is low and deliberate. The first screen shows exactly seven things, and the plate grows only as the player earns it. Copy is dry readout (name · number · effect); the mystical voice lives in the names and glyphs (☉ ☽ ☿ ♀, the Hebrew path letters), never in sentences.",
     "keyCharacteristics": [
       "Two-colour plate: one gold voice on one near-black ground.",
       "Hue is reserved for qi in motion and always encodes element.",
@@ -199,7 +254,7 @@
     "rules": [
       {
         "name": "The Reagent Rule",
-        "body": "Hue means element and nothing else. An element hue may appear only on qi in motion (and, when it is written as a tint, beside its element glyph). No button, border, state, warning or chart takes a hue.",
+        "body": "Hue means element and nothing else. An element hue may appear only on qi in motion (and, when it is written as a tint, beside its element glyph). No button, border, state, warning or chart takes a hue. The one exception (spec 04, #34): an element-locked qliphah's element symbol, drawn inside its broken stroke, takes that element's hue, since the lock names the element it accepts. The hue stays on the symbol; the qliphah's stroke, its resistance bar and everything else about it stay gold. The exception covers the four element locks only: the Supernals' Spirit lock (spec 07) draws no symbol. Their three-circle mark already tells them apart, and the Inspector names the lock (`Spirit only`), so a 🜀 in Spirit's hue would add nothing and would put Spirit's hue on something other than Spirit qi.",
         "section": "colors"
       },
       {
@@ -214,12 +269,12 @@
       },
       {
         "name": "The Single Face Rule",
-        "body": "One serif family, one weight. Don't add a display face, bold, or italics to build hierarchy; use placement, symbols and the hive itself.",
+        "body": "One serif family, one weight, three sizes (clock, label, body). Don't add a display face, bold, or italics to build hierarchy; use placement, size, symbols and the hive itself. The symbol font draws glyphs only, never words.",
         "section": "typography"
       },
       {
         "name": "The Tabular Rule",
-        "body": "Every element that shows a changing number sets font-variant-numeric: tabular-nums, so counts tick without the line jittering.",
+        "body": "Every element that shows a changing number sets `font-variant-numeric: tabular-nums`, so counts tick without the line jittering.",
         "section": "typography"
       },
       {
@@ -232,9 +287,11 @@
       "Do draw every new element as gold line on the ground first, and ask whether it needs anything more.",
       "Do express state with the outline grammar (muted, clear, inset, engraved, broken), changing stroke width, dash and opacity.",
       "Do keep element hues on qi in motion, and pair every hue with its element glyph where it is named.",
-      "Do set every changing number with tabular numerals, in the name · number · effect shape.",
+      "Do set every changing number with tabular numerals, in the `name · number · effect` shape.",
       "Do keep the Inspector a fixed panel with a stable minimum height.",
-      "Do keep the map fluid to 100% width with a 36rem cap, so phones never overflow."
+      "Do keep the map fluid, filling its area on desktop and 100% width on phones, so nothing overflows.",
+      "Do draw every glyph from the symbol font with text presentation (U+FE0E after signs), never leaving it to emoji fallback.",
+      "Do keep motion to what is changing: qi in flow, the progress line, 150ms state fades, the Inspector cross-fade. Under `prefers-reduced-motion` only the progress line moves."
     ],
     "donts": [
       "Don't use hue for state, emphasis, warnings or decoration. Hue is element (The Reagent Rule).",
@@ -242,7 +299,7 @@
       "Don't fill hexes, panels or buttons with colour, and don't add drop shadows, gradients or glows.",
       "Don't round corners on any HTML element.",
       "Don't add hover tooltips; inspection is a click into the Inspector.",
-      "Don't add a second typeface, bold weights or a size scale for hierarchy.",
+      "Don't add a second text typeface, bold weights, or sizes beyond clock, label and body.",
       "Don't leave controls in the browser's default grey button style."
     ]
   }
