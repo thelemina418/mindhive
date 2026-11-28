@@ -2,14 +2,14 @@ import { releaseCapture } from './drag';
 import { ELEMENT_SYMBOL } from './format';
 import { textPresentation } from './glyph';
 import { StoneMark } from './Stone';
+import { Lattice } from './Lattice';
+import { centre, corners, drawnAs, SIZE, type Drawn } from './mapGeometry';
 import {
-  inTheAbyss,
   CATALOGUE,
   cellsWithin,
   neighbours,
   ring,
   HIVE_RADIUS,
-  isMapped,
   PATHS,
   keyOf,
   PLANET_SYMBOL,
@@ -28,35 +28,12 @@ import {
   type Route,
 } from '../engine/engine';
 
-/** Centre-to-corner size of one hex, in SVG units. */
-const SIZE = 10;
-const SQRT3 = Math.sqrt(3);
-
-/** The centre of a flat-top hex in SVG units, the Heart at the origin. */
-const centre = (c: Hex): [number, number] => [SIZE * 1.5 * c.q, SIZE * SQRT3 * (c.r + c.q / 2)];
-
-/** The six corners of a flat-top hex of `size` around (x, y), as an SVG points list. */
-function corners(x: number, y: number, size: number): string {
-  return [0, 1, 2, 3, 4, 5]
-    .map((i) => {
-      const a = (Math.PI / 3) * i;
-      return `${(x + size * Math.cos(a)).toFixed(2)},${(y + size * Math.sin(a)).toFixed(2)}`;
-    })
-    .join(' ');
-}
-
 /**
  * Where a locked qliphah's sanctum or averse glyph stands, as an offset from
  * its centre: a small mark toward the hex's upper-right corner, so the lock
  * keeps the centre and the two never overlap.
  */
 const CORNER: readonly [number, number] = [SIZE * 0.55 * Math.cos(-Math.PI / 3), SIZE * 0.55 * Math.sin(-Math.PI / 3)];
-
-/**
- * How a cell is drawn: its state, or unmapped when it lies beyond the arc's
- * max radius; once ♄ is unsealed, unmapped ring 5 is the Abyss.
- */
-type Drawn = CellState['kind'] | 'abyss';
 
 const LABEL: Record<Drawn, string> = {
   heart: 'Heart',
@@ -65,12 +42,6 @@ const LABEL: Record<Drawn, string> = {
   unmapped: 'Unmapped',
   abyss: 'Abyss',
 };
-
-/** How `cell` is drawn on `hive` (`Drawn`). */
-function drawnAs(hive: Hive, cell: Hex): Drawn {
-  const kind = isMapped(hive, cell) ? hive.cells[keyOf(cell)]!.kind : 'unmapped';
-  return inTheAbyss(hive, cell) ? 'abyss' : kind;
-}
 
 /** Where each Supernal point stands, in degrees, as on the Tree: Kether above, Chokmah to the right, Binah to the left. */
 const POINT_ANGLE: Readonly<Record<SupernalPoint, number>> = { Binah: 150, Chokmah: 30, Kether: -90 };
@@ -254,39 +225,6 @@ function Averse({ hive, k, x, y, corner }: { hive: Hive; k: string; x: number; y
     <SealedMark cls="averse" x={x} y={y} corner={corner} turned>
       {planet ? PLANET_SYMBOL[planet] : textPresentation(signInfo(sign!).symbol)}
     </SealedMark>
-  );
-}
-
-/** The unmapped field's dot radius, in SVG units. */
-const LATTICE_DOT = SIZE * 0.06;
-
-/**
- * The unmapped field as a faint lattice: one dot at each corner of every
- * unmapped cell, drawn once where cells share it, each dimmer the further it
- * lies from the Heart, so the field fades toward the map's edge.
- */
-function Lattice({ hive }: { hive: Hive }) {
-  const dots = new Map<string, [number, number]>();
-  for (const cell of cellsWithin(HIVE_RADIUS)) {
-    if (drawnAs(hive, cell) !== 'unmapped') continue;
-    const [x, y] = centre(cell);
-    for (let i = 0; i < 6; i++) {
-      const a = (Math.PI / 3) * i;
-      const [px, py] = [x + SIZE * Math.cos(a), y + SIZE * Math.sin(a)];
-      // Rounded, and -0 read as 0, so a corner shared by neighbours is one dot.
-      const [rx, ry] = [Math.round(px * 100) / 100 || 0, Math.round(py * 100) / 100 || 0];
-      dots.set(`${rx},${ry}`, [rx, ry]);
-    }
-  }
-  const far = Math.max(...[...dots.values()].map(([x, y]) => Math.hypot(x, y)));
-  const near = Math.min(...[...dots.values()].map(([x, y]) => Math.hypot(x, y)));
-  const fade = (d: number) => (far === near ? 0.3 : 0.06 + 0.3 * ((far - d) / (far - near)));
-  return (
-    <g class="lattice" aria-hidden="true">
-      {[...dots].map(([key, [x, y]]) => (
-        <circle key={key} class="lattice" cx={x.toFixed(2)} cy={y.toFixed(2)} r={LATTICE_DOT.toFixed(2)} opacity={fade(Math.hypot(x, y)).toFixed(2)} />
-      ))}
-    </g>
   );
 }
 

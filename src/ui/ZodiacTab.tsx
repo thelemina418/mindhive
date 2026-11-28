@@ -1,24 +1,6 @@
-import { fmt, type Num } from '../engine/num';
 import { textPresentation } from './glyph';
-import {
-  decanAffordable,
-  decanCost,
-  decanInfo,
-  DECANS,
-  PLANET_SYMBOL,
-  signAffordable,
-  signCost,
-  signInfo,
-  signOpen,
-  signRectified,
-  SIGNS,
-  TUNING,
-  type Action,
-  type Decan,
-  type GameState,
-  type Sign,
-  type SignInfo,
-} from '../engine/engine';
+import { decanCellReadout, signGlyph, signReadout } from './zodiacReadout';
+import { decanAffordable, DECANS, signAffordable, signOpen, signRectified, SIGNS, type Action, type Decan, type GameState, type Sign } from '../engine/engine';
 
 export interface ZodiacTabProps {
   state: GameState;
@@ -35,36 +17,6 @@ export interface ZodiacTabProps {
   decans?: boolean;
 }
 
-/** A sign's glyph, as every sign in the Zodiac tab and the Inspector's readouts is written. */
-export const signGlyph = (sign: Sign): string => signInfo(sign).symbol;
-
-/** A cost as the tab shows it: rounded up to whole honey, so it is never shown below what it takes. */
-const cost = (c: Num): string => fmt(c.ceil());
-
-/**
- * An open sign's readout, `♌ Leo · 3 · 879`; a sign with no cost yet shows no
- * cost. A rectified sign's level reads with what it counts for until the
- * swarm, `♌ Leo · 3 ×1.5 · 879` (#46): the level bought, and its cost, are unchanged.
- */
-export function signReadout(state: GameState, sign: SignInfo): string {
-  const counts = signRectified(state.hive, sign.name) ? ` ×${TUNING.rectified.sign}` : '';
-  const level = `${signGlyph(sign.name)} ${sign.name} · ${state.zodiac[sign.name] ?? 0}${counts}`;
-  const next = signCost(state, sign.name);
-  return next === null ? level : `${level} · ${cost(next)}`;
-}
-
-/** A decan's level and next cost, `3 · 6.99e7`. */
-const decanLevelAndCost = (state: GameState, decan: Decan): string => `${state.decans[decan] ?? 0} · ${cost(decanCost(state, decan))}`;
-
-/** A decan's full readout for the Inspector, `♈ II · ☉ · 3 · 6.99e7`: sign and decan, ruler, level and next cost. */
-export function decanReadout(state: GameState, decan: Decan): string {
-  const { sign, numeral, ruler } = decanInfo(decan);
-  return `${signGlyph(sign)} ${numeral} · ${PLANET_SYMBOL[ruler]} · ${decanLevelAndCost(state, decan)}`;
-}
-
-/** A decan's cell, `☉ · 3 · 6.99e7`: its row names the sign and its column the decan, so it reads ruler, level and next cost. */
-export const decanCellReadout = (state: GameState, decan: Decan): string => `${PLANET_SYMBOL[decanInfo(decan).ruler]} · ${decanLevelAndCost(state, decan)}`;
-
 const NUMERALS = ['I', 'II', 'III'] as const;
 
 /**
@@ -73,6 +25,21 @@ const NUMERALS = ['I', 'II', 'III'] as const;
  * inside `153 600`.
  */
 const cellText = (text: string): string => textPresentation(text).replace(/\u2009/g, '\u2009\u2060');
+
+/**
+ * A buy cell's props, a sign's or a decan's: muted unless honey covers its
+ * next level. Any click selects it; a click on an affordable one in tending
+ * buys a level, a shift-click as many as honey covers.
+ */
+function buyCell(affordable: boolean, buying: boolean, select: () => void, buy: (max: boolean) => void) {
+  return {
+    'aria-disabled': affordable ? undefined : true,
+    onClick: (e: { shiftKey: boolean }) => {
+      select();
+      if (buying && affordable) buy(e.shiftKey);
+    },
+  } as const;
+}
 
 /**
  * The Zodiac tab (specs 05, 07 and 09): one table of the twelve signs in
@@ -121,11 +88,12 @@ export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, autoB
                     data-sign={sign.name}
                     class={open ? (signRectified(state.hive, sign.name) ? 'rectified' : undefined) : 'sealed'}
                     aria-label={open ? undefined : sign.name}
-                    aria-disabled={open && affordable ? undefined : true}
-                    onClick={(e: { shiftKey: boolean }) => {
-                      onSelect(sign.name);
-                      if (buying && affordable) dispatch({ type: 'buySign', sign: sign.name, max: e.shiftKey, at: now() });
-                    }}
+                    {...buyCell(
+                      affordable,
+                      buying,
+                      () => onSelect(sign.name),
+                      (max) => dispatch({ type: 'buySign', sign: sign.name, max, at: now() }),
+                    )}
                   >
                     {cellText(open ? signReadout(state, sign) : signGlyph(sign.name))}
                   </button>
@@ -147,16 +115,16 @@ export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, autoB
 
 /** A revealed decan's cell: selects it, and buys a level (shift: as many as honey covers) when affordable. */
 function DecanCell({ state, decan, buying, dispatch, now, onSelect }: { state: GameState; decan: Decan; buying: boolean; dispatch: (a: Action) => void; now: () => number; onSelect: (decan: Decan) => void }) {
-  const affordable = decanAffordable(state, decan);
   return (
     <button
       type="button"
       data-decan={decan}
-      aria-disabled={affordable ? undefined : true}
-      onClick={(e: { shiftKey: boolean }) => {
-        onSelect(decan);
-        if (buying && affordable) dispatch({ type: 'buyDecan', decan, max: e.shiftKey, at: now() });
-      }}
+      {...buyCell(
+        decanAffordable(state, decan),
+        buying,
+        () => onSelect(decan),
+        (max) => dispatch({ type: 'buyDecan', decan, max, at: now() }),
+      )}
     >
       {cellText(decanCellReadout(state, decan))}
     </button>

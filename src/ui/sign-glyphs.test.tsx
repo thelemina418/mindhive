@@ -6,6 +6,8 @@ import { App, type Inspected, type PanelTab } from './App';
 import { D } from '../engine/num';
 import { hexOf, initialState, reveal, type Decan, type GameState } from '../engine/engine';
 import { citrinitasState } from '../engine/abyss.test-helper';
+import { CONCEPTS, type Concept } from '../engine/engine';
+import { Grimoire } from './Grimoire';
 
 const html = (s: GameState, inspected: Inspected | null = null, tab: PanelTab = 'glyphs') =>
   render(<App state={signal(s)} dispatch={() => {}} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(inspected)} begin={signal(null)} tab={signal(tab)} />);
@@ -33,7 +35,7 @@ describe('signs on screen', () => {
     expect(bare(h)).toEqual([]);
   });
 
-  it('reach the Inspector with U+FE0E after each, for a sign, a decan and a sign shell', () => {
+  it('reach the Inspector with U+FE0E after each, for a sign, a decan and a zodiacal shell', () => {
     const s = citrinitas();
     for (const inspected of ['Aries', 'Leo', 'Pisces', 'Aries II'] as Inspected[]) expect(bare(html(s, inspected)), String(inspected)).toEqual([]);
     const shells = citrinitasState();
@@ -41,5 +43,13 @@ describe('signs on screen', () => {
     const h = html(shells, leo);
     expect(h).toContain('averse of ♌︎');
     expect(bare(h)).toEqual([]);
+  });
+
+  it('reach every Grimoire entry with U+FE0E after each', () => {
+    const s: GameState = { ...initialState(), grimoire: { appeared: [...CONCEPTS], seen: [] } };
+    for (const concept of CONCEPTS) {
+      const h = render(<Grimoire state={s} entry={signal<Concept | null>(concept)} dispatch={() => {}} now={() => 0} />);
+      expect(bare(h), concept).toEqual([]);
+    }
   });
 });

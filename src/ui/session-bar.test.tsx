@@ -75,6 +75,14 @@ describe('the session bar', () => {
     it('Breather', () => expect(status(breathing())).toContain('Breather'));
   });
 
+  it('carries the mode as a key for the stylesheet, apart from its words', () => {
+    const mode = (s: GameState) => ui(s).bar().props['data-mode'];
+    expect(mode(initialState())).toBe('tending');
+    expect(mode(flowing())).toBe('in-flow');
+    expect(mode(apply(flowing(), { type: 'pause', at: 356_000 }))).toBe('paused');
+    expect(mode(breathing())).toBe('breather');
+  });
+
   describe('the clock', () => {
     it('counts down a planned flow session', () => expect(render(clock(flowing()))).toContain('21:04'));
     it('counts down a breather', () => expect(render(clock(breathing()))).toContain('9:41'));
@@ -187,7 +195,11 @@ describe('the ledger', () => {
 
   it('reads Honey first, as name · number', () => expect(ledger({ ...initialState(), honey: D(377) })).toMatch(/Honey[^<]*<\/span>[^<]*<span[^>]*>377/));
 
-  it('shows the Goal in tending', () => expect(ledger(initialState())).toContain(goal(initialState())));
+  it('shows the Goal in tending, as name · number like the other entries', () => {
+    const h = ledger(initialState());
+    expect(h).toContain(goal(initialState()));
+    expect(h).toMatch(new RegExp(`Goal</span> · <span[^>]*>${goal(initialState())}<`));
+  });
 
   it('lies beneath the bar, never in it', () => {
     const v = ui({ ...initialState(), honey: D(377) });

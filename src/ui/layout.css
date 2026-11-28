@@ -151,6 +151,11 @@
   white-space: nowrap;
 }
 
+/* The Goal is a sentence: it wraps, its name kept on its first line. */
+.ledger .goal {
+  white-space: normal;
+}
+
 /* The swarm confirmation, dropped from the ledger over the map. */
 .ledger > .swarm {
   position: absolute;

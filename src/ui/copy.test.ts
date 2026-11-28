@@ -27,7 +27,8 @@ const offending = (copy: string[]) =>
   copy.filter((s) => s.includes('!') || BANNED.some((w) => s.toLowerCase().includes(w)));
 
 const UI = import.meta.dirname;
-const components = readdirSync(UI).filter((f) => f.endsWith('.tsx') && !f.endsWith('.test.tsx'));
+/** The component sources, and the one plain module that writes copy for them (the zodiac's readouts). */
+const components = readdirSync(UI).filter((f) => (f.endsWith('.tsx') && !f.endsWith('.test.tsx')) || f === 'zodiacReadout.ts');
 
 describe('UI copy', () => {
   it('is collected from the component sources', () => {
@@ -132,7 +133,7 @@ describe('UI copy', () => {
   });
 
   it('includes the Zodiac tab', () => {
-    const all = copyIn(readFileSync(join(UI, 'ZodiacTab.tsx'), 'utf8'));
+    const all = ['ZodiacTab.tsx', 'zodiacReadout.ts'].flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
     expect(all).toEqual(expect.arrayContaining(['Zodiac', '·']));
   });
 

@@ -1,7 +1,8 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
+import type { JSX } from 'preact';
 import { showsFinale, absorbedShare, canSwarm, CATALOGUE, disclosure, fillsStone, hiveRates, isFree, keyOf, pointsLit, readyToTend, remaining, stoneStage, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
-import { AllowanceReadout } from './AllowanceReadout';
+import { GlyphsTab } from './GlyphsTab';
 import { Inspector, inspectedCell, type Inspected } from './Inspector';
 import { LevelBar } from './LevelBar';
 import { PlanetPanel } from './PlanetPanel';
@@ -59,8 +60,6 @@ export type { Inspected } from './Inspector';
 
 /** The views the screen can show. */
 export type View = 'hive' | 'almanac' | 'grimoire';
-
-export { timer } from './SessionBar';
 
 /** The Heart's cell, which the docked Inspector reads with nothing selected. */
 const HEART: Hex = { q: 0, r: 0 };
@@ -193,7 +192,36 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   // The tending panel's tabs as disclosed, and the one open.
   const tabs = panelTabs(shows);
   const tabOpen = openTab(tabs, tab?.value);
-  const inView = onView === 'almanac' ? shows.has('almanac') : onView === 'grimoire' ? shows.has('grimoire') : false;
+  // The view drawn: the one chosen once disclosed, else the hive.
+  const screen: View = shows.has(onView) ? onView : 'hive';
+  // Each tab's contents, of which only the open one is drawn.
+  const panels: Record<PanelTab, () => JSX.Element> = {
+    glyphs: () => (
+      <GlyphsTab
+        state={s}
+        picked={shown?.from === 'allowance' ? shown.variety : shown?.from === 'sigils' ? shown.sigil : null}
+        onPick={onPick}
+        onDragStart={(variety) => onDragStart({ from: 'allowance', variety })}
+        onPickSigil={onPickSigil}
+        onDragSigil={(sigil) => onDragStart({ from: 'sigils', sigil })}
+        returning={shown?.from === 'cell'}
+        onReturn={onReturn}
+      />
+    ),
+    zodiac: () => (
+      <ZodiacTab
+        state={s}
+        dispatch={dispatch}
+        now={now}
+        onSelect={(sign) => (inspected.value = sign)}
+        onSelectDecan={(decan) => (inspected.value = decan)}
+        autoBuy={shows.has('autoBuy')}
+        decans={shows.has('decans')}
+      />
+    ),
+    queen: () => <QueenRow state={s} dispatch={dispatch} now={now} onSelect={(item) => (inspected.value = item)} />,
+    planets: () => <PlanetPanel state={s} />,
+  };
   return (
     <div class="screen">
       <SessionBar
@@ -214,16 +242,16 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       >
         {swarmable && swarming?.value && <SwarmDialog state={s} open={swarming} dispatch={dispatch} now={now} />}
       </Ledger>
-      {inView && onView === 'almanac' ? (
+      {screen === 'almanac' && (
         // A planning view with no effect on the hive; export and import live here, off the first screen.
         <section class="almanac" aria-label="Almanac">
           <h2>Almanac</h2>
           <AlmanacView state={s} dispatch={dispatch} now={now} localDay={localDay} />
           {saves && <SaveControls {...saves} />}
         </section>
-      ) : inView ? (
-        <Grimoire state={s} entry={entry} dispatch={dispatch} now={now} />
-      ) : (
+      )}
+      {screen === 'grimoire' && <Grimoire state={s} entry={entry} dispatch={dispatch} now={now} />}
+      {screen === 'hive' && (
         <main class="hive" onPointerUp={endDrag} onPointerCancel={endDrag}>
           <div class="map">
             <HiveMap
@@ -263,31 +291,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
                 <LastSession state={s} />
                 <TabStrip tabs={tabs} open={tabOpen} tab={tab} />
                 <div key={tabOpen} class="tab-panel" id="tab-panel" role={tabs.length > 1 ? 'tabpanel' : undefined} aria-labelledby={tabs.length > 1 ? `tab-${tabOpen}` : undefined}>
-                  {tabOpen === 'glyphs' && (
-                    <AllowanceReadout
-                      state={s}
-                      picked={shown?.from === 'allowance' ? shown.variety : shown?.from === 'sigils' ? shown.sigil : null}
-                      onPick={onPick}
-                      onDragStart={(variety) => onDragStart({ from: 'allowance', variety })}
-                      onPickSigil={onPickSigil}
-                      onDragSigil={(sigil) => onDragStart({ from: 'sigils', sigil })}
-                      returning={shown?.from === 'cell'}
-                      onReturn={onReturn}
-                    />
-                  )}
-                  {tabOpen === 'zodiac' && (
-                    <ZodiacTab
-                      state={s}
-                      dispatch={dispatch}
-                      now={now}
-                      onSelect={(sign) => (inspected.value = sign)}
-                      onSelectDecan={(decan) => (inspected.value = decan)}
-                      autoBuy={shows.has('autoBuy')}
-                      decans={shows.has('decans')}
-                    />
-                  )}
-                  {tabOpen === 'queen' && <QueenRow state={s} dispatch={dispatch} now={now} onSelect={(item) => (inspected.value = item)} />}
-                  {tabOpen === 'planets' && <PlanetPanel state={s} />}
+                  {panels[tabOpen]()}
                 </div>
               </section>
             )}

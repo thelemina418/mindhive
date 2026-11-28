@@ -1,7 +1,7 @@
 import { fmt, fmtRate, gt, lt, lte, toNumber, type Num } from '../engine/num';
 import { AutoSwarmInspector } from './AutoSwarm';
 import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
-import { decanReadout, signReadout } from './ZodiacTab';
+import { decanReadout, signReadout } from './zodiacReadout';
 import { textPresentation } from './glyph';
 import { queenEffectLine, queenReadout } from './QueenRow';
 import { heartStoneLines } from './Stone';

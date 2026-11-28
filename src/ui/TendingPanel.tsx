@@ -2,14 +2,22 @@ import type { Signal } from '@preact/signals';
 import { isBreather, stoneMadeBy, type GameState } from '../engine/engine';
 import { BreatherSummary, SessionSummary } from './SessionSummary';
 
-/** The tending panel's tabs, in the order they stand. */
-export type PanelTab = 'glyphs' | 'zodiac' | 'queen' | 'planets';
+/** The tending panel's tabs, in the order they stand, each with its name on the strip. */
+const TABS = [
+  ['glyphs', 'Glyphs'],
+  ['zodiac', 'Zodiac'],
+  ['queen', 'Queen'],
+  ['planets', 'Planets'],
+] as const;
 
-const TAB_NAMES: Record<PanelTab, string> = { glyphs: 'Glyphs', zodiac: 'Zodiac', queen: 'Queen', planets: 'Planets' };
+/** One of the tending panel's tabs. */
+export type PanelTab = (typeof TABS)[number][0];
+
+const TAB_NAMES = Object.fromEntries(TABS) as Record<PanelTab, string>;
 
 /** The tabs the game has disclosed, in order: Glyphs always, the rest as their contents appear (the Zodiac's signs or decans). */
 export function panelTabs(shows: ReadonlySet<string>): PanelTab[] {
-  return (['glyphs', 'zodiac', 'queen', 'planets'] as const).filter((t) => t === 'glyphs' || shows.has(t) || (t === 'zodiac' && shows.has('decans')));
+  return TABS.map(([t]) => t).filter((t) => t === 'glyphs' || shows.has(t) || (t === 'zodiac' && shows.has('decans')));
 }
 
 /** The tab on show: the one chosen if it is disclosed, else Glyphs. */

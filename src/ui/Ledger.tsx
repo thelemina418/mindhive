@@ -18,8 +18,8 @@ export interface LedgerProps {
 }
 
 /** One ledger entry: its name, then its number. */
-const Entry = ({ name, children }: { name: string; children: ComponentChildren }) => (
-  <p class="entry">
+const Entry = ({ name, goal, children }: { name: string; goal?: boolean; children: ComponentChildren }) => (
+  <p class={goal ? 'entry goal' : 'entry'}>
     <span class="name">{name}</span> · <span class="number">{children}</span>
   </p>
 );
@@ -35,7 +35,11 @@ export function Ledger({ state: s, spirit, shows, onSwarm, onAutoSwarm, children
       <Entry name="Honey">{fmt(s.honey)}</Entry>
       {shows.jelly && <Entry name="Royal jelly">{fmt(s.royalJelly)}</Entry>}
       {shows.spirit && <Entry name="Spirit">{`${fmtRate(spirit)} qi/s at the Heart`}</Entry>}
-      {shows.goal && <p class="goal">{goal(s)}</p>}
+      {shows.goal && (
+        <Entry name="Goal" goal>
+          {goal(s)}
+        </Entry>
+      )}
       {shows.swarm && (
         <button type="button" class="swarm-button" onClick={onSwarm}>
           {`Swarm · ${fmt(jellyGain(s))} jelly`}

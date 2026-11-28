@@ -483,6 +483,11 @@ summary {
   stroke-width: 0.5;
 }
 
+/* The target: its outline heavier than any other sealed cell's, still broken. */
+.cell.target .outline {
+  stroke-width: 1.1;
+}
+
 /* The cell shown in the Inspector: a heavier outline, solid even on a qliphah. */
 .cell.inspected .outline {
   stroke-width: 1.6;

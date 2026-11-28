@@ -93,7 +93,7 @@ describe('one mark at a cell’s centre', () => {
   });
 });
 
-describe('the sign shells on the map', () => {
+describe('the zodiacal shells on the map', () => {
   it('ask for each sign as a line glyph, never a colour-emoji disc', () => {
     const s = citrinitasState();
     const h = html(s);

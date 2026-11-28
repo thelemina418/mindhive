@@ -1,7 +1,7 @@
 import { releaseCapture } from './drag';
 import { allowedPlanets, availableVarieties, PLANET_SYMBOL, planetRectified, remaining, remainingSigils, sigilAllowance, TUNING, type GameState, type SigilKind, type Variety } from '../engine/engine';
 
-export interface AllowanceReadoutProps {
+export interface GlyphsTabProps {
   /** The hive, unsealed planets, planet time and swarm count, from which the allowance and its varieties are derived. */
   state: Pick<GameState, 'hive' | 'planetTime' | 'unsealed' | 'swarms'>;
   /** The variety or sigil picked from the allowance, shown inset, or null. */
@@ -59,7 +59,7 @@ function Tile({ label, picked, spent, onPick, onDrag }: TileProps) {
  * fully placed tile is muted but keeps its place, so the grid never shifts.
  * A drag from the hive released anywhere on the tab takes the glyph back.
  */
-export function AllowanceReadout({ state, picked, onPick, onDragStart, onPickSigil, onDragSigil, returning, onReturn }: AllowanceReadoutProps) {
+export function GlyphsTab({ state, picked, onPick, onDragStart, onPickSigil, onDragSigil, returning, onReturn }: GlyphsTabProps) {
   const sigils = allowedSigils(state);
   return (
     <div class={`allowance${returning ? ' returning' : ''}`} data-return={returning} onPointerUp={onReturn}>

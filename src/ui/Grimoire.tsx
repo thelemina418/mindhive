@@ -1,6 +1,7 @@
 import type { Signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { RUBEDO_PATH_ENTRIES } from './GrimoirePaths';
+import { textPresentation } from './glyph';
 import { grimoireEntries, inRubedo, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type Planet, TUNING } from '../engine/engine';
 
 /** One Grimoire entry's words: at most about 80, and one small diagram where it helps. */
@@ -302,16 +303,16 @@ export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
         {entries.map(({ concept }) => (
           <li key={concept}>
             <button type="button" aria-pressed={concept === opened} onClick={() => open(concept)}>
-              {entryFor(concept).title}
+              {textPresentation(entryFor(concept).title)}
             </button>
           </li>
         ))}
       </ul>
       {shown && opened && (
         <article class="grimoire-entry" aria-label={shown.title}>
-          <h3>{shown.title}</h3>
+          <h3>{textPresentation(shown.title)}</h3>
           {shown.diagram}
-          <p>{shown.body}</p>
+          <p>{textPresentation(shown.body)}</p>
           {opened === 'Abyss' && inRubedo(state) && <p class="coda">{ABYSS_CODA}</p>}
         </article>
       )}

@@ -10,12 +10,19 @@ export function timer(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
 
-/** The mode as the bar reports it: a status word, never a colour. */
-export function statusWord(state: GameState): string {
+/** The mode as the bar knows it: the key the stylesheet reads as `data-mode`. */
+type BarMode = 'tending' | 'in-flow' | 'paused' | 'breather';
+
+function barMode(state: GameState): BarMode {
   const { session } = state;
-  if (session.mode === 'flow') return session.paused ? 'Paused' : 'In flow';
-  return state.breather ? 'Breather' : 'Tending';
+  if (session.mode === 'flow') return session.paused ? 'paused' : 'in-flow';
+  return state.breather ? 'breather' : 'tending';
 }
+
+const STATUS_WORD: Record<BarMode, string> = { tending: 'Tending', 'in-flow': 'In flow', paused: 'Paused', breather: 'Breather' };
+
+/** The mode as the bar reports it: a status word, never a colour. */
+export const statusWord = (state: GameState): string => STATUS_WORD[barMode(state)];
 
 /**
  * The clock's seconds left and the progress line's share, 0 to 1: a planned
@@ -77,7 +84,7 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFlow, views
   const go = (to: View) => () => view && (view.value = to);
   const anyView = views.almanac || views.grimoire;
   return (
-    <header class="session-bar" aria-label="Session" data-mode={statusWord(s).toLowerCase().replace(' ', '-')}>
+    <header class="session-bar" aria-label="Session" data-mode={barMode(s)}>
       <p class="status">{statusWord(s)}</p>
       {s.honesty ? (
         // Nothing else can happen first: the question takes the centre and the right.
