@@ -8,7 +8,7 @@ import { hiveRates } from './routing';
 import { elementBonus } from './zodiac';
 import { rectifiedLevels } from './rectified';
 import { queenMultiplier } from './queen';
-import { fillStone, stoneProgress, stoneRate } from './stone';
+import { fillStone, stoneFilled, stoneRate } from './stone';
 import { earn, session, type Breather, type BreatherEntry, type GameState } from './state';
 
 /** A path's strength in the layout, 0 while inactive. */
@@ -87,6 +87,6 @@ export function breathe(state: GameState, b: Breather, seconds: number): GameSta
   return {
     ...filled,
     tide: sub(state.tide, releasing),
-    breather: { ...b, elapsed, released, made: add(b.made, made), stone: b.stone + stoneProgress(filled) - stoneProgress(state) },
+    breather: { ...b, elapsed, released, made: add(b.made, made), stone: b.stone + stoneFilled(state, filled) },
   };
 }

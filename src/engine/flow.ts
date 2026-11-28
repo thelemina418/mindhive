@@ -8,7 +8,7 @@ import type { Planet } from './hive';
 import { TUNING } from './catalogue';
 import { absorb, unabsorbed } from './conquest';
 import { crystallise } from './crystal';
-import { fillStone, stoneProgress } from './stone';
+import { fillStone, stoneFilled } from './stone';
 import { earn, habitById, session, type Away, type GameState, type SessionConquest, type SessionReport } from './state';
 
 /** Whether `minutes` is a flow length the player may choose: whole minutes within the tuned bounds (10 to 180). */
@@ -149,7 +149,7 @@ export function answerHonesty(state: GameState, working: boolean): GameState {
   if (!r || r.kind !== 'session') return answered;
   if (!working) return settle(answered, r);
   const conquest = answeredConquest(r.conquest, state, answered);
-  const stone = r.stone + stoneProgress(answered) - stoneProgress(state);
+  const stone = r.stone + stoneFilled(state, answered);
   return settle(answered, { ...r, credited: r.credited + owed.awaySeconds, honey: add(r.honey, owed.held), stone, conquest });
 }
 

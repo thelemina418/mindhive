@@ -76,6 +76,9 @@ export function stoneProgress(state: StoneFacts): number {
   return state.stonesMade * STAGES.length + index + share;
 }
 
+/** The stages of the Stone filled from `before` to `after` (`stoneProgress`): what a session, breather or report records as `stone`. */
+export const stoneFilled = (before: StoneFacts, after: StoneFacts): number => stoneProgress(after) - stoneProgress(before);
+
 /**
  * The Stones made count, when a session or breather that filled `stages` of
  * the Stone (its report's `stone`) and ended in `state` completed one; null

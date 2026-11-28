@@ -11,7 +11,7 @@ import { markSeen, openingGrimoire, reveal } from './grimoire';
 import { createHabit, reattune, setIntention } from './habits';
 import { answerHonesty, away, beginFlow, credit, endFlow, join, pauseFlow, remainingSeconds } from './flow';
 import { breathe, breatherHoney, breatherSpirit, endBreather, takeBreather } from './breather';
-import { fillStone, stoneProgress, stoneRate, stoneTotal } from './stone';
+import { fillStone, stoneFilled, stoneRate, stoneTotal } from './stone';
 import { buySign, signAffordable, SIGNS } from './zodiac';
 import { swarm } from './swarm';
 import { buyQueen } from './queen';
@@ -44,7 +44,7 @@ export { bankedFor, isFlowLength, remainingSeconds } from './flow';
 export { breatherLength } from './breather';
 export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
 export { seeFinale, showsFinale } from './finale';
-export { fillStone, intoTheStone, STAGES, stageSize, stoneOpen, stoneMadeBy, stoneProgress, stoneRate, stoneStage, stoneTotal, type Stage, type StoneStage } from './stone';
+export { fillStone, intoTheStone, STAGES, stageSize, stoneOpen, stoneFilled, stoneMadeBy, stoneProgress, stoneRate, stoneStage, stoneTotal, type Stage, type StoneStage } from './stone';
 export { multiplicatio, type Multiplicatio } from './multiplicatio';
 export { autoBuy, buyCheapest, buyCheapestDecans, cheapestOpenSigns } from './auto-buy';
 export { spiritForms } from './meeting';
@@ -132,18 +132,18 @@ function applyAction(state: GameState, action: Action): GameState {
     // Honey credited (a visible session's end, Working, a breather's end) may
     // auto-swarm, then is auto-bought.
     case 'endFlow':
-      return credited(endFlow(state, action.at), action.at);
+      return autoSwarmThenBuy(endFlow(state, action.at), action.at);
     case 'pause':
     case 'resume':
       return pauseFlow(state, action.type === 'pause');
     case 'dismiss':
       return state.report && !state.honesty ? { ...state, report: null } : state;
     case 'answerHonesty':
-      return action.working ? credited(answerHonesty(state, true), action.at) : answerHonesty(state, false);
+      return action.working ? autoSwarmThenBuy(answerHonesty(state, true), action.at) : answerHonesty(state, false);
     case 'takeBreather':
       return takeBreather(state, action.at);
     case 'endBreather':
-      return credited(endBreather(state, action.at), action.at);
+      return autoSwarmThenBuy(endBreather(state, action.at), action.at);
     case 'markSeen':
       return markSeen(state, action.concept);
     case 'createHabit':
@@ -201,7 +201,7 @@ function applyAction(state: GameState, action: Action): GameState {
  * end, a report answered Working): auto-swarm, then auto-buy, on the new hive
  * when it swarmed.
  */
-const credited = (state: GameState, at: number): GameState => autoBuy(autoSwarm(state, at));
+const autoSwarmThenBuy = (state: GameState, at: number): GameState => autoBuy(autoSwarm(state, at));
 
 /**
  * Changes the layout, only while tending (placement is locked in flow and
@@ -229,14 +229,14 @@ function pass(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
   const rate = absorbing(state, mode);
   const at = unabsorbed(state);
-  if (!at || !gt(rate, 0)) return produce(state, seconds, mode);
+  if (!at || !gt(rate, 0)) return produceThroughStones(state, seconds, mode);
   // Hidden flow is provisional: its diversion is held for the report, never
   // conquering mid-gap, so the layout holds until the report is answered.
-  if (mode === 'flow' && !state.visible) return hold(produce(state, seconds, mode), at.left, mul(rate, seconds));
+  if (mode === 'flow' && !state.visible) return hold(produceThroughStones(state, seconds, mode), at.left, mul(rate, seconds));
   const until = div(at.left, rate).toNumber();
   if (until > seconds) {
     const gained = mul(rate, seconds);
-    const produced = produce(state, seconds, mode);
+    const produced = produceThroughStones(state, seconds, mode);
     const absorbed = { ...state.absorbed, [at.key]: add(state.absorbed[at.key] ?? ZERO, gained) };
     // Only a flow session's own absorption counts towards its summary.
     if (mode !== 'flow') return { ...produced, absorbed };
@@ -245,7 +245,7 @@ function pass(state: GameState, seconds: number, mode: Mode): GameState {
   }
   // The resistance is met within the step: run up to that instant, conquer,
   // then run the rest with the new layout's rates.
-  const conquered = conquer(produce(state, until, mode));
+  const conquered = conquer(produceThroughStones(state, until, mode));
   const s = conquered.session;
   const unsealed = [...s.unsealed, ...conquered.unsealed.slice(state.unsealed.length)];
   const counted = mode === 'flow' ? { ...conquered, session: { ...s, diverted: ZERO, conquered: [...s.conquered, at.key], unsealed } } : conquered;
@@ -266,22 +266,22 @@ function hold(state: GameState, left: Num, diverted: Num): GameState {
  * the rest at the new rates. Each Stone takes longer than the last, so a long
  * advance splits only a few times.
  */
-function produce(state: GameState, seconds: number, mode: Mode): GameState {
+function produceThroughStones(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending' || !(seconds > 0)) return state;
   if (mode === 'breather' || state.visible) {
     const rate = mode === 'breather' ? mul(stoneRate(state, 'breather'), TUNING.breather) : stoneRate(state, mode);
     const until = gt(rate, 0) ? div(sub(stoneTotal(state.stonesMade), state.stone), rate).toNumber() : Infinity;
     if (until < seconds) {
-      const made = producing(state, until, mode);
+      const made = produceAtCurrentRates(state, until, mode);
       // Rounding may leave the Stone a hair short: then the whole step runs at the old rates, as before.
-      if (made.stonesMade > state.stonesMade) return produce(made, seconds - until, mode);
+      if (made.stonesMade > state.stonesMade) return produceThroughStones(made, seconds - until, mode);
     }
   }
-  return producing(state, seconds, mode);
+  return produceAtCurrentRates(state, seconds, mode);
 }
 
-/** `produce` at the rates of `state` throughout. */
-function producing(state: GameState, seconds: number, mode: Producing): GameState {
+/** `produceThroughStones` without the split: the hive's production for `seconds` at the rates of `state` throughout. */
+function produceAtCurrentRates(state: GameState, seconds: number, mode: Producing): GameState {
   if (!(seconds > 0)) return state;
   if (mode === 'breather') {
     if (state.session.mode === 'breather' && state.breather) return breathe(state, state.breather, seconds);
@@ -300,7 +300,7 @@ function producing(state: GameState, seconds: number, mode: Producing): GameStat
     return { ...state, session: { ...s, provisional } };
   }
   const produced = fillStone({ ...earn(state, made), tide: add(state.tide, fixed) }, spirit);
-  const stone = s.stone + stoneProgress(produced) - stoneProgress(state);
+  const stone = s.stone + stoneFilled(state, produced);
   return credit({ ...produced, session: { ...s, trusted: s.trusted + seconds, made: add(s.made, made), stone } }, seconds, planet ? { [planet]: seconds } : {});
 }
 
@@ -329,12 +329,12 @@ function passTo(state: GameState, now: number): GameState {
     // need not survive the round trip through seconds, and would never end.
     if (now < state.clock + left * 1000) return { ...pass(state, seconds, mode), clock: now };
     const end = state.clock + left * 1000;
-    return { ...credited(endBreather(pass(state, left, mode), end), end), clock: now };
+    return { ...autoSwarmThenBuy(endBreather(pass(state, left, mode), end), end), clock: now };
   }
   if (mode !== 'flow') return { ...pass(state, seconds, mode), clock: now };
   const left = remainingSeconds(state);
   if (seconds < left) return { ...pass(state, seconds, 'flow'), clock: now };
   const end = state.clock + left * 1000;
-  const ended = credited(endFlow(pass(state, left, 'flow'), end), end);
+  const ended = autoSwarmThenBuy(endFlow(pass(state, left, 'flow'), end), end);
   return { ...ended, clock: now };
 }
