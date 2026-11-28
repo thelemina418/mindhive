@@ -223,8 +223,24 @@ The plate's figure, an SVG of flat-top hexes. Each cell is a gold outline with n
 ### Browser surfaces
 Text selection is gold with ground-coloured text. The caret in the save field is gold. The `Save` summary takes a pointer cursor.
 
+### Form fields
+- **Once, globally** (`style.css`): every `input`, `select` and `textarea` sits on the ground with a 1px gold rule, square corners, the serif at body size with tabular figures, and a gold caret, at least 2rem tall. `appearance: none` strips the browser's chrome: a select's arrow is a drawn line chevron (two gold strokes) at its right, a number field has no spinner, a placeholder is gold at 0.5. Disabled is 40% opacity, as a button is.
+- **Disclosure:** a `summary` drops the browser's triangle for a drawn line chevron (a corner of two 1px gold strokes) that points right when closed and down when open.
+
+### Sheet form (Begin flow)
+A form on a two-column grid: labels in small caps (0.72) in the first column, controls aligned in the second. A choice among a few values is one **segmented row**: equal-width segments sharing their rules, the chosen one drawn with the pressed double rule. A follow-up field (custom minutes) sits inline after the segments and wraps under them when narrow. The actions sit at the right under a faint rule (1px gold at 0.3): the primary action is the engraved button, Cancel a **quiet control**.
+
+### Quiet control
+`button.quiet`: no rule at rest and gold at 0.72; the rule appears on hover, as an allowance readout's does. For secondary actions beside an engraved one (Cancel, `+ New habit`, the Grimoire's way back).
+
+### Two-pane view (Grimoire)
+From 48rem an index pane (`clamp(13rem, 24vw, 17rem)`) at the left and the item at the right, divided by a faint full-height rule. The index lists names in the tabs' grammar: no boxes, gold at 0.72, the opened one full gold and underlined. Each pane scrolls inside itself; the view never scrolls. On a phone the index and the item take turns: opening an entry shows it alone, led by a quiet `All entries` control with a drawn left chevron. Nothing opened shows one quiet line in the item pane.
+
+### Almanac
+Each habit is a block under a faint rule: its two readout lines across, then labelled rows (7 days, 30 days, Intention, Planet) with values aligned in one column. A day strip is a baseline with a 1px gold stroke per day, scaled to the fullest day; a day with no time is a short tick at 0.35, so the strip reads as days. The history is a table: small-caps column heads over a gold rule, day and habit left, time and yield right-aligned in tabular figures. From 64rem the history stands beside the habits, the Save disclosure under them; in one column Save comes before the history.
+
 ### Save field
-A transparent textarea with a 1px gold rule, monospace text, up to 40rem wide, inside the folded `Save` details.
+A textarea in the form-field grammar, monospace text, up to 40rem wide, inside the folded `Save` details.
 
 ### Icon
 `assets/icon.svg`, also the page favicon, is the Heart engraved: a flat-top gold hex with a second hex inside it and a solid honey dot at the centre, on a square of the ground. Its strokes (4 and 2.5 in a 64-unit box) are heavier than the map's so it still reads at 16px.

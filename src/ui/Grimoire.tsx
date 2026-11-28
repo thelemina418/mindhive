@@ -297,25 +297,35 @@ export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
   };
   const shown = opened ? entryFor(opened) : null;
   return (
-    <section class="grimoire" aria-label="Grimoire">
-      <h2>Grimoire</h2>
-      <ul class="grimoire-list">
-        {entries.map(({ concept }) => (
-          <li key={concept}>
-            <button type="button" aria-pressed={concept === opened} onClick={() => open(concept)}>
-              {textPresentation(entryFor(concept).title)}
+    // Two panes on a wide screen: the entries at the left, the opened one at the right. On a phone, the list or the entry, with a way back.
+    <section class="grimoire" aria-label="Grimoire" data-open={opened ? true : undefined}>
+      <nav class="grimoire-index" aria-label="Entries">
+        <h2>Grimoire</h2>
+        <ul class="grimoire-list">
+          {entries.map(({ concept }) => (
+            <li key={concept}>
+              <button type="button" aria-pressed={concept === opened} onClick={() => open(concept)}>
+                {textPresentation(entryFor(concept).title)}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="grimoire-page">
+        {shown && opened ? (
+          <article class="grimoire-entry" aria-label={shown.title}>
+            <button type="button" class="quiet back" onClick={() => entry && (entry.value = null)}>
+              All entries
             </button>
-          </li>
-        ))}
-      </ul>
-      {shown && opened && (
-        <article class="grimoire-entry" aria-label={shown.title}>
-          <h3>{textPresentation(shown.title)}</h3>
-          {shown.diagram}
-          <p>{textPresentation(shown.body)}</p>
-          {opened === 'Abyss' && inRubedo(state) && <p class="coda">{ABYSS_CODA}</p>}
-        </article>
-      )}
+            <h3>{textPresentation(shown.title)}</h3>
+            {shown.diagram}
+            <p>{textPresentation(shown.body)}</p>
+            {opened === 'Abyss' && inRubedo(state) && <p class="coda">{ABYSS_CODA}</p>}
+          </article>
+        ) : (
+          <p class="grimoire-empty">Open an entry from the list to read it.</p>
+        )}
+      </div>
     </section>
   );
 }

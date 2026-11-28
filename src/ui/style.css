@@ -77,10 +77,91 @@ button:disabled {
   outline-offset: 2px;
 }
 
+/* A disclosure's summary is a control in its own right: the serif label, a drawn line chevron in place of the browser's triangle, turning down when open. */
 summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  content: '';
+  width: 0.4em;
+  height: 0.4em;
+  border-right: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+  transform: rotate(-45deg);
+}
+
+details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+/*
+ * Every form field is engraved, once for the whole app: the ground behind it, a
+ * 1px gold rule, square corners, the serif, a gold caret. No browser chrome is
+ * left: a select's arrow is a drawn line chevron, a number has no spinner.
+ */
+input,
+select,
+textarea {
+  box-sizing: border-box;
+  min-height: 2rem;
+  margin: 0;
+  padding: 0.2rem 0.5rem;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+  background-color: var(--ground);
+  border: 1px solid var(--gold);
+  border-radius: 0;
+  caret-color: var(--gold);
+  appearance: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--gold);
+  opacity: 0.5;
+}
+
+/* A select's chevron: two gold strokes, drawn, at the right of the field. */
+select {
+  padding-right: 1.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0.5 0.5 L5 5 L9.5 0.5' fill='none' stroke='%23c9a45c' stroke-width='1'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 0.65rem 0.4rem;
   cursor: pointer;
 }
 
+select option {
+  color: var(--gold);
+  background-color: var(--ground);
+}
+
+input[type='number'] {
+  -moz-appearance: textfield;
+}
+
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 
 .readout {
   font-variant-numeric: tabular-nums;
@@ -92,15 +173,9 @@ summary {
 
 .save textarea {
   display: block;
-  box-sizing: border-box;
   width: 100%;
   max-width: 40rem;
   margin: 0.5rem 0;
-  background: transparent;
-  color: inherit;
-  border: 1px solid var(--gold);
-  border-radius: 0;
-  caret-color: var(--gold);
   font-family: monospace;
 }
 
@@ -532,11 +607,6 @@ button.auto-swarm {
 
 .auto-swarm input {
   width: 6rem;
-  font: inherit;
-  color: var(--gold);
-  background: var(--ground);
-  border: 1px solid var(--gold);
-  border-radius: 0;
 }
 
 /*

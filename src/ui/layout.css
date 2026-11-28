@@ -149,6 +149,13 @@ button.clock:focus-visible {
   opacity: 0.72;
 }
 
+/* A tab-grammar control has no box to double: hover brings it to full gold instead. */
+.views button:hover,
+.tabs button:hover {
+  opacity: 1;
+  box-shadow: none;
+}
+
 /* The view on screen: full gold, underlined by a solid rule, as the open tab is. */
 .views button[aria-pressed='true'] {
   opacity: 1;
@@ -221,9 +228,12 @@ button.clock:focus-visible {
   white-space: nowrap;
 }
 
-/* The Goal is a sentence: it wraps, its name kept on its first line. */
+/* The Goal is a sentence: it wraps within the screen at any width, never pushing past its edge. */
 .ledger .goal {
+  min-width: 0;
+  max-width: 100%;
   white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* The swarm confirmation, dropped from the ledger over the map. */
@@ -369,9 +379,22 @@ button.clock:focus-visible {
     overflow-y: auto;
   }
 
-  .screen > .almanac,
+  .screen > .almanac {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /* The Grimoire's two panes each scroll inside themselves; the view never does. */
   .screen > .grimoire {
     flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .grimoire-index,
+  .grimoire-page {
     min-height: 0;
     overflow-y: auto;
   }

@@ -140,6 +140,38 @@ describe('the Grimoire', () => {
     expect(u.grimoireButton().props['data-unseen']).toBeUndefined();
   });
 
+  it('sets the entries in a list beside the opened entry, the opened one marked', () => {
+    const u = ui(played());
+    u.click('Grimoire');
+    u.click('Qliphoth');
+    const view = u.find((n) => n.type === 'section' && n.props['aria-label'] === 'Grimoire')[0]!;
+    const list = findAll(view, (n) => n.type === 'nav' && n.props['aria-label'] === 'Entries');
+    expect(list).toHaveLength(1);
+    const pressed = findAll(list[0]!, (n) => n.type === 'button' && n.props['aria-pressed'] === true).map((n) => n.props.children);
+    expect(pressed).toEqual(['Qliphoth']);
+    expect(u.html()).toMatch(/<article[^>]*aria-label="Qliphoth"/);
+  });
+
+  it('says whether an entry is open, so a phone shows the list or the entry', () => {
+    const u = ui(played());
+    u.click('Grimoire');
+    const open = () => u.find((n) => n.type === 'section' && n.props['aria-label'] === 'Grimoire')[0]!.props['data-open'];
+    expect(open()).toBeUndefined();
+    u.click('Heart');
+    expect(open()).toBe(true);
+  });
+
+  it('goes back from an entry to the list without sending anything, the entry staying seen', () => {
+    const u = ui(played());
+    u.click('Grimoire');
+    u.click('Heart');
+    u.click('All entries');
+    expect(u.entry.value).toBeNull();
+    expect(u.sent).toEqual([{ type: 'markSeen', concept: 'Heart', at: 7 }]);
+    expect(u.state.value.grimoire.seen).toEqual(['Heart']);
+    expect(u.html()).not.toContain('<article');
+  });
+
   it('opens no popup or view when a reveal happens', () => {
     const u = ui(seenAll(played()));
     // Sol beside the Heart: Sun and Route appear.
