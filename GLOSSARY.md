@@ -145,6 +145,14 @@ _Avoid_: Ares III, torch, fire source
 ♃'s first variety (Sulphur, Air). The qi on any route passing Zeus or a glyph beside him is multiplied ×1.5, once per route however many such glyphs or Zeuses it passes. A geometry factor: it depends on the layout, never on a level.
 _Avoid_: Jupiter glyph, aura, buff
 
+**Marduk**:
+♃'s second variety (Sulphur, Fire), granted at ♃ level 3 in Rubedo only. Zeus's factor reaching farther: the qi on any route passing within two cells of Marduk is multiplied ×1.5, once per route, and never again with a Zeus. A geometry factor.
+_Avoid_: second Zeus, big aura, range buff
+
+**Tzedek**:
+♃'s third variety (Sulphur, Air), granted at ♃ level 7 in Rubedo only. The **Spirit carrier**: where a **Meeting** is at Tzedek or beside it, the meeting widens, and the qi leaving Tzedek and every glyph beside it is Spirit, so more routes carry Spirit into the Heart. Only a true meeting widens; a cell Tzedek widened widens nothing further.
+_Avoid_: third Zeus, Spirit glyph, converter
+
 **Kronos**:
 ♄'s first variety (Salt, Earth), granted when ♄ is unsealed and Citrinitas begins. Its Salt fixes no Tide. It works by restriction and crystallisation: it closes two of its sides to routes and leaves a crystal where its qi passes.
 _Avoid_: Saturn glyph, blocker, wall

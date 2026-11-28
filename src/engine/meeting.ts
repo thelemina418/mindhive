@@ -6,7 +6,8 @@
  * them. All the qi leaving a meeting is Spirit (the router converts it).
  * Two third varieties stretch the rule: the qi leaving Kokab carries every
  * tint its walk has taken, and Levanah and the cells two steps from it in a
- * straight line count as beside each other.
+ * straight line count as beside each other. Tzedek, ♃'s third, widens a
+ * meeting at it or beside it to it and every glyph beside it (`widened`).
  */
 import { CATALOGUE, FOUR_ELEMENTS, type TintElement } from './catalogue';
 import { along, DIRECTIONS, hexOf, keyOf, neighbours, type CellKey, type Hex, type Hive } from './hive';
@@ -58,6 +59,23 @@ export function meetingsOf(hive: Hive, walks: readonly { readonly cells: readonl
   return meetings;
 }
 
+/**
+ * The cells where the qi turns Spirit: the `meetings`, and, for each Tzedek
+ * (`widens`) at a meeting or beside one, Tzedek and every glyph or Conduit
+ * beside it. Only a true meeting widens, so a cell Tzedek widened widens
+ * nothing further.
+ */
+export function widened(hive: Hive, meetings: ReadonlySet<CellKey>): ReadonlySet<CellKey> {
+  const spirit = new Set(meetings);
+  for (const [k, content] of Object.entries(hive.contents)) {
+    if (content.kind !== 'glyph' || !CATALOGUE[content.variety].widens) continue;
+    const around = neighbours(hexOf(k));
+    if (!meetings.has(k) && !around.some((n) => meetings.has(keyOf(n)))) continue;
+    spirit.add(k);
+    for (const n of around) if (hive.contents[keyOf(n)]) spirit.add(keyOf(n));
+  }
+  return spirit;
+}
 
 /** Whether Spirit forms in a hive with these rates: some meeting has qi through it, or Spirit reaches the Heart. */
 export const spiritForms = (rates: Pick<HiveRates, 'byCell' | 'spirit'>): boolean =>

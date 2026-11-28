@@ -190,6 +190,14 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: '♃ Zeus',
     body: `♃ is unsealed. Zeus is a Sulphur glyph that tints the qi passing through it Air. The qi on any route that passes Zeus, or a glyph beside Zeus, is multiplied ×${TUNING.zeus}. Each route takes this once, however many such glyphs or Zeuses it passes. It comes from where Zeus stands, never from a level. Habits can now be attuned to ♃, and ♃ levels grant more Zeus glyphs.`,
   },
+  Marduk: {
+    title: '♃ Marduk',
+    body: `Marduk is the second ♃ variety, granted at ♃ level 3 in Rubedo. His Sulphur is Zeus’s, reaching farther: the qi on any route that passes within two cells of Marduk is multiplied ×${TUNING.zeus}, once per route, and never again with a Zeus. It comes from where Marduk stands, never from a level. He tints passing qi Fire. Zeus, Marduk and Tzedek share the ♃ allowance; choose which to place.`,
+  },
+  Tzedek: {
+    title: '♃ Tzedek',
+    body: 'Tzedek is the third ♃ variety, granted at ♃ level 7 in Rubedo, and carries Spirit. Where a meeting is at Tzedek or beside him, the meeting widens: the qi leaving Tzedek and every glyph beside him is Spirit, so more routes send Spirit into the Heart to fill the Stone. Only a true meeting widens. He tints passing qi Air. Zeus, Marduk and Tzedek share the ♃ allowance; choose which to place.',
+  },
   Saturn: {
     title: '♄ Saturn',
     body: '♄’s sanctum lies on ring 4, past the hive’s edge, on a cell bordering two cells of ring 3. It is mapped once ♂ and ♃ are unsealed and the swarms have paid enough royal jelly. Once the hive borders it, target it like any sanctum; its resistance is far greater. Conquering it unseals ♄ for good: its first glyph and allowance, attunement for habits, and its signs, ♑ Capricorn and ♒ Aquarius.',

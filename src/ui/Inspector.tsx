@@ -80,6 +80,8 @@ const EFFECT: Record<Variety, string> = {
   Enyalios: 'Diverts down any straight line of empty cells',
   Madim: `Emits ${TUNING.madimKindling} qi/s per qliphah beside it`,
   Zeus: `Each route through or beside him: qi ×${TUNING.zeus}`,
+  Marduk: `Each route within two cells of him: qi ×${TUNING.zeus}`,
+  Tzedek: `Beside a meeting: the qi leaving him and his neighbours is ${ELEMENT_SYMBOL.Spirit} Spirit`,
   Kronos: 'Closed on two sides; leaves a crystal where its qi passes',
   Shabbathai: 'Open only along its ring; leaves a crystal where its qi passes',
   Kaiwan: 'Closed toward the Heart; leaves a crystal where its qi passes',
