@@ -1,6 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt, fmtRate } from '../engine/num';
-import { showsFinale, absorbedShare, breatherLength, canSwarm, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, jellyGain, keyOf, pointsLit, readyToTend, remaining, stoneMadeBy, stoneStage, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
+import { showsFinale, absorbedShare, breatherLength, canSwarm, CATALOGUE, disclosure, fillsStone, goal, hasUnseen, hiveRates, isBreather, isFree, jellyGain, keyOf, pointsLit, readyToTend, remaining, stoneMadeBy, stoneStage, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector, inspectedCell, type Inspected } from './Inspector';
@@ -10,7 +10,7 @@ import { ZodiacRow } from './ZodiacRow';
 import { QueenRow } from './QueenRow';
 import { DecanRow } from './DecanRow';
 import { ConquestBar } from './ConquestBar';
-import { fillsStone, StoneBar } from './Stone';
+import { StoneBar } from './Stone';
 import { BeginFlowDialog, openDraft, type BeginDraft } from './BeginFlowDialog';
 import { SwarmDialog } from './SwarmDialog';
 import { AutoSwarmControl } from './AutoSwarm';

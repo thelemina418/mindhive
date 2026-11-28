@@ -1,7 +1,7 @@
 import type { Signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { RUBEDO_PATH_ENTRIES } from './GrimoirePaths';
-import { grimoireEntries, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type Planet, TUNING } from '../engine/engine';
+import { grimoireEntries, inRubedo, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type Planet, TUNING } from '../engine/engine';
 
 /** One Grimoire entry's words: at most about 80, and one small diagram where it helps. */
 export interface Entry {
@@ -313,7 +313,7 @@ export function Grimoire({ state, entry, dispatch, now, onBack }: GrimoireProps)
           <h3>{shown.title}</h3>
           {shown.diagram}
           <p>{shown.body}</p>
-          {opened === 'Abyss' && state.abyssCrossed && <p class="coda">{ABYSS_CODA}</p>}
+          {opened === 'Abyss' && inRubedo(state) && <p class="coda">{ABYSS_CODA}</p>}
         </article>
       )}
       <button type="button" onClick={onBack}>

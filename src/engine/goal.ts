@@ -3,7 +3,7 @@
  * priority list. Re-evaluated from the state alone, so undoing a condition
  * brings an earlier Goal back.
  */
-import { arcOf, arcRules } from './arc';
+import { arcOf, arcRules, inRubedo } from './arc';
 import { TUNING, type BuiltArc } from './catalogue';
 import { hexOf, HIVE_RADIUS, keyOf, neighbours, OPENING_DIRECTION, ring, type Hex, type Hive, type Planet } from './hive';
 import { pointLit, type SupernalPoint } from './supernals';
@@ -110,9 +110,6 @@ const citrinitasHive = (state: Judged): boolean => state.hive.maxRadius >= arcRu
 /** Whether Spirit flows in this hive's layout: per hive, so a new hive must make it again. */
 const spiritMade = (state: Judged): boolean => spiritForms(hiveRates(state));
 
-/** Whether the Abyss is crossed: the Supernals sanctum conquered, a permanent fact. */
-const crossed = (state: Pick<Judged, 'abyssCrossed'>): boolean => !!state.abyssCrossed;
-
 /**
  * Whether the Abyss is reached: the Supernals sanctum can be targeted. It
  * borders an open cell, and the hive's six planetary shells have fallen
@@ -120,14 +117,14 @@ const crossed = (state: Pick<Judged, 'abyssCrossed'>): boolean => !!state.abyssC
  */
 export function abyssReached(state: Pick<Judged, 'hive' | 'abyssCrossed'>): boolean {
   const site = state.hive.sanctums.Supernals;
-  return crossed(state) || (!!site && isTargetable(state.hive, hexOf(site)));
+  return inRubedo(state) || (!!site && isTargetable(state.hive, hexOf(site)));
 }
 
 /** `done`, or the Abyss crossed: once it is, every earlier Citrinitas Goal is done, in every later hive. */
 const orCrossed =
   (done: GoalItem['done']) =>
   (state: Judged): boolean =>
-    crossed(state) || done(state);
+    inRubedo(state) || done(state);
 
 /** Whether ring `n` has fallen: none of its cells is sealed. */
 export const ringFallen = (hive: Hive, n: number): boolean =>
@@ -198,7 +195,7 @@ const CITRINITAS_GOALS: readonly GoalItem[] = [
   { id: 'reach-abyss', text: 'Reach the Abyss', done: abyssReached },
   { id: 'light-binah', text: 'Light Binah', done: lit('Binah') },
   { id: 'light-chokmah', text: 'Light Chokmah', done: lit('Chokmah') },
-  { id: 'cross-abyss', text: 'Cross the Abyss', done: crossed },
+  { id: 'cross-abyss', text: 'Cross the Abyss', done: inRubedo },
   { id: 'abyss-crossed', text: 'The Abyss is crossed', done: () => false },
 ];
 
@@ -209,7 +206,7 @@ const CITRINITAS_GOALS: readonly GoalItem[] = [
  */
 export function rubedoHive(state: Pick<Judged, 'hive' | 'abyssCrossed'>): boolean {
   const site = state.hive.sanctums.Supernals;
-  return crossed(state) && !!site && state.hive.cells[site]?.kind === 'open' && !state.hive.conquered.includes(site);
+  return inRubedo(state) && !!site && state.hive.cells[site]?.kind === 'open' && !state.hive.conquered.includes(site);
 }
 
 /** The Stone's progress in `state`, none for a state that holds none. */
@@ -287,7 +284,7 @@ export const GOALS: Readonly<Record<BuiltArc, readonly GoalItem[]>> = {
  * crossed, is past the item `id`: it and every item before it done.
  */
 function goalPast(state: Judged, id: string): boolean {
-  if (arcOf(state) !== 'Citrinitas' || !citrinitasHive(state) || crossed(state)) return false;
+  if (arcOf(state) !== 'Citrinitas' || !citrinitasHive(state) || inRubedo(state)) return false;
   const list = GOALS.Citrinitas;
   const at = list.findIndex((g) => g.id === id);
   return at >= 0 && list.slice(0, at + 1).every((g) => g.done(state));

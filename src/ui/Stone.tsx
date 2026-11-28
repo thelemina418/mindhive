@@ -4,15 +4,13 @@
  * the Heart carries. Gold and ground only: the stages' colours are names,
  * never hues (hue is element only).
  */
-import { arcOf, arcRules, intoTheStone, jellyPaid, multiplicatio, STAGES, stoneStage, TUNING, type GameState, type HiveRates } from '../engine/engine';
+import { fillsStone, intoTheStone, jellyPaid, multiplicatio, STAGES, stoneStage, TUNING, type GameState, type HiveRates } from '../engine/engine';
 import { fmt, fmtRate, gte } from '../engine/num';
 import { ELEMENT_SYMBOL, percent } from './format';
 
 /** How many cells the bar has, as the Conquest bar. */
 const CELLS = 10;
 
-/** Whether the state's arc fills the Stone: Rubedo, from the crossing. */
-export const fillsStone = (state: GameState): boolean => arcRules(arcOf(state)).fillsStone;
 
 /**
  * The Heart's Stone lines: `Stone · White · 42%` (and what royal jelly the

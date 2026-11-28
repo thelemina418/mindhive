@@ -2,9 +2,9 @@
  * Planet levels: real-life progress earned by credited flow time on habits
  * attuned to a planet (spec 03). Pure. Levels never reset (ADR-0002).
  */
-import { TUNING, type BuiltArc } from './catalogue';
+import { TUNING } from './catalogue';
 import { VARIETIES, VARIETY_FROM_ARC, type Planet, type Variety } from './hive';
-import { arcOf, arcRules } from './arc';
+import { arcOf, arcReached, arcRules } from './arc';
 import type { GameState } from './state';
 
 /**
@@ -15,9 +15,6 @@ import type { GameState } from './state';
  */
 export type AllowanceJudged = Pick<GameState, 'hive' | 'planetTime' | 'unsealed' | 'swarms'> & { readonly abyssCrossed?: boolean };
 type Judged = AllowanceJudged;
-
-/** The arcs in the order the game passes through them. */
-const ARC_ORDER: readonly BuiltArc[] = ['Nigredo', 'Albedo', 'Citrinitas', 'Rubedo'];
 
 /**
  * A planet's glyph allowance: the hive's base for it (the opening ☉ 1 and ☽ 1),
@@ -41,7 +38,7 @@ export function availableVarieties(state: Judged, planet: Planet): readonly Vari
   if (planetAllowance(state, planet) <= 0) return [];
   const level = planetLevel(state.planetTime[planet] ?? 0);
   const arc = arcOf(state);
-  const reached = (v: Variety) => ARC_ORDER.indexOf(arc) >= ARC_ORDER.indexOf(VARIETY_FROM_ARC[v] ?? 'Nigredo');
+  const reached = (v: Variety) => arcReached(arc, VARIETY_FROM_ARC[v] ?? 'Nigredo');
   return (VARIETIES[planet] ?? [])
     .slice(0, arcRules(arc).varieties)
     .filter((v, i) => (i === 0 || level >= TUNING.varietyLevels[i - 1]!) && reached(v));

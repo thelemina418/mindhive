@@ -12,7 +12,7 @@ import type { Hive, Planet, SigilKind, Variety } from './hive';
 import { allowedPlanets, availableVarieties } from './levels';
 import type { Grimoire } from './grimoire';
 import { swarmUnsealed } from './swarm';
-import { abyssDrawn, arcOf, arcRules } from './arc';
+import { abyssDrawn, arcOf, arcRules, fillsStone } from './arc';
 
 /** An element the screen can show, a placeable variety or sigil readout by its name. */
 export type Disclosed =
@@ -73,8 +73,8 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     // The Spirit readout, from the first time Spirit forms (the Grimoire's Spirit
     // concept); the appeared set only grows, so it never flickers.
     ...(state.grimoire.appeared.includes('Spirit') ? (['spirit'] as const) : []),
-    // The Philosopher's Stone, from the crossing (#52): permanent, so it never flickers.
-    ...(state.abyssCrossed ? (['stone'] as const) : []),
+    // The Philosopher's Stone, in an arc that fills it (from the crossing, #52): permanent, so it never flickers.
+    ...(fillsStone(state) ? (['stone'] as const) : []),
     // Multiplicatio, from the first Stone made (#54): Stones made only grow, so it never flickers.
     ...((state.stonesMade ?? 0) >= 1 ? (['multiplicatio'] as const) : []),
     // The royal jelly readout, from the first swarm on.

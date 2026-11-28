@@ -8,7 +8,7 @@ import { add, div, gte, mul, ONE, pow, sub, toNumber, ZERO, type Num } from './n
 import { TUNING } from './tuning';
 import { triangle } from './multiplicatio';
 import { hiveRates, type HiveRates, type Producing } from './routing';
-import { arcOf, arcRules, type ArcFacts } from './arc';
+import { fillsStone, type ArcFacts } from './arc';
 import { jellyPaid, type GameState } from './state';
 
 /** The Stone's four stages, filled in turn. */
@@ -122,5 +122,5 @@ export const intoTheStone = (rates: Pick<HiveRates, 'spirit' | 'paths'>): Num =>
 
 /** The Spirit qi/s that fills the Stone in `mode` at speed ×1: `intoTheStone`, in an arc whose rules fill it, otherwise none. */
 export function stoneRate(state: Parameters<typeof hiveRates>[0] & ArcFacts, mode: Producing = 'flow'): Num {
-  return arcRules(arcOf(state)).fillsStone ? intoTheStone(hiveRates(state, mode)) : ZERO;
+  return fillsStone(state) ? intoTheStone(hiveRates(state, mode)) : ZERO;
 }

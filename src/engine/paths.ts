@@ -2,7 +2,8 @@
  * Paths on the Tree of Life (02-hive.md, Routing and rates, step 5): which are
  * active in a layout, and how strongly. Pure; the router calls it once per hive.
  */
-import { HEART, hexOf, keyOf, reachable, ring, type CellKey, type Hex, type Hive } from './hive';
+import { arcReached } from './arc';
+import { HEART, HIVE_RADIUS, hexOf, keyOf, reachable, ring, type CellKey, type Hex, type Hive } from './hive';
 import { isAnchor, PATHS, TUNING, type Anchor, type BuiltArc, type PathEnd, type PathName } from './catalogue';
 import { stepsOn } from './reach';
 
@@ -38,7 +39,7 @@ export function components(hive: Hive): CellKey[][] {
 }
 
 /** The ring Malkuth is anchored on (spec 08): the hive's lifetime edge. */
-export const MALKUTH_RING = 5;
+export const MALKUTH_RING = HIVE_RADIUS;
 
 /** The cell Chokmah is anchored on: the hive's Supernals cell, or null when it has none. */
 export const chokmahCell = (hive: Hive): CellKey | null => hive.sanctums.Supernals ?? null;
@@ -103,11 +104,8 @@ export function linksBetween(hive: Hive, [a, b]: readonly [PathEnd, PathEnd], gr
   return best;
 }
 
-/** The arcs in order, so a path's `from` can be compared with the arc in play. */
-const ARC_ORDER: readonly BuiltArc[] = ['Nigredo', 'Albedo', 'Citrinitas', 'Rubedo'];
-
 /** Whether a path whose first arc is `from` can be active in `arc`. */
-const opensIn = (from: BuiltArc | undefined, arc: BuiltArc): boolean => !from || ARC_ORDER.indexOf(arc) >= ARC_ORDER.indexOf(from);
+const opensIn = (from: BuiltArc | undefined, arc: BuiltArc): boolean => !from || arcReached(arc, from);
 
 /** Every path active in `arc`, in PATHS order, at the strength of its strongest component. */
 export function activePaths(hive: Hive, arc: BuiltArc): ActivePath[] {

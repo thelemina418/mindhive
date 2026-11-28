@@ -12,6 +12,7 @@ import {
   DIRECTIONS,
   GOALS,
   HEART,
+  inRubedo,
   isThreshold,
   keyOf,
   lastSwarmJelly,
@@ -40,7 +41,7 @@ export const RUBEDO_HABITS: readonly { readonly planet: Planet; readonly name: s
  * for a planet a habit is already attuned to.
  */
 export function attuneMarsJupiter(state: GameState, at: number): GameState {
-  if (arcOf(state) !== 'Rubedo') return state;
+  if (!inRubedo(state)) return state;
   let s = state;
   for (const { planet, name } of RUBEDO_HABITS) {
     if (!s.habits.some((h) => h.planet === planet)) s = apply(s, { type: 'createHabit', name, planet, at });
@@ -67,7 +68,7 @@ export function setAutoSwarmToLastSwarm(state: GameState, at: number): GameState
 
 /** Whether the Goal line has reached `Send Spirit into the Heart`: Rubedo, and every item before it done. */
 function spiritIsTheGoal(state: GameState): boolean {
-  if (arcOf(state) !== 'Rubedo') return false;
+  if (!inRubedo(state)) return false;
   const list = GOALS.Rubedo;
   return list.slice(0, list.findIndex((g) => g.id === 'send-spirit')).every((g) => g.done(state));
 }

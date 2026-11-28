@@ -43,7 +43,7 @@ import type { TendingMove } from './run';
 
 /** The Supernals sanctum's cell while it is sealed, in a Citrinitas hive not yet past the Abyss; else null. */
 function sealedSupernals(state: GameState): Hex | null {
-  if (arcOf(state) !== 'Citrinitas' || state.abyssCrossed) return null;
+  if (arcOf(state) !== 'Citrinitas') return null;
   const site = state.hive.sanctums.Supernals;
   return site && state.hive.cells[site]?.kind === 'sealed' ? hexOf(site) : null;
 }

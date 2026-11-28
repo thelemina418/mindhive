@@ -6,6 +6,7 @@
  */
 import { gte, mul, ZERO } from './num';
 import { TUNING } from './catalogue';
+import { inRubedo } from './arc';
 import type { Judged } from './state';
 
 /** The part of `Judged` the points read: the hive, the qi absorbed per qliphah and the crossing. */
@@ -24,7 +25,7 @@ export const supernalThreshold = (point: SupernalPoint): number => (point === 'K
  * has absorbed their share of its resistance.
  */
 export function pointLit(state: Lighting, point: SupernalPoint): boolean {
-  if (state.abyssCrossed) return true;
+  if (inRubedo(state)) return true;
   if (point === 'Kether') return false;
   const site = state.hive.sanctums.Supernals;
   if (!site) return false;

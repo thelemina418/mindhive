@@ -4,7 +4,7 @@ import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
 import { signReadout } from './ZodiacRow';
 import { queenEffectLine, queenReadout } from './QueenRow';
 import { decanReadout } from './DecanRow';
-import { fillsStone, heartStoneLines } from './Stone';
+import { heartStoneLines } from './Stone';
 import {
   absorbedShare,
   nextPoint,
@@ -37,6 +37,7 @@ import {
   planetaryStanding,
   planetRectification,
   planetRectified,
+  fillsStone,
   rectifiedLevels,
   signRectified,
   SATURN_AVERSE,

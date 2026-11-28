@@ -10,6 +10,7 @@ import {
   cellsWithin,
   HEART,
   HIVE_RADIUS,
+  inRubedo,
   isFree,
   keyOf,
   ring,
@@ -159,7 +160,7 @@ function targetGoalFirstSoonestOnTheWay(state: GameState, at: number): GameState
   const goal = targetGoalSanctumFirst(state, (s, cell) => bestLayoutFor(s, cell, at));
   if (goal) return goal;
   if (state.hive.target) return state;
-  if (state.abyssCrossed) return nearestAsLaidOut(state, at);
+  if (inRubedo(state)) return nearestAsLaidOut(state, at);
   const left = (c: Hex): Num => resistanceLeft(state, c);
   // Array.sort is stable, so cells equal on every key keep cellsWithin order.
   const wanted = cellsWithin(HIVE_RADIUS)

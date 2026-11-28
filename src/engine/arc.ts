@@ -15,16 +15,29 @@ export interface ArcFacts {
 }
 
 /**
+ * Whether the game is in Rubedo, that is the Abyss is crossed (the Supernals
+ * sanctum conquered, a permanent fact): the one test of "crossed" that
+ * `arcOf` and every other module share.
+ */
+export const inRubedo = (state: Pick<ArcFacts, 'abyssCrossed'>): boolean => !!state.abyssCrossed;
+
+/**
  * The arc the game is in: Nigredo until the first swarm, Albedo from it while
  * ♄ is sealed, Citrinitas once ♄ is unsealed, and Rubedo from the moment the
  * Abyss is crossed (spec 08). It reads only the swarm count, the unsealed
  * planets and whether the Abyss is crossed (ADR 0006).
  */
 export function arcOf(state: ArcFacts): BuiltArc {
-  if (state.abyssCrossed) return 'Rubedo';
+  if (inRubedo(state)) return 'Rubedo';
   if (state.swarms === 0) return 'Nigredo';
   return state.unsealed.includes('Saturn') ? 'Citrinitas' : 'Albedo';
 }
+
+/** The arcs in the order the game passes through them. */
+const ARC_ORDER: readonly BuiltArc[] = ['Nigredo', 'Albedo', 'Citrinitas', 'Rubedo'];
+
+/** Whether `arc` is `from` or a later arc: content that opens in `from` is there from then on. */
+export const arcReached = (arc: BuiltArc, from: BuiltArc): boolean => ARC_ORDER.indexOf(arc) >= ARC_ORDER.indexOf(from);
 
 /**
  * What an arc decides about the hive. The Goal list is keyed by arc in
@@ -83,6 +96,9 @@ const RULES: Readonly<Record<BuiltArc, Omit<ArcRules, 'resistance'>>> = {
 export function arcRules(arc: BuiltArc): ArcRules {
   return { ...RULES[arc], resistance: TUNING.resistance[arc] };
 }
+
+/** Whether the state's arc fills the Philosopher's Stone (`ArcRules.fillsStone`): Rubedo, from the crossing. */
+export const fillsStone = (state: ArcFacts): boolean => arcRules(arcOf(state)).fillsStone;
 
 /**
  * The sanctums mapped beyond the arc's radius: ♄'s, the one cell spec 06
