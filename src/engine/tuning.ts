@@ -100,6 +100,12 @@ export const TUNING = {
     Beth: 0.5,
     /** Spirit reaching the Heart +this share, once per walk (mechanics-rubedo.md, #56; provisional until the derive ticket). */
     Gimel: 0.5,
+    /** Tide fixed +this share, wherever Salt fixes it (mechanics-rubedo.md, #58; provisional until the derive ticket). */
+    Tav: 0.5,
+    /** Qi diverted into a ring-5 target counts +this share against resistance (mechanics-rubedo.md, #58; provisional until the derive ticket). */
+    Shin: 0.25,
+    /** The share of its drain qi leaving a ring-5 glyph is spared (mechanics-rubedo.md, #58; provisional until the derive ticket). */
+    Qoph: 0.5,
     /** The Stone fills +this share (mechanics-rubedo.md, #57; provisional until the derive ticket). */
     Aleph: 0.25,
     /** A crystal's factor +this for each further crystal cell on the route (mechanics-rubedo.md, #57; provisional). */

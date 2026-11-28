@@ -27,7 +27,7 @@ One of the 22 connections on the Tree of Life, most between two planets. A path 
 _Avoid_: Chord, synergy, combo, link
 
 **Path names**:
-Each path is named by its Hebrew letter, following the Golden Dawn attributions. Nigredo: Samekh ☉–☽ (Temperance), Ayin ☉–☿ (Devil), Nun ☉–♀ (Death), Resh ☿–☽ (Sun), Tzaddi ♀–☽ (Star), Peh ☿–♀ (Tower). Albedo: Teth ♃–♂ (Strength), Lamed ♂–☉ (Justice), Yod ♃–☉ (Hermit), Kaph ♃–♀ (Wheel of Fortune), Mem ♂–☿ (Hanged Man). Citrinitas: Zain ♄–☉ (Lovers), Cheth ♄–♂ (Chariot). Rubedo: Beth Heart–♄ (Magician), Gimel Heart–☉ (High Priestess), Aleph Heart–Supernals (Fool), Daleth Supernals–♄ (Empress), Heh Supernals–☉ (Emperor), Vav Supernals–♃ (Hierophant).
+Each path is named by its Hebrew letter, following the Golden Dawn attributions. Nigredo: Samekh ☉–☽ (Temperance), Ayin ☉–☿ (Devil), Nun ☉–♀ (Death), Resh ☿–☽ (Sun), Tzaddi ♀–☽ (Star), Peh ☿–♀ (Tower). Albedo: Teth ♃–♂ (Strength), Lamed ♂–☉ (Justice), Yod ♃–☉ (Hermit), Kaph ♃–♀ (Wheel of Fortune), Mem ♂–☿ (Hanged Man). Citrinitas: Zain ♄–☉ (Lovers), Cheth ♄–♂ (Chariot). Rubedo: Beth Heart–♄ (Magician), Gimel Heart–☉ (High Priestess), Aleph Heart–Supernals (Fool), Daleth Supernals–♄ (Empress), Heh Supernals–☉ (Emperor), Vav Supernals–♃ (Hierophant), Tav ☽–ring 5 (Universe), Shin ☿–ring 5 (Judgement), Qoph ♀–ring 5 (Moon).
 _Avoid_: Numbering paths, naming them by their trump alone
 
 **Glyph**:
