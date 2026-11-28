@@ -33,7 +33,7 @@ describe('a version-18 save with the Abyss crossed', () => {
 /** `state` exported, then put back as version 18 wrote it: with none of the fields version 19 adds (the Stone, #52). */
 function v18(state: GameState): string {
   const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(state));
-  const { stone: _stone, stonesMade: _made, ...older } = blob.state;
+  const { stone: _stone, stonesMade: _made, finaleSeen: _seen, ...older } = blob.state;
   delete older.session.stone;
   delete older.session.provisional.stone;
   if (older.honesty) delete older.honesty.stone;
@@ -79,6 +79,22 @@ describe('save version 19', () => {
   it('round-trips the Stone exactly, past e308, and Stones made', () => {
     const s: GameState = { ...besideSupernals().state, abyssCrossed: true, stone: D('1.2345678901234567e400'), stonesMade: 3 };
     expect(roundTrip(s)).toEqual(s);
+  });
+
+  it('round-trips the finale seen (#53), through save and through export and import', () => {
+    const s: GameState = { ...besideSupernals().state, abyssCrossed: true, stonesMade: 1, finaleSeen: true };
+    expect(roundTrip(s)).toEqual(s);
+    const store = createSaveStore(fakeStorage());
+    const imported = store.importText(store.exportText(s));
+    expect(imported.ok && imported.state).toEqual(s);
+  });
+
+  it('loads a version-18 save with the finale not seen', () => {
+    expect(createSaveStore(fakeStorage({ [KEY]: v18(played) })).load()!.finaleSeen).toBe(false);
+  });
+
+  it('is refused when the finale seen is not true or false', () => {
+    expect(roundTrip({ ...initialState(), finaleSeen: 'yes' } as unknown as GameState)).toBeNull();
   });
 
   it('is refused when Stones made is not a whole non-negative number, or the Stone not a Num', () => {

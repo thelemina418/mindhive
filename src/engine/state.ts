@@ -138,6 +138,12 @@ export interface GameState {
   /** How many Stones have been made. Kept by every swarm. */
   readonly stonesMade: number;
   /**
+   * Whether the finale (#53), shown the first time a Stone is made, has been
+   * seen and left. False in a new game; once true it never shows again, for
+   * later Stones too. Kept by every swarm.
+   */
+  readonly finaleSeen: boolean;
+  /**
    * The auto-swarm setting (spec 08, #55): whether it is on, and the royal
    * jelly a swarm must pay for the hive to swarm by itself (a whole number of
    * at least 1, or null before one is set). Off with no threshold in a new
@@ -413,4 +419,5 @@ export type Action =
   | { readonly type: 'buyQueen'; readonly item: QueenItem; readonly max: boolean; readonly at: number }
   | { readonly type: 'swarm'; readonly at: number }
   | { readonly type: 'setAutoBuy'; readonly on: boolean; readonly at: number }
-  | { readonly type: 'setAutoSwarm'; readonly on: boolean; readonly threshold: Num | null; readonly at: number };
+  | { readonly type: 'setAutoSwarm'; readonly on: boolean; readonly threshold: Num | null; readonly at: number }
+  | { readonly type: 'seeFinale'; readonly at: number };

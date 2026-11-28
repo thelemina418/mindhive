@@ -17,6 +17,7 @@ import { swarm } from './swarm';
 import { buyQueen } from './queen';
 import { autoBuy } from './auto-buy';
 import { autoSwarm, setAutoSwarm } from './auto-swarm';
+import { seeFinale } from './finale';
 import { buyDecan, revealDecans } from './decans';
 import { earn, session, sessionPlanet, type Action, type GameState, type Mode } from './state';
 
@@ -42,6 +43,7 @@ export { isIntention, nextHabitId, unsealedPlanets } from './habits';
 export { bankedFor, isFlowLength, remainingSeconds } from './flow';
 export { breatherLength } from './breather';
 export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
+export { seeFinale, showsFinale } from './finale';
 export { fillStone, STAGES, stageSize, stoneMadeBy, stoneProgress, stoneRate, stoneStage, stoneTotal, type Stage, type StoneStage } from './stone';
 export { multiplicatio, type Multiplicatio } from './multiplicatio';
 export { autoBuy, buyCheapest, buyCheapestWhileAffordable, cheapestOpenSigns } from './auto-buy';
@@ -105,6 +107,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     autoSwarm: { on: false, threshold: null },
     stone: ZERO,
     stonesMade: 0,
+    finaleSeen: false,
   });
 }
 
@@ -184,6 +187,9 @@ function applyAction(state: GameState, action: Action): GameState {
     // A setting, but tending only; it swarms nothing itself.
     case 'setAutoSwarm':
       return setAutoSwarm(state, { on: action.on, threshold: action.threshold });
+    // Leaving the finale: a click or any key while it shows.
+    case 'seeFinale':
+      return seeFinale(state);
   }
 }
 
