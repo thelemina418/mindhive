@@ -30,6 +30,18 @@ describe('the stylesheets keep the Burin Rule', () => {
     }
   });
 
+  it('draw the target’s outline heavier than any other sealed cell’s, below the Inspector’s', () => {
+    const sealed = Number(value('.cell.qliphah .outline', 'stroke-width'));
+    const target = Number(value('.cell.target .outline', 'stroke-width'));
+    const inspected = Number(value('.cell.inspected .outline', 'stroke-width'));
+    expect(target).toBeGreaterThan(sealed);
+    expect(target).toBeLessThan(inspected);
+    // Same specificity: the later rule wins, so an inspected target still reads as inspected.
+    const order = (sel: string) => cssRules().findIndex((r) => r.sel === sel);
+    expect(order('.cell.target .outline')).toBeGreaterThan(order('.cell.qliphah .outline'));
+    expect(order('.cell.target .outline')).toBeLessThan(order('.cell.inspected .outline'));
+  });
+
   it('draw the unseen dot as a mark of text, not a filled round shape', () => {
     const sel = 'button[data-unseen]::after';
     expect(value(sel, 'content')).toBeTruthy();

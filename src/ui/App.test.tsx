@@ -16,12 +16,12 @@ const noop = () => {};
 describe('App', () => {
   it('shows the honey count as a readout through fmt', () => {
     const state = signal(withHoney(12480));
-    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />)).toContain(`Honey · 12${THIN}480`);
+    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />)).toContain(`Honey</span> · <span class="number">12${THIN}480`);
   });
 
   it('uses the shared formatter for large values', () => {
     const state = signal(withHoney(1.23e45));
-    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />)).toContain('Honey · 1.23e45');
+    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />)).toContain('Honey</span> · <span class="number">1.23e45');
   });
 
   describe('the opening hive', () => {
@@ -93,8 +93,8 @@ describe('App', () => {
     });
 
     it('shows the allowance as name · number · effect readouts', () => {
-      expect(html()).toContain('☉ Sol · 0 of 1 placed');
-      expect(html()).toContain('☽ Luna · 0 of 1 placed');
+      expect(html()).toContain('☉ Sol · 1 left');
+      expect(html()).toContain('☽ Luna · 1 left');
     });
 
     it('counts a placed glyph against its allowance', () => {
@@ -103,7 +103,7 @@ describe('App', () => {
         ...s,
         hive: { ...s.hive, contents: { '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' } as const } },
       };
-      expect(render(<App state={signal(placed)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />)).toContain('☉ Sol · 1 of 1 placed');
+      expect(render(<App state={signal(placed)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />)).toContain('☉ Sol · 0 left');
     });
 
     it('puts no colour in the hive markup itself', () => {
@@ -160,7 +160,7 @@ describe('App', () => {
       const props = { state: signal(state), dispatch: noop, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null), view, ...(withSaves ? { saves: SAVES } : {}) };
       const html = () => render(<App {...props} />);
       const tree = () => App(props);
-      const buttons = () => findAll(tree(), (n) => n.type === 'button').map((n) => n.props.children);
+      const buttons = () => findAll(tree(), (n) => n.type === 'button').map((n) => n.props['aria-label'] ?? n.props.children);
       const click = (label: string) => {
         const hit = findAll(tree(), (n) => n.type === 'button' && n.props.children === label);
         expect(hit, label).toHaveLength(1);
@@ -182,14 +182,15 @@ describe('App', () => {
       expect(html).toContain('aria-label="Heart"');
       expect(html).toContain('aria-label="Qliphah"');
       // Honey 0 and the Goal.
-      expect(html).toContain('Honey · 0');
+      expect(html).toContain('Honey</span> · <span class="number">0<');
       expect(html).toContain(goal(initialState()));
-      // Sol and Luna, unplaced, and Begin flow: the only controls.
-      expect(v.buttons()).toEqual(['☉ Sol · 0 of 1 placed', '☽ Luna · 0 of 1 placed', 'Begin flow']);
-      // Nothing else: the main element's children are exactly these.
-      const main = v.tree() as VNode<{ children: unknown[] }>;
-      expect(main.props.children.filter(Boolean)).toHaveLength(5);
-      expect(html).not.toContain('class="inspector"');
+      // Begin flow in the bar, and Sol and Luna, unplaced: the only controls.
+      expect(v.buttons()).toEqual(['Begin flow', '☉ Sol · 1 left', '☽ Luna · 1 left']);
+      // Nothing else: the bar, the ledger, and the map beside the side column.
+      const screen = v.tree() as VNode<{ children: unknown[] }>;
+      expect(screen.props.children.filter(Boolean)).toHaveLength(3);
+      // The docked Inspector reads the Heart.
+      expect(html).toMatch(/class="inspector"[^>]*><p>Heart<\/p>/);
       expect(html).not.toContain('Save');
       expect(html).not.toContain('Almanac');
       expect(html).not.toContain('Grimoire');
@@ -200,9 +201,9 @@ describe('App', () => {
       expect(v.buttons()).toEqual(expect.arrayContaining(['Almanac', 'Grimoire', 'Begin flow']));
     });
 
-    it('keeps the entries off the flow screen', () => {
+    it('keeps the entries in the bar on the flow screen, beside the clock (Pause) and End', () => {
       const v = ui(startFlow(played(), 120_000));
-      expect(v.buttons()).toEqual(['Pause', 'End']);
+      expect(v.buttons()).toEqual(['Pause', 'End', 'Hive', 'Almanac', 'Grimoire']);
     });
 
     for (const entry of ['Almanac', 'Grimoire'] as const) {

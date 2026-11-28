@@ -22,6 +22,8 @@ const ui = (state: GameState, picked: Signal<Picked | null>, drag: Signal<Picked
   const fire = (n: { props: Record<string, unknown> }, name: string) =>
     (n.props[name] as ((e: unknown) => void) | undefined)?.({ pointerId: 1, currentTarget: { releasePointerCapture() {} } });
   const end = () => findAll(tree, (n) => n.type === 'main')[0]!;
+  // The Glyphs tab, which takes back a glyph dropped anywhere on it.
+  const tray = () => findAll(tree, (n) => String(n.props.class ?? '').split(' ').includes('allowance'))[0]!;
   return {
     cell,
     row,
@@ -29,6 +31,7 @@ const ui = (state: GameState, picked: Signal<Picked | null>, drag: Signal<Picked
     down: (n: { props: Record<string, unknown> }) => fire(n, 'onPointerDown'),
     up: (n: { props: Record<string, unknown> }) => fire(n, 'onPointerUp'),
     end,
+    tray,
   };
 };
 
@@ -36,8 +39,8 @@ describe('the Conduit readout', () => {
   it('appears only with sigil allowance', () => {
     expect(html(initialState())).not.toContain('Conduit');
     expect(html(apply(conquerSanctum('Venus'), { type: 'dismiss', at: 0 }))).not.toContain('◇ Conduit');
-    expect(html(mercury())).toContain('◇ Conduit · 0 of 1 placed');
-    expect(html(withConduitOnA())).toContain('◇ Conduit · 1 of 1 placed');
+    expect(html(mercury())).toContain('◇ Conduit · 1 left');
+    expect(html(withConduitOnA())).toContain('◇ Conduit · 0 left');
   });
 
   it('places by click-to-pick, dispatching placeSigil stamped with the time', () => {
@@ -81,13 +84,13 @@ describe('the Conduit readout', () => {
     const c = ui(withConduitOnA(), picked, drag, sent);
     c.down(c.cell('1,0'));
     const d = ui(withConduitOnA(), picked, drag, sent);
-    d.up(d.row('◇ Conduit'));
+    d.up(d.tray());
     expect(sent).toEqual([
       { type: 'remove', cell: { q: 1, r: 0 }, at: 1234 },
       { type: 'remove', cell: { q: 1, r: 0 }, at: 1234 },
     ]);
     // Returned, its allowance is restored.
-    expect(html(apply(withConduitOnA(), sent[0]!))).toContain('◇ Conduit · 0 of 1 placed');
+    expect(html(apply(withConduitOnA(), sent[0]!))).toContain('◇ Conduit · 1 left');
   });
 
   it('moves a placed Conduit by drag, dispatching move', () => {

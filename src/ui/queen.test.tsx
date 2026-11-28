@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { signal } from '@preact/signals';
-import { App, type Inspected } from './App';
+import { App, type Inspected, type PanelTab } from './App';
 import { findAll } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
@@ -14,7 +14,7 @@ const swarmed = (jelly: number, queen: GameState['queen'] = {}, state: GameState
 /** One render of the App, its dispatches collected; the Queen row's buttons by item. */
 const ui = (state: GameState, inspected = signal<Inspected | null>(null)) => {
   const sent: Action[] = [];
-  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null) });
+  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null), tab: signal<PanelTab>('queen') });
   const rows = findAll(tree, (n) => n.props['aria-label'] === 'Queen row');
   const items = findAll(rows, (n) => n.type === 'button');
   const item = (name: string) => items.find((b) => b.props['data-queen'] === name)!;

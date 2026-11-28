@@ -1,14 +1,16 @@
 import { render } from 'preact';
 import { signal } from '@preact/signals';
-import { App, type BeginDraft, type Inspected, type Picked, type View } from './ui/App';
+import { App, type BeginDraft, type Inspected, type PanelTab, type Picked, type View } from './ui/App';
 import { StaleNotice } from './ui/StaleNotice';
 import { leaveFinaleByKey } from './ui/Finale';
 import { createHost, freshSeed } from './ui/host';
 import { initialState, type Concept } from './engine/engine';
 import { createSaveStore } from './save/store';
 import { startAutosave } from './save/autosave';
+import './ui/fonts.css';
 import './ui/style.css';
 import './ui/views.css';
+import './ui/layout.css';
 
 // The host is the only place that reads the clock; the engine is handed times.
 const now = () => Date.now();
@@ -29,6 +31,12 @@ const begin = signal<BeginDraft | null>(null);
 const view = signal<View>('hive');
 // Whether the swarm confirmation is open.
 const swarming = signal(false);
+// The tending panel's tab chosen.
+const tab = signal<PanelTab>('glyphs');
+// Reduced motion, as the player's system asks: the qi holds still, and the stylesheet stops every fade.
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const still = signal(motion.matches);
+motion.addEventListener('change', () => (still.value = motion.matches));
 // The Grimoire entry opened, shown below its list.
 const entry = signal<Concept | null>(null);
 const endDrag = () => (drag.value = null);
@@ -75,6 +83,8 @@ render(
       begin={begin}
       view={view}
       entry={entry}
+      tab={tab}
+      still={still}
       swarming={swarming}
       saves={{ exportText: () => store.exportText(host.state.value), importText }}
     />

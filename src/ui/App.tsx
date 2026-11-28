@@ -1,29 +1,28 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
-import { fmt, fmtRate } from '../engine/num';
-import { showsFinale, absorbedShare, breatherLength, canSwarm, CATALOGUE, disclosure, fillsStone, goal, hasUnseen, hiveRates, isBreather, isFree, jellyGain, keyOf, pointsLit, readyToTend, remaining, stoneMadeBy, stoneStage, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
+import type { JSX } from 'preact';
+import { showsFinale, absorbedShare, canSwarm, CATALOGUE, disclosure, fillsStone, hiveRates, isFree, keyOf, pointsLit, readyToTend, remaining, stoneStage, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
-import { AllowanceReadout } from './AllowanceReadout';
+import { GlyphsTab } from './GlyphsTab';
 import { Inspector, inspectedCell, type Inspected } from './Inspector';
 import { LevelBar } from './LevelBar';
 import { PlanetPanel } from './PlanetPanel';
-import { ZodiacRow } from './ZodiacRow';
+import { ZodiacTab } from './ZodiacTab';
 import { QueenRow } from './QueenRow';
-import { DecanRow } from './DecanRow';
 import { ConquestBar } from './ConquestBar';
 import { StoneBar } from './Stone';
-import { BeginFlowDialog, openDraft, type BeginDraft } from './BeginFlowDialog';
+import type { BeginDraft } from './BeginFlowDialog';
+import { SessionBar } from './SessionBar';
+import { Ledger } from './Ledger';
 import { SwarmDialog } from './SwarmDialog';
-import { AutoSwarmControl } from './AutoSwarm';
 import { Finale } from './Finale';
-import { BreatherSummary, SessionSummary } from './SessionSummary';
+import { LastSession, openTab, panelTabs, TabStrip, type PanelTab } from './TendingPanel';
 import { Grimoire } from './Grimoire';
 import { SaveControls, type SaveControlsProps } from './SaveControls';
 import { AlmanacView } from './Almanac';
 import { localDayKey } from './host';
-import { wholeMinutes } from './format';
 import type { LocalDay } from '../engine/engine';
 
-export type { BeginDraft };
+export type { BeginDraft, PanelTab };
 
 export interface AppProps {
   state: ReadonlySignal<GameState>;
@@ -47,6 +46,10 @@ export interface AppProps {
   entry?: Signal<Concept | null>;
   /** Whether the swarm confirmation is open: UI state, never saved. Optional, like `view`. */
   swarming?: Signal<boolean>;
+  /** The tending panel's tab chosen: UI state, never saved. Optional, like `view`; without it the panel opens on Glyphs. */
+  tab?: Signal<PanelTab>;
+  /** Whether the player asks for reduced motion: the qi then holds still. UI state, never saved. Optional, like `view`. */
+  still?: ReadonlySignal<boolean>;
   /** Export and import of the save, shown in the Almanac. */
   saves?: SaveControlsProps;
   /** The local day of a wall-clock time, for the Almanac. Defaults to the browser's calendar day. */
@@ -58,11 +61,8 @@ export type { Inspected } from './Inspector';
 /** The views the screen can show. */
 export type View = 'hive' | 'almanac' | 'grimoire';
 
-/** The flow countdown as `M:SS`, rounded up to the whole second; minutes run past 60. */
-export function timer(seconds: number): string {
-  const whole = Math.ceil(seconds);
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
-}
+/** The Heart's cell, which the docked Inspector reads with nothing selected. */
+const HEART: Hex = { q: 0, r: 0 };
 
 /** A glyph picked up from the allowance, a sigil from its allowance, or whatever is on a cell of the hive. */
 export type Picked =
@@ -70,29 +70,12 @@ export type Picked =
   | { readonly from: 'sigils'; readonly sigil: SigilKind }
   | { readonly from: 'cell'; readonly cell: Hex };
 
-export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, saves, localDay = localDayKey }: AppProps) {
+export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, tab, still, saves, localDay = localDayKey }: AppProps) {
   const s = state.value;
   // The first Stone made (#53): the finale takes the whole screen until left.
   if (showsFinale(s)) return <Finale dispatch={dispatch} now={now} />;
   // What the game has disclosed so far (03-cadence.md, the first screen).
   const shows = new Set(disclosure(s));
-  const back = () => view && (view.value = 'hive');
-  if (view?.value === 'almanac' && shows.has('almanac')) {
-    // A planning view with no effect on the hive; export and import live here, off the first screen.
-    return (
-      <section class="almanac" aria-label="Almanac">
-        <h2>Almanac</h2>
-        <AlmanacView state={s} dispatch={dispatch} now={now} localDay={localDay} />
-        {saves && <SaveControls {...saves} />}
-        <button type="button" onClick={back}>
-          Hive
-        </button>
-      </section>
-    );
-  }
-  if (view?.value === 'grimoire' && shows.has('grimoire')) {
-    return <Grimoire state={s} entry={entry} dispatch={dispatch} now={now} onBack={back} />;
-  }
   // Placement is locked outside tending: nothing is picked, nothing dispatched.
   const tending = s.session.mode === 'tending';
   const held = tending ? picked.value : null;
@@ -196,143 +179,142 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   };
 
   const flow = s.session.mode === 'flow';
-  const send = (type: 'pause' | 'resume' | 'endFlow') => () => dispatch({ type, at: now() });
   // Any release ends the drag; a release over a cell has already been handled.
   const endDrag = () => (drag.value = null);
   // The rates of the mode producing now; tending shows what flow would make.
   const selected = inspected.value;
   const selectedCell = selected === null ? null : inspectedCell(selected);
   const rates = hiveRates(s, s.session.mode === 'breather' ? 'breather' : 'flow');
-  // The length the banked breather would run, Resh included, or null with none banked.
-  const breather = breatherLength(s);
-  // Begin flow waits on disclosure; the flow screen hides it anyway.
-  const hideBegin = !shows.has('beginFlow');
-  const dialog = tending && !hideBegin && begin.value;
-  const answer = (working: boolean) => () => dispatch({ type: 'answerHonesty', working, at: now() });
-  // The Swarm button beside the Goal, and its confirmation, only while a swarm is possible.
+  // The swarm confirmation, only while a swarm is possible.
   const swarmable = shows.has('swarm') && canSwarm(s);
-  return (
-    <main class="hive" onPointerUp={endDrag} onPointerCancel={endDrag}>
-      <p class="readout">Honey · {fmt(s.honey)}</p>
-      {shows.has('spirit') && <p class="readout">Spirit · {fmtRate(rates.spirit)} qi/s at the Heart</p>}
-      {shows.has('jelly') && <p class="readout">Royal jelly · {fmt(s.royalJelly)}</p>}
-      {tending && shows.has('goal') && <p class="goal">{goal(s)}</p>}
-      {swarmable && (
-        <button type="button" class="swarm-button" onClick={() => swarming && (swarming.value = true)}>
-          {`Swarm · ${fmt(jellyGain(s))} jelly`}
-        </button>
-      )}
-      {tending && shows.has('autoSwarm') && <AutoSwarmControl state={s} onOpen={() => (inspected.value = 'autoSwarm')} />}
-      {swarmable && swarming?.value && <SwarmDialog state={s} open={swarming} dispatch={dispatch} now={now} />}
-      {s.session.mode === 'flow' && <LevelBar state={s} />}
-      {s.session.mode === 'flow' && shows.has('target') && <ConquestBar state={s} />}
-      {/* The Stone's bar where the Conquest bar goes with no target, and beneath it otherwise (#52). */}
-      {s.session.mode === 'flow' && shows.has('stone') && <StoneBar state={s} />}
-      <HiveMap
-        hive={s.hive}
-        targetShare={s.hive.target ? absorbedShare(s, s.hive.target) : 0}
-        supernalsLit={pointsLit(s)}
-        stoneStages={fillsStone(s) ? stoneStage(s).index : null}
-        picked={shown?.from === 'cell' ? shown.cell : null}
-        inspected={selectedCell}
-        available={(c) => shown !== null && canGo(shown, c)}
-        onCell={onCell}
-        onDragStart={(cell) => onDragStart({ from: 'cell', cell })}
-        onDrop={onDrop}
-        routes={tending ? [] : rates.routes}
-        paths={tending ? [] : rates.paths}
-        onPath={(path) => (inspected.value = path)}
+  // The Almanac and the Grimoire open in place of the map and the column, once disclosed.
+  const onView = view?.value ?? 'hive';
+  // The tending panel's tabs as disclosed, and the one open.
+  const tabs = panelTabs(shows);
+  const tabOpen = openTab(tabs, tab?.value);
+  // The view drawn: the one chosen once disclosed, else the hive.
+  const screen: View = shows.has(onView) ? onView : 'hive';
+  // Each tab's contents, of which only the open one is drawn.
+  const panels: Record<PanelTab, () => JSX.Element> = {
+    glyphs: () => (
+      <GlyphsTab
+        state={s}
+        picked={shown?.from === 'allowance' ? shown.variety : shown?.from === 'sigils' ? shown.sigil : null}
+        onPick={onPick}
+        onDragStart={(variety) => onDragStart({ from: 'allowance', variety })}
+        onPickSigil={onPickSigil}
+        onDragSigil={(sigil) => onDragStart({ from: 'sigils', sigil })}
+        returning={shown?.from === 'cell'}
+        onReturn={onReturn}
       />
-      {selected && <Inspector state={s} rates={rates} inspected={selected} dispatch={dispatch} now={now} />}
-      {flow ? (
-        // The flow screen never prompts: only what is ready, the countdown, Pause and End.
-        <section class="flow" aria-label="Flow">
-          <p class="readout">Ready to tend · {readyToTend(s)}</p>
-          <p class="timer" role="timer">
-            {timer(remainingSeconds(s))}
-          </p>
-          <button type="button" onClick={send(s.session.paused ? 'resume' : 'pause')}>
-            {s.session.paused ? 'Resume' : 'Pause'}
-          </button>
-          <button type="button" onClick={send('endFlow')}>
-            End
-          </button>
+    ),
+    zodiac: () => (
+      <ZodiacTab
+        state={s}
+        dispatch={dispatch}
+        now={now}
+        onSelect={(sign) => (inspected.value = sign)}
+        onSelectDecan={(decan) => (inspected.value = decan)}
+        autoBuy={shows.has('autoBuy')}
+        decans={shows.has('decans')}
+      />
+    ),
+    queen: () => <QueenRow state={s} dispatch={dispatch} now={now} onSelect={(item) => (inspected.value = item)} />,
+    planets: () => <PlanetPanel state={s} />,
+  };
+  return (
+    <div class="screen">
+      <SessionBar
+        state={s}
+        dispatch={dispatch}
+        now={now}
+        begin={begin}
+        view={view}
+        beginFlow={shows.has('beginFlow')}
+        views={{ almanac: shows.has('almanac'), grimoire: shows.has('grimoire') }}
+      />
+      <Ledger
+        state={s}
+        spirit={rates.spirit}
+        shows={{ spirit: shows.has('spirit'), jelly: shows.has('jelly'), goal: tending && shows.has('goal'), swarm: swarmable, autoSwarm: tending && shows.has('autoSwarm') }}
+        onSwarm={() => swarming && (swarming.value = true)}
+        onAutoSwarm={() => (inspected.value = 'autoSwarm')}
+      >
+        {swarmable && swarming?.value && <SwarmDialog state={s} open={swarming} dispatch={dispatch} now={now} />}
+      </Ledger>
+      {screen === 'almanac' && (
+        // A planning view with no effect on the hive; export and import live here, off the first screen.
+        <section class="almanac" aria-label="Almanac">
+          <h2>Almanac</h2>
+          <AlmanacView state={s} dispatch={dispatch} now={now} localDay={localDay} />
+          {saves && <SaveControls {...saves} />}
         </section>
-      ) : s.breather ? (
-        // The calm screen: nothing to do but step away, and one quiet way back.
-        <section class="breather" aria-label="Breather">
-          <p class="calm">{`Step away. The hive is working. ${timer(s.breather.length - s.breather.elapsed)}`}</p>
-          <button type="button" class="quiet" onClick={() => dispatch({ type: 'endBreather', at: now() })}>
-            Return early
-          </button>
-        </section>
-      ) : (
-        <AllowanceReadout
-          state={s}
-          picked={shown?.from === 'allowance' ? shown.variety : shown?.from === 'sigils' ? shown.sigil : null}
-          onPick={onPick}
-          onDragStart={(variety) => onDragStart({ from: 'allowance', variety })}
-          onPickSigil={onPickSigil}
-          onDragSigil={(sigil) => onDragStart({ from: 'sigils', sigil })}
-          returning={shown?.from === 'cell'}
-          onReturn={onReturn}
-        />
       )}
-      {tending && shows.has('zodiac') && <ZodiacRow state={s} dispatch={dispatch} now={now} onSelect={(sign) => (inspected.value = sign)} autoBuy={shows.has('autoBuy')} />}
-      {tending && shows.has('decans') && <DecanRow state={s} dispatch={dispatch} now={now} onSelect={(decan) => (inspected.value = decan)} />}
-      {tending && shows.has('queen') && <QueenRow state={s} dispatch={dispatch} now={now} onSelect={(item) => (inspected.value = item)} />}
-      {tending && shows.has('planets') && <PlanetPanel state={s} />}
-      {s.honesty ? (
-        <p class="honesty">
-          Away {Math.max(1, wholeMinutes(s.honesty.awaySeconds))} min —{' '}
-          <button type="button" onClick={answer(true)}>
-            Working
-          </button>
-          {' · '}
-          <button type="button" onClick={answer(false)}>
-            Not working
-          </button>
-        </p>
-      ) : (
-        tending && (
-          <>
-            {/* The last result, shown beside the usual controls: no prompt stands between it and tending. */}
-            {s.report &&
-              (isBreather(s.report) ? <BreatherSummary result={s.report} made={stoneMadeBy(s, s.report.stone)} /> : <SessionSummary report={s.report} made={stoneMadeBy(s, s.report.stone)} />)}
-            {dialog ? (
-              <BeginFlowDialog state={s} draft={begin} dispatch={dispatch} now={now} />
+      {screen === 'grimoire' && <Grimoire state={s} entry={entry} dispatch={dispatch} now={now} />}
+      {screen === 'hive' && (
+        <main class="hive" onPointerUp={endDrag} onPointerCancel={endDrag}>
+          <div class="map">
+            <HiveMap
+              hive={s.hive}
+              targetShare={s.hive.target ? absorbedShare(s, s.hive.target) : 0}
+              supernalsLit={pointsLit(s)}
+              stoneStages={fillsStone(s) ? stoneStage(s).index : null}
+              picked={shown?.from === 'cell' ? shown.cell : null}
+              inspected={selectedCell}
+              available={(c) => shown !== null && canGo(shown, c)}
+              onCell={onCell}
+              onDragStart={(cell) => onDragStart({ from: 'cell', cell })}
+              onDrop={onDrop}
+              routes={tending ? [] : rates.routes}
+              paths={tending ? [] : rates.paths}
+              onPath={(path) => (inspected.value = path)}
+              still={still?.value ?? false}
+            />
+          </div>
+          <div class="side">
+            {/* Docked: with nothing selected it reads the Heart. */}
+            <Inspector state={s} rates={rates} inspected={selected ?? HEART} dispatch={dispatch} now={now} />
+            {flow ? (
+              // The flow panel only reads: the screen changes nothing during flow.
+              <section class="panel flow-panel" aria-label="Flow">
+                <FlowReadouts state={s} shows={shows} />
+              </section>
+            ) : s.breather ? (
+              // The calm line, then what the hive is moving: nothing to do but step away; the way back is in the bar.
+              <section class="panel breather" aria-label="Breather">
+                <p class="calm">Step away. The hive is working.</p>
+                <FlowReadouts state={s} shows={shows} />
+              </section>
             ) : (
-              <>
-                {hideBegin || (
-                  <button type="button" onClick={() => (begin.value = openDraft(s))}>
-                    Begin flow
-                  </button>
-                )}
-                {breather !== null && (
-                  <button type="button" onClick={() => dispatch({ type: 'takeBreather', at: now() })}>
-                    {`Take breather · ${wholeMinutes(breather)} min`}
-                  </button>
-                )}
-              </>
+              <section class="panel tending-panel" aria-label="Tending">
+                {/* The last result: no prompt stands between it and tending. */}
+                <LastSession state={s} />
+                <TabStrip tabs={tabs} open={tabOpen} tab={tab} />
+                <div key={tabOpen} class="tab-panel" id="tab-panel" role={tabs.length > 1 ? 'tabpanel' : undefined} aria-labelledby={tabs.length > 1 ? `tab-${tabOpen}` : undefined}>
+                  {panels[tabOpen]()}
+                </div>
+              </section>
             )}
-          </>
-        )
+          </div>
+        </main>
       )}
-      {tending && (shows.has('almanac') || shows.has('grimoire')) && (
-        <nav class="entries" aria-label="Almanac and Grimoire">
-          {shows.has('almanac') && (
-            <button type="button" onClick={() => view && (view.value = 'almanac')}>
-              Almanac
-            </button>
-          )}
-          {shows.has('grimoire') && (
-            // One quiet dot while any appeared entry is unseen; a reveal opens nothing.
-            <button type="button" data-unseen={hasUnseen(s) || undefined} onClick={() => view && (view.value = 'grimoire')}>
-              Grimoire
-            </button>
-          )}
-        </nav>
-      )}
-    </main>
+    </div>
+  );
+}
+
+/**
+ * What a session is moving, for the flow panel and beneath the breather's calm
+ * line: the attuned planet's level, the Conquest bar, the Stone's bar once
+ * disclosed, and what is ready to tend. It only reads.
+ */
+function FlowReadouts({ state, shows }: { state: GameState; shows: ReadonlySet<string> }) {
+  return (
+    <>
+      <LevelBar state={state} />
+      {shows.has('target') && <ConquestBar state={state} />}
+      {/* The Stone's bar where the Conquest bar goes with no target, and beneath it otherwise (#52). */}
+      {shows.has('stone') && <StoneBar state={state} />}
+      <p class="readout">Ready to tend · {readyToTend(state)}</p>
+    </>
   );
 }

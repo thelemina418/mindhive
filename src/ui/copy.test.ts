@@ -27,7 +27,8 @@ const offending = (copy: string[]) =>
   copy.filter((s) => s.includes('!') || BANNED.some((w) => s.toLowerCase().includes(w)));
 
 const UI = import.meta.dirname;
-const components = readdirSync(UI).filter((f) => f.endsWith('.tsx') && !f.endsWith('.test.tsx'));
+/** The component sources, and the one plain module that writes copy for them (the zodiac's readouts). */
+const components = readdirSync(UI).filter((f) => (f.endsWith('.tsx') && !f.endsWith('.test.tsx')) || f === 'zodiacReadout.ts');
 
 describe('UI copy', () => {
   it('is collected from the component sources', () => {
@@ -76,7 +77,7 @@ describe('UI copy', () => {
 
   it('includes the fixed text of template literals, such as the allowance readout', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
-    expect(all).toEqual(expect.arrayContaining(['placed']));
+    expect(all).toEqual(expect.arrayContaining(['left']));
   });
 
   it('includes the drain on a glyph’s conquest line', () => {
@@ -107,7 +108,7 @@ describe('UI copy', () => {
 
   it('includes the swarm: its button, confirmation and the royal jelly readout', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
-    expect(all).toEqual(expect.arrayContaining(['Swarm ·', 'jelly', 'Resets', 'Keeps', 'royal jelly', 'Royal jelly ·', 'Swarm', 'Cancel']));
+    expect(all).toEqual(expect.arrayContaining(['Swarm ·', 'jelly', 'Resets', 'Keeps', 'royal jelly', 'Royal jelly', 'Swarm', 'Cancel']));
   });
 
   it('in the swarm’s Resets and Keeps lists uses the progression map’s words, with no banned word', () => {
@@ -131,8 +132,8 @@ describe('UI copy', () => {
     expect(offending(names)).toEqual([]);
   });
 
-  it('includes the Zodiac row', () => {
-    const all = copyIn(readFileSync(join(UI, 'ZodiacRow.tsx'), 'utf8'));
+  it('includes the Zodiac tab', () => {
+    const all = ['ZodiacTab.tsx', 'zodiacReadout.ts'].flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
     expect(all).toEqual(expect.arrayContaining(['Zodiac', '·']));
   });
 
@@ -154,8 +155,8 @@ describe('UI copy', () => {
     for (const line of lines) expect(line).not.toMatch(/\n/);
   });
 
-  it('includes the decan row and a decan in the Inspector', () => {
-    expect(copyIn(readFileSync(join(UI, 'DecanRow.tsx'), 'utf8'))).toEqual(expect.arrayContaining(['Decans']));
+  it('includes the decan columns and a decan in the Inspector', () => {
+    expect(copyIn(readFileSync(join(UI, 'ZodiacTab.tsx'), 'utf8'))).toEqual(expect.arrayContaining(['I', 'II', 'III']));
     expect(copyIn(readFileSync(join(UI, 'Inspector.tsx'), 'utf8'))).toEqual(expect.arrayContaining(['Shape met', 'Shape not met']));
   });
 

@@ -1,6 +1,7 @@
 import type { Signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { RUBEDO_PATH_ENTRIES } from './GrimoirePaths';
+import { textPresentation } from './glyph';
 import { grimoireEntries, inRubedo, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type Planet, TUNING } from '../engine/engine';
 
 /** One Grimoire entry's words: at most about 80, and one small diagram where it helps. */
@@ -281,14 +282,13 @@ export interface GrimoireProps {
   entry?: Signal<Concept | null> | undefined;
   dispatch: (action: Action) => void;
   now: () => number;
-  onBack: () => void;
 }
 
 /**
  * The Grimoire view: the appeared entries by title. Opening one shows it in
  * place and marks it seen. The one quiet dot is on the entry point, never here.
  */
-export function Grimoire({ state, entry, dispatch, now, onBack }: GrimoireProps) {
+export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
   const entries = grimoireEntries(state);
   const opened = entry?.value && entries.some((e) => e.concept === entry.value) ? entry.value : null;
   const open = (concept: Concept) => {
@@ -297,28 +297,35 @@ export function Grimoire({ state, entry, dispatch, now, onBack }: GrimoireProps)
   };
   const shown = opened ? entryFor(opened) : null;
   return (
-    <section class="grimoire" aria-label="Grimoire">
-      <h2>Grimoire</h2>
-      <ul class="grimoire-list">
-        {entries.map(({ concept }) => (
-          <li key={concept}>
-            <button type="button" aria-pressed={concept === opened} onClick={() => open(concept)}>
-              {entryFor(concept).title}
+    // Two panes on a wide screen: the entries at the left, the opened one at the right. On a phone, the list or the entry, with a way back.
+    <section class="grimoire" aria-label="Grimoire" data-open={opened ? true : undefined}>
+      <nav class="grimoire-index" aria-label="Entries">
+        <h2>Grimoire</h2>
+        <ul class="grimoire-list">
+          {entries.map(({ concept }) => (
+            <li key={concept}>
+              <button type="button" aria-pressed={concept === opened} onClick={() => open(concept)}>
+                {textPresentation(entryFor(concept).title)}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="grimoire-page">
+        {shown && opened ? (
+          <article class="grimoire-entry" aria-label={shown.title}>
+            <button type="button" class="quiet back" onClick={() => entry && (entry.value = null)}>
+              All entries
             </button>
-          </li>
-        ))}
-      </ul>
-      {shown && opened && (
-        <article class="grimoire-entry" aria-label={shown.title}>
-          <h3>{shown.title}</h3>
-          {shown.diagram}
-          <p>{shown.body}</p>
-          {opened === 'Abyss' && inRubedo(state) && <p class="coda">{ABYSS_CODA}</p>}
-        </article>
-      )}
-      <button type="button" onClick={onBack}>
-        Hive
-      </button>
+            <h3>{textPresentation(shown.title)}</h3>
+            {shown.diagram}
+            <p>{textPresentation(shown.body)}</p>
+            {opened === 'Abyss' && inRubedo(state) && <p class="coda">{ABYSS_CODA}</p>}
+          </article>
+        ) : (
+          <p class="grimoire-empty">Open an entry from the list to read it.</p>
+        )}
+      </div>
     </section>
   );
 }

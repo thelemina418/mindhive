@@ -15,7 +15,29 @@ body {
   margin: 0;
   background: var(--ground);
   color: var(--gold);
-  font-family: Georgia, 'Times New Roman', serif;
+  /* The symbol faces first: their unicode-ranges hold only the glyphs (fonts.css), so words fall through to EB Garamond, the one text face. */
+  font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'EB Garamond', Georgia, serif;
+  font-size: 1rem;
+  font-weight: 400;
+  /* A set leading, so a symbol face's tall metrics never open a line wider than its words' (a tile with ☽ stood taller than one without). */
+  line-height: 1.35;
+  /* EB Garamond's figures are old-style by default; lining figures read as numbers on a readout. A feature setting, so it holds under every rule's tabular-nums. */
+  font-feature-settings: 'lnum';
+}
+
+/* One face, one weight: headings take the body's, and a view's title is a label. */
+h1,
+h2,
+h3,
+th {
+  font: inherit;
+  font-weight: normal;
+}
+
+h2 {
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
 }
 
 ::selection {
@@ -55,12 +77,90 @@ button:disabled {
   outline-offset: 2px;
 }
 
+/* A disclosure's summary is a control in its own right: the serif label, a drawn line chevron in place of the browser's triangle, turning down when open. */
 summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  content: '';
+  width: 0.4em;
+  height: 0.4em;
+  border-right: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+  transform: rotate(-45deg);
+}
+
+details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+/*
+ * Every form field is engraved, once for the whole app: the ground behind it, a
+ * 1px gold rule, square corners, the serif, a gold caret. No browser chrome is
+ * left: a select's arrow is a drawn line chevron, a number has no spinner.
+ */
+input,
+select,
+textarea {
+  box-sizing: border-box;
+  min-height: 2rem;
+  margin: 0;
+  padding: 0.2rem 0.5rem;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+  background-color: var(--ground);
+  border: 1px solid var(--gold);
+  border-radius: 0;
+  caret-color: var(--gold);
+  appearance: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--gold);
+  opacity: 0.5;
+}
+
+/* A select's chevron: two gold strokes, drawn, at the right of the field. */
+select {
+  padding-right: 1.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0.5 0.5 L5 5 L9.5 0.5' fill='none' stroke='%23c9a45c' stroke-width='1'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 0.65rem 0.4rem;
   cursor: pointer;
 }
 
-.hive {
-  padding: 2rem 1rem;
+select option {
+  color: var(--gold);
+  background-color: var(--ground);
+}
+
+input[type='number'] {
+  -moz-appearance: textfield;
+}
+
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .readout {
@@ -73,15 +173,9 @@ summary {
 
 .save textarea {
   display: block;
-  box-sizing: border-box;
   width: 100%;
   max-width: 40rem;
   margin: 0.5rem 0;
-  background: transparent;
-  color: inherit;
-  border: 1px solid var(--gold);
-  border-radius: 0;
-  caret-color: var(--gold);
   font-family: monospace;
 }
 
@@ -102,8 +196,6 @@ summary {
 .hive-map {
   display: block;
   width: 100%;
-  max-width: 36rem;
-  margin: 1rem 0;
   /* Glyphs are dragged with pointer events: no panning or text selection under a drag. */
   touch-action: none;
   user-select: none;
@@ -135,8 +227,7 @@ summary {
   opacity: 0.4;
 }
 
-.cell.qliphah .outline,
-.cell.qliphah .shell {
+.cell.qliphah .outline {
   fill: none;
   stroke: var(--gold);
   stroke-width: 0.5;
@@ -156,9 +247,9 @@ summary {
   opacity: 0.6;
 }
 
-/* On a locked shell, smaller and raised, so the lock's symbol keeps the centre. */
-.cell.qliphah .averse.locked {
-  font-size: 5px;
+/* On a locked qliphah, a sanctum's or shell's glyph is a small mark at the top corner, so the lock's symbol keeps the centre. */
+.cell.qliphah .corner {
+  font-size: 3.6px;
 }
 
 /* An element-locked qliphah: its element's symbol in the broken stroke, in that element's hue. */
@@ -211,12 +302,18 @@ summary {
   opacity: 0.6;
 }
 
-/* Unmapped: darkness, barely outlined. */
+/* Unmapped: darkness, no outline; the field is the lattice of corner dots beneath. Still clickable. */
 .cell.unmapped .outline {
   fill: none;
-  stroke: var(--gold);
-  stroke-width: 0.3;
-  opacity: 0.08;
+  stroke: none;
+  pointer-events: all;
+}
+
+/* The unmapped field's corner dots, gold, each faded by its distance from the Heart (opacity set in the markup). */
+.lattice {
+  fill: var(--gold);
+  stroke: none;
+  pointer-events: none;
 }
 
 .cell .glyph {
@@ -288,9 +385,22 @@ summary {
 }
 
 .allowance {
+  margin: 0 0 1rem;
+}
+
+/* A planet's tiles, then the sigils: one row each, a grid that never shifts as tiles are placed. */
+.allowance .tiles {
   list-style: none;
   padding: 0;
-  margin: 0 0 1rem;
+  margin: 0 0 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.25rem;
+}
+
+.allowance .tiles button {
+  width: 100%;
+  text-align: left;
 }
 
 /* The planet panel: one plain readout row per unsealed planet. */
@@ -298,49 +408,91 @@ summary {
   list-style: none;
   padding: 0;
   margin: 0 0 1rem;
+  font-variant-numeric: tabular-nums;
 }
 
-/* The zodiac row, the decan row and the Queen row: engraved readouts in one line, gold and ground only (hue is element only). */
-.zodiac,
-.decans,
+.planets li {
+  padding: 0.2rem 0;
+}
+
+/* The Queen row: one engraved readout per item, gold and ground only (hue is element only). */
 .queen {
   list-style: none;
   padding: 0;
   margin: 0 0 1rem;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
   gap: 0.25rem;
 }
 
-.zodiac button,
-.decans button,
 .queen button {
+  width: 100%;
   padding: 0.2rem 0.5rem;
+  text-align: left;
 }
 
-/* An open sign, decan or Queen item the honey or jelly can't cover yet: drawn unavailable, still a control. */
+/* The Zodiac table: twelve rows, a sign then its three decans, every cell an engraved control. */
+.zodiac {
+  width: 100%;
+  margin: 0 0 1rem;
+  border-collapse: separate;
+  border-spacing: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.zodiac th,
+.zodiac td {
+  padding: 0;
+  font-weight: normal;
+  text-align: left;
+}
+
+/* The decan columns' numerals: labels, small caps and quiet. */
+.zodiac thead th {
+  font-size: 0.8rem;
+  font-variant: small-caps;
+  text-align: center;
+  /* Quiet, yet AA on the ground: 0.72 of the gold is 4.8:1. */
+  opacity: 0.72;
+}
+
+/* A cell the honey covers: a full stroke. */
+.zodiac button {
+  width: 100%;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--gold);
+  text-align: left;
+}
+
+/* An open sign, decan or Queen item the honey or jelly can't cover yet: muted, still a control. */
 .zodiac button[aria-disabled='true'],
-.decans button[aria-disabled='true'],
 .queen button[aria-disabled='true'] {
   opacity: 0.55;
   cursor: default;
-}
-
-/* A sign's three decans, kept together within the row. */
-.decans li {
-  display: flex;
-  gap: 0.25rem;
 }
 
 /* A rectified sign (#46): a solid gold underline until the swarm. Its readout says ×, so the state never rests on the line alone. */
 .zodiac button.rectified {
   border-bottom: 2px solid var(--gold);
 }
-/* A sealed sign: its symbol alone, dim, with no rule. */
 
+/* A sealed sign: its glyph alone, dim, with a broken rule. */
 .zodiac button.sealed {
-  border-color: transparent;
+  border-style: dashed;
   opacity: 0.35;
+}
+
+/* A narrow column scrolls the table sideways rather than squeezing a cell past reading. */
+.zodiac-tab {
+  overflow-x: auto;
+}
+
+/* The tab's header: its one control, set to the right above the table. */
+.tab-head {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 0.25rem;
 }
 
 /* Allowance readouts are readouts first: no rule at rest, a clear one on hover. */
@@ -359,6 +511,11 @@ summary {
 /* A glyph from the hive is held: the allowance is available to take it back. */
 .allowance.returning button {
   border-color: var(--gold);
+}
+
+/* A variety or sigil with every one placed: muted in place, so the grid never shifts. */
+.allowance button.spent {
+  opacity: 0.45;
 }
 
 /* A glyph picked up from the allowance: pressed in. */
@@ -401,6 +558,11 @@ summary {
   stroke-width: 0.5;
 }
 
+/* The target: its outline heavier than any other sealed cell's, still broken. */
+.cell.target .outline {
+  stroke-width: 1.1;
+}
+
 /* The cell shown in the Inspector: a heavier outline, solid even on a qliphah. */
 .cell.inspected .outline {
   stroke-width: 1.6;
@@ -410,8 +572,7 @@ summary {
 /* The Inspector: a fixed panel of readout lines, never a tooltip. */
 .inspector {
   min-height: 6.5rem;
-  max-width: 36rem;
-  margin: 0 0 1rem;
+  margin: 0;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--gold);
   font-variant-numeric: tabular-nums;
@@ -424,7 +585,7 @@ summary {
 
 /* A sanctum's name line: dim, like its planet's glyph on the map. */
 .inspector p.dim {
-  opacity: 0.6;
+  opacity: 0.72;
 }
 
 /* A Queen item at its cap: owned, drawn in full gold, no cost left. */
@@ -446,9 +607,46 @@ button.auto-swarm {
 
 .auto-swarm input {
   width: 6rem;
-  font: inherit;
-  color: var(--gold);
-  background: var(--ground);
-  border: 1px solid var(--gold);
-  border-radius: 0;
+}
+
+/*
+ * Motion (spec 09): only where something is changing. Qi moves along its
+ * routes (SMIL, in the map), the progress line follows the clock frame by frame
+ * (layout.css), and a cell, a tab, a tile or a Zodiac cell fades over 150ms
+ * when its state changes. No bounces, no entrances.
+ */
+.cell,
+.cell .outline,
+.cell .inset,
+.cell .engraved,
+.cell text {
+  transition: opacity 150ms ease-out, stroke-width 150ms ease-out;
+}
+
+.tabs button,
+.allowance button,
+.zodiac button {
+  transition: opacity 150ms ease-out, border-color 150ms ease-out;
+}
+
+/* A new tab's contents, and the Inspector's on a new selection, fade in where the old ones stood. */
+.tab-panel,
+.inspector {
+  animation: fade-in 150ms ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion keeps the progress line, which moves by no transition, and stops everything else; the map holds its qi still (HiveMap). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

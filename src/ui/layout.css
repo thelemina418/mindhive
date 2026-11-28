@@ -1,0 +1,401 @@
+/* The screen's frame (09-look-and-feel.md): the session bar, the ledger beneath it, then the map and the side column. Tokens are on :root in style.css. */
+
+/* Phones first: one column, the bar's row stuck to the top, the page scrolling. The views follow the ledger. */
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen > .hive,
+.screen > .almanac,
+.screen > .grimoire {
+  order: 2;
+}
+
+/* On phones the bar's own box dissolves: its row sticks to the top, and its views fall in under the ledger. */
+.session-bar {
+  display: contents;
+}
+
+/* The bar's one row: status, clock, main action, at a fixed height, so nothing beneath it moves. The clock stays centred until the main action needs the room. */
+.bar-row {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  height: 3.5rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: 'status clock main';
+  align-items: center;
+  column-gap: 0.5rem;
+  padding: 0 1rem;
+  background: var(--ground);
+}
+
+/* The bar's edge: a faint engraved rule the progress line runs along. */
+.bar-row::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-top: 1px solid var(--gold);
+  opacity: 0.2;
+}
+
+.session-bar p {
+  margin: 0;
+}
+
+.bar-row button {
+  white-space: nowrap;
+}
+
+.session-bar .status {
+  grid-area: status;
+  white-space: nowrap;
+}
+
+/*
+ * The label size (spec 09, Type): small caps, for the bar's status word, the
+ * ledger's names, card heads, tab names and the views. The three sizes are
+ * the clock, this, and the body.
+ */
+.session-bar .status,
+.ledger .name,
+.card .label,
+.tabs button,
+.views button {
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+}
+
+/* A ledger name is quieter than its number. */
+.ledger .name {
+  opacity: 0.72;
+}
+
+/* The clock: the largest text on the screen, ticking without jitter. */
+.session-bar .clock {
+  grid-area: clock;
+  min-width: 4.5ch;
+  font-size: 2.25rem;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* In tending the clock is empty and gives its room to the main action. */
+.session-bar p.clock:empty {
+  min-width: 0;
+}
+
+/* In flow the clock is the pause control: no box, an engraved mark beside the digits, a 44px hit area. */
+button.clock {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0 0.25rem;
+  border-color: transparent;
+}
+
+/* Hover and press deepen the mark's line rather than draw a box. */
+button.clock:hover,
+button.clock:active {
+  box-shadow: none;
+}
+
+button.clock:hover .mark {
+  stroke-width: 1.6;
+}
+
+button.clock:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* The mark: two thin bars while running, an outline triangle while paused, in the clock's gold. */
+.clock .mark {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.bar-main {
+  grid-area: main;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* The views on phones: a quiet strip under the ledger, in the panel tabs' grammar. */
+.session-bar .views {
+  order: 1;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  padding: 0 1rem 0.5rem;
+}
+
+.views button {
+  flex: none;
+  border-color: transparent;
+  opacity: 0.72;
+}
+
+/* A tab-grammar control has no box to double: hover brings it to full gold instead. */
+.views button:hover,
+.tabs button:hover {
+  opacity: 1;
+  box-shadow: none;
+}
+
+/* The view on screen: full gold, underlined by a solid rule, as the open tab is. */
+.views button[aria-pressed='true'] {
+  opacity: 1;
+  border-bottom-color: var(--gold);
+}
+
+/* The honesty question takes the centre and the right until it is answered, its answers on one line. On a phone it takes the whole row: the status word yields to it. */
+.session-bar .honesty {
+  grid-column: 1 / -1;
+  justify-self: center;
+  white-space: nowrap;
+}
+
+.bar-row:has(> .honesty) > .status {
+  display: none;
+}
+
+@media (min-width: 30rem) {
+  .bar-row:has(> .honesty) > .status {
+    display: block;
+  }
+
+  .session-bar .honesty {
+    grid-column: 2 / -1;
+    justify-self: end;
+  }
+}
+
+/* The progress line: a gold hairline filling or running down along the bar's bottom edge. */
+.session-bar .progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-top: 1px solid var(--gold);
+  transform-origin: left;
+}
+
+/* The Begin flow sheet, dropped from the bar over the map. */
+.session-bar .sheet {
+  position: absolute;
+  top: 100%;
+  right: 1rem;
+  left: 1rem;
+  z-index: 3;
+}
+
+.sheet .begin-flow {
+  margin-left: auto;
+  background: var(--ground);
+}
+
+/* The ledger: the stores and the Goal, `name · number`, in one strip beneath the bar. */
+.ledger {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  padding: 0.5rem 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger p {
+  margin: 0;
+}
+
+/* An entry wraps as a whole, never between its name and its number. */
+.ledger .entry {
+  white-space: nowrap;
+}
+
+/* The Goal is a sentence: it wraps within the screen at any width, never pushing past its edge. */
+.ledger .goal {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The swarm confirmation, dropped from the ledger over the map. */
+.ledger > .swarm {
+  position: absolute;
+  top: 100%;
+  left: 1rem;
+  z-index: 3;
+  background: var(--ground);
+}
+
+.hive {
+  padding: 0 1rem 1rem;
+}
+
+/* The side column: the docked Inspector, then the panel. */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.panel > * {
+  margin-top: 0;
+}
+
+/* A card in the panel: an engraved frame of readout lines, as the Inspector is. */
+.card {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.card p {
+  margin: 0.15rem 0;
+}
+
+/* A label: small caps, quieter than the body, for card heads and tab names. */
+.card .label {
+  margin: 0 0 0.25rem;
+  opacity: 0.72;
+}
+
+/* The tab strip: one row of labels under a faint rule, scrolling sideways on a narrow screen rather than wrapping. */
+.tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 0.25rem;
+  margin: 0 0 0.75rem;
+  scrollbar-width: none;
+}
+
+.tabs button {
+  flex: none;
+  border-color: transparent;
+  /* A closed tab is quieter than the open one, and still reads: 0.72 of the gold is 4.8:1 on the ground. */
+  opacity: 0.72;
+}
+
+/* The open tab: full gold, underlined by a solid rule. */
+.tabs button[aria-selected='true'] {
+  opacity: 1;
+  border-bottom-color: var(--gold);
+}
+
+/* Wider than a phone: the sheet hangs from the bar's right. */
+@media (min-width: 48rem) {
+  .session-bar .sheet {
+    left: auto;
+  }
+}
+
+/* A wide screen: the views return to the bar, which is one box again with the clock at its centre. */
+@media (min-width: 72rem) {
+  .session-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    box-sizing: border-box;
+    height: 4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 1rem;
+    background: var(--ground);
+  }
+
+  .bar-row {
+    display: contents;
+  }
+
+  .session-bar .status {
+    flex: 1;
+  }
+
+  .session-bar .clock {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .session-bar .honesty {
+    flex: 2;
+    text-align: center;
+  }
+
+  .session-bar .views {
+    order: 0;
+    padding: 0;
+  }
+}
+
+/* From 768×600: the page never scrolls. The map fills the left and centre; the side column, shrinking with the screen, scrolls inside itself. */
+@media (min-width: 48rem) and (min-height: 37.5rem) {
+  .screen {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .screen > .hive {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(18rem, 30vw, 24rem);
+    gap: 1.5rem;
+  }
+
+  .map {
+    min-height: 0;
+    display: flex;
+  }
+
+  .map .hive-map {
+    width: 100%;
+    height: 100%;
+  }
+
+  .side {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .screen > .almanac {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /* The Grimoire's two panes each scroll inside themselves; the view never does. */
+  .screen > .grimoire {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .grimoire-index,
+  .grimoire-page {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}

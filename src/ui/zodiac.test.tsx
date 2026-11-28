@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { signal } from '@preact/signals';
-import { App, type Inspected } from './App';
+import { App, type Inspected, type PanelTab } from './App';
 import { findAll } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
@@ -11,23 +11,24 @@ import { conquerSanctum } from '../engine/sanctum.test-helper';
 /** `state` holding `honey`, its reveals applied, as play would have them. */
 const holding = (honey: number, state: GameState = initialState()): GameState => reveal({ ...state, honey: D(honey) });
 
-/** One render of the App, its dispatches collected; the zodiac row's buttons in order. */
+/** One render of the App on the Zodiac tab, its dispatches collected; the table's sign buttons in order. */
 const ui = (state: GameState, inspected = signal<Inspected | null>(null)) => {
   const sent: Action[] = [];
-  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null) });
+  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null), tab: signal<PanelTab>('zodiac') });
   const rows = findAll(tree, (n) => n.props['aria-label'] === 'Zodiac');
-  const signs = findAll(rows, (n) => n.type === 'button');
+  const signs = findAll(rows, (n) => n.type === 'button' && n.props['data-sign'] !== undefined);
+  const head = findAll(tree, (n) => n.props.class === 'tab-head');
   const sign = (name: string) => signs.find((b) => b.props['data-sign'] === name)!;
   const click = (name: string, shiftKey = false) => (sign(name).props.onClick as (e: { shiftKey: boolean }) => void)({ shiftKey });
   const panel = findAll(tree, (n) => n.props.class === 'inspector')[0];
   const lines = panel ? findAll(panel, (n) => n.type === 'p').map((n) => String(n.props.children)) : undefined;
   const cell = (k: string) => (findAll(tree, (n) => n.props['data-cell'] === k)[0]!.props.onClick as () => void)();
-  return { sent, rows, signs, sign, click, lines, cell };
+  return { sent, rows, head, signs, sign, click, lines, cell };
 };
 
 const SYMBOLS = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
 
-describe('the zodiac row', () => {
+describe('the signs in the Zodiac tab', () => {
   it('is absent on a fresh game', () => {
     expect(ui(initialState()).rows).toHaveLength(0);
   });
@@ -45,8 +46,8 @@ describe('the zodiac row', () => {
 
   it('reads an open sign as its name, level and next cost: ♌ Leo · 3 · 205', () => {
     const { sign } = ui(holding(300, { ...initialState(), zodiac: { Leo: 3 } }));
-    expect(sign('Leo').props.children).toBe('♌ Leo · 3 · 205');
-    expect(sign('Cancer').props.children).toBe('♋ Cancer · 0 · 80');
+    expect(sign('Leo').props.children).toBe('♌\uFE0E Leo · 3 · 205');
+    expect(sign('Cancer').props.children).toBe('♋\uFE0E Cancer · 0 · 80');
   });
 
   it('draws an open sign it cannot afford as unavailable, and an affordable one not', () => {
@@ -57,19 +58,24 @@ describe('the zodiac row', () => {
 
   it('shows a sealed sign as its symbol only, labelled with its name', () => {
     const { sign } = ui(holding(50));
-    expect(sign('Scorpio').props.children).toBe('♏');
+    expect(sign('Scorpio').props.children).toBe('♏\uFE0E');
     expect(sign('Scorpio').props['aria-label']).toBe('Scorpio');
-    expect(sign('Gemini').props.children).toBe('♊');
+    expect(sign('Gemini').props.children).toBe('♊\uFE0E');
+  });
+
+  it('keeps each number whole in its cell: a thousands space is joined, so a cost never breaks across two lines', () => {
+    const cost = String(ui(holding(50, conquerSanctum('Mercury'))).sign('Gemini').props.children).split(' · ').at(-1)!;
+    expect(cost).toBe('2\u2009\u2060000');
   });
 
   it('opens ♊ and ♍ once ☿ is unsealed, and ♉ and ♎ once ♀ is', () => {
     const mercury = ui(holding(50, conquerSanctum('Mercury')));
-    expect(mercury.sign('Gemini').props.children).toBe('♊ Gemini · 0 · 2\u2009000');
-    expect(mercury.sign('Virgo').props.children).toBe('♍ Virgo · 0 · 3 500');
-    expect(mercury.sign('Taurus').props.children).toBe('♉');
+    expect(mercury.sign('Gemini').props.children).toBe('♊\uFE0E Gemini · 0 · 2\u2009\u2060000');
+    expect(mercury.sign('Virgo').props.children).toBe('♍\uFE0E Virgo · 0 · 3\u2009\u2060500');
+    expect(mercury.sign('Taurus').props.children).toBe('♉\uFE0E');
     const venus = ui(holding(50, conquerSanctum('Venus')));
-    expect(venus.sign('Taurus').props.children).toBe('♉ Taurus · 0 · 6 000');
-    expect(venus.sign('Libra').props.children).toBe('♎ Libra · 0 · 9 000');
+    expect(venus.sign('Taurus').props.children).toBe('♉\uFE0E Taurus · 0 · 6\u2009\u2060000');
+    expect(venus.sign('Libra').props.children).toBe('♎\uFE0E Libra · 0 · 9\u2009\u2060000');
   });
 
   it('buys a level of an open, affordable sign on a click, sending buySign stamped with the time', () => {
@@ -122,15 +128,14 @@ describe('the zodiac row', () => {
 });
 
 describe('the auto-buy toggle', () => {
-  /** A Citrinitas game, ♄ unsealed after a swarm, with the zodiac row disclosed. */
+  /** A Citrinitas game, ♄ unsealed after a swarm, with the zodiac disclosed. */
   const citrinitas = (state: GameState = initialState()) => holding(50, { ...state, swarms: 1, unsealed: ['Saturn'] });
-  const toggle = (state: GameState) => findAll(ui(state).rows, (n) => n.props['data-auto-buy'] !== undefined)[0];
+  const toggle = (state: GameState) => findAll(ui(state).head, (n) => n.props['data-auto-buy'] !== undefined)[0];
 
-  it('ends the zodiac row from Citrinitas, reading Auto-buy · on, pressed', () => {
+  it('heads the Zodiac tab from Citrinitas, reading Auto-buy · on, pressed', () => {
     const t = toggle(citrinitas())!;
     expect(t.props.children).toBe('Auto-buy · on');
     expect(t.props['aria-pressed']).toBe(true);
-    expect(ui(citrinitas()).signs.at(-1)!.props['data-auto-buy']).toBe(true);
   });
 
   it('reads Auto-buy · off once turned off', () => {
@@ -142,7 +147,7 @@ describe('the auto-buy toggle', () => {
   it('sends setAutoBuy with the opposite setting on a click, stamped with the time', () => {
     for (const on of [true, false]) {
       const u = ui(citrinitas({ ...initialState(), autoBuy: on }));
-      (findAll(u.rows, (n) => n.props['data-auto-buy'] !== undefined)[0]!.props.onClick as () => void)();
+      (findAll(u.head, (n) => n.props['data-auto-buy'] !== undefined)[0]!.props.onClick as () => void)();
       expect(u.sent).toEqual([{ type: 'setAutoBuy', on: !on, at: 1234 }]);
     }
   });
@@ -158,16 +163,16 @@ describe('a sign in the Inspector', () => {
     const s = holding(60);
     ui(s, inspected).click('Scorpio');
     expect(ui(s, inspected).sent).toEqual([]);
-    expect(ui(s, inspected).lines).toEqual(['♏ Scorpio · ruled by ♂ · sealed']);
+    expect(ui(s, inspected).lines).toEqual(['♏\uFE0E Scorpio · ruled by ♂ · sealed']);
   });
 
   it('shows a clicked open sign’s three lines, unaffordable or not', () => {
     const inspected = signal<Inspected | null>(null);
     const s = holding(100, { ...initialState(), zodiac: { Leo: 3 } });
     ui(s, inspected).click('Leo');
-    expect(ui(s, inspected).lines).toEqual(['♌ Leo · 3 · 205', 'ruled by ☉ · +25% a level · ☉ ×1.75 once per route', '🜂 Fire honey +30%']);
+    expect(ui(s, inspected).lines).toEqual(['♌\uFE0E Leo · 3 · 205', 'ruled by ☉ · +25% a level · ☉ ×1.75 once per route', '🜂 Fire honey +30%']);
     ui(s, inspected).click('Cancer');
-    expect(ui(s, inspected).lines).toEqual(['♋ Cancer · 0 · 80', 'ruled by ☽ · +25% a level · ☽ ×1 once per route', '🜄 Water honey +0%']);
+    expect(ui(s, inspected).lines).toEqual(['♋\uFE0E Cancer · 0 · 80', 'ruled by ☽ · +25% a level · ☽ ×1 once per route', '🜄 Water honey +0%']);
   });
 
   it('still buys an open, affordable sign it selects, and its lines follow the purchase', () => {
@@ -177,7 +182,7 @@ describe('a sign in the Inspector', () => {
     u.click('Leo');
     expect(u.sent).toEqual([{ type: 'buySign', sign: 'Leo', max: false, at: 1234 }]);
     const bought = apply(s, u.sent[0]!);
-    expect(ui(bought, inspected).lines).toEqual(['♌ Leo · 1 · 80', 'ruled by ☉ · +25% a level · ☉ ×1.25 once per route', '🜂 Fire honey +10%']);
+    expect(ui(bought, inspected).lines).toEqual(['♌\uFE0E Leo · 1 · 80', 'ruled by ☉ · +25% a level · ☉ ×1.25 once per route', '🜂 Fire honey +10%']);
   });
 
   it('replaces a selected cell, and is replaced by one', () => {
@@ -185,7 +190,7 @@ describe('a sign in the Inspector', () => {
     const s = holding(60);
     expect(ui(s, inspected).lines?.[0]).toBe('Heart');
     ui(s, inspected).click('Scorpio');
-    expect(ui(s, inspected).lines).toEqual(['♏ Scorpio · ruled by ♂ · sealed']);
+    expect(ui(s, inspected).lines).toEqual(['♏\uFE0E Scorpio · ruled by ♂ · sealed']);
     ui(s, inspected).cell('0,0');
     expect(ui(s, inspected).lines?.[0]).toBe('Heart');
   });

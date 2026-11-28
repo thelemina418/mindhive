@@ -98,6 +98,6 @@ describe('the royal jelly readout', () => {
 
   it('shows beside honey from the first swarm on', () => {
     const after = apply(pastVenus(), { type: 'swarm', at: 0 });
-    expect(ui(after).html()).toContain('Royal jelly · 2');
+    expect(ui(after).html().replace(/<[^>]+>/g, '')).toContain('Royal jelly · 2');
   });
 });

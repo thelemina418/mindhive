@@ -1,135 +1,336 @@
-/* The cadence views around the hive: the Begin flow dialog, the flow and breather screens, the Almanac and the Grimoire. Tokens are on :root in style.css. */
+/* The cadence views around the hive: the Begin flow sheet, the Almanac and the Grimoire. Tokens are on :root in style.css; the screen's frame is in layout.css; form fields are engraved once, in style.css. */
 
-/* The Almanac and Grimoire entries, disclosed after the first session. */
-.entries {
-  margin-top: 1rem;
+/* The label size (spec 09, Type): small caps, quieter than the body. The views' form labels, column heads and section heads. */
+.begin-flow .label,
+.almanac .label,
+.almanac h3,
+.almanac .history th,
+.almanac .save summary {
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  opacity: 0.72;
 }
 
-.entries button + button {
-  margin-left: 0.5rem;
+/* A faint engraved rule across a block's top: a hairline of gold at 0.3, the bar's edge weight. */
+.begin-flow .begin-actions::before,
+.almanac .habit::before,
+.almanac .save::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--gold);
+  opacity: 0.3;
 }
 
-/* The Almanac and Grimoire views. */
-.almanac,
-.grimoire {
-  padding: 2rem 1rem;
+/* A quiet control: no rule at rest and quieter than the gold; the rule shows on hover, as a readout's does. */
+button.quiet {
+  border-color: transparent;
+  opacity: 0.72;
 }
 
-.almanac .save {
-  padding: 0 0 1rem;
+button.quiet:hover {
+  opacity: 1;
+  border-color: var(--gold);
+  box-shadow: none;
+}
+
+/*
+ * The Begin flow sheet: engraved like every control, a thin gold rule around it.
+ * A form on a grid: the labels in one column, their controls aligned in the
+ * next; then a faint rule and the actions at the right.
+ */
+.begin-flow {
+  box-sizing: border-box;
+  width: 29rem;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 1rem;
+  border: 1px solid var(--gold);
+}
+
+.begin-flow .field {
+  display: contents;
+}
+
+.begin-flow .control {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* The habit, or the new one's name, takes the room; its companion keeps its own width. */
+.begin-flow .control > select,
+.begin-flow .control > input {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.begin-flow .new-habit > select {
+  flex: 0 1 auto;
+}
+
+.begin-flow .control > button {
+  min-height: 2rem;
+  white-space: nowrap;
+}
+
+/* The lengths: one segmented row, every segment the same width, the rules between them shared. */
+.begin-flow .segments {
+  flex: 1 1 14rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.begin-flow .segments button {
+  min-height: 2rem;
+  padding: 0.2rem 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.begin-flow .segments button + button {
+  margin-left: -1px;
+}
+
+/* The chosen length: an engraved double rule, the same weight of line as a pressed control (no shadow), drawn over its neighbours' shared rules. */
+.begin-flow .segments button[aria-pressed='true'] {
+  position: relative;
+  border: 3px double var(--gold);
+  padding: calc(0.2rem - 2px) calc(0.25rem - 2px);
+}
+
+/* Custom minutes sit inline after the segments, wrapping beneath them when the sheet is narrow. */
+.begin-flow .custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.begin-flow .custom input {
+  width: 4.5rem;
+  text-align: right;
+}
+
+/* The actions: under a faint rule across the sheet, at the right. Begin is the engraved control; Cancel is quiet. */
+.begin-flow .begin-actions {
+  grid-column: 1 / -1;
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  padding-top: 1rem;
+}
+
+.begin-flow .begin-actions button {
+  min-height: 2rem;
+}
+
+.begin-flow .begin-actions .primary {
+  min-width: 6rem;
+}
+
+/* The Almanac and the Grimoire. */
+.almanac h2,
+.grimoire h2 {
+  margin: 0;
+}
+
+/*
+ * The Almanac: the habits, each on a grid of labelled rows, then the history as
+ * a table. One column on a phone; from 64rem the history stands beside the
+ * habits, the Save disclosure under them.
+ */
+.almanac {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  row-gap: 1.5rem;
+  padding: 1.5rem 1rem 2rem;
+}
+
+.almanac-body {
+  display: contents;
 }
 
 .almanac .habits {
   list-style: none;
   margin: 0;
   padding: 0;
+  max-width: 30rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
-.almanac .habits li {
-  margin-bottom: 1.5rem;
+.almanac .habit {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding-top: 1rem;
 }
 
-.almanac .habits p {
-  margin: 0 0 0.25rem;
+.almanac .habit p {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 
-/* A day per stroke: one gold line cut to its height, scaled to the strip's fullest day. Line work, never a fill. */
+.almanac .habit .today {
+  margin-bottom: 0.25rem;
+}
+
+.almanac .control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.almanac .control input {
+  width: 5rem;
+  text-align: right;
+}
+
+.almanac .control select {
+  min-width: 9rem;
+}
+
+/* A day per stroke: one gold line cut to its height, scaled to the strip's fullest day, on a baseline. Line work, never a fill. */
 .almanac .strip {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 1px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 16rem;
   height: 1.5rem;
-  margin-right: 1rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
   border-bottom: 1px solid var(--gold);
-  vertical-align: bottom;
 }
 
 .almanac .strip i {
-  width: 3px;
+  width: 0;
+  min-height: 0.2rem;
   border-left: 1px solid var(--gold);
 }
 
-.almanac .plan label + label {
-  margin-left: 1rem;
+/* A day with no time: a short tick on the baseline, dimmed, so the strip reads as days. */
+.almanac .strip i.empty {
+  opacity: 0.35;
 }
 
-.almanac .plan input {
-  width: 4rem;
+.almanac h3 {
+  margin: 0 0 0.5rem;
 }
 
+/* The history: day and habit at the left, time and yield in right-aligned tabular columns, under one head rule. */
 .almanac .history {
-  margin-bottom: 1.5rem;
+  width: 100%;
+  max-width: 36rem;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
 
+.almanac .history th {
+  text-align: left;
+  padding: 0 1rem 0.35rem 0;
+  border-bottom: 1px solid var(--gold);
+}
+
 .almanac .history td {
-  padding: 0.125rem 1rem 0.125rem 0;
+  padding: 0.3rem 1rem 0.3rem 0;
+  white-space: nowrap;
 }
 
-/* The flow screen: what is ready, the countdown, Pause and End, and nothing else. */
-.flow .timer {
-  display: inline-block;
-  margin: 0 1rem 0 0;
-  font-size: 1.5rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.flow button + button {
-  margin-left: 0.5rem;
-}
-
-/* The breather's calm screen: one line, and one quiet way back. */
-.breather .calm {
-  font-variant-numeric: tabular-nums;
-}
-
-.breather .quiet {
-  border-color: transparent;
-  opacity: 0.6;
-}
-
-/* The Begin flow dialog: engraved like every control, a thin gold rule around it. */
-.begin-flow {
-  max-width: 32rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--gold);
-}
-
-.begin-flow p {
-  margin: 0 0 0.75rem;
-}
-
-.begin-flow select,
-.begin-flow input {
-  font: inherit;
-  color: inherit;
-  background: var(--ground);
-  border: 1px solid var(--gold);
-  border-radius: 0;
-  padding: 0.2rem 0.4rem;
-  caret-color: var(--gold);
-}
-
-.begin-flow input[type='number'] {
-  width: 4.5rem;
-  margin-left: 0.5rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.begin-flow .lengths button + button {
-  margin-left: 0.25rem;
-}
-
-/* The chosen length: an engraved double rule, the same weight of line as a pressed control (no shadow). */
-.begin-flow button[aria-pressed='true'] {
-  border: 3px double var(--gold);
-  padding: calc(0.2rem - 2px) calc(0.75rem - 2px);
-}
-
-.begin-flow .begin-actions {
-  margin: 0;
+.almanac .history th:nth-child(n + 3),
+.almanac .history td:nth-child(n + 3) {
   text-align: right;
+}
+
+.almanac .history th:last-child,
+.almanac .history td:last-child {
+  padding-right: 0;
+}
+
+/* The habit's name may be long: it alone wraps. */
+.almanac .history td:nth-child(2) {
+  white-space: normal;
+}
+
+/* The Save disclosure: a label with a drawn chevron, under a faint rule; its field and buttons beneath. */
+.almanac .save {
+  position: relative;
+  max-width: 30rem;
+  padding: 0.5rem 0 0;
+}
+
+/* In one column the Save disclosure follows the habits, above a history that only grows. */
+.almanac .save {
+  order: 1;
+}
+
+.almanac .log {
+  order: 2;
+}
+
+.almanac .save summary {
+  min-height: 2.75rem;
+}
+
+.almanac .save div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.almanac .save button + button {
+  margin-left: 0;
+}
+
+@media (max-width: 29.99rem) {
+  .almanac .history th,
+  .almanac .history td {
+    padding-right: 0.6rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .almanac {
+    grid-template-columns: minmax(0, 30rem) minmax(0, 36rem);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'head head'
+      'habits log'
+      'save log';
+    column-gap: 4rem;
+    padding: 1.5rem 2rem 2rem;
+  }
+
+  .almanac h2 {
+    grid-area: head;
+  }
+
+  .almanac .habits {
+    grid-area: habits;
+  }
+
+  .almanac .log {
+    grid-area: log;
+  }
+
+  .almanac .save {
+    grid-area: save;
+    align-self: start;
+  }
 }
 
 /* The Grimoire's unseen dot: one quiet gold point of text beside the entry point's label, dimmed. Never a filled shape. */
@@ -139,19 +340,126 @@ button[data-unseen]::after {
   opacity: 0.6;
 }
 
+/*
+ * The Grimoire: the appeared entries in a list, and the opened one to read. On
+ * a phone, the list or the entry, with a way back; from 48rem, two panes, the
+ * list at the left and the entry at the right.
+ */
+.grimoire {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.grimoire-index,
+.grimoire-page {
+  padding: 1.5rem 1rem 2rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) transparent;
+}
+
+.grimoire h2 {
+  margin-bottom: 0.75rem;
+}
+
 .grimoire-list {
   list-style: none;
   padding: 0;
-  margin: 0 0 1rem;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
 }
 
-.grimoire-list li + li {
-  margin-top: 0.25rem;
+/* An entry's name, in the tabs' grammar: no box, quieter than the gold until it is the one opened. */
+.grimoire-list button {
+  min-height: 2.25rem;
+  padding: 0.2rem 0;
+  border-color: transparent;
+  text-align: left;
+  opacity: 0.72;
+  transition: opacity 150ms ease-out, border-color 150ms ease-out;
+}
+
+.grimoire-list button:hover {
+  opacity: 1;
+  box-shadow: none;
+}
+
+/* The opened entry: full gold, underlined by a solid rule, as the open tab and the view on screen are. */
+.grimoire-list button[aria-pressed='true'] {
+  opacity: 1;
+  border-bottom-color: var(--gold);
 }
 
 .grimoire-entry {
-  max-width: 32rem;
+  max-width: 36rem;
+}
+
+.grimoire-entry h3 {
+  margin: 0 0 0.75rem;
+}
+
+.grimoire-entry p {
   margin: 0 0 1rem;
+  line-height: 1.5;
+}
+
+.grimoire-empty {
+  margin: 0;
+  opacity: 0.72;
+}
+
+/* The way back to the list, on a phone: a quiet control led by a drawn chevron. */
+.grimoire .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin: -0.5rem 0 0.75rem -0.75rem;
+}
+
+.grimoire .back::before {
+  content: '';
+  width: 0.4em;
+  height: 0.4em;
+  border-left: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+  transform: rotate(45deg);
+}
+
+@media (max-width: 47.99rem) {
+  .grimoire[data-open] .grimoire-index,
+  .grimoire:not([data-open]) .grimoire-page {
+    display: none;
+  }
+}
+
+@media (min-width: 48rem) {
+  .grimoire {
+    grid-template-columns: clamp(13rem, 24vw, 17rem) minmax(0, 1fr);
+  }
+
+  /* The panes' divide: a faint rule the full height of the view. */
+  .grimoire::before {
+    content: '';
+    position: absolute;
+    top: 1.5rem;
+    bottom: 1.5rem;
+    left: clamp(13rem, 24vw, 17rem);
+    border-left: 1px solid var(--gold);
+    opacity: 0.3;
+  }
+
+  .grimoire-page {
+    padding: 1.5rem 2rem 2rem;
+  }
+
+  /* Both panes show at once: no way back is needed. */
+  .grimoire .back {
+    display: none;
+  }
 }
 
 /* An entry's small diagram, drawn in the hive's own grammar. */
@@ -198,7 +506,7 @@ button[data-unseen]::after {
   border: 1px solid var(--gold);
 }
 
-.swarm .ledger {
+.swarm .tally {
   display: flex;
   flex-wrap: wrap;
   gap: 0 2rem;

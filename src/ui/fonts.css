@@ -1,0 +1,52 @@
+/*
+ * The bundled symbol faces (spec 09, The map), so every planet, sign, element
+ * and alchemical glyph is a gold line glyph, offline, and none falls back to
+ * colour emoji. Both are Noto, under the SIL Open Font License 1.1
+ * (fonts/OFL.txt), subset from the Regular weights (Noto Sans Symbols 2.003,
+ * Noto Sans Symbols 2 2.008) to the codepoints in each unicode-range:
+ *
+ *   pyftsubset NotoSansSymbols-Regular.ttf --unicodes="U+263D-2644,U+2648-2653,U+1F700-1F773" --flavor=woff2 --layout-features='*'
+ *   pyftsubset NotoSansSymbols2-Regular.ttf --unicodes="U+2609,U+25C7" --flavor=woff2 --layout-features='*'
+ *
+ * Noto Sans Symbols 2 alone lacks ☽–♄, ♈–♓ and the alchemical block; those
+ * are in Noto Sans Symbols. It draws ☉ and the sigil's ◇.
+ * The ranges cover no letters, so the text face still sets every word.
+ */
+@font-face {
+  font-family: 'Noto Sans Symbols';
+  src: url('./fonts/NotoSansSymbols-subset.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+263D-2644, U+2648-2653, U+1F700-1F773;
+}
+
+@font-face {
+  font-family: 'Noto Sans Symbols 2';
+  src: url('./fonts/NotoSansSymbols2-subset.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+2609, U+25C7;
+}
+
+/*
+ * The text face (spec 09, Type): EB Garamond, one weight, bundled so the game
+ * sets in it offline. SIL Open Font License 1.1 (fonts/OFL-EBGaramond.txt).
+ * Instanced at wght 400 from google/fonts ofl/ebgaramond/EBGaramond[wght].ttf
+ * (Version 1.003), then subset to Latin and punctuation, keeping the small
+ * capitals (smcp, c2sc) and the tabular figures (tnum):
+ *
+ *   fonttools varLib.instancer 'EBGaramond[wght].ttf' wght=400 -o ebg-400.ttf
+ *   pyftsubset ebg-400.ttf --unicodes="U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2000-206F,U+2190-2193,U+2212" --layout-features='kern,liga,smcp,c2sc,tnum,lnum,onum,pnum,locl' --flavor=woff2
+ *
+ * Its range holds no glyph the symbol faces draw, so those still set ☉ and ◇.
+ */
+@font-face {
+  font-family: 'EB Garamond';
+  src: url('./fonts/EBGaramond-subset.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2000-206F, U+2190-2193, U+2212;
+}

@@ -1,9 +1,9 @@
 import { fmt, fmtRate, gt, lt, lte, toNumber, type Num } from '../engine/num';
 import { AutoSwarmInspector } from './AutoSwarm';
 import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
-import { signReadout } from './ZodiacRow';
+import { decanReadout, signReadout } from './zodiacReadout';
+import { textPresentation } from './glyph';
 import { queenEffectLine, queenReadout } from './QueenRow';
-import { decanReadout } from './DecanRow';
 import { heartStoneLines } from './Stone';
 import {
   absorbedShare,
@@ -174,10 +174,11 @@ export function Inspector({ state, rates, inspected, dispatch, now }: InspectorP
   // A sanctum's name line is dim, and an averse shell's: their glyphs are dim on the map.
   const dimName = cellState?.kind === 'sealed' && (cellState.sanctum !== null || shellAt(state.hive, keyOf(cell!)) !== null || signShellAt(state.hive, keyOf(cell!)) !== null) && isMapped(state.hive, cell!);
   return (
-    <aside class="inspector" aria-label="Inspector">
+    // Keyed by what it reads, so a new selection mounts afresh and fades in (spec 09, Motion).
+    <aside key={JSON.stringify(inspected)} class="inspector" aria-label="Inspector">
       {lines.map((line, i) => (
         <p key={i} class={i === 0 && dimName ? 'dim' : undefined}>
-          {line}
+          {textPresentation(line)}
         </p>
       ))}
       {cell && <TargetControl state={state} cell={cell} dispatch={dispatch} now={now} />}

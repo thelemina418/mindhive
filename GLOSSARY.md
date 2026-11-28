@@ -12,7 +12,7 @@ _Avoid_: Board (in player-facing copy), grid, comb, layer
 
 **Cell**:
 One hex of the hive. Cells are rare, precious and unlocked slowly.
-_Avoid_: Tile, slot, hex
+_Avoid_: Tile (for a map cell; a tile is a Glyphs-tab entry), slot, hex
 
 **Heart**:
 The fixed central cell of the hive, from which the hive grows outward in rings. In Rubedo, Spirit that reaches it fills the Philosopher's Stone instead of making honey. Kether is the Heart's role on the Tree, never its name in copy.
@@ -364,3 +364,23 @@ _Avoid_: Planner, dashboard, stats page, journal
 **Inspector**:
 The fixed panel that shows the full readout of whatever the player has clicked.
 _Avoid_: Tooltip, popover, details drawer
+
+**Session bar**:
+The fixed bar at the top of every screen that reports the current mode of play (tending, flow, paused, breather), shows the clock, and holds the one action that moves the cadence on. It reports state; its buttons name the action they perform. In flow the clock itself is the control that pauses and resumes.
+_Avoid_: Header, toolbar, console
+
+**Ledger**:
+The strip beneath the session bar that shows the hive's stores and the Goal: honey, royal jelly, Spirit. Production is read here, never in the session bar.
+_Avoid_: Resource bar, HUD, stats
+
+**Tending panel**:
+The tabbed panel beside the map where the player spends and arranges during tending: glyphs, the zodiac, the Queen row and the planets. Each tab appears when the game discloses it.
+_Avoid_: Shop, sidebar, upgrades menu
+
+**Tile**:
+One entry on the tending panel's Glyphs tab: a variety's glyph, its name and `N left`, picked up or dragged onto the map from there. A fully placed variety's tile is muted but stays in place. Never a cell of the map.
+_Avoid_: Card, chip, button
+
+**Flow panel**:
+What stands where the tending panel stands during a flow session: the attuned planet's level, the conquest of the target, the Stone, and what is ready to tend. It only reads; nothing in it can be acted on.
+_Avoid_: Session stats, live view

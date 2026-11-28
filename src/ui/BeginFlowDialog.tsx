@@ -77,69 +77,87 @@ export function BeginFlowDialog({ state, draft, dispatch, now }: BeginFlowDialog
 
   return (
     <section class="begin-flow" role="dialog" aria-label="Begin flow">
-      {creating ? (
-        <p class="new-habit">
-          <label>
-            Habit{' '}
-            <input name="name" type="text" value={creating.name} onInput={(e) => set({ creating: { ...creating, name: valueOf(e) } })} />
-          </label>{' '}
-          <select
-            name="planet"
-            aria-label="Planet"
-            value={creating.planet}
-            onInput={(e) => set({ creating: { ...creating, planet: valueOf(e) as Planet } })}
-          >
-            {unsealedPlanets(state).map((p) => (
-              <option key={p} value={p} selected={p === creating.planet}>{`${PLANET_SYMBOL[p]} ${p}`}</option>
-            ))}
-          </select>
-        </p>
-      ) : (
-        <p class="habit">
-          <label>
-            Habit{' '}
-            <select name="habit" value={d.habit ?? ''} onInput={(e) => set({ habit: valueOf(e) })}>
+      {/* A form on a grid: the labels in one column, their controls aligned in the next. */}
+      <div class="field">
+        <label class="label" for="begin-habit">
+          Habit
+        </label>
+        {creating ? (
+          <div class="control new-habit">
+            <input
+              id="begin-habit"
+              name="name"
+              type="text"
+              placeholder="Name"
+              value={creating.name}
+              onInput={(e) => set({ creating: { ...creating, name: valueOf(e) } })}
+            />
+            <select
+              name="planet"
+              aria-label="Planet"
+              value={creating.planet}
+              onInput={(e) => set({ creating: { ...creating, planet: valueOf(e) as Planet } })}
+            >
+              {unsealedPlanets(state).map((p) => (
+                <option key={p} value={p} selected={p === creating.planet}>{`${PLANET_SYMBOL[p]} ${p}`}</option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <div class="control habit">
+            <select id="begin-habit" name="habit" value={d.habit ?? ''} onInput={(e) => set({ habit: valueOf(e) })}>
               {state.habits.map((h) => (
                 <option key={h.id} value={h.id} selected={h.id === d.habit}>{`${h.name} · ${PLANET_SYMBOL[h.planet]}`}</option>
               ))}
             </select>
-          </label>{' '}
-          <button type="button" onClick={() => set({ creating: newHabit(state) })}>
-            + New habit
-          </button>
-        </p>
-      )}
-      <p class="lengths">
-        Length{' '}
-        {LENGTHS.presets.map((m) => (
-          <button key={m} type="button" aria-pressed={d.custom === null && d.minutes === m} onClick={() => set({ minutes: m, custom: null })}>
-            {String(m)}
-          </button>
-        ))}
-        <button type="button" aria-pressed={d.custom !== null} onClick={() => set({ custom: d.custom ?? '' })}>
-          custom
-        </button>
-        {d.custom !== null && (
-          <input
-            name="minutes"
-            type="number"
-            min={LENGTHS.min}
-            max={LENGTHS.max}
-            step={1}
-            value={d.custom}
-            aria-label="Minutes"
-            onInput={(e) => set({ custom: valueOf(e) })}
-          />
+            <button type="button" class="quiet" onClick={() => set({ creating: newHabit(state) })}>
+              + New habit
+            </button>
+          </div>
         )}
-      </p>
-      <p class="begin-actions">
-        <button type="button" onClick={() => (draft.value = null)}>
+      </div>
+      <div class="field">
+        <span class="label" id="begin-length">
+          Length
+        </span>
+        <div class="control lengths">
+          {/* One segmented row: the presets and custom, of equal width. */}
+          <div class="segments" role="group" aria-labelledby="begin-length">
+            {LENGTHS.presets.map((m) => (
+              <button key={m} type="button" aria-pressed={d.custom === null && d.minutes === m} onClick={() => set({ minutes: m, custom: null })}>
+                {String(m)}
+              </button>
+            ))}
+            <button type="button" aria-pressed={d.custom !== null} onClick={() => set({ custom: d.custom ?? '' })}>
+              custom
+            </button>
+          </div>
+          {d.custom !== null && (
+            <span class="custom">
+              <input
+                name="minutes"
+                type="number"
+                inputMode="numeric"
+                min={LENGTHS.min}
+                max={LENGTHS.max}
+                step={1}
+                value={d.custom}
+                aria-label="Minutes"
+                onInput={(e) => set({ custom: valueOf(e) })}
+              />
+              <span aria-hidden="true">min</span>
+            </span>
+          )}
+        </div>
+      </div>
+      <div class="begin-actions">
+        <button type="button" class="quiet" onClick={() => (draft.value = null)}>
           Cancel
-        </button>{' '}
-        <button type="button" disabled={!ready} onClick={begin}>
+        </button>
+        <button type="button" class="primary" disabled={!ready} onClick={begin}>
           Begin
         </button>
-      </p>
+      </div>
     </section>
   );
 }

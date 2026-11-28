@@ -43,7 +43,8 @@ describe('the cadence loop (spec 03 acceptance)', () => {
 
     host.dispatch({ type: 'takeBreather', at: 1_620_000 });
     host.frame(1_680_000);
-    expect(screen(host.state.value)).toContain('Step away. The hive is working. 4:00');
+    expect(screen(host.state.value)).toContain('Step away. The hive is working.');
+    expect(screen(host.state.value)).toMatch(/role="timer"[^>]*>4:00</);
     createSaveStore(storage).save(host.state.value);
 
     // Closed for an hour; reopened, the breather has ended by itself.

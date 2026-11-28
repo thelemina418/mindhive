@@ -88,6 +88,13 @@ describe('the Almanac', () => {
     expect(after.planetTime).toEqual(played().planetTime);
   });
 
+  it('heads the history’s columns: day, habit, time, yield', () => {
+    const heads = ui(played())
+      .find((n) => n.type === 'th')
+      .map((n) => n.props.children);
+    expect(heads).toEqual(['Day', 'Habit', 'Time', 'Yield']);
+  });
+
   it('changes no honey, Tide, hive or rates through any of its actions', () => {
     const u = ui(played());
     u.input('Writing intention, minutes a day', '30');
@@ -103,7 +110,9 @@ describe('the Almanac', () => {
   it('lists the sessions and breathers in order: day, habit, credited minutes, honey', () => {
     const rows = ui(played())
       .find((n) => n.type === 'tr')
-      .map((r) => findAll(r.props.children, (n) => n.type === 'td').map((c) => c.props.children));
+      .map((r) => findAll(r.props.children, (n) => n.type === 'td').map((c) => c.props.children))
+      // The head row names the columns and holds no cells.
+      .filter((cells) => cells.length > 0);
     expect(rows).toEqual([
       ['d3', 'Writing', '50 min', '+300 honey'],
       ['d4', 'Breather', '—', '+40 honey'],

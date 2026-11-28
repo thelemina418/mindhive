@@ -1,14 +1,15 @@
 import { releaseCapture } from './drag';
 import { ELEMENT_SYMBOL } from './format';
+import { textPresentation } from './glyph';
 import { StoneMark } from './Stone';
+import { Lattice } from './Lattice';
+import { centre, corners, drawnAs, SIZE, type Drawn } from './mapGeometry';
 import {
-  inTheAbyss,
   CATALOGUE,
   cellsWithin,
   neighbours,
   ring,
   HIVE_RADIUS,
-  isMapped,
   PATHS,
   keyOf,
   PLANET_SYMBOL,
@@ -19,6 +20,7 @@ import {
   type ActivePath,
   type SupernalPoint,
   type CellState,
+  type Element,
   type Content,
   type Hex,
   type Hive,
@@ -26,34 +28,12 @@ import {
   type Route,
 } from '../engine/engine';
 
-/** Centre-to-corner size of one hex, in SVG units. */
-const SIZE = 10;
-const SQRT3 = Math.sqrt(3);
-
-/** The centre of a flat-top hex in SVG units, the Heart at the origin. */
-const centre = (c: Hex): [number, number] => [SIZE * 1.5 * c.q, SIZE * SQRT3 * (c.r + c.q / 2)];
-
-/** The six corners of a flat-top hex of `size` around (x, y), as an SVG points list. */
-function corners(x: number, y: number, size: number): string {
-  return [0, 1, 2, 3, 4, 5]
-    .map((i) => {
-      const a = (Math.PI / 3) * i;
-      return `${(x + size * Math.cos(a)).toFixed(2)},${(y + size * Math.sin(a)).toFixed(2)}`;
-    })
-    .join(' ');
-}
-
-/** An inverted (point-down) triangle around (x, y): the mark of a qliphah. */
-function inverted(x: number, y: number, size: number): string {
-  const h = size * 0.5;
-  return `${x - h},${(y - h * 0.6).toFixed(2)} ${x + h},${(y - h * 0.6).toFixed(2)} ${x},${(y + h).toFixed(2)}`;
-}
-
 /**
- * How a cell is drawn: its state, or unmapped when it lies beyond the arc's
- * max radius; once ♄ is unsealed, unmapped ring 5 is the Abyss.
+ * Where a locked qliphah's sanctum or averse glyph stands, as an offset from
+ * its centre: a small mark toward the hex's upper-right corner, so the lock
+ * keeps the centre and the two never overlap.
  */
-type Drawn = CellState['kind'] | 'abyss';
+const CORNER: readonly [number, number] = [SIZE * 0.55 * Math.cos(-Math.PI / 3), SIZE * 0.55 * Math.sin(-Math.PI / 3)];
 
 const LABEL: Record<Drawn, string> = {
   heart: 'Heart',
@@ -62,12 +42,6 @@ const LABEL: Record<Drawn, string> = {
   unmapped: 'Unmapped',
   abyss: 'Abyss',
 };
-
-/** How `cell` is drawn on `hive` (`Drawn`). */
-function drawnAs(hive: Hive, cell: Hex): Drawn {
-  const kind = isMapped(hive, cell) ? hive.cells[keyOf(cell)]!.kind : 'unmapped';
-  return inTheAbyss(hive, cell) ? 'abyss' : kind;
-}
 
 /** Where each Supernal point stands, in degrees, as on the Tree: Kether above, Chokmah to the right, Binah to the left. */
 const POINT_ANGLE: Readonly<Record<SupernalPoint, number>> = { Binah: 150, Chokmah: 30, Kether: -90 };
@@ -191,18 +165,18 @@ function Cell({ hive, targetShare, supernalsLit, stoneStages, cell, picked, insp
       {drawn === 'heart' && <polygon class="engraved" points={corners(x, y, SIZE * 0.7)} />}
       {drawn === 'heart' && stoneStages !== null && <StoneMark x={x} y={y} r={SIZE * 0.45} stages={stoneStages} />}
       {drawn === 'open' && hive.crystals.includes(k) && <polygon class="crystal" points={corners(x, y, SIZE * 0.62)} />}
-      {drawn === 'sealed' && <polygon class="shell" points={inverted(x, y, SIZE)} />}
       {/* Visible from the start of Citrinitas, on the Abyss before the swarms have paid enough to map it (#31). */}
       {((drawn === 'sealed' && state.kind === 'sealed' && state.sanctum === 'Supernals') || (drawn === 'abyss' && hive.sanctums.Supernals === k)) && <Supernals x={x} y={y} lit={supernalsLit} />}
+      {/* One mark at the centre: a sanctum's planet, else a shell's averse glyph, else the lock. A drawn lock keeps the centre, the glyph moved to the corner. */}
       {drawn === 'sealed' && state.kind === 'sealed' && state.sanctum && state.sanctum !== 'Supernals' && (
-        <text class="sanctum" x={x} y={y} text-anchor="middle" dominant-baseline="central">
+        <SealedMark cls="sanctum" x={x} y={y} corner={drawsLock(state)}>
           {PLANET_SYMBOL[state.sanctum]}
-        </text>
+        </SealedMark>
       )}
-      {drawn === 'sealed' && state.kind === 'sealed' && <Averse hive={hive} k={k} x={x} y={y} locked={state.lock !== null} />}
+      {drawn === 'sealed' && state.kind === 'sealed' && <Averse hive={hive} k={k} x={x} y={y} corner={drawsLock(state)} />}
       {/* The Supernals' Spirit lock is their mark: Spirit's hue stays on Spirit qi alone. */}
-      {drawn === 'sealed' && state.kind === 'sealed' && state.lock && state.lock !== 'Spirit' && (
-        <text class={`lock ${state.lock.toLowerCase()}`} x={x} y={y + SIZE * 0.1} text-anchor="middle" dominant-baseline="central">
+      {drawn === 'sealed' && state.kind === 'sealed' && drawsLock(state) && state.lock && (
+        <text class={`lock ${state.lock.toLowerCase()}`} x={x} y={y} text-anchor="middle" dominant-baseline="central">
           {ELEMENT_SYMBOL[state.lock]}
         </text>
       )}
@@ -213,21 +187,44 @@ function Cell({ hive, targetShare, supernalsLit, stoneStages, cell, picked, insp
   );
 }
 
+/** Whether a sealed cell's lock is drawn: every element's but Spirit's, which the Supernals' points stand for. */
+const DRAWN_LOCKS: ReadonlySet<Element> = new Set(['Fire', 'Water', 'Air', 'Earth']);
+const drawsLock = (state: Extract<CellState, { kind: 'sealed' }>): boolean => (state.lock ? DRAWN_LOCKS.has(state.lock) : false);
+
+/**
+ * A qliphah's sanctum or averse glyph, dim gold: at the centre, or, on a cell
+ * whose lock keeps the centre, a small mark at the top corner (class
+ * `corner`). `turned` draws it upside down about its own position.
+ */
+function SealedMark({ cls, x, y, corner, turned = false, children }: { cls: string; x: number; y: number; corner: boolean; turned?: boolean; children: string }) {
+  const [gx, gy] = corner ? [x + CORNER[0], y + CORNER[1]] : [x, y];
+  return (
+    <text
+      class={`${cls}${corner ? ' corner' : ''}`}
+      x={gx.toFixed(2)}
+      y={gy.toFixed(2)}
+      transform={turned ? `rotate(180 ${gx.toFixed(2)} ${gy.toFixed(2)})` : undefined}
+      text-anchor="middle"
+      dominant-baseline="central"
+    >
+      {children}
+    </text>
+  );
+}
+
 /**
  * An averse shell's mark (#35, #45): its planet's or sign's glyph turned
  * upside down and dim, where a sanctum's stands upright. Gold only. On a
- * locked shell it is smaller and raised clear of the lock's element symbol,
- * which keeps the centre.
+ * locked shell it is the small corner mark, the lock keeping the centre.
  */
-function Averse({ hive, k, x, y, locked }: { hive: Hive; k: string; x: number; y: number; locked: boolean }) {
+function Averse({ hive, k, x, y, corner }: { hive: Hive; k: string; x: number; y: number; corner: boolean }) {
   const planet = shellAt(hive, k);
   const sign = signShellAt(hive, k);
   if (!planet && !sign) return null;
-  const gy = locked ? y - SIZE * 0.35 : y;
   return (
-    <text class={`averse${locked ? ' locked' : ''}`} x={x} y={gy} transform={`rotate(180 ${x} ${gy.toFixed(2)})`} text-anchor="middle" dominant-baseline="central">
-      {planet ? PLANET_SYMBOL[planet] : signInfo(sign!).symbol}
-    </text>
+    <SealedMark cls="averse" x={x} y={y} corner={corner} turned>
+      {planet ? PLANET_SYMBOL[planet] : textPresentation(signInfo(sign!).symbol)}
+    </SealedMark>
   );
 }
 
@@ -289,7 +286,7 @@ const STEP_SECONDS = 0.9;
  * to the next toward the Heart, coloured by the tint of the qi leaving that
  * cell (raw qi pale gold). The only hue on screen. Stranded routes have none.
  */
-function Dots({ routes }: { routes: readonly Route[] }) {
+function Dots({ routes, still }: { routes: readonly Route[]; still: boolean }) {
   return (
     <g class="flow" aria-hidden="true">
       {routes.flatMap(({ source, cells, tints }) =>
@@ -306,13 +303,16 @@ function Dots({ routes }: { routes: readonly Route[] }) {
                   data-source={keyOf(source)}
                   data-tint={tint ?? 'raw'}
                   r={SIZE * 0.12}
+                  {...(still ? { cx: ((x1 + x2) / 2).toFixed(2), cy: ((y1 + y2) / 2).toFixed(2) } : {})}
                 >
-                  <animateMotion
-                    from={`${x1.toFixed(2)},${y1.toFixed(2)}`}
-                    to={`${x2.toFixed(2)},${y2.toFixed(2)}`}
-                    dur={`${STEP_SECONDS}s`}
-                    repeatCount="indefinite"
-                  />
+                  {!still && (
+                    <animateMotion
+                      from={`${x1.toFixed(2)},${y1.toFixed(2)}`}
+                      to={`${x2.toFixed(2)},${y2.toFixed(2)}`}
+                      dur={`${STEP_SECONDS}s`}
+                      repeatCount="indefinite"
+                    />
+                  )}
                 </circle>
               );
             }),
@@ -356,13 +356,16 @@ export interface HiveMapProps {
   paths: readonly ActivePath[];
   /** A path's letter was clicked. */
   onPath: (path: PathName) => void;
+  /** Reduced motion: each qi dot holds still midway along its step, where it otherwise moves. */
+  still?: boolean;
 }
 
-export function HiveMap({ hive, targetShare = 0, supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, onPath }: HiveMapProps) {
+export function HiveMap({ hive, targetShare = 0, supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, onPath, still = false }: HiveMapProps) {
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
   return (
     <svg class="hive-map" viewBox={VIEW} role="img" aria-label="Hive">
+      <Lattice hive={hive} />
       {cellsWithin(HIVE_RADIUS).map((c) => (
         <Cell
           key={keyOf(c)}
@@ -382,7 +385,7 @@ export function HiveMap({ hive, targetShare = 0, supernalsLit = [], stoneStages 
       {paths.map((p) => (
         <PathLine key={p.path} path={p} onClick={() => onPath(p.path)} />
       ))}
-      <Dots routes={routes} />
+      <Dots routes={routes} still={still} />
     </svg>
   );
 }
