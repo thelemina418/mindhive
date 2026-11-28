@@ -107,8 +107,7 @@ describe('App', () => {
       const buttons = findAll(tree, (n) => n.type === 'button').map((n) => n.props.children);
       expect(buttons).toEqual(expect.arrayContaining(['Begin flow', 'Take breather · 10 min']));
       expect(buttons).not.toContain('Continue');
-      const out = html(ended(3000));
-      expect(out.indexOf('Breather banked')).toBeLessThan(out.indexOf('Begin flow'));
+      expect(html(ended(3000))).toContain('Breather banked');
     });
   });
 
@@ -171,7 +170,7 @@ describe('App', () => {
     it('shows only the hive, honey, Ready to tend, the timer, Pause and End', () => {
       const v = ui(flowing());
       expect(v.buttons).toEqual(['Pause', 'End']);
-      expect(v.html).toContain('Honey · 377');
+      expect(v.html.replace(/<[^>]+>/g, '')).toContain('Honey · 377');
       // ☽ unplaced, and 377 honey affords ♌ and ♋.
       expect(v.html).toContain('Ready to tend · 3');
       expect(v.html).toContain('21:04');
@@ -258,11 +257,12 @@ describe('App', () => {
       expect(apply(s, { type: 'takeBreather', at: 3_000_000 }).breather?.length).toBe(720);
     });
 
-    it('shows the calm screen with the time left, and one quiet early-return control', () => {
+    it('shows the calm line, the time left on the clock, and one early-return control', () => {
       const s = advanceTo(apply(banked(), { type: 'takeBreather', at: 3_000_000 }), 3_019_000);
       const v = ui(s);
-      expect(v.html).toContain('Step away. The hive is working. 9:41');
-      expect(v.buttons).toEqual(['Return early']);
+      expect(v.html).toContain('Step away. The hive is working.');
+      expect(v.html).toMatch(/role="timer"[^>]*>9:41</);
+      expect(v.buttons).toEqual(['Return early', 'Hive', 'Almanac', 'Grimoire']);
       expect(v.html).not.toContain('class="allowance');
       expect(v.html).not.toContain('Begin flow');
       button(v.tree, 'Return early')!.props.onClick();

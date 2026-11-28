@@ -106,7 +106,7 @@ describe('the Supernals sanctum in the Inspector', () => {
 describe('the Abyss Grimoire entry', () => {
   const opened = (s: GameState) => {
     const state = { ...s, grimoire: { appeared: [...s.grimoire.appeared, 'Abyss' as Concept], seen: [] } };
-    return render(<Grimoire state={state} entry={signal<Concept | null>('Abyss')} dispatch={() => {}} now={() => 0} onBack={() => {}} />);
+    return render(<Grimoire state={state} entry={signal<Concept | null>('Abyss')} dispatch={() => {}} now={() => 0} />);
   };
 
   it('is titled Abyss and names the Supernals and Spirit', () => {

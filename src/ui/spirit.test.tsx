@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { signal } from '@preact/signals';
+import { render } from 'preact-render-to-string';
 import { App } from './App';
 import { inspect } from './Inspector';
 import { findAll } from './vnode.test-helper';
@@ -39,7 +40,7 @@ describe('Spirit in the UI', () => {
   });
 
   it('shows a Spirit readout beside honey once Spirit has formed, and keeps it', () => {
-    const readouts = (s: GameState) => findAll(tree(s), (n) => n.props.class === 'readout').map((n) => [n.props.children].flat().join(''));
+    const readouts = (s: GameState) => findAll(tree(s), (n) => n.props.class === 'entry').map((n) => render(n).replace(/<[^>]+>/g, ''));
     expect(readouts(reveal(laid(THREE))).some((r) => r.startsWith('Spirit'))).toBe(false);
     const met = reveal(laid(FOUR));
     expect(readouts(met)).toContain(`Spirit · ${fmtRate(hiveRates(met).spirit)} qi/s at the Heart`);

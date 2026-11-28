@@ -22,7 +22,7 @@ export function SwarmDialog({ state, open, dispatch, now }: SwarmDialogProps) {
   };
   return (
     <section class="swarm" role="dialog" aria-label="Swarm">
-      <div class="ledger">
+      <div class="tally">
         <div>
           <h3>Resets</h3>
           <ul aria-label="Resets">

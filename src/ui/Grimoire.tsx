@@ -281,14 +281,13 @@ export interface GrimoireProps {
   entry?: Signal<Concept | null> | undefined;
   dispatch: (action: Action) => void;
   now: () => number;
-  onBack: () => void;
 }
 
 /**
  * The Grimoire view: the appeared entries by title. Opening one shows it in
  * place and marks it seen. The one quiet dot is on the entry point, never here.
  */
-export function Grimoire({ state, entry, dispatch, now, onBack }: GrimoireProps) {
+export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
   const entries = grimoireEntries(state);
   const opened = entry?.value && entries.some((e) => e.concept === entry.value) ? entry.value : null;
   const open = (concept: Concept) => {
@@ -316,9 +315,6 @@ export function Grimoire({ state, entry, dispatch, now, onBack }: GrimoireProps)
           {opened === 'Abyss' && inRubedo(state) && <p class="coda">{ABYSS_CODA}</p>}
         </article>
       )}
-      <button type="button" onClick={onBack}>
-        Hive
-      </button>
     </section>
   );
 }

@@ -1,0 +1,232 @@
+import { describe, expect, it } from 'vitest';
+import { render } from 'preact-render-to-string';
+import { signal } from '@preact/signals';
+import type { VNode } from 'preact';
+import { App, type View } from './App';
+import { openDraft } from './BeginFlowDialog';
+import { findAll } from './vnode.test-helper';
+import { cssRules } from './css.test-helper';
+import { D } from '../engine/num';
+import { advance, advanceTo, apply, goal, initialState, type Action, type GameState } from '../engine/engine';
+import { startFlow } from '../engine/flow.test-helper';
+
+type Node = VNode<Record<string, unknown> & { children?: unknown }>;
+const classes = (n: Node) => String(n.props.class ?? '').split(' ');
+const hasClass = (name: string) => (n: Node) => classes(n).includes(name);
+
+/** The App over `state`, rendered both as HTML and as a walkable tree. */
+const ui = (state: GameState, opts: { view?: View; begin?: boolean } = {}) => {
+  const sent: Action[] = [];
+  const view = signal<View>(opts.view ?? 'hive');
+  const begin = signal(opts.begin ? openDraft(state) : null);
+  const props = { state: signal(state), dispatch: (a: Action) => sent.push(a), now: () => 5, picked: signal(null), drag: signal(null), inspected: signal(null), begin, view };
+  const tree = () => App(props);
+  const html = () => render(<App {...props} />);
+  const only = (match: (n: Node) => boolean) => {
+    const hits = findAll(tree(), match);
+    expect(hits).toHaveLength(1);
+    return hits[0]!;
+  };
+  const bar = () => only(hasClass('session-bar'));
+  const barHtml = () => render(bar());
+  const barButtons = () => findAll(bar(), (n) => n.type === 'button').map((n) => n.props.children);
+  const click = (label: string) => {
+    const hit = findAll(tree(), (n) => n.type === 'button' && n.props.children === label);
+    expect(hit, label).toHaveLength(1);
+    (hit[0]!.props.onClick as () => void)();
+  };
+  return { sent, view, begin, tree, html, only, bar, barHtml, barButtons, click };
+};
+
+/** A first session of one minute, ended and dismissed back to tending: the views are disclosed. */
+const played = () => {
+  const s = apply(advance(startFlow(initialState(), 0), 60, 'flow'), { type: 'endFlow', at: 60_000 });
+  return apply(s, { type: 'dismiss', at: 60_000 });
+};
+/** 236 s into a 25-minute session: 21:04 left. */
+const flowing = () => advance(startFlow(played(), 120_000), 236, 'flow');
+/** Sol on A, 50 visible minutes of flow, dismissed: a 10-minute breather banked. */
+const banked = () => {
+  let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+  s = advanceTo(startFlow(s, 0, 50), 0);
+  s = advanceTo(s, 3_000_000);
+  return apply(s, { type: 'dismiss', at: 3_000_000 });
+};
+/** 19 s into the 10-minute breather: 9:41 left. */
+const breathing = () => advanceTo(apply(banked(), { type: 'takeBreather', at: 3_000_000 }), 3_019_000);
+/** A session ended with 14 minutes hidden: the honesty question is owed. */
+const owing = () => {
+  let s = startFlow(initialState(), 0);
+  s = apply(s, { type: 'hide', at: 0 });
+  s = advance(s, 840, 'flow');
+  s = apply(s, { type: 'show', at: 840_000 });
+  return apply(s, { type: 'endFlow', at: 840_000 });
+};
+
+const status = (s: GameState) => render(ui(s).only(hasClass('status')));
+const clock = (s: GameState) => ui(s).only((n) => n.props.role === 'timer');
+const progress = (s: GameState) => String((ui(s).only(hasClass('progress')).props.style as Record<string, string>).transform);
+
+describe('the session bar', () => {
+  describe('reports the mode as a status word', () => {
+    it('Tending', () => expect(status(initialState())).toContain('Tending'));
+    it('In flow', () => expect(status(flowing())).toContain('In flow'));
+    it('Paused', () => expect(status(apply(flowing(), { type: 'pause', at: 356_000 }))).toContain('Paused'));
+    it('Breather', () => expect(status(breathing())).toContain('Breather'));
+  });
+
+  describe('the clock', () => {
+    it('counts down a planned flow session', () => expect(render(clock(flowing()))).toContain('21:04'));
+    it('counts down a breather', () => expect(render(clock(breathing()))).toContain('9:41'));
+    it('is empty in tending', () => expect(render(clock(played()))).not.toMatch(/\d/));
+    it('sits in the bar', () => expect(ui(flowing()).barHtml()).toMatch(/role="timer"[^>]*>21:04</));
+  });
+
+  describe('the progress line', () => {
+    it('fills as a planned flow session runs: 236 s of 1 500', () => expect(progress(flowing())).toBe(`scaleX(${236 / 1500})`));
+    it('holds still while paused', () => {
+      const paused = apply(flowing(), { type: 'pause', at: 356_000 });
+      expect(progress(advance(paused, 600, 'tending'))).toBe(`scaleX(${236 / 1500})`);
+    });
+    it('runs down as a breather passes: 581 s of 600 left', () => expect(progress(breathing())).toBe(`scaleX(${581 / 600})`));
+    it('is empty in tending', () => expect(progress(played())).toBe('scaleX(0)'));
+  });
+
+  describe('the controls, each naming its action', () => {
+    it('in tending: Begin flow, then the views', () => {
+      expect(ui(played()).barButtons()).toEqual(['Begin flow', 'Hive', 'Almanac', 'Grimoire']);
+    });
+
+    it('in tending with a breather banked: Take breather · N min beside Begin flow', () => {
+      expect(ui(banked()).barButtons()).toEqual(['Begin flow', 'Take breather · 10 min', 'Hive', 'Almanac', 'Grimoire']);
+    });
+
+    it('in flow: Pause, End, then the views', () => {
+      expect(ui(flowing()).barButtons()).toEqual(['Pause', 'End', 'Hive', 'Almanac', 'Grimoire']);
+    });
+
+    it('while paused: Resume in place of Pause', () => {
+      expect(ui(apply(flowing(), { type: 'pause', at: 356_000 })).barButtons()).toEqual(['Resume', 'End', 'Hive', 'Almanac', 'Grimoire']);
+    });
+
+    it('in a breather: Return early, then the views', () => {
+      const v = ui(breathing());
+      expect(v.barButtons()).toEqual(['Return early', 'Hive', 'Almanac', 'Grimoire']);
+      v.click('Return early');
+      expect(v.sent).toEqual([{ type: 'endBreather', at: 5 }]);
+    });
+
+    it('shows no view buttons before the views are disclosed', () => {
+      expect(ui(initialState()).barButtons()).toEqual(['Begin flow']);
+    });
+
+    it('marks the view on screen as pressed', () => {
+      expect(ui(played(), { view: 'almanac' }).barHtml()).toMatch(/aria-pressed="true"[^>]*>Almanac</);
+      expect(ui(played()).barHtml()).toMatch(/aria-pressed="true"[^>]*>Hive</);
+    });
+
+    it('on phones, moves Pause and the views to a second row, keeping status, clock and main action on the first', () => {
+      const v = ui(flowing());
+      expect(render(v.only(hasClass('pause')))).toContain('Pause');
+      expect(findAll(v.only(hasClass('bar-main')), (n) => n.type === 'button').map((n) => n.props.children)).toEqual(['End']);
+      expect(findAll(v.only(hasClass('views')), (n) => n.type === 'button').map((n) => n.props.children)).toEqual(['Hive', 'Almanac', 'Grimoire']);
+      const bar = cssRules().find((r) => r.sel === '.session-bar' && !r.media)!.body;
+      expect(bar).toMatch(/grid-template-areas:\s*'status clock main'\s*'pause views views'/);
+    });
+  });
+
+  describe('Begin flow', () => {
+    it('opens a sheet dropped from the bar, with the map still behind it', () => {
+      const v = ui(played());
+      v.click('Begin flow');
+      expect(v.begin.value).not.toBeNull();
+      const open = ui(played(), { begin: true });
+      const sheet = open.only(hasClass('sheet'));
+      expect(render(sheet)).toContain('class="begin-flow"');
+      expect(open.html()).toContain('class="hive-map"');
+      // The bar keeps its Begin flow, now closing the sheet.
+      expect(open.barHtml()).toMatch(/aria-expanded="true"[^>]*>Begin flow</);
+    });
+
+    it('closes the sheet from the bar', () => {
+      const v = ui(played(), { begin: true });
+      v.click('Begin flow');
+      expect(v.begin.value).toBeNull();
+    });
+  });
+
+  describe('the honesty question', () => {
+    it('takes over the bar until it is answered', () => {
+      const v = ui(owing());
+      expect(v.barHtml()).toMatch(/Away 14 min — <button[^>]*>Working<\/button> · <button[^>]*>Not working<\/button>/);
+      expect(v.barButtons()).toEqual(['Working', 'Not working']);
+      expect(v.html()).not.toContain('Begin flow');
+      expect(findAll(v.tree(), (n) => n.props.role === 'timer')).toHaveLength(0);
+    });
+  });
+
+  it('stands over the Almanac and the Grimoire, which open in place of the map and the column', () => {
+    for (const view of ['almanac', 'grimoire'] as const) {
+      const v = ui(played(), { view });
+      expect(v.barButtons()).toContain('Hive');
+      expect(v.html()).not.toContain('class="hive-map"');
+      expect(findAll(v.tree(), hasClass('side'))).toHaveLength(0);
+      v.click('Hive');
+      expect(v.view.value).toBe('hive');
+    }
+  });
+
+  it('keeps a fixed height', () => {
+    const bar = cssRules().find((r) => r.sel === '.session-bar');
+    expect(bar?.body).toMatch(/(^|;)\s*height:/);
+  });
+});
+
+describe('the ledger', () => {
+  const ledger = (s: GameState) => render(ui(s).only(hasClass('ledger')));
+
+  it('reads Honey first, as name · number', () => expect(ledger({ ...initialState(), honey: D(377) })).toMatch(/Honey[^<]*<\/span>[^<]*<span[^>]*>377/));
+
+  it('shows the Goal in tending', () => expect(ledger(initialState())).toContain(goal(initialState())));
+
+  it('lies beneath the bar, never in it', () => {
+    const v = ui({ ...initialState(), honey: D(377) });
+    expect(v.barHtml()).not.toContain('Honey');
+    const html = v.html();
+    expect(html.indexOf('session-bar')).toBeLessThan(html.indexOf('class="ledger'));
+  });
+});
+
+describe('the one-screen layout', () => {
+  it('docks the Inspector in the side column, showing the Heart with nothing selected', () => {
+    const v = ui(initialState());
+    const side = v.only(hasClass('side'));
+    expect(render(side)).toMatch(/class="inspector"[^>]*>\s*<p>Heart<\/p>/);
+  });
+
+  it('puts the tending panel beneath the Inspector', () => {
+    const side = render(ui(initialState()).only(hasClass('side')));
+    expect(side.indexOf('class="inspector"')).toBeLessThan(side.indexOf('class="allowance'));
+  });
+
+  it('puts the flow readouts in the side column in flow', () => {
+    expect(render(ui(flowing()).only(hasClass('side')))).toContain('Ready to tend ·');
+  });
+
+  it('puts the calm line in the side column in a breather', () => {
+    expect(render(ui(breathing()).only(hasClass('side')))).toContain('Step away. The hive is working.');
+  });
+
+  it('lifts the 36rem cap on the map', () => {
+    const map = cssRules().filter((r) => r.sel.trim() === '.hive-map');
+    expect(map.map((r) => r.body).join(';')).not.toContain('36rem');
+  });
+
+  it('never scrolls the page on a desktop screen: the side column scrolls inside itself', () => {
+    const css = cssRules();
+    const desktop = css.filter((r) => r.media?.includes('min-width: 80rem'));
+    expect(desktop.find((r) => r.sel === '.screen')?.body).toMatch(/height:\s*100dvh/);
+    expect(desktop.find((r) => r.sel === '.screen')?.body).toMatch(/overflow:\s*hidden/);
+    expect(desktop.find((r) => r.sel === '.side')?.body).toMatch(/overflow-y:\s*auto/);
+  });
+});

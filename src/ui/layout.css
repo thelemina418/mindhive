@@ -1,0 +1,221 @@
+/* The screen's frame (09-look-and-feel.md): the session bar, the ledger beneath it, then the map and the side column. Tokens are on :root in style.css. */
+
+/* Phones first: one column, the bar stuck to the top, the page scrolling. */
+.screen {
+  position: relative;
+}
+
+/* The session bar: status, clock, main action; Pause and the views on a second row. A fixed height, so nothing beneath it moves. */
+.session-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  height: 6rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: 3.25rem 2.75rem;
+  grid-template-areas:
+    'status clock main'
+    'pause views views';
+  align-items: center;
+  column-gap: 0.5rem;
+  padding: 0 1rem;
+  background: var(--ground);
+}
+
+/* The bar's edge: a faint engraved rule the progress line runs along. */
+.session-bar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-top: 1px solid var(--gold);
+  opacity: 0.2;
+}
+
+.session-bar p {
+  margin: 0;
+}
+
+.session-bar .status {
+  grid-area: status;
+}
+
+/* The clock: the largest text on the screen, ticking without jitter. */
+.session-bar .clock {
+  grid-area: clock;
+  min-width: 4.5ch;
+  font-size: 2.25rem;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-main {
+  grid-area: main;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* Pause and Resume share one width, so the swap never shifts the bar. */
+.session-bar .pause {
+  grid-area: pause;
+  justify-self: start;
+  min-width: 6rem;
+}
+
+.views {
+  grid-area: views;
+  justify-self: end;
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* The view on screen: an engraved double rule, as a chosen length is. */
+.views button[aria-pressed='true'] {
+  border: 3px double var(--gold);
+  padding: calc(0.2rem - 2px) calc(0.75rem - 2px);
+}
+
+/* The honesty question takes the centre and the right until it is answered. */
+.session-bar .honesty {
+  grid-column: 2 / -1;
+  grid-row: 1 / -1;
+  justify-self: end;
+}
+
+/* The progress line: a gold hairline filling or running down along the bar's bottom edge. */
+.session-bar .progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-top: 1px solid var(--gold);
+  transform-origin: left;
+}
+
+/* The Begin flow sheet, dropped from the bar over the map. */
+.session-bar .sheet {
+  position: absolute;
+  top: 100%;
+  right: 1rem;
+  left: 1rem;
+  z-index: 3;
+}
+
+.sheet .begin-flow {
+  margin-left: auto;
+  background: var(--ground);
+}
+
+/* The ledger: the stores and the Goal, `name · number`, in one strip beneath the bar. */
+.ledger {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  padding: 0.5rem 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger p {
+  margin: 0;
+}
+
+/* The swarm confirmation, dropped from the ledger over the map. */
+.ledger > .swarm {
+  position: absolute;
+  top: 100%;
+  left: 1rem;
+  z-index: 3;
+  background: var(--ground);
+}
+
+.hive {
+  padding: 0 1rem 1rem;
+}
+
+/* The side column: the docked Inspector, then the panel. */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.panel > * {
+  margin-top: 0;
+}
+
+/* Wider than a phone: the bar is one row, the clock at its centre. */
+@media (min-width: 48rem) {
+  .session-bar {
+    height: 4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .session-bar .status {
+    flex: 1;
+  }
+
+  .session-bar .clock {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .session-bar .honesty {
+    flex: 2;
+    text-align: center;
+  }
+
+  .session-bar .sheet {
+    left: auto;
+  }
+}
+
+/* A desktop screen: the page never scrolls. The map fills the left and centre; the side column scrolls inside itself. */
+@media (min-width: 80rem) and (min-height: 45rem) {
+  .screen {
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen > .hive {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    gap: 1.5rem;
+  }
+
+  .map {
+    min-height: 0;
+    display: flex;
+  }
+
+  .map .hive-map {
+    width: 100%;
+    height: 100%;
+  }
+
+  .side {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .screen > .almanac,
+  .screen > .grimoire {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}

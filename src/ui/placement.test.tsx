@@ -314,12 +314,12 @@ describe('App', () => {
       return { tree, cell, panel, lines, click };
     };
 
-    it('is not shown until a cell is clicked, and stays from then on', () => {
+    it('is docked, reading the Heart until a cell is clicked, and stays on that cell from then on', () => {
       const inspected = signal<Hex | null>(null);
-      expect(ui(puzzle(), inspected).panel()).toBeUndefined();
+      expect(ui(puzzle(), inspected).lines()[0]).toBe('Heart');
       ui(puzzle(), inspected).click('2,0');
-      expect(ui(puzzle(), inspected).panel()).toBeDefined();
-      expect(ui(startFlow(puzzle(), 0), inspected).panel()).toBeDefined();
+      expect(ui(puzzle(), inspected).lines()[0]).not.toBe('Heart');
+      expect(ui(startFlow(puzzle(), 0), inspected).lines()[0]).not.toBe('Heart');
     });
 
     it('fills with the clicked cell’s readout, in flow as in tending', () => {

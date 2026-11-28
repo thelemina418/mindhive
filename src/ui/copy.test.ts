@@ -107,7 +107,7 @@ describe('UI copy', () => {
 
   it('includes the swarm: its button, confirmation and the royal jelly readout', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
-    expect(all).toEqual(expect.arrayContaining(['Swarm ·', 'jelly', 'Resets', 'Keeps', 'royal jelly', 'Royal jelly ·', 'Swarm', 'Cancel']));
+    expect(all).toEqual(expect.arrayContaining(['Swarm ·', 'jelly', 'Resets', 'Keeps', 'royal jelly', 'Royal jelly', 'Swarm', 'Cancel']));
   });
 
   it('in the swarm’s Resets and Keeps lists uses the progression map’s words, with no banned word', () => {

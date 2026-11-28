@@ -9,6 +9,7 @@ import { createSaveStore } from './save/store';
 import { startAutosave } from './save/autosave';
 import './ui/style.css';
 import './ui/views.css';
+import './ui/layout.css';
 
 // The host is the only place that reads the clock; the engine is handed times.
 const now = () => Date.now();

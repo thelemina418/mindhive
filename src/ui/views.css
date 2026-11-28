@@ -1,13 +1,4 @@
-/* The cadence views around the hive: the Begin flow dialog, the flow and breather screens, the Almanac and the Grimoire. Tokens are on :root in style.css. */
-
-/* The Almanac and Grimoire entries, disclosed after the first session. */
-.entries {
-  margin-top: 1rem;
-}
-
-.entries button + button {
-  margin-left: 0.5rem;
-}
+/* The cadence views around the hive: the Begin flow dialog, the Almanac and the Grimoire. Tokens are on :root in style.css; the screen's frame is in layout.css. */
 
 /* The Almanac and Grimoire views. */
 .almanac,
@@ -65,28 +56,6 @@
 
 .almanac .history td {
   padding: 0.125rem 1rem 0.125rem 0;
-}
-
-/* The flow screen: what is ready, the countdown, Pause and End, and nothing else. */
-.flow .timer {
-  display: inline-block;
-  margin: 0 1rem 0 0;
-  font-size: 1.5rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.flow button + button {
-  margin-left: 0.5rem;
-}
-
-/* The breather's calm screen: one line, and one quiet way back. */
-.breather .calm {
-  font-variant-numeric: tabular-nums;
-}
-
-.breather .quiet {
-  border-color: transparent;
-  opacity: 0.6;
 }
 
 /* The Begin flow dialog: engraved like every control, a thin gold rule around it. */
@@ -198,7 +167,7 @@ button[data-unseen]::after {
   border: 1px solid var(--gold);
 }
 
-.swarm .ledger {
+.swarm .tally {
   display: flex;
   flex-wrap: wrap;
   gap: 0 2rem;

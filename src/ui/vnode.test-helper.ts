@@ -1,20 +1,12 @@
 import type { VNode } from 'preact';
 
 /**
- * Test helper: the first button labelled `label` in a component's own output,
- * found by walking the VNode tree (no DOM needed).
+ * Test helper: the first button labelled `label` in a component's output,
+ * found by walking the VNode tree (no DOM needed), rendering child function
+ * components along the way as `findAll` does.
  */
 export function findButton(tree: VNode | null, label: string): VNode<{ onClick: () => void }> | undefined {
-  if (!tree) return undefined;
-  const props = tree.props as { children?: unknown };
-  if (tree.type === 'button' && props.children === label) return tree as VNode<{ onClick: () => void }>;
-  for (const k of ([] as unknown[]).concat(props.children ?? [])) {
-    if (k && typeof k === 'object' && 'props' in k) {
-      const hit = findButton(k as VNode, label);
-      if (hit) return hit;
-    }
-  }
-  return undefined;
+  return findAll(tree, (n) => n.type === 'button' && n.props.children === label)[0] as VNode<{ onClick: () => void }> | undefined;
 }
 
 type Props = Record<string, unknown> & { children?: unknown };

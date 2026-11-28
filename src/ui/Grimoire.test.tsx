@@ -111,7 +111,8 @@ describe('the Grimoire', () => {
   it('keeps the one dot on the entry point: no entry inside carries its own', () => {
     const u = ui(played());
     u.click('Grimoire');
-    expect(u.find((n) => n.props['data-unseen'] !== undefined)).toEqual([]);
+    const view = u.find((n) => n.type === 'section' && n.props['aria-label'] === 'Grimoire')[0]!;
+    expect(findAll(view, (n) => n.props['data-unseen'] !== undefined)).toEqual([]);
   });
 
   it('lists the appeared entries by title, and nothing else', () => {
