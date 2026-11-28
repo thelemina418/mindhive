@@ -4,7 +4,6 @@ import { openToTheAbyss } from './citrinitas.test-helper';
 import { cellsWithin, keyOf, ring } from '../engine/engine';
 import { runPace, type PaceReport } from './run';
 import { formatReport } from './format';
-import { DEFAULT_HOURS } from './args';
 import { TUNING } from '../engine/catalogue';
 import { besideSupernals, citrinitasState, holdingSupernals } from '../engine/abyss.test-helper';
 
@@ -19,7 +18,7 @@ describe('the First Spirit milestone', () => {
       inHive: true,
     });
     const ids = MILESTONES.filter((m) => !m.recurs).map((m) => m.id);
-    expect(ids.slice(ids.indexOf('unseal-saturn'))).toEqual(['unseal-saturn', 'first-spirit', 'abyss-reached', 'binah-lit', 'chokmah-lit', 'abyss-crossed']);
+    expect(ids.slice(ids.indexOf('unseal-saturn'), ids.indexOf('abyss-crossed') + 1)).toEqual(['unseal-saturn', 'first-spirit', 'abyss-reached', 'binah-lit', 'chokmah-lit', 'abyss-crossed']);
   });
 
   it('is reached once Spirit forms in the hive, and not before', () => {
@@ -121,6 +120,19 @@ const minuteOf = (report: PaceReport, id: string) => {
 /** The hive a milestone fell in, null when not reached. */
 const hiveOf = (report: PaceReport, id: string) => report.reached.find((m) => m.id === id)?.hive ?? null;
 
+/**
+ * The credited hours the pins are taken over: 150h, past every seed's
+ * crossing and Rubedo's first milestones under the provisional tables (#62).
+ * Runs now default to 270h; the arc's pins don't move with it.
+ */
+const PINNED_HOURS = 150;
+/** One plain run per seed, shared by the Citrinitas and Rubedo pins. */
+const runs = new Map<number, PaceReport>();
+const run = (seed: number) => {
+  if (!runs.has(seed)) runs.set(seed, runPace({ hours: PINNED_HOURS, milestones: MILESTONES, player: PLAYERS.plain, seed }));
+  return runs.get(seed)!;
+};
+
 describe('Citrinitas’s table re-derived with the shells and points (#37), then with the gate and rectification (#48)', () => {
   // docs/build-log.md (#37, #48): the scans against the plain player (ADR 0005).
   it('holds the derived shells’ multiples, the Supernals’ points and multiple, the rectified multiples, and the jelly gate', () => {
@@ -148,11 +160,6 @@ describe('the Citrinitas arc over 150h (#30, #31, #37, #48)', () => {
     7: { minutes: [3450, 7800, 8450, 8500], hive: 13 },
     42: { minutes: [3450, 7550, 8300, 8300], hive: 14 },
   } as const;
-  const runs = new Map<number, PaceReport>();
-  const run = (seed: number) => {
-    if (!runs.has(seed)) runs.set(seed, runPace({ hours: DEFAULT_HOURS, milestones: MILESTONES, player: PLAYERS.plain, seed }));
-    return runs.get(seed)!;
-  };
 
   it('records every seed’s crossing inside the spec’s 125–145h (#48)', () => {
     for (const seed of SEEDS) {
@@ -169,7 +176,7 @@ describe('the Citrinitas arc over 150h (#30, #31, #37, #48)', () => {
     expect(Math.abs(saturn / 60 - 60)).toBeLessThanOrEqual(3);
     expect(ARC.map((id) => minuteOf(report, id))).toEqual(recorded[seed].minutes);
     expect(hiveOf(report, 'abyss-crossed')).toBe(crossed === null ? null : recorded[seed].hive);
-  }, 120_000);
+  }, 240_000);
 
   it.each(SEEDS)('records Binah, then Chokmah, lit after the Abyss is reached and before it is crossed, in the crossing hive, on seed %i (#36)', (seed) => {
     const report = run(seed);
@@ -182,18 +189,48 @@ describe('the Citrinitas arc over 150h (#30, #31, #37, #48)', () => {
     expect(chokmah).toBeLessThanOrEqual(crossed!);
     expect(hiveOf(report, 'binah-lit')).toBe(recorded[seed].hive);
     expect(hiveOf(report, 'chokmah-lit')).toBe(recorded[seed].hive);
-  }, 120_000);
+  }, 240_000);
 
   it.each(SEEDS)('prints every Citrinitas milestone in the 150h report on seed %i, reached or not', (seed) => {
     const lines = formatReport(run(seed));
     for (const label of ['♄ unsealed', 'First Spirit', 'Abyss reached', 'Binah lit', 'Chokmah lit', 'Abyss crossed']) {
       expect(lines.filter((l) => l.startsWith(`  ${label} · `))).toHaveLength(1);
     }
-  }, 120_000);
+  }, 240_000);
 
   it('plays each seed the same way every time, the Citrinitas rules included', () => {
-    const again = runPace({ hours: DEFAULT_HOURS, milestones: MILESTONES, player: PLAYERS.plain, seed: 1 });
+    const again = runPace({ hours: PINNED_HOURS, milestones: MILESTONES, player: PLAYERS.plain, seed: 1 });
     expect(again.reached).toEqual(run(1).reached);
     expect(again.state.hive).toEqual(run(1).state.hive);
-  }, 120_000);
+  }, 240_000);
+});
+
+describe('the Rubedo milestones over the same 150h, with the provisional tables (#62)', () => {
+  // docs/build-log.md (#62): with #51–#54's provisional stages the Stone is made, and all four stages filled, in the
+  // tending of the crossing; the hive the Abyss fell in then auto-swarms at the next session's end, founding the first
+  // Rubedo hive a cycle later, which reaches ring 5 two cycles in. #63 derives the tables and moves these pins.
+  const RUBEDO = ['abyss-crossed', 'first-rubedo-hive', 'ring-5-reached', 'stone-black', 'stone-white', 'stone-yellow', 'stone-red', 'the-stone-is-made'] as const;
+  const recorded = {
+    1: { minutes: [8200, 8250, 8350, 8200, 8200, 8200, 8200, 8200], hives: [13, 14, 14, 13, 13, 13, 13, 13] },
+    4: { minutes: [8400, 8450, 8550, 8400, 8400, 8400, 8400, 8400], hives: [13, 14, 14, 13, 13, 13, 13, 13] },
+    5: { minutes: [7600, 7650, 7750, 7600, 7600, 7600, 7600, 7600], hives: [13, 14, 14, 13, 13, 13, 13, 13] },
+    7: { minutes: [8500, 8550, 8650, 8500, 8500, 8500, 8500, 8500], hives: [13, 14, 14, 13, 13, 13, 13, 13] },
+    42: { minutes: [8300, 8350, 8450, 8300, 8300, 8300, 8300, 8300], hives: [14, 15, 15, 14, 14, 14, 14, 14] },
+  } as const;
+
+  it.each(SEEDS)('pins the plain player’s Rubedo milestones, minutes and hives, on seed %i', (seed) => {
+    const report = run(seed);
+    expect(RUBEDO.map((id) => minuteOf(report, id))).toEqual(recorded[seed].minutes);
+    expect(RUBEDO.map((id) => hiveOf(report, id))).toEqual(recorded[seed].hives);
+  }, 240_000);
+
+  it.each(SEEDS)('prints every Rubedo milestone and the Stones made on seed %i', (seed) => {
+    const lines = formatReport(run(seed));
+    for (const label of ['First Rubedo hive', 'Ring 5 reached', 'Stone · Black', 'Stone · White', 'Stone · Yellow', 'Stone · Red', 'The Stone is made']) {
+      expect(lines.filter((l) => l.startsWith(`  ${label} · `))).toHaveLength(1);
+    }
+    const stones = lines.find((l) => l.startsWith('Stones made '))!;
+    // Each Stone once, numbered from 1, as many as the run made.
+    expect(stones.match(/Stone \d+ /g)).toHaveLength(run(seed).state.stonesMade);
+  }, 240_000);
 });

@@ -1,7 +1,7 @@
 import { FIRST_SEED } from '../engine/engine';
 
-/** Default span of credited hours: past the Abyss crossed at 125–145h, so the hours around it show (spec 07, Pace runner). */
-export const DEFAULT_HOURS = 150;
+/** Default span of credited hours: past the Stone made at about 250h, so the Stone and the start of Multiplicatio show (spec 08, Pace runner). */
+export const DEFAULT_HOURS = 270;
 
 /** The raw value of `--name N` or `--name=N`, or undefined when absent. */
 function flag(argv: readonly string[], name: string): string | undefined {

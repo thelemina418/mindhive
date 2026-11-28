@@ -56,6 +56,25 @@ describe('runPace', () => {
     expect(report.state.tide.toNumber()).toBeCloseTo(0);
   });
 
+  it('records a counted milestone once for each new count from its first, each with its hive, as a recurring record', () => {
+    // Placed glyphs counted from 2: the opening tending places two, then nothing (no targeting or buying).
+    const placed: Milestone = {
+      id: 'placed',
+      label: 'Placed',
+      target: '—',
+      reached: () => false,
+      counted: { from: 1, count: (s) => Object.keys(s.hive.contents).length },
+    };
+    const report = runPace({ hours: 2, milestones: [placed], player: untargeted });
+    expect(report.reached).toEqual([
+      { id: 'placed-1', label: 'Placed 1', target: '—', hours: 0, hive: 1, recurs: true },
+      { id: 'placed-2', label: 'Placed 2', target: '—', hours: 0, hive: 1, recurs: true },
+    ]);
+    expect(report.unreached).toEqual([]);
+    const never = runPace({ hours: 1, milestones: [{ ...placed, counted: { from: 3, count: placed.counted!.count } }], player: untargeted });
+    expect(never.unreached).toEqual([{ id: 'placed-3', label: 'Placed 3', target: '—' }]);
+  });
+
   it('lists registered milestones the run never reached, with their targets', () => {
     const never: Milestone = { id: 'n', label: 'First swarm', target: '8–10h', reached: () => false };
     const report = runPace({ hours: 2, milestones: [never], player: [] });

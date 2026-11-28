@@ -7,6 +7,7 @@ import { add, div, gte, log10, lte, mul, pow, sub, toNumber, ZERO, type Num } fr
 import { TUNING } from './tuning';
 import { arcOf, arcRules } from './arc';
 import { buySign, signCost, signOpen, SIGNS } from './zodiac';
+import { decanCost, decanLevel, DECANS } from './decans';
 import type { GameState, Sign } from './state';
 
 /**
@@ -33,42 +34,74 @@ export const buyCheapest = (state: GameState): GameState =>
 /** Honey this many times the cheapest level's cost is bought in bulk first: one at a time it would be thousands of levels. */
 const BULK_FROM = 1e30;
 
+/** An item on offer for the bulk buy: its next level's cost, and the factor each further level's cost grows by. */
+interface Offer<T> {
+  readonly item: T;
+  readonly cost: Num;
+  readonly growth: number;
+}
+
 /**
  * Multiplicatio's honey (#54), past e308, would take one-at-a-time buying a
  * level per step for thousands of steps. Cheapest first, one at a time, buys
  * every level in order of cost, so the levels it buys first are all those
- * below some cost: this buys at once every level below the highest cost
- * whose levels together take no more than half the honey, leaving the rest
- * to the one-at-a-time rule. Every sign's costs grow by the same
- * `TUNING.zodiac.costGrowth`. Refused as `buySign` is: the very same state.
+ * below some cost: this finds, for `offers` (cheapest first), every level
+ * below the highest cost whose levels together take no more than half of
+ * `honey`, leaving the rest to the one-at-a-time rule. Null when `honey` is
+ * under `BULK_FROM` times the cheapest cost, or a count would not be finite.
  */
-function bulkBought(state: GameState): GameState {
-  if (state.session.mode !== 'tending' || state.honesty) return state;
-  const open = cheapestOpenSigns(state);
-  const cheapest = open[0];
-  if (!cheapest || !gte(state.honey, mul(cheapest.cost, BULK_FROM))) return state;
-  const g = TUNING.zodiac.costGrowth;
-  /** Each sign's levels below `10^t` honey a level, and their cost together. */
+function bulkLevels<T>(honey: Num, offers: readonly Offer<T>[]): { counts: { item: T; count: number }[]; spent: Num } | null {
+  const cheapest = offers[0];
+  if (!cheapest || !gte(honey, mul(cheapest.cost, BULK_FROM))) return null;
+  /** Each item's levels below `10^t` honey a level, and their cost together. */
   const below = (t: Num) =>
-    open.map(({ sign, cost }) => {
+    offers.map(({ item, cost, growth: g }) => {
       const count = Math.max(0, Math.ceil(toNumber(div(sub(t, log10(cost)), Math.log10(g))) - 1e-9));
-      return { sign, count, cost: count > 0 ? div(mul(cost, sub(pow(g, count), 1)), g - 1) : ZERO };
+      return { item, count, cost: count > 0 ? div(mul(cost, sub(pow(g, count), 1)), g - 1) : ZERO };
     });
   const total = (t: Num) => below(t).reduce((sum, b) => add(sum, b.cost), ZERO);
-  const budget = div(state.honey, 2);
+  const budget = div(honey, 2);
   // The highest such cost, in log10, to well within a level.
   let lo = log10(cheapest.cost);
-  let hi = log10(state.honey);
+  let hi = log10(honey);
   for (let i = 0; i < 64 && lte(0.01, toNumber(sub(hi, lo))); i++) {
     const mid = div(add(lo, hi), 2);
     if (lte(total(mid), budget)) lo = mid;
     else hi = mid;
   }
-  const bought = below(lo);
-  if (bought.some((b) => !Number.isFinite(b.count))) return state;
+  const counts = below(lo);
+  if (counts.some((b) => !Number.isFinite(b.count))) return null;
+  return { counts: counts.map(({ item, count }) => ({ item, count })), spent: total(lo) };
+}
+
+/** The sign buy's bulk phase (`bulkLevels`), every sign's costs growing by `TUNING.zodiac.costGrowth`. Refused as `buySign` is: the very same state. */
+function bulkBought(state: GameState): GameState {
+  if (state.session.mode !== 'tending' || state.honesty) return state;
+  const offers = cheapestOpenSigns(state).map(({ sign, cost }) => ({ item: sign, cost, growth: TUNING.zodiac.costGrowth }));
+  const bulk = bulkLevels(state.honey, offers);
+  if (!bulk) return state;
   const zodiac = { ...state.zodiac };
-  for (const { sign, count } of bought) zodiac[sign] = (zodiac[sign] ?? 0) + count;
-  return { ...state, honey: sub(state.honey, total(lo)), zodiac };
+  for (const { item, count } of bulk.counts) zodiac[item] = (zodiac[item] ?? 0) + count;
+  return { ...state, honey: sub(state.honey, bulk.spent), zodiac };
+}
+
+/**
+ * The same bulk phase for the revealed decans (#62), for the pace players'
+ * cheapest-first decan buying, which goes on one level at a time after it:
+ * with Multiplicatio's honey, it too would buy thousands of levels one at a
+ * time in every hive. Refused as `buyDecan` is, outside tending or with a
+ * report owed: the very same state, as with honey under the bulk threshold.
+ */
+export function bulkBoughtDecans(state: GameState): GameState {
+  if (state.session.mode !== 'tending' || state.honesty) return state;
+  const offers = DECANS.filter((d) => state.revealedDecans.includes(d.decan))
+    .map((d) => ({ item: d.decan, cost: decanCost(state, d.decan), growth: TUNING.decans[d.decan].growth }))
+    .sort((a, b) => a.cost.cmp(b.cost));
+  const bulk = bulkLevels(state.honey, offers);
+  if (!bulk) return state;
+  const decans = { ...state.decans };
+  for (const { item, count } of bulk.counts) decans[item] = decanLevel(state.decans, item) + count;
+  return { ...state, honey: sub(state.honey, bulk.spent), decans };
 }
 
 /**

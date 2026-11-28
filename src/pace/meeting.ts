@@ -64,7 +64,7 @@ export function meetsBeside(state: GameState, supernals: Hex): boolean {
  * planet's allowance is all placed, the least-used glyph of that planet off
  * `plan`; null when the engine refuses.
  */
-function putOn(state: GameState, cell: Hex, variety: Variety, plan: readonly Hex[], at: number): GameState | null {
+export function putOn(state: GameState, cell: Hex, variety: Variety, plan: readonly Hex[], at: number): GameState | null {
   const here = state.hive.contents[keyOf(cell)];
   if (here?.kind === 'glyph' && here.variety === variety) return state;
   let s = here ? apply(state, { type: 'remove', cell, at }) : state;

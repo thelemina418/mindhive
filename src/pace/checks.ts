@@ -125,6 +125,30 @@ export function citrinitasGapFlags(reached: readonly (Point & { id: string })[],
     );
 }
 
+/** The longest stretch a Rubedo hive may go without a new milestone, from the crossing to the Stone (spec 08, Pace runner). */
+export const RUBEDO_GAP_HOURS = 2;
+
+/**
+ * Each stretch of more than `RUBEDO_GAP_HOURS` with no new milestone, per
+ * hive (`stretches`), from the Abyss crossed to The Stone is made, or the
+ * end of the run while it is not: the hive the Abyss fell in from the
+ * crossing, then every hive founded in Rubedo. Multiplicatio, from the Stone
+ * on, is not judged: its Stones lengthen by design, and the report shows
+ * each Stone's hours instead (#62).
+ */
+export function rubedoGapFlags(reached: readonly (Point & { id: string })[], tendings: readonly TendingRecord[]): string[] {
+  const crossed = hourOf(reached, 'abyss-crossed');
+  const end = tendings[tendings.length - 1]?.hours;
+  if (crossed === Infinity || end === undefined) return [];
+  const stone = hourOf(reached, 'the-stone-is-made');
+  return stretches(reached, end, swarmHours(tendings))
+    .filter((g) => g.from.hours >= crossed && g.from.hours < stone && g.to.hours - g.from.hours > RUBEDO_GAP_HOURS)
+    .map(
+      (g) =>
+        `${hoursText(g.to.hours - g.from.hours)} with no new milestone in Rubedo (${g.from.label} ${hoursText(g.from.hours)} → ${g.to.label} ${hoursText(g.to.hours)})`,
+    );
+}
+
 /** One of the report's checks, over a whole run. */
 export type PaceCheck = (report: Pick<PaceReport, 'reached' | 'tendings'>) => string[];
 
@@ -135,6 +159,7 @@ export const CHECKS = {
   earlyMercury: (r) => earlyMercuryFlags(r.reached),
   swarmInterval: (r) => swarmIntervalFlags(r.tendings, citrinitasFrom(r.reached)),
   citrinitasGap: (r) => citrinitasGapFlags(r.reached, r.tendings),
+  rubedoGap: (r) => rubedoGapFlags(r.reached, r.tendings),
   worthwhileSwarm: (r) => worthwhileSwarmFlags(r.tendings),
 } as const satisfies Record<string, PaceCheck>;
 

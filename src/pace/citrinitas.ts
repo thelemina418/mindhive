@@ -4,6 +4,7 @@
  */
 import {
   apply,
+  bulkBoughtDecans,
   buyCheapestWhileAffordable,
   CATALOGUE,
   cellsWithin,
@@ -127,10 +128,14 @@ function ontoBusyRoute(state: GameState, from: Hex, routes: readonly Wanted[], a
  * Spends the honey the signs leave on decans (spec 07, Pace runner), only
  * through `apply`: while any revealed decan's next level is affordable, one
  * level of the one whose next level costs least, DECANS order on a tie.
+ * With Multiplicatio's honey (#62) it first buys in bulk the levels that
+ * rule buys first (`bulkBoughtDecans`, as auto-buy does for signs), the one
+ * step not made through `apply`, since a level at a time would take
+ * thousands of steps in every hive.
  */
 export const buyDecansCheapest = (state: GameState, at: number): GameState =>
   buyCheapestWhileAffordable(
-    state,
+    bulkBoughtDecans(state),
     (s) => DECANS.filter((d) => s.revealedDecans.includes(d.decan)).map((d) => ({ item: d.decan, cost: decanCost(s, d.decan) })),
     // Refused (outside tending, or an honesty report owed): nothing more to buy now.
     (s, decan) => apply(s, { type: 'buyDecan', decan, max: false, at }),

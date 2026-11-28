@@ -33,6 +33,7 @@ import {
 } from './moves';
 import { buildMeeting } from './meeting';
 import { attuneSaturn, buyDecansCheapest, placeKronos } from './citrinitas';
+import { attuneMarsJupiter, buildSpiritRoute, setAutoSwarmToLastSwarm } from './rubedo';
 
 /**
  * The cells strictly between `from` and the Heart on the shortest chain that
@@ -169,19 +170,23 @@ function targetGoalFirstSoonestOnTheWay(state: GameState, at: number): GameState
 }
 
 /**
- * The searching player’s tending, in order: swarm on a stall, buy Queen
- * levels, buy signs, then decans, attune a habit to ♄, place the allowance,
- * place Kronos, build a meeting beside the Abyss (the plain player's
- * Citrinitas rules, #30), then target.
+ * The searching player’s tending, in order: swarm on a stall (before
+ * Rubedo), buy Queen levels, buy signs, then decans, keep auto-swarm at the
+ * last swarm's jelly, attune habits to ♄, ♂ and ♃, place the allowance,
+ * place Kronos, build a meeting beside the Abyss and the Spirit route into
+ * the Heart (the plain player's Citrinitas and Rubedo rules, #30, #62), then target.
  */
 export const SEARCHING: Player = [
   { id: 'swarm-on-stall', tend: swarmOnStall },
   { id: 'buy-queen-cheapest', tend: buyQueenCheapest },
   { id: 'buy-cheapest-affordable', tend: buyCheapestAffordable },
   { id: 'buy-decans-cheapest', tend: buyDecansCheapest },
+  { id: 'set-auto-swarm', tend: setAutoSwarmToLastSwarm },
   { id: 'attune-saturn', tend: attuneSaturn },
+  { id: 'attune-mars-jupiter', tend: attuneMarsJupiter },
   { id: 'place-all-allowance', tend: placeAllAllowance },
   { id: 'place-kronos', tend: placeKronos },
   { id: 'build-meeting', tend: buildMeeting(placeAllAllowance) },
+  { id: 'build-spirit-route', tend: buildSpiritRoute(placeAllAllowance) },
   { id: 'target-goal-sanctum-first', tend: targetGoalFirstSoonestOnTheWay },
 ];

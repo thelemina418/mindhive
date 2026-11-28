@@ -23,6 +23,13 @@ export interface Milestone {
    * with that hive, not only the first time in the run.
    */
   readonly recurs?: boolean;
+  /**
+   * A counted milestone (#62, the Stones of Multiplicatio): recorded once for
+   * each new value of `count`, from `from` on, as `<id>-<n>`, `<label> <n>`,
+   * with the hive it fell in and marked as recurring, so the report shows
+   * each one's hours. `reached` is not read.
+   */
+  readonly counted?: { readonly from: number; readonly count: (state: GameState) => number };
   readonly reached: (state: GameState) => boolean;
 }
 
@@ -93,19 +100,22 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED }: PaceOp
   state = apply(state, { type: 'createHabit', name: 'Reading', planet: 'Moon', at });
   let cycles = 0;
   const reached: ReachedMilestone[] = [];
-  const pending = new Set(milestones.filter((m) => !m.recurs));
-  const recurring = milestones.filter((m) => m.recurs);
+  const pending = new Set(milestones.filter((m) => !m.recurs && !m.counted));
+  const recurring = milestones.filter((m) => m.recurs && !m.counted);
+  const counted = milestones.filter((m) => m.counted);
+  /** The last count each counted milestone has been recorded to. */
+  const countedTo = new Map<Milestone, number>(counted.map((m) => [m, m.counted!.from - 1]));
   /** The hives each recurring milestone has been recorded in. */
   const recordedIn = new Map<Milestone, Set<number>>(recurring.map((m) => [m, new Set()]));
 
-  const record = (m: Milestone, hive?: number) =>
+  const record = (m: Milestone, hive?: number, n?: number) =>
     reached.push({
-      id: m.id,
-      label: m.label,
+      id: n === undefined ? m.id : `${m.id}-${n}`,
+      label: n === undefined ? m.label : `${m.label} ${n}`,
       target: m.target,
       hours: state.credited / 3600,
       ...(hive === undefined ? {} : { hive }),
-      ...(m.recurs ? { recurs: true as const } : {}),
+      ...(m.recurs || n !== undefined ? { recurs: true as const } : {}),
     });
   const check = () => {
     const hive = state.swarms + 1;
@@ -119,6 +129,11 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED }: PaceOp
       if (hives.has(hive) || !m.reached(state)) continue;
       hives.add(hive);
       record(m, hive);
+    }
+    for (const m of counted) {
+      const count = m.counted!.count(state);
+      for (let n = countedTo.get(m)! + 1; n <= count; n++) record(m, hive, n);
+      countedTo.set(m, Math.max(countedTo.get(m)!, count));
     }
   };
   const tendings: TendingRecord[] = [];
@@ -167,7 +182,12 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED }: PaceOp
   const endHours = state.credited / 3600;
   return {
     reached,
-    unreached: milestones.filter((m) => pending.has(m) || recordedIn.get(m)?.size === 0).map(({ id, label, target }) => ({ id, label, target })),
+    unreached: [
+      ...milestones.filter((m) => pending.has(m) || recordedIn.get(m)?.size === 0).map(({ id, label, target }) => ({ id, label, target })),
+      ...counted
+        .filter((m) => countedTo.get(m)! < m.counted!.from)
+        .map(({ id, label, target, counted: c }) => ({ id: `${id}-${c!.from}`, label: `${label} ${c!.from}`, target })),
+    ],
     gaps: findGaps(reached, endHours, swarmHours(tendings), citrinitasFrom(reached)),
     tendings,
     cycles,
