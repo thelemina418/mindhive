@@ -24,6 +24,7 @@ export type Disclosed =
   | 'honey'
   | 'spirit'
   | 'stone'
+  | 'multiplicatio'
   | 'jelly'
   | 'goal'
   | 'beginFlow'
@@ -48,6 +49,7 @@ type Judged = {
   readonly grimoire: Grimoire;
   readonly revealedDecans: readonly unknown[];
   readonly abyssCrossed?: boolean;
+  readonly stonesMade?: number;
 };
 
 /** The unlocked elements, in screen order. A fresh game gives exactly the seven of the first screen. */
@@ -73,6 +75,8 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     ...(state.grimoire.appeared.includes('Spirit') ? (['spirit'] as const) : []),
     // The Philosopher's Stone, from the crossing (#52): permanent, so it never flickers.
     ...(state.abyssCrossed ? (['stone'] as const) : []),
+    // Multiplicatio, from the first Stone made (#54): Stones made only grow, so it never flickers.
+    ...((state.stonesMade ?? 0) >= 1 ? (['multiplicatio'] as const) : []),
     // The royal jelly readout, from the first swarm on.
     ...(state.swarms >= 1 ? (['jelly'] as const) : []),
     'goal',

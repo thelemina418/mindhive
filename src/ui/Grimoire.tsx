@@ -247,6 +247,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: 'Auto-swarm',
     body: 'Past the Abyss the hive can swarm by itself. Set a threshold in royal jelly on the Auto-swarm control. Whenever a flow session or breather ends, or a report is answered Working, the hive swarms if a swarm would pay at least that much: the same swarm as your own, resetting and keeping the same things. A report owed waits for its answer. The setting is kept by every swarm.',
   },
+  Multiplicatio: {
+    title: 'Multiplicatio',
+    body: 'The Stone, once made, multiplies itself. A new Stone begins at Black. Every Stone made multiplies the qi every glyph emits, each by more than the last, so honey, Spirit and Tide all grow with it, and every swarm keeps the multiplier. Each Stone asks for more Spirit than the last, more than its multiplier gives, so each takes longer. The work has no end.',
+  },
 };
 
 /** The Abyss entry's coda, once it is crossed. */

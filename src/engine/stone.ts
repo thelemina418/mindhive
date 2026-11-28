@@ -4,8 +4,9 @@
  * progress (`stone`) and the Stones made (`stonesMade`) are kept by every
  * swarm. Pure.
  */
-import { add, D, div, gte, mul, sub, toNumber, ZERO, type Num } from './num';
+import { add, div, gte, mul, ONE, pow, sub, toNumber, ZERO, type Num } from './num';
 import { TUNING } from './tuning';
+import { triangle } from './multiplicatio';
 import { hiveRates, type HiveRates, type Producing } from './routing';
 import { arcOf, arcRules, type ArcFacts } from './arc';
 import type { GameState } from './state';
@@ -15,11 +16,15 @@ export const STAGES = ['Black', 'White', 'Yellow', 'Red'] as const;
 export type Stage = (typeof STAGES)[number];
 
 /**
- * The Spirit stage `index` of Stone `k` (0 for the first) needs: its
- * `TUNING.stone.stages` size. Every Stone has the first Stone's sizes until
- * Multiplicatio (#54) grows them.
+ * How much more Stone `k` (0 for the first) needs than the first: `growth^k`
+ * × the multiplier its Spirit is made at, `multiplier^(k(k+1)/2)`. Its
+ * requirement outgrows its multiplier, so each Stone takes `growth` times the
+ * hours of the last on the same hive.
  */
-export const stageSize = (_k: number, index: number): Num => D(TUNING.stone.stages[index]!);
+const stoneGrowth = (k: number): Num => (k > 0 ? mul(pow(TUNING.stone.growth, k), pow(TUNING.stone.multiplier, triangle(k))) : ONE);
+
+/** The Spirit stage `index` of Stone `k` (0 for the first) needs: its `TUNING.stone.stages` size, grown by Multiplicatio. */
+export const stageSize = (k: number, index: number): Num => mul(TUNING.stone.stages[index]!, stoneGrowth(k));
 
 /** The Spirit Stone `k` (0 for the first) needs in all: its four stages' sizes. */
 export const stoneTotal = (k: number): Num => STAGES.reduce((total, _s, i) => add(total, stageSize(k, i)), ZERO);
@@ -50,6 +55,18 @@ export function stoneStage(state: StoneFacts): StoneStage {
 export function stoneProgress(state: StoneFacts): number {
   const { index, share } = stoneStage(state);
   return state.stonesMade * STAGES.length + index + share;
+}
+
+/**
+ * The Stones made count, when a session or breather that filled `stages` of
+ * the Stone (its report's `stone`) and ended in `state` completed one; null
+ * when it completed none. Read from the whole Stones in `stoneProgress`, so
+ * nothing new is kept.
+ */
+export function stoneMadeBy(state: StoneFacts, stages: number): number | null {
+  // The slack keeps a session begun exactly at a Stone's start from reading as one made.
+  const before = Math.floor(Math.max(0, stoneProgress(state) - stages) / STAGES.length + 1e-9);
+  return before < state.stonesMade ? state.stonesMade : null;
 }
 
 /**

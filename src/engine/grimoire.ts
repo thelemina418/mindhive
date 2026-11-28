@@ -64,12 +64,13 @@ export type Concept =
   | 'Heh'
   | 'Vav'
   | 'Auto-swarm'
+  | 'Multiplicatio'
   | 'Enyalios'
   | 'Madim'
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Jupiter', 'Zeus', 'Saturn', 'Kronos', 'Shabbathai', 'Kaiwan', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Stone', 'Beth', 'Gimel', 'Aleph', 'Daleth', 'Heh', 'Vav', 'Auto-swarm', 'Enyalios', 'Madim'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Jupiter', 'Zeus', 'Saturn', 'Kronos', 'Shabbathai', 'Kaiwan', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Stone', 'Beth', 'Gimel', 'Aleph', 'Daleth', 'Heh', 'Vav', 'Auto-swarm', 'Multiplicatio', 'Enyalios', 'Madim'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
@@ -199,6 +200,8 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   Vav: (s) => pathActive(s, 'Vav'),
   // From the crossing: Rubedo is the arc that swarms by itself (#55).
   'Auto-swarm': (s) => arcRules(arcOf(s)).autoSwarm,
+  // The endless post-game, from the first Stone made (#54).
+  Multiplicatio: (s) => s.stonesMade >= 1,
   // ♂'s second and third varieties, once granted: in Rubedo only, at ♂'s variety levels.
   Enyalios: (s) => availableVarieties(s, 'Mars').includes('Enyalios'),
   Madim: (s) => availableVarieties(s, 'Mars').includes('Madim'),
