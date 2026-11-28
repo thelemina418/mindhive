@@ -46,8 +46,8 @@ describe('the signs in the Zodiac tab', () => {
 
   it('reads an open sign as its name, level and next cost: ♌ Leo · 3 · 205', () => {
     const { sign } = ui(holding(300, { ...initialState(), zodiac: { Leo: 3 } }));
-    expect(sign('Leo').props.children).toBe('♌ Leo · 3 · 205');
-    expect(sign('Cancer').props.children).toBe('♋ Cancer · 0 · 80');
+    expect(sign('Leo').props.children).toBe('♌\uFE0E Leo · 3 · 205');
+    expect(sign('Cancer').props.children).toBe('♋\uFE0E Cancer · 0 · 80');
   });
 
   it('draws an open sign it cannot afford as unavailable, and an affordable one not', () => {
@@ -58,19 +58,19 @@ describe('the signs in the Zodiac tab', () => {
 
   it('shows a sealed sign as its symbol only, labelled with its name', () => {
     const { sign } = ui(holding(50));
-    expect(sign('Scorpio').props.children).toBe('♏');
+    expect(sign('Scorpio').props.children).toBe('♏\uFE0E');
     expect(sign('Scorpio').props['aria-label']).toBe('Scorpio');
-    expect(sign('Gemini').props.children).toBe('♊');
+    expect(sign('Gemini').props.children).toBe('♊\uFE0E');
   });
 
   it('opens ♊ and ♍ once ☿ is unsealed, and ♉ and ♎ once ♀ is', () => {
     const mercury = ui(holding(50, conquerSanctum('Mercury')));
-    expect(mercury.sign('Gemini').props.children).toBe('♊ Gemini · 0 · 2\u2009000');
-    expect(mercury.sign('Virgo').props.children).toBe('♍ Virgo · 0 · 3 500');
-    expect(mercury.sign('Taurus').props.children).toBe('♉');
+    expect(mercury.sign('Gemini').props.children).toBe('♊\uFE0E Gemini · 0 · 2\u2009000');
+    expect(mercury.sign('Virgo').props.children).toBe('♍\uFE0E Virgo · 0 · 3 500');
+    expect(mercury.sign('Taurus').props.children).toBe('♉\uFE0E');
     const venus = ui(holding(50, conquerSanctum('Venus')));
-    expect(venus.sign('Taurus').props.children).toBe('♉ Taurus · 0 · 6 000');
-    expect(venus.sign('Libra').props.children).toBe('♎ Libra · 0 · 9 000');
+    expect(venus.sign('Taurus').props.children).toBe('♉\uFE0E Taurus · 0 · 6 000');
+    expect(venus.sign('Libra').props.children).toBe('♎\uFE0E Libra · 0 · 9 000');
   });
 
   it('buys a level of an open, affordable sign on a click, sending buySign stamped with the time', () => {
@@ -158,16 +158,16 @@ describe('a sign in the Inspector', () => {
     const s = holding(60);
     ui(s, inspected).click('Scorpio');
     expect(ui(s, inspected).sent).toEqual([]);
-    expect(ui(s, inspected).lines).toEqual(['♏ Scorpio · ruled by ♂ · sealed']);
+    expect(ui(s, inspected).lines).toEqual(['♏\uFE0E Scorpio · ruled by ♂ · sealed']);
   });
 
   it('shows a clicked open sign’s three lines, unaffordable or not', () => {
     const inspected = signal<Inspected | null>(null);
     const s = holding(100, { ...initialState(), zodiac: { Leo: 3 } });
     ui(s, inspected).click('Leo');
-    expect(ui(s, inspected).lines).toEqual(['♌ Leo · 3 · 205', 'ruled by ☉ · +25% a level · ☉ ×1.75 once per route', '🜂 Fire honey +30%']);
+    expect(ui(s, inspected).lines).toEqual(['♌\uFE0E Leo · 3 · 205', 'ruled by ☉ · +25% a level · ☉ ×1.75 once per route', '🜂 Fire honey +30%']);
     ui(s, inspected).click('Cancer');
-    expect(ui(s, inspected).lines).toEqual(['♋ Cancer · 0 · 80', 'ruled by ☽ · +25% a level · ☽ ×1 once per route', '🜄 Water honey +0%']);
+    expect(ui(s, inspected).lines).toEqual(['♋\uFE0E Cancer · 0 · 80', 'ruled by ☽ · +25% a level · ☽ ×1 once per route', '🜄 Water honey +0%']);
   });
 
   it('still buys an open, affordable sign it selects, and its lines follow the purchase', () => {
@@ -177,7 +177,7 @@ describe('a sign in the Inspector', () => {
     u.click('Leo');
     expect(u.sent).toEqual([{ type: 'buySign', sign: 'Leo', max: false, at: 1234 }]);
     const bought = apply(s, u.sent[0]!);
-    expect(ui(bought, inspected).lines).toEqual(['♌ Leo · 1 · 80', 'ruled by ☉ · +25% a level · ☉ ×1.25 once per route', '🜂 Fire honey +10%']);
+    expect(ui(bought, inspected).lines).toEqual(['♌\uFE0E Leo · 1 · 80', 'ruled by ☉ · +25% a level · ☉ ×1.25 once per route', '🜂 Fire honey +10%']);
   });
 
   it('replaces a selected cell, and is replaced by one', () => {
@@ -185,7 +185,7 @@ describe('a sign in the Inspector', () => {
     const s = holding(60);
     expect(ui(s, inspected).lines?.[0]).toBe('Heart');
     ui(s, inspected).click('Scorpio');
-    expect(ui(s, inspected).lines).toEqual(['♏ Scorpio · ruled by ♂ · sealed']);
+    expect(ui(s, inspected).lines).toEqual(['♏\uFE0E Scorpio · ruled by ♂ · sealed']);
     ui(s, inspected).cell('0,0');
     expect(ui(s, inspected).lines?.[0]).toBe('Heart');
   });

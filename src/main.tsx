@@ -7,6 +7,7 @@ import { createHost, freshSeed } from './ui/host';
 import { initialState, type Concept } from './engine/engine';
 import { createSaveStore } from './save/store';
 import { startAutosave } from './save/autosave';
+import './ui/fonts.css';
 import './ui/style.css';
 import './ui/views.css';
 import './ui/layout.css';

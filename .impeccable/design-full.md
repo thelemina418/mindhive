@@ -30,7 +30,7 @@ typography:
     fontWeight: 400
     fontFeature: "tnum"
   symbol:
-    fontFamily: "'Noto Sans Symbols 2', 'EB Garamond', serif"
+    fontFamily: "'Noto Sans Symbols', 'Noto Sans Symbols 2', 'EB Garamond', serif"
   save-text:
     fontFamily: "monospace"
 rounded:
@@ -122,7 +122,7 @@ A two-tone engraving palette, plus a small reserved set of element hues that app
 ## Typography
 
 **Body Font:** EB Garamond, bundled with the build (Georgia as the fallback)
-**Symbol Font:** Noto Sans Symbols 2, bundled, for every planet, sign, element and alchemical glyph. Each sign is followed by U+FE0E so it is drawn as text, never as colour emoji (spec 09: before this, browsers drew ♈–♓ from Noto Color Emoji as filled coloured discs).
+**Symbol Font:** Noto Sans Symbols, bundled with Noto Sans Symbols 2, for every planet, sign, element and alchemical glyph (Symbols 2 alone lacks ☽–♄, ♈–♓ and the alchemical block; it draws ☉ and ◇). Each sign is followed by U+FE0E so it is drawn as text, never as colour emoji (spec 09: before this, browsers drew ♈–♓ from Noto Color Emoji as filled coloured discs).
 **Label/Mono Font:** the system monospace, only inside the save text field.
 
 **Character:** One bookish serif carries everything, like captions set beneath an engraving. Hierarchy comes from position, the symbols in the text, and three sizes (spec 09), never from weight.

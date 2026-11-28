@@ -1,5 +1,6 @@
 import { releaseCapture } from './drag';
 import { ELEMENT_SYMBOL } from './format';
+import { textPresentation } from './glyph';
 import { StoneMark } from './Stone';
 import {
   inTheAbyss,
@@ -19,6 +20,7 @@ import {
   type ActivePath,
   type SupernalPoint,
   type CellState,
+  type Element,
   type Content,
   type Hex,
   type Hive,
@@ -43,11 +45,12 @@ function corners(x: number, y: number, size: number): string {
     .join(' ');
 }
 
-/** An inverted (point-down) triangle around (x, y): the mark of a qliphah. */
-function inverted(x: number, y: number, size: number): string {
-  const h = size * 0.5;
-  return `${x - h},${(y - h * 0.6).toFixed(2)} ${x + h},${(y - h * 0.6).toFixed(2)} ${x},${(y + h).toFixed(2)}`;
-}
+/**
+ * Where a locked qliphah's sanctum or averse glyph stands, as an offset from
+ * its centre: a small mark toward the hex's upper-right corner, so the lock
+ * keeps the centre and the two never overlap.
+ */
+const CORNER: readonly [number, number] = [SIZE * 0.55 * Math.cos(-Math.PI / 3), SIZE * 0.55 * Math.sin(-Math.PI / 3)];
 
 /**
  * How a cell is drawn: its state, or unmapped when it lies beyond the arc's
@@ -191,18 +194,18 @@ function Cell({ hive, targetShare, supernalsLit, stoneStages, cell, picked, insp
       {drawn === 'heart' && <polygon class="engraved" points={corners(x, y, SIZE * 0.7)} />}
       {drawn === 'heart' && stoneStages !== null && <StoneMark x={x} y={y} r={SIZE * 0.45} stages={stoneStages} />}
       {drawn === 'open' && hive.crystals.includes(k) && <polygon class="crystal" points={corners(x, y, SIZE * 0.62)} />}
-      {drawn === 'sealed' && <polygon class="shell" points={inverted(x, y, SIZE)} />}
       {/* Visible from the start of Citrinitas, on the Abyss before the swarms have paid enough to map it (#31). */}
       {((drawn === 'sealed' && state.kind === 'sealed' && state.sanctum === 'Supernals') || (drawn === 'abyss' && hive.sanctums.Supernals === k)) && <Supernals x={x} y={y} lit={supernalsLit} />}
+      {/* One mark at the centre: a sanctum's planet, else a shell's averse glyph, else the lock. A drawn lock keeps the centre, the glyph moved to the corner. */}
       {drawn === 'sealed' && state.kind === 'sealed' && state.sanctum && state.sanctum !== 'Supernals' && (
-        <text class="sanctum" x={x} y={y} text-anchor="middle" dominant-baseline="central">
+        <SealedMark cls="sanctum" x={x} y={y} corner={drawsLock(state)}>
           {PLANET_SYMBOL[state.sanctum]}
-        </text>
+        </SealedMark>
       )}
-      {drawn === 'sealed' && state.kind === 'sealed' && <Averse hive={hive} k={k} x={x} y={y} locked={state.lock !== null} />}
+      {drawn === 'sealed' && state.kind === 'sealed' && <Averse hive={hive} k={k} x={x} y={y} corner={drawsLock(state)} />}
       {/* The Supernals' Spirit lock is their mark: Spirit's hue stays on Spirit qi alone. */}
-      {drawn === 'sealed' && state.kind === 'sealed' && state.lock && state.lock !== 'Spirit' && (
-        <text class={`lock ${state.lock.toLowerCase()}`} x={x} y={y + SIZE * 0.1} text-anchor="middle" dominant-baseline="central">
+      {drawn === 'sealed' && state.kind === 'sealed' && drawsLock(state) && state.lock && (
+        <text class={`lock ${state.lock.toLowerCase()}`} x={x} y={y} text-anchor="middle" dominant-baseline="central">
           {ELEMENT_SYMBOL[state.lock]}
         </text>
       )}
@@ -213,21 +216,77 @@ function Cell({ hive, targetShare, supernalsLit, stoneStages, cell, picked, insp
   );
 }
 
+/** Whether a sealed cell's lock is drawn: every element's but Spirit's, which the Supernals' points stand for. */
+const DRAWN_LOCKS: ReadonlySet<Element> = new Set(['Fire', 'Water', 'Air', 'Earth']);
+const drawsLock = (state: Extract<CellState, { kind: 'sealed' }>): boolean => (state.lock ? DRAWN_LOCKS.has(state.lock) : false);
+
+/**
+ * A qliphah's sanctum or averse glyph, dim gold: at the centre, or, on a cell
+ * whose lock keeps the centre, a small mark at the top corner (class
+ * `corner`). `turned` draws it upside down about its own position.
+ */
+function SealedMark({ cls, x, y, corner, turned = false, children }: { cls: string; x: number; y: number; corner: boolean; turned?: boolean; children: string }) {
+  const [gx, gy] = corner ? [x + CORNER[0], y + CORNER[1]] : [x, y];
+  return (
+    <text
+      class={`${cls}${corner ? ' corner' : ''}`}
+      x={gx.toFixed(2)}
+      y={gy.toFixed(2)}
+      transform={turned ? `rotate(180 ${gx.toFixed(2)} ${gy.toFixed(2)})` : undefined}
+      text-anchor="middle"
+      dominant-baseline="central"
+    >
+      {children}
+    </text>
+  );
+}
+
 /**
  * An averse shell's mark (#35, #45): its planet's or sign's glyph turned
  * upside down and dim, where a sanctum's stands upright. Gold only. On a
- * locked shell it is smaller and raised clear of the lock's element symbol,
- * which keeps the centre.
+ * locked shell it is the small corner mark, the lock keeping the centre.
  */
-function Averse({ hive, k, x, y, locked }: { hive: Hive; k: string; x: number; y: number; locked: boolean }) {
+function Averse({ hive, k, x, y, corner }: { hive: Hive; k: string; x: number; y: number; corner: boolean }) {
   const planet = shellAt(hive, k);
   const sign = signShellAt(hive, k);
   if (!planet && !sign) return null;
-  const gy = locked ? y - SIZE * 0.35 : y;
   return (
-    <text class={`averse${locked ? ' locked' : ''}`} x={x} y={gy} transform={`rotate(180 ${x} ${gy.toFixed(2)})`} text-anchor="middle" dominant-baseline="central">
-      {planet ? PLANET_SYMBOL[planet] : signInfo(sign!).symbol}
-    </text>
+    <SealedMark cls="averse" x={x} y={y} corner={corner} turned>
+      {planet ? PLANET_SYMBOL[planet] : textPresentation(signInfo(sign!).symbol)}
+    </SealedMark>
+  );
+}
+
+/** The unmapped field's dot radius, in SVG units. */
+const LATTICE_DOT = SIZE * 0.06;
+
+/**
+ * The unmapped field as a faint lattice: one dot at each corner of every
+ * unmapped cell, drawn once where cells share it, each dimmer the further it
+ * lies from the Heart, so the field fades toward the map's edge.
+ */
+function Lattice({ hive }: { hive: Hive }) {
+  const dots = new Map<string, [number, number]>();
+  for (const cell of cellsWithin(HIVE_RADIUS)) {
+    if (drawnAs(hive, cell) !== 'unmapped') continue;
+    const [x, y] = centre(cell);
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i;
+      const [px, py] = [x + SIZE * Math.cos(a), y + SIZE * Math.sin(a)];
+      // Rounded, and -0 read as 0, so a corner shared by neighbours is one dot.
+      const [rx, ry] = [Math.round(px * 100) / 100 || 0, Math.round(py * 100) / 100 || 0];
+      dots.set(`${rx},${ry}`, [rx, ry]);
+    }
+  }
+  const far = Math.max(...[...dots.values()].map(([x, y]) => Math.hypot(x, y)));
+  const near = Math.min(...[...dots.values()].map(([x, y]) => Math.hypot(x, y)));
+  const fade = (d: number) => (far === near ? 0.3 : 0.06 + 0.3 * ((far - d) / (far - near)));
+  return (
+    <g class="lattice" aria-hidden="true">
+      {[...dots].map(([key, [x, y]]) => (
+        <circle key={key} class="lattice" cx={x.toFixed(2)} cy={y.toFixed(2)} r={LATTICE_DOT.toFixed(2)} opacity={fade(Math.hypot(x, y)).toFixed(2)} />
+      ))}
+    </g>
   );
 }
 
@@ -363,6 +422,7 @@ export function HiveMap({ hive, targetShare = 0, supernalsLit = [], stoneStages 
   const inspectedKey = inspected && keyOf(inspected);
   return (
     <svg class="hive-map" viewBox={VIEW} role="img" aria-label="Hive">
+      <Lattice hive={hive} />
       {cellsWithin(HIVE_RADIUS).map((c) => (
         <Cell
           key={keyOf(c)}

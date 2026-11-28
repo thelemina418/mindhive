@@ -15,7 +15,8 @@ body {
   margin: 0;
   background: var(--ground);
   color: var(--gold);
-  font-family: Georgia, 'Times New Roman', serif;
+  /* The symbol faces first: their unicode-ranges hold only the glyphs (fonts.css), so words fall through to the serif. */
+  font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', Georgia, 'Times New Roman', serif;
 }
 
 ::selection {
@@ -130,8 +131,7 @@ summary {
   opacity: 0.4;
 }
 
-.cell.qliphah .outline,
-.cell.qliphah .shell {
+.cell.qliphah .outline {
   fill: none;
   stroke: var(--gold);
   stroke-width: 0.5;
@@ -151,9 +151,9 @@ summary {
   opacity: 0.6;
 }
 
-/* On a locked shell, smaller and raised, so the lock's symbol keeps the centre. */
-.cell.qliphah .averse.locked {
-  font-size: 5px;
+/* On a locked qliphah, a sanctum's or shell's glyph is a small mark at the top corner, so the lock's symbol keeps the centre. */
+.cell.qliphah .corner {
+  font-size: 3.6px;
 }
 
 /* An element-locked qliphah: its element's symbol in the broken stroke, in that element's hue. */
@@ -206,12 +206,18 @@ summary {
   opacity: 0.6;
 }
 
-/* Unmapped: darkness, barely outlined. */
+/* Unmapped: darkness, no outline; the field is the lattice of corner dots beneath. Still clickable. */
 .cell.unmapped .outline {
   fill: none;
-  stroke: var(--gold);
-  stroke-width: 0.3;
-  opacity: 0.08;
+  stroke: none;
+  pointer-events: all;
+}
+
+/* The unmapped field's corner dots, gold, each faded by its distance from the Heart (opacity set in the markup). */
+.lattice {
+  fill: var(--gold);
+  stroke: none;
+  pointer-events: none;
 }
 
 .cell .glyph {

@@ -1,4 +1,5 @@
 import { fmt, type Num } from '../engine/num';
+import { textPresentation } from './glyph';
 import {
   decanAffordable,
   decanCost,
@@ -34,10 +35,7 @@ export interface ZodiacTabProps {
   decans?: boolean;
 }
 
-/**
- * A sign's glyph, as every sign in the Zodiac tab and the Inspector is drawn.
- * The one place a sign becomes text, so its presentation is set once.
- */
+/** A sign's glyph, as every sign in the Zodiac tab and the Inspector's readouts is written. */
 export const signGlyph = (sign: Sign): string => signInfo(sign).symbol;
 
 /** A cost as the tab shows it: rounded up to whole honey, so it is never shown below what it takes. */
@@ -122,7 +120,7 @@ export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, autoB
                       if (buying && affordable) dispatch({ type: 'buySign', sign: sign.name, max: e.shiftKey, at: now() });
                     }}
                   >
-                    {open ? signReadout(state, sign) : signGlyph(sign.name)}
+                    {textPresentation(open ? signReadout(state, sign) : signGlyph(sign.name))}
                   </button>
                 </th>
                 {decans &&
@@ -153,7 +151,7 @@ function DecanCell({ state, decan, buying, dispatch, now, onSelect }: { state: G
         if (buying && affordable) dispatch({ type: 'buyDecan', decan, max: e.shiftKey, at: now() });
       }}
     >
-      {decanCellReadout(state, decan)}
+      {textPresentation(decanCellReadout(state, decan))}
     </button>
   );
 }
