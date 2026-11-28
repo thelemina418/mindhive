@@ -1,23 +1,33 @@
 /* The screen's frame (09-look-and-feel.md): the session bar, the ledger beneath it, then the map and the side column. Tokens are on :root in style.css. */
 
-/* Phones first: one column, the bar stuck to the top, the page scrolling. */
+/* Phones first: one column, the bar's row stuck to the top, the page scrolling. The views follow the ledger. */
 .screen {
   position: relative;
+  display: flex;
+  flex-direction: column;
 }
 
-/* The session bar: status, clock, main action; Pause and the views on a second row. A fixed height, so nothing beneath it moves. */
+.screen > .hive,
+.screen > .almanac,
+.screen > .grimoire {
+  order: 2;
+}
+
+/* On phones the bar's own box dissolves: its row sticks to the top, and its views fall in under the ledger. */
 .session-bar {
+  display: contents;
+}
+
+/* The bar's one row: status, clock, main action, at a fixed height, so nothing beneath it moves. The clock stays centred until the main action needs the room. */
+.bar-row {
   position: sticky;
   top: 0;
   z-index: 2;
   box-sizing: border-box;
-  height: 6rem;
+  height: 3.5rem;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  grid-template-rows: 3.25rem 2.75rem;
-  grid-template-areas:
-    'status clock main'
-    'pause views views';
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: 'status clock main';
   align-items: center;
   column-gap: 0.5rem;
   padding: 0 1rem;
@@ -25,7 +35,7 @@
 }
 
 /* The bar's edge: a faint engraved rule the progress line runs along. */
-.session-bar::after {
+.bar-row::after {
   content: '';
   position: absolute;
   left: 0;
@@ -39,19 +49,25 @@
   margin: 0;
 }
 
+.bar-row button {
+  white-space: nowrap;
+}
+
 .session-bar .status {
   grid-area: status;
+  white-space: nowrap;
 }
 
 /*
  * The label size (spec 09, Type): small caps, for the bar's status word, the
- * ledger's names, card heads and tab names. The three sizes are the clock,
- * this, and the body.
+ * ledger's names, card heads, tab names and the views. The three sizes are
+ * the clock, this, and the body.
  */
 .session-bar .status,
 .ledger .name,
 .card .label,
-.tabs button {
+.tabs button,
+.views button {
   font-size: 0.8rem;
   font-variant-caps: small-caps;
   letter-spacing: 0.05em;
@@ -72,6 +88,45 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* In tending the clock is empty and gives its room to the main action. */
+.session-bar p.clock:empty {
+  min-width: 0;
+}
+
+/* In flow the clock is the pause control: no box, an engraved mark beside the digits, a 44px hit area. */
+button.clock {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0 0.25rem;
+  border-color: transparent;
+}
+
+/* Hover and press deepen the mark's line rather than draw a box. */
+button.clock:hover,
+button.clock:active {
+  box-shadow: none;
+}
+
+button.clock:hover .mark {
+  stroke-width: 1.6;
+}
+
+button.clock:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* The mark: two thin bars while running, an outline triangle while paused, in the clock's gold. */
+.clock .mark {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
 .bar-main {
   grid-area: main;
   display: flex;
@@ -79,32 +134,47 @@
   gap: 0.5rem;
 }
 
-/* Pause and Resume share one width, so the swap never shifts the bar. */
-.session-bar .pause {
-  grid-area: pause;
-  justify-self: start;
-  min-width: 6rem;
-}
-
-.views {
-  grid-area: views;
-  justify-self: end;
+/* The views on phones: a quiet strip under the ledger, in the panel tabs' grammar. */
+.session-bar .views {
+  order: 1;
   display: flex;
-  gap: 0.5rem;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  padding: 0 1rem 0.5rem;
 }
 
-/* The view on screen: an engraved double rule, as a chosen length is. */
+.views button {
+  flex: none;
+  border-color: transparent;
+  opacity: 0.72;
+}
+
+/* The view on screen: full gold, underlined by a solid rule, as the open tab is. */
 .views button[aria-pressed='true'] {
-  border: 3px double var(--gold);
-  padding: calc(0.2rem - 2px) calc(0.75rem - 2px);
+  opacity: 1;
+  border-bottom-color: var(--gold);
 }
 
-/* The honesty question takes the centre and the right until it is answered. On a phone it takes the whole second row, so its answers stand on one line. */
+/* The honesty question takes the centre and the right until it is answered, its answers on one line. On a phone it takes the whole row: the status word yields to it. */
 .session-bar .honesty {
   grid-column: 1 / -1;
-  grid-row: 2;
-  justify-self: end;
+  justify-self: center;
   white-space: nowrap;
+}
+
+.bar-row:has(> .honesty) > .status {
+  display: none;
+}
+
+@media (min-width: 30rem) {
+  .bar-row:has(> .honesty) > .status {
+    display: block;
+  }
+
+  .session-bar .honesty {
+    grid-column: 2 / -1;
+    justify-self: end;
+  }
 }
 
 /* The progress line: a gold hairline filling or running down along the bar's bottom edge. */
@@ -221,13 +291,30 @@
   border-bottom-color: var(--gold);
 }
 
-/* Wider than a phone: the bar is one row, the clock at its centre. */
+/* Wider than a phone: the sheet hangs from the bar's right. */
 @media (min-width: 48rem) {
+  .session-bar .sheet {
+    left: auto;
+  }
+}
+
+/* A wide screen: the views return to the bar, which is one box again with the clock at its centre. */
+@media (min-width: 72rem) {
   .session-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    box-sizing: border-box;
     height: 4rem;
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    padding: 0 1rem;
+    background: var(--ground);
+  }
+
+  .bar-row {
+    display: contents;
   }
 
   .session-bar .status {
@@ -246,25 +333,24 @@
     text-align: center;
   }
 
-  .session-bar .sheet {
-    left: auto;
+  .session-bar .views {
+    order: 0;
+    padding: 0;
   }
 }
 
-/* A desktop screen: the page never scrolls. The map fills the left and centre; the side column scrolls inside itself. */
-@media (min-width: 80rem) and (min-height: 45rem) {
+/* From 768×600: the page never scrolls. The map fills the left and centre; the side column, shrinking with the screen, scrolls inside itself. */
+@media (min-width: 48rem) and (min-height: 37.5rem) {
   .screen {
     height: 100dvh;
     overflow: hidden;
-    display: flex;
-    flex-direction: column;
   }
 
   .screen > .hive {
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 24rem;
+    grid-template-columns: minmax(0, 1fr) clamp(18rem, 30vw, 24rem);
     gap: 1.5rem;
   }
 

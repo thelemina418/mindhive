@@ -366,7 +366,7 @@ The fixed panel that shows the full readout of whatever the player has clicked.
 _Avoid_: Tooltip, popover, details drawer
 
 **Session bar**:
-The fixed bar at the top of every screen that reports the current mode of play (tending, flow, paused, breather), shows the clock, and holds the one action that moves the cadence on. It reports state; its buttons name the action they perform.
+The fixed bar at the top of every screen that reports the current mode of play (tending, flow, paused, breather), shows the clock, and holds the one action that moves the cadence on. It reports state; its buttons name the action they perform. In flow the clock itself is the control that pauses and resumes.
 _Avoid_: Header, toolbar, console
 
 **Ledger**:

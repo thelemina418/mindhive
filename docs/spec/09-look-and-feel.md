@@ -18,19 +18,20 @@ Settled in a design interview on 2026-11-28. The old header and session briefs f
   - It counts down a planned flow session.
   - It counts down a breather.
   - It is empty or quiet in tending.
-- **Right:** Pause/Resume (flow only), then the main action:
+  - **In flow the clock is the pause control.** There is no separate Pause button. The clock is a button named `Pause` or `Resume` for its action, with a small engraved gold mark beside the digits: two thin bars while running (tap to pause), an outline triangle while paused (tap to resume). The mark is outline only, with no fill, glow or colour for mode. The status word still reports `Paused`. The clock has a visible focus ring and a hit area of at least 44px. Outside flow it is a plain timer, not a button.
+- **Right:** the main action:
   - `Begin flow` in tending, with `Take breather · N min` beside it while a breather is banked.
   - `End` in flow.
   - `Return early` in a breather.
   
-  After those come the view buttons `Hive`, `Almanac` and `Grimoire`, each shown once disclosed, with Grimoire's unseen dot. Controls keep fixed sizes so the bar never reflows.
+  After those come the views `Hive`, `Almanac` and `Grimoire`, each shown once disclosed, with Grimoire's unseen dot. They are set in the panel tabs' grammar: small-caps labels, an underline rule for the current one, no boxes. Controls keep fixed sizes so the bar never reflows.
 - **Progress line:** a gold hairline along the bar's bottom edge.
   - It fills left to right as a planned flow session runs, and holds still while paused.
   - It runs down as a breather passes.
   - It is empty in tending.
 - **Begin flow** opens a sheet that drops down from the bar, holding the habit, `+ New habit`, the length (25 · 50 · 90 · custom) and `Cancel` / `Begin`. The map stays visible behind it.
 - **The honesty question** (`Away N min — Working · Not working`) takes over the bar's centre and right until it is answered, since nothing else can happen first.
-- **On phones** the bar keeps the status, the clock and the main action. Pause and the view buttons move to a second row. The bar sticks to the top. Phones drop the extras, never the controls.
+- **On phones** the bar is one row at a fixed height: status · clock · main action. It sticks to the top. Tending with a banked breather (`Begin flow` and `Take breather · N min`) fits one row at 360px. The honesty question takes the whole row below 30rem (480px), the status word yielding to it. The views leave the bar for a quiet strip directly under the ledger, in the same tab grammar. Below 72rem (1152px) wide the views sit in that strip; from 72rem they are in the bar. Phones drop the extras, never the controls.
 
 ### Ledger
 
@@ -45,11 +46,11 @@ Settled in a design interview on 2026-11-28. The old header and session briefs f
 
 ### Desktop layout
 
-- At 1280×720 and up the **page never scrolls**. The map takes the left and centre and fills the height left under the bar and ledger. The 36rem cap on the map is lifted. A side column on the right scrolls inside itself.
+- From 768×600 (48rem wide and 37.5rem tall) and up the **page never scrolls**. The map takes the left and centre and fills the height left under the bar, the ledger and (below 72rem wide) the views strip. The 36rem cap on the map is lifted. A side column on the right scrolls inside itself, shrinking with the screen: `clamp(18rem, 30vw, 24rem)`. The ledger and the tending, flow and breather panels are all on the first screen at 768×1024, 1024×768, 960×1080, 1280×720, 1366×768 and 1440×900.
 - **The side column**, top to bottom:
   1. The **Inspector**, docked, at a fixed minimum height. With nothing selected it shows the Heart's readout.
   2. In tending, the **tending panel**. In flow, the **flow panel**. In a breather, the calm line `Step away. The hive is working.`, with the flow panel's readouts beneath it.
-- **On phones**, one column: bar, ledger, map, Inspector, then the panel. The page scrolls.
+- **Below that** (narrower than 768px or shorter than 600px), the phone column: bar, ledger, views strip, map, Inspector, then the panel. The page scrolls.
 
 ### Tending panel
 
@@ -106,7 +107,7 @@ Settled in a design interview on 2026-11-28. The old header and session briefs f
 
 ## Improvise within
 
-- Exact sizes: the bar's height, the clock's size, the side column's width (about 22–26rem), and the breakpoints where the layout changes.
+- Exact sizes: the bar's height, the clock's size, the side column's width (18–24rem, shrinking with the screen), and the breakpoints where the layout changes.
 - How the top-corner mark is placed and sized on a locked cell, provided it reads at phone width.
 - How the lattice fades.
 - The Inspector's Heart readout lines, within its existing five-line limit.

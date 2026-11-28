@@ -67,6 +67,13 @@ components:
     textColor: "{colors.gold}"
     rounded: "{rounded.none}"
     padding: "0.2rem 0.5rem"
+  session-clock:
+    backgroundColor: "transparent"
+    textColor: "{colors.gold}"
+    typography: "{typography.clock}"
+    rounded: "{rounded.none}"
+    padding: "0 0.25rem"
+    height: "2.75rem"
   save-field:
     backgroundColor: "transparent"
     textColor: "{colors.gold}"
@@ -107,6 +114,8 @@ Do:
 - Do express state with the outline grammar (muted, clear, inset, engraved, broken), changing stroke width, dash and opacity.
 - Do keep element hues on qi in motion, and pair every hue with its element glyph where it is named.
 - Do set every changing number with tabular numerals, in the `name · number · effect` shape.
+- Do let the flow clock be the pause control: a boxless button named Pause or Resume, with an engraved two-bar or outline-triangle mark beside the digits. There is no separate Pause button.
+- Do keep the phone bar to one row (status · clock · main action), with the views as a tab-grammar strip under the ledger; the two-column, no-scroll layout holds from 768×600.
 - (+4 more)
 Map: src/ui/style.test.ts
 Map: docs/design/philosophy.md

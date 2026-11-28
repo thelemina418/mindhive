@@ -19,7 +19,12 @@ function barMode(state: GameState): BarMode {
   return state.breather ? 'breather' : 'tending';
 }
 
-const STATUS_WORD: Record<BarMode, string> = { tending: 'Tending', 'in-flow': 'In flow', paused: 'Paused', breather: 'Breather' };
+const STATUS_WORD: Record<BarMode, string> = {
+  tending: 'Tending',
+  'in-flow': 'In flow',
+  paused: 'Paused',
+  breather: 'Breather',
+};
 
 /** The mode as the bar reports it: a status word, never a colour. */
 export const statusWord = (state: GameState): string => STATUS_WORD[barMode(state)];
@@ -65,9 +70,23 @@ export interface SessionBarProps {
 }
 
 /**
+ * The clock's engraved mark, in gold line with no fill: two thin bars while
+ * running (tapping pauses), an outline triangle while paused (tapping resumes).
+ */
+function ClockMark({ paused }: { paused: boolean }) {
+  return (
+    <svg class="mark" data-mark={paused ? 'resume' : 'pause'} viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1">
+      {paused ? <path d="M3.5 2 L10 6 L3.5 10 Z" stroke-linejoin="miter" /> : <path d="M4 2 V10 M8 2 V10" />}
+    </svg>
+  );
+}
+
+/**
  * The session bar (09-look-and-feel.md): the status word, the clock, the
  * main action and the views, with the progress line along its bottom edge.
- * It reports state; each button names the action it performs. The honesty
+ * It reports state; each button names the action it performs. In flow the
+ * clock itself pauses and resumes. On phones the views leave the bar for a
+ * strip under the ledger (the stylesheet moves them; the markup is one). The honesty
  * question takes over its centre and right until answered. Begin flow drops
  * its sheet from the bar.
  */
@@ -85,79 +104,84 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFlow, views
   const anyView = views.almanac || views.grimoire;
   return (
     <header class="session-bar" aria-label="Session" data-mode={barMode(s)}>
-      <p class="status">{statusWord(s)}</p>
-      {s.honesty ? (
-        // Nothing else can happen first: the question takes the centre and the right.
-        <p class="honesty">
-          Away {Math.max(1, wholeMinutes(s.honesty.awaySeconds))} min —{' '}
-          <button type="button" onClick={answer(true)}>
-            Working
-          </button>
-          {' · '}
-          <button type="button" onClick={answer(false)}>
-            Not working
-          </button>
-        </p>
-      ) : (
-        <>
-          <p class="clock" role="timer">
-            {clock.seconds === null ? '' : timer(clock.seconds)}
-          </p>
-          {flow && (
-            // Pause, and the views after the main action, move to a second row on phones.
-            <button type="button" class="pause" onClick={send(s.session.paused ? 'resume' : 'pause')}>
-              {s.session.paused ? 'Resume' : 'Pause'}
+      {/* One row: status, clock, main action. The views follow it, in the bar on wider screens and under the ledger on phones. */}
+      <div class="bar-row">
+        <p class="status">{statusWord(s)}</p>
+        {s.honesty ? (
+          // Nothing else can happen first: the question takes the centre and the right.
+          <p class="honesty">
+            Away {Math.max(1, wholeMinutes(s.honesty.awaySeconds))} min —{' '}
+            <button type="button" onClick={answer(true)}>
+              Working
             </button>
-          )}
-          <div class="bar-main">
+            {' · '}
+            <button type="button" onClick={answer(false)}>
+              Not working
+            </button>
+          </p>
+        ) : (
+          <>
             {flow ? (
-              <button type="button" onClick={send('endFlow')}>
-                End
-              </button>
-            ) : s.breather ? (
-              <button type="button" onClick={send('endBreather')}>
-                Return early
+              // The clock is the pause control: a button naming its action, with an engraved mark beside the digits.
+              <button type="button" class="clock" aria-label={s.session.paused ? 'Resume' : 'Pause'} onClick={send(s.session.paused ? 'resume' : 'pause')}>
+                <ClockMark paused={s.session.paused} />
+                <span role="timer">{timer(clock.seconds ?? 0)}</span>
               </button>
             ) : (
-              <>
-                {beginFlow && (
-                  <button type="button" aria-expanded={sheet !== null} onClick={() => (begin.value = sheet ? null : openDraft(s))}>
-                    Begin flow
-                  </button>
-                )}
-                {banked !== null && (
-                  <button type="button" onClick={send('takeBreather')}>
-                    {`Take breather · ${wholeMinutes(banked)} min`}
-                  </button>
-                )}
-              </>
+              <p class="clock" role="timer">
+                {clock.seconds === null ? '' : timer(clock.seconds)}
+              </p>
             )}
+            <div class="bar-main">
+              {flow ? (
+                <button type="button" onClick={send('endFlow')}>
+                  End
+                </button>
+              ) : s.breather ? (
+                <button type="button" onClick={send('endBreather')}>
+                  Return early
+                </button>
+              ) : (
+                <>
+                  {beginFlow && (
+                    <button type="button" aria-expanded={sheet !== null} onClick={() => (begin.value = sheet ? null : openDraft(s))}>
+                      Begin flow
+                    </button>
+                  )}
+                  {banked !== null && (
+                    <button type="button" onClick={send('takeBreather')}>
+                      {`Take breather · ${wholeMinutes(banked)} min`}
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          </>
+        )}
+        <div class="progress" aria-hidden="true" style={{ transform: `scaleX(${clock.share})` }} />
+        {sheet && (
+          <div class="sheet">
+            <BeginFlowDialog state={s} draft={begin} dispatch={dispatch} now={now} />
           </div>
-          {anyView && (
-            <nav class="views" aria-label="Views">
-              <button type="button" aria-pressed={shown === 'hive'} onClick={go('hive')}>
-                Hive
-              </button>
-              {views.almanac && (
-                <button type="button" aria-pressed={shown === 'almanac'} onClick={go('almanac')}>
-                  Almanac
-                </button>
-              )}
-              {views.grimoire && (
-                // One quiet dot while any appeared entry is unseen; a reveal opens nothing.
-                <button type="button" aria-pressed={shown === 'grimoire'} data-unseen={hasUnseen(s) || undefined} onClick={go('grimoire')}>
-                  Grimoire
-                </button>
-              )}
-            </nav>
+        )}
+      </div>
+      {anyView && !s.honesty && (
+        <nav class="views" aria-label="Views">
+          <button type="button" aria-pressed={shown === 'hive'} onClick={go('hive')}>
+            Hive
+          </button>
+          {views.almanac && (
+            <button type="button" aria-pressed={shown === 'almanac'} onClick={go('almanac')}>
+              Almanac
+            </button>
           )}
-        </>
-      )}
-      <div class="progress" aria-hidden="true" style={{ transform: `scaleX(${clock.share})` }} />
-      {sheet && (
-        <div class="sheet">
-          <BeginFlowDialog state={s} draft={begin} dispatch={dispatch} now={now} />
-        </div>
+          {views.grimoire && (
+            // One quiet dot while any appeared entry is unseen; a reveal opens nothing.
+            <button type="button" aria-pressed={shown === 'grimoire'} data-unseen={hasUnseen(s) || undefined} onClick={go('grimoire')}>
+              Grimoire
+            </button>
+          )}
+        </nav>
       )}
     </header>
   );

@@ -149,10 +149,10 @@ A two-tone engraving palette, plus a small reserved set of element hues that app
 
 Spec 09 sets the frame, as follows.
 
-- **Session bar** at the top of every view but the Finale, with a fixed height: status word left, clock centre, Pause and the main action then the view buttons right, and a gold progress hairline along its bottom edge. It reports state; its buttons name their action.
+- **Session bar** at the top of every view but the Finale, with a fixed height: status word left, clock centre (in flow, the clock itself pauses and resumes), the main action then the views right, and a gold progress hairline along its bottom edge. It reports state; its buttons name their action.
 - **Ledger** strip beneath it: the hive's stores and the Goal, with Swarm.
-- **Desktop (1280×720 and up)**: the page never scrolls. The map fills the left and centre to the height left under the bar and ledger. A side column (about 22–26rem) on the right holds the docked Inspector, then the tending panel (tending), the flow panel (flow) or the calm line (breather), and scrolls inside itself.
-- **Phones**: one column (bar, ledger, map, Inspector, panel). The bar sticks to the top and keeps the status, clock and main action; the rest moves to a second row. The panel's tabs scroll sideways.
+- **From 768×600 up** (48rem wide, 37.5rem tall): the page never scrolls. The map fills the left and centre to the height left under the bar and ledger. A side column (`clamp(18rem, 30vw, 24rem)`) on the right holds the docked Inspector, then the tending panel (tending), the flow panel (flow) or the calm line (breather), and scrolls inside itself.
+- **Below that, the phone column** (bar, ledger, views strip, map, Inspector, panel). The bar is one row, status · clock · main action, stuck to the top. The views (Hive · Almanac · Grimoire) leave the bar for a quiet strip under the ledger in the panel tabs' grammar; they return to the bar from 72rem (1152px) wide. The panel's tabs scroll sideways.
 
 Spacing is small and quiet: 1rem between blocks, 0.5rem to 0.75rem inside the Inspector, 0.15rem between Inspector lines. There is no card layout; the side column is divided by 1px gold rules, not by surfaces.
 
@@ -190,7 +190,9 @@ The plate's figure, an SVG of flat-top hexes. Each cell is a gold outline with n
 
 ### Session bar
 - **Character:** the instrument panel of the cadence. The only place the mode and the clock are read.
-- **States:** `Tending` (Begin flow, Take breather when banked), `In flow` (Pause, End), `Paused` (Resume, End), `Breather` (Return early). The honesty question replaces the centre and right until answered. Begin flow opens a sheet that drops down from the bar.
+- **States:** `Tending` (Begin flow, Take breather when banked), `In flow` (the clock, named Pause; End), `Paused` (the clock, named Resume; End), `Breather` (Return early). The honesty question replaces the centre and right until answered (the whole row on a phone). Begin flow opens a sheet that drops down from the bar.
+- **The clock as the pause control:** in flow the clock is a button with no box, named for its action. A small engraved gold mark sits beside the digits: two thin bars while running, an outline triangle while paused. Outline only: no fill, glow or colour for mode. A 1px gold focus ring and a 44px hit area. Outside flow it is a plain timer.
+- **Views:** `Hive · Almanac · Grimoire` in the panel tabs' grammar (small caps, an underline rule for the current one, no boxes): in the bar from 72rem, a strip under the ledger below it.
 - **Progress line:** a gold hairline along the bottom edge that fills as a planned session runs, holds while paused, and runs down through a breather. Mode is never shown by hue.
 
 ### Tending panel and flow panel

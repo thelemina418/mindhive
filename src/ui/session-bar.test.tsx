@@ -19,7 +19,16 @@ const ui = (state: GameState, opts: { view?: View; begin?: boolean } = {}) => {
   const sent: Action[] = [];
   const view = signal<View>(opts.view ?? 'hive');
   const begin = signal(opts.begin ? openDraft(state) : null);
-  const props = { state: signal(state), dispatch: (a: Action) => sent.push(a), now: () => 5, picked: signal(null), drag: signal(null), inspected: signal(null), begin, view };
+  const props = {
+    state: signal(state),
+    dispatch: (a: Action) => sent.push(a),
+    now: () => 5,
+    picked: signal(null),
+    drag: signal(null),
+    inspected: signal(null),
+    begin,
+    view,
+  };
   const tree = () => App(props);
   const html = () => render(<App {...props} />);
   const only = (match: (n: Node) => boolean) => {
@@ -29,7 +38,8 @@ const ui = (state: GameState, opts: { view?: View; begin?: boolean } = {}) => {
   };
   const bar = () => only(hasClass('session-bar'));
   const barHtml = () => render(bar());
-  const barButtons = () => findAll(bar(), (n) => n.type === 'button').map((n) => n.props.children);
+  /** Each bar button's accessible name: its aria-label, else its text. */
+  const barButtons = () => findAll(bar(), (n) => n.type === 'button').map((n) => n.props['aria-label'] ?? n.props.children);
   const click = (label: string) => {
     const hit = findAll(tree(), (n) => n.type === 'button' && n.props.children === label);
     expect(hit, label).toHaveLength(1);
@@ -88,6 +98,63 @@ describe('the session bar', () => {
     it('counts down a breather', () => expect(render(clock(breathing()))).toContain('9:41'));
     it('is empty in tending', () => expect(render(clock(played()))).not.toMatch(/\d/));
     it('sits in the bar', () => expect(ui(flowing()).barHtml()).toMatch(/role="timer"[^>]*>21:04</));
+
+    describe('is the pause control in flow', () => {
+      const clockButton = (s: GameState) => ui(s).only((n) => n.type === 'button' && hasClass('clock')(n));
+      const paused = () => apply(flowing(), { type: 'pause', at: 356_000 });
+
+      it('a button named Pause while running, Resume while paused', () => {
+        expect(clockButton(flowing()).props['aria-label']).toBe('Pause');
+        expect(clockButton(paused()).props['aria-label']).toBe('Resume');
+      });
+
+      it('holds the digits', () => {
+        expect(render(clockButton(flowing()))).toMatch(/role="timer"[^>]*>21:04</);
+      });
+
+      it('dispatches pause while running and resume while paused, stamped with the time', () => {
+        const run = ui(flowing());
+        (run.only((n) => n.type === 'button' && hasClass('clock')(n)).props.onClick as () => void)();
+        expect(run.sent).toEqual([{ type: 'pause', at: 5 }]);
+        const hold = ui(paused());
+        (hold.only((n) => n.type === 'button' && hasClass('clock')(n)).props.onClick as () => void)();
+        expect(hold.sent).toEqual([{ type: 'resume', at: 5 }]);
+      });
+
+      it('carries an engraved mark: two bars while running, a triangle while paused, outline only', () => {
+        const mark = (s: GameState) => render(clockButton(s));
+        expect(mark(flowing())).toMatch(/data-mark="pause"/);
+        expect(mark(paused())).toMatch(/data-mark="resume"/);
+        for (const s of [flowing(), paused()]) {
+          const svg = mark(s).match(/<svg[^>]*>/)?.[0] ?? '';
+          expect(svg).toContain('aria-hidden="true"');
+          expect(svg).toContain('fill="none"');
+          expect(mark(s)).not.toMatch(/fill="(?!none)/);
+        }
+      });
+
+      it('is a plain timer, not a button, outside flow', () => {
+        for (const s of [played(), breathing()]) {
+          expect(findAll(ui(s).tree(), (n) => n.type === 'button' && hasClass('clock')(n))).toHaveLength(0);
+        }
+        expect(clock(breathing()).type).toBe('p');
+      });
+
+      it('has a visible focus ring and a hit area of at least 44px', () => {
+        const css = cssRules();
+        const focus = css
+          .filter((r) => /\.clock:focus-visible/.test(r.sel))
+          .map((r) => r.body)
+          .join(';');
+        expect(focus).toMatch(/outline\s*:\s*1px solid var\(--gold\)/);
+        const body = css
+          .filter((r) => r.sel === 'button.clock' && !r.media)
+          .map((r) => r.body)
+          .join(';');
+        expect(body).toMatch(/min-height:\s*2\.75rem/);
+        expect(body).toMatch(/min-width:\s*2\.75rem/);
+      });
+    });
   });
 
   describe('the progress line', () => {
@@ -109,12 +176,15 @@ describe('the session bar', () => {
       expect(ui(banked()).barButtons()).toEqual(['Begin flow', 'Take breather · 10 min', 'Hive', 'Almanac', 'Grimoire']);
     });
 
-    it('in flow: Pause, End, then the views', () => {
+    it('in flow: the clock, End, then the views, with no separate Pause button', () => {
       expect(ui(flowing()).barButtons()).toEqual(['Pause', 'End', 'Hive', 'Almanac', 'Grimoire']);
+      expect(findAll(ui(flowing()).bar(), (n) => n.type === 'button' && n.props.children === 'Pause')).toHaveLength(0);
     });
 
-    it('while paused: Resume in place of Pause', () => {
-      expect(ui(apply(flowing(), { type: 'pause', at: 356_000 })).barButtons()).toEqual(['Resume', 'End', 'Hive', 'Almanac', 'Grimoire']);
+    it('while paused: the clock offers Resume, still with no separate button', () => {
+      const v = ui(apply(flowing(), { type: 'pause', at: 356_000 }));
+      expect(v.barButtons()).toEqual(['Resume', 'End', 'Hive', 'Almanac', 'Grimoire']);
+      expect(findAll(v.bar(), (n) => n.type === 'button' && n.props.children === 'Resume')).toHaveLength(0);
     });
 
     it('in a breather: Return early, then the views', () => {
@@ -133,13 +203,43 @@ describe('the session bar', () => {
       expect(ui(played()).barHtml()).toMatch(/aria-pressed="true"[^>]*>Hive</);
     });
 
-    it('on phones, moves Pause and the views to a second row, keeping status, clock and main action on the first', () => {
+    it('on phones, keeps one row of status, clock and main action, and moves the views to a strip under the ledger', () => {
       const v = ui(flowing());
-      expect(render(v.only(hasClass('pause')))).toContain('Pause');
-      expect(findAll(v.only(hasClass('bar-main')), (n) => n.type === 'button').map((n) => n.props.children)).toEqual(['End']);
-      expect(findAll(v.only(hasClass('views')), (n) => n.type === 'button').map((n) => n.props.children)).toEqual(['Hive', 'Almanac', 'Grimoire']);
-      const bar = cssRules().find((r) => r.sel === '.session-bar' && !r.media)!.body;
-      expect(bar).toMatch(/grid-template-areas:\s*'status clock main'\s*'pause views views'/);
+      const row = v.only(hasClass('bar-row'));
+      expect(findAll(row, (n) => n.type === 'button').map((n) => n.props['aria-label'] ?? n.props.children)).toEqual(['Pause', 'End']);
+      expect(findAll(row, hasClass('views'))).toHaveLength(0);
+      const css = cssRules();
+      const phone = (sel: string) => css.find((r) => r.sel === sel && !r.media)?.body ?? '';
+      // One row: the bar's own box dissolves so the views can follow the ledger; the row sticks to the top at a fixed height.
+      expect(phone('.session-bar')).toMatch(/display:\s*contents/);
+      expect(phone('.bar-row')).toMatch(/grid-template-areas:\s*'status clock main'\s*;/);
+      expect(phone('.bar-row')).toMatch(/position:\s*sticky/);
+      expect(phone('.bar-row')).toMatch(/(^|;)\s*height:/);
+      expect(Number(phone('.session-bar .views').match(/order:\s*(\d+)/)?.[1])).toBeGreaterThan(Number(phone('.ledger').match(/order:\s*(\d+)/)?.[1] ?? 0));
+    });
+
+    it('on phones, sets the views in the panel tabs’ grammar: small-caps labels, an underline for the current one, no boxes', () => {
+      const css = cssRules().filter((r) => !r.media);
+      const body = (sel: string) =>
+        css
+          .filter((r) =>
+            r.sel
+              .split(',')
+              .map((x) => x.trim())
+              .includes(sel),
+          )
+          .map((r) => r.body)
+          .join(';');
+      expect(body('.views button')).toMatch(/font-variant-caps:\s*small-caps/);
+      expect(body('.views button')).toMatch(/font-size:\s*0\.8rem/);
+      expect(body('.views button')).toMatch(/border-color:\s*transparent/);
+      expect(body(".views button[aria-pressed='true']")).toMatch(/border-bottom-color:\s*var\(--gold\)/);
+    });
+
+    it('on wider screens, keeps the views in the bar', () => {
+      const wide = cssRules().filter((r) => r.media?.includes('min-width: 72rem'));
+      expect(wide.find((r) => r.sel === '.session-bar')?.body).toMatch(/display:\s*flex/);
+      expect(wide.find((r) => r.sel === '.bar-row')?.body).toMatch(/display:\s*contents/);
     });
   });
 
@@ -184,9 +284,10 @@ describe('the session bar', () => {
     }
   });
 
-  it('keeps a fixed height', () => {
-    const bar = cssRules().find((r) => r.sel === '.session-bar');
-    expect(bar?.body).toMatch(/(^|;)\s*height:/);
+  it('keeps a fixed height, on phones and wide screens alike', () => {
+    const css = cssRules();
+    expect(css.find((r) => r.sel === '.bar-row' && !r.media)?.body).toMatch(/(^|;)\s*height:/);
+    expect(css.find((r) => r.sel === '.session-bar' && r.media?.includes('min-width: 72rem'))?.body).toMatch(/(^|;)\s*height:/);
   });
 });
 
@@ -234,11 +335,16 @@ describe('the one-screen layout', () => {
     expect(map.map((r) => r.body).join(';')).not.toContain('36rem');
   });
 
-  it('never scrolls the page on a desktop screen: the side column scrolls inside itself', () => {
+  it('never scrolls the page from 768×600 up: the side column scrolls inside itself', () => {
     const css = cssRules();
-    const desktop = css.filter((r) => r.media?.includes('min-width: 80rem'));
+    const desktop = css.filter((r) => r.media === '@media (min-width: 48rem) and (min-height: 37.5rem)');
     expect(desktop.find((r) => r.sel === '.screen')?.body).toMatch(/height:\s*100dvh/);
     expect(desktop.find((r) => r.sel === '.screen')?.body).toMatch(/overflow:\s*hidden/);
     expect(desktop.find((r) => r.sel === '.side')?.body).toMatch(/overflow-y:\s*auto/);
+  });
+
+  it('lets the side column shrink with the screen, from 18rem to 24rem', () => {
+    const desktop = cssRules().filter((r) => r.media === '@media (min-width: 48rem) and (min-height: 37.5rem)');
+    expect(desktop.find((r) => r.sel === '.screen > .hive')?.body).toMatch(/grid-template-columns:\s*minmax\(0,\s*1fr\)\s*clamp\(18rem,\s*30vw,\s*24rem\)/);
   });
 });

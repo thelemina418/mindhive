@@ -160,7 +160,7 @@ describe('App', () => {
       const props = { state: signal(state), dispatch: noop, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null), view, ...(withSaves ? { saves: SAVES } : {}) };
       const html = () => render(<App {...props} />);
       const tree = () => App(props);
-      const buttons = () => findAll(tree(), (n) => n.type === 'button').map((n) => n.props.children);
+      const buttons = () => findAll(tree(), (n) => n.type === 'button').map((n) => n.props['aria-label'] ?? n.props.children);
       const click = (label: string) => {
         const hit = findAll(tree(), (n) => n.type === 'button' && n.props.children === label);
         expect(hit, label).toHaveLength(1);
@@ -201,7 +201,7 @@ describe('App', () => {
       expect(v.buttons()).toEqual(expect.arrayContaining(['Almanac', 'Grimoire', 'Begin flow']));
     });
 
-    it('keeps the entries in the bar on the flow screen, beside Pause and End', () => {
+    it('keeps the entries in the bar on the flow screen, beside the clock (Pause) and End', () => {
       const v = ui(startFlow(played(), 120_000));
       expect(v.buttons()).toEqual(['Pause', 'End', 'Hive', 'Almanac', 'Grimoire']);
     });

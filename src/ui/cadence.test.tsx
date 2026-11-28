@@ -157,7 +157,7 @@ describe('App', () => {
       const sent: Action[] = [];
       const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 99, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) });
       const html = render(<App state={signal(state)} dispatch={noop} now={() => 99} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
-      const buttons = findAll(tree, (n) => n.type === 'button').map((n) => n.props.children);
+      const buttons = findAll(tree, (n) => n.type === 'button').map((n) => n.props['aria-label'] ?? n.props.children);
       return { sent, tree, html, buttons };
     };
 
@@ -167,7 +167,7 @@ describe('App', () => {
       expect(ui({ ...flowing(), honey: D(1e6) }).html).toContain('Ready to tend · 3');
     });
 
-    it('shows only the hive, honey, Ready to tend, the timer, Pause and End', () => {
+    it('shows only the hive, honey, Ready to tend, the clock (which pauses) and End', () => {
       const v = ui(flowing());
       expect(v.buttons).toEqual(['Pause', 'End']);
       expect(v.html.replace(/<[^>]+>/g, '')).toContain('Honey · 377');
@@ -180,7 +180,7 @@ describe('App', () => {
       expect(v.html).not.toContain('Begin flow');
     });
 
-    it('shows Resume in place of Pause while paused, with the timer frozen', () => {
+    it('names the clock Resume in place of Pause while paused, with the timer frozen', () => {
       const v = ui(apply(flowing(), { type: 'pause', at: 236_000 }));
       expect(v.buttons).toEqual(['Resume', 'End']);
       expect(v.html).toContain('21:04');
