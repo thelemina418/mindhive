@@ -56,6 +56,11 @@ export interface PaceOptions {
   readonly player: Player;
   /** The seed the hive is laid out from; the first seed by default. */
   readonly seed?: number;
+  /**
+   * Stops the run early, at the first cycle's end where it holds, for a
+   * caller whose question is settled before `hours` (the searching guard, #63).
+   */
+  readonly until?: (state: GameState) => boolean;
 }
 
 export interface ReachedMilestone {
@@ -93,7 +98,7 @@ export interface PaceReport {
  * as a new game opens in tending. Milestones are checked after every phase; one that
  * `recurs` is recorded once in each hive it is reached in.
  */
-export function runPace({ hours, milestones, player, seed = FIRST_SEED }: PaceOptions): PaceReport {
+export function runPace({ hours, milestones, player, seed = FIRST_SEED, until }: PaceOptions): PaceReport {
   let at = 0;
   let state = advanceTo(initialState(seed), at);
   state = apply(state, { type: 'createHabit', name: 'Writing', planet: 'Sun', at });
@@ -177,6 +182,7 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED }: PaceOp
     cycles++;
     // Credited time is flow time only: breathers and tending credit nothing.
     if (state.credited <= before) throw new Error('Pace runner: a cycle credited no flow time');
+    if (until?.(state)) break;
   }
 
   const endHours = state.credited / 3600;

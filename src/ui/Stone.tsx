@@ -4,8 +4,8 @@
  * the Heart carries. Gold and ground only: the stages' colours are names,
  * never hues (hue is element only).
  */
-import { arcOf, arcRules, intoTheStone, multiplicatio, STAGES, stoneStage, type GameState, type HiveRates } from '../engine/engine';
-import { fmt, fmtRate } from '../engine/num';
+import { arcOf, arcRules, intoTheStone, jellyPaid, multiplicatio, STAGES, stoneStage, TUNING, type GameState, type HiveRates } from '../engine/engine';
+import { fmt, fmtRate, gte } from '../engine/num';
 import { ELEMENT_SYMBOL, percent } from './format';
 
 /** How many cells the bar has, as the Conquest bar. */
@@ -15,12 +15,19 @@ const CELLS = 10;
 export const fillsStone = (state: GameState): boolean => arcRules(arcOf(state)).fillsStone;
 
 /**
- * The Heart's Stone lines: `Stone · White · 42%`, from the first Stone made
+ * The Heart's Stone lines: `Stone · White · 42%` (and what royal jelly the
+ * stage waits for, #63), from the first Stone made
  * `Multiplicatio · <n> · ×<multiplier>` (#54), and the Spirit rate into it.
  */
 export function heartStoneLines(state: GameState, rates: HiveRates): string[] {
-  const { stage, share } = stoneStage(state);
-  return [`Stone · ${stage} · ${percent(share)}`, ...multiplicatioLine(state), `${ELEMENT_SYMBOL.Spirit} Spirit · ${fmtRate(intoTheStone(rates))} qi/s into the Stone`];
+  const { stage, index, share } = stoneStage(state);
+  return [`Stone · ${stage} · ${percent(share)}${waitsFor(state, index)}`, ...multiplicatioLine(state), `${ELEMENT_SYMBOL.Spirit} Spirit · ${fmtRate(intoTheStone(rates))} qi/s into the Stone`];
+}
+
+/** ` · waits for 1950 royal jelly paid` while stage `index` of the first Stone waits for its royal jelly (#63); nothing otherwise. */
+function waitsFor(state: GameState, index: number): string {
+  const jelly = TUNING.stone.jelly[index]!;
+  return state.stonesMade === 0 && !gte(jellyPaid(state), jelly) ? ` · waits for ${jelly} royal jelly paid` : '';
 }
 
 /** `Multiplicatio · 3 · ×1 000 000`, once a Stone is made; nothing before. */

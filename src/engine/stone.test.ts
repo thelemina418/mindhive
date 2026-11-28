@@ -1,9 +1,10 @@
 /** The Philosopher's Stone (#52): Spirit at the Heart fills it in Rubedo instead of making honey. */
 import { describe, expect, it } from 'vitest';
-import { advance, apply, disclosure, grimoireEntries, hiveRates, reveal, STAGES, stoneStage, stoneTotal, SWARM, TUNING, type GameState } from './engine';
+import { advance, apply, disclosure, fillStone, grimoireEntries, hiveRates, reveal, STAGES, stoneOpen, stoneStage, stoneTotal, SWARM, TUNING, type GameState } from './engine';
 import { startFlow } from './flow.test-helper';
 import { GOALS } from './goal';
-import { D, eq, gt, mul } from './num';
+import { D, eq, gt, gte, mul } from './num';
+import { swarmsPaying } from './saturn.test-helper';
 import { afterSaturn, FOUR, laid } from './spirit.test-helper';
 
 /** The opening hive in Rubedo: the Abyss crossed, by editing the public state. */
@@ -72,8 +73,8 @@ describe('hidden flow', () => {
 
 describe('the stages', () => {
   const [black, white] = TUNING.stone.stages;
-  /** `rubedo()` holding `stone` Spirit towards the current Stone, by editing the public state. */
-  const holding = (stone: number, stonesMade = 0): GameState => ({ ...rubedo(), stone: D(stone), stonesMade });
+  /** `rubedo()` holding `stone` Spirit towards the current Stone, every stage's royal jelly paid (#63), by editing the public state. */
+  const holding = (stone: number, stonesMade = 0): GameState => ({ ...rubedo(), history: swarmsPaying(Math.max(...TUNING.stone.jelly)), stone: D(stone), stonesMade });
 
   it('fill in turn at their sizes: Black, White, Yellow, Red', () => {
     expect(STAGES).toEqual(['Black', 'White', 'Yellow', 'Red']);
@@ -106,6 +107,50 @@ describe('the stages', () => {
     expect(stepped.stonesMade).toBe(3);
     expect(stoneStage(once).stage).toBe(stoneStage(stepped).stage);
     expect(stoneStage(once).share).toBeCloseTo(stoneStage(stepped).share, 1);
+  });
+});
+
+describe('the stages wait for royal jelly (#63)', () => {
+  const [black, white, yellow] = TUNING.stone.stages;
+  const [, whiteJelly, yellowJelly, redJelly] = TUNING.stone.jelly;
+  /** `rubedo()` holding `stone` Spirit, the swarms having paid `jelly` royal jelly in all. */
+  const paid = (jelly: number, stone = 0, stonesMade = 0): GameState => ({ ...rubedo(), history: swarmsPaying(jelly), stone: D(stone), stonesMade });
+
+  it('opens Black at the crossing, and each later stage of the first Stone once its jelly is paid', () => {
+    expect(TUNING.stone.jelly[0]).toBe(0);
+    expect(stoneOpen(paid(0)).toNumber()).toBe(black);
+    expect(stoneOpen(paid(whiteJelly! - 1)).toNumber()).toBe(black);
+    expect(stoneOpen(paid(whiteJelly!)).toNumber()).toBe(black + white!);
+    expect(stoneOpen(paid(yellowJelly!)).toNumber()).toBe(black + white! + yellow!);
+    expect(gte(stoneOpen(paid(redJelly!)), stoneTotal(0))).toBe(true);
+  });
+
+  it('holds the Stone full at the open stages: Spirit beyond them gathers nothing and makes no honey', () => {
+    const s = laid(FOUR, paid(whiteJelly! - 1, black - 10));
+    const after = advance(s, 1e6, 'breather');
+    expect(after.stone.toNumber()).toBe(black);
+    expect(stoneStage(after)).toEqual({ stage: 'White', index: 1, share: 0 });
+    expect(eq(hiveRates(s).bySource['3,0']!, 0)).toBe(true);
+    // Once White's jelly is paid, the same Spirit fills it.
+    const opened = advance({ ...after, history: swarmsPaying(whiteJelly!) }, 10, 'breather');
+    expect(gt(opened.stone, black)).toBe(true);
+  });
+
+  it('holds nothing once the first Stone is made: Multiplicatio’s Stones need no jelly', () => {
+    expect(gte(stoneOpen(paid(0, 0, 1)), stoneTotal(1))).toBe(true);
+    expect(fillStone(paid(0, 0, 1), mul(stoneTotal(1), 1.5)).stonesMade).toBe(2);
+  });
+
+  it('names the jelly on the Goal line before each stage that waits for it', () => {
+    const texts = GOALS.Rubedo.map((g) => g.text);
+    const at = (t: string) => texts.indexOf(t);
+    expect(at(`Swarm until ${whiteJelly} royal jelly has been paid in all`)).toBe(at('Fill the Stone · White') - 1);
+    expect(at(`Swarm until ${yellowJelly} royal jelly has been paid in all`)).toBe(at('Fill the Stone · Yellow') - 1);
+    expect(at(`Swarm until ${redJelly} royal jelly has been paid in all`)).toBe(at('Fill the Stone · Red') - 1);
+    const item = GOALS.Rubedo.find((g) => g.id === 'pay-stone-jelly-white')!;
+    expect(item.done(paid(whiteJelly! - 1))).toBe(false);
+    expect(item.done(paid(whiteJelly!))).toBe(true);
+    expect(item.done(paid(0, 0, 1))).toBe(true);
   });
 });
 
@@ -150,7 +195,8 @@ describe('the Goal', () => {
     const texts = GOALS.Rubedo.map((g) => g.text);
     const at = texts.indexOf('Send Spirit into the Heart');
     expect(at).toBeGreaterThan(texts.indexOf('Swarm'));
-    expect(texts.slice(-5, -1)).toEqual(['Fill the Stone · Black', 'Fill the Stone · White', 'Fill the Stone · Yellow', 'Fill the Stone · Red']);
+    expect(texts.filter((t) => t.startsWith('Fill the Stone'))).toEqual(['Fill the Stone · Black', 'Fill the Stone · White', 'Fill the Stone · Yellow', 'Fill the Stone · Red']);
+    expect(texts.at(-2)).toBe('Fill the Stone · Red');
   });
 
   it('is past Send Spirit once Spirit reaches the Heart, and for good once any has filled the Stone', () => {

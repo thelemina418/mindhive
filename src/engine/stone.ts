@@ -9,7 +9,7 @@ import { TUNING } from './tuning';
 import { triangle } from './multiplicatio';
 import { hiveRates, type HiveRates, type Producing } from './routing';
 import { arcOf, arcRules, type ArcFacts } from './arc';
-import type { GameState } from './state';
+import { jellyPaid, type GameState } from './state';
 
 /** The Stone's four stages, filled in turn. */
 export const STAGES = ['Black', 'White', 'Yellow', 'Red'] as const;
@@ -31,6 +31,25 @@ export const stoneTotal = (k: number): Num => STAGES.reduce((total, _s, i) => ad
 
 /** The state facts the Stone is read from. */
 export type StoneFacts = Pick<GameState, 'stone' | 'stonesMade'>;
+
+/**
+ * The Spirit the current Stone may hold now (#63): the first Stone's stages
+ * whose royal jelly (`TUNING.stone.jelly`) the swarms have paid in all,
+ * summed, the earlier ones first; a stage waiting for its jelly holds back
+ * every stage after it. Once all four are open, or once a Stone has been
+ * made, the whole Stone (`stoneTotal`).
+ */
+export function stoneOpen(state: StoneFacts & Pick<GameState, 'history'>): Num {
+  const k = state.stonesMade;
+  if (k > 0) return stoneTotal(k);
+  const paid = jellyPaid(state);
+  let open = ZERO;
+  for (let i = 0; i < STAGES.length; i++) {
+    if (!gte(paid, TUNING.stone.jelly[i]!)) return open;
+    open = add(open, stageSize(k, i));
+  }
+  return open;
+}
 
 /** Where the current Stone stands: its stage, that stage's index and the share of it filled (0 to below 1). */
 export interface StoneStage {
@@ -72,11 +91,19 @@ export function stoneMadeBy(state: StoneFacts, stages: number): number | null {
 /**
  * `state` with `spirit` more gathered towards the Stone. Each Stone it
  * completes raises `stonesMade`, its excess carried into the next, so a long
- * advance across several Stones counts each one.
+ * advance across several Stones counts each one. While a stage of the first
+ * Stone waits for its royal jelly (`stoneOpen`), the Stone holds full at the
+ * stages before it and the Spirit beyond gathers nothing.
  */
-export function fillStone<S extends StoneFacts>(state: S, spirit: Num): S {
+export function fillStone<S extends StoneFacts & Pick<GameState, 'history'>>(state: S, spirit: Num): S {
   if (!spirit.gt(0)) return state;
   let stone = add(state.stone, spirit);
+  const open = stoneOpen(state);
+  if (state.stonesMade === 0 && !gte(open, stoneTotal(0))) {
+    // A stage waits for its jelly: fill up to it, and take nothing back from a Stone already past it.
+    if (gte(state.stone, open)) return state;
+    return { ...state, stone: gte(stone, open) ? open : stone };
+  }
   let made = state.stonesMade;
   for (let total = stoneTotal(made); gte(stone, total); total = stoneTotal(made)) {
     stone = sub(stone, total);

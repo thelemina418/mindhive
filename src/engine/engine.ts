@@ -44,7 +44,7 @@ export { bankedFor, isFlowLength, remainingSeconds } from './flow';
 export { breatherLength } from './breather';
 export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
 export { seeFinale, showsFinale } from './finale';
-export { fillStone, intoTheStone, STAGES, stageSize, stoneMadeBy, stoneProgress, stoneRate, stoneStage, stoneTotal, type Stage, type StoneStage } from './stone';
+export { fillStone, intoTheStone, STAGES, stageSize, stoneOpen, stoneMadeBy, stoneProgress, stoneRate, stoneStage, stoneTotal, type Stage, type StoneStage } from './stone';
 export { multiplicatio, type Multiplicatio } from './multiplicatio';
 export { autoBuy, bulkBoughtDecans, buyCheapest, buyCheapestWhileAffordable, cheapestOpenSigns } from './auto-buy';
 export { spiritForms } from './meeting';

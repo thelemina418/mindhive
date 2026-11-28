@@ -274,7 +274,7 @@ The final project of Rubedo. In Rubedo, Spirit that reaches the Heart fills it i
 _Avoid_: Endgame, win condition
 
 **Stage**:
-One of the Philosopher's Stone's four, Black, White, Yellow and Red, filled in turn by Spirit at the Heart.
+One of the Philosopher's Stone's four, Black, White, Yellow and Red, filled in turn by Spirit at the Heart. In the first Stone, White, Yellow and Red each wait for an amount of royal jelly paid in all; until it is paid the Stone holds full at the stage before.
 _Avoid_: Phase, level, tier
 
 **Finale**:

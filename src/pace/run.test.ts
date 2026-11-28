@@ -34,6 +34,14 @@ describe('runPace', () => {
     ]);
   });
 
+  it('stops at the end of the first cycle where `until` holds, before the hours given (#63)', () => {
+    const report = runPace({ hours: 10, milestones: [], player: untargeted, until: (s) => s.credited >= 2 * 3000 });
+    expect(report.endHours).toBe(100 / 60);
+    expect(report.cycles).toBe(2);
+    // A condition that never holds changes nothing: a 1h run still plays its two cycles to 100 minutes.
+    expect(runPace({ hours: 1, milestones: [], player: untargeted, until: () => false }).endHours).toBe(100 / 60);
+  });
+
   it('records a registered milestone once, at the credited hours it was first reached', () => {
     const honey: Milestone = { id: 'h', label: '6000 honey', target: '—', reached: (s) => gte(s.honey, D(6000)) };
     const report = runPace({ hours: 4, milestones: [honey], player: untargeted });

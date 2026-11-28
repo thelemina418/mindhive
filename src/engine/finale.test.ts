@@ -1,12 +1,14 @@
 /** The finale (#53): shown once, the first time a Stone is made, in tending with no report owed. */
 import { describe, expect, it } from 'vitest';
-import { advance, apply, initialState, showsFinale, stoneTotal, type GameState } from './engine';
+import { advance, apply, initialState, showsFinale, stoneTotal, TUNING, type GameState } from './engine';
 import { startFlow } from './flow.test-helper';
 import { D, sub } from './num';
 import { afterSaturn, FOUR, laid } from './spirit.test-helper';
+import { swarmsPaying } from './saturn.test-helper';
 
-/** The FOUR layout in Rubedo, a hair short of the first Stone. */
-const nearlyMade = (): GameState => laid(FOUR, { ...afterSaturn(), abyssCrossed: true, stone: sub(stoneTotal(0), D(1)) });
+/** The FOUR layout in Rubedo, every stage's royal jelly paid (#63), a hair short of the first Stone. */
+const nearlyMade = (): GameState =>
+  laid(FOUR, { ...afterSaturn(), abyssCrossed: true, history: swarmsPaying(Math.max(...TUNING.stone.jelly)), stone: sub(stoneTotal(0), D(1)) });
 
 /** A flow session that makes the first Stone in its visible first 50 s, then is hidden 100 s and ended, so a report is owed. */
 const completedOwing = (): GameState => {

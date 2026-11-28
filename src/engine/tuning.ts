@@ -96,23 +96,23 @@ export const TUNING = {
     Zain: 0.5,
     /** Qi diverted into any qliphah counts +this share against resistance (mechanics-citrinitas.md; derived with the Supernals multiple, #31). */
     Cheth: 0.25,
-    /** The share of its drain qi leaving a crystal cell is spared (mechanics-rubedo.md, #56; provisional until the derive ticket). */
+    /** The share of its drain qi leaving a crystal cell is spared (mechanics-rubedo.md, #56; confirmed by #63's scan: all nine Rubedo paths ×0.5 or ×2 move the Stone by at most 7.5h). */
     Beth: 0.5,
-    /** Spirit reaching the Heart +this share, once per walk (mechanics-rubedo.md, #56; provisional until the derive ticket). */
+    /** Spirit reaching the Heart +this share, once per walk (mechanics-rubedo.md, #56; confirmed by #63's scan: all nine Rubedo paths ×0.5 or ×2 move the Stone by at most 7.5h). */
     Gimel: 0.5,
-    /** Tide fixed +this share, wherever Salt fixes it (mechanics-rubedo.md, #58; provisional until the derive ticket). */
+    /** Tide fixed +this share, wherever Salt fixes it (mechanics-rubedo.md, #58; confirmed by #63's scan: all nine Rubedo paths ×0.5 or ×2 move the Stone by at most 7.5h). */
     Tav: 0.5,
-    /** Qi diverted into a ring-5 target counts +this share against resistance (mechanics-rubedo.md, #58; provisional until the derive ticket). */
+    /** Qi diverted into a ring-5 target counts +this share against resistance (mechanics-rubedo.md, #58; confirmed by #63's scan: all nine Rubedo paths ×0.5 or ×2 move the Stone by at most 7.5h). */
     Shin: 0.25,
-    /** The share of its drain qi leaving a ring-5 glyph is spared (mechanics-rubedo.md, #58; provisional until the derive ticket). */
+    /** The share of its drain qi leaving a ring-5 glyph is spared (mechanics-rubedo.md, #58; confirmed by #63's scan: all nine Rubedo paths ×0.5 or ×2 move the Stone by at most 7.5h). */
     Qoph: 0.5,
-    /** The Stone fills +this share (mechanics-rubedo.md, #57; provisional until the derive ticket). */
+    /** The Stone fills +this share (mechanics-rubedo.md, #57; confirmed by #63's scan: all nine Rubedo paths ×0.5 or ×2 move the Stone by at most 7.5h). */
     Aleph: 0.25,
-    /** A crystal's factor +this for each further crystal cell on the route (mechanics-rubedo.md, #57; provisional). */
+    /** A crystal's factor +this for each further crystal cell on the route (mechanics-rubedo.md, #57; confirmed by #63's scan, as Aleph). */
     Daleth: 0.25,
-    /** Every source emits +this share (mechanics-rubedo.md, #57; provisional). */
+    /** Every source emits +this share (mechanics-rubedo.md, #57; confirmed by #63's scan, as Aleph). */
     Heh: 0.2,
-    /** Zeus's factor +this (mechanics-rubedo.md, #57; provisional). */
+    /** Zeus's factor +this (mechanics-rubedo.md, #57; confirmed by #63's scan, as Aleph). */
     Vav: 0.25,
   } as Readonly<Record<PathName, number>>,
   /** Path strength is 1 + this × ln(links). */
@@ -207,7 +207,8 @@ export const TUNING = {
       sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Supernals: 60_000 },
       shells: { Moon: 1, Mercury: 1.02, Venus: 1.05, Sun: 1.1, Mars: 1.3, Jupiter: 1.6 },
     },
-    // Provisional (#50, #51): Citrinitas's table, with ring 5 at ×2.5 ring 4's resistance, until the derive ticket tunes it.
+    // Derived (#63, docs/build-log.md): Citrinitas's table, with ring 5 at ×2.5 ring 4's resistance, confirmed: ring 5
+    // at ×1.5 or ×5 moves the Stone by at most 3.3h, since a Rubedo hive swarms at its jelly, not when a ring falls.
     // Rubedo's Supernals cell is laid open, so its multiple here is never read.
     Rubedo: {
       rings: [1_000, 18_000, 40_000, 100_000, 100_000 * 2.5],
@@ -282,18 +283,28 @@ export const TUNING = {
   /**
    * The Philosopher's Stone (spec 08, #52): the Spirit each of its four
    * stages, Black, White, Yellow and Red, needs in the first Stone, filled in
-   * turn. Provisional, until the derive ticket sets them so the plain player
-   * makes the first Stone at about 250h (ADR 0005); each doubles the last,
-   * the first about three Supernals' resistances.
+   * turn; each doubles the last, the first about three Supernals'
+   * resistances. Derived with the royal jelly below (#63, docs/build-log.md):
+   * the plain player makes the first Stone at 253.3–259.2h (about 250h,
+   * ADR 0005). At half these or five times, it moves by at most 2.5h; at
+   * fifty times, seed 7 makes none by 270h.
    *
    * Multiplicatio (#54): completion k multiplies the qi every source emits by
    * `multiplier^k`, so after n Stones by `multiplier^(n(n+1)/2)` (ADR 0007).
    * Stone k's total is the first's × `growth^(k−1)` × the multiplier its
    * Spirit is made at, `multiplier^(k(k−1)/2)`: its requirement outgrows its
    * multiplier, so each Stone takes `growth` times the hours of the last on
-   * the same hive. Both provisional, until the derive ticket.
+   * the same hive. Both confirmed by #63's scan: numbers pass e308 at
+   * 277.5–312.5h; at growth 30 or 300 they do not by 400h.
+   *
+   * The stages wait for royal jelly (#63, as the Supernals do, #31): stage i
+   * of the first Stone fills only once the swarms have paid `jelly[i]` royal
+   * jelly in all; until then the Stone holds full at the stages before it and
+   * the Spirit beyond gathers nothing. Black waits for none. Multiplicatio's
+   * Stones wait for none. Jelly paid grows steadily, 200–240 a Rubedo hive on
+   * every seed, where the Spirit a hive sends in varies a hundredfold.
    */
-  stone: { stages: [2e10, 4e10, 8e10, 1.6e11], multiplier: 10, growth: 2 },
+  stone: { stages: [2e10, 4e10, 8e10, 1.6e11], jelly: [0, 1950, 2600, 3200], multiplier: 10, growth: 2 },
   queen: {
     startingHoney: { base: 5, growth: 1.6, cap: null, honey: 100 },
     multiplier: { base: 2, growth: 1.3, cap: null, step: 0.25 },

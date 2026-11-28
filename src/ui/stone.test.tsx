@@ -10,6 +10,7 @@ import { cssRules } from './css.test-helper';
 import { hiveRates, TUNING, type GameState } from '../engine/engine';
 import { D, fmtRate } from '../engine/num';
 import { afterSaturn, FOUR, laid } from '../engine/spirit.test-helper';
+import { swarmsPaying } from '../engine/saturn.test-helper';
 
 const noop = () => {};
 const HEART = { q: 0, r: 0 };
@@ -17,7 +18,7 @@ const tree = (state: GameState) =>
   App({ state: signal(state), dispatch: noop, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) });
 const flowing = (s: GameState): GameState => ({ ...s, session: { ...s.session, mode: 'flow', habit: null, minutes: 25, since: 0 } });
 /** The FOUR layout in Rubedo, `stone` Spirit gathered. */
-const rubedo = (stone = 0): GameState => laid(FOUR, { ...afterSaturn(), abyssCrossed: true, stone: D(stone) });
+const rubedo = (stone = 0, jelly = Math.max(...TUNING.stone.jelly)): GameState => laid(FOUR, { ...afterSaturn(), abyssCrossed: true, history: swarmsPaying(jelly), stone: D(stone) });
 const [black, white] = TUNING.stone.stages;
 /** The text of every readout paragraph. */
 const readouts = (s: GameState) =>
@@ -30,6 +31,13 @@ describe('the Heart’s Inspector in Rubedo', () => {
     const lines = inspect(HEART, s, rates);
     expect(lines).toEqual(['Heart', expect.stringMatching(/^Honey /), 'Stone · White · 42%', `🜀 Spirit · ${fmtRate(rates.spirit)} qi/s into the Stone`]);
     expect(lines.length).toBeLessThanOrEqual(5);
+  });
+
+  it('says what royal jelly a stage waits for while the Stone holds before it (#63)', () => {
+    const s = rubedo(black, TUNING.stone.jelly[1]! - 1);
+    expect(inspect(HEART, s, hiveRates(s))).toContain(`Stone · White · 0% · waits for ${TUNING.stone.jelly[1]} royal jelly paid`);
+    const open = rubedo(black, TUNING.stone.jelly[1]!);
+    expect(inspect(HEART, open, hiveRates(open))).toContain('Stone · White · 0%');
   });
 
   it('keeps the Citrinitas Spirit line before the crossing', () => {

@@ -6,9 +6,13 @@ import { createSaveStore } from '../save/store';
 import { fakeStorage } from '../save/store.test-helper';
 import { D, div, eq, fmt, gt, mul, pow, type Num } from './num';
 import { afterSaturn, FOUR, laid } from './spirit.test-helper';
+import { swarmsPaying } from './saturn.test-helper';
+
+/** A history whose swarms have paid every stage's royal jelly (#63), so the first Stone can be completed. */
+const PAID = swarmsPaying(Math.max(...TUNING.stone.jelly));
 
 /** The FOUR layout in Rubedo with `stonesMade` Stones made, by editing the public state. */
-const making = (stonesMade: number): GameState => laid(FOUR, { ...afterSaturn(), abyssCrossed: true, stonesMade });
+const making = (stonesMade: number): GameState => laid(FOUR, { ...afterSaturn(), abyssCrossed: true, history: PAID, stonesMade });
 
 describe('the multiplier', () => {
   it('is ×1 before any Stone, and after n Stones multiplier^(n(n+1)/2)', () => {
@@ -49,7 +53,7 @@ describe('the next Stone', () => {
   });
 
   it('begins again from Black: a completion leaves only its excess', () => {
-    const made = fillStone({ stone: D(0), stonesMade: 0 }, mul(stoneTotal(0), 1.000001));
+    const made = fillStone({ stone: D(0), stonesMade: 0, history: PAID }, mul(stoneTotal(0), 1.000001));
     expect(made.stonesMade).toBe(1);
     expect(div(made.stone, stoneTotal(0)).toNumber()).toBeCloseTo(1e-6, 12);
   });
