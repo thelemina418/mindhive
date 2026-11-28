@@ -11,7 +11,6 @@ import { ELEMENT_SYMBOL, percent } from './format';
 /** How many cells the bar has, as the Conquest bar. */
 const CELLS = 10;
 
-
 /**
  * The Heart's Stone lines: `Stone · White · 42%` (and what royal jelly the
  * stage waits for, #63), from the first Stone made
@@ -44,9 +43,16 @@ export function stoneLine(state: GameState): string {
   return `Stone · ${stage} ▕${'█'.repeat(filled)}${'░'.repeat(CELLS - filled)}▏ ${percent(share)}`;
 }
 
-/** The flow screen's Stone bar, live, in an arc that fills the Stone. */
+/** The flow screen's Stone bar, live, in an arc that fills the Stone, and under it `Multiplicatio · <n> · ×<total>` once a Stone is made. */
 export function StoneBar({ state }: { state: GameState }) {
-  return fillsStone(state) ? <p class="readout stone">{stoneLine(state)}</p> : null;
+  if (!fillsStone(state)) return null;
+  const [multiplied] = multiplicatioLine(state);
+  return (
+    <>
+      <p class="readout stone">{stoneLine(state)}</p>
+      {multiplied && <p class="readout multiplicatio">{multiplied}</p>}
+    </>
+  );
 }
 
 /** The summary's Stone segment, `· Stone +6%`, for the stages filled; nothing when none filled. */

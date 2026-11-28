@@ -61,6 +61,12 @@ describe('the flow screen', () => {
     expect(lines.indexOf('Stone · Black ▕█████░░░░░▏ 50%')).toBe(conquest + 1);
   });
 
+  it('shows Multiplicatio under the Stone’s bar once a Stone is made, and none before', () => {
+    const lines = readouts(flowing({ ...rubedo(0), stonesMade: 2 }));
+    expect(lines.indexOf('Multiplicatio · 2 · ×1\u2009000')).toBe(lines.findIndex((l) => l.startsWith('Stone ·')) + 1);
+    expect(readouts(flowing(rubedo(black / 2))).some((l) => l.startsWith('Multiplicatio'))).toBe(false);
+  });
+
   it('shows no Stone before the crossing', () => {
     expect(readouts(flowing(laid(FOUR))).some((l) => l.startsWith('Stone'))).toBe(false);
   });
