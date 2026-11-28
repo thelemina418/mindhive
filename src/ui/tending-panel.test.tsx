@@ -111,7 +111,8 @@ describe('the tending panel’s tabs', () => {
   });
 
   it('names its tabs in small caps', () => {
-    expect(cssRules().find((r) => r.sel === '.tabs button')?.body).toMatch(/font-variant(-caps)?:\s*small-caps/);
+    const rules = cssRules().filter((r) => r.sel.split(',').map((s) => s.trim()).includes('.tabs button'));
+    expect(rules.some((r) => /font-variant(-caps)?:\s*small-caps/.test(r.body))).toBe(true);
   });
 });
 

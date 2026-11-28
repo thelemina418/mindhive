@@ -63,14 +63,19 @@ describe('the signs in the Zodiac tab', () => {
     expect(sign('Gemini').props.children).toBe('♊\uFE0E');
   });
 
+  it('keeps each number whole in its cell: a thousands space is joined, so a cost never breaks across two lines', () => {
+    const cost = String(ui(holding(50, conquerSanctum('Mercury'))).sign('Gemini').props.children).split(' · ').at(-1)!;
+    expect(cost).toBe('2\u2009\u2060000');
+  });
+
   it('opens ♊ and ♍ once ☿ is unsealed, and ♉ and ♎ once ♀ is', () => {
     const mercury = ui(holding(50, conquerSanctum('Mercury')));
-    expect(mercury.sign('Gemini').props.children).toBe('♊\uFE0E Gemini · 0 · 2\u2009000');
-    expect(mercury.sign('Virgo').props.children).toBe('♍\uFE0E Virgo · 0 · 3 500');
+    expect(mercury.sign('Gemini').props.children).toBe('♊\uFE0E Gemini · 0 · 2\u2009\u2060000');
+    expect(mercury.sign('Virgo').props.children).toBe('♍\uFE0E Virgo · 0 · 3\u2009\u2060500');
     expect(mercury.sign('Taurus').props.children).toBe('♉\uFE0E');
     const venus = ui(holding(50, conquerSanctum('Venus')));
-    expect(venus.sign('Taurus').props.children).toBe('♉\uFE0E Taurus · 0 · 6 000');
-    expect(venus.sign('Libra').props.children).toBe('♎\uFE0E Libra · 0 · 9 000');
+    expect(venus.sign('Taurus').props.children).toBe('♉\uFE0E Taurus · 0 · 6\u2009\u2060000');
+    expect(venus.sign('Libra').props.children).toBe('♎\uFE0E Libra · 0 · 9\u2009\u2060000');
   });
 
   it('buys a level of an open, affordable sign on a click, sending buySign stamped with the time', () => {

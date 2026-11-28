@@ -47,6 +47,8 @@ export interface AppProps {
   swarming?: Signal<boolean>;
   /** The tending panel's tab chosen: UI state, never saved. Optional, like `view`; without it the panel opens on Glyphs. */
   tab?: Signal<PanelTab>;
+  /** Whether the player asks for reduced motion: the qi then holds still. UI state, never saved. Optional, like `view`. */
+  still?: ReadonlySignal<boolean>;
   /** Export and import of the save, shown in the Almanac. */
   saves?: SaveControlsProps;
   /** The local day of a wall-clock time, for the Almanac. Defaults to the browser's calendar day. */
@@ -69,7 +71,7 @@ export type Picked =
   | { readonly from: 'sigils'; readonly sigil: SigilKind }
   | { readonly from: 'cell'; readonly cell: Hex };
 
-export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, tab, saves, localDay = localDayKey }: AppProps) {
+export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, tab, still, saves, localDay = localDayKey }: AppProps) {
   const s = state.value;
   // The first Stone made (#53): the finale takes the whole screen until left.
   if (showsFinale(s)) return <Finale dispatch={dispatch} now={now} />;
@@ -238,6 +240,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               routes={tending ? [] : rates.routes}
               paths={tending ? [] : rates.paths}
               onPath={(path) => (inspected.value = path)}
+              still={still?.value ?? false}
             />
           </div>
           <div class="side">
@@ -259,7 +262,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
                 {/* The last result: no prompt stands between it and tending. */}
                 <LastSession state={s} />
                 <TabStrip tabs={tabs} open={tabOpen} tab={tab} />
-                <div class="tab-panel" id="tab-panel" role={tabs.length > 1 ? 'tabpanel' : undefined} aria-labelledby={tabs.length > 1 ? `tab-${tabOpen}` : undefined}>
+                <div key={tabOpen} class="tab-panel" id="tab-panel" role={tabs.length > 1 ? 'tabpanel' : undefined} aria-labelledby={tabs.length > 1 ? `tab-${tabOpen}` : undefined}>
                   {tabOpen === 'glyphs' && (
                     <AllowanceReadout
                       state={s}

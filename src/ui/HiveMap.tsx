@@ -348,7 +348,7 @@ const STEP_SECONDS = 0.9;
  * to the next toward the Heart, coloured by the tint of the qi leaving that
  * cell (raw qi pale gold). The only hue on screen. Stranded routes have none.
  */
-function Dots({ routes }: { routes: readonly Route[] }) {
+function Dots({ routes, still }: { routes: readonly Route[]; still: boolean }) {
   return (
     <g class="flow" aria-hidden="true">
       {routes.flatMap(({ source, cells, tints }) =>
@@ -365,13 +365,16 @@ function Dots({ routes }: { routes: readonly Route[] }) {
                   data-source={keyOf(source)}
                   data-tint={tint ?? 'raw'}
                   r={SIZE * 0.12}
+                  {...(still ? { cx: ((x1 + x2) / 2).toFixed(2), cy: ((y1 + y2) / 2).toFixed(2) } : {})}
                 >
-                  <animateMotion
-                    from={`${x1.toFixed(2)},${y1.toFixed(2)}`}
-                    to={`${x2.toFixed(2)},${y2.toFixed(2)}`}
-                    dur={`${STEP_SECONDS}s`}
-                    repeatCount="indefinite"
-                  />
+                  {!still && (
+                    <animateMotion
+                      from={`${x1.toFixed(2)},${y1.toFixed(2)}`}
+                      to={`${x2.toFixed(2)},${y2.toFixed(2)}`}
+                      dur={`${STEP_SECONDS}s`}
+                      repeatCount="indefinite"
+                    />
+                  )}
                 </circle>
               );
             }),
@@ -415,9 +418,11 @@ export interface HiveMapProps {
   paths: readonly ActivePath[];
   /** A path's letter was clicked. */
   onPath: (path: PathName) => void;
+  /** Reduced motion: each qi dot holds still midway along its step, where it otherwise moves. */
+  still?: boolean;
 }
 
-export function HiveMap({ hive, targetShare = 0, supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, onPath }: HiveMapProps) {
+export function HiveMap({ hive, targetShare = 0, supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, onPath, still = false }: HiveMapProps) {
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
   return (
@@ -442,7 +447,7 @@ export function HiveMap({ hive, targetShare = 0, supernalsLit = [], stoneStages 
       {paths.map((p) => (
         <PathLine key={p.path} path={p} onClick={() => onPath(p.path)} />
       ))}
-      <Dots routes={routes} />
+      <Dots routes={routes} still={still} />
     </svg>
   );
 }

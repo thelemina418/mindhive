@@ -43,6 +43,25 @@
   grid-area: status;
 }
 
+/*
+ * The label size (spec 09, Type): small caps, for the bar's status word, the
+ * ledger's names, card heads and tab names. The three sizes are the clock,
+ * this, and the body.
+ */
+.session-bar .status,
+.ledger .name,
+.card .label,
+.tabs button {
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+}
+
+/* A ledger name is quieter than its number. */
+.ledger .name {
+  opacity: 0.72;
+}
+
 /* The clock: the largest text on the screen, ticking without jitter. */
 .session-bar .clock {
   grid-area: clock;
@@ -80,11 +99,12 @@
   padding: calc(0.2rem - 2px) calc(0.75rem - 2px);
 }
 
-/* The honesty question takes the centre and the right until it is answered. */
+/* The honesty question takes the centre and the right until it is answered. On a phone it takes the whole second row, so its answers stand on one line. */
 .session-bar .honesty {
-  grid-column: 2 / -1;
-  grid-row: 1 / -1;
+  grid-column: 1 / -1;
+  grid-row: 2;
   justify-self: end;
+  white-space: nowrap;
 }
 
 /* The progress line: a gold hairline filling or running down along the bar's bottom edge. */
@@ -126,6 +146,11 @@
   margin: 0;
 }
 
+/* An entry wraps as a whole, never between its name and its number. */
+.ledger .entry {
+  white-space: nowrap;
+}
+
 /* The swarm confirmation, dropped from the ledger over the map. */
 .ledger > .swarm {
   position: absolute;
@@ -165,11 +190,7 @@
 /* A label: small caps, quieter than the body, for card heads and tab names. */
 .card .label {
   margin: 0 0 0.25rem;
-  font-size: 0.8rem;
-  font-weight: normal;
-  font-variant: small-caps;
-  letter-spacing: 0.05em;
-  opacity: 0.7;
+  opacity: 0.72;
 }
 
 /* The tab strip: one row of labels under a faint rule, scrolling sideways on a narrow screen rather than wrapping. */
@@ -185,10 +206,8 @@
 .tabs button {
   flex: none;
   border-color: transparent;
-  font-size: 0.8rem;
-  font-variant: small-caps;
-  letter-spacing: 0.05em;
-  opacity: 0.6;
+  /* A closed tab is quieter than the open one, and still reads: 0.72 of the gold is 4.8:1 on the ground. */
+  opacity: 0.72;
 }
 
 /* The open tab: full gold, underlined by a solid rule. */

@@ -7,6 +7,7 @@ import { ELEMENT_SYMBOL } from './format';
 import { allCss } from './css.test-helper';
 
 const css = allCss().replace(/\/\*[\s\S]*?\*\//g, '');
+/** The symbol faces; the text face, EB Garamond, is type.test.ts's. */
 const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(([, body]) => ({
   family: body!.match(/font-family\s*:\s*'([^']+)'/)?.[1],
   url: body!.match(/url\(\s*['"]?([^'")]+)['"]?\s*\)/)?.[1],
@@ -14,7 +15,7 @@ const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(([, body]) => (
     const [lo, hi = lo] = r.trim().replace(/^U\+/i, '').split('-');
     return [parseInt(lo!, 16), parseInt(hi!, 16)] as const;
   }),
-}));
+})).filter((f) => f.family !== 'EB Garamond');
 
 const covers = (ch: string) => faces.some((f) => f.ranges.some(([lo, hi]) => ch.codePointAt(0)! >= lo && ch.codePointAt(0)! <= hi));
 

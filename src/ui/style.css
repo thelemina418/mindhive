@@ -15,8 +15,29 @@ body {
   margin: 0;
   background: var(--ground);
   color: var(--gold);
-  /* The symbol faces first: their unicode-ranges hold only the glyphs (fonts.css), so words fall through to the serif. */
-  font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', Georgia, 'Times New Roman', serif;
+  /* The symbol faces first: their unicode-ranges hold only the glyphs (fonts.css), so words fall through to EB Garamond, the one text face. */
+  font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'EB Garamond', Georgia, serif;
+  font-size: 1rem;
+  font-weight: 400;
+  /* A set leading, so a symbol face's tall metrics never open a line wider than its words' (a tile with ☽ stood taller than one without). */
+  line-height: 1.35;
+  /* EB Garamond's figures are old-style by default; lining figures read as numbers on a readout. A feature setting, so it holds under every rule's tabular-nums. */
+  font-feature-settings: 'lnum';
+}
+
+/* One face, one weight: headings take the body's, and a view's title is a label. */
+h1,
+h2,
+h3,
+th {
+  font: inherit;
+  font-weight: normal;
+}
+
+h2 {
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
 }
 
 ::selection {
@@ -357,7 +378,8 @@ summary {
   font-size: 0.8rem;
   font-variant: small-caps;
   text-align: center;
-  opacity: 0.6;
+  /* Quiet, yet AA on the ground: 0.72 of the gold is 4.8:1. */
+  opacity: 0.72;
 }
 
 /* A cell the honey covers: a full stroke. */
@@ -483,7 +505,7 @@ summary {
 
 /* A sanctum's name line: dim, like its planet's glyph on the map. */
 .inspector p.dim {
-  opacity: 0.6;
+  opacity: 0.72;
 }
 
 /* A Queen item at its cap: owned, drawn in full gold, no cost left. */
@@ -510,4 +532,46 @@ button.auto-swarm {
   background: var(--ground);
   border: 1px solid var(--gold);
   border-radius: 0;
+}
+
+/*
+ * Motion (spec 09): only where something is changing. Qi moves along its
+ * routes (SMIL, in the map), the progress line follows the clock frame by frame
+ * (layout.css), and a cell, a tab, a tile or a Zodiac cell fades over 150ms
+ * when its state changes. No bounces, no entrances.
+ */
+.cell,
+.cell .outline,
+.cell .inset,
+.cell .engraved,
+.cell text {
+  transition: opacity 150ms ease-out, stroke-width 150ms ease-out;
+}
+
+.tabs button,
+.allowance button,
+.zodiac button {
+  transition: opacity 150ms ease-out, border-color 150ms ease-out;
+}
+
+/* A new tab's contents, and the Inspector's on a new selection, fade in where the old ones stood. */
+.tab-panel,
+.inspector {
+  animation: fade-in 150ms ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion keeps the progress line, which moves by no transition, and stops everything else; the map holds its qi still (HiveMap). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

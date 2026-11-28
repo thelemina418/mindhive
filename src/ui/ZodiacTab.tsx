@@ -68,6 +68,13 @@ export const decanCellReadout = (state: GameState, decan: Decan): string => `${P
 const NUMERALS = ['I', 'II', 'III'] as const;
 
 /**
+ * A cell's text with each number kept whole: a word joiner after every
+ * thousands space, so a narrow cell wraps between `name · level · cost`, never
+ * inside `153 600`.
+ */
+const cellText = (text: string): string => textPresentation(text).replace(/\u2009/g, '\u2009\u2060');
+
+/**
  * The Zodiac tab (specs 05, 07 and 09): one table of the twelve signs in
  * zodiac order. Each row's first cell is its sign, `♌ Leo · 3 · 879`, or the
  * dim glyph alone while sealed; once decans are disclosed, three cells follow,
@@ -120,7 +127,7 @@ export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, autoB
                       if (buying && affordable) dispatch({ type: 'buySign', sign: sign.name, max: e.shiftKey, at: now() });
                     }}
                   >
-                    {textPresentation(open ? signReadout(state, sign) : signGlyph(sign.name))}
+                    {cellText(open ? signReadout(state, sign) : signGlyph(sign.name))}
                   </button>
                 </th>
                 {decans &&
@@ -151,7 +158,7 @@ function DecanCell({ state, decan, buying, dispatch, now, onSelect }: { state: G
         if (buying && affordable) dispatch({ type: 'buyDecan', decan, max: e.shiftKey, at: now() });
       }}
     >
-      {textPresentation(decanCellReadout(state, decan))}
+      {cellText(decanCellReadout(state, decan))}
     </button>
   );
 }

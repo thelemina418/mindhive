@@ -33,6 +33,10 @@ const view = signal<View>('hive');
 const swarming = signal(false);
 // The tending panel's tab chosen.
 const tab = signal<PanelTab>('glyphs');
+// Reduced motion, as the player's system asks: the qi holds still, and the stylesheet stops every fade.
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const still = signal(motion.matches);
+motion.addEventListener('change', () => (still.value = motion.matches));
 // The Grimoire entry opened, shown below its list.
 const entry = signal<Concept | null>(null);
 const endDrag = () => (drag.value = null);
@@ -80,6 +84,7 @@ render(
       view={view}
       entry={entry}
       tab={tab}
+      still={still}
       swarming={swarming}
       saves={{ exportText: () => store.exportText(host.state.value), importText }}
     />
