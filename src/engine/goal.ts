@@ -5,13 +5,14 @@
  */
 import { arcOf, arcRules } from './arc';
 import { TUNING, type BuiltArc } from './catalogue';
-import { hexOf, keyOf, OPENING_DIRECTION, ring, type Hive, type Planet } from './hive';
+import { hexOf, HIVE_RADIUS, keyOf, neighbours, OPENING_DIRECTION, ring, type Hex, type Hive, type Planet } from './hive';
 import { pointLit, type SupernalPoint } from './supernals';
 import { bordersHive, isTargetable } from './target';
 import { planetaryStanding } from './shells';
 import { hiveRates } from './routing';
 import { spiritForms } from './meeting';
-import { gte } from './num';
+import { gt, gte, ZERO } from './num';
+import { STAGES, stoneRate, stoneStage, type StoneFacts } from './stone';
 import { jellyPaid, type Judged } from './state';
 
 export interface GoalItem {
@@ -211,16 +212,50 @@ export function rubedoHive(state: Pick<Judged, 'hive' | 'abyssCrossed'>): boolea
   return crossed(state) && !!site && state.hive.cells[site]?.kind === 'open' && !state.hive.conquered.includes(site);
 }
 
+/** The Stone's progress in `state`, none for a state that holds none. */
+const stoneOf = (state: Judged): StoneFacts => ({ stone: state.stone ?? ZERO, stonesMade: state.stonesMade ?? 0 });
+
+/**
+ * Whether Spirit is sent into the Heart (#52): arriving there in this hive,
+ * or any already gathered towards the Stone, so it stays done for good.
+ */
+const spiritSent = (state: Judged): boolean => gt(stoneRate(state), 0) || gt(stoneOf(state).stone, 0) || stoneOf(state).stonesMade > 0;
+
+/** Whether stage `index` of the first Stone is filled (#52): read from the kept Stone, so done in every later hive. */
+const stageFilled =
+  (index: number) =>
+  (state: Judged): boolean =>
+    stoneOf(state).stonesMade > 0 || stoneStage(stoneOf(state)).index > index;
+
+/**
+ * Whether ring 5 is reached (#51): one of its qliphoth, within the hive's
+ * radius, can be targeted from the hive grown out of the Heart, that is it
+ * borders an open cell other than the Supernals cell, which a Rubedo hive
+ * lays open on ring 5 from the start. Per hive; never in the hive the Abyss
+ * fell in, whose radius is 4.
+ */
+function ring5Reached({ hive }: Pick<Judged, 'hive'>): boolean {
+  const grown = (n: Hex) => keyOf(n) !== hive.sanctums.Supernals && hive.cells[keyOf(n)]?.kind === 'open';
+  return Object.keys(hive.cells).some((k) => {
+    const c = hexOf(k);
+    return ring(c) === HIVE_RADIUS && ring(c) <= hive.maxRadius && isTargetable(hive, c) && neighbours(c).some(grown);
+  });
+}
+
 /**
  * Rubedo's priority list (spec 08), from the moment the Abyss is crossed.
  * The first two are per hive; `Swarm` is done once a hive has been founded
- * in Rubedo (`rubedoHive`), so the hive the Abyss fell in shows it. Later
- * Rubedo tickets append their items.
+ * in Rubedo (`rubedoHive`), so the hive the Abyss fell in shows it. Then
+ * `Send Spirit into the Heart` (#52), `Reach ring 5`, per hive (#51), and the
+ * Stone's four stages (#52). Later Rubedo tickets append their items.
  */
 const RUBEDO_GOALS: readonly GoalItem[] = [
   { id: 'place-sol', text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
   { id: 'conquer-heart-shell', text: 'Conquer the shell beside the Heart', done: shellConquered },
   { id: 'swarm', text: 'Swarm', done: rubedoHive },
+  { id: 'send-spirit', text: 'Send Spirit into the Heart', done: spiritSent },
+  { id: 'reach-ring-5', text: 'Reach ring 5', done: ring5Reached },
+  ...STAGES.map((stage, i): GoalItem => ({ id: `fill-${stage.toLowerCase()}`, text: `Fill the Stone · ${stage}`, done: stageFilled(i) })),
 ];
 
 /**

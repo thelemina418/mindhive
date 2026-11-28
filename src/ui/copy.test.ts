@@ -143,7 +143,7 @@ describe('UI copy', () => {
 
   it('in the paths’ names, trumps and effect sentences has no banned word and no exclamation mark', () => {
     const copy = Object.entries(PATHS).flatMap(([name, p]) => [name, p.trump, p.effect]);
-    expect(copy).toEqual(expect.arrayContaining(['Teth', 'Wheel of Fortune', 'Locked qliphoth take other qi at 25%', 'Zain', 'Lovers', 'Cheth', 'Chariot']));
+    expect(copy).toEqual(expect.arrayContaining(['Teth', 'Wheel of Fortune', 'Locked qliphoth take other qi at 25%', 'Zain', 'Lovers', 'Cheth', 'Chariot', 'Beth', 'Magician', 'Gimel', 'High Priestess', 'Aleph', 'Fool', 'Daleth', 'Empress', 'Heh', 'Emperor', 'Vav', 'Hierophant']));
     expect(offending(copy)).toEqual([]);
   });
 
@@ -162,6 +162,13 @@ describe('UI copy', () => {
   it('includes a sign in the Inspector', () => {
     const all = copyIn(readFileSync(join(UI, 'Inspector.tsx'), 'utf8'));
     expect(all).toEqual(expect.arrayContaining(['· ruled by', '· sealed', 'ruled by', 'a level ·', 'once per route', 'honey +']));
+  });
+
+  it('in the finale is exactly one line, The Stone is made. (#53)', () => {
+    // Words, not attribute values (class names, the viewBox): copy with letters and a space.
+    const words = copyIn(readFileSync(join(UI, 'Finale.tsx'), 'utf8')).filter((s) => /[a-z]{2}/i.test(s) && /\s/.test(s));
+    expect(words).toEqual(['The Stone is made.']);
+    expect(offending(words)).toEqual([]);
   });
 
   for (const file of components) {

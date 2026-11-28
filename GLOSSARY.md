@@ -15,7 +15,7 @@ One hex of the hive. Cells are rare, precious and unlocked slowly.
 _Avoid_: Tile, slot, hex
 
 **Heart**:
-The fixed central cell of the hive, from which the hive grows outward in rings.
+The fixed central cell of the hive, from which the hive grows outward in rings. In Rubedo, Spirit that reaches it fills the Philosopher's Stone instead of making honey. Kether is the Heart's role on the Tree, never its name in copy.
 _Avoid_: Kether cell, queen, core, origin
 
 **Planet**:
@@ -23,11 +23,11 @@ One of the seven classical planets (♄ ♃ ♂ ☉ ♀ ☿ ☽). Each planet is
 _Avoid_: Class, color, faction
 
 **Path**:
-One of the 22 connections between planets on the Tree of Life. A path becomes active when a connected chain on the hive links its two planets. Each path is named by its Hebrew letter and tarot trump.
+One of the 22 connections on the Tree of Life, most between two planets. A path becomes active when a connected chain on the hive links its two ends. In Rubedo an end may also be one of three anchors: the Heart (Kether), met by the chain of glyphs that borders the Heart; the Supernals cell (Chokmah), met by a glyph on it; or ring 5 (Malkuth), met by a glyph on any other ring-5 cell. Each path is named by its Hebrew letter and tarot trump.
 _Avoid_: Chord, synergy, combo, link
 
 **Path names**:
-Each path is named by its Hebrew letter, following the Golden Dawn attributions. Nigredo: Samekh ☉–☽ (Temperance), Ayin ☉–☿ (Devil), Nun ☉–♀ (Death), Resh ☿–☽ (Sun), Tzaddi ♀–☽ (Star), Peh ☿–♀ (Tower). Albedo: Teth ♃–♂ (Strength), Lamed ♂–☉ (Justice), Yod ♃–☉ (Hermit), Kaph ♃–♀ (Wheel of Fortune), Mem ♂–☿ (Hanged Man). Citrinitas: Zain ♄–☉ (Lovers), Cheth ♄–♂ (Chariot).
+Each path is named by its Hebrew letter, following the Golden Dawn attributions. Nigredo: Samekh ☉–☽ (Temperance), Ayin ☉–☿ (Devil), Nun ☉–♀ (Death), Resh ☿–☽ (Sun), Tzaddi ♀–☽ (Star), Peh ☿–♀ (Tower). Albedo: Teth ♃–♂ (Strength), Lamed ♂–☉ (Justice), Yod ♃–☉ (Hermit), Kaph ♃–♀ (Wheel of Fortune), Mem ♂–☿ (Hanged Man). Citrinitas: Zain ♄–☉ (Lovers), Cheth ♄–♂ (Chariot). Rubedo: Beth Heart–♄ (Magician), Gimel Heart–☉ (High Priestess), Aleph Heart–Supernals (Fool), Daleth Supernals–♄ (Empress), Heh Supernals–☉ (Emperor), Vav Supernals–♃ (Hierophant).
 _Avoid_: Numbering paths, naming them by their trump alone
 
 **Glyph**:
@@ -153,6 +153,10 @@ _Avoid_: Saturn glyph, blocker, wall
 ♄'s second variety (Salt, Air), granted at ♄ level 3 in Citrinitas. Kronos's counterpart: it closes the sides Kronos leaves open, so routes step to and from it only along its own ring, and like Kronos it leaves a crystal where its qi passes. Its Salt fixes no Tide.
 _Avoid_: second Kronos, gate, turnstile
 
+**Kaiwan**:
+♄'s third variety (Salt, Earth), granted at ♄ level 7 in Rubedo only. It closes the sides it shares with the ring inward of it, so routes never step from it toward the Heart: a route coming in through it must turn along its ring. It is the corner between a Kronos spoke and a Shabbathai ring. Like them it leaves a crystal where its qi passes, and its Salt fixes no Tide.
+_Avoid_: third Kronos, elbow, valve
+
 ### Resources
 
 **Qi**:
@@ -218,7 +222,7 @@ The automatic, gradual overcoming of a targeted qliphah by the glyphs that borde
 _Avoid_: Combat, attack, battle, clear
 
 **Swarm**:
-The prestige reset: the hive is refounded with a new arrangement of qliphoth, keeping real-life progress and prestige currency.
+The prestige reset: the hive is refounded with a new arrangement of qliphoth, keeping real-life progress and prestige currency. Taken by the player in tending, or, in Rubedo, by **auto-swarm** under the same rules.
 _Avoid_: Prestige, rebirth, ascension, era (in player-facing copy)
 
 **Crystal**:
@@ -250,7 +254,7 @@ Ring-1 cells a new hive opens with already conquered, bought on the Queen row. T
 _Avoid_: Head start, bonus
 
 **Abyss**:
-The great divide between the seven planets and the Supernals, and the hardest wall in the game. On the map it is ring 5, drawn as a dark ring from the moment ♄ is unsealed, with the Supernals sanctum on it. Conquering that sanctum crosses the Abyss: a permanent fact, kept by every swarm.
+The great divide between the seven planets and the Supernals, and the hardest wall in the game. On the map it is ring 5, drawn as a dark ring from the moment ♄ is unsealed, with the Supernals sanctum on it. Conquering that sanctum crosses the Abyss: a permanent fact, kept by every swarm. The hive it fell in still draws it; a hive founded in Rubedo maps ring 5 as cells to conquer, with the Supernals cell open on it.
 _Avoid_: Wall, barrier
 
 **Supernals**:
@@ -258,15 +262,23 @@ The three highest sephiroth beyond the Abyss, and the sanctum that holds them: o
 _Avoid_: Boss, final gate
 
 **Philosopher's Stone**:
-The final project of Rubedo. Completing it ends the designed game.
+The final project of Rubedo. In Rubedo, Spirit that reaches the Heart fills it instead of making honey, through four stages in turn, and its progress is kept by every swarm. Completing it ends the designed game.
 _Avoid_: Endgame, win condition
+
+**Stage**:
+One of the Philosopher's Stone's four, Black, White, Yellow and Red, filled in turn by Spirit at the Heart.
+_Avoid_: Phase, level, tier
+
+**Finale**:
+The quiet screen shown once, the first time a Philosopher's Stone is made: one engraved image of the completed Stone and the line `The Stone is made.` A click or any key leaves it, and it never shows again.
+_Avoid_: Victory screen, ending, credits
 
 **Multiplicatio**:
 The endless post-game after the Stone is completed.
 _Avoid_: Endgame, infinity mode, NG+
 
 **Arc**:
-One of the four macro stages of the whole game, named for the stages of the Magnum Opus: Nigredo, Albedo, Citrinitas, Rubedo. Each arc adds new gameplay and automates the old. The arc is derived from the state (Nigredo until the first swarm, Albedo from it while ♄ is sealed, Citrinitas once ♄ is unsealed, Rubedo from the moment the Abyss is crossed), never stored (ADR 0006). Rubedo keeps Citrinitas's automation and adds auto-swarm; the hive the Abyss fell in keeps its cells and radius.
+One of the four macro stages of the whole game, named for the stages of the Magnum Opus: Nigredo, Albedo, Citrinitas, Rubedo. Each arc adds new gameplay and automates the old. The arc is derived from the state (Nigredo until the first swarm, Albedo from it while ♄ is sealed, Citrinitas once ♄ is unsealed, Rubedo from the moment the Abyss is crossed), never stored (ADR 0006). Rubedo keeps Citrinitas's automation, adds auto-swarm and reaches ring 5, the lifetime maximum (91 cells); the hive the Abyss fell in keeps its cells and radius 4.
 _Avoid_: Act, chapter, layer, era
 
 **Zodiac**:
@@ -292,6 +304,10 @@ _Avoid_: Owner, parent
 **Auto-buy**:
 Citrinitas's zodiac automation: whenever honey is credited (a visible flow session ending, a breather ending, a report answered Working), sign levels are bought one at a time, the cheapest next level first, until none is affordable. Never with a report owed, and never decans or the Queen row. A permanent toggle, on by default and kept across swarms.
 _Avoid_: Autobuyer, auto-purchase, automation (alone)
+
+**Auto-swarm**:
+Rubedo's swarm automation, granted by the arc and never bought: the player sets a royal jelly threshold, and whenever honey is credited (a visible flow session ending, a breather ending, a report answered Working), the hive swarms by itself if the jelly the swarm would pay has reached it. The same swarm as the player's, resetting and keeping the same things; auto-buy then runs on the new hive. Never with a report owed, never in flow or a breather. A setting, off by default and kept across swarms.
+_Avoid_: Autoswarm, auto-prestige, auto-reset
 
 **Triplicity**:
 The three signs of one element (Fire ♈♌♐, Earth ♉♍♑, Air ♊♎♒, Water ♋♏♓), whose levels add to that element's honey.

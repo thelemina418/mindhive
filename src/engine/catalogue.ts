@@ -28,12 +28,31 @@ export interface ResistanceTable {
   readonly shells?: Readonly<Record<ShellPlanet, number>>;
 }
 
-/** The six Nigredo paths, the five Albedo ones and the Citrinitas ones, by the name of their Hebrew letter. */
-export type PathName = 'Samekh' | 'Ayin' | 'Nun' | 'Resh' | 'Tzaddi' | 'Peh' | 'Teth' | 'Lamed' | 'Yod' | 'Kaph' | 'Mem' | 'Zain' | 'Cheth';
+/** The six Nigredo paths, the five Albedo ones, the Citrinitas ones and the Rubedo ones, by the name of their Hebrew letter. */
+export type PathName = 'Samekh' | 'Ayin' | 'Nun' | 'Resh' | 'Tzaddi' | 'Peh' | 'Teth' | 'Lamed' | 'Yod' | 'Kaph' | 'Mem' | 'Zain' | 'Cheth' | 'Beth' | 'Gimel' | 'Aleph' | 'Daleth' | 'Heh' | 'Vav';
+
+/**
+ * The three sephiroth on the Tree that are not planets, each anchored on the
+ * hive (spec 08, The nine paths): Kether is the Heart, Chokmah the Supernals
+ * cell, Malkuth ring 5. Names for the engine only: copy calls them the Heart,
+ * the Supernals and ring 5 (`ANCHOR_LABEL`).
+ */
+export type Anchor = 'Kether' | 'Chokmah' | 'Malkuth';
+
+/** One end of a path: a planet, or an anchor. */
+export type PathEnd = Planet | Anchor;
+
+/** How copy names each anchor, as a path's end: `ב Beth · Heart–♄ · Magician`. */
+export const ANCHOR_LABEL: Readonly<Record<Anchor, string>> = { Kether: 'Heart', Chokmah: 'Supernals', Malkuth: 'ring 5' };
+
+/** Whether a path's end is an anchor rather than a planet. */
+export const isAnchor = (end: PathEnd): end is Anchor => end === 'Kether' || end === 'Chokmah' || end === 'Malkuth';
 
 export interface PathInfo {
-  /** The two planets the path joins. */
-  readonly planets: readonly [Planet, Planet];
+  /** The two ends the path joins: planets, or an anchor and a planet. */
+  readonly ends: readonly [PathEnd, PathEnd];
+  /** The first arc in which the path can be active; absent, any arc. */
+  readonly from?: BuiltArc;
   readonly letter: string;
   readonly trump: string;
   /** Its one-sentence effect, the base number written in. */
@@ -48,35 +67,35 @@ export const percent = (share: number): string => `${Math.round(share * 100)}%`;
 /** The paths, in the order they are reported (mechanics-nigredo.md, Paths). */
 export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   Samekh: {
-    planets: ['Sun', 'Moon'],
+    ends: ['Sun', 'Moon'],
     letter: 'ס',
     trump: 'Temperance',
     effect: `Tide releases ×${TUNING.paths.Samekh}`,
     base: TUNING.paths.Samekh,
   },
   Ayin: {
-    planets: ['Sun', 'Mercury'],
+    ends: ['Sun', 'Mercury'],
     letter: 'ע',
     trump: 'Devil',
     effect: `Sol emission +${percent(TUNING.paths.Ayin)}`,
     base: TUNING.paths.Ayin,
   },
   Nun: {
-    planets: ['Sun', 'Venus'],
+    ends: ['Sun', 'Venus'],
     letter: 'נ',
     trump: 'Death',
     effect: `Stranded qi decays into the nearest route at ${percent(TUNING.paths.Nun)}`,
     base: TUNING.paths.Nun,
   },
   Resh: {
-    planets: ['Mercury', 'Moon'],
+    ends: ['Mercury', 'Moon'],
     letter: 'ר',
     trump: 'Sun',
     effect: `Breather length +${percent(TUNING.paths.Resh)}`,
     base: TUNING.paths.Resh,
   },
   Tzaddi: {
-    planets: ['Venus', 'Moon'],
+    ends: ['Venus', 'Moon'],
     letter: 'צ',
     trump: 'Star',
     effect: `Conquest diversion +${TUNING.paths.Tzaddi} points`,
@@ -84,7 +103,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   },
   // Peh's base (1, the whole drain ignored) is written as "ignores its drain".
   Peh: {
-    planets: ['Mercury', 'Venus'],
+    ends: ['Mercury', 'Venus'],
     letter: 'פ',
     trump: 'Tower',
     effect: 'Qi entering a qliphah ignores its drain',
@@ -92,35 +111,35 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   },
   // The five Albedo paths (mechanics-albedo.md, Paths): conquest on ♂'s, reach and rings on ♃'s.
   Teth: {
-    planets: ['Jupiter', 'Mars'],
+    ends: ['Jupiter', 'Mars'],
     letter: 'ט',
     trump: 'Strength',
     effect: `Qi diverted into the outer ring counts +${percent(TUNING.paths.Teth)}`,
     base: TUNING.paths.Teth,
   },
   Lamed: {
-    planets: ['Mars', 'Sun'],
+    ends: ['Mars', 'Sun'],
     letter: 'ל',
     trump: 'Justice',
     effect: `Locked qliphoth take other qi at ${percent(TUNING.paths.Lamed)}`,
     base: TUNING.paths.Lamed,
   },
   Yod: {
-    planets: ['Jupiter', 'Sun'],
+    ends: ['Jupiter', 'Sun'],
     letter: 'י',
     trump: 'Hermit',
     effect: `Sources emit +${percent(TUNING.paths.Yod)} per ring from the Heart`,
     base: TUNING.paths.Yod,
   },
   Kaph: {
-    planets: ['Jupiter', 'Venus'],
+    ends: ['Jupiter', 'Venus'],
     letter: 'כ',
     trump: 'Wheel of Fortune',
     effect: `Qliphoth in the outer ring drain ${percent(TUNING.paths.Kaph)} less`,
     base: TUNING.paths.Kaph,
   },
   Mem: {
-    planets: ['Mars', 'Mercury'],
+    ends: ['Mars', 'Mercury'],
     letter: 'מ',
     trump: 'Hanged Man',
     effect: `A conquest weakens each qliphah beside it by ${percent(TUNING.paths.Mem)}`,
@@ -128,18 +147,69 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   },
   // The Citrinitas paths joining ♄ (mechanics-citrinitas.md, Paths): crystals on ☉'s, conquest on ♂'s.
   Zain: {
-    planets: ['Saturn', 'Sun'],
+    ends: ['Saturn', 'Sun'],
     letter: 'ז',
     trump: 'Lovers',
     effect: `A crystal’s factor +${TUNING.paths.Zain}`,
     base: TUNING.paths.Zain,
   },
   Cheth: {
-    planets: ['Saturn', 'Mars'],
+    ends: ['Saturn', 'Mars'],
     letter: 'ח',
     trump: 'Chariot',
     effect: `Qi diverted counts +${percent(TUNING.paths.Cheth)} against resistance`,
     base: TUNING.paths.Cheth,
+  },
+  // The Rubedo paths joining Kether, the Heart (mechanics-rubedo.md, Paths): crystals on ♄'s, Spirit at the Heart on ☉'s.
+  Beth: {
+    ends: ['Kether', 'Saturn'],
+    from: 'Rubedo',
+    letter: 'ב',
+    trump: 'Magician',
+    effect: `Qi leaving a crystal is drained ${percent(TUNING.paths.Beth)} less`,
+    base: TUNING.paths.Beth,
+  },
+  Gimel: {
+    ends: ['Kether', 'Sun'],
+    from: 'Rubedo',
+    letter: 'ג',
+    trump: 'High Priestess',
+    effect: `Spirit reaching the Heart +${percent(TUNING.paths.Gimel)}`,
+    base: TUNING.paths.Gimel,
+  },
+  // The Rubedo paths joining Chokmah, a glyph on the Supernals cell (mechanics-rubedo.md, Paths): the Stone on
+  // Aleph's, crystals on ♄'s, emission on ☉'s, Zeus's ring on ♃'s.
+  Aleph: {
+    ends: ['Kether', 'Chokmah'],
+    from: 'Rubedo',
+    letter: 'א',
+    trump: 'Fool',
+    effect: `The Stone fills +${percent(TUNING.paths.Aleph)}`,
+    base: TUNING.paths.Aleph,
+  },
+  Daleth: {
+    ends: ['Chokmah', 'Saturn'],
+    from: 'Rubedo',
+    letter: 'ד',
+    trump: 'Empress',
+    effect: `A crystal’s factor +${TUNING.paths.Daleth} per further crystal`,
+    base: TUNING.paths.Daleth,
+  },
+  Heh: {
+    ends: ['Chokmah', 'Sun'],
+    from: 'Rubedo',
+    letter: 'ה',
+    trump: 'Emperor',
+    effect: `Sources emit +${percent(TUNING.paths.Heh)}`,
+    base: TUNING.paths.Heh,
+  },
+  Vav: {
+    ends: ['Chokmah', 'Jupiter'],
+    from: 'Rubedo',
+    letter: 'ו',
+    trump: 'Hierophant',
+    effect: `Zeus’s factor +${TUNING.paths.Vav}`,
+    base: TUNING.paths.Vav,
   },
 };
 
@@ -209,12 +279,14 @@ export interface VarietyInfo {
   /**
    * The sides the glyph closes to routes and path reach: `along` its own ring
    * (Kronos), so they step to and from it only inward and outward, or
-   * `across` rings (Shabbathai), so they step to and from it only along its ring.
+   * `across` rings (Shabbathai), so they step to and from it only along its ring,
+   * or `inward`, to the ring inward of it and the Heart (Kaiwan), so they never
+   * step from it toward the Heart, nor to it from there.
    */
-  readonly closes?: 'along' | 'across';
+  readonly closes?: 'along' | 'across' | 'inward';
   /**
    * True when the glyph leaves a crystal on its cell at the end of each
-   * credited flow session in which qi passes through it (Kronos, Shabbathai).
+   * credited flow session in which qi passes through it (Kronos, Shabbathai, Kaiwan).
    */
   readonly crystallises?: true;
   /**
@@ -331,4 +403,6 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
   Kronos: { planet: 'Saturn', principle: 'Salt', tint: 'Earth', closes: 'along', crystallises: true, step: mercury },
   // Shabbathai's Salt, like Kronos's, fixes no Tide: it is spent on crystals. It passes qi on, tinting it Air (♒).
   Shabbathai: { planet: 'Saturn', principle: 'Salt', tint: 'Air', closes: 'across', crystallises: true, step: mercury },
+  // Kaiwan's Salt, like theirs, fixes no Tide: it is spent on crystals. It passes qi on, tinting it Earth (Tav, ♄'s path, is Earth's).
+  Kaiwan: { planet: 'Saturn', principle: 'Salt', tint: 'Earth', closes: 'inward', crystallises: true, step: mercury },
 };

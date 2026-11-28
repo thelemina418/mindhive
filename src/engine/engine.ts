@@ -9,11 +9,14 @@ import { allowedPlanets } from './levels';
 import { markSeen, openingGrimoire, reveal } from './grimoire';
 import { createHabit, reattune, setIntention } from './habits';
 import { answerHonesty, away, beginFlow, credit, endFlow, join, pauseFlow, remainingSeconds } from './flow';
-import { breathe, breatherHoney, endBreather, takeBreather } from './breather';
+import { breathe, breatherHoney, breatherSpirit, endBreather, takeBreather } from './breather';
+import { fillStone, stoneProgress, stoneRate } from './stone';
 import { buySign, signAffordable, SIGNS } from './zodiac';
 import { swarm } from './swarm';
 import { buyQueen } from './queen';
 import { autoBuy } from './auto-buy';
+import { autoSwarm, setAutoSwarm } from './auto-swarm';
+import { seeFinale } from './finale';
 import { buyDecan, revealDecans } from './decans';
 import { earn, session, sessionPlanet, type Action, type GameState, type Mode } from './state';
 
@@ -23,6 +26,7 @@ export * from './catalogue';
 export * from './routing';
 export * from './state';
 export type { ActivePath } from './paths';
+export { anchorCells, chokmahCell, linksBetween, MALKUTH_RING } from './paths';
 export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAllowance } from './placement';
 export { reachesTarget, canTarget, targetUnlocked } from './target';
 export { abyssDrawn, arcOf, inTheAbyss, arcRules, isMapped, type ArcRules } from './arc';
@@ -37,6 +41,9 @@ export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, plan
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
 export { bankedFor, isFlowLength, remainingSeconds } from './flow';
 export { breatherLength } from './breather';
+export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
+export { seeFinale, showsFinale } from './finale';
+export { fillStone, intoTheStone, STAGES, stageSize, stoneProgress, stoneRate, stoneStage, stoneTotal, type Stage, type StoneStage } from './stone';
 export { autoBuy, buyCheapest, buyCheapestWhileAffordable, cheapestOpenSigns } from './auto-buy';
 export { spiritForms } from './meeting';
 export { planetRectification, planetRectified, rectifiedLevels, signRectified } from './rectified';
@@ -95,6 +102,10 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     decans: {},
     revealedDecans: [],
     abyssCrossed: false,
+    autoSwarm: { on: false, threshold: null },
+    stone: ZERO,
+    stonesMade: 0,
+    finaleSeen: false,
   });
 }
 
@@ -116,20 +127,21 @@ function applyAction(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'beginFlow':
       return beginFlow(state, action.habit, action.minutes, action.at);
-    // Honey credited (a visible session's end, Working, a breather's end) is auto-bought.
+    // Honey credited (a visible session's end, Working, a breather's end) may
+    // auto-swarm, then is auto-bought.
     case 'endFlow':
-      return autoBuy(endFlow(state, action.at));
+      return credited(endFlow(state, action.at), action.at);
     case 'pause':
     case 'resume':
       return pauseFlow(state, action.type === 'pause');
     case 'dismiss':
       return state.report && !state.honesty ? { ...state, report: null } : state;
     case 'answerHonesty':
-      return action.working ? autoBuy(answerHonesty(state, true)) : answerHonesty(state, false);
+      return action.working ? credited(answerHonesty(state, true), action.at) : answerHonesty(state, false);
     case 'takeBreather':
       return takeBreather(state, action.at);
     case 'endBreather':
-      return autoBuy(endBreather(state, action.at));
+      return credited(endBreather(state, action.at), action.at);
     case 'markSeen':
       return markSeen(state, action.concept);
     case 'createHabit':
@@ -170,8 +182,21 @@ function applyAction(state: GameState, action: Action): GameState {
     // A setting, so allowed at any time; it buys nothing itself.
     case 'setAutoBuy':
       return state.autoBuy === action.on ? state : { ...state, autoBuy: action.on };
+    // A setting, but tending only; it swarms nothing itself.
+    case 'setAutoSwarm':
+      return setAutoSwarm(state, { on: action.on, threshold: action.threshold });
+    // Leaving the finale: a click or any key while it shows.
+    case 'seeFinale':
+      return seeFinale(state);
   }
 }
+
+/**
+ * What follows honey credited at `at` (a visible session's end, a breather's
+ * end, a report answered Working): auto-swarm, then auto-buy, on the new hive
+ * when it swarmed.
+ */
+const credited = (state: GameState, at: number): GameState => autoBuy(autoSwarm(state, at));
 
 /**
  * Changes the layout, only while tending (placement is locked in flow and
@@ -235,19 +260,22 @@ function produce(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'breather') {
     if (state.session.mode === 'breather' && state.breather) return breathe(state, state.breather, seconds);
     // Outside a running breather (pace runs, previews): the hive at ×2, nothing released.
-    return earn(state, breatherHoney(state, seconds));
+    return fillStone(earn(state, breatherHoney(state, seconds)), breatherSpirit(state, seconds));
   }
   const rates = hiveRates(state, mode);
   const made = mul(rates.honey, seconds);
   const fixed = mul(rates.tide, seconds);
+  // In Rubedo the Spirit at the Heart fills the Stone, held like honey in hidden flow (#52).
+  const spirit = mul(stoneRate(state, mode), seconds);
   const s = state.session;
   const planet: Planet | null = sessionPlanet(state);
   if (!state.visible) {
-    const provisional = join(s.provisional, away(seconds, made, fixed, planet));
+    const provisional = join(s.provisional, away(seconds, made, fixed, planet, spirit));
     return { ...state, session: { ...s, provisional } };
   }
-  const produced = { ...earn(state, made), tide: add(state.tide, fixed) };
-  return credit({ ...produced, session: { ...s, trusted: s.trusted + seconds, made: add(s.made, made) } }, seconds, planet ? { [planet]: seconds } : {});
+  const produced = fillStone({ ...earn(state, made), tide: add(state.tide, fixed) }, spirit);
+  const stone = s.stone + stoneProgress(produced) - stoneProgress(state);
+  return credit({ ...produced, session: { ...s, trusted: s.trusted + seconds, made: add(s.made, made), stone } }, seconds, planet ? { [planet]: seconds } : {});
 }
 
 /**
@@ -274,11 +302,13 @@ function passTo(state: GameState, now: number): GameState {
     // Compared in ms, as `now` is given: a fractional length (a Resh bonus)
     // need not survive the round trip through seconds, and would never end.
     if (now < state.clock + left * 1000) return { ...pass(state, seconds, mode), clock: now };
-    return { ...autoBuy(endBreather(pass(state, left, mode), state.clock + left * 1000)), clock: now };
+    const end = state.clock + left * 1000;
+    return { ...credited(endBreather(pass(state, left, mode), end), end), clock: now };
   }
   if (mode !== 'flow') return { ...pass(state, seconds, mode), clock: now };
   const left = remainingSeconds(state);
   if (seconds < left) return { ...pass(state, seconds, 'flow'), clock: now };
-  const ended = autoBuy(endFlow(pass(state, left, 'flow'), state.clock + left * 1000));
+  const end = state.clock + left * 1000;
+  const ended = credited(endFlow(pass(state, left, 'flow'), end), end);
   return { ...ended, clock: now };
 }

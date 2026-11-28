@@ -49,8 +49,8 @@ function layout({ glyphs, crystals = [], target }: Layout): GameState {
 
 describe('the two ♄ paths', () => {
   it('follow the Golden Dawn attributions, each with its letter and trump', () => {
-    expect([PATHS.Zain.planets, PATHS.Zain.letter, PATHS.Zain.trump]).toEqual([['Saturn', 'Sun'], 'ז', 'Lovers']);
-    expect([PATHS.Cheth.planets, PATHS.Cheth.letter, PATHS.Cheth.trump]).toEqual([['Saturn', 'Mars'], 'ח', 'Chariot']);
+    expect([PATHS.Zain.ends, PATHS.Zain.letter, PATHS.Zain.trump]).toEqual([['Saturn', 'Sun'], 'ז', 'Lovers']);
+    expect([PATHS.Cheth.ends, PATHS.Cheth.letter, PATHS.Cheth.trump]).toEqual([['Saturn', 'Mars'], 'ח', 'Chariot']);
   });
 
   for (const [path, other] of [['Zain', 'Sol'], ['Cheth', 'Ares']] as const) {

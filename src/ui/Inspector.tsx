@@ -1,8 +1,10 @@
 import { fmt, fmtRate, gt, lt, lte, toNumber, type Num } from '../engine/num';
+import { AutoSwarmInspector } from './AutoSwarm';
 import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
 import { signReadout } from './ZodiacRow';
 import { queenEffectLine, queenReadout } from './QueenRow';
 import { decanReadout } from './DecanRow';
+import { fillsStone, heartStoneLines } from './Stone';
 import {
   absorbedShare,
   nextPoint,
@@ -13,6 +15,8 @@ import {
   elementBonus,
   rulerMultiplier,
   isPath,
+  isAnchor,
+  ANCHOR_LABEL,
   isDecan,
   isQueenItem,
   isSign,
@@ -49,6 +53,7 @@ import {
   type Hive,
   type HiveRates,
   type PathName,
+  type PathEnd,
   type Planet,
   type SigilKind,
   type QueenItem,
@@ -77,6 +82,7 @@ const EFFECT: Record<Variety, string> = {
   Zeus: `Each route through or beside him: qi ×${TUNING.zeus}`,
   Kronos: 'Closed on two sides; leaves a crystal where its qi passes',
   Shabbathai: 'Open only along its ring; leaves a crystal where its qi passes',
+  Kaiwan: 'Closed toward the Heart; leaves a crystal where its qi passes',
 };
 
 /** A crystal cell's line, whatever occupies it. */
@@ -137,18 +143,20 @@ export interface InspectorProps {
   now: () => number;
 }
 
-/** What the Inspector shows: a cell of the hive, a sign of the zodiac row, a decan, an item of the Queen row or a path on the map. */
-export type Inspected = Hex | Sign | Decan | QueenItem | PathName;
+/** What the Inspector shows: a cell of the hive, a sign of the zodiac row, a decan, an item of the Queen row, a path on the map or the auto-swarm setting. */
+export type Inspected = Hex | Sign | Decan | QueenItem | PathName | 'autoSwarm';
 
-/** The cell `inspected` names, or null when it names a sign, decan, Queen item or path. */
+/** The cell `inspected` names, or null when it names a sign, decan, Queen item, path or auto-swarm. */
 export const inspectedCell = (inspected: Inspected): Hex | null =>
-  isSign(inspected) || isDecan(inspected) || isQueenItem(inspected) || isPath(inspected) ? null : inspected;
+  inspected === 'autoSwarm' || isSign(inspected) || isDecan(inspected) || isQueenItem(inspected) || isPath(inspected) ? null : inspected;
 
 /**
  * The fixed Inspector panel: the clicked cell's, sign's or Queen item's readout, one line
  * each. A sanctum's name line is dim, as its planet's glyph is on the map.
  */
 export function Inspector({ state, rates, inspected, dispatch, now }: InspectorProps) {
+  // Auto-swarm has a panel of its own, with a threshold to type and a switch.
+  if (inspected === 'autoSwarm') return AutoSwarmInspector({ state, dispatch, now });
   const cell = inspectedCell(inspected);
   const lines = isSign(inspected)
     ? inspectSign(inspected, state)
@@ -238,8 +246,8 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
       return [
         'Heart',
         `Honey  ${fmt(state.honey)}  · ${fmtRate(rates.honey)}/s`,
-        // Spirit makes honey here too; its rate shows once any arrives.
-        ...(gt(rates.spirit, 0) ? [`${ELEMENT_SYMBOL.Spirit} Spirit · ${fmtRate(rates.spirit)} qi/s`] : []),
+        // In Rubedo, Spirit here fills the Stone (#52); before, it makes honey, its rate shown once any arrives.
+        ...(fillsStone(state) ? heartStoneLines(state, rates) : gt(rates.spirit, 0) ? [`${ELEMENT_SYMBOL.Spirit} Spirit · ${fmtRate(rates.spirit)} qi/s`] : []),
       ];
     case 'sealed':
       if (at.sanctum === 'Supernals') {
@@ -327,15 +335,16 @@ function conquestLine(cell: Hex, state: GameState, rates: HiveRates): string | n
 const multiplierReadout = (x: number): string => `×${Math.floor(x * 100 + FLOAT_SLACK) / 100}`;
 
 /**
- * The Inspector's readout for `path`: its letter, name, planets and trump;
+ * The Inspector's readout for `path`: its letter, name, ends and trump;
  * its one effect sentence, the base number written in; and its strength while
  * active, by which that number is scaled. Pure: the path and the rates in, lines out.
  */
 export function inspectPath(path: PathName, rates: HiveRates): string[] {
-  const { letter, planets, trump, effect } = PATHS[path];
+  const { letter, ends, trump, effect } = PATHS[path];
   const active = rates.paths.find((p) => p.path === path);
+  const end = (e: PathEnd) => (isAnchor(e) ? ANCHOR_LABEL[e] : PLANET_SYMBOL[e]);
   return [
-    `${letter} ${path} · ${PLANET_SYMBOL[planets[0]]}–${PLANET_SYMBOL[planets[1]]} · ${trump}`,
+    `${letter} ${path} · ${end(ends[0])}–${end(ends[1])} · ${trump}`,
     effect,
     active ? `Active · ${multiplierReadout(active.strength)}` : 'Not active',
   ];

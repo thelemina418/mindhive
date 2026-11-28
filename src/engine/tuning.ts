@@ -96,6 +96,18 @@ export const TUNING = {
     Zain: 0.5,
     /** Qi diverted into any qliphah counts +this share against resistance (mechanics-citrinitas.md; derived with the Supernals multiple, #31). */
     Cheth: 0.25,
+    /** The share of its drain qi leaving a crystal cell is spared (mechanics-rubedo.md, #56; provisional until the derive ticket). */
+    Beth: 0.5,
+    /** Spirit reaching the Heart +this share, once per walk (mechanics-rubedo.md, #56; provisional until the derive ticket). */
+    Gimel: 0.5,
+    /** The Stone fills +this share (mechanics-rubedo.md, #57; provisional until the derive ticket). */
+    Aleph: 0.25,
+    /** A crystal's factor +this for each further crystal cell on the route (mechanics-rubedo.md, #57; provisional). */
+    Daleth: 0.25,
+    /** Every source emits +this share (mechanics-rubedo.md, #57; provisional). */
+    Heh: 0.2,
+    /** Zeus's factor +this (mechanics-rubedo.md, #57; provisional). */
+    Vav: 0.25,
   } as Readonly<Record<PathName, number>>,
   /** Path strength is 1 + this × ln(links). */
   pathLinks: 0.5,
@@ -189,9 +201,10 @@ export const TUNING = {
       sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Supernals: 60_000 },
       shells: { Moon: 1, Mercury: 1.02, Venus: 1.05, Sun: 1.1, Mars: 1.3, Jupiter: 1.6 },
     },
-    // Provisional (#50): Citrinitas's table, until the radius 5 ticket (#51) adds ring 5 and the derive ticket tunes it.
+    // Provisional (#50, #51): Citrinitas's table, with ring 5 at ×2.5 ring 4's resistance, until the derive ticket tunes it.
+    // Rubedo's Supernals cell is laid open, so its multiple here is never read.
     Rubedo: {
-      rings: [1_000, 18_000, 40_000, 100_000],
+      rings: [1_000, 18_000, 40_000, 100_000, 100_000 * 2.5],
       sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Supernals: 60_000 },
       shells: { Moon: 1, Mercury: 1.02, Venus: 1.05, Sun: 1.1, Mars: 1.3, Jupiter: 1.6 },
     },
@@ -260,6 +273,14 @@ export const TUNING = {
     'Aquarius I': { base: 36_000_000, growth: 1.8, bonus: 0.6 }, 'Aquarius II': { base: 72_000_000, growth: 1.8, bonus: 0.3 }, 'Aquarius III': { base: 144_000_000, growth: 1.8, bonus: 0.6 },
     'Pisces I': { base: 18_000_000, growth: 1.8, bonus: 0.3 }, 'Pisces II': { base: 36_000_000, growth: 1.8, bonus: 0.2 }, 'Pisces III': { base: 72_000_000, growth: 1.8, bonus: 0.3 },
   } as Readonly<Record<Decan, DecanTuning>>,
+  /**
+   * The Philosopher's Stone (spec 08, #52): the Spirit each of its four
+   * stages, Black, White, Yellow and Red, needs in the first Stone, filled in
+   * turn. Provisional, until the derive ticket sets them so the plain player
+   * makes the first Stone at about 250h (ADR 0005); each doubles the last,
+   * the first about three Supernals' resistances.
+   */
+  stone: { stages: [2e10, 4e10, 8e10, 1.6e11] },
   queen: {
     startingHoney: { base: 5, growth: 1.6, cap: null, honey: 100 },
     multiplier: { base: 2, growth: 1.3, cap: null, step: 0.25 },

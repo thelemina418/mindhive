@@ -256,7 +256,40 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     const hive = blob.state.hive;
     return { ...blob, version: 18, state: { ...blob.state, hive: { ...hive, signShells: {}, ...(targetsGatedSupernals(hive) ? { target: null } : {}) } } };
   },
+  // v19: Rubedo (spec 08). Every Rubedo ticket's new fields join this one
+  // migration (`atV19`): no v18 save could hold any of them. A crossed v18
+  // save is in Rubedo as soon as it loads (#50) and keeps its hive until its
+  // next swarm. Auto-swarm (#55) starts off with no threshold set, and the
+  // finale (#53) unseen.
+  18: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 19 };
+    return { ...blob, version: 19, state: atV19(blob.state) };
+  },
 };
+
+/** `nested` with `fields` added when it is a record; anything else (null, or malformed) passed on for the shape check. */
+const adding = (nested: unknown, fields: Plain): unknown => (isPlain(nested) ? { ...nested, ...fields } : nested);
+
+/**
+ * A v18 state with the fields v19 adds, each at what a v18 game held. The
+ * Stone (#52): none gathered and no Stone made, and nothing filled by the
+ * running session, the Spirit held in provisional time and in an owed report,
+ * the running breather or the report shown. Auto-swarm (#55): off, with no
+ * threshold set. The finale (#53): not seen. A later Rubedo ticket adds its
+ * own fields here, top-level ones to `top` and nested ones beside the Stone's.
+ */
+function atV19(state: Plain): Plain {
+  const top: Plain = { stone: encode(ZERO), stonesMade: 0, autoSwarm: { on: false, threshold: null }, finaleSeen: false };
+  const { session, honesty, breather, report } = state;
+  return {
+    ...state,
+    ...top,
+    session: isPlain(session) ? { ...session, stone: 0, provisional: adding(session.provisional, { stone: encode(ZERO) }) } : session,
+    honesty: adding(honesty, { stone: encode(ZERO) }),
+    breather: adding(breather, { stone: 0 }),
+    report: adding(report, { stone: 0 }),
+  };
+}
 
 /**
  * Whether a saved hive targets its Supernals sanctum while a planetary shell

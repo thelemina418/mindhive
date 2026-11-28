@@ -1,6 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { fmt, fmtRate } from '../engine/num';
-import { absorbedShare, breatherLength, canSwarm, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, jellyGain, keyOf, pointsLit, readyToTend, remaining, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
+import { showsFinale, absorbedShare, breatherLength, canSwarm, CATALOGUE, disclosure, goal, hasUnseen, hiveRates, isBreather, isFree, jellyGain, keyOf, pointsLit, readyToTend, remaining, stoneStage, remainingSeconds, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { AllowanceReadout } from './AllowanceReadout';
 import { Inspector, inspectedCell, type Inspected } from './Inspector';
@@ -10,8 +10,11 @@ import { ZodiacRow } from './ZodiacRow';
 import { QueenRow } from './QueenRow';
 import { DecanRow } from './DecanRow';
 import { ConquestBar } from './ConquestBar';
+import { fillsStone, StoneBar } from './Stone';
 import { BeginFlowDialog, openDraft, type BeginDraft } from './BeginFlowDialog';
 import { SwarmDialog } from './SwarmDialog';
+import { AutoSwarmControl } from './AutoSwarm';
+import { Finale } from './Finale';
 import { BreatherSummary, SessionSummary } from './SessionSummary';
 import { Grimoire } from './Grimoire';
 import { SaveControls, type SaveControlsProps } from './SaveControls';
@@ -69,6 +72,8 @@ export type Picked =
 
 export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, saves, localDay = localDayKey }: AppProps) {
   const s = state.value;
+  // The first Stone made (#53): the finale takes the whole screen until left.
+  if (showsFinale(s)) return <Finale dispatch={dispatch} now={now} />;
   // What the game has disclosed so far (03-cadence.md, the first screen).
   const shows = new Set(disclosure(s));
   const back = () => view && (view.value = 'hive');
@@ -217,13 +222,17 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           {`Swarm · ${fmt(jellyGain(s))} jelly`}
         </button>
       )}
+      {tending && shows.has('autoSwarm') && <AutoSwarmControl state={s} onOpen={() => (inspected.value = 'autoSwarm')} />}
       {swarmable && swarming?.value && <SwarmDialog state={s} open={swarming} dispatch={dispatch} now={now} />}
       {s.session.mode === 'flow' && <LevelBar state={s} />}
       {s.session.mode === 'flow' && shows.has('target') && <ConquestBar state={s} />}
+      {/* The Stone's bar where the Conquest bar goes with no target, and beneath it otherwise (#52). */}
+      {s.session.mode === 'flow' && shows.has('stone') && <StoneBar state={s} />}
       <HiveMap
         hive={s.hive}
         targetShare={s.hive.target ? absorbedShare(s, s.hive.target) : 0}
         supernalsLit={pointsLit(s)}
+        stoneStages={fillsStone(s) ? stoneStage(s).index : null}
         picked={shown?.from === 'cell' ? shown.cell : null}
         inspected={selectedCell}
         available={(c) => shown !== null && canGo(shown, c)}

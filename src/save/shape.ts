@@ -4,7 +4,7 @@
  * the Queen levels and the history entries on their own, since which cell holds which state depends on the seed and on
  * play, and a fresh game has no levels to compare against.
  */
-import { initialState, isDecan, isSign, QUEEN_ITEMS, SHELLS, TREE_ORDER, TUNING, type GameState } from '../engine/engine';
+import { initialState, isDecan, isThreshold, isSign, QUEEN_ITEMS, SHELLS, TREE_ORDER, TUNING, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -115,6 +115,17 @@ const historyFits = (history: unknown): boolean =>
     }
   });
 
+/**
+ * Whether `autoSwarm` is the auto-swarm setting: `on` true or false, and its
+ * threshold null or a whole `Num` of at least 1 (#55). Checked apart from
+ * `fits`, since a fresh game's threshold is null, which `fits` lets anything match.
+ */
+const autoSwarmFits = (autoSwarm: unknown): boolean =>
+  isPlain(autoSwarm) &&
+  typeof autoSwarm.on === 'boolean' &&
+  'threshold' in autoSwarm &&
+  (autoSwarm.threshold === null || (isNum(autoSwarm.threshold) && isThreshold(autoSwarm.threshold)));
+
 /** The shape a saved state must have, the hive's cells, sanctums and shells checked by `cellsFit`, `sanctumsFit` and `shellsFit` instead. */
 const template = (): unknown => {
   const fresh = initialState();
@@ -124,7 +135,7 @@ const template = (): unknown => {
 /**
  * Whether a decoded `state` has a game state's shape: `fits` the template, its
  * hive's cells `cellsFit`, its sanctums `sanctumsFit`, its shells `shellsFit` and `signShellsFit`, its crystals `crystalsFit`, its sign levels `levelsFit`, its Queen levels
- * `queenFits`, its decans `decansFit` and `revealedFit` and its history `historyFits`.
+ * `queenFits`, its decans `decansFit` and `revealedFit`, its history `historyFits`, its Stones made `isCount` and its auto-swarm setting `autoSwarmFits`.
  */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
@@ -139,6 +150,8 @@ export function isGameState(state: unknown): state is GameState {
     queenFits(s.queen) &&
     decansFit(s.decans) &&
     revealedFit(s.revealedDecans) &&
-    historyFits(s.history)
+    historyFits(s.history) &&
+    isCount(s.stonesMade) &&
+    autoSwarmFits(s.autoSwarm)
   );
 }

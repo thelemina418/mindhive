@@ -28,7 +28,7 @@ describe('save store migrates', () => {
       honey: D(5000),
       tide: D(40),
       credited: 3600,
-      honesty: { awaySeconds: 120, held: D(240), tide: D(12), planets: {}, diverted: D(0) },
+      honesty: { awaySeconds: 120, held: D(240), tide: D(12), planets: {}, diverted: D(0), stone: D(0) },
       clock: 9_000,
       grimoire: TIDE_SHOWN,
     };
@@ -38,7 +38,7 @@ describe('save store migrates', () => {
       const tending = { mode: 'tending', since: 8_000, trusted: 0, provisional: none };
       expect(createSaveStore(fakeStorage({ [KEY]: v4(tending) })).load()).toEqual({
         ...kept,
-        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
+        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       });
     });
 
@@ -52,7 +52,7 @@ describe('save store migrates', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v4(flowing) })).load()!;
       expect(loaded).toEqual({
         ...kept,
-        session: { mode: 'tending', since: 9_500, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
+        session: { mode: 'tending', since: 9_500, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       });
       // Time passing after the load credits nothing: the session is over.
       expect(advanceTo(loaded, 3_600_000)).toEqual({ ...loaded, clock: 3_600_000 });
@@ -68,7 +68,7 @@ describe('save store migrates', () => {
       ],
       banked: 600,
       session: { ...played.session, diverted: D(25.2), conquered: ['1,-1'] },
-      report: { kind: 'session', at: 2_000, habit: 'h3', planet: 'Moon', credited: 540, honey: D(10), breather: null, conquest: { gained: 0.25, conquered: ['1,-1'], unsealed: [] } },
+      report: { kind: 'session', at: 2_000, habit: 'h3', planet: 'Moon', credited: 540, honey: D(10), stone: 0, breather: null, conquest: { gained: 0.25, conquered: ['1,-1'], unsealed: [] } },
     };
     const storage = fakeStorage();
     createSaveStore(storage).save(ended);
@@ -109,7 +109,7 @@ describe('save store migrates', () => {
         habits: [{ id: 'h1', name: 'Writing', planet: 'Sun' }],
         habitCount: 1,
         lastHabit: 'h1',
-        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
+        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
         history: [],
         banked: null,
         report: null,
@@ -119,7 +119,7 @@ describe('save store migrates', () => {
     it('caught mid-flow keeps flowing, counting the honey made from the load on', () => {
       const flowing = { mode: 'flow', since: 1_000, habit: 'h1', minutes: 25, trusted: 600, provisional: none };
       const loaded = createSaveStore(fakeStorage({ [KEY]: v5(flowing) })).load()!;
-      expect(loaded.session).toEqual({ ...flowing, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: { Sun: 0 }, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] });
+      expect(loaded.session).toEqual({ ...flowing, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: { Sun: 0 }, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] });
     });
   });
 
@@ -162,9 +162,9 @@ describe('save store migrates', () => {
     it('loads with zero planet time, its provisional time held for its session habit’s planet', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v7 })).load()!;
       expect(loaded.planetTime).toEqual({});
-      expect(loaded.session.provisional).toEqual({ awaySeconds: 30, held: D(0), tide: D(0), planets: { Moon: 30 }, diverted: D(0) });
+      expect(loaded.session.provisional).toEqual({ awaySeconds: 30, held: D(0), tide: D(0), planets: { Moon: 30 }, diverted: D(0), stone: D(0) });
       // A report already owed cannot tell which planet it was earned on.
-      expect(loaded.honesty).toEqual({ awaySeconds: 120, held: D(0), tide: D(0), planets: {}, diverted: D(0) });
+      expect(loaded.honesty).toEqual({ awaySeconds: 120, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) });
     });
   });
 
@@ -240,7 +240,7 @@ describe('save store migrates', () => {
           { kind: 'session', at: 3_000, habit: 'h1', credited: 1500, honey: D(10) },
           { kind: 'breather', at: 4_000, seconds: 600, honey: D(5100), released: D(0) },
         ],
-        report: { kind: 'breather', at: 4_000, seconds: 600, honey: D(5100), released: D(0) },
+        report: { kind: 'breather', at: 4_000, seconds: 600, honey: D(5100), released: D(0), stone: 0 },
       };
       const loaded = createSaveStore(fakeStorage({ [KEY]: v11(ended, { Sun: 3, Moon: 1 }) })).load()!;
       expect(loaded.history).toEqual(ended.history);
@@ -296,7 +296,7 @@ describe('save store migrates', () => {
     });
 
     it('with a session report shown loads it with no conquest', () => {
-      const report = { kind: 'session', at: 2_000, habit: 'h3', planet: 'Moon', credited: 540, honey: D(10), breather: null, conquest: null } as const;
+      const report = { kind: 'session', at: 2_000, habit: 'h3', planet: 'Moon', credited: 540, honey: D(10), stone: 0, breather: null, conquest: null } as const;
       const loaded = createSaveStore(fakeStorage({ [KEY]: v12({ ...played, report }) })).load()!;
       expect(loaded.report).toEqual(report);
     });
@@ -366,7 +366,7 @@ describe('save store migrates', () => {
         { kind: 'session', at: 1_000, habit: 'h1', credited: 1500, honey: D(400) },
         { kind: 'breather', at: 2_000, seconds: 300, honey: D(60), released: D(5) },
       ] as const;
-      const report = { kind: 'session', at: 3_000, habit: 'h1', planet: 'Sun', credited: 900, honey: D(250), breather: null, conquest: null } as const;
+      const report = { kind: 'session', at: 3_000, habit: 'h1', planet: 'Sun', credited: 900, honey: D(250), stone: 0, breather: null, conquest: null } as const;
       const owing: GameState = { ...owingReport, history, report };
       const loaded = createSaveStore(fakeStorage({ [KEY]: v14(owing) })).load()!;
       // 400 + 60 settled, 250 trusted in the owed report, 1200 made so far in the running session; the held 3e300 is not made yet.

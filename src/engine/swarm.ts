@@ -44,6 +44,8 @@ export const SWARM: { readonly resets: readonly SwarmItem[]; readonly keeps: rea
     { label: 'Queen row purchases', part: (s) => s.queen },
     { label: 'Revealed decans', part: (s) => s.revealedDecans },
     { label: 'The Abyss crossed', part: (s) => s.abyssCrossed },
+    { label: 'The Stone', part: (s) => s.stone },
+    { label: 'Stones made', part: (s) => s.stonesMade },
   ],
 };
 

@@ -1,0 +1,163 @@
+/** Auto-swarm (spec 08, #55): in Rubedo the hive swarms by itself once a swarm would pay the player's threshold. */
+import { describe, expect, it } from 'vitest';
+import { advance, advanceTo, apply, autoBuy, DIRECTIONS, disclosure, initialState, keyOf, reveal, SWARM, type GameState, type SessionReport } from './engine';
+import { D, toNumber, type Num } from './num';
+import { startFlow } from './flow.test-helper';
+import { citrinitasState } from './abyss.test-helper';
+
+/**
+ * A Rubedo game (the Abyss crossed) whose hive has conquered its six ring-1
+ * cells with no hive honey, so a swarm now would pay 6 royal jelly, with
+ * auto-swarm set as given.
+ */
+function rubedo(autoSwarm: GameState['autoSwarm'] = { on: true, threshold: D(6) }, crossed = true): GameState {
+  const s = citrinitasState();
+  const ring1 = DIRECTIONS.map(keyOf);
+  const cells = { ...s.hive.cells, ...Object.fromEntries(ring1.map((k) => [k, { kind: 'open' } as const])) };
+  return { ...s, abyssCrossed: crossed, autoSwarm, hive: { ...s.hive, cells, conquered: ring1 } };
+}
+
+const at = (threshold: number | null, on = true): GameState['autoSwarm'] => ({ on, threshold: threshold === null ? null : D(threshold) });
+
+/** `state` in a visible flow session begun at 0. */
+const flowing = (state: GameState): GameState => startFlow(state, 0);
+
+/** `state` with a hidden flow session ended, its report owed. */
+const owing = (state: GameState): GameState => apply(advance(apply(flowing(state), { type: 'hide', at: 0 }), 60, 'flow'), { type: 'endFlow', at: 60_000 });
+
+const jelly = (n: Num) => toNumber(n);
+
+describe('auto-swarm', () => {
+  it('swarms at a visible session end when the jelly a swarm would pay reaches the threshold', () => {
+    const before = rubedo();
+    const ended = apply(flowing(before), { type: 'endFlow', at: 1 });
+    expect(ended.swarms).toBe(before.swarms + 1);
+    expect(jelly(ended.royalJelly)).toBe(jelly(before.royalJelly) + 6);
+  });
+
+  it('does not swarm below the threshold', () => {
+    const ended = apply(flowing(rubedo(at(7))), { type: 'endFlow', at: 1 });
+    expect(ended.swarms).toBe(rubedo().swarms);
+  });
+
+  it('swarms at a breather ending, early or by itself', () => {
+    const resting = apply({ ...rubedo(), banked: 300 }, { type: 'takeBreather', at: 0 });
+    expect(resting.swarms).toBe(rubedo().swarms);
+    expect(apply(resting, { type: 'endBreather', at: 1000 }).swarms).toBe(rubedo().swarms + 1);
+    const byItself = advanceTo({ ...resting, clock: 0 }, 300_000);
+    expect(byItself.session.mode).toBe('tending');
+    expect(byItself.swarms).toBe(rubedo().swarms + 1);
+  });
+
+  it('swarms when a session runs out by itself, and never during flow', () => {
+    const s = { ...flowing(rubedo()), clock: 0 };
+    expect(advanceTo(s, 10 * 60_000).swarms).toBe(rubedo().swarms);
+    const ended = advanceTo(s, 25 * 60_000);
+    expect(ended.session.mode).toBe('tending');
+    expect(ended.swarms).toBe(rubedo().swarms + 1);
+  });
+
+  it('with a report owed does nothing, until it is answered Working', () => {
+    const owed = owing(rubedo());
+    expect(owed.honesty).not.toBeNull();
+    expect(owed.swarms).toBe(rubedo().swarms);
+    expect(apply(owed, { type: 'answerHonesty', working: false, at: 61_000 }).swarms).toBe(rubedo().swarms);
+    const working = apply(owed, { type: 'answerHonesty', working: true, at: 61_000 });
+    expect(working.swarms).toBe(rubedo().swarms + 1);
+  });
+
+  it('does nothing when off, or with no threshold', () => {
+    expect(apply(flowing(rubedo(at(6, false))), { type: 'endFlow', at: 1 }).swarms).toBe(rubedo().swarms);
+    expect(apply(flowing(rubedo(at(null))), { type: 'endFlow', at: 1 }).swarms).toBe(rubedo().swarms);
+  });
+
+  it('does nothing before Rubedo, set or not', () => {
+    const citrinitas = rubedo(at(6), false);
+    expect(apply(flowing(citrinitas), { type: 'endFlow', at: 1 }).swarms).toBe(citrinitas.swarms);
+  });
+
+  it('resets and keeps what a manual swarm does, and auto-buy spends the new hive’s starting honey', () => {
+    // Starting honey level 2: each new hive opens with 400 honey.
+    const before = { ...rubedo(), queen: { startingHoney: 2 } };
+    const ended = apply(flowing(before), { type: 'endFlow', at: 1 });
+    const manual = autoBuy(apply({ ...apply(flowing({ ...before, autoSwarm: at(6, false) }), { type: 'endFlow', at: 1 }), autoSwarm: before.autoSwarm }, { type: 'swarm', at: 1 }));
+    for (const item of [...SWARM.resets, ...SWARM.keeps]) expect(item.part(ended)).toEqual(item.part(manual));
+    expect(ended.seed).toBe(manual.seed);
+    expect(ended.hive).toEqual(manual.hive);
+    expect(Object.keys(ended.zodiac).length).toBeGreaterThan(0);
+    expect(toNumber(ended.honey)).toBeLessThan(400);
+  });
+
+  it('records the swarm on the summary: the session’s report, with the jelly it paid', () => {
+    const ended = apply(flowing(rubedo()), { type: 'endFlow', at: 1 });
+    const report = ended.report as SessionReport;
+    expect(report.kind).toBe('session');
+    expect(jelly(report.swarmed!)).toBe(6);
+    expect(ended.history.at(-1)).toMatchObject({ kind: 'swarm', swarms: rubedo().swarms + 1 });
+  });
+
+  it('records the swarm on a breather’s report too', () => {
+    const resting = apply({ ...rubedo(), banked: 300 }, { type: 'takeBreather', at: 0 });
+    const ended = apply(resting, { type: 'endBreather', at: 1000 });
+    expect(ended.report?.kind).toBe('breather');
+    expect(jelly(ended.report!.swarmed!)).toBe(6);
+    // The history keeps the breather as it was: the swarm is its own entry.
+    expect(ended.history.find((e) => e.kind === 'breather')).not.toHaveProperty('swarmed');
+  });
+
+  it('leaves no swarm on a report it did not make', () => {
+    expect(apply(flowing(rubedo(at(7))), { type: 'endFlow', at: 1 }).report).not.toHaveProperty('swarmed');
+  });
+});
+
+describe('setAutoSwarm', () => {
+  it('is off with no threshold in a new game', () => {
+    expect(initialState().autoSwarm).toEqual({ on: false, threshold: null });
+  });
+
+  it('sets the switch and threshold in tending, swarming nothing itself', () => {
+    const s = rubedo(at(null, false));
+    const set = apply(s, { type: 'setAutoSwarm', on: true, threshold: D(40), at: 0 });
+    expect(set.autoSwarm.on).toBe(true);
+    expect(jelly(set.autoSwarm.threshold!)).toBe(40);
+    expect(set.swarms).toBe(s.swarms);
+  });
+
+  it('is refused outside tending', () => {
+    const s = flowing(rubedo(at(null, false)));
+    expect(apply(s, { type: 'setAutoSwarm', on: true, threshold: D(40), at: 0 })).toBe(s);
+  });
+
+  it('refuses a threshold that is not a whole number of at least 1, and turning on with none', () => {
+    const s = rubedo(at(null, false));
+    for (const threshold of [D(0), D(2.5), D(-3)]) expect(apply(s, { type: 'setAutoSwarm', on: true, threshold, at: 0 }).autoSwarm).toEqual(s.autoSwarm);
+    expect(apply(s, { type: 'setAutoSwarm', on: true, threshold: null, at: 0 }).autoSwarm).toEqual(s.autoSwarm);
+  });
+
+  it('may be turned off keeping its threshold', () => {
+    const off = apply(rubedo(at(40)), { type: 'setAutoSwarm', on: false, threshold: D(40), at: 0 });
+    expect(off.autoSwarm.on).toBe(false);
+    expect(jelly(off.autoSwarm.threshold!)).toBe(40);
+  });
+
+  it('is kept across a swarm, manual or automatic', () => {
+    const manual = apply(rubedo(at(40)), { type: 'swarm', at: 0 });
+    expect(manual.swarms).toBe(rubedo().swarms + 1);
+    expect(jelly(manual.autoSwarm.threshold!)).toBe(40);
+    const auto = apply(flowing(rubedo(at(6))), { type: 'endFlow', at: 1 });
+    expect(auto.autoSwarm.on).toBe(true);
+    expect(jelly(auto.autoSwarm.threshold!)).toBe(6);
+  });
+});
+
+describe('auto-swarm on the screen and in the Grimoire', () => {
+  it('is disclosed from the crossing, and not before', () => {
+    expect(disclosure(rubedo())).toContain('autoSwarm');
+    expect(disclosure(rubedo(at(6), false))).not.toContain('autoSwarm');
+  });
+
+  it('brings the Grimoire’s Auto-swarm entry from the crossing', () => {
+    expect(reveal(rubedo()).grimoire.appeared).toContain('Auto-swarm');
+    expect(reveal(rubedo(at(6), false)).grimoire.appeared).not.toContain('Auto-swarm');
+  });
+});

@@ -43,7 +43,7 @@ describe('save store', () => {
       ...initialState(),
       honey: D(12480),
       credited: 600,
-      honesty: { awaySeconds: 120, held: D(120), tide: D(0), planets: {}, diverted: D(0) },
+      honesty: { awaySeconds: 120, held: D(120), tide: D(0), planets: {}, diverted: D(0), stone: D(0) },
       clock: 1_700_000_000_000,
       grimoire: HONEY_SHOWN,
     });
@@ -66,7 +66,7 @@ describe('save store', () => {
     expect(createSaveStore(fakeStorage({ [KEY]: v1 })).load()).toEqual({
       ...initialState(),
       honey: D(10),
-      session: { mode: 'tending', since: 5_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
+      session: { mode: 'tending', since: 5_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       credited: 2,
       visible: false,
       clock: 5_000,
@@ -144,7 +144,7 @@ describe('save store', () => {
       ...played,
       unsealed: ['Mercury', 'Venus'],
       session: { ...played.session, conquered: ['0,-2'], unsealed: ['Venus'] },
-      report: { kind: 'session', at: 2_000, habit: 'h3', planet: 'Moon', credited: 540, honey: D(10), breather: null, conquest: { gained: 0, conquered: ['0,-2'], unsealed: ['Mercury'] } },
+      report: { kind: 'session', at: 2_000, habit: 'h3', planet: 'Moon', credited: 540, honey: D(10), stone: 0, breather: null, conquest: { gained: 0, conquered: ['0,-2'], unsealed: ['Mercury'] } },
     };
     const storage = fakeStorage();
     createSaveStore(storage).save(unsealing);
@@ -178,7 +178,7 @@ describe('save store', () => {
       ...initialState(),
       honey: D(5000),
       credited: 3600,
-      session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
+      session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       clock: 9_000,  grimoire: HONEY_SHOWN,
     });
   });
@@ -204,10 +204,10 @@ describe('save store', () => {
       honey: D(5000),
       tide: D(40),
       // Mid-flow with no habit: ended at its save time (see the version-4 tests).
-      session: { mode: 'tending', since: 9_000, habit: null, minutes: null, trusted: 0, made: D(0), provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
+      session: { mode: 'tending', since: 9_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       credited: 3600,
       visible: false,
-      honesty: { awaySeconds: 120, held: D(240), tide: D(0), planets: {}, diverted: D(0) },
+      honesty: { awaySeconds: 120, held: D(240), tide: D(0), planets: {}, diverted: D(0), stone: D(0) },
       clock: 9_000,
       grimoire: TIDE_SHOWN,
     });
@@ -309,9 +309,9 @@ describe('save store', () => {
     const breathing: GameState = {
       ...played,
       session: { ...initialState().session, mode: 'breather', since: 5_000 },
-      breather: { length: 720, elapsed: 300, tide: D(1800), released: D(750), made: D('3e300') },
+      breather: { length: 720, elapsed: 300, tide: D(1800), released: D(750), made: D('3e300'), stone: 0 },
       history: [{ kind: 'breather', at: 4_000, seconds: 600, honey: D(5100), released: D(1800) }],
-      report: { kind: 'breather', at: 4_000, seconds: 600, honey: D(5100), released: D(1800) },
+      report: { kind: 'breather', at: 4_000, seconds: 600, honey: D(5100), released: D(1800), stone: 0 },
     };
     const storage = fakeStorage();
     createSaveStore(storage).save(breathing);
@@ -324,7 +324,7 @@ describe('save store', () => {
     store.save(played);
     store.save(played);
     const blob = JSON.parse(storage.data.get(KEY)!);
-    expect(blob).toMatchObject({ version: 18, revision: 2, savedAt: 42 });
+    expect(blob).toMatchObject({ version: 19, revision: 2, savedAt: 42 });
     expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
   });
 
