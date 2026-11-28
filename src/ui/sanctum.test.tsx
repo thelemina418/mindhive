@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
-import { App } from './App';
+import { App, type PanelTab } from './App';
 import { apply, initialState, type GameState } from '../engine/engine';
 import { besideSanctum, conquerSanctum } from '../engine/sanctum.test-helper';
 
 const noop = () => {};
-const html = (s: GameState) =>
-  render(<App state={signal(s)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
+const html = (s: GameState, tab: PanelTab = 'glyphs') =>
+  render(<App state={signal(s)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} tab={signal(tab)} />);
 
-/** The planet panel's rows, as text. */
+/** The Planets tab's rows, as text. */
 const panel = (s: GameState): string[] =>
-  [...html(s).matchAll(/<li class="readout level">([^<]*)<\/li>/g)].map((m) => m[1]!);
+  [...html(s, 'planets').matchAll(/<li class="readout level">([^<]*)<\/li>/g)].map((m) => m[1]!);
 
 describe('unsealing in the UI', () => {
   it('shows · ☿ unsealed in the summary of the session that conquered the sanctum', () => {
@@ -26,7 +26,7 @@ describe('unsealing in the UI', () => {
 
   it('puts Hermes in the allowance readout once ☿ is unsealed', () => {
     expect(html(besideSanctum('Mercury'))).not.toContain('Hermes');
-    expect(html(conquerSanctum('Mercury'))).toContain('☿ Hermes · 0 of 1 placed');
+    expect(html(conquerSanctum('Mercury'))).toContain('☿ Hermes · 1 left');
   });
 
   it('shows no planet panel before any planet is unsealed', () => {

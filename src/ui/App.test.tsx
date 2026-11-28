@@ -93,8 +93,8 @@ describe('App', () => {
     });
 
     it('shows the allowance as name · number · effect readouts', () => {
-      expect(html()).toContain('☉ Sol · 0 of 1 placed');
-      expect(html()).toContain('☽ Luna · 0 of 1 placed');
+      expect(html()).toContain('☉ Sol · 1 left');
+      expect(html()).toContain('☽ Luna · 1 left');
     });
 
     it('counts a placed glyph against its allowance', () => {
@@ -103,7 +103,7 @@ describe('App', () => {
         ...s,
         hive: { ...s.hive, contents: { '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' } as const } },
       };
-      expect(render(<App state={signal(placed)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />)).toContain('☉ Sol · 1 of 1 placed');
+      expect(render(<App state={signal(placed)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />)).toContain('☉ Sol · 0 left');
     });
 
     it('puts no colour in the hive markup itself', () => {
@@ -185,7 +185,7 @@ describe('App', () => {
       expect(html).toContain('Honey</span> · <span class="number">0<');
       expect(html).toContain(goal(initialState()));
       // Begin flow in the bar, and Sol and Luna, unplaced: the only controls.
-      expect(v.buttons()).toEqual(['Begin flow', '☉ Sol · 0 of 1 placed', '☽ Luna · 0 of 1 placed']);
+      expect(v.buttons()).toEqual(['Begin flow', '☉ Sol · 1 left', '☽ Luna · 1 left']);
       // Nothing else: the bar, the ledger, and the map beside the side column.
       const screen = v.tree() as VNode<{ children: unknown[] }>;
       expect(screen.props.children.filter(Boolean)).toHaveLength(3);

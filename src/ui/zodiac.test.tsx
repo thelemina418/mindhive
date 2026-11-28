@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { signal } from '@preact/signals';
-import { App, type Inspected } from './App';
+import { App, type Inspected, type PanelTab } from './App';
 import { findAll } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
@@ -11,23 +11,24 @@ import { conquerSanctum } from '../engine/sanctum.test-helper';
 /** `state` holding `honey`, its reveals applied, as play would have them. */
 const holding = (honey: number, state: GameState = initialState()): GameState => reveal({ ...state, honey: D(honey) });
 
-/** One render of the App, its dispatches collected; the zodiac row's buttons in order. */
+/** One render of the App on the Zodiac tab, its dispatches collected; the table's sign buttons in order. */
 const ui = (state: GameState, inspected = signal<Inspected | null>(null)) => {
   const sent: Action[] = [];
-  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null) });
+  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null), tab: signal<PanelTab>('zodiac') });
   const rows = findAll(tree, (n) => n.props['aria-label'] === 'Zodiac');
-  const signs = findAll(rows, (n) => n.type === 'button');
+  const signs = findAll(rows, (n) => n.type === 'button' && n.props['data-sign'] !== undefined);
+  const head = findAll(tree, (n) => n.props.class === 'tab-head');
   const sign = (name: string) => signs.find((b) => b.props['data-sign'] === name)!;
   const click = (name: string, shiftKey = false) => (sign(name).props.onClick as (e: { shiftKey: boolean }) => void)({ shiftKey });
   const panel = findAll(tree, (n) => n.props.class === 'inspector')[0];
   const lines = panel ? findAll(panel, (n) => n.type === 'p').map((n) => String(n.props.children)) : undefined;
   const cell = (k: string) => (findAll(tree, (n) => n.props['data-cell'] === k)[0]!.props.onClick as () => void)();
-  return { sent, rows, signs, sign, click, lines, cell };
+  return { sent, rows, head, signs, sign, click, lines, cell };
 };
 
 const SYMBOLS = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
 
-describe('the zodiac row', () => {
+describe('the signs in the Zodiac tab', () => {
   it('is absent on a fresh game', () => {
     expect(ui(initialState()).rows).toHaveLength(0);
   });
@@ -122,15 +123,14 @@ describe('the zodiac row', () => {
 });
 
 describe('the auto-buy toggle', () => {
-  /** A Citrinitas game, ♄ unsealed after a swarm, with the zodiac row disclosed. */
+  /** A Citrinitas game, ♄ unsealed after a swarm, with the zodiac disclosed. */
   const citrinitas = (state: GameState = initialState()) => holding(50, { ...state, swarms: 1, unsealed: ['Saturn'] });
-  const toggle = (state: GameState) => findAll(ui(state).rows, (n) => n.props['data-auto-buy'] !== undefined)[0];
+  const toggle = (state: GameState) => findAll(ui(state).head, (n) => n.props['data-auto-buy'] !== undefined)[0];
 
-  it('ends the zodiac row from Citrinitas, reading Auto-buy · on, pressed', () => {
+  it('heads the Zodiac tab from Citrinitas, reading Auto-buy · on, pressed', () => {
     const t = toggle(citrinitas())!;
     expect(t.props.children).toBe('Auto-buy · on');
     expect(t.props['aria-pressed']).toBe(true);
-    expect(ui(citrinitas()).signs.at(-1)!.props['data-auto-buy']).toBe(true);
   });
 
   it('reads Auto-buy · off once turned off', () => {
@@ -142,7 +142,7 @@ describe('the auto-buy toggle', () => {
   it('sends setAutoBuy with the opposite setting on a click, stamped with the time', () => {
     for (const on of [true, false]) {
       const u = ui(citrinitas({ ...initialState(), autoBuy: on }));
-      (findAll(u.rows, (n) => n.props['data-auto-buy'] !== undefined)[0]!.props.onClick as () => void)();
+      (findAll(u.head, (n) => n.props['data-auto-buy'] !== undefined)[0]!.props.onClick as () => void)();
       expect(u.sent).toEqual([{ type: 'setAutoBuy', on: !on, at: 1234 }]);
     }
   });

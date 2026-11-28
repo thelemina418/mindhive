@@ -1,5 +1,5 @@
 import { releaseCapture } from './drag';
-import { allowedPlanets, availableVarieties, PLANET_SYMBOL, placedCount, placedSigils, planetAllowance, planetRectified, sigilAllowance, TUNING, type GameState, type SigilKind, type Variety } from '../engine/engine';
+import { allowedPlanets, availableVarieties, PLANET_SYMBOL, planetRectified, remaining, remainingSigils, sigilAllowance, TUNING, type GameState, type SigilKind, type Variety } from '../engine/engine';
 
 export interface AllowanceReadoutProps {
   /** The hive, unsealed planets, planet time and swarm count, from which the allowance and its varieties are derived. */
@@ -7,14 +7,14 @@ export interface AllowanceReadoutProps {
   /** The variety or sigil picked from the allowance, shown inset, or null. */
   picked: Variety | SigilKind | null;
   onPick: (variety: Variety) => void;
-  /** Pressing on a readout starts a drag of its glyph. */
+  /** Pressing on a tile starts a drag of its glyph. */
   onDragStart: (variety: Variety) => void;
   onPickSigil: (sigil: SigilKind) => void;
-  /** Pressing on a sigil's readout starts a drag of it. */
+  /** Pressing on a sigil's tile starts a drag of it. */
   onDragSigil: (sigil: SigilKind) => void;
   /** A glyph from the hive is picked up or dragged, so the allowance can take it back. */
   returning: boolean;
-  /** A drag was released over the allowance. */
+  /** A drag was released anywhere over the Glyphs tab. */
   onReturn: () => void;
 }
 
@@ -22,50 +22,73 @@ export interface AllowanceReadoutProps {
 const allowedSigils = (state: Pick<GameState, 'hive'>): SigilKind[] =>
   (Object.keys(state.hive.allowance.sigils) as SigilKind[]).filter((k) => sigilAllowance(state.hive, k) > 0);
 
+interface TileProps {
+  label: string;
+  picked: boolean;
+  /** Every one of its kind is placed: drawn muted, still in place, still a control (it takes a glyph back). */
+  spent: boolean;
+  onPick: () => void;
+  onDrag: () => void;
+}
+
+/** One tile: a button that picks its glyph on a click and starts a drag on a press. */
+function Tile({ label, picked, spent, onPick, onDrag }: TileProps) {
+  const cls = [picked && 'picked', spent && 'spent'].filter(Boolean).join(' ');
+  return (
+    <li>
+      <button
+        type="button"
+        class={cls || undefined}
+        aria-pressed={picked}
+        onClick={onPick}
+        onPointerDown={(e) => {
+          releaseCapture(e);
+          onDrag();
+        }}
+      >
+        {label}
+      </button>
+    </li>
+  );
+}
+
 /**
- * One `☉ Sol · 0 of 1 placed` readout per available variety of each planet with
- * an allowance, the planet's varieties counting its one shared allowance, then one
- * `◇ Conduit · 0 of 1 placed` per sigil with one; each picks its glyph or sigil.
+ * The Glyphs tab (09-look-and-feel.md): tiles grouped by planet, one per
+ * available variety, `☉ Sol · 1 left`, the planet's varieties sharing its one
+ * allowance; then the sigils in a row of their own, `◇ Conduit · 1 left`. A
+ * fully placed tile is muted but keeps its place, so the grid never shifts.
+ * A drag from the hive released anywhere on the tab takes the glyph back.
  */
 export function AllowanceReadout({ state, picked, onPick, onDragStart, onPickSigil, onDragSigil, returning, onReturn }: AllowanceReadoutProps) {
+  const sigils = allowedSigils(state);
   return (
-    <ul class={`allowance${returning ? ' returning' : ''}`} data-return={returning}>
-      {allowedPlanets(state).flatMap((planet) =>
-        availableVarieties(state, planet).map((variety) => (
-          <li key={variety} class="readout">
-            <button
-              type="button"
-              class={variety === picked ? 'picked' : undefined}
-              aria-pressed={variety === picked}
-              onClick={() => onPick(variety)}
-              onPointerDown={(e) => {
-                releaseCapture(e);
-                onDragStart(variety);
-              }}
-              onPointerUp={onReturn}
-            >
-              {`${PLANET_SYMBOL[planet]} ${variety} · ${placedCount(state.hive, planet)} of ${planetAllowance(state, planet)} placed${planetRectified(state.hive, planet) ? ` · rectified ×${TUNING.rectified.planet}` : ''}`}
-            </button>
-          </li>
-        )),
+    <div class={`allowance${returning ? ' returning' : ''}`} data-return={returning} onPointerUp={onReturn}>
+      {allowedPlanets(state).map((planet) => {
+        const left = remaining(state, planet);
+        const rectified = planetRectified(state.hive, planet) ? ` · rectified ×${TUNING.rectified.planet}` : '';
+        return (
+          <ul key={planet} class="tiles readout" data-planet={planet} aria-label={planet}>
+            {availableVarieties(state, planet).map((variety) => (
+              <Tile
+                key={variety}
+                label={`${PLANET_SYMBOL[planet]} ${variety} · ${left} left${rectified}`}
+                picked={variety === picked}
+                spent={left <= 0}
+                onPick={() => onPick(variety)}
+                onDrag={() => onDragStart(variety)}
+              />
+            ))}
+          </ul>
+        );
+      })}
+      {sigils.length > 0 && (
+        <ul class="tiles readout sigils" aria-label="Sigils">
+          {sigils.map((sigil) => {
+            const left = remainingSigils(state, sigil);
+            return <Tile key={sigil} label={`◇ ${sigil} · ${left} left`} picked={sigil === picked} spent={left <= 0} onPick={() => onPickSigil(sigil)} onDrag={() => onDragSigil(sigil)} />;
+          })}
+        </ul>
       )}
-      {allowedSigils(state).map((sigil) => (
-        <li key={sigil} class="readout">
-          <button
-            type="button"
-            class={sigil === picked ? 'picked' : undefined}
-            aria-pressed={sigil === picked}
-            onClick={() => onPickSigil(sigil)}
-            onPointerDown={(e) => {
-              releaseCapture(e);
-              onDragSigil(sigil);
-            }}
-            onPointerUp={onReturn}
-          >
-            {`◇ ${sigil} · ${placedSigils(state.hive, sigil)} of ${sigilAllowance(state.hive, sigil)} placed`}
-          </button>
-        </li>
-      ))}
-    </ul>
+    </div>
   );
 }

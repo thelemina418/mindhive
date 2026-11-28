@@ -1,7 +1,7 @@
-/** The decan row and a decan in the Inspector (spec 07). */
+/** The decans in the Zodiac tab and a decan in the Inspector (specs 07, 09). */
 import { describe, expect, it } from 'vitest';
 import { signal } from '@preact/signals';
-import { App, type Inspected } from './App';
+import { App, type Inspected, type PanelTab } from './App';
 import { findAll } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
@@ -12,37 +12,37 @@ import { startFlow } from '../engine/flow.test-helper';
 const citrinitas = (honey: number, revealedDecans: Decan[] = ['Aries I', 'Aries II', 'Aries III'], over: Partial<GameState> = {}): GameState =>
   reveal({ ...initialState(), swarms: 1, unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'], honey: D(honey), revealedDecans, ...over });
 
-/** One render of the App, its dispatches collected; the decan row's buttons. */
+/** One render of the App on the Zodiac tab, its dispatches collected; the table's decan buttons. */
 const ui = (state: GameState, inspected = signal<Inspected | null>(null)) => {
   const sent: Action[] = [];
-  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null) });
-  const rows = findAll(tree, (n) => n.props['aria-label'] === 'Decans');
-  const decans = findAll(rows, (n) => n.type === 'button');
+  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null), tab: signal<PanelTab>('zodiac') });
+  const table = findAll(tree, (n) => n.props['aria-label'] === 'Zodiac');
+  const decans = findAll(table, (n) => n.type === 'button' && n.props['data-decan'] !== undefined);
   const decan = (name: string) => decans.find((b) => b.props['data-decan'] === name)!;
   const click = (name: string, shiftKey = false) => (decan(name).props.onClick as (e: { shiftKey: boolean }) => void)({ shiftKey });
   const panel = findAll(tree, (n) => n.props.class === 'inspector')[0];
   const lines = panel ? findAll(panel, (n) => n.type === 'p').map((n) => String(n.props.children)) : undefined;
-  return { sent, rows, decans, decan, click, lines };
+  return { sent, table, decans, decan, click, lines };
 };
 
-describe('the decan row', () => {
-  it('is absent until the first decan is revealed', () => {
-    expect(ui(citrinitas(1e9, [])).rows).toHaveLength(0);
+describe('the decans in the Zodiac tab', () => {
+  it('are absent until the first decan is revealed', () => {
+    expect(ui(citrinitas(1e9, [])).decans).toHaveLength(0);
   });
 
-  it('shows only revealed decans, grouped under their signs in zodiac order', () => {
-    const { rows, decans } = ui(citrinitas(0, ['Cancer I', 'Cancer II', 'Cancer III', 'Aries I', 'Aries II', 'Aries III']));
-    expect(rows).toHaveLength(1);
+  it('show only revealed decans, each in its sign’s row, I to III', () => {
+    const { table, decans } = ui(citrinitas(0, ['Cancer I', 'Cancer II', 'Cancer III', 'Aries I', 'Aries II', 'Aries III']));
     expect(decans.map((b) => b.props['data-decan'])).toEqual(['Aries I', 'Aries II', 'Aries III', 'Cancer I', 'Cancer II', 'Cancer III']);
-    expect(findAll(rows, (n) => n.type === 'li').map((li) => li.props['data-sign'])).toEqual(['Aries', 'Cancer']);
+    const rowsWith = findAll(table, (n) => n.type === 'tr' && findAll(n.props.children, (c) => c.props['data-decan'] !== undefined).length > 0);
+    expect(rowsWith.map((tr) => tr.props['data-sign'])).toEqual(['Aries', 'Cancer']);
   });
 
-  it('reads sign and decan, ruler, level and next cost: ♈ II · ☉ · 3 · 6.99e7', () => {
+  it('read ruler, level and next cost, the row naming the sign and the column the decan: ☉ · 3 · 6.99e7', () => {
     const { decan } = ui(citrinitas(0, undefined, { decans: { 'Aries II': 3 } }));
-    expect(decan('Aries II').props.children).toBe('♈ II · ☉ · 3 · 6.99e7');
+    expect(decan('Aries II').props.children).toBe('☉ · 3 · 6.99e7');
   });
 
-  it('buys a level on a click and as many as honey covers on a shift-click, stamped with the time', () => {
+  it('buy a level on a click and as many as honey covers on a shift-click, stamped with the time', () => {
     const u = ui(citrinitas(1e9));
     u.click('Aries I');
     u.click('Aries I', true);
@@ -52,7 +52,7 @@ describe('the decan row', () => {
     ]);
   });
 
-  it('draws an unaffordable decan as unavailable and sends nothing for it', () => {
+  it('draw an unaffordable decan as unavailable and send nothing for it', () => {
     const u = ui(citrinitas(7e6));
     expect(u.decan('Aries I').props['aria-disabled']).toBeUndefined();
     expect(u.decan('Aries II').props['aria-disabled']).toBe(true);
@@ -60,12 +60,12 @@ describe('the decan row', () => {
     expect(u.sent).toEqual([]);
   });
 
-  it('is not shown outside tending', () => {
-    expect(ui(startFlow(citrinitas(1e9), 0)).rows).toHaveLength(0);
+  it('are not shown outside tending', () => {
+    expect(ui(startFlow(citrinitas(1e9), 0)).decans).toHaveLength(0);
   });
 
-  it('uses gold and ground only, never an element hue', () => {
-    const rules = cssRules().filter((r) => /\.decans\b/.test(r.sel));
+  it('use gold and ground only, never an element hue', () => {
+    const rules = cssRules().filter((r) => /\.zodiac\b/.test(r.sel));
     expect(rules.length).toBeGreaterThan(0);
     for (const { sel, body } of rules) {
       const colours = [...body.matchAll(/(?:fill|stroke|color|background|border-color)\s*:\s*([^;]+)/g)].map((m) => m[1]!.trim());

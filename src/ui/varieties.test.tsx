@@ -27,11 +27,11 @@ function ui(state: GameState, drag = signal<Picked | null>(null), sent: Action[]
 describe('the drag source with a second variety', () => {
   it('shows one entry per available variety, each counting the shared allowance', () => {
     const readouts = ui(mercury(1)).buttons.filter((b) => b.startsWith('☿'));
-    expect(readouts).toEqual(['☿ Hermes · 0 of 4 placed', '☿ Thoth · 0 of 4 placed']);
+    expect(readouts).toEqual(['☿ Hermes · 4 left', '☿ Thoth · 4 left']);
   });
 
   it('shows only the first variety in Nigredo', () => {
-    expect(ui(mercury(0)).buttons.filter((b) => b.startsWith('☿'))).toEqual(['☿ Hermes · 0 of 4 placed']);
+    expect(ui(mercury(0)).buttons.filter((b) => b.startsWith('☿'))).toEqual(['☿ Hermes · 4 left']);
   });
 
   it('is disclosed per variety', () => {
@@ -65,7 +65,7 @@ describe('Selene', () => {
   const moon = (): GameState => ({ ...initialState(), swarms: 1, planetTime: { Moon: 3 * HOUR } });
 
   it('has her own readout in the drag source', () => {
-    expect(ui(moon()).buttons.filter((b) => b.startsWith('☽'))).toEqual(['☽ Luna · 0 of 4 placed', '☽ Selene · 0 of 4 placed']);
+    expect(ui(moon()).buttons.filter((b) => b.startsWith('☽'))).toEqual(['☽ Luna · 4 left', '☽ Selene · 4 left']);
   });
 
   it('is named in the Inspector with one effect line', () => {

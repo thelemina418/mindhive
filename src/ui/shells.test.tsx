@@ -3,7 +3,7 @@ import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import { App } from './App';
 import { inspect, inspectSign } from './Inspector';
-import { signReadout, ZodiacRow } from './ZodiacRow';
+import { signReadout, ZodiacTab } from './ZodiacTab';
 import { entryFor } from './Grimoire';
 import { hexOf, hiveRates, keyOf, PLANET_SYMBOL, SIGNS, type CellState, type GameState, type Hex } from '../engine/engine';
 import { ELEMENT_SYMBOL } from './format';
@@ -108,12 +108,12 @@ describe('the gated Abyss in the Inspector (#47)', () => {
 describe('rectified signs and planets on screen (#46)', () => {
   const open = (s: GameState, k: string): GameState => ({ ...s, hive: { ...s.hive, cells: { ...s.hive.cells, [k]: { kind: 'open' } }, conquered: [...s.hive.conquered, k] } });
 
-  it('reads a rectified sign’s level with what it counts for, in the zodiac row and the Inspector', () => {
+  it('reads a rectified sign’s level with what it counts for, in the Zodiac tab and the Inspector', () => {
     const s = { ...citrinitasState(), zodiac: { Leo: 3 } };
     expect(signReadout(s, SIGNS.find((x) => x.name === 'Leo')!)).toMatch(/^♌ Leo · 3 · /);
     const rectified = open(s, s.hive.signShells.Leo!);
     expect(signReadout(rectified, SIGNS.find((x) => x.name === 'Leo')!)).toMatch(/^♌ Leo · 3 ×1\.5 · /);
-    const row = render(<ZodiacRow state={rectified} dispatch={() => {}} now={() => 0} onSelect={() => {}} />);
+    const row = render(<ZodiacTab state={rectified} dispatch={() => {}} now={() => 0} onSelect={() => {}} onSelectDecan={() => {}} />);
     expect(row).toMatch(/<button[^>]*data-sign="Leo"[^>]*class="rectified"/);
     expect(row.match(/class="rectified"/g)).toHaveLength(1);
     expect(inspectSign('Leo', rectified)).toContain('Rectified until the swarm · its levels count ×1.5');
@@ -124,7 +124,7 @@ describe('rectified signs and planets on screen (#46)', () => {
     const s = citrinitasState();
     const rectified = open(s, s.hive.shells.Sun!);
     expect(html(s)).not.toContain('rectified ×');
-    expect(html(rectified)).toMatch(/☉ Sol · \d+ of \d+ placed · rectified ×1\.5/);
+    expect(html(rectified)).toMatch(/☉ Sol · \d+ left · rectified ×1\.5/);
     expect(inspectSign('Leo', rectified)).toContain('☉ rectified until the swarm · ×1.5');
   });
 });

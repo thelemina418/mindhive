@@ -84,7 +84,7 @@ describe('App', () => {
 
     it('shows the allowance as where a glyph picked up from the hive can go back', () => {
       const picked = signal<Picked | null>(null);
-      const tray = (v: ReturnType<typeof ui>) => findAll(v.tree, (n) => n.type === 'ul' && String(n.props.class).includes('allowance'))[0]!;
+      const tray = (v: ReturnType<typeof ui>) => findAll(v.tree, (n) => n.type === 'div' && String(n.props.class).split(' ').includes('allowance'))[0]!;
       const before = ui(withSolOnA(), picked);
       expect(tray(before).props['data-return']).toBe(false);
       before.click(before.cell('1,0'));
@@ -208,7 +208,9 @@ describe('App', () => {
       const fire = (n: { props: Record<string, unknown> }, name: string) =>
         (n.props[name] as ((e: unknown) => void) | undefined)?.({ pointerId: 1, currentTarget: { releasePointerCapture() {} } });
       const end = () => findAll(tree, (n) => n.type === 'main')[0]!;
-      return { cell, row, available, end, down: (n: never) => fire(n, 'onPointerDown'), up: (n: never) => fire(n, 'onPointerUp') };
+      // The Glyphs tab, which takes back a glyph dropped anywhere on it.
+      const tray = () => findAll(tree, (n) => String(n.props.class ?? '').split(' ').includes('allowance'))[0]!;
+      return { cell, row, available, end, tray, down: (n: never) => fire(n, 'onPointerDown'), up: (n: never) => fire(n, 'onPointerUp') };
     };
     /** Presses on `from`, releases on `to`, and lets the release bubble to the page, re-rendering between. */
     const dragFrom = (state: GameState, from: (v: ReturnType<typeof ui>) => unknown, to: (v: ReturnType<typeof ui>) => unknown, picked = signal<Picked | null>(null)) => {
@@ -242,8 +244,8 @@ describe('App', () => {
       expect(sent).toEqual([{ type: 'swap', a: { q: 1, r: 0 }, b: { q: 2, r: 0 }, at: 1234 }]);
     });
 
-    it('drags a glyph from the hive back to the allowance, dispatching remove', () => {
-      const { sent, drag } = dragFrom(withSolOnA(), (v) => v.cell('1,0'), (v) => v.row('☽ Luna'));
+    it('drags a glyph from the hive back to the Glyphs tab, dispatching remove', () => {
+      const { sent, drag } = dragFrom(withSolOnA(), (v) => v.cell('1,0'), (v) => v.tray());
       expect(sent).toEqual([{ type: 'remove', cell: { q: 1, r: 0 }, at: 1234 }]);
       expect(drag.value).toBeNull();
     });

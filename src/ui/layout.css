@@ -150,6 +150,53 @@
   margin-top: 0;
 }
 
+/* A card in the panel: an engraved frame of readout lines, as the Inspector is. */
+.card {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.card p {
+  margin: 0.15rem 0;
+}
+
+/* A label: small caps, quieter than the body, for card heads and tab names. */
+.card .label {
+  margin: 0 0 0.25rem;
+  font-size: 0.8rem;
+  font-weight: normal;
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  opacity: 0.7;
+}
+
+/* The tab strip: one row of labels under a faint rule, scrolling sideways on a narrow screen rather than wrapping. */
+.tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 0.25rem;
+  margin: 0 0 0.75rem;
+  scrollbar-width: none;
+}
+
+.tabs button {
+  flex: none;
+  border-color: transparent;
+  font-size: 0.8rem;
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  opacity: 0.6;
+}
+
+/* The open tab: full gold, underlined by a solid rule. */
+.tabs button[aria-selected='true'] {
+  opacity: 1;
+  border-bottom-color: var(--gold);
+}
+
 /* Wider than a phone: the bar is one row, the clock at its centre. */
 @media (min-width: 48rem) {
   .session-bar {

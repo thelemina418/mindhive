@@ -283,9 +283,22 @@ summary {
 }
 
 .allowance {
+  margin: 0 0 1rem;
+}
+
+/* A planet's tiles, then the sigils: one row each, a grid that never shifts as tiles are placed. */
+.allowance .tiles {
   list-style: none;
   padding: 0;
-  margin: 0 0 1rem;
+  margin: 0 0 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.25rem;
+}
+
+.allowance .tiles button {
+  width: 100%;
+  text-align: left;
 }
 
 /* The planet panel: one plain readout row per unsealed planet. */
@@ -293,49 +306,90 @@ summary {
   list-style: none;
   padding: 0;
   margin: 0 0 1rem;
+  font-variant-numeric: tabular-nums;
 }
 
-/* The zodiac row, the decan row and the Queen row: engraved readouts in one line, gold and ground only (hue is element only). */
-.zodiac,
-.decans,
+.planets li {
+  padding: 0.2rem 0;
+}
+
+/* The Queen row: one engraved readout per item, gold and ground only (hue is element only). */
 .queen {
   list-style: none;
   padding: 0;
   margin: 0 0 1rem;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
   gap: 0.25rem;
 }
 
-.zodiac button,
-.decans button,
 .queen button {
+  width: 100%;
   padding: 0.2rem 0.5rem;
+  text-align: left;
 }
 
-/* An open sign, decan or Queen item the honey or jelly can't cover yet: drawn unavailable, still a control. */
+/* The Zodiac table: twelve rows, a sign then its three decans, every cell an engraved control. */
+.zodiac {
+  width: 100%;
+  margin: 0 0 1rem;
+  border-collapse: separate;
+  border-spacing: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.zodiac th,
+.zodiac td {
+  padding: 0;
+  font-weight: normal;
+  text-align: left;
+}
+
+/* The decan columns' numerals: labels, small caps and quiet. */
+.zodiac thead th {
+  font-size: 0.8rem;
+  font-variant: small-caps;
+  text-align: center;
+  opacity: 0.6;
+}
+
+/* A cell the honey covers: a full stroke. */
+.zodiac button {
+  width: 100%;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--gold);
+  text-align: left;
+}
+
+/* An open sign, decan or Queen item the honey or jelly can't cover yet: muted, still a control. */
 .zodiac button[aria-disabled='true'],
-.decans button[aria-disabled='true'],
 .queen button[aria-disabled='true'] {
   opacity: 0.55;
   cursor: default;
-}
-
-/* A sign's three decans, kept together within the row. */
-.decans li {
-  display: flex;
-  gap: 0.25rem;
 }
 
 /* A rectified sign (#46): a solid gold underline until the swarm. Its readout says ×, so the state never rests on the line alone. */
 .zodiac button.rectified {
   border-bottom: 2px solid var(--gold);
 }
-/* A sealed sign: its symbol alone, dim, with no rule. */
 
+/* A sealed sign: its glyph alone, dim, with a broken rule. */
 .zodiac button.sealed {
-  border-color: transparent;
+  border-style: dashed;
   opacity: 0.35;
+}
+
+/* A narrow column scrolls the table sideways rather than squeezing a cell past reading. */
+.zodiac-tab {
+  overflow-x: auto;
+}
+
+/* The tab's header: its one control, set to the right above the table. */
+.tab-head {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 0.25rem;
 }
 
 /* Allowance readouts are readouts first: no rule at rest, a clear one on hover. */
@@ -354,6 +408,11 @@ summary {
 /* A glyph from the hive is held: the allowance is available to take it back. */
 .allowance.returning button {
   border-color: var(--gold);
+}
+
+/* A variety or sigil with every one placed: muted in place, so the grid never shifts. */
+.allowance button.spent {
+  opacity: 0.45;
 }
 
 /* A glyph picked up from the allowance: pressed in. */

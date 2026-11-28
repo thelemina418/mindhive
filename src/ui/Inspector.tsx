@@ -1,9 +1,8 @@
 import { fmt, fmtRate, gt, lt, lte, toNumber, type Num } from '../engine/num';
 import { AutoSwarmInspector } from './AutoSwarm';
 import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
-import { signReadout } from './ZodiacRow';
+import { decanReadout, signReadout } from './ZodiacTab';
 import { queenEffectLine, queenReadout } from './QueenRow';
-import { decanReadout } from './DecanRow';
 import { heartStoneLines } from './Stone';
 import {
   absorbedShare,

@@ -31,7 +31,7 @@ describe('Shemesh in the UI', () => {
   });
 
   it('offers it as a drag source once granted, and not in Albedo', () => {
-    expect(html(withShemesh())).toContain('☉ Shemesh · 2 of 8 placed');
+    expect(html(withShemesh())).toContain('☉ Shemesh · 6 left');
     expect(html(withShemesh('Albedo'))).not.toContain('☉ Shemesh');
   });
 
