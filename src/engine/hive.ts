@@ -123,7 +123,7 @@ export const PLANET_SYMBOL: Record<Planet, string> = {
 export type SanctumHolder = Planet | 'Supernals';
 
 /** A glyph's variety, always shown by name next to its planet's symbol. */
-export type Variety = 'Sol' | 'Helios' | 'Shemesh' | 'Luna' | 'Selene' | 'Levanah' | 'Hermes' | 'Thoth' | 'Kokab' | 'Aphrodite' | 'Ishtar' | 'Nogah' | 'Ares' | 'Zeus' | 'Kronos' | 'Shabbathai' | 'Kaiwan';
+export type Variety = 'Sol' | 'Helios' | 'Shemesh' | 'Luna' | 'Selene' | 'Levanah' | 'Hermes' | 'Thoth' | 'Kokab' | 'Aphrodite' | 'Ishtar' | 'Nogah' | 'Ares' | 'Zeus' | 'Marduk' | 'Tzedek' | 'Kronos' | 'Shabbathai' | 'Kaiwan';
 
 /**
  * The varieties of each planet in the order they become available: the first
@@ -137,17 +137,20 @@ export const VARIETIES: Partial<Record<Planet, readonly Variety[]>> = {
   Mercury: ['Hermes', 'Thoth', 'Kokab'],
   Venus: ['Aphrodite', 'Ishtar', 'Nogah'],
   Mars: ['Ares'],
-  Jupiter: ['Zeus'],
+  Jupiter: ['Zeus', 'Marduk', 'Tzedek'],
   Saturn: ['Kronos', 'Shabbathai', 'Kaiwan'],
 };
 
 /**
  * The varieties granted only from a later arc than their place in `VARIETIES`
  * gives (spec 08): from this arc on, at their variety level as usual, and never
- * before it, whatever the planet's level. Kaiwan, ♄'s third, comes in Rubedo.
+ * before it, whatever the planet's level. Kaiwan, ♄'s third, comes in Rubedo,
+ * and so do ♃'s second and third, Marduk and Tzedek.
  */
 export const VARIETY_FROM_ARC: Partial<Record<Variety, BuiltArc>> = {
   Kaiwan: 'Rubedo',
+  Marduk: 'Rubedo',
+  Tzedek: 'Rubedo',
 };
 
 export type SigilKind = 'Conduit';

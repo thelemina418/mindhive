@@ -9,7 +9,7 @@ import { CATALOGUE, TUNING, type BuiltArc, type Element, type PathName, type Qi 
 import { activePaths, MALKUTH_RING, type ActivePath } from './paths';
 import { glyphAt } from './placement';
 import { flowAlong, type ConquestFactors, type WalkContext } from './walk';
-import { meetingsOf } from './meeting';
+import { meetingsOf, widened } from './meeting';
 import { intoTheHeart, type Walked } from './heart';
 import { stepsOn } from './reach';
 import { elementBonus, rulerMultiplier } from './zodiac';
@@ -183,7 +183,8 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
   // Before ♄ is unsealed no Spirit forms (`ArcRules.spirit`): no meeting, and every walk arrives as walked.
   const meetings = spiritForms ? meetingsOf(hive, walks) : new Set<CellKey>();
   const atTheHeart = spiritForms ? intoTheHeart : (_h: Hive, _c: readonly Hex[], walked: Walked) => walked;
-  const context: WalkContext = { hive, fixing, conquest, meetings, crystal, crystalDrain, crystalEach, zeusBonus, tideFixed, rimDrain };
+  // Tzedek widens a meeting at or beside it: the qi leaving it and the glyphs beside it turns Spirit too.
+  const context: WalkContext = { hive, fixing, conquest, meetings: widened(hive, meetings), crystal, crystalDrain, crystalEach, zeusBonus, tideFixed, rimDrain };
   // Runs each walk's qi to the Heart, banking its honey, Spirit and Tide; a source's own route keeps its tints.
   for (const { source, cells, emitted, route: at } of walks) {
     const passing = (k: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num, leaving: Num) => {
