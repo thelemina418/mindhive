@@ -12,7 +12,7 @@ import type { GameState } from './state';
  * planets and the planets' credited time, and the swarm count, whose arc
  * decides which varieties that allowance can be spent on.
  */
-export type AllowanceJudged = Pick<GameState, 'hive' | 'planetTime' | 'unsealed' | 'swarms'>;
+export type AllowanceJudged = Pick<GameState, 'hive' | 'planetTime' | 'unsealed' | 'swarms'> & Partial<Pick<GameState, 'abyssCrossed'>>;
 type Judged = AllowanceJudged;
 
 /**
@@ -26,18 +26,25 @@ export const planetAllowance = (state: Judged, planet: Planet): number =>
   (state.hive.allowance.planets[planet] ?? 0) + (state.unsealed.includes(planet) ? 1 : 0) + planetLevel(state.planetTime[planet] ?? 0);
 
 /**
+ * The varieties granted only in Rubedo, whatever their place in their planet's
+ * list (spec 08): ♂'s second and third, each still from its variety level.
+ */
+const RUBEDO_ONLY: ReadonlySet<Variety> = new Set<Variety>(['Enyalios', 'Madim']);
+
+/**
  * The varieties a planet's allowance can be spent on, in the order granted:
  * its first while it has any allowance, then as many more as the arc grants
  * (`ArcRules.varieties`), each from its variety level: the second from
  * TUNING.varietyLevels[0], the third from TUNING.varietyLevels[1]. They share
- * the allowance.
+ * the allowance. A Rubedo-only variety (`RUBEDO_ONLY`) waits for Rubedo.
  */
 export function availableVarieties(state: Judged, planet: Planet): readonly Variety[] {
   if (planetAllowance(state, planet) <= 0) return [];
   const level = planetLevel(state.planetTime[planet] ?? 0);
+  const arc = arcOf(state);
   return (VARIETIES[planet] ?? [])
-    .slice(0, arcRules(arcOf(state)).varieties)
-    .filter((_, i) => i === 0 || level >= TUNING.varietyLevels[i - 1]!);
+    .slice(0, arcRules(arc).varieties)
+    .filter((v, i) => (i === 0 || level >= TUNING.varietyLevels[i - 1]!) && (arc === 'Rubedo' || !RUBEDO_ONLY.has(v)));
 }
 
 /** The planets with any glyph allowance, base or earned by level. */

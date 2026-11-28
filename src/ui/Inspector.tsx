@@ -72,6 +72,8 @@ const EFFECT: Record<Variety, string> = {
   Ishtar: `Diverts into a target up to ${TUNING.ishtarReach} cells away`,
   Nogah: 'Links to the six cells two steps away between the straight lines',
   Ares: `Qi it diverts counts ×${TUNING.ares} against resistance`,
+  Enyalios: 'Diverts down any straight line of empty cells',
+  Madim: `Emits ${TUNING.madimKindling} qi/s per qliphah beside it`,
   Zeus: `Each route through or beside him: qi ×${TUNING.zeus}`,
   Kronos: 'Closed on two sides; leaves a crystal where its qi passes',
   Shabbathai: 'Open only along its ring; leaves a crystal where its qi passes',
@@ -268,7 +270,7 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
   const { variety, planet } = content;
   const info = CATALOGUE[variety];
   const { tint } = info;
-  const source = info.emits !== undefined;
+  const source = info.emits !== undefined || info.kindles !== undefined;
   const name = [
     `${PLANET_SYMBOL[planet]} ${variety}`,
     info.principle,

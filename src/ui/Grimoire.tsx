@@ -173,6 +173,14 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: '♂ Ares',
     body: `♂ is unsealed. Ares is a Sulphur glyph that tints the qi passing through it Fire. It helps only conquest: qi it diverts into the target counts ×${TUNING.ares} against the qliphah’s resistance, while the qi taken from its route, and so the honey forgone, is no more than any other glyph’s. It never multiplies honey. Ares is the glyph that can open a Fire-locked qliphah. Habits can now be attuned to ♂, and ♂ levels grant more Ares glyphs.`,
   },
+  Enyalios: {
+    title: '♂ Enyalios',
+    body: 'Enyalios is the second ♂ variety, granted at ♂ level 3 once the Abyss is crossed. It charges: besides the target beside it, it diverts into a target at the end of any straight line of empty cells from it, however long. Anything on the line stops the charge. It passes qi on without loss and tints it Fire. Ares and Enyalios share the ♂ allowance; choose which to place.',
+  },
+  Madim: {
+    title: '♂ Madim',
+    body: `Madim is the third ♂ variety, granted at ♂ level 7 once the Abyss is crossed. A source the qliphoth kindle: it emits ${TUNING.madimKindling} raw qi/s for each sealed cell beside it, none with none, then multiplies it like Sol and tints it Fire. Those qliphoth drain it too, and it dims as they are conquered. Ares, Enyalios and Madim share the ♂ allowance; choose which to place.`,
+  },
   Jupiter: {
     title: '♃ Jupiter',
     body: '♃’s sanctum is on a corner of ring 3, a cell that borders only one cell of ring 2, so a single glyph can divert into it. Conquering it unseals ♃ for good: its first glyph and its allowance, attunement for habits, and the signs it rules, ♐ Sagittarius and ♓ Pisces.',

@@ -177,6 +177,12 @@ export interface VarietyInfo {
   readonly tint: TintElement | null;
   /** Raw qi/s emitted, for a source; absent for a glyph that emits nothing. */
   readonly emits?: Num;
+  /**
+   * The raw qi/s the glyph emits for each sealed cell beside it within the
+   * arc's radius (Madim), making it a source whose emission the layout
+   * decides; absent for every other glyph. The router reads it.
+   */
+  readonly kindles?: number;
   /** True when Ayin boosts this source's emission ("Sol emission +50%"). */
   readonly ayin?: true;
   /**
@@ -235,6 +241,11 @@ export interface VarietyInfo {
    * them as adjacent (`reach.ts`).
    */
   readonly stepsBetween?: true;
+  /**
+   * True when the glyph also diverts into a target at the end of a straight
+   * line of empty cells, however long (Enyalios): `reachesTarget` reads it.
+   */
+  readonly charges?: true;
   /**
    * How far, in cells, the glyph diverts into the target from: 1, bordering
    * it, when absent; Ishtar's is TUNING.ishtarReach.
@@ -311,6 +322,9 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
   Nogah: { planet: 'Venus', principle: 'Mercury', tint: 'Earth', stepsBetween: true, step: mercury },
   // Ares' Sulphur multiplies only the qi it diverts; what passes on is unchanged.
   Ares: { planet: 'Mars', principle: 'Sulphur', tint: 'Fire', conquest: TUNING.ares, step: mercury },
+  Enyalios: { planet: 'Mars', principle: 'Mercury', tint: 'Fire', charges: true, step: mercury },
+  // Madim is a source like Sol, but what it emits the qliphoth beside it decide; its Sulphur multiplies it.
+  Madim: { planet: 'Mars', principle: 'Sulphur', tint: 'Fire', kindles: TUNING.madimKindling, step: sulphur },
   // Zeus' Sulphur acts on the routes around him, once each; the router applies it.
   Zeus: { planet: 'Jupiter', principle: 'Sulphur', tint: 'Air', amplifies: TUNING.zeus, step: mercury },
   // Kronos' Salt fixes no Tide: it is spent on crystals. It passes qi on, tinting it Earth.

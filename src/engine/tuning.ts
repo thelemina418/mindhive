@@ -35,6 +35,12 @@ export const TUNING = {
    */
   ares: 2,
   /**
+   * Madim, ♂'s third variety (#59, mechanics-rubedo.md): the raw qi/s it
+   * emits for each sealed cell beside it within the arc's radius, half a Sol's.
+   * Its Sulphur then multiplies it like a Sol's own.
+   */
+  madimKindling: 0.5,
+  /**
    * Zeus' Sulphur: the qi on any route passing Zeus or a glyph beside him is
    * multiplied ×this, once per route however many it passes (ADR 0004). A
    * geometry factor: it depends on the layout, never on a level.

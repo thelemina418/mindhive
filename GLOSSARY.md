@@ -133,6 +133,14 @@ _Avoid_: Magnet, ranged, Aphrodite II
 ♂'s first variety (Sulphur, Fire). The qi it diverts into the target counts ×2 against the qliphah's resistance; the doubling acts only on conquest, so it never reaches honey.
 _Avoid_: Mars glyph, berserker, damage
 
+**Enyalios**:
+♂'s second variety (Mercury, Fire), granted at ♂ level 3 in Rubedo only. It charges: it diverts into the target from the end of any straight line of empty cells, however long, as well as from beside it. A glyph cut off from the qliphoth's drain can still feed a conquest down a clear line.
+_Avoid_: Ares II, lancer, ranged
+
+**Madim**:
+♂'s third variety (Sulphur, Fire), granted at ♂ level 7 in Rubedo only. A source kindled by the qliphoth: it emits raw qi for each sealed cell beside it, and none with no qliphah beside it, so it burns brightest at the hive's edge and dims as the hive conquers around it.
+_Avoid_: Ares III, torch, fire source
+
 **Zeus**:
 ♃'s first variety (Sulphur, Air). The qi on any route passing Zeus or a glyph beside him is multiplied ×1.5, once per route however many such glyphs or Zeuses it passes. A geometry factor: it depends on the layout, never on a level.
 _Avoid_: Jupiter glyph, aura, buff

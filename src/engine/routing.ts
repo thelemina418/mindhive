@@ -3,7 +3,7 @@
  * sign levels, the Queen row and the decans (02-hive.md, Routing and rates; 05-zodiac.md). Pure, and cached
  * per hive, zodiac, Queen and decan levels, so it is recomputed only when one changes, never per tick.
  */
-import { add, mul, sub, ZERO, type Num } from './num';
+import { add, D, mul, sub, ZERO, type Num } from './num';
 import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, type Hex, type Hive, type Planet } from './hive';
 import { CATALOGUE, TUNING, type Element, type PathName, type Qi } from './catalogue';
 import { activePaths, type ActivePath } from './paths';
@@ -139,9 +139,11 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
   const stranded: { source: Hex; emitted: Num }[] = [];
   for (const [k, content] of Object.entries(hive.contents)) {
     if (content.kind !== 'glyph') continue;
-    const { emits: base, ayin } = CATALOGUE[content.variety];
-    if (base === undefined) continue;
+    const { emits, ayin, kindles } = CATALOGUE[content.variety];
     const source = hexOf(k);
+    // Madim emits for each sealed cell beside it within the radius: a layout factor, nothing with none.
+    const base = kindles === undefined ? emits : D(kindles * sealedBeside(hive, source));
+    if (base === undefined) continue;
     const emitted = mul(ayin ? mul(base, ayinBoost) : base, 1 + yod * ring(source));
     const cells = pulledRoute(hive, source) ?? route(hive, source);
     bySource[k] = ZERO;
@@ -200,6 +202,10 @@ interface Walk {
   /** The index of the source's own route in `routes`, whose tints this walk gives; null for a Nun stretch. */
   readonly route: number | null;
 }
+
+/** How many sealed cells within the arc's radius border `cell`. */
+const sealedBeside = (hive: Hive, cell: Hex): number =>
+  neighbours(cell).filter((n) => ring(n) <= hive.maxRadius && hive.cells[keyOf(n)]?.kind === 'sealed').length;
 
 /** Hex distance between two cells. */
 const distance = (a: Hex, b: Hex): number => ring({ q: a.q - b.q, r: a.r - b.r });
