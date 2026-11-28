@@ -417,6 +417,8 @@ export type Action =
   | { readonly type: 'buySign'; readonly sign: Sign; readonly max: boolean; readonly at: number }
   | { readonly type: 'buyDecan'; readonly decan: Decan; readonly max: boolean; readonly at: number }
   | { readonly type: 'buyQueen'; readonly item: QueenItem; readonly max: boolean; readonly at: number }
+  /** Revealed decan levels bought cheapest first, DECANS order on a tie, until none is affordable (the pace players' decan buying). */
+  | { readonly type: 'buyCheapestDecans'; readonly at: number }
   | { readonly type: 'swarm'; readonly at: number }
   | { readonly type: 'setAutoBuy'; readonly on: boolean; readonly at: number }
   | { readonly type: 'setAutoSwarm'; readonly setting: AutoSwarm; readonly at: number }

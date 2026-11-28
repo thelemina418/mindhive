@@ -15,7 +15,7 @@ import { fillStone, stoneProgress, stoneRate, stoneTotal } from './stone';
 import { buySign, signAffordable, SIGNS } from './zodiac';
 import { swarm } from './swarm';
 import { buyQueen } from './queen';
-import { autoBuy } from './auto-buy';
+import { autoBuy, buyCheapestDecans } from './auto-buy';
 import { autoSwarm, setAutoSwarm } from './auto-swarm';
 import { seeFinale } from './finale';
 import { buyDecan, revealDecans } from './decans';
@@ -46,7 +46,7 @@ export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
 export { seeFinale, showsFinale } from './finale';
 export { fillStone, intoTheStone, STAGES, stageSize, stoneOpen, stoneMadeBy, stoneProgress, stoneRate, stoneStage, stoneTotal, type Stage, type StoneStage } from './stone';
 export { multiplicatio, type Multiplicatio } from './multiplicatio';
-export { autoBuy, bulkBoughtDecans, buyCheapest, buyCheapestWhileAffordable, cheapestOpenSigns } from './auto-buy';
+export { autoBuy, buyCheapest, buyCheapestDecans, cheapestOpenSigns } from './auto-buy';
 export { spiritForms } from './meeting';
 export { planetRectification, planetRectified, rectifiedLevels, signRectified } from './rectified';
 export { abyssGated, fallenShells, fallenSignShells, planetaryStanding, nextShell, SATURN_AVERSE, shellAt, shellName, SHELLS, SIGN_SHELLS, signShellAt, signShellName, type ShellPlanet } from './shells';
@@ -179,6 +179,9 @@ function applyAction(state: GameState, action: Action): GameState {
       return buyDecan(state, action.decan, action.max);
     case 'buyQueen':
       return buyQueen(state, action.item, action.max);
+    // The pace players' decan buying: cheapest first until none is affordable.
+    case 'buyCheapestDecans':
+      return buyCheapestDecans(state);
     case 'swarm':
       return swarm(state, action.at);
     // A setting, so allowed at any time; it buys nothing itself.
