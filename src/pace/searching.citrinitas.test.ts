@@ -8,6 +8,7 @@ const hiveOf = (report: PaceReport, id: string) => report.reached.find((m) => m.
 // Since #31 the Abyss is crossed at 125–145h, and a searching run that far
 // takes 25–40 minutes per seed, so the guard runs only when asked:
 // `PACE_SEARCHING=1 npx vitest run src/pace/searching.citrinitas.test.ts`.
+// It also runs nightly in CI (.github/workflows/searching-guards.yml, #40).
 // docs/build-log.md (#31) records all five seeds from the CLI.
 describe.skipIf(!process.env.PACE_SEARCHING)('the searching player’s guard over Citrinitas (#30, #31)', () => {
   // Seed 42, where the two players cross in the same hive (14), run only until
