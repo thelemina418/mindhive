@@ -186,7 +186,7 @@ Lines between cells (active paths) are straight, thin and faint, with their Hebr
 ## Components
 
 ### The Hive Map (signature)
-The plate's figure, an SVG of flat-top hexes. Each cell is a gold outline with no fill, but the whole hex is hit-tested so a click or drop anywhere inside lands. Cells use the Shapes grammar above. A placed glyph is its planet symbol with the variety name beneath. Qi in motion is a small dot (radius 0.12 of a hex) per route step, coloured by its tint, crossing one cell every 0.9s. The map suppresses touch panning and text selection so glyphs can be dragged.
+The plate's figure, an SVG of flat-top hexes. Each cell is a gold outline with no fill, but the whole hex is hit-tested so a click or drop anywhere inside lands. Cells use the Shapes grammar above. A placed glyph is its planet symbol with the variety name beneath. Qi in motion is a small dot (radius 0.12 of a hex) per route step, coloured by its tint, crossing one cell every 0.9s at a constant speed. Each dot fades in and out over the first and last 15% of its step, so its return to the start is never seen, and each route runs in its own phase (from a hash of its source cell), so the map never resets on one frame. The map suppresses touch panning and text selection so glyphs can be dragged.
 
 ### Session bar
 - **Character:** the instrument panel of the cadence. The only place the mode and the clock are read.

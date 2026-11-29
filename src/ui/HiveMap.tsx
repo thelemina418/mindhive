@@ -282,41 +282,68 @@ function PathLine({ path, onClick }: { path: ActivePath; onClick: () => void }) 
 const STEP_SECONDS = 0.9;
 
 /**
+ * Each dot fades in over the first 15% of its step and out over the last, so
+ * its jump back to the start happens while it is invisible.
+ */
+const FADE = { values: '0;1;1;0', keyTimes: '0;0.15;0.85;1' };
+
+/**
+ * A route's phase, as a negative SMIL `begin`: an FNV-1a hash of its source cell, mod
+ * the step, so routes reset on different frames. Deterministic: no clock, no
+ * randomness, the same markup every render.
+ */
+function phaseOf(source: Hex): string {
+  let h = 0x811c9dc5;
+  for (const ch of keyOf(source)) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0;
+  const ms = h % Math.round(STEP_SECONDS * 1000);
+  return `-${(ms / 1000).toFixed(3)}s`;
+}
+
+/**
  * Qi in motion: along each route, one dot per step, travelling from a cell
  * to the next toward the Heart, coloured by the tint of the qi leaving that
  * cell (raw qi pale gold). The only hue on screen. Stranded routes have none.
+ * Each dot fades at both ends of its step, and each route runs in its own phase.
  */
 function Dots({ routes, still }: { routes: readonly Route[]; still: boolean }) {
   return (
     <g class="flow" aria-hidden="true">
-      {routes.flatMap(({ source, cells, tints }) =>
-        !cells || !tints
-          ? []
-          : cells.slice(0, -1).map((from, i) => {
-              const [x1, y1] = centre(from);
-              const [x2, y2] = centre(cells[i + 1]!);
-              const tint = tints[i];
-              return (
-                <circle
-                  key={`${keyOf(source)}:${i}`}
-                  class={`qi ${tint ? tint.toLowerCase() : 'raw'}`}
-                  data-source={keyOf(source)}
-                  data-tint={tint ?? 'raw'}
-                  r={SIZE * 0.12}
-                  {...(still ? { cx: ((x1 + x2) / 2).toFixed(2), cy: ((y1 + y2) / 2).toFixed(2) } : {})}
-                >
-                  {!still && (
-                    <animateMotion
-                      from={`${x1.toFixed(2)},${y1.toFixed(2)}`}
-                      to={`${x2.toFixed(2)},${y2.toFixed(2)}`}
-                      dur={`${STEP_SECONDS}s`}
-                      repeatCount="indefinite"
-                    />
-                  )}
-                </circle>
-              );
-            }),
-      )}
+      {routes.flatMap(({ source, cells, tints }) => {
+        if (!cells || !tints) return [];
+        // Shared by a dot's motion and its fade, so the two never drift apart.
+        const timing = { dur: `${STEP_SECONDS}s`, begin: phaseOf(source), repeatCount: 'indefinite' };
+        return cells.slice(0, -1).map((from, i) => {
+          const [x1, y1] = centre(from);
+          const [x2, y2] = centre(cells[i + 1]!);
+          const tint = tints[i];
+          return (
+            <circle
+              key={`${keyOf(source)}:${i}`}
+              class={`qi ${tint ? tint.toLowerCase() : 'raw'}`}
+              data-source={keyOf(source)}
+              data-tint={tint ?? 'raw'}
+              r={SIZE * 0.12}
+              {...(still ? { cx: ((x1 + x2) / 2).toFixed(2), cy: ((y1 + y2) / 2).toFixed(2) } : {})}
+            >
+              {!still && (
+                <>
+                  <animateMotion
+                    from={`${x1.toFixed(2)},${y1.toFixed(2)}`}
+                    to={`${x2.toFixed(2)},${y2.toFixed(2)}`}
+                    {...timing}
+                  />
+                  <animate
+                    attributeName="opacity"
+                    values={FADE.values}
+                    keyTimes={FADE.keyTimes}
+                    {...timing}
+                  />
+                </>
+              )}
+            </circle>
+          );
+        });
+      })}
     </g>
   );
 }
