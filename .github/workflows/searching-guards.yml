@@ -9,9 +9,7 @@
 # A failing guard fails the run, so GitHub's failed-workflow notification
 # reaches the maintainer. The Rubedo guard prints both players' hives to the log.
 #
-# Heap: a private repo's ubuntu-latest runner has 8 GB of RAM. The heap below
-# was measured to finish both guards inside a 7 GB memory limit with no swap
-# (docs/build-log.md, #40).
+# The heap, the timeouts and the measured wall times are in docs/build-log.md (#40).
 name: searching guards
 
 on:
@@ -29,8 +27,9 @@ concurrency:
 
 jobs:
   # A scheduled run is skipped when master has not moved since the last run
-  # that passed (scheduled or by hand). A run by hand always goes ahead.
-  changed:
+  # that passed (scheduled or by hand). A run by hand always goes ahead, and so
+  # does a scheduled one when the runs can't be listed.
+  should-run:
     runs-on: ubuntu-latest
     outputs:
       run: ${{ steps.check.outputs.run }}
@@ -43,7 +42,7 @@ jobs:
             echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
           last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/searching-guards.yml/runs?branch=master&status=success&per_page=1" \
-            --jq '.workflow_runs[0].head_sha // empty')
+            --jq '.workflow_runs[0].head_sha // empty') || last=''
           if [ "$last" = "$GITHUB_SHA" ]; then
             echo "Nothing has landed on master since the last passing run ($last); skipped." >> "$GITHUB_STEP_SUMMARY"
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -52,8 +51,8 @@ jobs:
           fi
 
   guard:
-    needs: changed
-    if: needs.changed.outputs.run == 'true'
+    needs: should-run
+    if: needs.should-run.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 240
     strategy:
