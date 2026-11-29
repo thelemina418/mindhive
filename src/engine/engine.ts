@@ -112,7 +112,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
 }
 
 /**
- * Reveals what a changed state now shows: the decans of signs at level 10
+ * Reveals what a changed state now shows: all 36 decans
  * (in an arc that reveals them), then the Grimoire's concepts, which the
  * first decan revealed may be one of.
  */

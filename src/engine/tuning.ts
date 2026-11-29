@@ -255,8 +255,6 @@ export const TUNING = {
    * set how long the gated hold at the Abyss lasts.
    */
   rectified: { sign: 1.5, planet: 1.5 },
-  /** The sign level that reveals a sign's three decans, in an arc that reveals them (spec 07, #24). */
-  decanRevealLevel: 10,
   /**
    * The decans (spec 07, #24): each decan's next level costs base ×
    * growth^level honey, and each level adds `bonus` to its ruler's factor on

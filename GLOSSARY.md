@@ -298,7 +298,7 @@ One of the twelve zodiac purchases (♈ to ♓), each with a level and a ruling 
 _Avoid_: Upgrade, perk, node
 
 **Decan**:
-One of the 36 ten-degree divisions of the zodiac, three per sign, each ruled by a planet in the Chaldean order: the second honey row, from Citrinitas. A sign's three decans are revealed when it reaches level 10 and stay revealed for good; their levels are bought with honey and cleared by a swarm. A decan acts only on routes through its shape, formed by its ruler's glyphs.
+One of the 36 ten-degree divisions of the zodiac, three per sign, each ruled by a planet in the Chaldean order: the second honey row, from Citrinitas. All 36 are revealed at once when ♄ is unsealed and stay revealed for good; their levels are bought with honey and cleared by a swarm. A decan acts only on routes through its shape, formed by its ruler's glyphs.
 _Avoid_: Sub-sign, perk, node
 
 **Shape**:

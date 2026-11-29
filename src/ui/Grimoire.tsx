@@ -217,7 +217,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Decans: {
     title: 'Decans',
-    body: 'Each sign holds three decans of ten degrees, each ruled by a planet in the old Chaldean order. A sign’s decans are revealed when it reaches level 10, and stay revealed in every later hive. They are bought with honey, and a swarm clears their levels as it clears the signs’. A decan acts only where its ruler’s glyphs form its shape: a line, a triangle or a ring. A route through that shape carries more of its ruler’s qi.',
+    body: 'Each sign holds three decans of ten degrees, each ruled by a planet in the old Chaldean order. All 36 are revealed at once when ♄ is unsealed, and stay revealed in every later hive. They are bought with honey, and a swarm clears their levels as it clears the signs’. A decan acts only where its ruler’s glyphs form its shape: a line, a triangle or a ring. A route through that shape carries more of its ruler’s qi.',
   },
   Spirit: {
     title: '🜀 Spirit',

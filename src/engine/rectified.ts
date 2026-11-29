@@ -29,8 +29,7 @@ const levels = new WeakMap<object, WeakMap<SignLevels, SignLevels>>();
 /**
  * The sign levels as they count in this hive: each rectified sign's ×
  * `TUNING.rectified.sign`, the rest as bought. `zodiac` itself when no sign is
- * rectified. What a level costs, and what reveals a sign's decans, read the
- * levels bought, never these.
+ * rectified. What a level costs reads the levels bought, never these.
  */
 export function rectifiedLevels(hive: Shelled, zodiac: SignLevels): SignLevels {
   const fallen = fallenSignShells(hive);

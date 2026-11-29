@@ -142,9 +142,11 @@ describe.each(['plain', 'searching'] as const)('the %s player’s decans', (play
     expect(bought.honey.toNumber()).toBeCloseTo(30_000 - 5_000 - 8_000 - 9_000);
   });
 
-  it('buys none that are not revealed', () => {
+  it('buys none that are not revealed, as in Albedo, where none are', () => {
     // Settled (`reveal`) as every state reached through `apply` is, so only buying could change it.
-    const s = reveal({ ...citrinitasState(), honey: D(1e9) });
+    const albedo = citrinitasState();
+    const s = reveal({ ...albedo, unsealed: albedo.unsealed.filter((p) => p !== 'Saturn'), honey: D(1e9) });
+    expect(s.revealedDecans).toEqual([]);
     expect(buy.tend(s, 0)).toBe(s);
   });
 });

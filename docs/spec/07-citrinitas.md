@@ -5,7 +5,7 @@
 - ♄ unsealed. Saturn's role is crystallisation: Salt that fixes qi into **lasting** multipliers which persist through the hive until swarm, working by restriction. For example, a ♄ blocks routes on two sides but crystallises what passes.
 - **Spirit** (🜀) qi: produced only where all four elements meet, or at the Heart via a variety. It has its own hue and tints nothing else.
 - The hive radius becomes 4.
-- **Decans** are the second honey row, with 36 buttons revealed in groups of 3 per sign, as signs reach level 10.
+- **Decans** are the second honey row: all 36 buttons are revealed at once when ♄ is unsealed, and stay revealed for good (#38).
 - **Automation**: zodiac auto-buy, with a toggle.
 - **The Abyss**: the Supernals sanctum in ring 5 has resistance far beyond normal growth and accepts only Spirit. Crossing it is the hardest wall in the game.
   - It must be visible from the start of Citrinitas, as a dark ring with three dim Supernal points. Visible is not reachable: the Supernals sanctum is mapped only in a hive founded once the swarms have paid `TUNING.abyssJelly` royal jelly in all (#31, #39). Until then the Inspector names the site and says how much jelly will map it.

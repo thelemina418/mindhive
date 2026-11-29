@@ -183,7 +183,7 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   Shabbathai: (s) => availableVarieties(s, 'Saturn').includes('Shabbathai'),
   // ♄'s third variety, once granted: in Rubedo only, at ♄'s second variety level.
   Kaiwan: (s) => availableVarieties(s, 'Saturn').includes('Kaiwan'),
-  // The first decan revealed: a sign at level 10 in Citrinitas. Revealed decans are kept, so the entry is too.
+  // The decans revealed: all 36 at once when ♄ is unsealed. Revealed decans are kept, so the entry is too.
   Decans: (s) => s.revealedDecans.length > 0,
   // The first time Spirit forms: a meeting with qi through it, or Spirit at the Heart.
   Spirit: (s) => spiritForms(hiveRates(s)),
