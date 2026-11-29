@@ -126,11 +126,11 @@ describe('auto-buy past e308 (Multiplicatio, #54)', () => {
 });
 
 describe('buyCheapestDecans (the pace players\' decan buying, #62)', () => {
-  /** Every sign open and the ♌ and ♋ decans revealed, holding 10^`e` honey, in tending. */
+  /** Every sign open and all 36 decans revealed, as in Citrinitas, holding 10^`e` honey, in tending. */
   const rich = (e: number): GameState => ({
     ...citrinitas(),
     unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'],
-    revealedDecans: ['Cancer I', 'Cancer II', 'Cancer III', 'Leo I', 'Leo II', 'Leo III'],
+    revealedDecans: DECANS.map((d) => d.decan),
     honey: pow(10, e),
   });
   /** The rule bought through `apply` one level at a time: the revealed decan whose next level costs least, DECANS order on a tie. */

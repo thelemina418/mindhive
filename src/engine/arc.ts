@@ -57,7 +57,7 @@ export interface ArcRules {
    * the Heart as Spirit. Citrinitas content, so it forms only once ♄ is unsealed.
    */
   readonly spirit: boolean;
-  /** Whether a sign at `TUNING.decanRevealLevel` reveals its three decans (spec 07). */
+  /** Whether all 36 decans are revealed, at once and for good (spec 07, #38). */
   readonly revealsDecans: boolean;
   /**
    * How many of each planet's varieties can be placed: its first, then each

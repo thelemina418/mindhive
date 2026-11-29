@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { apply, disclosure, grimoireEntries, decanCost, decanEffect, DECANS, decanMaxBuy, initialState, isDecan, NONE_AWAY, reveal, type GameState, type Planet } from './engine';
 import { D } from './num';
 import { startFlow } from './flow.test-helper';
+import { swarm } from './swarm';
 
 /** A game in Citrinitas: ♄ unsealed after a swarm, made by editing the public state, its Grimoire concepts revealed. */
 const citrinitas = (over: Partial<GameState> = {}): GameState =>
@@ -39,42 +40,49 @@ describe('the 36 decans', () => {
   });
 });
 
-/** `state` with Leo bought to level 9 and honey enough for one more level, ready to reach 10. */
-const leoAtNine = (state: GameState): GameState => ({ ...state, zodiac: { Leo: 9 }, honey: D(1e6) });
-const buyLeo = (state: GameState): GameState => apply(state, { type: 'buySign', sign: 'Leo', max: false, at: 0 });
+/** `state` with Leo bought to level 10 and beyond, to show sign levels reveal nothing outside Citrinitas. */
+const leoPastTen = (state: GameState): GameState => apply({ ...state, zodiac: { Leo: 9 }, honey: D(1e6) }, { type: 'buySign', sign: 'Leo', max: true, at: 0 });
+const ALL_DECANS = DECANS.map((d) => d.decan);
 
 describe('revealing decans', () => {
-  it('reveals a sign’s three decans in Citrinitas when it reaches level 10', () => {
-    const s = leoAtNine(citrinitas());
-    expect(s.revealedDecans).toEqual([]);
-    expect(buyLeo(s).revealedDecans).toEqual(['Leo I', 'Leo II', 'Leo III']);
+  it('reveals none before Citrinitas, whatever the sign levels', () => {
+    const albedo = leoPastTen({ ...citrinitas(), unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter'] });
+    expect(albedo.zodiac.Leo).toBeGreaterThanOrEqual(10);
+    expect(albedo.revealedDecans).toEqual([]);
+    expect(leoPastTen(initialState()).revealedDecans).toEqual([]);
   });
 
-  it('reveals none before Citrinitas, at level 10 or beyond', () => {
-    const albedo = leoAtNine({ ...citrinitas(), unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter'] });
-    expect(buyLeo(buyLeo(albedo)).revealedDecans).toEqual([]);
-    expect(buyLeo(leoAtNine(initialState())).revealedDecans).toEqual([]);
-  });
-
-  it('reveals at once the decans of signs already at level 10 when ♄ falls', () => {
+  it('reveals all 36 at once, in zodiac order, at the first action after ♄ falls', () => {
+    // Signs on both sides of the old level-10 rule: their levels no longer matter.
     const before = { ...citrinitas(), unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter'] as Planet[], zodiac: { Leo: 12, Cancer: 10, Virgo: 9 } };
     // Any action settles the state; the ♄ sanctum falling is one, a no-op dismiss another.
     const after = apply({ ...before, unsealed: [...before.unsealed, 'Saturn'] }, { type: 'dismiss', at: 0 });
-    expect(after.revealedDecans).toEqual(['Cancer I', 'Cancer II', 'Cancer III', 'Leo I', 'Leo II', 'Leo III']);
+    expect(after.revealedDecans).toEqual(ALL_DECANS);
+  });
+
+  it('reveals them all even when every sign is at level 0, as just after a swarm', () => {
+    const after = apply(citrinitas({ zodiac: {} }), { type: 'dismiss', at: 0 });
+    expect(after.revealedDecans).toHaveLength(36);
   });
 
   it('keeps revealed decans across a swarm, and clears decan levels', () => {
-    const s = { ...buyLeo(leoAtNine(citrinitas())), decans: { 'Leo I': 2 } };
+    const s = { ...apply(citrinitas({ zodiac: { Leo: 3 } }), { type: 'dismiss', at: 0 }), decans: { 'Leo I': 2 } };
     const swarmed = apply(s, { type: 'swarm', at: 0 });
     expect(swarmed.swarms).toBe(2);
-    expect(swarmed.revealedDecans).toEqual(['Leo I', 'Leo II', 'Leo III']);
+    expect(swarmed.revealedDecans).toEqual(ALL_DECANS);
     expect(swarmed.decans).toEqual({});
     expect(swarmed.zodiac).toEqual({});
+  });
+
+  it('are kept by the swarm itself, not only put back by the next settle', () => {
+    // A v16 save from before #38, with only Leo's three revealed: the swarm step alone keeps exactly those.
+    const s = citrinitas({ revealedDecans: ['Leo I', 'Leo II', 'Leo III'], decans: { 'Leo I': 2 } });
+    expect(swarm(s, 0).revealedDecans).toEqual(['Leo I', 'Leo II', 'Leo III']);
   });
 });
 
 describe('buying decans', () => {
-  const revealed = (honey: number, decans = {}) => citrinitas({ honey: D(honey), decans, revealedDecans: ['Leo I', 'Leo II', 'Leo III'] });
+  const revealed = (honey: number, decans = {}) => citrinitas({ honey: D(honey), decans, revealedDecans: ALL_DECANS });
   const buy = (s: GameState, max = false) => apply(s, { type: 'buyDecan', decan: 'Leo I', max, at: 0 });
 
   it('costs base × growth^level: Leo I at 5 000, then ×1.8 a level', () => {
@@ -98,10 +106,11 @@ describe('buying decans', () => {
     expect(bought.honey.toNumber()).toBeCloseTo(0, 6);
   });
 
-  it('is refused for a decan not revealed, and max-buys none of it', () => {
+  it('is refused for a decan not yet revealed, as in a save loaded before its first action, and max-buys none of it', () => {
     const s = citrinitas({ honey: D(1e9), revealedDecans: ['Leo I'] });
     const hidden = apply(s, { type: 'buyDecan', decan: 'Cancer I', max: false, at: 0 });
-    expect(hidden).toBe(s);
+    expect(hidden.decans).toEqual({});
+    expect(hidden.honey).toEqual(s.honey);
     expect(decanMaxBuy(s, 'Cancer I')).toEqual({ count: 0, cost: D(0) });
   });
 
@@ -124,13 +133,13 @@ describe('the decan row’s disclosure and Grimoire entry', () => {
   const concepts = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
 
   it('are absent in Citrinitas before the first reveal', () => {
-    const s = leoAtNine(citrinitas());
+    const s = citrinitas();
     expect(disclosure(s)).not.toContain('decans');
     expect(concepts(s)).not.toContain('Decans');
   });
 
   it('appear at the first reveal, and stay after a swarm', () => {
-    const revealed = buyLeo(leoAtNine(citrinitas()));
+    const revealed = apply(citrinitas(), { type: 'dismiss', at: 0 });
     expect(disclosure(revealed)).toContain('decans');
     expect(concepts(revealed)).toContain('Decans');
     const swarmed = apply(revealed, { type: 'swarm', at: 0 });

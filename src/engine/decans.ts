@@ -1,7 +1,7 @@
 /**
  * The decans (07-citrinitas.md, Decans): the second honey row, 36 decans,
- * three per sign, each ruled by a planet in the Chaldean order. A sign's three
- * are revealed once it reaches level 10 in Citrinitas, and kept for good;
+ * three per sign, each ruled by a planet in the Chaldean order. All 36 are
+ * revealed at once when ♄ is unsealed, and kept for good;
  * their levels are bought with honey like signs and cleared by a swarm. Each
  * acts only on routes through its shape, a layout condition (`shapes.ts`).
  * The catalogue and the queries over a state's decan levels. Pure.
@@ -130,13 +130,14 @@ export function buyDecan(state: GameState, decan: Decan, max = false): GameState
 export const decanEffect = (decans: DecanLevels, decan: Decan): number => TUNING.decans[decan].bonus * decanLevel(decans, decan);
 
 /**
- * `state` with the decans of every sign at `TUNING.decanRevealLevel` or more
- * revealed, in an arc that reveals them (`ArcRules.revealsDecans`), appended in zodiac order. Revealed decans are never
- * taken back. The very same state when nothing is new.
+ * `state` with all 36 decans revealed at once, in zodiac order, in an arc that
+ * reveals them (`ArcRules.revealsDecans`): from the first settle after ♄ is
+ * unsealed, whatever the sign levels (#38). Revealed decans are never taken
+ * back. The very same state when nothing is new.
  */
 export function revealDecans(state: GameState): GameState {
   if (!arcRules(arcOf(state)).revealsDecans) return state;
-  const fresh = DECANS.filter((d) => (state.zodiac[d.sign] ?? 0) >= TUNING.decanRevealLevel && !state.revealedDecans.includes(d.decan));
+  const fresh = DECANS.filter((d) => !state.revealedDecans.includes(d.decan));
   if (fresh.length === 0) return state;
   return { ...state, revealedDecans: [...state.revealedDecans, ...fresh.map((d) => d.decan)] };
 }

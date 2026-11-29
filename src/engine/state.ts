@@ -121,8 +121,8 @@ export interface GameState {
    */
   readonly decans: DecanLevels;
   /**
-   * The decans revealed, in the order revealed: a sign's three once it first
-   * reaches level 10 in Citrinitas. A permanent record, kept by every swarm.
+   * The decans revealed, in the order revealed: all 36 at once when ♄ is
+   * unsealed, those not yet revealed appended in zodiac order. A permanent record, kept by every swarm.
    */
   readonly revealedDecans: readonly Decan[];
   /**
