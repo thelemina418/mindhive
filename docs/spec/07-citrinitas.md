@@ -8,7 +8,7 @@
 - **Decans** are the second honey row, with 36 buttons revealed in groups of 3 per sign, as signs reach level 10.
 - **Automation**: zodiac auto-buy, with a toggle.
 - **The Abyss**: the Supernals sanctum in ring 5 has resistance far beyond normal growth and accepts only Spirit. Crossing it is the hardest wall in the game.
-  - It must be visible from the start of Citrinitas, as a dark ring with three dim Supernal points.
+  - It must be visible from the start of Citrinitas, as a dark ring with three dim Supernal points. Visible is not reachable: the Supernals sanctum is mapped only in a hive founded once the swarms have paid `TUNING.abyssJelly` royal jelly in all (#31, #39). Until then the Inspector names the site and says how much jelly will map it.
   - Crossing it opens a large burst of new content at once.
   - The Supernals' three points light one by one, Binah, Chokmah, then Kether, as the Spirit the sanctum has absorbed climbs toward its resistance. Each is a milestone with its own Goal line, and only Kether crosses. Nothing is granted before the crossing (#33).
 - **Averse shells** (#33): eighteen named greater qliphoth in every Citrinitas hive, the averse of the planets and the signs.
