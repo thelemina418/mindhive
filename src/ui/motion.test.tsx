@@ -99,7 +99,7 @@ describe('qi in flow', () => {
   const dots = (html: string) => [...html.matchAll(/<circle class="qi[^"]*"[^>]*data-source="([^"]+)"[^>]*>(.*?)<\/circle>/g)].map(([, source, inner]) => ({ source: source!, inner: inner! }));
   const attr = (html: string, tag: string, name: string) => html.match(new RegExp(`<${tag}\\b[^>]*\\b${name}="([^"]*)"`))?.[1];
 
-  it('fades each dot in and out at the ends of its step, in time with its motion', () => {
+  it('fades each dot out of sight between its turns, in time with its motion', () => {
     const all = dots(renderMap());
     expect(all.length).toBe(4);
     for (const { inner } of all) {
@@ -108,7 +108,7 @@ describe('qi in flow', () => {
       expect(attr(inner, 'animate', 'dur')).toBe(attr(inner, 'animateMotion', 'dur'));
       expect(attr(inner, 'animate', 'repeatCount')).toBe('indefinite');
       expect(attr(inner, 'animateMotion', 'repeatCount')).toBe('indefinite');
-      expect(attr(inner, 'animateMotion', 'calcMode') ?? 'linear').toBe('linear');
+      expect(attr(inner, 'animateMotion', 'calcMode')).toBe('linear');
       const values = attr(inner, 'animate', 'values')!.split(';').map(Number);
       const times = attr(inner, 'animate', 'keyTimes')!.split(';').map(Number);
       expect(values.length).toBe(times.length);
@@ -116,6 +116,33 @@ describe('qi in flow', () => {
       expect([times[0], times.at(-1)]).toEqual([0, 1]);
       expect(Math.max(...values)).toBe(1);
     }
+  });
+
+  /** The value a linear SMIL track (`values` and `keyTimes`, as rendered) takes at time `at`, 0 to 1 of its cycle. */
+  const sample = (inner: string, tag: string, at: number): number[] => {
+    const values = attr(inner, tag, 'values')!.split(';').map((v) => v.split(',').map(Number));
+    const times = attr(inner, tag, 'keyTimes')!.split(';').map(Number);
+    const j = times.findIndex((k, n) => n > 0 && k >= at);
+    const [t0, t1] = [times[j - 1]!, times[j]!];
+    const f = t1 === t0 ? 1 : (at - t0) / (t1 - t0);
+    return values[j - 1]!.map((v, d) => v + (values[j]![d]! - v) * f);
+  };
+
+  it('relays one dot along each route: each step’s dot is out only in its own share of the cycle, at its own step', () => {
+    const route = dots(renderMap()).filter((d) => d.source === '2,0');
+    expect(route.length).toBe(2);
+    const durs = new Set(route.map((d) => attr(d.inner, 'animate', 'dur')));
+    expect(durs.size).toBe(1);
+    const cells = twoRoutes[0]!.cells!;
+    route.forEach((_, slot) => {
+      const at = (slot + 0.5) / route.length;
+      const opaque = route.map((d) => sample(d.inner, 'animate', at)[0]!);
+      expect(opaque.map((o, i) => (i === slot ? o === 1 : o === 0))).toEqual(route.map(() => true));
+      const [[x1, y1], [x2, y2]] = [centre(cells[slot]!), centre(cells[slot + 1]!)];
+      const [x, y] = sample(route[slot]!.inner, 'animateMotion', at);
+      expect(x).toBeCloseTo((x1 + x2) / 2, 1);
+      expect(y).toBeCloseTo((y1 + y2) / 2, 1);
+    });
   });
 
   it('puts each route out of phase with the others, every step of a route in phase, the same every render', () => {
