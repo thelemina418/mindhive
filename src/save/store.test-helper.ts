@@ -29,7 +29,6 @@ export const played: GameState = {
     { id: 'h3', name: 'Reading', planet: 'Moon' },
   ],
   habitCount: 3,
-  lastHabit: 'h3',
   planetTime: { Sun: 5400, Moon: 600 },
   session: { mode: 'focus', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
   clock: 1_700_000_600_000,

@@ -15,14 +15,32 @@ import { earn, habitById, session, type Away, type GameState, type SessionConque
 export const isFocusLength = (minutes: number): boolean =>
   Number.isInteger(minutes) && minutes >= TUNING.focusLengths.min && minutes <= TUNING.focusLengths.max;
 
+/** The focus session's time so far, in seconds: its trusted and provisional time. Zero outside focus. */
+export function elapsedSeconds(state: GameState): number {
+  const s = state.session;
+  return s.mode === 'focus' ? s.trusted + s.provisional.awaySeconds : 0;
+}
+
 /**
- * The focus countdown, in seconds: the planned length less the session's trusted
- * and provisional time, never below zero. Zero outside focus.
+ * The focus countdown, in seconds: the planned length (an untimed session's
+ * end, `TUNING.focusLengths.untimed`, when it has none) less the session's
+ * trusted and provisional time, never below zero. Zero outside focus.
  */
 export function remainingSeconds(state: GameState): number {
   const s = state.session;
-  if (s.mode !== 'focus' || s.minutes === null) return 0;
-  return Math.max(0, s.minutes * 60 - s.trusted - s.provisional.awaySeconds);
+  if (s.mode !== 'focus') return 0;
+  return Math.max(0, (s.minutes ?? TUNING.focusLengths.untimed) * 60 - elapsedSeconds(state));
+}
+
+/**
+ * What Begin focus starts at once: the plan's habit and minutes (null for
+ * untimed), or null while either is unset. A plan whose habit no longer
+ * exists counts as unset.
+ */
+export function plannedBegin(state: GameState): { habit: string; minutes: number | null } | null {
+  const { habit, length } = state.plan;
+  if (length === null || !habitById(state, habit)) return null;
+  return { habit: habit!, minutes: length === 'untimed' ? null : length };
 }
 
 /**
@@ -36,16 +54,17 @@ export function bankedFor(credited: number): number | null {
 }
 
 /**
- * Begins a focus session on `habit` for `minutes`, at `at`. Refused outside
- * tending (so during a breather or a session), with honesty owed, for an
- * unknown habit or for a length out of bounds. A banked breather stays banked;
- * a report still shown is cleared.
+ * Begins a focus session on `habit` for `minutes` (null for untimed), at `at`,
+ * and makes them the plan. Refused outside tending (so during a breather or a
+ * session), with honesty owed, for an unknown habit or for a length out of
+ * bounds. A banked breather stays banked; a report still shown is cleared.
  */
-export function beginFocus(state: GameState, habit: string, minutes: number, at: number): GameState {
+export function beginFocus(state: GameState, habit: string, minutes: number | null, at: number): GameState {
   // The report must be answered first; focus never settles it silently.
   if (state.honesty || state.session.mode !== 'tending') return state;
-  if (!isFocusLength(minutes) || !habitById(state, habit)) return state;
-  return { ...state, session: session('focus', at, habit, minutes), lastHabit: habit, report: null };
+  if ((minutes !== null && !isFocusLength(minutes)) || !habitById(state, habit)) return state;
+  const plan = { habit, length: minutes ?? 'untimed' } as const;
+  return { ...state, session: session('focus', at, habit, minutes), plan, report: null };
 }
 
 /** Pauses (`paused` true) or resumes a focus session; only focus pauses, and only a running one. */

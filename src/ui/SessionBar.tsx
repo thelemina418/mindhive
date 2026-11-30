@@ -1,10 +1,10 @@
 import type { Signal } from '@preact/signals';
-import { breatherLength, hasUnseen, remainingSeconds, type Action, type GameState } from '../engine/engine';
-import { BeginFocusDialog, openDraft, type BeginDraft } from './BeginFocusDialog';
+import { breatherLength, elapsedSeconds, habitById, hasUnseen, PLANET_SYMBOL, plannedBegin, remainingSeconds, type Action, type GameState } from '../engine/engine';
+import { BeginFocusDialog, beginFromDraft, openDraft, type BeginDraft } from './BeginFocusDialog';
 import { wholeMinutes } from './format';
 import type { View } from './App';
 
-/** The focus countdown as `M:SS`, rounded up to the whole second; minutes run past 60. */
+/** The clock as `M:SS`, rounded up to the whole second (a count-up passes whole seconds already); minutes run past 60. */
 export function timer(seconds: number): string {
   const whole = Math.ceil(seconds);
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
@@ -29,10 +29,24 @@ const STATUS_WORD: Record<BarMode, string> = {
 /** The mode as the bar reports it: a status word, never a colour. */
 export const statusWord = (state: GameState): string => STATUS_WORD[barMode(state)];
 
+/** A habit as the bar names it beside the clock in tending: `Writing · ☉`. */
+const planLabel = (state: GameState, habit: string): string => {
+  const h = habitById(state, habit)!;
+  return `${h.name} · ${PLANET_SYMBOL[h.planet]}`;
+};
+
+/** The focus session's habit as the status word carries it, `Writing ☉`, or null outside focus. */
+function sessionHabit(state: GameState): string | null {
+  const h = state.session.mode === 'focus' ? habitById(state, state.session.habit) : undefined;
+  return h ? `${h.name} ${PLANET_SYMBOL[h.planet]}` : null;
+}
+
 /**
- * The clock's seconds left and the progress line's share, 0 to 1: a planned
- * focus session fills it (held while paused, as no time passes), a breather runs
- * it down, and tending leaves it empty with no clock.
+ * The clock's seconds and the progress line's share, 0 to 1: a planned focus
+ * session counts down and fills it (held while paused, as no time passes), an
+ * untimed one counts up and leaves it empty, and a breather runs it down. In
+ * tending the clock shows the plan's length (`0:00` for untimed), or nothing
+ * with no plan, and the line is empty.
  */
 export function sessionClock(state: GameState): {
   seconds: number | null;
@@ -40,7 +54,8 @@ export function sessionClock(state: GameState): {
 } {
   const { session } = state;
   if (session.mode === 'focus') {
-    const planned = session.minutes === null ? 0 : session.minutes * 60;
+    if (session.minutes === null) return { seconds: Math.floor(elapsedSeconds(state)), share: 0 };
+    const planned = session.minutes * 60;
     const left = remainingSeconds(state);
     return {
       seconds: left,
@@ -52,7 +67,8 @@ export function sessionClock(state: GameState): {
     const left = Math.max(0, length - elapsed);
     return { seconds: left, share: length > 0 ? left / length : 0 };
   }
-  return { seconds: null, share: 0 };
+  const planned = plannedBegin(state);
+  return { seconds: planned ? (planned.minutes ?? 0) * 60 : null, share: 0 };
 }
 
 export interface SessionBarProps {
@@ -87,8 +103,10 @@ function ClockMark({ paused }: { paused: boolean }) {
  * It reports state; each button names the action it performs. In focus the
  * clock itself pauses and resumes. On phones the views leave the bar for a
  * strip under the ledger (the stylesheet moves them; the markup is one). The honesty
- * question takes over its centre and right until answered. Begin focus drops
- * its sheet from the bar.
+ * question takes over its centre and right until answered. With a plan set,
+ * Begin focus starts the session at once and `▾` drops the sheet from the bar
+ * to change it; without one, Begin focus drops the sheet. In focus the status
+ * word carries the session's habit.
  */
 export function SessionBar({ state, dispatch, now, begin, view, beginFocus, views }: SessionBarProps) {
   const s = state;
@@ -98,6 +116,19 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
   const clock = sessionClock(s);
   const banked = breatherLength(s);
   const sheet = tending && !s.honesty && beginFocus ? begin.value : null;
+  const planned = tending ? plannedBegin(s) : null;
+  const habit = sessionHabit(s);
+  /**
+   * Begin focus: from the open sheet when both its fields are set (else it
+   * closes the sheet), at once from a plan with both set, else it opens the sheet.
+   */
+  const beginNow = () => {
+    if (sheet) {
+      beginFromDraft(s, sheet, dispatch, now());
+      begin.value = null;
+    } else if (planned) dispatch({ type: 'beginFocus', ...planned, at: now() });
+    else begin.value = openDraft(s);
+  };
   const answer = (working: boolean) => () => dispatch({ type: 'answerHonesty', working, at: now() });
   const shown = view?.value ?? 'hive';
   const go = (to: View) => () => view && (view.value = to);
@@ -106,7 +137,11 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
     <header class="session-bar" aria-label="Session" data-mode={barMode(s)}>
       {/* One row: status, clock, main action. The views follow it, in the bar on wider screens and under the ledger on phones. */}
       <div class="bar-row">
-        <p class="status">{statusWord(s)}</p>
+        <p class="status">
+          {statusWord(s)}
+          {/* On phones the habit yields before the controls. */}
+          {habit && <span class="habit">{` · ${habit}`}</span>}
+        </p>
         {s.honesty ? (
           // Nothing else can happen first: the question takes the centre and the right.
           <p class="honesty">
@@ -130,6 +165,7 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
             ) : (
               <p class="clock" role="timer">
                 {clock.seconds === null ? '' : timer(clock.seconds)}
+                {planned && <span class="plan">{planLabel(s, planned.habit)}</span>}
               </p>
             )}
             <div class="bar-main">
@@ -144,9 +180,22 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
               ) : (
                 <>
                   {beginFocus && (
-                    <button type="button" aria-expanded={sheet !== null} onClick={() => (begin.value = sheet ? null : openDraft(s))}>
-                      Begin focus
-                    </button>
+                    <span class="begin">
+                      <button type="button" aria-expanded={planned ? undefined : sheet !== null} onClick={beginNow}>
+                        Begin focus
+                      </button>
+                      {planned && (
+                        <button
+                          type="button"
+                          class="plan-toggle"
+                          aria-label="Change plan"
+                          aria-expanded={sheet !== null}
+                          onClick={() => (begin.value = sheet ? null : openDraft(s))}
+                        >
+                          ▾
+                        </button>
+                      )}
+                    </span>
                   )}
                   {banked !== null && (
                     <button type="button" onClick={send('takeBreather')}>

@@ -53,6 +53,12 @@ const played = () => {
   const s = apply(advance(startFocus(initialState(), 0), 60, 'focus'), { type: 'endFocus', at: 60_000 });
   return apply(s, { type: 'dismiss', at: 60_000 });
 };
+/** `played`, its plan cleared: Begin focus opens the sheet, as before the first session. */
+const unplanned = (): GameState => ({ ...played(), plan: { habit: null, length: null } });
+/** `played` with an untimed plan on Writing ☉. */
+const untimedPlan = (): GameState => ({ ...played(), plan: { habit: 'h1', length: 'untimed' } });
+/** 236 s into an untimed session on Writing ☉. */
+const counting = () => advance(apply(played(), { type: 'beginFocus', habit: 'h1', minutes: null, at: 120_000 }), 236, 'focus');
 /** 236 s into a 25-minute session: 21:04 left. */
 const focusing = () => advance(startFocus(played(), 120_000), 236, 'focus');
 /** Sol on A, 50 visible minutes of focus, dismissed: a 10-minute breather banked. */
@@ -82,6 +88,20 @@ describe('the session bar', () => {
     it('Tending', () => expect(status(initialState())).toContain('Tending'));
     it('In focus', () => expect(status(focusing())).toContain('In focus'));
     it('Paused', () => expect(status(apply(focusing(), { type: 'pause', at: 356_000 }))).toContain('Paused'));
+
+    describe('with the session’s habit in focus', () => {
+      it('In focus · Writing ☉', () => expect(status(focusing())).toMatch(/In focus<span class="habit"> · Writing ☉<\/span>/));
+      it('Paused · Writing ☉', () => expect(status(apply(focusing(), { type: 'pause', at: 356_000 }))).toMatch(/Paused<span class="habit"> · Writing ☉<\/span>/));
+      it('and none outside focus', () => {
+        for (const s of [played(), breathing()]) expect(status(s)).not.toContain('Writing');
+      });
+
+      it('which yields on phones before the controls', () => {
+        const css = cssRules();
+        expect(css.find((r) => r.sel === '.session-bar .status' && !r.media)?.body).toMatch(/text-overflow:\s*ellipsis/);
+        expect(css.find((r) => r.sel === '.session-bar .status .habit' && r.media?.includes('max-width: 29.99rem'))?.body).toMatch(/display:\s*none/);
+      });
+    });
     it('Breather', () => expect(status(breathing())).toContain('Breather'));
   });
 
@@ -96,7 +116,36 @@ describe('the session bar', () => {
   describe('the clock', () => {
     it('counts down a planned focus session', () => expect(render(clock(focusing()))).toContain('21:04'));
     it('counts down a breather', () => expect(render(clock(breathing()))).toContain('9:41'));
-    it('is empty in tending', () => expect(render(clock(played()))).not.toMatch(/\d/));
+    it('is empty in tending with no plan', () => expect(render(clock(unplanned()))).not.toMatch(/\d/));
+
+    describe('shows the plan in tending', () => {
+      it('its length, with its habit beside it', () => {
+        const c = render(clock({ ...played(), plan: { habit: 'h1', length: 50 } }));
+        expect(c).toMatch(/role="timer"[^>]*>50:00<span class="plan">Writing · ☉<\/span>/);
+      });
+
+      it('0:00 for an untimed plan', () => expect(render(clock(untimedPlan()))).toMatch(/>0:00<span class="plan">Writing · ☉</));
+
+      it('nothing when the plan’s habit no longer exists', () => {
+        expect(render(clock({ ...played(), plan: { habit: 'h9', length: 50 } }))).not.toMatch(/\d/);
+      });
+
+      it('and leaves the progress line empty', () => expect(progress(played())).toBe('scaleX(0)'));
+    });
+
+    describe('counts up an untimed session', () => {
+      it('from its elapsed time: 3:56', () => expect(render(clock(counting()))).toMatch(/role="timer"[^>]*>3:56</));
+      it('with hidden time too', () => {
+        let s = apply(counting(), { type: 'hide', at: 356_000 });
+        s = advance(s, 64, 'focus');
+        expect(render(clock(s))).toMatch(/>5:00</);
+      });
+      it('holding still while paused', () => {
+        const paused = apply(counting(), { type: 'pause', at: 356_000 });
+        expect(render(clock(advance(paused, 600, 'tending')))).toMatch(/>3:56</);
+      });
+      it('leaving the progress line empty', () => expect(progress(counting())).toBe('scaleX(0)'));
+    });
     it('sits in the bar', () => expect(ui(focusing()).barHtml()).toMatch(/role="timer"[^>]*>21:04</));
 
     describe('is the pause control in focus', () => {
@@ -169,11 +218,16 @@ describe('the session bar', () => {
 
   describe('the controls, each naming its action', () => {
     it('in tending: Begin focus, then the views', () => {
-      expect(ui(played()).barButtons()).toEqual(['Begin focus', 'Hive', 'Almanac', 'Grimoire']);
+      expect(ui(unplanned()).barButtons()).toEqual(['Begin focus', 'Hive', 'Almanac', 'Grimoire']);
+    });
+
+    it('in tending with a plan: Begin focus and ▾ to change the plan, then the views', () => {
+      expect(ui(played()).barButtons()).toEqual(['Begin focus', 'Change plan', 'Hive', 'Almanac', 'Grimoire']);
+      expect(ui(played()).barHtml()).toMatch(/aria-label="Change plan"[^>]*>▾</);
     });
 
     it('in tending with a breather banked: Take breather · N min beside Begin focus', () => {
-      expect(ui(banked()).barButtons()).toEqual(['Begin focus', 'Take breather · 10 min', 'Hive', 'Almanac', 'Grimoire']);
+      expect(ui(banked()).barButtons()).toEqual(['Begin focus', 'Change plan', 'Take breather · 10 min', 'Hive', 'Almanac', 'Grimoire']);
     });
 
     it('in focus: the clock, End, then the views, with no separate Pause button', () => {
@@ -244,11 +298,12 @@ describe('the session bar', () => {
   });
 
   describe('Begin focus', () => {
-    it('opens a sheet dropped from the bar, with the map still behind it', () => {
-      const v = ui(played());
+    it('opens a sheet dropped from the bar with no plan, with the map still behind it', () => {
+      const v = ui(unplanned());
       v.click('Begin focus');
       expect(v.begin.value).not.toBeNull();
-      const open = ui(played(), { begin: true });
+      expect(v.sent).toEqual([]);
+      const open = ui(unplanned(), { begin: true });
       const sheet = open.only(hasClass('sheet'));
       expect(render(sheet)).toContain('class="begin-focus"');
       expect(open.html()).toContain('class="hive-map"');
@@ -256,10 +311,52 @@ describe('the session bar', () => {
       expect(open.barHtml()).toMatch(/aria-expanded="true"[^>]*>Begin focus</);
     });
 
-    it('closes the sheet from the bar', () => {
-      const v = ui(played(), { begin: true });
+    it('closes the sheet from the bar when the sheet has a field unset', () => {
+      const v = ui(initialState(), { begin: true });
       v.click('Begin focus');
       expect(v.begin.value).toBeNull();
+      expect(v.sent).toEqual([]);
+    });
+
+    describe('with a plan of both habit and length', () => {
+      it('starts the session at once, stamped with the time, opening no sheet', () => {
+        const v = ui({ ...played(), plan: { habit: 'h1', length: 50 } });
+        v.click('Begin focus');
+        expect(v.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: 50, at: 5 }]);
+        expect(v.begin.value).toBeNull();
+      });
+
+      it('starts an untimed session for an untimed plan', () => {
+        const v = ui(untimedPlan());
+        v.click('Begin focus');
+        expect(v.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: null, at: 5 }]);
+      });
+
+      it('▾ opens the sheet on the plan, and closes it again', () => {
+        const v = ui({ ...played(), plan: { habit: 'h1', length: 90 } });
+        const toggle = () => (v.only((n) => n.props['aria-label'] === 'Change plan').props.onClick as () => void)();
+        toggle();
+        expect(v.begin.value).toMatchObject({ habit: 'h1', minutes: 90, custom: null, untimed: false });
+        expect(v.sent).toEqual([]);
+        toggle();
+        expect(v.begin.value).toBeNull();
+      });
+
+      it('starts from the open sheet, with what the sheet holds, when both its fields are set', () => {
+        const v = ui({ ...played(), plan: { habit: 'h1', length: 90 } }, { begin: true });
+        v.begin.value = { ...v.begin.value!, minutes: 25 };
+        v.click('Begin focus');
+        expect(v.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: 25, at: 5 }]);
+        expect(v.begin.value).toBeNull();
+      });
+    });
+
+    it('opens the sheet when the plan’s habit no longer exists: it counts as unset', () => {
+      const v = ui({ ...played(), plan: { habit: 'h9', length: 50 } });
+      expect(v.barButtons()).not.toContain('Change plan');
+      v.click('Begin focus');
+      expect(v.sent).toEqual([]);
+      expect(v.begin.value).toMatchObject({ habit: 'h1', minutes: 50 });
     });
   });
 

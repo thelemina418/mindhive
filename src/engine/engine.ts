@@ -40,7 +40,7 @@ export { almanac, type Almanac, type AlmanacHabit, type AlmanacRow, type LocalDa
 export { CONCEPTS, grimoireEntries, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry } from './grimoire';
 export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
-export { bankedFor, isFocusLength, remainingSeconds } from './focus';
+export { bankedFor, elapsedSeconds, isFocusLength, plannedBegin, remainingSeconds } from './focus';
 export { breatherLength } from './breather';
 export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
 export { seeFinale, showsFinale } from './finale';
@@ -91,7 +91,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     clock: null,
     habits: [],
     habitCount: 0,
-    lastHabit: null,
+    plan: { habit: null, length: null },
     report: null,
     history: [],
     banked: null,

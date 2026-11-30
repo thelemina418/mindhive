@@ -108,7 +108,7 @@ describe('save store migrates', () => {
         grimoire: TIDE_SHOWN,
         habits: [{ id: 'h1', name: 'Writing', planet: 'Sun' }],
         habitCount: 1,
-        lastHabit: 'h1',
+        plan: { habit: 'h1', length: null },
         session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
         history: [],
         banked: null,
@@ -119,7 +119,7 @@ describe('save store migrates', () => {
     it('caught mid-focus keeps focusing, counting the honey made from the load on', () => {
       const focusing = { mode: 'flow', since: 1_000, habit: 'h1', minutes: 25, trusted: 600, provisional: none };
       const loaded = createSaveStore(fakeStorage({ [KEY]: v5(focusing) })).load()!;
-      expect(loaded.session).toEqual({ ...focusing, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: { Sun: 0 }, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] });
+      expect(loaded.session).toEqual({ ...focusing, mode: 'focus', made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: { Sun: 0 }, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] });
     });
   });
 
@@ -377,7 +377,8 @@ describe('save store migrates', () => {
       const past = conquerSanctum('Venus', conquerSanctum('Mercury'));
       const loaded = createSaveStore(fakeStorage({ [KEY]: v14(past) })).load()!;
       expect(loaded.hive.sanctums).toEqual(initialState().hive.sanctums);
-      expect(loaded).toEqual({ ...past, hiveHoney: loaded.hiveHoney });
+      // The blob carries no last-used habit, so v20 sets no plan.
+      expect(loaded).toEqual({ ...past, hiveHoney: loaded.hiveHoney, plan: { habit: null, length: null } });
       expect(canSwarm(loaded)).toBe(true);
     });
   });

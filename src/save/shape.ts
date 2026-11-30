@@ -4,7 +4,7 @@
  * the Queen levels and the history entries on their own, since which cell holds which state depends on the seed and on
  * play, and a fresh game has no levels to compare against.
  */
-import { initialState, isDecan, isThreshold, isSign, QUEEN_ITEMS, SHELLS, TREE_ORDER, TUNING, type GameState } from '../engine/engine';
+import { initialState, isDecan, isFocusLength, isThreshold, isSign, QUEEN_ITEMS, SHELLS, TREE_ORDER, TUNING, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -126,6 +126,18 @@ const autoSwarmFits = (autoSwarm: unknown): boolean =>
   'threshold' in autoSwarm &&
   (autoSwarm.threshold === null || (isNum(autoSwarm.threshold) && isThreshold(autoSwarm.threshold)));
 
+/**
+ * Whether `plan` is a plan: its habit null or an id, its length null,
+ * `untimed` or a focus length (#81). Checked apart from `fits`, since a fresh
+ * game's plan is all null, which `fits` lets anything match.
+ */
+const planFits = (plan: unknown): boolean =>
+  isPlain(plan) &&
+  'habit' in plan &&
+  'length' in plan &&
+  (plan.habit === null || typeof plan.habit === 'string') &&
+  (plan.length === null || plan.length === 'untimed' || (typeof plan.length === 'number' && isFocusLength(plan.length)));
+
 /** The shape a saved state must have, the hive's cells, sanctums and shells checked by `cellsFit`, `sanctumsFit` and `shellsFit` instead. */
 const template = (): unknown => {
   const fresh = initialState();
@@ -135,7 +147,7 @@ const template = (): unknown => {
 /**
  * Whether a decoded `state` has a game state's shape: `fits` the template, its
  * hive's cells `cellsFit`, its sanctums `sanctumsFit`, its shells `shellsFit` and `signShellsFit`, its crystals `crystalsFit`, its sign levels `levelsFit`, its Queen levels
- * `queenFits`, its decans `decansFit` and `revealedFit`, its history `historyFits`, its Stones made `isCount` and its auto-swarm setting `autoSwarmFits`.
+ * `queenFits`, its decans `decansFit` and `revealedFit`, its history `historyFits`, its Stones made `isCount`, its auto-swarm setting `autoSwarmFits` and its plan `planFits`.
  */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
@@ -152,6 +164,7 @@ export function isGameState(state: unknown): state is GameState {
     revealedFit(s.revealedDecans) &&
     historyFits(s.history) &&
     isCount(s.stonesMade) &&
-    autoSwarmFits(s.autoSwarm)
+    autoSwarmFits(s.autoSwarm) &&
+    planFits(s.plan)
   );
 }

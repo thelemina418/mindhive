@@ -58,12 +58,12 @@ describe('habits', () => {
       expect(begin(s, 'h1', 25)).toBe(s);
     });
 
-    it('remembers the last-used habit, through the end of the session', () => {
+    it('remembers the last-used habit in the plan, through the end of the session', () => {
       let s = create(writing(), 'Reading', 'Moon');
-      expect(s.lastHabit).toBeNull();
+      expect(s.plan.habit).toBeNull();
       s = begin(s, 'h2', 25);
       s = apply(s, { type: 'endFocus', at: 10_000 });
-      expect(s.lastHabit).toBe('h2');
+      expect(s.plan.habit).toBe('h2');
       expect(s.session).toMatchObject({ mode: 'tending', habit: null, minutes: null });
     });
   });

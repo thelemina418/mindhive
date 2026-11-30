@@ -124,10 +124,11 @@ export const TUNING = {
    */
   planetLevels: [0.5, 1.5, 3, 5, 8, 12, 17] as readonly number[],
   /**
-   * Focus session lengths in minutes (spec 03): the presets offered, and the
-   * bounds of a custom length.
+   * Focus session lengths in minutes (spec 03): the presets offered, the
+   * bounds of a custom length, and where an untimed session ends by itself
+   * (spec 10).
    */
-  focusLengths: { presets: [25, 50, 90] as readonly number[], min: 10, max: 180 },
+  focusLengths: { presets: [25, 50, 90] as readonly number[], min: 10, max: 180, untimed: 180 },
   /**
    * The planet levels that, in Nigredo, bring a Grimoire entry for the variety
    * to come (spec 03). They grant +1 allowance like any other level.

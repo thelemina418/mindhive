@@ -86,7 +86,7 @@ button.quiet:hover {
 .begin-focus .segments {
   flex: 1 1 14rem;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .begin-focus .segments button {

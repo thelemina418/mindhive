@@ -9,7 +9,9 @@ import type { Concept, Grimoire } from './grimoire';
 
 /**
  * The three things the player can be doing (philosophy.md). Focus and breather
- * produce; tending is frozen.
+ * produce; tending is frozen. Saves before version 20 call the focus session
+ * `flow`: the save keeps every field name, and only this mode's value was
+ * migrated (spec 10).
  */
 export type Mode = 'focus' | 'breather' | 'tending';
 
@@ -78,8 +80,12 @@ export interface GameState {
   readonly habits: readonly Habit[];
   /** How many habits have ever been made; the next habit's id is `h` + (this + 1). */
   readonly habitCount: number;
-  /** The habit of the most recent focus session, preselected for the next; null before the first. */
-  readonly lastHabit: string | null;
+  /**
+   * The plan: the habit and length the next focus session will use, set by
+   * every begin and kept between sessions. With both set, Begin focus starts
+   * at once.
+   */
+  readonly plan: Plan;
   /**
    * The result of the last focus session or breather, shown in tending until
    * `dismiss` or the next `beginFocus` or `takeBreather`; null when there is
@@ -150,6 +156,15 @@ export interface GameState {
    * game, and kept across swarms. Acts only in an arc whose rules have `autoSwarm`.
    */
   readonly autoSwarm: AutoSwarm;
+}
+
+/** A focus session's length: whole minutes, or untimed (counting up, ending by itself at `TUNING.focusLengths.untimed`). */
+export type Length = number | 'untimed';
+
+/** The habit and length the next focus session will use; either is null while unset. */
+export interface Plan {
+  readonly habit: string | null;
+  readonly length: Length | null;
 }
 
 /** The auto-swarm setting: on or off, and its royal jelly threshold (null for none set). */
@@ -345,7 +360,8 @@ export const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO, tide: ZERO, planets
 
 /**
  * What the player is doing now, and since when (wall-clock ms). A focus session
- * records its habit and planned length in minutes (null outside focus), its
+ * records its habit and planned length in minutes (null for an untimed
+ * session, and outside focus), its
  * trusted seconds (already credited), its provisional seconds (hidden, held
  * for the honesty report) and whether it is paused (a paused session passes no
  * time: nothing credited or made, and the countdown frozen). It also counts the
@@ -393,7 +409,8 @@ export const session = (mode: Mode, since: number | null, habit: string | null =
  * timestamps without the engine ever reading a clock.
  */
 export type Action =
-  | { readonly type: 'beginFocus'; readonly habit: string; readonly minutes: number; readonly at: number }
+  /** `minutes` null begins an untimed session. */
+  | { readonly type: 'beginFocus'; readonly habit: string; readonly minutes: number | null; readonly at: number }
   | { readonly type: 'endFocus'; readonly at: number }
   | { readonly type: 'pause'; readonly at: number }
   | { readonly type: 'resume'; readonly at: number }

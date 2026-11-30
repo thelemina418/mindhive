@@ -266,12 +266,15 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     return { ...blob, version: 19, state: atV19(blob.state) };
   },
   // v20: focus sessions (spec 10, #81). The session mode once called 'flow'
-  // is 'focus'; a v19 session caught in one loads in focus.
+  // is 'focus'; a v19 session caught in one loads in focus. The plan takes
+  // the last-used habit's place, with no length yet, so Begin focus opens
+  // the sheet as it did.
   19: (blob) => {
     if (!isPlain(blob.state)) return { ...blob, version: 20 };
-    const { session } = blob.state;
+    const { session, lastHabit, ...rest } = blob.state;
     const focus = isPlain(session) && session.mode === 'flow' ? { ...session, mode: 'focus' } : session;
-    return { ...blob, version: 20, state: { ...blob.state, session: focus } };
+    const plan = { habit: typeof lastHabit === 'string' ? lastHabit : null, length: null };
+    return { ...blob, version: 20, state: { ...rest, session: focus, plan } };
   },
 };
 
@@ -324,7 +327,8 @@ function hiveHoneyOf(state: Plain): unknown {
   const parts = [
     ...(Array.isArray(history) ? history.map((e) => (isPlain(e) ? e.honey : null)) : []),
     honesty && isPlain(report) && report.kind === 'session' ? report.honey : null,
-    isPlain(session) && session.mode === 'flow' ? session.made : null,
+    // 'focus' as well as the 'flow' a v14 save wrote, so a blob already carrying v20's name migrates alike.
+    isPlain(session) && (session.mode === 'flow' || session.mode === 'focus') ? session.made : null,
     isPlain(breather) ? breather.made : null,
   ];
   return encode(parts.reduce<Num>((sum, p) => add(sum, numOf(p)), ZERO));
