@@ -1,10 +1,24 @@
 import { fmt } from '../engine/num';
 import { wholeMinutes as minutes } from './format';
-import { almanac, PLANET_SYMBOL, unsealedPlanets, type Action, type GameState, type LocalDay, type Planet } from '../engine/engine';
+import { almanac, isIntention, PLANET_SYMBOL, unsealedPlanets, type Action, type GameState, type LocalDay, type Planet } from '../engine/engine';
 
 
 /** The value of the form control an event came from. */
 const valueOf = (e: Event): string => (e.currentTarget as HTMLInputElement).value;
+
+/**
+ * Whether the field with `id` has the player's focus. The App re-renders every
+ * frame; a field being typed into is left unbound (its value undefined), so a
+ * frame never resets what the player has typed but not yet committed.
+ */
+const editing = (id: string): boolean => typeof document === 'object' && document.activeElement?.id === id;
+
+/** The intention typed as `text`: null for an empty field, a valid whole number of minutes, else undefined (not committed). */
+function typedIntention(text: string): number | null | undefined {
+  const t = text.trim();
+  if (!t) return null;
+  return /^\d+$/.test(t) && isIntention(Number(t)) ? Number(t) : undefined;
+}
 
 export interface AlmanacViewProps {
   state: GameState;
@@ -42,7 +56,25 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
           return (
             // A habit on a grid: its two readout lines across, then labelled rows with the values aligned in one column.
             <li key={h.id} class="habit">
-              <p class="habit-head">{`${h.name} · ${PLANET_SYMBOL[h.planet]} · ${minutes(h.total)} min in all`}</p>
+              <p class="habit-head">
+                {/* The name renames inline: Enter or leaving the field saves it; the engine refuses an empty or taken name. */}
+                <input
+                  id={`name-${h.id}`}
+                  class="habit-name"
+                  type="text"
+                  aria-label={`${h.name} name`}
+                  value={editing(`name-${h.id}`) ? undefined : h.name}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') (e.currentTarget as HTMLInputElement).blur();
+                  }}
+                  onBlur={(e) => {
+                    const name = valueOf(e).trim();
+                    // Once left, the field is bound again: a refused name goes back to the habit's own.
+                    if (name !== h.name) dispatch({ type: 'renameHabit', habit: h.id, name, at: now() });
+                  }}
+                />
+                {` · ${PLANET_SYMBOL[h.planet]} · ${minutes(h.total)} min in all`}
+              </p>
               <p class="readout today">
                 {h.intention === null
                   ? `${h.name} · ${minutes(h.today)} min today`
@@ -63,10 +95,11 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
                   min={1}
                   step={1}
                   aria-label={`${h.name} intention, minutes a day`}
-                  value={h.intention ?? ''}
-                  onChange={(e) => {
-                    const text = valueOf(e).trim();
-                    dispatch({ type: 'setIntention', habit: h.id, minutes: text ? Number(text) : null, at: now() });
+                  value={editing(`intention-${h.id}`) ? undefined : (h.intention ?? '')}
+                  // Commits as typed, each whole number from 1 to 1440; an empty field clears the intention.
+                  onInput={(e) => {
+                    const typed = typedIntention(valueOf(e));
+                    if (typed !== undefined) dispatch({ type: 'setIntention', habit: h.id, minutes: typed, at: now() });
                   }}
                 />
                 <span>min a day</span>

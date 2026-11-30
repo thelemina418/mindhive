@@ -1,5 +1,5 @@
 import { releaseCapture } from './drag';
-import { ELEMENT_SYMBOL } from './format';
+import { ElementSymbol } from './ElementSymbol';
 import { textPresentation } from './glyph';
 import { StoneMark } from './Stone';
 import { Lattice } from './Lattice';
@@ -178,8 +178,8 @@ function Cell({ hive, targetShare, supernalsLit, stoneStages, cell, picked, insp
       {drawn === 'sealed' && state.kind === 'sealed' && <Averse hive={hive} k={k} x={x} y={y} corner={drawsLock(state)} />}
       {/* The Supernals' Spirit lock is their mark: Spirit's hue stays on Spirit qi alone. */}
       {drawn === 'sealed' && state.kind === 'sealed' && drawsLock(state) && state.lock && (
-        <text class={`lock ${state.lock.toLowerCase()}`} x={x} y={y} text-anchor="middle" dominant-baseline="central">
-          {ELEMENT_SYMBOL[state.lock]}
+        <text class="lock" x={x} y={y} text-anchor="middle" dominant-baseline="central">
+          <ElementSymbol element={state.lock} svg />
         </text>
       )}
       {content && <Mark x={x} y={y} content={content} />}

@@ -415,6 +415,7 @@ export type Action =
   | { readonly type: 'pause'; readonly at: number }
   | { readonly type: 'resume'; readonly at: number }
   | { readonly type: 'createHabit'; readonly name: string; readonly planet: Planet; readonly at: number }
+  | { readonly type: 'renameHabit'; readonly habit: string; readonly name: string; readonly at: number }
   | { readonly type: 'reattune'; readonly habit: string; readonly planet: Planet; readonly at: number }
   | { readonly type: 'setIntention'; readonly habit: string; readonly minutes: number | null; readonly at: number }
   | { readonly type: 'hide'; readonly at: number }

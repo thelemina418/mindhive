@@ -1,6 +1,7 @@
 import type { Signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { RUBEDO_PATH_ENTRIES } from './GrimoirePaths';
+import { inHue } from './ElementSymbol';
 import { textPresentation } from './glyph';
 import { grimoireEntries, inRubedo, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type Planet, TUNING } from '../engine/engine';
 
@@ -25,7 +26,7 @@ function Hex({ x, y, mark, heart }: { x: number; y: number; mark?: string; heart
       <polygon class="outline" points={points} />
       {mark && (
         <text x={x} y={y} text-anchor="middle" dominant-baseline="central">
-          {mark}
+          {inHue(mark, true)}
         </text>
       )}
     </g>
@@ -286,7 +287,7 @@ export interface GrimoireProps {
 
 /**
  * The Grimoire view: the appeared entries by title. Opening one shows it in
- * place and marks it seen. The one quiet dot is on the entry point, never here.
+ * place and marks it seen; each unseen entry carries the quiet dot until then.
  */
 export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
   const entries = grimoireEntries(state);
@@ -302,10 +303,11 @@ export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
       <nav class="grimoire-index" aria-label="Entries">
         <h2>Grimoire</h2>
         <ul class="grimoire-list">
-          {entries.map(({ concept }) => (
+          {/* Each entry not yet opened carries the quiet unseen dot, as the entry point does. */}
+          {entries.map(({ concept, seen }) => (
             <li key={concept}>
-              <button type="button" aria-pressed={concept === opened} onClick={() => open(concept)}>
-                {textPresentation(entryFor(concept).title)}
+              <button type="button" aria-pressed={concept === opened} data-unseen={!seen || undefined} onClick={() => open(concept)}>
+                {inHue(textPresentation(entryFor(concept).title))}
               </button>
             </li>
           ))}
@@ -317,9 +319,9 @@ export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
             <button type="button" class="quiet back" onClick={() => entry && (entry.value = null)}>
               All entries
             </button>
-            <h3>{textPresentation(shown.title)}</h3>
+            <h3>{inHue(textPresentation(shown.title))}</h3>
             {shown.diagram}
-            <p>{textPresentation(shown.body)}</p>
+            <p>{inHue(textPresentation(shown.body))}</p>
             {opened === 'Abyss' && inRubedo(state) && <p class="coda">{ABYSS_CODA}</p>}
           </article>
         ) : (

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal, type Signal } from '@preact/signals';
 import { App, type Picked } from './App';
-import { findAll } from './vnode.test-helper';
+import { findAll, textContent } from './vnode.test-helper';
 import { advance, apply, initialState, type Action, type GameState, type Hex } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';
 
@@ -311,7 +311,7 @@ describe('App', () => {
       const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1, picked, drag: signal(null), inspected, begin: signal(null) });
       const cell = (k: string) => findAll(tree, (n) => n.props['data-cell'] === k)[0]!;
       const panel = () => findAll(tree, (n) => n.props.class === 'inspector')[0]!;
-      const lines = () => findAll(panel(), (n) => n.type === 'p').map((n) => String(n.props.children));
+      const lines = () => findAll(panel(), (n) => n.type === 'p').map(textContent);
       const click = (k: string) => (cell(k).props.onClick as () => void)();
       return { tree, cell, panel, lines, click };
     };

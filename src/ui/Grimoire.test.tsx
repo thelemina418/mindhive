@@ -108,11 +108,27 @@ describe('the Grimoire', () => {
     expect(ui(seenAll(played())).grimoireButton().props['data-unseen']).toBeUndefined();
   });
 
-  it('keeps the one dot on the entry point: no entry inside carries its own', () => {
+  it('marks each unseen entry in the list with the quiet dot until it is opened', () => {
     const u = ui(played());
     u.click('Grimoire');
-    const view = u.find((n) => n.type === 'section' && n.props['aria-label'] === 'Grimoire')[0]!;
-    expect(findAll(view, (n) => n.props['data-unseen'] !== undefined)).toEqual([]);
+    const dotted = () => u.find((n) => n.type === 'button' && n.props['data-unseen'] === true).map((n) => n.props.children);
+    expect(dotted()).toEqual(['Grimoire', 'Heart', 'Qliphoth', 'Element lock', 'Sanctum']);
+    u.click('Heart');
+    expect(dotted()).toEqual(['Grimoire', 'Qliphoth', 'Element lock', 'Sanctum']);
+    expect(u.html()).toMatch(/<button type="button" aria-pressed="false" data-unseen="true">Qliphoth<\/button>/);
+    expect(u.html()).toMatch(/<button type="button" aria-pressed="true">Heart<\/button>/);
+  });
+
+  it('draws element symbols in their element’s hue, in the list, the entry and its diagram', () => {
+    const s = played();
+    const u = ui({ ...s, grimoire: { ...s.grimoire, appeared: [...s.grimoire.appeared, 'Tint', 'Spirit'] } });
+    u.click('Grimoire');
+    u.click('Tint');
+    const tint = u.html();
+    expect(tint).toContain('<tspan class="element water">🜄</tspan>');
+    expect(tint).toMatch(/<button type="button" aria-pressed="false" data-unseen="true"><span class="element spirit">🜀<\/span> Spirit<\/button>/);
+    u.entry.value = 'Spirit';
+    expect(u.html()).toContain('<h3><span class="element spirit">🜀</span> Spirit</h3>');
   });
 
   it('lists the appeared entries by title, and nothing else', () => {

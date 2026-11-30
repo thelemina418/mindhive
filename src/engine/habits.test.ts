@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { apply, initialState, type GameState, type Planet } from './engine';
+import { D } from './num';
 
 const create = (s: GameState, name: string, planet: Planet) => apply(s, { type: 'createHabit', name, planet, at: 0 });
 
@@ -80,6 +81,33 @@ describe('habits', () => {
       const s = writing();
       expect(apply(s, { type: 'reattune', habit: 'h1', planet: 'Mercury', at: 0 })).toBe(s);
       expect(apply(s, { type: 'reattune', habit: 'h9', planet: 'Moon', at: 0 })).toBe(s);
+    });
+  });
+
+  describe('renameHabit', () => {
+    const two = () => create(create(initialState(), 'Writing', 'Sun'), 'Reading', 'Moon');
+    const rename = (s: GameState, habit: string, name: string) => apply(s, { type: 'renameHabit', habit, name, at: 0 });
+
+    it('renames a habit to the trimmed name, keeping its id, planet, intention and history', () => {
+      const before = { ...two(), intentions: { h1: 30 }, history: [{ kind: 'session' as const, at: 5, habit: 'h1', credited: 600, honey: D(10) }] };
+      const s = rename(before, 'h1', '  Journal ');
+      expect(s.habits).toEqual([
+        { id: 'h1', name: 'Journal', planet: 'Sun' },
+        { id: 'h2', name: 'Reading', planet: 'Moon' },
+      ]);
+      expect(s.intentions).toBe(before.intentions);
+      expect(s.history).toBe(before.history);
+    });
+
+    it('allows a change of case to the same habit’s own name', () => {
+      expect(rename(two(), 'h1', 'writing').habits[0]!.name).toBe('writing');
+    });
+
+    it('is refused for an empty name, another habit’s name in any case, or an unknown habit', () => {
+      const s = two();
+      for (const [habit, name] of [['h1', ''], ['h1', '   '], ['h1', 'Reading'], ['h1', ' reading '], ['h9', 'Journal']] as const) {
+        expect(rename(s, habit, name)).toBe(s);
+      }
     });
   });
 });

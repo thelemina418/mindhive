@@ -34,6 +34,19 @@ export function createHabit(state: GameState, name: string, planet: Planet): Gam
 }
 
 /**
+ * Renames a habit to `name` (trimmed). Its id, planet, intention and history
+ * are untouched. Refused for an unknown habit, an empty name, or a name another
+ * habit already has (trimmed, ignoring case).
+ */
+export function renameHabit(state: GameState, id: string, name: string): GameState {
+  const trimmed = name.trim();
+  if (!trimmed || !habitById(state, id)) return state;
+  const taken = state.habits.some((h) => h.id !== id && h.name.trim().toLowerCase() === trimmed.toLowerCase());
+  if (taken) return state;
+  return { ...state, habits: state.habits.map((h) => (h.id === id ? { ...h, name: trimmed } : h)) };
+}
+
+/**
  * Re-attunes a habit to `planet`. Earned planet time stays with the old planet;
  * only the link moves. Refused for an unknown habit or a sealed planet.
  */
