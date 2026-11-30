@@ -3,9 +3,10 @@ import { signal } from '@preact/signals';
 import { App, type BeginDraft, type Inspected, type PanelTab, type Picked, type View } from './ui/App';
 import { Elsewhere } from './ui/Elsewhere';
 import { leaveFinaleByKey } from './ui/Finale';
+import { leaveOpeningByKey } from './ui/Opening';
 import { freshSeed } from './ui/host';
 import { browserClaims, createTab } from './ui/tab';
-import { initialState, type Concept } from './engine/engine';
+import { newGame, type Concept } from './engine/engine';
 import './ui/fonts.css';
 import './ui/style.css';
 import './ui/views.css';
@@ -16,7 +17,7 @@ const now = () => Date.now();
 // This tab takes the hive on opening; any other tab freezes (ADR 0009). The
 // tab saves at once on each cadence action, on pagehide and every 10 s.
 // A new game lays its first hive out from a fresh seed.
-const host = createTab({ storage: localStorage, claims: browserClaims(), page: { doc: document, win: window }, now, fresh: () => initialState(freshSeed()) });
+const host = createTab({ storage: localStorage, claims: browserClaims(), page: { doc: document, win: window }, now, fresh: () => newGame(freshSeed()) });
 // What the player has picked up to place on the hive.
 const picked = signal<Picked | null>(null);
 // What the player is dragging; a release anywhere, even off the page, ends it.
@@ -42,6 +43,8 @@ document.addEventListener('pointerup', endDrag);
 document.addEventListener('pointercancel', endDrag);
 // Any key leaves the finale (#53) while it shows.
 document.addEventListener('keydown', () => leaveFinaleByKey(host.state.value, host.dispatch, now()));
+// Enter leaves the Opening (#85) while it shows.
+document.addEventListener('keydown', (e) => leaveOpeningByKey(host.state.value, host.dispatch, e.key, now()));
 const loop = () => {
   host.frame(now());
   requestAnimationFrame(loop);

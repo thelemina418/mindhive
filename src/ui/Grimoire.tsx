@@ -2,6 +2,7 @@ import type { Signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { RUBEDO_PATH_ENTRIES } from './GrimoirePaths';
 import { inHue } from './ElementSymbol';
+import { OPENING_TEXT } from './Opening';
 import { textPresentation } from './glyph';
 import { grimoireEntries, inRubedo, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type Planet, TUNING } from '../engine/engine';
 
@@ -266,8 +267,12 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
 /** The Abyss entry's coda, once it is crossed. */
 const ABYSS_CODA = 'The Abyss is crossed. The Supernals are reached, and every hive keeps it.';
 
+/** The Grimoire's first entry: the Opening's words, the same as the plate's (#85). */
+const OPENING_ENTRY: Entry = { title: 'Opening', body: OPENING_TEXT };
+
 /** The words of any concept, a planet's variety-to-come entries included. */
 export function entryFor(concept: Concept): Entry {
+  if (concept === 'Opening') return OPENING_ENTRY;
   if (concept in FIXED) return FIXED[concept as keyof typeof FIXED];
   const [planet, level] = concept.split(' ') as [Planet, string];
   const symbol = PLANET_SYMBOL[planet];
@@ -321,7 +326,9 @@ export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
             </button>
             <h3>{inHue(textPresentation(shown.title))}</h3>
             {shown.diagram}
-            <p>{inHue(textPresentation(shown.body))}</p>
+            {shown.body.split('\n\n').map((paragraph) => (
+              <p>{inHue(textPresentation(paragraph))}</p>
+            ))}
             {opened === 'Abyss' && inRubedo(state) && <p class="coda">{ABYSS_CODA}</p>}
           </article>
         ) : (

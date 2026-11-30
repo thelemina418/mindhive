@@ -16,6 +16,7 @@ const BANNED = [
 
 /** Every concept the engine can reveal: the fixed ones, and each planet's milestone entries. */
 const ALL: Concept[] = [
+  'Opening',
   ...CONCEPTS,
   ...(Object.keys(PLANET_SYMBOL) as Planet[]).flatMap((p) => TUNING.varietyLevels.map((m): Concept => `${p} ${m}`)),
 ];

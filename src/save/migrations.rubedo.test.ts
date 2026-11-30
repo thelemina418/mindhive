@@ -50,8 +50,8 @@ const roundTrip = (state: GameState): GameState | null => {
 };
 
 describe('save version 19', () => {
-  it('is followed by version 20 (focus sessions, #81)', () => {
-    expect(SAVE_VERSION).toBe(20);
+  it('is followed by version 20 (focus sessions, #81), and that by later versions', () => {
+    expect(SAVE_VERSION).toBeGreaterThan(19);
   });
 
   describe('a version-18 save', () => {

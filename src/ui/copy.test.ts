@@ -183,6 +183,20 @@ describe('UI copy', () => {
     expect(offending(words)).toEqual([]);
   });
 
+  it('in the Opening is exactly the spec’s words, with no banned word and no exclamation mark (#85)', () => {
+    // Words, not attribute values (class names, the label): copy with letters and a space.
+    const words = copyIn(readFileSync(join(UI, 'Opening.tsx'), 'utf8')).filter((s) => /[a-z]{2}/i.test(s) && /\s/.test(s));
+    expect(words).toEqual([
+      'Work on something real. While you focus, your hive works too:',
+      'qi flows from your glyphs to the Heart and becomes honey.',
+      'Between sessions, tend it. Spend honey, place glyphs,',
+      'push back the shells that seal the hive.',
+      "Rest when a breather is banked. The hive works harder while you're away.",
+    ]);
+    expect(copyIn(readFileSync(join(UI, 'Opening.tsx'), 'utf8'))).toEqual(expect.arrayContaining(['Mindhive', 'Begin']));
+    expect(offending(words)).toEqual([]);
+  });
+
   for (const file of components) {
     it(`in ${file} has no banned word and no exclamation mark`, () => {
       expect(offending(copyIn(readFileSync(join(UI, file), 'utf8')))).toEqual([]);

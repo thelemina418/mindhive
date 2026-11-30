@@ -276,6 +276,12 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     const plan = { habit: typeof lastHabit === 'string' ? lastHabit : null, length: null };
     return { ...blob, version: 20, state: { ...rest, session: focus, plan } };
   },
+  // v21: the Opening (spec 10, #85), shown once before the first screen of a
+  // new game. A v20 save is a game already under way, so its Opening is left.
+  20: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 21 };
+    return { ...blob, version: 21, state: { ...blob.state, openingSeen: true } };
+  },
 };
 
 /** `nested` with `fields` added when it is a record; anything else (null, or malformed) passed on for the shape check. */
