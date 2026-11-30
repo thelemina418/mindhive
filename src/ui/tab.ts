@@ -57,8 +57,9 @@ export interface Tab {
   importText(text: string): boolean;
 }
 
-/** Actions that change the cadence: each is saved at once. */
-const CADENCE = new Set<Action['type']>(['beginFocus', 'endFocus', 'pause', 'resume', 'answerHonesty', 'takeBreather', 'endBreather']);
+/** Whether `x` is a claim: what either carrier hears is checked before it is believed. */
+export const isClaim = (x: unknown): x is Claim =>
+  typeof x === 'object' && x !== null && typeof (x as Claim).tab === 'string' && typeof (x as Claim).at === 'number';
 
 export function createTab({ storage, claims, page, now, fresh, id = Math.random().toString(36).slice(2) }: TabOptions): Tab {
   const store = createSaveStore(storage, { now });
@@ -106,8 +107,10 @@ export function createTab({ storage, claims, page, now, fresh, id = Math.random(
     },
     dispatch(action) {
       if (!held.value) return;
+      const before = host.state.value;
       host.dispatch(action);
-      if (CADENCE.has(action.type)) save();
+      // Every action that changed the game is saved at once, so a takeover never loses it.
+      if (host.state.value !== before) save();
     },
     useHere() {
       host.restart(store.load() ?? host.state.value, now());
@@ -146,8 +149,8 @@ export function storageClaims(storage: SaveStorage, win: EventTarget): Claims {
         const { key, newValue } = e as StorageEvent;
         if (key !== CLAIM_KEY || newValue === null) return;
         try {
-          const claim = JSON.parse(newValue);
-          if (typeof claim?.tab === 'string' && typeof claim?.at === 'number') hear(claim);
+          const claim: unknown = JSON.parse(newValue);
+          if (isClaim(claim)) hear(claim);
         } catch {
           // Not a claim.
         }
@@ -161,6 +164,9 @@ export function browserClaims(): Claims {
   const channel = new BroadcastChannel('mindhive.hold');
   return {
     post: (claim) => channel.postMessage(claim),
-    listen: (hear) => channel.addEventListener('message', (e) => hear(e.data as Claim)),
+    listen: (hear) =>
+      channel.addEventListener('message', (e) => {
+        if (isClaim(e.data)) hear(e.data);
+      }),
   };
 }

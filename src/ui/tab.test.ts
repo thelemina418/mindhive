@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CLAIM_KEY, createTab, storageClaims, type Claim, type Claims, type TabPage } from './tab';
+import { browserClaims, CLAIM_KEY, createTab, storageClaims, type Claim, type Claims, type TabPage } from './tab';
 import { apply, initialState, type Action, type GameState } from '../engine/engine';
+import { D } from '../engine/num';
 import { createSaveStore } from '../save/store';
 import { fakeStorage, KEY } from '../save/store.test-helper';
 
@@ -200,6 +201,25 @@ describe('one tab holds the hive', () => {
     });
   });
 
+  describe('keeps the tending a takeover would otherwise lose', () => {
+    const cases: Record<string, [Action, (s: GameState) => unknown]> = {
+      'a placement': [{ type: 'place', variety: 'Luna', cell: { q: 2, r: 0 }, at: 0 }, (s) => s.hive.contents['2,0']],
+      'a purchase': [{ type: 'buySign', sign: 'Leo', max: false, at: 0 }, (s) => s.zodiac.Leo],
+    };
+    for (const [name, [action, read]] of Object.entries(cases)) {
+      it(`${name} in A, then B opens: B sees it`, () => {
+        const b = browser({ ...hived(), honey: D(1_000) });
+        const A = b.open();
+        b.pass(1_000);
+        A.dispatch({ ...action, at: b.now() } as Action);
+        expect(read(A.state.value)).toBeDefined();
+
+        const B = b.open();
+        expect(read(B.state.value)).toEqual(read(A.state.value));
+      });
+    }
+  });
+
   it('refuses an import while frozen', () => {
     const b = browser();
     const A = b.open();
@@ -262,5 +282,33 @@ describe('claims by the storage event, where there is no BroadcastChannel', () =
     win.dispatchEvent(event(CLAIM_KEY, '{"tab":'));
     win.dispatchEvent(event(CLAIM_KEY, null));
     expect(heard).toEqual([]);
+  });
+});
+
+describe('claims by BroadcastChannel', () => {
+  afterEach(() => void vi.unstubAllGlobals());
+
+  it('hears another tab’s claim, and ignores any message that is not a claim, as the storage event does', () => {
+    const channels: EventTarget[] = [];
+    vi.stubGlobal(
+      'BroadcastChannel',
+      class extends EventTarget {
+        constructor() {
+          super();
+          channels.push(this);
+        }
+        postMessage() {}
+      },
+    );
+    const heard: Claim[] = [];
+    browserClaims().listen((c) => heard.push(c));
+    const message = (data: unknown) => channels[0]!.dispatchEvent(Object.assign(new Event('message'), { data }));
+
+    message({ tab: 'a', at: 5 });
+    message({ tab: 'b' });
+    message('a claim');
+    message(null);
+
+    expect(heard).toEqual([{ tab: 'a', at: 5 }]);
   });
 });
