@@ -1,5 +1,6 @@
 /** The map's hex geometry, in SVG units, and how a cell is drawn: shared by the map and its lattice. */
-import { inTheAbyss, isMapped, keyOf, type CellState, type Hex, type Hive } from '../engine/engine';
+import { cellsWithin, HIVE_RADIUS, inTheAbyss, isMapped, keyOf, type CellState, type Hex, type Hive } from '../engine/engine';
+import type { Frame } from './viewport';
 
 /** Centre-to-corner size of one hex, in SVG units. */
 export const SIZE = 10;
@@ -29,3 +30,12 @@ export function drawnAs(hive: Hive, cell: Hex): Drawn {
   const kind = isMapped(hive, cell) ? hive.cells[keyOf(cell)]!.kind : 'unmapped';
   return inTheAbyss(hive, cell) ? 'abyss' : kind;
 }
+
+/** Half the side of the map's square base view: the whole hive, with a cell's margin. */
+const EXTENT = SIZE * (1.5 * HIVE_RADIUS + 1);
+
+/** What the map's viewport frames: the base view at fit, and every cell's centre, which pan and zoom keep in frame. */
+export const MAP_FRAME: Frame = {
+  bounds: { x: -EXTENT, y: -EXTENT, width: 2 * EXTENT, height: 2 * EXTENT },
+  hive: cellsWithin(HIVE_RADIUS).map(centre),
+};
