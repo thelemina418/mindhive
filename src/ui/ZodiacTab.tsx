@@ -1,6 +1,6 @@
 import { textPresentation } from './glyph';
-import { decanCellReadout, signGlyph, signReadout } from './zodiacReadout';
-import { decanAffordable, DECANS, signAffordable, signOpen, signRectified, SIGNS, type Action, type Decan, type GameState, type Sign } from '../engine/engine';
+import { decanCellReadout, decanCountReadout, signCountReadout, signGlyph, signReadout } from './zodiacReadout';
+import { affordableCounts, decanAffordable, decanMaxBuy, DECANS, signAffordable, signOpen, signRectified, SIGNS, type Action, type Decan, type GameState, type Sign } from '../engine/engine';
 
 export interface ZodiacTabProps {
   state: GameState;
@@ -15,6 +15,56 @@ export interface ZodiacTabProps {
   autoBuy?: boolean;
   /** Whether the decan columns are disclosed (the first decan revealed). */
   decans?: boolean;
+}
+
+/** The decan column heads, once decans are disclosed. */
+function DecanHead() {
+  return (
+    <thead>
+      <tr>
+        <td />
+        {NUMERALS.map((n) => (
+          <th key={n} scope="col">
+            {n}
+          </th>
+        ))}
+      </tr>
+    </thead>
+  );
+}
+
+/**
+ * The Zodiac table read-only, as the focus panel shows it in a focus session
+ * and a breather (spec 10): each open sign's row `♌ Leo · 3 · ×2`, ×2 the
+ * levels the current honey buys now (`affordableCounts`), no count when it
+ * buys none; a sealed sign's dim glyph alone; each revealed decan's cell
+ * counted the same way. Nothing in it can be clicked.
+ */
+export function ZodiacCounts({ state, decans = false }: { state: GameState; decans?: boolean }) {
+  const counts = affordableCounts(state);
+  return (
+    <table class="zodiac counts" aria-label="Zodiac">
+      {decans && <DecanHead />}
+      <tbody>
+        {SIGNS.map((sign) => {
+          const open = signOpen(state, sign.name);
+          return (
+            <tr key={sign.name} data-sign={sign.name}>
+              <th scope="row" class={open ? undefined : 'sealed'} aria-label={open ? undefined : sign.name}>
+                {cellText(open ? signCountReadout(state, sign, counts[sign.name] ?? 0) : signGlyph(sign.name))}
+              </th>
+              {decans &&
+                DECANS.filter((d) => d.sign === sign.name).map(({ decan }) => (
+                  <td key={decan} class="decan">
+                    {state.revealedDecans.includes(decan) && cellText(decanCountReadout(state, decan, decanMaxBuy(state, decan).count))}
+                  </td>
+                ))}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
 }
 
 const NUMERALS = ['I', 'II', 'III'] as const;
@@ -64,18 +114,7 @@ export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, autoB
         </div>
       )}
       <table class="zodiac" aria-label="Zodiac">
-        {decans && (
-          <thead>
-            <tr>
-              <td />
-              {NUMERALS.map((n) => (
-                <th key={n} scope="col">
-                  {n}
-                </th>
-              ))}
-            </tr>
-          </thead>
-        )}
+        {decans && <DecanHead />}
         <tbody>
           {SIGNS.map((sign) => {
             const open = signOpen(state, sign.name);

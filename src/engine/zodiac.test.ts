@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, elementBonus, hiveRates, initialState, keyOf, maxBuy, NONE_AWAY, readyToTend, reveal, signCost, signOpen, SIGNS, type Action, type GameState, type Hex, type Sign } from './engine';
+import { affordableCounts, apply, elementBonus, hiveRates, initialState, keyOf, maxBuy, NONE_AWAY, readyToTend, reveal, signCost, signOpen, SIGNS, type Action, type GameState, type Hex, type Sign } from './engine';
 import { D, toNumber } from './num';
 import { conquerSanctum } from './sanctum.test-helper';
 import { startFocus } from './focus.test-helper';
@@ -258,5 +258,25 @@ describe('readyToTend with signs', () => {
   it('counts a sign only once it is open', () => {
     const mercury = { ...initialState(), unsealed: ['Mercury' as const] };
     expect(readyToTend(withHoney(1e6, mercury)) - readyToTend(withHoney(0, mercury))).toBe(4);
+  });
+});
+
+describe('affordableCounts', () => {
+  const withHoney = (n: number, state: GameState = initialState()): GameState => ({ ...state, honey: D(n) });
+
+  // Leo 50, 80, 128 …; Cancer 80, 128 …: each row on the whole of the honey, one level at a time at rising cost.
+  it('gives each open sign the levels the honey buys now, counted on its own', () => {
+    expect(affordableCounts(withHoney(130))).toEqual({ Leo: 2, Cancer: 1 });
+    expect(affordableCounts(withHoney(258))).toEqual({ Leo: 3, Cancer: 2 });
+  });
+
+  it('leaves out a sign it can’t afford a level of, and every sealed sign', () => {
+    expect(affordableCounts(withHoney(49))).toEqual({});
+    expect(affordableCounts(withHoney(79))).toEqual({ Leo: 1 });
+    expect(Object.keys(affordableCounts(withHoney(1e9)))).toEqual(['Cancer', 'Leo']);
+  });
+
+  it('counts from each sign’s current level', () => {
+    expect(affordableCounts(withHoney(130, { ...initialState(), zodiac: { Leo: 1 } }))).toEqual({ Leo: 1, Cancer: 1 });
   });
 });

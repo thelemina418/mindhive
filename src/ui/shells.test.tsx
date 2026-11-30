@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import { App } from './App';
-import { inspect, inspectSign } from './Inspector';
+import { inspect, inspectPlanet, inspectSign } from './Inspector';
 import { ZodiacTab } from './ZodiacTab';
 import { signReadout } from './zodiacReadout';
 import { entryFor } from './Grimoire';
@@ -126,7 +126,8 @@ describe('rectified signs and planets on screen (#46)', () => {
     const s = citrinitasState();
     const rectified = open(s, s.hive.shells.Sun!);
     expect(html(s)).not.toContain('rectified ×');
-    expect(html(rectified)).toMatch(/☉ Sol · \d+ left · rectified ×1\.5/);
+    expect(html(rectified)).toMatch(/☉ Sun · \d+ left · rectified ×1\.5/);
+    expect(inspectPlanet('Sun', rectified)).toContain('☉ rectified until the swarm · ×1.5');
     expect(inspectSign('Leo', rectified)).toContain('☉ rectified until the swarm · ×1.5');
   });
 });

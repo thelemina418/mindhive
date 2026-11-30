@@ -29,11 +29,12 @@ const ui = (state: GameState, inspected = signal<Inspected | null>(null)) => {
 const SYMBOLS = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
 
 describe('the signs in the Zodiac tab', () => {
-  it('is absent on a fresh game', () => {
-    expect(ui(initialState()).rows).toHaveLength(0);
+  it('is on the first screen: twelve buttons, before any sign is affordable', () => {
+    expect(ui(initialState()).rows).toHaveLength(1);
+    expect(ui(initialState()).signs).toHaveLength(12);
   });
 
-  it('shows twelve buttons in zodiac order once disclosed', () => {
+  it('shows twelve buttons in zodiac order', () => {
     const { rows, signs } = ui(holding(50));
     expect(rows).toHaveLength(1);
     expect(signs.map((b) => String(b.props.children).slice(0, 1))).toEqual(SYMBOLS);
@@ -110,8 +111,9 @@ describe('the signs in the Zodiac tab', () => {
     expect(u.sent).toEqual([]);
   });
 
-  it('is not shown outside tending, so nothing can be bought there', () => {
-    expect(ui(startFocus(holding(500), 0)).rows).toHaveLength(0);
+  it('has no buttons outside tending, so nothing can be bought there', () => {
+    expect(ui(startFocus(holding(500), 0)).rows).toHaveLength(1);
+    expect(ui(startFocus(holding(500), 0)).signs).toHaveLength(0);
   });
 
   it('uses gold and ground only, never an element hue, and dims a sealed sign', () => {

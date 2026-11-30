@@ -14,8 +14,9 @@ function withShemesh(arc: 'Albedo' | 'Citrinitas' = 'Citrinitas'): GameState {
   return { ...s, swarms: 1, unsealed, planetTime: { Sun: levelThreshold(7) * 3600 } };
 }
 
+/** The App over `s`, ☉ expanded in the planet row to its varieties. */
 const html = (s: GameState) =>
-  render(<App state={signal(s)} dispatch={() => {}} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
+  render(<App state={signal(s)} dispatch={() => {}} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal<Planet>('Sun')} begin={signal(null)} />);
 
 describe('Shemesh in the UI', () => {
   it('reads its Spirit at the Heart in one Inspector line', () => {
@@ -30,8 +31,9 @@ describe('Shemesh in the UI', () => {
     expect(inspect(HEART, s, hiveRates(s)).some((l) => l.startsWith('🜀 Spirit · '))).toBe(true);
   });
 
-  it('offers it as a drag source once granted, and not in Albedo', () => {
-    expect(html(withShemesh())).toContain('☉ Shemesh · 6 left');
+  it('offers it in the planet row once granted, sharing ☉’s allowance, and not in Albedo', () => {
+    expect(html(withShemesh())).toContain('☉ Sun · 6 left');
+    expect(html(withShemesh())).toContain('>☉ Shemesh</button>');
     expect(html(withShemesh('Albedo'))).not.toContain('☉ Shemesh');
   });
 

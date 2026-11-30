@@ -32,7 +32,7 @@ const view = signal<View>('hive');
 // Whether the swarm confirmation is open.
 const swarming = signal(false);
 // The tending panel's tab chosen.
-const tab = signal<PanelTab>('glyphs');
+const tab = signal<PanelTab>('zodiac');
 // Reduced motion, as the player's system asks: the qi holds still, and the stylesheet stops every fade.
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const still = signal(motion.matches);

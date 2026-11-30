@@ -68,7 +68,7 @@ describe('the Rubedo Goal', () => {
 });
 
 describe('disclosure', () => {
-  it('still reports exactly seven things for a fresh game', () => {
-    expect(disclosure(initialState())).toHaveLength(7);
+  it('still reports exactly eight things for a fresh game', () => {
+    expect(disclosure(initialState())).toHaveLength(8);
   });
 });

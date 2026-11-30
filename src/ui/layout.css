@@ -13,6 +13,12 @@
   order: 2;
 }
 
+/* The planet row under the ledger, its own height whatever the screen. */
+.screen > .planet-row {
+  order: 1;
+  flex: none;
+}
+
 /* On phones the bar's own box dissolves: its row sticks to the top, and its views fall in under the ledger. */
 .session-bar {
   display: contents;

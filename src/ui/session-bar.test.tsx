@@ -416,11 +416,11 @@ describe('the one-screen layout', () => {
 
   it('puts the tending panel beneath the Inspector', () => {
     const side = render(ui(initialState()).only(hasClass('side')));
-    expect(side.indexOf('class="inspector"')).toBeLessThan(side.indexOf('class="allowance'));
+    expect(side.indexOf('class="inspector"')).toBeLessThan(side.indexOf('class="panel tending-panel'));
   });
 
   it('puts the focus readouts in the side column in focus', () => {
-    expect(render(ui(focusing()).only(hasClass('side')))).toContain('Ready to tend ·');
+    expect(render(ui(focusing()).only(hasClass('side')))).toContain('class="panel focus-panel"');
   });
 
   it('puts the calm line in the side column in a breather', () => {

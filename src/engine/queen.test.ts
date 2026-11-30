@@ -182,6 +182,6 @@ describe('disclosure and the Grimoire', () => {
     const after = swarmed({});
     expect(disclosure(after)).toContain('queen');
     expect(grimoireEntries(after).map((e) => e.concept)).toContain('Queen row');
-    expect(disclosure(initialState())).toHaveLength(7);
+    expect(disclosure(initialState())).toHaveLength(8);
   });
 });

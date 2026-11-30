@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { signal } from '@preact/signals';
-import { App, type Picked } from './App';
+import { App, type Inspected, type Picked } from './App';
 import { inspect } from './Inspector';
 import { entryFor } from './Grimoire';
 import { findAll } from './vnode.test-helper';
@@ -13,20 +13,20 @@ const ALL: Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
 /** Every planet unsealed with ♂ at level 7, the Abyss crossed (Rubedo) unless `crossed` is false. */
 const rubedo = (crossed = true): GameState => ({ ...initialState(), swarms: 3, unsealed: ALL, abyssCrossed: crossed, planetTime: { Mars: levelThreshold(7) * HOUR } });
 
-/** The drag source's ♂ entries in one render of the App in tending. */
+/** The planet row's ♂ entries in one render of the App in tending, ♂ expanded to its varieties. */
 function marsRows(state: GameState): string[] {
-  const tree = App({ state: signal(state), dispatch: (_a: Action) => {}, now: () => 0, picked: signal(null), drag: signal<Picked | null>(null), inspected: signal(null), begin: signal(null) });
+  const tree = App({ state: signal(state), dispatch: (_a: Action) => {}, now: () => 0, picked: signal(null), drag: signal<Picked | null>(null), inspected: signal<Inspected | null>('Mars'), begin: signal(null) });
   return findAll(tree, (n) => n.type === 'button')
-    .map((n) => String(n.props.children))
+    .map((n) => String(n.props['aria-label'] ?? n.props.children))
     .filter((b) => b.startsWith('♂'));
 }
 
 describe('♂’s Rubedo varieties in the UI', () => {
-  it('offers Enyalios and Madim from the drag source in Rubedo, sharing ♂’s allowance', () => {
+  it('offers Enyalios and Madim from the planet row in Rubedo, sharing ♂’s allowance', () => {
     const rows = marsRows(rubedo());
-    expect(rows.map((r) => r.split(' · ')[0])).toEqual(['♂ Ares', '♂ Enyalios', '♂ Madim']);
-    expect(new Set(rows.map((r) => r.split(' · ')[1])).size).toBe(1);
-    expect(marsRows(rubedo(false)).map((r) => r.split(' · ')[0])).toEqual(['♂ Ares']);
+    expect(rows.slice(1)).toEqual(['♂ Ares', '♂ Enyalios', '♂ Madim']);
+    expect(rows[0]).toMatch(/^♂ Mars · \d+ left$/);
+    expect(marsRows(rubedo(false))).toEqual([rows[0]]);
   });
 
   it('gives each one Inspector line that fits', () => {

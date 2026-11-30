@@ -9,7 +9,6 @@ import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
 import { advance, advanceTo, apply, initialState, reveal, type Action, type Decan, type GameState } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';
-import { conquerSanctum } from '../engine/sanctum.test-helper';
 
 type Node = VNode<Record<string, unknown> & { children?: unknown }>;
 const hasClass = (name: string) => (n: Node) => String(n.props.class ?? '').split(' ').includes(name);
@@ -17,7 +16,7 @@ const hasClass = (name: string) => (n: Node) => String(n.props.class ?? '').spli
 /** The App over `state` with the panel on `tab`, as a walkable tree and as HTML. */
 const ui = (state: GameState, opts: { tab?: Signal<PanelTab>; picked?: Signal<Picked | null>; drag?: Signal<Picked | null>; sent?: Action[] } = {}) => {
   const sent = opts.sent ?? [];
-  const tab = opts.tab ?? signal<PanelTab>('glyphs');
+  const tab = opts.tab ?? signal<PanelTab>('zodiac');
   const props = { state: signal(state), dispatch: (a: Action) => sent.push(a), now: () => 1234, picked: opts.picked ?? signal(null), drag: opts.drag ?? signal(null), inspected: signal(null), begin: signal(null), tab };
   const tree = App(props);
   const all = (match: (n: Node) => boolean) => findAll(tree, match);
@@ -51,7 +50,7 @@ describe('the Last session card', () => {
     const v = ui(played());
     const panel = render(v.all(hasClass("tending-panel"))[0]!);
     expect(panel.indexOf('class="card last-session"')).toBeGreaterThan(-1);
-    expect(panel.indexOf('class="card last-session"')).toBeLessThan(panel.indexOf('class="allowance'));
+    expect(panel.indexOf('class="card last-session"')).toBeLessThan(panel.indexOf('class="zodiac"'));
     const card = render(v.all(hasClass('last-session'))[0]!);
     expect(card).toContain('Last session');
     expect(card).toMatch(/honey · ☉ \+1 min/);
@@ -68,40 +67,30 @@ describe('the Last session card', () => {
 });
 
 describe('the tending panel’s tabs', () => {
-  it('shows no tab strip while Glyphs is the only tab', () => {
-    expect(ui(initialState()).tabs()).toHaveLength(0);
+  const swarmed = () => reveal({ ...initialState(), swarms: 1 });
+
+  it('shows no tab strip while the Zodiac is the only tab', () => {
+    expect(ui(zodiac()).tabs()).toHaveLength(0);
   });
 
-  it('adds each tab as the game discloses it: Zodiac, then Queen and Planets', () => {
-    expect(ui(zodiac()).tabNames()).toEqual(['Glyphs', 'Zodiac']);
-    expect(ui(citrinitas(1e9)).tabNames()).toEqual(['Glyphs', 'Zodiac', 'Queen', 'Planets']);
-  });
-
-  it('opens on Glyphs, the open tab selected, and shows only its contents', () => {
-    const v = ui(zodiac());
-    expect(v.tabs().map((t) => t.props['aria-selected'])).toEqual([true, false]);
-    expect(v.all(hasClass('allowance'))).toHaveLength(1);
-    expect(v.all((n) => n.props['aria-label'] === 'Zodiac')).toHaveLength(0);
+  it('adds the Queen row’s tab as the game discloses it', () => {
+    expect(ui(swarmed()).tabNames()).toEqual(['Zodiac', 'Queen']);
+    expect(ui(citrinitas(1e9)).tabNames()).toEqual(['Zodiac', 'Queen']);
   });
 
   it('opens a tab on a click, in place of the one open', () => {
-    const tab = signal<PanelTab>('glyphs');
-    (ui(zodiac(), { tab }).tabs()[1]!.props.onClick as () => void)();
-    expect(tab.value).toBe('zodiac');
-    const v = ui(zodiac(), { tab });
+    const tab = signal<PanelTab>('zodiac');
+    (ui(swarmed(), { tab }).tabs()[1]!.props.onClick as () => void)();
+    expect(tab.value).toBe('queen');
+    const v = ui(swarmed(), { tab });
     expect(v.tabs().map((t) => t.props['aria-selected'])).toEqual([false, true]);
-    expect(v.all(hasClass('allowance'))).toHaveLength(0);
-    expect(v.all((n) => n.props['aria-label'] === 'Zodiac')).toHaveLength(1);
+    expect(v.all((n) => n.props['aria-label'] === 'Zodiac')).toHaveLength(0);
+    expect(v.all((n) => n.props['aria-label'] === 'Queen row')).toHaveLength(1);
   });
 
-  it('falls back to Glyphs when the tab chosen is not disclosed', () => {
+  it('falls back to the Zodiac when the tab chosen is not disclosed', () => {
     const v = ui(initialState(), { tab: signal<PanelTab>('queen') });
-    expect(v.all(hasClass('allowance'))).toHaveLength(1);
-  });
-
-  it('shows the Queen row and the planet rows on their tabs', () => {
-    expect(ui(citrinitas(0), { tab: signal<PanelTab>('queen') }).all((n) => n.props['aria-label'] === 'Queen row')).toHaveLength(1);
-    expect(ui(citrinitas(0), { tab: signal<PanelTab>('planets') }).all((n) => n.props['aria-label'] === 'Planets')).toHaveLength(1);
+    expect(v.all((n) => n.props['aria-label'] === 'Zodiac')).toHaveLength(1);
   });
 
   it('scrolls the tab strip sideways rather than wrapping it', () => {
@@ -113,45 +102,6 @@ describe('the tending panel’s tabs', () => {
   it('names its tabs in small caps', () => {
     const rules = cssRules().filter((r) => r.sel.split(',').map((s) => s.trim()).includes('.tabs button'));
     expect(rules.some((r) => /font-variant(-caps)?:\s*small-caps/.test(r.body))).toBe(true);
-  });
-});
-
-describe('the Glyphs tab', () => {
-  const withSolOnA = () => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
-  const mercury = () => apply(conquerSanctum('Mercury'), { type: 'dismiss', at: 0 });
-  const groups = (v: ReturnType<typeof ui>) => v.all((n) => n.type === 'ul' && hasClass('tiles')(n));
-
-  it('reads each tile as glyph, variety and how many are left: ☉ Sol · 1 left', () => {
-    expect(ui(initialState()).buttons(ui(initialState()).all(hasClass('allowance')))).toEqual(['☉ Sol · 1 left', '☽ Luna · 1 left']);
-  });
-
-  it('groups the tiles by planet, the sigils in a row of their own', () => {
-    const v = ui(mercury());
-    expect(groups(v).map((g) => g.props['data-planet'] ?? 'sigils')).toEqual(['Sun', 'Moon', 'Mercury', 'sigils']);
-    expect(v.buttons(groups(v).at(-1))).toEqual(['◇ Conduit · 1 left']);
-  });
-
-  it('mutes a fully placed variety’s tile but keeps it in place', () => {
-    const v = ui(withSolOnA());
-    const tiles = v.all((n) => n.type === 'button' && String(n.props.children).includes(' left'));
-    expect(tiles.map((t) => t.props.children)).toEqual(['☉ Sol · 0 left', '☽ Luna · 1 left']);
-    expect(tiles.map((t) => hasClass('spent')(t))).toEqual([true, false]);
-    expect(cssRules().find((r) => r.sel === '.allowance button.spent')?.body).toMatch(/opacity:\s*0?\.\d+/);
-  });
-
-  it('takes a glyph dragged from the hive back when it is dropped anywhere on the tab', () => {
-    const drag = signal<Picked | null>({ from: 'cell', cell: { q: 1, r: 0 } });
-    const sent: Action[] = [];
-    const tab = ui(withSolOnA(), { drag, sent }).all(hasClass('allowance'))[0]!;
-    (tab.props.onPointerUp as () => void)();
-    expect(sent).toEqual([{ type: 'remove', cell: { q: 1, r: 0 }, at: 1234 }]);
-  });
-
-  it('takes nothing back from a drag that began on the tab', () => {
-    const drag = signal<Picked | null>({ from: 'allowance', variety: 'Luna' });
-    const sent: Action[] = [];
-    (ui(withSolOnA(), { drag, sent }).all(hasClass('allowance'))[0]!.props.onPointerUp as () => void)();
-    expect(sent).toEqual([]);
   });
 });
 
@@ -204,7 +154,7 @@ describe('the focus readouts', () => {
     const v = ui(breathing());
     const side = render(v.all(hasClass('breather'))[0]!);
     expect(side.indexOf('Step away. The hive is working.')).toBeGreaterThan(-1);
-    expect(side.indexOf('Step away. The hive is working.')).toBeLessThan(side.indexOf('Ready to tend ·'));
+    expect(side.indexOf('Step away. The hive is working.')).toBeLessThan(side.indexOf('aria-label="Zodiac"'));
   });
 
   it('only read in focus: nothing in the focus panel can be acted on', () => {
