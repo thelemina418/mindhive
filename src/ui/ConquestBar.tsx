@@ -13,7 +13,7 @@ export function conquestLine(state: GameState): string | null {
   return `Conquest ▕${'█'.repeat(filled)}${'░'.repeat(CELLS - filled)}▏ ${percent(share)}`;
 }
 
-/** The flow screen's Conquest bar, live, only while a target is set. */
+/** The focus screen's Conquest bar, live, only while a target is set. */
 export function ConquestBar({ state }: { state: GameState }) {
   const line = conquestLine(state);
   return line ? <p class="readout conquest">{line}</p> : null;

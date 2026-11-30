@@ -1,6 +1,6 @@
 /**
- * The flow session and its end (03-cadence.md, Flow session; End of session):
- * lengths and the countdown, crediting flow time, the honesty report and the
+ * The focus session and its end (03-cadence.md, Focus session; End of session):
+ * lengths and the countdown, crediting focus time, the honesty report and the
  * settled result, which banks a breather. Pure.
  */
 import { add, div, sub, toNumber, ZERO, type Num } from './num';
@@ -11,18 +11,36 @@ import { crystallise } from './crystal';
 import { fillStone, stoneFilled } from './stone';
 import { earn, habitById, session, type Away, type GameState, type SessionConquest, type SessionReport } from './state';
 
-/** Whether `minutes` is a flow length the player may choose: whole minutes within the tuned bounds (10 to 180). */
-export const isFlowLength = (minutes: number): boolean =>
-  Number.isInteger(minutes) && minutes >= TUNING.flowLengths.min && minutes <= TUNING.flowLengths.max;
+/** Whether `minutes` is a focus length the player may choose: whole minutes within the tuned bounds (10 to 180). */
+export const isFocusLength = (minutes: number): boolean =>
+  Number.isInteger(minutes) && minutes >= TUNING.focusLengths.min && minutes <= TUNING.focusLengths.max;
+
+/** The focus session's time so far, in seconds: its trusted and provisional time. Zero outside focus. */
+export function elapsedSeconds(state: GameState): number {
+  const s = state.session;
+  return s.mode === 'focus' ? s.trusted + s.provisional.awaySeconds : 0;
+}
 
 /**
- * The flow countdown, in seconds: the planned length less the session's trusted
- * and provisional time, never below zero. Zero outside flow.
+ * The focus countdown, in seconds: the planned length (an untimed session's
+ * end, `TUNING.focusLengths.untimed`, when it has none) less the session's
+ * trusted and provisional time, never below zero. Zero outside focus.
  */
 export function remainingSeconds(state: GameState): number {
   const s = state.session;
-  if (s.mode !== 'flow' || s.minutes === null) return 0;
-  return Math.max(0, s.minutes * 60 - s.trusted - s.provisional.awaySeconds);
+  if (s.mode !== 'focus') return 0;
+  return Math.max(0, (s.minutes ?? TUNING.focusLengths.untimed) * 60 - elapsedSeconds(state));
+}
+
+/**
+ * What Begin focus starts at once: the plan's habit and minutes (null for
+ * untimed), or null while either is unset. A plan whose habit no longer
+ * exists counts as unset.
+ */
+export function plannedBegin(state: GameState): { habit: string; minutes: number | null } | null {
+  const { habit, length } = state.plan;
+  if (length === null || !habitById(state, habit)) return null;
+  return { habit: habit!, minutes: length === 'untimed' ? null : length };
 }
 
 /**
@@ -36,22 +54,23 @@ export function bankedFor(credited: number): number | null {
 }
 
 /**
- * Begins a flow session on `habit` for `minutes`, at `at`. Refused outside
- * tending (so during a breather or a session), with honesty owed, for an
- * unknown habit or for a length out of bounds. A banked breather stays banked;
- * a report still shown is cleared.
+ * Begins a focus session on `habit` for `minutes` (null for untimed), at `at`,
+ * and makes them the plan. Refused outside tending (so during a breather or a
+ * session), with honesty owed, for an unknown habit or for a length out of
+ * bounds. A banked breather stays banked; a report still shown is cleared.
  */
-export function beginFlow(state: GameState, habit: string, minutes: number, at: number): GameState {
-  // The report must be answered first; flow never settles it silently.
+export function beginFocus(state: GameState, habit: string, minutes: number | null, at: number): GameState {
+  // The report must be answered first; focus never settles it silently.
   if (state.honesty || state.session.mode !== 'tending') return state;
-  if (!isFlowLength(minutes) || !habitById(state, habit)) return state;
-  return { ...state, session: session('flow', at, habit, minutes), lastHabit: habit, report: null };
+  if ((minutes !== null && !isFocusLength(minutes)) || !habitById(state, habit)) return state;
+  const plan = { habit, length: minutes ?? 'untimed' } as const;
+  return { ...state, session: session('focus', at, habit, minutes), plan, report: null };
 }
 
-/** Pauses (`paused` true) or resumes a flow session; only flow pauses, and only a running one. */
-export function pauseFlow(state: GameState, paused: boolean): GameState {
+/** Pauses (`paused` true) or resumes a focus session; only focus pauses, and only a running one. */
+export function pauseFocus(state: GameState, paused: boolean): GameState {
   const s = state.session;
-  if (s.mode !== 'flow' || s.paused === paused) return state;
+  if (s.mode !== 'focus' || s.paused === paused) return state;
   return { ...state, session: { ...s, paused } };
 }
 
@@ -80,7 +99,7 @@ export function join(a: Away, b: Away): Away {
 }
 
 /**
- * Credits `seconds` of flow time to `credited`, and to each planet its share
+ * Credits `seconds` of focus time to `credited`, and to each planet its share
  * in `planets`. Allowance follows from planet time, so nothing else changes.
  */
 export function credit(state: GameState, seconds: number, planets: Away['planets']): GameState {
@@ -90,16 +109,16 @@ export function credit(state: GameState, seconds: number, planets: Away['planets
 }
 
 /**
- * Ends the flow session at `at`: provisional time becomes the honesty report
+ * Ends the focus session at `at`: provisional time becomes the honesty report
  * owed, and the session's result becomes the report. With nothing owed the
  * result is settled at once, and a Kronos qi passed leaves its crystal;
- * otherwise `answerHonesty` settles it. Outside flow it changes nothing.
+ * otherwise `answerHonesty` settles it. Outside focus it changes nothing.
  */
-export function endFlow(state: GameState, at: number): GameState {
+export function endFocus(state: GameState, at: number): GameState {
   const s = state.session;
-  if (s.mode !== 'flow') return state;
+  if (s.mode !== 'focus') return state;
   const owed = s.provisional.awaySeconds > 0 ? s.provisional : null;
-  // beginFlow is refused while honesty is owed, so none is owed from before.
+  // beginFocus is refused while honesty is owed, so none is owed from before.
   const honesty = owed && state.honesty ? join(state.honesty, owed) : (owed ?? state.honesty);
   // A visible ending is credited at once, so Kronos crystallises its cell now; hidden time waits for Working.
   const visible = !owed && s.trusted > 0 ? crystallise(state) : state;
@@ -120,7 +139,7 @@ export function endFlow(state: GameState, at: number): GameState {
   return honesty ? { ...ended, report } : settle(ended, report);
 }
 
-/** The flow session's conquest so far: the share of the target's resistance it diverted, and the cells it conquered. */
+/** The focus session's conquest so far: the share of the target's resistance it diverted, and the cells it conquered. */
 function sessionConquest(state: GameState): SessionConquest | null {
   const { diverted, conquered, unsealed } = state.session;
   const target = unabsorbed(state);

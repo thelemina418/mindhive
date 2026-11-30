@@ -3,10 +3,11 @@
   --gold: #c9a45c;
   /* Qi in motion, the only hues on screen: raw qi, then one colour per element. */
   --qi: #f1e3b4;
+  --fire: #d9734a;
   --water: #4f8fd6;
   --air: #d8d27a;
   --earth: #7a9a52;
-  /* Spirit's own hue: used for Spirit qi and nothing else. */
+  /* Spirit's own hue: used for Spirit qi and its symbol, and nothing else. */
   --spirit: #bee9f4;
   color-scheme: dark;
 }
@@ -187,9 +188,19 @@ textarea:disabled {
   margin-left: 0.5rem;
 }
 
-.stale {
+/* A frozen tab (ADR 0009): the overlay covers the whole page and takes no layout space. */
+.elsewhere {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: var(--ground);
+}
+
+.elsewhere p {
   margin: 0;
-  padding: 1rem 1rem 0;
 }
 
 /* The hive: gold line art on the ground. Hue is reserved for qi in motion. */
@@ -199,6 +210,75 @@ textarea:disabled {
   /* Glyphs are dragged with pointer events: no panning or text selection under a drag. */
   touch-action: none;
   user-select: none;
+}
+
+/* The map pans and zooms (#83): the zoom cluster sits over its bottom-right corner. */
+.map {
+  position: relative;
+}
+
+/* Space held: the whole map is a handle; a pan under way holds it. */
+.map.pan-ready .hive-map {
+  cursor: grab;
+}
+
+.map.panning .hive-map {
+  cursor: grabbing;
+}
+
+.zoom-cluster {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--ground);
+  font-variant-numeric: tabular-nums;
+}
+
+.zoom-cluster output {
+  min-width: 3.25em;
+  text-align: right;
+}
+
+/* The slider, engraved: a thin gold rule for the track, a square gold-ruled thumb on the ground. */
+.zoom-cluster input[type='range'] {
+  appearance: none;
+  width: 6rem;
+  height: 1rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.zoom-cluster input[type='range']::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--gold);
+}
+
+.zoom-cluster input[type='range']::-moz-range-track {
+  height: 1px;
+  background: var(--gold);
+}
+
+.zoom-cluster input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-top: calc(-0.3rem + 0.5px);
+  border: 1px solid var(--gold);
+  border-radius: 0;
+  background: var(--ground);
+}
+
+.zoom-cluster input[type='range']::-moz-range-thumb {
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1px solid var(--gold);
+  border-radius: 0;
+  background: var(--ground);
 }
 
 .cell .outline {
@@ -252,21 +332,55 @@ textarea:disabled {
   font-size: 3.6px;
 }
 
-/* An element-locked qliphah: its element's symbol in the broken stroke, in that element's hue. */
+/*
+ * An element-locked qliphah: its element's symbol in the broken stroke. An
+ * element's symbol, there and wherever else it is shown (spec 10), takes its
+ * element's qi hue, as text or in SVG: the --hue rules below. Hue means
+ * element and nothing else.
+ */
 .cell.qliphah .lock {
   font-size: 4px;
 }
 
-.lock.water {
-  fill: var(--water);
+/* Each element's hue as one --hue, shared by its symbol, its qi dots and its motes; raw qi is pale gold. */
+.element.fire,
+.qi.fire,
+.mote.fire {
+  --hue: var(--fire);
 }
 
-.lock.air {
-  fill: var(--air);
+.element.water,
+.qi.water,
+.mote.water {
+  --hue: var(--water);
 }
 
-.lock.earth {
-  fill: var(--earth);
+.element.air,
+.qi.air,
+.mote.air {
+  --hue: var(--air);
+}
+
+.element.earth,
+.qi.earth,
+.mote.earth {
+  --hue: var(--earth);
+}
+
+.element.spirit,
+.qi.spirit,
+.mote.spirit {
+  --hue: var(--spirit);
+}
+
+.qi.raw,
+.mote.raw {
+  --hue: var(--qi);
+}
+
+.element {
+  color: var(--hue);
+  fill: var(--hue);
 }
 
 /* The Abyss (ring 5, once ♄ is unsealed): a dark ring, its edges a heavier, broken gold than unmapped darkness. */
@@ -302,11 +416,40 @@ textarea:disabled {
   opacity: 0.6;
 }
 
-/* Unmapped: darkness, no outline; the field is the lattice of corner dots beneath. Still clickable. */
+/* Unmapped: under fog, inert (spec 10). No outline; the field is the lattice of corner dots beneath, veiled. */
+.cell.unmapped {
+  pointer-events: none;
+  cursor: default;
+}
+
 .cell.unmapped .outline {
   fill: none;
   stroke: none;
-  pointer-events: all;
+}
+
+/* The fog: a veil of ground over the lattice, thicker toward the map's edge (opacity set in the markup). Never a hue. */
+.fog {
+  pointer-events: none;
+}
+
+.fog .veil {
+  fill: var(--ground);
+  stroke: none;
+}
+
+/* A sealed cell's cross-hatching, the engraver's dark mass: dim gold line, never a fill. Denser on the target. */
+.cell .hatch {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.2;
+  opacity: 0.6;
+}
+
+/* A targetable qliphah's remaining resistance, a short number below its centre mark. */
+.cell .resistance {
+  fill: var(--gold);
+  font-size: 2.6px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* The unmapped field's corner dots, gold, each faded by its distance from the Heart (opacity set in the markup). */
@@ -343,7 +486,7 @@ textarea:disabled {
 }
 
 /* Click-to-pick: a picked-up glyph sits inset; where it can go is outlined clearly. */
-/* Every cell can be clicked into the Inspector. */
+/* Every mapped cell can be clicked into the Inspector; an unmapped one is inert (above). */
 .cell {
   cursor: pointer;
 }
@@ -359,60 +502,10 @@ textarea:disabled {
   stroke-width: 1.4;
 }
 
-/* Qi in motion: dots along each route, coloured by their tint. */
+/* Qi in motion: dots along each route, in their tint's --hue. */
 .qi {
   stroke: none;
-}
-
-.qi.raw {
-  fill: var(--qi);
-}
-
-.qi.water {
-  fill: var(--water);
-}
-
-.qi.air {
-  fill: var(--air);
-}
-
-.qi.earth {
-  fill: var(--earth);
-}
-
-.qi.spirit {
-  fill: var(--spirit);
-}
-
-.allowance {
-  margin: 0 0 1rem;
-}
-
-/* A planet's tiles, then the sigils: one row each, a grid that never shifts as tiles are placed. */
-.allowance .tiles {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 0.5rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: 0.25rem;
-}
-
-.allowance .tiles button {
-  width: 100%;
-  text-align: left;
-}
-
-/* The planet panel: one plain readout row per unsealed planet. */
-.planets {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 1rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.planets li {
-  padding: 0.2rem 0;
+  fill: var(--hue);
 }
 
 /* The Queen row: one engraved readout per item, gold and ground only (hue is element only). */
@@ -495,33 +588,122 @@ textarea:disabled {
   margin: 0 0 0.25rem;
 }
 
-/* Allowance readouts are readouts first: no rule at rest, a clear one on hover. */
-.allowance button {
+/*
+ * The planet row (spec 10): the seven planets, then the sigils, one row under
+ * the ledger in every mode. Readouts first: no rule at rest, a clear one on
+ * hover. On phones it scrolls sideways rather than wrapping.
+ */
+.planet-row {
+  list-style: none;
+  margin: 0;
+  padding: 0 1rem 0.5rem;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.planet-row li {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* An expanded planet's varieties: laid over the row from the planet's right edge, so no other planet moves along. */
+.planet-row .varieties {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.25rem;
+  background: var(--ground);
+}
+
+.planet-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   border-color: transparent;
-  padding: 0.2rem 0.5rem;
+  padding: 0.15rem 0.4rem;
+  white-space: nowrap;
   touch-action: none;
   user-select: none;
 }
 
-.allowance:not(.returning) button:not(.picked):hover {
+/* A planet's glyph inside the ring of its level progress. */
+.planet-row .glyph {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.planet-row .ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ring .track {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1;
+  opacity: 0.3;
+}
+
+/* The share of the way to the next level: a heavier gold arc from the top, clockwise. */
+.ring .fill {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+
+.planet-row:not(.returning) button:not(.picked):not(.sealed):hover {
   border-color: var(--gold);
   box-shadow: none;
 }
 
-/* A glyph from the hive is held: the allowance is available to take it back. */
-.allowance.returning button {
+/* A glyph from the hive is held: the row is available to take it back. */
+.planet-row.returning button {
   border-color: var(--gold);
 }
 
-/* A variety or sigil with every one placed: muted in place, so the grid never shifts. */
-.allowance button.spent {
+/* A sealed planet: its glyph alone, dim, as its sanctum's is on the map. */
+.planet-row button.sealed {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* A planet or sigil with every one placed: muted in place, so the row never shifts. */
+.planet-row button.spent {
   opacity: 0.45;
 }
 
-/* A glyph picked up from the allowance: pressed in. */
-.allowance button.picked {
+/* A glyph picked up from the row: pressed in. */
+.planet-row button.picked {
   border-color: var(--gold);
   box-shadow: inset 0 0 0 2px var(--ground), inset 0 0 0 3px var(--gold);
+}
+
+/* The Zodiac read-only in the focus panel: plain readout cells, a sealed sign's glyph dim. */
+.zodiac.counts th,
+.zodiac.counts td {
+  padding: 0.2rem 0.4rem;
+}
+
+.zodiac.counts th.sealed {
+  opacity: 0.35;
 }
 
 /* Active paths: a faint gold line between linked glyphs, the Hebrew letter at its midpoint. */
@@ -544,29 +726,37 @@ textarea:disabled {
   cursor: pointer;
 }
 
-/* The target's resistance bar: a faint outlined track, its absorbed share a heavier gold stroke along it. */
-.cell .bar {
+/* The target's absorbed share: a heavier gold stroke along its outline, clockwise from the top corner. */
+.cell .trace {
   fill: none;
   stroke: var(--gold);
-  stroke-width: 0.2;
-  opacity: 0.6;
-}
-
-.cell .bar-fill {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 0.5;
-}
-
-/* The target: its outline heavier than any other sealed cell's, still broken. */
-.cell.target .outline {
   stroke-width: 1.1;
+  stroke-linejoin: miter;
 }
 
-/* The cell shown in the Inspector: a heavier outline, solid even on a qliphah. */
-.cell.inspected .outline {
-  stroke-width: 1.6;
-  stroke-dasharray: none;
+/* The cell shown in the Inspector: a second, full-gold outline just outside the hex, outside any dimmed group. */
+.selection {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.6;
+  opacity: 1;
+  pointer-events: none;
+}
+
+/* Diversion motes into the target, in the diverted qi's --hue, as a qi dot is, and the target's faint pulse. */
+.motes {
+  pointer-events: none;
+}
+
+.mote {
+  stroke: none;
+  fill: var(--hue);
+}
+
+.motes .pulse {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.4;
 }
 
 /* The Inspector: a fixed panel of readout lines, never a tooltip. */
@@ -624,7 +814,7 @@ button.auto-swarm {
 }
 
 .tabs button,
-.allowance button,
+.planet-row button,
 .zodiac button {
   transition: opacity 150ms ease-out, border-color 150ms ease-out;
 }

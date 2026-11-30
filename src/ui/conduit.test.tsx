@@ -22,8 +22,8 @@ const ui = (state: GameState, picked: Signal<Picked | null>, drag: Signal<Picked
   const fire = (n: { props: Record<string, unknown> }, name: string) =>
     (n.props[name] as ((e: unknown) => void) | undefined)?.({ pointerId: 1, currentTarget: { releasePointerCapture() {} } });
   const end = () => findAll(tree, (n) => n.type === 'main')[0]!;
-  // The Glyphs tab, which takes back a glyph dropped anywhere on it.
-  const tray = () => findAll(tree, (n) => String(n.props.class ?? '').split(' ').includes('allowance'))[0]!;
+  // The planet row, which takes back a glyph dropped anywhere on it.
+  const tray = () => findAll(tree, (n) => String(n.props.class ?? '').split(' ').includes('planet-row'))[0]!;
   return {
     cell,
     row,

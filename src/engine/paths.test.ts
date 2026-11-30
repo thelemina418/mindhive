@@ -122,7 +122,7 @@ describe('Nun (☉–♀): stranded qi decays into the nearest route at 20% × s
     eqTo(hiveRates(s).honey, 2.030904);
   });
 
-  it('carries the decayed qi through Luna downstream, fixing its share into Tide in flow', () => {
+  it('carries the decayed qi through Luna downstream, fixing its share into Tide in focus', () => {
     // Sol on B routes through Luna on A; FAR's nearest route cell is B (distance 2): 0.2 → ×2,
     // drained 10% → 0.36 into Luna, which fixes 30% and passes the rest, drained 20%.
     const s = run(opened(FAR, { q: 2, r: 1 }), place('Sol', B), place('Luna', A), place('Aphrodite', { q: 2, r: 1 }), place('Sol', FAR));

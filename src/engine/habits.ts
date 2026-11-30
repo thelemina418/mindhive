@@ -1,6 +1,6 @@
 /**
  * Habits and intentions (03-cadence.md, Habits; Almanac): the real-world
- * practices flow is credited to, and the player's daily targets. Real-life
+ * practices focus is credited to, and the player's daily targets. Real-life
  * progress, never reset (ADR-0002). Pure.
  */
 import type { Planet } from './hive';
@@ -31,6 +31,19 @@ export function createHabit(state: GameState, name: string, planet: Planet): Gam
   if (!trimmed || !isUnsealed(state, planet)) return state;
   const habit: Habit = { id: nextHabitId(state), name: trimmed, planet };
   return { ...state, habits: [...state.habits, habit], habitCount: state.habitCount + 1 };
+}
+
+/**
+ * Renames a habit to `name` (trimmed). Its id, planet, intention and history
+ * are untouched. Refused for an unknown habit, an empty name, or a name another
+ * habit already has (trimmed, ignoring case).
+ */
+export function renameHabit(state: GameState, id: string, name: string): GameState {
+  const trimmed = name.trim();
+  if (!trimmed || !habitById(state, id)) return state;
+  const taken = state.habits.some((h) => h.id !== id && h.name.trim().toLowerCase() === trimmed.toLowerCase());
+  if (taken) return state;
+  return { ...state, habits: state.habits.map((h) => (h.id === id ? { ...h, name: trimmed } : h)) };
 }
 
 /**

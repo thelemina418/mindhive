@@ -12,7 +12,7 @@ export interface SaveStorage {
 export type { SaveBlob } from './migrations';
 
 export const SAVE_KEY = 'mindhive.save';
-export const SAVE_VERSION = 19;
+export const SAVE_VERSION = 21;
 
 /** Parses, migrates and checks a blob's text, throwing Unreadable on any fault. */
 function read(text: string): { revision: number; state: GameState } {
@@ -48,26 +48,27 @@ export interface SaveStore {
   /**
    * Writes `state` as the next revision, unless storage holds a revision
    * newer than any this store has loaded or written: then the write is
-   * refused, storage is left as it is, and the store turns stale.
+   * refused and storage is left as it is. A state
+   * that differs from the one last loaded or written only by its clock is
+   * not written, and the revision stays as it is.
    */
   save(state: GameState): SaveResult;
-  /** True once a write was refused because another tab saved a newer revision. */
-  readonly stale: boolean;
   /** `state` as save text, for the player to keep. */
   exportText(state: GameState): string;
   /**
-   * Reads save text. If it is a readable save, writes it as the newest
-   * revision, whatever storage holds (clearing any stale status), and returns
-   * its state. A failed write still returns the state; the next save retries. Otherwise returns
-   * `{ ok: false }` and writes nothing.
+   * Reads save text. If it is a readable save, writes it as the next
+   * revision and returns its state. A failed write still returns the state;
+   * the next save retries. Unreadable text returns `{ ok: false }`, and a
+   * newer revision in storage refuses the import as a save is refused
+   * (`{ ok: false, stale: true }`); neither writes anything.
    */
   importText(text: string): ImportResult;
 }
 
 /** `failed`: storage threw (full, or blocked); nothing was claimed, so a later save retries. */
-export type SaveResult = 'saved' | 'stale' | 'failed';
+export type SaveResult = 'saved' | 'unchanged' | 'stale' | 'failed';
 
-export type ImportResult = { readonly ok: true; readonly state: GameState } | { readonly ok: false };
+export type ImportResult = { readonly ok: true; readonly state: GameState } | { readonly ok: false; readonly stale?: true };
 
 /** A blob's `revision` field as a number, or 0 if it is missing or not one. */
 const revisionOf = (r: unknown): number => (typeof r === 'number' && Number.isFinite(r) ? r : 0);
@@ -85,7 +86,9 @@ function revisionIn(text: string | null): number {
 export function createSaveStore(storage: SaveStorage, { now = Date.now }: SaveStoreOptions = {}): SaveStore {
   /** The revision this store last read or wrote. */
   let revision = 0;
-  let stale = false;
+  /** The state last read or written, but for its clock, as text: a save that matches it writes nothing. */
+  let last: string | null = null;
+  const content = (state: GameState): string => JSON.stringify(encode({ ...state, clock: null }));
 
   const blobText = (state: GameState, rev: number): string => {
     const blob: SaveBlob = { version: SAVE_VERSION, revision: rev, savedAt: now(), state: encode(state) };
@@ -100,7 +103,7 @@ export function createSaveStore(storage: SaveStorage, { now = Date.now }: SaveSt
       return false;
     }
     revision += 1;
-    stale = false;
+    last = content(state);
     return true;
   };
 
@@ -111,6 +114,7 @@ export function createSaveStore(storage: SaveStorage, { now = Date.now }: SaveSt
       try {
         const loaded = read(text);
         revision = loaded.revision;
+        last = content(loaded.state);
         return loaded.state;
       } catch (e) {
         if (!(e instanceof Unreadable)) throw e;
@@ -121,13 +125,10 @@ export function createSaveStore(storage: SaveStorage, { now = Date.now }: SaveSt
     },
     save(state) {
       if (revisionIn(storage.getItem(SAVE_KEY)) > revision) {
-        stale = true;
         return 'stale';
       }
+      if (content(state) === last) return 'unchanged';
       return write(state) ? 'saved' : 'failed';
-    },
-    get stale() {
-      return stale;
     },
     exportText: (state) => blobText(state, revision),
     importText(text) {
@@ -138,7 +139,9 @@ export function createSaveStore(storage: SaveStorage, { now = Date.now }: SaveSt
         if (e instanceof Unreadable) return { ok: false };
         throw e;
       }
-      revision = Math.max(revision, revisionIn(storage.getItem(SAVE_KEY)));
+      if (revisionIn(storage.getItem(SAVE_KEY)) > revision) {
+        return { ok: false, stale: true };
+      }
       write(state);
       return { ok: true, state };
     },

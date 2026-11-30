@@ -5,7 +5,7 @@ import { App } from './App';
 import { findAll } from './vnode.test-helper';
 import { D } from '../engine/num';
 import { apply, initialState, keyOf, reveal, SWARM, type Action, type GameState, type Hex } from '../engine/engine';
-import { startFlow } from '../engine/flow.test-helper';
+import { startFocus } from '../engine/focus.test-helper';
 
 /** A first hive past ☿ and ♀, two ring-1 cells conquered with 10⁴ hive honey: 2 × 1.4, so 2 jelly. */
 const pastVenus = (): GameState => {
@@ -48,7 +48,7 @@ describe('the Swarm button', () => {
   });
 
   it('is absent outside tending and while an honesty report is owed', () => {
-    expect(ui(startFlow(pastVenus(), 0)).html()).not.toContain('Swarm ·');
+    expect(ui(startFocus(pastVenus(), 0)).html()).not.toContain('Swarm ·');
     const owing: GameState = { ...pastVenus(), honesty: { awaySeconds: 60, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) } };
     expect(ui(owing).html()).not.toContain('Swarm ·');
   });
@@ -87,7 +87,7 @@ describe('the swarm confirmation', () => {
   });
 
   it('is not shown when swarming is no longer possible', () => {
-    expect(ui(startFlow(pastVenus(), 0), true).dialog).toBeUndefined();
+    expect(ui(startFocus(pastVenus(), 0), true).dialog).toBeUndefined();
   });
 });
 

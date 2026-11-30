@@ -61,7 +61,7 @@ describe('save version 16', () => {
       expect(createSaveStore(fakeStorage({ [KEY]: v15(initialState()) })).load()).toEqual(initialState());
     });
 
-    it('caught mid-flow with an honesty report owed, loads unchanged', () => {
+    it('caught mid-focus with an honesty report owed, loads unchanged', () => {
       expect(createSaveStore(fakeStorage({ [KEY]: v15(owingReport) })).load()).toEqual(owingReport);
     });
 

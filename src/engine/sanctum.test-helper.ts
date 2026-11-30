@@ -1,7 +1,7 @@
 /** Test helpers: the first hive's ☿ and ♀ sanctums, reached and conquered. */
 import { advance, apply, initialState, keyOf, type Action, type GameState, type Hex } from './engine';
 import { D } from './num';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 
 const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
 
@@ -30,7 +30,7 @@ export function besideSanctum(planet: 'Mercury' | 'Venus', state: GameState = in
   };
 }
 
-/** Sol on the inner cell, targeting `planet`'s sanctum, flowed long enough to conquer it, then ended and the Sol taken off. */
+/** Sol on the inner cell, targeting `planet`'s sanctum, focused long enough to conquer it, then ended and the Sol taken off. */
 export function conquerSanctum(planet: 'Mercury' | 'Venus', state: GameState = initialState()): GameState {
   const { cell, inner } = SANCTUM[planet];
   const placed = run(
@@ -38,6 +38,6 @@ export function conquerSanctum(planet: 'Mercury' | 'Venus', state: GameState = i
     { type: 'place', variety: 'Sol', cell: inner, at: 0 },
     { type: 'target', cell, at: 0 },
   );
-  const flowed = advance(startFlow(placed, 0, 90), 1000, 'flow');
-  return run(flowed, { type: 'endFlow', at: 1_000_000 }, { type: 'remove', cell: inner, at: 0 });
+  const focused = advance(startFocus(placed, 0, 90), 1000, 'focus');
+  return run(focused, { type: 'endFocus', at: 1_000_000 }, { type: 'remove', cell: inner, at: 0 });
 }

@@ -90,6 +90,22 @@ export function maxBuy(state: Pick<GameState, 'unsealed' | 'zodiac' | 'honey'>, 
 }
 
 /**
+ * The per-sign counts the focus panel shows (spec 10): for each open sign, how
+ * many levels the current honey buys now, one at a time at rising cost, each
+ * sign counted on the whole of the honey, by the bulk-buy rule (`maxBuy`,
+ * `affordLevels`) that auto-buy and a shift-click use. A sign that can't
+ * afford a level, or is sealed, is left out. Zodiac order.
+ */
+export function affordableCounts(state: Pick<GameState, 'unsealed' | 'zodiac' | 'honey'>): Partial<Record<Sign, number>> {
+  const counts: Partial<Record<Sign, number>> = {};
+  for (const { name } of SIGNS) {
+    const { count } = maxBuy(state, name);
+    if (count > 0) counts[name] = count;
+  }
+  return counts;
+}
+
+/**
  * Buys one level of `sign`, spending exactly its cost, or with `max` as many
  * as honey covers (`maxBuy`). Refused outside tending, with an honesty report
  * owed (honey not yet earned can't be spent), on a sealed sign, on one with no

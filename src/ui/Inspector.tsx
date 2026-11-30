@@ -1,10 +1,10 @@
 import { fmt, fmtRate, gt, lt, lte, toNumber, type Num } from '../engine/num';
 import { AutoSwarmInspector } from './AutoSwarm';
+import { inHue } from './ElementSymbol';
 import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
-import { decanReadout, signReadout } from './zodiacReadout';
 import { textPresentation } from './glyph';
-import { queenEffectLine, queenReadout } from './QueenRow';
 import { heartStoneLines } from './Stone';
+import { inspectDecan, inspectPath, inspectPlanet, inspectQueen, inspectSign, sanctumName } from './inspectReadouts';
 import {
   absorbedShare,
   nextPoint,
@@ -12,20 +12,12 @@ import {
   supernalThreshold,
   reachesTarget,
   canTarget,
-  elementBonus,
-  rulerMultiplier,
   isPath,
-  isAnchor,
-  ANCHOR_LABEL,
   isDecan,
+  isPlanet,
   isQueenItem,
   isSign,
-  decanInfo,
-  shapeMet,
-  PATHS,
-  QUEEN_ITEMS,
   signInfo,
-  signOpen,
   targetUnlocked,
   CATALOGUE,
   isMapped,
@@ -35,12 +27,7 @@ import {
   ring,
   abyssGated,
   planetaryStanding,
-  planetRectification,
-  planetRectified,
   fillsStone,
-  rectifiedLevels,
-  signRectified,
-  SATURN_AVERSE,
   shellAt,
   shellName,
   signShellAt,
@@ -54,7 +41,6 @@ import {
   type Hive,
   type HiveRates,
   type PathName,
-  type PathEnd,
   type Planet,
   type SigilKind,
   type QueenItem,
@@ -146,12 +132,12 @@ export interface InspectorProps {
   now: () => number;
 }
 
-/** What the Inspector shows: a cell of the hive, a sign of the zodiac row, a decan, an item of the Queen row, a path on the map or the auto-swarm setting. */
-export type Inspected = Hex | Sign | Decan | QueenItem | PathName | 'autoSwarm';
+/** What the Inspector shows: a cell of the hive, a sign of the zodiac row, a decan, an item of the Queen row, a path on the map, a planet of the planet row or the auto-swarm setting. */
+export type Inspected = Hex | Sign | Decan | QueenItem | PathName | Planet | 'autoSwarm';
 
-/** The cell `inspected` names, or null when it names a sign, decan, Queen item, path or auto-swarm. */
+/** The cell `inspected` names, or null when it names a sign, decan, Queen item, path, planet or auto-swarm. */
 export const inspectedCell = (inspected: Inspected): Hex | null =>
-  inspected === 'autoSwarm' || isSign(inspected) || isDecan(inspected) || isQueenItem(inspected) || isPath(inspected) ? null : inspected;
+  inspected === 'autoSwarm' || isSign(inspected) || isDecan(inspected) || isQueenItem(inspected) || isPath(inspected) || isPlanet(inspected) ? null : inspected;
 
 /**
  * The fixed Inspector panel: the clicked cell's, sign's or Queen item's readout, one line
@@ -169,7 +155,9 @@ export function Inspector({ state, rates, inspected, dispatch, now }: InspectorP
         ? inspectQueen(inspected, state)
         : isPath(inspected)
           ? inspectPath(inspected, rates)
-          : inspect(inspected, state, rates);
+          : isPlanet(inspected)
+            ? inspectPlanet(inspected, state)
+            : inspect(inspected, state, rates);
   const cellState = cell && state.hive.cells[keyOf(cell)];
   // A sanctum's name line is dim, and an averse shell's: their glyphs are dim on the map.
   const dimName = cellState?.kind === 'sealed' && (cellState.sanctum !== null || shellAt(state.hive, keyOf(cell!)) !== null || signShellAt(state.hive, keyOf(cell!)) !== null) && isMapped(state.hive, cell!);
@@ -178,7 +166,7 @@ export function Inspector({ state, rates, inspected, dispatch, now }: InspectorP
     <aside key={JSON.stringify(inspected)} class="inspector" aria-label="Inspector">
       {lines.map((line, i) => (
         <p key={i} class={i === 0 && dimName ? 'dim' : undefined}>
-          {textPresentation(line)}
+          {inHue(textPresentation(line))}
         </p>
       ))}
       {cell && <TargetControl state={state} cell={cell} dispatch={dispatch} now={now} />}
@@ -241,7 +229,8 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
   switch (at?.kind) {
     case undefined:
     case 'unmapped':
-      if (!inTheAbyss(hive, cell)) return ['Unmapped · beyond this arc'];
+      // Under fog: no readout (spec 10). The map never inspects one.
+      if (!inTheAbyss(hive, cell)) return [];
       // The Supernals' mark stands on the Abyss before their cell is mapped (#31).
       return hive.sanctums.Supernals === k
         ? ['Supernals · beyond this arc', `Mapped once ${TUNING.abyssJelly} royal jelly has been paid in all`]
@@ -298,10 +287,6 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
   return withCrystal(lines, crystal);
 }
 
-/** A planet's sanctum by name: ♄'s adds its averse, Satariel (#35). */
-const sanctumName = (planet: Planet): string =>
-  `${PLANET_SYMBOL[planet]} Sanctum · ${planet}${planet === 'Saturn' ? ` · ${SATURN_AVERSE}` : ''}`;
-
 /** An ordinary qliphah's name line: an averse shell's name and its planet (#35) or sign (#45), or its ring. */
 function qliphahName(hive: Hive, cell: Hex): string {
   const shell = shellAt(hive, keyOf(cell));
@@ -334,66 +319,3 @@ function conquestLine(cell: Hex, state: GameState, rates: HiveRates): string | n
   const diverting = beside ? [`Diverting ${divertRate(flow.diverted)} qi/s`] : [];
   return [...drain, ...diverting].join(' · ');
 }
-
-/** A multiplier to hundredths, floored so it is never shown above what it gives: ×1.95, ×1. */
-const multiplierReadout = (x: number): string => `×${Math.floor(x * 100 + FLOAT_SLACK) / 100}`;
-
-/**
- * The Inspector's readout for `path`: its letter, name, ends and trump;
- * its one effect sentence, the base number written in; and its strength while
- * active, by which that number is scaled. Pure: the path and the rates in, lines out.
- */
-export function inspectPath(path: PathName, rates: HiveRates): string[] {
-  const { letter, ends, trump, effect } = PATHS[path];
-  const active = rates.paths.find((p) => p.path === path);
-  const end = (e: PathEnd) => (isAnchor(e) ? ANCHOR_LABEL[e] : PLANET_SYMBOL[e]);
-  return [
-    `${letter} ${path} · ${end(ends[0])}–${end(ends[1])} · ${trump}`,
-    effect,
-    active ? `Active · ${multiplierReadout(active.strength)}` : 'Not active',
-  ];
-}
-
-/**
- * The Inspector's readout for `sign`: a sealed sign's one line, its name and
- * ruler; an open sign's three, its readout as the row shows it, what a level
- * adds to its ruler's multiplier and that multiplier, from every sign it
- * rules, and the honey bonus of its whole triplicity. Pure: the sign and the
- * game state in, lines out.
- */
-export function inspectSign(sign: Sign, state: GameState): string[] {
-  const details = signInfo(sign);
-  const ruler = PLANET_SYMBOL[details.ruler];
-  // Open first: the copy test reads `!` in code beside JSX-like text as copy.
-  if (signOpen(state, sign)) {
-    // As the levels count in this hive: a rectified sign's for more (#46).
-    const counted = rectifiedLevels(state.hive, state.zodiac);
-    const bonus = Math.round((elementBonus(counted, details.element) - 1) * 100);
-    const multiplier = rulerMultiplier(counted, details.ruler) * planetRectification(state.hive, details.ruler);
-    return [
-      signReadout(state, details),
-      ...(signRectified(state.hive, sign) ? [`Rectified until the swarm · its levels count ${multiplierReadout(TUNING.rectified.sign)}`] : []),
-      `ruled by ${ruler} · +${percent(TUNING.zodiac.rulerBonus)} a level · ${ruler} ${multiplierReadout(multiplier)} once per route`,
-      ...(planetRectified(state.hive, details.ruler) ? [`${ruler} rectified until the swarm · ${multiplierReadout(TUNING.rectified.planet)}`] : []),
-      `${ELEMENT_SYMBOL[details.element]} ${details.element} honey +${bonus}%`,
-    ];
-  }
-  return [`${details.symbol} ${details.name} · ruled by ${ruler} · sealed`];
-}
-
-/**
- * The Inspector's readout for `decan`: its readout as the row shows it (level
- * and next cost), its effect line, and whether its ruler's glyphs form its
- * shape on the hive now.
- */
-export const inspectDecan = (decan: Decan, state: GameState): string[] => [
-  decanReadout(state, decan),
-  decanInfo(decan).line,
-  shapeMet(state.hive, decan) ? 'Shape met' : 'Shape not met',
-];
-
-/** The Inspector's readout for a Queen row item: its readout as the row shows it (level and next cost), then its effect. */
-export const inspectQueen = (item: QueenItem, state: GameState): string[] => [
-  queenReadout(state, QUEEN_ITEMS.find((q) => q.item === item)!),
-  queenEffectLine(state, item),
-];

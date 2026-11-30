@@ -19,7 +19,7 @@ import {
   type Hex,
 } from '../engine/engine';
 import { gt, gte, mul } from '../engine/num';
-import { FLOW_SECONDS, type Player } from './run';
+import { FOCUS_SECONDS, type Player } from './run';
 import {
   buyCheapestAffordable,
   freeCells,
@@ -132,7 +132,7 @@ const asLaidOutOrSolBeside = (state: GameState, cell: Hex, at: number): GameStat
  * or after the Sol swap or move, passing over the rest, the Goal's sanctum
  * among them. With nothing diverting, nothing changes.
  *
- * In a hive that can swarm, a sanctum the coming flow session would not
+ * In a hive that can swarm, a sanctum the coming focus session would not
  * finish is neither put first nor kept (`stallsOn`, #75), whether the Goal
  * names it or the hive targeted it itself after a conquest: a cycle spent on
  * it conquers nothing, and the stall rule then swarms the hive with nearer
@@ -158,13 +158,13 @@ function targetTowardGoalSanctum(state: GameState, at: number): GameState {
   return state;
 }
 
-/** Whether one flow session's diversion into `cell`, at the rate `state` is laid out for, covers the resistance it has left. */
+/** Whether one focus session's diversion into `cell`, at the rate `state` is laid out for, covers the resistance it has left. */
 const fallsThisSession = (state: GameState, cell: Hex): boolean =>
-  gte(mul(divertedInto(state, cell), FLOW_SECONDS), resistanceLeft(state, cell));
+  gte(mul(divertedInto(state, cell), FOCUS_SECONDS), resistanceLeft(state, cell));
 
 /**
  * Whether targeting `cell` would stall the hive into a swarm (#75): a sanctum
- * the coming flow session would not finish, in a hive that can swarm. An
+ * the coming focus session would not finish, in a hive that can swarm. An
  * ordinary qliphah never counts, and no cell does in a hive that cannot swarm.
  */
 function stallsOn(state: GameState, cell: Hex): boolean {

@@ -6,7 +6,7 @@ import { findAll } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
 import { apply, initialState, reveal, type Action, type Content, type Decan, type GameState } from '../engine/engine';
-import { startFlow } from '../engine/flow.test-helper';
+import { startFocus } from '../engine/focus.test-helper';
 
 /** A game in Citrinitas holding `honey`, with `revealed` decans, its Grimoire concepts revealed. */
 const citrinitas = (honey: number, revealedDecans: Decan[] = ['Aries I', 'Aries II', 'Aries III'], over: Partial<GameState> = {}): GameState =>
@@ -61,7 +61,7 @@ describe('the decans in the Zodiac tab', () => {
   });
 
   it('are not shown outside tending', () => {
-    expect(ui(startFlow(citrinitas(1e9), 0)).decans).toHaveLength(0);
+    expect(ui(startFocus(citrinitas(1e9), 0)).decans).toHaveLength(0);
   });
 
   it('use gold and ground only, never an element hue', () => {

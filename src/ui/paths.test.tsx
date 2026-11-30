@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { signal } from '@preact/signals';
 import { App, type Inspected } from './App';
-import { inspectPath } from './Inspector';
+import { inspectPath } from './inspectReadouts';
 import { findAll } from './vnode.test-helper';
 import { apply, hiveRates, initialState, type Action, type GameState, type Hex } from '../engine/engine';
 
@@ -46,16 +46,16 @@ describe('inspectPath', () => {
 });
 
 describe('a path letter on the map', () => {
-  const flowing = (s: GameState): GameState => ({ ...s, session: { ...s.session, mode: 'flow' } });
+  const focusing = (s: GameState): GameState => ({ ...s, session: { ...s.session, mode: 'focus' } });
 
   it('inspects its path when clicked, and the Inspector shows the path’s lines', () => {
     const inspected = signal<Inspected | null>(null);
     const props = { dispatch: () => {}, now: () => 0, picked: signal(null), drag: signal(null), inspected, begin: signal(null) };
-    const tree = App({ state: signal(flowing(samekh())), ...props });
+    const tree = App({ state: signal(focusing(samekh())), ...props });
     const letter = findAll(tree, (n) => n.props['data-path'] === 'Samekh')[0]!;
     (letter.props.onClick as () => void)();
     expect(inspected.value).toBe('Samekh');
-    const panel = findAll(App({ state: signal(flowing(samekh())), ...props }), (n) => n.props.class === 'inspector')[0]!;
+    const panel = findAll(App({ state: signal(focusing(samekh())), ...props }), (n) => n.props.class === 'inspector')[0]!;
     expect(findAll(panel, (n) => n.type === 'p').map((n) => String(n.props.children))).toEqual([
       'ס Samekh · ☉–☽ · Temperance',
       'Tide releases ×1.5',
@@ -70,7 +70,7 @@ describe('a path from the Heart', () => {
     const s = { ...initialState(), swarms: 1, unsealed: ['Saturn'] as const, abyssCrossed: true };
     const cells = { ...s.hive.cells, '1,0': { kind: 'open' } as const, '2,0': { kind: 'open' } as const };
     const contents = { '1,0': { kind: 'glyph', planet: 'Mercury', variety: 'Hermes' }, '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' } } as const;
-    return { ...s, unsealed: ['Saturn'], session: { ...s.session, mode: 'flow' }, hive: { ...s.hive, cells, contents } };
+    return { ...s, unsealed: ['Saturn'], session: { ...s.session, mode: 'focus' }, hive: { ...s.hive, cells, contents } };
   };
 
   it('names the Heart as its end in the Inspector', () => {
@@ -111,7 +111,7 @@ describe('a path from the Supernals cell', () => {
     const hermes = { kind: 'glyph', planet: 'Mercury', variety: 'Hermes' } as const;
     const contents = { '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' }, '3,0': hermes, '4,0': hermes, '5,0': hermes } as const;
     const hive = { ...s.hive, cells, contents, sanctums: { ...s.hive.sanctums, Supernals: '5,0' } };
-    return { ...s, unsealed: ['Saturn'], session: { ...s.session, mode: 'flow' }, hive };
+    return { ...s, unsealed: ['Saturn'], session: { ...s.session, mode: 'focus' }, hive };
   };
 
   it('names the Supernals as its end in the Inspector, each line fitting', () => {

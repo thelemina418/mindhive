@@ -6,7 +6,7 @@ import type { VNode } from 'preact';
 import { findAll } from './vnode.test-helper';
 import { D } from '../engine/num';
 import { advance, apply, goal, initialState, type GameState } from '../engine/engine';
-import { startFlow } from '../engine/flow.test-helper';
+import { startFocus } from '../engine/focus.test-helper';
 import { allCss } from './css.test-helper';
 
 const THIN = '\u2009';
@@ -83,18 +83,24 @@ describe('App', () => {
           continue;
         }
         locked++;
-        expect(g).toMatch(new RegExp(`<text[^>]*class="lock ${c.lock.toLowerCase()}"[^>]*>${symbol[c.lock as keyof typeof symbol]}</text>`));
+        expect(g).toMatch(new RegExp(`<text[^>]*class="lock"[^>]*><tspan class="element ${c.lock.toLowerCase()}">${symbol[c.lock as keyof typeof symbol]}</tspan></text>`));
       }
       expect(locked).toBeGreaterThan(0);
-      const css = allCss();
-      for (const e of ['water', 'air', 'earth']) {
-        expect(css).toMatch(new RegExp(`\\.lock\\.${e}\\s*\\{[^}]*fill\\s*:\\s*var\\(--${e}\\)`));
-      }
     });
 
-    it('shows the allowance as name · number · effect readouts', () => {
-      expect(html()).toContain('☉ Sol · 1 left');
-      expect(html()).toContain('☽ Luna · 1 left');
+    it('draws the element symbol in the Inspector in its element’s hue', () => {
+      const s = initialState();
+      const [k, c] = Object.entries(s.hive.cells).find(([, c]) => c.kind === 'sealed' && c.lock !== null)!;
+      const lock = (c as { lock: string }).lock;
+      const [q, r] = k.split(',').map(Number) as [number, number];
+      const h = render(<App state={signal(s)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal({ q, r })} begin={signal(null)} />);
+      const symbol = { Water: '🜄', Air: '🜁', Earth: '🜃' }[lock];
+      expect(h).toContain(`<p>Accepts <span class="element ${lock.toLowerCase()}">${symbol}</span> only</p>`);
+    });
+
+    it('shows the allowance in the planet row as glyph, name and how many are left', () => {
+      expect(html()).toContain('☉ Sun · 1 left');
+      expect(html()).toContain('☽ Moon · 1 left');
     });
 
     it('counts a placed glyph against its allowance', () => {
@@ -103,7 +109,7 @@ describe('App', () => {
         ...s,
         hive: { ...s.hive, contents: { '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' } as const } },
       };
-      expect(render(<App state={signal(placed)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />)).toContain('☉ Sol · 0 left');
+      expect(render(<App state={signal(placed)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />)).toContain('☉ Sun · 0 left');
     });
 
     it('puts no colour in the hive markup itself', () => {
@@ -129,22 +135,33 @@ describe('App', () => {
       expect(body).toMatch(/pointer-events\s*:\s*all/);
     });
 
-    it('gives a hue to qi in motion and locked qliphoth’s symbols, and nothing else', () => {
-      const css = allCss();
-      const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, sel, body]) => ({ sel: sel!.trim(), body: body! }));
-      const fill = (sel: string) => rules.find((r) => r.sel === sel)?.body.match(/fill\s*:\s*([^;]+)/)?.[1]!.trim();
-      expect(fill('.qi.raw')).toBe('var(--qi)');
-      expect(fill('.qi.water')).toBe('var(--water)');
-      expect(fill('.qi.air')).toBe('var(--air)');
-      expect(fill('.qi.earth')).toBe('var(--earth)');
-      for (const { sel, body } of rules) {
-        const qi = /\.qi\b/.test(sel);
-        const lock = /\.lock\.(water|air|earth)$/.test(sel);
+    it('gives a hue to qi in motion and element symbols, and nothing else', () => {
+      const css = allCss().replace(/\/\*[\s\S]*?\*\//g, '');
+      const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, sel, body]) => ({ sel: sel!.trim(), sels: sel!.split(',').map((x) => x.trim()), body: body! }));
+      const prop = (body: string | undefined, name: string) => body?.match(new RegExp(`(?:^|[;\\s])${name}\\s*:\\s*([^;]+)`))?.[1]!.trim();
+      /** The --hue set for `sel`, alone or in a selector list. */
+      const hueOf = (sel: string) => prop(rules.find((r) => r.sels.includes(sel))?.body, '--hue');
+      const of = (sel: string, name: string) => prop(rules.find((r) => r.sel === sel)?.body, name);
+      // A qi dot, a mote and an element's symbol each draw in the --hue its element sets; raw qi's is pale gold.
+      expect(of('.qi', 'fill')).toBe('var(--hue)');
+      expect(of('.mote', 'fill')).toBe('var(--hue)');
+      expect(of('.element', 'color')).toBe('var(--hue)');
+      expect(of('.element', 'fill')).toBe('var(--hue)');
+      expect(hueOf('.qi.raw')).toBe('var(--qi)');
+      expect(hueOf('.mote.raw')).toBe('var(--qi)');
+      for (const e of ['fire', 'water', 'air', 'earth', 'spirit']) for (const kind of ['element', 'qi', 'mote']) expect(hueOf(`.${kind}.${e}`), `${kind} ${e}`).toBe(`var(--${e})`);
+      for (const { sel, sels, body } of rules) {
+        const qi = /\.(qi|mote)\b/.test(sel);
+        const hued = sels.map((x) => x.match(/^\.(?:element|qi|mote)\.(fire|water|air|earth|spirit|raw)$/)?.[1]);
         // Colour is written literally only as a token on :root.
         if (sel !== ':root') expect(body, sel).not.toMatch(/#[0-9a-f]{3,8}\b|rgb|hsl|oklch/i);
-        // Element hues, and pale gold qi, are used only by qi dots; a lock symbol takes its own element's hue (hue is element only).
-        if (lock) expect(body, sel).toMatch(new RegExp(`var\\(--${sel.split('.').pop()}\\)`));
-        else if (!qi) expect(body, sel).not.toMatch(/var\(--(fire|water|air|earth|spirit|qi)\)/);
+        // Element hues, and pale gold qi, are set only as the --hue of qi dots, diversion motes and element symbols, each its own element's (hue is element only).
+        if (hued.every((e) => e !== undefined)) {
+          const token = hued[0] === 'raw' ? 'qi' : hued[0];
+          expect(new Set(hued).size, sel).toBe(1);
+          expect(body.trim(), sel).toBe(`--hue: var(--${token});`);
+        } else if (sel === '.element') expect(body, sel).not.toMatch(/var\(--(fire|water|air|earth|spirit|qi)\)/);
+        else if (!qi) expect(body, sel).not.toMatch(/var\(--(fire|water|air|earth|spirit|qi|hue)\)/);
       }
     });
   });
@@ -170,11 +187,11 @@ describe('App', () => {
     };
     /** A first session of one minute, ended and dismissed back to tending. */
     const played = () => {
-      const s = apply(advance(startFlow(initialState(), 0), 60, 'flow'), { type: 'endFlow', at: 60_000 });
+      const s = apply(advance(startFocus(initialState(), 0), 60, 'focus'), { type: 'endFocus', at: 60_000 });
       return apply(s, { type: 'dismiss', at: 60_000 });
     };
 
-    it('holds exactly the seven things on a fresh game', () => {
+    it('holds exactly the eight things on a fresh game', () => {
       const v = ui(initialState());
       const html = v.html();
       // The hive with the Heart and the bordering qliphah.
@@ -184,11 +201,12 @@ describe('App', () => {
       // Honey 0 and the Goal.
       expect(html).toContain('Honey</span> · <span class="number">0<');
       expect(html).toContain(goal(initialState()));
-      // Begin flow in the bar, and Sol and Luna, unplaced: the only controls.
-      expect(v.buttons()).toEqual(['Begin flow', '☉ Sol · 1 left', '☽ Luna · 1 left']);
-      // Nothing else: the bar, the ledger, and the map beside the side column.
+      // Begin focus in the bar; the planet row, ☉ and ☽ unplaced and the rest sealed; then the Zodiac's twelve signs.
+      expect(v.buttons().slice(0, 8)).toEqual(['Begin focus', '☽ Moon · 1 left', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
+      expect(v.buttons().slice(8)).toEqual(['Aries', 'Taurus', 'Gemini', '♋\uFE0E Cancer · 0 · 80', '♌\uFE0E Leo · 0 · 50', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']);
+      // Nothing else: the bar, the ledger, the planet row, and the map beside the side column.
       const screen = v.tree() as VNode<{ children: unknown[] }>;
-      expect(screen.props.children.filter(Boolean)).toHaveLength(3);
+      expect(screen.props.children.filter(Boolean)).toHaveLength(4);
       // The docked Inspector reads the Heart.
       expect(html).toMatch(/class="inspector"[^>]*><p>Heart<\/p>/);
       expect(html).not.toContain('Save');
@@ -198,12 +216,12 @@ describe('App', () => {
 
     it('shows the Almanac and Grimoire entries once the first session has ended', () => {
       const v = ui(played());
-      expect(v.buttons()).toEqual(expect.arrayContaining(['Almanac', 'Grimoire', 'Begin flow']));
+      expect(v.buttons()).toEqual(expect.arrayContaining(['Almanac', 'Grimoire', 'Begin focus']));
     });
 
-    it('keeps the entries in the bar on the flow screen, beside the clock (Pause) and End', () => {
-      const v = ui(startFlow(played(), 120_000));
-      expect(v.buttons()).toEqual(['Pause', 'End', 'Hive', 'Almanac', 'Grimoire']);
+    it('keeps the entries in the bar on the focus screen, beside the clock (Pause) and End', () => {
+      const v = ui(startFocus(played(), 120_000));
+      expect(v.buttons().slice(0, 5)).toEqual(['Pause', 'End', 'Hive', 'Almanac', 'Grimoire']);
     });
 
     for (const entry of ['Almanac', 'Grimoire'] as const) {

@@ -1,0 +1,108 @@
+import { centre, corners, drawnAs, SIZE } from './mapGeometry';
+import { cellsWithin, HIVE_RADIUS, keyOf, ring, type Hex, type Hive } from '../engine/engine';
+
+/**
+ * The map's marks of spec 10: a sealed cell's hatching, the target's trace,
+ * the fog over unmapped cells and the selection outline.
+ */
+
+/** The gap between hatch lines on a sealed cell, and the target's denser gap, in SVG units. */
+export const HATCH = SIZE * 0.3;
+export const HATCH_TARGET = SIZE * 0.18;
+/** How far the hatching reaches from a cell's centre: just inside its outline. */
+const HATCH_SIZE = SIZE * 0.86;
+/** The hatching's two directions, crossing. */
+const HATCH_ANGLES = [Math.PI / 4, (3 * Math.PI) / 4];
+
+/**
+ * The part of the line through `(px, py)` along unit `(dx, dy)` inside a
+ * flat-top hex of `size` centred on the origin, as [t0, t1], or null when it
+ * misses. Each edge keeps the side its outward normal points away from.
+ */
+function clipToHex(px: number, py: number, dx: number, dy: number, size: number): [number, number] | null {
+  let [t0, t1] = [-Infinity, Infinity];
+  const apothem = (size * Math.sqrt(3)) / 2;
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI / 6 + (Math.PI / 3) * i;
+    const [nx, ny] = [Math.cos(a), Math.sin(a)];
+    const along = nx * dx + ny * dy;
+    const room = apothem - (nx * px + ny * py);
+    if (Math.abs(along) < 1e-9) {
+      if (room < 0) return null;
+    } else if (along > 0) t1 = Math.min(t1, room / along);
+    else t0 = Math.max(t0, room / along);
+  }
+  return t1 - t0 > 1e-6 ? [t0, t1] : null;
+}
+
+/**
+ * A sealed cell's cross-hatching, the engraver's dark mass: two families of
+ * parallel lines `spacing` apart, clipped to the hex. Line work only, the same
+ * whatever the cell's resistance.
+ */
+export function Hatch({ x, y, spacing }: { x: number; y: number; spacing: number }) {
+  const segments: string[] = [];
+  for (const angle of HATCH_ANGLES) {
+    const [dx, dy] = [Math.cos(angle), Math.sin(angle)];
+    const [mx, my] = [-dy, dx];
+    const reach = Math.floor(HATCH_SIZE / spacing);
+    for (let n = -reach; n <= reach; n++) {
+      // Offset by half a gap, so no line runs through the centre mark.
+      const off = (n + 0.5) * spacing;
+      const [px, py] = [mx * off, my * off];
+      const hit = clipToHex(px, py, dx, dy, HATCH_SIZE);
+      if (!hit) continue;
+      const [a, b] = hit;
+      const f = (v: number) => v.toFixed(2);
+      segments.push(`M${f(x + px + dx * a)} ${f(y + py + dy * a)}L${f(x + px + dx * b)} ${f(y + py + dy * b)}`);
+    }
+  }
+  return <path class="hatch" d={segments.join('')} />;
+}
+
+/**
+ * The target's absorbed share, a heavier stroke along its outline from the
+ * top-left corner, clockwise (along the top edge first), `share` of the way
+ * round (the Burin Rule: strokes, never fills).
+ */
+export function Trace({ x, y, share }: { x: number; y: number; share: number }) {
+  const size = SIZE * 0.94;
+  // Corners clockwise from the top-left (240°), round to it again.
+  const at = (i: number): [number, number] => {
+    const a = (Math.PI / 3) * (4 + i);
+    return [x + size * Math.cos(a), y + size * Math.sin(a)];
+  };
+  const edges = Math.min(1, share) * 6;
+  const whole = Math.floor(edges);
+  const pts = Array.from({ length: whole + 1 }, (_, i) => at(i));
+  const part = edges - whole;
+  if (part > 1e-6) {
+    const [[ax, ay], [bx, by]] = [at(whole), at(whole + 1)];
+    pts.push([ax + (bx - ax) * part, ay + (by - ay) * part]);
+  }
+  return <polyline class="trace" data-share={share.toFixed(3)} points={pts.map(([px, py]) => `${px.toFixed(2)},${py.toFixed(2)}`).join(' ')} />;
+}
+
+/**
+ * Fog over the unmapped cells (spec 10): a veil of ground over the lattice,
+ * one hex per cell, thicker the further it lies from the Heart, so the field
+ * fades toward the map's edge while its extent still shows through.
+ */
+export function Fog({ hive }: { hive: Hive }) {
+  const fogged = cellsWithin(HIVE_RADIUS).filter((c) => drawnAs(hive, c) === 'unmapped');
+  if (!fogged.length) return null;
+  const far = Math.max(...fogged.map(ring));
+  const near = Math.min(...fogged.map(ring));
+  const thickness = (c: Hex) => (far === near ? 0.4 : 0.25 + 0.45 * ((ring(c) - near) / (far - near)));
+  return (
+    <g class="fog" aria-hidden="true">
+      {fogged.map((c) => {
+        const [x, y] = centre(c);
+        return <polygon key={keyOf(c)} class="veil" points={corners(x, y, SIZE)} opacity={thickness(c).toFixed(2)} />;
+      })}
+    </g>
+  );
+}
+
+/** The inspected cell's outline, full gold, just outside the cell: drawn outside every cell's group, so a dimmed qliphah's never dims it. */
+export const Selection = ({ cell }: { cell: Hex }) => <polygon class="selection" points={corners(...centre(cell), SIZE * 1.04)} />;

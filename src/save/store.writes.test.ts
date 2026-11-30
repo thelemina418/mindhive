@@ -3,6 +3,9 @@ import { createSaveStore } from './store';
 import { fakeStorage, KEY, played, TRUST_STATES, UNREADABLE } from './store.test-helper';
 import { initialState } from '../engine/engine';
 
+/** A state that differs from the others made by it: a save never skips it as unchanged. */
+const differs = (i: number) => ({ ...initialState(), credited: i + 1 });
+
 describe('export and import', () => {
   it('exports text that import restores exactly', () => {
     const text = createSaveStore(fakeStorage()).exportText(played);
@@ -20,13 +23,15 @@ describe('export and import', () => {
     }
   });
 
-  it('forces its write past a newer save in storage, and becomes the newest', () => {
+  it('writes the import as the next revision of the save this tab loaded', () => {
     const storage = fakeStorage();
     const other = createSaveStore(storage);
-    for (let i = 0; i < 5; i++) other.save(initialState());
+    for (let i = 0; i < 5; i++) other.save(differs(i));
     const text = createSaveStore(fakeStorage()).exportText(played);
 
-    createSaveStore(storage).importText(text);
+    const store = createSaveStore(storage);
+    store.load();
+    store.importText(text);
 
     const blob = JSON.parse(storage.data.get(KEY)!);
     expect(blob.revision).toBe(6);
@@ -67,8 +72,6 @@ describe('stale-tab guard', () => {
     expect(older.save(initialState())).toBe('stale');
 
     expect(storage.data.get(KEY)).toBe(before);
-    expect(older.stale).toBe(true);
-    expect(newer.stale).toBe(false);
   });
 
   describe('always permits the write when the stored save', () => {
@@ -83,24 +86,19 @@ describe('stale-tab guard', () => {
         const storage = fakeStorage(text === undefined ? {} : { [KEY]: text });
         const store = createSaveStore(storage);
         expect(store.save(played)).toBe('saved');
-        expect(store.stale).toBe(false);
         expect(createSaveStore(storage).load()).toEqual(played);
       });
     }
   });
 
-  it('lets an explicit import force its write past a newer save, and is no longer stale', () => {
+  it('refuses an import from a tab older than the stored save, as it refuses a write', () => {
     const { storage, older, newer } = twoTabs();
-    for (let i = 0; i < 3; i++) newer.save(initialState());
-    older.save(initialState());
-    expect(older.stale).toBe(true);
+    newer.save(played);
+    const before = storage.data.get(KEY);
 
-    expect(older.importText(createSaveStore(fakeStorage()).exportText(played)).ok).toBe(true);
+    expect(older.importText(createSaveStore(fakeStorage()).exportText(played))).toEqual({ ok: false, stale: true });
 
-    expect(older.stale).toBe(false);
-    expect(createSaveStore(storage).load()).toEqual(played);
-    expect(older.save(played)).toBe('saved');
-    expect(newer.save(initialState())).toBe('stale');
+    expect(storage.data.get(KEY)).toBe(before);
   });
 
   it('does not claim the revision when storage throws on write', () => {
@@ -115,13 +113,12 @@ describe('stale-tab guard', () => {
     flaky.load();
 
     expect(flaky.save(played)).toBe('failed');
-    expect(flaky.stale).toBe(false);
 
     // Another tab writes revision 2. Had the failed write claimed 2, the
     // flaky tab would now overwrite it instead of seeing it as newer.
     const other = createSaveStore(storage);
     other.load();
-    other.save(initialState());
+    other.save(differs(1));
     expect(flaky.save(played)).toBe('stale');
   });
 });

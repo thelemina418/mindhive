@@ -12,11 +12,11 @@ const noop = () => {};
 const HEART = { q: 0, r: 0 };
 const tree = (state: GameState) =>
   App({ state: signal(state), dispatch: noop, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) });
-const flowing = (s: GameState): GameState => ({ ...s, session: { ...s.session, mode: 'flow' } });
+const focusing = (s: GameState): GameState => ({ ...s, session: { ...s.session, mode: 'focus' } });
 
 describe('Spirit in the UI', () => {
   it('draws the route leaving a meeting in Spirit’s hue', () => {
-    const dots = findAll(tree(flowing(laid(FOUR))), (n) => String(n.props.class).split(' ').includes('qi'));
+    const dots = findAll(tree(focusing(laid(FOUR))), (n) => String(n.props.class).split(' ').includes('qi'));
     const spirit = dots.filter((n) => n.props['data-tint'] === 'Spirit');
     expect(spirit.length).toBeGreaterThan(0);
     expect(spirit.every((n) => n.props.class === 'qi spirit' && n.props['data-source'] === '3,0')).toBe(true);

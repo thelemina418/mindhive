@@ -22,3 +22,13 @@ export function findAll(tree: unknown, match: (node: VNode<Props>) => boolean): 
   if (typeof node.type === 'function') return findAll((node.type as (p: Props) => unknown)(node.props), match);
   return [...(match(node) ? [node] : []), ...findAll(node.props.children, match)];
 }
+
+/** Test helper: the text in `tree`, as a browser would show it, rendering child function components along the way. */
+export function textContent(tree: unknown): string {
+  if (Array.isArray(tree)) return tree.map(textContent).join('');
+  if (typeof tree === 'string' || typeof tree === 'number') return String(tree);
+  if (!tree || typeof tree !== 'object' || !('props' in tree)) return '';
+  const node = tree as VNode<Props>;
+  if (typeof node.type === 'function') return textContent((node.type as (p: Props) => unknown)(node.props));
+  return textContent(node.props.children);
+}

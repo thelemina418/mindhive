@@ -17,6 +17,7 @@ import { fallenShells, fallenSignShells } from './shells';
 
 /** A concept the Grimoire can hold: a fixed one, or a planet's variety to come at a variety level (TUNING.varietyLevels). */
 export type Concept =
+  | 'Opening'
   | 'Heart'
   | 'Qliphoth'
   | 'Element lock'
@@ -97,13 +98,20 @@ const listOrder = (c: Concept): number => {
   return fixed >= 0 ? fixed : CONCEPTS.length;
 };
 
-/** The appeared entries, in the Grimoire's order, each with whether it has been opened. */
+/**
+ * The Grimoire's first entry (spec 10, #85): the Opening's words, present and
+ * seen from the start of every game, so the save never records it.
+ */
+const OPENING_ENTRY: GrimoireEntry = { concept: 'Opening', seen: true };
+
+/** The Opening, then the appeared entries in the Grimoire's order, each with whether it has been opened. */
 export function grimoireEntries(state: { readonly grimoire: Grimoire }): readonly GrimoireEntry[] {
   const { appeared, seen } = state.grimoire;
-  return [...appeared]
+  const listed = [...appeared]
     .map((concept, i) => ({ concept, i }))
     .sort((a, b) => listOrder(a.concept) - listOrder(b.concept) || a.i - b.i)
     .map(({ concept }) => ({ concept, seen: seen.includes(concept) }));
+  return [OPENING_ENTRY, ...listed];
 }
 
 /** Whether any appeared entry is still unopened: the Grimoire entry point's quiet dot. */

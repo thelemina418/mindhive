@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { apply, elementBonus, hiveRates, initialState, keyOf, maxBuy, NONE_AWAY, readyToTend, reveal, signCost, signOpen, SIGNS, type Action, type GameState, type Hex, type Sign } from './engine';
+import { affordableCounts, apply, elementBonus, hiveRates, initialState, keyOf, maxBuy, NONE_AWAY, reveal, signCost, signOpen, SIGNS, type Action, type GameState, type Hex, type Sign } from './engine';
 import { D, toNumber } from './num';
 import { conquerSanctum } from './sanctum.test-helper';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 
 const cost = (state: GameState, sign: Sign) => {
   const c = signCost(state, sign);
@@ -91,7 +91,7 @@ describe('buySign', () => {
 
   describe('is a no-op, returning the same state,', () => {
     const cases: Record<string, [GameState, Sign]> = {
-      'outside tending': [startFlow(withHoney(1000), 0), 'Leo'],
+      'outside tending': [startFocus(withHoney(1000), 0), 'Leo'],
       'with an honesty report owed': [withHoney(1000, { ...initialState(), honesty: { ...NONE_AWAY, awaySeconds: 60 } }), 'Leo'],
       'on a sealed sign': [withHoney(1e9), 'Gemini'],
       'when unaffordable': [withHoney(49), 'Leo'],
@@ -233,7 +233,7 @@ describe('buySign with max', () => {
 
   describe('is a no-op, returning the same state,', () => {
     const cases: Record<string, [GameState, Sign]> = {
-      'outside tending': [startFlow(withHoney(1000), 0), 'Leo'],
+      'outside tending': [startFocus(withHoney(1000), 0), 'Leo'],
       'with an honesty report owed': [withHoney(1000, { ...initialState(), honesty: { ...NONE_AWAY, awaySeconds: 60 } }), 'Leo'],
       'on a sealed sign': [withHoney(1e9), 'Gemini'],
       'when unaffordable': [withHoney(49), 'Leo'],
@@ -246,17 +246,22 @@ describe('buySign with max', () => {
   });
 });
 
-describe('readyToTend with signs', () => {
+describe('affordableCounts', () => {
   const withHoney = (n: number, state: GameState = initialState()): GameState => ({ ...state, honey: D(n) });
 
-  it('adds each affordable open sign once, however many levels honey covers', () => {
-    expect(readyToTend(withHoney(49))).toBe(2);
-    expect(readyToTend(withHoney(50))).toBe(3);
-    expect(readyToTend(withHoney(1e6))).toBe(4);
+  // Leo 50, 80, 128 …; Cancer 80, 128 …: each row on the whole of the honey, one level at a time at rising cost.
+  it('gives each open sign the levels the honey buys now, counted on its own', () => {
+    expect(affordableCounts(withHoney(130))).toEqual({ Leo: 2, Cancer: 1 });
+    expect(affordableCounts(withHoney(258))).toEqual({ Leo: 3, Cancer: 2 });
   });
 
-  it('counts a sign only once it is open', () => {
-    const mercury = { ...initialState(), unsealed: ['Mercury' as const] };
-    expect(readyToTend(withHoney(1e6, mercury)) - readyToTend(withHoney(0, mercury))).toBe(4);
+  it('leaves out a sign it can’t afford a level of, and every sealed sign', () => {
+    expect(affordableCounts(withHoney(49))).toEqual({});
+    expect(affordableCounts(withHoney(79))).toEqual({ Leo: 1 });
+    expect(Object.keys(affordableCounts(withHoney(1e9)))).toEqual(['Cancer', 'Leo']);
+  });
+
+  it('counts from each sign’s current level', () => {
+    expect(affordableCounts(withHoney(130, { ...initialState(), zodiac: { Leo: 1 } }))).toEqual({ Leo: 1, Cancer: 1 });
   });
 });

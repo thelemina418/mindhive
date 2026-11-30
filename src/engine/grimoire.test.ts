@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, apply, grimoireEntries, hasUnseen, initialState, reveal, type Action, type CellState, type GameState, type Variety } from './engine';
 import { D } from './num';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 
-const appeared = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
+/** The appeared entries, in order: every entry but the Opening, which is always first (#85). */
+const appeared = (s: GameState) => grimoireEntries(s).map((e) => e.concept).filter((c) => c !== 'Opening');
 
 describe('the Grimoire', () => {
-  it('has Heart, Qliphoth, Element lock and Sanctum appeared, unseen, in a fresh game, and nothing else', () => {
+  it('has the Opening, seen, then Heart, Qliphoth, Element lock and Sanctum appeared, unseen, in a fresh game, and nothing else', () => {
     // Every first hive holds a locked qliphah and both sanctums in ring 2, within the map.
     expect(grimoireEntries(initialState())).toEqual([
+      { concept: 'Opening', seen: true },
       { concept: 'Heart', seen: false },
       { concept: 'Qliphoth', seen: false },
       { concept: 'Element lock', seen: false },
@@ -46,11 +48,11 @@ describe('the Grimoire', () => {
   const B = { q: 2, r: 0 };
   const place = (variety: Variety, cell: typeof A): Action => ({ type: 'place', variety, cell, at: 0 });
   const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
-  /** Sol on B behind Luna on A: routed, tinted Water at the Heart, Samekh active, Tide fixed in flow. */
+  /** Sol on B behind Luna on A: routed, tinted Water at the Heart, Samekh active, Tide fixed in focus. */
   const lunaPuzzle = () => run(initialState(), place('Sol', B), place('Luna', A));
-  /** A visible flow session of `seconds` on `s`, ended and dismissed back to tending. */
-  const flowFor = (s: GameState, seconds: number) => {
-    const ended = apply(advance(startFlow(s, 0), seconds, 'flow'), { type: 'endFlow', at: seconds * 1000 });
+  /** A visible focus session of `seconds` on `s`, ended and dismissed back to tending. */
+  const focusFor = (s: GameState, seconds: number) => {
+    const ended = apply(advance(startFocus(s, 0), seconds, 'focus'), { type: 'endFocus', at: seconds * 1000 });
     return apply(ended, { type: 'dismiss', at: seconds * 1000 });
   };
 
@@ -84,21 +86,21 @@ describe('the Grimoire', () => {
     expect(appeared(lunaPuzzle())).toEqual(['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Sun', 'Moon', 'Route', 'Tint', 'Paths']);
   });
 
-  it('reveals Tide on the first Tide fixed in flow, through advance', () => {
-    const flowing = startFlow(lunaPuzzle(), 0);
-    expect(appeared(flowing)).not.toContain('Tide');
-    expect(appeared(advance(flowing, 10, 'flow'))).toContain('Tide');
+  it('reveals Tide on the first Tide fixed in focus, through advance', () => {
+    const focusing = startFocus(lunaPuzzle(), 0);
+    expect(appeared(focusing)).not.toContain('Tide');
+    expect(appeared(advance(focusing, 10, 'focus'))).toContain('Tide');
   });
 
   it('reveals Tide through advanceTo as well', () => {
-    const flowing = advanceTo(startFlow(lunaPuzzle(), 0), 0);
-    expect(appeared(advanceTo(flowing, 10_000))).toContain('Tide');
+    const focusing = advanceTo(startFocus(lunaPuzzle(), 0), 0);
+    expect(appeared(advanceTo(focusing, 10_000))).toContain('Tide');
   });
 
   it('reveals Breather on the first breather banked, and keeps it once taken', () => {
-    const short = flowFor(initialState(), 60);
+    const short = focusFor(initialState(), 60);
     expect(appeared(short)).not.toContain('Breather');
-    const banked = flowFor(initialState(), 600);
+    const banked = focusFor(initialState(), 600);
     expect(banked.banked).not.toBeNull();
     expect(appeared(banked)).toContain('Breather');
     const taken = apply(banked, { type: 'takeBreather', at: 700_000 });
@@ -108,13 +110,13 @@ describe('the Grimoire', () => {
 
   it('reveals the variety-to-come entry for ☉ at ☉ level 3, and for its levels 7 and 12', () => {
     // ☉ level 3 needs 3 hours of credited time; level 2, 1.5 hours.
-    const at = (hours: number) => appeared(advance(startFlow(initialState(), 0, 180), hours * 3600, 'flow'));
+    const at = (hours: number) => appeared(advance(startFocus(initialState(), 0, 180), hours * 3600, 'focus'));
     expect(at(2.9)).not.toContain('Sun 3');
     expect(at(3)).toContain('Sun 3');
     expect(at(3)).not.toContain('Moon 3');
     expect(at(3)).not.toContain('Sun 7');
-    const late = (s: GameState, hours: number) => advance(s, hours * 3600, 'flow');
-    let s = late(startFlow(initialState(), 0, 180), 3);
+    const late = (s: GameState, hours: number) => advance(s, hours * 3600, 'focus');
+    let s = late(startFocus(initialState(), 0, 180), 3);
     for (const [level, hours] of [[7, 17], [12, 60]] as const) {
       expect(appeared(s)).not.toContain(`Sun ${level}`);
       s = late(s, hours);
@@ -123,8 +125,8 @@ describe('the Grimoire', () => {
   });
 
   it('reveals each entry once, in the order it appeared', () => {
-    const s = advance(startFlow(lunaPuzzle(), 0), 60, 'flow');
-    const concepts = appeared(advance(s, 60, 'flow'));
+    const s = advance(startFocus(lunaPuzzle(), 0), 60, 'focus');
+    const concepts = appeared(advance(s, 60, 'focus'));
     expect(new Set(concepts).size).toBe(concepts.length);
   });
 
@@ -151,8 +153,8 @@ describe('the Grimoire', () => {
     });
 
     it('works in any mode, and ignores an entry not yet appeared or already seen', () => {
-      const flowing = startFlow(initialState(), 0);
-      const opened = (['Heart', 'Qliphoth', 'Element lock', 'Sanctum'] as const).reduce((s, concept) => apply(s, { type: 'markSeen', concept, at: 0 }), flowing);
+      const focusing = startFocus(initialState(), 0);
+      const opened = (['Heart', 'Qliphoth', 'Element lock', 'Sanctum'] as const).reduce((s, concept) => apply(s, { type: 'markSeen', concept, at: 0 }), focusing);
       expect(hasUnseen(opened)).toBe(false);
       const s = initialState();
       expect(apply(s, { type: 'markSeen', concept: 'Tide', at: 0 })).toBe(s);

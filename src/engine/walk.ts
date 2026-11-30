@@ -89,7 +89,7 @@ export interface ConquestFactors {
 /** What every walk in one computation of a hive's rates shares. */
 export interface WalkContext {
   readonly hive: Hive;
-  /** Whether Salt fixes Tide: in flow, not in a breather. */
+  /** Whether Salt fixes Tide: in focus, not in a breather. */
   readonly fixing: boolean;
   readonly conquest: ConquestFactors;
   /** The cells where the qi turns Spirit: the meetings (`meetingsOf`), widened by Tzedek (`widened`); empty where no Spirit forms. */
@@ -117,7 +117,7 @@ export interface WalkContext {
  * however many such glyphs or Zeuses it passes (ADR 0004), and at the first
  * crystal cell, ×`crystal` (`TUNING.crystal`, more with Zain, and with Daleth `crystalEach` more for each further
  * occupied crystal cell the walk passes), once per walk however many it passes. With Vav, Zeus's factor is
- * `zeusBonus` more. In flow, each
+ * `zeusBonus` more. In focus, each
  * Selene beside an occupied cell then fixes Salt's share of the qi leaving it,
  * once per walk (passing through her later, she fixes no more). At one of the
  * `meetings` the qi then turns Spirit, all of it. Then the glyph
@@ -189,7 +189,7 @@ export function flowAlong(
       crystalled = true;
       qi = { ...qi, rate: mul(qi.rate, crystalFactor) };
     }
-    // Each Selene beside the cell fixes Salt's share of the qi leaving it, once per walk, in flow only.
+    // Each Selene beside the cell fixes Salt's share of the qi leaving it, once per walk, in focus only.
     if (content && fixing) {
       for (const n of neighbours(c)) {
         if (salted.has(keyOf(n)) || !salts(hive, n)) continue;

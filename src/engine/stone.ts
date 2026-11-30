@@ -124,6 +124,6 @@ export const intoTheStone = (rates: Pick<HiveRates, 'spirit' | 'paths'>): Num =>
   mul(rates.spirit, 1 + TUNING.paths.Aleph * (rates.paths.find((p) => p.path === 'Aleph')?.strength ?? 0));
 
 /** The Spirit qi/s that fills the Stone in `mode` at speed ×1: `intoTheStone`, in an arc whose rules fill it, otherwise none. */
-export function stoneRate(state: Parameters<typeof hiveRates>[0] & ArcFacts, mode: Producing = 'flow'): Num {
+export function stoneRate(state: Parameters<typeof hiveRates>[0] & ArcFacts, mode: Producing = 'focus'): Num {
   return fillsStone(state) ? intoTheStone(hiveRates(state, mode)) : ZERO;
 }

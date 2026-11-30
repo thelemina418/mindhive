@@ -59,7 +59,7 @@ export interface CellFlow {
   readonly through: Num;
   /** The sources whose qi passes through the cell, in route order, each once. */
   readonly sources: readonly Hex[];
-  /** The Tide/s fixed from the qi here in flow: by its own Luna or Selene, or a Selene beside it; else 0. */
+  /** The Tide/s fixed from the qi here in focus: by its own Luna or Selene, or a Selene beside it; else 0. */
   readonly fixed: Num;
   /** The share of the qi leaving the cell that the qliphoth beside it drain; 0 for a Conduit or the Heart, and in a breather on or beside a Selene. */
   readonly drain: number;
@@ -251,8 +251,8 @@ function nearestRouteTail(routes: readonly Route[], from: Hex): readonly Hex[] |
   return found && found.cells.slice(found.at);
 }
 
-/** Whether the hive is producing in flow or in a breather; Salt fixes Tide only in flow. */
-export type Producing = 'flow' | 'breather';
+/** Whether the hive is producing in focus or in a breather; Salt fixes Tide only in focus. */
+export type Producing = 'focus' | 'breather';
 
 /** The sign levels of a state that holds none: the cache key for every such state. */
 const NO_LEVELS: SignLevels = {};
@@ -271,7 +271,7 @@ type ModeKey = `${Producing}:${BuiltArc}:${number}`;
 const cache = new WeakMap<Hive, WeakMap<SignLevels, WeakMap<QueenLevels, WeakMap<DecanLevels, Partial<Record<ModeKey, HiveRates>>>>>>();
 
 /**
- * The hive's rates per second at speed ×1, in flow (the default) or in a
+ * The hive's rates per second at speed ×1, in focus (the default) or in a
  * breather, where nothing is fixed into Tide. They depend on the layout, the
  * sign levels as they count in this hive (`rectifiedLevels`: each ruler's
  * multiplier and each element's honey bonus) and
@@ -294,7 +294,7 @@ export function hiveRates(
     readonly abyssCrossed?: boolean;
     readonly stonesMade?: number;
   },
-  mode: Producing = 'flow',
+  mode: Producing = 'focus',
 ): HiveRates {
   // A rectified sign's levels count for more in this hive (#46); the same object for the same hive and levels.
   const zodiac = rectifiedLevels(state.hive, state.zodiac ?? NO_LEVELS);
@@ -310,5 +310,5 @@ export function hiveRates(
   if (!byMode) byDecans.set(decans, (byMode = {}));
   const arc = arcOf(state);
   const made = state.stonesMade ?? 0;
-  return (byMode[`${mode}:${arc}:${made}`] ??= compute(state.hive, zodiac, queen, decans, mode === 'flow', arc, multiplicatio({ stonesMade: made }).multiplier));
+  return (byMode[`${mode}:${arc}:${made}`] ??= compute(state.hive, zodiac, queen, decans, mode === 'focus', arc, multiplicatio({ stonesMade: made }).multiplier));
 }

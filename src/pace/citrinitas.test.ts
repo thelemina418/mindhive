@@ -29,12 +29,12 @@ describe.each(['plain', 'searching'] as const)('the %s player’s meeting beside
     expect(divertedInto(targeted, supernals(after)).gt(0)).toBe(true);
   });
 
-  it('acts only through apply: in flow, when apply refuses every layout change, it changes nothing', () => {
+  it('acts only through apply: in focus, when apply refuses every layout change, it changes nothing', () => {
     const tending = openToTheAbyss();
-    const inFlow = apply(tending, { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
-    const flowing = apply(inFlow, { type: 'beginFlow', habit: inFlow.habits[0]!.id, minutes: 50, at: 0 });
-    expect(flowing.session.mode).toBe('flow');
-    expect(meeting.tend(flowing, 0)).toEqual(flowing);
+    const inFocus = apply(tending, { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+    const focusing = apply(inFocus, { type: 'beginFocus', habit: inFocus.habits[0]!.id, minutes: 50, at: 0 });
+    expect(focusing.session.mode).toBe('focus');
+    expect(meeting.tend(focusing, 0)).toEqual(focusing);
   });
 
   it('leaves a hive alone once a meeting beside the Supernals is made', () => {
@@ -117,11 +117,11 @@ describe.each(['plain', 'searching'] as const)('the %s player’s Kronos', (play
     expect(kronos.tend(crystallised, 0)).toBe(crystallised);
   });
 
-  it('acts only through apply: in flow it changes nothing', () => {
+  it('acts only through apply: in focus it changes nothing', () => {
     const tending = withKronos();
     const habit = apply(tending, { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
-    const flowing = apply(habit, { type: 'beginFlow', habit: habit.habits[0]!.id, minutes: 50, at: 0 });
-    expect(kronos.tend(flowing, 0)).toEqual(flowing);
+    const focusing = apply(habit, { type: 'beginFocus', habit: habit.habits[0]!.id, minutes: 50, at: 0 });
+    expect(kronos.tend(focusing, 0)).toEqual(focusing);
   });
 });
 

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { signal } from '@preact/signals';
 import { App, type Inspected, type PanelTab } from './App';
-import { findAll } from './vnode.test-helper';
+import { findAll, textContent } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
 import { apply, initialState, NONE_AWAY, reveal, type Action, type GameState } from '../engine/engine';
-import { startFlow } from '../engine/flow.test-helper';
+import { startFocus } from '../engine/focus.test-helper';
 import { conquerSanctum } from '../engine/sanctum.test-helper';
 
 /** `state` holding `honey`, its reveals applied, as play would have them. */
@@ -21,7 +21,7 @@ const ui = (state: GameState, inspected = signal<Inspected | null>(null)) => {
   const sign = (name: string) => signs.find((b) => b.props['data-sign'] === name)!;
   const click = (name: string, shiftKey = false) => (sign(name).props.onClick as (e: { shiftKey: boolean }) => void)({ shiftKey });
   const panel = findAll(tree, (n) => n.props.class === 'inspector')[0];
-  const lines = panel ? findAll(panel, (n) => n.type === 'p').map((n) => String(n.props.children)) : undefined;
+  const lines = panel ? findAll(panel, (n) => n.type === 'p').map(textContent) : undefined;
   const cell = (k: string) => (findAll(tree, (n) => n.props['data-cell'] === k)[0]!.props.onClick as () => void)();
   return { sent, rows, head, signs, sign, click, lines, cell };
 };
@@ -29,11 +29,12 @@ const ui = (state: GameState, inspected = signal<Inspected | null>(null)) => {
 const SYMBOLS = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
 
 describe('the signs in the Zodiac tab', () => {
-  it('is absent on a fresh game', () => {
-    expect(ui(initialState()).rows).toHaveLength(0);
+  it('is on the first screen: twelve buttons, before any sign is affordable', () => {
+    expect(ui(initialState()).rows).toHaveLength(1);
+    expect(ui(initialState()).signs).toHaveLength(12);
   });
 
-  it('shows twelve buttons in zodiac order once disclosed', () => {
+  it('shows twelve buttons in zodiac order', () => {
     const { rows, signs } = ui(holding(50));
     expect(rows).toHaveLength(1);
     expect(signs.map((b) => String(b.props.children).slice(0, 1))).toEqual(SYMBOLS);
@@ -110,8 +111,9 @@ describe('the signs in the Zodiac tab', () => {
     expect(u.sent).toEqual([]);
   });
 
-  it('is not shown outside tending, so nothing can be bought there', () => {
-    expect(ui(startFlow(holding(500), 0)).rows).toHaveLength(0);
+  it('has no buttons outside tending, so nothing can be bought there', () => {
+    expect(ui(startFocus(holding(500), 0)).rows).toHaveLength(1);
+    expect(ui(startFocus(holding(500), 0)).signs).toHaveLength(0);
   });
 
   it('uses gold and ground only, never an element hue, and dims a sealed sign', () => {

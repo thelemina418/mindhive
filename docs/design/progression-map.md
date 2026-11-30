@@ -8,7 +8,7 @@ Cost always grows faster than production. When growth slows, the game opens a ne
 
 ## Two bottlenecks
 
-- **Real hours buy options.** Planet level (from credited flow time on attuned habits) grants allowance and varieties. Honey cannot speed it up.
+- **Real hours buy options.** Planet level (from credited focus time on attuned habits) grants allowance and varieties. Honey cannot speed it up.
 - **Honey buys strength.** Zodiac signs and later decks raise output.
 - **Qi pays for conquest.** Conquest is fed by diverting qi, which means honey forgone, never by spending honey.
 - **Royal jelly buys permanence.** The Queen row holds permanent strength, sigil allowance and starting kits.
@@ -43,7 +43,7 @@ Rings beyond the current arc are visible as dark, unmapped territory.
 | Planet | Native element | Native principle | Role on the hive |
 |---|---|---|---|
 | ☉ Sun | raw (all four) | Sulphur | Source: radiates fresh qi |
-| ☽ Moon | 🜄 Water | Salt | Reservoir: fixes Tide during flow, releases it in breathers |
+| ☽ Moon | 🜄 Water | Salt | Reservoir: fixes Tide during focus, releases it in breathers |
 | ☿ Mercury | 🜁 Air | Mercury | Conductor: carries qi and extends path reach |
 | ♀ Venus | 🜄 Water / 🜃 Earth | Mercury | Attractor: pulls qi in, joins chains, harmonises elements |
 | ♂ Mars | 🜂 Fire | Sulphur | Ignition and conquest: burns qi into force against qliphoth |
@@ -63,7 +63,7 @@ Unlock order, ascending the Tree: ☉ ☽ (start) → ☿ → ♀ → ♂ → �
 | | |
 |---|---|
 | Resets | Honey, Tide, placement, conquests (except sanctums), zodiac and decan purchases, sigil allowance not bought with jelly, crystals |
-| Keeps | Planet levels, attunements, lifetime flow time, unsealed planets, royal jelly, Queen row purchases, revealed decans, the Abyss crossed, the Stone, Stones made |
+| Keeps | Planet levels, attunements, lifetime focus time, unsealed planets, royal jelly, Queen row purchases, revealed decans, the Abyss crossed, the Stone, Stones made |
 | Royal jelly | Bounded by geometric milestones reached (conquests and sanctums), not only by raw honey, so that swarm timing stays predictable |
 | New hive | A seeded, fresh qliphoth layout, with resistance scaled by swarm count |
 | Cadence | First swarm at about 8–10h; later swarms every 4–8h during Albedo, lengthening in later arcs |

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { advance, apply, canTarget, hiveRates, initialState, keyOf, type Action, type GameState, type Hex } from './engine';
+import { advance, apply, canTarget, hiveRates, motesOf, initialState, keyOf, type Action, type GameState, type Hex } from './engine';
 import type { Num } from './num';
 import type { Element } from './catalogue';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -31,8 +31,8 @@ describe('target', () => {
   });
 
   it('is refused outside tending', () => {
-    const flowing = startFlow(initialState(), 0);
-    expect(apply(flowing, target(BESIDE_A))).toBe(flowing);
+    const focusing = startFocus(initialState(), 0);
+    expect(apply(focusing, target(BESIDE_A))).toBe(focusing);
   });
 
   it('is refused on an open cell, the Heart, an unmapped cell or one beyond the radius', () => {
@@ -70,8 +70,8 @@ describe('target', () => {
   });
 
   it('refuses clearTarget outside tending', () => {
-    const flowing = startFlow(run(initialState(), target(BESIDE_A)), 0);
-    expect(apply(flowing, clear)).toBe(flowing);
+    const focusing = startFocus(run(initialState(), target(BESIDE_A)), 0);
+    expect(apply(focusing, clear)).toBe(focusing);
   });
 
   it('reveals the Conquest Grimoire entry on the first target set', () => {
@@ -130,10 +130,10 @@ describe('diversion', () => {
     expect(eq(rates.honey, 1.08)).toBe(true);
   });
 
-  it('lowers the honey flow makes, and tending still makes nothing', () => {
+  it('lowers the honey focus makes, and tending still makes nothing', () => {
     const s = run(puzzle(), target(BESIDE_A));
     expect(advance(s, 100, 'tending')).toBe(s);
-    expect(eq(advance(startFlow(s, 0), 100, 'flow').honey, 75.6)).toBe(true);
+    expect(eq(advance(startFocus(s, 0), 100, 'focus').honey, 75.6)).toBe(true);
   });
 });
 
@@ -188,5 +188,31 @@ describe('element-locked targets', () => {
     const rates = hiveRates(run(initialState(), place('Sol', A), target(BESIDE_A)));
     expect(eq(rates.diversion[keyOf(BESIDE_A)]!, 0.4)).toBe(true);
     expect(eq(rates.honey, 1.2)).toBe(true);
+  });
+});
+
+describe('motesOf: the glyphs diverting into the target', () => {
+  /** Sol on B, Luna on A bordering the target beside A; Sol does not border it. */
+  const aimed = () => run(initialState(), place('Sol', B), place('Luna', A), target(BESIDE_A));
+  const motes = (s: GameState) => motesOf(s, hiveRates(s, s.session.mode === 'breather' ? 'breather' : 'focus'));
+
+  it('names each glyph diverting in focus, with the tint of the qi it diverts', () => {
+    const s = advance(startFocus(aimed(), 0, 90), 60, 'focus');
+    const all = motes(s);
+    expect(all.map(({ from, tint }) => ({ from, tint }))).toEqual([{ from: A, tint: 'Water' }]);
+    expect(all[0]!.rate).toBeGreaterThan(0);
+  });
+
+  it('names them in a breather too', () => {
+    const s = advance(apply({ ...aimed(), banked: 300 }, { type: 'takeBreather', at: 0 }), 60, 'breather');
+    expect(motes(s).map((m) => m.from)).toEqual([A]);
+  });
+
+  it('names none in tending, while a focus session is paused, or with no target', () => {
+    expect(motes(aimed())).toEqual([]);
+    const paused = apply(advance(startFocus(aimed(), 0, 90), 60, 'focus'), { type: 'pause', at: 60_000 });
+    expect(paused.session).toMatchObject({ mode: 'focus', paused: true });
+    expect(motes(paused)).toEqual([]);
+    expect(motes(run(advance(startFocus(run(initialState(), place('Luna', A)), 0, 90), 60, 'focus')))).toEqual([]);
   });
 });

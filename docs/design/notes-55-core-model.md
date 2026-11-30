@@ -18,7 +18,7 @@ Honey per second from one route:
 ```
 emission
 × 2^(Sols on the route)                          Sulphur, compounding
-× 0.7^(Lunas on the route, in flow)              Salt fixes 30% into Tide
+× 0.7^(Lunas on the route, in focus)              Salt fixes 30% into Tide
 × ∏ over planets on the route (1 + 0.25 × that planet's sign levels)
 × the shares left after drain and diversion
 × (1 + 0.1 × the levels of the last tint's triplicity)

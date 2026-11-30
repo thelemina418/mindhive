@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, apply, autoBuy, DIRECTIONS, disclosure, initialState, keyOf, reveal, SWARM, type GameState, type SessionReport } from './engine';
 import { D, toNumber, type Num } from './num';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 import { citrinitasState } from './abyss.test-helper';
 
 /**
@@ -19,24 +19,24 @@ function rubedo(autoSwarm: GameState['autoSwarm'] = { on: true, threshold: D(6) 
 
 const at = (threshold: number | null, on = true): GameState['autoSwarm'] => ({ on, threshold: threshold === null ? null : D(threshold) });
 
-/** `state` in a visible flow session begun at 0. */
-const flowing = (state: GameState): GameState => startFlow(state, 0);
+/** `state` in a visible focus session begun at 0. */
+const focusing = (state: GameState): GameState => startFocus(state, 0);
 
-/** `state` with a hidden flow session ended, its report owed. */
-const owing = (state: GameState): GameState => apply(advance(apply(flowing(state), { type: 'hide', at: 0 }), 60, 'flow'), { type: 'endFlow', at: 60_000 });
+/** `state` with a hidden focus session ended, its report owed. */
+const owing = (state: GameState): GameState => apply(advance(apply(focusing(state), { type: 'hide', at: 0 }), 60, 'focus'), { type: 'endFocus', at: 60_000 });
 
 const jelly = (n: Num) => toNumber(n);
 
 describe('auto-swarm', () => {
   it('swarms at a visible session end when the jelly a swarm would pay reaches the threshold', () => {
     const before = rubedo();
-    const ended = apply(flowing(before), { type: 'endFlow', at: 1 });
+    const ended = apply(focusing(before), { type: 'endFocus', at: 1 });
     expect(ended.swarms).toBe(before.swarms + 1);
     expect(jelly(ended.royalJelly)).toBe(jelly(before.royalJelly) + 6);
   });
 
   it('does not swarm below the threshold', () => {
-    const ended = apply(flowing(rubedo(at(7))), { type: 'endFlow', at: 1 });
+    const ended = apply(focusing(rubedo(at(7))), { type: 'endFocus', at: 1 });
     expect(ended.swarms).toBe(rubedo().swarms);
   });
 
@@ -49,8 +49,8 @@ describe('auto-swarm', () => {
     expect(byItself.swarms).toBe(rubedo().swarms + 1);
   });
 
-  it('swarms when a session runs out by itself, and never during flow', () => {
-    const s = { ...flowing(rubedo()), clock: 0 };
+  it('swarms when a session runs out by itself, and never during focus', () => {
+    const s = { ...focusing(rubedo()), clock: 0 };
     expect(advanceTo(s, 10 * 60_000).swarms).toBe(rubedo().swarms);
     const ended = advanceTo(s, 25 * 60_000);
     expect(ended.session.mode).toBe('tending');
@@ -67,20 +67,20 @@ describe('auto-swarm', () => {
   });
 
   it('does nothing when off, or with no threshold', () => {
-    expect(apply(flowing(rubedo(at(6, false))), { type: 'endFlow', at: 1 }).swarms).toBe(rubedo().swarms);
-    expect(apply(flowing(rubedo(at(null))), { type: 'endFlow', at: 1 }).swarms).toBe(rubedo().swarms);
+    expect(apply(focusing(rubedo(at(6, false))), { type: 'endFocus', at: 1 }).swarms).toBe(rubedo().swarms);
+    expect(apply(focusing(rubedo(at(null))), { type: 'endFocus', at: 1 }).swarms).toBe(rubedo().swarms);
   });
 
   it('does nothing before Rubedo, set or not', () => {
     const citrinitas = rubedo(at(6), false);
-    expect(apply(flowing(citrinitas), { type: 'endFlow', at: 1 }).swarms).toBe(citrinitas.swarms);
+    expect(apply(focusing(citrinitas), { type: 'endFocus', at: 1 }).swarms).toBe(citrinitas.swarms);
   });
 
   it('resets and keeps what a manual swarm does, and auto-buy spends the new hive’s starting honey', () => {
     // Starting honey level 2: each new hive opens with 400 honey.
     const before = { ...rubedo(), queen: { startingHoney: 2 } };
-    const ended = apply(flowing(before), { type: 'endFlow', at: 1 });
-    const manual = autoBuy(apply({ ...apply(flowing({ ...before, autoSwarm: at(6, false) }), { type: 'endFlow', at: 1 }), autoSwarm: before.autoSwarm }, { type: 'swarm', at: 1 }));
+    const ended = apply(focusing(before), { type: 'endFocus', at: 1 });
+    const manual = autoBuy(apply({ ...apply(focusing({ ...before, autoSwarm: at(6, false) }), { type: 'endFocus', at: 1 }), autoSwarm: before.autoSwarm }, { type: 'swarm', at: 1 }));
     for (const item of [...SWARM.resets, ...SWARM.keeps]) expect(item.part(ended)).toEqual(item.part(manual));
     expect(ended.seed).toBe(manual.seed);
     expect(ended.hive).toEqual(manual.hive);
@@ -89,7 +89,7 @@ describe('auto-swarm', () => {
   });
 
   it('records the swarm on the summary: the session’s report, with the jelly it paid', () => {
-    const ended = apply(flowing(rubedo()), { type: 'endFlow', at: 1 });
+    const ended = apply(focusing(rubedo()), { type: 'endFocus', at: 1 });
     const report = ended.report as SessionReport;
     expect(report.kind).toBe('session');
     expect(jelly(report.swarmed!)).toBe(6);
@@ -106,7 +106,7 @@ describe('auto-swarm', () => {
   });
 
   it('leaves no swarm on a report it did not make', () => {
-    expect(apply(flowing(rubedo(at(7))), { type: 'endFlow', at: 1 }).report).not.toHaveProperty('swarmed');
+    expect(apply(focusing(rubedo(at(7))), { type: 'endFocus', at: 1 }).report).not.toHaveProperty('swarmed');
   });
 });
 
@@ -124,7 +124,7 @@ describe('setAutoSwarm', () => {
   });
 
   it('is refused outside tending', () => {
-    const s = flowing(rubedo(at(null, false)));
+    const s = focusing(rubedo(at(null, false)));
     expect(apply(s, { type: 'setAutoSwarm', setting: { on: true, threshold: D(40) }, at: 0 })).toBe(s);
   });
 
@@ -150,7 +150,7 @@ describe('setAutoSwarm', () => {
     const manual = apply(rubedo(at(40)), { type: 'swarm', at: 0 });
     expect(manual.swarms).toBe(rubedo().swarms + 1);
     expect(jelly(manual.autoSwarm.threshold!)).toBe(40);
-    const auto = apply(flowing(rubedo(at(6))), { type: 'endFlow', at: 1 });
+    const auto = apply(focusing(rubedo(at(6))), { type: 'endFocus', at: 1 });
     expect(auto.autoSwarm.on).toBe(true);
     expect(jelly(auto.autoSwarm.threshold!)).toBe(6);
   });

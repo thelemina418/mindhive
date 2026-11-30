@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, apply, hiveRates, initialState, keyOf, rulerMultiplier, type Action, type GameState, type Hex } from './engine';
 import { D, type Num } from './num';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 
 describe('rulerMultiplier', () => {
   it('is ×1 for a planet with no sign levels', () => {
@@ -113,11 +113,11 @@ describe('rates after buying a sign', () => {
 
   it('make the same honey over one long advance as over many short ones', () => {
     const bought = apply(withFifty(), { type: 'buySign', sign: 'Leo', max: false, at: 0 });
-    const flowing = startFlow(bought, 0);
-    let many = flowing;
-    for (let i = 0; i < 1000; i++) many = advance(many, 0.1, 'flow');
-    near(many.honey, advance(flowing, 100, 'flow').honey.toNumber());
-    near(advance(flowing, 100, 'flow').honey, 126);
+    const focusing = startFocus(bought, 0);
+    let many = focusing;
+    for (let i = 0; i < 1000; i++) many = advance(many, 0.1, 'focus');
+    near(many.honey, advance(focusing, 100, 'focus').honey.toNumber());
+    near(advance(focusing, 100, 'focus').honey, 126);
   });
 });
 

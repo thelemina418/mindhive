@@ -9,7 +9,7 @@ import { apply, initialState, type Action, type GameState, type Planet } from '.
 const noop = () => {};
 
 describe('App', () => {
-  describe('the Begin flow dialog', () => {
+  describe('the Begin focus dialog', () => {
     const habits = (...made: [string, Planet][]) =>
       made.reduce<GameState>((s, [name, planet]) => apply(s, { type: 'createHabit', name, planet, at: 0 }), initialState());
 
@@ -29,67 +29,119 @@ describe('App', () => {
       return { sent, begin, html, find, click, choose };
     };
 
-    it('opens from Begin flow while tending, sending nothing yet', () => {
+    it('opens from Begin focus while tending, sending nothing yet', () => {
       const u = ui(habits(['Writing', 'Sun']));
       expect(u.find((n) => n.props.children === 'End')).toEqual([]);
-      u.click('Begin flow');
+      u.click('Begin focus');
       expect(u.sent).toEqual([]);
-      expect(u.html()).toMatch(/role="dialog"[^>]*aria-label="Begin flow"/);
+      expect(u.html()).toMatch(/role="dialog"[^>]*aria-label="Begin focus"/);
     });
 
     it('lists the habits by name and planet glyph', () => {
       const u = ui(habits(['Writing', 'Sun'], ['Reading', 'Moon']));
-      u.click('Begin flow');
+      u.click('Begin focus');
       const html = u.html();
       expect(html).toMatch(/<option[^>]*value="h1"[^>]*>Writing · ☉<\/option>/);
       expect(html).toMatch(/<option[^>]*value="h2"[^>]*>Reading · ☽<\/option>/);
     });
 
     for (const length of ['25', '50', '90']) {
-      it(`begins flow on the chosen habit for ${length} minutes, stamped with the time, and closes`, () => {
+      it(`begins focus on the chosen habit for ${length} minutes, stamped with the time, and closes`, () => {
         const u = ui(habits(['Writing', 'Sun'], ['Reading', 'Moon']));
-        u.click('Begin flow');
+        u.click('Begin focus');
         u.choose('habit', 'h2');
         u.click(length);
         u.click('Begin');
-        expect(u.sent).toEqual([{ type: 'beginFlow', habit: 'h2', minutes: Number(length), at: 42 }]);
+        expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h2', minutes: Number(length), at: 42 }]);
         expect(u.begin.value).toBeNull();
       });
     }
 
     it('offers 25, 50 and 90 and custom, starting on 25', () => {
       const u = ui(habits(['Writing', 'Sun']));
-      u.click('Begin flow');
+      u.click('Begin focus');
       expect(u.html()).toMatch(/<button[^>]*aria-pressed="true"[^>]*>25<\/button>/);
       u.click('Begin');
-      expect(u.sent).toEqual([{ type: 'beginFlow', habit: 'h1', minutes: 25, at: 42 }]);
+      expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: 25, at: 42 }]);
     });
 
     it('closes on Cancel, sending nothing', () => {
       const u = ui(habits(['Writing', 'Sun']));
-      u.click('Begin flow');
+      u.click('Begin focus');
       u.click('Cancel');
       expect(u.begin.value).toBeNull();
       expect(u.sent).toEqual([]);
       expect(u.html()).not.toContain('role="dialog"');
     });
 
-    it('preselects the last-used habit next time', () => {
-      let s = habits(['Writing', 'Sun'], ['Reading', 'Moon'], ['Drawing', 'Moon']);
-      s = apply(s, { type: 'beginFlow', habit: 'h2', minutes: 25, at: 0 });
-      s = apply(s, { type: 'endFlow', at: 60_000 });
-      s = apply(s, { type: 'dismiss', at: 60_000 });
-      const u = ui(s);
-      u.click('Begin flow');
+    /** `s` after a session begun on `habit` for `minutes`, ended and dismissed: the plan is set. */
+    const after = (s: GameState, habit: string, minutes: number | null) => {
+      s = apply(s, { type: 'beginFocus', habit, minutes, at: 0 });
+      s = apply(s, { type: 'endFocus', at: 60_000 });
+      return apply(s, { type: 'dismiss', at: 60_000 });
+    };
+    const changePlan = (u: ReturnType<typeof ui>) =>
+      (u.find((n) => n.type === 'button' && n.props['aria-label'] === 'Change plan')[0]!.props.onClick as () => void)();
+
+    it('opens on the plan from ▾: its habit and length preselected', () => {
+      const u = ui(after(habits(['Writing', 'Sun'], ['Reading', 'Moon'], ['Drawing', 'Moon']), 'h2', 50));
+      changePlan(u);
       expect(u.html()).toMatch(/<option[^>]*value="h2"[^>]*selected[^>]*>Reading · ☽<\/option>/);
+      expect(u.html()).toMatch(/<button[^>]*aria-pressed="true"[^>]*>50<\/button>/);
       u.click('Begin');
-      expect(u.sent).toEqual([{ type: 'beginFlow', habit: 'h2', minutes: 25, at: 42 }]);
+      expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h2', minutes: 50, at: 42 }]);
+    });
+
+    it('opens on a custom plan as custom, its minutes filled in', () => {
+      const u = ui(after(habits(['Writing', 'Sun']), 'h1', 137));
+      changePlan(u);
+      expect(u.html()).toMatch(/<button[^>]*aria-pressed="true"[^>]*>custom<\/button>/);
+      expect(u.html()).toMatch(/<input[^>]*name="minutes"[^>]*value="137"/);
+    });
+
+    it('opens on an untimed plan as untimed', () => {
+      const u = ui(after(habits(['Writing', 'Sun']), 'h1', null));
+      changePlan(u);
+      expect(u.html()).toMatch(/<button[^>]*aria-pressed="true"[^>]*>untimed<\/button>/);
+    });
+
+    describe('untimed', () => {
+      it('joins the lengths: 25 · 50 · 90 · custom · untimed', () => {
+        const u = ui(habits(['Writing', 'Sun']));
+        u.click('Begin focus');
+        const group = u.find((n) => n.props.role === 'group' && n.props['aria-labelledby'] === 'begin-length')[0]!;
+        const lengths = findAll(group as never, (n: VNode<Record<string, unknown>>) => n.type === 'button').map((n) => (n as VNode<Record<string, unknown>>).props.children);
+        expect(lengths).toEqual(['25', '50', '90', 'custom', 'untimed']);
+      });
+
+      it('begins an untimed session, with no minutes', () => {
+        const u = ui(habits(['Writing', 'Sun']));
+        u.click('Begin focus');
+        u.click('untimed');
+        expect(u.html()).toMatch(/<button[^>]*aria-pressed="true"[^>]*>untimed<\/button>/);
+        expect(u.html()).not.toMatch(/<button[^>]*aria-pressed="true"[^>]*>25<\/button>/);
+        u.click('Begin');
+        expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: null, at: 42 }]);
+      });
+
+      it('gives way to a preset or custom chosen after it', () => {
+        const u = ui(habits(['Writing', 'Sun']));
+        u.click('Begin focus');
+        u.click('untimed');
+        u.click('custom');
+        expect(u.html()).toMatch(/<input[^>]*name="minutes"/);
+        u.click('untimed');
+        expect(u.html()).not.toMatch(/<input[^>]*name="minutes"/);
+        u.click('90');
+        u.click('Begin');
+        expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: 90, at: 42 }]);
+      });
     });
 
     describe('+ New habit', () => {
       it('offers only the unsealed planets, ☉ and ☽, by glyph and name', () => {
         const u = ui(habits(['Writing', 'Sun']));
-        u.click('Begin flow');
+        u.click('Begin focus');
         u.click('+ New habit');
         const planets = u.find((n) => n.type === 'option' && n.props.value !== 'h1').map((n) => [n.props.value, n.props.children]);
         expect(planets).toEqual([
@@ -98,9 +150,9 @@ describe('App', () => {
         ]);
       });
 
-      it('creates the habit, then begins flow on it with the chosen length, both stamped with the time', () => {
+      it('creates the habit, then begins focus on it with the chosen length, both stamped with the time', () => {
         const u = ui(habits(['Writing', 'Sun']));
-        u.click('Begin flow');
+        u.click('Begin focus');
         u.click('+ New habit');
         u.choose('name', 'Reading');
         u.choose('planet', 'Moon');
@@ -108,26 +160,26 @@ describe('App', () => {
         u.click('Begin');
         expect(u.sent).toEqual([
           { type: 'createHabit', name: 'Reading', planet: 'Moon', at: 42 },
-          { type: 'beginFlow', habit: 'h2', minutes: 50, at: 42 },
+          { type: 'beginFocus', habit: 'h2', minutes: 50, at: 42 },
         ]);
         expect(u.begin.value).toBeNull();
       });
 
       it('is shown at once when there are no habits yet, attuned to ☉ unless changed', () => {
         const u = ui(initialState());
-        u.click('Begin flow');
+        u.click('Begin focus');
         expect(u.html()).toMatch(/<button[^>]*disabled[^>]*>Begin<\/button>/);
         u.choose('name', '  Writing ');
         u.click('Begin');
         expect(u.sent).toEqual([
           { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 42 },
-          { type: 'beginFlow', habit: 'h1', minutes: 25, at: 42 },
+          { type: 'beginFocus', habit: 'h1', minutes: 25, at: 42 },
         ]);
       });
 
       it('will not begin with an empty name', () => {
         const u = ui(habits(['Writing', 'Sun']));
-        u.click('Begin flow');
+        u.click('Begin focus');
         u.click('+ New habit');
         u.choose('name', '   ');
         u.click('Begin');
@@ -137,18 +189,18 @@ describe('App', () => {
 
     it('takes a custom length from 10 to 180 minutes', () => {
       const u = ui(habits(['Writing', 'Sun']));
-      u.click('Begin flow');
+      u.click('Begin focus');
       u.click('custom');
       expect(u.html()).toMatch(/<input[^>]*type="number"[^>]*min="10"[^>]*max="180"/);
       u.choose('minutes', '137');
       u.click('Begin');
-      expect(u.sent).toEqual([{ type: 'beginFlow', habit: 'h1', minutes: 137, at: 42 }]);
+      expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: 137, at: 42 }]);
     });
 
     for (const bad of ['9', '181', '', '12.5']) {
       it(`will not begin with a custom length of "${bad}"`, () => {
         const u = ui(habits(['Writing', 'Sun']));
-        u.click('Begin flow');
+        u.click('Begin focus');
         u.click('custom');
         u.choose('minutes', bad);
         expect(u.html()).toMatch(/<button[^>]*disabled[^>]*>Begin<\/button>/);

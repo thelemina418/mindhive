@@ -5,6 +5,7 @@ colors:
   ground: "#0b0a08"
   gold: "#c9a45c"
   qi-raw: "#f1e3b4"
+  element-fire: "#d9734a"
   element-water: "#4f8fd6"
   element-air: "#d8d27a"
   element-earth: "#7a9a52"
@@ -93,7 +94,7 @@ components:
 
 <!-- impeccable:design-map -->
 Name: Mindhive
-Colors: primary: gold #c9a45c; tertiary: qi-raw #f1e3b4; neutral: ground #0b0a08; tertiary: element-water #4f8fd6; tertiary: element-air #d8d27a; tertiary: element-earth #7a9a52 (+1 more in the sidecar)
+Colors: primary: gold #c9a45c; tertiary: qi-raw #f1e3b4; neutral: ground #0b0a08; tertiary: element-water #4f8fd6; tertiary: element-air #d8d27a; tertiary: element-earth #7a9a52 (+2 more in the sidecar)
 Fonts: EB Garamond (body, readout, label, clock); Noto Sans Symbols with Noto Sans Symbols 2 (symbol); monospace (save-text)
 Spacing: hairline 0.15rem, xs 0.2rem, sm 0.5rem, md 0.75rem, lg 1rem, xl 2rem
 Radius: none 0
@@ -121,7 +122,8 @@ Do:
 - Do express state with the outline grammar (muted, clear, inset, engraved, broken), changing stroke width, dash and opacity.
 - Do keep element hues on qi in motion, and pair every hue with its element glyph where it is named.
 - Do set every changing number with tabular numerals, in the `name · number · effect` shape.
-- Do let the flow clock be the pause control: a boxless button named Pause or Resume, with an engraved two-bar or outline-triangle mark beside the digits. There is no separate Pause button.
+- Do let the focus clock be the pause control: a boxless button named Pause or Resume, with an engraved two-bar or outline-triangle mark beside the digits. There is no separate Pause button.
+- Do let Begin focus start a session at once from the plan (habit and length kept between sessions), with `▾` beside it to change the plan; in tending the clock shows the plan's length with its habit beside it at the label size, and in focus the status word carries the habit (`In focus · Writing ☉`). On phones the habit yields first.
 - Do keep the phone bar to one row (status · clock · main action), with the views as a tab-grammar strip under the ledger; the two-column, no-scroll layout holds from 768×600.
 - Do style form fields once, globally: ground behind, a 1px gold rule, square corners, the serif, a drawn line chevron on a select, no number spinner. Lay a form on a grid, labels (small caps) in one column and controls aligned in the next, actions right under a faint rule.
 - Do give a browsing view two panes from 768px (an index at the left in the tabs' grammar, the item at the right, each scrolling inside itself); on a phone, the index or the item, with a way back.

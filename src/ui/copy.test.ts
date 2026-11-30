@@ -27,20 +27,35 @@ const offending = (copy: string[]) =>
   copy.filter((s) => s.includes('!') || BANNED.some((w) => s.toLowerCase().includes(w)));
 
 const UI = import.meta.dirname;
-/** The component sources, and the one plain module that writes copy for them (the zodiac's readouts). */
-const components = readdirSync(UI).filter((f) => (f.endsWith('.tsx') && !f.endsWith('.test.tsx')) || f === 'zodiacReadout.ts');
+/** The plain modules that write copy for the components: the zodiac's readouts and the Inspector's. */
+const READOUTS = ['zodiacReadout.ts', 'inspectReadouts.ts'];
+/** The component sources, and the plain modules that write copy for them. */
+const components = readdirSync(UI).filter((f) => (f.endsWith('.tsx') && !f.endsWith('.test.tsx')) || READOUTS.includes(f));
+/** The Inspector's copy: its cell readouts, and its readouts for paths, signs, decans, Queen items and planets. */
+const inspectorCopy = () => ['Inspector.tsx', 'inspectReadouts.ts'].flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
 
 describe('UI copy', () => {
   it('is collected from the component sources', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
     expect(all).toEqual(
-      expect.arrayContaining(['Begin flow', 'Not working', 'Newer save in another tab ·', 'Heart', 'Qliphah', 'Unmapped']),
+      expect.arrayContaining(['Begin focus', 'Not working', 'Open in another tab ·', 'Heart', 'Qliphah', 'Unmapped']),
     );
   });
 
-  it('includes the Begin flow dialog', () => {
+  it('includes the Begin focus dialog', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
-    expect(all).toEqual(expect.arrayContaining(['Begin flow', '+ New habit', 'Habit', 'Length', 'custom', 'Begin', 'Cancel']));
+    expect(all).toEqual(expect.arrayContaining(['Begin focus', '+ New habit', 'Habit', 'Length', 'custom', 'Begin', 'Cancel']));
+  });
+
+  it('names the session the focus session, with its plan and untimed length (spec 10)', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    expect(all).toEqual(expect.arrayContaining(['Begin focus', 'In focus', 'Change plan', '▾', 'untimed']));
+  });
+
+  it('keeps flow for qi alone: no copy calls the session flow', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    // The one bare 'flow' is the map's class for qi in motion, not copy the player reads.
+    expect(all.filter((s) => /\bflow\b/i.test(s) && s !== 'flow')).toEqual([]);
   });
 
   it('includes the end-of-session summary', () => {
@@ -81,7 +96,7 @@ describe('UI copy', () => {
   });
 
   it('includes the drain on a glyph’s conquest line', () => {
-    const all = copyIn(readFileSync(join(UI, 'Inspector.tsx'), 'utf8'));
+    const all = inspectorCopy();
     expect(all).toEqual(expect.arrayContaining(['Drain']));
   });
 
@@ -138,7 +153,7 @@ describe('UI copy', () => {
   });
 
   it('includes a path in the Inspector', () => {
-    const all = copyIn(readFileSync(join(UI, 'Inspector.tsx'), 'utf8'));
+    const all = inspectorCopy();
     expect(all).toEqual(expect.arrayContaining(['Active ·', 'Not active']));
   });
 
@@ -157,11 +172,11 @@ describe('UI copy', () => {
 
   it('includes the decan columns and a decan in the Inspector', () => {
     expect(copyIn(readFileSync(join(UI, 'ZodiacTab.tsx'), 'utf8'))).toEqual(expect.arrayContaining(['I', 'II', 'III']));
-    expect(copyIn(readFileSync(join(UI, 'Inspector.tsx'), 'utf8'))).toEqual(expect.arrayContaining(['Shape met', 'Shape not met']));
+    expect(inspectorCopy()).toEqual(expect.arrayContaining(['Shape met', 'Shape not met']));
   });
 
   it('includes a sign in the Inspector', () => {
-    const all = copyIn(readFileSync(join(UI, 'Inspector.tsx'), 'utf8'));
+    const all = inspectorCopy();
     expect(all).toEqual(expect.arrayContaining(['· ruled by', '· sealed', 'ruled by', 'a level ·', 'once per route', 'honey +']));
   });
 
@@ -169,6 +184,20 @@ describe('UI copy', () => {
     // Words, not attribute values (class names, the viewBox): copy with letters and a space.
     const words = copyIn(readFileSync(join(UI, 'Finale.tsx'), 'utf8')).filter((s) => /[a-z]{2}/i.test(s) && /\s/.test(s));
     expect(words).toEqual(['The Stone is made.']);
+    expect(offending(words)).toEqual([]);
+  });
+
+  it('in the Opening is exactly the spec’s words, with no banned word and no exclamation mark (#85)', () => {
+    // Words, not attribute values (class names, the label): copy with letters and a space.
+    const words = copyIn(readFileSync(join(UI, 'Opening.tsx'), 'utf8')).filter((s) => /[a-z]{2}/i.test(s) && /\s/.test(s));
+    expect(words).toEqual([
+      'Work on something real. While you focus, your hive works too:',
+      'qi flows from your glyphs to the Heart and becomes honey.',
+      'Between sessions, tend it. Spend honey, place glyphs,',
+      'push back the shells that seal the hive.',
+      "Rest when a breather is banked. The hive works harder while you're away.",
+    ]);
+    expect(copyIn(readFileSync(join(UI, 'Opening.tsx'), 'utf8'))).toEqual(expect.arrayContaining(['Mindhive', 'Begin']));
     expect(offending(words)).toEqual([]);
   });
 

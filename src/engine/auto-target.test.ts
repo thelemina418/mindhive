@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, apply, initialState, keyOf, nextAutoTarget, type Action, type GameState, type Hex } from './engine';
 import { D } from './num';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 
 /** The first hive's open ring-1 cell, where a Sol goes. */
 const A: Hex = { q: 1, r: 0 };
@@ -32,14 +32,14 @@ function resisting(state: GameState, resistances: [Hex, number][]): GameState {
   return { ...state, hive: { ...state.hive, cells } };
 }
 
-/** The first hive in `arc`: Sol on A targeting BESIDE_A, which a second of flow conquers. */
+/** The first hive in `arc`: Sol on A targeting BESIDE_A, which a second of focus conquers. */
 function aboutToConquer(swarms: number): GameState {
   const s = resisting({ ...initialState(), swarms }, [[BESIDE_A, 0.001]]);
   return run(s, place('Sol', A), target(BESIDE_A));
 }
 
-/** One second of visible flow. */
-const conquering = (s: GameState): GameState => advance(startFlow(s, 0), 1, 'flow');
+/** One second of visible focus. */
+const conquering = (s: GameState): GameState => advance(startFocus(s, 0), 1, 'focus');
 
 describe('automated targeting', () => {
   it('targets the qualifying qliphah with the least resistance left after a conquest in Albedo', () => {
@@ -84,19 +84,19 @@ describe('automated targeting', () => {
   it('keeps a target the player chose in tending until it is conquered', () => {
     const picked = conquering(resisting(aboutToConquer(1), [[BELOW_A, 50], [OUTER, 18000]]));
     expect(picked.hive.target).toEqual(BELOW_A);
-    const tending = apply(picked, { type: 'endFlow', at: 1000 });
+    const tending = apply(picked, { type: 'endFocus', at: 1000 });
     const overridden = apply(tending, target(OUTER));
     expect(overridden.hive.target).toEqual(OUTER);
-    const later = advance(startFlow(apply(overridden, { type: 'dismiss', at: 1000 }), 1000), 10, 'flow');
+    const later = advance(startFocus(apply(overridden, { type: 'dismiss', at: 1000 }), 1000), 10, 'focus');
     expect(later.hive.conquered).toEqual([keyOf(BESIDE_A)]);
     expect(later.hive.target).toEqual(OUTER);
   });
 
-  describe('in hidden flow', () => {
-    /** BESIDE_A conquered by hidden flow, ended with the report owed. */
+  describe('in hidden focus', () => {
+    /** BESIDE_A conquered by hidden focus, ended with the report owed. */
     function owing(): GameState {
-      const s = apply(startFlow(resisting(aboutToConquer(1), [[OUTER, 50]]), 0), { type: 'hide', at: 0 });
-      return apply(advance(s, 10, 'flow'), { type: 'endFlow', at: 10_000 });
+      const s = apply(startFocus(resisting(aboutToConquer(1), [[OUTER, 50]]), 0), { type: 'hide', at: 0 });
+      return apply(advance(s, 10, 'focus'), { type: 'endFocus', at: 10_000 });
     }
     const answer = (s: GameState, working: boolean) => apply(s, { type: 'answerHonesty', working, at: 10_000 });
 

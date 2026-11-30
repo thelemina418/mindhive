@@ -51,7 +51,7 @@ Chunks 1–5 are specified exactly. Chunks 6–8 give a **framework**: fixed str
 
 - **No tooltips.** Clicking opens the Inspector.
 - **No explanatory paragraphs on screen.** A readout is `name · number · effect`. Concepts go in the Grimoire.
-- **Nothing appears before it matters.** The first screen has seven things (see `03-cadence.md`). Adding an eighth is a bug.
+- **Nothing appears before it matters.** The first screen has eight things: the seven of `03-cadence.md` and the Zodiac (`10-first-feedback.md`). Adding a ninth is a bug.
 - **Hue is element only.** Do not colour planets, habits, buttons or categories.
 - **The hive never produces during tending.**
 - **Real-life progress never resets** (ADR-0002).

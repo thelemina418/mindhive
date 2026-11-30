@@ -1,7 +1,7 @@
 /** The finale (#53): shown once, the first time a Stone is made, in tending with no report owed. */
 import { describe, expect, it } from 'vitest';
 import { advance, apply, initialState, showsFinale, stoneTotal, TUNING, type GameState } from './engine';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 import { D, sub } from './num';
 import { afterSaturn, FOUR, laid } from './spirit.test-helper';
 import { swarmsPaying } from './saturn.test-helper';
@@ -10,11 +10,11 @@ import { swarmsPaying } from './saturn.test-helper';
 const nearlyMade = (): GameState =>
   laid(FOUR, { ...afterSaturn(), abyssCrossed: true, history: swarmsPaying(Math.max(...TUNING.stone.jelly)), stone: sub(stoneTotal(0), D(1)) });
 
-/** A flow session that makes the first Stone in its visible first 50 s, then is hidden 100 s and ended, so a report is owed. */
+/** A focus session that makes the first Stone in its visible first 50 s, then is hidden 100 s and ended, so a report is owed. */
 const completedOwing = (): GameState => {
-  const visible = advance(startFlow(nearlyMade(), 0), 50, 'flow');
-  const hidden = advance(apply(visible, { type: 'hide', at: 50_000 }), 100, 'flow');
-  return apply(hidden, { type: 'endFlow', at: 150_000 });
+  const visible = advance(startFocus(nearlyMade(), 0), 50, 'focus');
+  const hidden = advance(apply(visible, { type: 'hide', at: 50_000 }), 100, 'focus');
+  return apply(hidden, { type: 'endFocus', at: 150_000 });
 };
 
 describe('the finale', () => {
@@ -32,10 +32,10 @@ describe('the finale', () => {
     expect(showsFinale(apply(owing, { type: 'answerHonesty', working: false, at: 150_000 }))).toBe(true);
   });
 
-  it('never shows during flow or a breather', () => {
+  it('never shows during focus or a breather', () => {
     const made: GameState = { ...nearlyMade(), stonesMade: 1 };
     expect(showsFinale(made)).toBe(true);
-    expect(showsFinale(startFlow(made, 0))).toBe(false);
+    expect(showsFinale(startFocus(made, 0))).toBe(false);
     expect(showsFinale({ ...made, session: { ...made.session, mode: 'breather', since: 0 } })).toBe(false);
   });
 

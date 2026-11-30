@@ -1,9 +1,13 @@
 import { releaseCapture } from './drag';
-import { ELEMENT_SYMBOL } from './format';
+import { ElementSymbol } from './ElementSymbol';
 import { textPresentation } from './glyph';
 import { StoneMark } from './Stone';
 import { Lattice } from './Lattice';
-import { centre, corners, drawnAs, SIZE, type Drawn } from './mapGeometry';
+import { centre, corners, drawnAs, MAP_FRAME, SIZE, type Drawn } from './mapGeometry';
+import { Fog, Hatch, HATCH, HATCH_TARGET, Selection, Trace } from './mapMarks';
+import { Dots, Motes } from './mapMotion';
+import { FIT, viewBox as viewBoxOf } from './viewport';
+import { fmt, sub, ZERO, type Num } from '../engine/num';
 import {
   CATALOGUE,
   cellsWithin,
@@ -22,10 +26,13 @@ import {
   type CellState,
   type Element,
   type Content,
+  type CellKey,
   type Hex,
   type Hive,
+  type Mote,
   type PathName,
   type Route,
+  isTargetable,
 } from '../engine/engine';
 
 /**
@@ -123,6 +130,8 @@ interface CellProps {
   hive: Hive;
   /** The share of the target's resistance absorbed, 0 to 1. */
   targetShare: number;
+  /** Qi each qliphah has absorbed towards its resistance, keyed by cell. */
+  absorbed: Readonly<Record<CellKey, Num>>;
   /** The Supernals' points lit. */
   supernalsLit: readonly SupernalPoint[];
   /** The stages the current Stone has completed, engraved on the Heart's mark; null draws no mark. */
@@ -136,15 +145,19 @@ interface CellProps {
   onDrop: () => void;
 }
 
-function Cell({ hive, targetShare, supernalsLit, stoneStages, cell, picked, inspected, available, onClick, onDragStart, onDrop }: CellProps) {
+function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, picked, inspected, available, onClick, onDragStart, onDrop }: CellProps) {
   const k = keyOf(cell);
   const state = hive.cells[k]!;
   const drawn = drawnAs(hive, cell);
   const [x, y] = centre(cell);
   const content = drawn === 'open' ? hive.contents[k] : undefined;
   const closes = content?.kind === 'glyph' ? CATALOGUE[content.variety].closes : undefined;
-  // The target is drawn selected, inset like a picked glyph, with its resistance bar.
+  // The target is drawn inset like a picked glyph, denser hatched, its absorbed share traced round its outline.
   const targeted = drawn === 'sealed' && hive.target ? keyOf(hive.target) === k : false;
+  // Unmapped cells lie under fog, inert: no click, no drag, no drop (spec 10).
+  const inert = drawn === 'unmapped';
+  // Every targetable qliphah shows what is left of its resistance.
+  const left = drawn === 'sealed' && state.kind === 'sealed' && isTargetable(hive, cell) ? sub(state.resistance, absorbed[k] ?? ZERO) : null;
   return (
     <g
       class={`cell ${drawn === 'sealed' ? 'qliphah' : drawn}${targeted ? ' target' : ''}${picked ? ' picked' : ''}${inspected ? ' inspected' : ''}${available ? ' available' : ''}`}
@@ -152,15 +165,21 @@ function Cell({ hive, targetShare, supernalsLit, stoneStages, cell, picked, insp
       data-cell={k}
       data-available={available}
       data-inspected={inspected}
+      data-content={content?.kind}
       aria-label={content?.kind === 'glyph' ? content.variety : content?.kind === 'sigil' ? content.sigil : LABEL[drawn]}
-      onClick={onClick}
-      onPointerDown={(e) => {
-        releaseCapture(e);
-        if (content) onDragStart();
-      }}
-      onPointerUp={onDrop}
+      onClick={inert ? undefined : onClick}
+      onPointerDown={
+        inert
+          ? undefined
+          : (e) => {
+              releaseCapture(e);
+              if (content) onDragStart();
+            }
+      }
+      onPointerUp={inert ? undefined : onDrop}
     >
       <polygon class="outline" points={corners(x, y, SIZE * 0.94)} />
+      {drawn === 'sealed' && <Hatch x={x} y={y} spacing={targeted ? HATCH_TARGET : HATCH} />}
       {(picked || targeted) && <polygon class="inset" points={corners(x, y, SIZE * 0.78)} />}
       {drawn === 'heart' && <polygon class="engraved" points={corners(x, y, SIZE * 0.7)} />}
       {drawn === 'heart' && stoneStages !== null && <StoneMark x={x} y={y} r={SIZE * 0.45} stages={stoneStages} />}
@@ -176,13 +195,18 @@ function Cell({ hive, targetShare, supernalsLit, stoneStages, cell, picked, insp
       {drawn === 'sealed' && state.kind === 'sealed' && <Averse hive={hive} k={k} x={x} y={y} corner={drawsLock(state)} />}
       {/* The Supernals' Spirit lock is their mark: Spirit's hue stays on Spirit qi alone. */}
       {drawn === 'sealed' && state.kind === 'sealed' && drawsLock(state) && state.lock && (
-        <text class={`lock ${state.lock.toLowerCase()}`} x={x} y={y} text-anchor="middle" dominant-baseline="central">
-          {ELEMENT_SYMBOL[state.lock]}
+        <text class="lock" x={x} y={y} text-anchor="middle" dominant-baseline="central">
+          <ElementSymbol element={state.lock} svg />
         </text>
       )}
       {content && <Mark x={x} y={y} content={content} />}
       {closes && <ClosedSides cell={cell} side={closes} />}
-      {targeted && <Bar x={x} y={y} share={targetShare} />}
+      {left && (
+        <text class="resistance" x={x.toFixed(2)} y={(y + SIZE * 0.55).toFixed(2)} text-anchor="middle" dominant-baseline="central">
+          {fmt(left)}
+        </text>
+      )}
+      {targeted && targetShare > 0 && <Trace x={x} y={y} share={targetShare} />}
     </g>
   );
 }
@@ -228,29 +252,6 @@ function Averse({ hive, k, x, y, corner }: { hive: Hive; k: string; x: number; y
   );
 }
 
-/** Width and height of the target's resistance bar, in SVG units. */
-const BAR_WIDTH = SIZE * 0.9;
-const BAR_HEIGHT = SIZE * 0.08;
-
-/**
- * The target's thin resistance bar, under its mark: a faint outlined track,
- * and a heavier stroked line along its middle for the share of its resistance
- * absorbed (the Burin Rule: strokes, never fills).
- */
-function Bar({ x, y, share }: { x: number; y: number; share: number }) {
-  const left = x - BAR_WIDTH / 2;
-  const top = y + SIZE * 0.62;
-  const mid = top + BAR_HEIGHT / 2;
-  return (
-    <>
-      <rect class="bar" x={left.toFixed(2)} y={top.toFixed(2)} width={BAR_WIDTH.toFixed(2)} height={BAR_HEIGHT.toFixed(2)} />
-      {share > 0 && (
-        <line class="bar-fill" x1={left.toFixed(2)} x2={(left + BAR_WIDTH * share).toFixed(2)} y1={mid.toFixed(2)} y2={mid.toFixed(2)} />
-      )}
-    </>
-  );
-}
-
 /**
  * An active path: a faint line for each of its links between the linked
  * planets' glyphs, and its Hebrew letter at the midpoint of the first link.
@@ -278,105 +279,8 @@ function PathLine({ path, onClick }: { path: ActivePath; onClick: () => void }) 
   );
 }
 
-/** Seconds qi takes to cross one cell. Cosmetic: nothing reads it back. */
-const STEP_SECONDS = 1.6;
-
-/** The share of a route's first and last step spent fading in from the source and out at the Heart. */
-const FADE_SHARE = 0.15;
-
-/** A handover between steps: the next step's dot appears as this one goes, over this share of the cycle. */
-const HANDOVER = 0.001;
-
-/** A keyframe: a time, 0 to 1 of the cycle, and the value there. */
-type Frame = readonly [number, string];
-
-/** A SMIL track as `values` and `keyTimes`, from its frames, dropping any repeated time. */
-function track(frames: readonly Frame[]): { values: string; keyTimes: string } {
-  // Frames that share a time carry the same value, so keeping one per time loses nothing.
-  const kept = [...new Map(frames.map(([t, v]) => [t.toFixed(4), v])).entries()];
-  return { values: kept.map(([, v]) => v).join(';'), keyTimes: kept.map(([t]) => t).join(';') };
-}
-
-/**
- * Step `i` of `n` in a route's relay: its dot waits unseen at its first cell,
- * crosses to the next in its own 1/n of the cycle, then waits unseen there.
- * It appears exactly as the previous step's dot reaches its cell and goes as
- * the next step's appears, so one dot travels the whole route, retinting as
- * it goes. Only the route's ends fade: in at the source, out at the Heart, so
- * the dot's return to the source is never seen.
- */
-function relay(i: number, n: number, from: string, to: string) {
-  const [a, b] = [i / n, (i + 1) / n];
-  const fade = FADE_SHARE / n;
-  const appear: Frame[] = i === 0 ? [[a, '0'], [a + fade, '1']] : [[a - HANDOVER, '0'], [a, '1']];
-  const go: Frame[] = i === n - 1 ? [[b - fade, '1'], [b, '0']] : [[b, '1'], [b + HANDOVER, '0']];
-  const opacity: Frame[] = [[0, '0'], ...appear, ...go, [1, '0']];
-  return {
-    motion: track([[0, from], [a, from], [b, to], [1, to]]),
-    fade: track(opacity),
-  };
-}
-
-/**
- * A route's phase, as a negative SMIL `begin`: an FNV-1a hash of its source
- * cell, mod its cycle, so routes don't set out together. Deterministic: no
- * clock, no randomness, the same markup every render.
- */
-function phaseOf(source: Hex, cycleSeconds: number): string {
-  let h = 0x811c9dc5;
-  for (const ch of keyOf(source)) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0;
-  const ms = h % Math.round(cycleSeconds * 1000);
-  return `-${(ms / 1000).toFixed(3)}s`;
-}
-
-/**
- * Qi in motion: along each route, one dot per step, coloured by the tint of
- * the qi leaving that step's cell (raw qi pale gold). The only hue on screen.
- * The steps' dots run as a relay, so each route shows one dot travelling from
- * its source to the Heart, changing colour as it is tinted, then fading out
- * and setting off again. Each route runs in its own phase. Stranded routes
- * have none.
- */
-function Dots({ routes, still }: { routes: readonly Route[]; still: boolean }) {
-  return (
-    <g class="flow" aria-hidden="true">
-      {routes.flatMap(({ source, cells, tints }) => {
-        const steps = cells ? cells.length - 1 : 0;
-        if (!cells || !tints || steps < 1) return [];
-        const cycle = steps * STEP_SECONDS;
-        // Shared by a dot's motion and its fade, so the two never drift apart.
-        const timing = { dur: `${cycle.toFixed(1)}s`, begin: phaseOf(source, cycle), repeatCount: 'indefinite' };
-        return cells.slice(0, -1).map((from, i) => {
-          const [x1, y1] = centre(from);
-          const [x2, y2] = centre(cells[i + 1]!);
-          const tint = tints[i];
-          const turn = relay(i, steps, `${x1.toFixed(2)},${y1.toFixed(2)}`, `${x2.toFixed(2)},${y2.toFixed(2)}`);
-          return (
-            <circle
-              key={`${keyOf(source)}:${i}`}
-              class={`qi ${tint ? tint.toLowerCase() : 'raw'}`}
-              data-source={keyOf(source)}
-              data-tint={tint ?? 'raw'}
-              r={SIZE * 0.12}
-              {...(still ? { cx: ((x1 + x2) / 2).toFixed(2), cy: ((y1 + y2) / 2).toFixed(2) } : {})}
-            >
-              {!still && (
-                <>
-                  {/* calcMode is set, not left to motion's default of paced, which would ignore the relay's keyTimes. */}
-                  <animateMotion calcMode="linear" {...turn.motion} {...timing} />
-                  <animate attributeName="opacity" {...turn.fade} {...timing} />
-                </>
-              )}
-            </circle>
-          );
-        });
-      })}
-    </g>
-  );
-}
-
-const EXTENT = SIZE * (1.5 * HIVE_RADIUS + 1);
-const VIEW = `${-EXTENT} ${-EXTENT} ${2 * EXTENT} ${2 * EXTENT}`;
+/** The fitted view: the whole hive. */
+const VIEW = viewBoxOf(FIT, MAP_FRAME);
 
 /**
  * The hive as flat-top hexes: honey-gold strokes on near-black, qliphoth in
@@ -389,6 +293,10 @@ export interface HiveMapProps {
   hive: Hive;
   /** The share of the target's resistance absorbed, 0 to 1; 0 with no target. */
   targetShare?: number;
+  /** Qi each qliphah has absorbed towards its resistance, keyed by cell, for the remaining resistance shown in each targetable cell; none by default. */
+  absorbed?: Readonly<Record<CellKey, Num>>;
+  /** The glyphs diverting into the target, drawn as motes travelling into it; none in tending. */
+  motes?: readonly Mote[];
   /** The Supernals' points lit (#36), brightened on their mark; none by default. */
   supernalsLit?: readonly SupernalPoint[];
   /** The stages the current Stone has completed (#52), its mark drawn at the Heart from the crossing; null (the default) draws none. */
@@ -410,21 +318,25 @@ export interface HiveMapProps {
   paths: readonly ActivePath[];
   /** A path's letter was clicked. */
   onPath: (path: PathName) => void;
-  /** Reduced motion: each qi dot holds still midway along its step, where it otherwise moves. */
+  /** Reduced motion: each qi dot holds still midway along its step, where it otherwise moves, and no motes travel. */
   still?: boolean;
+  /** The map's `viewBox`, from its pan and zoom; the fitted view by default. */
+  viewBox?: string;
 }
 
-export function HiveMap({ hive, targetShare = 0, supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, onPath, still = false }: HiveMapProps) {
+export function HiveMap({ hive, targetShare = 0, absorbed = {}, motes = [], supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, onPath, still = false, viewBox = VIEW }: HiveMapProps) {
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
   return (
-    <svg class="hive-map" viewBox={VIEW} role="img" aria-label="Hive">
+    <svg class="hive-map" viewBox={viewBox} role="img" aria-label="Hive">
       <Lattice hive={hive} />
+      <Fog hive={hive} />
       {cellsWithin(HIVE_RADIUS).map((c) => (
         <Cell
           key={keyOf(c)}
           hive={hive}
           targetShare={targetShare}
+          absorbed={absorbed}
           supernalsLit={supernalsLit}
           stoneStages={stoneStages}
           cell={c}
@@ -440,6 +352,9 @@ export function HiveMap({ hive, targetShare = 0, supernalsLit = [], stoneStages 
         <PathLine key={p.path} path={p} onClick={() => onPath(p.path)} />
       ))}
       <Dots routes={routes} still={still} />
+      {!still && hive.target && motes.length > 0 && <Motes motes={motes} target={hive.target} />}
+      {/* The selection: outside every cell's group, so a dimmed qliphah's never dims it. */}
+      {inspected && <Selection cell={inspected} />}
     </svg>
   );
 }

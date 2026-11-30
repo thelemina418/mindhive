@@ -6,7 +6,7 @@ import { SessionSummary } from './SessionSummary';
 import { findAll, findButton as button } from './vnode.test-helper';
 import { D } from '../engine/num';
 import { advance, advanceTo, apply, goal, initialState, keyOf, type Action, type GameState } from '../engine/engine';
-import { startFlow } from '../engine/flow.test-helper';
+import { startFocus } from '../engine/focus.test-helper';
 
 const THIN = '\u2009';
 
@@ -33,19 +33,19 @@ describe('App', () => {
   });
 
   describe('honesty report', () => {
-    /** Ends a flow session with `away` seconds hidden, through the engine API. */
+    /** Ends a focus session with `away` seconds hidden, through the engine API. */
     const owing = (away: number): GameState => {
-      let s = startFlow(initialState(), 0);
+      let s = startFocus(initialState(), 0);
       s = apply(s, { type: 'hide', at: 0 });
-      s = advance(s, away, 'flow');
+      s = advance(s, away, 'focus');
       s = apply(s, { type: 'show', at: away * 1000 });
-      return apply(s, { type: 'endFlow', at: away * 1000 });
+      return apply(s, { type: 'endFocus', at: away * 1000 });
     };
 
     it('shows only Away N min — Working · Not working while a report is owed', () => {
       const html = render(<App state={signal(owing(840))} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
       expect(html).toMatch(/Away 14 min — <button[^>]*>Working<\/button> · <button[^>]*>Not working<\/button>/);
-      expect(html).not.toContain('Begin flow');
+      expect(html).not.toContain('Begin focus');
     });
 
     it('sends the answer stamped with the time', () => {
@@ -69,12 +69,12 @@ describe('App', () => {
     /** Sol on A (1.6 honey/s after drain), then a session of `visible` seconds shown and `hidden` seconds hidden. */
     const ended = (visible: number, hidden = 0): GameState => {
       let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
-      s = startFlow(s, 0, 90);
-      s = advance(s, visible, 'flow');
+      s = startFocus(s, 0, 90);
+      s = advance(s, visible, 'focus');
       s = apply(s, { type: 'hide', at: 0 });
-      s = advance(s, hidden, 'flow');
+      s = advance(s, hidden, 'focus');
       s = apply(s, { type: 'show', at: 0 });
-      return apply(s, { type: 'endFlow', at: 0 });
+      return apply(s, { type: 'endFocus', at: 0 });
     };
     const html = (s: GameState) =>
       render(<App state={signal(s)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
@@ -102,23 +102,23 @@ describe('App', () => {
       expect(out).toContain('Breather banked · 6 min');
     });
 
-    it('gives way to tending with no extra prompt: Begin flow and Take breather beside it, and no Continue', () => {
+    it('gives way to tending with no extra prompt: Begin focus and Take breather beside it, and no Continue', () => {
       const tree = App({ state: signal(ended(3000)), dispatch: noop, now: () => 5, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) });
       const buttons = findAll(tree, (n) => n.type === 'button').map((n) => n.props.children);
-      expect(buttons).toEqual(expect.arrayContaining(['Begin flow', 'Take breather · 10 min']));
+      expect(buttons).toEqual(expect.arrayContaining(['Begin focus', 'Take breather · 10 min']));
       expect(buttons).not.toContain('Continue');
       expect(html(ended(3000))).toContain('Breather banked');
     });
   });
 
   describe('the summary’s conquest', () => {
-    /** Sol on B, Luna on A, targeting the ring-1 qliphah beside A (0.252 qi/s diverted, 0.756 honey/s), then `seconds` of visible flow ended. */
+    /** Sol on B, Luna on A, targeting the ring-1 qliphah beside A (0.252 qi/s diverted, 0.756 honey/s), then `seconds` of visible focus ended. */
     const conquering = (seconds: number, aimed = true): GameState => {
       let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 0 });
       s = apply(s, { type: 'place', variety: 'Luna', cell: { q: 1, r: 0 }, at: 0 });
       if (aimed) s = apply(s, { type: 'target', cell: { q: 1, r: -1 }, at: 0 });
-      s = advance(startFlow(s, 0, 90), seconds, 'flow');
-      return apply(s, { type: 'endFlow', at: seconds * 1000 });
+      s = advance(startFocus(s, 0, 90), seconds, 'focus');
+      return apply(s, { type: 'endFocus', at: seconds * 1000 });
     };
     const html = (s: GameState) =>
       render(<App state={signal(s)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
@@ -147,11 +147,11 @@ describe('App', () => {
     });
   });
 
-  describe('the flow screen', () => {
-    /** Sol placed on A, then 25 minutes of flow begun at 0 with 3 min 56 s passed. */
-    const flowing = () => {
+  describe('the focus screen', () => {
+    /** Sol placed on A, then 25 minutes of focus begun at 0 with 3 min 56 s passed. */
+    const focusing = () => {
       const s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
-      return advance(startFlow(s, 0), 236, 'flow');
+      return advance(startFocus(s, 0), 236, 'focus');
     };
     const ui = (state: GameState) => {
       const sent: Action[] = [];
@@ -161,60 +161,63 @@ describe('App', () => {
       return { sent, tree, html, buttons };
     };
 
-    it('counts each affordable sign in Ready to tend, once', () => {
-      expect(ui({ ...flowing(), honey: D(49) }).html).toContain('Ready to tend · 1');
-      expect(ui({ ...flowing(), honey: D(50) }).html).toContain('Ready to tend · 2');
-      expect(ui({ ...flowing(), honey: D(1e6) }).html).toContain('Ready to tend · 3');
+    it('counts the levels of each sign the honey buys now, in place of Ready to tend', () => {
+      expect(ui({ ...focusing(), honey: D(49) }).html).not.toContain('×');
+      expect(ui({ ...focusing(), honey: D(50) }).html).toContain('Leo · 0 · ×1');
+      expect(ui({ ...focusing(), honey: D(50) }).html).not.toContain('Ready to tend');
     });
 
-    it('shows only the hive, honey, Ready to tend, the clock (which pauses) and End', () => {
-      const v = ui(flowing());
-      expect(v.buttons).toEqual(['Pause', 'End']);
+    it('shows only the hive, honey, the planet row, the per-sign counts, the clock (which pauses) and End', () => {
+      const v = ui(focusing());
+      // The bar's two, then the planet row's seven, which pick up nothing in focus.
+      expect(v.buttons.slice(0, 2)).toEqual(['Pause', 'End']);
+      expect(v.buttons.slice(2)).toEqual(['☽ Moon · 1 left', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 0 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
       expect(v.html.replace(/<[^>]+>/g, '')).toContain('Honey · 377');
-      // ☽ unplaced, and 377 honey affords ♌ and ♋.
-      expect(v.html).toContain('Ready to tend · 3');
+      // 377 honey: ♌ 50 + 80 + 128, ♋ 80 + 128.
+      expect(v.html).toContain('Leo · 0 · ×3');
+      expect(v.html).toContain('Cancer · 0 · ×2');
       expect(v.html).toContain('21:04');
       expect(v.html).toContain('class="hive-map"');
-      expect(v.html).not.toContain(goal(flowing()));
+      expect(v.html).not.toContain(goal(focusing()));
       expect(v.html).not.toContain('class="allowance');
-      expect(v.html).not.toContain('Begin flow');
+      expect(v.html).not.toContain('Begin focus');
     });
 
     it('names the clock Resume in place of Pause while paused, with the timer frozen', () => {
-      const v = ui(apply(flowing(), { type: 'pause', at: 236_000 }));
-      expect(v.buttons).toEqual(['Resume', 'End']);
+      const v = ui(apply(focusing(), { type: 'pause', at: 236_000 }));
+      expect(v.buttons.slice(0, 2)).toEqual(['Resume', 'End']);
       expect(v.html).toContain('21:04');
     });
 
     it('rounds the timer up to the whole second and shows minutes past the hour as minutes', () => {
-      expect(ui(advance(flowing(), 0.5, 'flow')).html).toContain('21:04');
+      expect(ui(advance(focusing(), 0.5, 'focus')).html).toContain('21:04');
       const s = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
-      expect(ui(apply(s, { type: 'beginFlow', habit: 'h1', minutes: 90, at: 0 })).html).toContain('90:00');
+      expect(ui(apply(s, { type: 'beginFocus', habit: 'h1', minutes: 90, at: 0 })).html).toContain('90:00');
     });
 
     for (const [label, type] of [
       ['Pause', 'pause'],
-      ['End', 'endFlow'],
+      ['End', 'endFocus'],
     ] as const) {
       it(`dispatches ${type} from ${label}, stamped with the time`, () => {
-        const v = ui(flowing());
+        const v = ui(focusing());
         button(v.tree, label)!.props.onClick();
         expect(v.sent).toEqual([{ type, at: 99 }]);
       });
     }
 
     it('dispatches resume from Resume, stamped with the time', () => {
-      const v = ui(apply(flowing(), { type: 'pause', at: 236_000 }));
+      const v = ui(apply(focusing(), { type: 'pause', at: 236_000 }));
       button(v.tree, 'Resume')!.props.onClick();
       expect(v.sent).toEqual([{ type: 'resume', at: 99 }]);
     });
   });
 
   describe('the breather', () => {
-    /** Sol placed on A, 50 minutes of visible flow from 0 ended at 3 000 000 ms and its summary dismissed: 10 min banked. */
+    /** Sol placed on A, 50 minutes of visible focus from 0 ended at 3 000 000 ms and its summary dismissed: 10 min banked. */
     const banked = () => {
       let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
-      s = advanceTo(startFlow(s, 0, 50), 0);
+      s = advanceTo(startFocus(s, 0, 50), 0);
       s = advanceTo(s, 3_000_000);
       return apply(s, { type: 'dismiss', at: 3_000_000 });
     };
@@ -226,9 +229,9 @@ describe('App', () => {
       return { sent, tree, html, buttons };
     };
 
-    it('shows Take breather · 10 min beside Begin flow while one is banked, and dispatches takeBreather', () => {
+    it('shows Take breather · 10 min beside Begin focus while one is banked, and dispatches takeBreather', () => {
       const v = ui(banked());
-      expect(v.buttons).toEqual(expect.arrayContaining(['Begin flow', 'Take breather · 10 min']));
+      expect(v.buttons).toEqual(expect.arrayContaining(['Begin focus', 'Take breather · 10 min']));
       button(v.tree, 'Take breather · 10 min')!.props.onClick();
       expect(v.sent).toEqual([{ type: 'takeBreather', at: 77 }]);
     });
@@ -251,7 +254,7 @@ describe('App', () => {
         },
       };
       for (const [variety, q] of [['Sol', 1], ['Luna', 2], ['Hermes', 3]] as const) s = apply(s, { type: 'place', variety, cell: { q, r: 0 }, at: 0 });
-      s = advanceTo(advanceTo(startFlow(s, 0, 50), 0), 3_000_000);
+      s = advanceTo(advanceTo(startFocus(s, 0, 50), 0), 3_000_000);
       const v = ui(s);
       expect(v.buttons).toContain('Take breather · 12 min');
       expect(apply(s, { type: 'takeBreather', at: 3_000_000 }).breather?.length).toBe(720);
@@ -262,39 +265,30 @@ describe('App', () => {
       const v = ui(s);
       expect(v.html).toContain('Step away. The hive is working.');
       expect(v.html).toMatch(/role="timer"[^>]*>9:41</);
-      expect(v.buttons).toEqual(['Return early', 'Hive', 'Almanac', 'Grimoire']);
+      expect(v.buttons.slice(0, 4)).toEqual(['Return early', 'Hive', 'Almanac', 'Grimoire']);
       expect(v.html).not.toContain('class="allowance');
-      expect(v.html).not.toContain('Begin flow');
+      expect(v.html).not.toContain('Begin focus');
       button(v.tree, 'Return early')!.props.onClick();
       expect(v.sent).toEqual([{ type: 'endBreather', at: 77 }]);
     });
 
-    it('shows the result once it ends, in tending beside Begin flow, with no prompt', () => {
+    it('shows the result once it ends, in tending beside Begin focus, with no prompt', () => {
       const s = advanceTo(apply(banked(), { type: 'takeBreather', at: 3_000_000 }), 9_000_000);
       const v = ui({ ...s, report: { kind: 'breather', at: 3_600_000, seconds: 600, honey: D(31_400), released: D(1_840), stone: 0 } });
       expect(v.html).toContain(`Breather complete · +31${THIN}400 honey · Tide released 1${THIN}840`);
-      expect(v.buttons).toContain('Begin flow');
+      expect(v.buttons).toContain('Begin focus');
       expect(v.buttons).not.toContain('Continue');
     });
   });
 
-  describe('the level bar', () => {
+  describe('the attuned planet’s level', () => {
     const html = (state: GameState) =>
       render(<App state={signal(state)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
-    const sunAt = (hours: number) => ({ ...startFlow(initialState(), 0), planetTime: { Sun: hours * 3600 } });
+    const sunAt = (hours: number) => ({ ...startFocus(initialState(), 0), planetTime: { Sun: hours * 3600 } });
 
-    it('shows the session habit’s planet level in flow, with the hours toward the next', () => {
-      expect(html(sunAt(1.1))).toContain('☉ Sun · Lv 1 ▕█████░░░░▏ 1.1h / 1.5h');
-    });
-
-    it('moves with live numbers as flow is credited', () => {
-      const later = advance(sunAt(1.1), 0.3 * 3600, 'flow');
-      expect(html(later)).toContain('☉ Sun · Lv 1 ▕████████░▏ 1.4h / 1.5h');
-      expect(html(advance(later, 0.1 * 3600, 'flow'))).toContain('☉ Sun · Lv 2 ▕░░░░░░░░░▏ 1.5h / 3.0h');
-    });
-
-    it('is not shown while tending', () => {
-      expect(html({ ...initialState(), planetTime: { Sun: 4000 } })).not.toContain('Lv');
+    it('is no level bar in focus: its ring in the planet row carries it', () => {
+      expect(html(sunAt(1.1))).not.toContain('Lv');
+      expect(html(sunAt(1.1))).toContain('stroke-dasharray="60 100"');
     });
   });
 

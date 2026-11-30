@@ -99,7 +99,7 @@ describe('hiveRates', () => {
     });
 
     it('reports each glyph’s own contribution: the Tide/s it fixes', () => {
-      // Sol on B → Luna on A: 1.8 qi/s enters Luna, which fixes 30% of it in flow.
+      // Sol on B → Luna on A: 1.8 qi/s enters Luna, which fixes 30% of it in focus.
       const s = run(initialState(), place('Sol', B), place('Luna', A));
       const flow = hiveRates(s).byCell;
       expect(eq(flow['1,0']!.fixed, 0.54)).toBe(true);
@@ -165,7 +165,7 @@ describe('placing glyphs', () => {
   });
 
   it.each<[string, GameState, Action]>([
-    ['during flow', run(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }, { type: 'beginFlow', habit: 'h1', minutes: 25, at: 0 }), place('Sol', A)],
+    ['during focus', run(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }), place('Sol', A)],
     [
       'during a breather',
       { ...initialState(), session: { ...initialState().session, mode: 'breather' } },
@@ -200,8 +200,8 @@ describe('placing glyphs', () => {
     ['onto the Heart', run(initialState(), place('Sol', A)), { type: 'move', from: A, to: { q: 0, r: 0 }, at: 0 }],
     ['onto a sealed cell', run(initialState(), place('Sol', A)), { type: 'move', from: A, to: { q: 0, r: 1 }, at: 0 }],
     [
-      'during flow',
-      run(initialState(), place('Sol', A), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }, { type: 'beginFlow', habit: 'h1', minutes: 25, at: 0 }),
+      'during focus',
+      run(initialState(), place('Sol', A), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }),
       { type: 'move', from: A, to: B, at: 0 },
     ],
   ])('refuses a move %s', (_, s, action) => {
@@ -223,8 +223,8 @@ describe('placing glyphs', () => {
     ['with itself', run(initialState(), place('Sol', A)), { type: 'swap', a: A, b: A, at: 0 }],
     ['with the Heart', run(initialState(), place('Sol', A)), { type: 'swap', a: A, b: { q: 0, r: 0 }, at: 0 }],
     [
-      'during flow',
-      run(initialState(), place('Sol', A), place('Luna', B), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }, { type: 'beginFlow', habit: 'h1', minutes: 25, at: 0 }),
+      'during focus',
+      run(initialState(), place('Sol', A), place('Luna', B), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }),
       { type: 'swap', a: A, b: B, at: 0 },
     ],
   ])('refuses a swap %s', (_, s, action) => {
@@ -240,7 +240,7 @@ describe('placing glyphs', () => {
   it('refuses a remove from an empty cell or outside tending', () => {
     const empty = initialState();
     expect(apply(empty, { type: 'remove', cell: A, at: 0 })).toBe(empty);
-    const flowing = run(initialState(), place('Sol', A), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }, { type: 'beginFlow', habit: 'h1', minutes: 25, at: 0 });
-    expect(apply(flowing, { type: 'remove', cell: A, at: 0 })).toBe(flowing);
+    const focusing = run(initialState(), place('Sol', A), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    expect(apply(focusing, { type: 'remove', cell: A, at: 0 })).toBe(focusing);
   });
 });

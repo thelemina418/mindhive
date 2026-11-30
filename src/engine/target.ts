@@ -3,7 +3,9 @@
  * hive's bordering glyphs divert qi into. Pure; the caller checks the mode.
  */
 import { along, DIRECTIONS, keyOf, neighbours, ring, type Hex, type Hive } from './hive';
-import { CATALOGUE } from './catalogue';
+import { CATALOGUE, type Element } from './catalogue';
+import { toNumber } from './num';
+import type { HiveRates } from './routing';
 import { isMapped } from './arc';
 import type { GameState } from './state';
 import { abyssGated } from './shells';
@@ -70,3 +72,32 @@ export function setTarget(hive: Hive, cell: Hex): Hive {
 
 /** Clears the target. Unchanged when there is none. */
 export const clearTarget = (hive: Hive): Hive => (hive.target ? { ...hive, target: null } : hive);
+
+/** A glyph diverting qi into the target: its cell, the tint of the qi it diverts (raw when null), and the qi/s. */
+export interface Mote {
+  readonly from: Hex;
+  readonly tint: Element | null;
+  readonly rate: number;
+}
+
+/**
+ * Every glyph diverting qi into the hive's target now, for its motes: those
+ * that reach the target with a diversion above 0, each with the tint of the
+ * qi leaving its cell on its route. None in tending or while a focus session
+ * is paused: then nothing is diverted.
+ */
+export function motesOf(state: Pick<GameState, 'hive' | 'session'>, rates: Pick<HiveRates, 'byCell' | 'routes'>): Mote[] {
+  const { hive, session } = state;
+  if (!hive.target || session.mode === 'tending' || session.paused) return [];
+  return Object.entries(rates.byCell).flatMap(([k, flow]) => {
+    const [q, r] = k.split(',').map(Number) as [number, number];
+    const from = { q, r };
+    const rate = toNumber(flow.diverted);
+    if (rate <= 0 || !reachesTarget(hive, from)) return [];
+    const tint = rates.routes.flatMap(({ cells, tints }) => {
+      const i = cells?.findIndex((c) => keyOf(c) === k) ?? -1;
+      return i >= 0 && tints ? [tints[i] ?? null] : [];
+    })[0];
+    return [{ from, tint: tint ?? null, rate }];
+  });
+}

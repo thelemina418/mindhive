@@ -3,7 +3,7 @@ import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import type { VNode } from 'preact';
 import { advance, apply, CONCEPTS, initialState, PLANET_SYMBOL, TUNING, type Action, type Concept, type GameState, type Planet } from '../engine/engine';
-import { startFlow } from '../engine/flow.test-helper';
+import { startFocus } from '../engine/focus.test-helper';
 import { App, type View } from './App';
 import { entryFor } from './Grimoire';
 import { findAll } from './vnode.test-helper';
@@ -16,6 +16,7 @@ const BANNED = [
 
 /** Every concept the engine can reveal: the fixed ones, and each planet's milestone entries. */
 const ALL: Concept[] = [
+  'Opening',
   ...CONCEPTS,
   ...(Object.keys(PLANET_SYMBOL) as Planet[]).flatMap((p) => TUNING.varietyLevels.map((m): Concept => `${p} ${m}`)),
 ];
@@ -77,7 +78,7 @@ describe('Grimoire entries', () => {
 describe('the Grimoire', () => {
   /** A first session of one minute, ended and dismissed back to tending: the Grimoire is disclosed. */
   const played = () => {
-    const s = apply(advance(startFlow(initialState(), 0), 60, 'flow'), { type: 'endFlow', at: 60_000 });
+    const s = apply(advance(startFocus(initialState(), 0), 60, 'focus'), { type: 'endFocus', at: 60_000 });
     return apply(s, { type: 'dismiss', at: 60_000 });
   };
   const seenAll = (s: GameState): GameState => s.grimoire.appeared.reduce((t, concept) => apply(t, { type: 'markSeen', concept, at: 0 }), s);
@@ -108,11 +109,27 @@ describe('the Grimoire', () => {
     expect(ui(seenAll(played())).grimoireButton().props['data-unseen']).toBeUndefined();
   });
 
-  it('keeps the one dot on the entry point: no entry inside carries its own', () => {
+  it('marks each unseen entry in the list with the quiet dot until it is opened', () => {
     const u = ui(played());
     u.click('Grimoire');
-    const view = u.find((n) => n.type === 'section' && n.props['aria-label'] === 'Grimoire')[0]!;
-    expect(findAll(view, (n) => n.props['data-unseen'] !== undefined)).toEqual([]);
+    const dotted = () => u.find((n) => n.type === 'button' && n.props['data-unseen'] === true).map((n) => n.props.children);
+    expect(dotted()).toEqual(['Grimoire', 'Heart', 'Qliphoth', 'Element lock', 'Sanctum']);
+    u.click('Heart');
+    expect(dotted()).toEqual(['Grimoire', 'Qliphoth', 'Element lock', 'Sanctum']);
+    expect(u.html()).toMatch(/<button type="button" aria-pressed="false" data-unseen="true">Qliphoth<\/button>/);
+    expect(u.html()).toMatch(/<button type="button" aria-pressed="true">Heart<\/button>/);
+  });
+
+  it('draws element symbols in their element’s hue, in the list, the entry and its diagram', () => {
+    const s = played();
+    const u = ui({ ...s, grimoire: { ...s.grimoire, appeared: [...s.grimoire.appeared, 'Tint', 'Spirit'] } });
+    u.click('Grimoire');
+    u.click('Tint');
+    const tint = u.html();
+    expect(tint).toContain('<tspan class="element water">🜄</tspan>');
+    expect(tint).toMatch(/<button type="button" aria-pressed="false" data-unseen="true"><span class="element spirit">🜀<\/span> Spirit<\/button>/);
+    u.entry.value = 'Spirit';
+    expect(u.html()).toContain('<h3><span class="element spirit">🜀</span> Spirit</h3>');
   });
 
   it('lists the appeared entries by title, and nothing else', () => {

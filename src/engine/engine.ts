@@ -1,23 +1,23 @@
 import { add, div, gt, min, mul, sub, ZERO, type Num } from './num';
-import type { Hive, Planet, SigilKind } from './hive';
+import type { Hive, Planet } from './hive';
 import { FIRST_SEED, generateHive } from './generate';
-import { move, place, placeSigil, remaining, remainingSigils, remove, swap } from './placement';
+import { move, place, placeSigil, remove, swap } from './placement';
 import { hiveRates, type Producing } from './routing';
 import { TUNING } from './tuning';
 import { clearTarget, setTarget, targetUnlocked } from './target';
 import { absorbing, conquer, unabsorbed } from './conquest';
-import { allowedPlanets } from './levels';
 import { markSeen, openingGrimoire, reveal } from './grimoire';
-import { createHabit, reattune, setIntention } from './habits';
-import { answerHonesty, away, beginFlow, credit, endFlow, join, pauseFlow, remainingSeconds } from './flow';
+import { createHabit, reattune, renameHabit, setIntention } from './habits';
+import { answerHonesty, away, beginFocus, credit, endFocus, join, pauseFocus, remainingSeconds } from './focus';
 import { breathe, breatherHoney, breatherSpirit, endBreather, takeBreather } from './breather';
 import { fillStone, stoneFilled, stoneRate, stoneTotal } from './stone';
-import { buySign, signAffordable, SIGNS } from './zodiac';
+import { buySign } from './zodiac';
 import { swarm } from './swarm';
 import { buyQueen } from './queen';
 import { autoBuy, buyCheapestDecans } from './auto-buy';
 import { autoSwarm, setAutoSwarm } from './auto-swarm';
 import { seeFinale } from './finale';
+import { seeOpening } from './opening';
 import { buyDecan, revealDecans } from './decans';
 import { earn, session, sessionPlanet, type Action, type GameState, type Mode } from './state';
 
@@ -29,7 +29,7 @@ export * from './state';
 export type { ActivePath } from './paths';
 export { anchorCells, chokmahCell, linksBetween, MALKUTH_RING } from './paths';
 export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAllowance } from './placement';
-export { reachesTarget, canTarget, targetUnlocked } from './target';
+export { reachesTarget, canTarget, isTargetable, motesOf, targetUnlocked, type Mote } from './target';
 export { abyssDrawn, arcOf, arcReached, fillsStone, inRubedo, inTheAbyss, arcRules, isMapped, type ArcRules } from './arc';
 export { abyssReached, goal, GOAL_SANCTUMS, GOALS, pointLitMovedGoal, ringFallen, ringFallMovedGoal, rubedoHive, sanctumReached } from './goal';
 export { isQueenItem, QUEEN_ITEMS, queenCost, queenEffect, queenMaxBuy, type QueenItemInfo } from './queen';
@@ -40,10 +40,11 @@ export { almanac, type Almanac, type AlmanacHabit, type AlmanacRow, type LocalDa
 export { CONCEPTS, grimoireEntries, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry } from './grimoire';
 export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
-export { bankedFor, isFlowLength, remainingSeconds } from './flow';
+export { bankedFor, elapsedSeconds, isFocusLength, plannedBegin, remainingSeconds } from './focus';
 export { breatherLength } from './breather';
 export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
 export { seeFinale, showsFinale } from './finale';
+export { seeOpening, showsOpening } from './opening';
 export { fillStone, intoTheStone, STAGES, stageSize, stoneOpen, stoneFilled, stoneMadeBy, stoneProgress, stoneRate, stoneStage, stoneTotal, type Stage, type StoneStage } from './stone';
 export { multiplicatio, type Multiplicatio } from './multiplicatio';
 export { autoBuy, buyCheapest, buyCheapestDecans, cheapestOpenSigns } from './auto-buy';
@@ -53,23 +54,18 @@ export { abyssGated, fallenShells, fallenSignShells, planetaryStanding, nextShel
 export { nextPoint, pointLit, pointsLit, SUPERNAL_POINTS, supernalThreshold, type SupernalPoint } from './supernals';
 export { buyDecan, decanAffordable, decanCost, decanEffect, decanInfo, decanLevel, decanMaxBuy, DECANS, isDecan, type DecanInfo, type Shape } from './decans';
 export { shapeCells, shapeMet } from './shapes';
-export { anySignAffordable, elementBonus, isSign, levelsOf, maxBuy, rulerMultiplier, signAffordable, signCost, signInfo, signOpen, SIGNS, type SignInfo } from './zodiac';
+export { affordableCounts, anySignAffordable, elementBonus, isSign, levelsOf, maxBuy, rulerMultiplier, signAffordable, signCost, signInfo, signOpen, SIGNS, type SignInfo } from './zodiac';
 
 /**
- * The flow screen's `Ready to tend · N`: what the next tending could do. The
- * unplaced glyph and sigil allowance, and each open sign whose next level is
- * affordable, counted once however many levels honey covers.
+ * A new game as the host starts it (#85): the first hive laid out from `seed`,
+ * with the Opening still to show before the first screen. The host picks a
+ * fresh seed; tests use fixed ones.
  */
-export function readyToTend(state: GameState): number {
-  const glyphs = allowedPlanets(state).reduce((n, planet) => n + Math.max(0, remaining(state, planet)), 0);
-  const sigils = Object.keys(state.hive.allowance.sigils) as SigilKind[];
-  const signs = SIGNS.filter((s) => signAffordable(state, s.name)).length;
-  return sigils.reduce((n, sigil) => n + Math.max(0, remainingSigils(state, sigil)), glyphs + signs);
-}
+export const newGame = (seed: number = FIRST_SEED): GameState => ({ ...initialState(seed), openingSeen: false });
 
 /**
- * A new game, its first hive laid out from `seed`. The host picks a fresh seed
- * for a new game; tests and the pace runner use fixed ones.
+ * The first screen of a new game, its first hive laid out from `seed` and the
+ * Opening already left (see `newGame`). Tests and the pace runner start here.
  */
 export function initialState(seed: number = FIRST_SEED): GameState {
   // Revealed at once: the first screen may already show concepts (a locked qliphah).
@@ -91,7 +87,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     clock: null,
     habits: [],
     habitCount: 0,
-    lastHabit: null,
+    plan: { habit: null, length: null },
     report: null,
     history: [],
     banked: null,
@@ -108,6 +104,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     stone: ZERO,
     stonesMade: 0,
     finaleSeen: false,
+    openingSeen: true,
   });
 }
 
@@ -127,15 +124,15 @@ export const apply = (state: GameState, action: Action): GameState => settle(app
 
 function applyAction(state: GameState, action: Action): GameState {
   switch (action.type) {
-    case 'beginFlow':
-      return beginFlow(state, action.habit, action.minutes, action.at);
+    case 'beginFocus':
+      return beginFocus(state, action.habit, action.minutes, action.at);
     // Honey credited (a visible session's end, Working, a breather's end) may
     // auto-swarm, then is auto-bought.
-    case 'endFlow':
-      return autoSwarmThenBuy(endFlow(state, action.at), action.at);
+    case 'endFocus':
+      return autoSwarmThenBuy(endFocus(state, action.at), action.at);
     case 'pause':
     case 'resume':
-      return pauseFlow(state, action.type === 'pause');
+      return pauseFocus(state, action.type === 'pause');
     case 'dismiss':
       return state.report && !state.honesty ? { ...state, report: null } : state;
     case 'answerHonesty':
@@ -148,6 +145,8 @@ function applyAction(state: GameState, action: Action): GameState {
       return markSeen(state, action.concept);
     case 'createHabit':
       return createHabit(state, action.name, action.planet);
+    case 'renameHabit':
+      return renameHabit(state, action.habit, action.name);
     case 'reattune':
       return reattune(state, action.habit, action.planet);
     case 'setIntention':
@@ -193,6 +192,9 @@ function applyAction(state: GameState, action: Action): GameState {
     // Leaving the finale: a click or any key while it shows.
     case 'seeFinale':
       return seeFinale(state);
+    // Leaving the Opening: Begin or Enter while it shows. It starts no session.
+    case 'seeOpening':
+      return seeOpening(state);
   }
 }
 
@@ -204,7 +206,7 @@ function applyAction(state: GameState, action: Action): GameState {
 const autoSwarmThenBuy = (state: GameState, at: number): GameState => autoBuy(autoSwarm(state, at));
 
 /**
- * Changes the layout, only while tending (placement is locked in flow and
+ * Changes the layout, only while tending (placement is locked in focus and
  * breathers). An illegal change returns the very same state.
  */
 function layout(state: GameState, change: (hive: Hive) => Hive): GameState {
@@ -217,8 +219,8 @@ function layout(state: GameState, change: (hive: Hive) => Hive): GameState {
  * Passes `seconds` of wall-clock time in `mode`, making the hive's honey/s and
  * Tide/s (`hiveRates` for the mode, cached per layout). A breather runs the
  * hive ×`TUNING.breather` and fixes no Tide; tending produces nothing. Visible
- * flow is trusted: produced and credited (to the session habit's planet too)
- * at once. Hidden flow is provisional: its time, honey, Tide and diversion are
+ * focus is trusted: produced and credited (to the session habit's planet too)
+ * at once. Hidden focus is provisional: its time, honey, Tide and diversion are
  * held for the honesty report. A breather is trusted production but credits no time; a
  * running one also releases its Tide (see `breathe`). Zero, negative or
  * non-finite `seconds` change nothing, so credited time can never fall.
@@ -230,16 +232,16 @@ function pass(state: GameState, seconds: number, mode: Mode): GameState {
   const rate = absorbing(state, mode);
   const at = unabsorbed(state);
   if (!at || !gt(rate, 0)) return produceThroughStones(state, seconds, mode);
-  // Hidden flow is provisional: its diversion is held for the report, never
+  // Hidden focus is provisional: its diversion is held for the report, never
   // conquering mid-gap, so the layout holds until the report is answered.
-  if (mode === 'flow' && !state.visible) return hold(produceThroughStones(state, seconds, mode), at.left, mul(rate, seconds));
+  if (mode === 'focus' && !state.visible) return hold(produceThroughStones(state, seconds, mode), at.left, mul(rate, seconds));
   const until = div(at.left, rate).toNumber();
   if (until > seconds) {
     const gained = mul(rate, seconds);
     const produced = produceThroughStones(state, seconds, mode);
     const absorbed = { ...state.absorbed, [at.key]: add(state.absorbed[at.key] ?? ZERO, gained) };
-    // Only a flow session's own absorption counts towards its summary.
-    if (mode !== 'flow') return { ...produced, absorbed };
+    // Only a focus session's own absorption counts towards its summary.
+    if (mode !== 'focus') return { ...produced, absorbed };
     const s = produced.session;
     return { ...produced, absorbed, session: { ...s, diverted: add(s.diverted, gained) } };
   }
@@ -248,7 +250,7 @@ function pass(state: GameState, seconds: number, mode: Mode): GameState {
   const conquered = conquer(produceThroughStones(state, until, mode));
   const s = conquered.session;
   const unsealed = [...s.unsealed, ...conquered.unsealed.slice(state.unsealed.length)];
-  const counted = mode === 'flow' ? { ...conquered, session: { ...s, diverted: ZERO, conquered: [...s.conquered, at.key], unsealed } } : conquered;
+  const counted = mode === 'focus' ? { ...conquered, session: { ...s, diverted: ZERO, conquered: [...s.conquered, at.key], unsealed } } : conquered;
   return pass(counted, seconds - until, mode);
 }
 
@@ -291,7 +293,7 @@ function produceAtCurrentRates(state: GameState, seconds: number, mode: Producin
   const rates = hiveRates(state, mode);
   const made = mul(rates.honey, seconds);
   const fixed = mul(rates.tide, seconds);
-  // In Rubedo the Spirit at the Heart fills the Stone, held like honey in hidden flow (#52).
+  // In Rubedo the Spirit at the Heart fills the Stone, held like honey in hidden focus (#52).
   const spirit = mul(stoneRate(state, mode), seconds);
   const s = state.session;
   const planet: Planet | null = sessionPlanet(state);
@@ -307,9 +309,9 @@ function produceAtCurrentRates(state: GameState, seconds: number, mode: Producin
 /**
  * Brings the state up to wall-clock `now` (ms): the gap since `clock` passes
  * through `advance` in the session's mode, classified by the presence at the
- * start of the gap (visible is trusted, hidden flow is provisional). A flow
- * gap that reaches the planned end is split there: flow up to that instant,
- * the session ended at it (as `endFlow` does), then tending for the rest, so
+ * start of the gap (visible is trusted, hidden focus is provisional). A focus
+ * gap that reaches the planned end is split there: focus up to that instant,
+ * the session ended at it (as `endFocus` does), then tending for the rest, so
  * one big gap gives the same result as many small ones. A breather's gap is
  * split the same way at its end, so it ends by itself while the app is closed.
  * A paused session passes no time at all. With no clock yet it only starts
@@ -321,7 +323,7 @@ function passTo(state: GameState, now: number): GameState {
   if (state.clock === null) return { ...state, clock: now };
   if (!(now > state.clock)) return state;
   const seconds = (now - state.clock) / 1000;
-  // A paused flow session passes time as tending does: it makes nothing.
+  // A paused focus session passes time as tending does: it makes nothing.
   const mode = state.session.paused ? 'tending' : state.session.mode;
   if (mode === 'breather' && state.breather) {
     const left = state.breather.length - state.breather.elapsed;
@@ -331,10 +333,10 @@ function passTo(state: GameState, now: number): GameState {
     const end = state.clock + left * 1000;
     return { ...autoSwarmThenBuy(endBreather(pass(state, left, mode), end), end), clock: now };
   }
-  if (mode !== 'flow') return { ...pass(state, seconds, mode), clock: now };
+  if (mode !== 'focus') return { ...pass(state, seconds, mode), clock: now };
   const left = remainingSeconds(state);
-  if (seconds < left) return { ...pass(state, seconds, 'flow'), clock: now };
+  if (seconds < left) return { ...pass(state, seconds, 'focus'), clock: now };
   const end = state.clock + left * 1000;
-  const ended = autoSwarmThenBuy(endFlow(pass(state, left, 'flow'), end), end);
+  const ended = autoSwarmThenBuy(endFocus(pass(state, left, 'focus'), end), end);
   return { ...ended, clock: now };
 }

@@ -105,7 +105,7 @@ describe('the conquest milestones', () => {
     const report = runPace({ hours: 3, milestones: MILESTONES, player: PLAYERS.plain });
     // Tending before the first session places Sol on B and Luna on A and
     // targets (1,-1), beside Luna on A. Diverting 0.252 qi/s, the 1 000 resistance is met 3 968 s
-    // into the target's visible flow: 3 000 s in session 1 absorb 756, and its
+    // into the target's visible focus: 3 000 s in session 1 absorb 756, and its
     // breather (×2) the rest, so it is first seen after session 1.
     expect(report.reached.find((m) => m.id === 'first-conquest')).toEqual({
       id: 'first-conquest',

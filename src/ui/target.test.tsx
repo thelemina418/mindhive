@@ -5,7 +5,7 @@ import { App } from './App';
 import { inspect } from './Inspector';
 import { findAll } from './vnode.test-helper';
 import { advance, apply, hiveRates, initialState, type Action, type GameState, type Hex } from '../engine/engine';
-import { startFlow } from '../engine/flow.test-helper';
+import { startFocus } from '../engine/focus.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -106,7 +106,7 @@ describe('targeting from the Inspector', () => {
   });
 
   it('offers no Target outside tending, on a qliphah not bordering the hive, or on a glyph', () => {
-    expect(ui(startFlow(initialState(), 0), BESIDE_A).button('Target')).toBeUndefined();
+    expect(ui(startFocus(initialState(), 0), BESIDE_A).button('Target')).toBeUndefined();
     expect(ui(initialState(), { q: 0, r: -2 }).button('Target')).toBeUndefined();
     expect(ui(puzzle(), A).button('Target')).toBeUndefined();
   });
@@ -120,13 +120,13 @@ describe('targeting from the Inspector', () => {
   });
 
   it('offers neither control on the target outside tending', () => {
-    const flowing = startFlow(run(initialState(), target(BESIDE_A)), 0);
-    expect(ui(flowing, BESIDE_A).button('Clear target')).toBeUndefined();
+    const focusing = startFocus(run(initialState(), target(BESIDE_A)), 0);
+    expect(ui(focusing, BESIDE_A).button('Clear target')).toBeUndefined();
   });
 
   it('offers neither control while an honesty report is owed', () => {
-    const hidden = apply(startFlow(run(puzzle(), target(BESIDE_A)), 0), { type: 'hide', at: 0 });
-    const owed = apply(advance(hidden, 60, 'flow'), { type: 'endFlow', at: 60_000 });
+    const hidden = apply(startFocus(run(puzzle(), target(BESIDE_A)), 0), { type: 'hide', at: 0 });
+    const owed = apply(advance(hidden, 60, 'focus'), { type: 'endFocus', at: 60_000 });
     expect(owed.honesty).not.toBeNull();
     expect(ui(owed, BESIDE_A).button('Clear target')).toBeUndefined();
     expect(ui(owed, { q: -1, r: 0 }).button('Target')).toBeUndefined();
@@ -138,39 +138,36 @@ describe('the target on the hive', () => {
     render(<App state={signal(s)} dispatch={() => {}} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
   const cellHtml = (s: GameState, k: string) => html(s).match(new RegExp(`<g[^>]*data-cell="${k}"[^>]*>[\\s\\S]*?</g>`))![0];
 
-  it('draws the target inset, with a thin resistance bar', () => {
+  it('draws the target inset', () => {
     const cell = cellHtml(run(initialState(), target(BESIDE_A)), '1,-1');
     expect(cell).toMatch(/class="cell qliphah target/);
     expect(cell).toMatch(/class="inset"/);
-    expect(cell).toMatch(/class="bar"/);
   });
 
-  it('draws no inset or bar on a qliphah that is not the target', () => {
+  it('draws no inset or trace on a qliphah that is not the target', () => {
     const cell = cellHtml(run(initialState(), target(BESIDE_A)), '0,1');
-    expect(cell).not.toMatch(/class="inset"|class="bar"/);
+    expect(cell).not.toMatch(/class="inset"|class="trace"/);
   });
 });
 
 describe('conquest progress', () => {
   const html = (s: GameState) =>
     render(<App state={signal(s)} dispatch={() => {}} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
-  /** 2 000 s of visible flow at 0.252 qi/s: 504 of 1 000 absorbed. */
-  const halfway = () => advance(startFlow(run(puzzle(), target(BESIDE_A)), 0, 90), 2000, 'flow');
+  /** 2 000 s of visible focus at 0.252 qi/s: 504 of 1 000 absorbed. */
+  const halfway = () => advance(startFocus(run(puzzle(), target(BESIDE_A)), 0, 90), 2000, 'focus');
 
-  it('shows the Conquest bar on the flow screen, filled by the absorbed share', () => {
+  it('shows the Conquest bar on the focus screen, filled by the absorbed share', () => {
     expect(html(halfway())).toContain('Conquest ▕█████░░░░░▏ 50%');
   });
 
-  it('shows no Conquest bar without a target, nor outside flow', () => {
-    expect(html(startFlow(puzzle(), 0, 90))).not.toContain('Conquest ▕');
+  it('shows no Conquest bar without a target, nor outside focus', () => {
+    expect(html(startFocus(puzzle(), 0, 90))).not.toContain('Conquest ▕');
     expect(html(run(puzzle(), target(BESIDE_A)))).not.toContain('Conquest ▕');
   });
 
-  it('shows the absorbed share in the Inspector and fills the map’s bar with it', () => {
+  it('shows the absorbed share in the Inspector and traces it round the target’s outline', () => {
     const s = halfway();
     expect(readout(BESIDE_A, s)[2]).toBe('Resistance 1 000 · 50%');
-    // A stroked line across half the bar's 9.07 units.
-    const [, x1, x2] = html(s).match(/<line class="bar-fill" x1="([\d.-]+)"[^>]*x2="([\d.-]+)"/)!;
-    expect(Number(x2) - Number(x1)).toBeCloseTo(4.54, 1);
+    expect(html(s)).toMatch(/<polyline class="trace" data-share="0.504"/);
   });
 });

@@ -2,19 +2,19 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, apply, buyCheapest, cheapestOpenSigns, decanCost, DECANS, initialState, type GameState } from './engine';
 import { D, div, gt, gte, pow, toNumber } from './num';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 import { buySign } from './zodiac';
 
 /** A fresh game moved into Citrinitas: one swarm made and ♄ unsealed. ♑ and ♒ open, far beyond 200 honey. */
 const citrinitas = (state: GameState = initialState()): GameState => ({ ...state, swarms: 1, unsealed: ['Saturn'] });
 
-/** `state` in a visible flow session, holding `honey` by its end. */
-const flowing = (state: GameState, honey: number): GameState => ({ ...startFlow(state, 0), honey: D(honey) });
+/** `state` in a visible focus session, holding `honey` by its end. */
+const focusing = (state: GameState, honey: number): GameState => ({ ...startFocus(state, 0), honey: D(honey) });
 
 describe('zodiac auto-buy', () => {
   it('in Citrinitas, buys at a visible session end one level at a time, cheapest first, ties in zodiac order, until none is affordable', () => {
     // ♌ for 50 (next 80), then ♋ and ♌ tie at 80 and ♋ comes first; 70 left is short of ♌'s 80.
-    const ended = apply(flowing(citrinitas(), 200), { type: 'endFlow', at: 1 });
+    const ended = apply(focusing(citrinitas(), 200), { type: 'endFocus', at: 1 });
     expect(ended.zodiac).toEqual({ Leo: 1, Cancer: 1 });
     expect(toNumber(ended.honey)).toBeCloseTo(70);
   });
@@ -30,15 +30,15 @@ describe('zodiac auto-buy', () => {
   });
 
   it('buys when a session runs out by itself', () => {
-    const s = { ...flowing(citrinitas(), 200), clock: 0 };
+    const s = { ...focusing(citrinitas(), 200), clock: 0 };
     const ended = advanceTo(s, 25 * 60_000);
     expect(ended.session.mode).toBe('tending');
     expect(ended.zodiac.Leo).toBeGreaterThan(0);
   });
 
   it('with a report owed buys nothing, until it is answered Working', () => {
-    const hidden = advance(apply(startFlow(citrinitas(), 0), { type: 'hide', at: 0 }), 60, 'flow');
-    const owed = apply({ ...hidden, honey: D(200) }, { type: 'endFlow', at: 60_000 });
+    const hidden = advance(apply(startFocus(citrinitas(), 0), { type: 'hide', at: 0 }), 60, 'focus');
+    const owed = apply({ ...hidden, honey: D(200) }, { type: 'endFocus', at: 60_000 });
     expect(owed.honesty).not.toBeNull();
     expect(owed.zodiac).toEqual({});
     const working = apply(owed, { type: 'answerHonesty', working: true, at: 61_000 });
@@ -46,26 +46,26 @@ describe('zodiac auto-buy', () => {
   });
 
   it('buys nothing when the report is answered Not working, since nothing is credited', () => {
-    const hidden = advance(apply(startFlow(citrinitas(), 0), { type: 'hide', at: 0 }), 60, 'flow');
-    const owed = apply({ ...hidden, honey: D(200) }, { type: 'endFlow', at: 60_000 });
+    const hidden = advance(apply(startFocus(citrinitas(), 0), { type: 'hide', at: 0 }), 60, 'focus');
+    const owed = apply({ ...hidden, honey: D(200) }, { type: 'endFocus', at: 60_000 });
     expect(apply(owed, { type: 'answerHonesty', working: false, at: 61_000 }).zodiac).toEqual({});
   });
 
   it('buys nothing with the toggle off', () => {
-    const ended = apply(flowing({ ...citrinitas(), autoBuy: false }, 200), { type: 'endFlow', at: 1 });
+    const ended = apply(focusing({ ...citrinitas(), autoBuy: false }, 200), { type: 'endFocus', at: 1 });
     expect(ended.zodiac).toEqual({});
     expect(toNumber(ended.honey)).toBe(200);
   });
 
   it('buys nothing before Citrinitas: in Nigredo or Albedo', () => {
     for (const swarms of [0, 1]) {
-      const ended = apply(flowing({ ...initialState(), swarms }, 200), { type: 'endFlow', at: 1 });
+      const ended = apply(focusing({ ...initialState(), swarms }, 200), { type: 'endFocus', at: 1 });
       expect(ended.zodiac).toEqual({});
     }
   });
 
   it('never touches the Queen row, however much royal jelly is held', () => {
-    const ended = apply(flowing({ ...citrinitas(), royalJelly: D(1e6) }, 200), { type: 'endFlow', at: 1 });
+    const ended = apply(focusing({ ...citrinitas(), royalJelly: D(1e6) }, 200), { type: 'endFocus', at: 1 });
     expect(ended.queen).toEqual({});
     expect(toNumber(ended.royalJelly)).toBe(1e6);
   });
@@ -161,9 +161,9 @@ describe('buyCheapestDecans (the pace players\' decan buying, #62)', () => {
   });
 
   it('is refused outside tending or with a report owed: the very same state', () => {
-    const flowing = startFlow(rich(60), 0);
-    expect(apply(flowing, { type: 'buyCheapestDecans', at: 0 })).toBe(flowing);
-    const owed = apply(advance(apply(startFlow(rich(60), 0), { type: 'hide', at: 0 }), 60, 'flow'), { type: 'endFlow', at: 60_000 });
+    const focusing = startFocus(rich(60), 0);
+    expect(apply(focusing, { type: 'buyCheapestDecans', at: 0 })).toBe(focusing);
+    const owed = apply(advance(apply(startFocus(rich(60), 0), { type: 'hide', at: 0 }), 60, 'focus'), { type: 'endFocus', at: 60_000 });
     expect(owed.honesty).not.toBeNull();
     expect(apply(owed, { type: 'buyCheapestDecans', at: 0 })).toBe(owed);
   });

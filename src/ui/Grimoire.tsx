@@ -1,6 +1,8 @@
 import type { Signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { RUBEDO_PATH_ENTRIES } from './GrimoirePaths';
+import { inHue } from './ElementSymbol';
+import { OPENING_TEXT } from './Opening';
 import { textPresentation } from './glyph';
 import { grimoireEntries, inRubedo, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type Planet, TUNING } from '../engine/engine';
 
@@ -25,7 +27,7 @@ function Hex({ x, y, mark, heart }: { x: number; y: number; mark?: string; heart
       <polygon class="outline" points={points} />
       {mark && (
         <text x={x} y={y} text-anchor="middle" dominant-baseline="central">
-          {mark}
+          {inHue(mark, true)}
         </text>
       )}
     </g>
@@ -89,7 +91,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Conquest: {
     title: 'Conquest',
-    body: 'In tending, choose a qliphah that borders the hive as the target. During flow and breathers, every glyph beside the target diverts a quarter of the qi leaving it into the target’s resistance. Diverted qi makes no honey. Every qliphah beside a glyph also drains its qi, targeted or not. Once the target has taken its full resistance, its cell joins the hive.',
+    body: 'In tending, choose a qliphah that borders the hive as the target. During focus and breathers, every glyph beside the target diverts a quarter of the qi leaving it into the target’s resistance. Diverted qi makes no honey. Every qliphah beside a glyph also drains its qi, targeted or not. Once the target has taken its full resistance, its cell joins the hive.',
   },
   Sun: {
     title: '☉ Sun',
@@ -97,7 +99,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Moon: {
     title: '☽ Moon',
-    body: '☽ glyphs hold qi back for later. During flow, Luna fixes a share of the qi passing through it into Tide, and tints the rest Water.',
+    body: '☽ glyphs hold qi back for later. During focus, Luna fixes a share of the qi passing through it into Tide, and tints the rest Water.',
   },
   Mercury: {
     title: '☿ Mercury',
@@ -124,16 +126,16 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Paths: {
     title: 'Paths',
-    body: 'A path connects two planets on the Tree of Life. It is active while one connected chain on the hive holds glyphs of both, and stronger the more pairs that chain holds. Each active path changes how the hive works: conquest on the paths of ♂, reach and rings on those of ♃. Two join ♄: crystals on Zain (♄–☉), conquest on Cheth (♄–♂). Path lines show during flow and breathers; click a path’s letter to read its effect.',
+    body: 'A path connects two planets on the Tree of Life. It is active while one connected chain on the hive holds glyphs of both, and stronger the more pairs that chain holds. Each active path changes how the hive works: conquest on the paths of ♂, reach and rings on those of ♃. Two join ♄: crystals on Zain (♄–☉), conquest on Cheth (♄–♂). Path lines show during focus and breathers; click a path’s letter to read its effect.',
     diagram: <PathDiagram />,
   },
   Tide: {
     title: 'Tide',
-    body: 'Tide is qi fixed by ☽ glyphs during flow. It makes no honey while held. The next breather releases it at a steady rate, as honey.',
+    body: 'Tide is qi fixed by ☽ glyphs during focus. It makes no honey while held. The next breather releases it at a steady rate, as honey.',
   },
   Breather: {
     title: 'Breather',
-    body: 'A flow session long enough banks a breather. Take it before the next flow session and step away from the screen: the hive runs at ×2 and releases the Tide held. One breather is banked at a time.',
+    body: 'A focus session long enough banks a breather. Take it before the next focus session and step away from the screen: the hive runs at ×2 and releases the Tide held. One breather is banked at a time.',
   },
   Zodiac: {
     title: 'Zodiac',
@@ -145,7 +147,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Selene: {
     title: '☽ Selene',
-    body: `Selene is the second ☽ variety, granted at ☽ level 3. During flow she fixes ${Math.round(TUNING.salt * 100)}% of the qi on every route beside her into Tide, not only on the route through her, and tints the qi passing through her Water. She fixes from each route once. During a breather she fixes nothing, but the glyphs beside her, and she herself, are not drained. Selene and Luna share the ☽ allowance; choose which to place.`,
+    body: `Selene is the second ☽ variety, granted at ☽ level 3. During focus she fixes ${Math.round(TUNING.salt * 100)}% of the qi on every route beside her into Tide, not only on the route through her, and tints the qi passing through her Water. She fixes from each route once. During a breather she fixes nothing, but the glyphs beside her, and she herself, are not drained. Selene and Luna share the ☽ allowance; choose which to place.`,
   },
   Helios: {
     title: '☉ Helios',
@@ -157,7 +159,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Swarm: {
     title: 'Swarm',
-    body: 'Once ☿ and ♀ are unsealed, the hive can swarm from tending. The hive is refounded with a new arrangement of qliphoth, each a little harder than the last. Honey, Tide, placement, conquests, sign levels and sigil allowance not bought with jelly reset. Planet levels, attunements, flow time, unsealed planets, royal jelly and the Queen row are kept: an unsealed planet’s sanctum waits as an ordinary qliphah. A swarm pays royal jelly.',
+    body: 'Once ☿ and ♀ are unsealed, the hive can swarm from tending. The hive is refounded with a new arrangement of qliphoth, each a little harder than the last. Honey, Tide, placement, conquests, sign levels and sigil allowance not bought with jelly reset. Planet levels, attunements, focus time, unsealed planets, royal jelly and the Queen row are kept: an unsealed planet’s sanctum waits as an ordinary qliphah. A swarm pays royal jelly.',
   },
   'Royal jelly': {
     title: 'Royal jelly',
@@ -249,12 +251,12 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Stone: {
     title: "Philosopher's Stone",
-    body: "The last work. Now that the Abyss is crossed, Spirit that reaches the Heart no longer makes honey: it fills the Philosopher's Stone instead, so every Spirit route sent inward is honey forgone. The Stone fills in four stages, Black, White, Yellow and Red, each in turn. It fills only in flow and breathers, a breather at ×2, and hidden time only once answered Working. Every swarm keeps it, so the work spans many hives.",
+    body: "The last work. Now that the Abyss is crossed, Spirit that reaches the Heart no longer makes honey: it fills the Philosopher's Stone instead, so every Spirit route sent inward is honey forgone. The Stone fills in four stages, Black, White, Yellow and Red, each in turn. It fills only in focus and breathers, a breather at ×2, and hidden time only once answered Working. Every swarm keeps it, so the work spans many hives.",
   },
   ...RUBEDO_PATH_ENTRIES,
   'Auto-swarm': {
     title: 'Auto-swarm',
-    body: 'Past the Abyss the hive can swarm by itself. Set a threshold in royal jelly on the Auto-swarm control. Whenever a flow session or breather ends, or a report is answered Working, the hive swarms if a swarm would pay at least that much: the same swarm as your own, resetting and keeping the same things. A report owed waits for its answer. The setting is kept by every swarm.',
+    body: 'Past the Abyss the hive can swarm by itself. Set a threshold in royal jelly on the Auto-swarm control. Whenever a focus session or breather ends, or a report is answered Working, the hive swarms if a swarm would pay at least that much: the same swarm as your own, resetting and keeping the same things. A report owed waits for its answer. The setting is kept by every swarm.',
   },
   Multiplicatio: {
     title: 'Multiplicatio',
@@ -265,8 +267,12 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
 /** The Abyss entry's coda, once it is crossed. */
 const ABYSS_CODA = 'The Abyss is crossed. The Supernals are reached, and every hive keeps it.';
 
+/** The Grimoire's first entry: the Opening's words, the same as the plate's (#85). */
+const OPENING_ENTRY: Entry = { title: 'Opening', body: OPENING_TEXT };
+
 /** The words of any concept, a planet's variety-to-come entries included. */
 export function entryFor(concept: Concept): Entry {
+  if (concept === 'Opening') return OPENING_ENTRY;
   if (concept in FIXED) return FIXED[concept as keyof typeof FIXED];
   const [planet, level] = concept.split(' ') as [Planet, string];
   const symbol = PLANET_SYMBOL[planet];
@@ -286,7 +292,7 @@ export interface GrimoireProps {
 
 /**
  * The Grimoire view: the appeared entries by title. Opening one shows it in
- * place and marks it seen. The one quiet dot is on the entry point, never here.
+ * place and marks it seen; each unseen entry carries the quiet dot until then.
  */
 export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
   const entries = grimoireEntries(state);
@@ -302,10 +308,11 @@ export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
       <nav class="grimoire-index" aria-label="Entries">
         <h2>Grimoire</h2>
         <ul class="grimoire-list">
-          {entries.map(({ concept }) => (
+          {/* Each entry not yet opened carries the quiet unseen dot, as the entry point does. */}
+          {entries.map(({ concept, seen }) => (
             <li key={concept}>
-              <button type="button" aria-pressed={concept === opened} onClick={() => open(concept)}>
-                {textPresentation(entryFor(concept).title)}
+              <button type="button" aria-pressed={concept === opened} data-unseen={!seen || undefined} onClick={() => open(concept)}>
+                {inHue(textPresentation(entryFor(concept).title))}
               </button>
             </li>
           ))}
@@ -317,9 +324,11 @@ export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
             <button type="button" class="quiet back" onClick={() => entry && (entry.value = null)}>
               All entries
             </button>
-            <h3>{textPresentation(shown.title)}</h3>
+            <h3>{inHue(textPresentation(shown.title))}</h3>
             {shown.diagram}
-            <p>{textPresentation(shown.body)}</p>
+            {shown.body.split('\n\n').map((paragraph) => (
+              <p>{inHue(textPresentation(paragraph))}</p>
+            ))}
             {opened === 'Abyss' && inRubedo(state) && <p class="coda">{ABYSS_CODA}</p>}
           </article>
         ) : (
