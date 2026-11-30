@@ -6,6 +6,7 @@ import { leaveFinaleByKey } from './ui/Finale';
 import { createHost, freshSeed } from './ui/host';
 import { initialState, type Concept } from './engine/engine';
 import { createSaveStore } from './save/store';
+import { FIT, type Viewport } from './ui/viewport';
 import { startAutosave } from './save/autosave';
 import './ui/fonts.css';
 import './ui/style.css';
@@ -39,6 +40,8 @@ const still = signal(motion.matches);
 motion.addEventListener('change', () => (still.value = motion.matches));
 // The Grimoire entry opened, shown below its list.
 const entry = signal<Concept | null>(null);
+// The map's pan and zoom, fitted at load: kept across views, never saved.
+const viewport = signal<Viewport>(FIT);
 const endDrag = () => (drag.value = null);
 document.addEventListener('pointerup', endDrag);
 document.addEventListener('pointercancel', endDrag);
@@ -85,6 +88,7 @@ render(
       entry={entry}
       tab={tab}
       still={still}
+      viewport={viewport}
       swarming={swarming}
       saves={{ exportText: () => store.exportText(host.state.value), importText }}
     />

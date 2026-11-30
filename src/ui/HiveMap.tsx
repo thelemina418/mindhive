@@ -3,7 +3,8 @@ import { ELEMENT_SYMBOL } from './format';
 import { textPresentation } from './glyph';
 import { StoneMark } from './Stone';
 import { Lattice } from './Lattice';
-import { centre, corners, drawnAs, SIZE, type Drawn } from './mapGeometry';
+import { centre, corners, drawnAs, MAP_FRAME, SIZE, type Drawn } from './mapGeometry';
+import { FIT, viewBox as viewBoxOf } from './viewport';
 import {
   CATALOGUE,
   cellsWithin,
@@ -152,6 +153,7 @@ function Cell({ hive, targetShare, supernalsLit, stoneStages, cell, picked, insp
       data-cell={k}
       data-available={available}
       data-inspected={inspected}
+      data-content={content?.kind}
       aria-label={content?.kind === 'glyph' ? content.variety : content?.kind === 'sigil' ? content.sigil : LABEL[drawn]}
       onClick={onClick}
       onPointerDown={(e) => {
@@ -375,8 +377,8 @@ function Dots({ routes, still }: { routes: readonly Route[]; still: boolean }) {
   );
 }
 
-const EXTENT = SIZE * (1.5 * HIVE_RADIUS + 1);
-const VIEW = `${-EXTENT} ${-EXTENT} ${2 * EXTENT} ${2 * EXTENT}`;
+/** The fitted view: the whole hive. */
+const VIEW = viewBoxOf(FIT, MAP_FRAME);
 
 /**
  * The hive as flat-top hexes: honey-gold strokes on near-black, qliphoth in
@@ -412,13 +414,15 @@ export interface HiveMapProps {
   onPath: (path: PathName) => void;
   /** Reduced motion: each qi dot holds still midway along its step, where it otherwise moves. */
   still?: boolean;
+  /** The map's `viewBox`, from its pan and zoom; the fitted view by default. */
+  viewBox?: string;
 }
 
-export function HiveMap({ hive, targetShare = 0, supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, onPath, still = false }: HiveMapProps) {
+export function HiveMap({ hive, targetShare = 0, supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, onPath, still = false, viewBox = VIEW }: HiveMapProps) {
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
   return (
-    <svg class="hive-map" viewBox={VIEW} role="img" aria-label="Hive">
+    <svg class="hive-map" viewBox={viewBox} role="img" aria-label="Hive">
       <Lattice hive={hive} />
       {cellsWithin(HIVE_RADIUS).map((c) => (
         <Cell

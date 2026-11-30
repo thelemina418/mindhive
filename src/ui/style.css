@@ -201,6 +201,75 @@ textarea:disabled {
   user-select: none;
 }
 
+/* The map pans and zooms (#83): the zoom cluster sits over its bottom-right corner. */
+.map {
+  position: relative;
+}
+
+/* Space held: the whole map is a handle; a pan under way holds it. */
+.map.pan-ready .hive-map {
+  cursor: grab;
+}
+
+.map.panning .hive-map {
+  cursor: grabbing;
+}
+
+.zoom-cluster {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--ground);
+  font-variant-numeric: tabular-nums;
+}
+
+.zoom-cluster output {
+  min-width: 3.25em;
+  text-align: right;
+}
+
+/* The slider, engraved: a thin gold rule for the track, a square gold-ruled thumb on the ground. */
+.zoom-cluster input[type='range'] {
+  appearance: none;
+  width: 6rem;
+  height: 1rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.zoom-cluster input[type='range']::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--gold);
+}
+
+.zoom-cluster input[type='range']::-moz-range-track {
+  height: 1px;
+  background: var(--gold);
+}
+
+.zoom-cluster input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-top: calc(-0.3rem + 0.5px);
+  border: 1px solid var(--gold);
+  border-radius: 0;
+  background: var(--ground);
+}
+
+.zoom-cluster input[type='range']::-moz-range-thumb {
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1px solid var(--gold);
+  border-radius: 0;
+  background: var(--ground);
+}
+
 .cell .outline {
   fill: none;
   stroke: var(--gold);

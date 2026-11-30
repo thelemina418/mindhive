@@ -2,6 +2,10 @@ import type { ReadonlySignal, Signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { showsFinale, absorbedShare, canSwarm, CATALOGUE, disclosure, fillsStone, hiveRates, isFree, keyOf, pointsLit, readyToTend, remaining, stoneStage, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
+import { navigationRef, type NavigationOptions } from './mapNavigation';
+import { ZoomCluster } from './ZoomCluster';
+import { MAP_FRAME } from './mapGeometry';
+import { viewBox, type Viewport } from './viewport';
 import { GlyphsTab } from './GlyphsTab';
 import { Inspector, inspectedCell, type Inspected } from './Inspector';
 import { LevelBar } from './LevelBar';
@@ -50,6 +54,8 @@ export interface AppProps {
   tab?: Signal<PanelTab>;
   /** Whether the player asks for reduced motion: the qi then holds still. UI state, never saved. Optional, like `view`. */
   still?: ReadonlySignal<boolean>;
+  /** The map's pan and zoom: UI state, never saved. Optional, like `view`; without it the map is fitted and fixed. */
+  viewport?: Signal<Viewport>;
   /** Export and import of the save, shown in the Almanac. */
   saves?: SaveControlsProps;
   /** The local day of a wall-clock time, for the Almanac. Defaults to the browser's calendar day. */
@@ -70,7 +76,7 @@ export type Picked =
   | { readonly from: 'sigils'; readonly sigil: SigilKind }
   | { readonly from: 'cell'; readonly cell: Hex };
 
-export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, tab, still, saves, localDay = localDayKey }: AppProps) {
+export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, tab, still, viewport, saves, localDay = localDayKey }: AppProps) {
   const s = state.value;
   // The first Stone made (#53): the finale takes the whole screen until left.
   if (showsFinale(s)) return <Finale dispatch={dispatch} now={now} />;
@@ -179,6 +185,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   };
 
   const flow = s.session.mode === 'flow';
+  // Pan and zoom, in every mode; a second finger drops a glyph drag under way.
+  const navigation: NavigationOptions = { ...(still && { still }), cancelDrag: () => (drag.value = null) };
   // Any release ends the drag; a release over a cell has already been handled.
   const endDrag = () => (drag.value = null);
   // The rates of the mode producing now; tending shows what flow would make.
@@ -253,7 +261,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       {screen === 'grimoire' && <Grimoire state={s} entry={entry} dispatch={dispatch} now={now} />}
       {screen === 'hive' && (
         <main class="hive" onPointerUp={endDrag} onPointerCancel={endDrag}>
-          <div class="map">
+          <div class="map" {...(viewport && { ref: navigationRef(viewport, navigation) })}>
             <HiveMap
               hive={s.hive}
               targetShare={s.hive.target ? absorbedShare(s, s.hive.target) : 0}
@@ -269,7 +277,9 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               paths={tending ? [] : rates.paths}
               onPath={(path) => (inspected.value = path)}
               still={still?.value ?? false}
+              {...(viewport && { viewBox: viewBox(viewport.value, MAP_FRAME) })}
             />
+            {viewport && <ZoomCluster viewport={viewport} options={navigation} />}
           </div>
           <div class="side">
             {/* Docked: with nothing selected it reads the Heart. */}
