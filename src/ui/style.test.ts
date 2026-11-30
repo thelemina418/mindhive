@@ -42,13 +42,14 @@ describe('the stylesheets keep the Burin Rule', () => {
 describe('the stylesheets hold Spirit’s hue to Spirit', () => {
   it('declare a --spirit token on :root, and the Spirit qi dot is drawn in it', () => {
     expect(value(':root', '--spirit')).toMatch(/^#[0-9a-f]{3,8}$/i);
-    expect(value('.qi.spirit', 'fill')).toBe('var(--spirit)');
+    expect(cssRules().find((r) => r.sel.split(',').map((x) => x.trim()).includes('.qi.spirit'))?.body).toMatch(/--hue\s*:\s*var\(--spirit\)/);
+    expect(value('.qi', 'fill')).toBe('var(--hue)');
   });
 
   it('use var(--spirit) in no other rule than Spirit’s symbol and Spirit qi, dot or mote', () => {
     const using = cssRules()
       .filter((r) => /var\(--spirit\)/.test(r.body))
-      .map((r) => r.sel);
+      .flatMap((r) => r.sel.split(',').map((x) => x.trim()));
     expect(using.sort()).toEqual(['.element.spirit', '.mote.spirit', '.qi.spirit']);
   });
 

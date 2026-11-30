@@ -136,23 +136,32 @@ describe('App', () => {
     });
 
     it('gives a hue to qi in motion and element symbols, and nothing else', () => {
-      const css = allCss();
-      const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, sel, body]) => ({ sel: sel!.trim(), body: body! }));
-      const fill = (sel: string) => rules.find((r) => r.sel === sel)?.body.match(/fill\s*:\s*([^;]+)/)?.[1]!.trim();
-      expect(fill('.qi.raw')).toBe('var(--qi)');
-      expect(fill('.qi.water')).toBe('var(--water)');
-      expect(fill('.qi.air')).toBe('var(--air)');
-      expect(fill('.qi.earth')).toBe('var(--earth)');
-      expect(fill('.qi.fire')).toBe('var(--fire)');
-      for (const e of ['fire', 'water', 'air', 'earth', 'spirit']) expect(fill(`.element.${e}`), e).toBe(`var(--${e})`);
-      for (const { sel, body } of rules) {
+      const css = allCss().replace(/\/\*[\s\S]*?\*\//g, '');
+      const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, sel, body]) => ({ sel: sel!.trim(), sels: sel!.split(',').map((x) => x.trim()), body: body! }));
+      const prop = (body: string | undefined, name: string) => body?.match(new RegExp(`(?:^|[;\\s])${name}\\s*:\\s*([^;]+)`))?.[1]!.trim();
+      /** The --hue set for `sel`, alone or in a selector list. */
+      const hueOf = (sel: string) => prop(rules.find((r) => r.sels.includes(sel))?.body, '--hue');
+      const of = (sel: string, name: string) => prop(rules.find((r) => r.sel === sel)?.body, name);
+      // A qi dot, a mote and an element's symbol each draw in the --hue its element sets; raw qi's is pale gold.
+      expect(of('.qi', 'fill')).toBe('var(--hue)');
+      expect(of('.mote', 'fill')).toBe('var(--hue)');
+      expect(of('.element', 'color')).toBe('var(--hue)');
+      expect(of('.element', 'fill')).toBe('var(--hue)');
+      expect(hueOf('.qi.raw')).toBe('var(--qi)');
+      expect(hueOf('.mote.raw')).toBe('var(--qi)');
+      for (const e of ['fire', 'water', 'air', 'earth', 'spirit']) for (const kind of ['element', 'qi', 'mote']) expect(hueOf(`.${kind}.${e}`), `${kind} ${e}`).toBe(`var(--${e})`);
+      for (const { sel, sels, body } of rules) {
         const qi = /\.(qi|mote)\b/.test(sel);
-        const element = /^\.element\.(fire|water|air|earth|spirit)$/.test(sel);
+        const hued = sels.map((x) => x.match(/^\.(?:element|qi|mote)\.(fire|water|air|earth|spirit|raw)$/)?.[1]);
         // Colour is written literally only as a token on :root.
         if (sel !== ':root') expect(body, sel).not.toMatch(/#[0-9a-f]{3,8}\b|rgb|hsl|oklch/i);
-        // Element hues, and pale gold qi, are used only by qi dots and diversion motes; an element's symbol takes its own element's hue (hue is element only).
-        if (element) expect(body, sel).toMatch(new RegExp(`color\\s*:\\s*var\\(--${sel.split('.').pop()}\\);[\\s\\S]*fill\\s*:\\s*var\\(--${sel.split('.').pop()}\\)`));
-        else if (!qi) expect(body, sel).not.toMatch(/var\(--(fire|water|air|earth|spirit|qi)\)/);
+        // Element hues, and pale gold qi, are set only as the --hue of qi dots, diversion motes and element symbols, each its own element's (hue is element only).
+        if (hued.every((e) => e !== undefined)) {
+          const token = hued[0] === 'raw' ? 'qi' : hued[0];
+          expect(new Set(hued).size, sel).toBe(1);
+          expect(body.trim(), sel).toBe(`--hue: var(--${token});`);
+        } else if (sel === '.element') expect(body, sel).not.toMatch(/var\(--(fire|water|air|earth|spirit|qi)\)/);
+        else if (!qi) expect(body, sel).not.toMatch(/var\(--(fire|water|air|earth|spirit|qi|hue)\)/);
       }
     });
   });

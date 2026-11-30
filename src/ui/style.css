@@ -335,36 +335,52 @@ textarea:disabled {
 /*
  * An element-locked qliphah: its element's symbol in the broken stroke. An
  * element's symbol, there and wherever else it is shown (spec 10), takes its
- * element's qi hue, as text or in SVG: the .element rules below. Hue means
+ * element's qi hue, as text or in SVG: the --hue rules below. Hue means
  * element and nothing else.
  */
 .cell.qliphah .lock {
   font-size: 4px;
 }
 
-.element.fire {
-  color: var(--fire);
-  fill: var(--fire);
+/* Each element's hue as one --hue, shared by its symbol, its qi dots and its motes; raw qi is pale gold. */
+.element.fire,
+.qi.fire,
+.mote.fire {
+  --hue: var(--fire);
 }
 
-.element.water {
-  color: var(--water);
-  fill: var(--water);
+.element.water,
+.qi.water,
+.mote.water {
+  --hue: var(--water);
 }
 
-.element.air {
-  color: var(--air);
-  fill: var(--air);
+.element.air,
+.qi.air,
+.mote.air {
+  --hue: var(--air);
 }
 
-.element.earth {
-  color: var(--earth);
-  fill: var(--earth);
+.element.earth,
+.qi.earth,
+.mote.earth {
+  --hue: var(--earth);
 }
 
-.element.spirit {
-  color: var(--spirit);
-  fill: var(--spirit);
+.element.spirit,
+.qi.spirit,
+.mote.spirit {
+  --hue: var(--spirit);
+}
+
+.qi.raw,
+.mote.raw {
+  --hue: var(--qi);
+}
+
+.element {
+  color: var(--hue);
+  fill: var(--hue);
 }
 
 /* The Abyss (ring 5, once ♄ is unsealed): a dark ring, its edges a heavier, broken gold than unmapped darkness. */
@@ -486,58 +502,10 @@ textarea:disabled {
   stroke-width: 1.4;
 }
 
-/* Qi in motion: dots along each route, coloured by their tint. */
+/* Qi in motion: dots along each route, in their tint's --hue. */
 .qi {
   stroke: none;
-}
-
-.qi.raw {
-  fill: var(--qi);
-}
-
-.qi.fire {
-  fill: var(--fire);
-}
-
-.qi.water {
-  fill: var(--water);
-}
-
-.qi.air {
-  fill: var(--air);
-}
-
-.qi.earth {
-  fill: var(--earth);
-}
-
-.qi.spirit {
-  fill: var(--spirit);
-}
-
-/* A diversion mote takes the hue of the qi it carries, as a qi dot does. */
-.mote.raw {
-  fill: var(--qi);
-}
-
-.mote.fire {
-  fill: var(--fire);
-}
-
-.mote.water {
-  fill: var(--water);
-}
-
-.mote.air {
-  fill: var(--air);
-}
-
-.mote.earth {
-  fill: var(--earth);
-}
-
-.mote.spirit {
-  fill: var(--spirit);
+  fill: var(--hue);
 }
 
 /* The Queen row: one engraved readout per item, gold and ground only (hue is element only). */
@@ -760,13 +728,14 @@ textarea:disabled {
   pointer-events: none;
 }
 
-/* Diversion motes into the target, in the diverted qi's hue (set below with the qi's), and the target's faint pulse. */
+/* Diversion motes into the target, in the diverted qi's --hue, as a qi dot is, and the target's faint pulse. */
 .motes {
   pointer-events: none;
 }
 
 .mote {
   stroke: none;
+  fill: var(--hue);
 }
 
 .motes .pulse {
