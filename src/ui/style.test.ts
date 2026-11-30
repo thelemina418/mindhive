@@ -10,8 +10,8 @@ const value = (sel: string, prop: string) =>
 
 // DESIGN.md, Elevation: depth is a stroke, never a shadow.
 describe('the stylesheets keep the Burin Rule', () => {
-  it('draw a box-shadow only as the control rule (hover, pressed) and the picked allowance readout', () => {
-    const allowed = ['button:hover', 'button:active', '.allowance button.picked'];
+  it('draw a box-shadow only as the control rule (hover, pressed) and the picked planet-row readout', () => {
+    const allowed = ['button:hover', 'button:active', '.planet-row button.picked'];
     const shadowed = cssRules()
       .filter((r) => /box-shadow\s*:\s*(?!none\b)\S/.test(r.body))
       .map((r) => r.sel);

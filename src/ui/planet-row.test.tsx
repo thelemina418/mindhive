@@ -1,0 +1,306 @@
+/** The planet row, the Zodiac from the first screen, and the focus panel's per-sign counts (spec 10, #82). */
+import { describe, expect, it } from 'vitest';
+import { render } from 'preact-render-to-string';
+import { signal, type Signal } from '@preact/signals';
+import type { VNode } from 'preact';
+import { App, type Inspected, type PanelTab, type Picked } from './App';
+import { findAll } from './vnode.test-helper';
+import { cssRules } from './css.test-helper';
+import { D } from '../engine/num';
+import { advance, advanceTo, apply, initialState, reveal, type Action, type GameState, type Hex } from '../engine/engine';
+import { startFocus } from '../engine/focus.test-helper';
+
+type Node = VNode<Record<string, unknown> & { children?: unknown }>;
+const hasClass = (name: string) => (n: Node) => String(n.props.class ?? '').split(' ').includes(name);
+const HOUR = 3600;
+const A: Hex = { q: 1, r: 0 };
+
+/** The App over `state`, as a walkable tree and as HTML, its dispatches collected. */
+const ui = (
+  state: GameState,
+  opts: { picked?: Signal<Picked | null>; drag?: Signal<Picked | null>; inspected?: Signal<Inspected | null>; tab?: Signal<PanelTab>; sent?: Action[] } = {},
+) => {
+  const sent = opts.sent ?? [];
+  const props = {
+    state: signal(state),
+    dispatch: (a: Action) => sent.push(a),
+    now: () => 1234,
+    picked: opts.picked ?? signal<Picked | null>(null),
+    drag: opts.drag ?? signal<Picked | null>(null),
+    inspected: opts.inspected ?? signal<Inspected | null>(null),
+    begin: signal(null),
+    ...(opts.tab ? { tab: opts.tab } : {}),
+  };
+  const tree = App(props);
+  const all = (match: (n: Node) => boolean) => findAll(tree, match);
+  const row = () => all(hasClass('planet-row'))[0]!;
+  /** The row's controls, by accessible name (aria-label, else text). */
+  const names = () => findAll(row(), (n) => n.type === 'button').map((n) => String(n.props['aria-label'] ?? n.props.children));
+  const planet = (p: string) => findAll(row(), (n) => n.type === 'button' && n.props['data-planet'] === p)[0]!;
+  const named = (label: string) => findAll(row(), (n) => n.type === 'button' && (n.props['aria-label'] ?? n.props.children) === label)[0]!;
+  const cell = (k: string) => all((n) => n.props['data-cell'] === k)[0]!;
+  return { sent, tree, all, row, names, planet, named, cell, html: () => render(<App {...props} />) };
+};
+const click = (n: Node) => (n.props.onClick as (e: { shiftKey: boolean }) => void)({ shiftKey: false });
+const press = (n: Node) => (n.props.onPointerDown as (e: unknown) => void)({ pointerId: 1, currentTarget: {} });
+/** The share of a planet's ring filled, as its fill's dash: `60 100` is 60%. */
+const ring = (n: Node) => findAll(n, (c) => c.type === 'circle' && hasClass('fill')(c))[0]?.props['stroke-dasharray'];
+
+/** ☿ unsealed at level 3 after a swarm: Hermes and Thoth share its 4. */
+const mercury = (): GameState => reveal({ ...initialState(), swarms: 1, unsealed: ['Mercury'], planetTime: { Mercury: 3 * HOUR } });
+const withSolOnA = () => apply(initialState(), { type: 'place', variety: 'Sol', cell: A, at: 0 });
+
+describe('the first screen', () => {
+  it('holds the Zodiac, open on its table: ♌ Leo and ♋ Cancer with their cost, muted, the other ten sealed', () => {
+    const v = ui(initialState());
+    const table = v.all((n) => n.type === 'table' && n.props['aria-label'] === 'Zodiac');
+    expect(table).toHaveLength(1);
+    const signs = findAll(table, (n) => n.type === 'button' && n.props['data-sign'] !== undefined);
+    const open = signs.filter((b) => !hasClass('sealed')(b));
+    expect(open.map((b) => b.props.children)).toEqual(['♋\uFE0E Cancer · 0 · 80', '♌\uFE0E Leo · 0 · 50']);
+    expect(open.map((b) => b.props['aria-disabled'])).toEqual([true, true]);
+    expect(signs.filter(hasClass('sealed'))).toHaveLength(10);
+  });
+
+  it('shows no tab strip while the Zodiac is the only tab', () => {
+    expect(ui(initialState()).all((n) => n.props.role === 'tab')).toHaveLength(0);
+  });
+});
+
+describe('the tending panel’s tabs', () => {
+  const swarmed = () => reveal({ ...initialState(), swarms: 1 });
+  const tabNames = (v: ReturnType<typeof ui>) => v.all((n) => n.props.role === 'tab').map((n) => n.props.children);
+
+  it('are the Zodiac and, from the first swarm, the Queen row: no Glyphs, no Planets', () => {
+    expect(tabNames(ui(swarmed()))).toEqual(['Zodiac', 'Queen']);
+    expect(tabNames(ui(reveal({ ...initialState(), swarms: 1, unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'] })))).toEqual(['Zodiac', 'Queen']);
+  });
+
+  it('open on the Zodiac', () => {
+    const v = ui(swarmed());
+    expect(v.all((n) => n.props.role === 'tab').map((t) => t.props['aria-selected'])).toEqual([true, false]);
+    expect(v.all((n) => n.props['aria-label'] === 'Zodiac')).toHaveLength(1);
+  });
+});
+
+describe('the planet row', () => {
+  it('stands beneath the ledger, in tending, focus and a breather', () => {
+    const breather: GameState = { ...initialState(), session: { ...initialState().session, mode: 'breather' } };
+    for (const s of [initialState(), startFocus(initialState(), 0), breather]) {
+      const screen = ui(s).tree as Node;
+      const children = (screen.props.children as unknown[]).filter(Boolean) as Node[];
+      const ledger = children.findIndex((c) => (c.type as { name?: string }).name === 'Ledger');
+      expect((children[ledger + 1]!.type as { name?: string }).name, s.session.mode).toBe('PlanetRow');
+    }
+  });
+
+  it('holds the seven planets in order ☽ ☿ ♀ ☉ ♂ ♃ ♄, then the sigils', () => {
+    const v = ui(reveal({ ...initialState(), unsealed: ['Mercury'], hive: { ...initialState().hive, allowance: { planets: { Sun: 1, Moon: 1 }, sigils: { Conduit: 1 } } } }));
+    expect(v.names()).toEqual(['☽ Moon · 1 left', '☿ Mercury · 1 left', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed', '◇ Conduit · 1 left']);
+  });
+
+  it('shows an unsealed planet’s glyph in a ring of its level progress, then N left', () => {
+    // ☉ at 1.1 h: level 1 (from 0.5 h), 60% of the way to level 2 (1.5 h).
+    const v = ui({ ...initialState(), planetTime: { Sun: 1.1 * HOUR } });
+    const sun = v.planet('Sun');
+    expect(ring(sun)).toBe('60 100');
+    expect(render(sun)).toContain('2 left');
+    expect(render(sun)).toContain('☉');
+    expect(ring(v.planet('Moon'))).toBe('0 100');
+  });
+
+  it('shows a sealed planet as its dim glyph alone: no ring, no count', () => {
+    const mars = ui(initialState()).planet('Mars');
+    expect(hasClass('sealed')(mars)).toBe(true);
+    expect(ring(mars)).toBeUndefined();
+    expect(render(mars).replace(/<[^>]+>/g, '')).toBe('♂');
+    expect(cssRules().find((r) => r.sel === '.planet-row button.sealed')?.body).toMatch(/opacity:\s*0?\.\d+/);
+  });
+
+  it('fills the attuned planet’s ring live in focus', () => {
+    const focusing = { ...startFocus(initialState(), 0), planetTime: { Sun: 1.1 * HOUR } };
+    expect(ring(ui(focusing).planet('Sun'))).toBe('60 100');
+    expect(ring(ui(advance(focusing, 0.3 * HOUR, 'focus')).planet('Sun'))).toBe('90 100');
+  });
+
+  it('mutes a planet with nothing left but keeps it in place', () => {
+    const v = ui(withSolOnA());
+    expect(v.names().slice(0, 4)).toEqual(['☽ Moon · 1 left', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 0 left']);
+    expect(hasClass('spent')(v.planet('Sun'))).toBe(true);
+    expect(cssRules().find((r) => r.sel === '.planet-row button.spent')?.body).toMatch(/opacity:\s*0?\.\d+/);
+  });
+
+  it('scrolls sideways on phones rather than wrapping', () => {
+    const body = cssRules().find((r) => r.sel === '.planet-row')!.body;
+    expect(body).toMatch(/overflow-x:\s*auto/);
+    expect(body).toMatch(/flex-wrap:\s*nowrap/);
+  });
+
+  describe('in tending', () => {
+    it('picks up a planet’s one variety on a click, shown pressed, with the cells it can go to', () => {
+      const picked = signal<Picked | null>(null);
+      click(ui(initialState(), { picked }).planet('Sun'));
+      expect(picked.value).toEqual({ from: 'allowance', variety: 'Sol' });
+      const after = ui(initialState(), { picked });
+      expect(after.planet('Sun').props['aria-pressed']).toBe(true);
+      expect(after.all((n) => n.props['data-available'] === true).map((n) => n.props['data-cell']).sort()).toEqual(['1,0', '2,0']);
+    });
+
+    it('starts a drag of its one variety on a press', () => {
+      const drag = signal<Picked | null>(null);
+      press(ui(initialState(), { drag }).planet('Moon'));
+      expect(drag.value).toEqual({ from: 'allowance', variety: 'Luna' });
+    });
+
+    it('picks up nothing from a planet with nothing left', () => {
+      const picked = signal<Picked | null>(null);
+      const drag = signal<Picked | null>(null);
+      const v = ui(withSolOnA(), { picked, drag });
+      click(v.planet('Sun'));
+      press(v.planet('Sun'));
+      expect(picked.value).toBeNull();
+      expect(drag.value).toBeNull();
+    });
+
+    it('expands a planet with several varieties in place to its varieties, glyph and name, each picked up on a click', () => {
+      const inspected = signal<Inspected | null>(null);
+      const picked = signal<Picked | null>(null);
+      const before = ui(mercury(), { inspected, picked });
+      expect(before.names().filter((n) => n.startsWith('☿'))).toEqual(['☿ Mercury · 4 left']);
+      click(before.planet('Mercury'));
+      expect(picked.value).toBeNull();
+      const open = ui(mercury(), { inspected, picked });
+      expect(open.names().filter((n) => n.startsWith('☿'))).toEqual(['☿ Mercury · 4 left', '☿ Hermes', '☿ Thoth']);
+      expect(open.planet('Mercury').props['aria-expanded']).toBe(true);
+      click(open.named('☿ Thoth'));
+      expect(picked.value).toEqual({ from: 'allowance', variety: 'Thoth' });
+      expect(ui(mercury(), { inspected, picked }).named('☿ Thoth').props['aria-pressed']).toBe(true);
+    });
+
+    it('drags from the expanded varieties or from the planet itself', () => {
+      const drag = signal<Picked | null>(null);
+      press(ui(mercury(), { drag, inspected: signal<Inspected | null>('Mercury') }).named('☿ Thoth'));
+      expect(drag.value).toEqual({ from: 'allowance', variety: 'Thoth' });
+      const fresh = signal<Picked | null>(null);
+      press(ui(mercury(), { drag: fresh }).planet('Mercury'));
+      expect(fresh.value).toEqual({ from: 'allowance', variety: 'Hermes' });
+    });
+
+    it('does not expand outside tending', () => {
+      const v = ui(startFocus(mercury(), 0), { inspected: signal<Inspected | null>('Mercury') });
+      expect(v.names().filter((n) => n.startsWith('☿'))).toEqual(['☿ Mercury · 4 left']);
+    });
+
+    it('takes a glyph dragged from the hive back when dropped on the row', () => {
+      const drag = signal<Picked | null>({ from: 'cell', cell: A });
+      const sent: Action[] = [];
+      const v = ui(withSolOnA(), { drag, sent });
+      expect(v.row().props['data-return']).toBe(true);
+      (v.row().props.onPointerUp as () => void)();
+      expect(sent).toEqual([{ type: 'remove', cell: A, at: 1234 }]);
+    });
+
+    it('takes back a glyph picked up from the hive on a click on any planet', () => {
+      const picked = signal<Picked | null>({ from: 'cell', cell: A });
+      const sent: Action[] = [];
+      click(ui(withSolOnA(), { picked, sent }).planet('Moon'));
+      expect(sent).toEqual([{ type: 'remove', cell: A, at: 1234 }]);
+      expect(picked.value).toBeNull();
+    });
+
+    it('takes nothing back from a drag that began on the row', () => {
+      const drag = signal<Picked | null>({ from: 'allowance', variety: 'Luna' });
+      const sent: Action[] = [];
+      (ui(withSolOnA(), { drag, sent }).row().props.onPointerUp as () => void)();
+      expect(sent).toEqual([]);
+    });
+  });
+
+  it('picks and dispatches nothing during focus or a breather', () => {
+    const breather: GameState = { ...initialState(), session: { ...initialState().session, mode: 'breather' } };
+    for (const s of [startFocus(initialState(), 0), breather]) {
+      const picked = signal<Picked | null>(null);
+      const drag = signal<Picked | null>(null);
+      const sent: Action[] = [];
+      const v = ui(s, { picked, drag, sent });
+      click(v.planet('Sun'));
+      press(v.planet('Sun'));
+      expect(picked.value).toBeNull();
+      expect(drag.value).toBeNull();
+      expect(sent).toEqual([]);
+    }
+  });
+});
+
+describe('the planet readout in the Inspector', () => {
+  const inspector = (s: GameState, planet: Inspected) =>
+    render(ui(s, { inspected: signal<Inspected | null>(planet) }).all((n) => n.props['aria-label'] === 'Inspector')[0]!)
+      .split('</p>')
+      .map((l) => l.replace(/<[^>]+>/g, ''))
+      .filter(Boolean);
+
+  it('is shown by a click on any planet, sealed or not, in any mode', () => {
+    for (const s of [initialState(), startFocus(initialState(), 0)]) {
+      for (const p of ['Sun', 'Saturn'] as const) {
+        const inspected = signal<Inspected | null>(null);
+        click(ui(s, { inspected }).planet(p));
+        expect(inspected.value).toBe(p);
+      }
+    }
+  });
+
+  it('reads an unsealed planet’s name, level, progress and allowance', () => {
+    expect(inspector({ ...initialState(), planetTime: { Sun: 1.1 * HOUR } }, 'Sun')).toEqual(['☉ Sun · Lv 1', '1.1h of 1.5h to Lv 2', '2 left of 2']);
+  });
+
+  it('reads a sealed planet’s, and its sanctum', () => {
+    expect(inspector(initialState(), 'Mercury')).toEqual(['☿ Mercury · sealed · Lv 0', '0.0h of 0.5h to Lv 1', '0 left of 0', 'Unsealed by conquering ☿ Sanctum · Mercury']);
+  });
+});
+
+describe('the focus panel', () => {
+  /** Sol on A, focus begun at 0, with `honey`. */
+  const focusing = (honey: number): GameState => ({ ...startFocus(withSolOnA(), 0), honey: D(honey) });
+  const panel = (s: GameState) => ui(s).all(hasClass(s.session.mode === 'focus' ? 'focus-panel' : 'breather'))[0]!;
+  const rows = (s: GameState) => findAll(panel(s), (n) => n.type === 'tr' && n.props['data-sign'] !== undefined);
+  const rowText = (s: GameState, sign: string) => render(rows(s).find((r) => r.props['data-sign'] === sign)!).replace(/<[^>]+>/g, '');
+
+  it('shows the Zodiac read-only, each sign with the levels the honey buys now: ♌ Leo · 0 · ×2', () => {
+    // 130 honey: ♌ 50 + 80, ♋ 80.
+    expect(rows(focusing(130))).toHaveLength(12);
+    expect(rowText(focusing(130), 'Leo')).toBe('♌\uFE0E Leo · 0 · ×2');
+    expect(rowText(focusing(130), 'Cancer')).toBe('♋\uFE0E Cancer · 0 · ×1');
+  });
+
+  it('shows no count on a sign it can’t afford a level of, and a sealed sign’s dim glyph alone', () => {
+    expect(rowText(focusing(79), 'Cancer')).toBe('♋\uFE0E Cancer · 0');
+    expect(rowText(focusing(1e9), 'Gemini')).toBe('♊\uFE0E');
+  });
+
+  it('counts each revealed decan the same way', () => {
+    const s: GameState = { ...startFocus(reveal({ ...initialState(), swarms: 1, unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'] }), 0), honey: D(1.8e7), revealedDecans: ['Aries I', 'Aries II'] };
+    // Aries I: 6e6 then 1.08e7 (×1.8); Aries II: 1.2e7.
+    const aries = rows(s)[0]!;
+    expect(findAll(aries, (n) => n.type === 'td').map((td) => render(td).replace(/<[^>]+>/g, ''))).toEqual(['♂ · 0 · ×2', '☉ · 0 · ×1', '']);
+  });
+
+  it('can’t be acted on: nothing in it is a control', () => {
+    expect(findAll(panel(focusing(1e6)), (n) => n.type === 'button')).toHaveLength(0);
+  });
+
+  it('has no level bar and no Ready to tend line', () => {
+    const html = render(panel({ ...focusing(130), planetTime: { Sun: 1.1 * HOUR } }));
+    expect(html).not.toContain('Lv');
+    expect(html).not.toContain('Ready to tend');
+  });
+
+  it('shows the counts beneath the calm line in a breather', () => {
+    // Sol on A, 50 visible minutes of focus, dismissed: a breather taken, 19 s in, with 130 honey.
+    let b = advanceTo(advanceTo(startFocus(withSolOnA(), 0, 50), 0), 3_000_000);
+    b = apply(apply(b, { type: 'dismiss', at: 3_000_000 }), { type: 'takeBreather', at: 3_000_000 });
+    const breather = { ...advanceTo(b, 3_019_000), honey: D(130) };
+    const html = render(panel(breather));
+    expect(html.indexOf('Step away. The hive is working.')).toBeGreaterThan(-1);
+    expect(html.indexOf('Step away.')).toBeLessThan(html.indexOf('Leo · 0 · ×2'));
+  });
+});

@@ -42,8 +42,8 @@ describe('a change of state', () => {
     for (const sel of ['.cell .outline', '.cell text']) expect(fades(sel), sel).toBe(true);
   });
 
-  it('fades over 150ms on a tab, a glyph tile and a Zodiac cell', () => {
-    for (const sel of ['.tabs button', '.allowance button', '.zodiac button']) expect(fades(sel), sel).toBe(true);
+  it('fades over 150ms on a tab, a planet-row control and a Zodiac cell', () => {
+    for (const sel of ['.tabs button', '.planet-row button', '.zodiac button']) expect(fades(sel), sel).toBe(true);
   });
 
   it('never takes longer than 150ms, and nothing moves by transform (no bounce, no entrance choreography)', () => {
@@ -57,7 +57,7 @@ describe('a change of state', () => {
 describe('the tab panel', () => {
   it('fades its contents in when the open tab changes, keyed by that tab', () => {
     const panel = findAll(App(props(initialState())), (n) => n.props.id === 'tab-panel')[0]!;
-    expect(panel.key).toBe('glyphs');
+    expect(panel.key).toBe('zodiac');
     expect(rulesFor('.tab-panel').some((r) => /animation\s*:[^;]*150ms/.test(r.body))).toBe(true);
   });
 });

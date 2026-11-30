@@ -220,7 +220,7 @@ describe('the ♄ sanctum across swarms', () => {
 
 describe('around a swarm', () => {
   it('discloses the swarm once ☿ and ♀ are unsealed, and royal jelly from the first swarm on', () => {
-    expect(disclosure(initialState())).toHaveLength(7);
+    expect(disclosure(initialState())).toHaveLength(8);
     expect(disclosure(reveal({ ...initialState(), unsealed: ['Mercury'] }))).not.toContain('swarm');
     expect(disclosure(pastVenus())).toContain('swarm');
     expect(disclosure(pastVenus())).not.toContain('jelly');

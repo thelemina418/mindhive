@@ -14,11 +14,26 @@ const cost = (c: Num): string => fmt(c.ceil());
  * swarm, `♌ Leo · 3 ×1.5 · 879` (#46): the level bought, and its cost, are unchanged.
  */
 export function signReadout(state: GameState, sign: SignInfo): string {
-  const counts = signRectified(state.hive, sign.name) ? ` ×${TUNING.rectified.sign}` : '';
-  const level = `${signGlyph(sign.name)} ${sign.name} · ${state.zodiac[sign.name] ?? 0}${counts}`;
+  const level = signLevelReadout(state, sign);
   const next = signCost(state, sign.name);
   return next === null ? level : `${level} · ${cost(next)}`;
 }
+
+/** An open sign's name and level, `♌ Leo · 3`, a rectified one's with what it counts for, `♌ Leo · 3 ×1.5`. */
+function signLevelReadout(state: GameState, sign: SignInfo): string {
+  const counts = signRectified(state.hive, sign.name) ? ` ×${TUNING.rectified.sign}` : '';
+  return `${signGlyph(sign.name)} ${sign.name} · ${state.zodiac[sign.name] ?? 0}${counts}`;
+}
+
+/** ` · ×2`, the levels the honey buys now (spec 10), or nothing when it buys none. */
+const affords = (count: number): string => (count > 0 ? ` · ×${count}` : '');
+
+/** An open sign's row in the focus panel, `♌ Leo · 3 · ×2`: its level and the levels the honey buys now, no count when none. */
+export const signCountReadout = (state: GameState, sign: SignInfo, count: number): string => `${signLevelReadout(state, sign)}${affords(count)}`;
+
+/** A decan's cell in the focus panel, `☉ · 3 · ×2`: ruler, level and the levels the honey buys now. */
+export const decanCountReadout = (state: GameState, decan: Decan, count: number): string =>
+  `${PLANET_SYMBOL[decanInfo(decan).ruler]} · ${state.decans[decan] ?? 0}${affords(count)}`;
 
 /** A decan's level and next cost, `3 · 6.99e7`. */
 const decanLevelAndCost = (state: GameState, decan: Decan): string => `${state.decans[decan] ?? 0} · ${cost(decanCost(state, decan))}`;

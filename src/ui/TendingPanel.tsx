@@ -4,10 +4,8 @@ import { BreatherSummary, SessionSummary } from './SessionSummary';
 
 /** The tending panel's tabs, in the order they stand, each with its name on the strip. */
 const TABS = [
-  ['glyphs', 'Glyphs'],
   ['zodiac', 'Zodiac'],
   ['queen', 'Queen'],
-  ['planets', 'Planets'],
 ] as const;
 
 /** One of the tending panel's tabs. */
@@ -15,13 +13,13 @@ export type PanelTab = (typeof TABS)[number][0];
 
 const TAB_NAMES = Object.fromEntries(TABS) as Record<PanelTab, string>;
 
-/** The tabs the game has disclosed, in order: Glyphs always, the rest as their contents appear (the Zodiac's signs or decans). */
+/** The tabs the game has disclosed, in order: the Zodiac always (spec 10), the Queen row from the first swarm. */
 export function panelTabs(shows: ReadonlySet<string>): PanelTab[] {
-  return TABS.map(([t]) => t).filter((t) => t === 'glyphs' || shows.has(t) || (t === 'zodiac' && shows.has('decans')));
+  return TABS.map(([t]) => t).filter((t) => t === 'zodiac' || shows.has(t));
 }
 
-/** The tab on show: the one chosen if it is disclosed, else Glyphs. */
-export const openTab = (tabs: readonly PanelTab[], chosen: PanelTab | undefined): PanelTab => (chosen && tabs.includes(chosen) ? chosen : 'glyphs');
+/** The tab on show: the one chosen if it is disclosed, else the Zodiac. */
+export const openTab = (tabs: readonly PanelTab[], chosen: PanelTab | undefined): PanelTab => (chosen && tabs.includes(chosen) ? chosen : 'zodiac');
 
 /**
  * The tab strip, once there is more than one tab to choose: one engraved

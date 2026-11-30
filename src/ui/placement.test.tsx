@@ -15,7 +15,7 @@ describe('App', () => {
       const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked, drag: signal(null), inspected: signal(null), begin: signal(null) });
       const cell = (k: string) => findAll(tree, (n) => n.props['data-cell'] === k)[0]!;
       const row = (label: string) =>
-        findAll(tree, (n) => n.type === 'button' && String(n.props.children).startsWith(label))[0]!;
+        findAll(tree, (n) => n.type === 'button' && String(n.props['aria-label'] ?? n.props.children).startsWith(label))[0]!;
       const available = () =>
         findAll(tree, (n) => n.props['data-available'] === true).map((n) => n.props['data-cell'] as string);
       return { tree, cell, row, available, click: (n: { props: Record<string, unknown> }) => (n.props.onClick as () => void)() };
@@ -28,9 +28,9 @@ describe('App', () => {
       const picked = signal<Picked | null>(null);
       const first = ui(tending(), picked);
       expect(first.available()).toEqual([]);
-      first.click(first.row('☉ Sol'));
+      first.click(first.row('☉ Sun'));
       const after = ui(tending(), picked);
-      expect(after.row('☉ Sol').props['aria-pressed']).toBe(true);
+      expect(after.row('☉ Sun').props['aria-pressed']).toBe(true);
       expect(after.available().sort()).toEqual(['1,0', '2,0']);
     });
 
@@ -38,7 +38,7 @@ describe('App', () => {
       const picked = signal<Picked | null>(null);
       const sent: Action[] = [];
       const first = ui(tending(), picked);
-      first.click(first.row('☉ Sol'));
+      first.click(first.row('☉ Sun'));
       const then = ui(tending(), picked, sent);
       then.click(then.cell('2,0'));
       expect(sent).toEqual([{ type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 1234 }]);
@@ -65,7 +65,7 @@ describe('App', () => {
       const before = ui(s, picked);
       before.click(before.cell('1,0'));
       const after = ui(s, picked, sent);
-      after.click(after.row('☉ Sol'));
+      after.click(after.row('☉ Sun'));
       expect(sent).toEqual([{ type: 'remove', cell: { q: 1, r: 0 }, at: 1234 }]);
     });
 
@@ -82,9 +82,9 @@ describe('App', () => {
       expect(picked.value).toBeNull();
     });
 
-    it('shows the allowance as where a glyph picked up from the hive can go back', () => {
+    it('shows the planet row as where a glyph picked up from the hive can go back', () => {
       const picked = signal<Picked | null>(null);
-      const tray = (v: ReturnType<typeof ui>) => findAll(v.tree, (n) => n.type === 'div' && String(n.props.class).split(' ').includes('allowance'))[0]!;
+      const tray = (v: ReturnType<typeof ui>) => findAll(v.tree, (n) => n.type === 'ul' && String(n.props.class).split(' ').includes('planet-row'))[0]!;
       const before = ui(withSolOnA(), picked);
       expect(tray(before).props['data-return']).toBe(false);
       before.click(before.cell('1,0'));
@@ -95,7 +95,7 @@ describe('App', () => {
       const picked = signal<Picked | null>(null);
       const s = withSolOnA();
       const before = ui(s, picked);
-      before.click(before.row('☉ Sol'));
+      before.click(before.row('☉ Sun'));
       expect(picked.value).toBeNull();
     });
 
@@ -105,9 +105,7 @@ describe('App', () => {
         const picked = signal<Picked | null>(null);
         const sent: Action[] = [];
         const view = ui(s, picked, sent);
-        // The focus screen shows no allowance to pick from at all.
-        if (s.session.mode === 'focus') expect(view.row('☉ Sol')).toBeUndefined();
-        else view.click(view.row('☉ Sol'));
+        view.click(view.row('☉ Sun'));
         view.click(view.cell('1,0'));
         expect(picked.value).toBeNull();
         expect(sent).toEqual([]);
@@ -202,14 +200,14 @@ describe('App', () => {
       const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked, drag, inspected: signal(null), begin: signal(null) });
       const cell = (k: string) => findAll(tree, (n) => n.props['data-cell'] === k)[0]!;
       const row = (label: string) =>
-        findAll(tree, (n) => n.type === 'button' && String(n.props.children).startsWith(label))[0]!;
+        findAll(tree, (n) => n.type === 'button' && String(n.props['aria-label'] ?? n.props.children).startsWith(label))[0]!;
       const available = () =>
         findAll(tree, (n) => n.props['data-available'] === true).map((n) => n.props['data-cell'] as string);
       const fire = (n: { props: Record<string, unknown> }, name: string) =>
         (n.props[name] as ((e: unknown) => void) | undefined)?.({ pointerId: 1, currentTarget: { releasePointerCapture() {} } });
       const end = () => findAll(tree, (n) => n.type === 'main')[0]!;
-      // The Glyphs tab, which takes back a glyph dropped anywhere on it.
-      const tray = () => findAll(tree, (n) => String(n.props.class ?? '').split(' ').includes('allowance'))[0]!;
+      // The planet row, which takes back a glyph dropped anywhere on it.
+      const tray = () => findAll(tree, (n) => String(n.props.class ?? '').split(' ').includes('planet-row'))[0]!;
       return { cell, row, available, end, tray, down: (n: never) => fire(n, 'onPointerDown'), up: (n: never) => fire(n, 'onPointerUp') };
     };
     /** Presses on `from`, releases on `to`, and lets the release bubble to the page, re-rendering between. */
@@ -227,7 +225,7 @@ describe('App', () => {
     const withSolOnA = () => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
 
     it('drags a glyph from the allowance to an open cell, dispatching place stamped with the time', () => {
-      const { sent, drag } = dragFrom(initialState(), (v) => v.row('☉ Sol'), (v) => v.cell('2,0'));
+      const { sent, drag } = dragFrom(initialState(), (v) => v.row('☉ Sun'), (v) => v.cell('2,0'));
       expect(sent).toEqual([{ type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 1234 }]);
       expect(drag.value).toBeNull();
     });
@@ -244,14 +242,14 @@ describe('App', () => {
       expect(sent).toEqual([{ type: 'swap', a: { q: 1, r: 0 }, b: { q: 2, r: 0 }, at: 1234 }]);
     });
 
-    it('drags a glyph from the hive back to the Glyphs tab, dispatching remove', () => {
+    it('drags a glyph from the hive back to the planet row, dispatching remove', () => {
       const { sent, drag } = dragFrom(withSolOnA(), (v) => v.cell('1,0'), (v) => v.tray());
       expect(sent).toEqual([{ type: 'remove', cell: { q: 1, r: 0 }, at: 1234 }]);
       expect(drag.value).toBeNull();
     });
 
     it('shows the cells the dragged glyph can go to while dragging', () => {
-      expect(dragFrom(initialState(), (v) => v.row('☉ Sol'), (v) => v.cell('2,0')).during.sort()).toEqual(['1,0', '2,0']);
+      expect(dragFrom(initialState(), (v) => v.row('☉ Sun'), (v) => v.cell('2,0')).during.sort()).toEqual(['1,0', '2,0']);
       expect(dragFrom(withSolOnA(), (v) => v.cell('1,0'), (v) => v.cell('2,0')).during).toEqual(['2,0']);
     });
 
@@ -261,13 +259,13 @@ describe('App', () => {
         expect(sent).toEqual([]);
         expect(drag.value).toBeNull();
       }
-      const { sent, drag } = dragFrom(initialState(), (v) => v.row('☉ Sol'), (v) => v.row('☽ Luna'));
+      const { sent, drag } = dragFrom(initialState(), (v) => v.row('☉ Sun'), (v) => v.row('☽ Moon'));
       expect(sent).toEqual([]);
       expect(drag.value).toBeNull();
     });
 
     it('does not drag from an allowance that is all placed', () => {
-      const { sent, during } = dragFrom(withSolOnA(), (v) => v.row('☉ Sol'), (v) => v.cell('2,0'));
+      const { sent, during } = dragFrom(withSolOnA(), (v) => v.row('☉ Sun'), (v) => v.cell('2,0'));
       expect(during).toEqual([]);
       expect(sent).toEqual([]);
     });
@@ -276,9 +274,8 @@ describe('App', () => {
       const focusing = startFocus(withSolOnA(), 0);
       const breather: GameState = { ...withSolOnA(), session: { ...initialState().session, mode: 'breather' } };
       for (const s of [focusing, breather]) {
-        const froms = [(v: ReturnType<typeof ui>) => v.row('☽ Luna'), (v: ReturnType<typeof ui>) => v.cell('1,0')];
-        // The focus screen shows no allowance to drag from at all.
-        for (const from of s === focusing ? froms.slice(1) : froms) {
+        const froms = [(v: ReturnType<typeof ui>) => v.row('☽ Moon'), (v: ReturnType<typeof ui>) => v.cell('1,0')];
+        for (const from of froms) {
           const { sent, during, drag } = dragFrom(s, from, (v) => v.cell('2,0'));
           expect(during).toEqual([]);
           expect(sent).toEqual([]);

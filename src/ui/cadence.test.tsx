@@ -161,18 +161,21 @@ describe('App', () => {
       return { sent, tree, html, buttons };
     };
 
-    it('counts each affordable sign in Ready to tend, once', () => {
-      expect(ui({ ...focusing(), honey: D(49) }).html).toContain('Ready to tend · 1');
-      expect(ui({ ...focusing(), honey: D(50) }).html).toContain('Ready to tend · 2');
-      expect(ui({ ...focusing(), honey: D(1e6) }).html).toContain('Ready to tend · 3');
+    it('counts the levels of each sign the honey buys now, in place of Ready to tend', () => {
+      expect(ui({ ...focusing(), honey: D(49) }).html).not.toContain('×');
+      expect(ui({ ...focusing(), honey: D(50) }).html).toContain('Leo · 0 · ×1');
+      expect(ui({ ...focusing(), honey: D(50) }).html).not.toContain('Ready to tend');
     });
 
-    it('shows only the hive, honey, Ready to tend, the clock (which pauses) and End', () => {
+    it('shows only the hive, honey, the planet row, the per-sign counts, the clock (which pauses) and End', () => {
       const v = ui(focusing());
-      expect(v.buttons).toEqual(['Pause', 'End']);
+      // The bar's two, then the planet row's seven, which pick up nothing in focus.
+      expect(v.buttons.slice(0, 2)).toEqual(['Pause', 'End']);
+      expect(v.buttons.slice(2)).toEqual(['☽ Moon · 1 left', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 0 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
       expect(v.html.replace(/<[^>]+>/g, '')).toContain('Honey · 377');
-      // ☽ unplaced, and 377 honey affords ♌ and ♋.
-      expect(v.html).toContain('Ready to tend · 3');
+      // 377 honey: ♌ 50 + 80 + 128, ♋ 80 + 128.
+      expect(v.html).toContain('Leo · 0 · ×3');
+      expect(v.html).toContain('Cancer · 0 · ×2');
       expect(v.html).toContain('21:04');
       expect(v.html).toContain('class="hive-map"');
       expect(v.html).not.toContain(goal(focusing()));
@@ -182,7 +185,7 @@ describe('App', () => {
 
     it('names the clock Resume in place of Pause while paused, with the timer frozen', () => {
       const v = ui(apply(focusing(), { type: 'pause', at: 236_000 }));
-      expect(v.buttons).toEqual(['Resume', 'End']);
+      expect(v.buttons.slice(0, 2)).toEqual(['Resume', 'End']);
       expect(v.html).toContain('21:04');
     });
 
@@ -262,7 +265,7 @@ describe('App', () => {
       const v = ui(s);
       expect(v.html).toContain('Step away. The hive is working.');
       expect(v.html).toMatch(/role="timer"[^>]*>9:41</);
-      expect(v.buttons).toEqual(['Return early', 'Hive', 'Almanac', 'Grimoire']);
+      expect(v.buttons.slice(0, 4)).toEqual(['Return early', 'Hive', 'Almanac', 'Grimoire']);
       expect(v.html).not.toContain('class="allowance');
       expect(v.html).not.toContain('Begin focus');
       button(v.tree, 'Return early')!.props.onClick();
@@ -278,23 +281,14 @@ describe('App', () => {
     });
   });
 
-  describe('the level bar', () => {
+  describe('the attuned planet’s level', () => {
     const html = (state: GameState) =>
       render(<App state={signal(state)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
     const sunAt = (hours: number) => ({ ...startFocus(initialState(), 0), planetTime: { Sun: hours * 3600 } });
 
-    it('shows the session habit’s planet level in focus, with the hours toward the next', () => {
-      expect(html(sunAt(1.1))).toContain('☉ Sun · Lv 1 ▕█████░░░░▏ 1.1h / 1.5h');
-    });
-
-    it('moves with live numbers as focus is credited', () => {
-      const later = advance(sunAt(1.1), 0.3 * 3600, 'focus');
-      expect(html(later)).toContain('☉ Sun · Lv 1 ▕████████░▏ 1.4h / 1.5h');
-      expect(html(advance(later, 0.1 * 3600, 'focus'))).toContain('☉ Sun · Lv 2 ▕░░░░░░░░░▏ 1.5h / 3.0h');
-    });
-
-    it('is not shown while tending', () => {
-      expect(html({ ...initialState(), planetTime: { Sun: 4000 } })).not.toContain('Lv');
+    it('is no level bar in focus: its ring in the planet row carries it', () => {
+      expect(html(sunAt(1.1))).not.toContain('Lv');
+      expect(html(sunAt(1.1))).toContain('stroke-dasharray="60 100"');
     });
   });
 
