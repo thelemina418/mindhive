@@ -1,18 +1,17 @@
 import { add, div, gt, min, mul, sub, ZERO, type Num } from './num';
-import type { Hive, Planet, SigilKind } from './hive';
+import type { Hive, Planet } from './hive';
 import { FIRST_SEED, generateHive } from './generate';
-import { move, place, placeSigil, remaining, remainingSigils, remove, swap } from './placement';
+import { move, place, placeSigil, remove, swap } from './placement';
 import { hiveRates, type Producing } from './routing';
 import { TUNING } from './tuning';
 import { clearTarget, setTarget, targetUnlocked } from './target';
 import { absorbing, conquer, unabsorbed } from './conquest';
-import { allowedPlanets } from './levels';
 import { markSeen, openingGrimoire, reveal } from './grimoire';
 import { createHabit, reattune, renameHabit, setIntention } from './habits';
 import { answerHonesty, away, beginFocus, credit, endFocus, join, pauseFocus, remainingSeconds } from './focus';
 import { breathe, breatherHoney, breatherSpirit, endBreather, takeBreather } from './breather';
 import { fillStone, stoneFilled, stoneRate, stoneTotal } from './stone';
-import { buySign, signAffordable, SIGNS } from './zodiac';
+import { buySign } from './zodiac';
 import { swarm } from './swarm';
 import { buyQueen } from './queen';
 import { autoBuy, buyCheapestDecans } from './auto-buy';
@@ -56,18 +55,6 @@ export { nextPoint, pointLit, pointsLit, SUPERNAL_POINTS, supernalThreshold, typ
 export { buyDecan, decanAffordable, decanCost, decanEffect, decanInfo, decanLevel, decanMaxBuy, DECANS, isDecan, type DecanInfo, type Shape } from './decans';
 export { shapeCells, shapeMet } from './shapes';
 export { affordableCounts, anySignAffordable, elementBonus, isSign, levelsOf, maxBuy, rulerMultiplier, signAffordable, signCost, signInfo, signOpen, SIGNS, type SignInfo } from './zodiac';
-
-/**
- * The focus screen's `Ready to tend · N`: what the next tending could do. The
- * unplaced glyph and sigil allowance, and each open sign whose next level is
- * affordable, counted once however many levels honey covers.
- */
-export function readyToTend(state: GameState): number {
-  const glyphs = allowedPlanets(state).reduce((n, planet) => n + Math.max(0, remaining(state, planet)), 0);
-  const sigils = Object.keys(state.hive.allowance.sigils) as SigilKind[];
-  const signs = SIGNS.filter((s) => signAffordable(state, s.name)).length;
-  return sigils.reduce((n, sigil) => n + Math.max(0, remainingSigils(state, sigil)), glyphs + signs);
-}
 
 /**
  * A new game as the host starts it (#85): the first hive laid out from `seed`,

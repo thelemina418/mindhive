@@ -72,8 +72,6 @@ describe('stale-tab guard', () => {
     expect(older.save(initialState())).toBe('stale');
 
     expect(storage.data.get(KEY)).toBe(before);
-    expect(older.stale).toBe(true);
-    expect(newer.stale).toBe(false);
   });
 
   describe('always permits the write when the stored save', () => {
@@ -88,7 +86,6 @@ describe('stale-tab guard', () => {
         const storage = fakeStorage(text === undefined ? {} : { [KEY]: text });
         const store = createSaveStore(storage);
         expect(store.save(played)).toBe('saved');
-        expect(store.stale).toBe(false);
         expect(createSaveStore(storage).load()).toEqual(played);
       });
     }
@@ -101,7 +98,6 @@ describe('stale-tab guard', () => {
 
     expect(older.importText(createSaveStore(fakeStorage()).exportText(played))).toEqual({ ok: false, stale: true });
 
-    expect(older.stale).toBe(true);
     expect(storage.data.get(KEY)).toBe(before);
   });
 
@@ -117,7 +113,6 @@ describe('stale-tab guard', () => {
     flaky.load();
 
     expect(flaky.save(played)).toBe('failed');
-    expect(flaky.stale).toBe(false);
 
     // Another tab writes revision 2. Had the failed write claimed 2, the
     // flaky tab would now overwrite it instead of seeing it as newer.

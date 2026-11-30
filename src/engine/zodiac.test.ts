@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { affordableCounts, apply, elementBonus, hiveRates, initialState, keyOf, maxBuy, NONE_AWAY, readyToTend, reveal, signCost, signOpen, SIGNS, type Action, type GameState, type Hex, type Sign } from './engine';
+import { affordableCounts, apply, elementBonus, hiveRates, initialState, keyOf, maxBuy, NONE_AWAY, reveal, signCost, signOpen, SIGNS, type Action, type GameState, type Hex, type Sign } from './engine';
 import { D, toNumber } from './num';
 import { conquerSanctum } from './sanctum.test-helper';
 import { startFocus } from './focus.test-helper';
@@ -243,21 +243,6 @@ describe('buySign with max', () => {
         expect(buyMax(state, sign)).toBe(state);
       });
     }
-  });
-});
-
-describe('readyToTend with signs', () => {
-  const withHoney = (n: number, state: GameState = initialState()): GameState => ({ ...state, honey: D(n) });
-
-  it('adds each affordable open sign once, however many levels honey covers', () => {
-    expect(readyToTend(withHoney(49))).toBe(2);
-    expect(readyToTend(withHoney(50))).toBe(3);
-    expect(readyToTend(withHoney(1e6))).toBe(4);
-  });
-
-  it('counts a sign only once it is open', () => {
-    const mercury = { ...initialState(), unsealed: ['Mercury' as const] };
-    expect(readyToTend(withHoney(1e6, mercury)) - readyToTend(withHoney(0, mercury))).toBe(4);
   });
 });
 

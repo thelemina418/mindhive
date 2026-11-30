@@ -48,13 +48,11 @@ export interface SaveStore {
   /**
    * Writes `state` as the next revision, unless storage holds a revision
    * newer than any this store has loaded or written: then the write is
-   * refused, storage is left as it is, and the store turns stale. A state
+   * refused and storage is left as it is. A state
    * that differs from the one last loaded or written only by its clock is
    * not written, and the revision stays as it is.
    */
   save(state: GameState): SaveResult;
-  /** True once a write was refused because another tab saved a newer revision. */
-  readonly stale: boolean;
   /** `state` as save text, for the player to keep. */
   exportText(state: GameState): string;
   /**
@@ -88,7 +86,6 @@ function revisionIn(text: string | null): number {
 export function createSaveStore(storage: SaveStorage, { now = Date.now }: SaveStoreOptions = {}): SaveStore {
   /** The revision this store last read or wrote. */
   let revision = 0;
-  let stale = false;
   /** The state last read or written, but for its clock, as text: a save that matches it writes nothing. */
   let last: string | null = null;
   const content = (state: GameState): string => JSON.stringify(encode({ ...state, clock: null }));
@@ -106,7 +103,6 @@ export function createSaveStore(storage: SaveStorage, { now = Date.now }: SaveSt
       return false;
     }
     revision += 1;
-    stale = false;
     last = content(state);
     return true;
   };
@@ -129,14 +125,10 @@ export function createSaveStore(storage: SaveStorage, { now = Date.now }: SaveSt
     },
     save(state) {
       if (revisionIn(storage.getItem(SAVE_KEY)) > revision) {
-        stale = true;
         return 'stale';
       }
       if (content(state) === last) return 'unchanged';
       return write(state) ? 'saved' : 'failed';
-    },
-    get stale() {
-      return stale;
     },
     exportText: (state) => blobText(state, revision),
     importText(text) {
@@ -148,7 +140,6 @@ export function createSaveStore(storage: SaveStorage, { now = Date.now }: SaveSt
         throw e;
       }
       if (revisionIn(storage.getItem(SAVE_KEY)) > revision) {
-        stale = true;
         return { ok: false, stale: true };
       }
       write(state);
