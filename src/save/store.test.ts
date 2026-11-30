@@ -322,7 +322,7 @@ describe('save store', () => {
     const storage = fakeStorage();
     const store = createSaveStore(storage, { now: () => 42 });
     store.save(played);
-    store.save(played);
+    store.save({ ...played, credited: 1 });
     const blob = JSON.parse(storage.data.get(KEY)!);
     expect(blob).toMatchObject({ version: 20, revision: 2, savedAt: 42 });
     expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
@@ -333,8 +333,27 @@ describe('save store', () => {
     createSaveStore(storage).save(played);
     const next = createSaveStore(storage);
     next.load();
-    next.save(played);
+    next.save({ ...played, credited: 1 });
     expect(JSON.parse(storage.data.get(KEY)!).revision).toBe(2);
+  });
+
+  describe('writes nothing, and keeps the revision, for a state that changed only its clock since it was', () => {
+    it('written', () => {
+      const storage = fakeStorage();
+      const store = createSaveStore(storage);
+      store.save(played);
+      expect(store.save({ ...played, clock: played.clock! + 10_000 })).toBe('unchanged');
+      expect(JSON.parse(storage.data.get(KEY)!).revision).toBe(1);
+    });
+
+    it('loaded', () => {
+      const storage = fakeStorage();
+      createSaveStore(storage).save(played);
+      const next = createSaveStore(storage);
+      next.load();
+      expect(next.save({ ...played, clock: played.clock! + 10_000 })).toBe('unchanged');
+      expect(JSON.parse(storage.data.get(KEY)!).revision).toBe(1);
+    });
   });
 
   describe('starts fresh, and can still save, when the stored save is', () => {

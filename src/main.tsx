@@ -1,12 +1,11 @@
 import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type BeginDraft, type Inspected, type PanelTab, type Picked, type View } from './ui/App';
-import { StaleNotice } from './ui/StaleNotice';
+import { Elsewhere } from './ui/Elsewhere';
 import { leaveFinaleByKey } from './ui/Finale';
-import { createHost, freshSeed } from './ui/host';
+import { freshSeed } from './ui/host';
+import { browserClaims, createTab } from './ui/tab';
 import { initialState, type Concept } from './engine/engine';
-import { createSaveStore } from './save/store';
-import { startAutosave } from './save/autosave';
 import './ui/fonts.css';
 import './ui/style.css';
 import './ui/views.css';
@@ -14,11 +13,10 @@ import './ui/layout.css';
 
 // The host is the only place that reads the clock; the engine is handed times.
 const now = () => Date.now();
-const store = createSaveStore(localStorage);
+// This tab takes the hive on opening; any other tab freezes (ADR 0009). The
+// tab saves at once on each cadence action, on pagehide and every 10 s.
 // A new game lays its first hive out from a fresh seed.
-const host = createHost(store.load() ?? initialState(freshSeed()), now());
-// Mirrors store.stale after every write, so the notice can follow it.
-const stale = signal(false);
+const host = createTab({ storage: localStorage, claims: browserClaims(), page: { doc: document, win: window }, now, fresh: () => initialState(freshSeed()) });
 // What the player has picked up to place on the hive.
 const picked = signal<Picked | null>(null);
 // What the player is dragging; a release anywhere, even off the page, ends it.
@@ -44,35 +42,15 @@ document.addEventListener('pointerup', endDrag);
 document.addEventListener('pointercancel', endDrag);
 // Any key leaves the finale (#53) while it shows.
 document.addEventListener('keydown', () => leaveFinaleByKey(host.state.value, host.dispatch, now()));
-const save = () => {
-  store.save(host.state.value);
-  stale.value = store.stale;
-};
-
-// Trust accounting: hidden focus time is provisional until the honesty report.
-const reportVisibility = () =>
-  host.dispatch({ type: document.visibilityState === 'hidden' ? 'hide' : 'show', at: now() });
-reportVisibility();
-document.addEventListener('visibilitychange', reportVisibility);
-// Registered after reportVisibility so the save on hiding includes the hide.
-startAutosave(save, document);
-
 const loop = () => {
   host.frame(now());
   requestAnimationFrame(loop);
 };
 requestAnimationFrame(loop);
 
-const importText = (text: string): boolean => {
-  const result = store.importText(text);
-  if (result.ok) host.replace(result.state);
-  stale.value = store.stale;
-  return result.ok;
-};
-
 render(
   <>
-    <StaleNotice stale={stale} reload={() => location.reload()} />
+    <Elsewhere held={host.held} useHere={host.useHere} />
     <App
       state={host.state}
       dispatch={host.dispatch}
@@ -86,7 +64,7 @@ render(
       tab={tab}
       still={still}
       swarming={swarming}
-      saves={{ exportText: () => store.exportText(host.state.value), importText }}
+      saves={{ exportText: host.exportText, importText: host.importText }}
     />
   </>,
   document.getElementById('app')!,

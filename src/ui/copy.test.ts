@@ -34,7 +34,7 @@ describe('UI copy', () => {
   it('is collected from the component sources', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
     expect(all).toEqual(
-      expect.arrayContaining(['Begin focus', 'Not working', 'Newer save in another tab ·', 'Heart', 'Qliphah', 'Unmapped']),
+      expect.arrayContaining(['Begin focus', 'Not working', 'Open in another tab ·', 'Heart', 'Qliphah', 'Unmapped']),
     );
   });
 
