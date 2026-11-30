@@ -527,6 +527,34 @@ button[data-unseen]::after {
   text-align: right;
 }
 
+/* The Opening (#85): one quiet plate in the finale's manner, gold on the ground, shown once before the first screen. */
+.opening {
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  gap: 0.25rem;
+  background: var(--ground);
+  color: var(--gold);
+}
+
+.opening h1 {
+  margin: 0 0 1rem;
+}
+
+.opening p {
+  margin: 0 0 1rem;
+}
+
+.opening .opening-actions {
+  margin: 1rem 0 0;
+  text-align: right;
+}
+
 /* The finale (#53): the completed Stone engraved on the ground, one line beneath it. Gold and ground only. */
 .finale {
   min-height: 100vh;

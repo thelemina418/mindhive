@@ -22,11 +22,8 @@ const roundTrip = (state: GameState): GameState | null => {
 };
 
 describe('save version 20', () => {
-  it('is the version written', () => {
-    const storage = fakeStorage();
-    createSaveStore(storage).save(initialState());
-    expect(JSON.parse(storage.data.get(KEY)!).version).toBe(20);
-    expect(SAVE_VERSION).toBe(20);
+  it('is followed by version 21 (the Opening, #85)', () => {
+    expect(SAVE_VERSION).toBeGreaterThan(20);
   });
 
   describe('a version-19 save', () => {

@@ -142,7 +142,8 @@ describe('disclosure', () => {
 });
 
 describe('the Grimoire', () => {
-  const appeared = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
+  /** The appeared entries, in order: every entry but the Opening, which is always first (#85). */
+  const appeared = (s: GameState) => grimoireEntries(s).map((e) => e.concept).filter((c) => c !== 'Opening');
 
   it('has Sanctum appeared from the first screen, since the first hive maps both sanctums', () => {
     expect(appeared(initialState())).toEqual(['Heart', 'Qliphoth', 'Element lock', 'Sanctum']);

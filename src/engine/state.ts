@@ -150,6 +150,12 @@ export interface GameState {
    */
   readonly finaleSeen: boolean;
   /**
+   * Whether the Opening (spec 10, #85), the plate shown once before the first
+   * screen of a new game, has been left. False in a new game; once true it
+   * never shows again. Kept by every swarm. Its words stay in the Grimoire.
+   */
+  readonly openingSeen: boolean;
+  /**
    * The auto-swarm setting (spec 08, #55): whether it is on, and the royal
    * jelly a swarm must pay for the hive to swarm by itself (a whole number of
    * at least 1, or null before one is set). Off with no threshold in a new
@@ -439,4 +445,5 @@ export type Action =
   | { readonly type: 'swarm'; readonly at: number }
   | { readonly type: 'setAutoBuy'; readonly on: boolean; readonly at: number }
   | { readonly type: 'setAutoSwarm'; readonly setting: AutoSwarm; readonly at: number }
-  | { readonly type: 'seeFinale'; readonly at: number };
+  | { readonly type: 'seeFinale'; readonly at: number }
+  | { readonly type: 'seeOpening'; readonly at: number };

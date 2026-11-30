@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createSaveStore } from './store';
+import { createSaveStore, SAVE_VERSION } from './store';
 import type { Plain } from './shape';
 import { fakeStorage, HONEY_SHOWN, KEY, played, TIDE_SHOWN, TRUST_STATES, UNREADABLE } from './store.test-helper';
 import { apply, cellsWithin, initialState, keyOf, ring, TUNING, type GameState } from '../engine/engine';
@@ -324,7 +324,7 @@ describe('save store', () => {
     store.save(played);
     store.save({ ...played, credited: 1 });
     const blob = JSON.parse(storage.data.get(KEY)!);
-    expect(blob).toMatchObject({ version: 20, revision: 2, savedAt: 42 });
+    expect(blob).toMatchObject({ version: SAVE_VERSION, revision: 2, savedAt: 42 });
     expect(Object.keys(blob).sort()).toEqual(['revision', 'savedAt', 'state', 'version']);
   });
 
