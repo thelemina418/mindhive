@@ -18,7 +18,7 @@ Fully specified for the opening arc. All numbers can be tuned through the pace r
 | Planet | Variety | Principle | Effect |
 |---|---|---|---|
 | ☉ | Sol | Sulphur | Source: emits raw qi at a base rate; multiplies qi passing through it ×2 |
-| ☽ | Luna | Salt | Tints Water. During flow, fixes 30% of passing qi into Tide, which is released in the next breather |
+| ☽ | Luna | Salt | Tints Water. During focus, fixes 30% of passing qi into Tide, which is released in the next breather |
 | ☿ | Hermes | Mercury | Tints Air. Passes qi without loss and counts as distance 0 for path reach |
 | ♀ | Aphrodite | Mercury | Tints Earth. Draws an adjacent stranded source's qi into its own route |
 
@@ -43,9 +43,9 @@ Sigil allowance comes only from conquest milestones. The ☿ sanctum grants the 
 
 ## Sessions and breathers
 
-- Flow session presets are 25, 50 and 90 minutes, plus custom (10–180). Pause is allowed. Every session needs a habit, which can be created inline.
+- Focus session presets are 25, 50 and 90 minutes, plus custom (10–180). Pause is allowed. Every session needs a habit, which can be created inline.
 - Away time is reconciled by wall-clock trust accounting and the honesty report, carried over from flowsynth.
-- A session with at least 10 credited minutes banks a breather. At most one is held, and a newer one replaces it. Starting a flow session does not consume it.
+- A session with at least 10 credited minutes banks a breather. At most one is held, and a newer one replaces it. Starting a focus session does not consume it.
 - Breather length is credited time ÷ 5, from a 5-minute minimum to a 15-minute maximum.
 - During a breather, the whole hive runs ×2, Luna releases its Tide, and the Resh path extends the breather.
 - A breather pays out only if completed. Its result appears the next time the app is opened.

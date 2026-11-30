@@ -30,7 +30,7 @@ describe('tendingRecord', () => {
     };
     const after = { ...before, zodiac: { Leo: 4, Cancer: 1 }, honey: D(0), queen: { multiplier: 2 } };
     // A and B and the two opened: 4 open cells. ☉ 1 + 1, ☽ 1 and ☿ 1: 4 glyphs. ♌ 2 → 4 and ♋ 0 → 1: 3 levels.
-    // The layout makes the after state's honey/s in flow, Queen multiplier included.
+    // The layout makes the after state's honey/s in focus, Queen multiplier included.
     expect(tendingRecord(before, after)).toEqual({ hours: 3, openCells: 4, glyphAllowance: 4, levelsBought: 3, unsealedCount: 1, swarms: 0, honeyRate: hiveRates(after).honey.toNumber() });
   });
 });

@@ -1,5 +1,5 @@
 /**
- * Planet levels: real-life progress earned by credited flow time on habits
+ * Planet levels: real-life progress earned by credited focus time on habits
  * attuned to a planet (spec 03). Pure. Levels never reset (ADR-0002).
  */
 import { TUNING } from './catalogue';
@@ -70,7 +70,7 @@ export function planetLevel(seconds: number): number {
   return level;
 }
 
-/** Where a planet stands: what the flow screen's level bar shows. */
+/** Where a planet stands: what the focus screen's level bar shows. */
 export interface LevelProgress {
   readonly planet: Planet;
   readonly level: number;

@@ -4,7 +4,7 @@ import { levelLine } from './LevelBar';
 /**
  * The planet panel (spec 04): once a sanctum is conquered, one row per
  * unsealed planet in Tree order, each its level and the way to the next, as
- * the flow screen's level bar shows it.
+ * the focus screen's level bar shows it.
  */
 export function PlanetPanel({ state }: { state: GameState }) {
   const unsealed = unsealedPlanets(state);

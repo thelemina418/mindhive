@@ -121,7 +121,7 @@ Do:
 - Do express state with the outline grammar (muted, clear, inset, engraved, broken), changing stroke width, dash and opacity.
 - Do keep element hues on qi in motion, and pair every hue with its element glyph where it is named.
 - Do set every changing number with tabular numerals, in the `name · number · effect` shape.
-- Do let the flow clock be the pause control: a boxless button named Pause or Resume, with an engraved two-bar or outline-triangle mark beside the digits. There is no separate Pause button.
+- Do let the focus clock be the pause control: a boxless button named Pause or Resume, with an engraved two-bar or outline-triangle mark beside the digits. There is no separate Pause button.
 - Do keep the phone bar to one row (status · clock · main action), with the views as a tab-grammar strip under the ledger; the two-column, no-scroll layout holds from 768×600.
 - Do style form fields once, globally: ground behind, a 1px gold rule, square corners, the serif, a drawn line chevron on a select, no number spinner. Lay a form on a grid, labels (small caps) in one column and controls aligned in the next, actions right under a faint rule.
 - Do give a browsing view two panes from 768px (an index at the left in the tabs' grammar, the item at the right, each scrolling inside itself); on a phone, the index or the item, with a way back.

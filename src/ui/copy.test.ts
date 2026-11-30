@@ -34,13 +34,13 @@ describe('UI copy', () => {
   it('is collected from the component sources', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
     expect(all).toEqual(
-      expect.arrayContaining(['Begin flow', 'Not working', 'Newer save in another tab ·', 'Heart', 'Qliphah', 'Unmapped']),
+      expect.arrayContaining(['Begin focus', 'Not working', 'Newer save in another tab ·', 'Heart', 'Qliphah', 'Unmapped']),
     );
   });
 
-  it('includes the Begin flow dialog', () => {
+  it('includes the Begin focus dialog', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
-    expect(all).toEqual(expect.arrayContaining(['Begin flow', '+ New habit', 'Habit', 'Length', 'custom', 'Begin', 'Cancel']));
+    expect(all).toEqual(expect.arrayContaining(['Begin focus', '+ New habit', 'Habit', 'Length', 'custom', 'Begin', 'Cancel']));
   });
 
   it('includes the end-of-session summary', () => {

@@ -7,7 +7,7 @@ import { stoneMadeLine, stoneSegment } from './Stone';
  * The end-of-session summary (spec 03): one line of what the session made, in
  * credited minutes only, then the breather it banked, if any. No paragraphs,
  * and no prompt: it is shown in tending beside the usual controls, and gives
- * way when the next flow session or breather begins. Then what it did for
+ * way when the next focus session or breather begins. Then what it did for
  * conquest (spec 04): `· ☿ unsealed` for each sanctum it conquered,
  * otherwise `· Qliphah conquered` if it conquered, otherwise `· Conquest +N%`
  * while a target remains, and nothing with none of these. Then, in Rubedo,

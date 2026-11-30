@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { advance, apply, initialState, type GameState } from './engine';
 import { D } from './num';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 
 /** The opening hive with Sol on A, next to the Heart: 2 qi/s drained 20%, 1.6 honey/s. */
 const hived = (): GameState => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
 
-/** A fully visible flow session of `minutes` credited minutes, ended at its last second. */
+/** A fully visible focus session of `minutes` credited minutes, ended at its last second. */
 function visibleSession(minutes: number, from: GameState = hived()): GameState {
-  let s = startFlow(from, 0, Math.max(10, minutes));
-  s = advance(s, minutes * 60, 'flow');
-  return apply(s, { type: 'endFlow', at: minutes * 60_000 });
+  let s = startFocus(from, 0, Math.max(10, minutes));
+  s = advance(s, minutes * 60, 'focus');
+  return apply(s, { type: 'endFocus', at: minutes * 60_000 });
 }
 
 describe('the end of a session', () => {
@@ -31,12 +31,12 @@ describe('the end of a session', () => {
     expect(s.report).toMatchObject({ breather: seconds });
   });
 
-  it('replaces a banked breather with a newer one, and keeps it through beginFlow', () => {
+  it('replaces a banked breather with a newer one, and keeps it through beginFocus', () => {
     const first = visibleSession(90);
     expect(first.banked).toBe(900);
     const second = visibleSession(50, first);
     expect(second.banked).toBe(600);
-    expect(startFlow(second, 4_000_000).banked).toBe(600);
+    expect(startFocus(second, 4_000_000).banked).toBe(600);
   });
 
   it('keeps a banked breather when a later session banks none', () => {
@@ -51,21 +51,21 @@ describe('the end of a session', () => {
     ]);
   });
 
-  it('is shown once: dismiss or the next beginFlow clears the report', () => {
+  it('is shown once: dismiss or the next beginFocus clears the report', () => {
     const s = visibleSession(50);
     expect(apply(s, { type: 'dismiss', at: 1 }).report).toBeNull();
-    expect(startFlow(s, 4_000_000).report).toBeNull();
+    expect(startFocus(s, 4_000_000).report).toBeNull();
   });
 
   describe('with hidden time', () => {
-    /** 30 min visible, 20 min hidden, then End flow. */
+    /** 30 min visible, 20 min hidden, then End focus. */
     function owing(): GameState {
-      let s = startFlow(hived(), 0, 50);
-      s = advance(s, 1800, 'flow');
+      let s = startFocus(hived(), 0, 50);
+      s = advance(s, 1800, 'focus');
       s = apply(s, { type: 'hide', at: 1_800_000 });
-      s = advance(s, 1200, 'flow');
+      s = advance(s, 1200, 'focus');
       s = apply(s, { type: 'show', at: 3_000_000 });
-      return apply(s, { type: 'endFlow', at: 3_000_000 });
+      return apply(s, { type: 'endFocus', at: 3_000_000 });
     }
 
     it('settles nothing until the honesty report is answered', () => {

@@ -5,7 +5,7 @@ import { findAll } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
 import { apply, initialState, NONE_AWAY, reveal, type Action, type GameState } from '../engine/engine';
-import { startFlow } from '../engine/flow.test-helper';
+import { startFocus } from '../engine/focus.test-helper';
 import { conquerSanctum } from '../engine/sanctum.test-helper';
 
 /** `state` holding `honey`, its reveals applied, as play would have them. */
@@ -111,7 +111,7 @@ describe('the signs in the Zodiac tab', () => {
   });
 
   it('is not shown outside tending, so nothing can be bought there', () => {
-    expect(ui(startFlow(holding(500), 0)).rows).toHaveLength(0);
+    expect(ui(startFocus(holding(500), 0)).rows).toHaveLength(0);
   });
 
   it('uses gold and ground only, never an element hue, and dims a sealed sign', () => {

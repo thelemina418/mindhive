@@ -27,7 +27,7 @@ export const freshSeed = (random: () => number = Math.random): number => Math.fl
 
 /**
  * Starts the host at wall-clock `now`. A loaded state is first brought up to
- * `now`, so the gap since its last clock event (a tab closed mid-flow) passes
+ * `now`, so the gap since its last clock event (a tab closed mid-focus) passes
  * by the trust rules, classified by the presence it was saved with.
  */
 export function createHost(initial: GameState, now: number): Host {

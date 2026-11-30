@@ -93,7 +93,7 @@
   min-width: 0;
 }
 
-/* In flow the clock is the pause control: no box, an engraved mark beside the digits, a 44px hit area. */
+/* In focus the clock is the pause control: no box, an engraved mark beside the digits, a 44px hit area. */
 button.clock {
   min-height: 2.75rem;
   min-width: 2.75rem;
@@ -194,7 +194,7 @@ button.clock:focus-visible {
   transform-origin: left;
 }
 
-/* The Begin flow sheet, dropped from the bar over the map. */
+/* The Begin focus sheet, dropped from the bar over the map. */
 .session-bar .sheet {
   position: absolute;
   top: 100%;
@@ -203,7 +203,7 @@ button.clock:focus-visible {
   z-index: 3;
 }
 
-.sheet .begin-flow {
+.sheet .begin-focus {
   margin-left: auto;
   background: var(--ground);
 }

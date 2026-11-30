@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, apply, disclosure, GOALS, grimoireEntries, hexOf, hiveRates, initialState, jellyGain, reveal, ring, queenCost, queenMaxBuy, TUNING, type GameState, type QueenItem } from './engine';
 import { D, eq } from './num';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 
 /** A state after a first swarm, in tending, holding `jelly` royal jelly and the given Queen levels. */
 const withJelly = (jelly: number, queen: GameState['queen'] = {}): GameState => reveal({ ...initialState(), swarms: 1, royalJelly: D(jelly), queen });
@@ -38,7 +38,7 @@ describe('buyQueen', () => {
   it.each([
     ['short of the cost', () => withJelly(queenCost(withJelly(0), 'kit')!.toNumber() - 0.5)],
     ['at the cap', () => withJelly(1e9, { kit: TUNING.queen.kit.cap! })],
-    ['outside tending', () => startFlow(withJelly(1e9), 0)],
+    ['outside tending', () => startFocus(withJelly(1e9), 0)],
     ['with an honesty report owed', () => ({ ...withJelly(1e9), honesty: { awaySeconds: 60, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) } })],
   ])('is refused %s: the very same state', (_, make) => {
     const s = make();
@@ -161,8 +161,8 @@ describe('the rates cache', () => {
     const a = hiveRates({ ...s, queen });
     expect(hiveRates({ ...s, queen })).toBe(a);
     expect(hiveRates({ ...s, queen: { multiplier: 1 } })).not.toBe(a);
-    const advanced = advance(s, 1, 'flow');
-    expect(hiveRates(advance(advanced, 1, 'flow'))).toBe(hiveRates(advanced));
+    const advanced = advance(s, 1, 'focus');
+    expect(hiveRates(advance(advanced, 1, 'focus'))).toBe(hiveRates(advanced));
   });
 });
 

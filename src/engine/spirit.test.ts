@@ -23,7 +23,7 @@ describe('a meeting', () => {
     expect(routeFrom(laid(FOUR), '3,0').tints?.slice(3)).toEqual(['Spirit', 'Spirit']);
   });
 
-  it('marks only the meeting, and reports the Spirit flowing on from each cell', () => {
+  it('marks only the meeting, and reports the Spirit focusing on from each cell', () => {
     const { byCell } = hiveRates(laid(FOUR));
     expect(Object.keys(byCell).filter((k) => byCell[k]!.meeting)).toEqual(['2,0']);
     expect(gt(byCell['2,0']!.spirit, 0)).toBe(true);

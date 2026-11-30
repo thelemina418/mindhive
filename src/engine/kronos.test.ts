@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, apply, HEART, hiveRates, initialState, keyOf, type Action, type CellKey, type GameState, type Hex, type Variety } from './engine';
 import { CATALOGUE } from './catalogue';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 
 /** Ring 2, the NE corner. */
 const S: Hex = { q: 2, r: -2 };
@@ -57,9 +57,9 @@ const kronosOnA = () => layout({ [keyOf(B)]: 'Sol', [keyOf(A)]: 'Kronos' });
 
 /** A 25-minute session on `s`: `visibleSeconds` in view, then `hiddenSeconds` hidden, then ended. */
 function session(s: GameState, visibleSeconds: number, hiddenSeconds = 0): GameState {
-  let at = advance(startFlow(s, 0), visibleSeconds, 'flow');
-  if (hiddenSeconds > 0) at = advance(apply(at, { type: 'hide', at: 0 }), hiddenSeconds, 'flow');
-  return run(at, { type: 'show', at: 0 }, { type: 'endFlow', at: 1_500_000 });
+  let at = advance(startFocus(s, 0), visibleSeconds, 'focus');
+  if (hiddenSeconds > 0) at = advance(apply(at, { type: 'hide', at: 0 }), hiddenSeconds, 'focus');
+  return run(at, { type: 'show', at: 0 }, { type: 'endFocus', at: 1_500_000 });
 }
 
 describe('Kronos (♄): crystals', () => {

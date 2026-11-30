@@ -49,7 +49,7 @@ describe('save store', () => {
     });
   });
 
-  it('loads a version-1 mid-flow save as ended at its save time, since it has no habit', () => {
+  it('loads a version-1 mid-focus save as ended at its save time, since it has no habit', () => {
     const v1 = JSON.stringify({
       version: 1,
       revision: 1,
@@ -203,7 +203,7 @@ describe('save store', () => {
       ...initialState(),
       honey: D(5000),
       tide: D(40),
-      // Mid-flow with no habit: ended at its save time (see the version-4 tests).
+      // Mid-focus with no habit: ended at its save time (see the version-4 tests).
       session: { mode: 'tending', since: 9_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       credited: 3600,
       visible: false,

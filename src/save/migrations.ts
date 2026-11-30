@@ -47,7 +47,7 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     return { ...blob, version: 3, state: { ...blob.state, tide: encode(ZERO), hive: encode(generateHive(FIRST_SEED, 0)) } };
   },
   // v4: provisional time and the honesty report hold the Tide fixed in hidden
-  // flow alongside its honey. A v3 save held none.
+  // focus alongside its honey. A v3 save held none.
   3: (blob) => {
     if (!isPlain(blob.state)) return { ...blob, version: 4 };
     const { session, honesty } = blob.state;
@@ -62,8 +62,8 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
       },
     };
   },
-  // v5: the state carries habits, and a flow session records its habit and
-  // planned length. A v4 save has no habits; one caught mid-flow has no habit
+  // v5: the state carries habits, and a focus session records its habit and
+  // planned length. A v4 save has no habits; one caught mid-focus has no habit
   // to credit, so its session is ended at its save time and credits nothing
   // new (its provisional time is dropped; any report already owed is kept).
   4: (blob) => {
@@ -79,7 +79,7 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
   },
   // v6: the state carries the session history, the banked breather and the
   // end-of-session report, and a session counts the honey its trusted time
-  // made. A v5 save has no history, breather or report; one caught mid-flow
+  // made. A v5 save has no history, breather or report; one caught mid-focus
   // counts its honey from the load on.
   5: (blob) => {
     if (!isPlain(blob.state)) return { ...blob, version: 6 };
@@ -87,13 +87,13 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     const counted = isPlain(session) ? { ...session, made: encode(ZERO) } : session;
     return { ...blob, version: 6, state: { ...blob.state, session: counted, history: [], banked: null, report: null } };
   },
-  // v7: a flow session records whether it is paused. No v6 session was.
+  // v7: a focus session records whether it is paused. No v6 session was.
   6: (blob) => {
     if (!isPlain(blob.state)) return { ...blob, version: 7 };
     const { session } = blob.state;
     return { ...blob, version: 7, state: { ...blob.state, session: isPlain(session) ? { ...session, paused: false } : session } };
   },
-  // v8: the state carries credited flow time per planet, and provisional time
+  // v8: the state carries credited focus time per planet, and provisional time
   // remembers the planet it would credit. A v7 save starts every planet at
   // zero; its session's provisional time is held for the session habit's
   // planet, and a report already owed credits no planet.
@@ -264,6 +264,14 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
   18: (blob) => {
     if (!isPlain(blob.state)) return { ...blob, version: 19 };
     return { ...blob, version: 19, state: atV19(blob.state) };
+  },
+  // v20: focus sessions (spec 10, #81). The session mode once called 'flow'
+  // is 'focus'; a v19 session caught in one loads in focus.
+  19: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 20 };
+    const { session } = blob.state;
+    const focus = isPlain(session) && session.mode === 'flow' ? { ...session, mode: 'focus' } : session;
+    return { ...blob, version: 20, state: { ...blob.state, session: focus } };
   },
 };
 

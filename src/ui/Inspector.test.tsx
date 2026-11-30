@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { inspect, inspectSign } from './Inspector';
 import { D } from '../engine/num';
 import { advance, apply, hiveRates, initialState, type Action, type GameState, type Hex } from '../engine/engine';
-import { startFlow } from '../engine/flow.test-helper';
+import { startFocus } from '../engine/focus.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -185,10 +185,10 @@ describe('inspect', () => {
     });
   });
 
-  it('reads its numbers from the state, so they change as flow advances', () => {
-    let s = startFlow(run(initialState(), place('Sol', B), place('Luna', A)), 0);
+  it('reads its numbers from the state, so they change as focus advances', () => {
+    let s = startFocus(run(initialState(), place('Sol', B), place('Luna', A)), 0);
     const before = readout(A, s);
-    s = advance(s, 100, 'flow');
+    s = advance(s, 100, 'focus');
     expect(readout(A, s)[3]).toBe('Tide  54  · releases in next breather');
     expect(readout(A, s)).not.toEqual(before);
     expect(readout({ q: 0, r: 0 }, s)[1]).toBe('Honey  100  · 1.0/s');

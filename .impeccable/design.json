@@ -167,7 +167,7 @@
       {
         "name": "progress-line",
         "value": "linear, the length of the planned session",
-        "purpose": "The session bar's gold hairline filling through flow and running down through a breather. The one motion kept under prefers-reduced-motion."
+        "purpose": "The session bar's gold hairline filling through focus and running down through a breather. The one motion kept under prefers-reduced-motion."
       }
     ],
     "breakpoints": [
@@ -189,7 +189,7 @@
       "kind": "nav",
       "refersTo": "session-bar",
       "description": "The cadence's instrument panel: status word left, clock centre, actions right, a gold progress hairline along the bottom.",
-      "html": "<header class=\"ds-bar\"><span class=\"ds-status\">In flow</span><span class=\"ds-clock\">18:42</span><span class=\"ds-actions\"><button>Pause</button><button>End</button></span><span class=\"ds-progress\"></span></header>",
+      "html": "<header class=\"ds-bar\"><span class=\"ds-status\">In focus</span><span class=\"ds-clock\">18:42</span><span class=\"ds-actions\"><button>Pause</button><button>End</button></span><span class=\"ds-progress\"></span></header>",
       "css": ".ds-bar { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0.5rem 1rem; background: #0b0a08; color: #c9a45c; font-family: 'EB Garamond', Georgia, serif; border-bottom: 1px solid rgba(201,164,92,0.3); } .ds-status { font-size: 0.8rem; font-variant-caps: small-caps; } .ds-clock { font-size: 2.25rem; font-variant-numeric: tabular-nums; } .ds-actions { justify-self: end; display: flex; gap: 0.5rem; } .ds-actions button { font: inherit; font-size: 1rem; color: #c9a45c; background: transparent; border: 1px solid #c9a45c; border-radius: 0; padding: 0.2rem 0.75rem; cursor: pointer; } .ds-actions button:hover { box-shadow: inset 0 0 0 1px #c9a45c; } .ds-actions button:focus-visible { outline: 1px solid #c9a45c; outline-offset: 2px; } .ds-progress { position: absolute; left: 0; bottom: -1px; height: 1px; width: 40%; background: #c9a45c; }"
     },
     {
@@ -197,7 +197,7 @@
       "kind": "button",
       "refersTo": "button",
       "description": "Every session and save control: an engraved gold rule, doubled on hover, inset when pressed.",
-      "html": "<button class=\"ds-btn\">Begin flow</button>",
+      "html": "<button class=\"ds-btn\">Begin focus</button>",
       "css": ".ds-btn { font-family: 'EB Garamond', Georgia, serif; font-size: 1rem; color: #c9a45c; background: transparent; border: 1px solid #c9a45c; border-radius: 0; padding: 0.2rem 0.75rem; cursor: pointer; } .ds-btn:hover { box-shadow: inset 0 0 0 1px #c9a45c; } .ds-btn:active { box-shadow: inset 0 0 0 2px #0b0a08, inset 0 0 0 3px #c9a45c; } .ds-btn:focus-visible { outline: 1px solid #c9a45c; outline-offset: 2px; } .ds-btn:disabled { opacity: 0.4; box-shadow: none; cursor: default; }"
     },
     {
@@ -243,7 +243,7 @@
   ],
   "narrative": {
     "northStar": "The Engraved Plate",
-    "overview": "The screen is a 17th-century emblem plate: thin honey-gold lines cut into a near-black ground, precise and restrained, never ornamental for its own sake. The hive is the plate's single figure, a field of flat-top hexagons in gold line art. Everything around it (the honey count, the Inspector, the allowance) is set in the same gold serif, as captions engraved beneath the figure. There are no fills, no gradients, no surfaces stacked on surfaces. Depth and state come from line weight, dash and opacity alone, as they would on a copper plate.\n\nColour is not decoration in this world; it is a reagent. Hue means element, and nothing else. Raw qi is a pale gold, and each element carries one colour, but colour only ever appears on qi in motion: the small dots travelling a route toward the Heart. A still hive in tending is entirely monochrome gold. When flow begins, colour enters the plate as movement.\n\nDensity is low and deliberate. The first screen shows exactly seven things, and the plate grows only as the player earns it. Copy is dry readout (name · number · effect); the mystical voice lives in the names and glyphs (☉ ☽ ☿ ♀, the Hebrew path letters), never in sentences.",
+    "overview": "The screen is a 17th-century emblem plate: thin honey-gold lines cut into a near-black ground, precise and restrained, never ornamental for its own sake. The hive is the plate's single figure, a field of flat-top hexagons in gold line art. Everything around it (the honey count, the Inspector, the allowance) is set in the same gold serif, as captions engraved beneath the figure. There are no fills, no gradients, no surfaces stacked on surfaces. Depth and state come from line weight, dash and opacity alone, as they would on a copper plate.\n\nColour is not decoration in this world; it is a reagent. Hue means element, and nothing else. Raw qi is a pale gold, and each element carries one colour, but colour only ever appears on qi in motion: the small dots travelling a route toward the Heart. A still hive in tending is entirely monochrome gold. When focus begins, colour enters the plate as movement.\n\nDensity is low and deliberate. The first screen shows exactly seven things, and the plate grows only as the player earns it. Copy is dry readout (name · number · effect); the mystical voice lives in the names and glyphs (☉ ☽ ☿ ♀, the Hebrew path letters), never in sentences.",
     "keyCharacteristics": [
       "Two-colour plate: one gold voice on one near-black ground.",
       "Hue is reserved for qi in motion and always encodes element.",
@@ -291,7 +291,7 @@
       "Do keep the Inspector a fixed panel with a stable minimum height.",
       "Do keep the map fluid, filling its area on desktop and 100% width on phones, so nothing overflows.",
       "Do draw every glyph from the symbol font with text presentation (U+FE0E after signs), never leaving it to emoji fallback.",
-      "Do keep motion to what is changing: qi in flow, the progress line, 150ms state fades, the Inspector cross-fade. Under `prefers-reduced-motion` only the progress line moves."
+      "Do keep motion to what is changing: qi in focus, the progress line, 150ms state fades, the Inspector cross-fade. Under `prefers-reduced-motion` only the progress line moves."
     ],
     "donts": [
       "Don't use hue for state, emphasis, warnings or decoration. Hue is element (The Reagent Rule).",

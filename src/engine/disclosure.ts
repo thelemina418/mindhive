@@ -4,8 +4,8 @@
  * zodiac row when a sign is first affordable, the planet panel when a second
  * planet is unsealed) is one more line here, tested from the state alone.
  *
- * It answers what is unlocked, not what the current mode shows: the flow
- * screen still hides the Goal and `Begin flow`, and the Inspector, which waits
+ * It answers what is unlocked, not what the current mode shows: the focus
+ * screen still hides the Goal and `Begin focus`, and the Inspector, which waits
  * on a click (UI state), is gated by the UI.
  */
 import type { Hive, Planet, SigilKind, Variety } from './hive';
@@ -27,7 +27,7 @@ export type Disclosed =
   | 'multiplicatio'
   | 'jelly'
   | 'goal'
-  | 'beginFlow'
+  | 'beginFocus'
   | 'swarm'
   | 'autoSwarm'
   | 'target'
@@ -80,12 +80,12 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     // The royal jelly readout, from the first swarm on.
     ...(state.swarms >= 1 ? (['jelly'] as const) : []),
     'goal',
-    'beginFlow',
+    'beginFocus',
     // The Swarm button, once ☿ and ♀ are unsealed (permanent, so it never flickers).
     ...(swarmUnsealed(state.unsealed) ? (['swarm'] as const) : []),
     // The auto-swarm control beside it, in an arc that swarms by itself (from the crossing).
     ...(arcRules(arcOf(state)).autoSwarm ? (['autoSwarm'] as const) : []),
-    // The flow screen's Conquest bar, only while a target is set.
+    // The focus screen's Conquest bar, only while a target is set.
     ...(hive.target ? (['target'] as const) : []),
     // The zodiac row, once the Grimoire's Zodiac concept has appeared (the first
     // affordable sign); the appeared set only grows, so the row never flickers.

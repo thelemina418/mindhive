@@ -1,6 +1,6 @@
 /**
  * Habits and intentions (03-cadence.md, Habits; Almanac): the real-world
- * practices flow is credited to, and the player's daily targets. Real-life
+ * practices focus is credited to, and the player's daily targets. Real-life
  * progress, never reset (ADR-0002). Pure.
  */
 import type { Planet } from './hive';

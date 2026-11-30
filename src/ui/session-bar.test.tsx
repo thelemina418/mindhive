@@ -3,12 +3,12 @@ import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import type { VNode } from 'preact';
 import { App, type View } from './App';
-import { openDraft } from './BeginFlowDialog';
+import { openDraft } from './BeginFocusDialog';
 import { findAll } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
 import { advance, advanceTo, apply, goal, initialState, type Action, type GameState } from '../engine/engine';
-import { startFlow } from '../engine/flow.test-helper';
+import { startFocus } from '../engine/focus.test-helper';
 
 type Node = VNode<Record<string, unknown> & { children?: unknown }>;
 const classes = (n: Node) => String(n.props.class ?? '').split(' ');
@@ -50,15 +50,15 @@ const ui = (state: GameState, opts: { view?: View; begin?: boolean } = {}) => {
 
 /** A first session of one minute, ended and dismissed back to tending: the views are disclosed. */
 const played = () => {
-  const s = apply(advance(startFlow(initialState(), 0), 60, 'flow'), { type: 'endFlow', at: 60_000 });
+  const s = apply(advance(startFocus(initialState(), 0), 60, 'focus'), { type: 'endFocus', at: 60_000 });
   return apply(s, { type: 'dismiss', at: 60_000 });
 };
 /** 236 s into a 25-minute session: 21:04 left. */
-const flowing = () => advance(startFlow(played(), 120_000), 236, 'flow');
-/** Sol on A, 50 visible minutes of flow, dismissed: a 10-minute breather banked. */
+const focusing = () => advance(startFocus(played(), 120_000), 236, 'focus');
+/** Sol on A, 50 visible minutes of focus, dismissed: a 10-minute breather banked. */
 const banked = () => {
   let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
-  s = advanceTo(startFlow(s, 0, 50), 0);
+  s = advanceTo(startFocus(s, 0, 50), 0);
   s = advanceTo(s, 3_000_000);
   return apply(s, { type: 'dismiss', at: 3_000_000 });
 };
@@ -66,11 +66,11 @@ const banked = () => {
 const breathing = () => advanceTo(apply(banked(), { type: 'takeBreather', at: 3_000_000 }), 3_019_000);
 /** A session ended with 14 minutes hidden: the honesty question is owed. */
 const owing = () => {
-  let s = startFlow(initialState(), 0);
+  let s = startFocus(initialState(), 0);
   s = apply(s, { type: 'hide', at: 0 });
-  s = advance(s, 840, 'flow');
+  s = advance(s, 840, 'focus');
   s = apply(s, { type: 'show', at: 840_000 });
-  return apply(s, { type: 'endFlow', at: 840_000 });
+  return apply(s, { type: 'endFocus', at: 840_000 });
 };
 
 const status = (s: GameState) => render(ui(s).only(hasClass('status')));
@@ -80,40 +80,40 @@ const progress = (s: GameState) => String((ui(s).only(hasClass('progress')).prop
 describe('the session bar', () => {
   describe('reports the mode as a status word', () => {
     it('Tending', () => expect(status(initialState())).toContain('Tending'));
-    it('In flow', () => expect(status(flowing())).toContain('In flow'));
-    it('Paused', () => expect(status(apply(flowing(), { type: 'pause', at: 356_000 }))).toContain('Paused'));
+    it('In focus', () => expect(status(focusing())).toContain('In focus'));
+    it('Paused', () => expect(status(apply(focusing(), { type: 'pause', at: 356_000 }))).toContain('Paused'));
     it('Breather', () => expect(status(breathing())).toContain('Breather'));
   });
 
   it('carries the mode as a key for the stylesheet, apart from its words', () => {
     const mode = (s: GameState) => ui(s).bar().props['data-mode'];
     expect(mode(initialState())).toBe('tending');
-    expect(mode(flowing())).toBe('in-flow');
-    expect(mode(apply(flowing(), { type: 'pause', at: 356_000 }))).toBe('paused');
+    expect(mode(focusing())).toBe('in-focus');
+    expect(mode(apply(focusing(), { type: 'pause', at: 356_000 }))).toBe('paused');
     expect(mode(breathing())).toBe('breather');
   });
 
   describe('the clock', () => {
-    it('counts down a planned flow session', () => expect(render(clock(flowing()))).toContain('21:04'));
+    it('counts down a planned focus session', () => expect(render(clock(focusing()))).toContain('21:04'));
     it('counts down a breather', () => expect(render(clock(breathing()))).toContain('9:41'));
     it('is empty in tending', () => expect(render(clock(played()))).not.toMatch(/\d/));
-    it('sits in the bar', () => expect(ui(flowing()).barHtml()).toMatch(/role="timer"[^>]*>21:04</));
+    it('sits in the bar', () => expect(ui(focusing()).barHtml()).toMatch(/role="timer"[^>]*>21:04</));
 
-    describe('is the pause control in flow', () => {
+    describe('is the pause control in focus', () => {
       const clockButton = (s: GameState) => ui(s).only((n) => n.type === 'button' && hasClass('clock')(n));
-      const paused = () => apply(flowing(), { type: 'pause', at: 356_000 });
+      const paused = () => apply(focusing(), { type: 'pause', at: 356_000 });
 
       it('a button named Pause while running, Resume while paused', () => {
-        expect(clockButton(flowing()).props['aria-label']).toBe('Pause');
+        expect(clockButton(focusing()).props['aria-label']).toBe('Pause');
         expect(clockButton(paused()).props['aria-label']).toBe('Resume');
       });
 
       it('holds the digits', () => {
-        expect(render(clockButton(flowing()))).toMatch(/role="timer"[^>]*>21:04</);
+        expect(render(clockButton(focusing()))).toMatch(/role="timer"[^>]*>21:04</);
       });
 
       it('dispatches pause while running and resume while paused, stamped with the time', () => {
-        const run = ui(flowing());
+        const run = ui(focusing());
         (run.only((n) => n.type === 'button' && hasClass('clock')(n)).props.onClick as () => void)();
         expect(run.sent).toEqual([{ type: 'pause', at: 5 }]);
         const hold = ui(paused());
@@ -123,9 +123,9 @@ describe('the session bar', () => {
 
       it('carries an engraved mark: two bars while running, a triangle while paused, outline only', () => {
         const mark = (s: GameState) => render(clockButton(s));
-        expect(mark(flowing())).toMatch(/data-mark="pause"/);
+        expect(mark(focusing())).toMatch(/data-mark="pause"/);
         expect(mark(paused())).toMatch(/data-mark="resume"/);
-        for (const s of [flowing(), paused()]) {
+        for (const s of [focusing(), paused()]) {
           const svg = mark(s).match(/<svg[^>]*>/)?.[0] ?? '';
           expect(svg).toContain('aria-hidden="true"');
           expect(svg).toContain('fill="none"');
@@ -133,7 +133,7 @@ describe('the session bar', () => {
         }
       });
 
-      it('is a plain timer, not a button, outside flow', () => {
+      it('is a plain timer, not a button, outside focus', () => {
         for (const s of [played(), breathing()]) {
           expect(findAll(ui(s).tree(), (n) => n.type === 'button' && hasClass('clock')(n))).toHaveLength(0);
         }
@@ -158,9 +158,9 @@ describe('the session bar', () => {
   });
 
   describe('the progress line', () => {
-    it('fills as a planned flow session runs: 236 s of 1 500', () => expect(progress(flowing())).toBe(`scaleX(${236 / 1500})`));
+    it('fills as a planned focus session runs: 236 s of 1 500', () => expect(progress(focusing())).toBe(`scaleX(${236 / 1500})`));
     it('holds still while paused', () => {
-      const paused = apply(flowing(), { type: 'pause', at: 356_000 });
+      const paused = apply(focusing(), { type: 'pause', at: 356_000 });
       expect(progress(advance(paused, 600, 'tending'))).toBe(`scaleX(${236 / 1500})`);
     });
     it('runs down as a breather passes: 581 s of 600 left', () => expect(progress(breathing())).toBe(`scaleX(${581 / 600})`));
@@ -168,21 +168,21 @@ describe('the session bar', () => {
   });
 
   describe('the controls, each naming its action', () => {
-    it('in tending: Begin flow, then the views', () => {
-      expect(ui(played()).barButtons()).toEqual(['Begin flow', 'Hive', 'Almanac', 'Grimoire']);
+    it('in tending: Begin focus, then the views', () => {
+      expect(ui(played()).barButtons()).toEqual(['Begin focus', 'Hive', 'Almanac', 'Grimoire']);
     });
 
-    it('in tending with a breather banked: Take breather · N min beside Begin flow', () => {
-      expect(ui(banked()).barButtons()).toEqual(['Begin flow', 'Take breather · 10 min', 'Hive', 'Almanac', 'Grimoire']);
+    it('in tending with a breather banked: Take breather · N min beside Begin focus', () => {
+      expect(ui(banked()).barButtons()).toEqual(['Begin focus', 'Take breather · 10 min', 'Hive', 'Almanac', 'Grimoire']);
     });
 
-    it('in flow: the clock, End, then the views, with no separate Pause button', () => {
-      expect(ui(flowing()).barButtons()).toEqual(['Pause', 'End', 'Hive', 'Almanac', 'Grimoire']);
-      expect(findAll(ui(flowing()).bar(), (n) => n.type === 'button' && n.props.children === 'Pause')).toHaveLength(0);
+    it('in focus: the clock, End, then the views, with no separate Pause button', () => {
+      expect(ui(focusing()).barButtons()).toEqual(['Pause', 'End', 'Hive', 'Almanac', 'Grimoire']);
+      expect(findAll(ui(focusing()).bar(), (n) => n.type === 'button' && n.props.children === 'Pause')).toHaveLength(0);
     });
 
     it('while paused: the clock offers Resume, still with no separate button', () => {
-      const v = ui(apply(flowing(), { type: 'pause', at: 356_000 }));
+      const v = ui(apply(focusing(), { type: 'pause', at: 356_000 }));
       expect(v.barButtons()).toEqual(['Resume', 'End', 'Hive', 'Almanac', 'Grimoire']);
       expect(findAll(v.bar(), (n) => n.type === 'button' && n.props.children === 'Resume')).toHaveLength(0);
     });
@@ -195,7 +195,7 @@ describe('the session bar', () => {
     });
 
     it('shows no view buttons before the views are disclosed', () => {
-      expect(ui(initialState()).barButtons()).toEqual(['Begin flow']);
+      expect(ui(initialState()).barButtons()).toEqual(['Begin focus']);
     });
 
     it('marks the view on screen as pressed', () => {
@@ -204,7 +204,7 @@ describe('the session bar', () => {
     });
 
     it('on phones, keeps one row of status, clock and main action, and moves the views to a strip under the ledger', () => {
-      const v = ui(flowing());
+      const v = ui(focusing());
       const row = v.only(hasClass('bar-row'));
       expect(findAll(row, (n) => n.type === 'button').map((n) => n.props['aria-label'] ?? n.props.children)).toEqual(['Pause', 'End']);
       expect(findAll(row, hasClass('views'))).toHaveLength(0);
@@ -243,22 +243,22 @@ describe('the session bar', () => {
     });
   });
 
-  describe('Begin flow', () => {
+  describe('Begin focus', () => {
     it('opens a sheet dropped from the bar, with the map still behind it', () => {
       const v = ui(played());
-      v.click('Begin flow');
+      v.click('Begin focus');
       expect(v.begin.value).not.toBeNull();
       const open = ui(played(), { begin: true });
       const sheet = open.only(hasClass('sheet'));
-      expect(render(sheet)).toContain('class="begin-flow"');
+      expect(render(sheet)).toContain('class="begin-focus"');
       expect(open.html()).toContain('class="hive-map"');
-      // The bar keeps its Begin flow, now closing the sheet.
-      expect(open.barHtml()).toMatch(/aria-expanded="true"[^>]*>Begin flow</);
+      // The bar keeps its Begin focus, now closing the sheet.
+      expect(open.barHtml()).toMatch(/aria-expanded="true"[^>]*>Begin focus</);
     });
 
     it('closes the sheet from the bar', () => {
       const v = ui(played(), { begin: true });
-      v.click('Begin flow');
+      v.click('Begin focus');
       expect(v.begin.value).toBeNull();
     });
   });
@@ -268,7 +268,7 @@ describe('the session bar', () => {
       const v = ui(owing());
       expect(v.barHtml()).toMatch(/Away 14 min — <button[^>]*>Working<\/button> · <button[^>]*>Not working<\/button>/);
       expect(v.barButtons()).toEqual(['Working', 'Not working']);
-      expect(v.html()).not.toContain('Begin flow');
+      expect(v.html()).not.toContain('Begin focus');
       expect(findAll(v.tree(), (n) => n.props.role === 'timer')).toHaveLength(0);
     });
   });
@@ -322,8 +322,8 @@ describe('the one-screen layout', () => {
     expect(side.indexOf('class="inspector"')).toBeLessThan(side.indexOf('class="allowance'));
   });
 
-  it('puts the flow readouts in the side column in flow', () => {
-    expect(render(ui(flowing()).only(hasClass('side')))).toContain('Ready to tend ·');
+  it('puts the focus readouts in the side column in focus', () => {
+    expect(render(ui(focusing()).only(hasClass('side')))).toContain('Ready to tend ·');
   });
 
   it('puts the calm line in the side column in a breather', () => {

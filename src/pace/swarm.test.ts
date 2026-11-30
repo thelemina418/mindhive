@@ -134,9 +134,9 @@ describe.each(['plain', 'searching'] as const)('the %s player across hives', (pl
     const swarmTendings = report.tendings.flatMap((t, i) => (t.swarms > (report.tendings[i - 1]?.swarms ?? 0) ? [i] : []));
     expect(swarmTendings.length).toBe(report.state.swarms);
     for (const i of swarmTendings) expect(seen[i]!.conqueredSinceLast === false || seen[i]!.nothingLeft).toBe(true);
-    // Every flow session has ended by its tending: a move made in flow would be refused.
+    // Every focus session has ended by its tending: a move made in focus would be refused.
     expect(new Set(seen.map((t) => t.mode))).toEqual(new Set(['tending']));
-    // Flow sessions keep running in the hive the first swarm founded.
+    // Focus sessions keep running in the hive the first swarm founded.
     const firstSwarm = report.state.history.findIndex((e) => e.kind === 'swarm');
     expect(report.state.history.slice(firstSwarm).some(isSession)).toBe(true);
     // The jelly the first swarm paid went on the Queen row.

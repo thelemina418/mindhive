@@ -3,7 +3,7 @@ import { advance, apply, arcOf, availableVarieties, canTarget, isMapped, planetA
 import { besideSaturn, saturnHive, swarmsPaying } from './saturn.test-helper';
 import { TUNING } from './catalogue';
 import { D, sub } from './num';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 
 describe('the ♄ sanctum', () => {
   it('can be targeted once it borders the hive, though it lies beyond the radius', () => {
@@ -73,11 +73,11 @@ describe('the Saturn Grimoire entry', () => {
 });
 
 describe('conquering the ♄ sanctum', () => {
-  /** The ♄ sanctum targeted, then conquered by a minute of visible flow. */
+  /** The ♄ sanctum targeted, then conquered by a minute of visible focus. */
   const unsealing = (): { cell: Hex; state: GameState } => {
     const { cell, state } = nearlyConquered();
     const targeted = apply(state, { type: 'target', cell, at: 0 });
-    return { cell, state: advance(startFlow(targeted, 0), 60, 'flow') };
+    return { cell, state: advance(startFocus(targeted, 0), 60, 'focus') };
   };
 
   it('unseals ♄ for good, with allowance 1 for its first variety, Kronos', () => {

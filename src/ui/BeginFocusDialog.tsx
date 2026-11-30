@@ -1,7 +1,7 @@
 import type { Signal } from '@preact/signals';
 import {
   habitById,
-  isFlowLength,
+  isFocusLength,
   nextHabitId,
   PLANET_SYMBOL,
   unsealedPlanets,
@@ -11,9 +11,9 @@ import {
   TUNING,
 } from '../engine/engine';
 
-const LENGTHS = TUNING.flowLengths;
+const LENGTHS = TUNING.focusLengths;
 
-/** What the player has chosen so far in the Begin flow dialog: UI state, never saved. */
+/** What the player has chosen so far in the Begin focus dialog: UI state, never saved. */
 export interface BeginDraft {
   /** The chosen habit's id, or null when none is chosen. */
   readonly habit: string | null;
@@ -41,7 +41,7 @@ export function openDraft(state: GameState): BeginDraft {
   return { habit, creating: habit === null ? newHabit(state) : null, minutes: LENGTHS.presets[0]!, custom: null };
 }
 
-export interface BeginFlowDialogProps {
+export interface BeginFocusDialogProps {
   state: GameState;
   draft: Signal<BeginDraft | null>;
   dispatch: (action: Action) => void;
@@ -51,16 +51,16 @@ export interface BeginFlowDialogProps {
 /** The value of the form control an input event came from. */
 const valueOf = (e: Event): string => (e.currentTarget as HTMLInputElement).value;
 
-/** The Begin flow dialog: a habit (or a new one) and a length, then Begin. */
-export function BeginFlowDialog({ state, draft, dispatch, now }: BeginFlowDialogProps) {
+/** The Begin focus dialog: a habit (or a new one) and a length, then Begin. */
+export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDialogProps) {
   const d = draft.value;
   if (!d) return null;
   const set = (change: Partial<BeginDraft>) => (draft.value = { ...d, ...change });
 
   const minutes = lengthOf(d);
   const creating = d.creating;
-  const ready = (creating ? creating.name.trim() !== '' : d.habit !== null) && isFlowLength(minutes);
-  /** Creates the new habit if there is one, then begins flow on the habit, all stamped with the time. */
+  const ready = (creating ? creating.name.trim() !== '' : d.habit !== null) && isFocusLength(minutes);
+  /** Creates the new habit if there is one, then begins focus on the habit, all stamped with the time. */
   const begin = () => {
     if (!ready) return;
     const at = now();
@@ -71,12 +71,12 @@ export function BeginFlowDialog({ state, draft, dispatch, now }: BeginFlowDialog
       dispatch({ type: 'createHabit', name: creating.name.trim(), planet: creating.planet, at });
     }
     if (habit === null) return;
-    dispatch({ type: 'beginFlow', habit, minutes, at });
+    dispatch({ type: 'beginFocus', habit, minutes, at });
     draft.value = null;
   };
 
   return (
-    <section class="begin-flow" role="dialog" aria-label="Begin flow">
+    <section class="begin-focus" role="dialog" aria-label="Begin focus">
       {/* A form on a grid: the labels in one column, their controls aligned in the next. */}
       <div class="field">
         <label class="label" for="begin-habit">

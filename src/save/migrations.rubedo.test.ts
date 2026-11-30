@@ -58,7 +58,7 @@ describe('save version 19', () => {
   });
 
   describe('a version-18 save', () => {
-    it('loads with an empty Stone and no Stones made, mid-flow with a report owed included', () => {
+    it('loads with an empty Stone and no Stones made, mid-focus with a report owed included', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v18(owingReport) })).load()!;
       expect(loaded).toEqual(owingReport);
       expect(eq(loaded.stone, 0)).toBe(true);

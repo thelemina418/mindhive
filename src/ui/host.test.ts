@@ -9,9 +9,9 @@ const writing = () => apply(initialState(), { type: 'createHabit', name: 'Writin
 const hived = () => apply(writing(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
 
 describe('host', () => {
-  it('advances flow by the wall-clock gap between frames, not the frame count', () => {
+  it('advances focus by the wall-clock gap between frames, not the frame count', () => {
     const host = createHost(hived(), 0);
-    host.dispatch({ type: 'beginFlow', habit: 'h1', minutes: 25, at: 0 });
+    host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
     host.frame(16);
     host.frame(10_016); // a long stall: ten seconds in one frame
     expect(fmt(host.state.value.honey)).toBe('16');
@@ -19,29 +19,29 @@ describe('host', () => {
 
   it('keeps honey frozen while tending', () => {
     const host = createHost(hived(), 0);
-    host.dispatch({ type: 'beginFlow', habit: 'h1', minutes: 25, at: 0 });
+    host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
     host.frame(4_000);
-    host.dispatch({ type: 'endFlow', at: 5_000 });
+    host.dispatch({ type: 'endFocus', at: 5_000 });
     host.frame(60_000);
     expect(fmt(host.state.value.honey)).toBe('8');
   });
 
   it('holds back the time between hide and show as provisional, with no frames in between', () => {
     const host = createHost(hived(), 0);
-    host.dispatch({ type: 'beginFlow', habit: 'h1', minutes: 25, at: 0 });
+    host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
     host.frame(5_000);
     host.dispatch({ type: 'hide', at: 5_000 });
     host.dispatch({ type: 'show', at: 65_000 }); // hidden tabs get no frames
     host.frame(70_000);
-    host.dispatch({ type: 'endFlow', at: 70_000 });
+    host.dispatch({ type: 'endFocus', at: 70_000 });
     expect(host.state.value.credited).toBe(10);
     expect(host.state.value.honesty?.awaySeconds).toBe(60);
   });
 
-  it('credits flow only from the moment Begin flow was dispatched', () => {
+  it('credits focus only from the moment Begin focus was dispatched', () => {
     const host = createHost(hived(), 0);
     host.frame(30_000);
-    host.dispatch({ type: 'beginFlow', habit: 'h1', minutes: 25, at: 30_000 });
+    host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 30_000 });
     host.frame(32_000);
     expect(host.state.value.honey.toNumber()).toBeCloseTo(3.2);
   });
@@ -49,7 +49,7 @@ describe('host', () => {
   it('replaces the whole state, as an import does, and keeps the clock', () => {
     const host = createHost(hived(), 0);
     host.frame(5_000);
-    const imported = apply({ ...hived(), honey: D(7), clock: 1 }, { type: 'beginFlow', habit: 'h1', minutes: 25, at: 5_000 });
+    const imported = apply({ ...hived(), honey: D(7), clock: 1 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 5_000 });
     host.replace(imported);
     host.frame(8_000);
     expect(host.state.value.honey.toNumber()).toBeCloseTo(7 + 4.8);
@@ -71,11 +71,11 @@ describe('host', () => {
     });
   });
 
-  describe('a tab reopened mid-flow', () => {
-    /** Plays 5 s of visible flow from 0, optionally hides at 5 s, and returns what was saved. */
+  describe('a tab reopened mid-focus', () => {
+    /** Plays 5 s of visible focus from 0, optionally hides at 5 s, and returns what was saved. */
     const savedAt5s = (hidden: boolean) => {
       const host = createHost(writing(), 0);
-      host.dispatch({ type: 'beginFlow', habit: 'h1', minutes: 25, at: 0 });
+      host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
       host.frame(5_000);
       if (hidden) host.dispatch({ type: 'hide', at: 5_000 });
       return host.state.value;
@@ -84,14 +84,14 @@ describe('host', () => {
     it('holds the time since a save made on hiding as provisional, for the honesty report', () => {
       const host = createHost(savedAt5s(true), 65_000);
       host.dispatch({ type: 'show', at: 65_000 });
-      host.dispatch({ type: 'endFlow', at: 65_000 });
+      host.dispatch({ type: 'endFocus', at: 65_000 });
       expect(host.state.value.credited).toBe(5);
       expect(host.state.value.honesty?.awaySeconds).toBe(60);
     });
 
     it('credits the time since a save made while visible as trusted', () => {
       const host = createHost(savedAt5s(false), 65_000);
-      host.dispatch({ type: 'endFlow', at: 65_000 });
+      host.dispatch({ type: 'endFocus', at: 65_000 });
       expect(host.state.value.credited).toBe(65);
       expect(host.state.value.honesty).toBeNull();
     });

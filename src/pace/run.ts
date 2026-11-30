@@ -3,8 +3,8 @@ import { findGaps, type Gap } from './gaps';
 import { citrinitasFrom } from './checks';
 import { swarmHours, tendingRecord, type TendingRecord } from './tendings';
 
-/** One flow session of the scripted player: 50 minutes, fully visible (all trusted). */
-export const FLOW_SECONDS = 50 * 60;
+/** One focus session of the scripted player: 50 minutes, fully visible (all trusted). */
+export const FOCUS_SECONDS = 50 * 60;
 /** Wall-clock time the player spends tending. Tending is frozen, so it only moves `at`. */
 export const TENDING_SECONDS = 5 * 60;
 
@@ -92,7 +92,7 @@ export interface PaceReport {
  * `advanceTo` until `hours` credited hours. The player keeps two habits, one
  * attuned to ☉ and one to ☽, and works every habit in turn, ☉ first, with
  * any a tending move adds (♄'s, #30) after them. Each cycle is a
- * 50-minute flow session run to its planned end (honesty, if owed, answered
+ * 50-minute focus session run to its planned end (honesty, if owed, answered
  * Working), the breather it banked run to the end the engine set, then the
  * player's tending moves; they also run once before the first session,
  * as a new game opens in tending. Milestones are checked after every phase; one that
@@ -162,8 +162,8 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED, until }:
 
     // Every habit in turn, including any a tending move attuned (♄'s, #30).
     const habit = state.habits[cycles % state.habits.length]!.id;
-    state = apply(state, { type: 'beginFlow', habit, minutes: FLOW_SECONDS / 60, at });
-    at += FLOW_SECONDS * 1000;
+    state = apply(state, { type: 'beginFocus', habit, minutes: FOCUS_SECONDS / 60, at });
+    at += FOCUS_SECONDS * 1000;
     state = advanceTo(state, at);
     if (state.honesty) state = apply(state, { type: 'answerHonesty', working: true, at });
     check();
@@ -171,7 +171,7 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED, until }:
     // The scripted player takes the breather the session banked and lets it run out.
     state = apply(state, { type: 'takeBreather', at });
     if (state.breather) {
-      // Whole milliseconds: a fractional clock can leave the next flow session a rounding step short of its end.
+      // Whole milliseconds: a fractional clock can leave the next focus session a rounding step short of its end.
       at += Math.ceil(state.breather.length * 1000);
       state = advanceTo(state, at);
     }
@@ -180,8 +180,8 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED, until }:
     tend();
 
     cycles++;
-    // Credited time is flow time only: breathers and tending credit nothing.
-    if (state.credited <= before) throw new Error('Pace runner: a cycle credited no flow time');
+    // Credited time is focus time only: breathers and tending credit nothing.
+    if (state.credited <= before) throw new Error('Pace runner: a cycle credited no focus time');
     if (until?.(state)) break;
   }
 

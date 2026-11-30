@@ -13,7 +13,7 @@ import type { GameState, Mode } from './state';
 
 /**
  * The qi/s the target absorbs while the hive runs in `mode`: its diversion in
- * flow (in hidden flow `pass` holds it for the report instead), ×`TUNING.breather`
+ * focus (in hidden focus `pass` holds it for the report instead), ×`TUNING.breather`
  * in a breather; nothing in tending or with no target.
  */
 export function absorbing(state: GameState, mode: Mode): Num {
@@ -110,7 +110,7 @@ function weakened(hive: Hive, arc: BuiltArc, conquered: CellKey, absorbed: Recor
 /**
  * The qliphah the hive would target itself (06-albedo.md, Automated
  * targeting): of the qliphoth it may target, those that some bordering glyph
- * would divert qi into in flow (so a locked one needs its own tint), the one
+ * would divert qi into in focus (so a locked one needs its own tint), the one
  * with the least resistance left; ties go by `cellsWithin` order. Null when
  * none qualifies. The engine applies it after a conquest in an arc with
  * automated targeting; the pace players read the same rule.
@@ -133,13 +133,13 @@ export function nextAutoTarget(state: Pick<GameState, 'hive' | 'zodiac' | 'absor
 }
 
 /**
- * The qi/s the hive diverts into `cell` in flow as laid out: zero unless
+ * The qi/s the hive diverts into `cell` in focus as laid out: zero unless
  * `cell` is the hive's target. The pace players read it of trial layouts.
  */
 export const divertedInto = (state: Pick<GameState, 'hive' | 'zodiac' | 'swarms' | 'unsealed'>, cell: Hex): Num =>
-  hiveRates(state, 'flow').diversion[keyOf(cell)] ?? ZERO;
+  hiveRates(state, 'focus').diversion[keyOf(cell)] ?? ZERO;
 
-/** Whether some glyph would divert qi into `cell` in flow, were it the target. */
+/** Whether some glyph would divert qi into `cell` in focus, were it the target. */
 const divertsInto = (state: Pick<GameState, 'hive' | 'zodiac' | 'swarms' | 'unsealed'>, cell: Hex): boolean =>
   gt(divertedInto({ ...state, hive: { ...state.hive, target: cell } }, cell), 0);
 

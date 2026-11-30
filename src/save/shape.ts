@@ -94,7 +94,7 @@ const crystalsFit = (crystals: unknown, cells: Plain): boolean =>
   Array.isArray(crystals) && crystals.every((k) => typeof k === 'string' && Object.hasOwn(cells, k));
 
 /**
- * Whether `history` is a list of history entries: each a flow session's
+ * Whether `history` is a list of history entries: each a focus session's
  * (`at`, `habit`, `credited`, `honey`), a breather's (`at`, `seconds`,
  * `honey`, `released`) or a swarm's (`at`, `jelly` a `Num`, `swarms` a whole
  * number). Checked apart from `fits`, since a fresh game's history is empty.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, allowedPlanets, apply, disclosure, goal, grimoireEntries, initialState, keyOf, planetAllowance, readyToTend, reveal, unsealedPlanets, type Action, type GameState, type Hex, type Planet } from './engine';
 import { ZERO } from './num';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 import { besideSanctum, conquerSanctum, SANCTUM } from './sanctum.test-helper';
 
 const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
@@ -61,9 +61,9 @@ describe.each([
     const s = run(unsealed(), { type: 'createHabit', name: 'Study', planet, at: 0 });
     const study = s.habits.find((h) => h.name === 'Study')!;
     // Level 1 needs 0.5h on the planet.
-    const flowed = advance(run(s, { type: 'beginFlow', habit: study.id, minutes: 90, at: 0 }), 1800, 'flow');
-    expect(flowed.planetTime[planet]).toBe(1800);
-    expect(planetAllowance(flowed, planet)).toBe(2);
+    const focused = advance(run(s, { type: 'beginFocus', habit: study.id, minutes: 90, at: 0 }), 1800, 'focus');
+    expect(focused.planetTime[planet]).toBe(1800);
+    expect(planetAllowance(focused, planet)).toBe(2);
   });
 });
 
@@ -76,7 +76,7 @@ describe('the session report', () => {
     );
 
   it('names the planet a session unsealed', () => {
-    const ended = run(advance(startFlow(targeting('Mercury'), 0, 90), 1000, 'flow'), { type: 'endFlow', at: 1_000_000 });
+    const ended = run(advance(startFocus(targeting('Mercury'), 0, 90), 1000, 'focus'), { type: 'endFocus', at: 1_000_000 });
     expect(ended.report).toMatchObject({ conquest: { unsealed: ['Mercury'] } });
   });
 
@@ -86,13 +86,13 @@ describe('the session report', () => {
       { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 },
       { type: 'target', cell: { q: 1, r: -1 }, at: 0 },
     );
-    const ended = run(advance(startFlow(ordinary, 0, 90), 5000, 'flow'), { type: 'endFlow', at: 5_000_000 });
+    const ended = run(advance(startFocus(ordinary, 0, 90), 5000, 'focus'), { type: 'endFocus', at: 5_000_000 });
     expect(ended.report).toMatchObject({ conquest: { conquered: ['1,-1'], unsealed: [] } });
   });
 
   it('names the planet a confirmed hidden stretch unsealed, and none when it is not confirmed', () => {
-    const hidden = run(startFlow(targeting('Venus'), 0, 90), { type: 'hide', at: 0 });
-    const ended = run(advance(hidden, 1000, 'flow'), { type: 'endFlow', at: 1_000_000 });
+    const hidden = run(startFocus(targeting('Venus'), 0, 90), { type: 'hide', at: 0 });
+    const ended = run(advance(hidden, 1000, 'focus'), { type: 'endFocus', at: 1_000_000 });
     const working = run(ended, { type: 'answerHonesty', working: true, at: 1_000_000 });
     expect(working.unsealed).toEqual(['Venus']);
     expect(working.report).toMatchObject({ conquest: { unsealed: ['Venus'] } });
@@ -110,7 +110,7 @@ describe('the Goal', () => {
       { type: 'place', variety: 'Luna', cell: { q: 1, r: 0 }, at: 0 },
       { type: 'target', cell: { q: 1, r: -1 }, at: 0 },
     );
-    return run(advance(startFlow(puzzle, 0, 90), 4000, 'flow'), { type: 'endFlow', at: 4_000_000 });
+    return run(advance(startFocus(puzzle, 0, 90), 4000, 'focus'), { type: 'endFocus', at: 4_000_000 });
   };
 
   it('walks Reach ☿ → Unseal ☿ → Reach ♀ → Unseal ♀ → Swarm', () => {

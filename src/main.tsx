@@ -25,7 +25,7 @@ const picked = signal<Picked | null>(null);
 const drag = signal<Picked | null>(null);
 // The cell shown in the Inspector; any click on a cell sets it.
 const inspected = signal<Inspected | null>(null);
-// The Begin flow dialog's choices while it is open.
+// The Begin focus dialog's choices while it is open.
 const begin = signal<BeginDraft | null>(null);
 // The view on screen: the hive, or the Almanac or Grimoire once disclosed.
 const view = signal<View>('hive');
@@ -49,7 +49,7 @@ const save = () => {
   stale.value = store.stale;
 };
 
-// Trust accounting: hidden flow time is provisional until the honesty report.
+// Trust accounting: hidden focus time is provisional until the honesty report.
 const reportVisibility = () =>
   host.dispatch({ type: document.visibilityState === 'hidden' ? 'hide' : 'show', at: now() });
 reportVisibility();

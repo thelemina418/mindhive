@@ -181,13 +181,13 @@ describe('the plain player’s targeting', () => {
       return { state, mars };
     };
 
-    it('targets the ♂ sanctum the Goal names when the coming flow session would finish it', () => {
+    it('targets the ♂ sanctum the Goal names when the coming focus session would finish it', () => {
       const { state, mars } = besideMars(1);
       expect(canSwarm(state)).toBe(true);
       expect(target.tend(state, 0).hive.target).toEqual(mars);
     });
 
-    it('passes over a ♂ sanctum the coming flow session would not finish, for a qliphah nearer the Heart', () => {
+    it('passes over a ♂ sanctum the coming focus session would not finish, for a qliphah nearer the Heart', () => {
       const { state, mars } = besideMars(1e12);
       const targeted = target.tend(state, 0).hive.target!;
       expect(targeted).not.toEqual(mars);
@@ -201,7 +201,7 @@ describe('the plain player’s targeting', () => {
       expect(ring(target.tend(picked, 0).hive.target!)).toBe(1);
     });
 
-    it('keeps a sanctum target the coming flow session would finish', () => {
+    it('keeps a sanctum target the coming focus session would finish', () => {
       const { state, mars } = besideMars(1);
       const picked = apply(state, { type: 'target', cell: mars, at: 0 });
       expect(target.tend(picked, 0)).toBe(picked);

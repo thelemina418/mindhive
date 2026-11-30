@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { apply, disclosure, grimoireEntries, hiveRates, initialState, keyOf, type Action, type GameState, type Hex } from './engine';
 import { eq } from './num';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 import { conquerSanctum, SANCTUM } from './sanctum.test-helper';
 
 const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
@@ -43,8 +43,8 @@ describe('placeSigil', () => {
   });
 
   it('is refused outside tending', () => {
-    const flowing = startFlow(conquerSanctum('Mercury'), 0, 90);
-    expect(run(flowing, conduit(A))).toBe(flowing);
+    const focusing = startFocus(conquerSanctum('Mercury'), 0, 90);
+    expect(run(focusing, conduit(A))).toBe(focusing);
   });
 
   it('gives the allowance back when the Conduit is removed', () => {

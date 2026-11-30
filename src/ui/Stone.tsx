@@ -1,6 +1,6 @@
 /**
  * The Philosopher's Stone's readouts (spec 08, #52): the Heart's Inspector
- * lines, the flow screen's bar, the summary's segment and the engraved mark
+ * lines, the focus screen's bar, the summary's segment and the engraved mark
  * the Heart carries. Gold and ground only: the stages' colours are names,
  * never hues (hue is element only).
  */
@@ -43,7 +43,7 @@ export function stoneLine(state: GameState): string {
   return `Stone · ${stage} ▕${'█'.repeat(filled)}${'░'.repeat(CELLS - filled)}▏ ${percent(share)}`;
 }
 
-/** The flow screen's Stone bar, live, in an arc that fills the Stone, and under it `Multiplicatio · <n> · ×<total>` once a Stone is made. */
+/** The focus screen's Stone bar, live, in an arc that fills the Stone, and under it `Multiplicatio · <n> · ×<total>` once a Stone is made. */
 export function StoneBar({ state }: { state: GameState }) {
   if (!fillsStone(state)) return null;
   const [multiplied] = multiplicatioLine(state);

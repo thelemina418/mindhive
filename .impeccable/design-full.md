@@ -83,7 +83,7 @@ components:
 
 The screen is a 17th-century emblem plate: thin honey-gold lines cut into a near-black ground, precise and restrained, never ornamental for its own sake. The hive is the plate's single figure, a field of flat-top hexagons in gold line art. Everything around it (the honey count, the Inspector, the allowance) is set in the same gold serif, as captions engraved beneath the figure. There are no fills, no gradients, no surfaces stacked on surfaces. Depth and state come from line weight, dash and opacity alone, as they would on a copper plate.
 
-Colour is not decoration in this world; it is a reagent. **Hue means element, and nothing else.** Raw qi is a pale gold, and each element carries one colour, but colour only ever appears on qi in motion: the small dots travelling a route toward the Heart. A still hive in tending is entirely monochrome gold. When flow begins, colour enters the plate as movement.
+Colour is not decoration in this world; it is a reagent. **Hue means element, and nothing else.** Raw qi is a pale gold, and each element carries one colour, but colour only ever appears on qi in motion: the small dots travelling a route toward the Heart. A still hive in tending is entirely monochrome gold. When focus begins, colour enters the plate as movement.
 
 Density is low and deliberate. The first screen shows exactly seven things, and the plate grows only as the player earns it. Copy is dry readout (`name · number · effect`); the mystical voice lives in the names and glyphs (☉ ☽ ☿ ♀, the Hebrew path letters), never in sentences.
 
@@ -131,7 +131,7 @@ A two-tone engraving palette, plus a small reserved set of element hues that app
 - **Clock** (400, 2.25rem, tabular numerals): the session bar's clock, the largest text on the screen.
 - **Label** (400, 0.8rem, small caps): tab names, the session bar's status word, the ledger's names.
 - **Readout** (400, 1rem, tabular numerals): honey count, allowance lines, Inspector lines. Shape is `name · number · effect`, e.g. `☉ Sol · 0 of 1 placed`.
-- **Body** (400, 1rem): plain instructions and buttons (`Begin flow`, `Reload`).
+- **Body** (400, 1rem): plain instructions and buttons (`Begin focus`, `Reload`).
 - **Map glyph** (planet symbols, 8 units in the hive's SVG space, where a hex is 10 units centre-to-corner): the dominant mark in a cell.
 - **Sanctum glyph** (7 units, dimmed): the planet a sealed cell holds, shown faintly as a lure.
 - **Averse glyph** (7 units, dimmed, turned 180°; 5 units and raised 3.5 units on a locked shell, so the lock's 4-unit symbol keeps the centre): the planet whose averse shell a ring-4 corner holds (spec 07, #35). Gold only, as dim as a sanctum glyph, so it adds no hue and passes the colour-vision check by having none; it differs from a sanctum glyph by orientation, never by colour. Legibility check: ☉ turned over looks like ☉ upright and ☽ like ☾, but no planet's sanctum is sealed in a hive that lays shells (every planet is unsealed by then), so neither can be taken for a sanctum, and the Inspector names the shell (`Thagirion · averse of ☉`). A zodiacal shell (#45) shows its sign's glyph the same way, on rings 3 and 4. No sign's glyph stands upright anywhere on the map, so an inverted one cannot be taken for anything else, though ♊, ♋ and ♓ look much the same turned over; the Inspector names it (`Shalehbiron · averse of ♌`).
@@ -149,9 +149,9 @@ A two-tone engraving palette, plus a small reserved set of element hues that app
 
 Spec 09 sets the frame, as follows.
 
-- **Session bar** at the top of every view but the Finale, with a fixed height: status word left, clock centre (in flow, the clock itself pauses and resumes), the main action then the views right, and a gold progress hairline along its bottom edge. It reports state; its buttons name their action.
+- **Session bar** at the top of every view but the Finale, with a fixed height: status word left, clock centre (in focus, the clock itself pauses and resumes), the main action then the views right, and a gold progress hairline along its bottom edge. It reports state; its buttons name their action.
 - **Ledger** strip beneath it: the hive's stores and the Goal, with Swarm.
-- **From 768×600 up** (48rem wide, 37.5rem tall): the page never scrolls. The map fills the left and centre to the height left under the bar and ledger. A side column (`clamp(18rem, 30vw, 24rem)`) on the right holds the docked Inspector, then the tending panel (tending), the flow panel (flow) or the calm line (breather), and scrolls inside itself.
+- **From 768×600 up** (48rem wide, 37.5rem tall): the page never scrolls. The map fills the left and centre to the height left under the bar and ledger. A side column (`clamp(18rem, 30vw, 24rem)`) on the right holds the docked Inspector, then the tending panel (tending), the focus panel (focus) or the calm line (breather), and scrolls inside itself.
 - **Below that, the phone column** (bar, ledger, views strip, map, Inspector, panel). The bar is one row, status · clock · main action, stuck to the top. The views (Hive · Almanac · Grimoire) leave the bar for a quiet strip under the ledger in the panel tabs' grammar; they return to the bar from 72rem (1152px) wide. The panel's tabs scroll sideways.
 
 Spacing is small and quiet: 1rem between blocks, 0.5rem to 0.75rem inside the Inspector, 0.15rem between Inspector lines. There is no card layout; the side column is divided by 1px gold rules, not by surfaces.
@@ -190,14 +190,14 @@ The plate's figure, an SVG of flat-top hexes. Each cell is a gold outline with n
 
 ### Session bar
 - **Character:** the instrument panel of the cadence. The only place the mode and the clock are read.
-- **States:** `Tending` (Begin flow, Take breather when banked), `In flow` (the clock, named Pause; End), `Paused` (the clock, named Resume; End), `Breather` (Return early). The honesty question replaces the centre and right until answered (the whole row on a phone). Begin flow opens a sheet that drops down from the bar.
-- **The clock as the pause control:** in flow the clock is a button with no box, named for its action. A small engraved gold mark sits beside the digits: two thin bars while running, an outline triangle while paused. Outline only: no fill, glow or colour for mode. A 1px gold focus ring and a 44px hit area. Outside flow it is a plain timer.
+- **States:** `Tending` (Begin focus, Take breather when banked), `In focus` (the clock, named Pause; End), `Paused` (the clock, named Resume; End), `Breather` (Return early). The honesty question replaces the centre and right until answered (the whole row on a phone). Begin focus opens a sheet that drops down from the bar.
+- **The clock as the pause control:** in focus the clock is a button with no box, named for its action. A small engraved gold mark sits beside the digits: two thin bars while running, an outline triangle while paused. Outline only: no fill, glow or colour for mode. A 1px gold focus ring and a 44px hit area. Outside focus it is a plain timer.
 - **Views:** `Hive · Almanac · Grimoire` in the panel tabs' grammar (small caps, an underline rule for the current one, no boxes): in the bar from 72rem, a strip under the ledger below it.
 - **Progress line:** a gold hairline along the bottom edge that fills as a planned session runs, holds while paused, and runs down through a breather. Mode is never shown by hue.
 
-### Tending panel and flow panel
+### Tending panel and focus panel
 - **Tending panel:** a Last session card, then tabs (Glyphs, Zodiac, Queen, Planets), each shown once disclosed. Glyphs are tiles grouped by planet (`glyph · name · N left`); a fully placed tile is muted in place. Zodiac is one 12-row table: sign, level, cost, then decans I–III with ruler, level and cost.
-- **Flow panel:** level, Conquest, Stone, Ready to tend. It only reads.
+- **Focus panel:** level, Conquest, Stone, Ready to tend. It only reads.
 
 ### Inspector
 - **Character:** a fixed engraved cartouche for readouts, never a tooltip. Docked at the top of the side column; with nothing selected it shows the Heart.
@@ -218,7 +218,7 @@ The plate's figure, an SVG of flat-top hexes. Each cell is a gold outline with n
 - **Pressed:** inset, as a picked glyph is (2px ground, then 1px gold, inside the rule).
 - **Focus:** a 1px gold outline offset 2px, on every focusable element.
 - **Disabled:** 40% opacity, no hover line.
-- Used by `Begin flow`, `End flow`, the honesty answers, `Reload`, `Export` and `Import`. Adjacent buttons with no separator between them sit 0.5rem apart.
+- Used by `Begin focus`, `End focus`, the honesty answers, `Reload`, `Export` and `Import`. Adjacent buttons with no separator between them sit 0.5rem apart.
 
 ### Browser surfaces
 Text selection is gold with ground-coloured text. The caret in the save field is gold. The `Save` summary takes a pointer cursor.
@@ -227,7 +227,7 @@ Text selection is gold with ground-coloured text. The caret in the save field is
 - **Once, globally** (`style.css`): every `input`, `select` and `textarea` sits on the ground with a 1px gold rule, square corners, the serif at body size with tabular figures, and a gold caret, at least 2rem tall. `appearance: none` strips the browser's chrome: a select's arrow is a drawn line chevron (two gold strokes) at its right, a number field has no spinner, a placeholder is gold at 0.5. Disabled is 40% opacity, as a button is.
 - **Disclosure:** a `summary` drops the browser's triangle for a drawn line chevron (a corner of two 1px gold strokes) that points right when closed and down when open.
 
-### Sheet form (Begin flow)
+### Sheet form (Begin focus)
 A form on a two-column grid: labels in small caps (0.72) in the first column, controls aligned in the second. A choice among a few values is one **segmented row**: equal-width segments sharing their rules, the chosen one drawn with the pressed double rule. A follow-up field (custom minutes) sits inline after the segments and wraps under them when narrow. The actions sit at the right under a faint rule (1px gold at 0.3): the primary action is the engraved button, Cancel a **quiet control**.
 
 ### Quiet control
@@ -255,7 +255,7 @@ A textarea in the form-field grammar, monospace text, up to 40rem wide, inside t
 - **Do** keep the Inspector a fixed panel with a stable minimum height.
 - **Do** keep the map fluid, filling its area on desktop and 100% width on phones, so nothing overflows.
 - **Do** draw every glyph from the symbol font with text presentation (U+FE0E after signs), never leaving it to emoji fallback.
-- **Do** keep motion to what is changing: qi in flow, the progress line, 150ms state fades, the Inspector cross-fade. Under `prefers-reduced-motion` only the progress line moves.
+- **Do** keep motion to what is changing: qi in focus, the progress line, 150ms state fades, the Inspector cross-fade. Under `prefers-reduced-motion` only the progress line moves.
 
 ### Don't:
 - **Don't** use hue for state, emphasis, warnings or decoration. Hue is element (The Reagent Rule).

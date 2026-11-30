@@ -15,8 +15,8 @@ import { SEARCHING } from './searching';
 /** Chunk 01 has no progression yet: one placeholder so the timeline has a row. */
 const foundationMilestones: Milestone[] = [
   {
-    id: 'first-flow-session',
-    label: 'First flow session (placeholder)',
+    id: 'first-focus-session',
+    label: 'First focus session (placeholder)',
     target: '—',
     reached: (s) => s.credited >= 50 * 60,
   },
@@ -36,7 +36,7 @@ function levelMilestone(planet: Planet, symbol: string, level: number, mapHours:
   };
 }
 
-/** Chunk 03: planet levels from credited flow time (thresholds 0.5, 1.5, 3… hours). */
+/** Chunk 03: planet levels from credited focus time (thresholds 0.5, 1.5, 3… hours). */
 const cadenceMilestones: Milestone[] = [
   levelMilestone('Sun', '☉', 1, '0.5'),
   levelMilestone('Sun', '☉', 3, '3'),
@@ -54,7 +54,7 @@ const conquestMilestones: Milestone[] = [
 ];
 
 /**
- * The honey the last whole cycle made, its flow session's and its breather's,
+ * The honey the last whole cycle made, its focus session's and its breather's,
  * or null before a cycle has ended with its breather.
  */
 function lastCycleHoney(state: GameState): Num | null {
@@ -72,7 +72,7 @@ function lastCycleHoney(state: GameState): Num | null {
  * move (nothing would be bought), so the check after the breather and the one
  * after tending agree. The runner tends only between sessions, so Leo bought
  * is first seen at the tending after session 1; its target names that, with
- * the map's ≤25 min of flow beside it. Spec 05 no longer sets an hour for
+ * the map's ≤25 min of focus beside it. Spec 05 no longer sets an hour for
  * the crossover; the report records it (#55 review fixes).
  */
 const zodiacMilestones: Milestone[] = [

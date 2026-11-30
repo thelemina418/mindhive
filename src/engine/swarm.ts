@@ -38,7 +38,7 @@ export const SWARM: { readonly resets: readonly SwarmItem[]; readonly keeps: rea
   keeps: [
     { label: 'Planet levels', part: (s) => s.planetTime },
     { label: 'Attunements', part: (s) => s.habits },
-    { label: 'Lifetime flow time', part: (s) => s.credited },
+    { label: 'Lifetime focus time', part: (s) => s.credited },
     { label: 'Unsealed planets', part: (s) => s.unsealed },
     { label: 'Royal jelly', part: (s) => s.royalJelly },
     { label: 'Queen row purchases', part: (s) => s.queen },

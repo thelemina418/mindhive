@@ -27,11 +27,11 @@ The second arc, built by spec 06 (`docs/spec/06-albedo.md`, issue #60). Every im
 
 ### Selene (☽)
 
-- **In flow**, Selene fixes Salt's share (`TUNING.salt`, 30%) from every route that passes an occupied cell beside her, as well as from her own route. A route beside her is fixed at the first such cell, from the qi **leaving** it (after that glyph's principle, tint and ruler multiplier, before its drain and diversion). On her own cell she fixes from the qi entering her, as Luna does.
+- **In focus**, Selene fixes Salt's share (`TUNING.salt`, 30%) from every route that passes an occupied cell beside her, as well as from her own route. A route beside her is fixed at the first such cell, from the qi **leaving** it (after that glyph's principle, tint and ruler multiplier, before its drain and diversion). On her own cell she fixes from the qi entering her, as Luna does.
 - **Once per route walk.** A route that passes beside her and then through her is fixed once. Two Selenes beside one route each fix once. A Nun decay walk counts as a walk of its own.
 - **The Heart does not count** as a cell beside her: only occupied cells (glyphs and Conduits). Otherwise a ring-1 Selene would fix from every route in the hive.
 - She need not be on a route herself: a Selene with no qi through her still fixes from the routes beside her. Her `byCell` entry exists only when qi passes through her; the Tide fixed beside her is recorded on the cell it was fixed from.
-- **In a breather** (the breather-only effect) she fixes nothing, and the glyphs on her cell and beside it are not drained. A glyph on the same route that is not beside her is drained as usual. In flow every glyph is drained as usual. Undrained qi also raises what a glyph beside the target diverts during a breather.
+- **In a breather** (the breather-only effect) she fixes nothing, and the glyphs on her cell and beside it are not drained. A glyph on the same route that is not beside her is drained as usual. In focus every glyph is drained as usual. Undrained qi also raises what a glyph beside the target diverts during a breather.
 - Her tint (Water) applies only to qi passing through her; she does not tint the routes beside her.
 - Inspector line: `Fixes 30% of each route beside it into Tide; no drain beside it in a breather`.
 
@@ -57,14 +57,14 @@ The second arc, built by spec 06 (`docs/spec/06-albedo.md`, issue #60). Every im
 - **Availability** (`canSwarm`): ☿ and ♀ unsealed, in tending, with no honesty report owed. The `Swarm · N jelly` button stands beside the Goal only while it holds; the confirmation lists *Resets* and *Keeps* and the jelly to be gained, and only its `Swarm` dispatches `swarm { at }`.
 - **Resets and Keeps** are one engine table, `SWARM` (`src/engine/swarm.ts`). Each line is a label in the words of `progression-map.md` and the part of the state it names; the confirmation renders the labels and the swarm tests check the action against the selectors.
   - Resets: Honey, Tide, Placement, Conquests, except sanctums, Zodiac purchases, Sigil allowance not bought with jelly.
-  - Keeps: Planet levels, Attunements, Lifetime flow time, Unsealed planets, Royal jelly, Queen row purchases.
+  - Keeps: Planet levels, Attunements, Lifetime focus time, Unsealed planets, Royal jelly, Queen row purchases.
   - Also cleared, not listed: hive honey, absorbed qi, the target and the shown report. Also kept, not listed: habits' intentions, the history (the swarm is appended), the Grimoire, a banked breather and the last habit.
-- **The banked breather is kept.** It was banked by real flow time, and the lists name neither way; resetting it would take away something a real session earned.
+- **The banked breather is kept.** It was banked by real focus time, and the lists name neither way; resetting it would take away something a real session earned.
 - **The next seed** is `nextSeed(seed, swarms)`: mulberry32 seeded by `seed XOR (swarms × 0x9e3779b9)`, its first draw as a 32-bit integer. The new hive is `generateHive(nextSeed, swarms, unsealed)`, so a run is reproducible from its first seed, and resistance scales by `swarmFactor^swarms` as before.
 - **Royal jelly** = `floor((conquests + 5 × sanctums) × (1 + log10(hive honey) / 10))`; the weights and divisor are `TUNING.jelly`. `log10` of hive honey below 1 counts as 0. A hair (10⁻⁹) is added before rounding down, so a whole product the float arithmetic misses by an ulp still counts.
   - *Conquests* is `hive.conquered.length`. The starting kit's cells are opened by the swarm but never entered in `hive.conquered`, so they count toward neither conquests nor jelly.
   - *Sanctums* are the conquered cells that are a sanctum's cell. **`hive.sanctums`** records, for each planet the generator placed, its cell, whether or not the planet was already unsealed. So an already-unsealed planet's cell, an ordinary qliphah at its ring's resistance, still counts as a sanctum, and a sanctum conquered this hive still counts once it is open.
-  - *Hive honey* is **`hiveHoney`** on state: honey made since the hive was founded, in visible flow, breathers (released Tide included) and hidden flow once answered Working. Spending never lowers it; a swarm resets it. Every honey-making site goes through one `earn` helper.
+  - *Hive honey* is **`hiveHoney`** on state: honey made since the hive was founded, in visible focus, breathers (released Tide included) and hidden focus once answered Working. Spending never lowers it; a swarm resets it. Every honey-making site goes through one `earn` helper.
 - **The history** gains a `swarm` entry: `{ kind: 'swarm', at, jelly, swarms }`. The Almanac lists it as `Swarm · — · +N jelly`; it credits no time to any habit.
 - **Disclosure** gains `swarm` (once ☿ and ♀ are unsealed) and `jelly` (the `Royal jelly · N` readout beside honey, from the first swarm on). A fresh state still discloses seven things. `queen` (the Queen row) joins from the first swarm on (#64).
 - **Grimoire**: `Swarm` appears once ☿ and ♀ are unsealed, `Royal jelly` at the first swarm.
@@ -92,12 +92,12 @@ Five permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 
 ## Automated targeting
 
-- **When**: a conquest completes in an arc whose `arcRules(arc).automatedTargeting` is true (Albedo). It is applied inside `conquer`, so it covers every conquest: during `advance` in visible flow and breathers, and when an honesty report is answered Working. Nigredo still clears the target.
+- **When**: a conquest completes in an arc whose `arcRules(arc).automatedTargeting` is true (Albedo). It is applied inside `conquer`, so it covers every conquest: during `advance` in visible focus and breathers, and when an honesty report is answered Working. Nigredo still clears the target.
 - **The rule** is one pure query, `nextAutoTarget(state)` (`src/engine/conquest.ts`): of the qliphoth the hive may target (`isTargetable`), those some bordering glyph would divert qi into, the one with the least resistance left (resistance − absorbed). Ties go by `cellsWithin` order (ring, then q, then r). With none, the target stays empty.
-- **"Would divert into"** is read from the router: the cell's flow diversion, were it the target, is above zero. So element locks are honoured through the tint qi leaves each bordering glyph with, a stranded glyph or one fully drained counts for nothing, and a qliphah beside no glyph is skipped. Flow, not a breather, is the mode asked; the two divert into the same cells.
+- **"Would divert into"** is read from the router: the cell's focus diversion, were it the target, is above zero. So element locks are honoured through the tint qi leaves each bordering glyph with, a stranded glyph or one fully drained counts for nothing, and a qliphah beside no glyph is skipped. Focus, not a breather, is the mode asked; the two divert into the same cells.
 - **The pick continues the step**: `advance` runs the rest of a step after a conquest with the new layout, so the picked qliphah starts absorbing at once, and a step long enough can conquer it too.
 - **Overrides**: `target` and `clearTarget` work in tending as before. The hive picks only after a conquest, so a target the player chose stays until it is conquered.
-- **Hidden flow** never conquers mid-gap (held diversion is capped at the target's remaining resistance), so the pick happens only when the report is answered Working and conquers; Not working drops the diversion and leaves the old target.
+- **Hidden focus** never conquers mid-gap (held diversion is capped at the target's remaining resistance), so the pick happens only when the report is answered Working and conquers; Not working drops the diversion and leaves the old target.
 - **The spec's `nextAutoTarget(hive, state)`** is `nextAutoTarget(state)`: it reads `hive`, `zodiac` and `absorbed` from the one argument, as `hiveRates` does.
 
 ## Radius 3 and ♂
@@ -171,7 +171,7 @@ Five new paths by the Golden Dawn attributions (#72). Each is active, and scaled
 - **Yod**: every source's emission ×(1 + 0.1 × strength × its ring), after Ayin's boost. A layout factor, linear in the ring (ADR 0004). A Zeus in a component with a Sol always brings Yod, so no ♃-free reference isolates Zeus's ×1.5: the Zeus tests' ratios carry Yod's factor.
 - **Kaph**: each sealed cell of the outer ring bordering a glyph drains 5% × (1 − 0.5 × strength) of the qi leaving it, never below none; other qliphoth drain as before. Undrained qi also raises what a glyph diverts.
 - **Mem**: when a target is conquered, each sealed cell within the radius beside it counts 10% × strength of its own resistance as absorbed, added to what it holds and never past its resistance. Mem is read from the layout at the conquest. In Albedo the automated pick, made just after, sees their lower remaining resistance.
-- **Inspector**: a path's letter on the map is clickable (in flow and breathers, where path lines show) and inspects the path: `ט Teth · ♃–♂ · Strength`, its effect sentence, and `Active · ×1.34` (strength floored to hundredths) or `Not active`. This applies to all eleven paths.
+- **Inspector**: a path's letter on the map is clickable (in focus and breathers, where path lines show) and inspects the path: `ט Teth · ♃–♂ · Strength`, its effect sentence, and `Active · ×1.34` (strength floored to hundredths) or `Not active`. This applies to all eleven paths.
 - **Grimoire**: the Paths entry says where ♂'s and ♃'s paths act and that the letter can be clicked.
 
 ## Pace runner
@@ -181,12 +181,12 @@ Five new paths by the Golden Dawn attributions (#72). Each is active, and scaled
   - **The jelly guard** is improvised: without it the stall rule swarms every hive just founded, whose first conquest takes more than a cycle, for 0 jelly, every cycle. A hive that has conquered nothing has not stalled; it has not started.
   - Tending moves receive `previous`, the state the last tending ended with, to read what the cycle did.
 - **An empty hive is laid out as the tutorial shows** by the plain player: one non-source on A, then the sources (Sol on B), then the rest. A hive a swarm founds has the planet levels' allowance but only A and B open; laying out non-sources first put Lunas on both and the hive made nothing.
-- **The plain player leaves a sanctum it cannot finish** (#75, `stallsOn`): in a hive that can swarm, a sanctum is put first (the Goal's) or kept as the target (one the hive picked itself after a conquest) only when one flow session's diversion, as laid out, covers the resistance it has left (`fallsThisSession`). Otherwise it goes on by ring, and takes the sanctum when its turn comes, after the rings inside it. Without this it targets ♂ as soon as ♂ borders the hive, conquers nothing for a cycle and is swarmed by the stall rule after two or three cycles. A hive that cannot swarm (the first, before ☿ and ♀) targets as before. The searching player does not have this rule.
+- **The plain player leaves a sanctum it cannot finish** (#75, `stallsOn`): in a hive that can swarm, a sanctum is put first (the Goal's) or kept as the target (one the hive picked itself after a conquest) only when one focus session's diversion, as laid out, covers the resistance it has left (`fallsThisSession`). Otherwise it goes on by ring, and takes the sanctum when its turn comes, after the rings inside it. Without this it targets ♂ as soon as ♂ borders the hive, conquers nothing for a cycle and is swarmed by the stall rule after two or three cycles. A hive that cannot swarm (the first, before ☿ and ♀) targets as before. The searching player does not have this rule.
 - **Both players buy Queen row levels** (`buyQueenCheapest`, #64) right after `swarm-on-stall` and before the sign buys: one level at a time of the item whose next level costs least, the row's order on a tie, until none is affordable.
 - **Milestone** `First swarm`, target 8–10h, at the first tending that swarms.
 - **Checks**:
   - `swarmInterval` (both players): each gap between consecutive swarms, after the first, outside 4–8h. Swarm hours come from the tendings' swarm counts.
-  - `worthwhileSwarm` (both players, #64): the first swarm is worthwhile when the second hive's honey/s (each tending's flow rate as the tending leaves the layout) reaches the first hive's peak within half the first hive's credited time. Flags otherwise; nothing before the first swarm.
+  - `worthwhileSwarm` (both players, #64): the first swarm is worthwhile when the second hive's honey/s (each tending's focus rate as the tending leaves the layout) reaches the first hive's peak within half the first hive's credited time. Flags otherwise; nothing before the first swarm.
   - **Flat stretches per hive**: each hive from its founding (0h or the swarm that founded it) to the swarm that ended it, the last hive to the end of the run. A milestone reached at a swarm counts toward the hive the swarm ends. The 0–10h cut is gone; `JUDGED_HOURS` now bounds only the allowance check.
 - `npm run pace` plays **60h** by default.
 

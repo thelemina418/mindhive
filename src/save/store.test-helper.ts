@@ -31,7 +31,7 @@ export const played: GameState = {
   habitCount: 3,
   lastHabit: 'h3',
   planetTime: { Sun: 5400, Moon: 600 },
-  session: { mode: 'flow', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
+  session: { mode: 'focus', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
   clock: 1_700_000_600_000,
   // The running session's honey so far is all this hive has made (the honey held is edited in).
   hiveHoney: D(1200),
@@ -39,7 +39,7 @@ export const played: GameState = {
   grimoire: HONEY_SHOWN,
 };
 
-/** Mid-flow and hidden, with provisional time held and a report still owed, each holding diversion into the target. */
+/** Mid-focus and hidden, with provisional time held and a report still owed, each holding diversion into the target. */
 export const owingReport: GameState = {
   ...played,
   credited: 1800,
