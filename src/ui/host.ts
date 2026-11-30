@@ -17,6 +17,8 @@ export interface Host {
    * current state, and credited time never falls below what it already was.
    */
   replace(next: GameState): void;
+  /** Starts over from `initial` at wall-clock `now`, as a freshly opened tab would (a re-read save). */
+  restart(initial: GameState, now: number): void;
 }
 
 /**
@@ -46,6 +48,9 @@ export function createHost(initial: GameState, now: number): Host {
     replace(next) {
       const current = state.value;
       state.value = { ...next, clock: current.clock, credited: Math.max(current.credited, next.credited) };
+    },
+    restart(initial, now) {
+      state.value = advanceTo(initial, now);
     },
   };
 }
