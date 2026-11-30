@@ -1,12 +1,10 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import type { JSX } from 'preact';
-import { showsFinale, absorbedShare, canSwarm, CATALOGUE, disclosure, fillsStone, hiveRates, isFree, keyOf, pointsLit, readyToTend, remaining, stoneStage, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
+import { showsFinale, absorbedShare, availableVarieties, canSwarm, CATALOGUE, disclosure, fillsStone, hiveRates, isFree, isPlanet, keyOf, pointsLit, remaining, stoneStage, remainingSigils, type Action, type Concept, type GameState, type Hex, type Planet, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
-import { GlyphsTab } from './GlyphsTab';
 import { Inspector, inspectedCell, type Inspected } from './Inspector';
-import { LevelBar } from './LevelBar';
-import { PlanetPanel } from './PlanetPanel';
-import { ZodiacTab } from './ZodiacTab';
+import { PlanetRow } from './PlanetRow';
+import { ZodiacCounts, ZodiacTab } from './ZodiacTab';
 import { QueenRow } from './QueenRow';
 import { ConquestBar } from './ConquestBar';
 import { StoneBar } from './Stone';
@@ -33,7 +31,7 @@ export interface AppProps {
   picked: Signal<Picked | null>;
   /** What the player is dragging, from press to release: UI state, never saved. */
   drag: Signal<Picked | null>;
-  /** The cell, sign, decan, Queen item or path shown in the Inspector, set by any click on one: UI state, never saved. */
+  /** The cell, sign, decan, Queen item, path or planet shown in the Inspector, set by any click on one: UI state, never saved. */
   inspected: Signal<Inspected | null>;
   /** The Begin focus dialog's choices while it is open, else null: UI state, never saved. */
   begin: Signal<BeginDraft | null>;
@@ -46,7 +44,7 @@ export interface AppProps {
   entry?: Signal<Concept | null>;
   /** Whether the swarm confirmation is open: UI state, never saved. Optional, like `view`. */
   swarming?: Signal<boolean>;
-  /** The tending panel's tab chosen: UI state, never saved. Optional, like `view`; without it the panel opens on Glyphs. */
+  /** The tending panel's tab chosen: UI state, never saved. Optional, like `view`; without it the panel opens on the Zodiac. */
   tab?: Signal<PanelTab>;
   /** Whether the player asks for reduced motion: the qi then holds still. UI state, never saved. Optional, like `view`. */
   still?: ReadonlySignal<boolean>;
@@ -153,6 +151,25 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
     }
   };
 
+  /**
+   * Any click on a planet of the row shows it in the Inspector. In tending it
+   * takes back a glyph picked up from the hive, or picks up the planet's one
+   * variety; a planet with several expands to them (it is the one inspected),
+   * and a second click folds it again.
+   */
+  const onPlanet = (planet: Planet) => {
+    const varieties = availableVarieties(s, planet);
+    const folds = tending && held?.from !== 'cell' && varieties[1] !== undefined && inspected.value === planet;
+    inspected.value = folds ? null : planet;
+    if (!tending) return;
+    if (held?.from === 'cell') {
+      dispatch({ type: 'remove', cell: held.cell, at: now() });
+      picked.value = null;
+    } else if (varieties.length === 1) {
+      onPick(varieties[0]!);
+    }
+  };
+
   /** Pressing on a glyph or sigil starts a drag of it, during tending. */
   const onDragStart = (source: Picked) => {
     if (!tending) return;
@@ -170,7 +187,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
     inspected.value = cell;
   };
 
-  /** Releasing a drag from the hive over the allowance takes the glyph off, back into it. */
+  /** Releasing a drag from the hive over the planet row takes the glyph off, back into the allowance. */
   const onReturn = () => {
     const source = tending ? drag.value : null;
     if (source?.from !== 'cell') return;
@@ -196,18 +213,6 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const screen: View = shows.has(onView) ? onView : 'hive';
   // Each tab's contents, of which only the open one is drawn.
   const panels: Record<PanelTab, () => JSX.Element> = {
-    glyphs: () => (
-      <GlyphsTab
-        state={s}
-        picked={shown?.from === 'allowance' ? shown.variety : shown?.from === 'sigils' ? shown.sigil : null}
-        onPick={onPick}
-        onDragStart={(variety) => onDragStart({ from: 'allowance', variety })}
-        onPickSigil={onPickSigil}
-        onDragSigil={(sigil) => onDragStart({ from: 'sigils', sigil })}
-        returning={shown?.from === 'cell'}
-        onReturn={onReturn}
-      />
-    ),
     zodiac: () => (
       <ZodiacTab
         state={s}
@@ -220,7 +225,6 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       />
     ),
     queen: () => <QueenRow state={s} dispatch={dispatch} now={now} onSelect={(item) => (inspected.value = item)} />,
-    planets: () => <PlanetPanel state={s} />,
   };
   return (
     <div class="screen">
@@ -242,6 +246,19 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       >
         {swarmable && swarming?.value && <SwarmDialog state={s} open={swarming} dispatch={dispatch} now={now} />}
       </Ledger>
+      <PlanetRow
+        state={s}
+        tending={tending}
+        picked={shown?.from === 'allowance' ? shown.variety : shown?.from === 'sigils' ? shown.sigil : null}
+        expanded={tending && isPlanet(selected) ? selected : null}
+        onPlanet={onPlanet}
+        onPick={onPick}
+        onDragStart={(variety) => onDragStart({ from: 'allowance', variety })}
+        onPickSigil={onPickSigil}
+        onDragSigil={(sigil) => onDragStart({ from: 'sigils', sigil })}
+        returning={shown?.from === 'cell'}
+        onReturn={onReturn}
+      />
       {screen === 'almanac' && (
         // A planning view with no effect on the hive; export and import live here, off the first screen.
         <section class="almanac" aria-label="Almanac">
@@ -304,17 +321,17 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
 
 /**
  * What a session is moving, for the focus panel and beneath the breather's calm
- * line: the attuned planet's level, the Conquest bar, the Stone's bar once
- * disclosed, and what is ready to tend. It only reads.
+ * line: the Conquest bar, the Stone's bar once disclosed, and the Zodiac with
+ * the levels of each sign the honey buys now (spec 10). It only reads; the
+ * attuned planet's level fills its ring in the planet row.
  */
 function FocusReadouts({ state, shows }: { state: GameState; shows: ReadonlySet<string> }) {
   return (
     <>
-      <LevelBar state={state} />
       {shows.has('target') && <ConquestBar state={state} />}
       {/* The Stone's bar where the Conquest bar goes with no target, and beneath it otherwise (#52). */}
       {shows.has('stone') && <StoneBar state={state} />}
-      <p class="readout">Ready to tend · {readyToTend(state)}</p>
+      <ZodiacCounts state={state} decans={shows.has('decans')} />
     </>
   );
 }

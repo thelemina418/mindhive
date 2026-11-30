@@ -394,37 +394,6 @@ textarea:disabled {
   fill: var(--spirit);
 }
 
-.allowance {
-  margin: 0 0 1rem;
-}
-
-/* A planet's tiles, then the sigils: one row each, a grid that never shifts as tiles are placed. */
-.allowance .tiles {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 0.5rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: 0.25rem;
-}
-
-.allowance .tiles button {
-  width: 100%;
-  text-align: left;
-}
-
-/* The planet panel: one plain readout row per unsealed planet. */
-.planets {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 1rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.planets li {
-  padding: 0.2rem 0;
-}
-
 /* The Queen row: one engraved readout per item, gold and ground only (hue is element only). */
 .queen {
   list-style: none;
@@ -505,33 +474,107 @@ textarea:disabled {
   margin: 0 0 0.25rem;
 }
 
-/* Allowance readouts are readouts first: no rule at rest, a clear one on hover. */
-.allowance button {
+/*
+ * The planet row (spec 10): the seven planets, then the sigils, one row under
+ * the ledger in every mode. Readouts first: no rule at rest, a clear one on
+ * hover. On phones it scrolls sideways rather than wrapping.
+ */
+.planet-row {
+  list-style: none;
+  margin: 0;
+  padding: 0 1rem 0.5rem;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.planet-row li {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.planet-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   border-color: transparent;
-  padding: 0.2rem 0.5rem;
+  padding: 0.15rem 0.4rem;
+  white-space: nowrap;
   touch-action: none;
   user-select: none;
 }
 
-.allowance:not(.returning) button:not(.picked):hover {
+/* A planet's glyph inside the ring of its level progress. */
+.planet-row .glyph {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.planet-row .ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ring .track {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1;
+  opacity: 0.3;
+}
+
+/* The share of the way to the next level: a heavier gold arc from the top, clockwise. */
+.ring .fill {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+
+.planet-row:not(.returning) button:not(.picked):not(.sealed):hover {
   border-color: var(--gold);
   box-shadow: none;
 }
 
-/* A glyph from the hive is held: the allowance is available to take it back. */
-.allowance.returning button {
+/* A glyph from the hive is held: the row is available to take it back. */
+.planet-row.returning button {
   border-color: var(--gold);
 }
 
-/* A variety or sigil with every one placed: muted in place, so the grid never shifts. */
-.allowance button.spent {
+/* A sealed planet: its glyph alone, dim, as its sanctum's is on the map. */
+.planet-row button.sealed {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* A planet or sigil with every one placed: muted in place, so the row never shifts. */
+.planet-row button.spent {
   opacity: 0.45;
 }
 
-/* A glyph picked up from the allowance: pressed in. */
-.allowance button.picked {
+/* A glyph picked up from the row: pressed in. */
+.planet-row button.picked {
   border-color: var(--gold);
   box-shadow: inset 0 0 0 2px var(--ground), inset 0 0 0 3px var(--gold);
+}
+
+/* The Zodiac read-only in the focus panel: plain readout cells, a sealed sign's glyph dim. */
+.zodiac.counts th,
+.zodiac.counts td {
+  padding: 0.2rem 0.4rem;
+}
+
+.zodiac.counts th.sealed {
+  opacity: 0.35;
 }
 
 /* Active paths: a faint gold line between linked glyphs, the Hebrew letter at its midpoint. */
@@ -634,7 +677,7 @@ button.auto-swarm {
 }
 
 .tabs button,
-.allowance button,
+.planet-row button,
 .zodiac button {
   transition: opacity 150ms ease-out, border-color 150ms ease-out;
 }

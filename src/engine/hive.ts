@@ -116,6 +116,9 @@ export const PLANET_SYMBOL: Record<Planet, string> = {
   Moon: '☽',
 };
 
+/** Whether `x` names one of the seven planets. */
+export const isPlanet = (x: unknown): x is Planet => typeof x === 'string' && Object.hasOwn(PLANET_SYMBOL, x);
+
 /**
  * What a sanctum holds: a planet, or the Supernals, the three highest
  * sephiroth beyond the Abyss (spec 07), whose one cell lies in ring 5.

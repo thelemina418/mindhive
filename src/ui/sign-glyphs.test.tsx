@@ -9,7 +9,7 @@ import { citrinitasState } from '../engine/abyss.test-helper';
 import { CONCEPTS, type Concept } from '../engine/engine';
 import { Grimoire } from './Grimoire';
 
-const html = (s: GameState, inspected: Inspected | null = null, tab: PanelTab = 'glyphs') =>
+const html = (s: GameState, inspected: Inspected | null = null, tab: PanelTab = 'zodiac') =>
   render(<App state={signal(s)} dispatch={() => {}} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(inspected)} begin={signal(null)} tab={signal(tab)} />);
 
 /** Every zodiac sign in `h` not followed by U+FE0E. */

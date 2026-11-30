@@ -1,0 +1,151 @@
+import { releaseCapture } from './drag';
+import {
+  availableVarieties,
+  levelProgress,
+  PLANET_SYMBOL,
+  planetRectified,
+  remaining,
+  remainingSigils,
+  sigilAllowance,
+  TUNING,
+  unsealedPlanets,
+  type GameState,
+  type Planet,
+  type SigilKind,
+  type Variety,
+} from '../engine/engine';
+
+/** The row's planets, in the order of their days' hours: ☽ ☿ ♀ ☉ ♂ ♃ ♄. */
+export const ROW_ORDER: readonly Planet[] = ['Moon', 'Mercury', 'Venus', 'Sun', 'Mars', 'Jupiter', 'Saturn'];
+
+export interface PlanetRowProps {
+  state: GameState;
+  /** Whether glyphs can be picked up and dropped: tending only. */
+  tending: boolean;
+  /** The variety or sigil picked up or dragged from the row, shown pressed, or null. */
+  picked: Variety | SigilKind | null;
+  /** The planet expanded to its varieties, or null. */
+  expanded: Planet | null;
+  /** Any click on a planet, sealed or not, in any mode. */
+  onPlanet: (planet: Planet) => void;
+  onPick: (variety: Variety) => void;
+  /** Pressing on a planet or a variety starts a drag of its glyph. */
+  onDragStart: (variety: Variety) => void;
+  onPickSigil: (sigil: SigilKind) => void;
+  /** Pressing on a sigil starts a drag of it. */
+  onDragSigil: (sigil: SigilKind) => void;
+  /** A glyph from the hive is picked up or dragged, so the row can take it back. */
+  returning: boolean;
+  /** A drag was released anywhere over the row. */
+  onReturn: () => void;
+}
+
+/** The hive's sigils with any allowance, in the order granted. */
+const allowedSigils = (state: Pick<GameState, 'hive'>): SigilKind[] =>
+  (Object.keys(state.hive.allowance.sigils) as SigilKind[]).filter((k) => sigilAllowance(state.hive, k) > 0);
+
+/** Starts a drag on a press, letting a touch's capture go so the release lands where the finger is. */
+const dragOn = (start: () => void) => (e: { pointerId: number; currentTarget: unknown }) => {
+  releaseCapture(e);
+  start();
+};
+
+/** A share from 0 to 1 as the ring's dash, `60 100`: a tenth of a percent at most, never past full. */
+const dash = (share: number): string => `${Math.round(Math.min(1, Math.max(0, share)) * 1000) / 10} 100`;
+
+/** A radial ring of a planet's progress to its next level: a faint track, its share a gold arc from the top, clockwise. */
+function Ring({ share }: { share: number }) {
+  return (
+    <svg class="ring" viewBox="0 0 36 36" aria-hidden="true">
+      <circle class="track" cx="18" cy="18" r="16" />
+      <circle class="fill" cx="18" cy="18" r="16" pathLength="100" stroke-dasharray={dash(share)} transform="rotate(-90 18 18)" />
+    </svg>
+  );
+}
+
+/**
+ * The planet row (spec 10): beneath the ledger in every mode, the seven
+ * planets ☽ ☿ ♀ ☉ ♂ ♃ ♄, then the sigils. An unsealed planet is its glyph in
+ * a ring of its level progress, then `N left`, its shared allowance unplaced;
+ * a sealed planet is its dim glyph alone. Any click on a planet shows it in
+ * the Inspector. In tending a click picks up a planet's one variety, or
+ * expands a planet with several in place to its varieties, each picked up on
+ * a click; a press drags from either. With nothing left a planet is muted but
+ * keeps its place. A glyph from the hive dropped on the row goes back.
+ */
+export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, onDragStart, onPickSigil, onDragSigil, returning, onReturn }: PlanetRowProps) {
+  const unsealed = unsealedPlanets(state);
+  const sigils = allowedSigils(state);
+  return (
+    <ul class={`planet-row${returning ? ' returning' : ''}`} aria-label="Planets" data-return={returning} onPointerUp={onReturn}>
+        {ROW_ORDER.map((planet) => {
+          const glyph = PLANET_SYMBOL[planet];
+          if (!unsealed.includes(planet)) {
+            return (
+              <li key={planet}>
+                <button type="button" class="sealed" data-planet={planet} aria-label={`${glyph} ${planet} · sealed`} onClick={() => onPlanet(planet)}>
+                  {glyph}
+                </button>
+              </li>
+            );
+          }
+          const left = remaining(state, planet);
+          const varieties = availableVarieties(state, planet);
+          const several = varieties[1] !== undefined;
+          const open = tending && several && expanded === planet;
+          // The planet itself is pressed when its one variety is picked up.
+          const pressed = !several && varieties[0] !== undefined && varieties[0] === picked;
+          const rectified = planetRectified(state.hive, planet);
+          const cls = ['planet', pressed && 'picked', left <= 0 && 'spent', rectified && 'rectified'].filter(Boolean).join(' ');
+          return (
+            <li key={planet} class={open ? 'expanded' : undefined}>
+              <button
+                type="button"
+                class={cls}
+                data-planet={planet}
+                aria-label={`${glyph} ${planet} · ${left} left${rectified ? ` · rectified ×${TUNING.rectified.planet}` : ''}`}
+                aria-pressed={several ? undefined : pressed}
+                aria-expanded={several ? open : undefined}
+                onClick={() => onPlanet(planet)}
+                onPointerDown={dragOn(() => {
+                  // From a planet with several varieties, the one picked up if it is this planet's, else its first.
+                  const variety = varieties.find((v) => v === picked) ?? varieties[0];
+                  if (variety) onDragStart(variety);
+                })}
+              >
+                <span class="glyph">
+                  <Ring share={levelProgress(state, planet).share} />
+                  <span>{glyph}</span>
+                </span>
+                <span class="left">{`${left} left`}</span>
+              </button>
+              {open &&
+                varieties.map((variety) => (
+                  <button
+                    key={variety}
+                    type="button"
+                    class={['variety', variety === picked && 'picked', left <= 0 && 'spent'].filter(Boolean).join(' ')}
+                    aria-pressed={variety === picked}
+                    onClick={() => onPick(variety)}
+                    onPointerDown={dragOn(() => onDragStart(variety))}
+                  >
+                    {`${glyph} ${variety}`}
+                  </button>
+                ))}
+            </li>
+          );
+        })}
+        {sigils.map((sigil) => {
+          const left = remainingSigils(state, sigil);
+          const cls = ['sigil', sigil === picked && 'picked', left <= 0 && 'spent'].filter(Boolean).join(' ');
+          return (
+            <li key={sigil}>
+              <button type="button" class={cls} aria-pressed={sigil === picked} onClick={() => onPickSigil(sigil)} onPointerDown={dragOn(() => onDragSigil(sigil))}>
+                {`◇ ${sigil} · ${left} left`}
+              </button>
+            </li>
+          );
+        })}
+    </ul>
+  );
+}

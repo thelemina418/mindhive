@@ -18,6 +18,11 @@ import {
   isAnchor,
   ANCHOR_LABEL,
   isDecan,
+  isPlanet,
+  levelProgress,
+  planetAllowance,
+  remaining,
+  unsealedPlanets,
   isQueenItem,
   isSign,
   decanInfo,
@@ -146,12 +151,12 @@ export interface InspectorProps {
   now: () => number;
 }
 
-/** What the Inspector shows: a cell of the hive, a sign of the zodiac row, a decan, an item of the Queen row, a path on the map or the auto-swarm setting. */
-export type Inspected = Hex | Sign | Decan | QueenItem | PathName | 'autoSwarm';
+/** What the Inspector shows: a cell of the hive, a sign of the zodiac row, a decan, an item of the Queen row, a path on the map, a planet of the planet row or the auto-swarm setting. */
+export type Inspected = Hex | Sign | Decan | QueenItem | PathName | Planet | 'autoSwarm';
 
-/** The cell `inspected` names, or null when it names a sign, decan, Queen item, path or auto-swarm. */
+/** The cell `inspected` names, or null when it names a sign, decan, Queen item, path, planet or auto-swarm. */
 export const inspectedCell = (inspected: Inspected): Hex | null =>
-  inspected === 'autoSwarm' || isSign(inspected) || isDecan(inspected) || isQueenItem(inspected) || isPath(inspected) ? null : inspected;
+  inspected === 'autoSwarm' || isSign(inspected) || isDecan(inspected) || isQueenItem(inspected) || isPath(inspected) || isPlanet(inspected) ? null : inspected;
 
 /**
  * The fixed Inspector panel: the clicked cell's, sign's or Queen item's readout, one line
@@ -169,7 +174,9 @@ export function Inspector({ state, rates, inspected, dispatch, now }: InspectorP
         ? inspectQueen(inspected, state)
         : isPath(inspected)
           ? inspectPath(inspected, rates)
-          : inspect(inspected, state, rates);
+          : isPlanet(inspected)
+            ? inspectPlanet(inspected, state)
+            : inspect(inspected, state, rates);
   const cellState = cell && state.hive.cells[keyOf(cell)];
   // A sanctum's name line is dim, and an averse shell's: their glyphs are dim on the map.
   const dimName = cellState?.kind === 'sealed' && (cellState.sanctum !== null || shellAt(state.hive, keyOf(cell!)) !== null || signShellAt(state.hive, keyOf(cell!)) !== null) && isMapped(state.hive, cell!);
@@ -397,3 +404,25 @@ export const inspectQueen = (item: QueenItem, state: GameState): string[] => [
   queenReadout(state, QUEEN_ITEMS.find((q) => q.item === item)!),
   queenEffectLine(state, item),
 ];
+
+/** Hours to one decimal place, truncated (with float slack) so a level is never shown reached early. */
+const hoursOf = (h: number): string => (Math.floor(h * 10 + 1e-9) / 10).toFixed(1);
+
+/**
+ * The Inspector's readout for a planet of the planet row (spec 10): its name
+ * and level, `sealed` while it is; its progress to the next level; its
+ * allowance left of all of it; while rectified, by how much; and while
+ * sealed, the sanctum whose conquest unseals it. Pure.
+ */
+export function inspectPlanet(planet: Planet, state: GameState): string[] {
+  const glyph = PLANET_SYMBOL[planet];
+  const sealed = !unsealedPlanets(state).includes(planet);
+  const p = levelProgress(state, planet);
+  return [
+    `${glyph} ${planet}${sealed ? ' · sealed' : ''} · Lv ${p.level}`,
+    `${hoursOf(p.hours)}h of ${hoursOf(p.next)}h to Lv ${p.level + 1}`,
+    `${remaining(state, planet)} left of ${planetAllowance(state, planet)}`,
+    ...(planetRectified(state.hive, planet) ? [`${glyph} rectified until the swarm · ${multiplierReadout(TUNING.rectified.planet)}`] : []),
+    ...(sealed ? [`Unsealed by conquering ${sanctumName(planet)}`] : []),
+  ];
+}

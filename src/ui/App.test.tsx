@@ -92,9 +92,9 @@ describe('App', () => {
       }
     });
 
-    it('shows the allowance as name · number · effect readouts', () => {
-      expect(html()).toContain('☉ Sol · 1 left');
-      expect(html()).toContain('☽ Luna · 1 left');
+    it('shows the allowance in the planet row as glyph, name and how many are left', () => {
+      expect(html()).toContain('☉ Sun · 1 left');
+      expect(html()).toContain('☽ Moon · 1 left');
     });
 
     it('counts a placed glyph against its allowance', () => {
@@ -103,7 +103,7 @@ describe('App', () => {
         ...s,
         hive: { ...s.hive, contents: { '2,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' } as const } },
       };
-      expect(render(<App state={signal(placed)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />)).toContain('☉ Sol · 0 left');
+      expect(render(<App state={signal(placed)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />)).toContain('☉ Sun · 0 left');
     });
 
     it('puts no colour in the hive markup itself', () => {
@@ -174,7 +174,7 @@ describe('App', () => {
       return apply(s, { type: 'dismiss', at: 60_000 });
     };
 
-    it('holds exactly the seven things on a fresh game', () => {
+    it('holds exactly the eight things on a fresh game', () => {
       const v = ui(initialState());
       const html = v.html();
       // The hive with the Heart and the bordering qliphah.
@@ -184,11 +184,12 @@ describe('App', () => {
       // Honey 0 and the Goal.
       expect(html).toContain('Honey</span> · <span class="number">0<');
       expect(html).toContain(goal(initialState()));
-      // Begin focus in the bar, and Sol and Luna, unplaced: the only controls.
-      expect(v.buttons()).toEqual(['Begin focus', '☉ Sol · 1 left', '☽ Luna · 1 left']);
-      // Nothing else: the bar, the ledger, and the map beside the side column.
+      // Begin focus in the bar; the planet row, ☉ and ☽ unplaced and the rest sealed; then the Zodiac's twelve signs.
+      expect(v.buttons().slice(0, 8)).toEqual(['Begin focus', '☽ Moon · 1 left', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
+      expect(v.buttons().slice(8)).toEqual(['Aries', 'Taurus', 'Gemini', '♋\uFE0E Cancer · 0 · 80', '♌\uFE0E Leo · 0 · 50', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']);
+      // Nothing else: the bar, the ledger, the planet row, and the map beside the side column.
       const screen = v.tree() as VNode<{ children: unknown[] }>;
-      expect(screen.props.children.filter(Boolean)).toHaveLength(3);
+      expect(screen.props.children.filter(Boolean)).toHaveLength(4);
       // The docked Inspector reads the Heart.
       expect(html).toMatch(/class="inspector"[^>]*><p>Heart<\/p>/);
       expect(html).not.toContain('Save');
@@ -203,7 +204,7 @@ describe('App', () => {
 
     it('keeps the entries in the bar on the focus screen, beside the clock (Pause) and End', () => {
       const v = ui(startFocus(played(), 120_000));
-      expect(v.buttons()).toEqual(['Pause', 'End', 'Hive', 'Almanac', 'Grimoire']);
+      expect(v.buttons().slice(0, 5)).toEqual(['Pause', 'End', 'Hive', 'Almanac', 'Grimoire']);
     });
 
     for (const entry of ['Almanac', 'Grimoire'] as const) {
