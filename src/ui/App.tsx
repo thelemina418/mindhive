@@ -1,6 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import type { JSX } from 'preact';
-import { showsFinale, absorbedShare, canSwarm, CATALOGUE, disclosure, fillsStone, hiveRates, isFree, keyOf, pointsLit, readyToTend, remaining, stoneStage, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
+import { showsFinale, showsOpening, absorbedShare, canSwarm, CATALOGUE, disclosure, fillsStone, hiveRates, isFree, keyOf, pointsLit, readyToTend, remaining, stoneStage, remainingSigils, type Action, type Concept, type GameState, type Hex, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
 import { ZoomCluster } from './ZoomCluster';
@@ -19,6 +19,7 @@ import { SessionBar } from './SessionBar';
 import { Ledger } from './Ledger';
 import { SwarmDialog } from './SwarmDialog';
 import { Finale } from './Finale';
+import { Opening } from './Opening';
 import { LastSession, openTab, panelTabs, TabStrip, type PanelTab } from './TendingPanel';
 import { Grimoire } from './Grimoire';
 import { SaveControls, type SaveControlsProps } from './SaveControls';
@@ -78,6 +79,8 @@ export type Picked =
 
 export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, tab, still, viewport, saves, localDay = localDayKey }: AppProps) {
   const s = state.value;
+  // A new game (#85): the Opening, once, before the first screen.
+  if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
   // The first Stone made (#53): the finale takes the whole screen until left.
   if (showsFinale(s)) return <Finale dispatch={dispatch} now={now} />;
   // What the game has disclosed so far (03-cadence.md, the first screen).

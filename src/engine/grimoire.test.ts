@@ -3,12 +3,14 @@ import { advance, advanceTo, apply, grimoireEntries, hasUnseen, initialState, re
 import { D } from './num';
 import { startFocus } from './focus.test-helper';
 
-const appeared = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
+/** The appeared entries, in order: every entry but the Opening, which is always first (#85). */
+const appeared = (s: GameState) => grimoireEntries(s).map((e) => e.concept).filter((c) => c !== 'Opening');
 
 describe('the Grimoire', () => {
-  it('has Heart, Qliphoth, Element lock and Sanctum appeared, unseen, in a fresh game, and nothing else', () => {
+  it('has the Opening, seen, then Heart, Qliphoth, Element lock and Sanctum appeared, unseen, in a fresh game, and nothing else', () => {
     // Every first hive holds a locked qliphah and both sanctums in ring 2, within the map.
     expect(grimoireEntries(initialState())).toEqual([
+      { concept: 'Opening', seen: true },
       { concept: 'Heart', seen: false },
       { concept: 'Qliphoth', seen: false },
       { concept: 'Element lock', seen: false },

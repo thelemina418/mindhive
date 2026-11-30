@@ -18,6 +18,7 @@ import { buyQueen } from './queen';
 import { autoBuy, buyCheapestDecans } from './auto-buy';
 import { autoSwarm, setAutoSwarm } from './auto-swarm';
 import { seeFinale } from './finale';
+import { seeOpening } from './opening';
 import { buyDecan, revealDecans } from './decans';
 import { earn, session, sessionPlanet, type Action, type GameState, type Mode } from './state';
 
@@ -44,6 +45,7 @@ export { bankedFor, elapsedSeconds, isFocusLength, plannedBegin, remainingSecond
 export { breatherLength } from './breather';
 export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
 export { seeFinale, showsFinale } from './finale';
+export { seeOpening, showsOpening } from './opening';
 export { fillStone, intoTheStone, STAGES, stageSize, stoneOpen, stoneFilled, stoneMadeBy, stoneProgress, stoneRate, stoneStage, stoneTotal, type Stage, type StoneStage } from './stone';
 export { multiplicatio, type Multiplicatio } from './multiplicatio';
 export { autoBuy, buyCheapest, buyCheapestDecans, cheapestOpenSigns } from './auto-buy';
@@ -68,8 +70,15 @@ export function readyToTend(state: GameState): number {
 }
 
 /**
- * A new game, its first hive laid out from `seed`. The host picks a fresh seed
- * for a new game; tests and the pace runner use fixed ones.
+ * A new game as the host starts it (#85): the first hive laid out from `seed`,
+ * with the Opening still to show before the first screen. The host picks a
+ * fresh seed; tests use fixed ones.
+ */
+export const newGame = (seed: number = FIRST_SEED): GameState => ({ ...initialState(seed), openingSeen: false });
+
+/**
+ * The first screen of a new game, its first hive laid out from `seed` and the
+ * Opening already left (see `newGame`). Tests and the pace runner start here.
  */
 export function initialState(seed: number = FIRST_SEED): GameState {
   // Revealed at once: the first screen may already show concepts (a locked qliphah).
@@ -108,6 +117,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     stone: ZERO,
     stonesMade: 0,
     finaleSeen: false,
+    openingSeen: true,
   });
 }
 
@@ -195,6 +205,9 @@ function applyAction(state: GameState, action: Action): GameState {
     // Leaving the finale: a click or any key while it shows.
     case 'seeFinale':
       return seeFinale(state);
+    // Leaving the Opening: Begin or Enter while it shows. It starts no session.
+    case 'seeOpening':
+      return seeOpening(state);
   }
 }
 
