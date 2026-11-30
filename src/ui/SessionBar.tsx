@@ -29,16 +29,14 @@ const STATUS_WORD: Record<BarMode, string> = {
 /** The mode as the bar reports it: a status word, never a colour. */
 export const statusWord = (state: GameState): string => STATUS_WORD[barMode(state)];
 
-/** A habit as the bar names it beside the clock in tending: `Writing · ☉`. */
-const planLabel = (state: GameState, habit: string): string => {
-  const h = habitById(state, habit)!;
-  return `${h.name} · ${PLANET_SYMBOL[h.planet]}`;
-};
-
-/** The focus session's habit as the status word carries it, `Writing ☉`, or null outside focus. */
-function sessionHabit(state: GameState): string | null {
-  const h = state.session.mode === 'focus' ? habitById(state, state.session.habit) : undefined;
-  return h ? `${h.name} ${PLANET_SYMBOL[h.planet]}` : null;
+/**
+ * A habit as the bar names it, or null for none: its name and its planet's
+ * glyph, `Writing · ☉` beside the clock in tending, `Writing ☉` (`sep` ' ') in
+ * the status word, where a second dot would follow `In focus ·`.
+ */
+function habitLabel(state: GameState, habit: string | null, sep = ' · '): string | null {
+  const h = habitById(state, habit);
+  return h ? `${h.name}${sep}${PLANET_SYMBOL[h.planet]}` : null;
 }
 
 /**
@@ -117,7 +115,7 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
   const banked = breatherLength(s);
   const sheet = tending && !s.honesty && beginFocus ? begin.value : null;
   const planned = tending ? plannedBegin(s) : null;
-  const habit = sessionHabit(s);
+  const habit = s.session.mode === 'focus' ? habitLabel(s, s.session.habit, ' ') : null;
   /**
    * Begin focus: from the open sheet when both its fields are set (else it
    * closes the sheet), at once from a plan with both set, else it opens the sheet.
@@ -165,7 +163,7 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
             ) : (
               <p class="clock" role="timer">
                 {clock.seconds === null ? '' : timer(clock.seconds)}
-                {planned && <span class="plan">{planLabel(s, planned.habit)}</span>}
+                {planned && <span class="plan">{habitLabel(s, planned.habit)}</span>}
               </p>
             )}
             <div class="bar-main">
