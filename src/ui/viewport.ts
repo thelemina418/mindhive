@@ -19,10 +19,9 @@ export interface Point {
   y: number;
 }
 
-/** What the viewport frames: the map's base view at fit, and the hive's cell centres, which must never all leave the frame. */
+/** What the viewport frames: the map's base view at fit, the whole hive, which pan and zoom keep in frame (`clamp`). */
 export interface Frame {
   bounds: Rect;
-  hive: readonly (readonly [number, number])[];
 }
 
 /** A zoom, 1 at fit, and the world point held at the frame's centre; a null centre is the base frame's own. */
@@ -76,25 +75,25 @@ export function panBy(viewport: Viewport, dx: number, dy: number, frame: Frame):
 }
 
 /**
- * Keeps the hive in frame: when no cell centre lies inside the view, the
- * centre moves the least distance that brings one to the view's edge.
+ * Keeps the hive in frame, on each axis: zoomed in, the view stays inside
+ * the base frame, so the hive fills it however far it is pushed; at fit and
+ * below, the whole base frame stays in view, centred at fit. The centre may
+ * stray from the base frame's own by the difference between the two halves.
  */
 function clamp(viewport: Viewport, frame: Frame): Viewport {
+  const { bounds } = frame;
   const view = viewRect(viewport, frame);
-  const [halfW, halfH] = [view.width / 2, view.height / 2];
-  const centre = { x: view.x + halfW, y: view.y + halfH };
-  let best: Point | null = null;
-  for (const [x, y] of frame.hive) {
-    const shift = { x: pull(centre.x, x, halfW), y: pull(centre.y, y, halfH) };
-    if (shift.x === 0 && shift.y === 0) return viewport;
-    if (!best || Math.hypot(shift.x, shift.y) < Math.hypot(best.x, best.y)) best = shift;
-  }
-  return best ? { zoom: viewport.zoom, centre: { x: centre.x + best.x, y: centre.y + best.y } } : viewport;
+  const axis = (centre: number, start: number, span: number, viewSpan: number): number => {
+    const mid = start + span / 2;
+    const slack = Math.abs(span - viewSpan) / 2;
+    return Math.min(mid + slack, Math.max(mid - slack, centre));
+  };
+  const centre = {
+    x: axis(view.x + view.width / 2, bounds.x, bounds.width, view.width),
+    y: axis(view.y + view.height / 2, bounds.y, bounds.height, view.height),
+  };
+  return { zoom: viewport.zoom, centre };
 }
-
-/** The least move of `centre` that brings `point` within `half` of it on one axis. */
-const pull = (centre: number, point: number, half: number): number =>
-  point > centre + half ? point - half - centre : point < centre - half ? point + half - centre : 0;
 
 /** Where the map's svg sits on screen, in CSS pixels. */
 export interface Screen {

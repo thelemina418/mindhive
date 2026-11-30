@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { FIT, GLIDE_MS, viewBox, glide, mergeWheel, panBy, wheelInput, toWorld, unitsPerPixel, viewRect, zoomAt, ZOOM_MAX, ZOOM_MIN, type Frame, type WheelInput } from './viewport';
+import { FIT, GLIDE_MS, viewBox, glide, mergeWheel, panBy, wheelInput, toWorld, unitsPerPixel, viewRect, zoomAt, ZOOM_MAX, ZOOM_MIN, type Frame, type Rect, type WheelInput } from './viewport';
+import { centre, MAP_FRAME, SIZE } from './mapGeometry';
+import { cellsWithin, HIVE_RADIUS } from '../engine/engine';
 
-/** A 200×100 base frame around the origin, with a hive of three cell centres. */
-const frame: Frame = { bounds: { x: -100, y: -50, width: 200, height: 100 }, hive: [[0, 0], [-80, 0], [80, 40]] };
+/** A 200×100 base frame around the origin. */
+const frame: Frame = { bounds: { x: -100, y: -50, width: 200, height: 100 } };
+
+/** Whether `outer` holds `inner` whole, to float rounding. */
+const holds = (outer: Rect, inner: Rect) =>
+  inner.x >= outer.x - 1e-9 && inner.y >= outer.y - 1e-9 && inner.x + inner.width <= outer.x + outer.width + 1e-9 && inner.y + inner.height <= outer.y + outer.height + 1e-9;
+const PUSHES = [[1000, 0], [-1000, -1000], [1000, -1000], [0, 1000]] as const;
 
 describe('the viewport', () => {
   it('shows the whole base frame when fitted', () => {
@@ -27,21 +34,42 @@ describe('the viewport', () => {
   });
 
   it('pans by a world distance', () => {
-    expect(viewRect(panBy(FIT, 10, -5, frame), frame)).toEqual({ x: -90, y: -55, width: 200, height: 100 });
+    expect(viewRect(panBy(zoomAt(FIT, 2, null, frame), 10, -5, frame), frame)).toEqual({ x: -40, y: -30, width: 100, height: 50 });
   });
 
-  it('stops a pan while the last of the hive is still at the frame\'s edge', () => {
-    // Zoomed 2×, the view is 100×50. Pushed far right, the nearest cell centre, (80, 40), stays in its bottom-left corner.
-    const zoomed = zoomAt(FIT, 2, null, frame);
-    expect(viewRect(panBy(zoomed, 1000, 0, frame), frame)).toEqual({ x: 80, y: -10, width: 100, height: 50 });
-    // Pushed far up and left, the leftmost (-80, 0) stays in its bottom-right corner.
-    expect(viewRect(panBy(zoomed, -1000, -1000, frame), frame)).toEqual({ x: -180, y: -50, width: 100, height: 50 });
+  it('keeps the view inside the base frame when zoomed in, however far it is pushed', () => {
+    const zoomed = zoomAt(FIT, 3, null, frame);
+    for (const [dx, dy] of PUSHES) expect(holds(frame.bounds, viewRect(panBy(zoomed, dx, dy, frame), frame)), `${dx},${dy}`).toBe(true);
+    const right = viewRect(panBy(zoomed, 1000, 0, frame), frame);
+    expect(right.x + right.width).toBeCloseTo(100);
+  });
+
+  it('holds the base frame centred at fit, and whole in view below it, however far it is pushed', () => {
+    for (const [dx, dy] of PUSHES) {
+      expect(viewRect(panBy(FIT, dx, dy, frame), frame)).toEqual(frame.bounds);
+      expect(holds(viewRect(panBy(zoomAt(FIT, ZOOM_MIN, null, frame), dx, dy, frame), frame), frame.bounds)).toBe(true);
+    }
   });
 
   it('clamps a zoom out that would leave the hive behind', () => {
     const far = panBy(zoomAt(FIT, 3, null, frame), 1000, 0, frame);
-    const view = viewRect(zoomAt(far, 0.5, { x: 10000, y: 0 }, frame), frame);
-    expect(view.x).toBeLessThanOrEqual(80);
+    // Back out to fit, anchored far off to the right: centred on the whole frame again.
+    expect(viewRect(zoomAt(far, 1 / 3, { x: 10000, y: 0 }, frame), frame)).toEqual(frame.bounds);
+  });
+
+  it('keeps the map\'s centre over the hive\'s cells at every zoom, however far it is pushed', () => {
+    const cells = cellsWithin(HIVE_RADIUS).map(centre);
+    const [xs, ys] = [cells.map(([x]) => x), cells.map(([, y]) => y)];
+    for (const zoom of [ZOOM_MIN, 1, 2, ZOOM_MAX]) {
+      for (const [dx, dy] of PUSHES) {
+        const v = viewRect(panBy(zoomAt(FIT, zoom, null, MAP_FRAME), dx * SIZE, dy * SIZE, MAP_FRAME), MAP_FRAME);
+        const [cx, cy] = [v.x + v.width / 2, v.y + v.height / 2];
+        expect(cx).toBeGreaterThanOrEqual(Math.min(...xs));
+        expect(cx).toBeLessThanOrEqual(Math.max(...xs));
+        expect(cy).toBeGreaterThanOrEqual(Math.min(...ys));
+        expect(cy).toBeLessThanOrEqual(Math.max(...ys));
+      }
+    }
   });
 
   it('reads a screen point as the world point drawn there, letterboxed', () => {
