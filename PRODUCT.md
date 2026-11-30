@@ -35,7 +35,7 @@ Progress is earned by real-world focus and never wiped (ADR-0002): planet levels
 - Saves are one versioned JSON blob in localStorage, with export/import and migrations. A stale tab must never overwrite a newer save.
 - Built in sequenced chunks (`docs/spec/01`–`08`); each one leaves the game playable end to end. A pace runner (`npm run pace`) checks builds against `docs/design/progression-map.md`.
 - Terminology is binding: `GLOSSARY.md` defines every noun, and its _Avoid_ words never appear in code or copy.
-- Disclosure is binding: the first screen shows exactly seven things, and nothing appears before it matters.
+- Disclosure is binding: the first screen shows exactly eight things (spec 10 adds the Zodiac to the seven of spec 03), and nothing appears before it matters.
 - Undecided: the hosting or domain for the public release, and any monetisation (none is planned).
 
 ## Brand Commitments

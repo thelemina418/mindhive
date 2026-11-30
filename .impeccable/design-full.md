@@ -5,6 +5,7 @@ colors:
   ground: "#0b0a08"
   gold: "#c9a45c"
   qi-raw: "#f1e3b4"
+  element-fire: "#d9734a"
   element-water: "#4f8fd6"
   element-air: "#d8d27a"
   element-earth: "#7a9a52"
@@ -85,7 +86,7 @@ The screen is a 17th-century emblem plate: thin honey-gold lines cut into a near
 
 Colour is not decoration in this world; it is a reagent. **Hue means element, and nothing else.** Raw qi is a pale gold, and each element carries one colour, but colour only ever appears on qi in motion: the small dots travelling a route toward the Heart. A still hive in tending is entirely monochrome gold. When focus begins, colour enters the plate as movement.
 
-Density is low and deliberate. The first screen shows exactly seven things, and the plate grows only as the player earns it. Copy is dry readout (`name · number · effect`); the mystical voice lives in the names and glyphs (☉ ☽ ☿ ♀, the Hebrew path letters), never in sentences.
+Density is low and deliberate. The first screen shows exactly eight things (spec 10), and the plate grows only as the player earns it. Copy is dry readout (`name · number · effect`); the mystical voice lives in the names and glyphs (☉ ☽ ☿ ♀, the Hebrew path letters), never in sentences.
 
 **Key Characteristics:**
 - Two-colour plate: one gold voice on one near-black ground.
@@ -110,7 +111,7 @@ A two-tone engraving palette, plus a small reserved set of element hues that app
 - **Air** (`element-air`): a pale straw yellow, qi tinted 🜁.
 - **Earth** (`element-earth`): a mossy green, qi tinted 🜃.
 - **Spirit** (`element-spirit`): a pale, luminous ice blue, qi tinted 🜀 (spec 07). Used by `.qi.spirit` and nothing else; `src/ui/style.test.ts` guards that. Colour-vision check (Machado et al. 2009 simulation at full severity, CIEDE2000 against raw qi, Water, Air, Earth, Gold and Plate Black): the nearest pair is ΔE00 23.1 (Water, tritanopia); under protanopia and deuteranopia the nearest is raw qi at 24.2 and 27.1. Spirit was first `#b48be8`, a violet, which failed: under protanopia it sat ΔE00 3.5 from Water, under deuteranopia 7.9.
-- **Fire 🜂**: owed. `docs/design/philosophy.md` gives it one colour, but no chunk has given it a hue yet. When it lands, it must stay distinguishable from the existing qi hues, Spirit included, under common colour-vision deficiencies, by the same check.
+- **Fire** (`element-fire`): a burnt orange, qi tinted 🜂 (#80). Used by Fire-tinted qi and motes and by the 🜂 symbol. Colour-vision check (the same simulation and measure): the nearest pair is ΔE00 5.0 (Earth, deuteranopia), with Earth at 5.9 under protanopia and Gold at 6.5 under deuteranopia; under tritanopia the nearest is Gold at 14.3, with normal vision Gold at 22.4. It fails the check Spirit passed: under red-green deficiencies Fire and Earth qi read as near the same hue, and Fire sits close to the gold line. The Glyph Rides With the Hue Rule keeps the 🜂 symbol beside it wherever it is named, but on moving qi only the hue tells Fire from Earth. Open: a Fire hue that passes is owed.
 
 ### Named Rules
 **The Reagent Rule.** Hue means element and nothing else. An element hue may appear only on qi in motion (and, when it is written as a tint, beside its element glyph). No button, border, state, warning or chart takes a hue. The one exception (spec 04, #34): an element-locked qliphah's element symbol, drawn inside its broken stroke, takes that element's hue, since the lock names the element it accepts. The hue stays on the symbol; the qliphah's stroke, its resistance bar and everything else about it stay gold. The exception covers the four element locks only: the Supernals' Spirit lock (spec 07) draws no symbol. Their three-circle mark already tells them apart, and the Inspector names the lock (`Spirit only`), so a 🜀 in Spirit's hue would add nothing and would put Spirit's hue on something other than Spirit qi.
