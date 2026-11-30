@@ -12,6 +12,7 @@ const made = (s: GameState) => (s.stonesMade ?? 0) >= 1;
 // A searching run past the crossing takes the better part of an hour, so the
 // guard runs only when asked, as #30's does:
 // `PACE_SEARCHING=1 npx vitest run src/pace/searching.rubedo.test.ts`.
+// It also runs nightly in CI (.github/workflows/searching-guards.yml, #40).
 describe.skipIf(!process.env.PACE_SEARCHING)('the searching player’s guard over Rubedo (#62, #63)', () => {
   // Seed 42. Each run stops as soon as its answer is settled (#63), which
   // changes no verdict: the plain player once it has made the Stone; the
