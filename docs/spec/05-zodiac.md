@@ -1,6 +1,6 @@
 # 05: Zodiac
 
-- Twelve always-visible buttons in one row, appearing the first time any sign is affordable.
+- Twelve always-visible buttons in one row, appearing the first time any sign is affordable. *Amended by spec 10: the Zodiac shows from the first screen.*
 - A sign whose ruling planet is sealed is shown as a dim symbol with no text, and cannot be bought. Clicking it shows `♏ Scorpio · ruled by ♂ · sealed` in the Inspector.
 - **Rulers**: ♈♏→♂, ♉♎→♀, ♊♍→☿, ♋→☽, ♌→☉, ♐♓→♃, ♑♒→♄.
 - **Triplicities**: Fire ♈♌♐, Earth ♉♍♑, Air ♊♎♒, Water ♋♏♓.

@@ -1,5 +1,7 @@
 # 09: Look and feel
 
+*Amended by spec 10: the Glyphs and Planets tabs give way to the planet row under the ledger; the flow panel is the focus panel; unmapped cells lie under fog and are inert; sealed cells are hatched; the inspected cell takes an outer outline; the target's bar becomes a trace around its outline; the stale-save bar becomes ADR 0009's overlay.*
+
 The first run of the game (specs 01–08) is built. This chunk turns that working foundation into one cohesive screen. It keeps the visual world, the **Engraved Plate** (gold line on a near-black ground, where hue means element), and rebuilds the structure around it: what sits where, what ranks above what, and how the map reads.
 
 Settled in a design interview on 2026-11-28. The old header and session briefs from Flowsynth were the reference for the session bar. Before this chunk, the screen was one left-aligned column. On a 1440px screen the map used 576px, and a 120-hour tending screen was about 1,800px tall, with Begin flow at the bottom.

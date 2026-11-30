@@ -16,7 +16,7 @@
   - Hidden time during flow is provisional. When the session ends, an honesty report asks once: `Away 14 min — Working · Not working`. Credited time = trusted + provisional confirmed as working.
   - A breather is pre-trusted.
   - Nothing already credited is ever taken back.
-- **Save**: versioned JSON in localStorage, with autosave every 10s and on visibility change, and export/import as text. A stale tab must not overwrite a newer save: store a monotonic `revision` and refuse to write if storage holds a higher one. Reference: flowsynth ADR-0032.
+- **Save**: versioned JSON in localStorage, with autosave every 10s and on visibility change, and export/import as text. A stale tab must not overwrite a newer save: store a monotonic `revision` and refuse to write if storage holds a higher one. Reference: flowsynth ADR-0032. *Amended by spec 10 and ADR 0009: one tab holds the hive, other tabs freeze, and cadence actions save at once.*
 - **Pace runner** (`npm run pace`): a headless script that plays a scripted "reasonable player":
   - Sessions are 50 minutes, followed by a breather, followed by greedy tending (buy the cheapest affordable item, place all allowance by a simple heuristic, target the nearest conquerable qliphah).
   - It prints a timeline of milestones in credited hours (first conquest, each sanctum, each zodiac level 5, first swarm…) next to the targets in `progression-map.md`.
