@@ -135,9 +135,9 @@ describe('the Goal', () => {
 });
 
 describe('disclosure', () => {
-  it('adds the planet panel once a planet is unsealed', () => {
-    expect(disclosure(besideSanctum('Mercury'))).not.toContain('planets');
-    expect(disclosure(conquerSanctum('Mercury'))).toContain('planets');
+  it('adds the unsealed planet’s first variety once its sanctum is conquered', () => {
+    expect(disclosure(besideSanctum('Mercury'))).not.toContain('Hermes');
+    expect(disclosure(conquerSanctum('Mercury'))).toContain('Hermes');
   });
 });
 

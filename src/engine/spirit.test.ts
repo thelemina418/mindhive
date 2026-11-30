@@ -89,7 +89,7 @@ describe('the first Spirit', () => {
     expect(disclosure(apart)).toContain('spirit');
   });
 
-  it('leaves a fresh state disclosing its seven things', () => {
-    expect(disclosure(initialState())).toHaveLength(7);
+  it('leaves a fresh state disclosing its eight things', () => {
+    expect(disclosure(initialState())).toHaveLength(8);
   });
 });
