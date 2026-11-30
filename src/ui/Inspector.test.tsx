@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { inspect, inspectSign } from './Inspector';
 import { D } from '../engine/num';
-import { advance, apply, hiveRates, initialState, type Action, type GameState, type Hex } from '../engine/engine';
+import { advance, apply, hiveRates, initialState, isMapped, type Action, type GameState, type Hex } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
@@ -158,8 +158,8 @@ describe('inspect', () => {
       expect(readout({ q: 2, r: -1 }, water)[3]).toBe('Accepts 🜄 only');
     });
 
-    it('shows a cell beyond the arc as unmapped, whatever its stored state', () => {
-      expect(readout({ q: 3, r: 0 }, initialState())).toEqual(['Unmapped · beyond this arc']);
+    it('gives no readout for a cell under fog, beyond the arc, whatever its stored state', () => {
+      expect(readout({ q: 3, r: 0 }, initialState())).toEqual([]);
     });
 
     it('shows a Conduit with its effect and route line', () => {
@@ -171,7 +171,8 @@ describe('inspect', () => {
       const cells: Hex[] = [];
       for (let q = -3; q <= 3; q++) for (let r = -3; r <= 3; r++) cells.push({ q, r });
       for (const s of states) {
-        for (const c of cells) {
+        // A cell under fog has no readout; the map never inspects one.
+        for (const c of cells.filter((c) => isMapped(s.hive, c))) {
           const lines = readout(c, s);
           expect(lines.length).toBeGreaterThan(0);
           expect(lines.length).toBeLessThanOrEqual(5);

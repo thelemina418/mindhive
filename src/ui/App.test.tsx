@@ -146,11 +146,11 @@ describe('App', () => {
       expect(fill('.qi.fire')).toBe('var(--fire)');
       for (const e of ['fire', 'water', 'air', 'earth', 'spirit']) expect(fill(`.element.${e}`), e).toBe(`var(--${e})`);
       for (const { sel, body } of rules) {
-        const qi = /\.qi\b/.test(sel);
+        const qi = /\.(qi|mote)\b/.test(sel);
         const element = /^\.element\.(fire|water|air|earth|spirit)$/.test(sel);
         // Colour is written literally only as a token on :root.
         if (sel !== ':root') expect(body, sel).not.toMatch(/#[0-9a-f]{3,8}\b|rgb|hsl|oklch/i);
-        // Element hues, and pale gold qi, are used only by qi dots; an element's symbol takes its own element's hue (hue is element only).
+        // Element hues, and pale gold qi, are used only by qi dots and diversion motes; an element's symbol takes its own element's hue (hue is element only).
         if (element) expect(body, sel).toMatch(new RegExp(`color\\s*:\\s*var\\(--${sel.split('.').pop()}\\);[\\s\\S]*fill\\s*:\\s*var\\(--${sel.split('.').pop()}\\)`));
         else if (!qi) expect(body, sel).not.toMatch(/var\(--(fire|water|air|earth|spirit|qi)\)/);
       }

@@ -1,7 +1,7 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { showsFinale, showsOpening, absorbedShare, availableVarieties, canSwarm, CATALOGUE, disclosure, fillsStone, hiveRates, isFree, isPlanet, keyOf, pointsLit, remaining, stoneStage, remainingSigils, type Action, type Concept, type GameState, type Hex, type Planet, type SigilKind, type Variety } from '../engine/engine';
-import { HiveMap } from './HiveMap';
+import { HiveMap, motesOf } from './HiveMap';
 import { Inspector, inspectedCell, type Inspected } from './Inspector';
 import { PlanetRow } from './PlanetRow';
 import { ZodiacCounts, ZodiacTab } from './ZodiacTab';
@@ -277,6 +277,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
             <HiveMap
               hive={s.hive}
               targetShare={s.hive.target ? absorbedShare(s, s.hive.target) : 0}
+              absorbed={s.absorbed}
+              motes={tending ? [] : motesOf(s.hive, rates)}
               supernalsLit={pointsLit(s)}
               stoneStages={fillsStone(s) ? stoneStage(s).index : null}
               picked={shown?.from === 'cell' ? shown.cell : null}

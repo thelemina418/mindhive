@@ -331,11 +331,40 @@ textarea:disabled {
   opacity: 0.6;
 }
 
-/* Unmapped: darkness, no outline; the field is the lattice of corner dots beneath. Still clickable. */
+/* Unmapped: under fog, inert (spec 10). No outline; the field is the lattice of corner dots beneath, veiled. */
+.cell.unmapped {
+  pointer-events: none;
+  cursor: default;
+}
+
 .cell.unmapped .outline {
   fill: none;
   stroke: none;
-  pointer-events: all;
+}
+
+/* The fog: a veil of ground over the lattice, thicker toward the map's edge (opacity set in the markup). Never a hue. */
+.fog {
+  pointer-events: none;
+}
+
+.fog .veil {
+  fill: var(--ground);
+  stroke: none;
+}
+
+/* A sealed cell's cross-hatching, the engraver's dark mass: dim gold line, never a fill. Denser on the target. */
+.cell .hatch {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.2;
+  opacity: 0.6;
+}
+
+/* A targetable qliphah's remaining resistance, a short number below its centre mark. */
+.cell .resistance {
+  fill: var(--gold);
+  font-size: 2.6px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* The unmapped field's corner dots, gold, each faded by its distance from the Heart (opacity set in the markup). */
@@ -372,7 +401,7 @@ textarea:disabled {
 }
 
 /* Click-to-pick: a picked-up glyph sits inset; where it can go is outlined clearly. */
-/* Every cell can be clicked into the Inspector. */
+/* Every mapped cell can be clicked into the Inspector; an unmapped one is inert (above). */
 .cell {
   cursor: pointer;
 }
@@ -414,6 +443,31 @@ textarea:disabled {
 }
 
 .qi.spirit {
+  fill: var(--spirit);
+}
+
+/* A diversion mote takes the hue of the qi it carries, as a qi dot does. */
+.mote.raw {
+  fill: var(--qi);
+}
+
+.mote.fire {
+  fill: var(--fire);
+}
+
+.mote.water {
+  fill: var(--water);
+}
+
+.mote.air {
+  fill: var(--air);
+}
+
+.mote.earth {
+  fill: var(--earth);
+}
+
+.mote.spirit {
   fill: var(--spirit);
 }
 
@@ -620,29 +674,36 @@ textarea:disabled {
   cursor: pointer;
 }
 
-/* The target's resistance bar: a faint outlined track, its absorbed share a heavier gold stroke along it. */
-.cell .bar {
+/* The target's absorbed share: a heavier gold stroke along its outline, clockwise from the top corner. */
+.cell .trace {
   fill: none;
   stroke: var(--gold);
-  stroke-width: 0.2;
-  opacity: 0.6;
-}
-
-.cell .bar-fill {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 0.5;
-}
-
-/* The target: its outline heavier than any other sealed cell's, still broken. */
-.cell.target .outline {
   stroke-width: 1.1;
+  stroke-linejoin: miter;
 }
 
-/* The cell shown in the Inspector: a heavier outline, solid even on a qliphah. */
-.cell.inspected .outline {
-  stroke-width: 1.6;
-  stroke-dasharray: none;
+/* The cell shown in the Inspector: a second, full-gold outline just outside the hex, outside any dimmed group. */
+.selection {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.6;
+  opacity: 1;
+  pointer-events: none;
+}
+
+/* Diversion motes into the target, in the diverted qi's hue (set below with the qi's), and the target's faint pulse. */
+.motes {
+  pointer-events: none;
+}
+
+.mote {
+  stroke: none;
+}
+
+.motes .pulse {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.4;
 }
 
 /* The Inspector: a fixed panel of readout lines, never a tooltip. */

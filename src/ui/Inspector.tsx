@@ -249,7 +249,8 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
   switch (at?.kind) {
     case undefined:
     case 'unmapped':
-      if (!inTheAbyss(hive, cell)) return ['Unmapped · beyond this arc'];
+      // Under fog: no readout (spec 10). The map never inspects one.
+      if (!inTheAbyss(hive, cell)) return [];
       // The Supernals' mark stands on the Abyss before their cell is mapped (#31).
       return hive.sanctums.Supernals === k
         ? ['Supernals · beyond this arc', `Mapped once ${TUNING.abyssJelly} royal jelly has been paid in all`]

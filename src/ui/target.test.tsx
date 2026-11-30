@@ -138,16 +138,15 @@ describe('the target on the hive', () => {
     render(<App state={signal(s)} dispatch={() => {}} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
   const cellHtml = (s: GameState, k: string) => html(s).match(new RegExp(`<g[^>]*data-cell="${k}"[^>]*>[\\s\\S]*?</g>`))![0];
 
-  it('draws the target inset, with a thin resistance bar', () => {
+  it('draws the target inset', () => {
     const cell = cellHtml(run(initialState(), target(BESIDE_A)), '1,-1');
     expect(cell).toMatch(/class="cell qliphah target/);
     expect(cell).toMatch(/class="inset"/);
-    expect(cell).toMatch(/class="bar"/);
   });
 
-  it('draws no inset or bar on a qliphah that is not the target', () => {
+  it('draws no inset or trace on a qliphah that is not the target', () => {
     const cell = cellHtml(run(initialState(), target(BESIDE_A)), '0,1');
-    expect(cell).not.toMatch(/class="inset"|class="bar"/);
+    expect(cell).not.toMatch(/class="inset"|class="trace"/);
   });
 });
 
@@ -166,11 +165,9 @@ describe('conquest progress', () => {
     expect(html(run(puzzle(), target(BESIDE_A)))).not.toContain('Conquest ▕');
   });
 
-  it('shows the absorbed share in the Inspector and fills the map’s bar with it', () => {
+  it('shows the absorbed share in the Inspector and traces it round the target’s outline', () => {
     const s = halfway();
     expect(readout(BESIDE_A, s)[2]).toBe('Resistance 1 000 · 50%');
-    // A stroked line across half the bar's 9.07 units.
-    const [, x1, x2] = html(s).match(/<line class="bar-fill" x1="([\d.-]+)"[^>]*x2="([\d.-]+)"/)!;
-    expect(Number(x2) - Number(x1)).toBeCloseTo(4.54, 1);
+    expect(html(s)).toMatch(/<polyline class="trace" data-share="0.504"/);
   });
 });

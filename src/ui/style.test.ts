@@ -23,23 +23,11 @@ describe('the stylesheets keep the Burin Rule', () => {
     expect(value('.almanac .strip i', 'border-left')).toMatch(/var\(--gold\)/);
   });
 
-  it('draw the target’s resistance bar as strokes, never as a fill', () => {
-    for (const sel of ['.cell .bar', '.cell .bar-fill']) {
+  it('draw the target’s trace, the hatching and the selection as strokes, never as a fill', () => {
+    for (const sel of ['.cell .trace', '.cell .hatch', '.selection']) {
       expect(value(sel, 'fill'), sel).toBe('none');
       expect(value(sel, 'stroke'), sel).toBe('var(--gold)');
     }
-  });
-
-  it('draw the target’s outline heavier than any other sealed cell’s, below the Inspector’s', () => {
-    const sealed = Number(value('.cell.qliphah .outline', 'stroke-width'));
-    const target = Number(value('.cell.target .outline', 'stroke-width'));
-    const inspected = Number(value('.cell.inspected .outline', 'stroke-width'));
-    expect(target).toBeGreaterThan(sealed);
-    expect(target).toBeLessThan(inspected);
-    // Same specificity: the later rule wins, so an inspected target still reads as inspected.
-    const order = (sel: string) => cssRules().findIndex((r) => r.sel === sel);
-    expect(order('.cell.target .outline')).toBeGreaterThan(order('.cell.qliphah .outline'));
-    expect(order('.cell.target .outline')).toBeLessThan(order('.cell.inspected .outline'));
   });
 
   it('draw the unseen dot as a mark of text, not a filled round shape', () => {
@@ -57,11 +45,11 @@ describe('the stylesheets hold Spirit’s hue to Spirit', () => {
     expect(value('.qi.spirit', 'fill')).toBe('var(--spirit)');
   });
 
-  it('use var(--spirit) in no other rule than Spirit’s symbol', () => {
+  it('use var(--spirit) in no other rule than Spirit’s symbol and Spirit qi, dot or mote', () => {
     const using = cssRules()
       .filter((r) => /var\(--spirit\)/.test(r.body))
       .map((r) => r.sel);
-    expect(using.sort()).toEqual(['.element.spirit', '.qi.spirit']);
+    expect(using.sort()).toEqual(['.element.spirit', '.mote.spirit', '.qi.spirit']);
   });
 
   it('give --spirit a hue of its own, shared with no other token', () => {
