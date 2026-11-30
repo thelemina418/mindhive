@@ -1,7 +1,7 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import type { JSX } from 'preact';
-import { showsFinale, showsOpening, absorbedShare, availableVarieties, canSwarm, CATALOGUE, disclosure, fillsStone, hiveRates, isFree, isPlanet, keyOf, pointsLit, remaining, stoneStage, remainingSigils, type Action, type Concept, type GameState, type Hex, type Planet, type SigilKind, type Variety } from '../engine/engine';
-import { HiveMap, motesOf } from './HiveMap';
+import { showsFinale, showsOpening, absorbedShare, availableVarieties, canSwarm, CATALOGUE, disclosure, fillsStone, hiveRates, isFree, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, type Action, type Concept, type GameState, type Hex, type Planet, type SigilKind, type Variety } from '../engine/engine';
+import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
 import { ZoomCluster } from './ZoomCluster';
 import { MAP_FRAME } from './mapGeometry';
@@ -286,7 +286,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               hive={s.hive}
               targetShare={s.hive.target ? absorbedShare(s, s.hive.target) : 0}
               absorbed={s.absorbed}
-              motes={tending ? [] : motesOf(s.hive, rates)}
+              motes={motesOf(s, rates)}
               supernalsLit={pointsLit(s)}
               stoneStages={fillsStone(s) ? stoneStage(s).index : null}
               picked={shown?.from === 'cell' ? shown.cell : null}

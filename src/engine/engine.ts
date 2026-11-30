@@ -29,7 +29,7 @@ export * from './state';
 export type { ActivePath } from './paths';
 export { anchorCells, chokmahCell, linksBetween, MALKUTH_RING } from './paths';
 export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAllowance } from './placement';
-export { reachesTarget, canTarget, isTargetable, targetUnlocked } from './target';
+export { reachesTarget, canTarget, isTargetable, motesOf, targetUnlocked, type Mote } from './target';
 export { abyssDrawn, arcOf, arcReached, fillsStone, inRubedo, inTheAbyss, arcRules, isMapped, type ArcRules } from './arc';
 export { abyssReached, goal, GOAL_SANCTUMS, GOALS, pointLitMovedGoal, ringFallen, ringFallMovedGoal, rubedoHive, sanctumReached } from './goal';
 export { isQueenItem, QUEEN_ITEMS, queenCost, queenEffect, queenMaxBuy, type QueenItemInfo } from './queen';

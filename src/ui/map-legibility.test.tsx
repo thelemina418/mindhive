@@ -376,6 +376,12 @@ describe('diversion motes', () => {
     expect(html(focusing(60), null, true)).not.toContain('class="pulse"');
   });
 
+  it('are absent while the focus session is paused: a paused session diverts nothing', () => {
+    const paused = apply(focusing(60), { type: 'pause', at: 60_000 });
+    expect(motes(html(paused))).toEqual([]);
+    expect(html(paused)).not.toContain('class="pulse"');
+  });
+
   it('come more often as the diversion rate rises, in steps', () => {
     const map = (diverted: number) => {
       const s = focusing(60);
