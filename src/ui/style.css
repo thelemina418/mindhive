@@ -607,10 +607,25 @@ textarea:disabled {
 }
 
 .planet-row li {
+  position: relative;
   flex: none;
   display: flex;
   align-items: center;
   gap: 0.25rem;
+}
+
+/* An expanded planet's varieties: laid over the row from the planet's right edge, so no other planet moves along. */
+.planet-row .varieties {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.25rem;
+  background: var(--ground);
 }
 
 .planet-row button {

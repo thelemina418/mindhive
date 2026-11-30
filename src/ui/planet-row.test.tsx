@@ -177,6 +177,23 @@ describe('the planet row', () => {
       expect(ui(mercury(), { inspected, picked }).named('☿ Thoth').props['aria-pressed']).toBe(true);
     });
 
+    it('lays the varieties over the row beside their planet, so no other planet moves along', () => {
+      const v = ui(mercury(), { inspected: signal<Inspected | null>('Mercury') });
+      const li = findAll(v.row(), (n) => n.type === 'li' && findAll(n, (c) => c.props['data-planet'] === 'Mercury').length > 0)[0]!;
+      // The varieties stand in one overlay, taken out of the row's flow and positioned from their planet.
+      const [overlay] = findAll(li, hasClass('varieties'));
+      expect(findAll(overlay!, (n) => n.type === 'button').map((n) => n.props.children)).toEqual(['☿ Hermes', '☿ Thoth']);
+      const rule = (sel: string) => cssRules().find((r) => r.sel === sel)?.body ?? '';
+      expect(rule('.planet-row li')).toMatch(/position:\s*relative/);
+      expect(rule('.planet-row .varieties')).toMatch(/position:\s*absolute/);
+      expect(rule('.planet-row .varieties')).toMatch(/left:\s*100%/);
+      // Opaque over the planets it covers, and above them.
+      expect(rule('.planet-row .varieties')).toMatch(/background:\s*var\(--ground\)/);
+      expect(rule('.planet-row .varieties')).toMatch(/z-index:\s*\d+/);
+      // Nothing about an expanded planet's own box changes its width in the row.
+      expect(cssRules().filter((r) => /\.expanded\b/.test(r.sel) && /width|flex|margin|padding/.test(r.body))).toEqual([]);
+    });
+
     it('drags from the expanded varieties or from the planet itself', () => {
       const drag = signal<Picked | null>(null);
       press(ui(mercury(), { drag, inspected: signal<Inspected | null>('Mercury') }).named('☿ Thoth'));

@@ -69,8 +69,8 @@ function Ring({ share }: { share: number }) {
  * a ring of its level progress, then `N left`, its shared allowance unplaced;
  * a sealed planet is its dim glyph alone. Any click on a planet shows it in
  * the Inspector. In tending a click picks up a planet's one variety, or
- * expands a planet with several in place to its varieties, each picked up on
- * a click; a press drags from either. With nothing left a planet is muted but
+ * expands a planet with several to its varieties, laid over the row beside
+ * it so no other planet moves, each picked up on a click; a press drags from either. With nothing left a planet is muted but
  * keeps its place. A glyph from the hive dropped on the row goes back.
  */
 export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, onDragStart, onPickSigil, onDragSigil, returning, onReturn }: PlanetRowProps) {
@@ -119,19 +119,23 @@ export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, 
                 </span>
                 <span class="left">{`${left} left`}</span>
               </button>
-              {open &&
-                varieties.map((variety) => (
-                  <button
-                    key={variety}
-                    type="button"
-                    class={['variety', variety === picked && 'picked', left <= 0 && 'spent'].filter(Boolean).join(' ')}
-                    aria-pressed={variety === picked}
-                    onClick={() => onPick(variety)}
-                    onPointerDown={dragOn(() => onDragStart(variety))}
-                  >
-                    {`${glyph} ${variety}`}
-                  </button>
-                ))}
+              {/* Laid over the row beside the planet, so no other planet moves along (spec 10). */}
+              {open && (
+                <span class="varieties">
+                  {varieties.map((variety) => (
+                    <button
+                      key={variety}
+                      type="button"
+                      class={['variety', variety === picked && 'picked', left <= 0 && 'spent'].filter(Boolean).join(' ')}
+                      aria-pressed={variety === picked}
+                      onClick={() => onPick(variety)}
+                      onPointerDown={dragOn(() => onDragStart(variety))}
+                    >
+                      {`${glyph} ${variety}`}
+                    </button>
+                  ))}
+                </span>
+              )}
             </li>
           );
         })}
