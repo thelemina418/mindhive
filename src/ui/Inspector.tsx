@@ -1,5 +1,6 @@
 import { fmt, fmtRate, gt, lt, lte, toNumber, type Num } from '../engine/num';
 import { AutoSwarmInspector } from './AutoSwarm';
+import { inHue } from './ElementSymbol';
 import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
 import { decanReadout, signReadout } from './zodiacReadout';
 import { textPresentation } from './glyph';
@@ -178,7 +179,7 @@ export function Inspector({ state, rates, inspected, dispatch, now }: InspectorP
     <aside key={JSON.stringify(inspected)} class="inspector" aria-label="Inspector">
       {lines.map((line, i) => (
         <p key={i} class={i === 0 && dimName ? 'dim' : undefined}>
-          {textPresentation(line)}
+          {inHue(textPresentation(line))}
         </p>
       ))}
       {cell && <TargetControl state={state} cell={cell} dispatch={dispatch} now={now} />}

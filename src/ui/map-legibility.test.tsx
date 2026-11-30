@@ -21,8 +21,9 @@ function centreOf(inner: string): [number, number] {
 
 /** The x, y and class of the `<text>` of class `cls` in `inner`. */
 function textOf(inner: string, cls: string): { x: number; y: number; cls: string; body: string } | null {
-  const m = inner.match(new RegExp(`<text class="(${cls}[^"]*)" x="([^"]+)" y="([^"]+)"[^>]*>([^<]*)</text>`));
-  return m ? { cls: m[1]!, x: Number(m[2]), y: Number(m[3]), body: m[4]! } : null;
+  const m = inner.match(new RegExp(`<text class="(${cls}[^"]*)" x="([^"]+)" y="([^"]+)"[^>]*>([\\s\\S]*?)</text>`));
+  // The body's text, inside any <tspan> (an element symbol is drawn in one).
+  return m ? { cls: m[1]!, x: Number(m[2]), y: Number(m[3]), body: m[4]!.replace(/<[^>]*>/g, '') } : null;
 }
 
 type Sealed = Extract<CellState, { kind: 'sealed' }>;

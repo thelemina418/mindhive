@@ -50,18 +50,18 @@ describe('the stylesheets keep the Burin Rule', () => {
   });
 });
 
-// Spec 07: Spirit has its own hue, and nothing else is drawn in it.
+// Spec 07: Spirit has its own hue, and nothing else is drawn in it but Spirit qi and Spirit's symbol (spec 10).
 describe('the stylesheets hold Spirit’s hue to Spirit', () => {
   it('declare a --spirit token on :root, and the Spirit qi dot is drawn in it', () => {
     expect(value(':root', '--spirit')).toMatch(/^#[0-9a-f]{3,8}$/i);
     expect(value('.qi.spirit', 'fill')).toBe('var(--spirit)');
   });
 
-  it('use var(--spirit) in no other rule', () => {
+  it('use var(--spirit) in no other rule than Spirit’s symbol', () => {
     const using = cssRules()
       .filter((r) => /var\(--spirit\)/.test(r.body))
       .map((r) => r.sel);
-    expect(using).toEqual(['.qi.spirit']);
+    expect(using.sort()).toEqual(['.element.spirit', '.qi.spirit']);
   });
 
   it('give --spirit a hue of its own, shared with no other token', () => {

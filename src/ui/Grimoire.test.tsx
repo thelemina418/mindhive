@@ -119,6 +119,18 @@ describe('the Grimoire', () => {
     expect(u.html()).toMatch(/<button type="button" aria-pressed="true">Heart<\/button>/);
   });
 
+  it('draws element symbols in their element’s hue, in the list, the entry and its diagram', () => {
+    const s = played();
+    const u = ui({ ...s, grimoire: { ...s.grimoire, appeared: [...s.grimoire.appeared, 'Tint', 'Spirit'] } });
+    u.click('Grimoire');
+    u.click('Tint');
+    const tint = u.html();
+    expect(tint).toContain('<tspan class="element water">🜄</tspan>');
+    expect(tint).toMatch(/<button type="button" aria-pressed="false" data-unseen="true"><span class="element spirit">🜀<\/span> Spirit<\/button>/);
+    u.entry.value = 'Spirit';
+    expect(u.html()).toContain('<h3><span class="element spirit">🜀</span> Spirit</h3>');
+  });
+
   it('lists the appeared entries by title, and nothing else', () => {
     const u = ui(played());
     u.click('Grimoire');

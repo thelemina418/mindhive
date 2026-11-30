@@ -11,7 +11,7 @@ const valueOf = (e: Event): string => (e.currentTarget as HTMLInputElement).valu
  * frame; a field being typed into is left unbound (its value undefined), so a
  * frame never resets what the player has typed but not yet committed.
  */
-const editing = (id: string): boolean => typeof document !== 'undefined' && document.activeElement?.id === id;
+const editing = (id: string): boolean => typeof document === 'object' && document.activeElement?.id === id;
 
 /** The intention typed as `text`: null for an empty field, a valid whole number of minutes, else undefined (not committed). */
 function typedIntention(text: string): number | null | undefined {

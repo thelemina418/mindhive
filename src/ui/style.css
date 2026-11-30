@@ -3,10 +3,11 @@
   --gold: #c9a45c;
   /* Qi in motion, the only hues on screen: raw qi, then one colour per element. */
   --qi: #f1e3b4;
+  --fire: #d9734a;
   --water: #4f8fd6;
   --air: #d8d27a;
   --earth: #7a9a52;
-  /* Spirit's own hue: used for Spirit qi and nothing else. */
+  /* Spirit's own hue: used for Spirit qi and its symbol, and nothing else. */
   --spirit: #bee9f4;
   color-scheme: dark;
 }
@@ -262,21 +263,39 @@ textarea:disabled {
   font-size: 3.6px;
 }
 
-/* An element-locked qliphah: its element's symbol in the broken stroke, in that element's hue. */
+/*
+ * An element-locked qliphah: its element's symbol in the broken stroke. An
+ * element's symbol, there and wherever else it is shown (spec 10), takes its
+ * element's qi hue, as text or in SVG: the .element rules below. Hue means
+ * element and nothing else.
+ */
 .cell.qliphah .lock {
   font-size: 4px;
 }
 
-.lock.water {
+.element.fire {
+  color: var(--fire);
+  fill: var(--fire);
+}
+
+.element.water {
+  color: var(--water);
   fill: var(--water);
 }
 
-.lock.air {
+.element.air {
+  color: var(--air);
   fill: var(--air);
 }
 
-.lock.earth {
+.element.earth {
+  color: var(--earth);
   fill: var(--earth);
+}
+
+.element.spirit {
+  color: var(--spirit);
+  fill: var(--spirit);
 }
 
 /* The Abyss (ring 5, once ♄ is unsealed): a dark ring, its edges a heavier, broken gold than unmapped darkness. */
@@ -376,6 +395,10 @@ textarea:disabled {
 
 .qi.raw {
   fill: var(--qi);
+}
+
+.qi.fire {
+  fill: var(--fire);
 }
 
 .qi.water {

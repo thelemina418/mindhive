@@ -37,7 +37,8 @@ describe('the averse shells on the map', () => {
     const k = locked ?? s.hive.shells.Moon!;
     const cells = { ...s.hive.cells, [k]: { ...(s.hive.cells[k] as Sealed), lock: 'Water' as const } };
     const inner = drawn(html({ ...s, hive: { ...s.hive, cells } }), hexOf(k));
-    expect(inner).toContain(`class="lock water"`);
+    expect(inner).toContain(`class="lock"`);
+    expect(inner).toContain(`class="element water"`);
     expect(inner).toContain(ELEMENT_SYMBOL.Water);
     expect(inner).toContain('class="averse corner"');
   });
