@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { inspect } from './Inspector';
+import { render } from 'preact-render-to-string';
+import { Inspector, inspect } from './Inspector';
 import { inspectSign } from './inspectReadouts';
 import { D } from '../engine/num';
 import { advance, apply, hiveRates, initialState, isMapped, type Action, type GameState, type Hex } from '../engine/engine';
@@ -221,5 +222,22 @@ describe('inspectSign', () => {
     const s = { ...initialState(), zodiac: { Leo: 2, Aries: 1 } };
     expect(inspectSign('Cancer', s)).toEqual(['♋ Cancer · 0 · 80', 'ruled by ☽ · +25% a level · ☽ ×1 once per route', '🜄 Water honey +0%']);
     expect(inspectSign('Leo', s)[2]).toBe('🜂 Fire honey +30%');
+  });
+});
+
+describe('the Inspector’s triplicity line (#80)', () => {
+  const html = (sign: 'Leo' | 'Cancer' | 'Gemini' | 'Taurus', s: GameState) =>
+    render(<Inspector state={s} rates={hiveRates(s)} inspected={sign} dispatch={() => {}} now={() => 0} />);
+
+  it('draws each triplicity’s element symbol in its element’s hue, the rest of the line gold', () => {
+    const s = { ...initialState(), unsealed: ['Mercury', 'Venus'] as const, zodiac: { Leo: 3 } } as GameState;
+    const cases = { Leo: ['fire', '🜂', 'Fire honey +30%'], Cancer: ['water', '🜄', 'Water honey +0%'], Gemini: ['air', '🜁', 'Air honey +0%'], Taurus: ['earth', '🜃', 'Earth honey +0%'] } as const;
+    for (const [sign, [cls, symbol, rest]] of Object.entries(cases)) {
+      expect(html(sign as keyof typeof cases, s), sign).toContain(`<p><span class="element ${cls}">${symbol}</span> ${rest}</p>`);
+    }
+  });
+
+  it('draws a sealed sign’s line with no element symbol and no hue', () => {
+    expect(html('Taurus', initialState())).not.toContain('class="element');
   });
 });
