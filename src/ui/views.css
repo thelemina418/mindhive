@@ -184,6 +184,25 @@ button.quiet:hover {
   margin: 0;
 }
 
+/* The habit's name renames in place: it reads as the head's text, with a faint rule under it that firms on hover and focus. */
+.almanac .habit-name {
+  width: auto;
+  max-width: 14rem;
+  field-sizing: content;
+  min-height: 0;
+  padding: 0 0.1rem;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 0;
+}
+
+.almanac .habit-name:hover,
+.almanac .habit-name:focus {
+  border-bottom-color: var(--gold);
+}
+
 .almanac .habit .today {
   margin-bottom: 0.25rem;
 }

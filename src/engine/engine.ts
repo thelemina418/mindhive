@@ -8,7 +8,7 @@ import { clearTarget, setTarget, targetUnlocked } from './target';
 import { absorbing, conquer, unabsorbed } from './conquest';
 import { allowedPlanets } from './levels';
 import { markSeen, openingGrimoire, reveal } from './grimoire';
-import { createHabit, reattune, setIntention } from './habits';
+import { createHabit, reattune, renameHabit, setIntention } from './habits';
 import { answerHonesty, away, beginFocus, credit, endFocus, join, pauseFocus, remainingSeconds } from './focus';
 import { breathe, breatherHoney, breatherSpirit, endBreather, takeBreather } from './breather';
 import { fillStone, stoneFilled, stoneRate, stoneTotal } from './stone';
@@ -148,6 +148,8 @@ function applyAction(state: GameState, action: Action): GameState {
       return markSeen(state, action.concept);
     case 'createHabit':
       return createHabit(state, action.name, action.planet);
+    case 'renameHabit':
+      return renameHabit(state, action.habit, action.name);
     case 'reattune':
       return reattune(state, action.habit, action.planet);
     case 'setIntention':

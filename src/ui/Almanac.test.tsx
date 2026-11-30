@@ -54,8 +54,8 @@ describe('the Almanac', () => {
 
   it('shows each habit with its total credited time and its planet', () => {
     const html = ui(played()).html();
-    expect(html).toContain('Writing · ☉ · 90 min in all');
-    expect(html).toContain('Reading · ☽ · 0 min in all');
+    expect(html).toMatch(/aria-label="Writing name" value="Writing"\/> · ☉ · 90 min in all/);
+    expect(html).toMatch(/aria-label="Reading name" value="Reading"\/> · ☽ · 0 min in all/);
   });
 
   it('shows today’s time, against the intention once one is set', () => {
@@ -69,10 +69,11 @@ describe('the Almanac', () => {
     expect(strips.map((s) => ([] as unknown[]).concat(s.props.children).length)).toEqual([7, 30, 7, 30]);
   });
 
-  it('sets an intention, and clears it when emptied', () => {
+  it('sets an intention as it is typed, only a whole number from 1 to 1440, and clears it when emptied', () => {
     const u = ui(played());
-    u.input('Writing intention, minutes a day', '60');
-    u.input('Writing intention, minutes a day', '');
+    for (const text of ['0', '1441', '2.5', '-3', '1e2']) u.input('Writing intention, minutes a day', text, 'onInput');
+    u.input('Writing intention, minutes a day', '60', 'onInput');
+    u.input('Writing intention, minutes a day', '', 'onInput');
     expect(u.sent).toEqual([
       { type: 'setIntention', habit: 'h1', minutes: 60, at: 99 },
       { type: 'setIntention', habit: 'h1', minutes: null, at: 99 },
@@ -88,6 +89,24 @@ describe('the Almanac', () => {
     expect(after.planetTime).toEqual(played().planetTime);
   });
 
+  it('renames a habit inline when its name field is left, keeping its time and intention', () => {
+    const u = ui({ ...played(), intentions: { h1: 60 } });
+    u.input('Writing name', 'Writing', 'onBlur');
+    u.input('Writing name', '  Journal ', 'onBlur');
+    expect(u.sent).toEqual([{ type: 'renameHabit', habit: 'h1', name: 'Journal', at: 99 }]);
+    const html = ui(apply({ ...played(), intentions: { h1: 60 } }, u.sent[0]!)).html();
+    expect(html).toMatch(/aria-label="Journal name" value="Journal"\/> · ☉ · 90 min in all/);
+    expect(html).toContain('Journal · 40 / 60 min today');
+    expect(html).toMatch(/<td>d3<\/td><td>Journal<\/td>/);
+  });
+
+  it('saves a rename on Enter by leaving the field', () => {
+    let left = false;
+    const field = ui(played()).find((n) => n.props['aria-label'] === 'Writing name')[0]!;
+    (field.props.onKeyDown as (e: unknown) => void)({ key: 'Enter', currentTarget: { blur: () => (left = true) } });
+    expect(left).toBe(true);
+  });
+
   it('heads the history’s columns: day, habit, time, yield', () => {
     const heads = ui(played())
       .find((n) => n.type === 'th')
@@ -97,7 +116,8 @@ describe('the Almanac', () => {
 
   it('changes no honey, Tide, hive or rates through any of its actions', () => {
     const u = ui(played());
-    u.input('Writing intention, minutes a day', '30');
+    u.input('Writing intention, minutes a day', '30', 'onInput');
+    u.input('Writing name', 'Journal', 'onBlur');
     u.input('Reading planet', 'Sun');
     const before = played();
     const after = u.sent.reduce(apply, before);
