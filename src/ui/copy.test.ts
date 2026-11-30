@@ -27,8 +27,12 @@ const offending = (copy: string[]) =>
   copy.filter((s) => s.includes('!') || BANNED.some((w) => s.toLowerCase().includes(w)));
 
 const UI = import.meta.dirname;
-/** The component sources, and the one plain module that writes copy for them (the zodiac's readouts). */
-const components = readdirSync(UI).filter((f) => (f.endsWith('.tsx') && !f.endsWith('.test.tsx')) || f === 'zodiacReadout.ts');
+/** The plain modules that write copy for the components: the zodiac's readouts and the Inspector's. */
+const READOUTS = ['zodiacReadout.ts', 'inspectReadouts.ts'];
+/** The component sources, and the plain modules that write copy for them. */
+const components = readdirSync(UI).filter((f) => (f.endsWith('.tsx') && !f.endsWith('.test.tsx')) || READOUTS.includes(f));
+/** The Inspector's copy: its cell readouts, and its readouts for paths, signs, decans, Queen items and planets. */
+const inspectorCopy = () => ['Inspector.tsx', 'inspectReadouts.ts'].flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
 
 describe('UI copy', () => {
   it('is collected from the component sources', () => {
@@ -92,7 +96,7 @@ describe('UI copy', () => {
   });
 
   it('includes the drain on a glyph’s conquest line', () => {
-    const all = copyIn(readFileSync(join(UI, 'Inspector.tsx'), 'utf8'));
+    const all = inspectorCopy();
     expect(all).toEqual(expect.arrayContaining(['Drain']));
   });
 
@@ -149,7 +153,7 @@ describe('UI copy', () => {
   });
 
   it('includes a path in the Inspector', () => {
-    const all = copyIn(readFileSync(join(UI, 'Inspector.tsx'), 'utf8'));
+    const all = inspectorCopy();
     expect(all).toEqual(expect.arrayContaining(['Active ·', 'Not active']));
   });
 
@@ -168,11 +172,11 @@ describe('UI copy', () => {
 
   it('includes the decan columns and a decan in the Inspector', () => {
     expect(copyIn(readFileSync(join(UI, 'ZodiacTab.tsx'), 'utf8'))).toEqual(expect.arrayContaining(['I', 'II', 'III']));
-    expect(copyIn(readFileSync(join(UI, 'Inspector.tsx'), 'utf8'))).toEqual(expect.arrayContaining(['Shape met', 'Shape not met']));
+    expect(inspectorCopy()).toEqual(expect.arrayContaining(['Shape met', 'Shape not met']));
   });
 
   it('includes a sign in the Inspector', () => {
-    const all = copyIn(readFileSync(join(UI, 'Inspector.tsx'), 'utf8'));
+    const all = inspectorCopy();
     expect(all).toEqual(expect.arrayContaining(['· ruled by', '· sealed', 'ruled by', 'a level ·', 'once per route', 'honey +']));
   });
 

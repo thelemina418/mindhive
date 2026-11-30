@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { inspect, inspectSign } from './Inspector';
+import { inspect } from './Inspector';
+import { inspectSign } from './inspectReadouts';
 import { D } from '../engine/num';
 import { advance, apply, hiveRates, initialState, isMapped, type Action, type GameState, type Hex } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';

@@ -6,6 +6,10 @@
 import { add, ZERO, type Num } from './num';
 import type { CellKey, Hex, Hive, Planet, SigilKind, Variety } from './hive';
 import type { Concept, Grimoire } from './grimoire';
+import type { Breather, HistoryEntry, SessionReport, BreatherReport } from './history';
+
+export { isBreather, isSession } from './history';
+export type { Breather, BreatherEntry, BreatherReport, HistoryEntry, SessionConquest, SessionEntry, SessionReport, SwarmEntry } from './history';
 
 /**
  * The three things the player can be doing (philosophy.md). Focus and breather
@@ -209,69 +213,6 @@ export type Sign =
   | 'Aquarius'
   | 'Pisces';
 
-/**
- * A breather in progress. Its length is fixed when it is taken, and the whole
- * Tide store then held (`tide`) is scheduled to release at a steady rate over it.
- */
-export interface Breather {
-  /** Seconds, the Resh bonus included. */
-  readonly length: number;
-  /** Seconds run so far. */
-  readonly elapsed: number;
-  /** The Tide scheduled to release over the whole length. */
-  readonly tide: Num;
-  /** The Tide released so far. */
-  readonly released: Num;
-  /** Honey made so far, the hive's and the released Tide's. */
-  readonly made: Num;
-  /** Stages of the Stone filled so far (`stoneProgress`), for the report's `Stone +N%`. */
-  readonly stone: number;
-}
-
-/** One ended breather, as the history keeps it and the report shows it. `at` is its end (wall-clock ms). */
-export interface BreatherEntry {
-  readonly kind: 'breather';
-  readonly at: number;
-  /** Seconds run. */
-  readonly seconds: number;
-  readonly honey: Num;
-  /** Tide released. */
-  readonly released: Num;
-}
-
-/**
- * A finished breather's result, as the summary shows it: its history entry,
- * `stone`, the stages of the Stone it filled (`stoneProgress`, #52), and
- * `swarmed`, the royal jelly paid when auto-swarm swarmed at its end (absent
- * when it did not, #55).
- */
-export interface BreatherReport extends BreatherEntry {
-  readonly stone: number;
-  readonly swarmed?: Num;
-}
-
-/** One ended focus session, as the history keeps it. `at` is its end (wall-clock ms). */
-export interface SessionEntry {
-  readonly kind: 'session';
-  readonly at: number;
-  readonly habit: string;
-  /** Credited seconds. */
-  readonly credited: number;
-  /** Honey made in credited time. */
-  readonly honey: Num;
-}
-
-/** One swarm, as the history keeps it: when, the royal jelly it paid, and the swarm count it made. */
-export interface SwarmEntry {
-  readonly kind: 'swarm';
-  readonly at: number;
-  readonly jelly: Num;
-  readonly swarms: number;
-}
-
-/** One entry of the history: a focus session, a breather or a swarm. */
-export type HistoryEntry = SessionEntry | BreatherEntry | SwarmEntry;
-
 /** `state` with `made` honey made by the hive: added to honey and to the hive's honey made. */
 export const earn = <S extends Pick<GameState, 'honey' | 'hiveHoney'>>(state: S, made: Num): S => ({
   ...state,
@@ -291,38 +232,6 @@ export type Judged = Pick<GameState, 'hive' | 'unsealed' | 'swarms' | 'history'>
 /** The royal jelly every swarm so far has paid, in all: spent or not, it only grows. */
 export const jellyPaid = (state: Pick<GameState, 'history'>): Num =>
   state.history.reduce((paid, e) => (e.kind === 'swarm' ? add(paid, e.jelly) : paid), ZERO);
-
-/** Whether a history entry or report is a breather's. */
-export const isBreather = (e: HistoryEntry): e is BreatherEntry => e.kind === 'breather';
-
-/** Whether a history entry is a focus session's. */
-export const isSession = (e: HistoryEntry): e is SessionEntry => e.kind === 'session';
-
-/**
- * What the end-of-session summary shows: the session, its habit's planet, the
- * breather it banked (seconds, or null) and what it did for conquest (null
- * with no target at its end and nothing conquered).
- */
-export interface SessionReport extends SessionEntry {
-  readonly planet: Planet;
-  /** Stages of the Stone its credited time filled (`stoneProgress`): 0.06 shows as `Stone +6%`. */
-  readonly stone: number;
-  readonly breather: number | null;
-  readonly conquest: SessionConquest | null;
-  /** The royal jelly paid when auto-swarm swarmed at the session's end (on Working, for a report owed); absent when it did not. */
-  readonly swarmed?: Num;
-}
-
-/**
- * A session's conquest: `gained`, the share of the remaining target's
- * resistance it absorbed (0 to 1; 0 with no target left), the cells it
- * `conquered`, in order, and the planets those conquests `unsealed`.
- */
-export interface SessionConquest {
-  readonly gained: number;
-  readonly conquered: readonly CellKey[];
-  readonly unsealed: readonly Planet[];
-}
 
 /** A real-world practice: only a name and its attuned planet. */
 export interface Habit {

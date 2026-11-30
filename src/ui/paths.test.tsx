@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { signal } from '@preact/signals';
 import { App, type Inspected } from './App';
-import { inspectPath } from './Inspector';
+import { inspectPath } from './inspectReadouts';
 import { findAll } from './vnode.test-helper';
 import { apply, hiveRates, initialState, type Action, type GameState, type Hex } from '../engine/engine';
 
