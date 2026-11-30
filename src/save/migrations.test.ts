@@ -42,14 +42,14 @@ describe('save store migrates', () => {
       });
     });
 
-    it('caught mid-flow is ended at its save time, crediting nothing new', () => {
-      const flowing = {
+    it('caught mid-focus is ended at its save time, crediting nothing new', () => {
+      const focusing = {
         mode: 'flow',
         since: 1_000,
         trusted: 600,
         provisional: { awaySeconds: 30, held: { $num: [1, 0, 60] }, tide: { $num: [1, 0, 9] } },
       };
-      const loaded = createSaveStore(fakeStorage({ [KEY]: v4(flowing) })).load()!;
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v4(focusing) })).load()!;
       expect(loaded).toEqual({
         ...kept,
         session: { mode: 'tending', since: 9_500, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
@@ -108,7 +108,7 @@ describe('save store migrates', () => {
         grimoire: TIDE_SHOWN,
         habits: [{ id: 'h1', name: 'Writing', planet: 'Sun' }],
         habitCount: 1,
-        lastHabit: 'h1',
+        plan: { habit: 'h1', length: null },
         session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
         history: [],
         banked: null,
@@ -116,14 +116,14 @@ describe('save store migrates', () => {
       });
     });
 
-    it('caught mid-flow keeps flowing, counting the honey made from the load on', () => {
-      const flowing = { mode: 'flow', since: 1_000, habit: 'h1', minutes: 25, trusted: 600, provisional: none };
-      const loaded = createSaveStore(fakeStorage({ [KEY]: v5(flowing) })).load()!;
-      expect(loaded.session).toEqual({ ...flowing, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: { Sun: 0 }, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] });
+    it('caught mid-focus keeps focusing, counting the honey made from the load on', () => {
+      const focusing = { mode: 'flow', since: 1_000, habit: 'h1', minutes: 25, trusted: 600, provisional: none };
+      const loaded = createSaveStore(fakeStorage({ [KEY]: v5(focusing) })).load()!;
+      expect(loaded.session).toEqual({ ...focusing, mode: 'focus', made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: { Sun: 0 }, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] });
     });
   });
 
-  it('loads a version-6 save as not paused, mid-flow included', () => {
+  it('loads a version-6 save as not paused, mid-focus included', () => {
     const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(played));
     delete blob.state.session.paused;
     delete blob.state.planetTime;
@@ -290,7 +290,7 @@ describe('save store migrates', () => {
       expect(loaded.unsealed).toEqual([]);
     });
 
-    it('caught mid-flow with an honesty report owed loads with its trust accounting kept, holding no diversion', () => {
+    it('caught mid-focus with an honesty report owed loads with its trust accounting kept, holding no diversion', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v12(owingReport) })).load()!;
       expect(loaded).toEqual(owingNoDiversion);
     });
@@ -323,7 +323,7 @@ describe('save store migrates', () => {
       expect(loaded.zodiac).toEqual({});
     });
 
-    it('caught mid-flow with an honesty report owed, loads with its trust accounting kept and no sign levels', () => {
+    it('caught mid-focus with an honesty report owed, loads with its trust accounting kept and no sign levels', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v13(owingReport) })).load()!;
       expect(loaded).toEqual(owingReport);
       expect(loaded.zodiac).toEqual({});
@@ -361,7 +361,7 @@ describe('save store migrates', () => {
       expect(loaded.swarms).toBe(0);
     });
 
-    it('caught mid-flow with an honesty report owed, counts as hive honey the history’s, the owed report’s trusted part and the session’s so far', () => {
+    it('caught mid-focus with an honesty report owed, counts as hive honey the history’s, the owed report’s trusted part and the session’s so far', () => {
       const history = [
         { kind: 'session', at: 1_000, habit: 'h1', credited: 1500, honey: D(400) },
         { kind: 'breather', at: 2_000, seconds: 300, honey: D(60), released: D(5) },
@@ -377,7 +377,8 @@ describe('save store migrates', () => {
       const past = conquerSanctum('Venus', conquerSanctum('Mercury'));
       const loaded = createSaveStore(fakeStorage({ [KEY]: v14(past) })).load()!;
       expect(loaded.hive.sanctums).toEqual(initialState().hive.sanctums);
-      expect(loaded).toEqual({ ...past, hiveHoney: loaded.hiveHoney });
+      // The blob carries no last-used habit, so v20 sets no plan.
+      expect(loaded).toEqual({ ...past, hiveHoney: loaded.hiveHoney, plan: { habit: null, length: null } });
       expect(canSwarm(loaded)).toBe(true);
     });
   });

@@ -8,7 +8,7 @@ import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import { App } from './App';
 import { advance, apply, initialState, type GameState } from '../engine/engine';
-import { startFlow } from '../engine/flow.test-helper';
+import { startFocus } from '../engine/focus.test-helper';
 import { cssRules } from './css.test-helper';
 import { findAll } from './vnode.test-helper';
 import type { Inspected } from './Inspector';
@@ -32,9 +32,9 @@ const props = (s: GameState, extra: Record<string, unknown> = {}) => ({
   begin: signal(null),
   ...extra,
 });
-const flowing = () => {
+const focusing = () => {
   const s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
-  return advance(startFlow(s, 0, 50), 60, 'flow');
+  return advance(startFocus(s, 0, 50), 60, 'focus');
 };
 
 describe('a change of state', () => {
@@ -75,7 +75,7 @@ describe('the Inspector', () => {
   });
 });
 
-describe('qi in flow', () => {
+describe('qi in focus', () => {
   const twoRoutes: Route[] = [
     { source: { q: 2, r: 0 }, cells: [{ q: 2, r: 0 }, { q: 1, r: 0 }, { q: 0, r: 0 }], tints: [null, 'Water', 'Water'] },
     { source: { q: 0, r: 2 }, cells: [{ q: 0, r: 2 }, { q: 0, r: 1 }, { q: 0, r: 0 }], tints: [null, null, null] },
@@ -178,16 +178,16 @@ describe('reduced motion', () => {
   });
 
   it('holds the qi still on its routes, where it otherwise moves', () => {
-    const moving = render(<App {...props(flowing())} />);
+    const moving = render(<App {...props(focusing())} />);
     expect(moving).toContain('<animateMotion');
-    const still = render(<App {...props(flowing(), { still: signal(true) })} />);
+    const still = render(<App {...props(focusing(), { still: signal(true) })} />);
     expect(still).not.toContain('<animateMotion');
     expect(still.match(/<circle class="qi[^"]*"[^>]*>/g)!.length).toBe(moving.match(/<circle class="qi[^"]*"[^>]*>/g)!.length);
     expect(still).toMatch(/<circle class="qi[^"]*"[^>]*\bcx="[-\d.]+"/);
   });
 
   it('keeps the progress line, which follows the clock frame by frame rather than by a transition', () => {
-    const bar = render(<App {...props(flowing(), { still: signal(true) })} />);
+    const bar = render(<App {...props(focusing(), { still: signal(true) })} />);
     expect(bar).toMatch(/class="progress"[^>]*style="transform: ?scaleX\(0\.0[0-9]+\)/);
   });
 });

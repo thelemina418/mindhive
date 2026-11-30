@@ -50,15 +50,12 @@ const roundTrip = (state: GameState): GameState | null => {
 };
 
 describe('save version 19', () => {
-  it('is what a save writes', () => {
-    const storage = fakeStorage();
-    createSaveStore(storage).save(initialState());
-    expect(JSON.parse(storage.data.get(KEY)!).version).toBe(19);
-    expect(SAVE_VERSION).toBe(19);
+  it('is followed by version 20 (focus sessions, #81)', () => {
+    expect(SAVE_VERSION).toBe(20);
   });
 
   describe('a version-18 save', () => {
-    it('loads with an empty Stone and no Stones made, mid-flow with a report owed included', () => {
+    it('loads with an empty Stone and no Stones made, mid-focus with a report owed included', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v18(owingReport) })).load()!;
       expect(loaded).toEqual(owingReport);
       expect(eq(loaded.stone, 0)).toBe(true);

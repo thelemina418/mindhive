@@ -9,7 +9,7 @@ import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
 import { apply, DIRECTIONS, keyOf, reveal, type Action, type GameState } from '../engine/engine';
 import { citrinitasState } from '../engine/abyss.test-helper';
-import { startFlow } from '../engine/flow.test-helper';
+import { startFocus } from '../engine/focus.test-helper';
 
 /** A Rubedo game whose hive would pay 6 royal jelly, its last swarm having paid `last`. */
 function rubedo(autoSwarm: GameState['autoSwarm'] = { on: false, threshold: null }, last = 17): GameState {
@@ -44,7 +44,7 @@ describe('the auto-swarm control', () => {
 
   it('is absent before the crossing, and outside tending', () => {
     expect(ui(reveal({ ...rubedo(), abyssCrossed: false })).html()).not.toContain('Auto-swarm ·');
-    expect(ui(startFlow(rubedo(), 0)).html()).not.toContain('Auto-swarm ·');
+    expect(ui(startFocus(rubedo(), 0)).html()).not.toContain('Auto-swarm ·');
   });
 
   it('opens the Inspector on auto-swarm, dispatching nothing', () => {
@@ -100,7 +100,7 @@ describe('the auto-swarm Inspector', () => {
 
 describe('the summary of an auto-swarm', () => {
   it('shows Swarmed · +jelly royal jelly after a session', () => {
-    const ended = apply(startFlow(rubedo({ on: true, threshold: D(6) }), 0), { type: 'endFlow', at: 1 });
+    const ended = apply(startFocus(rubedo({ on: true, threshold: D(6) }), 0), { type: 'endFocus', at: 1 });
     expect(ui(ended).html()).toContain('Swarmed · +6 royal jelly');
   });
 
@@ -110,7 +110,7 @@ describe('the summary of an auto-swarm', () => {
   });
 
   it('shows nothing of a swarm when none was made', () => {
-    expect(ui(apply(startFlow(rubedo(), 0), { type: 'endFlow', at: 1 })).html()).not.toContain('Swarmed');
+    expect(ui(apply(startFocus(rubedo(), 0), { type: 'endFocus', at: 1 })).html()).not.toContain('Swarmed');
   });
 });
 

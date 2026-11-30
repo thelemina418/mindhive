@@ -14,7 +14,7 @@ import { ZodiacTab } from './ZodiacTab';
 import { QueenRow } from './QueenRow';
 import { ConquestBar } from './ConquestBar';
 import { StoneBar } from './Stone';
-import type { BeginDraft } from './BeginFlowDialog';
+import type { BeginDraft } from './BeginFocusDialog';
 import { SessionBar } from './SessionBar';
 import { Ledger } from './Ledger';
 import { SwarmDialog } from './SwarmDialog';
@@ -39,7 +39,7 @@ export interface AppProps {
   drag: Signal<Picked | null>;
   /** The cell, sign, decan, Queen item or path shown in the Inspector, set by any click on one: UI state, never saved. */
   inspected: Signal<Inspected | null>;
-  /** The Begin flow dialog's choices while it is open, else null: UI state, never saved. */
+  /** The Begin focus dialog's choices while it is open, else null: UI state, never saved. */
   begin: Signal<BeginDraft | null>;
   /**
    * The view on screen: the hive, or the Almanac or Grimoire once disclosed.
@@ -184,15 +184,15 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
     picked.value = null;
   };
 
-  const flow = s.session.mode === 'flow';
+  const focus = s.session.mode === 'focus';
   // Pan and zoom, in every mode; a second finger drops a glyph drag under way.
   const navigation: NavigationOptions = { ...(still && { still }), cancelDrag: () => (drag.value = null) };
   // Any release ends the drag; a release over a cell has already been handled.
   const endDrag = () => (drag.value = null);
-  // The rates of the mode producing now; tending shows what flow would make.
+  // The rates of the mode producing now; tending shows what focus would make.
   const selected = inspected.value;
   const selectedCell = selected === null ? null : inspectedCell(selected);
-  const rates = hiveRates(s, s.session.mode === 'breather' ? 'breather' : 'flow');
+  const rates = hiveRates(s, s.session.mode === 'breather' ? 'breather' : 'focus');
   // The swarm confirmation, only while a swarm is possible.
   const swarmable = shows.has('swarm') && canSwarm(s);
   // The Almanac and the Grimoire open in place of the map and the column, once disclosed.
@@ -238,7 +238,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         now={now}
         begin={begin}
         view={view}
-        beginFlow={shows.has('beginFlow')}
+        beginFocus={shows.has('beginFocus')}
         views={{ almanac: shows.has('almanac'), grimoire: shows.has('grimoire') }}
       />
       <Ledger
@@ -284,16 +284,16 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           <div class="side">
             {/* Docked: with nothing selected it reads the Heart. */}
             <Inspector state={s} rates={rates} inspected={selected ?? HEART} dispatch={dispatch} now={now} />
-            {flow ? (
-              // The flow panel only reads: the screen changes nothing during flow.
-              <section class="panel flow-panel" aria-label="Flow">
-                <FlowReadouts state={s} shows={shows} />
+            {focus ? (
+              // The focus panel only reads: the screen changes nothing during focus.
+              <section class="panel focus-panel" aria-label="Focus">
+                <FocusReadouts state={s} shows={shows} />
               </section>
             ) : s.breather ? (
               // The calm line, then what the hive is moving: nothing to do but step away; the way back is in the bar.
               <section class="panel breather" aria-label="Breather">
                 <p class="calm">Step away. The hive is working.</p>
-                <FlowReadouts state={s} shows={shows} />
+                <FocusReadouts state={s} shows={shows} />
               </section>
             ) : (
               <section class="panel tending-panel" aria-label="Tending">
@@ -313,11 +313,11 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
 }
 
 /**
- * What a session is moving, for the flow panel and beneath the breather's calm
+ * What a session is moving, for the focus panel and beneath the breather's calm
  * line: the attuned planet's level, the Conquest bar, the Stone's bar once
  * disclosed, and what is ready to tend. It only reads.
  */
-function FlowReadouts({ state, shows }: { state: GameState; shows: ReadonlySet<string> }) {
+function FocusReadouts({ state, shows }: { state: GameState; shows: ReadonlySet<string> }) {
   return (
     <>
       <LevelBar state={state} />

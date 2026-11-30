@@ -14,7 +14,7 @@ export function levelLine(state: GameState, planet: Planet): string {
   return `${PLANET_SYMBOL[planet]} ${planet} · Lv ${p.level} ▕${bar}▏ ${hoursOf(p.hours)}h / ${hoursOf(p.next)}h`;
 }
 
-/** The flow screen's level bar for the planet the session's habit is attuned to. */
+/** The focus screen's level bar for the planet the session's habit is attuned to. */
 export function LevelBar({ state }: { state: GameState }) {
   const planet = sessionPlanet(state);
   return planet ? <p class="readout level">{levelLine(state, planet)}</p> : null;

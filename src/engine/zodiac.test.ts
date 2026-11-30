@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { apply, elementBonus, hiveRates, initialState, keyOf, maxBuy, NONE_AWAY, readyToTend, reveal, signCost, signOpen, SIGNS, type Action, type GameState, type Hex, type Sign } from './engine';
 import { D, toNumber } from './num';
 import { conquerSanctum } from './sanctum.test-helper';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 
 const cost = (state: GameState, sign: Sign) => {
   const c = signCost(state, sign);
@@ -91,7 +91,7 @@ describe('buySign', () => {
 
   describe('is a no-op, returning the same state,', () => {
     const cases: Record<string, [GameState, Sign]> = {
-      'outside tending': [startFlow(withHoney(1000), 0), 'Leo'],
+      'outside tending': [startFocus(withHoney(1000), 0), 'Leo'],
       'with an honesty report owed': [withHoney(1000, { ...initialState(), honesty: { ...NONE_AWAY, awaySeconds: 60 } }), 'Leo'],
       'on a sealed sign': [withHoney(1e9), 'Gemini'],
       'when unaffordable': [withHoney(49), 'Leo'],
@@ -233,7 +233,7 @@ describe('buySign with max', () => {
 
   describe('is a no-op, returning the same state,', () => {
     const cases: Record<string, [GameState, Sign]> = {
-      'outside tending': [startFlow(withHoney(1000), 0), 'Leo'],
+      'outside tending': [startFocus(withHoney(1000), 0), 'Leo'],
       'with an honesty report owed': [withHoney(1000, { ...initialState(), honesty: { ...NONE_AWAY, awaySeconds: 60 } }), 'Leo'],
       'on a sealed sign': [withHoney(1e9), 'Gemini'],
       'when unaffordable': [withHoney(49), 'Leo'],

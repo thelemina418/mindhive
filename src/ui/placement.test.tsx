@@ -4,7 +4,7 @@ import { signal, type Signal } from '@preact/signals';
 import { App, type Picked } from './App';
 import { findAll } from './vnode.test-helper';
 import { advance, apply, initialState, type Action, type GameState, type Hex } from '../engine/engine';
-import { startFlow } from '../engine/flow.test-helper';
+import { startFocus } from '../engine/focus.test-helper';
 
 const noop = () => {};
 
@@ -21,7 +21,7 @@ describe('App', () => {
       return { tree, cell, row, available, click: (n: { props: Record<string, unknown> }) => (n.props.onClick as () => void)() };
     };
     const tending = initialState;
-    const flowing = () => startFlow(initialState(), 0);
+    const focusing = () => startFocus(initialState(), 0);
     const withSolOnA = () => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
 
     it('picks a glyph from the allowance, showing it inset and the open cells it can go to', () => {
@@ -99,14 +99,14 @@ describe('App', () => {
       expect(picked.value).toBeNull();
     });
 
-    it('picks and dispatches nothing during flow or a breather', () => {
+    it('picks and dispatches nothing during focus or a breather', () => {
       const breather: GameState = { ...initialState(), session: { ...initialState().session, mode: 'breather' } };
-      for (const s of [flowing(), breather]) {
+      for (const s of [focusing(), breather]) {
         const picked = signal<Picked | null>(null);
         const sent: Action[] = [];
         const view = ui(s, picked, sent);
-        // The flow screen shows no allowance to pick from at all.
-        if (s.session.mode === 'flow') expect(view.row('☉ Sol')).toBeUndefined();
+        // The focus screen shows no allowance to pick from at all.
+        if (s.session.mode === 'focus') expect(view.row('☉ Sol')).toBeUndefined();
         else view.click(view.row('☉ Sol'));
         view.click(view.cell('1,0'));
         expect(picked.value).toBeNull();
@@ -116,7 +116,7 @@ describe('App', () => {
 
     it('shows no cell as available outside tending, even with something picked', () => {
       const picked = signal<Picked | null>({ from: 'allowance', variety: 'Sol' });
-      expect(ui(flowing(), picked).available()).toEqual([]);
+      expect(ui(focusing(), picked).available()).toEqual([]);
     });
 
     it('draws a placed glyph as its planetary symbol with its variety name', () => {
@@ -137,26 +137,26 @@ describe('App', () => {
         initialState(),
       );
 
-    const flowing = (s: GameState): GameState => ({ ...s, session: { ...s.session, mode: 'flow' } });
+    const focusing = (s: GameState): GameState => ({ ...s, session: { ...s.session, mode: 'focus' } });
 
-    it('draws the Samekh line between ☉ and ☽ with its letter at the midpoint while Samekh is active in flow', () => {
-      const html = at(flowing(withSolAndLuna()));
+    it('draws the Samekh line between ☉ and ☽ with its letter at the midpoint while Samekh is active in focus', () => {
+      const html = at(focusing(withSolAndLuna()));
       const path = html.match(/<g[^>]*data-path="Samekh"[\s\S]*?<\/g>/)![0];
       // A at (15, 8.66) and B at (30, 17.32), in SVG units.
       expect(path).toMatch(/<line[^>]*x1="15(\.00)?"[^>]*y1="8\.66"[^>]*x2="30(\.00)?"[^>]*y2="17\.32"/);
       expect(path).toMatch(/<text[^>]*x="22\.50"[^>]*y="12\.99"[^>]*>ס<\/text>/);
     });
 
-    it('draws path lines in flow and in a breather, and not in tending', () => {
+    it('draws path lines in focus and in a breather, and not in tending', () => {
       const s = withSolAndLuna();
       expect(at(s)).not.toContain('data-path');
-      expect(at(flowing(s))).toContain('data-path="Samekh"');
+      expect(at(focusing(s))).toContain('data-path="Samekh"');
       expect(at({ ...s, session: { ...s.session, mode: 'breather' } })).toContain('data-path="Samekh"');
     });
 
     it('draws no Samekh line or letter without both a ☉ and a ☽ in one component', () => {
       const s = withSolAndLuna();
-      const html = at(flowing(apply(s, { type: 'remove', cell: B, at: 0 })));
+      const html = at(focusing(apply(s, { type: 'remove', cell: B, at: 0 })));
       expect(html).not.toContain('data-path');
       expect(html).not.toContain('ס');
     });
@@ -169,11 +169,11 @@ describe('App', () => {
         String(n.props.class).split(' ').includes('qi'),
       ).map((n) => ({ source: n.props['data-source'], tint: n.props['data-tint'] }));
     const withSolOnA = () => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
-    const inMode = (s: GameState, mode: 'flow' | 'breather'): GameState => ({ ...s, session: { ...s.session, mode } });
+    const inMode = (s: GameState, mode: 'focus' | 'breather'): GameState => ({ ...s, session: { ...s.session, mode } });
 
-    it('travel each route in flow and in a breather, and not in tending', () => {
+    it('travel each route in focus and in a breather, and not in tending', () => {
       expect(dots(withSolOnA())).toEqual([]);
-      for (const mode of ['flow', 'breather'] as const) {
+      for (const mode of ['focus', 'breather'] as const) {
         const seen = dots(inMode(withSolOnA(), mode));
         expect(seen.length).toBeGreaterThan(0);
         expect(seen.every((d) => d.source === '1,0')).toBe(true);
@@ -182,14 +182,14 @@ describe('App', () => {
 
     it('leave a stranded source without dots', () => {
       const solOnB = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 0 });
-      expect(dots(inMode(solOnB, 'flow'))).toEqual([]);
+      expect(dots(inMode(solOnB, 'focus'))).toEqual([]);
     });
 
     it('take the tint along the route: pale gold before Luna, Water after', () => {
       let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 0 });
       s = apply(s, { type: 'place', variety: 'Luna', cell: { q: 1, r: 0 }, at: 0 });
       // Sol on B → Luna on A → Heart: raw leaving Sol, Water leaving Luna.
-      expect(dots(inMode(s, 'flow'))).toEqual([
+      expect(dots(inMode(s, 'focus'))).toEqual([
         { source: '2,0', tint: 'raw' },
         { source: '2,0', tint: 'Water' },
       ]);
@@ -272,13 +272,13 @@ describe('App', () => {
       expect(sent).toEqual([]);
     });
 
-    it('drags nothing and dispatches nothing during flow or a breather', () => {
-      const flowing = startFlow(withSolOnA(), 0);
+    it('drags nothing and dispatches nothing during focus or a breather', () => {
+      const focusing = startFocus(withSolOnA(), 0);
       const breather: GameState = { ...withSolOnA(), session: { ...initialState().session, mode: 'breather' } };
-      for (const s of [flowing, breather]) {
+      for (const s of [focusing, breather]) {
         const froms = [(v: ReturnType<typeof ui>) => v.row('☽ Luna'), (v: ReturnType<typeof ui>) => v.cell('1,0')];
-        // The flow screen shows no allowance to drag from at all.
-        for (const from of s === flowing ? froms.slice(1) : froms) {
+        // The focus screen shows no allowance to drag from at all.
+        for (const from of s === focusing ? froms.slice(1) : froms) {
           const { sent, during, drag } = dragFrom(s, from, (v) => v.cell('2,0'));
           expect(during).toEqual([]);
           expect(sent).toEqual([]);
@@ -321,15 +321,15 @@ describe('App', () => {
       expect(ui(puzzle(), inspected).lines()[0]).toBe('Heart');
       ui(puzzle(), inspected).click('2,0');
       expect(ui(puzzle(), inspected).lines()[0]).not.toBe('Heart');
-      expect(ui(startFlow(puzzle(), 0), inspected).lines()[0]).not.toBe('Heart');
+      expect(ui(startFocus(puzzle(), 0), inspected).lines()[0]).not.toBe('Heart');
     });
 
-    it('fills with the clicked cell’s readout, in flow as in tending', () => {
+    it('fills with the clicked cell’s readout, in focus as in tending', () => {
       const inspected = signal<Hex | null>(null);
-      const flowing = startFlow(puzzle(), 0);
-      ui(flowing, inspected).click('1,0');
+      const focusing = startFocus(puzzle(), 0);
+      ui(focusing, inspected).click('1,0');
       expect(inspected.value).toEqual(A);
-      expect(ui(flowing, inspected).lines()).toEqual([
+      expect(ui(focusing, inspected).lines()).toEqual([
         '☽ Luna · Salt · tints 🜄',
         'Fixes 30% of passing qi into Tide',
         'On route from Sol · 1.8 qi/s through',
@@ -338,10 +338,10 @@ describe('App', () => {
       ]);
     });
 
-    it('updates its numbers as the state advances during flow', () => {
+    it('updates its numbers as the state advances during focus', () => {
       const inspected = signal<Hex | null>(A);
-      const flowing = startFlow(puzzle(), 0);
-      expect(ui(advance(flowing, 100, 'flow'), inspected).lines()[3]).toBe('Tide  54  · releases in next breather');
+      const focusing = startFocus(puzzle(), 0);
+      expect(ui(advance(focusing, 100, 'focus'), inspected).lines()[3]).toBe('Tide  54  · releases in next breather');
     });
 
     it('inspects a glyph clicked while tending and picks it up, as before', () => {

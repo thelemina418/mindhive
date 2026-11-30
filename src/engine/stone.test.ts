@@ -1,7 +1,7 @@
 /** The Philosopher's Stone (#52): Spirit at the Heart fills it in Rubedo instead of making honey. */
 import { describe, expect, it } from 'vitest';
 import { advance, apply, disclosure, fillStone, grimoireEntries, hiveRates, reveal, STAGES, stoneOpen, stoneStage, stoneTotal, SWARM, TUNING, type GameState } from './engine';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 import { GOALS } from './goal';
 import { D, eq, gt, gte, mul } from './num';
 import { swarmsPaying } from './saturn.test-helper';
@@ -24,13 +24,13 @@ describe('Spirit at the Heart in Rubedo', () => {
   });
 });
 
-/** `rubedo()` with the FOUR layout, a 25-minute flow session begun at 0. */
-const flowing = (s: GameState = laid(FOUR, rubedo())): GameState => startFlow(s, 0);
+/** `rubedo()` with the FOUR layout, a 25-minute focus session begun at 0. */
+const focusing = (s: GameState = laid(FOUR, rubedo())): GameState => startFocus(s, 0);
 
 describe('filling the Stone', () => {
-  it('fills by the Spirit arriving at the Heart × seconds in visible flow', () => {
-    const s = flowing();
-    const after = advance(s, 100, 'flow');
+  it('fills by the Spirit arriving at the Heart × seconds in visible focus', () => {
+    const s = focusing();
+    const after = advance(s, 100, 'focus');
     expect(eq(after.stone, mul(hiveRates(s).spirit, 100))).toBe(true);
     expect(after.stonesMade).toBe(0);
   });
@@ -44,15 +44,15 @@ describe('filling the Stone', () => {
   });
 
   it('fills nothing before Rubedo', () => {
-    expect(eq(advance(flowing(laid(FOUR)), 100, 'flow').stone, 0)).toBe(true);
+    expect(eq(advance(focusing(laid(FOUR)), 100, 'focus').stone, 0)).toBe(true);
   });
 });
 
-describe('hidden flow', () => {
-  /** A flow session with 100 s hidden, then ended so the report is owed. */
+describe('hidden focus', () => {
+  /** A focus session with 100 s hidden, then ended so the report is owed. */
   const owed = () => {
-    const hidden = apply(flowing(), { type: 'hide', at: 0 });
-    return apply(advance(hidden, 100, 'flow'), { type: 'endFlow', at: 100_000 });
+    const hidden = apply(focusing(), { type: 'hide', at: 0 });
+    return apply(advance(hidden, 100, 'focus'), { type: 'endFocus', at: 100_000 });
   };
 
   it('holds the Stone’s Spirit for the report: Working fills it, Not working fills nothing', () => {
@@ -64,9 +64,9 @@ describe('hidden flow', () => {
   });
 
   it('takes back nothing already credited when answered Not working', () => {
-    const trusted = advance(flowing(), 50, 'flow');
-    const hidden = advance(apply(trusted, { type: 'hide', at: 50_000 }), 100, 'flow');
-    const ended = apply(hidden, { type: 'endFlow', at: 150_000 });
+    const trusted = advance(focusing(), 50, 'focus');
+    const hidden = advance(apply(trusted, { type: 'hide', at: 50_000 }), 100, 'focus');
+    const ended = apply(hidden, { type: 'endFocus', at: 150_000 });
     expect(eq(apply(ended, { type: 'answerHonesty', working: false, at: 150_000 }).stone, trusted.stone)).toBe(true);
   });
 });

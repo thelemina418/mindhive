@@ -5,7 +5,7 @@ import { findAll } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
 import { initialState, NONE_AWAY, reveal, TUNING, type Action, type GameState } from '../engine/engine';
-import { startFlow } from '../engine/flow.test-helper';
+import { startFocus } from '../engine/focus.test-helper';
 
 /** A state after the first swarm holding `jelly` royal jelly and the given Queen levels, its reveals applied. */
 const swarmed = (jelly: number, queen: GameState['queen'] = {}, state: GameState = initialState()): GameState =>
@@ -77,7 +77,7 @@ describe('the Queen row', () => {
   });
 
   it('is not shown outside tending', () => {
-    expect(ui(startFlow(swarmed(1000), 0)).rows).toHaveLength(0);
+    expect(ui(startFocus(swarmed(1000), 0)).rows).toHaveLength(0);
   });
 
   it('uses gold and ground only, never an element hue', () => {

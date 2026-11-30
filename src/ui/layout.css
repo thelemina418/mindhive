@@ -56,6 +56,17 @@
 .session-bar .status {
   grid-area: status;
   white-space: nowrap;
+  /* The habit after the status word yields first: it is cut short before the clock or the controls move. */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* On phones the habit leaves the status word to the controls. */
+@media (max-width: 29.99rem) {
+  .session-bar .status .habit {
+    display: none;
+  }
 }
 
 /*
@@ -88,12 +99,49 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* In tending the clock is empty and gives its room to the main action. */
+/* In tending with no plan the clock is empty and gives its room to the main action. */
 .session-bar p.clock:empty {
   min-width: 0;
 }
 
-/* In flow the clock is the pause control: no box, an engraved mark beside the digits, a 44px hit area. */
+/* In tending the plan's habit sits beside its length, at the label size, without moving the digits off centre. */
+.bar-row > .clock {
+  position: relative;
+}
+
+.clock .plan {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-left: 0.5rem;
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  opacity: 0.72;
+}
+
+/* Phones keep the bar's row for the controls: the plan shows its length alone. */
+@media (max-width: 47.99rem) {
+  .clock .plan {
+    display: none;
+  }
+}
+
+/* Begin focus and its ▾, which drops the sheet to change the plan, as one pair. */
+.bar-main .begin {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.bar-main .plan-toggle {
+  min-width: 2.75rem;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+/* In focus the clock is the pause control: no box, an engraved mark beside the digits, a 44px hit area. */
 button.clock {
   min-height: 2.75rem;
   min-width: 2.75rem;
@@ -194,7 +242,7 @@ button.clock:focus-visible {
   transform-origin: left;
 }
 
-/* The Begin flow sheet, dropped from the bar over the map. */
+/* The Begin focus sheet, dropped from the bar over the map. */
 .session-bar .sheet {
   position: absolute;
   top: 100%;
@@ -203,7 +251,7 @@ button.clock:focus-visible {
   z-index: 3;
 }
 
-.sheet .begin-flow {
+.sheet .begin-focus {
   margin-left: auto;
   background: var(--ground);
 }

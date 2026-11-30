@@ -25,7 +25,7 @@ describe('the cadence loop (spec 03 acceptance)', () => {
     const host = createHost(start, 0);
 
     // Begin, 20 minutes visible, 5 minutes hidden: the session ends by itself at 25.
-    host.dispatch({ type: 'beginFlow', habit: 'h1', minutes: 25, at: 0 });
+    host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
     host.frame(1_200_000);
     host.dispatch({ type: 'hide', at: 1_200_000 });
     host.dispatch({ type: 'show', at: 1_600_000 });
@@ -56,8 +56,8 @@ describe('the cadence loop (spec 03 acceptance)', () => {
     expect(screen(s)).toContain('Breather complete · +960 honey · Tide released 0');
 
     reopened.dispatch({ type: 'dismiss', at: 5_230_000 });
-    expect(screen(reopened.state.value)).toContain('Begin flow');
-    reopened.dispatch({ type: 'beginFlow', habit: 'h1', minutes: 25, at: 5_240_000 });
-    expect(reopened.state.value.session.mode).toBe('flow');
+    expect(screen(reopened.state.value)).toContain('Begin focus');
+    reopened.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 5_240_000 });
+    expect(reopened.state.value.session.mode).toBe('focus');
   });
 });

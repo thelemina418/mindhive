@@ -28,14 +28,14 @@ describe('habits', () => {
     expect(create(s, 'Writing', 'Mercury')).toBe(s);
   });
 
-  describe('beginFlow', () => {
+  describe('beginFocus', () => {
     const writing = () => create(initialState(), 'Writing', 'Sun');
-    const begin = (s: GameState, habit: string, minutes: number) => apply(s, { type: 'beginFlow', habit, minutes, at: 5_000 });
+    const begin = (s: GameState, habit: string, minutes: number) => apply(s, { type: 'beginFocus', habit, minutes, at: 5_000 });
 
     for (const minutes of [25, 50, 90, 10, 37, 180]) {
-      it(`starts flow on a known habit for ${minutes} minutes, recording both`, () => {
+      it(`starts focus on a known habit for ${minutes} minutes, recording both`, () => {
         const s = begin(writing(), 'h1', minutes);
-        expect(s.session).toMatchObject({ mode: 'flow', since: 5_000, habit: 'h1', minutes });
+        expect(s.session).toMatchObject({ mode: 'focus', since: 5_000, habit: 'h1', minutes });
       });
     }
 
@@ -46,24 +46,24 @@ describe('habits', () => {
       }
     });
 
-    it('is refused while honesty is owed, or already in flow', () => {
+    it('is refused while honesty is owed, or already in focus', () => {
       let s = begin(writing(), 'h1', 25);
       expect(begin(s, 'h1', 50)).toBe(s);
       s = apply(s, { type: 'hide', at: 5_000 });
       s = apply(s, { type: 'show', at: 65_000 });
       // The 60 s hidden are owed once the session ends.
       s = { ...s, session: { ...s.session, provisional: { ...s.session.provisional, awaySeconds: 60 } } };
-      s = apply(s, { type: 'endFlow', at: 65_000 });
+      s = apply(s, { type: 'endFocus', at: 65_000 });
       expect(s.honesty).not.toBeNull();
       expect(begin(s, 'h1', 25)).toBe(s);
     });
 
-    it('remembers the last-used habit, through the end of the session', () => {
+    it('remembers the last-used habit in the plan, through the end of the session', () => {
       let s = create(writing(), 'Reading', 'Moon');
-      expect(s.lastHabit).toBeNull();
+      expect(s.plan.habit).toBeNull();
       s = begin(s, 'h2', 25);
-      s = apply(s, { type: 'endFlow', at: 10_000 });
-      expect(s.lastHabit).toBe('h2');
+      s = apply(s, { type: 'endFocus', at: 10_000 });
+      expect(s.plan.habit).toBe('h2');
       expect(s.session).toMatchObject({ mode: 'tending', habit: null, minutes: null });
     });
   });

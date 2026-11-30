@@ -14,7 +14,7 @@ import {
 } from './engine';
 import { D, type Num } from './num';
 import { CATALOGUE, type Element } from './catalogue';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 
 /** Ring 1, east of the Heart. */
 const A: Hex = { q: 1, r: 0 };
@@ -210,7 +210,7 @@ describe('Lamed (♂–☉): element-locked qliphoth take qi of another tint at 
     hiveRates(layout({ glyphs: at([A, 'Sol'], ...more), target: LOCKED, locks: lock ? { [keyOf(LOCKED)]: lock } : {} }));
 
   it('without Lamed, a Water-locked qliphah takes none of Sol’s raw qi', () => {
-    // Luna off the route changes no rate in flow; Samekh acts only on a breather's release.
+    // Luna off the route changes no rate in focus; Samekh acts only on a breather's release.
     expect(near(rates('Water', [SW_OF_A, 'Luna']).diversion[keyOf(LOCKED)], 0)).toBe(true);
   });
 
@@ -253,7 +253,7 @@ describe('Mem (♂–☿): a conquest weakens each qliphah beside it by 10% of i
    */
   const afterConquest = (absorbed: Record<CellKey, Num>, ...west: [Hex, Variety][]) => {
     const s = layout({ glyphs: at([A, 'Sol'], ...west), target: TARGET, absorbed: { [keyOf(TARGET)]: D(999), ...absorbed }, swarms: 0 });
-    const after = advance(startFlow(s, 0, 90), 60, 'flow');
+    const after = advance(startFocus(s, 0, 90), 60, 'focus');
     expect(after.hive.conquered).toContain(keyOf(TARGET));
     return Object.fromEntries(Object.entries(after.absorbed).map(([k, n]) => [k, n.toNumber()]));
   };

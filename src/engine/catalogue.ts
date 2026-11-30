@@ -311,7 +311,7 @@ export interface VarietyInfo {
   readonly closes?: 'along' | 'across' | 'inward';
   /**
    * True when the glyph leaves a crystal on its cell at the end of each
-   * credited flow session in which qi passes through it (Kronos, Shabbathai, Kaiwan).
+   * credited focus session in which qi passes through it (Kronos, Shabbathai, Kaiwan).
    */
   readonly crystallises?: true;
   /**
@@ -376,7 +376,7 @@ export interface VarietyInfo {
   readonly store?: 'Tide';
   /**
    * The glyph's principle, applied once to the qi passing through it; the
-   * router then applies `tint`. `fixing` is true in flow, when Salt fixes qi
+   * router then applies `tint`. `fixing` is true in focus, when Salt fixes qi
    * into Tide, and false in a breather, when it fixes nothing.
    */
   readonly step: (qi: Qi, fixing: boolean) => Qi;
@@ -388,7 +388,7 @@ const sulphur = (qi: Qi): Qi => ({ ...qi, rate: mul(qi.rate, TUNING.sulphur) });
 /** Mercury: passes qi on without loss. */
 const mercury = (qi: Qi): Qi => qi;
 
-/** Salt: in flow, fixes its share of the qi entering the glyph into Tide; in a breather, nothing. */
+/** Salt: in focus, fixes its share of the qi entering the glyph into Tide; in a breather, nothing. */
 const salt = (qi: Qi, fixing: boolean): Qi =>
   fixing ? { ...qi, rate: mul(qi.rate, 1 - TUNING.salt), fixed: add(qi.fixed, mul(qi.rate, TUNING.salt)) } : qi;
 

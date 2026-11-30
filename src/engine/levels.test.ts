@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, apply, initialState, levelProgress, placedCount, planetLevel, remaining } from './engine';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 
 const H = 3600;
 
@@ -52,7 +52,7 @@ describe('allowance', () => {
 
 describe('crediting a planet', () => {
   it('30 credited minutes on a ☉ habit gives ☉ level 1 and ☉ allowance 2; ☽ is unchanged', () => {
-    const s = advance(startFlow(initialState(), 0), 1800, 'flow');
+    const s = advance(startFocus(initialState(), 0), 1800, 'focus');
     expect(s.planetTime).toEqual({ Sun: 1800 });
     expect(planetLevel(s.planetTime.Sun ?? 0)).toBe(1);
     expect(remaining(s, 'Sun')).toBe(2);
@@ -61,13 +61,13 @@ describe('crediting a planet', () => {
 
   it('a new allowance is an unplaced glyph: Sol placed earlier stays, and one more can go', () => {
     let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 0 });
-    s = advance(startFlow(s, 0), 1800, 'flow');
+    s = advance(startFocus(s, 0), 1800, 'focus');
     expect(placedCount(s.hive, 'Sun')).toBe(1);
     expect(remaining(s, 'Sun')).toBe(1);
   });
 
-  it('paused flow credits no planet time', () => {
-    let s = advanceTo(startFlow(initialState(), 0), 0);
+  it('paused focus credits no planet time', () => {
+    let s = advanceTo(startFocus(initialState(), 0), 0);
     s = apply(s, { type: 'pause', at: 0 });
     s = advanceTo(s, 600_000);
     expect(s.planetTime).toEqual({});
@@ -75,9 +75,9 @@ describe('crediting a planet', () => {
 
   /** A ☉ session with 30 minutes hidden, ended; the habit then re-attuned to ☽ before the report. */
   const hiddenThenReattuned = () => {
-    let s = apply(startFlow(initialState(), 0), { type: 'hide', at: 0 });
-    s = advance(s, 1800, 'flow');
-    s = apply(s, { type: 'endFlow', at: 1_800_000 });
+    let s = apply(startFocus(initialState(), 0), { type: 'hide', at: 0 });
+    s = advance(s, 1800, 'focus');
+    s = apply(s, { type: 'endFocus', at: 1_800_000 });
     return apply(s, { type: 'reattune', habit: 'h1', planet: 'Moon', at: 1_800_000 });
   };
 
@@ -87,12 +87,12 @@ describe('crediting a planet', () => {
     expect(remaining(s, 'Sun')).toBe(2);
   });
 
-  it('hidden time re-attuned mid-flow credits each planet the time earned on it, once Working', () => {
-    let s = apply(startFlow(initialState(), 0), { type: 'hide', at: 0 });
-    s = advance(s, 600, 'flow');
+  it('hidden time re-attuned mid-focus credits each planet the time earned on it, once Working', () => {
+    let s = apply(startFocus(initialState(), 0), { type: 'hide', at: 0 });
+    s = advance(s, 600, 'focus');
     s = apply(s, { type: 'reattune', habit: 'h1', planet: 'Moon', at: 600_000 });
-    s = advance(s, 1200, 'flow');
-    s = apply(s, { type: 'endFlow', at: 1_800_000 });
+    s = advance(s, 1200, 'focus');
+    s = apply(s, { type: 'endFocus', at: 1_800_000 });
     s = apply(s, { type: 'answerHonesty', working: true, at: 1_800_000 });
     expect(s.planetTime).toEqual({ Sun: 600, Moon: 1200 });
     expect(s.credited).toBe(1800);
@@ -105,10 +105,10 @@ describe('crediting a planet', () => {
   });
 
   it('after re-attuning, earned time stays on the old planet and new time goes to the new one', () => {
-    let s = advance(startFlow(initialState(), 0), 1800, 'flow');
-    s = apply(s, { type: 'endFlow', at: 1_800_000 });
+    let s = advance(startFocus(initialState(), 0), 1800, 'focus');
+    s = apply(s, { type: 'endFocus', at: 1_800_000 });
     s = apply(s, { type: 'reattune', habit: 'h1', planet: 'Moon', at: 1_800_000 });
-    s = advance(startFlow(s, 1_800_000), 600, 'flow');
+    s = advance(startFocus(s, 1_800_000), 600, 'focus');
     expect(s.planetTime).toEqual({ Sun: 1800, Moon: 600 });
     expect(planetLevel(s.planetTime.Sun!)).toBe(1);
   });

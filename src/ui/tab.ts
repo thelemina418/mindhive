@@ -58,7 +58,7 @@ export interface Tab {
 }
 
 /** Actions that change the cadence: each is saved at once. */
-const CADENCE = new Set<Action['type']>(['beginFlow', 'endFlow', 'pause', 'resume', 'answerHonesty', 'takeBreather', 'endBreather']);
+const CADENCE = new Set<Action['type']>(['beginFocus', 'endFocus', 'pause', 'resume', 'answerHonesty', 'takeBreather', 'endBreather']);
 
 export function createTab({ storage, claims, page, now, fresh, id = Math.random().toString(36).slice(2) }: TabOptions): Tab {
   const store = createSaveStore(storage, { now });

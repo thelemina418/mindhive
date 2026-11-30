@@ -34,13 +34,24 @@ describe('UI copy', () => {
   it('is collected from the component sources', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
     expect(all).toEqual(
-      expect.arrayContaining(['Begin flow', 'Not working', 'Open in another tab ·', 'Heart', 'Qliphah', 'Unmapped']),
+      expect.arrayContaining(['Begin focus', 'Not working', 'Open in another tab ·', 'Heart', 'Qliphah', 'Unmapped']),
     );
   });
 
-  it('includes the Begin flow dialog', () => {
+  it('includes the Begin focus dialog', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
-    expect(all).toEqual(expect.arrayContaining(['Begin flow', '+ New habit', 'Habit', 'Length', 'custom', 'Begin', 'Cancel']));
+    expect(all).toEqual(expect.arrayContaining(['Begin focus', '+ New habit', 'Habit', 'Length', 'custom', 'Begin', 'Cancel']));
+  });
+
+  it('names the session the focus session, with its plan and untimed length (spec 10)', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    expect(all).toEqual(expect.arrayContaining(['Begin focus', 'In focus', 'Change plan', '▾', 'untimed']));
+  });
+
+  it('keeps flow for qi alone: no copy calls the session flow', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    // The one bare 'flow' is the map's class for qi in motion, not copy the player reads.
+    expect(all.filter((s) => /\bflow\b/i.test(s) && s !== 'flow')).toEqual([]);
   });
 
   it('includes the end-of-session summary', () => {

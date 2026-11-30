@@ -31,7 +31,7 @@ describe('Selene, ☽’s second variety', () => {
   });
 });
 
-describe('Selene in flow', () => {
+describe('Selene in focus', () => {
   const A: Hex = { q: 1, r: 0 };
   // Beside both A and the Heart, off every route.
   const N: Hex = { q: 1, r: -1 };
@@ -84,7 +84,7 @@ describe('Selene in a breather', () => {
     expect(rates.byCell[keyOf(A)]?.drain).toBe(0);
   });
 
-  it('spares nothing in flow: the same glyph is drained as usual', () => {
+  it('spares nothing in focus: the same glyph is drained as usual', () => {
     const rates = hiveRates(run(albedo, place('Sol', A), place('Selene', N)));
     expect(rates.byCell[keyOf(A)]?.drain).toBeCloseTo(0.15);
   });

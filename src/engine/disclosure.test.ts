@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { advance, apply, disclosure, grimoireEntries, initialState, reveal, type GameState } from './engine';
 import { D } from './num';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 
-const SEVEN = ['hive', 'Sol', 'Luna', 'qliphah', 'honey', 'goal', 'beginFlow'];
+const SEVEN = ['hive', 'Sol', 'Luna', 'qliphah', 'honey', 'goal', 'beginFocus'];
 
 describe('disclosure', () => {
   it('reports exactly the seven first-screen elements for a fresh game', () => {
@@ -11,13 +11,13 @@ describe('disclosure', () => {
   });
 
   it('keeps the seven while the first session runs', () => {
-    const flowing = advance(startFlow(initialState(), 0), 60, 'flow');
-    expect(disclosure(flowing)).toEqual(SEVEN);
+    const focusing = advance(startFocus(initialState(), 0), 60, 'focus');
+    expect(disclosure(focusing)).toEqual(SEVEN);
   });
 
   it('adds the Almanac and Grimoire once the first session has ended', () => {
-    const flowing = advance(startFlow(initialState(), 0), 60, 'flow');
-    const ended = apply(flowing, { type: 'endFlow', at: 60_000 });
+    const focusing = advance(startFocus(initialState(), 0), 60, 'focus');
+    const ended = apply(focusing, { type: 'endFocus', at: 60_000 });
     expect(disclosure(ended)).toEqual([...SEVEN, 'almanac', 'grimoire']);
   });
 
@@ -43,8 +43,8 @@ describe('disclosure', () => {
 
     it('is disclosed when real production first reaches 50 honey', () => {
       const sol = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
-      const flowed = advance(startFlow(sol, 0), 60, 'flow');
-      expect(disclosure(flowed)).toContain('zodiac');
+      const focused = advance(startFocus(sol, 0), 60, 'focus');
+      expect(disclosure(focused)).toContain('zodiac');
     });
 
     it('stays disclosed after the honey is spent below every cost', () => {

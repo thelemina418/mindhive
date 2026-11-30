@@ -8,10 +8,12 @@ import type { CellKey, Hex, Hive, Planet, SigilKind, Variety } from './hive';
 import type { Concept, Grimoire } from './grimoire';
 
 /**
- * The three things the player can be doing (philosophy.md). Flow and breather
- * produce; tending is frozen.
+ * The three things the player can be doing (philosophy.md). Focus and breather
+ * produce; tending is frozen. Saves before version 20 call the focus session
+ * `flow`: the save keeps every field name, and only this mode's value was
+ * migrated (spec 10).
  */
-export type Mode = 'flow' | 'breather' | 'tending';
+export type Mode = 'focus' | 'breather' | 'tending';
 
 /**
  * The whole game, as plain data. Every economy value is a `Num`; timestamps are
@@ -24,14 +26,14 @@ export interface GameState {
   readonly swarms: number;
   readonly honey: Num;
   /**
-   * Honey made since the hive was founded, in flow and breathers (confirmed
-   * hidden flow included), whatever has been spent: what royal jelly scales by.
+   * Honey made since the hive was founded, in focus and breathers (confirmed
+   * hidden focus included), whatever has been spent: what royal jelly scales by.
    * Reset by a swarm.
    */
   readonly hiveHoney: Num;
   /** The swarm currency, paid by each swarm and kept across all of them. */
   readonly royalJelly: Num;
-  /** Qi fixed by ☽ glyphs during flow, held for the next breather. */
+  /** Qi fixed by ☽ glyphs during focus, held for the next breather. */
   readonly tide: Num;
   /**
    * The hive's cells, their contents, the arc's max radius and the base
@@ -57,13 +59,13 @@ export interface GameState {
    */
   readonly credited: number;
   /**
-   * Credited flow seconds per planet, from habits attuned to it: what planet
+   * Credited focus seconds per planet, from habits attuned to it: what planet
    * levels key off. Real-life progress (ADR-0002): only ever rises.
    */
   readonly planetTime: Readonly<Partial<Record<Planet, number>>>;
   /** Whether the host last reported the tab as visible. */
   readonly visible: boolean;
-  /** The honesty report owed for ended flow sessions, or null once answered. */
+  /** The honesty report owed for ended focus sessions, or null once answered. */
   readonly honesty: Away | null;
   /**
    * Wall-clock ms of the last clock event the state was brought up to with
@@ -78,16 +80,20 @@ export interface GameState {
   readonly habits: readonly Habit[];
   /** How many habits have ever been made; the next habit's id is `h` + (this + 1). */
   readonly habitCount: number;
-  /** The habit of the most recent flow session, preselected for the next; null before the first. */
-  readonly lastHabit: string | null;
   /**
-   * The result of the last flow session or breather, shown in tending until
-   * `dismiss` or the next `beginFlow` or `takeBreather`; null when there is
+   * The plan: the habit and length the next focus session will use, set by
+   * every begin and kept between sessions. With both set, Begin focus starts
+   * at once.
+   */
+  readonly plan: Plan;
+  /**
+   * The result of the last focus session or breather, shown in tending until
+   * `dismiss` or the next `beginFocus` or `takeBreather`; null when there is
    * none to show. While an honesty report is owed it holds only the trusted
    * part, and is settled when the report is answered.
    */
   readonly report: SessionReport | BreatherReport | null;
-  /** Every ended flow session and breather, and every swarm, oldest first. Append-only real-life record (ADR-0002). */
+  /** Every ended focus session and breather, and every swarm, oldest first. Append-only real-life record (ADR-0002). */
   readonly history: readonly HistoryEntry[];
   /** The length in seconds of the banked breather, or null when none is banked. At most one is held. */
   readonly banked: number | null;
@@ -150,6 +156,15 @@ export interface GameState {
    * game, and kept across swarms. Acts only in an arc whose rules have `autoSwarm`.
    */
   readonly autoSwarm: AutoSwarm;
+}
+
+/** A focus session's length: whole minutes, or untimed (counting up, ending by itself at `TUNING.focusLengths.untimed`). */
+export type Length = number | 'untimed';
+
+/** The habit and length the next focus session will use; either is null while unset. */
+export interface Plan {
+  readonly habit: string | null;
+  readonly length: Length | null;
 }
 
 /** The auto-swarm setting: on or off, and its royal jelly threshold (null for none set). */
@@ -229,7 +244,7 @@ export interface BreatherReport extends BreatherEntry {
   readonly swarmed?: Num;
 }
 
-/** One ended flow session, as the history keeps it. `at` is its end (wall-clock ms). */
+/** One ended focus session, as the history keeps it. `at` is its end (wall-clock ms). */
 export interface SessionEntry {
   readonly kind: 'session';
   readonly at: number;
@@ -248,7 +263,7 @@ export interface SwarmEntry {
   readonly swarms: number;
 }
 
-/** One entry of the history: a flow session, a breather or a swarm. */
+/** One entry of the history: a focus session, a breather or a swarm. */
 export type HistoryEntry = SessionEntry | BreatherEntry | SwarmEntry;
 
 /** `state` with `made` honey made by the hive: added to honey and to the hive's honey made. */
@@ -274,7 +289,7 @@ export const jellyPaid = (state: Pick<GameState, 'history'>): Num =>
 /** Whether a history entry or report is a breather's. */
 export const isBreather = (e: HistoryEntry): e is BreatherEntry => e.kind === 'breather';
 
-/** Whether a history entry is a flow session's. */
+/** Whether a history entry is a focus session's. */
 export const isSession = (e: HistoryEntry): e is SessionEntry => e.kind === 'session';
 
 /**
@@ -318,12 +333,12 @@ export const habitById = (state: Pick<GameState, 'habits'>, id: string | null): 
 export const sessionPlanet = (state: Pick<GameState, 'habits' | 'session'>): Planet | null =>
   habitById(state, state.session.habit)?.planet ?? null;
 
-/** Provisional (hidden flow) time and the production held back with it. */
+/** Provisional (hidden focus) time and the production held back with it. */
 export interface Away {
   readonly awaySeconds: number;
-  /** Honey made in hidden flow. */
+  /** Honey made in hidden focus. */
   readonly held: Num;
-  /** Tide fixed in hidden flow. */
+  /** Tide fixed in hidden focus. */
   readonly tide: Num;
   /**
    * The seconds each planet would be credited if confirmed as Working: those
@@ -332,20 +347,21 @@ export interface Away {
    */
   readonly planets: Readonly<Partial<Record<Planet, number>>>;
   /**
-   * Qi diverted into the target in hidden flow, held for the report: Working
+   * Qi diverted into the target in hidden focus, held for the report: Working
    * adds it to `absorbed` (and may conquer), Not working drops it. Never more
    * than the target's remaining resistance.
    */
   readonly diverted: Num;
-  /** Spirit that would have filled the Stone in hidden flow, held for the report: Working fills it, Not working drops it. */
+  /** Spirit that would have filled the Stone in hidden focus, held for the report: Working fills it, Not working drops it. */
   readonly stone: Num;
 }
 
 export const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO, tide: ZERO, planets: {}, diverted: ZERO, stone: ZERO };
 
 /**
- * What the player is doing now, and since when (wall-clock ms). A flow session
- * records its habit and planned length in minutes (null outside flow), its
+ * What the player is doing now, and since when (wall-clock ms). A focus session
+ * records its habit and planned length in minutes (null for an untimed
+ * session, and outside focus), its
  * trusted seconds (already credited), its provisional seconds (hidden, held
  * for the honesty report) and whether it is paused (a paused session passes no
  * time: nothing credited or made, and the countdown frozen). It also counts the
@@ -393,8 +409,9 @@ export const session = (mode: Mode, since: number | null, habit: string | null =
  * timestamps without the engine ever reading a clock.
  */
 export type Action =
-  | { readonly type: 'beginFlow'; readonly habit: string; readonly minutes: number; readonly at: number }
-  | { readonly type: 'endFlow'; readonly at: number }
+  /** `minutes` null begins an untimed session. */
+  | { readonly type: 'beginFocus'; readonly habit: string; readonly minutes: number | null; readonly at: number }
+  | { readonly type: 'endFocus'; readonly at: number }
   | { readonly type: 'pause'; readonly at: number }
   | { readonly type: 'resume'; readonly at: number }
   | { readonly type: 'createHabit'; readonly name: string; readonly planet: Planet; readonly at: number }

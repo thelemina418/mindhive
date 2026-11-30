@@ -17,7 +17,7 @@ import {
   type Variety,
 } from './engine';
 import { CATALOGUE, TUNING } from './catalogue';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 
 /** A game with ♄ unsealed and `hours` of credited ♄ time: Citrinitas, or Rubedo once the Abyss is `crossed`. */
 function saturnAt(hours: number, crossed: boolean): GameState {
@@ -113,7 +113,7 @@ describe('Kaiwan (♄): crystals', () => {
   /** Sol outward of a Kaiwan on X, its qi turned along ring 2 by B and in by A. */
   const turned = () => layout({ [keyOf(OUT)]: 'Sol', [keyOf(X)]: 'Kaiwan', [keyOf(B)]: 'Hermes', [keyOf(A)]: 'Hermes' });
   /** A visible 10-minute session on `s`, ended. */
-  const session = (s: GameState) => apply(advance(startFlow(s, 0), 600, 'flow'), { type: 'endFlow', at: 1_500_000 });
+  const session = (s: GameState) => apply(advance(startFocus(s, 0), 600, 'focus'), { type: 'endFocus', at: 1_500_000 });
 
   it('a credited session crystallises the cell of a Kaiwan qi passes through', () => {
     expect(session(turned()).hive.crystals).toEqual([keyOf(X)]);

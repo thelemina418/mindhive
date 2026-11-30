@@ -8,8 +8,8 @@ The rules for how Mindhive looks, speaks and reveals itself. They are binding on
 |---|---|---|
 | Focus session | Works in real life. Watches if they want to. No input needed. | Produces. Qi moves, honey rises, bars fill. |
 | Tending | Spends, arranges, plans. This is where the excitement built up during work gets released. | Frozen. Produces nothing. |
-| Breather | Steps away from the screen. | Progresses more strongly than in flow, with breather-only effects. |
-| Return | Starts the next flow session. | — |
+| Breather | Steps away from the screen. | Progresses more strongly than in focus, with breather-only effects. |
+| Return | Starts the next focus session. | — |
 
 A finished focus session banks one breather, and at most one is held. It pays out only if taken in full. The focus screen never asks for anything. Its job is anticipation, and the focus panel's per-sign counts carry it (`♌ Leo · 3 · ×2`: what the honey would buy now).
 
@@ -20,7 +20,7 @@ A finished focus session banks one breather, and at most one is held. It pays ou
 - **Planets are identified by glyph shape**, drawn in gold.
 - **Qliphoth** are broken, dim, inverted line work.
 - **State grammar**: muted outline = unavailable, clear outline = available, inset = selected, engraved = owned. Colour is never the only signal.
-- Desktop browser first. On a phone, nothing may break (readable flow screen, no overflow) until a dedicated pass.
+- Desktop browser first. On a phone, nothing may break (readable focus screen, no overflow) until a dedicated pass.
 
 ## Words
 

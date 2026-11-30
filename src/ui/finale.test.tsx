@@ -7,7 +7,7 @@ import { leaveFinaleByKey } from './Finale';
 import { findAll } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { apply, type Action, type GameState } from '../engine/engine';
-import { startFlow } from '../engine/flow.test-helper';
+import { startFocus } from '../engine/focus.test-helper';
 import { afterSaturn, FOUR, laid } from '../engine/spirit.test-helper';
 
 /** The FOUR layout in Rubedo with the first Stone made. */
@@ -51,12 +51,12 @@ describe('the finale', () => {
     leaveFinaleByKey(made(), (a) => sent.push(a), 99);
     expect(sent).toEqual([{ type: 'seeFinale', at: 99 }]);
     leaveFinaleByKey(apply(made(), { type: 'seeFinale', at: 0 }), (a) => sent.push(a), 100);
-    leaveFinaleByKey(startFlow(made(), 0), (a) => sent.push(a), 101);
+    leaveFinaleByKey(startFocus(made(), 0), (a) => sent.push(a), 101);
     expect(sent).toHaveLength(1);
   });
 
-  it('never shows during flow or a breather', () => {
-    expect(ui(startFlow(made(), 0)).finale).toBeUndefined();
+  it('never shows during focus or a breather', () => {
+    expect(ui(startFocus(made(), 0)).finale).toBeUndefined();
     const s = made();
     expect(ui({ ...s, session: { ...s.session, mode: 'breather', since: 0 } }).finale).toBeUndefined();
   });

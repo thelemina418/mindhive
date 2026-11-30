@@ -6,7 +6,7 @@ import { D, eq, gt } from './num';
 import { besideSaturn, SATURN_JELLY, saturnHive } from './saturn.test-helper';
 import { ABYSS_JELLY, besideSupernals, citrinitasState } from './abyss.test-helper';
 import { isTargetable } from './target';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => i * 7919 + 1);
 const ALL: Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
@@ -128,11 +128,11 @@ describe('reaching the Supernals sanctum', () => {
 });
 
 describe('crossing the Abyss', () => {
-  /** The meeting fixture in a Citrinitas game, its Supernals sanctum beside T one qi short, then a minute of visible flow. */
+  /** The meeting fixture in a Citrinitas game, its Supernals sanctum beside T one qi short, then a minute of visible focus. */
   const crossing = (): GameState => {
     const s = supernalsAt({ ...laid(FOUR), swarms: 3, unsealed: ALL }, BESIDE_T);
     const nearly = { ...s, absorbed: { [keyOf(BESIDE_T)]: D(1e6 - 1) } };
-    return advance(startFlow(nearly, 0), 60, 'flow');
+    return advance(startFocus(nearly, 0), 60, 'focus');
   };
 
   it('starts not crossed', () => {
@@ -147,13 +147,13 @@ describe('crossing the Abyss', () => {
   });
 
   it('counts as a sanctum for royal jelly', () => {
-    const crossed = apply(crossing(), { type: 'endFlow', at: 60_000 });
+    const crossed = apply(crossing(), { type: 'endFocus', at: 60_000 });
     const plain = { ...crossed, hive: { ...crossed.hive, sanctums: {} } };
     expect(jellyGain({ ...crossed, hiveHoney: D(0) }).toNumber()).toBe(jellyGain({ ...plain, hiveHoney: D(0) }).toNumber() + TUNING.jelly.sanctum);
   });
 
   it('is kept by every swarm, whose hives lay the Supernals cell open', () => {
-    const ended = apply(crossing(), { type: 'endFlow', at: 60_000 });
+    const ended = apply(crossing(), { type: 'endFocus', at: 60_000 });
     const swarmed = apply(apply(ended, { type: 'dismiss', at: 60_000 }), { type: 'swarm', at: 60_000 });
     expect(swarmed.swarms).toBe(4);
     expect(swarmed.abyssCrossed).toBe(true);

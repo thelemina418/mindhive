@@ -1,4 +1,4 @@
-/** The Philosopher's Stone in the UI (#52): the Heart's Inspector, the flow screen's bar, the summary and the Heart's mark. */
+/** The Philosopher's Stone in the UI (#52): the Heart's Inspector, the focus screen's bar, the summary and the Heart's mark. */
 import { describe, expect, it } from 'vitest';
 import { signal } from '@preact/signals';
 import { App } from './App';
@@ -16,7 +16,7 @@ const noop = () => {};
 const HEART = { q: 0, r: 0 };
 const tree = (state: GameState) =>
   App({ state: signal(state), dispatch: noop, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) });
-const flowing = (s: GameState): GameState => ({ ...s, session: { ...s.session, mode: 'flow', habit: null, minutes: 25, since: 0 } });
+const focusing = (s: GameState): GameState => ({ ...s, session: { ...s.session, mode: 'focus', habit: null, minutes: 25, since: 0 } });
 /** The FOUR layout in Rubedo, `stone` Spirit gathered. */
 const rubedo = (stone = 0, jelly = Math.max(...TUNING.stone.jelly)): GameState => laid(FOUR, { ...afterSaturn(), abyssCrossed: true, history: swarmsPaying(jelly), stone: D(stone) });
 const [black, white] = TUNING.stone.stages;
@@ -46,29 +46,29 @@ describe('the Heart’s Inspector in Rubedo', () => {
   });
 });
 
-describe('the flow screen', () => {
+describe('the focus screen', () => {
   it('shows the Stone’s bar in place of the Conquest bar with no target', () => {
-    const lines = readouts(flowing(rubedo(black / 2)));
+    const lines = readouts(focusing(rubedo(black / 2)));
     expect(lines).toContain('Stone · Black ▕█████░░░░░▏ 50%');
     expect(lines.some((l) => l.startsWith('Conquest'))).toBe(false);
   });
 
   it('shows it beneath the Conquest bar while a target is set', () => {
     const s = rubedo(black / 2);
-    const lines = readouts(flowing({ ...s, hive: { ...s.hive, target: { q: 1, r: -1 } } }));
+    const lines = readouts(focusing({ ...s, hive: { ...s.hive, target: { q: 1, r: -1 } } }));
     const conquest = lines.findIndex((l) => l.startsWith('Conquest'));
     expect(conquest).toBeGreaterThanOrEqual(0);
     expect(lines.indexOf('Stone · Black ▕█████░░░░░▏ 50%')).toBe(conquest + 1);
   });
 
   it('shows Multiplicatio under the Stone’s bar once a Stone is made, and none before', () => {
-    const lines = readouts(flowing({ ...rubedo(0), stonesMade: 2 }));
+    const lines = readouts(focusing({ ...rubedo(0), stonesMade: 2 }));
     expect(lines.indexOf('Multiplicatio · 2 · ×1\u2009000')).toBe(lines.findIndex((l) => l.startsWith('Stone ·')) + 1);
-    expect(readouts(flowing(rubedo(black / 2))).some((l) => l.startsWith('Multiplicatio'))).toBe(false);
+    expect(readouts(focusing(rubedo(black / 2))).some((l) => l.startsWith('Multiplicatio'))).toBe(false);
   });
 
   it('shows no Stone before the crossing', () => {
-    expect(readouts(flowing(laid(FOUR))).some((l) => l.startsWith('Stone'))).toBe(false);
+    expect(readouts(focusing(laid(FOUR))).some((l) => l.startsWith('Stone'))).toBe(false);
   });
 });
 

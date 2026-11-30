@@ -6,7 +6,7 @@ import type { VNode } from 'preact';
 import { findAll } from './vnode.test-helper';
 import { D } from '../engine/num';
 import { advance, apply, goal, initialState, type GameState } from '../engine/engine';
-import { startFlow } from '../engine/flow.test-helper';
+import { startFocus } from '../engine/focus.test-helper';
 import { allCss } from './css.test-helper';
 
 const THIN = '\u2009';
@@ -170,7 +170,7 @@ describe('App', () => {
     };
     /** A first session of one minute, ended and dismissed back to tending. */
     const played = () => {
-      const s = apply(advance(startFlow(initialState(), 0), 60, 'flow'), { type: 'endFlow', at: 60_000 });
+      const s = apply(advance(startFocus(initialState(), 0), 60, 'focus'), { type: 'endFocus', at: 60_000 });
       return apply(s, { type: 'dismiss', at: 60_000 });
     };
 
@@ -184,8 +184,8 @@ describe('App', () => {
       // Honey 0 and the Goal.
       expect(html).toContain('Honey</span> · <span class="number">0<');
       expect(html).toContain(goal(initialState()));
-      // Begin flow in the bar, and Sol and Luna, unplaced: the only controls.
-      expect(v.buttons()).toEqual(['Begin flow', '☉ Sol · 1 left', '☽ Luna · 1 left']);
+      // Begin focus in the bar, and Sol and Luna, unplaced: the only controls.
+      expect(v.buttons()).toEqual(['Begin focus', '☉ Sol · 1 left', '☽ Luna · 1 left']);
       // Nothing else: the bar, the ledger, and the map beside the side column.
       const screen = v.tree() as VNode<{ children: unknown[] }>;
       expect(screen.props.children.filter(Boolean)).toHaveLength(3);
@@ -198,11 +198,11 @@ describe('App', () => {
 
     it('shows the Almanac and Grimoire entries once the first session has ended', () => {
       const v = ui(played());
-      expect(v.buttons()).toEqual(expect.arrayContaining(['Almanac', 'Grimoire', 'Begin flow']));
+      expect(v.buttons()).toEqual(expect.arrayContaining(['Almanac', 'Grimoire', 'Begin focus']));
     });
 
-    it('keeps the entries in the bar on the flow screen, beside the clock (Pause) and End', () => {
-      const v = ui(startFlow(played(), 120_000));
+    it('keeps the entries in the bar on the focus screen, beside the clock (Pause) and End', () => {
+      const v = ui(startFocus(played(), 120_000));
       expect(v.buttons()).toEqual(['Pause', 'End', 'Hive', 'Almanac', 'Grimoire']);
     });
 

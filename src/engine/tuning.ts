@@ -22,12 +22,12 @@ export const TUNING = {
   /** How much faster the whole hive runs during a breather. */
   breather: 2,
   /**
-   * Banking a breather at the end of a flow session (spec 03): its length is
+   * Banking a breather at the end of a focus session (spec 03): its length is
    * this share of the credited time, clamped to [minSeconds, maxSeconds], and
    * none is banked under minCredited seconds credited.
    */
   banking: { share: 1 / 5, minSeconds: 5 * 60, maxSeconds: 15 * 60, minCredited: 10 * 60 },
-  /** Luna's Salt: the share of passing qi fixed into Tide during flow. */
+  /** Luna's Salt: the share of passing qi fixed into Tide during focus. */
   salt: 0.3,
   /**
    * Ares' Sulphur: the qi it diverts into the target counts ×this against the
@@ -118,16 +118,17 @@ export const TUNING = {
   /** Path strength is 1 + this × ln(links). */
   pathLinks: 0.5,
   /**
-   * Planet level thresholds, in hours of credited flow time on that planet
+   * Planet level thresholds, in hours of credited focus time on that planet
    * (spec 03). Beyond the table each gap is one hour longer than the last:
    * 23, 30, 38h…
    */
   planetLevels: [0.5, 1.5, 3, 5, 8, 12, 17] as readonly number[],
   /**
-   * Flow session lengths in minutes (spec 03): the presets offered, and the
-   * bounds of a custom length.
+   * Focus session lengths in minutes (spec 03): the presets offered, the
+   * bounds of a custom length, and where an untimed session ends by itself
+   * (spec 10).
    */
-  flowLengths: { presets: [25, 50, 90] as readonly number[], min: 10, max: 180 },
+  focusLengths: { presets: [25, 50, 90] as readonly number[], min: 10, max: 180, untimed: 180 },
   /**
    * The planet levels that, in Nigredo, bring a Grimoire entry for the variety
    * to come (spec 03). They grant +1 allowance like any other level.

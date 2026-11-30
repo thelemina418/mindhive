@@ -1,4 +1,4 @@
-/** The tending panel's Last session card and tabs, and the flow panel's readouts (09-look-and-feel.md). */
+/** The tending panel's Last session card and tabs, and the focus panel's readouts (09-look-and-feel.md). */
 import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal, type Signal } from '@preact/signals';
@@ -8,7 +8,7 @@ import { findAll } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
 import { advance, advanceTo, apply, initialState, reveal, type Action, type Decan, type GameState } from '../engine/engine';
-import { startFlow } from '../engine/flow.test-helper';
+import { startFocus } from '../engine/focus.test-helper';
 import { conquerSanctum } from '../engine/sanctum.test-helper';
 
 type Node = VNode<Record<string, unknown> & { children?: unknown }>;
@@ -28,16 +28,16 @@ const ui = (state: GameState, opts: { tab?: Signal<PanelTab>; picked?: Signal<Pi
 };
 
 /** A first session of one minute, ended: back in tending, its summary standing. */
-const played = () => apply(advance(startFlow(initialState(), 0), 60, 'flow'), { type: 'endFlow', at: 60_000 });
+const played = () => apply(advance(startFocus(initialState(), 0), 60, 'focus'), { type: 'endFocus', at: 60_000 });
 /** Honey enough to disclose the zodiac. */
 const zodiac = (state: GameState = initialState()) => reveal({ ...state, honey: D(60) });
 /** A Citrinitas game with `revealed` decans, every planet but the Moon's neighbours unsealed. */
 const citrinitas = (honey: number, revealedDecans: Decan[] = ['Aries I', 'Aries II', 'Aries III']) =>
   reveal({ ...initialState(), swarms: 1, unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'], honey: D(honey), revealedDecans });
-/** Sol on A, 50 visible minutes of flow, dismissed: a 10-minute breather banked, then 19 s into it. */
+/** Sol on A, 50 visible minutes of focus, dismissed: a 10-minute breather banked, then 19 s into it. */
 const breathing = () => {
   let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
-  s = advanceTo(advanceTo(startFlow(s, 0, 50), 0), 3_000_000);
+  s = advanceTo(advanceTo(startFocus(s, 0, 50), 0), 3_000_000);
   s = apply(s, { type: 'dismiss', at: 3_000_000 });
   return advanceTo(apply(s, { type: 'takeBreather', at: 3_000_000 }), 3_019_000);
 };
@@ -63,7 +63,7 @@ describe('the Last session card', () => {
   });
 
   it('is gone once the next session starts', () => {
-    expect(ui(startFlow(played(), 120_000)).all(hasClass('last-session'))).toHaveLength(0);
+    expect(ui(startFocus(played(), 120_000)).all(hasClass('last-session'))).toHaveLength(0);
   });
 });
 
@@ -199,7 +199,7 @@ describe('the Zodiac tab', () => {
   });
 });
 
-describe('the flow readouts', () => {
+describe('the focus readouts', () => {
   it('stand beneath the calm line in a breather', () => {
     const v = ui(breathing());
     const side = render(v.all(hasClass('breather'))[0]!);
@@ -207,9 +207,9 @@ describe('the flow readouts', () => {
     expect(side.indexOf('Step away. The hive is working.')).toBeLessThan(side.indexOf('Ready to tend ·'));
   });
 
-  it('only read in flow: nothing in the flow panel can be acted on', () => {
-    const flow = ui(startFlow(zodiac(), 0)).all(hasClass('flow-panel'));
-    expect(flow).toHaveLength(1);
-    expect(findAll(flow, (n) => n.type === 'button')).toHaveLength(0);
+  it('only read in focus: nothing in the focus panel can be acted on', () => {
+    const focus = ui(startFocus(zodiac(), 0)).all(hasClass('focus-panel'));
+    expect(focus).toHaveLength(1);
+    expect(findAll(focus, (n) => n.type === 'button')).toHaveLength(0);
   });
 });

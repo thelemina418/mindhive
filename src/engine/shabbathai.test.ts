@@ -17,7 +17,7 @@ import {
   type Variety,
 } from './engine';
 import { CATALOGUE, TUNING } from './catalogue';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 
 /** A Citrinitas game (♄ unsealed, one swarm) with `hours` of credited ♄ time. */
 function citrinitas(hours: number): GameState {
@@ -95,7 +95,7 @@ describe('Shabbathai (♄): crystals', () => {
   /** Sol on S, its qi turned along ring 2 by a Shabbathai on X, on by B and A to the Heart. */
   const turned = () => layout({ [keyOf(S)]: 'Sol', [keyOf(X)]: 'Shabbathai', [keyOf(B)]: 'Hermes', [keyOf(A)]: 'Hermes' });
   /** A visible 10-minute session on `s`, ended. */
-  const session = (s: GameState) => apply(advance(startFlow(s, 0), 600, 'flow'), { type: 'endFlow', at: 1_500_000 });
+  const session = (s: GameState) => apply(advance(startFocus(s, 0), 600, 'focus'), { type: 'endFocus', at: 1_500_000 });
   const honey = (s: GameState) => hiveRates(s).honey.toNumber();
 
   it('a credited session crystallises the cell of a Shabbathai qi passes through', () => {

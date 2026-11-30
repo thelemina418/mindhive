@@ -42,12 +42,12 @@ describe.each(['plain', 'searching'] as const)('the %s player’s Spirit route i
     expect(route.tend(carried, 0)).toBe(carried);
   });
 
-  it('acts only through apply: in flow, when apply refuses every layout change, it changes nothing', () => {
+  it('acts only through apply: in focus, when apply refuses every layout change, it changes nothing', () => {
     const tending = openToRing4();
-    const inFlow = apply(tending, { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
-    const flowing = apply(inFlow, { type: 'beginFlow', habit: inFlow.habits[0]!.id, minutes: 50, at: 0 });
-    expect(flowing.session.mode).toBe('flow');
-    expect(route.tend(flowing, 0)).toEqual(flowing);
+    const inFocus = apply(tending, { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+    const focusing = apply(inFocus, { type: 'beginFocus', habit: inFocus.habits[0]!.id, minutes: 50, at: 0 });
+    expect(focusing.session.mode).toBe('focus');
+    expect(route.tend(focusing, 0)).toEqual(focusing);
   });
 
   it('builds nothing before the Goal reaches Send Spirit into the Heart: before the Abyss is crossed', () => {

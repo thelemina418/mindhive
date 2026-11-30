@@ -1,6 +1,6 @@
 /**
  * ♄'s crystals (07-citrinitas.md; mechanics-citrinitas.md, Kronos, Shabbathai): at
- * the end of each credited flow session, every cell holding a crystallising
+ * the end of each credited focus session, every cell holding a crystallising
  * glyph with qi passing through it becomes a crystal. Pure.
  */
 import { gt } from './num';
@@ -9,7 +9,7 @@ import { hiveRates } from './routing';
 import type { GameState } from './state';
 
 /**
- * `state` with a crystal on each cell holding a Kronos or Shabbathai that the flow layout
+ * `state` with a crystal on each cell holding a Kronos or Shabbathai that the focus layout
  * passes qi through, the cells already crystals kept as they are. The very
  * same state when none is new.
  */

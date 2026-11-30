@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, apply, canSwarm, disclosure, generateHive, goal, grimoireEntries, hexOf, initialState, jellyGain, keyOf, reveal, SWARM, TUNING, type GameState, type Hex, type Planet } from './engine';
 import { add, D, eq, gt, lt } from './num';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 import { SANCTUM } from './sanctum.test-helper';
 import { swarmsPaying } from './saturn.test-helper';
 
@@ -18,7 +18,7 @@ describe('canSwarm', () => {
   it.each([
     ['before ☿ and ♀', initialState()],
     ['with only ☿', reveal({ ...initialState(), unsealed: ['Mercury'] })],
-    ['outside tending', startFlow(pastVenus(), 0)],
+    ['outside tending', startFocus(pastVenus(), 0)],
     ['with an honesty report owed', { ...pastVenus(), honesty: { awaySeconds: 60, held: initialState().honey, tide: initialState().tide, planets: {}, diverted: initialState().honey, stone: initialState().honey } }],
   ])('is false %s, and swarm returns the same state', (_, s) => {
     expect(canSwarm(s)).toBe(false);
@@ -73,15 +73,15 @@ describe('jellyGain', () => {
 
 /**
  * A first hive well into play past ☿ and ♀: habits, intentions, planet time
- * and history from a real flow session, then honey, Tide, a placed Sol and
+ * and history from a real focus session, then honey, Tide, a placed Sol and
  * Conduit, conquests, absorbed qi, a target, sign levels, a crystal and jelly edited in.
  */
 function played(): GameState {
   let s = pastVenus();
   s = apply(s, { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
   s = apply(s, { type: 'setIntention', habit: s.habits[0]!.id, minutes: 30, at: 0 });
-  s = advance(startFlow(s, 0, 25), 1500, 'flow');
-  s = apply(s, { type: 'endFlow', at: 1_500_000 });
+  s = advance(startFocus(s, 0, 25), 1500, 'focus');
+  s = apply(s, { type: 'endFocus', at: 1_500_000 });
   s = conquered(s, [...ORDINARY, SANCTUM.Mercury.cell], 1e6);
   s = { ...s, honey: D(5000), tide: D(40), zodiac: { Leo: 2 }, royalJelly: D(3), absorbed: { [keyOf(SANCTUM.Venus.cell)]: D(7) } };
   s = { ...s, hive: { ...s.hive, allowance: { ...s.hive.allowance, sigils: { Conduit: 1 } }, crystals: [keyOf(ORDINARY[0]!)] } };
@@ -168,26 +168,26 @@ describe('hiveHoney', () => {
     expect(eq(initialState().hiveHoney, 0)).toBe(true);
   });
 
-  it('counts honey made in visible flow and in breathers, not what is held after spending', () => {
-    let s = advance(startFlow(making(), 0, 90), 3000, 'flow');
+  it('counts honey made in visible focus and in breathers, not what is held after spending', () => {
+    let s = advance(startFocus(making(), 0, 90), 3000, 'focus');
     s = advance(s, 600, 'breather');
     expect(gt(s.honey, 0)).toBe(true);
     expect(eq(s.hiveHoney, s.honey)).toBe(true);
     const made = s.hiveHoney;
-    s = apply(apply(s, { type: 'endFlow', at: 3_000_000 }), { type: 'buySign', sign: 'Leo', max: true, at: 3_000_000 });
+    s = apply(apply(s, { type: 'endFocus', at: 3_000_000 }), { type: 'buySign', sign: 'Leo', max: true, at: 3_000_000 });
     expect(lt(s.honey, made)).toBe(true);
     expect(eq(s.hiveHoney, made)).toBe(true);
   });
 
   it('counts a running breather’s honey, its released Tide included', () => {
-    const tended = apply(advance(startFlow(making(), 0, 90), 3000, 'flow'), { type: 'endFlow', at: 3_000_000 });
+    const tended = apply(advance(startFocus(making(), 0, 90), 3000, 'focus'), { type: 'endFocus', at: 3_000_000 });
     const s = advanceTo(advanceTo(apply({ ...tended, tide: D(50) }, { type: 'takeBreather', at: 3_000_000 }), 3_000_000), 3_060_000);
     expect(gt(s.breather!.made, 0)).toBe(true);
     expect(eq(s.hiveHoney, add(tended.hiveHoney, s.breather!.made))).toBe(true);
   });
 
-  it('counts hidden flow only once it is answered Working', () => {
-    const hidden = apply(advance(apply(startFlow(making(), 0, 90), { type: 'hide', at: 0 }), 600, 'flow'), { type: 'endFlow', at: 600_000 });
+  it('counts hidden focus only once it is answered Working', () => {
+    const hidden = apply(advance(apply(startFocus(making(), 0, 90), { type: 'hide', at: 0 }), 600, 'focus'), { type: 'endFocus', at: 600_000 });
     expect(eq(hidden.hiveHoney, 0)).toBe(true);
     const working = apply(hidden, { type: 'answerHonesty', working: true, at: 600_000 });
     expect(gt(working.hiveHoney, 0)).toBe(true);

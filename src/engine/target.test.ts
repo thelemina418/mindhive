@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { advance, apply, canTarget, hiveRates, initialState, keyOf, type Action, type GameState, type Hex } from './engine';
 import type { Num } from './num';
 import type { Element } from './catalogue';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -31,8 +31,8 @@ describe('target', () => {
   });
 
   it('is refused outside tending', () => {
-    const flowing = startFlow(initialState(), 0);
-    expect(apply(flowing, target(BESIDE_A))).toBe(flowing);
+    const focusing = startFocus(initialState(), 0);
+    expect(apply(focusing, target(BESIDE_A))).toBe(focusing);
   });
 
   it('is refused on an open cell, the Heart, an unmapped cell or one beyond the radius', () => {
@@ -70,8 +70,8 @@ describe('target', () => {
   });
 
   it('refuses clearTarget outside tending', () => {
-    const flowing = startFlow(run(initialState(), target(BESIDE_A)), 0);
-    expect(apply(flowing, clear)).toBe(flowing);
+    const focusing = startFocus(run(initialState(), target(BESIDE_A)), 0);
+    expect(apply(focusing, clear)).toBe(focusing);
   });
 
   it('reveals the Conquest Grimoire entry on the first target set', () => {
@@ -130,10 +130,10 @@ describe('diversion', () => {
     expect(eq(rates.honey, 1.08)).toBe(true);
   });
 
-  it('lowers the honey flow makes, and tending still makes nothing', () => {
+  it('lowers the honey focus makes, and tending still makes nothing', () => {
     const s = run(puzzle(), target(BESIDE_A));
     expect(advance(s, 100, 'tending')).toBe(s);
-    expect(eq(advance(startFlow(s, 0), 100, 'flow').honey, 75.6)).toBe(true);
+    expect(eq(advance(startFocus(s, 0), 100, 'focus').honey, 75.6)).toBe(true);
   });
 });
 

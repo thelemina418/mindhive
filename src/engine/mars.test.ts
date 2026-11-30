@@ -24,7 +24,7 @@ import {
 } from './engine';
 import { D, type Num } from './num';
 import type { Element } from './catalogue';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 
 const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
 const place = (variety: Variety, cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });
@@ -62,12 +62,12 @@ function besideMars(state: GameState = albedo()) {
   };
 }
 
-/** Sol beside the ♂ sanctum, Luna carrying its qi to the Heart, flowed until ♂ is conquered, then both taken off. */
+/** Sol beside the ♂ sanctum, Luna carrying its qi to the Heart, run in focus until ♂ is conquered, then both taken off. */
 function unsealMars(): GameState {
   const { cell, two, one, state } = besideMars();
   const placed = run(state, place('Sol', two), place('Luna', one), target(cell));
-  const flowed = advance(startFlow(placed, 0, 90), 1000, 'flow');
-  return run(flowed, { type: 'endFlow', at: 1_000_000 }, { type: 'remove', cell: two, at: 0 }, { type: 'remove', cell: one, at: 0 });
+  const focused = advance(startFocus(placed, 0, 90), 1000, 'focus');
+  return run(focused, { type: 'endFocus', at: 1_000_000 }, { type: 'remove', cell: two, at: 0 }, { type: 'remove', cell: one, at: 0 });
 }
 
 describe('unsealing ♂', () => {
@@ -154,8 +154,8 @@ describe('Ares (♂)', () => {
     expect(near(untargeted.honey.sub(ares.honey), ares.forgone.toNumber())).toBe(true);
   });
 
-  it('absorbs twice as fast in flow', () => {
-    const absorbed = (v: Variety) => advance(startFlow(diverting(v), 0, 90), 100, 'flow').absorbed[keyOf(BESIDE_A)]!;
+  it('absorbs twice as fast in focus', () => {
+    const absorbed = (v: Variety) => advance(startFocus(diverting(v), 0, 90), 100, 'focus').absorbed[keyOf(BESIDE_A)]!;
     expect(near(absorbed('Ares'), 72)).toBe(true);
     expect(near(absorbed('Aphrodite'), 36)).toBe(true);
   });

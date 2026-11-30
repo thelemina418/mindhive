@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { apply, disclosure, grimoireEntries, decanCost, decanEffect, DECANS, decanMaxBuy, initialState, isDecan, NONE_AWAY, reveal, type GameState, type Planet } from './engine';
 import { D } from './num';
-import { startFlow } from './flow.test-helper';
+import { startFocus } from './focus.test-helper';
 import { swarm } from './swarm';
 
 /** A game in Citrinitas: ♄ unsealed after a swarm, made by editing the public state, its Grimoire concepts revealed. */
@@ -115,8 +115,8 @@ describe('buying decans', () => {
   });
 
   it('is refused outside tending and while an honesty report is owed', () => {
-    const flowing = startFlow(revealed(1e6), 0);
-    expect(buy(flowing).decans).toEqual({});
+    const focusing = startFocus(revealed(1e6), 0);
+    expect(buy(focusing).decans).toEqual({});
     const owed = { ...revealed(1e6), honesty: { ...NONE_AWAY, awaySeconds: 60 } };
     expect(buy(owed)).toBe(owed);
   });

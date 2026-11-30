@@ -19,7 +19,7 @@ export interface TendingRecord {
   readonly unsealedCount: number;
   /** The swarm count, as of the end of the tending. */
   readonly swarms: number;
-  /** The honey/s the layout makes in flow as the tending leaves it, the Queen multiplier included. */
+  /** The honey/s the layout makes in focus as the tending leaves it, the Queen multiplier included. */
   readonly honeyRate: number;
 }
 
@@ -32,7 +32,7 @@ export function tendingRecord(before: GameState, after: GameState): TendingRecor
     levelsBought: levelsOf(after.zodiac) - levelsOf(before.zodiac),
     unsealedCount: after.unsealed.length,
     swarms: after.swarms,
-    honeyRate: hiveRates(after, 'flow').honey.toNumber(),
+    honeyRate: hiveRates(after, 'focus').honey.toNumber(),
   };
 }
 
