@@ -6,12 +6,12 @@ The rules for how Mindhive looks, speaks and reveals itself. They are binding on
 
 | Phase | The player | The hive |
 |---|---|---|
-| Flow session | Works in real life. Watches if they want to. No input needed. | Produces. Qi moves, honey rises, bars fill. |
+| Focus session | Works in real life. Watches if they want to. No input needed. | Produces. Qi moves, honey rises, bars fill. |
 | Tending | Spends, arranges, plans. This is where the excitement built up during work gets released. | Frozen. Produces nothing. |
 | Breather | Steps away from the screen. | Progresses more strongly than in flow, with breather-only effects. |
 | Return | Starts the next flow session. | — |
 
-A finished flow session banks one breather, and at most one is held. It pays out only if taken in full. The flow screen never asks for anything. Its job is anticipation, and the `Ready to tend: N` counter carries it.
+A finished focus session banks one breather, and at most one is held. It pays out only if taken in full. The focus screen never asks for anything. Its job is anticipation, and the focus panel's per-sign counts carry it (`♌ Leo · 3 · ×2`: what the honey would buy now).
 
 ## Look: alchemical engraving
 
@@ -30,13 +30,14 @@ A finished flow session banks one breather, and at most one is held. It pays out
 4. **Banned in UI copy**: unlock, boost, enhance, powerful, synergy, seamless, journey, unleash, harness, empower, optimize, "level up" (as a verb), amazing, and exclamation marks.
 5. **Removal test**: if deleting a word would not let a player make a materially wrong choice, delete it.
 6. **The mystical voice belongs to names, not sentences.** Names may be Hebrew, Latin or alchemical; instructions are dry and plain.
-7. Concept teaching lives in the **Grimoire**: voluntary, with one quiet unseen-dot, no forced tours and no locked entries.
+7. Concept teaching lives in the **Grimoire**: voluntary, with quiet unseen dots on the tab and on each unseen entry, no forced tours and no locked entries. The one exception is the **Opening**, a single plate shown once.
 
 ## Disclosure
 
-- The first screen shows the Heart, one ☉ glyph, one ☽ glyph, the dark hive with one qliphah bordering it, the honey count, one Goal (`Conquer the shell beside the Heart`), and Begin flow. Nothing else.
-- An element appears the first time it is relevant: the zodiac row when a sign first becomes affordable, the planet panel when a second planet matters.
-- Signposting comes only from **the single Goal line** and **the visible map**: sanctums show the dim glyph of the planet they hold, and the rings beyond the current arc show as dark, unmapped territory. Players crave what they can see.
+- The Opening comes first, once: one quiet plate saying what the game is.
+- The first screen shows the Heart, the planet row (☉ and ☽ with a glyph each to place, the other five dim), the dark hive with one qliphah bordering it, the honey count, one Goal (`Conquer the shell beside the Heart`), the Zodiac (Leo and Cancer priced, the rest sealed), and Begin focus. Nothing else. There must always be something to buy in view.
+- An element appears the first time it is relevant. The Zodiac and the planet row are there from the first screen; decans, the Queen row and the rest are disclosed as they come.
+- Signposting comes only from **the single Goal line** and **the visible map**: sanctums show the dim glyph of the planet they hold, and the rings beyond the current arc show under fog, inert. Qliphoth are hatched as held ground. Players crave what they can see.
 
 ## Process lessons from flowsynth
 

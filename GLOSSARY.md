@@ -7,12 +7,12 @@ An incremental game in which a hive (the mind) grows through real-world focus se
 ### The board
 
 **Hive**:
-The single-layer hex grid where all production happens. It is visible in full from the start, although most of it is sealed or occupied.
+The single-layer hex grid where all production happens. Its full extent is visible from the start, although most of it is sealed, occupied or under fog.
 _Avoid_: Board (in player-facing copy), grid, comb, layer
 
 **Cell**:
 One hex of the hive. Cells are rare, precious and unlocked slowly.
-_Avoid_: Tile (for a map cell; a tile is a Glyphs-tab entry), slot, hex
+_Avoid_: Tile, slot, hex
 
 **Heart**:
 The fixed central cell of the hive, from which the hive grows outward in rings. In Rubedo, Spirit that reaches it fills the Philosopher's Stone instead of making honey. Kether is the Heart's role on the Tree, never its name in copy.
@@ -58,6 +58,10 @@ _Avoid_: Lesser shell, sign shell
 The state of a planet or sign whose averse shell has fallen in this hive, until the swarm. A rectified sign's levels count for a multiple in both of its effects, at the same cost; qi on a route through a rectified planet's glyphs is multiplied, once however many of them it passes (the planet's own multiplier, raised).
 _Avoid_: Buffed, blessed, boosted, empowered
 
+**Fog**:
+The veil over unmapped cells, those beyond the current arc. Their extent shows through it, but they cannot be inspected or acted on.
+_Avoid_: Darkness, void, unexplored
+
 **Qliphah** (pl. **Qliphoth**):
 A shell, the hostile presence that occupies sealed cells. Conquering it is how the hive gains cells.
 _Avoid_: Enemy, monster, blocker
@@ -67,7 +71,7 @@ The share of the qi leaving a glyph that the qliphoth beside it take: 5% for eac
 _Avoid_: Leak, loss, damage, tax
 
 **Target**:
-The one qliphah, bordering the hive, that the hive is set to conquer. Every glyph bordering it diverts qi into it during flow and breathers. The player chooses or clears it only in tending, and not while an honesty report is owed. In Albedo the hive also chooses one itself when a conquest completes: the bordering qliphah with the least resistance left that some glyph would divert into. A target the player chooses stays until it is conquered.
+The one qliphah, bordering the hive, that the hive is set to conquer. Every glyph bordering it diverts qi into it during focus sessions and breathers. The player chooses or clears it only in tending, and not while an honesty report is owed. In Albedo the hive also chooses one itself when a conquest completes: the bordering qliphah with the least resistance left that some glyph would divert into. A target the player chooses stays until it is conquered.
 _Avoid_: Focus, aim, selection, enemy
 
 **Element-locked**:
@@ -102,7 +106,7 @@ _Avoid_: Upgrade, evolution, replacement
 _Avoid_: Bridge, teleport, Hermes II
 
 **Selene**:
-☽'s second variety (Salt, Water). During flow it fixes Tide from every route beside it, not only the one through it. During a breather, glyphs beside it are not drained.
+☽'s second variety (Salt, Water). During a focus session it fixes Tide from every route beside it, not only the one through it. During a breather, glyphs beside it are not drained.
 _Avoid_: Luna II, full moon, tide pool
 
 **Helios**:
@@ -196,11 +200,11 @@ The element a glyph gives to the qi passing through it. The last tint wins, exce
 _Avoid_: Convert, transmute (in UI), dye
 
 **Tide**:
-Qi fixed by ☽ glyphs during flow and released during the next breather.
+Qi fixed by ☽ glyphs during a focus session and released during the next breather.
 _Avoid_: Reserve, bank, storage
 
 **Diversion**:
-The share of passing qi that a glyph bordering the targeted qliphah sends into its resistance, rather than on toward the Heart. In hidden flow it is held with the provisional time: answering Working applies it, Not working drops it.
+The share of passing qi that a glyph bordering the targeted qliphah sends into its resistance, rather than on toward the Heart. In hidden focus it is held with the provisional time: answering Working applies it, Not working drops it.
 _Avoid_: Attack, damage, siphon
 
 **Resistance**:
@@ -222,11 +226,11 @@ The single line that always names the next thing worth reaching. Exactly one is 
 _Avoid_: Quest, objective, mission, task
 
 **Planet level**:
-A planet's standing, earned mainly through credited flow time on habits attuned to it. It grants that planet's allowance and glyph varieties.
+A planet's standing, earned mainly through credited focus time on habits attuned to it. It grants that planet's allowance and glyph varieties.
 _Avoid_: Planet XP (in UI), rank, tier
 
 **Conquest**:
-The automatic, gradual overcoming of a targeted qliphah by the glyphs that border it, during flow and breathers. A conquered cell belongs to the hive until the next swarm.
+The automatic, gradual overcoming of a targeted qliphah by the glyphs that border it, during focus sessions and breathers. A conquered cell belongs to the hive until the next swarm.
 _Avoid_: Combat, attack, battle, clear
 
 **Swarm**:
@@ -234,7 +238,7 @@ The prestige reset: the hive is refounded with a new arrangement of qliphoth, ke
 _Avoid_: Prestige, rebirth, ascension, era (in player-facing copy)
 
 **Crystal**:
-A cell's lasting multiplier left by ♄. At the end of each credited flow session, a cell holding a Kronos with qi passing through it becomes a crystal. It is a mark on the cell, not an occupant. It stays when Kronos moves on, until the swarm, and a route through it takes ×1.5 once, however many crystals it passes.
+A cell's lasting multiplier left by ♄. At the end of each credited focus session, a cell holding a Kronos with qi passing through it becomes a crystal. It is a mark on the cell, not an occupant. It stays when Kronos moves on, until the swarm, and a route through it takes ×1.5 once, however many crystals it passes.
 _Avoid_: buff, stack, charge
 
 **Milestone**:
@@ -310,11 +314,11 @@ The planet a sign strengthens. The levels of a planet's signs add up to one mult
 _Avoid_: Owner, parent
 
 **Auto-buy**:
-Citrinitas's zodiac automation: whenever honey is credited (a visible flow session ending, a breather ending, a report answered Working), sign levels are bought one at a time, the cheapest next level first, until none is affordable. Never with a report owed, and never decans or the Queen row. A permanent toggle, on by default and kept across swarms.
+Citrinitas's zodiac automation: whenever honey is credited (a visible focus session ending, a breather ending, a report answered Working), sign levels are bought one at a time, the cheapest next level first, until none is affordable. Never with a report owed, and never decans or the Queen row. A permanent toggle, on by default and kept across swarms.
 _Avoid_: Autobuyer, auto-purchase, automation (alone)
 
 **Auto-swarm**:
-Rubedo's swarm automation, granted by the arc and never bought: the player sets a royal jelly threshold, and whenever honey is credited (a visible flow session ending, a breather ending, a report answered Working), the hive swarms by itself if the jelly the swarm would pay has reached it. The same swarm as the player's, resetting and keeping the same things; auto-buy then runs on the new hive. Never with a report owed, never in flow or a breather. A setting, off by default and kept across swarms.
+Rubedo's swarm automation, granted by the arc and never bought: the player sets a royal jelly threshold, and whenever honey is credited (a visible focus session ending, a breather ending, a report answered Working), the hive swarms by itself if the jelly the swarm would pay has reached it. The same swarm as the player's, resetting and keeping the same things; auto-buy then runs on the new hive. Never with a report owed, never in a focus session or a breather. A setting, off by default and kept across swarms.
 _Avoid_: Autoswarm, auto-prestige, auto-reset
 
 **Triplicity**:
@@ -331,24 +335,32 @@ _Avoid_: Assignment, tag, category
 
 ### Play cadence
 
-**Flow session**:
-A timed period of real-world focused work on one habit, during which the hive produces without player input.
-_Avoid_: Focus session, run, work session
+**Focus session**:
+A period of real-world focused work on one habit, planned or untimed, during which the hive produces without player input.
+_Avoid_: Flow session (flow is what qi does), run, work session
+
+**Plan**:
+The habit and length the next focus session will use, kept between sessions. When both are set, Begin starts the session at once.
+_Avoid_: Preset, draft, setup
+
+**Untimed**:
+Describes a focus session with no planned length: its clock counts up instead of down.
+_Avoid_: Open-ended, endless, free session
 
 **Breather**:
-A timed step away from the screen, banked at the end of a flow session and taken before the next one. While it runs, the hive progresses more strongly than in flow and has breather-only effects.
+A timed step away from the screen, banked at the end of a focus session and taken before the next one. While it runs, the hive progresses more strongly than in a focus session and has breather-only effects.
 _Avoid_: Break, rest, pause
 
 **Habit**:
-A real-world practice the player works on during flow sessions. A habit is only a name and its attuned planet.
+A real-world practice the player works on during focus sessions. A habit is only a name and its attuned planet.
 _Avoid_: Task, activity, skill
 
 **Intention**:
-A player-set daily target of flow time for a habit. It is tracked in the Almanac and has no effect on the hive.
+A player-set daily target of focus time for a habit. It is tracked in the Almanac and has no effect on the hive.
 _Avoid_: Daily goal (Goal is the signpost line), quota, streak
 
 **Tending**:
-The interactive time between flow sessions, when the player spends honey, arranges the hive and buys upgrades. The hive does not produce during tending.
+The interactive time between focus sessions, when the player spends honey, arranges the hive and buys upgrades. The hive does not produce during tending.
 _Avoid_: Upgrade mode, shop, edit mode, build phase
 
 ### Interface
@@ -366,7 +378,7 @@ The fixed panel that shows the full readout of whatever the player has clicked.
 _Avoid_: Tooltip, popover, details drawer
 
 **Session bar**:
-The fixed bar at the top of every screen that reports the current mode of play (tending, flow, paused, breather), shows the clock, and holds the one action that moves the cadence on. It reports state; its buttons name the action they perform. In flow the clock itself is the control that pauses and resumes.
+The fixed bar at the top of every screen that reports the current mode of play (tending, in focus, paused, breather), shows the clock, and holds the one action that moves the cadence on. It reports state; its buttons name the action they perform. In a focus session the clock itself is the control that pauses and resumes.
 _Avoid_: Header, toolbar, console
 
 **Ledger**:
@@ -374,13 +386,17 @@ The strip beneath the session bar that shows the hive's stores and the Goal: hon
 _Avoid_: Resource bar, HUD, stats
 
 **Tending panel**:
-The tabbed panel beside the map where the player spends and arranges during tending: glyphs, the zodiac, the Queen row and the planets. Each tab appears when the game discloses it.
+The tabbed panel beside the map where the player spends during tending: the zodiac and the Queen row. Each tab appears when the game discloses it.
+
+**Planet row**:
+The row beneath the ledger that shows all seven planets in every mode. Each unsealed planet shows its level progress and allowance left, and its glyphs are picked up from it; each sealed planet shows as its dim glyph. Sigils sit at its end.
+_Avoid_: Hotbar, inventory, planet panel
 _Avoid_: Shop, sidebar, upgrades menu
 
-**Tile**:
-One entry on the tending panel's Glyphs tab: a variety's glyph, its name and `N left`, picked up or dragged onto the map from there. A fully placed variety's tile is muted but stays in place. Never a cell of the map.
-_Avoid_: Card, chip, button
+**Focus panel**:
+What stands where the tending panel stands during a focus session: the conquest of the target, the Stone, and the Zodiac with how many levels of each sign are affordable. It only reads; nothing in it can be acted on.
+_Avoid_: Flow panel, session stats, live view
 
-**Flow panel**:
-What stands where the tending panel stands during a flow session: the attuned planet's level, the conquest of the target, the Stone, and what is ready to tend. It only reads; nothing in it can be acted on.
-_Avoid_: Session stats, live view
+**Opening**:
+The quiet screen shown once, before the first screen, that says in a few dry lines what the game is and how its cadence works. It stays as the Grimoire's first entry.
+_Avoid_: Tutorial, onboarding, intro, tour

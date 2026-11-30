@@ -1,5 +1,7 @@
 # 03: Cadence
 
+*Amended by spec 10: the flow session is now the **focus session**, with a kept plan, one-press Begin and untimed sessions; the first screen holds eight things (the Zodiac joins); the flow panel is the focus panel, with per-sign counts in place of `Ready to tend · N`.*
+
 ## Habits
 
 - A habit is a name plus one attuned planet, and nothing else.
