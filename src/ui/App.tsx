@@ -274,7 +274,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       {screen === 'almanac' && (
         // A planning view with no effect on the hive; export and import live here, off the first screen.
         <section class="almanac" aria-label="Almanac">
-          <h2>Almanac</h2>
+          {/* Named for a screen reader; the bar's view button already names it on screen. */}
+          <h2 class="visually-hidden">Almanac</h2>
           <AlmanacView state={s} dispatch={dispatch} now={now} localDay={localDay} />
           {saves && <SaveControls {...saves} />}
           <Settings state={s} dispatch={dispatch} now={now} />

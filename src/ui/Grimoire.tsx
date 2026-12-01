@@ -310,7 +310,8 @@ export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
     // Two panes on a wide screen: the entries at the left, the opened one at the right. On a phone, the list or the entry, with a way back.
     <section class="grimoire" aria-label="Grimoire" data-open={opened ? true : undefined}>
       <nav class="grimoire-index" aria-label="Entries">
-        <h2>Grimoire</h2>
+        {/* Named for a screen reader; the bar's view button already names it on screen. */}
+        <h2 class="visually-hidden">Grimoire</h2>
         <ul class="grimoire-list">
           {/* Each entry not yet opened carries the quiet unseen dot, as the entry point does. */}
           {entries.map(({ concept, seen }) => (

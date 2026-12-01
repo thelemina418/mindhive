@@ -44,6 +44,13 @@ motion.addEventListener('change', () => (still.value = motion.matches));
 const entry = signal<Concept | null>(null);
 // The map's pan and zoom, fitted at load: kept across views, never saved.
 const viewport = signal<Viewport>(FIT);
+// Clear save (#92): a new game over the old, and the screen's own choices dropped with it, back to the hive.
+const clearSave = () => {
+  if (!host.clearSave()) return;
+  view.value = 'hive';
+  picked.value = drag.value = inspected.value = begin.value = entry.value = null;
+  swarming.value = false;
+};
 const endDrag = () => (drag.value = null);
 document.addEventListener('pointerup', endDrag);
 document.addEventListener('pointercancel', endDrag);
@@ -76,7 +83,7 @@ render(
       still={still}
       viewport={viewport}
       swarming={swarming}
-      saves={{ exportText: host.exportText, importText: host.importText }}
+      saves={{ exportText: host.exportText, importText: host.importText, clearSave }}
     />
   </>,
   document.getElementById('app')!,

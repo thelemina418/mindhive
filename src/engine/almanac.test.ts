@@ -101,3 +101,66 @@ describe('setIntention', () => {
     expect(after.hive).toBe(rich.hive);
   });
 });
+
+describe('almanac with archived habits', () => {
+  it('lists an archived habit apart from the rows, its time still counted', () => {
+    const s = apply(played([session(0, 'h1', 25), session(HOUR, 'h2', 50)], 2 * HOUR), { type: 'archiveHabit', habit: 'h1', at: 0 });
+    const a = almanac(s, zone(0));
+    expect(a.habits.map((h) => h.name)).toEqual(['Reading']);
+    expect(a.archived.map((h) => [h.name, h.total])).toEqual([['Writing', 25 * 60]]);
+    expect(a.history.map((r) => r.habit)).toEqual(['Writing', 'Reading']);
+    expect(a.stats.total).toBe(75 * 60);
+  });
+});
+
+describe('almanac stats', () => {
+  // The clock at noon on day 40; sessions on days 5, 31, 34, 38 and two today, and one breather.
+  const clock = 40 * DAY + 12 * HOUR;
+  const history = [
+    session(5 * DAY, 'h2', 120),
+    session(31 * DAY, 'h1', 90),
+    session(34 * DAY, 'h2', 10),
+    breather(35 * DAY, 5, 9),
+    session(38 * DAY, 'h1', 20),
+    session(40 * DAY, 'h1', 30),
+    session(40 * DAY + HOUR, 'h2', 5),
+  ];
+  const stats = almanac({ ...played(history, clock), planetTime: { Moon: 135 * 60, Sun: 140 * 60 } }, zone(0)).stats;
+
+  it('totals all focus time, the last 7 local days’ and today’s, breathers aside', () => {
+    expect([stats.total, stats.week, stats.today].map((s) => s / 60)).toEqual([275, 65, 35]);
+  });
+
+  it('counts the sessions and finds the longest', () => {
+    expect(stats.sessions).toBe(6);
+    expect(stats.longest).toBe(120 * 60);
+  });
+
+  it('gives the planet time per planet, in the planets’ order, leaving out a planet with none', () => {
+    expect(stats.planets).toEqual([
+      { planet: 'Sun', seconds: 140 * 60 },
+      { planet: 'Moon', seconds: 135 * 60 },
+    ]);
+  });
+
+  it('gives the 30 daily totals, oldest first, ending today', () => {
+    expect(stats.days).toHaveLength(30);
+    expect(stats.days[0]!.day).toBe('d11');
+    expect(stats.days.at(-1)!.day).toBe('d40');
+    expect(stats.days.slice(-10).map((d) => d.seconds / 60)).toEqual([90, 0, 0, 10, 0, 0, 0, 20, 0, 35]);
+  });
+
+  it('buckets the days by the local day it is handed', () => {
+    // Five hours behind UTC: 04:59 UTC on day 10 is 23:59 on local day 9.
+    const late = almanac(played([session(10 * DAY + 5 * HOUR - 60_000, 'h1', 25)], 10 * DAY + 12 * HOUR), zone(-5)).stats;
+    expect(late.days.slice(-2).map((d) => d.seconds / 60)).toEqual([25, 0]);
+    expect(late.today).toBe(0);
+    expect(late.week).toBe(25 * 60);
+  });
+
+  it('is all zero before any session', () => {
+    const empty = almanac(played([], 0), zone(0)).stats;
+    expect(empty).toMatchObject({ total: 0, week: 0, today: 0, sessions: 0, longest: 0, planets: [] });
+    expect(empty.days.every((d) => d.seconds === 0)).toBe(true);
+  });
+});

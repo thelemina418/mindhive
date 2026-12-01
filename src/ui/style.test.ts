@@ -18,9 +18,19 @@ describe('the stylesheets keep the Burin Rule', () => {
     expect(shadowed.filter((sel) => !allowed.includes(sel))).toEqual([]);
   });
 
-  it('draw the Almanac’s day bars as lines, never as fills', () => {
-    expect(value('.almanac .strip i', 'background')).toBeUndefined();
-    expect(value('.almanac .strip i', 'border-left')).toMatch(/var\(--gold\)/);
+  it('draw the Almanac’s 30-day chart in gold line on a visible baseline, never as fills', () => {
+    expect(value('.almanac .chart-bars i', 'background')).toBeUndefined();
+    expect(value('.almanac .chart-bars i', 'border-left')).toMatch(/var\(--gold\)/);
+    expect(value('.almanac .chart-bars', 'border-bottom')).toMatch(/1px solid var\(--gold\)/);
+    // Today at full strength, every other day quieter.
+    expect(value('.almanac .chart-bars i', 'opacity')).toBeDefined();
+    expect(value('.almanac .chart-bars i.today', 'opacity')).toBe('1');
+  });
+
+  it('hide a view heading from sight but not from a screen reader', () => {
+    expect(value('.visually-hidden', 'position')).toBe('absolute');
+    expect(value('.visually-hidden', 'clip-path')).toBe('inset(50%)');
+    expect(value('.visually-hidden', 'display')).toBeUndefined();
   });
 
   it('draw the target’s trace, the hatching and the selection as strokes, never as a fill', () => {

@@ -291,6 +291,12 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     const stretch = { awaySeconds: 0, held: encode(ZERO), tide: encode(ZERO), planets: {}, diverted: encode(ZERO), stone: encode(ZERO) };
     return { ...blob, version: 22, state: { ...blob.state, overrun: true, mute: false, session: adding(session, { stretch }) } };
   },
+  // v23: a habit carries whether it is archived (#92). A v22 save archived none.
+  22: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 23 };
+    const { habits } = blob.state;
+    return { ...blob, version: 23, state: { ...blob.state, habits: Array.isArray(habits) ? habits.map((h) => adding(h, { archived: false })) : habits } };
+  },
 };
 
 /** `nested` with `fields` added when it is a record; anything else (null, or malformed) passed on for the shape check. */

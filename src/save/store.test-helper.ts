@@ -31,8 +31,8 @@ export const played: GameState = {
   ...initialState(),
   honey: D('1.2345678901234567e400'),
   habits: [
-    { id: 'h1', name: 'Writing', planet: 'Sun' },
-    { id: 'h3', name: 'Reading', planet: 'Moon' },
+    { id: 'h1', name: 'Writing', planet: 'Sun', archived: false },
+    { id: 'h3', name: 'Reading', planet: 'Moon', archived: false },
   ],
   habitCount: 3,
   planetTime: { Sun: 5400, Moon: 600 },
