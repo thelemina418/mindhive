@@ -294,6 +294,13 @@ button.clock:focus-visible {
   margin-top: 0;
 }
 
+/* The breather a plan or session banks (#91): one quiet readout line, in the sheet and the Focus panel. */
+.breather-note {
+  margin: 0 0 0.75rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+
 /* A card in the panel: an engraved frame of readout lines, as the Inspector is. */
 .card {
   margin: 0 0 1rem;

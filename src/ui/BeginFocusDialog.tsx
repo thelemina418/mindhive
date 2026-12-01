@@ -1,4 +1,5 @@
 import type { Signal } from '@preact/signals';
+import { BreatherNote } from './BreatherNote';
 import {
   habitById,
   isFocusLength,
@@ -126,6 +127,7 @@ export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDial
 
   const creating = d.creating;
   const ready = isReady(d);
+  const length = lengthOf(d);
   const begin = () => {
     if (beginFromDraft(state, d, dispatch, now())) draft.value = null;
   };
@@ -213,6 +215,8 @@ export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDial
           )}
         </div>
       </div>
+      {/* What breather the plan banks, once its length reads. */}
+      {(length === null || isFocusLength(length)) && <BreatherNote minutes={length} />}
       <div class="begin-actions">
         <button type="button" class="quiet" onClick={() => (draft.value = null)}>
           Cancel

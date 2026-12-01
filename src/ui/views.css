@@ -118,6 +118,12 @@ button.quiet:hover {
   text-align: right;
 }
 
+/* The breather the plan banks: a quiet line beneath the lengths. */
+.begin-focus .breather-note {
+  grid-column: 2;
+  margin: 0;
+}
+
 /* The actions: under a faint rule across the sheet, at the right. Begin is the engraved control; Cancel is quiet. */
 .begin-focus .begin-actions {
   grid-column: 1 / -1;

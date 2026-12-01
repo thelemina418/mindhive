@@ -65,6 +65,33 @@ describe('App', () => {
       expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: 25, at: 42 }]);
     });
 
+    describe('says what breather the plan banks', () => {
+      it.each([
+        ['25', 'Banks a breather · ~5 min'],
+        ['50', 'Banks a breather · ~10 min'],
+        ['90', 'Banks a breather · ~15 min'],
+      ])('a timed plan of %s min: %s', (length, line) => {
+        const u = ui(habits(['Writing', 'Sun']));
+        u.click('Begin focus');
+        u.click(length);
+        expect(u.html()).toContain(line);
+      });
+
+      it('an untimed plan: Banks a breather after 10 min', () => {
+        const u = ui(habits(['Writing', 'Sun']));
+        u.click('Begin focus');
+        u.click('untimed');
+        expect(u.html()).toContain('Banks a breather after 10 min');
+      });
+
+      it('nothing for a custom length not yet readable', () => {
+        const u = ui(habits(['Writing', 'Sun']));
+        u.click('Begin focus');
+        u.click('custom');
+        expect(u.html()).not.toContain('Banks a breather');
+      });
+    });
+
     it('closes on Cancel, sending nothing', () => {
       const u = ui(habits(['Writing', 'Sun']));
       u.click('Begin focus');

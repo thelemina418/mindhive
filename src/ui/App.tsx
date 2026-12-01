@@ -1,6 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import type { JSX } from 'preact';
-import { showsFinale, showsOpening, absorbedShare, availableVarieties, canSwarm, CATALOGUE, disclosure, fillsStone, hiveRates, isFree, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, type Action, type Concept, type GameState, type Hex, type Planet, type SigilKind, type Variety } from '../engine/engine';
+import { showsFinale, showsOpening, absorbedShare, elapsedSeconds, availableVarieties, canSwarm, CATALOGUE, disclosure, fillsStone, hiveRates, isFree, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, type Action, type Concept, type GameState, type Hex, type Planet, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
 import { ZoomCluster } from './ZoomCluster';
@@ -14,6 +14,7 @@ import { ConquestBar } from './ConquestBar';
 import { StoneBar } from './Stone';
 import type { BeginDraft } from './BeginFocusDialog';
 import { SessionBar } from './SessionBar';
+import { BreatherNote } from './BreatherNote';
 import { Ledger } from './Ledger';
 import { SwarmDialog } from './SwarmDialog';
 import { Finale } from './Finale';
@@ -309,6 +310,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
             {focus ? (
               // The focus panel only reads: the screen changes nothing during focus.
               <section class="panel focus-panel" aria-label="Focus">
+                {s.session.mode === 'focus' && <BreatherNote minutes={s.session.minutes} elapsed={elapsedSeconds(s)} />}
                 <FocusReadouts state={s} shows={shows} />
               </section>
             ) : s.breather ? (

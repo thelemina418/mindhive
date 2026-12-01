@@ -452,6 +452,26 @@ describe('the one-screen layout', () => {
     expect(render(ui(focusing()).only(hasClass('side')))).toContain('class="panel focus-panel"');
   });
 
+  describe('says in the Focus panel what breather the session banks', () => {
+    const side = (s: GameState) => render(ui(s).only(hasClass('side')));
+    const untimedFor = (seconds: number) => advance(apply(played(), { type: 'beginFocus', habit: 'h1', minutes: null, at: 120_000 }), seconds, 'focus');
+
+    it('a timed session: Banks a breather · ~N min', () => {
+      expect(side(focusing())).toContain('Banks a breather · ~5 min');
+      expect(side(advance(startFocus(played(), 120_000, 50), 60, 'focus'))).toContain('Banks a breather · ~10 min');
+    });
+
+    it('an untimed session: after how many minutes, then the running estimate once it qualifies', () => {
+      expect(side(untimedFor(236))).toContain('Banks a breather after 10 min');
+      expect(side(untimedFor(20 * 60))).toContain('Banks a breather · ~5 min');
+      expect(side(untimedFor(50 * 60))).toContain('Banks a breather · ~10 min');
+    });
+
+    it('and nothing in tending', () => {
+      expect(side(played())).not.toContain('Banks a breather');
+    });
+  });
+
   it('puts the calm line in the side column in a breather', () => {
     expect(render(ui(breathing()).only(hasClass('side')))).toContain('Step away. The hive is working.');
   });
