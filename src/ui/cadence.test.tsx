@@ -28,7 +28,7 @@ describe('App', () => {
 
     it('names the next Goal once Sol has a route', () => {
       const s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
-      expect(render(goalLines(s)[0]!)).toContain('Conquer the shell beside the Heart');
+      expect(render(goalLines(s)[0]!)).toContain('Route Sol’s qi through ☽');
     });
   });
 
