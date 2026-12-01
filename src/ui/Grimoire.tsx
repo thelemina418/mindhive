@@ -274,7 +274,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   ...RUBEDO_PATH_ENTRIES,
   'Auto-swarm': {
     title: 'Auto-swarm',
-    body: 'Past the Abyss the hive can swarm by itself. Set a threshold in royal jelly on the Auto-swarm control. Whenever a focus session or breather ends, or a report is answered Working, the hive swarms if a swarm would pay at least that much: the same swarm as your own, resetting and keeping the same things. A report owed waits for its answer. The setting is kept by every swarm.',
+    body: 'Past the Abyss the hive can swarm by itself. Set a threshold in royal jelly on the Auto-swarm control. Whenever a focus session or breather ends, or a report is answered Working, the hive swarms if a swarm would pay that much. It passes through the bivouac, buying Queen levels cheapest first, then founds the hive. A report owed waits for its answer. The setting is kept by every swarm.',
   },
   Multiplicatio: {
     title: 'Multiplicatio',
