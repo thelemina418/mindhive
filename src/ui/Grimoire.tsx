@@ -137,6 +137,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: 'Breather',
     body: 'A focus session long enough banks a breather. Take it before the next focus session and step away from the screen: the hive runs at ×2 and releases the Tide held. One breather is banked at a time.',
   },
+  'Away time': {
+    title: 'Away time',
+    body: `Working in other apps hides the hive’s tab, and that time counts as focus. Only time that looks forgotten is held until you answer: in a planned session, hidden time past the plan; in an untimed one, a hidden stretch longer than ${TUNING.awayStretch / 60} minutes, all of it. Answer Working and it is credited, with the honey and conquest it held; answer Not working and it is dropped. Nothing can be bought until you answer.`,
+  },
   Zodiac: {
     title: 'Zodiac',
     body: `The zodiac is a row of twelve signs, bought with honey in tending, a level at a time. Each sign has a ruler, the planet it strengthens: each level adds +${Math.round(TUNING.zodiac.rulerBonus * 100)}% to its ruler’s multiplier, which applies once on every route through that planet’s glyphs. The three signs of one element form a triplicity, and each level adds +${Math.round(TUNING.zodiac.triplicityBonus * 100)}% honey to qi of its element. Raw qi counts as Fire. A sign whose ruler is sealed cannot be bought.`,

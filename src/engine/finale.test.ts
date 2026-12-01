@@ -10,10 +10,10 @@ import { swarmsPaying } from './saturn.test-helper';
 const nearlyMade = (): GameState =>
   laid(FOUR, { ...afterSaturn(), abyssCrossed: true, history: swarmsPaying(Math.max(...TUNING.stone.jelly)), stone: sub(stoneTotal(0), D(1)) });
 
-/** A focus session that makes the first Stone in its visible first 50 s, then is hidden 100 s and ended, so a report is owed. */
+/** An untimed session that makes the first Stone in its visible first 50 s, then is hidden over 30 minutes and ended, so a report is owed. */
 const completedOwing = (): GameState => {
-  const visible = advance(startFocus(nearlyMade(), 0), 50, 'focus');
-  const hidden = advance(apply(visible, { type: 'hide', at: 50_000 }), 100, 'focus');
+  const visible = advance(startFocus(nearlyMade(), 0, null), 50, 'focus');
+  const hidden = advance(apply(visible, { type: 'hide', at: 50_000 }), TUNING.awayStretch + 10, 'focus');
   return apply(hidden, { type: 'endFocus', at: 150_000 });
 };
 

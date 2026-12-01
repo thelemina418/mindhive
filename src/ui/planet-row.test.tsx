@@ -321,7 +321,7 @@ describe('the focus panel', () => {
   it('shows the counts beneath the calm line in a breather', () => {
     // Sol on A, 50 visible minutes of focus, dismissed: a breather taken, 19 s in, with 130 honey.
     let b = advanceTo(advanceTo(startFocus(withSolOnA(), 0, 50), 0), 3_000_000);
-    b = apply(apply(b, { type: 'dismiss', at: 3_000_000 }), { type: 'takeBreather', at: 3_000_000 });
+    b = apply(apply(apply(b, { type: 'endFocus', at: 3_000_000 }), { type: 'dismiss', at: 3_000_000 }), { type: 'takeBreather', at: 3_000_000 });
     const breather = { ...advanceTo(b, 3_019_000), honey: D(130) };
     const html = render(panel(breather));
     expect(html.indexOf('Step away. The hive is working.')).toBeGreaterThan(-1);
