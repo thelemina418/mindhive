@@ -338,8 +338,10 @@ describe('the Albedo arc over 60h (#75)', () => {
   const ARC = ['first-swarm', 'unseal-mars', 'unseal-jupiter', 'reach-saturn-sanctum'] as const;
   /** Credited minutes of each Albedo milestone, null when not reached in 60h. */
   const recorded = {
-    plain: { 1: [600, 900, 1250, 3450], 4: [550, 1000, 1800, 3550], 5: [650, 950, 2900, 3600], 7: [500, 1250, 1150, null], 42: [500, 1300, 2200, 3450] },
-    searching: { 1: [650, 1450, 1850, null], 4: [700, 900, 950, null], 5: [650, 950, 1300, 3600], 7: [500, 950, 1400, null], 42: [650, 1250, 1900, 3650] },
+    // Re-recorded by #110 (spec 13): Queen levels bought in the bivouac, before the founding. The ♄ sanctum is
+    // now reached inside 60h on seed 4 only (plain) and seed 42 (searching), until #111 re-derives the tables.
+    plain: { 1: [600, 1300, 1600, null], 4: [550, 950, 1900, 3600], 5: [650, 1350, 1950, null], 7: [500, 850, 1600, null], 42: [500, 1000, 1150, null] },
+    searching: { 1: [650, 1450, 1850, null], 4: [700, 1000, 900, null], 5: [650, 1350, 2150, null], 7: [500, 950, 1000, null], 42: [650, 1250, 1650, 3500] },
   } as const;
   const runs = new Map<string, ReturnType<typeof runPace>>();
   const run = (player: 'plain' | 'searching', seed: number) => {
