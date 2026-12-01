@@ -241,9 +241,9 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const snap = shown && over && canGo(shown, over) ? over : null;
   const preview = shown && snap ? placementPreview(s, shown, snap, producing) : null;
   // The paths highlighted (spec 13): those through the hovered or inspected cell, and a letter hovered or inspected.
-  // Over a cell it previews, a held glyph's preview stands for the hovered cell: the paths it would be on.
+  // While a held glyph's preview shows, it replaces every cell's highlight, hovered and inspected: the paths it would be on.
   const highlighted = highlightedPaths(s.hive, rates.paths, {
-    cells: [preview ? null : (hovered?.value ?? null), selectedCell],
+    cells: preview ? [] : [hovered?.value ?? null, selectedCell],
     paths: [hoveredPath?.value ?? null, isPath(selected) ? selected : null],
   });
   const previewed = preview ? [...preview.lit, ...preview.strengthened, ...preview.through].map((p) => p.path) : [];

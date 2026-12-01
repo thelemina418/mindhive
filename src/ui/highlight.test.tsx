@@ -171,6 +171,15 @@ describe('a held glyph’s preview', () => {
     expect(ui(s, holding({ from: 'allowance', variety: 'Sol' }, C)).drawnAs('highlight')).toEqual(['Samekh']);
   });
 
+  it('replaces the inspected cell’s paths while it shows', () => {
+    // FAR, inspected, lies on Ayin; the preview over C strengthens only Samekh.
+    const s = run(opened(C, FAR, FAR2), place('Sol', A), place('Luna', B), place('Sol', FAR), place('Hermes', FAR2));
+    expect(ui(s, { inspected: signal<Inspected | null>(FAR) }).drawn()).toEqual(['Ayin']);
+    const view = ui(s, { ...holding({ from: 'allowance', variety: 'Sol' }, C), inspected: signal<Inspected | null>(FAR) });
+    expect(view.drawn()).toEqual(['Samekh']);
+    expect(view.classed(view.letter('Ayin'), 'highlight')).toBe(false);
+  });
+
   it('draws a path it would break dashed and faint, and no other path', () => {
     const s = run(opened(C, FAR), place('Sol', A), place('Sol', B), place('Luna', C));
     const view = ui(s, holding({ from: 'cell', cell: B }, FAR));
