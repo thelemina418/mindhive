@@ -9,27 +9,52 @@ import { TUNING } from './catalogue';
 import { absorb, unabsorbed } from './conquest';
 import { crystallise } from './crystal';
 import { fillStone, stoneFilled } from './stone';
-import { earn, habitById, session, type Away, type GameState, type SessionConquest, type SessionReport } from './state';
+import { earn, habitById, NONE_AWAY, session, type Away, type GameState, type SessionConquest, type SessionReport } from './state';
 
 /** Whether `minutes` is a focus length the player may choose: whole minutes within the tuned bounds (10 to 180). */
 export const isFocusLength = (minutes: number): boolean =>
   Number.isInteger(minutes) && minutes >= TUNING.focusLengths.min && minutes <= TUNING.focusLengths.max;
 
-/** The focus session's time so far, in seconds: its trusted and provisional time. Zero outside focus. */
+/** The focus session's running time so far, in seconds: its trusted and held hidden time. Zero outside focus. */
 export function elapsedSeconds(state: GameState): number {
   const s = state.session;
-  return s.mode === 'focus' ? s.trusted + s.provisional.awaySeconds : 0;
+  return s.mode === 'focus' ? s.trusted + s.provisional.awaySeconds + s.stretch.awaySeconds : 0;
 }
 
 /**
  * The focus countdown, in seconds: the planned length (an untimed session's
  * end, `TUNING.focusLengths.untimed`, when it has none) less the session's
- * trusted and provisional time, never below zero. Zero outside focus.
+ * running time, never below zero. Zero outside focus, and in overrun.
  */
 export function remainingSeconds(state: GameState): number {
   const s = state.session;
   if (s.mode !== 'focus') return 0;
   return Math.max(0, (s.minutes ?? TUNING.focusLengths.untimed) * 60 - elapsedSeconds(state));
+}
+
+/** Whether a planned focus session's running time has reached its plan. False for an untimed one, and outside focus. */
+export function plannedEndReached(state: GameState): boolean {
+  const s = state.session;
+  return s.mode === 'focus' && s.minutes !== null && elapsedSeconds(state) >= s.minutes * 60;
+}
+
+/** A planned session's running time past its plan, in seconds (overrun); zero before the plan, untimed or outside focus. */
+export function pastPlanSeconds(state: GameState): number {
+  const s = state.session;
+  if (s.mode !== 'focus' || s.minutes === null) return 0;
+  return Math.max(0, elapsedSeconds(state) - s.minutes * 60);
+}
+
+/**
+ * The running time, in seconds, at which the focus session ends by itself: a
+ * planned one at its plan, or with Overrun on at the longest session allowed;
+ * an untimed one at `TUNING.focusLengths.untimed`. Zero outside focus.
+ */
+export function endsAfter(state: GameState): number {
+  const s = state.session;
+  if (s.mode !== 'focus') return 0;
+  if (s.minutes === null) return TUNING.focusLengths.untimed * 60;
+  return Math.max(s.minutes, state.overrun ? TUNING.focusLengths.max : 0) * 60;
 }
 
 /**
@@ -123,14 +148,62 @@ export function credit(state: GameState, seconds: number, planets: Away['planets
 }
 
 /**
+ * Whether focus time passing now is away time, held rather than credited:
+ * the tab is hidden and, in a planned focus session, its running time has
+ * reached the plan. An untimed session's hidden time is held in its stretch
+ * until the stretch closes (`closeStretch`).
+ */
+export function holdsAway(state: GameState): boolean {
+  if (state.visible) return false;
+  const s = state.session;
+  return !(s.mode === 'focus' && s.minutes !== null && elapsedSeconds(state) < s.minutes * 60);
+}
+
+/** Whether held time goes to the untimed session's current stretch rather than straight to provisional time. */
+export const holdsInStretch = (state: GameState): boolean => state.session.mode === 'focus' && state.session.minutes === null;
+
+/**
+ * Closes an untimed session's hidden stretch (the tab shown, or the session
+ * ending): longer than `TUNING.awayStretch`, all of it joins the provisional
+ * time; otherwise it is trusted, as if it had passed visible: credited, its
+ * production applied and its diversion absorbed by the target. Unchanged
+ * with no stretch held.
+ */
+export function closeStretch(state: GameState): GameState {
+  const s = state.session;
+  const held = s.stretch;
+  if (held.awaySeconds <= 0) return state;
+  if (held.awaySeconds > TUNING.awayStretch) {
+    return { ...state, session: { ...s, provisional: join(s.provisional, held), stretch: NONE_AWAY } };
+  }
+  const before: GameState = { ...state, session: { ...s, stretch: NONE_AWAY } };
+  const produced = fillStone({ ...earn(before, held.held), tide: add(before.tide, held.tide) }, held.stone);
+  const absorbed = absorb(produced, held.diverted);
+  const newly = absorbed.hive.conquered.slice(before.hive.conquered.length);
+  const target = unabsorbed(absorbed);
+  const rise = target && newly.length === 0 ? sub(absorbed.absorbed[target.key] ?? ZERO, before.absorbed[target.key] ?? ZERO) : ZERO;
+  const session = {
+    ...before.session,
+    trusted: s.trusted + held.awaySeconds,
+    made: add(s.made, held.held),
+    stone: s.stone + stoneFilled(before, absorbed),
+    diverted: newly.length ? ZERO : add(s.diverted, rise),
+    conquered: [...s.conquered, ...newly],
+    unsealed: [...s.unsealed, ...absorbed.unsealed.slice(before.unsealed.length)],
+  };
+  return credit({ ...absorbed, session }, held.awaySeconds, held.planets);
+}
+
+/**
  * Ends the focus session at `at`: provisional time becomes the honesty report
  * owed, and the session's result becomes the report. With nothing owed the
  * result is settled at once, and a Kronos qi passed leaves its crystal;
  * otherwise `answerHonesty` settles it. Outside focus it changes nothing.
  */
-export function endFocus(state: GameState, at: number): GameState {
+export function endFocus(ending: GameState, at: number): GameState {
+  if (ending.session.mode !== 'focus') return ending;
+  const state = closeStretch(ending);
   const s = state.session;
-  if (s.mode !== 'focus') return state;
   const owed = s.provisional.awaySeconds > 0 ? s.provisional : null;
   // beginFocus is refused while honesty is owed, so none is owed from before.
   const honesty = owed && state.honesty ? join(state.honesty, owed) : (owed ?? state.honesty);

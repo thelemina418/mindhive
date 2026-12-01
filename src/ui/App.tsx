@@ -22,6 +22,7 @@ import { Opening } from './Opening';
 import { LastSession, openTab, panelTabs, TabStrip, type PanelTab } from './TendingPanel';
 import { Grimoire } from './Grimoire';
 import { SaveControls, type SaveControlsProps } from './SaveControls';
+import { Settings } from './Settings';
 import { AlmanacView } from './Almanac';
 import { localDayKey } from './host';
 import type { LocalDay } from '../engine/engine';
@@ -277,6 +278,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           <h2>Almanac</h2>
           <AlmanacView state={s} dispatch={dispatch} now={now} localDay={localDay} />
           {saves && <SaveControls {...saves} />}
+          <Settings state={s} dispatch={dispatch} now={now} />
         </section>
       )}
       {screen === 'grimoire' && <Grimoire state={s} entry={entry} dispatch={dispatch} now={now} />}

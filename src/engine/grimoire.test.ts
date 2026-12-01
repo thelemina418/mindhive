@@ -121,6 +121,18 @@ describe('the Grimoire', () => {
     expect(appeared(taken)).toContain('Breather');
   });
 
+  it('reveals Away time with the first honesty report, and keeps it once answered', () => {
+    let s = advanceTo(startFocus(initialState(), 0, 10), 0);
+    s = apply(s, { type: 'hide', at: 0 });
+    s = advanceTo(s, 5 * 60_000);
+    expect(appeared(s)).not.toContain('Away time');
+    s = advanceTo(s, 15 * 60_000);
+    s = apply(apply(s, { type: 'show', at: 15 * 60_000 }), { type: 'endFocus', at: 15 * 60_000 });
+    expect(s.honesty).not.toBeNull();
+    expect(appeared(s)).toContain('Away time');
+    expect(appeared(apply(s, { type: 'answerHonesty', working: true, at: 15 * 60_000 }))).toContain('Away time');
+  });
+
   it('reveals the variety-to-come entry for ☉ at ☉ level 3, and for its levels 7 and 12', () => {
     // ☉ level 3 needs 3 hours of credited time; level 2, 1.5 hours.
     const at = (hours: number) => appeared(advance(startFocus(initialState(), 0, 180), hours * 3600, 'focus'));

@@ -6,8 +6,11 @@ import { startFocus } from './focus.test-helper';
 /** The opening hive with Sol on A, next to the Heart: 2 qi/s drained 20%, 1.6 honey/s. */
 const hived = (): GameState => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
 
-/** A session of `minutes` begun at 0, with the clock started at 0. */
-const focusing = (minutes = 25) => advanceTo(startFocus(hived(), 0, minutes), 0);
+/**
+ * A session of `minutes` begun at 0, with the clock started at 0. Overrun is
+ * off, so the session ends by itself at its plan (with it on, see overrun.test.ts).
+ */
+const focusing = (minutes = 25) => advanceTo(startFocus(apply(hived(), { type: 'setOverrun', on: false, at: 0 }), 0, minutes), 0);
 
 const MIN = 60_000;
 
@@ -58,14 +61,14 @@ describe('auto-end', () => {
     expect(s.credited).toBe(1500);
   });
 
-  it('owes honesty for no more than the planned length after a hidden or closed tab', () => {
+  it('credits no more than the planned length after a hidden or closed tab, owing nothing: hidden time before the plan is trusted', () => {
     let s = advanceTo(focusing(), 5 * MIN);
     s = apply(s, { type: 'hide', at: 5 * MIN });
     s = advanceTo(s, 8 * 60 * MIN);
     expect(s.session.mode).toBe('tending');
-    expect(s.credited).toBe(300);
-    expect(s.honesty?.awaySeconds).toBe(1200);
-    expect(eq(s.honesty!.held, 1920)).toBe(true);
+    expect(s.credited).toBe(1500);
+    expect(s.honesty).toBeNull();
+    expect(eq(s.honey, 2400)).toBe(true);
   });
 
   it('settles like End: a report, a history entry and a 5-minute breather banked', () => {

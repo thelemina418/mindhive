@@ -33,11 +33,11 @@ describe('App', () => {
   });
 
   describe('honesty report', () => {
-    /** Ends a focus session with `away` seconds hidden, through the engine API. */
+    /** Ends a 10-minute focus session hidden throughout, `away` seconds of it past the plan, through the engine API. */
     const owing = (away: number): GameState => {
-      let s = startFocus(initialState(), 0);
+      let s = startFocus(initialState(), 0, 10);
       s = apply(s, { type: 'hide', at: 0 });
-      s = advance(s, away, 'focus');
+      s = advance(s, 600 + away, 'focus');
       s = apply(s, { type: 'show', at: away * 1000 });
       return apply(s, { type: 'endFocus', at: away * 1000 });
     };
@@ -66,10 +66,10 @@ describe('App', () => {
   });
 
   describe('the end-of-session summary', () => {
-    /** Sol on A (1.6 honey/s after drain), then a session of `visible` seconds shown and `hidden` seconds hidden. */
+    /** Sol on A (1.6 honey/s after drain), then a 10-minute session of `visible` seconds shown and `hidden` seconds hidden: away time once past the plan. */
     const ended = (visible: number, hidden = 0): GameState => {
       let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
-      s = startFocus(s, 0, 90);
+      s = startFocus(s, 0, 10);
       s = advance(s, visible, 'focus');
       s = apply(s, { type: 'hide', at: 0 });
       s = advance(s, hidden, 'focus');
@@ -218,7 +218,7 @@ describe('App', () => {
     const banked = () => {
       let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
       s = advanceTo(startFocus(s, 0, 50), 0);
-      s = advanceTo(s, 3_000_000);
+      s = apply(advanceTo(s, 3_000_000), { type: 'endFocus', at: 3_000_000 });
       return apply(s, { type: 'dismiss', at: 3_000_000 });
     };
     const ui = (state: GameState) => {
@@ -255,7 +255,7 @@ describe('App', () => {
         },
       };
       for (const [variety, q] of [['Sol', 1], ['Luna', 2], ['Hermes', 3]] as const) s = apply(s, { type: 'place', variety, cell: { q, r: 0 }, at: 0 });
-      s = advanceTo(advanceTo(startFocus(s, 0, 50), 0), 3_000_000);
+      s = apply(advanceTo(advanceTo(startFocus(s, 0, 50), 0), 3_000_000), { type: 'endFocus', at: 3_000_000 });
       const v = ui(s);
       expect(v.buttons).toContain('Take breather · 12 min');
       expect(apply(s, { type: 'takeBreather', at: 3_000_000 }).breather?.length).toBe(720);

@@ -108,12 +108,12 @@ describe('advanceTo', () => {
     expect(s.clock).toBe(90_000);
   });
 
-  it('classifies the gap by the presence at its start: a gap begun hidden is provisional', () => {
-    const hidden = apply(focusing(), { type: 'hide', at: 0 });
-    const s = advanceTo(hidden, 600_000);
-    expect(s.credited).toBe(0);
+  it('classifies the gap by the presence at its start: a gap begun hidden past the plan is provisional', () => {
+    const planned = advanceTo(advanceTo(startFocus(hived(), 0, 10), 0), 600_000);
+    const s = advanceTo(apply(planned, { type: 'hide', at: 600_000 }), 1_200_000);
+    expect(s.credited).toBe(600);
     expect(s.session.provisional.awaySeconds).toBe(600);
-    expect(apply(s, { type: 'endFocus', at: 600_000 }).honesty?.awaySeconds).toBe(600);
+    expect(apply(s, { type: 'endFocus', at: 1_200_000 }).honesty?.awaySeconds).toBe(600);
   });
 
   it('passes no time while tending, but moves the clock on', () => {
@@ -149,7 +149,8 @@ describe('apply', () => {
 });
 
 describe('trust accounting', () => {
-  const focusFrom = (at: number) => startFocus(hived(), at);
+  /** A 10-minute session from `at`: hidden time past its first 600 s is away time. */
+  const focusFrom = (at: number) => startFocus(hived(), at, 10);
 
   it('credits a fully visible focus session in full and leaves no honesty report', () => {
     let s = focusFrom(0);
@@ -208,33 +209,33 @@ describe('trust accounting', () => {
     expect(s.honesty).toBeNull();
   });
 
-  /** The Luna puzzle, 100 s of visible focus then 100 s hidden, then End focus. */
+  /** The Luna puzzle in a 10-minute session: 600 s of visible focus, then 600 s hidden past the plan, then End focus. */
   const hiddenTide = () => {
-    let s = startFocus(lunaPuzzle(), 0);
-    s = advance(s, 100, 'focus');
-    s = apply(s, { type: 'hide', at: 100_000 });
-    s = advance(s, 100, 'focus');
-    return apply(s, { type: 'endFocus', at: 200_000 });
+    let s = startFocus(lunaPuzzle(), 0, 10);
+    s = advance(s, 600, 'focus');
+    s = apply(s, { type: 'hide', at: 600_000 });
+    s = advance(s, 600, 'focus');
+    return apply(s, { type: 'endFocus', at: 1_200_000 });
   };
 
   it('holds hidden focus’s Tide alongside its honey for the honesty report', () => {
     const s = hiddenTide();
-    near(s.tide, 54);
-    near(s.honey, 100.8);
-    near(s.honesty!.tide, 54);
-    near(s.honesty!.held, 100.8);
+    near(s.tide, 324);
+    near(s.honey, 604.8);
+    near(s.honesty!.tide, 324);
+    near(s.honesty!.held, 604.8);
   });
 
   it('Working releases both held honey and held Tide', () => {
-    const s = apply(hiddenTide(), { type: 'answerHonesty', working: true, at: 200_000 });
-    near(s.tide, 108);
-    near(s.honey, 201.6);
+    const s = apply(hiddenTide(), { type: 'answerHonesty', working: true, at: 1_200_000 });
+    near(s.tide, 648);
+    near(s.honey, 1209.6);
   });
 
   it('Not working drops both held honey and held Tide', () => {
-    const s = apply(hiddenTide(), { type: 'answerHonesty', working: false, at: 200_000 });
-    near(s.tide, 54);
-    near(s.honey, 100.8);
+    const s = apply(hiddenTide(), { type: 'answerHonesty', working: false, at: 1_200_000 });
+    near(s.tide, 324);
+    near(s.honey, 604.8);
   });
 
   it('credits no breather time, even with the tab hidden, and owes no report: a breather is trusted production, not focus', () => {

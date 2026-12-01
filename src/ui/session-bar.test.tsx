@@ -65,18 +65,18 @@ const focusing = () => advance(startFocus(played(), 120_000), 236, 'focus');
 const banked = () => {
   let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
   s = advanceTo(startFocus(s, 0, 50), 0);
-  s = advanceTo(s, 3_000_000);
+  s = apply(advanceTo(s, 3_000_000), { type: 'endFocus', at: 3_000_000 });
   return apply(s, { type: 'dismiss', at: 3_000_000 });
 };
 /** 19 s into the 10-minute breather: 9:41 left. */
 const breathing = () => advanceTo(apply(banked(), { type: 'takeBreather', at: 3_000_000 }), 3_019_000);
-/** A session ended with 14 minutes hidden: the honesty question is owed. */
-const owing = () => {
-  let s = startFocus(initialState(), 0);
+/** A 10-minute session ended with the tab hidden 14 minutes past its plan: the honesty question is owed. */
+const owing = (minutes: number | null = 10) => {
+  let s = startFocus(initialState(), 0, minutes as number);
   s = apply(s, { type: 'hide', at: 0 });
-  s = advance(s, 840, 'focus');
-  s = apply(s, { type: 'show', at: 840_000 });
-  return apply(s, { type: 'endFocus', at: 840_000 });
+  s = advance(s, minutes === null ? 840 + 1800 : 600 + 840, 'focus');
+  s = apply(s, { type: 'show', at: 1_440_000 });
+  return apply(s, { type: 'endFocus', at: 1_440_000 });
 };
 
 const status = (s: GameState) => render(ui(s).only(hasClass('status')));
@@ -149,6 +149,13 @@ describe('the session bar', () => {
         expect(render(clock(advance(paused, 600, 'tending')))).toMatch(/>3:56</);
       });
       it('leaving the progress line empty', () => expect(progress(counting())).toBe('scaleX(0)'));
+    });
+    describe('in overrun', () => {
+      /** 30 running minutes into a 25-minute session: 5:00 past the plan. */
+      const over = () => advance(startFocus(played(), 120_000), 1800, 'focus');
+      it('counts up past the plan as +m:ss', () => expect(render(clock(over()))).toMatch(/role="timer"[^>]*>\+5:00</));
+      it('keeps the progress line full', () => expect(progress(over())).toBe('scaleX(1)'));
+      it('reads 0:00 at the plan, not +0:00', () => expect(render(clock(advance(startFocus(played(), 120_000), 1500, 'focus')))).toMatch(/role="timer"[^>]*>0:00</));
     });
     it('sits in the bar', () => expect(ui(focusing()).barHtml()).toMatch(/role="timer"[^>]*>21:04</));
 
@@ -396,6 +403,16 @@ describe('the session bar', () => {
       expect(v.barButtons()).toEqual(['Working', 'Not working']);
       expect(v.html()).not.toContain('Begin focus');
       expect(findAll(v.tree(), (n) => n.props.role === 'timer')).toHaveLength(0);
+    });
+
+    it('says in one line why it is asking: hidden past the plan', () => {
+      expect(ui(owing()).barHtml()).toContain('The tab was hidden past your plan');
+    });
+
+    it('says in one line why it is asking: hidden over 30 minutes in an untimed session', () => {
+      const v = ui(owing(null));
+      expect(v.barHtml()).toContain('The tab was hidden for over 30 min');
+      expect(v.barHtml()).toContain('Away 44 min');
     });
   });
 

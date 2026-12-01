@@ -166,6 +166,18 @@ export interface GameState {
    * game, and kept across swarms. Acts only in an arc whose rules have `autoSwarm`.
    */
   readonly autoSwarm: AutoSwarm;
+  /**
+   * The Overrun setting (spec 11): whether a planned focus session keeps
+   * running past its plan, up to the longest session allowed. On in a new
+   * game and kept across swarms.
+   */
+  readonly overrun: boolean;
+  /**
+   * Whether the chime at a session's or breather's end is muted (spec 11). Off
+   * in a new game and kept across swarms. The engine only keeps it; the
+   * browser's notifier reads it.
+   */
+  readonly mute: boolean;
 }
 
 /** A focus session's length: whole minutes, or untimed (counting up, ending by itself at `TUNING.focusLengths.untimed`). */
@@ -294,6 +306,12 @@ export interface Session {
   /** Stages of the Stone this session's trusted time filled (`stoneProgress`). */
   readonly stone: number;
   readonly provisional: Away;
+  /**
+   * An untimed session's current hidden stretch, held until it is known
+   * whether it lasts past `TUNING.awayStretch`: then all of it joins the
+   * provisional time; shown or ended sooner, it is trusted. Empty otherwise.
+   */
+  readonly stretch: Away;
   readonly paused: boolean;
   /** Qi absorbed by the target in this session's trusted time; reset when a cell is conquered. */
   readonly diverted: Num;
@@ -312,6 +330,7 @@ export const session = (mode: Mode, since: number | null, habit: string | null =
   made: ZERO,
   stone: 0,
   provisional: NONE_AWAY,
+  stretch: NONE_AWAY,
   paused: false,
   diverted: ZERO,
   conquered: [],
@@ -356,5 +375,7 @@ export type Action =
   | { readonly type: 'swarm'; readonly at: number }
   | { readonly type: 'setAutoBuy'; readonly on: boolean; readonly at: number }
   | { readonly type: 'setAutoSwarm'; readonly setting: AutoSwarm; readonly at: number }
+  | { readonly type: 'setOverrun'; readonly on: boolean; readonly at: number }
+  | { readonly type: 'setMute'; readonly on: boolean; readonly at: number }
   | { readonly type: 'seeFinale'; readonly at: number }
   | { readonly type: 'seeOpening'; readonly at: number };

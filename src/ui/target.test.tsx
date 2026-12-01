@@ -5,7 +5,7 @@ import { App } from './App';
 import { inspect } from './Inspector';
 import { findAll } from './vnode.test-helper';
 import { advance, apply, hiveRates, initialState, type Action, type GameState, type Hex } from '../engine/engine';
-import { startFocus } from '../engine/focus.test-helper';
+import { hiddenFocus, startFocus } from '../engine/focus.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -125,8 +125,7 @@ describe('targeting from the Inspector', () => {
   });
 
   it('offers neither control while an honesty report is owed', () => {
-    const hidden = apply(startFocus(run(puzzle(), target(BESIDE_A)), 0), { type: 'hide', at: 0 });
-    const owed = apply(advance(hidden, 60, 'focus'), { type: 'endFocus', at: 60_000 });
+    const owed = apply(hiddenFocus(run(puzzle(), target(BESIDE_A)), 0), { type: 'endFocus', at: 60_000 });
     expect(owed.honesty).not.toBeNull();
     expect(ui(owed, BESIDE_A).button('Clear target')).toBeUndefined();
     expect(ui(owed, { q: -1, r: 0 }).button('Target')).toBeUndefined();
