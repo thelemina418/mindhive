@@ -89,14 +89,14 @@ function furnish(hive: Hive, { queen, unsealed }: Pick<GameState, 'queen' | 'uns
 }
 
 /** The hive the bivouac waits to found: laid out from the seed, in the arc the swarm count gives, with nothing from the Queen row applied. */
-const nextHive = (state: GameState): Hive => generateHive(state.seed, state.swarms, state.unsealed, jellyPaid(state), state.abyssCrossed);
+const unfurnishedHive = (state: GameState): Hive => generateHive(state.seed, state.swarms, state.unsealed, jellyPaid(state), state.abyssCrossed);
 
 /**
- * The hive founding would deploy now: `nextHive` furnished from the Queen row
+ * The hive founding would deploy now: `unfurnishedHive` furnished from the Queen row
  * bought so far (its starting kit) and the permanent Conduits. What the bivouac's
  * map shows, each purchase at once.
  */
-export const foundedHive = (state: GameState): Hive => furnish(nextHive(state), state);
+export const foundedHive = (state: GameState): Hive => furnish(unfurnishedHive(state), state);
 
 /**
  * Swarms at `at`, into the bivouac (ADR 0010): refused (the very same state)
@@ -121,7 +121,7 @@ export function swarm(state: GameState, at: number): GameState {
   return {
     ...paid,
     bivouac: true,
-    hive: nextHive(paid),
+    hive: unfurnishedHive(paid),
     honey: ZERO,
     hiveHoney: ZERO,
     tide: ZERO,
