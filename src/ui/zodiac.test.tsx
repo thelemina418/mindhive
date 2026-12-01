@@ -17,7 +17,7 @@ const ui = (state: GameState, inspected = signal<Inspected | null>(null)) => {
   const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null), tab: signal<PanelTab>('zodiac') });
   const rows = findAll(tree, (n) => n.props['aria-label'] === 'Zodiac');
   const signs = findAll(rows, (n) => n.type === 'button' && n.props['data-sign'] !== undefined);
-  const head = findAll(tree, (n) => n.props.class === 'tab-head');
+  const head = findAll(tree, (n) => n.props['aria-label'] === 'Standing settings');
   const sign = (name: string) => signs.find((b) => b.props['data-sign'] === name)!;
   const click = (name: string, shiftKey = false) => (sign(name).props.onClick as (e: { shiftKey: boolean }) => void)({ shiftKey });
   const panel = findAll(tree, (n) => n.props.class === 'inspector')[0];
@@ -138,7 +138,7 @@ describe('the auto-buy toggle', () => {
   const citrinitas = (state: GameState = initialState()) => holding(50, { ...state, swarms: 1, unsealed: ['Saturn'] });
   const toggle = (state: GameState) => findAll(ui(state).head, (n) => n.props['data-auto-buy'] !== undefined)[0];
 
-  it('heads the Zodiac tab from Citrinitas, reading Auto-buy · on, pressed', () => {
+  it('stands in the standing settings from Citrinitas, reading Auto-buy · on, pressed', () => {
     const t = toggle(citrinitas())!;
     expect(t.props.children).toBe('Auto-buy · on');
     expect(t.props['aria-pressed']).toBe(true);

@@ -1,4 +1,4 @@
-/** The tithe control (spec 12, #99): Light · Even · Heavy beside the ledger's Conquest bar. */
+/** The tithe control (spec 12, #99): Light · Even · Heavy, a standing setting at the head of the side column (spec 13). */
 import { describe, expect, it } from 'vitest';
 import { signal } from '@preact/signals';
 import { App } from './App';
@@ -15,22 +15,25 @@ const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(ap
 const targeted = () =>
   run(initialState(), { type: 'place', variety: 'Sol', cell: B, at: 0 }, { type: 'place', variety: 'Luna', cell: A, at: 0 }, { type: 'target', cell: BESIDE_A, at: 0 });
 
-/** The ledger's tithe control's buttons, with what clicking each dispatches. */
+/** The standing settings' tithe control's buttons, with what clicking each dispatches, and the ledger's text. */
 function tithe(s: GameState) {
   const sent: Action[] = [];
   const tree = App({ state: signal(s), dispatch: (a) => sent.push(a), now: () => 7, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) });
   const ledger = findAll(tree, (n) => n.props['aria-label'] === 'Ledger')[0]!;
-  const group = findAll(ledger, (n) => n.props['aria-label'] === 'Tithe')[0];
+  const settings = findAll(tree, (n) => n.props['aria-label'] === 'Standing settings');
+  const group = findAll(settings, (n) => n.props['aria-label'] === 'Tithe')[0];
   const buttons = group ? findAll(group, (n) => n.type === 'button') : [];
-  return { group, buttons, sent, labels: buttons.map(textContent), ledgerText: textContent(ledger) };
+  return { group, buttons, sent, labels: buttons.map(textContent), ledgerText: textContent(ledger), settingsText: textContent(settings) };
 }
 
 describe('the tithe control', () => {
-  it('shows Light · Even · Heavy beside the Conquest bar, the current one pressed', () => {
-    const { labels, buttons, ledgerText } = tithe(apply(targeted(), { type: 'setTithe', tithe: 'Even', at: 0 }));
+  it('reads Tithe · Light Even Heavy in the standing settings, the current one pressed, and leaves the ledger', () => {
+    const { labels, buttons, ledgerText, settingsText } = tithe(apply(targeted(), { type: 'setTithe', tithe: 'Even', at: 0 }));
     expect(labels).toEqual(['Light', 'Even', 'Heavy']);
     expect(buttons.map((b) => b.props['aria-pressed'])).toEqual([false, true, false]);
-    expect(ledgerText.indexOf('Light')).toBeGreaterThan(ledgerText.indexOf('Conquest'));
+    expect(settingsText).toMatch(/^Tithe · LightEvenHeavy/);
+    expect(ledgerText).toContain('Conquest');
+    expect(ledgerText).not.toContain('Light');
   });
 
   it('sets the tithe in tending', () => {

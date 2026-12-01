@@ -1,4 +1,4 @@
-/** The tending panel's Last session card and tabs, and the focus panel's readouts (09-look-and-feel.md). */
+/** The report banner over the map, the tending panel's tabs, and the focus panel's readouts (09-look-and-feel.md). */
 import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal, type Signal } from '@preact/signals';
@@ -8,7 +8,7 @@ import { findAll } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
 import { advance, advanceTo, apply, initialState, reveal, type Action, type Decan, type GameState } from '../engine/engine';
-import { startFocus } from '../engine/focus.test-helper';
+import { hiddenFocus, startFocus } from '../engine/focus.test-helper';
 
 type Node = VNode<Record<string, unknown> & { children?: unknown }>;
 const hasClass = (name: string) => (n: Node) => String(n.props.class ?? '').split(' ').includes(name);
@@ -41,28 +41,50 @@ const breathing = () => {
   return advanceTo(apply(s, { type: 'takeBreather', at: 3_000_000 }), 3_019_000);
 };
 
-describe('the Last session card', () => {
+describe('the report banner', () => {
+  const banner = (v: ReturnType<typeof ui>) => v.all(hasClass('report-banner'));
+
   it('is absent before the first session', () => {
-    expect(ui(initialState()).all(hasClass('last-session'))).toHaveLength(0);
+    expect(banner(ui(initialState()))).toHaveLength(0);
   });
 
-  it('heads the tending panel once a session has ended, labelled Last session, holding its summary', () => {
+  it('shows across the top of the map once a session has ended, holding its summary, and not in the column', () => {
     const v = ui(played());
-    const panel = render(v.all(hasClass("tending-panel"))[0]!);
-    expect(panel.indexOf('class="card last-session"')).toBeGreaterThan(-1);
-    expect(panel.indexOf('class="card last-session"')).toBeLessThan(panel.indexOf('class="zodiac"'));
-    const card = render(v.all(hasClass('last-session'))[0]!);
-    expect(card).toContain('Last session');
-    expect(card).toMatch(/honey · ☉ \+1 min/);
+    expect(banner(v)).toHaveLength(1);
+    const map = render(v.all(hasClass('map'))[0]!);
+    expect(map).toContain('class="report-banner"');
+    expect(map).toMatch(/honey · ☉ \+1 min/);
+    expect(render(v.all(hasClass('side'))[0]!)).not.toMatch(/honey · ☉ \+1 min/);
   });
 
   it('holds a breather’s result once one has run out', () => {
     const done = advanceTo(breathing(), 3_700_000);
-    expect(render(ui(done).all(hasClass('last-session'))[0]!)).toContain('Breather complete ·');
+    expect(render(banner(ui(done))[0]!)).toContain('Breather complete ·');
   });
 
-  it('is gone once the next session starts', () => {
-    expect(ui(startFocus(played(), 120_000)).all(hasClass('last-session'))).toHaveLength(0);
+  it('waits on the honesty question, and shows once it is answered', () => {
+    const owed = apply(hiddenFocus(initialState(), 0), { type: 'endFocus', at: 2_000_000 });
+    expect(owed.honesty).not.toBeNull();
+    expect(banner(ui(owed))).toHaveLength(0);
+    expect(banner(ui(apply(owed, { type: 'answerHonesty', working: true, at: 2_000_000 })))).toHaveLength(1);
+  });
+
+  it('goes on ×: it sends dismiss, and is gone once dismissed', () => {
+    const v = ui(played());
+    const close = findAll(banner(v), (n) => n.type === 'button' && n.props['aria-label'] === 'Dismiss');
+    expect(close.map((b) => b.props.children)).toEqual(['×']);
+    (close[0]!.props.onClick as () => void)();
+    expect(v.sent).toEqual([{ type: 'dismiss', at: 1234 }]);
+    expect(banner(ui(apply(played(), v.sent[0]!)))).toHaveLength(0);
+  });
+
+  it('goes on beginning a focus session or a breather', () => {
+    expect(banner(ui(startFocus(played(), 120_000)))).toHaveLength(0);
+    expect(banner(ui(breathing()))).toHaveLength(0);
+  });
+
+  it('has no timer: it still stands an hour on', () => {
+    expect(banner(ui(advanceTo(played(), 3_660_000)))).toHaveLength(1);
   });
 });
 
@@ -134,11 +156,10 @@ describe('the Zodiac tab', () => {
     expect(findAll(leo, (n) => n.type === 'td')).toHaveLength(3);
   });
 
-  it('puts Auto-buy in the tab’s header, outside the table', () => {
+  it('leaves Auto-buy to the standing settings, outside the table', () => {
     const v = open(reveal({ ...initialState(), honey: D(60), swarms: 1, unsealed: ['Saturn'] }));
-    const head = v.all(hasClass('tab-head'));
-    expect(head).toHaveLength(1);
-    expect(v.buttons(head)).toEqual(['Auto-buy · on']);
+    expect(v.all(hasClass('tab-head'))).toHaveLength(0);
+    expect(v.buttons(v.all((n) => n.props['aria-label'] === 'Standing settings'))).toEqual(['Auto-buy · on']);
     expect(findAll(table(v), (n) => n.props['data-auto-buy'] !== undefined)).toHaveLength(0);
   });
 
