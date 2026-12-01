@@ -172,7 +172,7 @@
   stroke-width: 2;
 }
 
-.planet-row:not(.returning) button:not(.picked):not(.sealed):hover {
+.planet-row:not(.returning) button:not(.picked):not(.sealed):not([aria-disabled='true']):hover {
   border-color: var(--gold);
   box-shadow: none;
 }
@@ -191,6 +191,12 @@
 /* A planet or sigil with every one placed: muted in place, so the row never shifts. */
 .planet-row button.spent {
   opacity: 0.45;
+}
+
+/* In focus and a breather (spec 11): the row places nothing, so its planets and sigils are drawn disabled in place. */
+.planet-row button[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
 }
 
 /* A glyph picked up from the row: pressed in. */

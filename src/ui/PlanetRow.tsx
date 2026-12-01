@@ -74,6 +74,7 @@ function Ring({ share }: { share: number }) {
  * expands a planet with several to its varieties, laid over the row beside
  * it so no other planet moves, each picked up on a click; a press drags from either. With nothing left a planet is muted but
  * keeps its place. A glyph from the hive dropped on the row goes back.
+ * In focus and a breather its placing controls are drawn disabled (spec 11).
  */
 export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, onDragStart, onPickSigil, onDragSigil, returning, onReturn }: PlanetRowProps) {
   const unsealed = unsealedPlanets(state);
@@ -108,6 +109,8 @@ export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, 
                 aria-label={`${glyph} ${planet} · ${left} left${rectified ? ` · rectified ×${TUNING.rectified.planet}` : ''}`}
                 aria-pressed={several ? undefined : pressed}
                 aria-expanded={several ? open : undefined}
+                // Outside tending it places nothing (spec 11): drawn disabled, a click still shows it in the Inspector.
+                aria-disabled={tending ? undefined : true}
                 onClick={() => onPlanet(planet)}
                 onPointerDown={dragOn(() => {
                   // From a planet with several varieties, the one picked up if it is this planet's, else its first.
@@ -146,7 +149,7 @@ export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, 
           const cls = ['sigil', sigil === picked && 'picked', left <= 0 && 'spent'].filter(Boolean).join(' ');
           return (
             <li key={sigil}>
-              <button type="button" class={cls} aria-pressed={sigil === picked} onClick={() => onPickSigil(sigil)} onPointerDown={dragOn(() => onDragSigil(sigil))}>
+              <button type="button" class={cls} aria-pressed={sigil === picked} aria-disabled={tending ? undefined : true} onClick={() => onPickSigil(sigil)} onPointerDown={dragOn(() => onDragSigil(sigil))}>
                 {`◇ ${sigil} · ${left} left`}
               </button>
             </li>

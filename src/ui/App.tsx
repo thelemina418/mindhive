@@ -216,7 +216,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const rates = hiveRates(s, s.session.mode === 'breather' ? 'breather' : 'focus');
   // The swarm confirmation, only while a swarm is possible; outside it Swarm and Auto-swarm are drawn disabled.
   const swarmable = shows.has('swarm') && canSwarm(s);
-  const acting = tending && !s.honesty;
+  const acting = tending && s.honesty === null;
   // The Almanac and the Grimoire open in place of the map and the column, once disclosed.
   const onView = view?.value ?? 'hive';
   // The tending panel's tabs as disclosed, and the one open.
