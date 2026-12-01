@@ -143,7 +143,12 @@ describe('the Zodiac tab', () => {
   });
 
   it('draws a cell it can afford in a full stroke and one it can’t muted', () => {
-    const body = (sel: string) => cssRules().find((r) => r.sel.split(',').map((x) => x.trim()).includes(sel))?.body ?? '';
+    // Every rule naming the selector, whichever stylesheet holds it.
+    const body = (sel: string) =>
+      cssRules()
+        .filter((r) => r.sel.split(',').map((x) => x.trim()).includes(sel))
+        .map((r) => r.body)
+        .join('\n');
     expect(body('.zodiac button')).toMatch(/border:\s*1px solid var\(--gold\)/);
     expect(Number(body(".zodiac button[aria-disabled='true']").match(/opacity\s*:\s*([\d.]+)/)?.[1])).toBeLessThan(1);
   });

@@ -1,0 +1,131 @@
+/* The screen's frame at wider sizes: the sheet, the bar and the side column from a tablet up. Imported after layout.css, so its media rules override the phone layout. */
+
+/* Wider than a phone: the sheet hangs from the bar's right. */
+@media (min-width: 48rem) {
+  .session-bar .sheet {
+    left: auto;
+  }
+}
+
+/* A wide screen: the views return to the bar, which is one box again with the clock at its centre. */
+@media (min-width: 72rem) {
+  .session-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    box-sizing: border-box;
+    height: 4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 1rem;
+    background: var(--ground);
+  }
+
+  .bar-row {
+    display: contents;
+  }
+
+  .session-bar .status {
+    flex: 1;
+  }
+
+  .session-bar .clock {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .session-bar .honesty {
+    flex: 2;
+    text-align: center;
+  }
+
+  .session-bar .views {
+    order: 0;
+    padding: 0;
+  }
+}
+
+/* From 768×600: the page never scrolls. The map fills the left and centre; the side column, shrinking with the screen, scrolls inside itself. */
+@media (min-width: 48rem) and (min-height: 37.5rem) {
+  .screen {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .screen > .hive {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    --side-width: clamp(18rem, 30vw, 24rem);
+    grid-template-columns: minmax(0, 1fr) var(--side-width);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  /*
+   * The map spans the full width, beneath the side column. Its svg, and so the
+   * pan clamp, stops at the column, framing the hive left of it at fit; the hive
+   * draws on past the svg's edge, so a pan slides it under the column.
+   */
+  .map {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
+    padding-right: calc(var(--side-width) + 1.5rem);
+  }
+
+  .map .hive-map {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* The zoom cluster keeps to the framed part, left of the column. */
+  .map .zoom-cluster {
+    right: calc(var(--side-width) + 2rem);
+  }
+
+  /* See-through: no backing of its own; presses between its panels reach the map. */
+  .side {
+    grid-column: 2;
+    grid-row: 1;
+    z-index: 1;
+    min-height: 0;
+    overflow-y: auto;
+    pointer-events: none;
+  }
+
+  .side > * {
+    pointer-events: auto;
+  }
+
+  /* A little ground around the panel's text, so the map's lines never run up against it. */
+  .side > .panel {
+    padding: 0.5rem;
+  }
+
+  .screen > .almanac {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /* The Grimoire's two panes each scroll inside themselves; the view never does. */
+  .screen > .grimoire {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .grimoire-index,
+  .grimoire-page {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}

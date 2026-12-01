@@ -11,9 +11,16 @@ import { browserNotifier } from './ui/notifier';
 import { newGame, type Concept } from './engine/engine';
 import { FIT, type Viewport } from './ui/viewport';
 import './ui/fonts.css';
+// Stylesheets in cascade order: each split file follows the one it was split from.
 import './ui/style.css';
+import './ui/map.css';
+import './ui/rows.css';
+import './ui/marks.css';
 import './ui/views.css';
+import './ui/habits.css';
+import './ui/grimoire.css';
 import './ui/layout.css';
+import './ui/screens.css';
 
 // The host is the only place that reads the clock; the engine is handed times.
 const now = () => Date.now();

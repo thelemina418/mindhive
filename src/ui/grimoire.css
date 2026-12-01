@@ -1,0 +1,255 @@
+/* The Grimoire's entries, the swarm confirmation, the Opening and the finale. Imported after habits.css. */
+
+/* The Grimoire's unseen dot: one quiet gold point of text beside the entry point's label, dimmed. Never a filled shape. */
+button[data-unseen]::after {
+  content: '\2022';
+  margin-left: 0.4em;
+  opacity: 0.6;
+}
+
+/*
+ * The Grimoire: the appeared entries in a list, and the opened one to read. On
+ * a phone, the list or the entry, with a way back; from 48rem, two panes, the
+ * list at the left and the entry at the right.
+ */
+.grimoire {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.grimoire-index,
+.grimoire-page {
+  padding: 1.5rem 1rem 2rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) transparent;
+}
+
+.grimoire-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+}
+
+/* An entry's name, in the tabs' grammar: no box, quieter than the gold until it is the one opened. */
+.grimoire-list button {
+  min-height: 2.25rem;
+  padding: 0.2rem 0;
+  border-color: transparent;
+  text-align: left;
+  opacity: 0.72;
+  transition: opacity 150ms ease-out, border-color 150ms ease-out;
+}
+
+.grimoire-list button:hover {
+  opacity: 1;
+  box-shadow: none;
+}
+
+/* The opened entry: full gold, underlined by a solid rule, as the open tab and the view on screen are. */
+.grimoire-list button[aria-pressed='true'] {
+  opacity: 1;
+  border-bottom-color: var(--gold);
+}
+
+.grimoire-entry {
+  max-width: 36rem;
+}
+
+.grimoire-entry h3 {
+  margin: 0 0 0.75rem;
+}
+
+.grimoire-entry p {
+  margin: 0 0 1rem;
+  line-height: 1.5;
+}
+
+.grimoire-empty {
+  margin: 0;
+  opacity: 0.72;
+}
+
+/* The way back to the list, on a phone: a quiet control led by a drawn chevron. */
+.grimoire .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin: -0.5rem 0 0.75rem -0.75rem;
+}
+
+.grimoire .back::before {
+  content: '';
+  width: 0.4em;
+  height: 0.4em;
+  border-left: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+  transform: rotate(45deg);
+}
+
+@media (max-width: 47.99rem) {
+  .grimoire[data-open] .grimoire-index,
+  .grimoire:not([data-open]) .grimoire-page {
+    display: none;
+  }
+}
+
+@media (min-width: 48rem) {
+  .grimoire {
+    grid-template-columns: clamp(13rem, 24vw, 17rem) minmax(0, 1fr);
+  }
+
+  /* The panes' divide: a faint rule the full height of the view. */
+  .grimoire::before {
+    content: '';
+    position: absolute;
+    top: 1.5rem;
+    bottom: 1.5rem;
+    left: clamp(13rem, 24vw, 17rem);
+    border-left: 1px solid var(--gold);
+    opacity: 0.3;
+  }
+
+  .grimoire-page {
+    padding: 1.5rem 2rem 2rem;
+  }
+
+  /* Both panes show at once: no way back is needed. */
+  .grimoire .back {
+    display: none;
+  }
+}
+
+/* An entry's small diagram, drawn in the hive's own grammar. */
+.diagram {
+  display: block;
+  width: 8rem;
+  margin: 0.5rem 0;
+}
+
+.diagram .outline {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.8;
+}
+
+.diagram .heart .outline {
+  stroke-width: 1.4;
+}
+
+.diagram text {
+  fill: var(--gold);
+  font-size: 10px;
+}
+
+.diagram .qi {
+  stroke: var(--qi);
+  stroke-width: 1.2;
+}
+
+.diagram .qi.tinted {
+  stroke: var(--water);
+}
+
+.diagram .path {
+  stroke: var(--gold);
+  stroke-width: 0.8;
+  opacity: 0.5;
+}
+
+/* The swarm confirmation: engraved like the Begin focus dialog, its two lists side by side. */
+.swarm {
+  max-width: 32rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--gold);
+}
+
+.swarm .tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+}
+
+.swarm h3 {
+  margin: 0 0 0.25rem;
+  font: inherit;
+}
+
+.swarm ul {
+  margin: 0 0 0.75rem;
+  padding-left: 1.2rem;
+}
+
+.swarm .swarm-actions {
+  margin: 0;
+  text-align: right;
+}
+
+/* The Opening (#85): one quiet plate in the finale's manner, gold on the ground, shown once before the first screen. */
+.opening {
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  gap: 0.25rem;
+  background: var(--ground);
+  color: var(--gold);
+}
+
+.opening h1 {
+  margin: 0 0 1rem;
+}
+
+.opening p {
+  margin: 0 0 1rem;
+}
+
+.opening .opening-actions {
+  margin: 1rem 0 0;
+  text-align: right;
+}
+
+/* The finale (#53): the completed Stone engraved on the ground, one line beneath it. Gold and ground only. */
+.finale {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  background: var(--ground);
+  color: var(--gold);
+  cursor: default;
+}
+
+.finale .finale-stone {
+  width: min(16rem, 60vw);
+  height: auto;
+}
+
+.finale .finale-ring {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.5;
+}
+
+.finale .stone-quarter {
+  fill: var(--ground);
+  stroke: var(--gold);
+  stroke-width: 0.5;
+}
+
+/* Every quarter engraved: the Stone complete. */
+.finale .stone-quarter.engraved {
+  fill: var(--gold);
+  opacity: 0.6;
+}

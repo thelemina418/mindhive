@@ -1,0 +1,210 @@
+/* The rows of the tending panel: the Queen row, the Zodiac table and the planet row. Tokens are on :root in style.css; imported after map.css. */
+
+/* The Queen row: one engraved readout per item, gold and ground only (hue is element only). */
+.queen {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+}
+
+.queen button {
+  width: 100%;
+  padding: 0.2rem 0.5rem;
+  text-align: left;
+}
+
+/* The Zodiac table: twelve rows, a sign then its three decans, every cell an engraved control. */
+.zodiac {
+  width: 100%;
+  margin: 0 0 1rem;
+  border-collapse: separate;
+  border-spacing: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.zodiac th,
+.zodiac td {
+  padding: 0;
+  font-weight: normal;
+  text-align: left;
+}
+
+/* The decan columns' numerals: labels, small caps and quiet. */
+.zodiac thead th {
+  font-size: 0.8rem;
+  font-variant: small-caps;
+  text-align: center;
+  /* Quiet, yet AA on the ground: 0.72 of the gold is 4.8:1. */
+  opacity: 0.72;
+}
+
+/* A cell the honey covers: a full stroke. */
+.zodiac button {
+  width: 100%;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--gold);
+  text-align: left;
+}
+
+/* An open sign, decan or Queen item the honey or jelly can't cover yet: muted, still a control. */
+.zodiac button[aria-disabled='true'],
+.queen button[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* A rectified sign (#46): a solid gold underline until the swarm. Its readout says ×, so the state never rests on the line alone. */
+.zodiac button.rectified {
+  border-bottom: 2px solid var(--gold);
+}
+
+/* A sealed sign: its glyph alone, dim, with a broken rule. */
+.zodiac button.sealed {
+  border-style: dashed;
+  opacity: 0.35;
+}
+
+/* A narrow column scrolls the table sideways rather than squeezing a cell past reading. */
+.zodiac-tab {
+  overflow-x: auto;
+}
+
+/* The tab's header: its one control, set to the right above the table. */
+.tab-head {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 0.25rem;
+}
+
+/*
+ * The planet row (spec 10): the seven planets, then the sigils, one row under
+ * the ledger in every mode. Readouts first: no rule at rest, a clear one on
+ * hover. On phones it scrolls sideways rather than wrapping.
+ */
+.planet-row {
+  list-style: none;
+  margin: 0;
+  padding: 0 1rem 0.5rem;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.planet-row li {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* An expanded planet's varieties: laid over the row from the planet's right edge, so no other planet moves along. */
+.planet-row .varieties {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.25rem;
+  background: var(--ground);
+}
+
+.planet-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-color: transparent;
+  padding: 0.15rem 0.4rem;
+  white-space: nowrap;
+  touch-action: none;
+  user-select: none;
+}
+
+/* An unsealed planet: its ringed glyph, its left/allowance beneath. */
+.planet-row button.planet {
+  flex-direction: column;
+  gap: 0;
+}
+
+.planet-row .left {
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+/* A planet's glyph inside the ring of its level progress. */
+.planet-row .glyph {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.planet-row .ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ring .track {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1;
+  opacity: 0.3;
+}
+
+/* The share of the way to the next level: a heavier gold arc from the top, clockwise. */
+.ring .fill {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+
+.planet-row:not(.returning) button:not(.picked):not(.sealed):hover {
+  border-color: var(--gold);
+  box-shadow: none;
+}
+
+/* A glyph from the hive is held: the row is available to take it back. */
+.planet-row.returning button {
+  border-color: var(--gold);
+}
+
+/* A sealed planet: its glyph alone, dim, as its sanctum's is on the map. */
+.planet-row button.sealed {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* A planet or sigil with every one placed: muted in place, so the row never shifts. */
+.planet-row button.spent {
+  opacity: 0.45;
+}
+
+/* A glyph picked up from the row: pressed in. */
+.planet-row button.picked {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 2px var(--ground), inset 0 0 0 3px var(--gold);
+}
+
+/* The Zodiac read-only in the focus panel: plain readout cells, a sealed sign's glyph dim. */
+.zodiac.counts th,
+.zodiac.counts td {
+  padding: 0.2rem 0.4rem;
+}
+
+.zodiac.counts th.sealed {
+  opacity: 0.35;
+}
