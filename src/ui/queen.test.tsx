@@ -76,8 +76,12 @@ describe('the Queen row', () => {
     expect(u.sent).toEqual([]);
   });
 
-  it('is not shown outside tending', () => {
-    expect(ui(startFocus(swarmed(1000), 0)).rows).toHaveLength(0);
+  it('is shown in focus with every item disabled: a click selects and never buys', () => {
+    const v = ui(startFocus(swarmed(1000), 0));
+    expect(v.rows).toHaveLength(1);
+    expect(v.items.every((b) => b.props['aria-disabled'] === true)).toBe(true);
+    v.click('startingHoney');
+    expect(v.sent).toEqual([]);
   });
 
   it('uses gold and ground only, never an element hue', () => {

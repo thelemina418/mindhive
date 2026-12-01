@@ -161,24 +161,45 @@ describe('App', () => {
       return { sent, tree, html, buttons };
     };
 
+    it('shows the Goal line in the ledger, as tending does', () => {
+      const goals = findAll(ui(focusing()).tree, (n) => String(n.props.class ?? '').split(' ').includes('goal'));
+      expect(goals).toHaveLength(1);
+      expect(render(goals[0]!)).toContain(goal(focusing()));
+    });
+
+    it('shows the Zodiac with its prices, every sign disabled: a click inspects and never buys', () => {
+      const inspected = signal<unknown>(null);
+      const sent: Action[] = [];
+      const tree = App({ state: signal(focusing()), dispatch: (a) => sent.push(a), now: () => 99, picked: signal(null), drag: signal(null), inspected: inspected as never, begin: signal(null) });
+      const signs = findAll(tree, (n) => n.type === 'button' && n.props['data-sign'] !== undefined);
+      expect(signs).toHaveLength(12);
+      expect(signs.every((b) => b.props['aria-disabled'] === true)).toBe(true);
+      const leo = signs.find((b) => b.props['data-sign'] === 'Leo')!;
+      expect(render(leo)).toContain('Leo · 0 · 50 · ×3');
+      (leo.props.onClick as (e: { shiftKey: boolean }) => void)({ shiftKey: false });
+      expect(inspected.value).toBe('Leo');
+      expect(sent).toEqual([]);
+    });
+
     it('counts the levels of each sign the honey buys now, in place of Ready to tend', () => {
       expect(ui({ ...focusing(), honey: D(49) }).html).not.toContain('×');
-      expect(ui({ ...focusing(), honey: D(50) }).html).toContain('Leo · 0 · ×1');
+      expect(ui({ ...focusing(), honey: D(50) }).html).toContain('Leo · 0 · 50 · ×1');
       expect(ui({ ...focusing(), honey: D(50) }).html).not.toContain('Ready to tend');
     });
 
-    it('shows only the hive, honey, the planet row, the per-sign counts, the clock (which pauses) and End', () => {
+    it('shows the hive, honey, the planet row, the Zodiac, the clock (which pauses) and End', () => {
       const v = ui(focusing());
       // The bar's two, then the planet row's seven, which pick up nothing in focus.
       expect(v.buttons.slice(0, 2)).toEqual(['Pause', 'End']);
-      expect(v.buttons.slice(2)).toEqual(['☽ Moon · 1 left', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 0 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
+      expect(v.buttons.slice(2, 9)).toEqual(['☽ Moon · 1 left', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 0 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
+      // Then the Zodiac's twelve signs, disabled.
+      expect(v.buttons.slice(9)).toHaveLength(12);
       expect(v.html.replace(/<[^>]+>/g, '')).toContain('Honey · 377');
       // 377 honey: ♌ 50 + 80 + 128, ♋ 80 + 128.
-      expect(v.html).toContain('Leo · 0 · ×3');
-      expect(v.html).toContain('Cancer · 0 · ×2');
+      expect(v.html).toContain('Leo · 0 · 50 · ×3');
+      expect(v.html).toContain('Cancer · 0 · 80 · ×2');
       expect(v.html).toContain('21:04');
       expect(v.html).toContain('class="hive-map"');
-      expect(v.html).not.toContain(goal(focusing()));
       expect(v.html).not.toContain('class="allowance');
       expect(v.html).not.toContain('Begin focus');
     });
@@ -271,6 +292,11 @@ describe('App', () => {
       expect(v.html).not.toContain('Begin focus');
       button(v.tree, 'Return early')!.props.onClick();
       expect(v.sent).toEqual([{ type: 'endBreather', at: 77 }]);
+    });
+
+    it('shows the Goal line in the ledger', () => {
+      const s = advanceTo(apply(banked(), { type: 'takeBreather', at: 3_000_000 }), 3_019_000);
+      expect(ui(s).html).toContain(goal(s));
     });
 
     it('shows the result once it ends, in tending beside Begin focus, with no prompt', () => {

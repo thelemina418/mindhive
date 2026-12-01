@@ -111,9 +111,13 @@ describe('the signs in the Zodiac tab', () => {
     expect(u.sent).toEqual([]);
   });
 
-  it('has no buttons outside tending, so nothing can be bought there', () => {
-    expect(ui(startFocus(holding(500), 0)).rows).toHaveLength(1);
-    expect(ui(startFocus(holding(500), 0)).signs).toHaveLength(0);
+  it('draws every sign disabled outside tending, so nothing can be bought there', () => {
+    const v = ui(startFocus(holding(500), 0));
+    expect(v.rows).toHaveLength(1);
+    expect(v.signs).toHaveLength(12);
+    expect(v.signs.every((b) => b.props['aria-disabled'] === true)).toBe(true);
+    v.click('Leo');
+    expect(v.sent).toEqual([]);
   });
 
   it('uses gold and ground only, never an element hue, and dims a sealed sign', () => {

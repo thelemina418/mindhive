@@ -92,7 +92,7 @@ Five permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 
 ## Automated targeting
 
-- **When**: a conquest completes in an arc whose `arcRules(arc).automatedTargeting` is true (Albedo). It is applied inside `conquer`, so it covers every conquest: during `advance` in visible focus and breathers, and when an honesty report is answered Working. Nigredo still clears the target.
+- **When**: a conquest completes, in every arc (spec 11, #89; it was Albedo onward before). It is applied inside `conquer`, so it covers every conquest: during `advance` in visible focus and breathers, and when an honesty report is answered Working.
 - **The rule** is one pure query, `nextAutoTarget(state)` (`src/engine/conquest.ts`): of the qliphoth the hive may target (`isTargetable`), those some bordering glyph would divert qi into, the one with the least resistance left (resistance − absorbed). Ties go by `cellsWithin` order (ring, then q, then r). With none, the target stays empty.
 - **"Would divert into"** is read from the router: the cell's focus diversion, were it the target, is above zero. So element locks are honoured through the tint qi leaves each bordering glyph with, a stranded glyph or one fully drained counts for nothing, and a qliphah beside no glyph is skipped. Focus, not a breather, is the mode asked; the two divert into the same cells.
 - **The pick continues the step**: `advance` runs the rest of a step after a conquest with the new layout, so the picked qliphah starts absorbing at once, and a step long enough can conquer it too.

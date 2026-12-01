@@ -60,8 +60,12 @@ describe('the decans in the Zodiac tab', () => {
     expect(u.sent).toEqual([]);
   });
 
-  it('are not shown outside tending', () => {
-    expect(ui(startFocus(citrinitas(1e9), 0)).decans).toHaveLength(0);
+  it('are shown in focus, every one disabled: a click selects and never buys', () => {
+    const v = ui(startFocus(citrinitas(1e9), 0));
+    expect(v.decans.length).toBeGreaterThan(0);
+    expect(v.decans.every((d) => d.props['aria-disabled'] === true)).toBe(true);
+    v.click(v.decans[0]!.props['data-decan'] as string);
+    expect(v.sent).toEqual([]);
   });
 
   it('use gold and ground only, never an element hue', () => {

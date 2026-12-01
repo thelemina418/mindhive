@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
-import { App } from './App';
+import { App, type View } from './App';
 import { inspect } from './Inspector';
-import { findAll } from './vnode.test-helper';
+import { findAll, textContent } from './vnode.test-helper';
 import { advance, apply, hiveRates, initialState, type Action, type GameState, type Hex } from '../engine/engine';
 import { hiddenFocus, startFocus } from '../engine/focus.test-helper';
 
@@ -105,8 +105,18 @@ describe('targeting from the Inspector', () => {
     expect(sent).toEqual([{ type: 'target', cell: BESIDE_A, at: 1234 }]);
   });
 
-  it('offers no Target outside tending, on a qliphah not bordering the hive, or on a glyph', () => {
-    expect(ui(startFocus(initialState(), 0), BESIDE_A).button('Target')).toBeUndefined();
+  it('draws Target disabled in focus and in a breather, dispatching nothing', () => {
+    const sent: Action[] = [];
+    const breathing = { ...initialState(), session: { ...initialState().session, mode: 'breather' as const } };
+    for (const s of [startFocus(initialState(), 0), breathing]) {
+      const target = ui(s, BESIDE_A, sent).button('Target')!;
+      expect(target.props.disabled).toBe(true);
+      (target.props.onClick as (() => void) | undefined)?.();
+    }
+    expect(sent).toEqual([]);
+  });
+
+  it('offers no Target on a qliphah not bordering the hive, or on a glyph', () => {
     expect(ui(initialState(), { q: 0, r: -2 }).button('Target')).toBeUndefined();
     expect(ui(puzzle(), A).button('Target')).toBeUndefined();
   });
@@ -119,9 +129,13 @@ describe('targeting from the Inspector', () => {
     expect(sent).toEqual([{ type: 'clearTarget', at: 1234 }]);
   });
 
-  it('offers neither control on the target outside tending', () => {
+  it('draws Clear target disabled on the target outside tending', () => {
+    const sent: Action[] = [];
     const focusing = startFocus(run(initialState(), target(BESIDE_A)), 0);
-    expect(ui(focusing, BESIDE_A).button('Clear target')).toBeUndefined();
+    const clear = ui(focusing, BESIDE_A, sent).button('Clear target')!;
+    expect(clear.props.disabled).toBe(true);
+    (clear.props.onClick as (() => void) | undefined)?.();
+    expect(sent).toEqual([]);
   });
 
   it('offers neither control while an honesty report is owed', () => {
@@ -155,13 +169,42 @@ describe('conquest progress', () => {
   /** 2 000 s of visible focus at 0.252 qi/s: 504 of 1 000 absorbed. */
   const halfway = () => advance(startFocus(run(puzzle(), target(BESIDE_A)), 0, 90), 2000, 'focus');
 
-  it('shows the Conquest bar on the focus screen, filled by the absorbed share', () => {
-    expect(html(halfway())).toContain('Conquest ▕█████░░░░░▏ 50%');
+  /** The ledger's Conquest entry as text, or undefined without one. */
+  const ledgerConquest = (s: GameState, on: View = 'hive') => {
+    const tree = App({ state: signal(s), dispatch: () => {}, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null), view: signal(on) });
+    expect(findAll(tree, (n) => n.props['aria-label'] === { hive: 'Hive', almanac: 'Almanac', grimoire: 'Grimoire' }[on] || (on === 'hive' && n.props.class === 'hive'))).not.toHaveLength(0);
+    const ledger = findAll(tree, (n) => n.props['aria-label'] === 'Ledger')[0]!;
+    const entry = findAll(ledger, (n) => String(n.props.class ?? '').split(' ').includes('conquest'))[0];
+    return entry && { text: textContent(entry), html: render(entry) };
+  };
+
+  it('shows the Conquest bar in the ledger with the resistance left, in focus', () => {
+    expect(ledgerConquest(halfway())?.text).toBe('Conquest ▕█████░░░░░▏ 496 left');
   });
 
-  it('shows no Conquest bar without a target, nor outside focus', () => {
-    expect(html(startFocus(puzzle(), 0, 90))).not.toContain('Conquest ▕');
-    expect(html(run(puzzle(), target(BESIDE_A)))).not.toContain('Conquest ▕');
+  it('shows it in the Almanac and the Grimoire views too', () => {
+    // A session ended and another begun, so both views are disclosed.
+    const played = advance(startFocus(apply(halfway(), { type: 'endFocus', at: 2_000_000 }), 2_000_000, 90), 100, 'focus');
+    for (const view of ['almanac', 'grimoire'] as const) expect(ledgerConquest(played, view)?.text).toMatch(/^Conquest ▕█████░░░░░▏ \d+ left$/);
+  });
+
+  it('shows it in tending whenever a target is set, and nowhere without one', () => {
+    expect(ledgerConquest(run(puzzle(), target(BESIDE_A)))?.text).toBe('Conquest ▕░░░░░░░░░░▏ 1\u2009000 left');
+    expect(ledgerConquest(startFocus(puzzle(), 0, 90))).toBeUndefined();
+  });
+
+  it('draws no Conquest bar in the side column', () => {
+    const tree = App({ state: signal(halfway()), dispatch: () => {}, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) });
+    const side = findAll(tree, (n) => n.props.class === 'side')[0]!;
+    expect(textContent(side)).not.toContain('Conquest ▕');
+  });
+
+  it('puts the lock’s element symbol, in its hue, beside the number on an element-locked target', () => {
+    // The first hive's Air-locked ring-2 qliphah, beside A.
+    const locked = run(puzzle(), target({ q: 2, r: -1 }));
+    const entry = ledgerConquest(locked)!;
+    expect(entry.text).toMatch(/ left 🜁$/);
+    expect(entry.html).toContain('class="element air"');
   });
 
   it('shows the absorbed share in the Inspector and traces it round the target’s outline', () => {

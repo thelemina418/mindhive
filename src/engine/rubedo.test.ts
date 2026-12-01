@@ -22,7 +22,7 @@ describe('the Rubedo arc', () => {
   });
 
   it('keeps automated targeting and auto-buy, and adds auto-swarm', () => {
-    expect(arcRules('Rubedo')).toMatchObject({ automatedTargeting: true, autoBuy: true, autoSwarm: true });
+    expect(arcRules('Rubedo')).toMatchObject({ autoBuy: true, autoSwarm: true });
   });
 
   it('is the only arc with auto-swarm', () => {

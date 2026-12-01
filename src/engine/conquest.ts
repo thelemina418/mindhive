@@ -5,7 +5,7 @@
 import { add, div, gt, gte, lt, min, mul, sub, toNumber, ZERO, type Num } from './num';
 import { cellsWithin, hexOf, keyOf, neighbours, ring, type Allowance, type CellKey, type Hex, type Hive, type Planet, type SigilKind } from './hive';
 import { TUNING, type BuiltArc } from './catalogue';
-import { arcOf, arcRules } from './arc';
+import { arcOf } from './arc';
 import { hiveRates } from './routing';
 import { activePaths } from './paths';
 import { isTargetable } from './target';
@@ -83,7 +83,6 @@ export function conquer(state: GameState): GameState {
       allowance: sanctum ? withSanctumSigils(hive.allowance, sanctum) : hive.allowance,
     },
   };
-  if (!arcRules(arcOf(state)).automatedTargeting) return conquered;
   const next = nextAutoTarget(conquered);
   return next ? { ...conquered, hive: { ...conquered.hive, target: next } } : conquered;
 }
@@ -112,8 +111,8 @@ function weakened(hive: Hive, arc: BuiltArc, conquered: CellKey, absorbed: Recor
  * targeting): of the qliphoth it may target, those that some bordering glyph
  * would divert qi into in focus (so a locked one needs its own tint), the one
  * with the least resistance left; ties go by `cellsWithin` order. Null when
- * none qualifies. The engine applies it after a conquest in an arc with
- * automated targeting; the pace players read the same rule.
+ * none qualifies. The engine applies it after every conquest, in every arc
+ * (spec 11, #89); the pace players read the same rule.
  */
 export function nextAutoTarget(state: Pick<GameState, 'hive' | 'zodiac' | 'absorbed' | 'swarms' | 'unsealed'>): Hex | null {
   const { hive } = state;

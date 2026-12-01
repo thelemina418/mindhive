@@ -73,20 +73,24 @@ describe('the pace runs recorded for the #55 review fixes', () => {
   /** First conquest, ☿ and ♀ unsealed, in credited hours (null if not reached), over 15h. */
   const run = (player: 'plain' | 'searching', seed: number) => {
     const report = runPace({ hours: 15, milestones: MILESTONES, player: PLAYERS[player], seed });
-    const at = (id: string) => report.reached.find((m) => m.id === id)?.hours ?? null;
+    // Rounded to the minute: credited seconds gather rounding error (#89's searching runs).
+    const at = (id: string) => {
+      const hours = report.reached.find((m) => m.id === id)?.hours;
+      return hours === undefined ? null : Math.round(hours * 60);
+    };
     return [at('first-conquest'), at('unseal-mercury'), at('unseal-venus')];
   };
   // docs/build-log.md (#55 review fixes): the plain player's Sol swap or
   // move reaches ☿ and ♀ on every seed under Nigredo's starting table.
+  // Re-recorded with auto-targeting in every arc (#89).
   const recorded = {
-    plain: { 1: [50, 250, 450], 4: [50, 250, 450], 5: [50, 250, 400], 7: [50, 250, 450], 42: [50, 250, 450] },
-    searching: { 1: [50, 250, 500], 4: [50, 250, 450], 5: [50, 250, 450], 7: [50, 300, 500], 42: [50, 250, 550] },
+    plain: { 1: [50, 250, 450], 4: [50, 250, 350], 5: [50, 250, 350], 7: [50, 250, 350], 42: [50, 250, 450] },
+    searching: { 1: [50, 250, 450], 4: [50, 300, 600], 5: [50, 250, 400], 7: [50, 300, 350], 42: [50, 250, 500] },
   } as const;
 
   for (const player of ['plain', 'searching'] as const) {
     it.each([1, 4, 5, 7, 42] as const)(`${player} player, seed %i`, (seed) => {
-      const minutes = recorded[player][seed].map((m) => (m === null ? null : m / 60));
-      expect(run(player, seed)).toEqual(minutes);
+      expect(run(player, seed)).toEqual(recorded[player][seed]);
     }, 30_000);
   }
 });
@@ -304,17 +308,18 @@ describe('the First swarm milestone', () => {
     expect({ label: swarm.label, target: swarm.target }).toEqual({ label: 'First swarm', target: '8–10h' });
   });
 
-  // docs/build-log.md (#63): recorded, not tuned. Credited minutes of the
-  // tending at which each player first swarmed, over 20h.
+  // docs/build-log.md (#63, re-recorded by #89): recorded, not tuned. Credited
+  // minutes of the tending at which each player first swarmed, over 20h.
   const recorded = {
-    plain: { 1: 650, 4: 600, 5: 600, 7: 950, 42: 600 },
-    searching: { 1: 1000, 4: 950, 5: 1000, 7: 950, 42: 1000 },
+    plain: { 1: 600, 4: 500, 5: 650, 7: 550, 42: 550 },
+    searching: { 1: 650, 4: 700, 5: 750, 7: 600, 42: 650 },
   } as const;
 
   for (const player of ['plain', 'searching'] as const) {
     it.each([1, 4, 5, 7, 42] as const)(`${player} player, seed %i`, (seed) => {
       const report = runPace({ hours: 20, milestones: MILESTONES, player: PLAYERS[player], seed });
-      expect(report.reached.find((m) => m.id === 'first-swarm')?.hours).toBe(recorded[player][seed] / 60);
+      // Rounded to the minute: credited seconds gather rounding error (#89's searching runs).
+      expect(Math.round(report.reached.find((m) => m.id === 'first-swarm')!.hours * 60)).toBe(recorded[player][seed]);
     }, 60_000);
   }
 });
@@ -324,11 +329,13 @@ describe('the Albedo arc over 60h (#75)', () => {
   // conquest multiplier and the ♄ sanctum mapped at saturnJelly royal jelly.
   // The plain player meets ♂ and ♃ at 15–60h and the ♄ sanctum at 50–60h on
   // every seed; the searching player's hours are recorded, not targets.
+  // Re-recorded by #89 (auto-targeting in every arc): the plain player's ♄
+  // sanctum on seed 42 now comes at 49.2h, just under the 50–60h.
   const ARC = ['first-swarm', 'unseal-mars', 'unseal-jupiter', 'reach-saturn-sanctum'] as const;
   /** Credited minutes of each Albedo milestone, null when not reached in 60h. */
   const recorded = {
-    plain: { 1: [650, 1000, 1950, 3400], 4: [600, 1200, 1150, 3350], 5: [600, 950, 1900, 3100], 7: [950, 1550, 2250, 3400], 42: [600, 1500, 2150, 3250] },
-    searching: { 1: [1000, 1650, 2000, 3450], 4: [950, 1150, 1150, null], 5: [1000, 1900, 2100, null], 7: [950, 3150, 3250, null], 42: [1000, 1900, 2100, 3550] },
+    plain: { 1: [600, 900, 1250, 3200], 4: [500, 950, 1550, 3200], 5: [650, 1000, 1450, 3200], 7: [550, 1450, 1950, 3150], 42: [550, 1500, 2150, 2950] },
+    searching: { 1: [650, 1600, 1650, 3500], 4: [700, 900, 950, 3450], 5: [750, 1650, 1850, null], 7: [600, 3000, 3100, 3650], 42: [650, 1000, 1800, 3150] },
   } as const;
   const runs = new Map<string, ReturnType<typeof runPace>>();
   const run = (player: 'plain' | 'searching', seed: number) => {

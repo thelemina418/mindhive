@@ -2382,3 +2382,36 @@ Searching (`--player searching`; the scan harness from each seed's searching che
 **Improvised**
 - **Skipping unchanged nights**: a scheduled run is skipped when master's head is the commit of the last passing run, scheduled or by hand (the issue says scheduled). A run by hand always goes ahead, and so does a scheduled one when the runs can't be listed. A failing commit runs again every night until master moves.
 - **Under an agent** (Claude Code sets `AI_AGENT`) vitest picks its agent reporter, which drops the console output of passing tests. In CI the default reporter prints it.
+
+## 11: Playthrough feedback
+
+### #89 Nothing hidden in focus, auto-target in every arc, conquest in the ledger
+
+**Built**
+- **Auto-target in every arc.** `conquer` applies `nextAutoTarget` after every conquest, so Nigredo no longer clears the target; `arcRules` loses `automatedTargeting`. A chosen target still stays until conquered; `target` and `clearTarget` stay tending-only. `answeredConquest` now keeps the cells and planets a confirmed hidden stretch conquered even when the hive has picked a next target (before, a target after the answer hid them).
+- **The focus panel is the tending panel, actions disabled.** In focus and in a breather the side column holds the tabs, the Zodiac with prices and the Queen row; every sign, decan and Queen item is `aria-disabled` (a click still selects it in the Inspector, so the hover and keyboard preview of #91 can reuse it), and the Inspector's `Target`/`Clear target` render `disabled`. The breather's calm line and the Stone's bar stay above the tabs. The per-sign `×N` counts stay as a focus-only addition after each price, `♌ Leo · 0 · 50 · ×2`. `ZodiacCounts` is gone.
+- **The Goal and the conquest in the ledger, in every mode and view.** `Conquest ▕█████░░░░░▏ 496 left`: the bar, then the resistance left formatted as honey, and an element-locked target's symbol in its hue after it. The percentage and the Focus panel's bar are gone.
+
+**Pace** (plain player unless named; credited hours; base is the integration branch with #90, which moved no pace number). Every pinned run moved, since the first hive now conquers without waiting for tending.
+
+Nigredo, against the 3h flat-stretch law (judged in the first hive, founding to first swarm):
+
+| Seed | ♀ unsealed | First swarm (8–10h) | Flat stretch over 3h |
+|---|---|---|---|
+| 1 | 7.5 (7.5) | **10.0** (10.8) | none (3.3h) |
+| 4 | **5.8** (7.5) | **8.3** (10.0) | none (none) |
+| 5 | **5.8** (6.7) | 10.8 (10.0) | **5.0h** (3.3h) |
+| 7 | **5.8** (7.5) | **9.2** (15.8) | 3.3h (8.3h) |
+| 42 | 7.5 (7.5) | **9.2** (10.0) | none (none) |
+
+Base in brackets. The first swarm now meets 8–10h on four seeds (was three). Seed 5's flat stretch grows to 5.0h: ♀ falls sooner while the swarm comes later. ♀ arrives at 5.8h on seeds 4, 5 and 7, just under its 6–9h. ☿ is unchanged at 4.2h.
+
+Downstream, re-recorded in the registry pins:
+- **Albedo** (60h, minutes of First swarm, ♂, ♃, ♄ sanctum): plain 1: 600, 900, 1250, 3200 · 4: 500, 950, 1550, 3200 · 5: 650, 1000, 1450, 3200 · 7: 550, 1450, 1950, 3150 · 42: 550, 1500, 2150, 2950. ♂ and ♃ stay inside 15–60h; the ♄ sanctum is reached at 49.2h on seed 42, under 50–60h.
+- **Citrinitas**: ♄ unsealed at 55.0, 55.0, 58.3, 53.3, 50.8h (seeds 1, 4, 5, 7, 42); the Abyss crossed at 132.5, 137.5, 126.7, 135.0, 133.3h, still inside 125–145h. Every seed now holds the Abyss before crossing, so Binah and Chokmah are recorded on all five.
+- **Rubedo**: the Stone at 226.7, 233.3, 228.3, 230.0, 240.0h.
+
+**Not met, left for a decision** (the tables are not re-derived here; ADR 0005 derives them from this player's pace):
+- ♄ unsealed outside 60h ± 3h on seeds 1, 4, 7 and 42 (`registry.citrinitas.test.ts`).
+- The Stone under 235h on seeds 1, 4, 5 and 7 (`records every seed's Stone at about 250h`).
+- The searching guard on seed 42: the searching player unseals ♂ in hive 2, the plain player in hive 4 (`the searching player unseals ♂ no more than one hive before the plain player`).

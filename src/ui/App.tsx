@@ -8,9 +8,8 @@ import { MAP_FRAME } from './mapGeometry';
 import { viewBox, type Viewport } from './viewport';
 import { Inspector, inspectedCell, type Inspected } from './Inspector';
 import { PlanetRow } from './PlanetRow';
-import { ZodiacCounts, ZodiacTab } from './ZodiacTab';
+import { ZodiacTab } from './ZodiacTab';
 import { QueenRow } from './QueenRow';
-import { ConquestBar } from './ConquestBar';
 import { StoneBar } from './Stone';
 import type { BeginDraft } from './BeginFocusDialog';
 import { SessionBar } from './SessionBar';
@@ -253,7 +252,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       <Ledger
         state={s}
         spirit={rates.spirit}
-        shows={{ spirit: shows.has('spirit'), jelly: shows.has('jelly'), goal: tending && shows.has('goal'), swarm: swarmable, autoSwarm: tending && shows.has('autoSwarm') }}
+        shows={{ spirit: shows.has('spirit'), jelly: shows.has('jelly'), goal: shows.has('goal'), target: shows.has('target'), swarm: swarmable, autoSwarm: tending && shows.has('autoSwarm') }}
         onSwarm={() => swarming && (swarming.value = true)}
         onAutoSwarm={() => (inspected.value = 'autoSwarm')}
       >
@@ -311,48 +310,27 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           <div class="side">
             {/* Docked: with nothing selected it reads the Heart. */}
             <Inspector state={s} rates={rates} inspected={selected ?? HEART} dispatch={dispatch} now={now} />
-            {focus ? (
-              // The focus panel only reads: the screen changes nothing during focus.
-              <section class="panel focus-panel" aria-label="Focus">
-                {s.session.mode === 'focus' && <BreatherNote minutes={s.session.minutes} elapsed={elapsedSeconds(s)} />}
-                <FocusReadouts state={s} shows={shows} />
-              </section>
-            ) : s.breather ? (
-              // The calm line, then what the hive is moving: nothing to do but step away; the way back is in the bar.
-              <section class="panel breather" aria-label="Breather">
-                <p class="calm">Step away. The hive is working.</p>
-                <FocusReadouts state={s} shows={shows} />
-              </section>
-            ) : (
-              <section class="panel tending-panel" aria-label="Tending">
-                {/* The last result: no prompt stands between it and tending. */}
-                <LastSession state={s} />
-                <TabStrip tabs={tabs} open={tabOpen} tab={tab} />
-                <div key={tabOpen} class="tab-panel" id="tab-panel" role={tabs.length > 1 ? 'tabpanel' : undefined} aria-labelledby={tabs.length > 1 ? `tab-${tabOpen}` : undefined}>
-                  {panels[tabOpen]()}
-                </div>
-              </section>
-            )}
+            {/*
+              One panel in every mode (spec 11): focus and a breather show what
+              tending shows, every control that spends, places or targets disabled.
+            */}
+            <section class={`panel ${focus ? 'focus-panel' : s.breather ? 'breather' : 'tending-panel'}`} aria-label={focus ? 'Focus' : s.breather ? 'Breather' : 'Tending'}>
+              {/* The breather this session will bank (#91). */}
+              {focus && <BreatherNote minutes={s.session.minutes} elapsed={elapsedSeconds(s)} />}
+              {/* The calm line: nothing to do but step away; the way back is in the bar. */}
+              {!focus && s.breather && <p class="calm">Step away. The hive is working.</p>}
+              {/* The last result: no prompt stands between it and tending. */}
+              {tending && <LastSession state={s} />}
+              {/* What a session fills of the Stone, once disclosed (#52). */}
+              {!tending && shows.has('stone') && <StoneBar state={s} />}
+              <TabStrip tabs={tabs} open={tabOpen} tab={tab} />
+              <div key={tabOpen} class="tab-panel" id="tab-panel" role={tabs.length > 1 ? 'tabpanel' : undefined} aria-labelledby={tabs.length > 1 ? `tab-${tabOpen}` : undefined}>
+                {panels[tabOpen]()}
+              </div>
+            </section>
           </div>
         </main>
       )}
     </div>
-  );
-}
-
-/**
- * What a session is moving, for the focus panel and beneath the breather's calm
- * line: the Conquest bar, the Stone's bar once disclosed, and the Zodiac with
- * the levels of each sign the honey buys now (spec 10). It only reads; the
- * attuned planet's level fills its ring in the planet row.
- */
-function FocusReadouts({ state, shows }: { state: GameState; shows: ReadonlySet<string> }) {
-  return (
-    <>
-      {shows.has('target') && <ConquestBar state={state} />}
-      {/* The Stone's bar where the Conquest bar goes with no target, and beneath it otherwise (#52). */}
-      {shows.has('stone') && <StoneBar state={state} />}
-      <ZodiacCounts state={state} decans={shows.has('decans')} />
-    </>
   );
 }

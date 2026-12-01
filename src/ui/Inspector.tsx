@@ -11,7 +11,7 @@ import {
   pointsLit,
   supernalThreshold,
   reachesTarget,
-  canTarget,
+  isTargetable,
   isPath,
   isDecan,
   isPlanet,
@@ -196,23 +196,25 @@ function diverting(k: CellKey, rates: HiveRates): string[] {
 }
 
 /**
- * In tending, `Target` on a qliphah that may be targeted, or `Clear target` on
- * the target itself; nothing anywhere else, nor outside tending or while an
- * honesty report is owed.
+ * `Target` on a qliphah that may be targeted, or `Clear target` on the target
+ * itself; nothing anywhere else, nor while an honesty report is owed. In a
+ * focus session or a breather either is drawn disabled (spec 11): targeting
+ * waits for tending.
  */
 function TargetControl({ state, cell, dispatch, now }: { state: GameState; cell: Hex; dispatch: (action: Action) => void; now: () => number }) {
-  if (!targetUnlocked(state)) return null;
+  if (state.honesty) return null;
+  const waits = !targetUnlocked(state);
   const { target } = state.hive;
   if (target && keyOf(target) === keyOf(cell)) {
     return (
-      <button type="button" onClick={() => dispatch({ type: 'clearTarget', at: now() })}>
+      <button type="button" disabled={waits} onClick={waits ? undefined : () => dispatch({ type: 'clearTarget', at: now() })}>
         Clear target
       </button>
     );
   }
-  if (!canTarget(state, cell)) return null;
+  if (!isTargetable(state.hive, cell)) return null;
   return (
-    <button type="button" onClick={() => dispatch({ type: 'target', cell, at: now() })}>
+    <button type="button" disabled={waits} onClick={waits ? undefined : () => dispatch({ type: 'target', cell, at: now() })}>
       Target
     </button>
   );

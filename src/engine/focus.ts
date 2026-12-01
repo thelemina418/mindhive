@@ -267,15 +267,14 @@ export function answerHonesty(state: GameState, working: boolean): GameState {
  */
 function answeredConquest(trusted: SessionConquest | null, before: GameState, after: GameState): SessionConquest | null {
   const newly = after.hive.conquered.slice(before.hive.conquered.length);
+  const conquered = [...(trusted?.conquered ?? []), ...newly];
+  const unsealed = [...(trusted?.unsealed ?? []), ...after.unsealed.slice(before.unsealed.length)];
   const target = unabsorbed(after);
-  if (!target) {
-    const conquered = [...(trusted?.conquered ?? []), ...newly];
-    const unsealed = [...(trusted?.unsealed ?? []), ...after.unsealed.slice(before.unsealed.length)];
-    return conquered.length || trusted ? { gained: 0, conquered, unsealed } : null;
-  }
+  // A conquest carries nothing over, so the hive's next target has gained nothing from this answer.
+  if (!target || newly.length > 0) return conquered.length || trusted ? { gained: 0, conquered, unsealed } : null;
   const rise = sub(after.absorbed[target.key] ?? ZERO, before.absorbed[target.key] ?? ZERO);
   const gained = toNumber(div(rise, target.resistance));
-  return { gained: Math.min(1, (trusted?.gained ?? 0) + gained), conquered: trusted?.conquered ?? [], unsealed: trusted?.unsealed ?? [] };
+  return { gained: Math.min(1, (trusted?.gained ?? 0) + gained), conquered, unsealed };
 }
 
 /**

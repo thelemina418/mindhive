@@ -38,8 +38,8 @@ export const queenEffectLine = (state: GameState, item: QueenItem): string => EF
  * in the zodiac row's style. Each reads its name, level and next cost, drawn
  * unavailable when unaffordable, and owned at its cap. Any click selects the
  * item in the Inspector; a click on an affordable item buys one level, a
- * shift-click as many as jelly covers. Shown only in tending, from the first
- * swarm on. Gold and ground only: hue is reserved for elements.
+ * shift-click as many as jelly covers. From the first swarm on; in a focus
+ * session or a breather every item is drawn disabled (spec 11). Gold and ground only: hue is reserved for elements.
  */
 export function QueenRow({ state, dispatch, now, onSelect }: QueenRowProps) {
   const buying = state.session.mode === 'tending' && !state.honesty;
@@ -47,7 +47,7 @@ export function QueenRow({ state, dispatch, now, onSelect }: QueenRowProps) {
     <ol class="queen" aria-label="Queen row">
       {QUEEN_ITEMS.map((info) => {
         const cost = queenCost(state, info.item);
-        const affordable = cost !== null && gte(state.royalJelly, cost);
+        const affordable = buying && cost !== null && gte(state.royalJelly, cost);
         return (
           <li key={info.item}>
             <button
@@ -60,7 +60,7 @@ export function QueenRow({ state, dispatch, now, onSelect }: QueenRowProps) {
               onFocus={() => onSelect(info.item)}
               onClick={(e: { shiftKey: boolean }) => {
                 onSelect(info.item);
-                if (buying && affordable) dispatch({ type: 'buyQueen', item: info.item, max: e.shiftKey, at: now() });
+                if (affordable) dispatch({ type: 'buyQueen', item: info.item, max: e.shiftKey, at: now() });
               }}
             >
               {queenReadout(state, info)}

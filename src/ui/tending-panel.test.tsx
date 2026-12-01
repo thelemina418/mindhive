@@ -157,9 +157,11 @@ describe('the focus readouts', () => {
     expect(side.indexOf('Step away. The hive is working.')).toBeLessThan(side.indexOf('aria-label="Zodiac"'));
   });
 
-  it('only read in focus: nothing in the focus panel can be acted on', () => {
+  it('only read in focus: every buying control in the focus panel is disabled', () => {
     const focus = ui(startFocus(zodiac(), 0)).all(hasClass('focus-panel'));
     expect(focus).toHaveLength(1);
-    expect(findAll(focus, (n) => n.type === 'button')).toHaveLength(0);
+    const buying = findAll(focus, (n) => n.type === 'button' && (n.props['data-sign'] ?? n.props['data-decan'] ?? n.props['data-queen']) !== undefined);
+    expect(buying.length).toBeGreaterThan(0);
+    expect(buying.every((b) => b.props['aria-disabled'] === true)).toBe(true);
   });
 });

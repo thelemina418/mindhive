@@ -53,12 +53,14 @@ describe('the focus screen', () => {
     expect(lines.some((l) => l.startsWith('Conquest'))).toBe(false);
   });
 
-  it('shows it beneath the Conquest bar while a target is set', () => {
+  it('keeps it in the side column while a target is set, the Conquest bar going to the ledger', () => {
     const s = rubedo(black / 2);
-    const lines = readouts(focusing({ ...s, hive: { ...s.hive, target: { q: 1, r: -1 } } }));
-    const conquest = lines.findIndex((l) => l.startsWith('Conquest'));
-    expect(conquest).toBeGreaterThanOrEqual(0);
-    expect(lines.indexOf('Stone · Black ▕█████░░░░░▏ 50%')).toBe(conquest + 1);
+    const t = tree(focusing({ ...s, hive: { ...s.hive, target: { q: 1, r: -1 } } }));
+    const side = findAll(t, (n) => n.props.class === 'side')[0]!;
+    const ledger = findAll(t, (n) => n.props['aria-label'] === 'Ledger')[0]!;
+    expect(render(side)).toContain('Stone · Black ▕█████░░░░░▏ 50%');
+    expect(render(side)).not.toContain('Conquest');
+    expect(render(ledger)).toContain('Conquest');
   });
 
   it('shows Multiplicatio under the Stone’s bar once a Stone is made, and none before', () => {

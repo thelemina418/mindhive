@@ -48,8 +48,6 @@ export interface ArcRules {
   /** The hive's max radius: rings 1 to this are mapped, the rest unmapped. */
   readonly radius: number;
   readonly resistance: ResistanceTable;
-  /** Whether the hive targets the next qliphah itself when a conquest completes. */
-  readonly automatedTargeting: boolean;
   /** Whether the engine buys zodiac levels as honey is credited (spec 07): automation is a property of the arc. */
   readonly autoBuy: boolean;
   /**
@@ -79,20 +77,20 @@ export interface ArcRules {
 
 /**
  * Each arc's fixed rules (progression-map.md). Albedo reaches ring 3, where
- * the ♂ and ♃ sanctums sit, and targets automatically (06-albedo.md).
+ * the ♂ and ♃ sanctums sit (06-albedo.md).
  * Citrinitas reaches ring 4 and buys zodiac levels itself (07-citrinitas.md).
  * Rubedo keeps Citrinitas's rules, adds auto-swarm and reaches ring 5, the
  * lifetime maximum (08-rubedo.md, #51): a hive founded in Rubedo maps all 91
  * cells, its Supernals cell open within the radius.
  */
 const RULES: Readonly<Record<BuiltArc, Omit<ArcRules, 'resistance'>>> = {
-  Nigredo: { radius: 2, automatedTargeting: false, autoBuy: false, spirit: false, revealsDecans: false, varieties: 1, autoSwarm: false, fillsStone: false },
-  Albedo: { radius: 3, automatedTargeting: true, autoBuy: false, spirit: false, revealsDecans: false, varieties: 2, autoSwarm: false, fillsStone: false },
-  Citrinitas: { radius: 4, automatedTargeting: true, autoBuy: true, spirit: true, revealsDecans: true, varieties: 3, autoSwarm: false, fillsStone: false },
-  Rubedo: { radius: 5, automatedTargeting: true, autoBuy: true, spirit: true, revealsDecans: true, varieties: 3, autoSwarm: true, fillsStone: true },
+  Nigredo: { radius: 2, autoBuy: false, spirit: false, revealsDecans: false, varieties: 1, autoSwarm: false, fillsStone: false },
+  Albedo: { radius: 3, autoBuy: false, spirit: false, revealsDecans: false, varieties: 2, autoSwarm: false, fillsStone: false },
+  Citrinitas: { radius: 4, autoBuy: true, spirit: true, revealsDecans: true, varieties: 3, autoSwarm: false, fillsStone: false },
+  Rubedo: { radius: 5, autoBuy: true, spirit: true, revealsDecans: true, varieties: 3, autoSwarm: true, fillsStone: true },
 };
 
-/** `arc`'s rules: its radius and targeting, and its tuned resistance table. */
+/** `arc`'s rules: its radius, and its tuned resistance table. */
 export function arcRules(arc: BuiltArc): ArcRules {
   return { ...RULES[arc], resistance: TUNING.resistance[arc] };
 }

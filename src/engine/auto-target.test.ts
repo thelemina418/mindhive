@@ -50,8 +50,19 @@ describe('automated targeting', () => {
     expect(after.hive.target).toEqual(OUTER);
   });
 
-  it('clears the target after a conquest in Nigredo, as before', () => {
-    const after = conquering(aboutToConquer(0));
+  it('targets the least resistance left after a conquest mid-focus in Nigredo too', () => {
+    const s = { ...resisting(aboutToConquer(0), [[OUTER, 30]]), absorbed: { [keyOf(OUTER)]: D(20) } };
+    const after = conquering(s);
+    expect(after.hive.conquered).toEqual([keyOf(BESIDE_A)]);
+    expect(after.hive.target).toEqual(OUTER);
+    expect(after.session.mode).toBe('focus');
+  });
+
+  it('leaves the target empty after a conquest in Nigredo when nothing would divert into a qliphah', () => {
+    // Only the Air-locked qliphah still borders A's Sol, and raw qi doesn't go into it.
+    const s = aboutToConquer(0);
+    const cells = { ...s.hive.cells, [keyOf(BELOW_A)]: { kind: 'open' }, [keyOf(OUTER)]: { kind: 'open' } } as const;
+    const after = conquering({ ...s, hive: { ...s.hive, cells } });
     expect(after.hive.conquered).toEqual([keyOf(BESIDE_A)]);
     expect(after.hive.target).toBeNull();
   });

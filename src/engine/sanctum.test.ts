@@ -84,7 +84,9 @@ describe('the session report', () => {
       { type: 'target', cell: { q: 1, r: -1 }, at: 0 },
     );
     const ended = run(advance(startFocus(ordinary, 0, 90), 5000, 'focus'), { type: 'endFocus', at: 5_000_000 });
-    expect(ended.report).toMatchObject({ conquest: { conquered: ['1,-1'], unsealed: [] } });
+    // The hive targets the next qliphah itself, which may fall in the same session.
+    expect(ended.report).toMatchObject({ conquest: { unsealed: [] } });
+    expect(ended.report?.kind === 'session' && ended.report.conquest?.conquered[0]).toBe('1,-1');
   });
 
   it('names the planet a confirmed hidden stretch unsealed, and none when it is not confirmed', () => {
