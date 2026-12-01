@@ -148,6 +148,16 @@ export function credit(state: GameState, seconds: number, planets: Away['planets
 }
 
 /**
+ * Applies held time as if it had passed visible: its honey earned, its Spirit
+ * into the Stone, its Tide added, its diversion absorbed by the target (which
+ * may conquer it), and its seconds credited, each planet its share.
+ */
+function applyHeld(state: GameState, held: Away): GameState {
+  const produced = fillStone({ ...earn(state, held.held), tide: add(state.tide, held.tide) }, held.stone);
+  return credit(absorb(produced, held.diverted), held.awaySeconds, held.planets);
+}
+
+/**
  * Whether focus time passing now is away time, held rather than credited:
  * the tab is hidden and, in a planned focus session, its running time has
  * reached the plan. An untimed session's hidden time is held in its stretch
@@ -177,8 +187,7 @@ export function closeStretch(state: GameState): GameState {
     return { ...state, session: { ...s, provisional: join(s.provisional, held), stretch: NONE_AWAY } };
   }
   const before: GameState = { ...state, session: { ...s, stretch: NONE_AWAY } };
-  const produced = fillStone({ ...earn(before, held.held), tide: add(before.tide, held.tide) }, held.stone);
-  const absorbed = absorb(produced, held.diverted);
+  const absorbed = applyHeld(before, held);
   const newly = absorbed.hive.conquered.slice(before.hive.conquered.length);
   const target = unabsorbed(absorbed);
   const rise = target && newly.length === 0 ? sub(absorbed.absorbed[target.key] ?? ZERO, before.absorbed[target.key] ?? ZERO) : ZERO;
@@ -191,7 +200,7 @@ export function closeStretch(state: GameState): GameState {
     conquered: [...s.conquered, ...newly],
     unsealed: [...s.unsealed, ...absorbed.unsealed.slice(before.unsealed.length)],
   };
-  return credit({ ...absorbed, session }, held.awaySeconds, held.planets);
+  return { ...absorbed, session };
 }
 
 /**
@@ -244,13 +253,7 @@ export function answerHonesty(state: GameState, working: boolean): GameState {
   const owed = state.honesty;
   if (!owed) return state;
   // Working credits the hidden time, so Kronos crystallises its cell before the held diversion may conquer.
-  const answered: GameState = working
-    ? credit(
-        absorb({ ...fillStone(earn(crystallise(state), owed.held), owed.stone), tide: add(state.tide, owed.tide), honesty: null }, owed.diverted),
-        owed.awaySeconds,
-        owed.planets,
-      )
-    : { ...state, honesty: null };
+  const answered: GameState = { ...(working ? applyHeld(crystallise(state), owed) : state), honesty: null };
   const r = state.report;
   if (!r || r.kind !== 'session') return answered;
   if (!working) return settle(answered, r);
