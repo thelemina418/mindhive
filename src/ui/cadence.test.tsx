@@ -102,10 +102,10 @@ describe('App', () => {
       expect(out).toContain('Breather banked · 6 min');
     });
 
-    it('gives way to tending with no extra prompt: Begin focus and Take breather beside it, and no Continue', () => {
+    it('gives way to tending with no extra prompt: Take breather and Skip, and no Continue', () => {
       const tree = App({ state: signal(ended(3000)), dispatch: noop, now: () => 5, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) });
       const buttons = findAll(tree, (n) => n.type === 'button').map((n) => n.props.children);
-      expect(buttons).toEqual(expect.arrayContaining(['Begin focus', 'Take breather · 10 min']));
+      expect(buttons).toEqual(expect.arrayContaining(['Take breather · 10 min', 'Skip']));
       expect(buttons).not.toContain('Continue');
       expect(html(ended(3000))).toContain('Breather banked');
     });
@@ -250,9 +250,10 @@ describe('App', () => {
       return { sent, tree, html, buttons };
     };
 
-    it('shows Take breather · 10 min beside Begin focus while one is banked, and dispatches takeBreather', () => {
+    it('shows Take breather · 10 min and Skip in place of Begin focus while one is banked, and dispatches takeBreather', () => {
       const v = ui(banked());
-      expect(v.buttons).toEqual(expect.arrayContaining(['Begin focus', 'Take breather · 10 min']));
+      expect(v.buttons).toEqual(expect.arrayContaining(['Take breather · 10 min', 'Skip']));
+      expect(v.buttons).not.toContain('Begin focus');
       button(v.tree, 'Take breather · 10 min')!.props.onClick();
       expect(v.sent).toEqual([{ type: 'takeBreather', at: 77 }]);
     });

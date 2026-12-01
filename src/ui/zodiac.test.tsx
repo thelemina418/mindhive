@@ -191,6 +191,18 @@ describe('a sign in the Inspector', () => {
     expect(ui(bought, inspected).lines).toEqual(['♌\uFE0E Leo · 1 · 80', 'ruled by ☉ · +25% a level · ☉ ×1.25 once per route', '🜂 Fire honey +10%']);
   });
 
+  it.each(['onPointerEnter', 'onFocus'])('previews a sign on %s without buying it, affordable or not', (event) => {
+    const inspected = signal<Inspected | null>(null);
+    const s = holding(60);
+    for (const name of ['Leo', 'Cancer']) {
+      const u = ui(s, inspected);
+      (u.sign(name).props[event] as () => void)();
+      expect(u.sent).toEqual([]);
+      expect(inspected.value).toBe(name);
+    }
+    expect(ui(s, inspected).lines?.[0]).toBe('♋\uFE0E Cancer · 0 · 80');
+  });
+
   it('replaces a selected cell, and is replaced by one', () => {
     const inspected = signal<Inspected | null>({ q: 0, r: 0 });
     const s = holding(60);

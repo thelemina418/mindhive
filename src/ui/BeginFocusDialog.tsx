@@ -1,4 +1,5 @@
 import type { Signal } from '@preact/signals';
+import { BreatherNote } from './BreatherNote';
 import {
   activeHabit,
   activeHabits,
@@ -26,6 +27,38 @@ export interface BeginDraft {
   readonly custom: string | null;
   /** Whether untimed is chosen: the session counts up instead of down. */
   readonly untimed: boolean;
+  /** Set once the sheet is dismissed (an outside click or Esc): the draft is kept for its next opening. */
+  readonly closed?: boolean;
+}
+
+/** Whether the sheet is open on `draft`: there is one, and it has not been dismissed. */
+export const isOpen = (draft: BeginDraft | null): draft is BeginDraft => draft !== null && !draft.closed;
+
+/** The draft the sheet opens on: the one kept from a dismissal, else a fresh one from the plan. */
+export const reopenDraft = (state: GameState, kept: BeginDraft | null): BeginDraft => (kept?.closed ? { ...kept, closed: false } : openDraft(state));
+
+/**
+ * Listens on `doc` for the sheet's dismissal: a press outside the sheet and
+ * the Begin focus pair that opens it, or Esc, closes it and keeps its draft.
+ * Returns a function that stops listening.
+ */
+export function listenForSheetDismissal(doc: Document, draft: Signal<BeginDraft | null>): () => void {
+  const close = () => {
+    if (isOpen(draft.value)) draft.value = { ...draft.value, closed: true };
+  };
+  const onPress = (e: Event) => {
+    const target = e.target as Element | null;
+    if (!target?.closest?.('.sheet, .session-bar .begin')) close();
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') close();
+  };
+  doc.addEventListener('pointerdown', onPress);
+  doc.addEventListener('keydown', onKey);
+  return () => {
+    doc.removeEventListener('pointerdown', onPress);
+    doc.removeEventListener('keydown', onKey);
+  };
 }
 
 /** The length the draft would begin with, in minutes: null for untimed, NaN for unreadable custom text. */
@@ -91,11 +124,12 @@ const valueOf = (e: Event): string => (e.currentTarget as HTMLInputElement).valu
 /** The Begin focus dialog: a habit (or a new one) and a length, then Begin. */
 export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDialogProps) {
   const d = draft.value;
-  if (!d) return null;
+  if (!isOpen(d)) return null;
   const set = (change: Partial<BeginDraft>) => (draft.value = { ...d, ...change });
 
   const creating = d.creating;
   const ready = isReady(d);
+  const length = lengthOf(d);
   const begin = () => {
     if (beginFromDraft(state, d, dispatch, now())) draft.value = null;
   };
@@ -183,6 +217,8 @@ export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDial
           )}
         </div>
       </div>
+      {/* What breather the plan banks, once its length reads. */}
+      {(length === null || isFocusLength(length)) && <BreatherNote minutes={length} />}
       <div class="begin-actions">
         <button type="button" class="quiet" onClick={() => (draft.value = null)}>
           Cancel

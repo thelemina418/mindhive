@@ -14,6 +14,7 @@ import { anySignAffordable } from './zodiac';
 import { swarmUnsealed } from './swarm';
 import { abyssDrawn, arcOf, arcRules } from './arc';
 import { fallenShells, fallenSignShells } from './shells';
+import { elapsedSeconds, plannedBreather } from './focus';
 
 /** A concept the Grimoire can hold: a fixed one, or a planet's variety to come at a variety level (TUNING.varietyLevels). */
 export type Concept =
@@ -85,6 +86,13 @@ export interface Grimoire {
   readonly seen: readonly Concept[];
 }
 
+/** Whether the focus session under way will bank a breather: a timed plan long enough, or an untimed one run long enough. */
+const banksBreather = (s: GameState): boolean => {
+  if (s.session.mode !== 'focus') return false;
+  const b = plannedBreather(s.session.minutes, elapsedSeconds(s));
+  return b !== null && 'banks' in b;
+};
+
 export const openingGrimoire = (): Grimoire => ({ appeared: ['Heart', 'Qliphoth'], seen: [] });
 
 /** One entry as the view lists it. */
@@ -155,9 +163,11 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
     gt(s.tide, ZERO) ||
     (!!s.breather && gt(s.breather.tide, ZERO)) ||
     s.history.some((e) => isBreather(e) && gt(e.released, ZERO)),
-  // A breather banked now, running, run, or once banked by a session long enough.
+  // A breather banked now, running, run, or once banked by a session long enough;
+  // or disclosed by a session under way that will bank one.
   Breather: (s) =>
     s.banked !== null ||
+    banksBreather(s) ||
     s.breather !== null ||
     s.history.some((e) => isBreather(e) || (isSession(e) && e.credited >= TUNING.banking.minCredited)),
   // The first honesty report owed (spec 11): the prompt and its entry arrive together.

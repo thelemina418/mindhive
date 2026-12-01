@@ -97,6 +97,14 @@ describe('a decan in the Inspector', () => {
     expect(ui(met, inspected).lines).toEqual(['♈\uFE0E I · ♂ · 0 · 6e6', 'Routes through three ♂ in a line: ♂ qi +20% a level', 'Shape met']);
   });
 
+  it.each(['onPointerEnter', 'onFocus'])('previews a decan on %s without buying it', (event) => {
+    const inspected = signal<Inspected | null>(null);
+    const u = ui(citrinitas(6e6), inspected);
+    (u.decan('Aries I').props[event] as () => void)();
+    expect(u.sent).toEqual([]);
+    expect(inspected.value).toBe('Aries I');
+  });
+
   it('follows a purchase', () => {
     const inspected = signal<Inspected | null>(null);
     const s = citrinitas(6e6);

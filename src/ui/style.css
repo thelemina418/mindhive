@@ -797,9 +797,15 @@ textarea:disabled {
   stroke-width: 0.4;
 }
 
-/* The Inspector: a fixed panel of readout lines, never a tooltip. */
+/*
+ * The Inspector: a fixed panel of readout lines, never a tooltip. Its height
+ * is fixed and longer readouts scroll inside it, so the zodiac beneath never
+ * moves as its text changes length.
+ */
 .inspector {
-  min-height: 6.5rem;
+  flex: none;
+  height: 6.5rem;
+  overflow-y: auto;
   margin: 0;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--gold);
