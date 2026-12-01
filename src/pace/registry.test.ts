@@ -339,8 +339,10 @@ describe('the Albedo arc over 60h (#75)', () => {
   /** Credited minutes of each Albedo milestone, null when not reached in 60h. */
   const recorded = {
     // Re-recorded by #110 (spec 13): Queen levels bought in the bivouac, before the founding. The ♄ sanctum is
-    // now reached inside 60h on seed 4 only (plain) and seed 42 (searching), until #111 re-derives the tables.
-    plain: { 1: [600, 1300, 1600, null], 4: [550, 950, 1900, 3600], 5: [650, 1350, 1950, null], 7: [500, 850, 1600, null], 42: [500, 1000, 1150, null] },
+    // now reached inside 60h on seed 4 only (plain) and seed 42 (searching).
+    // Re-recorded by #111 (spec 13: ☿'s Conduit kept, auto-swarm's Queen buys): the plain player's seed 4 now reaches
+    // the ♄ sanctum at 64.2h, so on no seed inside 60h; reported, not retuned (docs/build-log.md, #111).
+    plain: { 1: [600, 1300, 1600, null], 4: [550, 1000, 2000, null], 5: [650, 1350, 1950, null], 7: [500, 850, 1600, null], 42: [500, 1000, 1150, null] },
     searching: { 1: [650, 1450, 1850, null], 4: [700, 1000, 900, null], 5: [650, 1350, 2150, null], 7: [500, 950, 1000, null], 42: [650, 1250, 1650, 3500] },
   } as const;
   const runs = new Map<string, ReturnType<typeof runPace>>();
