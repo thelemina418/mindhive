@@ -233,16 +233,30 @@ export type Judged = Pick<GameState, 'hive' | 'unsealed' | 'swarms' | 'history'>
 export const jellyPaid = (state: Pick<GameState, 'history'>): Num =>
   state.history.reduce((paid, e) => (e.kind === 'swarm' ? add(paid, e.jelly) : paid), ZERO);
 
-/** A real-world practice: only a name and its attuned planet. */
+/**
+ * A real-world practice: a name, its attuned planet, and whether it is
+ * archived. An archived habit leaves the plan sheet and the Almanac's rows but
+ * keeps its history and planet time (ADR-0002), and can be restored.
+ */
 export interface Habit {
   readonly id: string;
   readonly name: string;
   readonly planet: Planet;
+  readonly archived: boolean;
 }
 
 /** The habit with id `id`, or undefined for none (null included). */
 export const habitById = (state: Pick<GameState, 'habits'>, id: string | null): Habit | undefined =>
   id === null ? undefined : state.habits.find((h) => h.id === id);
+
+/** The habit with id `id` if it is not archived: one a session may be planned or begun on. */
+export const activeHabit = (state: Pick<GameState, 'habits'>, id: string | null): Habit | undefined => {
+  const habit = habitById(state, id);
+  return habit?.archived ? undefined : habit;
+};
+
+/** The habits not archived, in the order made. */
+export const activeHabits = (state: Pick<GameState, 'habits'>): readonly Habit[] => state.habits.filter((h) => !h.archived);
 
 /** The planet the current session's habit is attuned to, or null without one. */
 export const sessionPlanet = (state: Pick<GameState, 'habits' | 'session'>): Planet | null =>
@@ -333,6 +347,8 @@ export type Action =
   | { readonly type: 'renameHabit'; readonly habit: string; readonly name: string; readonly at: number }
   | { readonly type: 'reattune'; readonly habit: string; readonly planet: Planet; readonly at: number }
   | { readonly type: 'setIntention'; readonly habit: string; readonly minutes: number | null; readonly at: number }
+  | { readonly type: 'archiveHabit'; readonly habit: string; readonly at: number }
+  | { readonly type: 'restoreHabit'; readonly habit: string; readonly at: number }
   | { readonly type: 'hide'; readonly at: number }
   | { readonly type: 'show'; readonly at: number }
   | { readonly type: 'answerHonesty'; readonly working: boolean; readonly at: number }

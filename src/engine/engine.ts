@@ -7,7 +7,7 @@ import { TUNING } from './tuning';
 import { clearTarget, setTarget, targetUnlocked } from './target';
 import { absorbing, conquer, unabsorbed } from './conquest';
 import { markSeen, openingGrimoire, reveal } from './grimoire';
-import { createHabit, reattune, renameHabit, setIntention } from './habits';
+import { archiveHabit, createHabit, reattune, renameHabit, restoreHabit, setIntention } from './habits';
 import { answerHonesty, away, beginFocus, credit, endFocus, join, pauseFocus, remainingSeconds } from './focus';
 import { breathe, breatherHoney, breatherSpirit, endBreather, takeBreather } from './breather';
 import { fillStone, stoneFilled, stoneRate, stoneTotal } from './stone';
@@ -151,6 +151,10 @@ function applyAction(state: GameState, action: Action): GameState {
       return reattune(state, action.habit, action.planet);
     case 'setIntention':
       return setIntention(state, action.habit, action.minutes);
+    case 'archiveHabit':
+      return archiveHabit(state, action.habit);
+    case 'restoreHabit':
+      return restoreHabit(state, action.habit);
     case 'hide':
       return { ...state, visible: false };
     case 'show':
