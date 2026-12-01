@@ -128,35 +128,63 @@ const settle = (state: GameState): GameState => reveal(revealDecans(state));
 export const apply = (state: GameState, action: Action): GameState => settle(applyAction(state, action));
 
 /**
- * The actions the bivouac allows: the Queen row, founding the hive, and what
- * touches no hive (habits, settings, the tab, the Grimoire and the plates).
- * Every other action is refused there: no session or breather begins, and the
- * hive waiting to be founded is neither laid out nor bought for.
+ * Whether each action is allowed in the bivouac (spec 13, ADR 0010). The rule:
+ * the bivouac allows the Queen row, founding the hive, and what touches neither
+ * the hive waiting to be founded nor a session (habits, settings, the tab, the
+ * Grimoire and the plates). Everything else is refused, so no session or
+ * breather begins and that hive is neither laid out nor bought for.
+ *
+ * `setPlan` is refused too: the Plan is what Begin focus starts, written only
+ * from the Begin focus sheet, and no session begins until the hive is founded,
+ * so the Plan stays as the player left it in tending.
+ *
+ * A `Record` over every action type, so a new action does not compile until it
+ * is given a place here.
  */
-const IN_THE_BIVOUAC: ReadonlySet<Action['type']> = new Set<Action['type']>([
-  'found',
-  'buyQueen',
-  'markSeen',
-  'createHabit',
-  'renameHabit',
-  'reattune',
-  'setIntention',
-  'archiveHabit',
-  'restoreHabit',
-  'hide',
-  'show',
-  'dismiss',
-  'setAutoBuy',
-  'setAutoSwarm',
-  'setOverrun',
-  'setMute',
-  'setTithe',
-  'seeFinale',
-  'seeOpening',
-]);
+const IN_THE_BIVOUAC: Readonly<Record<Action['type'], boolean>> = {
+  found: true,
+  buyQueen: true,
+  markSeen: true,
+  createHabit: true,
+  renameHabit: true,
+  reattune: true,
+  setIntention: true,
+  archiveHabit: true,
+  restoreHabit: true,
+  hide: true,
+  show: true,
+  dismiss: true,
+  setAutoBuy: true,
+  setAutoSwarm: true,
+  setOverrun: true,
+  setMute: true,
+  setTithe: true,
+  seeFinale: true,
+  seeOpening: true,
+  setPlan: false,
+  beginFocus: false,
+  endFocus: false,
+  pause: false,
+  resume: false,
+  answerHonesty: false,
+  takeBreather: false,
+  skipBreather: false,
+  endBreather: false,
+  place: false,
+  placeSigil: false,
+  move: false,
+  swap: false,
+  remove: false,
+  target: false,
+  clearTarget: false,
+  buySign: false,
+  buyDecan: false,
+  buyCheapestDecans: false,
+  swarm: false,
+};
 
 function applyAction(state: GameState, action: Action): GameState {
-  if (state.bivouac && !IN_THE_BIVOUAC.has(action.type)) return state;
+  if (state.bivouac && !IN_THE_BIVOUAC[action.type]) return state;
   switch (action.type) {
     case 'beginFocus':
       return beginFocus(state, action.habit, action.minutes, action.at);

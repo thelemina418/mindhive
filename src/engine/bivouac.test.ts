@@ -77,6 +77,11 @@ describe('in the bivouac', () => {
     expect(apply(s, { type: 'swarm', at: 0 })).toBe(s);
   });
 
+  it('the Plan stays as it was: it is written only for a session to begin', () => {
+    const s = bivouac();
+    expect(apply(s, { type: 'setPlan', habit: s.habits[0]!.id, length: 50, at: 0 })).toBe(s);
+  });
+
   it('settings and habits still change', () => {
     const s = bivouac();
     expect(apply(s, { type: 'setMute', on: true, at: 0 }).mute).toBe(true);
