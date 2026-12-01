@@ -52,16 +52,16 @@
       "element-fire": {
         "role": "tertiary",
         "displayName": "Fire",
-        "canonical": "#d9734a",
+        "canonical": "#d4466a",
         "tonalRamp": [
-          "oklch(25% 0.05 42)",
-          "oklch(35% 0.08 42)",
-          "oklch(46% 0.11 42)",
-          "oklch(56% 0.13 42)",
-          "oklch(66% 0.14 42)",
-          "oklch(76% 0.10 42)",
-          "oklch(87% 0.06 42)",
-          "oklch(95% 0.02 42)"
+          "oklch(25% 0.05 8)",
+          "oklch(35% 0.08 8)",
+          "oklch(46% 0.11 8)",
+          "oklch(56% 0.13 8)",
+          "oklch(66% 0.14 8)",
+          "oklch(76% 0.10 8)",
+          "oklch(87% 0.06 8)",
+          "oklch(95% 0.02 8)"
         ]
       },
       "element-water": {
@@ -82,16 +82,16 @@
       "element-air": {
         "role": "tertiary",
         "displayName": "Air",
-        "canonical": "#cdd332",
+        "canonical": "#e67e22",
         "tonalRamp": [
-          "oklch(25% 0.04 105)",
-          "oklch(38% 0.07 105)",
-          "oklch(52% 0.09 105)",
-          "oklch(65% 0.11 105)",
-          "oklch(78% 0.12 105)",
-          "oklch(85% 0.11 105)",
-          "oklch(91% 0.07 105)",
-          "oklch(97% 0.03 105)"
+          "oklch(25% 0.04 55)",
+          "oklch(38% 0.07 55)",
+          "oklch(52% 0.09 55)",
+          "oklch(65% 0.11 55)",
+          "oklch(78% 0.12 55)",
+          "oklch(85% 0.11 55)",
+          "oklch(91% 0.07 55)",
+          "oklch(97% 0.03 55)"
         ]
       },
       "element-earth": {
@@ -122,6 +122,21 @@
           "oklch(84% 0.06 215)",
           "oklch(91% 0.05 215)",
           "oklch(97% 0.02 215)"
+        ]
+      },
+      "highlight": {
+        "role": "tertiary",
+        "displayName": "Highlight Violet",
+        "canonical": "#a47de0",
+        "tonalRamp": [
+          "oklch(25% 0.06 300)",
+          "oklch(35% 0.09 300)",
+          "oklch(46% 0.12 300)",
+          "oklch(56% 0.14 300)",
+          "oklch(64% 0.14 300)",
+          "oklch(76% 0.10 300)",
+          "oklch(87% 0.06 300)",
+          "oklch(95% 0.02 300)"
         ]
       }
     },
@@ -270,6 +285,11 @@
       {
         "name": "The Reagent Rule",
         "body": "Hue means element and nothing else. An element hue may appear only on qi in motion (and, when it is written as a tint, beside its element glyph). No button, border, state, warning or chart takes a hue. Two permitted uses beyond qi. The first (spec 04, #34): an element-locked qliphah's element symbol, drawn inside its broken stroke, takes that element's hue, since the lock names the element it accepts. The second (#93): that qliphah's broken stroke takes the same hue, with no fill, so the qi it wants reads at a glance; the hue still means element, and its symbol is present inside the stroke. Its hatching, resistance and everything else about it stay gold. Both cover the four element locks only: the Supernals' Spirit lock (spec 07) draws no symbol. Their three-circle mark already tells them apart, and the Inspector names the lock (`Spirit only`), so a 🜀 in Spirit's hue would add nothing and would put Spirit's hue on something other than Spirit qi.",
+        "section": "colors"
+      },
+      {
+        "name": "The Highlight Exception",
+        "body": "Violet means a highlighted path and nothing else; it appears only while a highlight is on. It is the one named exception to the Reagent Rule (spec 13): it is not an element and never tints qi. It is drawn on a highlighted path's lines and its letter, on the map and in the Paths strip, and goes when the highlight goes. It stands at least ΔE00 15 off every qi hue and Gold and 40 off Plate Black (nearest: Water 21.4); `src/ui/qi-hues.test.ts` guards it.",
         "section": "colors"
       },
       {
