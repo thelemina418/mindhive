@@ -80,6 +80,12 @@ export type Concept =
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
 export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Away time', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Enyalios', 'Madim', 'Jupiter', 'Zeus', 'Marduk', 'Tzedek', 'Saturn', 'Kronos', 'Shabbathai', 'Kaiwan', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Stone', 'Beth', 'Gimel', 'Aleph', 'Daleth', 'Heh', 'Vav', 'Tav', 'Shin', 'Qoph', 'Auto-swarm', 'Multiplicatio'] as const;
 
+/**
+ * The Routes entry's concept (spec 12): titled Routes, kept under the id
+ * `Route` that saves already hold. Link to it by this name.
+ */
+export const ROUTES_ENTRY = 'Route' satisfies Concept;
+
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
   readonly appeared: readonly Concept[];
