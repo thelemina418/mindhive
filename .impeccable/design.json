@@ -82,7 +82,7 @@
       "element-air": {
         "role": "tertiary",
         "displayName": "Air",
-        "canonical": "#d8d27a",
+        "canonical": "#cdd332",
         "tonalRamp": [
           "oklch(25% 0.04 105)",
           "oklch(38% 0.07 105)",
@@ -97,7 +97,7 @@
       "element-earth": {
         "role": "tertiary",
         "displayName": "Earth",
-        "canonical": "#7a9a52",
+        "canonical": "#3d7f35",
         "tonalRamp": [
           "oklch(22% 0.04 130)",
           "oklch(32% 0.06 130)",

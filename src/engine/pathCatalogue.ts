@@ -5,6 +5,7 @@
 import type { Planet } from './hive';
 import type { BuiltArc } from './catalogue';
 import { TUNING } from './tuning';
+import { arcReached } from './arc';
 
 /** The six Nigredo paths, the five Albedo ones, the Citrinitas ones and the Rubedo ones, by the name of their Hebrew letter. */
 export type PathName = 'Samekh' | 'Ayin' | 'Nun' | 'Resh' | 'Tzaddi' | 'Peh' | 'Teth' | 'Lamed' | 'Yod' | 'Kaph' | 'Mem' | 'Zain' | 'Cheth' | 'Beth' | 'Gimel' | 'Aleph' | 'Daleth' | 'Heh' | 'Vav' | 'Tav' | 'Shin' | 'Qoph';
@@ -29,6 +30,8 @@ export const isAnchor = (end: PathEnd): end is Anchor => end === 'Kether' || end
 export interface PathInfo {
   /** The two ends the path joins: planets, or an anchor and a planet. */
   readonly ends: readonly [PathEnd, PathEnd];
+  /** The arc whose paths it is among (GLOSSARY, Path names): the paths strip shows it from then on. */
+  readonly arc: BuiltArc;
   /** The first arc in which the path can be active; absent, any arc. */
   readonly from?: BuiltArc;
   readonly letter: string;
@@ -46,6 +49,7 @@ export const percent = (share: number): string => `${Math.round(share * 100)}%`;
 export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   Samekh: {
     ends: ['Sun', 'Moon'],
+    arc: 'Nigredo',
     letter: 'ס',
     trump: 'Temperance',
     effect: `Tide releases ×${TUNING.paths.Samekh}`,
@@ -53,6 +57,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   },
   Ayin: {
     ends: ['Sun', 'Mercury'],
+    arc: 'Nigredo',
     letter: 'ע',
     trump: 'Devil',
     effect: `Sol emission +${percent(TUNING.paths.Ayin)}`,
@@ -60,6 +65,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   },
   Nun: {
     ends: ['Sun', 'Venus'],
+    arc: 'Nigredo',
     letter: 'נ',
     trump: 'Death',
     effect: `Stranded qi decays into the nearest route at ${percent(TUNING.paths.Nun)}`,
@@ -67,6 +73,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   },
   Resh: {
     ends: ['Mercury', 'Moon'],
+    arc: 'Nigredo',
     letter: 'ר',
     trump: 'Sun',
     effect: `Breather length +${percent(TUNING.paths.Resh)}`,
@@ -74,6 +81,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   },
   Tzaddi: {
     ends: ['Venus', 'Moon'],
+    arc: 'Nigredo',
     letter: 'צ',
     trump: 'Star',
     effect: `Conquest diversion +${TUNING.paths.Tzaddi} points`,
@@ -82,6 +90,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   // Peh's base (1, the whole drain ignored) is written as "ignores its drain".
   Peh: {
     ends: ['Mercury', 'Venus'],
+    arc: 'Nigredo',
     letter: 'פ',
     trump: 'Tower',
     effect: 'Qi entering a qliphah ignores its drain',
@@ -90,6 +99,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   // The five Albedo paths (mechanics-albedo.md, Paths): conquest on ♂'s, reach and rings on ♃'s.
   Teth: {
     ends: ['Jupiter', 'Mars'],
+    arc: 'Albedo',
     letter: 'ט',
     trump: 'Strength',
     effect: `Qi diverted into the outer ring counts +${percent(TUNING.paths.Teth)}`,
@@ -97,6 +107,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   },
   Lamed: {
     ends: ['Mars', 'Sun'],
+    arc: 'Albedo',
     letter: 'ל',
     trump: 'Justice',
     effect: `Locked qliphoth take other qi at ${percent(TUNING.paths.Lamed)}`,
@@ -104,6 +115,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   },
   Yod: {
     ends: ['Jupiter', 'Sun'],
+    arc: 'Albedo',
     letter: 'י',
     trump: 'Hermit',
     effect: `Sources emit +${percent(TUNING.paths.Yod)} per ring from the Heart`,
@@ -111,6 +123,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   },
   Kaph: {
     ends: ['Jupiter', 'Venus'],
+    arc: 'Albedo',
     letter: 'כ',
     trump: 'Wheel of Fortune',
     effect: `Qliphoth in the outer ring drain ${percent(TUNING.paths.Kaph)} less`,
@@ -118,6 +131,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   },
   Mem: {
     ends: ['Mars', 'Mercury'],
+    arc: 'Albedo',
     letter: 'מ',
     trump: 'Hanged Man',
     effect: `A conquest weakens each qliphah beside it by ${percent(TUNING.paths.Mem)}`,
@@ -126,6 +140,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   // The Citrinitas paths joining ♄ (mechanics-citrinitas.md, Paths): crystals on ☉'s, conquest on ♂'s.
   Zain: {
     ends: ['Saturn', 'Sun'],
+    arc: 'Citrinitas',
     letter: 'ז',
     trump: 'Lovers',
     effect: `A crystal’s factor +${TUNING.paths.Zain}`,
@@ -133,6 +148,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   },
   Cheth: {
     ends: ['Saturn', 'Mars'],
+    arc: 'Citrinitas',
     letter: 'ח',
     trump: 'Chariot',
     effect: `Qi diverted counts +${percent(TUNING.paths.Cheth)} against resistance`,
@@ -141,6 +157,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   // The Rubedo paths joining Kether, the Heart (mechanics-rubedo.md, Paths): crystals on ♄'s, Spirit at the Heart on ☉'s.
   Beth: {
     ends: ['Kether', 'Saturn'],
+    arc: 'Rubedo',
     from: 'Rubedo',
     letter: 'ב',
     trump: 'Magician',
@@ -149,6 +166,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   },
   Gimel: {
     ends: ['Kether', 'Sun'],
+    arc: 'Rubedo',
     from: 'Rubedo',
     letter: 'ג',
     trump: 'High Priestess',
@@ -159,6 +177,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   // Aleph's, crystals on ♄'s, emission on ☉'s, Zeus's ring on ♃'s.
   Aleph: {
     ends: ['Kether', 'Chokmah'],
+    arc: 'Rubedo',
     from: 'Rubedo',
     letter: 'א',
     trump: 'Fool',
@@ -167,6 +186,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   },
   Daleth: {
     ends: ['Chokmah', 'Saturn'],
+    arc: 'Rubedo',
     from: 'Rubedo',
     letter: 'ד',
     trump: 'Empress',
@@ -175,6 +195,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   },
   Heh: {
     ends: ['Chokmah', 'Sun'],
+    arc: 'Rubedo',
     from: 'Rubedo',
     letter: 'ה',
     trump: 'Emperor',
@@ -183,6 +204,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   },
   Vav: {
     ends: ['Chokmah', 'Jupiter'],
+    arc: 'Rubedo',
     from: 'Rubedo',
     letter: 'ו',
     trump: 'Hierophant',
@@ -192,6 +214,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   // The Rubedo paths to Malkuth, ring 5 (mechanics-rubedo.md, Paths): Tide on ☽'s, conquest on ring 5 on ☿'s, drain on ♀'s.
   Tav: {
     ends: ['Moon', 'Malkuth'],
+    arc: 'Rubedo',
     from: 'Rubedo',
     letter: 'ת',
     trump: 'Universe',
@@ -200,6 +223,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   },
   Shin: {
     ends: ['Mercury', 'Malkuth'],
+    arc: 'Rubedo',
     from: 'Rubedo',
     letter: 'ש',
     trump: 'Judgement',
@@ -208,6 +232,7 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
   },
   Qoph: {
     ends: ['Venus', 'Malkuth'],
+    arc: 'Rubedo',
     from: 'Rubedo',
     letter: 'ק',
     trump: 'Moon',
@@ -215,6 +240,10 @@ export const PATHS: Readonly<Record<PathName, PathInfo>> = {
     base: TUNING.paths.Qoph,
   },
 };
+
+/** The paths of `arc` and every arc before it, in PATHS order: what the paths strip shows. */
+export const arcPaths = (arc: BuiltArc): PathName[] =>
+  (Object.keys(PATHS) as PathName[]).filter((p) => arcReached(arc, PATHS[p].arc));
 
 /** Whether `x` names a path. */
 export const isPath = (x: unknown): x is PathName => typeof x === 'string' && Object.hasOwn(PATHS, x);

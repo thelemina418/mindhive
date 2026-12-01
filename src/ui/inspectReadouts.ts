@@ -6,6 +6,7 @@ import {
   ANCHOR_LABEL,
   decanInfo,
   elementBonus,
+  endPlaced,
   hiveRates,
   honeyBreakdown,
   isAnchor,
@@ -26,8 +27,10 @@ import {
   signRectified,
   TUNING,
   unsealedPlanets,
+  type Anchor,
   type Decan,
   type GameState,
+  type Hive,
   type HiveRates,
   type PathEnd,
   type PathName,
@@ -52,19 +55,42 @@ export const sanctumName = (planet: Planet): string =>
 /** A multiplier to hundredths, floored so it is never shown above what it gives: ×1.95, ×1. */
 const multiplierReadout = (x: number): string => `×${Math.floor(x * 100 + FLOAT_SLACK) / 100}`;
 
+/** How a path's end reads as the other end of an unlit path: `☉`, `the Heart`, `the Supernals`, `ring 5`. */
+const endName = (e: PathEnd): string => (isAnchor(e) ? (e === 'Malkuth' ? ANCHOR_LABEL[e] : `the ${ANCHOR_LABEL[e]}`) : PLANET_SYMBOL[e]);
+
+/** What would stand for a path's end that is missing: `a ☿ glyph`, `a glyph beside the Heart`, `a glyph on ring 5`. */
+const ANCHOR_WANTED: Readonly<Record<Anchor, string>> = { Kether: 'a glyph beside the Heart', Chokmah: 'a glyph on the Supernals', Malkuth: 'a glyph on ring 5' };
+const endWanted = (e: PathEnd): string => (isAnchor(e) ? ANCHOR_WANTED[e] : `a ${PLANET_SYMBOL[e]} glyph`);
+
 /**
- * The Inspector's readout for `path`: its letter, name, ends and trump;
- * its one effect sentence, the base number written in; and its strength while
- * active, by which that number is scaled. Pure: the path and the rates in, lines out.
+ * What would light an unlit path (spec 12): its missing end, in one chain with
+ * the end already placed; both ends when neither is; one chain when both are
+ * placed apart.
  */
-export function inspectPath(path: PathName, rates: HiveRates): string[] {
+function needs([a, b]: readonly [PathEnd, PathEnd], hive: Hive): string {
+  const hasA = endPlaced(hive, a);
+  const hasB = endPlaced(hive, b);
+  if (hasA && hasB) return `Needs ${endName(a)} and ${endName(b)} in one chain`;
+  if (hasA) return `Needs ${endWanted(b)} in one chain with ${endName(a)}`;
+  if (hasB) return `Needs ${endWanted(a)} in one chain with ${endName(b)}`;
+  return `Needs ${endWanted(a)} and ${endWanted(b)} in one chain`;
+}
+
+/**
+ * The Inspector's readout for `path`, in any mode: its letter, name, ends and
+ * trump; its one effect sentence, the base number written in; while active,
+ * its strength, by which that number is scaled, and its links; while not,
+ * what would light it. Pure: the path, the rates and the hive in, lines out.
+ */
+export function inspectPath(path: PathName, rates: HiveRates, hive: Hive): string[] {
   const { letter, ends, trump, effect } = PATHS[path];
   const active = rates.paths.find((p) => p.path === path);
   const end = (e: PathEnd) => (isAnchor(e) ? ANCHOR_LABEL[e] : PLANET_SYMBOL[e]);
+  const links = active?.links.length ?? 0;
   return [
     `${letter} ${path} · ${end(ends[0])}–${end(ends[1])} · ${trump}`,
     effect,
-    active ? `Active · ${multiplierReadout(active.strength)}` : 'Not active',
+    ...(active ? [`Active · ${multiplierReadout(active.strength)} · ${links} ${links === 1 ? 'link' : 'links'}`] : ['Not active', needs(ends, hive)]),
   ];
 }
 

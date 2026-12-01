@@ -164,8 +164,14 @@ describe('inspect', () => {
       expect(readout({ q: 3, r: 0 }, initialState())).toEqual([]);
     });
 
-    it('shows a Conduit with its effect and route line', () => {
-      expect(readout(A, marked())).toEqual(['◇ Conduit · sigil', 'Carries routes and paths', 'No qi passes through']);
+    it('shows a Conduit with its effect, its route line, and why to place one (#96)', () => {
+      expect(readout(A, marked())).toEqual([
+        '◇ Conduit · sigil',
+        'Joins glyphs in one chain; paths reach across',
+        'No qi passes through',
+        'Never drained · runs along the qliphoth',
+        'Changes no qi · adds no honey',
+      ]);
     });
 
     it('gives every cell at most 5 lines, none but the effect line (the second) a sentence', () => {
