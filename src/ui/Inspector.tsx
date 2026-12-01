@@ -154,7 +154,7 @@ export function Inspector({ state, rates, inspected, dispatch, now }: InspectorP
       : isQueenItem(inspected)
         ? inspectQueen(inspected, state)
         : isPath(inspected)
-          ? inspectPath(inspected, rates)
+          ? inspectPath(inspected, rates, state.hive)
           : isPlanet(inspected)
             ? inspectPlanet(inspected, state)
             : inspect(inspected, state, rates);

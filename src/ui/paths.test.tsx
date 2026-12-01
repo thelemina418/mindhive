@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { signal } from '@preact/signals';
+import { signal, type Signal } from '@preact/signals';
 import { App, type Inspected } from './App';
 import { inspectPath } from './inspectReadouts';
 import { findAll } from './vnode.test-helper';
@@ -22,26 +22,29 @@ function samekh(...more: Hex[]): GameState {
 describe('inspectPath', () => {
   it('shows an active path’s name, planets and trump, its effect sentence, and its strength', () => {
     const s = samekh();
-    expect(inspectPath('Samekh', hiveRates(s))).toEqual(['ס Samekh · ☉–☽ · Temperance', 'Tide releases ×1.5', 'Active · ×1']);
+    expect(inspectPath('Samekh', hiveRates(s), s.hive)).toEqual(['ס Samekh · ☉–☽ · Temperance', 'Tide releases ×1.5', 'Active · ×1 · 1 link']);
   });
 
   it('shows the strength to hundredths, never above what it gives', () => {
     // Two links: 1 + 0.5·ln 2 ≈ 1.3466.
-    expect(inspectPath('Samekh', hiveRates(samekh(NE_OF_B)))[2]).toBe('Active · ×1.34');
+    const s = samekh(NE_OF_B);
+    expect(inspectPath('Samekh', hiveRates(s), s.hive)[2]).toBe('Active · ×1.34 · 2 links');
   });
 
   it('shows an Albedo path the same way, and Not active while its planets are apart', () => {
-    expect(inspectPath('Teth', hiveRates(initialState()))).toEqual([
+    expect(inspectPath('Teth', hiveRates(initialState()), initialState().hive)).toEqual([
       'ט Teth · ♃–♂ · Strength',
       'Qi diverted into the outer ring counts +50%',
       'Not active',
+      'Needs a ♃ glyph and a ♂ glyph in one chain',
     ]);
   });
 
   it('shows the two ♄ paths, Not active while Kronos is apart from ☉ and ♂', () => {
     const rates = hiveRates(initialState());
-    expect(inspectPath('Zain', rates)).toEqual(['ז Zain · ♄–☉ · Lovers', 'A crystal’s factor +0.5', 'Not active']);
-    expect(inspectPath('Cheth', rates)).toEqual(['ח Cheth · ♄–♂ · Chariot', 'Qi diverted counts +25% against resistance', 'Not active']);
+    const { hive } = initialState();
+    expect(inspectPath('Zain', rates, hive).slice(0, 3)).toEqual(['ז Zain · ♄–☉ · Lovers', 'A crystal’s factor +0.5', 'Not active']);
+    expect(inspectPath('Cheth', rates, hive).slice(0, 3)).toEqual(['ח Cheth · ♄–♂ · Chariot', 'Qi diverted counts +25% against resistance', 'Not active']);
   });
 });
 
@@ -59,7 +62,7 @@ describe('a path letter on the map', () => {
     expect(findAll(panel, (n) => n.type === 'p').map((n) => String(n.props.children))).toEqual([
       'ס Samekh · ☉–☽ · Temperance',
       'Tide releases ×1.5',
-      'Active · ×1',
+      'Active · ×1 · 1 link',
     ]);
   });
 });
@@ -74,8 +77,13 @@ describe('a path from the Heart', () => {
   };
 
   it('names the Heart as its end in the Inspector', () => {
-    expect(inspectPath('Gimel', hiveRates(gimel()))).toEqual(['ג Gimel · Heart–☉ · High Priestess', 'Spirit reaching the Heart +50%', 'Active · ×1']);
-    expect(inspectPath('Beth', hiveRates(initialState()))).toEqual(['ב Beth · Heart–♄ · Magician', 'Qi leaving a crystal is drained 50% less', 'Not active']);
+    expect(inspectPath('Gimel', hiveRates(gimel()), gimel().hive)).toEqual(['ג Gimel · Heart–☉ · High Priestess', 'Spirit reaching the Heart +50%', 'Active · ×1 · 1 link']);
+    expect(inspectPath('Beth', hiveRates(initialState()), initialState().hive)).toEqual([
+      'ב Beth · Heart–♄ · Magician',
+      'Qi leaving a crystal is drained 50% less',
+      'Not active',
+      'Needs a glyph beside the Heart and a ♄ glyph in one chain',
+    ]);
   });
 
   it('is drawn from the Heart to the glyph, with its letter at the midpoint', () => {
@@ -95,10 +103,11 @@ describe('a path from the Heart', () => {
 describe('a path to ring 5', () => {
   it('names ring 5 as its end in the Inspector, its effect within the line', () => {
     const rates = hiveRates(initialState());
-    expect(inspectPath('Tav', rates)).toEqual(['ת Tav · ☽–ring 5 · Universe', 'Tide fixed +50%', 'Not active']);
-    expect(inspectPath('Shin', rates)).toEqual(['ש Shin · ☿–ring 5 · Judgement', 'Qi diverted into ring 5 counts +25%', 'Not active']);
-    expect(inspectPath('Qoph', rates)).toEqual(['ק Qoph · ♀–ring 5 · Moon', 'Qi leaving a ring-5 glyph is drained 50% less', 'Not active']);
-    for (const path of ['Tav', 'Shin', 'Qoph'] as const) expect(inspectPath(path, rates)[1]!.length).toBeLessThanOrEqual(48);
+    const { hive } = initialState();
+    expect(inspectPath('Tav', rates, hive)).toEqual(['ת Tav · ☽–ring 5 · Universe', 'Tide fixed +50%', 'Not active', 'Needs a ☽ glyph and a glyph on ring 5 in one chain']);
+    expect(inspectPath('Shin', rates, hive).slice(0, 3)).toEqual(['ש Shin · ☿–ring 5 · Judgement', 'Qi diverted into ring 5 counts +25%', 'Not active']);
+    expect(inspectPath('Qoph', rates, hive).slice(0, 3)).toEqual(['ק Qoph · ♀–ring 5 · Moon', 'Qi leaving a ring-5 glyph is drained 50% less', 'Not active']);
+    for (const path of ['Tav', 'Shin', 'Qoph'] as const) expect(inspectPath(path, rates, hive)[1]!.length).toBeLessThanOrEqual(48);
   });
 });
 
@@ -116,12 +125,12 @@ describe('a path from the Supernals cell', () => {
 
   it('names the Supernals as its end in the Inspector, each line fitting', () => {
     const rates = hiveRates(heh());
-    const shown = (['Aleph', 'Daleth', 'Heh', 'Vav'] as const).map((p) => inspectPath(p, rates));
+    const shown = (['Aleph', 'Daleth', 'Heh', 'Vav'] as const).map((p) => inspectPath(p, rates, heh().hive));
     expect(shown).toEqual([
-      ['א Aleph · Heart–Supernals · Fool', 'The Stone fills +25%', 'Not active'],
-      ['ד Daleth · Supernals–♄ · Empress', 'A crystal’s factor +0.25 per further crystal', 'Not active'],
-      ['ה Heh · Supernals–☉ · Emperor', 'Sources emit +20%', 'Active · ×1'],
-      ['ו Vav · Supernals–♃ · Hierophant', 'Zeus’s factor +0.25', 'Not active'],
+      ['א Aleph · Heart–Supernals · Fool', 'The Stone fills +25%', 'Not active', 'Needs a glyph beside the Heart in one chain with the Supernals'],
+      ['ד Daleth · Supernals–♄ · Empress', 'A crystal’s factor +0.25 per further crystal', 'Not active', 'Needs a ♄ glyph in one chain with the Supernals'],
+      ['ה Heh · Supernals–☉ · Emperor', 'Sources emit +20%', 'Active · ×1 · 1 link'],
+      ['ו Vav · Supernals–♃ · Hierophant', 'Zeus’s factor +0.25', 'Not active', 'Needs a ♃ glyph in one chain with the Supernals'],
     ]);
     for (const [name, effect] of shown) {
       expect(effect!.length).toBeLessThanOrEqual(48);
@@ -157,7 +166,7 @@ describe('paths in view (#96)', () => {
 
 describe('the paths strip (#96)', () => {
   const props = (inspected = signal<Inspected | null>(null)) => ({ dispatch: () => {}, now: () => 0, picked: signal(null), drag: signal(null), inspected, begin: signal(null) });
-  const strip = (s: GameState, inspected?: ReturnType<typeof signal<Inspected | null>>) =>
+  const strip = (s: GameState, inspected?: Signal<Inspected | null>) =>
     findAll(App({ state: signal(s), ...props(inspected) }), (n) => n.props['aria-label'] === 'Paths')[0]!;
   const letters = (s: GameState) => findAll(strip(s), (n) => n.type === 'button');
 
@@ -193,5 +202,36 @@ describe('the paths strip (#96)', () => {
       (ayin.props.onClick as () => void)();
       expect(inspected.value).toBe('Ayin');
     }
+  });
+});
+
+describe('an unlit path’s readout (#96)', () => {
+  /** `s` with `glyphs` placed on open cells, whatever the allowance. */
+  const placed = (s: GameState, glyphs: Record<string, { planet: 'Sun' | 'Moon' | 'Mercury'; variety: 'Sol' | 'Luna' | 'Hermes' }>): GameState => {
+    const cells = { ...s.hive.cells, ...Object.fromEntries(Object.keys(glyphs).map((k) => [k, { kind: 'open' } as const])) };
+    const contents = { ...s.hive.contents, ...Object.fromEntries(Object.entries(glyphs).map(([k, g]) => [k, { kind: 'glyph', ...g } as const])) };
+    return { ...s, hive: { ...s.hive, cells, contents } };
+  };
+  const needs = (path: 'Ayin' | 'Samekh' | 'Gimel', s: GameState) => inspectPath(path, hiveRates(s), s.hive)[3];
+
+  it('names its missing end, and the end already placed', () => {
+    expect(needs('Ayin', placed(initialState(), { '1,0': { planet: 'Sun', variety: 'Sol' } }))).toBe('Needs a ☿ glyph in one chain with ☉');
+    expect(needs('Samekh', placed(initialState(), { '1,0': { planet: 'Moon', variety: 'Luna' } }))).toBe('Needs a ☉ glyph in one chain with ☽');
+  });
+
+  it('asks for one chain when both ends are placed apart', () => {
+    const apart = placed(initialState(), { '1,0': { planet: 'Sun', variety: 'Sol' }, '-1,0': { planet: 'Moon', variety: 'Luna' } });
+    expect(needs('Samekh', apart)).toBe('Needs ☉ and ☽ in one chain');
+  });
+
+  it('names the Heart as an anchor end', () => {
+    const rubedo: GameState = { ...initialState(), swarms: 1, unsealed: ['Saturn'], abyssCrossed: true };
+    // A ☉ glyph two cells out: no chain borders the Heart.
+    const away = placed(rubedo, { '2,0': { planet: 'Sun', variety: 'Sol' } });
+    expect(needs('Gimel', away)).toBe('Needs a glyph beside the Heart in one chain with ☉');
+  });
+
+  it('shows nothing more once lit', () => {
+    expect(inspectPath('Samekh', hiveRates(samekh()), samekh().hive)).toHaveLength(3);
   });
 });
