@@ -300,8 +300,18 @@ button.clock:focus-visible {
   gap: 1rem;
 }
 
-/* Each panel keeps a plain ground backing behind its text, so it reads over the map: no blur, glow or gradient. */
-.side > * {
+/*
+ * See-through (#91): a plain ground backing behind the panels' text and
+ * controls only, so they read over the map while it shows through the
+ * panels' empty areas, between the lines and round the table's cells. No
+ * blur, glow or gradient. A faded control keeps its cell's backing whole.
+ */
+.side .inspector,
+.side .panel > :not(.tab-panel),
+.side .tab-head button,
+.side .zodiac th,
+.side .zodiac td:not(:empty),
+.side .queen li {
   background: var(--ground);
 }
 

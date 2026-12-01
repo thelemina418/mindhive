@@ -104,7 +104,7 @@
     pointer-events: auto;
   }
 
-  /* A little ground around the panel's text, so the map's lines never run up against it. */
+  /* A little room round the panel's text, so the map's lines never run up against it. */
   .side > .panel {
     padding: 0.5rem;
   }
