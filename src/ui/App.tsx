@@ -8,6 +8,7 @@ import { MAP_FRAME } from './mapGeometry';
 import { viewBox, type Viewport } from './viewport';
 import { Inspector, inspectedCell, type Inspected } from './Inspector';
 import { PlanetRow } from './PlanetRow';
+import { PathsStrip } from './PathsStrip';
 import { ZodiacTab } from './ZodiacTab';
 import { QueenRow } from './QueenRow';
 import { StoneBar } from './Stone';
@@ -260,19 +261,23 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       >
         {swarmable && swarming?.value && <SwarmDialog state={s} open={swarming} dispatch={dispatch} now={now} />}
       </Ledger>
-      <PlanetRow
-        state={s}
-        tending={tending}
-        picked={shown?.from === 'allowance' ? shown.variety : shown?.from === 'sigils' ? shown.sigil : null}
-        expanded={tending && isPlanet(selected) ? selected : null}
-        onPlanet={onPlanet}
-        onPick={onPick}
-        onDragStart={(variety) => onDragStart({ from: 'allowance', variety })}
-        onPickSigil={onPickSigil}
-        onDragSigil={(sigil) => onDragStart({ from: 'sigils', sigil })}
-        returning={shown?.from === 'cell'}
-        onReturn={onReturn}
-      />
+      {/* The planet row and the paths strip beside it, scrolling together on phones (spec 12). */}
+      <div class="planet-bar">
+        <PlanetRow
+          state={s}
+          tending={tending}
+          picked={shown?.from === 'allowance' ? shown.variety : shown?.from === 'sigils' ? shown.sigil : null}
+          expanded={tending && isPlanet(selected) ? selected : null}
+          onPlanet={onPlanet}
+          onPick={onPick}
+          onDragStart={(variety) => onDragStart({ from: 'allowance', variety })}
+          onPickSigil={onPickSigil}
+          onDragSigil={(sigil) => onDragStart({ from: 'sigils', sigil })}
+          returning={shown?.from === 'cell'}
+          onReturn={onReturn}
+        />
+        <PathsStrip state={s} rates={rates} onPath={(path) => (inspected.value = path)} />
+      </div>
       {screen === 'almanac' && (
         // A planning view with no effect on the hive; export and import live here, off the first screen.
         <section class="almanac" aria-label="Almanac">
@@ -301,7 +306,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               onDragStart={(cell) => onDragStart({ from: 'cell', cell })}
               onDrop={onDrop}
               routes={tending ? [] : rates.routes}
-              paths={tending ? [] : rates.paths}
+              paths={rates.paths}
               onPath={(path) => (inspected.value = path)}
               // A paused session moves nothing on the map: its qi holds still as under reduced motion (#93).
               still={(still?.value ?? false) || (focus && s.session.paused)}

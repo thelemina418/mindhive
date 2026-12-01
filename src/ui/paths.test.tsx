@@ -143,3 +143,55 @@ describe('a path from the Supernals cell', () => {
     expect(letter!.props.children).toBe('ה');
   });
 });
+
+describe('paths in view (#96)', () => {
+  const props = () => ({ dispatch: () => {}, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal<Inspected | null>(null), begin: signal(null) });
+
+  it('draws an active path on the map in tending too', () => {
+    const s = samekh();
+    expect(s.session.mode).toBe('tending');
+    const lines = findAll(App({ state: signal(s), ...props() }), (n) => n.type === 'g' && n.props['data-path'] === 'Samekh');
+    expect(lines).toHaveLength(1);
+  });
+});
+
+describe('the paths strip (#96)', () => {
+  const props = (inspected = signal<Inspected | null>(null)) => ({ dispatch: () => {}, now: () => 0, picked: signal(null), drag: signal(null), inspected, begin: signal(null) });
+  const strip = (s: GameState, inspected?: ReturnType<typeof signal<Inspected | null>>) =>
+    findAll(App({ state: signal(s), ...props(inspected) }), (n) => n.props['aria-label'] === 'Paths')[0]!;
+  const letters = (s: GameState) => findAll(strip(s), (n) => n.type === 'button');
+
+  it('lists every Nigredo path by its letter, the lit one lit and the rest dim', () => {
+    const buttons = letters(samekh());
+    expect(buttons.map((b) => b.props.children)).toEqual(['ס', 'ע', 'נ', 'ר', 'צ', 'פ']);
+    expect(buttons.map((b) => b.props['aria-label'])).toEqual([
+      'ס Samekh · active',
+      'ע Ayin · not active',
+      'נ Nun · not active',
+      'ר Resh · not active',
+      'צ Tzaddi · not active',
+      'פ Peh · not active',
+    ]);
+    expect(String(buttons[0]!.props.class).split(' ')).toContain('lit');
+    expect(String(buttons[1]!.props.class).split(' ')).not.toContain('lit');
+  });
+
+  it('adds Albedo’s five paths in Albedo, and keeps a later arc’s paths out', () => {
+    const albedo: GameState = { ...initialState(), swarms: 1 };
+    expect(letters(albedo).map((b) => b.props.children)).toEqual(['ס', 'ע', 'נ', 'ר', 'צ', 'פ', 'ט', 'ל', 'י', 'כ', 'מ']);
+    const citrinitas: GameState = { ...initialState(), swarms: 1, unsealed: ['Saturn'] };
+    expect(letters(citrinitas)).toHaveLength(13);
+    expect(letters({ ...citrinitas, abyssCrossed: true })).toHaveLength(22);
+  });
+
+  it('is drawn in every mode, and a click on a letter inspects its path', () => {
+    const inspected = signal<Inspected | null>(null);
+    const focusing: GameState = { ...samekh(), session: { ...samekh().session, mode: 'focus' } };
+    for (const s of [samekh(), focusing]) {
+      inspected.value = null;
+      const ayin = findAll(strip(s, inspected), (n) => n.type === 'button' && n.props.children === 'ע')[0]!;
+      (ayin.props.onClick as () => void)();
+      expect(inspected.value).toBe('Ayin');
+    }
+  });
+});
