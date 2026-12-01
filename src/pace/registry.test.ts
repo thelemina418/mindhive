@@ -82,10 +82,11 @@ describe('the pace runs recorded for the #55 review fixes', () => {
   };
   // docs/build-log.md (#55 review fixes): the plain player's Sol swap or
   // move reaches ☿ and ♀ on every seed under Nigredo's starting table.
-  // Re-recorded with auto-targeting in every arc (#89).
+  // Re-recorded with auto-targeting in every arc (#89), then with Nigredo's
+  // table re-derived for it (ring 2 10 000, ♀ 20 000): ♀ at 6.7–7.5h.
   const recorded = {
-    plain: { 1: [50, 250, 450], 4: [50, 250, 350], 5: [50, 250, 350], 7: [50, 250, 350], 42: [50, 250, 450] },
-    searching: { 1: [50, 250, 450], 4: [50, 300, 600], 5: [50, 250, 400], 7: [50, 300, 350], 42: [50, 250, 500] },
+    plain: { 1: [50, 250, 450], 4: [50, 250, 400], 5: [50, 250, 400], 7: [50, 250, 400], 42: [50, 250, 400] },
+    searching: { 1: [50, 250, 450], 4: [50, 300, 500], 5: [50, 250, 400], 7: [50, 300, 400], 42: [50, 250, 500] },
   } as const;
 
   for (const player of ['plain', 'searching'] as const) {
@@ -308,11 +309,12 @@ describe('the First swarm milestone', () => {
     expect({ label: swarm.label, target: swarm.target }).toEqual({ label: 'First swarm', target: '8–10h' });
   });
 
-  // docs/build-log.md (#63, re-recorded by #89): recorded, not tuned. Credited
-  // minutes of the tending at which each player first swarmed, over 20h.
+  // docs/build-log.md (#63, re-recorded by #89 and its re-derived tables):
+  // recorded, not tuned. Credited minutes of the tending at which each player
+  // first swarmed, over 20h.
   const recorded = {
-    plain: { 1: 600, 4: 500, 5: 650, 7: 550, 42: 550 },
-    searching: { 1: 650, 4: 700, 5: 750, 7: 600, 42: 650 },
+    plain: { 1: 600, 4: 550, 5: 650, 7: 500, 42: 500 },
+    searching: { 1: 650, 4: 700, 5: 650, 7: 500, 42: 650 },
   } as const;
 
   for (const player of ['plain', 'searching'] as const) {
@@ -329,13 +331,15 @@ describe('the Albedo arc over 60h (#75)', () => {
   // conquest multiplier and the ♄ sanctum mapped at saturnJelly royal jelly.
   // The plain player meets ♂ and ♃ at 15–60h and the ♄ sanctum at 50–60h on
   // every seed; the searching player's hours are recorded, not targets.
-  // Re-recorded by #89 (auto-targeting in every arc): the plain player's ♄
-  // sanctum on seed 42 now comes at 49.2h, just under the 50–60h.
+  // Re-derived by #89 (auto-targeting in every arc, docs/build-log.md 11):
+  // ring 3 45 000, ♂ ×30, ♃ ×80, ♄ ×40 and saturnJelly 615 put ♄ unsealed
+  // inside 60h ± 3h. The ♄ sanctum is now reached at 57.5–60.0h, and at
+  // 61.7h on seed 7, past these 60h and the 50–60h target.
   const ARC = ['first-swarm', 'unseal-mars', 'unseal-jupiter', 'reach-saturn-sanctum'] as const;
   /** Credited minutes of each Albedo milestone, null when not reached in 60h. */
   const recorded = {
-    plain: { 1: [600, 900, 1250, 3200], 4: [500, 950, 1550, 3200], 5: [650, 1000, 1450, 3200], 7: [550, 1450, 1950, 3150], 42: [550, 1500, 2150, 2950] },
-    searching: { 1: [650, 1600, 1650, 3500], 4: [700, 900, 950, 3450], 5: [750, 1650, 1850, null], 7: [600, 3000, 3100, 3650], 42: [650, 1000, 1800, 3150] },
+    plain: { 1: [600, 900, 1250, 3450], 4: [550, 1000, 1800, 3550], 5: [650, 950, 2900, 3600], 7: [500, 1250, 1150, null], 42: [500, 1300, 2200, 3450] },
+    searching: { 1: [650, 1450, 1850, null], 4: [700, 900, 950, null], 5: [650, 950, 1300, 3600], 7: [500, 950, 1400, null], 42: [650, 1250, 1900, 3650] },
   } as const;
   const runs = new Map<string, ReturnType<typeof runPace>>();
   const run = (player: 'plain' | 'searching', seed: number) => {
