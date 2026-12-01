@@ -7,7 +7,7 @@ import { TUNING } from './tuning';
 import { clearTarget, setTarget, targetUnlocked } from './target';
 import { absorbing, conquer, unabsorbed } from './conquest';
 import { markSeen, openingGrimoire, reveal } from './grimoire';
-import { createHabit, reattune, renameHabit, setIntention } from './habits';
+import { archiveHabit, createHabit, reattune, renameHabit, restoreHabit, setIntention } from './habits';
 import { answerHonesty, away, beginFocus, closeStretch, credit, elapsedSeconds, endFocus, endsAfter, holdsAway, holdsInStretch, join, pauseFocus } from './focus';
 import { breathe, breatherHoney, breatherSpirit, endBreather, skipBreather, takeBreather } from './breather';
 import { fillStone, stoneFilled, stoneRate, stoneTotal } from './stone';
@@ -36,7 +36,7 @@ export { isQueenItem, QUEEN_ITEMS, queenCost, queenEffect, queenMaxBuy, type Que
 export { canSwarm, jellyGain, SWARM, type SwarmItem } from './swarm';
 export { disclosure, type Disclosed } from './disclosure';
 export { absorbedShare, divertedInto, nextAutoTarget } from './conquest';
-export { almanac, type Almanac, type AlmanacHabit, type AlmanacRow, type LocalDay } from './almanac';
+export { almanac, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type LocalDay } from './almanac';
 export { CONCEPTS, grimoireEntries, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry } from './grimoire';
 export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
@@ -155,6 +155,10 @@ function applyAction(state: GameState, action: Action): GameState {
       return reattune(state, action.habit, action.planet);
     case 'setIntention':
       return setIntention(state, action.habit, action.minutes);
+    case 'archiveHabit':
+      return archiveHabit(state, action.habit);
+    case 'restoreHabit':
+      return restoreHabit(state, action.habit);
     case 'hide':
       return { ...state, visible: false };
     // Showing the tab closes an untimed session's hidden stretch, judged by its length.

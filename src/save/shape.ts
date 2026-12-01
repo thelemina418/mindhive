@@ -138,6 +138,15 @@ const planFits = (plan: unknown): boolean =>
   (plan.habit === null || typeof plan.habit === 'string') &&
   (plan.length === null || plan.length === 'untimed' || (typeof plan.length === 'number' && isFocusLength(plan.length)));
 
+/**
+ * Whether `habits` is a list of habits: each an id, a name and a planet, and
+ * archived true or false (#92). Checked apart from `fits`, since a fresh
+ * game has no habits.
+ */
+const habitsFit = (habits: unknown): boolean =>
+  Array.isArray(habits) &&
+  habits.every((h) => isPlain(h) && typeof h.id === 'string' && typeof h.name === 'string' && typeof h.planet === 'string' && typeof h.archived === 'boolean');
+
 /** The shape a saved state must have, the hive's cells, sanctums and shells checked by `cellsFit`, `sanctumsFit` and `shellsFit` instead. */
 const template = (): unknown => {
   const fresh = initialState();
@@ -147,7 +156,7 @@ const template = (): unknown => {
 /**
  * Whether a decoded `state` has a game state's shape: `fits` the template, its
  * hive's cells `cellsFit`, its sanctums `sanctumsFit`, its shells `shellsFit` and `signShellsFit`, its crystals `crystalsFit`, its sign levels `levelsFit`, its Queen levels
- * `queenFits`, its decans `decansFit` and `revealedFit`, its history `historyFits`, its Stones made `isCount`, its auto-swarm setting `autoSwarmFits` and its plan `planFits`.
+ * `queenFits`, its decans `decansFit` and `revealedFit`, its history `historyFits`, its habits `habitsFit`, its Stones made `isCount`, its auto-swarm setting `autoSwarmFits` and its plan `planFits`.
  */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
@@ -163,6 +172,7 @@ export function isGameState(state: unknown): state is GameState {
     decansFit(s.decans) &&
     revealedFit(s.revealedDecans) &&
     historyFits(s.history) &&
+    habitsFit(s.habits) &&
     isCount(s.stonesMade) &&
     autoSwarmFits(s.autoSwarm) &&
     planFits(s.plan)

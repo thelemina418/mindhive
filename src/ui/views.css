@@ -3,6 +3,8 @@
 /* The label size (spec 09, Type): small caps, quieter than the body. The views' form labels, column heads and section heads. */
 .begin-focus .label,
 .almanac .label,
+.almanac .chart-max,
+.almanac .chart-axis,
 .almanac h3,
 .almanac .history th,
 .almanac .save summary {
@@ -16,6 +18,7 @@
 .begin-focus .begin-actions::before,
 .almanac .habit::before,
 .almanac .save::before,
+.almanac .clear-save::before,
 .almanac .settings::before {
   content: '';
   position: absolute;
@@ -144,16 +147,13 @@ button.quiet:hover {
   min-width: 6rem;
 }
 
-/* The Almanac and the Grimoire. */
-.almanac h2,
-.grimoire h2 {
-  margin: 0;
-}
+/* The Almanac and the Grimoire; their headings are visually hidden (style.css). */
 
 /*
- * The Almanac: the habits, each on a grid of labelled rows, then the history as
- * a table. One column on a phone; from 64rem the history stands beside the
- * habits, the Save disclosure under them.
+ * The Almanac: the focus time as a whole, the habits, each on a grid of
+ * labelled rows, the archived habits folded, then the history as a table. One
+ * column on a phone; from 64rem the history stands beside the rest, the Save
+ * disclosure under them.
  */
 .almanac {
   display: grid;
@@ -167,11 +167,111 @@ button.quiet:hover {
   display: contents;
 }
 
+.almanac-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 30rem;
+}
+
+/* The focus time as a whole: labelled pairs, the label in small caps, the number tabular beside it. */
+.almanac .stats h3 {
+  margin-bottom: 0.75rem;
+}
+
+.almanac .stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.35rem 1.5rem;
+}
+
+.almanac .stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The 30-day chart: a gold line per day on a 1px baseline, scaled to the
+ * fullest day, whose minutes label the top over a faint hairline. Today stands
+ * at full strength; every other day is quieter. Line work, never a fill, and no
+ * element hue.
+ */
+.almanac .chart {
+  margin: 1rem 0 0;
+}
+
+.almanac .chart figcaption {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.almanac .chart-plot {
+  position: relative;
+  padding-top: 1.25rem;
+}
+
+/* The top of the scale: a hairline at the fullest day's height, faint, so the label above it reads as its value. */
+.almanac .chart-plot::before {
+  content: '';
+  position: absolute;
+  top: 1.25rem;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--gold);
+  opacity: 0.25;
+}
+
+.almanac .chart-max {
+  position: absolute;
+  top: 0;
+  left: 0;
+  line-height: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.almanac .chart-bars {
+  box-sizing: border-box;
+  height: 5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--gold);
+}
+
+.almanac .chart-bars i {
+  width: 0;
+  min-height: 0.2rem;
+  border-left: 3px solid var(--gold);
+  opacity: 0.6;
+}
+
+.almanac .chart-bars i.today {
+  opacity: 1;
+}
+
+/* A day with no time: a short tick on the baseline, dimmer still, so the chart reads as days. */
+.almanac .chart-bars i.empty {
+  border-left-width: 1px;
+  opacity: 0.35;
+}
+
+.almanac .chart-bars i.today.empty {
+  opacity: 1;
+}
+
+.almanac .chart-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+}
+
 .almanac .habits {
   list-style: none;
   margin: 0;
   padding: 0;
-  max-width: 30rem;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -189,6 +289,67 @@ button.quiet:hover {
 .almanac .habit p {
   grid-column: 1 / -1;
   margin: 0;
+}
+
+/* The habit's one line, its row menu at the right end. */
+.almanac .habit-line {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.almanac .habit-head {
+  font-variant-numeric: tabular-nums;
+}
+
+.almanac .row-menu {
+  position: relative;
+  flex: none;
+}
+
+/* The row menu's mark alone: no chevron beside the ellipsis. */
+.almanac .row-menu > summary::before {
+  content: none;
+}
+
+.almanac .row-menu > summary {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  justify-content: center;
+}
+
+.almanac .row-menu button {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 1;
+  background: var(--ground);
+}
+
+.almanac .habit .span {
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0.25rem;
+}
+
+/* The archived habits, folded: one line each, Restore at the right. */
+.almanac .archived ul {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.almanac .archived li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-variant-numeric: tabular-nums;
 }
 
 /* The habit's name renames in place: it reads as the head's text over a dotted gold rule, which firms on hover and focus. */
@@ -210,10 +371,6 @@ button.quiet:hover {
   border-bottom-style: solid;
 }
 
-.almanac .habit .today {
-  margin-bottom: 0.25rem;
-}
-
 .almanac .control {
   display: flex;
   flex-wrap: wrap;
@@ -228,29 +385,6 @@ button.quiet:hover {
 
 .almanac .control select {
   min-width: 9rem;
-}
-
-/* A day per stroke: one gold line cut to its height, scaled to the strip's fullest day, on a baseline. Line work, never a fill. */
-.almanac .strip {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 16rem;
-  height: 1.5rem;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--gold);
-}
-
-.almanac .strip i {
-  width: 0;
-  min-height: 0.2rem;
-  border-left: 1px solid var(--gold);
-}
-
-/* A day with no time: a short tick on the baseline, dimmed, so the strip reads as days. */
-.almanac .strip i.empty {
-  opacity: 0.35;
 }
 
 .almanac h3 {
@@ -340,6 +474,17 @@ button.quiet:hover {
   margin-left: 0;
 }
 
+/* Clear save's question: under the Save buttons, below a faint rule. */
+.almanac .clear-save {
+  position: relative;
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+.almanac .clear-save p {
+  margin: 0 0 0.5rem;
+}
+
 @media (max-width: 29.99rem) {
   .almanac .history th,
   .almanac .history td {
@@ -352,20 +497,15 @@ button.quiet:hover {
     grid-template-columns: minmax(0, 30rem) minmax(0, 36rem);
     grid-template-rows: auto auto auto 1fr;
     grid-template-areas:
-      'head head'
-      'habits log'
+      'main log'
       'save log'
       'settings log';
     column-gap: 4rem;
     padding: 1.5rem 2rem 2rem;
   }
 
-  .almanac h2 {
-    grid-area: head;
-  }
-
-  .almanac .habits {
-    grid-area: habits;
+  .almanac-main {
+    grid-area: main;
   }
 
   .almanac .log {
@@ -406,10 +546,6 @@ button[data-unseen]::after {
   padding: 1.5rem 1rem 2rem;
   scrollbar-width: thin;
   scrollbar-color: var(--gold) transparent;
-}
-
-.grimoire h2 {
-  margin-bottom: 0.75rem;
 }
 
 .grimoire-list {

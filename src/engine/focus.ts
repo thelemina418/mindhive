@@ -9,7 +9,7 @@ import { TUNING } from './catalogue';
 import { absorb, unabsorbed } from './conquest';
 import { crystallise } from './crystal';
 import { fillStone, stoneFilled } from './stone';
-import { earn, habitById, NONE_AWAY, session, type Away, type GameState, type SessionConquest, type SessionReport } from './state';
+import { activeHabit, earn, habitById, NONE_AWAY, session, type Away, type GameState, type SessionConquest, type SessionReport } from './state';
 
 /** Whether `minutes` is a focus length the player may choose: whole minutes within the tuned bounds (10 to 180). */
 export const isFocusLength = (minutes: number): boolean =>
@@ -64,7 +64,7 @@ export function endsAfter(state: GameState): number {
  */
 export function plannedBegin(state: GameState): { habit: string; minutes: number | null } | null {
   const { habit, length } = state.plan;
-  if (length === null || !habitById(state, habit)) return null;
+  if (length === null || !activeHabit(state, habit)) return null;
   return { habit: habit!, minutes: length === 'untimed' ? null : length };
 }
 
@@ -101,7 +101,7 @@ export function plannedBreather(minutes: number | null, elapsed = 0): { banks: n
 export function beginFocus(state: GameState, habit: string, minutes: number | null, at: number): GameState {
   // The report must be answered first; focus never settles it silently.
   if (state.honesty || state.session.mode !== 'tending') return state;
-  if ((minutes !== null && !isFocusLength(minutes)) || !habitById(state, habit)) return state;
+  if ((minutes !== null && !isFocusLength(minutes)) || !activeHabit(state, habit)) return state;
   const plan = { habit, length: minutes ?? 'untimed' } as const;
   return { ...state, session: session('focus', at, habit, minutes), plan, report: null };
 }

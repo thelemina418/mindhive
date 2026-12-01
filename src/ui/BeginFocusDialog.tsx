@@ -1,7 +1,8 @@
 import type { Signal } from '@preact/signals';
 import { BreatherNote } from './BreatherNote';
 import {
-  habitById,
+  activeHabit,
+  activeHabits,
   isFocusLength,
   nextHabitId,
   PLANET_SYMBOL,
@@ -93,11 +94,12 @@ const newHabit = (state: GameState) => ({ name: '', planet: unsealedPlanets(stat
 
 /**
  * The draft the dialog opens with: the plan's habit, else the first, and the
- * plan's length, else 25 minutes. With no habits yet, it opens on a new one.
+ * plan's length, else 25 minutes. Archived habits are left out; with none
+ * other, it opens on a new one.
  */
 export function openDraft(state: GameState): BeginDraft {
-  const planned = habitById(state, state.plan.habit);
-  const habit = (planned ?? state.habits[0])?.id ?? null;
+  const planned = activeHabit(state, state.plan.habit);
+  const habit = (planned ?? activeHabits(state)[0])?.id ?? null;
   const length = state.plan.length;
   const preset = typeof length === 'number' && LENGTHS.presets.includes(length);
   return {
@@ -163,7 +165,7 @@ export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDial
         ) : (
           <div class="control habit">
             <select id="begin-habit" name="habit" value={d.habit ?? ''} onInput={(e) => set({ habit: valueOf(e) })}>
-              {state.habits.map((h) => (
+              {activeHabits(state).map((h) => (
                 <option key={h.id} value={h.id} selected={h.id === d.habit}>{`${h.name} · ${PLANET_SYMBOL[h.planet]}`}</option>
               ))}
             </select>
