@@ -13,8 +13,8 @@
   order: 2;
 }
 
-/* The planet row under the ledger, its own height whatever the screen. */
-.screen > .planet-row {
+/* The planet row and the paths strip under the ledger, their own height whatever the screen. */
+.screen > .planet-bar {
   order: 1;
   flex: none;
 }

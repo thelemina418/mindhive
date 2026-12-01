@@ -162,6 +162,53 @@ button[data-unseen]::after {
   opacity: 0.5;
 }
 
+/* The Tree of Life (spec 12): engraved gold on ground. A lit path full gold, a possible one faint, a locked one faint and broken. */
+.diagram.tree {
+  width: 16rem;
+  max-width: 100%;
+}
+
+.tree .tree-path {
+  cursor: pointer;
+}
+
+.tree .tree-path line {
+  stroke: var(--gold);
+  stroke-width: 1.2;
+}
+
+.tree .tree-path text {
+  paint-order: stroke;
+  stroke: var(--ground);
+  stroke-width: 3;
+}
+
+.tree .tree-path.possible {
+  opacity: 0.45;
+}
+
+.tree .tree-path.locked {
+  opacity: 0.25;
+}
+
+.tree .tree-path.locked line {
+  stroke-dasharray: 3 3;
+}
+
+.tree .tree-path:hover {
+  opacity: 1;
+}
+
+.tree .sephirah circle {
+  fill: var(--ground);
+  stroke: var(--gold);
+  stroke-width: 1;
+}
+
+.tree .sephirah text.anchor {
+  font-size: 8px;
+}
+
 /* The swarm confirmation: engraved like the Begin focus dialog, its two lists side by side. */
 .swarm {
   max-width: 32rem;
