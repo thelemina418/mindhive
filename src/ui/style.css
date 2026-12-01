@@ -302,8 +302,13 @@ textarea:disabled {
   stroke-width: 1.1;
 }
 
-/* Qliphoth: broken, dim, inverted strokes. */
-.cell.qliphah {
+/*
+ * Qliphoth: broken, dim, inverted strokes. Each mark is dimmed on its own,
+ * not the cell's group, so a sanctum's planet holds full gold (#93) and the
+ * Supernals' points keep their own dim and lit strengths. The hatching and an
+ * averse glyph, dim within the dim, set their product below (0.4 × 0.6).
+ */
+.cell.qliphah > :not(.sanctum, .supernal, .hatch, .averse) {
   opacity: 0.4;
 }
 
@@ -314,17 +319,17 @@ textarea:disabled {
   stroke-dasharray: 1.6 1.4;
 }
 
+/* A sanctum: its planet's glyph in full gold, so the planet it holds reads at a glance. */
 .cell.qliphah .sanctum {
   fill: var(--gold);
   font-size: 7px;
-  opacity: 0.6;
 }
 
-/* An averse shell: its planet's glyph inverted (rotated in the markup) and dim, as a sanctum's is upright and dim. */
+/* An averse shell: its planet's glyph inverted (rotated in the markup) and dim, where a sanctum's stands upright in full gold. */
 .cell.qliphah .averse {
   fill: var(--gold);
   font-size: 7px;
-  opacity: 0.6;
+  opacity: 0.24;
 }
 
 /* On a locked qliphah, a sanctum's or shell's glyph is a small mark at the top corner, so the lock's symbol keeps the centre. */
@@ -342,28 +347,37 @@ textarea:disabled {
   font-size: 4px;
 }
 
-/* Each element's hue as one --hue, shared by its symbol, its qi dots and its motes; raw qi is pale gold. */
+/* An element-locked qliphah's broken stroke, in its element's hue (#93): the hue still means element, its symbol inside. Never a fill. */
+.cell.qliphah.locked .outline {
+  stroke: var(--hue);
+}
+
+/* Each element's hue as one --hue, shared by its symbol, its qi dots, its motes and an element-locked qliphah's stroke; raw qi is pale gold. */
 .element.fire,
 .qi.fire,
-.mote.fire {
+.mote.fire,
+.locked.fire {
   --hue: var(--fire);
 }
 
 .element.water,
 .qi.water,
-.mote.water {
+.mote.water,
+.locked.water {
   --hue: var(--water);
 }
 
 .element.air,
 .qi.air,
-.mote.air {
+.mote.air,
+.locked.air {
   --hue: var(--air);
 }
 
 .element.earth,
 .qi.earth,
-.mote.earth {
+.mote.earth,
+.locked.earth {
   --hue: var(--earth);
 }
 
@@ -442,7 +456,7 @@ textarea:disabled {
   fill: none;
   stroke: var(--gold);
   stroke-width: 0.2;
-  opacity: 0.6;
+  opacity: 0.24;
 }
 
 /* A targetable qliphah's remaining resistance, a short number below its centre mark. */
@@ -639,6 +653,17 @@ textarea:disabled {
   user-select: none;
 }
 
+/* An unsealed planet: its ringed glyph, its left/allowance beneath. */
+.planet-row button.planet {
+  flex-direction: column;
+  gap: 0;
+}
+
+.planet-row .left {
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
 /* A planet's glyph inside the ring of its level progress. */
 .planet-row .glyph {
   position: relative;
@@ -653,17 +678,6 @@ textarea:disabled {
   inset: 0;
   width: 100%;
   height: 100%;
-/* An unsealed planet: its ringed glyph, its left/allowance beneath. */
-.planet-row button.planet {
-  flex-direction: column;
-  gap: 0;
-}
-
-.planet-row .left {
-  font-size: 0.8rem;
-  line-height: 1;
-}
-
 }
 
 .ring .track {
