@@ -104,7 +104,7 @@ Five permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 
 - **Radius**: Albedo hives map rings 1–3; ring 4 and beyond are unmapped (`arcRules('Albedo').radius`). Existing Nigredo hives keep radius 2 until they swarm.
 - **Sanctum cells**: the generator places each sanctum whose ring is within the arc's radius, in a fixed order: ☿ (ring 2, edge, two inward neighbours), ♀ (ring 2, corner, one), ♂ (ring 3, edge, two ring-2 neighbours). Like ☿ and ♀, ♂ is never on or beside an opening cell or beside another sanctum, and its cell is recorded in `hive.sanctums` whether or not ♂ is already unsealed. Because ♂ is drawn after ☿ and ♀, a Nigredo hive draws exactly as before.
-- **Resistance**: `TUNING.resistance.Albedo` is rings `[1 000, 18 000, 40 000]` with ♂ at ×45 and ♃ at ×60 of ring 3, × `swarmFactor^swarms` (1.05). Derived in #75 (below, Albedo's resistance table).
+- **Resistance**: `TUNING.resistance.Albedo` is rings `[1 000, 18 000, 45 000]` with ♂ at ×30 and ♃ at ×80 of ring 3 (re-derived by #89; #75 had ring 3 at 40 000, ♂ ×45, ♃ ×60), × `swarmFactor^swarms` (1.05). Derived in #75 (below, Albedo's resistance table).
 - **Lock elements**: `lockElements(arc, unsealed)` (`src/engine/arc.ts`) is the arc's own list plus the tint each unsealed planet adds. Only ♂ adds one, Fire. It is read when a hive is generated, so Fire locks appear only in hives founded after ♂ is unsealed, in every ring from `lockFromRing` (ring 2) outward, ring 3 included. Sanctums are never locked.
 - **Unsealing ♂** goes through the existing sanctum rules: allowance 1, attunement, and its signs ♈ and ♏ open. Their base costs are `Aries 60 000` and `Scorpio 90 000` (Taurus's and Libra's ×10, priced for a planet that arrives in the second or third hive; provisional with ring 3).
 
@@ -145,7 +145,7 @@ Five permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 
 ## Albedo's Goal line and the ♄ sanctum
 
-- **Goal list** (`GOALS.Albedo`, `src/engine/goal.ts`): `Place Sol where its qi reaches the Heart`, `Conquer the shell beside the Heart`, `Reach the ♂ sanctum`, `Unseal ♂`, `Reach the ♃ sanctum`, `Unseal ♃`, `Swarm until 500 royal jelly has been paid in all`, `Reach the ♄ sanctum`, `Swarm`. The first two are per hive; `Unseal ♂` and `Unseal ♃` read `unsealed`, so they and their `Reach` items stay done in every later hive. `Swarm` is always done in Albedo (`swarms ≥ 1`), so it shows only once ♄'s sanctum is reached; before that, a hive with ♂ and ♃ unsealed shows the jelly Goal until the swarms have paid `TUNING.saturnJelly` (`jellyPaid`, the sum of the history's swarm entries), then `Reach the ♄ sanctum`.
+- **Goal list** (`GOALS.Albedo`, `src/engine/goal.ts`): `Place Sol where its qi reaches the Heart`, `Conquer the shell beside the Heart`, `Reach the ♂ sanctum`, `Unseal ♂`, `Reach the ♃ sanctum`, `Unseal ♃`, `Swarm until 615 royal jelly has been paid in all`, `Reach the ♄ sanctum`, `Swarm`. The first two are per hive; `Unseal ♂` and `Unseal ♃` read `unsealed`, so they and their `Reach` items stay done in every later hive. `Swarm` is always done in Albedo (`swarms ≥ 1`), so it shows only once ♄'s sanctum is reached; before that, a hive with ♂ and ♃ unsealed shows the jelly Goal until the swarms have paid `TUNING.saturnJelly` (`jellyPaid`, the sum of the history's swarm entries), then `Reach the ♄ sanctum`.
 - **Reached** (`sanctumReached(state, planet)`, exported for the pace runner): the planet is unsealed, or a sealed cell holding its sanctum borders an open cell or the Heart. Before #68 it also asked that the cell be targetable; for ☿, ♀, ♂ and ♃, always within the radius, the two agree.
 - **The ♄ sanctum** (the spec's one framework gap; ADR 0006 records it as an arc reading). Once ♂ and ♃ are both in `unsealed` and the swarms have paid `TUNING.saturnJelly` (500) royal jelly in all, the founding swarm's included (#75), a newly generated Albedo hive maps one cell of ring 4 for ♄; the rest of ring 4 stays unmapped. The current hive is never changed: the cell appears in the next hive a swarm founds.
   - **Cell**: a ring-4 edge cell (two ring-3 neighbours), drawn last in `SANCTUM_CELLS`, after ♃, never beside an opening cell or another sanctum, recorded in `hive.sanctums.Saturn`. ☿, ♀, ♂ and ♃ keep their cells; locks, drawn after the sanctums, change in those hives only.
@@ -192,19 +192,20 @@ Five new paths by the Golden Dawn attributions (#72). Each is active, and scaled
 
 ## Albedo's resistance table (#75)
 
-**Derived** (`docs/build-log.md`, #75), together with the Queen row's conquest multiplier and `saturnJelly`:
+**Derived** (`docs/build-log.md`, #75), together with the Queen row's conquest multiplier and `saturnJelly`; **re-derived** by #89 (`docs/build-log.md`, 11), once the hive targets for itself after every conquest:
 
 | Cell | Resistance (× 1.05^swarms) |
 |---|---|
 | Ring 1 | 1 000 (Nigredo's) |
-| Ring 2 | 18 000 (Nigredo's) |
+| Ring 2 | 18 000 (Nigredo's until #89, which lowered Nigredo's to 10 000) |
 | ♀ sanctum (×1), ☿ sanctum (×4/3) | 18 000, 24 000 |
-| Ring 3 | 40 000 |
-| ♂ sanctum (×45) | 1 800 000 |
-| ♃ sanctum (×60) | 2 400 000 |
+| Ring 3 | 45 000 (#75: 40 000) |
+| ♂ sanctum (×30; #75: ×45) | 1 350 000 |
+| ♃ sanctum (×80; #75: ×60) | 3 600 000 |
+| ♄ sanctum (×40; #75: ×80) | 1 800 000 |
 
 - **Ring 3 is low, the sanctums are high.** Every ring-3 qliphah asks about the same, so a hive either conquers all of ring 3 or none of it. With ring 3 high, which of the two happened turned on one target's diversion, which varies tenfold with the layout, and no table held across seeds. With ring 3 at 40 000 every hive after the first conquers it, and the ♂ and ♃ sanctums are the cells a hive must grow strong enough for. Their multiples are far above ☿'s and ♀'s because the conquest multiplier is already ×17 (level 4) in the second hive and rises from there, and a target beside a busy route then takes hundreds of qi/s. ♂ is the lower of the two so that the plain player unseals it within a hive of the searching player.
 - **`swarmFactor` 1.05**: the conquest multiplier grows with the log of royal jelly, so anything much above 1 outruns it within a few hives (#73's ×1.5 stalled hives on ring 1 by the tenth).
-- **The ♄ sanctum waits for royal jelly, not for strength.** A hive with ♂ and ♃ unsealed conquers ring 3 anyway, so without the wait the sanctum would be reached in the hive after ♃, well before 50h. Royal jelly paid per hour is steadier across seeds than swarms per hour: a hive that conquers everything pays about 100 in 7–10h, a short one 15–80 in 2.5–7h. A swarm count was tried first and let a seed with four short hives reach the sanctum at 35h. 500 royal jelly in all puts the reach at 51.7–56.7h on the five seeds.
+- **The ♄ sanctum waits for royal jelly, not for strength.** A hive with ♂ and ♃ unsealed conquers ring 3 anyway, so without the wait the sanctum would be reached in the hive after ♃, well before 50h. Royal jelly paid per hour is steadier across seeds than swarms per hour: a hive that conquers everything pays about 100 in 7–10h, a short one 15–80 in 2.5–7h. A swarm count was tried first and let a seed with four short hives reach the sanctum at 35h. 500 royal jelly in all put the reach at 51.7–56.7h on the five seeds; #89 raised it to 615, which puts the reach at 57.5–61.7h and ♄ unsealed at 58.3–62.5h.
 - **What the plain player does with it**: the first hive is Nigredo's. Until both sanctums have fallen, a hive conquers rings 1 and 2 and part of ring 3, then stalls on a sanctum after 4–8h, each hive a little stronger. ♂ falls at 15.8–25.8h in hives 2 to 4, ♃ at 19.2–37.5h in hives 3 to 6. From then on each hive conquers every qliphah, or nearly, in 5.8–10.8h.
 - **Pinned**: `registry.test.ts` pins both players' First swarm, ♂, ♃ and ♄ sanctum hours over 60h on seeds 1, 4, 5, 7 and 42, and that the searching player unseals ♂ no more than one hive before the plain player.
