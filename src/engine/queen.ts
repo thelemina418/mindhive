@@ -121,19 +121,26 @@ export function cheapestQueenItem(state: Pick<GameState, 'queen' | 'royalJelly'>
 }
 
 /**
- * Auto-swarm's spending in the bivouac (spec 13): one level at a time of the
- * cheapest affordable item (`cheapestQueenItem`) until none is. The very same
- * state outside the bivouac or when nothing is affordable.
+ * Spends royal jelly on the Queen row by `buy`: one level at a time of the
+ * cheapest affordable item (`cheapestQueenItem`) until none is, or until `buy`
+ * refuses (returns the very same state). The one loop auto-swarm and the pace
+ * players' `buy-queen-cheapest` move share, each with its own way to buy.
  */
-export function buyQueenCheapest(state: GameState): GameState {
+export function spendOnCheapestQueen(state: GameState, buy: (state: GameState, item: QueenItem) => GameState): GameState {
   let s = state;
   for (let item = cheapestQueenItem(s); item; item = cheapestQueenItem(s)) {
-    const next = buyQueen(s, item);
+    const next = buy(s, item);
     if (next === s) return s;
     s = next;
   }
   return s;
 }
+
+/**
+ * Auto-swarm's spending in the bivouac (spec 13): `spendOnCheapestQueen` with
+ * `buyQueen`. The very same state outside the bivouac or when nothing is affordable.
+ */
+export const buyQueenCheapest = (state: GameState): GameState => spendOnCheapestQueen(state, buyQueen);
 
 /**
  * Buys one level of `item`, spending exactly its cost, or with `max` as many

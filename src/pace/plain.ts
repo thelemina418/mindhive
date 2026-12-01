@@ -29,7 +29,7 @@ import {
   resistanceLeft,
   sameCell,
   swarmOnStall,
-  buyQueenCheapest,
+  applyQueenCheapest,
   foundTheHive,
   targetGoalSanctumFirst,
   unplaced,
@@ -183,7 +183,7 @@ function stallsOn(state: GameState, cell: Hex): boolean {
  */
 export const PLAIN: Player = [
   { id: 'swarm-on-stall', tend: swarmOnStall },
-  { id: 'buy-queen-cheapest', tend: buyQueenCheapest },
+  { id: 'buy-queen-cheapest', tend: applyQueenCheapest },
   { id: 'found-the-hive', tend: foundTheHive },
   { id: 'buy-cheapest-affordable', tend: buyCheapestAffordable },
   { id: 'buy-decans-cheapest', tend: buyDecansCheapest },

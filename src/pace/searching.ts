@@ -27,7 +27,7 @@ import {
   put,
   resistanceLeft,
   swarmOnStall,
-  buyQueenCheapest,
+  applyQueenCheapest,
   foundTheHive,
   targetGoalSanctumFirst,
   unplaced,
@@ -190,7 +190,7 @@ function targetGoalFirstSoonestOnTheWay(state: GameState, at: number): GameState
  */
 export const SEARCHING: Player = [
   { id: 'swarm-on-stall', tend: swarmOnStall },
-  { id: 'buy-queen-cheapest', tend: buyQueenCheapest },
+  { id: 'buy-queen-cheapest', tend: applyQueenCheapest },
   { id: 'found-the-hive', tend: foundTheHive },
   { id: 'buy-cheapest-affordable', tend: buyCheapestAffordable },
   { id: 'buy-decans-cheapest', tend: buyDecansCheapest },

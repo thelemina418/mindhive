@@ -13,7 +13,7 @@ import {
   canSwarm,
   GOAL_SANCTUMS,
   jellyGain,
-  cheapestQueenItem,
+  spendOnCheapestQueen,
   canTarget,
   cellsWithin,
   divertedInto,
@@ -160,17 +160,8 @@ export const foundTheHive = (state: GameState, at: number): GameState => (state.
  * Spends royal jelly on the Queen row, in the bivouac, only through `apply`: while any
  * item's next level is affordable, buys one level of the one whose next
  * level costs least, the row's order on a tie (#60, Pace runner: as it buys
- * signs). An item at its cap is passed over.
+ * signs). An item at its cap is passed over. The same choice auto-swarm makes
+ * (`spendOnCheapestQueen`); refused outside the bivouac, so nothing is bought there.
  */
-export function buyQueenCheapest(state: GameState, at: number): GameState {
-  let s = state;
-  for (;;) {
-    // The same choice auto-swarm makes in the bivouac (spec 13).
-    const item = cheapestQueenItem(s);
-    if (!item) return s;
-    const next = apply(s, { type: 'buyQueen', item, max: false, at });
-    // Refused (outside the bivouac): nothing more to buy now.
-    if (next === s) return s;
-    s = next;
-  }
-}
+export const applyQueenCheapest = (state: GameState, at: number): GameState =>
+  spendOnCheapestQueen(state, (s, item) => apply(s, { type: 'buyQueen', item, max: false, at }));
