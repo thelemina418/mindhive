@@ -1,6 +1,6 @@
 /** The pace runner at each tithe (spec 12, #99): plain keeps Light; searching may be run at any. */
 import { describe, expect, it } from 'vitest';
-import { parseTithe } from './args';
+import { parseRun, parseTithe } from './args';
 import { PLAYERS } from './registry';
 import { runPace } from './run';
 
@@ -17,6 +17,19 @@ describe('parseTithe', () => {
 
   it('rejects any other tithe', () => {
     expect(() => parseTithe(['--tithe', 'medium'])).toThrow(/light, even or heavy/);
+  });
+});
+
+describe('parseRun', () => {
+  it('reads the player and the tithe together, searching at any tithe', () => {
+    expect(parseRun([])).toEqual({ player: 'plain', tithe: 'Light' });
+    expect(parseRun(['--player', 'searching', '--tithe', 'heavy'])).toEqual({ player: 'searching', tithe: 'Heavy' });
+  });
+
+  it('rejects the plain player at any tithe but Light, which the tables are derived at (ADR 0005)', () => {
+    expect(() => parseRun(['--tithe', 'even'])).toThrow(/plain player tithes Light/);
+    expect(() => parseRun(['--player', 'plain', '--tithe=heavy'])).toThrow(/plain player tithes Light/);
+    expect(parseRun(['--player', 'plain', '--tithe', 'light'])).toEqual({ player: 'plain', tithe: 'Light' });
   });
 });
 
