@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { Inspector, inspect } from './Inspector';
-import { inspectSign } from './inspectReadouts';
+import { honeyLines, inspectSign } from './inspectReadouts';
 import { D } from '../engine/num';
-import { advance, apply, hiveRates, initialState, isMapped, type Action, type GameState, type Hex } from '../engine/engine';
+import { advance, apply, hiveRates, initialState, isMapped, keyOf, type Action, type GameState, type Hex } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
@@ -221,13 +221,62 @@ describe('inspectSign', () => {
 
   it('shows an open sign’s readout, its ruler’s multiplier and its triplicity’s honey bonus', () => {
     const s = { ...initialState(), zodiac: { Leo: 3 } };
-    expect(inspectSign('Leo', s)).toEqual(['♌ Leo · 3 · 205', 'ruled by ☉ · +25% a level · ☉ ×1.75 once per route', '🜂 Fire honey +30%']);
+    expect(inspectSign('Leo', s)).toEqual(['♌ Leo · 3 · 205', 'Every route through a ☉ glyph ×1.75 · 0/0 routes', '+25% for each level of a ☉ sign', '🜂 Fire honey +30%']);
   });
 
   it('counts the whole triplicity in the honey bonus, and an unbought sign as ×1', () => {
     const s = { ...initialState(), zodiac: { Leo: 2, Aries: 1 } };
-    expect(inspectSign('Cancer', s)).toEqual(['♋ Cancer · 0 · 80', 'ruled by ☽ · +25% a level · ☽ ×1 once per route', '🜄 Water honey +0%']);
-    expect(inspectSign('Leo', s)[2]).toBe('🜂 Fire honey +30%');
+    expect(inspectSign('Cancer', s)).toEqual(['♋ Cancer · 0 · 80', 'Every route through a ☽ glyph ×1 · 0/0 routes', '+25% for each level of a ☽ sign', '🜄 Water honey +0%']);
+    expect(inspectSign('Leo', s)[3]).toBe('🜂 Fire honey +30%');
+  });
+
+  it('says in plain words which routes a sign multiplies, and how many of them pass its ruler: ☽ on 1 of 2', () => {
+    // Sol on B routes through Luna on A; Sol on C beside the Heart passes no ☽.
+    const C: Hex = { q: 0, r: 1 };
+    const base = initialState();
+    const s0 = { ...base, zodiac: { Cancer: 3 }, hive: { ...base.hive, cells: { ...base.hive.cells, [keyOf(C)]: { kind: 'open' as const } }, allowance: { planets: { Sun: 2, Moon: 1 }, sigils: {} } } };
+    const s = run(s0, place('Sol', B), place('Luna', A), place('Sol', C));
+    expect(inspectSign('Cancer', s).slice(1, 3)).toEqual(['Every route through a ☽ glyph ×1.75 · 1/2 routes', '+25% for each level of a ☽ sign']);
+    expect(inspectSign('Leo', s)[1]).toBe('Every route through a ☉ glyph ×1 · 2/2 routes');
+  });
+});
+
+describe('the honey breakdown (spec 12)', () => {
+  const C: Hex = { q: 0, r: 1 };
+  /** The first hive with C opened, room for two ☉ and a ☽, and ☽ at Cancer 3. */
+  const roomy = (): GameState => {
+    const base = initialState();
+    return { ...base, zodiac: { Cancer: 3 }, hive: { ...base.hive, cells: { ...base.hive.cells, [keyOf(C)]: { kind: 'open' } }, allowance: { planets: { Sun: 2, Moon: 1 }, sigils: {} } } };
+  };
+
+  it('reads Sol on B through Luna on A factor by factor: 1 qi/s, Sulphur ×2, Tide, drain, Water honey, honey', () => {
+    // Sol: 1 ×2, drained 10%; Luna fixes 30%, ☽ ×1.75, drained 20%; Cancer's Water +30%: 1 × 2 × 0.7 × 1.75 × 0.72 × 1.3 = 2.29.
+    const s = run({ ...initialState(), zodiac: { Cancer: 3 } }, place('Sol', B), place('Luna', A));
+    expect(honeyLines(s, hiveRates(s))).toEqual([
+      'Sources · 1 ☉ · 1.0 qi/s',
+      'Sulphur · ×2 on the longest route',
+      'Every route through a ☉ glyph ×1 · 1/1 routes',
+      'Every route through a ☽ glyph ×1.75 · 1/1 routes',
+      'Tide · −30% fixed',
+      'Drain · −28%',
+      'Element honey · 🜄 +30%',
+      'Honey · 2.2/s',
+    ]);
+  });
+
+  it('shows a planet no route passes at 0 routes, and what diverting costs', () => {
+    const s = run(roomy(), place('Sol', A), place('Luna', C), { type: 'target', cell: { q: 1, r: -1 }, at: 0 });
+    const lines = honeyLines(s, hiveRates(s));
+    expect(lines).toContain('Every route through a ☽ glyph ×1.75 · 0/1 routes');
+    expect(lines).toContain('Diverted · −25% to the target');
+  });
+
+  it('shows the breakdown beneath the Heart’s readout, and nowhere else', () => {
+    const s = run(roomy(), place('Sol', B), place('Luna', A));
+    const html = (inspected: Hex) => render(<Inspector state={s} rates={hiveRates(s)} inspected={inspected} dispatch={() => {}} now={() => 0} />);
+    expect(html({ q: 0, r: 0 })).toContain('aria-label="How honey is made"');
+    expect(html({ q: 0, r: 0 })).toContain('Sulphur · ×2 on the longest route');
+    expect(html(A)).not.toContain('How honey is made');
   });
 });
 

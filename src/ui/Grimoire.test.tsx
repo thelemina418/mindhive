@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import type { VNode } from 'preact';
-import { advance, apply, CONCEPTS, initialState, PLANET_SYMBOL, TUNING, type Action, type Concept, type GameState, type Planet } from '../engine/engine';
+import { advance, apply, CONCEPTS, initialState, ROUTES_ENTRY, PLANET_SYMBOL, TUNING, type Action, type Concept, type GameState, type Planet } from '../engine/engine';
 import { App, type View } from './App';
 import { entryFor, Grimoire } from './Grimoire';
 import { findAll } from './vnode.test-helper';
@@ -61,6 +61,18 @@ describe('Grimoire entries', () => {
     const { body } = entryFor('Zodiac');
     expect(body).toContain(`+${Math.round(TUNING.zodiac.rulerBonus * 100)}% to its ruler’s multiplier`);
     expect(body).toContain(`+${Math.round(TUNING.zodiac.triplicityBonus * 100)}%`);
+  });
+
+  it('titles the Route entry Routes, kept under its id so links and saves still find it (spec 12)', () => {
+    expect(ROUTES_ENTRY).toBe('Route');
+    expect(entryFor(ROUTES_ENTRY).title).toBe('Routes');
+  });
+
+  it('says in the Routes entry what a route is, that each planet’s signs act once on every route through its glyphs, so winding collects more, and that a glyph beside the Heart cuts a route short', () => {
+    const { body } = entryFor(ROUTES_ENTRY);
+    for (const part of ['chain', 'source to the Heart', 'once on every route', 'one of its glyphs', 'winds through more planets collects more', 'beside the Heart', 'short', 'stranded']) {
+      expect(body, part).toContain(part);
+    }
   });
 
   it('mentions the two ♄ paths in the Paths entry', () => {

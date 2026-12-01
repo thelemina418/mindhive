@@ -1,3 +1,4 @@
+import { fmtRate } from '../engine/num';
 import { FLOAT_SLACK, ELEMENT_SYMBOL, percent } from './format';
 import { decanReadout, signReadout } from './zodiacReadout';
 import { queenEffectLine, queenReadout } from './queenReadout';
@@ -6,6 +7,8 @@ import {
   decanInfo,
   elementBonus,
   endPlaced,
+  hiveRates,
+  honeyBreakdown,
   isAnchor,
   levelProgress,
   PATHS,
@@ -33,7 +36,11 @@ import {
   type PathName,
   type Planet,
   type QueenItem,
+  type RouteFactor,
+  type BreakdownRow,
+  type HoneyBreakdown,
   type Sign,
+  TREE_ORDER,
 } from '../engine/engine';
 
 /**
@@ -89,12 +96,13 @@ export function inspectPath(path: PathName, rates: HiveRates, hive: Hive): strin
 
 /**
  * The Inspector's readout for `sign`: a sealed sign's one line, its name and
- * ruler; an open sign's three, its readout as the row shows it, what a level
- * adds to its ruler's multiplier and that multiplier, from every sign it
- * rules, and the honey bonus of its whole triplicity. Pure: the sign and the
- * game state in, lines out.
+ * ruler; an open sign's four, in plain words (spec 12): its readout as the
+ * row shows it, the multiplier its ruler's signs give every route through one
+ * of its glyphs with how many routes do, what each level adds, and the honey
+ * bonus of its whole triplicity. Pure: the sign, the game state and the rates
+ * the ledger reads in, lines out.
  */
-export function inspectSign(sign: Sign, state: GameState): string[] {
+export function inspectSign(sign: Sign, state: GameState, rates: HiveRates = hiveRates(state)): string[] {
   const details = signInfo(sign);
   const ruler = PLANET_SYMBOL[details.ruler];
   // Open first: the copy test reads `!` in code beside JSX-like text as copy.
@@ -103,10 +111,13 @@ export function inspectSign(sign: Sign, state: GameState): string[] {
     const counted = rectifiedLevels(state.hive, state.zodiac);
     const bonus = Math.round((elementBonus(counted, details.element) - 1) * 100);
     const multiplier = rulerMultiplier(counted, details.ruler) * planetRectification(state.hive, details.ruler);
+    const breakdown = honeyBreakdown(state, rates);
+    const through = breakdown.rows.find((r) => r.factor === `signs:${details.ruler}`)?.routes ?? 0;
     return [
       signReadout(state, details),
       ...(signRectified(state.hive, sign) ? [`Rectified until the swarm · its levels count ${multiplierReadout(TUNING.rectified.sign)}`] : []),
-      `ruled by ${ruler} · +${percent(TUNING.zodiac.rulerBonus)} a level · ${ruler} ${multiplierReadout(multiplier)} once per route`,
+      `Every route through a ${ruler} glyph ${multiplierReadout(multiplier)} · ${through}/${breakdown.routes} routes`,
+      `+${percent(TUNING.zodiac.rulerBonus)} for each level of a ${ruler} sign`,
       ...(planetRectified(state.hive, details.ruler) ? [`${ruler} rectified until the swarm · ${multiplierReadout(TUNING.rectified.planet)}`] : []),
       `${ELEMENT_SYMBOL[details.element]} ${details.element} honey +${bonus}%`,
     ];
@@ -150,5 +161,76 @@ export function inspectPlanet(planet: Planet, state: GameState): string[] {
     `${remaining(state, planet)} left of ${planetAllowance(state, planet)}`,
     ...(planetRectified(state.hive, planet) ? [`${glyph} rectified until the swarm · ${multiplierReadout(TUNING.rectified.planet)}`] : []),
     ...(sealed ? [`Unsealed by conquering ${sanctumName(planet)}`] : []),
+  ];
+}
+
+/** A change as a signed whole percentage, `−28%` or `+50%`, rounded. */
+const change = (effect: number): string => {
+  const p = Math.round((effect - 1) * 100);
+  return `${p < 0 ? '−' : '+'}${Math.abs(p)}%`;
+};
+
+/** `N/M routes`: the routes a factor reaches of every route to the Heart. */
+const reach = (row: BreakdownRow, b: HoneyBreakdown): string => `${row.routes}/${b.routes} routes`;
+
+/** The paths whose factors act on honey/s, each with its strongest factor on a route. */
+const PATH_FACTORS: readonly RouteFactor[] = ['Ayin', 'Yod', 'Heh', 'Nun', 'Gimel'];
+
+/** A ruler's factor other than its signs', `shapes:Sun` or `rectified:Sun`, as the line names it. */
+const RULER_PART: Record<'shapes' | 'rectified', string> = { shapes: 'decans', rectified: 'rectified' };
+
+/** One row's line, or null for a row another line shows (paths, the element's honey). */
+function rowLine(row: BreakdownRow, b: HoneyBreakdown): string | null {
+  const { factor } = row;
+  const [part, planet] = factor.split(':') as [string, Planet | undefined];
+  if (planet) {
+    const glyph = PLANET_SYMBOL[planet];
+    return part === 'signs'
+      ? `Every route through a ${glyph} glyph ${multiplierReadout(row.nominal)} · ${reach(row, b)}`
+      : `${glyph} ${RULER_PART[part as 'shapes' | 'rectified']} · ${multiplierReadout(row.nominal)} · ${reach(row, b)}`;
+  }
+  switch (factor) {
+    case 'stranded':
+      return `Stranded · ${b.sources.count - b.routes} of ${b.sources.count} sources · ${change(row.effect)}`;
+    case 'Sulphur':
+      return `Sulphur · ${multiplierReadout(row.nominal)} on the longest route`;
+    case 'Zeus':
+      return `♃ Zeus · ${multiplierReadout(row.nominal)} · ${reach(row, b)}`;
+    case 'crystal':
+      return `Crystals · ${multiplierReadout(row.nominal)} · ${reach(row, b)}`;
+    case 'Salt':
+      return `Tide · ${change(row.effect)} fixed`;
+    case 'drain':
+      return `Drain · ${change(row.effect)}`;
+    case 'diverted':
+      return `Diverted · ${change(row.effect)} to the target`;
+    case 'Stone':
+      return `${ELEMENT_SYMBOL.Spirit} Spirit into the Stone · ${change(row.effect)}`;
+    case 'Queen':
+      return `Queen row · ${multiplierReadout(row.nominal)}`;
+    default:
+      // Mercury's step passes qi on unchanged; paths and the element's honey have lines of their own.
+      return null;
+  }
+}
+
+/**
+ * How honey is made (spec 12): the Heart's breakdown, grouped by factor
+ * rather than by route, read from the rates the ledger reads. The sources and
+ * their qi/s, then each factor in the order the router takes it, each
+ * planet's signs at `N/M routes` even where none pass, then the paths', the
+ * element's honey and the honey/s. Pure: lines out.
+ */
+export function honeyLines(state: GameState, rates: HiveRates): string[] {
+  const b = honeyBreakdown(state, rates);
+  const sources = TREE_ORDER.filter((p) => b.sources.byPlanet[p]).map((p) => `${b.sources.byPlanet[p]} ${PLANET_SYMBOL[p]}`);
+  const paths = b.rows.filter((r) => PATH_FACTORS.includes(r.factor)).map((r) => `${r.factor} ${multiplierReadout(r.nominal)}`);
+  const element = b.elements.map((e) => `${ELEMENT_SYMBOL[e.element]} +${Math.round(e.bonus * 100)}%`);
+  return [
+    `Sources · ${[...sources, `${fmtRate(b.sources.qi)} qi/s`].join(' · ')}`,
+    ...b.rows.flatMap((row) => rowLine(row, b) ?? []),
+    ...(paths.length > 0 ? [`Paths · ${paths.join(' · ')}`] : []),
+    ...(element.length > 0 ? [`Element honey · ${element.join(' · ')}`] : []),
+    `Honey · ${fmtRate(b.honey)}/s`,
   ];
 }

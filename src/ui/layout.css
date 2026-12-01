@@ -265,6 +265,20 @@ button.clock:focus-visible {
   white-space: nowrap;
 }
 
+/* Honey opens its breakdown: an entry that reads as the others do, a control only on hover. */
+.ledger button.opens {
+  border: 0;
+  padding: 0;
+}
+
+/* The breakdown beneath the Heart's readout: one factor a line, set apart by a hairline. */
+.inspector .breakdown {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
 /* The Goal is a sentence: it wraps within the screen at any width, never pushing past its edge. */
 .ledger .goal {
   min-width: 0;

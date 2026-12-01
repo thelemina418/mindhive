@@ -4,7 +4,7 @@
  * drain and diversion in turn (02-hive.md, Routing and rates). The router
  * (routing.ts) finds the walks and sums them.
  */
-import { add, mul, sub, ZERO, type Num } from './num';
+import { add, div, gt, mul, sub, toNumber, ZERO, type Num } from './num';
 import { hexOf, keyOf, neighbours, ring, type CellKey, type Hex, type Hive, type Planet } from './hive';
 import { CATALOGUE, TUNING, type Element, type Qi } from './catalogue';
 import { glyphAt } from './placement';
@@ -86,6 +86,13 @@ export interface ConquestFactors {
   readonly other: number;
 }
 
+/**
+ * A factor a walk's qi rate took at one step, for the honey breakdown
+ * (spec 12): a glyph's principle, Zeus's, a crystal's, a Selene's Salt
+ * beside the route, the drain, or the share diverted into the target.
+ */
+export type WalkFactor = 'Sulphur' | 'Salt' | 'Mercury' | 'Zeus' | 'crystal' | 'drain' | 'diverted';
+
 /** What every walk in one computation of a hive's rates shares. */
 export interface WalkContext {
   readonly hive: Hive;
@@ -135,7 +142,9 @@ export interface WalkContext {
  * at each cell counts `tideFixed` times, from the same qi.
  * `passing` is told, for each occupied cell, the qi/s entering it, the Tide/s
  * fixed from the qi there, its drain, the qi/s it diverts and the Spirit qi/s
- * flowing on from it.
+ * flowing on from it. `note`, if given, is told each factor the qi's rate
+ * takes on the way, but for the ruler's, which `ruler` is asked for; it
+ * changes nothing.
  */
 export function flowAlong(
   { hive, fixing, conquest, meetings, crystal, crystalDrain, crystalEach, zeusBonus, tideFixed, rimDrain }: WalkContext,
@@ -143,6 +152,7 @@ export function flowAlong(
   emitted: Num,
   ruler: (planet: Planet) => number,
   passing: (cell: CellKey, entering: Num, fixed: Num, drain: number, diverted: Num, spirit: Num) => void,
+  note: (factor: WalkFactor, ratio: number) => void = () => {},
 ) {
   let qi: Qi = { rate: emitted, tint: null, fixed: ZERO };
   const tints: (Element | null)[] = [];
@@ -167,7 +177,9 @@ export function flowAlong(
     if (content?.kind === 'glyph') {
       const info = CATALOGUE[content.variety];
       // A Selene the walk already passed beside has fixed its share; passing through, she fixes no more.
+      const stepping = qi.rate;
       qi = info.step(qi, fixing && !salted.has(keyOf(c)));
+      if (gt(stepping, 0)) note(info.principle, toNumber(div(qi.rate, stepping)));
       if (info.salts) salted.add(keyOf(c));
       // Spirit is never tinted again.
       if (info.tint && qi.tint !== 'Spirit') qi = { ...qi, tint: info.tint };
@@ -182,12 +194,14 @@ export function flowAlong(
       if (factor !== 1) {
         amplified = true;
         qi = { ...qi, rate: mul(qi.rate, factor + zeusBonus) };
+        note('Zeus', factor + zeusBonus);
       }
     }
     // A crystal is a layout factor on its cell, whatever occupies it now: once per walk (ADR 0004).
     if (content && !crystalled && crystals.has(keyOf(c))) {
       crystalled = true;
       qi = { ...qi, rate: mul(qi.rate, crystalFactor) };
+      note('crystal', crystalFactor);
     }
     // Each Selene beside the cell fixes Salt's share of the qi leaving it, once per walk, in focus only.
     if (content && fixing) {
@@ -195,6 +209,7 @@ export function flowAlong(
         if (salted.has(keyOf(n)) || !salts(hive, n)) continue;
         salted.add(keyOf(n));
         qi = { ...qi, rate: mul(qi.rate, 1 - TUNING.salt), fixed: add(qi.fixed, mul(qi.rate, TUNING.salt)) };
+        note('Salt', 1 - TUNING.salt);
       }
     }
     // Tav: the Tide fixed at this cell, by Luna's step or a Selene beside it, counts `tideFixed` times; the qi flowing on is unchanged.
@@ -215,7 +230,12 @@ export function flowAlong(
         // Ares and Teth count what is diverted more against resistance, Lamed less; the route loses only the qi itself.
         diverted = mul(leaving, share * (1 - drain * (1 - ignore)) * (CATALOGUE[content.variety].conquest ?? 1) * counts * taken);
         qi = { ...qi, rate: mul(leaving, (1 - share) * (1 - drain)) };
-      } else if (drain > 0) qi = { ...qi, rate: mul(leaving, 1 - drain) };
+        note('diverted', 1 - share);
+        note('drain', 1 - drain);
+      } else if (drain > 0) {
+        qi = { ...qi, rate: mul(leaving, 1 - drain) };
+        note('drain', 1 - drain);
+      }
     }
     if (content) passing(keyOf(c), entering, sub(qi.fixed, before), drain, diverted, qi.tint === 'Spirit' ? qi.rate : ZERO);
     tints.push(qi.tint);

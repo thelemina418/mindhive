@@ -267,6 +267,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         acting={acting}
         onSwarm={() => swarming && (swarming.value = true)}
         onAutoSwarm={() => (inspected.value = 'autoSwarm')}
+        onHoney={() => (inspected.value = HEART)}
       >
         {swarmable && swarming?.value && <SwarmDialog state={s} open={swarming} dispatch={dispatch} now={now} />}
       </Ledger>
@@ -327,7 +328,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           </div>
           <div class="side">
             {/* Docked: with nothing selected it reads the Heart. */}
-            <Inspector state={s} rates={rates} inspected={selected ?? HEART} dispatch={dispatch} now={now} />
+            <Inspector state={s} rates={rates} inspected={selected ?? HEART} idle={selected === null} dispatch={dispatch} now={now} />
             {/*
               One panel in every mode (spec 11): focus and a breather show what
               tending shows, every control that spends, places or targets disabled.

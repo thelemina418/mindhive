@@ -16,6 +16,8 @@ export interface LedgerProps {
   onSwarm: () => void;
   /** Opens the Inspector on auto-swarm. */
   onAutoSwarm: () => void;
+  /** Opens the Inspector on the Heart, where the breakdown shows how honey is made (spec 12). */
+  onHoney?: () => void;
   /** The swarm confirmation while it is open, dropped from the ledger. */
   children?: ComponentChildren;
 }
@@ -33,10 +35,13 @@ const Entry = ({ name, goal, children }: { name: string; goal?: boolean; childre
  * `name · number` once disclosed, with Swarm and Auto-swarm at its end, drawn disabled outside tending (spec 11). It
  * shows in every mode and every view. Production is read here, never in the bar.
  */
-export function Ledger({ state: s, spirit, shows, acting, onSwarm, onAutoSwarm, children }: LedgerProps) {
+export function Ledger({ state: s, spirit, shows, acting, onSwarm, onAutoSwarm, onHoney, children }: LedgerProps) {
   return (
     <div class="ledger" aria-label="Ledger">
-      <Entry name="Honey">{fmt(s.honey)}</Entry>
+      {/* Honey opens its breakdown in the Inspector, in any mode (spec 12). */}
+      <button type="button" class="entry opens" onClick={() => onHoney?.()}>
+        <span class="name">Honey</span> · <span class="number">{fmt(s.honey)}</span>
+      </button>
       {/* The target's conquest sits beside honey, which pays for it (spec 11). */}
       {shows.target && <ConquestEntry state={s} />}
       {shows.jelly && <Entry name="Royal jelly">{fmt(s.royalJelly)}</Entry>}
