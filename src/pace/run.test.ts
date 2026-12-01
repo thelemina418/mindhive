@@ -133,17 +133,17 @@ describe('runPace', () => {
     const report = runPace({ hours: 12, milestones: [swarmed, plain], player: PLAYERS.plain, seed: 42 });
     expect(report.reached.find((m) => m.id === 'swarmed')).toMatchObject({ hive: 2 });
     expect(report.reached.find((m) => m.id === 'focused')).not.toHaveProperty('hive');
-    expect(formatReport(report).join('\n')).toContain('Swarmed · 10.0h · hive 2 · target —');
+    expect(formatReport(report).join('\n')).toContain('Swarmed · 9.2h · hive 2 · target —');
   }, 30_000);
 
   it('records a recurring milestone once in each hive it is reached in, with its hive', () => {
-    // Seed 42's plain player swarms at 10.0h (#63); a cell conquered is reached in both hives.
+    // Seed 42's plain player swarms at 9.2h (#89); a cell conquered is reached in both hives.
     const conquered: Milestone = { id: 'c', label: 'Conquered', target: '—', recurs: true, reached: (s) => s.hive.conquered.length > 0 };
     const report = runPace({ hours: 12, milestones: [conquered], player: PLAYERS.plain, seed: 42 });
     const records = report.reached.filter((m) => m.id === 'c');
     expect(records.map((m) => m.hive)).toEqual([1, 2]);
-    expect(records[0]!.hours).toBeLessThan(10);
-    expect(records[1]!.hours).toBeGreaterThan(10);
+    expect(records[0]!.hours).toBeLessThan(9.2);
+    expect(records[1]!.hours).toBeGreaterThan(9.2);
     expect(report.unreached).toEqual([]);
   }, 30_000);
 

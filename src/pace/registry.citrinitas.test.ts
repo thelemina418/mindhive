@@ -155,12 +155,14 @@ describe('the Citrinitas arc (#30, #31, #37, #48)', () => {
   const recorded = {
     // Recorded with the gate (#47) and rectification at ×1.5 (#46), and kept by #48's derivation. The Abyss opens
     // once the six planetary shells have fallen, and with every planet rectified by then the hold is 0–5 cycles:
-    // seeds 1 and 42 cross at the tending they reach it.
-    1: { minutes: [3750, 8150, 8200, 8200], hive: 13 },
-    4: { minutes: [3600, 7450, 8150, 8400], hive: 13 },
-    5: { minutes: [3450, 6950, 7550, 7600], hive: 13 },
-    7: { minutes: [3450, 7800, 8450, 8500], hive: 13 },
-    42: { minutes: [3450, 7550, 8300, 8300], hive: 14 },
+    // seeds 1 and 42 crossed at the tending they reached it.
+    // Re-recorded by #89 (auto-targeting in every arc): every seed now holds the Abyss a cycle or more, and ♄ is
+    // unsealed at 50.8–58.3h, outside the map's 60h ± 3h on seeds 1, 4, 7 and 42 (the tables are not re-derived here).
+    1: { minutes: [3300, 7300, 7850, 7950], hive: 12 },
+    4: { minutes: [3300, 7350, 8050, 8250], hive: 13 },
+    5: { minutes: [3500, 7000, 7550, 7600], hive: 12 },
+    7: { minutes: [3200, 7400, 8050, 8100], hive: 13 },
+    42: { minutes: [3050, 7500, 7850, 8000], hive: 13 },
   } as const;
 
   it('records every seed’s crossing inside the spec’s 125–145h (#48)', () => {
@@ -183,8 +185,8 @@ describe('the Citrinitas arc (#30, #31, #37, #48)', () => {
   it.each(SEEDS)('records Binah, then Chokmah, lit after the Abyss is reached and before it is crossed, in the crossing hive, on seed %i (#36)', (seed) => {
     const report = run(seed);
     const [reached, binah, chokmah, crossed] = ['abyss-reached', 'binah-lit', 'chokmah-lit', 'abyss-crossed'].map((id) => minuteOf(report, id));
-    // Seeds 1 and 42 cross at the tending they reach the Abyss, and the crossing lights every point at once:
-    // no point is recorded (#48).
+    // A seed that crosses at the tending it reaches the Abyss lights every point at once, and no point is
+    // recorded (#48: seeds 1 and 42 then; since #89 every seed records both).
     if (binah == null || chokmah == null) return;
     expect(reached).toBeLessThanOrEqual(binah);
     expect(binah).toBeLessThanOrEqual(chokmah);
@@ -213,11 +215,12 @@ describe('the Rubedo milestones with the derived tables (#63)', () => {
   // hive founded once 3000 has been paid, at 237.5–240.0h (about 250h, spec 08, read as 235–265h).
   const RUBEDO = ['abyss-crossed', 'first-rubedo-hive', 'ring-5-reached', 'stone-black', 'stone-white', 'stone-yellow', 'stone-red', 'the-stone-is-made'] as const;
   const recorded = {
-    1: { minutes: [8200, 8250, 8350, 8200, 10100, 12800, 14400, 14400], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
-    4: { minutes: [8400, 8450, 8550, 8400, 10450, 13200, 14350, 14350], hives: [13, 14, 14, 13, 16, 19, 20, 20] },
-    5: { minutes: [7600, 7650, 7750, 7600, 9950, 12500, 14350, 14350], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
-    7: { minutes: [8500, 8550, 8700, 8500, 10400, 12650, 14350, 14350], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
-    42: { minutes: [8300, 8350, 8450, 8300, 10350, 13400, 14250, 14250], hives: [14, 15, 15, 14, 17, 20, 21, 21] },
+    // Re-recorded by #89 (auto-targeting in every arc): the Stone at 226.7–240.0h, under 235h on seeds 1, 4, 5 and 7.
+    1: { minutes: [7950, 8000, 8150, 7950, 9700, 12300, 13600, 13600], hives: [12, 13, 13, 12, 15, 18, 20, 20] },
+    4: { minutes: [8250, 8300, 8400, 8250, 10200, 13000, 14000, 14000], hives: [13, 14, 14, 13, 16, 19, 20, 20] },
+    5: { minutes: [7600, 7650, 7750, 7600, 9450, 12000, 13700, 13700], hives: [12, 13, 13, 12, 15, 18, 20, 20] },
+    7: { minutes: [8100, 8150, 8300, 8100, 9900, 12150, 13800, 13800], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
+    42: { minutes: [8000, 8050, 8150, 8000, 9950, 12550, 14400, 14400], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
   } as const;
 
   it('holds the derived Rubedo table: ring 5 at ×2.5 ring 4, the stages, their royal jelly, growth and multiplier', () => {
