@@ -106,7 +106,7 @@ describe('save store migrates', () => {
         credited: 3600,
         clock: 9_000,
         grimoire: TIDE_SHOWN,
-        habits: [{ id: 'h1', name: 'Writing', planet: 'Sun' }],
+        habits: [{ id: 'h1', name: 'Writing', planet: 'Sun', archived: false }],
         habitCount: 1,
         plan: { habit: 'h1', length: null },
         session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },

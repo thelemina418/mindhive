@@ -21,11 +21,11 @@ const roundTrip = (state: GameState): GameState | null => {
 };
 
 describe('save version 21', () => {
-  it('is the version written', () => {
+  it('is followed by version 22 (archived habits, #92)', () => {
     const storage = fakeStorage();
     createSaveStore(storage).save(newGame());
-    expect(JSON.parse(storage.data.get(KEY)!).version).toBe(21);
-    expect(SAVE_VERSION).toBe(21);
+    expect(JSON.parse(storage.data.get(KEY)!).version).toBe(SAVE_VERSION);
+    expect(SAVE_VERSION).toBeGreaterThan(21);
   });
 
   it('loads a version-20 save with the Opening left, since its game is under way, and nothing else changed', () => {
