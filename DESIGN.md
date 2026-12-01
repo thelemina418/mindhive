@@ -7,8 +7,8 @@ colors:
   qi-raw: "#f1e3b4"
   element-fire: "#d9734a"
   element-water: "#4f8fd6"
-  element-air: "#d8d27a"
-  element-earth: "#7a9a52"
+  element-air: "#cdd332"
+  element-earth: "#3d7f35"
   element-spirit: "#bee9f4"
 typography:
   body:
@@ -94,7 +94,7 @@ components:
 
 <!-- impeccable:design-map -->
 Name: Mindhive
-Colors: primary: gold #c9a45c; tertiary: qi-raw #f1e3b4; neutral: ground #0b0a08; tertiary: element-water #4f8fd6; tertiary: element-air #d8d27a; tertiary: element-earth #7a9a52 (+2 more in the sidecar)
+Colors: primary: gold #c9a45c; tertiary: qi-raw #f1e3b4; neutral: ground #0b0a08; tertiary: element-water #4f8fd6; tertiary: element-air #cdd332; tertiary: element-earth #3d7f35 (+2 more in the sidecar)
 Fonts: EB Garamond (body, readout, label, clock); Noto Sans Symbols with Noto Sans Symbols 2 (symbol); monospace (save-text)
 Spacing: hairline 0.15rem, xs 0.2rem, sm 0.5rem, md 0.75rem, lg 1rem, xl 2rem
 Radius: none 0
@@ -106,9 +106,10 @@ Rules:
 - The Single Face Rule. One serif family, one weight, three sizes (clock, label, body).
 - The Tabular Rule. Every element that shows a changing number sets `font-variant-numeric: tabular-nums`, so counts tick without the line jittering.
 - The Burin Rule. Depth is a stroke, not a shadow.
+- The Mote Check. The six qi hues stay apart as motes: by CIEDE2000, each ≥ 40 off the ground and every pair ≥ 15 (nearest Air–raw qi 17.2), Earth ≥ 35 off raw qi (38.4). Air `#cdd332` and Earth `#3d7f35` replaced `#d8d27a` (9.8 off raw qi) and `#7a9a52` (26.0) in #100; `src/ui/qi-hues.test.ts` guards it.
 Elevation:
 - Line weight carries importance: unmapped 0.3, qliphah 0.5, ordinary cell 0.6, open 0.9, Heart 1.1, available 1.4, inspected 1.6 (all in SVG units).
-- Opacity carries distance: unmapped cells at 0.08, qliphoth at 0.4, active paths at 0.35.
+- Opacity carries distance: unmapped cells at 0.08, a qliphah's hatching and averse glyph at 0.24 (its outline, lock and resistance at full strength), active paths at 0.35.
 Don't:
 - Don't use hue for state, emphasis, warnings or decoration.
 - Don't add tints or shades of gold as tokens; vary opacity and stroke width instead.

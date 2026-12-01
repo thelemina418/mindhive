@@ -7,8 +7,8 @@ colors:
   qi-raw: "#f1e3b4"
   element-fire: "#d9734a"
   element-water: "#4f8fd6"
-  element-air: "#d8d27a"
-  element-earth: "#7a9a52"
+  element-air: "#cdd332"
+  element-earth: "#3d7f35"
   element-spirit: "#bee9f4"
 typography:
   body:
@@ -108,10 +108,12 @@ A two-tone engraving palette, plus a small reserved set of element hues that app
 ### Tertiary: Element hues (qi only)
 - **Raw Qi** (`qi-raw`): pale parchment gold for untinted qi leaving a source.
 - **Water** (`element-water`): a clear mid blue, qi tinted 🜄.
-- **Air** (`element-air`): a pale straw yellow, qi tinted 🜁.
-- **Earth** (`element-earth`): a mossy green, qi tinted 🜃.
+- **Air** (`element-air`, `#cdd332`): a clear lemon yellow, qi tinted 🜁. It was `#d8d27a`, a pale straw only ΔE00 9.8 from raw qi; now 17.2 (#100).
+- **Earth** (`element-earth`, `#3d7f35`): a deep leaf green, qi tinted 🜃. It was `#7a9a52`, a mossy green ΔE00 26.0 from raw qi, which read as raw qi at mote size in play; now 38.4, deeper (L* 60 → 48) and more saturated (C* 42 → 50) (#100).
 - **Spirit** (`element-spirit`): a pale, luminous ice blue, qi tinted 🜀 (spec 07). Used by `.qi.spirit` and nothing else; `src/ui/style.test.ts` guards that. Colour-vision check (Machado et al. 2009 simulation at full severity, CIEDE2000 against raw qi, Water, Air, Earth, Gold and Plate Black): the nearest pair is ΔE00 23.1 (Water, tritanopia); under protanopia and deuteranopia the nearest is raw qi at 24.2 and 27.1. Spirit was first `#b48be8`, a violet, which failed: under protanopia it sat ΔE00 3.5 from Water, under deuteranopia 7.9.
-- **Fire** (`element-fire`): a burnt orange, qi tinted 🜂 (#80). Used by Fire-tinted qi and motes and by the 🜂 symbol. Colour-vision check (the same simulation and measure): the nearest pair is ΔE00 5.0 (Earth, deuteranopia), with Earth at 5.9 under protanopia and Gold at 6.5 under deuteranopia; under tritanopia the nearest is Gold at 14.3, with normal vision Gold at 22.4. It fails the check Spirit passed: under red-green deficiencies Fire and Earth qi read as near the same hue, and Fire sits close to the gold line. The Glyph Rides With the Hue Rule keeps the 🜂 symbol beside it wherever it is named, but on moving qi only the hue tells Fire from Earth. Open: a Fire hue that passes is owed.
+- **Fire** (`element-fire`): a burnt orange, qi tinted 🜂 (#80). Used by Fire-tinted qi and motes and by the 🜂 symbol. Colour-vision check (the same simulation and measure): the nearest pair is ΔE00 5.0 (Earth, deuteranopia), with Earth at 5.9 under protanopia and Gold at 6.5 under deuteranopia; under tritanopia the nearest is Gold at 14.3, with normal vision Gold at 22.4. It fails the check Spirit passed: under red-green deficiencies Fire and Earth qi read as near the same hue, and Fire sits close to the gold line. The Glyph Rides With the Hue Rule keeps the 🜂 symbol beside it wherever it is named, but on moving qi only the hue tells Fire from Earth. Open: a Fire hue that passes is owed. With Earth deepened (#100), Fire–Earth under deuteranopia rose from 5.0 to 16.0; under protanopia it is 5.6, still failing.
+
+**The mote check (#100).** The six qi hues (raw qi, Fire, Water, Air, Earth, Spirit) are told apart as motes, dots a few pixels across and smaller at 0.8× zoom, where differences of hue shrink. With normal vision, by CIEDE2000: each stands at least ΔE00 40 off Plate Black (nearest: Earth 40.6), and every pair at least 15 apart (nearest: Air–raw qi 17.2, then Spirit–raw qi 25.4, Water–Spirit 28.4); Earth stands at least 35 off raw qi. `src/ui/qi-hues.test.ts` guards these floors against `style.css`, and that the values here match it. Air cannot move much further from raw qi and stay yellow without going neon or toward Gold (now ΔE00 18.8 from Gold). Under the same colour-vision simulation, Air–raw qi is 17.6 (protanopia), 15.3 (deuteranopia) and 9.4 (tritanopia), each up from 9.6, 8.6 and 5.6.
 
 ### Named Rules
 **The Reagent Rule.** Hue means element and nothing else. An element hue may appear only on qi in motion (and, when it is written as a tint, beside its element glyph). No button, border, state, warning or chart takes a hue. Two permitted uses beyond qi. The first (spec 04, #34): an element-locked qliphah's element symbol, drawn inside its broken stroke, takes that element's hue, since the lock names the element it accepts. The second (#93): that qliphah's broken stroke takes the same hue, with no fill, so the qi it wants reads at a glance; the hue still means element, and its symbol is present inside the stroke. Its hatching, resistance and everything else about it stay gold. Both cover the four element locks only: the Supernals' Spirit lock (spec 07) draws no symbol. Their three-circle mark already tells them apart, and the Inspector names the lock (`Spirit only`), so a 🜀 in Spirit's hue would add nothing and would put Spirit's hue on something other than Spirit qi.
@@ -162,7 +164,7 @@ Spacing is small and quiet: 1rem between blocks, 0.5rem to 0.75rem inside the In
 Flat. There are no drop shadows and no layered surfaces. Depth is drawn the way an engraver draws it: with line weight and with how present a line is.
 
 - **Line weight** carries importance: unmapped 0.3, qliphah 0.5, ordinary cell 0.6, open 0.9, Heart 1.1, available 1.4, inspected 1.6 (all in SVG units).
-- **Opacity** carries distance: unmapped cells at 0.08, qliphoth at 0.4, active paths at 0.35.
+- **Opacity** carries distance: unmapped cells at 0.08, a qliphah's hatching and an averse shell's glyph at 0.24, active paths at 0.35. A qliphah's broken outline, lock and resistance draw at full strength, so its marks read (#100).
 - The only `box-shadow` in the system is an inset double ring on a picked allowance readout, and it reads as a second engraved line rather than a shadow.
 
 ### Named Rules
