@@ -1,6 +1,6 @@
 /** Auto-swarm (spec 08, #55): in Rubedo the hive swarms by itself once a swarm would pay the player's threshold. */
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, autoBuy, DIRECTIONS, disclosure, initialState, keyOf, reveal, SWARM, type GameState, type SessionReport } from './engine';
+import { advance, advanceTo, apply, autoBuy, DIRECTIONS, disclosure, initialState, keyOf, QUEEN_ITEMS, queenCost, reveal, SWARM, TUNING, type GameState, type SessionReport } from './engine';
 import { D, toNumber, type Num } from './num';
 import { startFocus } from './focus.test-helper';
 import { citrinitasState } from './abyss.test-helper';
@@ -32,7 +32,8 @@ describe('auto-swarm', () => {
     const before = rubedo();
     const ended = apply(focusing(before), { type: 'endFocus', at: 1 });
     expect(ended.swarms).toBe(before.swarms + 1);
-    expect(jelly(ended.royalJelly)).toBe(jelly(before.royalJelly) + 6);
+    // The swarm paid 6 (some then spent on the Queen row).
+    expect(ended.history.at(-1)).toMatchObject({ kind: 'swarm', jelly: D(6) });
   });
 
   it('does not swarm below the threshold', () => {
@@ -77,12 +78,14 @@ describe('auto-swarm', () => {
     expect(apply(focusing(citrinitas), { type: 'endFocus', at: 1 }).swarms).toBe(citrinitas.swarms);
   });
 
-  it('resets and keeps what a manual swarm does, and auto-buy spends the new hive’s starting honey', () => {
+  it('resets and keeps what a manual swarm with the same buys does, and auto-buy spends the new hive’s starting honey', () => {
     // Starting honey level 2: each new hive opens with 400 honey.
     const before = { ...rubedo(), queen: { startingHoney: 2 } };
     const ended = apply(focusing(before), { type: 'endFocus', at: 1 });
     const swarmed = apply({ ...apply(focusing({ ...before, autoSwarm: at(6, false) }), { type: 'endFocus', at: 1 }), autoSwarm: before.autoSwarm }, { type: 'swarm', at: 1 });
-    const manual = autoBuy(apply(swarmed, { type: 'found', at: 1 }));
+    // The player buys what auto-swarm buys of the 6 paid: the two multipliers' first levels, 2 each.
+    const bought = (['multiplier', 'conquest'] as const).reduce((s, item) => apply(s, { type: 'buyQueen', item, max: false, at: 1 }), swarmed);
+    const manual = autoBuy(apply(bought, { type: 'found', at: 1 }));
     for (const item of [...SWARM.resets, ...SWARM.keeps]) expect(item.part(ended)).toEqual(item.part(manual));
     expect(ended.seed).toBe(manual.seed);
     expect(ended.hive).toEqual(manual.hive);
@@ -90,12 +93,52 @@ describe('auto-swarm', () => {
     expect(toNumber(ended.honey)).toBeLessThan(400);
   });
 
-  it('passes through the bivouac, founding the next hive at once with nothing bought', () => {
+  it('passes through the bivouac, buying the Queen row and founding the next hive', () => {
     const before = { ...rubedo(), royalJelly: D(1e6) };
     const ended = apply(focusing(before), { type: 'endFocus', at: 1 });
     expect(ended.swarms).toBe(before.swarms + 1);
     expect(ended.bivouac).toBe(false);
-    expect(ended.queen).toEqual(before.queen);
+    expect(ended.queen).not.toEqual(before.queen);
+  });
+
+  it('the costs these tests are worked from', () => {
+    const costs = Object.fromEntries(QUEEN_ITEMS.map(({ item }) => [item, toNumber(queenCost({ queen: {} }, item)!)]));
+    expect(costs).toEqual({ startingHoney: 5, multiplier: 2, conquest: 2, conduit: 8, kit: 5 });
+    expect(toNumber(queenCost({ queen: { multiplier: 1 } }, 'multiplier')!)).toBeCloseTo(2.6);
+  });
+
+  it('buys Queen levels one at a time, the cheapest affordable first, and stops when none is', () => {
+    // The swarm pays 6: the multiplier (2, first of the two 2s in the row's
+    // order) leaves 4, the conquest multiplier (2) leaves 2, and the cheapest
+    // next level, 2.6, is not affordable.
+    const ended = apply(focusing(rubedo()), { type: 'endFocus', at: 1 });
+    expect(ended.queen).toEqual({ multiplier: 1, conquest: 1 });
+    expect(jelly(ended.royalJelly)).toBeCloseTo(2);
+  });
+
+  it('re-ranks after each level bought', () => {
+    // Multipliers made dear (2 × 1.3^10 ≈ 27.6). With 6 held, 12 to spend:
+    // starting honey (5, before the kit's 5 in the row's order) leaves 7; its
+    // next level is 8, so the kit (5) is now the cheapest, leaving 2.
+    const dear = { multiplier: 10, conquest: 10 };
+    const ended = apply(focusing({ ...rubedo(), queen: dear, royalJelly: D(6) }), { type: 'endFocus', at: 1 });
+    expect(ended.queen).toEqual({ ...dear, startingHoney: 1, kit: 1 });
+    expect(jelly(ended.royalJelly)).toBeCloseTo(2);
+  });
+
+  it('skips items at their cap', () => {
+    // Every item dear but the Conduit (8) and the kit, which is at its cap (5 would be cheapest).
+    const queen = { multiplier: 10, conquest: 10, startingHoney: 10, kit: TUNING.queen.kit.cap! };
+    const ended = apply(focusing({ ...rubedo(), queen, royalJelly: D(6) }), { type: 'endFocus', at: 1 });
+    expect(ended.queen).toEqual({ ...queen, conduit: 1 });
+    expect(jelly(ended.royalJelly)).toBeCloseTo(4);
+  });
+
+  it('founds the hive with the levels it bought: the new hive has them', () => {
+    const queen = { multiplier: 10, conquest: 10, startingHoney: 10, kit: TUNING.queen.kit.cap! };
+    const ended = apply(focusing({ ...rubedo(), queen, royalJelly: D(6) }), { type: 'endFocus', at: 1 });
+    // ☿'s Conduit and the one just bought.
+    expect(ended.hive.allowance.sigils.Conduit).toBe(2);
   });
 
   it('leaves a swarm the player takes in the bivouac', () => {

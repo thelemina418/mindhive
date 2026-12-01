@@ -13,8 +13,7 @@ import {
   canSwarm,
   GOAL_SANCTUMS,
   jellyGain,
-  QUEEN_ITEMS,
-  queenCost,
+  cheapestQueenItem,
   canTarget,
   cellsWithin,
   divertedInto,
@@ -31,7 +30,7 @@ import {
   type SigilKind,
   type Variety,
 } from '../engine/engine';
-import { gt, gte, ZERO, type Num } from '../engine/num';
+import { gt, ZERO, type Num } from '../engine/num';
 
 /** A glyph variety, or a sigil kind (a Conduit). */
 export type Piece = Variety | SigilKind;
@@ -166,11 +165,10 @@ export const foundTheHive = (state: GameState, at: number): GameState => (state.
 export function buyQueenCheapest(state: GameState, at: number): GameState {
   let s = state;
   for (;;) {
-    const cheapest = QUEEN_ITEMS.map(({ item }) => ({ item, cost: queenCost(s, item) }))
-      .filter((c): c is { item: (typeof c)['item']; cost: Num } => c.cost !== null)
-      .sort((a, b) => a.cost.cmp(b.cost))[0];
-    if (!cheapest || !gte(s.royalJelly, cheapest.cost)) return s;
-    const next = apply(s, { type: 'buyQueen', item: cheapest.item, max: false, at });
+    // The same choice auto-swarm makes in the bivouac (spec 13).
+    const item = cheapestQueenItem(s);
+    if (!item) return s;
+    const next = apply(s, { type: 'buyQueen', item, max: false, at });
     // Refused (outside the bivouac): nothing more to buy now.
     if (next === s) return s;
     s = next;

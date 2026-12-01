@@ -107,6 +107,35 @@ export const queenMultiplier = (queen: QueenLevels): number => steppedFactor(que
 export const queenConquest = (queen: QueenLevels): number => steppedFactor(queen, 'conquest');
 
 /**
+ * The item whose next level costs least, the row's order on a tie, passing
+ * over any at its cap, if royal jelly covers that level; otherwise null.
+ */
+export function cheapestQueenItem(state: Pick<GameState, 'queen' | 'royalJelly'>): QueenItem | null {
+  let best: { item: QueenItem; cost: Num } | null = null;
+  for (const { item } of QUEEN_ITEMS) {
+    const cost = queenCost(state, item);
+    // Strictly less replaces, so a tie keeps the earlier item in the row.
+    if (cost && (!best || cost.lt(best.cost))) best = { item, cost };
+  }
+  return best && gte(state.royalJelly, best.cost) ? best.item : null;
+}
+
+/**
+ * Auto-swarm's spending in the bivouac (spec 13): one level at a time of the
+ * cheapest affordable item (`cheapestQueenItem`) until none is. The very same
+ * state outside the bivouac or when nothing is affordable.
+ */
+export function buyQueenCheapest(state: GameState): GameState {
+  let s = state;
+  for (let item = cheapestQueenItem(s); item; item = cheapestQueenItem(s)) {
+    const next = buyQueen(s, item);
+    if (next === s) return s;
+    s = next;
+  }
+  return s;
+}
+
+/**
  * Buys one level of `item`, spending exactly its cost, or with `max` as many
  * as royal jelly covers (`queenMaxBuy`). Bought in the bivouac only (ADR
  * 0010), where founding the hive applies it: refused outside it, at the cap,
