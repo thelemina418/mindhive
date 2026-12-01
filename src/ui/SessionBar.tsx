@@ -1,6 +1,6 @@
 import type { Signal } from '@preact/signals';
 import { breatherLength, elapsedSeconds, habitById, hasUnseen, PLANET_SYMBOL, plannedBegin, remainingSeconds, type Action, type GameState } from '../engine/engine';
-import { BeginFocusDialog, beginFromDraft, openDraft, type BeginDraft } from './BeginFocusDialog';
+import { BeginFocusDialog, beginFromDraft, isOpen, reopenDraft, type BeginDraft } from './BeginFocusDialog';
 import { wholeMinutes } from './format';
 import type { View } from './App';
 
@@ -114,7 +114,7 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
   const banked = breatherLength(s);
   // A banked breather asks Take or Skip first: Begin, its sheet and the views wait on the choice.
   const choosing = tending && banked !== null && !s.honesty;
-  const sheet = tending && !choosing && !s.honesty && beginFocus ? begin.value : null;
+  const sheet = tending && !choosing && !s.honesty && beginFocus && isOpen(begin.value) ? begin.value : null;
   const planned = tending ? plannedBegin(s) : null;
   // The habit right after the status word in every mode: the session's in focus, the plan's in tending.
   const habit = s.session.mode === 'focus' ? habitLabel(s, s.session.habit) : planned ? habitLabel(s, planned.habit) : null;
@@ -127,7 +127,7 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
       beginFromDraft(s, sheet, dispatch, now());
       begin.value = null;
     } else if (planned) dispatch({ type: 'beginFocus', ...planned, at: now() });
-    else begin.value = openDraft(s);
+    else begin.value = reopenDraft(s, begin.value);
   };
   const answer = (working: boolean) => () => dispatch({ type: 'answerHonesty', working, at: now() });
   const shown = view?.value ?? 'hive';
@@ -199,7 +199,7 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
                           class="plan-toggle"
                           aria-label="Change plan"
                           aria-expanded={sheet !== null}
-                          onClick={() => (begin.value = sheet ? null : openDraft(s))}
+                          onClick={() => (begin.value = sheet ? null : reopenDraft(s, begin.value))}
                         >
                           ▾
                         </button>
