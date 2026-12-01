@@ -3,7 +3,7 @@ import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import { App } from './App';
 import { inspect } from './Inspector';
-import { inspectPlanet, inspectSign } from './inspectReadouts';
+import { honeyLines, inspectPlanet, inspectSign } from './inspectReadouts';
 import { ZodiacTab } from './ZodiacTab';
 import { signReadout } from './zodiacReadout';
 import { entryFor } from './Grimoire';
@@ -130,5 +130,12 @@ describe('rectified signs and planets on screen (#46)', () => {
     expect(html(rectified)).toMatch(/☉ Sun · \d+ left · rectified ×1\.5/);
     expect(inspectPlanet('Sun', rectified)).toContain('☉ rectified until the swarm · ×1.5');
     expect(inspectSign('Leo', rectified)).toContain('☉ rectified until the swarm · ×1.5');
+  });
+
+  it('reads a rectified planet’s sign line as the honey breakdown does: the signs alone, the rectification on its own line', () => {
+    const rectified = open({ ...citrinitasState(), zodiac: { Leo: 3 } }, citrinitasState().hive.shells.Sun!);
+    const line = inspectSign('Leo', rectified).find((l) => l.startsWith('Every route through a ☉ glyph'));
+    expect(line).toMatch(/^Every route through a ☉ glyph ×1\.75 · /);
+    expect(honeyLines(rectified, hiveRates(rectified))).toContain(line);
   });
 });

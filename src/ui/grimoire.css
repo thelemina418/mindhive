@@ -205,8 +205,9 @@ button[data-unseen]::after {
   stroke-width: 1;
 }
 
+/* An anchor's name at the label size: 0.8 of the diagram's text, as the label is of the body. */
 .tree .sephirah text.anchor {
-  font-size: 8px;
+  font-size: 0.8em;
 }
 
 /* The swarm confirmation: engraved like the Begin focus dialog, its two lists side by side. */

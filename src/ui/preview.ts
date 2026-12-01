@@ -4,7 +4,7 @@
  * placement. Pure, and memoised per hovered cell, so a sweep across Rubedo's
  * 91 cells routes each layout once.
  */
-import { apply, hiveRates, isFree, keyOf, type Action, type ActivePath, type GameState, type Hex, type HiveRates, type Producing } from '../engine/engine';
+import { apply, hiveRates, isFree, keyOf, type Action, type ActivePath, type GameState, type Hex, type HiveRates, type Producing, type SigilKind, type Variety } from '../engine/engine';
 import { div, fmtRate, gt, type Num } from '../engine/num';
 import type { Picked } from './App';
 
@@ -19,6 +19,9 @@ export interface PlacementPreview {
   readonly honey: { readonly before: Num; readonly after: Num };
 }
 
+/** The part of a placement's preview the map and the strip mark: its paths. */
+export type PathsPreview = Pick<PlacementPreview, 'lit' | 'strengthened' | 'broken'>;
+
 /**
  * The action that puts `held` on `cell`, as the map sends it: `place` or
  * `placeSigil` from an allowance, `move` to a free cell or `swap` with an
@@ -30,8 +33,12 @@ export function placing(state: GameState, held: Picked, cell: Hex, at: number): 
   return isFree(state.hive, cell) ? { type: 'move', from: held.cell, to: cell, at } : { type: 'swap', a: held.cell, b: cell, at };
 }
 
-const heldKey = (held: Picked): string =>
-  held.from === 'allowance' ? `a:${held.variety}` : held.from === 'sigils' ? `s:${held.sigil}` : `c:${keyOf(held.cell)}`;
+/** What a hold from off the hive holds, its variety or its sigil; null for whatever is on a cell. */
+export const offHive = (held: Picked): Variety | SigilKind | null =>
+  held.from === 'allowance' ? held.variety : held.from === 'sigils' ? held.sigil : null;
+
+/** A hold's key: what it holds from off the hive, or the cell it is from. */
+const heldKey = (held: Picked): string => (held.from === 'cell' ? keyOf(held.cell) : `${held.from}:${offHive(held)}`);
 
 /** Previews per rates now (one per hive, levels and mode), then per hold and cell. */
 const memo = new WeakMap<HiveRates, Map<string, PlacementPreview>>();

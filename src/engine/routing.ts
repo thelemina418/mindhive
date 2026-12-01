@@ -62,7 +62,17 @@ export interface HiveRates {
  * filling the Stone instead (×0); the element's honey; the Queen row's honey;
  * or a stranded source's (×0).
  */
-export type RouteFactor = WalkFactor | PathName | 'stranded' | 'Stone' | 'element' | 'Queen' | `${'signs' | 'shapes' | 'rectified'}:${Planet}`;
+export type RouteFactor = WalkFactor | PathName | 'stranded' | 'Stone' | 'element' | 'Queen' | RulerFactor;
+
+/** One of a ruler's three parts on a route: its signs', its decans' shapes' or its rectification. */
+export interface RulerFactor {
+  readonly part: 'signs' | 'shapes' | 'rectified';
+  readonly planet: Planet;
+}
+
+/** Whether two factors are the same one: a ruler's part by its part and planet, any other by its name. */
+export const sameFactor = (a: RouteFactor, b: RouteFactor): boolean =>
+  typeof a === 'string' || typeof b === 'string' ? a === b : a.part === b.part && a.planet === b.planet;
 
 /**
  * One walk of qi as the router took it: its source, whether it is the
@@ -239,9 +249,9 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
     // A rectified planet's multiplier takes its factor here too, once per route (#46).
     const ruler = (planet: Planet) => {
       const parts = [rulerMultiplier(zodiac, planet), decanFactor(planet, cells), planetRectification(hive, planet)] as const;
-      note(`signs:${planet}`, parts[0]);
-      note(`shapes:${planet}`, parts[1]);
-      note(`rectified:${planet}`, parts[2]);
+      note({ part: 'signs', planet }, parts[0]);
+      note({ part: 'shapes', planet }, parts[1]);
+      note({ part: 'rectified', planet }, parts[2]);
       return parts[0] * parts[1] * parts[2];
     };
     const arrived = atTheHeart(hive, cells, flowAlong(context, cells, emitted, ruler, passing, note));

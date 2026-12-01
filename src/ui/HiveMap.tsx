@@ -1,4 +1,5 @@
 import { releaseCapture } from './drag';
+import type { PathsPreview } from './preview';
 import { ElementSymbol } from './ElementSymbol';
 import { textPresentation } from './glyph';
 import { StoneMark } from './Stone';
@@ -144,9 +145,11 @@ interface CellProps {
   onDragStart: () => void;
   onDrop: () => void;
   onHover: () => void;
+  /** The pointer leaving the cell, so a gap between hexes previews nothing. */
+  onLeave: () => void;
 }
 
-function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, picked, inspected, available, onClick, onDragStart, onDrop, onHover }: CellProps) {
+function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, picked, inspected, available, onClick, onDragStart, onDrop, onHover, onLeave }: CellProps) {
   const k = keyOf(cell);
   const state = hive.cells[k]!;
   const drawn = drawnAs(hive, cell);
@@ -182,6 +185,7 @@ function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, pi
       onPointerUp={inert ? undefined : onDrop}
       // Hover is a mouse's or pen's: a held glyph previews the cell under it, never on touch.
       onPointerEnter={(e) => e.pointerType !== 'touch' && onHover()}
+      onPointerLeave={onLeave}
     >
       <polygon class="outline" points={corners(x, y, SIZE * 0.94)} />
       {drawn === 'sealed' && <Hatch x={x} y={y} spacing={targeted ? HATCH_TARGET : HATCH} />}
@@ -327,7 +331,7 @@ export interface HiveMapProps {
    * The held glyph's preview over a cell (spec 12): the paths it would light
    * or strengthen drawn as ghost lines, those it would break dimmed; none by default.
    */
-  preview?: { readonly lit: readonly ActivePath[]; readonly strengthened: readonly ActivePath[]; readonly broken: readonly ActivePath[] } | null;
+  preview?: PathsPreview | null;
   /** A mouse or pen moved over `cell`, or off the map (null). */
   onHover?: (cell: Hex | null) => void;
   /** Reduced motion: each qi dot holds still midway along its step, where it otherwise moves, and no motes travel. */
@@ -360,6 +364,7 @@ export function HiveMap({ hive, targetShare = 0, absorbed = {}, motes = [], supe
           onDragStart={() => onDragStart(c)}
           onDrop={() => onDrop(c)}
           onHover={() => onHover?.(c)}
+          onLeave={() => onHover?.(null)}
         />
       ))}
       {paths.map((p) => (

@@ -52,3 +52,16 @@ export function parseTithe(argv: readonly string[]): Tithe {
   if (!tithe) throw new Error(`--tithe must be light, even or heavy, got "${raw}"`);
   return tithe;
 }
+
+/**
+ * Reads the player and the tithe together. The plain player tithes Light,
+ * the tithe the tables are derived at (ADR 0005), so a plain run at any other
+ * is refused; the searching player may be run at any, to report what the
+ * other tithes do to the pace.
+ */
+export function parseRun(argv: readonly string[]): { readonly player: PlayerId; readonly tithe: Tithe } {
+  const player = parsePlayer(argv);
+  const tithe = parseTithe(argv);
+  if (player === 'plain' && tithe !== 'Light') throw new Error(`the plain player tithes Light, the tithe the tables are derived at (ADR 0005); run --player searching at ${tithe.toLowerCase()}`);
+  return { player, tithe };
+}

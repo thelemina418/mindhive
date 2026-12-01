@@ -1,8 +1,5 @@
-import type { PlacementPreview } from './preview';
+import type { PathsPreview } from './preview';
 import { arcOf, arcPaths, PATHS, type GameState, type HiveRates, type PathName } from '../engine/engine';
-
-/** The part of a placement's preview the strip marks. */
-export type PathsPreview = Pick<PlacementPreview, 'lit' | 'strengthened' | 'broken'>;
 
 export interface PathsStripProps {
   state: GameState;
