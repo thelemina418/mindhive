@@ -111,7 +111,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Conduit: {
     title: '◇ Conduit',
-    body: 'A Conduit is a sigil, granted by the ☿ sanctum. Placed like a glyph, it carries routes and paths but has no principle and no tint. It never diverts qi into a target, and the qliphoth beside it never drain it. Its allowance lasts until the next swarm.',
+    body: 'A Conduit is a sigil from the ☿ sanctum. It joins the glyphs beside it into one chain, so routes and paths reach across it, without changing their qi: it has no principle and no tint. The qliphoth never drain it, so it can run along the qliphoth where a glyph would lose qi. It diverts nothing into a target, and adds nothing to a route’s honey. Its allowance lasts until the next swarm.',
     diagram: <Row marks={['☉', '◇', '']} label="Qi from a ☉ source carried by a Conduit to the Heart" />,
   },
   Route: {

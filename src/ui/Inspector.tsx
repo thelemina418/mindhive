@@ -88,7 +88,10 @@ function withCrystal(lines: string[], crystal: boolean): string[] {
 }
 
 /** Each sigil's single effect sentence. */
-const SIGIL_EFFECT: Record<SigilKind, string> = { Conduit: 'Carries routes and paths' };
+const SIGIL_EFFECT: Record<SigilKind, string> = { Conduit: 'Joins glyphs in one chain; paths reach across' };
+
+/** Why to place each sigil, after its route line (spec 12): the Conduit's is that the qliphoth never drain it and it costs a route nothing. */
+const SIGIL_WHY: Record<SigilKind, readonly string[]> = { Conduit: ['Never drained · runs along the qliphoth', 'Changes no qi · adds no honey'] };
 
 /** The varieties of `cells`' glyphs, by name, a repeated one as `Sol ×2`. */
 function names(cells: readonly Hex[], state: GameState): string {
@@ -269,7 +272,7 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
   const crystal = hive.crystals.includes(k);
   const content = hive.contents[k];
   if (!content) return withCrystal(['Open cell · empty'], crystal);
-  if (content.kind === 'sigil') return withCrystal([`◇ ${content.sigil} · sigil`, SIGIL_EFFECT[content.sigil], routeLine(k, state, rates)], crystal);
+  if (content.kind === 'sigil') return withCrystal([`◇ ${content.sigil} · sigil`, SIGIL_EFFECT[content.sigil], routeLine(k, state, rates), ...SIGIL_WHY[content.sigil]], crystal);
   const { variety, planet } = content;
   const info = CATALOGUE[variety];
   const { tint } = info;
