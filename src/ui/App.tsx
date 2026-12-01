@@ -1,5 +1,5 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
-import { showsFinale, showsOpening, absorbedShare, availableVarieties, canSwarm, CATALOGUE, disclosure, foundedHive, fillsStone, goalHint, grimoireEntries, hiveRates, isFree, isPath, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, PLANET_SYMBOL, type Action, type Concept, type GameState, type Hex, type PathName, type Planet, type SigilKind, type Variety } from '../engine/engine';
+import { showsFinale, showsOpening, absorbedShare, availableVarieties, canSwarm, CATALOGUE, disclosure, foundedHive, fillsStone, goalHint, grimoireEntries, hiveRates, isFree, isPath, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, PLANET_SYMBOL, type Action, type Concept, type GameState, type Hex, type Hive, type PathName, type Planet, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
 import { ZoomCluster } from './ZoomCluster';
@@ -85,6 +85,23 @@ export type Picked =
   | { readonly from: 'sigils'; readonly sigil: SigilKind }
   | { readonly from: 'cell'; readonly cell: Hex };
 
+/** The last hive `bivouacHive` gave, with what it was founded from. */
+let lastFounded: { readonly from: Pick<GameState, 'hive' | 'queen' | 'unsealed'>; readonly hive: Hive } | null = null;
+
+/**
+ * The hive the bivouac's map draws, `foundedHive`, kept while what it depends
+ * on is unchanged so each render draws the very same hive and what is derived
+ * from it (`pathCells`) stays cached. In the bivouac the hive laid out (`hive`)
+ * stands for the seed, swarm count and jelly paid it was generated from; the
+ * Queen row and the unsealed planets furnish it.
+ */
+function bivouacHive(s: GameState): Hive {
+  const from = lastFounded?.from;
+  if (lastFounded && from?.hive === s.hive && from.queen === s.queen && from.unsealed === s.unsealed) return lastFounded.hive;
+  lastFounded = { from: { hive: s.hive, queen: s.queen, unsealed: s.unsealed }, hive: foundedHive(s) };
+  return lastFounded.hive;
+}
+
 export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, still, viewport, saves, localDay = localDayKey, pointer, hovered, hoveredPath }: AppProps) {
   const s = state.value;
   // A new game (#85): the Opening, once, before the first screen.
@@ -95,7 +112,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const shows = new Set(disclosure(s));
   // The bivouac (spec 13): between a swarm and the founding, the next hive drawn faintly as founding would deploy it.
   const bivouac = s.bivouac;
-  const drawn: GameState = bivouac ? { ...s, hive: foundedHive(s) } : s;
+  const drawn: GameState = bivouac ? { ...s, hive: bivouacHive(s) } : s;
   // Placement is locked outside tending, and in the bivouac: nothing is picked, nothing dispatched.
   const tending = s.session.mode === 'tending' && !bivouac;
   const held = tending ? picked.value : null;

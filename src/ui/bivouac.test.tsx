@@ -4,6 +4,7 @@ import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import type { VNode } from 'preact';
 import { App, type Inspected } from './App';
+import { HiveMap } from './HiveMap';
 import { SwarmDialog } from './SwarmDialog';
 import { Grimoire } from './Grimoire';
 import { findAll, textContent } from './vnode.test-helper';
@@ -74,6 +75,19 @@ describe('the map in the bivouac', () => {
     const kitCell = Object.keys(deployed.cells).find((k) => deployed.cells[k]!.kind === 'open' && s.hive.cells[k]!.kind !== 'open')!;
     expect(kitCell).toBeDefined();
     expect(v.html()).toMatch(new RegExp(`data-state="open" data-cell="${kitCell}"`));
+  });
+
+  it('keeps the very same hive between renders until a Queen buy changes it, so what is derived from it stays cached', () => {
+    const mapHive = (state: GameState) => {
+      const children = [ui(state).all(hasClass('map'))[0]!.props.children].flat() as Node[];
+      return children.find((c) => c?.type === (HiveMap as unknown))!.props.hive;
+    };
+    const s = inBivouac();
+    const first = mapHive(s);
+    expect(mapHive({ ...s, mute: true })).toBe(first);
+    const bought = apply(s, { type: 'buyQueen', item: 'kit', max: false, at: 0 });
+    expect(mapHive(bought)).not.toBe(first);
+    expect(mapHive(bought)).toEqual(foundedHive(bought));
   });
 
   it('is faint: the stylesheet lowers the bivouac map’s opacity', () => {
