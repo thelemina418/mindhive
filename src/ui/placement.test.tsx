@@ -145,16 +145,17 @@ describe('App', () => {
       expect(path).toMatch(/<text[^>]*x="22\.50"[^>]*y="12\.99"[^>]*>ס<\/text>/);
     });
 
-    it('draws path lines in focus and in a breather, and not in tending', () => {
+    it('draws path lines in tending, in focus and in a breather (#96)', () => {
       const s = withSolAndLuna();
-      expect(at(s)).not.toContain('data-path');
+      expect(at(s)).toContain('data-path="Samekh"');
       expect(at(focusing(s))).toContain('data-path="Samekh"');
       expect(at({ ...s, session: { ...s.session, mode: 'breather' } })).toContain('data-path="Samekh"');
     });
 
     it('draws no Samekh line or letter without both a ☉ and a ☽ in one component', () => {
       const s = withSolAndLuna();
-      const html = at(focusing(apply(s, { type: 'remove', cell: B, at: 0 })));
+      // The map's markup: the paths strip beside the planet row lists ס whether or not it is lit.
+      const html = at(focusing(apply(s, { type: 'remove', cell: B, at: 0 }))).match(/<svg[^>]*class="hive-map"[\s\S]*?<\/svg>/)![0];
       expect(html).not.toContain('data-path');
       expect(html).not.toContain('ס');
     });

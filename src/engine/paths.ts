@@ -78,6 +78,16 @@ function endCells(hive: Hive, group: readonly CellKey[], end: PathEnd): Hex[] {
 }
 
 /**
+ * Whether anything on the hive stands for `end`, in any chain: a glyph of its
+ * planet, or a cell its anchor rule counts. What an unlit path's readout asks
+ * for is the end that is not.
+ */
+export function endPlaced(hive: Hive, end: PathEnd): boolean {
+  const occupied = Object.keys(hive.contents).filter((k) => k !== keyOf(HEART));
+  return endCells(hive, occupied, end).length > 0;
+}
+
+/**
  * The links between two ends in the component where they are most: each
  * distinct pair of cells, one standing for each end, never a cell with
  * itself, and a pair whose cells each stand for both ends only once. Empty when no component holds both. `groups` are the hive's

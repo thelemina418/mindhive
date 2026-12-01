@@ -200,10 +200,12 @@ describe('App', () => {
       // Honey 0 and the Goal.
       expect(html).toContain('Honey</span> · <span class="number">0<');
       expect(html).toContain(goal(initialState()));
-      // Begin focus in the bar; the planet row, ☉ and ☽ unplaced and the rest sealed; then the Zodiac's twelve signs.
+      // Begin focus in the bar; the planet row, ☉ and ☽ unplaced and the rest sealed; the paths strip; then the Zodiac's twelve signs.
       expect(v.buttons().slice(0, 8)).toEqual(['Begin focus', '☽ Moon · 1 left', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
-      expect(v.buttons().slice(8)).toEqual(['Aries', 'Taurus', 'Gemini', '♋\uFE0E Cancer · 0 · 80', '♌\uFE0E Leo · 0 · 50', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']);
-      // Nothing else: the bar, the ledger, the planet row, and the map beside the side column.
+      // The paths strip beside the planet row: the six Nigredo paths, none lit yet (#96).
+      expect(v.buttons().slice(8, 14)).toEqual(['ס Samekh · not active', 'ע Ayin · not active', 'נ Nun · not active', 'ר Resh · not active', 'צ Tzaddi · not active', 'פ Peh · not active']);
+      expect(v.buttons().slice(14)).toEqual(['Aries', 'Taurus', 'Gemini', '♋\uFE0E Cancer · 0 · 80', '♌\uFE0E Leo · 0 · 50', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']);
+      // Nothing else: the bar, the ledger, the planet row with the paths strip, and the map beside the side column.
       const screen = v.tree() as VNode<{ children: unknown[] }>;
       expect(screen.props.children.filter(Boolean)).toHaveLength(4);
       // The docked Inspector reads the Heart.

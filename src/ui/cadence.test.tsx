@@ -192,8 +192,9 @@ describe('App', () => {
       // The bar's two, then the planet row's seven, which pick up nothing in focus.
       expect(v.buttons.slice(0, 2)).toEqual(['Pause', 'End']);
       expect(v.buttons.slice(2, 9)).toEqual(['☽ Moon · 1 left', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 0 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
-      // Then the Zodiac's twelve signs, disabled.
-      expect(v.buttons.slice(9)).toHaveLength(12);
+      // Then the paths strip's six Nigredo letters, then the Zodiac's twelve signs, disabled.
+      expect(v.buttons.slice(9, 15)).toEqual(['ס Samekh · not active', 'ע Ayin · not active', 'נ Nun · not active', 'ר Resh · not active', 'צ Tzaddi · not active', 'פ Peh · not active']);
+      expect(v.buttons.slice(15)).toHaveLength(12);
       expect(v.html.replace(/<[^>]+>/g, '')).toContain('Honey · 377');
       // 377 honey: ♌ 50 + 80 + 128, ♋ 80 + 128.
       expect(v.html).toContain('Leo · 0 · 50 · ×3');

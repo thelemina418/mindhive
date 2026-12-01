@@ -82,8 +82,17 @@ describe('the Grimoire', () => {
     expect(appeared(s)).not.toContain('Tint');
   });
 
+  it('reveals the Tree with Paths, and in a save where Paths appeared before it, on the next reveal (#96)', () => {
+    const s = run(initialState(), place('Sol', A), place('Luna', B));
+    expect(appeared(s).slice(-2)).toEqual(['Paths', 'Tree']);
+    expect(appeared(run(initialState(), place('Sol', A)))).not.toContain('Tree');
+    // An older save: Paths appeared, the Tree not, and no path active now.
+    const older: GameState = { ...initialState(), grimoire: { appeared: ['Heart', 'Paths'], seen: [] } };
+    expect(appeared(reveal(older))).toContain('Tree');
+  });
+
   it('reveals Tint on the first tinted qi at the Heart', () => {
-    expect(appeared(lunaPuzzle())).toEqual(['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Sun', 'Moon', 'Route', 'Tint', 'Paths']);
+    expect(appeared(lunaPuzzle())).toEqual(['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Sun', 'Moon', 'Route', 'Tint', 'Paths', 'Tree']);
   });
 
   it('reveals Tide on the first Tide fixed in focus, through advance', () => {

@@ -21,7 +21,7 @@ function withGrimoire(appeared: Concept[], unseen: Concept[]): GameState {
 }
 
 /** Many entries, enough that the list runs past its pane on a laptop; `☉ Sun · Lv 3` sorts last. */
-const MANY: Concept[] = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Swarm', 'Royal jelly', 'Queen row', 'Sun 3'];
+const MANY: Concept[] = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tree', 'Tide', 'Breather', 'Zodiac', 'Swarm', 'Royal jelly', 'Queen row', 'Sun 3'];
 
 /** The App in a document on `view`, and every element scrolled into view, by its text. */
 function mount(state: GameState, view: View) {
