@@ -40,7 +40,7 @@ export { almanac, type Almanac, type AlmanacHabit, type AlmanacRow, type LocalDa
 export { CONCEPTS, grimoireEntries, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry } from './grimoire';
 export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
-export { bankedFor, elapsedSeconds, isFocusLength, plannedBegin, remainingSeconds } from './focus';
+export { bankedFor, elapsedSeconds, isFocusLength, plannedBegin, plannedBreather, remainingSeconds } from './focus';
 export { breatherLength } from './breather';
 export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
 export { seeFinale, showsFinale } from './finale';

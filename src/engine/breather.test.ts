@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, initialState, keyOf, type Action, type GameState, type Hex, type Variety } from './engine';
+import { advance, advanceTo, apply, initialState, keyOf, plannedBreather, type Action, type GameState, type Hex, type Variety } from './engine';
 import { D } from './num';
 import { startFocus } from './focus.test-helper';
 
@@ -221,5 +221,27 @@ describe('the end of a breather', () => {
     const after = advance(s, 100, 'breather');
     expect(after.honey.toNumber()).toBeCloseTo(288);
     expect(after.credited).toBe(0);
+  });
+});
+
+describe('the breather a plan would bank', () => {
+  it.each([
+    [10, 300],
+    [25, 300],
+    [50, 600],
+    [90, 900],
+  ])('a timed plan of %i min banks %i s, by the banking rule', (minutes, seconds) => {
+    expect(plannedBreather(minutes)).toEqual({ banks: seconds });
+  });
+
+  it('a timed session run past its plan banks for the time run', () => {
+    expect(plannedBreather(25, 50 * 60)).toEqual({ banks: 600 });
+  });
+
+  it('an untimed plan banks one after 10 minutes, then the running estimate', () => {
+    expect(plannedBreather(null)).toEqual({ after: 600 });
+    expect(plannedBreather(null, 599)).toEqual({ after: 600 });
+    expect(plannedBreather(null, 600)).toEqual({ banks: 300 });
+    expect(plannedBreather(null, 3000)).toEqual({ banks: 600 });
   });
 });

@@ -54,6 +54,20 @@ export function bankedFor(credited: number): number | null {
 }
 
 /**
+ * The breather a plan would bank, by the banking rule (`bankedFor`), for a
+ * plan of `minutes` (null for untimed) with `elapsed` seconds run so far:
+ * `{ banks }` its length in seconds, from the longer of the plan and the time
+ * run; or for an untimed plan not yet long enough, `{ after }` the seconds it
+ * must run first. Null when a timed plan banks none.
+ */
+export function plannedBreather(minutes: number | null, elapsed = 0): { banks: number } | { after: number } | null {
+  const run = Math.max(minutes ?? 0, 0) * 60;
+  const banks = bankedFor(Math.max(run, elapsed));
+  if (banks !== null) return { banks };
+  return minutes === null ? { after: TUNING.banking.minCredited } : null;
+}
+
+/**
  * Begins a focus session on `habit` for `minutes` (null for untimed), at `at`,
  * and makes them the plan. Refused outside tending (so during a breather or a
  * session), with honesty owed, for an unknown habit or for a length out of
