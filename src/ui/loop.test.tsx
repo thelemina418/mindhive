@@ -18,46 +18,48 @@ const screen = (s: GameState) =>
   render(<App state={signal(s)} dispatch={() => {}} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
 
 describe('the cadence loop (spec 03 acceptance)', () => {
-  it('Begin → 25 minutes → honesty report → summary → tending → breather → reopen → result shown → Begin', () => {
+  it('Begin → 25 minutes and on → End → honesty report → summary → tending → breather → reopen → result shown → Begin', () => {
     const storage = memory();
     let start = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
     start = apply(start, { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
     const host = createHost(start, 0);
 
-    // Begin, 20 minutes visible, 5 minutes hidden: the session ends by itself at 25.
+    // Begin, 20 minutes visible, then 10 minutes hidden: the session runs on past its plan (Overrun) until End at 30.
     host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
     host.frame(1_200_000);
     host.dispatch({ type: 'hide', at: 1_200_000 });
-    host.dispatch({ type: 'show', at: 1_600_000 });
-    expect(host.state.value.session.mode).toBe('tending');
+    host.dispatch({ type: 'show', at: 1_800_000 });
+    expect(host.state.value.session.mode).toBe('focus');
+    host.dispatch({ type: 'endFocus', at: 1_800_000 });
+    // Only the 5 hidden minutes past the plan are away time.
     expect(screen(host.state.value)).toContain('Away 5 min');
 
-    host.dispatch({ type: 'answerHonesty', working: true, at: 1_600_000 });
-    // 25 credited minutes at 1.6 honey/s (Sol on A, drained 20%): 2400 honey, and a 5-minute breather banked.
-    expect(screen(host.state.value)).toContain(`+2${THIN}400 honey · ☉ +25 min`);
-    expect(screen(host.state.value)).toContain('Breather banked · 5 min');
+    host.dispatch({ type: 'answerHonesty', working: true, at: 1_800_000 });
+    // 30 credited minutes at 1.6 honey/s (Sol on A, drained 20%): 2880 honey, and a 6-minute breather banked.
+    expect(screen(host.state.value)).toContain(`+2${THIN}880 honey · ☉ +30 min`);
+    expect(screen(host.state.value)).toContain('Breather banked · 6 min');
 
-    host.dispatch({ type: 'dismiss', at: 1_610_000 });
-    expect(screen(host.state.value)).toContain('Take breather · 5 min');
+    host.dispatch({ type: 'dismiss', at: 1_810_000 });
+    expect(screen(host.state.value)).toContain('Take breather · 6 min');
     const credited = host.state.value.credited;
 
-    host.dispatch({ type: 'takeBreather', at: 1_620_000 });
-    host.frame(1_680_000);
+    host.dispatch({ type: 'takeBreather', at: 1_820_000 });
+    host.frame(1_880_000);
     expect(screen(host.state.value)).toContain('Step away. The hive is working.');
-    expect(screen(host.state.value)).toMatch(/role="timer"[^>]*>4:00</);
+    expect(screen(host.state.value)).toMatch(/role="timer"[^>]*>5:00</);
     createSaveStore(storage).save(host.state.value);
 
     // Closed for an hour; reopened, the breather has ended by itself.
-    const reopened = createHost(createSaveStore(storage).load()!, 5_220_000);
+    const reopened = createHost(createSaveStore(storage).load()!, 5_420_000);
     const s = reopened.state.value;
     expect(s.session.mode).toBe('tending');
     expect(s.credited).toBe(credited);
-    // 300 s × 1.6 honey/s × 2 = 960 honey; no Tide was stored.
-    expect(screen(s)).toContain('Breather complete · +960 honey · Tide released 0');
+    // 360 s × 1.6 honey/s × 2 = 1152 honey; no Tide was stored.
+    expect(screen(s)).toContain(`Breather complete · +1${THIN}152 honey · Tide released 0`);
 
-    reopened.dispatch({ type: 'dismiss', at: 5_230_000 });
+    reopened.dispatch({ type: 'dismiss', at: 5_430_000 });
     expect(screen(reopened.state.value)).toContain('Begin focus');
-    reopened.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 5_240_000 });
+    reopened.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 5_440_000 });
     expect(reopened.state.value.session.mode).toBe('focus');
   });
 });
