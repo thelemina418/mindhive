@@ -251,7 +251,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       <Ledger
         state={s}
         spirit={rates.spirit}
-        shows={{ spirit: shows.has('spirit'), jelly: shows.has('jelly'), goal: tending && shows.has('goal'), swarm: swarmable, autoSwarm: tending && shows.has('autoSwarm') }}
+        shows={{ spirit: shows.has('spirit'), jelly: shows.has('jelly'), goal: shows.has('goal'), swarm: swarmable, autoSwarm: tending && shows.has('autoSwarm') }}
         onSwarm={() => swarming && (swarming.value = true)}
         onAutoSwarm={() => (inspected.value = 'autoSwarm')}
       >

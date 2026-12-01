@@ -161,6 +161,12 @@ describe('App', () => {
       return { sent, tree, html, buttons };
     };
 
+    it('shows the Goal line in the ledger, as tending does', () => {
+      const goals = findAll(ui(focusing()).tree, (n) => String(n.props.class ?? '').split(' ').includes('goal'));
+      expect(goals).toHaveLength(1);
+      expect(render(goals[0]!)).toContain(goal(focusing()));
+    });
+
     it('counts the levels of each sign the honey buys now, in place of Ready to tend', () => {
       expect(ui({ ...focusing(), honey: D(49) }).html).not.toContain('×');
       expect(ui({ ...focusing(), honey: D(50) }).html).toContain('Leo · 0 · ×1');
@@ -178,7 +184,6 @@ describe('App', () => {
       expect(v.html).toContain('Cancer · 0 · ×2');
       expect(v.html).toContain('21:04');
       expect(v.html).toContain('class="hive-map"');
-      expect(v.html).not.toContain(goal(focusing()));
       expect(v.html).not.toContain('class="allowance');
       expect(v.html).not.toContain('Begin focus');
     });
@@ -270,6 +275,11 @@ describe('App', () => {
       expect(v.html).not.toContain('Begin focus');
       button(v.tree, 'Return early')!.props.onClick();
       expect(v.sent).toEqual([{ type: 'endBreather', at: 77 }]);
+    });
+
+    it('shows the Goal line in the ledger', () => {
+      const s = advanceTo(apply(banked(), { type: 'takeBreather', at: 3_000_000 }), 3_019_000);
+      expect(ui(s).html).toContain(goal(s));
     });
 
     it('shows the result once it ends, in tending beside Begin focus, with no prompt', () => {
