@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, apply, canSwarm, disclosure, generateHive, goal, grimoireEntries, hexOf, initialState, jellyGain, keyOf, reveal, SWARM, TUNING, type GameState, type Hex, type Planet } from './engine';
 import { add, D, eq, gt, lt } from './num';
-import { startFocus } from './focus.test-helper';
+import { hiddenFocus, startFocus } from './focus.test-helper';
 import { SANCTUM } from './sanctum.test-helper';
 import { swarmsPaying } from './saturn.test-helper';
 
@@ -19,7 +19,7 @@ describe('canSwarm', () => {
     ['before ☿ and ♀', initialState()],
     ['with only ☿', reveal({ ...initialState(), unsealed: ['Mercury'] })],
     ['outside tending', startFocus(pastVenus(), 0)],
-    ['with an honesty report owed', { ...pastVenus(), honesty: { awaySeconds: 60, held: initialState().honey, tide: initialState().tide, planets: {}, diverted: initialState().honey, stone: initialState().honey } }],
+    ['with an honesty report owed', reveal({ ...pastVenus(), honesty: { awaySeconds: 60, held: initialState().honey, tide: initialState().tide, planets: {}, diverted: initialState().honey, stone: initialState().honey } })],
   ])('is false %s, and swarm returns the same state', (_, s) => {
     expect(canSwarm(s)).toBe(false);
     expect(swarm(s)).toBe(s);
@@ -187,7 +187,7 @@ describe('hiveHoney', () => {
   });
 
   it('counts hidden focus only once it is answered Working', () => {
-    const hidden = apply(advance(apply(startFocus(making(), 0, 90), { type: 'hide', at: 0 }), 600, 'focus'), { type: 'endFocus', at: 600_000 });
+    const hidden = apply(hiddenFocus(making(), 0), { type: 'endFocus', at: 600_000 });
     expect(eq(hidden.hiveHoney, 0)).toBe(true);
     const working = apply(hidden, { type: 'answerHonesty', working: true, at: 600_000 });
     expect(gt(working.hiveHoney, 0)).toBe(true);
