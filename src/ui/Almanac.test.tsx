@@ -3,7 +3,7 @@ import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import type { VNode } from 'preact';
 import { App, type View } from './App';
-import { findAll } from './vnode.test-helper';
+import { findAll, textContent } from './vnode.test-helper';
 import { D } from '../engine/num';
 import { apply, hiveRates, initialState, type Action, type GameState } from '../engine/engine';
 
@@ -45,6 +45,13 @@ const ui = (state: GameState) => {
   return { sent, html, find, input };
 };
 
+/** The row of the habit named `name` in the Almanac's list. */
+const rowOf = (u: ReturnType<typeof ui>, name: string) => {
+  const row = u.find((n) => n.type === 'li' && n.props.class === 'habit' && findAll(n.props.children, (c) => c.props['aria-label'] === `${name} name`).length > 0);
+  expect(row, name).toHaveLength(1);
+  return row[0]!;
+};
+
 describe('the Almanac', () => {
   it('lists a swarm in the history with the jelly it paid', () => {
     const s = played();
@@ -52,21 +59,81 @@ describe('the Almanac', () => {
     expect(html).toMatch(/<td>Swarm<\/td><td>—<\/td><td>\+17 jelly<\/td>/);
   });
 
-  it('shows each habit with its total credited time and its planet', () => {
+  it('shows each habit on one line: its name, planet, total time and today’s time', () => {
     const html = ui(played()).html();
-    expect(html).toMatch(/aria-label="Writing name" value="Writing"\/> · ☉ · 90 min in all/);
-    expect(html).toMatch(/aria-label="Reading name" value="Reading"\/> · ☽ · 0 min in all/);
+    expect(html).toMatch(/aria-label="Writing name" value="Writing"\/> · ☉ · 1h 30m in all · 40 min today/);
+    expect(html).toMatch(/aria-label="Reading name" value="Reading"\/> · ☽ · 0 min in all · 0 min today/);
   });
 
-  it('shows today’s time, against the intention once one is set', () => {
-    expect(ui(played()).html()).toContain('Writing · 40 min today');
-    expect(ui({ ...played(), intentions: { h1: 60 } }).html()).toContain('Writing · 40 / 60 min today');
+  it('shows today’s time against the intention once one is set', () => {
+    expect(ui({ ...played(), intentions: { h1: 60 } }).html()).toMatch(/· ☉ · 1h 30m in all · 40 \/ 60 min today/);
   });
 
-  it('draws a 7-day and a 30-day strip per habit, a bar per day', () => {
-    const strips = ui(played()).find((n) => n.props.class === 'strip');
-    expect(strips.map((s) => s.props['aria-label'])).toEqual(['Writing, last 7 days', 'Writing, last 30 days', 'Reading, last 7 days', 'Reading, last 30 days']);
-    expect(strips.map((s) => ([] as unknown[]).concat(s.props.children).length)).toEqual([7, 30, 7, 30]);
+  it('follows the line with the 7- and 30-day totals as numbers, and draws no strips', () => {
+    const s = played();
+    const u = ui({ ...s, history: [{ kind: 'session', at: -10 * DAY, habit: 'h1', credited: 3 * 3600, honey: D(1) }, ...s.history] });
+    expect(textContent(rowOf(u, 'Writing'))).toContain('7 days · 1h 30m · 30 days · 4h 30m');
+    expect(u.find((n) => n.props.class === 'strip')).toEqual([]);
+  });
+
+  it('writes the habit’s name once, in its name field alone', () => {
+    const u = ui({ ...played(), intentions: { h1: 60 } });
+    for (const name of ['Writing', 'Reading']) expect(textContent(rowOf(u, name))).not.toContain(name);
+  });
+
+  it('archives a habit from its row menu', () => {
+    const u = ui(played());
+    const archive = findAll(rowOf(u, 'Writing'), (n) => n.type === 'button' && n.props.children === 'Archive');
+    expect(archive).toHaveLength(1);
+    (archive[0]!.props.onClick as () => void)();
+    expect(u.sent).toEqual([{ type: 'archiveHabit', habit: 'h1', at: 99 }]);
+  });
+
+  it('moves an archived habit from the rows to a folded Archived list, restorable', () => {
+    const u = ui(apply(played(), { type: 'archiveHabit', habit: 'h1', at: 0 }));
+    expect(u.find((n) => n.type === 'li' && n.props.class === 'habit').map((n) => n.key)).toEqual(['h2']);
+    const list = u.find((n) => n.type === 'details' && n.props.class === 'archived');
+    expect(list).toHaveLength(1);
+    expect(list[0]!.props.open).toBeFalsy();
+    expect(textContent(list[0])).toContain('Archived');
+    expect(textContent(list[0])).toContain('Writing · ☉ · 1h 30m in all');
+    const restore = findAll(list[0], (n) => n.type === 'button' && n.props['aria-label'] === 'Restore Writing');
+    (restore[0]!.props.onClick as () => void)();
+    expect(u.sent).toEqual([{ type: 'restoreHabit', habit: 'h1', at: 99 }]);
+  });
+
+  it('shows no Archived list while no habit is archived', () => {
+    expect(ui(played()).find((n) => n.props.class === 'archived')).toEqual([]);
+  });
+
+  it('heads the habits with the focus time as a whole: all time, 7 days, today, sessions, longest, per planet', () => {
+    const stats = ui({ ...played(), planetTime: { Sun: 5400, Moon: 600 } }).find((n) => n.type === 'section' && n.props.class === 'stats');
+    expect(stats).toHaveLength(1);
+    const rows = findAll(stats[0], (n) => n.type === 'div' && n.props.class === 'stat').map((n) => textContent(n));
+    expect(rows).toEqual(['All time1h 30m', '7 days1h 30m', 'Today40 min', 'Sessions2', 'Longest50 min', '☉ Sun1h 30m', '☽ Moon10 min']);
+  });
+
+  it('draws the last 30 days as one chart: a bar per day, its maximum labelled in minutes, today marked', () => {
+    const u = ui(played());
+    const chart = u.find((n) => n.type === 'figure' && n.props.class === 'chart')[0]!;
+    const bars = findAll(chart, (n) => n.type === 'i');
+    expect(bars).toHaveLength(30);
+    expect(bars.map((b) => b.props.class)).toEqual([...Array<string>(27).fill('empty'), undefined, 'empty', 'today']);
+    expect(bars.at(-1)!.props.style).toEqual({ height: '80%' });
+    expect(textContent(chart)).toContain('50 min');
+    expect(textContent(chart)).toContain('today');
+    // No element hue: every bar is drawn in the one gold.
+    expect(JSON.stringify(bars.map((b) => b.props.style ?? null))).not.toMatch(/var\(--(fire|water|air|earth|spirit)\)/);
+  });
+
+  it('names the chart for a screen reader, with its largest day and today', () => {
+    const plot = ui(played()).find((n) => n.props.role === 'img' && n.props.class === 'chart-plot')[0]!;
+    expect(plot.props['aria-label']).toBe('Focus per day, last 30 days. Most in a day: 50 min. Today: 40 min.');
+  });
+
+  it('keeps its heading for a screen reader but hides it from sight', () => {
+    const h2 = ui(played()).find((n) => n.type === 'h2');
+    expect(h2.map((n) => [n.props.children, n.props.class])).toEqual([['Almanac', 'visually-hidden']]);
   });
 
   it('sets an intention as it is typed, only a whole number from 1 to 1440, and clears it when emptied', () => {
@@ -95,8 +162,7 @@ describe('the Almanac', () => {
     u.input('Writing name', '  Journal ', 'onBlur');
     expect(u.sent).toEqual([{ type: 'renameHabit', habit: 'h1', name: 'Journal', at: 99 }]);
     const html = ui(apply({ ...played(), intentions: { h1: 60 } }, u.sent[0]!)).html();
-    expect(html).toMatch(/aria-label="Journal name" value="Journal"\/> · ☉ · 90 min in all/);
-    expect(html).toContain('Journal · 40 / 60 min today');
+    expect(html).toMatch(/aria-label="Journal name" value="Journal"\/> · ☉ · 1h 30m in all · 40 \/ 60 min today/);
     expect(html).toMatch(/<td>d3<\/td><td>Journal<\/td>/);
   });
 

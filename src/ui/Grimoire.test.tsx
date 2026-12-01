@@ -109,6 +109,11 @@ describe('the Grimoire', () => {
     expect(ui(seenAll(played())).grimoireButton().props['data-unseen']).toBeUndefined();
   });
 
+  it('keeps its heading for a screen reader but hides it from sight', () => {
+    const h2 = ui(played(), signal<View>('grimoire')).find((n) => n.type === 'h2');
+    expect(h2.map((n) => [n.props.children, n.props.class])).toEqual([['Grimoire', 'visually-hidden']]);
+  });
+
   it('marks each unseen entry in the list with the quiet dot until it is opened', () => {
     const u = ui(played());
     u.click('Grimoire');
