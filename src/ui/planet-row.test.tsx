@@ -282,15 +282,15 @@ describe('the focus panel', () => {
   const rows = (s: GameState) => findAll(panel(s), (n) => n.type === 'tr' && n.props['data-sign'] !== undefined);
   const rowText = (s: GameState, sign: string) => render(rows(s).find((r) => r.props['data-sign'] === sign)!).replace(/<[^>]+>/g, '');
 
-  it('shows the Zodiac read-only, each sign with the levels the honey buys now: ♌ Leo · 0 · ×2', () => {
+  it('shows the Zodiac with its prices, each sign followed by the levels the honey buys now: ♌ Leo · 0 · 50 · ×2', () => {
     // 130 honey: ♌ 50 + 80, ♋ 80.
     expect(rows(focusing(130))).toHaveLength(12);
-    expect(rowText(focusing(130), 'Leo')).toBe('♌\uFE0E Leo · 0 · ×2');
-    expect(rowText(focusing(130), 'Cancer')).toBe('♋\uFE0E Cancer · 0 · ×1');
+    expect(rowText(focusing(130), 'Leo')).toBe('♌\uFE0E Leo · 0 · 50 · ×2');
+    expect(rowText(focusing(130), 'Cancer')).toBe('♋\uFE0E Cancer · 0 · 80 · ×1');
   });
 
   it('shows no count on a sign it can’t afford a level of, and a sealed sign’s dim glyph alone', () => {
-    expect(rowText(focusing(79), 'Cancer')).toBe('♋\uFE0E Cancer · 0');
+    expect(rowText(focusing(79), 'Cancer')).toBe('♋\uFE0E Cancer · 0 · 80');
     expect(rowText(focusing(1e9), 'Gemini')).toBe('♊\uFE0E');
   });
 
@@ -298,11 +298,13 @@ describe('the focus panel', () => {
     const s: GameState = { ...startFocus(reveal({ ...initialState(), swarms: 1, unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'] }), 0), honey: D(1.8e7), revealedDecans: ['Aries I', 'Aries II'] };
     // Aries I: 6e6 then 1.08e7 (×1.8); Aries II: 1.2e7.
     const aries = rows(s)[0]!;
-    expect(findAll(aries, (n) => n.type === 'td').map((td) => render(td).replace(/<[^>]+>/g, ''))).toEqual(['♂ · 0 · ×2', '☉ · 0 · ×1', '']);
+    expect(findAll(aries, (n) => n.type === 'td').map((td) => render(td).replace(/<[^>]+>/g, ''))).toEqual(['♂ · 0 · 6e6 · ×2', '☉ · 0 · 1.2e7 · ×1', '']);
   });
 
-  it('can’t be acted on: nothing in it is a control', () => {
-    expect(findAll(panel(focusing(1e6)), (n) => n.type === 'button')).toHaveLength(0);
+  it('can’t be acted on: every sign in it is disabled, however much honey there is', () => {
+    const signs = findAll(panel(focusing(1e6)), (n) => n.type === 'button' && n.props['data-sign'] !== undefined);
+    expect(signs).toHaveLength(12);
+    expect(signs.every((b) => b.props['aria-disabled'] === true)).toBe(true);
   });
 
   it('has no level bar and no Ready to tend line', () => {
@@ -318,6 +320,6 @@ describe('the focus panel', () => {
     const breather = { ...advanceTo(b, 3_019_000), honey: D(130) };
     const html = render(panel(breather));
     expect(html.indexOf('Step away. The hive is working.')).toBeGreaterThan(-1);
-    expect(html.indexOf('Step away.')).toBeLessThan(html.indexOf('Leo · 0 · ×2'));
+    expect(html.indexOf('Step away.')).toBeLessThan(html.indexOf('Leo · 0 · 50 · ×2'));
   });
 });

@@ -2,13 +2,14 @@ import type { ComponentChildren } from 'preact';
 import { fmt, fmtRate, type Num } from '../engine/num';
 import { goal, jellyGain, type GameState } from '../engine/engine';
 import { AutoSwarmControl } from './AutoSwarm';
+import { ConquestEntry } from './ConquestBar';
 
 export interface LedgerProps {
   state: GameState;
   /** Qi/s of Spirit at the Heart, in the mode producing now. */
   spirit: Num;
   /** What the game has disclosed of the ledger. */
-  shows: { spirit: boolean; jelly: boolean; goal: boolean; swarm: boolean; autoSwarm: boolean };
+  shows: { spirit: boolean; jelly: boolean; goal: boolean; target: boolean; swarm: boolean; autoSwarm: boolean };
   /** Opens the swarm confirmation. */
   onSwarm: () => void;
   /** Opens the Inspector on auto-swarm. */
@@ -26,8 +27,9 @@ const Entry = ({ name, goal, children }: { name: string; goal?: boolean; childre
 
 /**
  * The ledger (09-look-and-feel.md): the strip beneath the session bar holding
- * the hive's stores and the Goal, each as `name · number` once disclosed, with
- * Swarm and Auto-swarm at its end. Production is read here, never in the bar.
+ * the hive's stores, the target's conquest and the Goal, each as
+ * `name · number` once disclosed, with Swarm and Auto-swarm at its end. It
+ * shows in every mode and every view. Production is read here, never in the bar.
  */
 export function Ledger({ state: s, spirit, shows, onSwarm, onAutoSwarm, children }: LedgerProps) {
   return (
@@ -35,6 +37,7 @@ export function Ledger({ state: s, spirit, shows, onSwarm, onAutoSwarm, children
       <Entry name="Honey">{fmt(s.honey)}</Entry>
       {shows.jelly && <Entry name="Royal jelly">{fmt(s.royalJelly)}</Entry>}
       {shows.spirit && <Entry name="Spirit">{`${fmtRate(spirit)} qi/s at the Heart`}</Entry>}
+      {shows.target && <ConquestEntry state={s} />}
       {shows.goal && (
         <Entry name="Goal" goal>
           {goal(s)}
