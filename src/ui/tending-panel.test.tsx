@@ -37,7 +37,7 @@ const citrinitas = (honey: number, revealedDecans: Decan[] = ['Aries I', 'Aries 
 const breathing = () => {
   let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
   s = advanceTo(advanceTo(startFocus(s, 0, 50), 0), 3_000_000);
-  s = apply(s, { type: 'dismiss', at: 3_000_000 });
+  s = apply(apply(s, { type: 'endFocus', at: 3_000_000 }), { type: 'dismiss', at: 3_000_000 });
   return advanceTo(apply(s, { type: 'takeBreather', at: 3_000_000 }), 3_019_000);
 };
 

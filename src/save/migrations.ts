@@ -282,6 +282,15 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     if (!isPlain(blob.state)) return { ...blob, version: 21 };
     return { ...blob, version: 21, state: { ...blob.state, openingSeen: true } };
   },
+  // v22: session end (spec 11, #90). The Overrun and Mute settings, at their
+  // defaults (on, and off), and an untimed session's hidden stretch: a v21
+  // session held none apart from its provisional time.
+  21: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 22 };
+    const { session } = blob.state;
+    const stretch = { awaySeconds: 0, held: encode(ZERO), tide: encode(ZERO), planets: {}, diverted: encode(ZERO), stone: encode(ZERO) };
+    return { ...blob, version: 22, state: { ...blob.state, overrun: true, mute: false, session: adding(session, { stretch }) } };
+  },
 };
 
 /** `nested` with `fields` added when it is a record; anything else (null, or malformed) passed on for the shape check. */

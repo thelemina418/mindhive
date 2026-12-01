@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { advance, allowedPlanets, apply, disclosure, goal, grimoireEntries, initialState, keyOf, planetAllowance, reveal, unsealedPlanets, type Action, type GameState, type Hex, type Planet } from './engine';
-import { startFocus } from './focus.test-helper';
+import { hiddenFocus, startFocus } from './focus.test-helper';
 import { besideSanctum, conquerSanctum, SANCTUM } from './sanctum.test-helper';
 
 const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
@@ -90,8 +90,7 @@ describe('the session report', () => {
   });
 
   it('names the planet a confirmed hidden stretch unsealed, and none when it is not confirmed', () => {
-    const hidden = run(startFocus(targeting('Venus'), 0, 90), { type: 'hide', at: 0 });
-    const ended = run(advance(hidden, 1000, 'focus'), { type: 'endFocus', at: 1_000_000 });
+    const ended = run(hiddenFocus(targeting('Venus'), 0), { type: 'endFocus', at: 1_000_000 });
     const working = run(ended, { type: 'answerHonesty', working: true, at: 1_000_000 });
     expect(working.unsealed).toEqual(['Venus']);
     expect(working.report).toMatchObject({ conquest: { unsealed: ['Venus'] } });

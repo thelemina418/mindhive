@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, initialState, keyOf, type Action, type GameState, type Hex, type Variety } from './engine';
+import { advance, advanceTo, apply, initialState, keyOf, reveal, type Action, type GameState, type Hex, type Variety } from './engine';
 import { D } from './num';
 import { startFocus } from './focus.test-helper';
 
@@ -38,7 +38,7 @@ const apart = (): GameState => run(opened(), place('Sol', A), place('Luna', W));
 /** A visible 50-minute focus session from wall-clock 0, ended at 3 000 000 ms: 600 s banked. */
 function afterFocus(from: GameState): GameState {
   let s = advanceTo(startFocus(from, 0, 50), 0);
-  s = advanceTo(s, 3_000_000);
+  s = apply(advanceTo(s, 3_000_000), { type: 'endFocus', at: 3_000_000 });
   return apply(s, { type: 'dismiss', at: 3_000_000 });
 }
 
@@ -64,13 +64,14 @@ describe('taking the breather', () => {
     expect(take(none)).toBe(none);
     const focusing = startFocus(afterFocus(lunaPuzzle()), T);
     expect(take(focusing)).toBe(focusing);
-    const owed: GameState = { ...afterFocus(lunaPuzzle()), honesty: { awaySeconds: 60, held: D(1), tide: D(0), planets: { Sun: 60 }, diverted: D(0), stone: D(0) } };
+    // Revealed as play would have it, so the report's Away time entry is not new.
+    const owed: GameState = reveal({ ...afterFocus(lunaPuzzle()), honesty: { awaySeconds: 60, held: D(1), tide: D(0), planets: { Sun: 60 }, diverted: D(0), stone: D(0) } });
     expect(take(owed)).toBe(owed);
   });
 
   it('clears the shown report', () => {
     const s = advanceTo(startFocus(lunaPuzzle(), 0, 50), 0);
-    const ended = advanceTo(s, 3_000_000);
+    const ended = apply(advanceTo(s, 3_000_000), { type: 'endFocus', at: 3_000_000 });
     expect(ended.report).not.toBeNull();
     expect(take(ended).report).toBeNull();
   });

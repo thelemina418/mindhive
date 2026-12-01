@@ -117,7 +117,7 @@ describe('buying decans', () => {
   it('is refused outside tending and while an honesty report is owed', () => {
     const focusing = startFocus(revealed(1e6), 0);
     expect(buy(focusing).decans).toEqual({});
-    const owed = { ...revealed(1e6), honesty: { ...NONE_AWAY, awaySeconds: 60 } };
+    const owed = reveal({ ...revealed(1e6), honesty: { ...NONE_AWAY, awaySeconds: 60 } });
     expect(buy(owed)).toBe(owed);
   });
 

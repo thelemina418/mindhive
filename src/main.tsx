@@ -6,6 +6,7 @@ import { leaveFinaleByKey } from './ui/Finale';
 import { leaveOpeningByKey } from './ui/Opening';
 import { freshSeed } from './ui/host';
 import { browserClaims, createTab } from './ui/tab';
+import { browserNotifier } from './ui/notifier';
 import { newGame, type Concept } from './engine/engine';
 import { FIT, type Viewport } from './ui/viewport';
 import './ui/fonts.css';
@@ -18,7 +19,9 @@ const now = () => Date.now();
 // This tab takes the hive on opening; any other tab freezes (ADR 0009). The
 // tab saves at once on each cadence action, on pagehide and every 10 s.
 // A new game lays its first hive out from a fresh seed.
-const host = createTab({ storage: localStorage, claims: browserClaims(), page: { doc: document, win: window }, now, fresh: () => newGame(freshSeed()) });
+// It alone announces a session's or breather's end, with the chime unless muted.
+const notifier = browserNotifier(() => host.state.value.mute);
+const host = createTab({ storage: localStorage, claims: browserClaims(), page: { doc: document, win: window, ...notifier }, now, fresh: () => newGame(freshSeed()) });
 // What the player has picked up to place on the hive.
 const picked = signal<Picked | null>(null);
 // What the player is dragging; a release anywhere, even off the page, ends it.
@@ -53,6 +56,8 @@ const loop = () => {
   requestAnimationFrame(loop);
 };
 requestAnimationFrame(loop);
+// Frames stop in a hidden tab; the clock keeps running there, so a session's end is still announced.
+setInterval(() => host.frame(now()), 1_000);
 
 render(
   <>

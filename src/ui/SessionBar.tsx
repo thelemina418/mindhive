@@ -1,5 +1,5 @@
 import type { Signal } from '@preact/signals';
-import { breatherLength, elapsedSeconds, habitById, hasUnseen, PLANET_SYMBOL, plannedBegin, remainingSeconds, type Action, type GameState } from '../engine/engine';
+import { breatherLength, elapsedSeconds, habitById, hasUnseen, pastPlanSeconds, PLANET_SYMBOL, plannedBegin, remainingSeconds, TUNING, type Action, type GameState } from '../engine/engine';
 import { BeginFocusDialog, beginFromDraft, openDraft, type BeginDraft } from './BeginFocusDialog';
 import { wholeMinutes } from './format';
 import type { View } from './App';
@@ -41,7 +41,8 @@ function habitLabel(state: GameState, habit: string | null, sep = ' · '): strin
 
 /**
  * The clock's seconds and the progress line's share, 0 to 1: a planned focus
- * session counts down and fills it (held while paused, as no time passes), an
+ * session counts down and fills it (held while paused, as no time passes),
+ * then in overrun counts up past the plan (`over`) with the line full; an
  * untimed one counts up and leaves it empty, and a breather runs it down. In
  * tending the clock shows the plan's length (`0:00` for untimed), or nothing
  * with no plan, and the line is empty.
@@ -49,10 +50,13 @@ function habitLabel(state: GameState, habit: string | null, sep = ' · '): strin
 export function sessionClock(state: GameState): {
   seconds: number | null;
   share: number;
+  over?: true;
 } {
   const { session } = state;
   if (session.mode === 'focus') {
     if (session.minutes === null) return { seconds: Math.floor(elapsedSeconds(state)), share: 0 };
+    const past = pastPlanSeconds(state);
+    if (past > 0) return { seconds: Math.floor(past), share: 1, over: true };
     const planned = session.minutes * 60;
     const left = remainingSeconds(state);
     return {
@@ -143,6 +147,8 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
         {s.honesty ? (
           // Nothing else can happen first: the question takes the centre and the right.
           <p class="honesty">
+            {/* Why it asks: the plan is the session that ended, as no session begins while it is owed. */}
+            <span class="why">{s.plan.length === 'untimed' ? `The tab was hidden for over ${TUNING.awayStretch / 60} min.` : 'The tab was hidden past your plan.'}</span>{' '}
             Away {Math.max(1, wholeMinutes(s.honesty.awaySeconds))} min —{' '}
             <button type="button" onClick={answer(true)}>
               Working
@@ -158,7 +164,7 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
               // The clock is the pause control: a button naming its action, with an engraved mark beside the digits.
               <button type="button" class="clock" aria-label={s.session.paused ? 'Resume' : 'Pause'} onClick={send(s.session.paused ? 'resume' : 'pause')}>
                 <ClockMark paused={s.session.paused} />
-                <span role="timer">{timer(clock.seconds ?? 0)}</span>
+                <span role="timer">{`${clock.over ? '+' : ''}${timer(clock.seconds ?? 0)}`}</span>
               </button>
             ) : (
               <p class="clock" role="timer">
