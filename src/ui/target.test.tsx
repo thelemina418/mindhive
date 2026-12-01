@@ -3,6 +3,8 @@ import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { inspect } from './Inspector';
+import { Ledger } from './Ledger';
+import { D } from '../engine/num';
 import { findAll, textContent } from './vnode.test-helper';
 import { advance, apply, hiveRates, initialState, type Action, type GameState, type Hex } from '../engine/engine';
 import { hiddenFocus, startFocus } from '../engine/focus.test-helper';
@@ -191,6 +193,13 @@ describe('conquest progress', () => {
   it('shows it in tending whenever a target is set, and nowhere without one', () => {
     expect(ledgerConquest(run(puzzle(), target(BESIDE_A)))?.text).toBe('Conquest ▕░░░░░░░░░░▏ 1\u2009000 left');
     expect(ledgerConquest(startFocus(puzzle(), 0, 90))).toBeUndefined();
+  });
+
+  it('sits in the ledger beside honey, before royal jelly and Spirit', () => {
+    const shows = { spirit: true, jelly: true, goal: true, target: true, swarm: false, autoSwarm: false };
+    const tree = Ledger({ state: halfway(), spirit: D(1), shows, onSwarm: () => {}, onAutoSwarm: () => {} });
+    const names = findAll(tree, (n) => n.props.class === 'name').map(textContent);
+    expect(names.slice(0, 4)).toEqual(['Honey', 'Conquest', 'Royal jelly', 'Spirit']);
   });
 
   it('draws no Conquest bar in the side column', () => {

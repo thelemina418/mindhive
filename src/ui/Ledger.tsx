@@ -27,7 +27,7 @@ const Entry = ({ name, goal, children }: { name: string; goal?: boolean; childre
 
 /**
  * The ledger (09-look-and-feel.md): the strip beneath the session bar holding
- * the hive's stores, the target's conquest and the Goal, each as
+ * the hive's honey and the target's conquest beside it, its other stores and the Goal, each as
  * `name · number` once disclosed, with Swarm and Auto-swarm at its end. It
  * shows in every mode and every view. Production is read here, never in the bar.
  */
@@ -35,9 +35,10 @@ export function Ledger({ state: s, spirit, shows, onSwarm, onAutoSwarm, children
   return (
     <div class="ledger" aria-label="Ledger">
       <Entry name="Honey">{fmt(s.honey)}</Entry>
+      {/* The target's conquest sits beside honey, which pays for it (spec 11). */}
+      {shows.target && <ConquestEntry state={s} />}
       {shows.jelly && <Entry name="Royal jelly">{fmt(s.royalJelly)}</Entry>}
       {shows.spirit && <Entry name="Spirit">{`${fmtRate(spirit)} qi/s at the Heart`}</Entry>}
-      {shows.target && <ConquestEntry state={s} />}
       {shows.goal && (
         <Entry name="Goal" goal>
           {goal(s)}
