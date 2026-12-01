@@ -153,7 +153,7 @@ describe('swarm', () => {
   });
 
   it('chains: the second swarm founds yet another hive, scaled by swarm count', () => {
-    const second = swarm(conquered(after, [], 0), 3_000_000);
+    const second = swarm(conquered(apply(after, { type: 'found', at: 2_000_000 }), [], 0), 3_000_000);
     expect(second.swarms).toBe(2);
     expect(second.seed).not.toBe(after.seed);
     expect(second.hive).toEqual(generateHive(second.seed, 2, ['Mercury', 'Venus']));

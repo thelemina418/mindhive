@@ -93,20 +93,14 @@ export const queenConquest = (queen: QueenLevels): number => steppedFactor(queen
 
 /**
  * Buys one level of `item`, spending exactly its cost, or with `max` as many
- * as royal jelly covers (`queenMaxBuy`). Refused outside tending, with an
- * honesty report owed, at the cap, or when jelly is short of the next level:
- * the very same state comes back. A Conduit level also adds to this hive's
- * Conduit allowance at once, as a swarm will to every hive after.
+ * as royal jelly covers (`queenMaxBuy`). Bought in the bivouac only (ADR
+ * 0010), where founding the hive applies it: refused outside it, at the cap,
+ * or when jelly is short of the next level, when the very same state comes back.
  */
 export function buyQueen(state: GameState, item: QueenItem, max = false): GameState {
-  if (state.session.mode !== 'tending' || state.honesty) return state;
+  if (!state.bivouac) return state;
   const cost = queenCost(state, item);
   if (!cost || !gte(state.royalJelly, cost)) return state;
   const bought = max ? affordLevels(state, item) : { count: 1, left: sub(state.royalJelly, cost) };
-  const queen = { ...state.queen, [item]: levelOf(state.queen, item) + bought.count };
-  const royalJelly = bought.left;
-  if (item !== 'conduit') return { ...state, royalJelly, queen };
-  const { allowance } = state.hive;
-  const sigils = { ...allowance.sigils, Conduit: (allowance.sigils.Conduit ?? 0) + bought.count };
-  return { ...state, royalJelly, queen, hive: { ...state.hive, allowance: { ...allowance, sigils } } };
+  return { ...state, royalJelly: bought.left, queen: { ...state.queen, [item]: levelOf(state.queen, item) + bought.count } };
 }

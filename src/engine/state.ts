@@ -117,7 +117,7 @@ export interface GameState {
   readonly zodiac: SignLevels;
   /**
    * Each Queen row item's level, 0 when absent. Bought with royal jelly in
-   * tending and kept across every swarm.
+   * the bivouac only, and kept across every swarm.
    */
   readonly queen: QueenLevels;
   /**
@@ -184,6 +184,12 @@ export interface GameState {
    * a report is owed, and kept across swarms.
    */
   readonly tithe: Tithe;
+  /**
+   * Whether the game is in the bivouac (spec 13, ADR 0010): between a swarm
+   * and the founding of the next hive, where royal jelly is spent on the
+   * Queen row and nowhere else. False in a new game.
+   */
+  readonly bivouac: boolean;
 }
 
 /** A tithe: the share of its qi a glyph bordering the target diverts (`TUNING.tithe`). */
@@ -401,6 +407,8 @@ export type Action =
   /** Revealed decan levels bought cheapest first, DECANS order on a tie, until none is affordable (the pace players' decan buying). */
   | { readonly type: 'buyCheapestDecans'; readonly at: number }
   | { readonly type: 'swarm'; readonly at: number }
+  /** Ends the bivouac: the next hive founded from its seed, furnished from the Queen row. */
+  | { readonly type: 'found'; readonly at: number }
   | { readonly type: 'setAutoBuy'; readonly on: boolean; readonly at: number }
   | { readonly type: 'setAutoSwarm'; readonly setting: AutoSwarm; readonly at: number }
   | { readonly type: 'setOverrun'; readonly on: boolean; readonly at: number }

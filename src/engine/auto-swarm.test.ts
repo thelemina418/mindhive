@@ -81,12 +81,25 @@ describe('auto-swarm', () => {
     // Starting honey level 2: each new hive opens with 400 honey.
     const before = { ...rubedo(), queen: { startingHoney: 2 } };
     const ended = apply(focusing(before), { type: 'endFocus', at: 1 });
-    const manual = autoBuy(apply({ ...apply(focusing({ ...before, autoSwarm: at(6, false) }), { type: 'endFocus', at: 1 }), autoSwarm: before.autoSwarm }, { type: 'swarm', at: 1 }));
+    const swarmed = apply({ ...apply(focusing({ ...before, autoSwarm: at(6, false) }), { type: 'endFocus', at: 1 }), autoSwarm: before.autoSwarm }, { type: 'swarm', at: 1 });
+    const manual = autoBuy(apply(swarmed, { type: 'found', at: 1 }));
     for (const item of [...SWARM.resets, ...SWARM.keeps]) expect(item.part(ended)).toEqual(item.part(manual));
     expect(ended.seed).toBe(manual.seed);
     expect(ended.hive).toEqual(manual.hive);
     expect(Object.keys(ended.zodiac).length).toBeGreaterThan(0);
     expect(toNumber(ended.honey)).toBeLessThan(400);
+  });
+
+  it('passes through the bivouac, founding the next hive at once with nothing bought', () => {
+    const before = { ...rubedo(), royalJelly: D(1e6) };
+    const ended = apply(focusing(before), { type: 'endFocus', at: 1 });
+    expect(ended.swarms).toBe(before.swarms + 1);
+    expect(ended.bivouac).toBe(false);
+    expect(ended.queen).toEqual(before.queen);
+  });
+
+  it('leaves a swarm the player takes in the bivouac', () => {
+    expect(apply(rubedo(at(6)), { type: 'swarm', at: 0 }).bivouac).toBe(true);
   });
 
   it('records the swarm on the summary: the session’s report, with the jelly it paid', () => {

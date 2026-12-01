@@ -12,7 +12,7 @@ import { answerHonesty, away, beginFocus, closeStretch, credit, elapsedSeconds, 
 import { breathe, breatherHoney, breatherSpirit, endBreather, skipBreather, takeBreather } from './breather';
 import { fillStone, stoneFilled, stoneRate, stoneTotal } from './stone';
 import { buySign } from './zodiac';
-import { swarm } from './swarm';
+import { found, swarm } from './swarm';
 import { buyQueen } from './queen';
 import { autoBuy, buyCheapestDecans } from './auto-buy';
 import { autoSwarm, setAutoSwarm } from './auto-swarm';
@@ -34,7 +34,7 @@ export { reachesTarget, canTarget, isTargetable, motesOf, targetUnlocked, type M
 export { abyssDrawn, arcOf, arcReached, fillsStone, inRubedo, inTheAbyss, arcRules, isMapped, type ArcRules } from './arc';
 export { abyssReached, goal, goalHint, GOAL_SANCTUMS, GOALS, pointLitMovedGoal, ringFallen, ringFallMovedGoal, rubedoHive, sanctumReached } from './goal';
 export { isQueenItem, QUEEN_ITEMS, queenCost, queenEffect, queenMaxBuy, type QueenItemInfo } from './queen';
-export { canSwarm, jellyGain, SWARM, type SwarmItem } from './swarm';
+export { canSwarm, foundedHive, jellyGain, SWARM, type SwarmItem } from './swarm';
 export { disclosure, type Disclosed } from './disclosure';
 export { absorbedShare, divertedInto, nextAutoTarget, unabsorbed } from './conquest';
 export { almanac, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type LocalDay } from './almanac';
@@ -109,6 +109,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     finaleSeen: false,
     openingSeen: true,
     tithe: 'Light',
+    bivouac: false,
   });
 }
 
@@ -126,7 +127,36 @@ const settle = (state: GameState): GameState => reveal(revealDecans(state));
  */
 export const apply = (state: GameState, action: Action): GameState => settle(applyAction(state, action));
 
+/**
+ * The actions the bivouac allows: the Queen row, founding the hive, and what
+ * touches no hive (habits, settings, the tab, the Grimoire and the plates).
+ * Every other action is refused there: no session or breather begins, and the
+ * hive waiting to be founded is neither laid out nor bought for.
+ */
+const IN_THE_BIVOUAC: ReadonlySet<Action['type']> = new Set<Action['type']>([
+  'found',
+  'buyQueen',
+  'markSeen',
+  'createHabit',
+  'renameHabit',
+  'reattune',
+  'setIntention',
+  'archiveHabit',
+  'restoreHabit',
+  'hide',
+  'show',
+  'dismiss',
+  'setAutoBuy',
+  'setAutoSwarm',
+  'setOverrun',
+  'setMute',
+  'setTithe',
+  'seeFinale',
+  'seeOpening',
+]);
+
 function applyAction(state: GameState, action: Action): GameState {
+  if (state.bivouac && !IN_THE_BIVOUAC.has(action.type)) return state;
   switch (action.type) {
     case 'beginFocus':
       return beginFocus(state, action.habit, action.minutes, action.at);
@@ -194,6 +224,8 @@ function applyAction(state: GameState, action: Action): GameState {
       return buyCheapestDecans(state);
     case 'swarm':
       return swarm(state, action.at);
+    case 'found':
+      return found(state);
     // A setting, so allowed at any time; it buys nothing itself.
     case 'setAutoBuy':
       return state.autoBuy === action.on ? state : { ...state, autoBuy: action.on };

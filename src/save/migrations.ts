@@ -302,6 +302,11 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     if (!isPlain(blob.state)) return { ...blob, version: 24 };
     return { ...blob, version: 24, state: { ...blob.state, tithe: 'Light' } };
   },
+  // v25: the state carries whether it is in the bivouac (spec 13, #110). A v24 swarm founded its hive at once.
+  24: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 25 };
+    return { ...blob, version: 25, state: { ...blob.state, bivouac: false } };
+  },
 };
 
 /** `nested` with `fields` added when it is a record; anything else (null, or malformed) passed on for the shape check. */

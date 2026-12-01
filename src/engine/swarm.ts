@@ -52,9 +52,9 @@ export const SWARM: { readonly resets: readonly SwarmItem[]; readonly keeps: rea
 /** Whether the planets a swarm waits on, ☿ and ♀, are unsealed. Permanent once true. */
 export const swarmUnsealed = (unsealed: readonly Planet[]): boolean => unsealed.includes('Mercury') && unsealed.includes('Venus');
 
-/** Whether the player can swarm now: ☿ and ♀ unsealed, in tending, with no honesty report owed. */
+/** Whether the player can swarm now: ☿ and ♀ unsealed, in tending outside the bivouac, with no honesty report owed. */
 export const canSwarm = (state: GameState): boolean =>
-  swarmUnsealed(state.unsealed) && state.session.mode === 'tending' && !state.honesty;
+  swarmUnsealed(state.unsealed) && state.session.mode === 'tending' && !state.honesty && !state.bivouac;
 
 /**
  * The royal jelly a swarm now would pay: floor((conquests + 5 × sanctums) ×
@@ -91,17 +91,28 @@ function furnish(hive: Hive, queen: GameState['queen']): Hive {
   return { ...hive, cells, allowance: { ...hive.allowance, sigils } };
 }
 
+/** The hive the bivouac waits to found: laid out from the seed, in the arc the swarm count gives, with nothing from the Queen row applied. */
+const nextHive = (state: GameState): Hive => generateHive(state.seed, state.swarms, state.unsealed, jellyPaid(state), state.abyssCrossed);
+
 /**
- * Swarms at `at`: refused (the very same state) unless `canSwarm`. Pays
- * `jellyGain` into royal jelly, counts the swarm, founds the next hive from a
- * seed derived from this one (`nextSeed`), in the arc the new count gives,
- * with every unsealed planet's sanctum an ordinary qliphah and the ♄ sanctum
- * mapped once the jelly paid in all, this swarm's included, reaches
- * `saturnJelly`, its Supernals cell open once the Abyss is crossed, then furnishes it
- * from the Queen row: its starting kit, permanent Conduit and starting honey.
- * Hive honey, Tide, absorbed qi, sign and decan levels and the report are cleared, and
- * the swarm joins the history. Everything else, real-life progress and the
- * Queen row above all, is kept.
+ * The hive founding would deploy now: `nextHive` furnished from the Queen row
+ * bought so far (its starting kit and permanent Conduit). What the bivouac's
+ * map shows, each purchase at once.
+ */
+export const foundedHive = (state: GameState): Hive => furnish(nextHive(state), state.queen);
+
+/**
+ * Swarms at `at`, into the bivouac (ADR 0010): refused (the very same state)
+ * unless `canSwarm`. Pays `jellyGain` into royal jelly, counts the swarm and
+ * fixes the next hive's seed, derived from this one (`nextSeed`). The hive is
+ * the next one's arrangement, laid out from that seed in the arc the new count
+ * gives, with every unsealed planet's sanctum an ordinary qliphah and the ♄
+ * sanctum mapped once the jelly paid in all, this swarm's included, reaches
+ * `saturnJelly`, its Supernals cell open once the Abyss is crossed; it is
+ * furnished only when founded (`found`). Honey, hive honey, Tide, absorbed
+ * qi, sign and decan levels and the report are cleared, and the swarm joins
+ * the history. Everything else, real-life progress and the Queen row above
+ * all, is kept.
  */
 export function swarm(state: GameState, at: number): GameState {
   if (!canSwarm(state)) return state;
@@ -109,19 +120,27 @@ export function swarm(state: GameState, at: number): GameState {
   const swarms = state.swarms + 1;
   const seed = nextSeed(state.seed, swarms);
   const entry: SwarmEntry = { kind: 'swarm', at, jelly, swarms };
+  const paid: GameState = { ...state, seed, swarms, royalJelly: add(state.royalJelly, jelly), history: [...state.history, entry] };
   return {
-    ...state,
-    seed,
-    swarms,
-    royalJelly: add(state.royalJelly, jelly),
-    hive: furnish(generateHive(seed, swarms, state.unsealed, add(jellyPaid(state), jelly), state.abyssCrossed), state.queen),
-    honey: queenEffect(state.queen, 'startingHoney'),
+    ...paid,
+    bivouac: true,
+    hive: nextHive(paid),
+    honey: ZERO,
     hiveHoney: ZERO,
     tide: ZERO,
     absorbed: {},
     zodiac: {},
     decans: {},
     report: null,
-    history: [...state.history, entry],
   };
+}
+
+/**
+ * Founds the hive the bivouac waited on, ending it: the next hive generated
+ * from the seed the swarm fixed, furnished from the Queen row (`foundedHive`),
+ * with the starting honey it buys. Refused (the very same state) outside the bivouac.
+ */
+export function found(state: GameState): GameState {
+  if (!state.bivouac) return state;
+  return { ...state, bivouac: false, hive: foundedHive(state), honey: queenEffect(state.queen, 'startingHoney') };
 }

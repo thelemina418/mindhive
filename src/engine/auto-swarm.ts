@@ -6,7 +6,7 @@
  */
 import { eq, floor, gte, type Num } from './num';
 import { arcOf, arcRules } from './arc';
-import { canSwarm, jellyGain, swarm } from './swarm';
+import { canSwarm, found, jellyGain, swarm } from './swarm';
 import type { AutoSwarm, GameState } from './state';
 
 /** Whether `threshold` is one auto-swarm can be set to: a non-negative whole number of royal jelly. */
@@ -40,13 +40,15 @@ export function setAutoSwarm(state: GameState, setting: AutoSwarm): GameState {
  * breather's end, a report answered Working), before auto-buy: in an arc
  * whose rules have `autoSwarm`, with it on, the same swarm as the player's
  * (`swarm`, so refused with a report owed or outside tending) once
- * `jellyGain` reaches the threshold. The report just made is kept, recording
- * the jelly paid as `swarmed`. Otherwise the very same state.
+ * `jellyGain` reaches the threshold. It passes through the bivouac, founding
+ * the next hive at once with nothing bought on the Queen row (#111 adds its
+ * buys). The report just made is kept, recording the jelly paid as
+ * `swarmed`. Otherwise the very same state.
  */
 export function autoSwarm(state: GameState, at: number): GameState {
   const { on, threshold } = state.autoSwarm;
   if (!arcRules(arcOf(state)).autoSwarm || !on || threshold === null || !canSwarm(state)) return state;
   const jelly = jellyGain(state);
   if (!gte(jelly, threshold)) return state;
-  return { ...swarm(state, at), report: state.report && { ...state.report, swarmed: jelly } };
+  return { ...found(swarm(state, at)), report: state.report && { ...state.report, swarmed: jelly } };
 }

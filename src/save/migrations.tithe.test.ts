@@ -14,11 +14,11 @@ const v23 = (state: GameState): string => {
 };
 
 describe('the tithe in a save', () => {
-  it('is in version 24, the version written', () => {
+  it('is in every version written since 24', () => {
     const storage = fakeStorage();
     createSaveStore(storage).save(played);
-    expect(JSON.parse(storage.data.get(KEY)!).version).toBe(24);
-    expect(SAVE_VERSION).toBe(24);
+    expect(JSON.parse(storage.data.get(KEY)!).version).toBeGreaterThanOrEqual(24);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(24);
   });
 
   it('loads a version-23 save as Light, and nothing else changed', () => {

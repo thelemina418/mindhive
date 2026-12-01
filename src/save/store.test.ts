@@ -218,7 +218,7 @@ describe('save store', () => {
       const past = conquerSanctum('Venus', conquerSanctum('Mercury'));
       const once = apply(past, { type: 'swarm', at: 5_000_000 });
       const bought = apply(once, { type: 'buyQueen', item: 'multiplier', max: true, at: 5_000_000 });
-      return apply({ ...bought, unsealed: ['Mercury', 'Venus'] }, { type: 'swarm', at: 9_000_000 });
+      return apply({ ...apply(bought, { type: 'found', at: 5_000_000 }), unsealed: ['Mercury', 'Venus'] }, { type: 'swarm', at: 9_000_000 });
     };
 
     it('round-trips exactly, jelly, Queen levels, swarm count and swarm history included', () => {
