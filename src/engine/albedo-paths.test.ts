@@ -249,10 +249,12 @@ describe('Mem (♂–☿): a conquest weakens each qliphah beside it by 10% of i
   const W_SOUTH: Hex = { q: -2, r: 1 };
   /**
    * The absorbed qi once Sol on A has conquered TARGET, with `west` laid out
-   * apart. In Nigredo, so no target is picked after the conquest.
+   * apart. Every other qliphah is Earth-locked, which no glyph here tints, so
+   * no target is picked after the conquest.
    */
   const afterConquest = (absorbed: Record<CellKey, Num>, ...west: [Hex, Variety][]) => {
-    const s = layout({ glyphs: at([A, 'Sol'], ...west), target: TARGET, absorbed: { [keyOf(TARGET)]: D(999), ...absorbed }, swarms: 0 });
+    const locks = Object.fromEntries(cellsWithin(3).map(keyOf).filter((k) => k !== keyOf(TARGET)).map((k) => [k, 'Earth' as const]));
+    const s = layout({ glyphs: at([A, 'Sol'], ...west), target: TARGET, locks, absorbed: { [keyOf(TARGET)]: D(999), ...absorbed }, swarms: 0 });
     const after = advance(startFocus(s, 0, 90), 60, 'focus');
     expect(after.hive.conquered).toContain(keyOf(TARGET));
     return Object.fromEntries(Object.entries(after.absorbed).map(([k, n]) => [k, n.toNumber()]));

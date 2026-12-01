@@ -20,6 +20,18 @@ const target = (cell: Hex): Action => ({ type: 'target', cell, at: 0 });
 /** Sol on B and Luna on A, targeting the qliphah beside A only: 0.252 qi/s diverted in focus. */
 const puzzle = () => run(initialState(), place('Sol', B), place('Luna', A), target(BESIDE_A));
 
+/**
+ * The puzzle with every other qliphah Earth-locked, which neither glyph tints,
+ * so the hive has nothing to target itself once BESIDE_A falls.
+ */
+function alone(): GameState {
+  const s = puzzle();
+  const cells = Object.fromEntries(
+    Object.entries(s.hive.cells).map(([k, c]) => [k, c.kind === 'sealed' && k !== K ? { ...c, lock: 'Earth' as const } : c]),
+  );
+  return { ...s, hive: { ...s.hive, cells } };
+}
+
 describe('absorbing', () => {
   it('reports the share of a qliphah’s resistance absorbed, 0 before any', () => {
     expect(absorbedShare(puzzle(), BESIDE_A)).toBe(0);
@@ -48,7 +60,7 @@ describe('conquering', () => {
   });
 
   it('leaves the cell open and placeable, the target and its absorbed qi gone, and rates from the new layout', () => {
-    const s = advance(startFocus(puzzle(), 0, 90), 4000, 'focus');
+    const s = advance(startFocus(alone(), 0, 90), 4000, 'focus');
     expect(s.hive.target).toBeNull();
     expect(s.absorbed).toEqual({});
     // A now borders three qliphoth (drain 15%): Luna passes 1.26 → 1.071 honey/s, nothing diverted.
@@ -62,13 +74,13 @@ describe('conquering', () => {
   });
 
   it('carries no qi beyond the resistance over', () => {
-    const s = advance(startFocus(puzzle(), 0, 90), 10_000, 'focus');
+    const s = advance(startFocus(alone(), 0, 90), 10_000, 'focus');
     expect(s.absorbed).toEqual({});
   });
 
   it('gives the same result in one advance or many small ones', () => {
-    const once = advance(startFocus(puzzle(), 0, 90), 5000, 'focus');
-    let many = startFocus(puzzle(), 0, 90);
+    const once = advance(startFocus(alone(), 0, 90), 5000, 'focus');
+    let many = startFocus(alone(), 0, 90);
     for (let i = 0; i < 500; i++) many = advance(many, 10, 'focus');
     expect(many.hive.conquered).toEqual([K]);
     // Up to 1000 / 0.252 s at 0.756 honey/s (3 000 honey), the rest at 1.071.
@@ -133,7 +145,13 @@ describe('the session’s conquest', () => {
   });
 
   it('reports the cell conquered, and no share once no target remains', () => {
-    expect(conquestOf(session(4000))).toEqual({ gained: 0, conquered: [K], unsealed: [] });
+    expect(conquestOf(session(4000, alone()))).toEqual({ gained: 0, conquered: [K], unsealed: [] });
+  });
+
+  it('reports the share of the next target the hive picked itself, after a conquest', () => {
+    const c = conquestOf(session(4000));
+    expect(c?.conquered).toEqual([K]);
+    expect(c?.gained).toBeGreaterThan(0);
   });
 
   it('is null with no target and nothing conquered', () => {
@@ -190,7 +208,8 @@ describe('conquest in hidden focus', () => {
   });
 
   it('Working conquers when the held diversion meets the resistance', () => {
-    const ended = apply(advanceTo(hidden(), 5000 * 1000), { type: 'endFocus', at: 5000 * 1000 });
+    const hiddenAlone = apply(advanceTo(startFocus(alone(), 0, 90), 0), { type: 'hide', at: 0 });
+    const ended = apply(advanceTo(hiddenAlone, 5000 * 1000), { type: 'endFocus', at: 5000 * 1000 });
     expect(ended.hive.cells[K]!.kind).toBe('sealed');
     const working = apply(ended, { type: 'answerHonesty', working: true, at: 5000 * 1000 });
     expect(working.hive.cells[K]).toEqual({ kind: 'open' });
