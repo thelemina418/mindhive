@@ -36,14 +36,14 @@ const ui = (state: GameState, inspected: Inspected | null = null) => {
 };
 
 describe('the auto-swarm control', () => {
-  it('reads Auto-swarm · off, or the threshold it is set at', () => {
+  it('reads Auto-swarm · off, or Auto-swarm at the threshold it is set at', () => {
     expect(ui(rubedo()).button('Auto-swarm · off')).toBeDefined();
-    expect(ui(rubedo({ on: true, threshold: D(40) })).button('Auto-swarm · at 40 royal jelly')).toBeDefined();
+    expect(ui(rubedo({ on: true, threshold: D(40) })).button('Auto-swarm at 40 jelly')).toBeDefined();
     expect(ui(rubedo({ on: false, threshold: D(40) })).button('Auto-swarm · off')).toBeDefined();
   });
 
   it('is absent before the crossing', () => {
-    expect(ui(reveal({ ...rubedo(), abyssCrossed: false })).html()).not.toContain('Auto-swarm ·');
+    expect(ui(reveal({ ...rubedo(), abyssCrossed: false })).html()).not.toContain('Auto-swarm');
   });
 
   it('is drawn disabled in focus and in a breather, opening nothing', () => {
@@ -104,7 +104,7 @@ describe('the auto-swarm Inspector', () => {
     const u = ui(rubedo(), 'autoSwarm');
     u.click('Turn on at 17');
     const on = apply(rubedo(), u.sent[0]!);
-    expect(ui(on).button('Auto-swarm · at 17 royal jelly')).toBeDefined();
+    expect(ui(on).button('Auto-swarm at 17 jelly')).toBeDefined();
   });
 });
 

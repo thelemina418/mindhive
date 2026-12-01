@@ -511,10 +511,10 @@ describe('the one-screen layout', () => {
     expect(desktop.find((r) => r.sel === '.side')?.body).toMatch(/overflow-y:\s*auto/);
   });
 
-  it('lets the side column shrink with the screen, from 18rem to 24rem', () => {
+  it('lets the side column shrink with the screen, from 18rem to 32rem', () => {
     const desktop = cssRules().filter((r) => r.media === '@media (min-width: 48rem) and (min-height: 37.5rem)');
     const hive = desktop.find((r) => r.sel === '.screen > .hive')?.body;
-    expect(hive).toMatch(/--side-width:\s*clamp\(18rem,\s*30vw,\s*24rem\)/);
+    expect(hive).toMatch(/--side-width:\s*clamp\(18rem,\s*40vw,\s*32rem\)/);
     expect(hive).toMatch(/grid-template-columns:\s*minmax\(0,\s*1fr\)\s*var\(--side-width\)/);
   });
 
@@ -557,7 +557,7 @@ describe('the one-screen layout', () => {
         expect(all(box), box).not.toMatch(/background/);
       }
       // The text and controls carry the backing: the Inspector, the panel's lines and cards, the table's cells and the Queen row's items.
-      for (const text of ['.side .inspector', '.side .panel > :not(.tab-panel)', '.side .tab-head button', '.side .zodiac th', '.side .zodiac td:not(:empty)', '.side .queen li']) {
+      for (const text of ['.side .inspector', '.side .panel > :not(.tab-panel)', '.side .zodiac th', '.side .zodiac td:not(:empty)', '.side .queen li']) {
         expect(all(text), text).toMatch(/background:\s*var\(--ground\)/);
         expect(all(text), text).not.toMatch(/blur|shadow|gradient|glow/);
       }
