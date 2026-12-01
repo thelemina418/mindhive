@@ -4,7 +4,7 @@ import { signal } from '@preact/signals';
 import type { VNode } from 'preact';
 import { advance, apply, CONCEPTS, initialState, PLANET_SYMBOL, TUNING, type Action, type Concept, type GameState, type Planet } from '../engine/engine';
 import { App, type View } from './App';
-import { entryFor } from './Grimoire';
+import { entryFor, Grimoire } from './Grimoire';
 import { findAll } from './vnode.test-helper';
 
 // philosophy.md, Words rule 4 (as in copy.test.ts).
@@ -213,5 +213,62 @@ describe('the Grimoire', () => {
     expect(u.view.value).toBe('hive');
     expect(u.entry.value).toBeNull();
     expect(u.grimoireButton().props['data-unseen']).toBe(true);
+  });
+});
+
+describe('the Tree (#96)', () => {
+  /** The Grimoire over `s`, the Tree opened, its dispatches and the entry opened collected. */
+  const tree = (s: GameState) => {
+    const entry = signal<Concept | null>('Tree');
+    const sent: Action[] = [];
+    const state: GameState = { ...s, grimoire: { appeared: [...s.grimoire.appeared, 'Paths', 'Tree'], seen: [] } };
+    const out = Grimoire({ state, entry, dispatch: (a) => sent.push(a), now: () => 0 });
+    const paths = findAll(out, (n) => n.props['data-tree-path'] !== undefined);
+    const pathOf = (name: string) => paths.find((n) => n.props['data-tree-path'] === name)!;
+    const stateOf = (name: string) => String(pathOf(name).props.class).split(' ').find((c) => ['lit', 'possible', 'locked'].includes(c));
+    return { out, entry, sent, paths, pathOf, stateOf };
+  };
+
+  /** Sol beside the Heart and Luna behind it: Samekh active. */
+  const samekh = (): GameState => {
+    const s = initialState();
+    const cells = { ...s.hive.cells, '1,0': { kind: 'open' } as const, '2,0': { kind: 'open' } as const };
+    const contents = { '1,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' }, '2,0': { kind: 'glyph', planet: 'Moon', variety: 'Luna' } } as const;
+    return { ...s, hive: { ...s.hive, cells, contents } };
+  };
+
+  it('is an entry of its own, with words under the limit', () => {
+    expect(CONCEPTS).toContain('Tree');
+    expect(entryFor('Tree').title).toBe('The Tree');
+  });
+
+  it('draws the ten sephiroth and the 22 paths, the anchors labelled as copy names them', () => {
+    const t = tree(samekh());
+    expect(t.paths).toHaveLength(22);
+    const spheres = findAll(t.out, (n) => n.props['data-sephirah'] !== undefined);
+    expect(spheres).toHaveLength(10);
+    const labels = spheres.map((n) => String(n.props['aria-label']));
+    for (const label of ['Heart', 'Supernals', 'ring 5', '☉', '☽', '☿', '♀', '♂', '♃', '♄']) expect(labels).toContain(label);
+  });
+
+  it('marks each path lit, possible in this arc, or locked to a later arc', () => {
+    const t = tree(samekh());
+    expect(t.stateOf('Samekh')).toBe('lit');
+    expect(t.stateOf('Ayin')).toBe('possible');
+    expect(t.stateOf('Teth')).toBe('locked');
+    expect(t.stateOf('Beth')).toBe('locked');
+    const albedo = tree({ ...samekh(), swarms: 1 });
+    expect(albedo.stateOf('Teth')).toBe('possible');
+    expect(albedo.stateOf('Zain')).toBe('locked');
+  });
+
+  it('opens a path’s own entry once it has one, else the Paths entry', () => {
+    const t = tree(samekh());
+    (t.pathOf('Samekh').props.onClick as () => void)();
+    expect(t.entry.value).toBe('Paths');
+    const rubedo: GameState = { ...samekh(), swarms: 1, unsealed: ['Saturn'], abyssCrossed: true, grimoire: { appeared: ['Gimel'], seen: [] } };
+    const r = tree(rubedo);
+    (r.pathOf('Gimel').props.onClick as () => void)();
+    expect(r.entry.value).toBe('Gimel');
   });
 });
