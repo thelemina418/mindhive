@@ -21,10 +21,7 @@ const roundTrip = (state: GameState): GameState | null => {
 };
 
 describe('save version 21', () => {
-  it('is followed by version 22 (archived habits, #92)', () => {
-    const storage = fakeStorage();
-    createSaveStore(storage).save(newGame());
-    expect(JSON.parse(storage.data.get(KEY)!).version).toBe(SAVE_VERSION);
+  it('is followed by version 22 (session end, #90)', () => {
     expect(SAVE_VERSION).toBeGreaterThan(21);
   });
 

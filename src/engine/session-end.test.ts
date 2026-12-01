@@ -58,9 +58,9 @@ describe('the end of a session', () => {
   });
 
   describe('with hidden time', () => {
-    /** 30 min visible, 20 min hidden, then End focus. */
+    /** A 30-minute session: 30 min visible, then 20 min hidden past the plan, then End focus. */
     function owing(): GameState {
-      let s = startFocus(hived(), 0, 50);
+      let s = startFocus(hived(), 0, 30);
       s = advance(s, 1800, 'focus');
       s = apply(s, { type: 'hide', at: 1_800_000 });
       s = advance(s, 1200, 'focus');

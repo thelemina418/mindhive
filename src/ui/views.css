@@ -18,7 +18,8 @@
 .begin-focus .begin-actions::before,
 .almanac .habit::before,
 .almanac .save::before,
-.almanac .clear-save::before {
+.almanac .clear-save::before,
+.almanac .settings::before {
   content: '';
   position: absolute;
   top: 0;
@@ -425,13 +426,31 @@ button.quiet:hover {
   padding: 0.5rem 0 0;
 }
 
-/* In one column the Save disclosure follows the habits, above a history that only grows. */
+/* In one column the Save disclosure follows the habits, then Settings, above a history that only grows. */
 .almanac .save {
   order: 1;
 }
 
-.almanac .log {
+/* Settings: its label, then its toggles on one wrapping line, under a faint rule like Save's. */
+.almanac .settings {
   order: 2;
+  position: relative;
+  max-width: 30rem;
+  padding: 0.5rem 0 0;
+}
+
+.almanac .settings h3 {
+  margin: 0 0 0.5rem;
+}
+
+.almanac .settings div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.almanac .log {
+  order: 3;
 }
 
 .almanac .save summary {
@@ -470,10 +489,11 @@ button.quiet:hover {
 @media (min-width: 64rem) {
   .almanac {
     grid-template-columns: minmax(0, 30rem) minmax(0, 36rem);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto auto 1fr;
     grid-template-areas:
       'main log'
-      'save log';
+      'save log'
+      'settings log';
     column-gap: 4rem;
     padding: 1.5rem 2rem 2rem;
   }
@@ -488,6 +508,11 @@ button.quiet:hover {
 
   .almanac .save {
     grid-area: save;
+    align-self: start;
+  }
+
+  .almanac .settings {
+    grid-area: settings;
     align-self: start;
   }
 }

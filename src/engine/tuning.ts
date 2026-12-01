@@ -130,6 +130,12 @@ export const TUNING = {
    */
   focusLengths: { presets: [25, 50, 90] as readonly number[], min: 10, max: 180, untimed: 180 },
   /**
+   * Away time (spec 11): in an untimed session, a hidden stretch longer than
+   * this many seconds is held for the honesty report, all of it; a shorter one
+   * counts as working.
+   */
+  awayStretch: 30 * 60,
+  /**
    * The planet levels that, in Nigredo, bring a Grimoire entry for the variety
    * to come (spec 03). They grant +1 allowance like any other level.
    */

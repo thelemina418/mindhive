@@ -1,7 +1,7 @@
 /** The Philosopher's Stone (#52): Spirit at the Heart fills it in Rubedo instead of making honey. */
 import { describe, expect, it } from 'vitest';
 import { advance, apply, disclosure, fillStone, grimoireEntries, hiveRates, reveal, STAGES, stoneOpen, stoneStage, stoneTotal, SWARM, TUNING, type GameState } from './engine';
-import { startFocus } from './focus.test-helper';
+import { hiddenFocus, startFocus } from './focus.test-helper';
 import { GOALS } from './goal';
 import { D, eq, gt, gte, mul } from './num';
 import { swarmsPaying } from './saturn.test-helper';
@@ -49,25 +49,24 @@ describe('filling the Stone', () => {
 });
 
 describe('hidden focus', () => {
-  /** A focus session with 100 s hidden, then ended so the report is owed. */
-  const owed = () => {
-    const hidden = apply(focusing(), { type: 'hide', at: 0 });
-    return apply(advance(hidden, 100, 'focus'), { type: 'endFocus', at: 100_000 });
-  };
+  /** An untimed session hidden from its start for over 30 minutes (`AWAY` s), then ended so the report is owed. */
+  const AWAY = TUNING.awayStretch + 10;
+  const owed = () => apply(hiddenFocus(laid(FOUR, rubedo()), 0, AWAY), { type: 'endFocus', at: AWAY * 1000 });
 
   it('holds the Stone’s Spirit for the report: Working fills it, Not working fills nothing', () => {
     const s = owed();
     expect(eq(s.stone, 0)).toBe(true);
-    const spirit = mul(hiveRates(s).spirit, 100);
-    expect(eq(apply(s, { type: 'answerHonesty', working: true, at: 100_000 }).stone, spirit)).toBe(true);
-    expect(eq(apply(s, { type: 'answerHonesty', working: false, at: 100_000 }).stone, 0)).toBe(true);
+    const spirit = mul(hiveRates(s).spirit, AWAY);
+    expect(eq(apply(s, { type: 'answerHonesty', working: true, at: AWAY * 1000 }).stone, spirit)).toBe(true);
+    expect(eq(apply(s, { type: 'answerHonesty', working: false, at: AWAY * 1000 }).stone, 0)).toBe(true);
   });
 
   it('takes back nothing already credited when answered Not working', () => {
-    const trusted = advance(focusing(), 50, 'focus');
-    const hidden = advance(apply(trusted, { type: 'hide', at: 50_000 }), 100, 'focus');
-    const ended = apply(hidden, { type: 'endFocus', at: 150_000 });
-    expect(eq(apply(ended, { type: 'answerHonesty', working: false, at: 150_000 }).stone, trusted.stone)).toBe(true);
+    const trusted = advance(startFocus(laid(FOUR, rubedo()), 0, null), 50, 'focus');
+    const hidden = advance(apply(trusted, { type: 'hide', at: 50_000 }), AWAY, 'focus');
+    const ended = apply(hidden, { type: 'endFocus', at: (50 + AWAY) * 1000 });
+    expect(ended.honesty).not.toBeNull();
+    expect(eq(apply(ended, { type: 'answerHonesty', working: false, at: (50 + AWAY) * 1000 }).stone, trusted.stone)).toBe(true);
   });
 });
 
