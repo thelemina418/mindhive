@@ -97,10 +97,11 @@ export function beginFromDraft(state: GameState, d: BeginDraft, dispatch: (actio
  */
 function writePlan(state: GameState, d: BeginDraft, dispatch: (action: Action) => void, at: number): void {
   const minutes = lengthOf(d);
-  const habit = !d.creating && activeHabit(state, d.habit) ? d.habit! : undefined;
+  const habit = d.creating ? undefined : activeHabit(state, d.habit)?.id;
   const length = minutes === null ? 'untimed' : isFocusLength(minutes) ? minutes : undefined;
   if (habit === undefined && length === undefined) return;
-  dispatch({ type: 'setPlan', ...(habit !== undefined && { habit }), ...(length !== undefined && { length }), at });
+  // setPlan leaves a field given as undefined as it was.
+  dispatch({ type: 'setPlan', habit, length, at });
 }
 
 /** A new habit's starting choice: no name yet, attuned to the first unsealed planet. */

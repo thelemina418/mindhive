@@ -386,8 +386,8 @@ export const session = (mode: Mode, since: number | null, habit: string | null =
 export type Action =
   /** `minutes` null begins an untimed session. */
   | { readonly type: 'beginFocus'; readonly habit: string; readonly minutes: number | null; readonly at: number }
-  /** Sets the plan's habit and/or length as the Begin focus sheet changes; tending only. */
-  | { readonly type: 'setPlan'; readonly habit?: string; readonly length?: Length; readonly at: number }
+  /** Sets the plan's habit and/or length as the Begin focus sheet changes; tending only. A field absent or undefined is left as it was. */
+  | { readonly type: 'setPlan'; readonly habit?: string | undefined; readonly length?: Length | undefined; readonly at: number }
   | { readonly type: 'endFocus'; readonly at: number }
   | { readonly type: 'pause'; readonly at: number }
   | { readonly type: 'resume'; readonly at: number }
