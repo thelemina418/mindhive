@@ -34,8 +34,8 @@ export const played: GameState = {
   clock: 1_700_000_600_000,
   // The running session's honey so far is all this hive has made (the honey held is edited in).
   hiveHoney: D(1200),
-  // It holds honey enough for ♌ Leo, so the Zodiac has appeared, as play would have revealed it.
-  grimoire: HONEY_SHOWN,
+  // It holds honey enough for ♌ Leo, so the Zodiac has appeared, and its 50-minute session will bank a breather, so the Breather has (#91), as play would have revealed them.
+  grimoire: { appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Breather', 'Zodiac'], seen: [] },
 };
 
 /** Mid-focus and hidden, with provisional time held and a report still owed, each holding diversion into the target. */
