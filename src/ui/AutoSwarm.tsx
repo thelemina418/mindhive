@@ -1,13 +1,13 @@
 import { D, fmt, type Num } from '../engine/num';
 import { jellyGain, lastSwarmJelly, type Action, type AutoSwarm, type GameState } from '../engine/engine';
 
-/** The control's words: `Auto-swarm · off`, or `Auto-swarm · at <n> royal jelly` while on. */
+/** The control's words: `Auto-swarm · off`, or `Auto-swarm at <n> jelly` while on (spec 13). */
 export const autoSwarmLabel = ({ autoSwarm: { on, threshold } }: GameState): string =>
-  on && threshold ? `Auto-swarm · at ${fmt(threshold)} royal jelly` : 'Auto-swarm · off';
+  on && threshold ? `Auto-swarm at ${fmt(threshold)} jelly` : 'Auto-swarm · off';
 
 /**
- * The auto-swarm control beside the Swarm button (spec 08, #55), shown in
- * from the crossing. Clicking it opens the Inspector on auto-swarm; in focus,
+ * The auto-swarm control (spec 08, #55), a standing setting in the side
+ * column (spec 13), shown from the crossing. Clicking it opens the Inspector on auto-swarm; in focus,
  * a breather or with honesty owed it is drawn disabled and opens nothing.
  */
 export function AutoSwarmControl({ state, disabled, onOpen }: { state: GameState; disabled: boolean; onOpen: () => void }) {

@@ -156,11 +156,10 @@ describe('the Zodiac tab', () => {
     expect(findAll(leo, (n) => n.type === 'td')).toHaveLength(3);
   });
 
-  it('puts Auto-buy in the tab’s header, outside the table', () => {
+  it('leaves Auto-buy to the standing settings, outside the table', () => {
     const v = open(reveal({ ...initialState(), honey: D(60), swarms: 1, unsealed: ['Saturn'] }));
-    const head = v.all(hasClass('tab-head'));
-    expect(head).toHaveLength(1);
-    expect(v.buttons(head)).toEqual(['Auto-buy · on']);
+    expect(v.all(hasClass('tab-head'))).toHaveLength(0);
+    expect(v.buttons(v.all((n) => n.props['aria-label'] === 'Standing settings'))).toEqual(['Auto-buy · on']);
     expect(findAll(table(v), (n) => n.props['data-auto-buy'] !== undefined)).toHaveLength(0);
   });
 

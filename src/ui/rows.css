@@ -73,13 +73,6 @@
   overflow-x: auto;
 }
 
-/* The tab's header: its one control, set to the right above the table. */
-.tab-head {
-  display: flex;
-  justify-content: flex-end;
-  margin: 0 0 0.25rem;
-}
-
 /*
  * The planet row (spec 10): the seven planets, then the sigils, one row under
  * the ledger in every mode. Readouts first: no rule at rest, a clear one on

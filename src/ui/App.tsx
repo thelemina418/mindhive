@@ -18,6 +18,7 @@ import type { BeginDraft } from './BeginFocusDialog';
 import { SessionBar } from './SessionBar';
 import { BreatherNote } from './BreatherNote';
 import { Ledger } from './Ledger';
+import { StandingSettings } from './StandingSettings';
 import { SwarmDialog } from './SwarmDialog';
 import { Finale } from './Finale';
 import { Opening } from './Opening';
@@ -247,7 +248,6 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         now={now}
         onSelect={(sign) => (inspected.value = sign)}
         onSelectDecan={(decan) => (inspected.value = decan)}
-        autoBuy={shows.has('autoBuy')}
         decans={shows.has('decans')}
       />
     ),
@@ -279,11 +279,9 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       <Ledger
         state={s}
         spirit={rates.spirit}
-        shows={{ spirit: shows.has('spirit'), jelly: shows.has('jelly'), goal: shows.has('goal'), target: shows.has('target'), swarm: shows.has('swarm'), autoSwarm: shows.has('autoSwarm') }}
+        shows={{ spirit: shows.has('spirit'), jelly: shows.has('jelly'), goal: shows.has('goal'), target: shows.has('target'), swarm: shows.has('swarm') }}
         acting={acting}
         onSwarm={() => swarming && (swarming.value = true)}
-        onAutoSwarm={() => (inspected.value = 'autoSwarm')}
-        onTithe={(tithe) => dispatch({ type: 'setTithe', tithe, at: now() })}
         onHoney={() => (inspected.value = HEART)}
         onGoalHint={openHint}
       >
@@ -360,6 +358,15 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               {!focus && s.breather && <p class="calm">Step away. The hive is working.</p>}
               {/* What a session fills of the Stone, once disclosed (#52). */}
               {!tending && shows.has('stone') && <StoneBar state={s} />}
+              {/* The standing settings, each line as disclosed (spec 13); drawn disabled outside tending. */}
+              <StandingSettings
+                state={s}
+                shows={{ tithe: shows.has('target'), autoBuy: shows.has('autoBuy'), autoSwarm: shows.has('autoSwarm') }}
+                acting={acting}
+                onTithe={(tithe) => dispatch({ type: 'setTithe', tithe, at: now() })}
+                onAutoBuy={(on) => dispatch({ type: 'setAutoBuy', on, at: now() })}
+                onAutoSwarm={() => (inspected.value = 'autoSwarm')}
+              />
               <TabStrip tabs={tabs} open={tabOpen} tab={tab} />
               <div key={tabOpen} class="tab-panel" id="tab-panel" role={tabs.length > 1 ? 'tabpanel' : undefined} aria-labelledby={tabs.length > 1 ? `tab-${tabOpen}` : undefined}>
                 {panels[tabOpen]()}

@@ -287,22 +287,43 @@ button.clock:focus-visible {
   overflow-wrap: anywhere;
 }
 
-/* The tithe (spec 12): three joined segments beside the Conquest bar, kept together on one line. */
-.ledger .tithe {
+/* The standing settings (spec 13): a line each at the head of the side column, the setting's name then its control. */
+.standing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin: 0 0 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.standing .setting {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.standing button {
+  padding: 0.1rem 0.5rem;
+}
+
+/* A setting outside tending (spec 11): drawn disabled, never removed. */
+.standing button[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* The tithe (spec 12): three joined segments, kept together on one line. */
+.tithe {
   display: inline-flex;
   white-space: nowrap;
 }
 
-.ledger .tithe button {
-  padding: 0.1rem 0.5rem;
-}
-
-.ledger .tithe button + button {
+.tithe button + button {
   margin-left: -1px;
 }
 
 /* The tithe set: an engraved double rule, as the chosen session length is. */
-.ledger .tithe button[aria-pressed='true'] {
+.tithe button[aria-pressed='true'] {
   position: relative;
   border: 3px double var(--gold);
   padding: calc(0.1rem - 2px) calc(0.5rem - 2px);
@@ -313,7 +334,7 @@ button.clock:focus-visible {
   text-align: start;
 }
 
-/* Swarm, Auto-swarm and the tithe outside tending (spec 11): drawn disabled, never removed, as a disabled control is. */
+/* Swarm outside tending (spec 11): drawn disabled, never removed, as a disabled control is. */
 .ledger button[aria-disabled='true'] {
   opacity: 0.4;
   cursor: default;
@@ -382,7 +403,6 @@ button.clock:focus-visible {
  */
 .side .inspector,
 .side .panel > :not(.tab-panel),
-.side .tab-head button,
 .side .zodiac th,
 .side .zodiac td:not(:empty),
 .side .queen li {
