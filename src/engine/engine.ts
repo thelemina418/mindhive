@@ -275,13 +275,13 @@ function passWithin(state: GameState, seconds: number, mode: Mode): GameState {
 
 /**
  * Adds `diverted` to the held diversion (the stretch's, in an untimed
- * session), capped with what provisional time already holds at the target's
- * remaining resistance `left`.
+ * session), capped at the target's remaining resistance `left`. Anything
+ * held beyond it when applied is absorbed by conquering (`absorb`).
  */
 function hold(state: GameState, left: Num, diverted: Num): GameState {
   const s = state.session;
   if (holdsInStretch(state)) {
-    const held = min(sub(left, s.provisional.diverted), add(s.stretch.diverted, diverted));
+    const held = min(left, add(s.stretch.diverted, diverted));
     return { ...state, session: { ...s, stretch: { ...s.stretch, diverted: held } } };
   }
   const held = min(left, add(s.provisional.diverted, diverted));
