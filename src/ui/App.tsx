@@ -10,7 +10,7 @@ import { Inspector, inspectedCell, type Inspected } from './Inspector';
 import { PlanetRow } from './PlanetRow';
 import { PathsStrip } from './PathsStrip';
 import { HeldGlyph, type Pointer } from './HeldGlyph';
-import { honeyChange, placementPreview, placing } from './preview';
+import { honeyChange, offHive, placementPreview, placing } from './preview';
 import { ZodiacTab } from './ZodiacTab';
 import { QueenRow } from './QueenRow';
 import { StoneBar } from './Stone';
@@ -294,7 +294,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         <PlanetRow
           state={s}
           tending={tending}
-          picked={shown?.from === 'allowance' ? shown.variety : shown?.from === 'sigils' ? shown.sigil : null}
+          picked={shown && offHive(shown)}
           expanded={tending && isPlanet(selected) ? selected : null}
           onPlanet={onPlanet}
           onPick={onPick}

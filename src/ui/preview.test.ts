@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { apply, initialState, keyOf, type Action, type GameState, type Hex, type Variety } from '../engine/engine';
-import { honeyChange, placementPreview } from './preview';
+import { apply, hiveRates, initialState, keyOf, type Action, type GameState, type Hex, type Variety } from '../engine/engine';
+import { honeyChange, placementPreview, placing } from './preview';
+import { D } from '../engine/num';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -60,5 +61,13 @@ describe('placementPreview', () => {
     const s = run(initialState(), place('Sol', A));
     const held = { from: 'allowance', variety: 'Luna' } as const;
     expect(placementPreview(s, held, B)).toBe(placementPreview(s, { ...held }, B));
+  });
+
+  it('previews the placement alone: with honey to spend and auto-buy on, no sign level comes with it', () => {
+    const s = { ...run(opened(C), place('Sol', A)), honey: D(1e9), autoBuy: true };
+    const held = { from: 'allowance', variety: 'Luna' } as const;
+    const laidOut = { ...s, hive: apply(s, placing(s, held, B, 0)).hive };
+    expect(placementPreview(s, held, B).honey.after.eq(hiveRates(laidOut).honey)).toBe(true);
+    expect(apply(s, placing(s, held, B, 0)).zodiac).toBe(s.zodiac);
   });
 });
