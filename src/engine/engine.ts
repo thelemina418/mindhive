@@ -8,7 +8,7 @@ import { clearTarget, setTarget, targetUnlocked } from './target';
 import { absorbing, conquer, unabsorbed } from './conquest';
 import { markSeen, openingGrimoire, reveal } from './grimoire';
 import { archiveHabit, createHabit, reattune, renameHabit, restoreHabit, setIntention } from './habits';
-import { answerHonesty, away, beginFocus, closeStretch, credit, elapsedSeconds, endFocus, endsAfter, holdsAway, holdsInStretch, join, pauseFocus } from './focus';
+import { answerHonesty, away, beginFocus, closeStretch, credit, elapsedSeconds, endFocus, endsAfter, holdsAway, holdsInStretch, join, pauseFocus, setPlan } from './focus';
 import { breathe, breatherHoney, breatherSpirit, endBreather, skipBreather, takeBreather } from './breather';
 import { fillStone, stoneFilled, stoneRate, stoneTotal } from './stone';
 import { buySign } from './zodiac';
@@ -130,6 +130,8 @@ function applyAction(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'beginFocus':
       return beginFocus(state, action.habit, action.minutes, action.at);
+    case 'setPlan':
+      return setPlan(state, action.habit, action.length);
     // Honey credited (a visible session's end, Working, a breather's end) may
     // auto-swarm, then is auto-bought.
     case 'endFocus':

@@ -9,7 +9,7 @@ import { TUNING } from './catalogue';
 import { absorb, unabsorbed } from './conquest';
 import { crystallise } from './crystal';
 import { fillStone, stoneFilled } from './stone';
-import { activeHabit, earn, habitById, NONE_AWAY, session, type Away, type GameState, type SessionConquest, type SessionReport } from './state';
+import { activeHabit, earn, habitById, NONE_AWAY, session, type Away, type GameState, type Length, type SessionConquest, type SessionReport } from './state';
 
 /** Whether `minutes` is a focus length the player may choose: whole minutes within the tuned bounds (10 to 180). */
 export const isFocusLength = (minutes: number): boolean =>
@@ -128,6 +128,20 @@ export function beginFocus(state: GameState, habit: string, minutes: number | nu
   if ((minutes !== null && !isFocusLength(minutes)) || !activeHabit(state, habit)) return state;
   const plan = { habit, length: minutes ?? 'untimed' } as const;
   return { ...state, session: session('focus', at, habit, minutes), plan, report: null };
+}
+
+/**
+ * Sets the plan's habit, its length, or both, as the Begin focus sheet
+ * changes (spec 13); a field not given is left as it was. Refused outside
+ * tending, like the sheet, and for a habit not active or a length out of
+ * bounds, so the plan only ever holds what Begin focus could start.
+ */
+export function setPlan(state: GameState, habit: string | undefined, length: Length | undefined): GameState {
+  if (state.session.mode !== 'tending') return state;
+  if (habit !== undefined && !activeHabit(state, habit)) return state;
+  if (length !== undefined && length !== 'untimed' && !isFocusLength(length)) return state;
+  if (habit === undefined && length === undefined) return state;
+  return { ...state, plan: { habit: habit ?? state.plan.habit, length: length ?? state.plan.length } };
 }
 
 /** Pauses (`paused` true) or resumes a focus session; only focus pauses, and only a running one. */
