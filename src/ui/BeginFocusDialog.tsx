@@ -11,6 +11,7 @@ import {
   type GameState,
   type Planet,
   TUNING,
+  plannedBreather,
 } from '../engine/engine';
 
 const LENGTHS = TUNING.focusLengths;
@@ -218,7 +219,7 @@ export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDial
         </div>
       </div>
       {/* What breather the plan banks, once its length reads. */}
-      {(length === null || isFocusLength(length)) && <BreatherNote minutes={length} />}
+      {(length === null || isFocusLength(length)) && <BreatherNote breather={plannedBreather(length)} />}
       <div class="begin-actions">
         <button type="button" class="quiet" onClick={() => (draft.value = null)}>
           Cancel

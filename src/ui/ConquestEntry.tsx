@@ -1,15 +1,7 @@
 import { fmt } from '../engine/num';
 import { absorbedShare, keyOf, unabsorbed, type GameState } from '../engine/engine';
 import { ElementSymbol } from './ElementSymbol';
-
-/** How many cells the bar has. */
-const CELLS = 10;
-
-/** `▕█████░░░░░▏`: the share of the target's resistance absorbed, floored to whole cells. */
-function bar(share: number): string {
-  const filled = Math.min(CELLS, Math.floor(share * CELLS + 1e-9));
-  return `▕${'█'.repeat(filled)}${'░'.repeat(CELLS - filled)}▏`;
-}
+import { cellBar } from './format';
 
 /**
  * The ledger's Conquest entry (spec 11), `Conquest ▕█████░░░░░▏ 496 left`:
@@ -25,7 +17,7 @@ export function ConquestEntry({ state }: { state: GameState }) {
   const lock = cell?.kind === 'sealed' ? cell.lock : null;
   return (
     <p class="entry conquest">
-      <span class="name">Conquest</span> <span class="number">{`${bar(absorbedShare(state, target))} ${fmt(at.left)} left`}</span>
+      <span class="name">Conquest</span> <span class="number">{`${cellBar(absorbedShare(state, target))} ${fmt(at.left)} left`}</span>
       {lock && (
         <>
           {' '}

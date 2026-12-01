@@ -14,7 +14,7 @@ import { anySignAffordable } from './zodiac';
 import { swarmUnsealed } from './swarm';
 import { abyssDrawn, arcOf, arcRules } from './arc';
 import { fallenShells, fallenSignShells } from './shells';
-import { elapsedSeconds, plannedBreather } from './focus';
+import { sessionBreather } from './focus';
 
 /** A concept the Grimoire can hold: a fixed one, or a planet's variety to come at a variety level (TUNING.varietyLevels). */
 export type Concept =
@@ -88,8 +88,7 @@ export interface Grimoire {
 
 /** Whether the focus session under way will bank a breather: a timed plan long enough, or an untimed one run long enough. */
 const banksBreather = (s: GameState): boolean => {
-  if (s.session.mode !== 'focus') return false;
-  const b = plannedBreather(s.session.minutes, elapsedSeconds(s));
+  const b = sessionBreather(s);
   return b !== null && 'banks' in b;
 };
 

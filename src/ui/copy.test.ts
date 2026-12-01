@@ -27,8 +27,8 @@ const offending = (copy: string[]) =>
   copy.filter((s) => s.includes('!') || BANNED.some((w) => s.toLowerCase().includes(w)));
 
 const UI = import.meta.dirname;
-/** The plain modules that write copy for the components: the zodiac's readouts and the Inspector's. */
-const READOUTS = ['zodiacReadout.ts', 'inspectReadouts.ts'];
+/** The plain modules that write copy for the components: the zodiac's readouts, the Queen row's, the Inspector's and the shared formatters. */
+const READOUTS = ['zodiacReadout.ts', 'queenReadout.ts', 'inspectReadouts.ts', 'format.ts'];
 /** The component sources, and the plain modules that write copy for them. */
 const components = readdirSync(UI).filter((f) => (f.endsWith('.tsx') && !f.endsWith('.test.tsx')) || READOUTS.includes(f));
 /** The Inspector's copy: its cell readouts, and its readouts for paths, signs, decans, Queen items and planets. */

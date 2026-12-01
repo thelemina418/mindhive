@@ -6,10 +6,7 @@
  */
 import { fillsStone, intoTheStone, jellyPaid, multiplicatio, STAGES, stoneStage, TUNING, type GameState, type HiveRates } from '../engine/engine';
 import { fmt, fmtRate, gte } from '../engine/num';
-import { ELEMENT_SYMBOL, percent } from './format';
-
-/** How many cells the bar has, as the Conquest bar. */
-const CELLS = 10;
+import { cellBar, ELEMENT_SYMBOL, percent } from './format';
 
 /**
  * The Heart's Stone lines: `Stone · White · 42%` (and what royal jelly the
@@ -39,8 +36,7 @@ export const stoneMadeLine = (made: number | null | undefined): string | null =>
 /** `Stone · Black ▕█████░░░░░▏ 50%`: the current stage and its share filled. */
 export function stoneLine(state: GameState): string {
   const { stage, share } = stoneStage(state);
-  const filled = Math.min(CELLS, Math.floor(share * CELLS + 1e-9));
-  return `Stone · ${stage} ▕${'█'.repeat(filled)}${'░'.repeat(CELLS - filled)}▏ ${percent(share)}`;
+  return `Stone · ${stage} ${cellBar(share)} ${percent(share)}`;
 }
 
 /** The focus screen's Stone bar, live, in an arc that fills the Stone, and under it `Multiplicatio · <n> · ×<total>` once a Stone is made. */

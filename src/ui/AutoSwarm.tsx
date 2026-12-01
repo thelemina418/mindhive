@@ -7,11 +7,12 @@ export const autoSwarmLabel = ({ autoSwarm: { on, threshold } }: GameState): str
 
 /**
  * The auto-swarm control beside the Swarm button (spec 08, #55), shown in
- * tending from the crossing. Clicking it opens the Inspector on auto-swarm.
+ * from the crossing. Clicking it opens the Inspector on auto-swarm; in focus,
+ * a breather or with honesty owed it is drawn disabled and opens nothing.
  */
-export function AutoSwarmControl({ state, onOpen }: { state: GameState; onOpen: () => void }) {
+export function AutoSwarmControl({ state, disabled, onOpen }: { state: GameState; disabled: boolean; onOpen: () => void }) {
   return (
-    <button type="button" class="auto-swarm" aria-pressed={state.autoSwarm.on} onClick={onOpen}>
+    <button type="button" class="auto-swarm" aria-pressed={state.autoSwarm.on} aria-disabled={disabled ? true : undefined} onClick={() => !disabled && onOpen()}>
       {autoSwarmLabel(state)}
     </button>
   );

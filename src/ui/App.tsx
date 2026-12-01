@@ -1,6 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import type { JSX } from 'preact';
-import { showsFinale, showsOpening, absorbedShare, elapsedSeconds, availableVarieties, canSwarm, CATALOGUE, disclosure, fillsStone, hiveRates, isFree, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, type Action, type Concept, type GameState, type Hex, type Planet, type SigilKind, type Variety } from '../engine/engine';
+import { showsFinale, showsOpening, absorbedShare, sessionBreather, availableVarieties, canSwarm, CATALOGUE, disclosure, fillsStone, hiveRates, isFree, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, type Action, type Concept, type GameState, type Hex, type Planet, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
 import { ZoomCluster } from './ZoomCluster';
@@ -214,8 +214,9 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const selected = inspected.value;
   const selectedCell = selected === null ? null : inspectedCell(selected);
   const rates = hiveRates(s, s.session.mode === 'breather' ? 'breather' : 'focus');
-  // The swarm confirmation, only while a swarm is possible.
+  // The swarm confirmation, only while a swarm is possible; outside it Swarm and Auto-swarm are drawn disabled.
   const swarmable = shows.has('swarm') && canSwarm(s);
+  const acting = tending && s.honesty === null;
   // The Almanac and the Grimoire open in place of the map and the column, once disclosed.
   const onView = view?.value ?? 'hive';
   // The tending panel's tabs as disclosed, and the one open.
@@ -252,7 +253,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       <Ledger
         state={s}
         spirit={rates.spirit}
-        shows={{ spirit: shows.has('spirit'), jelly: shows.has('jelly'), goal: shows.has('goal'), target: shows.has('target'), swarm: swarmable, autoSwarm: tending && shows.has('autoSwarm') }}
+        shows={{ spirit: shows.has('spirit'), jelly: shows.has('jelly'), goal: shows.has('goal'), target: shows.has('target'), swarm: shows.has('swarm'), autoSwarm: shows.has('autoSwarm') }}
+        acting={acting}
         onSwarm={() => swarming && (swarming.value = true)}
         onAutoSwarm={() => (inspected.value = 'autoSwarm')}
       >
@@ -316,7 +318,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
             */}
             <section class={`panel ${focus ? 'focus-panel' : s.breather ? 'breather' : 'tending-panel'}`} aria-label={focus ? 'Focus' : s.breather ? 'Breather' : 'Tending'}>
               {/* The breather this session will bank (#91). */}
-              {focus && <BreatherNote minutes={s.session.minutes} elapsed={elapsedSeconds(s)} />}
+              {focus && <BreatherNote breather={sessionBreather(s)} />}
               {/* The calm line: nothing to do but step away; the way back is in the bar. */}
               {!focus && s.breather && <p class="calm">Step away. The hive is working.</p>}
               {/* The last result: no prompt stands between it and tending. */}

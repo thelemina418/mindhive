@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, initialState, keyOf, plannedBreather, reveal, type Action, type GameState, type Hex, type Variety } from './engine';
+import { advance, advanceTo, apply, initialState, keyOf, plannedBreather, reveal, sessionBreather, type Action, type GameState, type Hex, type Variety } from './engine';
 import { D } from './num';
-import { startFocus } from './focus.test-helper';
+import { hiddenFocus, startFocus } from './focus.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -247,3 +247,20 @@ describe('the breather a plan would bank', () => {
     expect(plannedBreather(null, 3000)).toEqual({ banks: 600 });
   });
 });
+
+describe('the breather the session under way would bank', () => {
+  it('counts the credited, trusted time only: held away time waits for the honesty answer', () => {
+    const hidden = hiddenFocus(initialState(), 0);
+    expect(sessionBreather(hidden)).toEqual({ after: 600 });
+    expect(sessionBreather(apply(hidden, { type: 'show', at: 0 }))).toEqual({ after: 600 });
+  });
+
+  it('counts visible focus time', () => {
+    expect(sessionBreather(advance(startFocus(initialState(), 0, null), 3000, 'focus'))).toEqual({ banks: 600 });
+  });
+
+  it('is none outside focus', () => {
+    expect(sessionBreather(initialState())).toBeNull();
+  });
+});
+

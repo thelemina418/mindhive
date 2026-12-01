@@ -484,6 +484,11 @@ describe('the one-screen layout', () => {
       expect(side(untimedFor(50 * 60))).toContain('Banks a breather · ~10 min');
     });
 
+    it('counts trusted time only: away time held for the honesty report is not counted yet', () => {
+      const hidden = advance(apply(apply(played(), { type: 'beginFocus', habit: 'h1', minutes: null, at: 120_000 }), { type: 'hide', at: 120_000 }), 50 * 60, 'focus');
+      expect(side(hidden)).toContain('Banks a breather after 10 min');
+    });
+
     it('and nothing in tending', () => {
       expect(side(played())).not.toContain('Banks a breather');
     });
@@ -546,10 +551,16 @@ describe('the one-screen layout', () => {
       expect(d.find((r) => r.sel === '.side > *')?.body).toMatch(/pointer-events:\s*auto/);
     });
 
-    it('gives each panel a plain ground backing behind its text: no blur, glow or gradient', () => {
-      const body = all('.side > *');
-      expect(body).toMatch(/background:\s*var\(--ground\)/);
-      expect(body).not.toMatch(/blur|shadow|gradient/);
+    it('gives each panel a plain ground backing behind its text only: no blur, glow or gradient', () => {
+      // The boxes the map shows through: the column, each panel's box, its padding and the tab's empty cells.
+      for (const box of ['.side > *', '.side > .panel', '.panel', '.side .panel', '.tab-panel', '.zodiac', '.queen', '.zodiac td']) {
+        expect(all(box), box).not.toMatch(/background/);
+      }
+      // The text and controls carry the backing: the Inspector, the panel's lines and cards, the table's cells and the Queen row's items.
+      for (const text of ['.side .inspector', '.side .panel > :not(.tab-panel)', '.side .tab-head button', '.side .zodiac th', '.side .zodiac td:not(:empty)', '.side .queen li']) {
+        expect(all(text), text).toMatch(/background:\s*var\(--ground\)/);
+        expect(all(text), text).not.toMatch(/blur|shadow|gradient|glow/);
+      }
     });
   });
 

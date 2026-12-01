@@ -240,6 +240,20 @@ describe('the planet row', () => {
     });
   });
 
+  it('draws its placing controls disabled during focus or a breather, and enabled in tending', () => {
+    const allowance = { planets: { Sun: 1, Moon: 1 }, sigils: { Conduit: 1 } };
+    const base = reveal({ ...initialState(), hive: { ...initialState().hive, allowance } });
+    const breather: GameState = { ...base, session: { ...base.session, mode: 'breather' } };
+    const placing = (s: GameState) => findAll(ui(s).row(), (n) => n.type === 'button' && !hasClass('sealed')(n));
+    for (const s of [startFocus(base, 0), breather]) {
+      expect(placing(s).length).toBeGreaterThanOrEqual(3);
+      expect(placing(s).map((b) => b.props['aria-disabled'])).toEqual(placing(s).map(() => true));
+    }
+    expect(placing(base).some((b) => b.props['aria-disabled'])).toBe(false);
+    const rule = cssRules().find((r) => r.sel.split(',').map((x) => x.trim()).includes(".planet-row button[aria-disabled='true']"));
+    expect(Number(rule?.body.match(/opacity\s*:\s*([\d.]+)/)?.[1])).toBeLessThan(1);
+  });
+
   it('picks and dispatches nothing during focus or a breather', () => {
     const breather: GameState = { ...initialState(), session: { ...initialState().session, mode: 'breather' } };
     for (const s of [startFocus(initialState(), 0), breather]) {
