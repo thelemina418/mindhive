@@ -2500,6 +2500,14 @@ The tithe sets the share of qi beside a target that is diverted into it. The pla
 
 ## 13: Paths on highlight, the bivouac, a lighter column
 
+### #109 The side column's fit, checked in Chromium
+
+The fit tests in `side-column.test.tsx` sum the heights the stylesheet fixes. The ticket also asked for screenshots at spec 09's sizes: headless Chromium, a Rubedo save past the crossing with every decan revealed and three standing settings, in tending, focus and a breather.
+
+- **At #109.** No column scroll at 1280×800 and above in any of the three. At 1366×768 focus and the breather fit. At 1024×768 and 1280×720 the column scrolled 22–44px, with the standing settings and the first Zodiac rows on the first screen. To fit a row of four cells at 1280, the column was widened to `clamp(18rem, 40vw, 32rem)`.
+- **Since.** #110 removed the Queen tab strip, about 30px back, and added the Queen row to the bivouac. The review put the calm line on top of the column in a breather, above the Inspector.
+- **Re-checked on the review branch** (1280×800, 1440×900, 1366×768, 1024×768 and 1280×720, with the bivouac added). No column scroll in tending, focus, the breather or the bivouac at any size, except the breather at 1280×720, which scrolls 19px with the standing settings and the first Zodiac rows on the first screen. At 1024 wide the table's third decan column still runs off the column's edge and scrolls sideways.
+
 ### #111 The Conduit kept, auto-swarm through the bivouac, and the pace re-run
 
 - **The Conduit stays.** `conduitAllowance(unsealed, queen)` is 1 once ☿ is unsealed plus the Queen level. `withConduit` sets it on the hive's allowance: conquest sets it when the ☿ sanctum unseals ☿ (no more per-hive `SANCTUM_SIGILS` grant), and `furnish` sets it at each founding. `SWARM.resets` drops *Sigil allowance not bought with jelly*. Save v26 gives a v25 player with ☿ unsealed the Conduit at once (outside the bivouac; in it, founding gives it).
