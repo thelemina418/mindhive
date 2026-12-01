@@ -1,6 +1,6 @@
 import { FLOAT_SLACK, ELEMENT_SYMBOL, percent } from './format';
 import { decanReadout, signReadout } from './zodiacReadout';
-import { queenEffectLine, queenReadout } from './QueenRow';
+import { queenEffectLine, queenReadout } from './queenReadout';
 import {
   ANCHOR_LABEL,
   decanInfo,
@@ -106,7 +106,7 @@ export const inspectQueen = (item: QueenItem, state: GameState): string[] => [
 ];
 
 /** Hours to one decimal place, truncated (with float slack) so a level is never shown reached early. */
-const hoursOf = (h: number): string => (Math.floor(h * 10 + 1e-9) / 10).toFixed(1);
+const hoursOf = (h: number): string => (Math.floor(h * 10 + FLOAT_SLACK) / 10).toFixed(1);
 
 /**
  * The Inspector's readout for a planet of the planet row (spec 10): its name

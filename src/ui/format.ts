@@ -18,5 +18,14 @@ export function span(seconds: number): string {
 /** Slack for float error when a share or multiplier is rounded to a whole percent or hundredth, so 0.1 × 100 never reads 11 rounded up, nor 0.29 × 100 read 28 floored. */
 export const FLOAT_SLACK = 1e-9;
 
+/** How many cells a bar has: the Conquest bar's and the Stone's. */
+const BAR_CELLS = 10;
+
+/** `▕█████░░░░░▏`: a share drawn as a bar of whole cells, floored (with float slack) so it is never shown full early. */
+export function cellBar(share: number): string {
+  const filled = Math.min(BAR_CELLS, Math.floor(share * BAR_CELLS + FLOAT_SLACK));
+  return `▕${'█'.repeat(filled)}${'░'.repeat(BAR_CELLS - filled)}▏`;
+}
+
 /** A share as a whole percentage, floored (with float slack, so 0.29 reads 29%) so a conquest is never shown done early. */
 export const percent = (share: number): string => `${Math.floor(share * 100 + FLOAT_SLACK)}%`;

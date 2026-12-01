@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { fmt, fmtRate, type Num } from '../engine/num';
 import { goal, jellyGain, type GameState } from '../engine/engine';
 import { AutoSwarmControl } from './AutoSwarm';
-import { ConquestEntry } from './ConquestBar';
+import { ConquestEntry } from './ConquestEntry';
 
 export interface LedgerProps {
   state: GameState;
