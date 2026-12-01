@@ -13,8 +13,8 @@
   order: 2;
 }
 
-/* The planet row under the ledger, its own height whatever the screen. */
-.screen > .planet-row {
+/* The planet row and the paths strip under the ledger, their own height whatever the screen. */
+.screen > .planet-bar {
   order: 1;
   flex: none;
 }
@@ -265,6 +265,20 @@ button.clock:focus-visible {
   white-space: nowrap;
 }
 
+/* Honey opens its breakdown: an entry that reads as the others do, a control only on hover. */
+.ledger button.opens {
+  border: 0;
+  padding: 0;
+}
+
+/* The breakdown beneath the Heart's readout: one factor a line, set apart by a hairline. */
+.inspector .breakdown {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
 /* The Goal is a sentence: it wraps within the screen at any width, never pushing past its edge. */
 .ledger .goal {
   min-width: 0;
@@ -273,7 +287,33 @@ button.clock:focus-visible {
   overflow-wrap: anywhere;
 }
 
-/* Swarm and Auto-swarm outside tending (spec 11): drawn disabled, never removed, as a disabled control is. */
+/* The tithe (spec 12): three joined segments beside the Conquest bar, kept together on one line. */
+.ledger .tithe {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.ledger .tithe button {
+  padding: 0.1rem 0.5rem;
+}
+
+.ledger .tithe button + button {
+  margin-left: -1px;
+}
+
+/* The tithe set: an engraved double rule, as the chosen session length is. */
+.ledger .tithe button[aria-pressed='true'] {
+  position: relative;
+  border: 3px double var(--gold);
+  padding: calc(0.1rem - 2px) calc(0.5rem - 2px);
+}
+
+/* A Goal that opens its Grimoire entry still reads as a sentence, set from the start. */
+.ledger button.goal {
+  text-align: start;
+}
+
+/* Swarm, Auto-swarm and the tithe outside tending (spec 11): drawn disabled, never removed, as a disabled control is. */
 .ledger button[aria-disabled='true'] {
   opacity: 0.4;
   cursor: default;

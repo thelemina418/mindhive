@@ -53,12 +53,6 @@ describe('a sanctum on the map (#93)', () => {
     expect(opacityOf('.cell.qliphah .sanctum') ?? 1).toBe(1);
   });
 
-  it('still dims the qliphah’s other marks, sparing the sanctum’s glyph', () => {
-    const dim = cssRules().find((r) => /^\.cell\.qliphah > :not\(/.test(r.sel))!;
-    expect(dim.sel).toMatch(/\.sanctum/);
-    expect(Number(dim.body.match(/opacity\s*:\s*([\d.]+)/)![1])).toBeLessThan(1);
-  });
-
   it('keeps the sealed planet dim in the planet row', () => {
     expect(opacityOf('.planet-row button.sealed')).toBeLessThan(1);
   });

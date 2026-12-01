@@ -1,16 +1,18 @@
-import { FLOAT_SLACK, ELEMENT_SYMBOL, percent } from './format';
+import { fmtRate } from '../engine/num';
+import { endLabel, FLOAT_SLACK, ELEMENT_SYMBOL, percent } from './format';
 import { decanReadout, signReadout } from './zodiacReadout';
 import { queenEffectLine, queenReadout } from './queenReadout';
 import {
-  ANCHOR_LABEL,
   decanInfo,
   elementBonus,
+  endPlaced,
+  hiveRates,
+  honeyBreakdown,
   isAnchor,
   levelProgress,
   PATHS,
   PLANET_SYMBOL,
   planetAllowance,
-  planetRectification,
   planetRectified,
   QUEEN_ITEMS,
   rectifiedLevels,
@@ -23,14 +25,19 @@ import {
   signRectified,
   TUNING,
   unsealedPlanets,
+  type Anchor,
   type Decan,
   type GameState,
+  type Hive,
   type HiveRates,
   type PathEnd,
   type PathName,
   type Planet,
   type QueenItem,
+  type BreakdownRow,
+  type HoneyBreakdown,
   type Sign,
+  TREE_ORDER,
 } from '../engine/engine';
 
 /**
@@ -45,30 +52,53 @@ export const sanctumName = (planet: Planet): string =>
 /** A multiplier to hundredths, floored so it is never shown above what it gives: ×1.95, ×1. */
 const multiplierReadout = (x: number): string => `×${Math.floor(x * 100 + FLOAT_SLACK) / 100}`;
 
+/** How a path's end reads as the other end of an unlit path: `☉`, `the Heart`, `the Supernals`, `ring 5`. */
+const endName = (e: PathEnd): string => endLabel(e, true);
+
+/** What would stand for a path's end that is missing: `a ☿ glyph`, `a glyph beside the Heart`, `a glyph on ring 5`. */
+const ANCHOR_WANTED: Readonly<Record<Anchor, string>> = { Kether: 'a glyph beside the Heart', Chokmah: 'a glyph on the Supernals', Malkuth: 'a glyph on ring 5' };
+const endWanted = (e: PathEnd): string => (isAnchor(e) ? ANCHOR_WANTED[e] : `a ${PLANET_SYMBOL[e]} glyph`);
+
 /**
- * The Inspector's readout for `path`: its letter, name, ends and trump;
- * its one effect sentence, the base number written in; and its strength while
- * active, by which that number is scaled. Pure: the path and the rates in, lines out.
+ * What would light an unlit path (spec 12): its missing end, in one chain with
+ * the end already placed; both ends when neither is; one chain when both are
+ * placed apart.
  */
-export function inspectPath(path: PathName, rates: HiveRates): string[] {
+function needs([a, b]: readonly [PathEnd, PathEnd], hive: Hive): string {
+  const hasA = endPlaced(hive, a);
+  const hasB = endPlaced(hive, b);
+  if (hasA && hasB) return `Needs ${endName(a)} and ${endName(b)} in one chain`;
+  if (hasA) return `Needs ${endWanted(b)} in one chain with ${endName(a)}`;
+  if (hasB) return `Needs ${endWanted(a)} in one chain with ${endName(b)}`;
+  return `Needs ${endWanted(a)} and ${endWanted(b)} in one chain`;
+}
+
+/**
+ * The Inspector's readout for `path`, in any mode: its letter, name, ends and
+ * trump; its one effect sentence, the base number written in; while active,
+ * its strength, by which that number is scaled, and its links; while not,
+ * what would light it. Pure: the path, the rates and the hive in, lines out.
+ */
+export function inspectPath(path: PathName, rates: HiveRates, hive: Hive): string[] {
   const { letter, ends, trump, effect } = PATHS[path];
   const active = rates.paths.find((p) => p.path === path);
-  const end = (e: PathEnd) => (isAnchor(e) ? ANCHOR_LABEL[e] : PLANET_SYMBOL[e]);
+  const links = active?.links.length ?? 0;
   return [
-    `${letter} ${path} · ${end(ends[0])}–${end(ends[1])} · ${trump}`,
+    `${letter} ${path} · ${endLabel(ends[0])}–${endLabel(ends[1])} · ${trump}`,
     effect,
-    active ? `Active · ${multiplierReadout(active.strength)}` : 'Not active',
+    ...(active ? [`Active · ${multiplierReadout(active.strength)} · ${links} ${links === 1 ? 'link' : 'links'}`] : ['Not active', needs(ends, hive)]),
   ];
 }
 
 /**
  * The Inspector's readout for `sign`: a sealed sign's one line, its name and
- * ruler; an open sign's three, its readout as the row shows it, what a level
- * adds to its ruler's multiplier and that multiplier, from every sign it
- * rules, and the honey bonus of its whole triplicity. Pure: the sign and the
- * game state in, lines out.
+ * ruler; an open sign's four, in plain words (spec 12): its readout as the
+ * row shows it, the multiplier its ruler's signs give every route through one
+ * of its glyphs with how many routes do, what each level adds, and the honey
+ * bonus of its whole triplicity. Pure: the sign, the game state and the rates
+ * the ledger reads in, lines out.
  */
-export function inspectSign(sign: Sign, state: GameState): string[] {
+export function inspectSign(sign: Sign, state: GameState, rates: HiveRates = hiveRates(state)): string[] {
   const details = signInfo(sign);
   const ruler = PLANET_SYMBOL[details.ruler];
   // Open first: the copy test reads `!` in code beside JSX-like text as copy.
@@ -76,11 +106,15 @@ export function inspectSign(sign: Sign, state: GameState): string[] {
     // As the levels count in this hive: a rectified sign's for more (#46).
     const counted = rectifiedLevels(state.hive, state.zodiac);
     const bonus = Math.round((elementBonus(counted, details.element) - 1) * 100);
-    const multiplier = rulerMultiplier(counted, details.ruler) * planetRectification(state.hive, details.ruler);
+    // The signs alone, as the breakdown's line reads: a rectified ruler's factor has a line of its own.
+    const multiplier = rulerMultiplier(counted, details.ruler);
+    const breakdown = honeyBreakdown(state, rates);
+    const through = breakdown.rows.find((r) => typeof r.factor === 'object' && r.factor.part === 'signs' && r.factor.planet === details.ruler)?.routes ?? 0;
     return [
       signReadout(state, details),
       ...(signRectified(state.hive, sign) ? [`Rectified until the swarm · its levels count ${multiplierReadout(TUNING.rectified.sign)}`] : []),
-      `ruled by ${ruler} · +${percent(TUNING.zodiac.rulerBonus)} a level · ${ruler} ${multiplierReadout(multiplier)} once per route`,
+      `Every route through a ${ruler} glyph ${multiplierReadout(multiplier)} · ${through}/${breakdown.routes} routes`,
+      `+${percent(TUNING.zodiac.rulerBonus)} for each level of a ${ruler} sign`,
       ...(planetRectified(state.hive, details.ruler) ? [`${ruler} rectified until the swarm · ${multiplierReadout(TUNING.rectified.planet)}`] : []),
       `${ELEMENT_SYMBOL[details.element]} ${details.element} honey +${bonus}%`,
     ];
@@ -124,5 +158,83 @@ export function inspectPlanet(planet: Planet, state: GameState): string[] {
     `${remaining(state, planet)} left of ${planetAllowance(state, planet)}`,
     ...(planetRectified(state.hive, planet) ? [`${glyph} rectified until the swarm · ${multiplierReadout(TUNING.rectified.planet)}`] : []),
     ...(sealed ? [`Unsealed by conquering ${sanctumName(planet)}`] : []),
+  ];
+}
+
+/** A change as a signed whole percentage, `−28%` or `+50%`, rounded. */
+const change = (effect: number): string => {
+  const p = Math.round((effect - 1) * 100);
+  return `${p < 0 ? '−' : '+'}${Math.abs(p)}%`;
+};
+
+/** `N/M routes`: the routes a factor reaches of every route to the Heart. */
+const reach = (row: BreakdownRow, b: HoneyBreakdown): string => `${row.routes}/${b.routes} routes`;
+
+/**
+ * The paths whose effect changes the honey made: at emission, along the
+ * route, at the Heart, by what is diverted from it, or by the Tide released
+ * as honey (Samekh, Tav). The rest act on conquest, the breather or the Stone.
+ */
+const HONEY_PATHS: ReadonlySet<PathName> = new Set<PathName>(['Samekh', 'Ayin', 'Nun', 'Tzaddi', 'Yod', 'Kaph', 'Zain', 'Beth', 'Gimel', 'Daleth', 'Heh', 'Vav', 'Tav', 'Qoph']);
+
+/** A ruler's factor other than its signs', its shapes' or its rectification, as the line names it. */
+const RULER_PART: Record<'shapes' | 'rectified', string> = { shapes: 'decans', rectified: 'rectified' };
+
+/** One row's line, or null for a row another line shows (paths, the element's honey). */
+function rowLine(row: BreakdownRow, b: HoneyBreakdown): string | null {
+  const { factor } = row;
+  if (typeof factor === 'object') {
+    const { part, planet } = factor;
+    const glyph = PLANET_SYMBOL[planet];
+    return part === 'signs'
+      ? `Every route through a ${glyph} glyph ${multiplierReadout(row.nominal)} · ${reach(row, b)}`
+      : `${glyph} ${RULER_PART[part]} · ${multiplierReadout(row.nominal)} · ${reach(row, b)}`;
+  }
+  switch (factor) {
+    case 'stranded':
+      return `Stranded · ${b.sources.count - b.routes} of ${b.sources.count} sources · ${change(row.effect)}`;
+    case 'Sulphur':
+      return `Sulphur · ${multiplierReadout(row.nominal)} on the longest route`;
+    case 'Zeus':
+      return `♃ Zeus · ${multiplierReadout(row.nominal)} · ${reach(row, b)}`;
+    case 'crystal':
+      return `Crystals · ${multiplierReadout(row.nominal)} · ${reach(row, b)}`;
+    case 'Salt':
+      return `Tide · ${change(row.effect)} fixed`;
+    case 'drain':
+      return `Drain · ${change(row.effect)}`;
+    case 'diverted':
+      return `Diverted · ${change(row.effect)} to the target`;
+    case 'Stone':
+      return `${ELEMENT_SYMBOL.Spirit} Spirit into the Stone · ${change(row.effect)}`;
+    case 'Queen':
+      return `Queen row · ${multiplierReadout(row.nominal)}`;
+    default:
+      // Mercury's step passes qi on unchanged; paths and the element's honey have lines of their own.
+      return null;
+  }
+}
+
+/**
+ * How honey is made (spec 12): the Heart's breakdown, grouped by factor
+ * rather than by route, read from the rates the ledger reads. The sources and
+ * their qi/s, then each factor in the order the router takes it, each
+ * planet's signs at `N/M routes` even where none pass, then every active path
+ * that changes honey in its effect's words, the element's honey and the honey/s. Pure: lines out.
+ */
+export function honeyLines(state: GameState, rates: HiveRates): string[] {
+  const b = honeyBreakdown(state, rates);
+  const sources = TREE_ORDER.filter((p) => b.sources.byPlanet[p]).map((p) => `${b.sources.byPlanet[p]} ${PLANET_SYMBOL[p]}`);
+  // Each active path that changes honey, in its effect's words, by its strength when not ×1.
+  const paths = rates.paths
+    .filter((p) => HONEY_PATHS.has(p.path))
+    .map((p) => `${p.path} ${PATHS[p.path].effect}${multiplierReadout(p.strength) === '×1' ? '' : ` at ${multiplierReadout(p.strength)}`}`);
+  const element = b.elements.map((e) => `${ELEMENT_SYMBOL[e.element]} +${Math.round(e.bonus * 100)}%`);
+  return [
+    `Sources · ${[...sources, `${fmtRate(b.sources.qi)} qi/s`].join(' · ')}`,
+    ...b.rows.flatMap((row) => rowLine(row, b) ?? []),
+    ...(paths.length > 0 ? [`Paths · ${paths.join(' · ')}`] : []),
+    ...(element.length > 0 ? [`Element honey · ${element.join(' · ')}`] : []),
+    `Honey · ${fmtRate(b.honey)}/s`,
   ];
 }

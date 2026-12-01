@@ -25,19 +25,20 @@ export * from './hive';
 export { FIRST_SEED, generateHive } from './generate';
 export * from './catalogue';
 export * from './routing';
+export { honeyBreakdown, type BreakdownRow, type HoneyBreakdown } from './breakdown';
 export * from './state';
 export type { ActivePath } from './paths';
-export { anchorCells, chokmahCell, linksBetween, MALKUTH_RING } from './paths';
+export { anchorCells, chokmahCell, endPlaced, linksBetween, MALKUTH_RING } from './paths';
 export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAllowance } from './placement';
 export { reachesTarget, canTarget, isTargetable, motesOf, targetUnlocked, type Mote } from './target';
 export { abyssDrawn, arcOf, arcReached, fillsStone, inRubedo, inTheAbyss, arcRules, isMapped, type ArcRules } from './arc';
-export { abyssReached, goal, GOAL_SANCTUMS, GOALS, pointLitMovedGoal, ringFallen, ringFallMovedGoal, rubedoHive, sanctumReached } from './goal';
+export { abyssReached, goal, goalHint, GOAL_SANCTUMS, GOALS, pointLitMovedGoal, ringFallen, ringFallMovedGoal, rubedoHive, sanctumReached } from './goal';
 export { isQueenItem, QUEEN_ITEMS, queenCost, queenEffect, queenMaxBuy, type QueenItemInfo } from './queen';
 export { canSwarm, jellyGain, SWARM, type SwarmItem } from './swarm';
 export { disclosure, type Disclosed } from './disclosure';
 export { absorbedShare, divertedInto, nextAutoTarget, unabsorbed } from './conquest';
 export { almanac, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type LocalDay } from './almanac';
-export { CONCEPTS, grimoireEntries, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry } from './grimoire';
+export { CONCEPTS, ROUTES_ENTRY, grimoireEntries, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry } from './grimoire';
 export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
 export { bankedFor, elapsedSeconds, isFocusLength, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
@@ -107,6 +108,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     stonesMade: 0,
     finaleSeen: false,
     openingSeen: true,
+    tithe: 'Light',
   });
 }
 
@@ -203,6 +205,9 @@ function applyAction(state: GameState, action: Action): GameState {
       return state.overrun === action.on ? state : { ...state, overrun: action.on };
     case 'setMute':
       return state.mute === action.on ? state : { ...state, mute: action.on };
+    // A setting, but locked like the target: tending only, never with a report owed.
+    case 'setTithe':
+      return !targetUnlocked(state) || state.tithe === action.tithe ? state : { ...state, tithe: action.tithe };
     // Leaving the finale: a click or any key while it shows.
     case 'seeFinale':
       return seeFinale(state);

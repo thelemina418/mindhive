@@ -4,7 +4,7 @@
  * the Queen levels and the history entries on their own, since which cell holds which state depends on the seed and on
  * play, and a fresh game has no levels to compare against.
  */
-import { initialState, isDecan, isFocusLength, isThreshold, isSign, QUEEN_ITEMS, SHELLS, TREE_ORDER, TUNING, type GameState } from '../engine/engine';
+import { initialState, isDecan, isFocusLength, isThreshold, isSign, QUEEN_ITEMS, SHELLS, TITHES, TREE_ORDER, TUNING, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -156,7 +156,7 @@ const template = (): unknown => {
 /**
  * Whether a decoded `state` has a game state's shape: `fits` the template, its
  * hive's cells `cellsFit`, its sanctums `sanctumsFit`, its shells `shellsFit` and `signShellsFit`, its crystals `crystalsFit`, its sign levels `levelsFit`, its Queen levels
- * `queenFits`, its decans `decansFit` and `revealedFit`, its history `historyFits`, its habits `habitsFit`, its Stones made `isCount`, its auto-swarm setting `autoSwarmFits` and its plan `planFits`.
+ * `queenFits`, its decans `decansFit` and `revealedFit`, its history `historyFits`, its habits `habitsFit`, its Stones made `isCount`, its auto-swarm setting `autoSwarmFits`, its plan `planFits` and its tithe one of `TITHES`.
  */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
@@ -175,6 +175,7 @@ export function isGameState(state: unknown): state is GameState {
     habitsFit(s.habits) &&
     isCount(s.stonesMade) &&
     autoSwarmFits(s.autoSwarm) &&
-    planFits(s.plan)
+    planFits(s.plan) &&
+    TITHES.includes(s.tithe)
   );
 }

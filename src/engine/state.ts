@@ -178,7 +178,19 @@ export interface GameState {
    * browser's notifier reads it.
    */
   readonly mute: boolean;
+  /**
+   * The tithe (spec 12): how much of its qi a glyph bordering the target
+   * diverts into it. Light in a new game, set in tending only, never while
+   * a report is owed, and kept across swarms.
+   */
+  readonly tithe: Tithe;
 }
+
+/** A tithe: the share of its qi a glyph bordering the target diverts (`TUNING.tithe`). */
+export type Tithe = 'Light' | 'Even' | 'Heavy';
+
+/** The tithes, lightest first. */
+export const TITHES: readonly Tithe[] = ['Light', 'Even', 'Heavy'];
 
 /** A focus session's length: whole minutes, or untimed (counting up, ending by itself at `TUNING.focusLengths.untimed`). */
 export type Length = number | 'untimed';
@@ -393,5 +405,6 @@ export type Action =
   | { readonly type: 'setAutoSwarm'; readonly setting: AutoSwarm; readonly at: number }
   | { readonly type: 'setOverrun'; readonly on: boolean; readonly at: number }
   | { readonly type: 'setMute'; readonly on: boolean; readonly at: number }
+  | { readonly type: 'setTithe'; readonly tithe: Tithe; readonly at: number }
   | { readonly type: 'seeFinale'; readonly at: number }
   | { readonly type: 'seeOpening'; readonly at: number };

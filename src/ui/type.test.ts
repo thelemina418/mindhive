@@ -58,6 +58,13 @@ describe('the three sizes', () => {
   });
 });
 
+describe('the diagrams’ text', () => {
+  it('sets the Tree’s anchor names at the label size: 0.8 of the diagram’s own text, as the label is of the body', () => {
+    const sizes = rulesFor('.tree .sephirah text.anchor').flatMap((r) => [...r.body.matchAll(/font-size\s*:\s*([^;]+)/g)].map((m) => m[1]!.trim()));
+    expect(sizes).toEqual(['0.8em']);
+  });
+});
+
 describe('the labels', () => {
   it('set the bar’s status word, the ledger’s names and the tab names in small caps', () => {
     for (const sel of ['.session-bar .status', '.ledger .name', '.tabs button']) {

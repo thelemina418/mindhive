@@ -14,6 +14,7 @@ import { spiritForms } from './meeting';
 import { gt, gte, ZERO } from './num';
 import { STAGES, stoneRate, stoneStage, type StoneFacts } from './stone';
 import { jellyPaid, type Judged } from './state';
+import { ROUTES_ENTRY, type Concept } from './grimoire';
 
 export interface GoalItem {
   /** A stable name for the item, which its copy may change without moving. */
@@ -23,14 +24,31 @@ export interface GoalItem {
   /** The copy for this state, where it counts something; `text` otherwise. */
   readonly textFor?: (state: Judged) => string;
   readonly done: (state: Judged) => boolean;
+  /** The Grimoire entry that explains how to do it, if any. */
+  readonly hint?: Concept;
 }
 
-/** Whether some Sol has a route to the Heart. */
-const solReachesHeart = (state: Judged): boolean =>
-  hiveRates(state).routes.some((r) => {
+/** The routes to the Heart whose source is a Sol. */
+const solRoutes = (state: Judged): readonly (readonly Hex[])[] =>
+  hiveRates(state).routes.flatMap((r) => {
     const content = state.hive.contents[keyOf(r.source)];
-    return r.cells !== null && content?.kind === 'glyph' && content.variety === 'Sol';
+    return r.cells !== null && content?.kind === 'glyph' && content.variety === 'Sol' ? [r.cells] : [];
   });
+
+/** Whether some Sol has a route to the Heart. */
+const solReachesHeart = (state: Judged): boolean => solRoutes(state).length > 0;
+
+/**
+ * Whether some Sol's route passes a Luna (spec 12): a Luna on the route
+ * itself, not one that merely borders the Heart beside it.
+ */
+const solThroughLuna = (state: Judged): boolean =>
+  solRoutes(state).some((cells) =>
+    cells.some((c) => {
+      const content = state.hive.contents[keyOf(c)];
+      return content?.kind === 'glyph' && content.variety === 'Luna';
+    }),
+  );
 
 /**
  * Whether a ring-1 cell, a shell beside the Heart, has been conquered, or
@@ -75,6 +93,8 @@ const swarmed = (state: Judged): boolean => state.swarms >= 1;
 /** Nigredo's priority list. Its last item, `Swarm`, is done once the hive has swarmed. */
 const NIGREDO_GOALS: readonly GoalItem[] = [
   { id: 'place-sol', text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
+  // Taught in the opening (spec 12): with both glyphs beside the Heart, no route passes Luna.
+  { id: 'route-through-luna', text: 'Route Sol’s qi through ☽', hint: ROUTES_ENTRY, done: solThroughLuna },
   { id: 'conquer-heart-shell', text: 'Conquer the shell beside the Heart', done: shellConquered },
   { id: 'reach-mercury', text: 'Reach the ☿ sanctum', done: reached('Mercury') },
   { id: 'unseal-mercury', text: 'Unseal ☿', done: unsealed('Mercury') },
@@ -310,9 +330,19 @@ export function pointLitMovedGoal(state: Judged, point: Exclude<SupernalPoint, '
   return pointLit(state, point) && goalPast(state, `light-${point.toLowerCase()}`);
 }
 
+/** The Goal item shown now: the first not-done item of the arc's list, or the last when all are done. */
+function currentGoal(state: Judged): GoalItem {
+  const list = GOALS[arcOf(state)];
+  return list.find((g) => !g.done(state)) ?? list[list.length - 1]!;
+}
+
 /** The one Goal to show now: the first not-done item of the arc's list, or the last when all are done. */
 export function goal(state: Judged): string {
-  const list = GOALS[arcOf(state)];
-  const item = list.find((g) => !g.done(state)) ?? list[list.length - 1]!;
+  const item = currentGoal(state);
   return item.textFor?.(state) ?? item.text;
+}
+
+/** The Grimoire entry the Goal shown now points to, or null when it points to none. */
+export function goalHint(state: Judged): Concept | null {
+  return currentGoal(state).hint ?? null;
 }

@@ -1,4 +1,5 @@
 import { releaseCapture } from './drag';
+import type { PathsPreview } from './preview';
 import { ElementSymbol } from './ElementSymbol';
 import { textPresentation } from './glyph';
 import { StoneMark } from './Stone';
@@ -143,9 +144,12 @@ interface CellProps {
   onClick: () => void;
   onDragStart: () => void;
   onDrop: () => void;
+  onHover: () => void;
+  /** The pointer leaving the cell, so a gap between hexes previews nothing. */
+  onLeave: () => void;
 }
 
-function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, picked, inspected, available, onClick, onDragStart, onDrop }: CellProps) {
+function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, picked, inspected, available, onClick, onDragStart, onDrop, onHover, onLeave }: CellProps) {
   const k = keyOf(cell);
   const state = hive.cells[k]!;
   const drawn = drawnAs(hive, cell);
@@ -179,6 +183,9 @@ function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, pi
             }
       }
       onPointerUp={inert ? undefined : onDrop}
+      // Hover is a mouse's or pen's: a held glyph previews the cell under it, never on touch.
+      onPointerEnter={(e) => e.pointerType !== 'touch' && onHover()}
+      onPointerLeave={onLeave}
     >
       <polygon class="outline" points={corners(x, y, SIZE * 0.94)} />
       {drawn === 'sealed' && <Hatch x={x} y={y} spacing={targeted ? HATCH_TARGET : HATCH} />}
@@ -258,13 +265,13 @@ function Averse({ hive, k, x, y, corner }: { hive: Hive; k: string; x: number; y
  * An active path: a faint line for each of its links between the linked
  * planets' glyphs, and its Hebrew letter at the midpoint of the first link.
  */
-function PathLine({ path, onClick }: { path: ActivePath; onClick: () => void }) {
+function PathLine({ path, onClick, as = '' }: { path: ActivePath; onClick?: () => void; as?: '' | 'ghost' | 'broken' }) {
   const ends = path.links.map(([a, b]) => [centre(a), centre(b)] as const);
   const [first] = ends;
   if (first === undefined) return null;
   const [[ax, ay], [bx, by]] = first;
   return (
-    <g class="path" data-path={path.path} aria-label={path.path} onClick={onClick}>
+    <g class={as ? `path ${as}` : 'path'} data-path={path.path} aria-label={path.path} onClick={onClick}>
       {ends.map(([[x1, y1], [x2, y2]], i) => (
         <line key={i} x1={x1.toFixed(2)} y1={y1.toFixed(2)} x2={x2.toFixed(2)} y2={y2.toFixed(2)} />
       ))}
@@ -320,17 +327,25 @@ export interface HiveMapProps {
   paths: readonly ActivePath[];
   /** A path's letter was clicked. */
   onPath: (path: PathName) => void;
+  /**
+   * The held glyph's preview over a cell (spec 12): the paths it would light
+   * or strengthen drawn as ghost lines, those it would break dimmed; none by default.
+   */
+  preview?: PathsPreview | null;
+  /** A mouse or pen moved over `cell`, or off the map (null). */
+  onHover?: (cell: Hex | null) => void;
   /** Reduced motion: each qi dot holds still midway along its step, where it otherwise moves, and no motes travel. */
   still?: boolean;
   /** The map's `viewBox`, from its pan and zoom; the fitted view by default. */
   viewBox?: string;
 }
 
-export function HiveMap({ hive, targetShare = 0, absorbed = {}, motes = [], supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, onPath, still = false, viewBox = VIEW }: HiveMapProps) {
+export function HiveMap({ hive, targetShare = 0, absorbed = {}, motes = [], supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, onPath, preview = null, onHover, still = false, viewBox = VIEW }: HiveMapProps) {
+  const broken = new Set((preview?.broken ?? []).map((p) => p.path));
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
   return (
-    <svg class="hive-map" viewBox={viewBox} role="img" aria-label="Hive">
+    <svg class="hive-map" viewBox={viewBox} role="img" aria-label="Hive" onPointerLeave={() => onHover?.(null)}>
       <Lattice hive={hive} />
       <Fog hive={hive} />
       {cellsWithin(HIVE_RADIUS).map((c) => (
@@ -348,10 +363,15 @@ export function HiveMap({ hive, targetShare = 0, absorbed = {}, motes = [], supe
           onClick={() => onCell(c)}
           onDragStart={() => onDragStart(c)}
           onDrop={() => onDrop(c)}
+          onHover={() => onHover?.(c)}
+          onLeave={() => onHover?.(null)}
         />
       ))}
       {paths.map((p) => (
-        <PathLine key={p.path} path={p} onClick={() => onPath(p.path)} />
+        <PathLine key={p.path} path={p} as={broken.has(p.path) ? 'broken' : ''} onClick={() => onPath(p.path)} />
+      ))}
+      {[...(preview?.lit ?? []), ...(preview?.strengthened ?? [])].map((p) => (
+        <PathLine key={`ghost-${p.path}`} path={p} as="ghost" />
       ))}
       <Dots routes={routes} still={still} />
       {!still && hive.target && motes.length > 0 && <Motes motes={motes} target={hive.target} />}

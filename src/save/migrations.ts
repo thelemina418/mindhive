@@ -297,6 +297,11 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     const { habits } = blob.state;
     return { ...blob, version: 23, state: { ...blob.state, habits: Array.isArray(habits) ? habits.map((h) => adding(h, { archived: false })) : habits } };
   },
+  // v24: the state carries the tithe (spec 12, #99). A v23 hive diverted at Light.
+  23: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 24 };
+    return { ...blob, version: 24, state: { ...blob.state, tithe: 'Light' } };
+  },
 };
 
 /** `nested` with `fields` added when it is a record; anything else (null, or malformed) passed on for the shape check. */

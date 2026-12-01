@@ -46,7 +46,7 @@ The second arc, built by spec 06 (`docs/spec/06-albedo.md`, issue #60). Every im
 ### Ishtar (♀)
 
 - An Ishtar glyph diverts into the target when the target is within `TUNING.ishtarReach` (2) cells of it, in any direction; every other glyph must border the target. `reachesTarget` (`src/engine/target.ts`, formerly `bordersTarget`) reads each variety's `reach`, 1 when absent.
-- She diverts the same share as any glyph (`TUNING.conquest.divertShare` plus Tzaddi) of the qi leaving her, after her drain. Set two cells back she borders no qliphah, so she has no drain. The geometry is the trade: a conquest fed from behind the frontier.
+- She diverts the same share as any glyph (the tithe's share, `TUNING.tithe`, plus Tzaddi) of the qi leaving her, after her drain. Set two cells back she borders no qliphah, so she has no drain. The geometry is the trade: a conquest fed from behind the frontier.
 - Targetability is unchanged: the target must still border the hive.
 - Ishtar is otherwise a ♀ conductor: Mercury passes qi without loss, and she tints Water (♀'s other native element; Aphrodite tints Earth). She does not pull sources.
 - The reach is a fixed layout distance, never scaled by a level (ADR 0004).

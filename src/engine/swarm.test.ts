@@ -229,8 +229,11 @@ describe('around a swarm', () => {
   });
 
   it('moves the Goal past Swarm', () => {
-    expect(goal(played())).toBe('Swarm');
-    expect(goal(swarm(played()))).toBe('Place Sol where its qi reaches the Heart');
+    // Sol on B behind a Luna on A, so its route passes ☽ (spec 12).
+    let s = apply(played(), { type: 'move', from: ORDINARY[0]!, to: { q: 2, r: 0 }, at: 0 });
+    s = apply(s, { type: 'place', variety: 'Luna', cell: { q: 1, r: 0 }, at: 0 });
+    expect(goal(s)).toBe('Swarm');
+    expect(goal(swarm(s))).toBe('Place Sol where its qi reaches the Heart');
   });
 
   it('reveals the Swarm entry when swarming is first possible, and Royal jelly at the first swarm', () => {

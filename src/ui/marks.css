@@ -20,6 +20,51 @@
   cursor: pointer;
 }
 
+/* The held glyph's preview (spec 12): a path it would light or strengthen as a dashed ghost line, one it would break dimmed. */
+.path.ghost line {
+  stroke-dasharray: 1.2 0.9;
+  opacity: 0.8;
+}
+
+.path.ghost .letter {
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.path.broken line,
+.path.broken .letter {
+  opacity: 0.12;
+}
+
+/* The held glyph: drawn at a mouse's or pen's pointer, centred on it, its honey change beside it. Gold only. */
+.held {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--gold);
+}
+
+.held-symbol {
+  font-size: 1rem;
+  line-height: 1;
+  translate: -50% -50%;
+}
+
+.held-change {
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  translate: -0.4rem -1.1rem;
+}
+
+.held-change.loss {
+  opacity: 0.55;
+}
+
 /* The target's absorbed share: a heavier gold stroke along its outline, clockwise from the top corner. */
 .cell .trace {
   fill: none;
