@@ -2478,3 +2478,22 @@ The searching player unseals ♂ in hives 5, 2, 2, 3 and 3 (seeds 1, 4, 5, 7, 42
 **Pins re-recorded**: `registry.test.ts` (the #55 runs, First swarm, the Albedo arc), `registry.citrinitas.test.ts` (the Citrinitas arc, the Rubedo milestones, the jelly gates and `stone`), `run.test.ts` (seed 42 swarms at 8.3h), and three engine and UI pins of resistance: `generate.test.ts` (Nigredo's table), `shells.test.ts` (the hive digests; the ♄ hive's digest now takes 700 jelly, since 600 no longer maps ♄) and `Inspector.test.tsx` (a ring-2 qliphah reads 10 000).
 
 **Scan method**: as #75, scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones on seeds 1, 4, 5, 7 and 42, about 120 tables in all.
+
+## 12: Gameplay friction
+
+### #99 The tithe: the searching player at Even and Heavy
+
+The tithe sets the share of qi beside a target that is diverted into it. The plain player tithes Light, the share the tables were derived at (ADR 0005), so no table moved and no pin was re-recorded. The pace runner refuses `--player plain` at Even or Heavy. These are the searching player's runs at each tithe, on seed 1 over 145h, reported only and not tuned.
+
+| Tithe | ♀ unsealed (6–9h) | ♂ (15–60h) | ♃ (15–60h) | Abyss crossed (125–145h) |
+|---|---|---|---|---|
+| Light | not recorded | 24.2 | 30.8 | 140.8 |
+| Even | **5.8** | **10.0** | **11.7** | about 125 |
+| Heavy | **5.0** | **10.8** | **12.5** | about 125 |
+
+**What it shows**
+- **Albedo is where a heavier tithe pays.** At Even or Heavy the searching player unseals ♂ 13–14 hours and ♃ 18–19 hours sooner than at Light, below the 15–60h window, and finishes the arc hours ahead.
+- **♀ comes early in Nigredo**: 5.8h at Even and 5.0h at Heavy, below its 6–9h window.
+- **The crossing comes about 16 hours sooner**, at about 125h, the floor of its 125–145h window, against Light's 140.8h.
+
+**Not met, and left**: ♀, ♂ and ♃ fall before their windows at Even and Heavy. The targets are set by the plain player at Light, so a player who chooses a heavier tithe reaching them early is the choice working. Nothing was tuned to these runs.
