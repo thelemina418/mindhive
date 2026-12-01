@@ -21,6 +21,8 @@ export interface LedgerProps {
   onTithe: (tithe: Tithe) => void;
   /** Opens the Inspector on the Heart, where the breakdown shows how honey is made (spec 12). */
   onHoney?: () => void;
+  /** Opens the Grimoire entry the Goal points to (spec 12), when it points to one the Grimoire shows; the Goal is plain text otherwise. */
+  onGoalHint?: (() => void) | undefined;
   /** The swarm confirmation while it is open, dropped from the ledger. */
   children?: ComponentChildren;
 }
@@ -38,7 +40,7 @@ const Entry = ({ name, goal, children }: { name: string; goal?: boolean; childre
  * `name · number` once disclosed, with Swarm and Auto-swarm at its end, drawn disabled outside tending (spec 11). It
  * shows in every mode and every view. Production is read here, never in the bar.
  */
-export function Ledger({ state: s, spirit, shows, acting, onSwarm, onAutoSwarm, onTithe, onHoney, children }: LedgerProps) {
+export function Ledger({ state: s, spirit, shows, acting, onSwarm, onAutoSwarm, onTithe, onHoney, onGoalHint, children }: LedgerProps) {
   return (
     <div class="ledger" aria-label="Ledger">
       {/* Honey opens its breakdown in the Inspector, in any mode (spec 12). */}
@@ -51,11 +53,17 @@ export function Ledger({ state: s, spirit, shows, acting, onSwarm, onAutoSwarm, 
       {shows.target && s.hive.target && <TitheControl tithe={s.tithe} disabled={!acting} onTithe={onTithe} />}
       {shows.jelly && <Entry name="Royal jelly">{fmt(s.royalJelly)}</Entry>}
       {shows.spirit && <Entry name="Spirit">{`${fmtRate(spirit)} qi/s at the Heart`}</Entry>}
-      {shows.goal && (
-        <Entry name="Goal" goal>
-          {goal(s)}
-        </Entry>
-      )}
+      {/* A Goal with a Grimoire hint opens that entry (spec 12). */}
+      {shows.goal &&
+        (onGoalHint ? (
+          <button type="button" class="entry goal opens" onClick={onGoalHint}>
+            <span class="name">Goal</span> · <span class="number">{goal(s)}</span>
+          </button>
+        ) : (
+          <Entry name="Goal" goal>
+            {goal(s)}
+          </Entry>
+        ))}
       {shows.swarm && (
         <button type="button" class="swarm-button" aria-disabled={acting ? undefined : true} onClick={() => acting && onSwarm()}>
           {`Swarm · ${fmt(jellyGain(s))} jelly`}
