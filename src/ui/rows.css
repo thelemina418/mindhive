@@ -287,6 +287,11 @@
   opacity: 0.2;
 }
 
+/* The Highlight Exception: the letter of a path highlighted on the map takes violet with it (spec 13). */
+.paths-strip button.highlight {
+  color: var(--highlight);
+}
+
 .paths-strip button:hover {
   border-color: var(--gold);
   box-shadow: none;

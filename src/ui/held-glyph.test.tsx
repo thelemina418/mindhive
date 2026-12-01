@@ -82,22 +82,22 @@ describe('the held glyph', () => {
     expect(ui(startFocus(initialState(), 0), { picked, pointer }).held()).toBeUndefined();
   });
 
-  it('previews a path it would light over a cell: a ghost line on the map, a + on the strip, and the honey change', () => {
+  it('previews a path it would light over a cell: highlighted on the map, a + on the strip, and the honey change', () => {
     const s = run(initialState(), place('Sol', A));
     const picked = signal<Picked | null>({ from: 'allowance', variety: 'Luna' });
     const pointer = signal<Pointer | null>({ x: 10, y: 20 });
     const hovered = signal<Hex | null>(null);
     const before = ui(s, { picked, pointer, hovered });
-    expect(before.path('ghost')).toEqual([]);
+    expect(before.path('highlight')).toEqual([]);
     before.call(before.cell('2,0'), 'onPointerEnter', { pointerType: 'mouse' });
     expect(hovered.value).toEqual(B);
     const over = ui(s, { picked, pointer, hovered });
-    expect(over.path('ghost')).toEqual(['Samekh']);
+    expect(over.path('highlight')).toEqual(['Samekh']);
     expect(textContent(over.letter('Samekh'))).toBe('ס+');
     expect(textContent(over.held())).toMatch(/[+−±]/);
   });
 
-  it('previews a path it would break, dimmed on the map and with a − on the strip', () => {
+  it('previews a path it would break, dashed and faint on the map and with a − on the strip', () => {
     const s = run(opened(C, FAR), place('Sol', A), place('Sol', B), place('Luna', C));
     const picked = signal<Picked | null>({ from: 'cell', cell: B });
     const view = ui(s, { picked, pointer: signal({ x: 0, y: 0 }), hovered: signal<Hex | null>(FAR) });
@@ -109,7 +109,7 @@ describe('the held glyph', () => {
     const s = run(initialState(), place('Sol', A));
     const picked = signal<Picked | null>({ from: 'allowance', variety: 'Luna' });
     const view = ui(s, { picked, pointer: signal({ x: 0, y: 0 }), hovered: signal<Hex | null>({ q: 0, r: 0 }) });
-    expect(view.path('ghost')).toEqual([]);
+    expect(view.path('highlight')).toEqual([]);
     expect(textContent(view.letter('Samekh'))).toBe('ס');
   });
 

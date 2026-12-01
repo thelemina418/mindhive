@@ -1,4 +1,5 @@
 import { releaseCapture } from './drag';
+import { HexMark, type HeldMark } from './HeldGlyph';
 import type { PathsPreview } from './preview';
 import { ElementSymbol } from './ElementSymbol';
 import { textPresentation } from './glyph';
@@ -262,16 +263,18 @@ function Averse({ hive, k, x, y, corner }: { hive: Hive; k: string; x: number; y
 }
 
 /**
- * An active path: a faint line for each of its links between the linked
- * planets' glyphs, and its Hebrew letter at the midpoint of the first link.
+ * An active path, drawn while highlighted (spec 13): a line for each of its
+ * links between the linked planets' glyphs, and its Hebrew letter at the
+ * midpoint of the first link. In the highlight, or dashed and faint as a held
+ * glyph's preview would break it.
  */
-function PathLine({ path, onClick, as = '' }: { path: ActivePath; onClick?: () => void; as?: '' | 'ghost' | 'broken' }) {
+function PathLine({ path, onClick, as }: { path: ActivePath; onClick?: (() => void) | undefined; as: 'highlight' | 'broken' }) {
   const ends = path.links.map(([a, b]) => [centre(a), centre(b)] as const);
   const [first] = ends;
   if (first === undefined) return null;
   const [[ax, ay], [bx, by]] = first;
   return (
-    <g class={as ? `path ${as}` : 'path'} data-path={path.path} aria-label={path.path} onClick={onClick}>
+    <g class={`path ${as}`} data-path={path.path} aria-label={path.path} onClick={onClick}>
       {ends.map(([[x1, y1], [x2, y2]], i) => (
         <line key={i} x1={x1.toFixed(2)} y1={y1.toFixed(2)} x2={x2.toFixed(2)} y2={y2.toFixed(2)} />
       ))}
@@ -287,6 +290,22 @@ function PathLine({ path, onClick, as = '' }: { path: ActivePath; onClick?: () =
     </g>
   );
 }
+
+/**
+ * The paths the map draws (spec 13): a held glyph's preview, every path it
+ * would be on in the highlight as it would stand and each it would break
+ * dashed and faint as it stands now; then each other path highlighted.
+ */
+function pathsDrawn(paths: readonly ActivePath[], highlighted: ReadonlySet<PathName>, preview: PathsPreview | null): { path: ActivePath; as: 'highlight' | 'broken' }[] {
+  const previewed = [...(preview?.lit ?? []), ...(preview?.strengthened ?? []), ...(preview?.through ?? [])].map((path) => ({ path, as: 'highlight' as const }));
+  const broken = (preview?.broken ?? []).map((path) => ({ path, as: 'broken' as const }));
+  const named = new Set([...previewed, ...broken].map((d) => d.path.path));
+  const rest = paths.filter((p) => highlighted.has(p.path) && !named.has(p.path)).map((path) => ({ path, as: 'highlight' as const }));
+  return [...previewed, ...broken, ...rest];
+}
+
+/** No path highlighted. */
+const NONE: ReadonlySet<PathName> = new Set();
 
 /** The fitted view: the whole hive. */
 const VIEW = viewBoxOf(FIT, MAP_FRAME);
@@ -323,15 +342,19 @@ export interface HiveMapProps {
   onDrop: (cell: Hex) => void;
   /** The routes qi is flowing along, drawn as moving dots; empty in tending. */
   routes: readonly Route[];
-  /** The active paths, drawn as faint lines between their glyphs; empty in tending. */
+  /** The active paths, of which only the highlighted are drawn (spec 13). */
   paths: readonly ActivePath[];
+  /** The paths highlighted, drawn in the highlight; none by default, so no path is drawn. */
+  highlighted?: ReadonlySet<PathName>;
   /** A path's letter was clicked. */
   onPath: (path: PathName) => void;
   /**
-   * The held glyph's preview over a cell (spec 12): the paths it would light
-   * or strengthen drawn as ghost lines, those it would break dimmed; none by default.
+   * The held glyph's preview over a cell (spec 12, spec 13): every path it
+   * would be on drawn in the highlight, those it would break dashed and faint; none by default.
    */
   preview?: PathsPreview | null;
+  /** A held glyph snapped into a cell it may go to (spec 13), drawn there as a ghost placement; none by default. */
+  ghost?: { readonly cell: Hex; readonly mark: HeldMark } | null;
   /** A mouse or pen moved over `cell`, or off the map (null). */
   onHover?: (cell: Hex | null) => void;
   /** Reduced motion: each qi dot holds still midway along its step, where it otherwise moves, and no motes travel. */
@@ -340,8 +363,8 @@ export interface HiveMapProps {
   viewBox?: string;
 }
 
-export function HiveMap({ hive, targetShare = 0, absorbed = {}, motes = [], supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, onPath, preview = null, onHover, still = false, viewBox = VIEW }: HiveMapProps) {
-  const broken = new Set((preview?.broken ?? []).map((p) => p.path));
+export function HiveMap({ hive, targetShare = 0, absorbed = {}, motes = [], supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, highlighted = NONE, onPath, preview = null, ghost = null, onHover, still = false, viewBox = VIEW }: HiveMapProps) {
+  const drawnPaths = pathsDrawn(paths, highlighted, preview);
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
   return (
@@ -367,11 +390,14 @@ export function HiveMap({ hive, targetShare = 0, absorbed = {}, motes = [], supe
           onLeave={() => onHover?.(null)}
         />
       ))}
-      {paths.map((p) => (
-        <PathLine key={p.path} path={p} as={broken.has(p.path) ? 'broken' : ''} onClick={() => onPath(p.path)} />
-      ))}
-      {[...(preview?.lit ?? []), ...(preview?.strengthened ?? [])].map((p) => (
-        <PathLine key={`ghost-${p.path}`} path={p} as="ghost" />
+      {ghost && (
+        <g class="held-ghost" data-cell={keyOf(ghost.cell)} aria-hidden="true">
+          <HexMark x={centre(ghost.cell)[0]} y={centre(ghost.cell)[1]} mark={ghost.mark} />
+        </g>
+      )}
+      {/* Paths are drawn on highlight alone (spec 13): a held glyph's preview, then whatever else is highlighted. */}
+      {drawnPaths.map(({ path, as }) => (
+        <PathLine key={path.path} path={path} as={as} onClick={as === 'highlight' ? () => onPath(path.path) : undefined} />
       ))}
       <Dots routes={routes} still={still} />
       {!still && hive.target && motes.length > 0 && <Motes motes={motes} target={hive.target} />}

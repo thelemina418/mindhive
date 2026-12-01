@@ -1,6 +1,9 @@
 /* The map's overlays (paths, the target, the selection, motes), the Inspector, auto-swarm and motion. Imported after rows.css; its reduced-motion rule is the last word on fades. */
 
-/* Active paths: a faint gold line between linked glyphs, the Hebrew letter at its midpoint. */
+/*
+ * Active paths, drawn on highlight alone (spec 13): a line between linked
+ * glyphs, the Hebrew letter at its midpoint.
+ */
 .path {
   pointer-events: none;
 }
@@ -8,57 +11,100 @@
 .path line {
   stroke: var(--gold);
   stroke-width: 0.4;
-  opacity: 0.35;
 }
 
 .path .letter {
   fill: var(--gold);
   font-size: 3.6px;
-  opacity: 0.7;
   /* The letter alone takes clicks, to inspect its path; the lines leave them to the cells. */
   pointer-events: auto;
   cursor: pointer;
 }
 
-/* The held glyph's preview (spec 12): a path it would light or strengthen as a dashed ghost line, one it would break dimmed. */
-.path.ghost line {
-  stroke-dasharray: 1.2 0.9;
-  opacity: 0.8;
+/* The Highlight Exception (DESIGN.md): a highlighted path, lines and letter, in violet. The rest of the map is not dimmed. */
+.path.highlight line {
+  stroke: var(--highlight);
+  opacity: 0.9;
 }
 
-.path.ghost .letter {
-  opacity: 0.9;
+.path.highlight .letter {
+  fill: var(--highlight);
+}
+
+/* A path a held glyph's preview would break, as it stands now: dashed and faint, in gold. */
+.path.broken line {
+  stroke-dasharray: 1.2 0.9;
+  opacity: 0.25;
+}
+
+.path.broken .letter {
+  opacity: 0.25;
   pointer-events: none;
 }
 
-.path.broken line,
-.path.broken .letter {
-  opacity: 0.12;
-}
-
-/* The held glyph: drawn at a mouse's or pen's pointer, centred on it, its honey change beside it. Gold only. */
+/*
+ * The held glyph (spec 13): a whole hex at the map's zoom, centred on a
+ * mouse's or pen's pointer, its honey change beside it. Over a cell it may go
+ * to, the map draws it there instead as a ghost placement. Gold only.
+ */
 .held {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 20;
   pointer-events: none;
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
   color: var(--gold);
 }
 
-.held-symbol {
-  font-size: 1rem;
-  line-height: 1;
+.held-hex {
+  position: absolute;
+  left: 0;
+  top: 0;
   translate: -50% -50%;
+  overflow: visible;
 }
 
+.held-hex .outline,
+.held-ghost .outline {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.6;
+}
+
+.held-ghost {
+  pointer-events: none;
+}
+
+/* Snapped, a ghost placement: a dashed hex, its glyph quieter than a placed one. */
+.held-ghost .outline {
+  stroke-dasharray: 1.6 1;
+}
+
+.held-ghost text {
+  opacity: 0.7;
+}
+
+.held-hex .glyph,
+.held-ghost .glyph {
+  fill: var(--gold);
+  font-size: 8px;
+}
+
+.held-hex .variety,
+.held-ghost .variety {
+  fill: var(--gold);
+  font-size: 2.6px;
+  letter-spacing: 0.1px;
+}
+
+/* Beside the hex: past its right corner, level with its top edge. */
 .held-change {
+  position: absolute;
+  left: calc(var(--held-r, 0.6rem) + 0.25rem);
+  top: calc(-0.87 * var(--held-r, 0.6rem));
+  white-space: nowrap;
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
-  translate: -0.4rem -1.1rem;
 }
 
 .held-change.loss {

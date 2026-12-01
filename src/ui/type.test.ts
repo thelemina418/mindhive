@@ -42,9 +42,9 @@ describe('the text face', () => {
 });
 
 describe('the three sizes', () => {
-  // HTML font sizes only: the map's SVG text is sized in map units.
+  // HTML font sizes only: the map's SVG text, and the held hex's drawn as on the map, is sized in map units.
   const htmlSizes = rules
-    .filter((r) => !/\.(cell|path|diagram|lattice)\b|svg|text\b/.test(r.sel))
+    .filter((r) => !/\.(cell|path|diagram|lattice|held-hex|held-ghost)\b|svg|text\b/.test(r.sel))
     .flatMap((r) => [...r.body.matchAll(/font-size\s*:\s*([^;]+)/g)].map((m) => m[1]!.trim()));
 
   it('are the clock, the label and the body: no other size is set on text', () => {
