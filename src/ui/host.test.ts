@@ -26,16 +26,16 @@ describe('host', () => {
     expect(fmt(host.state.value.honey)).toBe('8');
   });
 
-  it('holds back the time between hide and show as provisional, with no frames in between', () => {
+  it('holds back a hidden stretch over 30 minutes between hide and show as provisional, with no frames in between', () => {
     const host = createHost(hived(), 0);
-    host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
     host.frame(5_000);
     host.dispatch({ type: 'hide', at: 5_000 });
-    host.dispatch({ type: 'show', at: 65_000 }); // hidden tabs get no frames
-    host.frame(70_000);
-    host.dispatch({ type: 'endFocus', at: 70_000 });
+    host.dispatch({ type: 'show', at: 1_865_000 }); // hidden tabs get no frames
+    host.frame(1_870_000);
+    host.dispatch({ type: 'endFocus', at: 1_870_000 });
     expect(host.state.value.credited).toBe(10);
-    expect(host.state.value.honesty?.awaySeconds).toBe(60);
+    expect(host.state.value.honesty?.awaySeconds).toBe(1860);
   });
 
   it('credits focus only from the moment Begin focus was dispatched', () => {
@@ -72,27 +72,35 @@ describe('host', () => {
   });
 
   describe('a tab reopened mid-focus', () => {
-    /** Plays 5 s of visible focus from 0, optionally hides at 5 s, and returns what was saved. */
+    /** Plays 5 s of visible untimed focus from 0, optionally hides at 5 s, and returns what was saved. */
     const savedAt5s = (hidden: boolean) => {
       const host = createHost(writing(), 0);
-      host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+      host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
       host.frame(5_000);
       if (hidden) host.dispatch({ type: 'hide', at: 5_000 });
       return host.state.value;
     };
 
-    it('holds the time since a save made on hiding as provisional, for the honesty report', () => {
+    it('holds over 30 minutes since a save made on hiding as provisional, for the honesty report', () => {
+      const host = createHost(savedAt5s(true), 1_865_000);
+      host.dispatch({ type: 'show', at: 1_865_000 });
+      host.dispatch({ type: 'endFocus', at: 1_865_000 });
+      expect(host.state.value.credited).toBe(5);
+      expect(host.state.value.honesty?.awaySeconds).toBe(1860);
+    });
+
+    it('trusts a shorter time since a save made on hiding', () => {
       const host = createHost(savedAt5s(true), 65_000);
       host.dispatch({ type: 'show', at: 65_000 });
       host.dispatch({ type: 'endFocus', at: 65_000 });
-      expect(host.state.value.credited).toBe(5);
-      expect(host.state.value.honesty?.awaySeconds).toBe(60);
+      expect(host.state.value.credited).toBe(65);
+      expect(host.state.value.honesty).toBeNull();
     });
 
     it('credits the time since a save made while visible as trusted', () => {
-      const host = createHost(savedAt5s(false), 65_000);
-      host.dispatch({ type: 'endFocus', at: 65_000 });
-      expect(host.state.value.credited).toBe(65);
+      const host = createHost(savedAt5s(false), 1_865_000);
+      host.dispatch({ type: 'endFocus', at: 1_865_000 });
+      expect(host.state.value.credited).toBe(1865);
       expect(host.state.value.honesty).toBeNull();
     });
   });

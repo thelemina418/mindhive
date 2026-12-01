@@ -1,8 +1,8 @@
 /** Zodiac auto-buy (spec 07, #23): Citrinitas buys sign levels itself as honey is credited. */
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, buyCheapest, cheapestOpenSigns, decanCost, DECANS, initialState, type GameState } from './engine';
+import { advanceTo, apply, buyCheapest, cheapestOpenSigns, decanCost, DECANS, initialState, type GameState } from './engine';
 import { D, div, gt, gte, pow, toNumber } from './num';
-import { startFocus } from './focus.test-helper';
+import { hiddenFocus, startFocus } from './focus.test-helper';
 import { buySign } from './zodiac';
 
 /** A fresh game moved into Citrinitas: one swarm made and ♄ unsealed. ♑ and ♒ open, far beyond 200 honey. */
@@ -30,14 +30,15 @@ describe('zodiac auto-buy', () => {
   });
 
   it('buys when a session runs out by itself', () => {
-    const s = { ...focusing(citrinitas(), 200), clock: 0 };
+    // Overrun off: the session ends by itself at its plan.
+    const s = { ...focusing(citrinitas(), 200), clock: 0, overrun: false };
     const ended = advanceTo(s, 25 * 60_000);
     expect(ended.session.mode).toBe('tending');
     expect(ended.zodiac.Leo).toBeGreaterThan(0);
   });
 
   it('with a report owed buys nothing, until it is answered Working', () => {
-    const hidden = advance(apply(startFocus(citrinitas(), 0), { type: 'hide', at: 0 }), 60, 'focus');
+    const hidden = hiddenFocus(citrinitas(), 0);
     const owed = apply({ ...hidden, honey: D(200) }, { type: 'endFocus', at: 60_000 });
     expect(owed.honesty).not.toBeNull();
     expect(owed.zodiac).toEqual({});
@@ -46,7 +47,7 @@ describe('zodiac auto-buy', () => {
   });
 
   it('buys nothing when the report is answered Not working, since nothing is credited', () => {
-    const hidden = advance(apply(startFocus(citrinitas(), 0), { type: 'hide', at: 0 }), 60, 'focus');
+    const hidden = hiddenFocus(citrinitas(), 0);
     const owed = apply({ ...hidden, honey: D(200) }, { type: 'endFocus', at: 60_000 });
     expect(apply(owed, { type: 'answerHonesty', working: false, at: 61_000 }).zodiac).toEqual({});
   });
@@ -163,7 +164,7 @@ describe('buyCheapestDecans (the pace players\' decan buying, #62)', () => {
   it('is refused outside tending or with a report owed: the very same state', () => {
     const focusing = startFocus(rich(60), 0);
     expect(apply(focusing, { type: 'buyCheapestDecans', at: 0 })).toBe(focusing);
-    const owed = apply(advance(apply(startFocus(rich(60), 0), { type: 'hide', at: 0 }), 60, 'focus'), { type: 'endFocus', at: 60_000 });
+    const owed = apply(hiddenFocus(rich(60), 0), { type: 'endFocus', at: 60_000 });
     expect(owed.honesty).not.toBeNull();
     expect(apply(owed, { type: 'buyCheapestDecans', at: 0 })).toBe(owed);
   });

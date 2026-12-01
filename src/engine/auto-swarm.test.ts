@@ -22,8 +22,8 @@ const at = (threshold: number | null, on = true): GameState['autoSwarm'] => ({ o
 /** `state` in a visible focus session begun at 0. */
 const focusing = (state: GameState): GameState => startFocus(state, 0);
 
-/** `state` with a hidden focus session ended, its report owed. */
-const owing = (state: GameState): GameState => apply(advance(apply(focusing(state), { type: 'hide', at: 0 }), 60, 'focus'), { type: 'endFocus', at: 60_000 });
+/** `state` with a 10-minute focus session hidden throughout and ended a minute past its plan, the report owed for that minute. */
+const owing = (state: GameState): GameState => apply(advance(apply(startFocus(state, 0, 10), { type: 'hide', at: 0 }), 660, 'focus'), { type: 'endFocus', at: 60_000 });
 
 const jelly = (n: Num) => toNumber(n);
 
@@ -50,7 +50,8 @@ describe('auto-swarm', () => {
   });
 
   it('swarms when a session runs out by itself, and never during focus', () => {
-    const s = { ...focusing(rubedo()), clock: 0 };
+    // Overrun off: the session ends by itself at its plan.
+    const s = { ...focusing(rubedo()), clock: 0, overrun: false };
     expect(advanceTo(s, 10 * 60_000).swarms).toBe(rubedo().swarms);
     const ended = advanceTo(s, 25 * 60_000);
     expect(ended.session.mode).toBe('tending');

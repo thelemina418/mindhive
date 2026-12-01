@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, apply, initialState, levelProgress, placedCount, planetLevel, remaining } from './engine';
-import { startFocus } from './focus.test-helper';
+import { hiddenFocus, startFocus } from './focus.test-helper';
 
 const H = 3600;
 
@@ -73,17 +73,15 @@ describe('crediting a planet', () => {
     expect(s.planetTime).toEqual({});
   });
 
-  /** A ☉ session with 30 minutes hidden, ended; the habit then re-attuned to ☽ before the report. */
+  /** An untimed ☉ session hidden for 1 810 s (away time), ended; the habit then re-attuned to ☽ before the report. */
   const hiddenThenReattuned = () => {
-    let s = apply(startFocus(initialState(), 0), { type: 'hide', at: 0 });
-    s = advance(s, 1800, 'focus');
-    s = apply(s, { type: 'endFocus', at: 1_800_000 });
-    return apply(s, { type: 'reattune', habit: 'h1', planet: 'Moon', at: 1_800_000 });
+    const s = apply(hiddenFocus(initialState(), 0, 1810), { type: 'endFocus', at: 1_810_000 });
+    return apply(s, { type: 'reattune', habit: 'h1', planet: 'Moon', at: 1_810_000 });
   };
 
   it('provisional time confirmed as Working credits the planet it was earned on', () => {
     const s = apply(hiddenThenReattuned(), { type: 'answerHonesty', working: true, at: 1_900_000 });
-    expect(s.planetTime).toEqual({ Sun: 1800 });
+    expect(s.planetTime).toEqual({ Sun: 1810 });
     expect(remaining(s, 'Sun')).toBe(2);
   });
 

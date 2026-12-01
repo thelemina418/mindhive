@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, apply, HEART, hiveRates, initialState, keyOf, type Action, type CellKey, type GameState, type Hex, type Variety } from './engine';
 import { CATALOGUE } from './catalogue';
-import { startFocus } from './focus.test-helper';
+import { hiddenFocus, startFocus } from './focus.test-helper';
 
 /** Ring 2, the NE corner. */
 const S: Hex = { q: 2, r: -2 };
@@ -77,7 +77,7 @@ describe('Kronos (♄): crystals', () => {
   });
 
   it('a hidden session crystallises only once answered Working', () => {
-    const owed = session(kronosOnA(), 0, 600);
+    const owed = apply(hiddenFocus(kronosOnA(), 0), { type: 'endFocus', at: 1_900_000 });
     expect(owed.hive.crystals).toEqual([]);
     expect(apply(owed, { type: 'answerHonesty', working: true, at: 0 }).hive.crystals).toEqual([keyOf(A)]);
     expect(apply(owed, { type: 'answerHonesty', working: false, at: 0 }).hive.crystals).toEqual([]);
