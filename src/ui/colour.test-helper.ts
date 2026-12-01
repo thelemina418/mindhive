@@ -18,7 +18,7 @@ const rad = Math.PI / 180;
 export const deltaE = (hex1: string, hex2: string): number => deltaE00(lab(hex1), lab(hex2));
 
 /** ΔE00 between two CIELAB colours (Sharma, Wu & Dalal 2005). */
-export function deltaE00([L1, a1, b1]: readonly number[], [L2, a2, b2]: readonly number[]): number {
+export function deltaE00([L1, a1, b1]: readonly [number, number, number], [L2, a2, b2]: readonly [number, number, number]): number {
   const Cbar = (Math.hypot(a1, b1) + Math.hypot(a2, b2)) / 2;
   const G = 0.5 * (1 - Math.sqrt(Cbar ** 7 / (Cbar ** 7 + 25 ** 7)));
   const ap1 = (1 + G) * a1;

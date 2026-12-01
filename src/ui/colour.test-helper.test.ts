@@ -9,7 +9,7 @@ describe('the CIEDE2000 test helper', () => {
     [[50, 2.5, 0], [73, 25, -18], 27.1492],
     [[60.2574, -34.0099, 36.2677], [60.4626, -34.1751, 39.4387], 1.2644],
     [[22.7233, 20.0904, -46.694], [23.0331, 14.973, -42.5619], 2.0373],
-  ])('gives %j–%j as %f', (a, b, want) => {
+  ] as [[number, number, number], [number, number, number], number][])('gives %j–%j as %f', (a, b, want) => {
     expect(deltaE00(a, b)).toBeCloseTo(want, 4);
   });
 
