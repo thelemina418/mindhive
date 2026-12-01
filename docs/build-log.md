@@ -2487,13 +2487,13 @@ The tithe sets the share of qi beside a target that is diverted into it. The pla
 
 | Tithe | ♀ unsealed (6–9h) | ♂ (15–60h) | ♃ (15–60h) | Abyss crossed (125–145h) |
 |---|---|---|---|---|
-| Light | not recorded | 24.2 | 30.8 | 140.8 |
-| Even | **5.8** | **10.0** | **11.7** | about 125 |
-| Heavy | **5.0** | **10.8** | **12.5** | about 125 |
+| Light | 7.5 | 24.2 | 30.8 | 140.8 |
+| Even | **5.8** | **10.0** | **11.7** | 125.8 |
+| Heavy | **5.0** | **10.8** | **12.5** | 125.0 |
 
 **What it shows**
 - **Albedo is where a heavier tithe pays.** At Even or Heavy the searching player unseals ♂ 13–14 hours and ♃ 18–19 hours sooner than at Light, below the 15–60h window, and finishes the arc hours ahead.
 - **♀ comes early in Nigredo**: 5.8h at Even and 5.0h at Heavy, below its 6–9h window.
-- **The crossing comes about 16 hours sooner**, at about 125h, the floor of its 125–145h window, against Light's 140.8h.
+- **The crossing comes about 15 hours sooner**, at 125–126h, the floor of its 125–145h window, against Light's 140.8h.
 
 **Not met, and left**: ♀, ♂ and ♃ fall before their windows at Even and Heavy. The targets are set by the plain player at Light, so a player who chooses a heavier tithe reaching them early is the choice working. Nothing was tuned to these runs.
