@@ -24,6 +24,7 @@ export type Concept =
   | 'Element lock'
   | 'Sanctum'
   | 'Conquest'
+  | 'Tithe'
   | 'Sun'
   | 'Moon'
   | 'Mercury'
@@ -79,7 +80,7 @@ export type Concept =
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tree', 'Tide', 'Breather', 'Away time', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Enyalios', 'Madim', 'Jupiter', 'Zeus', 'Marduk', 'Tzedek', 'Saturn', 'Kronos', 'Shabbathai', 'Kaiwan', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Stone', 'Beth', 'Gimel', 'Aleph', 'Daleth', 'Heh', 'Vav', 'Tav', 'Shin', 'Qoph', 'Auto-swarm', 'Multiplicatio'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Tithe', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tree', 'Tide', 'Breather', 'Away time', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Enyalios', 'Madim', 'Jupiter', 'Zeus', 'Marduk', 'Tzedek', 'Saturn', 'Kronos', 'Shabbathai', 'Kaiwan', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Stone', 'Beth', 'Gimel', 'Aleph', 'Daleth', 'Heh', 'Vav', 'Tav', 'Shin', 'Qoph', 'Auto-swarm', 'Multiplicatio'] as const;
 
 /**
  * The Routes entry's concept (spec 12): titled Routes, kept under the id
@@ -152,6 +153,8 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
     Object.entries(s.hive.cells).some(([k, c]) => c.kind === 'sealed' && c.sanctum !== null && ring(hexOf(k)) <= s.hive.maxRadius),
   // The first target set; appeared only grows, so clearing it keeps the entry.
   Conquest: (s) => s.hive.target !== null,
+  // The tithe's control shows beside the Conquest bar, so it appears with the first target.
+  Tithe: (s) => s.hive.target !== null,
   Sun: (s) => placed(s, 'Sun'),
   Moon: (s) => placed(s, 'Moon'),
   // A sanctum's planet, once unsealed.

@@ -108,6 +108,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     stonesMade: 0,
     finaleSeen: false,
     openingSeen: true,
+    tithe: 'Light',
   });
 }
 
@@ -204,6 +205,9 @@ function applyAction(state: GameState, action: Action): GameState {
       return state.overrun === action.on ? state : { ...state, overrun: action.on };
     case 'setMute':
       return state.mute === action.on ? state : { ...state, mute: action.on };
+    // A setting, but locked like the target: tending only, never with a report owed.
+    case 'setTithe':
+      return !targetUnlocked(state) || state.tithe === action.tithe ? state : { ...state, tithe: action.tithe };
     // Leaving the finale: a click or any key while it shows.
     case 'seeFinale':
       return seeFinale(state);

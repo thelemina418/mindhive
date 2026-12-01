@@ -1,6 +1,6 @@
 /** Saves across archived habits (#92): the v22 → v23 migration, and the flag saved. */
 import { describe, expect, it } from 'vitest';
-import { createSaveStore, SAVE_VERSION } from './store';
+import { createSaveStore } from './store';
 import { fakeStorage, KEY, played } from './store.test-helper';
 import { apply, type GameState } from '../engine/engine';
 
@@ -20,14 +20,7 @@ const roundTrip = (state: GameState): GameState | null => {
   return createSaveStore(storage).load();
 };
 
-describe('save version 23', () => {
-  it('is the version written', () => {
-    const storage = fakeStorage();
-    createSaveStore(storage).save(played);
-    expect(JSON.parse(storage.data.get(KEY)!).version).toBe(23);
-    expect(SAVE_VERSION).toBe(23);
-  });
-
+describe('archived habits in a save', () => {
   it('loads a version-22 save with every habit kept and none archived, and nothing else changed', () => {
     expect(load(v22(played))).toEqual(played);
     expect(load(v22(played))!.habits.map((h) => h.archived)).toEqual([false, false]);

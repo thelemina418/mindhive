@@ -1,4 +1,4 @@
-import { advanceTo, apply, FIRST_SEED, initialState, type GameState } from '../engine/engine';
+import { advanceTo, apply, FIRST_SEED, initialState, type GameState, type Tithe } from '../engine/engine';
 import { findGaps, type Gap } from './gaps';
 import { citrinitasFrom } from './checks';
 import { swarmHours, tendingRecord, type TendingRecord } from './tendings';
@@ -57,6 +57,11 @@ export interface PaceOptions {
   /** The seed the hive is laid out from; the first seed by default. */
   readonly seed?: number;
   /**
+   * The tithe set in the opening tending and never changed; Light by default,
+   * the plain player's, which every pace pin is read at (spec 12).
+   */
+  readonly tithe?: Tithe;
+  /**
    * Stops the run early, at the first cycle's end where it holds, for a
    * caller whose question is settled before `hours` (the searching guard, #63).
    */
@@ -98,9 +103,9 @@ export interface PaceReport {
  * as a new game opens in tending. Milestones are checked after every phase; one that
  * `recurs` is recorded once in each hive it is reached in.
  */
-export function runPace({ hours, milestones, player, seed = FIRST_SEED, until }: PaceOptions): PaceReport {
+export function runPace({ hours, milestones, player, seed = FIRST_SEED, tithe = 'Light', until }: PaceOptions): PaceReport {
   let at = 0;
-  let state = advanceTo(initialState(seed), at);
+  let state = apply(advanceTo(initialState(seed), at), { type: 'setTithe', tithe, at });
   state = apply(state, { type: 'createHabit', name: 'Writing', planet: 'Sun', at });
   state = apply(state, { type: 'createHabit', name: 'Reading', planet: 'Moon', at });
   let cycles = 0;
