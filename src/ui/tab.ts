@@ -55,6 +55,8 @@ export interface Tab {
   exportText(): string;
   /** Imports save text: false if it is unreadable, or the tab is (or turns) frozen. */
   importText(text: string): boolean;
+  /** Starts a new game, the Opening unseen, and saves it over the old: false while frozen. */
+  clearSave(): boolean;
 }
 
 /** Whether `x` is a claim: what either carrier hears is checked before it is believed. */
@@ -127,6 +129,13 @@ export function createTab({ storage, claims, page, now, fresh, id = Math.random(
       }
       host.replace(result.state);
       return true;
+    },
+    clearSave() {
+      if (!held.value) return false;
+      // As a freshly opened tab with no save starts: a new game from `fresh`, through the host's restart path.
+      host.restart(fresh(), now());
+      save();
+      return held.value;
     },
   };
 }

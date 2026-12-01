@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { browserClaims, CLAIM_KEY, createTab, storageClaims, type Claim, type Claims, type TabPage } from './tab';
-import { apply, initialState, type Action, type GameState } from '../engine/engine';
+import { apply, initialState, newGame, type Action, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { createSaveStore } from '../save/store';
 import { fakeStorage, KEY } from '../save/store.test-helper';
@@ -52,7 +52,7 @@ function browser(seed: GameState = hived()) {
   const now = () => t;
   const open = () => {
     const page = fakePage();
-    const tab = createTab({ storage, claims: bus.claims(), page, now, fresh: () => initialState() });
+    const tab = createTab({ storage, claims: bus.claims(), page, now, fresh: () => newGame() });
     return Object.assign(tab, { page });
   };
   return {
@@ -226,6 +226,26 @@ describe('one tab holds the hive', () => {
     b.open();
     const written = b.storage.data.get(KEY);
     expect(A.importText(createSaveStore(fakeStorage()).exportText({ ...hived(), credited: 99 }))).toBe(false);
+    expect(b.storage.data.get(KEY)).toBe(written);
+  });
+
+  it('clears the save to a new game, the Opening unseen, and writes it at once', () => {
+    const b = browser({ ...hived(), credited: 99, openingSeen: true });
+    const A = b.open();
+    expect(A.clearSave()).toBe(true);
+    expect(A.state.value.habits).toEqual([]);
+    expect(A.state.value.credited).toBe(0);
+    expect(A.state.value.openingSeen).toBe(false);
+    expect(b.stored()).toMatchObject({ habits: [], credited: 0, openingSeen: false });
+  });
+
+  it('refuses to clear the save while frozen', () => {
+    const b = browser();
+    const A = b.open();
+    b.open();
+    const written = b.storage.data.get(KEY);
+    expect(A.clearSave()).toBe(false);
+    expect(A.state.value.habits).toHaveLength(1);
     expect(b.storage.data.get(KEY)).toBe(written);
   });
 
