@@ -100,15 +100,10 @@
 }
 
 /*
- * Qliphoth: broken, dim, inverted strokes. Each mark is dimmed on its own,
- * not the cell's group, so a sanctum's planet holds full gold (#93) and the
- * Supernals' points keep their own dim and lit strengths. The hatching and an
- * averse glyph, dim within the dim, set their product below (0.4 × 0.6).
+ * Qliphoth: broken, inverted strokes. Their marks (the broken outline, the
+ * lock and the resistance) draw at full strength (#100); only the hatching
+ * and an averse glyph are faint, each dimmed on its own rule.
  */
-.cell.qliphah > :not(.sanctum, .supernal, .hatch, .averse) {
-  opacity: 0.4;
-}
-
 .cell.qliphah .outline {
   fill: none;
   stroke: var(--gold);
