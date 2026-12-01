@@ -3,7 +3,6 @@ import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import type { VNode } from 'preact';
 import { advance, apply, CONCEPTS, initialState, PLANET_SYMBOL, TUNING, type Action, type Concept, type GameState, type Planet } from '../engine/engine';
-import { startFocus } from '../engine/focus.test-helper';
 import { App, type View } from './App';
 import { entryFor } from './Grimoire';
 import { findAll } from './vnode.test-helper';
@@ -77,8 +76,11 @@ describe('Grimoire entries', () => {
 
 describe('the Grimoire', () => {
   /** A first session of one minute, ended and dismissed back to tending: the Grimoire is disclosed. */
+  /** A first, untimed minute of focus, ended and dismissed: an untimed session that short discloses no Breather. */
   const played = () => {
-    const s = apply(advance(startFocus(initialState(), 0), 60, 'focus'), { type: 'endFocus', at: 60_000 });
+    const habit = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+    const begun = apply(habit, { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
+    const s = apply(advance(begun, 60, 'focus'), { type: 'endFocus', at: 60_000 });
     return apply(s, { type: 'dismiss', at: 60_000 });
   };
   const seenAll = (s: GameState): GameState => s.grimoire.appeared.reduce((t, concept) => apply(t, { type: 'markSeen', concept, at: 0 }), s);
@@ -107,6 +109,11 @@ describe('the Grimoire', () => {
   it('marks the entry point with one quiet dot while any appeared entry is unseen', () => {
     expect(ui(played()).grimoireButton().props['data-unseen']).toBe(true);
     expect(ui(seenAll(played())).grimoireButton().props['data-unseen']).toBeUndefined();
+  });
+
+  it('keeps its heading for a screen reader but hides it from sight', () => {
+    const h2 = ui(played(), signal<View>('grimoire')).find((n) => n.type === 'h2');
+    expect(h2.map((n) => [n.props.children, n.props.class])).toEqual([['Grimoire', 'visually-hidden']]);
   });
 
   it('marks each unseen entry in the list with the quiet dot until it is opened', () => {

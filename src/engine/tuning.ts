@@ -130,6 +130,12 @@ export const TUNING = {
    */
   focusLengths: { presets: [25, 50, 90] as readonly number[], min: 10, max: 180, untimed: 180 },
   /**
+   * Away time (spec 11): in an untimed session, a hidden stretch longer than
+   * this many seconds is held for the honesty report, all of it; a shorter one
+   * counts as working.
+   */
+  awayStretch: 30 * 60,
+  /**
    * The planet levels that, in Nigredo, bring a Grimoire entry for the variety
    * to come (spec 03). They grant +1 allowance like any other level.
    */
@@ -152,9 +158,13 @@ export const TUNING = {
    * The royal jelly every swarm so far must have paid, in all, before a new
    * hive maps the ♄ sanctum (spec 06; ♂ and ♃ must be unsealed too). Derived
    * with the Albedo table: it puts ♄ sanctum reached at 50–60h for the plain
-   * player (docs/build-log.md, #75).
+   * player (docs/build-log.md, #75). Re-derived by #89 (auto-targeting in
+   * every arc) from 500: with the Albedo table below it puts ♄ unsealed at
+   * 58.3–62.5h. The plain player pays 611–624 at the same swarm on all five
+   * seeds; outside that, seed 5 or 7 comes a hive early, or seed 1 or 42 a
+   * hive late.
    */
-  saturnJelly: 500,
+  saturnJelly: 615,
   /**
    * The royal jelly every swarm so far must have paid, in all, before a new
    * hive maps the Supernals sanctum (spec 07; its mark is drawn from the start
@@ -166,9 +176,11 @@ export const TUNING = {
    * 1 300: the plain player pays every total from 1 300 to 1 400 at the same
    * swarm on all five seeds, so its hours are unchanged, while rectification's
    * honey had the searching player pay 1 300 a hive sooner on seed 4 and
-   * cross two hives before the plain player.
+   * cross two hives before the plain player. #89 raised it to 1 365: once the
+   * hive targets for itself in every arc, seed 4 paid 1 353 a hive sooner and
+   * crossed at 124.2h; 1 354–1 374 keeps every other seed's crossing hive.
    */
-  abyssJelly: 1350,
+  abyssJelly: 1365,
   /**
    * The share of the Supernals sanctum's resistance absorbed at which each of
    * its points lights (spec 07, #36): Binah, then Chokmah. Kether's is the
@@ -190,10 +202,16 @@ export const TUNING = {
    * (docs/build-log.md, #75): ring 3 is low enough that a hive conquers all
    * of it, and the ♂ and ♃ sanctums are the cells a hive must grow strong
    * enough for.
+   * #89 re-derived Nigredo's and Albedo's once the hive targets for itself
+   * after every conquest (docs/build-log.md, 11): Nigredo's ring 2 lowered to
+   * 10 000 with ☿ kept at 24 000 and ♀ at 20 000, so ♀ is unsealed at
+   * 6.7–7.5h; Albedo's ring 3 45 000, ♂ ×30 (so the plain player unseals it
+   * within a hive of the searching player), ♃ ×80 and ♄ ×40, with
+   * saturnJelly, so ♄ is unsealed at 60h ± 3h.
    */
   resistance: {
-    Nigredo: { rings: [1_000, 18_000], sanctums: { Mercury: 4 / 3, Venus: 1 } },
-    Albedo: { rings: [1_000, 18_000, 40_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 45, Jupiter: 60, Saturn: 80 } },
+    Nigredo: { rings: [1_000, 10_000], sanctums: { Mercury: 2.4, Venus: 2 } },
+    Albedo: { rings: [1_000, 18_000, 45_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 30, Jupiter: 80, Saturn: 40 } },
     // Derived (#31, docs/build-log.md): Albedo's rings 1–3 and multiples, ring 4 at 100 000 and the shared swarmFactor,
     // confirmed by the scan; the Supernals, mapped once `abyssJelly` is paid, set so the hive that may cross does so
     // at about 130–140h. ♄'s ×80 (Albedo's table) confirmed: ♄ unsealed at 57.5–62.5h.
@@ -300,13 +318,15 @@ export const TUNING = {
    * jelly in all; until then the Stone holds full at the stages before it and
    * the Spirit beyond gathers nothing. Black waits for none. Multiplicatio's
    * Stones wait for none. Jelly paid grows steadily, 200–240 a Rubedo hive on
-   * every seed, where the Spirit a hive sends in varies a hundredfold. Red's
-   * 3000 is the gate that keeps the searching player's Stone no more than a
+   * every seed, where the Spirit a hive sends in varies a hundredfold. #89
+   * raised Red's to 3070, once the hive targets for itself in every arc: at
+   * 3000 seed 7 made the Stone at 235.8h, at the edge of about 250h; at 3070
+   * the plain player makes it at 237.5–251.7h. Red's 3000 was the gate that keeps the searching player's Stone no more than a
    * hive before the plain player's on all five seeds; 3200 puts the plain
    * player's at 253.3–259.2h, but the searching player's two hives sooner on
    * seed 4.
    */
-  stone: { stages: [2e10, 4e10, 8e10, 1.6e11], jelly: [0, 1950, 2600, 3000], multiplier: 10, growth: 2 },
+  stone: { stages: [2e10, 4e10, 8e10, 1.6e11], jelly: [0, 1950, 2600, 3070], multiplier: 10, growth: 2 },
   queen: {
     startingHoney: { base: 5, growth: 1.6, cap: null, honey: 100 },
     multiplier: { base: 2, growth: 1.3, cap: null, step: 0.25 },

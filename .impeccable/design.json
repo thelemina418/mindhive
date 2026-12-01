@@ -269,7 +269,7 @@
     "rules": [
       {
         "name": "The Reagent Rule",
-        "body": "Hue means element and nothing else. An element hue may appear only on qi in motion (and, when it is written as a tint, beside its element glyph). No button, border, state, warning or chart takes a hue. The one exception (spec 04, #34): an element-locked qliphah's element symbol, drawn inside its broken stroke, takes that element's hue, since the lock names the element it accepts. The hue stays on the symbol; the qliphah's stroke, its resistance bar and everything else about it stay gold. The exception covers the four element locks only: the Supernals' Spirit lock (spec 07) draws no symbol. Their three-circle mark already tells them apart, and the Inspector names the lock (`Spirit only`), so a 🜀 in Spirit's hue would add nothing and would put Spirit's hue on something other than Spirit qi.",
+        "body": "Hue means element and nothing else. An element hue may appear only on qi in motion (and, when it is written as a tint, beside its element glyph). No button, border, state, warning or chart takes a hue. Two permitted uses beyond qi. The first (spec 04, #34): an element-locked qliphah's element symbol, drawn inside its broken stroke, takes that element's hue, since the lock names the element it accepts. The second (#93): that qliphah's broken stroke takes the same hue, with no fill, so the qi it wants reads at a glance; the hue still means element, and its symbol is present inside the stroke. Its hatching, resistance and everything else about it stay gold. Both cover the four element locks only: the Supernals' Spirit lock (spec 07) draws no symbol. Their three-circle mark already tells them apart, and the Inspector names the lock (`Spirit only`), so a 🜀 in Spirit's hue would add nothing and would put Spirit's hue on something other than Spirit qi.",
         "section": "colors"
       },
       {
@@ -313,7 +313,7 @@
       "Don't add tints or shades of gold as tokens; vary opacity and stroke width instead.",
       "Don't fill hexes, panels or buttons with colour, and don't add drop shadows, gradients or glows.",
       "Don't round corners on any HTML element.",
-      "Don't add hover tooltips; inspection is a click into the Inspector.",
+      "Don't add hover tooltips; inspection is a click into the Inspector (a zodiac sign, decan or Queen item also previews there on hover or keyboard focus, and only its click buys).",
       "Don't add a second text typeface, bold weights, or sizes beyond clock, label and body.",
       "Don't leave controls in the browser's default grey button style."
     ]

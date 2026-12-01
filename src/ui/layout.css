@@ -110,31 +110,6 @@
   min-width: 0;
 }
 
-/* In tending the plan's habit sits beside its length, at the label size, without moving the digits off centre. */
-.bar-row > .clock {
-  position: relative;
-}
-
-.clock .plan {
-  position: absolute;
-  left: 100%;
-  top: 50%;
-  transform: translateY(-50%);
-  margin-left: 0.5rem;
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
-  white-space: nowrap;
-  opacity: 0.72;
-}
-
-/* Phones keep the bar's row for the controls: the plan shows its length alone. */
-@media (max-width: 47.99rem) {
-  .clock .plan {
-    display: none;
-  }
-}
-
 /* Begin focus and its ▾, which drops the sheet to change the plan, as one pair. */
 .bar-main .begin {
   display: inline-flex;
@@ -227,6 +202,14 @@ button.clock:focus-visible {
   display: none;
 }
 
+/* Why it asks: one quiet line in the label size, above the answers, so the bar keeps its height and the answers their line. */
+.session-bar .honesty .why {
+  display: block;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  opacity: 0.72;
+}
+
 @media (min-width: 30rem) {
   .bar-row:has(> .honesty) > .status {
     display: block;
@@ -290,6 +273,13 @@ button.clock:focus-visible {
   overflow-wrap: anywhere;
 }
 
+/* Swarm and Auto-swarm outside tending (spec 11): drawn disabled, never removed, as a disabled control is. */
+.ledger button[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+  box-shadow: none;
+}
+
 /* The swarm confirmation, dropped from the ledger over the map. */
 .ledger > .swarm {
   position: absolute;
@@ -310,8 +300,30 @@ button.clock:focus-visible {
   gap: 1rem;
 }
 
+/*
+ * See-through (#91): a plain ground backing behind the panels' text and
+ * controls only, so they read over the map while it shows through the
+ * panels' empty areas, between the lines and round the table's cells. No
+ * blur, glow or gradient. A faded control keeps its cell's backing whole.
+ */
+.side .inspector,
+.side .panel > :not(.tab-panel),
+.side .tab-head button,
+.side .zodiac th,
+.side .zodiac td:not(:empty),
+.side .queen li {
+  background: var(--ground);
+}
+
 .panel > * {
   margin-top: 0;
+}
+
+/* The breather a plan or session banks (#91): one quiet readout line, in the sheet and the Focus panel. */
+.breather-note {
+  margin: 0 0 0.75rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
 }
 
 /* A card in the panel: an engraved frame of readout lines, as the Inspector is. */
@@ -353,103 +365,4 @@ button.clock:focus-visible {
 .tabs button[aria-selected='true'] {
   opacity: 1;
   border-bottom-color: var(--gold);
-}
-
-/* Wider than a phone: the sheet hangs from the bar's right. */
-@media (min-width: 48rem) {
-  .session-bar .sheet {
-    left: auto;
-  }
-}
-
-/* A wide screen: the views return to the bar, which is one box again with the clock at its centre. */
-@media (min-width: 72rem) {
-  .session-bar {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    box-sizing: border-box;
-    height: 4rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0 1rem;
-    background: var(--ground);
-  }
-
-  .bar-row {
-    display: contents;
-  }
-
-  .session-bar .status {
-    flex: 1;
-  }
-
-  .session-bar .clock {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-  }
-
-  .session-bar .honesty {
-    flex: 2;
-    text-align: center;
-  }
-
-  .session-bar .views {
-    order: 0;
-    padding: 0;
-  }
-}
-
-/* From 768×600: the page never scrolls. The map fills the left and centre; the side column, shrinking with the screen, scrolls inside itself. */
-@media (min-width: 48rem) and (min-height: 37.5rem) {
-  .screen {
-    height: 100dvh;
-    overflow: hidden;
-  }
-
-  .screen > .hive {
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(18rem, 30vw, 24rem);
-    gap: 1.5rem;
-  }
-
-  .map {
-    min-height: 0;
-    display: flex;
-  }
-
-  .map .hive-map {
-    width: 100%;
-    height: 100%;
-  }
-
-  .side {
-    min-height: 0;
-    overflow-y: auto;
-  }
-
-  .screen > .almanac {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-  }
-
-  /* The Grimoire's two panes each scroll inside themselves; the view never does. */
-  .screen > .grimoire {
-    flex: 1;
-    min-height: 0;
-    overflow: hidden;
-    grid-template-rows: minmax(0, 1fr);
-  }
-
-  .grimoire-index,
-  .grimoire-page {
-    min-height: 0;
-    overflow-y: auto;
-  }
 }

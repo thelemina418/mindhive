@@ -20,6 +20,18 @@ const target = (cell: Hex): Action => ({ type: 'target', cell, at: 0 });
 /** Sol on B and Luna on A, targeting the qliphah beside A only: 0.252 qi/s diverted in focus. */
 const puzzle = () => run(initialState(), place('Sol', B), place('Luna', A), target(BESIDE_A));
 
+/**
+ * The puzzle with every other qliphah Earth-locked, which neither glyph tints,
+ * so the hive has nothing to target itself once BESIDE_A falls.
+ */
+function alone(): GameState {
+  const s = puzzle();
+  const cells = Object.fromEntries(
+    Object.entries(s.hive.cells).map(([k, c]) => [k, c.kind === 'sealed' && k !== K ? { ...c, lock: 'Earth' as const } : c]),
+  );
+  return { ...s, hive: { ...s.hive, cells } };
+}
+
 describe('absorbing', () => {
   it('reports the share of a qliphah’s resistance absorbed, 0 before any', () => {
     expect(absorbedShare(puzzle(), BESIDE_A)).toBe(0);
@@ -48,7 +60,7 @@ describe('conquering', () => {
   });
 
   it('leaves the cell open and placeable, the target and its absorbed qi gone, and rates from the new layout', () => {
-    const s = advance(startFocus(puzzle(), 0, 90), 4000, 'focus');
+    const s = advance(startFocus(alone(), 0, 90), 4000, 'focus');
     expect(s.hive.target).toBeNull();
     expect(s.absorbed).toEqual({});
     // A now borders three qliphoth (drain 15%): Luna passes 1.26 → 1.071 honey/s, nothing diverted.
@@ -62,13 +74,13 @@ describe('conquering', () => {
   });
 
   it('carries no qi beyond the resistance over', () => {
-    const s = advance(startFocus(puzzle(), 0, 90), 10_000, 'focus');
+    const s = advance(startFocus(alone(), 0, 90), 10_000, 'focus');
     expect(s.absorbed).toEqual({});
   });
 
   it('gives the same result in one advance or many small ones', () => {
-    const once = advance(startFocus(puzzle(), 0, 90), 5000, 'focus');
-    let many = startFocus(puzzle(), 0, 90);
+    const once = advance(startFocus(alone(), 0, 90), 5000, 'focus');
+    let many = startFocus(alone(), 0, 90);
     for (let i = 0; i < 500; i++) many = advance(many, 10, 'focus');
     expect(many.hive.conquered).toEqual([K]);
     // Up to 1000 / 0.252 s at 0.756 honey/s (3 000 honey), the rest at 1.071.
@@ -133,7 +145,13 @@ describe('the session’s conquest', () => {
   });
 
   it('reports the cell conquered, and no share once no target remains', () => {
-    expect(conquestOf(session(4000))).toEqual({ gained: 0, conquered: [K], unsealed: [] });
+    expect(conquestOf(session(4000, alone()))).toEqual({ gained: 0, conquered: [K], unsealed: [] });
+  });
+
+  it('reports the share of the next target the hive picked itself, after a conquest', () => {
+    const c = conquestOf(session(4000));
+    expect(c?.conquered).toEqual([K]);
+    expect(c?.gained).toBeGreaterThan(0);
   });
 
   it('is null with no target and nothing conquered', () => {
@@ -147,9 +165,9 @@ describe('the session’s conquest', () => {
   });
 
   describe('with hidden time', () => {
-    /** `visible` seconds shown, then `hidden` seconds hidden, then End focus, the report owed. */
+    /** An untimed session: `visible` seconds shown, then `hidden` seconds hidden (over 30 minutes: away time), then End focus, the report owed. */
     function owing(visible: number, hidden: number): GameState {
-      let s = advance(startFocus(puzzle(), 0, 90), visible, 'focus');
+      let s = advance(startFocus(puzzle(), 0, null), visible, 'focus');
       s = apply(s, { type: 'hide', at: 0 });
       s = advance(s, hidden, 'focus');
       s = apply(s, { type: 'show', at: 0 });
@@ -158,11 +176,11 @@ describe('the session’s conquest', () => {
     const answer = (s: GameState, working: boolean) => apply(s, { type: 'answerHonesty', working, at: 0 });
 
     it('leaves out hidden time answered Not working', () => {
-      expect(conquestOf(answer(owing(1000, 1000), false))?.gained).toBeCloseTo(0.252);
+      expect(conquestOf(answer(owing(1000, 2000), false))?.gained).toBeCloseTo(0.252);
     });
 
     it('includes hidden time answered Working', () => {
-      expect(conquestOf(answer(owing(1000, 1000), true))?.gained).toBeCloseTo(0.504);
+      expect(conquestOf(answer(owing(1000, 2000), true))?.gained).toBeCloseTo(0.756);
     });
 
     it('reports the cell conquered when Working meets the resistance', () => {
@@ -171,26 +189,35 @@ describe('the session’s conquest', () => {
   });
 });
 
-/** The worked example in focus with the tab hidden from the start. */
-const hidden = () => apply(focusing(), { type: 'hide', at: 0 });
+/** The worked example in an untimed session, its clock started at 0. */
+const untimed = () => advanceTo(startFocus(puzzle(), 0, null), 0);
+
+/** `untimed` with the tab hidden from the start: a stretch over 30 minutes is away time. */
+const hidden = () => apply(untimed(), { type: 'hide', at: 0 });
+
+/** `s` brought to `seconds` and ended there. */
+const endAt = (s: GameState, seconds: number) => apply(advanceTo(s, seconds * 1000), { type: 'endFocus', at: seconds * 1000 });
 
 describe('conquest in hidden focus', () => {
-  it('leaves absorbed unchanged and holds the diversion in the provisional record', () => {
-    const s = advanceTo(hidden(), 100_000);
+  it('leaves absorbed unchanged and holds the diversion for the report', () => {
+    const s = advanceTo(hidden(), 2000_000);
     expect(s.absorbed).toEqual({});
-    expect(near(s.session.provisional.diverted, 25.2)).toBe(true);
+    const ended = endAt(s, 2000);
+    expect(ended.absorbed).toEqual({});
+    expect(near(ended.honesty?.diverted, 504)).toBe(true);
   });
 
   it('Working adds the held diversion to absorbed', () => {
-    const ended = apply(advanceTo(hidden(), 100_000), { type: 'endFocus', at: 100_000 });
-    expect(near(ended.honesty?.diverted, 25.2)).toBe(true);
-    const working = apply(ended, { type: 'answerHonesty', working: true, at: 100_000 });
-    expect(near(working.absorbed[K], 25.2)).toBe(true);
+    const ended = endAt(hidden(), 2000);
+    const working = apply(ended, { type: 'answerHonesty', working: true, at: 2000_000 });
+    expect(near(working.absorbed[K], 504)).toBe(true);
     expect(working.honesty).toBeNull();
   });
 
   it('Working conquers when the held diversion meets the resistance', () => {
-    const ended = apply(advanceTo(hidden(), 5000 * 1000), { type: 'endFocus', at: 5000 * 1000 });
+    // Untimed, as `hidden`: the whole stretch past 30 minutes is away time.
+    const hiddenAlone = apply(advanceTo(startFocus(alone(), 0, null), 0), { type: 'hide', at: 0 });
+    const ended = apply(advanceTo(hiddenAlone, 5000 * 1000), { type: 'endFocus', at: 5000 * 1000 });
     expect(ended.hive.cells[K]!.kind).toBe('sealed');
     const working = apply(ended, { type: 'answerHonesty', working: true, at: 5000 * 1000 });
     expect(working.hive.cells[K]).toEqual({ kind: 'open' });
@@ -209,49 +236,48 @@ describe('conquest in hidden focus', () => {
   });
 
   it('never holds more than the target’s remaining resistance', () => {
-    const s = advanceTo(hidden(), 5000 * 1000);
-    expect(near(s.session.provisional.diverted, 1000)).toBe(true);
-    expect(s.hive.cells[K]!.kind).toBe('sealed');
+    const ended = endAt(hidden(), 5000);
+    expect(near(ended.honesty?.diverted, 1000)).toBe(true);
+    expect(ended.hive.cells[K]!.kind).toBe('sealed');
     // Hidden focus keeps the diverting layout: honey is still made at 0.756/s.
-    expect(near(s.session.provisional.held, 5000 * 0.756, 1e-3)).toBe(true);
+    expect(near(ended.honesty?.held, 5000 * 0.756, 1e-3)).toBe(true);
   });
 
   it('caps the held diversion at what visible focus left unabsorbed', () => {
-    const shown = advanceTo(focusing(), 1000 * 1000);
-    const s = advanceTo(apply(shown, { type: 'hide', at: 1000 * 1000 }), 4000 * 1000);
-    expect(near(s.absorbed[K], 252)).toBe(true);
-    expect(near(s.session.provisional.diverted, 748)).toBe(true);
+    const shown = advanceTo(untimed(), 1000 * 1000);
+    const ended = endAt(apply(shown, { type: 'hide', at: 1000 * 1000 }), 4000);
+    expect(near(ended.absorbed[K], 252)).toBe(true);
+    expect(near(ended.honesty?.diverted, 748)).toBe(true);
   });
 
   it('adds mixed visible and hidden stretches correctly', () => {
-    let s = advanceTo(focusing(), 1000 * 1000);
-    s = advanceTo(apply(s, { type: 'hide', at: 1000 * 1000 }), 2000 * 1000);
-    s = advanceTo(apply(s, { type: 'show', at: 2000 * 1000 }), 2500 * 1000);
-    s = advanceTo(apply(s, { type: 'hide', at: 2500 * 1000 }), 3000 * 1000);
+    let s = advanceTo(untimed(), 1000 * 1000);
+    s = advanceTo(apply(s, { type: 'hide', at: 1000 * 1000 }), 2900 * 1000);
+    s = advanceTo(apply(s, { type: 'show', at: 2900 * 1000 }), 3400 * 1000);
     expect(near(s.absorbed[K], 252 + 126)).toBe(true);
-    expect(near(s.session.provisional.diverted, 252 + 126)).toBe(true);
-    const ended = apply(s, { type: 'endFocus', at: 3000 * 1000 });
-    const working = apply(ended, { type: 'answerHonesty', working: true, at: 3000 * 1000 });
-    expect(near(working.absorbed[K], 756)).toBe(true);
-    const dropped = apply(ended, { type: 'answerHonesty', working: false, at: 3000 * 1000 });
+    const ended = endAt(s, 3400);
+    expect(near(ended.honesty?.diverted, 1900 * 0.252)).toBe(true);
+    const working = apply(ended, { type: 'answerHonesty', working: true, at: 3400 * 1000 });
+    expect(near(working.absorbed[K], 252 + 126 + 1900 * 0.252)).toBe(true);
+    const dropped = apply(ended, { type: 'answerHonesty', working: false, at: 3400 * 1000 });
     expect(near(dropped.absorbed[K], 378)).toBe(true);
   });
 
   it('keeps the target while the report is owed, so the held diversion reaches it', () => {
-    const ended = apply(advanceTo(hidden(), 100_000), { type: 'endFocus', at: 100_000 });
+    const ended = endAt(hidden(), 2000);
     expect(canTarget(ended, BESIDE_HEART)).toBe(false);
     expect(apply(ended, target(BESIDE_HEART))).toBe(ended);
     expect(apply(ended, { type: 'clearTarget', at: 100_000 })).toBe(ended);
-    const answered = apply(ended, { type: 'answerHonesty', working: true, at: 100_000 });
+    const answered = apply(ended, { type: 'answerHonesty', working: true, at: 2000_000 });
     expect(apply(answered, target(BESIDE_HEART)).hive.target).toEqual(BESIDE_HEART);
   });
 
   it('Working with no diversion held leaves absorbed untouched', () => {
     // The qliphah beside the Heart borders no glyph, so nothing is diverted into it.
     const aside = run(initialState(), place('Sol', B), place('Luna', A), target(BESIDE_HEART));
-    const s = advanceTo(apply(advanceTo(startFocus(aside, 0, 90), 0), { type: 'hide', at: 0 }), 100_000);
-    const working = apply(apply(s, { type: 'endFocus', at: 100_000 }), { type: 'answerHonesty', working: true, at: 100_000 });
-    expect(working.credited).toBe(100);
+    const s = apply(advanceTo(startFocus(aside, 0, null), 0), { type: 'hide', at: 0 });
+    const working = apply(endAt(s, 2000), { type: 'answerHonesty', working: true, at: 2000_000 });
+    expect(working.credited).toBe(2000);
     expect(working.absorbed).toEqual({});
   });
 });

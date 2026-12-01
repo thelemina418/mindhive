@@ -76,8 +76,12 @@ describe('the Queen row', () => {
     expect(u.sent).toEqual([]);
   });
 
-  it('is not shown outside tending', () => {
-    expect(ui(startFocus(swarmed(1000), 0)).rows).toHaveLength(0);
+  it('is shown in focus with every item disabled: a click selects and never buys', () => {
+    const v = ui(startFocus(swarmed(1000), 0));
+    expect(v.rows).toHaveLength(1);
+    expect(v.items.every((b) => b.props['aria-disabled'] === true)).toBe(true);
+    v.click('startingHoney');
+    expect(v.sent).toEqual([]);
   });
 
   it('uses gold and ground only, never an element hue', () => {
@@ -103,5 +107,13 @@ describe('a Queen item in the Inspector', () => {
     const s = swarmed(0, queen);
     ui(s, inspected).click(item);
     expect(ui(s, inspected).lines).toEqual([readout, effect]);
+  });
+
+  it.each(['onPointerEnter', 'onFocus'])('previews an item on %s without buying it', (event) => {
+    const inspected = signal<Inspected | null>(null);
+    const u = ui(swarmed(100), inspected);
+    (u.item('multiplier').props[event] as () => void)();
+    expect(u.sent).toEqual([]);
+    expect(inspected.value).toBe('multiplier');
   });
 });

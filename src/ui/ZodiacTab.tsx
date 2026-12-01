@@ -1,5 +1,5 @@
 import { textPresentation } from './glyph';
-import { decanCellReadout, decanCountReadout, signCountReadout, signGlyph, signReadout } from './zodiacReadout';
+import { affords, decanCellReadout, signGlyph, signReadout } from './zodiacReadout';
 import { affordableCounts, decanAffordable, decanMaxBuy, DECANS, signAffordable, signOpen, signRectified, SIGNS, type Action, type Decan, type GameState, type Sign } from '../engine/engine';
 
 export interface ZodiacTabProps {
@@ -33,40 +33,6 @@ function DecanHead() {
   );
 }
 
-/**
- * The Zodiac table read-only, as the focus panel shows it in a focus session
- * and a breather (spec 10): each open sign's row `♌ Leo · 3 · ×2`, ×2 the
- * levels the current honey buys now (`affordableCounts`), no count when it
- * buys none; a sealed sign's dim glyph alone; each revealed decan's cell
- * counted the same way. Nothing in it can be clicked.
- */
-export function ZodiacCounts({ state, decans = false }: { state: GameState; decans?: boolean }) {
-  const counts = affordableCounts(state);
-  return (
-    <table class="zodiac counts" aria-label="Zodiac">
-      {decans && <DecanHead />}
-      <tbody>
-        {SIGNS.map((sign) => {
-          const open = signOpen(state, sign.name);
-          return (
-            <tr key={sign.name} data-sign={sign.name}>
-              <th scope="row" class={open ? undefined : 'sealed'} aria-label={open ? undefined : sign.name}>
-                {cellText(open ? signCountReadout(state, sign, counts[sign.name] ?? 0) : signGlyph(sign.name))}
-              </th>
-              {decans &&
-                DECANS.filter((d) => d.sign === sign.name).map(({ decan }) => (
-                  <td key={decan} class="decan">
-                    {state.revealedDecans.includes(decan) && cellText(decanCountReadout(state, decan, decanMaxBuy(state, decan).count))}
-                  </td>
-                ))}
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
-  );
-}
-
 const NUMERALS = ['I', 'II', 'III'] as const;
 
 /**
@@ -77,16 +43,20 @@ const NUMERALS = ['I', 'II', 'III'] as const;
 const cellText = (text: string): string => textPresentation(text).replace(/\u2009/g, '\u2009\u2060');
 
 /**
- * A buy cell's props, a sign's or a decan's: muted unless honey covers its
- * next level. Any click selects it; a click on an affordable one in tending
- * buys a level, a shift-click as many as honey covers.
+ * A buy cell's props, a sign's or a decan's: disabled unless `buying` and
+ * honey covers its next level. Hovering over it or focusing it previews it in
+ * the Inspector, so reading never buys; any click (a tap on touch) selects it,
+ * and a click on an enabled one buys a level, a shift-click as many as honey covers.
  */
 function buyCell(affordable: boolean, buying: boolean, select: () => void, buy: (max: boolean) => void) {
+  const enabled = buying && affordable;
   return {
-    'aria-disabled': affordable ? undefined : true,
+    'aria-disabled': enabled ? undefined : true,
+    onPointerEnter: select,
+    onFocus: select,
     onClick: (e: { shiftKey: boolean }) => {
       select();
-      if (buying && affordable) buy(e.shiftKey);
+      if (enabled) buy(e.shiftKey);
     },
   } as const;
 }
@@ -99,11 +69,16 @@ function buyCell(affordable: boolean, buying: boolean, select: () => void, buy: 
  * revealed. A cell the honey covers has a full stroke; one it can't is muted.
  * Any click selects in the Inspector; a click on an affordable cell buys one
  * level, a shift-click as many as honey covers. From Citrinitas the tab's
- * header holds `Auto-buy · on`, which a click turns off and on. Shown only in
- * tending. Gold and ground only: hue is reserved for elements.
+ * header holds `Auto-buy · on`, which a click turns off and on. In a focus
+ * session or a breather (spec 11) it is shown in full with every cell
+ * disabled, a click only selecting, and each price followed by the levels the
+ * honey buys now, `♌ Leo · 3 · 879 · ×2`. Gold and ground only: hue is
+ * reserved for elements.
  */
 export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, autoBuy = false, decans = false }: ZodiacTabProps) {
   const buying = state.session.mode === 'tending' && !state.honesty;
+  // Producing, nothing is bought: the levels the honey buys now stand beside each price.
+  const counts = state.session.mode === 'tending' ? null : affordableCounts(state);
   return (
     <div class="zodiac-tab">
       {autoBuy && (
@@ -134,13 +109,13 @@ export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, autoB
                       (max) => dispatch({ type: 'buySign', sign: sign.name, max, at: now() }),
                     )}
                   >
-                    {cellText(open ? signReadout(state, sign) : signGlyph(sign.name))}
+                    {cellText(open ? `${signReadout(state, sign)}${counts ? affords(counts[sign.name] ?? 0) : ''}` : signGlyph(sign.name))}
                   </button>
                 </th>
                 {decans &&
                   DECANS.filter((d) => d.sign === sign.name).map(({ decan }) => (
                     <td key={decan} class="decan">
-                      {state.revealedDecans.includes(decan) && <DecanCell state={state} decan={decan} buying={buying} dispatch={dispatch} now={now} onSelect={onSelectDecan} />}
+                      {state.revealedDecans.includes(decan) && <DecanCell state={state} decan={decan} buying={buying} counted={counts !== null} dispatch={dispatch} now={now} onSelect={onSelectDecan} />}
                     </td>
                   ))}
               </tr>
@@ -152,8 +127,8 @@ export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, autoB
   );
 }
 
-/** A revealed decan's cell: selects it, and buys a level (shift: as many as honey covers) when affordable. */
-function DecanCell({ state, decan, buying, dispatch, now, onSelect }: { state: GameState; decan: Decan; buying: boolean; dispatch: (a: Action) => void; now: () => number; onSelect: (decan: Decan) => void }) {
+/** A revealed decan's cell: selects it, and buys a level (shift: as many as honey covers) when affordable; `counted`, the levels the honey buys now follow its price. */
+function DecanCell({ state, decan, buying, counted, dispatch, now, onSelect }: { state: GameState; decan: Decan; buying: boolean; counted: boolean; dispatch: (a: Action) => void; now: () => number; onSelect: (decan: Decan) => void }) {
   return (
     <button
       type="button"
@@ -165,7 +140,7 @@ function DecanCell({ state, decan, buying, dispatch, now, onSelect }: { state: G
         (max) => dispatch({ type: 'buyDecan', decan, max, at: now() }),
       )}
     >
-      {cellText(decanCellReadout(state, decan))}
+      {cellText(`${decanCellReadout(state, decan)}${counted ? affords(decanMaxBuy(state, decan).count) : ''}`)}
     </button>
   );
 }

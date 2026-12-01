@@ -39,7 +39,7 @@ A non-planetary occult piece placed in a cell, such as a conduit or a ward, that
 _Avoid_: Wire, spacer, connector, module
 
 **Sanctum**:
-A qliphah that holds a locked planet, marked with that planet's dim glyph. Conquering it unseals the planet for good. One sanctum holds the **Supernals** instead of a planet: conquering it crosses the **Abyss**.
+A qliphah that holds a locked planet, marked with that planet's glyph. Conquering it unseals the planet for good. One sanctum holds the **Supernals** instead of a planet: conquering it crosses the **Abyss**.
 _Avoid_: Boss, vault, gate
 
 **Averse shell**:
@@ -71,7 +71,7 @@ The share of the qi leaving a glyph that the qliphoth beside it take: 5% for eac
 _Avoid_: Leak, loss, damage, tax
 
 **Target**:
-The one qliphah, bordering the hive, that the hive is set to conquer. Every glyph bordering it diverts qi into it during focus sessions and breathers. The player chooses or clears it only in tending, and not while an honesty report is owed. In Albedo the hive also chooses one itself when a conquest completes: the bordering qliphah with the least resistance left that some glyph would divert into. A target the player chooses stays until it is conquered.
+The one qliphah, bordering the hive, that the hive is set to conquer. Every glyph bordering it diverts qi into it during focus sessions and breathers. The player chooses or clears it only in tending, and not while an honesty report is owed. In every arc the hive also chooses one itself whenever a conquest completes, mid-session included: the bordering qliphah with the least resistance left that some glyph would divert into. A target the player chooses stays until it is conquered.
 _Avoid_: Focus, aim, selection, enemy
 
 **Element-locked**:
@@ -204,7 +204,7 @@ Qi fixed by ☽ glyphs during a focus session and released during the next breat
 _Avoid_: Reserve, bank, storage
 
 **Diversion**:
-The share of passing qi that a glyph bordering the targeted qliphah sends into its resistance, rather than on toward the Heart. In hidden focus it is held with the provisional time: answering Working applies it, Not working drops it.
+The share of passing qi that a glyph bordering the targeted qliphah sends into its resistance, rather than on toward the Heart. During away time it is held: answering Working applies it, Not working drops it.
 _Avoid_: Attack, damage, siphon
 
 **Resistance**:
@@ -347,12 +347,20 @@ _Avoid_: Preset, draft, setup
 Describes a focus session with no planned length: its clock counts up instead of down.
 _Avoid_: Open-ended, endless, free session
 
+**Overrun**:
+Describes a planned focus session that has run past its planned length. Its clock counts up from the plan, and all of the time counts toward the session, up to the longest session allowed. A setting, on by default.
+_Avoid_: Overtime, extra time, bonus time
+
+**Away time**:
+Focus time while the hive's tab was hidden that is held, not credited, until the honesty report is answered: in a planned session, hidden time past the planned length; in an untimed session, any hidden stretch longer than 30 minutes. Hidden time otherwise counts as working.
+_Avoid_: Idle time, AFK
+
 **Breather**:
 A timed step away from the screen, banked at the end of a focus session and taken before the next one. While it runs, the hive progresses more strongly than in a focus session and has breather-only effects.
 _Avoid_: Break, rest, pause
 
 **Habit**:
-A real-world practice the player works on during focus sessions. A habit is only a name and its attuned planet.
+A real-world practice the player works on during focus sessions. A habit is only a name and its attuned planet. An **archived** habit leaves the plan and the Almanac's rows but keeps its history, and can be restored.
 _Avoid_: Task, activity, skill
 
 **Intention**:
@@ -382,19 +390,19 @@ The fixed bar at the top of every screen that reports the current mode of play (
 _Avoid_: Header, toolbar, console
 
 **Ledger**:
-The strip beneath the session bar that shows the hive's stores and the Goal: honey, royal jelly, Spirit. Production is read here, never in the session bar.
+The strip beneath the session bar that shows the hive's stores, the conquest of the target and the Goal: honey, royal jelly, Spirit. It shows in every mode and every view. Production is read here, never in the session bar.
 _Avoid_: Resource bar, HUD, stats
 
 **Tending panel**:
 The tabbed panel beside the map where the player spends during tending: the zodiac and the Queen row. Each tab appears when the game discloses it.
 
 **Planet row**:
-The row beneath the ledger that shows all seven planets in every mode. Each unsealed planet shows its level progress and allowance left, and its glyphs are picked up from it; each sealed planet shows as its dim glyph. Sigils sit at its end.
+The row beneath the ledger that shows all seven planets in every mode. Each unsealed planet shows its level progress and its allowance left out of its allowance, and its glyphs are picked up from it; each sealed planet shows as its dim glyph. Sigils sit at its end.
 _Avoid_: Hotbar, inventory, planet panel
 _Avoid_: Shop, sidebar, upgrades menu
 
 **Focus panel**:
-What stands where the tending panel stands during a focus session: the conquest of the target, the Stone, and the Zodiac with how many levels of each sign are affordable. It only reads; nothing in it can be acted on.
+What stands where the tending panel stands during a focus session: everything tending shows, prices and readouts included, with every action that spends, places or targets disabled. Nothing is hidden during focus; only acting waits for tending.
 _Avoid_: Flow panel, session stats, live view
 
 **Opening**:

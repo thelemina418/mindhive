@@ -87,7 +87,7 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     ...(swarmUnsealed(state.unsealed) ? (['swarm'] as const) : []),
     // The auto-swarm control beside it, in an arc that swarms by itself (from the crossing).
     ...(arcRules(arcOf(state)).autoSwarm ? (['autoSwarm'] as const) : []),
-    // The focus screen's Conquest bar, only while a target is set.
+    // The ledger's Conquest entry, only while a target is set.
     ...(hive.target ? (['target'] as const) : []),
     // The decan row, once the first decan is revealed; revealed decans are kept, so it never flickers.
     ...(state.revealedDecans.length > 0 ? (['decans'] as const) : []),

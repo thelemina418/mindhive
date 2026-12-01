@@ -37,7 +37,7 @@ const citrinitas = (honey: number, revealedDecans: Decan[] = ['Aries I', 'Aries 
 const breathing = () => {
   let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
   s = advanceTo(advanceTo(startFocus(s, 0, 50), 0), 3_000_000);
-  s = apply(s, { type: 'dismiss', at: 3_000_000 });
+  s = apply(apply(s, { type: 'endFocus', at: 3_000_000 }), { type: 'dismiss', at: 3_000_000 });
   return advanceTo(apply(s, { type: 'takeBreather', at: 3_000_000 }), 3_019_000);
 };
 
@@ -143,7 +143,12 @@ describe('the Zodiac tab', () => {
   });
 
   it('draws a cell it can afford in a full stroke and one it can’t muted', () => {
-    const body = (sel: string) => cssRules().find((r) => r.sel.split(',').map((x) => x.trim()).includes(sel))?.body ?? '';
+    // Every rule naming the selector, whichever stylesheet holds it.
+    const body = (sel: string) =>
+      cssRules()
+        .filter((r) => r.sel.split(',').map((x) => x.trim()).includes(sel))
+        .map((r) => r.body)
+        .join('\n');
     expect(body('.zodiac button')).toMatch(/border:\s*1px solid var\(--gold\)/);
     expect(Number(body(".zodiac button[aria-disabled='true']").match(/opacity\s*:\s*([\d.]+)/)?.[1])).toBeLessThan(1);
   });
@@ -157,9 +162,11 @@ describe('the focus readouts', () => {
     expect(side.indexOf('Step away. The hive is working.')).toBeLessThan(side.indexOf('aria-label="Zodiac"'));
   });
 
-  it('only read in focus: nothing in the focus panel can be acted on', () => {
+  it('only read in focus: every buying control in the focus panel is disabled', () => {
     const focus = ui(startFocus(zodiac(), 0)).all(hasClass('focus-panel'));
     expect(focus).toHaveLength(1);
-    expect(findAll(focus, (n) => n.type === 'button')).toHaveLength(0);
+    const buying = findAll(focus, (n) => n.type === 'button' && (n.props['data-sign'] ?? n.props['data-decan'] ?? n.props['data-queen']) !== undefined);
+    expect(buying.length).toBeGreaterThan(0);
+    expect(buying.every((b) => b.props['aria-disabled'] === true)).toBe(true);
   });
 });

@@ -20,8 +20,8 @@ describe('arcOf', () => {
 });
 
 describe('arcRules', () => {
-  it('gives Citrinitas radius 4, automated targeting and zodiac auto-buy', () => {
-    expect(arcRules('Citrinitas')).toMatchObject({ radius: 4, automatedTargeting: true, autoBuy: true });
+  it('gives Citrinitas radius 4, and zodiac auto-buy', () => {
+    expect(arcRules('Citrinitas')).toMatchObject({ radius: 4, autoBuy: true });
   });
 
   it('grants auto-buy only in Citrinitas', () => {

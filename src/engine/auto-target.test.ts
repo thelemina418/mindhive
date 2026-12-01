@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, apply, initialState, keyOf, nextAutoTarget, type Action, type GameState, type Hex } from './engine';
 import { D } from './num';
-import { startFocus } from './focus.test-helper';
+import { hiddenFocus, startFocus } from './focus.test-helper';
 
 /** The first hive's open ring-1 cell, where a Sol goes. */
 const A: Hex = { q: 1, r: 0 };
@@ -50,8 +50,19 @@ describe('automated targeting', () => {
     expect(after.hive.target).toEqual(OUTER);
   });
 
-  it('clears the target after a conquest in Nigredo, as before', () => {
-    const after = conquering(aboutToConquer(0));
+  it('targets the least resistance left after a conquest mid-focus in Nigredo too', () => {
+    const s = { ...resisting(aboutToConquer(0), [[OUTER, 30]]), absorbed: { [keyOf(OUTER)]: D(20) } };
+    const after = conquering(s);
+    expect(after.hive.conquered).toEqual([keyOf(BESIDE_A)]);
+    expect(after.hive.target).toEqual(OUTER);
+    expect(after.session.mode).toBe('focus');
+  });
+
+  it('leaves the target empty after a conquest in Nigredo when nothing would divert into a qliphah', () => {
+    // Only the Air-locked qliphah still borders A's Sol, and raw qi doesn't go into it.
+    const s = aboutToConquer(0);
+    const cells = { ...s.hive.cells, [keyOf(BELOW_A)]: { kind: 'open' }, [keyOf(OUTER)]: { kind: 'open' } } as const;
+    const after = conquering({ ...s, hive: { ...s.hive, cells } });
     expect(after.hive.conquered).toEqual([keyOf(BESIDE_A)]);
     expect(after.hive.target).toBeNull();
   });
@@ -95,8 +106,7 @@ describe('automated targeting', () => {
   describe('in hidden focus', () => {
     /** BESIDE_A conquered by hidden focus, ended with the report owed. */
     function owing(): GameState {
-      const s = apply(startFocus(resisting(aboutToConquer(1), [[OUTER, 50]]), 0), { type: 'hide', at: 0 });
-      return apply(advance(s, 10, 'focus'), { type: 'endFocus', at: 10_000 });
+      return apply(hiddenFocus(resisting(aboutToConquer(1), [[OUTER, 50]]), 0), { type: 'endFocus', at: 10_000 });
     }
     const answer = (s: GameState, working: boolean) => apply(s, { type: 'answerHonesty', working, at: 10_000 });
 

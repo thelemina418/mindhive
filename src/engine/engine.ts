@@ -7,9 +7,9 @@ import { TUNING } from './tuning';
 import { clearTarget, setTarget, targetUnlocked } from './target';
 import { absorbing, conquer, unabsorbed } from './conquest';
 import { markSeen, openingGrimoire, reveal } from './grimoire';
-import { createHabit, reattune, renameHabit, setIntention } from './habits';
-import { answerHonesty, away, beginFocus, credit, endFocus, join, pauseFocus, remainingSeconds } from './focus';
-import { breathe, breatherHoney, breatherSpirit, endBreather, takeBreather } from './breather';
+import { archiveHabit, createHabit, reattune, renameHabit, restoreHabit, setIntention } from './habits';
+import { answerHonesty, away, beginFocus, closeStretch, credit, elapsedSeconds, endFocus, endsAfter, holdsAway, holdsInStretch, join, pauseFocus } from './focus';
+import { breathe, breatherHoney, breatherSpirit, endBreather, skipBreather, takeBreather } from './breather';
 import { fillStone, stoneFilled, stoneRate, stoneTotal } from './stone';
 import { buySign } from './zodiac';
 import { swarm } from './swarm';
@@ -35,12 +35,12 @@ export { abyssReached, goal, GOAL_SANCTUMS, GOALS, pointLitMovedGoal, ringFallen
 export { isQueenItem, QUEEN_ITEMS, queenCost, queenEffect, queenMaxBuy, type QueenItemInfo } from './queen';
 export { canSwarm, jellyGain, SWARM, type SwarmItem } from './swarm';
 export { disclosure, type Disclosed } from './disclosure';
-export { absorbedShare, divertedInto, nextAutoTarget } from './conquest';
-export { almanac, type Almanac, type AlmanacHabit, type AlmanacRow, type LocalDay } from './almanac';
+export { absorbedShare, divertedInto, nextAutoTarget, unabsorbed } from './conquest';
+export { almanac, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type LocalDay } from './almanac';
 export { CONCEPTS, grimoireEntries, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry } from './grimoire';
 export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
-export { bankedFor, elapsedSeconds, isFocusLength, plannedBegin, remainingSeconds } from './focus';
+export { bankedFor, elapsedSeconds, isFocusLength, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
 export { breatherLength } from './breather';
 export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
 export { seeFinale, showsFinale } from './finale';
@@ -101,6 +101,8 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     revealedDecans: [],
     abyssCrossed: false,
     autoSwarm: { on: false, threshold: null },
+    overrun: true,
+    mute: false,
     stone: ZERO,
     stonesMade: 0,
     finaleSeen: false,
@@ -139,6 +141,8 @@ function applyAction(state: GameState, action: Action): GameState {
       return action.working ? autoSwarmThenBuy(answerHonesty(state, true), action.at) : answerHonesty(state, false);
     case 'takeBreather':
       return takeBreather(state, action.at);
+    case 'skipBreather':
+      return skipBreather(state);
     case 'endBreather':
       return autoSwarmThenBuy(endBreather(state, action.at), action.at);
     case 'markSeen':
@@ -151,10 +155,15 @@ function applyAction(state: GameState, action: Action): GameState {
       return reattune(state, action.habit, action.planet);
     case 'setIntention':
       return setIntention(state, action.habit, action.minutes);
+    case 'archiveHabit':
+      return archiveHabit(state, action.habit);
+    case 'restoreHabit':
+      return restoreHabit(state, action.habit);
     case 'hide':
       return { ...state, visible: false };
+    // Showing the tab closes an untimed session's hidden stretch, judged by its length.
     case 'show':
-      return { ...state, visible: true };
+      return closeStretch({ ...state, visible: true });
     case 'place':
       return layout(state, () => place(state, action.variety, action.cell));
     case 'placeSigil':
@@ -189,6 +198,11 @@ function applyAction(state: GameState, action: Action): GameState {
     // A setting, but tending only; it swarms nothing itself.
     case 'setAutoSwarm':
       return setAutoSwarm(state, action.setting);
+    // Settings, allowed at any time: Overrun is read when the session would end.
+    case 'setOverrun':
+      return state.overrun === action.on ? state : { ...state, overrun: action.on };
+    case 'setMute':
+      return state.mute === action.on ? state : { ...state, mute: action.on };
     // Leaving the finale: a click or any key while it shows.
     case 'seeFinale':
       return seeFinale(state);
@@ -229,12 +243,23 @@ export const advance = (state: GameState, seconds: number, mode: Mode): GameStat
 
 function pass(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
+  // Hidden time before a planned session's plan is trusted and after it held, so a step across the plan is split there.
+  const toPlan = state.session.minutes === null ? 0 : state.session.minutes * 60 - elapsedSeconds(state);
+  if (mode === 'focus' && state.session.mode === 'focus' && !state.visible && toPlan > 0 && seconds > toPlan) {
+    return pass(passWithin(state, toPlan, mode), seconds - toPlan, mode);
+  }
+  return passWithin(state, seconds, mode);
+}
+
+/** `pass` for a step within which hidden time is all trusted or all held. */
+function passWithin(state: GameState, seconds: number, mode: Mode): GameState {
+  if (mode === 'tending' || !(seconds > 0)) return state;
   const rate = absorbing(state, mode);
   const at = unabsorbed(state);
   if (!at || !gt(rate, 0)) return produceThroughStones(state, seconds, mode);
   // Hidden focus is provisional: its diversion is held for the report, never
   // conquering mid-gap, so the layout holds until the report is answered.
-  if (mode === 'focus' && !state.visible) return hold(produceThroughStones(state, seconds, mode), at.left, mul(rate, seconds));
+  if (mode === 'focus' && holdsAway(state)) return hold(produceThroughStones(state, seconds, mode), at.left, mul(rate, seconds));
   const until = div(at.left, rate).toNumber();
   if (until > seconds) {
     const gained = mul(rate, seconds);
@@ -251,12 +276,20 @@ function pass(state: GameState, seconds: number, mode: Mode): GameState {
   const s = conquered.session;
   const unsealed = [...s.unsealed, ...conquered.unsealed.slice(state.unsealed.length)];
   const counted = mode === 'focus' ? { ...conquered, session: { ...s, diverted: ZERO, conquered: [...s.conquered, at.key], unsealed } } : conquered;
-  return pass(counted, seconds - until, mode);
+  return passWithin(counted, seconds - until, mode);
 }
 
-/** Adds `diverted` to the provisional record's held diversion, capped at the target's remaining resistance `left`. */
+/**
+ * Adds `diverted` to the held diversion (the stretch's, in an untimed
+ * session), capped at the target's remaining resistance `left`. Anything
+ * held beyond it when applied is absorbed by conquering (`absorb`).
+ */
 function hold(state: GameState, left: Num, diverted: Num): GameState {
   const s = state.session;
+  if (holdsInStretch(state)) {
+    const held = min(left, add(s.stretch.diverted, diverted));
+    return { ...state, session: { ...s, stretch: { ...s.stretch, diverted: held } } };
+  }
   const held = min(left, add(s.provisional.diverted, diverted));
   return { ...state, session: { ...s, provisional: { ...s.provisional, diverted: held } } };
 }
@@ -270,7 +303,7 @@ function hold(state: GameState, left: Num, diverted: Num): GameState {
  */
 function produceThroughStones(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending' || !(seconds > 0)) return state;
-  if (mode === 'breather' || state.visible) {
+  if (mode === 'breather' || !holdsAway(state)) {
     const rate = mode === 'breather' ? mul(stoneRate(state, 'breather'), TUNING.breather) : stoneRate(state, mode);
     const until = gt(rate, 0) ? div(sub(stoneTotal(state.stonesMade), state.stone), rate).toNumber() : Infinity;
     if (until < seconds) {
@@ -297,9 +330,10 @@ function produceAtCurrentRates(state: GameState, seconds: number, mode: Producin
   const spirit = mul(stoneRate(state, mode), seconds);
   const s = state.session;
   const planet: Planet | null = sessionPlanet(state);
-  if (!state.visible) {
-    const provisional = join(s.provisional, away(seconds, made, fixed, planet, spirit));
-    return { ...state, session: { ...s, provisional } };
+  if (holdsAway(state)) {
+    const held = away(seconds, made, fixed, planet, spirit);
+    if (holdsInStretch(state)) return { ...state, session: { ...s, stretch: join(s.stretch, held) } };
+    return { ...state, session: { ...s, provisional: join(s.provisional, held) } };
   }
   const produced = fillStone({ ...earn(state, made), tide: add(state.tide, fixed) }, spirit);
   const stone = s.stone + stoneFilled(state, produced);
@@ -334,7 +368,7 @@ function passTo(state: GameState, now: number): GameState {
     return { ...autoSwarmThenBuy(endBreather(pass(state, left, mode), end), end), clock: now };
   }
   if (mode !== 'focus') return { ...pass(state, seconds, mode), clock: now };
-  const left = remainingSeconds(state);
+  const left = Math.max(0, endsAfter(state) - elapsedSeconds(state));
   if (seconds < left) return { ...pass(state, seconds, 'focus'), clock: now };
   const end = state.clock + left * 1000;
   const ended = autoSwarmThenBuy(endFocus(pass(state, left, 'focus'), end), end);

@@ -27,8 +27,8 @@ const offending = (copy: string[]) =>
   copy.filter((s) => s.includes('!') || BANNED.some((w) => s.toLowerCase().includes(w)));
 
 const UI = import.meta.dirname;
-/** The plain modules that write copy for the components: the zodiac's readouts and the Inspector's. */
-const READOUTS = ['zodiacReadout.ts', 'inspectReadouts.ts'];
+/** The plain modules that write copy for the components: the zodiac's readouts, the Queen row's, the Inspector's and the shared formatters. */
+const READOUTS = ['zodiacReadout.ts', 'queenReadout.ts', 'inspectReadouts.ts', 'format.ts'];
 /** The component sources, and the plain modules that write copy for them. */
 const components = readdirSync(UI).filter((f) => (f.endsWith('.tsx') && !f.endsWith('.test.tsx')) || READOUTS.includes(f));
 /** The Inspector's copy: its cell readouts, and its readouts for paths, signs, decans, Queen items and planets. */
@@ -75,14 +75,21 @@ describe('UI copy', () => {
     );
   });
 
-  it('includes the Conquest bar', () => {
+  it('includes the ledger’s Conquest entry', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
-    expect(all).toEqual(expect.arrayContaining(['Conquest ▕']));
+    expect(all).toEqual(expect.arrayContaining(['Conquest', '▕', '▏', 'left']));
   });
 
   it('includes the Almanac', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
-    expect(all).toEqual(expect.arrayContaining(['min in all', 'min today', 'Intention', 'min a day', 'Planet', 'Breather', 'honey']));
+    expect(all).toEqual(expect.arrayContaining(['in all ·', 'min today', 'Intention', 'min a day', 'Planet', 'Breather', 'honey']));
+  });
+
+  it('includes the Almanac’s archive, stats, chart and Clear save (spec 11)', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    expect(all).toEqual(
+      expect.arrayContaining(['Archive', 'Archived', 'Restore', 'All time', 'Sessions', 'Longest', 'Last 30 days', 'today', 'Clear save', 'Export first', 'Clear the save and start a new game? This cannot be undone.']),
+    );
   });
 
   it('includes the qliphah readouts', () => {

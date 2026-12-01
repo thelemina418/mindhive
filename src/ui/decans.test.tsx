@@ -60,8 +60,12 @@ describe('the decans in the Zodiac tab', () => {
     expect(u.sent).toEqual([]);
   });
 
-  it('are not shown outside tending', () => {
-    expect(ui(startFocus(citrinitas(1e9), 0)).decans).toHaveLength(0);
+  it('are shown in focus, every one disabled: a click selects and never buys', () => {
+    const v = ui(startFocus(citrinitas(1e9), 0));
+    expect(v.decans.length).toBeGreaterThan(0);
+    expect(v.decans.every((d) => d.props['aria-disabled'] === true)).toBe(true);
+    v.click(v.decans[0]!.props['data-decan'] as string);
+    expect(v.sent).toEqual([]);
   });
 
   it('use gold and ground only, never an element hue', () => {
@@ -91,6 +95,14 @@ describe('a decan in the Inspector', () => {
     const line = { '1,0': MARS, '2,0': MARS, '3,0': MARS };
     const met = { ...s, hive: { ...s.hive, contents: { ...s.hive.contents, ...line } } };
     expect(ui(met, inspected).lines).toEqual(['♈\uFE0E I · ♂ · 0 · 6e6', 'Routes through three ♂ in a line: ♂ qi +20% a level', 'Shape met']);
+  });
+
+  it.each(['onPointerEnter', 'onFocus'])('previews a decan on %s without buying it', (event) => {
+    const inspected = signal<Inspected | null>(null);
+    const u = ui(citrinitas(6e6), inspected);
+    (u.decan('Aries I').props[event] as () => void)();
+    expect(u.sent).toEqual([]);
+    expect(inspected.value).toBe('Aries I');
   });
 
   it('follows a purchase', () => {

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { browserClaims, CLAIM_KEY, createTab, storageClaims, type Claim, type Claims, type TabPage } from './tab';
-import { apply, initialState, type Action, type GameState } from '../engine/engine';
+import { browserClaims, CLAIM_KEY, createTab, storageClaims, type Claim, type Claims, type Notice, type TabPage } from './tab';
+import { apply, initialState, newGame, type Action, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { createSaveStore } from '../save/store';
 import { fakeStorage, KEY } from '../save/store.test-helper';
@@ -21,12 +21,15 @@ function fakeBus() {
 }
 
 /** A fake document and window for one tab: visibility, and the events the tab listens for. */
-function fakePage(): TabPage & { hide(): void; show(): void; pagehide(): void } {
+function fakePage(): TabPage & { hide(): void; show(): void; pagehide(): void; notices: Notice[] } {
   const doc = Object.assign(new EventTarget(), { visibilityState: 'visible' as DocumentVisibilityState });
   const win = new EventTarget();
+  const notices: Notice[] = [];
   return {
     doc,
     win,
+    notices,
+    notify: (kind) => void notices.push(kind),
     hide() {
       doc.visibilityState = 'hidden';
       doc.dispatchEvent(new Event('visibilitychange'));
@@ -52,7 +55,7 @@ function browser(seed: GameState = hived()) {
   const now = () => t;
   const open = () => {
     const page = fakePage();
-    const tab = createTab({ storage, claims: bus.claims(), page, now, fresh: () => initialState() });
+    const tab = createTab({ storage, claims: bus.claims(), page, now, fresh: () => newGame() });
     return Object.assign(tab, { page });
   };
   return {
@@ -159,7 +162,8 @@ describe('one tab holds the hive', () => {
     const begin: Step = [0, (at) => ({ type: 'beginFocus', habit: 'h1', minutes: 25, at })];
     const end: Step = [5_000, (at) => ({ type: 'endFocus', at })];
     const whole: Step = [25 * 60_000, (at) => ({ type: 'endFocus', at })];
-    const away: Step[] = [begin, [1_000, (at) => ({ type: 'hide', at })], [60_000, (at) => ({ type: 'show', at })], end];
+    // Hidden past the plan, so the time is away time.
+    const away: Step[] = [begin, [1_000, (at) => ({ type: 'hide', at })], [26 * 60_000, (at) => ({ type: 'show', at })], end];
     const breather: Step = [1_000, (at) => ({ type: 'takeBreather', at })];
 
     const cases: Record<string, [Step[], (at: number) => Action]> = {
@@ -229,6 +233,26 @@ describe('one tab holds the hive', () => {
     expect(b.storage.data.get(KEY)).toBe(written);
   });
 
+  it('clears the save to a new game, the Opening unseen, and writes it at once', () => {
+    const b = browser({ ...hived(), credited: 99, openingSeen: true });
+    const A = b.open();
+    expect(A.clearSave()).toBe(true);
+    expect(A.state.value.habits).toEqual([]);
+    expect(A.state.value.credited).toBe(0);
+    expect(A.state.value.openingSeen).toBe(false);
+    expect(b.stored()).toMatchObject({ habits: [], credited: 0, openingSeen: false });
+  });
+
+  it('refuses to clear the save while frozen', () => {
+    const b = browser();
+    const A = b.open();
+    b.open();
+    const written = b.storage.data.get(KEY);
+    expect(A.clearSave()).toBe(false);
+    expect(A.state.value.habits).toHaveLength(1);
+    expect(b.storage.data.get(KEY)).toBe(written);
+  });
+
   it('a tick that changes nothing does not bump the revision', () => {
     const b = browser();
     const A = b.open();
@@ -254,6 +278,116 @@ describe('one tab holds the hive', () => {
     expect(A.held.value).toBe(false);
     expect(b.storage.data.get(KEY)).toBe(written);
     expect(A.importText(createSaveStore(fakeStorage()).exportText(hived()))).toBe(false);
+  });
+});
+
+describe('the holding tab announces the end of a session or breather', () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  const MIN = 60_000;
+
+  /** A tab of a fresh browser in a 25-minute session begun now. */
+  function focusing() {
+    const b = browser();
+    const tab = b.open();
+    tab.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
+    /** Passes `ms` in frames a minute apart, as the clock would. */
+    const run = (ms: number) => {
+      for (let left = ms; left > 0; left -= MIN) {
+        b.pass(Math.min(MIN, left));
+        tab.frame(b.now());
+      }
+    };
+    return { b, tab, run };
+  }
+
+  it('once at the planned end, not again while the session runs on past it', () => {
+    const { tab, run } = focusing();
+    run(24 * MIN);
+    expect(tab.page.notices).toEqual([]);
+    run(MIN);
+    expect(tab.page.notices).toEqual(['sessionEnd']);
+    run(30 * MIN);
+    expect(tab.state.value.session.mode).toBe('focus');
+    expect(tab.page.notices).toEqual(['sessionEnd']);
+  });
+
+  it('at the planned end with Overrun off, as the session ends by itself', () => {
+    const { tab, run, b } = focusing();
+    tab.dispatch({ type: 'setOverrun', on: false, at: b.now() });
+    run(26 * MIN);
+    expect(tab.state.value.session.mode).toBe('tending');
+    expect(tab.page.notices).toEqual(['sessionEnd']);
+  });
+
+  it('at the planned end reached while the tab is hidden', () => {
+    const { tab, run } = focusing();
+    tab.page.hide();
+    run(26 * MIN);
+    expect(tab.page.notices).toEqual(['sessionEnd']);
+  });
+
+  it('on time in a hidden tab whose frames have stopped: one timer, set for the end the engine plans', () => {
+    const { b, tab, run } = focusing();
+    tab.page.hide();
+    // No frame at all from here: only the tab's own timer can announce.
+    b.pass(25 * MIN - 1_000);
+    expect(tab.page.notices).toEqual([]);
+    b.pass(1_000);
+    expect(tab.page.notices).toEqual(['sessionEnd']);
+
+    tab.page.show();
+    run(MIN);
+    tab.dispatch({ type: 'endFocus', at: b.now() });
+    tab.dispatch({ type: 'takeBreather', at: b.now() });
+    const length = tab.state.value.breather!.length * 1000;
+    tab.page.hide();
+    b.pass(length - 1_000);
+    expect(tab.page.notices).toEqual(['sessionEnd']);
+    b.pass(1_000);
+    expect(tab.page.notices).toEqual(['sessionEnd', 'breatherEnd']);
+  });
+
+  it('never for a session ended before its plan', () => {
+    const { b, tab, run } = focusing();
+    run(10 * MIN);
+    tab.dispatch({ type: 'endFocus', at: b.now() });
+    run(30 * MIN);
+    expect(tab.page.notices).toEqual([]);
+  });
+
+  it('once when a breather ends by itself, never when it is returned from early', () => {
+    const { b, tab, run } = focusing();
+    run(25 * MIN);
+    tab.dispatch({ type: 'endFocus', at: b.now() });
+    tab.dispatch({ type: 'takeBreather', at: b.now() });
+    run(6 * MIN);
+    expect(tab.page.notices).toEqual(['sessionEnd', 'breatherEnd']);
+
+    tab.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
+    run(25 * MIN);
+    tab.dispatch({ type: 'endFocus', at: b.now() });
+    tab.dispatch({ type: 'takeBreather', at: b.now() });
+    run(MIN);
+    tab.dispatch({ type: 'endBreather', at: b.now() });
+    expect(tab.page.notices).toEqual(['sessionEnd', 'breatherEnd', 'sessionEnd']);
+  });
+
+  it('never from a frozen tab', () => {
+    const { b, tab, run } = focusing();
+    b.open();
+    run(30 * MIN);
+    expect(tab.page.notices).toEqual([]);
+  });
+
+  it('asks to notify on Begin', () => {
+    const b = browser();
+    const tab = b.open();
+    const asked: number[] = [];
+    tab.page.askToNotify = () => void asked.push(1);
+    tab.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
+    expect(asked).toEqual([1]);
   });
 });
 

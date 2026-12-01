@@ -2382,3 +2382,99 @@ Searching (`--player searching`; the scan harness from each seed's searching che
 **Improvised**
 - **Skipping unchanged nights**: a scheduled run is skipped when master's head is the commit of the last passing run, scheduled or by hand (the issue says scheduled). A run by hand always goes ahead, and so does a scheduled one when the runs can't be listed. A failing commit runs again every night until master moves.
 - **Under an agent** (Claude Code sets `AI_AGENT`) vitest picks its agent reporter, which drops the console output of passing tests. In CI the default reporter prints it.
+
+## 11: Playthrough feedback
+
+### #89 Nothing hidden in focus, auto-target in every arc, conquest in the ledger
+
+**Built**
+- **Auto-target in every arc.** `conquer` applies `nextAutoTarget` after every conquest, so Nigredo no longer clears the target; `arcRules` loses `automatedTargeting`. A chosen target still stays until conquered; `target` and `clearTarget` stay tending-only. `answeredConquest` now keeps the cells and planets a confirmed hidden stretch conquered even when the hive has picked a next target (before, a target after the answer hid them).
+- **The focus panel is the tending panel, actions disabled.** In focus and in a breather the side column holds the tabs, the Zodiac with prices and the Queen row; every sign, decan and Queen item is `aria-disabled` (a click still selects it in the Inspector, so the hover and keyboard preview of #91 can reuse it), and the Inspector's `Target`/`Clear target` render `disabled`. The breather's calm line and the Stone's bar stay above the tabs. The per-sign `×N` counts stay as a focus-only addition after each price, `♌ Leo · 0 · 50 · ×2`. `ZodiacCounts` is gone.
+- **The Goal and the conquest in the ledger, in every mode and view.** `Conquest ▕█████░░░░░▏ 496 left`: the bar, then the resistance left formatted as honey, and an element-locked target's symbol in its hue after it. The percentage and the Focus panel's bar are gone.
+
+**Pace** (plain player unless named; credited hours; base is the integration branch with #90, which moved no pace number). Every pinned run moved, since the first hive now conquers without waiting for tending.
+
+Nigredo, against the 3h flat-stretch law (judged in the first hive, founding to first swarm):
+
+| Seed | ♀ unsealed | First swarm (8–10h) | Flat stretch over 3h |
+|---|---|---|---|
+| 1 | 7.5 (7.5) | **10.0** (10.8) | none (3.3h) |
+| 4 | **5.8** (7.5) | **8.3** (10.0) | none (none) |
+| 5 | **5.8** (6.7) | 10.8 (10.0) | **5.0h** (3.3h) |
+| 7 | **5.8** (7.5) | **9.2** (15.8) | 3.3h (8.3h) |
+| 42 | 7.5 (7.5) | **9.2** (10.0) | none (none) |
+
+Base in brackets. The first swarm now meets 8–10h on four seeds (was three). Seed 5's flat stretch grows to 5.0h: ♀ falls sooner while the swarm comes later. ♀ arrives at 5.8h on seeds 4, 5 and 7, just under its 6–9h. ☿ is unchanged at 4.2h.
+
+Downstream, re-recorded in the registry pins:
+- **Albedo** (60h, minutes of First swarm, ♂, ♃, ♄ sanctum): plain 1: 600, 900, 1250, 3200 · 4: 500, 950, 1550, 3200 · 5: 650, 1000, 1450, 3200 · 7: 550, 1450, 1950, 3150 · 42: 550, 1500, 2150, 2950. ♂ and ♃ stay inside 15–60h; the ♄ sanctum is reached at 49.2h on seed 42, under 50–60h.
+- **Citrinitas**: ♄ unsealed at 55.0, 55.0, 58.3, 53.3, 50.8h (seeds 1, 4, 5, 7, 42); the Abyss crossed at 132.5, 137.5, 126.7, 135.0, 133.3h, still inside 125–145h. Every seed now holds the Abyss before crossing, so Binah and Chokmah are recorded on all five.
+- **Rubedo**: the Stone at 226.7, 233.3, 228.3, 230.0, 240.0h.
+
+**Not met, left for a decision** (the tables are not re-derived here; ADR 0005 derives them from this player's pace):
+- ♄ unsealed outside 60h ± 3h on seeds 1, 4, 7 and 42 (`registry.citrinitas.test.ts`).
+- The Stone under 235h on seeds 1, 4, 5 and 7 (`records every seed's Stone at about 250h`).
+- The searching guard on seed 42: the searching player unseals ♂ in hive 2, the plain player in hive 4 (`the searching player unseals ♂ no more than one hive before the plain player`).
+
+### #89 The tables re-derived for auto-targeting in every arc
+
+The maintainer chose to retune in this spec rather than leave the misses above. The tables are re-derived from the plain player's pace (ADR 0005); no target moved and auto-targeting stays in every arc.
+
+**Final numbers** (`TUNING`):
+
+| What | Value | Was |
+|---|---|---|
+| Nigredo ring 2 | 10 000 | 18 000 |
+| Nigredo ☿ sanctum | ×2.4 (24 000, unchanged) | ×4/3 |
+| Nigredo ♀ sanctum | ×2 (20 000) | ×1 (18 000) |
+| Albedo ring 3 | 45 000 | 40 000 |
+| Albedo ♂ sanctum | ×30 (1 350 000) | ×45 (1 800 000) |
+| Albedo ♃ sanctum | ×80 (3 600 000) | ×60 (2 400 000) |
+| Albedo ♄ sanctum | ×40 (1 800 000) | ×80 (3 200 000) |
+| `saturnJelly` | 615 | 500 |
+| `abyssJelly` | 1 365 | 1 350 |
+| `stone.jelly` (Red) | 3 070 | 3 000 |
+
+Albedo's rings 1 and 2 and its ☿ and ♀ multiples stay as they were, so Albedo no longer copies Nigredo's ring 2. Citrinitas's and Rubedo's tables are unchanged (ring 3 stays 40 000 there).
+
+**What was decided, and why**
+- **Nigredo: ring 2 lower, ♀ higher.** ♀ fell at 5.8h on seeds 4, 5 and 7. Raising ♀ alone (×1.2–×2 of 18 000) put it inside 6–9h but held the first hive longer, so the first swarm drifted past 10h. Lowering ring 2 lets the first hive finish sooner while ♀ (20 000) and ☿ (24 000) keep their absolute size. Ring 2 8 000–14 000 with ♀ 20 000–24 000 was scanned; 10 000 and 20 000 is the one that keeps ♀ inside 6–9h and the first swarm inside 8–10h on four seeds.
+- **♄ waits for 615 royal jelly; its sanctum is ×40.** The hive's strength grows so fast within a hive that the ♄ sanctum's multiple barely moves the hour it falls: seed 5 still falls at 59.2h with the multiple ×100 000. The hour follows the swarm that maps the sanctum. With #75's table no `saturnJelly` separated the seeds: seed 5 and seed 7 had both paid 542 at the swarm before the one that would have suited them. Re-deriving Albedo's ring 3 and its ♂ and ♃ multiples moves each seed's swarm hours. A grid of ♂ 30–35, ♃ 45–80 and ring 3 35 000–45 000 (18 tables) was run to 68h with the ♄ sanctum never mapped. That gave each seed's swarm hours and jelly paid, and from them, for each table, the jelly total whose mapping swarms land closest together. Ring 3 45 000 with ♂ ×30 and ♃ ×80 puts the mapping swarms at 55.8–60.0h for any total from 611 to 624. ♄'s multiple then only needs to be low enough that the sanctum falls within a cycle or two of being reached: ×10–×40 give the same hours, and ×80 takes seed 1 to 64.2h.
+- **♂ ×30** is set by the searching guard. On seed 42 the searching player unseals ♂ in hive 2 at any multiple from 30 to 70, so the multiple has to let the plain player in by hive 3: ×25–×35 do, ×38 and above leave it in hive 4.
+- **`abyssJelly` 1 365.** Seed 4 had paid 1 353 at the swarm before its crossing hive and crossed at 124.2h. Seed 7 pays 1 375 at its own; anything from 1 354 to 1 374 keeps every other seed's crossing hive, and seed 4 now crosses at 137.5h.
+- **Red at 3 070.** With the rest in, Red at 3 000 makes the Stone at 235.8h on seed 7, at the edge of 235h. 3 070 moves seed 7 a hive later (251.7h) and changes no other seed's Stone hive.
+
+**Pace** (plain player unless named; credited hours, hive).
+
+Nigredo, against the 3h flat-stretch law (the first hive, founding to first swarm):
+
+| Seed | ☿ (3–5h) | ♀ unsealed (6–9h) | First swarm (8–10h) | Flat stretch over 3h |
+|---|---|---|---|---|
+| 1 | 4.2 | 7.5 | 10.0 | none |
+| 4 | 4.2 | 6.7 | 9.2 | none |
+| 5 | 4.2 | 6.7 | **10.8** | **4.2h** (♀ to the first swarm) |
+| 7 | 4.2 | 6.7 | 8.3 | none |
+| 42 | 4.2 | 6.7 | 8.3 | none |
+
+♀ is now inside 6–9h on every seed (was two), the first swarm inside 8–10h on four (as before), and one flat stretch is left in the first hive (was two: seed 5's 5.0h and seed 7's 3.3h). Seed 5's first hive takes 4.2h after ♀ to conquer the rest. No table in the scan shortened it, since ♀ cannot come before 6h and the swarm does not come before 10.0h on that seed.
+
+| Seed | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum reached (50–60h) | ♄ unsealed (60h ± 3h) | Abyss crossed (125–145h) | The Stone (about 250h) |
+|---|---|---|---|---|---|---|
+| 1 | 15.0, hive 2 | 20.8, hive 3 | 57.5 | 58.3, hive 8 | 140.0, hive 13 | 247.5, hive 21 |
+| 4 | 16.7, hive 3 | 30.0, hive 5 | 59.2 | 60.8, hive 9 | 137.5, hive 14 | 247.5, hive 21 |
+| 5 | 15.8, hive 2 | 48.3, hive 9 | 60.0 | 60.8, hive 11 | 128.3, hive 15 | 237.5, hive 23 |
+| 7 | 20.8, hive 3 | 19.2, hive 3 | **61.7** | 62.5, hive 9 | 130.8, hive 13 | 251.7, hive 22 |
+| 42 | 21.7, hive 3 | 36.7, hive 6 | 57.5 | 58.3, hive 9 | 139.2, hive 14 | 241.7, hive 22 |
+
+The searching player unseals ♂ in hives 5, 2, 2, 3 and 3 (seeds 1, 4, 5, 7, 42), against the plain player's 2, 3, 2, 3 and 3. The searching guards over the crossing and the Stone (`PACE_SEARCHING=1`) pass on seed 42 against these tables: the searching player is no more than one hive ahead of either.
+
+**Met**: every test in `src/pace`, the searching guards included. ♄ unsealed inside 60h ± 3h, the Stone inside 235–265h and the crossing inside 125–145h on all five seeds; the searching player no more than one hive ahead on ♂.
+
+**Not met**
+- **The ♄ sanctum reached on seed 7 at 61.7h**, past its 50–60h (no test holds it; #89 had seed 42 at 49.2h). Seed 7's mapping swarm comes at 60.0h. A total that maps the sanctum a hive sooner on seed 7 also maps it a hive sooner on seed 5, whose ♄ then falls at 55.0h, outside 60h ± 3h. ♄ unsealed has the test, so it wins.
+- **Seed 5's first swarm at 10.8h and its 4.2h flat stretch** (above).
+- **The window is narrow**: `saturnJelly` holds only between 611 and 624, and `abyssJelly` between 1 354 and 1 374. A change that moves any seed's jelly by a few points will move a seed's hive.
+
+**Pins re-recorded**: `registry.test.ts` (the #55 runs, First swarm, the Albedo arc), `registry.citrinitas.test.ts` (the Citrinitas arc, the Rubedo milestones, the jelly gates and `stone`), `run.test.ts` (seed 42 swarms at 8.3h), and three engine and UI pins of resistance: `generate.test.ts` (Nigredo's table), `shells.test.ts` (the hive digests; the ♄ hive's digest now takes 700 jelly, since 600 no longer maps ♄) and `Inspector.test.tsx` (a ring-2 qliphah reads 10 000).
+
+**Scan method**: as #75, scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones on seeds 1, 4, 5, 7 and 42, about 120 tables in all.

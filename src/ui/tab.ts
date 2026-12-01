@@ -1,5 +1,5 @@
 import { signal, type ReadonlySignal } from '@preact/signals';
-import type { Action, GameState } from '../engine/engine';
+import { plannedEndReached, secondsToAnnouncedEnd, type Action, type GameState } from '../engine/engine';
 import { createSaveStore, type SaveStorage } from '../save/store';
 import { startAutosave } from '../save/autosave';
 import { createHost } from './host';
@@ -23,10 +23,32 @@ export interface Claims {
   listen(hear: (claim: Claim) => void): void;
 }
 
-/** The page a tab runs in: its document (visibility) and window (`pagehide`). */
+/** What the holding tab announces: a planned session's end reached, or a breather's end. */
+export type Notice = 'sessionEnd' | 'breatherEnd';
+
+/**
+ * The page a tab runs in: its document (visibility) and window (`pagehide`),
+ * and how it tells the player a session or breather has ended (in the
+ * browser, a system notification and a chime unless muted).
+ */
 export interface TabPage {
   readonly doc: EventTarget & { readonly visibilityState: DocumentVisibilityState };
   readonly win: EventTarget;
+  notify(kind: Notice): void;
+  /** Asks the player's leave to notify, if needed: called on every Begin focus. */
+  askToNotify?: () => void;
+}
+
+/**
+ * What passing time from `before` to `after` announces: a planned session
+ * whose running time reached its plan (once: a session already past it, in
+ * overrun, announces nothing more), or a breather that ended by itself.
+ */
+function noticeOf(before: GameState, after: GameState): Notice | null {
+  const planned = before.session.mode === 'focus' && before.session.minutes !== null && !plannedEndReached(before);
+  if (planned && (plannedEndReached(after) || after.session.mode !== 'focus')) return 'sessionEnd';
+  if (before.session.mode === 'breather' && after.session.mode !== 'breather') return 'breatherEnd';
+  return null;
 }
 
 export interface TabOptions {
@@ -55,6 +77,8 @@ export interface Tab {
   exportText(): string;
   /** Imports save text: false if it is unreadable, or the tab is (or turns) frozen. */
   importText(text: string): boolean;
+  /** Starts a new game, the Opening unseen, and saves it over the old: false while frozen. */
+  clearSave(): boolean;
 }
 
 /** Whether `x` is a claim: what either carrier hears is checked before it is believed. */
@@ -67,7 +91,31 @@ export function createTab({ storage, claims, page, now, fresh, id = Math.random(
   const held = signal(true);
   let mine: Claim = { tab: id, at: now() };
 
-  const freeze = () => void (held.value = false);
+  /**
+   * One one-shot timer for the next end the engine plans, so a hidden tab,
+   * whose frames stop and whose intervals the browser throttles, still
+   * announces it on time. Set again only when that end moves, so a timer
+   * set while visible is not replaced by one set from a throttled interval.
+   */
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let due: number | null = null;
+  const schedule = (at: number) => {
+    const left = held.value ? secondsToAnnouncedEnd(host.state.value) : null;
+    const next = left === null ? null : at + Math.ceil(left * 1000);
+    if (next !== null && due !== null && Math.abs(next - due) < 1000) return;
+    clearTimeout(timer);
+    due = next;
+    if (next !== null)
+      timer = setTimeout(() => {
+        due = null;
+        frame(now());
+      }, next - at);
+  };
+
+  const freeze = () => {
+    held.value = false;
+    schedule(now());
+  };
   const save = () => {
     if (held.value && store.save(host.state.value) === 'stale') freeze();
   };
@@ -94,28 +142,42 @@ export function createTab({ storage, claims, page, now, fresh, id = Math.random(
   startAutosave(save, page.doc);
   page.win.addEventListener('pagehide', save);
   claim();
+  // A save reopened mid-session or mid-breather has its end ahead already.
+  schedule(now());
+
+  /** Brings the held hive up to `at`, announcing an end it passes, and saving one that changed the mode. */
+  const frame = (at: number) => {
+    if (!held.value) return;
+    const before = host.state.value;
+    host.frame(at);
+    const after = host.state.value;
+    const notice = noticeOf(before, after);
+    if (notice) page.notify(notice);
+    // A session that ends by itself changes the cadence as End does.
+    if (after.session.mode !== before.session.mode) save();
+    schedule(at);
+  };
 
   return {
     state: host.state,
     held,
-    frame(at) {
-      if (!held.value) return;
-      const mode = host.state.value.session.mode;
-      host.frame(at);
-      // A session that ends by itself changes the cadence as End does.
-      if (host.state.value.session.mode !== mode) save();
-    },
+    frame,
     dispatch(action) {
       if (!held.value) return;
+      // Time passes first, so an end it reaches is announced before the action applies (an End after the plan, say).
+      frame(action.at);
+      if (action.type === 'beginFocus') page.askToNotify?.();
       const before = host.state.value;
       host.dispatch(action);
       // Every action that changed the game is saved at once, so a takeover never loses it.
       if (host.state.value !== before) save();
+      schedule(action.at);
     },
     useHere() {
       host.restart(store.load() ?? host.state.value, now());
       claim();
       reportVisibility();
+      schedule(now());
     },
     exportText: () => store.exportText(host.state.value),
     importText(text) {
@@ -126,7 +188,16 @@ export function createTab({ storage, claims, page, now, fresh, id = Math.random(
         return false;
       }
       host.replace(result.state);
+      schedule(now());
       return true;
+    },
+    clearSave() {
+      if (!held.value) return false;
+      // As a freshly opened tab with no save starts: a new game from `fresh`, through the host's restart path.
+      host.restart(fresh(), now());
+      save();
+      schedule(now());
+      return held.value;
     },
   };
 }

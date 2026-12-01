@@ -1,6 +1,6 @@
 import type { Signal } from '@preact/signals';
-import { breatherLength, elapsedSeconds, habitById, hasUnseen, PLANET_SYMBOL, plannedBegin, remainingSeconds, type Action, type GameState } from '../engine/engine';
-import { BeginFocusDialog, beginFromDraft, openDraft, type BeginDraft } from './BeginFocusDialog';
+import { breatherLength, elapsedSeconds, habitById, hasUnseen, pastPlanSeconds, PLANET_SYMBOL, plannedBegin, remainingSeconds, TUNING, type Action, type GameState } from '../engine/engine';
+import { BeginFocusDialog, beginFromDraft, isOpen, reopenDraft, type BeginDraft } from './BeginFocusDialog';
 import { wholeMinutes } from './format';
 import type { View } from './App';
 
@@ -30,18 +30,18 @@ const STATUS_WORD: Record<BarMode, string> = {
 export const statusWord = (state: GameState): string => STATUS_WORD[barMode(state)];
 
 /**
- * A habit as the bar names it, or null for none: its name and its planet's
- * glyph, `Writing · ☉` beside the clock in tending, `Writing ☉` (`sep` ' ') in
- * the status word, where a second dot would follow `In focus ·`.
+ * A habit as the bar names it after the status word, or null for none: its
+ * name and its planet's glyph, `Writing ☉`, with no second dot after `In focus ·`.
  */
-function habitLabel(state: GameState, habit: string | null, sep = ' · '): string | null {
+function habitLabel(state: GameState, habit: string | null): string | null {
   const h = habitById(state, habit);
-  return h ? `${h.name}${sep}${PLANET_SYMBOL[h.planet]}` : null;
+  return h ? `${h.name} ${PLANET_SYMBOL[h.planet]}` : null;
 }
 
 /**
  * The clock's seconds and the progress line's share, 0 to 1: a planned focus
- * session counts down and fills it (held while paused, as no time passes), an
+ * session counts down and fills it (held while paused, as no time passes),
+ * then in overrun counts up past the plan (`over`) with the line full; an
  * untimed one counts up and leaves it empty, and a breather runs it down. In
  * tending the clock shows the plan's length (`0:00` for untimed), or nothing
  * with no plan, and the line is empty.
@@ -49,10 +49,13 @@ function habitLabel(state: GameState, habit: string | null, sep = ' · '): strin
 export function sessionClock(state: GameState): {
   seconds: number | null;
   share: number;
+  over?: true;
 } {
   const { session } = state;
   if (session.mode === 'focus') {
     if (session.minutes === null) return { seconds: Math.floor(elapsedSeconds(state)), share: 0 };
+    const past = pastPlanSeconds(state);
+    if (past > 0) return { seconds: Math.floor(past), share: 1, over: true };
     const planned = session.minutes * 60;
     const left = remainingSeconds(state);
     return {
@@ -108,14 +111,17 @@ function ClockMark({ paused }: { paused: boolean }) {
  */
 export function SessionBar({ state, dispatch, now, begin, view, beginFocus, views }: SessionBarProps) {
   const s = state;
-  const send = (type: 'pause' | 'resume' | 'endFocus' | 'endBreather' | 'takeBreather') => () => dispatch({ type, at: now() });
+  const send = (type: 'pause' | 'resume' | 'endFocus' | 'endBreather' | 'takeBreather' | 'skipBreather') => () => dispatch({ type, at: now() });
   const focus = s.session.mode === 'focus';
   const tending = !focus && !s.breather;
   const clock = sessionClock(s);
   const banked = breatherLength(s);
-  const sheet = tending && !s.honesty && beginFocus ? begin.value : null;
+  // A banked breather asks Take or Skip first: Begin, its sheet and the views wait on the choice.
+  const choosing = tending && banked !== null && !s.honesty;
+  const sheet = tending && !choosing && !s.honesty && beginFocus && isOpen(begin.value) ? begin.value : null;
   const planned = tending ? plannedBegin(s) : null;
-  const habit = s.session.mode === 'focus' ? habitLabel(s, s.session.habit, ' ') : null;
+  // The habit right after the status word in every mode: the session's in focus, the plan's in tending.
+  const habit = s.session.mode === 'focus' ? habitLabel(s, s.session.habit) : planned ? habitLabel(s, planned.habit) : null;
   /**
    * Begin focus: from the open sheet when both its fields are set (else it
    * closes the sheet), at once from a plan with both set, else it opens the sheet.
@@ -125,7 +131,7 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
       beginFromDraft(s, sheet, dispatch, now());
       begin.value = null;
     } else if (planned) dispatch({ type: 'beginFocus', ...planned, at: now() });
-    else begin.value = openDraft(s);
+    else begin.value = reopenDraft(s, begin.value);
   };
   const answer = (working: boolean) => () => dispatch({ type: 'answerHonesty', working, at: now() });
   const shown = view?.value ?? 'hive';
@@ -143,6 +149,8 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
         {s.honesty ? (
           // Nothing else can happen first: the question takes the centre and the right.
           <p class="honesty">
+            {/* Why it asks: the plan is the session that ended, as no session begins while it is owed. */}
+            <span class="why">{s.plan.length === 'untimed' ? `The tab was hidden for over ${TUNING.awayStretch / 60} min.` : 'The tab was hidden past your plan.'}</span>{' '}
             Away {Math.max(1, wholeMinutes(s.honesty.awaySeconds))} min —{' '}
             <button type="button" onClick={answer(true)}>
               Working
@@ -158,12 +166,11 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
               // The clock is the pause control: a button naming its action, with an engraved mark beside the digits.
               <button type="button" class="clock" aria-label={s.session.paused ? 'Resume' : 'Pause'} onClick={send(s.session.paused ? 'resume' : 'pause')}>
                 <ClockMark paused={s.session.paused} />
-                <span role="timer">{timer(clock.seconds ?? 0)}</span>
+                <span role="timer">{`${clock.over ? '+' : ''}${timer(clock.seconds ?? 0)}`}</span>
               </button>
             ) : (
               <p class="clock" role="timer">
                 {clock.seconds === null ? '' : timer(clock.seconds)}
-                {planned && <span class="plan">{habitLabel(s, planned.habit)}</span>}
               </p>
             )}
             <div class="bar-main">
@@ -175,6 +182,16 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
                 <button type="button" onClick={send('endBreather')}>
                   Return early
                 </button>
+              ) : choosing ? (
+                // Only the choice: take the breather now, or forfeit it.
+                <>
+                  <button type="button" onClick={send('takeBreather')}>
+                    {`Take breather · ${wholeMinutes(banked)} min`}
+                  </button>
+                  <button type="button" class="quiet" title="Forfeits the banked breather" onClick={send('skipBreather')}>
+                    Skip
+                  </button>
+                </>
               ) : (
                 <>
                   {beginFocus && (
@@ -188,17 +205,12 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
                           class="plan-toggle"
                           aria-label="Change plan"
                           aria-expanded={sheet !== null}
-                          onClick={() => (begin.value = sheet ? null : openDraft(s))}
+                          onClick={() => (begin.value = sheet ? null : reopenDraft(s, begin.value))}
                         >
                           ▾
                         </button>
                       )}
                     </span>
-                  )}
-                  {banked !== null && (
-                    <button type="button" onClick={send('takeBreather')}>
-                      {`Take breather · ${wholeMinutes(banked)} min`}
-                    </button>
                   )}
                 </>
               )}
@@ -212,7 +224,7 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
           </div>
         )}
       </div>
-      {anyView && !s.honesty && (
+      {anyView && !s.honesty && !choosing && (
         <nav class="views" aria-label="Views">
           <button type="button" aria-pressed={shown === 'hive'} onClick={go('hive')}>
             Hive

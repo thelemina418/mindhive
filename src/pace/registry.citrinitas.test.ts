@@ -122,7 +122,7 @@ const hiveOf = (report: PaceReport, id: string) => report.reached.find((m) => m.
 
 /**
  * The credited hours the pins are taken over: the runner's 270h, stopped once
- * the first Stone is made (#63), which every seed does by 241h with the
+ * the first Stone is made (#63), which every seed does by 252h with the
  * derived tables. Nothing pinned comes after the Stone, and a run is the same
  * up to it however long it was asked to go.
  */
@@ -142,25 +142,27 @@ describe('Citrinitas’s table re-derived with the shells and points (#37), then
     expect(TUNING.supernalPoints).toEqual({ Binah: 0.3, Chokmah: 0.6 });
     expect(TUNING.rectified).toEqual({ sign: 1.5, planet: 1.5 });
     expect(TUNING.resistance.Citrinitas.sanctums.Supernals).toBe(60_000);
-    expect(TUNING.abyssJelly).toBe(1350);
+    expect(TUNING.abyssJelly).toBe(1365);
   });
 });
 
 describe('the Citrinitas arc (#30, #31, #37, #48)', () => {
   // docs/build-log.md (#31, #37, #48): the derived Citrinitas table (the Supernals at
-  // ×60 000 of ring 4, mapped once 1350 royal jelly is paid, and the players
+  // ×60 000 of ring 4, mapped once 1365 royal jelly (1350 until #89) is paid, and the players
   // holding the Abyss while Spirit diverts into it). Credited minutes of ♄
   // unsealed, First Spirit, Abyss reached and Abyss crossed for the plain
   // player, and the hive the Abyss was crossed in.
   const recorded = {
     // Recorded with the gate (#47) and rectification at ×1.5 (#46), and kept by #48's derivation. The Abyss opens
     // once the six planetary shells have fallen, and with every planet rectified by then the hold is 0–5 cycles:
-    // seeds 1 and 42 cross at the tending they reach it.
-    1: { minutes: [3750, 8150, 8200, 8200], hive: 13 },
-    4: { minutes: [3600, 7450, 8150, 8400], hive: 13 },
-    5: { minutes: [3450, 6950, 7550, 7600], hive: 13 },
-    7: { minutes: [3450, 7800, 8450, 8500], hive: 13 },
-    42: { minutes: [3450, 7550, 8300, 8300], hive: 14 },
+    // seeds 1 and 42 crossed at the tending they reached it.
+    // Re-recorded by #89 (auto-targeting in every arc), with the tables re-derived for it (docs/build-log.md 11):
+    // ♄ unsealed at 58.3–62.5h, the Abyss crossed at 128.3–140.0h; seed 1 crosses at the tending it reaches it.
+    1: { minutes: [3500, 8350, 8400, 8400], hive: 13 },
+    4: { minutes: [3650, 8000, 8150, 8250], hive: 14 },
+    5: { minutes: [3650, 7150, 7500, 7700], hive: 15 },
+    7: { minutes: [3750, 7150, 7800, 7850], hive: 13 },
+    42: { minutes: [3500, 7650, 8300, 8350], hive: 14 },
   } as const;
 
   it('records every seed’s crossing inside the spec’s 125–145h (#48)', () => {
@@ -183,8 +185,8 @@ describe('the Citrinitas arc (#30, #31, #37, #48)', () => {
   it.each(SEEDS)('records Binah, then Chokmah, lit after the Abyss is reached and before it is crossed, in the crossing hive, on seed %i (#36)', (seed) => {
     const report = run(seed);
     const [reached, binah, chokmah, crossed] = ['abyss-reached', 'binah-lit', 'chokmah-lit', 'abyss-crossed'].map((id) => minuteOf(report, id));
-    // Seeds 1 and 42 cross at the tending they reach the Abyss, and the crossing lights every point at once:
-    // no point is recorded (#48).
+    // A seed that crosses at the tending it reaches the Abyss lights every point at once, and no point is
+    // recorded (#48: seeds 1 and 42 then; since #89's re-derived tables, seed 1).
     if (binah == null || chokmah == null) return;
     expect(reached).toBeLessThanOrEqual(binah);
     expect(binah).toBeLessThanOrEqual(chokmah);
@@ -209,20 +211,22 @@ describe('the Citrinitas arc (#30, #31, #37, #48)', () => {
 
 describe('the Rubedo milestones with the derived tables (#63)', () => {
   // docs/build-log.md (#63): Black fills at the crossing, in the hive the Abyss fell in; White, Yellow and Red each
-  // wait for royal jelly (1950, 2600, 3000 paid in all) and fill in the hive that pays it, so the Stone is made in the
-  // hive founded once 3000 has been paid, at 237.5–240.0h (about 250h, spec 08, read as 235–265h).
+  // wait for royal jelly (1950, 2600, 3070 paid in all; Red 3000 until #89) and fill in the hive that pays it, so the Stone is made in the
+  // hive founded once 3070 has been paid, at 237.5–251.7h (about 250h, spec 08, read as 235–265h).
   const RUBEDO = ['abyss-crossed', 'first-rubedo-hive', 'ring-5-reached', 'stone-black', 'stone-white', 'stone-yellow', 'stone-red', 'the-stone-is-made'] as const;
   const recorded = {
-    1: { minutes: [8200, 8250, 8350, 8200, 10100, 12800, 14400, 14400], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
-    4: { minutes: [8400, 8450, 8550, 8400, 10450, 13200, 14350, 14350], hives: [13, 14, 14, 13, 16, 19, 20, 20] },
-    5: { minutes: [7600, 7650, 7750, 7600, 9950, 12500, 14350, 14350], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
-    7: { minutes: [8500, 8550, 8700, 8500, 10400, 12650, 14350, 14350], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
-    42: { minutes: [8300, 8350, 8450, 8300, 10350, 13400, 14250, 14250], hives: [14, 15, 15, 14, 17, 20, 21, 21] },
+    // Re-recorded by #89 (auto-targeting in every arc), with the tables re-derived for it (Red at 3070): the Stone
+    // at 237.5–251.7h.
+    1: { minutes: [8400, 8450, 8550, 8400, 10300, 13100, 14850, 14850], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
+    4: { minutes: [8250, 8300, 8450, 8250, 9550, 12400, 14850, 14850], hives: [14, 15, 15, 14, 16, 19, 21, 21] },
+    5: { minutes: [7700, 7750, 7900, 7700, 10150, 12650, 14250, 14250], hives: [15, 16, 16, 15, 18, 21, 23, 23] },
+    7: { minutes: [7850, 7900, 8050, 7850, 9950, 13350, 15100, 15100], hives: [13, 14, 14, 13, 16, 20, 22, 22] },
+    42: { minutes: [8350, 8400, 8500, 8350, 10150, 12850, 14500, 14500], hives: [14, 15, 15, 14, 17, 20, 22, 22] },
   } as const;
 
   it('holds the derived Rubedo table: ring 5 at ×2.5 ring 4, the stages, their royal jelly, growth and multiplier', () => {
     expect(TUNING.resistance.Rubedo.rings).toEqual([1_000, 18_000, 40_000, 100_000, 250_000]);
-    expect(TUNING.stone).toEqual({ stages: [2e10, 4e10, 8e10, 1.6e11], jelly: [0, 1950, 2600, 3000], multiplier: 10, growth: 2 });
+    expect(TUNING.stone).toEqual({ stages: [2e10, 4e10, 8e10, 1.6e11], jelly: [0, 1950, 2600, 3070], multiplier: 10, growth: 2 });
   });
 
   it('records every seed’s Stone at about 250h: 235–265h', () => {

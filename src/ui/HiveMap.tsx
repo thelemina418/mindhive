@@ -158,9 +158,11 @@ function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, pi
   const inert = drawn === 'unmapped';
   // Every targetable qliphah shows what is left of its resistance.
   const left = drawn === 'sealed' && state.kind === 'sealed' && isTargetable(hive, cell) ? sub(state.resistance, absorbed[k] ?? ZERO) : null;
+  // An element-locked qliphah's broken stroke takes its element's hue, as its symbol does (#93).
+  const locked = drawn === 'sealed' && state.kind === 'sealed' && drawsLock(state) && state.lock ? ` locked ${state.lock.toLowerCase()}` : '';
   return (
     <g
-      class={`cell ${drawn === 'sealed' ? 'qliphah' : drawn}${targeted ? ' target' : ''}${picked ? ' picked' : ''}${inspected ? ' inspected' : ''}${available ? ' available' : ''}`}
+      class={`cell ${drawn === 'sealed' ? 'qliphah' : drawn}${locked}${targeted ? ' target' : ''}${picked ? ' picked' : ''}${inspected ? ' inspected' : ''}${available ? ' available' : ''}`}
       data-state={drawn}
       data-cell={k}
       data-available={available}
@@ -286,7 +288,7 @@ const VIEW = viewBoxOf(FIT, MAP_FRAME);
  * The hive as flat-top hexes: honey-gold strokes on near-black, qliphoth in
  * broken, dim, inverted strokes, and every cell beyond the arc's max radius
  * as unmapped darkness, ring 5 a darker Abyss once ♄ is unsealed. Hue is reserved for qi in motion, the route dots,
- * and for an element-locked qliphah's symbol, drawn in its element's hue.
+ * and for an element-locked qliphah's broken stroke and symbol, drawn in its element's hue.
  * A picked-up glyph is drawn inset, and the cells it can go to outlined clearly.
  */
 export interface HiveMapProps {

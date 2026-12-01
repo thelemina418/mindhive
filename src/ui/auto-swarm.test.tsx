@@ -42,9 +42,19 @@ describe('the auto-swarm control', () => {
     expect(ui(rubedo({ on: false, threshold: D(40) })).button('Auto-swarm · off')).toBeDefined();
   });
 
-  it('is absent before the crossing, and outside tending', () => {
+  it('is absent before the crossing', () => {
     expect(ui(reveal({ ...rubedo(), abyssCrossed: false })).html()).not.toContain('Auto-swarm ·');
-    expect(ui(startFocus(rubedo(), 0)).html()).not.toContain('Auto-swarm ·');
+  });
+
+  it('is drawn disabled in focus and in a breather, opening nothing', () => {
+    const resting = apply({ ...rubedo(), banked: 300 }, { type: 'takeBreather', at: 0 });
+    for (const state of [startFocus(rubedo(), 0), resting]) {
+      const u = ui(state);
+      expect(u.button('Auto-swarm · off')?.props['aria-disabled']).toBe(true);
+      u.click('Auto-swarm · off');
+      expect(u.props.inspected.value).toBeNull();
+    }
+    expect(ui(rubedo()).button('Auto-swarm · off')?.props['aria-disabled']).toBeUndefined();
   });
 
   it('opens the Inspector on auto-swarm, dispatching nothing', () => {

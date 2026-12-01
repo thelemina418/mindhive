@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, initialState, keyOf, type Action, type GameState, type Hex, type Variety } from './engine';
+import { advance, advanceTo, apply, initialState, keyOf, plannedBreather, reveal, sessionBreather, type Action, type GameState, type Hex, type Variety } from './engine';
 import { D } from './num';
-import { startFocus } from './focus.test-helper';
+import { hiddenFocus, startFocus } from './focus.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -38,7 +38,7 @@ const apart = (): GameState => run(opened(), place('Sol', A), place('Luna', W));
 /** A visible 50-minute focus session from wall-clock 0, ended at 3 000 000 ms: 600 s banked. */
 function afterFocus(from: GameState): GameState {
   let s = advanceTo(startFocus(from, 0, 50), 0);
-  s = advanceTo(s, 3_000_000);
+  s = apply(advanceTo(s, 3_000_000), { type: 'endFocus', at: 3_000_000 });
   return apply(s, { type: 'dismiss', at: 3_000_000 });
 }
 
@@ -64,15 +64,38 @@ describe('taking the breather', () => {
     expect(take(none)).toBe(none);
     const focusing = startFocus(afterFocus(lunaPuzzle()), T);
     expect(take(focusing)).toBe(focusing);
-    const owed: GameState = { ...afterFocus(lunaPuzzle()), honesty: { awaySeconds: 60, held: D(1), tide: D(0), planets: { Sun: 60 }, diverted: D(0), stone: D(0) } };
+    // Revealed as play would have it, so the report's Away time entry is not new.
+    const owed: GameState = reveal({ ...afterFocus(lunaPuzzle()), honesty: { awaySeconds: 60, held: D(1), tide: D(0), planets: { Sun: 60 }, diverted: D(0), stone: D(0) } });
     expect(take(owed)).toBe(owed);
   });
 
   it('clears the shown report', () => {
     const s = advanceTo(startFocus(lunaPuzzle(), 0, 50), 0);
-    const ended = advanceTo(s, 3_000_000);
+    const ended = apply(advanceTo(s, 3_000_000), { type: 'endFocus', at: 3_000_000 });
     expect(ended.report).not.toBeNull();
     expect(take(ended).report).toBeNull();
+  });
+});
+
+describe('skipping the breather', () => {
+  const skip = (s: GameState, at = T): GameState => apply(s, { type: 'skipBreather', at });
+
+  it('forfeits the banked breather, staying in tending', () => {
+    const s = skip(afterFocus(lunaPuzzle()));
+    expect(s.banked).toBeNull();
+    expect(s.session.mode).toBe('tending');
+    expect(s.breather).toBeNull();
+    expect(take(s)).toBe(s);
+  });
+
+  it('is refused with nothing banked, outside tending, or with honesty owed', () => {
+    const none = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+    expect(skip(none)).toBe(none);
+    const focusing = startFocus(afterFocus(lunaPuzzle()), T);
+    expect(skip(focusing)).toBe(focusing);
+    // Revealed as play would have it, so the report's Away time entry is not new.
+    const owed: GameState = reveal({ ...afterFocus(lunaPuzzle()), honesty: { awaySeconds: 60, held: D(1), tide: D(0), planets: { Sun: 60 }, diverted: D(0), stone: D(0) } });
+    expect(skip(owed)).toBe(owed);
   });
 });
 
@@ -202,3 +225,42 @@ describe('the end of a breather', () => {
     expect(after.credited).toBe(0);
   });
 });
+
+describe('the breather a plan would bank', () => {
+  it.each([
+    [10, 300],
+    [25, 300],
+    [50, 600],
+    [90, 900],
+  ])('a timed plan of %i min banks %i s, by the banking rule', (minutes, seconds) => {
+    expect(plannedBreather(minutes)).toEqual({ banks: seconds });
+  });
+
+  it('a timed session run past its plan banks for the time run', () => {
+    expect(plannedBreather(25, 50 * 60)).toEqual({ banks: 600 });
+  });
+
+  it('an untimed plan banks one after 10 minutes, then the running estimate', () => {
+    expect(plannedBreather(null)).toEqual({ after: 600 });
+    expect(plannedBreather(null, 599)).toEqual({ after: 600 });
+    expect(plannedBreather(null, 600)).toEqual({ banks: 300 });
+    expect(plannedBreather(null, 3000)).toEqual({ banks: 600 });
+  });
+});
+
+describe('the breather the session under way would bank', () => {
+  it('counts the credited, trusted time only: held away time waits for the honesty answer', () => {
+    const hidden = hiddenFocus(initialState(), 0);
+    expect(sessionBreather(hidden)).toEqual({ after: 600 });
+    expect(sessionBreather(apply(hidden, { type: 'show', at: 0 }))).toEqual({ after: 600 });
+  });
+
+  it('counts visible focus time', () => {
+    expect(sessionBreather(advance(startFocus(initialState(), 0, null), 3000, 'focus'))).toEqual({ banks: 600 });
+  });
+
+  it('is none outside focus', () => {
+    expect(sessionBreather(initialState())).toBeNull();
+  });
+});
+

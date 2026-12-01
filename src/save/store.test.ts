@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createSaveStore, SAVE_VERSION } from './store';
 import type { Plain } from './shape';
-import { fakeStorage, HONEY_SHOWN, KEY, played, TIDE_SHOWN, TRUST_STATES, UNREADABLE } from './store.test-helper';
+import { fakeStorage, HONEY_SHOWN, KEY, owingShown, played, TIDE_SHOWN, TRUST_STATES, UNREADABLE } from './store.test-helper';
 import { apply, cellsWithin, initialState, keyOf, ring, TUNING, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { conquerSanctum } from '../engine/sanctum.test-helper';
@@ -45,7 +45,7 @@ describe('save store', () => {
       credited: 600,
       honesty: { awaySeconds: 120, held: D(120), tide: D(0), planets: {}, diverted: D(0), stone: D(0) },
       clock: 1_700_000_000_000,
-      grimoire: HONEY_SHOWN,
+      grimoire: owingShown(HONEY_SHOWN),
     });
   });
 
@@ -66,7 +66,7 @@ describe('save store', () => {
     expect(createSaveStore(fakeStorage({ [KEY]: v1 })).load()).toEqual({
       ...initialState(),
       honey: D(10),
-      session: { mode: 'tending', since: 5_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
+      session: { mode: 'tending', since: 5_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, stretch: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       credited: 2,
       visible: false,
       clock: 5_000,
@@ -178,7 +178,7 @@ describe('save store', () => {
       ...initialState(),
       honey: D(5000),
       credited: 3600,
-      session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
+      session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, stretch: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       clock: 9_000,  grimoire: HONEY_SHOWN,
     });
   });
@@ -204,12 +204,12 @@ describe('save store', () => {
       honey: D(5000),
       tide: D(40),
       // Mid-focus with no habit: ended at its save time (see the version-4 tests).
-      session: { mode: 'tending', since: 9_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
+      session: { mode: 'tending', since: 9_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, stretch: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       credited: 3600,
       visible: false,
       honesty: { awaySeconds: 120, held: D(240), tide: D(0), planets: {}, diverted: D(0), stone: D(0) },
       clock: 9_000,
-      grimoire: TIDE_SHOWN,
+      grimoire: owingShown(TIDE_SHOWN),
     });
   });
 

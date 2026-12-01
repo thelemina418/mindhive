@@ -164,7 +164,8 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED, until }:
     const habit = state.habits[cycles % state.habits.length]!.id;
     state = apply(state, { type: 'beginFocus', habit, minutes: FOCUS_SECONDS / 60, at });
     at += FOCUS_SECONDS * 1000;
-    state = advanceTo(state, at);
+    // The player ends at the plan: with Overrun on, the session would run on past it.
+    state = apply(advanceTo(state, at), { type: 'endFocus', at });
     if (state.honesty) state = apply(state, { type: 'answerHonesty', working: true, at });
     check();
 

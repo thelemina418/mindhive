@@ -111,9 +111,13 @@ describe('the signs in the Zodiac tab', () => {
     expect(u.sent).toEqual([]);
   });
 
-  it('has no buttons outside tending, so nothing can be bought there', () => {
-    expect(ui(startFocus(holding(500), 0)).rows).toHaveLength(1);
-    expect(ui(startFocus(holding(500), 0)).signs).toHaveLength(0);
+  it('draws every sign disabled outside tending, so nothing can be bought there', () => {
+    const v = ui(startFocus(holding(500), 0));
+    expect(v.rows).toHaveLength(1);
+    expect(v.signs).toHaveLength(12);
+    expect(v.signs.every((b) => b.props['aria-disabled'] === true)).toBe(true);
+    v.click('Leo');
+    expect(v.sent).toEqual([]);
   });
 
   it('uses gold and ground only, never an element hue, and dims a sealed sign', () => {
@@ -185,6 +189,18 @@ describe('a sign in the Inspector', () => {
     expect(u.sent).toEqual([{ type: 'buySign', sign: 'Leo', max: false, at: 1234 }]);
     const bought = apply(s, u.sent[0]!);
     expect(ui(bought, inspected).lines).toEqual(['♌\uFE0E Leo · 1 · 80', 'ruled by ☉ · +25% a level · ☉ ×1.25 once per route', '🜂 Fire honey +10%']);
+  });
+
+  it.each(['onPointerEnter', 'onFocus'])('previews a sign on %s without buying it, affordable or not', (event) => {
+    const inspected = signal<Inspected | null>(null);
+    const s = holding(60);
+    for (const name of ['Leo', 'Cancer']) {
+      const u = ui(s, inspected);
+      (u.sign(name).props[event] as () => void)();
+      expect(u.sent).toEqual([]);
+      expect(inspected.value).toBe(name);
+    }
+    expect(ui(s, inspected).lines?.[0]).toBe('♋\uFE0E Cancer · 0 · 80');
   });
 
   it('replaces a selected cell, and is replaced by one', () => {

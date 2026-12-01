@@ -21,21 +21,27 @@ export const HONEY_SHOWN = { appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sa
 /** The Grimoire an old save holding Tide and honey loads with: recomputed, so Tide (and the first hive's locks) have appeared. */
 export const TIDE_SHOWN = { appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Tide', 'Zodiac'], seen: [] } as GameState['grimoire'];
 
+/** The Grimoire `shown` with Away time appeared too (spec 11), as an old save owing an honesty report loads it: before the Zodiac, in the Grimoire's order. */
+export const owingShown = (shown: GameState['grimoire']): GameState['grimoire'] => {
+  const at = shown.appeared.indexOf('Zodiac');
+  return { ...shown, appeared: [...shown.appeared.slice(0, at), 'Away time', ...shown.appeared.slice(at)] };
+};
+
 export const played: GameState = {
   ...initialState(),
   honey: D('1.2345678901234567e400'),
   habits: [
-    { id: 'h1', name: 'Writing', planet: 'Sun' },
-    { id: 'h3', name: 'Reading', planet: 'Moon' },
+    { id: 'h1', name: 'Writing', planet: 'Sun', archived: false },
+    { id: 'h3', name: 'Reading', planet: 'Moon', archived: false },
   ],
   habitCount: 3,
   planetTime: { Sun: 5400, Moon: 600 },
-  session: { mode: 'focus', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
+  session: { mode: 'focus', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, stretch: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
   clock: 1_700_000_600_000,
   // The running session's honey so far is all this hive has made (the honey held is edited in).
   hiveHoney: D(1200),
-  // It holds honey enough for ♌ Leo, so the Zodiac has appeared, as play would have revealed it.
-  grimoire: HONEY_SHOWN,
+  // It holds honey enough for ♌ Leo, so the Zodiac has appeared, and its 50-minute session will bank a breather, so the Breather has (#91), as play would have revealed them.
+  grimoire: { appeared: ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Breather', 'Zodiac'], seen: [] },
 };
 
 /** Mid-focus and hidden, with provisional time held and a report still owed, each holding diversion into the target. */

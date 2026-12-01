@@ -7,7 +7,7 @@
 - The ☿ sanctum sits on a ring-2 cell that borders two ring-1 cells, so two glyphs can divert into it. The ♀ sanctum sits on a ring-2 corner, which borders one.
 - In Nigredo the ☿ and ♀ sanctums must not be adjacent, nor on or beside an opening cell.
 - Every other non-open cell up to the current arc's radius holds an ordinary qliphah.
-- Resistance is a table per arc, times `1.5^swarmCount` (ADR 0005). Nigredo: ring 1 is 1 000, ring 2 is 18 000, the ♀ sanctum 18 000 and the ☿ sanctum 24 000. A sanctum's value is a multiple of its ring's. It was `100 × 10^(ring²)` until #55.
+- Resistance is a table per arc, times `1.5^swarmCount` (ADR 0005). Nigredo: ring 1 is 1 000, ring 2 is 10 000, the ♀ sanctum 20 000 and the ☿ sanctum 24 000 (re-derived by #89; ring 2 and ♀ were 18 000). A sanctum's value is a multiple of its ring's. It was `100 × 10^(ring²)` until #55.
 - From ring 2 outward, about 1 in 4 ordinary qliphoth is **element-locked**: it accepts only qi of one tint and shows that element's symbol in its broken stroke.
 
 ## Targeting and diversion

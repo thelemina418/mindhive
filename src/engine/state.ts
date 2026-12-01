@@ -166,6 +166,18 @@ export interface GameState {
    * game, and kept across swarms. Acts only in an arc whose rules have `autoSwarm`.
    */
   readonly autoSwarm: AutoSwarm;
+  /**
+   * The Overrun setting (spec 11): whether a planned focus session keeps
+   * running past its plan, up to the longest session allowed. On in a new
+   * game and kept across swarms.
+   */
+  readonly overrun: boolean;
+  /**
+   * Whether the chime at a session's or breather's end is muted (spec 11). Off
+   * in a new game and kept across swarms. The engine only keeps it; the
+   * browser's notifier reads it.
+   */
+  readonly mute: boolean;
 }
 
 /** A focus session's length: whole minutes, or untimed (counting up, ending by itself at `TUNING.focusLengths.untimed`). */
@@ -233,16 +245,30 @@ export type Judged = Pick<GameState, 'hive' | 'unsealed' | 'swarms' | 'history'>
 export const jellyPaid = (state: Pick<GameState, 'history'>): Num =>
   state.history.reduce((paid, e) => (e.kind === 'swarm' ? add(paid, e.jelly) : paid), ZERO);
 
-/** A real-world practice: only a name and its attuned planet. */
+/**
+ * A real-world practice: a name, its attuned planet, and whether it is
+ * archived. An archived habit leaves the plan sheet and the Almanac's rows but
+ * keeps its history and planet time (ADR-0002), and can be restored.
+ */
 export interface Habit {
   readonly id: string;
   readonly name: string;
   readonly planet: Planet;
+  readonly archived: boolean;
 }
 
 /** The habit with id `id`, or undefined for none (null included). */
 export const habitById = (state: Pick<GameState, 'habits'>, id: string | null): Habit | undefined =>
   id === null ? undefined : state.habits.find((h) => h.id === id);
+
+/** The habit with id `id` if it is not archived: one a session may be planned or begun on. */
+export const activeHabit = (state: Pick<GameState, 'habits'>, id: string | null): Habit | undefined => {
+  const habit = habitById(state, id);
+  return habit?.archived ? undefined : habit;
+};
+
+/** The habits not archived, in the order made. */
+export const activeHabits = (state: Pick<GameState, 'habits'>): readonly Habit[] => state.habits.filter((h) => !h.archived);
 
 /** The planet the current session's habit is attuned to, or null without one. */
 export const sessionPlanet = (state: Pick<GameState, 'habits' | 'session'>): Planet | null =>
@@ -294,6 +320,12 @@ export interface Session {
   /** Stages of the Stone this session's trusted time filled (`stoneProgress`). */
   readonly stone: number;
   readonly provisional: Away;
+  /**
+   * An untimed session's current hidden stretch, held until it is known
+   * whether it lasts past `TUNING.awayStretch`: then all of it joins the
+   * provisional time; shown or ended sooner, it is trusted. Empty otherwise.
+   */
+  readonly stretch: Away;
   readonly paused: boolean;
   /** Qi absorbed by the target in this session's trusted time; reset when a cell is conquered. */
   readonly diverted: Num;
@@ -312,6 +344,7 @@ export const session = (mode: Mode, since: number | null, habit: string | null =
   made: ZERO,
   stone: 0,
   provisional: NONE_AWAY,
+  stretch: NONE_AWAY,
   paused: false,
   diverted: ZERO,
   conquered: [],
@@ -333,11 +366,14 @@ export type Action =
   | { readonly type: 'renameHabit'; readonly habit: string; readonly name: string; readonly at: number }
   | { readonly type: 'reattune'; readonly habit: string; readonly planet: Planet; readonly at: number }
   | { readonly type: 'setIntention'; readonly habit: string; readonly minutes: number | null; readonly at: number }
+  | { readonly type: 'archiveHabit'; readonly habit: string; readonly at: number }
+  | { readonly type: 'restoreHabit'; readonly habit: string; readonly at: number }
   | { readonly type: 'hide'; readonly at: number }
   | { readonly type: 'show'; readonly at: number }
   | { readonly type: 'answerHonesty'; readonly working: boolean; readonly at: number }
   | { readonly type: 'dismiss'; readonly at: number }
   | { readonly type: 'takeBreather'; readonly at: number }
+  | { readonly type: 'skipBreather'; readonly at: number }
   | { readonly type: 'markSeen'; readonly concept: Concept; readonly at: number }
   | { readonly type: 'endBreather'; readonly at: number }
   | { readonly type: 'place'; readonly variety: Variety; readonly cell: Hex; readonly at: number }
@@ -355,5 +391,7 @@ export type Action =
   | { readonly type: 'swarm'; readonly at: number }
   | { readonly type: 'setAutoBuy'; readonly on: boolean; readonly at: number }
   | { readonly type: 'setAutoSwarm'; readonly setting: AutoSwarm; readonly at: number }
+  | { readonly type: 'setOverrun'; readonly on: boolean; readonly at: number }
+  | { readonly type: 'setMute'; readonly on: boolean; readonly at: number }
   | { readonly type: 'seeFinale'; readonly at: number }
   | { readonly type: 'seeOpening'; readonly at: number };

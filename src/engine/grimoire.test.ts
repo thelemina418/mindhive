@@ -97,8 +97,21 @@ describe('the Grimoire', () => {
     expect(appeared(advanceTo(focusing, 10_000))).toContain('Tide');
   });
 
+  it('reveals Breather at the first session long enough to bank one: a timed plan as it begins', () => {
+    expect(appeared(startFocus(initialState(), 0, 10))).toContain('Breather');
+  });
+
+  it('reveals Breather in an untimed session once it has run long enough to bank one', () => {
+    const untimed = (s: GameState) => apply(s, { type: 'beginFocus', habit: s.habits[0]!.id, minutes: null, at: 0 });
+    const begun = untimed(apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }));
+    expect(appeared(begun)).not.toContain('Breather');
+    expect(appeared(advance(begun, 599, 'focus'))).not.toContain('Breather');
+    expect(appeared(advance(begun, 600, 'focus'))).toContain('Breather');
+  });
+
   it('reveals Breather on the first breather banked, and keeps it once taken', () => {
-    const short = focusFor(initialState(), 60);
+    const begun = apply(apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }), { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
+    const short = apply(apply(advance(begun, 60, 'focus'), { type: 'endFocus', at: 60_000 }), { type: 'dismiss', at: 60_000 });
     expect(appeared(short)).not.toContain('Breather');
     const banked = focusFor(initialState(), 600);
     expect(banked.banked).not.toBeNull();
@@ -106,6 +119,18 @@ describe('the Grimoire', () => {
     const taken = apply(banked, { type: 'takeBreather', at: 700_000 });
     expect(taken.banked).toBeNull();
     expect(appeared(taken)).toContain('Breather');
+  });
+
+  it('reveals Away time with the first honesty report, and keeps it once answered', () => {
+    let s = advanceTo(startFocus(initialState(), 0, 10), 0);
+    s = apply(s, { type: 'hide', at: 0 });
+    s = advanceTo(s, 5 * 60_000);
+    expect(appeared(s)).not.toContain('Away time');
+    s = advanceTo(s, 15 * 60_000);
+    s = apply(apply(s, { type: 'show', at: 15 * 60_000 }), { type: 'endFocus', at: 15 * 60_000 });
+    expect(s.honesty).not.toBeNull();
+    expect(appeared(s)).toContain('Away time');
+    expect(appeared(apply(s, { type: 'answerHonesty', working: true, at: 15 * 60_000 }))).toContain('Away time');
   });
 
   it('reveals the variety-to-come entry for ☉ at ☉ level 3, and for its levels 7 and 12', () => {
@@ -154,7 +179,8 @@ describe('the Grimoire', () => {
 
     it('works in any mode, and ignores an entry not yet appeared or already seen', () => {
       const focusing = startFocus(initialState(), 0);
-      const opened = (['Heart', 'Qliphoth', 'Element lock', 'Sanctum'] as const).reduce((s, concept) => apply(s, { type: 'markSeen', concept, at: 0 }), focusing);
+      // A 25-minute session discloses the Breather too (#91).
+      const opened = (['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Breather'] as const).reduce((s, concept) => apply(s, { type: 'markSeen', concept, at: 0 }), focusing);
       expect(hasUnseen(opened)).toBe(false);
       const s = initialState();
       expect(apply(s, { type: 'markSeen', concept: 'Tide', at: 0 })).toBe(s);

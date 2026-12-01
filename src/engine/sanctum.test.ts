@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { advance, allowedPlanets, apply, disclosure, goal, grimoireEntries, initialState, keyOf, planetAllowance, reveal, unsealedPlanets, type Action, type GameState, type Hex, type Planet } from './engine';
-import { startFocus } from './focus.test-helper';
+import { hiddenFocus, startFocus } from './focus.test-helper';
 import { besideSanctum, conquerSanctum, SANCTUM } from './sanctum.test-helper';
 
 const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
@@ -84,12 +84,13 @@ describe('the session report', () => {
       { type: 'target', cell: { q: 1, r: -1 }, at: 0 },
     );
     const ended = run(advance(startFocus(ordinary, 0, 90), 5000, 'focus'), { type: 'endFocus', at: 5_000_000 });
-    expect(ended.report).toMatchObject({ conquest: { conquered: ['1,-1'], unsealed: [] } });
+    // The hive targets the next qliphah itself, which may fall in the same session.
+    expect(ended.report).toMatchObject({ conquest: { unsealed: [] } });
+    expect(ended.report?.kind === 'session' && ended.report.conquest?.conquered[0]).toBe('1,-1');
   });
 
   it('names the planet a confirmed hidden stretch unsealed, and none when it is not confirmed', () => {
-    const hidden = run(startFocus(targeting('Venus'), 0, 90), { type: 'hide', at: 0 });
-    const ended = run(advance(hidden, 1000, 'focus'), { type: 'endFocus', at: 1_000_000 });
+    const ended = run(hiddenFocus(targeting('Venus'), 0), { type: 'endFocus', at: 1_000_000 });
     const working = run(ended, { type: 'answerHonesty', working: true, at: 1_000_000 });
     expect(working.unsealed).toEqual(['Venus']);
     expect(working.report).toMatchObject({ conquest: { unsealed: ['Venus'] } });

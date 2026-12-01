@@ -45,6 +45,21 @@ describe('App', () => {
       expect(html).toMatch(/<option[^>]*value="h2"[^>]*>Reading · ☽<\/option>/);
     });
 
+    it('leaves an archived habit out, opening on the first one not archived', () => {
+      const u = ui(apply(habits(['Writing', 'Sun'], ['Reading', 'Moon']), { type: 'archiveHabit', habit: 'h1', at: 0 }));
+      u.click('Begin focus');
+      const html = u.html();
+      expect(html).not.toContain('Writing');
+      expect(html).toMatch(/<option[^>]*value="h2"[^>]*>Reading · ☽<\/option>/);
+      expect(u.begin.value!.habit).toBe('h2');
+    });
+
+    it('opens on a new habit when every habit is archived', () => {
+      const u = ui(apply(habits(['Writing', 'Sun']), { type: 'archiveHabit', habit: 'h1', at: 0 }));
+      u.click('Begin focus');
+      expect(u.begin.value).toMatchObject({ habit: null, creating: { name: '' } });
+    });
+
     for (const length of ['25', '50', '90']) {
       it(`begins focus on the chosen habit for ${length} minutes, stamped with the time, and closes`, () => {
         const u = ui(habits(['Writing', 'Sun'], ['Reading', 'Moon']));
@@ -63,6 +78,33 @@ describe('App', () => {
       expect(u.html()).toMatch(/<button[^>]*aria-pressed="true"[^>]*>25<\/button>/);
       u.click('Begin');
       expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: 25, at: 42 }]);
+    });
+
+    describe('says what breather the plan banks', () => {
+      it.each([
+        ['25', 'Banks a breather · ~5 min'],
+        ['50', 'Banks a breather · ~10 min'],
+        ['90', 'Banks a breather · ~15 min'],
+      ])('a timed plan of %s min: %s', (length, line) => {
+        const u = ui(habits(['Writing', 'Sun']));
+        u.click('Begin focus');
+        u.click(length);
+        expect(u.html()).toContain(line);
+      });
+
+      it('an untimed plan: Banks a breather after 10 min', () => {
+        const u = ui(habits(['Writing', 'Sun']));
+        u.click('Begin focus');
+        u.click('untimed');
+        expect(u.html()).toContain('Banks a breather after 10 min');
+      });
+
+      it('nothing for a custom length not yet readable', () => {
+        const u = ui(habits(['Writing', 'Sun']));
+        u.click('Begin focus');
+        u.click('custom');
+        expect(u.html()).not.toContain('Banks a breather');
+      });
     });
 
     it('closes on Cancel, sending nothing', () => {

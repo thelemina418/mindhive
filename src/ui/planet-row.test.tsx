@@ -99,14 +99,21 @@ describe('the planet row', () => {
     expect(v.names()).toEqual(['☽ Moon · 1 left', '☿ Mercury · 1 left', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed', '◇ Conduit · 1 left']);
   });
 
-  it('shows an unsealed planet’s glyph in a ring of its level progress, then N left', () => {
+  it('shows an unsealed planet’s glyph in a ring of its level progress, its left/allowance beneath', () => {
     // ☉ at 1.1 h: level 1 (from 0.5 h), 60% of the way to level 2 (1.5 h).
     const v = ui({ ...initialState(), planetTime: { Sun: 1.1 * HOUR } });
     const sun = v.planet('Sun');
     expect(ring(sun)).toBe('60 100');
-    expect(render(sun)).toContain('2 left');
-    expect(render(sun)).toContain('☉');
+    expect(render(sun).replace(/<[^>]+>/g, '')).toBe('☉2/2');
     expect(ring(v.planet('Moon'))).toBe('0 100');
+  });
+
+  it('counts down the left of left/allowance as glyphs are placed', () => {
+    expect(render(ui(withSolOnA()).planet('Sun')).replace(/<[^>]+>/g, '')).toBe('☉0/1');
+  });
+
+  it('stacks the count beneath the glyph', () => {
+    expect(cssRules().find((r) => r.sel === '.planet-row button.planet')?.body).toMatch(/flex-direction:\s*column/);
   });
 
   it('shows a sealed planet as its dim glyph alone: no ring, no count', () => {
@@ -233,6 +240,20 @@ describe('the planet row', () => {
     });
   });
 
+  it('draws its placing controls disabled during focus or a breather, and enabled in tending', () => {
+    const allowance = { planets: { Sun: 1, Moon: 1 }, sigils: { Conduit: 1 } };
+    const base = reveal({ ...initialState(), hive: { ...initialState().hive, allowance } });
+    const breather: GameState = { ...base, session: { ...base.session, mode: 'breather' } };
+    const placing = (s: GameState) => findAll(ui(s).row(), (n) => n.type === 'button' && !hasClass('sealed')(n));
+    for (const s of [startFocus(base, 0), breather]) {
+      expect(placing(s).length).toBeGreaterThanOrEqual(3);
+      expect(placing(s).map((b) => b.props['aria-disabled'])).toEqual(placing(s).map(() => true));
+    }
+    expect(placing(base).some((b) => b.props['aria-disabled'])).toBe(false);
+    const rule = cssRules().find((r) => r.sel.split(',').map((x) => x.trim()).includes(".planet-row button[aria-disabled='true']"));
+    expect(Number(rule?.body.match(/opacity\s*:\s*([\d.]+)/)?.[1])).toBeLessThan(1);
+  });
+
   it('picks and dispatches nothing during focus or a breather', () => {
     const breather: GameState = { ...initialState(), session: { ...initialState().session, mode: 'breather' } };
     for (const s of [startFocus(initialState(), 0), breather]) {
@@ -282,15 +303,15 @@ describe('the focus panel', () => {
   const rows = (s: GameState) => findAll(panel(s), (n) => n.type === 'tr' && n.props['data-sign'] !== undefined);
   const rowText = (s: GameState, sign: string) => render(rows(s).find((r) => r.props['data-sign'] === sign)!).replace(/<[^>]+>/g, '');
 
-  it('shows the Zodiac read-only, each sign with the levels the honey buys now: ♌ Leo · 0 · ×2', () => {
+  it('shows the Zodiac with its prices, each sign followed by the levels the honey buys now: ♌ Leo · 0 · 50 · ×2', () => {
     // 130 honey: ♌ 50 + 80, ♋ 80.
     expect(rows(focusing(130))).toHaveLength(12);
-    expect(rowText(focusing(130), 'Leo')).toBe('♌\uFE0E Leo · 0 · ×2');
-    expect(rowText(focusing(130), 'Cancer')).toBe('♋\uFE0E Cancer · 0 · ×1');
+    expect(rowText(focusing(130), 'Leo')).toBe('♌\uFE0E Leo · 0 · 50 · ×2');
+    expect(rowText(focusing(130), 'Cancer')).toBe('♋\uFE0E Cancer · 0 · 80 · ×1');
   });
 
   it('shows no count on a sign it can’t afford a level of, and a sealed sign’s dim glyph alone', () => {
-    expect(rowText(focusing(79), 'Cancer')).toBe('♋\uFE0E Cancer · 0');
+    expect(rowText(focusing(79), 'Cancer')).toBe('♋\uFE0E Cancer · 0 · 80');
     expect(rowText(focusing(1e9), 'Gemini')).toBe('♊\uFE0E');
   });
 
@@ -298,11 +319,13 @@ describe('the focus panel', () => {
     const s: GameState = { ...startFocus(reveal({ ...initialState(), swarms: 1, unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'] }), 0), honey: D(1.8e7), revealedDecans: ['Aries I', 'Aries II'] };
     // Aries I: 6e6 then 1.08e7 (×1.8); Aries II: 1.2e7.
     const aries = rows(s)[0]!;
-    expect(findAll(aries, (n) => n.type === 'td').map((td) => render(td).replace(/<[^>]+>/g, ''))).toEqual(['♂ · 0 · ×2', '☉ · 0 · ×1', '']);
+    expect(findAll(aries, (n) => n.type === 'td').map((td) => render(td).replace(/<[^>]+>/g, ''))).toEqual(['♂ · 0 · 6e6 · ×2', '☉ · 0 · 1.2e7 · ×1', '']);
   });
 
-  it('can’t be acted on: nothing in it is a control', () => {
-    expect(findAll(panel(focusing(1e6)), (n) => n.type === 'button')).toHaveLength(0);
+  it('can’t be acted on: every sign in it is disabled, however much honey there is', () => {
+    const signs = findAll(panel(focusing(1e6)), (n) => n.type === 'button' && n.props['data-sign'] !== undefined);
+    expect(signs).toHaveLength(12);
+    expect(signs.every((b) => b.props['aria-disabled'] === true)).toBe(true);
   });
 
   it('has no level bar and no Ready to tend line', () => {
@@ -314,10 +337,10 @@ describe('the focus panel', () => {
   it('shows the counts beneath the calm line in a breather', () => {
     // Sol on A, 50 visible minutes of focus, dismissed: a breather taken, 19 s in, with 130 honey.
     let b = advanceTo(advanceTo(startFocus(withSolOnA(), 0, 50), 0), 3_000_000);
-    b = apply(apply(b, { type: 'dismiss', at: 3_000_000 }), { type: 'takeBreather', at: 3_000_000 });
+    b = apply(apply(apply(b, { type: 'endFocus', at: 3_000_000 }), { type: 'dismiss', at: 3_000_000 }), { type: 'takeBreather', at: 3_000_000 });
     const breather = { ...advanceTo(b, 3_019_000), honey: D(130) };
     const html = render(panel(breather));
     expect(html.indexOf('Step away. The hive is working.')).toBeGreaterThan(-1);
-    expect(html.indexOf('Step away.')).toBeLessThan(html.indexOf('Leo · 0 · ×2'));
+    expect(html.indexOf('Step away.')).toBeLessThan(html.indexOf('Leo · 0 · 50 · ×2'));
   });
 });

@@ -1,0 +1,233 @@
+/* The Grimoire's habits, history, Save and Settings. Tokens are on :root in style.css; the shared label and rule classes are in views.css, imported before this. */
+
+/* The habit's one line, its row menu at the right end. */
+.almanac .habit-line {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.almanac .habit-head {
+  font-variant-numeric: tabular-nums;
+}
+
+.almanac .row-menu {
+  position: relative;
+  flex: none;
+}
+
+/* The row menu's mark alone: no chevron beside the ellipsis. */
+.almanac .row-menu > summary::before {
+  content: none;
+}
+
+.almanac .row-menu > summary {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  justify-content: center;
+}
+
+.almanac .row-menu button {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 1;
+  background: var(--ground);
+}
+
+.almanac .habit .span {
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0.25rem;
+}
+
+/* The archived habits, folded: one line each, Restore at the right. */
+.almanac .archived ul {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.almanac .archived li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The habit's name renames in place: it reads as the head's text over a dotted gold rule, which firms on hover and focus. */
+.almanac .habit-name {
+  width: auto;
+  max-width: 14rem;
+  field-sizing: content;
+  min-height: 0;
+  padding: 0 0.1rem;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dotted var(--gold);
+  border-radius: 0;
+}
+
+.almanac .habit-name:hover,
+.almanac .habit-name:focus {
+  border-bottom-style: solid;
+}
+
+.almanac .control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.almanac .control input {
+  width: 5rem;
+  text-align: right;
+}
+
+.almanac .control select {
+  min-width: 9rem;
+}
+
+.almanac h3 {
+  margin: 0 0 0.5rem;
+}
+
+/* The history: day and habit at the left, time and yield in right-aligned tabular columns, under one head rule. */
+.almanac .history {
+  width: 100%;
+  max-width: 36rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.almanac .history th {
+  text-align: left;
+  padding: 0 1rem 0.35rem 0;
+  border-bottom: 1px solid var(--gold);
+}
+
+.almanac .history td {
+  padding: 0.3rem 1rem 0.3rem 0;
+  white-space: nowrap;
+}
+
+.almanac .history th:nth-child(n + 3),
+.almanac .history td:nth-child(n + 3) {
+  text-align: right;
+}
+
+.almanac .history th:last-child,
+.almanac .history td:last-child {
+  padding-right: 0;
+}
+
+/* The habit's name may be long: it alone wraps. */
+.almanac .history td:nth-child(2) {
+  white-space: normal;
+}
+
+/* The Save disclosure: a label with a drawn chevron, under a faint rule; its field and buttons beneath. */
+.almanac .save {
+  position: relative;
+  max-width: 30rem;
+  padding: 0.5rem 0 0;
+}
+
+/* In one column the Save disclosure follows the habits, then Settings, above a history that only grows. */
+.almanac .save {
+  order: 1;
+}
+
+/* Settings: its label, then its toggles on one wrapping line, under a faint rule like Save's. */
+.almanac .settings {
+  order: 2;
+  position: relative;
+  max-width: 30rem;
+  padding: 0.5rem 0 0;
+}
+
+.almanac .settings h3 {
+  margin: 0 0 0.5rem;
+}
+
+.almanac .settings div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.almanac .log {
+  order: 3;
+}
+
+.almanac .save summary {
+  min-height: 2.75rem;
+}
+
+.almanac .save div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.almanac .save button + button {
+  margin-left: 0;
+}
+
+/* Clear save's question: under the Save buttons, below a faint rule. */
+.almanac .clear-save {
+  position: relative;
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+.almanac .clear-save p {
+  margin: 0 0 0.5rem;
+}
+
+@media (max-width: 29.99rem) {
+  .almanac .history th,
+  .almanac .history td {
+    padding-right: 0.6rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .almanac {
+    grid-template-columns: minmax(0, 30rem) minmax(0, 36rem);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      'main log'
+      'save log'
+      'settings log';
+    column-gap: 4rem;
+    padding: 1.5rem 2rem 2rem;
+  }
+
+  .almanac-main {
+    grid-area: main;
+  }
+
+  .almanac .log {
+    grid-area: log;
+  }
+
+  .almanac .save {
+    grid-area: save;
+    align-self: start;
+  }
+
+  .almanac .settings {
+    grid-area: settings;
+    align-self: start;
+  }
+}

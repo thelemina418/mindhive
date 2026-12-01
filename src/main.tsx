@@ -1,24 +1,35 @@
 import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type BeginDraft, type Inspected, type PanelTab, type Picked, type View } from './ui/App';
+import { listenForSheetDismissal } from './ui/BeginFocusDialog';
 import { Elsewhere } from './ui/Elsewhere';
 import { leaveFinaleByKey } from './ui/Finale';
 import { leaveOpeningByKey } from './ui/Opening';
 import { freshSeed } from './ui/host';
 import { browserClaims, createTab } from './ui/tab';
+import { browserNotifier } from './ui/notifier';
 import { newGame, type Concept } from './engine/engine';
 import { FIT, type Viewport } from './ui/viewport';
 import './ui/fonts.css';
+// Stylesheets in cascade order: each split file follows the one it was split from.
 import './ui/style.css';
+import './ui/map.css';
+import './ui/rows.css';
+import './ui/marks.css';
 import './ui/views.css';
+import './ui/habits.css';
+import './ui/grimoire.css';
 import './ui/layout.css';
+import './ui/screens.css';
 
 // The host is the only place that reads the clock; the engine is handed times.
 const now = () => Date.now();
 // This tab takes the hive on opening; any other tab freezes (ADR 0009). The
 // tab saves at once on each cadence action, on pagehide and every 10 s.
 // A new game lays its first hive out from a fresh seed.
-const host = createTab({ storage: localStorage, claims: browserClaims(), page: { doc: document, win: window }, now, fresh: () => newGame(freshSeed()) });
+// It alone announces a session's or breather's end, with the chime unless muted.
+const notifier = browserNotifier(() => host.state.value.mute);
+const host = createTab({ storage: localStorage, claims: browserClaims(), page: { doc: document, win: window, ...notifier }, now, fresh: () => newGame(freshSeed()) });
 // What the player has picked up to place on the hive.
 const picked = signal<Picked | null>(null);
 // What the player is dragging; a release anywhere, even off the page, ends it.
@@ -27,6 +38,8 @@ const drag = signal<Picked | null>(null);
 const inspected = signal<Inspected | null>(null);
 // The Begin focus dialog's choices while it is open.
 const begin = signal<BeginDraft | null>(null);
+// An outside click or Esc closes the sheet, keeping its draft.
+listenForSheetDismissal(document, begin);
 // The view on screen: the hive, or the Almanac or Grimoire once disclosed.
 const view = signal<View>('hive');
 // Whether the swarm confirmation is open.
@@ -41,6 +54,13 @@ motion.addEventListener('change', () => (still.value = motion.matches));
 const entry = signal<Concept | null>(null);
 // The map's pan and zoom, fitted at load: kept across views, never saved.
 const viewport = signal<Viewport>(FIT);
+// Clear save (#92): a new game over the old, and the screen's own choices dropped with it, back to the hive.
+const clearSave = () => {
+  if (!host.clearSave()) return;
+  view.value = 'hive';
+  picked.value = drag.value = inspected.value = begin.value = entry.value = null;
+  swarming.value = false;
+};
 const endDrag = () => (drag.value = null);
 document.addEventListener('pointerup', endDrag);
 document.addEventListener('pointercancel', endDrag);
@@ -53,6 +73,8 @@ const loop = () => {
   requestAnimationFrame(loop);
 };
 requestAnimationFrame(loop);
+// Frames stop in a hidden tab; the clock keeps running there. A session's or breather's end is announced on time by the tab's own one-shot timer (tab.ts), since the browser throttles this interval in a long-hidden tab.
+setInterval(() => host.frame(now()), 1_000);
 
 render(
   <>
@@ -71,7 +93,7 @@ render(
       still={still}
       viewport={viewport}
       swarming={swarming}
-      saves={{ exportText: host.exportText, importText: host.importText }}
+      saves={{ exportText: host.exportText, importText: host.importText, clearSave }}
     />
   </>,
   document.getElementById('app')!,

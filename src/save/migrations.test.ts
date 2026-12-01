@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
-import { fakeStorage, KEY, owingNoDiversion, owingReport, played, TIDE_SHOWN } from './store.test-helper';
+import { fakeStorage, KEY, owingNoDiversion, owingReport, owingShown, played, TIDE_SHOWN } from './store.test-helper';
 import { advanceTo, canSwarm, cellsWithin, FIRST_SEED, generateHive, initialState, keyOf, remaining, ring, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { conquerSanctum } from '../engine/sanctum.test-helper';
@@ -30,7 +30,8 @@ describe('save store migrates', () => {
       credited: 3600,
       honesty: { awaySeconds: 120, held: D(240), tide: D(12), planets: {}, diverted: D(0), stone: D(0) },
       clock: 9_000,
-      grimoire: TIDE_SHOWN,
+      // The report owed reveals Away time (spec 11).
+      grimoire: owingShown(TIDE_SHOWN),
     };
     const none = { awaySeconds: 0, held: { $num: [0, 0, 0] }, tide: { $num: [0, 0, 0] } };
 
@@ -38,7 +39,7 @@ describe('save store migrates', () => {
       const tending = { mode: 'tending', since: 8_000, trusted: 0, provisional: none };
       expect(createSaveStore(fakeStorage({ [KEY]: v4(tending) })).load()).toEqual({
         ...kept,
-        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
+        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, stretch: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       });
     });
 
@@ -52,7 +53,7 @@ describe('save store migrates', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v4(focusing) })).load()!;
       expect(loaded).toEqual({
         ...kept,
-        session: { mode: 'tending', since: 9_500, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
+        session: { mode: 'tending', since: 9_500, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, stretch: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
       });
       // Time passing after the load credits nothing: the session is over.
       expect(advanceTo(loaded, 3_600_000)).toEqual({ ...loaded, clock: 3_600_000 });
@@ -106,10 +107,10 @@ describe('save store migrates', () => {
         credited: 3600,
         clock: 9_000,
         grimoire: TIDE_SHOWN,
-        habits: [{ id: 'h1', name: 'Writing', planet: 'Sun' }],
+        habits: [{ id: 'h1', name: 'Writing', planet: 'Sun', archived: false }],
         habitCount: 1,
         plan: { habit: 'h1', length: null },
-        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
+        session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, stretch: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
         history: [],
         banked: null,
         report: null,
@@ -119,7 +120,7 @@ describe('save store migrates', () => {
     it('caught mid-focus keeps focusing, counting the honey made from the load on', () => {
       const focusing = { mode: 'flow', since: 1_000, habit: 'h1', minutes: 25, trusted: 600, provisional: none };
       const loaded = createSaveStore(fakeStorage({ [KEY]: v5(focusing) })).load()!;
-      expect(loaded.session).toEqual({ ...focusing, mode: 'focus', made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: { Sun: 0 }, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] });
+      expect(loaded.session).toEqual({ ...focusing, mode: 'focus', made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: { Sun: 0 }, diverted: D(0), stone: D(0) }, stretch: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] });
     });
   });
 

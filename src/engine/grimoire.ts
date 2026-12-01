@@ -14,6 +14,7 @@ import { anySignAffordable } from './zodiac';
 import { swarmUnsealed } from './swarm';
 import { abyssDrawn, arcOf, arcRules } from './arc';
 import { fallenShells, fallenSignShells } from './shells';
+import { sessionBreather } from './focus';
 
 /** A concept the Grimoire can hold: a fixed one, or a planet's variety to come at a variety level (TUNING.varietyLevels). */
 export type Concept =
@@ -33,6 +34,7 @@ export type Concept =
   | 'Paths'
   | 'Tide'
   | 'Breather'
+  | 'Away time'
   | 'Zodiac'
   | 'Thoth'
   | 'Selene'
@@ -76,13 +78,19 @@ export type Concept =
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Enyalios', 'Madim', 'Jupiter', 'Zeus', 'Marduk', 'Tzedek', 'Saturn', 'Kronos', 'Shabbathai', 'Kaiwan', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Stone', 'Beth', 'Gimel', 'Aleph', 'Daleth', 'Heh', 'Vav', 'Tav', 'Shin', 'Qoph', 'Auto-swarm', 'Multiplicatio'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Away time', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Enyalios', 'Madim', 'Jupiter', 'Zeus', 'Marduk', 'Tzedek', 'Saturn', 'Kronos', 'Shabbathai', 'Kaiwan', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Stone', 'Beth', 'Gimel', 'Aleph', 'Daleth', 'Heh', 'Vav', 'Tav', 'Shin', 'Qoph', 'Auto-swarm', 'Multiplicatio'] as const;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
   readonly appeared: readonly Concept[];
   readonly seen: readonly Concept[];
 }
+
+/** Whether the focus session under way will bank a breather: a timed plan long enough, or an untimed one run long enough. */
+const banksBreather = (s: GameState): boolean => {
+  const b = sessionBreather(s);
+  return b !== null && 'banks' in b;
+};
 
 export const openingGrimoire = (): Grimoire => ({ appeared: ['Heart', 'Qliphoth'], seen: [] });
 
@@ -154,11 +162,15 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
     gt(s.tide, ZERO) ||
     (!!s.breather && gt(s.breather.tide, ZERO)) ||
     s.history.some((e) => isBreather(e) && gt(e.released, ZERO)),
-  // A breather banked now, running, run, or once banked by a session long enough.
+  // A breather banked now, running, run, or once banked by a session long enough;
+  // or disclosed by a session under way that will bank one.
   Breather: (s) =>
     s.banked !== null ||
+    banksBreather(s) ||
     s.breather !== null ||
     s.history.some((e) => isBreather(e) || (isSession(e) && e.credited >= TUNING.banking.minCredited)),
+  // The first honesty report owed (spec 11): the prompt and its entry arrive together.
+  'Away time': (s) => s.honesty !== null,
   // The first time any open sign is affordable; appeared only grows, so the row stays after honey is spent.
   Zodiac: anySignAffordable,
   // A second variety, once granted: in Albedo, at its planet's first variety level.

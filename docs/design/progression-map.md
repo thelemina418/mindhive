@@ -74,13 +74,13 @@ Unlock order, ascending the Tree: ☉ ☽ (start) → ☿ → ♀ → ♂ → �
 - Each hive's layout is generated from a seed. Sanctums sit in fixed rings: ☿ and ♀ in ring 2, ♂ and ♃ in ring 3, ♄ in ring 4, Supernals in ring 5. Their positions within each ring vary per swarm.
 - Resistance is a table per arc, derived from the pace of a plain player when the arc is built, and scaled by swarm count (ADR 0005).
 - Albedo's table is derived (#75, `docs/build-log.md`) together with the Queen row's conquest multiplier and the royal jelly the ♄ sanctum waits for: ring 3 is low enough that a hive conquers all of it, and the ♂ and ♃ sanctums are the cells a hive must grow strong enough for (`mechanics-albedo.md`).
-- The ♄ sanctum is mapped once ♂ and ♃ are unsealed and the swarms have paid 500 royal jelly in all.
+- The ♄ sanctum is mapped once ♂ and ♃ are unsealed and the swarms have paid 615 royal jelly in all (500 until #89).
 - Citrinitas's table is derived (#31, re-derived with the averse shells and the Supernals' points by #37, `docs/build-log.md`): rings 1–3 and the sanctum multiples are Albedo's, ring 4 is 100 000, the six averse shells on ring 4's corners are ×1 to ×1.6 of ring 4, rising in the order of the spheres, and the Supernals sanctum is ×60 000 of ring 4, accepting only Spirit, its points Binah and Chokmah lighting at three tenths and six tenths of it (#48). Twelve zodiacal shells stand on ring 3's corners and ring 4's side midpoints at their ring's resistance, the six planetary shells gate the Supernals, and a fallen shell rectifies its sign or planet ×1.5 until the swarm (#44–#48). With the gate the Abyss is crossed at about 125–145h (spec 07), so the table's 140h boundary falls inside that window. It is mapped (its mark is drawn from the start of the arc) once the swarms have paid 1 350 royal jelly in all, and a hive holds it rather than swarming while Spirit diverts into it (`mechanics-citrinitas.md`).
 - Rubedo's table is derived (#63, `docs/build-log.md`): Citrinitas's rings 1–4, and ring 5 at ×2.5 ring 4 (250 000). Rubedo arrives with the crossing; radius 5 comes with the next hive (ADR 0006).
 - Some qliphoth accept only qi of one tint.
 
 ## Stone and post-game
 
-- The Philosopher's Stone is a multi-swarm Rubedo project. Spirit qi routed into the Heart fills it through four colour stages. In the first Stone, White, Yellow and Red wait for 1 950, 2 600 and 3 000 royal jelly paid in all, so the Stone is made at about 250h on every seed (237.5–240.0h, #63).
+- The Philosopher's Stone is a multi-swarm Rubedo project. Spirit qi routed into the Heart fills it through four colour stages. In the first Stone, White, Yellow and Red wait for 1 950, 2 600 and 3 070 royal jelly paid in all, so the Stone is made at about 250h on every seed (#63; re-derived by #89: see the build log, 11).
 - Completing it ends the designed game with a quiet finale. **Multiplicatio**, the endless post-game, follows: the Stone multiplies itself and numbers pass e308.
 - These are a framework; the builder improvises within it.
