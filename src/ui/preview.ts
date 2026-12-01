@@ -1,0 +1,72 @@
+/**
+ * The held glyph's preview (spec 12, The held glyph): what placing it on a
+ * cell would change, read by comparing the hive's rates with and without the
+ * placement. Pure, and memoised per hovered cell, so a sweep across Rubedo's
+ * 91 cells routes each layout once.
+ */
+import { apply, hiveRates, isFree, keyOf, type Action, type ActivePath, type GameState, type Hex, type HiveRates, type Producing } from '../engine/engine';
+import { div, fmtRate, gt, type Num } from '../engine/num';
+import type { Picked } from './App';
+
+export interface PlacementPreview {
+  /** Paths the placement would make active, as they would stand. */
+  readonly lit: readonly ActivePath[];
+  /** Active paths the placement would make stronger, as they would stand. */
+  readonly strengthened: readonly ActivePath[];
+  /** Active paths the placement would break, as they stand now. */
+  readonly broken: readonly ActivePath[];
+  /** Honey per second now, and with the placement. */
+  readonly honey: { readonly before: Num; readonly after: Num };
+}
+
+/**
+ * The action that puts `held` on `cell`, as the map sends it: `place` or
+ * `placeSigil` from an allowance, `move` to a free cell or `swap` with an
+ * occupied one from the hive.
+ */
+export function placing(state: GameState, held: Picked, cell: Hex, at: number): Action {
+  if (held.from === 'allowance') return { type: 'place', variety: held.variety, cell, at };
+  if (held.from === 'sigils') return { type: 'placeSigil', sigil: held.sigil, cell, at };
+  return isFree(state.hive, cell) ? { type: 'move', from: held.cell, to: cell, at } : { type: 'swap', a: held.cell, b: cell, at };
+}
+
+const heldKey = (held: Picked): string =>
+  held.from === 'allowance' ? `a:${held.variety}` : held.from === 'sigils' ? `s:${held.sigil}` : `c:${keyOf(held.cell)}`;
+
+/** Previews per rates now (one per hive, levels and mode), then per hold and cell. */
+const memo = new WeakMap<HiveRates, Map<string, PlacementPreview>>();
+
+/**
+ * What putting `held` on `cell` would change, in `mode`'s terms (focus by
+ * default, as tending shows): the paths it would light, strengthen or break,
+ * and the honey per second before and after.
+ */
+export function placementPreview(state: GameState, held: Picked, cell: Hex, mode: Producing = 'focus'): PlacementPreview {
+  const before = hiveRates(state, mode);
+  let byHold = memo.get(before);
+  if (!byHold) memo.set(before, (byHold = new Map()));
+  const key = `${heldKey(held)}>${keyOf(cell)}`;
+  const known = byHold.get(key);
+  if (known) return known;
+  const after = hiveRates(apply(state, placing(state, held, cell, 0)), mode);
+  const was = new Map(before.paths.map((p) => [p.path, p]));
+  const now = new Set(after.paths.map((p) => p.path));
+  const preview: PlacementPreview = {
+    lit: after.paths.filter((p) => !was.has(p.path)),
+    strengthened: after.paths.filter((p) => p.strength > (was.get(p.path)?.strength ?? Infinity)),
+    broken: before.paths.filter((p) => !now.has(p.path)),
+    honey: { before: before.honey, after: after.honey },
+  };
+  byHold.set(key, preview);
+  return preview;
+}
+
+/**
+ * The honey change as the held glyph shows it: `+78%` or `−12%` (a true
+ * minus), `±0%` for none; from no honey at all, the rate it would make, `+2.4/s`.
+ */
+export function honeyChange({ honey: { before, after } }: PlacementPreview): string {
+  if (!gt(before, 0)) return gt(after, 0) ? `+${fmtRate(after)}/s` : '±0%';
+  const pct = Math.round((div(after, before).toNumber() - 1) * 100);
+  return pct > 0 ? `+${pct}%` : pct < 0 ? `−${-pct}%` : '±0%';
+}
