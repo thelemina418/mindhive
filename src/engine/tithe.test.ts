@@ -79,7 +79,7 @@ describe('the tithe on every glyph that diverts', () => {
     const s0 = albedo();
     const qliphah: CellState = { kind: 'sealed', sanctum: null, resistance: D(1000), lock: null };
     const sealed: GameState = { ...s0, tithe, hive: { ...s0.hive, cells: { ...s0.hive.cells, [keyOf(T)]: qliphah }, target: T } };
-    const s = [{ type: 'place', variety: 'Sol', cell: S, at: 0 }, { type: 'place', variety: 'Ishtar', cell: I, at: 0 }].reduce(apply, sealed as GameState);
+    const s = run(sealed, { type: 'place', variety: 'Sol', cell: S, at: 0 }, { type: 'place', variety: 'Ishtar', cell: I, at: 0 });
     expect(eq(hiveRates(s).diversion[keyOf(T)], diverted)).toBe(true);
   });
 });
