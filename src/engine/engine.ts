@@ -9,7 +9,7 @@ import { absorbing, conquer, unabsorbed } from './conquest';
 import { markSeen, openingGrimoire, reveal } from './grimoire';
 import { createHabit, reattune, renameHabit, setIntention } from './habits';
 import { answerHonesty, away, beginFocus, credit, endFocus, join, pauseFocus, remainingSeconds } from './focus';
-import { breathe, breatherHoney, breatherSpirit, endBreather, takeBreather } from './breather';
+import { breathe, breatherHoney, breatherSpirit, endBreather, skipBreather, takeBreather } from './breather';
 import { fillStone, stoneFilled, stoneRate, stoneTotal } from './stone';
 import { buySign } from './zodiac';
 import { swarm } from './swarm';
@@ -139,6 +139,8 @@ function applyAction(state: GameState, action: Action): GameState {
       return action.working ? autoSwarmThenBuy(answerHonesty(state, true), action.at) : answerHonesty(state, false);
     case 'takeBreather':
       return takeBreather(state, action.at);
+    case 'skipBreather':
+      return skipBreather(state);
     case 'endBreather':
       return autoSwarmThenBuy(endBreather(state, action.at), action.at);
     case 'markSeen':

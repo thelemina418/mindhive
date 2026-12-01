@@ -76,6 +76,27 @@ describe('taking the breather', () => {
   });
 });
 
+describe('skipping the breather', () => {
+  const skip = (s: GameState, at = T): GameState => apply(s, { type: 'skipBreather', at });
+
+  it('forfeits the banked breather, staying in tending', () => {
+    const s = skip(afterFocus(lunaPuzzle()));
+    expect(s.banked).toBeNull();
+    expect(s.session.mode).toBe('tending');
+    expect(s.breather).toBeNull();
+    expect(take(s)).toBe(s);
+  });
+
+  it('is refused with nothing banked, outside tending, or with honesty owed', () => {
+    const none = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+    expect(skip(none)).toBe(none);
+    const focusing = startFocus(afterFocus(lunaPuzzle()), T);
+    expect(skip(focusing)).toBe(focusing);
+    const owed: GameState = { ...afterFocus(lunaPuzzle()), honesty: { awaySeconds: 60, held: D(1), tide: D(0), planets: { Sun: 60 }, diverted: D(0), stone: D(0) } };
+    expect(skip(owed)).toBe(owed);
+  });
+});
+
 describe('during a breather', () => {
   it('makes ×2 the focus-layout honey plus the released Tide × Samekh, fixing none', () => {
     const before = afterFocus(lunaPuzzle());
