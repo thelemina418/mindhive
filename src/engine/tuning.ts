@@ -143,12 +143,17 @@ export const TUNING = {
   /**
    * Conquest (spec 04). A qliphah's resistance is read from its arc's table
    * (resistance below) × swarmFactor^swarms. From ring lockFromRing outward,
-   * lockShare of each ring's ordinary qliphoth (rounded) are element-locked. A
-   * glyph bordering the target sends divertShare of the qi leaving it, after
-   * its drain, into the target; each sealed cell bordering a glyph drains
-   * drainPerQliphah of the qi leaving it, capped at all of it.
+   * lockShare of each ring's ordinary qliphoth (rounded) are element-locked.
+   * Each sealed cell bordering a glyph drains drainPerQliphah of the qi
+   * leaving it, capped at all of it.
    */
-  conquest: { swarmFactor: 1.05, divertShare: 0.25, drainPerQliphah: 0.05, lockShare: 0.25, lockFromRing: 2 },
+  conquest: { swarmFactor: 1.05, drainPerQliphah: 0.05, lockShare: 0.25, lockFromRing: 2 },
+  /**
+   * The tithe (spec 12): the share of the qi leaving it, after its drain, that
+   * a glyph bordering the target sends into the target, by the save's setting.
+   * Light is the fixed share every hive diverted before.
+   */
+  tithe: { Light: 0.25, Even: 0.5, Heavy: 0.75 },
   /**
    * How far Ishtar, ♀'s second variety, diverts into the target from, in
    * cells (mechanics-albedo.md); every other glyph must border it.

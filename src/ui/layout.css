@@ -273,7 +273,28 @@ button.clock:focus-visible {
   overflow-wrap: anywhere;
 }
 
-/* Swarm and Auto-swarm outside tending (spec 11): drawn disabled, never removed, as a disabled control is. */
+/* The tithe (spec 12): three joined segments beside the Conquest bar, kept together on one line. */
+.ledger .tithe {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.ledger .tithe button {
+  padding: 0.1rem 0.5rem;
+}
+
+.ledger .tithe button + button {
+  margin-left: -1px;
+}
+
+/* The tithe set: an engraved double rule, as the chosen session length is. */
+.ledger .tithe button[aria-pressed='true'] {
+  position: relative;
+  border: 3px double var(--gold);
+  padding: calc(0.1rem - 2px) calc(0.5rem - 2px);
+}
+
+/* Swarm, Auto-swarm and the tithe outside tending (spec 11): drawn disabled, never removed, as a disabled control is. */
 .ledger button[aria-disabled='true'] {
   opacity: 0.4;
   cursor: default;

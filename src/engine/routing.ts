@@ -16,7 +16,7 @@ import { elementBonus, rulerMultiplier } from './zodiac';
 import { planetRectification, rectifiedLevels } from './rectified';
 import { queenConquest, queenMultiplier } from './queen';
 import { decanFactors } from './shapes';
-import type { DecanLevels, QueenLevels, SignLevels } from './state';
+import type { DecanLevels, QueenLevels, SignLevels, Tithe } from './state';
 import { arcOf, arcRules } from './arc';
 import { multiplicatio } from './multiplicatio';
 
@@ -103,7 +103,7 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
  */
 const honeyOf = (qi: Qi, zodiac: SignLevels, queen: number): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire') * queen);
 
-function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean, arc: BuiltArc, multiplier: Num): HiveRates {
+function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean, arc: BuiltArc, multiplier: Num, tithe: Tithe): HiveRates {
   const { spirit: spiritForms, fillsStone } = arcRules(arc);
   const queen = queenMultiplier(queenLevels);
   // A planet's decans whose shapes the route passes sum into one factor beside its signs' (ADR 0004).
@@ -117,9 +117,9 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
   const yod = TUNING.paths.Yod * strengthOf('Yod');
   // Heh: every source emits +20% × strength, once at its emission.
   const heh = 1 + TUNING.paths.Heh * strengthOf('Heh');
-  // Tzaddi: diversion +10 points × strength. Peh: diverted qi ignores this share of the drain.
+  // The tithe sets the share diverted; Tzaddi adds +10 points × strength, never past all of it. Peh: diverted qi ignores this share of the drain.
   const conquest: ConquestFactors = {
-    share: TUNING.conquest.divertShare + (TUNING.paths.Tzaddi / 100) * strengthOf('Tzaddi'),
+    share: Math.min(1, TUNING.tithe[tithe] + (TUNING.paths.Tzaddi / 100) * strengthOf('Tzaddi')),
     ignore: Math.min(1, TUNING.paths.Peh * strengthOf('Peh')),
     // Kaph: the share of its drain an outer-ring qliphah keeps, never below none.
     outer: Math.max(0, 1 - TUNING.paths.Kaph * strengthOf('Kaph')),
@@ -213,7 +213,7 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
   }
   if (!hive.target) return { honey, spirit, tide, diversion: {}, forgone: ZERO, routes, paths, byCell, bySource };
   // What the target costs: the same layout's honey without it.
-  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, decans, fixing, arc, multiplier).honey;
+  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, decans, fixing, arc, multiplier, tithe).honey;
   const diversion = { [keyOf(hive.target)]: diverting };
   return { honey, spirit, tide, diversion, forgone: sub(untargeted, honey), routes, paths, byCell, bySource };
 }
@@ -262,7 +262,7 @@ const NO_QUEEN: QueenLevels = {};
 const NO_DECANS: DecanLevels = {};
 
 /** The cache's last key: the mode and the state's arc (whether Spirit forms, which paths may be active). */
-type ModeKey = `${Producing}:${BuiltArc}:${number}`;
+type ModeKey = `${Producing}:${BuiltArc}:${number}:${Tithe}`;
 
 /**
  * Rates per hive, then per sign levels, then per Queen levels, then per decan
@@ -293,6 +293,7 @@ export function hiveRates(
     readonly unsealed: readonly Planet[];
     readonly abyssCrossed?: boolean;
     readonly stonesMade?: number;
+    readonly tithe?: Tithe;
   },
   mode: Producing = 'focus',
 ): HiveRates {
@@ -310,5 +311,6 @@ export function hiveRates(
   if (!byMode) byDecans.set(decans, (byMode = {}));
   const arc = arcOf(state);
   const made = state.stonesMade ?? 0;
-  return (byMode[`${mode}:${arc}:${made}`] ??= compute(state.hive, zodiac, queen, decans, mode === 'focus', arc, multiplicatio({ stonesMade: made }).multiplier));
+  const tithe = state.tithe ?? 'Light';
+  return (byMode[`${mode}:${arc}:${made}:${tithe}`] ??= compute(state.hive, zodiac, queen, decans, mode === 'focus', arc, multiplicatio({ stonesMade: made }).multiplier, tithe));
 }

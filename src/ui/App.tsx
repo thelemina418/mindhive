@@ -257,6 +257,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         acting={acting}
         onSwarm={() => swarming && (swarming.value = true)}
         onAutoSwarm={() => (inspected.value = 'autoSwarm')}
+        onTithe={(tithe) => dispatch({ type: 'setTithe', tithe, at: now() })}
       >
         {swarmable && swarming?.value && <SwarmDialog state={s} open={swarming} dispatch={dispatch} now={now} />}
       </Ledger>

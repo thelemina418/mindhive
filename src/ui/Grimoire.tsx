@@ -91,7 +91,11 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Conquest: {
     title: 'Conquest',
-    body: 'In tending, choose a qliphah that borders the hive as the target. During focus and breathers, every glyph beside the target diverts a quarter of the qi leaving it into the target’s resistance. Diverted qi makes no honey. Every qliphah beside a glyph also drains its qi, targeted or not. Once the target has taken its full resistance, its cell joins the hive.',
+    body: 'In tending, choose a qliphah that borders the hive as the target. During focus and breathers, every glyph beside the target diverts its tithe of the qi leaving it into the target’s resistance. Diverted qi makes no honey. Every qliphah beside a glyph also drains its qi, targeted or not. Once the target has taken its full resistance, its cell joins the hive.',
+  },
+  Tithe: {
+    title: 'Tithe',
+    body: 'The tithe sets how much of its qi each glyph beside the target diverts: Light a quarter, Even half, Heavy three quarters. A heavier tithe conquers sooner and makes less honey while it does. Ares and the Queen row’s conquest multiplier act on top of it. Set it in tending, on the three steps beside the Conquest bar. Every swarm keeps it.',
   },
   Sun: {
     title: '☉ Sun',

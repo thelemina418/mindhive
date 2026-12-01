@@ -1,4 +1,4 @@
-import { FIRST_SEED } from '../engine/engine';
+import { FIRST_SEED, TITHES, type Tithe } from '../engine/engine';
 
 /** Default span of credited hours: past the Stone made at about 250h, so the Stone and the start of Multiplicatio show (spec 08, Pace runner). */
 export const DEFAULT_HOURS = 270;
@@ -42,4 +42,13 @@ export function parsePlayer(argv: readonly string[]): PlayerId {
   const player = PLAYER_IDS.find((p) => p === raw);
   if (!player) throw new Error(`--player must be plain or searching, got "${raw}"`);
   return player;
+}
+
+/** Reads the tithe the run plays at from `--tithe light|even|heavy` or `--tithe=…`, any case; Light by default. */
+export function parseTithe(argv: readonly string[]): Tithe {
+  const raw = flag(argv, 'tithe');
+  if (raw === undefined) return 'Light';
+  const tithe = TITHES.find((t) => t.toLowerCase() === raw.toLowerCase());
+  if (!tithe) throw new Error(`--tithe must be light, even or heavy, got "${raw}"`);
+  return tithe;
 }
