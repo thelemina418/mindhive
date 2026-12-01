@@ -227,6 +227,14 @@ button.clock:focus-visible {
   display: none;
 }
 
+/* Why it asks: one quiet line in the label size, above the answers, so the bar keeps its height and the answers their line. */
+.session-bar .honesty .why {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  opacity: 0.72;
+}
+
 @media (min-width: 30rem) {
   .bar-row:has(> .honesty) > .status {
     display: block;
