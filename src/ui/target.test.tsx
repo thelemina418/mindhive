@@ -197,7 +197,7 @@ describe('conquest progress', () => {
 
   it('sits in the ledger beside honey, before royal jelly and Spirit', () => {
     const shows = { spirit: true, jelly: true, goal: true, target: true, swarm: false, autoSwarm: false };
-    const tree = Ledger({ state: halfway(), spirit: D(1), shows, onSwarm: () => {}, onAutoSwarm: () => {} });
+    const tree = Ledger({ state: halfway(), spirit: D(1), shows, acting: true, onSwarm: () => {}, onAutoSwarm: () => {} });
     const names = findAll(tree, (n) => n.props.class === 'name').map(textContent);
     expect(names.slice(0, 4)).toEqual(['Honey', 'Conquest', 'Royal jelly', 'Spirit']);
   });

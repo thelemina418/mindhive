@@ -47,10 +47,18 @@ describe('the Swarm button', () => {
     expect(ui(pastVenus()).button('Swarm · 2 jelly')).toBeDefined();
   });
 
-  it('is absent outside tending and while an honesty report is owed', () => {
-    expect(ui(startFocus(pastVenus(), 0)).html()).not.toContain('Swarm ·');
+  it('is drawn disabled in focus, in a breather and while an honesty report is owed, opening nothing', () => {
     const owing: GameState = { ...pastVenus(), honesty: { awaySeconds: 60, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) } };
-    expect(ui(owing).html()).not.toContain('Swarm ·');
+    const resting = apply({ ...pastVenus(), banked: 300 }, { type: 'takeBreather', at: 0 });
+    for (const state of [startFocus(pastVenus(), 0), resting, owing]) {
+      const u = ui(state);
+      const button = u.button('Swarm · 2 jelly');
+      expect(button?.props['aria-disabled']).toBe(true);
+      u.click('Swarm · 2 jelly');
+      expect(u.swarming.value).toBe(false);
+      expect(u.dialog).toBeUndefined();
+    }
+    expect(ui(pastVenus()).button('Swarm · 2 jelly')?.props['aria-disabled']).toBeUndefined();
   });
 
   it('opens the confirmation and dispatches nothing', () => {

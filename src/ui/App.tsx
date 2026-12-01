@@ -214,8 +214,9 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const selected = inspected.value;
   const selectedCell = selected === null ? null : inspectedCell(selected);
   const rates = hiveRates(s, s.session.mode === 'breather' ? 'breather' : 'focus');
-  // The swarm confirmation, only while a swarm is possible.
+  // The swarm confirmation, only while a swarm is possible; outside it Swarm and Auto-swarm are drawn disabled.
   const swarmable = shows.has('swarm') && canSwarm(s);
+  const acting = tending && !s.honesty;
   // The Almanac and the Grimoire open in place of the map and the column, once disclosed.
   const onView = view?.value ?? 'hive';
   // The tending panel's tabs as disclosed, and the one open.
@@ -252,7 +253,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       <Ledger
         state={s}
         spirit={rates.spirit}
-        shows={{ spirit: shows.has('spirit'), jelly: shows.has('jelly'), goal: shows.has('goal'), target: shows.has('target'), swarm: swarmable, autoSwarm: tending && shows.has('autoSwarm') }}
+        shows={{ spirit: shows.has('spirit'), jelly: shows.has('jelly'), goal: shows.has('goal'), target: shows.has('target'), swarm: shows.has('swarm'), autoSwarm: shows.has('autoSwarm') }}
+        acting={acting}
         onSwarm={() => swarming && (swarming.value = true)}
         onAutoSwarm={() => (inspected.value = 'autoSwarm')}
       >

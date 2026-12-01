@@ -273,6 +273,13 @@ button.clock:focus-visible {
   overflow-wrap: anywhere;
 }
 
+/* Swarm and Auto-swarm outside tending (spec 11): drawn disabled, never removed, as a disabled control is. */
+.ledger button[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+  box-shadow: none;
+}
+
 /* The swarm confirmation, dropped from the ledger over the map. */
 .ledger > .swarm {
   position: absolute;
