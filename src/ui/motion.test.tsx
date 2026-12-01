@@ -191,3 +191,26 @@ describe('reduced motion', () => {
     expect(bar).toMatch(/class="progress"[^>]*style="transform: ?scaleX\(0\.0[0-9]+\)/);
   });
 });
+
+describe('a paused focus session (#93)', () => {
+  /** The hive svg's markup. */
+  const map = (s: GameState, extra: Record<string, unknown> = {}) => render(<App {...props(s, extra)} />).match(/<svg class="hive-map"[\s\S]*?<\/svg>/)![0];
+  const paused = () => apply(focusing(), { type: 'pause', at: 60_000 });
+  const qi = (h: string) => h.match(/<circle class="qi[^"]*"[^>]*>/g) ?? [];
+
+  it('moves nothing on the map: no qi dot, mote or pulse is animated', () => {
+    expect(map(focusing())).toContain('<animateMotion');
+    const s = paused().session;
+    expect(s.mode === 'focus' && s.paused).toBe(true);
+    expect(map(paused())).not.toMatch(/<animate/);
+  });
+
+  it('holds the qi still on its routes, each dot where it stands under reduced motion', () => {
+    expect(qi(map(paused())).length).toBeGreaterThan(0);
+    expect(qi(map(paused()))).toEqual(qi(map(focusing(), { still: signal(true) })));
+  });
+
+  it('sets the qi moving again once resumed', () => {
+    expect(map(apply(paused(), { type: 'resume', at: 61_000 }))).toContain('<animateMotion');
+  });
+});

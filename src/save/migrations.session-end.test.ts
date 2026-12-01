@@ -22,11 +22,11 @@ const roundTrip = (state: GameState): GameState | null => {
 };
 
 describe('save version 22', () => {
-  it('is the version written', () => {
+  it('is followed by version 23 (archived habits, #92)', () => {
     const storage = fakeStorage();
     createSaveStore(storage).save(newGame());
-    expect(JSON.parse(storage.data.get(KEY)!).version).toBe(22);
-    expect(SAVE_VERSION).toBe(22);
+    expect(JSON.parse(storage.data.get(KEY)!).version).toBe(SAVE_VERSION);
+    expect(SAVE_VERSION).toBeGreaterThan(22);
   });
 
   it('loads a version-21 save with Overrun on, the chime not muted and no hidden stretch held, and nothing else changed', () => {

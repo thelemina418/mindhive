@@ -45,6 +45,21 @@ describe('App', () => {
       expect(html).toMatch(/<option[^>]*value="h2"[^>]*>Reading · ☽<\/option>/);
     });
 
+    it('leaves an archived habit out, opening on the first one not archived', () => {
+      const u = ui(apply(habits(['Writing', 'Sun'], ['Reading', 'Moon']), { type: 'archiveHabit', habit: 'h1', at: 0 }));
+      u.click('Begin focus');
+      const html = u.html();
+      expect(html).not.toContain('Writing');
+      expect(html).toMatch(/<option[^>]*value="h2"[^>]*>Reading · ☽<\/option>/);
+      expect(u.begin.value!.habit).toBe('h2');
+    });
+
+    it('opens on a new habit when every habit is archived', () => {
+      const u = ui(apply(habits(['Writing', 'Sun']), { type: 'archiveHabit', habit: 'h1', at: 0 }));
+      u.click('Begin focus');
+      expect(u.begin.value).toMatchObject({ habit: null, creating: { name: '' } });
+    });
+
     for (const length of ['25', '50', '90']) {
       it(`begins focus on the chosen habit for ${length} minutes, stamped with the time, and closes`, () => {
         const u = ui(habits(['Writing', 'Sun'], ['Reading', 'Moon']));

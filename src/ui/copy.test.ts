@@ -82,7 +82,14 @@ describe('UI copy', () => {
 
   it('includes the Almanac', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
-    expect(all).toEqual(expect.arrayContaining(['min in all', 'min today', 'Intention', 'min a day', 'Planet', 'Breather', 'honey']));
+    expect(all).toEqual(expect.arrayContaining(['in all ·', 'min today', 'Intention', 'min a day', 'Planet', 'Breather', 'honey']));
+  });
+
+  it('includes the Almanac’s archive, stats, chart and Clear save (spec 11)', () => {
+    const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+    expect(all).toEqual(
+      expect.arrayContaining(['Archive', 'Archived', 'Restore', 'All time', 'Sessions', 'Longest', 'Last 30 days', 'today', 'Clear save', 'Export first', 'Clear the save and start a new game? This cannot be undone.']),
+    );
   });
 
   it('includes the qliphah readouts', () => {

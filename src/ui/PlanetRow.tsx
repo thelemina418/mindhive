@@ -3,6 +3,7 @@ import {
   availableVarieties,
   levelProgress,
   PLANET_SYMBOL,
+  planetAllowance,
   planetRectified,
   remaining,
   remainingSigils,
@@ -66,7 +67,8 @@ function Ring({ share }: { share: number }) {
 /**
  * The planet row (spec 10): beneath the ledger in every mode, the seven
  * planets ☽ ☿ ♀ ☉ ♂ ♃ ♄, then the sigils. An unsealed planet is its glyph in
- * a ring of its level progress, then `N left`, its shared allowance unplaced;
+ * a ring of its level progress, `left/allowance` beneath it: its shared
+ * allowance unplaced, of all of it;
  * a sealed planet is its dim glyph alone. Any click on a planet shows it in
  * the Inspector. In tending a click picks up a planet's one variety, or
  * expands a planet with several to its varieties, laid over the row beside
@@ -117,7 +119,7 @@ export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, 
                   <Ring share={levelProgress(state, planet).share} />
                   <span>{glyph}</span>
                 </span>
-                <span class="left">{`${left} left`}</span>
+                <span class="left">{`${left}/${planetAllowance(state, planet)}`}</span>
               </button>
               {/* Laid over the row beside the planet, so no other planet moves along (spec 10). */}
               {open && (
