@@ -63,9 +63,9 @@ export interface AppProps {
   saves?: SaveControlsProps;
   /** The local day of a wall-clock time, for the Almanac. Defaults to the browser's calendar day. */
   localDay?: LocalDay;
-  /** Where a mouse or pen pointer is, which a held glyph follows: UI state, never saved. Optional, like `view`; touch never sets it. */
+  /** Where a mouse or pen pointer is, which a held glyph follows: UI state, never saved. Optional, like `view`; touch never sets it, and a touch clears it. */
   pointer?: Signal<Pointer | null>;
-  /** The cell a mouse or pen pointer is over, which a held glyph previews: UI state, never saved. Optional, like `view`. */
+  /** The cell a mouse or pen pointer is over, which a held glyph previews, cleared as the pointer leaves it: UI state, never saved. Optional, like `view`. */
   hovered?: Signal<Hex | null>;
 }
 
@@ -259,6 +259,12 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       onPointerMove={(e) => {
         // A held glyph follows a mouse or pen; on touch it stays where it is, since there is no hover.
         if (pointer && e.pointerType !== 'touch') pointer.value = { x: e.clientX, y: e.clientY };
+      }}
+      onPointerDown={(e) => {
+        // A touch on a device with a mouse too forgets where the mouse was, so a glyph it picks up stays put.
+        if (e.pointerType !== 'touch') return;
+        if (pointer) pointer.value = null;
+        if (hovered) hovered.value = null;
       }}
     >
       <SessionBar

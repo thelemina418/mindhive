@@ -18,8 +18,8 @@ export interface HeldGlyphProps {
 /**
  * The held glyph (spec 12): a glyph picked up or dragged, drawn at the pointer
  * as it moves, with the honey change of placing it on the cell beneath beside
- * it. Nothing is drawn until a mouse or pen has moved, so on touch the glyph
- * stays inset where it was picked up.
+ * it. Nothing is drawn until a mouse or pen has moved, and a touch forgets
+ * where it was, so on touch the glyph stays inset where it was picked up.
  */
 export function HeldGlyph({ pointer, symbol, change }: HeldGlyphProps) {
   const at = pointer.value;

@@ -119,4 +119,23 @@ describe('the held glyph', () => {
     view.call(findAll(view.tree, (n) => n.type === 'svg' && n.props.class === 'hive-map')[0]!, 'onPointerLeave');
     expect(hovered.value).toBeNull();
   });
+
+  it('forgets the hovered cell when the pointer leaves it, through a gap between hexes or before a pickup', () => {
+    const hovered = signal<Hex | null>(null);
+    const view = ui(initialState(), { hovered });
+    view.call(view.cell('2,0'), 'onPointerEnter', { pointerType: 'mouse' });
+    view.call(view.cell('2,0'), 'onPointerLeave', { pointerType: 'mouse' });
+    expect(hovered.value).toBeNull();
+  });
+
+  it('stays put on touch after a mouse has moved: the pointer it followed is forgotten', () => {
+    const picked = signal<Picked | null>({ from: 'allowance', variety: 'Sol' });
+    const pointer = signal<Pointer | null>({ x: 120, y: 80 });
+    const hovered = signal<Hex | null>(B);
+    const view = ui(initialState(), { picked, pointer, hovered });
+    view.call(view.screen, 'onPointerDown', { clientX: 10, clientY: 10, pointerType: 'touch' });
+    expect(pointer.value).toBeNull();
+    expect(hovered.value).toBeNull();
+    expect(ui(initialState(), { picked, pointer, hovered }).held()).toBeUndefined();
+  });
 });
