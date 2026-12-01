@@ -93,6 +93,17 @@ export function plannedBreather(minutes: number | null, elapsed = 0): { banks: n
 }
 
 /**
+ * The breather the focus session under way would bank, by `plannedBreather`,
+ * from its plan and its trusted time only: held away time is not credited
+ * until the honesty report is answered, so the banking rule does not count
+ * it yet. Null outside focus.
+ */
+export function sessionBreather(state: GameState): { banks: number } | { after: number } | null {
+  const s = state.session;
+  return s.mode === 'focus' ? plannedBreather(s.minutes, s.trusted) : null;
+}
+
+/**
  * Begins a focus session on `habit` for `minutes` (null for untimed), at `at`,
  * and makes them the plan. Refused outside tending (so during a breather or a
  * session), with honesty owed, for an unknown habit or for a length out of

@@ -1,6 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import type { JSX } from 'preact';
-import { showsFinale, showsOpening, absorbedShare, elapsedSeconds, availableVarieties, canSwarm, CATALOGUE, disclosure, fillsStone, hiveRates, isFree, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, type Action, type Concept, type GameState, type Hex, type Planet, type SigilKind, type Variety } from '../engine/engine';
+import { showsFinale, showsOpening, absorbedShare, sessionBreather, availableVarieties, canSwarm, CATALOGUE, disclosure, fillsStone, hiveRates, isFree, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, type Action, type Concept, type GameState, type Hex, type Planet, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
 import { ZoomCluster } from './ZoomCluster';
@@ -318,7 +318,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
             */}
             <section class={`panel ${focus ? 'focus-panel' : s.breather ? 'breather' : 'tending-panel'}`} aria-label={focus ? 'Focus' : s.breather ? 'Breather' : 'Tending'}>
               {/* The breather this session will bank (#91). */}
-              {focus && <BreatherNote minutes={s.session.minutes} elapsed={elapsedSeconds(s)} />}
+              {focus && <BreatherNote breather={sessionBreather(s)} />}
               {/* The calm line: nothing to do but step away; the way back is in the bar. */}
               {!focus && s.breather && <p class="calm">Step away. The hive is working.</p>}
               {/* The last result: no prompt stands between it and tending. */}

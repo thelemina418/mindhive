@@ -484,6 +484,11 @@ describe('the one-screen layout', () => {
       expect(side(untimedFor(50 * 60))).toContain('Banks a breather · ~10 min');
     });
 
+    it('counts trusted time only: away time held for the honesty report is not counted yet', () => {
+      const hidden = advance(apply(apply(played(), { type: 'beginFocus', habit: 'h1', minutes: null, at: 120_000 }), { type: 'hide', at: 120_000 }), 50 * 60, 'focus');
+      expect(side(hidden)).toContain('Banks a breather after 10 min');
+    });
+
     it('and nothing in tending', () => {
       expect(side(played())).not.toContain('Banks a breather');
     });
