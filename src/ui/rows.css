@@ -258,6 +258,15 @@
   opacity: 1;
 }
 
+/* The held glyph's preview: a path it would light or strengthen brightens (+), one it would break dims further (−). */
+.paths-strip button.gain {
+  opacity: 1;
+}
+
+.paths-strip button.loss {
+  opacity: 0.2;
+}
+
 .paths-strip button:hover {
   border-color: var(--gold);
   box-shadow: none;

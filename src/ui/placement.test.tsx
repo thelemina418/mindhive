@@ -365,12 +365,18 @@ describe('App', () => {
       expect(v.cell('2,0').props['data-inspected']).toBe(false);
     });
 
-    it('never opens on hover: no cell has an enter or over handler', () => {
-      const v = ui(puzzle(), signal(null));
+    it('never opens on hover: no cell’s enter, over or move handler inspects it', () => {
+      const inspected = signal<Hex | null>(null);
+      const v = ui(puzzle(), inspected);
       // The map's cells only: the zodiac's signs preview on hover (#91), which never buys.
+      // A cell's hover is the held glyph's preview (spec 12), which never inspects.
       const map = findAll(v.tree, (n) => n.props.class === 'hive-map');
-      const hovers = findAll(map, (n) => Object.keys(n.props).some((p) => /^on(Pointer|Mouse)(Enter|Over|Move)$/.test(p)));
-      expect(hovers).toEqual([]);
+      for (const n of findAll(map, () => true)) {
+        for (const [p, handler] of Object.entries(n.props)) {
+          if (/^on(Pointer|Mouse)(Enter|Over|Move)$/.test(p)) (handler as (e: unknown) => void)({ pointerType: 'mouse' });
+        }
+      }
+      expect(inspected.value).toBeNull();
     });
   });
 
