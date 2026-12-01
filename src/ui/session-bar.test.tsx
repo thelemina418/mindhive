@@ -92,8 +92,11 @@ describe('the session bar', () => {
     describe('with the session’s habit in focus', () => {
       it('In focus · Writing ☉', () => expect(status(focusing())).toMatch(/In focus<span class="habit"> · Writing ☉<\/span>/));
       it('Paused · Writing ☉', () => expect(status(apply(focusing(), { type: 'pause', at: 356_000 }))).toMatch(/Paused<span class="habit"> · Writing ☉<\/span>/));
-      it('and none outside focus', () => {
-        for (const s of [played(), breathing()]) expect(status(s)).not.toContain('Writing');
+      it('Tending · Writing ☉: the plan’s habit, right after the status word', () => {
+        expect(status(played())).toMatch(/Tending<span class="habit"> · Writing ☉<\/span>/);
+      });
+      it('and none in tending with no plan, or in a breather', () => {
+        for (const s of [unplanned(), breathing()]) expect(status(s)).not.toContain('Writing');
       });
 
       it('which yields on phones before the controls', () => {
@@ -119,12 +122,13 @@ describe('the session bar', () => {
     it('is empty in tending with no plan', () => expect(render(clock(unplanned()))).not.toMatch(/\d/));
 
     describe('shows the plan in tending', () => {
-      it('its length, with its habit beside it', () => {
+      it('its length, its habit having left the clock for the status word', () => {
         const c = render(clock({ ...played(), plan: { habit: 'h1', length: 50 } }));
-        expect(c).toMatch(/role="timer"[^>]*>50:00<span class="plan">Writing · ☉<\/span>/);
+        expect(c).toMatch(/role="timer"[^>]*>50:00<\/p>/);
+        expect(c).not.toContain('Writing');
       });
 
-      it('0:00 for an untimed plan', () => expect(render(clock(untimedPlan()))).toMatch(/>0:00<span class="plan">Writing · ☉</));
+      it('0:00 for an untimed plan', () => expect(render(clock(untimedPlan()))).toMatch(/>0:00</));
 
       it('nothing when the plan’s habit no longer exists', () => {
         expect(render(clock({ ...played(), plan: { habit: 'h9', length: 50 } }))).not.toMatch(/\d/);
@@ -233,8 +237,33 @@ describe('the session bar', () => {
       expect(ui(played()).barHtml()).toMatch(/aria-label="Change plan"[^>]*>▾</);
     });
 
-    it('in tending with a breather banked: Take breather · N min beside Begin focus', () => {
-      expect(ui(banked()).barButtons()).toEqual(['Begin focus', 'Change plan', 'Take breather · 10 min', 'Hive', 'Almanac', 'Grimoire']);
+    describe('in tending with a breather banked', () => {
+      it('only Take breather · N min and Skip', () => {
+        expect(ui(banked()).barButtons()).toEqual(['Take breather · 10 min', 'Skip']);
+      });
+
+      it('Skip says it forfeits the breather, and sends skipBreather stamped with the time', () => {
+        const v = ui(banked());
+        const skip = findAll(v.bar(), (n) => n.type === 'button' && n.props.children === 'Skip')[0]!;
+        expect(String(skip.props.title)).toMatch(/forfeit/i);
+        v.click('Skip');
+        expect(v.sent).toEqual([{ type: 'skipBreather', at: 5 }]);
+      });
+
+      it('Take breather sends takeBreather', () => {
+        const v = ui(banked());
+        v.click('Take breather · 10 min');
+        expect(v.sent).toEqual([{ type: 'takeBreather', at: 5 }]);
+      });
+
+      it('keeps the tending panel usable', () => {
+        expect(findAll(ui(banked()).tree(), (n) => n.props['aria-label'] === 'Tending' && n.type === 'section')).toHaveLength(1);
+      });
+
+      it('gives back Begin focus and the views once skipped', () => {
+        const skipped = apply(banked(), { type: 'skipBreather', at: 3_000_000 });
+        expect(ui(skipped).barButtons()).toEqual(['Begin focus', 'Change plan', 'Hive', 'Almanac', 'Grimoire']);
+      });
     });
 
     it('in focus: the clock, End, then the views, with no separate Pause button', () => {
@@ -440,6 +469,26 @@ describe('the one-screen layout', () => {
     expect(render(ui(focusing()).only(hasClass('side')))).toContain('class="panel focus-panel"');
   });
 
+  describe('says in the Focus panel what breather the session banks', () => {
+    const side = (s: GameState) => render(ui(s).only(hasClass('side')));
+    const untimedFor = (seconds: number) => advance(apply(played(), { type: 'beginFocus', habit: 'h1', minutes: null, at: 120_000 }), seconds, 'focus');
+
+    it('a timed session: Banks a breather · ~N min', () => {
+      expect(side(focusing())).toContain('Banks a breather · ~5 min');
+      expect(side(advance(startFocus(played(), 120_000, 50), 60, 'focus'))).toContain('Banks a breather · ~10 min');
+    });
+
+    it('an untimed session: after how many minutes, then the running estimate once it qualifies', () => {
+      expect(side(untimedFor(236))).toContain('Banks a breather after 10 min');
+      expect(side(untimedFor(20 * 60))).toContain('Banks a breather · ~5 min');
+      expect(side(untimedFor(50 * 60))).toContain('Banks a breather · ~10 min');
+    });
+
+    it('and nothing in tending', () => {
+      expect(side(played())).not.toContain('Banks a breather');
+    });
+  });
+
   it('puts the calm line in the side column in a breather', () => {
     expect(render(ui(breathing()).only(hasClass('side')))).toContain('Step away. The hive is working.');
   });
@@ -459,6 +508,59 @@ describe('the one-screen layout', () => {
 
   it('lets the side column shrink with the screen, from 18rem to 24rem', () => {
     const desktop = cssRules().filter((r) => r.media === '@media (min-width: 48rem) and (min-height: 37.5rem)');
-    expect(desktop.find((r) => r.sel === '.screen > .hive')?.body).toMatch(/grid-template-columns:\s*minmax\(0,\s*1fr\)\s*clamp\(18rem,\s*30vw,\s*24rem\)/);
+    const hive = desktop.find((r) => r.sel === '.screen > .hive')?.body;
+    expect(hive).toMatch(/--side-width:\s*clamp\(18rem,\s*30vw,\s*24rem\)/);
+    expect(hive).toMatch(/grid-template-columns:\s*minmax\(0,\s*1fr\)\s*var\(--side-width\)/);
+  });
+
+  describe('the see-through side column (#91)', () => {
+    const desktop = () => cssRules().filter((r) => r.media === '@media (min-width: 48rem) and (min-height: 37.5rem)');
+    const all = (sel: string) =>
+      cssRules()
+        .filter((r) => r.sel.split(',').map((x) => x.trim()).includes(sel))
+        .map((r) => r.body)
+        .join(';');
+
+    it('has no solid background of its own', () => {
+      expect(all('.side')).not.toMatch(/background/);
+    });
+
+    it('lays the map across the full width, beneath the column', () => {
+      const d = desktop();
+      expect(d.find((r) => r.sel === '.map')?.body).toMatch(/grid-column:\s*1\s*\/\s*-1/);
+      expect(d.find((r) => r.sel === '.side')?.body).toMatch(/grid-column:\s*2/);
+      expect(d.find((r) => r.sel === '.side')?.body).toMatch(/z-index:\s*\d/);
+    });
+
+    it('frames the hive left of the column at fit, and lets it pan under the column', () => {
+      const d = desktop();
+      // The svg, and so the pan clamp, stops at the column; the hive draws on past it, under the column.
+      expect(d.find((r) => r.sel === '.map')?.body).toMatch(/padding-right:\s*calc\(var\(--side-width\)\s*\+\s*1\.5rem\)/);
+      expect(d.find((r) => r.sel === '.map')?.body).toMatch(/overflow:\s*hidden/);
+      expect(d.find((r) => r.sel === '.map .hive-map')?.body).toMatch(/overflow:\s*visible/);
+    });
+
+    it('lets presses between the panels through to the map', () => {
+      const d = desktop();
+      expect(d.find((r) => r.sel === '.side')?.body).toMatch(/pointer-events:\s*none/);
+      expect(d.find((r) => r.sel === '.side > *')?.body).toMatch(/pointer-events:\s*auto/);
+    });
+
+    it('gives each panel a plain ground backing behind its text: no blur, glow or gradient', () => {
+      const body = all('.side > *');
+      expect(body).toMatch(/background:\s*var\(--ground\)/);
+      expect(body).not.toMatch(/blur|shadow|gradient/);
+    });
+  });
+
+  it('keeps the sign buttons still whatever the Inspector holds: the Inspector has a fixed height and scrolls inside itself', () => {
+    const body = cssRules()
+      .filter((r) => r.sel === '.inspector' && !r.media)
+      .map((r) => r.body)
+      .join(';');
+    expect(body).toMatch(/(^|[;\s])height:\s*6\.5rem/);
+    expect(body).not.toMatch(/min-height/);
+    expect(body).toMatch(/overflow-y:\s*auto/);
+    expect(body).toMatch(/flex:\s*none/);
   });
 });

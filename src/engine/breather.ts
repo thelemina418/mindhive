@@ -43,6 +43,15 @@ export function takeBreather(state: GameState, at: number): GameState {
 }
 
 /**
+ * Skips the banked breather: it is forfeited, and tending goes on. Allowed
+ * where taking it is (tending, one banked, no honesty owed).
+ */
+export function skipBreather(state: GameState): GameState {
+  if (state.session.mode !== 'tending' || state.banked === null || state.honesty) return state;
+  return { ...state, banked: null };
+}
+
+/**
  * Ends the running breather at `at`, paying only for the time it ran: the
  * unreleased Tide stays in the store. The result is the report and joins the
  * history. Outside a breather it changes nothing.

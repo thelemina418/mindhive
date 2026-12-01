@@ -1,6 +1,7 @@
 import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type BeginDraft, type Inspected, type PanelTab, type Picked, type View } from './ui/App';
+import { listenForSheetDismissal } from './ui/BeginFocusDialog';
 import { Elsewhere } from './ui/Elsewhere';
 import { leaveFinaleByKey } from './ui/Finale';
 import { leaveOpeningByKey } from './ui/Opening';
@@ -30,6 +31,8 @@ const drag = signal<Picked | null>(null);
 const inspected = signal<Inspected | null>(null);
 // The Begin focus dialog's choices while it is open.
 const begin = signal<BeginDraft | null>(null);
+// An outside click or Esc closes the sheet, keeping its draft.
+listenForSheetDismissal(document, begin);
 // The view on screen: the hive, or the Almanac or Grimoire once disclosed.
 const view = signal<View>('hive');
 // Whether the swarm confirmation is open.

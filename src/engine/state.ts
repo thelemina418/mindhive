@@ -373,6 +373,7 @@ export type Action =
   | { readonly type: 'answerHonesty'; readonly working: boolean; readonly at: number }
   | { readonly type: 'dismiss'; readonly at: number }
   | { readonly type: 'takeBreather'; readonly at: number }
+  | { readonly type: 'skipBreather'; readonly at: number }
   | { readonly type: 'markSeen'; readonly concept: Concept; readonly at: number }
   | { readonly type: 'endBreather'; readonly at: number }
   | { readonly type: 'place'; readonly variety: Variety; readonly cell: Hex; readonly at: number }

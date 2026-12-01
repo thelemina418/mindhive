@@ -55,6 +55,9 @@ export function QueenRow({ state, dispatch, now, onSelect }: QueenRowProps) {
               data-queen={info.item}
               class={cost === null ? 'owned' : undefined}
               aria-disabled={affordable ? undefined : true}
+              // Hover or keyboard focus previews it; only a click buys.
+              onPointerEnter={() => onSelect(info.item)}
+              onFocus={() => onSelect(info.item)}
               onClick={(e: { shiftKey: boolean }) => {
                 onSelect(info.item);
                 if (buying && affordable) dispatch({ type: 'buyQueen', item: info.item, max: e.shiftKey, at: now() });

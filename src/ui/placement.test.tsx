@@ -366,7 +366,9 @@ describe('App', () => {
 
     it('never opens on hover: no cell has an enter or over handler', () => {
       const v = ui(puzzle(), signal(null));
-      const hovers = findAll(v.tree, (n) => Object.keys(n.props).some((p) => /^on(Pointer|Mouse)(Enter|Over|Move)$/.test(p)));
+      // The map's cells only: the zodiac's signs preview on hover (#91), which never buys.
+      const map = findAll(v.tree, (n) => n.props.class === 'hive-map');
+      const hovers = findAll(map, (n) => Object.keys(n.props).some((p) => /^on(Pointer|Mouse)(Enter|Over|Move)$/.test(p)));
       expect(hovers).toEqual([]);
     });
   });

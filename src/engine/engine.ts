@@ -9,7 +9,7 @@ import { absorbing, conquer, unabsorbed } from './conquest';
 import { markSeen, openingGrimoire, reveal } from './grimoire';
 import { archiveHabit, createHabit, reattune, renameHabit, restoreHabit, setIntention } from './habits';
 import { answerHonesty, away, beginFocus, closeStretch, credit, elapsedSeconds, endFocus, endsAfter, holdsAway, holdsInStretch, join, pauseFocus } from './focus';
-import { breathe, breatherHoney, breatherSpirit, endBreather, takeBreather } from './breather';
+import { breathe, breatherHoney, breatherSpirit, endBreather, skipBreather, takeBreather } from './breather';
 import { fillStone, stoneFilled, stoneRate, stoneTotal } from './stone';
 import { buySign } from './zodiac';
 import { swarm } from './swarm';
@@ -40,7 +40,7 @@ export { almanac, type Almanac, type AlmanacDay, type AlmanacHabit, type Almanac
 export { CONCEPTS, grimoireEntries, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry } from './grimoire';
 export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
 export { isIntention, nextHabitId, unsealedPlanets } from './habits';
-export { bankedFor, elapsedSeconds, isFocusLength, pastPlanSeconds, plannedBegin, plannedEndReached, remainingSeconds } from './focus';
+export { bankedFor, elapsedSeconds, isFocusLength, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds } from './focus';
 export { breatherLength } from './breather';
 export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
 export { seeFinale, showsFinale } from './finale';
@@ -141,6 +141,8 @@ function applyAction(state: GameState, action: Action): GameState {
       return action.working ? autoSwarmThenBuy(answerHonesty(state, true), action.at) : answerHonesty(state, false);
     case 'takeBreather':
       return takeBreather(state, action.at);
+    case 'skipBreather':
+      return skipBreather(state);
     case 'endBreather':
       return autoSwarmThenBuy(endBreather(state, action.at), action.at);
     case 'markSeen':

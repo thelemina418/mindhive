@@ -104,4 +104,12 @@ describe('a Queen item in the Inspector', () => {
     ui(s, inspected).click(item);
     expect(ui(s, inspected).lines).toEqual([readout, effect]);
   });
+
+  it.each(['onPointerEnter', 'onFocus'])('previews an item on %s without buying it', (event) => {
+    const inspected = signal<Inspected | null>(null);
+    const u = ui(swarmed(100), inspected);
+    (u.item('multiplier').props[event] as () => void)();
+    expect(u.sent).toEqual([]);
+    expect(inspected.value).toBe('multiplier');
+  });
 });

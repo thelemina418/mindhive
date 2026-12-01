@@ -114,7 +114,7 @@ Don't:
 - Don't add tints or shades of gold as tokens; vary opacity and stroke width instead.
 - Don't fill hexes, panels or buttons with colour, and don't add drop shadows, gradients or glows.
 - Don't round corners on any HTML element.
-- Don't add hover tooltips; inspection is a click into the Inspector.
+- Don't add hover tooltips; inspection is a click into the Inspector (a zodiac sign, decan or Queen item also previews there on hover or keyboard focus, and only its click buys).
 - Don't add a second text typeface, bold weights, or sizes beyond clock, label and body.
 - Don't leave controls in the browser's default grey button style.
 Do:

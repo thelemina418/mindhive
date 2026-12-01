@@ -78,12 +78,15 @@ const cellText = (text: string): string => textPresentation(text).replace(/\u200
 
 /**
  * A buy cell's props, a sign's or a decan's: muted unless honey covers its
- * next level. Any click selects it; a click on an affordable one in tending
- * buys a level, a shift-click as many as honey covers.
+ * next level. Hovering over it or focusing it previews it in the Inspector, so
+ * reading never buys; any click (a tap on touch) selects it, and a click on an
+ * affordable one in tending buys a level, a shift-click as many as honey covers.
  */
 function buyCell(affordable: boolean, buying: boolean, select: () => void, buy: (max: boolean) => void) {
   return {
     'aria-disabled': affordable ? undefined : true,
+    onPointerEnter: select,
+    onFocus: select,
     onClick: (e: { shiftKey: boolean }) => {
       select();
       if (buying && affordable) buy(e.shiftKey);
