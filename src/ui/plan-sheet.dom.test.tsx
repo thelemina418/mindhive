@@ -18,11 +18,17 @@ const played = (): GameState => {
 function mount() {
   const begin = signal<BeginDraft | null>(null);
   const sent: Action[] = [];
+  const state = signal(played());
   const root = document.createElement('div');
   document.body.append(root);
   const stop = listenForSheetDismissal(document, begin);
+  // Each action is applied, so the plan the sheet writes is the one Begin focus reads.
+  const dispatch = (a: Action) => {
+    sent.push(a);
+    state.value = apply(state.value, a);
+  };
   act(() => {
-    render(<App state={signal(played())} dispatch={(a) => sent.push(a)} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={begin} />, root);
+    render(<App state={state} dispatch={dispatch} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={begin} />, root);
   });
   const $ = (sel: string) => root.querySelector<HTMLElement>(sel);
   const press = (el: Element) => act(() => void el.dispatchEvent(new Event('pointerdown', { bubbles: true })));
@@ -74,12 +80,15 @@ describe('the Begin focus sheet', () => {
     expect(m.$('.begin-focus')).not.toBeNull();
   });
 
-  it('starts from the plan, not the kept draft, when Begin focus is pressed with the sheet closed', () => {
+  it('starts from the plan, which holds the sheet’s edits, when Begin focus is pressed with the sheet closed (spec 13)', () => {
     const m = mount();
     cleanup = m.stop;
     m.openAndChoose();
     m.key('Escape');
     m.click([...m.root.querySelectorAll('button')].find((b) => b.textContent === 'Begin focus')!);
-    expect(m.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }]);
+    expect(m.sent).toEqual([
+      { type: 'setPlan', habit: 'h1', length: 90, at: 0 },
+      { type: 'beginFocus', habit: 'h1', minutes: 90, at: 0 },
+    ]);
   });
 });
