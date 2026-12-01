@@ -85,8 +85,12 @@
     overflow: visible;
   }
 
-  /* The zoom cluster keeps to the framed part, left of the column. */
+  /* The zoom cluster and the report banner keep to the framed part, left of the column. */
   .map .zoom-cluster {
+    right: calc(var(--side-width) + 2rem);
+  }
+
+  .map .report-banner {
     right: calc(var(--side-width) + 2rem);
   }
 

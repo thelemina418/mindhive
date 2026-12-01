@@ -21,7 +21,7 @@ import { Ledger } from './Ledger';
 import { SwarmDialog } from './SwarmDialog';
 import { Finale } from './Finale';
 import { Opening } from './Opening';
-import { LastSession, openTab, panelTabs, TabStrip, type PanelTab } from './TendingPanel';
+import { ReportBanner, openTab, panelTabs, TabStrip, type PanelTab } from './TendingPanel';
 import { Grimoire } from './Grimoire';
 import { SaveControls, type SaveControlsProps } from './SaveControls';
 import { Settings } from './Settings';
@@ -343,6 +343,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               {...(viewport && { viewBox: viewBox(viewport.value, MAP_FRAME) })}
             />
             {viewport && <ZoomCluster viewport={viewport} options={navigation} />}
+            {/* The last result, over the top of the map until dismissed (spec 13). */}
+            <ReportBanner state={s} onDismiss={() => dispatch({ type: 'dismiss', at: now() })} />
           </div>
           <div class="side">
             {/* Docked: with nothing selected it reads the Heart. */}
@@ -356,8 +358,6 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               {focus && <BreatherNote breather={sessionBreather(s)} />}
               {/* The calm line: nothing to do but step away; the way back is in the bar. */}
               {!focus && s.breather && <p class="calm">Step away. The hive is working.</p>}
-              {/* The last result: no prompt stands between it and tending. */}
-              {tending && <LastSession state={s} />}
               {/* What a session fills of the Stone, once disclosed (#52). */}
               {!tending && shows.has('stone') && <StoneBar state={s} />}
               <TabStrip tabs={tabs} open={tabOpen} tab={tab} />
