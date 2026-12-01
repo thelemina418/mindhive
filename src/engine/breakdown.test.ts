@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, hiveRates, honeyBreakdown, initialState, keyOf, type Action, type GameState, type Hex } from './engine';
+import { apply, hiveRates, honeyBreakdown, sameFactor, type RouteFactor, initialState, keyOf, type Action, type GameState, type Hex } from './engine';
 import { toNumber } from './num';
 import { openToTheAbyss } from '../pace/citrinitas.test-helper';
 import { openToRing4 } from '../pace/rubedo.test-helper';
@@ -61,7 +61,7 @@ describe('the honey breakdown', () => {
     const D: Hex = { q: 0, r: 1 };
     const C: Hex = { q: -2, r: 0 };
     const hive = () => run({ ...opened(D, C), zodiac: { Cancer: 3 } }, place('Sol', B), place('Luna', A), place('Sol', D), place('Sol', C));
-    const row = (factor: string) => honeyBreakdown(hive()).rows.find((r) => r.factor === factor);
+    const row = (factor: RouteFactor) => honeyBreakdown(hive()).rows.find((r) => sameFactor(r.factor, factor));
 
     it('counts the sources and the routes: three ☉ sources, one stranded, so two routes', () => {
       const b = honeyBreakdown(hive());
@@ -72,17 +72,17 @@ describe('the honey breakdown', () => {
     });
 
     it('counts ☉ on both routes and ☽ on one, with ☽’s multiplier from its signs: ×1.75', () => {
-      expect(row('signs:Sun')).toMatchObject({ routes: 2, nominal: 1, effect: 1 });
-      expect(row('signs:Moon')).toMatchObject({ routes: 1, nominal: 1.75 });
+      expect(row({ part: 'signs', planet: 'Sun' })).toMatchObject({ routes: 2, nominal: 1, effect: 1 });
+      expect(row({ part: 'signs', planet: 'Moon' })).toMatchObject({ routes: 1, nominal: 1.75 });
     });
 
     it('shows an unsealed planet no route passes at 0 routes, and no sealed planet', () => {
       const b = honeyBreakdown(run({ ...opened(D), unsealed: ['Mercury'] }, place('Sol', A), place('Luna', D)));
-      const signs = b.rows.filter((r) => r.factor.startsWith('signs:'));
+      const signs = b.rows.filter((r) => typeof r.factor === 'object' && r.factor.part === 'signs');
       expect(signs.map((r) => [r.factor, r.routes])).toEqual([
-        ['signs:Sun', 1],
-        ['signs:Mercury', 0],
-        ['signs:Moon', 0],
+        [{ part: 'signs', planet: 'Sun' }, 1],
+        [{ part: 'signs', planet: 'Mercury' }, 0],
+        [{ part: 'signs', planet: 'Moon' }, 0],
       ]);
     });
 

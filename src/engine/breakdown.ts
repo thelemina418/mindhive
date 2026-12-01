@@ -12,7 +12,7 @@
 import { add, div, mul, toNumber, ZERO, type Num } from './num';
 import { keyOf, TREE_ORDER, type Hive, type Planet } from './hive';
 import { CATALOGUE, type Element } from './catalogue';
-import { hiveRates, type HiveRates, type RouteFactor, type WalkRecord } from './routing';
+import { hiveRates, sameFactor, type HiveRates, type RouteFactor, type WalkRecord } from './routing';
 import { rectifiedLevels } from './rectified';
 import { elementBonus, rulerMultiplier } from './zodiac';
 import { unsealedPlanets } from './habits';
@@ -58,7 +58,7 @@ const ORDER: readonly RouteFactor[] = [
   'Nun',
   'Sulphur',
   'Mercury',
-  ...TREE_ORDER.flatMap((p) => [`signs:${p}`, `shapes:${p}`, `rectified:${p}`] as RouteFactor[]),
+  ...TREE_ORDER.flatMap((planet) => (['signs', 'shapes', 'rectified'] as const).map((part) => ({ part, planet }))),
   'Zeus',
   'crystal',
   'Salt',
@@ -71,14 +71,14 @@ const ORDER: readonly RouteFactor[] = [
 ];
 
 /** Whether `factor` is a planet's signs', and that planet. */
-const signsOf = (factor: RouteFactor): Planet | null => (factor.startsWith('signs:') ? (factor.slice(6) as Planet) : null);
+const signsOf = (factor: RouteFactor): Planet | null => (typeof factor === 'object' && factor.part === 'signs' ? factor.planet : null);
 
 /** The product of a walk's ratios for `factor`, 1 when it took none. */
 const ratioOf = (walk: WalkRecord, factor: RouteFactor): number =>
-  walk.factors.reduce((product, f) => (f.factor === factor ? product * f.ratio : product), 1);
+  walk.factors.reduce((product, f) => (sameFactor(f.factor, factor) ? product * f.ratio : product), 1);
 
 /** Whether a walk took `factor` at all, ×1 included. */
-const took = (walk: WalkRecord, factor: RouteFactor): boolean => walk.factors.some((f) => f.factor === factor);
+const took = (walk: WalkRecord, factor: RouteFactor): boolean => walk.factors.some((f) => sameFactor(f.factor, factor));
 
 /** The ratio furthest from ×1 either way: a boost's greatest, a drain's least (×0 furthest of all). */
 const strongest = (ratios: readonly number[]): number =>

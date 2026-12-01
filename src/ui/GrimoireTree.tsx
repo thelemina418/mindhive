@@ -1,5 +1,6 @@
-import { arcOf, arcPaths, ANCHOR_LABEL, hiveRates, isAnchor, PATHS, PLANET_SYMBOL, type Concept, type GameState, type Anchor, type PathEnd, type PathName } from '../engine/engine';
+import { arcOf, arcPaths, hiveRates, isAnchor, PATHS, type Concept, type GameState, type Anchor, type PathEnd, type PathName } from '../engine/engine';
 import { RUBEDO_PATH_ENTRIES } from './GrimoirePaths';
+import { endLabel } from './format';
 
 /** Where each sephirah stands on the Tree, in grid units: the middle pillar at x 0, Kether at the top. */
 const SEPHIRAH_AT: Readonly<Record<PathEnd, readonly [number, number]>> = {
@@ -29,9 +30,6 @@ const RADIUS = 9;
 
 /** Which side of its sephirah an anchor's name is set: Kether's and Malkuth's to the left, Chokmah's to the right, away from the lines. */
 const ANCHOR_SIDE: Readonly<Record<Anchor, -1 | 1>> = { Kether: -1, Chokmah: 1, Malkuth: -1 };
-
-/** How copy names a sephirah: its planet's glyph, or its anchor as copy names it (`Heart`, `Supernals`, `ring 5`). */
-const label = (end: PathEnd): string => (isAnchor(end) ? ANCHOR_LABEL[end] : PLANET_SYMBOL[end]);
 
 /** Where a path is on the Tree now: active in the layout, possible in this arc, or locked to a later one. */
 export type TreePathState = 'lit' | 'possible' | 'locked';
@@ -76,16 +74,16 @@ export function TreeOfLife({ state, open }: TreeOfLifeProps) {
         );
       })}
       {(Object.entries(SEPHIRAH_AT) as [PathEnd, readonly [number, number]][]).map(([end, [gx, gy]]) => (
-        <g key={end} class="sephirah" data-sephirah={end} aria-label={label(end)}>
+        <g key={end} class="sephirah" data-sephirah={end} aria-label={endLabel(end)}>
           <circle cx={X(gx)} cy={Y(gy)} r={RADIUS} />
           {/* A planet's glyph inside its sephirah; an anchor's name beside it, outward of the Tree, where the lines are not. */}
           {isAnchor(end) ? (
             <text x={X(gx) + ANCHOR_SIDE[end] * (RADIUS + 3)} y={Y(gy)} text-anchor={ANCHOR_SIDE[end] < 0 ? 'end' : 'start'} dominant-baseline="central" class="anchor">
-              {label(end)}
+              {endLabel(end)}
             </text>
           ) : (
             <text x={X(gx)} y={Y(gy)} text-anchor="middle" dominant-baseline="central">
-              {label(end)}
+              {endLabel(end)}
             </text>
           )}
         </g>

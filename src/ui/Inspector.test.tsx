@@ -259,9 +259,17 @@ describe('the honey breakdown (spec 12)', () => {
       'Every route through a ☽ glyph ×1.75 · 1/1 routes',
       'Tide · −30% fixed',
       'Drain · −28%',
+      'Paths · Samekh Tide releases ×1.5',
       'Element honey · 🜄 +30%',
       'Honey · 2.2/s',
     ]);
+  });
+
+  it('names every active path that changes honey in its own effect’s words, Samekh’s Tide included, with its strength when not ×1', () => {
+    // Two ☉ beside the one ☽: Samekh by two links.
+    const s = run(roomy(), place('Sol', B), place('Luna', A), place('Sol', C));
+    const paths = honeyLines(s, hiveRates(s)).find((l) => l.startsWith('Paths ·'));
+    expect(paths).toMatch(/^Paths · Samekh Tide releases ×1\.5 at ×\d/);
   });
 
   it('shows a planet no route passes at 0 routes, and what diverting costs', () => {
