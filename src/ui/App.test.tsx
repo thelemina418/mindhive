@@ -56,16 +56,12 @@ describe('App', () => {
       expect(h.match(/data-state="open"/g)).toHaveLength(1);
     });
 
-    it('draws a sanctum as a qliphah holding its planet’s glyph, dim', () => {
+    it('draws a sanctum as a qliphah holding its planet’s glyph', () => {
       // The first hive holds the ☿ sanctum at (-1,2).
       const h = html();
       const cell = h.match(/<g[^>]*data-cell="-1,2"[\s\S]*?<\/g>/)![0];
       expect(cell).toContain('data-state="sealed"');
       expect(cell).toMatch(/<text[^>]*class="sanctum"[^>]*>☿<\/text>/);
-      // Dim: the sanctum's glyph is drawn below full opacity.
-      const css = allCss();
-      const opacity = css.match(/\.sanctum\s*\{[^}]*opacity\s*:\s*([\d.]+)/)?.[1];
-      expect(Number(opacity)).toBeLessThan(1);
       // An ordinary qliphah holds no glyph.
       expect(h.match(/<g[^>]*data-cell="0,-1"[\s\S]*?<\/g>/)![0]).not.toContain('class="sanctum"');
     });
@@ -117,9 +113,9 @@ describe('App', () => {
       expect(svg).not.toMatch(/#[0-9a-f]{3,8}\b|rgb|hsl|oklch/i);
     });
 
-    it('styles cells, the Heart and qliphoth only in gold and ground, never a hue', () => {
+    it('styles cells, the Heart and qliphoth only in gold and ground, never a hue, but an element-locked qliphah’s stroke (#93)', () => {
       const css = allCss();
-      const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter(([, sel]) => /\.(cell|heart|qliphah|unmapped)/.test(sel!));
+      const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter(([, sel]) => /\.(cell|heart|qliphah|unmapped)/.test(sel!) && !/\.cell\.qliphah\.locked \.outline\s*$/.test(sel!));
       expect(rules.length).toBeGreaterThan(0);
       const colours = rules.flatMap(([, , body]) =>
         [...body!.matchAll(/(?:fill|stroke|color|background)\s*:\s*([^;]+)/g)].map((m) => m[1]!.trim()),
@@ -135,7 +131,7 @@ describe('App', () => {
       expect(body).toMatch(/pointer-events\s*:\s*all/);
     });
 
-    it('gives a hue to qi in motion and element symbols, and nothing else', () => {
+    it('gives a hue to qi in motion, element symbols and an element-locked qliphah’s stroke, and nothing else', () => {
       const css = allCss().replace(/\/\*[\s\S]*?\*\//g, '');
       const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, sel, body]) => ({ sel: sel!.trim(), sels: sel!.split(',').map((x) => x.trim()), body: body! }));
       const prop = (body: string | undefined, name: string) => body?.match(new RegExp(`(?:^|[;\\s])${name}\\s*:\\s*([^;]+)`))?.[1]!.trim();
@@ -150,9 +146,12 @@ describe('App', () => {
       expect(hueOf('.qi.raw')).toBe('var(--qi)');
       expect(hueOf('.mote.raw')).toBe('var(--qi)');
       for (const e of ['fire', 'water', 'air', 'earth', 'spirit']) for (const kind of ['element', 'qi', 'mote']) expect(hueOf(`.${kind}.${e}`), `${kind} ${e}`).toBe(`var(--${e})`);
+      // An element-locked qliphah's broken stroke (#93); Spirit's lock is never drawn.
+      for (const e of ['fire', 'water', 'air', 'earth']) expect(hueOf(`.locked.${e}`), `locked ${e}`).toBe(`var(--${e})`);
+      expect(of('.cell.qliphah.locked .outline', 'stroke')).toBe('var(--hue)');
       for (const { sel, sels, body } of rules) {
         const qi = /\.(qi|mote)\b/.test(sel);
-        const hued = sels.map((x) => x.match(/^\.(?:element|qi|mote)\.(fire|water|air|earth|spirit|raw)$/)?.[1]);
+        const hued = sels.map((x) => x.match(/^\.(?:element|qi|mote|locked)\.(fire|water|air|earth|spirit|raw)$/)?.[1]);
         // Colour is written literally only as a token on :root.
         if (sel !== ':root') expect(body, sel).not.toMatch(/#[0-9a-f]{3,8}\b|rgb|hsl|oklch/i);
         // Element hues, and pale gold qi, are set only as the --hue of qi dots, diversion motes and element symbols, each its own element's (hue is element only).
@@ -160,7 +159,7 @@ describe('App', () => {
           const token = hued[0] === 'raw' ? 'qi' : hued[0];
           expect(new Set(hued).size, sel).toBe(1);
           expect(body.trim(), sel).toBe(`--hue: var(--${token});`);
-        } else if (sel === '.element') expect(body, sel).not.toMatch(/var\(--(fire|water|air|earth|spirit|qi)\)/);
+        } else if (sel === '.element' || sel === '.cell.qliphah.locked .outline') expect(body, sel).not.toMatch(/var\(--(fire|water|air|earth|spirit|qi)\)/);
         else if (!qi) expect(body, sel).not.toMatch(/var\(--(fire|water|air|earth|spirit|qi|hue)\)/);
       }
     });

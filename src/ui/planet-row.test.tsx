@@ -99,14 +99,21 @@ describe('the planet row', () => {
     expect(v.names()).toEqual(['☽ Moon · 1 left', '☿ Mercury · 1 left', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed', '◇ Conduit · 1 left']);
   });
 
-  it('shows an unsealed planet’s glyph in a ring of its level progress, then N left', () => {
+  it('shows an unsealed planet’s glyph in a ring of its level progress, its left/allowance beneath', () => {
     // ☉ at 1.1 h: level 1 (from 0.5 h), 60% of the way to level 2 (1.5 h).
     const v = ui({ ...initialState(), planetTime: { Sun: 1.1 * HOUR } });
     const sun = v.planet('Sun');
     expect(ring(sun)).toBe('60 100');
-    expect(render(sun)).toContain('2 left');
-    expect(render(sun)).toContain('☉');
+    expect(render(sun).replace(/<[^>]+>/g, '')).toBe('☉2/2');
     expect(ring(v.planet('Moon'))).toBe('0 100');
+  });
+
+  it('counts down the left of left/allowance as glyphs are placed', () => {
+    expect(render(ui(withSolOnA()).planet('Sun')).replace(/<[^>]+>/g, '')).toBe('☉0/1');
+  });
+
+  it('stacks the count beneath the glyph', () => {
+    expect(cssRules().find((r) => r.sel === '.planet-row button.planet')?.body).toMatch(/flex-direction:\s*column/);
   });
 
   it('shows a sealed planet as its dim glyph alone: no ring, no count', () => {
