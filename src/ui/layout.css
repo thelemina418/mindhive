@@ -285,6 +285,11 @@ button.clock:focus-visible {
   gap: 1rem;
 }
 
+/* Each panel keeps a plain ground backing behind its text, so it reads over the map: no blur, glow or gradient. */
+.side > * {
+  background: var(--ground);
+}
+
 .panel > * {
   margin-top: 0;
 }
@@ -389,23 +394,54 @@ button.clock:focus-visible {
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(18rem, 30vw, 24rem);
+    --side-width: clamp(18rem, 30vw, 24rem);
+    grid-template-columns: minmax(0, 1fr) var(--side-width);
+    grid-template-rows: minmax(0, 1fr);
     gap: 1.5rem;
   }
 
+  /*
+   * The map spans the full width, beneath the side column. Its svg, and so the
+   * pan clamp, stops at the column, framing the hive left of it at fit; the hive
+   * draws on past the svg's edge, so a pan slides it under the column.
+   */
   .map {
+    grid-column: 1 / -1;
+    grid-row: 1;
     min-height: 0;
     display: flex;
+    overflow: hidden;
+    padding-right: calc(var(--side-width) + 1.5rem);
   }
 
   .map .hive-map {
     width: 100%;
     height: 100%;
+    overflow: visible;
   }
 
+  /* The zoom cluster keeps to the framed part, left of the column. */
+  .map .zoom-cluster {
+    right: calc(var(--side-width) + 2rem);
+  }
+
+  /* See-through: no backing of its own; presses between its panels reach the map. */
   .side {
+    grid-column: 2;
+    grid-row: 1;
+    z-index: 1;
     min-height: 0;
     overflow-y: auto;
+    pointer-events: none;
+  }
+
+  .side > * {
+    pointer-events: auto;
+  }
+
+  /* A little ground around the panel's text, so the map's lines never run up against it. */
+  .side > .panel {
+    padding: 0.5rem;
   }
 
   .screen > .almanac {

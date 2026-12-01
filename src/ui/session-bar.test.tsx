@@ -471,6 +471,59 @@ describe('the one-screen layout', () => {
 
   it('lets the side column shrink with the screen, from 18rem to 24rem', () => {
     const desktop = cssRules().filter((r) => r.media === '@media (min-width: 48rem) and (min-height: 37.5rem)');
-    expect(desktop.find((r) => r.sel === '.screen > .hive')?.body).toMatch(/grid-template-columns:\s*minmax\(0,\s*1fr\)\s*clamp\(18rem,\s*30vw,\s*24rem\)/);
+    const hive = desktop.find((r) => r.sel === '.screen > .hive')?.body;
+    expect(hive).toMatch(/--side-width:\s*clamp\(18rem,\s*30vw,\s*24rem\)/);
+    expect(hive).toMatch(/grid-template-columns:\s*minmax\(0,\s*1fr\)\s*var\(--side-width\)/);
+  });
+
+  describe('the see-through side column (#91)', () => {
+    const desktop = () => cssRules().filter((r) => r.media === '@media (min-width: 48rem) and (min-height: 37.5rem)');
+    const all = (sel: string) =>
+      cssRules()
+        .filter((r) => r.sel.split(',').map((x) => x.trim()).includes(sel))
+        .map((r) => r.body)
+        .join(';');
+
+    it('has no solid background of its own', () => {
+      expect(all('.side')).not.toMatch(/background/);
+    });
+
+    it('lays the map across the full width, beneath the column', () => {
+      const d = desktop();
+      expect(d.find((r) => r.sel === '.map')?.body).toMatch(/grid-column:\s*1\s*\/\s*-1/);
+      expect(d.find((r) => r.sel === '.side')?.body).toMatch(/grid-column:\s*2/);
+      expect(d.find((r) => r.sel === '.side')?.body).toMatch(/z-index:\s*\d/);
+    });
+
+    it('frames the hive left of the column at fit, and lets it pan under the column', () => {
+      const d = desktop();
+      // The svg, and so the pan clamp, stops at the column; the hive draws on past it, under the column.
+      expect(d.find((r) => r.sel === '.map')?.body).toMatch(/padding-right:\s*calc\(var\(--side-width\)\s*\+\s*1\.5rem\)/);
+      expect(d.find((r) => r.sel === '.map')?.body).toMatch(/overflow:\s*hidden/);
+      expect(d.find((r) => r.sel === '.map .hive-map')?.body).toMatch(/overflow:\s*visible/);
+    });
+
+    it('lets presses between the panels through to the map', () => {
+      const d = desktop();
+      expect(d.find((r) => r.sel === '.side')?.body).toMatch(/pointer-events:\s*none/);
+      expect(d.find((r) => r.sel === '.side > *')?.body).toMatch(/pointer-events:\s*auto/);
+    });
+
+    it('gives each panel a plain ground backing behind its text: no blur, glow or gradient', () => {
+      const body = all('.side > *');
+      expect(body).toMatch(/background:\s*var\(--ground\)/);
+      expect(body).not.toMatch(/blur|shadow|gradient/);
+    });
+  });
+
+  it('keeps the sign buttons still whatever the Inspector holds: the Inspector has a fixed height and scrolls inside itself', () => {
+    const body = cssRules()
+      .filter((r) => r.sel === '.inspector' && !r.media)
+      .map((r) => r.body)
+      .join(';');
+    expect(body).toMatch(/(^|[;\s])height:\s*6\.5rem/);
+    expect(body).not.toMatch(/min-height/);
+    expect(body).toMatch(/overflow-y:\s*auto/);
+    expect(body).toMatch(/flex:\s*none/);
   });
 });
