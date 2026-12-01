@@ -100,7 +100,7 @@ Spacing: hairline 0.15rem, xs 0.2rem, sm 0.5rem, md 0.75rem, lg 1rem, xl 2rem
 Radius: none 0
 North Star: "The Engraved Plate"
 Rules:
-- The Reagent Rule. Hue means element and nothing else.
+- The Reagent Rule. Hue means element and nothing else. Beyond qi in motion, an element-locked qliphah's symbol and its broken stroke (no fill) take its element's hue: the hue still means element, and the symbol is present.
 - The One Gold Rule. There is one gold.
 - The Glyph Rides With the Hue Rule. An element's colour never appears without its alchemical glyph somewhere it can be read, so colour is never the only signal.
 - The Single Face Rule. One serif family, one weight, three sizes (clock, label, body).
