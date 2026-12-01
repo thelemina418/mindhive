@@ -328,6 +328,27 @@ describe('the holding tab announces the end of a session or breather', () => {
     expect(tab.page.notices).toEqual(['sessionEnd']);
   });
 
+  it('on time in a hidden tab whose frames have stopped: one timer, set for the end the engine plans', () => {
+    const { b, tab, run } = focusing();
+    tab.page.hide();
+    // No frame at all from here: only the tab's own timer can announce.
+    b.pass(25 * MIN - 1_000);
+    expect(tab.page.notices).toEqual([]);
+    b.pass(1_000);
+    expect(tab.page.notices).toEqual(['sessionEnd']);
+
+    tab.page.show();
+    run(MIN);
+    tab.dispatch({ type: 'endFocus', at: b.now() });
+    tab.dispatch({ type: 'takeBreather', at: b.now() });
+    const length = tab.state.value.breather!.length * 1000;
+    tab.page.hide();
+    b.pass(length - 1_000);
+    expect(tab.page.notices).toEqual(['sessionEnd']);
+    b.pass(1_000);
+    expect(tab.page.notices).toEqual(['sessionEnd', 'breatherEnd']);
+  });
+
   it('never for a session ended before its plan', () => {
     const { b, tab, run } = focusing();
     run(10 * MIN);

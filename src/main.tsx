@@ -73,7 +73,7 @@ const loop = () => {
   requestAnimationFrame(loop);
 };
 requestAnimationFrame(loop);
-// Frames stop in a hidden tab; the clock keeps running there, so a session's end is still announced.
+// Frames stop in a hidden tab; the clock keeps running there. A session's or breather's end is announced on time by the tab's own one-shot timer (tab.ts), since the browser throttles this interval in a long-hidden tab.
 setInterval(() => host.frame(now()), 1_000);
 
 render(

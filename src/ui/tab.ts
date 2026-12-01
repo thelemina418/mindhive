@@ -1,5 +1,5 @@
 import { signal, type ReadonlySignal } from '@preact/signals';
-import { plannedEndReached, type Action, type GameState } from '../engine/engine';
+import { plannedEndReached, secondsToAnnouncedEnd, type Action, type GameState } from '../engine/engine';
 import { createSaveStore, type SaveStorage } from '../save/store';
 import { startAutosave } from '../save/autosave';
 import { createHost } from './host';
@@ -91,7 +91,31 @@ export function createTab({ storage, claims, page, now, fresh, id = Math.random(
   const held = signal(true);
   let mine: Claim = { tab: id, at: now() };
 
-  const freeze = () => void (held.value = false);
+  /**
+   * One one-shot timer for the next end the engine plans, so a hidden tab,
+   * whose frames stop and whose intervals the browser throttles, still
+   * announces it on time. Set again only when that end moves, so a timer
+   * set while visible is not replaced by one set from a throttled interval.
+   */
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let due: number | null = null;
+  const schedule = (at: number) => {
+    const left = held.value ? secondsToAnnouncedEnd(host.state.value) : null;
+    const next = left === null ? null : at + Math.ceil(left * 1000);
+    if (next !== null && due !== null && Math.abs(next - due) < 1000) return;
+    clearTimeout(timer);
+    due = next;
+    if (next !== null)
+      timer = setTimeout(() => {
+        due = null;
+        frame(now());
+      }, next - at);
+  };
+
+  const freeze = () => {
+    held.value = false;
+    schedule(now());
+  };
   const save = () => {
     if (held.value && store.save(host.state.value) === 'stale') freeze();
   };
@@ -118,6 +142,8 @@ export function createTab({ storage, claims, page, now, fresh, id = Math.random(
   startAutosave(save, page.doc);
   page.win.addEventListener('pagehide', save);
   claim();
+  // A save reopened mid-session or mid-breather has its end ahead already.
+  schedule(now());
 
   /** Brings the held hive up to `at`, announcing an end it passes, and saving one that changed the mode. */
   const frame = (at: number) => {
@@ -129,6 +155,7 @@ export function createTab({ storage, claims, page, now, fresh, id = Math.random(
     if (notice) page.notify(notice);
     // A session that ends by itself changes the cadence as End does.
     if (after.session.mode !== before.session.mode) save();
+    schedule(at);
   };
 
   return {
@@ -144,11 +171,13 @@ export function createTab({ storage, claims, page, now, fresh, id = Math.random(
       host.dispatch(action);
       // Every action that changed the game is saved at once, so a takeover never loses it.
       if (host.state.value !== before) save();
+      schedule(action.at);
     },
     useHere() {
       host.restart(store.load() ?? host.state.value, now());
       claim();
       reportVisibility();
+      schedule(now());
     },
     exportText: () => store.exportText(host.state.value),
     importText(text) {
@@ -159,6 +188,7 @@ export function createTab({ storage, claims, page, now, fresh, id = Math.random(
         return false;
       }
       host.replace(result.state);
+      schedule(now());
       return true;
     },
     clearSave() {
@@ -166,6 +196,7 @@ export function createTab({ storage, claims, page, now, fresh, id = Math.random(
       // As a freshly opened tab with no save starts: a new game from `fresh`, through the host's restart path.
       host.restart(fresh(), now());
       save();
+      schedule(now());
       return held.value;
     },
   };

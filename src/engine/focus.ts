@@ -38,6 +38,19 @@ export function plannedEndReached(state: GameState): boolean {
   return s.mode === 'focus' && s.minutes !== null && elapsedSeconds(state) >= s.minutes * 60;
 }
 
+/**
+ * The running seconds left until the next end the holding tab announces: a
+ * planned focus session's plan (none once reached, while paused, or for an
+ * untimed one), or a running breather's length. Null when none is ahead. The
+ * engine decides the end; the tab only sets its timer for it.
+ */
+export function secondsToAnnouncedEnd(state: GameState): number | null {
+  const s = state.session;
+  if (s.mode === 'focus') return s.minutes !== null && !s.paused && !plannedEndReached(state) ? s.minutes * 60 - elapsedSeconds(state) : null;
+  if (s.mode === 'breather' && state.breather) return Math.max(0, state.breather.length - state.breather.elapsed);
+  return null;
+}
+
 /** A planned session's running time past its plan, in seconds (overrun); zero before the plan, untimed or outside focus. */
 export function pastPlanSeconds(state: GameState): number {
   const s = state.session;
