@@ -1,0 +1,163 @@
+/** The bivouac on screen (spec 13, ADR 0010): the bar, the faint map, the Queen row in the column, and the jelly Inspector. */
+import { describe, expect, it } from 'vitest';
+import { render } from 'preact-render-to-string';
+import { signal } from '@preact/signals';
+import type { VNode } from 'preact';
+import { App, type Inspected } from './App';
+import { SwarmDialog } from './SwarmDialog';
+import { Grimoire } from './Grimoire';
+import { findAll, textContent } from './vnode.test-helper';
+import { cssRules } from './css.test-helper';
+import { D } from '../engine/num';
+import { apply, foundedHive, grimoireEntries, initialState, reveal, type Action, type Concept, type GameState } from '../engine/engine';
+
+type Node = VNode<Record<string, unknown> & { children?: unknown }>;
+const hasClass = (name: string) => (n: Node) => String(n.props.class ?? '').split(' ').includes(name);
+
+/** A first hive past ☿ and ♀ with a habit planned, swarmed into the bivouac holding `jelly` royal jelly. */
+const inBivouac = (jelly = 1e6, over: Partial<GameState> = {}): GameState => {
+  let s = reveal({ ...initialState(), unsealed: ['Mercury', 'Venus'], royalJelly: D(jelly) });
+  s = apply(s, { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+  s = { ...s, plan: { habit: s.habits[0]!.id, length: 25 } };
+  return reveal({ ...apply(s, { type: 'swarm', at: 0 }), ...over });
+};
+
+/** The bivouac's state after `found`: a founded hive, back in tending. */
+const founded = (s: GameState = inBivouac()) => apply(s, { type: 'found', at: 0 });
+
+const ui = (state: GameState, inspected = signal<Inspected | null>(null)) => {
+  const sent: Action[] = [];
+  const props = { state: signal(state), dispatch: (a: Action) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null) };
+  const tree = App(props);
+  const all = (match: (n: Node) => boolean) => findAll(tree, match);
+  const bar = () => all(hasClass('session-bar'))[0]!;
+  const side = () => all(hasClass('side'))[0]!;
+  const buttons = (within: unknown) => findAll(within, (n) => n.type === 'button');
+  const named = (within: unknown, name: string) => buttons(within).find((b) => textContent(b) === name);
+  return { sent, tree, all, bar, side, buttons, named, html: () => render(<App {...props} />) };
+};
+
+describe('the session bar in the bivouac', () => {
+  it('reads Bivouac, with Found the hive its one action', () => {
+    const v = ui(inBivouac());
+    expect(render(findAll(v.bar(), hasClass('status'))[0]!)).toContain('Bivouac');
+    const main = findAll(v.bar(), hasClass('bar-main'))[0]!;
+    expect(findAll(main, (n) => n.type === 'button').map(textContent)).toEqual(['Found the hive']);
+  });
+
+  it('sends found on Found the hive, stamped with the time', () => {
+    const v = ui(inBivouac());
+    (v.named(v.bar(), 'Found the hive')!.props.onClick as () => void)();
+    expect(v.sent).toEqual([{ type: 'found', at: 1234 }]);
+  });
+
+  it('offers no breather while one is banked: it waits for the founding', () => {
+    const v = ui(inBivouac(1e6, { banked: 600 }));
+    expect(textContent(v.bar())).not.toContain('Take breather');
+    expect(v.named(v.bar(), 'Found the hive')).toBeDefined();
+  });
+
+  it('reads Tending again once the hive is founded', () => {
+    expect(render(findAll(ui(founded()).bar(), hasClass('status'))[0]!)).toContain('Tending');
+  });
+});
+
+describe('the map in the bivouac', () => {
+  it('draws the next hive faintly, as founding would deploy it', () => {
+    const s = apply(inBivouac(), { type: 'buyQueen', item: 'kit', max: false, at: 0 });
+    const v = ui(s);
+    const maps = v.all(hasClass('map'));
+    expect(maps).toHaveLength(1);
+    expect(hasClass('bivouac')(maps[0]!)).toBe(true);
+    // The starting kit's cell, sealed in the hive laid out and open in the one founding deploys, is drawn open.
+    const deployed = foundedHive(s);
+    const kitCell = Object.keys(deployed.cells).find((k) => deployed.cells[k]!.kind === 'open' && s.hive.cells[k]!.kind !== 'open')!;
+    expect(kitCell).toBeDefined();
+    expect(v.html()).toMatch(new RegExp(`data-state="open" data-cell="${kitCell}"`));
+  });
+
+  it('is faint: the stylesheet lowers the bivouac map’s opacity', () => {
+    const body = cssRules()
+      .filter((r) => r.sel === '.map.bivouac .hive-map')
+      .map((r) => r.body)
+      .join(';');
+    const opacity = Number(body.match(/opacity:\s*([\d.]+)/)?.[1]);
+    expect(opacity).toBeGreaterThan(0);
+    expect(opacity).toBeLessThan(1);
+  });
+
+  it('is drawn in full once the hive is founded', () => {
+    expect(ui(founded()).all(hasClass('bivouac'))).toHaveLength(0);
+  });
+});
+
+describe('the side column in the bivouac', () => {
+  const queenRow = (v: ReturnType<typeof ui>) => findAll(v.side(), (n) => n.props['aria-label'] === 'Queen row');
+
+  it('holds the Queen row, and no Zodiac table', () => {
+    const v = ui(inBivouac());
+    expect(queenRow(v)).toHaveLength(1);
+    expect(findAll(v.side(), (n) => n.props['aria-label'] === 'Zodiac')).toHaveLength(0);
+  });
+
+  it('buys on a click there', () => {
+    const v = ui(inBivouac());
+    const item = findAll(queenRow(v), (n) => n.props['data-queen'] === 'kit')[0]!;
+    expect(item.props['aria-disabled']).toBeUndefined();
+    (item.props.onClick as (e: { shiftKey: boolean }) => void)({ shiftKey: false });
+    expect(v.sent).toEqual([{ type: 'buyQueen', item: 'kit', max: false, at: 1234 }]);
+  });
+
+  it('shows the Conduit bought at the end of the planet row', () => {
+    const s = apply(inBivouac(), { type: 'buyQueen', item: 'conduit', max: false, at: 0 });
+    const row = ui(s).all(hasClass('planet-bar'))[0]!;
+    expect(textContent(row)).toContain('Conduit · 1 left');
+  });
+});
+
+describe('tending after the founding', () => {
+  it('has no Queen row and no tab strip in the column', () => {
+    const v = ui(founded());
+    expect(findAll(v.side(), (n) => n.props['aria-label'] === 'Queen row')).toHaveLength(0);
+    expect(v.all((n) => n.props.role === 'tab')).toHaveLength(0);
+    expect(findAll(v.side(), (n) => n.props['aria-label'] === 'Zodiac')).toHaveLength(1);
+  });
+
+  it('opens the Inspector on the Queen levels bought, read-only, from the Ledger’s royal jelly', () => {
+    let s = inBivouac();
+    s = apply(s, { type: 'buyQueen', item: 'kit', max: false, at: 0 });
+    s = apply(s, { type: 'buyQueen', item: 'kit', max: false, at: 0 });
+    s = founded(s);
+    const inspected = signal<Inspected | null>(null);
+    const v = ui(s, inspected);
+    const jelly = findAll(v.all(hasClass('ledger')), (n) => n.type === 'button' && textContent(n).startsWith('Royal jelly'))[0]!;
+    (jelly.props.onClick as () => void)();
+    expect(inspected.value).toBe('queen');
+    const panel = ui(s, inspected).all(hasClass('inspector'))[0]!;
+    const text = textContent(panel);
+    expect(text).toContain('Starting kit · 2');
+    expect(text).toContain('2 ring-1 cells open in each new hive');
+    expect(findAll(panel, (n) => n.type === 'button')).toHaveLength(0);
+  });
+});
+
+describe('the Swarm dialog', () => {
+  it('says the jelly is spent in the bivouac, before the new hive is founded', () => {
+    const s = reveal({ ...initialState(), unsealed: ['Mercury', 'Venus'] });
+    const text = textContent(SwarmDialog({ state: s, open: signal(true), dispatch: () => {}, now: () => 0 }));
+    expect(text).toMatch(/bivouac/i);
+    expect(text).toMatch(/before .*found/i);
+  });
+});
+
+describe('the Grimoire', () => {
+  it('holds a Bivouac entry from the first swarm', () => {
+    const before = reveal({ ...initialState(), unsealed: ['Mercury', 'Venus'] });
+    expect(grimoireEntries(before).map((e) => e.concept)).not.toContain('Bivouac');
+    const s = inBivouac();
+    expect(grimoireEntries(s).map((e) => e.concept)).toContain('Bivouac');
+    const html = render(<Grimoire state={s} entry={signal<Concept | null>('Bivouac')} dispatch={() => {}} now={() => 0} />);
+    expect(html).toContain('Bivouac');
+    expect(html).toMatch(/Found the hive/);
+  });
+});

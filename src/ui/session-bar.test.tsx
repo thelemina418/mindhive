@@ -552,12 +552,12 @@ describe('the one-screen layout', () => {
     });
 
     it('gives each panel a plain ground backing behind its text only: no blur, glow or gradient', () => {
-      // The boxes the map shows through: the column, each panel's box, its padding and the tab's empty cells.
-      for (const box of ['.side > *', '.side > .panel', '.panel', '.side .panel', '.tab-panel', '.zodiac', '.queen', '.zodiac td']) {
+      // The boxes the map shows through: the column, each panel's box, its padding and the table's empty cells.
+      for (const box of ['.side > *', '.side > .panel', '.panel', '.side .panel', '.zodiac-tab', '.zodiac', '.queen', '.zodiac td']) {
         expect(all(box), box).not.toMatch(/background/);
       }
       // The text and controls carry the backing: the Inspector, the panel's lines and cards, the table's cells and the Queen row's items.
-      for (const text of ['.side .inspector', '.side .panel > :not(.tab-panel)', '.side .zodiac th', '.side .zodiac td:not(:empty)', '.side .queen li']) {
+      for (const text of ['.side .inspector', '.side .panel > :not(.zodiac-tab)', '.side .zodiac th', '.side .zodiac td:not(:empty)', '.side .queen li']) {
         expect(all(text), text).toMatch(/background:\s*var\(--ground\)/);
         expect(all(text), text).not.toMatch(/blur|shadow|gradient|glow/);
       }

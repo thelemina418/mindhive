@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { signal } from '@preact/signals';
-import { App, type Inspected, type PanelTab } from './App';
+import { App, type Inspected } from './App';
 import { findAll, textContent } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
@@ -14,7 +14,7 @@ const holding = (honey: number, state: GameState = initialState()): GameState =>
 /** One render of the App on the Zodiac tab, its dispatches collected; the table's sign buttons in order. */
 const ui = (state: GameState, inspected = signal<Inspected | null>(null)) => {
   const sent: Action[] = [];
-  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null), tab: signal<PanelTab>('zodiac') });
+  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null) });
   const rows = findAll(tree, (n) => n.props['aria-label'] === 'Zodiac');
   const signs = findAll(rows, (n) => n.type === 'button' && n.props['data-sign'] !== undefined);
   const head = findAll(tree, (n) => n.props['aria-label'] === 'Standing settings');

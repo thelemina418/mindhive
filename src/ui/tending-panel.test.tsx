@@ -1,9 +1,9 @@
-/** The report banner over the map, the tending panel's tabs, and the focus panel's readouts (09-look-and-feel.md). */
+/** The report banner over the map, the tending panel, and the focus panel's readouts (09-look-and-feel.md). */
 import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal, type Signal } from '@preact/signals';
 import type { VNode } from 'preact';
-import { App, type PanelTab, type Picked } from './App';
+import { App, type Picked } from './App';
 import { findAll } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
@@ -13,17 +13,14 @@ import { hiddenFocus, startFocus } from '../engine/focus.test-helper';
 type Node = VNode<Record<string, unknown> & { children?: unknown }>;
 const hasClass = (name: string) => (n: Node) => String(n.props.class ?? '').split(' ').includes(name);
 
-/** The App over `state` with the panel on `tab`, as a walkable tree and as HTML. */
-const ui = (state: GameState, opts: { tab?: Signal<PanelTab>; picked?: Signal<Picked | null>; drag?: Signal<Picked | null>; sent?: Action[] } = {}) => {
+/** The App over `state`, as a walkable tree and as HTML. */
+const ui = (state: GameState, opts: { picked?: Signal<Picked | null>; drag?: Signal<Picked | null>; sent?: Action[] } = {}) => {
   const sent = opts.sent ?? [];
-  const tab = opts.tab ?? signal<PanelTab>('zodiac');
-  const props = { state: signal(state), dispatch: (a: Action) => sent.push(a), now: () => 1234, picked: opts.picked ?? signal(null), drag: opts.drag ?? signal(null), inspected: signal(null), begin: signal(null), tab };
+  const props = { state: signal(state), dispatch: (a: Action) => sent.push(a), now: () => 1234, picked: opts.picked ?? signal(null), drag: opts.drag ?? signal(null), inspected: signal(null), begin: signal(null) };
   const tree = App(props);
   const all = (match: (n: Node) => boolean) => findAll(tree, match);
-  const tabs = () => all((n) => n.props.role === 'tab');
-  const tabNames = () => tabs().map((n) => n.props.children);
   const buttons = (within: unknown) => findAll(within, (n) => n.type === 'button').map((n) => n.props.children);
-  return { sent, tab, tree, all, tabs, tabNames, buttons, html: () => render(<App {...props} />) };
+  return { sent, tree, all, buttons, html: () => render(<App {...props} />) };
 };
 
 /** A first session of one minute, ended: back in tending, its summary standing. */
@@ -88,47 +85,21 @@ describe('the report banner', () => {
   });
 });
 
-describe('the tending panel’s tabs', () => {
-  const swarmed = () => reveal({ ...initialState(), swarms: 1 });
+describe('the tending panel', () => {
+  const swarmed = () => apply(apply(reveal({ ...initialState(), unsealed: ['Mercury', 'Venus'] }), { type: 'swarm', at: 0 }), { type: 'found', at: 0 });
 
-  it('shows no tab strip while the Zodiac is the only tab', () => {
-    expect(ui(zodiac()).tabs()).toHaveLength(0);
-  });
-
-  it('adds the Queen row’s tab as the game discloses it', () => {
-    expect(ui(swarmed()).tabNames()).toEqual(['Zodiac', 'Queen']);
-    expect(ui(citrinitas(1e9)).tabNames()).toEqual(['Zodiac', 'Queen']);
-  });
-
-  it('opens a tab on a click, in place of the one open', () => {
-    const tab = signal<PanelTab>('zodiac');
-    (ui(swarmed(), { tab }).tabs()[1]!.props.onClick as () => void)();
-    expect(tab.value).toBe('queen');
-    const v = ui(swarmed(), { tab });
-    expect(v.tabs().map((t) => t.props['aria-selected'])).toEqual([false, true]);
-    expect(v.all((n) => n.props['aria-label'] === 'Zodiac')).toHaveLength(0);
-    expect(v.all((n) => n.props['aria-label'] === 'Queen row')).toHaveLength(1);
-  });
-
-  it('falls back to the Zodiac when the tab chosen is not disclosed', () => {
-    const v = ui(initialState(), { tab: signal<PanelTab>('queen') });
-    expect(v.all((n) => n.props['aria-label'] === 'Zodiac')).toHaveLength(1);
-  });
-
-  it('scrolls the tab strip sideways rather than wrapping it', () => {
-    const strip = cssRules().find((r) => r.sel === '.tabs')!.body;
-    expect(strip).toMatch(/overflow-x:\s*auto/);
-    expect(strip).toMatch(/flex-wrap:\s*nowrap/);
-  });
-
-  it('names its tabs in small caps', () => {
-    const rules = cssRules().filter((r) => r.sel.split(',').map((s) => s.trim()).includes('.tabs button'));
-    expect(rules.some((r) => /font-variant(-caps)?:\s*small-caps/.test(r.body))).toBe(true);
+  it('has no tab strip: the Zodiac is its one table, the Queen row spent in the bivouac (spec 13)', () => {
+    for (const s of [zodiac(), swarmed(), citrinitas(1e9)]) {
+      const v = ui(s);
+      expect(v.all((n) => n.props.role === 'tab' || n.props.role === 'tablist')).toHaveLength(0);
+      expect(v.all((n) => n.props['aria-label'] === 'Zodiac')).toHaveLength(1);
+      expect(v.all((n) => n.props['aria-label'] === 'Queen row')).toHaveLength(0);
+    }
   });
 });
 
 describe('the Zodiac tab', () => {
-  const open = (state: GameState) => ui(state, { tab: signal<PanelTab>('zodiac') });
+  const open = (state: GameState) => ui(state);
   const table = (v: ReturnType<typeof ui>) => v.all((n) => n.type === 'table' && n.props['aria-label'] === 'Zodiac');
   const rows = (v: ReturnType<typeof ui>) => findAll(table(v), (n) => n.type === 'tr' && n.props['data-sign'] !== undefined);
 

@@ -136,8 +136,6 @@ describe('the side column’s fit', () => {
   const ABOVE = 168;
   /** A readout line in the panel (the calm line, the breather note, the Stone bar or Multiplicatio) at a line-height of 1.35. */
   const LINE = 1.35 * REM;
-  /** The tab strip, until the Queen tab leaves tending (ticket 5). Measured. */
-  const TABS = 26;
   /** The Zodiac's numerals, I to III, at 0.8rem. Measured. */
   const THEAD = 15.3;
   /** The Inspector's box: its fixed height, its padding and its border. */
@@ -168,7 +166,7 @@ describe('the side column’s fit', () => {
   /** The hive's padding beneath the column. */
   const below = () => shorthand('.hive', 'padding', 2, cssRules().filter((r) => !r.media));
 
-  /** The fullest column: a breather in Rubedo past the first Stone (calm line, Stone bar, Multiplicatio), three settings, the tab strip and twelve rows of decans. */
+  /** The fullest column: a breather in Rubedo past the first Stone (calm line, Stone bar, Multiplicatio), three settings and twelve rows of decans. */
   const fullest = () => {
     const gap = length('.side', 'gap');
     const pad = 2 * shorthand('.side > .panel', 'padding');
@@ -176,7 +174,7 @@ describe('the side column’s fit', () => {
     const settings = 3 * length('.side', '--setting-row') + shorthand('.standing', 'margin', 2, cssRules().filter((r) => !r.media));
     const spacing = length('.side .zodiac', 'border-spacing');
     const table = spacing + THEAD + spacing + 12 * (length('.side', '--zodiac-row') + spacing);
-    return inspectorBox() + gap + pad + lines + settings + TABS + length('.side .tabs', 'margin-bottom') + table;
+    return inspectorBox() + gap + pad + lines + settings + table;
   };
 
   it.each([
@@ -200,7 +198,7 @@ describe('the side column’s fit', () => {
   });
 
   it('keeps the standing settings and the first Zodiac rows on the first screen below 800px tall', () => {
-    const head = inspectorBox() + length('.side', 'gap') + shorthand('.side > .panel', 'padding') + 3 * (LINE + 0.25 * REM) + 3 * length('.side', '--setting-row') + TABS + THEAD;
+    const head = inspectorBox() + length('.side', 'gap') + shorthand('.side > .panel', 'padding') + 3 * (LINE + 0.25 * REM) + 3 * length('.side', '--setting-row') + THEAD;
     expect(head + 3 * length('.side', '--zodiac-row')).toBeLessThanOrEqual(768 - ABOVE - below());
   });
 });

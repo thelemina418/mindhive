@@ -173,7 +173,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Swarm: {
     title: 'Swarm',
-    body: 'Once ☿ and ♀ are unsealed, the hive can swarm from tending. The hive is refounded with a new arrangement of qliphoth, each a little harder than the last. Honey, Tide, placement, conquests, sign levels and sigil allowance not bought with jelly reset. Planet levels, attunements, focus time, unsealed planets, royal jelly and the Queen row are kept: an unsealed planet’s sanctum waits as an ordinary qliphah. A swarm pays royal jelly.',
+    body: 'Once ☿ and ♀ are unsealed, the hive can swarm from tending. It pays royal jelly and leads into the bivouac, where the next hive waits to be founded with new qliphoth, each a little harder. Honey, Tide, placement, conquests, sign levels and sigil allowance not bought with jelly reset. Planet levels, attunements, focus time, unsealed planets, royal jelly and the Queen row are kept: an unsealed planet’s sanctum waits as an ordinary qliphah.',
   },
   'Royal jelly': {
     title: 'Royal jelly',
@@ -181,7 +181,11 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   'Queen row': {
     title: 'Queen row',
-    body: `The Queen row spends royal jelly on what no swarm takes away. Starting honey opens each new hive with honey. The honey multiplier adds ${Math.round(TUNING.queen.multiplier.step * 100)}% honey at the Heart per level. The conquest multiplier counts diverted qi ${TUNING.queen.conquest.step} more times against resistance per level. Conduit adds a Conduit to every hive. The starting kit opens cells beside the Heart as conquered; they pay no jelly. Each level costs more than the last. Click buys one; shift-click buys all jelly covers.`,
+    body: `The Queen row spends royal jelly on what no swarm takes away. Starting honey opens each new hive with honey. The honey multiplier adds ${Math.round(TUNING.queen.multiplier.step * 100)}% honey at the Heart per level. The conquest multiplier counts diverted qi ${TUNING.queen.conquest.step} more times against resistance per level. Conduit adds a Conduit to every hive. The starting kit opens cells beside the Heart as conquered; they pay no jelly. Each level costs more. In the bivouac, click buys one; shift-click buys all jelly covers.`,
+  },
+  Bivouac: {
+    title: 'Bivouac',
+    body: 'A swarm leads into the bivouac. The old hive is gone; the next one is drawn faintly from its seed. Here, and only here, royal jelly is spent on the Queen row, each purchase shown at once. No focus session or breather begins here; a banked breather waits. Found the hive ends it, and the new hive opens with everything bought. Auto-swarm passes through by itself.',
   },
   Mars: {
     title: '♂ Mars',

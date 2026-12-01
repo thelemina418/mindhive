@@ -154,14 +154,12 @@
   transition: opacity 150ms ease-out, stroke-width 150ms ease-out;
 }
 
-.tabs button,
 .planet-row button,
 .zodiac button {
   transition: opacity 150ms ease-out, border-color 150ms ease-out;
 }
 
-/* A new tab's contents, and the Inspector's on a new selection, fade in where the old ones stood. */
-.tab-panel,
+/* The Inspector's contents on a new selection fade in where the old ones stood. */
 .inspector {
   animation: fade-in 150ms ease-out;
 }

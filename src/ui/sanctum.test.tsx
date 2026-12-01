@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
-import { App, type PanelTab } from './App';
+import { App } from './App';
 import { apply, initialState, type GameState } from '../engine/engine';
 import { besideSanctum, conquerSanctum } from '../engine/sanctum.test-helper';
 import { cssRules } from './css.test-helper';
 
 const noop = () => {};
-const html = (s: GameState, tab: PanelTab = 'zodiac') =>
-  render(<App state={signal(s)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} tab={signal(tab)} />);
+const html = (s: GameState) =>
+  render(<App state={signal(s)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
 
 /** The planet row's planets, as their names read. */
 const row = (s: GameState): string[] => [...html(s).matchAll(/data-planet="\w+" aria-label="([^"]*)"/g)].map((m) => m[1]!);

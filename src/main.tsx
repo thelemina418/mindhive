@@ -1,6 +1,6 @@
 import { render } from 'preact';
 import { signal } from '@preact/signals';
-import { App, type BeginDraft, type Inspected, type PanelTab, type Picked, type Pointer, type View } from './ui/App';
+import { App, type BeginDraft, type Inspected, type Picked, type Pointer, type View } from './ui/App';
 import { listenForSheetDismissal } from './ui/BeginFocusDialog';
 import { Elsewhere } from './ui/Elsewhere';
 import { leaveFinaleByKey } from './ui/Finale';
@@ -47,8 +47,6 @@ listenForSheetDismissal(document, begin);
 const view = signal<View>('hive');
 // Whether the swarm confirmation is open.
 const swarming = signal(false);
-// The tending panel's tab chosen.
-const tab = signal<PanelTab>('zodiac');
 // Reduced motion, as the player's system asks: the qi holds still, and the stylesheet stops every fade.
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const still = signal(motion.matches);
@@ -94,7 +92,6 @@ render(
       begin={begin}
       view={view}
       entry={entry}
-      tab={tab}
       still={still}
       viewport={viewport}
       swarming={swarming}

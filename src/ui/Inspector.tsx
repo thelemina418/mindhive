@@ -4,7 +4,7 @@ import { inHue } from './ElementSymbol';
 import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
 import { textPresentation } from './glyph';
 import { heartStoneLines } from './Stone';
-import { honeyLines, inspectDecan, inspectPath, inspectPlanet, inspectQueen, inspectSign, sanctumName } from './inspectReadouts';
+import { honeyLines, inspectDecan, inspectPath, inspectPlanet, inspectQueen, inspectQueenLevels, inspectSign, sanctumName } from './inspectReadouts';
 import {
   absorbedShare,
   nextPoint,
@@ -138,12 +138,17 @@ export interface InspectorProps {
   idle?: boolean;
 }
 
-/** What the Inspector shows: a cell of the hive, a sign of the zodiac row, a decan, an item of the Queen row, a path on the map, a planet of the planet row or the auto-swarm setting. */
-export type Inspected = Hex | Sign | Decan | QueenItem | PathName | Planet | 'autoSwarm';
+/**
+ * What the Inspector shows: a cell of the hive, a sign of the zodiac row, a
+ * decan, an item of the Queen row, a path on the map, a planet of the planet
+ * row, the auto-swarm setting, or the Queen levels bought (`queen`, from the
+ * Ledger's royal jelly).
+ */
+export type Inspected = Hex | Sign | Decan | QueenItem | PathName | Planet | 'autoSwarm' | 'queen';
 
-/** The cell `inspected` names, or null when it names a sign, decan, Queen item, path, planet or auto-swarm. */
+/** The cell `inspected` names, or null when it names a sign, decan, Queen item, path, planet, auto-swarm or the Queen levels. */
 export const inspectedCell = (inspected: Inspected): Hex | null =>
-  inspected === 'autoSwarm' || isSign(inspected) || isDecan(inspected) || isQueenItem(inspected) || isPath(inspected) || isPlanet(inspected) ? null : inspected;
+  inspected === 'autoSwarm' || inspected === 'queen' || isSign(inspected) || isDecan(inspected) || isQueenItem(inspected) || isPath(inspected) || isPlanet(inspected) ? null : inspected;
 
 /**
  * The fixed Inspector panel: the clicked cell's, sign's or Queen item's readout, one line
@@ -153,7 +158,9 @@ export function Inspector({ state, rates, inspected, dispatch, now, idle = false
   // Auto-swarm has a panel of its own, with a threshold to type and a switch.
   if (inspected === 'autoSwarm') return AutoSwarmInspector({ state, dispatch, now });
   const cell = inspectedCell(inspected);
-  const lines = isSign(inspected)
+  const lines = inspected === 'queen'
+    ? inspectQueenLevels(state)
+    : isSign(inspected)
     ? inspectSign(inspected, state, rates)
     : isDecan(inspected)
       ? inspectDecan(inspected, state)

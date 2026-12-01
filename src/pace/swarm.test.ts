@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYERS } from './registry';
 import { runPace, type TendingMove } from './run';
-import { apply, canSwarm, canTarget, divertedInto, cellsWithin, HIVE_RADIUS, initialState, isSession, QUEEN_ITEMS, queenCost, TUNING, type GameState } from '../engine/engine';
+import { apply, canSwarm, canTarget, divertedInto, cellsWithin, HIVE_RADIUS, initialState, isSession, QUEEN_ITEMS, queenCost, reveal, TUNING, type GameState } from '../engine/engine';
 import { D, gt } from '../engine/num';
 import { openToTheAbyss, supernals } from './citrinitas.test-helper';
 
@@ -81,7 +81,7 @@ describe.each(['plain', 'searching'] as const)('the %s player’s Queen row buys
   });
 
   it('buy the cheapest next level first, one at a time through apply, until none is affordable', () => {
-    const s: GameState = { ...initialState(), swarms: 1, royalJelly: D(100), queen: { kit: TUNING.queen.kit.cap } };
+    const s: GameState = { ...initialState(), swarms: 1, royalJelly: D(100), queen: { kit: TUNING.queen.kit.cap }, bivouac: true };
     const after = buyMove.tend(s, 0, null);
     expect(after.queen.kit).toBe(TUNING.queen.kit.cap);
     // Whatever is left is below every item's next cost, and each bought level was the cheapest when bought.
@@ -106,6 +106,35 @@ describe.each(['plain', 'searching'] as const)('the %s player’s Queen row buys
   it('buy nothing with no jelly', () => {
     const s = initialState();
     expect(buyMove.tend(s, 0, null)).toBe(s);
+  });
+
+  it('buy nothing outside the bivouac', () => {
+    const s: GameState = reveal({ ...initialState(), swarms: 1, royalJelly: D(100) });
+    expect(buyMove.tend(s, 0, null)).toBe(s);
+  });
+});
+
+describe.each(['plain', 'searching'] as const)('the %s player’s founding', (player) => {
+  const moves = PLAYERS[player];
+  const foundMove = moves.find((m) => m.id === 'found-the-hive')!;
+
+  it('comes right after the Queen row buys, before anything else is bought', () => {
+    const ids = moves.map((m) => m.id);
+    expect(ids.indexOf('found-the-hive')).toBe(ids.indexOf('buy-queen-cheapest') + 1);
+  });
+
+  it('founds the hive through apply after a swarm, with the Queen levels bought in the bivouac', () => {
+    const swarmed = apply({ ...pastVenus(['0,1']), royalJelly: D(1e6) }, { type: 'swarm', at: 0 });
+    expect(swarmed.bivouac).toBe(true);
+    const bought = moves.find((m) => m.id === 'buy-queen-cheapest')!.tend(swarmed, 0, null);
+    const founded = foundMove.tend(bought, 0, null);
+    expect(founded.bivouac).toBe(false);
+    expect(founded).toEqual(apply(bought, { type: 'found', at: 0 }));
+  });
+
+  it('does nothing outside the bivouac', () => {
+    const s = pastVenus([]);
+    expect(foundMove.tend(s, 0, null)).toBe(s);
   });
 });
 
@@ -134,6 +163,8 @@ describe.each(['plain', 'searching'] as const)('the %s player across hives', (pl
     const swarmTendings = report.tendings.flatMap((t, i) => (t.swarms > (report.tendings[i - 1]?.swarms ?? 0) ? [i] : []));
     expect(swarmTendings.length).toBe(report.state.swarms);
     for (const i of swarmTendings) expect(seen[i]!.conqueredSinceLast === false || seen[i]!.nothingLeft).toBe(true);
+    // Every swarm founded its hive in the same tending: no tending is left in the bivouac.
+    expect(report.state.bivouac).toBe(false);
     // Every focus session has ended by its tending: a move made in focus would be refused.
     expect(new Set(seen.map((t) => t.mode))).toEqual(new Set(['tending']));
     // Focus sessions keep running in the hive the first swarm founded.

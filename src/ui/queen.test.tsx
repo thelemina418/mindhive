@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { signal } from '@preact/signals';
-import { App, type Inspected, type PanelTab } from './App';
+import { App, type Inspected } from './App';
 import { findAll } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
-import { initialState, NONE_AWAY, reveal, TUNING, type Action, type GameState } from '../engine/engine';
+import { initialState, reveal, TUNING, type Action, type GameState } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';
 
-/** A state after the first swarm holding `jelly` royal jelly and the given Queen levels, its reveals applied. */
+/** A state in the bivouac after the first swarm, holding `jelly` royal jelly and the given Queen levels, its reveals applied. */
 const swarmed = (jelly: number, queen: GameState['queen'] = {}, state: GameState = initialState()): GameState =>
-  reveal({ ...state, swarms: 1, royalJelly: D(jelly), queen });
+  reveal({ ...state, swarms: 1, royalJelly: D(jelly), queen, bivouac: true });
 
 /** One render of the App, its dispatches collected; the Queen row's buttons by item. */
 const ui = (state: GameState, inspected = signal<Inspected | null>(null)) => {
   const sent: Action[] = [];
-  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null), tab: signal<PanelTab>('queen') });
+  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null) });
   const rows = findAll(tree, (n) => n.props['aria-label'] === 'Queen row');
   const items = findAll(rows, (n) => n.type === 'button');
   const item = (name: string) => items.find((b) => b.props['data-queen'] === name)!;
@@ -27,11 +27,14 @@ const ui = (state: GameState, inspected = signal<Inspected | null>(null)) => {
 const { startingHoney, multiplier, conquest, conduit, kit } = TUNING.queen;
 
 describe('the Queen row', () => {
-  it('is absent before the first swarm, however much jelly is held', () => {
+  it('is absent outside the bivouac, however much jelly is held: before the first swarm, in tending after it and in focus', () => {
     expect(ui(reveal({ ...initialState(), royalJelly: D(100) })).rows).toHaveLength(0);
+    const founded = { ...swarmed(1000), bivouac: false };
+    expect(ui(founded).rows).toHaveLength(0);
+    expect(ui(startFocus(founded, 0)).rows).toHaveLength(0);
   });
 
-  it('shows its five items in order once the hive has swarmed', () => {
+  it('shows its five items in order in the bivouac', () => {
     const { rows, items } = ui(swarmed(0));
     expect(rows).toHaveLength(1);
     expect(items.map((b) => b.props['data-queen'])).toEqual(['startingHoney', 'multiplier', 'conquest', 'conduit', 'kit']);
@@ -68,20 +71,6 @@ describe('the Queen row', () => {
       { type: 'buyQueen', item: 'conduit', max: false, at: 1234 },
       { type: 'buyQueen', item: 'multiplier', max: true, at: 1234 },
     ]);
-  });
-
-  it('sends nothing while an honesty report is owed', () => {
-    const u = ui(swarmed(1000, {}, { ...initialState(), honesty: { ...NONE_AWAY, awaySeconds: 60 } }));
-    u.click('conduit');
-    expect(u.sent).toEqual([]);
-  });
-
-  it('is shown in focus with every item disabled: a click selects and never buys', () => {
-    const v = ui(startFocus(swarmed(1000), 0));
-    expect(v.rows).toHaveLength(1);
-    expect(v.items.every((b) => b.props['aria-disabled'] === true)).toBe(true);
-    v.click('startingHoney');
-    expect(v.sent).toEqual([]);
   });
 
   it('uses gold and ground only, never an element hue', () => {

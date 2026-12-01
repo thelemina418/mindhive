@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal, type Signal } from '@preact/signals';
 import type { VNode } from 'preact';
-import { App, type Inspected, type PanelTab, type Picked } from './App';
+import { App, type Inspected, type Picked } from './App';
 import { findAll } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
@@ -18,7 +18,7 @@ const A: Hex = { q: 1, r: 0 };
 /** The App over `state`, as a walkable tree and as HTML, its dispatches collected. */
 const ui = (
   state: GameState,
-  opts: { picked?: Signal<Picked | null>; drag?: Signal<Picked | null>; inspected?: Signal<Inspected | null>; tab?: Signal<PanelTab>; sent?: Action[] } = {},
+  opts: { picked?: Signal<Picked | null>; drag?: Signal<Picked | null>; inspected?: Signal<Inspected | null>; sent?: Action[] } = {},
 ) => {
   const sent = opts.sent ?? [];
   const props = {
@@ -29,7 +29,6 @@ const ui = (
     drag: opts.drag ?? signal<Picked | null>(null),
     inspected: opts.inspected ?? signal<Inspected | null>(null),
     begin: signal(null),
-    ...(opts.tab ? { tab: opts.tab } : {}),
   };
   const tree = App(props);
   const all = (match: (n: Node) => boolean) => findAll(tree, match);
@@ -62,24 +61,8 @@ describe('the first screen', () => {
     expect(signs.filter(hasClass('sealed'))).toHaveLength(10);
   });
 
-  it('shows no tab strip while the Zodiac is the only tab', () => {
+  it('shows no tab strip', () => {
     expect(ui(initialState()).all((n) => n.props.role === 'tab')).toHaveLength(0);
-  });
-});
-
-describe('the tending panel’s tabs', () => {
-  const swarmed = () => reveal({ ...initialState(), swarms: 1 });
-  const tabNames = (v: ReturnType<typeof ui>) => v.all((n) => n.props.role === 'tab').map((n) => n.props.children);
-
-  it('are the Zodiac and, from the first swarm, the Queen row: no Glyphs, no Planets', () => {
-    expect(tabNames(ui(swarmed()))).toEqual(['Zodiac', 'Queen']);
-    expect(tabNames(ui(reveal({ ...initialState(), swarms: 1, unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'] })))).toEqual(['Zodiac', 'Queen']);
-  });
-
-  it('open on the Zodiac', () => {
-    const v = ui(swarmed());
-    expect(v.all((n) => n.props.role === 'tab').map((t) => t.props['aria-selected'])).toEqual([true, false]);
-    expect(v.all((n) => n.props['aria-label'] === 'Zodiac')).toHaveLength(1);
   });
 });
 

@@ -66,8 +66,8 @@ describe('the diagrams’ text', () => {
 });
 
 describe('the labels', () => {
-  it('set the bar’s status word, the ledger’s names and the tab names in small caps', () => {
-    for (const sel of ['.session-bar .status', '.ledger .name', '.tabs button']) {
+  it('set the bar’s status word and the ledger’s names in small caps', () => {
+    for (const sel of ['.session-bar .status', '.ledger .name']) {
       expect(declares(sel, /font-variant(-caps)?\s*:\s*small-caps/), sel).toBe(true);
       expect(declares(sel, /font-size\s*:\s*0\.8rem/), sel).toBe(true);
     }

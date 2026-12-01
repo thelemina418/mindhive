@@ -41,6 +41,8 @@ export function SwarmDialog({ state, open, dispatch, now }: SwarmDialogProps) {
         </div>
       </div>
       <p class="readout">{`+${fmt(jellyGain(state))} royal jelly`}</p>
+      {/* The swarm stops in the bivouac (spec 13): the jelly is spent there, before the next hive is founded. */}
+      <p>Royal jelly is spent in the bivouac, before the new hive is founded.</p>
       <p class="swarm-actions">
         <button type="button" onClick={close}>
           Cancel

@@ -28,6 +28,7 @@ import {
   resistanceLeft,
   swarmOnStall,
   buyQueenCheapest,
+  foundTheHive,
   targetGoalSanctumFirst,
   unplaced,
   type Piece,
@@ -182,7 +183,7 @@ function targetGoalFirstSoonestOnTheWay(state: GameState, at: number): GameState
 
 /**
  * The searching player’s tending, in order: swarm on a stall (in Rubedo,
- * only a whole cycle with nothing conquered, #63), buy Queen levels, buy signs, then decans, keep auto-swarm at the
+ * only a whole cycle with nothing conquered, #63), buy Queen levels in the bivouac and found the hive, buy signs, then decans, keep auto-swarm at the
  * last swarm's jelly, attune habits to ♄, ♂ and ♃, place the allowance,
  * place Kronos, build a meeting beside the Abyss and the Spirit route into
  * the Heart (the plain player's Citrinitas and Rubedo rules, #30, #62), then target.
@@ -190,6 +191,7 @@ function targetGoalFirstSoonestOnTheWay(state: GameState, at: number): GameState
 export const SEARCHING: Player = [
   { id: 'swarm-on-stall', tend: swarmOnStall },
   { id: 'buy-queen-cheapest', tend: buyQueenCheapest },
+  { id: 'found-the-hive', tend: foundTheHive },
   { id: 'buy-cheapest-affordable', tend: buyCheapestAffordable },
   { id: 'buy-decans-cheapest', tend: buyDecansCheapest },
   { id: 'set-auto-swarm', tend: setAutoSwarmToLastSwarm },

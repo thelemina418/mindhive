@@ -11,12 +11,13 @@ export function timer(seconds: number): string {
 }
 
 /** The mode as the bar knows it: the key the stylesheet reads as `data-mode`. */
-type BarMode = 'tending' | 'in-focus' | 'paused' | 'breather';
+type BarMode = 'tending' | 'in-focus' | 'paused' | 'breather' | 'bivouac';
 
 function barMode(state: GameState): BarMode {
   const { session } = state;
   if (session.mode === 'focus') return session.paused ? 'paused' : 'in-focus';
-  return state.breather ? 'breather' : 'tending';
+  if (state.breather) return 'breather';
+  return state.bivouac ? 'bivouac' : 'tending';
 }
 
 const STATUS_WORD: Record<BarMode, string> = {
@@ -24,6 +25,7 @@ const STATUS_WORD: Record<BarMode, string> = {
   'in-focus': 'In focus',
   paused: 'Paused',
   breather: 'Breather',
+  bivouac: 'Bivouac',
 };
 
 /** The mode as the bar reports it: a status word, never a colour. */
@@ -44,7 +46,7 @@ function habitLabel(state: GameState, habit: string | null): string | null {
  * then in overrun counts up past the plan (`over`) with the line full; an
  * untimed one counts up and leaves it empty, and a breather runs it down. In
  * tending the clock shows the plan's length (`0:00` for untimed), or nothing
- * with no plan, and the line is empty.
+ * with no plan, and the line is empty; in the bivouac it shows nothing.
  */
 export function sessionClock(state: GameState): {
   seconds: number | null;
@@ -68,6 +70,8 @@ export function sessionClock(state: GameState): {
     const left = Math.max(0, length - elapsed);
     return { seconds: left, share: length > 0 ? left / length : 0 };
   }
+  // The bivouac plans nothing: no session begins until the hive is founded.
+  if (state.bivouac) return { seconds: null, share: 0 };
   const planned = plannedBegin(state);
   return { seconds: planned ? (planned.minutes ?? 0) * 60 : null, share: 0 };
 }
@@ -111,9 +115,11 @@ function ClockMark({ paused }: { paused: boolean }) {
  */
 export function SessionBar({ state, dispatch, now, begin, view, beginFocus, views }: SessionBarProps) {
   const s = state;
-  const send = (type: 'pause' | 'resume' | 'endFocus' | 'endBreather' | 'takeBreather' | 'skipBreather') => () => dispatch({ type, at: now() });
+  const send = (type: 'pause' | 'resume' | 'endFocus' | 'endBreather' | 'takeBreather' | 'skipBreather' | 'found') => () => dispatch({ type, at: now() });
   const focus = s.session.mode === 'focus';
-  const tending = !focus && !s.breather;
+  // The bivouac (spec 13): Found the hive is its one action, and no session or breather begins.
+  const bivouac = s.bivouac;
+  const tending = !focus && !s.breather && !bivouac;
   const clock = sessionClock(s);
   const banked = breatherLength(s);
   // A banked breather asks Take or Skip first: Begin, its sheet and the views wait on the choice.
@@ -181,6 +187,10 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
               ) : s.breather ? (
                 <button type="button" onClick={send('endBreather')}>
                   Return early
+                </button>
+              ) : bivouac ? (
+                <button type="button" onClick={send('found')}>
+                  Found the hive
                 </button>
               ) : choosing ? (
                 // Only the choice: take the breather now, or forfeit it.

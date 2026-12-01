@@ -151,7 +151,14 @@ export function swarmOnStall(state: GameState, at: number, previous: GameState |
 }
 
 /**
- * Spends royal jelly on the Queen row, only through `apply`: while any
+ * Founds the hive through `apply` when in the bivouac (spec 13, ADR 0010),
+ * after the Queen row buys: a swarm the players take stops there, and no
+ * focus session can begin until the hive is founded.
+ */
+export const foundTheHive = (state: GameState, at: number): GameState => (state.bivouac ? apply(state, { type: 'found', at }) : state);
+
+/**
+ * Spends royal jelly on the Queen row, in the bivouac, only through `apply`: while any
  * item's next level is affordable, buys one level of the one whose next
  * level costs least, the row's order on a tie (#60, Pace runner: as it buys
  * signs). An item at its cap is passed over.
@@ -164,7 +171,7 @@ export function buyQueenCheapest(state: GameState, at: number): GameState {
       .sort((a, b) => a.cost.cmp(b.cost))[0];
     if (!cheapest || !gte(s.royalJelly, cheapest.cost)) return s;
     const next = apply(s, { type: 'buyQueen', item: cheapest.item, max: false, at });
-    // Refused (outside tending, or an honesty report owed): nothing more to buy now.
+    // Refused (outside the bivouac): nothing more to buy now.
     if (next === s) return s;
     s = next;
   }
