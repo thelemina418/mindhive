@@ -3,7 +3,7 @@ import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import { App } from './App';
 import { SessionSummary } from './SessionSummary';
-import { findAll, findButton as button } from './vnode.test-helper';
+import { findAll, textContent, findButton as button } from './vnode.test-helper';
 import { D } from '../engine/num';
 import { advance, advanceTo, apply, goal, initialState, keyOf, type Action, type GameState } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';
@@ -157,7 +157,7 @@ describe('App', () => {
       const sent: Action[] = [];
       const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 99, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null) });
       const html = render(<App state={signal(state)} dispatch={noop} now={() => 99} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
-      const buttons = findAll(tree, (n) => n.type === 'button').map((n) => n.props['aria-label'] ?? n.props.children);
+      const buttons = findAll(tree, (n) => n.type === 'button').map((n) => n.props['aria-label'] ?? (typeof n.props.children === 'string' ? n.props.children : textContent(n)));
       return { sent, tree, html, buttons };
     };
 
@@ -189,11 +189,11 @@ describe('App', () => {
 
     it('shows the hive, honey, the planet row, the Zodiac, the clock (which pauses) and End', () => {
       const v = ui(focusing());
-      // The bar's two, then the planet row's seven, which pick up nothing in focus.
-      expect(v.buttons.slice(0, 2)).toEqual(['Pause', 'End']);
-      expect(v.buttons.slice(2, 9)).toEqual(['☽ Moon · 1 left', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 0 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
+      // The bar's two, the ledger's honey, then the planet row's seven, which pick up nothing in focus.
+      expect(v.buttons.slice(0, 3)).toEqual(['Pause', 'End', 'Honey · 377']);
+      expect(v.buttons.slice(3, 10)).toEqual(['☽ Moon · 1 left', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 0 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
       // Then the Zodiac's twelve signs, disabled.
-      expect(v.buttons.slice(9)).toHaveLength(12);
+      expect(v.buttons.slice(10)).toHaveLength(12);
       expect(v.html.replace(/<[^>]+>/g, '')).toContain('Honey · 377');
       // 377 honey: ♌ 50 + 80 + 128, ♋ 80 + 128.
       expect(v.html).toContain('Leo · 0 · 50 · ×3');

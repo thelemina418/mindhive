@@ -4,7 +4,7 @@ import { inHue } from './ElementSymbol';
 import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
 import { textPresentation } from './glyph';
 import { heartStoneLines } from './Stone';
-import { inspectDecan, inspectPath, inspectPlanet, inspectQueen, inspectSign, sanctumName } from './inspectReadouts';
+import { honeyLines, inspectDecan, inspectPath, inspectPlanet, inspectQueen, inspectSign, sanctumName } from './inspectReadouts';
 import {
   absorbedShare,
   nextPoint,
@@ -20,6 +20,7 @@ import {
   signInfo,
   targetUnlocked,
   CATALOGUE,
+  HEART,
   isMapped,
   inTheAbyss,
   keyOf,
@@ -130,6 +131,8 @@ export interface InspectorProps {
   dispatch: (action: Action) => void;
   /** Wall-clock ms, stamping the actions sent. */
   now: () => number;
+  /** Whether nothing is chosen and the Heart's readout stands in: then without its breakdown, which shows once the Heart or honey is clicked. */
+  idle?: boolean;
 }
 
 /** What the Inspector shows: a cell of the hive, a sign of the zodiac row, a decan, an item of the Queen row, a path on the map, a planet of the planet row or the auto-swarm setting. */
@@ -143,12 +146,12 @@ export const inspectedCell = (inspected: Inspected): Hex | null =>
  * The fixed Inspector panel: the clicked cell's, sign's or Queen item's readout, one line
  * each. A sanctum's name line is dim, as its planet's glyph is on the map.
  */
-export function Inspector({ state, rates, inspected, dispatch, now }: InspectorProps) {
+export function Inspector({ state, rates, inspected, dispatch, now, idle = false }: InspectorProps) {
   // Auto-swarm has a panel of its own, with a threshold to type and a switch.
   if (inspected === 'autoSwarm') return AutoSwarmInspector({ state, dispatch, now });
   const cell = inspectedCell(inspected);
   const lines = isSign(inspected)
-    ? inspectSign(inspected, state)
+    ? inspectSign(inspected, state, rates)
     : isDecan(inspected)
       ? inspectDecan(inspected, state)
       : isQueenItem(inspected)
@@ -169,6 +172,14 @@ export function Inspector({ state, rates, inspected, dispatch, now }: InspectorP
           {inHue(textPresentation(line))}
         </p>
       ))}
+      {/* The Heart shows how its honey is made, factor by factor (spec 12). */}
+      {cell && !idle && keyOf(cell) === keyOf(HEART) && (
+        <section class="breakdown" aria-label="How honey is made">
+          {honeyLines(state, rates).map((line, i) => (
+            <p key={i}>{inHue(textPresentation(line))}</p>
+          ))}
+        </section>
+      )}
       {cell && <TargetControl state={state} cell={cell} dispatch={dispatch} now={now} />}
     </aside>
   );

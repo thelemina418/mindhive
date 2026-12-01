@@ -184,7 +184,7 @@ describe('UI copy', () => {
 
   it('includes a sign in the Inspector', () => {
     const all = inspectorCopy();
-    expect(all).toEqual(expect.arrayContaining(['· ruled by', '· sealed', 'ruled by', 'a level ·', 'once per route', 'honey +']));
+    expect(all).toEqual(expect.arrayContaining(['· ruled by', '· sealed', 'Every route through a', 'for each level of a', 'honey +']));
   });
 
   it('in the finale is exactly one line, The Stone is made. (#53)', () => {
@@ -213,4 +213,15 @@ describe('UI copy', () => {
       expect(offending(copyIn(readFileSync(join(UI, file), 'utf8')))).toEqual([]);
     });
   }
+
+  it('reads a sign in plain words: the routes it multiplies and what a level adds, not `once per route` (spec 12)', () => {
+    const copy = inspectorCopy();
+    expect(copy).toEqual(expect.arrayContaining(['Every route through a', 'glyph', 'for each level of a', 'sign']));
+    expect(copy.filter((s) => s.includes('once per route'))).toEqual([]);
+  });
+
+  it('labels the honey breakdown by factor, with how many routes each reaches (spec 12)', () => {
+    const copy = inspectorCopy();
+    expect(copy).toEqual(expect.arrayContaining(['How honey is made', 'Paths ·', 'on the longest route', 'Drain ·', 'to the target', 'Element honey ·', 'routes']));
+  });
 });

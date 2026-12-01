@@ -114,9 +114,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     body: 'A Conduit is a sigil, granted by the ☿ sanctum. Placed like a glyph, it carries routes and paths but has no principle and no tint. It never diverts qi into a target, and the qliphoth beside it never drain it. Its allowance lasts until the next swarm.',
     diagram: <Row marks={['☉', '◇', '']} label="Qi from a ☉ source carried by a Conduit to the Heart" />,
   },
+  // Titled Routes (spec 12), kept under its concept id so saves and the Goal's hint still find it.
   Route: {
-    title: 'Route',
-    body: 'A source’s route is the shortest chain of occupied cells from it to the Heart. Its qi follows the route, and each glyph on the way applies its principle once. A source with no route is stranded, and its qi makes no honey.',
+    title: 'Routes',
+    body: 'A route is the shortest chain of occupied cells qi follows from a source to the Heart, each glyph on it applying its principle once. Each planet’s signs act once on every route that passes one of its glyphs, however many it passes, so a route that winds through more planets collects more. A glyph beside the Heart can cut a route short, past planets it would meet. A source with no route is stranded, and makes no honey.',
     diagram: <Row marks={['☉', '☽', '']} label="Qi from a ☉ source through a ☽ glyph to the Heart" />,
   },
   Tint: {

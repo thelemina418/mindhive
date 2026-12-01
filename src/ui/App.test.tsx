@@ -3,7 +3,7 @@ import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import type { VNode } from 'preact';
-import { findAll } from './vnode.test-helper';
+import { findAll, textContent } from './vnode.test-helper';
 import { D } from '../engine/num';
 import { advance, apply, goal, initialState, type GameState } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';
@@ -176,7 +176,7 @@ describe('App', () => {
       const props = { state: signal(state), dispatch: noop, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null), view, ...(withSaves ? { saves: SAVES } : {}) };
       const html = () => render(<App {...props} />);
       const tree = () => App(props);
-      const buttons = () => findAll(tree(), (n) => n.type === 'button').map((n) => n.props['aria-label'] ?? n.props.children);
+      const buttons = () => findAll(tree(), (n) => n.type === 'button').map((n) => n.props['aria-label'] ?? (typeof n.props.children === 'string' ? n.props.children : textContent(n)));
       const click = (label: string) => {
         const hit = findAll(tree(), (n) => n.type === 'button' && n.props.children === label);
         expect(hit, label).toHaveLength(1);
@@ -200,9 +200,9 @@ describe('App', () => {
       // Honey 0 and the Goal.
       expect(html).toContain('Honey</span> · <span class="number">0<');
       expect(html).toContain(goal(initialState()));
-      // Begin focus in the bar; the planet row, ☉ and ☽ unplaced and the rest sealed; then the Zodiac's twelve signs.
-      expect(v.buttons().slice(0, 8)).toEqual(['Begin focus', '☽ Moon · 1 left', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
-      expect(v.buttons().slice(8)).toEqual(['Aries', 'Taurus', 'Gemini', '♋\uFE0E Cancer · 0 · 80', '♌\uFE0E Leo · 0 · 50', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']);
+      // Begin focus in the bar; honey in the ledger, which opens its breakdown; the planet row, ☉ and ☽ unplaced and the rest sealed; then the Zodiac's twelve signs.
+      expect(v.buttons().slice(0, 9)).toEqual(['Begin focus', 'Honey · 0', '☽ Moon · 1 left', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
+      expect(v.buttons().slice(9)).toEqual(['Aries', 'Taurus', 'Gemini', '♋\uFE0E Cancer · 0 · 80', '♌\uFE0E Leo · 0 · 50', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']);
       // Nothing else: the bar, the ledger, the planet row, and the map beside the side column.
       const screen = v.tree() as VNode<{ children: unknown[] }>;
       expect(screen.props.children.filter(Boolean)).toHaveLength(4);
