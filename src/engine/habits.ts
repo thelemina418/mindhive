@@ -29,7 +29,7 @@ export const isIntention = (minutes: number): boolean => Number.isInteger(minute
 export function createHabit(state: GameState, name: string, planet: Planet): GameState {
   const trimmed = name.trim();
   if (!trimmed || !isUnsealed(state, planet)) return state;
-  const habit: Habit = { id: nextHabitId(state), name: trimmed, planet };
+  const habit: Habit = { id: nextHabitId(state), name: trimmed, planet, archived: false };
   return { ...state, habits: [...state.habits, habit], habitCount: state.habitCount + 1 };
 }
 
@@ -62,4 +62,22 @@ export function setIntention(state: GameState, id: string, minutes: number | nul
   if (minutes === null) return { ...state, intentions: others };
   if (!isIntention(minutes)) return state;
   return { ...state, intentions: { ...others, [id]: minutes } };
+}
+
+/**
+ * Archives a habit: it leaves the plan sheet and the Almanac's rows, and a
+ * plan naming it loses its habit. Its history, intention and planet time are
+ * kept (ADR-0002). Refused for an unknown or already archived habit.
+ */
+export function archiveHabit(state: GameState, id: string): GameState {
+  const habit = habitById(state, id);
+  if (!habit || habit.archived) return state;
+  const plan = state.plan.habit === id ? { ...state.plan, habit: null } : state.plan;
+  return { ...state, plan, habits: state.habits.map((h) => (h.id === id ? { ...h, archived: true } : h)) };
+}
+
+/** Restores an archived habit as it was. Refused for an unknown habit or one not archived. */
+export function restoreHabit(state: GameState, id: string): GameState {
+  if (!habitById(state, id)?.archived) return state;
+  return { ...state, habits: state.habits.map((h) => (h.id === id ? { ...h, archived: false } : h)) };
 }

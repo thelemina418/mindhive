@@ -12,8 +12,8 @@ describe('habits', () => {
   it('createHabit adds a habit attuned to ☉ or ☽, in order, with deterministic ids', () => {
     const s = create(create(initialState(), 'Writing', 'Sun'), 'Reading', 'Moon');
     expect(s.habits).toEqual([
-      { id: 'h1', name: 'Writing', planet: 'Sun' },
-      { id: 'h2', name: 'Reading', planet: 'Moon' },
+      { id: 'h1', name: 'Writing', planet: 'Sun', archived: false },
+      { id: 'h2', name: 'Reading', planet: 'Moon', archived: false },
     ]);
   });
 
@@ -74,7 +74,7 @@ describe('habits', () => {
 
     it('changes a habit’s planet', () => {
       const s = apply(writing(), { type: 'reattune', habit: 'h1', planet: 'Moon', at: 0 });
-      expect(s.habits).toEqual([{ id: 'h1', name: 'Writing', planet: 'Moon' }]);
+      expect(s.habits).toEqual([{ id: 'h1', name: 'Writing', planet: 'Moon', archived: false }]);
     });
 
     it('is refused for a sealed planet or an unknown habit', () => {
@@ -92,8 +92,8 @@ describe('habits', () => {
       const before = { ...two(), intentions: { h1: 30 }, history: [{ kind: 'session' as const, at: 5, habit: 'h1', credited: 600, honey: D(10) }] };
       const s = rename(before, 'h1', '  Journal ');
       expect(s.habits).toEqual([
-        { id: 'h1', name: 'Journal', planet: 'Sun' },
-        { id: 'h2', name: 'Reading', planet: 'Moon' },
+        { id: 'h1', name: 'Journal', planet: 'Sun', archived: false },
+        { id: 'h2', name: 'Reading', planet: 'Moon', archived: false },
       ]);
       expect(s.intentions).toBe(before.intentions);
       expect(s.history).toBe(before.history);
@@ -108,6 +108,52 @@ describe('habits', () => {
       for (const [habit, name] of [['h1', ''], ['h1', '   '], ['h1', 'Reading'], ['h1', ' reading '], ['h9', 'Journal']] as const) {
         expect(rename(s, habit, name)).toBe(s);
       }
+    });
+  });
+
+  describe('archiveHabit and restoreHabit', () => {
+    const two = () => create(create(initialState(), 'Writing', 'Sun'), 'Reading', 'Moon');
+    const archive = (s: GameState, habit: string) => apply(s, { type: 'archiveHabit', habit, at: 0 });
+    const restore = (s: GameState, habit: string) => apply(s, { type: 'restoreHabit', habit, at: 0 });
+
+    it('archives a habit, keeping its name, planet, intention, history and planet time', () => {
+      const before = { ...two(), intentions: { h1: 30 }, planetTime: { Sun: 600 }, history: [{ kind: 'session' as const, at: 5, habit: 'h1', credited: 600, honey: D(10) }] };
+      const s = archive(before, 'h1');
+      expect(s.habits).toEqual([
+        { id: 'h1', name: 'Writing', planet: 'Sun', archived: true },
+        { id: 'h2', name: 'Reading', planet: 'Moon', archived: false },
+      ]);
+      expect(s.intentions).toBe(before.intentions);
+      expect(s.history).toBe(before.history);
+      expect(s.planetTime).toBe(before.planetTime);
+    });
+
+    it('restores an archived habit as it was', () => {
+      const s = two();
+      expect(restore(archive(s, 'h1'), 'h1').habits).toEqual(s.habits);
+    });
+
+    it('refuses to archive an archived or unknown habit, or to restore one not archived', () => {
+      const s = archive(two(), 'h1');
+      expect(archive(s, 'h1')).toBe(s);
+      expect(archive(s, 'h9')).toBe(s);
+      expect(restore(s, 'h2')).toBe(s);
+      expect(restore(s, 'h9')).toBe(s);
+    });
+
+    it('takes the habit from a plan that names it, keeping the length', () => {
+      let s = apply(two(), { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+      s = apply(s, { type: 'endFocus', at: 60_000 });
+      s = { ...s, report: null };
+      expect(s.plan).toEqual({ habit: 'h1', length: 25 });
+      expect(archive(s, 'h1').plan).toEqual({ habit: null, length: 25 });
+      expect(archive(s, 'h2').plan).toEqual({ habit: 'h1', length: 25 });
+    });
+
+    it('refuses a focus session on an archived habit until it is restored', () => {
+      const s = archive(two(), 'h1');
+      expect(apply(s, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 })).toBe(s);
+      expect(apply(restore(s, 'h1'), { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }).session.mode).toBe('focus');
     });
   });
 });
