@@ -215,7 +215,8 @@ describe('conquest in hidden focus', () => {
   });
 
   it('Working conquers when the held diversion meets the resistance', () => {
-    const hiddenAlone = apply(advanceTo(startFocus(alone(), 0, 90), 0), { type: 'hide', at: 0 });
+    // Untimed, as `hidden`: the whole stretch past 30 minutes is away time.
+    const hiddenAlone = apply(advanceTo(startFocus(alone(), 0, null), 0), { type: 'hide', at: 0 });
     const ended = apply(advanceTo(hiddenAlone, 5000 * 1000), { type: 'endFocus', at: 5000 * 1000 });
     expect(ended.hive.cells[K]!.kind).toBe('sealed');
     const working = apply(ended, { type: 'answerHonesty', working: true, at: 5000 * 1000 });
