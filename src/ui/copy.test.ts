@@ -44,7 +44,7 @@ describe('UI copy', () => {
 
   it('includes the Begin focus dialog', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
-    expect(all).toEqual(expect.arrayContaining(['Begin focus', '+ New habit', 'Habit', 'Length', 'custom', 'Begin', 'Cancel']));
+    expect(all).toEqual(expect.arrayContaining(['Begin focus', '+ New habit', 'Habit', 'Length', 'custom', 'Begin', 'Close']));
   });
 
   it('names the session the focus session, with its plan and untimed length (spec 10)', () => {
@@ -141,8 +141,8 @@ describe('UI copy', () => {
       const head = label.toLowerCase().split(',')[0]!;
       expect(map.includes(head), label).toBe(true);
     }
-    // Only the sigil allowance not bought with jelly resets (06-albedo.md, story 8).
-    expect(labels).toContain('Sigil allowance not bought with jelly');
+    // ☿'s Conduit is kept for good (spec 13), so no sigil allowance is listed as reset.
+    expect(labels.some((l) => /sigil/i.test(l))).toBe(false);
     expect(offending(labels)).toEqual([]);
   });
 

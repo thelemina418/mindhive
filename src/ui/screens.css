@@ -59,7 +59,8 @@
     flex: 1;
     min-height: 0;
     display: grid;
-    --side-width: clamp(18rem, 30vw, 24rem);
+    /* Wide enough for a Zodiac row of four cells on one line (spec 13); the map, bound by its height, loses nothing it draws. */
+    --side-width: clamp(18rem, 40vw, 32rem);
     grid-template-columns: minmax(0, 1fr) var(--side-width);
     grid-template-rows: minmax(0, 1fr);
     gap: 1.5rem;
@@ -85,8 +86,12 @@
     overflow: visible;
   }
 
-  /* The zoom cluster keeps to the framed part, left of the column. */
+  /* The zoom cluster and the report banner keep to the framed part, left of the column. */
   .map .zoom-cluster {
+    right: calc(var(--side-width) + 2rem);
+  }
+
+  .map .report-banner {
     right: calc(var(--side-width) + 2rem);
   }
 
@@ -107,6 +112,56 @@
   /* A little room round the panel's text, so the map's lines never run up against it. */
   .side > .panel {
     padding: 0.5rem;
+  }
+
+  /*
+   * The column fits (spec 13): from 1280×800 up it never scrolls in tending,
+   * focus or a breather. Its lines are set close, and the Zodiac's rows are
+   * one line each, of a fixed height, so twelve of them, decans and all, stand
+   * under the Inspector and the standing settings.
+   */
+  .side {
+    gap: 0.5rem;
+    --zodiac-row: 1.2rem;
+    --setting-row: 1.5rem;
+  }
+
+  /* The panel's readout lines (the breather note, the Stone bar) set close. */
+  .side .panel > p {
+    margin: 0 0 0.25rem;
+  }
+
+  .side .standing {
+    gap: 0;
+  }
+
+  /* The name, the dot and the control, spaced as the text between them would be. */
+  .side .standing .setting {
+    gap: 0.3em;
+  }
+
+  .side .standing .setting {
+    height: var(--setting-row);
+    display: flex;
+    align-items: center;
+  }
+
+  .side .standing button {
+    padding: 0 0.4rem;
+  }
+
+  .side .zodiac {
+    margin: 0;
+    border-spacing: 0.125rem;
+    font-size: 0.8rem;
+    line-height: 1.2;
+  }
+
+  .side .zodiac button {
+    box-sizing: border-box;
+    height: var(--zodiac-row);
+    padding: 0 0.3rem;
+    white-space: nowrap;
   }
 
   .screen > .almanac {

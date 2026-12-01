@@ -16,11 +16,11 @@ export interface QueenRowProps {
  * in the zodiac row's style. Each reads its name, level and next cost, drawn
  * unavailable when unaffordable, and owned at its cap. Any click selects the
  * item in the Inspector; a click on an affordable item buys one level, a
- * shift-click as many as jelly covers. From the first swarm on; in a focus
- * session or a breather every item is drawn disabled (spec 11). Gold and ground only: hue is reserved for elements.
+ * shift-click as many as jelly covers. It stands in the bivouac's column, the
+ * one place it is spent (spec 13, ADR 0010). Gold and ground only: hue is reserved for elements.
  */
 export function QueenRow({ state, dispatch, now, onSelect }: QueenRowProps) {
-  const buying = state.session.mode === 'tending' && !state.honesty;
+  const buying = state.bivouac;
   return (
     <ol class="queen" aria-label="Queen row">
       {QUEEN_ITEMS.map((info) => {

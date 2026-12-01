@@ -29,7 +29,8 @@ import {
   resistanceLeft,
   sameCell,
   swarmOnStall,
-  buyQueenCheapest,
+  applyQueenCheapest,
+  foundTheHive,
   targetGoalSanctumFirst,
   unplaced,
 } from './moves';
@@ -175,14 +176,15 @@ function stallsOn(state: GameState, cell: Hex): boolean {
 /**
  * The plain player’s tending, in order: swarm on a stall (in Rubedo, only a
  * whole cycle with nothing conquered, #63), buy
- * Queen levels, buy signs, then decans, keep auto-swarm at the last swarm's
+ * Queen levels in the bivouac and found the hive, buy signs, then decans, keep auto-swarm at the last swarm's
  * jelly (Rubedo, #62), attune habits to ♄, then to ♂ and ♃ (Rubedo), place
  * the allowance, place Kronos, build a meeting beside the Abyss (Citrinitas,
  * #30), build the Spirit route into the Heart (Rubedo), then target.
  */
 export const PLAIN: Player = [
   { id: 'swarm-on-stall', tend: swarmOnStall },
-  { id: 'buy-queen-cheapest', tend: buyQueenCheapest },
+  { id: 'buy-queen-cheapest', tend: applyQueenCheapest },
+  { id: 'found-the-hive', tend: foundTheHive },
   { id: 'buy-cheapest-affordable', tend: buyCheapestAffordable },
   { id: 'buy-decans-cheapest', tend: buyDecansCheapest },
   { id: 'set-auto-swarm', tend: setAutoSwarmToLastSwarm },

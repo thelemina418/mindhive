@@ -13,8 +13,7 @@ import {
   canSwarm,
   GOAL_SANCTUMS,
   jellyGain,
-  QUEEN_ITEMS,
-  queenCost,
+  spendOnCheapestQueen,
   canTarget,
   cellsWithin,
   divertedInto,
@@ -31,7 +30,7 @@ import {
   type SigilKind,
   type Variety,
 } from '../engine/engine';
-import { gt, gte, ZERO, type Num } from '../engine/num';
+import { gt, ZERO, type Num } from '../engine/num';
 
 /** A glyph variety, or a sigil kind (a Conduit). */
 export type Piece = Variety | SigilKind;
@@ -151,21 +150,18 @@ export function swarmOnStall(state: GameState, at: number, previous: GameState |
 }
 
 /**
- * Spends royal jelly on the Queen row, only through `apply`: while any
+ * Founds the hive through `apply` when in the bivouac (spec 13, ADR 0010),
+ * after the Queen row buys: a swarm the players take stops there, and no
+ * focus session can begin until the hive is founded.
+ */
+export const foundTheHive = (state: GameState, at: number): GameState => (state.bivouac ? apply(state, { type: 'found', at }) : state);
+
+/**
+ * Spends royal jelly on the Queen row, in the bivouac, only through `apply`: while any
  * item's next level is affordable, buys one level of the one whose next
  * level costs least, the row's order on a tie (#60, Pace runner: as it buys
- * signs). An item at its cap is passed over.
+ * signs). An item at its cap is passed over. The same choice auto-swarm makes
+ * (`spendOnCheapestQueen`); refused outside the bivouac, so nothing is bought there.
  */
-export function buyQueenCheapest(state: GameState, at: number): GameState {
-  let s = state;
-  for (;;) {
-    const cheapest = QUEEN_ITEMS.map(({ item }) => ({ item, cost: queenCost(s, item) }))
-      .filter((c): c is { item: (typeof c)['item']; cost: Num } => c.cost !== null)
-      .sort((a, b) => a.cost.cmp(b.cost))[0];
-    if (!cheapest || !gte(s.royalJelly, cheapest.cost)) return s;
-    const next = apply(s, { type: 'buyQueen', item: cheapest.item, max: false, at });
-    // Refused (outside tending, or an honesty report owed): nothing more to buy now.
-    if (next === s) return s;
-    s = next;
-  }
-}
+export const applyQueenCheapest = (state: GameState, at: number): GameState =>
+  spendOnCheapestQueen(state, (s, item) => apply(s, { type: 'buyQueen', item, max: false, at }));

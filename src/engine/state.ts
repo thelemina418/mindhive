@@ -117,7 +117,7 @@ export interface GameState {
   readonly zodiac: SignLevels;
   /**
    * Each Queen row item's level, 0 when absent. Bought with royal jelly in
-   * tending and kept across every swarm.
+   * the bivouac only, and kept across every swarm.
    */
   readonly queen: QueenLevels;
   /**
@@ -184,6 +184,12 @@ export interface GameState {
    * a report is owed, and kept across swarms.
    */
   readonly tithe: Tithe;
+  /**
+   * Whether the game is in the bivouac (spec 13, ADR 0010): between a swarm
+   * and the founding of the next hive, where royal jelly is spent on the
+   * Queen row and nowhere else. False in a new game.
+   */
+  readonly bivouac: boolean;
 }
 
 /** A tithe: the share of its qi a glyph bordering the target diverts (`TUNING.tithe`). */
@@ -286,6 +292,15 @@ export const activeHabits = (state: Pick<GameState, 'habits'>): readonly Habit[]
 export const sessionPlanet = (state: Pick<GameState, 'habits' | 'session'>): Planet | null =>
   habitById(state, state.session.habit)?.planet ?? null;
 
+/**
+ * The planet being fed (spec 13): the session's in focus; otherwise the
+ * plan's habit's, which in a breather is the session that banked it (every
+ * begin sets the plan, and the plan cannot change outside tending). Null
+ * with neither.
+ */
+export const fedPlanet = (state: Pick<GameState, 'habits' | 'session' | 'plan'>): Planet | null =>
+  state.session.mode === 'focus' ? sessionPlanet(state) : (activeHabit(state, state.plan.habit)?.planet ?? null);
+
 /** Provisional (hidden focus) time and the production held back with it. */
 export interface Away {
   readonly awaySeconds: number;
@@ -371,6 +386,8 @@ export const session = (mode: Mode, since: number | null, habit: string | null =
 export type Action =
   /** `minutes` null begins an untimed session. */
   | { readonly type: 'beginFocus'; readonly habit: string; readonly minutes: number | null; readonly at: number }
+  /** Sets the plan's habit and/or length as the Begin focus sheet changes; tending only. A field absent or undefined is left as it was. */
+  | { readonly type: 'setPlan'; readonly habit?: string | undefined; readonly length?: Length | undefined; readonly at: number }
   | { readonly type: 'endFocus'; readonly at: number }
   | { readonly type: 'pause'; readonly at: number }
   | { readonly type: 'resume'; readonly at: number }
@@ -401,6 +418,8 @@ export type Action =
   /** Revealed decan levels bought cheapest first, DECANS order on a tie, until none is affordable (the pace players' decan buying). */
   | { readonly type: 'buyCheapestDecans'; readonly at: number }
   | { readonly type: 'swarm'; readonly at: number }
+  /** Ends the bivouac: the next hive founded from its seed, furnished from the Queen row. */
+  | { readonly type: 'found'; readonly at: number }
   | { readonly type: 'setAutoBuy'; readonly on: boolean; readonly at: number }
   | { readonly type: 'setAutoSwarm'; readonly setting: AutoSwarm; readonly at: number }
   | { readonly type: 'setOverrun'; readonly on: boolean; readonly at: number }

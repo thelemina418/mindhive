@@ -39,7 +39,7 @@ A path between planets A and B is **active** when a glyph of A and a glyph of B 
 
 ## Sigils
 
-Sigil allowance comes only from conquest milestones. The ☿ sanctum grants the first **Conduit**. During Albedo, royal jelly can buy permanent sigil allowance. Sigil allowance not bought with jelly resets on swarm.
+Sigil allowance comes only from conquest milestones. The ☿ sanctum grants the first **Conduit**. That Conduit is kept for good, in every hive after it (spec 13). During Albedo, royal jelly can buy more permanent sigil allowance.
 
 ## Sessions and breathers
 

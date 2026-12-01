@@ -73,13 +73,6 @@
   overflow-x: auto;
 }
 
-/* The tab's header: its one control, set to the right above the table. */
-.tab-head {
-  display: flex;
-  justify-content: flex-end;
-  margin: 0 0 0.25rem;
-}
-
 /*
  * The planet row (spec 10): the seven planets, then the sigils, one row under
  * the ledger in every mode. Readouts first: no rule at rest, a clear one on
@@ -193,10 +186,37 @@
   opacity: 0.45;
 }
 
-/* In focus and a breather (spec 11): the row places nothing, so its planets and sigils are drawn disabled in place. */
+/*
+ * In focus and a breather (spec 11): the row places nothing, so its planets and
+ * sigils are drawn disabled in place, never dimmer than a sealed planet (spec 13).
+ */
 .planet-row button[aria-disabled='true'] {
-  opacity: 0.45;
+  opacity: 0.7;
   cursor: default;
+}
+
+/* The planet being fed, in every mode (spec 13): full stroke, a heavier outline. */
+.planet-row button.fed {
+  opacity: 1;
+  border-color: var(--gold);
+  border-width: 2px;
+  /* The heavier line comes out of the padding, so the row never shifts. */
+  padding: calc(0.15rem - 1px) calc(0.4rem - 1px);
+}
+
+/* The sigils at the row's end, set apart by a rule and their label (spec 13). */
+.planet-row .sigils {
+  border-left: 1px solid var(--gold);
+  margin-left: 0.5rem;
+  padding-left: 0.5rem;
+}
+
+/* Its label at the label size (spec 09, Type): small caps, quieter than the body. */
+.planet-row .sigils .label {
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  opacity: 0.72;
 }
 
 /* A glyph picked up from the row: pressed in. */
@@ -265,6 +285,11 @@
 
 .paths-strip button.loss {
   opacity: 0.2;
+}
+
+/* The Highlight Exception: the letter of a path highlighted on the map takes violet with it (spec 13). */
+.paths-strip button.highlight {
+  color: var(--highlight);
 }
 
 .paths-strip button:hover {

@@ -116,7 +116,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Conduit: {
     title: '◇ Conduit',
-    body: 'A Conduit is a sigil from the ☿ sanctum. It joins the glyphs beside it into one chain, so routes and paths reach across it, without changing their qi: it has no principle and no tint. The qliphoth never drain it, so it can run along the qliphoth where a glyph would lose qi. It diverts nothing into a target, and adds nothing to a route’s honey. Its allowance lasts until the next swarm.',
+    body: 'A Conduit is a sigil from the ☿ sanctum. It joins the glyphs beside it into one chain, so routes and paths reach across it, without changing their qi: it has no principle and no tint. The qliphoth never drain it, so it can run along the qliphoth where a glyph would lose qi. It diverts nothing into a target, and adds nothing to a route’s honey. Unsealing ☿ grants one for good, in every hive after it.',
     diagram: <Row marks={['☉', '◇', '']} label="Qi from a ☉ source carried by a Conduit to the Heart" />,
   },
   // Titled Routes (spec 12), kept under its concept id so saves and the Goal's hint still find it.
@@ -173,7 +173,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Swarm: {
     title: 'Swarm',
-    body: 'Once ☿ and ♀ are unsealed, the hive can swarm from tending. The hive is refounded with a new arrangement of qliphoth, each a little harder than the last. Honey, Tide, placement, conquests, sign levels and sigil allowance not bought with jelly reset. Planet levels, attunements, focus time, unsealed planets, royal jelly and the Queen row are kept: an unsealed planet’s sanctum waits as an ordinary qliphah. A swarm pays royal jelly.',
+    body: 'Once ☿ and ♀ are unsealed, the hive can swarm from tending. It pays royal jelly and leads into the bivouac, where the next hive waits to be founded with new qliphoth, each a little harder. Honey, Tide, placement, conquests and sign levels reset. Planet levels, attunements, focus time, unsealed planets, royal jelly and the Queen row are kept: an unsealed planet’s sanctum waits as an ordinary qliphah.',
   },
   'Royal jelly': {
     title: 'Royal jelly',
@@ -181,7 +181,11 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   'Queen row': {
     title: 'Queen row',
-    body: `The Queen row spends royal jelly on what no swarm takes away. Starting honey opens each new hive with honey. The honey multiplier adds ${Math.round(TUNING.queen.multiplier.step * 100)}% honey at the Heart per level. The conquest multiplier counts diverted qi ${TUNING.queen.conquest.step} more times against resistance per level. Conduit adds a Conduit to every hive. The starting kit opens cells beside the Heart as conquered; they pay no jelly. Each level costs more than the last. Click buys one; shift-click buys all jelly covers.`,
+    body: `The Queen row spends royal jelly on what no swarm takes away. Starting honey opens each new hive with honey. The honey multiplier adds ${Math.round(TUNING.queen.multiplier.step * 100)}% honey at the Heart per level. The conquest multiplier counts diverted qi ${TUNING.queen.conquest.step} more times against resistance per level. Conduit adds a Conduit to every hive. The starting kit opens cells beside the Heart as conquered; they pay no jelly. Each level costs more. In the bivouac, click buys one; shift-click buys all jelly covers.`,
+  },
+  Bivouac: {
+    title: 'Bivouac',
+    body: 'A swarm leads into the bivouac. The old hive is gone; the next one is drawn faintly from its seed. Here, and only here, royal jelly is spent on the Queen row, each purchase shown at once. No focus session or breather begins here; a banked breather waits. Found the hive ends it, and the new hive opens with everything bought. Auto-swarm passes through by itself.',
   },
   Mars: {
     title: '♂ Mars',
@@ -270,7 +274,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   ...RUBEDO_PATH_ENTRIES,
   'Auto-swarm': {
     title: 'Auto-swarm',
-    body: 'Past the Abyss the hive can swarm by itself. Set a threshold in royal jelly on the Auto-swarm control. Whenever a focus session or breather ends, or a report is answered Working, the hive swarms if a swarm would pay at least that much: the same swarm as your own, resetting and keeping the same things. A report owed waits for its answer. The setting is kept by every swarm.',
+    body: 'Past the Abyss the hive can swarm by itself. Set a threshold in royal jelly on the Auto-swarm control. Whenever a focus session or breather ends, or a report is answered Working, the hive swarms if a swarm would pay that much. It passes through the bivouac, buying Queen levels cheapest first, then founds the hive. A report owed waits for its answer. The setting is kept by every swarm.',
   },
   Multiplicatio: {
     title: 'Multiplicatio',

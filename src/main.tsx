@@ -1,6 +1,6 @@
 import { render } from 'preact';
 import { signal } from '@preact/signals';
-import { App, type BeginDraft, type Inspected, type PanelTab, type Picked, type Pointer, type View } from './ui/App';
+import { App, type BeginDraft, type Inspected, type Picked, type Pointer, type View } from './ui/App';
 import { listenForSheetDismissal } from './ui/BeginFocusDialog';
 import { Elsewhere } from './ui/Elsewhere';
 import { leaveFinaleByKey } from './ui/Finale';
@@ -8,7 +8,7 @@ import { leaveOpeningByKey } from './ui/Opening';
 import { freshSeed } from './ui/host';
 import { browserClaims, createTab } from './ui/tab';
 import { browserNotifier } from './ui/notifier';
-import { newGame, type Concept, type Hex } from './engine/engine';
+import { newGame, type Concept, type Hex, type PathName } from './engine/engine';
 import { FIT, type Viewport } from './ui/viewport';
 import './ui/fonts.css';
 // Stylesheets in cascade order: each split file follows the one it was split from.
@@ -34,9 +34,11 @@ const host = createTab({ storage: localStorage, claims: browserClaims(), page: {
 const picked = signal<Picked | null>(null);
 // What the player is dragging; a release anywhere, even off the page, ends it.
 const drag = signal<Picked | null>(null);
-// Where a mouse or pen is, which a held glyph follows, and the cell it is over, which the glyph previews.
+// Where a mouse or pen is, which a held glyph follows, and the cell it is over, which the glyph previews and whose paths are drawn.
 const pointer = signal<Pointer | null>(null);
 const hovered = signal<Hex | null>(null);
+// The path whose letter in the paths strip a mouse or pen is over, drawn on the map.
+const hoveredPath = signal<PathName | null>(null);
 // The cell shown in the Inspector; any click on a cell sets it.
 const inspected = signal<Inspected | null>(null);
 // The Begin focus dialog's choices while it is open.
@@ -47,8 +49,6 @@ listenForSheetDismissal(document, begin);
 const view = signal<View>('hive');
 // Whether the swarm confirmation is open.
 const swarming = signal(false);
-// The tending panel's tab chosen.
-const tab = signal<PanelTab>('zodiac');
 // Reduced motion, as the player's system asks: the qi holds still, and the stylesheet stops every fade.
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const still = signal(motion.matches);
@@ -88,13 +88,13 @@ render(
       now={now}
       pointer={pointer}
       hovered={hovered}
+      hoveredPath={hoveredPath}
       picked={picked}
       drag={drag}
       inspected={inspected}
       begin={begin}
       view={view}
       entry={entry}
-      tab={tab}
       still={still}
       viewport={viewport}
       swarming={swarming}

@@ -126,8 +126,9 @@ describe('App', () => {
   });
 
   describe('active paths', () => {
-    const at = (s: GameState) => render(<App state={signal(s)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
     const A = { q: 1, r: 0 };
+    // Paths are drawn while highlighted (spec 13): ☉'s cell is inspected.
+    const at = (s: GameState) => render(<App state={signal(s)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(A)} begin={signal(null)} />);
     const B = { q: 2, r: 0 };
     const withSolAndLuna = () =>
       [{ type: 'place', variety: 'Sol', cell: A, at: 0 }, { type: 'place', variety: 'Luna', cell: B, at: 0 }].reduce(

@@ -3,8 +3,8 @@ import { advance, apply, disclosure, GOALS, grimoireEntries, hexOf, hiveRates, i
 import { D, eq } from './num';
 import { startFocus } from './focus.test-helper';
 
-/** A state after a first swarm, in tending, holding `jelly` royal jelly and the given Queen levels. */
-const withJelly = (jelly: number, queen: GameState['queen'] = {}): GameState => reveal({ ...initialState(), swarms: 1, royalJelly: D(jelly), queen });
+/** A state in the bivouac after a first swarm, holding `jelly` royal jelly and the given Queen levels. */
+const withJelly = (jelly: number, queen: GameState['queen'] = {}): GameState => reveal({ ...initialState(), swarms: 1, royalJelly: D(jelly), queen, bivouac: true });
 
 const buy = (s: GameState, item: QueenItem, max = false) => apply(s, { type: 'buyQueen', item, max, at: 0 });
 
@@ -38,8 +38,8 @@ describe('buyQueen', () => {
   it.each([
     ['short of the cost', () => withJelly(queenCost(withJelly(0), 'kit')!.toNumber() - 0.5)],
     ['at the cap', () => withJelly(1e9, { kit: TUNING.queen.kit.cap! })],
-    ['outside tending', () => startFocus(withJelly(1e9), 0)],
-    ['with an honesty report owed', () => reveal({ ...withJelly(1e9), honesty: { awaySeconds: 60, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) } })],
+    ['outside the bivouac', () => reveal({ ...withJelly(1e9), bivouac: false })],
+    ['in a focus session, outside the bivouac', () => startFocus(reveal({ ...withJelly(1e9), bivouac: false }), 0)],
   ])('is refused %s: the very same state', (_, make) => {
     const s = make();
     expect(buy(s, 'kit')).toBe(s);
@@ -89,7 +89,8 @@ describe('queenMaxBuy', () => {
 /** A first hive past ☿ and ♀, in tending, with the given Queen levels: ready to swarm. */
 const readyToSwarm = (queen: GameState['queen']): GameState => reveal({ ...initialState(), unsealed: ['Mercury', 'Venus'], queen, royalJelly: D(7) });
 
-const swarmed = (queen: GameState['queen']) => apply(readyToSwarm(queen), { type: 'swarm', at: 0 });
+/** Swarmed with the given Queen levels already held, and the next hive founded. */
+const swarmed = (queen: GameState['queen']) => apply(apply(readyToSwarm(queen), { type: 'swarm', at: 0 }), { type: 'found', at: 0 });
 
 /** A Sol on A with its route to the Heart, so the hive makes honey. */
 const withSol = (s: GameState): GameState => apply(s, { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
@@ -120,11 +121,9 @@ describe('each Queen item on the next hive', () => {
     expect(eq(hiveRates({ ...plain, queen: { multiplier: 2 } }).diversion['1,-1']!, none.diversion['1,-1']!)).toBe(true);
   });
 
-  it('Conduit: +L Conduit allowance in every hive after a swarm, and at once in this one when bought', () => {
-    expect(swarmed({ conduit: 2 }).hive.allowance.sigils.Conduit).toBe(2);
-    expect(swarmed({}).hive.allowance.sigils.Conduit ?? 0).toBe(0);
-    const s = reveal({ ...readyToSwarm({}), royalJelly: D(1e6) });
-    expect(apply(s, { type: 'buyQueen', item: 'conduit', max: false, at: 0 }).hive.allowance.sigils.Conduit).toBe(1);
+  it('Conduit: +L Conduit allowance in every hive founded after a swarm, on top of ☿’s one', () => {
+    expect(swarmed({ conduit: 2 }).hive.allowance.sigils.Conduit).toBe(3);
+    expect(swarmed({}).hive.allowance.sigils.Conduit).toBe(1);
   });
 
   it('starting kit: L ring-1 cells open, empty and not counted as conquests or jelly', () => {

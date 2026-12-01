@@ -56,7 +56,7 @@ The second arc, built by spec 06 (`docs/spec/06-albedo.md`, issue #60). Every im
 
 - **Availability** (`canSwarm`): ☿ and ♀ unsealed, in tending, with no honesty report owed. The `Swarm · N jelly` button stands beside the Goal only while it holds; the confirmation lists *Resets* and *Keeps* and the jelly to be gained, and only its `Swarm` dispatches `swarm { at }`.
 - **Resets and Keeps** are one engine table, `SWARM` (`src/engine/swarm.ts`). Each line is a label in the words of `progression-map.md` and the part of the state it names; the confirmation renders the labels and the swarm tests check the action against the selectors.
-  - Resets: Honey, Tide, Placement, Conquests, except sanctums, Zodiac purchases, Sigil allowance not bought with jelly.
+  - Resets: Honey, Tide, Placement, Conquests, except sanctums, Zodiac purchases. (The Conduit ☿ grants is kept for good, spec 13.)
   - Keeps: Planet levels, Attunements, Lifetime focus time, Unsealed planets, Royal jelly, Queen row purchases.
   - Also cleared, not listed: hive honey, absorbed qi, the target and the shown report. Also kept, not listed: habits' intentions, the history (the swarm is appended), the Grimoire, a banked breather and the last habit.
 - **The banked breather is kept.** It was banked by real focus time, and the lists name neither way; resetting it would take away something a real session earned.
@@ -78,12 +78,12 @@ Five permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 | Starting honey | the new hive opens with `100 × L²` honey | 5 | ×1.6 | none | at each swarm |
 | Honey multiplier | honey at the Heart ×`(1 + 0.25 × L)` | 2 | ×1.3 | none | at once (`hiveRates`) |
 | Conquest multiplier | diverted qi counts ×`(1 + 4 × L)` against resistance | 2 | ×1.3 | none | at once (`hiveRates`) |
-| Conduit | +L permanent Conduit allowance | 8 | ×2 | 3 | at once, and set at each swarm |
+| Conduit | +L permanent Conduit allowance | 8 | ×2 | 3 | at each founding |
 | Starting kit | L ring-1 cells open as conquered | 5 | ×1.8 | 5 | at each swarm |
 
 - **The multiplier** applies in `honeyOf`, only to qi arriving at the Heart, beside the triplicity bonus (ADR 0001); the Tide rate and diversion are untouched. Tide released in a breather arrives at the Heart, so it takes the multiplier beside its Water bonus (`breathe`). `hiveRates` is cached per hive, zodiac object and Queen object, so a purchase misses and an unchanged state hits.
 - **The conquest multiplier** (#75, `queenConquest`) is a counting factor like Ares' and Teth's: it multiplies what a glyph beside the target diverts, for every target, and the route loses only the qi itself, so honey, Tide and `forgone` are unchanged (ADR 0001). It is linear in its level (ADR 0004). It is the one Queen item that raises conquest across hives, which #73 found missing.
-- **Conduit**: buying a level adds one to this hive's Conduit allowance at once; each swarm sets the new hive's Conduit allowance to L. The ☿ sanctum's own grant is per hive and is not repeated in a hive where ☿ is already unsealed.
+- **Conduit**: bought in the bivouac (ADR 0010); founding sets the new hive's Conduit allowance to L, plus the one ☿ grants for good once unsealed (spec 13, *The Conduit stays*). The ☿ sanctum is conquered once, and from then every hive has its Conduit.
 - **Starting kit cells** are the first L ring-1 cells in `DIRECTIONS` order, skipping the opening cell A (and any sanctum cell), opened empty by the swarm. They are not entered in `hive.conquered`, so they count toward neither conquests nor jelly. The Goal's `Conquer the shell beside the Heart` counts any open ring-1 cell but A, so a kit cell satisfies it.
 - **Cap 5, not 6** (improvised): ring 1 has six cells, but the opening cell A is always open, so five kit cells open the whole ring.
 - **UI**: `QueenRow` in tending once disclosed (`queen`, from `swarms ≥ 1`), after the zodiac row, gold and ground only. Readout `Starting kit · 2 · 17` (level, next cost rounded up); an item at its cap reads `Starting kit · 5`, drawn owned. Click buys one, shift-click max. The Inspector shows the readout and one effect line: `each new hive opens with 400 honey`, `honey at the Heart ×1.5`, `diverted qi counts ×9 against resistance`, `+1 Conduit in every hive`, `2 ring-1 cells open in each new hive`.
@@ -182,7 +182,7 @@ Five new paths by the Golden Dawn attributions (#72). Each is active, and scaled
   - Tending moves receive `previous`, the state the last tending ended with, to read what the cycle did.
 - **An empty hive is laid out as the tutorial shows** by the plain player: one non-source on A, then the sources (Sol on B), then the rest. A hive a swarm founds has the planet levels' allowance but only A and B open; laying out non-sources first put Lunas on both and the hive made nothing.
 - **The plain player leaves a sanctum it cannot finish** (#75, `stallsOn`): in a hive that can swarm, a sanctum is put first (the Goal's) or kept as the target (one the hive picked itself after a conquest) only when one focus session's diversion, as laid out, covers the resistance it has left (`fallsThisSession`). Otherwise it goes on by ring, and takes the sanctum when its turn comes, after the rings inside it. Without this it targets ♂ as soon as ♂ borders the hive, conquers nothing for a cycle and is swarmed by the stall rule after two or three cycles. A hive that cannot swarm (the first, before ☿ and ♀) targets as before. The searching player does not have this rule.
-- **Both players buy Queen row levels** (`buyQueenCheapest`, #64) right after `swarm-on-stall` and before the sign buys: one level at a time of the item whose next level costs least, the row's order on a tie, until none is affordable.
+- **Both players buy Queen row levels** (`applyQueenCheapest`, #64) right after `swarm-on-stall` and before the sign buys: one level at a time of the item whose next level costs least, the row's order on a tie, until none is affordable.
 - **Milestone** `First swarm`, target 8–10h, at the first tending that swarms.
 - **Checks**:
   - `swarmInterval` (both players): each gap between consecutive swarms, after the first, outside 4–8h. Swarm hours come from the tendings' swarm counts.

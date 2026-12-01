@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, apply, elapsedSeconds, initialState, plannedBegin, remainingSeconds, type GameState } from './engine';
 import { eq } from './num';
+import { createSaveStore } from '../save/store';
+import { fakeStorage } from '../save/store.test-helper';
 
 /** The opening hive with Sol on A, next to the Heart (1.6 honey/s), and two habits: Writing ☉ (h1) and Reading ☽ (h2). */
 const hived = (): GameState => {
@@ -149,5 +151,37 @@ describe('an untimed session', () => {
 
   it('advances its countdown to the 180-minute end through advance, as well as advanceTo', () => {
     expect(remainingSeconds(advance(untimed(), 600, 'focus'))).toBe(170 * 60);
+  });
+});
+
+describe('setPlan (spec 13)', () => {
+  it('sets the habit, the length, or both, leaving the other as it was', () => {
+    let s = apply(hived(), { type: 'setPlan', habit: 'h2', at: 0 });
+    expect(s.plan).toEqual({ habit: 'h2', length: null });
+    s = apply(s, { type: 'setPlan', length: 50, at: 0 });
+    expect(s.plan).toEqual({ habit: 'h2', length: 50 });
+    s = apply(s, { type: 'setPlan', habit: 'h1', length: 'untimed', at: 0 });
+    expect(s.plan).toEqual({ habit: 'h1', length: 'untimed' });
+    expect(plannedBegin(s)).toEqual({ habit: 'h1', minutes: null });
+  });
+
+  it('is refused outside tending', () => {
+    const focusing = apply(hived(), { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    expect(apply(focusing, { type: 'setPlan', habit: 'h2', length: 90, at: 0 })).toBe(focusing);
+  });
+
+  it('is refused for an unknown or archived habit, or a length out of bounds', () => {
+    const s = hived();
+    expect(apply(s, { type: 'setPlan', habit: 'h9', at: 0 })).toBe(s);
+    expect(apply(s, { type: 'setPlan', length: 9, at: 0 })).toBe(s);
+    expect(apply(s, { type: 'setPlan', length: 12.5, at: 0 })).toBe(s);
+    const archived = apply(s, { type: 'archiveHabit', habit: 'h2', at: 0 });
+    expect(apply(archived, { type: 'setPlan', habit: 'h2', at: 0 })).toBe(archived);
+  });
+
+  it('is kept across a save and reload', () => {
+    const storage = fakeStorage();
+    createSaveStore(storage).save(apply(hived(), { type: 'setPlan', habit: 'h2', length: 90, at: 0 }));
+    expect(createSaveStore(storage).load()!.plan).toEqual({ habit: 'h2', length: 90 });
   });
 });

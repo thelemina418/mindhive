@@ -2497,3 +2497,44 @@ The tithe sets the share of qi beside a target that is diverted into it. The pla
 - **The crossing comes about 15 hours sooner**, at 125–126h, the floor of its 125–145h window, against Light's 140.8h.
 
 **Not met, and left**: ♀, ♂ and ♃ fall before their windows at Even and Heavy. The targets are set by the plain player at Light, so a player who chooses a heavier tithe reaching them early is the choice working. Nothing was tuned to these runs.
+
+## 13: Paths on highlight, the bivouac, a lighter column
+
+### #109 The side column's fit, checked in Chromium
+
+The fit tests in `side-column.test.tsx` sum the heights the stylesheet fixes. The ticket also asked for screenshots at spec 09's sizes: headless Chromium, a Rubedo save past the crossing with every decan revealed and three standing settings, in tending, focus and a breather.
+
+- **At #109.** No column scroll at 1280×800 and above in any of the three. At 1366×768 focus and the breather fit. At 1024×768 and 1280×720 the column scrolled 22–44px, with the standing settings and the first Zodiac rows on the first screen. To fit a row of four cells at 1280, the column was widened to `clamp(18rem, 40vw, 32rem)`.
+- **Since.** #110 removed the Queen tab strip, about 30px back, and added the Queen row to the bivouac. The review put the calm line on top of the column in a breather, above the Inspector.
+- **Re-checked on the review branch** (1280×800, 1440×900, 1366×768, 1024×768 and 1280×720, with the bivouac added). No column scroll in tending, focus, the breather or the bivouac at any size, except the breather at 1280×720, which scrolls 19px with the standing settings and the first Zodiac rows on the first screen. At 1024 wide the table's third decan column still runs off the column's edge and scrolls sideways.
+
+### #111 The Conduit kept, auto-swarm through the bivouac, and the pace re-run
+
+- **The Conduit stays.** `conduitAllowance(unsealed, queen)` is 1 once ☿ is unsealed plus the Queen level. `withConduit` sets it on the hive's allowance: conquest sets it when the ☿ sanctum unseals ☿ (no more per-hive `SANCTUM_SIGILS` grant), and `furnish` sets it at each founding. `SWARM.resets` drops *Sigil allowance not bought with jelly*. Save v26 gives a v25 player with ☿ unsealed the Conduit at once (outside the bivouac; in it, founding gives it).
+- **Auto-swarm buys the Queen row.** `autoSwarm` is now `found(buyQueenCheapest(swarm(state)))`: one level at a time of `cheapestQueenItem` (the cheapest next level, the row's order on a tie, capped items passed over) while jelly covers it. Auto-buy then runs on the new hive. The pace players' `buy-queen-cheapest` move makes the same choice through `apply`.
+
+**Pace** (plain player, credited hours, hive; #110's pins, then #111's). No table was retuned.
+
+| Seed | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum reached (50–60h) | ♄ unsealed (60h ± 3h) | Abyss crossed (125–145h) | The Stone (235–265h) |
+|---|---|---|---|---|---|---|
+| 1 | 21.7 → 21.7 | 26.7 → 26.7 | over 60 → **60.8** | **64.2** → 62.5 | **147.5**, h14 → **146.7**, h14 | 250.8 → 243.3, h22 |
+| 4 | 15.8 → 16.7 | 31.7 → 33.3 | 60.0 → **64.2** | 60.8 → **65.0** | 128.3, h14 → 131.7, h14 | **234.2** → 240.8, h22 |
+| 5 | 22.5 → 22.5 | 32.5 → 32.5 | over 60 → **61.7** | 62.5 → 62.5 | 140.8, h14 → 140.8, h14 | 244.2 → 244.2, h22 |
+| 7 | **14.2** → **14.2** | 26.7 → 26.7 | over 60 → **65.8** | **65.0** → **66.7** | 145.0, h14 → 134.2, h13 | 248.3 → 248.3, h22 |
+| 42 | 16.7 → 16.7 | 19.2 → 19.2 | over 60 → **65.8** | **66.7** → **67.5** | 130.8, h13 → 134.2, h13 | 247.5 → 245.0, h22 → h21 |
+
+Nigredo and the first swarm do not move (the Conduit and the Queen row come after them).
+
+**Moved by more than its tolerance**
+- **♄ unsealed, seed 4: +4.2h** (60.8h → 65.0h), against ±3h, and out of the window.
+- **Abyss crossed, seed 7: −10.8h** (145.0h → 134.2h, a hive sooner), more than half the 20h window, though inside it.
+
+**Met**: the Stone inside 235–265h on all five seeds (seed 4 was at 234.2h after #110), so its check is restored. The crossing inside 125–145h on four seeds, ♄ unsealed inside 60h ± 3h on two.
+
+**Not met, reported and not retuned** (the ticket asks for the report first)
+- **♄ unsealed** on seeds 4, 7 and 42 at 65.0–67.5h; the check stays skipped.
+- **The crossing** on seed 1 at 146.7h, one cycle past 145h; the check stays skipped.
+- **The ♄ sanctum reached** on no seed inside 50–60h (60.8–65.8h); no test holds it.
+- **♂ on seed 7 at 14.2h**, below 15h, as after #110.
+
+**Pins re-recorded**: `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones) and `registry.test.ts` (the plain player's Albedo arc on seed 4). The searching player's Albedo pins and every other pace pin hold.

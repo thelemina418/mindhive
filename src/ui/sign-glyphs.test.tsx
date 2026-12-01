@@ -2,15 +2,15 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
-import { App, type Inspected, type PanelTab } from './App';
+import { App, type Inspected } from './App';
 import { D } from '../engine/num';
 import { hexOf, initialState, reveal, type Decan, type GameState } from '../engine/engine';
 import { citrinitasState } from '../engine/abyss.test-helper';
 import { CONCEPTS, type Concept } from '../engine/engine';
 import { Grimoire } from './Grimoire';
 
-const html = (s: GameState, inspected: Inspected | null = null, tab: PanelTab = 'zodiac') =>
-  render(<App state={signal(s)} dispatch={() => {}} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(inspected)} begin={signal(null)} tab={signal(tab)} />);
+const html = (s: GameState, inspected: Inspected | null = null) =>
+  render(<App state={signal(s)} dispatch={() => {}} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(inspected)} begin={signal(null)} />);
 
 /** Every zodiac sign in `h` not followed by U+FE0E. */
 const bare = (h: string) => h.match(/[♈-♓](?!︎)/g) ?? [];
@@ -28,7 +28,7 @@ const citrinitas = (): GameState =>
 
 describe('signs on screen', () => {
   it('reach the Zodiac tab with U+FE0E after each', () => {
-    const h = html(citrinitas(), null, 'zodiac');
+    const h = html(citrinitas(), null);
     expect(h).toContain('data-sign="Aries"');
     expect(h).toContain('data-decan="Aries II"');
     expect(h).toContain('♈︎');

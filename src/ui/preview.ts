@@ -4,7 +4,7 @@
  * placement. Pure, and memoised per hovered cell, so a sweep across Rubedo's
  * 91 cells routes each layout once.
  */
-import { apply, hiveRates, isFree, keyOf, type Action, type ActivePath, type GameState, type Hex, type HiveRates, type Producing, type SigilKind, type Variety } from '../engine/engine';
+import { apply, hiveRates, isFree, keyOf, pathCells, type Action, type ActivePath, type GameState, type Hex, type HiveRates, type Producing, type SigilKind, type Variety } from '../engine/engine';
 import { div, fmtRate, gt, type Num } from '../engine/num';
 import type { Picked } from './App';
 
@@ -13,6 +13,8 @@ export interface PlacementPreview {
   readonly lit: readonly ActivePath[];
   /** Active paths the placement would make stronger, as they would stand. */
   readonly strengthened: readonly ActivePath[];
+  /** Paths already lit that the placed glyph would be on (spec 13), neither lit nor strengthened by it, as they would stand. */
+  readonly through: readonly ActivePath[];
   /** Active paths the placement would break, as they stand now. */
   readonly broken: readonly ActivePath[];
   /** Honey per second now, and with the placement. */
@@ -20,7 +22,7 @@ export interface PlacementPreview {
 }
 
 /** The part of a placement's preview the map and the strip mark: its paths. */
-export type PathsPreview = Pick<PlacementPreview, 'lit' | 'strengthened' | 'broken'>;
+export type PathsPreview = Pick<PlacementPreview, 'lit' | 'strengthened' | 'through' | 'broken'>;
 
 /**
  * The action that puts `held` on `cell`, as the map sends it: `place` or
@@ -55,12 +57,16 @@ export function placementPreview(state: GameState, held: Picked, cell: Hex, mode
   const key = `${heldKey(held)}>${keyOf(cell)}`;
   const known = byHold.get(key);
   if (known) return known;
-  const after = hiveRates(apply(state, placing(state, held, cell, 0)), mode);
+  const placed = apply(state, placing(state, held, cell, 0));
+  const after = hiveRates(placed, mode);
   const was = new Map(before.paths.map((p) => [p.path, p]));
   const now = new Set(after.paths.map((p) => p.path));
+  const lit = after.paths.filter((p) => !was.has(p.path));
+  const strengthened = after.paths.filter((p) => p.strength > (was.get(p.path)?.strength ?? Infinity));
   const preview: PlacementPreview = {
-    lit: after.paths.filter((p) => !was.has(p.path)),
-    strengthened: after.paths.filter((p) => p.strength > (was.get(p.path)?.strength ?? Infinity)),
+    lit,
+    strengthened,
+    through: after.paths.filter((p) => !lit.includes(p) && !strengthened.includes(p) && pathCells(placed.hive, p).has(keyOf(cell))),
     broken: before.paths.filter((p) => !now.has(p.path)),
     honey: { before: before.honey, after: after.honey },
   };

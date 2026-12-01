@@ -52,7 +52,8 @@ describe('a path letter on the map', () => {
   const focusing = (s: GameState): GameState => ({ ...s, session: { ...s.session, mode: 'focus' } });
 
   it('inspects its path when clicked, and the Inspector shows the path’s lines', () => {
-    const inspected = signal<Inspected | null>(null);
+    // Drawn while highlighted (spec 13): ☉'s cell is inspected.
+    const inspected = signal<Inspected | null>(A);
     const props = { dispatch: () => {}, now: () => 0, picked: signal(null), drag: signal(null), inspected, begin: signal(null) };
     const tree = App({ state: signal(focusing(samekh())), ...props });
     const letter = findAll(tree, (n) => n.props['data-path'] === 'Samekh')[0]!;
@@ -87,7 +88,8 @@ describe('a path from the Heart', () => {
   });
 
   it('is drawn from the Heart to the glyph, with its letter at the midpoint', () => {
-    const props = { dispatch: () => {}, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal<Inspected | null>(null), begin: signal(null) };
+    // Drawn while highlighted (spec 13): ☉'s cell is inspected.
+    const props = { dispatch: () => {}, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal<Inspected | null>({ q: 2, r: 0 }), begin: signal(null) };
     const line = findAll(App({ state: signal(gimel()), ...props }), (n) => n.props['data-path'] === 'Gimel')[0]!;
     const [segment] = findAll(line, (n) => n.type === 'line');
     const [letter] = findAll(line, (n) => n.type === 'text');
@@ -140,7 +142,8 @@ describe('a path from the Supernals cell', () => {
   });
 
   it('is drawn from the Supernals cell to the glyph, with its letter at the midpoint', () => {
-    const props = { dispatch: () => {}, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal<Inspected | null>(null), begin: signal(null) };
+    // Drawn while highlighted (spec 13): ☉'s cell is inspected.
+    const props = { dispatch: () => {}, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal<Inspected | null>({ q: 2, r: 0 }), begin: signal(null) };
     const line = findAll(App({ state: signal(heh()), ...props }), (n) => n.props['data-path'] === 'Heh')[0]!;
     const [segment] = findAll(line, (n) => n.type === 'line');
     const [letter] = findAll(line, (n) => n.type === 'text');
@@ -154,9 +157,9 @@ describe('a path from the Supernals cell', () => {
 });
 
 describe('paths in view (#96)', () => {
-  const props = () => ({ dispatch: () => {}, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal<Inspected | null>(null), begin: signal(null) });
+  const props = () => ({ dispatch: () => {}, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal<Inspected | null>(A), begin: signal(null) });
 
-  it('draws an active path on the map in tending too', () => {
+  it('draws a highlighted path on the map in tending too', () => {
     const s = samekh();
     expect(s.session.mode).toBe('tending');
     const lines = findAll(App({ state: signal(s), ...props() }), (n) => n.type === 'g' && n.props['data-path'] === 'Samekh');

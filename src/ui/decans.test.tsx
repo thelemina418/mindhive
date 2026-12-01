@@ -1,7 +1,7 @@
 /** The decans in the Zodiac tab and a decan in the Inspector (specs 07, 09). */
 import { describe, expect, it } from 'vitest';
 import { signal } from '@preact/signals';
-import { App, type Inspected, type PanelTab } from './App';
+import { App, type Inspected } from './App';
 import { findAll } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
@@ -15,7 +15,7 @@ const citrinitas = (honey: number, revealedDecans: Decan[] = ['Aries I', 'Aries 
 /** One render of the App on the Zodiac tab, its dispatches collected; the table's decan buttons. */
 const ui = (state: GameState, inspected = signal<Inspected | null>(null)) => {
   const sent: Action[] = [];
-  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null), tab: signal<PanelTab>('zodiac') });
+  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null) });
   const table = findAll(tree, (n) => n.props['aria-label'] === 'Zodiac');
   const decans = findAll(table, (n) => n.type === 'button' && n.props['data-decan'] !== undefined);
   const decan = (name: string) => decans.find((b) => b.props['data-decan'] === name)!;

@@ -139,6 +139,19 @@ export const inspectQueen = (item: QueenItem, state: GameState): string[] => [
   queenEffectLine(state, item),
 ];
 
+/**
+ * The Inspector's read-only readout of the Queen row (spec 13), opened from
+ * the Ledger's royal jelly: a head line, then each item bought, its level
+ * and what it does. Nothing is bought here; the Queen row is spent in the bivouac.
+ */
+export const inspectQueenLevels = (state: GameState): string[] => {
+  const bought = QUEEN_ITEMS.filter(({ item }) => (state.queen[item] ?? 0) > 0);
+  return [
+    'Queen row · spent in the bivouac',
+    ...(bought.length === 0 ? ['Nothing bought yet'] : bought.map(({ item, label }) => `${label} · ${state.queen[item]} · ${queenEffectLine(state, item)}`)),
+  ];
+};
+
 /** Hours to one decimal place, truncated (with float slack) so a level is never shown reached early. */
 const hoursOf = (h: number): string => (Math.floor(h * 10 + FLOAT_SLACK) / 10).toFixed(1);
 

@@ -5,11 +5,12 @@ colors:
   ground: "#0b0a08"
   gold: "#c9a45c"
   qi-raw: "#f1e3b4"
-  element-fire: "#d9734a"
+  element-fire: "#d4466a"
   element-water: "#4f8fd6"
-  element-air: "#cdd332"
+  element-air: "#e67e22"
   element-earth: "#3d7f35"
   element-spirit: "#bee9f4"
+  highlight: "#a47de0"
 typography:
   body:
     fontFamily: "'EB Garamond', Georgia, serif"
@@ -94,23 +95,25 @@ components:
 
 <!-- impeccable:design-map -->
 Name: Mindhive
-Colors: primary: gold #c9a45c; tertiary: qi-raw #f1e3b4; neutral: ground #0b0a08; tertiary: element-water #4f8fd6; tertiary: element-air #cdd332; tertiary: element-earth #3d7f35 (+2 more in the sidecar)
+Colors: primary: gold #c9a45c; tertiary: qi-raw #f1e3b4; neutral: ground #0b0a08; tertiary: element-water #4f8fd6; tertiary: element-air #e67e22; tertiary: element-earth #3d7f35 (+3 more in the sidecar)
 Fonts: EB Garamond (body, readout, label, clock); Noto Sans Symbols with Noto Sans Symbols 2 (symbol); monospace (save-text)
 Spacing: hairline 0.15rem, xs 0.2rem, sm 0.5rem, md 0.75rem, lg 1rem, xl 2rem
 Radius: none 0
 North Star: "The Engraved Plate"
 Rules:
 - The Reagent Rule. Hue means element and nothing else. Beyond qi in motion, an element-locked qliphah's symbol and its broken stroke (no fill) take its element's hue: the hue still means element, and the symbol is present.
+- The Highlight Exception. Violet means a highlighted path and nothing else; it appears only while a highlight is on. It is the one named exception to the Reagent Rule (spec 13).
 - The One Gold Rule. There is one gold.
 - The Glyph Rides With the Hue Rule. An element's colour never appears without its alchemical glyph somewhere it can be read, so colour is never the only signal.
 - The Single Face Rule. One serif family, one weight, three sizes (clock, label, body).
 - The Tabular Rule. Every element that shows a changing number sets `font-variant-numeric: tabular-nums`, so counts tick without the line jittering.
 - The Burin Rule. Depth is a stroke, not a shadow.
-- The Mote Check. The six qi hues stay apart as motes: by CIEDE2000, each ≥ 40 off the ground and every pair ≥ 15 (nearest Air–raw qi 17.2), Earth ≥ 35 off raw qi (38.4); `src/ui/qi-hues.test.ts` guards it.
+- The Mote Check. The six qi hues stay apart as motes: by CIEDE2000, each ≥ 40 off the ground and every pair ≥ 15 (nearest Spirit–raw qi 25.4), Earth ≥ 35 off raw qi (38.4), and every element hue ≥ 15 off gold (nearest Air 17.1); `src/ui/qi-hues.test.ts` guards it.
 Elevation:
 - Line weight carries importance: unmapped 0.3, qliphah 0.5, ordinary cell 0.6, open 0.9, Heart 1.1, available 1.4, inspected 1.6 (all in SVG units).
-- Opacity carries distance: unmapped cells at 0.08, a qliphah's hatching and averse glyph at 0.24 (its outline, lock and resistance at full strength), active paths at 0.35.
-- A held glyph's preview reads against that scale: a path it would light or strengthen is a dashed ghost line at 0.8 with its letter at 0.9, nearer than an active path's 0.35; a path it would break dims, line and letter, to 0.12, fainter than any mark that stays. In the paths strip an unlit letter is at 0.4, a lit or gained one at full strength, and a lost one at 0.2.
+- Opacity carries distance: unmapped cells at 0.08, a qliphah's hatching and averse glyph at 0.24 (its outline, lock and resistance at full strength).
+- Paths are drawn on highlight alone (spec 13): none by default; a highlighted path, through a hovered or inspected cell or by its letter hovered or inspected, is drawn in violet, its line at 0.9 and its letter at full strength, and its letter in the paths strip takes violet with it. Nothing else dims.
+- A held glyph is a whole hex at the map's zoom, its glyph and variety inside; over a cell it may go to it snaps there as a ghost placement, a dashed hex with its marks at 0.7. Its preview draws every path the placed glyph would be on (lit, strengthened, or already lit through that cell) highlighted; a path it would break is dashed and faint, line and letter at 0.25, in gold. In the paths strip an unlit letter is at 0.4, a lit or gained one at full strength, and a lost one at 0.2.
 - On the Grimoire's Tree, a path possible in this arc is at 0.45 and one locked to a later arc at 0.25, dashed; an active one is at full strength.
 Don't:
 - Don't use hue for state, emphasis, warnings or decoration.

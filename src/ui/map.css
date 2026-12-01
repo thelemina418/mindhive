@@ -313,3 +313,8 @@
   stroke: none;
   fill: var(--hue);
 }
+
+/* The bivouac (spec 13): the next hive's arrangement drawn faintly from its seed, until it is founded. */
+.map.bivouac .hive-map {
+  opacity: 0.45;
+}

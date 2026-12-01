@@ -1,6 +1,7 @@
 import { releaseCapture } from './drag';
 import {
   availableVarieties,
+  fedPlanet,
   levelProgress,
   PLANET_SYMBOL,
   planetAllowance,
@@ -66,7 +67,7 @@ function Ring({ share }: { share: number }) {
 
 /**
  * The planet row (spec 10): beneath the ledger in every mode, the seven
- * planets ☽ ☿ ♀ ☉ ♂ ♃ ♄, then the sigils. An unsealed planet is its glyph in
+ * planets ☽ ☿ ♀ ☉ ♂ ♃ ♄, then the sigils set apart (spec 13). An unsealed planet is its glyph in
  * a ring of its level progress, `left/allowance` beneath it: its shared
  * allowance unplaced, of all of it;
  * a sealed planet is its dim glyph alone. Any click on a planet shows it in
@@ -79,6 +80,7 @@ function Ring({ share }: { share: number }) {
 export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, onDragStart, onPickSigil, onDragSigil, returning, onReturn }: PlanetRowProps) {
   const unsealed = unsealedPlanets(state);
   const sigils = allowedSigils(state);
+  const fed = fedPlanet(state);
   return (
     <ul class={`planet-row${returning ? ' returning' : ''}`} aria-label="Planets" data-return={returning} onPointerUp={onReturn}>
         {ROW_ORDER.map((planet) => {
@@ -99,14 +101,15 @@ export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, 
           // The planet itself is pressed when its one variety is picked up.
           const pressed = !several && varieties[0] !== undefined && varieties[0] === picked;
           const rectified = planetRectified(state.hive, planet);
-          const cls = ['planet', pressed && 'picked', left <= 0 && 'spent', rectified && 'rectified'].filter(Boolean).join(' ');
+          // The planet being fed is marked in every mode (spec 13).
+          const cls = ['planet', pressed && 'picked', left <= 0 && 'spent', rectified && 'rectified', planet === fed && 'fed'].filter(Boolean).join(' ');
           return (
             <li key={planet} class={open ? 'expanded' : undefined}>
               <button
                 type="button"
                 class={cls}
                 data-planet={planet}
-                aria-label={`${glyph} ${planet} · ${left} left${rectified ? ` · rectified ×${TUNING.rectified.planet}` : ''}`}
+                aria-label={`${glyph} ${planet} · ${left} left${rectified ? ` · rectified ×${TUNING.rectified.planet}` : ''}${planet === fed ? ' · fed' : ''}`}
                 aria-pressed={several ? undefined : pressed}
                 aria-expanded={several ? open : undefined}
                 // Outside tending it places nothing (spec 11): drawn disabled, a click still shows it in the Inspector.
@@ -144,17 +147,23 @@ export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, 
             </li>
           );
         })}
-        {sigils.map((sigil) => {
-          const left = remainingSigils(state, sigil);
-          const cls = ['sigil', sigil === picked && 'picked', left <= 0 && 'spent'].filter(Boolean).join(' ');
-          return (
-            <li key={sigil}>
-              <button type="button" class={cls} aria-pressed={sigil === picked} aria-disabled={tending ? undefined : true} onClick={() => onPickSigil(sigil)} onPointerDown={dragOn(() => onDragSigil(sigil))}>
-                {`◇ ${sigil} · ${left} left`}
-              </button>
-            </li>
-          );
-        })}
+        {/* The sigils at the row's end, set apart by a rule and their label (spec 13); no menu until a second kind exists. */}
+        {sigils.length > 0 && (
+          <li class="sigils" role="group" aria-labelledby="sigils-label">
+            <span class="label" id="sigils-label">
+              Sigils
+            </span>
+            {sigils.map((sigil) => {
+              const left = remainingSigils(state, sigil);
+              const cls = ['sigil', sigil === picked && 'picked', left <= 0 && 'spent'].filter(Boolean).join(' ');
+              return (
+                <button key={sigil} type="button" class={cls} aria-pressed={sigil === picked} aria-disabled={tending ? undefined : true} onClick={() => onPickSigil(sigil)} onPointerDown={dragOn(() => onDragSigil(sigil))}>
+                  {`◇ ${sigil} · ${left} left`}
+                </button>
+              );
+            })}
+          </li>
+        )}
     </ul>
   );
 }

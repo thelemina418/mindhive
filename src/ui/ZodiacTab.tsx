@@ -11,8 +11,6 @@ export interface ZodiacTabProps {
   onSelect: (sign: Sign) => void;
   /** Shows a clicked decan in the Inspector, bought or not. */
   onSelectDecan: (decan: Decan) => void;
-  /** Whether the auto-buy toggle is disclosed (Citrinitas on). */
-  autoBuy?: boolean;
   /** Whether the decan columns are disclosed (the first decan revealed). */
   decans?: boolean;
 }
@@ -68,26 +66,18 @@ function buyCell(affordable: boolean, buying: boolean, select: () => void, buy: 
  * I to III, each a revealed decan's ruler, level and next cost, or empty until
  * revealed. A cell the honey covers has a full stroke; one it can't is muted.
  * Any click selects in the Inspector; a click on an affordable cell buys one
- * level, a shift-click as many as honey covers. From Citrinitas the tab's
- * header holds `Auto-buy · on`, which a click turns off and on. In a focus
+ * level, a shift-click as many as honey covers. In a focus
  * session or a breather (spec 11) it is shown in full with every cell
  * disabled, a click only selecting, and each price followed by the levels the
  * honey buys now, `♌ Leo · 3 · 879 · ×2`. Gold and ground only: hue is
  * reserved for elements.
  */
-export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, autoBuy = false, decans = false }: ZodiacTabProps) {
+export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, decans = false }: ZodiacTabProps) {
   const buying = state.session.mode === 'tending' && !state.honesty;
   // Producing, nothing is bought: the levels the honey buys now stand beside each price.
   const counts = state.session.mode === 'tending' ? null : affordableCounts(state);
   return (
     <div class="zodiac-tab">
-      {autoBuy && (
-        <div class="tab-head">
-          <button type="button" data-auto-buy aria-pressed={state.autoBuy} onClick={() => dispatch({ type: 'setAutoBuy', on: !state.autoBuy, at: now() })}>
-            {`Auto-buy · ${state.autoBuy ? 'on' : 'off'}`}
-          </button>
-        </div>
-      )}
       <table class="zodiac" aria-label="Zodiac">
         {decans && <DecanHead />}
         <tbody>

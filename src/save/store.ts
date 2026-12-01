@@ -12,7 +12,7 @@ export interface SaveStorage {
 export type { SaveBlob } from './migrations';
 
 export const SAVE_KEY = 'mindhive.save';
-export const SAVE_VERSION = 24;
+export const SAVE_VERSION = 26;
 
 /** Parses, migrates and checks a blob's text, throwing Unreadable on any fault. */
 function read(text: string): { revision: number; state: GameState } {

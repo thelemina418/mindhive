@@ -469,27 +469,17 @@ describe('the one-screen layout', () => {
     expect(render(ui(focusing()).only(hasClass('side')))).toContain('class="panel focus-panel"');
   });
 
-  describe('says in the Focus panel what breather the session banks', () => {
+  describe('says what breather a session banks only in the Begin focus sheet (spec 13)', () => {
     const side = (s: GameState) => render(ui(s).only(hasClass('side')));
     const untimedFor = (seconds: number) => advance(apply(played(), { type: 'beginFocus', habit: 'h1', minutes: null, at: 120_000 }), seconds, 'focus');
 
-    it('a timed session: Banks a breather · ~N min', () => {
-      expect(side(focusing())).toContain('Banks a breather · ~5 min');
-      expect(side(advance(startFocus(played(), 120_000, 50), 60, 'focus'))).toContain('Banks a breather · ~10 min');
+    it('so not in the Focus panel, timed or untimed', () => {
+      expect(side(focusing())).not.toContain('Banks a breather');
+      expect(side(untimedFor(236))).not.toContain('Banks a breather');
+      expect(side(untimedFor(50 * 60))).not.toContain('Banks a breather');
     });
 
-    it('an untimed session: after how many minutes, then the running estimate once it qualifies', () => {
-      expect(side(untimedFor(236))).toContain('Banks a breather after 10 min');
-      expect(side(untimedFor(20 * 60))).toContain('Banks a breather · ~5 min');
-      expect(side(untimedFor(50 * 60))).toContain('Banks a breather · ~10 min');
-    });
-
-    it('counts trusted time only: away time held for the honesty report is not counted yet', () => {
-      const hidden = advance(apply(apply(played(), { type: 'beginFocus', habit: 'h1', minutes: null, at: 120_000 }), { type: 'hide', at: 120_000 }), 50 * 60, 'focus');
-      expect(side(hidden)).toContain('Banks a breather after 10 min');
-    });
-
-    it('and nothing in tending', () => {
+    it('and not in tending’s side column', () => {
       expect(side(played())).not.toContain('Banks a breather');
     });
   });
@@ -511,10 +501,10 @@ describe('the one-screen layout', () => {
     expect(desktop.find((r) => r.sel === '.side')?.body).toMatch(/overflow-y:\s*auto/);
   });
 
-  it('lets the side column shrink with the screen, from 18rem to 24rem', () => {
+  it('lets the side column shrink with the screen, from 18rem to 32rem', () => {
     const desktop = cssRules().filter((r) => r.media === '@media (min-width: 48rem) and (min-height: 37.5rem)');
     const hive = desktop.find((r) => r.sel === '.screen > .hive')?.body;
-    expect(hive).toMatch(/--side-width:\s*clamp\(18rem,\s*30vw,\s*24rem\)/);
+    expect(hive).toMatch(/--side-width:\s*clamp\(18rem,\s*40vw,\s*32rem\)/);
     expect(hive).toMatch(/grid-template-columns:\s*minmax\(0,\s*1fr\)\s*var\(--side-width\)/);
   });
 
@@ -552,12 +542,12 @@ describe('the one-screen layout', () => {
     });
 
     it('gives each panel a plain ground backing behind its text only: no blur, glow or gradient', () => {
-      // The boxes the map shows through: the column, each panel's box, its padding and the tab's empty cells.
-      for (const box of ['.side > *', '.side > .panel', '.panel', '.side .panel', '.tab-panel', '.zodiac', '.queen', '.zodiac td']) {
+      // The boxes the map shows through: the column, each panel's box, its padding and the table's empty cells.
+      for (const box of ['.side > *', '.side > .panel', '.panel', '.side .panel', '.zodiac-tab', '.zodiac', '.queen', '.zodiac td']) {
         expect(all(box), box).not.toMatch(/background/);
       }
       // The text and controls carry the backing: the Inspector, the panel's lines and cards, the table's cells and the Queen row's items.
-      for (const text of ['.side .inspector', '.side .panel > :not(.tab-panel)', '.side .tab-head button', '.side .zodiac th', '.side .zodiac td:not(:empty)', '.side .queen li']) {
+      for (const text of ['.side .inspector', '.side .panel > :not(.zodiac-tab)', '.side .zodiac th', '.side .zodiac td:not(:empty)', '.side .queen li']) {
         expect(all(text), text).toMatch(/background:\s*var\(--ground\)/);
         expect(all(text), text).not.toMatch(/blur|shadow|gradient|glow/);
       }

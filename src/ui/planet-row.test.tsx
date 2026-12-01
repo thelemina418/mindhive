@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal, type Signal } from '@preact/signals';
 import type { VNode } from 'preact';
-import { App, type Inspected, type PanelTab, type Picked } from './App';
+import { App, type Inspected, type Picked } from './App';
 import { findAll } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
@@ -18,7 +18,7 @@ const A: Hex = { q: 1, r: 0 };
 /** The App over `state`, as a walkable tree and as HTML, its dispatches collected. */
 const ui = (
   state: GameState,
-  opts: { picked?: Signal<Picked | null>; drag?: Signal<Picked | null>; inspected?: Signal<Inspected | null>; tab?: Signal<PanelTab>; sent?: Action[] } = {},
+  opts: { picked?: Signal<Picked | null>; drag?: Signal<Picked | null>; inspected?: Signal<Inspected | null>; sent?: Action[] } = {},
 ) => {
   const sent = opts.sent ?? [];
   const props = {
@@ -29,7 +29,6 @@ const ui = (
     drag: opts.drag ?? signal<Picked | null>(null),
     inspected: opts.inspected ?? signal<Inspected | null>(null),
     begin: signal(null),
-    ...(opts.tab ? { tab: opts.tab } : {}),
   };
   const tree = App(props);
   const all = (match: (n: Node) => boolean) => findAll(tree, match);
@@ -62,24 +61,8 @@ describe('the first screen', () => {
     expect(signs.filter(hasClass('sealed'))).toHaveLength(10);
   });
 
-  it('shows no tab strip while the Zodiac is the only tab', () => {
+  it('shows no tab strip', () => {
     expect(ui(initialState()).all((n) => n.props.role === 'tab')).toHaveLength(0);
-  });
-});
-
-describe('the tending panel’s tabs', () => {
-  const swarmed = () => reveal({ ...initialState(), swarms: 1 });
-  const tabNames = (v: ReturnType<typeof ui>) => v.all((n) => n.props.role === 'tab').map((n) => n.props.children);
-
-  it('are the Zodiac and, from the first swarm, the Queen row: no Glyphs, no Planets', () => {
-    expect(tabNames(ui(swarmed()))).toEqual(['Zodiac', 'Queen']);
-    expect(tabNames(ui(reveal({ ...initialState(), swarms: 1, unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'] })))).toEqual(['Zodiac', 'Queen']);
-  });
-
-  it('open on the Zodiac', () => {
-    const v = ui(swarmed());
-    expect(v.all((n) => n.props.role === 'tab').map((t) => t.props['aria-selected'])).toEqual([true, false]);
-    expect(v.all((n) => n.props['aria-label'] === 'Zodiac')).toHaveLength(1);
   });
 });
 
@@ -257,6 +240,67 @@ describe('the planet row', () => {
     expect(Number(rule?.body.match(/opacity\s*:\s*([\d.]+)/)?.[1])).toBeLessThan(1);
   });
 
+  describe('marks the planet being fed (spec 13)', () => {
+    /** Writing ☉ (h1) and Reading ☽ (h2). */
+    const habits = (): GameState =>
+      apply(apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }), { type: 'createHabit', name: 'Reading', planet: 'Moon', at: 0 });
+    const fed = (s: GameState) => (['Sun', 'Moon'] as const).filter((p) => hasClass('fed')(ui(s).planet(p)));
+
+    it('in tending, the Plan’s planet, following the Plan as it changes', () => {
+      expect(fed(habits())).toEqual([]);
+      expect(fed(apply(habits(), { type: 'setPlan', habit: 'h2', at: 0 }))).toEqual(['Moon']);
+      expect(fed(apply(habits(), { type: 'setPlan', habit: 'h1', at: 0 }))).toEqual(['Sun']);
+    });
+
+    it('in focus, the session’s planet, whatever was planned before', () => {
+      const planned = apply(habits(), { type: 'setPlan', habit: 'h1', length: 25, at: 0 });
+      expect(fed(apply(planned, { type: 'beginFocus', habit: 'h2', minutes: 25, at: 0 }))).toEqual(['Moon']);
+    });
+
+    it('in a breather, the planet of the session that banked it', () => {
+      const s = apply(habits(), { type: 'beginFocus', habit: 'h2', minutes: 25, at: 0 });
+      const breather: GameState = { ...s, session: { ...s.session, mode: 'breather', habit: null } };
+      expect(fed(breather)).toEqual(['Moon']);
+    });
+
+    it('says so in its name', () => {
+      expect(ui(apply(habits(), { type: 'setPlan', habit: 'h2', at: 0 })).planet('Moon').props['aria-label']).toBe('☽ Moon · 1 left · fed');
+    });
+
+    it('at full stroke with a heavier outline, even where the row is drawn disabled', () => {
+      const rules = cssRules().filter((r) => r.sel.split(',').map((x) => x.trim()).includes('.planet-row button.fed'));
+      const body = rules.map((r) => r.body).join(';');
+      expect(body).toMatch(/opacity:\s*1\b/);
+      expect(body).toMatch(/border-width:\s*2px|border:\s*2px/);
+    });
+  });
+
+  describe('sets the sigils apart at the row’s end (spec 13)', () => {
+    const withConduit = () => reveal({ ...initialState(), hive: { ...initialState().hive, allowance: { planets: { Sun: 1, Moon: 1 }, sigils: { Conduit: 1 } } } });
+
+    it('after the planets, under a Sigils label', () => {
+      const v = ui(withConduit());
+      const items = findAll(v.row(), (n) => n.type === 'li');
+      const last = items[items.length - 1]!;
+      expect(hasClass('sigils')(last)).toBe(true);
+      expect(render(last).replace(/<[^>]+>/g, '')).toBe('Sigils◇ Conduit · 1 left');
+      expect(findAll(last, (n) => n.type === 'button').map((b) => b.props.children)).toEqual(['◇ Conduit · 1 left']);
+    });
+
+    it('by a rule', () => {
+      expect(cssRules().find((r) => r.sel === '.planet-row .sigils')?.body).toMatch(/border-left:\s*1px solid var\(--gold\)/);
+    });
+
+    it('with no section while there are none', () => {
+      expect(ui(initialState()).all(hasClass('sigils'))).toEqual([]);
+    });
+  });
+
+  it('never draws a disabled planet dimmer than a sealed one', () => {
+    const opacity = (sel: string) => Number(cssRules().find((r) => r.sel.split(',').map((x) => x.trim()).includes(sel))?.body.match(/opacity\s*:\s*([\d.]+)/)?.[1]);
+    expect(opacity(".planet-row button[aria-disabled='true']")).toBeGreaterThanOrEqual(opacity('.planet-row button.sealed'));
+  });
+
   it('picks and dispatches nothing during focus or a breather', () => {
     const breather: GameState = { ...initialState(), session: { ...initialState().session, mode: 'breather' } };
     for (const s of [startFocus(initialState(), 0), breather]) {
@@ -342,7 +386,7 @@ describe('the focus panel', () => {
     let b = advanceTo(advanceTo(startFocus(withSolOnA(), 0, 50), 0), 3_000_000);
     b = apply(apply(apply(b, { type: 'endFocus', at: 3_000_000 }), { type: 'dismiss', at: 3_000_000 }), { type: 'takeBreather', at: 3_000_000 });
     const breather = { ...advanceTo(b, 3_019_000), honey: D(130) };
-    const html = render(panel(breather));
+    const html = render(ui(breather).all(hasClass('side'))[0]!);
     expect(html.indexOf('Step away. The hive is working.')).toBeGreaterThan(-1);
     expect(html.indexOf('Step away.')).toBeLessThan(html.indexOf('Leo · 0 · 50 · ×2'));
   });

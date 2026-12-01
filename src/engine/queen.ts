@@ -5,6 +5,7 @@
  */
 import { add, gte, lte, mul, pow, sub, ZERO, type Num } from './num';
 import { TUNING } from './catalogue';
+import type { Allowance, Planet } from './hive';
 import type { GameState, QueenItem, QueenLevels } from './state';
 
 export interface QueenItemInfo {
@@ -82,6 +83,20 @@ export function queenEffect(queen: QueenLevels, item: QueenItem): Num {
   }
 }
 
+/**
+ * The Conduit allowance every hive has (spec 13, The Conduit stays): one for
+ * good once ☿ is unsealed, plus the Queen row's Conduit level.
+ */
+export const conduitAllowance = (unsealed: readonly Planet[], queen: QueenLevels): number =>
+  (unsealed.includes('Mercury') ? 1 : 0) + levelOf(queen, 'conduit');
+
+/** `allowance` with its Conduits set to `conduitAllowance`; the very same allowance when that is none. */
+export function withConduit(allowance: Allowance, unsealed: readonly Planet[], queen: QueenLevels): Allowance {
+  const conduit = conduitAllowance(unsealed, queen);
+  if (conduit === 0) return allowance;
+  return { ...allowance, sigils: { ...allowance.sigils, Conduit: conduit } };
+}
+
 /** A stepped multiplier item's factor, ×(1 + step × L): ×1 with none bought. */
 const steppedFactor = (queen: QueenLevels, item: 'multiplier' | 'conquest'): number => 1 + TUNING.queen[item].step * levelOf(queen, item);
 
@@ -92,21 +107,51 @@ export const queenMultiplier = (queen: QueenLevels): number => steppedFactor(que
 export const queenConquest = (queen: QueenLevels): number => steppedFactor(queen, 'conquest');
 
 /**
+ * The item whose next level costs least, the row's order on a tie, passing
+ * over any at its cap, if royal jelly covers that level; otherwise null.
+ */
+export function cheapestQueenItem(state: Pick<GameState, 'queen' | 'royalJelly'>): QueenItem | null {
+  let best: { item: QueenItem; cost: Num } | null = null;
+  for (const { item } of QUEEN_ITEMS) {
+    const cost = queenCost(state, item);
+    // Strictly less replaces, so a tie keeps the earlier item in the row.
+    if (cost && (!best || cost.lt(best.cost))) best = { item, cost };
+  }
+  return best && gte(state.royalJelly, best.cost) ? best.item : null;
+}
+
+/**
+ * Spends royal jelly on the Queen row by `buy`: one level at a time of the
+ * cheapest affordable item (`cheapestQueenItem`) until none is, or until `buy`
+ * refuses (returns the very same state). The one loop auto-swarm and the pace
+ * players' `buy-queen-cheapest` move share, each with its own way to buy.
+ */
+export function spendOnCheapestQueen(state: GameState, buy: (state: GameState, item: QueenItem) => GameState): GameState {
+  let s = state;
+  for (let item = cheapestQueenItem(s); item; item = cheapestQueenItem(s)) {
+    const next = buy(s, item);
+    if (next === s) return s;
+    s = next;
+  }
+  return s;
+}
+
+/**
+ * Auto-swarm's spending in the bivouac (spec 13): `spendOnCheapestQueen` with
+ * `buyQueen`. The very same state outside the bivouac or when nothing is affordable.
+ */
+export const buyQueenCheapest = (state: GameState): GameState => spendOnCheapestQueen(state, buyQueen);
+
+/**
  * Buys one level of `item`, spending exactly its cost, or with `max` as many
- * as royal jelly covers (`queenMaxBuy`). Refused outside tending, with an
- * honesty report owed, at the cap, or when jelly is short of the next level:
- * the very same state comes back. A Conduit level also adds to this hive's
- * Conduit allowance at once, as a swarm will to every hive after.
+ * as royal jelly covers (`queenMaxBuy`). Bought in the bivouac only (ADR
+ * 0010), where founding the hive applies it: refused outside it, at the cap,
+ * or when jelly is short of the next level, when the very same state comes back.
  */
 export function buyQueen(state: GameState, item: QueenItem, max = false): GameState {
-  if (state.session.mode !== 'tending' || state.honesty) return state;
+  if (!state.bivouac) return state;
   const cost = queenCost(state, item);
   if (!cost || !gte(state.royalJelly, cost)) return state;
   const bought = max ? affordLevels(state, item) : { count: 1, left: sub(state.royalJelly, cost) };
-  const queen = { ...state.queen, [item]: levelOf(state.queen, item) + bought.count };
-  const royalJelly = bought.left;
-  if (item !== 'conduit') return { ...state, royalJelly, queen };
-  const { allowance } = state.hive;
-  const sigils = { ...allowance.sigils, Conduit: (allowance.sigils.Conduit ?? 0) + bought.count };
-  return { ...state, royalJelly, queen, hive: { ...state.hive, allowance: { ...allowance, sigils } } };
+  return { ...state, royalJelly: bought.left, queen: { ...state.queen, [item]: levelOf(state.queen, item) + bought.count } };
 }
