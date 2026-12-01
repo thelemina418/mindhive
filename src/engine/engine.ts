@@ -8,7 +8,7 @@ import { clearTarget, setTarget, targetUnlocked } from './target';
 import { absorbing, conquer, unabsorbed } from './conquest';
 import { markSeen, openingGrimoire, reveal } from './grimoire';
 import { archiveHabit, createHabit, reattune, renameHabit, restoreHabit, setIntention } from './habits';
-import { answerHonesty, away, beginFocus, closeStretch, credit, elapsedSeconds, endFocus, endsAfter, holdsAway, holdsInStretch, join, pauseFocus } from './focus';
+import { answerHonesty, away, beginFocus, closeStretch, credit, elapsedSeconds, endFocus, endsAfter, holdsAway, holdsInStretch, join, pauseFocus, setPlan } from './focus';
 import { breathe, breatherHoney, breatherSpirit, endBreather, skipBreather, takeBreather } from './breather';
 import { fillStone, stoneFilled, stoneRate, stoneTotal } from './stone';
 import { buySign } from './zodiac';
@@ -28,7 +28,7 @@ export * from './routing';
 export { honeyBreakdown, type BreakdownRow, type HoneyBreakdown } from './breakdown';
 export * from './state';
 export type { ActivePath } from './paths';
-export { anchorCells, chokmahCell, endPlaced, linksBetween, MALKUTH_RING } from './paths';
+export { anchorCells, chokmahCell, components, endPlaced, linksBetween, MALKUTH_RING, pathCells } from './paths';
 export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAllowance } from './placement';
 export { reachesTarget, canTarget, isTargetable, motesOf, targetUnlocked, type Mote } from './target';
 export { abyssDrawn, arcOf, arcReached, fillsStone, inRubedo, inTheAbyss, arcRules, isMapped, type ArcRules } from './arc';
@@ -160,6 +160,8 @@ function applyAction(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'beginFocus':
       return beginFocus(state, action.habit, action.minutes, action.at);
+    case 'setPlan':
+      return setPlan(state, action.habit, action.length);
     // Honey credited (a visible session's end, Working, a breather's end) may
     // auto-swarm, then is auto-bought.
     case 'endFocus':

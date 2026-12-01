@@ -292,6 +292,15 @@ export const activeHabits = (state: Pick<GameState, 'habits'>): readonly Habit[]
 export const sessionPlanet = (state: Pick<GameState, 'habits' | 'session'>): Planet | null =>
   habitById(state, state.session.habit)?.planet ?? null;
 
+/**
+ * The planet being fed (spec 13): the session's in focus; otherwise the
+ * plan's habit's, which in a breather is the session that banked it (every
+ * begin sets the plan, and the plan cannot change outside tending). Null
+ * with neither.
+ */
+export const fedPlanet = (state: Pick<GameState, 'habits' | 'session' | 'plan'>): Planet | null =>
+  state.session.mode === 'focus' ? sessionPlanet(state) : (activeHabit(state, state.plan.habit)?.planet ?? null);
+
 /** Provisional (hidden focus) time and the production held back with it. */
 export interface Away {
   readonly awaySeconds: number;
@@ -377,6 +386,8 @@ export const session = (mode: Mode, since: number | null, habit: string | null =
 export type Action =
   /** `minutes` null begins an untimed session. */
   | { readonly type: 'beginFocus'; readonly habit: string; readonly minutes: number | null; readonly at: number }
+  /** Sets the plan's habit and/or length as the Begin focus sheet changes; tending only. */
+  | { readonly type: 'setPlan'; readonly habit?: string; readonly length?: Length; readonly at: number }
   | { readonly type: 'endFocus'; readonly at: number }
   | { readonly type: 'pause'; readonly at: number }
   | { readonly type: 'resume'; readonly at: number }

@@ -3,7 +3,7 @@
  * active in a layout, and how strongly. Pure; the router calls it once per hive.
  */
 import { arcReached } from './arc';
-import { HEART, HIVE_RADIUS, hexOf, keyOf, reachable, ring, type CellKey, type Hex, type Hive } from './hive';
+import { HEART, HIVE_RADIUS, hexOf, keyOf, reachable, ring, type CellKey, type Hex, type Hive, type Steps } from './hive';
 import { isAnchor, PATHS, TUNING, type Anchor, type BuiltArc, type PathEnd, type PathName } from './catalogue';
 import { stepsOn } from './reach';
 
@@ -112,6 +112,56 @@ export function linksBetween(hive: Hive, [a, b]: readonly [PathEnd, PathEnd], gr
     if (links.length > best.length) best = links;
   }
   return best;
+}
+
+/** Each cell's step count from `from`, through cells `canPass` allows. */
+function distances(from: Hex, canPass: (k: CellKey) => boolean, steps: Steps): Map<CellKey, number> {
+  const out = new Map<CellKey, number>([[keyOf(from), 0]]);
+  let frontier = [from];
+  for (let d = 1; frontier.length > 0; d++) {
+    const next: Hex[] = [];
+    for (const c of frontier) {
+      for (const n of steps(c)) {
+        const k = keyOf(n);
+        if (out.has(k) || !canPass(k)) continue;
+        out.set(k, d);
+        next.push(n);
+      }
+    }
+    frontier = next;
+  }
+  return out;
+}
+
+/** Each active path's cells, per hive. */
+const cellsOf = new WeakMap<Hive, WeakMap<ActivePath, ReadonlySet<CellKey>>>();
+
+/**
+ * The cells an active path lies on (spec 13): its ends, each cell of a link,
+ * and the cells between them, those on a shortest chain from one end of a
+ * link to the other.
+ */
+export function pathCells(hive: Hive, path: ActivePath): ReadonlySet<CellKey> {
+  let byPath = cellsOf.get(hive);
+  if (!byPath) cellsOf.set(hive, (byPath = new WeakMap()));
+  const known = byPath.get(path);
+  if (known) return known;
+  const steps = stepsOn(hive);
+  const groups = components(hive);
+  const out = new Set<CellKey>();
+  for (const [a, b] of path.links) {
+    const [ka, kb] = [keyOf(a), keyOf(b)];
+    out.add(ka).add(kb);
+    const group = new Set(groups.find((g) => g.includes(ka) || g.includes(kb)) ?? []);
+    const canPass = (k: CellKey) => group.has(k) || k === ka || k === kb;
+    const fromA = distances(a, canPass, steps);
+    const fromB = distances(b, canPass, steps);
+    const length = fromA.get(kb);
+    if (length === undefined) continue;
+    for (const [k, d] of fromA) if (d + (fromB.get(k) ?? Infinity) === length) out.add(k);
+  }
+  byPath.set(path, out);
+  return out;
 }
 
 /** Whether a path whose first arc is `from` can be active in `arc`. */

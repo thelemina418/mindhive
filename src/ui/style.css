@@ -3,12 +3,14 @@
   --gold: #c9a45c;
   /* Qi in motion, the only hues on screen: raw qi, then one colour per element. */
   --qi: #f1e3b4;
-  --fire: #d9734a;
+  --fire: #d4466a;
   --water: #4f8fd6;
-  --air: #cdd332;
+  --air: #e67e22;
   --earth: #3d7f35;
   /* Spirit's own hue: used for Spirit qi and its symbol, and nothing else. */
   --spirit: #bee9f4;
+  /* The Highlight Exception: violet means a highlighted path and nothing else, only while a highlight is on. */
+  --highlight: #a47de0;
   color-scheme: dark;
 }
 

@@ -71,6 +71,22 @@ describe('the stylesheets hold Spirit’s hue to Spirit', () => {
   });
 });
 
+// Spec 13, the Highlight Exception: violet means a highlighted path and nothing else.
+describe('the stylesheets hold violet to highlighted paths', () => {
+  it('use var(--highlight) in no other rule than a highlighted path’s lines and letter, on the map and in the strip', () => {
+    const using = cssRules()
+      .filter((r) => /var\(--highlight\)/.test(r.body))
+      .flatMap((r) => r.sel.split(',').map((x) => x.trim()));
+    expect(using.sort()).toEqual(['.path.highlight .letter', '.path.highlight line', '.paths-strip button.highlight']);
+  });
+
+  it('draw a path a held glyph would break dashed and faint, in gold', () => {
+    expect(value('.path.broken line', 'stroke-dasharray')).toBeDefined();
+    expect(Number(value('.path.broken line', 'opacity'))).toBeLessThan(0.35);
+    expect(cssRules().find((r) => r.sel.includes('.path.broken'))?.body).not.toMatch(/--highlight/);
+  });
+});
+
 // Spec 07: the Abyss and the Supernals mark are drawn in gold and ground only.
 describe('the stylesheets draw the Abyss in gold and ground only', () => {
   it('fill the Abyss ring with the ground and outline it in gold', () => {

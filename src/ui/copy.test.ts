@@ -44,7 +44,7 @@ describe('UI copy', () => {
 
   it('includes the Begin focus dialog', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
-    expect(all).toEqual(expect.arrayContaining(['Begin focus', '+ New habit', 'Habit', 'Length', 'custom', 'Begin', 'Cancel']));
+    expect(all).toEqual(expect.arrayContaining(['Begin focus', '+ New habit', 'Habit', 'Length', 'custom', 'Begin', 'Close']));
   });
 
   it('names the session the focus session, with its plan and untimed length (spec 10)', () => {

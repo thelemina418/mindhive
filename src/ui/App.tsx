@@ -1,5 +1,5 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
-import { showsFinale, showsOpening, absorbedShare, sessionBreather, availableVarieties, canSwarm, CATALOGUE, disclosure, foundedHive, fillsStone, goalHint, grimoireEntries, hiveRates, isFree, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, PLANET_SYMBOL, type Action, type Concept, type GameState, type Hex, type Planet, type SigilKind, type Variety } from '../engine/engine';
+import { showsFinale, showsOpening, absorbedShare, availableVarieties, canSwarm, CATALOGUE, disclosure, foundedHive, fillsStone, goalHint, grimoireEntries, hiveRates, isFree, isPath, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, PLANET_SYMBOL, type Action, type Concept, type GameState, type Hex, type PathName, type Planet, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
 import { ZoomCluster } from './ZoomCluster';
@@ -8,14 +8,14 @@ import { viewBox, type Viewport } from './viewport';
 import { Inspector, inspectedCell, type Inspected } from './Inspector';
 import { PlanetRow } from './PlanetRow';
 import { PathsStrip } from './PathsStrip';
-import { HeldGlyph, type Pointer } from './HeldGlyph';
+import { highlightedPaths } from './highlight';
+import { HeldGlyph, type HeldMark, type Pointer } from './HeldGlyph';
 import { honeyChange, offHive, placementPreview, placing } from './preview';
 import { ZodiacTab } from './ZodiacTab';
 import { QueenRow } from './QueenRow';
 import { StoneBar } from './Stone';
 import type { BeginDraft } from './BeginFocusDialog';
 import { SessionBar } from './SessionBar';
-import { BreatherNote } from './BreatherNote';
 import { Ledger } from './Ledger';
 import { StandingSettings } from './StandingSettings';
 import { SwarmDialog } from './SwarmDialog';
@@ -65,6 +65,8 @@ export interface AppProps {
   pointer?: Signal<Pointer | null>;
   /** The cell a mouse or pen pointer is over, which a held glyph previews, cleared as the pointer leaves it: UI state, never saved. Optional, like `view`. */
   hovered?: Signal<Hex | null>;
+  /** The path whose letter in the paths strip a mouse or pen is over, highlighting it (spec 13): UI state, never saved. Optional, like `view`. */
+  hoveredPath?: Signal<PathName | null>;
 }
 
 export type { Pointer } from './HeldGlyph';
@@ -83,7 +85,7 @@ export type Picked =
   | { readonly from: 'sigils'; readonly sigil: SigilKind }
   | { readonly from: 'cell'; readonly cell: Hex };
 
-export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, still, viewport, saves, localDay = localDayKey, pointer, hovered }: AppProps) {
+export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, still, viewport, saves, localDay = localDayKey, pointer, hovered, hoveredPath }: AppProps) {
   const s = state.value;
   // A new game (#85): the Opening, once, before the first screen.
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
@@ -218,7 +220,16 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const rates = hiveRates(s, producing);
   // The held glyph over a cell it can go to previews the placement (spec 12): its paths and its honey change.
   const over = shown && hovered?.value;
-  const preview = shown && over && canGo(shown, over) ? placementPreview(s, shown, over, producing) : null;
+  // Over such a cell the held hex snaps into it (spec 13); elsewhere it floats at the pointer.
+  const snap = shown && over && canGo(shown, over) ? over : null;
+  const preview = shown && snap ? placementPreview(s, shown, snap, producing) : null;
+  // The paths highlighted (spec 13): those through the hovered or inspected cell, and a letter hovered or inspected.
+  // Over a cell it previews, a held glyph's preview stands for the hovered cell: the paths it would be on.
+  const highlighted = highlightedPaths(s.hive, rates.paths, {
+    cells: [preview ? null : (hovered?.value ?? null), selectedCell],
+    paths: [hoveredPath?.value ?? null, isPath(selected) ? selected : null],
+  });
+  const previewed = preview ? [...preview.lit, ...preview.strengthened, ...preview.through].map((p) => p.path) : [];
   // The swarm confirmation, only while a swarm is possible; outside it Swarm and Auto-swarm are drawn disabled.
   const swarmable = shows.has('swarm') && canSwarm(s);
   const acting = tending && s.honesty === null;
@@ -288,7 +299,14 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           returning={shown?.from === 'cell'}
           onReturn={onReturn}
         />
-        <PathsStrip state={s} rates={rates} preview={preview} onPath={(path) => (inspected.value = path)} />
+        <PathsStrip
+          state={s}
+          rates={rates}
+          preview={preview}
+          highlighted={new Set([...highlighted, ...previewed])}
+          onPath={(path) => (inspected.value = path)}
+          onHover={(path) => hoveredPath && (hoveredPath.value = path)}
+        />
       </div>
       {screen === 'almanac' && (
         // A planning view with no effect on the hive; export and import live here, off the first screen.
@@ -319,7 +337,9 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               onDrop={onDrop}
               routes={producingNow ? rates.routes : []}
               paths={rates.paths}
+              highlighted={highlighted}
               preview={preview}
+              ghost={shown && snap && pointer?.value ? { cell: snap, mark: heldMark(s, shown) } : null}
               onHover={(cell) => hovered && (hovered.value = cell)}
               onPath={(path) => (inspected.value = path)}
               // A paused session moves nothing on the map: its qi holds still as under reduced motion (#93).
@@ -344,8 +364,6 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
                 tending shows, every control that spends, places or targets disabled.
               */
               <section class={`panel ${focus ? 'focus-panel' : s.breather ? 'breather' : 'tending-panel'}`} aria-label={focus ? 'Focus' : s.breather ? 'Breather' : 'Tending'}>
-                {/* The breather this session will bank (#91). */}
-                {focus && <BreatherNote breather={sessionBreather(s)} />}
                 {/* The calm line: nothing to do but step away; the way back is in the bar. */}
                 {!focus && s.breather && <p class="calm">Step away. The hive is working.</p>}
                 {/* What a session fills of the Stone, once disclosed (#52). */}
@@ -373,14 +391,16 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           </div>
         </main>
       )}
-      {shown && pointer && <HeldGlyph pointer={pointer} symbol={heldSymbol(s, shown)} change={preview && honeyChange(preview)} />}
+      {shown && pointer && <HeldGlyph pointer={pointer} mark={heldMark(s, shown)} snapped={snap !== null} change={preview && honeyChange(preview)} />}
     </div>
   );
 }
 
-/** What a held glyph draws at the pointer: its planet's symbol, or a sigil's mark. */
-function heldSymbol(s: GameState, held: Picked): string {
-  const content = held.from === 'cell' ? s.hive.contents[keyOf(held.cell)] : null;
-  if (held.from === 'allowance') return PLANET_SYMBOL[CATALOGUE[held.variety].planet];
-  return content?.kind === 'glyph' ? PLANET_SYMBOL[content.planet] : '◇';
+/** What a held hex shows: its planet's symbol and variety, or a sigil's mark and name. */
+function heldMark(s: GameState, held: Picked): HeldMark {
+  if (held.from === 'allowance') return { symbol: PLANET_SYMBOL[CATALOGUE[held.variety].planet], name: held.variety };
+  if (held.from === 'sigils') return { symbol: '◇', name: held.sigil };
+  const content = s.hive.contents[keyOf(held.cell)];
+  if (content?.kind === 'glyph') return { symbol: PLANET_SYMBOL[content.planet], name: content.variety };
+  return { symbol: '◇', name: content?.kind === 'sigil' ? content.sigil : '' };
 }

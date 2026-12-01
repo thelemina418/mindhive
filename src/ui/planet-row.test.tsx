@@ -240,6 +240,67 @@ describe('the planet row', () => {
     expect(Number(rule?.body.match(/opacity\s*:\s*([\d.]+)/)?.[1])).toBeLessThan(1);
   });
 
+  describe('marks the planet being fed (spec 13)', () => {
+    /** Writing ☉ (h1) and Reading ☽ (h2). */
+    const habits = (): GameState =>
+      apply(apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }), { type: 'createHabit', name: 'Reading', planet: 'Moon', at: 0 });
+    const fed = (s: GameState) => (['Sun', 'Moon'] as const).filter((p) => hasClass('fed')(ui(s).planet(p)));
+
+    it('in tending, the Plan’s planet, following the Plan as it changes', () => {
+      expect(fed(habits())).toEqual([]);
+      expect(fed(apply(habits(), { type: 'setPlan', habit: 'h2', at: 0 }))).toEqual(['Moon']);
+      expect(fed(apply(habits(), { type: 'setPlan', habit: 'h1', at: 0 }))).toEqual(['Sun']);
+    });
+
+    it('in focus, the session’s planet, whatever was planned before', () => {
+      const planned = apply(habits(), { type: 'setPlan', habit: 'h1', length: 25, at: 0 });
+      expect(fed(apply(planned, { type: 'beginFocus', habit: 'h2', minutes: 25, at: 0 }))).toEqual(['Moon']);
+    });
+
+    it('in a breather, the planet of the session that banked it', () => {
+      const s = apply(habits(), { type: 'beginFocus', habit: 'h2', minutes: 25, at: 0 });
+      const breather: GameState = { ...s, session: { ...s.session, mode: 'breather', habit: null } };
+      expect(fed(breather)).toEqual(['Moon']);
+    });
+
+    it('says so in its name', () => {
+      expect(ui(apply(habits(), { type: 'setPlan', habit: 'h2', at: 0 })).planet('Moon').props['aria-label']).toBe('☽ Moon · 1 left · fed');
+    });
+
+    it('at full stroke with a heavier outline, even where the row is drawn disabled', () => {
+      const rules = cssRules().filter((r) => r.sel.split(',').map((x) => x.trim()).includes('.planet-row button.fed'));
+      const body = rules.map((r) => r.body).join(';');
+      expect(body).toMatch(/opacity:\s*1\b/);
+      expect(body).toMatch(/border-width:\s*2px|border:\s*2px/);
+    });
+  });
+
+  describe('sets the sigils apart at the row’s end (spec 13)', () => {
+    const withConduit = () => reveal({ ...initialState(), hive: { ...initialState().hive, allowance: { planets: { Sun: 1, Moon: 1 }, sigils: { Conduit: 1 } } } });
+
+    it('after the planets, under a Sigils label', () => {
+      const v = ui(withConduit());
+      const items = findAll(v.row(), (n) => n.type === 'li');
+      const last = items[items.length - 1]!;
+      expect(hasClass('sigils')(last)).toBe(true);
+      expect(render(last).replace(/<[^>]+>/g, '')).toBe('Sigils◇ Conduit · 1 left');
+      expect(findAll(last, (n) => n.type === 'button').map((b) => b.props.children)).toEqual(['◇ Conduit · 1 left']);
+    });
+
+    it('by a rule', () => {
+      expect(cssRules().find((r) => r.sel === '.planet-row .sigils')?.body).toMatch(/border-left:\s*1px solid var\(--gold\)/);
+    });
+
+    it('with no section while there are none', () => {
+      expect(ui(initialState()).all(hasClass('sigils'))).toEqual([]);
+    });
+  });
+
+  it('never draws a disabled planet dimmer than a sealed one', () => {
+    const opacity = (sel: string) => Number(cssRules().find((r) => r.sel.split(',').map((x) => x.trim()).includes(sel))?.body.match(/opacity\s*:\s*([\d.]+)/)?.[1]);
+    expect(opacity(".planet-row button[aria-disabled='true']")).toBeGreaterThanOrEqual(opacity('.planet-row button.sealed'));
+  });
+
   it('picks and dispatches nothing during focus or a breather', () => {
     const breather: GameState = { ...initialState(), session: { ...initialState().session, mode: 'breather' } };
     for (const s of [startFocus(initialState(), 0), breather]) {

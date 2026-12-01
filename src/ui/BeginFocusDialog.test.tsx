@@ -4,6 +4,7 @@ import { signal } from '@preact/signals';
 import { App, type BeginDraft } from './App';
 import type { VNode } from 'preact';
 import { findAll } from './vnode.test-helper';
+import { createHost } from './host';
 import { apply, initialState, type Action, type GameState, type Planet } from '../engine/engine';
 
 const noop = () => {};
@@ -13,10 +14,13 @@ describe('App', () => {
     const habits = (...made: [string, Planet][]) =>
       made.reduce<GameState>((s, [name, planet]) => apply(s, { type: 'createHabit', name, planet, at: 0 }), initialState());
 
-    /** The App over `state` with the dialog draft in `begin`, re-rendered on each read so clicks show. */
+    /**
+     * The App over `state` with the dialog draft in `begin`, re-rendered on each read so clicks show.
+     * `sent` holds what it dispatches but the plan's writes, which are tested on their own (spec 13).
+     */
     const ui = (state: GameState, begin = signal<BeginDraft | null>(null)) => {
       const sent: Action[] = [];
-      const tree = () => App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 42, picked: signal(null), drag: signal(null), inspected: signal(null), begin });
+      const tree = () => App({ state: signal(state), dispatch: (a) => a.type !== 'setPlan' && sent.push(a), now: () => 42, picked: signal(null), drag: signal(null), inspected: signal(null), begin });
       const html = () => render(<App state={signal(state)} dispatch={noop} now={() => 42} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={begin} />);
       const find = (match: (n: VNode<Record<string, unknown>>) => boolean) => findAll(tree(), match as never);
       const click = (label: string) => {
@@ -107,11 +111,62 @@ describe('App', () => {
       });
     });
 
-    it('closes on Cancel, sending nothing', () => {
+    describe('saves the plan as it changes (spec 13)', () => {
+      /** The App over a live host, so each dispatch shows in the next render. */
+      const live = (state: GameState) => {
+        const host = createHost(state, 0);
+        const begin = signal<BeginDraft | null>(null);
+        const props = () => ({ state: host.state, dispatch: host.dispatch, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null), begin });
+        const find = (match: (n: VNode<Record<string, unknown>>) => boolean) => findAll(App(props()), match as never);
+        const click = (label: string) => (find((n) => n.type === 'button' && n.props.children === label)[0]!.props.onClick as () => void)();
+        const choose = (name: string, value: string) =>
+          (find((n) => n.props.name === name)[0]!.props.onInput as (e: unknown) => void)({ currentTarget: { value } });
+        const html = () => render(<App {...props()} />);
+        return { host, begin, click, choose, html };
+      };
+
+      it('writes each change through setPlan, so the bar’s habit label follows at once', () => {
+        const u = live(habits(['Writing', 'Sun'], ['Reading', 'Moon']));
+        u.click('Begin focus');
+        u.choose('habit', 'h2');
+        expect(u.host.state.value.plan).toEqual({ habit: 'h2', length: 25 });
+        expect(u.html()).toMatch(/Tending<span class="habit"> · Reading ☽<\/span>/);
+        u.click('untimed');
+        expect(u.host.state.value.plan).toEqual({ habit: 'h2', length: 'untimed' });
+        u.click('custom');
+        u.choose('minutes', '137');
+        expect(u.host.state.value.plan).toEqual({ habit: 'h2', length: 137 });
+      });
+
+      it('leaves out a field not yet readable: a custom length mistyped, a new habit not yet made', () => {
+        const u = live(habits(['Writing', 'Sun']));
+        u.click('Begin focus');
+        u.click('50');
+        u.click('custom');
+        u.choose('minutes', '9');
+        expect(u.host.state.value.plan).toEqual({ habit: 'h1', length: 50 });
+        u.click('+ New habit');
+        u.choose('name', 'Drawing');
+        expect(u.host.state.value.plan).toEqual({ habit: 'h1', length: 50 });
+      });
+
+      it('keeps the edits on Close', () => {
+        const u = live(habits(['Writing', 'Sun'], ['Reading', 'Moon']));
+        u.click('Begin focus');
+        u.choose('habit', 'h2');
+        u.click('90');
+        u.click('Close');
+        expect(u.html()).not.toContain('role="dialog"');
+        expect(u.host.state.value.plan).toEqual({ habit: 'h2', length: 90 });
+        u.click('Begin focus');
+        expect(u.host.state.value.session).toMatchObject({ mode: 'focus', habit: 'h2', minutes: 90 });
+      });
+    });
+
+    it('closes on Close, beginning nothing', () => {
       const u = ui(habits(['Writing', 'Sun']));
       u.click('Begin focus');
-      u.click('Cancel');
-      expect(u.begin.value).toBeNull();
+      u.click('Close');
       expect(u.sent).toEqual([]);
       expect(u.html()).not.toContain('role="dialog"');
     });

@@ -90,6 +90,19 @@ export function beginFromDraft(state: GameState, d: BeginDraft, dispatch: (actio
   return true;
 }
 
+/**
+ * Writes the draft to the plan with `setPlan`: the fields it holds that Begin
+ * could use, the chosen habit (not one still being made) and a readable length.
+ * Sends nothing when neither reads.
+ */
+function writePlan(state: GameState, d: BeginDraft, dispatch: (action: Action) => void, at: number): void {
+  const minutes = lengthOf(d);
+  const habit = !d.creating && activeHabit(state, d.habit) ? d.habit! : undefined;
+  const length = minutes === null ? 'untimed' : isFocusLength(minutes) ? minutes : undefined;
+  if (habit === undefined && length === undefined) return;
+  dispatch({ type: 'setPlan', ...(habit !== undefined && { habit }), ...(length !== undefined && { length }), at });
+}
+
 /** A new habit's starting choice: no name yet, attuned to the first unsealed planet. */
 const newHabit = (state: GameState) => ({ name: '', planet: unsealedPlanets(state)[0]! });
 
@@ -126,7 +139,12 @@ const valueOf = (e: Event): string => (e.currentTarget as HTMLInputElement).valu
 export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDialogProps) {
   const d = draft.value;
   if (!isOpen(d)) return null;
-  const set = (change: Partial<BeginDraft>) => (draft.value = { ...d, ...change });
+  // Each change is kept in the draft and written to the plan (spec 13), so the bar's habit label follows at once.
+  const set = (change: Partial<BeginDraft>) => {
+    const next = { ...d, ...change };
+    draft.value = next;
+    writePlan(state, next, dispatch, now());
+  };
 
   const creating = d.creating;
   const ready = isReady(d);
@@ -221,8 +239,9 @@ export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDial
       {/* What breather the plan banks, once its length reads. */}
       {(length === null || isFocusLength(length)) && <BreatherNote breather={plannedBreather(length)} />}
       <div class="begin-actions">
-        <button type="button" class="quiet" onClick={() => (draft.value = null)}>
-          Cancel
+        {/* The plan is already saved; Close keeps the draft too, for the sheet's next opening. */}
+        <button type="button" class="quiet" onClick={() => (draft.value = { ...d, closed: true })}>
+          Close
         </button>
         <button type="button" class="primary" disabled={!ready} onClick={begin}>
           Begin
