@@ -15,6 +15,23 @@ describe('Conduit allowance', () => {
   it('is not granted by the ♀ sanctum', () => {
     expect(conquerSanctum('Venus').hive.allowance.sigils.Conduit ?? 0).toBe(0);
   });
+
+  /** ☿ conquered, then ♀ unsealed too and a swarm taken, leaving the bivouac with `queen` bought. */
+  const swarmedAfterMercury = (queen: GameState['queen'] = {}): GameState => {
+    const mercury = conquerSanctum('Mercury');
+    const bivouac = run({ ...mercury, unsealed: [...mercury.unsealed, 'Venus'] }, { type: 'swarm', at: 0 });
+    return run({ ...bivouac, queen }, { type: 'found', at: 0 });
+  };
+
+  it('is kept for good once ☿ is unsealed: the next hive has it too', () => {
+    const founded = swarmedAfterMercury();
+    expect(founded.swarms).toBe(1);
+    expect(founded.hive.allowance.sigils.Conduit).toBe(1);
+  });
+
+  it('is the permanent one plus the Queen level', () => {
+    expect(swarmedAfterMercury({ conduit: 2 }).hive.allowance.sigils.Conduit).toBe(3);
+  });
 });
 
 describe('placeSigil', () => {

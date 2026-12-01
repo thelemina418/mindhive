@@ -307,6 +307,20 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     if (!isPlain(blob.state)) return { ...blob, version: 25 };
     return { ...blob, version: 25, state: { ...blob.state, bivouac: false } };
   },
+  // v26: unsealing ☿ grants its Conduit for good (spec 13, #111). A v25 hive
+  // founded after ☿ was unsealed had only the Queen level's Conduits, so a
+  // player with ☿ unsealed gets the one plus the Queen level at once. In the
+  // bivouac the hive is unfurnished, and founding gives it.
+  25: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 26 };
+    const { unsealed, queen, hive, bivouac } = blob.state;
+    if (bivouac === true || !Array.isArray(unsealed) || !unsealed.includes('Mercury') || !isPlain(hive) || !isPlain(hive.allowance)) {
+      return { ...blob, version: 26 };
+    }
+    const level = isPlain(queen) && typeof queen.conduit === 'number' ? queen.conduit : 0;
+    const allowance = { ...hive.allowance, sigils: adding(hive.allowance.sigils, { Conduit: 1 + level }) };
+    return { ...blob, version: 26, state: { ...blob.state, hive: { ...hive, allowance } } };
+  },
 };
 
 /** `nested` with `fields` added when it is a record; anything else (null, or malformed) passed on for the shape check. */

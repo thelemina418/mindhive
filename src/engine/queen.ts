@@ -5,6 +5,7 @@
  */
 import { add, gte, lte, mul, pow, sub, ZERO, type Num } from './num';
 import { TUNING } from './catalogue';
+import type { Allowance, Planet } from './hive';
 import type { GameState, QueenItem, QueenLevels } from './state';
 
 export interface QueenItemInfo {
@@ -80,6 +81,20 @@ export function queenEffect(queen: QueenLevels, item: QueenItem): Num {
     case 'kit':
       return add(ZERO, level);
   }
+}
+
+/**
+ * The Conduit allowance every hive has (spec 13, The Conduit stays): one for
+ * good once ☿ is unsealed, plus the Queen row's Conduit level.
+ */
+export const conduitAllowance = (unsealed: readonly Planet[], queen: QueenLevels): number =>
+  (unsealed.includes('Mercury') ? 1 : 0) + levelOf(queen, 'conduit');
+
+/** `allowance` with its Conduits set to `conduitAllowance`; the very same allowance when that is none. */
+export function withConduit(allowance: Allowance, unsealed: readonly Planet[], queen: QueenLevels): Allowance {
+  const conduit = conduitAllowance(unsealed, queen);
+  if (conduit === 0) return allowance;
+  return { ...allowance, sigils: { ...allowance.sigils, Conduit: conduit } };
 }
 
 /** A stepped multiplier item's factor, ×(1 + step × L): ×1 with none bought. */

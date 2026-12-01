@@ -3,12 +3,13 @@
  * diverted qi, and the cell it leaves behind once its resistance is met. Pure.
  */
 import { add, div, gt, gte, lt, min, mul, sub, toNumber, ZERO, type Num } from './num';
-import { cellsWithin, hexOf, keyOf, neighbours, ring, type Allowance, type CellKey, type Hex, type Hive, type Planet, type SigilKind } from './hive';
+import { cellsWithin, hexOf, keyOf, neighbours, ring, type CellKey, type Hex, type Hive } from './hive';
 import { TUNING, type BuiltArc } from './catalogue';
 import { arcOf } from './arc';
 import { hiveRates } from './routing';
 import { activePaths } from './paths';
 import { isTargetable } from './target';
+import { withConduit } from './queen';
 import type { GameState, Mode } from './state';
 
 /**
@@ -56,8 +57,8 @@ export function absorb(state: GameState, qi: Num): GameState {
  * cleared, its absorbed qi is dropped (none carries over) and the cell joins
  * `hive.conquered`. With Mem, each qliphah beside it counts a share of its own
  * resistance as absorbed (`weakened`). A sanctum unseals its planet, for good, or,
- * the Supernals', crosses the Abyss, for good; the ☿
- * sanctum also grants its sigil allowance to this hive (gone on swarm).
+ * the Supernals', crosses the Abyss, for good; unsealing ☿ grants its
+ * Conduit for good (`withConduit`), so this hive has it at once.
  * Unchanged with no sealed target.
  */
 export function conquer(state: GameState): GameState {
@@ -70,17 +71,18 @@ export function conquer(state: GameState): GameState {
   const holder = cell?.kind === 'sealed' ? cell.sanctum : null;
   // The Supernals unseal no planet: conquering them crosses the Abyss, for good.
   const sanctum = holder === 'Supernals' ? null : holder;
+  const unsealed = sanctum && !state.unsealed.includes(sanctum) ? [...state.unsealed, sanctum] : state.unsealed;
   const conquered: GameState = {
     ...state,
     absorbed,
-    unsealed: sanctum && !state.unsealed.includes(sanctum) ? [...state.unsealed, sanctum] : state.unsealed,
+    unsealed,
     abyssCrossed: state.abyssCrossed || holder === 'Supernals',
     hive: {
       ...hive,
       cells: { ...hive.cells, [at.key]: { kind: 'open' } },
       target: null,
       conquered: [...hive.conquered, at.key],
-      allowance: sanctum ? withSanctumSigils(hive.allowance, sanctum) : hive.allowance,
+      allowance: withConduit(hive.allowance, unsealed, state.queen),
     },
   };
   const next = nextAutoTarget(conquered);
@@ -142,13 +144,3 @@ export const divertedInto = (state: Pick<GameState, 'hive' | 'zodiac' | 'swarms'
 const divertsInto = (state: Pick<GameState, 'hive' | 'zodiac' | 'swarms' | 'unsealed'>, cell: Hex): boolean =>
   gt(divertedInto({ ...state, hive: { ...state.hive, target: cell } }, cell), 0);
 
-/** The sigil allowance each sanctum grants when conquered (04-conquest.md, Sanctums). */
-const SANCTUM_SIGILS: Partial<Record<Planet, Partial<Record<SigilKind, number>>>> = { Mercury: { Conduit: 1 } };
-
-function withSanctumSigils(allowance: Allowance, sanctum: Planet): Allowance {
-  const granted = Object.entries(SANCTUM_SIGILS[sanctum] ?? {}) as [SigilKind, number][];
-  if (granted.length === 0) return allowance;
-  const sigils = { ...allowance.sigils };
-  for (const [sigil, n] of granted) sigils[sigil] = (sigils[sigil] ?? 0) + n;
-  return { ...allowance, sigils };
-}

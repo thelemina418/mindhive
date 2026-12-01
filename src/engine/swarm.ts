@@ -7,7 +7,7 @@ import { add, floor, gt, log10, mul, ZERO, type Num } from './num';
 import { TUNING } from './catalogue';
 import { generateHive, nextSeed } from './generate';
 import { DIRECTIONS, keyOf, OPENING_DIRECTION, type Hive, type Planet } from './hive';
-import { queenEffect } from './queen';
+import { queenEffect, withConduit } from './queen';
 import { jellyPaid, type GameState, type SwarmEntry } from './state';
 
 /** One line of the swarm's ledger: its copy, and the part of the state it names. */
@@ -33,7 +33,6 @@ export const SWARM: { readonly resets: readonly SwarmItem[]; readonly keeps: rea
     { label: 'Conquests, except sanctums', part: (s) => s.hive.conquered },
     { label: 'Zodiac and decan purchases', part: (s) => ({ zodiac: s.zodiac, decans: s.decans }) },
     { label: 'Crystals', part: (s) => s.hive.crystals },
-    { label: 'Sigil allowance not bought with jelly', part: (s) => s.hive.allowance.sigils },
   ],
   keeps: [
     { label: 'Planet levels', part: (s) => s.planetTime },
@@ -73,22 +72,20 @@ export function jellyGain(state: Pick<GameState, 'hive' | 'hiveHoney'>): Num {
 }
 
 /**
- * `hive` with the Queen row's starting kit and permanent Conduit applied: the
- * first `kit` ring-1 cells in DIRECTIONS order, skipping the opening cell and
- * any sanctum's, opened empty and left out of `conquered` (so of jelly), and
- * the sigil allowance set to the permanent Conduit.
+ * `hive` with the Queen row's starting kit and the permanent Conduits applied:
+ * the first `kit` ring-1 cells in DIRECTIONS order, skipping the opening cell
+ * and any sanctum's, opened empty and left out of `conquered` (so of jelly),
+ * and the Conduit allowance set to ☿'s one plus the Queen level (`withConduit`).
  */
-function furnish(hive: Hive, queen: GameState['queen']): Hive {
+function furnish(hive: Hive, { queen, unsealed }: Pick<GameState, 'queen' | 'unsealed'>): Hive {
   const kit = queenEffect(queen, 'kit').toNumber();
-  const conduit = queenEffect(queen, 'conduit').toNumber();
   const sites = new Set(Object.values(hive.sanctums));
   const cells = { ...hive.cells };
   DIRECTIONS.map(keyOf)
     .filter((k) => k !== keyOf(OPENING_DIRECTION) && !sites.has(k) && cells[k]?.kind === 'sealed')
     .slice(0, kit)
     .forEach((k) => (cells[k] = { kind: 'open' }));
-  const sigils = conduit > 0 ? { ...hive.allowance.sigils, Conduit: conduit } : hive.allowance.sigils;
-  return { ...hive, cells, allowance: { ...hive.allowance, sigils } };
+  return { ...hive, cells, allowance: withConduit(hive.allowance, unsealed, queen) };
 }
 
 /** The hive the bivouac waits to found: laid out from the seed, in the arc the swarm count gives, with nothing from the Queen row applied. */
@@ -96,10 +93,10 @@ const nextHive = (state: GameState): Hive => generateHive(state.seed, state.swar
 
 /**
  * The hive founding would deploy now: `nextHive` furnished from the Queen row
- * bought so far (its starting kit and permanent Conduit). What the bivouac's
+ * bought so far (its starting kit) and the permanent Conduits. What the bivouac's
  * map shows, each purchase at once.
  */
-export const foundedHive = (state: GameState): Hive => furnish(nextHive(state), state.queen);
+export const foundedHive = (state: GameState): Hive => furnish(nextHive(state), state);
 
 /**
  * Swarms at `at`, into the bivouac (ADR 0010): refused (the very same state)

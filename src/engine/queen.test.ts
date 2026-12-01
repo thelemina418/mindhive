@@ -121,9 +121,9 @@ describe('each Queen item on the next hive', () => {
     expect(eq(hiveRates({ ...plain, queen: { multiplier: 2 } }).diversion['1,-1']!, none.diversion['1,-1']!)).toBe(true);
   });
 
-  it('Conduit: +L Conduit allowance in every hive founded after a swarm', () => {
-    expect(swarmed({ conduit: 2 }).hive.allowance.sigils.Conduit).toBe(2);
-    expect(swarmed({}).hive.allowance.sigils.Conduit ?? 0).toBe(0);
+  it('Conduit: +L Conduit allowance in every hive founded after a swarm, on top of ☿’s one', () => {
+    expect(swarmed({ conduit: 2 }).hive.allowance.sigils.Conduit).toBe(3);
+    expect(swarmed({}).hive.allowance.sigils.Conduit).toBe(1);
   });
 
   it('starting kit: L ring-1 cells open, empty and not counted as conquests or jelly', () => {

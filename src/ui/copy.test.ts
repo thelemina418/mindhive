@@ -141,8 +141,8 @@ describe('UI copy', () => {
       const head = label.toLowerCase().split(',')[0]!;
       expect(map.includes(head), label).toBe(true);
     }
-    // Only the sigil allowance not bought with jelly resets (06-albedo.md, story 8).
-    expect(labels).toContain('Sigil allowance not bought with jelly');
+    // ☿'s Conduit is kept for good (spec 13), so no sigil allowance is listed as reset.
+    expect(labels.some((l) => /sigil/i.test(l))).toBe(false);
     expect(offending(labels)).toEqual([]);
   });
 

@@ -68,7 +68,9 @@ describe('save version 16', () => {
     it('in Albedo with the ♄ sanctum mapped and reached, loads unchanged and can target it at once', () => {
       const { cell, state } = besideSaturn();
       const loaded = createSaveStore(fakeStorage({ [KEY]: v15(state) })).load()!;
-      expect(loaded).toEqual(asV15Hive(state));
+      // ☿ is unsealed, so v26 gives the hive its permanent Conduit (#111); nothing else changes.
+      const expected = asV15Hive(state);
+      expect(loaded).toEqual({ ...expected, hive: { ...expected.hive, allowance: { ...expected.hive.allowance, sigils: { Conduit: 1 } } } });
       expect(apply(loaded, { type: 'target', cell, at: 0 }).hive.target).toEqual(cell);
     });
   });

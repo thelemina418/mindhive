@@ -111,7 +111,8 @@ describe('the side column in the bivouac', () => {
   it('shows the Conduit bought at the end of the planet row', () => {
     const s = apply(inBivouac(), { type: 'buyQueen', item: 'conduit', max: false, at: 0 });
     const row = ui(s).all(hasClass('planet-bar'))[0]!;
-    expect(textContent(row)).toContain('Conduit · 1 left');
+    // ☿'s permanent Conduit, and the one bought.
+    expect(textContent(row)).toContain('Conduit · 2 left');
   });
 });
 

@@ -116,7 +116,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Conduit: {
     title: '◇ Conduit',
-    body: 'A Conduit is a sigil from the ☿ sanctum. It joins the glyphs beside it into one chain, so routes and paths reach across it, without changing their qi: it has no principle and no tint. The qliphoth never drain it, so it can run along the qliphoth where a glyph would lose qi. It diverts nothing into a target, and adds nothing to a route’s honey. Its allowance lasts until the next swarm.',
+    body: 'A Conduit is a sigil from the ☿ sanctum. It joins the glyphs beside it into one chain, so routes and paths reach across it, without changing their qi: it has no principle and no tint. The qliphoth never drain it, so it can run along the qliphoth where a glyph would lose qi. It diverts nothing into a target, and adds nothing to a route’s honey. Unsealing ☿ grants one for good, in every hive after it.',
     diagram: <Row marks={['☉', '◇', '']} label="Qi from a ☉ source carried by a Conduit to the Heart" />,
   },
   // Titled Routes (spec 12), kept under its concept id so saves and the Goal's hint still find it.
@@ -173,7 +173,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Swarm: {
     title: 'Swarm',
-    body: 'Once ☿ and ♀ are unsealed, the hive can swarm from tending. It pays royal jelly and leads into the bivouac, where the next hive waits to be founded with new qliphoth, each a little harder. Honey, Tide, placement, conquests, sign levels and sigil allowance not bought with jelly reset. Planet levels, attunements, focus time, unsealed planets, royal jelly and the Queen row are kept: an unsealed planet’s sanctum waits as an ordinary qliphah.',
+    body: 'Once ☿ and ♀ are unsealed, the hive can swarm from tending. It pays royal jelly and leads into the bivouac, where the next hive waits to be founded with new qliphoth, each a little harder. Honey, Tide, placement, conquests and sign levels reset. Planet levels, attunements, focus time, unsealed planets, royal jelly and the Queen row are kept: an unsealed planet’s sanctum waits as an ordinary qliphah.',
   },
   'Royal jelly': {
     title: 'Royal jelly',

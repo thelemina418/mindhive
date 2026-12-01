@@ -17,8 +17,8 @@ describe('the bivouac in a save', () => {
   it('is in version 25, the version written', () => {
     const storage = fakeStorage();
     createSaveStore(storage).save(played);
-    expect(JSON.parse(storage.data.get(KEY)!).version).toBe(25);
-    expect(SAVE_VERSION).toBe(25);
+    expect(JSON.parse(storage.data.get(KEY)!).version).toBe(SAVE_VERSION);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(25);
   });
 
   it('loads a version-24 save outside the bivouac, and nothing else changed', () => {

@@ -26,7 +26,8 @@ describe('swarm → bivouac → found', () => {
     expect(founded.bivouac).toBe(false);
     expect(founded.seed).toBe(s.seed);
     expect(founded.honey.toNumber()).toBe(TUNING.queen.startingHoney.honey);
-    expect(founded.hive.allowance.sigils.Conduit).toBe(1);
+    // ☿'s permanent Conduit, and the one bought.
+    expect(founded.hive.allowance.sigils.Conduit).toBe(2);
     const opened = Object.keys(founded.hive.cells).filter((k) => founded.hive.cells[k]!.kind === 'open' && s.hive.cells[k]!.kind !== 'open');
     expect(opened).toHaveLength(1);
     expect(ring(hexOf(opened[0]!))).toBe(1);
