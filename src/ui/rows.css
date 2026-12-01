@@ -214,3 +214,60 @@
 .zodiac.counts th.sealed {
   opacity: 0.35;
 }
+
+/*
+ * The planet row and the paths strip beside it (spec 12): one bar that
+ * scrolls sideways as one on phones. The row grows into the room left, so an
+ * expanded planet's varieties lay over it, and the strip keeps its place at
+ * the end: neither reflows the other.
+ */
+.planet-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.planet-bar > .planet-row {
+  flex: 1 0 auto;
+  overflow-x: visible;
+}
+
+/* The current arc's paths, each its Hebrew letter: lit full gold, unlit dim. */
+.paths-strip {
+  list-style: none;
+  flex: none;
+  margin: 0;
+  padding: 0 1rem 0.5rem 0;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.paths-strip button {
+  border-color: transparent;
+  padding: 0.15rem 0.3rem;
+  min-width: 1.6rem;
+  color: var(--gold);
+  opacity: 0.4;
+}
+
+.paths-strip button.lit {
+  opacity: 1;
+}
+
+/* The held glyph's preview: a path it would light or strengthen brightens (+), one it would break dims further (−). */
+.paths-strip button.gain {
+  opacity: 1;
+}
+
+.paths-strip button.loss {
+  opacity: 0.2;
+}
+
+.paths-strip button:hover {
+  border-color: var(--gold);
+  box-shadow: none;
+}

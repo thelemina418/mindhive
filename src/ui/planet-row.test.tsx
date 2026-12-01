@@ -84,13 +84,16 @@ describe('the tending panel’s tabs', () => {
 });
 
 describe('the planet row', () => {
-  it('stands beneath the ledger, in tending, focus and a breather', () => {
+  it('stands beneath the ledger, the paths strip beside it, in tending, focus and a breather', () => {
     const breather: GameState = { ...initialState(), session: { ...initialState().session, mode: 'breather' } };
     for (const s of [initialState(), startFocus(initialState(), 0), breather]) {
       const screen = ui(s).tree as Node;
       const children = (screen.props.children as unknown[]).filter(Boolean) as Node[];
       const ledger = children.findIndex((c) => (c.type as { name?: string }).name === 'Ledger');
-      expect((children[ledger + 1]!.type as { name?: string }).name, s.session.mode).toBe('PlanetRow');
+      const bar = children[ledger + 1]!;
+      expect(bar.props.class, s.session.mode).toBe('planet-bar');
+      const inBar = ((Array.isArray(bar.props.children) ? bar.props.children : [bar.props.children]) as Node[]).map((c) => (c.type as { name?: string }).name);
+      expect(inBar, s.session.mode).toEqual(['PlanetRow', 'PathsStrip']);
     }
   });
 

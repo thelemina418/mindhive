@@ -33,6 +33,7 @@ export type Concept =
   | 'Route'
   | 'Tint'
   | 'Paths'
+  | 'Tree'
   | 'Tide'
   | 'Breather'
   | 'Away time'
@@ -79,7 +80,13 @@ export type Concept =
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Tithe', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tide', 'Breather', 'Away time', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Enyalios', 'Madim', 'Jupiter', 'Zeus', 'Marduk', 'Tzedek', 'Saturn', 'Kronos', 'Shabbathai', 'Kaiwan', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Stone', 'Beth', 'Gimel', 'Aleph', 'Daleth', 'Heh', 'Vav', 'Tav', 'Shin', 'Qoph', 'Auto-swarm', 'Multiplicatio'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Tithe', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tree', 'Tide', 'Breather', 'Away time', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Mars', 'Ares', 'Enyalios', 'Madim', 'Jupiter', 'Zeus', 'Marduk', 'Tzedek', 'Saturn', 'Kronos', 'Shabbathai', 'Kaiwan', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Stone', 'Beth', 'Gimel', 'Aleph', 'Daleth', 'Heh', 'Vav', 'Tav', 'Shin', 'Qoph', 'Auto-swarm', 'Multiplicatio'] as const;
+
+/**
+ * The Routes entry's concept (spec 12): titled Routes, kept under the id
+ * `Route` that saves already hold. Link to it by this name.
+ */
+export const ROUTES_ENTRY = 'Route' satisfies Concept;
 
 /** What the save keeps: the concepts that have appeared and those opened, each in the order it happened. */
 export interface Grimoire {
@@ -160,6 +167,8 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   // Qi arriving at the Heart with a tint: the last entry of a route's tints.
   Tint: (s) => hiveRates(s).routes.some((r) => !!r.tints?.[r.tints.length - 1]),
   Paths: (s) => hiveRates(s).paths.length > 0,
+  // The Tree of Life (spec 12), with Paths: in the same reveal, or in a save where Paths appeared before it.
+  Tree: (s) => s.grimoire.appeared.includes('Paths') || hiveRates(s).paths.length > 0,
   // Tide held, being released, or released by a breather already run.
   Tide: (s) =>
     gt(s.tide, ZERO) ||

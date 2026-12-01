@@ -1,6 +1,7 @@
 import type { Signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { RUBEDO_PATH_ENTRIES } from './GrimoirePaths';
+import { TreeOfLife } from './GrimoireTree';
 import { inHue } from './ElementSymbol';
 import { OPENING_TEXT } from './Opening';
 import { textPresentation } from './glyph';
@@ -115,12 +116,13 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Conduit: {
     title: '◇ Conduit',
-    body: 'A Conduit is a sigil, granted by the ☿ sanctum. Placed like a glyph, it carries routes and paths but has no principle and no tint. It never diverts qi into a target, and the qliphoth beside it never drain it. Its allowance lasts until the next swarm.',
+    body: 'A Conduit is a sigil from the ☿ sanctum. It joins the glyphs beside it into one chain, so routes and paths reach across it, without changing their qi: it has no principle and no tint. The qliphoth never drain it, so it can run along the qliphoth where a glyph would lose qi. It diverts nothing into a target, and adds nothing to a route’s honey. Its allowance lasts until the next swarm.',
     diagram: <Row marks={['☉', '◇', '']} label="Qi from a ☉ source carried by a Conduit to the Heart" />,
   },
+  // Titled Routes (spec 12), kept under its concept id so saves and the Goal's hint still find it.
   Route: {
-    title: 'Route',
-    body: 'A source’s route is the shortest chain of occupied cells from it to the Heart. Its qi follows the route, and each glyph on the way applies its principle once. A source with no route is stranded, and its qi makes no honey.',
+    title: 'Routes',
+    body: 'A route is the shortest chain of occupied cells qi follows from a source to the Heart, each glyph on it applying its principle once. Each planet’s signs act once on every route that passes one of its glyphs, however many it passes, so a route that winds through more planets collects more. A glyph beside the Heart can cut a route short, past planets it would meet. A source with no route is stranded, and makes no honey.',
     diagram: <Row marks={['☉', '☽', '']} label="Qi from a ☉ source through a ☽ glyph to the Heart" />,
   },
   Tint: {
@@ -130,8 +132,12 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Paths: {
     title: 'Paths',
-    body: 'A path connects two planets on the Tree of Life. It is active while one connected chain on the hive holds glyphs of both, and stronger the more pairs that chain holds. Each active path changes how the hive works: conquest on the paths of ♂, reach and rings on those of ♃. Two join ♄: crystals on Zain (♄–☉), conquest on Cheth (♄–♂). Path lines show during focus and breathers; click a path’s letter to read its effect.',
+    body: 'A path connects two planets on the Tree of Life. It is active while one connected chain on the hive holds glyphs of both, and stronger the more pairs that chain holds. Each active path changes how the hive works: conquest on the paths of ♂, reach and rings on those of ♃. Two join ♄: crystals on Zain (♄–☉), conquest on Cheth (♄–♂). The strip beside the planets lists this arc’s paths; click a letter to read one.',
     diagram: <PathDiagram />,
+  },
+  Tree: {
+    title: 'The Tree',
+    body: 'The Tree of Life: ten sephiroth joined by 22 paths. Seven sephiroth are the planets. The Heart stands for the top one, the Supernals cell for the second, and ring 5 for the lowest. A path in full gold is active now; a faint one can be lit in this arc; a broken one waits for a later arc. Click a path to read its entry.',
   },
   Tide: {
     title: 'Tide',
@@ -347,6 +353,7 @@ export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
             </button>
             <h3>{inHue(textPresentation(shown.title))}</h3>
             {shown.diagram}
+            {opened === 'Tree' && <TreeOfLife state={state} open={open} />}
             {shown.body.split('\n\n').map((paragraph) => (
               <p>{inHue(textPresentation(paragraph))}</p>
             ))}

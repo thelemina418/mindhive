@@ -1,6 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import type { JSX } from 'preact';
-import { showsFinale, showsOpening, absorbedShare, sessionBreather, availableVarieties, canSwarm, CATALOGUE, disclosure, fillsStone, hiveRates, isFree, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, type Action, type Concept, type GameState, type Hex, type Planet, type SigilKind, type Variety } from '../engine/engine';
+import { showsFinale, showsOpening, absorbedShare, sessionBreather, availableVarieties, canSwarm, CATALOGUE, disclosure, fillsStone, hiveRates, isFree, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, PLANET_SYMBOL, type Action, type Concept, type GameState, type Hex, type Planet, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
 import { ZoomCluster } from './ZoomCluster';
@@ -8,6 +8,9 @@ import { MAP_FRAME } from './mapGeometry';
 import { viewBox, type Viewport } from './viewport';
 import { Inspector, inspectedCell, type Inspected } from './Inspector';
 import { PlanetRow } from './PlanetRow';
+import { PathsStrip } from './PathsStrip';
+import { HeldGlyph, type Pointer } from './HeldGlyph';
+import { honeyChange, placementPreview, placing } from './preview';
 import { ZodiacTab } from './ZodiacTab';
 import { QueenRow } from './QueenRow';
 import { StoneBar } from './Stone';
@@ -60,7 +63,13 @@ export interface AppProps {
   saves?: SaveControlsProps;
   /** The local day of a wall-clock time, for the Almanac. Defaults to the browser's calendar day. */
   localDay?: LocalDay;
+  /** Where a mouse or pen pointer is, which a held glyph follows: UI state, never saved. Optional, like `view`; touch never sets it. */
+  pointer?: Signal<Pointer | null>;
+  /** The cell a mouse or pen pointer is over, which a held glyph previews: UI state, never saved. Optional, like `view`. */
+  hovered?: Signal<Hex | null>;
 }
+
+export type { Pointer } from './HeldGlyph';
 
 export type { Inspected } from './Inspector';
 
@@ -76,7 +85,7 @@ export type Picked =
   | { readonly from: 'sigils'; readonly sigil: SigilKind }
   | { readonly from: 'cell'; readonly cell: Hex };
 
-export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, tab, still, viewport, saves, localDay = localDayKey }: AppProps) {
+export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, tab, still, viewport, saves, localDay = localDayKey, pointer, hovered }: AppProps) {
   const s = state.value;
   // A new game (#85): the Opening, once, before the first screen.
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
@@ -101,16 +110,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
    * its allowance, `move` for what is on a cell to a free cell, or `swap` for it
    * dropped on another occupied cell, stamped with the time.
    */
-  const placeOrMove = (glyph: Picked, cell: Hex) =>
-    dispatch(
-      glyph.from === 'allowance'
-        ? { type: 'place', variety: glyph.variety, cell, at: now() }
-        : glyph.from === 'sigils'
-          ? { type: 'placeSigil', sigil: glyph.sigil, cell, at: now() }
-          : isFree(s.hive, cell)
-          ? { type: 'move', from: glyph.cell, to: cell, at: now() }
-          : { type: 'swap', a: glyph.cell, b: cell, at: now() },
-    );
+  const placeOrMove = (glyph: Picked, cell: Hex) => dispatch(placing(s, glyph, cell, now()));
 
   const onCell = (cell: Hex) => {
     // Any click on a cell inspects it, in every mode; picking and placing follow.
@@ -213,7 +213,11 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   // The rates of the mode producing now; tending shows what focus would make.
   const selected = inspected.value;
   const selectedCell = selected === null ? null : inspectedCell(selected);
-  const rates = hiveRates(s, s.session.mode === 'breather' ? 'breather' : 'focus');
+  const producing = s.session.mode === 'breather' ? 'breather' : 'focus';
+  const rates = hiveRates(s, producing);
+  // The held glyph over a cell it can go to previews the placement (spec 12): its paths and its honey change.
+  const over = shown && hovered?.value;
+  const preview = shown && over && canGo(shown, over) ? placementPreview(s, shown, over, producing) : null;
   // The swarm confirmation, only while a swarm is possible; outside it Swarm and Auto-swarm are drawn disabled.
   const swarmable = shows.has('swarm') && canSwarm(s);
   const acting = tending && s.honesty === null;
@@ -240,7 +244,13 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
     queen: () => <QueenRow state={s} dispatch={dispatch} now={now} onSelect={(item) => (inspected.value = item)} />,
   };
   return (
-    <div class="screen">
+    <div
+      class="screen"
+      onPointerMove={(e) => {
+        // A held glyph follows a mouse or pen; on touch it stays where it is, since there is no hover.
+        if (pointer && e.pointerType !== 'touch') pointer.value = { x: e.clientX, y: e.clientY };
+      }}
+    >
       <SessionBar
         state={s}
         dispatch={dispatch}
@@ -258,22 +268,27 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         onSwarm={() => swarming && (swarming.value = true)}
         onAutoSwarm={() => (inspected.value = 'autoSwarm')}
         onTithe={(tithe) => dispatch({ type: 'setTithe', tithe, at: now() })}
+        onHoney={() => (inspected.value = HEART)}
       >
         {swarmable && swarming?.value && <SwarmDialog state={s} open={swarming} dispatch={dispatch} now={now} />}
       </Ledger>
-      <PlanetRow
-        state={s}
-        tending={tending}
-        picked={shown?.from === 'allowance' ? shown.variety : shown?.from === 'sigils' ? shown.sigil : null}
-        expanded={tending && isPlanet(selected) ? selected : null}
-        onPlanet={onPlanet}
-        onPick={onPick}
-        onDragStart={(variety) => onDragStart({ from: 'allowance', variety })}
-        onPickSigil={onPickSigil}
-        onDragSigil={(sigil) => onDragStart({ from: 'sigils', sigil })}
-        returning={shown?.from === 'cell'}
-        onReturn={onReturn}
-      />
+      {/* The planet row and the paths strip beside it, scrolling together on phones (spec 12). */}
+      <div class="planet-bar">
+        <PlanetRow
+          state={s}
+          tending={tending}
+          picked={shown?.from === 'allowance' ? shown.variety : shown?.from === 'sigils' ? shown.sigil : null}
+          expanded={tending && isPlanet(selected) ? selected : null}
+          onPlanet={onPlanet}
+          onPick={onPick}
+          onDragStart={(variety) => onDragStart({ from: 'allowance', variety })}
+          onPickSigil={onPickSigil}
+          onDragSigil={(sigil) => onDragStart({ from: 'sigils', sigil })}
+          returning={shown?.from === 'cell'}
+          onReturn={onReturn}
+        />
+        <PathsStrip state={s} rates={rates} preview={preview} onPath={(path) => (inspected.value = path)} />
+      </div>
       {screen === 'almanac' && (
         // A planning view with no effect on the hive; export and import live here, off the first screen.
         <section class="almanac" aria-label="Almanac">
@@ -302,7 +317,9 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               onDragStart={(cell) => onDragStart({ from: 'cell', cell })}
               onDrop={onDrop}
               routes={tending ? [] : rates.routes}
-              paths={tending ? [] : rates.paths}
+              paths={rates.paths}
+              preview={preview}
+              onHover={(cell) => hovered && (hovered.value = cell)}
               onPath={(path) => (inspected.value = path)}
               // A paused session moves nothing on the map: its qi holds still as under reduced motion (#93).
               still={(still?.value ?? false) || (focus && s.session.paused)}
@@ -312,7 +329,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           </div>
           <div class="side">
             {/* Docked: with nothing selected it reads the Heart. */}
-            <Inspector state={s} rates={rates} inspected={selected ?? HEART} dispatch={dispatch} now={now} />
+            <Inspector state={s} rates={rates} inspected={selected ?? HEART} idle={selected === null} dispatch={dispatch} now={now} />
             {/*
               One panel in every mode (spec 11): focus and a breather show what
               tending shows, every control that spends, places or targets disabled.
@@ -334,6 +351,14 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           </div>
         </main>
       )}
+      {shown && pointer && <HeldGlyph pointer={pointer} symbol={heldSymbol(s, shown)} change={preview && honeyChange(preview)} />}
     </div>
   );
+}
+
+/** What a held glyph draws at the pointer: its planet's symbol, or a sigil's mark. */
+function heldSymbol(s: GameState, held: Picked): string {
+  const content = held.from === 'cell' ? s.hive.contents[keyOf(held.cell)] : null;
+  if (held.from === 'allowance') return PLANET_SYMBOL[CATALOGUE[held.variety].planet];
+  return content?.kind === 'glyph' ? PLANET_SYMBOL[content.planet] : '◇';
 }

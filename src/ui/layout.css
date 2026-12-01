@@ -13,8 +13,8 @@
   order: 2;
 }
 
-/* The planet row under the ledger, its own height whatever the screen. */
-.screen > .planet-row {
+/* The planet row and the paths strip under the ledger, their own height whatever the screen. */
+.screen > .planet-bar {
   order: 1;
   flex: none;
 }
@@ -263,6 +263,20 @@ button.clock:focus-visible {
 /* An entry wraps as a whole, never between its name and its number. */
 .ledger .entry {
   white-space: nowrap;
+}
+
+/* Honey opens its breakdown: an entry that reads as the others do, a control only on hover. */
+.ledger button.opens {
+  border: 0;
+  padding: 0;
+}
+
+/* The breakdown beneath the Heart's readout: one factor a line, set apart by a hairline. */
+.inspector .breakdown {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--gold);
+  font-variant-numeric: tabular-nums;
 }
 
 /* The Goal is a sentence: it wraps within the screen at any width, never pushing past its edge. */
