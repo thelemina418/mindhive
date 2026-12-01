@@ -85,5 +85,9 @@ describe('the honey breakdown', () => {
         ['signs:Moon', 0],
       ]);
     });
+
+    it('takes a drain’s strongest factor as the harshest on any route: ×0.9 then ×0.85 on one, ×0.8 on the other, so ×0.765', () => {
+      expect(row('drain')?.nominal).toBeCloseTo(0.765, 9);
+    });
   });
 });

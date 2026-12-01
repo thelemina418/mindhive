@@ -30,7 +30,8 @@ export interface BreakdownRow {
   readonly routes: number;
   /**
    * The factor on one route: a planet's signs' multiplier, or for any other
-   * factor its strongest on any route (Sulphur's on the route that passes most).
+   * factor its strongest on any route, the one furthest from ×1 either way
+   * (Sulphur's on the route that passes most, a drain's harshest).
    */
   readonly nominal: number;
 }
@@ -79,6 +80,10 @@ const ratioOf = (walk: WalkRecord, factor: RouteFactor): number =>
 /** Whether a walk took `factor` at all, ×1 included. */
 const took = (walk: WalkRecord, factor: RouteFactor): boolean => walk.factors.some((f) => f.factor === factor);
 
+/** The ratio furthest from ×1 either way: a boost's greatest, a drain's least (×0 furthest of all). */
+const strongest = (ratios: readonly number[]): number =>
+  ratios.reduce((best, r) => (Math.abs(Math.log(r)) > Math.abs(Math.log(best)) ? r : best), 1);
+
 const sum = (xs: readonly Num[]): Num => xs.reduce(add, ZERO);
 
 /** The planet of the glyph at a record's source. */
@@ -116,7 +121,7 @@ export function honeyBreakdown(state: GameState, rates: HiveRates = hiveRates(st
     const effect = before.gt(0) ? toNumber(div(after, before)) : 1;
     const own = walks.filter((w) => w.own);
     const routes = planet ? own.filter((w) => took(w, factor)).length : own.filter((w) => ratioOf(w, factor) !== 1).length;
-    const nominal = planet ? rulerMultiplier(counted, planet) : Math.max(...ratios.filter((r) => r !== 1));
+    const nominal = planet ? rulerMultiplier(counted, planet) : strongest(ratios);
     rows.push({ factor, effect, routes, nominal });
   }
   const tints = new Set(walks.filter((w) => w.made.gt(0)).map((w) => w.tint ?? 'Fire'));
