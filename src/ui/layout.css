@@ -287,6 +287,11 @@ button.clock:focus-visible {
   overflow-wrap: anywhere;
 }
 
+/* A Goal that opens its Grimoire entry still reads as a sentence, set from the start. */
+.ledger button.goal {
+  text-align: start;
+}
+
 /* Swarm and Auto-swarm outside tending (spec 11): drawn disabled, never removed, as a disabled control is. */
 .ledger button[aria-disabled='true'] {
   opacity: 0.4;

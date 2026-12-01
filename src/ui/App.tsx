@@ -1,6 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import type { JSX } from 'preact';
-import { showsFinale, showsOpening, absorbedShare, sessionBreather, availableVarieties, canSwarm, CATALOGUE, disclosure, fillsStone, hiveRates, isFree, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, PLANET_SYMBOL, type Action, type Concept, type GameState, type Hex, type Planet, type SigilKind, type Variety } from '../engine/engine';
+import { showsFinale, showsOpening, absorbedShare, sessionBreather, availableVarieties, canSwarm, CATALOGUE, disclosure, fillsStone, goalHint, grimoireEntries, hiveRates, isFree, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, PLANET_SYMBOL, type Action, type Concept, type GameState, type Hex, type Planet, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
 import { ZoomCluster } from './ZoomCluster';
@@ -228,6 +228,16 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const tabOpen = openTab(tabs, tab?.value);
   // The view drawn: the one chosen once disclosed, else the hive.
   const screen: View = shows.has(onView) ? onView : 'hive';
+  // The Grimoire entry the Goal points to (spec 12), once the Grimoire can be visited and shows it.
+  const hint = goalHint(s);
+  const hinted = view && shows.has('grimoire') && hint && grimoireEntries(s).some((e) => e.concept === hint) ? hint : null;
+  const openHint = hinted
+    ? () => {
+        if (view) view.value = 'grimoire';
+        if (entry) entry.value = hinted;
+        dispatch({ type: 'markSeen', concept: hinted, at: now() });
+      }
+    : undefined;
   // Each tab's contents, of which only the open one is drawn.
   const panels: Record<PanelTab, () => JSX.Element> = {
     zodiac: () => (
@@ -268,6 +278,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         onSwarm={() => swarming && (swarming.value = true)}
         onAutoSwarm={() => (inspected.value = 'autoSwarm')}
         onHoney={() => (inspected.value = HEART)}
+        onGoalHint={openHint}
       >
         {swarmable && swarming?.value && <SwarmDialog state={s} open={swarming} dispatch={dispatch} now={now} />}
       </Ledger>

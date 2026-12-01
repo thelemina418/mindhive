@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, goal, GOAL_SANCTUMS, GOALS, initialState, type Action, type GameState, type Hex } from './engine';
+import { apply, goal, goalHint, keyOf, ROUTES_ENTRY, GOAL_SANCTUMS, GOALS, initialState, type Action, type GameState, type Hex } from './engine';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -12,8 +12,21 @@ describe('goal', () => {
     expect(goal(initialState())).toBe('Place Sol where its qi reaches the Heart');
   });
 
-  it('moves on to conquering the shell beside the Heart once Sol on A has a route', () => {
-    expect(goal(run(initialState(), place('Sol', A)))).toBe('Conquer the shell beside the Heart');
+  it('moves on to routing Sol through ☽ once Sol on A has a route', () => {
+    expect(goal(run(initialState(), place('Sol', A)))).toBe('Route Sol’s qi through ☽');
+  });
+
+  it('keeps routing Sol through ☽ while Luna merely borders the Heart beside a Sol on A', () => {
+    const SE: Hex = { q: 0, r: 1 };
+    const start = initialState();
+    const opened: GameState = { ...start, hive: { ...start.hive, cells: { ...start.hive.cells, [keyOf(SE)]: { kind: 'open' } } } };
+    const s = run(opened, place('Sol', A), place('Luna', SE));
+    expect(s.hive.contents[keyOf(SE)]).toMatchObject({ variety: 'Luna' });
+    expect(goal(s)).toBe('Route Sol’s qi through ☽');
+  });
+
+  it('moves on to conquering the shell beside the Heart once a Sol’s route passes Luna', () => {
+    expect(goal(run(initialState(), place('Sol', B), place('Luna', A)))).toBe('Conquer the shell beside the Heart');
   });
 
   it('keeps the first Goal while Sol is stranded on B', () => {
@@ -21,12 +34,22 @@ describe('goal', () => {
   });
 
   it('moves on once Luna on A gives a stranded Sol on B its route', () => {
-    expect(goal(run(initialState(), place('Sol', B), place('Luna', A)))).toBe('Conquer the shell beside the Heart');
+    expect(goal(run(initialState(), place('Sol', B), place('Luna', A)))).not.toBe('Place Sol where its qi reaches the Heart');
   });
 
   it('brings the first Goal back when the routed Sol is removed', () => {
     const s = run(initialState(), place('Sol', A), { type: 'remove', cell: A, at: 0 });
     expect(goal(s)).toBe('Place Sol where its qi reaches the Heart');
+  });
+});
+
+describe('goalHint', () => {
+  it('points routing Sol through ☽ to the Grimoire’s Routes entry', () => {
+    expect(goalHint(run(initialState(), place('Sol', A)))).toBe(ROUTES_ENTRY);
+  });
+
+  it('points to no entry once the Goal has moved on', () => {
+    expect(goalHint(run(initialState(), place('Sol', B), place('Luna', A)))).toBeNull();
   });
 });
 

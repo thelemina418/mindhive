@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYERS } from './registry';
 import { runPace, type TendingMove } from './run';
-import { apply, canSwarm, generateHive, hexOf, initialState, keyOf, neighbours, ring, type GameState, type Hex, type Planet } from '../engine/engine';
+import { apply, arcOf, canSwarm, GOALS, generateHive, hexOf, initialState, keyOf, neighbours, ring, type GameState, type Hex, type Planet } from '../engine/engine';
 import { D } from '../engine/num';
 
 const move = (id: string) => PLAYERS.plain.find((s) => s.id === id)!;
@@ -292,5 +292,23 @@ describe('the plain player’s rearranging', () => {
     // A swap of Sol and Luna away from the target is not.
     const swapped = apply(apply(before, { type: 'target', cell: { q: 0, r: -1 }, at: 0 }), { type: 'swap', a: A, b: B, at: 0 });
     expect(onlyTheSolMove({ before, after: swapped })).toBe(false);
+  });
+});
+
+describe('the plain player and the opening’s Goal (spec 12)', () => {
+  it('routes a Sol through ☽ at every Nigredo tending, once a Sol reaches the Heart', () => {
+    const item = (id: string) => GOALS.Nigredo.find((g) => g.id === id)!.done;
+    const seen: { placed: boolean; throughLuna: boolean }[] = [];
+    const spy: TendingMove = {
+      id: 'spy',
+      tend: (s) => {
+        if (arcOf(s) === 'Nigredo') seen.push({ placed: item('place-sol')(s), throughLuna: item('route-through-luna')(s) });
+        return s;
+      },
+    };
+    runPace({ hours: 10, milestones: [], player: [...PLAYERS.plain, spy] });
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.filter((t) => t.placed && !t.throughLuna)).toEqual([]);
+    expect(seen.every((t) => t.placed)).toBe(true);
   });
 });
