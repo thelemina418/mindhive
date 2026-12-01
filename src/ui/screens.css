@@ -126,7 +126,7 @@
     --setting-row: 1.5rem;
   }
 
-  /* The panel's readout lines (the breather note, the calm line, the Stone bar) set close. */
+  /* The panel's readout lines (the breather note, the Stone bar) set close. */
   .side .panel > p {
     margin: 0 0 0.25rem;
   }

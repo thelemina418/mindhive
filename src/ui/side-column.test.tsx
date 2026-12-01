@@ -115,11 +115,12 @@ describe('the focus and breather panels', () => {
     expect(html).toMatch(/Stone ·/);
   });
 
-  it('put the calm line on top in a breather', () => {
+  it('put the calm line on top in a breather: the column’s first line, above the Inspector', () => {
     const resting = apply({ ...rubedo(), banked: 300 }, { type: 'takeBreather', at: 0 });
-    const html = render(ui(resting).labelled('Breather')[0]!);
-    expect(html.indexOf('Step away. The hive is working.')).toBeGreaterThan(-1);
-    expect(html.indexOf('Step away. The hive is working.')).toBeLessThan(html.indexOf('aria-label="Standing settings"'));
+    const side = ui(resting).all((n) => n.props.class === 'side')[0]!;
+    const first = [side.props.children].flat().find(Boolean) as Node;
+    expect(textContent(first)).toBe('Step away. The hive is working.');
+    expect(ui(startFocus(rubedo(), 0)).all((n) => n.props.class === 'calm')).toHaveLength(0);
   });
 });
 
@@ -166,11 +167,12 @@ describe('the side column’s fit', () => {
   /** The hive's padding beneath the column. */
   const below = () => shorthand('.hive', 'padding', 2, cssRules().filter((r) => !r.media));
 
-  /** The fullest column: a breather in Rubedo past the first Stone (calm line, Stone bar, Multiplicatio), three settings and twelve rows of decans. */
+  /** The fullest column: a breather in Rubedo past the first Stone (the calm line on top, then in the panel the Stone bar and Multiplicatio), three settings and twelve rows of decans. */
   const fullest = () => {
     const gap = length('.side', 'gap');
     const pad = 2 * shorthand('.side > .panel', 'padding');
-    const lines = 3 * (LINE + shorthand('.side .panel > p', 'margin', 2));
+    const calm = LINE + gap;
+    const lines = calm + 2 * (LINE + shorthand('.side .panel > p', 'margin', 2));
     const settings = 3 * length('.side', '--setting-row') + shorthand('.standing', 'margin', 2, cssRules().filter((r) => !r.media));
     const spacing = length('.side .zodiac', 'border-spacing');
     const table = spacing + THEAD + spacing + 12 * (length('.side', '--zodiac-row') + spacing);
@@ -198,7 +200,9 @@ describe('the side column’s fit', () => {
   });
 
   it('keeps the standing settings and the first Zodiac rows on the first screen below 800px tall', () => {
-    const head = inspectorBox() + length('.side', 'gap') + shorthand('.side > .panel', 'padding') + 3 * (LINE + 0.25 * REM) + 3 * length('.side', '--setting-row') + THEAD;
+    const gap = length('.side', 'gap');
+    // A breather's: the calm line on top, then the Stone bar and Multiplicatio in the panel.
+    const head = LINE + gap + inspectorBox() + gap + shorthand('.side > .panel', 'padding') + 2 * (LINE + 0.25 * REM) + 3 * length('.side', '--setting-row') + THEAD;
     expect(head + 3 * length('.side', '--zodiac-row')).toBeLessThanOrEqual(768 - ABOVE - below());
   });
 });

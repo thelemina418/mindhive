@@ -368,6 +368,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
             <ReportBanner state={s} onDismiss={() => dispatch({ type: 'dismiss', at: now() })} />
           </div>
           <div class="side">
+            {/* The calm line, on top in a breather (spec 13): nothing to do but step away; the way back is in the bar. */}
+            {!focus && s.breather && <p class="calm">Step away. The hive is working.</p>}
             {/* Docked: with nothing selected it reads the Heart. */}
             <Inspector state={s} rates={rates} inspected={selected ?? HEART} idle={selected === null} dispatch={dispatch} now={now} />
             {bivouac ? (
@@ -381,8 +383,6 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
                 tending shows, every control that spends, places or targets disabled.
               */
               <section class={`panel ${focus ? 'focus-panel' : s.breather ? 'breather' : 'tending-panel'}`} aria-label={focus ? 'Focus' : s.breather ? 'Breather' : 'Tending'}>
-                {/* The calm line: nothing to do but step away; the way back is in the bar. */}
-                {!focus && s.breather && <p class="calm">Step away. The hive is working.</p>}
                 {/* What a session fills of the Stone, once disclosed (#52). */}
                 {producingNow && shows.has('stone') && <StoneBar state={s} />}
                 {/* The standing settings, each line as disclosed (spec 13); drawn disabled outside tending. */}

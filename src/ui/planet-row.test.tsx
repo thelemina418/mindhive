@@ -386,7 +386,7 @@ describe('the focus panel', () => {
     let b = advanceTo(advanceTo(startFocus(withSolOnA(), 0, 50), 0), 3_000_000);
     b = apply(apply(apply(b, { type: 'endFocus', at: 3_000_000 }), { type: 'dismiss', at: 3_000_000 }), { type: 'takeBreather', at: 3_000_000 });
     const breather = { ...advanceTo(b, 3_019_000), honey: D(130) };
-    const html = render(panel(breather));
+    const html = render(ui(breather).all(hasClass('side'))[0]!);
     expect(html.indexOf('Step away. The hive is working.')).toBeGreaterThan(-1);
     expect(html.indexOf('Step away.')).toBeLessThan(html.indexOf('Leo · 0 · 50 · ×2'));
   });

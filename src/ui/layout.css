@@ -386,11 +386,15 @@ button.clock:focus-visible {
   line-height: 1.35;
 }
 
-/* The side column: the docked Inspector, then the panel. */
+/* The side column: the calm line in a breather, the docked Inspector, then the panel. */
 .side {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+.side > .calm {
+  margin: 0;
 }
 
 /*
@@ -400,6 +404,7 @@ button.clock:focus-visible {
  * blur, glow or gradient. A faded control keeps its cell's backing whole.
  */
 .side .inspector,
+.side > .calm,
 .side .panel > :not(.zodiac-tab),
 .side .zodiac th,
 .side .zodiac td:not(:empty),

@@ -149,7 +149,7 @@ describe('the Zodiac tab', () => {
 describe('the focus readouts', () => {
   it('stand beneath the calm line in a breather', () => {
     const v = ui(breathing());
-    const side = render(v.all(hasClass('breather'))[0]!);
+    const side = render(v.all(hasClass('side'))[0]!);
     expect(side.indexOf('Step away. The hive is working.')).toBeGreaterThan(-1);
     expect(side.indexOf('Step away. The hive is working.')).toBeLessThan(side.indexOf('aria-label="Zodiac"'));
   });
