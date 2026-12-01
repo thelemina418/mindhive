@@ -2,11 +2,10 @@ import type { plannedBreather } from '../engine/engine';
 import { wholeMinutes } from './format';
 
 /**
- * The breather disclosure (#91), for the Begin focus sheet and the Focus panel:
+ * The breather disclosure (#91), in the Begin focus sheet only (spec 13):
  * `Banks a breather · ~N min` for a plan that will bank one, or `Banks a
- * breather after M min` for an untimed one not yet long enough, as the
- * engine estimates it (`plannedBreather` for a plan, `sessionBreather` for
- * the session under way). Nothing when it banks none.
+ * breather after M min` for an untimed one not yet long enough, as
+ * `plannedBreather` estimates it. Nothing when it banks none.
  */
 export function BreatherNote({ breather: b }: { breather: ReturnType<typeof plannedBreather> }) {
   if (!b) return null;

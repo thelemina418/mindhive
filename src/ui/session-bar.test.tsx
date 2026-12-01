@@ -469,27 +469,17 @@ describe('the one-screen layout', () => {
     expect(render(ui(focusing()).only(hasClass('side')))).toContain('class="panel focus-panel"');
   });
 
-  describe('says in the Focus panel what breather the session banks', () => {
+  describe('says what breather a session banks only in the Begin focus sheet (spec 13)', () => {
     const side = (s: GameState) => render(ui(s).only(hasClass('side')));
     const untimedFor = (seconds: number) => advance(apply(played(), { type: 'beginFocus', habit: 'h1', minutes: null, at: 120_000 }), seconds, 'focus');
 
-    it('a timed session: Banks a breather · ~N min', () => {
-      expect(side(focusing())).toContain('Banks a breather · ~5 min');
-      expect(side(advance(startFocus(played(), 120_000, 50), 60, 'focus'))).toContain('Banks a breather · ~10 min');
+    it('so not in the Focus panel, timed or untimed', () => {
+      expect(side(focusing())).not.toContain('Banks a breather');
+      expect(side(untimedFor(236))).not.toContain('Banks a breather');
+      expect(side(untimedFor(50 * 60))).not.toContain('Banks a breather');
     });
 
-    it('an untimed session: after how many minutes, then the running estimate once it qualifies', () => {
-      expect(side(untimedFor(236))).toContain('Banks a breather after 10 min');
-      expect(side(untimedFor(20 * 60))).toContain('Banks a breather · ~5 min');
-      expect(side(untimedFor(50 * 60))).toContain('Banks a breather · ~10 min');
-    });
-
-    it('counts trusted time only: away time held for the honesty report is not counted yet', () => {
-      const hidden = advance(apply(apply(played(), { type: 'beginFocus', habit: 'h1', minutes: null, at: 120_000 }), { type: 'hide', at: 120_000 }), 50 * 60, 'focus');
-      expect(side(hidden)).toContain('Banks a breather after 10 min');
-    });
-
-    it('and nothing in tending', () => {
+    it('and not in tending’s side column', () => {
       expect(side(played())).not.toContain('Banks a breather');
     });
   });
