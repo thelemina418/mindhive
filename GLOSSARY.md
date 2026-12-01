@@ -91,7 +91,7 @@ Describes a source with no route to the Heart. Its qi produces no honey.
 _Avoid_: Disconnected, orphaned, idle
 
 **Conduit**:
-The first sigil: a cell that carries routes and paths but has no principle and no tint.
+The first sigil: a cell that carries routes and paths but has no principle and no tint, and is never drained. It joins glyphs into one chain without changing their qi, and can run along the qliphoth where a glyph would be drained.
 _Avoid_: Wire, spacer, bridge
 
 **Variety names**:
@@ -204,8 +204,12 @@ Qi fixed by ☽ glyphs during a focus session and released during the next breat
 _Avoid_: Reserve, bank, storage
 
 **Diversion**:
-The share of passing qi that a glyph bordering the targeted qliphah sends into its resistance, rather than on toward the Heart. During away time it is held: answering Working applies it, Not working drops it.
+The qi that a glyph bordering the targeted qliphah sends into its resistance, rather than on toward the Heart, at the share the **tithe** sets. During away time it is held: answering Working applies it, Not working drops it.
 _Avoid_: Attack, damage, siphon
+
+**Tithe**:
+The share of its qi a glyph bordering the target diverts into it, chosen by the player in tending: Light, Even or Heavy. It is a setting kept across swarms, never changed by the hive's own targeting.
+_Avoid_: Aggression, stance, priority
 
 **Resistance**:
 How much qi a qliphah must absorb before it is conquered. What it has absorbed is kept when the target changes; qi beyond its resistance is lost.
