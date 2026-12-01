@@ -12,7 +12,7 @@ import { centre, SIZE } from './mapGeometry';
 import type { Inspected } from './Inspector';
 import { ELEMENT_SYMBOL } from './format';
 import { citrinitasState } from '../engine/abyss.test-helper';
-import { allCss } from './css.test-helper';
+import { allCss, cssRules } from './css.test-helper';
 
 const html = (s: GameState, inspected: Inspected | null = null, still = false) =>
   render(<App state={signal(s)} dispatch={() => {}} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(inspected)} begin={signal(null)} still={signal(still)} />);
@@ -42,6 +42,45 @@ const lockedAt = (s: GameState, k: string, lock: Element | null): GameState => (
 });
 
 const close = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThan(0.05);
+
+/** The value `prop` takes in the rule whose selector list includes `sel`, or undefined. */
+const declared = (sel: string, prop: string) =>
+  cssRules()
+    .find((r) => r.sel.split(/,(?![^(]*\))/).map((x) => x.trim()).includes(sel))
+    ?.body.match(new RegExp(`(?:^|[;\\s])${prop}\\s*:\\s*([^;]+)`))?.[1]
+    ?.trim();
+
+describe('an element-locked qliphah (#93)', () => {
+  const K = '0,-1';
+
+  it('draws its broken stroke in its element’s hue, with no fill', () => {
+    for (const lock of ['Fire', 'Water', 'Air', 'Earth'] as const) {
+      const g = html(lockedAt(initialState(), K, lock)).match(new RegExp(`<g class="([^"]*)"[^>]*data-cell="${K}"`))![1]!.split(' ');
+      expect(g).toContain('locked');
+      const el = lock.toLowerCase();
+      expect(g).toContain(el);
+      expect(declared(`.locked.${el}`, '--hue')).toBe(`var(--${el})`);
+    }
+    expect(declared('.cell.qliphah.locked .outline', 'stroke')).toBe('var(--hue)');
+    expect(declared('.cell.qliphah.locked .outline', 'fill') ?? declared('.cell.qliphah .outline', 'fill')).toBe('none');
+  });
+
+  it('keeps its broken stroke: the dash is unchanged', () => {
+    expect(declared('.cell.qliphah.locked .outline', 'stroke-dasharray')).toBeUndefined();
+    expect(declared('.cell.qliphah .outline', 'stroke-dasharray')).toBeTruthy();
+  });
+
+  it('draws an unlocked qliphah in gold, no element in its class', () => {
+    const g = html(lockedAt(initialState(), K, null)).match(new RegExp(`<g class="([^"]*)"[^>]*data-cell="${K}"`))![1]!.split(' ');
+    expect(g).not.toContain('locked');
+    expect(declared('.cell.qliphah .outline', 'stroke')).toBe('var(--gold)');
+  });
+
+  it('draws its element symbol in the same hue', () => {
+    const inner = cellAt(html(lockedAt(initialState(), K, 'Earth')), K);
+    expect(inner).toMatch(/<text[^>]*class="lock"[^>]*><tspan class="element earth">/);
+  });
+});
 
 describe('one mark at a cell’s centre', () => {
   // The first hive holds the ☿ sanctum at (-1,2).

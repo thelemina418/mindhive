@@ -286,6 +286,16 @@ export function entryFor(concept: Concept): Entry {
   };
 }
 
+/**
+ * Brings the list's first unseen entry into view as the list mounts. The list
+ * scrolls inside its pane, so an unseen entry sorted below the fold carried its
+ * dot out of sight while the entry point's dot lit (#93). One function for
+ * every render, so Preact calls it on mount only, not on each frame.
+ */
+const revealUnseen = (list: HTMLUListElement | null): void => {
+  list?.querySelector('button[data-unseen]')?.scrollIntoView({ block: 'nearest' });
+};
+
 export interface GrimoireProps {
   state: GameState;
   /** The entry opened, shown below the list: UI state, never saved. */
@@ -296,10 +306,12 @@ export interface GrimoireProps {
 
 /**
  * The Grimoire view: the appeared entries by title. Opening one shows it in
- * place and marks it seen; each unseen entry carries the quiet dot until then.
+ * place and marks it seen; each unseen entry carries the quiet dot until then,
+ * the first of them scrolled into view as the view opens.
  */
 export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
   const entries = grimoireEntries(state);
+
   const opened = entry?.value && entries.some((e) => e.concept === entry.value) ? entry.value : null;
   const open = (concept: Concept) => {
     if (entry) entry.value = concept;
@@ -312,7 +324,7 @@ export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
       <nav class="grimoire-index" aria-label="Entries">
         {/* Named for a screen reader; the bar's view button already names it on screen. */}
         <h2 class="visually-hidden">Grimoire</h2>
-        <ul class="grimoire-list">
+        <ul class="grimoire-list" ref={revealUnseen}>
           {/* Each entry not yet opened carries the quiet unseen dot, as the entry point does. */}
           {entries.map(({ concept, seen }) => (
             <li key={concept}>

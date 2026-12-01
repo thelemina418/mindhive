@@ -302,7 +302,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               routes={tending ? [] : rates.routes}
               paths={tending ? [] : rates.paths}
               onPath={(path) => (inspected.value = path)}
-              still={still?.value ?? false}
+              // A paused session moves nothing on the map: its qi holds still as under reduced motion (#93).
+              still={(still?.value ?? false) || (focus && s.session.paused)}
               {...(viewport && { viewBox: viewBox(viewport.value, MAP_FRAME) })}
             />
             {viewport && <ZoomCluster viewport={viewport} options={navigation} />}
