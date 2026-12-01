@@ -91,7 +91,7 @@ Describes a source with no route to the Heart. Its qi produces no honey.
 _Avoid_: Disconnected, orphaned, idle
 
 **Conduit**:
-The first sigil: a cell that carries routes and paths but has no principle and no tint, and is never drained. It joins glyphs into one chain without changing their qi, and can run along the qliphoth where a glyph would be drained.
+The first sigil: a cell that carries routes and paths but has no principle and no tint, and is never drained. It joins glyphs into one chain without changing their qi, and can run along the qliphoth where a glyph would be drained. Unsealing ☿ grants one Conduit for good; the Queen row adds more.
 _Avoid_: Wire, spacer, bridge
 
 **Variety names**:
@@ -238,8 +238,12 @@ The automatic, gradual overcoming of a targeted qliphah by the glyphs that borde
 _Avoid_: Combat, attack, battle, clear
 
 **Swarm**:
-The prestige reset: the hive is refounded with a new arrangement of qliphoth, keeping real-life progress and prestige currency. Taken by the player in tending, or, in Rubedo, by **auto-swarm** under the same rules.
+The prestige reset: the hive is refounded with a new arrangement of qliphoth, keeping real-life progress and prestige currency. Taken by the player in tending, or, in Rubedo, by **auto-swarm** under the same rules. A swarm leads into the **bivouac**, and the new hive is founded from there.
 _Avoid_: Prestige, rebirth, ascension, era (in player-facing copy)
+
+**Bivouac**:
+The pause between a swarm and the founding of the next hive. The old hive is gone and the new one is not yet founded. Royal jelly is spent on the Queen row here and nowhere else, so its upgrades are in place from the new hive's first moment. Founding the hive ends it.
+_Avoid_: Ascension, limbo, interlude, shop
 
 **Crystal**:
 A cell's lasting multiplier left by ♄. At the end of each credited focus session, a cell holding a Kronos with qi passing through it becomes a crystal. It is a mark on the cell, not an occupant. It stays when Kronos moves on, until the swarm, and a route through it takes ×1.5 once, however many crystals it passes.
@@ -258,7 +262,7 @@ The prestige currency, carried from hive to hive across swarms.
 _Avoid_: Prestige points, arete, essence
 
 **Queen row**:
-The row of permanent upgrades bought with royal jelly, shown in tending from the first swarm on: starting honey, a honey multiplier, a conquest multiplier, permanent Conduit allowance and a starting kit.
+The row of permanent upgrades bought with royal jelly, shown only in the **bivouac**: starting honey, a honey multiplier, a conquest multiplier, permanent Conduit allowance and a starting kit.
 _Avoid_: Prestige shop, upgrade tree, perks
 
 **Conquest multiplier**:
@@ -318,11 +322,11 @@ The planet a sign strengthens. The levels of a planet's signs add up to one mult
 _Avoid_: Owner, parent
 
 **Auto-buy**:
-Citrinitas's zodiac automation: whenever honey is credited (a visible focus session ending, a breather ending, a report answered Working), sign levels are bought one at a time, the cheapest next level first, until none is affordable. Never with a report owed, and never decans or the Queen row. A permanent toggle, on by default and kept across swarms.
+Citrinitas's zodiac automation, set at the head of the tending panel: whenever honey is credited (a visible focus session ending, a breather ending, a report answered Working), sign levels are bought one at a time, the cheapest next level first, until none is affordable. Never with a report owed, and never decans or the Queen row. A permanent toggle, on by default and kept across swarms.
 _Avoid_: Autobuyer, auto-purchase, automation (alone)
 
 **Auto-swarm**:
-Rubedo's swarm automation, granted by the arc and never bought: the player sets a royal jelly threshold, and whenever honey is credited (a visible focus session ending, a breather ending, a report answered Working), the hive swarms by itself if the jelly the swarm would pay has reached it. The same swarm as the player's, resetting and keeping the same things; auto-buy then runs on the new hive. Never with a report owed, never in a focus session or a breather. A setting, off by default and kept across swarms.
+Rubedo's swarm automation, granted by the arc and never bought: the player sets a royal jelly threshold, and whenever honey is credited (a visible focus session ending, a breather ending, a report answered Working), the hive swarms by itself if the jelly the swarm would pay has reached it. The same swarm as the player's, resetting and keeping the same things, except that it passes straight through the **bivouac**: it buys Queen row levels one at a time, the cheapest affordable level first, then founds the hive, and auto-buy runs on the new hive. A swarm the player takes always stops in the bivouac. Never with a report owed, never in a focus session or a breather. A setting, off by default and kept across swarms.
 _Avoid_: Autoswarm, auto-prestige, auto-reset
 
 **Triplicity**:
@@ -344,7 +348,7 @@ A period of real-world focused work on one habit, planned or untimed, during whi
 _Avoid_: Flow session (flow is what qi does), run, work session
 
 **Plan**:
-The habit and length the next focus session will use, kept between sessions. When both are set, Begin starts the session at once.
+The habit and length the next focus session will use, kept between sessions and saved as soon as either is changed. When both are set, Begin starts the session at once.
 _Avoid_: Preset, draft, setup
 
 **Untimed**:
@@ -394,16 +398,16 @@ The fixed bar at the top of every screen that reports the current mode of play (
 _Avoid_: Header, toolbar, console
 
 **Ledger**:
-The strip beneath the session bar that shows the hive's stores, the conquest of the target and the Goal: honey, royal jelly, Spirit. It shows in every mode and every view. Production is read here, never in the session bar.
+The strip beneath the session bar that shows the hive's stores, the conquest of the target and the Goal: honey, royal jelly, Spirit. It shows in every mode and every view. Production is read here, never in the session bar. It reports; the one action it holds is Swarm.
 _Avoid_: Resource bar, HUD, stats
 
 **Tending panel**:
-The tabbed panel beside the map where the player spends during tending: the zodiac and the Queen row. Each tab appears when the game discloses it.
+The panel beside the map where the player spends and sets during tending. Its head holds the hive's standing settings (the tithe, auto-buy and auto-swarm), and the zodiac lies beneath. Each part appears when the game discloses it.
+_Avoid_: Shop, sidebar, upgrades menu
 
 **Planet row**:
-The row beneath the ledger that shows all seven planets in every mode. Each unsealed planet shows its level progress and its allowance left out of its allowance, and its glyphs are picked up from it; each sealed planet shows as its dim glyph. Sigils sit at its end.
+The row beneath the ledger that shows all seven planets in every mode. Each unsealed planet shows its level progress and its allowance left out of its allowance, and its glyphs are picked up from it; each sealed planet shows as its dim glyph. The planet the plan or the running session feeds is marked in every mode. Sigils sit at its end, set apart.
 _Avoid_: Hotbar, inventory, planet panel
-_Avoid_: Shop, sidebar, upgrades menu
 
 **Focus panel**:
 What stands where the tending panel stands during a focus session: everything tending shows, prices and readouts included, with every action that spends, places or targets disabled. Nothing is hidden during focus; only acting waits for tending.
