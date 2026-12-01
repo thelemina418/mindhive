@@ -92,8 +92,11 @@ describe('the session bar', () => {
     describe('with the session’s habit in focus', () => {
       it('In focus · Writing ☉', () => expect(status(focusing())).toMatch(/In focus<span class="habit"> · Writing ☉<\/span>/));
       it('Paused · Writing ☉', () => expect(status(apply(focusing(), { type: 'pause', at: 356_000 }))).toMatch(/Paused<span class="habit"> · Writing ☉<\/span>/));
-      it('and none outside focus', () => {
-        for (const s of [played(), breathing()]) expect(status(s)).not.toContain('Writing');
+      it('Tending · Writing ☉: the plan’s habit, right after the status word', () => {
+        expect(status(played())).toMatch(/Tending<span class="habit"> · Writing ☉<\/span>/);
+      });
+      it('and none in tending with no plan, or in a breather', () => {
+        for (const s of [unplanned(), breathing()]) expect(status(s)).not.toContain('Writing');
       });
 
       it('which yields on phones before the controls', () => {
@@ -119,12 +122,13 @@ describe('the session bar', () => {
     it('is empty in tending with no plan', () => expect(render(clock(unplanned()))).not.toMatch(/\d/));
 
     describe('shows the plan in tending', () => {
-      it('its length, with its habit beside it', () => {
+      it('its length, its habit having left the clock for the status word', () => {
         const c = render(clock({ ...played(), plan: { habit: 'h1', length: 50 } }));
-        expect(c).toMatch(/role="timer"[^>]*>50:00<span class="plan">Writing · ☉<\/span>/);
+        expect(c).toMatch(/role="timer"[^>]*>50:00<\/p>/);
+        expect(c).not.toContain('Writing');
       });
 
-      it('0:00 for an untimed plan', () => expect(render(clock(untimedPlan()))).toMatch(/>0:00<span class="plan">Writing · ☉</));
+      it('0:00 for an untimed plan', () => expect(render(clock(untimedPlan()))).toMatch(/>0:00</));
 
       it('nothing when the plan’s habit no longer exists', () => {
         expect(render(clock({ ...played(), plan: { habit: 'h9', length: 50 } }))).not.toMatch(/\d/);
@@ -226,8 +230,33 @@ describe('the session bar', () => {
       expect(ui(played()).barHtml()).toMatch(/aria-label="Change plan"[^>]*>▾</);
     });
 
-    it('in tending with a breather banked: Take breather · N min beside Begin focus', () => {
-      expect(ui(banked()).barButtons()).toEqual(['Begin focus', 'Change plan', 'Take breather · 10 min', 'Hive', 'Almanac', 'Grimoire']);
+    describe('in tending with a breather banked', () => {
+      it('only Take breather · N min and Skip', () => {
+        expect(ui(banked()).barButtons()).toEqual(['Take breather · 10 min', 'Skip']);
+      });
+
+      it('Skip says it forfeits the breather, and sends skipBreather stamped with the time', () => {
+        const v = ui(banked());
+        const skip = findAll(v.bar(), (n) => n.type === 'button' && n.props.children === 'Skip')[0]!;
+        expect(String(skip.props.title)).toMatch(/forfeit/i);
+        v.click('Skip');
+        expect(v.sent).toEqual([{ type: 'skipBreather', at: 5 }]);
+      });
+
+      it('Take breather sends takeBreather', () => {
+        const v = ui(banked());
+        v.click('Take breather · 10 min');
+        expect(v.sent).toEqual([{ type: 'takeBreather', at: 5 }]);
+      });
+
+      it('keeps the tending panel usable', () => {
+        expect(findAll(ui(banked()).tree(), (n) => n.props['aria-label'] === 'Tending' && n.type === 'section')).toHaveLength(1);
+      });
+
+      it('gives back Begin focus and the views once skipped', () => {
+        const skipped = apply(banked(), { type: 'skipBreather', at: 3_000_000 });
+        expect(ui(skipped).barButtons()).toEqual(['Begin focus', 'Change plan', 'Hive', 'Almanac', 'Grimoire']);
+      });
     });
 
     it('in focus: the clock, End, then the views, with no separate Pause button', () => {

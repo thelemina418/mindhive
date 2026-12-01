@@ -30,13 +30,12 @@ const STATUS_WORD: Record<BarMode, string> = {
 export const statusWord = (state: GameState): string => STATUS_WORD[barMode(state)];
 
 /**
- * A habit as the bar names it, or null for none: its name and its planet's
- * glyph, `Writing · ☉` beside the clock in tending, `Writing ☉` (`sep` ' ') in
- * the status word, where a second dot would follow `In focus ·`.
+ * A habit as the bar names it after the status word, or null for none: its
+ * name and its planet's glyph, `Writing ☉`, with no second dot after `In focus ·`.
  */
-function habitLabel(state: GameState, habit: string | null, sep = ' · '): string | null {
+function habitLabel(state: GameState, habit: string | null): string | null {
   const h = habitById(state, habit);
-  return h ? `${h.name}${sep}${PLANET_SYMBOL[h.planet]}` : null;
+  return h ? `${h.name} ${PLANET_SYMBOL[h.planet]}` : null;
 }
 
 /**
@@ -108,14 +107,17 @@ function ClockMark({ paused }: { paused: boolean }) {
  */
 export function SessionBar({ state, dispatch, now, begin, view, beginFocus, views }: SessionBarProps) {
   const s = state;
-  const send = (type: 'pause' | 'resume' | 'endFocus' | 'endBreather' | 'takeBreather') => () => dispatch({ type, at: now() });
+  const send = (type: 'pause' | 'resume' | 'endFocus' | 'endBreather' | 'takeBreather' | 'skipBreather') => () => dispatch({ type, at: now() });
   const focus = s.session.mode === 'focus';
   const tending = !focus && !s.breather;
   const clock = sessionClock(s);
   const banked = breatherLength(s);
-  const sheet = tending && !s.honesty && beginFocus ? begin.value : null;
+  // A banked breather asks Take or Skip first: Begin, its sheet and the views wait on the choice.
+  const choosing = tending && banked !== null && !s.honesty;
+  const sheet = tending && !choosing && !s.honesty && beginFocus ? begin.value : null;
   const planned = tending ? plannedBegin(s) : null;
-  const habit = s.session.mode === 'focus' ? habitLabel(s, s.session.habit, ' ') : null;
+  // The habit right after the status word in every mode: the session's in focus, the plan's in tending.
+  const habit = s.session.mode === 'focus' ? habitLabel(s, s.session.habit) : planned ? habitLabel(s, planned.habit) : null;
   /**
    * Begin focus: from the open sheet when both its fields are set (else it
    * closes the sheet), at once from a plan with both set, else it opens the sheet.
@@ -163,7 +165,6 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
             ) : (
               <p class="clock" role="timer">
                 {clock.seconds === null ? '' : timer(clock.seconds)}
-                {planned && <span class="plan">{habitLabel(s, planned.habit)}</span>}
               </p>
             )}
             <div class="bar-main">
@@ -175,6 +176,16 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
                 <button type="button" onClick={send('endBreather')}>
                   Return early
                 </button>
+              ) : choosing ? (
+                // Only the choice: take the breather now, or forfeit it.
+                <>
+                  <button type="button" onClick={send('takeBreather')}>
+                    {`Take breather · ${wholeMinutes(banked)} min`}
+                  </button>
+                  <button type="button" class="quiet" title="Forfeits the banked breather" onClick={send('skipBreather')}>
+                    Skip
+                  </button>
+                </>
               ) : (
                 <>
                   {beginFocus && (
@@ -195,11 +206,6 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
                       )}
                     </span>
                   )}
-                  {banked !== null && (
-                    <button type="button" onClick={send('takeBreather')}>
-                      {`Take breather · ${wholeMinutes(banked)} min`}
-                    </button>
-                  )}
                 </>
               )}
             </div>
@@ -212,7 +218,7 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
           </div>
         )}
       </div>
-      {anyView && !s.honesty && (
+      {anyView && !s.honesty && !choosing && (
         <nav class="views" aria-label="Views">
           <button type="button" aria-pressed={shown === 'hive'} onClick={go('hive')}>
             Hive

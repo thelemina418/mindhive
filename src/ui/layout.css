@@ -110,31 +110,6 @@
   min-width: 0;
 }
 
-/* In tending the plan's habit sits beside its length, at the label size, without moving the digits off centre. */
-.bar-row > .clock {
-  position: relative;
-}
-
-.clock .plan {
-  position: absolute;
-  left: 100%;
-  top: 50%;
-  transform: translateY(-50%);
-  margin-left: 0.5rem;
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
-  white-space: nowrap;
-  opacity: 0.72;
-}
-
-/* Phones keep the bar's row for the controls: the plan shows its length alone. */
-@media (max-width: 47.99rem) {
-  .clock .plan {
-    display: none;
-  }
-}
-
 /* Begin focus and its ▾, which drops the sheet to change the plan, as one pair. */
 .bar-main .begin {
   display: inline-flex;
