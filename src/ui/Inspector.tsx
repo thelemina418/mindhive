@@ -4,7 +4,8 @@ import { inHue } from './ElementSymbol';
 import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
 import { textPresentation } from './glyph';
 import { heartStoneLines } from './Stone';
-import { honeyLines, inspectDecan, inspectPath, inspectPlanet, inspectQueen, inspectQueenLevels, inspectSign, lockLine, sanctumName } from './inspectReadouts';
+import { JellyInspector } from './GroupedReadouts';
+import { honeyLines, inspectDecan, inspectPath, inspectPlanet, inspectQueen, inspectSign, lockLine, sanctumName } from './inspectReadouts';
 import {
   absorbedShare,
   fogReadout,
@@ -158,11 +159,11 @@ export const inspectedCell = (inspected: Inspected): Hex | null =>
 export function Inspector({ state, rates, inspected, dispatch, now, idle = false }: InspectorProps) {
   // Auto-swarm has a panel of its own, with a threshold to type and a switch.
   if (inspected === 'autoSwarm') return AutoSwarmInspector({ state, dispatch, now });
+  // The royal jelly's is grouped (spec 16), its Queen row a grid.
+  if (inspected === 'queen') return JellyInspector({ state });
   const cell = inspectedCell(inspected);
   const lines = inspected === 'fog'
     ? (fogReadout(state) ?? [])
-    : inspected === 'queen'
-    ? inspectQueenLevels(state)
     : isSign(inspected)
     ? inspectSign(inspected, state, rates)
     : isDecan(inspected)

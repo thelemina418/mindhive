@@ -1,6 +1,6 @@
 /** Dignity in the UI (spec 14): the honey breakdown, the standing modifiers, the planet Inspector and the Swarm dialog. */
 import { describe, expect, it } from 'vitest';
-import { honeyLines, inspectPlanet, inspectQueenLevels } from './inspectReadouts';
+import { honeyLines, inspectPlanet, jellyReadout } from './inspectReadouts';
 import { dignityPips } from './format';
 import { apply, hiveRates, initialState, SWARM, type Action, type GameState, type Hex } from '../engine/engine';
 
@@ -21,11 +21,9 @@ describe('Dignity in the UI', () => {
     expect(honeyLines(s, hiveRates(s)).some((l) => l.includes('Dignity'))).toBe(false);
   });
 
-  it('the standing modifiers list each planet’s Dignity, its factor and hours this hive', () => {
-    expect(inspectQueenLevels({ ...initialState(), dignity: { Moon: 3 * 3600, Mars: 1800 } })).toEqual(
-      expect.arrayContaining(['☽ Dignity ×1.2 · 3.0h this hive', '♂ Dignity ×1.05 · 0.5h this hive']),
-    );
-    expect(inspectQueenLevels(initialState()).some((l) => l.includes('Dignity'))).toBe(false);
+  it('the standing modifiers list every planet’s Dignity on one line, its factor and hours this hive', () => {
+    expect(jellyReadout({ ...initialState(), dignity: { Moon: 3 * 3600, Mars: 1800 } }).standing).toContain('Dignity · ♂ ×1.05 0.5h · ☽ ×1.2 3.0h this hive');
+    expect(jellyReadout(initialState()).standing.some((l) => l.includes('Dignity'))).toBe(false);
   });
 
   it('the planet’s Inspector shows its Dignity in full: factor, hours, the next ◆ and that a swarm clears it', () => {

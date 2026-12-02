@@ -10,6 +10,7 @@ import {
   hiveRates,
   honeyBreakdown,
   jellyPaid,
+  nextJellyHoney,
   isAnchor,
   levelProgress,
   PATHS,
@@ -172,23 +173,40 @@ export const inspectQueen = (item: QueenItem, state: GameState): string[] => [
   queenEffectLine(state, item),
 ];
 
+/** One bought item of the Queen row, as the Royal jelly Inspector's grid lays it out. */
+export interface QueenLevel {
+  readonly label: string;
+  readonly level: number;
+  readonly effect: string;
+}
+
+/** The Royal jelly Inspector's readout (spec 16), in its parts. */
+export interface JellyReadout {
+  /** Jelly held and paid in all. */
+  readonly head: string;
+  /** The Queen row read-only, bought items only: spent in the bivouac, never here. */
+  readonly queen: readonly QueenLevel[];
+  /** The standing modifiers that apply to this hive (spec 14), none repeating the Queen row. */
+  readonly standing: readonly string[];
+  /** What pays the next jelly: more hive honey, or one more conquest. */
+  readonly next: string;
+}
+
 /**
  * The Royal jelly Inspector, opened from the Ledger's royal jelly: the jelly
- * held and paid in all (spec 14), then the Queen row read-only (spec 13), a
- * head line and each item bought, its level and what it does, then the
- * standing modifiers that apply to this hive (spec 14). Nothing is bought
- * here; the Queen row is spent in the bivouac.
+ * held and paid in all (spec 14), the Queen row bought, its levels and what
+ * they do, the standing modifiers, and the hive honey at which a swarm would
+ * next pay one jelly more, or the conquest that would (spec 16). Pure.
  */
-export const inspectQueenLevels = (state: GameState): string[] => {
-  const bought = QUEEN_ITEMS.filter(({ item }) => (state.queen[item] ?? 0) > 0);
-  return [
-    `Royal jelly · ${fmt(state.royalJelly)} held · ${fmt(jellyPaid(state))} paid in all`,
-    'Queen row · spent in the bivouac',
-    ...(bought.length === 0 ? ['Nothing bought yet'] : bought.map(({ item, label }) => `${label} · ${state.queen[item]} · ${queenEffectLine(state, item)}`)),
-    'Standing in this hive',
-    ...standingLines(state),
-  ];
-};
+export function jellyReadout(state: GameState): JellyReadout {
+  const at = nextJellyHoney(state);
+  return {
+    head: `Royal jelly · ${fmt(state.royalJelly)} held · ${fmt(jellyPaid(state))} paid in all`,
+    queen: QUEEN_ITEMS.filter(({ item }) => (state.queen[item] ?? 0) > 0).map(({ item, label }) => ({ label, level: state.queen[item]!, effect: queenEffectLine(state, item) })),
+    standing: standingLines(state),
+    next: `Next jelly · ${at ? `at ${fmt(at)} hive honey, or one more conquest` : 'one more conquest'}`,
+  };
+}
 
 /** Hours to one decimal place, truncated (with float slack) so a level is never shown reached early. */
 const hoursOf = (h: number): string => (Math.floor(h * 10 + FLOAT_SLACK) / 10).toFixed(1);

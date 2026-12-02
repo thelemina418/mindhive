@@ -3,7 +3,7 @@
  * a seed derived from the current one and royal jelly is paid out; real-life
  * progress is never touched (ADR 0002). Pure.
  */
-import { add, floor, gt, log10, mul, ZERO, type Num } from './num';
+import { add, floor, gt, log10, mul, pow, ZERO, type Num } from './num';
 import { TUNING } from './catalogue';
 import { generateHive, nextSeed } from './generate';
 import { DIRECTIONS, keyOf, OPENING_DIRECTION, type Hive, type Planet } from './hive';
@@ -56,6 +56,12 @@ export const swarmUnsealed = (unsealed: readonly Planet[]): boolean => unsealed.
 export const canSwarm = (state: GameState): boolean =>
   swarmUnsealed(state.unsealed) && state.session.mode === 'tending' && !state.honesty && !state.bivouac;
 
+/** The conquests a swarm pays for: each conquest, and five more for a sanctum's. */
+function jellyWeight({ conquered, sanctums }: Hive): number {
+  const sites = new Set(Object.values(sanctums));
+  return conquered.length * TUNING.jelly.conquest + conquered.filter((k) => sites.has(k)).length * TUNING.jelly.sanctum;
+}
+
 /**
  * The royal jelly a swarm now would pay: floor((conquests + 5 × sanctums) ×
  * (1 + log10(hive honey) / 10)). Conquests are the cells conquered in this
@@ -63,13 +69,25 @@ export const canSwarm = (state: GameState): boolean =>
  * included. Hive honey below 1 counts as none.
  */
 export function jellyGain(state: Pick<GameState, 'hive' | 'hiveHoney'>): Num {
-  const { conquered, sanctums } = state.hive;
-  const sites = new Set(Object.values(sanctums));
   const weights = TUNING.jelly;
-  const weight = conquered.length * weights.conquest + conquered.filter((k) => sites.has(k)).length * weights.sanctum;
+  const weight = jellyWeight(state.hive);
   const log = gt(state.hiveHoney, 1) ? log10(state.hiveHoney) : ZERO;
   // A hair added before rounding down, so a whole product the float arithmetic just misses still counts.
   return floor(add(mul(weight, add(1, log.div(weights.logDivisor))), 1e-9));
+}
+
+/**
+ * The hive honey at which a swarm next pays one jelly more (spec 16, the
+ * royal jelly readout): where weight × (1 + log10(honey) / 10) reaches the
+ * jelly it pays now plus one, rounded up to whole honey (a hair taken off
+ * first, so a power of ten the float arithmetic just overshoots stays
+ * itself). Null with no conquests, when only a conquest raises it.
+ */
+export function nextJellyHoney(state: Pick<GameState, 'hive' | 'hiveHoney'>): Num | null {
+  const weight = jellyWeight(state.hive);
+  if (weight === 0) return null;
+  const next = add(jellyGain(state), 1);
+  return pow(10, mul(TUNING.jelly.logDivisor, next.div(weight).sub(1))).mul(1 - 1e-12).ceil();
 }
 
 /**
