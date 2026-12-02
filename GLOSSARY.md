@@ -71,7 +71,7 @@ The share of the qi leaving a glyph that the qliphoth beside it take: 5% for eac
 _Avoid_: Leak, loss, damage, tax
 
 **Target**:
-The one qliphah, bordering the hive, that the hive is set to conquer. Every glyph bordering it diverts qi into it during focus sessions and breathers. The player chooses or clears it only in tending, and not while an honesty report is owed. In every arc the hive also chooses one itself whenever a conquest completes, mid-session included: the bordering qliphah with the least resistance left that some glyph would divert into. A target the player chooses stays until it is conquered.
+The one qliphah, bordering the hive, that the hive is set to conquer. Every glyph bordering it diverts qi into it during focus sessions and breathers. The player chooses it only in tending, and not while an honesty report is owed. In every arc the hive always has a target while some glyph would divert into a bordering qliphah: whenever it has none, the hive chooses one itself, the bordering qliphah with the least resistance left that some glyph would divert into. A target the player chooses stays until it is conquered or the player chooses another.
 _Avoid_: Focus, aim, selection, enemy
 
 **Element-locked**:
@@ -208,7 +208,7 @@ The qi that a glyph bordering the targeted qliphah sends into its resistance, ra
 _Avoid_: Attack, damage, siphon
 
 **Tithe**:
-The share of its qi a glyph bordering the target diverts into it, chosen by the player in tending: Light, Even or Heavy. It is a setting kept across swarms, never changed by the hive's own targeting.
+The share of its qi a glyph bordering the target diverts into it, chosen by the player in tending at the map's edge: Light, Even or Heavy. It is a setting kept across swarms, never changed by the hive's own targeting.
 _Avoid_: Aggression, stance, priority
 
 **Resistance**:
@@ -322,7 +322,7 @@ The planet a sign strengthens. The levels of a planet's signs add up to one mult
 _Avoid_: Owner, parent
 
 **Auto-buy**:
-Citrinitas's zodiac automation, set at the head of the tending panel: whenever honey is credited (a visible focus session ending, a breather ending, a report answered Working), sign levels are bought one at a time, the cheapest next level first, until none is affordable. Never with a report owed, and never decans or the Queen row. A permanent toggle, on by default and kept across swarms.
+Citrinitas's zodiac automation, set at the map's edge beside the tithe: whenever honey is credited (a visible focus session ending, a breather ending, a report answered Working), sign levels are bought one at a time, the cheapest next level first, until none is affordable. Never with a report owed, and never decans or the Queen row. A permanent toggle, on by default and kept across swarms.
 _Avoid_: Autobuyer, auto-purchase, automation (alone)
 
 **Auto-swarm**:
@@ -338,11 +338,11 @@ A distinct kind of glyph within a planet, unlocked at milestone planet levels. T
 _Avoid_: Subtype, upgrade, variant, model
 
 **Dignity**:
-A planet's standing in this hive, built by credited focus time on its habit since the hive was founded, and cleared by a swarm. It multiplies the qi on every route that passes one of that planet's glyphs, once however many it passes. Credited time joins it when it settles: a session's trusted time as the session ends, held away time once answered Working; so the hive's rates hold still through a session. ☉ has none. Distinct from **Planet level**, which is lifelong, and from **Rectified**, which a fallen shell gives.
+A planet's standing in this hive, built by credited focus time on its habit since the hive was founded, and cleared by a swarm. It multiplies the qi on every route that passes one of that planet's glyphs, once however many it passes. Credited time joins it when it settles: a session's trusted time as the session ends, held away time once answered Working; so the hive's rates hold still through a session. Distinct from **Planet level**, which is lifelong, and from **Rectified**, which a fallen shell gives.
 _Avoid_: Charge, heat, focus bonus, fed
 
 **Attunement**:
-The link between a habit and its one planet. Each planet but ☉ holds at most one habit; ☉ holds none, since all focus feeds it. A habit is re-attuned only in the bivouac, and earned planet level stays where it was.
+The link between a habit and its one planet. Each planet, ☉ included, holds at most one habit. A habit is re-attuned only in the bivouac, and earned planet level stays where it was.
 _Avoid_: Assignment, tag, category
 
 ### Play cadence
@@ -410,11 +410,11 @@ The strip beneath the session bar that shows the hive's stores, the conquest of 
 _Avoid_: Resource bar, HUD, stats
 
 **Tending panel**:
-The panel beside the map where the player spends and sets during tending. Its head holds the hive's standing settings (the tithe, auto-buy and auto-swarm), and the zodiac lies beneath. Each part appears when the game discloses it.
+The panel beside the map, beneath the Inspector, where the player spends honey during tending: the zodiac, and the Queen row in the bivouac. Each part appears when the game discloses it. The hive's standing settings (the tithe, auto-buy and auto-swarm) are set at the map's edge, not here.
 _Avoid_: Shop, sidebar, upgrades menu
 
 **Planet row**:
-The row beneath the ledger that shows all seven planets in every mode, after the arc's name and what the next arc needs. Each unsealed planet shows its level progress, its allowance left out of its allowance and, but for ☉, its **Dignity**, and its glyphs are picked up from it; a rectified planet is marked until the swarm. Each sealed planet shows as its dim glyph. In every mode, the planet that is the plan's or the running session's **Hour** is marked at its level, and its habit's planet at its Dignity. Sigils sit at its end, set apart. The path letters are not in it: they stand by the map. DESIGN.md, the CSS and the tests call its drawn line the *planet bar*; it is the same thing.
+The row beneath the ledger that shows all seven planets in every mode, after the arc's name and what the next arc needs. Each unsealed planet shows its level progress, its allowance left out of its allowance and its **Dignity**, and its glyphs are picked up from it; a rectified planet is marked until the swarm. Each sealed planet shows as its dim glyph. In every mode, the planet that is the plan's or the running session's **Hour** is marked at its level, and its habit's planet at its Dignity. Sigils sit at its end, set apart. The path letters are not in it: they stand by the map. DESIGN.md, the CSS and the tests call its drawn line the *planet bar*; it is the same thing.
 _Avoid_: Hotbar, inventory, planet panel
 
 **Focus panel**:
