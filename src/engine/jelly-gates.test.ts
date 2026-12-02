@@ -1,7 +1,7 @@
 /** The royal jelly gates (spec 14): what each total of jelly paid in all opens, and the next one ahead. */
 import { describe, expect, it } from 'vitest';
 import { JELLY_GATES, nextJellyGate, swarmHardening, TUNING } from './engine';
-import { D } from './num';
+import { D, toNumber } from './num';
 
 describe('the jelly gates', () => {
   it('are ♄’s sanctum, the Supernals and the Stone’s waiting stages, in the order of their thresholds', () => {
@@ -18,7 +18,7 @@ describe('the jelly gates', () => {
 
 describe('swarmHardening', () => {
   it('is ×swarmFactor per swarm', () => {
-    expect(swarmHardening(0)).toBe(1);
-    expect(swarmHardening(2)).toBeCloseTo(1.1025);
+    expect(toNumber(swarmHardening(0))).toBe(1);
+    expect(toNumber(swarmHardening(2))).toBeCloseTo(1.1025);
   });
 });

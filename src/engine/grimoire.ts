@@ -5,7 +5,7 @@
  */
 import { hexOf, ring, VARIETIES, type Planet } from './hive';
 import { isBreather, isSession, type GameState } from './state';
-import { TUNING, type PathName } from './catalogue';
+import { PATHS, TUNING, type PathName } from './catalogue';
 import { hiveRates } from './routing';
 import { spiritForms } from './meeting';
 import { availableVarieties, planetLevel } from './levels';
@@ -158,6 +158,9 @@ const placed = (state: GameState, planet: Planet) =>
  * When each fixed concept appears, judged from the state alone. Heart and
  * Qliphoth are there from the first screen.
  */
+/** Each path's predicate: whether it is active in the hive now. */
+const PATH_PREDICATES = Object.fromEntries((Object.keys(PATHS) as PathName[]).map((path) => [path, (s: GameState) => pathActive(s, path)])) as Record<PathName, (state: GameState) => boolean>;
+
 const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolean> = {
   Heart: () => true,
   Qliphoth: () => true,
@@ -186,28 +189,7 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   // The Tree of Life (spec 12), with Paths: in the same reveal, or in a save where Paths appeared before it.
   Tree: (s) => s.grimoire.appeared.includes('Paths') || hiveRates(s).paths.length > 0,
   // Each path's own entry, revealed when it is first active (spec 08, spec 14); appeared only grows, so it stays.
-  Samekh: (s) => pathActive(s, 'Samekh'),
-  Ayin: (s) => pathActive(s, 'Ayin'),
-  Nun: (s) => pathActive(s, 'Nun'),
-  Resh: (s) => pathActive(s, 'Resh'),
-  Tzaddi: (s) => pathActive(s, 'Tzaddi'),
-  Peh: (s) => pathActive(s, 'Peh'),
-  Teth: (s) => pathActive(s, 'Teth'),
-  Lamed: (s) => pathActive(s, 'Lamed'),
-  Yod: (s) => pathActive(s, 'Yod'),
-  Kaph: (s) => pathActive(s, 'Kaph'),
-  Mem: (s) => pathActive(s, 'Mem'),
-  Zain: (s) => pathActive(s, 'Zain'),
-  Cheth: (s) => pathActive(s, 'Cheth'),
-  Beth: (s) => pathActive(s, 'Beth'),
-  Gimel: (s) => pathActive(s, 'Gimel'),
-  Aleph: (s) => pathActive(s, 'Aleph'),
-  Daleth: (s) => pathActive(s, 'Daleth'),
-  Heh: (s) => pathActive(s, 'Heh'),
-  Vav: (s) => pathActive(s, 'Vav'),
-  Tav: (s) => pathActive(s, 'Tav'),
-  Shin: (s) => pathActive(s, 'Shin'),
-  Qoph: (s) => pathActive(s, 'Qoph'),
+  ...PATH_PREDICATES,
   // Tide held, being released, or released by a breather already run.
   Tide: (s) =>
     gt(s.tide, ZERO) ||

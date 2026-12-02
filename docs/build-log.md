@@ -2592,7 +2592,7 @@ The searching player (`npm run pace -- --seed 1 --player searching --hours 145`)
 - **Grimoire.** A **Dignity** entry appears the first time a planet has Dignity above none, and stays.
 - **Save v28.** A v27 save kept no record of this hive's focus, so it loads with no Dignity. Planet levels are untouched.
 
-**Pace.** The plain player is unchanged: no habit, then each habit in turn. The searching player gains one rule, *work one habit only*: every session on its first habit, Reading ☽ (`PLAYER_FOCUS`, `runPace`'s `focus: 'one'`). The CLI applies it. The pace test files' searching runs keep the rotation, so their pins and guards still isolate the searching player's tending moves.
+**Pace.** The plain player is unchanged: no habit, then each habit in turn. The searching player gains one rule, *work one habit only*: every session on its first habit, Reading ☽ (`PLAYER_ROTATION`, `runPace`'s `rotation: 'one'`; first named `PLAYER_FOCUS` and `focus`, renamed in review off the glossary's focus). The CLI applies it. The pace test files' searching runs keep the rotation, so their pins and guards still isolate the searching player's tending moves.
 
 **k = 0.1.** `TUNING.dignity.k` was tried at 0.1, 0.15, 0.2 and 0.3 on seed 1, and at 0.1 and 0.15 on seeds 4, 5, 7 and 42 (plain, 270h):
 - **0.2 and 0.3** move seed 1's ♄ unsealed to 63.3h, past 60h ± 3h.
@@ -2635,7 +2635,7 @@ The player chose **B · Letters by the map** from the prototype (#119).
 
 **Screenshots** (headless Chromium, the real App over a Citrinitas save with every planet unsealed, ☽ and ☉ rectified, Dignity on five planets, ☿ fed and a Conduit), at 1440×900, 1366×768, 1280×800, 1280×720, 1024×768, 960×1080, 768×1024 and 390×844, each in tending, focus and a breather:
 
-- **No sideways scroll** of the bar at 1280×800 and above, nor at 1280×720, 1024×768 or 960×1080. At 768×1024 the bar overflows by 2px with the Conduit. At 390×844 it scrolls sideways as one, as on phones before.
+- **No sideways scroll** of the bar at 1280×800 and above, nor at 1280×720, 1024×768 or 960×1080. At 768×1024 the bar overflowed by 2px with the Conduit in Citrinitas (`Citrinitas begins` over `Rubedo needs the Abyss crossed`); in review the planets were brought to 0.75rem off the arc block's rule, as its name is, and the bar fits at 768 in Nigredo, Albedo and Citrinitas with 6px to spare. At 390×844 it scrolls sideways as one, as on phones before.
 - **The arc block and the Dignity pips** read in all three modes at every size. Focus and the breather draw the planets disabled at 0.7 opacity, as before.
 - **Where the letters sit.** The column always fits the map's height. From 1024 wide down, where the map fills its width, the column covers the edge of the outermost ring, mostly fog. On phones the row covers the top edge of the topmost cells. Panning moves them clear.
 

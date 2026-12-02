@@ -15,34 +15,34 @@ const rubedo = (): GameState => jupiterAt(0, true);
 
 describe('Marduk and Tzedek (♃’s second and third varieties): granted', () => {
   it('Marduk comes at ♃ level 3 in Rubedo, Tzedek at level 7, after Zeus', () => {
-    expect(availableVarieties(jupiterAt(levelThreshold(3) - 0.01, true), 'Jupiter')).toEqual(['Zeus']);
-    expect(availableVarieties(jupiterAt(levelThreshold(3), true), 'Jupiter')).toEqual(['Zeus', 'Marduk']);
-    expect(availableVarieties(jupiterAt(levelThreshold(7) - 0.01, true), 'Jupiter')).toEqual(['Zeus', 'Marduk']);
-    expect(availableVarieties(jupiterAt(levelThreshold(7), true), 'Jupiter')).toEqual(['Zeus', 'Marduk', 'Tzedek']);
+    expect(availableVarieties(jupiterAt(levelThreshold(3, 'Jupiter') - 0.01, true), 'Jupiter')).toEqual(['Zeus']);
+    expect(availableVarieties(jupiterAt(levelThreshold(3, 'Jupiter'), true), 'Jupiter')).toEqual(['Zeus', 'Marduk']);
+    expect(availableVarieties(jupiterAt(levelThreshold(7, 'Jupiter') - 0.01, true), 'Jupiter')).toEqual(['Zeus', 'Marduk']);
+    expect(availableVarieties(jupiterAt(levelThreshold(7, 'Jupiter'), true), 'Jupiter')).toEqual(['Zeus', 'Marduk', 'Tzedek']);
   });
 
   it('neither is available before Rubedo, whatever ♃’s level', () => {
-    expect(availableVarieties(jupiterAt(levelThreshold(12), false), 'Jupiter')).toEqual(['Zeus']);
-    const albedo: GameState = { ...initialState(), swarms: 1, unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter'], planetTime: { Jupiter: levelThreshold(12) * 3600 } };
+    expect(availableVarieties(jupiterAt(levelThreshold(12, 'Jupiter'), false), 'Jupiter')).toEqual(['Zeus']);
+    const albedo: GameState = { ...initialState(), swarms: 1, unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter'], planetTime: { Jupiter: levelThreshold(12, 'Jupiter') * 3600 } };
     expect(availableVarieties(albedo, 'Jupiter')).toEqual(['Zeus']);
   });
 
   it('the grants leave the allowance unchanged', () => {
     // Unsealed (1) + seven levels (7), in either arc.
-    expect(planetAllowance(jupiterAt(levelThreshold(7), true), 'Jupiter')).toBe(8);
-    expect(planetAllowance(jupiterAt(levelThreshold(7), false), 'Jupiter')).toBe(8);
+    expect(planetAllowance(jupiterAt(levelThreshold(7, 'Jupiter'), true), 'Jupiter')).toBe(8);
+    expect(planetAllowance(jupiterAt(levelThreshold(7, 'Jupiter'), false), 'Jupiter')).toBe(8);
   });
 
   it('each Grimoire entry appears once granted, in place of its variety-to-come entry', () => {
-    const citrinitas = reveal(jupiterAt(levelThreshold(7), false)).grimoire.appeared;
+    const citrinitas = reveal(jupiterAt(levelThreshold(7, 'Jupiter'), false)).grimoire.appeared;
     expect(citrinitas).not.toContain('Marduk');
     expect(citrinitas).not.toContain('Tzedek');
     expect(citrinitas).toContain('Jupiter 3');
-    const third = reveal(jupiterAt(levelThreshold(3), true)).grimoire.appeared;
+    const third = reveal(jupiterAt(levelThreshold(3, 'Jupiter'), true)).grimoire.appeared;
     expect(third).toContain('Marduk');
     expect(third).not.toContain('Tzedek');
     expect(third).not.toContain('Jupiter 3');
-    const seventh = reveal(jupiterAt(levelThreshold(7), true)).grimoire.appeared;
+    const seventh = reveal(jupiterAt(levelThreshold(7, 'Jupiter'), true)).grimoire.appeared;
     expect(seventh).toContain('Tzedek');
     expect(seventh).not.toContain('Jupiter 7');
   });

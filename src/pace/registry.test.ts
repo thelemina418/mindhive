@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MILESTONES, PLAYER_CHECKS, PLAYER_FOCUS, PLAYERS } from './registry';
+import { MILESTONES, PLAYER_CHECKS, PLAYER_ROTATION, PLAYERS } from './registry';
 import { runPace, type TendingMove } from './run';
 import { paceFlags } from './checks';
 import { canTarget, hiveRates, initialState, signCost, signOpen, SIGNS, type GameState } from '../engine/engine';
@@ -9,7 +9,7 @@ import { besideSupernals, citrinitasState } from '../engine/abyss.test-helper';
 
 describe('each player’s focus (spec 14)', () => {
   it('the plain player rotates across its habits; the searching player works one habit only', () => {
-    expect(PLAYER_FOCUS).toEqual({ plain: 'rotate', searching: 'one' });
+    expect(PLAYER_ROTATION).toEqual({ plain: 'rotate', searching: 'one' });
   });
 });
 

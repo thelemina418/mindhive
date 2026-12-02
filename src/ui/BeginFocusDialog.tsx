@@ -5,6 +5,7 @@ import {
   activeHabits,
   attunablePlanets,
   isFocusLength,
+  nameTaken,
   nextHabitId,
   PLANET_SYMBOL,
   type Action,
@@ -66,19 +67,23 @@ export function listenForSheetDismissal(doc: Document, draft: Signal<BeginDraft 
 const lengthOf = (d: BeginDraft): number | null =>
   d.untimed ? null : d.custom === null ? d.minutes : d.custom.trim() ? Number(d.custom) : NaN;
 
-/** Whether the draft has a length it may begin with, and a name for a new habit being made. */
-const isReady = (d: BeginDraft): boolean => {
+/** Whether the new habit being made has a name another habit already has. */
+const takenName = (state: GameState, d: BeginDraft): boolean => !!d.creating && nameTaken(state, d.creating.name);
+
+/** Whether the draft has a length it may begin with, and a free name for a new habit being made. */
+const isReady = (state: GameState, d: BeginDraft): boolean => {
   const minutes = lengthOf(d);
-  return (d.creating ? d.creating.name.trim() !== '' : true) && (minutes === null || isFocusLength(minutes));
+  return (d.creating ? d.creating.name.trim() !== '' && !takenName(state, d) : true) && (minutes === null || isFocusLength(minutes));
 };
 
 /**
  * Begins focus from the draft, all stamped with `at`: creates the new habit
  * if there is one, then begins on the habit for the chosen length. Returns
- * whether it began; a draft missing either field sends nothing.
+ * whether it began; a draft missing either field, or naming a new habit as
+ * another is named, sends nothing.
  */
 export function beginFromDraft(state: GameState, d: BeginDraft, dispatch: (action: Action) => void, at: number): boolean {
-  if (!isReady(d)) return false;
+  if (!isReady(state, d)) return false;
   let habit = d.habit;
   if (d.creating) {
     // The id createHabit will give it, read before it is made.
@@ -148,7 +153,7 @@ export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDial
   };
 
   const creating = d.creating;
-  const ready = isReady(d);
+  const ready = isReady(state, d);
   const length = lengthOf(d);
   const begin = () => {
     if (beginFromDraft(state, d, dispatch, now())) draft.value = null;
@@ -181,6 +186,8 @@ export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDial
                 <option key={p} value={p} selected={p === creating.planet}>{`${PLANET_SYMBOL[p]} ${p}`}</option>
               ))}
             </select>
+            {/* A taken name is kept, and says why Begin waits, as the engine would refuse it. */}
+            {takenName(state, d) && <span class="refusal">A habit already has that name</span>}
           </div>
         ) : (
           <div class="control habit">

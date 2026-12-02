@@ -97,6 +97,9 @@ export function fmt(d: Num): string {
   return prefix + body(v);
 }
 
+/** A total against the gate it fills, `410 / 615` (spec 14, gates show progress). */
+export const fmtProgress = (paid: Num, threshold: NumLike): string => `${fmt(paid)} / ${fmt(D(threshold))}`;
+
 /**
  * Display formatter for a rate per second: one decimal place, truncated like
  * fmt's mantissa (with the same slack for float error), so `2.0` and `1.4`.

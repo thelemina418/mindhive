@@ -53,15 +53,15 @@ const place = (variety: Variety, cell: Hex): Action => ({ type: 'place', variety
 
 describe('♂’s Rubedo varieties: granted', () => {
   it('gives Enyalios at ♂ level 3 and Madim at ♂ level 7, in Rubedo only', () => {
-    expect(availableVarieties(clear(levelThreshold(3) - 0.01), 'Mars')).toEqual(['Ares']);
-    expect(availableVarieties(clear(levelThreshold(3)), 'Mars')).toEqual(['Ares', 'Enyalios']);
-    expect(availableVarieties(clear(levelThreshold(7) - 0.01), 'Mars')).toEqual(['Ares', 'Enyalios']);
-    expect(availableVarieties(clear(levelThreshold(7)), 'Mars')).toEqual(['Ares', 'Enyalios', 'Madim']);
-    expect(availableVarieties(clear(levelThreshold(12), false), 'Mars')).toEqual(['Ares']);
+    expect(availableVarieties(clear(levelThreshold(3, 'Mars') - 0.01), 'Mars')).toEqual(['Ares']);
+    expect(availableVarieties(clear(levelThreshold(3, 'Mars')), 'Mars')).toEqual(['Ares', 'Enyalios']);
+    expect(availableVarieties(clear(levelThreshold(7, 'Mars') - 0.01), 'Mars')).toEqual(['Ares', 'Enyalios']);
+    expect(availableVarieties(clear(levelThreshold(7, 'Mars')), 'Mars')).toEqual(['Ares', 'Enyalios', 'Madim']);
+    expect(availableVarieties(clear(levelThreshold(12, 'Mars'), false), 'Mars')).toEqual(['Ares']);
   });
 
   it('leaves ♂’s allowance as it was, shared by all three', () => {
-    const level7 = levelThreshold(7);
+    const level7 = levelThreshold(7, 'Mars');
     expect(planetAllowance(clear(level7), 'Mars')).toBe(planetAllowance(clear(level7, false), 'Mars'));
     const allowance = planetAllowance(clear(level7), 'Mars');
     const cells = cellsWithin(4).filter((c) => keyOf(c) !== keyOf(HEART));
@@ -71,27 +71,27 @@ describe('♂’s Rubedo varieties: granted', () => {
 
   it('places each once granted, and refuses it before or outside Rubedo', () => {
     const at = (s: GameState, variety: Variety) => run(s, place(variety, { q: 1, r: 0 })).hive.contents['1,0'];
-    expect(at(clear(levelThreshold(3)), 'Enyalios')).toEqual({ kind: 'glyph', planet: 'Mars', variety: 'Enyalios' });
-    expect(at(clear(levelThreshold(7)), 'Madim')).toEqual({ kind: 'glyph', planet: 'Mars', variety: 'Madim' });
-    expect(at(clear(levelThreshold(3) - 0.01), 'Enyalios')).toBeUndefined();
-    expect(at(clear(levelThreshold(12), false), 'Enyalios')).toBeUndefined();
-    expect(at(clear(levelThreshold(12), false), 'Madim')).toBeUndefined();
+    expect(at(clear(levelThreshold(3, 'Mars')), 'Enyalios')).toEqual({ kind: 'glyph', planet: 'Mars', variety: 'Enyalios' });
+    expect(at(clear(levelThreshold(7, 'Mars')), 'Madim')).toEqual({ kind: 'glyph', planet: 'Mars', variety: 'Madim' });
+    expect(at(clear(levelThreshold(3, 'Mars') - 0.01), 'Enyalios')).toBeUndefined();
+    expect(at(clear(levelThreshold(12, 'Mars'), false), 'Enyalios')).toBeUndefined();
+    expect(at(clear(levelThreshold(12, 'Mars'), false), 'Madim')).toBeUndefined();
   });
 
   it('reveals each Grimoire entry once granted, in place of its variety-to-come entry', () => {
     const appeared = (s: GameState) => reveal(s).grimoire.appeared;
-    expect(appeared(clear(levelThreshold(3)))).toContain('Enyalios');
-    expect(appeared(clear(levelThreshold(3)))).not.toContain('Mars 3');
-    expect(appeared(clear(levelThreshold(7)))).toEqual(expect.arrayContaining(['Enyalios', 'Madim']));
-    expect(appeared(clear(levelThreshold(7)))).not.toContain('Mars 7');
+    expect(appeared(clear(levelThreshold(3, 'Mars')))).toContain('Enyalios');
+    expect(appeared(clear(levelThreshold(3, 'Mars')))).not.toContain('Mars 3');
+    expect(appeared(clear(levelThreshold(7, 'Mars')))).toEqual(expect.arrayContaining(['Enyalios', 'Madim']));
+    expect(appeared(clear(levelThreshold(7, 'Mars')))).not.toContain('Mars 7');
     // In Citrinitas ♂ level 3 only promises a variety to come.
-    expect(appeared(clear(levelThreshold(7), false))).toEqual(expect.arrayContaining(['Mars 3', 'Mars 7']));
-    expect(appeared(clear(levelThreshold(7), false))).not.toContain('Enyalios');
+    expect(appeared(clear(levelThreshold(7, 'Mars'), false))).toEqual(expect.arrayContaining(['Mars 3', 'Mars 7']));
+    expect(appeared(clear(levelThreshold(7, 'Mars'), false))).not.toContain('Enyalios');
   });
 });
 
 describe('Enyalios (♂’s second): charges down a straight line', () => {
-  const rubedo = clear(levelThreshold(3));
+  const rubedo = clear(levelThreshold(3, 'Mars'));
   // Sol S runs through the ♂ glyph E to the Heart; the target T lies three cells along E's east line.
   const E: Hex = { q: 1, r: 0 };
   const S: Hex = { q: 1, r: 1 };
@@ -124,7 +124,7 @@ describe('Enyalios (♂’s second): charges down a straight line', () => {
 });
 
 describe('Madim (♂’s third): a source kindled by the qliphoth beside it', () => {
-  const rubedo = clear(levelThreshold(7));
+  const rubedo = clear(levelThreshold(7, 'Mars'));
   const M: Hex = { q: 1, r: 0 };
   const honeyFrom = (s: GameState) => hiveRates(s).bySource[keyOf(M)]?.toNumber() ?? 0;
 

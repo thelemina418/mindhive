@@ -116,7 +116,7 @@ describe('runPace', () => {
       id: 'mercury',
       tend: (s, at) => (s.habits.length > 1 ? s : apply({ ...s, unsealed: [...s.unsealed, 'Mercury'] }, { type: 'createHabit', name: 'Letters', planet: 'Mercury', at })),
     };
-    const report = runPace({ hours: 3, milestones: [], player: [attuneMercury], focus: 'one' });
+    const report = runPace({ hours: 3, milestones: [], player: [attuneMercury], rotation: 'one' });
     expect(report.state.habits.map((h) => h.planet)).toEqual(['Moon', 'Mercury']);
     expect(report.state.history.filter((e) => e.kind === 'session').map((e) => e.habit)).toEqual(['h1', 'h1', 'h1', 'h1']);
     expect(report.state.planetTime).toEqual({ Sun: 12000, Moon: 12000 });

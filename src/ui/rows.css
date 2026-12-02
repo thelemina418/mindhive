@@ -252,6 +252,8 @@
 .planet-bar > .planet-row {
   flex: 1 0 auto;
   overflow-x: visible;
+  /* With the arc block's margin, the planets stand 0.75rem off its rule, as its name does: the bar fits from 768 wide. */
+  padding-left: 0.5rem;
 }
 
 /* The arc block: the arc's name over what the next arc needs, set off from the planets by a rule. */
@@ -277,9 +279,10 @@
   opacity: 0.72;
 }
 
-/* The hive an arc was entered in: its name heavier, the crossing a milestone. */
+/* The hive an arc was entered in: its name ruled beneath in gold, the crossing a milestone (one weight: a stroke, not bold). */
 .arc-block.milestone .arc-name {
-  font-weight: 600;
+  text-decoration: underline 1px var(--gold);
+  text-underline-offset: 0.2em;
 }
 
 /* A planet's Dignity: five small lozenges under its count, filled gold as it grows; ☉'s place held empty. */

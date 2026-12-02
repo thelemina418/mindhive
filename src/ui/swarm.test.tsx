@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import { App } from './App';
-import { findAll } from './vnode.test-helper';
+import { findAll, textContent } from './vnode.test-helper';
 import { D } from '../engine/num';
 import { apply, initialState, keyOf, reveal, SWARM, TUNING, type Action, type GameState, type Hex } from '../engine/engine';
 
@@ -33,7 +33,7 @@ const ui = (state: GameState, open = false) => {
   const props = { state: signal(state), dispatch: (a: Action) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null), swarming };
   const tree = App(props);
   const buttons = findAll(tree, (n) => n.type === 'button');
-  const button = (label: string) => buttons.find((b) => b.props.children === label);
+  const button = (label: string) => buttons.find((b) => textContent(b.props.children) === label);
   const click = (label: string) => (button(label)!.props.onClick as () => void)();
   const dialog = findAll(tree, (n) => n.props['aria-label'] === 'Swarm')[0];
   const list = (name: string) => findAll(findAll(tree, (n) => n.props['aria-label'] === name), (n) => n.type === 'li').map((n) => n.props.children);

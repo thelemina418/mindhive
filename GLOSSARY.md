@@ -338,7 +338,7 @@ A distinct kind of glyph within a planet, unlocked at milestone planet levels. T
 _Avoid_: Subtype, upgrade, variant, model
 
 **Dignity**:
-A planet's standing in this hive, built by credited focus time on its habit since the hive was founded, and cleared by a swarm. It multiplies the qi on every route that passes one of that planet's glyphs, once however many it passes. ☉ has none. Distinct from **Planet level**, which is lifelong, and from **Rectified**, which a fallen shell gives.
+A planet's standing in this hive, built by credited focus time on its habit since the hive was founded, and cleared by a swarm. It multiplies the qi on every route that passes one of that planet's glyphs, once however many it passes. Credited time joins it when it settles: a session's trusted time as the session ends, held away time once answered Working; so the hive's rates hold still through a session. ☉ has none. Distinct from **Planet level**, which is lifelong, and from **Rectified**, which a fallen shell gives.
 _Avoid_: Charge, heat, focus bonus, fed (fed only marks the planet the session feeds)
 
 **Attunement**:
@@ -410,7 +410,7 @@ The panel beside the map where the player spends and sets during tending. Its he
 _Avoid_: Shop, sidebar, upgrades menu
 
 **Planet row**:
-The row beneath the ledger that shows all seven planets in every mode, after the arc's name and what the next arc needs. Each unsealed planet shows its level progress, its allowance left out of its allowance and, but for ☉, its **Dignity**, and its glyphs are picked up from it; a rectified planet is marked until the swarm. Each sealed planet shows as its dim glyph. The planet the plan or the running session feeds is marked in every mode. Sigils sit at its end, set apart. The path letters are not in it: they stand by the map.
+The row beneath the ledger that shows all seven planets in every mode, after the arc's name and what the next arc needs. Each unsealed planet shows its level progress, its allowance left out of its allowance and, but for ☉, its **Dignity**, and its glyphs are picked up from it; a rectified planet is marked until the swarm. Each sealed planet shows as its dim glyph. The planet the plan or the running session feeds is marked in every mode. Sigils sit at its end, set apart. The path letters are not in it: they stand by the map. DESIGN.md, the CSS and the tests call its drawn line the *planet bar*; it is the same thing.
 _Avoid_: Hotbar, inventory, planet panel
 
 **Focus panel**:

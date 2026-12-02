@@ -1,7 +1,7 @@
 import { fmt } from '../engine/num';
 import { span, wholeMinutes as minutes } from './format';
 import { signal } from '@preact/signals';
-import { almanac, attunablePlanets, isIntention, mayRestore, PLANET_SYMBOL, practiceMayChange, type Action, type AlmanacDay, type AlmanacStats, type GameState, type LocalDay, type Planet } from '../engine/engine';
+import { almanac, attunablePlanets, isIntention, mayRestore, nameTaken, PLANET_SYMBOL, practiceMayChange, type Action, type AlmanacDay, type AlmanacStats, type GameState, type LocalDay, type Planet } from '../engine/engine';
 
 
 /** The value of the form control an event came from. */
@@ -37,15 +37,19 @@ const newHabit = signal<{ name: string; planet: Planet | null }>({ name: '', pla
 /**
  * The New habit row (spec 14): a name and a planet, then Create. Only the
  * planets that may take a habit now are offered (ADR 0011); with none, it
- * says the next bivouac frees one. The engine refuses an empty or taken name.
+ * says the next bivouac frees one. An empty or taken name is not sent: a
+ * taken one is kept, with why beside it.
  */
 function NewHabit({ state, dispatch, now }: Pick<AlmanacViewProps, 'state' | 'dispatch' | 'now'>) {
   const planets = attunablePlanets(state);
   if (planets.length === 0) return <p class="readout new-habit-none">No planet takes a new habit until the bivouac.</p>;
   const draft = newHabit.value;
   const planet = draft.planet && planets.includes(draft.planet) ? draft.planet : planets[0]!;
+  const name = draft.name.trim();
+  const taken = nameTaken(state, name);
   const create = () => {
-    dispatch({ type: 'createHabit', name: draft.name.trim(), planet, at: now() });
+    if (!name || taken) return;
+    dispatch({ type: 'createHabit', name, planet, at: now() });
     newHabit.value = { name: '', planet: null };
   };
   return (
@@ -66,9 +70,10 @@ function NewHabit({ state, dispatch, now }: Pick<AlmanacViewProps, 'state' | 'di
           <option key={p} value={p} selected={p === planet}>{`${PLANET_SYMBOL[p]} ${p}`}</option>
         ))}
       </select>
-      <button type="button" class="quiet" disabled={!draft.name.trim()} onClick={create}>
+      <button type="button" class="quiet" disabled={!name || taken} onClick={create}>
         Create
       </button>
+      {taken && <span class="refusal">A habit already has that name</span>}
     </div>
   );
 }
@@ -216,7 +221,6 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
                   <select
                     id={`planet-${h.id}`}
                     aria-label={`${h.name} planet`}
-                    title={reattunable ? undefined : 'Re-attuned only in the bivouac'}
                     disabled={!reattunable}
                     value={h.planet}
                     onChange={(e) => dispatch({ type: 'reattune', habit: h.id, planet: valueOf(e) as Planet, at: now() })}
@@ -225,6 +229,7 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
                       <option value={p} selected={p === h.planet}>{`${PLANET_SYMBOL[p]} ${p}`}</option>
                     ))}
                   </select>
+                  {!reattunable && <span class="refusal">Re-attuned in the bivouac</span>}
                 </span>
               </li>
             );
@@ -245,10 +250,10 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
                     aria-label={`Restore ${h.name}`}
                     // Its planet must be free to take it: one that held a habit since the bivouac waits for the next.
                     disabled={!mayRestore(state, h.id)}
-                    title={mayRestore(state, h.id) ? undefined : h.planet === 'Sun' ? '☉ takes no habit' : `${PLANET_SYMBOL[h.planet]} takes a habit again in the bivouac`}
                     onClick={() => dispatch({ type: 'restoreHabit', habit: h.id, at: now() })}>
                     Restore
                   </button>
+                  {!mayRestore(state, h.id) && <span class="refusal">{h.planet === 'Sun' ? ' ☉ takes no habit' : ` ${PLANET_SYMBOL[h.planet]} takes a habit again in the bivouac`}</span>}
                 </li>
               ))}
             </ul>

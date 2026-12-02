@@ -1,5 +1,5 @@
 import type { Signal } from '@preact/signals';
-import { add, D, fmt } from '../engine/num';
+import { add, fmt, fmtProgress, toNumber } from '../engine/num';
 import { jellyGain, jellyPaid, nextJellyGate, swarmHardening, SWARM, TUNING, type Action, type GameState } from '../engine/engine';
 import { multiplierReadout } from './format';
 
@@ -10,12 +10,12 @@ import { multiplierReadout } from './format';
  * jelly gained; and the next jelly gate, counting this swarm's jelly.
  */
 const NEXT_HIVE: readonly ((state: GameState) => readonly string[])[] = [
-  (s) => [`Qliphoth ${multiplierReadout(TUNING.conquest.swarmFactor)} harder · ${multiplierReadout(swarmHardening(s.swarms + 1))} after ${s.swarms + 1} ${s.swarms + 1 === 1 ? 'swarm' : 'swarms'}`],
+  (s) => [`Qliphoth ${multiplierReadout(TUNING.conquest.swarmFactor)} harder · ${multiplierReadout(toNumber(swarmHardening(s.swarms + 1)))} after ${s.swarms + 1} ${s.swarms + 1 === 1 ? 'swarm' : 'swarms'}`],
   (s) => [`+${fmt(jellyGain(s))} royal jelly`],
   (s) => {
     const paid = add(jellyPaid(s), jellyGain(s));
     const gate = nextJellyGate(paid);
-    return gate ? [`Next jelly gate · ${fmt(paid)} / ${fmt(D(gate.threshold))} · ${gate.opens}`] : [];
+    return gate ? [`Next jelly gate · ${fmtProgress(paid, gate.threshold)} · ${gate.opens}`] : [];
   },
 ];
 
@@ -60,7 +60,7 @@ export function SwarmDialog({ state, open, dispatch, now }: SwarmDialogProps) {
       </div>
       <div class="next-hive">
         <h3>Next hive</h3>
-        <ul aria-label="Next hive">
+        <ul class="readout" aria-label="Next hive">
           {NEXT_HIVE.flatMap((line) => line(state)).map((l) => (
             <li>{l}</li>
           ))}

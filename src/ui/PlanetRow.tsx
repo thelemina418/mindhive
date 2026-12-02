@@ -1,4 +1,5 @@
 import { releaseCapture } from './drag';
+import { multiplierReadout } from './format';
 import {
   availableVarieties,
   fedPlanet,
@@ -132,7 +133,7 @@ export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, 
                 type="button"
                 class={cls}
                 data-planet={planet}
-                aria-label={`${glyph} ${planet} · ${left} left${dignity && dignity.hours > 0 ? ` · Dignity ×${dignity.factor.toFixed(2)}` : ''}${rectified ? ` · rectified ×${TUNING.rectified.planet}` : ''}${planet === fed ? ' · fed' : ''}`}
+                aria-label={`${glyph} ${planet} · ${left} left${dignity && dignity.hours > 0 ? ` · Dignity ${multiplierReadout(dignity.factor)}` : ''}${rectified ? ` · rectified ×${TUNING.rectified.planet}` : ''}${planet === fed ? ' · fed' : ''}`}
                 aria-pressed={several ? undefined : pressed}
                 aria-expanded={several ? open : undefined}
                 // Outside tending it places nothing (spec 11): drawn disabled, a click still shows it in the Inspector.

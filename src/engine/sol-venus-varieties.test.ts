@@ -6,7 +6,7 @@ const HOUR = 3600;
 
 /** The seconds that put ☉ at the level `hours` give any other planet. */
 const sunAtLevelOf = (hours: number): number => {
-  const level = planetLevel(hours * HOUR);
+  const level = planetLevel(hours * HOUR, 'Venus');
   return level === 0 ? 0 : levelThreshold(level, 'Sun') * HOUR;
 };
 

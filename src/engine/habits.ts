@@ -52,11 +52,12 @@ export function mayRestore(state: GameState, id: string): boolean {
   return !!habit?.archived && mayTake(state, habit.planet, id);
 }
 
+/** Whether the active `habit` breaks the rules (ADR 0011): it is on ☉, or shares its planet with another active habit. */
+export const breaksRules = (state: Pick<GameState, 'habits'>, habit: Habit): boolean =>
+  habit.planet === 'Sun' || activeHabits(state).some((h) => h.id !== habit.id && h.planet === habit.planet);
+
 /** Whether the habits keep the rules: ☉ holds none and each other planet at most one (ADR 0011). */
-export function habitsComply(state: Pick<GameState, 'habits'>): boolean {
-  const planets = activeHabits(state).map((h) => h.planet);
-  return !planets.includes('Sun') && new Set(planets).size === planets.length;
-}
+export const habitsComply = (state: Pick<GameState, 'habits'>): boolean => activeHabits(state).every((h) => !breaksRules(state, h));
 
 /**
  * `next` with `planet` recorded as having held a habit since the bivouac
@@ -75,8 +76,8 @@ export const nextHabitId = (state: GameState): string => `h${state.habitCount + 
 export const isIntention = (minutes: number): boolean => Number.isInteger(minutes) && minutes >= 1 && minutes <= 24 * 60;
 
 /** Whether `name` (trimmed) is taken by a habit other than `except`, ignoring case. */
-const nameTaken = (state: GameState, name: string, except?: string): boolean =>
-  state.habits.some((h) => h.id !== except && h.name.trim().toLowerCase() === name.toLowerCase());
+export const nameTaken = (state: Pick<GameState, 'habits'>, name: string, except?: string): boolean =>
+  state.habits.some((h) => h.id !== except && h.name.trim().toLowerCase() === name.trim().toLowerCase());
 
 /**
  * Makes a habit named `name` (trimmed) attuned to `planet`. Refused for an

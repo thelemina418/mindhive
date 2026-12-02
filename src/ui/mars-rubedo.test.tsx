@@ -11,7 +11,7 @@ const A: Hex = { q: 1, r: 0 };
 const ALL: Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
 
 /** Every planet unsealed with ♂ at level 7, the Abyss crossed (Rubedo) unless `crossed` is false. */
-const rubedo = (crossed = true): GameState => ({ ...initialState(), swarms: 3, unsealed: ALL, abyssCrossed: crossed, planetTime: { Mars: levelThreshold(7) * HOUR } });
+const rubedo = (crossed = true): GameState => ({ ...initialState(), swarms: 3, unsealed: ALL, abyssCrossed: crossed, planetTime: { Mars: levelThreshold(7, 'Mars') * HOUR } });
 
 /** The planet row's ♂ entries in one render of the App in tending, ♂ expanded to its varieties. */
 function marsRows(state: GameState): string[] {

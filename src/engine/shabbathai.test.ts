@@ -28,21 +28,21 @@ function citrinitas(hours: number): GameState {
 
 describe('Shabbathai (♄’s second variety): granted', () => {
   it('reveals its Grimoire entry once granted, in place of the ♄ level-3 variety-to-come entry', () => {
-    expect(reveal(citrinitas(levelThreshold(3) - 0.01)).grimoire.appeared).not.toContain('Shabbathai');
-    const appeared = reveal(citrinitas(levelThreshold(3))).grimoire.appeared;
+    expect(reveal(citrinitas(levelThreshold(3, 'Saturn') - 0.01)).grimoire.appeared).not.toContain('Shabbathai');
+    const appeared = reveal(citrinitas(levelThreshold(3, 'Saturn'))).grimoire.appeared;
     expect(appeared).toContain('Shabbathai');
     expect(appeared).not.toContain('Saturn 3');
   });
 
   it('is available from ♄ level 3 in Citrinitas, alongside Kronos', () => {
-    expect(availableVarieties(citrinitas(levelThreshold(3) - 0.01), 'Saturn')).toEqual(['Kronos']);
-    expect(availableVarieties(citrinitas(levelThreshold(3)), 'Saturn')).toEqual(['Kronos', 'Shabbathai']);
+    expect(availableVarieties(citrinitas(levelThreshold(3, 'Saturn') - 0.01), 'Saturn')).toEqual(['Kronos']);
+    expect(availableVarieties(citrinitas(levelThreshold(3, 'Saturn')), 'Saturn')).toEqual(['Kronos', 'Shabbathai']);
   });
 
   it('comes alongside the level’s +1 allowance, which the grant leaves unchanged', () => {
     // Unsealed (1) + three levels (3): the same allowance whatever varieties it may be spent on.
-    expect(planetAllowance(citrinitas(levelThreshold(3)), 'Saturn')).toBe(4);
-    expect(planetAllowance(citrinitas(levelThreshold(3) - 0.01), 'Saturn')).toBe(3);
+    expect(planetAllowance(citrinitas(levelThreshold(3, 'Saturn')), 'Saturn')).toBe(4);
+    expect(planetAllowance(citrinitas(levelThreshold(3, 'Saturn') - 0.01), 'Saturn')).toBe(3);
   });
 });
 
