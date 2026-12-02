@@ -9,7 +9,7 @@ import { afterSaturn, laid } from './spirit.test-helper';
  * diversion here is known from the layout. In Rubedo when `crossed`, else
  * Citrinitas. `supernals` is the hive's Supernals cell, none by default.
  */
-function rim(layout: Record<CellKey, Variety>, { crossed = true, target = null, supernals }: { crossed?: boolean; target?: Hex | null; supernals?: CellKey } = {}): GameState {
+function rim(layout: Record<CellKey, Variety | 'Conduit'>, { crossed = true, target = null, supernals }: { crossed?: boolean; target?: Hex | null; supernals?: CellKey } = {}): GameState {
   const s = laid(layout, { ...afterSaturn(), abyssCrossed: crossed });
   const cells: Record<CellKey, GameState['hive']['cells'][CellKey]> = {};
   for (const c of cellsWithin(5)) {
@@ -35,48 +35,42 @@ describe('the three Malkuth paths', () => {
   });
 
   for (const [path, glyph] of [['Tav', 'Luna'], ['Shin', 'Hermes'], ['Qoph', 'Aphrodite']] as const) {
-    // The planet's glyph on ring 4, a Sol beside it on ring 5, a chain of Kronos to the Heart.
-    const chain = { '1,0': 'Kronos', '2,0': 'Kronos', '3,0': 'Kronos', '4,0': glyph } as const;
-
-    it(`${path} is active in Rubedo with a glyph on ring 5 linked to ${glyph}, at strength 1`, () => {
-      expect(strength(rim({ ...chain, '5,0': 'Sol' }), path)).toBe(1);
+    it(`${path} is active in Rubedo with ${glyph} on a ring-5 cell, at strength 1`, () => {
+      expect(strength(rim({ '5,0': glyph }), path)).toBe(1);
     });
 
-    it(`${path} is inactive with no glyph on ring 5`, () => {
-      expect(active(rim(chain))).not.toContain(path);
+    it(`${path} is active with ${glyph} joined to a Conduit on ring 5 by Conduits alone`, () => {
+      expect(strength(rim({ '3,0': glyph, '4,0': 'Conduit', '5,0': 'Conduit' }), path)).toBe(1);
     });
 
-    it(`${path} is inactive when its only ring-5 glyph is on the Supernals cell`, () => {
-      expect(active(rim({ ...chain, '5,0': 'Sol' }, { supernals: '5,0' }))).not.toContain(path);
+    it(`${path} is inactive with ${glyph} only beside ring 5, though a glyph stands there`, () => {
+      expect(active(rim({ '4,0': glyph, '5,0': 'Sol' }))).not.toContain(path);
     });
 
-    it(`${path} is inactive with ${glyph} alone on ring 5: a cell is never paired with itself`, () => {
-      expect(active(rim({ '1,0': 'Kronos', '2,0': 'Kronos', '3,0': 'Kronos', '4,0': 'Kronos', '5,0': glyph }))).not.toContain(path);
+    it(`${path} is inactive with ${glyph} on the Supernals cell`, () => {
+      expect(active(rim({ '5,0': glyph }, { supernals: '5,0' }))).not.toContain(path);
     });
 
-    it(`${path} is inactive while the ring-5 glyph lies in another chain`, () => {
-      // 5,-5 is on ring 5, far from the chain.
-      expect(active(rim({ ...chain, '5,-5': 'Sol' }))).not.toContain(path);
+    it(`${path} is inactive while ${glyph} reaches ring 5 only through another glyph`, () => {
+      expect(active(rim({ '3,0': glyph, '4,0': 'Kronos', '5,0': 'Conduit' }))).not.toContain(path);
     });
 
     it(`${path} is absent before Rubedo`, () => {
-      expect(active(rim({ ...chain, '5,0': 'Sol' }, { crossed: false }))).not.toContain(path);
+      expect(active(rim({ '5,0': glyph }, { crossed: false }))).not.toContain(path);
     });
 
-    it(`${path} scales by strength: two glyphs on ring 5 make 1 + 0.5·ln 2`, () => {
-      expect(strength(rim({ ...chain, '5,0': 'Sol', '5,-1': 'Kronos' }), path)).toBeCloseTo(LN2, 9);
+    it(`${path} scales by strength: two ${glyph} on ring 5 make 1 + 0.5·ln 2`, () => {
+      expect(strength(rim({ '5,0': glyph, '5,-1': glyph }), path)).toBeCloseTo(LN2, 9);
     });
   }
-
-  it('counts each pair of cells once, when both stand for both ends', () => {
-    // Two Lunas, both on ring 5: one pair, so strength 1.
-    expect(strength(rim({ '1,0': 'Kronos', '2,0': 'Kronos', '3,0': 'Kronos', '4,0': 'Kronos', '5,0': 'Luna', '5,-1': 'Luna' }), 'Tav')).toBe(1);
-  });
 });
 
+/** Conduits from 4,-1, beside 4,0, out to 5,-2 on ring 5: a glyph on 4,0 touches Malkuth by them, and Sol on 5,0 borders neither. */
+const RUN = { '4,-1': 'Conduit', '5,-2': 'Conduit' } as const;
+
 describe('Tav (☽–ring 5): Tide fixed +50%, × strength', () => {
-  // Sol on ring 5 routes through Luna, who fixes Salt's share as Tide.
-  const layout = { '5,0': 'Sol', '4,0': 'Luna', '3,0': 'Kronos', '2,0': 'Kronos', '1,0': 'Kronos' } as const;
+  // Sol on ring 5 routes through Luna, who fixes Salt's share as Tide; Luna touches ring 5 by the RUN.
+  const layout = { '5,0': 'Sol', '4,0': 'Luna', '3,0': 'Kronos', '2,0': 'Kronos', '1,0': 'Kronos', ...RUN } as const;
 
   it('fixes half as much Tide again at strength 1, and takes no more qi from the route', () => {
     const before = hiveRates(rim(layout, { crossed: false }));
@@ -88,16 +82,17 @@ describe('Tav (☽–ring 5): Tide fixed +50%, × strength', () => {
   });
 
   it('scales by strength', () => {
-    const two = { ...layout, '5,-1': 'Kronos' } as const;
+    // A second Luna on ring 5, off the route.
+    const two = { ...layout, '3,2': 'Luna' } as const;
     const ratio = hiveRates(rim(two)).tide.div(hiveRates(rim(two, { crossed: false })).tide).toNumber();
     expect(ratio).toBeCloseTo(1 + 0.5 * LN2, 9);
   });
 });
 
 describe('Shin (☿–ring 5): qi diverted into ring 5 counts +25%, × strength', () => {
-  // Sol on ring 5 routes through one Hermes; the target borders Sol.
-  const layout = { '5,0': 'Sol', '4,0': 'Hermes', '3,0': 'Kronos', '2,0': 'Kronos', '1,0': 'Kronos' } as const;
-  const diverted = (target: Hex, crossed: boolean, more: Record<CellKey, Variety> = {}) =>
+  // Sol on ring 5 routes through one Hermes, who touches ring 5 by the RUN; the target borders Sol.
+  const layout = { '5,0': 'Sol', '4,0': 'Hermes', '3,0': 'Kronos', '2,0': 'Kronos', '1,0': 'Kronos', ...RUN } as const;
+  const diverted = (target: Hex, crossed: boolean, more: Record<CellKey, Variety | 'Conduit'> = {}) =>
     hiveRates(rim({ ...layout, ...more }, { crossed, target })).diversion[keyOf(target)]!;
 
   it('counts the qi diverted into a ring-5 target ×1.25 at strength 1, and honey is the same', () => {
@@ -114,16 +109,16 @@ describe('Shin (☿–ring 5): qi diverted into ring 5 counts +25%, × strength'
 
   it('scales by strength', () => {
     const at: Hex = { q: 5, r: -1 };
-    // A second glyph on ring 5, beside Hermes but not the target.
-    const more = { '4,1': 'Kronos' } as const;
+    // A second Hermes on ring 5, off the route and away from the target.
+    const more = { '3,2': 'Hermes' } as const;
     expect(diverted(at, true, more).div(diverted(at, false, more)).toNumber()).toBeCloseTo(1 + 0.25 * LN2, 9);
   });
 });
 
 describe('Qoph (♀–ring 5): qi leaving a ring-5 glyph is drained 50% less, × strength', () => {
-  // Sol on ring 5, its two sealed ring-5 neighbours draining it 5% each, routes through Aphrodite.
-  const layout = { '5,0': 'Sol', '4,0': 'Aphrodite', '3,0': 'Kronos', '2,0': 'Kronos', '1,0': 'Kronos' } as const;
-  const drain = (k: CellKey, crossed: boolean, more: Record<CellKey, Variety> = {}) => hiveRates(rim({ ...layout, ...more }, { crossed })).byCell[k]!.drain;
+  // Sol on ring 5, its two sealed ring-5 neighbours draining it 5% each, routes through Aphrodite, who touches ring 5 by the RUN.
+  const layout = { '5,0': 'Sol', '4,0': 'Aphrodite', '3,0': 'Kronos', '2,0': 'Kronos', '1,0': 'Kronos', ...RUN } as const;
+  const drain = (k: CellKey, crossed: boolean, more: Record<CellKey, Variety | 'Conduit'> = {}) => hiveRates(rim({ ...layout, ...more }, { crossed })).byCell[k]!.drain;
 
   it('halves the drain of a ring-5 glyph at strength 1', () => {
     expect(drain('5,0', false)).toBeCloseTo(0.1, 9);
@@ -140,7 +135,8 @@ describe('Qoph (♀–ring 5): qi leaving a ring-5 glyph is drained 50% less, ×
   });
 
   it('scales by strength', () => {
-    const more = { '4,1': 'Kronos' } as const;
+    // A second Aphrodite on ring 5, off the route.
+    const more = { '3,2': 'Aphrodite' } as const;
     expect(drain('5,0', true, more)).toBeCloseTo(drain('5,0', false, more) * (1 - 0.5 * LN2), 9);
   });
 });
@@ -150,10 +146,9 @@ describe('the Malkuth paths’ Grimoire entries', () => {
 
   for (const [path, glyph] of [['Tav', 'Luna'], ['Shin', 'Hermes'], ['Qoph', 'Aphrodite']] as const) {
     it(`${path}’s entry appears when ${path} is first active, and not before`, () => {
-      const chain = { '1,0': 'Kronos', '2,0': 'Kronos', '3,0': 'Kronos', '4,0': glyph } as const;
-      expect(appeared(rim({ ...chain, '5,0': 'Sol' }, { crossed: false }))).not.toContain(path);
-      expect(appeared(rim(chain))).not.toContain(path);
-      expect(appeared(rim({ ...chain, '5,0': 'Sol' }))).toContain(path);
+      expect(appeared(rim({ '5,0': glyph }, { crossed: false }))).not.toContain(path);
+      expect(appeared(rim({ '4,0': glyph, '5,0': 'Sol' }))).not.toContain(path);
+      expect(appeared(rim({ '5,0': glyph }))).toContain(path);
     });
   }
 });

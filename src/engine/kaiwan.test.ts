@@ -18,6 +18,7 @@ import {
 } from './engine';
 import { CATALOGUE, TUNING } from './catalogue';
 import { startFocus } from './focus.test-helper';
+import { linksBetween } from './paths';
 
 /** A game with ♄ unsealed and `hours` of credited ♄ time: Citrinitas, or Rubedo once the Abyss is `crossed`. */
 function saturnAt(hours: number, crossed: boolean): GameState {
@@ -101,11 +102,10 @@ describe('Kaiwan (♄): restriction', () => {
     ]);
   });
 
-  it('closes the same sides to path reach: a Sol and a Luna joined only inward of it share no path', () => {
-    const paths = (v: Variety) => hiveRates(layout({ [keyOf(OUT)]: 'Sol', [keyOf(X)]: v, [keyOf(A)]: 'Luna' })).paths.map((p) => p.path);
-    expect(paths('Hermes')).toContain('Samekh');
-    expect(paths('Kronos')).toContain('Samekh');
-    expect(paths('Kaiwan')).not.toContain('Samekh');
+  it('closes the same sides to path contact: a Sol inward of it does not touch it, one outward does', () => {
+    expect(linksBetween(layout({ [keyOf(A)]: 'Sol', [keyOf(X)]: 'Kaiwan' }).hive, ['Saturn', 'Sun'])).toEqual([]);
+    expect(linksBetween(layout({ [keyOf(A)]: 'Sol', [keyOf(X)]: 'Kronos' }).hive, ['Saturn', 'Sun'])).toEqual([[X, A]]);
+    expect(linksBetween(layout({ [keyOf(OUT)]: 'Sol', [keyOf(X)]: 'Kaiwan' }).hive, ['Saturn', 'Sun'])).toEqual([[X, OUT]]);
   });
 });
 

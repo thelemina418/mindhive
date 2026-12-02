@@ -56,22 +56,27 @@ export const sanctumName = (planet: Planet): string =>
 /** How a path's end reads as the other end of an unlit path: `☉`, `the Heart`, `the Supernals`, `ring 5`. */
 const endName = (e: PathEnd): string => endLabel(e, true);
 
-/** What would stand for a path's end that is missing: `a ☿ glyph`, `a glyph beside the Heart`, `a glyph on ring 5`. */
-const ANCHOR_WANTED: Readonly<Record<Anchor, string>> = { Kether: 'a glyph beside the Heart', Chokmah: 'a glyph on the Supernals', Malkuth: 'a glyph on ring 5' };
-const endWanted = (e: PathEnd): string => (isAnchor(e) ? ANCHOR_WANTED[e] : `a ${PLANET_SYMBOL[e]} glyph`);
+/** Where a glyph touches an anchor (spec 15): `beside the Heart`, `on or beside the Supernals`, `on ring 5`. */
+const ANCHOR_TOUCHED: Readonly<Record<Anchor, string>> = { Kether: 'beside the Heart', Chokmah: 'on or beside the Supernals', Malkuth: 'on ring 5' };
+const glyphOf = (p: PathEnd): string => `a ${endName(p)} glyph`;
 
 /**
- * What would light an unlit path (spec 12): its missing end, in one chain with
- * the end already placed; both ends when neither is; one chain when both are
- * placed apart.
+ * What would light an unlit path (spec 15), its two ends touching: a glyph of
+ * one beside the other's, or joined by Conduits alone. Between planets, the
+ * missing glyph touching the one placed; both glyphs when neither is; the two
+ * touching when both are placed apart. With an anchor, the planet's glyph
+ * where it touches it. Aleph, between two anchors, asks for its Conduits.
  */
 function needs([a, b]: readonly [PathEnd, PathEnd], hive: Hive): string {
+  if (isAnchor(a) && isAnchor(b)) return `Needs Conduits from ${endName(a)} to ${endName(b)}`;
+  if (isAnchor(a)) return `Needs ${glyphOf(b)} ${ANCHOR_TOUCHED[a]}`;
+  if (isAnchor(b)) return `Needs ${glyphOf(a)} ${ANCHOR_TOUCHED[b]}`;
   const hasA = endPlaced(hive, a);
   const hasB = endPlaced(hive, b);
-  if (hasA && hasB) return `Needs ${endName(a)} and ${endName(b)} in one chain`;
-  if (hasA) return `Needs ${endWanted(b)} in one chain with ${endName(a)}`;
-  if (hasB) return `Needs ${endWanted(a)} in one chain with ${endName(b)}`;
-  return `Needs ${endWanted(a)} and ${endWanted(b)} in one chain`;
+  if (hasA && hasB) return `Needs ${endName(a)} and ${endName(b)} to touch`;
+  if (hasA) return `Needs ${glyphOf(b)} touching ${endName(a)}`;
+  if (hasB) return `Needs ${glyphOf(a)} touching ${endName(b)}`;
+  return `Needs ${glyphOf(a)} touching ${glyphOf(b)}`;
 }
 
 /**

@@ -55,7 +55,7 @@ function Row({ marks, label, tinted = false }: { marks: readonly string[]; label
   );
 }
 
-/** Two glyphs of a path's planets, a chain apart, with the path drawn between them. */
+/** Two glyphs of a path's planets, touching, with the path drawn between them. */
 function PathDiagram() {
   const y = R * SQRT3;
   return (
@@ -117,7 +117,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Conduit: {
     title: '◇ Conduit',
-    body: 'A Conduit is a sigil from the ☿ sanctum. It joins the glyphs beside it into one chain, so routes and paths reach across it, without changing their qi: it has no principle and no tint. The qliphoth never drain it, so it can run along the qliphoth where a glyph would lose qi. It diverts nothing into a target, and adds nothing to a route’s honey. Unsealing ☿ grants one for good, in every hive after it.',
+    body: 'A Conduit is a sigil from the ☿ sanctum. It joins the glyphs beside it into one chain, so routes reach across it and glyphs it joins touch for paths, without changing their qi: it has no principle and no tint. The qliphoth never drain it, so it can run along the qliphoth where a glyph would lose qi. It diverts nothing, and adds nothing to a route’s honey. Unsealing ☿ grants one for good, in every hive after it.',
     diagram: <Row marks={['☉', '◇', '']} label="Qi from a ☉ source carried by a Conduit to the Heart" />,
   },
   // Titled Routes (spec 12), kept under its concept id so saves and the Goal's hint still find it.
@@ -133,7 +133,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Paths: {
     title: 'Paths',
-    body: 'A path connects two planets on the Tree of Life. It is active while one connected chain on the hive holds glyphs of both, and stronger the more pairs that chain holds. Each active path changes how the hive works: conquest on the paths of ♂, reach and rings on those of ♃. Two join ♄: crystals on Zain (♄–☉), conquest on Cheth (♄–♂). The strip beside the planets lists this arc’s paths; click a letter to read one.',
+    body: 'A path connects two planets on the Tree of Life. It is active where they touch: a glyph of each side by side, or joined by Conduits alone. More pairs, more strength. Each active path changes how the hive works: conquest on the paths of ♂, reach and rings on those of ♃. Two join ♄: crystals on Zain (♄–☉), conquest on Cheth (♄–♂). The strip beside the planets lists this arc’s paths; click a letter to read one.',
     diagram: <PathDiagram />,
   },
   Tree: {
@@ -158,7 +158,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Thoth: {
     title: '☿ Thoth',
-    body: 'Thoth is the second ☿ variety, granted at ☿ level 3. It conducts in a straight line across one empty cell: a route may jump that cell, which counts as no distance, and a chain joined across it counts as one for paths. It passes qi on without loss and tints it Air. Thoth and Hermes share the ☿ allowance; choose which to place.',
+    body: 'Thoth is the second ☿ variety, granted at ☿ level 3. It conducts in a straight line across one empty cell: a route may jump that cell, which counts as no distance, and glyphs either side of the jump touch for paths. It passes qi on without loss and tints it Air. Thoth and Hermes share the ☿ allowance; choose which to place.',
   },
   Selene: {
     title: '☽ Selene',
@@ -166,7 +166,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Helios: {
     title: '☉ Helios',
-    body: `Helios is the second ☉ variety, granted at ☉ level 3. It is a source like Sol, emitting raw qi and multiplying it ×${TUNING.sulphur}, but its qi shines in a straight line across empty cells to the first glyph or sigil, or to the Heart, as one step. A qliphah stops the line. A chain joined along it counts as one for paths. Helios and Sol share the ☉ allowance; choose which to place.`,
+    body: `Helios is the second ☉ variety, granted at ☉ level 3. It is a source like Sol, emitting raw qi and multiplying it ×${TUNING.sulphur}, but its qi shines in a straight line across empty cells to the first glyph or sigil, or to the Heart, as one step. A qliphah stops the line. Glyphs at either end of the line touch for paths. Helios and Sol share the ☉ allowance; choose which to place.`,
   },
   Ishtar: {
     title: '♀ Ishtar',
@@ -258,7 +258,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Nogah: {
     title: '♀ Nogah',
-    body: 'Nogah is the third ♀ variety, granted at ♀ level 7. Like Aphrodite it passes qi on without loss, tinting it Earth. It links to the six cells two steps away that lie between the straight lines, as if they were beside it, so a route or a path can step there in one. Aphrodite, Ishtar and Nogah share the ♀ allowance; choose which to place.',
+    body: 'Nogah is the third ♀ variety, granted at ♀ level 7. Like Aphrodite it passes qi on without loss, tinting it Earth. It links to the six cells two steps away that lie between the straight lines, as if they were beside it, so a route can step there in one and a path counts them as touching. Aphrodite, Ishtar and Nogah share the ♀ allowance; choose which to place.',
   },
   Abyss: {
     title: 'Abyss',
