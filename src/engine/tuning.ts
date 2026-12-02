@@ -115,8 +115,8 @@ export const TUNING = {
     /** Zeus's factor +this (mechanics-rubedo.md, #57; confirmed by #63's scan, as Aleph). */
     Vav: 0.25,
   } as Readonly<Record<PathName, number>>,
-  /** Path strength is 1 + this × ln(links). */
-  pathLinks: 0.5,
+  /** Path strength is 1 + this × ln(touching pairs). */
+  pathPairs: 0.5,
   /**
    * Planet level thresholds, in hours of credited focus time on that planet
    * (spec 03). Beyond the table each gap is one hour longer than the last:

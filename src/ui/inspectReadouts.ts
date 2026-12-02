@@ -84,17 +84,17 @@ function needs([a, b]: readonly [PathEnd, PathEnd], hive: Hive): string {
 /**
  * The Inspector's readout for `path`, in any mode: its letter, name, ends and
  * trump; its one effect sentence, the base number written in; while active,
- * its strength, by which that number is scaled, and its links; while not,
+ * its strength, by which that number is scaled, and its touching pairs; while not,
  * what would light it. Pure: the path, the rates and the hive in, lines out.
  */
 export function inspectPath(path: PathName, rates: HiveRates, hive: Hive): string[] {
   const { letter, ends, trump, effect } = PATHS[path];
   const active = rates.paths.find((p) => p.path === path);
-  const links = active?.links.length ?? 0;
+  const pairs = active?.pairs.length ?? 0;
   return [
     `${letter} ${path} · ${endLabel(ends[0])}–${endLabel(ends[1])} · ${trump}`,
     effect,
-    ...(active ? [`Active · ${multiplierReadout(active.strength)} · ${links} ${links === 1 ? 'link' : 'links'}`] : ['Not active', needs(ends, hive)]),
+    ...(active ? [`Active · ${multiplierReadout(active.strength)} · ${pairs} touching ${pairs === 1 ? 'pair' : 'pairs'}`] : ['Not active', needs(ends, hive)]),
   ];
 }
 

@@ -101,13 +101,13 @@ describe('Dignity on a planet', () => {
 
   it('reads its factor in the planet’s name, only once there is some', () => {
     const s = reveal({ ...initialState(), dignity: { Moon: 3 * HOUR } });
-    expect(planet(s, 'Moon').props['aria-label']).toBe('☽ Moon · 1 left · Dignity ×1.2 · Hour');
-    expect(planet(initialState(), 'Moon').props['aria-label']).toBe('☽ Moon · 1 left · Hour');
+    expect(planet(s, 'Moon').props['aria-label']).toBe('☽ Moon · 1 left · Dignity ×1.2 · Hour ☽');
+    expect(planet(initialState(), 'Moon').props['aria-label']).toBe('☽ Moon · 1 left · Hour ☽');
   });
 
   it('never reads its factor above what it gives, as the Inspector reads it: half an hour is ×1.05 (×1.0585)', () => {
     const s = reveal({ ...initialState(), dignity: { Moon: HOUR / 2 } });
-    expect(planet(s, 'Moon').props['aria-label']).toBe('☽ Moon · 1 left · Dignity ×1.05 · Hour');
+    expect(planet(s, 'Moon').props['aria-label']).toBe('☽ Moon · 1 left · Dignity ×1.05 · Hour ☽');
   });
 });
 

@@ -127,7 +127,7 @@ export interface PaceReport {
  * Plays the scripted reasonable player through the engine's `apply` and
  * `advanceTo` until `hours` credited hours. The player keeps one habit per
  * planet and none on ☉ (spec 14, ADR 0011): it starts with one attuned to ☽,
- * and works in turn a session with no habit (which feeds ☉ alone, as its ☉
+ * and works in turn a session with no habit (which levels ☉ alone, as its ☉
  * habit's session did), then every habit, with any a tending move adds (♄'s,
  * #30) after them; with `focus` `one`, it works its first habit alone
  * (spec 14's searching player). Each session's Hour follows `hour` (spec 15). Each cycle is a

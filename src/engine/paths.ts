@@ -10,13 +10,13 @@ import { stepsOn } from './reach';
 
 export interface ActivePath {
   readonly path: PathName;
-  /** 1 + 0.5·ln(links); the path's effects scale by it. */
+  /** 1 + 0.5·ln(touching pairs); the path's effects scale by it. */
   readonly strength: number;
   /**
    * Each touching pair of cells standing for its two ends, for the renderer:
    * two glyphs, or an anchor's cell and a glyph.
    */
-  readonly links: readonly (readonly [Hex, Hex])[];
+  readonly pairs: readonly (readonly [Hex, Hex])[];
 }
 
 /** The ring Malkuth is anchored on (spec 08): the hive's lifetime edge. */
@@ -94,18 +94,18 @@ export function endPlaced(hive: Hive, end: PathEnd): boolean {
 const glyphsOf = (hive: Hive, planet: Planet): Hex[] => Object.keys(hive.contents).filter((k) => isGlyphOf(hive, k, planet)).map(hexOf);
 
 /**
- * The links between a path's two ends (spec 15): each touching pair, one
+ * The touching pairs of a path's two ends (spec 15): one
  * cell standing for each end. Two glyphs touch when one borders the other or
  * Conduits alone join them. An anchor is touched by a glyph of the other end
  * on it or beside it, or joined to it by Conduits alone: Kether, the Heart,
  * from beside it; Chokmah, the Supernals cell, on it or beside it; Malkuth on
  * any ring-5 cell but the Supernals cell, the glyph or a Conduit of its run
- * standing there, which is the link's anchor cell. Kether and Chokmah touch
- * where Conduits alone join the Heart to the Supernals cell. Each link is in
+ * standing there, which is the pair's anchor cell. Kether and Chokmah touch
+ * where Conduits alone join the Heart to the Supernals cell. Each pair is in
  * the order of `ends`.
  */
-export function linksBetween(hive: Hive, [a, b]: readonly [PathEnd, PathEnd]): (readonly [Hex, Hex])[] {
-  if (!isAnchor(a) && isAnchor(b)) return linksBetween(hive, [b, a]).map(([x, y]) => [y, x] as const);
+export function touchingPairs(hive: Hive, [a, b]: readonly [PathEnd, PathEnd]): (readonly [Hex, Hex])[] {
+  if (!isAnchor(a) && isAnchor(b)) return touchingPairs(hive, [b, a]).map(([x, y]) => [y, x] as const);
   const steps = stepsOn(hive);
   if (a === 'Malkuth') {
     return glyphsOf(hive, b as Planet).flatMap((y) => {
@@ -118,12 +118,12 @@ export function linksBetween(hive: Hive, [a, b]: readonly [PathEnd, PathEnd]): (
   const chokmah = chokmahCell(hive);
   const cellsOf = (end: PathEnd): Hex[] => (end === 'Kether' ? [HEART] : end === 'Chokmah' ? (chokmah ? [hexOf(chokmah)] : []) : end === 'Malkuth' ? [] : glyphsOf(hive, end));
   const ys = cellsOf(b);
-  const links: (readonly [Hex, Hex])[] = [];
+  const pairs: (readonly [Hex, Hex])[] = [];
   for (const x of cellsOf(a)) {
     const { touched } = touchFrom(hive, x, steps);
-    for (const y of ys) if (touched.has(keyOf(y)) || (a === 'Chokmah' && keyOf(y) === keyOf(x))) links.push([x, y]);
+    for (const y of ys) if (touched.has(keyOf(y)) || (a === 'Chokmah' && keyOf(y) === keyOf(x))) pairs.push([x, y]);
   }
-  return links;
+  return pairs;
 }
 
 /** Each cell's step count from `from`, through cells `canPass` allows. */
@@ -149,9 +149,9 @@ function distances(from: Hex, canPass: (k: CellKey) => boolean, steps: Steps): M
 const cellsOf = new WeakMap<Hive, WeakMap<ActivePath, ReadonlySet<CellKey>>>();
 
 /**
- * The cells an active path lies on (spec 13): each cell of a link and the
- * Conduits between them, those on a shortest run of Conduits from one cell of
- * a link to the other.
+ * The cells an active path lies on (spec 13): each cell of a touching pair
+ * and the Conduits between them, those on a shortest run of Conduits from one
+ * cell of a pair to the other.
  */
 export function pathCells(hive: Hive, path: ActivePath): ReadonlySet<CellKey> {
   let byPath = cellsOf.get(hive);
@@ -160,7 +160,7 @@ export function pathCells(hive: Hive, path: ActivePath): ReadonlySet<CellKey> {
   if (known) return known;
   const steps = stepsOn(hive);
   const out = new Set<CellKey>();
-  for (const [a, b] of path.links) {
+  for (const [a, b] of path.pairs) {
     const [ka, kb] = [keyOf(a), keyOf(b)];
     out.add(ka).add(kb);
     const canPass = (k: CellKey) => isConduit(hive, k) || k === ka || k === kb;
@@ -182,8 +182,8 @@ export function activePaths(hive: Hive, arc: BuiltArc): ActivePath[] {
   const out: ActivePath[] = [];
   for (const [path, info] of Object.entries(PATHS) as [PathName, (typeof PATHS)[PathName]][]) {
     if (!opensIn(info.from, arc)) continue;
-    const links = linksBetween(hive, info.ends);
-    if (links.length > 0) out.push({ path, strength: 1 + TUNING.pathLinks * Math.log(links.length), links });
+    const pairs = touchingPairs(hive, info.ends);
+    if (pairs.length > 0) out.push({ path, strength: 1 + TUNING.pathPairs * Math.log(pairs.length), pairs });
   }
   return out;
 }

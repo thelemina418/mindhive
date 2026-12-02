@@ -419,7 +419,7 @@ export type Action =
   /**
    * `minutes` null begins an untimed session. `hour` absent begins on the
    * plan's Hour (`planHour`); null begins with none, so only ☉ levels: the
-   * pace's plain player, whose no-habit session fed ☉ alone (ADR 0012).
+   * pace's plain player, whose no-habit session levelled ☉ alone (ADR 0012).
    */
   | { readonly type: 'beginFocus'; readonly habit: string | null; readonly minutes: number | null; readonly hour?: Planet | null | undefined; readonly at: number }
   /** Sets the plan's habit, Hour and/or length as the Begin focus sheet changes; tending only. A field absent or undefined is left as it was. */

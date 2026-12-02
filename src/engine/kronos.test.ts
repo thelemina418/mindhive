@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, apply, HEART, hiveRates, initialState, keyOf, linksBetween, type Action, type CellKey, type GameState, type Hex, type Variety } from './engine';
+import { advance, apply, HEART, hiveRates, initialState, keyOf, touchingPairs, type Action, type CellKey, type GameState, type Hex, type Variety } from './engine';
 import { CATALOGUE } from './catalogue';
 import { hiddenFocus, startFocus } from './focus.test-helper';
 
@@ -43,8 +43,8 @@ describe('Kronos (♄): restriction', () => {
   });
 
   it('closes the same sides to path contact: a Sol beside it along its ring does not touch it, one outward does', () => {
-    expect(linksBetween(layout({ [keyOf(S)]: 'Sol', [keyOf(X)]: 'Kronos' }).hive, ['Saturn', 'Sun'])).toEqual([]);
-    expect(linksBetween(layout({ [keyOf(OUT)]: 'Sol', [keyOf(X)]: 'Kronos' }).hive, ['Saturn', 'Sun'])).toEqual([[X, OUT]]);
+    expect(touchingPairs(layout({ [keyOf(S)]: 'Sol', [keyOf(X)]: 'Kronos' }).hive, ['Saturn', 'Sun'])).toEqual([]);
+    expect(touchingPairs(layout({ [keyOf(OUT)]: 'Sol', [keyOf(X)]: 'Kronos' }).hive, ['Saturn', 'Sun'])).toEqual([[X, OUT]]);
   });
 });
 

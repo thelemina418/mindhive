@@ -152,7 +152,7 @@ export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, 
                 type="button"
                 class={cls}
                 data-planet={planet}
-                aria-label={`${glyph} ${planet} · ${left} left${dignity && dignity.hours > 0 ? ` · Dignity ${multiplierReadout(dignity.factor)}` : ''}${rectified ? ` · rectified ×${TUNING.rectified.planet}` : ''}${practice ? ` · ${practice.name}` : ''}${isHour ? ' · Hour' : ''}`}
+                aria-label={`${glyph} ${planet} · ${left} left${dignity && dignity.hours > 0 ? ` · Dignity ${multiplierReadout(dignity.factor)}` : ''}${rectified ? ` · rectified ×${TUNING.rectified.planet}` : ''}${practice ? ` · ${practice.name}` : ''}${isHour ? ` · Hour ${glyph}` : ''}`}
                 aria-pressed={several ? undefined : pressed}
                 aria-expanded={several ? open : undefined}
                 // Outside tending it places nothing (spec 11): drawn disabled, a click still shows it in the Inspector.

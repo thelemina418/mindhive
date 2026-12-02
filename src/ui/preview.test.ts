@@ -30,7 +30,7 @@ describe('placementPreview', () => {
     expect(preview.broken).toEqual([]);
   });
 
-  it('strengthens a lit path the held glyph would add a link to', () => {
+  it('strengthens a lit path the held glyph would add a touching pair to', () => {
     const s = run(opened(C), place('Sol', A), place('Luna', B));
     const preview = placementPreview(s, { from: 'allowance', variety: 'Sol' }, C);
     expect(preview.lit).toEqual([]);
@@ -43,7 +43,7 @@ describe('placementPreview', () => {
     expect(preview.lit).toEqual([]);
     expect(preview.broken.map((p) => p.path)).toEqual(['Samekh']);
     // The broken path's lines are drawn where it stands now.
-    expect(preview.broken[0]!.links.length).toBeGreaterThan(0);
+    expect(preview.broken[0]!.pairs.length).toBeGreaterThan(0);
   });
 
   it('reads the honey change from the rates with and without the placement', () => {

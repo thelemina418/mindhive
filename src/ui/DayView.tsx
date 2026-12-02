@@ -90,7 +90,9 @@ function describe(b: DayBlock, day: Day): string {
   if (b.kind === 'breather') return `${time} · Breather · ${mins}`;
   if (b.kind === 'held') return `${time} · Away, not yet answered · ${mins}`;
   const who = b.habit ? `${b.habit} ${PLANET_SYMBOL[b.planet]}` : `No habit · ${PLANET_SYMBOL.Sun}`;
-  return `${time} · ${who} · Hour ${PLANET_SYMBOL[b.hour ?? 'Sun']} · ${mins}`;
+  // A session saved before the Hour with no habit had none: no Hour is written.
+  const hour = b.hour === null ? '' : ` · Hour ${PLANET_SYMBOL[b.hour]}`;
+  return `${time} · ${who}${hour} · ${mins}`;
 }
 
 /* The strip's rows, in px: the glyphs above the lane, the lane, the Hour glyphs below, then the hours. */
@@ -200,6 +202,8 @@ function Strip({ day }: { day: Day }) {
 function Legend({ day }: { day: Day }) {
   const sessions = day.blocks.filter((b): b is Extract<DayBlock, { kind: 'session' }> => b.kind === 'session');
   const planets = ORDER.filter((p) => sessions.some((b) => b.planet === p));
+  // The Hour is keyed with a planet it took that day, never alone.
+  const keyHour = sessions.map(hourShown).find((h) => h !== null) ?? null;
   const swatch = (children: preact.ComponentChildren) => (
     <svg width="44" height="22" aria-hidden="true">
       {children}
@@ -225,17 +229,17 @@ function Legend({ day }: { day: Day }) {
           <span>Breather</span>
         </li>
       )}
-      {sessions.some(hourShown) && (
+      {keyHour && (
         <li>
           {swatch(
             <g class="day-hour">
               <circle cx="22" cy="11" r="8.5" />
               <text x="22" y="15.5" text-anchor="middle">
-                ♃
+                {PLANET_SYMBOL[keyHour]}
               </text>
             </g>,
           )}
-          <span>Hour, where it differs</span>
+          <span>{`Hour ${PLANET_SYMBOL[keyHour]}, where it differs from the habit’s planet`}</span>
         </li>
       )}
     </ul>

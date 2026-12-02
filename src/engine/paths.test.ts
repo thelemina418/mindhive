@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, hiveRates, initialState, keyOf, linksBetween, PATHS, type Action, type GameState, type Hex, type Variety } from './engine';
+import { apply, hiveRates, initialState, keyOf, touchingPairs, PATHS, type Action, type GameState, type Hex, type Variety } from './engine';
 import { laid } from './spirit.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
@@ -63,23 +63,23 @@ describe('the contact rule (spec 15)', () => {
 
   it('lights a path across a run of Conduits alone, one link per touching pair', () => {
     const { hive } = laid({ '1,0': 'Sol', '2,0': 'Conduit', '3,0': 'Conduit', '4,0': 'Luna' });
-    expect(linksBetween(hive, ['Sun', 'Moon'])).toEqual([[{ q: 1, r: 0 }, { q: 4, r: 0 }]]);
+    expect(touchingPairs(hive, ['Sun', 'Moon'])).toEqual([[{ q: 1, r: 0 }, { q: 4, r: 0 }]]);
   });
 
   it('lights none where the run holds a glyph between the Conduits', () => {
     const { hive } = laid({ '1,0': 'Sol', '2,0': 'Conduit', '3,0': 'Hermes', '4,-1': 'Conduit', '4,-2': 'Luna' });
-    expect(linksBetween(hive, ['Sun', 'Moon'])).toEqual([]);
+    expect(touchingPairs(hive, ['Sun', 'Moon'])).toEqual([]);
   });
 
   it('counts a Thoth jump across one empty cell as bordering', () => {
-    expect(linksBetween(laid({ '1,0': 'Thoth', '3,0': 'Luna' }).hive, ['Mercury', 'Moon'])).toEqual([[{ q: 1, r: 0 }, { q: 3, r: 0 }]]);
-    expect(linksBetween(laid({ '1,0': 'Hermes', '3,0': 'Luna' }).hive, ['Mercury', 'Moon'])).toEqual([]);
+    expect(touchingPairs(laid({ '1,0': 'Thoth', '3,0': 'Luna' }).hive, ['Mercury', 'Moon'])).toEqual([[{ q: 1, r: 0 }, { q: 3, r: 0 }]]);
+    expect(touchingPairs(laid({ '1,0': 'Hermes', '3,0': 'Luna' }).hive, ['Mercury', 'Moon'])).toEqual([]);
   });
 
   it('counts a Nogah link to a cell two steps away between the lines as bordering', () => {
     // 1,0 + (1,0) + (1,−1): the cell between E and NE, two steps from Nogah.
-    expect(linksBetween(laid({ '1,0': 'Nogah', '3,-1': 'Luna' }).hive, ['Venus', 'Moon'])).toEqual([[{ q: 1, r: 0 }, { q: 3, r: -1 }]]);
-    expect(linksBetween(laid({ '1,0': 'Aphrodite', '3,-1': 'Luna' }).hive, ['Venus', 'Moon'])).toEqual([]);
+    expect(touchingPairs(laid({ '1,0': 'Nogah', '3,-1': 'Luna' }).hive, ['Venus', 'Moon'])).toEqual([[{ q: 1, r: 0 }, { q: 3, r: -1 }]]);
+    expect(touchingPairs(laid({ '1,0': 'Aphrodite', '3,-1': 'Luna' }).hive, ['Venus', 'Moon'])).toEqual([]);
   });
 });
 
@@ -96,7 +96,7 @@ describe('path strength', () => {
   it('is ≈ 1.6931 for 4 links: two ☉ and two ☽, each ☉ beside each ☽', () => {
     const s = run(opened(NE, NW), place('Sol', A), place('Sol', NE), place('Luna', B), place('Luna', NW));
     expect(strength(s)).toBeCloseTo(1.693147, 6);
-    expect(hiveRates(s).paths[0]!.links).toHaveLength(4);
+    expect(hiveRates(s).paths[0]!.pairs).toHaveLength(4);
   });
 
   it('counts touching pairs across the whole hive, not within one chain', () => {
