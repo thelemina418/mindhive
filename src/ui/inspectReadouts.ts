@@ -27,6 +27,7 @@ import {
   unsealedPlanets,
   type Anchor,
   type Decan,
+  type Element,
   type GameState,
   type Hive,
   type HiveRates,
@@ -88,6 +89,32 @@ export function inspectPath(path: PathName, rates: HiveRates, hive: Hive): strin
     effect,
     ...(active ? [`Active · ${multiplierReadout(active.strength)} · ${links} ${links === 1 ? 'link' : 'links'}`] : ['Not active', needs(ends, hive)]),
   ];
+}
+
+/**
+ * Lamed named where it acts (spec 14): `Lamed · other qi counts at 25%`, the
+ * share an element-locked target counts of qi of another tint, live from
+ * Lamed's strength; null while Lamed is not lit.
+ */
+export function lamedLine(rates: HiveRates): string | null {
+  const lamed = rates.paths.find((p) => p.path === 'Lamed');
+  return lamed ? `Lamed · other qi counts at ${percent(Math.min(1, TUNING.paths.Lamed * lamed.strength))}` : null;
+}
+
+/**
+ * An element-locked qliphah's lock line: `Accepts 🜄 only`. A Fire lock adds
+ * that raw qi is not Fire for it, though raw qi counts as Fire for honey; the
+ * target adds Lamed's share while Lamed is lit (spec 14).
+ */
+export function lockLine(lock: Element, target: boolean, rates: HiveRates): string {
+  const lamed = target ? lamedLine(rates) : null;
+  return [`Accepts ${ELEMENT_SYMBOL[lock]} only`, ...(lock === 'Fire' ? ['raw qi is not Fire for a lock'] : []), ...(lamed ? [lamed] : [])].join(' · ');
+}
+
+/** A path's strength now, for its Grimoire entry (spec 14): `Active now · ×1.34`, or `Not active now`. */
+export function pathNow(path: PathName, rates: HiveRates): string {
+  const active = rates.paths.find((p) => p.path === path);
+  return active ? `Active now · ${multiplierReadout(active.strength)}` : 'Not active now';
 }
 
 /**
