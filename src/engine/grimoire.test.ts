@@ -119,7 +119,7 @@ describe('the Grimoire', () => {
   });
 
   it('reveals Breather on the first breather banked, and keeps it once taken', () => {
-    const begun = apply(apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }), { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
+    const begun = apply(apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }), { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
     const short = apply(apply(advance(begun, 60, 'focus'), { type: 'endFocus', at: 60_000 }), { type: 'dismiss', at: 60_000 });
     expect(appeared(short)).not.toContain('Breather');
     const banked = focusFor(initialState(), 600);
