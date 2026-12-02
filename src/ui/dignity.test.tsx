@@ -56,12 +56,13 @@ describe('Dignity in the UI', () => {
     expect(inspectPlanet('Moon', archived)).toContain('Dignity none · no habit');
   });
 
-  it('every unsealed planet but ☉ shows a Dignity line; ☉ and sealed planets none', () => {
+  it('every planet but ☉ shows a Dignity line, sealed ones included; ☉ none', () => {
     const s = initialState();
     for (const p of ['Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Sun'] as const) {
       const has = inspectPlanet(p, s).some((l) => l.startsWith('Dignity'));
-      expect(has, p).toBe(p !== 'Sun' && unsealedPlanets(s).includes(p));
+      expect(has, p).toBe(p !== 'Sun');
     }
+    expect(inspectPlanet('Saturn', s)).toContain('Dignity none · no habit');
   });
 
   it('the Swarm dialog’s Resets list includes Dignity', () => {

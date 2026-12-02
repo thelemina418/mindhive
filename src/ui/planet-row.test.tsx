@@ -354,7 +354,7 @@ describe('the planet readout in the Inspector', () => {
   });
 
   it('reads a sealed planet’s, and its sanctum', () => {
-    expect(inspector(initialState(), 'Mercury')).toEqual(['☿ Mercury · sealed · Lv 0', '0.0h of 0.5h to Lv 1', '0 left of 0', 'Unsealed by conquering ☿ Sanctum · Mercury']);
+    expect(inspector(initialState(), 'Mercury')).toEqual(['☿ Mercury · sealed · Lv 0', '0.0h of 0.5h to Lv 1', '0 left of 0', 'Dignity none · no habit', 'Unsealed by conquering ☿ Sanctum · Mercury']);
   });
 });
 
