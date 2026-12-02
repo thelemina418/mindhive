@@ -1,14 +1,23 @@
 /**
  * The standing modifiers (spec 14, Disclosure): what applies to this hive,
  * read in the Royal jelly Inspector. One list of line makers, so a later
- * modifier (Dignity, #118) is one more entry. Pure.
+ * modifier is one more entry. Pure.
  */
 import { fmt } from '../engine/num';
-import { multiplicatio, queenConquest, queenMultiplier, swarmHardening, type GameState } from '../engine/engine';
-import { multiplierReadout } from './format';
+import { dignityPlanets, multiplicatio, planetDignity, PLANET_SYMBOL, queenConquest, queenMultiplier, swarmHardening, TREE_ORDER, type GameState, type Planet } from '../engine/engine';
+import { FLOAT_SLACK, multiplierReadout } from './format';
 
 /** One standing modifier: its lines for a state, none where it does not apply yet. */
 export type StandingModifier = (state: GameState) => readonly string[];
+
+/**
+ * A planet's Dignity this hive, `×1.2 · 3.0h this hive`: its factor, and its
+ * credited hours to one decimal place, truncated. Pure.
+ */
+export function dignityReadout(state: GameState, planet: Planet): string {
+  const { hours, factor } = planetDignity(state, planet);
+  return `${multiplierReadout(factor)} · ${(Math.floor(hours * 10 + FLOAT_SLACK) / 10).toFixed(1)}h this hive`;
+}
 
 const plural = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;
 
@@ -22,6 +31,11 @@ export const STANDING_MODIFIERS: readonly StandingModifier[] = [
   (s) => {
     const { made, multiplier } = multiplicatio(s);
     return made > 0 ? [`Multiplicatio · every source ×${fmt(multiplier)} · ${plural(made, 'Stone')} made`] : [];
+  },
+  // Each planet's Dignity (spec 14), in Tree order, once it has any this hive.
+  (s) => {
+    const dignified = dignityPlanets(s);
+    return TREE_ORDER.filter((p) => dignified.includes(p)).map((p) => `${PLANET_SYMBOL[p]} Dignity ${dignityReadout(s, p)}`);
   },
 ];
 

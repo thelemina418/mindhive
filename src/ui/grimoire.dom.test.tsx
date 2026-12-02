@@ -12,11 +12,12 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
 import { advance, apply, initialState, type Concept, type GameState } from '../engine/engine';
-import { startFocus } from '../engine/focus.test-helper';
 
 /** A first session ended and dismissed, so the Grimoire is open to visit, with `appeared` all seen but `unseen`. */
 function withGrimoire(appeared: Concept[], unseen: Concept[]): GameState {
-  const s = apply(apply(advance(startFocus(initialState(), 0), 60, 'focus'), { type: 'endFocus', at: 60_000 }), { type: 'dismiss', at: 60_000 });
+  // With no habit, so no planet has Dignity to disclose its entry.
+  const begun = apply(initialState(), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
+  const s = apply(apply(advance(begun, 60, 'focus'), { type: 'endFocus', at: 60_000 }), { type: 'dismiss', at: 60_000 });
   return { ...s, grimoire: { appeared, seen: appeared.filter((c) => !unseen.includes(c)) } };
 }
 

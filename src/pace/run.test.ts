@@ -4,7 +4,7 @@ import { gte, D } from '../engine/num';
 import { MILESTONES, PLAYERS } from './registry';
 
 import { formatReport } from './format';
-import { FIRST_SEED, generateHive, isBreather } from '../engine/engine';
+import { apply, FIRST_SEED, generateHive, isBreather } from '../engine/engine';
 
 /** The baseline placement alone, without targeting or buying, so the opening hive keeps its cells and rates. */
 const untargeted = PLAYERS.plain.filter((s) => s.id === 'place-on-joined-cells');
@@ -60,7 +60,13 @@ describe('runPace', () => {
     // leaving no Tide. Three hours take four cycles of 50 credited minutes,
     // each on that layout, laid out before the first session. ☉'s second
     // glyph, from level 1, has no free cell in the opening hive.
-    expect(report.state.honey.toNumber()).toBeCloseTo(4 * (3024 + 1728 + 2430));
+    // Sessions run no habit, ☽, no habit, ☽ (spec 14): each ☽ session's 50
+    // minutes join ☽'s Dignity as it ends, so Luna's route takes ×1.0875
+    // (1 + 0.1 × log₂(1 + 5/6)) from breather 2 to session 4, and ×1.1415
+    // (1 + 0.1 × log₂(1 + 10/6)) in breather 4. Tide and its release are not on the route.
+    const [d1, d2] = [1.087447, 1.141504];
+    const honey = 3024 * (2 + 2 * d1) + 1728 * (1 + 2 * d1 + d2) + 4 * 2430;
+    expect(report.state.honey.toNumber() / honey).toBeCloseTo(1, 6);
     expect(report.state.tide.toNumber()).toBeCloseTo(0);
   });
 
@@ -102,6 +108,18 @@ describe('runPace', () => {
     expect(report.state.habits.map((h) => h.planet)).toEqual(['Moon']);
     expect(report.state.history.filter((e) => e.kind === 'session').map((e) => e.habit)).toEqual([null, 'h1', null, 'h1']);
     expect(report.state.planetTime).toEqual({ Sun: 12000, Moon: 6000 });
+  });
+
+  it('works only its first habit with focus `one` (spec 14’s searching rule), even once a tending move attunes another', () => {
+    // ☿ unsealed by editing the state, so a second habit can be attuned to it.
+    const attuneMercury: TendingMove = {
+      id: 'mercury',
+      tend: (s, at) => (s.habits.length > 1 ? s : apply({ ...s, unsealed: [...s.unsealed, 'Mercury'] }, { type: 'createHabit', name: 'Letters', planet: 'Mercury', at })),
+    };
+    const report = runPace({ hours: 3, milestones: [], player: [attuneMercury], focus: 'one' });
+    expect(report.state.habits.map((h) => h.planet)).toEqual(['Moon', 'Mercury']);
+    expect(report.state.history.filter((e) => e.kind === 'session').map((e) => e.habit)).toEqual(['h1', 'h1', 'h1', 'h1']);
+    expect(report.state.planetTime).toEqual({ Sun: 12000, Moon: 12000 });
   });
 
   it('takes each breather the session banked and lets it run to its engine-computed end', () => {

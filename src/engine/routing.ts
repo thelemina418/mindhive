@@ -16,7 +16,8 @@ import { elementBonus, rulerMultiplier } from './zodiac';
 import { planetRectification, rectifiedLevels } from './rectified';
 import { queenConquest, queenMultiplier } from './queen';
 import { decanFactors } from './shapes';
-import type { DecanLevels, QueenLevels, SignLevels, Tithe } from './state';
+import type { DecanLevels, GameState, QueenLevels, SignLevels, Tithe } from './state';
+import { dignityPlanets, planetDignity } from './dignity';
 import { arcOf, arcRules } from './arc';
 import { multiplicatio } from './multiplicatio';
 
@@ -58,15 +59,16 @@ export interface HiveRates {
 /**
  * A factor on a walk's qi rate, for the honey breakdown: one the walk takes
  * on its way (`WalkFactor`); a path's at emission or at the Heart; a ruler's
- * three parts, its signs', its decans' shapes' and its rectification; Spirit
+ * four parts, its signs', its decans' shapes', its rectification and its
+ * Dignity (spec 14); Spirit
  * filling the Stone instead (×0); the element's honey; the Queen row's honey;
  * or a stranded source's (×0).
  */
 export type RouteFactor = WalkFactor | PathName | 'stranded' | 'Stone' | 'element' | 'Queen' | RulerFactor;
 
-/** One of a ruler's three parts on a route: its signs', its decans' shapes' or its rectification. */
+/** One of a ruler's four parts on a route: its signs', its decans' shapes', its rectification or its Dignity. */
 export interface RulerFactor {
-  readonly part: 'signs' | 'shapes' | 'rectified';
+  readonly part: 'signs' | 'shapes' | 'rectified' | 'dignity';
   readonly planet: Planet;
 }
 
@@ -141,7 +143,7 @@ function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
  */
 const honeyOf = (qi: Qi, zodiac: SignLevels, queen: number): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire') * queen);
 
-function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean, arc: BuiltArc, multiplier: Num, tithe: Tithe): HiveRates {
+function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean, arc: BuiltArc, multiplier: Num, tithe: Tithe, dignity: Dignities): HiveRates {
   const { spirit: spiritForms, fillsStone } = arcRules(arc);
   const queen = queenMultiplier(queenLevels);
   // A planet's decans whose shapes the route passes sum into one factor beside its signs' (ADR 0004).
@@ -246,13 +248,14 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
       diverting = add(diverting, diverted);
       if (!cell.sources.some((s) => keyOf(s) === keyOf(source))) cell.sources.push(source);
     };
-    // A rectified planet's multiplier takes its factor here too, once per route (#46).
+    // A rectified planet's multiplier takes its factor here too, once per route (#46), and so does its Dignity (spec 14).
     const ruler = (planet: Planet) => {
-      const parts = [rulerMultiplier(zodiac, planet), decanFactor(planet, cells), planetRectification(hive, planet)] as const;
+      const parts = [rulerMultiplier(zodiac, planet), decanFactor(planet, cells), planetRectification(hive, planet), dignity[planet] ?? 1] as const;
       note({ part: 'signs', planet }, parts[0]);
       note({ part: 'shapes', planet }, parts[1]);
       note({ part: 'rectified', planet }, parts[2]);
-      return parts[0] * parts[1] * parts[2];
+      note({ part: 'dignity', planet }, parts[3]);
+      return parts[0] * parts[1] * parts[2] * parts[3];
     };
     const arrived = atTheHeart(hive, cells, flowAlong(context, cells, emitted, ruler, passing, note));
     const { tints } = arrived;
@@ -275,7 +278,7 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
   }
   if (!hive.target) return { honey, spirit, tide, diversion: {}, forgone: ZERO, routes, paths, byCell, bySource, walks: records };
   // What the target costs: the same layout's honey without it.
-  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, decans, fixing, arc, multiplier, tithe).honey;
+  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, decans, fixing, arc, multiplier, tithe, dignity).honey;
   const diversion = { [keyOf(hive.target)]: diverting };
   return { honey, spirit, tide, diversion, forgone: sub(untargeted, honey), routes, paths, byCell, bySource, walks: records };
 }
@@ -336,11 +339,23 @@ const NO_DECANS: DecanLevels = {};
 /** The cache's last key: the mode and the state's arc (whether Spirit forms, which paths may be active). */
 type ModeKey = `${Producing}:${BuiltArc}:${number}:${Tithe}`;
 
+/** Each planet's Dignity factor on a route through its glyphs, absent for ×1. */
+type Dignities = Readonly<Partial<Record<Planet, number>>>;
+
+/**
+ * The rates for one Dignity: Dignity rises with every credited second, so
+ * only the latest is kept, and a new one replaces it rather than growing the cache.
+ */
+interface ByDignity {
+  readonly key: string;
+  readonly byMode: Partial<Record<ModeKey, HiveRates>>;
+}
+
 /**
  * Rates per hive, then per sign levels, then per Queen levels, then per decan
- * levels, then per mode and arc, so a purchase of any misses and an unchanged state hits.
+ * levels, then per Dignity, then per mode and arc, so a purchase of any misses and an unchanged state hits.
  */
-const cache = new WeakMap<Hive, WeakMap<SignLevels, WeakMap<QueenLevels, WeakMap<DecanLevels, Partial<Record<ModeKey, HiveRates>>>>>>();
+const cache = new WeakMap<Hive, WeakMap<SignLevels, WeakMap<QueenLevels, WeakMap<DecanLevels, ByDignity>>>>();
 
 /**
  * The hive's rates per second at speed ×1, in focus (the default) or in a
@@ -349,7 +364,8 @@ const cache = new WeakMap<Hive, WeakMap<SignLevels, WeakMap<QueenLevels, WeakMap
  * multiplier and each element's honey bonus) and
  * the Queen row's honey multiplier and the decan levels, all immutable, so
  * the result is cached per hive, zodiac, Queen and decan object, then per
- * mode, arc and Stones made. Spirit forms only in an arc whose rules allow it
+ * mode, arc and Stones made, and per Dignity (spec 14), which keeps only its
+ * latest. Spirit forms only in an arc whose rules allow it
  * (`ArcRules.spirit`), and a path only from its first arc (`PathInfo.from`);
  * the arc is read from the swarm count, the unsealed planets and whether the
  * Abyss is crossed. Every source's emission is multiplied by Multiplicatio's
@@ -366,6 +382,7 @@ export function hiveRates(
     readonly abyssCrossed?: boolean;
     readonly stonesMade?: number;
     readonly tithe?: Tithe;
+    readonly dignity?: GameState['dignity'];
   },
   mode: Producing = 'focus',
 ): HiveRates {
@@ -379,10 +396,14 @@ export function hiveRates(
   let byDecans = byQueen.get(queen);
   if (!byDecans) byQueen.set(queen, (byDecans = new WeakMap()));
   const decans = state.decans ?? NO_DECANS;
-  let byMode = byDecans.get(decans);
-  if (!byMode) byDecans.set(decans, (byMode = {}));
+  const dignity: Partial<Record<Planet, number>> = {};
+  for (const planet of dignityPlanets(state)) dignity[planet] = planetDignity(state, planet).factor;
+  const key = JSON.stringify(dignity);
+  let byDignity = byDecans.get(decans);
+  if (byDignity?.key !== key) byDecans.set(decans, (byDignity = { key, byMode: {} }));
+  const { byMode } = byDignity;
   const arc = arcOf(state);
   const made = state.stonesMade ?? 0;
   const tithe = state.tithe ?? 'Light';
-  return (byMode[`${mode}:${arc}:${made}:${tithe}`] ??= compute(state.hive, zodiac, queen, decans, mode === 'focus', arc, multiplicatio({ stonesMade: made }).multiplier, tithe));
+  return (byMode[`${mode}:${arc}:${made}:${tithe}`] ??= compute(state.hive, zodiac, queen, decans, mode === 'focus', arc, multiplicatio({ stonesMade: made }).multiplier, tithe, dignity));
 }

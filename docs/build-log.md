@@ -2578,3 +2578,48 @@ Nigredo and Albedo are unchanged on every seed. The only arc hours that moved ar
 The searching player (`npm run pace -- --seed 1 --player searching --hours 145`), reported only: ☿ 4.2h, ♀ 7.5h, first swarm 10.8h, ♂ 24.2h (hive 5), ♃ 30.8h (hive 6), ♄ sanctum reached 69.2h, ♄ unsealed 70.0h (hive 11), the Abyss crossed 141.7h (hive 15). Its Nigredo and Albedo match #99's Light run on seed 1 (♀ 7.5h, ♂ 24.2h, ♃ 30.8h); it crosses a cycle later than #99's 140.8h, with #110's and #111's changes between. Its habit rules changed as the plain player's did; its one-habit rule belongs to Dignity (#118).
 
 **Pins re-recorded**: `registry.citrinitas.test.ts` (seed 1's Abyss reached and crossed; the Rubedo stages on seeds 1, 4, 7 and 42). Every other pace pin holds. The Citrinitas and Rubedo fixtures put ☉ at level 7 by its own table (`SUN_LEVEL_7`).
+
+### #118 Dignity
+
+**Built**
+- **Engine.** `GameState.dignity` holds each planet's credited seconds on its habit this hive. A swarm clears it (`SWARM.resets` lists **Dignity**). ☉ never takes any. Credited time joins Dignity when it settles: a session's trusted time when the session ends, and held time when it is answered Working. Not working adds nothing. So the hive's rates hold still through a session, and one long advance still makes what many short ones do. `planetDignity(state, planet)` returns `{ hours, factor }`, the per-planet query for the planet bar (#120). `dignityPlanets(state)` lists the planets with any Dignity.
+- **The factor.** The router takes a planet's Dignity as a fourth ruler part (`{ part: 'dignity', planet }`) beside its signs', shapes' and rectification. So the qi leaving the first of the planet's glyphs on a route is × `1 + k·log₂(1 + h)`, once per route. The rates cache keeps only the latest Dignity per hive, sign, Queen and decan levels.
+- **Display.**
+  - The honey breakdown: `☽ Dignity · ×1.2 · 1/1 routes`.
+  - The standing modifiers: `☽ Dignity ×1.2 · 3.0h this hive`, in Tree order, once a planet has any.
+  - The planet's Inspector: `Dignity ×1.2 · 3.0h this hive · cleared by a swarm`.
+  - The Swarm dialog's Resets list. progression-map.md's Swarm row adds it.
+- **Grimoire.** A **Dignity** entry appears the first time a planet has Dignity above none, and stays.
+- **Save v28.** A v27 save kept no record of this hive's focus, so it loads with no Dignity. Planet levels are untouched.
+
+**Pace.** The plain player is unchanged: no habit, then each habit in turn. The searching player gains one rule, *work one habit only*: every session on its first habit, Reading ☽ (`PLAYER_FOCUS`, `runPace`'s `focus: 'one'`). The CLI applies it. The pace test files' searching runs keep the rotation, so their pins and guards still isolate the searching player's tending moves.
+
+**k = 0.1.** `TUNING.dignity.k` was tried at 0.1, 0.15, 0.2 and 0.3 on seed 1, and at 0.1 and 0.15 on seeds 4, 5, 7 and 42 (plain, 270h):
+- **0.2 and 0.3** move seed 1's ♄ unsealed to 63.3h, past 60h ± 3h.
+- **0.15** does the same, and brings seed 7's ♀ to 5.8h, before 6–9h.
+- **0.1** keeps every arc hour where it was or within its target. In the plain player's hives it gives ☽ and ♄ up to ×1.26–1.28 and ♂ and ♃ up to ×1.18–1.24. A hive's first ☽ session (50 min) gives ×1.09, so the factor reads in the breakdown from the first hive.
+
+**Runs** (plain, credited hours, hive; #117's in brackets where they moved):
+
+| Seed | ☿ (3–5h) | ♀ (6–9h) | First swarm (8–10h) | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum reached (50–60h) | ♄ unsealed (60h ± 3h) | Abyss crossed (125–145h) | The Stone (235–265h) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 4.2 | 7.5 | 10.0 | 21.7, h3 | 26.7, h4 | 60.8 | 62.5, h9 | 145.8, h14 | 241.7, h22 (243.3) |
+| 4 | 4.2 | 6.7 | 9.2 | 16.7, h3 | 33.3, h6 | 64.2 | 65.0, h10 | 131.7, h14 | 240.0, h22 (240.8) |
+| 5 | 4.2 | 6.7 | 10.8 | 21.7, h3 (22.5) | 31.7, h5 (32.5) | 60.8 (61.7) | 61.7, h9 (62.5) | 139.2, h14 (140.8) | 245.0, h22 (244.2) |
+| 7 | 4.2 | 6.7 | 8.3 | 14.2, h2 | 26.7, h4 | 65.8 | 66.7, h9 | 134.2, h13 | 246.7, h22 (245.0) |
+| 42 | 4.2 | 6.7 | 8.3 | 16.7, h3 | 19.2, h3 | 65.8 | 67.5, h9 | 134.2, h13 | 245.8, h21 |
+
+No arc hour moved past its target. Seed 5 came a cycle sooner through Albedo and Citrinitas, still inside every target. The Stone moved by at most 1.7h either way. Seed 7's Yellow stage filled 15.8h sooner, its Red the longer for it. The misses #111 and #117 reported (♄ unsealed on seeds 4, 7 and 42, seed 1's crossing at 145.8h, the ♄ sanctum past 60h, seed 7's ♂ at 14.2h) are unchanged, and nothing was retuned. Nothing passed the tables, so none was re-derived.
+
+**The searching player**, working one habit only (`npm run pace -- --seed N --player searching --hours 145`), reported only. k = 0 is the same rule without Dignity.
+
+| Seed | ☿ | ♀ | First swarm | ♂ | ♃ | ♄ sanctum reached | ♄ unsealed | Abyss crossed | ☽ Dignity, most |
+|---|---|---|---|---|---|---|---|---|---|
+| 1, k 0.1 | 4.2 | 8.3 | 11.7 | 18.3, h3 | 19.2, h3 | 66.7 | 75.8, h10 | 140.0, h14 | ×1.41 |
+| 1, k 0 | 4.2 | 8.3 | 11.7 | 18.3, h3 | 19.2, h3 | 67.5 | 76.7, h10 | 138.3, h14 | — |
+| 4, k 0.1 | 5.0 | 7.5 | 10.0 | 14.2, h2 | 12.5, h2 | 60.0 | 71.7, h11 | 135.8, h15 | ×1.42 |
+| 4, k 0 | 5.0 | 7.5 | 10.0 | 14.2, h2 | 13.3, h2 | 59.2 | 71.7, h11 | 135.8, h15 | — |
+
+Working one habit concentrates Dignity: ☽ reaches ×1.41–1.42 against the plain player's ×1.28. Its arc hours stay within a cycle or two of the same rule without Dignity. With Dignity, seed 1 crosses 1.7h later than without it. Against #117's rotating searching run on seed 1, with no Dignity (♄ unsealed 70.0h, crossed 141.7h), the one-habit rule puts ♄ unsealed later (75.8h) and crosses sooner (140.0h). It never works a ♄, ♂ or ♃ habit, so those planets gain no levels from it.
+
+**Pins re-recorded**: `registry.test.ts` (seed 5's ♂ and ♃, plain); `registry.citrinitas.test.ts` (seed 5's Citrinitas, a cycle sooner; the Rubedo stages on every seed by up to 1.7h, but seed 7's Yellow, 15.8h and a hive sooner at 205.8h; every Stone in the hive it was made in before). `run.test.ts`'s opening-rates example now counts ☽'s Dignity from the second session. The breather and conquest worked examples, and two Grimoire fixtures, run sessions with no habit, so their literal rates stay those of a hive without Dignity.

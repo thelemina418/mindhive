@@ -67,6 +67,11 @@ export interface GameState {
    * levels key off. Real-life progress (ADR-0002): only ever rises.
    */
   readonly planetTime: Readonly<Partial<Record<Planet, number>>>;
+  /**
+   * Dignity (spec 14): credited focus seconds per planet, from its habit,
+   * since this hive was founded. Never ☉. Cleared by a swarm.
+   */
+  readonly dignity: Readonly<Partial<Record<Planet, number>>>;
   /** Whether the host last reported the tab as visible. */
   readonly visible: boolean;
   /** The honesty report owed for ended focus sessions, or null once answered. */

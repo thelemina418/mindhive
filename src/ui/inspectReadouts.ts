@@ -1,6 +1,6 @@
 import { fmt, fmtRate } from '../engine/num';
 import { endLabel, FLOAT_SLACK, ELEMENT_SYMBOL, multiplierReadout, percent } from './format';
-import { standingLines } from './standingModifiers';
+import { dignityReadout, standingLines } from './standingModifiers';
 import { decanReadout, signReadout } from './zodiacReadout';
 import { queenEffectLine, queenReadout } from './queenReadout';
 import {
@@ -15,6 +15,7 @@ import {
   PATHS,
   PLANET_SYMBOL,
   planetAllowance,
+  planetDignity,
   planetRectified,
   QUEEN_ITEMS,
   rectifiedLevels,
@@ -189,7 +190,8 @@ const hoursOf = (h: number): string => (Math.floor(h * 10 + FLOAT_SLACK) / 10).t
 /**
  * The Inspector's readout for a planet of the planet row (spec 10): its name
  * and level, `sealed` while it is; its progress to the next level; its
- * allowance left of all of it; while rectified, by how much; and while
+ * allowance left of all of it; while rectified, by how much; its Dignity
+ * this hive once it has any (spec 14); and while
  * sealed, the sanctum whose conquest unseals it. Pure.
  */
 export function inspectPlanet(planet: Planet, state: GameState): string[] {
@@ -201,6 +203,7 @@ export function inspectPlanet(planet: Planet, state: GameState): string[] {
     `${hoursOf(p.hours)}h of ${hoursOf(p.next)}h to Lv ${p.level + 1}`,
     `${remaining(state, planet)} left of ${planetAllowance(state, planet)}`,
     ...(planetRectified(state.hive, planet) ? [`${glyph} rectified until the swarm · ${multiplierReadout(TUNING.rectified.planet)}`] : []),
+    ...(planetDignity(state, planet).hours > 0 ? [`Dignity ${dignityReadout(state, planet)} · cleared by a swarm`] : []),
     ...(sealed ? [`Unsealed by conquering ${sanctumName(planet)}`] : []),
   ];
 }
@@ -222,7 +225,7 @@ const reach = (row: BreakdownRow, b: HoneyBreakdown): string => `${row.routes}/$
 const HONEY_PATHS: ReadonlySet<PathName> = new Set<PathName>(['Samekh', 'Ayin', 'Nun', 'Tzaddi', 'Yod', 'Kaph', 'Zain', 'Beth', 'Gimel', 'Daleth', 'Heh', 'Vav', 'Tav', 'Qoph']);
 
 /** A ruler's factor other than its signs', its shapes' or its rectification, as the line names it. */
-const RULER_PART: Record<'shapes' | 'rectified', string> = { shapes: 'decans', rectified: 'rectified' };
+const RULER_PART: Record<'shapes' | 'rectified' | 'dignity', string> = { shapes: 'decans', rectified: 'rectified', dignity: 'Dignity' };
 
 /** One row's line, or null for a row another line shows (paths, the element's honey). */
 function rowLine(row: BreakdownRow, b: HoneyBreakdown): string | null {

@@ -1,4 +1,4 @@
-import type { Milestone, Player } from './run';
+import type { Focus, Milestone, Player } from './run';
 import { CHECKS, type PaceCheck } from './checks';
 import type { PlayerId } from './args';
 import { cheapestOpenSigns, hiveRates, planetLevel, abyssReached, PLANET_SYMBOL, fallenShells, fallenSignShells, pointLitMovedGoal, ringFallMovedGoal, rubedoHive, sanctumReached, SHELLS, STAGES, GOALS, SIGN_SHELLS, signInfo, spiritForms, type GameState, type Planet } from '../engine/engine';
@@ -219,6 +219,13 @@ export const MILESTONES: readonly Milestone[] = [
 
 /** Each scripted player's tending moves (#55): plain is binding, searching the guard. */
 export const PLAYERS: Readonly<Record<PlayerId, Player>> = { plain: PLAIN, searching: SEARCHING };
+
+/**
+ * Which habits each player works (spec 14): plain rotates evenly across its
+ * habits, as before; searching works one habit only, its runs reported and
+ * nothing tuned to them.
+ */
+export const PLAYER_FOCUS: Readonly<Record<PlayerId, Focus>> = { plain: 'rotate', searching: 'one' };
 
 /**
  * The report's checks for each player (#55, #63, #64): both are held to
