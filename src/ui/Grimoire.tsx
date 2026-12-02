@@ -133,7 +133,7 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
   // Not listed (spec 15): its words are the Tree entry's second paragraph.
   Paths: {
     title: 'Paths',
-    body: 'A path connects two planets on the Tree of Life. It is active where they touch: a glyph of each side by side, or joined by Conduits alone. More pairs, more strength. Each active path changes how the hive works: conquest on the paths of ♂, reach and rings on those of ♃. Two join ♄: crystals on Zain (♄–☉), conquest on Cheth (♄–♂). The strip beside the planets lists this arc’s paths; click a letter to read one.',
+    body: 'A path connects two planets on the Tree of Life. It is active where they touch: a glyph of each side by side, or joined by Conduits alone. More pairs, more strength. Each active path changes how the hive works: conquest on the paths of ♂, reach and rings on those of ♃. Two join ♄: crystals on Zain (♄–☉), conquest on Cheth (♄–♂). The strip beside the planets lists this arc’s paths; click a letter to read it in the Inspector.',
     diagram: <PathDiagram />,
   },
   Tree: {
