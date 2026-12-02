@@ -410,7 +410,7 @@ The panel beside the map where the player spends and sets during tending. Its he
 _Avoid_: Shop, sidebar, upgrades menu
 
 **Planet row**:
-The row beneath the ledger that shows all seven planets in every mode. Each unsealed planet shows its level progress and its allowance left out of its allowance, and its glyphs are picked up from it; each sealed planet shows as its dim glyph. The planet the plan or the running session feeds is marked in every mode. Sigils sit at its end, set apart.
+The row beneath the ledger that shows all seven planets in every mode, after the arc's name and what the next arc needs. Each unsealed planet shows its level progress, its allowance left out of its allowance and, but for ☉, its **Dignity**, and its glyphs are picked up from it; a rectified planet is marked until the swarm. Each sealed planet shows as its dim glyph. The planet the plan or the running session feeds is marked in every mode. Sigils sit at its end, set apart. The path letters are not in it: they stand by the map.
 _Avoid_: Hotbar, inventory, planet panel
 
 **Focus panel**:

@@ -1,5 +1,5 @@
 import type { PathsPreview } from './preview';
-import { arcOf, arcPaths, PATHS, type GameState, type HiveRates, type PathName } from '../engine/engine';
+import { arcOf, arcPaths, PATHS, type BuiltArc, type GameState, type HiveRates, type PathName } from '../engine/engine';
 
 export interface PathsStripProps {
   state: GameState;
@@ -16,8 +16,10 @@ export interface PathsStripProps {
 }
 
 /**
- * The paths strip (spec 12, Paths in view): beside the planet row, every path
- * of the current arc and the arcs before it, each as its Hebrew letter. A lit
+ * The paths strip (spec 12, Paths in view): by the map (spec 14, The planet
+ * bar), a column down its left edge and a row across its top on phones. Every
+ * path of the current arc and the arcs before it, each as its Hebrew letter,
+ * grouped under the arc it opened in. A lit
  * (active) path is full gold, an unlit one dim. A later arc's paths are left
  * to the Grimoire's Tree. Its letters are fixed for the arc, so the row never
  * reflows as paths light. A letter highlighted (spec 13) takes the highlight,
@@ -27,34 +29,42 @@ export function PathsStrip({ state, rates, preview = null, highlighted = new Set
   const lit = new Set(rates.paths.map((p) => p.path));
   const gains = new Set([...(preview?.lit ?? []), ...(preview?.strengthened ?? [])].map((p) => p.path));
   const losses = new Set((preview?.broken ?? []).map((p) => p.path));
+  const paths = arcPaths(arcOf(state));
+  // The arcs reached, in the order their paths open.
+  const arcs = [...new Set(paths.map((p) => PATHS[p].arc))] as BuiltArc[];
+  const letterOf = (path: PathName) => {
+    const on = lit.has(path);
+    const { letter } = PATHS[path];
+    // The held glyph's preview: a path it would light or strengthen brightens with a +, one it would break dims with a −.
+    const mark = gains.has(path) ? '+' : losses.has(path) ? '−' : '';
+    const cls = ['path-letter', on && 'lit', mark === '+' && 'gain', mark === '−' && 'loss', highlighted.has(path) && 'highlight'].filter(Boolean).join(' ');
+    const would = mark === '+' ? (on ? ' · would strengthen' : ' · would light') : mark === '−' ? ' · would break' : '';
+    return (
+      <li key={path}>
+        <button
+          type="button"
+          class={cls}
+          data-strip-path={path}
+          aria-label={`${letter} ${path} · ${on ? 'active' : 'not active'}${would}`}
+          onClick={() => onPath(path)}
+          // Hover is a mouse's or pen's; on touch a tap inspects the path, which highlights it as well.
+          onPointerEnter={(e) => e.pointerType !== 'touch' && onHover?.(path)}
+          onPointerLeave={() => onHover?.(null)}
+          onFocus={() => onHover?.(path)}
+          onBlur={() => onHover?.(null)}
+        >
+          {mark ? `${letter}${mark}` : letter}
+        </button>
+      </li>
+    );
+  };
   return (
-    <ul class="paths-strip" aria-label="Paths">
-      {arcPaths(arcOf(state)).map((path) => {
-        const on = lit.has(path);
-        const { letter } = PATHS[path];
-        // The held glyph's preview: a path it would light or strengthen brightens with a +, one it would break dims with a −.
-        const mark = gains.has(path) ? '+' : losses.has(path) ? '−' : '';
-        const cls = ['path-letter', on && 'lit', mark === '+' && 'gain', mark === '−' && 'loss', highlighted.has(path) && 'highlight'].filter(Boolean).join(' ');
-        const would = mark === '+' ? (on ? ' · would strengthen' : ' · would light') : mark === '−' ? ' · would break' : '';
-        return (
-          <li key={path}>
-            <button
-              type="button"
-              class={cls}
-              data-strip-path={path}
-              aria-label={`${letter} ${path} · ${on ? 'active' : 'not active'}${would}`}
-              onClick={() => onPath(path)}
-              // Hover is a mouse's or pen's; on touch a tap inspects the path, which highlights it as well.
-              onPointerEnter={(e) => e.pointerType !== 'touch' && onHover?.(path)}
-              onPointerLeave={() => onHover?.(null)}
-              onFocus={() => onHover?.(path)}
-              onBlur={() => onHover?.(null)}
-            >
-              {mark ? `${letter}${mark}` : letter}
-            </button>
-          </li>
-        );
-      })}
-    </ul>
+    <nav class="paths-strip" aria-label="Paths">
+      {arcs.map((arc) => (
+        <ul key={arc} class="group" aria-label={arc}>
+          {paths.filter((p) => PATHS[p].arc === arc).map(letterOf)}
+        </ul>
+      ))}
+    </nav>
   );
 }

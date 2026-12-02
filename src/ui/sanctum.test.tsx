@@ -33,7 +33,7 @@ describe('unsealing in the UI', () => {
     const both = apply(conquerSanctum('Venus', conquerSanctum('Mercury')), { type: 'dismiss', at: 0 });
     expect(row(initialState())).toEqual(['☽ Moon · 1 left', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
     // The conquering sessions were on Writing ☽, so ☽ has levelled and is the planet fed.
-    expect(row(both).slice(0, 3)).toEqual(['☽ Moon · 2 left · fed', '☿ Mercury · 1 left', '♀ Venus · 1 left']);
+    expect(row(both).slice(0, 3)).toEqual(['☽ Moon · 2 left · Dignity ×1.06 · fed', '☿ Mercury · 1 left', '♀ Venus · 1 left']);
   });
 });
 

@@ -2623,3 +2623,20 @@ No arc hour moved past its target. Seed 5 came a cycle sooner through Albedo and
 Working one habit concentrates Dignity: ☽ reaches ×1.41–1.42 against the plain player's ×1.28. Its arc hours stay within a cycle or two of the same rule without Dignity. With Dignity, seed 1 crosses 1.7h later than without it. Against #117's rotating searching run on seed 1, with no Dignity (♄ unsealed 70.0h, crossed 141.7h), the one-habit rule puts ♄ unsealed later (75.8h) and crosses sooner (140.0h). It never works a ♄, ♂ or ♃ habit, so those planets gain no levels from it.
 
 **Pins re-recorded**: `registry.test.ts` (seed 5's ♂ and ♃, plain); `registry.citrinitas.test.ts` (seed 5's Citrinitas, a cycle sooner; the Rubedo stages on every seed by up to 1.7h, but seed 7's Yellow, 15.8h and a hive sooner at 205.8h; every Stone in the hive it was made in before). `run.test.ts`'s opening-rates example now counts ☽'s Dignity from the second session. The breather and conquest worked examples, and two Grimoire fixtures, run sessions with no habit, so their literal rates stay those of a hive without Dignity.
+
+### #120 The planet bar, letters by the map
+
+The player chose **B · Letters by the map** from the prototype (#119).
+
+- **The bar is one line.** It holds the arc block, the planets, then the sigils. The arc block shows the arc's name in small caps, with what the next arc needs beneath it at the label size (`Citrinitas` / `Rubedo needs the Abyss crossed`). A gold rule follows it. In the hive the arc was entered in, it reads `Albedo begins` and is drawn heavier. The arc line moved here from its provisional place beside the Goal, and the Ledger no longer names the arc.
+- **Dignity is five pips.** They sit under each planet's `left/allowance`, except under ☉, whose place is left empty so every planet stands level. One fills per doubling of the planet's hours this hive (1, 3, 7, 15, 31h; `dignityPips`). The planet's name carries the factor: `☽ Moon · 11 left · Dignity ×1.50`. That pips double with hours, rather than each pip being a fixed step of the factor, was improvised. At k = 0.1, the factor's own steps would leave the plain player's ×1.2–1.3 on one or two pips.
+- **Rectified is a second ring** outside the level ring, thin and gold, until the swarm. The `fed` mark is unchanged.
+- **The path letters left the bar.** They stand in a column over the map's left edge, grouped by arc under gold rules. On phones (below 768×600) they become a row across the map's top. The `PathsStrip` keeps its preview, highlight and inspect behaviour. Hover tooltips were left out, as DESIGN.md rules.
+
+**Screenshots** (headless Chromium, the real App over a Citrinitas save with every planet unsealed, ☽ and ☉ rectified, Dignity on five planets, ☿ fed and a Conduit), at 1440×900, 1366×768, 1280×800, 1280×720, 1024×768, 960×1080, 768×1024 and 390×844, each in tending, focus and a breather:
+
+- **No sideways scroll** of the bar at 1280×800 and above, nor at 1280×720, 1024×768 or 960×1080. At 768×1024 the bar overflows by 2px with the Conduit. At 390×844 it scrolls sideways as one, as on phones before.
+- **The arc block and the Dignity pips** read in all three modes at every size. Focus and the breather draw the planets disabled at 0.7 opacity, as before.
+- **Where the letters sit.** The column always fits the map's height. From 1024 wide down, where the map fills its width, the column covers the edge of the outermost ring, mostly fog. On phones the row covers the top edge of the topmost cells. Panning moves them clear.
+
+The screenshots were not committed.
