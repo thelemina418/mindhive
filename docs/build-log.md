@@ -2698,11 +2698,13 @@ The screenshots were not committed.
 
 **Runs**
 - **Plain** (`npm run pace`, seed 1, 270h): the report is identical, line for line, to the integration branch's without this ticket, both before and after #125's paths by contact merged. No level table moved.
-- **Searching** (`npm run pace -- --player searching --hours 145`, seed 1), reported only, nothing tuned to it. Before is the integration branch, which levelled only its one habit's planet, ☽; it matches #118's seed-1 row.
+- **Searching** (`npm run pace -- --player searching --hours 145`, seed 1), reported only, nothing tuned to it. *Before* is the integration branch, which levels only its one habit's planet, ☽; *Hour* aims at the nearest level. Run before and after #125's paths by contact merged; the pre-#125 *before* matches #118's seed-1 row.
 
-| Seed 1 | ☿ | ♀ | First swarm | ♂ | ♃ | ♄ sanctum reached | ♄ unsealed | Abyss crossed |
-|---|---|---|---|---|---|---|---|---|
-| Before | 4.2 | 8.3 | 11.7 | 18.3, h3 | 19.2, h3 | 66.7 | 75.8, h10 | 140.0, h14 |
-| Hour at the nearest level | 4.2 | 7.5 | 10.8 | 18.3, h3 | 25.0, h4 | 63.3 | 70.0, h10 | 129.2, h14 |
+| Seed 1 | ☿ | ♀ | First swarm | ♂ | ♃ | ♄ sanctum reached | ♄ unsealed | Binah lit | Abyss crossed |
+|---|---|---|---|---|---|---|---|---|---|
+| Before #125, before | 4.2 | 8.3 | 11.7 | 18.3, h3 | 19.2, h3 | 66.7 | 75.8, h10 | 138.3 | 140.0, h14 |
+| Before #125, Hour | 4.2 | 7.5 | 10.8 | 18.3, h3 | 25.0, h4 | 63.3 | 70.0, h10 | — | 129.2, h14 |
+| After #125, before | 4.2 | 8.3 | 11.7 | 18.3, h3 | 19.2, h3 | 64.2 | 73.3, h10 | — | 137.5, h14 |
+| After #125, Hour | 4.2 | 7.5 | 10.8 | 18.3, h3 | 19.2, h3 | 68.3 | 74.2, h10 | 133.3 | 135.0, h14 |
 
-Aiming the Hour spreads the levels across every unsealed planet, so the varieties and allowance come sooner. ♄ is unsealed 5.8h sooner and the Abyss crossed 10.8h sooner, within 125–145h. Binah and Chokmah were not lit by 145.8h. ♃ came a hive later. ☿ is not early (4.2h, as before), so `earlyMercury` holds. No arc hour arrives before its target, and no table was re-derived.
+Aiming the Hour spreads the levels across every unsealed planet, so allowance and varieties come sooner: ♀ and the first swarm come a cycle sooner in both. Past that the arc hours move by a few hours either way: on the merged code ♄ is unsealed 0.9h later and the Abyss crossed 2.5h sooner. ☿ is not early (4.2h), so `earlyMercury` holds. No arc hour arrives before its target, and no table was re-derived.
