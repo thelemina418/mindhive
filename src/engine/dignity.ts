@@ -11,10 +11,10 @@
  */
 import type { Planet } from './hive';
 import type { GameState } from './state';
+import { TUNING } from './tuning';
 
 /** Whatever holds a hive's Dignity; a state without it has none. */
 type Dignified = { readonly dignity?: GameState['dignity'] };
-import { TUNING } from './tuning';
 
 /** One planet's Dignity: its credited hours this hive and the factor they give. */
 export interface PlanetDignity {
