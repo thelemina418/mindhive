@@ -7,8 +7,8 @@
 import { arcOf, arcRules, inTheAbyss, isMapped, type ArcFacts } from './arc';
 import { TUNING, type BuiltArc } from './catalogue';
 import { rubedoHive } from './goal';
-import { cellsWithin, HIVE_RADIUS, PLANET_SYMBOL, ring, type Hive } from './hive';
-import { add, fmt, gte, lt, pow, type Num } from './num';
+import { cellsWithin, hexOf, HIVE_RADIUS, PLANET_SYMBOL, ring, type Hive } from './hive';
+import { D, fmt, lt, type Num } from './num';
 import { STAGES } from './stone';
 import { jellyPaid, type GameState } from './state';
 
@@ -80,3 +80,48 @@ export const JELLY_GATES: readonly JellyGate[] = [
 
 /** The first jelly gate `paid` (jelly paid in all) has not reached, or null once every one is paid. */
 export const nextJellyGate = (paid: Num): JellyGate | null => JELLY_GATES.find((g) => lt(paid, g.threshold)) ?? null;
+
+/** The arcs in order, the first whose radius reaches a ring being the one that maps it. */
+const ARCS: readonly BuiltArc[] = ['Nigredo', 'Albedo', 'Citrinitas', 'Rubedo'];
+
+/** Which hive first maps an arc's radius: the arc's first, by what founds it. */
+const FOUNDED_IN: Readonly<Record<BuiltArc, string>> = {
+  Nigredo: 'the first hive',
+  Albedo: 'the hive the first swarm founds',
+  Citrinitas: `a hive founded once ${PLANET_SYMBOL.Saturn} is unsealed`,
+  Rubedo: 'a hive founded once the Abyss is crossed',
+};
+
+/** The nearest ring of `hive` under fog: unmapped and not drawn as the Abyss. Null when none is. */
+function fogRing(hive: Hive): number | null {
+  const rings = cellsWithin(HIVE_RADIUS)
+    .filter((c) => !isMapped(hive, c) && !inTheAbyss(hive, c))
+    .map(ring);
+  return rings.length > 0 ? Math.min(...rings) : null;
+}
+
+/** Whether `hive` maps the ♄ sanctum's cell. */
+const saturnMapped = (hive: Hive): boolean => !!hive.sanctums.Saturn && isMapped(hive, hexOf(hive.sanctums.Saturn));
+
+/**
+ * The fog's one readout (spec 14, the fog says what maps it): what maps its
+ * nearest ring. The next hive, where this arc reaches it already (the hive ♄
+ * fell in keeps Albedo's radius); otherwise the hive that founds the arc that
+ * does. In Albedo, ring 4's ♄ sanctum is mapped sooner, by royal jelly (ADR
+ * 0006), so a hive without it names that too, counting the jelly. Null where
+ * nothing is under fog. Fogged cells are never inspected one by one.
+ */
+export function fogReadout(state: Standing & Pick<GameState, 'history'>): string[] | null {
+  const n = fogRing(state.hive);
+  if (n === null) return null;
+  const arc = arcOf(state);
+  if (arcRules(arc).radius >= n) return [`Ring ${n} is mapped in the next hive.`];
+  const maps = ARCS.find((a) => arcRules(a).radius >= n)!;
+  const sanctum =
+    arc === 'Albedo' && n === 4 && !saturnMapped(state.hive)
+      ? [
+          `Its ${PLANET_SYMBOL.Saturn} sanctum is mapped sooner, in a hive founded once ${PLANET_SYMBOL.Mars} and ${PLANET_SYMBOL.Jupiter} are unsealed and ${TUNING.saturnJelly} royal jelly has been paid in all · ${fmt(jellyPaid(state))} / ${fmt(D(TUNING.saturnJelly))}.`,
+        ]
+      : [];
+  return [`Beyond this arc. Ring ${n} is mapped in ${FOUNDED_IN[maps]}.`, ...sanctum];
+}
