@@ -26,6 +26,11 @@ describe('the Ledger holds still (spec 14)', () => {
     expect(html.match(/class="value"/g)?.length).toBeGreaterThanOrEqual(3);
   });
 
+  it('sets the jelly a swarm would give in a value too, so Swarm holds still as it grows', () => {
+    const html = render(<Ledger state={initialState()} spirit={D(0)} shows={SHOWS} acting onSwarm={() => {}} />);
+    expect(html).toMatch(/class="swarm-button"[^>]*>Swarm · <span class="value">[^<]*<\/span> jelly<\/button>/);
+  });
+
   it('gives a value a fixed width, right-aligned in tabular figures, wide enough for fmt’s longest output', () => {
     const rule = cssRules().find((r) => r.sel === '.ledger .value' && !r.media);
     expect(rule).toBeDefined();

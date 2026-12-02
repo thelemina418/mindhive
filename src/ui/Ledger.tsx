@@ -72,7 +72,7 @@ export function Ledger({ state: s, spirit, shows, acting, onSwarm, onHoney, onJe
         ))}
       {shows.swarm && (
         <button type="button" class="swarm-button" aria-disabled={acting ? undefined : true} onClick={() => acting && onSwarm()}>
-          {`Swarm · ${fmt(jellyGain(s))} jelly`}
+          Swarm · <Value>{fmt(jellyGain(s))}</Value> jelly
         </button>
       )}
       {children}
