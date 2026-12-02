@@ -110,9 +110,14 @@ function bivouacHive(s: GameState): Hive {
   return lastFounded.hive;
 }
 
-/** Esc clears a clicked selection (spec 15): the Inspector reads the Heart again, and a hover previews again. */
-export function clearSelectionByKey(key: string, inspected: Signal<Inspected | null>): void {
-  if (key === 'Escape') inspected.value = null;
+/**
+ * Esc clears a clicked selection (spec 15): the Inspector reads the Heart
+ * again, and a hover previews again. While a dialog or sheet is open on
+ * `doc`, its Esc is that dialog's to close, and the selection stays.
+ */
+export function clearSelectionByKey(key: string, inspected: Signal<Inspected | null>, doc: Pick<ParentNode, 'querySelector'>): void {
+  if (key !== 'Escape' || doc.querySelector('[role="dialog"], [role="alertdialog"]')) return;
+  inspected.value = null;
 }
 
 export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, still, viewport, saves, localDay = localDayKey, pointer, hovered, hoveredPath, glance }: AppProps) {

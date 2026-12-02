@@ -57,12 +57,15 @@ describe('a clicked selection stays', () => {
   });
 });
 
+/** A page with no dialog or sheet open. */
+const NO_DIALOG = { querySelector: () => null };
+
 describe('Esc clears a clicked selection', () => {
   it('clears it, and a hover previews again', () => {
     const sig = { inspected: signal<Inspected | null>(null), glance: signal<Inspected | null>(null) };
     const u = ui(initialState(), sig);
     u.handler(u.cell('1,-1'), 'onClick')({ pointerType: 'mouse' });
-    clearSelectionByKey('Escape', sig.inspected);
+    clearSelectionByKey('Escape', sig.inspected, NO_DIALOG);
     expect(sig.inspected.value).toBeNull();
     const v = ui(initialState(), sig);
     v.handler(v.sign('Cancer'), 'onPointerEnter')();
@@ -71,8 +74,17 @@ describe('Esc clears a clicked selection', () => {
 
   it('leaves the selection on any other key', () => {
     const inspected = signal<Inspected | null>(QLIPHAH);
-    clearSelectionByKey('Enter', inspected);
+    clearSelectionByKey('Enter', inspected, NO_DIALOG);
     expect(inspected.value).toBe(QLIPHAH);
+  });
+
+  it('leaves the selection while a dialog or sheet is open: its Esc closes that instead', () => {
+    const inspected = signal<Inspected | null>(QLIPHAH);
+    const asked: string[] = [];
+    const sheetOpen = { querySelector: (q: string) => (asked.push(q), {}) as Element };
+    clearSelectionByKey('Escape', inspected, sheetOpen);
+    expect(inspected.value).toBe(QLIPHAH);
+    expect(asked.join()).toMatch(/role="dialog"/);
   });
 });
 
