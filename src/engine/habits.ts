@@ -52,11 +52,12 @@ export function mayRestore(state: GameState, id: string): boolean {
   return !!habit?.archived && mayTake(state, habit.planet, id);
 }
 
+/** Whether the active `habit` breaks the rules (ADR 0011): it is on ☉, or shares its planet with another active habit. */
+export const breaksRules = (state: Pick<GameState, 'habits'>, habit: Habit): boolean =>
+  habit.planet === 'Sun' || activeHabits(state).some((h) => h.id !== habit.id && h.planet === habit.planet);
+
 /** Whether the habits keep the rules: ☉ holds none and each other planet at most one (ADR 0011). */
-export function habitsComply(state: Pick<GameState, 'habits'>): boolean {
-  const planets = activeHabits(state).map((h) => h.planet);
-  return !planets.includes('Sun') && new Set(planets).size === planets.length;
-}
+export const habitsComply = (state: Pick<GameState, 'habits'>): boolean => activeHabits(state).every((h) => !breaksRules(state, h));
 
 /**
  * `next` with `planet` recorded as having held a habit since the bivouac
