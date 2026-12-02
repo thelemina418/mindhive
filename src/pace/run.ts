@@ -52,13 +52,13 @@ export type Player = readonly TendingMove[];
  * Which habits the player works (spec 14): `rotate`, a session with no habit
  * then every habit in turn; or `one`, its first habit only, every session.
  */
-export type Focus = 'rotate' | 'one';
+export type HabitRotation = 'rotate' | 'one';
 
 export interface PaceOptions {
   /** Span of credited hours to play. */
   readonly hours: number;
   /** Which habits it works; `rotate` by default. */
-  readonly focus?: Focus;
+  readonly rotation?: HabitRotation;
   readonly milestones: readonly Milestone[];
   /** The scripted player: its tending moves, run in order once per tending. */
   readonly player: Player;
@@ -114,7 +114,7 @@ export interface PaceReport {
  * as a new game opens in tending. Milestones are checked after every phase; one that
  * `recurs` is recorded once in each hive it is reached in.
  */
-export function runPace({ hours, milestones, player, seed = FIRST_SEED, tithe = 'Light', until, focus = 'rotate' }: PaceOptions): PaceReport {
+export function runPace({ hours, milestones, player, seed = FIRST_SEED, tithe = 'Light', until, rotation = 'rotate' }: PaceOptions): PaceReport {
   let at = 0;
   let state = apply(advanceTo(initialState(seed), at), { type: 'setTithe', tithe, at });
   state = apply(state, { type: 'createHabit', name: 'Reading', planet: 'Moon', at });
@@ -176,7 +176,7 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED, tithe = 
     const before = state.credited;
 
     // No habit, then every habit in turn, including any a tending move attuned (♄'s, #30); or the first habit alone.
-    const turns = focus === 'one' ? [state.habits[0]!.id] : [null, ...state.habits.map((h) => h.id)];
+    const turns = rotation === 'one' ? [state.habits[0]!.id] : [null, ...state.habits.map((h) => h.id)];
     const habit = turns[cycles % turns.length]!;
     state = apply(state, { type: 'beginFocus', habit, minutes: FOCUS_SECONDS / 60, at });
     at += FOCUS_SECONDS * 1000;

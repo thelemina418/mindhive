@@ -6,10 +6,10 @@
 import { parseHours, parseRun, parseSeed } from '../src/pace/args';
 import { paceFlags } from '../src/pace/checks';
 import { formatReport } from '../src/pace/format';
-import { MILESTONES, PLAYER_CHECKS, PLAYER_FOCUS, PLAYERS } from '../src/pace/registry';
+import { MILESTONES, PLAYER_CHECKS, PLAYER_ROTATION, PLAYERS } from '../src/pace/registry';
 import { runPace } from '../src/pace/run';
 
 const argv = process.argv.slice(2);
 const { player, tithe } = parseRun(argv);
-const report = runPace({ hours: parseHours(argv), seed: parseSeed(argv), tithe, milestones: MILESTONES, player: PLAYERS[player], focus: PLAYER_FOCUS[player] });
+const report = runPace({ hours: parseHours(argv), seed: parseSeed(argv), tithe, milestones: MILESTONES, player: PLAYERS[player], rotation: PLAYER_ROTATION[player] });
 for (const line of formatReport(report, paceFlags(report, PLAYER_CHECKS[player]))) console.log(line);
