@@ -23,7 +23,7 @@ One of the seven classical planets (♄ ♃ ♂ ☉ ♀ ☿ ☽). Each planet is
 _Avoid_: Class, color, faction
 
 **Path**:
-One of the 22 connections on the Tree of Life, most between two planets. A path becomes active when a connected chain on the hive links its two ends. In Rubedo an end may also be one of three anchors: the Heart (Kether), met by the chain of glyphs that borders the Heart; the Supernals cell (Chokmah), met by a glyph on it; or ring 5 (Malkuth), met by a glyph on any other ring-5 cell. Each path is named by its Hebrew letter and tarot trump.
+One of the 22 connections on the Tree of Life, most between two planets. A path becomes active where its two ends touch on the hive: a glyph of one borders a glyph of the other, or Conduits alone join them. Its strength grows with the number of such touching pairs. In Rubedo an end may also be one of three anchors, touched by a glyph of the other end on it or beside it, or joined to it by Conduits alone: the Heart (Kether), touched from beside it; the Supernals cell (Chokmah), touched on it or beside it; or ring 5 (Malkuth), touched on any other ring-5 cell. Each path is named by its Hebrew letter and tarot trump.
 _Avoid_: Chord, synergy, combo, link
 
 **Path names**:
@@ -230,7 +230,7 @@ The single line that always names the next thing worth reaching. Exactly one is 
 _Avoid_: Quest, objective, mission, task
 
 **Planet level**:
-A planet's standing, earned mainly through credited focus time on the habit attuned to it; ☉'s is earned through all credited focus time. It grants that planet's allowance and glyph varieties, and only ever rises.
+A planet's lifelong standing, earned through credited focus time in sessions whose **Hour** it is; ☉'s is earned through all credited focus time. It grants that planet's allowance and glyph varieties, and only ever rises.
 _Avoid_: Planet XP (in UI), rank, tier
 
 **Conquest**:
@@ -339,7 +339,7 @@ _Avoid_: Subtype, upgrade, variant, model
 
 **Dignity**:
 A planet's standing in this hive, built by credited focus time on its habit since the hive was founded, and cleared by a swarm. It multiplies the qi on every route that passes one of that planet's glyphs, once however many it passes. Credited time joins it when it settles: a session's trusted time as the session ends, held away time once answered Working; so the hive's rates hold still through a session. ☉ has none. Distinct from **Planet level**, which is lifelong, and from **Rectified**, which a fallen shell gives.
-_Avoid_: Charge, heat, focus bonus, fed (fed only marks the planet the session feeds)
+_Avoid_: Charge, heat, focus bonus, fed
 
 **Attunement**:
 The link between a habit and its one planet. Each planet but ☉ holds at most one habit; ☉ holds none, since all focus feeds it. A habit is re-attuned only in the bivouac, and earned planet level stays where it was.
@@ -352,8 +352,12 @@ A period of real-world focused work on one habit, planned or untimed, during whi
 _Avoid_: Flow session (flow is what qi does), run, work session
 
 **Plan**:
-The habit and length the next focus session will use, kept between sessions and saved as soon as either is changed. When both are set, Begin starts the session at once.
+The habit, **Hour** and length the next focus session will use, kept between sessions and saved as soon as any is changed. When the habit and length are set, Begin starts the session at once.
 _Avoid_: Preset, draft, setup
+
+**Hour**:
+The planet a focus session levels, chosen in the plan apart from its habit: any unsealed planet but ☉. A new plan starts on its habit's planet, and changing the habit leaves the Hour as it is. A session with no habit still has an Hour. Always written with its planet (`Hour ♃`), never alone, so it is not read as a length of time.
+_Avoid_: Fed, aim, focus planet, level planet
 
 **Untimed**:
 Describes a focus session with no planned length: its clock counts up instead of down.
@@ -410,7 +414,7 @@ The panel beside the map where the player spends and sets during tending. Its he
 _Avoid_: Shop, sidebar, upgrades menu
 
 **Planet row**:
-The row beneath the ledger that shows all seven planets in every mode, after the arc's name and what the next arc needs. Each unsealed planet shows its level progress, its allowance left out of its allowance and, but for ☉, its **Dignity**, and its glyphs are picked up from it; a rectified planet is marked until the swarm. Each sealed planet shows as its dim glyph. The planet the plan or the running session feeds is marked in every mode. Sigils sit at its end, set apart. The path letters are not in it: they stand by the map. DESIGN.md, the CSS and the tests call its drawn line the *planet bar*; it is the same thing.
+The row beneath the ledger that shows all seven planets in every mode, after the arc's name and what the next arc needs. Each unsealed planet shows its level progress, its allowance left out of its allowance and, but for ☉, its **Dignity**, and its glyphs are picked up from it; a rectified planet is marked until the swarm. Each sealed planet shows as its dim glyph. In every mode, the planet that is the plan's or the running session's **Hour** is marked at its level, and its habit's planet at its Dignity. Sigils sit at its end, set apart. The path letters are not in it: they stand by the map. DESIGN.md, the CSS and the tests call its drawn line the *planet bar*; it is the same thing.
 _Avoid_: Hotbar, inventory, planet panel
 
 **Focus panel**:
