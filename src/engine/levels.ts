@@ -24,7 +24,7 @@ type Judged = AllowanceJudged;
  * it, so no placed glyph is ever orphaned (ADR 0002).
  */
 export const planetAllowance = (state: Judged, planet: Planet): number =>
-  (state.hive.allowance.planets[planet] ?? 0) + (state.unsealed.includes(planet) ? 1 : 0) + planetLevel(state.planetTime[planet] ?? 0);
+  (state.hive.allowance.planets[planet] ?? 0) + (state.unsealed.includes(planet) ? 1 : 0) + planetLevel(state.planetTime[planet] ?? 0, planet);
 
 /**
  * The varieties a planet's allowance can be spent on, in the order granted:
@@ -36,7 +36,7 @@ export const planetAllowance = (state: Judged, planet: Planet): number =>
  */
 export function availableVarieties(state: Judged, planet: Planet): readonly Variety[] {
   if (planetAllowance(state, planet) <= 0) return [];
-  const level = planetLevel(state.planetTime[planet] ?? 0);
+  const level = planetLevel(state.planetTime[planet] ?? 0, planet);
   const arc = arcOf(state);
   const reached = (v: Variety) => arcReached(arc, VARIETY_FROM_ARC[v] ?? 'Nigredo');
   return (VARIETIES[planet] ?? [])
@@ -51,11 +51,12 @@ export function allowedPlanets(state: Judged): readonly Planet[] {
 }
 
 /**
- * The hours of credited time planet level `level` needs (`level` ≥ 1): the
- * tuning table, then each gap one hour longer than the last.
+ * The hours of credited time planet level `level` needs (`level` ≥ 1) on
+ * `planet`: the tuning table (☉'s own, `sunLevels`, since ☉ levels from all
+ * focus), then each gap one hour longer than the last.
  */
-export function levelThreshold(level: number): number {
-  const table = TUNING.planetLevels;
+export function levelThreshold(level: number, planet?: Planet): number {
+  const table = planet === 'Sun' ? TUNING.sunLevels : TUNING.planetLevels;
   if (level <= table.length) return table[level - 1]!;
   let hours = table[table.length - 1]!;
   let gap = hours - table[table.length - 2]!;
@@ -63,10 +64,10 @@ export function levelThreshold(level: number): number {
   return hours;
 }
 
-/** The planet level `seconds` of credited time on a planet reaches. */
-export function planetLevel(seconds: number): number {
+/** The planet level `seconds` of credited time on `planet` reaches (☉ by its own table). */
+export function planetLevel(seconds: number, planet?: Planet): number {
   let level = 0;
-  while (seconds >= levelThreshold(level + 1) * 3600) level++;
+  while (seconds >= levelThreshold(level + 1, planet) * 3600) level++;
   return level;
 }
 
@@ -84,9 +85,9 @@ export interface LevelProgress {
 
 export function levelProgress(state: GameState, planet: Planet): LevelProgress {
   const seconds = state.planetTime[planet] ?? 0;
-  const level = planetLevel(seconds);
+  const level = planetLevel(seconds, planet);
   const hours = seconds / 3600;
-  const from = level === 0 ? 0 : levelThreshold(level);
-  const next = levelThreshold(level + 1);
+  const from = level === 0 ? 0 : levelThreshold(level, planet);
+  const next = levelThreshold(level + 1, planet);
   return { planet, level, hours, next, share: (hours - from) / (next - from) };
 }

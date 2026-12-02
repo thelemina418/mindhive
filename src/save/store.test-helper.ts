@@ -30,11 +30,13 @@ export const owingShown = (shown: GameState['grimoire']): GameState['grimoire'] 
 export const played: GameState = {
   ...initialState(),
   honey: D('1.2345678901234567e400'),
+  // One habit per planet and none on ☉, so the save keeps spec 14's rules (ADR 0011).
   habits: [
-    { id: 'h1', name: 'Writing', planet: 'Sun', archived: false },
+    { id: 'h1', name: 'Writing', planet: 'Mercury', archived: false },
     { id: 'h3', name: 'Reading', planet: 'Moon', archived: false },
   ],
   habitCount: 3,
+  heldSinceBivouac: ['Mercury', 'Moon'],
   planetTime: { Sun: 5400, Moon: 600 },
   session: { mode: 'focus', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, stretch: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
   clock: 1_700_000_600_000,

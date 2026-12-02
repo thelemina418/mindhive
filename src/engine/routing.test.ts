@@ -165,7 +165,7 @@ describe('placing glyphs', () => {
   });
 
   it.each<[string, GameState, Action]>([
-    ['during focus', run(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }), place('Sol', A)],
+    ['during focus', run(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }), place('Sol', A)],
     [
       'during a breather',
       { ...initialState(), session: { ...initialState().session, mode: 'breather' } },
@@ -201,7 +201,7 @@ describe('placing glyphs', () => {
     ['onto a sealed cell', run(initialState(), place('Sol', A)), { type: 'move', from: A, to: { q: 0, r: 1 }, at: 0 }],
     [
       'during focus',
-      run(initialState(), place('Sol', A), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }),
+      run(initialState(), place('Sol', A), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }),
       { type: 'move', from: A, to: B, at: 0 },
     ],
   ])('refuses a move %s', (_, s, action) => {
@@ -224,7 +224,7 @@ describe('placing glyphs', () => {
     ['with the Heart', run(initialState(), place('Sol', A)), { type: 'swap', a: A, b: { q: 0, r: 0 }, at: 0 }],
     [
       'during focus',
-      run(initialState(), place('Sol', A), place('Luna', B), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }),
+      run(initialState(), place('Sol', A), place('Luna', B), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }),
       { type: 'swap', a: A, b: B, at: 0 },
     ],
   ])('refuses a swap %s', (_, s, action) => {
@@ -240,7 +240,7 @@ describe('placing glyphs', () => {
   it('refuses a remove from an empty cell or outside tending', () => {
     const empty = initialState();
     expect(apply(empty, { type: 'remove', cell: A, at: 0 })).toBe(empty);
-    const focusing = run(initialState(), place('Sol', A), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    const focusing = run(initialState(), place('Sol', A), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
     expect(apply(focusing, { type: 'remove', cell: A, at: 0 })).toBe(focusing);
   });
 });

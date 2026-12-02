@@ -32,7 +32,7 @@ function levelMilestone(planet: Planet, symbol: string, level: number, mapHours:
     id: `level-${planet.toLowerCase()}-${level}`,
     label: `${symbol} level ${level}`,
     target: `${mapHours}h on ${symbol}`,
-    reached: (s) => planetLevel(s.planetTime[planet] ?? 0) >= level,
+    reached: (s) => planetLevel(s.planetTime[planet] ?? 0, planet) >= level,
   };
 }
 

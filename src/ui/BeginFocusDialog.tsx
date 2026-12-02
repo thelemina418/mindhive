@@ -3,10 +3,10 @@ import { BreatherNote } from './BreatherNote';
 import {
   activeHabit,
   activeHabits,
+  attunablePlanets,
   isFocusLength,
   nextHabitId,
   PLANET_SYMBOL,
-  unsealedPlanets,
   type Action,
   type GameState,
   type Planet,
@@ -18,7 +18,7 @@ const LENGTHS = TUNING.focusLengths;
 
 /** What the player has chosen so far in the Begin focus dialog: UI state, never saved. */
 export interface BeginDraft {
-  /** The chosen habit's id, or null when none is chosen. */
+  /** The chosen habit's id, or null for no habit: the session feeds ☉ alone (ADR 0011). */
   readonly habit: string | null;
   /** A habit being made inline with `+ New habit`, which Begin creates first; else null. */
   readonly creating: { readonly name: string; readonly planet: Planet } | null;
@@ -66,10 +66,10 @@ export function listenForSheetDismissal(doc: Document, draft: Signal<BeginDraft 
 const lengthOf = (d: BeginDraft): number | null =>
   d.untimed ? null : d.custom === null ? d.minutes : d.custom.trim() ? Number(d.custom) : NaN;
 
-/** Whether the draft has both a habit (or a named new one) and a length it may begin with. */
+/** Whether the draft has a length it may begin with, and a name for a new habit being made. */
 const isReady = (d: BeginDraft): boolean => {
   const minutes = lengthOf(d);
-  return (d.creating ? d.creating.name.trim() !== '' : d.habit !== null) && (minutes === null || isFocusLength(minutes));
+  return (d.creating ? d.creating.name.trim() !== '' : true) && (minutes === null || isFocusLength(minutes));
 };
 
 /**
@@ -85,7 +85,6 @@ export function beginFromDraft(state: GameState, d: BeginDraft, dispatch: (actio
     habit = nextHabitId(state);
     dispatch({ type: 'createHabit', name: d.creating.name.trim(), planet: d.creating.planet, at });
   }
-  if (habit === null) return false;
   dispatch({ type: 'beginFocus', habit, minutes: lengthOf(d), at });
   return true;
 }
@@ -97,29 +96,30 @@ export function beginFromDraft(state: GameState, d: BeginDraft, dispatch: (actio
  */
 function writePlan(state: GameState, d: BeginDraft, dispatch: (action: Action) => void, at: number): void {
   const minutes = lengthOf(d);
-  const habit = d.creating ? undefined : activeHabit(state, d.habit)?.id;
+  const habit = d.creating ? undefined : d.habit === null ? null : activeHabit(state, d.habit)?.id;
   const length = minutes === null ? 'untimed' : isFocusLength(minutes) ? minutes : undefined;
   if (habit === undefined && length === undefined) return;
   // setPlan leaves a field given as undefined as it was.
   dispatch({ type: 'setPlan', habit, length, at });
 }
 
-/** A new habit's starting choice: no name yet, attuned to the first unsealed planet. */
-const newHabit = (state: GameState) => ({ name: '', planet: unsealedPlanets(state)[0]! });
+/** A new habit's starting choice: no name yet, attuned to the first planet that may take one. */
+const newHabit = (state: GameState) => ({ name: '', planet: attunablePlanets(state)[0]! });
 
 /**
- * The draft the dialog opens with: the plan's habit, else the first, and the
- * plan's length, else 25 minutes. Archived habits are left out; with none
- * other, it opens on a new one.
+ * The draft the dialog opens with: the plan's habit, or no habit when the
+ * plan chose none, else the first habit, else no habit; and the plan's
+ * length, else 25 minutes. Archived habits are left out.
  */
 export function openDraft(state: GameState): BeginDraft {
   const planned = activeHabit(state, state.plan.habit);
-  const habit = (planned ?? activeHabits(state)[0])?.id ?? null;
+  const choseNone = state.plan.habit === null && state.plan.length !== null;
+  const habit = (planned ?? (choseNone ? undefined : activeHabits(state)[0]))?.id ?? null;
   const length = state.plan.length;
   const preset = typeof length === 'number' && LENGTHS.presets.includes(length);
   return {
     habit,
-    creating: habit === null ? newHabit(state) : null,
+    creating: null,
     minutes: preset ? length : LENGTHS.presets[0]!,
     custom: typeof length === 'number' && !preset ? String(length) : null,
     untimed: length === 'untimed',
@@ -136,7 +136,7 @@ export interface BeginFocusDialogProps {
 /** The value of the form control an input event came from. */
 const valueOf = (e: Event): string => (e.currentTarget as HTMLInputElement).value;
 
-/** The Begin focus dialog: a habit (or a new one) and a length, then Begin. */
+/** The Begin focus dialog: a habit (a new one, or none) and a length, then Begin. */
 export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDialogProps) {
   const d = draft.value;
   if (!isOpen(d)) return null;
@@ -177,21 +177,25 @@ export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDial
               value={creating.planet}
               onInput={(e) => set({ creating: { ...creating, planet: valueOf(e) as Planet } })}
             >
-              {unsealedPlanets(state).map((p) => (
+              {attunablePlanets(state).map((p) => (
                 <option key={p} value={p} selected={p === creating.planet}>{`${PLANET_SYMBOL[p]} ${p}`}</option>
               ))}
             </select>
           </div>
         ) : (
           <div class="control habit">
-            <select id="begin-habit" name="habit" value={d.habit ?? ''} onInput={(e) => set({ habit: valueOf(e) })}>
+            <select id="begin-habit" name="habit" value={d.habit ?? ''} onInput={(e) => set({ habit: valueOf(e) || null })}>
+              {/* No habit: the session feeds ☉ alone, which levels from all focus (ADR 0011). */}
+              <option value="" selected={d.habit === null}>{`No habit · ${PLANET_SYMBOL.Sun}`}</option>
               {activeHabits(state).map((h) => (
                 <option key={h.id} value={h.id} selected={h.id === d.habit}>{`${h.name} · ${PLANET_SYMBOL[h.planet]}`}</option>
               ))}
             </select>
-            <button type="button" class="quiet" onClick={() => set({ creating: newHabit(state) })}>
-              + New habit
-            </button>
+            {attunablePlanets(state).length > 0 && (
+              <button type="button" class="quiet" onClick={() => set({ creating: newHabit(state) })}>
+                + New habit
+              </button>
+            )}
           </div>
         )}
       </div>

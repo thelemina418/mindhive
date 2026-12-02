@@ -105,7 +105,7 @@ const historyFits = (history: unknown): boolean =>
     if (!isPlain(e) || typeof e.at !== 'number') return false;
     switch (e.kind) {
       case 'session':
-        return typeof e.habit === 'string' && typeof e.credited === 'number' && isNum(e.honey);
+        return (e.habit === null || typeof e.habit === 'string') && typeof e.credited === 'number' && isNum(e.honey);
       case 'breather':
         return typeof e.seconds === 'number' && isNum(e.honey) && isNum(e.released);
       case 'swarm':

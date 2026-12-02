@@ -96,10 +96,12 @@ describe('runPace', () => {
     expect(report.gaps).toEqual([{ from: { label: 'start', hours: 0 }, to: { label: 'end of run', hours: 5 } }]);
   });
 
-  it('works ☉ and ☽ habits in turn, starting with ☉', () => {
+  it('works a session with no habit and its ☽ habit in turn, starting with no habit; ☉ levels from all of them', () => {
     const report = runPace({ hours: 3, milestones: [], player: [] });
-    // Four 50-minute sessions: ☉, ☽, ☉, ☽.
-    expect(report.state.planetTime).toEqual({ Sun: 6000, Moon: 6000 });
+    // Four 50-minute sessions: no habit, ☽, no habit, ☽.
+    expect(report.state.habits.map((h) => h.planet)).toEqual(['Moon']);
+    expect(report.state.history.filter((e) => e.kind === 'session').map((e) => e.habit)).toEqual([null, 'h1', null, 'h1']);
+    expect(report.state.planetTime).toEqual({ Sun: 12000, Moon: 6000 });
   });
 
   it('takes each breather the session banked and lets it run to its engine-computed end', () => {
@@ -112,9 +114,9 @@ describe('runPace', () => {
 
   it('records each tending for the report’s checks, from the states before and after the player tended', () => {
     const report = runPace({ hours: 3, milestones: [], player: PLAYERS.plain });
-    // Tending before session 1 and after each of four, sessions ☉, ☽, ☉, ☽.
-    // Opening: A and B open, ☉ 1 and ☽ 1. A planet's levels come at 0.5h and
-    // 1.5h on it, each one more glyph. (0,1) falls in session 1; then the ☿
+    // Tending before session 1 and after each of four, sessions no habit, ☽, no habit, ☽.
+    // Opening: A and B open, ☉ 1 and ☽ 1. ☽'s levels come at 0.5h and 1.5h on
+    // it, ☉'s at 0.5h and 2h of all focus, each one more glyph. (0,1) falls in session 1; then the ☿
     // sanctum beside it is the target, and nothing else falls by 3h.
     expect(report.tendings.map((t) => [t.hours, t.openCells, t.glyphAllowance])).toEqual([
       [0, 2, 2],

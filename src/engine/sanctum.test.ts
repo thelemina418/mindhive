@@ -45,13 +45,14 @@ describe.each([
     expect(disclosure(unsealed())).toContain(variety);
   });
 
-  it('lets habits be made and re-attuned to it', () => {
+  it('lets a habit be made on it at once, and one re-attuned to it in the bivouac', () => {
     const made = run(unsealed(), { type: 'createHabit', name: 'Study', planet, at: 0 });
     expect(made.habits.at(-1)).toMatchObject({ name: 'Study', planet });
     const refused = run(initialState(), { type: 'createHabit', name: 'Study', planet, at: 0 });
     expect(refused.habits).toEqual([]);
-    const moved = run(made, { type: 'reattune', habit: made.habits[0]!.id, planet, at: 0 });
-    expect(moved.habits.every((h) => h.planet === planet)).toBe(true);
+    // The session that conquered it was on Writing ☽ (h1).
+    const moved = run({ ...unsealed(), bivouac: true }, { type: 'reattune', habit: 'h1', planet, at: 0 });
+    expect(moved.habits.map((h) => h.planet)).toEqual([planet]);
   });
 
   it('adds a level of allowance for its credited planet time', () => {

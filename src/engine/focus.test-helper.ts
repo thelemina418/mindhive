@@ -2,11 +2,11 @@ import { advance, apply, TUNING, type GameState } from './engine';
 
 /**
  * Test helper: begins a 25-minute focus session (`minutes` null: untimed) at
- * `at` (ms) on the state's first habit, making a Writing · ☉ habit first if
+ * `at` (ms) on the state's first habit, making a Writing · ☽ habit first if
  * there is none.
  */
 export function startFocus(state: GameState, at: number, minutes: number | null = 25): GameState {
-  const s = state.habits.length ? state : apply(state, { type: 'createHabit', name: 'Writing', planet: 'Sun', at });
+  const s = state.habits.length ? state : apply(state, { type: 'createHabit', name: 'Writing', planet: 'Moon', at });
   return apply(s, { type: 'beginFocus', habit: s.habits[0]!.id, minutes, at });
 }
 

@@ -8,7 +8,7 @@ import { TUNING } from './catalogue';
 import { generateHive, nextSeed } from './generate';
 import { DIRECTIONS, keyOf, OPENING_DIRECTION, type Hive, type Planet } from './hive';
 import { queenEffect, withConduit } from './queen';
-import { jellyPaid, type GameState, type SwarmEntry } from './state';
+import { activeHabits, jellyPaid, type GameState, type SwarmEntry } from './state';
 
 /** One line of the swarm's ledger: its copy, and the part of the state it names. */
 export interface SwarmItem {
@@ -139,5 +139,7 @@ export function swarm(state: GameState, at: number): GameState {
  */
 export function found(state: GameState): GameState {
   if (!state.bivouac) return state;
-  return { ...state, bivouac: false, hive: foundedHive(state), honey: queenEffect(state.queen, 'startingHoney') };
+  // The bivouac ends: from here a planet takes a new habit only if it holds none and has held none since.
+  const heldSinceBivouac = activeHabits(state).map((h) => h.planet).filter((p) => p !== 'Sun');
+  return { ...state, bivouac: false, heldSinceBivouac, hive: foundedHive(state), honey: queenEffect(state.queen, 'startingHoney') };
 }

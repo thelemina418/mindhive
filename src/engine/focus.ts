@@ -71,14 +71,14 @@ export function endsAfter(state: GameState): number {
 }
 
 /**
- * What Begin focus starts at once: the plan's habit and minutes (null for
- * untimed), or null while either is unset. A plan whose habit no longer
- * exists counts as unset.
+ * What Begin focus starts at once: the plan's habit (null for none) and
+ * minutes (null for untimed), or null while the length is unset. A plan whose
+ * habit no longer exists, or is archived, counts as unset.
  */
-export function plannedBegin(state: GameState): { habit: string; minutes: number | null } | null {
+export function plannedBegin(state: GameState): { habit: string | null; minutes: number | null } | null {
   const { habit, length } = state.plan;
-  if (length === null || !activeHabit(state, habit)) return null;
-  return { habit: habit!, minutes: length === 'untimed' ? null : length };
+  if (length === null || (habit !== null && !activeHabit(state, habit))) return null;
+  return { habit, minutes: length === 'untimed' ? null : length };
 }
 
 /**
@@ -117,31 +117,31 @@ export function sessionBreather(state: GameState): { banks: number } | { after: 
 }
 
 /**
- * Begins a focus session on `habit` for `minutes` (null for untimed), at `at`,
- * and makes them the plan. Refused outside tending (so during a breather or a
- * session), with honesty owed, for an unknown habit or for a length out of
- * bounds. A banked breather stays banked; a report still shown is cleared.
+ * Begins a focus session on `habit` (null for none: it feeds ☉ alone) for
+ * `minutes` (null for untimed), at `at`, and makes them the plan. Refused
+ * outside tending (so during a breather or a session), with honesty owed, for
+ * an unknown or archived habit or for a length out of bounds. A banked breather stays banked; a report still shown is cleared.
  */
-export function beginFocus(state: GameState, habit: string, minutes: number | null, at: number): GameState {
+export function beginFocus(state: GameState, habit: string | null, minutes: number | null, at: number): GameState {
   // The report must be answered first; focus never settles it silently.
   if (state.honesty || state.session.mode !== 'tending') return state;
-  if ((minutes !== null && !isFocusLength(minutes)) || !activeHabit(state, habit)) return state;
+  if ((minutes !== null && !isFocusLength(minutes)) || (habit !== null && !activeHabit(state, habit))) return state;
   const plan = { habit, length: minutes ?? 'untimed' } as const;
   return { ...state, session: session('focus', at, habit, minutes), plan, report: null };
 }
 
 /**
- * Sets the plan's habit, its length, or both, as the Begin focus sheet
- * changes (spec 13); a field not given is left as it was. Refused outside
+ * Sets the plan's habit (null for none), its length, or both, as the Begin
+ * focus sheet changes (spec 13); a field not given is left as it was. Refused outside
  * tending, like the sheet, and for a habit not active or a length out of
  * bounds, so the plan only ever holds what Begin focus could start.
  */
-export function setPlan(state: GameState, habit: string | undefined, length: Length | undefined): GameState {
+export function setPlan(state: GameState, habit: string | null | undefined, length: Length | undefined): GameState {
   if (state.session.mode !== 'tending') return state;
-  if (habit !== undefined && !activeHabit(state, habit)) return state;
+  if (habit !== undefined && habit !== null && !activeHabit(state, habit)) return state;
   if (length !== undefined && length !== 'untimed' && !isFocusLength(length)) return state;
   if (habit === undefined && length === undefined) return state;
-  return { ...state, plan: { habit: habit ?? state.plan.habit, length: length ?? state.plan.length } };
+  return { ...state, plan: { habit: habit === undefined ? state.plan.habit : habit, length: length ?? state.plan.length } };
 }
 
 /** Pauses (`paused` true) or resumes a focus session; only focus pauses, and only a running one. */
@@ -176,12 +176,16 @@ export function join(a: Away, b: Away): Away {
 }
 
 /**
- * Credits `seconds` of focus time to `credited`, and to each planet its share
- * in `planets`. Allowance follows from planet time, so nothing else changes.
+ * Credits `seconds` of focus time to `credited` and to ☉, which levels from
+ * all credited focus (ADR 0011), and to each other planet its share in
+ * `planets`. A ☉ share (a habit attuned to ☉ in a save not yet re-attuned) is
+ * already in `seconds`, so it is not counted twice. Allowance follows from
+ * planet time, so nothing else changes.
  */
 export function credit(state: GameState, seconds: number, planets: Away['planets']): GameState {
   const planetTime = { ...state.planetTime };
-  for (const [p, s] of Object.entries(planets) as [Planet, number][]) planetTime[p] = (planetTime[p] ?? 0) + s;
+  if (seconds > 0) planetTime.Sun = (planetTime.Sun ?? 0) + seconds;
+  for (const [p, s] of Object.entries(planets) as [Planet, number][]) if (p !== 'Sun') planetTime[p] = (planetTime[p] ?? 0) + s;
   return { ...state, credited: state.credited + seconds, planetTime };
 }
 
@@ -257,13 +261,13 @@ export function endFocus(ending: GameState, at: number): GameState {
   // A visible ending is credited at once, so Kronos crystallises its cell now; hidden time waits for Working.
   const visible = !owed && s.trusted > 0 ? crystallise(state) : state;
   const ended: GameState = { ...visible, session: session('tending', at), honesty };
+  // A session with no habit is reported on ☉, which it fed.
   const habit = habitById(state, s.habit);
-  if (!habit) return ended;
   const report: SessionReport = {
     kind: 'session',
     at,
-    habit: habit.id,
-    planet: habit.planet,
+    habit: habit?.id ?? null,
+    planet: habit?.planet ?? 'Sun',
     credited: s.trusted,
     honey: s.made,
     stone: s.stone,

@@ -11,9 +11,9 @@ const zone = (offset: number) => (ms: number) => `d${Math.floor((ms + offset * H
 const session = (at: number, habit: string, minutes: number, honey = 0): SessionEntry => ({ kind: 'session', at, habit, credited: minutes * 60, honey: D(honey) });
 const breather = (at: number, minutes: number, honey: number): BreatherEntry => ({ kind: 'breather', at, seconds: minutes * 60, honey: D(honey), released: D(1) });
 
-/** Writing ☉ and Reading ☽, with `history`, the clock at `clock`. */
+/** Writing ☿ and Reading ☽, with `history`, the clock at `clock`. */
 const played = (history: GameState['history'], clock: number): GameState => {
-  const s = apply(apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }), {
+  const s = apply(apply({ ...initialState(), unsealed: ['Mercury'] }, { type: 'createHabit', name: 'Writing', planet: 'Mercury', at: 0 }), {
     type: 'createHabit',
     name: 'Reading',
     planet: 'Moon',
@@ -27,7 +27,7 @@ describe('almanac', () => {
     const s = played([session(0, 'h1', 25), breather(HOUR, 5, 9), session(2 * HOUR, 'h2', 50), session(3 * HOUR, 'h1', 40)], 4 * HOUR);
     const a = almanac(s, zone(0));
     expect(a.habits.map((h) => [h.name, h.planet, h.total])).toEqual([
-      ['Writing', 'Sun', 65 * 60],
+      ['Writing', 'Mercury', 65 * 60],
       ['Reading', 'Moon', 50 * 60],
     ]);
   });
@@ -54,15 +54,15 @@ describe('almanac', () => {
   it('lists sessions and breathers in order, with day, habit, credited time and honey', () => {
     const s = played([session(DAY + HOUR, 'h1', 25, 120), breather(2 * DAY, 5, 9)], 3 * DAY);
     expect(almanac(s, zone(0)).history).toEqual([
-      { at: DAY + HOUR, day: 'd1', habit: 'Writing', credited: 25 * 60, honey: D(120) },
-      { at: 2 * DAY, day: 'd2', habit: null, credited: 0, honey: D(9) },
+      { kind: 'session', at: DAY + HOUR, day: 'd1', habit: 'Writing', credited: 25 * 60, honey: D(120) },
+      { kind: 'breather', at: 2 * DAY, day: 'd2', habit: null, credited: 0, honey: D(9) },
     ]);
   });
 
   it('lists a swarm with the jelly it paid, crediting no time to any habit', () => {
     const s = played([session(DAY, 'h1', 25, 120), { kind: 'swarm', at: 2 * DAY, jelly: D(17), swarms: 1 }], 3 * DAY);
     const a = almanac(s, zone(0));
-    expect(a.history[1]).toEqual({ at: 2 * DAY, day: 'd2', habit: null, credited: 0, honey: D(0), jelly: D(17) });
+    expect(a.history[1]).toEqual({ kind: 'swarm', at: 2 * DAY, day: 'd2', habit: null, credited: 0, honey: D(0), jelly: D(17) });
     expect(a.habits[0]!.total).toBe(25 * 60);
   });
 
@@ -99,6 +99,16 @@ describe('setIntention', () => {
     const { intentions: _j, ...before } = rich;
     expect(rest).toEqual(before);
     expect(after.hive).toBe(rich.hive);
+  });
+});
+
+describe('almanac with sessions on no habit (spec 14)', () => {
+  it('lists a session with no habit as a session, credited but on no habit’s row', () => {
+    const s = played([{ kind: 'session', at: DAY, habit: null, credited: 25 * 60, honey: D(3) }], 2 * DAY);
+    const a = almanac(s, zone(0));
+    expect(a.history).toEqual([{ kind: 'session', at: DAY, day: 'd1', habit: null, credited: 25 * 60, honey: D(3) }]);
+    expect(a.habits.map((h) => h.total)).toEqual([0, 0]);
+    expect(a.stats.total).toBe(25 * 60);
   });
 });
 
