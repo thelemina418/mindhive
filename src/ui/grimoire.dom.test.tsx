@@ -69,3 +69,36 @@ describe('the Grimoire’s unseen dots in the document', () => {
     expect(ui.root.querySelectorAll('[data-unseen]')).toHaveLength(0);
   });
 });
+
+describe('the Tree’s path rows in the document (spec 15)', () => {
+  it('scrolls to a revealed path’s row when the path is clicked on the Tree, and opens nothing else', () => {
+    const appeared: Concept[] = ['Heart', 'Qliphoth', 'Paths', 'Tree', 'Samekh'];
+    const scrolled: string[] = [];
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
+      scrolled.push(this.id);
+    });
+    const host = createHost(withGrimoire(appeared, []), 60_000);
+    const entry = signal<Concept | null>('Tree');
+    const root = document.createElement('div');
+    document.body.append(root);
+    act(() => {
+      render(<App state={host.state} dispatch={host.dispatch} now={() => 60_000} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} view={signal<View>('grimoire')} entry={entry} />, root);
+    });
+    expect(root.querySelectorAll('[data-path-row]')).toHaveLength(1);
+    scrolled.length = 0;
+    act(() => root.querySelector('[data-tree-path="Samekh"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    expect(scrolled).toEqual(['tree-path-Samekh']);
+    expect(entry.value).toBe('Tree');
+    // An unrevealed path has no row to scroll to.
+    scrolled.length = 0;
+    act(() => root.querySelector('[data-tree-path="Ayin"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    expect(scrolled).toEqual([]);
+  });
+
+  it('counts what is yet to appear only once the toggle is on', () => {
+    const ui = mount(withGrimoire(MANY, []), 'grimoire');
+    expect(ui.root.textContent).not.toContain('yet to appear');
+    act(() => ui.button('Count entries to come').click());
+    expect(ui.root.textContent).toContain('yet to appear');
+  });
+});

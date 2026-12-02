@@ -13,10 +13,10 @@ const BANNED = [
   'unleash', 'harness', 'empower', 'optimize', 'level up', 'amazing',
 ];
 
-/** Every concept the engine can reveal: the fixed ones, and each planet's milestone entries. */
+/** Every entry the Grimoire lists: the fixed concepts but Paths and the paths, which merge into the Tree (spec 15), and each planet's milestone entries. */
 const ALL: Concept[] = [
   'Opening',
-  ...CONCEPTS,
+  ...CONCEPTS.filter((c) => c !== 'Paths' && !(c in PATHS)),
   ...(Object.keys(PLANET_SYMBOL) as Planet[]).flatMap((p) => TUNING.varietyLevels.map((m): Concept => `${p} ${m}`)),
 ];
 
@@ -28,7 +28,8 @@ describe('Grimoire entries', () => {
       const { title, body } = entryFor(concept);
       expect(title).not.toBe('');
       expect(words(body)).toBeGreaterThan(0);
-      expect(words(body)).toBeLessThanOrEqual(80);
+      // The Tree holds the Paths entry's words as its second paragraph (spec 15): each is held to the limit.
+      for (const paragraph of body.split('\n\n')) expect(words(paragraph)).toBeLessThanOrEqual(80);
       for (const text of [title, body]) {
         expect(text).not.toContain('!');
         for (const w of BANNED) expect(text.toLowerCase()).not.toContain(w);
@@ -81,8 +82,9 @@ describe('Grimoire entries', () => {
     }
   });
 
-  it('mentions the two ♄ paths in the Paths entry', () => {
-    const { body } = entryFor('Paths');
+  it('mentions the two ♄ paths in the Tree entry, which holds the Paths words (spec 15)', () => {
+    const { body } = entryFor('Tree');
+    expect(body).toContain(entryFor('Paths').body);
     expect(body).toContain('crystals on Zain (♄–☉)');
     expect(body).toContain('conquest on Cheth (♄–♂)');
   });
@@ -93,7 +95,7 @@ describe('Grimoire entries', () => {
   });
 
   it('draws a small diagram for the entries a picture helps', () => {
-    for (const concept of ['Heart', 'Route', 'Tint', 'Paths'] as const) expect(entryFor(concept).diagram, concept).toBeTruthy();
+    for (const concept of ['Heart', 'Route', 'Tint', 'Tree'] as const) expect(entryFor(concept).diagram, concept).toBeTruthy();
   });
 });
 
@@ -283,55 +285,73 @@ describe('the Tree (#96)', () => {
   /** Every path revealed: each has been active once, so each has appeared. */
   const allRevealed = (s: GameState): GameState => ({ ...s, grimoire: { appeared: [...s.grimoire.appeared, ...(Object.keys(PATHS) as Concept[])], seen: [] } });
 
-  it('reveals a path’s own entry when the path is first active, and not before (spec 14)', () => {
-    const appeared = reveal(samekh()).grimoire.appeared;
-    expect(appeared).toContain('Samekh');
-    expect(appeared).not.toContain('Ayin');
-  });
+  /** The Tree's page over `s`, rendered. */
+  const page = (s: GameState) => render(Grimoire({ state: s, entry: signal<Concept | null>('Tree'), dispatch: () => {}, now: () => 0 }));
+  /** The Tree page's path rows over `s`. */
+  const rows = (s: GameState) => findAll(Grimoire({ state: s, entry: signal<Concept | null>('Tree'), dispatch: () => {}, now: () => 0 }), (n) => n.props['data-path-row'] !== undefined);
 
-  it('opens each of the 22 paths’ own entry once revealed, with its letter, trump and effect (spec 14)', () => {
-    const t = tree(allRevealed({ ...samekh(), swarms: 1, unsealed: ['Saturn'], abyssCrossed: true }));
-    for (const path of Object.keys(PATHS) as (keyof typeof PATHS)[]) {
-      (t.pathOf(path).props.onClick as () => void)();
-      expect(t.entry.value).toBe(path);
-      const { title, body } = entryFor(path);
-      const { letter, trump, effect } = PATHS[path];
-      expect(title).toBe(`${letter} ${path}`);
-      expect(body).toContain(trump);
-      expect(body).toContain(effect);
-    }
-  });
-
-  it('names a planet path’s two ends in its entry', () => {
-    expect(entryFor('Lamed').body).toContain('joins ♂ to ☉');
-  });
-
-  it('shows a revealed path’s current strength in its entry, and its line on hover; an unrevealed path no effect', () => {
+  it('gives each revealed path a row under the Tree: letter, trump, ends, effect and strength now (spec 15)', () => {
     const s = reveal(samekh());
-    const t = tree(s);
+    expect(rows(s).map((n) => n.props['data-path-row'])).toEqual(['Samekh']);
+    const html = page(s);
+    for (const part of ['ס', 'Samekh', 'Temperance', '☉–☽', PATHS.Samekh.effect, 'Active now · ×1']) expect(html, part).toContain(part);
+    // A path revealed but not active now reads so.
+    const both: GameState = { ...s, grimoire: { ...s.grimoire, appeared: [...s.grimoire.appeared, 'Lamed'] } };
+    expect(rows(both).map((n) => n.props['data-path-row'])).toEqual(['Samekh', 'Lamed']);
+    expect(page(both)).toContain('Not active now');
+    expect(page(both)).toContain('♂–☉');
+  });
+
+  it('keeps an unrevealed path’s effect to itself, on the Tree and in the rows', () => {
+    const t = tree(reveal(samekh()));
     const titleOf = (path: string) => findAll(t.pathOf(path), (n) => n.type === 'title').map((n) => String(n.props.children));
     expect(titleOf('Samekh')).toEqual([`ס Samekh · Temperance — ${PATHS.Samekh.effect}`]);
     expect(titleOf('Ayin')).toEqual([]);
-    expect(t.pathOf('Ayin').props['aria-label']).not.toContain(PATHS.Ayin.effect);
-    // Clicking an unrevealed path opens the Paths entry, as before.
-    (t.pathOf('Ayin').props.onClick as () => void)();
-    expect(t.entry.value).toBe('Paths');
-    expect(findAll(tree(allRevealed(samekh())).pathOf('Lamed'), (n) => n.type === 'title').map((n) => String(n.props.children))).toEqual([
-      'ל Lamed · Justice — Locked qliphoth take other qi at 25%',
-    ]);
-    // The opened entry reads the path's strength now: Samekh lit at ×1, Ayin not active.
-    const page = (path: Concept) => render(Grimoire({ state: allRevealed(s), entry: signal<Concept | null>(path), dispatch: () => {}, now: () => 0 }));
-    expect(page('Samekh')).toContain('Active now · ×1');
-    expect(page('Ayin')).toContain('Not active now');
+    expect(page(reveal(samekh()))).not.toContain(PATHS.Ayin.effect);
   });
 
-  it('opens a path’s own entry once it has one, else the Paths entry', () => {
-    const t = tree(samekh());
+  it('has no entry of a path’s own: a path opens the Tree (spec 15)', () => {
+    for (const path of Object.keys(PATHS) as Concept[]) expect(entryFor(path).title, path).toBe('The Tree');
+  });
+
+  it('opens no other entry when a path on the Tree is clicked', () => {
+    const t = tree(allRevealed(samekh()));
     (t.pathOf('Samekh').props.onClick as () => void)();
-    expect(t.entry.value).toBe('Paths');
-    const rubedo: GameState = { ...samekh(), swarms: 1, unsealed: ['Saturn'], abyssCrossed: true, grimoire: { appeared: ['Gimel'], seen: [] } };
-    const r = tree(rubedo);
-    (r.pathOf('Gimel').props.onClick as () => void)();
-    expect(r.entry.value).toBe('Gimel');
+    (t.pathOf('Ayin').props.onClick as () => void)();
+    expect(t.entry.value).toBe('Tree');
+    expect(t.sent).toEqual([]);
+  });
+});
+
+describe('the Grimoire’s sections (spec 15)', () => {
+  /** A game whose Grimoire holds `appeared`, none opened, rendered with the count toggle `on`. */
+  const view = (appeared: Concept[], on = false) => {
+    const counts = signal(on);
+    const props = { state: { ...initialState(), grimoire: { appeared, seen: [] } }, entry: signal<Concept | null>(null), dispatch: () => {}, now: () => 0, counts };
+    return { counts, html: () => render(Grimoire(props)), find: (m: (n: VNode<Record<string, unknown>>) => boolean) => findAll(Grimoire(props), m as never) };
+  };
+
+  it('heads each section, its entries beneath it, a planet’s varieties nested', () => {
+    const v = view(['Heart', 'Qliphoth', 'Sun', 'Helios', 'Tree', 'Paths', 'Samekh']);
+    const heads = v.find((n) => n.type === 'h3').map((n) => n.props.children);
+    expect(heads).toEqual(['Basics', 'Conquest', 'Planets', 'The Tree']);
+    const nested = v.find((n) => n.type === 'li' && n.props['data-nested'] === true);
+    expect(nested).toHaveLength(1);
+    expect(v.html()).not.toContain('>ס Samekh</button>');
+  });
+
+  it('shows no count while the toggle is off, and each section’s nameless count once on', () => {
+    const v = view(['Heart', 'Qliphoth']);
+    expect(v.html()).not.toContain('yet to appear');
+    const toggle = v.find((n) => n.type === 'button' && n.props.class === 'quiet grimoire-count-toggle');
+    expect(toggle).toHaveLength(1);
+    expect(toggle[0]!.props['aria-pressed']).toBe(false);
+    (toggle[0]!.props.onClick as () => void)();
+    expect(v.counts.value).toBe(true);
+    const html = v.html();
+    expect(html).toContain('· 5 yet to appear');
+    expect(html).toContain('· 6 yet to appear');
+    // No hidden entry's name shows anywhere.
+    for (const hidden of ['Route', 'Tide', 'Tithe', 'Abyss', 'Sanctum', 'Swarm', 'Stone', 'Planets']) expect(html, hidden).not.toContain(hidden);
   });
 });
