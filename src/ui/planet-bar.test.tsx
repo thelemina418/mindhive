@@ -49,11 +49,11 @@ describe('the planet bar', () => {
 });
 
 describe('the arc block', () => {
-  it('names the arc, and what the next one needs beneath it, in every mode', () => {
+  it('names the arc, and the next arc with its step beneath it, in every mode', () => {
     for (const [mode, s] of modes(initialState())) {
       const block = arcBlock(s);
       expect(findAll(block, hasClass('arc-name')).map(textContent), mode).toEqual(['Nigredo']);
-      expect(findAll(block, hasClass('arc-next')).map(textContent), mode).toEqual(['Albedo needs the first swarm']);
+      expect(findAll(block, hasClass('arc-next')).map(textContent), mode).toEqual(['Next: Albedo · swarm once']);
     }
   });
 
@@ -63,13 +63,18 @@ describe('the arc block', () => {
     expect(hasClass('milestone')(entered)).toBe(true);
     const later = arcBlock(after(2, ['Mercury', 'Venus']));
     expect(textContent(findAll(later, hasClass('arc-name'))[0]!)).toBe('Albedo');
-    expect(textContent(findAll(later, hasClass('arc-next'))[0]!)).toBe('Citrinitas needs ♄ unsealed');
+    expect(textContent(findAll(later, hasClass('arc-next'))[0]!)).toBe('Next: Citrinitas · unseal ♄');
     expect(hasClass('milestone')(later)).toBe(false);
   });
 
   it('names Rubedo with nothing after it', () => {
     const s = { ...after(3, ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn']), abyssCrossed: true };
     expect(findAll(arcBlock(s), hasClass('arc-next'))).toHaveLength(0);
+  });
+
+  it('reads Next: Rubedo · cross the Abyss in Citrinitas', () => {
+    const s = after(3, ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn']);
+    expect(textContent(findAll(arcBlock(s), hasClass('arc-next'))[0]!)).toBe('Next: Rubedo · cross the Abyss');
   });
 
   it('has left the Ledger', () => {

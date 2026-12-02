@@ -348,7 +348,7 @@ describe('the planet readout in the Inspector', () => {
   });
 
   it('reads an unsealed planet’s name, level, progress and allowance', () => {
-    expect(inspector({ ...initialState(), planetTime: { Moon: 1.1 * HOUR } }, 'Moon')).toEqual(['☽ Moon · Lv 1', '1.1h of 1.5h to Lv 2', '2 left of 2']);
+    expect(inspector({ ...initialState(), planetTime: { Moon: 1.1 * HOUR } }, 'Moon')).toEqual(['☽ Moon · Lv 1', '1.1h of 1.5h to Lv 2', '2 left of 2', 'Dignity none · no habit']);
     // ☉ by its own table, from all focus (spec 14).
     expect(inspector({ ...initialState(), planetTime: { Sun: 1.1 * HOUR } }, 'Sun')).toEqual(['☉ Sun · Lv 1', '1.1h of 2.0h to Lv 2', '2 left of 2']);
   });
