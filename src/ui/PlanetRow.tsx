@@ -5,6 +5,7 @@ import {
   levelProgress,
   PLANET_SYMBOL,
   planetAllowance,
+  planetDignity,
   planetRectified,
   remaining,
   remainingSigils,
@@ -55,13 +56,32 @@ const dragOn = (start: () => void) => (e: { pointerId: number; currentTarget: un
 /** A share from 0 to 1 as the ring's dash, `60 100`: a tenth of a percent at most, never past full. */
 const dash = (share: number): string => `${Math.round(Math.min(1, Math.max(0, share)) * 1000) / 10} 100`;
 
-/** A radial ring of a planet's progress to its next level: a faint track, its share a gold arc from the top, clockwise. */
-function Ring({ share }: { share: number }) {
+/**
+ * A radial ring of a planet's progress to its next level: a faint track, its share a gold arc from the top, clockwise.
+ * A rectified planet wears a second, thin ring outside it until the swarm (spec 14).
+ */
+function Ring({ share, rectified }: { share: number; rectified: boolean }) {
   return (
     <svg class="ring" viewBox="0 0 36 36" aria-hidden="true">
-      <circle class="track" cx="18" cy="18" r="16" />
-      <circle class="fill" cx="18" cy="18" r="16" pathLength="100" stroke-dasharray={dash(share)} transform="rotate(-90 18 18)" />
+      {rectified && <circle class="rectified" cx="18" cy="18" r="17.4" />}
+      <circle class="track" cx="18" cy="18" r="15.5" />
+      <circle class="fill" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray={dash(share)} transform="rotate(-90 18 18)" />
     </svg>
+  );
+}
+
+/** How many of a planet's five Dignity pips are filled: one per doubling of its hours this hive (1, 3, 7, 15, 31 h), none at none. */
+export const dignityPips = (hours: number): number => (hours > 0 ? Math.min(5, Math.max(1, Math.ceil(Math.log2(1 + hours) - 1e-9))) : 0);
+
+/** A planet's Dignity (spec 14): five small lozenges under its count, filled as `dignityPips`. Its factor is in the planet's name. */
+function Pips({ hours }: { hours: number }) {
+  const on = dignityPips(hours);
+  return (
+    <span class="pips" aria-hidden="true">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <i key={i} class={i < on ? 'on' : undefined} />
+      ))}
+    </span>
   );
 }
 
@@ -69,7 +89,8 @@ function Ring({ share }: { share: number }) {
  * The planet row (spec 10): beneath the ledger in every mode, the seven
  * planets ☽ ☿ ♀ ☉ ♂ ♃ ♄, then the sigils set apart (spec 13). An unsealed planet is its glyph in
  * a ring of its level progress, `left/allowance` beneath it: its shared
- * allowance unplaced, of all of it;
+ * allowance unplaced, of all of it; beneath that, but for ☉, its Dignity
+ * as five pips, and a second ring outside while it is rectified (spec 14);
  * a sealed planet is its dim glyph alone. Any click on a planet shows it in
  * the Inspector. In tending a click picks up a planet's one variety, or
  * expands a planet with several to its varieties, laid over the row beside
@@ -101,6 +122,8 @@ export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, 
           // The planet itself is pressed when its one variety is picked up.
           const pressed = !several && varieties[0] !== undefined && varieties[0] === picked;
           const rectified = planetRectified(state.hive, planet);
+          // ☉ has no Dignity (spec 14); a planet with some reads its factor in its name.
+          const dignity = planet === 'Sun' ? null : planetDignity(state, planet);
           // The planet being fed is marked in every mode (spec 13).
           const cls = ['planet', pressed && 'picked', left <= 0 && 'spent', rectified && 'rectified', planet === fed && 'fed'].filter(Boolean).join(' ');
           return (
@@ -109,7 +132,7 @@ export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, 
                 type="button"
                 class={cls}
                 data-planet={planet}
-                aria-label={`${glyph} ${planet} · ${left} left${rectified ? ` · rectified ×${TUNING.rectified.planet}` : ''}${planet === fed ? ' · fed' : ''}`}
+                aria-label={`${glyph} ${planet} · ${left} left${dignity && dignity.hours > 0 ? ` · Dignity ×${dignity.factor.toFixed(2)}` : ''}${rectified ? ` · rectified ×${TUNING.rectified.planet}` : ''}${planet === fed ? ' · fed' : ''}`}
                 aria-pressed={several ? undefined : pressed}
                 aria-expanded={several ? open : undefined}
                 // Outside tending it places nothing (spec 11): drawn disabled, a click still shows it in the Inspector.
@@ -122,10 +145,12 @@ export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, 
                 })}
               >
                 <span class="glyph">
-                  <Ring share={levelProgress(state, planet).share} />
+                  <Ring share={levelProgress(state, planet).share} rectified={rectified} />
                   <span>{glyph}</span>
                 </span>
                 <span class="left">{`${left}/${planetAllowance(state, planet)}`}</span>
+                {/* ☉'s place holds the pips' height empty, so every planet stands level. */}
+                {dignity ? <Pips hours={dignity.hours} /> : <span class="pips none" aria-hidden="true" />}
               </button>
               {/* Laid over the row beside the planet, so no other planet moves along (spec 10). */}
               {open && (

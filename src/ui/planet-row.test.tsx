@@ -67,7 +67,7 @@ describe('the first screen', () => {
 });
 
 describe('the planet row', () => {
-  it('stands beneath the ledger, the paths strip beside it, in tending, focus and a breather', () => {
+  it('stands beneath the ledger, after the arc block, in tending, focus and a breather', () => {
     const breather: GameState = { ...initialState(), session: { ...initialState().session, mode: 'breather' } };
     for (const s of [initialState(), startFocus(initialState(), 0), breather]) {
       const screen = ui(s).tree as Node;
@@ -76,7 +76,7 @@ describe('the planet row', () => {
       const bar = children[ledger + 1]!;
       expect(bar.props.class, s.session.mode).toBe('planet-bar');
       const inBar = ((Array.isArray(bar.props.children) ? bar.props.children : [bar.props.children]) as Node[]).map((c) => (c.type as { name?: string }).name);
-      expect(inBar, s.session.mode).toEqual(['PlanetRow', 'PathsStrip']);
+      expect(inBar, s.session.mode).toEqual(['ArcBlock', 'PlanetRow']);
     }
   });
 

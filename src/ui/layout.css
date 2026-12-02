@@ -285,19 +285,6 @@ button.clock:focus-visible {
   overflow-wrap: anywhere;
 }
 
-/* The arc (spec 14): a sentence like the Goal, wrapping within the screen. */
-.ledger .arc {
-  min-width: 0;
-  max-width: 100%;
-  white-space: normal;
-}
-
-/* The hive an arc was entered in: its name in full gold, the crossing a milestone. */
-.ledger .arc.milestone .number {
-  color: var(--gold);
-  font-weight: 600;
-}
-
 /* The standing settings (spec 13): a line each at the head of the side column, the setting's name then its control. */
 .standing {
   display: flex;
