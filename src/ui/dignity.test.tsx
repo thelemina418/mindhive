@@ -1,7 +1,8 @@
 /** Dignity in the UI (spec 14): the honey breakdown, the standing modifiers, the planet Inspector and the Swarm dialog. */
 import { describe, expect, it } from 'vitest';
 import { honeyLines, inspectPlanet, inspectQueenLevels } from './inspectReadouts';
-import { apply, hiveRates, initialState, SWARM, type Action, type GameState, type Hex } from '../engine/engine';
+import { dignityPips } from './PlanetRow';
+import { apply, hiveRates, initialState, unsealedPlanets, SWARM, type Action, type GameState, type Hex } from '../engine/engine';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -27,9 +28,40 @@ describe('Dignity in the UI', () => {
     expect(inspectQueenLevels(initialState()).some((l) => l.includes('Dignity'))).toBe(false);
   });
 
-  it('the planet’s Inspector shows its Dignity once it has any', () => {
-    expect(inspectPlanet('Moon', dignified())).toContain('Dignity ×1.2 · 3.0h this hive · cleared by a swarm');
-    expect(inspectPlanet('Moon', initialState()).some((l) => l.includes('Dignity'))).toBe(false);
+  it('the planet’s Inspector shows its Dignity in full: factor, hours, the next ◆ and that a swarm clears it', () => {
+    expect(inspectPlanet('Moon', dignified())).toContain('Dignity ×1.2 · 3.0 h this hive · next ◆ at 3 h · cleared by a swarm');
+  });
+
+  it('the next ◆ is where the planet row’s next pip fills: past 1, 3, 7 or 15 h, and none once all five are', () => {
+    const at = (h: number) => inspectPlanet('Moon', { ...initialState(), dignity: { Moon: h * 3600 } }).find((l) => l.startsWith('Dignity'))!;
+    expect(at(0.5)).toContain('· next ◆ at 1 h ·');
+    expect(at(1.5)).toContain('· next ◆ at 3 h ·');
+    expect(at(2.4)).toContain('2.4 h this hive · next ◆ at 3 h ·');
+    expect(at(5)).toContain('· next ◆ at 7 h ·');
+    expect(at(14)).toContain('· next ◆ at 15 h ·');
+    for (const h of [0.5, 1.5, 2.4, 5, 14]) {
+      const next = Number(/next ◆ at (\d+) h/.exec(at(h))![1]);
+      expect(dignityPips(next + 0.01), String(h)).toBe(dignityPips(h * 1) + 1);
+    }
+    expect(at(20)).not.toContain('next ◆');
+    expect(at(20)).toMatch(/ · cleared by a swarm$/);
+  });
+
+  it('a planet with no Dignity says so, and what builds it: focus on its habit, or no habit', () => {
+    const s = initialState();
+    expect(inspectPlanet('Moon', s)).toContain('Dignity none · no habit');
+    const withHabit: GameState = { ...s, habits: [{ id: 'h1', name: 'Reading', planet: 'Moon', archived: false }] };
+    expect(inspectPlanet('Moon', withHabit)).toContain('Dignity none · built by focus on Reading');
+    const archived: GameState = { ...s, habits: [{ id: 'h1', name: 'Reading', planet: 'Moon', archived: true }] };
+    expect(inspectPlanet('Moon', archived)).toContain('Dignity none · no habit');
+  });
+
+  it('every unsealed planet but ☉ shows a Dignity line; ☉ and sealed planets none', () => {
+    const s = initialState();
+    for (const p of ['Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Sun'] as const) {
+      const has = inspectPlanet(p, s).some((l) => l.startsWith('Dignity'));
+      expect(has, p).toBe(p !== 'Sun' && unsealedPlanets(s).includes(p));
+    }
   });
 
   it('the Swarm dialog’s Resets list includes Dignity', () => {
