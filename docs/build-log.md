@@ -2538,3 +2538,43 @@ Nigredo and the first swarm do not move (the Conduit and the Queen row come afte
 - **♂ on seed 7 at 14.2h**, below 15h, as after #110.
 
 **Pins re-recorded**: `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones) and `registry.test.ts` (the plain player's Albedo arc on seed 4). The searching player's Albedo pins and every other pace pin hold.
+
+## 14: One practice per planet, Dignity, and disclosure
+
+### #117 One practice per planet: ☉ from all focus, the bivouac rule, Almanac habits
+
+**Built** (ADR 0011)
+- **☉ levels from all credited focus.** `credit` adds every credited second to ☉, and each other planet its share, so a session on a ♂ habit credits ☉ and ♂, and away time answered Working does the same. A focus session may run on no habit (`beginFocus` with `habit: null`); it feeds ☉ alone, is kept in the history with no habit, and its summary reads `☉ +N min`. The plan's habit null now means *no habit*: `plannedBegin` needs only the length. The Begin focus sheet offers `No habit · ☉` and opens on it when there is no habit to plan.
+- **☉ takes no habit.** `createHabit`, `reattune` and `restoreHabit` refuse ☉; `attunablePlanets` never offers it.
+- **One habit per planet, changed only in the bivouac.** `heldSinceBivouac` records the planets that have held a habit since the last bivouac: `found` sets it to the planets holding one, and a planet that takes a habit outside the bivouac is added. Outside the bivouac a planet takes a habit only if it holds none and is not in that list, so a planet freed by archiving waits for the next bivouac, and one never held since takes one at once. `reattune` works only in the bivouac. Restoring follows the same rule. The Almanac's planet select is disabled outside the bivouac, and Restore is disabled where the planet cannot take the habit.
+- **The Almanac creates habits**: a `New habit` row with a name and the planets `attunablePlanets` offers; with none, `No planet takes a new habit until the bivouac.` Duplicate names are refused on create, as on rename.
+- **Save v27.** The migration fills `heldSinceBivouac` with the planets holding an active habit, and sets `reattunement` when a habit is on ☉ or a planet holds several. While it is set, the **Re-attunement** dialog stands over the game and `reattune` works outside the bivouac; it closes for good as soon as the habits comply. Archiving keeps a habit's history.
+- **☉'s thresholds** are their own table, `TUNING.sunLevels`, in hours of all credited focus.
+
+**Pace.** The players attune no habit to ☉: they start with Reading ☽ alone and work, in turn, a session with no habit and then each habit, with ♄'s, ♂'s and ♃'s added as before, one per planet. Each no-habit session stands where the ☉ habit's session stood, so every planet but ☉ gets exactly the time it got before. ☉ now gets all of it, about twice as much early on and five times as much in Rubedo.
+
+**☉'s table re-derived** against the plain player (ADR 0005). The old run's ☉ levels, in credited hours, were the same on every seed up to level 8 and varied by up to a cycle after (the ♄ habit came at different hours). The new table puts each level in the cycle it fell in before:
+
+| ☉ level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Threshold (h of all focus) | 0.5 | 2 | 5.5 | 9 | 15.5 | 24 | 34 | 45.5 | 59 | 80.5 | 108 | 140 | 190 | 250 |
+| Was reached at (h, seeds 1/4/5/7/42) | 0.8 | 2.5 | 5.8 | 9.2 | 15.8 | 24.2 | 34.2 | 45.8 | 59.2–60.8 | 78.3–80.8 | 105.8–108.3 | 138.3–142.5 | 188.3–196.7 | 246.7–255.0 |
+| Now reached at (h, every seed) | 0.8 | 2.5 | 5.8 | 9.2 | 15.8 | 24.2 | 34.2 | 45.8 | 59.2 | 80.8 | 108.3 | 140.0 | 190.0 | 250.0 |
+
+(Seed 1's level 9 now falls at 59.2h, a cycle sooner than its 60.8h; seed 42's levels 10 and 11 a cycle later.) Beyond level 14 each gap is an hour longer than the last, as for the other planets.
+
+**Runs** (`npm run pace -- --seed N`, plain player, credited hours, hive; #111's in brackets where they moved):
+
+| Seed | ☿ (3–5h) | ♀ (6–9h) | First swarm (8–10h) | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum reached (50–60h) | ♄ unsealed (60h ± 3h) | Abyss crossed (125–145h) | The Stone (235–265h) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 4.2 | 7.5 | 10.0 | 21.7, h3 | 26.7, h4 | 60.8 | 62.5, h9 | **145.8**, h14 (146.7) | 243.3, h22 |
+| 4 | 4.2 | 6.7 | 9.2 | 16.7, h3 | 33.3, h6 | 64.2 | **65.0**, h10 | 131.7, h14 | 240.8, h22 |
+| 5 | 4.2 | 6.7 | **10.8** | 22.5, h3 | 32.5, h5 | 61.7 | 62.5, h9 | 140.8, h14 | 244.2, h22 |
+| 7 | 4.2 | 6.7 | 8.3 | **14.2**, h2 | 26.7, h4 | 65.8 | **66.7**, h9 | 134.2, h13 | 245.0, h22 (248.3) |
+| 42 | 4.2 | 6.7 | 8.3 | 16.7, h3 | 19.2, h3 | 65.8 | **67.5**, h9 | 134.2, h13 | 245.8, h21 (245.0) |
+
+Nigredo and Albedo are unchanged on every seed. The only arc hours that moved are seed 1's Abyss (reached and crossed a cycle sooner) and the White, Yellow and Red stages on seeds 1, 4, 7 and 42, by 0.8–3.3h (seed 7's Red, and so its Stone, 3.3h sooner), every hive kept. The plain player's arc hours stay within the targets they met after #111; the misses #111 reported (♄ unsealed on seeds 4, 7 and 42, seed 1's crossing one cycle past 145h, the ♄ sanctum past 60h, ♂ on seed 7) are unchanged, and nothing was retuned for them.
+
+SEARCHING_RUN_PLACEHOLDER
+
+**Pins re-recorded**: `registry.citrinitas.test.ts` (seed 1's Abyss reached and crossed; the Rubedo stages on seeds 1, 4, 7 and 42). Every other pace pin holds. The Citrinitas and Rubedo fixtures put ☉ at level 7 by its own table (`SUN_LEVEL_7`).

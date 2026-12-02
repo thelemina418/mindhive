@@ -2,16 +2,20 @@
 
 *Amended by spec 10: the flow session is now the **focus session**, with a kept plan, one-press Begin and untimed sessions; the first screen holds eight things (the Zodiac joins); the flow panel is the focus panel, with per-sign counts in place of `Ready to tend · N`.*
 
+*Amended by spec 14 (ADR 0011): a planet holds one practice. ☉ takes no habit and levels from all credited focus; each other planet holds at most one habit; a planet's practice changes only in the bivouac; a session may run on no habit; the Almanac creates habits.*
+
 ## Habits
 
-- A habit is a name plus one attuned planet, and nothing else.
-- Only unsealed planets can be chosen.
-- Re-attuning a habit is allowed. Planet level already earned stays with the old planet.
-- Habits can be created inline in the Begin flow dialog:
+- A habit is a name plus one attuned planet, and nothing else. It is that planet's one practice.
+- Only unsealed planets can be chosen, and never ☉: ☉ takes no habit, since all focus feeds it.
+- Each other planet holds at most one habit. A new habit is offered only the planets that hold none.
+- A planet's practice changes only in the bivouac. Re-attuning a habit happens there. Archiving can happen at any time, but the freed planet takes a new habit only in the bivouac. A planet that has held no habit since the last bivouac takes one at any time. Restoring an archived habit follows the same rules. Planet level already earned stays with the planet.
+- A focus session may run on no habit: it feeds ☉ alone.
+- Habits can be created inline in the Begin focus dialog, and in the Almanac's `New habit` row. A name another habit has is refused.
 
 ```
-Begin flow
-Habit   [ Writing · ☉ ▾ ]   + New habit
+Begin focus
+Habit   [ Writing · ☽ ▾ ]   + New habit
 Length  [25] [50] [90] [custom]
                                    [Begin]
 ```
@@ -19,7 +23,7 @@ Length  [25] [50] [90] [custom]
 ## Flow session
 
 - Lengths are 25, 50 or 90 minutes, or a custom 10–180. Pause is allowed, and paused time is not credited.
-- Credited minutes go to the habit's planet's level. Thresholds are 0.5, 1.5, 3, 5, 8, 12, 17h, continuing roughly quadratically.
+- Credited minutes go to ☉'s level, and to the level of the habit's planet. Thresholds are 0.5, 1.5, 3, 5, 8, 12, 17h, continuing roughly quadratically. ☉ has its own table, in hours of all credited focus: 0.5, 2, 5.5, 9, 15.5, 24, 34, 45.5, 59, 80.5, 108, 140, 190, 250h (`TUNING.sunLevels`, spec 14).
 - Each level grants +1 allowance of that planet. Levels 3, 7 and 12 grant a variety instead. (Nigredo has one variety per planet, so in Nigredo levels 3, 7 and 12 grant +1 allowance and a Grimoire entry for the variety to come.)
 - The flow screen shows only these:
 
@@ -81,7 +85,8 @@ The zodiac row appears when the first sign is affordable. The planet panel appea
 ## Almanac
 
 A planning view with **no effect on the hive**. It contains:
-- **Per habit**: total credited time, the last 7 and 30 days as a small bar strip, and its planet.
+- **Per habit**: total credited time, the last 7 and 30 days as a small bar strip, and its planet (re-attuned only in the bivouac).
+- **New habit**: a name and a planet free to take one.
 - **Intentions**: an optional daily minutes target per habit, shown as `Writing · 40 / 60 min today`.
 - **History**: a list of sessions and breathers (date, habit, credited minutes, honey).
 

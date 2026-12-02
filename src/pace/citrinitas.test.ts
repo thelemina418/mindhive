@@ -31,7 +31,7 @@ describe.each(['plain', 'searching'] as const)('the %s player’s meeting beside
 
   it('acts only through apply: in focus, when apply refuses every layout change, it changes nothing', () => {
     const tending = openToTheAbyss();
-    const inFocus = apply(tending, { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+    const inFocus = apply(tending, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
     const focusing = apply(inFocus, { type: 'beginFocus', habit: inFocus.habits[0]!.id, minutes: 50, at: 0 });
     expect(focusing.session.mode).toBe('focus');
     expect(meeting.tend(focusing, 0)).toEqual(focusing);
@@ -67,11 +67,12 @@ describe.each(['plain', 'searching'] as const)('the %s player’s ♄ habit', (p
 });
 
 describe('the pace runner’s habits', () => {
-  it('works every habit in turn, so a habit attuned to ♄ in tending earns ♄ planet time', () => {
-    const addHabit = { id: 'add-habit', tend: (s: GameState, at: number) => (s.habits.length < 3 ? apply(s, { type: 'createHabit', name: 'Study', planet: 'Moon', at }) : s) };
+  it('works every habit in turn, so a habit attuned in tending (as ♄’s is) earns its planet time', () => {
+    // ☿ opened by hand, so the move has a free planet to attune Study to.
+    const addHabit = { id: 'add-habit', tend: (s: GameState, at: number) => (s.habits.length < 2 ? apply({ ...s, unsealed: ['Mercury'] }, { type: 'createHabit', name: 'Study', planet: 'Mercury', at }) : s) };
     const report = runPace({ hours: 2.5, milestones: [], player: [addHabit] });
-    // Sessions of 50 minutes: Writing (☉), Reading (☽), Study (☽).
-    expect(report.state.planetTime).toEqual({ Sun: 3000, Moon: 6000 });
+    // Sessions of 50 minutes: no habit, Reading (☽), Study (☿); ☉ levels from all three.
+    expect(report.state.planetTime).toEqual({ Sun: 9000, Moon: 3000, Mercury: 3000 });
   });
 });
 
@@ -119,7 +120,7 @@ describe.each(['plain', 'searching'] as const)('the %s player’s Kronos', (play
 
   it('acts only through apply: in focus it changes nothing', () => {
     const tending = withKronos();
-    const habit = apply(tending, { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+    const habit = apply(tending, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
     const focusing = apply(habit, { type: 'beginFocus', habit: habit.habits[0]!.id, minutes: 50, at: 0 });
     expect(kronos.tend(focusing, 0)).toEqual(focusing);
   });

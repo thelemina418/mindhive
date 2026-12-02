@@ -1,10 +1,13 @@
 /** Test helpers for the pace players' Citrinitas rules: a laid-out Citrinitas hive with the Abyss in reach. */
-import { cellsWithin, hexOf, keyOf, neighbours, ring, type CellKey, type GameState, type Hex } from '../engine/engine';
+import { cellsWithin, hexOf, keyOf, levelThreshold, neighbours, ring, type CellKey, type GameState, type Hex } from '../engine/engine';
 import { citrinitasState } from '../engine/abyss.test-helper';
 import { PLAYERS } from './registry';
 
-/** Credited seconds that put a planet at level 7 (17h), where its third variety comes. */
+/** Credited seconds that put a planet other than ☉ at level 7 (17h), where its third variety comes. */
 export const LEVEL_7 = 17 * 3600;
+
+/** Credited seconds that put ☉ at level 7, by its own table (spec 14). */
+export const SUN_LEVEL_7 = levelThreshold(7, 'Sun') * 3600;
 
 /**
  * A Citrinitas game (seed 1, three swarms) with every cell within ring 4
@@ -17,7 +20,7 @@ export function openToTheAbyss(): GameState {
   for (const c of cellsWithin(4)) if (ring(c) > 0) open[keyOf(c)] = { kind: 'open' };
   const state: GameState = {
     ...s,
-    planetTime: { Sun: LEVEL_7, Moon: LEVEL_7 },
+    planetTime: { Sun: SUN_LEVEL_7, Moon: LEVEL_7 },
     hive: { ...s.hive, cells: { ...s.hive.cells, ...open }, conquered: Object.keys(open) },
   };
   return PLAYERS.plain.find((m) => m.id === 'place-on-joined-cells')!.tend(state, 0);

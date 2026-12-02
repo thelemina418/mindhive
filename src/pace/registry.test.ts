@@ -41,7 +41,7 @@ describe('the planet-level milestones', () => {
     expect(levels).toEqual([
       { id: 'level-sun-1', label: '☉ level 1', target: '0.5h on ☉', hours: 50 / 60 },
       { id: 'level-moon-1', label: '☽ level 1', target: '0.5h on ☽', hours: 100 / 60 },
-      { id: 'level-sun-3', label: '☉ level 3', target: '3h on ☉', hours: 350 / 60 },
+      { id: 'level-sun-3', label: '☉ level 3', target: '5.5h on ☉', hours: 350 / 60 },
     ]);
   });
 });
