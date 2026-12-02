@@ -190,6 +190,21 @@ export interface GameState {
    * Queen row and nowhere else. False in a new game.
    */
   readonly bivouac: boolean;
+  /**
+   * The planets other than ☉ that have held a habit since the last bivouac
+   * (ADR 0011): set at each founding to the planets holding one, and added to
+   * when a planet takes one outside the bivouac. Outside the bivouac, a planet
+   * takes a habit only if it is not here, so a planet freed by archiving waits
+   * for the next bivouac. Empty in a new game.
+   */
+  readonly heldSinceBivouac: readonly Planet[];
+  /**
+   * Whether the one-time Re-attunement (spec 14) is open: a save made under
+   * the old rules, with a habit on ☉ or a planet holding several, loads with
+   * it open. While open, habits re-attune outside the bivouac; it closes for
+   * good once every planet holds at most one habit and ☉ none. False in a new game.
+   */
+  readonly reattunement: boolean;
 }
 
 /** A tithe: the share of its qi a glyph bordering the target diverts (`TUNING.tithe`). */
@@ -201,8 +216,9 @@ export const TITHES: readonly Tithe[] = ['Light', 'Even', 'Heavy'];
 /** A focus session's length: whole minutes, or untimed (counting up, ending by itself at `TUNING.focusLengths.untimed`). */
 export type Length = number | 'untimed';
 
-/** The habit and length the next focus session will use; either is null while unset. */
+/** The habit and length the next focus session will use. The length is null while unset. */
 export interface Plan {
+  /** The habit to begin on, or null for none: a session with no habit feeds ☉ alone (ADR 0011). */
   readonly habit: string | null;
   readonly length: Length | null;
 }
@@ -385,9 +401,9 @@ export const session = (mode: Mode, since: number | null, habit: string | null =
  */
 export type Action =
   /** `minutes` null begins an untimed session. */
-  | { readonly type: 'beginFocus'; readonly habit: string; readonly minutes: number | null; readonly at: number }
+  | { readonly type: 'beginFocus'; readonly habit: string | null; readonly minutes: number | null; readonly at: number }
   /** Sets the plan's habit and/or length as the Begin focus sheet changes; tending only. A field absent or undefined is left as it was. */
-  | { readonly type: 'setPlan'; readonly habit?: string | undefined; readonly length?: Length | undefined; readonly at: number }
+  | { readonly type: 'setPlan'; readonly habit?: string | null | undefined; readonly length?: Length | undefined; readonly at: number }
   | { readonly type: 'endFocus'; readonly at: number }
   | { readonly type: 'pause'; readonly at: number }
   | { readonly type: 'resume'; readonly at: number }

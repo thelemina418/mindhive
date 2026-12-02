@@ -50,7 +50,8 @@ export interface BreatherReport extends BreatherEntry {
 export interface SessionEntry {
   readonly kind: 'session';
   readonly at: number;
-  readonly habit: string;
+  /** The habit worked, or null for a session with no habit (it fed ☉ alone). */
+  readonly habit: string | null;
   /** Credited seconds. */
   readonly credited: number;
   /** Honey made in credited time. */

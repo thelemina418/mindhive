@@ -1,0 +1,127 @@
+/** One practice per planet in the UI (spec 14, #117): the Begin focus sheet, the Almanac and the Re-attunement. */
+import { describe, expect, it } from 'vitest';
+import { render } from 'preact-render-to-string';
+import { signal } from '@preact/signals';
+import type { VNode } from 'preact';
+import { App, type BeginDraft, type View } from './App';
+import { findAll, textContent } from './vnode.test-helper';
+import { D } from '../engine/num';
+import { apply, initialState, type Action, type GameState, type Planet } from '../engine/engine';
+
+const habits = (base: GameState, ...made: [string, Planet][]) =>
+  made.reduce<GameState>((s, [name, planet]) => apply(s, { type: 'createHabit', name, planet, at: 0 }), base);
+/** A game with ☿ unsealed. */
+const opened = (): GameState => ({ ...initialState(), unsealed: ['Mercury'] });
+
+/** `state` with one session ended, so the Almanac is disclosed. */
+const played = (state: GameState): GameState => ({ ...state, history: [{ kind: 'session', at: 0, habit: null, credited: 600, honey: D(1) }] });
+
+/** The App over `state` on `view`, collecting what it dispatches but the plan's writes. */
+const ui = (state: GameState, view: View = 'hive') => {
+  const sent: Action[] = [];
+  const begin = signal<BeginDraft | null>(null);
+  const props = { state: signal(state), dispatch: (a: Action) => a.type !== 'setPlan' && sent.push(a), now: () => 42, picked: signal(null), drag: signal(null), inspected: signal(null), begin, view: signal<View>(view), localDay: (ms: number) => `d${Math.floor(ms / 86_400_000)}` };
+  const html = () => render(<App {...props} />);
+  const find = (match: (n: VNode<Record<string, unknown>>) => boolean) => findAll(App(props), match as never);
+  const click = (label: string) => {
+    const hit = find((n) => n.type === 'button' && (n.props.children === label || n.props['aria-label'] === label));
+    expect(hit, label).toHaveLength(1);
+    (hit[0]!.props.onClick as () => void)();
+  };
+  const fire = (match: (n: VNode<Record<string, unknown>>) => boolean, handler: string, value: string) => {
+    const hit = find(match);
+    expect(hit).toHaveLength(1);
+    (hit[0]!.props[handler] as (e: unknown) => void)({ currentTarget: { value } });
+  };
+  return { sent, begin, html, find, click, fire };
+};
+
+describe('the Begin focus sheet', () => {
+  it('offers no habit, feeding ☉ alone, and opens on it with no habit yet', () => {
+    const u = ui(initialState());
+    u.click('Begin focus');
+    expect(u.html()).toMatch(/<option value( selected)?>No habit · ☉<\/option>/);
+    u.click('Begin');
+    expect(u.sent).toEqual([{ type: 'beginFocus', habit: null, minutes: 25, at: 42 }]);
+  });
+
+  it('offers a new habit only the planets that may take one: never ☉, never one holding a habit', () => {
+    const u = ui(habits(opened(), ['Reading', 'Moon']));
+    u.click('Begin focus');
+    u.click('+ New habit');
+    const planets = u.find((n) => n.type === 'option' && n.props.value !== 'h1' && n.props.value !== '').map((n) => n.props.value);
+    expect(planets).toEqual(['Mercury']);
+    expect(u.begin.value!.creating).toMatchObject({ planet: 'Mercury' });
+  });
+
+  it('offers no new habit when no planet may take one', () => {
+    const u = ui(habits(initialState(), ['Reading', 'Moon']));
+    u.click('Begin focus');
+    expect(u.find((n) => n.type === 'button' && n.props.children === '+ New habit')).toEqual([]);
+  });
+});
+
+describe('the Almanac', () => {
+  it('creates a habit from its New habit row, on a planet that may take one', () => {
+    const u = ui(played(habits(opened(), ['Reading', 'Moon'])), 'almanac');
+    const options = u.find((n) => n.type === 'select' && n.props['aria-label'] === 'New habit planet').flatMap((n) => findAll(n.props.children as never, (c: VNode<Record<string, unknown>>) => c.type === 'option'));
+    expect(options.map((o) => (o as VNode<Record<string, unknown>>).props.value)).toEqual(['Mercury']);
+    u.fire((n) => n.props['aria-label'] === 'New habit name', 'onInput', 'Running');
+    u.click('Create');
+    expect(u.sent).toEqual([{ type: 'createHabit', name: 'Running', planet: 'Mercury', at: 42 }]);
+  });
+
+  it('says when no planet may take a habit until the bivouac', () => {
+    const u = ui(played(habits(initialState(), ['Reading', 'Moon'])), 'almanac');
+    expect(u.find((n) => n.props['aria-label'] === 'New habit name')).toEqual([]);
+    expect(u.html()).toContain('No planet takes a new habit until the bivouac');
+  });
+
+  it('re-attunes only in the bivouac: the planet is fixed outside it', () => {
+    const s = played(habits(opened(), ['Reading', 'Moon']));
+    const fixed = ui(s, 'almanac').find((n) => n.type === 'select' && n.props['aria-label'] === 'Reading planet');
+    expect(fixed[0]!.props.disabled).toBe(true);
+    const open = ui({ ...s, bivouac: true }, 'almanac').find((n) => n.type === 'select' && n.props['aria-label'] === 'Reading planet');
+    expect(open[0]!.props.disabled).toBeFalsy();
+  });
+
+  it('restores an archived habit only where its planet may take it', () => {
+    const archived = played(apply(habits(opened(), ['Reading', 'Moon']), { type: 'archiveHabit', habit: 'h1', at: 0 }));
+    const restore = (s: GameState) => ui(s, 'almanac').find((n) => n.type === 'button' && n.props['aria-label'] === 'Restore Reading')[0]!;
+    expect(restore(archived).props.disabled).toBe(true);
+    expect(restore({ ...archived, bivouac: true }).props.disabled).toBeFalsy();
+  });
+});
+
+describe('the Re-attunement', () => {
+  /** A save under the old rules: Writing on ☉ and two habits on ☽. */
+  const old = (): GameState => ({
+    ...opened(),
+    habits: [
+      { id: 'h1', name: 'Writing', planet: 'Sun', archived: false },
+      { id: 'h2', name: 'Reading', planet: 'Moon', archived: false },
+      { id: 'h3', name: 'Journal', planet: 'Moon', archived: false },
+    ],
+    habitCount: 3,
+    reattunement: true,
+  });
+
+  it('opens over the game while it is owed, naming the habits that break the rules', () => {
+    const html = ui(old()).html();
+    expect(html).toMatch(/role="dialog"[^>]*aria-label="Re-attunement"/);
+    const text = textContent(ui(old()).find((n) => n.props['aria-label'] === 'Re-attunement')[0]!);
+    expect(text).toContain('Writing');
+    expect(text).toContain('Journal');
+    expect(ui({ ...old(), reattunement: false }).html()).not.toContain('Re-attunement');
+  });
+
+  it('re-attunes and archives from the dialog', () => {
+    const u = ui(old());
+    u.fire((n) => n.type === 'select' && n.props['aria-label'] === 'Writing re-attune', 'onChange', 'Mercury');
+    u.click('Archive Journal');
+    expect(u.sent).toEqual([
+      { type: 'reattune', habit: 'h1', planet: 'Mercury', at: 42 },
+      { type: 'archiveHabit', habit: 'h3', at: 42 },
+    ]);
+  });
+});

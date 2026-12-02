@@ -32,14 +32,18 @@ function levelMilestone(planet: Planet, symbol: string, level: number, mapHours:
     id: `level-${planet.toLowerCase()}-${level}`,
     label: `${symbol} level ${level}`,
     target: `${mapHours}h on ${symbol}`,
-    reached: (s) => planetLevel(s.planetTime[planet] ?? 0) >= level,
+    reached: (s) => planetLevel(s.planetTime[planet] ?? 0, planet) >= level,
   };
 }
 
-/** Chunk 03: planet levels from credited focus time (thresholds 0.5, 1.5, 3… hours). */
+/**
+ * Chunk 03: planet levels from credited focus time (thresholds 0.5, 1.5, 3…
+ * hours). ☉ levels from all credited focus on its own table (spec 14): 0.5,
+ * 2, 5.5… hours of all focus.
+ */
 const cadenceMilestones: Milestone[] = [
   levelMilestone('Sun', '☉', 1, '0.5'),
-  levelMilestone('Sun', '☉', 3, '3'),
+  levelMilestone('Sun', '☉', 3, '5.5'),
   levelMilestone('Moon', '☽', 1, '0.5'),
 ];
 

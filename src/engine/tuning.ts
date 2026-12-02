@@ -124,6 +124,14 @@ export const TUNING = {
    */
   planetLevels: [0.5, 1.5, 3, 5, 8, 12, 17] as readonly number[],
   /**
+   * ☉'s level thresholds, in hours of all credited focus time (spec 14, ADR
+   * 0011): ☉ takes no habit and levels from every session. Re-derived against
+   * the plain player so ☉'s levels fall in the same cycles as when it held one
+   * of the player's habits (`docs/build-log.md`, #117). Beyond the table each
+   * gap is one hour longer than the last, as `planetLevels`.
+   */
+  sunLevels: [0.5, 2, 5.5, 9, 15.5, 24, 34, 45.5, 59, 80.5, 108, 140, 190, 250] as readonly number[],
+  /**
    * Focus session lengths in minutes (spec 03): the presets offered, the
    * bounds of a custom length, and where an untimed session ends by itself
    * (spec 10).

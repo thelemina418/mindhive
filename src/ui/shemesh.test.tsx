@@ -11,7 +11,7 @@ import { laid } from '../engine/spirit.test-helper';
 function withShemesh(arc: 'Albedo' | 'Citrinitas' = 'Citrinitas'): GameState {
   const s = laid({ '1,0': 'Shemesh', '2,0': 'Sol' });
   const unsealed: Planet[] = arc === 'Citrinitas' ? ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'] : ['Mercury', 'Venus', 'Mars', 'Jupiter'];
-  return { ...s, swarms: 1, unsealed, planetTime: { Sun: levelThreshold(7) * 3600 } };
+  return { ...s, swarms: 1, unsealed, planetTime: { Sun: levelThreshold(7, 'Sun') * 3600 } };
 }
 
 /** The App over `s`, ☉ expanded in the planet row to its varieties. */

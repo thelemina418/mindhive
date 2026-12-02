@@ -55,7 +55,7 @@ Varieties can depart from their planet's native element and principle.
 Unlock order, ascending the Tree: ☉ ☽ (start) → ☿ → ♀ → ♂ → ♃ → ♄ → (Supernals/Spirit).
 
 - Each locked planet waits in a visible sanctum. Conquering it unseals the planet permanently, and later swarms start with that sanctum open.
-- Planet level thresholds grow roughly quadratically, e.g. 0.5, 1.5, 3, 5, 8, 12, 17h on that planet.
+- Planet level thresholds grow roughly quadratically, e.g. 0.5, 1.5, 3, 5, 8, 12, 17h on that planet. ☉ levels from all credited focus (ADR 0011), on its own table: 0.5, 2, 5.5, 9, 15.5h… of all focus.
 - Each level grants +1 allowance of that planet. Milestone levels (3, 7, 12…) also grant a new variety, alongside the allowance rather than instead of it: a planet's allowance is shared by its varieties, so no placed glyph loses its allowance.
 
 ## Swarm

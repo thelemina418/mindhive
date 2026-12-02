@@ -44,7 +44,7 @@ describe.each(['plain', 'searching'] as const)('the %s player’s Spirit route i
 
   it('acts only through apply: in focus, when apply refuses every layout change, it changes nothing', () => {
     const tending = openToRing4();
-    const inFocus = apply(tending, { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+    const inFocus = apply(tending, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
     const focusing = apply(inFocus, { type: 'beginFocus', habit: inFocus.habits[0]!.id, minutes: 50, at: 0 });
     expect(focusing.session.mode).toBe('focus');
     expect(route.tend(focusing, 0)).toEqual(focusing);

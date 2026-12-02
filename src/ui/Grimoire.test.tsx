@@ -101,7 +101,7 @@ describe('the Grimoire', () => {
   /** A first session of one minute, ended and dismissed back to tending: the Grimoire is disclosed. */
   /** A first, untimed minute of focus, ended and dismissed: an untimed session that short discloses no Breather. */
   const played = () => {
-    const habit = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+    const habit = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
     const begun = apply(habit, { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
     const s = apply(advance(begun, 60, 'focus'), { type: 'endFocus', at: 60_000 });
     return apply(s, { type: 'dismiss', at: 60_000 });

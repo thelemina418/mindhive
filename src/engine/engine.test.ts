@@ -269,7 +269,7 @@ describe('trust accounting', () => {
     let seed = 12345;
     const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
     for (let run = 0; run < 200; run++) {
-      let s = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+      let s = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
       let at = 0;
       for (let step = 0; step < 60; step++) {
         const before = s.credited;

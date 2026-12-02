@@ -86,12 +86,12 @@ describe('the planet row', () => {
   });
 
   it('shows an unsealed planet’s glyph in a ring of its level progress, its left/allowance beneath', () => {
-    // ☉ at 1.1 h: level 1 (from 0.5 h), 60% of the way to level 2 (1.5 h).
-    const v = ui({ ...initialState(), planetTime: { Sun: 1.1 * HOUR } });
-    const sun = v.planet('Sun');
-    expect(ring(sun)).toBe('60 100');
-    expect(render(sun).replace(/<[^>]+>/g, '')).toBe('☉2/2');
-    expect(ring(v.planet('Moon'))).toBe('0 100');
+    // ☽ at 1.1 h: level 1 (from 0.5 h), 60% of the way to level 2 (1.5 h).
+    const v = ui({ ...initialState(), planetTime: { Moon: 1.1 * HOUR } });
+    const moon = v.planet('Moon');
+    expect(ring(moon)).toBe('60 100');
+    expect(render(moon).replace(/<[^>]+>/g, '')).toBe('☽2/2');
+    expect(ring(v.planet('Sun'))).toBe('0 100');
   });
 
   it('counts down the left of left/allowance as glyphs are placed', () => {
@@ -111,9 +111,9 @@ describe('the planet row', () => {
   });
 
   it('fills the attuned planet’s ring live in focus', () => {
-    const focusing = { ...startFocus(initialState(), 0), planetTime: { Sun: 1.1 * HOUR } };
-    expect(ring(ui(focusing).planet('Sun'))).toBe('60 100');
-    expect(ring(ui(advance(focusing, 0.3 * HOUR, 'focus')).planet('Sun'))).toBe('90 100');
+    const focusing = { ...startFocus(initialState(), 0), planetTime: { Moon: 1.1 * HOUR } };
+    expect(ring(ui(focusing).planet('Moon'))).toBe('60 100');
+    expect(ring(ui(advance(focusing, 0.3 * HOUR, 'focus')).planet('Moon'))).toBe('90 100');
   });
 
   it('mutes a planet with nothing left but keeps it in place', () => {
@@ -241,15 +241,15 @@ describe('the planet row', () => {
   });
 
   describe('marks the planet being fed (spec 13)', () => {
-    /** Writing ☉ (h1) and Reading ☽ (h2). */
+    /** Writing ☿ (h1) and Reading ☽ (h2), ☿ unsealed. */
     const habits = (): GameState =>
-      apply(apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }), { type: 'createHabit', name: 'Reading', planet: 'Moon', at: 0 });
-    const fed = (s: GameState) => (['Sun', 'Moon'] as const).filter((p) => hasClass('fed')(ui(s).planet(p)));
+      apply(apply({ ...initialState(), unsealed: ['Mercury'] }, { type: 'createHabit', name: 'Writing', planet: 'Mercury', at: 0 }), { type: 'createHabit', name: 'Reading', planet: 'Moon', at: 0 });
+    const fed = (s: GameState) => (['Sun', 'Moon', 'Mercury'] as const).filter((p) => hasClass('fed')(ui(s).planet(p)));
 
     it('in tending, the Plan’s planet, following the Plan as it changes', () => {
       expect(fed(habits())).toEqual([]);
       expect(fed(apply(habits(), { type: 'setPlan', habit: 'h2', at: 0 }))).toEqual(['Moon']);
-      expect(fed(apply(habits(), { type: 'setPlan', habit: 'h1', at: 0 }))).toEqual(['Sun']);
+      expect(fed(apply(habits(), { type: 'setPlan', habit: 'h1', at: 0 }))).toEqual(['Mercury']);
     });
 
     it('in focus, the session’s planet, whatever was planned before', () => {
@@ -335,7 +335,9 @@ describe('the planet readout in the Inspector', () => {
   });
 
   it('reads an unsealed planet’s name, level, progress and allowance', () => {
-    expect(inspector({ ...initialState(), planetTime: { Sun: 1.1 * HOUR } }, 'Sun')).toEqual(['☉ Sun · Lv 1', '1.1h of 1.5h to Lv 2', '2 left of 2']);
+    expect(inspector({ ...initialState(), planetTime: { Moon: 1.1 * HOUR } }, 'Moon')).toEqual(['☽ Moon · Lv 1', '1.1h of 1.5h to Lv 2', '2 left of 2']);
+    // ☉ by its own table, from all focus (spec 14).
+    expect(inspector({ ...initialState(), planetTime: { Sun: 1.1 * HOUR } }, 'Sun')).toEqual(['☉ Sun · Lv 1', '1.1h of 2.0h to Lv 2', '2 left of 2']);
   });
 
   it('reads a sealed planet’s, and its sanctum', () => {

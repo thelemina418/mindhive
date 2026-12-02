@@ -290,7 +290,7 @@ function pathActive(s: GameState, path: PathName): boolean {
  */
 const varietiesToCome = (state: GameState): Concept[] =>
   (Object.entries(state.planetTime) as [Planet, number][]).flatMap(([planet, seconds]) => {
-    const level = planetLevel(seconds);
+    const level = planetLevel(seconds, planet);
     const granted = availableVarieties(state, planet);
     const comes = (i: number) => {
       const variety = VARIETIES[planet]?.[i + 1];

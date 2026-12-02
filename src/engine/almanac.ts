@@ -35,10 +35,11 @@ export interface AlmanacHabit {
 
 /** One ended session or breather, or a swarm. A breather or swarm has no habit and credits no time. */
 export interface AlmanacRow {
+  readonly kind: HistoryEntry['kind'];
   readonly at: number;
   /** The local day it ended on. */
   readonly day: string;
-  /** The habit's name, or null for a breather. */
+  /** The habit's name, or null for a breather, a swarm or a session with no habit. */
   readonly habit: string | null;
   /** Credited seconds. */
   readonly credited: number;
@@ -141,9 +142,9 @@ export function almanac(state: GameState, localDay: LocalDay): Almanac {
 
   const row = (e: HistoryEntry): AlmanacRow => {
     const day = localDay(e.at);
-    if (e.kind === 'swarm') return { at: e.at, day, habit: null, credited: 0, honey: ZERO, jelly: e.jelly };
-    if (e.kind === 'breather') return { at: e.at, day, habit: null, credited: 0, honey: e.honey };
-    return { at: e.at, day, habit: habitById(state, e.habit)?.name ?? null, credited: e.credited, honey: e.honey };
+    if (e.kind === 'swarm') return { kind: e.kind, at: e.at, day, habit: null, credited: 0, honey: ZERO, jelly: e.jelly };
+    if (e.kind === 'breather') return { kind: e.kind, at: e.at, day, habit: null, credited: 0, honey: e.honey };
+    return { kind: e.kind, at: e.at, day, habit: habitById(state, e.habit)?.name ?? null, credited: e.credited, honey: e.honey };
   };
   const history = state.history.map(row);
 

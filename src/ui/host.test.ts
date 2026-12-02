@@ -5,7 +5,7 @@ import { D, fmt } from '../engine/num';
 
 /** A Writing · ☉ habit, h1. */
 /** The opening hive with Sol on A, next to the Heart: 2 qi/s drained 20%, 1.6 honey/s. */
-const writing = () => apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+const writing = () => apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
 const hived = () => apply(writing(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
 
 describe('host', () => {

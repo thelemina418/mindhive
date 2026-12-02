@@ -21,6 +21,7 @@ import { StandingSettings } from './StandingSettings';
 import { SwarmDialog } from './SwarmDialog';
 import { Finale } from './Finale';
 import { Opening } from './Opening';
+import { Reattunement } from './Reattunement';
 import { ReportBanner } from './TendingPanel';
 import { Grimoire } from './Grimoire';
 import { SaveControls, type SaveControlsProps } from './SaveControls';
@@ -280,6 +281,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         if (hovered) hovered.value = null;
       }}
     >
+      {/* A save made under the old habit rules (spec 14): its one-time Re-attunement, over the game until it complies. */}
+      {s.reattunement && <Reattunement state={s} dispatch={dispatch} now={now} />}
       <SessionBar
         state={s}
         dispatch={dispatch}

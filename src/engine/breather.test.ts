@@ -60,7 +60,7 @@ describe('taking the breather', () => {
   });
 
   it('is refused with nothing banked, outside tending, or with honesty owed', () => {
-    const none = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+    const none = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
     expect(take(none)).toBe(none);
     const focusing = startFocus(afterFocus(lunaPuzzle()), T);
     expect(take(focusing)).toBe(focusing);
@@ -89,7 +89,7 @@ describe('skipping the breather', () => {
   });
 
   it('is refused with nothing banked, outside tending, or with honesty owed', () => {
-    const none = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+    const none = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
     expect(skip(none)).toBe(none);
     const focusing = startFocus(afterFocus(lunaPuzzle()), T);
     expect(skip(focusing)).toBe(focusing);

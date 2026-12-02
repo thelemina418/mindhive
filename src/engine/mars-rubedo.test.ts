@@ -36,7 +36,7 @@ function clear(hours: number, crossed = true): GameState {
     swarms: 3,
     unsealed: ALL,
     abyssCrossed: crossed,
-    planetTime: { Sun: 3 * HOUR, Mars: hours * HOUR },
+    planetTime: { Sun: levelThreshold(3, 'Sun') * HOUR, Mars: hours * HOUR },
     hive: { ...s.hive, maxRadius: 4, cells, target: null },
   };
 }

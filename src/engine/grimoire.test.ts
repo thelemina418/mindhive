@@ -112,14 +112,14 @@ describe('the Grimoire', () => {
 
   it('reveals Breather in an untimed session once it has run long enough to bank one', () => {
     const untimed = (s: GameState) => apply(s, { type: 'beginFocus', habit: s.habits[0]!.id, minutes: null, at: 0 });
-    const begun = untimed(apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }));
+    const begun = untimed(apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }));
     expect(appeared(begun)).not.toContain('Breather');
     expect(appeared(advance(begun, 599, 'focus'))).not.toContain('Breather');
     expect(appeared(advance(begun, 600, 'focus'))).toContain('Breather');
   });
 
   it('reveals Breather on the first breather banked, and keeps it once taken', () => {
-    const begun = apply(apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }), { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
+    const begun = apply(apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }), { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
     const short = apply(apply(advance(begun, 60, 'focus'), { type: 'endFocus', at: 60_000 }), { type: 'dismiss', at: 60_000 });
     expect(appeared(short)).not.toContain('Breather');
     const banked = focusFor(initialState(), 600);
@@ -143,15 +143,17 @@ describe('the Grimoire', () => {
   });
 
   it('reveals the variety-to-come entry for ☉ at ☉ level 3, and for its levels 7 and 12', () => {
-    // ☉ level 3 needs 3 hours of credited time; level 2, 1.5 hours.
-    const at = (hours: number) => appeared(advance(startFocus(initialState(), 0, 180), hours * 3600, 'focus'));
-    expect(at(2.9)).not.toContain('Sun 3');
-    expect(at(3)).toContain('Sun 3');
-    expect(at(3)).not.toContain('Moon 3');
-    expect(at(3)).not.toContain('Sun 7');
+    // ☉ levels from all credited focus, by its own table (spec 14): level 3 at 5.5 hours, 7 at 34, 12 at 140.
+    // The session is on no habit, so only ☉ is credited.
+    const begin = () => apply(initialState(), { type: 'beginFocus', habit: null, minutes: 180, at: 0 });
+    const at = (hours: number) => appeared(advance(begin(), hours * 3600, 'focus'));
+    expect(at(5.4)).not.toContain('Sun 3');
+    expect(at(5.5)).toContain('Sun 3');
+    expect(at(5.5)).not.toContain('Moon 3');
+    expect(at(5.5)).not.toContain('Sun 7');
     const late = (s: GameState, hours: number) => advance(s, hours * 3600, 'focus');
-    let s = late(startFocus(initialState(), 0, 180), 3);
-    for (const [level, hours] of [[7, 17], [12, 60]] as const) {
+    let s = late(begin(), 5.5);
+    for (const [level, hours] of [[7, 28.5], [12, 106]] as const) {
       expect(appeared(s)).not.toContain(`Sun ${level}`);
       s = late(s, hours);
       expect(appeared(s)).toContain(`Sun ${level}`);

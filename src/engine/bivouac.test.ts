@@ -54,7 +54,7 @@ describe('the Queen row', () => {
 });
 
 describe('in the bivouac', () => {
-  const habit = (s: GameState) => apply(s, { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+  const habit = (s: GameState) => apply(s, { type: 'createHabit', name: 'Writing', planet: 'Mercury', at: 0 });
   const bivouac = (): GameState => swarm(habit(readyToSwarm()));
 
   it('no focus session begins', () => {
@@ -86,6 +86,14 @@ describe('in the bivouac', () => {
     const s = bivouac();
     expect(apply(s, { type: 'setMute', on: true, at: 0 }).mute).toBe(true);
     expect(apply(s, { type: 'createHabit', name: 'Reading', planet: 'Moon', at: 0 }).habits).toHaveLength(2);
+    expect(apply(s, { type: 'reattune', habit: 'h1', planet: 'Venus', at: 0 }).habits[0]!.planet).toBe('Venus');
+  });
+
+  it('founding records the planets holding a habit: a planet emptied afterwards waits for the next bivouac', () => {
+    const founded = found(bivouac());
+    expect(founded.heldSinceBivouac).toEqual(['Mercury']);
+    const emptied = apply(founded, { type: 'archiveHabit', habit: 'h1', at: 0 });
+    expect(apply(emptied, { type: 'createHabit', name: 'Reading', planet: 'Mercury', at: 0 })).toBe(emptied);
   });
 });
 
