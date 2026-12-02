@@ -65,7 +65,7 @@ describe('Selene', () => {
   const moon = (): GameState => ({ ...initialState(), swarms: 1, planetTime: { Moon: 3 * HOUR } });
 
   it('has her own entry when ☽ is expanded in the planet row', () => {
-    expect(ui(moon(), undefined, [], 'Moon').buttons.filter((b) => b.startsWith('☽'))).toEqual(['☽ Moon · 4 left', '☽ Luna', '☽ Selene']);
+    expect(ui(moon(), undefined, [], 'Moon').buttons.filter((b) => b.startsWith('☽'))).toEqual(['☽ Moon · 4 left · Hour', '☽ Luna', '☽ Selene']);
   });
 
   it('is named in the Inspector with one effect line', () => {

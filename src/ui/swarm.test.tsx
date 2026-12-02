@@ -51,7 +51,7 @@ describe('the Swarm button', () => {
   });
 
   it('is drawn disabled in focus, in a breather and while an honesty report is owed, opening nothing', () => {
-    const owing: GameState = { ...pastVenus(), honesty: { awaySeconds: 60, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) } };
+    const owing: GameState = { ...pastVenus(), honesty: { awaySeconds: 60, held: D(0), tide: D(0), planets: {}, dignity: {}, diverted: D(0), stone: D(0) } };
     const resting = apply({ ...pastVenus(), banked: 300 }, { type: 'takeBreather', at: 0 });
     for (const state of [startFocus(pastVenus(), 0), resting, owing]) {
       const u = ui(state);

@@ -19,7 +19,7 @@ const hasClass = (name: string) => (n: Node) => String(n.props.class ?? '').spli
 const inBivouac = (jelly = 1e6, over: Partial<GameState> = {}): GameState => {
   let s = reveal({ ...initialState(), unsealed: ['Mercury', 'Venus'], royalJelly: D(jelly) });
   s = apply(s, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
-  s = { ...s, plan: { habit: s.habits[0]!.id, length: 25 } };
+  s = { ...s, plan: { habit: s.habits[0]!.id, hour: null, length: 25 } };
   return reveal({ ...apply(s, { type: 'swarm', at: 0 }), ...over });
 };
 

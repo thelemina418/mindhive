@@ -42,7 +42,7 @@ export { almanac, type Almanac, type AlmanacDay, type AlmanacHabit, type Almanac
 export { CONCEPTS, ROUTES_ENTRY, grimoireEntries, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry } from './grimoire';
 export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
 export { attunablePlanets, breaksRules, habitsComply, isIntention, mayRestore, nameTaken, nextHabitId, practiceMayChange, unsealedPlanets } from './habits';
-export { bankedFor, elapsedSeconds, isFocusLength, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
+export { bankedFor, elapsedSeconds, hourPlanet, hourPlanets, isFocusLength, isHourPlanet, planHour, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
 export { breatherLength } from './breather';
 export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
 export { seeFinale, showsFinale } from './finale';
@@ -91,7 +91,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     clock: null,
     habits: [],
     habitCount: 0,
-    plan: { habit: null, length: null },
+    plan: { habit: null, hour: null, length: null },
     report: null,
     history: [],
     banked: null,
@@ -192,9 +192,9 @@ function applyAction(state: GameState, action: Action): GameState {
   if (state.bivouac && !IN_THE_BIVOUAC[action.type]) return state;
   switch (action.type) {
     case 'beginFocus':
-      return beginFocus(state, action.habit, action.minutes, action.at);
+      return beginFocus(state, action.habit, action.minutes, action.at, action.hour);
     case 'setPlan':
-      return setPlan(state, action.habit, action.length);
+      return setPlan(state, action.habit, action.length, action.hour);
     // Honey credited (a visible session's end, Working, a breather's end) may
     // auto-swarm, then is auto-bought.
     case 'endFocus':
@@ -401,15 +401,16 @@ function produceAtCurrentRates(state: GameState, seconds: number, mode: Producin
   // In Rubedo the Spirit at the Heart fills the Stone, held like honey in hidden focus (#52).
   const spirit = mul(stoneRate(state, mode), seconds);
   const s = state.session;
-  const planet: Planet | null = sessionPlanet(state);
+  // The Hour levels (ADR 0012); the habit's planet builds Dignity, joined as the time settles.
+  const hour: Planet | null = s.hour;
   if (holdsAway(state)) {
-    const held = away(seconds, made, fixed, planet, spirit);
+    const held = away(seconds, made, fixed, hour, spirit, sessionPlanet(state));
     if (holdsInStretch(state)) return { ...state, session: { ...s, stretch: join(s.stretch, held) } };
     return { ...state, session: { ...s, provisional: join(s.provisional, held) } };
   }
   const produced = fillStone({ ...earn(state, made), tide: add(state.tide, fixed) }, spirit);
   const stone = s.stone + stoneFilled(state, produced);
-  return credit({ ...produced, session: { ...s, trusted: s.trusted + seconds, made: add(s.made, made), stone } }, seconds, planet ? { [planet]: seconds } : {});
+  return credit({ ...produced, session: { ...s, trusted: s.trusted + seconds, made: add(s.made, made), stone } }, seconds, hour ? { [hour]: seconds } : {});
 }
 
 /**

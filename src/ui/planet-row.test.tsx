@@ -82,7 +82,7 @@ describe('the planet row', () => {
 
   it('holds the seven planets in order ☽ ☿ ♀ ☉ ♂ ♃ ♄, then the sigils', () => {
     const v = ui(reveal({ ...initialState(), unsealed: ['Mercury'], hive: { ...initialState().hive, allowance: { planets: { Sun: 1, Moon: 1 }, sigils: { Conduit: 1 } } } }));
-    expect(v.names()).toEqual(['☽ Moon · 1 left', '☿ Mercury · 1 left', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed', '◇ Conduit · 1 left']);
+    expect(v.names()).toEqual(['☽ Moon · 1 left · Hour', '☿ Mercury · 1 left', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed', '◇ Conduit · 1 left']);
   });
 
   it('shows an unsealed planet’s glyph in a ring of its level progress, its left/allowance beneath', () => {
@@ -118,7 +118,7 @@ describe('the planet row', () => {
 
   it('mutes a planet with nothing left but keeps it in place', () => {
     const v = ui(withSolOnA());
-    expect(v.names().slice(0, 4)).toEqual(['☽ Moon · 1 left', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 0 left']);
+    expect(v.names().slice(0, 4)).toEqual(['☽ Moon · 1 left · Hour', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 0 left']);
     expect(hasClass('spent')(v.planet('Sun'))).toBe(true);
     expect(cssRules().find((r) => r.sel === '.planet-row button.spent')?.body).toMatch(/opacity:\s*0?\.\d+/);
   });
@@ -240,38 +240,51 @@ describe('the planet row', () => {
     expect(Number(rule?.body.match(/opacity\s*:\s*([\d.]+)/)?.[1])).toBeLessThan(1);
   });
 
-  describe('marks the planet being fed (spec 13)', () => {
-    /** Writing ☿ (h1) and Reading ☽ (h2), ☿ unsealed. */
+  describe('marks the Hour and the habit’s planet (spec 15)', () => {
+    /** Writing ☿ (h1) and Reading ☽ (h2), ☿ and ♃ unsealed. */
     const habits = (): GameState =>
-      apply(apply({ ...initialState(), unsealed: ['Mercury'] }, { type: 'createHabit', name: 'Writing', planet: 'Mercury', at: 0 }), { type: 'createHabit', name: 'Reading', planet: 'Moon', at: 0 });
-    const fed = (s: GameState) => (['Sun', 'Moon', 'Mercury'] as const).filter((p) => hasClass('fed')(ui(s).planet(p)));
+      apply(apply({ ...initialState(), unsealed: ['Mercury', 'Jupiter'] }, { type: 'createHabit', name: 'Writing', planet: 'Mercury', at: 0 }), { type: 'createHabit', name: 'Reading', planet: 'Moon', at: 0 });
+    const PLANETS = ['Sun', 'Moon', 'Mercury', 'Jupiter'] as const;
+    const hour = (s: GameState) => PLANETS.filter((p) => hasClass('hour')(ui(s).planet(p)));
+    const habit = (s: GameState) => PLANETS.filter((p) => findAll(ui(s).planet(p), hasClass('practice')).length > 0);
+    const marks = (s: GameState) => ({ hour: hour(s), habit: habit(s) });
 
-    it('in tending, the Plan’s planet, following the Plan as it changes', () => {
-      expect(fed(habits())).toEqual([]);
-      expect(fed(apply(habits(), { type: 'setPlan', habit: 'h2', at: 0 }))).toEqual(['Moon']);
-      expect(fed(apply(habits(), { type: 'setPlan', habit: 'h1', at: 0 }))).toEqual(['Mercury']);
+    it('in tending, the Plan’s Hour and habit, following the Plan as it changes', () => {
+      expect(marks(apply(habits(), { type: 'setPlan', habit: 'h2', at: 0 }))).toEqual({ hour: ['Moon'], habit: ['Moon'] });
+      expect(marks(apply(habits(), { type: 'setPlan', habit: 'h1', hour: 'Jupiter', at: 0 }))).toEqual({ hour: ['Jupiter'], habit: ['Mercury'] });
     });
 
-    it('in focus, the session’s planet, whatever was planned before', () => {
+    it('with no habit, the Hour alone', () => {
+      expect(marks(apply(habits(), { type: 'setPlan', habit: null, hour: 'Jupiter', at: 0 }))).toEqual({ hour: ['Jupiter'], habit: [] });
+    });
+
+    it('in focus, the session’s, whatever was planned before', () => {
       const planned = apply(habits(), { type: 'setPlan', habit: 'h1', length: 25, at: 0 });
-      expect(fed(apply(planned, { type: 'beginFocus', habit: 'h2', minutes: 25, at: 0 }))).toEqual(['Moon']);
+      expect(marks(apply(planned, { type: 'beginFocus', habit: 'h2', minutes: 25, hour: 'Jupiter', at: 0 }))).toEqual({ hour: ['Jupiter'], habit: ['Moon'] });
     });
 
-    it('in a breather, the planet of the session that banked it', () => {
-      const s = apply(habits(), { type: 'beginFocus', habit: 'h2', minutes: 25, at: 0 });
-      const breather: GameState = { ...s, session: { ...s.session, mode: 'breather', habit: null } };
-      expect(fed(breather)).toEqual(['Moon']);
+    it('in a breather, the session’s that banked it', () => {
+      const s = apply(habits(), { type: 'beginFocus', habit: 'h2', minutes: 25, hour: 'Mercury', at: 0 });
+      const breather: GameState = { ...s, session: { ...s.session, mode: 'breather', habit: null, hour: null } };
+      expect(marks(breather)).toEqual({ hour: ['Mercury'], habit: ['Moon'] });
     });
 
-    it('says so in its name', () => {
-      expect(ui(apply(habits(), { type: 'setPlan', habit: 'h2', at: 0 })).planet('Moon').props['aria-label']).toBe('☽ Moon · 1 left · fed');
+    it('says so in their names, and never says fed', () => {
+      const v = ui(apply(habits(), { type: 'setPlan', habit: 'h1', hour: 'Jupiter', at: 0 }));
+      expect(v.planet('Jupiter').props['aria-label']).toBe('♃ Jupiter · 1 left · Hour');
+      expect(v.planet('Mercury').props['aria-label']).toBe('☿ Mercury · 1 left · Writing');
+      expect(v.html()).not.toMatch(/\bfed\b/);
+      const both = ui(apply(habits(), { type: 'setPlan', habit: 'h2', at: 0 }));
+      expect(both.planet('Moon').props['aria-label']).toBe('☽ Moon · 1 left · Reading · Hour');
     });
 
-    it('at full stroke with a heavier outline, even where the row is drawn disabled', () => {
-      const rules = cssRules().filter((r) => r.sel.split(',').map((x) => x.trim()).includes('.planet-row button.fed'));
-      const body = rules.map((r) => r.body).join(';');
-      expect(body).toMatch(/opacity:\s*1\b/);
-      expect(body).toMatch(/border-width:\s*2px|border:\s*2px/);
+    it('the Hour ringed at full stroke, even where the row is drawn disabled; the habit’s lozenge filled gold', () => {
+      const rules = cssRules();
+      const body = (sel: string) => rules.filter((r) => r.sel.split(',').map((x) => x.trim()).includes(sel)).map((r) => r.body).join(';');
+      expect(body('.planet-row button.hour')).toMatch(/opacity:\s*1\b/);
+      expect(body('.planet-row button.hour .ring .track')).toMatch(/opacity:\s*1\b/);
+      expect(body('.planet-row .pips .practice')).toMatch(/background:\s*var\(--gold\)/);
+      expect(rules.some((r) => /\.fed\b/.test(r.sel))).toBe(false);
     });
   });
 

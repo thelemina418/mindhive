@@ -54,9 +54,9 @@ const played = () => {
   return apply(s, { type: 'dismiss', at: 60_000 });
 };
 /** `played`, its plan cleared: Begin focus opens the sheet, as before the first session. */
-const unplanned = (): GameState => ({ ...played(), plan: { habit: null, length: null } });
+const unplanned = (): GameState => ({ ...played(), plan: { habit: null, hour: null, length: null } });
 /** `played` with an untimed plan on Writing ☽. */
-const untimedPlan = (): GameState => ({ ...played(), plan: { habit: 'h1', length: 'untimed' } });
+const untimedPlan = (): GameState => ({ ...played(), plan: { habit: 'h1', hour: null, length: 'untimed' } });
 /** 236 s into an untimed session on Writing ☽. */
 const counting = () => advance(apply(played(), { type: 'beginFocus', habit: 'h1', minutes: null, at: 120_000 }), 236, 'focus');
 /** 236 s into a 25-minute session: 21:04 left. */
@@ -123,7 +123,7 @@ describe('the session bar', () => {
 
     describe('shows the plan in tending', () => {
       it('its length, its habit having left the clock for the status word', () => {
-        const c = render(clock({ ...played(), plan: { habit: 'h1', length: 50 } }));
+        const c = render(clock({ ...played(), plan: { habit: 'h1', hour: null, length: 50 } }));
         expect(c).toMatch(/role="timer"[^>]*>50:00<\/p>/);
         expect(c).not.toContain('Writing');
       });
@@ -131,7 +131,7 @@ describe('the session bar', () => {
       it('0:00 for an untimed plan', () => expect(render(clock(untimedPlan()))).toMatch(/>0:00</));
 
       it('nothing when the plan’s habit no longer exists', () => {
-        expect(render(clock({ ...played(), plan: { habit: 'h9', length: 50 } }))).not.toMatch(/\d/);
+        expect(render(clock({ ...played(), plan: { habit: 'h9', hour: null, length: 50 } }))).not.toMatch(/\d/);
       });
 
       it('and leaves the progress line empty', () => expect(progress(played())).toBe('scaleX(0)'));
@@ -358,7 +358,7 @@ describe('the session bar', () => {
 
     describe('with a plan of both habit and length', () => {
       it('starts the session at once, stamped with the time, opening no sheet', () => {
-        const v = ui({ ...played(), plan: { habit: 'h1', length: 50 } });
+        const v = ui({ ...played(), plan: { habit: 'h1', hour: null, length: 50 } });
         v.click('Begin focus');
         expect(v.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: 50, at: 5 }]);
         expect(v.begin.value).toBeNull();
@@ -371,7 +371,7 @@ describe('the session bar', () => {
       });
 
       it('▾ opens the sheet on the plan, and closes it again', () => {
-        const v = ui({ ...played(), plan: { habit: 'h1', length: 90 } });
+        const v = ui({ ...played(), plan: { habit: 'h1', hour: null, length: 90 } });
         const toggle = () => (v.only((n) => n.props['aria-label'] === 'Change plan').props.onClick as () => void)();
         toggle();
         expect(v.begin.value).toMatchObject({ habit: 'h1', minutes: 90, custom: null, untimed: false });
@@ -381,16 +381,16 @@ describe('the session bar', () => {
       });
 
       it('starts from the open sheet, with what the sheet holds, when both its fields are set', () => {
-        const v = ui({ ...played(), plan: { habit: 'h1', length: 90 } }, { begin: true });
+        const v = ui({ ...played(), plan: { habit: 'h1', hour: null, length: 90 } }, { begin: true });
         v.begin.value = { ...v.begin.value!, minutes: 25 };
         v.click('Begin focus');
-        expect(v.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: 25, at: 5 }]);
+        expect(v.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: 25, hour: 'Moon', at: 5 }]);
         expect(v.begin.value).toBeNull();
       });
     });
 
     it('opens the sheet when the plan’s habit no longer exists: it counts as unset', () => {
-      const v = ui({ ...played(), plan: { habit: 'h9', length: 50 } });
+      const v = ui({ ...played(), plan: { habit: 'h9', hour: null, length: 50 } });
       expect(v.barButtons()).not.toContain('Change plan');
       v.click('Begin focus');
       expect(v.sent).toEqual([]);

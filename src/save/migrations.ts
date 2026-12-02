@@ -340,6 +340,40 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     if (!isPlain(blob.state)) return { ...blob, version: 28 };
     return { ...blob, version: 28, state: { ...blob.state, dignity: {} } };
   },
+  // v29: the Hour (spec 15, #124, ADR 0012). Until now a session levelled its
+  // habit's planet, so every past session, the plan and a session under way
+  // take their habit's planet as their Hour; a session with no habit took
+  // none. Held time levelled and dignified the same planets, so its Dignity
+  // share is its level share, ☉'s aside.
+  28: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 29 };
+    const { habits, plan, session, honesty, history, report } = blob.state;
+    const planetOf = (habit: unknown): unknown => {
+      const found = Array.isArray(habits) ? habits.find((h) => isPlain(h) && h.id === habit) : undefined;
+      return isPlain(found) && found.planet !== 'Sun' ? (found.planet ?? null) : null;
+    };
+    const dignified = (away: unknown): unknown => {
+      if (!isPlain(away) || !isPlain(away.planets)) return away;
+      const { Sun: _sun, ...dignity } = away.planets;
+      return { ...away, dignity };
+    };
+    const hourOf = (e: unknown): unknown => (isPlain(e) && e.kind === 'session' ? { ...e, hour: planetOf(e.habit) } : e);
+    const migratedSession = isPlain(session)
+      ? { ...session, hour: session.mode === 'focus' ? planetOf(session.habit) : null, provisional: dignified(session.provisional), stretch: dignified(session.stretch) }
+      : session;
+    return {
+      ...blob,
+      version: 29,
+      state: {
+        ...blob.state,
+        plan: isPlain(plan) ? { ...plan, hour: planetOf(plan.habit) } : plan,
+        session: migratedSession,
+        honesty: dignified(honesty),
+        history: Array.isArray(history) ? history.map(hourOf) : history,
+        report: hourOf(report),
+      },
+    };
+  },
 };
 
 /** `nested` with `fields` added when it is a record; anything else (null, or malformed) passed on for the shape check. */
