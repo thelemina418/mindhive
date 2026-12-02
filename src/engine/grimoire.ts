@@ -146,6 +146,76 @@ export function grimoireEntries(state: { readonly grimoire: Grimoire }): readonl
   return [OPENING_ENTRY, ...listed];
 }
 
+/** A titled group of the Grimoire's entries (spec 15), with how many of its entries are yet to appear. */
+export interface GrimoireSection {
+  readonly title: string;
+  readonly entries: readonly (GrimoireEntry & { readonly nested?: true })[];
+  readonly hidden: number;
+}
+
+/** Each planet's entry, then its varieties' own, in the Grimoire's order. */
+const PLANET_ENTRIES: readonly (readonly [Planet, readonly Concept[]])[] = [
+  ['Sun', ['Helios', 'Shemesh']],
+  ['Moon', ['Selene', 'Levanah']],
+  ['Mercury', ['Thoth', 'Kokab']],
+  ['Venus', ['Ishtar', 'Nogah']],
+  ['Mars', ['Ares', 'Enyalios', 'Madim']],
+  ['Jupiter', ['Zeus', 'Marduk', 'Tzedek']],
+  ['Saturn', ['Kronos', 'Shabbathai', 'Kaiwan']],
+];
+
+/** The sections, in order, each with its fixed entries; a planet's variety-to-come entries join its own. */
+const SECTIONS: readonly { readonly title: string; readonly concepts: readonly Concept[] }[] = [
+  { title: 'Basics', concepts: ['Opening', 'Heart', 'Route', 'Tint', 'Tide', 'Breather', 'Away time'] },
+  { title: 'Conquest', concepts: ['Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Tithe', 'Averse shells', 'Abyss'] },
+  { title: 'Planets', concepts: [...PLANET_ENTRIES.flatMap(([planet, varieties]) => [planet, ...varieties]), 'Conduit'] },
+  { title: 'The Tree', concepts: ['Tree'] },
+  { title: 'Qi', concepts: ['Spirit', 'Dignity'] },
+  { title: 'Upgrades', concepts: ['Zodiac', 'Decans'] },
+  { title: 'Swarm', concepts: ['Swarm', 'Royal jelly', 'Queen row', 'Bivouac', 'Auto-swarm'] },
+  { title: 'The Work', concepts: ['Stone', 'Multiplicatio'] },
+];
+
+/** The concepts listed beneath a planet's: its varieties. */
+const NESTED = new Set<Concept>(PLANET_ENTRIES.flatMap(([, varieties]) => varieties));
+
+/** The concepts that merge into the Tree's entry (spec 15): Paths and every path. */
+const ON_THE_TREE = (c: Concept): boolean => c === 'Paths' || Object.hasOwn(PATHS, c);
+
+/** Whether the Tree's entry has been opened since its last path was revealed. */
+const treeSeen = ({ appeared, seen }: Grimoire): boolean =>
+  seen.includes('Tree') && appeared.every((c) => !ON_THE_TREE(c) || seen.includes(c));
+
+/**
+ * The Grimoire as the view lists it (spec 15): its sections in order, each
+ * holding its appeared entries, a planet's varieties nested beneath it, and
+ * a nameless count of those yet to appear. A section with none appeared is
+ * left out, so no title gives away what is to come. Paths and the paths
+ * merge into the Tree, which carries their unseen dot.
+ */
+export function grimoireSections(state: { readonly grimoire: Grimoire }): readonly GrimoireSection[] {
+  const { grimoire } = state;
+  const has = (c: Concept) => c === 'Opening' || grimoire.appeared.includes(c);
+  const entry = (concept: Concept) => ({
+    concept,
+    seen: concept === 'Opening' || (concept === 'Tree' ? treeSeen(grimoire) : grimoire.seen.includes(concept)),
+    ...(NESTED.has(concept) || / \d+$/.test(concept) ? { nested: true as const } : {}),
+  });
+  /** A planet's variety-to-come entries appeared, by level. */
+  const toCome = (planet: Concept) =>
+    grimoire.appeared
+      .filter((c) => c.startsWith(`${planet} `) && / \d+$/.test(c))
+      .sort((a, b) => Number(a.split(' ')[1]) - Number(b.split(' ')[1]));
+  return SECTIONS.flatMap(({ title, concepts }) => {
+    const listed = concepts.flatMap((c) => {
+      const lastOfPlanet = PLANET_ENTRIES.find(([planet, varieties]) => (varieties.at(-1) ?? planet) === c);
+      return [...(has(c) ? [c] : []), ...(lastOfPlanet ? toCome(lastOfPlanet[0]) : [])];
+    });
+    if (listed.length === 0) return [];
+    return [{ title, entries: listed.map(entry), hidden: concepts.filter((c) => !has(c)).length }];
+  });
+}
+
 /** Whether any appeared entry is still unopened: the Grimoire entry point's quiet dot. */
 export const hasUnseen = (state: { readonly grimoire: Grimoire }): boolean =>
   state.grimoire.appeared.some((c) => !state.grimoire.seen.includes(c));
@@ -310,6 +380,9 @@ export function reveal(state: GameState): GameState {
  */
 export function markSeen(state: GameState, concept: Concept): GameState {
   const { appeared, seen } = state.grimoire;
-  if (!appeared.includes(concept) || seen.includes(concept)) return state;
-  return { ...state, grimoire: { appeared, seen: [...seen, concept] } };
+  // Opening the Tree reads Paths and every revealed path with it (spec 15).
+  const opened = concept === 'Tree' ? [concept, ...appeared.filter(ON_THE_TREE)] : [concept];
+  const fresh = opened.filter((c) => !seen.includes(c));
+  if (!appeared.includes(concept) || fresh.length === 0) return state;
+  return { ...state, grimoire: { appeared, seen: [...seen, ...fresh] } };
 }
