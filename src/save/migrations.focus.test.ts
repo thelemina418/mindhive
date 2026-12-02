@@ -35,8 +35,8 @@ describe('save version 20', () => {
     });
 
     it('takes its last-used habit as the plan’s habit, with no length, so the sheet opens as before', () => {
-      expect(load(v19(played, 'h3'))!.plan).toEqual({ habit: 'h3', length: null });
-      expect(load(v19(initialState(), null))!.plan).toEqual({ habit: null, length: null });
+      expect(load(v19(played, 'h3'))!.plan).toEqual({ habit: 'h3', hour: 'Moon', length: null });
+      expect(load(v19(initialState(), null))!.plan).toEqual({ habit: null, hour: null, length: null });
     });
 
     it('in tending loads in tending', () => {
@@ -45,8 +45,8 @@ describe('save version 20', () => {
   });
 
   it('round-trips the plan, timed and untimed', () => {
-    expect(roundTrip({ ...played, plan: { habit: 'h1', length: 90 } })!.plan).toEqual({ habit: 'h1', length: 90 });
-    expect(roundTrip({ ...played, plan: { habit: 'h1', length: 'untimed' } })!.plan).toEqual({ habit: 'h1', length: 'untimed' });
+    expect(roundTrip({ ...played, plan: { habit: 'h1', hour: null, length: 90 } })!.plan).toEqual({ habit: 'h1', hour: null, length: 90 });
+    expect(roundTrip({ ...played, plan: { habit: 'h1', hour: null, length: 'untimed' } })!.plan).toEqual({ habit: 'h1', hour: null, length: 'untimed' });
   });
 
   it('round-trips an untimed session', () => {
@@ -56,7 +56,7 @@ describe('save version 20', () => {
 
   it('refuses a save whose plan is malformed', () => {
     const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(initialState()));
-    for (const plan of [null, {}, { habit: 3, length: null }, { habit: null, length: 'forever' }, { habit: null, length: 9 }, { habit: null, length: 12.5 }, { habit: null }]) {
+    for (const plan of [null, {}, { habit: 3, hour: null, length: null }, { habit: null, hour: null, length: 'forever' }, { habit: null, hour: null, length: 9 }, { habit: null, hour: null, length: 12.5 }, { habit: null }]) {
       expect(load(JSON.stringify({ ...blob, state: { ...blob.state, plan } }))).toBeNull();
     }
   });

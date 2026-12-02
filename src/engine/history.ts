@@ -50,8 +50,13 @@ export interface BreatherReport extends BreatherEntry {
 export interface SessionEntry {
   readonly kind: 'session';
   readonly at: number;
-  /** The habit worked, or null for a session with no habit (it fed ☉ alone). */
+  /** The habit worked, or null for a session with no habit. */
   readonly habit: string | null;
+  /**
+   * The session's Hour (spec 15, ADR 0012): the planet it levelled, beside ☉.
+   * Null for a session saved before the Hour with no habit: only ☉ levelled from it.
+   */
+  readonly hour: Planet | null;
   /** Credited seconds. */
   readonly credited: number;
   /** Honey made in credited time. */

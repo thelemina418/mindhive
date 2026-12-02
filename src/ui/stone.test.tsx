@@ -75,7 +75,7 @@ describe('the focus screen', () => {
 });
 
 describe('the summary', () => {
-  const report = { kind: 'session', at: 0, habit: 'h1', planet: 'Sun', credited: 600, honey: D(1), breather: null, conquest: null } as const;
+  const report = { kind: 'session', at: 0, habit: 'h1', hour: null, planet: 'Sun', credited: 600, honey: D(1), breather: null, conquest: null } as const;
 
   it('names the Stone’s progress, in stages: 0.06 reads Stone +6%', () => {
     expect(render(<SessionSummary report={{ ...report, stone: 0.06 }} />)).toContain('Stone +6%');

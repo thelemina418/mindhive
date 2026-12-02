@@ -87,7 +87,7 @@ describe('the Begin focus sheet', () => {
     m.key('Escape');
     m.click([...m.root.querySelectorAll('button')].find((b) => b.textContent === 'Begin focus')!);
     expect(m.sent).toEqual([
-      { type: 'setPlan', habit: 'h1', length: 90, at: 0 },
+      { type: 'setPlan', habit: 'h1', length: 90, hour: 'Moon', at: 0 },
       { type: 'beginFocus', habit: 'h1', minutes: 90, at: 0 },
     ]);
   });

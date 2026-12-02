@@ -195,13 +195,24 @@
   cursor: default;
 }
 
-/* The planet being fed, in every mode (spec 13): full stroke, a heavier outline. */
-.planet-row button.fed {
+/*
+ * The Hour's planet, in every mode (spec 15): full stroke, a heavier outline,
+ * and its level ring drawn whole, so it reads as ringed at its level.
+ */
+.planet-row button.hour {
   opacity: 1;
   border-color: var(--gold);
   border-width: 2px;
   /* The heavier line comes out of the padding, so the row never shifts. */
   padding: calc(0.15rem - 1px) calc(0.4rem - 1px);
+}
+
+.planet-row button.hour .ring .track {
+  opacity: 1;
+}
+
+.planet-row button.hour .ring .fill {
+  stroke-width: 3;
 }
 
 /* The sigils at the row's end, set apart by a rule and their label (spec 13). */
@@ -305,6 +316,15 @@
 .planet-row .pips i.on {
   background: var(--gold);
   opacity: 1;
+}
+
+/* The habit's planet (spec 15): one larger lozenge, filled gold, set before its Dignity's five. */
+.planet-row .pips .practice {
+  width: 6px;
+  height: 6px;
+  margin-right: 2px;
+  background: var(--gold);
+  transform: rotate(45deg);
 }
 
 .planet-row .pips.none {

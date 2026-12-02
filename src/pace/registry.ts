@@ -1,4 +1,4 @@
-import type { HabitRotation, Milestone, Player } from './run';
+import type { HabitRotation, HourRule, Milestone, Player } from './run';
 import { CHECKS, type PaceCheck } from './checks';
 import type { PlayerId } from './args';
 import { cheapestOpenSigns, hiveRates, planetLevel, abyssReached, PLANET_SYMBOL, fallenShells, fallenSignShells, pointLitMovedGoal, ringFallMovedGoal, rubedoHive, sanctumReached, SHELLS, STAGES, GOALS, SIGN_SHELLS, signInfo, spiritForms, type GameState, type Planet } from '../engine/engine';
@@ -226,6 +226,13 @@ export const PLAYERS: Readonly<Record<PlayerId, Player>> = { plain: PLAIN, searc
  * nothing tuned to them.
  */
 export const PLAYER_ROTATION: Readonly<Record<PlayerId, HabitRotation>> = { plain: 'rotate', searching: 'one' };
+
+/**
+ * How each player picks its Hour (spec 15, ADR 0012): plain takes its habit's
+ * planet, so its runs and the level tables don't move; searching aims
+ * greedily at the planet nearest its next level, its runs reported only.
+ */
+export const PLAYER_HOUR: Readonly<Record<PlayerId, HourRule>> = { plain: 'habit', searching: 'nearest' };
 
 /**
  * The report's checks for each player (#55, #63, #64): both are held to

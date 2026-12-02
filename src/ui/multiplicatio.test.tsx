@@ -25,7 +25,7 @@ describe('the Stone’s readout', () => {
 });
 
 describe('the summary', () => {
-  const report = { kind: 'session', at: 0, habit: 'h1', planet: 'Sun', credited: 600, honey: D(1), breather: null, conquest: null } as const;
+  const report = { kind: 'session', at: 0, habit: 'h1', hour: null, planet: 'Sun', credited: 600, honey: D(1), breather: null, conquest: null } as const;
   const line = (made: number | null) => render(<SessionSummary report={{ ...report, stone: 0.5 }} made={made} />);
 
   it('names a later Stone made, The Stone is made · n, with no finale', () => {

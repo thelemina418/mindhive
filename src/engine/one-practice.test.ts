@@ -12,9 +12,9 @@ function session(s: GameState, habit: string | null): GameState {
 
 describe('one practice per planet (spec 14, ADR 0011)', () => {
   describe('☉ levels from all credited focus time', () => {
-    it('a session with no habit credits ☉ alone, and is kept in the history', () => {
+    it('a session with no habit credits ☉ and its Hour, ☽ by default (spec 15), and is kept in the history', () => {
       const s = session(initialState(), null);
-      expect(s.planetTime).toEqual({ Sun: 25 * 60 });
+      expect(s.planetTime).toEqual({ Sun: 25 * 60, Moon: 25 * 60 });
       expect(s.history).toMatchObject([{ kind: 'session', habit: null, credited: 25 * 60 }]);
     });
 
@@ -27,14 +27,14 @@ describe('one practice per planet (spec 14, ADR 0011)', () => {
   describe('the plan with no habit', () => {
     it('is kept as the plan, and begins at once once its length is set', () => {
       const s = apply(initialState(), { type: 'beginFocus', habit: null, minutes: 50, at: 0 });
-      expect(s.plan).toEqual({ habit: null, length: 50 });
-      expect(plannedBegin({ ...initialState(), plan: { habit: null, length: 50 } })).toEqual({ habit: null, minutes: 50 });
+      expect(s.plan).toEqual({ habit: null, hour: 'Moon', length: 50 });
+      expect(plannedBegin({ ...initialState(), plan: { habit: null, hour: null, length: 50 } })).toEqual({ habit: null, minutes: 50 });
     });
 
     it('setPlan can choose no habit', () => {
       const s = create(initialState(), 'Reading', 'Moon');
       const planned = apply(s, { type: 'setPlan', habit: 'h1', length: 25, at: 0 });
-      expect(apply(planned, { type: 'setPlan', habit: null, at: 0 }).plan).toEqual({ habit: null, length: 25 });
+      expect(apply(planned, { type: 'setPlan', habit: null, at: 0 }).plan).toEqual({ habit: null, hour: 'Moon', length: 25 });
     });
   });
 });

@@ -68,7 +68,7 @@ describe('taking the breather', () => {
     const focusing = startFocus(afterFocus(lunaPuzzle()), T);
     expect(take(focusing)).toBe(focusing);
     // Revealed as play would have it, so the report's Away time entry is not new.
-    const owed: GameState = reveal({ ...afterFocus(lunaPuzzle()), honesty: { awaySeconds: 60, held: D(1), tide: D(0), planets: { Sun: 60 }, diverted: D(0), stone: D(0) } });
+    const owed: GameState = reveal({ ...afterFocus(lunaPuzzle()), honesty: { awaySeconds: 60, held: D(1), tide: D(0), planets: { Sun: 60 }, dignity: {}, diverted: D(0), stone: D(0) } });
     expect(take(owed)).toBe(owed);
   });
 
@@ -97,7 +97,7 @@ describe('skipping the breather', () => {
     const focusing = startFocus(afterFocus(lunaPuzzle()), T);
     expect(skip(focusing)).toBe(focusing);
     // Revealed as play would have it, so the report's Away time entry is not new.
-    const owed: GameState = reveal({ ...afterFocus(lunaPuzzle()), honesty: { awaySeconds: 60, held: D(1), tide: D(0), planets: { Sun: 60 }, diverted: D(0), stone: D(0) } });
+    const owed: GameState = reveal({ ...afterFocus(lunaPuzzle()), honesty: { awaySeconds: 60, held: D(1), tide: D(0), planets: { Sun: 60 }, dignity: {}, diverted: D(0), stone: D(0) } });
     expect(skip(owed)).toBe(owed);
   });
 });

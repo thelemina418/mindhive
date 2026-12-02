@@ -24,9 +24,9 @@ const played = (): GameState => {
     planetTime: { Sun: 7_200 },
     clock: 5 * DAY + 12 * HOUR,
     history: [
-      { kind: 'session', at: 3 * DAY, habit: 'h1', credited: 50 * 60, honey: D(300) },
+      { kind: 'session', at: 3 * DAY, habit: 'h1', hour: null, credited: 50 * 60, honey: D(300) },
       { kind: 'breather', at: 4 * DAY, seconds: 300, honey: D(40), released: D(2) },
-      { kind: 'session', at: 5 * DAY + HOUR, habit: 'h1', credited: 40 * 60, honey: D(160) },
+      { kind: 'session', at: 5 * DAY + HOUR, habit: 'h1', hour: null, credited: 40 * 60, honey: D(160) },
     ],
   };
 };
@@ -71,7 +71,7 @@ describe('the Almanac', () => {
 
   it('follows the line with the 7- and 30-day totals as numbers, and draws no strips', () => {
     const s = played();
-    const u = ui({ ...s, history: [{ kind: 'session', at: -10 * DAY, habit: 'h1', credited: 3 * 3600, honey: D(1) }, ...s.history] });
+    const u = ui({ ...s, history: [{ kind: 'session', at: -10 * DAY, habit: 'h1', hour: null, credited: 3 * 3600, honey: D(1) }, ...s.history] });
     expect(textContent(rowOf(u, 'Writing'))).toContain('7 days · 1h 30m · 30 days · 4h 30m');
     expect(u.find((n) => n.props.class === 'strip')).toEqual([]);
   });
