@@ -43,6 +43,9 @@ function cellsFit(cells: unknown): boolean {
   );
 }
 
+/** Whether `x` is an Hour as saved: null, or a planet's name (spec 15). */
+const isHour = (x: unknown): boolean => x === null || (typeof x === 'string' && (TREE_ORDER as readonly string[]).includes(x));
+
 /** Whether `x` is a non-negative whole number. */
 const isCount = (x: unknown): boolean => typeof x === 'number' && Number.isInteger(x) && x >= 0;
 
@@ -95,7 +98,7 @@ const crystalsFit = (crystals: unknown, cells: Plain): boolean =>
 
 /**
  * Whether `history` is a list of history entries: each a focus session's
- * (`at`, `habit`, `credited`, `honey`), a breather's (`at`, `seconds`,
+ * (`at`, `habit`, `hour`, `credited`, `honey`, and `start` when kept), a breather's (`at`, `seconds`,
  * `honey`, `released`) or a swarm's (`at`, `jelly` a `Num`, `swarms` a whole
  * number). Checked apart from `fits`, since a fresh game's history is empty.
  */
@@ -105,7 +108,13 @@ const historyFits = (history: unknown): boolean =>
     if (!isPlain(e) || typeof e.at !== 'number') return false;
     switch (e.kind) {
       case 'session':
-        return (e.habit === null || typeof e.habit === 'string') && typeof e.credited === 'number' && isNum(e.honey);
+        return (
+          (e.habit === null || typeof e.habit === 'string') &&
+          isHour(e.hour) &&
+          typeof e.credited === 'number' &&
+          isNum(e.honey) &&
+          (e.start === undefined || typeof e.start === 'number')
+        );
       case 'breather':
         return typeof e.seconds === 'number' && isNum(e.honey) && isNum(e.released);
       case 'swarm':
@@ -127,15 +136,17 @@ const autoSwarmFits = (autoSwarm: unknown): boolean =>
   (autoSwarm.threshold === null || (isNum(autoSwarm.threshold) && isThreshold(autoSwarm.threshold)));
 
 /**
- * Whether `plan` is a plan: its habit null or an id, its length null,
+ * Whether `plan` is a plan: its habit null or an id, its Hour null or a planet, its length null,
  * `untimed` or a focus length (#81). Checked apart from `fits`, since a fresh
  * game's plan is all null, which `fits` lets anything match.
  */
 const planFits = (plan: unknown): boolean =>
   isPlain(plan) &&
   'habit' in plan &&
+  'hour' in plan &&
   'length' in plan &&
   (plan.habit === null || typeof plan.habit === 'string') &&
+  isHour(plan.hour) &&
   (plan.length === null || plan.length === 'untimed' || (typeof plan.length === 'number' && isFocusLength(plan.length)));
 
 /**

@@ -13,20 +13,20 @@ import { fmtProgress, lt, type Num } from './num';
 import { STAGES } from './stone';
 import { jellyPaid, type GameState } from './state';
 
-/** The arc after each, and what it needs (progression-map.md); none after Rubedo. */
-const NEXT_ARC: Readonly<Record<BuiltArc, { readonly arc: BuiltArc; readonly needs: string } | null>> = {
-  Nigredo: { arc: 'Albedo', needs: 'the first swarm' },
-  Albedo: { arc: 'Citrinitas', needs: `${PLANET_SYMBOL.Saturn} unsealed` },
-  Citrinitas: { arc: 'Rubedo', needs: 'the Abyss crossed' },
+/** The arc after each, and the step that reaches it (progression-map.md, spec 15); none after Rubedo. */
+const NEXT_ARC: Readonly<Record<BuiltArc, { readonly arc: BuiltArc; readonly step: string } | null>> = {
+  Nigredo: { arc: 'Albedo', step: 'swarm once' },
+  Albedo: { arc: 'Citrinitas', step: `unseal ${PLANET_SYMBOL.Saturn}` },
+  Citrinitas: { arc: 'Rubedo', step: 'cross the Abyss' },
   Rubedo: null,
 };
 
-/** The arc the game is in, whether this hive is the one it was entered in, and the next arc with what it needs. */
+/** The arc the game is in, whether this hive is the one it was entered in, and the next arc with the step that reaches it. */
 export interface ArcReadout {
   readonly arc: BuiltArc;
   /** Whether this hive is the one the arc was entered in: the crossing, a milestone the screen marks. */
   readonly entered: boolean;
-  readonly next: { readonly arc: BuiltArc; readonly needs: string } | null;
+  readonly next: { readonly arc: BuiltArc; readonly step: string } | null;
 }
 
 /** The facts the arc and fog readouts read. */

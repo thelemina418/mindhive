@@ -1,8 +1,9 @@
 import { fmt, fmtRate } from '../engine/num';
 import { endLabel, FLOAT_SLACK, ELEMENT_SYMBOL, multiplierReadout, percent } from './format';
-import { dignityReadout, standingLines } from './standingModifiers';
+import { standingLines } from './standingModifiers';
 import { decanReadout, signReadout } from './zodiacReadout';
 import { queenEffectLine, queenReadout } from './queenReadout';
+import { dignityPips } from './PlanetRow';
 import {
   decanInfo,
   elementBonus,
@@ -18,6 +19,7 @@ import {
   planetDignity,
   planetRectified,
   QUEEN_ITEMS,
+  activeHabits,
   rectifiedLevels,
   remaining,
   rulerMultiplier,
@@ -193,10 +195,30 @@ export const inspectQueenLevels = (state: GameState): string[] => {
 const hoursOf = (h: number): string => (Math.floor(h * 10 + FLOAT_SLACK) / 10).toFixed(1);
 
 /**
+ * A planet's Dignity in full (spec 15, Readouts): with some, its factor, its
+ * hours this hive, the hours past which the planet row's next pip fills (1,
+ * 3, 7, 15 h; none once all five are) and that a swarm clears it,
+ * `Dignity ×1.18 · 2.4 h this hive · next ◆ at 3 h · cleared by a swarm`;
+ * with none, what builds it: `Dignity none · built by focus on <habit>`, or
+ * `· no habit` when the planet holds none. Pure.
+ */
+function dignityLine(state: GameState, planet: Planet): string {
+  const { hours, factor } = planetDignity(state, planet);
+  if (hours <= 0) {
+    const habit = activeHabits(state).find((h) => h.planet === planet);
+    return `Dignity none · ${habit ? `built by focus on ${habit.name}` : 'no habit'}`;
+  }
+  // The row's pip n fills past 2^(n−1) − 1 h, so with `pips` filled the next fills past 2^pips − 1 h.
+  const pips = dignityPips(hours);
+  const next = pips < 5 ? [`next ◆ at ${2 ** pips - 1} h`] : [];
+  return [`Dignity ${multiplierReadout(factor)}`, `${hoursOf(hours)} h this hive`, ...next, 'cleared by a swarm'].join(' · ');
+}
+
+/**
  * The Inspector's readout for a planet of the planet row (spec 10): its name
  * and level, `sealed` while it is; its progress to the next level; its
- * allowance left of all of it; while rectified, by how much; its Dignity
- * this hive once it has any (spec 14); and while
+ * allowance left of all of it; while rectified, by how much; but for ☉ and
+ * while unsealed, its Dignity in full (spec 15); and while
  * sealed, the sanctum whose conquest unseals it. Pure.
  */
 export function inspectPlanet(planet: Planet, state: GameState): string[] {
@@ -208,7 +230,7 @@ export function inspectPlanet(planet: Planet, state: GameState): string[] {
     `${hoursOf(p.hours)}h of ${hoursOf(p.next)}h to Lv ${p.level + 1}`,
     `${remaining(state, planet)} left of ${planetAllowance(state, planet)}`,
     ...(planetRectified(state.hive, planet) ? [`${glyph} rectified until the swarm · ${multiplierReadout(TUNING.rectified.planet)}`] : []),
-    ...(planetDignity(state, planet).hours > 0 ? [`Dignity ${dignityReadout(state, planet)} · cleared by a swarm`] : []),
+    ...(planet !== 'Sun' && !sealed ? [dignityLine(state, planet)] : []),
     ...(sealed ? [`Unsealed by conquering ${sanctumName(planet)}`] : []),
   ];
 }

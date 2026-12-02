@@ -19,7 +19,7 @@ describe('canSwarm', () => {
     ['before ☿ and ♀', initialState()],
     ['with only ☿', reveal({ ...initialState(), unsealed: ['Mercury'] })],
     ['outside tending', startFocus(pastVenus(), 0)],
-    ['with an honesty report owed', reveal({ ...pastVenus(), honesty: { awaySeconds: 60, held: initialState().honey, tide: initialState().tide, planets: {}, diverted: initialState().honey, stone: initialState().honey } })],
+    ['with an honesty report owed', reveal({ ...pastVenus(), honesty: { awaySeconds: 60, held: initialState().honey, tide: initialState().tide, planets: {}, dignity: {}, diverted: initialState().honey, stone: initialState().honey } })],
   ])('is false %s, and swarm returns the same state', (_, s) => {
     expect(canSwarm(s)).toBe(false);
     expect(swarm(s)).toBe(s);

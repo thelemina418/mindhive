@@ -8,7 +8,7 @@ const DAY = 24 * HOUR;
 /** A host's local day in a zone `offset` hours from UTC, keyed as `d<n>`. */
 const zone = (offset: number) => (ms: number) => `d${Math.floor((ms + offset * HOUR) / DAY)}`;
 
-const session = (at: number, habit: string, minutes: number, honey = 0): SessionEntry => ({ kind: 'session', at, habit, credited: minutes * 60, honey: D(honey) });
+const session = (at: number, habit: string, minutes: number, honey = 0): SessionEntry => ({ kind: 'session', at, habit, hour: null, credited: minutes * 60, honey: D(honey) });
 const breather = (at: number, minutes: number, honey: number): BreatherEntry => ({ kind: 'breather', at, seconds: minutes * 60, honey: D(honey), released: D(1) });
 
 /** Writing ☿ and Reading ☽, with `history`, the clock at `clock`. */
@@ -104,7 +104,7 @@ describe('setIntention', () => {
 
 describe('almanac with sessions on no habit (spec 14)', () => {
   it('lists a session with no habit as a session, credited but on no habit’s row', () => {
-    const s = played([{ kind: 'session', at: DAY, habit: null, credited: 25 * 60, honey: D(3) }], 2 * DAY);
+    const s = played([{ kind: 'session', at: DAY, habit: null, hour: null, credited: 25 * 60, honey: D(3) }], 2 * DAY);
     const a = almanac(s, zone(0));
     expect(a.history).toEqual([{ kind: 'session', at: DAY, day: 'd1', habit: null, credited: 25 * 60, honey: D(3) }]);
     expect(a.habits.map((h) => h.total)).toEqual([0, 0]);

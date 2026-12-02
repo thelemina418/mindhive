@@ -245,7 +245,7 @@ describe('the zodiac milestones', () => {
     ...initialState(),
     honey: D(honey),
     history: [
-      { kind: 'session' as const, at: 0, habit: 'h', credited: 3000, honey: D(cycle[0]) },
+      { kind: 'session' as const, at: 0, habit: 'h', hour: null, credited: 3000, honey: D(cycle[0]) },
       { kind: 'breather' as const, at: 0, seconds: 600, honey: D(cycle[1]), released: D(0) },
     ],
   });

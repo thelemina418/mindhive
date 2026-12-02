@@ -91,7 +91,7 @@ describe('habits', () => {
     const rename = (s: GameState, habit: string, name: string) => apply(s, { type: 'renameHabit', habit, name, at: 0 });
 
     it('renames a habit to the trimmed name, keeping its id, planet, intention and history', () => {
-      const before = { ...two(), intentions: { h1: 30 }, history: [{ kind: 'session' as const, at: 5, habit: 'h1', credited: 600, honey: D(10) }] };
+      const before = { ...two(), intentions: { h1: 30 }, history: [{ kind: 'session' as const, at: 5, habit: 'h1', hour: null, credited: 600, honey: D(10) }] };
       const s = rename(before, 'h1', '  Journal ');
       expect(s.habits).toEqual([
         { id: 'h1', name: 'Journal', planet: 'Mercury', archived: false },
@@ -119,7 +119,7 @@ describe('habits', () => {
     const restore = (s: GameState, habit: string) => apply(s, { type: 'restoreHabit', habit, at: 0 });
 
     it('archives a habit, keeping its name, planet, intention, history and planet time', () => {
-      const before = { ...two(), intentions: { h1: 30 }, planetTime: { Sun: 600 }, history: [{ kind: 'session' as const, at: 5, habit: 'h1', credited: 600, honey: D(10) }] };
+      const before = { ...two(), intentions: { h1: 30 }, planetTime: { Sun: 600 }, history: [{ kind: 'session' as const, at: 5, habit: 'h1', hour: null, credited: 600, honey: D(10) }] };
       const s = archive(before, 'h1');
       expect(s.habits).toEqual([
         { id: 'h1', name: 'Writing', planet: 'Mercury', archived: true },
@@ -147,9 +147,9 @@ describe('habits', () => {
       let s = apply(two(), { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
       s = apply(s, { type: 'endFocus', at: 60_000 });
       s = { ...s, report: null };
-      expect(s.plan).toEqual({ habit: 'h1', length: 25 });
-      expect(archive(s, 'h1').plan).toEqual({ habit: null, length: 25 });
-      expect(archive(s, 'h2').plan).toEqual({ habit: 'h1', length: 25 });
+      expect(s.plan).toEqual({ habit: 'h1', hour: 'Mercury', length: 25 });
+      expect(archive(s, 'h1').plan).toEqual({ habit: null, hour: 'Mercury', length: 25 });
+      expect(archive(s, 'h2').plan).toEqual({ habit: 'h1', hour: 'Mercury', length: 25 });
     });
 
     it('refuses a focus session on an archived habit until it is restored', () => {

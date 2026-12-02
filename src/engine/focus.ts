@@ -10,6 +10,7 @@ import { absorb, unabsorbed } from './conquest';
 import { crystallise } from './crystal';
 import { fillStone, stoneFilled } from './stone';
 import { dignify } from './dignity';
+import { unsealedPlanets } from './habits';
 import { activeHabit, earn, habitById, NONE_AWAY, session, type Away, type GameState, type Length, type SessionConquest, type SessionReport } from './state';
 
 /** Whether `minutes` is a focus length the player may choose: whole minutes within the tuned bounds (10 to 180). */
@@ -117,32 +118,76 @@ export function sessionBreather(state: GameState): { banks: number } | { after: 
   return s.mode === 'focus' ? plannedBreather(s.minutes, s.trusted) : null;
 }
 
+/** The planets that may be a session's Hour (ADR 0012): the unsealed planets but ☉, in the order unsealed. */
+export const hourPlanets = (state: Pick<GameState, 'unsealed'>): readonly Planet[] => unsealedPlanets(state).filter((p) => p !== 'Sun');
+
+/** Whether `planet` may be a session's Hour: unsealed, and not ☉. */
+export const isHourPlanet = (state: Pick<GameState, 'unsealed'>, planet: Planet): boolean => hourPlanets(state).includes(planet);
+
+/** Whether no focus session has been worked on habit `id` yet. */
+const unworked = (state: Pick<GameState, 'history'>, id: string): boolean => !state.history.some((e) => e.kind === 'session' && e.habit === id);
+
 /**
- * Begins a focus session on `habit` (null for none: it feeds ☉ alone) for
- * `minutes` (null for untimed), at `at`, and makes them the plan. Refused
- * outside tending (so during a breather or a session), with honesty owed, for
- * an unknown or archived habit or for a length out of bounds. A banked breather stays banked; a report still shown is cleared.
+ * The Hour a session begun on `habit` (the plan's by default) would level
+ * (spec 15): a habit not yet worked, newly chosen, starts on its own planet;
+ * otherwise the plan's Hour once one is chosen, so changing the habit leaves
+ * it; else the habit's planet; else ☽, the first planet that may be one.
  */
-export function beginFocus(state: GameState, habit: string | null, minutes: number | null, at: number): GameState {
-  // The report must be answered first; focus never settles it silently.
-  if (state.honesty || state.session.mode !== 'tending') return state;
-  if ((minutes !== null && !isFocusLength(minutes)) || (habit !== null && !activeHabit(state, habit))) return state;
-  const plan = { habit, length: minutes ?? 'untimed' } as const;
-  return { ...state, session: session('focus', at, habit, minutes), plan, report: null };
+export function planHour(state: Pick<GameState, 'plan' | 'habits' | 'unsealed' | 'history'>, habit: string | null = state.plan.habit): Planet {
+  const own = habitById(state, habit)?.planet;
+  const ownFits = own !== undefined && isHourPlanet(state, own);
+  if (ownFits && habit !== state.plan.habit && unworked(state, habit!)) return own;
+  const chosen = state.plan.hour;
+  if (chosen !== null && isHourPlanet(state, chosen)) return chosen;
+  return ownFits ? own : hourPlanets(state)[0]!;
 }
 
 /**
- * Sets the plan's habit (null for none), its length, or both, as the Begin
- * focus sheet changes (spec 13); a field not given is left as it was. Refused outside
- * tending, like the sheet, and for a habit not active or a length out of
- * bounds, so the plan only ever holds what Begin focus could start.
+ * The planet being levelled now, beside ☉ (spec 15): the session's Hour in
+ * focus (null for one saved before the Hour with no habit); otherwise the
+ * plan's, which in a breather is the session that banked it.
  */
-export function setPlan(state: GameState, habit: string | null | undefined, length: Length | undefined): GameState {
+export const hourPlanet = (state: Pick<GameState, 'plan' | 'habits' | 'unsealed' | 'session' | 'history'>): Planet | null =>
+  state.session.mode === 'focus' ? state.session.hour : planHour(state);
+
+/**
+ * Begins a focus session on `habit` (null for none) for `minutes` (null for
+ * untimed) with `hour` as its Hour (the plan's, `planHour`, when not given;
+ * null for none), at `at`, and makes them the plan. Refused outside tending
+ * (so during a breather or a session), with honesty owed, for an unknown or
+ * archived habit, a length out of bounds, or an Hour that may not be one. A
+ * banked breather stays banked; a report still shown is cleared.
+ */
+export function beginFocus(state: GameState, habit: string | null, minutes: number | null, at: number, hour?: Planet | null): GameState {
+  // The report must be answered first; focus never settles it silently.
+  if (state.honesty || state.session.mode !== 'tending') return state;
+  if ((minutes !== null && !isFocusLength(minutes)) || (habit !== null && !activeHabit(state, habit))) return state;
+  if (hour !== undefined && hour !== null && !isHourPlanet(state, hour)) return state;
+  const levels = hour === undefined ? planHour(state, habit) : hour;
+  const plan = { habit, hour: levels ?? state.plan.hour, length: minutes ?? 'untimed' } as const;
+  return { ...state, session: session('focus', at, habit, minutes, levels), plan, report: null };
+}
+
+/**
+ * Sets the plan's habit (null for none), its Hour, its length, or any of them,
+ * as the Begin focus sheet changes (spec 13, 15); a field not given is left as
+ * it was. With no Hour given, a newly set habit moves the Hour only as
+ * `planHour` says: to its planet when the plan has none or the habit is not
+ * yet worked; otherwise changing the habit leaves it. Refused outside
+ * tending, like the sheet, and for a habit not active, an Hour that may not
+ * be one or a length out of bounds, so the plan only ever holds what Begin
+ * focus could start.
+ */
+export function setPlan(state: GameState, habit: string | null | undefined, length: Length | undefined, hour?: Planet): GameState {
   if (state.session.mode !== 'tending') return state;
   if (habit !== undefined && habit !== null && !activeHabit(state, habit)) return state;
   if (length !== undefined && length !== 'untimed' && !isFocusLength(length)) return state;
-  if (habit === undefined && length === undefined) return state;
-  return { ...state, plan: { habit: habit === undefined ? state.plan.habit : habit, length: length ?? state.plan.length } };
+  if (hour !== undefined && !isHourPlanet(state, hour)) return state;
+  if (habit === undefined && length === undefined && hour === undefined) return state;
+  const nextHabit = habit === undefined ? state.plan.habit : habit;
+  // A plan with no habit and no Hour keeps none chosen, so a habit set later still brings its own.
+  const moved = nextHabit === null && state.plan.hour === null ? null : planHour(state, nextHabit);
+  return { ...state, plan: { habit: nextHabit, hour: hour ?? moved, length: length ?? state.plan.length } };
 }
 
 /** Pauses (`paused` true) or resumes a focus session; only focus pauses, and only a running one. */
@@ -152,25 +197,36 @@ export function pauseFocus(state: GameState, paused: boolean): GameState {
   return { ...state, session: { ...s, paused } };
 }
 
-/** `seconds` of provisional time earned on `planet` (none for null), with the production they held back: honey, Tide and the Spirit into the Stone. */
-export const away = (seconds: number, held: Num, tide: Num, planet: Planet | null, stone: Num = ZERO): Away => ({
+/**
+ * `seconds` of provisional time earned with `hour` as the Hour and on a habit
+ * of `practice` (none for null), with the production they held back: honey,
+ * Tide and the Spirit into the Stone.
+ */
+export const away = (seconds: number, held: Num, tide: Num, hour: Planet | null, stone: Num = ZERO, practice: Planet | null = null): Away => ({
   awaySeconds: seconds,
   held,
   tide,
-  planets: planet ? { [planet]: seconds } : {},
+  planets: hour ? { [hour]: seconds } : {},
+  dignity: practice && practice !== 'Sun' ? { [practice]: seconds } : {},
   diverted: ZERO,
   stone,
 });
 
+/** Two per-planet second counts as one. */
+function sum(a: Away['planets'], b: Away['planets']): Away['planets'] {
+  const planets: Partial<Record<Planet, number>> = { ...a };
+  for (const [p, seconds] of Object.entries(b) as [Planet, number][]) planets[p] = (planets[p] ?? 0) + seconds;
+  return planets;
+}
+
 /** Two stretches of provisional time as one, each planet's seconds kept apart. */
 export function join(a: Away, b: Away): Away {
-  const planets: Partial<Record<Planet, number>> = { ...a.planets };
-  for (const [p, seconds] of Object.entries(b.planets) as [Planet, number][]) planets[p] = (planets[p] ?? 0) + seconds;
   return {
     awaySeconds: a.awaySeconds + b.awaySeconds,
     held: add(a.held, b.held),
     tide: add(a.tide, b.tide),
-    planets,
+    planets: sum(a.planets, b.planets),
+    dignity: sum(a.dignity, b.dignity),
     diverted: add(a.diverted, b.diverted),
     stone: add(a.stone, b.stone),
   };
@@ -179,8 +235,8 @@ export function join(a: Away, b: Away): Away {
 /**
  * Credits `seconds` of focus time to `credited` and to ☉, which levels from
  * all credited focus (ADR 0011), and to each other planet its share in
- * `planets`. A ☉ share (a habit attuned to ☉ in a save not yet re-attuned) is
- * already in `seconds`, so it is not counted twice. Allowance follows from
+ * `planets`: the seconds it was the Hour (ADR 0012). A ☉ share is already in
+ * `seconds`, so it is not counted twice. Allowance follows from
  * planet time, so nothing else changes.
  */
 export function credit(state: GameState, seconds: number, planets: Away['planets']): GameState {
@@ -261,14 +317,16 @@ export function endFocus(ending: GameState, at: number): GameState {
   const honesty = owed && state.honesty ? join(state.honesty, owed) : (owed ?? state.honesty);
   // A visible ending is credited at once, so Kronos crystallises its cell now; hidden time waits for Working.
   const visible = !owed && s.trusted > 0 ? crystallise(state) : state;
-  // A session with no habit is reported on ☉, which it fed.
+  // A session with no habit is reported on ☉.
   const habit = habitById(state, s.habit);
   // Its trusted time joins its planet's Dignity now, so the hive's rates hold still through a session.
   const ended: GameState = { ...dignify(visible, habit ? { [habit.planet]: s.trusted } : {}), session: session('tending', at), honesty };
   const report: SessionReport = {
     kind: 'session',
     at,
+    ...(s.since === null ? {} : { start: s.since }),
     habit: habit?.id ?? null,
+    hour: s.hour,
     planet: habit?.planet ?? 'Sun',
     credited: s.trusted,
     honey: s.made,
@@ -288,8 +346,8 @@ function sessionConquest(state: GameState): SessionConquest | null {
 }
 
 /**
- * Answers the honesty report: Working credits its time (each planet its own
- * share, to its level and its Dignity) and applies the held production, its diversion absorbed by the
+ * Answers the honesty report: Working credits its time (its Hour's share to
+ * that planet's level, its habit's to that planet's Dignity) and applies the held production, its diversion absorbed by the
  * target (which may conquer it); Not working drops all of it. Either way
  * the session's result is then settled. Working also leaves Kronos's crystals.
  */
@@ -298,7 +356,7 @@ export function answerHonesty(state: GameState, working: boolean): GameState {
   if (!owed) return state;
   // Working credits the hidden time, so Kronos crystallises its cell before the held diversion may conquer.
   // Working adds the held time to each planet's Dignity too (spec 14).
-  const answered: GameState = { ...(working ? dignify(applyHeld(crystallise(state), owed), owed.planets) : state), honesty: null };
+  const answered: GameState = { ...(working ? dignify(applyHeld(crystallise(state), owed), owed.dignity) : state), honesty: null };
   const r = state.report;
   if (!r || r.kind !== 'session') return answered;
   if (!working) return settle(answered, r);
@@ -331,11 +389,11 @@ function answeredConquest(trusted: SessionConquest | null, before: GameState, af
  */
 function settle(state: GameState, result: SessionReport): GameState {
   const breather = bankedFor(result.credited);
-  const { at, habit, credited, honey } = result;
+  const { at, start, habit, hour, credited, honey } = result;
   return {
     ...state,
     report: { ...result, breather },
     banked: breather ?? state.banked,
-    history: [...state.history, { kind: 'session', at, habit, credited, honey }],
+    history: [...state.history, { kind: 'session', at, ...(start === undefined ? {} : { start }), habit, hour, credited, honey }],
   };
 }
