@@ -1,4 +1,81 @@
-/* The map's overlays (paths, the target, the selection, motes), the Inspector, auto-swarm and motion. Imported after rows.css; its reduced-motion rule is the last word on fades. */
+/* The map's overlays (the path letters, paths, the target, the selection, motes), the Inspector, auto-swarm and motion. Imported after rows.css; its reduced-motion rule is the last word on fades. */
+
+/*
+ * The path letters by the map (spec 14): a column over the map's left edge,
+ * grouped by arc, each group under a rule; on phones a row across its top.
+ * Each letter: lit full gold, unlit dim. The column passes clicks it does not
+ * take through to the map.
+ */
+.paths-strip {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.25rem;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  pointer-events: none;
+}
+
+.paths-strip .group {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 0 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--gold);
+  pointer-events: auto;
+}
+
+@media (max-width: 47.99rem), (max-height: 37.49rem) {
+  .paths-strip {
+    flex-direction: row;
+    top: 0.25rem;
+    right: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .paths-strip .group {
+    flex-direction: row;
+    border-top: 0;
+    border-left: 1px solid var(--gold);
+    padding: 0 0 0 0.25rem;
+  }
+}
+
+.paths-strip button {
+  border-color: transparent;
+  padding: 0.05rem 0.3rem;
+  min-width: 1.6rem;
+  color: var(--gold);
+  background: var(--ground);
+  opacity: 0.4;
+}
+
+.paths-strip button.lit {
+  opacity: 1;
+}
+
+/* The held glyph's preview: a path it would light or strengthen brightens (+), one it would break dims further (−). */
+.paths-strip button.gain {
+  opacity: 1;
+}
+
+.paths-strip button.loss {
+  opacity: 0.2;
+}
+
+/* The Highlight Exception: the letter of a path highlighted on the map takes violet with it (spec 13). */
+.paths-strip button.highlight {
+  color: var(--highlight);
+}
+
+.paths-strip button:hover {
+  border-color: var(--gold);
+  box-shadow: none;
+}
 
 /*
  * Active paths, drawn on highlight alone (spec 13): a line between linked

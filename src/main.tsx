@@ -17,6 +17,7 @@ import './ui/map.css';
 import './ui/rows.css';
 import './ui/marks.css';
 import './ui/views.css';
+import './ui/dayview.css';
 import './ui/habits.css';
 import './ui/grimoire.css';
 import './ui/layout.css';

@@ -183,8 +183,8 @@ function Strip({ day }: { day: Day }) {
             </text>
             {hour && (
               <g class="day-hour" data-hour={hour}>
-                <circle cx={mid} cy={LANE_TOP + LANE_H + HOUR_ROW / 2} r="7" />
-                <text x={mid} y={LANE_TOP + LANE_H + HOUR_ROW / 2 + 3.5} text-anchor="middle">
+                <circle cx={mid} cy={LANE_TOP + LANE_H + HOUR_ROW / 2} r="8.5" />
+                <text x={mid} y={LANE_TOP + LANE_H + HOUR_ROW / 2 + 4.5} text-anchor="middle">
                   {PLANET_SYMBOL[hour]}
                 </text>
               </g>
@@ -229,8 +229,8 @@ function Legend({ day }: { day: Day }) {
         <li>
           {swatch(
             <g class="day-hour">
-              <circle cx="22" cy="11" r="7" />
-              <text x="22" y="14.5" text-anchor="middle">
+              <circle cx="22" cy="11" r="8.5" />
+              <text x="22" y="15.5" text-anchor="middle">
                 ♃
               </text>
             </g>,

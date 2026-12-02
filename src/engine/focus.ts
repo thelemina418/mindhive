@@ -125,10 +125,8 @@ export const hourPlanets = (state: Pick<GameState, 'unsealed'>): readonly Planet
 export const isHourPlanet = (state: Pick<GameState, 'unsealed'>, planet: Planet): boolean => hourPlanets(state).includes(planet);
 
 /**
- * The Hour once a habit attuned to `planet` (undefined for none) is chosen
- * (spec 15): an Hour already chosen, `hour`, stays, so changing the habit
- * leaves it; with none yet, the habit's planet; with no habit either, none
- * (null).
+ * The Hour once a habit of `planet` (undefined for none) is chosen (spec 15):
+ * one already chosen, `hour`, stays; else the habit's planet; else none.
  */
 export function settledHour(state: Pick<GameState, 'unsealed'>, hour: Planet | null, planet: Planet | undefined): Planet | null {
   if (hour !== null && isHourPlanet(state, hour)) return hour;
@@ -139,11 +137,7 @@ export function settledHour(state: Pick<GameState, 'unsealed'>, hour: Planet | n
 export const chosenHour = (state: Pick<GameState, 'plan' | 'habits' | 'unsealed'>, habit: string | null): Planet | null =>
   settledHour(state, state.plan.hour, habitById(state, habit)?.planet);
 
-/**
- * The Hour a session begun on `habit` (the plan's by default) would level:
- * the plan's Hour, `chosenHour`; with none chosen and no habit, ☽, the first
- * planet that may be one, for that session only.
- */
+/** The Hour a session begun on `habit` would level: `chosenHour`, else ☽ (the first that may be one) for that session only. */
 export const planHour = (state: Pick<GameState, 'plan' | 'habits' | 'unsealed'>, habit: string | null = state.plan.habit): Planet =>
   chosenHour(state, habit) ?? hourPlanets(state)[0]!;
 
@@ -152,7 +146,7 @@ export const planHour = (state: Pick<GameState, 'plan' | 'habits' | 'unsealed'>,
  * focus (null for one saved before the Hour with no habit); otherwise the
  * plan's, which in a breather is the session that banked it.
  */
-export const hourPlanet = (state: Pick<GameState, 'plan' | 'habits' | 'unsealed' | 'session' | 'history'>): Planet | null =>
+export const hourPlanet = (state: Pick<GameState, 'plan' | 'habits' | 'unsealed' | 'session'>): Planet | null =>
   state.session.mode === 'focus' ? state.session.hour : planHour(state);
 
 /**
