@@ -20,20 +20,20 @@ describe.each(THIRDS)('%s’s third variety, %s: granted', (planet, third, first
   const at = (hours: number, arc?: 'Albedo' | 'Citrinitas') => withPlanet(planet, hours, arc);
 
   it('is available from level 7 in Citrinitas, after the first two', () => {
-    expect(availableVarieties(at(levelThreshold(7) - 0.01), planet)).toEqual(firstTwo);
-    expect(availableVarieties(at(levelThreshold(7)), planet)).toEqual([...firstTwo, third]);
-    expect(availableVarieties(at(levelThreshold(12), 'Albedo'), planet)).toEqual(firstTwo);
+    expect(availableVarieties(at(levelThreshold(7, planet) - 0.01), planet)).toEqual(firstTwo);
+    expect(availableVarieties(at(levelThreshold(7, planet)), planet)).toEqual([...firstTwo, third]);
+    expect(availableVarieties(at(levelThreshold(12, planet), 'Albedo'), planet)).toEqual(firstTwo);
   });
 
   it('is placed once granted, and refused before', () => {
     const place = (s: GameState) => apply(s, { type: 'place', variety: third, cell: { q: 1, r: 0 }, at: 0 }).hive.contents['1,0'];
-    expect(place(at(levelThreshold(7) - 0.01))).toBeUndefined();
-    expect(place(at(levelThreshold(7)))).toEqual({ kind: 'glyph', planet, variety: third });
+    expect(place(at(levelThreshold(7, planet) - 0.01))).toBeUndefined();
+    expect(place(at(levelThreshold(7, planet)))).toEqual({ kind: 'glyph', planet, variety: third });
   });
 
   it('reveals its Grimoire entry once granted, in place of the level-7 variety-to-come entry', () => {
-    expect(reveal(at(levelThreshold(7) - 0.01)).grimoire.appeared).not.toContain(third);
-    const appeared = reveal(at(levelThreshold(7))).grimoire.appeared;
+    expect(reveal(at(levelThreshold(7, planet) - 0.01)).grimoire.appeared).not.toContain(third);
+    const appeared = reveal(at(levelThreshold(7, planet))).grimoire.appeared;
     expect(appeared).toContain(third);
     expect(appeared).not.toContain(`${planet} 7`);
   });

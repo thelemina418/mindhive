@@ -55,7 +55,7 @@ export function allowedPlanets(state: Judged): readonly Planet[] {
  * `planet`: the tuning table (☉'s own, `sunLevels`, since ☉ levels from all
  * focus), then each gap one hour longer than the last.
  */
-export function levelThreshold(level: number, planet?: Planet): number {
+export function levelThreshold(level: number, planet: Planet): number {
   const table = planet === 'Sun' ? TUNING.sunLevels : TUNING.planetLevels;
   if (level <= table.length) return table[level - 1]!;
   let hours = table[table.length - 1]!;
@@ -64,8 +64,8 @@ export function levelThreshold(level: number, planet?: Planet): number {
   return hours;
 }
 
-/** The planet level `seconds` of credited time on `planet` reaches (☉ by its own table). */
-export function planetLevel(seconds: number, planet?: Planet): number {
+/** The planet level `seconds` of credited time on `planet` reaches (☉ by its own table, so `planet` is always given). */
+export function planetLevel(seconds: number, planet: Planet): number {
   let level = 0;
   while (seconds >= levelThreshold(level + 1, planet) * 3600) level++;
   return level;

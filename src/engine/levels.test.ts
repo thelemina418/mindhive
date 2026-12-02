@@ -6,25 +6,25 @@ const H = 3600;
 
 describe('planetLevel', () => {
   it('is 0 below half an hour and 1 at half an hour', () => {
-    expect(planetLevel(0)).toBe(0);
-    expect(planetLevel(0.5 * H - 1)).toBe(0);
-    expect(planetLevel(0.5 * H)).toBe(1);
+    expect(planetLevel(0, 'Moon')).toBe(0);
+    expect(planetLevel(0.5 * H - 1, 'Moon')).toBe(0);
+    expect(planetLevel(0.5 * H, 'Moon')).toBe(1);
   });
 
   it('follows the table 0.5, 1.5, 3, 5, 8, 12, 17h', () => {
     const table = [0.5, 1.5, 3, 5, 8, 12, 17];
     table.forEach((hours, i) => {
-      expect(planetLevel(hours * H)).toBe(i + 1);
-      expect(planetLevel(hours * H - 1)).toBe(i);
+      expect(planetLevel(hours * H, 'Moon')).toBe(i + 1);
+      expect(planetLevel(hours * H - 1, 'Moon')).toBe(i);
     });
   });
 
   it('beyond the table, each gap grows by one hour more than the last: 23, 30, 38h', () => {
-    expect(planetLevel(23 * H - 1)).toBe(7);
-    expect(planetLevel(23 * H)).toBe(8);
-    expect(planetLevel(30 * H)).toBe(9);
-    expect(planetLevel(38 * H - 1)).toBe(9);
-    expect(planetLevel(38 * H)).toBe(10);
+    expect(planetLevel(23 * H - 1, 'Moon')).toBe(7);
+    expect(planetLevel(23 * H, 'Moon')).toBe(8);
+    expect(planetLevel(30 * H, 'Moon')).toBe(9);
+    expect(planetLevel(38 * H - 1, 'Moon')).toBe(9);
+    expect(planetLevel(38 * H, 'Moon')).toBe(10);
   });
 });
 
