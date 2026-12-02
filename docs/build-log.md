@@ -2747,7 +2747,7 @@ The maintainer ruled (2026-12-02) that the re-derivation happens in this spec. T
 
 **Met**: every plain-player arc hour inside its window on all five seeds, for the first time since #110.
 
-**The searching player's ♂ guard** (60h, the guard test's runs): it unseals ♂ in hives 3, 2, 3, 2 and 2 on seeds 1, 4, 5, 7 and 42, against the plain player's hive 3 on each. Seed 7's guard holds again.
+**The searching player's ♂ guard** (60h, the guard test's runs): it unseals ♂ in hives 3, 2, 3, 2 and 2 on seeds 1, 4, 5, 7 and 42, against the plain player's hive 3 on each. Seed 7's guard holds again. The searching guards over the crossing and the Stone (`PACE_SEARCHING=1`, seed 42) pass too, on the code merged with #124's Hour.
 
 **Pins re-recorded**: `registry.test.ts` (the review-fix runs, First swarm and the Albedo arc, both players), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones), `run.test.ts` (seed 42 swarms at 10.0h), and three engine and UI pins of resistance: `generate.test.ts` (Nigredo's table), `shells.test.ts` (the Nigredo and Albedo hive digests; with every resistance left out their draws are unchanged), `Inspector.test.tsx` (a ring-2 qliphah reads 7 000) and `swarm.test.tsx` (its fixture's 600 jelly now passes the ♄ gate, so it pays 500). **Restored**: the crossing inside 125–145h and ♄ unsealed inside 60h ± 3h (skipped since #110), the Stone inside 235–265h and the searching guard on seed 7 (skipped since #125). A test holds the new Nigredo and Albedo tables and `saturnJelly`.
 
