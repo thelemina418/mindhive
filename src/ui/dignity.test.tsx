@@ -1,8 +1,8 @@
 /** Dignity in the UI (spec 14): the honey breakdown, the standing modifiers, the planet Inspector and the Swarm dialog. */
 import { describe, expect, it } from 'vitest';
 import { honeyLines, inspectPlanet, inspectQueenLevels } from './inspectReadouts';
-import { dignityPips } from './PlanetRow';
-import { apply, hiveRates, initialState, unsealedPlanets, SWARM, type Action, type GameState, type Hex } from '../engine/engine';
+import { dignityPips } from './format';
+import { apply, hiveRates, initialState, SWARM, type Action, type GameState, type Hex } from '../engine/engine';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -56,12 +56,13 @@ describe('Dignity in the UI', () => {
     expect(inspectPlanet('Moon', archived)).toContain('Dignity none · no habit');
   });
 
-  it('every unsealed planet but ☉ shows a Dignity line; ☉ and sealed planets none', () => {
+  it('every planet but ☉ shows a Dignity line, sealed ones included; ☉ none', () => {
     const s = initialState();
     for (const p of ['Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Sun'] as const) {
       const has = inspectPlanet(p, s).some((l) => l.startsWith('Dignity'));
-      expect(has, p).toBe(p !== 'Sun' && unsealedPlanets(s).includes(p));
+      expect(has, p).toBe(p !== 'Sun');
     }
+    expect(inspectPlanet('Saturn', s)).toContain('Dignity none · no habit');
   });
 
   it('the Swarm dialog’s Resets list includes Dignity', () => {

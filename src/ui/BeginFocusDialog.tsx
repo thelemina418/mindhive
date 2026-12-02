@@ -10,7 +10,7 @@ import {
   isFocusLength,
   levelProgress,
   planetDignity,
-  planHour,
+  settledHour,
   nameTaken,
   nextHabitId,
   PLANET_SYMBOL,
@@ -27,8 +27,11 @@ const LENGTHS = TUNING.focusLengths;
 export interface BeginDraft {
   /** The chosen habit's id, or null for no habit: the session builds no Dignity. */
   readonly habit: string | null;
-  /** The chosen Hour (spec 15): the planet the session levels, beside ☉. */
-  readonly hour: Planet;
+  /**
+   * The Hour chosen so far (spec 15), the planet the session levels beside ☉;
+   * null while none is, when the habit's planet stands in (`draftHour`).
+   */
+  readonly hour: Planet | null;
   /** A habit being made inline with `+ New habit`, which Begin creates first; else null. */
   readonly creating: { readonly name: string; readonly planet: Planet } | null;
   /** The chosen preset length in minutes, used while `custom` is null and `untimed` false. */
@@ -98,7 +101,9 @@ export function beginFromDraft(state: GameState, d: BeginDraft, dispatch: (actio
     habit = nextHabitId(state);
     dispatch({ type: 'createHabit', name: d.creating.name.trim(), planet: d.creating.planet, at });
   }
-  dispatch({ type: 'beginFocus', habit, minutes: lengthOf(d), hour: d.hour, at });
+  // With no Hour chosen and no habit, the engine begins on ☽ for this session only.
+  const hour = settledHour(state, d.hour, draftPlanet(state, d));
+  dispatch({ type: 'beginFocus', habit, minutes: lengthOf(d), ...(hour === null ? {} : { hour }), at });
   return true;
 }
 
@@ -113,20 +118,24 @@ function writePlan(state: GameState, d: BeginDraft, dispatch: (action: Action) =
   const length = minutes === null ? 'untimed' : isFocusLength(minutes) ? minutes : undefined;
   // setPlan leaves a field given as undefined as it was.
   // The Hour a habit still being made brought waits for it, as the habit does.
-  dispatch({ type: 'setPlan', habit, length, hour: d.creating ? undefined : d.hour, at });
+  dispatch({ type: 'setPlan', habit, length, hour: d.creating ? undefined : (d.hour ?? undefined), at });
 }
 
+/** The planet of the draft's habit, the chosen one or one being made; undefined for none. */
+const draftPlanet = (state: GameState, d: BeginDraft): Planet | undefined => (d.creating ? d.creating.planet : habitById(state, d.habit)?.planet);
+
+/** The Hour the draft would begin on: the one chosen (`settledHour`), else ☽, the first that may be one. */
+export const draftHour = (state: GameState, d: BeginDraft): Planet => settledHour(state, d.hour, draftPlanet(state, d)) ?? (hourPlanets(state)[0] as Planet);
+
 /**
- * The draft after `change`, its Hour moved as the plan would move it (spec 15):
- * to a newly chosen habit's planet when that habit is not yet worked (a habit
- * being made included), otherwise left as chosen.
+ * The draft after `change` (spec 15): choosing an existing habit while no
+ * Hour is chosen sets it to that habit's planet, as `setPlan` does; after
+ * that only choosing an Hour changes it. A habit being made only stands in.
  */
 function withHour(state: GameState, d: BeginDraft, change: Partial<BeginDraft>): BeginDraft {
   const next = { ...d, ...change };
-  if (change.hour !== undefined) return next;
-  if (next.creating && (change.creating !== undefined || !d.creating)) return { ...next, hour: next.creating.planet };
-  if (change.habit === undefined || change.habit === d.habit) return next;
-  return { ...next, hour: planHour({ ...state, plan: { ...state.plan, habit: d.habit, hour: d.hour } }, next.habit) };
+  if (change.hour !== undefined || next.creating || change.habit === undefined) return next;
+  return { ...next, hour: settledHour(state, d.hour, habitById(state, next.habit)?.planet) };
 }
 
 /**
@@ -138,9 +147,10 @@ export function hourReadout(state: GameState, d: BeginDraft): string {
   const named = d.creating ? { name: d.creating.name.trim() || 'New habit', planet: d.creating.planet } : habitById(state, d.habit);
   const dignity = named && planetDignity(state, named.planet);
   const practice = named && dignity ? `${named.name} · ${PLANET_SYMBOL[named.planet]} Dignity ${dignity.hours > 0 ? multiplierReadout(dignity.factor) : 'none'}` : 'No habit';
-  const p = levelProgress(state, d.hour);
+  const hour = draftHour(state, d);
+  const p = levelProgress(state, hour);
   const left = Math.max(0, p.next - p.hours);
-  return `${practice} · Hour ${PLANET_SYMBOL[d.hour]} (${p.level} → ${p.level + 1} in ${(Math.ceil(left * 10 - 1e-9) / 10).toFixed(1)} h)`;
+  return `${practice} · Hour ${PLANET_SYMBOL[hour]} (${p.level} → ${p.level + 1} in ${(Math.ceil(left * 10 - 1e-9) / 10).toFixed(1)} h)`;
 }
 
 /** A new habit's starting choice: no name yet, attuned to the first planet that may take one. */
@@ -159,7 +169,7 @@ export function openDraft(state: GameState): BeginDraft {
   const preset = typeof length === 'number' && LENGTHS.presets.includes(length);
   return {
     habit,
-    hour: planHour(state, habit),
+    hour: settledHour(state, state.plan.hour, undefined),
     creating: null,
     minutes: preset ? length : LENGTHS.presets[0]!,
     custom: typeof length === 'number' && !preset ? String(length) : null,
@@ -247,9 +257,9 @@ export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDial
           Hour
         </label>
         <div class="control hour">
-          <select id="begin-hour" name="hour" value={d.hour} onInput={(e) => set({ hour: valueOf(e) as Planet })}>
+          <select id="begin-hour" name="hour" value={draftHour(state, d)} onInput={(e) => set({ hour: valueOf(e) as Planet })}>
             {hourPlanets(state).map((p) => (
-              <option key={p} value={p} selected={p === d.hour}>{`${PLANET_SYMBOL[p]} ${p}`}</option>
+              <option key={p} value={p} selected={p === draftHour(state, d)}>{`${PLANET_SYMBOL[p]} ${p}`}</option>
             ))}
           </select>
         </div>

@@ -1,9 +1,8 @@
 import { fmt, fmtRate } from '../engine/num';
-import { endLabel, FLOAT_SLACK, ELEMENT_SYMBOL, multiplierReadout, percent } from './format';
+import { dignityPips, endLabel, FLOAT_SLACK, ELEMENT_SYMBOL, multiplierReadout, percent } from './format';
 import { standingLines } from './standingModifiers';
 import { decanReadout, signReadout } from './zodiacReadout';
 import { queenEffectLine, queenReadout } from './queenReadout';
-import { dignityPips } from './PlanetRow';
 import {
   decanInfo,
   elementBonus,
@@ -84,17 +83,17 @@ function needs([a, b]: readonly [PathEnd, PathEnd], hive: Hive): string {
 /**
  * The Inspector's readout for `path`, in any mode: its letter, name, ends and
  * trump; its one effect sentence, the base number written in; while active,
- * its strength, by which that number is scaled, and its links; while not,
+ * its strength, by which that number is scaled, and its touching pairs; while not,
  * what would light it. Pure: the path, the rates and the hive in, lines out.
  */
 export function inspectPath(path: PathName, rates: HiveRates, hive: Hive): string[] {
   const { letter, ends, trump, effect } = PATHS[path];
   const active = rates.paths.find((p) => p.path === path);
-  const links = active?.links.length ?? 0;
+  const pairs = active?.pairs.length ?? 0;
   return [
     `${letter} ${path} · ${endLabel(ends[0])}–${endLabel(ends[1])} · ${trump}`,
     effect,
-    ...(active ? [`Active · ${multiplierReadout(active.strength)} · ${links} ${links === 1 ? 'link' : 'links'}`] : ['Not active', needs(ends, hive)]),
+    ...(active ? [`Active · ${multiplierReadout(active.strength)} · ${pairs} touching ${pairs === 1 ? 'pair' : 'pairs'}`] : ['Not active', needs(ends, hive)]),
   ];
 }
 
@@ -217,9 +216,9 @@ function dignityLine(state: GameState, planet: Planet): string {
 /**
  * The Inspector's readout for a planet of the planet row (spec 10): its name
  * and level, `sealed` while it is; its progress to the next level; its
- * allowance left of all of it; while rectified, by how much; but for ☉ and
- * while unsealed, its Dignity in full (spec 15); and while
- * sealed, the sanctum whose conquest unseals it. Pure.
+ * allowance left of all of it; while rectified, by how much; but for ☉,
+ * its Dignity in full, sealed or not (spec 15); and while sealed, the
+ * sanctum whose conquest unseals it. Pure.
  */
 export function inspectPlanet(planet: Planet, state: GameState): string[] {
   const glyph = PLANET_SYMBOL[planet];
@@ -230,7 +229,7 @@ export function inspectPlanet(planet: Planet, state: GameState): string[] {
     `${hoursOf(p.hours)}h of ${hoursOf(p.next)}h to Lv ${p.level + 1}`,
     `${remaining(state, planet)} left of ${planetAllowance(state, planet)}`,
     ...(planetRectified(state.hive, planet) ? [`${glyph} rectified until the swarm · ${multiplierReadout(TUNING.rectified.planet)}`] : []),
-    ...(planet !== 'Sun' && !sealed ? [dignityLine(state, planet)] : []),
+    ...(planet !== 'Sun' ? [dignityLine(state, planet)] : []),
     ...(sealed ? [`Unsealed by conquering ${sanctumName(planet)}`] : []),
   ];
 }

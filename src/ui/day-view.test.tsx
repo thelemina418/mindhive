@@ -57,6 +57,17 @@ describe('the day view', () => {
     expect(u.marks('session').map((n) => n.props['aria-label'])).toEqual(['08:30–09:00 · Writing ☿ · Hour ☿ · 30 min', '11:00–12:00 · Writing ☿ · Hour ♃ · 60 min']);
   });
 
+  it('writes no Hour for a session that had none, never ☉', () => {
+    const s = played();
+    const old = { ...s, history: [...s.history, { kind: 'session' as const, at: 5 * DAY + 15 * HOUR, start: 5 * DAY + 14 * HOUR, habit: null, hour: null, credited: 3600, honey: D(1) }] };
+    expect(ui(old).marks('session').map((n) => n.props['aria-label']).at(-1)).toBe('14:00–15:00 · No habit · ☉ · 60 min');
+  });
+
+  it('keys the Hour glyph with its planet', () => {
+    const legend = textContent(ui(played()).find((n) => n.type === 'ul' && n.props.class === 'day-legend')[0]!);
+    expect(legend).toContain('Hour ♃, where it differs from the habit’s planet');
+  });
+
   it('opens a day’s strip when that day is clicked in the 30-day chart', () => {
     const u = ui(played());
     u.click('d3, 60 min');

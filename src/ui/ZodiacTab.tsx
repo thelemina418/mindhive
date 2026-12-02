@@ -1,3 +1,4 @@
+import { glanceHandlers } from './glance';
 import { textPresentation } from './glyph';
 import { affords, decanCellReadout, signGlyph, signReadout } from './zodiacReadout';
 import { affordableCounts, decanAffordable, decanMaxBuy, DECANS, signAffordable, signOpen, signRectified, SIGNS, type Action, type Decan, type GameState, type Sign } from '../engine/engine';
@@ -53,10 +54,7 @@ function buyCell(affordable: boolean, buying: boolean, select: () => void, buy: 
   const enabled = buying && affordable;
   return {
     'aria-disabled': enabled ? undefined : true,
-    onPointerEnter: () => preview(true),
-    onPointerLeave: () => preview(false),
-    onFocus: () => preview(true),
-    onBlur: () => preview(false),
+    ...glanceHandlers(preview),
     onClick: (e: { shiftKey: boolean }) => {
       select();
       if (enabled) buy(e.shiftKey);

@@ -338,7 +338,7 @@ describe('App', () => {
       it('opens a new plan on its habit’s planet', () => {
         const u = ui(running());
         u.click('Begin focus');
-        expect(u.begin.value!.hour).toBe('Mars');
+        expect(text(u.html())).toContain('Hour ♂');
       });
 
       it('names both planets: the habit’s with its Dignity, and the Hour with its level progress', () => {
@@ -372,10 +372,35 @@ describe('App', () => {
         (find((n) => n.type === 'button' && n.props.children === 'Begin focus')[0]!.props.onClick as () => void)();
         choose('hour', 'Jupiter');
         expect(host.state.value.plan).toMatchObject({ habit: 'h1', hour: 'Jupiter' });
-        // Reading has not been worked yet, so it brings its own planet (spec 15).
+        // Reading has not been worked yet; the Hour chosen stays all the same (spec 15).
+        choose('habit', 'h2');
+        expect(host.state.value.plan).toMatchObject({ habit: 'h2', hour: 'Jupiter' });
+        expect(begin.value!.hour).toBe('Jupiter');
+      });
+
+      it('with no Hour chosen yet, the first habit chosen sets it, and changing the habit then leaves it', () => {
+        const host = createHost(apply(running(), { type: 'createHabit', name: 'Reading', planet: 'Moon', at: 0 }), 0);
+        const begin = signal<BeginDraft | null>(null);
+        const find = (match: (n: VNode<Record<string, unknown>>) => boolean) =>
+          findAll(App({ state: host.state, dispatch: host.dispatch, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null), begin }), match as never);
+        const choose = (name: string, value: string) => (find((n) => n.props.name === name)[0]!.props.onInput as (e: unknown) => void)({ currentTarget: { value } });
+        (find((n) => n.type === 'button' && n.props.children === 'Begin focus')[0]!.props.onClick as () => void)();
+        // The sheet opens on Running ♂ with no Hour chosen yet.
+        expect(begin.value).toMatchObject({ habit: 'h1', hour: null });
         choose('habit', 'h2');
         expect(host.state.value.plan).toMatchObject({ habit: 'h2', hour: 'Moon' });
+        choose('habit', 'h1');
+        expect(host.state.value.plan).toMatchObject({ habit: 'h1', hour: 'Moon' });
         expect(begin.value!.hour).toBe('Moon');
+      });
+
+      it('with no habit and no Hour chosen, begins on ☽ without choosing it', () => {
+        const u = ui(running());
+        u.click('Begin focus');
+        u.choose('habit', '');
+        expect(text(u.html())).toContain('No habit · Hour ☽');
+        u.click('Begin');
+        expect(u.sent).toEqual([{ type: 'beginFocus', habit: null, minutes: 25, at: 42 }]);
       });
     });
   });

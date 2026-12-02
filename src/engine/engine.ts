@@ -19,7 +19,7 @@ import { autoSwarm, setAutoSwarm } from './auto-swarm';
 import { seeFinale } from './finale';
 import { seeOpening } from './opening';
 import { buyDecan, revealDecans } from './decans';
-import { earn, session, sessionPlanet, type Action, type GameState, type Mode } from './state';
+import { earn, session, sessionHabitPlanet, type Action, type GameState, type Mode } from './state';
 
 export * from './hive';
 export { FIRST_SEED, generateHive, swarmHardening } from './generate';
@@ -28,7 +28,7 @@ export * from './routing';
 export { honeyBreakdown, type BreakdownRow, type HoneyBreakdown } from './breakdown';
 export * from './state';
 export type { ActivePath } from './paths';
-export { chokmahCell, endPlaced, linksBetween, MALKUTH_RING, pathCells } from './paths';
+export { chokmahCell, endPlaced, touchingPairs, MALKUTH_RING, pathCells } from './paths';
 export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAllowance } from './placement';
 export { reachesTarget, canTarget, isTargetable, motesOf, targetUnlocked, type Mote } from './target';
 export { abyssDrawn, arcOf, arcReached, fillsStone, inRubedo, inTheAbyss, arcRules, isMapped, type ArcRules } from './arc';
@@ -38,11 +38,11 @@ export { canSwarm, foundedHive, jellyGain, SWARM, type SwarmItem } from './swarm
 export { disclosure, type Disclosed } from './disclosure';
 export { arcReadout, fogReadout, JELLY_GATES, nextJellyGate, type ArcReadout, type JellyGate } from './readouts';
 export { absorbedShare, divertedInto, nextAutoTarget, unabsorbed } from './conquest';
-export { almanac, dayView, type Almanac, type AlmanacDay, type DayBlock, type DayView, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type LocalDay } from './almanac';
+export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type DayBlock, type DayView, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type LocalDay } from './almanac';
 export { CONCEPTS, ROUTES_ENTRY, grimoireEntries, grimoireSections, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry, type GrimoireSection } from './grimoire';
 export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
 export { attunablePlanets, breaksRules, habitsComply, isIntention, mayRestore, nameTaken, nextHabitId, practiceMayChange, unsealedPlanets } from './habits';
-export { bankedFor, elapsedSeconds, hourPlanet, hourPlanets, isFocusLength, isHourPlanet, planHour, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
+export { bankedFor, elapsedSeconds, hourPlanet, hourPlanets, isFocusLength, isHourPlanet, planHour, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather, settledHour } from './focus';
 export { breatherLength } from './breather';
 export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
 export { seeFinale, showsFinale } from './finale';
@@ -404,7 +404,7 @@ function produceAtCurrentRates(state: GameState, seconds: number, mode: Producin
   // The Hour levels (ADR 0012); the habit's planet builds Dignity, joined as the time settles.
   const hour: Planet | null = s.hour;
   if (holdsAway(state)) {
-    const held = away(seconds, made, fixed, hour, spirit, sessionPlanet(state));
+    const held = away(seconds, made, fixed, hour, spirit, sessionHabitPlanet(state));
     if (holdsInStretch(state)) return { ...state, session: { ...s, stretch: join(s.stretch, held) } };
     return { ...state, session: { ...s, provisional: join(s.provisional, held) } };
   }

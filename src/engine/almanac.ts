@@ -101,9 +101,12 @@ function lastDayTimes(now: number, localDay: LocalDay, count: number): number[] 
   return times;
 }
 
+/** The Almanac's now: the state's clock, the last time the host brought it up to, else the last entry's time. */
+export const almanacNow = (state: Pick<GameState, 'clock' | 'history'>): number => state.clock ?? state.history[state.history.length - 1]?.at ?? 0;
+
 /** "Today" is the day of the state's clock: the last time the host brought it up to. */
 export function almanac(state: GameState, localDay: LocalDay): Almanac {
-  const now = state.clock ?? state.history[state.history.length - 1]?.at ?? 0;
+  const now = almanacNow(state);
   const month = lastDays(now, localDay, 30);
 
   const sessions = state.history.filter(isSession);
@@ -194,27 +197,14 @@ export interface DayView {
   readonly blocks: readonly DayBlock[];
 }
 
-/** The first ms at which `localDay` reads other than it does at `from`, searching up to `limit` (exclusive) for the change. */
-function dayChange(localDay: LocalDay, from: number, limit: number): number {
-  const day = localDay(from);
-  let lo = from;
-  let hi = limit;
-  while (hi - lo > 1) {
-    const mid = Math.floor((lo + hi) / 2);
-    if (localDay(mid) === day) lo = mid;
-    else hi = mid;
-  }
-  return hi;
-}
+/** A day's longest span, in ms, with slack for a clock change. */
+const SPAN = 26 * 3_600_000;
 
-/** The first ms at which `localDay` reads as it does at `at`. */
-function dayStart(localDay: LocalDay, at: number): number {
-  const day = localDay(at);
-  let lo = at - 26 * 3_600_000;
-  let hi = at;
+/** The first ms in (`lo`, `hi`] at which `past` holds, given it fails at `lo`, holds at `hi` and never fails again once it holds. */
+function firstWhere(lo: number, hi: number, past: (ms: number) => boolean): number {
   while (hi - lo > 1) {
     const mid = Math.floor((lo + hi) / 2);
-    if (localDay(mid) === day) hi = mid;
+    if (past(mid)) hi = mid;
     else lo = mid;
   }
   return hi;
@@ -228,10 +218,11 @@ function dayStart(localDay: LocalDay, at: number): number {
  * nothing. A day outside the last 30 shows today.
  */
 export function dayView(state: GameState, localDay: LocalDay, day: string): DayView {
-  const now = state.clock ?? state.history[state.history.length - 1]?.at ?? 0;
+  const now = almanacNow(state);
   const inDay = lastDayTimes(now, localDay, 30).find((t) => localDay(t) === day) ?? now;
-  const start = dayStart(localDay, inDay);
-  const end = dayChange(localDay, inDay, inDay + 26 * 3_600_000);
+  const shown = localDay(inDay);
+  const start = firstWhere(inDay - SPAN, inDay, (ms) => localDay(ms) === shown);
+  const end = firstWhere(inDay, inDay + SPAN, (ms) => localDay(ms) !== shown);
 
   const planetOf = (habit: string | null): Planet => habitById(state, habit)?.planet ?? 'Sun';
   const sessionBlock = (e: SessionEntry, from: number, to: number, credited: number): DayBlock => ({

@@ -3,7 +3,7 @@ import { absorbedShare, advance, canTarget, advanceTo, apply, goal, hiveRates, i
 import type { Num } from './num';
 
 /**
- * Begins a focus session of `minutes` at `at` (ms) with no habit: it feeds ☉
+ * Begins a focus session of `minutes` at `at` (ms) with no habit: it levels ☉
  * alone and gives the hive no Dignity (spec 14), so the worked examples' rates hold across sessions.
  */
 const startFocus = (s: GameState, at: number, minutes: number | null = 25): GameState => apply(s, { type: 'beginFocus', habit: null, minutes, at });

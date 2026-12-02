@@ -124,30 +124,29 @@ export const hourPlanets = (state: Pick<GameState, 'unsealed'>): readonly Planet
 /** Whether `planet` may be a session's Hour: unsealed, and not ☉. */
 export const isHourPlanet = (state: Pick<GameState, 'unsealed'>, planet: Planet): boolean => hourPlanets(state).includes(planet);
 
-/** Whether no focus session has been worked on habit `id` yet. */
-const unworked = (state: Pick<GameState, 'history'>, id: string): boolean => !state.history.some((e) => e.kind === 'session' && e.habit === id);
-
 /**
- * The Hour a session begun on `habit` (the plan's by default) would level
- * (spec 15): a habit not yet worked, newly chosen, starts on its own planet;
- * otherwise the plan's Hour once one is chosen, so changing the habit leaves
- * it; else the habit's planet; else ☽, the first planet that may be one.
+ * The Hour once a habit of `planet` (undefined for none) is chosen (spec 15):
+ * one already chosen, `hour`, stays; else the habit's planet; else none.
  */
-export function planHour(state: Pick<GameState, 'plan' | 'habits' | 'unsealed' | 'history'>, habit: string | null = state.plan.habit): Planet {
-  const own = habitById(state, habit)?.planet;
-  const ownFits = own !== undefined && isHourPlanet(state, own);
-  if (ownFits && habit !== state.plan.habit && unworked(state, habit!)) return own;
-  const chosen = state.plan.hour;
-  if (chosen !== null && isHourPlanet(state, chosen)) return chosen;
-  return ownFits ? own : hourPlanets(state)[0]!;
+export function settledHour(state: Pick<GameState, 'unsealed'>, hour: Planet | null, planet: Planet | undefined): Planet | null {
+  if (hour !== null && isHourPlanet(state, hour)) return hour;
+  return planet !== undefined && isHourPlanet(state, planet) ? planet : null;
 }
+
+/** The plan's Hour once `habit` is chosen: `settledHour` from the plan's. */
+export const chosenHour = (state: Pick<GameState, 'plan' | 'habits' | 'unsealed'>, habit: string | null): Planet | null =>
+  settledHour(state, state.plan.hour, habitById(state, habit)?.planet);
+
+/** The Hour a session begun on `habit` would level: `chosenHour`, else ☽ (the first that may be one) for that session only. */
+export const planHour = (state: Pick<GameState, 'plan' | 'habits' | 'unsealed'>, habit: string | null = state.plan.habit): Planet =>
+  chosenHour(state, habit) ?? hourPlanets(state)[0]!;
 
 /**
  * The planet being levelled now, beside ☉ (spec 15): the session's Hour in
  * focus (null for one saved before the Hour with no habit); otherwise the
  * plan's, which in a breather is the session that banked it.
  */
-export const hourPlanet = (state: Pick<GameState, 'plan' | 'habits' | 'unsealed' | 'session' | 'history'>): Planet | null =>
+export const hourPlanet = (state: Pick<GameState, 'plan' | 'habits' | 'unsealed' | 'session'>): Planet | null =>
   state.session.mode === 'focus' ? state.session.hour : planHour(state);
 
 /**
@@ -164,16 +163,16 @@ export function beginFocus(state: GameState, habit: string | null, minutes: numb
   if ((minutes !== null && !isFocusLength(minutes)) || (habit !== null && !activeHabit(state, habit))) return state;
   if (hour !== undefined && hour !== null && !isHourPlanet(state, hour)) return state;
   const levels = hour === undefined ? planHour(state, habit) : hour;
-  const plan = { habit, hour: levels ?? state.plan.hour, length: minutes ?? 'untimed' } as const;
+  // ☽ standing in for no Hour chosen is not a choice: the plan keeps none.
+  const plan = { habit, hour: hour === undefined ? chosenHour(state, habit) : (hour ?? state.plan.hour), length: minutes ?? 'untimed' } as const;
   return { ...state, session: session('focus', at, habit, minutes, levels), plan, report: null };
 }
 
 /**
  * Sets the plan's habit (null for none), its Hour, its length, or any of them,
  * as the Begin focus sheet changes (spec 13, 15); a field not given is left as
- * it was. With no Hour given, a newly set habit moves the Hour only as
- * `planHour` says: to its planet when the plan has none or the habit is not
- * yet worked; otherwise changing the habit leaves it. Refused outside
+ * it was. With no Hour given, the Hour is as `chosenHour` says: a habit sets
+ * it only while the plan has none, so changing the habit leaves it. Refused outside
  * tending, like the sheet, and for a habit not active, an Hour that may not
  * be one or a length out of bounds, so the plan only ever holds what Begin
  * focus could start.
@@ -185,9 +184,7 @@ export function setPlan(state: GameState, habit: string | null | undefined, leng
   if (hour !== undefined && !isHourPlanet(state, hour)) return state;
   if (habit === undefined && length === undefined && hour === undefined) return state;
   const nextHabit = habit === undefined ? state.plan.habit : habit;
-  // A plan with no habit and no Hour keeps none chosen, so a habit set later still brings its own.
-  const moved = nextHabit === null && state.plan.hour === null ? null : planHour(state, nextHabit);
-  return { ...state, plan: { habit: nextHabit, hour: hour ?? moved, length: length ?? state.plan.length } };
+  return { ...state, plan: { habit: nextHabit, hour: hour ?? chosenHour(state, nextHabit), length: length ?? state.plan.length } };
 }
 
 /** Pauses (`paused` true) or resumes a focus session; only focus pauses, and only a running one. */

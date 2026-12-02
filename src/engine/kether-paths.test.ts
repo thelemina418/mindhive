@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chokmahCell, grimoireEntries, hiveRates, linksBetween, PATHS, reveal, type GameState, type Variety } from './engine';
+import { chokmahCell, grimoireEntries, hiveRates, touchingPairs, PATHS, reveal, type GameState, type Variety } from './engine';
 import { afterSaturn, laid } from './spirit.test-helper';
 
 /** Citrinitas with the Abyss crossed: Rubedo. */
@@ -39,7 +39,7 @@ describe('the two Kether paths', () => {
 
   it('draws each link from the Heart to the glyph', () => {
     const gimel = hiveRates(laid({ '1,0': 'Conduit', '2,0': 'Sol' }, rubedo())).paths.find((p) => p.path === 'Gimel');
-    expect(gimel?.links).toEqual([[{ q: 0, r: 0 }, { q: 2, r: 0 }]]);
+    expect(gimel?.pairs).toEqual([[{ q: 0, r: 0 }, { q: 2, r: 0 }]]);
   });
 
   it('leaves the thirteen earlier paths as they were in Rubedo', () => {
@@ -118,7 +118,7 @@ describe('the anchor rule (spec 15): touched on or beside, or joined by Conduits
     const s = laid(layout, rubedo());
     return { ...s, hive: { ...s.hive, sanctums: { ...s.hive.sanctums, Supernals: '5,0' } } };
   };
-  const links = (layout: Record<string, Variety | 'Conduit'>, ends: Parameters<typeof linksBetween>[1]) => linksBetween(atTheRim(layout).hive, ends);
+  const links = (layout: Record<string, Variety | 'Conduit'>, ends: Parameters<typeof touchingPairs>[1]) => touchingPairs(atTheRim(layout).hive, ends);
 
   it('finds the Supernals cell for Chokmah', () => {
     expect(chokmahCell(atTheRim({}).hive)).toBe('5,0');

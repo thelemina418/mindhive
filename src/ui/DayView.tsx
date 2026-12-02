@@ -1,5 +1,5 @@
 import { signal } from '@preact/signals';
-import { dayView, PLANET_SYMBOL, type DayBlock, type DayView as Day, type GameState, type LocalDay, type Planet } from '../engine/engine';
+import { almanacNow, dayView, PLANET_SYMBOL, TREE_ORDER, type DayBlock, type DayView as Day, type GameState, type LocalDay, type Planet } from '../engine/engine';
 
 /**
  * The Almanac's day view (spec 15): a 24-hour strip of one local day, opened
@@ -25,9 +25,6 @@ export function showDay(day: string | null): void {
   shownDay.value = day;
   pickedMark.value = null;
 }
-
-/** The planets in the Tree's order, for the legend. */
-const ORDER: readonly Planet[] = ['Saturn', 'Jupiter', 'Mars', 'Sun', 'Venus', 'Mercury', 'Moon'];
 
 /** Each planet's engraving, named for the legend and for a screen reader. */
 const HATCH: Record<Planet, string> = {
@@ -90,7 +87,9 @@ function describe(b: DayBlock, day: Day): string {
   if (b.kind === 'breather') return `${time} · Breather · ${mins}`;
   if (b.kind === 'held') return `${time} · Away, not yet answered · ${mins}`;
   const who = b.habit ? `${b.habit} ${PLANET_SYMBOL[b.planet]}` : `No habit · ${PLANET_SYMBOL.Sun}`;
-  return `${time} · ${who} · Hour ${PLANET_SYMBOL[b.hour ?? 'Sun']} · ${mins}`;
+  // A session saved before the Hour with no habit had none: no Hour is written.
+  const hour = b.hour === null ? '' : ` · Hour ${PLANET_SYMBOL[b.hour]}`;
+  return `${time} · ${who}${hour} · ${mins}`;
 }
 
 /* The strip's rows, in px: the glyphs above the lane, the lane, the Hour glyphs below, then the hours. */
@@ -183,8 +182,8 @@ function Strip({ day }: { day: Day }) {
             </text>
             {hour && (
               <g class="day-hour" data-hour={hour}>
-                <circle cx={mid} cy={LANE_TOP + LANE_H + HOUR_ROW / 2} r="7" />
-                <text x={mid} y={LANE_TOP + LANE_H + HOUR_ROW / 2 + 3.5} text-anchor="middle">
+                <circle cx={mid} cy={LANE_TOP + LANE_H + HOUR_ROW / 2} r="8.5" />
+                <text x={mid} y={LANE_TOP + LANE_H + HOUR_ROW / 2 + 4.5} text-anchor="middle">
                   {PLANET_SYMBOL[hour]}
                 </text>
               </g>
@@ -199,7 +198,9 @@ function Strip({ day }: { day: Day }) {
 /** The key to the marks on the day shown: each planet's engraving there, then the held time, breathers and Hour glyph if any. */
 function Legend({ day }: { day: Day }) {
   const sessions = day.blocks.filter((b): b is Extract<DayBlock, { kind: 'session' }> => b.kind === 'session');
-  const planets = ORDER.filter((p) => sessions.some((b) => b.planet === p));
+  const planets = TREE_ORDER.filter((p) => sessions.some((b) => b.planet === p));
+  // The Hour is keyed with a planet it took that day, never alone.
+  const keyHour = sessions.map(hourShown).find((h) => h !== null) ?? null;
   const swatch = (children: preact.ComponentChildren) => (
     <svg width="44" height="22" aria-hidden="true">
       {children}
@@ -225,17 +226,17 @@ function Legend({ day }: { day: Day }) {
           <span>Breather</span>
         </li>
       )}
-      {sessions.some(hourShown) && (
+      {keyHour && (
         <li>
           {swatch(
             <g class="day-hour">
-              <circle cx="22" cy="11" r="7" />
-              <text x="22" y="14.5" text-anchor="middle">
-                ♃
+              <circle cx="22" cy="11" r="8.5" />
+              <text x="22" y="15.5" text-anchor="middle">
+                {PLANET_SYMBOL[keyHour]}
               </text>
             </g>,
           )}
-          <span>Hour, where it differs</span>
+          <span>{`Hour ${PLANET_SYMBOL[keyHour]}, where it differs from the habit’s planet`}</span>
         </li>
       )}
     </ul>
@@ -244,7 +245,7 @@ function Legend({ day }: { day: Day }) {
 
 /** The day view: the day shown, its credited time, its strip, the clicked mark's line and the key. */
 export function DayView({ state, localDay }: { state: GameState; localDay: LocalDay }) {
-  const today = localDay(state.clock ?? state.history[state.history.length - 1]?.at ?? 0);
+  const today = localDay(almanacNow(state));
   const day = dayView(state, localDay, shownDay.value ?? today);
   const credited = day.blocks.reduce((sum, b) => sum + (b.kind === 'session' ? b.credited : 0), 0);
   const count = day.blocks.filter((b) => b.kind === 'session').length;

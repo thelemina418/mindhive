@@ -316,17 +316,17 @@ export const activeHabit = (state: Pick<GameState, 'habits'>, id: string | null)
 export const activeHabits = (state: Pick<GameState, 'habits'>): readonly Habit[] => state.habits.filter((h) => !h.archived);
 
 /** The planet the current session's habit is attuned to, or null without one. */
-export const sessionPlanet = (state: Pick<GameState, 'habits' | 'session'>): Planet | null =>
+export const sessionHabitPlanet = (state: Pick<GameState, 'habits' | 'session'>): Planet | null =>
   habitById(state, state.session.habit)?.planet ?? null;
 
 /**
- * The planet whose Dignity is being built (spec 15): the session's habit's in
- * focus; otherwise the plan's habit's, which in a breather is the session that
- * banked it (every begin sets the plan, and the plan cannot change outside
- * tending). Null with no habit.
+ * The habit whose planet's Dignity is being built (spec 15): the session's in
+ * focus; otherwise the plan's, which in a breather is the session that banked
+ * it (every begin sets the plan, and the plan cannot change outside tending).
+ * None with no habit.
  */
-export const practicePlanet = (state: Pick<GameState, 'habits' | 'session' | 'plan'>): Planet | null =>
-  state.session.mode === 'focus' ? sessionPlanet(state) : (activeHabit(state, state.plan.habit)?.planet ?? null);
+export const practiceHabit = (state: Pick<GameState, 'habits' | 'session' | 'plan'>): Habit | undefined =>
+  state.session.mode === 'focus' ? habitById(state, state.session.habit) : activeHabit(state, state.plan.habit);
 
 /** Provisional (hidden focus) time and the production held back with it. */
 export interface Away {
@@ -419,7 +419,7 @@ export type Action =
   /**
    * `minutes` null begins an untimed session. `hour` absent begins on the
    * plan's Hour (`planHour`); null begins with none, so only ☉ levels: the
-   * pace's plain player, whose no-habit session fed ☉ alone (ADR 0012).
+   * pace's plain player, whose no-habit session levelled ☉ alone (ADR 0012).
    */
   | { readonly type: 'beginFocus'; readonly habit: string | null; readonly minutes: number | null; readonly hour?: Planet | null | undefined; readonly at: number }
   /** Sets the plan's habit, Hour and/or length as the Begin focus sheet changes; tending only. A field absent or undefined is left as it was. */

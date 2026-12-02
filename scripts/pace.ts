@@ -1,7 +1,7 @@
 // Pace runner (spec 01): a headless scripted player that prints a milestone
 // timeline in credited hours against progression-map.md targets, then the
 // report's checks (#55). The plain player is binding; searching is the guard,
-// works one habit only (spec 14), and aims its Hour at the planet nearest its next level (spec 15).
+// works one habit only (spec 14), and takes as its Hour the planet nearest its next level (spec 15).
 // Usage: npm run pace [-- --hours N (default 270)] [--seed N] [--player plain|searching] [--tithe light|even|heavy (default light; plain plays Light only)]
 import { parseHours, parseRun, parseSeed } from '../src/pace/args';
 import { paceFlags } from '../src/pace/checks';

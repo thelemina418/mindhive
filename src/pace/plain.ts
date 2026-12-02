@@ -50,8 +50,8 @@ function chainSteps(state: GameState, cell: Hex): number | null {
   return chain ? chain.length - 1 : null;
 }
 
-/** The touching pairs on the hive's lit paths (spec 15): each lit path's links, summed. */
-const touchingPairs = (state: GameState): number => activePaths(state.hive, arcOf(state)).reduce((n, p) => n + p.links.length, 0);
+/** The touching pairs on the hive's lit paths (spec 15): each lit path's, summed. */
+const pairsTouching = (state: GameState): number => activePaths(state.hive, arcOf(state)).reduce((n, p) => n + p.pairs.length, 0);
 
 /**
  * Places every glyph and sigil the allowance has room for, only through
@@ -81,7 +81,7 @@ function placeOnJoinedCells(state: GameState, at: number): GameState {
     // Touching pairs break the tie; strictly more replaces, so the ties left keep cellsWithin order.
     const pick = joined
       .filter((j) => measure(j) === best)
-      .map((j) => ({ ...j, pairs: touchingPairs(put(s, piece, j.cell, at)) }))
+      .map((j) => ({ ...j, pairs: pairsTouching(put(s, piece, j.cell, at)) }))
       .reduce((a, b) => (b.pairs > a.pairs ? b : a));
     s = put(s, piece, pick.cell, at);
   }

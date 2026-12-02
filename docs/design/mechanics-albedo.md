@@ -20,7 +20,7 @@ The second arc, built by spec 06 (`docs/spec/06-albedo.md`, issue #60). Every im
 
 - A Thoth glyph links to the cell two steps away along any of the six directions when the cell between is **free**: open, empty and within the arc's radius. A qliphah, an occupied cell, the Heart or an unmapped cell cannot be jumped, and only one cell is ever jumped.
 - The link runs both ways (Thoth may be either end) and is one step long: the jumped cell counts as distance 0. It is not on the route, so it has no drain and diverts nothing.
-- Routing and path reach step by the same rule (`src/engine/reach.ts`), so a chain joined across the gap counts as one component for paths.
+- A Thoth jump counts as bordering for paths (spec 15): the glyphs at its two ends touch, as if side by side. Routing steps by the same rule (`src/engine/reach.ts`).
 - Among equal routes, adjacent steps are tried before jumps, each in E, NE, NW, W, SW, SE order.
 - Thoth is otherwise Hermes: Mercury passes qi without loss.
 - Inspector line: `Conducts across one empty cell in a straight line`.

@@ -25,7 +25,7 @@ describe('Dignity (spec 14)', () => {
     expect(planetDignity(midway, 'Moon').hours).toBe(0);
   });
 
-  it('☉ never has Dignity, though all focus feeds its level', () => {
+  it('☉ never has Dignity, though all focus levels it', () => {
     const s = session(session(create(initialState(), 'Writing', 'Moon'), 'h1'), null);
     expect(s.planetTime.Sun).toBeGreaterThan(0);
     expect(planetDignity(s, 'Sun')).toEqual({ hours: 0, factor: 1 });
@@ -103,7 +103,7 @@ describe('the Dignity Grimoire entry (spec 14)', () => {
     expect(reveal({ ...s, dignity: {} }).grimoire.appeared).toContain('Dignity');
   });
 
-  it('a session with no habit, which feeds only ☉, discloses nothing', () => {
+  it('a session with no habit, which levels only ☉, discloses nothing', () => {
     expect(reveal({ ...initialState(), planetTime: { Sun: 3600 }, dignity: {} }).grimoire.appeared).not.toContain('Dignity');
   });
 });

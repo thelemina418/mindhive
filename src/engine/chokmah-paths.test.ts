@@ -71,9 +71,9 @@ describe('the four Chokmah paths', () => {
 
   it('draws each link from the Supernals cell to the glyph', () => {
     const heh = hiveRates(atTheRim({ '2,0': 'Sol', ...SPINE })).paths.find((p) => p.path === 'Heh');
-    expect(heh?.links).toEqual([[{ q: 5, r: 0 }, { q: 2, r: 0 }]]);
+    expect(heh?.pairs).toEqual([[{ q: 5, r: 0 }, { q: 2, r: 0 }]]);
     const aleph = hiveRates(atTheRim({ '1,0': 'Conduit', '2,0': 'Conduit', ...SPINE })).paths.find((p) => p.path === 'Aleph');
-    expect(aleph?.links).toEqual([[{ q: 0, r: 0 }, { q: 5, r: 0 }]]);
+    expect(aleph?.pairs).toEqual([[{ q: 0, r: 0 }, { q: 5, r: 0 }]]);
   });
 });
 

@@ -82,7 +82,7 @@ describe('the planet row', () => {
 
   it('holds the seven planets in order ☽ ☿ ♀ ☉ ♂ ♃ ♄, then the sigils', () => {
     const v = ui(reveal({ ...initialState(), unsealed: ['Mercury'], hive: { ...initialState().hive, allowance: { planets: { Sun: 1, Moon: 1 }, sigils: { Conduit: 1 } } } }));
-    expect(v.names()).toEqual(['☽ Moon · 1 left · Hour', '☿ Mercury · 1 left', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed', '◇ Conduit · 1 left']);
+    expect(v.names()).toEqual(['☽ Moon · 1 left · Hour ☽', '☿ Mercury · 1 left', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed', '◇ Conduit · 1 left']);
   });
 
   it('shows an unsealed planet’s glyph in a ring of its level progress, its left/allowance beneath', () => {
@@ -118,7 +118,7 @@ describe('the planet row', () => {
 
   it('mutes a planet with nothing left but keeps it in place', () => {
     const v = ui(withSolOnA());
-    expect(v.names().slice(0, 4)).toEqual(['☽ Moon · 1 left · Hour', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 0 left']);
+    expect(v.names().slice(0, 4)).toEqual(['☽ Moon · 1 left · Hour ☽', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 0 left']);
     expect(hasClass('spent')(v.planet('Sun'))).toBe(true);
     expect(cssRules().find((r) => r.sel === '.planet-row button.spent')?.body).toMatch(/opacity:\s*0?\.\d+/);
   });
@@ -271,11 +271,11 @@ describe('the planet row', () => {
 
     it('says so in their names, and never says fed', () => {
       const v = ui(apply(habits(), { type: 'setPlan', habit: 'h1', hour: 'Jupiter', at: 0 }));
-      expect(v.planet('Jupiter').props['aria-label']).toBe('♃ Jupiter · 1 left · Hour');
+      expect(v.planet('Jupiter').props['aria-label']).toBe('♃ Jupiter · 1 left · Hour ♃');
       expect(v.planet('Mercury').props['aria-label']).toBe('☿ Mercury · 1 left · Writing');
       expect(v.html()).not.toMatch(/\bfed\b/);
       const both = ui(apply(habits(), { type: 'setPlan', habit: 'h2', at: 0 }));
-      expect(both.planet('Moon').props['aria-label']).toBe('☽ Moon · 1 left · Reading · Hour');
+      expect(both.planet('Moon').props['aria-label']).toBe('☽ Moon · 1 left · Reading · Hour ☽');
     });
 
     it('the Hour ringed at full stroke, even where the row is drawn disabled; the habit’s lozenge filled gold', () => {
@@ -354,7 +354,7 @@ describe('the planet readout in the Inspector', () => {
   });
 
   it('reads a sealed planet’s, and its sanctum', () => {
-    expect(inspector(initialState(), 'Mercury')).toEqual(['☿ Mercury · sealed · Lv 0', '0.0h of 0.5h to Lv 1', '0 left of 0', 'Unsealed by conquering ☿ Sanctum · Mercury']);
+    expect(inspector(initialState(), 'Mercury')).toEqual(['☿ Mercury · sealed · Lv 0', '0.0h of 0.5h to Lv 1', '0 left of 0', 'Dignity none · no habit', 'Unsealed by conquering ☿ Sanctum · Mercury']);
   });
 });
 

@@ -272,12 +272,12 @@ function Averse({ hive, k, x, y, corner }: { hive: Hive; k: string; x: number; y
 
 /**
  * An active path, drawn while highlighted (spec 13): a line for each of its
- * links between the linked planets' glyphs, and its Hebrew letter at the
- * midpoint of the first link. In the highlight, or dashed and faint as a held
+ * touching pairs between its planets' glyphs, and its Hebrew letter at the
+ * midpoint of the first pair. In the highlight, or dashed and faint as a held
  * glyph's preview would break it.
  */
 function PathLine({ path, onClick, as }: { path: ActivePath; onClick?: (() => void) | undefined; as: 'highlight' | 'broken' }) {
-  const ends = path.links.map(([a, b]) => [centre(a), centre(b)] as const);
+  const ends = path.pairs.map(([a, b]) => [centre(a), centre(b)] as const);
   const [first] = ends;
   if (first === undefined) return null;
   const [[ax, ay], [bx, by]] = first;

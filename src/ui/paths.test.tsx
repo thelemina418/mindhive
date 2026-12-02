@@ -22,13 +22,13 @@ function samekh(...more: Hex[]): GameState {
 describe('inspectPath', () => {
   it('shows an active path’s name, planets and trump, its effect sentence, and its strength', () => {
     const s = samekh();
-    expect(inspectPath('Samekh', hiveRates(s), s.hive)).toEqual(['ס Samekh · ☉–☽ · Temperance', 'Tide releases ×1.5', 'Active · ×1 · 1 link']);
+    expect(inspectPath('Samekh', hiveRates(s), s.hive)).toEqual(['ס Samekh · ☉–☽ · Temperance', 'Tide releases ×1.5', 'Active · ×1 · 1 touching pair']);
   });
 
   it('shows the strength to hundredths, never above what it gives', () => {
-    // Two links: 1 + 0.5·ln 2 ≈ 1.3466.
+    // Two touching pairs: 1 + 0.5·ln 2 ≈ 1.3466.
     const s = samekh(NE_OF_B);
-    expect(inspectPath('Samekh', hiveRates(s), s.hive)[2]).toBe('Active · ×1.34 · 2 links');
+    expect(inspectPath('Samekh', hiveRates(s), s.hive)[2]).toBe('Active · ×1.34 · 2 touching pairs');
   });
 
   it('shows an Albedo path the same way, and Not active while its planets are apart', () => {
@@ -63,7 +63,7 @@ describe('a path letter on the map', () => {
     expect(findAll(panel, (n) => n.type === 'p').map((n) => String(n.props.children))).toEqual([
       'ס Samekh · ☉–☽ · Temperance',
       'Tide releases ×1.5',
-      'Active · ×1 · 1 link',
+      'Active · ×1 · 1 touching pair',
     ]);
   });
 });
@@ -78,7 +78,7 @@ describe('a path from the Heart', () => {
   };
 
   it('names the Heart as its end in the Inspector', () => {
-    expect(inspectPath('Gimel', hiveRates(gimel()), gimel().hive)).toEqual(['ג Gimel · Heart–☉ · High Priestess', 'Spirit reaching the Heart +50%', 'Active · ×1 · 1 link']);
+    expect(inspectPath('Gimel', hiveRates(gimel()), gimel().hive)).toEqual(['ג Gimel · Heart–☉ · High Priestess', 'Spirit reaching the Heart +50%', 'Active · ×1 · 1 touching pair']);
     expect(inspectPath('Beth', hiveRates(initialState()), initialState().hive)).toEqual([
       'ב Beth · Heart–♄ · Magician',
       'Qi leaving a crystal is drained 50% less',
@@ -131,7 +131,7 @@ describe('a path from the Supernals cell', () => {
     expect(shown).toEqual([
       ['א Aleph · Heart–Supernals · Fool', 'The Stone fills +25%', 'Not active', 'Needs Conduits from the Heart to the Supernals'],
       ['ד Daleth · Supernals–♄ · Empress', 'A crystal’s factor +0.25 per further crystal', 'Not active', 'Needs a ♄ glyph on or beside the Supernals'],
-      ['ה Heh · Supernals–☉ · Emperor', 'Sources emit +20%', 'Active · ×1 · 1 link'],
+      ['ה Heh · Supernals–☉ · Emperor', 'Sources emit +20%', 'Active · ×1 · 1 touching pair'],
       ['ו Vav · Supernals–♃ · Hierophant', 'Zeus’s factor +0.25', 'Not active', 'Needs a ♃ glyph on or beside the Supernals'],
     ]);
     for (const [name, effect] of shown) {

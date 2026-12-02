@@ -59,7 +59,7 @@ describe.each([
     const s = run(unsealed(), { type: 'createHabit', name: 'Study', planet, at: 0 });
     const study = s.habits.find((h) => h.name === 'Study')!;
     // Level 1 needs 0.5h on the planet.
-    const focused = advance(run(s, { type: 'beginFocus', habit: study.id, minutes: 90, at: 0 }), 1800, 'focus');
+    const focused = advance(run(s, { type: 'beginFocus', habit: study.id, minutes: 90, hour: planet, at: 0 }), 1800, 'focus');
     expect(focused.planetTime[planet]).toBe(1800);
     expect(planetAllowance(focused, planet)).toBe(2);
   });

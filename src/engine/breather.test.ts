@@ -37,7 +37,7 @@ const apart = (): GameState => run(opened(), place('Sol', A), place('Luna', W));
 
 /**
  * A visible 50-minute focus session from wall-clock 0, ended at 3 000 000 ms: 600 s banked.
- * With no habit, so it feeds ☉ alone and gives the hive no Dignity (spec 14): its rates stay as laid out.
+ * With no habit, so it levels ☉ alone and gives the hive no Dignity (spec 14): its rates stay as laid out.
  */
 function afterFocus(from: GameState): GameState {
   let s = advanceTo(apply(from, { type: 'beginFocus', habit: null, minutes: 50, at: 0 }), 0);

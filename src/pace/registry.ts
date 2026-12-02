@@ -229,8 +229,8 @@ export const PLAYER_ROTATION: Readonly<Record<PlayerId, HabitRotation>> = { plai
 
 /**
  * How each player picks its Hour (spec 15, ADR 0012): plain takes its habit's
- * planet, so its runs and the level tables don't move; searching aims
- * greedily at the planet nearest its next level, its runs reported only.
+ * planet, so its runs and the level tables don't move; searching takes
+ * greedily the planet nearest its next level, its runs reported only.
  */
 export const PLAYER_HOUR: Readonly<Record<PlayerId, HourRule>> = { plain: 'habit', searching: 'nearest' };
 

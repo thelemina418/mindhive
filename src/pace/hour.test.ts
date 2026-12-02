@@ -1,4 +1,4 @@
-/** The pace players' Hour (spec 15, ADR 0012): plain takes its habit's planet; searching aims at the nearest level. */
+/** The pace players' Hour (spec 15, ADR 0012): plain takes its habit's planet; searching takes the planet nearest its next level. */
 import { describe, expect, it } from 'vitest';
 import { nearestHour, runPace } from './run';
 import { PLAYER_HOUR, PLAYERS } from './registry';

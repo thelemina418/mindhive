@@ -167,7 +167,7 @@ describe('inspect', () => {
     it('shows a Conduit with its effect, its route line, and why to place one (#96)', () => {
       expect(readout(A, marked())).toEqual([
         '◇ Conduit · sigil',
-        'Joins glyphs in one chain; paths reach across',
+        'Joins two glyphs so they touch for paths',
         'No qi passes through',
         'Never drained · runs along the qliphoth',
         'Changes no qi · adds no honey',

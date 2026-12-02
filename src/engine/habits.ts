@@ -41,7 +41,7 @@ const mayTake = (state: GameState, planet: Planet, except?: string): boolean =>
 
 /**
  * The planets a new habit may be attuned to now (ADR 0011), in the order
- * unsealed: ☉ never, since all focus feeds it; a planet holding a habit
+ * unsealed: ☉ never, since all focus levels it; a planet holding a habit
  * never; and outside the bivouac, only a planet that has held none since it.
  */
 export const attunablePlanets = (state: GameState): readonly Planet[] => unsealedPlanets(state).filter((p) => mayTake(state, p));
