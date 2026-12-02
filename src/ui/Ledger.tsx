@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { fmt, fmtRate, type Num } from '../engine/num';
 import { goal, jellyGain, type GameState } from '../engine/engine';
 import { ConquestEntry } from './ConquestEntry';
+import { Value } from './LedgerValue';
 
 export interface LedgerProps {
   state: GameState;
@@ -43,17 +44,21 @@ export function Ledger({ state: s, spirit, shows, acting, onSwarm, onHoney, onJe
     <div class="ledger" aria-label="Ledger">
       {/* Honey opens its breakdown in the Inspector, in any mode (spec 12). */}
       <button type="button" class="entry opens" onClick={() => onHoney?.()}>
-        <span class="name">Honey</span> · <span class="number">{fmt(s.honey)}</span>
+        <span class="name">Honey</span> · <span class="number"><Value>{fmt(s.honey)}</Value></span>
       </button>
       {/* The target's conquest sits beside honey, which pays for it (spec 11). */}
       {shows.target && <ConquestEntry state={s} />}
       {/* Royal jelly opens the Queen levels bought in the Inspector (spec 13). */}
       {shows.jelly && (
         <button type="button" class="entry opens" onClick={() => onJelly?.()}>
-          <span class="name">Royal jelly</span> · <span class="number">{fmt(s.royalJelly)}</span>
+          <span class="name">Royal jelly</span> · <span class="number"><Value>{fmt(s.royalJelly)}</Value></span>
         </button>
       )}
-      {shows.spirit && <Entry name="Spirit">{`${fmtRate(spirit)} qi/s at the Heart`}</Entry>}
+      {shows.spirit && (
+        <Entry name="Spirit">
+          <Value>{fmtRate(spirit)}</Value> qi/s at the Heart
+        </Entry>
+      )}
       {/* A Goal with a Grimoire hint opens that entry (spec 12). */}
       {shows.goal &&
         (onGoalHint ? (

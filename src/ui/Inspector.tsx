@@ -4,7 +4,7 @@ import { inHue } from './ElementSymbol';
 import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
 import { textPresentation } from './glyph';
 import { heartStoneLines } from './Stone';
-import { honeyLines, inspectDecan, inspectPath, inspectPlanet, inspectQueen, inspectQueenLevels, inspectSign, sanctumName } from './inspectReadouts';
+import { honeyLines, inspectDecan, inspectPath, inspectPlanet, inspectQueen, inspectQueenLevels, inspectSign, lockLine, sanctumName } from './inspectReadouts';
 import {
   absorbedShare,
   nextPoint,
@@ -283,7 +283,7 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
           : [qliphahName(hive, cell), conqueringLine(hive, cell)]),
         // Absorbed qi is kept per qliphah, so a former target shows its share too.
         `Resistance ${fmt(at.resistance)} · ${percent(absorbedShare(state, cell))}`,
-        ...(at.lock ? [`Accepts ${ELEMENT_SYMBOL[at.lock]} only`] : []),
+        ...(at.lock ? [lockLine(at.lock, !!hive.target && keyOf(hive.target) === k, rates)] : []),
         ...diverting(k, rates),
       ];
   }
