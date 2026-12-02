@@ -333,6 +333,13 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     const reattunement = planets.includes('Sun') || new Set(planets).size !== planets.length;
     return { ...blob, version: 27, state: { ...blob.state, heldSinceBivouac, reattunement } };
   },
+  // v28: Dignity (spec 14, #118), a planet's standing in this hive. A v27
+  // save kept no record of focus since the hive was founded, so its hive
+  // starts with none; planet levels are untouched.
+  27: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 28 };
+    return { ...blob, version: 28, state: { ...blob.state, dignity: {} } };
+  },
 };
 
 /** `nested` with `fields` added when it is a record; anything else (null, or malformed) passed on for the shape check. */

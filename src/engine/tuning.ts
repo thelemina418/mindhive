@@ -288,6 +288,12 @@ export const TUNING = {
    */
   rectified: { sign: 1.5, planet: 1.5 },
   /**
+   * Dignity (spec 14): the qi on every route through a planet's glyphs is
+   * × (1 + k·log₂(1 + h)), h its credited hours on its habit this hive, once
+   * per route. `k` set by the pace runs (docs/build-log.md, 14 / #118).
+   */
+  dignity: { k: 0.1 },
+  /**
    * The decans (spec 07, #24): each decan's next level costs base ×
    * growth^level honey, and each level adds `bonus` to its ruler's factor on
    * a route through its shape (ADR 0004). Base is 100 × its

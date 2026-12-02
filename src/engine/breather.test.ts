@@ -35,9 +35,12 @@ const lunaPuzzle = (): GameState => run(opened(), place('Sol', B), place('Luna',
 /** Sol on A and Luna on W, apart: 1.6 honey/s after drain, and no Samekh. */
 const apart = (): GameState => run(opened(), place('Sol', A), place('Luna', W));
 
-/** A visible 50-minute focus session from wall-clock 0, ended at 3 000 000 ms: 600 s banked. */
+/**
+ * A visible 50-minute focus session from wall-clock 0, ended at 3 000 000 ms: 600 s banked.
+ * With no habit, so it feeds ☉ alone and gives the hive no Dignity (spec 14): its rates stay as laid out.
+ */
 function afterFocus(from: GameState): GameState {
-  let s = advanceTo(startFocus(from, 0, 50), 0);
+  let s = advanceTo(apply(from, { type: 'beginFocus', habit: null, minutes: 50, at: 0 }), 0);
   s = apply(advanceTo(s, 3_000_000), { type: 'endFocus', at: 3_000_000 });
   return apply(s, { type: 'dismiss', at: 3_000_000 });
 }

@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { MILESTONES, PLAYER_CHECKS, PLAYERS } from './registry';
+import { MILESTONES, PLAYER_CHECKS, PLAYER_FOCUS, PLAYERS } from './registry';
 import { runPace, type TendingMove } from './run';
 import { paceFlags } from './checks';
 import { canTarget, hiveRates, initialState, signCost, signOpen, SIGNS, type GameState } from '../engine/engine';
 import { add, D, sub, ZERO, type Num } from '../engine/num';
 import { besideSaturn, saturnHive } from '../engine/saturn.test-helper';
 import { besideSupernals, citrinitasState } from '../engine/abyss.test-helper';
+
+describe('each player’s focus (spec 14)', () => {
+  it('the plain player rotates across its habits; the searching player works one habit only', () => {
+    expect(PLAYER_FOCUS).toEqual({ plain: 'rotate', searching: 'one' });
+  });
+});
 
 describe('each player’s checks', () => {
   // ☿ at 2.5h, a tending that buys 7 levels at 2.5h, and allowance 9 against 4 open cells at 3.3h.
@@ -342,7 +348,8 @@ describe('the Albedo arc over 60h (#75)', () => {
     // now reached inside 60h on seed 4 only (plain) and seed 42 (searching).
     // Re-recorded by #111 (spec 13: ☿'s Conduit kept, auto-swarm's Queen buys): the plain player's seed 4 now reaches
     // the ♄ sanctum at 64.2h, so on no seed inside 60h; reported, not retuned (docs/build-log.md, #111).
-    plain: { 1: [600, 1300, 1600, null], 4: [550, 1000, 2000, null], 5: [650, 1350, 1950, null], 7: [500, 850, 1600, null], 42: [500, 1000, 1150, null] },
+    // Re-recorded by #118 (spec 14, Dignity at k 0.1): seed 5's ♂ and ♃ each a cycle sooner.
+    plain: { 1: [600, 1300, 1600, null], 4: [550, 1000, 2000, null], 5: [650, 1300, 1900, null], 7: [500, 850, 1600, null], 42: [500, 1000, 1150, null] },
     searching: { 1: [650, 1450, 1850, null], 4: [700, 1000, 900, null], 5: [650, 1350, 2150, null], 7: [500, 950, 1000, null], 42: [650, 1250, 1650, 3500] },
   } as const;
   const runs = new Map<string, ReturnType<typeof runPace>>();

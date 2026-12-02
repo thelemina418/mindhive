@@ -165,9 +165,10 @@ describe('the Citrinitas arc (#30, #31, #37, #48)', () => {
     // at 62.5–67.5h, the Abyss crossed at 131.7–146.7h; no table retuned (docs/build-log.md, #111).
     // Re-recorded by #117 (spec 14, ☉ from all focus on its own table): seed 1 reaches and crosses the Abyss a cycle
     // sooner, at 145.8h; nothing else moved (docs/build-log.md, #117).
+    // Re-recorded by #118 (spec 14, Dignity at k 0.1): seed 5 a cycle sooner throughout, crossing at 139.2h.
     1: { minutes: [3750, 8050, 8650, 8750], hive: 14 },
     4: { minutes: [3900, 7250, 7750, 7900], hive: 14 },
-    5: { minutes: [3750, 8150, 8250, 8450], hive: 14 },
+    5: { minutes: [3700, 8100, 8200, 8350], hive: 14 },
     7: { minutes: [4000, 7350, 8000, 8050], hive: 13 },
     42: { minutes: [4050, 7550, 7900, 8050], hive: 13 },
   } as const;
@@ -234,11 +235,12 @@ describe('the Rubedo milestones with the derived tables (#63)', () => {
     // Re-recorded by #110 (the bivouac, as above): the Stone at 234.2–250.8h, seed 4 just short of 235h.
     // Re-recorded by #111 (the Conduit kept, auto-swarm's Queen buys): the Stone at 240.8–248.3h.
     // Re-recorded by #117 (spec 14, ☉ from all focus on its own table): the Stone at 240.8–245.8h, every hive kept.
-    1: { minutes: [8750, 8800, 8950, 8750, 10750, 12900, 14600, 14600], hives: [14, 15, 15, 14, 17, 20, 22, 22] },
-    4: { minutes: [7900, 7950, 8100, 7900, 9750, 12450, 14450, 14450], hives: [14, 15, 15, 14, 17, 20, 22, 22] },
-    5: { minutes: [8450, 8500, 8600, 8450, 10350, 12600, 14650, 14650], hives: [14, 15, 15, 14, 17, 20, 22, 22] },
-    7: { minutes: [8050, 8100, 8250, 8050, 10100, 13300, 14700, 14700], hives: [13, 14, 14, 13, 16, 20, 22, 22] },
-    42: { minutes: [8050, 8100, 8200, 8050, 9950, 13050, 14750, 14750], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
+    // Re-recorded by #118 (spec 14, Dignity at k 0.1): the Stone at 240.0–246.7h; seed 7's Yellow 15.8h and a hive sooner.
+    1: { minutes: [8750, 8800, 8950, 8750, 10750, 12950, 14500, 14500], hives: [14, 15, 15, 14, 17, 20, 22, 22] },
+    4: { minutes: [7900, 7950, 8100, 7900, 9750, 12400, 14400, 14400], hives: [14, 15, 15, 14, 17, 20, 22, 22] },
+    5: { minutes: [8350, 8400, 8500, 8350, 10100, 12800, 14700, 14700], hives: [14, 15, 15, 14, 17, 20, 22, 22] },
+    7: { minutes: [8050, 8100, 8250, 8050, 10100, 12350, 14800, 14800], hives: [13, 14, 14, 13, 16, 19, 22, 22] },
+    42: { minutes: [8050, 8100, 8200, 8050, 9900, 13050, 14750, 14750], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
   } as const;
 
   it('holds the derived Rubedo table: ring 5 at ×2.5 ring 4, the stages, their royal jelly, growth and multiplier', () => {

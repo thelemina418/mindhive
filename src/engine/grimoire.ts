@@ -15,6 +15,7 @@ import { swarmUnsealed } from './swarm';
 import { abyssDrawn, arcOf, arcRules } from './arc';
 import { fallenShells, fallenSignShells } from './shells';
 import { sessionBreather } from './focus';
+import { dignityPlanets } from './dignity';
 
 /** A concept the Grimoire can hold: a fixed one, or a planet's variety to come at a variety level (TUNING.varietyLevels). */
 export type Concept =
@@ -89,12 +90,13 @@ export type Concept =
   | 'Vav'
   | 'Auto-swarm'
   | 'Multiplicatio'
+  | 'Dignity'
   | 'Enyalios'
   | 'Madim'
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Tithe', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tree', 'Samekh', 'Ayin', 'Nun', 'Resh', 'Tzaddi', 'Peh', 'Teth', 'Lamed', 'Yod', 'Kaph', 'Mem', 'Zain', 'Cheth', 'Beth', 'Gimel', 'Aleph', 'Daleth', 'Heh', 'Vav', 'Tav', 'Shin', 'Qoph', 'Tide', 'Breather', 'Away time', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Bivouac', 'Mars', 'Ares', 'Enyalios', 'Madim', 'Jupiter', 'Zeus', 'Marduk', 'Tzedek', 'Saturn', 'Kronos', 'Shabbathai', 'Kaiwan', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Stone', 'Auto-swarm', 'Multiplicatio'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Tithe', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tree', 'Samekh', 'Ayin', 'Nun', 'Resh', 'Tzaddi', 'Peh', 'Teth', 'Lamed', 'Yod', 'Kaph', 'Mem', 'Zain', 'Cheth', 'Beth', 'Gimel', 'Aleph', 'Daleth', 'Heh', 'Vav', 'Tav', 'Shin', 'Qoph', 'Tide', 'Breather', 'Away time', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Bivouac', 'Mars', 'Ares', 'Enyalios', 'Madim', 'Jupiter', 'Zeus', 'Marduk', 'Tzedek', 'Saturn', 'Kronos', 'Shabbathai', 'Kaiwan', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Stone', 'Auto-swarm', 'Multiplicatio', 'Dignity'] as const;
 
 /**
  * The Routes entry's concept (spec 12): titled Routes, kept under the id
@@ -274,6 +276,8 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   'Auto-swarm': (s) => arcRules(arcOf(s)).autoSwarm,
   // The endless post-game, from the first Stone made (#54).
   Multiplicatio: (s) => s.stonesMade >= 1,
+  // The first time a planet has Dignity this hive (spec 14); appeared only grows, so a swarm keeps the entry.
+  Dignity: (s) => dignityPlanets(s).length > 0,
   // ♂'s second and third varieties, once granted: in Rubedo only, at ♂'s variety levels.
   Enyalios: (s) => availableVarieties(s, 'Mars').includes('Enyalios'),
   Madim: (s) => availableVarieties(s, 'Mars').includes('Madim'),

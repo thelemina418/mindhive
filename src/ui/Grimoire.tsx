@@ -281,6 +281,10 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: 'Multiplicatio',
     body: 'The Stone, once made, multiplies itself. A new Stone begins at Black. Every Stone made multiplies the qi every glyph emits, each by more than the last, so honey, Spirit and Tide all grow with it, and every swarm keeps the multiplier. Each Stone asks for more Spirit than the last, more than its multiplier gives, so each takes longer. The work has no end.',
   },
+  Dignity: {
+    title: 'Dignity',
+    body: "A planet's standing in this hive. Every hour of focus on its habit since the hive was founded adds to it, and away time only once answered Working. The qi on every route through one of its glyphs is multiplied by its Dignity, once however many of its glyphs the route passes, and the first hours count for most. ☉ has none: all focus feeds its level, and none its standing. A swarm clears every planet's Dignity; planet levels stay.",
+  },
 };
 
 /** The Abyss entry's coda, once it is crossed. */

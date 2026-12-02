@@ -9,6 +9,7 @@ import { TUNING } from './catalogue';
 import { absorb, unabsorbed } from './conquest';
 import { crystallise } from './crystal';
 import { fillStone, stoneFilled } from './stone';
+import { dignify } from './dignity';
 import { activeHabit, earn, habitById, NONE_AWAY, session, type Away, type GameState, type Length, type SessionConquest, type SessionReport } from './state';
 
 /** Whether `minutes` is a focus length the player may choose: whole minutes within the tuned bounds (10 to 180). */
@@ -260,9 +261,10 @@ export function endFocus(ending: GameState, at: number): GameState {
   const honesty = owed && state.honesty ? join(state.honesty, owed) : (owed ?? state.honesty);
   // A visible ending is credited at once, so Kronos crystallises its cell now; hidden time waits for Working.
   const visible = !owed && s.trusted > 0 ? crystallise(state) : state;
-  const ended: GameState = { ...visible, session: session('tending', at), honesty };
   // A session with no habit is reported on ☉, which it fed.
   const habit = habitById(state, s.habit);
+  // Its trusted time joins its planet's Dignity now, so the hive's rates hold still through a session.
+  const ended: GameState = { ...dignify(visible, habit ? { [habit.planet]: s.trusted } : {}), session: session('tending', at), honesty };
   const report: SessionReport = {
     kind: 'session',
     at,
@@ -287,7 +289,7 @@ function sessionConquest(state: GameState): SessionConquest | null {
 
 /**
  * Answers the honesty report: Working credits its time (each planet its own
- * share) and applies the held production, its diversion absorbed by the
+ * share, to its level and its Dignity) and applies the held production, its diversion absorbed by the
  * target (which may conquer it); Not working drops all of it. Either way
  * the session's result is then settled. Working also leaves Kronos's crystals.
  */
@@ -295,7 +297,8 @@ export function answerHonesty(state: GameState, working: boolean): GameState {
   const owed = state.honesty;
   if (!owed) return state;
   // Working credits the hidden time, so Kronos crystallises its cell before the held diversion may conquer.
-  const answered: GameState = { ...(working ? applyHeld(crystallise(state), owed) : state), honesty: null };
+  // Working adds the held time to each planet's Dignity too (spec 14).
+  const answered: GameState = { ...(working ? dignify(applyHeld(crystallise(state), owed), owed.planets) : state), honesty: null };
   const r = state.report;
   if (!r || r.kind !== 'session') return answered;
   if (!working) return settle(answered, r);

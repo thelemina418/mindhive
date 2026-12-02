@@ -380,8 +380,8 @@ describe('save store migrates', () => {
       const past = conquerSanctum('Venus', conquerSanctum('Mercury'));
       const loaded = createSaveStore(fakeStorage({ [KEY]: v14(past) })).load()!;
       expect(loaded.hive.sanctums).toEqual(initialState().hive.sanctums);
-      // The blob carries no last-used habit, so v20 sets no plan.
-      expect(loaded).toEqual({ ...past, hiveHoney: loaded.hiveHoney, plan: { habit: null, length: null } });
+      // The blob carries no last-used habit, so v20 sets no plan; nor a record of this hive's focus, so v28 gives it no Dignity.
+      expect(loaded).toEqual({ ...past, hiveHoney: loaded.hiveHoney, plan: { habit: null, length: null }, dignity: {} });
       expect(canSwarm(loaded)).toBe(true);
     });
   });

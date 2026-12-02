@@ -48,9 +48,17 @@ export interface TendingMove {
 /** A scripted player: the tending moves it makes, in order, at every tending. */
 export type Player = readonly TendingMove[];
 
+/**
+ * Which habits the player works (spec 14): `rotate`, a session with no habit
+ * then every habit in turn; or `one`, its first habit only, every session.
+ */
+export type Focus = 'rotate' | 'one';
+
 export interface PaceOptions {
   /** Span of credited hours to play. */
   readonly hours: number;
+  /** Which habits it works; `rotate` by default. */
+  readonly focus?: Focus;
   readonly milestones: readonly Milestone[];
   /** The scripted player: its tending moves, run in order once per tending. */
   readonly player: Player;
@@ -98,14 +106,15 @@ export interface PaceReport {
  * planet and none on ☉ (spec 14, ADR 0011): it starts with one attuned to ☽,
  * and works in turn a session with no habit (which feeds ☉ alone, as its ☉
  * habit's session did), then every habit, with any a tending move adds (♄'s,
- * #30) after them. Each cycle is a
+ * #30) after them; with `focus` `one`, it works its first habit alone
+ * (spec 14's searching player). Each cycle is a
  * 50-minute focus session run to its planned end (honesty, if owed, answered
  * Working), the breather it banked run to the end the engine set, then the
  * player's tending moves; they also run once before the first session,
  * as a new game opens in tending. Milestones are checked after every phase; one that
  * `recurs` is recorded once in each hive it is reached in.
  */
-export function runPace({ hours, milestones, player, seed = FIRST_SEED, tithe = 'Light', until }: PaceOptions): PaceReport {
+export function runPace({ hours, milestones, player, seed = FIRST_SEED, tithe = 'Light', until, focus = 'rotate' }: PaceOptions): PaceReport {
   let at = 0;
   let state = apply(advanceTo(initialState(seed), at), { type: 'setTithe', tithe, at });
   state = apply(state, { type: 'createHabit', name: 'Reading', planet: 'Moon', at });
@@ -166,8 +175,8 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED, tithe = 
   while (state.credited < hours * 3600) {
     const before = state.credited;
 
-    // No habit, then every habit in turn, including any a tending move attuned (♄'s, #30).
-    const turns = [null, ...state.habits.map((h) => h.id)];
+    // No habit, then every habit in turn, including any a tending move attuned (♄'s, #30); or the first habit alone.
+    const turns = focus === 'one' ? [state.habits[0]!.id] : [null, ...state.habits.map((h) => h.id)];
     const habit = turns[cycles % turns.length]!;
     state = apply(state, { type: 'beginFocus', habit, minutes: FOCUS_SECONDS / 60, at });
     at += FOCUS_SECONDS * 1000;

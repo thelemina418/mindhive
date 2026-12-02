@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { absorbedShare, advance, canTarget, advanceTo, apply, goal, hiveRates, initialState, keyOf, type Action, type GameState, type Hex } from './engine';
 import type { Num } from './num';
-import { startFocus } from './focus.test-helper';
+
+/**
+ * Begins a focus session of `minutes` at `at` (ms) with no habit: it feeds ☉
+ * alone and gives the hive no Dignity (spec 14), so the worked examples' rates hold across sessions.
+ */
+const startFocus = (s: GameState, at: number, minutes: number | null = 25): GameState => apply(s, { type: 'beginFocus', habit: null, minutes, at });
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
