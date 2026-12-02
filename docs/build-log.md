@@ -2708,3 +2708,47 @@ The screenshots were not committed.
 | After #125, Hour | 4.2 | 7.5 | 10.8 | 18.3, h3 | 19.2, h3 | 68.3 | 74.2, h10 | 133.3 | 135.0, h14 |
 
 Aiming the Hour spreads the levels across every unsealed planet, so allowance and varieties come sooner: ♀ and the first swarm come a cycle sooner in both. Past that the arc hours move by a few hours either way: on the merged code ♄ is unsealed 0.9h later and the Abyss crossed 2.5h sooner. ☿ is not early (4.2h), so `earlyMercury` holds. No arc hour arrives before its target, and no table was re-derived.
+
+### #133 The tables re-derived for paths by contact
+
+The maintainer ruled (2026-12-02) that the re-derivation happens in this spec. The tables are re-derived from the plain player's pace (ADR 0005). No target moved and no path effect number changed.
+
+**Final numbers** (`TUNING`):
+
+| What | Value | Was |
+|---|---|---|
+| Nigredo ring 2 | 7 000 | 10 000 |
+| Nigredo ☿ sanctum | ×24/7 (24 000, unchanged) | ×2.4 |
+| Nigredo ♀ sanctum | ×21.5/7 (21 500) | ×2 (20 000) |
+| Albedo ring 3 | 35 000 | 45 000 |
+| Albedo ♂ sanctum | ×16 (560 000) | ×30 (1 350 000) |
+| Albedo ♃ sanctum | ×80 (2 800 000) | ×80 (3 600 000) |
+| Albedo ♄ sanctum | ×60 (2 100 000) | ×40 (1 800 000) |
+| `saturnJelly` | 555 | 615 |
+
+`abyssJelly` (1 365), Citrinitas's and Rubedo's tables, the Stone's royal jelly and every path's number are unchanged.
+
+**What was decided, and why**
+- **Nigredo: ring 2 lower, ♀ a little higher.** With fewer Nigredo paths lit, ring 2 at 10 000 held seeds 1 and 5's first hive to 10.8h. Lowering ring 2 brings it in, but ♀ at 20 000 then falls at 5.8h on seed 42. A grid of ring 2 at 5 000–12 000 against ♀ at 20 000–30 000 and ☿ at 21 000–27 000 (about 70 tables, 12h) found ♀ 21 300–22 500 with ring 2 5 000–7 000 inside 6–9h and 8–10h on every seed. ☿ at 27 000 put seed 7's ☿ at 5.0h, the window's edge. Ring 2 7 000 was then chosen over 6 000 for Albedo's sake (below): it moves seed 7's first swarm from 8.3h to 9.2h, and that hour decides the ♂ guard.
+- **♂ ×16, ring 3 35 000: the floor on seed 4 against the guard on seed 7.** The plain player's ♂ hive flips with ♂'s absolute resistance. Seed 4 unseals ♂ in hive 2 at 13.3h, before 15h, below about 525 000. Seed 7 unseals it in hive 4 above about 490 000, against the searching player's hive 2. Across ring 3 at 30 000–45 000, ring 2 at 12 000–30 000, Albedo's ring 1, ☿ and ♀, ♃ ×50–×200, `swarmFactor` 1.03–1.08, the Queen's conquest step 3–5 and the Albedo and Nigredo paths at ×0.5 and ×2, no table met both with Nigredo's ring 2 at 6 000: seed 7 either took ♂ in hive 2 (12.5–14.2h, before 15h) or hive 4. With ring 2 at 7 000 seed 7's hive 2 ends later, and ♂ at 550 000–560 000 is unsealed in hive 3 on every seed.
+- **The path numbers move nothing here.** Teth, Lamed, Yod, Kaph, Mem, Tzaddi, Peh and Nun at ×0.5 or ×2 leave seeds 4 and 7's ♂ where they were. Ayin ×2 and Tzaddi ×2 move seed 4's ♂ to 13.3h, and Ayin ×2 moves seed 7's ♀ to 5.8h. The ticket allowed either lever, and the tables alone met every target, so no path number changed.
+- **`saturnJelly` 555, ♄ ×60.** As in #89, the ♄ hour follows the swarm that maps the sanctum. With the new Albedo table the plain player pays 550–563 at the swarm founding the hive at 53.3–57.5h on all five seeds, and 539–550 or less at the one before. ♄ at ×40 left seed 42 falling at 55.0h, a cycle after the sanctum is reached. ×55–×70 give the same hours on every seed, and ×60 is in the middle.
+- **`abyssJelly` kept.** The crossing hive is founded once 1 365 is paid. The plain player pays 1 207–1 309 at the swarm before it and 1 399–1 503 at that swarm, so any total from 1 310 to 1 399 keeps every seed's crossing hive.
+
+**Pace** (plain, credited hours, hive; #125's runs → now):
+
+| Seed | ☿ (3–5h) | ♀ (6–9h) | First swarm (8–10h) | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum reached (50–60h) | ♄ unsealed (60h ± 3h) | Abyss crossed (125–145h) | The Stone (235–265h) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 4.2 | 8.3 → 7.5 | **10.8** → 10.0 | 18.3 → 19.2, h3 | 27.5 → 29.2, h5 | **63.3** → 55.8 | **64.2** → 58.3, h9 | 140.0 → 140.0, h14 | 236.7 → 250.0, h22 |
+| 4 | 4.2 | 8.3 → 7.5 | 10.0 → 9.2 | 20.0 → 16.7, h3 | 30.0 → 17.5, h3 | 55.0 → 53.3 | 61.7 → 60.8, h8 | 142.5 → 140.0, h13 | 264.2 → 246.7, h20 |
+| 5 | 4.2 | 6.7 | **10.8** → 10.0 | 21.7 → 19.2, h3 | 41.7 → 40.0, h7 | **64.2** → 55.0 | **66.7** → 60.8, h9 | **153.3** → 135.0, h14 | **268.3** → 251.7, h22 |
+| 7 | 4.2 | 6.7 | 8.3 → 9.2 | 29.2, h5 → 20.0, h3 | 30.0 → 29.2, h5 | 60.0 → 59.2 | **65.8** → 61.7, h9 | 133.3 → 140.0, h14 | 255.0 → 243.3, h22 |
+| 42 | 4.2 | **5.8** → 6.7 | 9.2 → 10.0 | 19.2 → 18.3, h3 | 40.8 → 20.0, h3 | 60.0 → 56.7 | **65.8** → 59.2, h8 | 142.5 → 142.5, h13 | 255.8 → 253.3, h21 |
+
+**Met**: every plain-player arc hour inside its window on all five seeds, for the first time since #110.
+
+**The searching player's ♂ guard** (60h, the guard test's runs): it unseals ♂ in hives 3, 2, 3, 2 and 2 on seeds 1, 4, 5, 7 and 42, against the plain player's hive 3 on each. Seed 7's guard holds again. The searching guards over the crossing and the Stone (`PACE_SEARCHING=1`, seed 42) pass too, on the code merged with #124's Hour.
+
+**Pins re-recorded**: `registry.test.ts` (the review-fix runs, First swarm and the Albedo arc, both players), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones), `run.test.ts` (seed 42 swarms at 10.0h), and three engine and UI pins of resistance: `generate.test.ts` (Nigredo's table), `shells.test.ts` (the Nigredo and Albedo hive digests; with every resistance left out their draws are unchanged), `Inspector.test.tsx` (a ring-2 qliphah reads 7 000) and `swarm.test.tsx` (its fixture's 600 jelly now passes the ♄ gate, so it pays 500). **Restored**: the crossing inside 125–145h and ♄ unsealed inside 60h ± 3h (skipped since #110), the Stone inside 235–265h and the searching guard on seed 7 (skipped since #125). A test holds the new Nigredo and Albedo tables and `saturnJelly`.
+
+**Scan method**: as #89, scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones on seeds 1, 4, 5, 7 and 42, about 150 tables in all. Nigredo ran to 12h. Albedo ran to 30–72h, logging each swarm's hour and royal jelly paid. The chosen table ran to 270h.

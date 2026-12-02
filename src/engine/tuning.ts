@@ -175,9 +175,12 @@ export const TUNING = {
    * every arc) from 500: with the Albedo table below it puts ♄ unsealed at
    * 58.3–62.5h. The plain player pays 611–624 at the same swarm on all five
    * seeds; outside that, seed 5 or 7 comes a hive early, or seed 1 or 42 a
-   * hive late.
+   * hive late. Re-derived by #133 (paths by contact) with Albedo's table
+   * below: 555 maps the ♄ sanctum in the hive founded at 53.3–57.5h on all
+   * five seeds; the plain player pays 550–563 at that swarm
+   * (docs/build-log.md, #133).
    */
-  saturnJelly: 615,
+  saturnJelly: 555,
   /**
    * The royal jelly every swarm so far must have paid, in all, before a new
    * hive maps the Supernals sanctum (spec 07; its mark is drawn from the start
@@ -221,10 +224,16 @@ export const TUNING = {
    * 6.7–7.5h; Albedo's ring 3 45 000, ♂ ×30 (so the plain player unseals it
    * within a hive of the searching player), ♃ ×80 and ♄ ×40, with
    * saturnJelly, so ♄ is unsealed at 60h ± 3h.
+   * #133 re-derived both once paths light by contact (docs/build-log.md,
+   * #133): Nigredo's ring 2 7 000 with ☿ kept at 24 000 and ♀ at 21 500, so
+   * ♀ falls at 6.7–7.5h and the first swarm at 9.2–10.0h; Albedo's ring 3
+   * 35 000, ♂ ×16 (so the plain player unseals it in hive 3 on every seed,
+   * at 15h or later, and within a hive of the searching player), ♃ ×80
+   * and ♄ ×60, with saturnJelly, so ♄ is unsealed at 58.3–61.7h.
    */
   resistance: {
-    Nigredo: { rings: [1_000, 10_000], sanctums: { Mercury: 2.4, Venus: 2 } },
-    Albedo: { rings: [1_000, 18_000, 45_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 30, Jupiter: 80, Saturn: 40 } },
+    Nigredo: { rings: [1_000, 7_000], sanctums: { Mercury: 24 / 7, Venus: 21.5 / 7 } },
+    Albedo: { rings: [1_000, 18_000, 35_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 16, Jupiter: 80, Saturn: 60 } },
     // Derived (#31, docs/build-log.md): Albedo's rings 1–3 and multiples, ring 4 at 100 000 and the shared swarmFactor,
     // confirmed by the scan; the Supernals, mapped once `abyssJelly` is paid, set so the hive that may cross does so
     // at about 130–140h. ♄'s ×80 (Albedo's table) confirmed: ♄ unsealed at 57.5–62.5h.
