@@ -273,6 +273,18 @@ describe('App', () => {
         ]);
       });
 
+      it('will not begin with a name another habit has, staying open and saying why', () => {
+        const u = ui(habits(['Writing', 'Mercury']));
+        u.click('Begin focus');
+        u.click('+ New habit');
+        u.choose('name', ' writing ');
+        u.click('Begin');
+        expect(u.sent).toEqual([]);
+        expect(u.begin.value).not.toBeNull();
+        expect(u.html()).toMatch(/<button[^>]*disabled[^>]*>Begin<\/button>/);
+        expect(u.html()).toContain('A habit already has that name');
+      });
+
       it('will not begin with an empty name', () => {
         const u = ui(habits(['Writing', 'Mercury']));
         u.click('Begin focus');

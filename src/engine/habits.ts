@@ -75,8 +75,8 @@ export const nextHabitId = (state: GameState): string => `h${state.habitCount + 
 export const isIntention = (minutes: number): boolean => Number.isInteger(minutes) && minutes >= 1 && minutes <= 24 * 60;
 
 /** Whether `name` (trimmed) is taken by a habit other than `except`, ignoring case. */
-const nameTaken = (state: GameState, name: string, except?: string): boolean =>
-  state.habits.some((h) => h.id !== except && h.name.trim().toLowerCase() === name.toLowerCase());
+export const nameTaken = (state: Pick<GameState, 'habits'>, name: string, except?: string): boolean =>
+  state.habits.some((h) => h.id !== except && h.name.trim().toLowerCase() === name.trim().toLowerCase());
 
 /**
  * Makes a habit named `name` (trimmed) attuned to `planet`. Refused for an

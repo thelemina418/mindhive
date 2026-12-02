@@ -71,6 +71,16 @@ describe('the Almanac', () => {
     expect(u.sent).toEqual([{ type: 'createHabit', name: 'Running', planet: 'Mercury', at: 42 }]);
   });
 
+  it('keeps a name another habit has and says why, creating nothing', () => {
+    const u = ui(played(habits(opened(), ['Reading', 'Moon'])), 'almanac');
+    u.fire((n) => n.props['aria-label'] === 'New habit name', 'onInput', 'reading');
+    u.click('Create');
+    expect(u.sent).toEqual([]);
+    expect(u.find((n) => n.props['aria-label'] === 'New habit name')[0]!.props.value).toBe('reading');
+    expect(u.html()).toContain('A habit already has that name');
+    u.fire((n) => n.props['aria-label'] === 'New habit name', 'onInput', '');
+  });
+
   it('says when no planet may take a habit until the bivouac', () => {
     const u = ui(played(habits(initialState(), ['Reading', 'Moon'])), 'almanac');
     expect(u.find((n) => n.props['aria-label'] === 'New habit name')).toEqual([]);
