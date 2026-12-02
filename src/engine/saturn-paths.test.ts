@@ -81,17 +81,19 @@ describe('Zain (♄–☉): a crystal multiplies qi +0.5 more, × strength', () 
 });
 
 describe('Cheth (♄–♂): qi diverted counts +25% against resistance, × strength', () => {
-  /** The qi/s Kronos on A diverts into T, with `atC` beside Sol and off the route. */
-  const diverted = (atC: Variety, more: [Hex, Variety][] = []) =>
-    hiveRates(layout({ glyphs: [[B, 'Sol'], [A, 'Kronos'], [C, atC], ...more], target: T })).byCell[keyOf(A)]!.diverted;
+  /** Ring 2, beside A (across rings, which Kronos leaves open) and B, off the route. */
+  const BY_A: Hex = { q: 1, r: 1 };
+  /** The qi/s Kronos on A diverts into T, with `byA` beside Kronos and off the route. */
+  const diverted = (byA: Variety, more: [Hex, Variety][] = []) =>
+    hiveRates(layout({ glyphs: [[B, 'Sol'], [A, 'Kronos'], [BY_A, byA], ...more], target: T })).byCell[keyOf(A)]!.diverted;
 
-  it('with Ares joined to Kronos, diverted qi counts ×1.25 against a Kronos in its place', () => {
+  it('with Ares beside Kronos, diverted qi counts ×1.25 against a Kronos in its place', () => {
     expect(near(diverted('Ares').div(diverted('Kronos')), 1.25)).toBe(true);
   });
 
   it('scales with strength: a second Kronos makes it 1 + 0.25 × 1.3466', () => {
-    /** Ring 3, outward of B beside C: a second Kronos off the route. */
-    const D3: Hex = { q: 3, r: -1 };
+    /** Ring 1, inward of BY_A: a second Kronos beside the Ares, off the route. */
+    const D3: Hex = { q: 0, r: 1 };
     const ratio = diverted('Ares', [[D3, 'Kronos']]).div(diverted('Kronos', [[D3, 'Kronos']]));
     expect(near(ratio, 1 + 0.25 * (1 + 0.5 * Math.log(2)))).toBe(true);
   });

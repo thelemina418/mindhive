@@ -89,7 +89,7 @@ describe('Grimoire entries', () => {
 
   it('says in the Conduit entry why to place one (#96)', () => {
     const { body } = entryFor('Conduit');
-    for (const part of ['one chain', 'paths reach across it', 'without changing their qi', 'never drain', 'run along the qliphoth', 'adds nothing to a route’s honey']) expect(body).toContain(part);
+    for (const part of ['one chain', 'touch for paths', 'without changing their qi', 'never drain', 'run along the qliphoth', 'adds nothing to a route’s honey']) expect(body).toContain(part);
   });
 
   it('draws a small diagram for the entries a picture helps', () => {

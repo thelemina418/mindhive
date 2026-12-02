@@ -11,7 +11,7 @@ const fromTheHeart = (path: 'Beth' | 'Gimel', planet: Planet, after: string): En
   const symbol = PLANET_SYMBOL[planet];
   return {
     title: `${letter} ${path}`,
-    body: `${path}, the ${trump}, joins the Heart to ${symbol}. It is active while a chain of glyphs that borders the Heart holds a ${symbol} glyph, and stronger the more ${symbol} glyphs that chain holds. ${effect}, scaled by its strength. ${after}`,
+    body: `${path}, the ${trump}, joins the Heart to ${symbol}. It is active while a ${symbol} glyph touches the Heart: beside it, or joined to it by Conduits alone. It is stronger the more ${symbol} glyphs touch it. ${effect}, scaled by its strength. ${after}`,
   };
 };
 
@@ -24,7 +24,7 @@ const fromTheSupernals = (path: 'Daleth' | 'Heh' | 'Vav', planet: Planet, after:
   const symbol = PLANET_SYMBOL[planet];
   return {
     title: `${letter} ${path}`,
-    body: `${path}, the ${trump}, joins the Supernals to ${symbol}. It is active while a glyph on the Supernals cell is in one chain with a ${symbol} glyph, and stronger the more ${symbol} glyphs that chain holds. ${effect}, scaled by its strength. ${after}`,
+    body: `${path}, the ${trump}, joins the Supernals to ${symbol}. It is active while a ${symbol} glyph touches the Supernals cell: on it, beside it, or joined to it by Conduits alone. It is stronger the more ${symbol} glyphs touch it. ${effect}, scaled by its strength. ${after}`,
   };
 };
 
@@ -32,7 +32,7 @@ const aleph = (): Entry => {
   const { letter, trump, effect } = PATHS.Aleph;
   return {
     title: `${letter} Aleph`,
-    body: `Aleph, the ${trump}, joins the Heart to the Supernals. It is active while the chain of glyphs that borders the Heart reaches a glyph on the Supernals cell. ${effect}. It makes no honey: it acts only on the Spirit the Heart gives the Stone.`,
+    body: `Aleph, the ${trump}, joins the Heart to the Supernals. It is active while Conduits alone join the Heart to the Supernals cell, a run across the rings. ${effect}. It makes no honey: it acts only on the Spirit the Heart gives the Stone.`,
   };
 };
 
@@ -45,7 +45,7 @@ const toRing5 = (path: 'Tav' | 'Shin' | 'Qoph', planet: Planet, after: string): 
   const symbol = PLANET_SYMBOL[planet];
   return {
     title: `${letter} ${path}`,
-    body: `${path}, the ${trump}, joins ${symbol} to ring 5, the hive's rim. It is active while one chain holds a ${symbol} glyph and another glyph on ring 5, not on the Supernals cell, and stronger the more such pairs it holds. ${effect}, scaled by its strength. ${after}`,
+    body: `${path}, the ${trump}, joins ${symbol} to ring 5, the hive's rim. It is active while a ${symbol} glyph touches ring 5: on a ring-5 cell other than the Supernals cell, or joined to one by Conduits alone. It is stronger the more ${symbol} glyphs touch it. ${effect}, scaled by its strength. ${after}`,
   };
 };
 
@@ -57,7 +57,7 @@ const betweenPlanets = (path: PathName): Entry => {
   const { letter, trump, effect, ends } = PATHS[path];
   return {
     title: `${letter} ${path}`,
-    body: `${path}, the ${trump}, joins ${endLabel(ends[0])} to ${endLabel(ends[1])}. It is active while one chain on the hive holds a glyph of each, and stronger the more such pairs that chain holds. ${effect}, scaled by its strength.`,
+    body: `${path}, the ${trump}, joins ${endLabel(ends[0])} to ${endLabel(ends[1])}. It is active while a glyph of one touches a glyph of the other: beside it, or joined to it by Conduits alone. It is stronger the more such touching pairs the hive holds. ${effect}, scaled by its strength.`,
   };
 };
 
