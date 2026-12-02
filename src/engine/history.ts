@@ -50,6 +50,12 @@ export interface BreatherReport extends BreatherEntry {
 export interface SessionEntry {
   readonly kind: 'session';
   readonly at: number;
+  /**
+   * When it began (wall-clock ms), for the Almanac's day view. Absent on a
+   * session saved before spec 15's day view: its end less its credited time
+   * stands in.
+   */
+  readonly start?: number;
   /** The habit worked, or null for a session with no habit. */
   readonly habit: string | null;
   /**
