@@ -252,6 +252,8 @@
 .planet-bar > .planet-row {
   flex: 1 0 auto;
   overflow-x: visible;
+  /* With the arc block's margin, the planets stand 0.75rem off its rule, as its name does: the bar fits from 768 wide. */
+  padding-left: 0.5rem;
 }
 
 /* The arc block: the arc's name over what the next arc needs, set off from the planets by a rule. */

@@ -2635,7 +2635,7 @@ The player chose **B · Letters by the map** from the prototype (#119).
 
 **Screenshots** (headless Chromium, the real App over a Citrinitas save with every planet unsealed, ☽ and ☉ rectified, Dignity on five planets, ☿ fed and a Conduit), at 1440×900, 1366×768, 1280×800, 1280×720, 1024×768, 960×1080, 768×1024 and 390×844, each in tending, focus and a breather:
 
-- **No sideways scroll** of the bar at 1280×800 and above, nor at 1280×720, 1024×768 or 960×1080. At 768×1024 the bar overflows by 2px with the Conduit. At 390×844 it scrolls sideways as one, as on phones before.
+- **No sideways scroll** of the bar at 1280×800 and above, nor at 1280×720, 1024×768 or 960×1080. At 768×1024 the bar overflowed by 2px with the Conduit in Citrinitas (`Citrinitas begins` over `Rubedo needs the Abyss crossed`); in review the planets were brought to 0.75rem off the arc block's rule, as its name is, and the bar fits at 768 in Nigredo, Albedo and Citrinitas with 6px to spare. At 390×844 it scrolls sideways as one, as on phones before.
 - **The arc block and the Dignity pips** read in all three modes at every size. Focus and the breather draw the planets disabled at 0.7 opacity, as before.
 - **Where the letters sit.** The column always fits the map's height. From 1024 wide down, where the map fills its width, the column covers the edge of the outermost ring, mostly fog. On phones the row covers the top edge of the topmost cells. Panning moves them clear.
 
