@@ -55,14 +55,14 @@ Varieties can depart from their planet's native element and principle.
 Unlock order, ascending the Tree: ☉ ☽ (start) → ☿ → ♀ → ♂ → ♃ → ♄ → (Supernals/Spirit).
 
 - Each locked planet waits in a visible sanctum. Conquering it unseals the planet permanently, and later swarms start with that sanctum open.
-- Planet level thresholds grow roughly quadratically, e.g. 0.5, 1.5, 3, 5, 8, 12, 17h on that planet.
+- Planet level thresholds grow roughly quadratically, e.g. 0.5, 1.5, 3, 5, 8, 12, 17h on that planet. ☉ levels from all credited focus (ADR 0011), on its own table: 0.5, 2, 5.5, 9, 15.5h… of all focus.
 - Each level grants +1 allowance of that planet. Milestone levels (3, 7, 12…) also grant a new variety, alongside the allowance rather than instead of it: a planet's allowance is shared by its varieties, so no placed glyph loses its allowance.
 
 ## Swarm
 
 | | |
 |---|---|
-| Resets | Honey, Tide, placement, conquests (except sanctums), zodiac and decan purchases, crystals |
+| Resets | Honey, Tide, placement, conquests (except sanctums), zodiac and decan purchases, crystals, Dignity |
 | Keeps | Planet levels, attunements, lifetime focus time, unsealed planets, royal jelly, Queen row purchases, revealed decans, the Abyss crossed, the Stone, Stones made |
 | Royal jelly | Bounded by geometric milestones reached (conquests and sanctums), not only by raw honey, so that swarm timing stays predictable |
 | New hive | A seeded, fresh qliphoth layout, with resistance scaled by swarm count |

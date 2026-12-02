@@ -44,7 +44,7 @@ function fakePage(): TabPage & { hide(): void; show(): void; pagehide(): void; n
 
 /** The opening hive with a Writing · ☉ habit (h1) and Sol beside the Heart. */
 const hived = (): GameState =>
-  apply(apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 }), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+  apply(apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
 
 /** One browser: a shared storage and channel, a shared fake clock, and tabs opened on it. */
 function browser(seed: GameState = hived()) {

@@ -321,6 +321,25 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
     const allowance = { ...hive.allowance, sigils: adding(hive.allowance.sigils, { Conduit: 1 + level }) };
     return { ...blob, version: 26, state: { ...blob.state, hive: { ...hive, allowance } } };
   },
+  // v27: a planet holds one practice (spec 14, #117, ADR 0011). The planets
+  // holding a habit count as held since the bivouac, as if one had just
+  // ended. A save with a habit on ☉, or a planet holding several, opens the
+  // one-time Re-attunement; its archived habits and their history are kept.
+  26: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 27 };
+    const { habits } = blob.state;
+    const planets = (Array.isArray(habits) ? habits : []).filter((h) => isPlain(h) && h.archived !== true).map((h) => (h as Plain).planet);
+    const heldSinceBivouac = [...new Set(planets.filter((p) => p !== 'Sun'))];
+    const reattunement = planets.includes('Sun') || new Set(planets).size !== planets.length;
+    return { ...blob, version: 27, state: { ...blob.state, heldSinceBivouac, reattunement } };
+  },
+  // v28: Dignity (spec 14, #118), a planet's standing in this hive. A v27
+  // save kept no record of focus since the hive was founded, so its hive
+  // starts with none; planet levels are untouched.
+  27: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 28 };
+    return { ...blob, version: 28, state: { ...blob.state, dignity: {} } };
+  },
 };
 
 /** `nested` with `fields` added when it is a record; anything else (null, or malformed) passed on for the shape check. */

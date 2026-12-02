@@ -12,12 +12,12 @@ const DAY = 24 * HOUR;
 /** The host's local day, here plain UTC days keyed `d<n>`. */
 const localDay = (ms: number) => `d${Math.floor(ms / DAY)}`;
 
-/** Writing ☉ and Reading ☽, a few sessions and a breather, the clock on day 5. */
+/** Writing ☿ and Reading ☽ (☿ and ♀ unsealed), a few sessions and a breather, the clock on day 5. */
 const played = (): GameState => {
   const s = [
-    { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 },
+    { type: 'createHabit', name: 'Writing', planet: 'Mercury', at: 0 },
     { type: 'createHabit', name: 'Reading', planet: 'Moon', at: 0 },
-  ].reduce<GameState>((st, a) => apply(st, a as Action), initialState());
+  ].reduce<GameState>((st, a) => apply(st, a as Action), { ...initialState(), unsealed: ['Mercury', 'Venus'] });
   return {
     ...s,
     honey: D(500),
@@ -61,12 +61,12 @@ describe('the Almanac', () => {
 
   it('shows each habit on one line: its name, planet, total time and today’s time', () => {
     const html = ui(played()).html();
-    expect(html).toMatch(/aria-label="Writing name" value="Writing"\/> · ☉ · 1h 30m in all · 40 min today/);
+    expect(html).toMatch(/aria-label="Writing name" value="Writing"\/> · ☿ · 1h 30m in all · 40 min today/);
     expect(html).toMatch(/aria-label="Reading name" value="Reading"\/> · ☽ · 0 min in all · 0 min today/);
   });
 
   it('shows today’s time against the intention once one is set', () => {
-    expect(ui({ ...played(), intentions: { h1: 60 } }).html()).toMatch(/· ☉ · 1h 30m in all · 40 \/ 60 min today/);
+    expect(ui({ ...played(), intentions: { h1: 60 } }).html()).toMatch(/· ☿ · 1h 30m in all · 40 \/ 60 min today/);
   });
 
   it('follows the line with the 7- and 30-day totals as numbers, and draws no strips', () => {
@@ -96,7 +96,7 @@ describe('the Almanac', () => {
     expect(list).toHaveLength(1);
     expect(list[0]!.props.open).toBeFalsy();
     expect(textContent(list[0])).toContain('Archived');
-    expect(textContent(list[0])).toContain('Writing · ☉ · 1h 30m in all');
+    expect(textContent(list[0])).toContain('Writing · ☿ · 1h 30m in all');
     const restore = findAll(list[0], (n) => n.type === 'button' && n.props['aria-label'] === 'Restore Writing');
     (restore[0]!.props.onClick as () => void)();
     expect(u.sent).toEqual([{ type: 'restoreHabit', habit: 'h1', at: 99 }]);
@@ -147,12 +147,13 @@ describe('the Almanac', () => {
     ]);
   });
 
-  it('re-attunes a habit, moving its planet but not the planet time it earned', () => {
-    const u = ui(played());
-    u.input('Writing planet', 'Moon');
-    expect(u.sent).toEqual([{ type: 'reattune', habit: 'h1', planet: 'Moon', at: 99 }]);
-    const after = apply(played(), u.sent[0]!);
-    expect(after.habits[0]!.planet).toBe('Moon');
+  it('re-attunes a habit in the bivouac, moving its planet but not the planet time it earned', () => {
+    const bivouac = { ...played(), bivouac: true };
+    const u = ui(bivouac);
+    u.input('Writing planet', 'Venus');
+    expect(u.sent).toEqual([{ type: 'reattune', habit: 'h1', planet: 'Venus', at: 99 }]);
+    const after = apply(bivouac, u.sent[0]!);
+    expect(after.habits[0]!.planet).toBe('Venus');
     expect(after.planetTime).toEqual(played().planetTime);
   });
 
@@ -162,7 +163,7 @@ describe('the Almanac', () => {
     u.input('Writing name', '  Journal ', 'onBlur');
     expect(u.sent).toEqual([{ type: 'renameHabit', habit: 'h1', name: 'Journal', at: 99 }]);
     const html = ui(apply({ ...played(), intentions: { h1: 60 } }, u.sent[0]!)).html();
-    expect(html).toMatch(/aria-label="Journal name" value="Journal"\/> · ☉ · 1h 30m in all · 40 \/ 60 min today/);
+    expect(html).toMatch(/aria-label="Journal name" value="Journal"\/> · ☿ · 1h 30m in all · 40 \/ 60 min today/);
     expect(html).toMatch(/<td>d3<\/td><td>Journal<\/td>/);
   });
 

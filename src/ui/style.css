@@ -183,6 +183,12 @@ textarea:disabled {
   font-variant-numeric: tabular-nums;
 }
 
+/* Why a control waits (a taken name, a planet fixed until the bivouac): inline at the label size, never a tooltip. */
+.refusal {
+  font-size: 0.8rem;
+  opacity: 0.72;
+}
+
 .save {
   padding: 0 1rem 2rem;
 }

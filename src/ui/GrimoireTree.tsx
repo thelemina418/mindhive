@@ -1,5 +1,4 @@
 import { arcOf, arcPaths, hiveRates, isAnchor, PATHS, type Concept, type GameState, type Anchor, type PathEnd, type PathName } from '../engine/engine';
-import { RUBEDO_PATH_ENTRIES } from './GrimoirePaths';
 import { endLabel } from './format';
 
 /** Where each sephirah stands on the Tree, in grid units: the middle pillar at x 0, Kether at the top. */
@@ -34,10 +33,13 @@ const ANCHOR_SIDE: Readonly<Record<Anchor, -1 | 1>> = { Kether: -1, Chokmah: 1, 
 /** Where a path is on the Tree now: active in the layout, possible in this arc, or locked to a later one. */
 export type TreePathState = 'lit' | 'possible' | 'locked';
 
-/** The entry a path on the Tree opens: its own, once it has one and it has appeared, else Paths. */
-const entryOf = (path: PathName, appeared: readonly Concept[]): Concept => {
-  const own = Object.hasOwn(RUBEDO_PATH_ENTRIES, path) ? (path as keyof typeof RUBEDO_PATH_ENTRIES) : null;
-  return own && appeared.includes(own) ? own : 'Paths';
+/** The entry a path on the Tree opens: its own once revealed, first active (spec 14), else Paths. */
+const entryOf = (path: PathName, appeared: readonly Concept[]): Concept => (appeared.includes(path) ? path : 'Paths');
+
+/** A revealed path's one line on hover (spec 14): `ל Lamed · Justice — Locked qliphoth take other qi at 25%`. */
+export const pathHoverLine = (path: PathName): string => {
+  const { letter, trump, effect } = PATHS[path];
+  return `${letter} ${path} · ${trump} — ${effect}`;
 };
 
 export interface TreeOfLifeProps {
@@ -64,8 +66,11 @@ export function TreeOfLife({ state, open }: TreeOfLifeProps) {
         const [ax, ay] = SEPHIRAH_AT[ends[0]];
         const [bx, by] = SEPHIRAH_AT[ends[1]];
         const at = stateOf(path);
+        // A path never yet active is unrevealed: it keeps its effect to itself.
+        const revealed = state.grimoire.appeared.includes(path);
         return (
           <g key={path} class={`tree-path ${at}`} data-tree-path={path} role="button" aria-label={`${letter} ${path} · ${at}`} onClick={() => open(entryOf(path, state.grimoire.appeared))}>
+            {revealed && <title>{pathHoverLine(path)}</title>}
             <line x1={X(ax)} y1={Y(ay)} x2={X(bx)} y2={Y(by)} />
             <text x={X(ax) + (X(bx) - X(ax)) * letterAt(path)} y={Y(ay) + (Y(by) - Y(ay)) * letterAt(path)} text-anchor="middle" dominant-baseline="central">
               {letter}

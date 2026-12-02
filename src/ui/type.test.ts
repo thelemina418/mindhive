@@ -22,6 +22,11 @@ describe('the text face', () => {
     expect(existsSync(join(import.meta.dirname, url))).toBe(true);
   });
 
+  it('is set at one weight: no rule outside the @font-face asks for any other (The Single Face Rule)', () => {
+    const weights = rules.filter((r) => r.sel !== '@font-face' && /font-weight/.test(r.body)).map((r) => [r.sel, r.body.match(/font-weight\s*:\s*([^;]+)/)![1]!.trim()]);
+    expect(weights.filter(([, w]) => !['400', 'normal', 'inherit'].includes(w!))).toEqual([]);
+  });
+
   it('ships with its licence, the SIL Open Font License, naming the EB Garamond Project', () => {
     const licence = readFileSync(join(import.meta.dirname, 'fonts', 'OFL-EBGaramond.txt'), 'utf8');
     expect(licence).toContain('The EB Garamond Project Authors');

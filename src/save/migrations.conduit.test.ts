@@ -21,11 +21,11 @@ const swarmedV25 = (conduit: number): GameState => {
 };
 
 describe('the permanent Conduit in a save', () => {
-  it('is in version 26, the version written', () => {
+  it('is in version 26 or later, the version written', () => {
     const storage = fakeStorage();
     createSaveStore(storage).save(initialState());
-    expect(JSON.parse(storage.data.get(KEY)!).version).toBe(26);
-    expect(SAVE_VERSION).toBe(26);
+    expect(JSON.parse(storage.data.get(KEY)!).version).toBe(SAVE_VERSION);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(26);
   });
 
   it('gives a version-25 player with ☿ unsealed its Conduit at once, on top of the Queen level', () => {

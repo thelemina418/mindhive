@@ -1,5 +1,5 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
-import { showsFinale, showsOpening, absorbedShare, availableVarieties, canSwarm, CATALOGUE, disclosure, foundedHive, fillsStone, goalHint, grimoireEntries, hiveRates, isFree, isPath, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, PLANET_SYMBOL, type Action, type Concept, type GameState, type Hex, type Hive, type PathName, type Planet, type SigilKind, type Variety } from '../engine/engine';
+import { showsFinale, showsOpening, absorbedShare, fogReadout, availableVarieties, canSwarm, CATALOGUE, disclosure, foundedHive, fillsStone, goalHint, grimoireEntries, hiveRates, isFree, isPath, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, PLANET_SYMBOL, type Action, type Concept, type GameState, type Hex, type Hive, type PathName, type Planet, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
 import { ZoomCluster } from './ZoomCluster';
@@ -8,6 +8,7 @@ import { viewBox, type Viewport } from './viewport';
 import { Inspector, inspectedCell, type Inspected } from './Inspector';
 import { PlanetRow } from './PlanetRow';
 import { PathsStrip } from './PathsStrip';
+import { ArcBlock } from './ArcBlock';
 import { highlightedPaths } from './highlight';
 import { HeldGlyph, type HeldMark, type Pointer } from './HeldGlyph';
 import { honeyChange, offHive, placementPreview, placing } from './preview';
@@ -21,6 +22,7 @@ import { StandingSettings } from './StandingSettings';
 import { SwarmDialog } from './SwarmDialog';
 import { Finale } from './Finale';
 import { Opening } from './Opening';
+import { Reattunement } from './Reattunement';
 import { ReportBanner } from './TendingPanel';
 import { Grimoire } from './Grimoire';
 import { SaveControls, type SaveControlsProps } from './SaveControls';
@@ -280,6 +282,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         if (hovered) hovered.value = null;
       }}
     >
+      {/* A save made under the old habit rules (spec 14): its one-time Re-attunement, over the game until it complies. */}
+      {s.reattunement && <Reattunement state={s} dispatch={dispatch} now={now} />}
       <SessionBar
         state={s}
         dispatch={dispatch}
@@ -301,8 +305,9 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       >
         {swarmable && swarming?.value && <SwarmDialog state={s} open={swarming} dispatch={dispatch} now={now} />}
       </Ledger>
-      {/* The planet row and the paths strip beside it, scrolling together on phones (spec 12). */}
+      {/* The planet bar (spec 14, Letters by the map): the arc block, then the planet row, one line in every mode; it scrolls sideways only on phones. */}
       <div class="planet-bar">
+        <ArcBlock state={s} />
         <PlanetRow
           state={drawn}
           tending={tending}
@@ -315,14 +320,6 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           onDragSigil={(sigil) => onDragStart({ from: 'sigils', sigil })}
           returning={shown?.from === 'cell'}
           onReturn={onReturn}
-        />
-        <PathsStrip
-          state={s}
-          rates={rates}
-          preview={preview}
-          highlighted={new Set([...highlighted, ...previewed])}
-          onPath={(path) => (inspected.value = path)}
-          onHover={(path) => hoveredPath && (hoveredPath.value = path)}
         />
       </div>
       {screen === 'almanac' && (
@@ -341,6 +338,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           <div class={bivouac ? 'map bivouac' : 'map'} {...(viewport && { ref: navigationRef(viewport, navigation) })}>
             <HiveMap
               hive={drawn.hive}
+              fogReadout={fogReadout(drawn)?.join(' ') ?? null}
+              onFog={() => (inspected.value = 'fog')}
               targetShare={s.hive.target ? absorbedShare(s, s.hive.target) : 0}
               absorbed={s.absorbed}
               motes={motesOf(s, rates)}
@@ -362,6 +361,15 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               // A paused session moves nothing on the map: its qi holds still as under reduced motion (#93).
               still={(still?.value ?? false) || (focus && s.session.paused)}
               {...(viewport && { viewBox: viewBox(viewport.value, MAP_FRAME) })}
+            />
+            {/* The path letters by the map (spec 14): a column down its left edge, a row across its top on phones. */}
+            <PathsStrip
+              state={s}
+              rates={rates}
+              preview={preview}
+              highlighted={new Set([...highlighted, ...previewed])}
+              onPath={(path) => (inspected.value = path)}
+              onHover={(path) => hoveredPath && (hoveredPath.value = path)}
             />
             {viewport && <ZoomCluster viewport={viewport} options={navigation} />}
             {/* The last result, over the top of the map until dismissed (spec 13). */}

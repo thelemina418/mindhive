@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { inspect } from './Inspector';
-import { apply, cellsWithin, HEART, hiveRates, initialState, keyOf, type CellState, type GameState, type Hex } from '../engine/engine';
+import { levelThreshold, apply, cellsWithin, HEART, hiveRates, initialState, keyOf, type CellState, type GameState, type Hex } from '../engine/engine';
 import { D as num } from '../engine/num';
 
 const HOUR = 3600;
@@ -9,7 +9,7 @@ const HOUR = 3600;
 function albedo(): GameState {
   const s = initialState();
   const cells = Object.fromEntries(cellsWithin(4).map((c) => [keyOf(c), keyOf(c) === keyOf(HEART) ? { kind: 'heart' } : { kind: 'open' }])) as Record<string, CellState>;
-  return { ...s, swarms: 1, unsealed: ['Venus'], planetTime: { Sun: 3 * HOUR, Venus: 3 * HOUR }, hive: { ...s.hive, maxRadius: 4, cells } };
+  return { ...s, swarms: 1, unsealed: ['Venus'], planetTime: { Sun: levelThreshold(3, 'Sun') * HOUR, Venus: 3 * HOUR }, hive: { ...s.hive, maxRadius: 4, cells } };
 }
 
 describe('the Inspector on Helios', () => {

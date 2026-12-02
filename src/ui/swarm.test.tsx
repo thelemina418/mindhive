@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import { App } from './App';
-import { findAll } from './vnode.test-helper';
+import { findAll, textContent } from './vnode.test-helper';
 import { D } from '../engine/num';
-import { apply, initialState, keyOf, reveal, SWARM, type Action, type GameState, type Hex } from '../engine/engine';
+import { apply, initialState, keyOf, reveal, SWARM, TUNING, type Action, type GameState, type Hex } from '../engine/engine';
+
+/** The Next hive block's lines for `state`, the confirmation open. */
+const list = (state: GameState) => ui(state, true).list('Next hive');
 import { startFocus } from '../engine/focus.test-helper';
 
 /** A first hive past ☿ and ♀, two ring-1 cells conquered with 10⁴ hive honey: 2 × 1.4, so 2 jelly. */
@@ -30,7 +33,7 @@ const ui = (state: GameState, open = false) => {
   const props = { state: signal(state), dispatch: (a: Action) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected: signal(null), begin: signal(null), swarming };
   const tree = App(props);
   const buttons = findAll(tree, (n) => n.type === 'button');
-  const button = (label: string) => buttons.find((b) => b.props.children === label);
+  const button = (label: string) => buttons.find((b) => textContent(b.props.children) === label);
   const click = (label: string) => (button(label)!.props.onClick as () => void)();
   const dialog = findAll(tree, (n) => n.props['aria-label'] === 'Swarm')[0];
   const list = (name: string) => findAll(findAll(tree, (n) => n.props['aria-label'] === name), (n) => n.type === 'li').map((n) => n.props.children);
@@ -78,6 +81,22 @@ describe('the swarm confirmation', () => {
     expect(html()).toContain('Resets');
     expect(html()).toContain('Keeps');
     expect(html()).toContain('+2 royal jelly');
+  });
+
+  it('shows the next hive: how much harder, the total after this swarm, the jelly gained and the next jelly gate', () => {
+    const { list } = ui(pastVenus(), true);
+    expect(list('Next hive')).toEqual(['Qliphoth ×1.05 harder · ×1.05 after 1 swarm', '+2 royal jelly', `Next jelly gate · 2 / ${TUNING.saturnJelly} · the ♄ sanctum mapped`]);
+  });
+
+  it('counts the hardening over every swarm behind the next hive, and the jelly paid before', () => {
+    const s: GameState = { ...pastVenus(), swarms: 3, history: [{ kind: 'swarm', at: 0, jelly: D(600), swarms: 3 }] };
+    // 1.05^4 = 1.2155…, floored to hundredths; 600 paid + 2 gained.
+    expect(list(s)).toEqual(['Qliphoth ×1.05 harder · ×1.21 after 4 swarms', '+2 royal jelly', `Next jelly gate · 602 / ${TUNING.saturnJelly} · the ♄ sanctum mapped`]);
+  });
+
+  it('names no gate once every jelly gate is paid', () => {
+    const s: GameState = { ...pastVenus(), swarms: 1, history: [{ kind: 'swarm', at: 0, jelly: D(5000), swarms: 1 }] };
+    expect(list(s)).toHaveLength(2);
   });
 
   it('dispatches swarm only on Swarm, and closes', () => {

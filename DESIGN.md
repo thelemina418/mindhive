@@ -112,15 +112,17 @@ Rules:
 Elevation:
 - Line weight carries importance: unmapped 0.3, qliphah 0.5, ordinary cell 0.6, open 0.9, Heart 1.1, available 1.4, inspected 1.6 (all in SVG units).
 - Opacity carries distance: unmapped cells at 0.08, a qliphah's hatching and averse glyph at 0.24 (its outline, lock and resistance at full strength).
-- Paths are drawn on highlight alone (spec 13): none by default; a highlighted path, through a hovered or inspected cell or by its letter hovered or inspected, is drawn in violet, its line at 0.9 and its letter at full strength, and its letter in the paths strip takes violet with it. Nothing else dims.
-- A held glyph is a whole hex at the map's zoom, its glyph and variety inside; over a cell it may go to it snaps there as a ghost placement, a dashed hex with its marks at 0.7. Its preview draws every path the placed glyph would be on (lit, strengthened, or already lit through that cell) highlighted; a path it would break is dashed and faint, line and letter at 0.25, in gold. In the paths strip an unlit letter is at 0.4, a lit or gained one at full strength, and a lost one at 0.2.
+- Paths are drawn on highlight alone (spec 13): none by default; a highlighted path, through a hovered or inspected cell or by its letter hovered or inspected, is drawn in violet, its line at 0.9 and its letter at full strength, and its letter by the map takes violet with it. Nothing else dims.
+- A held glyph is a whole hex at the map's zoom, its glyph and variety inside; over a cell it may go to it snaps there as a ghost placement, a dashed hex with its marks at 0.7. Its preview draws every path the placed glyph would be on (lit, strengthened, or already lit through that cell) highlighted; a path it would break is dashed and faint, line and letter at 0.25, in gold. Among the letters by the map an unlit letter is at 0.4, a lit or gained one at full strength, and a lost one at 0.2.
+- The planet bar (spec 14): the arc block (the arc's name in small caps over what the next arc needs at the label size, a gold rule after it), then the planets. Under a planet's `left/allowance`, its Dignity as five small lozenges, outlined at 0.45 and filled gold one per doubling of its hours this hive (1, 3, 7, 15, 31 h); ☉'s place is held empty. A rectified planet wears a second, thin ring outside its level ring until the swarm. Its name carries the Dignity factor and `rectified ×1.5`, so neither rests on the drawing alone.
+- The path letters stand by the map, not in the bar: a column over its left edge, grouped by arc under gold rules; on phones (below 768×600) a row across its top. Each letter sits on the ground, so a cell beneath it never reads through.
 - On the Grimoire's Tree, a path possible in this arc is at 0.45 and one locked to a later arc at 0.25, dashed; an active one is at full strength.
 Don't:
 - Don't use hue for state, emphasis, warnings or decoration.
 - Don't add tints or shades of gold as tokens; vary opacity and stroke width instead.
 - Don't fill hexes, panels or buttons with colour, and don't add drop shadows, gradients or glows.
 - Don't round corners on any HTML element.
-- Don't add hover tooltips; inspection is a click into the Inspector (a zodiac sign, decan or Queen item also previews there on hover or keyboard focus, and only its click buys).
+- Don't add hover tooltips; inspection is a click into the Inspector (a zodiac sign, decan or Queen item also previews there on hover or keyboard focus, and only its click buys). Two SVG `<title>`s are the named exceptions (spec 14): a revealed path on the Grimoire's Tree names itself, and the fog names what lifts it.
 - Don't add a second text typeface, bold weights, or sizes beyond clock, label and body.
 - Don't leave controls in the browser's default grey button style.
 Do:
@@ -130,6 +132,7 @@ Do:
 - Do set every changing number with tabular numerals, in the `name · number · effect` shape.
 - Do let the focus clock be the pause control: a boxless button named Pause or Resume, with an engraved two-bar or outline-triangle mark beside the digits. There is no separate Pause button.
 - Do let Begin focus start a session at once from the plan (habit and length kept between sessions), with `▾` beside it to change the plan; in tending the clock shows the plan's length with its habit beside it at the label size, and in focus the status word carries the habit (`In focus · Writing ☉`). On phones the habit yields first.
+- Do keep the planet bar to one line: the arc block, the planets, the sigils. It fits without scrolling from 768 wide and scrolls sideways as one on phones. The path letters live by the map.
 - Do keep the phone bar to one row (status · clock · main action), with the views as a tab-grammar strip under the ledger; the two-column, no-scroll layout holds from 768×600.
 - Do style form fields once, globally: ground behind, a 1px gold rule, square corners, the serif, a drawn line chevron on a select, no number spinner. Lay a form on a grid, labels (small caps) in one column and controls aligned in the next, actions right under a faint rule.
 - Do give a browsing view two panes from 768px (an index at the left in the tabs' grammar, the item at the right, each scrolling inside itself); on a phone, the index or the item, with a way back.

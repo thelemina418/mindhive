@@ -78,7 +78,7 @@ describe('jellyGain', () => {
  */
 function played(): GameState {
   let s = pastVenus();
-  s = apply(s, { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+  s = apply(s, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
   s = apply(s, { type: 'setIntention', habit: s.habits[0]!.id, minutes: 30, at: 0 });
   s = advance(startFocus(s, 0, 25), 1500, 'focus');
   s = apply(s, { type: 'endFocus', at: 1_500_000 });

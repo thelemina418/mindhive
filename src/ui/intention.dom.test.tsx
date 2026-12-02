@@ -13,7 +13,7 @@ const localDay = (ms: number) => `d${Math.floor(ms / 86_400_000)}`;
 
 /** The App on the Almanac in a real (happy-dom) document, a habit Writing ☉, and a way to run animation frames. */
 function mount() {
-  const habit = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 } as Action);
+  const habit = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 } as Action);
   // One breather in the history opens the Almanac.
   const start: GameState = { ...habit, history: [{ kind: 'breather', at: 0, seconds: 60, honey: D(1), released: D(0) }] };
   const host = createHost(start, 0);

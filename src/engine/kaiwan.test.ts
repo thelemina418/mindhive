@@ -28,26 +28,26 @@ function saturnAt(hours: number, crossed: boolean): GameState {
 
 describe('Kaiwan (♄’s third variety): granted', () => {
   it('reveals its Grimoire entry once granted in Rubedo, in place of the ♄ level-7 variety-to-come entry', () => {
-    expect(reveal(saturnAt(levelThreshold(7), false)).grimoire.appeared).not.toContain('Kaiwan');
-    expect(reveal(saturnAt(levelThreshold(7) - 0.01, true)).grimoire.appeared).not.toContain('Kaiwan');
-    const appeared = reveal(saturnAt(levelThreshold(7), true)).grimoire.appeared;
+    expect(reveal(saturnAt(levelThreshold(7, 'Saturn'), false)).grimoire.appeared).not.toContain('Kaiwan');
+    expect(reveal(saturnAt(levelThreshold(7, 'Saturn') - 0.01, true)).grimoire.appeared).not.toContain('Kaiwan');
+    const appeared = reveal(saturnAt(levelThreshold(7, 'Saturn'), true)).grimoire.appeared;
     expect(appeared).toContain('Kaiwan');
     expect(appeared).not.toContain('Saturn 7');
   });
 
   it('is available from ♄ level 7 in Rubedo, after Kronos and Shabbathai', () => {
-    expect(availableVarieties(saturnAt(levelThreshold(7) - 0.01, true), 'Saturn')).toEqual(['Kronos', 'Shabbathai']);
-    expect(availableVarieties(saturnAt(levelThreshold(7), true), 'Saturn')).toEqual(['Kronos', 'Shabbathai', 'Kaiwan']);
+    expect(availableVarieties(saturnAt(levelThreshold(7, 'Saturn') - 0.01, true), 'Saturn')).toEqual(['Kronos', 'Shabbathai']);
+    expect(availableVarieties(saturnAt(levelThreshold(7, 'Saturn'), true), 'Saturn')).toEqual(['Kronos', 'Shabbathai', 'Kaiwan']);
   });
 
   it('is never available in Citrinitas, whatever ♄’s level', () => {
-    expect(availableVarieties(saturnAt(levelThreshold(12), false), 'Saturn')).toEqual(['Kronos', 'Shabbathai']);
+    expect(availableVarieties(saturnAt(levelThreshold(12, 'Saturn'), false), 'Saturn')).toEqual(['Kronos', 'Shabbathai']);
   });
 
   it('comes alongside the level’s +1 allowance, which the grant leaves unchanged', () => {
     // Unsealed (1) + seven levels (7), in either arc.
-    expect(planetAllowance(saturnAt(levelThreshold(7), true), 'Saturn')).toBe(8);
-    expect(planetAllowance(saturnAt(levelThreshold(7), false), 'Saturn')).toBe(8);
+    expect(planetAllowance(saturnAt(levelThreshold(7, 'Saturn'), true), 'Saturn')).toBe(8);
+    expect(planetAllowance(saturnAt(levelThreshold(7, 'Saturn'), false), 'Saturn')).toBe(8);
   });
 });
 

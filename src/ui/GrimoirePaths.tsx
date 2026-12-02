@@ -1,5 +1,6 @@
-import { PATHS, PLANET_SYMBOL, type Planet } from '../engine/engine';
+import { PATHS, PLANET_SYMBOL, type PathName, type Planet } from '../engine/engine';
 import type { Entry } from './Grimoire';
+import { endLabel } from './format';
 
 /**
  * The entry for a path with the Heart as one end (spec 08): what makes it
@@ -48,8 +49,23 @@ const toRing5 = (path: 'Tav' | 'Shin' | 'Qoph', planet: Planet, after: string): 
   };
 };
 
-/** The Rubedo paths' entries, each revealed when its path is first active. */
-export const RUBEDO_PATH_ENTRIES = {
+/**
+ * The entry for a path between two planets (spec 14): its letter, trump and
+ * ends, what makes it active, and its effect sentence as the Inspector shows it.
+ */
+const betweenPlanets = (path: PathName): Entry => {
+  const { letter, trump, effect, ends } = PATHS[path];
+  return {
+    title: `${letter} ${path}`,
+    body: `${path}, the ${trump}, joins ${endLabel(ends[0])} to ${endLabel(ends[1])}. It is active while one chain on the hive holds a glyph of each, and stronger the more such pairs that chain holds. ${effect}, scaled by its strength.`,
+  };
+};
+
+/** The paths between two planets, Nigredo's, Albedo's and Citrinitas's. */
+const PLANET_PATHS = ['Samekh', 'Ayin', 'Nun', 'Resh', 'Tzaddi', 'Peh', 'Teth', 'Lamed', 'Yod', 'Kaph', 'Mem', 'Zain', 'Cheth'] as const;
+
+/** The Rubedo paths' entries, each with an anchor for an end. */
+const RUBEDO_PATH_ENTRIES = {
   Beth: fromTheHeart('Beth', 'Saturn', 'A crystal still multiplies a route once, as before.'),
   Gimel: fromTheHeart('Gimel', 'Sun', 'It acts on Spirit only, once on each route, as the Spirit enters the Heart.'),
   Aleph: aleph(),
@@ -60,3 +76,9 @@ export const RUBEDO_PATH_ENTRIES = {
   Shin: toRing5('Shin', 'Mercury', 'Only a target on ring 5 counts more; what flows on is the same.'),
   Qoph: toRing5('Qoph', 'Venus', 'Glyphs inside ring 5 are drained as before.'),
 } as const satisfies Record<'Beth' | 'Gimel' | 'Aleph' | 'Daleth' | 'Heh' | 'Vav' | 'Tav' | 'Shin' | 'Qoph', Entry>;
+
+/** Every path's own entry (spec 14), each revealed when its path is first active. */
+export const PATH_ENTRIES: Readonly<Record<PathName, Entry>> = {
+  ...(Object.fromEntries(PLANET_PATHS.map((p) => [p, betweenPlanets(p)])) as Record<(typeof PLANET_PATHS)[number], Entry>),
+  ...RUBEDO_PATH_ENTRIES,
+};

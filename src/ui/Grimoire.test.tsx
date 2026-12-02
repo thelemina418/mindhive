@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import type { VNode } from 'preact';
-import { advance, apply, CONCEPTS, initialState, ROUTES_ENTRY, PLANET_SYMBOL, TUNING, type Action, type Concept, type GameState, type Planet } from '../engine/engine';
+import { advance, apply, CONCEPTS, initialState, PATHS, reveal, ROUTES_ENTRY, PLANET_SYMBOL, TUNING, type Action, type Concept, type GameState, type Planet } from '../engine/engine';
 import { App, type View } from './App';
 import { entryFor, Grimoire } from './Grimoire';
 import { findAll } from './vnode.test-helper';
@@ -35,6 +35,12 @@ describe('Grimoire entries', () => {
       }
     });
   }
+
+  it('says in the Element lock entry that raw qi is not Fire for a lock, though it is for honey (spec 14)', () => {
+    const { body } = entryFor('Element lock');
+    expect(body).toContain('Raw qi is not Fire for a lock');
+    expect(body).toMatch(/counts as Fire for honey/);
+  });
 
   it('names the planet and the level in a variety-to-come entry', () => {
     const { title, body } = entryFor('Sun 3');
@@ -95,8 +101,8 @@ describe('the Grimoire', () => {
   /** A first session of one minute, ended and dismissed back to tending: the Grimoire is disclosed. */
   /** A first, untimed minute of focus, ended and dismissed: an untimed session that short discloses no Breather. */
   const played = () => {
-    const habit = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
-    const begun = apply(habit, { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
+    // A session with no habit feeds only ☉, so no Dignity discloses its entry.
+    const begun = apply(initialState(), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
     const s = apply(advance(begun, 60, 'focus'), { type: 'endFocus', at: 60_000 });
     return apply(s, { type: 'dismiss', at: 60_000 });
   };
@@ -272,6 +278,51 @@ describe('the Tree (#96)', () => {
     const albedo = tree({ ...samekh(), swarms: 1 });
     expect(albedo.stateOf('Teth')).toBe('possible');
     expect(albedo.stateOf('Zain')).toBe('locked');
+  });
+
+  /** Every path revealed: each has been active once, so each has appeared. */
+  const allRevealed = (s: GameState): GameState => ({ ...s, grimoire: { appeared: [...s.grimoire.appeared, ...(Object.keys(PATHS) as Concept[])], seen: [] } });
+
+  it('reveals a path’s own entry when the path is first active, and not before (spec 14)', () => {
+    const appeared = reveal(samekh()).grimoire.appeared;
+    expect(appeared).toContain('Samekh');
+    expect(appeared).not.toContain('Ayin');
+  });
+
+  it('opens each of the 22 paths’ own entry once revealed, with its letter, trump and effect (spec 14)', () => {
+    const t = tree(allRevealed({ ...samekh(), swarms: 1, unsealed: ['Saturn'], abyssCrossed: true }));
+    for (const path of Object.keys(PATHS) as (keyof typeof PATHS)[]) {
+      (t.pathOf(path).props.onClick as () => void)();
+      expect(t.entry.value).toBe(path);
+      const { title, body } = entryFor(path);
+      const { letter, trump, effect } = PATHS[path];
+      expect(title).toBe(`${letter} ${path}`);
+      expect(body).toContain(trump);
+      expect(body).toContain(effect);
+    }
+  });
+
+  it('names a planet path’s two ends in its entry', () => {
+    expect(entryFor('Lamed').body).toContain('joins ♂ to ☉');
+  });
+
+  it('shows a revealed path’s current strength in its entry, and its line on hover; an unrevealed path no effect', () => {
+    const s = reveal(samekh());
+    const t = tree(s);
+    const titleOf = (path: string) => findAll(t.pathOf(path), (n) => n.type === 'title').map((n) => String(n.props.children));
+    expect(titleOf('Samekh')).toEqual([`ס Samekh · Temperance — ${PATHS.Samekh.effect}`]);
+    expect(titleOf('Ayin')).toEqual([]);
+    expect(t.pathOf('Ayin').props['aria-label']).not.toContain(PATHS.Ayin.effect);
+    // Clicking an unrevealed path opens the Paths entry, as before.
+    (t.pathOf('Ayin').props.onClick as () => void)();
+    expect(t.entry.value).toBe('Paths');
+    expect(findAll(tree(allRevealed(samekh())).pathOf('Lamed'), (n) => n.type === 'title').map((n) => String(n.props.children))).toEqual([
+      'ל Lamed · Justice — Locked qliphoth take other qi at 25%',
+    ]);
+    // The opened entry reads the path's strength now: Samekh lit at ×1, Ayin not active.
+    const page = (path: Concept) => render(Grimoire({ state: allRevealed(s), entry: signal<Concept | null>(path), dispatch: () => {}, now: () => 0 }));
+    expect(page('Samekh')).toContain('Active now · ×1');
+    expect(page('Ayin')).toContain('Not active now');
   });
 
   it('opens a path’s own entry once it has one, else the Paths entry', () => {

@@ -3,25 +3,27 @@ import { apply, initialState, type GameState, type Planet } from './engine';
 import { D } from './num';
 
 const create = (s: GameState, name: string, planet: Planet) => apply(s, { type: 'createHabit', name, planet, at: 0 });
+/** A game with ☿ unsealed, so two planets take habits. */
+const opened = (): GameState => ({ ...initialState(), unsealed: ['Mercury'] });
 
 describe('habits', () => {
   it('start empty', () => {
     expect(initialState().habits).toEqual([]);
   });
 
-  it('createHabit adds a habit attuned to ☉ or ☽, in order, with deterministic ids', () => {
-    const s = create(create(initialState(), 'Writing', 'Sun'), 'Reading', 'Moon');
+  it('createHabit adds a habit attuned to ☿ or ☽, in order, with deterministic ids', () => {
+    const s = create(create(opened(), 'Writing', 'Mercury'), 'Reading', 'Moon');
     expect(s.habits).toEqual([
-      { id: 'h1', name: 'Writing', planet: 'Sun', archived: false },
+      { id: 'h1', name: 'Writing', planet: 'Mercury', archived: false },
       { id: 'h2', name: 'Reading', planet: 'Moon', archived: false },
     ]);
   });
 
   it('createHabit trims the name and refuses an empty one', () => {
     const s = initialState();
-    expect(create(s, '', 'Sun')).toBe(s);
-    expect(create(s, '   ', 'Sun')).toBe(s);
-    expect(create(s, '  Writing ', 'Sun').habits[0]!.name).toBe('Writing');
+    expect(create(s, '', 'Moon')).toBe(s);
+    expect(create(s, '   ', 'Moon')).toBe(s);
+    expect(create(s, '  Writing ', 'Moon').habits[0]!.name).toBe('Writing');
   });
 
   it('createHabit refuses a sealed planet', () => {
@@ -30,7 +32,7 @@ describe('habits', () => {
   });
 
   describe('beginFocus', () => {
-    const writing = () => create(initialState(), 'Writing', 'Sun');
+    const writing = () => create(opened(), 'Writing', 'Mercury');
     const begin = (s: GameState, habit: string, minutes: number) => apply(s, { type: 'beginFocus', habit, minutes, at: 5_000 });
 
     for (const minutes of [25, 50, 90, 10, 37, 180]) {
@@ -70,29 +72,29 @@ describe('habits', () => {
   });
 
   describe('reattune', () => {
-    const writing = () => create(initialState(), 'Writing', 'Sun');
+    const writing = () => create(opened(), 'Writing', 'Mercury');
 
-    it('changes a habit’s planet', () => {
-      const s = apply(writing(), { type: 'reattune', habit: 'h1', planet: 'Moon', at: 0 });
+    it('changes a habit’s planet in the bivouac', () => {
+      const s = apply({ ...writing(), bivouac: true }, { type: 'reattune', habit: 'h1', planet: 'Moon', at: 0 });
       expect(s.habits).toEqual([{ id: 'h1', name: 'Writing', planet: 'Moon', archived: false }]);
     });
 
     it('is refused for a sealed planet or an unknown habit', () => {
-      const s = writing();
-      expect(apply(s, { type: 'reattune', habit: 'h1', planet: 'Mercury', at: 0 })).toBe(s);
+      const s = { ...writing(), bivouac: true };
+      expect(apply(s, { type: 'reattune', habit: 'h1', planet: 'Venus', at: 0 })).toBe(s);
       expect(apply(s, { type: 'reattune', habit: 'h9', planet: 'Moon', at: 0 })).toBe(s);
     });
   });
 
   describe('renameHabit', () => {
-    const two = () => create(create(initialState(), 'Writing', 'Sun'), 'Reading', 'Moon');
+    const two = () => create(create(opened(), 'Writing', 'Mercury'), 'Reading', 'Moon');
     const rename = (s: GameState, habit: string, name: string) => apply(s, { type: 'renameHabit', habit, name, at: 0 });
 
     it('renames a habit to the trimmed name, keeping its id, planet, intention and history', () => {
       const before = { ...two(), intentions: { h1: 30 }, history: [{ kind: 'session' as const, at: 5, habit: 'h1', credited: 600, honey: D(10) }] };
       const s = rename(before, 'h1', '  Journal ');
       expect(s.habits).toEqual([
-        { id: 'h1', name: 'Journal', planet: 'Sun', archived: false },
+        { id: 'h1', name: 'Journal', planet: 'Mercury', archived: false },
         { id: 'h2', name: 'Reading', planet: 'Moon', archived: false },
       ]);
       expect(s.intentions).toBe(before.intentions);
@@ -112,7 +114,7 @@ describe('habits', () => {
   });
 
   describe('archiveHabit and restoreHabit', () => {
-    const two = () => create(create(initialState(), 'Writing', 'Sun'), 'Reading', 'Moon');
+    const two = () => create(create(opened(), 'Writing', 'Mercury'), 'Reading', 'Moon');
     const archive = (s: GameState, habit: string) => apply(s, { type: 'archiveHabit', habit, at: 0 });
     const restore = (s: GameState, habit: string) => apply(s, { type: 'restoreHabit', habit, at: 0 });
 
@@ -120,7 +122,7 @@ describe('habits', () => {
       const before = { ...two(), intentions: { h1: 30 }, planetTime: { Sun: 600 }, history: [{ kind: 'session' as const, at: 5, habit: 'h1', credited: 600, honey: D(10) }] };
       const s = archive(before, 'h1');
       expect(s.habits).toEqual([
-        { id: 'h1', name: 'Writing', planet: 'Sun', archived: true },
+        { id: 'h1', name: 'Writing', planet: 'Mercury', archived: true },
         { id: 'h2', name: 'Reading', planet: 'Moon', archived: false },
       ]);
       expect(s.intentions).toBe(before.intentions);
@@ -128,9 +130,9 @@ describe('habits', () => {
       expect(s.planetTime).toBe(before.planetTime);
     });
 
-    it('restores an archived habit as it was', () => {
+    it('restores an archived habit as it was, in the bivouac', () => {
       const s = two();
-      expect(restore(archive(s, 'h1'), 'h1').habits).toEqual(s.habits);
+      expect(restore({ ...archive(s, 'h1'), bivouac: true }, 'h1').habits).toEqual(s.habits);
     });
 
     it('refuses to archive an archived or unknown habit, or to restore one not archived', () => {
@@ -153,7 +155,8 @@ describe('habits', () => {
     it('refuses a focus session on an archived habit until it is restored', () => {
       const s = archive(two(), 'h1');
       expect(apply(s, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 })).toBe(s);
-      expect(apply(restore(s, 'h1'), { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }).session.mode).toBe('focus');
+      // Restored once its planet is free again: after a bivouac that left it empty.
+      expect(apply(restore({ ...s, heldSinceBivouac: [] }, 'h1'), { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }).session.mode).toBe('focus');
     });
   });
 });

@@ -1,5 +1,6 @@
-import { fmtRate } from '../engine/num';
-import { endLabel, FLOAT_SLACK, ELEMENT_SYMBOL, percent } from './format';
+import { fmt, fmtRate } from '../engine/num';
+import { endLabel, FLOAT_SLACK, ELEMENT_SYMBOL, multiplierReadout, percent } from './format';
+import { dignityReadout, standingLines } from './standingModifiers';
 import { decanReadout, signReadout } from './zodiacReadout';
 import { queenEffectLine, queenReadout } from './queenReadout';
 import {
@@ -8,11 +9,13 @@ import {
   endPlaced,
   hiveRates,
   honeyBreakdown,
+  jellyPaid,
   isAnchor,
   levelProgress,
   PATHS,
   PLANET_SYMBOL,
   planetAllowance,
+  planetDignity,
   planetRectified,
   QUEEN_ITEMS,
   rectifiedLevels,
@@ -27,6 +30,7 @@ import {
   unsealedPlanets,
   type Anchor,
   type Decan,
+  type Element,
   type GameState,
   type Hive,
   type HiveRates,
@@ -48,9 +52,6 @@ import {
 /** A planet's sanctum by name: ♄'s adds its averse, Satariel (#35). */
 export const sanctumName = (planet: Planet): string =>
   `${PLANET_SYMBOL[planet]} Sanctum · ${planet}${planet === 'Saturn' ? ` · ${SATURN_AVERSE}` : ''}`;
-
-/** A multiplier to hundredths, floored so it is never shown above what it gives: ×1.95, ×1. */
-const multiplierReadout = (x: number): string => `×${Math.floor(x * 100 + FLOAT_SLACK) / 100}`;
 
 /** How a path's end reads as the other end of an unlit path: `☉`, `the Heart`, `the Supernals`, `ring 5`. */
 const endName = (e: PathEnd): string => endLabel(e, true);
@@ -88,6 +89,32 @@ export function inspectPath(path: PathName, rates: HiveRates, hive: Hive): strin
     effect,
     ...(active ? [`Active · ${multiplierReadout(active.strength)} · ${links} ${links === 1 ? 'link' : 'links'}`] : ['Not active', needs(ends, hive)]),
   ];
+}
+
+/**
+ * Lamed named where it acts (spec 14): `Lamed · other qi counts at 25%`, the
+ * share an element-locked target counts of qi of another tint, live from
+ * Lamed's strength; null while Lamed is not lit.
+ */
+export function lamedLine(rates: HiveRates): string | null {
+  const lamed = rates.paths.find((p) => p.path === 'Lamed');
+  return lamed ? `Lamed · other qi counts at ${percent(Math.min(1, TUNING.paths.Lamed * lamed.strength))}` : null;
+}
+
+/**
+ * An element-locked qliphah's lock line: `Accepts 🜄 only`. A Fire lock adds
+ * that raw qi is not Fire for it, though raw qi counts as Fire for honey; the
+ * target adds Lamed's share while Lamed is lit (spec 14).
+ */
+export function lockLine(lock: Element, target: boolean, rates: HiveRates): string {
+  const lamed = target ? lamedLine(rates) : null;
+  return [`Accepts ${ELEMENT_SYMBOL[lock]} only`, ...(lock === 'Fire' ? ['raw qi is not Fire for a lock'] : []), ...(lamed ? [lamed] : [])].join(' · ');
+}
+
+/** A path's strength now, for its Grimoire entry (spec 14): `Active now · ×1.34`, or `Not active now`. */
+export function pathNow(path: PathName, rates: HiveRates): string {
+  const active = rates.paths.find((p) => p.path === path);
+  return active ? `Active now · ${multiplierReadout(active.strength)}` : 'Not active now';
 }
 
 /**
@@ -140,15 +167,20 @@ export const inspectQueen = (item: QueenItem, state: GameState): string[] => [
 ];
 
 /**
- * The Inspector's read-only readout of the Queen row (spec 13), opened from
- * the Ledger's royal jelly: a head line, then each item bought, its level
- * and what it does. Nothing is bought here; the Queen row is spent in the bivouac.
+ * The Royal jelly Inspector, opened from the Ledger's royal jelly: the jelly
+ * held and paid in all (spec 14), then the Queen row read-only (spec 13), a
+ * head line and each item bought, its level and what it does, then the
+ * standing modifiers that apply to this hive (spec 14). Nothing is bought
+ * here; the Queen row is spent in the bivouac.
  */
 export const inspectQueenLevels = (state: GameState): string[] => {
   const bought = QUEEN_ITEMS.filter(({ item }) => (state.queen[item] ?? 0) > 0);
   return [
+    `Royal jelly · ${fmt(state.royalJelly)} held · ${fmt(jellyPaid(state))} paid in all`,
     'Queen row · spent in the bivouac',
     ...(bought.length === 0 ? ['Nothing bought yet'] : bought.map(({ item, label }) => `${label} · ${state.queen[item]} · ${queenEffectLine(state, item)}`)),
+    'Standing in this hive',
+    ...standingLines(state),
   ];
 };
 
@@ -158,7 +190,8 @@ const hoursOf = (h: number): string => (Math.floor(h * 10 + FLOAT_SLACK) / 10).t
 /**
  * The Inspector's readout for a planet of the planet row (spec 10): its name
  * and level, `sealed` while it is; its progress to the next level; its
- * allowance left of all of it; while rectified, by how much; and while
+ * allowance left of all of it; while rectified, by how much; its Dignity
+ * this hive once it has any (spec 14); and while
  * sealed, the sanctum whose conquest unseals it. Pure.
  */
 export function inspectPlanet(planet: Planet, state: GameState): string[] {
@@ -170,6 +203,7 @@ export function inspectPlanet(planet: Planet, state: GameState): string[] {
     `${hoursOf(p.hours)}h of ${hoursOf(p.next)}h to Lv ${p.level + 1}`,
     `${remaining(state, planet)} left of ${planetAllowance(state, planet)}`,
     ...(planetRectified(state.hive, planet) ? [`${glyph} rectified until the swarm · ${multiplierReadout(TUNING.rectified.planet)}`] : []),
+    ...(planetDignity(state, planet).hours > 0 ? [`Dignity ${dignityReadout(state, planet)} · cleared by a swarm`] : []),
     ...(sealed ? [`Unsealed by conquering ${sanctumName(planet)}`] : []),
   ];
 }
@@ -191,7 +225,7 @@ const reach = (row: BreakdownRow, b: HoneyBreakdown): string => `${row.routes}/$
 const HONEY_PATHS: ReadonlySet<PathName> = new Set<PathName>(['Samekh', 'Ayin', 'Nun', 'Tzaddi', 'Yod', 'Kaph', 'Zain', 'Beth', 'Gimel', 'Daleth', 'Heh', 'Vav', 'Tav', 'Qoph']);
 
 /** A ruler's factor other than its signs', its shapes' or its rectification, as the line names it. */
-const RULER_PART: Record<'shapes' | 'rectified', string> = { shapes: 'decans', rectified: 'rectified' };
+const RULER_PART: Record<'shapes' | 'rectified' | 'dignity', string> = { shapes: 'decans', rectified: 'rectified', dignity: 'Dignity' };
 
 /** One row's line, or null for a row another line shows (paths, the element's honey). */
 function rowLine(row: BreakdownRow, b: HoneyBreakdown): string | null {

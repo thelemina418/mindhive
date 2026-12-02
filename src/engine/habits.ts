@@ -4,14 +4,15 @@
  * progress, never reset (ADR-0002). Pure.
  */
 import type { Planet } from './hive';
-import { habitById, type GameState, type Habit } from './state';
+import { activeHabits, habitById, type GameState, type Habit } from './state';
 
 /** The planets open from the start, before any sanctum is conquered. */
 const OPENING_PLANETS: readonly Planet[] = ['Sun', 'Moon'];
 
 /**
- * The planets a habit can be attuned to: ☉ and ☽ from the start, then each
- * planet whose sanctum has been conquered, in the order unsealed.
+ * The unsealed planets: ☉ and ☽ from the start, then each planet whose
+ * sanctum has been conquered, in the order unsealed. A habit is attuned only
+ * to one of them, never ☉ (`attunablePlanets`).
  */
 export function unsealedPlanets(state: Pick<GameState, 'unsealed'>): readonly Planet[] {
   return [...OPENING_PLANETS, ...state.unsealed.filter((p) => !OPENING_PLANETS.includes(p))];
@@ -19,18 +20,75 @@ export function unsealedPlanets(state: Pick<GameState, 'unsealed'>): readonly Pl
 
 const isUnsealed = (state: GameState, planet: Planet) => unsealedPlanets(state).includes(planet);
 
+/** Whether a planet's practice may change now: in the bivouac, or while the one-time Re-attunement is open. */
+export const practiceMayChange = (state: GameState): boolean => state.bivouac || state.reattunement;
+
+/** Whether an active habit other than `except` is attuned to `planet`. */
+const holdsHabit = (state: GameState, planet: Planet, except?: string): boolean =>
+  activeHabits(state).some((h) => h.planet === planet && h.id !== except);
+
+/**
+ * Whether `planet` may take a habit now (ADR 0011): unsealed, not ☉, holding
+ * no other habit (`except` is the habit taking it), and either the practice
+ * may change (`practiceMayChange`) or the planet has held no habit since the
+ * last bivouac.
+ */
+const mayTake = (state: GameState, planet: Planet, except?: string): boolean =>
+  planet !== 'Sun' &&
+  isUnsealed(state, planet) &&
+  !holdsHabit(state, planet, except) &&
+  (practiceMayChange(state) || !state.heldSinceBivouac.includes(planet));
+
+/**
+ * The planets a new habit may be attuned to now (ADR 0011), in the order
+ * unsealed: ☉ never, since all focus feeds it; a planet holding a habit
+ * never; and outside the bivouac, only a planet that has held none since it.
+ */
+export const attunablePlanets = (state: GameState): readonly Planet[] => unsealedPlanets(state).filter((p) => mayTake(state, p));
+
+/** Whether the archived habit `id` may be restored now: its planet may take it (`restoreHabit`). */
+export function mayRestore(state: GameState, id: string): boolean {
+  const habit = habitById(state, id);
+  return !!habit?.archived && mayTake(state, habit.planet, id);
+}
+
+/** Whether the active `habit` breaks the rules (ADR 0011): it is on ☉, or shares its planet with another active habit. */
+export const breaksRules = (state: Pick<GameState, 'habits'>, habit: Habit): boolean =>
+  habit.planet === 'Sun' || activeHabits(state).some((h) => h.id !== habit.id && h.planet === habit.planet);
+
+/** Whether the habits keep the rules: ☉ holds none and each other planet at most one (ADR 0011). */
+export const habitsComply = (state: Pick<GameState, 'habits'>): boolean => activeHabits(state).every((h) => !breaksRules(state, h));
+
+/**
+ * `next` with `planet` recorded as having held a habit since the bivouac
+ * (outside it), and the one-time Re-attunement closed once the habits comply.
+ */
+function attuned(next: GameState, planet: Planet | null): GameState {
+  const held = planet && !next.bivouac && !next.heldSinceBivouac.includes(planet) ? [...next.heldSinceBivouac, planet] : next.heldSinceBivouac;
+  const reattunement = next.reattunement && !habitsComply(next);
+  return { ...next, heldSinceBivouac: held, reattunement };
+}
+
 /** The id `createHabit` will give the next habit made. */
 export const nextHabitId = (state: GameState): string => `h${state.habitCount + 1}`;
 
 /** Whether `minutes` is a daily intention the player may set: whole minutes, 1 to a day's worth. */
 export const isIntention = (minutes: number): boolean => Number.isInteger(minutes) && minutes >= 1 && minutes <= 24 * 60;
 
-/** Makes a habit named `name` (trimmed) attuned to `planet`; refused for an empty name or a sealed planet. */
+/** Whether `name` (trimmed) is taken by a habit other than `except`, ignoring case. */
+export const nameTaken = (state: Pick<GameState, 'habits'>, name: string, except?: string): boolean =>
+  state.habits.some((h) => h.id !== except && h.name.trim().toLowerCase() === name.trim().toLowerCase());
+
+/**
+ * Makes a habit named `name` (trimmed) attuned to `planet`. Refused for an
+ * empty name, a name another habit has (ignoring case), or a planet that may
+ * not take a habit now (`attunablePlanets`).
+ */
 export function createHabit(state: GameState, name: string, planet: Planet): GameState {
   const trimmed = name.trim();
-  if (!trimmed || !isUnsealed(state, planet)) return state;
+  if (!trimmed || nameTaken(state, trimmed) || !mayTake(state, planet)) return state;
   const habit: Habit = { id: nextHabitId(state), name: trimmed, planet, archived: false };
-  return { ...state, habits: [...state.habits, habit], habitCount: state.habitCount + 1 };
+  return attuned({ ...state, habits: [...state.habits, habit], habitCount: state.habitCount + 1 }, planet);
 }
 
 /**
@@ -40,19 +98,20 @@ export function createHabit(state: GameState, name: string, planet: Planet): Gam
  */
 export function renameHabit(state: GameState, id: string, name: string): GameState {
   const trimmed = name.trim();
-  if (!trimmed || !habitById(state, id)) return state;
-  const taken = state.habits.some((h) => h.id !== id && h.name.trim().toLowerCase() === trimmed.toLowerCase());
-  if (taken) return state;
+  if (!trimmed || !habitById(state, id) || nameTaken(state, trimmed, id)) return state;
   return { ...state, habits: state.habits.map((h) => (h.id === id ? { ...h, name: trimmed } : h)) };
 }
 
 /**
- * Re-attunes a habit to `planet`. Earned planet time stays with the old planet;
- * only the link moves. Refused for an unknown habit or a sealed planet.
+ * Re-attunes a habit to `planet`, only in the bivouac or while the one-time
+ * Re-attunement is open (ADR 0011). Earned planet time stays with the old
+ * planet; only the link moves. Refused for an unknown habit, its own planet,
+ * ☉, a sealed planet, or one holding another habit.
  */
 export function reattune(state: GameState, id: string, planet: Planet): GameState {
-  if (!isUnsealed(state, planet) || !habitById(state, id)) return state;
-  return { ...state, habits: state.habits.map((h) => (h.id === id ? { ...h, planet } : h)) };
+  const habit = habitById(state, id);
+  if (!habit || habit.planet === planet || !practiceMayChange(state) || !mayTake(state, planet, id)) return state;
+  return attuned({ ...state, habits: state.habits.map((h) => (h.id === id ? { ...h, planet } : h)) }, habit.archived ? null : planet);
 }
 
 /** Sets a habit's daily intention in minutes, or clears it with null. Planning only: the hive is untouched. */
@@ -73,11 +132,16 @@ export function archiveHabit(state: GameState, id: string): GameState {
   const habit = habitById(state, id);
   if (!habit || habit.archived) return state;
   const plan = state.plan.habit === id ? { ...state.plan, habit: null } : state.plan;
-  return { ...state, plan, habits: state.habits.map((h) => (h.id === id ? { ...h, archived: true } : h)) };
+  return attuned({ ...state, plan, habits: state.habits.map((h) => (h.id === id ? { ...h, archived: true } : h)) }, null);
 }
 
-/** Restores an archived habit as it was. Refused for an unknown habit or one not archived. */
+/**
+ * Restores an archived habit as it was. Its planet must be one that may take
+ * a habit now, as for a new habit (ADR 0011). Refused for an unknown habit or
+ * one not archived.
+ */
 export function restoreHabit(state: GameState, id: string): GameState {
-  if (!habitById(state, id)?.archived) return state;
-  return { ...state, habits: state.habits.map((h) => (h.id === id ? { ...h, archived: false } : h)) };
+  const habit = habitById(state, id);
+  if (!habit || !mayRestore(state, id)) return state;
+  return attuned({ ...state, habits: state.habits.map((h) => (h.id === id ? { ...h, archived: false } : h)) }, habit.planet);
 }

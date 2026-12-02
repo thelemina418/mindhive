@@ -94,13 +94,19 @@ const laidOut = (s: (typeof SANCTUM_CELLS)[number], radius: number, unsealed: re
 const inwardNeighbours = (c: Hex): number => neighbours(c).filter((n) => ring(n) === ring(c) - 1).length;
 
 /**
+ * How much harder a hive's qliphoth are for the swarms behind it: every
+ * resistance is generated ×`swarmFactor` per swarm, so ×swarmFactor^swarms.
+ */
+export const swarmHardening = (swarms: number): Num => pow(TUNING.conquest.swarmFactor, swarms);
+
+/**
  * A qliphah's resistance on ring `r` after `swarms` swarms, from the arc's
  * table: its ring's ordinary value, times the sanctum's multiple if it holds
  * one, times swarmFactor per swarm.
  */
 const resistance = (table: ResistanceTable, r: number, sanctum: SanctumHolder | null, swarms: number): Num => {
   const multiple = sanctum === null ? 1 : table.sanctums[sanctum]!;
-  return mul(table.rings[r - 1]! * multiple, pow(TUNING.conquest.swarmFactor, swarms));
+  return mul(table.rings[r - 1]! * multiple, swarmHardening(swarms));
 };
 
 const sealedCell = (table: ResistanceTable, r: number, sanctum: SanctumHolder | null, lock: Element | null, swarms: number): CellState => ({
@@ -255,7 +261,7 @@ function averseShells(rand: () => number, cells: Record<CellKey, CellState>, rin
     const cell = cells[k]!;
     if (cell.kind !== 'sealed') throw new Error(`ring 4's corner ${k} is not sealed`);
     shells[planet] = k;
-    cells[k] = { ...cell, resistance: mul(ring4 * multiples[planet], pow(TUNING.conquest.swarmFactor, swarms)) };
+    cells[k] = { ...cell, resistance: mul(ring4 * multiples[planet], swarmHardening(swarms)) };
   });
   return shells;
 }

@@ -5,10 +5,10 @@ import { eq } from './num';
 import { createSaveStore } from '../save/store';
 import { fakeStorage } from '../save/store.test-helper';
 
-/** The opening hive with Sol on A, next to the Heart (1.6 honey/s), and two habits: Writing ☉ (h1) and Reading ☽ (h2). */
+/** The opening hive with Sol on A, next to the Heart (1.6 honey/s), ☿ unsealed, and two habits: Writing ☿ (h1) and Reading ☽ (h2). */
 const hived = (): GameState => {
-  let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
-  s = apply(s, { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+  let s = apply({ ...initialState(), unsealed: ['Mercury'] }, { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+  s = apply(s, { type: 'createHabit', name: 'Writing', planet: 'Mercury', at: 0 });
   return apply(s, { type: 'createHabit', name: 'Reading', planet: 'Moon', at: 0 });
 };
 
@@ -52,9 +52,9 @@ describe('the plan', () => {
       expect(plannedBegin({ ...hived(), plan: { habit: 'h1', length: 'untimed' } })).toEqual({ habit: 'h1', minutes: null });
     });
 
-    it('not with either field unset', () => {
+    it('not with the length unset; with no habit it begins on none (spec 14)', () => {
       expect(plannedBegin({ ...hived(), plan: { habit: 'h1', length: null } })).toBeNull();
-      expect(plannedBegin({ ...hived(), plan: { habit: null, length: 25 } })).toBeNull();
+      expect(plannedBegin({ ...hived(), plan: { habit: null, length: 25 } })).toEqual({ habit: null, minutes: 25 });
     });
 
     it('not when the habit no longer exists: a deleted habit counts as unset', () => {

@@ -1,7 +1,7 @@
 /** Test helpers for the pace players' Rubedo rules: a laid-out hive founded in Rubedo. */
 import { cellsWithin, generateHive, keyOf, ring, type CellKey, type GameState } from '../engine/engine';
 import { ABYSS_JELLY, ALL_UNSEALED, citrinitasState } from '../engine/abyss.test-helper';
-import { LEVEL_7 } from './citrinitas.test-helper';
+import { LEVEL_7, SUN_LEVEL_7 } from './citrinitas.test-helper';
 import { PLAYERS } from './registry';
 
 /**
@@ -17,7 +17,7 @@ export function openToRing4(planetTime: GameState['planetTime'] = {}): GameState
   for (const c of cellsWithin(4)) if (ring(c) > 0) open[keyOf(c)] = { kind: 'open' };
   const state: GameState = {
     ...s,
-    planetTime: { Sun: LEVEL_7, Moon: LEVEL_7, Saturn: 3600, ...planetTime },
+    planetTime: { Sun: SUN_LEVEL_7, Moon: LEVEL_7, Saturn: 3600, ...planetTime },
     hive: { ...hive, cells: { ...hive.cells, ...open }, conquered: Object.keys(open) },
   };
   return PLAYERS.plain.find((m) => m.id === 'place-on-joined-cells')!.tend(state, 0);

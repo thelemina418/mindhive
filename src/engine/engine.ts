@@ -22,7 +22,7 @@ import { buyDecan, revealDecans } from './decans';
 import { earn, session, sessionPlanet, type Action, type GameState, type Mode } from './state';
 
 export * from './hive';
-export { FIRST_SEED, generateHive } from './generate';
+export { FIRST_SEED, generateHive, swarmHardening } from './generate';
 export * from './catalogue';
 export * from './routing';
 export { honeyBreakdown, type BreakdownRow, type HoneyBreakdown } from './breakdown';
@@ -33,14 +33,15 @@ export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAll
 export { reachesTarget, canTarget, isTargetable, motesOf, targetUnlocked, type Mote } from './target';
 export { abyssDrawn, arcOf, arcReached, fillsStone, inRubedo, inTheAbyss, arcRules, isMapped, type ArcRules } from './arc';
 export { abyssReached, goal, goalHint, GOAL_SANCTUMS, GOALS, pointLitMovedGoal, ringFallen, ringFallMovedGoal, rubedoHive, sanctumReached } from './goal';
-export { cheapestQueenItem, isQueenItem, spendOnCheapestQueen, QUEEN_ITEMS, queenCost, queenEffect, queenMaxBuy, type QueenItemInfo } from './queen';
+export { cheapestQueenItem, isQueenItem, spendOnCheapestQueen, QUEEN_ITEMS, queenConquest, queenCost, queenEffect, queenMaxBuy, queenMultiplier, type QueenItemInfo } from './queen';
 export { canSwarm, foundedHive, jellyGain, SWARM, type SwarmItem } from './swarm';
 export { disclosure, type Disclosed } from './disclosure';
+export { arcReadout, fogReadout, JELLY_GATES, nextJellyGate, type ArcReadout, type JellyGate } from './readouts';
 export { absorbedShare, divertedInto, nextAutoTarget, unabsorbed } from './conquest';
 export { almanac, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type LocalDay } from './almanac';
 export { CONCEPTS, ROUTES_ENTRY, grimoireEntries, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry } from './grimoire';
 export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
-export { isIntention, nextHabitId, unsealedPlanets } from './habits';
+export { attunablePlanets, breaksRules, habitsComply, isIntention, mayRestore, nameTaken, nextHabitId, practiceMayChange, unsealedPlanets } from './habits';
 export { bankedFor, elapsedSeconds, isFocusLength, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
 export { breatherLength } from './breather';
 export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
@@ -48,6 +49,7 @@ export { seeFinale, showsFinale } from './finale';
 export { seeOpening, showsOpening } from './opening';
 export { fillStone, intoTheStone, STAGES, stageSize, stoneOpen, stoneFilled, stoneMadeBy, stoneProgress, stoneRate, stoneStage, stoneTotal, type Stage, type StoneStage } from './stone';
 export { multiplicatio, type Multiplicatio } from './multiplicatio';
+export { dignityFactor, dignityPlanets, planetDignity, type PlanetDignity } from './dignity';
 export { autoBuy, buyCheapest, buyCheapestDecans, cheapestOpenSigns } from './auto-buy';
 export { spiritForms } from './meeting';
 export { planetRectification, planetRectified, rectifiedLevels, signRectified } from './rectified';
@@ -83,6 +85,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     session: session('tending', null),
     credited: 0,
     planetTime: {},
+    dignity: {},
     visible: true,
     honesty: null,
     clock: null,
@@ -110,6 +113,8 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     openingSeen: true,
     tithe: 'Light',
     bivouac: false,
+    heldSinceBivouac: [],
+    reattunement: false,
   });
 }
 

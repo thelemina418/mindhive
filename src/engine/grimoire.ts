@@ -5,7 +5,7 @@
  */
 import { hexOf, ring, VARIETIES, type Planet } from './hive';
 import { isBreather, isSession, type GameState } from './state';
-import { TUNING, type PathName } from './catalogue';
+import { PATHS, TUNING, type PathName } from './catalogue';
 import { hiveRates } from './routing';
 import { spiritForms } from './meeting';
 import { availableVarieties, planetLevel } from './levels';
@@ -15,6 +15,7 @@ import { swarmUnsealed } from './swarm';
 import { abyssDrawn, arcOf, arcRules } from './arc';
 import { fallenShells, fallenSignShells } from './shells';
 import { sessionBreather } from './focus';
+import { dignityPlanets } from './dignity';
 
 /** A concept the Grimoire can hold: a fixed one, or a planet's variety to come at a variety level (TUNING.varietyLevels). */
 export type Concept =
@@ -34,6 +35,19 @@ export type Concept =
   | 'Tint'
   | 'Paths'
   | 'Tree'
+  | 'Samekh'
+  | 'Ayin'
+  | 'Nun'
+  | 'Resh'
+  | 'Tzaddi'
+  | 'Peh'
+  | 'Teth'
+  | 'Lamed'
+  | 'Yod'
+  | 'Kaph'
+  | 'Mem'
+  | 'Zain'
+  | 'Cheth'
   | 'Tide'
   | 'Breather'
   | 'Away time'
@@ -76,12 +90,13 @@ export type Concept =
   | 'Vav'
   | 'Auto-swarm'
   | 'Multiplicatio'
+  | 'Dignity'
   | 'Enyalios'
   | 'Madim'
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Tithe', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tree', 'Tide', 'Breather', 'Away time', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Bivouac', 'Mars', 'Ares', 'Enyalios', 'Madim', 'Jupiter', 'Zeus', 'Marduk', 'Tzedek', 'Saturn', 'Kronos', 'Shabbathai', 'Kaiwan', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Stone', 'Beth', 'Gimel', 'Aleph', 'Daleth', 'Heh', 'Vav', 'Tav', 'Shin', 'Qoph', 'Auto-swarm', 'Multiplicatio'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Tithe', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tree', 'Samekh', 'Ayin', 'Nun', 'Resh', 'Tzaddi', 'Peh', 'Teth', 'Lamed', 'Yod', 'Kaph', 'Mem', 'Zain', 'Cheth', 'Beth', 'Gimel', 'Aleph', 'Daleth', 'Heh', 'Vav', 'Tav', 'Shin', 'Qoph', 'Tide', 'Breather', 'Away time', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Bivouac', 'Mars', 'Ares', 'Enyalios', 'Madim', 'Jupiter', 'Zeus', 'Marduk', 'Tzedek', 'Saturn', 'Kronos', 'Shabbathai', 'Kaiwan', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Stone', 'Auto-swarm', 'Multiplicatio', 'Dignity'] as const;
 
 /**
  * The Routes entry's concept (spec 12): titled Routes, kept under the id
@@ -143,6 +158,9 @@ const placed = (state: GameState, planet: Planet) =>
  * When each fixed concept appears, judged from the state alone. Heart and
  * Qliphoth are there from the first screen.
  */
+/** Each path's predicate: whether it is active in the hive now. */
+const PATH_PREDICATES = Object.fromEntries((Object.keys(PATHS) as PathName[]).map((path) => [path, (s: GameState) => pathActive(s, path)])) as Record<PathName, (state: GameState) => boolean>;
+
 const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolean> = {
   Heart: () => true,
   Qliphoth: () => true,
@@ -170,6 +188,8 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   Paths: (s) => hiveRates(s).paths.length > 0,
   // The Tree of Life (spec 12), with Paths: in the same reveal, or in a save where Paths appeared before it.
   Tree: (s) => s.grimoire.appeared.includes('Paths') || hiveRates(s).paths.length > 0,
+  // Each path's own entry, revealed when it is first active (spec 08, spec 14); appeared only grows, so it stays.
+  ...PATH_PREDICATES,
   // Tide held, being released, or released by a breather already run.
   Tide: (s) =>
     gt(s.tide, ZERO) ||
@@ -234,20 +254,12 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   'Averse shells': (s) => fallenShells(s.hive).length > 0 || fallenSignShells(s.hive).length > 0,
   // The Philosopher's Stone, at the crossing (#52).
   Stone: (s) => s.abyssCrossed,
-  // Each Rubedo path, when it is first active (spec 08); appeared only grows, so it stays.
-  Beth: (s) => pathActive(s, 'Beth'),
-  Gimel: (s) => pathActive(s, 'Gimel'),
-  Tav: (s) => pathActive(s, 'Tav'),
-  Shin: (s) => pathActive(s, 'Shin'),
-  Qoph: (s) => pathActive(s, 'Qoph'),
-  Aleph: (s) => pathActive(s, 'Aleph'),
-  Daleth: (s) => pathActive(s, 'Daleth'),
-  Heh: (s) => pathActive(s, 'Heh'),
-  Vav: (s) => pathActive(s, 'Vav'),
   // From the crossing: Rubedo is the arc that swarms by itself (#55).
   'Auto-swarm': (s) => arcRules(arcOf(s)).autoSwarm,
   // The endless post-game, from the first Stone made (#54).
   Multiplicatio: (s) => s.stonesMade >= 1,
+  // The first time a planet has Dignity this hive (spec 14); appeared only grows, so a swarm keeps the entry.
+  Dignity: (s) => dignityPlanets(s).length > 0,
   // ♂'s second and third varieties, once granted: in Rubedo only, at ♂'s variety levels.
   Enyalios: (s) => availableVarieties(s, 'Mars').includes('Enyalios'),
   Madim: (s) => availableVarieties(s, 'Mars').includes('Madim'),
@@ -264,7 +276,7 @@ function pathActive(s: GameState, path: PathName): boolean {
  */
 const varietiesToCome = (state: GameState): Concept[] =>
   (Object.entries(state.planetTime) as [Planet, number][]).flatMap(([planet, seconds]) => {
-    const level = planetLevel(seconds);
+    const level = planetLevel(seconds, planet);
     const granted = availableVarieties(state, planet);
     const comes = (i: number) => {
       const variety = VARIETIES[planet]?.[i + 1];

@@ -86,16 +86,19 @@ export function Trace({ x, y, share }: { x: number; y: number; share: number }) 
 /**
  * Fog over the unmapped cells (spec 10): a veil of ground over the lattice,
  * one hex per cell, thicker the further it lies from the Heart, so the field
- * fades toward the map's edge while its extent still shows through.
+ * fades toward the map's edge while its extent still shows through. The fog
+ * as a whole is one control (spec 14): hovering shows its `readout`, what maps
+ * it, and a click opens it in the Inspector. Its cells stay inert one by one.
  */
-export function Fog({ hive }: { hive: Hive }) {
+export function Fog({ hive, readout = null, onFog }: { hive: Hive; readout?: string | null; onFog?: () => void }) {
   const fogged = cellsWithin(HIVE_RADIUS).filter((c) => drawnAs(hive, c) === 'unmapped');
   if (!fogged.length) return null;
   const far = Math.max(...fogged.map(ring));
   const near = Math.min(...fogged.map(ring));
   const thickness = (c: Hex) => (far === near ? 0.4 : 0.25 + 0.45 * ((ring(c) - near) / (far - near)));
   return (
-    <g class="fog" aria-hidden="true">
+    <g class="fog" {...(readout ? { role: 'button', 'aria-label': readout, onClick: () => onFog?.() } : { 'aria-hidden': 'true' })}>
+      {readout && <title>{readout}</title>}
       {fogged.map((c) => {
         const [x, y] = centre(c);
         return <polygon key={keyOf(c)} class="veil" points={corners(x, y, SIZE)} opacity={thickness(c).toFixed(2)} />;

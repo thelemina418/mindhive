@@ -441,3 +441,14 @@ button.clock:focus-visible {
   opacity: 0.72;
 }
 
+
+/*
+ * A ledger value (spec 14): a fixed width sized to fmt's longest output (`e1.79e308`), right-aligned in
+ * tabular figures, so honey gaining a digit or turning to `1.23e45` moves nothing beside it.
+ */
+.ledger .value {
+  display: inline-block;
+  width: 9ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

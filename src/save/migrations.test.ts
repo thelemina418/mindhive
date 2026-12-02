@@ -110,6 +110,8 @@ describe('save store migrates', () => {
         habits: [{ id: 'h1', name: 'Writing', planet: 'Sun', archived: false }],
         habitCount: 1,
         plan: { habit: 'h1', length: null },
+        // Its habit is on ☉: the one-time Re-attunement opens (spec 14).
+        reattunement: true,
         session: { mode: 'tending', since: 8_000, habit: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, stretch: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
         history: [],
         banked: null,
@@ -208,7 +210,7 @@ describe('save store migrates', () => {
       const routed: GameState = {
         ...played,
         hive: { ...hive, contents: { '1,0': { kind: 'glyph', planet: 'Sun', variety: 'Sol' } } },
-        planetTime: { Sun: 4 * 3600 },
+        planetTime: { Sun: 6 * 3600 },
         // A breather taken and run: nothing banked now, but one was.
         history: [{ kind: 'breather', at: 4_000, seconds: 600, honey: D(5100), released: D(0) }],
       };
@@ -228,9 +230,9 @@ describe('save store migrates', () => {
     };
 
     it('derives its allowance from planet time, not from the stored count', () => {
-      // ☉ level 2 (1.5h) was stored as allowance 3; the hive keeps only the opening base.
+      // ☉ level 2 was stored as allowance 3; the hive keeps only the opening base, and 1.5h is now ☉ level 1 (its own table, spec 14).
       const loaded = createSaveStore(fakeStorage({ [KEY]: v11(played, { Sun: 3, Moon: 2 }) })).load()!;
-      expect(remaining(loaded, 'Sun')).toBe(3);
+      expect(remaining(loaded, 'Sun')).toBe(2);
       expect(remaining(loaded, 'Moon')).toBe(1);
     });
 
@@ -378,8 +380,8 @@ describe('save store migrates', () => {
       const past = conquerSanctum('Venus', conquerSanctum('Mercury'));
       const loaded = createSaveStore(fakeStorage({ [KEY]: v14(past) })).load()!;
       expect(loaded.hive.sanctums).toEqual(initialState().hive.sanctums);
-      // The blob carries no last-used habit, so v20 sets no plan.
-      expect(loaded).toEqual({ ...past, hiveHoney: loaded.hiveHoney, plan: { habit: null, length: null } });
+      // The blob carries no last-used habit, so v20 sets no plan; nor a record of this hive's focus, so v28 gives it no Dignity.
+      expect(loaded).toEqual({ ...past, hiveHoney: loaded.hiveHoney, plan: { habit: null, length: null }, dignity: {} });
       expect(canSwarm(loaded)).toBe(true);
     });
   });

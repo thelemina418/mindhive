@@ -4,6 +4,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { inspect } from './Inspector';
 import { Ledger } from './Ledger';
+import { ConquestEntry } from './ConquestEntry';
 import { D } from '../engine/num';
 import { findAll, textContent } from './vnode.test-helper';
 import { advance, apply, hiveRates, initialState, type Action, type GameState, type Hex } from '../engine/engine';
@@ -90,6 +91,38 @@ describe('the Inspector on an element-locked target', () => {
 
   it('shows the raw-qi glyph beside it diverting nothing', () => {
     expect(readout(A, waterLocked()).at(-1)).toBe('Drain 20% · Diverting 0 qi/s');
+  });
+
+  /** The Water-locked target in Albedo, with Ares beside Sol off its route, so Lamed (♂–☉) is lit; `ares` Ares in one chain. */
+  const lamedLit = (ares = 1): GameState => {
+    const s = waterLocked();
+    const extra: [string, Hex][] = ([['0,1', { q: 0, r: 1 }], ['-1,1', { q: -1, r: 1 }]] as [string, Hex][]).slice(0, ares);
+    const cells = { ...s.hive.cells, ...Object.fromEntries(extra.map(([k]) => [k, { kind: 'open' } as const])) };
+    const contents = { ...s.hive.contents, ...Object.fromEntries(extra.map(([k]) => [k, { kind: 'glyph', planet: 'Mars', variety: 'Ares' } as const])) };
+    return { ...s, swarms: 1, unsealed: [...s.unsealed, 'Mars'], hive: { ...s.hive, cells, contents } };
+  };
+
+  it('names Lamed and its live share while Lamed is lit (spec 14)', () => {
+    const s = lamedLit();
+    expect(hiveRates(s).paths.map((p) => p.path)).toEqual(['Lamed']);
+    expect(readout(BESIDE_A, s)).toContain('Accepts 🜄 only · Lamed · other qi counts at 25%');
+    // Two ♂ in the chain: strength 1 + ½ ln 2, so 25% × 1.3466, floored to 33%.
+    expect(readout(BESIDE_A, lamedLit(2))).toContain('Accepts 🜄 only · Lamed · other qi counts at 33%');
+    expect(readout(BESIDE_A, s).length).toBeLessThanOrEqual(5);
+  });
+
+  it('names Lamed and its share on the ledger’s conquest entry (spec 14)', () => {
+    const entry = (state: GameState) => textContent(ConquestEntry({ state }));
+    expect(entry(lamedLit())).toContain('Lamed · other qi counts at 25%');
+    expect(entry(waterLocked())).not.toContain('Lamed');
+  });
+
+  it('says on a Fire lock that raw qi is not Fire there (spec 14)', () => {
+    const s = waterLocked();
+    const at = s.hive.cells['1,-1'];
+    if (at?.kind !== 'sealed') throw new Error('(1,-1) is not sealed');
+    const fire: GameState = { ...s, hive: { ...s.hive, cells: { ...s.hive.cells, '1,-1': { ...at, lock: 'Fire' } } } };
+    expect(readout(BESIDE_A, fire)).toContain('Accepts 🜂 only · raw qi is not Fire for a lock');
   });
 });
 

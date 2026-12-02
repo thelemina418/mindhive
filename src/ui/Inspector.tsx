@@ -4,9 +4,10 @@ import { inHue } from './ElementSymbol';
 import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
 import { textPresentation } from './glyph';
 import { heartStoneLines } from './Stone';
-import { honeyLines, inspectDecan, inspectPath, inspectPlanet, inspectQueen, inspectQueenLevels, inspectSign, sanctumName } from './inspectReadouts';
+import { honeyLines, inspectDecan, inspectPath, inspectPlanet, inspectQueen, inspectQueenLevels, inspectSign, lockLine, sanctumName } from './inspectReadouts';
 import {
   absorbedShare,
+  fogReadout,
   nextPoint,
   pointsLit,
   supernalThreshold,
@@ -142,13 +143,13 @@ export interface InspectorProps {
  * What the Inspector shows: a cell of the hive, a sign of the zodiac row, a
  * decan, an item of the Queen row, a path on the map, a planet of the planet
  * row, the auto-swarm setting, or the Queen levels bought (`queen`, from the
- * Ledger's royal jelly).
+ * Ledger's royal jelly), or the fog as a whole (`fog`, spec 14).
  */
-export type Inspected = Hex | Sign | Decan | QueenItem | PathName | Planet | 'autoSwarm' | 'queen';
+export type Inspected = Hex | Sign | Decan | QueenItem | PathName | Planet | 'autoSwarm' | 'queen' | 'fog';
 
-/** The cell `inspected` names, or null when it names a sign, decan, Queen item, path, planet, auto-swarm or the Queen levels. */
+/** The cell `inspected` names, or null when it names a sign, decan, Queen item, path, planet, auto-swarm, the Queen levels or the fog. */
 export const inspectedCell = (inspected: Inspected): Hex | null =>
-  inspected === 'autoSwarm' || inspected === 'queen' || isSign(inspected) || isDecan(inspected) || isQueenItem(inspected) || isPath(inspected) || isPlanet(inspected) ? null : inspected;
+  inspected === 'autoSwarm' || inspected === 'queen' || inspected === 'fog' || isSign(inspected) || isDecan(inspected) || isQueenItem(inspected) || isPath(inspected) || isPlanet(inspected) ? null : inspected;
 
 /**
  * The fixed Inspector panel: the clicked cell's, sign's or Queen item's readout, one line
@@ -158,7 +159,9 @@ export function Inspector({ state, rates, inspected, dispatch, now, idle = false
   // Auto-swarm has a panel of its own, with a threshold to type and a switch.
   if (inspected === 'autoSwarm') return AutoSwarmInspector({ state, dispatch, now });
   const cell = inspectedCell(inspected);
-  const lines = inspected === 'queen'
+  const lines = inspected === 'fog'
+    ? (fogReadout(state) ?? [])
+    : inspected === 'queen'
     ? inspectQueenLevels(state)
     : isSign(inspected)
     ? inspectSign(inspected, state, rates)
@@ -283,7 +286,7 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
           : [qliphahName(hive, cell), conqueringLine(hive, cell)]),
         // Absorbed qi is kept per qliphah, so a former target shows its share too.
         `Resistance ${fmt(at.resistance)} · ${percent(absorbedShare(state, cell))}`,
-        ...(at.lock ? [`Accepts ${ELEMENT_SYMBOL[at.lock]} only`] : []),
+        ...(at.lock ? [lockLine(at.lock, !!hive.target && keyOf(hive.target) === k, rates)] : []),
         ...diverting(k, rates),
       ];
   }

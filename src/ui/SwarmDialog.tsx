@@ -1,6 +1,23 @@
 import type { Signal } from '@preact/signals';
-import { fmt } from '../engine/num';
-import { jellyGain, SWARM, type Action, type GameState } from '../engine/engine';
+import { add, fmt, fmtProgress, toNumber } from '../engine/num';
+import { jellyGain, jellyPaid, nextJellyGate, swarmHardening, SWARM, TUNING, type Action, type GameState } from '../engine/engine';
+import { multiplierReadout } from './format';
+
+/**
+ * The Next hive block's lines (spec 14, the swarm shows its cost), each a
+ * line maker so a later one is one more entry: how much harder the next
+ * hive's qliphoth are, with the total over every swarm behind it; the royal
+ * jelly gained; and the next jelly gate, counting this swarm's jelly.
+ */
+const NEXT_HIVE: readonly ((state: GameState) => readonly string[])[] = [
+  (s) => [`Qliphoth ${multiplierReadout(TUNING.conquest.swarmFactor)} harder · ${multiplierReadout(toNumber(swarmHardening(s.swarms + 1)))} after ${s.swarms + 1} ${s.swarms + 1 === 1 ? 'swarm' : 'swarms'}`],
+  (s) => [`+${fmt(jellyGain(s))} royal jelly`],
+  (s) => {
+    const paid = add(jellyPaid(s), jellyGain(s));
+    const gate = nextJellyGate(paid);
+    return gate ? [`Next jelly gate · ${fmtProgress(paid, gate.threshold)} · ${gate.opens}`] : [];
+  },
+];
 
 export interface SwarmDialogProps {
   state: GameState;
@@ -12,7 +29,8 @@ export interface SwarmDialogProps {
 
 /**
  * The swarm confirmation: what resets and what is kept, read from the engine's
- * one table (`SWARM`), and the jelly to be gained. Only `Swarm` dispatches.
+ * one table (`SWARM`), and the next hive: how much harder, the jelly to be
+ * gained and the next jelly gate (spec 14). Only `Swarm` dispatches.
  */
 export function SwarmDialog({ state, open, dispatch, now }: SwarmDialogProps) {
   const close = () => (open.value = false);
@@ -40,7 +58,14 @@ export function SwarmDialog({ state, open, dispatch, now }: SwarmDialogProps) {
           </ul>
         </div>
       </div>
-      <p class="readout">{`+${fmt(jellyGain(state))} royal jelly`}</p>
+      <div class="next-hive">
+        <h3>Next hive</h3>
+        <ul class="readout" aria-label="Next hive">
+          {NEXT_HIVE.flatMap((line) => line(state)).map((l) => (
+            <li>{l}</li>
+          ))}
+        </ul>
+      </div>
       {/* The swarm stops in the bivouac (spec 13): the jelly is spent there, before the next hive is founded. */}
       <p>Royal jelly is spent in the bivouac, before the new hive is founded.</p>
       <p class="swarm-actions">

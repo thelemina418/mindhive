@@ -2538,3 +2538,105 @@ Nigredo and the first swarm do not move (the Conduit and the Queen row come afte
 - **♂ on seed 7 at 14.2h**, below 15h, as after #110.
 
 **Pins re-recorded**: `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones) and `registry.test.ts` (the plain player's Albedo arc on seed 4). The searching player's Albedo pins and every other pace pin hold.
+
+## 14: One practice per planet, Dignity, and disclosure
+
+### #117 One practice per planet: ☉ from all focus, the bivouac rule, Almanac habits
+
+**Built** (ADR 0011)
+- **☉ levels from all credited focus.** `credit` adds every credited second to ☉, and each other planet its share, so a session on a ♂ habit credits ☉ and ♂, and away time answered Working does the same. A focus session may run on no habit (`beginFocus` with `habit: null`); it feeds ☉ alone, is kept in the history with no habit, and its summary reads `☉ +N min`. The plan's habit null now means *no habit*: `plannedBegin` needs only the length. The Begin focus sheet offers `No habit · ☉` and opens on it when there is no habit to plan.
+- **☉ takes no habit.** `createHabit`, `reattune` and `restoreHabit` refuse ☉; `attunablePlanets` never offers it.
+- **One habit per planet, changed only in the bivouac.** `heldSinceBivouac` records the planets that have held a habit since the last bivouac: `found` sets it to the planets holding one, and a planet that takes a habit outside the bivouac is added. Outside the bivouac a planet takes a habit only if it holds none and is not in that list, so a planet freed by archiving waits for the next bivouac, and one never held since takes one at once. `reattune` works only in the bivouac. Restoring follows the same rule. The Almanac's planet select is disabled outside the bivouac, and Restore is disabled where the planet cannot take the habit.
+- **The Almanac creates habits**: a `New habit` row with a name and the planets `attunablePlanets` offers; with none, `No planet takes a new habit until the bivouac.` Duplicate names are refused on create, as on rename.
+- **Save v27.** The migration fills `heldSinceBivouac` with the planets holding an active habit, and sets `reattunement` when a habit is on ☉ or a planet holds several. While it is set, the **Re-attunement** dialog stands over the game and `reattune` works outside the bivouac; it closes for good as soon as the habits comply. Archiving keeps a habit's history.
+- **☉'s thresholds** are their own table, `TUNING.sunLevels`, in hours of all credited focus.
+
+**Pace.** The players attune no habit to ☉: they start with Reading ☽ alone and work, in turn, a session with no habit and then each habit, with ♄'s, ♂'s and ♃'s added as before, one per planet. Each no-habit session stands where the ☉ habit's session stood, so every planet but ☉ gets exactly the time it got before. ☉ now gets all of it, about twice as much early on and five times as much in Rubedo.
+
+**☉'s table re-derived** against the plain player (ADR 0005). The old run's ☉ levels, in credited hours, were the same on every seed up to level 8 and varied by up to a cycle after (the ♄ habit came at different hours). The new table puts each level in the cycle it fell in before:
+
+| ☉ level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Threshold (h of all focus) | 0.5 | 2 | 5.5 | 9 | 15.5 | 24 | 34 | 45.5 | 59 | 80.5 | 108 | 140 | 190 | 250 |
+| Was reached at (h, seeds 1/4/5/7/42) | 0.8 | 2.5 | 5.8 | 9.2 | 15.8 | 24.2 | 34.2 | 45.8 | 59.2–60.8 | 78.3–80.8 | 105.8–108.3 | 138.3–142.5 | 188.3–196.7 | 246.7–255.0 |
+| Now reached at (h, every seed) | 0.8 | 2.5 | 5.8 | 9.2 | 15.8 | 24.2 | 34.2 | 45.8 | 59.2 | 80.8 | 108.3 | 140.0 | 190.0 | 250.0 |
+
+(Seed 1's level 9 now falls at 59.2h, a cycle sooner than its 60.8h; seed 42's levels 10 and 11 a cycle later.) Beyond level 14 each gap is an hour longer than the last, as for the other planets.
+
+**Runs** (`npm run pace -- --seed N`, plain player, credited hours, hive; #111's in brackets where they moved):
+
+| Seed | ☿ (3–5h) | ♀ (6–9h) | First swarm (8–10h) | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum reached (50–60h) | ♄ unsealed (60h ± 3h) | Abyss crossed (125–145h) | The Stone (235–265h) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 4.2 | 7.5 | 10.0 | 21.7, h3 | 26.7, h4 | 60.8 | 62.5, h9 | **145.8**, h14 (146.7) | 243.3, h22 |
+| 4 | 4.2 | 6.7 | 9.2 | 16.7, h3 | 33.3, h6 | 64.2 | **65.0**, h10 | 131.7, h14 | 240.8, h22 |
+| 5 | 4.2 | 6.7 | **10.8** | 22.5, h3 | 32.5, h5 | 61.7 | 62.5, h9 | 140.8, h14 | 244.2, h22 |
+| 7 | 4.2 | 6.7 | 8.3 | **14.2**, h2 | 26.7, h4 | 65.8 | **66.7**, h9 | 134.2, h13 | 245.0, h22 (248.3) |
+| 42 | 4.2 | 6.7 | 8.3 | 16.7, h3 | 19.2, h3 | 65.8 | **67.5**, h9 | 134.2, h13 | 245.8, h21 (245.0) |
+
+Nigredo and Albedo are unchanged on every seed. The only arc hours that moved are seed 1's Abyss (reached and crossed a cycle sooner) and the White, Yellow and Red stages on seeds 1, 4, 7 and 42, by 0.8–3.3h (seed 7's Red, and so its Stone, 3.3h sooner), every hive kept. The plain player's arc hours stay within the targets they met after #111; the misses #111 reported (♄ unsealed on seeds 4, 7 and 42, seed 1's crossing one cycle past 145h, the ♄ sanctum past 60h, ♂ on seed 7) are unchanged, and nothing was retuned for them.
+
+The searching player (`npm run pace -- --seed 1 --player searching --hours 145`), reported only: ☿ 4.2h, ♀ 7.5h, first swarm 10.8h, ♂ 24.2h (hive 5), ♃ 30.8h (hive 6), ♄ sanctum reached 69.2h, ♄ unsealed 70.0h (hive 11), the Abyss crossed 141.7h (hive 15). Its Nigredo and Albedo match #99's Light run on seed 1 (♀ 7.5h, ♂ 24.2h, ♃ 30.8h); it crosses a cycle later than #99's 140.8h, with #110's and #111's changes between. Its habit rules changed as the plain player's did; its one-habit rule belongs to Dignity (#118).
+
+**Pins re-recorded**: `registry.citrinitas.test.ts` (seed 1's Abyss reached and crossed; the Rubedo stages on seeds 1, 4, 7 and 42). Every other pace pin holds. The Citrinitas and Rubedo fixtures put ☉ at level 7 by its own table (`SUN_LEVEL_7`).
+
+### #118 Dignity
+
+**Built**
+- **Engine.** `GameState.dignity` holds each planet's credited seconds on its habit this hive. A swarm clears it (`SWARM.resets` lists **Dignity**). ☉ never takes any. Credited time joins Dignity when it settles: a session's trusted time when the session ends, and held time when it is answered Working. Not working adds nothing. So the hive's rates hold still through a session, and one long advance still makes what many short ones do. `planetDignity(state, planet)` returns `{ hours, factor }`, the per-planet query for the planet bar (#120). `dignityPlanets(state)` lists the planets with any Dignity.
+- **The factor.** The router takes a planet's Dignity as a fourth ruler part (`{ part: 'dignity', planet }`) beside its signs', shapes' and rectification. So the qi leaving the first of the planet's glyphs on a route is × `1 + k·log₂(1 + h)`, once per route. The rates cache keeps only the latest Dignity per hive, sign, Queen and decan levels.
+- **Display.**
+  - The honey breakdown: `☽ Dignity · ×1.2 · 1/1 routes`.
+  - The standing modifiers: `☽ Dignity ×1.2 · 3.0h this hive`, in Tree order, once a planet has any.
+  - The planet's Inspector: `Dignity ×1.2 · 3.0h this hive · cleared by a swarm`.
+  - The Swarm dialog's Resets list. progression-map.md's Swarm row adds it.
+- **Grimoire.** A **Dignity** entry appears the first time a planet has Dignity above none, and stays.
+- **Save v28.** A v27 save kept no record of this hive's focus, so it loads with no Dignity. Planet levels are untouched.
+
+**Pace.** The plain player is unchanged: no habit, then each habit in turn. The searching player gains one rule, *work one habit only*: every session on its first habit, Reading ☽ (`PLAYER_ROTATION`, `runPace`'s `rotation: 'one'`; first named `PLAYER_FOCUS` and `focus`, renamed in review off the glossary's focus). The CLI applies it. The pace test files' searching runs keep the rotation, so their pins and guards still isolate the searching player's tending moves.
+
+**k = 0.1.** `TUNING.dignity.k` was tried at 0.1, 0.15, 0.2 and 0.3 on seed 1, and at 0.1 and 0.15 on seeds 4, 5, 7 and 42 (plain, 270h):
+- **0.2 and 0.3** move seed 1's ♄ unsealed to 63.3h, past 60h ± 3h.
+- **0.15** does the same, and brings seed 7's ♀ to 5.8h, before 6–9h.
+- **0.1** keeps every arc hour where it was or within its target. In the plain player's hives it gives ☽ and ♄ up to ×1.26–1.28 and ♂ and ♃ up to ×1.18–1.24. A hive's first ☽ session (50 min) gives ×1.09, so the factor reads in the breakdown from the first hive.
+
+**Runs** (plain, credited hours, hive; #117's in brackets where they moved):
+
+| Seed | ☿ (3–5h) | ♀ (6–9h) | First swarm (8–10h) | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum reached (50–60h) | ♄ unsealed (60h ± 3h) | Abyss crossed (125–145h) | The Stone (235–265h) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 4.2 | 7.5 | 10.0 | 21.7, h3 | 26.7, h4 | 60.8 | 62.5, h9 | 145.8, h14 | 241.7, h22 (243.3) |
+| 4 | 4.2 | 6.7 | 9.2 | 16.7, h3 | 33.3, h6 | 64.2 | 65.0, h10 | 131.7, h14 | 240.0, h22 (240.8) |
+| 5 | 4.2 | 6.7 | 10.8 | 21.7, h3 (22.5) | 31.7, h5 (32.5) | 60.8 (61.7) | 61.7, h9 (62.5) | 139.2, h14 (140.8) | 245.0, h22 (244.2) |
+| 7 | 4.2 | 6.7 | 8.3 | 14.2, h2 | 26.7, h4 | 65.8 | 66.7, h9 | 134.2, h13 | 246.7, h22 (245.0) |
+| 42 | 4.2 | 6.7 | 8.3 | 16.7, h3 | 19.2, h3 | 65.8 | 67.5, h9 | 134.2, h13 | 245.8, h21 |
+
+No arc hour moved past its target. Seed 5 came a cycle sooner through Albedo and Citrinitas, still inside every target. The Stone moved by at most 1.7h either way. Seed 7's Yellow stage filled 15.8h sooner, its Red the longer for it. The misses #111 and #117 reported (♄ unsealed on seeds 4, 7 and 42, seed 1's crossing at 145.8h, the ♄ sanctum past 60h, seed 7's ♂ at 14.2h) are unchanged, and nothing was retuned. Nothing passed the tables, so none was re-derived.
+
+**The searching player**, working one habit only (`npm run pace -- --seed N --player searching --hours 145`), reported only. k = 0 is the same rule without Dignity.
+
+| Seed | ☿ | ♀ | First swarm | ♂ | ♃ | ♄ sanctum reached | ♄ unsealed | Abyss crossed | ☽ Dignity, most |
+|---|---|---|---|---|---|---|---|---|---|
+| 1, k 0.1 | 4.2 | 8.3 | 11.7 | 18.3, h3 | 19.2, h3 | 66.7 | 75.8, h10 | 140.0, h14 | ×1.41 |
+| 1, k 0 | 4.2 | 8.3 | 11.7 | 18.3, h3 | 19.2, h3 | 67.5 | 76.7, h10 | 138.3, h14 | — |
+| 4, k 0.1 | 5.0 | 7.5 | 10.0 | 14.2, h2 | 12.5, h2 | 60.0 | 71.7, h11 | 135.8, h15 | ×1.42 |
+| 4, k 0 | 5.0 | 7.5 | 10.0 | 14.2, h2 | 13.3, h2 | 59.2 | 71.7, h11 | 135.8, h15 | — |
+
+Working one habit concentrates Dignity: ☽ reaches ×1.41–1.42 against the plain player's ×1.28. Its arc hours stay within a cycle or two of the same rule without Dignity. With Dignity, seed 1 crosses 1.7h later than without it. Against #117's rotating searching run on seed 1, with no Dignity (♄ unsealed 70.0h, crossed 141.7h), the one-habit rule puts ♄ unsealed later (75.8h) and crosses sooner (140.0h). It never works a ♄, ♂ or ♃ habit, so those planets gain no levels from it.
+
+**Pins re-recorded**: `registry.test.ts` (seed 5's ♂ and ♃, plain); `registry.citrinitas.test.ts` (seed 5's Citrinitas, a cycle sooner; the Rubedo stages on every seed by up to 1.7h, but seed 7's Yellow, 15.8h and a hive sooner at 205.8h; every Stone in the hive it was made in before). `run.test.ts`'s opening-rates example now counts ☽'s Dignity from the second session. The breather and conquest worked examples, and two Grimoire fixtures, run sessions with no habit, so their literal rates stay those of a hive without Dignity.
+
+### #120 The planet bar, letters by the map
+
+The player chose **B · Letters by the map** from the prototype (#119).
+
+- **The bar is one line.** It holds the arc block, the planets, then the sigils. The arc block shows the arc's name in small caps, with what the next arc needs beneath it at the label size (`Citrinitas` / `Rubedo needs the Abyss crossed`). A gold rule follows it. In the hive the arc was entered in, it reads `Albedo begins` and is drawn heavier. The arc line moved here from its provisional place beside the Goal, and the Ledger no longer names the arc.
+- **Dignity is five pips.** They sit under each planet's `left/allowance`, except under ☉, whose place is left empty so every planet stands level. One fills per doubling of the planet's hours this hive (1, 3, 7, 15, 31h; `dignityPips`). The planet's name carries the factor: `☽ Moon · 11 left · Dignity ×1.50`. That pips double with hours, rather than each pip being a fixed step of the factor, was improvised. At k = 0.1, the factor's own steps would leave the plain player's ×1.2–1.3 on one or two pips.
+- **Rectified is a second ring** outside the level ring, thin and gold, until the swarm. The `fed` mark is unchanged.
+- **The path letters left the bar.** They stand in a column over the map's left edge, grouped by arc under gold rules. On phones (below 768×600) they become a row across the map's top. The `PathsStrip` keeps its preview, highlight and inspect behaviour. Hover tooltips were left out, as DESIGN.md rules.
+
+**Screenshots** (headless Chromium, the real App over a Citrinitas save with every planet unsealed, ☽ and ☉ rectified, Dignity on five planets, ☿ fed and a Conduit), at 1440×900, 1366×768, 1280×800, 1280×720, 1024×768, 960×1080, 768×1024 and 390×844, each in tending, focus and a breather:
+
+- **No sideways scroll** of the bar at 1280×800 and above, nor at 1280×720, 1024×768 or 960×1080. At 768×1024 the bar overflowed by 2px with the Conduit in Citrinitas (`Citrinitas begins` over `Rubedo needs the Abyss crossed`); in review the planets were brought to 0.75rem off the arc block's rule, as its name is, and the bar fits at 768 in Nigredo, Albedo and Citrinitas with 6px to spare. At 390×844 it scrolls sideways as one, as on phones before.
+- **The arc block and the Dignity pips** read in all three modes at every size. Focus and the breather draw the planets disabled at 0.7 opacity, as before.
+- **Where the letters sit.** The column always fits the map's height. From 1024 wide down, where the map fills its width, the column covers the edge of the outermost ring, mostly fog. On phones the row covers the top edge of the topmost cells. Panning moves them clear.
+
+The screenshots were not committed.

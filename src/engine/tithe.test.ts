@@ -1,6 +1,6 @@
 /** The tithe (spec 12, #99): the share of its qi a glyph bordering the target diverts. */
 import { describe, expect, it } from 'vitest';
-import { apply, cellsWithin, HEART, hiveRates, initialState, keyOf, NONE_AWAY, reveal, type Action, type CellState, type GameState, type Hex, type Tithe } from './engine';
+import { levelThreshold, apply, cellsWithin, HEART, hiveRates, initialState, keyOf, NONE_AWAY, reveal, type Action, type CellState, type GameState, type Hex, type Tithe } from './engine';
 import { D, type Num } from './num';
 import { startFocus } from './focus.test-helper';
 
@@ -60,11 +60,11 @@ describe('setting the tithe', () => {
 });
 
 describe('the tithe on every glyph that diverts', () => {
-  /** ☉ and ♀ at 3h after a swarm, ♀ unsealed, every cell within radius 4 open: Ishtar is granted, and no qliphah drains. */
+  /** ☉ and ♀ at level 3 after a swarm, ♀ unsealed, every cell within radius 4 open: Ishtar is granted, and no qliphah drains. */
   function albedo(): GameState {
     const s = initialState();
     const cells = Object.fromEntries(cellsWithin(4).map((c) => [keyOf(c), keyOf(c) === keyOf(HEART) ? { kind: 'heart' } : { kind: 'open' }])) as Record<string, CellState>;
-    return { ...s, swarms: 1, unsealed: ['Venus'], planetTime: { Sun: 3 * 3600, Venus: 3 * 3600 }, hive: { ...s.hive, maxRadius: 4, cells } };
+    return { ...s, swarms: 1, unsealed: ['Venus'], planetTime: { Sun: levelThreshold(3, 'Sun') * 3600, Venus: 3 * 3600 }, hive: { ...s.hive, maxRadius: 4, cells } };
   }
   const I: Hex = { q: 1, r: 0 };
   const S: Hex = { q: 1, r: 1 };

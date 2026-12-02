@@ -141,7 +141,7 @@ describe('Albedo’s Goal line', () => {
     expect(goal(opened(at(['Mercury', 'Venus'])))).toBe('Reach the ♂ sanctum');
     expect(goal(opened(at(['Mercury', 'Venus', 'Mars'])))).toBe('Reach the ♃ sanctum');
     const both = opened(at(['Mercury', 'Venus', 'Mars', 'Jupiter'], 2));
-    expect(goal(paid(both, TUNING.saturnJelly - 1))).toBe(`Swarm until ${TUNING.saturnJelly} royal jelly has been paid in all`);
+    expect(goal(paid(both, TUNING.saturnJelly - 1))).toBe(`Swarm until ${TUNING.saturnJelly} royal jelly has been paid in all · ${TUNING.saturnJelly - 1} / ${TUNING.saturnJelly}`);
     expect(goal(paid(both, TUNING.saturnJelly))).toBe('Reach the ♄ sanctum');
   });
 

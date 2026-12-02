@@ -58,7 +58,7 @@ const ORDER: readonly RouteFactor[] = [
   'Nun',
   'Sulphur',
   'Mercury',
-  ...TREE_ORDER.flatMap((planet) => (['signs', 'shapes', 'rectified'] as const).map((part) => ({ part, planet }))),
+  ...TREE_ORDER.flatMap((planet) => (['signs', 'shapes', 'rectified', 'dignity'] as const).map((part) => ({ part, planet }))),
   'Zeus',
   'crystal',
   'Salt',

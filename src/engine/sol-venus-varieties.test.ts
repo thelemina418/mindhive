@@ -1,18 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { D as num } from './num';
-import { apply, availableVarieties, cellsWithin, grimoireEntries, HEART, reveal, hiveRates, initialState, keyOf, type Action, type CellState, type GameState, type Hex, type Variety } from './engine';
+import { apply, availableVarieties, cellsWithin, grimoireEntries, HEART, reveal, hiveRates, initialState, keyOf, levelThreshold, planetLevel, type Action, type CellState, type GameState, type Hex, type Variety } from './engine';
 
 const HOUR = 3600;
 
+/** The seconds that put ☉ at the level `hours` give any other planet. */
+const sunAtLevelOf = (hours: number): number => {
+  const level = planetLevel(hours * HOUR, 'Venus');
+  return level === 0 ? 0 : levelThreshold(level, 'Sun') * HOUR;
+};
+
 /**
- * A fresh state after `swarms` swarms, with ☉ and ♀ at `hours` of credited
- * time, ♀ unsealed, and every cell within radius 4 open but the Heart, so no
+ * A fresh state after `swarms` swarms, with ♀ at `hours` of credited time and
+ * ☉ at the level those hours give ♀ (☉ has its own table, spec 14), ♀ unsealed, and every cell within radius 4 open but the Heart, so no
  * qliphah drains a glyph unless a test seals one.
  */
 function clear(hours: number, swarms = 1): GameState {
   const s = initialState();
   const cells = Object.fromEntries(cellsWithin(4).map((c) => [keyOf(c), keyOf(c) === keyOf(HEART) ? { kind: 'heart' } : { kind: 'open' }])) as Record<string, CellState>;
-  return { ...s, swarms, unsealed: ['Venus'], planetTime: { Sun: hours * HOUR, Venus: hours * HOUR }, hive: { ...s.hive, maxRadius: 4, cells } };
+  return { ...s, swarms, unsealed: ['Venus'], planetTime: { Sun: sunAtLevelOf(hours), Venus: hours * HOUR }, hive: { ...s.hive, maxRadius: 4, cells } };
 }
 
 /** `s` with `cell` sealed as an ordinary qliphah, and made the target when `target` is set. */

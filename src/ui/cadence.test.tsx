@@ -81,7 +81,7 @@ describe('App', () => {
 
     it('after 50 minutes shows the summary, then Breather banked · 10 min, with no honesty report', () => {
       const out = html(ended(3000));
-      expect(out).toContain(`+4${THIN}800 honey · ☉ +50 min`);
+      expect(out).toContain(`+4${THIN}800 honey · ☽ +50 min`);
       expect(out).toContain('Breather banked · 10 min');
       expect(out.indexOf('honey · ☉')).toBeLessThan(out.indexOf('Breather banked'));
       expect(out).not.toContain('Away');
@@ -89,7 +89,7 @@ describe('App', () => {
 
     it('banks nothing under 10 credited minutes', () => {
       const out = html(ended(540));
-      expect(out).toContain('+864 honey · ☉ +9 min');
+      expect(out).toContain('+864 honey · ☽ +9 min');
       expect(out).not.toContain('Breather banked');
     });
 
@@ -98,7 +98,7 @@ describe('App', () => {
       expect(html(owing)).toContain('Away 20 min');
       expect(html(owing)).not.toContain('honey · ☉');
       const out = html(apply(owing, { type: 'answerHonesty', working: false, at: 0 }));
-      expect(out).toContain(`+2${THIN}880 honey · ☉ +30 min`);
+      expect(out).toContain(`+2${THIN}880 honey · ☽ +30 min`);
       expect(out).toContain('Breather banked · 6 min');
     });
 
@@ -125,7 +125,7 @@ describe('App', () => {
 
     it('shows the share of the target’s resistance gained, floored', () => {
       // 1 500 s at 0.252 qi/s: 378 of 1 000.
-      expect(html(conquering(1500))).toContain(`+1${THIN}134 honey · ☉ +25 min · Conquest +37%`);
+      expect(html(conquering(1500))).toContain(`+1${THIN}134 honey · ☽ +25 min · Conquest +37%`);
     });
 
     it('floors a share like the Conquest bar, with its float slack: 0.29 reads +29%', () => {
@@ -135,13 +135,13 @@ describe('App', () => {
 
     it('shows Qliphah conquered once the target falls', () => {
       const out = html(conquering(4000));
-      expect(out).toMatch(/honey · ☉ \+67 min · Qliphah conquered</);
+      expect(out).toMatch(/honey · ☽ \+67 min · Qliphah conquered</);
       expect(out).not.toContain('Conquest +');
     });
 
     it('shows no segment with no target', () => {
       const out = html(conquering(1500, false));
-      expect(out).toMatch(/honey · ☉ \+25 min</);
+      expect(out).toMatch(/honey · ☽ \+25 min</);
       expect(out).not.toContain('Conquest');
       expect(out).not.toContain('conquered');
     });
@@ -191,7 +191,7 @@ describe('App', () => {
       const v = ui(focusing());
       // The bar's two, the ledger's honey, then the planet row's seven, which pick up nothing in focus.
       expect(v.buttons.slice(0, 3)).toEqual(['Pause', 'End', 'Honey · 377']);
-      expect(v.buttons.slice(3, 10)).toEqual(['☽ Moon · 1 left', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 0 left · fed', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
+      expect(v.buttons.slice(3, 10)).toEqual(['☽ Moon · 1 left · fed', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 0 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
       // Then the paths strip's six Nigredo letters, then the Zodiac's twelve signs, disabled.
       expect(v.buttons.slice(10, 16)).toEqual(['ס Samekh · not active', 'ע Ayin · not active', 'נ Nun · not active', 'ר Resh · not active', 'צ Tzaddi · not active', 'פ Peh · not active']);
       expect(v.buttons.slice(16)).toHaveLength(12);
@@ -213,7 +213,7 @@ describe('App', () => {
 
     it('rounds the timer up to the whole second and shows minutes past the hour as minutes', () => {
       expect(ui(advance(focusing(), 0.5, 'focus')).html).toContain('21:04');
-      const s = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+      const s = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
       expect(ui(apply(s, { type: 'beginFocus', habit: 'h1', minutes: 90, at: 0 })).html).toContain('90:00');
     });
 
@@ -260,7 +260,7 @@ describe('App', () => {
     });
 
     it('shows no Take breather with nothing banked', () => {
-      const none = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+      const none = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
       expect(ui(none).html).not.toContain('Take breather');
     });
 
@@ -312,11 +312,11 @@ describe('App', () => {
   describe('the attuned planet’s level', () => {
     const html = (state: GameState) =>
       render(<App state={signal(state)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
-    const sunAt = (hours: number) => ({ ...startFocus(initialState(), 0), planetTime: { Sun: hours * 3600 } });
+    const moonAt = (hours: number) => ({ ...startFocus(initialState(), 0), planetTime: { Moon: hours * 3600 } });
 
     it('is no level bar in focus: its ring in the planet row carries it', () => {
-      expect(html(sunAt(1.1))).not.toContain('Lv');
-      expect(html(sunAt(1.1))).toContain('stroke-dasharray="60 100"');
+      expect(html(moonAt(1.1))).not.toContain('Lv');
+      expect(html(moonAt(1.1))).toContain('stroke-dasharray="60 100"');
     });
   });
 

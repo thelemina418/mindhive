@@ -236,10 +236,10 @@
 }
 
 /*
- * The planet row and the paths strip beside it (spec 12): one bar that
- * scrolls sideways as one on phones. The row grows into the room left, so an
- * expanded planet's varieties lay over it, and the strip keeps its place at
- * the end: neither reflows the other.
+ * The planet bar (spec 14, Letters by the map): the arc block, then the planet
+ * row, one line under the ledger in every mode. From 1280 wide it fits
+ * without scrolling; on phones it scrolls sideways as one. The row grows into
+ * the room left, so an expanded planet's varieties lay over it.
  */
 .planet-bar {
   display: flex;
@@ -252,25 +252,123 @@
 .planet-bar > .planet-row {
   flex: 1 0 auto;
   overflow-x: visible;
+  /* With the arc block's margin, the planets stand 0.75rem off its rule, as its name does: the bar fits from 768 wide. */
+  padding-left: 0.5rem;
 }
 
-/* The current arc's paths, each its Hebrew letter: lit full gold, unlit dim. */
-.paths-strip {
-  list-style: none;
+/* The arc block: the arc's name over what the next arc needs, set off from the planets by a rule. */
+.arc-block {
   flex: none;
-  margin: 0;
-  padding: 0 1rem 0.5rem 0;
   display: flex;
-  flex-wrap: nowrap;
+  flex-direction: column;
+  padding: 0 0.75rem 0.5rem 1rem;
+  margin-right: 0.25rem;
+  border-right: 1px solid var(--gold);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.arc-block .arc-name {
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+}
+
+/* What the next arc needs: at the label size, quieter than the name. */
+.arc-block .arc-next {
+  font-size: 0.8rem;
+  opacity: 0.72;
+}
+
+/* The hive an arc was entered in: its name ruled beneath in gold, the crossing a milestone (one weight: a stroke, not bold). */
+.arc-block.milestone .arc-name {
+  text-decoration: underline 1px var(--gold);
+  text-underline-offset: 0.2em;
+}
+
+/* A planet's Dignity: five small lozenges under its count, filled gold as it grows; ☉'s place held empty. */
+.planet-row .pips {
+  display: flex;
+  gap: 2px;
+  height: 5px;
+  margin-top: 3px;
+}
+
+.planet-row .pips i {
+  width: 5px;
+  height: 5px;
+  box-sizing: border-box;
+  border: 1px solid var(--gold);
+  transform: rotate(45deg) scale(0.8);
+  opacity: 0.45;
+}
+
+.planet-row .pips i.on {
+  background: var(--gold);
+  opacity: 1;
+}
+
+.planet-row .pips.none {
+  visibility: hidden;
+}
+
+/* Rectified (spec 14): a second, thin ring outside the level ring, until the swarm. Its name says ×, so the state never rests on the ring alone. */
+.ring .rectified {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.2;
+}
+
+/*
+ * The path letters by the map (spec 14): a column over the map's left edge,
+ * grouped by arc, each group under a rule; on phones a row across its top.
+ * Each letter: lit full gold, unlit dim. The column passes clicks it does not
+ * take through to the map.
+ */
+.paths-strip {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.25rem;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.1rem;
+  gap: 0.35rem;
+  pointer-events: none;
+}
+
+.paths-strip .group {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 0 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--gold);
+  pointer-events: auto;
+}
+
+@media (max-width: 47.99rem), (max-height: 37.49rem) {
+  .paths-strip {
+    flex-direction: row;
+    top: 0.25rem;
+    right: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .paths-strip .group {
+    flex-direction: row;
+    border-top: 0;
+    border-left: 1px solid var(--gold);
+    padding: 0 0 0 0.25rem;
+  }
 }
 
 .paths-strip button {
   border-color: transparent;
-  padding: 0.15rem 0.3rem;
+  padding: 0.05rem 0.3rem;
   min-width: 1.6rem;
   color: var(--gold);
+  background: var(--ground);
   opacity: 0.4;
 }
 
