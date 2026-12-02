@@ -1,5 +1,5 @@
 import type { Signal } from '@preact/signals';
-import { add, D, fmt } from '../engine/num';
+import { add, D, fmt, toNumber } from '../engine/num';
 import { jellyGain, jellyPaid, nextJellyGate, swarmHardening, SWARM, TUNING, type Action, type GameState } from '../engine/engine';
 import { multiplierReadout } from './format';
 
@@ -10,7 +10,7 @@ import { multiplierReadout } from './format';
  * jelly gained; and the next jelly gate, counting this swarm's jelly.
  */
 const NEXT_HIVE: readonly ((state: GameState) => readonly string[])[] = [
-  (s) => [`Qliphoth ${multiplierReadout(TUNING.conquest.swarmFactor)} harder · ${multiplierReadout(swarmHardening(s.swarms + 1))} after ${s.swarms + 1} ${s.swarms + 1 === 1 ? 'swarm' : 'swarms'}`],
+  (s) => [`Qliphoth ${multiplierReadout(TUNING.conquest.swarmFactor)} harder · ${multiplierReadout(toNumber(swarmHardening(s.swarms + 1)))} after ${s.swarms + 1} ${s.swarms + 1 === 1 ? 'swarm' : 'swarms'}`],
   (s) => [`+${fmt(jellyGain(s))} royal jelly`],
   (s) => {
     const paid = add(jellyPaid(s), jellyGain(s));

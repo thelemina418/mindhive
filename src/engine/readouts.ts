@@ -5,7 +5,7 @@
  * a swarm hardens and what maps the fog. Every answer is derived from state
  * (ADR 0006), never stored. Pure.
  */
-import { arcOf, arcRules, inTheAbyss, isMapped, type ArcFacts } from './arc';
+import { ARC_ORDER, arcOf, arcRules, inTheAbyss, isMapped, type ArcFacts } from './arc';
 import { TUNING, type BuiltArc } from './catalogue';
 import { rubedoHive } from './goal';
 import { cellsWithin, hexOf, HIVE_RADIUS, PLANET_SYMBOL, ring, type Hive } from './hive';
@@ -56,13 +56,6 @@ export function arcReadout(state: Facts): ArcReadout {
   return { arc, entered: enteredHere(state, arc), next: NEXT_ARC[arc] };
 }
 
-/**
- * How much harder a hive's qliphoth are for the swarms behind it: every
- * resistance is generated ×`swarmFactor` per swarm (generate.ts), so
- * ×swarmFactor^swarms in all.
- */
-export const swarmHardening = (swarms: number): number => TUNING.conquest.swarmFactor ** swarms;
-
 /** A royal jelly gate: a total of jelly paid in all, and what paying it opens. */
 export interface JellyGate {
   readonly threshold: number;
@@ -82,9 +75,6 @@ export const JELLY_GATES: readonly JellyGate[] = [
 
 /** The first jelly gate `paid` (jelly paid in all) has not reached, or null once every one is paid. */
 export const nextJellyGate = (paid: Num): JellyGate | null => JELLY_GATES.find((g) => lt(paid, g.threshold)) ?? null;
-
-/** The arcs in order, the first whose radius reaches a ring being the one that maps it. */
-const ARCS: readonly BuiltArc[] = ['Nigredo', 'Albedo', 'Citrinitas', 'Rubedo'];
 
 /** Which hive first maps an arc's radius: the arc's first, by what founds it. */
 const FOUNDED_IN: Readonly<Record<BuiltArc, string>> = {
@@ -118,7 +108,8 @@ export function fogReadout(state: Facts & Pick<GameState, 'history'>): string[] 
   if (n === null) return null;
   const arc = arcOf(state);
   if (arcRules(arc).radius >= n) return [`Ring ${n} is mapped in the next hive.`];
-  const maps = ARCS.find((a) => arcRules(a).radius >= n)!;
+  // The first arc, in order, whose radius reaches the ring is the one that maps it.
+  const maps = ARC_ORDER.find((a) => arcRules(a).radius >= n)!;
   const sanctum =
     arc === 'Albedo' && n === 4 && !saturnMapped(state.hive)
       ? [

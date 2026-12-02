@@ -3,7 +3,7 @@
  * read in the Royal jelly Inspector. One list of line makers, so a later
  * modifier is one more entry. Pure.
  */
-import { fmt } from '../engine/num';
+import { fmt, toNumber } from '../engine/num';
 import { dignityPlanets, multiplicatio, planetDignity, PLANET_SYMBOL, queenConquest, queenMultiplier, swarmHardening, TREE_ORDER, type GameState, type Planet } from '../engine/engine';
 import { FLOAT_SLACK, multiplierReadout } from './format';
 
@@ -24,7 +24,7 @@ const plural = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 
 /** The standing modifiers, in the order the Inspector lists them. */
 export const STANDING_MODIFIERS: readonly StandingModifier[] = [
   // Every swarm hardens the qliphoth of the hives after it.
-  (s) => [`Qliphoth ${multiplierReadout(swarmHardening(s.swarms))} harder · ${plural(s.swarms, 'swarm')}`],
+  (s) => [`Qliphoth ${multiplierReadout(toNumber(swarmHardening(s.swarms)))} harder · ${plural(s.swarms, 'swarm')}`],
   (s) => [`Honey at the Heart ${multiplierReadout(queenMultiplier(s.queen))} · Queen row`],
   (s) => [`Diverted qi ${multiplierReadout(queenConquest(s.queen))} against resistance · Queen row`],
   // Multiplicatio, once disclosed by the first Stone made.

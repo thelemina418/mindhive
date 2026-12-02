@@ -34,7 +34,7 @@ export function arcOf(state: ArcFacts): BuiltArc {
 }
 
 /** The arcs in the order the game passes through them. */
-const ARC_ORDER: readonly BuiltArc[] = ['Nigredo', 'Albedo', 'Citrinitas', 'Rubedo'];
+export const ARC_ORDER: readonly BuiltArc[] = ['Nigredo', 'Albedo', 'Citrinitas', 'Rubedo'];
 
 /** Whether `arc` is `from` or a later arc: content that opens in `from` is there from then on. */
 export const arcReached = (arc: BuiltArc, from: BuiltArc): boolean => ARC_ORDER.indexOf(arc) >= ARC_ORDER.indexOf(from);
