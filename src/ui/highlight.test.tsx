@@ -19,7 +19,7 @@ function opened(...cells: Hex[]): GameState {
   const extra = Object.fromEntries(cells.map((c) => [keyOf(c), { kind: 'open' } as const]));
   return {
     ...s,
-    hive: { ...s.hive, maxRadius: 4, cells: { ...s.hive.cells, ...extra }, allowance: { planets: { Sun: 3, Moon: 3, Mercury: 2, Venus: 2 }, sigils: {} } },
+    hive: { ...s.hive, maxRadius: 4, cells: { ...s.hive.cells, ...extra }, allowance: { planets: { Sun: 3, Moon: 3, Mercury: 2, Venus: 2 }, sigils: { Conduit: 1 } } },
   };
 }
 const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
@@ -88,11 +88,11 @@ describe('a highlighted cell', () => {
     expect(view.drawnAs('highlight')).toEqual(['Samekh']);
   });
 
-  it('draws a path it links without being an end of it', () => {
-    // ☉, ♀, ☽ in one chain: Samekh runs through ♀, which is an end of Nun and Tzaddi.
-    const s = run(opened(C), place('Sol', A), place('Aphrodite', B), place('Luna', C));
-    expect(ui(s, { hovered: signal<Hex | null>(B) }).drawn().sort()).toEqual(['Nun', 'Samekh', 'Tzaddi']);
-    expect(ui(s, { hovered: signal<Hex | null>(A) }).drawn().sort()).toEqual(['Nun', 'Samekh']);
+  it('draws a path it links without being an end of it: a Conduit joining the ends', () => {
+    // ☉ and ☽ joined by a Conduit on B: Samekh runs through it.
+    const s = run(opened(C), place('Sol', A), { type: 'placeSigil', sigil: 'Conduit', cell: B, at: 0 }, place('Luna', C));
+    expect(ui(s, { hovered: signal<Hex | null>(B) }).drawn()).toEqual(['Samekh']);
+    expect(ui(s, { hovered: signal<Hex | null>(A) }).drawn()).toEqual(['Samekh']);
   });
 
   it('draws exactly its paths while it is inspected, in any mode: a tap on touch', () => {
@@ -152,18 +152,17 @@ describe('a held glyph’s preview', () => {
   const D: Hex = { q: 3, r: -1 };
   const holding = (held: Picked, over: Hex) => ({ picked: signal<Picked | null>(held), pointer: signal<Pointer | null>({ x: 0, y: 0 }), hovered: signal<Hex | null>(over) });
 
-  it('draws in the highlight every path the placed glyph would be on: newly lit, and already lit through its cell', () => {
-    // ☉ A, ☿ B, ☽ D: Samekh runs A–B–D, and as far through E. ♀ on E lights Nun, Tzaddi and Peh, and lies on Samekh.
+  it('draws in the highlight every path the placed glyph would be on, each touching it', () => {
+    // ☉ A, ☿ B, ☽ D: ☉ and ☽ do not touch, so Samekh is unlit. ♀ on E touches all three: Nun, Peh and Tzaddi.
     const s = run(opened(D, E), place('Sol', A), place('Hermes', B), place('Luna', D));
     const view = ui(s, holding({ from: 'allowance', variety: 'Aphrodite' }, E));
-    expect(view.drawnAs('highlight').sort()).toEqual(['Nun', 'Peh', 'Samekh', 'Tzaddi']);
-    // Ayin (A–B) and Resh (B–D) do not run through E.
+    expect(view.drawnAs('highlight').sort()).toEqual(['Nun', 'Peh', 'Tzaddi']);
+    // Ayin (A–B) and Resh (B–D) do not touch E.
     expect(view.drawn()).not.toContain('Ayin');
     expect(view.drawn()).not.toContain('Resh');
-    for (const p of ['Nun', 'Peh', 'Samekh', 'Tzaddi']) expect(view.classed(view.letter(p), 'highlight'), p).toBe(true);
-    // The strip keeps its + for a path lit; one already lit takes no mark.
+    for (const p of ['Nun', 'Peh', 'Tzaddi']) expect(view.classed(view.letter(p), 'highlight'), p).toBe(true);
+    // The strip keeps its + for a path lit.
     expect(textContent(view.letter('Nun'))).toBe('נ+');
-    expect(textContent(view.letter('Samekh'))).toBe('ס');
   });
 
   it('draws a path it would strengthen in the highlight', () => {

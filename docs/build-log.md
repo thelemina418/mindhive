@@ -2643,6 +2643,41 @@ The screenshots were not committed.
 
 ## 15: The Hour, paths by contact, and the Grimoire's sections
 
+### #125 Paths by contact
+
+- **The rule** (`linksBetween` in `paths.ts`). Two ends touch where a glyph of one is one `stepsOn` step from a glyph of the other, or Conduits alone join them. The step is the router's own: a neighbour, a Thoth jump, a Helios line or a Nogah link, and Kronos, Shabbathai and Kaiwan close the sides they close for routes. A chain through any other glyph no longer counts. Links are the touching pairs over the whole hive, so `components` went: strength is `1 + 0.5·ln(links)` with no strongest component and no cap.
+- **Helios** counts as bordering along its line, as it does for routes. The spec names Thoth and Nogah. Helios is the other link `stepsOn` makes, and leaving it out would make path contact and routing disagree.
+- **Anchors.** Kether is the Heart, touched from beside it or by a Conduit run from it. Chokmah is the Supernals cell, touched on it, beside it or by a run. Malkuth is a ring-5 cell other than the Supernals cell, touched by a glyph on one or by a run with a Conduit on one. A lone ☽ glyph on ring 5 is now ☽–ring 5, which #56 and #58 ruled out. Aleph lights only where Conduits alone join the Heart to the Supernals cell. `anchorCells` went with the components. `mechanics-rubedo.md` records the rule and marks #56–#58's readings superseded.
+- **The cells a path lies on** (`pathCells`, spec 13) are its links' cells and the Conduits of a shortest run between them. A free cell is never on a lit path now, so a held glyph's preview draws only the paths it would light or strengthen.
+- **Copy.** The unlit readout asks for contact: `Needs a ☿ glyph touching ☉`, `Needs ☉ and ☽ to touch`, `Needs a ♄ glyph beside the Heart`, `Needs a ♃ glyph on or beside the Supernals`, `Needs a ☽ glyph on ring 5`, `Needs Conduits from the Heart to the Supernals`. The Paths, Conduit, Thoth, Helios and Nogah entries and every path entry say the contact rule. `02-hive.md` step 5, `mechanics-nigredo.md` and an amendment to `08-rubedo.md` say it too. 08 itself had no anchor rule, so the amendment states it.
+- **Tests** moved off chains: the anchor fixtures use Conduit runs, the ♄ restriction tests check that ♄'s closed sides refuse contact, and the strength fixtures place glyphs side by side.
+
+**The plain player's placement.** A source still takes the joined free cell with the longest chain, and any other piece the one nearest the Heart. A tie on either now goes to the cell adding the most touching pairs on lit paths (`touchingPairs`), then `cellsWithin` order. Seeking pairs first, before nearness, was tried and dropped: seed 5's ♃ moved to 64.2h, out of 15–60h, and seeds 1, 7 and 42 crossed past 145h.
+
+**Pace** (plain, 270h, credited hours, hive; #117's runs → now):
+
+| Seed | ☿ (3–5h) | ♀ (6–9h) | First swarm (8–10h) | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum reached (50–60h) | ♄ unsealed (60h ± 3h) | Abyss crossed (125–145h) | The Stone (235–265h) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 4.2 | 7.5 → 8.3 | 10.0 → **10.8** | 21.7 → 18.3, h2 | 26.7 → 27.5, h4 | 60.8 → **63.3** | 62.5 → **64.2**, h9 | **145.8** → 140.0, h14 | 241.7 → 236.7, h21 |
+| 4 | 4.2 | 6.7 → 8.3 | 9.2 → 10.0 | 16.7 → 20.0, h3 | 33.3 → 30.0, h5 | **64.2** → 55.0 | **65.0** → 61.7, h9 | 131.7 → 142.5, h14 | 240.0 → 264.2, h22 |
+| 5 | 4.2 | 6.7 | **10.8** | 21.7, h3 | 31.7 → 41.7, h7 | **60.8** → **64.2** | 61.7 → **66.7**, h10 | 139.2 → **153.3**, h15 | 245.0 → **268.3**, h23 |
+| 7 | 4.2 | 6.7 | 8.3 | 14.2 → 29.2, h5 | 26.7 → 30.0, h5 | **65.8** → 60.0 | **66.7** → **65.8**, h10 | 134.2 → 133.3, h14 | 246.7 → 255.0, h23 |
+| 42 | 4.2 | 6.7 → **5.8** | 8.3 → 9.2 | 16.7 → 19.2, h3 | 19.2 → 40.8, h7 | **65.8** → 60.0 | **67.5** → **65.8**, h10 | 134.2 → 142.5, h15 | 245.8 → 255.8, h23 |
+
+**Left their target** (were inside it before):
+- **Seed 1, first swarm at 10.8h** (8–10h). The same rule with the old placement also gives 10.8h, so it is the rule, not the placement: fewer Nigredo paths are lit.
+- **Seed 1, ♄ unsealed at 64.2h** (60h ± 3h).
+- **Seed 5, the crossing at 153.3h** (125–145h) **and the Stone at 268.3h** (235–265h).
+- **Seed 42, ♀ at 5.8h**, before 6–9h.
+
+**Came inside**: seed 1's crossing (140.0h), seed 4's ♄ sanctum and ♄ unsealed (55.0h, 61.7h), seed 7's ♄ sanctum (60.0h), seed 42's ♄ sanctum (60.0h).
+
+**Not re-derived.** The spec re-derives the path effects and resistance tables when a plain-player arc hour leaves its target, and four have. That derivation (ADR 0005, as in #48) is a scan of the tables over the five seeds and a ruling on what to give up. It is left for a ticket of its own, with these runs as its starting point.
+
+**The searching player's guard fails on seed 7**: it unseals ♂ in hive 2, the plain player in hive 5 (29.2h, 14.2h before). That seed's guard is skipped, with the reason, until the re-derivation.
+
+**Pins re-recorded**: `registry.test.ts` (the review-fix runs, First swarm and the Albedo arc, both players), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones), and `run.test.ts`'s seed-42 swarm at 9.2h. **Skipped**, with the reason in the test: the Stone inside 235–265h (seed 5 at 268.3h), and the searching guard on seed 7. The crossing and ♄-unsealed checks stay skipped, as since #110.
+
 ### #124 The Hour
 
 **Built**

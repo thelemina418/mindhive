@@ -18,7 +18,7 @@ Recompute `HiveRates` whenever the layout changes. Never compute it per tick.
 2. Walk each route from source to Heart. Each glyph on it applies its principle once, using the starting varieties in `mechanics-nigredo.md`, and tint is updated (the last tint wins).
 3. Arriving qi becomes honey per second: rate × (1 + zodiac multiplier for its element, 0 for raw).
 4. Sources without a route are **stranded**, unless an Aphrodite next to them draws their qi into its own route.
-5. **Paths**: find connected components of occupied cells. A path A–B is active if any component contains a glyph of A and a glyph of B. Strength = `1 + 0.5·ln(links)`, where links is the number of distinct (A glyph, B glyph) pairs in that component. Apply the effects in `mechanics-nigredo.md`, scaled by strength.
+5. **Paths** (amended by spec 15): a path A–B is active where a glyph of A touches a glyph of B: it borders it (a Thoth jump or a Nogah link counts), or Conduits alone join them. A chain through any other glyph does not count. Strength = `1 + 0.5·ln(links)`, where links is the number of touching (A glyph, B glyph) pairs on the hive. Apply the effects in `mechanics-nigredo.md`, scaled by strength.
 6. Output: honey/s, Tide/s, diversion/s per targeted qliphah, list of active paths with strength, and the route geometry for the renderer.
 
 Base numbers: Sol emits 1 qi/s raw. Sol's Sulphur ×2 applies to qi passing through it, its own emission included.

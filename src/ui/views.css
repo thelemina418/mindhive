@@ -7,7 +7,8 @@
 .almanac .chart-axis,
 .almanac h3,
 .almanac .history th,
-.almanac .save summary {
+.almanac .save summary,
+.grimoire-section h3 {
   font-size: 0.8rem;
   font-variant-caps: small-caps;
   letter-spacing: 0.05em;
@@ -19,7 +20,8 @@
 .almanac .habit::before,
 .almanac .save::before,
 .almanac .clear-save::before,
-.almanac .settings::before {
+.almanac .settings::before,
+.tree-paths li::before {
   content: '';
   position: absolute;
   top: 0;

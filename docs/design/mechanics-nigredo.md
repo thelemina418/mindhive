@@ -26,7 +26,7 @@ Fire tint arrives with ♂ in Albedo.
 
 ## Paths
 
-A path between planets A and B is **active** when a glyph of A and a glyph of B are linked by an unbroken chain of occupied cells. Its strength grows with the number of distinct A–B links, with diminishing returns. Every path effect is one sentence and one number.
+A path between planets A and B is **active** where they touch (spec 15): a glyph of A borders a glyph of B, or Conduits alone join them. A Thoth jump or a Nogah link counts as bordering; a chain through any other glyph does not. Its strength grows with the number of touching A–B pairs, with diminishing returns. Every path effect is one sentence and one number.
 
 | Path | Planets | Trump | Effect |
 |---|---|---|---|

@@ -148,12 +148,11 @@ describe('Zeus (♃)', () => {
   /** Sol on B, Aphrodite on A: the reference for a Zeus on A, with no path to change ☉'s emission. */
   const throughA = { [keyOf(B)]: 'Sol', [keyOf(A)]: 'Aphrodite' } as const;
   /**
-   * Yod (♃–☉, #72): a Zeus here shares a component with the ring-2 Sol on B,
-   * so its emission is ×(1 + 0.1 × 2 rings × strength) as well. No reference
-   * without ♃ can have Yod, so each ratio carries it: one Zeus, strength 1;
-   * two, 1 + 0.5·ln 2.
+   * Yod (♃–☉, #72): a Zeus touching the ring-2 Sol on B (spec 15) makes its
+   * emission ×(1 + 0.1 × 2 rings × strength) as well: none touching, no Yod;
+   * one, strength 1; two, 1 + 0.5·ln 2. BESIDE_A does not touch B.
    */
-  const yod = (zeuses: 1 | 2) => 1 + 0.1 * 2 * (1 + 0.5 * Math.log(zeuses));
+  const yod = (zeuses: 0 | 1 | 2) => (zeuses === 0 ? 1 : 1 + 0.1 * 2 * (1 + 0.5 * Math.log(zeuses)));
 
   it('tints passing qi Air', () => {
     expect(hiveRates(layout({ [keyOf(B)]: 'Sol', [keyOf(A)]: 'Zeus' })).routes[0]?.tints).toEqual([null, 'Air', 'Air']);
@@ -161,7 +160,7 @@ describe('Zeus (♃)', () => {
 
   it('multiplies the qi on a route passing a glyph beside him ×1.5', () => {
     const ratio = honey(layout({ ...plain, [keyOf(BESIDE_A)]: 'Zeus' })).div(honey(layout(plain)));
-    expect(near(ratio, 1.5 * yod(1))).toBe(true);
+    expect(near(ratio, 1.5 * yod(0))).toBe(true);
   });
 
   it('multiplies a route passing through him ×1.5, as Aphrodite in his place would not', () => {
@@ -172,7 +171,7 @@ describe('Zeus (♃)', () => {
 
   it('applies once per route with two Zeuses beside it', () => {
     const ratio = honey(layout({ ...plain, [keyOf(BESIDE_A)]: 'Zeus', [keyOf(BESIDE_B)]: 'Zeus' })).div(honey(layout(plain)));
-    expect(near(ratio, 1.5 * yod(2))).toBe(true);
+    expect(near(ratio, 1.5 * yod(1))).toBe(true);
   });
 
   it('applies once per route when several of its glyphs border him', () => {
@@ -194,7 +193,7 @@ describe('Zeus (♃)', () => {
   it('depends on the layout, never on a level: ♃’s signs leave his factor at ×1.5', () => {
     for (const zodiac of [{}, { Sagittarius: 5, Pisces: 3 }, { Sagittarius: 20, Leo: 4 }] as SignLevels[]) {
       const ratio = honey(layout({ ...plain, [keyOf(BESIDE_A)]: 'Zeus' }, zodiac)).div(honey(layout(plain, zodiac)));
-      expect(near(ratio, 1.5 * yod(1))).toBe(true);
+      expect(near(ratio, 1.5 * yod(0))).toBe(true);
     }
   });
 });

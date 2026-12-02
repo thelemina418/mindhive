@@ -1,5 +1,5 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
-import { showsFinale, showsOpening, absorbedShare, fogReadout, availableVarieties, canSwarm, CATALOGUE, disclosure, foundedHive, fillsStone, goalHint, grimoireEntries, hiveRates, isFree, isPath, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, PLANET_SYMBOL, type Action, type Concept, type GameState, type Hex, type Hive, type PathName, type Planet, type SigilKind, type Variety } from '../engine/engine';
+import { showsFinale, showsOpening, absorbedShare, fogReadout, availableVarieties, canSwarm, canTarget, CATALOGUE, disclosure, foundedHive, fillsStone, goalHint, grimoireEntries, hiveRates, isFree, isPath, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, PLANET_SYMBOL, type Action, type Concept, type GameState, type Hex, type Hive, type PathName, type Planet, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
 import { ZoomCluster } from './ZoomCluster';
@@ -69,6 +69,12 @@ export interface AppProps {
   hovered?: Signal<Hex | null>;
   /** The path whose letter in the paths strip a mouse or pen is over, highlighting it (spec 13): UI state, never saved. Optional, like `view`. */
   hoveredPath?: Signal<PathName | null>;
+  /**
+   * The sign, decan or Queen item hovered or focused, previewed in the Inspector
+   * only while nothing is clicked (spec 15): UI state, never saved. Optional, like
+   * `view`; without it a hover previews nothing.
+   */
+  glance?: Signal<Inspected | null>;
 }
 
 export type { Pointer } from './HeldGlyph';
@@ -104,7 +110,12 @@ function bivouacHive(s: GameState): Hive {
   return lastFounded.hive;
 }
 
-export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, still, viewport, saves, localDay = localDayKey, pointer, hovered, hoveredPath }: AppProps) {
+/** Esc clears a clicked selection (spec 15): the Inspector reads the Heart again, and a hover previews again. */
+export function clearSelectionByKey(key: string, inspected: Signal<Inspected | null>): void {
+  if (key === 'Escape') inspected.value = null;
+}
+
+export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, still, viewport, saves, localDay = localDayKey, pointer, hovered, hoveredPath, glance }: AppProps) {
   const s = state.value;
   // A new game (#85): the Opening, once, before the first screen.
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
@@ -134,9 +145,19 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
    */
   const placeOrMove = (glyph: Picked, cell: Hex) => dispatch(placing(s, glyph, cell, now()));
 
-  const onCell = (cell: Hex) => {
+  /** Targets `cell` (spec 15): as the Inspector's Target, tending only and never with a report owed, and not the target already. */
+  const onTarget = (cell: Hex) => {
+    if (bivouac || !canTarget(s, cell) || (s.hive.target && keyOf(s.hive.target) === keyOf(cell))) return;
+    dispatch({ type: 'target', cell, at: now() });
+  };
+
+  const onCell = (cell: Hex, touch = false) => {
+    // On touch a second tap on the selected qliphah targets it, as a double-click does (spec 15).
+    const was = inspected.value === null ? null : inspectedCell(inspected.value);
+    const again = touch && was !== null && keyOf(was) === keyOf(cell);
     // Any click on a cell inspects it, in every mode; picking and placing follow.
     inspected.value = cell;
+    if (again) onTarget(cell);
     if (!tending) return;
     // A glyph or a sigil: either is picked up, moved and swapped alike.
     const glyph = s.hive.contents[keyOf(cell)];
@@ -234,6 +255,9 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const endDrag = () => (drag.value = null);
   // The rates of the mode producing now; tending shows what focus would make.
   const selected = inspected.value;
+  // A hover or focus previews in the Inspector only while nothing is clicked (spec 15); leaving it ends the preview.
+  const glimpse = (item: Inspected | null) => glance && (glance.value = item);
+  const glanced = selected === null ? (glance?.value ?? null) : null;
   const selectedCell = selected === null ? null : inspectedCell(selected);
   const producing = s.session.mode === 'breather' ? 'breather' : 'focus';
   const rates = hiveRates(s, producing);
@@ -349,6 +373,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               inspected={selectedCell}
               available={(c) => shown !== null && canGo(shown, c)}
               onCell={onCell}
+              onTarget={onTarget}
               onDragStart={(cell) => onDragStart({ from: 'cell', cell })}
               onDrop={onDrop}
               routes={producingNow ? rates.routes : []}
@@ -379,11 +404,11 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
             {/* The calm line, on top in a breather (spec 13): nothing to do but step away; the way back is in the bar. */}
             {!focus && s.breather && <p class="calm">Step away. The hive is working.</p>}
             {/* Docked: with nothing selected it reads the Heart. */}
-            <Inspector state={s} rates={rates} inspected={selected ?? HEART} idle={selected === null} dispatch={dispatch} now={now} />
+            <Inspector state={s} rates={rates} inspected={selected ?? glanced ?? HEART} idle={(selected ?? glanced) === null} dispatch={dispatch} now={now} />
             {bivouac ? (
               // The bivouac's column (spec 13): the Queen row, spent here and nowhere else.
               <section class="panel bivouac-panel" aria-label="Bivouac">
-                <QueenRow state={s} dispatch={dispatch} now={now} onSelect={(item) => (inspected.value = item)} />
+                <QueenRow state={s} dispatch={dispatch} now={now} onSelect={(item) => (inspected.value = item)} onPreview={glimpse} />
               </section>
             ) : (
               /*
@@ -409,6 +434,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
                   now={now}
                   onSelect={(sign) => (inspected.value = sign)}
                   onSelectDecan={(decan) => (inspected.value = decan)}
+                  onPreview={glimpse}
                   decans={shows.has('decans')}
                 />
               </section>

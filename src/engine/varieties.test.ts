@@ -39,10 +39,9 @@ describe('Hermes (☿)', () => {
     expect(rates.routes[0]?.tints).toEqual([null, 'Air', 'Water', 'Water']);
   });
 
-  it('carries path reach: Sol and Luna either side of a Hermes share a component for Samekh', () => {
+  it('carries no path between the glyphs either side of it: Sol and Luna either side of a Hermes each touch it, not each other', () => {
     const rates = hiveRates(run(opened(C), place('Sol', A), place('Hermes', B), place('Luna', C)));
     expect(rates.paths.map((p) => [p.path, p.strength])).toEqual([
-      ['Samekh', 1],
       ['Ayin', 1],
       ['Resh', 1],
     ]);
