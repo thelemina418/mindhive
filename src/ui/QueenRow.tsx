@@ -9,6 +9,8 @@ export interface QueenRowProps {
   now: () => number;
   /** Shows a clicked item in the Inspector, bought or not. */
   onSelect: (item: QueenItem) => void;
+  /** Previews a hovered or focused item, and null as the pointer or focus leaves it (spec 15). */
+  onPreview?: (item: QueenItem | null) => void;
 }
 
 /**
@@ -19,7 +21,7 @@ export interface QueenRowProps {
  * shift-click as many as jelly covers. It stands in the bivouac's column, the
  * one place it is spent (spec 13, ADR 0010). Gold and ground only: hue is reserved for elements.
  */
-export function QueenRow({ state, dispatch, now, onSelect }: QueenRowProps) {
+export function QueenRow({ state, dispatch, now, onSelect, onPreview }: QueenRowProps) {
   const buying = state.bivouac;
   return (
     <ol class="queen" aria-label="Queen row">
@@ -33,9 +35,11 @@ export function QueenRow({ state, dispatch, now, onSelect }: QueenRowProps) {
               data-queen={info.item}
               class={cost === null ? 'owned' : undefined}
               aria-disabled={affordable ? undefined : true}
-              // Hover or keyboard focus previews it; only a click buys.
-              onPointerEnter={() => onSelect(info.item)}
-              onFocus={() => onSelect(info.item)}
+              // Hover or keyboard focus previews it while nothing is clicked (spec 15); only a click buys.
+              onPointerEnter={() => onPreview?.(info.item)}
+              onPointerLeave={() => onPreview?.(null)}
+              onFocus={() => onPreview?.(info.item)}
+              onBlur={() => onPreview?.(null)}
               onClick={(e: { shiftKey: boolean }) => {
                 onSelect(info.item);
                 if (affordable) dispatch({ type: 'buyQueen', item: info.item, max: e.shiftKey, at: now() });

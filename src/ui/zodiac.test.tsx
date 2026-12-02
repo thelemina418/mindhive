@@ -12,9 +12,9 @@ import { conquerSanctum } from '../engine/sanctum.test-helper';
 const holding = (honey: number, state: GameState = initialState()): GameState => reveal({ ...state, honey: D(honey) });
 
 /** One render of the App on the Zodiac tab, its dispatches collected; the table's sign buttons in order. */
-const ui = (state: GameState, inspected = signal<Inspected | null>(null)) => {
+const ui = (state: GameState, inspected = signal<Inspected | null>(null), glance = signal<Inspected | null>(null)) => {
   const sent: Action[] = [];
-  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null) });
+  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, glance, begin: signal(null) });
   const rows = findAll(tree, (n) => n.props['aria-label'] === 'Zodiac');
   const signs = findAll(rows, (n) => n.type === 'button' && n.props['data-sign'] !== undefined);
   const head = findAll(tree, (n) => n.props['aria-label'] === 'Standing settings');
@@ -193,14 +193,25 @@ describe('a sign in the Inspector', () => {
 
   it.each(['onPointerEnter', 'onFocus'])('previews a sign on %s without buying it, affordable or not', (event) => {
     const inspected = signal<Inspected | null>(null);
+    const glance = signal<Inspected | null>(null);
     const s = holding(60);
     for (const name of ['Leo', 'Cancer']) {
-      const u = ui(s, inspected);
+      const u = ui(s, inspected, glance);
       (u.sign(name).props[event] as () => void)();
       expect(u.sent).toEqual([]);
-      expect(inspected.value).toBe(name);
+      expect(glance.value).toBe(name);
     }
-    expect(ui(s, inspected).lines?.[0]).toBe('♋\uFE0E Cancer · 0 · 80');
+    expect(inspected.value).toBeNull();
+    expect(ui(s, inspected, glance).lines?.[0]).toBe('♋\uFE0E Cancer · 0 · 80');
+  });
+
+  it.each([['onPointerLeave', 'onPointerEnter'], ['onBlur', 'onFocus']])('ends the preview on %s', (leave, enter) => {
+    const glance = signal<Inspected | null>(null);
+    const u = ui(holding(60), signal(null), glance);
+    (u.sign('Leo').props[enter] as () => void)();
+    (u.sign('Leo').props[leave] as () => void)();
+    expect(glance.value).toBeNull();
+    expect(ui(holding(60), signal(null), glance).lines?.[0]).toBe('Heart');
   });
 
   it('replaces a selected cell, and is replaced by one', () => {

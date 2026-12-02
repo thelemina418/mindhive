@@ -13,9 +13,9 @@ const citrinitas = (honey: number, revealedDecans: Decan[] = ['Aries I', 'Aries 
   reveal({ ...initialState(), swarms: 1, unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'], honey: D(honey), revealedDecans, ...over });
 
 /** One render of the App on the Zodiac tab, its dispatches collected; the table's decan buttons. */
-const ui = (state: GameState, inspected = signal<Inspected | null>(null)) => {
+const ui = (state: GameState, inspected = signal<Inspected | null>(null), glance = signal<Inspected | null>(null)) => {
   const sent: Action[] = [];
-  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null) });
+  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, glance, begin: signal(null) });
   const table = findAll(tree, (n) => n.props['aria-label'] === 'Zodiac');
   const decans = findAll(table, (n) => n.type === 'button' && n.props['data-decan'] !== undefined);
   const decan = (name: string) => decans.find((b) => b.props['data-decan'] === name)!;
@@ -99,10 +99,12 @@ describe('a decan in the Inspector', () => {
 
   it.each(['onPointerEnter', 'onFocus'])('previews a decan on %s without buying it', (event) => {
     const inspected = signal<Inspected | null>(null);
-    const u = ui(citrinitas(6e6), inspected);
+    const glance = signal<Inspected | null>(null);
+    const u = ui(citrinitas(6e6), inspected, glance);
     (u.decan('Aries I').props[event] as () => void)();
     expect(u.sent).toEqual([]);
-    expect(inspected.value).toBe('Aries I');
+    expect(glance.value).toBe('Aries I');
+    expect(inspected.value).toBeNull();
   });
 
   it('follows a purchase', () => {
