@@ -2575,6 +2575,6 @@ Nigredo and the first swarm do not move (the Conduit and the Queen row come afte
 
 Nigredo and Albedo are unchanged on every seed. The only arc hours that moved are seed 1's Abyss (reached and crossed a cycle sooner) and the White, Yellow and Red stages on seeds 1, 4, 7 and 42, by 0.8–3.3h (seed 7's Red, and so its Stone, 3.3h sooner), every hive kept. The plain player's arc hours stay within the targets they met after #111; the misses #111 reported (♄ unsealed on seeds 4, 7 and 42, seed 1's crossing one cycle past 145h, the ♄ sanctum past 60h, ♂ on seed 7) are unchanged, and nothing was retuned for them.
 
-SEARCHING_RUN_PLACEHOLDER
+The searching player (`npm run pace -- --seed 1 --player searching --hours 145`), reported only: ☿ 4.2h, ♀ 7.5h, first swarm 10.8h, ♂ 24.2h (hive 5), ♃ 30.8h (hive 6), ♄ sanctum reached 69.2h, ♄ unsealed 70.0h (hive 11), the Abyss crossed 141.7h (hive 15). Its Nigredo and Albedo match #99's Light run on seed 1 (♀ 7.5h, ♂ 24.2h, ♃ 30.8h); it crosses a cycle later than #99's 140.8h, with #110's and #111's changes between. Its habit rules changed as the plain player's did; its one-habit rule belongs to Dignity (#118).
 
 **Pins re-recorded**: `registry.citrinitas.test.ts` (seed 1's Abyss reached and crossed; the Rubedo stages on seeds 1, 4, 7 and 42). Every other pace pin holds. The Citrinitas and Rubedo fixtures put ☉ at level 7 by its own table (`SUN_LEVEL_7`).
