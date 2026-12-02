@@ -153,6 +153,18 @@ export function hourReadout(state: GameState, d: BeginDraft): string {
   return `${practice} · Hour ${PLANET_SYMBOL[hour]} (${p.level} → ${p.level + 1} in ${(Math.ceil(left * 10 - 1e-9) / 10).toFixed(1)} h)`;
 }
 
+/** The readout line, its Hour's progress `(3 → 4 in 1.6 h)` kept whole when the line wraps. */
+function HourReadout({ line }: { line: string }) {
+  const at = line.lastIndexOf(' (');
+  if (at < 0) return <p class="hour-readout">{line}</p>;
+  return (
+    <p class="hour-readout">
+      {line.slice(0, at + 1)}
+      <span class="whole">{line.slice(at + 1)}</span>
+    </p>
+  );
+}
+
 /** A new habit's starting choice: no name yet, attuned to the first planet that may take one. */
 const newHabit = (state: GameState) => ({ name: '', planet: attunablePlanets(state)[0]! });
 
@@ -265,7 +277,7 @@ export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDial
         </div>
       </div>
       {/* Both planets: the habit's builds its Dignity, the Hour earns level (ADR 0012). */}
-      <p class="hour-readout">{hourReadout(state, d)}</p>
+      <HourReadout line={hourReadout(state, d)} />
       <div class="field">
         <span class="label" id="begin-length">
           Length
