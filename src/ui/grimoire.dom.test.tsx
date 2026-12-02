@@ -86,12 +86,12 @@ describe('the Tree’s path rows in the document (spec 15)', () => {
     });
     expect(root.querySelectorAll('[data-path-row]')).toHaveLength(1);
     scrolled.length = 0;
-    act(() => root.querySelector('[data-tree-path="Samekh"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    act(() => void root.querySelector('[data-tree-path="Samekh"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     expect(scrolled).toEqual(['tree-path-Samekh']);
     expect(entry.value).toBe('Tree');
     // An unrevealed path has no row to scroll to.
     scrolled.length = 0;
-    act(() => root.querySelector('[data-tree-path="Ayin"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    act(() => void root.querySelector('[data-tree-path="Ayin"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     expect(scrolled).toEqual([]);
   });
 
