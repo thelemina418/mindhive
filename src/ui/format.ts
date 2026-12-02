@@ -39,3 +39,6 @@ export function cellBar(share: number): string {
 
 /** A share as a whole percentage, floored (with float slack, so 0.29 reads 29%) so a conquest is never shown done early. */
 export const percent = (share: number): string => `${Math.floor(share * 100 + FLOAT_SLACK)}%`;
+
+/** A multiplier to hundredths, floored so it is never shown above what it gives: ×1.95, ×1. */
+export const multiplierReadout = (x: number): string => `×${Math.floor(x * 100 + FLOAT_SLACK) / 100}`;

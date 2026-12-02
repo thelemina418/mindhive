@@ -53,3 +53,30 @@ export function arcStanding(state: Standing): ArcStanding {
   const arc = arcOf(state);
   return { arc, entered: enteredHere(state, arc), next: NEXT_ARC[arc] };
 }
+
+/**
+ * How much harder a hive's qliphoth are for the swarms behind it: every
+ * resistance is generated ×`swarmFactor` per swarm (generate.ts), so
+ * ×swarmFactor^swarms in all.
+ */
+export const swarmHardening = (swarms: number): number => TUNING.conquest.swarmFactor ** swarms;
+
+/** A royal jelly gate: a total of jelly paid in all, and what paying it opens. */
+export interface JellyGate {
+  readonly threshold: number;
+  readonly opens: string;
+}
+
+/**
+ * Every royal jelly gate, by threshold: the ♄ sanctum mapped (`saturnJelly`),
+ * the Supernals mapped (`abyssJelly`), and each of the first Stone's stages
+ * that waits for jelly (`TUNING.stone.jelly`).
+ */
+export const JELLY_GATES: readonly JellyGate[] = [
+  { threshold: TUNING.saturnJelly, opens: `the ${PLANET_SYMBOL.Saturn} sanctum mapped` },
+  { threshold: TUNING.abyssJelly, opens: 'the Supernals mapped' },
+  ...STAGES.flatMap((stage, i) => (TUNING.stone.jelly[i]! > 0 ? [{ threshold: TUNING.stone.jelly[i]!, opens: `the Stone’s ${stage} stage` }] : [])),
+].sort((a, b) => a.threshold - b.threshold);
+
+/** The first jelly gate `paid` (jelly paid in all) has not reached, or null once every one is paid. */
+export const nextJellyGate = (paid: Num): JellyGate | null => JELLY_GATES.find((g) => lt(paid, g.threshold)) ?? null;

@@ -1,5 +1,6 @@
-import { fmtRate } from '../engine/num';
-import { endLabel, FLOAT_SLACK, ELEMENT_SYMBOL, percent } from './format';
+import { fmt, fmtRate } from '../engine/num';
+import { endLabel, FLOAT_SLACK, ELEMENT_SYMBOL, multiplierReadout, percent } from './format';
+import { standingLines } from './standingModifiers';
 import { decanReadout, signReadout } from './zodiacReadout';
 import { queenEffectLine, queenReadout } from './queenReadout';
 import {
@@ -8,6 +9,7 @@ import {
   endPlaced,
   hiveRates,
   honeyBreakdown,
+  jellyPaid,
   isAnchor,
   levelProgress,
   PATHS,
@@ -48,9 +50,6 @@ import {
 /** A planet's sanctum by name: ♄'s adds its averse, Satariel (#35). */
 export const sanctumName = (planet: Planet): string =>
   `${PLANET_SYMBOL[planet]} Sanctum · ${planet}${planet === 'Saturn' ? ` · ${SATURN_AVERSE}` : ''}`;
-
-/** A multiplier to hundredths, floored so it is never shown above what it gives: ×1.95, ×1. */
-const multiplierReadout = (x: number): string => `×${Math.floor(x * 100 + FLOAT_SLACK) / 100}`;
 
 /** How a path's end reads as the other end of an unlit path: `☉`, `the Heart`, `the Supernals`, `ring 5`. */
 const endName = (e: PathEnd): string => endLabel(e, true);
@@ -140,15 +139,20 @@ export const inspectQueen = (item: QueenItem, state: GameState): string[] => [
 ];
 
 /**
- * The Inspector's read-only readout of the Queen row (spec 13), opened from
- * the Ledger's royal jelly: a head line, then each item bought, its level
- * and what it does. Nothing is bought here; the Queen row is spent in the bivouac.
+ * The Royal jelly Inspector, opened from the Ledger's royal jelly: the jelly
+ * held and paid in all (spec 14), then the Queen row read-only (spec 13), a
+ * head line and each item bought, its level and what it does, then the
+ * standing modifiers that apply to this hive (spec 14). Nothing is bought
+ * here; the Queen row is spent in the bivouac.
  */
 export const inspectQueenLevels = (state: GameState): string[] => {
   const bought = QUEEN_ITEMS.filter(({ item }) => (state.queen[item] ?? 0) > 0);
   return [
+    `Royal jelly · ${fmt(state.royalJelly)} held · ${fmt(jellyPaid(state))} paid in all`,
     'Queen row · spent in the bivouac',
     ...(bought.length === 0 ? ['Nothing bought yet'] : bought.map(({ item, label }) => `${label} · ${state.queen[item]} · ${queenEffectLine(state, item)}`)),
+    'Standing in this hive',
+    ...standingLines(state),
   ];
 };
 
