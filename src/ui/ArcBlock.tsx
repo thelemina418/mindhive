@@ -10,7 +10,7 @@ export function ArcBlock({ state }: { state: GameState }) {
   const name = `${arc}${entered ? ' begins' : ''}`;
   const needs = next && `${next.arc} needs ${next.needs}`;
   return (
-    <div class={entered ? 'arc-block milestone' : 'arc-block'} role="group" aria-label="Arc" title={needs ? `${name} · ${needs}` : name}>
+    <div class={entered ? 'arc-block milestone' : 'arc-block'} role="group" aria-label="Arc">
       <span class="arc-name">{name}</span>
       {needs && <span class="arc-next">{needs}</span>}
     </div>

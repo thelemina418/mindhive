@@ -61,7 +61,7 @@ export function PathsStrip({ state, rates, preview = null, highlighted = new Set
   return (
     <nav class="paths-strip" aria-label="Paths">
       {arcs.map((arc) => (
-        <ul key={arc} class="group" aria-label={arc} title={arc}>
+        <ul key={arc} class="group" aria-label={arc}>
           {paths.filter((p) => PATHS[p].arc === arc).map(letterOf)}
         </ul>
       ))}
