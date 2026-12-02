@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { fmt, fmtRate, type Num } from '../engine/num';
-import { goal, jellyGain, type GameState } from '../engine/engine';
+import { arcStanding, goal, jellyGain, type ArcStanding, type GameState } from '../engine/engine';
 import { ConquestEntry } from './ConquestEntry';
 import { Value } from './LedgerValue';
 
@@ -28,6 +28,17 @@ export interface LedgerProps {
 const Entry = ({ name, goal, children }: { name: string; goal?: boolean; children: ComponentChildren }) => (
   <p class={goal ? 'entry goal' : 'entry'}>
     <span class="name">{name}</span> · <span class="number">{children}</span>
+  </p>
+);
+
+/** The arc's copy: `Albedo begins · Citrinitas needs ♄ unsealed`, `begins` only in the hive it was entered in. */
+export const arcLine = ({ arc, entered, next }: ArcStanding): string =>
+  [`${arc}${entered ? ' begins' : ''}`, ...(next ? [`${next.arc} needs ${next.needs}`] : [])].join(' · ');
+
+/** The arc entry, a milestone while this hive is the one it was entered in. */
+const ArcEntry = ({ standing }: { standing: ArcStanding }) => (
+  <p class={standing.entered ? 'entry arc milestone' : 'entry arc'}>
+    <span class="name">Arc</span> · <span class="number">{arcLine(standing)}</span>
   </p>
 );
 
@@ -70,6 +81,8 @@ export function Ledger({ state: s, spirit, shows, acting, onSwarm, onHoney, onJe
             {goal(s)}
           </Entry>
         ))}
+      {/* The arc named, beside the Goal (spec 14); its crossing marked in the hive it was entered in. Placed provisionally until the planet bar is rebuilt. */}
+      <ArcEntry standing={arcStanding(s)} />
       {shows.swarm && (
         <button type="button" class="swarm-button" aria-disabled={acting ? undefined : true} onClick={() => acting && onSwarm()}>
           {`Swarm · ${fmt(jellyGain(s))} jelly`}

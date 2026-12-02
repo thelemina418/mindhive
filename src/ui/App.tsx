@@ -1,5 +1,5 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
-import { showsFinale, showsOpening, absorbedShare, availableVarieties, canSwarm, CATALOGUE, disclosure, foundedHive, fillsStone, goalHint, grimoireEntries, hiveRates, isFree, isPath, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, PLANET_SYMBOL, type Action, type Concept, type GameState, type Hex, type Hive, type PathName, type Planet, type SigilKind, type Variety } from '../engine/engine';
+import { showsFinale, showsOpening, absorbedShare, fogReadout, availableVarieties, canSwarm, CATALOGUE, disclosure, foundedHive, fillsStone, goalHint, grimoireEntries, hiveRates, isFree, isPath, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, PLANET_SYMBOL, type Action, type Concept, type GameState, type Hex, type Hive, type PathName, type Planet, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
 import { ZoomCluster } from './ZoomCluster';
@@ -341,6 +341,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           <div class={bivouac ? 'map bivouac' : 'map'} {...(viewport && { ref: navigationRef(viewport, navigation) })}>
             <HiveMap
               hive={drawn.hive}
+              fogReadout={fogReadout(drawn)?.join(' ') ?? null}
+              onFog={() => (inspected.value = 'fog')}
               targetShare={s.hive.target ? absorbedShare(s, s.hive.target) : 0}
               absorbed={s.absorbed}
               motes={motesOf(s, rates)}
