@@ -1,5 +1,5 @@
 import type { Signal } from '@preact/signals';
-import { add, D, fmt, toNumber } from '../engine/num';
+import { add, fmt, fmtProgress, toNumber } from '../engine/num';
 import { jellyGain, jellyPaid, nextJellyGate, swarmHardening, SWARM, TUNING, type Action, type GameState } from '../engine/engine';
 import { multiplierReadout } from './format';
 
@@ -15,7 +15,7 @@ const NEXT_HIVE: readonly ((state: GameState) => readonly string[])[] = [
   (s) => {
     const paid = add(jellyPaid(s), jellyGain(s));
     const gate = nextJellyGate(paid);
-    return gate ? [`Next jelly gate · ${fmt(paid)} / ${fmt(D(gate.threshold))} · ${gate.opens}`] : [];
+    return gate ? [`Next jelly gate · ${fmtProgress(paid, gate.threshold)} · ${gate.opens}`] : [];
   },
 ];
 

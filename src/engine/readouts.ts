@@ -9,7 +9,7 @@ import { ARC_ORDER, arcOf, arcRules, inTheAbyss, isMapped, type ArcFacts } from 
 import { TUNING, type BuiltArc } from './catalogue';
 import { rubedoHive } from './goal';
 import { cellsWithin, hexOf, HIVE_RADIUS, PLANET_SYMBOL, ring, type Hive } from './hive';
-import { D, fmt, lt, type Num } from './num';
+import { fmtProgress, lt, type Num } from './num';
 import { STAGES } from './stone';
 import { jellyPaid, type GameState } from './state';
 
@@ -113,7 +113,7 @@ export function fogReadout(state: Facts & Pick<GameState, 'history'>): string[] 
   const sanctum =
     arc === 'Albedo' && n === 4 && !saturnMapped(state.hive)
       ? [
-          `Its ${PLANET_SYMBOL.Saturn} sanctum is mapped sooner, in a hive founded once ${PLANET_SYMBOL.Mars} and ${PLANET_SYMBOL.Jupiter} are unsealed and ${TUNING.saturnJelly} royal jelly has been paid in all · ${fmt(jellyPaid(state))} / ${fmt(D(TUNING.saturnJelly))}.`,
+          `Its ${PLANET_SYMBOL.Saturn} sanctum is mapped sooner, in a hive founded once ${PLANET_SYMBOL.Mars} and ${PLANET_SYMBOL.Jupiter} are unsealed and ${TUNING.saturnJelly} royal jelly has been paid in all · ${fmtProgress(jellyPaid(state), TUNING.saturnJelly)}.`,
         ]
       : [];
   return [`Beyond this arc. Ring ${n} is mapped in ${FOUNDED_IN[maps]}.`, ...sanctum];

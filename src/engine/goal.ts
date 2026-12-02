@@ -11,7 +11,7 @@ import { bordersHive, isTargetable } from './target';
 import { planetaryStanding } from './shells';
 import { hiveRates } from './routing';
 import { spiritForms } from './meeting';
-import { D, fmt, gt, gte, ZERO } from './num';
+import { fmtProgress, gt, gte, ZERO } from './num';
 import { STAGES, stoneRate, stoneStage, type StoneFacts } from './stone';
 import { jellyPaid, type Judged } from './state';
 import { ROUTES_ENTRY, type Concept } from './grimoire';
@@ -93,7 +93,7 @@ const abyssJellyPaid = (state: Judged): boolean => gte(jellyPaid(state), TUNING.
 const jellyGate = (id: string, threshold: number, also: GoalItem['done'] = () => false): GoalItem => ({
   id,
   text: `Swarm until ${threshold} royal jelly has been paid in all`,
-  textFor: (state) => `Swarm until ${threshold} royal jelly has been paid in all · ${fmt(jellyPaid(state))} / ${fmt(D(threshold))}`,
+  textFor: (state) => `Swarm until ${threshold} royal jelly has been paid in all · ${fmtProgress(jellyPaid(state), threshold)}`,
   done: (state) => also(state) || gte(jellyPaid(state), threshold),
 });
 
