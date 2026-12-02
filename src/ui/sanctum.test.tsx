@@ -16,7 +16,7 @@ const row = (s: GameState): string[] => [...html(s).matchAll(/data-planet="\w+" 
 describe('unsealing in the UI', () => {
   it('shows · ☿ unsealed in the summary of the session that conquered the sanctum', () => {
     // conquerSanctum ends the session; its report is still shown in tending.
-    expect(html(conquerSanctum('Mercury'))).toMatch(/☉ \+\d+ min · ☿ unsealed</);
+    expect(html(conquerSanctum('Mercury'))).toMatch(/☽ \+\d+ min · ☿ unsealed</);
     expect(html(conquerSanctum('Mercury'))).not.toContain('Qliphah conquered');
   });
 
@@ -32,7 +32,8 @@ describe('unsealing in the UI', () => {
   it('keeps every planet in the row, sealed or not, in its order', () => {
     const both = apply(conquerSanctum('Venus', conquerSanctum('Mercury')), { type: 'dismiss', at: 0 });
     expect(row(initialState())).toEqual(['☽ Moon · 1 left', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
-    expect(row(both).slice(0, 3)).toEqual(['☽ Moon · 1 left', '☿ Mercury · 1 left', '♀ Venus · 1 left']);
+    // The conquering sessions were on Writing ☽, so ☽ has levelled and is the planet fed.
+    expect(row(both).slice(0, 3)).toEqual(['☽ Moon · 2 left · fed', '☿ Mercury · 1 left', '♀ Venus · 1 left']);
   });
 });
 

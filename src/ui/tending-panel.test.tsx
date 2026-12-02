@@ -50,8 +50,8 @@ describe('the report banner', () => {
     expect(banner(v)).toHaveLength(1);
     const map = render(v.all(hasClass('map'))[0]!);
     expect(map).toContain('class="report-banner"');
-    expect(map).toMatch(/honey · ☉ \+1 min/);
-    expect(render(v.all(hasClass('side'))[0]!)).not.toMatch(/honey · ☉ \+1 min/);
+    expect(map).toMatch(/honey · ☽ \+1 min/);
+    expect(render(v.all(hasClass('side'))[0]!)).not.toMatch(/honey · ☽ \+1 min/);
   });
 
   it('holds a breather’s result once one has run out', () => {

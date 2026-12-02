@@ -282,7 +282,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       }}
     >
       {/* A save made under the old habit rules (spec 14): its one-time Re-attunement, over the game until it complies. */}
-      <Reattunement state={s} dispatch={dispatch} now={now} />
+      {s.reattunement && <Reattunement state={s} dispatch={dispatch} now={now} />}
       <SessionBar
         state={s}
         dispatch={dispatch}

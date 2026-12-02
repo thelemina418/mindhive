@@ -15,7 +15,7 @@ export interface ReattunementProps {
 
 /** Whether `habit` breaks the rules: it is on ☉, or shares its planet with another active habit. */
 const breaks = (state: GameState, habit: Habit): boolean =>
-  habit.planet === 'Sun' || activeHabits(state).some((h) => h.id !== habit.id && h.planet === habit.planet);
+  habit.planet === 'Sun' || activeHabits(state).filter((h) => h.planet === habit.planet).length > 1;
 
 /** The Re-attunement dialog, shown while `state.reattunement` holds. */
 export function Reattunement({ state, dispatch, now }: ReattunementProps) {
@@ -38,7 +38,8 @@ export function Reattunement({ state, dispatch, now }: ReattunementProps) {
                 value={h.planet}
                 onChange={(e) => dispatch({ type: 'reattune', habit: h.id, planet: (e.currentTarget as HTMLSelectElement).value as Planet, at: now() })}
               >
-                {[h.planet, ...free.filter((p) => p !== h.planet)].map((p) => (
+                {/* A planet holding a habit is never free, so its own is not offered twice. */}
+                {[h.planet, ...free].map((p) => (
                   <option key={p} value={p} selected={p === h.planet}>{`${PLANET_SYMBOL[p]} ${p}`}</option>
                 ))}
               </select>

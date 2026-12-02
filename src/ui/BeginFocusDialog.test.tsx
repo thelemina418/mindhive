@@ -12,7 +12,8 @@ const noop = () => {};
 describe('App', () => {
   describe('the Begin focus dialog', () => {
     const habits = (...made: [string, Planet][]) =>
-      made.reduce<GameState>((s, [name, planet]) => apply(s, { type: 'createHabit', name, planet, at: 0 }), initialState());
+      // ☿ unsealed, so two planets take habits (spec 14: none on ☉).
+      made.reduce<GameState>((s, [name, planet]) => apply(s, { type: 'createHabit', name, planet, at: 0 }), { ...initialState(), unsealed: ['Mercury'] });
 
     /**
      * The App over `state` with the dialog draft in `begin`, re-rendered on each read so clicks show.
@@ -34,7 +35,7 @@ describe('App', () => {
     };
 
     it('opens from Begin focus while tending, sending nothing yet', () => {
-      const u = ui(habits(['Writing', 'Sun']));
+      const u = ui(habits(['Writing', 'Mercury']));
       expect(u.find((n) => n.props.children === 'End')).toEqual([]);
       u.click('Begin focus');
       expect(u.sent).toEqual([]);
@@ -42,15 +43,15 @@ describe('App', () => {
     });
 
     it('lists the habits by name and planet glyph', () => {
-      const u = ui(habits(['Writing', 'Sun'], ['Reading', 'Moon']));
+      const u = ui(habits(['Writing', 'Mercury'], ['Reading', 'Moon']));
       u.click('Begin focus');
       const html = u.html();
-      expect(html).toMatch(/<option[^>]*value="h1"[^>]*>Writing · ☉<\/option>/);
+      expect(html).toMatch(/<option[^>]*value="h1"[^>]*>Writing · ☿<\/option>/);
       expect(html).toMatch(/<option[^>]*value="h2"[^>]*>Reading · ☽<\/option>/);
     });
 
     it('leaves an archived habit out, opening on the first one not archived', () => {
-      const u = ui(apply(habits(['Writing', 'Sun'], ['Reading', 'Moon']), { type: 'archiveHabit', habit: 'h1', at: 0 }));
+      const u = ui(apply(habits(['Writing', 'Mercury'], ['Reading', 'Moon']), { type: 'archiveHabit', habit: 'h1', at: 0 }));
       u.click('Begin focus');
       const html = u.html();
       expect(html).not.toContain('Writing');
@@ -58,15 +59,15 @@ describe('App', () => {
       expect(u.begin.value!.habit).toBe('h2');
     });
 
-    it('opens on a new habit when every habit is archived', () => {
-      const u = ui(apply(habits(['Writing', 'Sun']), { type: 'archiveHabit', habit: 'h1', at: 0 }));
+    it('opens on no habit when every habit is archived', () => {
+      const u = ui(apply(habits(['Writing', 'Mercury']), { type: 'archiveHabit', habit: 'h1', at: 0 }));
       u.click('Begin focus');
-      expect(u.begin.value).toMatchObject({ habit: null, creating: { name: '' } });
+      expect(u.begin.value).toMatchObject({ habit: null, creating: null });
     });
 
     for (const length of ['25', '50', '90']) {
       it(`begins focus on the chosen habit for ${length} minutes, stamped with the time, and closes`, () => {
-        const u = ui(habits(['Writing', 'Sun'], ['Reading', 'Moon']));
+        const u = ui(habits(['Writing', 'Mercury'], ['Reading', 'Moon']));
         u.click('Begin focus');
         u.choose('habit', 'h2');
         u.click(length);
@@ -77,7 +78,7 @@ describe('App', () => {
     }
 
     it('offers 25, 50 and 90 and custom, starting on 25', () => {
-      const u = ui(habits(['Writing', 'Sun']));
+      const u = ui(habits(['Writing', 'Mercury']));
       u.click('Begin focus');
       expect(u.html()).toMatch(/<button[^>]*aria-pressed="true"[^>]*>25<\/button>/);
       u.click('Begin');
@@ -90,21 +91,21 @@ describe('App', () => {
         ['50', 'Banks a breather · ~10 min'],
         ['90', 'Banks a breather · ~15 min'],
       ])('a timed plan of %s min: %s', (length, line) => {
-        const u = ui(habits(['Writing', 'Sun']));
+        const u = ui(habits(['Writing', 'Mercury']));
         u.click('Begin focus');
         u.click(length);
         expect(u.html()).toContain(line);
       });
 
       it('an untimed plan: Banks a breather after 10 min', () => {
-        const u = ui(habits(['Writing', 'Sun']));
+        const u = ui(habits(['Writing', 'Mercury']));
         u.click('Begin focus');
         u.click('untimed');
         expect(u.html()).toContain('Banks a breather after 10 min');
       });
 
       it('nothing for a custom length not yet readable', () => {
-        const u = ui(habits(['Writing', 'Sun']));
+        const u = ui(habits(['Writing', 'Mercury']));
         u.click('Begin focus');
         u.click('custom');
         expect(u.html()).not.toContain('Banks a breather');
@@ -126,7 +127,7 @@ describe('App', () => {
       };
 
       it('writes each change through setPlan, so the bar’s habit label follows at once', () => {
-        const u = live(habits(['Writing', 'Sun'], ['Reading', 'Moon']));
+        const u = live(habits(['Writing', 'Mercury'], ['Reading', 'Moon']));
         u.click('Begin focus');
         u.choose('habit', 'h2');
         expect(u.host.state.value.plan).toEqual({ habit: 'h2', length: 25 });
@@ -139,7 +140,7 @@ describe('App', () => {
       });
 
       it('leaves out a field not yet readable: a custom length mistyped, a new habit not yet made', () => {
-        const u = live(habits(['Writing', 'Sun']));
+        const u = live(habits(['Writing', 'Mercury']));
         u.click('Begin focus');
         u.click('50');
         u.click('custom');
@@ -151,7 +152,7 @@ describe('App', () => {
       });
 
       it('keeps the edits on Close', () => {
-        const u = live(habits(['Writing', 'Sun'], ['Reading', 'Moon']));
+        const u = live(habits(['Writing', 'Mercury'], ['Reading', 'Moon']));
         u.click('Begin focus');
         u.choose('habit', 'h2');
         u.click('90');
@@ -164,7 +165,7 @@ describe('App', () => {
     });
 
     it('closes on Close, beginning nothing', () => {
-      const u = ui(habits(['Writing', 'Sun']));
+      const u = ui(habits(['Writing', 'Mercury']));
       u.click('Begin focus');
       u.click('Close');
       expect(u.sent).toEqual([]);
@@ -181,7 +182,7 @@ describe('App', () => {
       (u.find((n) => n.type === 'button' && n.props['aria-label'] === 'Change plan')[0]!.props.onClick as () => void)();
 
     it('opens on the plan from ▾: its habit and length preselected', () => {
-      const u = ui(after(habits(['Writing', 'Sun'], ['Reading', 'Moon'], ['Drawing', 'Moon']), 'h2', 50));
+      const u = ui(after(habits(['Writing', 'Mercury'], ['Reading', 'Moon'], ['Drawing', 'Moon']), 'h2', 50));
       changePlan(u);
       expect(u.html()).toMatch(/<option[^>]*value="h2"[^>]*selected[^>]*>Reading · ☽<\/option>/);
       expect(u.html()).toMatch(/<button[^>]*aria-pressed="true"[^>]*>50<\/button>/);
@@ -190,21 +191,21 @@ describe('App', () => {
     });
 
     it('opens on a custom plan as custom, its minutes filled in', () => {
-      const u = ui(after(habits(['Writing', 'Sun']), 'h1', 137));
+      const u = ui(after(habits(['Writing', 'Mercury']), 'h1', 137));
       changePlan(u);
       expect(u.html()).toMatch(/<button[^>]*aria-pressed="true"[^>]*>custom<\/button>/);
       expect(u.html()).toMatch(/<input[^>]*name="minutes"[^>]*value="137"/);
     });
 
     it('opens on an untimed plan as untimed', () => {
-      const u = ui(after(habits(['Writing', 'Sun']), 'h1', null));
+      const u = ui(after(habits(['Writing', 'Mercury']), 'h1', null));
       changePlan(u);
       expect(u.html()).toMatch(/<button[^>]*aria-pressed="true"[^>]*>untimed<\/button>/);
     });
 
     describe('untimed', () => {
       it('joins the lengths: 25 · 50 · 90 · custom · untimed', () => {
-        const u = ui(habits(['Writing', 'Sun']));
+        const u = ui(habits(['Writing', 'Mercury']));
         u.click('Begin focus');
         const group = u.find((n) => n.props.role === 'group' && n.props['aria-labelledby'] === 'begin-length')[0]!;
         const lengths = findAll(group as never, (n: VNode<Record<string, unknown>>) => n.type === 'button').map((n) => (n as VNode<Record<string, unknown>>).props.children);
@@ -212,7 +213,7 @@ describe('App', () => {
       });
 
       it('begins an untimed session, with no minutes', () => {
-        const u = ui(habits(['Writing', 'Sun']));
+        const u = ui(habits(['Writing', 'Mercury']));
         u.click('Begin focus');
         u.click('untimed');
         expect(u.html()).toMatch(/<button[^>]*aria-pressed="true"[^>]*>untimed<\/button>/);
@@ -222,7 +223,7 @@ describe('App', () => {
       });
 
       it('gives way to a preset or custom chosen after it', () => {
-        const u = ui(habits(['Writing', 'Sun']));
+        const u = ui(habits(['Writing', 'Mercury']));
         u.click('Begin focus');
         u.click('untimed');
         u.click('custom');
@@ -236,19 +237,16 @@ describe('App', () => {
     });
 
     describe('+ New habit', () => {
-      it('offers only the unsealed planets, ☉ and ☽, by glyph and name', () => {
-        const u = ui(habits(['Writing', 'Sun']));
+      it('offers only the unsealed planets free to take one, never ☉, by glyph and name', () => {
+        const u = ui(habits(['Writing', 'Mercury']));
         u.click('Begin focus');
         u.click('+ New habit');
         const planets = u.find((n) => n.type === 'option' && n.props.value !== 'h1').map((n) => [n.props.value, n.props.children]);
-        expect(planets).toEqual([
-          ['Sun', '☉ Sun'],
-          ['Moon', '☽ Moon'],
-        ]);
+        expect(planets).toEqual([['Moon', '☽ Moon']]);
       });
 
       it('creates the habit, then begins focus on it with the chosen length, both stamped with the time', () => {
-        const u = ui(habits(['Writing', 'Sun']));
+        const u = ui(habits(['Writing', 'Mercury']));
         u.click('Begin focus');
         u.click('+ New habit');
         u.choose('name', 'Reading');
@@ -262,20 +260,21 @@ describe('App', () => {
         expect(u.begin.value).toBeNull();
       });
 
-      it('is shown at once when there are no habits yet, attuned to ☉ unless changed', () => {
+      it('is offered with no habits yet, attuned to ☽, the one planet free', () => {
         const u = ui(initialState());
         u.click('Begin focus');
+        u.click('+ New habit');
         expect(u.html()).toMatch(/<button[^>]*disabled[^>]*>Begin<\/button>/);
         u.choose('name', '  Writing ');
         u.click('Begin');
         expect(u.sent).toEqual([
-          { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 42 },
+          { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 42 },
           { type: 'beginFocus', habit: 'h1', minutes: 25, at: 42 },
         ]);
       });
 
       it('will not begin with an empty name', () => {
-        const u = ui(habits(['Writing', 'Sun']));
+        const u = ui(habits(['Writing', 'Mercury']));
         u.click('Begin focus');
         u.click('+ New habit');
         u.choose('name', '   ');
@@ -285,7 +284,7 @@ describe('App', () => {
     });
 
     it('takes a custom length from 10 to 180 minutes', () => {
-      const u = ui(habits(['Writing', 'Sun']));
+      const u = ui(habits(['Writing', 'Mercury']));
       u.click('Begin focus');
       u.click('custom');
       expect(u.html()).toMatch(/<input[^>]*type="number"[^>]*min="10"[^>]*max="180"/);
@@ -296,7 +295,7 @@ describe('App', () => {
 
     for (const bad of ['9', '181', '', '12.5']) {
       it(`will not begin with a custom length of "${bad}"`, () => {
-        const u = ui(habits(['Writing', 'Sun']));
+        const u = ui(habits(['Writing', 'Mercury']));
         u.click('Begin focus');
         u.click('custom');
         u.choose('minutes', bad);

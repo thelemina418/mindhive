@@ -154,7 +154,8 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
         <Stats stats={a.stats} />
         <ul class="habits">
           {a.habits.map((h) => {
-            const choices = reattunable ? [h.planet, ...planets.filter((p) => p !== h.planet)] : [h.planet];
+            // A planet holding a habit is never attunable, so its own is not offered twice.
+            const choices = reattunable ? [h.planet, ...planets] : [h.planet];
             return (
               // A habit on a grid: its two readout lines across, then labelled rows with the values aligned in one column.
               <li key={h.id} class="habit">

@@ -20,7 +20,7 @@ const screen = (s: GameState) =>
 describe('the cadence loop (spec 03 acceptance)', () => {
   it('Begin → 25 minutes and on → End → honesty report → summary → tending → breather → reopen → result shown → Begin', () => {
     const storage = memory();
-    let start = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 0 });
+    let start = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
     start = apply(start, { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
     const host = createHost(start, 0);
 
@@ -36,7 +36,7 @@ describe('the cadence loop (spec 03 acceptance)', () => {
 
     host.dispatch({ type: 'answerHonesty', working: true, at: 1_800_000 });
     // 30 credited minutes at 1.6 honey/s (Sol on A, drained 20%): 2880 honey, and a 6-minute breather banked.
-    expect(screen(host.state.value)).toContain(`+2${THIN}880 honey · ☉ +30 min`);
+    expect(screen(host.state.value)).toContain(`+2${THIN}880 honey · ☽ +30 min`);
     expect(screen(host.state.value)).toContain('Breather banked · 6 min');
 
     host.dispatch({ type: 'dismiss', at: 1_810_000 });

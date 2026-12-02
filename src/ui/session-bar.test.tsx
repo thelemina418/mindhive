@@ -55,9 +55,9 @@ const played = () => {
 };
 /** `played`, its plan cleared: Begin focus opens the sheet, as before the first session. */
 const unplanned = (): GameState => ({ ...played(), plan: { habit: null, length: null } });
-/** `played` with an untimed plan on Writing ☉. */
+/** `played` with an untimed plan on Writing ☽. */
 const untimedPlan = (): GameState => ({ ...played(), plan: { habit: 'h1', length: 'untimed' } });
-/** 236 s into an untimed session on Writing ☉. */
+/** 236 s into an untimed session on Writing ☽. */
 const counting = () => advance(apply(played(), { type: 'beginFocus', habit: 'h1', minutes: null, at: 120_000 }), 236, 'focus');
 /** 236 s into a 25-minute session: 21:04 left. */
 const focusing = () => advance(startFocus(played(), 120_000), 236, 'focus');
@@ -90,10 +90,10 @@ describe('the session bar', () => {
     it('Paused', () => expect(status(apply(focusing(), { type: 'pause', at: 356_000 }))).toContain('Paused'));
 
     describe('with the session’s habit in focus', () => {
-      it('In focus · Writing ☉', () => expect(status(focusing())).toMatch(/In focus<span class="habit"> · Writing ☉<\/span>/));
-      it('Paused · Writing ☉', () => expect(status(apply(focusing(), { type: 'pause', at: 356_000 }))).toMatch(/Paused<span class="habit"> · Writing ☉<\/span>/));
-      it('Tending · Writing ☉: the plan’s habit, right after the status word', () => {
-        expect(status(played())).toMatch(/Tending<span class="habit"> · Writing ☉<\/span>/);
+      it('In focus · Writing ☽', () => expect(status(focusing())).toMatch(/In focus<span class="habit"> · Writing ☽<\/span>/));
+      it('Paused · Writing ☽', () => expect(status(apply(focusing(), { type: 'pause', at: 356_000 }))).toMatch(/Paused<span class="habit"> · Writing ☽<\/span>/));
+      it('Tending · Writing ☽: the plan’s habit, right after the status word', () => {
+        expect(status(played())).toMatch(/Tending<span class="habit"> · Writing ☽<\/span>/);
       });
       it('and none in tending with no plan, or in a breather', () => {
         for (const s of [unplanned(), breathing()]) expect(status(s)).not.toContain('Writing');
@@ -349,6 +349,8 @@ describe('the session bar', () => {
 
     it('closes the sheet from the bar when the sheet has a field unset', () => {
       const v = ui(initialState(), { begin: true });
+      // A custom length not yet typed: the sheet cannot begin.
+      v.begin.value = { ...v.begin.value!, custom: '' };
       v.click('Begin focus');
       expect(v.begin.value).toBeNull();
       expect(v.sent).toEqual([]);
