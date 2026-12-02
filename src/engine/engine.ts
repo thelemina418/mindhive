@@ -42,7 +42,7 @@ export { almanac, dayView, type Almanac, type AlmanacDay, type DayBlock, type Da
 export { CONCEPTS, ROUTES_ENTRY, grimoireEntries, grimoireSections, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry, type GrimoireSection } from './grimoire';
 export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
 export { attunablePlanets, breaksRules, habitsComply, isIntention, mayRestore, nameTaken, nextHabitId, practiceMayChange, unsealedPlanets } from './habits';
-export { bankedFor, elapsedSeconds, hourPlanet, hourPlanets, isFocusLength, isHourPlanet, planHour, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
+export { bankedFor, elapsedSeconds, hourPlanet, hourPlanets, isFocusLength, isHourPlanet, planHour, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather, settledHour } from './focus';
 export { breatherLength } from './breather';
 export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
 export { seeFinale, showsFinale } from './finale';

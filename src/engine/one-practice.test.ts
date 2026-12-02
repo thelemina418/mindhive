@@ -27,7 +27,7 @@ describe('one practice per planet (spec 14, ADR 0011)', () => {
   describe('the plan with no habit', () => {
     it('is kept as the plan, and begins at once once its length is set', () => {
       const s = apply(initialState(), { type: 'beginFocus', habit: null, minutes: 50, at: 0 });
-      expect(s.plan).toEqual({ habit: null, hour: 'Moon', length: 50 });
+      expect(s.plan).toEqual({ habit: null, hour: null, length: 50 });
       expect(plannedBegin({ ...initialState(), plan: { habit: null, hour: null, length: 50 } })).toEqual({ habit: null, minutes: 50 });
     });
 

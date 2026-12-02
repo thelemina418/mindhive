@@ -41,8 +41,10 @@ describe('the Begin focus sheet', () => {
     const u = ui(initialState());
     u.click('Begin focus');
     expect(u.html()).toMatch(/<option value( selected)?>No habit<\/option>/);
+    expect(u.html()).toContain('Hour ☽');
     u.click('Begin');
-    expect(u.sent).toEqual([{ type: 'beginFocus', habit: null, minutes: 25, hour: 'Moon', at: 42 }]);
+    // ☽ stands in for this session only; the plan keeps no Hour chosen.
+    expect(u.sent).toEqual([{ type: 'beginFocus', habit: null, minutes: 25, at: 42 }]);
   });
 
   it('offers a new habit only the planets that may take one: never ☉, never one holding a habit', () => {

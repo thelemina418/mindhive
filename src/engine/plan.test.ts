@@ -27,7 +27,8 @@ describe('the plan', () => {
     const s = apply(hived(), { type: 'beginFocus', habit: 'h2', minutes: 50, at: 0 });
     expect(s.plan).toEqual({ habit: 'h2', hour: 'Moon', length: 50 });
     const again = apply(apply(s, { type: 'endFocus', at: MIN }), { type: 'beginFocus', habit: 'h1', minutes: null, at: MIN });
-    expect(again.plan).toEqual({ habit: 'h1', hour: 'Mercury', length: 'untimed' });
+    // The Hour chosen stays when the habit changes (spec 15).
+    expect(again.plan).toEqual({ habit: 'h1', hour: 'Moon', length: 'untimed' });
   });
 
   it('is kept between sessions', () => {
@@ -161,7 +162,7 @@ describe('setPlan (spec 13)', () => {
     s = apply(s, { type: 'setPlan', length: 50, at: 0 });
     expect(s.plan).toEqual({ habit: 'h2', hour: 'Moon', length: 50 });
     s = apply(s, { type: 'setPlan', habit: 'h1', length: 'untimed', at: 0 });
-    expect(s.plan).toEqual({ habit: 'h1', hour: 'Mercury', length: 'untimed' });
+    expect(s.plan).toEqual({ habit: 'h1', hour: 'Moon', length: 'untimed' });
     expect(plannedBegin(s)).toEqual({ habit: 'h1', minutes: null });
   });
 

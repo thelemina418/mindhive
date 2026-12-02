@@ -84,14 +84,18 @@ describe('the Hour in the plan (spec 15)', () => {
     expect(apply(s, { type: 'beginFocus', habit: 'h1', minutes: 25, at: s.clock! }).session.hour).toBe('Jupiter');
   });
 
-  it('a new habit’s first plan starts on its planet', () => {
-    // Running (h1) has never been worked.
+  it('a habit not yet worked leaves an Hour already chosen', () => {
+    // Running (h1) has never been worked; the plan's Hour is ♃.
     const s = session(two(), { habit: 'h2', hour: 'Jupiter' });
-    expect(apply(s, { type: 'setPlan', habit: 'h1', at: s.clock! }).plan.hour).toBe('Mars');
-    expect(apply(s, { type: 'beginFocus', habit: 'h1', minutes: 25, at: s.clock! }).session.hour).toBe('Mars');
-    // Once worked, it no longer moves the Hour.
-    const again = session(apply(s, { type: 'setPlan', habit: 'h1', hour: 'Jupiter', at: s.clock! }), { habit: 'h1' });
-    expect(apply(apply(again, { type: 'setPlan', habit: 'h2', at: again.clock! }), { type: 'setPlan', habit: 'h1', at: again.clock! }).plan.hour).toBe('Jupiter');
+    expect(apply(s, { type: 'setPlan', habit: 'h1', at: s.clock! }).plan.hour).toBe('Jupiter');
+    expect(apply(s, { type: 'beginFocus', habit: 'h1', minutes: 25, at: s.clock! }).session.hour).toBe('Jupiter');
+  });
+
+  it('a plan with no Hour yet takes the first habit chosen’s planet, and keeps it', () => {
+    const s = run(two(), { type: 'setPlan', habit: null, at: 0 });
+    expect(s.plan.hour).toBeNull();
+    const first = run(s, { type: 'setPlan', habit: 'h2', at: 0 }, { type: 'setPlan', habit: 'h1', at: 0 });
+    expect(first.plan).toMatchObject({ habit: 'h1', hour: 'Moon' });
   });
 
   it('is set by setPlan and kept between sessions', () => {
@@ -105,8 +109,11 @@ describe('the Hour in the plan (spec 15)', () => {
     expect(session(two(), { habit: 'h2', hour: 'Jupiter' }).plan.hour).toBe('Jupiter');
   });
 
-  it('a session with no habit and no Hour chosen begins on ☽', () => {
-    expect(session(two(), { habit: null }).planetTime).toEqual({ Sun: 1800, Moon: 1800 });
+  it('a session with no habit and no Hour chosen begins on ☽, and leaves the plan with none', () => {
+    const s = session(two(), { habit: null });
+    expect(s.planetTime).toEqual({ Sun: 1800, Moon: 1800 });
+    expect(s.plan.hour).toBeNull();
+    expect(apply(s, { type: 'setPlan', habit: 'h1', at: s.clock! }).plan.hour).toBe('Mars');
   });
 
   it('can’t be ☉ or a sealed planet', () => {
