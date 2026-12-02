@@ -59,7 +59,7 @@ The state of a planet or sign whose averse shell has fallen in this hive, until 
 _Avoid_: Buffed, blessed, boosted, empowered
 
 **Fog**:
-The veil over unmapped cells, those beyond the current arc. Their extent shows through it, but they cannot be inspected or acted on.
+The veil over unmapped cells, those beyond the current arc. Their extent shows through it, and the fog as a whole says what maps it, but its cells cannot be inspected or acted on.
 _Avoid_: Darkness, void, unexplored
 
 **Qliphah** (pl. **Qliphoth**):
@@ -230,7 +230,7 @@ The single line that always names the next thing worth reaching. Exactly one is 
 _Avoid_: Quest, objective, mission, task
 
 **Planet level**:
-A planet's standing, earned mainly through credited focus time on habits attuned to it. It grants that planet's allowance and glyph varieties.
+A planet's standing, earned mainly through credited focus time on the habit attuned to it; ☉'s is earned through all credited focus time. It grants that planet's allowance and glyph varieties, and only ever rises.
 _Avoid_: Planet XP (in UI), rank, tier
 
 **Conquest**:
@@ -242,7 +242,7 @@ The prestige reset: the hive is refounded with a new arrangement of qliphoth, ke
 _Avoid_: Prestige, rebirth, ascension, era (in player-facing copy)
 
 **Bivouac**:
-The pause between a swarm and the founding of the next hive. The old hive is gone and the new one is not yet founded. Royal jelly is spent on the Queen row here and nowhere else, so its upgrades are in place from the new hive's first moment. Founding the hive ends it.
+The pause between a swarm and the founding of the next hive. The old hive is gone and the new one is not yet founded. Royal jelly is spent on the Queen row here and nowhere else, so its upgrades are in place from the new hive's first moment. A planet's practice changes here and nowhere else: re-attuning a habit, or giving a planet whose habit was archived a new one. Founding the hive ends it.
 _Avoid_: Ascension, limbo, interlude, shop
 
 **Crystal**:
@@ -337,8 +337,12 @@ _Avoid_: Group, set, family
 A distinct kind of glyph within a planet, unlocked at milestone planet levels. The planet's allowance is shared by its varieties.
 _Avoid_: Subtype, upgrade, variant, model
 
+**Dignity**:
+A planet's standing in this hive, built by credited focus time on its habit since the hive was founded, and cleared by a swarm. It multiplies the qi on every route that passes one of that planet's glyphs, once however many it passes. ☉ has none. Distinct from **Planet level**, which is lifelong, and from **Rectified**, which a fallen shell gives.
+_Avoid_: Charge, heat, focus bonus, fed (fed only marks the planet the session feeds)
+
 **Attunement**:
-The link between a habit and its one planet. Re-attuning a habit leaves earned planet level where it was.
+The link between a habit and its one planet. Each planet but ☉ holds at most one habit; ☉ holds none, since all focus feeds it. A habit is re-attuned only in the bivouac, and earned planet level stays where it was.
 _Avoid_: Assignment, tag, category
 
 ### Play cadence
@@ -368,7 +372,7 @@ A timed step away from the screen, banked at the end of a focus session and take
 _Avoid_: Break, rest, pause
 
 **Habit**:
-A real-world practice the player works on during focus sessions. A habit is only a name and its attuned planet. An **archived** habit leaves the plan and the Almanac's rows but keeps its history, and can be restored.
+A real-world practice the player works on during focus sessions. A habit is only a name and its attuned planet, and is the one practice of that planet. An **archived** habit leaves the plan and the Almanac's rows but keeps its history, and can be restored.
 _Avoid_: Task, activity, skill
 
 **Intention**:
