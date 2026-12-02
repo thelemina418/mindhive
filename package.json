@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "pace": "tsx scripts/pace.ts"
+    "pace": "tsx scripts/pace.ts",
+    "prototype:dayview": "vite --port 5190 --strictPort"
   },
   "dependencies": {
     "@preact/signals": "^2.11.4",

@@ -1,0 +1,148 @@
+/* PROTOTYPE (spec 15, ticket #129). Throwaway; never merged. */
+
+.pdv {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding-bottom: 6rem;
+}
+
+.pdv-banner {
+  margin: 0;
+  opacity: 0.6;
+}
+
+.pdv .chart {
+  max-width: 30rem;
+}
+
+/* Each day of the chart is a button the full height of the plot, its line inside. */
+.pdv-bars .pdv-day {
+  height: 100%;
+  width: 3%;
+  padding: 0;
+  border: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.pdv-bars .pdv-day i {
+  display: block;
+  width: 0;
+  min-height: 0.2rem;
+  border-left: 3px solid var(--gold);
+  opacity: 0.5;
+}
+
+.pdv-bars .pdv-day.empty i {
+  border-left-width: 1px;
+  opacity: 0.35;
+}
+
+.pdv-bars .pdv-day:hover i,
+.pdv-bars .pdv-day:focus-visible i {
+  opacity: 0.8;
+}
+
+.pdv-bars .pdv-day.chosen i {
+  opacity: 1;
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.pdv-title {
+  margin: 0 0 0.5rem;
+}
+
+.pdv-sum {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.pdv-strip-wrap {
+  overflow-x: auto;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+}
+
+.pdv-strip {
+  display: block;
+}
+
+.pdv-axis {
+  fill: var(--gold);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  font-family: 'EB Garamond', Georgia, serif;
+}
+
+.pdv-glyph {
+  font-size: 1rem;
+  font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'EB Garamond', serif;
+}
+
+.pdv-hour {
+  font-size: 0.7rem;
+  font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'EB Garamond', serif;
+}
+
+.pdv-hit {
+  cursor: pointer;
+  outline: none;
+}
+
+.pdv-hit:focus-visible rect {
+  stroke-width: 2;
+}
+
+.pdv-readout {
+  min-height: 1.4rem;
+  margin: 0.75rem 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.pdv-legend {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.5rem 1.5rem;
+}
+
+.pdv-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pdv-legend svg {
+  flex: none;
+}
+
+/* The prototype switcher: deliberately not part of the design under test. */
+.pdv-switcher {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0.5rem;
+  background: #f4f4f4;
+  color: #111;
+  border-radius: 999px;
+  font-family: system-ui, sans-serif;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.5);
+  white-space: nowrap;
+  z-index: 10;
+}
+
+.pdv-switcher button {
+  border: 0;
+  border-radius: 999px;
+  background: #ddd;
+  color: #111;
+  padding: 0.2rem 0.7rem;
+}
