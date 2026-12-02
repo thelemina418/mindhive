@@ -2640,3 +2640,34 @@ The player chose **B · Letters by the map** from the prototype (#119).
 - **Where the letters sit.** The column always fits the map's height. From 1024 wide down, where the map fills its width, the column covers the edge of the outermost ring, mostly fog. On phones the row covers the top edge of the topmost cells. Panning moves them clear.
 
 The screenshots were not committed.
+
+## 15: The Hour, paths by contact, and the Grimoire's sections
+
+### #124 The Hour
+
+**Built**
+- **Engine.** A focus session has an **Hour** (`Session.hour`): any unsealed planet but ☉ (`hourPlanets`, `isHourPlanet`). Its credited time levels the Hour's planet, and ☉ as before; its habit's planet builds Dignity. Held away time (`Away`) now keeps the two apart: `planets` for level, by the Hour, and `dignity`, by the habit. Both count only once answered Working. Each session's history entry and report record its `hour`.
+- **The plan** holds `hour`, null until one is chosen. `planHour(state, habit)` reads the Hour a begin would use: a habit not yet worked, newly chosen, brings its own planet; otherwise the plan's Hour, so changing the habit leaves it; else the habit's planet; else ☽. `setPlan` takes `hour` and is refused for ☉ or a sealed planet; `beginFocus` takes an optional `hour`, the plan's when absent.
+- **The Begin sheet** has an **Hour** select under the habit and reads both planets beneath it: `Running · ♂ Dignity ×1.12 · Hour ♃ (3 → 4 in 1.6 h)`, or `No habit · Hour ☽ (0 → 1 in 0.5 h)`. The Hour is written to the plan as it changes. The habit select's `No habit · ☉` is now `No habit`.
+- **The planet row** rings the Hour's planet: its outline heavier, its level ring's track at full stroke and its arc wider. The habit's planet gets a larger gold lozenge before its five Dignity pips. Both hold in tending (the plan's), focus (the session's) and a breather (the session that banked it). Their names read `· Running` and `· Hour`. The `fed` class, its CSS and the `fedPlanet` selector are gone.
+- **Save v29.** Past sessions, a session report shown, the plan and a session under way take their habit's planet as their Hour. Sessions with no habit, or a habit still on ☉ awaiting the Re-attunement, take none. Held time's Dignity share is its level share, less ☉'s.
+
+**Improvised**
+- **"A habit with no Hour chosen yet"** is read as a habit never worked: choosing one moves the Hour to its planet, as the acceptance's "a new habit's first plan starts on its planet" says. Choosing a habit already worked leaves the Hour.
+- **A plan with no habit and no Hour** begins on ☽, the first planet that may be one, so a no-habit session always has an Hour.
+- **The engine accepts `hour: null`** on `beginFocus`: a session with no Hour, which levels ☉ alone, as old saves' no-habit sessions did. Only the pace's plain player sends it, for its no-habit session, so its runs don't move. The Begin sheet always sends an Hour.
+- **A new game's ☽ reads as the Hour** in the planet row, since that is where its first session would level.
+- A habit being made inline brings its planet as the draft's Hour, but the Hour is written to the plan only once the habit exists, as the habit is.
+
+**Pace.** `runPace` takes `hour` (`HourRule`): `habit`, the plain player's and the default, or `nearest`, the searching player's (`PLAYER_HOUR`). The CLI applies it. `nearestHour` picks the planet that may be an Hour with the fewest credited hours to its next level, which brings its next allowance or variety, the first unsealed on a tie. The pace test files' searching runs keep the `habit` rule, as #118 kept their rotation, so their pins still isolate the tending moves.
+
+**Runs**
+- **Plain** (`npm run pace`, seed 1, 270h): the report is identical, line for line, to the integration branch's before this ticket. No level table moved.
+- **Searching** (`npm run pace -- --player searching --hours 145`, seed 1), reported only, nothing tuned to it. Before is the integration branch, which levelled only its one habit's planet, ☽; it matches #118's seed-1 row.
+
+| Seed 1 | ☿ | ♀ | First swarm | ♂ | ♃ | ♄ sanctum reached | ♄ unsealed | Abyss crossed |
+|---|---|---|---|---|---|---|---|---|
+| Before | 4.2 | 8.3 | 11.7 | 18.3, h3 | 19.2, h3 | 66.7 | 75.8, h10 | 140.0, h14 |
+| Hour at the nearest level | 4.2 | 7.5 | 10.8 | 18.3, h3 | 25.0, h4 | 63.3 | 70.0, h10 | 129.2, h14 |
+
+Aiming the Hour spreads the levels across every unsealed planet, so the varieties and allowance come sooner. ♄ is unsealed 5.8h sooner and the Abyss crossed 10.8h sooner, within 125–145h. Binah and Chokmah were not lit by 145.8h. ♃ came a hive later. ☿ is not early (4.2h, as before), so `earlyMercury` holds. No arc hour arrives before its target, and no table was re-derived.
