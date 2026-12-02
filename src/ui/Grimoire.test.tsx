@@ -334,7 +334,7 @@ describe('the Grimoire’s sections (spec 15)', () => {
   it('heads each section, its entries beneath it, a planet’s varieties nested', () => {
     const v = view(['Heart', 'Qliphoth', 'Sun', 'Helios', 'Tree', 'Paths', 'Samekh']);
     const heads = v.find((n) => n.type === 'h3').map((n) => n.props.children);
-    expect(heads).toEqual(['Basics', 'Conquest', 'Planets', 'The Tree']);
+    expect(heads).toEqual(['The Heart', 'Conquest', 'Planets', 'The Tree']);
     const nested = v.find((n) => n.type === 'li' && n.props['data-nested'] === true);
     expect(nested).toHaveLength(1);
     expect(v.html()).not.toContain('>ס Samekh</button>');

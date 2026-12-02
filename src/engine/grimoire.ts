@@ -166,14 +166,14 @@ const PLANET_ENTRIES: readonly (readonly [Planet, readonly Concept[]])[] = [
 
 /** The sections, in order, each with its fixed entries; a planet's variety-to-come entries join its own. */
 const SECTIONS: readonly { readonly title: string; readonly concepts: readonly Concept[] }[] = [
-  { title: 'Basics', concepts: ['Opening', 'Heart', 'Route', 'Tint', 'Tide', 'Breather', 'Away time'] },
+  { title: 'The Heart', concepts: ['Opening', 'Heart', 'Route', 'Tint', 'Tide', 'Breather', 'Away time'] },
   { title: 'Conquest', concepts: ['Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Tithe', 'Averse shells', 'Abyss'] },
   { title: 'Planets', concepts: [...PLANET_ENTRIES.flatMap(([planet, varieties]) => [planet, ...varieties]), 'Conduit'] },
   { title: 'The Tree', concepts: ['Tree'] },
   { title: 'Qi', concepts: ['Spirit', 'Dignity'] },
-  { title: 'Upgrades', concepts: ['Zodiac', 'Decans'] },
+  { title: 'Zodiac', concepts: ['Zodiac', 'Decans'] },
   { title: 'Swarm', concepts: ['Swarm', 'Royal jelly', 'Queen row', 'Bivouac', 'Auto-swarm'] },
-  { title: 'The Work', concepts: ['Stone', 'Multiplicatio'] },
+  { title: 'The Stone', concepts: ['Stone', 'Multiplicatio'] },
 ];
 
 /**

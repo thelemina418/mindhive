@@ -10,9 +10,9 @@ const listed = (s: GameState) => grimoireSections(s).flatMap((x) => x.entries.ma
 describe('the Grimoire’s sections (spec 15)', () => {
   it('lists the sections in order, each holding its entries, and leaves out a section with none appeared', () => {
     const s = holding(['Heart', 'Qliphoth', 'Sun', 'Tree', 'Paths', 'Samekh', 'Spirit', 'Zodiac', 'Swarm', 'Stone', 'Route']);
-    expect(titles(s)).toEqual(['Basics', 'Conquest', 'Planets', 'The Tree', 'Qi', 'Upgrades', 'Swarm', 'The Work']);
+    expect(titles(s)).toEqual(['The Heart', 'Conquest', 'Planets', 'The Tree', 'Qi', 'Zodiac', 'Swarm', 'The Stone']);
     expect(grimoireSections(s)[0]!.entries.map((e) => e.concept)).toEqual(['Opening', 'Heart', 'Route']);
-    expect(titles(holding(['Heart', 'Qliphoth']))).toEqual(['Basics', 'Conquest']);
+    expect(titles(holding(['Heart', 'Qliphoth']))).toEqual(['The Heart', 'Conquest']);
   });
 
   it('nests each planet’s varieties, then its varieties to come, beneath it, with Conduit after the planets', () => {
@@ -60,8 +60,8 @@ describe('the Grimoire’s sections (spec 15)', () => {
   it('counts each section’s entries yet to appear, and nothing more', () => {
     const s = holding(['Heart', 'Qliphoth', 'Tree', 'Paths', 'Samekh']);
     const hidden = Object.fromEntries(grimoireSections(s).map((x) => [x.title, x.hidden]));
-    // Basics: Route, Tint, Tide, Breather, Away time. Conquest: all but Qliphoth. The Tree: none; paths are not entries.
-    expect(hidden).toEqual({ Basics: 5, Conquest: 6, 'The Tree': 0 });
+    // 'The Heart': Route, Tint, Tide, Breather, Away time. Conquest: all but Qliphoth. The Tree: none; paths are not entries.
+    expect(hidden).toEqual({ 'The Heart': 5, Conquest: 6, 'The Tree': 0 });
   });
 
   it('counts a planet’s varieties to come yet to appear among its section’s', () => {
