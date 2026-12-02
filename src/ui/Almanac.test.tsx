@@ -127,7 +127,7 @@ describe('the Almanac', () => {
   });
 
   it('names the chart for a screen reader, with its largest day and today', () => {
-    const plot = ui(played()).find((n) => n.props.role === 'img' && n.props.class === 'chart-plot')[0]!;
+    const plot = ui(played()).find((n) => n.props.role === 'group' && n.props.class === 'chart-bars')[0]!;
     expect(plot.props['aria-label']).toBe('Focus per day, last 30 days. Most in a day: 50 min. Today: 40 min.');
   });
 

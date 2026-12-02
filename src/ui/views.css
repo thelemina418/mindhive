@@ -264,6 +264,30 @@ button.quiet:hover {
   opacity: 1;
 }
 
+/* Each day is a button the full height of the plot, its line at the foot; the day shown in the day view is outlined. */
+.almanac .chart-bars .chart-day {
+  height: 100%;
+  width: 3%;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.almanac .chart-bars .chart-day:hover i,
+.almanac .chart-bars .chart-day:focus-visible i {
+  opacity: 0.85;
+}
+
+.almanac .chart-bars .chart-day.shown i {
+  opacity: 1;
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+}
+
 .almanac .chart-axis {
   display: flex;
   justify-content: space-between;
@@ -291,4 +315,152 @@ button.quiet:hover {
 .almanac .habit p {
   grid-column: 1 / -1;
   margin: 0;
+}
+
+/*
+ * The day view (spec 15): a 24-hour strip of one day. Each session a block
+ * engraved in its planet's own hatching in the one gold (#129, treatment (a)),
+ * its glyph above; the Hour, where it differs, a small ringed glyph below.
+ * A breather is a thin tick; away time held for the honesty report a dashed,
+ * hollow outline until answered. Line work and opacity only: no hue.
+ */
+.almanac .day-view {
+  margin: 1.25rem 0 0;
+}
+
+.almanac .day-view h3 {
+  margin: 0 0 0.5rem;
+}
+
+.almanac .day-sum {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.almanac .day-strip-wrap {
+  overflow-x: auto;
+}
+
+/* Below 40rem the strip keeps its hours legible and scrolls sideways within its own box. */
+.almanac .day-strip {
+  display: block;
+  min-width: 40rem;
+  overflow: visible;
+}
+
+.almanac .day-baseline,
+.almanac .day-tick,
+.almanac .day-now,
+.almanac .day-lane-top,
+.almanac .day-breather,
+.almanac .day-block,
+.almanac .day-held,
+.almanac .day-hour circle {
+  stroke: var(--gold);
+}
+
+.almanac .day-lane-top {
+  stroke-width: 0.5;
+  opacity: 0.2;
+}
+
+.almanac .day-tick {
+  stroke-width: 0.6;
+  opacity: 0.4;
+}
+
+.almanac .day-tick.major {
+  opacity: 0.8;
+}
+
+.almanac .day-now {
+  stroke-dasharray: 2 2;
+}
+
+.almanac .day-axis {
+  fill: var(--gold);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.almanac .day-block {
+  stroke-width: 0.9;
+}
+
+.almanac .day-held {
+  fill: transparent;
+  stroke-width: 0.8;
+  stroke-dasharray: 3 3;
+  opacity: 0.8;
+}
+
+.almanac .day-breather {
+  stroke-width: 1;
+  opacity: 0.7;
+}
+
+.almanac .day-hit {
+  fill: transparent;
+}
+
+.almanac .day-glyph {
+  fill: var(--gold);
+  font-size: 1rem;
+}
+
+/* A session with no habit wears ☉'s stipple, its glyph quieter: no habit chose it. */
+.almanac .day-glyph.no-habit {
+  opacity: 0.55;
+}
+
+.almanac .day-hour circle {
+  fill: var(--ground);
+  stroke-width: 0.7;
+}
+
+.almanac .day-hour text {
+  fill: var(--gold);
+  font-size: 0.7rem;
+}
+
+.almanac .day-mark {
+  cursor: pointer;
+  outline: none;
+}
+
+.almanac .day-mark.picked .day-block,
+.almanac .day-mark.picked .day-held,
+.almanac .day-mark:focus-visible .day-block,
+.almanac .day-mark:focus-visible .day-held {
+  stroke-width: 2;
+}
+
+.almanac .day-mark.picked .day-breather,
+.almanac .day-mark:focus-visible .day-breather {
+  stroke-width: 2;
+}
+
+.almanac .day-readout {
+  min-height: 1.4rem;
+  margin: 0.75rem 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.almanac .day-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.4rem 1.5rem;
+}
+
+.almanac .day-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.almanac .day-legend svg {
+  flex: none;
 }

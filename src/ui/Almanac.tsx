@@ -1,6 +1,7 @@
 import { fmt } from '../engine/num';
 import { span, wholeMinutes as minutes } from './format';
 import { signal } from '@preact/signals';
+import { DayView, showDay, shownDay } from './DayView';
 import { almanac, attunablePlanets, isIntention, mayRestore, nameTaken, PLANET_SYMBOL, practiceMayChange, type Action, type AlmanacDay, type AlmanacStats, type GameState, type LocalDay, type Planet } from '../engine/engine';
 
 
@@ -85,26 +86,36 @@ const sum = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0);
  * The last 30 days as one series of columns (the dataviz skill): a gold line
  * per day on a visible baseline, scaled to the fullest day, whose minutes label
  * the top; today drawn at full strength and named beneath. No element hue:
- * this is time, not qi. The history below is its table.
+ * this is time, not qi. Each day is a button that opens it in the day view,
+ * the day shown outlined. The history below is its table.
  */
 function DaysChart({ days }: { days: readonly AlmanacDay[] }) {
   const most = Math.max(0, ...days.map((d) => d.seconds));
   const today = days.at(-1)?.seconds ?? 0;
   const last = days.length - 1;
+  const shown = shownDay.value ?? days.at(-1)?.day;
   const label = `Focus per day, last 30 days. Most in a day: ${minutes(most)} min. Today: ${minutes(today)} min.`;
   return (
     <figure class="chart">
       <figcaption class="label">Last 30 days</figcaption>
-      <div class="chart-plot" role="img" aria-label={label}>
+      <div class="chart-plot">
         <span class="chart-max" aria-hidden="true">{`${minutes(most)} min`}</span>
-        <div class="chart-bars" aria-hidden="true">
+        <div class="chart-bars" role="group" aria-label={label}>
           {/* A day with no time is a short faint tick on the baseline, so the chart reads as days, not as stray rules. */}
           {days.map((d, i) => (
-            <i
+            <button
               key={d.day}
-              class={[i === last ? 'today' : '', d.seconds > 0 ? '' : 'empty'].filter(Boolean).join(' ') || undefined}
-              style={d.seconds > 0 ? { height: `${Math.round((d.seconds / most) * 1000) / 10}%` } : undefined}
-            />
+              type="button"
+              class={d.day === shown ? 'chart-day shown' : 'chart-day'}
+              aria-label={`${d.day}, ${minutes(d.seconds)} min`}
+              aria-pressed={d.day === shown}
+              onClick={() => showDay(i === last ? null : d.day)}
+            >
+              <i
+                class={[i === last ? 'today' : '', d.seconds > 0 ? '' : 'empty'].filter(Boolean).join(' ') || undefined}
+                style={d.seconds > 0 ? { height: `${Math.round((d.seconds / most) * 1000) / 10}%` } : undefined}
+              />
+            </button>
           ))}
         </div>
       </div>
@@ -116,8 +127,8 @@ function DaysChart({ days }: { days: readonly AlmanacDay[] }) {
   );
 }
 
-/** The focus time as a whole: the totals in labelled pairs, then the 30-day chart. */
-function Stats({ stats }: { stats: AlmanacStats }) {
+/** The focus time as a whole: the totals in labelled pairs, then the 30-day chart and the day view beneath it. */
+function Stats({ stats, state, localDay }: { stats: AlmanacStats; state: GameState; localDay: LocalDay }) {
   const rows: [string, string][] = [
     ['All time', span(stats.total)],
     ['7 days', span(stats.week)],
@@ -138,6 +149,7 @@ function Stats({ stats }: { stats: AlmanacStats }) {
         ))}
       </div>
       <DaysChart days={stats.days} />
+      <DayView state={state} localDay={localDay} />
     </section>
   );
 }
@@ -156,7 +168,7 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
   return (
     <div class="almanac-body">
       <div class="almanac-main">
-        <Stats stats={a.stats} />
+        <Stats stats={a.stats} state={state} localDay={localDay} />
         <ul class="habits">
           {a.habits.map((h) => {
             // A planet holding a habit is never attunable, so its own is not offered twice.

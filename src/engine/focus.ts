@@ -324,6 +324,7 @@ export function endFocus(ending: GameState, at: number): GameState {
   const report: SessionReport = {
     kind: 'session',
     at,
+    ...(s.since === null ? {} : { start: s.since }),
     habit: habit?.id ?? null,
     hour: s.hour,
     planet: habit?.planet ?? 'Sun',
@@ -388,11 +389,11 @@ function answeredConquest(trusted: SessionConquest | null, before: GameState, af
  */
 function settle(state: GameState, result: SessionReport): GameState {
   const breather = bankedFor(result.credited);
-  const { at, habit, hour, credited, honey } = result;
+  const { at, start, habit, hour, credited, honey } = result;
   return {
     ...state,
     report: { ...result, breather },
     banked: breather ?? state.banked,
-    history: [...state.history, { kind: 'session', at, habit, hour, credited, honey }],
+    history: [...state.history, { kind: 'session', at, ...(start === undefined ? {} : { start }), habit, hour, credited, honey }],
   };
 }

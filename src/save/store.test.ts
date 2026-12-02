@@ -261,11 +261,21 @@ describe('save store', () => {
       ['no time', ({ at: _, ...e }: Plain) => e],
       ['an unknown kind', (e: Plain) => ({ ...e, kind: 'nap' })],
       ['a session entry with no honey', ({ jelly: _j, swarms: _s, ...e }: Plain) => ({ ...e, kind: 'session', habit: 'h', credited: 3000 })],
+      ['a session entry whose start is not a time', ({ jelly, swarms: _s, ...e }: Plain) => ({ ...e, kind: 'session', habit: null, hour: null, credited: 3000, honey: jelly, start: 'dawn' })],
     ])('is rejected with a history entry with %s', (_, spoil) => {
       const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(swarmed()));
       const i = blob.state.history.findIndex((e: Plain) => e.kind === 'swarm');
       blob.state.history[i] = spoil(blob.state.history[i]);
       expect(createSaveStore(fakeStorage({ [KEY]: JSON.stringify(blob) })).load()).toBeNull();
+    });
+
+    it('loads a session entry with its start, and one saved before starts were kept', () => {
+      const blob = JSON.parse(createSaveStore(fakeStorage()).exportText(swarmed()));
+      const swarm = blob.state.history.find((e: Plain) => e.kind === 'swarm');
+      const entry = { kind: 'session', at: 9_000, habit: null, hour: null, credited: 6, honey: swarm.jelly };
+      blob.state.history.push({ ...entry, start: 3_000 }, entry);
+      const loaded = createSaveStore(fakeStorage({ [KEY]: JSON.stringify(blob) })).load();
+      expect(loaded?.history.slice(-2).map((e) => (e.kind === 'session' ? e.start : 'not a session'))).toEqual([3_000, undefined]);
     });
 
     it('loads with each swarm entry whole', () => {
