@@ -16,12 +16,12 @@ const noop = () => {};
 describe('App', () => {
   it('shows the honey count as a readout through fmt', () => {
     const state = signal(withHoney(12480));
-    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />)).toContain(`Honey</span> · <span class="number"><span class="value">12${THIN}480`);
+    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />)).toContain(`Honey</span> · <span class="number steady" data-widest="e8.88e888"><span><span class="value">12${THIN}480`);
   });
 
   it('uses the shared formatter for large values', () => {
     const state = signal(withHoney(1.23e45));
-    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />)).toContain('Honey</span> · <span class="number"><span class="value">1.23e45');
+    expect(render(<App state={state} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />)).toContain('Honey</span> · <span class="number steady" data-widest="e8.88e888"><span><span class="value">1.23e45');
   });
 
   describe('the opening hive', () => {
@@ -198,7 +198,7 @@ describe('App', () => {
       expect(html).toContain('aria-label="Heart"');
       expect(html).toContain('aria-label="Qliphah"');
       // Honey 0 and the Goal.
-      expect(html).toContain('Honey</span> · <span class="number"><span class="value">0<');
+      expect(html).toContain('Honey</span> · <span class="number steady" data-widest="e8.88e888"><span><span class="value">0<');
       expect(html).toContain(goal(initialState()));
       // Begin focus in the bar; honey in the ledger, which opens its breakdown; the planet row, ☉ and ☽ unplaced and the rest sealed; the paths strip; then the Zodiac's twelve signs.
       expect(v.buttons().slice(0, 9)).toEqual(['Begin focus', 'Honey · 0', '☽ Moon · 1 left · Hour ☽', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);

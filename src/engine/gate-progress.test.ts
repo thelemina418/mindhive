@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { GOALS, TUNING, type GameState } from './engine';
 import { swarmsPaying } from './saturn.test-helper';
-import { D } from './num';
+import { D, fmt } from './num';
 import { afterSaturn } from './spirit.test-helper';
 
 /** fmt groups thousands with a thin space: `1 365`. */
@@ -25,8 +25,7 @@ describe('a jelly gate on the Goal line', () => {
   });
 
   it('counts each of the Stone’s stages that waits for jelly', () => {
-    const white = TUNING.stone.jelly[1]!;
-    expect(copy('Rubedo', 'pay-stone-jelly-white', paying(1500))).toBe(`Earn royal jelly · 1 500 / 1 950`);
+    expect(copy('Rubedo', 'pay-stone-jelly-white', paying(1500))).toBe(`Earn royal jelly · ${fmt(D(1500))} / ${fmt(D(TUNING.stone.jelly[1]!))}`);
   });
 });
 
