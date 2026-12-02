@@ -221,7 +221,6 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
                   <select
                     id={`planet-${h.id}`}
                     aria-label={`${h.name} planet`}
-                    title={reattunable ? undefined : 'Re-attuned only in the bivouac'}
                     disabled={!reattunable}
                     value={h.planet}
                     onChange={(e) => dispatch({ type: 'reattune', habit: h.id, planet: valueOf(e) as Planet, at: now() })}
@@ -230,6 +229,7 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
                       <option value={p} selected={p === h.planet}>{`${PLANET_SYMBOL[p]} ${p}`}</option>
                     ))}
                   </select>
+                  {!reattunable && <span class="refusal">Re-attuned in the bivouac</span>}
                 </span>
               </li>
             );
@@ -250,10 +250,10 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
                     aria-label={`Restore ${h.name}`}
                     // Its planet must be free to take it: one that held a habit since the bivouac waits for the next.
                     disabled={!mayRestore(state, h.id)}
-                    title={mayRestore(state, h.id) ? undefined : h.planet === 'Sun' ? '☉ takes no habit' : `${PLANET_SYMBOL[h.planet]} takes a habit again in the bivouac`}
                     onClick={() => dispatch({ type: 'restoreHabit', habit: h.id, at: now() })}>
                     Restore
                   </button>
+                  {!mayRestore(state, h.id) && <span class="refusal">{h.planet === 'Sun' ? ' ☉ takes no habit' : ` ${PLANET_SYMBOL[h.planet]} takes a habit again in the bivouac`}</span>}
                 </li>
               ))}
             </ul>

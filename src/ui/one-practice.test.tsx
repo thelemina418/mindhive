@@ -95,6 +95,16 @@ describe('the Almanac', () => {
     expect(open[0]!.props.disabled).toBeFalsy();
   });
 
+  it('says inline, never in a tooltip, why a planet or a restore waits for the bivouac', () => {
+    const s = played(habits(opened(), ['Reading', 'Moon'], ['Writing', 'Mercury']));
+    const archived = apply(s, { type: 'archiveHabit', habit: 'h1', at: 0 });
+    const html = ui(archived, 'almanac').html();
+    expect(html).not.toMatch(/ title="/);
+    expect(html).toContain('Re-attuned in the bivouac');
+    expect(html).toContain('☽ takes a habit again in the bivouac');
+    expect(ui({ ...archived, bivouac: true }, 'almanac').html()).not.toContain('in the bivouac</span>');
+  });
+
   it('restores an archived habit only where its planet may take it', () => {
     const archived = played(apply(habits(opened(), ['Reading', 'Moon']), { type: 'archiveHabit', habit: 'h1', at: 0 }));
     const restore = (s: GameState) => ui(s, 'almanac').find((n) => n.type === 'button' && n.props['aria-label'] === 'Restore Reading')[0]!;
