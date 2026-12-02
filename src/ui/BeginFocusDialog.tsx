@@ -1,10 +1,16 @@
 import type { Signal } from '@preact/signals';
 import { BreatherNote } from './BreatherNote';
+import { multiplierReadout } from './format';
 import {
   activeHabit,
   activeHabits,
   attunablePlanets,
+  habitById,
+  hourPlanets,
   isFocusLength,
+  levelProgress,
+  planetDignity,
+  settledHour,
   nameTaken,
   nextHabitId,
   PLANET_SYMBOL,
@@ -19,8 +25,13 @@ const LENGTHS = TUNING.focusLengths;
 
 /** What the player has chosen so far in the Begin focus dialog: UI state, never saved. */
 export interface BeginDraft {
-  /** The chosen habit's id, or null for no habit: the session feeds ☉ alone (ADR 0011). */
+  /** The chosen habit's id, or null for no habit: the session builds no Dignity. */
   readonly habit: string | null;
+  /**
+   * The Hour chosen so far (spec 15), the planet the session levels beside ☉;
+   * null while none is, when the habit's planet stands in (`draftHour`).
+   */
+  readonly hour: Planet | null;
   /** A habit being made inline with `+ New habit`, which Begin creates first; else null. */
   readonly creating: { readonly name: string; readonly planet: Planet } | null;
   /** The chosen preset length in minutes, used while `custom` is null and `untimed` false. */
@@ -90,22 +101,68 @@ export function beginFromDraft(state: GameState, d: BeginDraft, dispatch: (actio
     habit = nextHabitId(state);
     dispatch({ type: 'createHabit', name: d.creating.name.trim(), planet: d.creating.planet, at });
   }
-  dispatch({ type: 'beginFocus', habit, minutes: lengthOf(d), at });
+  // With no Hour chosen and no habit, the engine begins on ☽ for this session only.
+  const hour = settledHour(state, d.hour, draftPlanet(state, d));
+  dispatch({ type: 'beginFocus', habit, minutes: lengthOf(d), ...(hour === null ? {} : { hour }), at });
   return true;
 }
 
 /**
  * Writes the draft to the plan with `setPlan`: the fields it holds that Begin
- * could use, the chosen habit (not one still being made) and a readable length.
- * Sends nothing when neither reads.
+ * could use, the chosen habit (not one still being made), the Hour and a
+ * readable length.
  */
 function writePlan(state: GameState, d: BeginDraft, dispatch: (action: Action) => void, at: number): void {
   const minutes = lengthOf(d);
   const habit = d.creating ? undefined : d.habit === null ? null : activeHabit(state, d.habit)?.id;
   const length = minutes === null ? 'untimed' : isFocusLength(minutes) ? minutes : undefined;
-  if (habit === undefined && length === undefined) return;
   // setPlan leaves a field given as undefined as it was.
-  dispatch({ type: 'setPlan', habit, length, at });
+  // The Hour a habit still being made brought waits for it, as the habit does.
+  dispatch({ type: 'setPlan', habit, length, hour: d.creating ? undefined : (d.hour ?? undefined), at });
+}
+
+/** The planet of the draft's habit, the chosen one or one being made; undefined for none. */
+const draftPlanet = (state: GameState, d: BeginDraft): Planet | undefined => (d.creating ? d.creating.planet : habitById(state, d.habit)?.planet);
+
+/** The Hour the draft would begin on: the one chosen (`settledHour`), else ☽, the first that may be one. */
+export const draftHour = (state: GameState, d: BeginDraft): Planet => settledHour(state, d.hour, draftPlanet(state, d)) ?? (hourPlanets(state)[0] as Planet);
+
+/**
+ * The draft after `change` (spec 15): choosing an existing habit while no
+ * Hour is chosen sets it to that habit's planet, as `setPlan` does; after
+ * that only choosing an Hour changes it. A habit being made only stands in.
+ */
+function withHour(state: GameState, d: BeginDraft, change: Partial<BeginDraft>): BeginDraft {
+  const next = { ...d, ...change };
+  if (change.hour !== undefined || next.creating || change.habit === undefined) return next;
+  return { ...next, hour: settledHour(state, d.hour, habitById(state, next.habit)?.planet) };
+}
+
+/**
+ * What the session would do, as the sheet reads it (spec 15): the habit's
+ * planet and its Dignity, then the Hour and its level progress:
+ * `Running · ♂ Dignity ×1.12 · Hour ♃ (3 → 4 in 1.6 h)`.
+ */
+export function hourReadout(state: GameState, d: BeginDraft): string {
+  const named = d.creating ? { name: d.creating.name.trim() || 'New habit', planet: d.creating.planet } : habitById(state, d.habit);
+  const dignity = named && planetDignity(state, named.planet);
+  const practice = named && dignity ? `${named.name} · ${PLANET_SYMBOL[named.planet]} Dignity ${dignity.hours > 0 ? multiplierReadout(dignity.factor) : 'none'}` : 'No habit';
+  const hour = draftHour(state, d);
+  const p = levelProgress(state, hour);
+  const left = Math.max(0, p.next - p.hours);
+  return `${practice} · Hour ${PLANET_SYMBOL[hour]} (${p.level} → ${p.level + 1} in ${(Math.ceil(left * 10 - 1e-9) / 10).toFixed(1)} h)`;
+}
+
+/** The readout line, its Hour's progress `(3 → 4 in 1.6 h)` kept whole when the line wraps. */
+function HourReadout({ line }: { line: string }) {
+  const at = line.lastIndexOf(' (');
+  if (at < 0) return <p class="hour-readout">{line}</p>;
+  return (
+    <p class="hour-readout">
+      {line.slice(0, at + 1)}
+      <span class="whole">{line.slice(at + 1)}</span>
+    </p>
+  );
 }
 
 /** A new habit's starting choice: no name yet, attuned to the first planet that may take one. */
@@ -124,6 +181,7 @@ export function openDraft(state: GameState): BeginDraft {
   const preset = typeof length === 'number' && LENGTHS.presets.includes(length);
   return {
     habit,
+    hour: settledHour(state, state.plan.hour, undefined),
     creating: null,
     minutes: preset ? length : LENGTHS.presets[0]!,
     custom: typeof length === 'number' && !preset ? String(length) : null,
@@ -141,13 +199,13 @@ export interface BeginFocusDialogProps {
 /** The value of the form control an input event came from. */
 const valueOf = (e: Event): string => (e.currentTarget as HTMLInputElement).value;
 
-/** The Begin focus dialog: a habit (a new one, or none) and a length, then Begin. */
+/** The Begin focus dialog: a habit (a new one, or none), the Hour and a length, then Begin. */
 export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDialogProps) {
   const d = draft.value;
   if (!isOpen(d)) return null;
   // Each change is kept in the draft and written to the plan (spec 13), so the bar's habit label follows at once.
   const set = (change: Partial<BeginDraft>) => {
-    const next = { ...d, ...change };
+    const next = withHour(state, d, change);
     draft.value = next;
     writePlan(state, next, dispatch, now());
   };
@@ -192,8 +250,8 @@ export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDial
         ) : (
           <div class="control habit">
             <select id="begin-habit" name="habit" value={d.habit ?? ''} onInput={(e) => set({ habit: valueOf(e) || null })}>
-              {/* No habit: the session feeds ☉ alone, which levels from all focus (ADR 0011). */}
-              <option value="" selected={d.habit === null}>{`No habit · ${PLANET_SYMBOL.Sun}`}</option>
+              {/* No habit: the session builds no Dignity, and still levels its Hour (spec 15). */}
+              <option value="" selected={d.habit === null}>No habit</option>
               {activeHabits(state).map((h) => (
                 <option key={h.id} value={h.id} selected={h.id === d.habit}>{`${h.name} · ${PLANET_SYMBOL[h.planet]}`}</option>
               ))}
@@ -206,6 +264,20 @@ export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDial
           </div>
         )}
       </div>
+      <div class="field">
+        <label class="label" for="begin-hour">
+          Hour
+        </label>
+        <div class="control hour">
+          <select id="begin-hour" name="hour" value={draftHour(state, d)} onInput={(e) => set({ hour: valueOf(e) as Planet })}>
+            {hourPlanets(state).map((p) => (
+              <option key={p} value={p} selected={p === draftHour(state, d)}>{`${PLANET_SYMBOL[p]} ${p}`}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+      {/* Both planets: the habit's builds its Dignity, the Hour earns level (ADR 0012). */}
+      <HourReadout line={hourReadout(state, d)} />
       <div class="field">
         <span class="label" id="begin-length">
           Length

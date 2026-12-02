@@ -19,46 +19,47 @@ const MIN = 60_000;
 
 describe('the plan', () => {
   it('is unset in a new game', () => {
-    expect(initialState().plan).toEqual({ habit: null, length: null });
+    expect(initialState().plan).toEqual({ habit: null, hour: null, length: null });
     expect(plannedBegin(hived())).toBeNull();
   });
 
   it('is updated on every begin: the habit and the length', () => {
     const s = apply(hived(), { type: 'beginFocus', habit: 'h2', minutes: 50, at: 0 });
-    expect(s.plan).toEqual({ habit: 'h2', length: 50 });
+    expect(s.plan).toEqual({ habit: 'h2', hour: 'Moon', length: 50 });
     const again = apply(apply(s, { type: 'endFocus', at: MIN }), { type: 'beginFocus', habit: 'h1', minutes: null, at: MIN });
-    expect(again.plan).toEqual({ habit: 'h1', length: 'untimed' });
+    // The Hour chosen stays when the habit changes (spec 15).
+    expect(again.plan).toEqual({ habit: 'h1', hour: 'Moon', length: 'untimed' });
   });
 
   it('is kept between sessions', () => {
     const s = apply(apply(hived(), { type: 'beginFocus', habit: 'h2', minutes: 90, at: 0 }), { type: 'endFocus', at: MIN });
     expect(s.session.mode).toBe('tending');
-    expect(s.plan).toEqual({ habit: 'h2', length: 90 });
+    expect(s.plan).toEqual({ habit: 'h2', hour: 'Moon', length: 90 });
   });
 
   it('is left as it was by a refused begin', () => {
     const s = apply(hived(), { type: 'beginFocus', habit: 'h2', minutes: 50, at: 0 });
     const ended = apply(s, { type: 'endFocus', at: MIN });
-    expect(apply(ended, { type: 'beginFocus', habit: 'h9', minutes: 25, at: MIN }).plan).toEqual({ habit: 'h2', length: 50 });
-    expect(apply(ended, { type: 'beginFocus', habit: 'h1', minutes: 9, at: MIN }).plan).toEqual({ habit: 'h2', length: 50 });
+    expect(apply(ended, { type: 'beginFocus', habit: 'h9', minutes: 25, at: MIN }).plan).toEqual({ habit: 'h2', hour: 'Moon', length: 50 });
+    expect(apply(ended, { type: 'beginFocus', habit: 'h1', minutes: 9, at: MIN }).plan).toEqual({ habit: 'h2', hour: 'Moon', length: 50 });
   });
 
   describe('begins at once with both fields set', () => {
     it('gives the habit and minutes to begin with', () => {
-      expect(plannedBegin({ ...hived(), plan: { habit: 'h2', length: 50 } })).toEqual({ habit: 'h2', minutes: 50 });
+      expect(plannedBegin({ ...hived(), plan: { habit: 'h2', hour: null, length: 50 } })).toEqual({ habit: 'h2', minutes: 50 });
     });
 
     it('gives null minutes for an untimed plan', () => {
-      expect(plannedBegin({ ...hived(), plan: { habit: 'h1', length: 'untimed' } })).toEqual({ habit: 'h1', minutes: null });
+      expect(plannedBegin({ ...hived(), plan: { habit: 'h1', hour: null, length: 'untimed' } })).toEqual({ habit: 'h1', minutes: null });
     });
 
     it('not with the length unset; with no habit it begins on none (spec 14)', () => {
-      expect(plannedBegin({ ...hived(), plan: { habit: 'h1', length: null } })).toBeNull();
-      expect(plannedBegin({ ...hived(), plan: { habit: null, length: 25 } })).toEqual({ habit: null, minutes: 25 });
+      expect(plannedBegin({ ...hived(), plan: { habit: 'h1', hour: null, length: null } })).toBeNull();
+      expect(plannedBegin({ ...hived(), plan: { habit: null, hour: null, length: 25 } })).toEqual({ habit: null, minutes: 25 });
     });
 
     it('not when the habit no longer exists: a deleted habit counts as unset', () => {
-      expect(plannedBegin({ ...hived(), plan: { habit: 'h7', length: 25 } })).toBeNull();
+      expect(plannedBegin({ ...hived(), plan: { habit: 'h7', hour: null, length: 25 } })).toBeNull();
     });
   });
 });
@@ -157,11 +158,11 @@ describe('an untimed session', () => {
 describe('setPlan (spec 13)', () => {
   it('sets the habit, the length, or both, leaving the other as it was', () => {
     let s = apply(hived(), { type: 'setPlan', habit: 'h2', at: 0 });
-    expect(s.plan).toEqual({ habit: 'h2', length: null });
+    expect(s.plan).toEqual({ habit: 'h2', hour: 'Moon', length: null });
     s = apply(s, { type: 'setPlan', length: 50, at: 0 });
-    expect(s.plan).toEqual({ habit: 'h2', length: 50 });
+    expect(s.plan).toEqual({ habit: 'h2', hour: 'Moon', length: 50 });
     s = apply(s, { type: 'setPlan', habit: 'h1', length: 'untimed', at: 0 });
-    expect(s.plan).toEqual({ habit: 'h1', length: 'untimed' });
+    expect(s.plan).toEqual({ habit: 'h1', hour: 'Moon', length: 'untimed' });
     expect(plannedBegin(s)).toEqual({ habit: 'h1', minutes: null });
   });
 
@@ -182,6 +183,6 @@ describe('setPlan (spec 13)', () => {
   it('is kept across a save and reload', () => {
     const storage = fakeStorage();
     createSaveStore(storage).save(apply(hived(), { type: 'setPlan', habit: 'h2', length: 90, at: 0 }));
-    expect(createSaveStore(storage).load()!.plan).toEqual({ habit: 'h2', length: 90 });
+    expect(createSaveStore(storage).load()!.plan).toEqual({ habit: 'h2', hour: 'Moon', length: 90 });
   });
 });

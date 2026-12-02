@@ -1,6 +1,6 @@
 import { render } from 'preact';
 import { signal } from '@preact/signals';
-import { App, type BeginDraft, type Inspected, type Picked, type Pointer, type View } from './ui/App';
+import { App, clearSelectionByKey, type BeginDraft, type Inspected, type Picked, type Pointer, type View } from './ui/App';
 import { listenForSheetDismissal } from './ui/BeginFocusDialog';
 import { Elsewhere } from './ui/Elsewhere';
 import { leaveFinaleByKey } from './ui/Finale';
@@ -17,6 +17,7 @@ import './ui/map.css';
 import './ui/rows.css';
 import './ui/marks.css';
 import './ui/views.css';
+import './ui/dayview.css';
 import './ui/habits.css';
 import './ui/grimoire.css';
 import './ui/layout.css';
@@ -39,8 +40,11 @@ const pointer = signal<Pointer | null>(null);
 const hovered = signal<Hex | null>(null);
 // The path whose letter in the paths strip a mouse or pen is over, drawn on the map.
 const hoveredPath = signal<PathName | null>(null);
-// The cell shown in the Inspector; any click on a cell sets it.
+// The cell shown in the Inspector; any click on a cell sets it, and Esc clears it.
 const inspected = signal<Inspected | null>(null);
+document.addEventListener('keydown', (e) => clearSelectionByKey(e.key, inspected, document));
+// The sign, decan or Queen item hovered or focused, previewed while nothing is clicked.
+const glance = signal<Inspected | null>(null);
 // The Begin focus dialog's choices while it is open.
 const begin = signal<BeginDraft | null>(null);
 // An outside click or Esc closes the sheet, keeping its draft.
@@ -61,7 +65,7 @@ const viewport = signal<Viewport>(FIT);
 const clearSave = () => {
   if (!host.clearSave()) return;
   view.value = 'hive';
-  picked.value = drag.value = inspected.value = begin.value = entry.value = null;
+  picked.value = drag.value = inspected.value = glance.value = begin.value = entry.value = null;
   swarming.value = false;
 };
 const endDrag = () => (drag.value = null);
@@ -92,6 +96,7 @@ render(
       picked={picked}
       drag={drag}
       inspected={inspected}
+      glance={glance}
       begin={begin}
       view={view}
       entry={entry}

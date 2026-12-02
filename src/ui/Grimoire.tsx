@@ -1,12 +1,11 @@
-import type { Signal } from '@preact/signals';
+import { signal, type Signal } from '@preact/signals';
 import type { JSX } from 'preact';
-import { PATH_ENTRIES } from './GrimoirePaths';
-import { TreeOfLife } from './GrimoireTree';
+import { TreeOfLife, TreePathRows } from './GrimoireTree';
 import { inHue } from './ElementSymbol';
+import { Hex, PathDiagram, Row } from './GrimoireDiagrams';
 import { OPENING_TEXT } from './Opening';
 import { textPresentation } from './glyph';
-import { pathNow } from './inspectReadouts';
-import { grimoireEntries, hiveRates, inRubedo, isPath, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type Planet, TUNING } from '../engine/engine';
+import { grimoireSections, inRubedo, isPath, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type PathName, type Planet, TUNING } from '../engine/engine';
 
 /** One Grimoire entry's words: at most about 80, and one small diagram where it helps. */
 export interface Entry {
@@ -15,61 +14,8 @@ export interface Entry {
   readonly diagram?: JSX.Element;
 }
 
-const SQRT3 = Math.sqrt(3);
-/** Centre-to-corner size of a diagram hex. */
-const R = 12;
-
-/** A flat-top hex at (x, y) with an optional mark inside. */
-function Hex({ x, y, mark, heart }: { x: number; y: number; mark?: string; heart?: boolean }) {
-  const points = [0, 1, 2, 3, 4, 5]
-    .map((i) => `${(x + R * Math.cos((Math.PI / 3) * i)).toFixed(1)},${(y + R * Math.sin((Math.PI / 3) * i)).toFixed(1)}`)
-    .join(' ');
-  return (
-    <g class={heart ? 'heart' : undefined}>
-      <polygon class="outline" points={points} />
-      {mark && (
-        <text x={x} y={y} text-anchor="middle" dominant-baseline="central">
-          {inHue(mark, true)}
-        </text>
-      )}
-    </g>
-  );
-}
-
-/**
- * A row of hexes from a source on the left to the Heart on the right, the
- * qi's way drawn as a line beneath (tinted once a glyph has tinted it); each
- * cell marked by `marks`, the last being the Heart.
- */
-function Row({ marks, label, tinted = false }: { marks: readonly string[]; label: string; tinted?: boolean }) {
-  const step = R * 1.5 * 1.2;
-  const width = step * (marks.length - 1) + 2 * R + 8;
-  const y = R + 4;
-  return (
-    <svg class="diagram" viewBox={`0 0 ${width.toFixed(0)} ${(2 * R + 18).toFixed(0)}`} role="img" aria-label={label}>
-      {marks.map((mark, i) => (
-        <Hex x={R + 4 + i * step} y={y} mark={mark} heart={i === marks.length - 1} />
-      ))}
-      <line class={tinted ? 'qi tinted' : 'qi'} x1={R + 4} y1={2 * R + 12} x2={R + 4 + (marks.length - 1) * step} y2={2 * R + 12} />
-    </svg>
-  );
-}
-
-/** Two glyphs of a path's planets, a chain apart, with the path drawn between them. */
-function PathDiagram() {
-  const y = R * SQRT3;
-  return (
-    <svg class="diagram" viewBox={`0 0 ${(6 * R).toFixed(0)} ${(2 * y).toFixed(0)}`} role="img" aria-label="☉ and ☽ linked by a path">
-      <Hex x={R + 2} y={y} mark="☉" />
-      <Hex x={R + 2 + R * 1.5} y={y - (R * SQRT3) / 2} />
-      <Hex x={R + 2 + R * 3} y={y} mark="☽" />
-      <line class="path" x1={R + 2} y1={y} x2={R + 2 + R * 3} y2={y} />
-    </svg>
-  );
-}
-
-/** The fixed entries. Plain, dry sentences in glossary terms (philosophy.md, Words). */
-const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
+/** The fixed entries. Plain, dry sentences in glossary terms (philosophy.md, Words). Paths have no entries of their own: they live on the Tree's (spec 15). */
+const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
   Heart: {
     title: 'Heart',
     body: 'The fixed central cell of the hive. Qi that reaches the Heart becomes honey. The hive grows outward from it in rings. Nothing is placed on the Heart.',
@@ -117,7 +63,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Conduit: {
     title: '◇ Conduit',
-    body: 'A Conduit is a sigil from the ☿ sanctum. It joins the glyphs beside it into one chain, so routes and paths reach across it, without changing their qi: it has no principle and no tint. The qliphoth never drain it, so it can run along the qliphoth where a glyph would lose qi. It diverts nothing into a target, and adds nothing to a route’s honey. Unsealing ☿ grants one for good, in every hive after it.',
+    body: 'A Conduit is a sigil from the ☿ sanctum. It joins the glyphs beside it into one chain, so routes reach across it and glyphs it joins touch for paths, without changing their qi: it has no principle and no tint. The qliphoth never drain it, so it can run along the qliphoth where a glyph would lose qi. It diverts nothing, and adds nothing to a route’s honey. Unsealing ☿ grants one for good, in every hive after it.',
     diagram: <Row marks={['☉', '◇', '']} label="Qi from a ☉ source carried by a Conduit to the Heart" />,
   },
   // Titled Routes (spec 12), kept under its concept id so saves and the Goal's hint still find it.
@@ -131,14 +77,15 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     body: 'A glyph gives its element to the qi passing through it, and the last tint wins. Qi that reaches the Heart becomes honey, plus its element’s triplicity bonus. Raw qi counts as Fire.',
     diagram: <Row marks={['☉', '🜄', '']} label="Raw qi tinted Water on its way to the Heart" tinted />,
   },
+  // Not listed (spec 15): its words are the Tree entry's second paragraph.
   Paths: {
     title: 'Paths',
-    body: 'A path connects two planets on the Tree of Life. It is active while one connected chain on the hive holds glyphs of both, and stronger the more pairs that chain holds. Each active path changes how the hive works: conquest on the paths of ♂, reach and rings on those of ♃. Two join ♄: crystals on Zain (♄–☉), conquest on Cheth (♄–♂). The strip beside the planets lists this arc’s paths; click a letter to read one.',
+    body: 'A path connects two planets on the Tree of Life. It is active where they touch: a glyph of each side by side, or joined by Conduits alone. More pairs, more strength. Each active path changes how the hive works: conquest on the paths of ♂, reach and rings on those of ♃. Two join ♄: crystals on Zain (♄–☉), conquest on Cheth (♄–♂). The strip beside the planets lists this arc’s paths; a letter clicked opens in the Inspector.',
     diagram: <PathDiagram />,
   },
   Tree: {
     title: 'The Tree',
-    body: 'The Tree of Life: ten sephiroth joined by 22 paths. Seven sephiroth are the planets. The Heart stands for the top one, the Supernals cell for the second, and ring 5 for the lowest. A path in full gold is active now; a faint one can be lit in this arc; a broken one waits for a later arc. Click a path to read its entry.',
+    body: 'The Tree of Life: ten sephiroth joined by 22 paths. Seven sephiroth are the planets. The Heart stands for the top one, the Supernals cell for the second, and ring 5 for the lowest. A path in full gold is active now; a faint one can be lit in this arc; a broken one waits for a later arc. Each path revealed has a row below; click it on the Tree to find its row.',
   },
   Tide: {
     title: 'Tide',
@@ -158,7 +105,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Thoth: {
     title: '☿ Thoth',
-    body: 'Thoth is the second ☿ variety, granted at ☿ level 3. It conducts in a straight line across one empty cell: a route may jump that cell, which counts as no distance, and a chain joined across it counts as one for paths. It passes qi on without loss and tints it Air. Thoth and Hermes share the ☿ allowance; choose which to place.',
+    body: 'Thoth is the second ☿ variety, granted at ☿ level 3. It conducts in a straight line across one empty cell: a route may jump that cell, which counts as no distance, and glyphs either side of the jump touch for paths. It passes qi on without loss and tints it Air. Thoth and Hermes share the ☿ allowance; choose which to place.',
   },
   Selene: {
     title: '☽ Selene',
@@ -166,7 +113,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Helios: {
     title: '☉ Helios',
-    body: `Helios is the second ☉ variety, granted at ☉ level 3. It is a source like Sol, emitting raw qi and multiplying it ×${TUNING.sulphur}, but its qi shines in a straight line across empty cells to the first glyph or sigil, or to the Heart, as one step. A qliphah stops the line. A chain joined along it counts as one for paths. Helios and Sol share the ☉ allowance; choose which to place.`,
+    body: `Helios is the second ☉ variety, granted at ☉ level 3. It is a source like Sol, emitting raw qi and multiplying it ×${TUNING.sulphur}, but its qi shines in a straight line across empty cells to the first glyph or sigil, or to the Heart, as one step. A qliphah stops the line. Glyphs at either end of the line touch for paths. Helios and Sol share the ☉ allowance; choose which to place.`,
   },
   Ishtar: {
     title: '♀ Ishtar',
@@ -258,7 +205,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   Nogah: {
     title: '♀ Nogah',
-    body: 'Nogah is the third ♀ variety, granted at ♀ level 7. Like Aphrodite it passes qi on without loss, tinting it Earth. It links to the six cells two steps away that lie between the straight lines, as if they were beside it, so a route or a path can step there in one. Aphrodite, Ishtar and Nogah share the ♀ allowance; choose which to place.',
+    body: 'Nogah is the third ♀ variety, granted at ♀ level 7. Like Aphrodite it passes qi on without loss, tinting it Earth. It links to the six cells two steps away that lie between the straight lines, as if they were beside it, so a route can step there in one and a path counts them as touching. Aphrodite, Ishtar and Nogah share the ♀ allowance; choose which to place.',
   },
   Abyss: {
     title: 'Abyss',
@@ -272,7 +219,6 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: "Philosopher's Stone",
     body: "The last work. Now that the Abyss is crossed, Spirit that reaches the Heart no longer makes honey: it fills the Philosopher's Stone instead, so every Spirit route sent inward is honey forgone. The Stone fills in four stages, Black, White, Yellow and Red, each in turn. It fills only in focus and breathers, a breather at ×2, and hidden time only once answered Working. Every swarm keeps it, so the work spans many hives.",
   },
-  ...PATH_ENTRIES,
   'Auto-swarm': {
     title: 'Auto-swarm',
     body: 'Past the Abyss the hive can swarm by itself. Set a threshold in royal jelly on the Auto-swarm control. Whenever a focus session or breather ends, or a report is answered Working, the hive swarms if a swarm would pay that much. It passes through the bivouac, buying Queen levels cheapest first, then founds the hive. A report owed waits for its answer. The setting is kept by every swarm.',
@@ -293,9 +239,14 @@ const ABYSS_CODA = 'The Abyss is crossed. The Supernals are reached, and every h
 /** The Grimoire's first entry: the Opening's words, the same as the plate's (#85). */
 const OPENING_ENTRY: Entry = { title: 'Opening', body: OPENING_TEXT };
 
+/** The Tree's entry (spec 15): its own words, then the Paths words, the paths' diagram with them. */
+const TREE_ENTRY: Entry = { ...FIXED.Tree, body: `${FIXED.Tree.body}\n\n${FIXED.Paths.body}`, diagram: <PathDiagram /> };
+
 /** The words of any concept, a planet's variety-to-come entries included. */
 export function entryFor(concept: Concept): Entry {
   if (concept === 'Opening') return OPENING_ENTRY;
+  // The Tree holds the Paths words, and stands for every path (spec 15).
+  if (concept === 'Tree' || isPath(concept)) return TREE_ENTRY;
   if (concept in FIXED) return FIXED[concept as keyof typeof FIXED];
   const [planet, level] = concept.split(' ') as [Planet, string];
   const symbol = PLANET_SYMBOL[planet];
@@ -315,12 +266,17 @@ const revealUnseen = (list: HTMLUListElement | null): void => {
   list?.querySelector('button[data-unseen]')?.scrollIntoView({ block: 'nearest' });
 };
 
+/** The count toggle's own state when no signal is handed in: off on every load, never saved. */
+const COUNTS = signal(false);
+
 export interface GrimoireProps {
   state: GameState;
   /** The entry opened, shown below the list: UI state, never saved. */
   entry?: Signal<Concept | null> | undefined;
   dispatch: (action: Action) => void;
   now: () => number;
+  /** Whether each section shows its nameless count of entries yet to appear: UI state, off by default. */
+  counts?: Signal<boolean> | undefined;
 }
 
 /**
@@ -328,14 +284,16 @@ export interface GrimoireProps {
  * place and marks it seen; each unseen entry carries the quiet dot until then,
  * the first of them scrolled into view as the view opens.
  */
-export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
-  const entries = grimoireEntries(state);
+export function Grimoire({ state, entry, dispatch, now, counts = COUNTS }: GrimoireProps) {
+  const sections = grimoireSections(state);
+  const listed = sections.flatMap((x) => x.entries);
 
-  const opened = entry?.value && entries.some((e) => e.concept === entry.value) ? entry.value : null;
+  const opened = entry?.value && listed.some((e) => e.concept === entry.value) ? entry.value : null;
   const open = (concept: Concept) => {
     if (entry) entry.value = concept;
     dispatch({ type: 'markSeen', concept, at: now() });
   };
+  const counting = counts.value;
   const shown = opened ? entryFor(opened) : null;
   return (
     // Two panes on a wide screen: the entries at the left, the opened one at the right. On a phone, the list or the entry, with a way back.
@@ -344,15 +302,27 @@ export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
         {/* Named for a screen reader; the bar's view button already names it on screen. */}
         <h2 class="visually-hidden">Grimoire</h2>
         <ul class="grimoire-list" ref={revealUnseen}>
-          {/* Each entry not yet opened carries the quiet unseen dot, as the entry point does. */}
-          {entries.map(({ concept, seen }) => (
-            <li key={concept}>
-              <button type="button" aria-pressed={concept === opened} data-unseen={!seen || undefined} onClick={() => open(concept)}>
-                {inHue(textPresentation(entryFor(concept).title))}
-              </button>
+          {sections.map(({ title, entries, hidden }) => (
+            <li key={title} class="grimoire-section">
+              <h3>{title}</h3>
+              <ul>
+                {/* Each entry not yet opened carries the quiet unseen dot, as the entry point does. */}
+                {entries.map(({ concept, seen, nested }) => (
+                  <li key={concept} data-nested={nested}>
+                    <button type="button" aria-pressed={concept === opened} data-unseen={!seen || undefined} onClick={() => open(concept)}>
+                      {inHue(textPresentation(entryFor(concept).title))}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {/* Nameless: how many, never which (PRODUCT.md, disclosure is binding). */}
+              {counting && hidden > 0 && <p class="grimoire-to-come">· {hidden} yet to appear</p>}
             </li>
           ))}
         </ul>
+        <button type="button" class="quiet grimoire-count-toggle" aria-pressed={counting} onClick={() => (counts.value = !counting)}>
+          Count entries to come
+        </button>
       </nav>
       <div class="grimoire-page">
         {shown && opened ? (
@@ -362,12 +332,12 @@ export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
             </button>
             <h3>{inHue(textPresentation(shown.title))}</h3>
             {shown.diagram}
-            {opened === 'Tree' && <TreeOfLife state={state} open={open} />}
+            {opened === 'Tree' && <TreeOfLife state={state} />}
             {shown.body.split('\n\n').map((paragraph) => (
               <p>{inHue(textPresentation(paragraph))}</p>
             ))}
-            {/* A path's entry reads its strength now, live (spec 14). */}
-            {isPath(opened) && <p class="coda">{pathNow(opened, hiveRates(state))}</p>}
+            {/* Each revealed path's row, its strength read live (spec 15). */}
+            {opened === 'Tree' && <TreePathRows state={state} />}
             {opened === 'Abyss' && inRubedo(state) && <p class="coda">{ABYSS_CODA}</p>}
           </article>
         ) : (

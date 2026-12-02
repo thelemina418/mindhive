@@ -90,7 +90,7 @@ function withCrystal(lines: string[], crystal: boolean): string[] {
 }
 
 /** Each sigil's single effect sentence. */
-const SIGIL_EFFECT: Record<SigilKind, string> = { Conduit: 'Joins glyphs in one chain; paths reach across' };
+const SIGIL_EFFECT: Record<SigilKind, string> = { Conduit: 'Joins two glyphs so they touch for paths' };
 
 /** Why to place each sigil, after its route line (spec 12): the Conduit's is that the qliphoth never drain it and it costs a route nothing. */
 const SIGIL_WHY: Record<SigilKind, readonly string[]> = { Conduit: ['Never drained · runs along the qliphoth', 'Changes no qi · adds no honey'] };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, apply, HEART, hiveRates, initialState, keyOf, type Action, type CellKey, type GameState, type Hex, type Variety } from './engine';
+import { advance, apply, HEART, hiveRates, initialState, keyOf, touchingPairs, type Action, type CellKey, type GameState, type Hex, type Variety } from './engine';
 import { CATALOGUE } from './catalogue';
 import { hiddenFocus, startFocus } from './focus.test-helper';
 
@@ -42,10 +42,9 @@ describe('Kronos (♄): restriction', () => {
     expect(rates.routes[0]?.cells).toEqual([B, A, HEART]);
   });
 
-  it('closes the same sides to path reach: a Sol and a Luna joined only along its ring share no path', () => {
-    const paths = (v: Variety) => hiveRates(layout({ [keyOf(S)]: 'Sol', [keyOf(X)]: v, [keyOf(A)]: 'Luna' })).paths.map((p) => p.path);
-    expect(paths('Hermes')).toContain('Samekh');
-    expect(paths('Kronos')).not.toContain('Samekh');
+  it('closes the same sides to path contact: a Sol beside it along its ring does not touch it, one outward does', () => {
+    expect(touchingPairs(layout({ [keyOf(S)]: 'Sol', [keyOf(X)]: 'Kronos' }).hive, ['Saturn', 'Sun'])).toEqual([]);
+    expect(touchingPairs(layout({ [keyOf(OUT)]: 'Sol', [keyOf(X)]: 'Kronos' }).hive, ['Saturn', 'Sun'])).toEqual([[X, OUT]]);
   });
 });
 

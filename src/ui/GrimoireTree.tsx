@@ -1,5 +1,6 @@
-import { arcOf, arcPaths, hiveRates, isAnchor, PATHS, type Concept, type GameState, type Anchor, type PathEnd, type PathName } from '../engine/engine';
+import { arcOf, arcPaths, hiveRates, isAnchor, PATHS, type GameState, type Anchor, type PathEnd, type PathName } from '../engine/engine';
 import { endLabel } from './format';
+import { pathNow } from './inspectReadouts';
 
 /** Where each sephirah stands on the Tree, in grid units: the middle pillar at x 0, Kether at the top. */
 const SEPHIRAH_AT: Readonly<Record<PathEnd, readonly [number, number]>> = {
@@ -33,27 +34,35 @@ const ANCHOR_SIDE: Readonly<Record<Anchor, -1 | 1>> = { Kether: -1, Chokmah: 1, 
 /** Where a path is on the Tree now: active in the layout, possible in this arc, or locked to a later one. */
 export type TreePathState = 'lit' | 'possible' | 'locked';
 
-/** The entry a path on the Tree opens: its own once revealed, first active (spec 14), else Paths. */
-const entryOf = (path: PathName, appeared: readonly Concept[]): Concept => (appeared.includes(path) ? path : 'Paths');
-
 /** A revealed path's one line on hover (spec 14): `ל Lamed · Justice — Locked qliphoth take other qi at 25%`. */
 export const pathHoverLine = (path: PathName): string => {
   const { letter, trump, effect } = PATHS[path];
   return `${letter} ${path} · ${trump} — ${effect}`;
 };
 
+/** The id of a revealed path's row under the Tree, which a click on the Tree scrolls to. */
+const rowId = (path: PathName) => `tree-path-${path}`;
+
+/** Brings a revealed path's row under the Tree into view (spec 15). */
+const scrollToRow = (path: PathName): void => {
+  if (typeof document === 'undefined') return;
+  document.getElementById(rowId(path))?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+};
+
+/** The revealed paths, in the Tree's order: each has been active once, so each has appeared. */
+const revealedPaths = (state: GameState): PathName[] => (Object.keys(PATHS) as PathName[]).filter((p) => state.grimoire.appeared.includes(p));
+
 export interface TreeOfLifeProps {
   state: GameState;
-  /** Opens an entry of the Grimoire, as the list does. */
-  open: (concept: Concept) => void;
 }
 
 /**
  * The Tree of Life (spec 12, Paths in view): the ten sephiroth and the 22
  * paths, engraved gold on ground. A lit path is full gold, a possible one
- * faint, a locked one faint and broken. Each path opens its entry.
+ * faint, a locked one faint and broken. A revealed path scrolls to its row
+ * under the Tree.
  */
-export function TreeOfLife({ state, open }: TreeOfLifeProps) {
+export function TreeOfLife({ state }: TreeOfLifeProps) {
   const lit = new Set(hiveRates(state).paths.map((p) => p.path));
   const possible = new Set(arcPaths(arcOf(state)));
   const stateOf = (path: PathName): TreePathState => (lit.has(path) ? 'lit' : possible.has(path) ? 'possible' : 'locked');
@@ -69,7 +78,7 @@ export function TreeOfLife({ state, open }: TreeOfLifeProps) {
         // A path never yet active is unrevealed: it keeps its effect to itself.
         const revealed = state.grimoire.appeared.includes(path);
         return (
-          <g key={path} class={`tree-path ${at}`} data-tree-path={path} role="button" aria-label={`${letter} ${path} · ${at}`} onClick={() => open(entryOf(path, state.grimoire.appeared))}>
+          <g key={path} class={`tree-path ${at}`} data-tree-path={path} role="button" aria-label={`${letter} ${path} · ${at}`} onClick={() => revealed && scrollToRow(path)}>
             {revealed && <title>{pathHoverLine(path)}</title>}
             <line x1={X(ax)} y1={Y(ay)} x2={X(bx)} y2={Y(by)} />
             <text x={X(ax) + (X(bx) - X(ax)) * letterAt(path)} y={Y(ay) + (Y(by) - Y(ay)) * letterAt(path)} text-anchor="middle" dominant-baseline="central">
@@ -94,5 +103,32 @@ export function TreeOfLife({ state, open }: TreeOfLifeProps) {
         </g>
       ))}
     </svg>
+  );
+}
+
+/**
+ * The revealed paths' rows under the Tree (spec 15), in place of their own
+ * entries: each path's letter and name, trump, ends, effect, and its strength
+ * now. An unrevealed path has no row, so its effect stays its own.
+ */
+export function TreePathRows({ state }: TreeOfLifeProps) {
+  const rates = hiveRates(state);
+  const paths = revealedPaths(state);
+  if (paths.length === 0) return null;
+  return (
+    <ul class="tree-paths" aria-label="Paths revealed">
+      {paths.map((path) => {
+        const { letter, trump, ends, effect } = PATHS[path];
+        return (
+          <li key={path} id={rowId(path)} data-path-row={path}>
+            <p class="tree-path-name">
+              {letter} {path} · {trump} · {endLabel(ends[0])}–{endLabel(ends[1])}
+            </p>
+            <p>{effect}</p>
+            <p class="coda">{pathNow(path, rates)}</p>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

@@ -1,13 +1,14 @@
 import { releaseCapture } from './drag';
-import { multiplierReadout } from './format';
+import { dignityPips, multiplierReadout } from './format';
 import {
   availableVarieties,
-  fedPlanet,
+  hourPlanet,
   levelProgress,
   PLANET_SYMBOL,
   planetAllowance,
   planetDignity,
   planetRectified,
+  practiceHabit,
   remaining,
   remainingSigils,
   sigilAllowance,
@@ -71,14 +72,15 @@ function Ring({ share, rectified }: { share: number; rectified: boolean }) {
   );
 }
 
-/** How many of a planet's five Dignity pips are filled: one per doubling of its hours this hive (1, 3, 7, 15, 31 h), none at none. */
-export const dignityPips = (hours: number): number => (hours > 0 ? Math.min(5, Math.max(1, Math.ceil(Math.log2(1 + hours) - 1e-9))) : 0);
-
-/** A planet's Dignity (spec 14): five small lozenges under its count, filled as `dignityPips`. Its factor is in the planet's name. */
-function Pips({ hours }: { hours: number }) {
+/**
+ * A planet's Dignity (spec 14): five small lozenges under its count, filled as `dignityPips`. Its factor is in the planet's name.
+ * The planet whose habit is being worked (spec 15) gets a sixth, larger lozenge filled gold before them.
+ */
+function Pips({ hours, practice }: { hours: number; practice: boolean }) {
   const on = dignityPips(hours);
   return (
     <span class="pips" aria-hidden="true">
+      {practice && <b class="practice" />}
       {[0, 1, 2, 3, 4].map((i) => (
         <i key={i} class={i < on ? 'on' : undefined} />
       ))}
@@ -98,11 +100,14 @@ function Pips({ hours }: { hours: number }) {
  * it so no other planet moves, each picked up on a click; a press drags from either. With nothing left a planet is muted but
  * keeps its place. A glyph from the hive dropped on the row goes back.
  * In focus and a breather its placing controls are drawn disabled (spec 11).
+ * In every mode the Hour's planet is ringed at its level, and the habit's
+ * planet gets a lozenge by its Dignity (spec 15); their names say so.
  */
 export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, onDragStart, onPickSigil, onDragSigil, returning, onReturn }: PlanetRowProps) {
   const unsealed = unsealedPlanets(state);
   const sigils = allowedSigils(state);
-  const fed = fedPlanet(state);
+  const hour = hourPlanet(state);
+  const habit = practiceHabit(state);
   return (
     <ul class={`planet-row${returning ? ' returning' : ''}`} aria-label="Planets" data-return={returning} onPointerUp={onReturn}>
         {ROW_ORDER.map((planet) => {
@@ -125,15 +130,17 @@ export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, 
           const rectified = planetRectified(state.hive, planet);
           // ☉ has no Dignity (spec 14); a planet with some reads its factor in its name.
           const dignity = planet === 'Sun' ? null : planetDignity(state, planet);
-          // The planet being fed is marked in every mode (spec 13).
-          const cls = ['planet', pressed && 'picked', left <= 0 && 'spent', rectified && 'rectified', planet === fed && 'fed'].filter(Boolean).join(' ');
+          // The Hour and the habit's planet are marked in every mode (spec 15).
+          const isHour = planet === hour;
+          const practice = habit?.planet === planet ? habit : undefined;
+          const cls = ['planet', pressed && 'picked', left <= 0 && 'spent', rectified && 'rectified', isHour && 'hour'].filter(Boolean).join(' ');
           return (
             <li key={planet} class={open ? 'expanded' : undefined}>
               <button
                 type="button"
                 class={cls}
                 data-planet={planet}
-                aria-label={`${glyph} ${planet} · ${left} left${dignity && dignity.hours > 0 ? ` · Dignity ${multiplierReadout(dignity.factor)}` : ''}${rectified ? ` · rectified ×${TUNING.rectified.planet}` : ''}${planet === fed ? ' · fed' : ''}`}
+                aria-label={`${glyph} ${planet} · ${left} left${dignity && dignity.hours > 0 ? ` · Dignity ${multiplierReadout(dignity.factor)}` : ''}${rectified ? ` · rectified ×${TUNING.rectified.planet}` : ''}${practice ? ` · ${practice.name}` : ''}${isHour ? ` · Hour ${glyph}` : ''}`}
                 aria-pressed={several ? undefined : pressed}
                 aria-expanded={several ? open : undefined}
                 // Outside tending it places nothing (spec 11): drawn disabled, a click still shows it in the Inspector.
@@ -151,7 +158,7 @@ export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, 
                 </span>
                 <span class="left">{`${left}/${planetAllowance(state, planet)}`}</span>
                 {/* ☉'s place holds the pips' height empty, so every planet stands level. */}
-                {dignity ? <Pips hours={dignity.hours} /> : <span class="pips none" aria-hidden="true" />}
+                {dignity ? <Pips hours={dignity.hours} practice={!!practice} /> : <span class="pips none" aria-hidden="true" />}
               </button>
               {/* Laid over the row beside the planet, so no other planet moves along (spec 10). */}
               {open && (

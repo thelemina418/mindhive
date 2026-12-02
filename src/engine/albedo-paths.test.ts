@@ -124,7 +124,9 @@ describe('Yod (♃–☉): sources emit +10% per ring from the Heart, × strengt
   it('a ring-2 Sol emits ×1.2 and a ring-3 Sol ×1.3, against Ares in Zeus’s place', () => {
     // Ares passes qi unchanged and, with no target, Lamed changes nothing: only Zeus's ×1.5 and Yod differ.
     expect(near(honey(at([B, 'Sol'], [A, 'Zeus'])).div(honey(at([B, 'Sol'], [A, 'Ares']))), 1.5 * 1.2)).toBe(true);
-    expect(near(honey(at([C, 'Sol'], [B, 'Ares'], [A, 'Zeus'])).div(honey(at([C, 'Sol'], [B, 'Ares'], [A, 'Ares']))), 1.5 * 1.3)).toBe(true);
+    // On ring 3, Zeus on 3,-1 borders Sol on C, and B on its route.
+    const ZEUS_BY_C: Hex = { q: 3, r: -1 };
+    expect(near(honey(at([C, 'Sol'], [B, 'Ares'], [A, 'Ares'], [ZEUS_BY_C, 'Zeus'])).div(honey(at([C, 'Sol'], [B, 'Ares'], [A, 'Ares'], [ZEUS_BY_C, 'Ares']))), 1.5 * 1.3)).toBe(true);
   });
 
   it('scales with strength: two Zeuses make 1 + 0.1 × 1.3466 on a ring-1 Sol', () => {
@@ -152,7 +154,8 @@ describe('Kaph (♃–♀): qliphoth in the outer ring drain 50% less, × streng
   });
 
   it('scales with strength: two ♀ leave each ring-3 qliphah 5% × (1 − 0.5 × 1.3466)', () => {
-    expect(drainOnB([NW_OF_A, 'Zeus'], [SW_OF_A, 'Aphrodite'])).toBeCloseTo(0.1 + 0.15 * (1 - 0.5 * (1 + 0.5 * Math.log(2))), 9);
+    // The second ♀ on 0,-1 borders Zeus, and not B.
+    expect(drainOnB([NW_OF_A, 'Zeus'], [{ q: 0, r: -1 }, 'Aphrodite'])).toBeCloseTo(0.1 + 0.15 * (1 - 0.5 * (1 + 0.5 * Math.log(2))), 9);
   });
 
   it('leaves the qliphoth inside the outer ring draining as before', () => {
@@ -203,8 +206,6 @@ describe('Lamed (♂–☉): element-locked qliphoth take qi of another tint at 
   const LOCKED: Hex = { q: 1, r: -1 };
   /** Ring 1, beside A, off the route of Sol on A. */
   const SW_OF_A: Hex = { q: 0, r: 1 };
-  /** Ring 1, beside SW_OF_A only. */
-  const BEYOND: Hex = { q: -1, r: 1 };
   /** Sol on A diverting raw qi into LOCKED, locked to `lock`, with `more` off the route. */
   const rates = (lock: Element | null, ...more: [Hex, Variety][]) =>
     hiveRates(layout({ glyphs: at([A, 'Sol'], ...more), target: LOCKED, locks: lock ? { [keyOf(LOCKED)]: lock } : {} }));
@@ -224,8 +225,9 @@ describe('Lamed (♂–☉): element-locked qliphoth take qi of another tint at 
   });
 
   it('scales with strength: two ♂ count 25% × 1.3466', () => {
-    const lamed = rates('Water', [SW_OF_A, 'Ares'], [BEYOND, 'Ares']);
-    const unlocked = rates(null, [SW_OF_A, 'Ares'], [BEYOND, 'Ares']);
+    // The second ♂ on 1,1, beside A and off its route.
+    const lamed = rates('Water', [SW_OF_A, 'Ares'], [{ q: 1, r: 1 }, 'Ares']);
+    const unlocked = rates(null, [SW_OF_A, 'Ares'], [{ q: 1, r: 1 }, 'Ares']);
     expect(near(lamed.diversion[keyOf(LOCKED)]!.div(unlocked.diversion[keyOf(LOCKED)]!), 0.25 * (1 + 0.5 * Math.log(2)))).toBe(true);
   });
 

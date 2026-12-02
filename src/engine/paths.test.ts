@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { apply, hiveRates, initialState, keyOf, PATHS, type Action, type GameState, type Hex, type Variety } from './engine';
+import { apply, hiveRates, initialState, keyOf, touchingPairs, PATHS, type Action, type GameState, type Hex, type Variety } from './engine';
+import { laid } from './spirit.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -27,7 +28,7 @@ const remove = (cell: Hex): Action => ({ type: 'remove', cell, at: 0 });
 const names = (s: GameState) => hiveRates(s).paths.map((p) => p.path);
 
 describe('Samekh (☉–☽)', () => {
-  it('is active while a ☉ glyph and a ☽ glyph share a component, at strength 1 for one link', () => {
+  it('is active while a ☉ glyph borders a ☽ glyph, at strength 1 for one link', () => {
     const paths = hiveRates(run(initialState(), place('Sol', A), place('Luna', B))).paths;
     expect(paths.map((p) => [p.path, p.strength])).toEqual([['Samekh', 1]]);
   });
@@ -43,7 +44,7 @@ describe('Samekh (☉–☽)', () => {
     expect(names(run(both, remove(B)))).toEqual([]);
   });
 
-  it('turns off when the chain between them is broken', () => {
+  it('turns off when the ☉ beside the ☽ is removed, though another ☉ remains', () => {
     const chain = run(opened(C), place('Sol', A), place('Sol', B), place('Luna', C));
     expect(names(chain)).toEqual(['Samekh']);
     expect(names(run(chain, remove(B)))).toEqual([]);
@@ -54,25 +55,59 @@ describe('Samekh (☉–☽)', () => {
   });
 });
 
+describe('the contact rule (spec 15)', () => {
+  it('lights no path for two glyphs joined only through a glyph of a third planet', () => {
+    const s = run(opened(C), place('Sol', A), place('Hermes', B), place('Luna', C));
+    expect(names(s)).not.toContain('Samekh');
+  });
+
+  it('lights a path across a run of Conduits alone, one link per touching pair', () => {
+    const { hive } = laid({ '1,0': 'Sol', '2,0': 'Conduit', '3,0': 'Conduit', '4,0': 'Luna' });
+    expect(touchingPairs(hive, ['Sun', 'Moon'])).toEqual([[{ q: 1, r: 0 }, { q: 4, r: 0 }]]);
+  });
+
+  it('lights none where the run holds a glyph between the Conduits', () => {
+    const { hive } = laid({ '1,0': 'Sol', '2,0': 'Conduit', '3,0': 'Hermes', '4,-1': 'Conduit', '4,-2': 'Luna' });
+    expect(touchingPairs(hive, ['Sun', 'Moon'])).toEqual([]);
+  });
+
+  it('counts a Thoth jump across one empty cell as bordering', () => {
+    expect(touchingPairs(laid({ '1,0': 'Thoth', '3,0': 'Luna' }).hive, ['Mercury', 'Moon'])).toEqual([[{ q: 1, r: 0 }, { q: 3, r: 0 }]]);
+    expect(touchingPairs(laid({ '1,0': 'Hermes', '3,0': 'Luna' }).hive, ['Mercury', 'Moon'])).toEqual([]);
+  });
+
+  it('counts a Nogah link to a cell two steps away between the lines as bordering', () => {
+    // 1,0 + (1,0) + (1,−1): the cell between E and NE, two steps from Nogah.
+    expect(touchingPairs(laid({ '1,0': 'Nogah', '3,-1': 'Luna' }).hive, ['Venus', 'Moon'])).toEqual([[{ q: 1, r: 0 }, { q: 3, r: -1 }]]);
+    expect(touchingPairs(laid({ '1,0': 'Aphrodite', '3,-1': 'Luna' }).hive, ['Venus', 'Moon'])).toEqual([]);
+  });
+});
+
 describe('path strength', () => {
-  const D: Hex = { q: 4, r: 0 };
+  const NE: Hex = { q: 2, r: -1 };
+  const NW: Hex = { q: 1, r: -1 };
   const strength = (s: GameState) => hiveRates(s).paths.find((p) => p.path === 'Samekh')?.strength;
 
-  it('counts each distinct (☉, ☽) pair in the component: 2 links is 1 + 0.5·ln 2 ≈ 1.3466', () => {
-    const s = run(opened(C), place('Sol', A), place('Sol', B), place('Luna', C));
+  it('counts each touching (☉, ☽) pair: two ☉ beside one ☽ is 2 links, 1 + 0.5·ln 2 ≈ 1.3466', () => {
+    const s = run(opened(NE), place('Sol', A), place('Sol', NE), place('Luna', B));
     expect(strength(s)).toBeCloseTo(1.346574, 6);
   });
 
-  it('is ≈ 1.6931 for 4 links (two ☉ and two ☽)', () => {
-    const s = run(opened(C, D), place('Sol', A), place('Sol', B), place('Luna', C), place('Luna', D));
+  it('is ≈ 1.6931 for 4 links: two ☉ and two ☽, each ☉ beside each ☽', () => {
+    const s = run(opened(NE, NW), place('Sol', A), place('Sol', NE), place('Luna', B), place('Luna', NW));
     expect(strength(s)).toBeCloseTo(1.693147, 6);
-    expect(hiveRates(s).paths[0]!.links).toHaveLength(4);
+    expect(hiveRates(s).paths[0]!.pairs).toHaveLength(4);
   });
 
-  it('counts only the pairs within one component, taking the strongest', () => {
-    // A ☉–☽ pair east of the Heart and another west of it: two components of one link each.
+  it('counts touching pairs across the whole hive, not within one chain', () => {
+    // A ☉–☽ pair east of the Heart and another west of it: two links.
     const W2: Hex = { q: -2, r: 0 };
     const s = run(opened(WEST, W2), place('Sol', A), place('Luna', B), place('Sol', WEST), place('Luna', W2));
+    expect(strength(s)).toBeCloseTo(1.346574, 6);
+  });
+
+  it('does not count a ☉ two cells from the ☽, though one chain holds both', () => {
+    const s = run(opened(C), place('Sol', A), place('Sol', B), place('Luna', C));
     expect(strength(s)).toBe(1);
   });
 });
@@ -86,9 +121,10 @@ describe('Ayin (☉–☿): Sol emission +50% × strength', () => {
     eqTo(hiveRates(s).honey, 2.4);
   });
 
-  it('scales with strength: two ☿ give 1 + 0.5 × 1.3466 qi/s, ×2 and drained 20% ≈ 2.6773 honey/s', () => {
-    const s = run(opened(C), place('Sol', A), place('Hermes', B), place('Hermes', C));
-    eqTo(hiveRates(s).honey, 2.677259);
+  it('scales with strength: two ☿ beside Sol give 1 + 0.5 × 1.3466 qi/s, ×2 and drained 15% ≈ 2.8446 honey/s', () => {
+    // The second Hermes, on 2,-1, borders A, which now borders three sealed cells.
+    const s = run(opened({ q: 2, r: -1 }), place('Sol', A), place('Hermes', B), place('Hermes', { q: 2, r: -1 }));
+    eqTo(hiveRates(s).honey, 1.673287 * 2 * 0.85);
   });
 
   it('acts on every Sol in the hive, not only those in its component', () => {
@@ -117,16 +153,17 @@ describe('Nun (☉–♀): stranded qi decays into the nearest route at 20% × s
     eqTo(hiveRates(s).honey, 1.92);
   });
 
-  it('scales with strength: two ♀ make 0.2 × 1.3466 × 2 × 0.8 ≈ 0.4309 more', () => {
-    const s = run(opened(FAR, { q: 2, r: 1 }), place('Sol', A), place('Aphrodite', B), place('Aphrodite', { q: 2, r: 1 }), place('Sol', FAR));
-    eqTo(hiveRates(s).honey, 2.030904);
+  it('scales with strength: two ♀ beside Sol make 0.2 × 1.3466 × 2 × 0.85 ≈ 0.4578 more', () => {
+    // The second ♀, on 1,1, borders A, which now borders three sealed cells: Sol on A makes 2 × 0.85.
+    const s = run(opened(FAR, { q: 1, r: 1 }), place('Sol', A), place('Aphrodite', B), place('Aphrodite', { q: 1, r: 1 }), place('Sol', FAR));
+    eqTo(hiveRates(s).honey, 1.7 + 0.2 * 1.346574 * 2 * 0.85);
   });
 
   it('carries the decayed qi through Luna downstream, fixing its share into Tide in focus', () => {
     // Sol on B routes through Luna on A; FAR's nearest route cell is B (distance 2): 0.2 → ×2,
     // drained 10% → 0.36 into Luna, which fixes 30% and passes the rest, drained 20%.
     const s = run(opened(FAR, { q: 2, r: 1 }), place('Sol', B), place('Luna', A), place('Aphrodite', { q: 2, r: 1 }), place('Sol', FAR));
-    expect(names(s)).toEqual(['Samekh', 'Nun', 'Tzaddi']); // Tzaddi needs a target
+    expect(names(s)).toEqual(['Samekh', 'Nun']); // ♀ on 2,1 does not touch Luna on A
     eqTo(hiveRates(s).tide, 0.54 + 0.108);
     eqTo(hiveRates(s).honey, 1.008 + 0.2016);
   });
@@ -139,8 +176,8 @@ describe('Nun (☉–♀): stranded qi decays into the nearest route at 20% × s
 
 describe('paths that change no rate without a target', () => {
   it('lists Resh, Tzaddi and Peh as active while changing no rate', () => {
-    // Sol on W routes alone (2 qi/s, drained 25%: 1.5 honey/s); ☿ ☽ ♀ east of the Heart form their own component.
-    const s = run(opened(WEST, C), place('Sol', WEST), place('Hermes', A), place('Luna', B), place('Aphrodite', C));
+    // Sol on W routes alone (2 qi/s, drained 25%: 1.5 honey/s); ☿ ☽ ♀ east of the Heart each touch the other two.
+    const s = run(opened(WEST, { q: 2, r: -1 }), place('Sol', WEST), place('Hermes', A), place('Luna', B), place('Aphrodite', { q: 2, r: -1 }));
     expect(names(s)).toEqual(['Resh', 'Tzaddi', 'Peh']);
     expect(hiveRates(s).honey.toNumber()).toBe(1.5);
     expect(hiveRates(s).tide.toNumber()).toBe(0);

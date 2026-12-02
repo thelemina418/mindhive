@@ -19,6 +19,8 @@ import {
   type Hex,
 } from '../engine/engine';
 import { gt, gte, mul } from '../engine/num';
+import { arcOf } from '../engine/arc';
+import { activePaths } from '../engine/paths';
 import { FOCUS_SECONDS, type Player } from './run';
 import {
   buyCheapestAffordable,
@@ -48,12 +50,16 @@ function chainSteps(state: GameState, cell: Hex): number | null {
   return chain ? chain.length - 1 : null;
 }
 
+/** The touching pairs on the hive's lit paths (spec 15): each lit path's, summed. */
+const pairsTouching = (state: GameState): number => activePaths(state.hive, arcOf(state)).reduce((n, p) => n + p.pairs.length, 0);
+
 /**
  * Places every glyph and sigil the allowance has room for, only through
  * `apply`, each on a free cell joined to the Heart: sources first, each on
- * the joined free cell with the longest chain, extending that route; then
- * the rest, each on the joined free cell nearest the Heart. `cellsWithin`
- * order breaks ties. A piece with no joined free cell stays unplaced. An
+ * the joined free cell with the longest chain, extending that route, the one
+ * adding the most touching pairs on a tie (spec 15); then the rest, each on
+ * the joined free cell nearest the Heart, the one adding the most touching
+ * pairs on a tie. `cellsWithin` order breaks the ties left. A piece with no joined free cell stays unplaced. An
  * empty hive, the opening one or one a swarm founds, is laid out as the
  * tutorial shows: one non-source first, Luna on A beside the Heart, then
  * Sol on B behind it, and the rest as above.
@@ -69,10 +75,14 @@ function placeOnJoinedCells(state: GameState, at: number): GameState {
       .map((cell) => ({ cell, steps: chainSteps(s, cell) }))
       .filter((j): j is { cell: Hex; steps: number } => j.steps !== null);
     if (joined.length === 0) continue;
-    // Strictly better replaces, so ties keep cellsWithin order.
-    const pick = isSource(piece)
-      ? joined.reduce((a, b) => (b.steps > a.steps ? b : a))
-      : joined.reduce((a, b) => (ring(b.cell) < ring(a.cell) ? b : a));
+    // The rule's own measure first: longest chain for a source, nearest ring for the rest.
+    const measure = (j: { cell: Hex; steps: number }) => (isSource(piece) ? -j.steps : ring(j.cell));
+    const best = Math.min(...joined.map(measure));
+    // Touching pairs break the tie; strictly more replaces, so the ties left keep cellsWithin order.
+    const pick = joined
+      .filter((j) => measure(j) === best)
+      .map((j) => ({ ...j, pairs: pairsTouching(put(s, piece, j.cell, at)) }))
+      .reduce((a, b) => (b.pairs > a.pairs ? b : a));
     s = put(s, piece, pick.cell, at);
   }
   return s;

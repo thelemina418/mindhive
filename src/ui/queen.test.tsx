@@ -12,9 +12,9 @@ const swarmed = (jelly: number, queen: GameState['queen'] = {}, state: GameState
   reveal({ ...state, swarms: 1, royalJelly: D(jelly), queen, bivouac: true });
 
 /** One render of the App, its dispatches collected; the Queen row's buttons by item. */
-const ui = (state: GameState, inspected = signal<Inspected | null>(null)) => {
+const ui = (state: GameState, inspected = signal<Inspected | null>(null), glance = signal<Inspected | null>(null)) => {
   const sent: Action[] = [];
-  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, begin: signal(null) });
+  const tree = App({ state: signal(state), dispatch: (a) => sent.push(a), now: () => 1234, picked: signal(null), drag: signal(null), inspected, glance, begin: signal(null) });
   const rows = findAll(tree, (n) => n.props['aria-label'] === 'Queen row');
   const items = findAll(rows, (n) => n.type === 'button');
   const item = (name: string) => items.find((b) => b.props['data-queen'] === name)!;
@@ -100,9 +100,11 @@ describe('a Queen item in the Inspector', () => {
 
   it.each(['onPointerEnter', 'onFocus'])('previews an item on %s without buying it', (event) => {
     const inspected = signal<Inspected | null>(null);
-    const u = ui(swarmed(100), inspected);
+    const glance = signal<Inspected | null>(null);
+    const u = ui(swarmed(100), inspected, glance);
     (u.item('multiplier').props[event] as () => void)();
     expect(u.sent).toEqual([]);
-    expect(inspected.value).toBe('multiplier');
+    expect(glance.value).toBe('multiplier');
+    expect(inspected.value).toBeNull();
   });
 });

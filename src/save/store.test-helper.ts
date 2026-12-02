@@ -38,7 +38,7 @@ export const played: GameState = {
   habitCount: 3,
   heldSinceBivouac: ['Mercury', 'Moon'],
   planetTime: { Sun: 5400, Moon: 600 },
-  session: { mode: 'focus', since: 1_700_000_000_000, habit: 'h3', minutes: 50, trusted: 600, made: D(1200), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, stretch: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
+  session: { mode: 'focus', since: 1_700_000_000_000, habit: 'h3', hour: 'Moon', minutes: 50, trusted: 600, made: D(1200), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, dignity: {}, diverted: D(0), stone: D(0) }, stretch: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, dignity: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
   clock: 1_700_000_600_000,
   // The running session's honey so far is all this hive has made (the honey held is edited in).
   hiveHoney: D(1200),
@@ -51,8 +51,8 @@ export const owingReport: GameState = {
   ...played,
   credited: 1800,
   visible: false,
-  session: { ...played.session, provisional: { awaySeconds: 90, held: D(90), tide: D(27), planets: { Moon: 90 }, diverted: D(22.5), stone: D(0) } },
-  honesty: { awaySeconds: 300, held: D('3e300'), tide: D('1e299'), planets: { Sun: 300 }, diverted: D('1e280'), stone: D(0) },
+  session: { ...played.session, provisional: { awaySeconds: 90, held: D(90), tide: D(27), planets: { Moon: 90 }, dignity: { Moon: 90 }, diverted: D(22.5), stone: D(0) } },
+  honesty: { awaySeconds: 300, held: D('3e300'), tide: D('1e299'), planets: { Sun: 300 }, dignity: {}, diverted: D('1e280'), stone: D(0) },
 };
 
 /** `owingReport` as a save from before held diversion loads it: none held. */

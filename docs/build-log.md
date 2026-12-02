@@ -2640,3 +2640,115 @@ The player chose **B · Letters by the map** from the prototype (#119).
 - **Where the letters sit.** The column always fits the map's height. From 1024 wide down, where the map fills its width, the column covers the edge of the outermost ring, mostly fog. On phones the row covers the top edge of the topmost cells. Panning moves them clear.
 
 The screenshots were not committed.
+
+## 15: The Hour, paths by contact, and the Grimoire's sections
+
+### #125 Paths by contact
+
+- **The rule** (`linksBetween` in `paths.ts`). Two ends touch where a glyph of one is one `stepsOn` step from a glyph of the other, or Conduits alone join them. The step is the router's own: a neighbour, a Thoth jump, a Helios line or a Nogah link, and Kronos, Shabbathai and Kaiwan close the sides they close for routes. A chain through any other glyph no longer counts. Links are the touching pairs over the whole hive, so `components` went: strength is `1 + 0.5·ln(links)` with no strongest component and no cap.
+- **Helios** counts as bordering along its line, as it does for routes. The spec names Thoth and Nogah. Helios is the other link `stepsOn` makes, and leaving it out would make path contact and routing disagree.
+- **Anchors.** Kether is the Heart, touched from beside it or by a Conduit run from it. Chokmah is the Supernals cell, touched on it, beside it or by a run. Malkuth is a ring-5 cell other than the Supernals cell, touched by a glyph on one or by a run with a Conduit on one. A lone ☽ glyph on ring 5 is now ☽–ring 5, which #56 and #58 ruled out. Aleph lights only where Conduits alone join the Heart to the Supernals cell. `anchorCells` went with the components. `mechanics-rubedo.md` records the rule and marks #56–#58's readings superseded.
+- **The cells a path lies on** (`pathCells`, spec 13) are its links' cells and the Conduits of a shortest run between them. A free cell is never on a lit path now, so a held glyph's preview draws only the paths it would light or strengthen.
+- **Copy.** The unlit readout asks for contact: `Needs a ☿ glyph touching ☉`, `Needs ☉ and ☽ to touch`, `Needs a ♄ glyph beside the Heart`, `Needs a ♃ glyph on or beside the Supernals`, `Needs a ☽ glyph on ring 5`, `Needs Conduits from the Heart to the Supernals`. The Paths, Conduit, Thoth, Helios and Nogah entries and every path entry say the contact rule. `02-hive.md` step 5, `mechanics-nigredo.md` and an amendment to `08-rubedo.md` say it too. 08 itself had no anchor rule, so the amendment states it.
+- **Tests** moved off chains: the anchor fixtures use Conduit runs, the ♄ restriction tests check that ♄'s closed sides refuse contact, and the strength fixtures place glyphs side by side.
+
+**The plain player's placement.** A source still takes the joined free cell with the longest chain, and any other piece the one nearest the Heart. A tie on either now goes to the cell adding the most touching pairs on lit paths (`touchingPairs`), then `cellsWithin` order. Seeking pairs first, before nearness, was tried and dropped: seed 5's ♃ moved to 64.2h, out of 15–60h, and seeds 1, 7 and 42 crossed past 145h.
+
+**Pace** (plain, 270h, credited hours, hive; #117's runs → now):
+
+| Seed | ☿ (3–5h) | ♀ (6–9h) | First swarm (8–10h) | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum reached (50–60h) | ♄ unsealed (60h ± 3h) | Abyss crossed (125–145h) | The Stone (235–265h) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 4.2 | 7.5 → 8.3 | 10.0 → **10.8** | 21.7 → 18.3, h2 | 26.7 → 27.5, h4 | 60.8 → **63.3** | 62.5 → **64.2**, h9 | **145.8** → 140.0, h14 | 241.7 → 236.7, h21 |
+| 4 | 4.2 | 6.7 → 8.3 | 9.2 → 10.0 | 16.7 → 20.0, h3 | 33.3 → 30.0, h5 | **64.2** → 55.0 | **65.0** → 61.7, h9 | 131.7 → 142.5, h14 | 240.0 → 264.2, h22 |
+| 5 | 4.2 | 6.7 | **10.8** | 21.7, h3 | 31.7 → 41.7, h7 | **60.8** → **64.2** | 61.7 → **66.7**, h10 | 139.2 → **153.3**, h15 | 245.0 → **268.3**, h23 |
+| 7 | 4.2 | 6.7 | 8.3 | 14.2 → 29.2, h5 | 26.7 → 30.0, h5 | **65.8** → 60.0 | **66.7** → **65.8**, h10 | 134.2 → 133.3, h14 | 246.7 → 255.0, h23 |
+| 42 | 4.2 | 6.7 → **5.8** | 8.3 → 9.2 | 16.7 → 19.2, h3 | 19.2 → 40.8, h7 | **65.8** → 60.0 | **67.5** → **65.8**, h10 | 134.2 → 142.5, h15 | 245.8 → 255.8, h23 |
+
+**Left their target** (were inside it before):
+- **Seed 1, first swarm at 10.8h** (8–10h). The same rule with the old placement also gives 10.8h, so it is the rule, not the placement: fewer Nigredo paths are lit.
+- **Seed 1, ♄ unsealed at 64.2h** (60h ± 3h).
+- **Seed 5, the crossing at 153.3h** (125–145h) **and the Stone at 268.3h** (235–265h).
+- **Seed 42, ♀ at 5.8h**, before 6–9h.
+
+**Came inside**: seed 1's crossing (140.0h), seed 4's ♄ sanctum and ♄ unsealed (55.0h, 61.7h), seed 7's ♄ sanctum (60.0h), seed 42's ♄ sanctum (60.0h).
+
+**Not re-derived.** The spec re-derives the path effects and resistance tables when a plain-player arc hour leaves its target, and four have. That derivation (ADR 0005, as in #48) is a scan of the tables over the five seeds and a ruling on what to give up. It is left for a ticket of its own, with these runs as its starting point.
+
+**The searching player's guard fails on seed 7**: it unseals ♂ in hive 2, the plain player in hive 5 (29.2h, 14.2h before). That seed's guard is skipped, with the reason, until the re-derivation.
+
+**Pins re-recorded**: `registry.test.ts` (the review-fix runs, First swarm and the Albedo arc, both players), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones), and `run.test.ts`'s seed-42 swarm at 9.2h. **Skipped**, with the reason in the test: the Stone inside 235–265h (seed 5 at 268.3h), and the searching guard on seed 7. The crossing and ♄-unsealed checks stay skipped, as since #110.
+
+### #124 The Hour
+
+**Built**
+- **Engine.** A focus session has an **Hour** (`Session.hour`): any unsealed planet but ☉ (`hourPlanets`, `isHourPlanet`). Its credited time levels the Hour's planet, and ☉ as before; its habit's planet builds Dignity. Held away time (`Away`) now keeps the two apart: `planets` for level, by the Hour, and `dignity`, by the habit. Both count only once answered Working. Each session's history entry and report record its `hour`.
+- **The plan** holds `hour`, null until one is chosen. `planHour(state, habit)` reads the Hour a begin would use: a habit not yet worked, newly chosen, brings its own planet; otherwise the plan's Hour, so changing the habit leaves it; else the habit's planet; else ☽. `setPlan` takes `hour` and is refused for ☉ or a sealed planet; `beginFocus` takes an optional `hour`, the plan's when absent.
+- **The Begin sheet** has an **Hour** select under the habit and reads both planets beneath it: `Running · ♂ Dignity ×1.12 · Hour ♃ (3 → 4 in 1.6 h)`, or `No habit · Hour ☽ (0 → 1 in 0.5 h)`. The Hour is written to the plan as it changes. The habit select's `No habit · ☉` is now `No habit`.
+- **The planet row** rings the Hour's planet: its outline heavier, its level ring's track at full stroke and its arc wider. The habit's planet gets a larger gold lozenge before its five Dignity pips. Both hold in tending (the plan's), focus (the session's) and a breather (the session that banked it). Their names read `· Running` and `· Hour`. The `fed` class, its CSS and the `fedPlanet` selector are gone.
+- **Save v29.** Past sessions, a session report shown, the plan and a session under way take their habit's planet as their Hour. Sessions with no habit, or a habit still on ☉ awaiting the Re-attunement, take none. Held time's Dignity share is its level share, less ☉'s.
+
+**Improvised**
+- **"A habit with no Hour chosen yet"** is read as a habit never worked: choosing one moves the Hour to its planet, as the acceptance's "a new habit's first plan starts on its planet" says. Choosing a habit already worked leaves the Hour.
+- **A plan with no habit and no Hour** begins on ☽, the first planet that may be one, so a no-habit session always has an Hour.
+- **The engine accepts `hour: null`** on `beginFocus`: a session with no Hour, which levels ☉ alone, as old saves' no-habit sessions did. Only the pace's plain player sends it, for its no-habit session, so its runs don't move. The Begin sheet always sends an Hour.
+- **A new game's ☽ reads as the Hour** in the planet row, since that is where its first session would level.
+- A habit being made inline brings its planet as the draft's Hour, but the Hour is written to the plan only once the habit exists, as the habit is.
+
+**Pace.** `runPace` takes `hour` (`HourRule`): `habit`, the plain player's and the default, or `nearest`, the searching player's (`PLAYER_HOUR`). The CLI applies it. `nearestHour` picks the planet that may be an Hour with the fewest credited hours to its next level, which brings its next allowance or variety, the first unsealed on a tie. The pace test files' searching runs keep the `habit` rule, as #118 kept their rotation, so their pins still isolate the tending moves.
+
+**Runs**
+- **Plain** (`npm run pace`, seed 1, 270h): the report is identical, line for line, to the integration branch's without this ticket, both before and after #125's paths by contact merged. No level table moved.
+- **Searching** (`npm run pace -- --player searching --hours 145`, seed 1), reported only, nothing tuned to it. *Before* is the integration branch, which levels only its one habit's planet, ☽; *Hour* aims at the nearest level. Run before and after #125's paths by contact merged; the pre-#125 *before* matches #118's seed-1 row.
+
+| Seed 1 | ☿ | ♀ | First swarm | ♂ | ♃ | ♄ sanctum reached | ♄ unsealed | Binah lit | Abyss crossed |
+|---|---|---|---|---|---|---|---|---|---|
+| Before #125, before | 4.2 | 8.3 | 11.7 | 18.3, h3 | 19.2, h3 | 66.7 | 75.8, h10 | 138.3 | 140.0, h14 |
+| Before #125, Hour | 4.2 | 7.5 | 10.8 | 18.3, h3 | 25.0, h4 | 63.3 | 70.0, h10 | — | 129.2, h14 |
+| After #125, before | 4.2 | 8.3 | 11.7 | 18.3, h3 | 19.2, h3 | 64.2 | 73.3, h10 | — | 137.5, h14 |
+| After #125, Hour | 4.2 | 7.5 | 10.8 | 18.3, h3 | 19.2, h3 | 68.3 | 74.2, h10 | 133.3 | 135.0, h14 |
+
+Aiming the Hour spreads the levels across every unsealed planet, so allowance and varieties come sooner: ♀ and the first swarm come a cycle sooner in both. Past that the arc hours move by a few hours either way: on the merged code ♄ is unsealed 0.9h later and the Abyss crossed 2.5h sooner. ☿ is not early (4.2h), so `earlyMercury` holds. No arc hour arrives before its target, and no table was re-derived.
+
+### #133 The tables re-derived for paths by contact
+
+The maintainer ruled (2026-12-02) that the re-derivation happens in this spec. The tables are re-derived from the plain player's pace (ADR 0005). No target moved and no path effect number changed.
+
+**Final numbers** (`TUNING`):
+
+| What | Value | Was |
+|---|---|---|
+| Nigredo ring 2 | 7 000 | 10 000 |
+| Nigredo ☿ sanctum | ×24/7 (24 000, unchanged) | ×2.4 |
+| Nigredo ♀ sanctum | ×21.5/7 (21 500) | ×2 (20 000) |
+| Albedo ring 3 | 35 000 | 45 000 |
+| Albedo ♂ sanctum | ×16 (560 000) | ×30 (1 350 000) |
+| Albedo ♃ sanctum | ×80 (2 800 000) | ×80 (3 600 000) |
+| Albedo ♄ sanctum | ×60 (2 100 000) | ×40 (1 800 000) |
+| `saturnJelly` | 555 | 615 |
+
+`abyssJelly` (1 365), Citrinitas's and Rubedo's tables, the Stone's royal jelly and every path's number are unchanged.
+
+**What was decided, and why**
+- **Nigredo: ring 2 lower, ♀ a little higher.** With fewer Nigredo paths lit, ring 2 at 10 000 held seeds 1 and 5's first hive to 10.8h. Lowering ring 2 brings it in, but ♀ at 20 000 then falls at 5.8h on seed 42. A grid of ring 2 at 5 000–12 000 against ♀ at 20 000–30 000 and ☿ at 21 000–27 000 (about 70 tables, 12h) found ♀ 21 300–22 500 with ring 2 5 000–7 000 inside 6–9h and 8–10h on every seed. ☿ at 27 000 put seed 7's ☿ at 5.0h, the window's edge. Ring 2 7 000 was then chosen over 6 000 for Albedo's sake (below): it moves seed 7's first swarm from 8.3h to 9.2h, and that hour decides the ♂ guard.
+- **♂ ×16, ring 3 35 000: the floor on seed 4 against the guard on seed 7.** The plain player's ♂ hive flips with ♂'s absolute resistance. Seed 4 unseals ♂ in hive 2 at 13.3h, before 15h, below about 525 000. Seed 7 unseals it in hive 4 above about 490 000, against the searching player's hive 2. Across ring 3 at 30 000–45 000, ring 2 at 12 000–30 000, Albedo's ring 1, ☿ and ♀, ♃ ×50–×200, `swarmFactor` 1.03–1.08, the Queen's conquest step 3–5 and the Albedo and Nigredo paths at ×0.5 and ×2, no table met both with Nigredo's ring 2 at 6 000: seed 7 either took ♂ in hive 2 (12.5–14.2h, before 15h) or hive 4. With ring 2 at 7 000 seed 7's hive 2 ends later, and ♂ at 550 000–560 000 is unsealed in hive 3 on every seed.
+- **The path numbers move nothing here.** Teth, Lamed, Yod, Kaph, Mem, Tzaddi, Peh and Nun at ×0.5 or ×2 leave seeds 4 and 7's ♂ where they were. Ayin ×2 and Tzaddi ×2 move seed 4's ♂ to 13.3h, and Ayin ×2 moves seed 7's ♀ to 5.8h. The ticket allowed either lever, and the tables alone met every target, so no path number changed.
+- **`saturnJelly` 555, ♄ ×60.** As in #89, the ♄ hour follows the swarm that maps the sanctum. With the new Albedo table the plain player pays 550–563 at the swarm founding the hive at 53.3–57.5h on all five seeds, and 539–550 or less at the one before. ♄ at ×40 left seed 42 falling at 55.0h, a cycle after the sanctum is reached. ×55–×70 give the same hours on every seed, and ×60 is in the middle.
+- **`abyssJelly` kept.** The crossing hive is founded once 1 365 is paid. The plain player pays 1 207–1 309 at the swarm before it and 1 399–1 503 at that swarm, so any total from 1 310 to 1 399 keeps every seed's crossing hive.
+
+**Pace** (plain, credited hours, hive; #125's runs → now):
+
+| Seed | ☿ (3–5h) | ♀ (6–9h) | First swarm (8–10h) | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum reached (50–60h) | ♄ unsealed (60h ± 3h) | Abyss crossed (125–145h) | The Stone (235–265h) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 4.2 | 8.3 → 7.5 | **10.8** → 10.0 | 18.3 → 19.2, h3 | 27.5 → 29.2, h5 | **63.3** → 55.8 | **64.2** → 58.3, h9 | 140.0 → 140.0, h14 | 236.7 → 250.0, h22 |
+| 4 | 4.2 | 8.3 → 7.5 | 10.0 → 9.2 | 20.0 → 16.7, h3 | 30.0 → 17.5, h3 | 55.0 → 53.3 | 61.7 → 60.8, h8 | 142.5 → 140.0, h13 | 264.2 → 246.7, h20 |
+| 5 | 4.2 | 6.7 | **10.8** → 10.0 | 21.7 → 19.2, h3 | 41.7 → 40.0, h7 | **64.2** → 55.0 | **66.7** → 60.8, h9 | **153.3** → 135.0, h14 | **268.3** → 251.7, h22 |
+| 7 | 4.2 | 6.7 | 8.3 → 9.2 | 29.2, h5 → 20.0, h3 | 30.0 → 29.2, h5 | 60.0 → 59.2 | **65.8** → 61.7, h9 | 133.3 → 140.0, h14 | 255.0 → 243.3, h22 |
+| 42 | 4.2 | **5.8** → 6.7 | 9.2 → 10.0 | 19.2 → 18.3, h3 | 40.8 → 20.0, h3 | 60.0 → 56.7 | **65.8** → 59.2, h8 | 142.5 → 142.5, h13 | 255.8 → 253.3, h21 |
+
+**Met**: every plain-player arc hour inside its window on all five seeds, for the first time since #110.
+
+**The searching player's ♂ guard** (60h, the guard test's runs): it unseals ♂ in hives 3, 2, 3, 2 and 2 on seeds 1, 4, 5, 7 and 42, against the plain player's hive 3 on each. Seed 7's guard holds again. The searching guards over the crossing and the Stone (`PACE_SEARCHING=1`, seed 42) pass too, on the code merged with #124's Hour.
+
+**Pins re-recorded**: `registry.test.ts` (the review-fix runs, First swarm and the Albedo arc, both players), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones), `run.test.ts` (seed 42 swarms at 10.0h), and three engine and UI pins of resistance: `generate.test.ts` (Nigredo's table), `shells.test.ts` (the Nigredo and Albedo hive digests; with every resistance left out their draws are unchanged), `Inspector.test.tsx` (a ring-2 qliphah reads 7 000) and `swarm.test.tsx` (its fixture's 600 jelly now passes the ♄ gate, so it pays 500). **Restored**: the crossing inside 125–145h and ♄ unsealed inside 60h ± 3h (skipped since #110), the Stone inside 235–265h and the searching guard on seed 7 (skipped since #125). A test holds the new Nigredo and Albedo tables and `saturnJelly`.
+
+**Scan method**: as #89, scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones on seeds 1, 4, 5, 7 and 42, about 150 tables in all. Nigredo ran to 12h. Albedo ran to 30–72h, logging each swarm's hour and royal jelly paid. The chosen table ran to 270h.

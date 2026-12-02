@@ -149,7 +149,7 @@ describe('inspect', () => {
       expect(readout({ q: 2, r: -1 }, initialState())).toEqual([
         'Qliphah · ring 2',
         'Conquering it adds the cell to the hive',
-        'Resistance 10\u2009000 · 0%',
+        'Resistance 7\u2009000 · 0%',
         'Accepts 🜁 only',
       ]);
       const s = initialState();
@@ -167,7 +167,7 @@ describe('inspect', () => {
     it('shows a Conduit with its effect, its route line, and why to place one (#96)', () => {
       expect(readout(A, marked())).toEqual([
         '◇ Conduit · sigil',
-        'Joins glyphs in one chain; paths reach across',
+        'Joins two glyphs so they touch for paths',
         'No qi passes through',
         'Never drained · runs along the qliphoth',
         'Changes no qi · adds no honey',

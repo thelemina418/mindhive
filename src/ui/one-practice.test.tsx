@@ -14,7 +14,7 @@ const habits = (base: GameState, ...made: [string, Planet][]) =>
 const opened = (): GameState => ({ ...initialState(), unsealed: ['Mercury'] });
 
 /** `state` with one session ended, so the Almanac is disclosed. */
-const played = (state: GameState): GameState => ({ ...state, history: [{ kind: 'session', at: 0, habit: null, credited: 600, honey: D(1) }] });
+const played = (state: GameState): GameState => ({ ...state, history: [{ kind: 'session', at: 0, habit: null, hour: null, credited: 600, honey: D(1) }] });
 
 /** The App over `state` on `view`, collecting what it dispatches but the plan's writes. */
 const ui = (state: GameState, view: View = 'hive') => {
@@ -37,11 +37,13 @@ const ui = (state: GameState, view: View = 'hive') => {
 };
 
 describe('the Begin focus sheet', () => {
-  it('offers no habit, feeding ☉ alone, and opens on it with no habit yet', () => {
+  it('offers no habit, and opens on it with no habit yet, its Hour on ☽ (spec 15)', () => {
     const u = ui(initialState());
     u.click('Begin focus');
-    expect(u.html()).toMatch(/<option value( selected)?>No habit · ☉<\/option>/);
+    expect(u.html()).toMatch(/<option value( selected)?>No habit<\/option>/);
+    expect(u.html()).toContain('Hour ☽');
     u.click('Begin');
+    // ☽ stands in for this session only; the plan keeps no Hour chosen.
     expect(u.sent).toEqual([{ type: 'beginFocus', habit: null, minutes: 25, at: 42 }]);
   });
 
@@ -49,8 +51,8 @@ describe('the Begin focus sheet', () => {
     const u = ui(habits(opened(), ['Reading', 'Moon']));
     u.click('Begin focus');
     u.click('+ New habit');
-    const planets = u.find((n) => n.type === 'option' && n.props.value !== 'h1' && n.props.value !== '').map((n) => n.props.value);
-    expect(planets).toEqual(['Mercury']);
+    const select = u.find((n) => n.type === 'select' && n.props.name === 'planet');
+    expect(findAll(select, ((n: { type: unknown }) => n.type === 'option') as never).map((n: { props: Record<string, unknown> }) => n.props.value)).toEqual(['Mercury']);
     expect(u.begin.value!.creating).toMatchObject({ planet: 'Mercury' });
   });
 

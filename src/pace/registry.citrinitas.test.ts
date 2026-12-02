@@ -122,7 +122,7 @@ const hiveOf = (report: PaceReport, id: string) => report.reached.find((m) => m.
 
 /**
  * The credited hours the pins are taken over: the runner's 270h, stopped once
- * the first Stone is made (#63), which every seed does by 252h with the
+ * the first Stone is made (#63), which every seed does by 254h with the
  * derived tables. Nothing pinned comes after the Stone, and a run is the same
  * up to it however long it was asked to go.
  */
@@ -166,16 +166,20 @@ describe('the Citrinitas arc (#30, #31, #37, #48)', () => {
     // Re-recorded by #117 (spec 14, ☉ from all focus on its own table): seed 1 reaches and crosses the Abyss a cycle
     // sooner, at 145.8h; nothing else moved (docs/build-log.md, #117).
     // Re-recorded by #118 (spec 14, Dignity at k 0.1): seed 5 a cycle sooner throughout, crossing at 139.2h.
-    1: { minutes: [3750, 8050, 8650, 8750], hive: 14 },
-    4: { minutes: [3900, 7250, 7750, 7900], hive: 14 },
-    5: { minutes: [3700, 8100, 8200, 8350], hive: 14 },
-    7: { minutes: [4000, 7350, 8000, 8050], hive: 13 },
-    42: { minutes: [4050, 7550, 7900, 8050], hive: 13 },
+    // Re-recorded by #125 (spec 15, paths by contact): ♄ unsealed at 61.7–66.7h, the Abyss crossed at 133.3–153.3h;
+    // seed 1 now crosses inside 145h and seed 5 past it, at 153.3h. Not retuned (docs/build-log.md, #125).
+    // Re-recorded by #133 (the tables re-derived for paths by contact): ♄ unsealed at 58.3–61.7h, the Abyss crossed
+    // at 135.0–142.5h, both inside their targets on every seed (docs/build-log.md, #133).
+    1: { minutes: [3500, 7550, 8100, 8400], hive: 14 },
+    4: { minutes: [3650, 5000, 7700, 8400], hive: 13 },
+    5: { minutes: [3650, 7450, 7650, 8100], hive: 14 },
+    7: { minutes: [3700, 7600, 8100, 8400], hive: 14 },
+    42: { minutes: [3550, 7550, 8000, 8550], hive: 13 },
   } as const;
 
-  // Skipped from #110 (spec 13, the bivouac). Still missed after #111, reported and not retuned (docs/build-log.md,
-  // #111): seed 1 crosses at 146.7h (147.5h after #110), past 145h by one cycle; at 145.8h after #117, still one cycle past.
-  it.skip('records every seed’s crossing inside the spec’s 125–145h (#48)', () => {
+  // Skipped from #110 (spec 13, the bivouac) to #125 (paths by contact), when seed 5 crossed at 153.3h; restored by
+  // #133's re-derivation (docs/build-log.md, #133).
+  it('records every seed’s crossing inside the spec’s 125–145h (#48)', () => {
     for (const seed of SEEDS) {
       const hours = recorded[seed].minutes[3] / 60;
       expect(hours).toBeGreaterThanOrEqual(125);
@@ -183,9 +187,9 @@ describe('the Citrinitas arc (#30, #31, #37, #48)', () => {
     }
   });
 
-  // Skipped from #110 (spec 13, the bivouac). Still missed after #111, reported and not retuned (docs/build-log.md,
-  // #111): seeds 4, 7 and 42 unseal ♄ at 65.0h, 66.7h and 67.5h (after #110, seeds 1, 7 and 42 at 64.2–66.7h).
-  it.skip('records every seed’s ♄ unsealed at about 60h: within 3h', () => {
+  // Skipped from #110 (spec 13, the bivouac) to #125 (paths by contact), when seeds 1, 5, 7 and 42 unsealed ♄ at
+  // 64.2–66.7h; restored by #133's re-derivation (docs/build-log.md, #133).
+  it('records every seed’s ♄ unsealed at about 60h: within 3h', () => {
     for (const seed of SEEDS) expect(Math.abs(recorded[seed].minutes[0] / 60 - 60)).toBeLessThanOrEqual(3);
   });
 
@@ -236,11 +240,13 @@ describe('the Rubedo milestones with the derived tables (#63)', () => {
     // Re-recorded by #111 (the Conduit kept, auto-swarm's Queen buys): the Stone at 240.8–248.3h.
     // Re-recorded by #117 (spec 14, ☉ from all focus on its own table): the Stone at 240.8–245.8h, every hive kept.
     // Re-recorded by #118 (spec 14, Dignity at k 0.1): the Stone at 240.0–246.7h; seed 7's Yellow 15.8h and a hive sooner.
-    1: { minutes: [8750, 8800, 8950, 8750, 10750, 12950, 14500, 14500], hives: [14, 15, 15, 14, 17, 20, 22, 22] },
-    4: { minutes: [7900, 7950, 8100, 7900, 9750, 12400, 14400, 14400], hives: [14, 15, 15, 14, 17, 20, 22, 22] },
-    5: { minutes: [8350, 8400, 8500, 8350, 10100, 12800, 14700, 14700], hives: [14, 15, 15, 14, 17, 20, 22, 22] },
-    7: { minutes: [8050, 8100, 8250, 8050, 10100, 12350, 14800, 14800], hives: [13, 14, 14, 13, 16, 19, 22, 22] },
-    42: { minutes: [8050, 8100, 8200, 8050, 9900, 13050, 14750, 14750], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
+    // Re-recorded by #125 (spec 15, paths by contact): the Stone at 236.7–268.3h, seed 5 past 265h.
+    // Re-recorded by #133 (the tables re-derived for paths by contact): the Stone at 243.3–253.3h.
+    1: { minutes: [8400, 8450, 8600, 8400, 10400, 13200, 15000, 15000], hives: [14, 15, 15, 14, 17, 20, 22, 22] },
+    4: { minutes: [8400, 8450, 8550, 8400, 10550, 13700, 14800, 14800], hives: [13, 14, 14, 13, 16, 19, 20, 20] },
+    5: { minutes: [8100, 8150, 8250, 8100, 10450, 13100, 15100, 15100], hives: [14, 15, 15, 14, 17, 20, 22, 22] },
+    7: { minutes: [8400, 8450, 8600, 8400, 10400, 13000, 14600, 14600], hives: [14, 15, 15, 14, 17, 20, 22, 22] },
+    42: { minutes: [8550, 8600, 8700, 8550, 10350, 13200, 15200, 15200], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
   } as const;
 
   it('holds the derived Rubedo table: ring 5 at ×2.5 ring 4, the stages, their royal jelly, growth and multiplier', () => {
@@ -248,6 +254,8 @@ describe('the Rubedo milestones with the derived tables (#63)', () => {
     expect(TUNING.stone).toEqual({ stages: [2e10, 4e10, 8e10, 1.6e11], jelly: [0, 1950, 2600, 3070], multiplier: 10, growth: 2 });
   });
 
+  // Skipped from #125 (spec 15, paths by contact), when seed 5 made the Stone at 268.3h; restored by #133's
+  // re-derivation (docs/build-log.md, #133).
   it('records every seed’s Stone at about 250h: 235–265h', () => {
     for (const seed of SEEDS) {
       const hours = recorded[seed].minutes[7] / 60;

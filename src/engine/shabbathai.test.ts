@@ -18,6 +18,7 @@ import {
 } from './engine';
 import { CATALOGUE, TUNING } from './catalogue';
 import { startFocus } from './focus.test-helper';
+import { touchingPairs } from './paths';
 
 /** A Citrinitas game (♄ unsealed, one swarm) with `hours` of credited ♄ time. */
 function citrinitas(hours: number): GameState {
@@ -84,10 +85,9 @@ describe('Shabbathai (♄): restriction', () => {
     expect(from('Shabbathai')).toBeNull();
   });
 
-  it('closes the same sides to path reach: a Sol and a Luna joined only across rings by it share no path', () => {
-    const paths = (v: Variety) => hiveRates(layout({ [keyOf(OUT)]: 'Sol', [keyOf(X)]: v, [keyOf(A)]: 'Luna' })).paths.map((p) => p.path);
-    expect(paths('Hermes')).toContain('Samekh');
-    expect(paths('Shabbathai')).not.toContain('Samekh');
+  it('closes the same sides to path contact: a Sol outward of it does not touch it, one beside it along its ring does', () => {
+    expect(touchingPairs(layout({ [keyOf(OUT)]: 'Sol', [keyOf(X)]: 'Shabbathai' }).hive, ['Saturn', 'Sun'])).toEqual([]);
+    expect(touchingPairs(layout({ [keyOf(S)]: 'Sol', [keyOf(X)]: 'Shabbathai' }).hive, ['Saturn', 'Sun'])).toEqual([[X, S]]);
   });
 });
 

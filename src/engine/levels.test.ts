@@ -92,14 +92,16 @@ describe('crediting a planet', () => {
     expect(remaining(s, 'Mercury')).toBe(1);
   });
 
-  it('hidden time re-attuned mid-focus credits each planet the time earned on it, and ☉ all of it, once Working', () => {
+  it('hidden time re-attuned mid-focus levels the Hour and ☉ with all of it once Working; Dignity settles on the habit’s planet (spec 15)', () => {
     let s = apply(startFocus(reattuning(), 0), { type: 'hide', at: 0 });
     s = advance(s, 600, 'focus');
     s = apply(s, { type: 'reattune', habit: 'h1', planet: 'Mercury', at: 600_000 });
     s = advance(s, 1200, 'focus');
     s = apply(s, { type: 'endFocus', at: 1_800_000 });
     s = apply(s, { type: 'answerHonesty', working: true, at: 1_800_000 });
-    expect(s.planetTime).toEqual({ Sun: 1800, Moon: 600, Mercury: 1200 });
+    expect(s.planetTime).toEqual({ Sun: 1800, Moon: 1800 });
+    // The trusted part joins Dignity as the session ends, on the planet the habit holds then.
+    expect(s.dignity).toEqual({ Mercury: 1800 });
     expect(s.credited).toBe(1800);
   });
 
@@ -110,12 +112,15 @@ describe('crediting a planet', () => {
     expect(remaining(s, 'Moon')).toBe(1);
   });
 
-  it('after re-attuning, earned time stays on the old planet and new time goes to the new one', () => {
+  it('after re-attuning, earned level stays where it was, and the Hour, not the habit, takes new time (spec 15)', () => {
     let s = advance(startFocus(reattuning(), 0), 1800, 'focus');
     s = apply(s, { type: 'endFocus', at: 1_800_000 });
     s = apply(s, { type: 'reattune', habit: 'h1', planet: 'Mercury', at: 1_800_000 });
     s = advance(startFocus(s, 1_800_000), 600, 'focus');
-    expect(s.planetTime).toEqual({ Sun: 2400, Moon: 1800, Mercury: 600 });
+    // The plan's Hour is still ☽: re-attuning the habit leaves it.
+    expect(s.planetTime).toEqual({ Sun: 2400, Moon: 2400 });
     expect(planetLevel(s.planetTime.Moon!, 'Moon')).toBe(1);
+    s = advance(apply(apply(s, { type: 'endFocus', at: 2_400_000 }), { type: 'beginFocus', habit: 'h1', minutes: 25, hour: 'Mercury', at: 2_400_000 }), 600, 'focus');
+    expect(s.planetTime).toEqual({ Sun: 3000, Moon: 2400, Mercury: 600 });
   });
 });

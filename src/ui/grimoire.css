@@ -56,9 +56,69 @@ button[data-unseen]::after {
   border-bottom-color: var(--gold);
 }
 
+/* A section (spec 15): its title at the label size (views.css), its entries beneath. */
+.grimoire-section {
+  width: 100%;
+}
+
+.grimoire-section + .grimoire-section {
+  margin-top: 1rem;
+}
+
+.grimoire-section h3 {
+  margin: 0 0 0.25rem;
+  font-weight: normal;
+}
+
+.grimoire-section ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* A planet's variety, set in beneath its planet. */
+.grimoire-section li[data-nested] {
+  padding-left: 1rem;
+}
+
+/* The nameless count of entries yet to appear, and the toggle that shows it: quiet. */
+.grimoire-to-come {
+  margin: 0.1rem 0 0;
+  font-size: 0.8rem;
+  opacity: 0.6;
+}
+
+.grimoire-count-toggle {
+  margin-top: 1.5rem;
+  font-size: 0.8rem;
+  opacity: 0.72;
+}
+
+.grimoire-count-toggle[aria-pressed='true'] {
+  opacity: 1;
+}
+
 .grimoire-entry {
   max-width: 36rem;
 }
+
+/* The revealed paths' rows under the Tree (spec 15), each a short block under a faint engraved rule (views.css). */
+.tree-paths {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+}
+
+.tree-paths li {
+  position: relative;
+  padding: 0.75rem 0;
+  scroll-margin-top: 1rem;
+}
+
+.grimoire-entry .tree-paths p {
+  margin: 0 0 0.25rem;
+}
+
 
 .grimoire-entry h3 {
   margin: 0 0 0.75rem;

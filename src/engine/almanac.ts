@@ -5,7 +5,7 @@
  */
 import type { Num } from './num';
 import type { Planet } from './hive';
-import { habitById, isSession, type GameState, type Habit, type HistoryEntry } from './state';
+import { habitById, isSession, type GameState, type Habit, type HistoryEntry, type SessionEntry } from './state';
 import { unsealedPlanets } from './habits';
 import { ZERO } from './num';
 
@@ -83,22 +83,30 @@ export interface Almanac {
   readonly history: readonly AlmanacRow[];
 }
 
-/**
- * The last `count` local days ending on the day of `now`, oldest first. Steps
- * back half a day at a time, which never skips a day (none is under 23 hours).
- */
+/** The last `count` local days ending on the day of `now`, oldest first. */
 function lastDays(now: number, localDay: LocalDay, count: number): string[] {
-  const days: string[] = [];
-  for (let t = now; days.length < count; t -= 12 * 3_600_000) {
-    const day = localDay(t);
-    if (days[days.length - 1] !== day) days.push(day);
-  }
-  return days.reverse();
+  return lastDayTimes(now, localDay, count).map(localDay).reverse();
 }
+
+/**
+ * A time on each of the last `count` local days ending on the day of `now`,
+ * newest first. Steps back half a day at a time, which never skips a day
+ * (none is under 23 hours).
+ */
+function lastDayTimes(now: number, localDay: LocalDay, count: number): number[] {
+  const times: number[] = [];
+  for (let t = now; times.length < count; t -= 12 * 3_600_000) {
+    if (times.length === 0 || localDay(times[times.length - 1]!) !== localDay(t)) times.push(t);
+  }
+  return times;
+}
+
+/** The Almanac's now: the state's clock, the last time the host brought it up to, else the last entry's time. */
+export const almanacNow = (state: Pick<GameState, 'clock' | 'history'>): number => state.clock ?? state.history[state.history.length - 1]?.at ?? 0;
 
 /** "Today" is the day of the state's clock: the last time the host brought it up to. */
 export function almanac(state: GameState, localDay: LocalDay): Almanac {
-  const now = state.clock ?? state.history[state.history.length - 1]?.at ?? 0;
+  const now = almanacNow(state);
   const month = lastDays(now, localDay, 30);
 
   const sessions = state.history.filter(isSession);
@@ -153,5 +161,97 @@ export function almanac(state: GameState, localDay: LocalDay): Almanac {
     archived: state.habits.filter((h) => h.archived).map(ofHabit),
     stats,
     history,
+  };
+}
+
+/** One mark on the day view's strip. Times are wall-clock ms. */
+export type DayBlock =
+  /**
+   * A focus session: its habit's name (null for none), the planet whose
+   * treatment it wears (its habit's, ☉ for none), its Hour (null for a session
+   * saved before the Hour with no habit) and its credited seconds.
+   */
+  | {
+      readonly kind: 'session';
+      readonly start: number;
+      readonly end: number;
+      readonly habit: string | null;
+      readonly planet: Planet;
+      readonly hour: Planet | null;
+      readonly credited: number;
+    }
+  /** A breather: a thin tick on the strip. */
+  | { readonly kind: 'breather'; readonly start: number; readonly end: number }
+  /** Away time held for the honesty report: hollow until it is answered. */
+  | { readonly kind: 'held'; readonly start: number; readonly end: number };
+
+/** One local day as the day view draws it: its bounds, the time now if it is today, and its blocks in order. */
+export interface DayView {
+  readonly day: string;
+  /** The day's first ms. */
+  readonly start: number;
+  /** The next day's first ms. */
+  readonly end: number;
+  /** The state's clock when the day is today, else null. */
+  readonly now: number | null;
+  readonly blocks: readonly DayBlock[];
+}
+
+/** A day's longest span, in ms, with slack for a clock change. */
+const SPAN = 26 * 3_600_000;
+
+/** The first ms in (`lo`, `hi`] at which `past` holds, given it fails at `lo`, holds at `hi` and never fails again once it holds. */
+function firstWhere(lo: number, hi: number, past: (ms: number) => boolean): number {
+  while (hi - lo > 1) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (past(mid)) hi = mid;
+    else lo = mid;
+  }
+  return hi;
+}
+
+/**
+ * The Almanac's day view (spec 15): the local `day` (a key `localDay` gives,
+ * one of the last 30), each session at the time it ran, each breather, and
+ * the away time still held for the honesty report, drawn after the trusted
+ * part of its session. A planning view only: it reads the state and changes
+ * nothing. A day outside the last 30 shows today.
+ */
+export function dayView(state: GameState, localDay: LocalDay, day: string): DayView {
+  const now = almanacNow(state);
+  const inDay = lastDayTimes(now, localDay, 30).find((t) => localDay(t) === day) ?? now;
+  const shown = localDay(inDay);
+  const start = firstWhere(inDay - SPAN, inDay, (ms) => localDay(ms) === shown);
+  const end = firstWhere(inDay, inDay + SPAN, (ms) => localDay(ms) !== shown);
+
+  const planetOf = (habit: string | null): Planet => habitById(state, habit)?.planet ?? 'Sun';
+  const sessionBlock = (e: SessionEntry, from: number, to: number, credited: number): DayBlock => ({
+    kind: 'session',
+    start: from,
+    end: to,
+    habit: habitById(state, e.habit)?.name ?? null,
+    planet: planetOf(e.habit),
+    hour: e.hour,
+    credited,
+  });
+  const blocks: DayBlock[] = [];
+  for (const e of state.history) {
+    if (e.kind === 'session') blocks.push(sessionBlock(e, e.start ?? e.at - e.credited * 1000, e.at, e.credited));
+    else if (e.kind === 'breather') blocks.push({ kind: 'breather', start: e.at - e.seconds * 1000, end: e.at });
+  }
+  // A session whose honesty report is owed is not yet in the history: its trusted part, then its held time.
+  const r = state.report;
+  if (state.honesty && r?.kind === 'session') {
+    const away = state.honesty.awaySeconds * 1000;
+    const from = r.start ?? r.at - r.credited * 1000 - away;
+    if (r.at - away > from) blocks.push(sessionBlock(r, from, r.at - away, r.credited));
+    blocks.push({ kind: 'held', start: r.at - away, end: r.at });
+  }
+  return {
+    day: localDay(inDay),
+    start,
+    end,
+    now: localDay(now) === localDay(inDay) ? now : null,
+    blocks: blocks.filter((b) => b.end > start && b.start < end),
   };
 }

@@ -72,7 +72,7 @@ describe('App', () => {
         u.choose('habit', 'h2');
         u.click(length);
         u.click('Begin');
-        expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h2', minutes: Number(length), at: 42 }]);
+        expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h2', minutes: Number(length), hour: 'Moon', at: 42 }]);
         expect(u.begin.value).toBeNull();
       });
     }
@@ -82,7 +82,7 @@ describe('App', () => {
       u.click('Begin focus');
       expect(u.html()).toMatch(/<button[^>]*aria-pressed="true"[^>]*>25<\/button>/);
       u.click('Begin');
-      expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: 25, at: 42 }]);
+      expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: 25, hour: 'Mercury', at: 42 }]);
     });
 
     describe('says what breather the plan banks', () => {
@@ -130,13 +130,13 @@ describe('App', () => {
         const u = live(habits(['Writing', 'Mercury'], ['Reading', 'Moon']));
         u.click('Begin focus');
         u.choose('habit', 'h2');
-        expect(u.host.state.value.plan).toEqual({ habit: 'h2', length: 25 });
+        expect(u.host.state.value.plan).toEqual({ habit: 'h2', hour: 'Moon', length: 25 });
         expect(u.html()).toMatch(/Tending<span class="habit"> · Reading ☽<\/span>/);
         u.click('untimed');
-        expect(u.host.state.value.plan).toEqual({ habit: 'h2', length: 'untimed' });
+        expect(u.host.state.value.plan).toEqual({ habit: 'h2', hour: 'Moon', length: 'untimed' });
         u.click('custom');
         u.choose('minutes', '137');
-        expect(u.host.state.value.plan).toEqual({ habit: 'h2', length: 137 });
+        expect(u.host.state.value.plan).toEqual({ habit: 'h2', hour: 'Moon', length: 137 });
       });
 
       it('leaves out a field not yet readable: a custom length mistyped, a new habit not yet made', () => {
@@ -145,10 +145,10 @@ describe('App', () => {
         u.click('50');
         u.click('custom');
         u.choose('minutes', '9');
-        expect(u.host.state.value.plan).toEqual({ habit: 'h1', length: 50 });
+        expect(u.host.state.value.plan).toEqual({ habit: 'h1', hour: 'Mercury', length: 50 });
         u.click('+ New habit');
         u.choose('name', 'Drawing');
-        expect(u.host.state.value.plan).toEqual({ habit: 'h1', length: 50 });
+        expect(u.host.state.value.plan).toEqual({ habit: 'h1', hour: 'Mercury', length: 50 });
       });
 
       it('keeps the edits on Close', () => {
@@ -158,7 +158,7 @@ describe('App', () => {
         u.click('90');
         u.click('Close');
         expect(u.html()).not.toContain('role="dialog"');
-        expect(u.host.state.value.plan).toEqual({ habit: 'h2', length: 90 });
+        expect(u.host.state.value.plan).toEqual({ habit: 'h2', hour: 'Moon', length: 90 });
         u.click('Begin focus');
         expect(u.host.state.value.session).toMatchObject({ mode: 'focus', habit: 'h2', minutes: 90 });
       });
@@ -187,7 +187,7 @@ describe('App', () => {
       expect(u.html()).toMatch(/<option[^>]*value="h2"[^>]*selected[^>]*>Reading · ☽<\/option>/);
       expect(u.html()).toMatch(/<button[^>]*aria-pressed="true"[^>]*>50<\/button>/);
       u.click('Begin');
-      expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h2', minutes: 50, at: 42 }]);
+      expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h2', minutes: 50, hour: 'Moon', at: 42 }]);
     });
 
     it('opens on a custom plan as custom, its minutes filled in', () => {
@@ -219,7 +219,7 @@ describe('App', () => {
         expect(u.html()).toMatch(/<button[^>]*aria-pressed="true"[^>]*>untimed<\/button>/);
         expect(u.html()).not.toMatch(/<button[^>]*aria-pressed="true"[^>]*>25<\/button>/);
         u.click('Begin');
-        expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: null, at: 42 }]);
+        expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: null, hour: 'Mercury', at: 42 }]);
       });
 
       it('gives way to a preset or custom chosen after it', () => {
@@ -232,7 +232,7 @@ describe('App', () => {
         expect(u.html()).not.toMatch(/<input[^>]*name="minutes"/);
         u.click('90');
         u.click('Begin');
-        expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: 90, at: 42 }]);
+        expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: 90, hour: 'Mercury', at: 42 }]);
       });
     });
 
@@ -241,7 +241,8 @@ describe('App', () => {
         const u = ui(habits(['Writing', 'Mercury']));
         u.click('Begin focus');
         u.click('+ New habit');
-        const planets = u.find((n) => n.type === 'option' && n.props.value !== 'h1').map((n) => [n.props.value, n.props.children]);
+        const select = u.find((n) => n.type === 'select' && n.props.name === 'planet');
+        const planets = findAll(select, ((n: VNode<Record<string, unknown>>) => n.type === 'option') as never).map((n: VNode<Record<string, unknown>>) => [n.props.value, n.props.children]);
         expect(planets).toEqual([['Moon', '☽ Moon']]);
       });
 
@@ -255,7 +256,7 @@ describe('App', () => {
         u.click('Begin');
         expect(u.sent).toEqual([
           { type: 'createHabit', name: 'Reading', planet: 'Moon', at: 42 },
-          { type: 'beginFocus', habit: 'h2', minutes: 50, at: 42 },
+          { type: 'beginFocus', habit: 'h2', minutes: 50, hour: 'Moon', at: 42 },
         ]);
         expect(u.begin.value).toBeNull();
       });
@@ -269,7 +270,7 @@ describe('App', () => {
         u.click('Begin');
         expect(u.sent).toEqual([
           { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 42 },
-          { type: 'beginFocus', habit: 'h1', minutes: 25, at: 42 },
+          { type: 'beginFocus', habit: 'h1', minutes: 25, hour: 'Moon', at: 42 },
         ]);
       });
 
@@ -302,7 +303,7 @@ describe('App', () => {
       expect(u.html()).toMatch(/<input[^>]*type="number"[^>]*min="10"[^>]*max="180"/);
       u.choose('minutes', '137');
       u.click('Begin');
-      expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: 137, at: 42 }]);
+      expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: 137, hour: 'Mercury', at: 42 }]);
     });
 
     for (const bad of ['9', '181', '', '12.5']) {
@@ -316,6 +317,92 @@ describe('App', () => {
         expect(u.sent).toEqual([]);
       });
     }
+
+    describe('the Hour (spec 15)', () => {
+      /** Running ♂ (h1), ♂ and ♃ unsealed: ♂ at Dignity ×1.12 (1.3 h), ♃ at 3.4 h, level 3 of 5 h for 4. */
+      const running = (): GameState => ({
+        ...apply({ ...initialState(), unsealed: ['Mars', 'Jupiter'] }, { type: 'createHabit', name: 'Running', planet: 'Mars', at: 0 }),
+        dignity: { Mars: 1.3 * 3600 },
+        planetTime: { Jupiter: 3.4 * 3600 },
+      });
+      const text = (html: string) => html.replace(/<[^>]+>/g, '');
+
+      it('offers the unsealed planets but ☉, opening on the plan’s Hour', () => {
+        const u = ui({ ...running(), plan: { habit: 'h1', hour: 'Jupiter', length: null } });
+        u.click('Begin focus');
+        const options = u.find((n) => n.type === 'option' && ['Moon', 'Mars', 'Jupiter', 'Sun'].includes(String(n.props.value)));
+        expect(options.map((n) => [n.props.value, n.props.children])).toEqual([['Moon', '☽ Moon'], ['Mars', '♂ Mars'], ['Jupiter', '♃ Jupiter']]);
+        expect(u.begin.value!.hour).toBe('Jupiter');
+      });
+
+      it('opens a new plan on its habit’s planet', () => {
+        const u = ui(running());
+        u.click('Begin focus');
+        expect(text(u.html())).toContain('Hour ♂');
+      });
+
+      it('names both planets: the habit’s with its Dignity, and the Hour with its level progress', () => {
+        const u = ui({ ...running(), plan: { habit: 'h1', hour: 'Jupiter', length: null } });
+        u.click('Begin focus');
+        expect(text(u.html())).toContain('Running · ♂ Dignity ×1.12 · Hour ♃ (3 → 4 in 1.6 h)');
+      });
+
+      it('with no habit, the Hour alone', () => {
+        const u = ui(running());
+        u.click('Begin focus');
+        u.choose('habit', '');
+        u.choose('hour', 'Moon');
+        expect(text(u.html())).toContain('No habit · Hour ☽ (0 → 1 in 0.5 h)');
+      });
+
+      it('begins on the Hour chosen', () => {
+        const u = ui(running());
+        u.click('Begin focus');
+        u.choose('hour', 'Jupiter');
+        u.click('Begin');
+        expect(u.sent).toEqual([{ type: 'beginFocus', habit: 'h1', minutes: 25, hour: 'Jupiter', at: 42 }]);
+      });
+
+      it('saves the Hour to the plan as soon as it changes, and keeps it when the habit changes', () => {
+        const host = createHost(apply(running(), { type: 'createHabit', name: 'Reading', planet: 'Moon', at: 0 }), 0);
+        const begin = signal<BeginDraft | null>(null);
+        const find = (match: (n: VNode<Record<string, unknown>>) => boolean) =>
+          findAll(App({ state: host.state, dispatch: host.dispatch, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null), begin }), match as never);
+        const choose = (name: string, value: string) => (find((n) => n.props.name === name)[0]!.props.onInput as (e: unknown) => void)({ currentTarget: { value } });
+        (find((n) => n.type === 'button' && n.props.children === 'Begin focus')[0]!.props.onClick as () => void)();
+        choose('hour', 'Jupiter');
+        expect(host.state.value.plan).toMatchObject({ habit: 'h1', hour: 'Jupiter' });
+        // Reading has not been worked yet; the Hour chosen stays all the same (spec 15).
+        choose('habit', 'h2');
+        expect(host.state.value.plan).toMatchObject({ habit: 'h2', hour: 'Jupiter' });
+        expect(begin.value!.hour).toBe('Jupiter');
+      });
+
+      it('with no Hour chosen yet, the first habit chosen sets it, and changing the habit then leaves it', () => {
+        const host = createHost(apply(running(), { type: 'createHabit', name: 'Reading', planet: 'Moon', at: 0 }), 0);
+        const begin = signal<BeginDraft | null>(null);
+        const find = (match: (n: VNode<Record<string, unknown>>) => boolean) =>
+          findAll(App({ state: host.state, dispatch: host.dispatch, now: () => 0, picked: signal(null), drag: signal(null), inspected: signal(null), begin }), match as never);
+        const choose = (name: string, value: string) => (find((n) => n.props.name === name)[0]!.props.onInput as (e: unknown) => void)({ currentTarget: { value } });
+        (find((n) => n.type === 'button' && n.props.children === 'Begin focus')[0]!.props.onClick as () => void)();
+        // The sheet opens on Running ♂ with no Hour chosen yet.
+        expect(begin.value).toMatchObject({ habit: 'h1', hour: null });
+        choose('habit', 'h2');
+        expect(host.state.value.plan).toMatchObject({ habit: 'h2', hour: 'Moon' });
+        choose('habit', 'h1');
+        expect(host.state.value.plan).toMatchObject({ habit: 'h1', hour: 'Moon' });
+        expect(begin.value!.hour).toBe('Moon');
+      });
+
+      it('with no habit and no Hour chosen, begins on ☽ without choosing it', () => {
+        const u = ui(running());
+        u.click('Begin focus');
+        u.choose('habit', '');
+        expect(text(u.html())).toContain('No habit · Hour ☽');
+        u.click('Begin');
+        expect(u.sent).toEqual([{ type: 'beginFocus', habit: null, minutes: 25, at: 42 }]);
+      });
+    });
   });
 
 });

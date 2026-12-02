@@ -92,8 +92,9 @@ A planning view with **no effect on the hive**. It contains:
 
 ## Grimoire
 
-- Voluntary concept entries: Heart, Route, Tint, Paths, each planet, Qliphoth, Breather, Swarm…
-- An entry appears when its concept first appears in play.
+- Voluntary concept entries: Heart, Route, Tint, each planet, Qliphoth, Breather, Swarm…
+- The entries are grouped in sections (spec 15): The Heart, Conquest, Planets (varieties nested beneath their planet), The Tree, Qi, Zodiac, Swarm, The Stone. Paths have no entries of their own: each revealed path is a row under the Tree.
+- An entry appears when its concept first appears in play. Hidden entries stay hidden; a toggle, off by default, shows only a nameless count per section.
 - One quiet dot marks unseen entries. There are no popups and no tours.
 - Each entry is at most about 80 words and includes one small diagram where it helps.
 

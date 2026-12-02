@@ -144,8 +144,8 @@ describe('the Grimoire', () => {
 
   it('reveals the variety-to-come entry for ☉ at ☉ level 3, and for its levels 7 and 12', () => {
     // ☉ levels from all credited focus, by its own table (spec 14): level 3 at 5.5 hours, 7 at 34, 12 at 140.
-    // The session is on no habit, so only ☉ is credited.
-    const begin = () => apply(initialState(), { type: 'beginFocus', habit: null, minutes: 180, at: 0 });
+    // The session is on no habit and no Hour, so only ☉ is credited.
+    const begin = () => apply(initialState(), { type: 'beginFocus', habit: null, minutes: 180, hour: null, at: 0 });
     const at = (hours: number) => appeared(advance(begin(), hours * 3600, 'focus'));
     expect(at(5.4)).not.toContain('Sun 3');
     expect(at(5.5)).toContain('Sun 3');

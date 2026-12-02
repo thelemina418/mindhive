@@ -63,8 +63,9 @@ export interface GameState {
    */
   readonly credited: number;
   /**
-   * Credited focus seconds per planet, from habits attuned to it: what planet
-   * levels key off. Real-life progress (ADR-0002): only ever rises.
+   * Credited focus seconds per planet, from sessions whose Hour it is (ADR
+   * 0012), and ☉'s from all of them: what planet levels key off. Real-life
+   * progress (ADR-0002): only ever rises.
    */
   readonly planetTime: Readonly<Partial<Record<Planet, number>>>;
   /**
@@ -90,9 +91,9 @@ export interface GameState {
   /** How many habits have ever been made; the next habit's id is `h` + (this + 1). */
   readonly habitCount: number;
   /**
-   * The plan: the habit and length the next focus session will use, set by
-   * every begin and kept between sessions. With both set, Begin focus starts
-   * at once.
+   * The plan: the habit, Hour and length the next focus session will use,
+   * set by every begin and kept between sessions. With the habit and length
+   * set, Begin focus starts at once.
    */
   readonly plan: Plan;
   /**
@@ -221,10 +222,15 @@ export const TITHES: readonly Tithe[] = ['Light', 'Even', 'Heavy'];
 /** A focus session's length: whole minutes, or untimed (counting up, ending by itself at `TUNING.focusLengths.untimed`). */
 export type Length = number | 'untimed';
 
-/** The habit and length the next focus session will use. The length is null while unset. */
+/** The habit, Hour and length the next focus session will use. The length is null while unset. */
 export interface Plan {
-  /** The habit to begin on, or null for none: a session with no habit feeds ☉ alone (ADR 0011). */
+  /** The habit to begin on, or null for none: a session with no habit builds no Dignity. */
   readonly habit: string | null;
+  /**
+   * The Hour (spec 15, ADR 0012): the planet the session levels, beside ☉.
+   * Null until one is chosen; the plan's habit's planet is taken then (`planHour`).
+   */
+  readonly hour: Planet | null;
   readonly length: Length | null;
 }
 
@@ -310,17 +316,17 @@ export const activeHabit = (state: Pick<GameState, 'habits'>, id: string | null)
 export const activeHabits = (state: Pick<GameState, 'habits'>): readonly Habit[] => state.habits.filter((h) => !h.archived);
 
 /** The planet the current session's habit is attuned to, or null without one. */
-export const sessionPlanet = (state: Pick<GameState, 'habits' | 'session'>): Planet | null =>
+export const sessionHabitPlanet = (state: Pick<GameState, 'habits' | 'session'>): Planet | null =>
   habitById(state, state.session.habit)?.planet ?? null;
 
 /**
- * The planet being fed (spec 13): the session's in focus; otherwise the
- * plan's habit's, which in a breather is the session that banked it (every
- * begin sets the plan, and the plan cannot change outside tending). Null
- * with neither.
+ * The habit whose planet's Dignity is being built (spec 15): the session's in
+ * focus; otherwise the plan's, which in a breather is the session that banked
+ * it (every begin sets the plan, and the plan cannot change outside tending).
+ * None with no habit.
  */
-export const fedPlanet = (state: Pick<GameState, 'habits' | 'session' | 'plan'>): Planet | null =>
-  state.session.mode === 'focus' ? sessionPlanet(state) : (activeHabit(state, state.plan.habit)?.planet ?? null);
+export const practiceHabit = (state: Pick<GameState, 'habits' | 'session' | 'plan'>): Habit | undefined =>
+  state.session.mode === 'focus' ? habitById(state, state.session.habit) : activeHabit(state, state.plan.habit);
 
 /** Provisional (hidden focus) time and the production held back with it. */
 export interface Away {
@@ -330,11 +336,13 @@ export interface Away {
   /** Tide fixed in hidden focus. */
   readonly tide: Num;
   /**
-   * The seconds each planet would be credited if confirmed as Working: those
-   * earned while the session's habit was attuned to it. Time earned with no
-   * planet is in `awaySeconds` only.
+   * The seconds each planet's level would be credited if confirmed as
+   * Working: those earned while it was the session's Hour (ADR 0012). ☉'s
+   * share is `awaySeconds`, all of it.
    */
   readonly planets: Readonly<Partial<Record<Planet, number>>>;
+  /** The seconds each planet's Dignity would gain if confirmed as Working: those earned on its habit. */
+  readonly dignity: Readonly<Partial<Record<Planet, number>>>;
   /**
    * Qi diverted into the target in hidden focus, held for the report: Working
    * adds it to `absorbed` (and may conquer), Not working drops it. Never more
@@ -345,7 +353,7 @@ export interface Away {
   readonly stone: Num;
 }
 
-export const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO, tide: ZERO, planets: {}, diverted: ZERO, stone: ZERO };
+export const NONE_AWAY: Away = { awaySeconds: 0, held: ZERO, tide: ZERO, planets: {}, dignity: {}, diverted: ZERO, stone: ZERO };
 
 /**
  * What the player is doing now, and since when (wall-clock ms). A focus session
@@ -361,6 +369,8 @@ export interface Session {
   readonly mode: Mode;
   readonly since: number | null;
   readonly habit: string | null;
+  /** The planet a focus session levels, beside ☉ (ADR 0012); null outside focus, and for a session saved before the Hour with no habit. */
+  readonly hour: Planet | null;
   readonly minutes: number | null;
   readonly trusted: number;
   /** Honey made in this session's trusted time. */
@@ -383,10 +393,11 @@ export interface Session {
   readonly unsealed: readonly Planet[];
 }
 
-export const session = (mode: Mode, since: number | null, habit: string | null = null, minutes: number | null = null): Session => ({
+export const session = (mode: Mode, since: number | null, habit: string | null = null, minutes: number | null = null, hour: Planet | null = null): Session => ({
   mode,
   since,
   habit,
+  hour,
   minutes,
   trusted: 0,
   made: ZERO,
@@ -405,10 +416,14 @@ export const session = (mode: Mode, since: number | null, habit: string | null =
  * timestamps without the engine ever reading a clock.
  */
 export type Action =
-  /** `minutes` null begins an untimed session. */
-  | { readonly type: 'beginFocus'; readonly habit: string | null; readonly minutes: number | null; readonly at: number }
-  /** Sets the plan's habit and/or length as the Begin focus sheet changes; tending only. A field absent or undefined is left as it was. */
-  | { readonly type: 'setPlan'; readonly habit?: string | null | undefined; readonly length?: Length | undefined; readonly at: number }
+  /**
+   * `minutes` null begins an untimed session. `hour` absent begins on the
+   * plan's Hour (`planHour`); null begins with none, so only ☉ levels: the
+   * pace's plain player, whose no-habit session levelled ☉ alone (ADR 0012).
+   */
+  | { readonly type: 'beginFocus'; readonly habit: string | null; readonly minutes: number | null; readonly hour?: Planet | null | undefined; readonly at: number }
+  /** Sets the plan's habit, Hour and/or length as the Begin focus sheet changes; tending only. A field absent or undefined is left as it was. */
+  | { readonly type: 'setPlan'; readonly habit?: string | null | undefined; readonly hour?: Planet | undefined; readonly length?: Length | undefined; readonly at: number }
   | { readonly type: 'endFocus'; readonly at: number }
   | { readonly type: 'pause'; readonly at: number }
   | { readonly type: 'resume'; readonly at: number }

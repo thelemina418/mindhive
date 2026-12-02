@@ -142,7 +142,10 @@ interface CellProps {
   picked: boolean;
   inspected: boolean;
   available: boolean;
-  onClick: () => void;
+  /** A click, `touch` when the press that made it was a touch. */
+  onClick: (touch: boolean) => void;
+  /** A double-click, which targets a qliphah that may be targeted (spec 15). */
+  onDoubleClick: () => void;
   onDragStart: () => void;
   onDrop: () => void;
   onHover: () => void;
@@ -150,7 +153,10 @@ interface CellProps {
   onLeave: () => void;
 }
 
-function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, picked, inspected, available, onClick, onDragStart, onDrop, onHover, onLeave }: CellProps) {
+/** The pointer type of the last press on a cell, so its click knows a tap from a mouse's click. */
+let pressedBy = '';
+
+function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, picked, inspected, available, onClick, onDoubleClick, onDragStart, onDrop, onHover, onLeave }: CellProps) {
   const k = keyOf(cell);
   const state = hive.cells[k]!;
   const drawn = drawnAs(hive, cell);
@@ -174,11 +180,13 @@ function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, pi
       data-inspected={inspected}
       data-content={content?.kind}
       aria-label={content?.kind === 'glyph' ? content.variety : content?.kind === 'sigil' ? content.sigil : LABEL[drawn]}
-      onClick={inert ? undefined : onClick}
+      onClick={inert ? undefined : () => onClick(pressedBy === 'touch')}
+      onDblClick={inert ? undefined : onDoubleClick}
       onPointerDown={
         inert
           ? undefined
           : (e) => {
+              pressedBy = e.pointerType;
               releaseCapture(e);
               if (content) onDragStart();
             }
@@ -264,12 +272,12 @@ function Averse({ hive, k, x, y, corner }: { hive: Hive; k: string; x: number; y
 
 /**
  * An active path, drawn while highlighted (spec 13): a line for each of its
- * links between the linked planets' glyphs, and its Hebrew letter at the
- * midpoint of the first link. In the highlight, or dashed and faint as a held
+ * touching pairs between its planets' glyphs, and its Hebrew letter at the
+ * midpoint of the first pair. In the highlight, or dashed and faint as a held
  * glyph's preview would break it.
  */
 function PathLine({ path, onClick, as }: { path: ActivePath; onClick?: (() => void) | undefined; as: 'highlight' | 'broken' }) {
-  const ends = path.links.map(([a, b]) => [centre(a), centre(b)] as const);
+  const ends = path.pairs.map(([a, b]) => [centre(a), centre(b)] as const);
   const [first] = ends;
   if (first === undefined) return null;
   const [[ax, ay], [bx, by]] = first;
@@ -339,7 +347,10 @@ export interface HiveMapProps {
   inspected: Hex | null;
   /** Whether a picked glyph could go to `cell`; such cells get a clear outline. */
   available: (cell: Hex) => boolean;
-  onCell: (cell: Hex) => void;
+  /** A click on `cell`, `touch` when it was a tap. */
+  onCell: (cell: Hex, touch: boolean) => void;
+  /** A double-click on `cell` (spec 15). */
+  onTarget?: (cell: Hex) => void;
   /** Pressing on a placed glyph starts a drag of it. */
   onDragStart: (cell: Hex) => void;
   /** A drag was released over `cell`. */
@@ -367,7 +378,7 @@ export interface HiveMapProps {
   viewBox?: string;
 }
 
-export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absorbed = {}, motes = [], supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, highlighted = NONE, onPath, preview = null, ghost = null, onHover, still = false, viewBox = VIEW }: HiveMapProps) {
+export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absorbed = {}, motes = [], supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onTarget, onDragStart, onDrop, routes, paths, highlighted = NONE, onPath, preview = null, ghost = null, onHover, still = false, viewBox = VIEW }: HiveMapProps) {
   const drawnPaths = pathsDrawn(paths, highlighted, preview);
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
@@ -387,7 +398,8 @@ export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absor
           picked={keyOf(c) === pickedKey}
           inspected={keyOf(c) === inspectedKey}
           available={available(c)}
-          onClick={() => onCell(c)}
+          onClick={(touch) => onCell(c, touch)}
+          onDoubleClick={() => onTarget?.(c)}
           onDragStart={() => onDragStart(c)}
           onDrop={() => onDrop(c)}
           onHover={() => onHover?.(c)}

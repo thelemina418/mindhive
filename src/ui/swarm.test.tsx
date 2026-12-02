@@ -51,7 +51,7 @@ describe('the Swarm button', () => {
   });
 
   it('is drawn disabled in focus, in a breather and while an honesty report is owed, opening nothing', () => {
-    const owing: GameState = { ...pastVenus(), honesty: { awaySeconds: 60, held: D(0), tide: D(0), planets: {}, diverted: D(0), stone: D(0) } };
+    const owing: GameState = { ...pastVenus(), honesty: { awaySeconds: 60, held: D(0), tide: D(0), planets: {}, dignity: {}, diverted: D(0), stone: D(0) } };
     const resting = apply({ ...pastVenus(), banked: 300 }, { type: 'takeBreather', at: 0 });
     for (const state of [startFocus(pastVenus(), 0), resting, owing]) {
       const u = ui(state);
@@ -89,9 +89,9 @@ describe('the swarm confirmation', () => {
   });
 
   it('counts the hardening over every swarm behind the next hive, and the jelly paid before', () => {
-    const s: GameState = { ...pastVenus(), swarms: 3, history: [{ kind: 'swarm', at: 0, jelly: D(600), swarms: 3 }] };
-    // 1.05^4 = 1.2155…, floored to hundredths; 600 paid + 2 gained.
-    expect(list(s)).toEqual(['Qliphoth ×1.05 harder · ×1.21 after 4 swarms', '+2 royal jelly', `Next jelly gate · 602 / ${TUNING.saturnJelly} · the ♄ sanctum mapped`]);
+    const s: GameState = { ...pastVenus(), swarms: 3, history: [{ kind: 'swarm', at: 0, jelly: D(500), swarms: 3 }] };
+    // 1.05^4 = 1.2155…, floored to hundredths; 500 paid + 2 gained.
+    expect(list(s)).toEqual(['Qliphoth ×1.05 harder · ×1.21 after 4 swarms', '+2 royal jelly', `Next jelly gate · 502 / ${TUNING.saturnJelly} · the ♄ sanctum mapped`]);
   });
 
   it('names no gate once every jelly gate is paid', () => {

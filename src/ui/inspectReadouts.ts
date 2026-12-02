@@ -1,6 +1,6 @@
 import { fmt, fmtRate } from '../engine/num';
-import { endLabel, FLOAT_SLACK, ELEMENT_SYMBOL, multiplierReadout, percent } from './format';
-import { dignityReadout, standingLines } from './standingModifiers';
+import { dignityPips, endLabel, FLOAT_SLACK, ELEMENT_SYMBOL, multiplierReadout, percent } from './format';
+import { standingLines } from './standingModifiers';
 import { decanReadout, signReadout } from './zodiacReadout';
 import { queenEffectLine, queenReadout } from './queenReadout';
 import {
@@ -18,6 +18,7 @@ import {
   planetDignity,
   planetRectified,
   QUEEN_ITEMS,
+  activeHabits,
   rectifiedLevels,
   remaining,
   rulerMultiplier,
@@ -56,38 +57,43 @@ export const sanctumName = (planet: Planet): string =>
 /** How a path's end reads as the other end of an unlit path: `☉`, `the Heart`, `the Supernals`, `ring 5`. */
 const endName = (e: PathEnd): string => endLabel(e, true);
 
-/** What would stand for a path's end that is missing: `a ☿ glyph`, `a glyph beside the Heart`, `a glyph on ring 5`. */
-const ANCHOR_WANTED: Readonly<Record<Anchor, string>> = { Kether: 'a glyph beside the Heart', Chokmah: 'a glyph on the Supernals', Malkuth: 'a glyph on ring 5' };
-const endWanted = (e: PathEnd): string => (isAnchor(e) ? ANCHOR_WANTED[e] : `a ${PLANET_SYMBOL[e]} glyph`);
+/** Where a glyph touches an anchor (spec 15): `beside the Heart`, `on or beside the Supernals`, `on ring 5`. */
+const ANCHOR_TOUCHED: Readonly<Record<Anchor, string>> = { Kether: 'beside the Heart', Chokmah: 'on or beside the Supernals', Malkuth: 'on ring 5' };
+const glyphOf = (p: PathEnd): string => `a ${endName(p)} glyph`;
 
 /**
- * What would light an unlit path (spec 12): its missing end, in one chain with
- * the end already placed; both ends when neither is; one chain when both are
- * placed apart.
+ * What would light an unlit path (spec 15), its two ends touching: a glyph of
+ * one beside the other's, or joined by Conduits alone. Between planets, the
+ * missing glyph touching the one placed; both glyphs when neither is; the two
+ * touching when both are placed apart. With an anchor, the planet's glyph
+ * where it touches it. Aleph, between two anchors, asks for its Conduits.
  */
 function needs([a, b]: readonly [PathEnd, PathEnd], hive: Hive): string {
+  if (isAnchor(a) && isAnchor(b)) return `Needs Conduits from ${endName(a)} to ${endName(b)}`;
+  if (isAnchor(a)) return `Needs ${glyphOf(b)} ${ANCHOR_TOUCHED[a]}`;
+  if (isAnchor(b)) return `Needs ${glyphOf(a)} ${ANCHOR_TOUCHED[b]}`;
   const hasA = endPlaced(hive, a);
   const hasB = endPlaced(hive, b);
-  if (hasA && hasB) return `Needs ${endName(a)} and ${endName(b)} in one chain`;
-  if (hasA) return `Needs ${endWanted(b)} in one chain with ${endName(a)}`;
-  if (hasB) return `Needs ${endWanted(a)} in one chain with ${endName(b)}`;
-  return `Needs ${endWanted(a)} and ${endWanted(b)} in one chain`;
+  if (hasA && hasB) return `Needs ${endName(a)} and ${endName(b)} to touch`;
+  if (hasA) return `Needs ${glyphOf(b)} touching ${endName(a)}`;
+  if (hasB) return `Needs ${glyphOf(a)} touching ${endName(b)}`;
+  return `Needs ${glyphOf(a)} touching ${glyphOf(b)}`;
 }
 
 /**
  * The Inspector's readout for `path`, in any mode: its letter, name, ends and
  * trump; its one effect sentence, the base number written in; while active,
- * its strength, by which that number is scaled, and its links; while not,
+ * its strength, by which that number is scaled, and its touching pairs; while not,
  * what would light it. Pure: the path, the rates and the hive in, lines out.
  */
 export function inspectPath(path: PathName, rates: HiveRates, hive: Hive): string[] {
   const { letter, ends, trump, effect } = PATHS[path];
   const active = rates.paths.find((p) => p.path === path);
-  const links = active?.links.length ?? 0;
+  const pairs = active?.pairs.length ?? 0;
   return [
     `${letter} ${path} · ${endLabel(ends[0])}–${endLabel(ends[1])} · ${trump}`,
     effect,
-    ...(active ? [`Active · ${multiplierReadout(active.strength)} · ${links} ${links === 1 ? 'link' : 'links'}`] : ['Not active', needs(ends, hive)]),
+    ...(active ? [`Active · ${multiplierReadout(active.strength)} · ${pairs} touching ${pairs === 1 ? 'pair' : 'pairs'}`] : ['Not active', needs(ends, hive)]),
   ];
 }
 
@@ -188,11 +194,31 @@ export const inspectQueenLevels = (state: GameState): string[] => {
 const hoursOf = (h: number): string => (Math.floor(h * 10 + FLOAT_SLACK) / 10).toFixed(1);
 
 /**
+ * A planet's Dignity in full (spec 15, Readouts): with some, its factor, its
+ * hours this hive, the hours past which the planet row's next pip fills (1,
+ * 3, 7, 15 h; none once all five are) and that a swarm clears it,
+ * `Dignity ×1.18 · 2.4 h this hive · next ◆ at 3 h · cleared by a swarm`;
+ * with none, what builds it: `Dignity none · built by focus on <habit>`, or
+ * `· no habit` when the planet holds none. Pure.
+ */
+function dignityLine(state: GameState, planet: Planet): string {
+  const { hours, factor } = planetDignity(state, planet);
+  if (hours <= 0) {
+    const habit = activeHabits(state).find((h) => h.planet === planet);
+    return `Dignity none · ${habit ? `built by focus on ${habit.name}` : 'no habit'}`;
+  }
+  // The row's pip n fills past 2^(n−1) − 1 h, so with `pips` filled the next fills past 2^pips − 1 h.
+  const pips = dignityPips(hours);
+  const next = pips < 5 ? [`next ◆ at ${2 ** pips - 1} h`] : [];
+  return [`Dignity ${multiplierReadout(factor)}`, `${hoursOf(hours)} h this hive`, ...next, 'cleared by a swarm'].join(' · ');
+}
+
+/**
  * The Inspector's readout for a planet of the planet row (spec 10): its name
  * and level, `sealed` while it is; its progress to the next level; its
- * allowance left of all of it; while rectified, by how much; its Dignity
- * this hive once it has any (spec 14); and while
- * sealed, the sanctum whose conquest unseals it. Pure.
+ * allowance left of all of it; while rectified, by how much; but for ☉,
+ * its Dignity in full, sealed or not (spec 15); and while sealed, the
+ * sanctum whose conquest unseals it. Pure.
  */
 export function inspectPlanet(planet: Planet, state: GameState): string[] {
   const glyph = PLANET_SYMBOL[planet];
@@ -203,7 +229,7 @@ export function inspectPlanet(planet: Planet, state: GameState): string[] {
     `${hoursOf(p.hours)}h of ${hoursOf(p.next)}h to Lv ${p.level + 1}`,
     `${remaining(state, planet)} left of ${planetAllowance(state, planet)}`,
     ...(planetRectified(state.hive, planet) ? [`${glyph} rectified until the swarm · ${multiplierReadout(TUNING.rectified.planet)}`] : []),
-    ...(planetDignity(state, planet).hours > 0 ? [`Dignity ${dignityReadout(state, planet)} · cleared by a swarm`] : []),
+    ...(planet !== 'Sun' ? [dignityLine(state, planet)] : []),
     ...(sealed ? [`Unsealed by conquering ${sanctumName(planet)}`] : []),
   ];
 }

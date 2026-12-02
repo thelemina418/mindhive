@@ -195,13 +195,24 @@
   cursor: default;
 }
 
-/* The planet being fed, in every mode (spec 13): full stroke, a heavier outline. */
-.planet-row button.fed {
+/*
+ * The Hour's planet, in every mode (spec 15): full stroke, a heavier outline,
+ * and its level ring drawn whole, so it reads as ringed at its level.
+ */
+.planet-row button.hour {
   opacity: 1;
   border-color: var(--gold);
   border-width: 2px;
   /* The heavier line comes out of the padding, so the row never shifts. */
   padding: calc(0.15rem - 1px) calc(0.4rem - 1px);
+}
+
+.planet-row button.hour .ring .track {
+  opacity: 1;
+}
+
+.planet-row button.hour .ring .fill {
+  stroke-width: 3;
 }
 
 /* The sigils at the row's end, set apart by a rule and their label (spec 13). */
@@ -307,6 +318,15 @@
   opacity: 1;
 }
 
+/* The habit's planet (spec 15): one larger lozenge, filled gold, set before its Dignity's five. */
+.planet-row .pips .practice {
+  width: 6px;
+  height: 6px;
+  margin-right: 2px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+
 .planet-row .pips.none {
   visibility: hidden;
 }
@@ -316,81 +336,4 @@
   fill: none;
   stroke: var(--gold);
   stroke-width: 1.2;
-}
-
-/*
- * The path letters by the map (spec 14): a column over the map's left edge,
- * grouped by arc, each group under a rule; on phones a row across its top.
- * Each letter: lit full gold, unlit dim. The column passes clicks it does not
- * take through to the map.
- */
-.paths-strip {
-  position: absolute;
-  top: 0.5rem;
-  left: 0.25rem;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.35rem;
-  pointer-events: none;
-}
-
-.paths-strip .group {
-  list-style: none;
-  margin: 0;
-  padding: 0.25rem 0 0;
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--gold);
-  pointer-events: auto;
-}
-
-@media (max-width: 47.99rem), (max-height: 37.49rem) {
-  .paths-strip {
-    flex-direction: row;
-    top: 0.25rem;
-    right: 0.25rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .paths-strip .group {
-    flex-direction: row;
-    border-top: 0;
-    border-left: 1px solid var(--gold);
-    padding: 0 0 0 0.25rem;
-  }
-}
-
-.paths-strip button {
-  border-color: transparent;
-  padding: 0.05rem 0.3rem;
-  min-width: 1.6rem;
-  color: var(--gold);
-  background: var(--ground);
-  opacity: 0.4;
-}
-
-.paths-strip button.lit {
-  opacity: 1;
-}
-
-/* The held glyph's preview: a path it would light or strengthen brightens (+), one it would break dims further (−). */
-.paths-strip button.gain {
-  opacity: 1;
-}
-
-.paths-strip button.loss {
-  opacity: 0.2;
-}
-
-/* The Highlight Exception: the letter of a path highlighted on the map takes violet with it (spec 13). */
-.paths-strip button.highlight {
-  color: var(--highlight);
-}
-
-.paths-strip button:hover {
-  border-color: var(--gold);
-  box-shadow: none;
 }

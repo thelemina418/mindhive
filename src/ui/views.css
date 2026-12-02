@@ -7,7 +7,8 @@
 .almanac .chart-axis,
 .almanac h3,
 .almanac .history th,
-.almanac .save summary {
+.almanac .save summary,
+.grimoire-section h3 {
   font-size: 0.8rem;
   font-variant-caps: small-caps;
   letter-spacing: 0.05em;
@@ -19,7 +20,8 @@
 .almanac .habit::before,
 .almanac .save::before,
 .almanac .clear-save::before,
-.almanac .settings::before {
+.almanac .settings::before,
+.tree-paths li::before {
   content: '';
   position: absolute;
   top: 0;
@@ -62,6 +64,14 @@ button.quiet:hover {
   display: contents;
 }
 
+/* A label stands level with the first row of its controls, however many rows they wrap to. */
+.begin-focus .field > .label {
+  align-self: start;
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+}
+
 .begin-focus .control {
   min-width: 0;
   display: flex;
@@ -86,9 +96,9 @@ button.quiet:hover {
   white-space: nowrap;
 }
 
-/* The lengths: one segmented row, every segment the same width, the rules between them shared. */
+/* The lengths: one segmented row across the control column, every segment the same width, the rules between them shared. */
 .begin-focus .segments {
-  flex: 1 1 14rem;
+  flex: 1 1 100%;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
@@ -110,7 +120,7 @@ button.quiet:hover {
   padding: calc(0.2rem - 2px) calc(0.25rem - 2px);
 }
 
-/* Custom minutes sit inline after the segments, wrapping beneath them when the sheet is narrow. */
+/* Custom minutes sit on their own line beneath the segments, so no segment is squeezed. */
 .begin-focus .custom {
   display: inline-flex;
   align-items: center;
@@ -122,10 +132,25 @@ button.quiet:hover {
   text-align: right;
 }
 
-/* The breather the plan banks: a quiet line beneath the lengths. */
+/*
+ * The lines the sheet reads back: the Hour's two planets beneath the Hour, the
+ * breather beneath the lengths. Each sits in the control column, so a long line
+ * wraps there and never widens the label column.
+ */
+.begin-focus .hour-readout,
 .begin-focus .breather-note {
   grid-column: 2;
   margin: 0;
+}
+
+/* Quiet, as the breather line is, and its numbers tick in place (The Tabular Rule). */
+.begin-focus .hour-readout {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+
+.begin-focus .hour-readout .whole {
+  white-space: nowrap;
 }
 
 /* The actions: under a faint rule across the sheet, at the right. Begin is the engraved control; Cancel is quiet. */
@@ -260,6 +285,30 @@ button.quiet:hover {
 
 .almanac .chart-bars i.today.empty {
   opacity: 1;
+}
+
+/* Each day is a button the full height of the plot, its line at the foot; the day shown in the day view is outlined. */
+.almanac .chart-bars .chart-day {
+  height: 100%;
+  width: 3%;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.almanac .chart-bars .chart-day:hover i,
+.almanac .chart-bars .chart-day:focus-visible i {
+  opacity: 0.85;
+}
+
+.almanac .chart-bars .chart-day.shown i {
+  opacity: 1;
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
 }
 
 .almanac .chart-axis {

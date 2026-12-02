@@ -4,7 +4,7 @@ import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import type { VNode } from 'preact';
 import { App } from './App';
-import { dignityPips } from './PlanetRow';
+import { dignityPips } from './format';
 import { findAll, textContent } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { apply, generateHive, initialState, reveal, type GameState, type Planet } from '../engine/engine';
@@ -49,11 +49,11 @@ describe('the planet bar', () => {
 });
 
 describe('the arc block', () => {
-  it('names the arc, and what the next one needs beneath it, in every mode', () => {
+  it('names the arc, and the next arc with its step beneath it, in every mode', () => {
     for (const [mode, s] of modes(initialState())) {
       const block = arcBlock(s);
       expect(findAll(block, hasClass('arc-name')).map(textContent), mode).toEqual(['Nigredo']);
-      expect(findAll(block, hasClass('arc-next')).map(textContent), mode).toEqual(['Albedo needs the first swarm']);
+      expect(findAll(block, hasClass('arc-next')).map(textContent), mode).toEqual(['Next: Albedo · swarm once']);
     }
   });
 
@@ -63,13 +63,18 @@ describe('the arc block', () => {
     expect(hasClass('milestone')(entered)).toBe(true);
     const later = arcBlock(after(2, ['Mercury', 'Venus']));
     expect(textContent(findAll(later, hasClass('arc-name'))[0]!)).toBe('Albedo');
-    expect(textContent(findAll(later, hasClass('arc-next'))[0]!)).toBe('Citrinitas needs ♄ unsealed');
+    expect(textContent(findAll(later, hasClass('arc-next'))[0]!)).toBe('Next: Citrinitas · unseal ♄');
     expect(hasClass('milestone')(later)).toBe(false);
   });
 
   it('names Rubedo with nothing after it', () => {
     const s = { ...after(3, ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn']), abyssCrossed: true };
     expect(findAll(arcBlock(s), hasClass('arc-next'))).toHaveLength(0);
+  });
+
+  it('reads Next: Rubedo · cross the Abyss in Citrinitas', () => {
+    const s = after(3, ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn']);
+    expect(textContent(findAll(arcBlock(s), hasClass('arc-next'))[0]!)).toBe('Next: Rubedo · cross the Abyss');
   });
 
   it('has left the Ledger', () => {
@@ -96,13 +101,13 @@ describe('Dignity on a planet', () => {
 
   it('reads its factor in the planet’s name, only once there is some', () => {
     const s = reveal({ ...initialState(), dignity: { Moon: 3 * HOUR } });
-    expect(planet(s, 'Moon').props['aria-label']).toBe('☽ Moon · 1 left · Dignity ×1.2');
-    expect(planet(initialState(), 'Moon').props['aria-label']).toBe('☽ Moon · 1 left');
+    expect(planet(s, 'Moon').props['aria-label']).toBe('☽ Moon · 1 left · Dignity ×1.2 · Hour ☽');
+    expect(planet(initialState(), 'Moon').props['aria-label']).toBe('☽ Moon · 1 left · Hour ☽');
   });
 
   it('never reads its factor above what it gives, as the Inspector reads it: half an hour is ×1.05 (×1.0585)', () => {
     const s = reveal({ ...initialState(), dignity: { Moon: HOUR / 2 } });
-    expect(planet(s, 'Moon').props['aria-label']).toBe('☽ Moon · 1 left · Dignity ×1.05');
+    expect(planet(s, 'Moon').props['aria-label']).toBe('☽ Moon · 1 left · Dignity ×1.05 · Hour ☽');
   });
 });
 

@@ -201,7 +201,7 @@ describe('App', () => {
       expect(html).toContain('Honey</span> · <span class="number"><span class="value">0<');
       expect(html).toContain(goal(initialState()));
       // Begin focus in the bar; honey in the ledger, which opens its breakdown; the planet row, ☉ and ☽ unplaced and the rest sealed; the paths strip; then the Zodiac's twelve signs.
-      expect(v.buttons().slice(0, 9)).toEqual(['Begin focus', 'Honey · 0', '☽ Moon · 1 left', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
+      expect(v.buttons().slice(0, 9)).toEqual(['Begin focus', 'Honey · 0', '☽ Moon · 1 left · Hour ☽', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
       // The paths strip beside the planet row: the six Nigredo paths, none lit yet (#96).
       expect(v.buttons().slice(9, 15)).toEqual(['ס Samekh · not active', 'ע Ayin · not active', 'נ Nun · not active', 'ר Resh · not active', 'צ Tzaddi · not active', 'פ Peh · not active']);
       expect(v.buttons().slice(15)).toEqual(['Aries', 'Taurus', 'Gemini', '♋\uFE0E Cancer · 0 · 80', '♌\uFE0E Leo · 0 · 50', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']);

@@ -48,6 +48,20 @@ describe('the plain player’s placement', () => {
     expect(place.tend(lunaOnA, 0).hive.contents[keyOf(SE)]).toEqual({ kind: 'glyph', planet: 'Moon', variety: 'Luna' });
   });
 
+  it('places any other glyph, among the joined free cells nearest the Heart, where it adds the most touching pairs (spec 15)', () => {
+    // Luna on A, Sol on (2,-1). Of the two free ring-1 cells, Hermes on (0,1) touches Luna only (Resh);
+    // on (1,-1), later in cellsWithin order, it touches both (Resh and Ayin).
+    const NW_OF_A = { q: 1, r: -1 };
+    const NE_OF_A = { q: 2, r: -1 };
+    const laidOut = [
+      { type: 'place' as const, variety: 'Luna' as const, cell: A, at: 0 },
+      { type: 'place' as const, variety: 'Sol' as const, cell: NE_OF_A, at: 0 },
+    ].reduce(apply, hiveWith([SE, NW_OF_A, NE_OF_A], { Sun: 1, Moon: 1, Mercury: 1 }));
+    const placed = place.tend(laidOut, 0).hive.contents;
+    expect(placed[keyOf(NW_OF_A)]).toEqual({ kind: 'glyph', planet: 'Mercury', variety: 'Hermes' });
+    expect(placed[keyOf(SE)]).toBeUndefined();
+  });
+
   it('places sources before other pieces once the hive has glyphs', () => {
     // Luna on A, Sol on B; (0,1) is open beside the Heart and (0,2) beyond it.
     // The new Sol takes (0,1), the only joined cell, and the Luna goes beyond it.
