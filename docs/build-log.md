@@ -2697,7 +2697,7 @@ The screenshots were not committed.
 **Pace.** `runPace` takes `hour` (`HourRule`): `habit`, the plain player's and the default, or `nearest`, the searching player's (`PLAYER_HOUR`). The CLI applies it. `nearestHour` picks the planet that may be an Hour with the fewest credited hours to its next level, which brings its next allowance or variety, the first unsealed on a tie. The pace test files' searching runs keep the `habit` rule, as #118 kept their rotation, so their pins still isolate the tending moves.
 
 **Runs**
-- **Plain** (`npm run pace`, seed 1, 270h): the report is identical, line for line, to the integration branch's before this ticket. No level table moved.
+- **Plain** (`npm run pace`, seed 1, 270h): the report is identical, line for line, to the integration branch's without this ticket, both before and after #125's paths by contact merged. No level table moved.
 - **Searching** (`npm run pace -- --player searching --hours 145`, seed 1), reported only, nothing tuned to it. Before is the integration branch, which levelled only its one habit's planet, ☽; it matches #118's seed-1 row.
 
 | Seed 1 | ☿ | ♀ | First swarm | ♂ | ♃ | ♄ sanctum reached | ♄ unsealed | Abyss crossed |
