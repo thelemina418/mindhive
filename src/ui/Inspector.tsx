@@ -4,8 +4,8 @@ import { inHue } from './ElementSymbol';
 import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
 import { textPresentation } from './glyph';
 import { heartStoneLines } from './Stone';
-import { JellyInspector } from './GroupedReadouts';
-import { honeyLines, inspectDecan, inspectPath, inspectPlanet, inspectQueen, inspectSign, lockLine, sanctumName } from './inspectReadouts';
+import { HeartBreakdown, JellyInspector } from './GroupedReadouts';
+import { inspectDecan, inspectPath, inspectPlanet, inspectQueen, inspectSign, lockLine, sanctumName } from './inspectReadouts';
 import {
   absorbedShare,
   fogReadout,
@@ -138,6 +138,8 @@ export interface InspectorProps {
   now: () => number;
   /** Whether nothing is chosen and the Heart's readout stands in: then without its breakdown, which shows once the Heart or honey is clicked. */
   idle?: boolean;
+  /** Opens a path's readout, from the Heart's path letters. */
+  onPath?: (path: PathName) => void;
 }
 
 /**
@@ -156,7 +158,7 @@ export const inspectedCell = (inspected: Inspected): Hex | null =>
  * The fixed Inspector panel: the clicked cell's, sign's or Queen item's readout, one line
  * each. A sanctum's name line is dim, as its planet's glyph is on the map.
  */
-export function Inspector({ state, rates, inspected, dispatch, now, idle = false }: InspectorProps) {
+export function Inspector({ state, rates, inspected, dispatch, now, idle = false, onPath }: InspectorProps) {
   // Auto-swarm has a panel of its own, with a threshold to type and a switch.
   if (inspected === 'autoSwarm') return AutoSwarmInspector({ state, dispatch, now });
   // The royal jelly's is grouped (spec 16), its Queen row a grid.
@@ -186,14 +188,8 @@ export function Inspector({ state, rates, inspected, dispatch, now, idle = false
           {inHue(textPresentation(line))}
         </p>
       ))}
-      {/* The Heart shows how its honey is made, factor by factor (spec 12). */}
-      {cell && !idle && keyOf(cell) === keyOf(HEART) && (
-        <section class="breakdown" aria-label="How honey is made">
-          {honeyLines(state, rates).map((line, i) => (
-            <p key={i}>{inHue(textPresentation(line))}</p>
-          ))}
-        </section>
-      )}
+      {/* The Heart shows how its honey is made, factor by factor (spec 12), grouped (spec 16). */}
+      {cell && !idle && keyOf(cell) === keyOf(HEART) && <HeartBreakdown state={state} rates={rates} onPath={onPath} />}
       {cell && <TargetControl state={state} cell={cell} dispatch={dispatch} now={now} />}
     </aside>
   );
@@ -265,7 +261,7 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
     case 'heart':
       return [
         'Heart',
-        `Honey  ${fmt(state.honey)}  · ${fmtRate(rates.honey)}/s`,
+        `Honey ${fmt(state.honey)} · ${fmtRate(rates.honey)}/s`,
         // In Rubedo, Spirit here fills the Stone (#52); before, it makes honey, its rate shown once any arrives.
         ...(fillsStone(state) ? heartStoneLines(state, rates) : gt(rates.spirit, 0) ? [`${ELEMENT_SYMBOL.Spirit} Spirit · ${fmtRate(rates.spirit)} qi/s`] : []),
       ];

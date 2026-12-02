@@ -40,6 +40,7 @@ import {
   type PathName,
   type Planet,
   type QueenItem,
+  type QueenItemInfo,
   type BreakdownRow,
   type HoneyBreakdown,
   type Sign,
@@ -169,7 +170,7 @@ export const inspectDecan = (decan: Decan, state: GameState): string[] => [
 
 /** The Inspector's readout for a Queen row item: its readout as the row shows it (level and next cost), then its effect. */
 export const inspectQueen = (item: QueenItem, state: GameState): string[] => [
-  queenReadout(state, QUEEN_ITEMS.find((q) => q.item === item)!),
+  queenReadout(state, QUEEN_ITEMS.find((q) => q.item === item) as QueenItemInfo),
   queenEffectLine(state, item),
 ];
 
@@ -258,9 +259,6 @@ const change = (effect: number): string => {
   return `${p < 0 ? '−' : '+'}${Math.abs(p)}%`;
 };
 
-/** `N/M routes`: the routes a factor reaches of every route to the Heart. */
-const reach = (row: BreakdownRow, b: HoneyBreakdown): string => `${row.routes}/${b.routes} routes`;
-
 /**
  * The paths whose effect changes the honey made: at emission, along the
  * route, at the Heart, by what is diverted from it, or by the Tide released
@@ -268,64 +266,110 @@ const reach = (row: BreakdownRow, b: HoneyBreakdown): string => `${row.routes}/$
  */
 const HONEY_PATHS: ReadonlySet<PathName> = new Set<PathName>(['Samekh', 'Ayin', 'Nun', 'Tzaddi', 'Yod', 'Kaph', 'Zain', 'Beth', 'Gimel', 'Daleth', 'Heh', 'Vav', 'Tav', 'Qoph']);
 
-/** A ruler's factor other than its signs', its shapes' or its rectification, as the line names it. */
-const RULER_PART: Record<'shapes' | 'rectified' | 'dignity', string> = { shapes: 'decans', rectified: 'rectified', dignity: 'Dignity' };
-
-/** One row's line, or null for a row another line shows (paths, the element's honey). */
-function rowLine(row: BreakdownRow, b: HoneyBreakdown): string | null {
-  const { factor } = row;
-  if (typeof factor === 'object') {
-    const { part, planet } = factor;
-    const glyph = PLANET_SYMBOL[planet];
-    return part === 'signs'
-      ? `Every route through a ${glyph} glyph ${multiplierReadout(row.nominal)} · ${reach(row, b)}`
-      : `${glyph} ${RULER_PART[part]} · ${multiplierReadout(row.nominal)} · ${reach(row, b)}`;
-  }
-  switch (factor) {
-    case 'stranded':
-      return `Stranded · ${b.sources.count - b.routes} of ${b.sources.count} sources · ${change(row.effect)}`;
-    case 'Sulphur':
-      return `Sulphur · ${multiplierReadout(row.nominal)} on the longest route`;
-    case 'Zeus':
-      return `♃ Zeus · ${multiplierReadout(row.nominal)} · ${reach(row, b)}`;
-    case 'crystal':
-      return `Crystals · ${multiplierReadout(row.nominal)} · ${reach(row, b)}`;
-    case 'Salt':
-      return `Tide · ${change(row.effect)} fixed`;
-    case 'drain':
-      return `Drain · ${change(row.effect)}`;
-    case 'diverted':
-      return `Diverted · ${change(row.effect)} to the target`;
-    case 'Stone':
-      return `${ELEMENT_SYMBOL.Spirit} Spirit into the Stone · ${change(row.effect)}`;
-    case 'Queen':
-      return `Queen row · ${multiplierReadout(row.nominal)}`;
-    default:
-      // Mercury's step passes qi on unchanged; paths and the element's honey have lines of their own.
-      return null;
-  }
+/** One row of the Heart's Routes table: a planet whose glyphs reach a route, and its four factors. */
+export interface RouteRow {
+  /** The planet's glyph. */
+  readonly planet: string;
+  readonly signs: string;
+  /** Its decans' shapes, with their own count where they reach fewer routes than the planet. */
+  readonly decans: string;
+  readonly rectified: string;
+  readonly dignity: string;
+  /** The routes through its glyphs, of every route to the Heart: `1/2`. */
+  readonly routes: string;
 }
 
+/** The Heart's breakdown (spec 16), grouped: each group's items, none where a group has nothing. */
+export interface HeartReadout {
+  /** The sources by planet and the qi/s they emit: `1 ☉ · 1.0 qi/s`. */
+  readonly sources: string;
+  readonly routes: readonly RouteRow[];
+  /** The unsealed planets whose glyphs reach no route, folded into one dim line; null when none. */
+  readonly noRoute: string | null;
+  /** The factors along a route: Sulphur, Zeus, crystals. */
+  readonly along: readonly string[];
+  /** What honey loses, of the Tide, the stranded, the drain, the diverted and the Stone, those present. */
+  readonly lost: readonly string[];
+  /** The factors at the Heart: each element's honey and the Queen row, as factors. */
+  readonly atHeart: readonly string[];
+  /** The active paths that change honey; their readouts hold their effect sentences. */
+  readonly paths: readonly PathName[];
+}
+
+/** A cell of the Routes table with nothing in it. */
+const NONE = '—';
+
+/** A ruler's parts by planet: the breakdown's rows for its signs, shapes, rectification and Dignity. */
+type RulerRows = Partial<Record<'signs' | 'shapes' | 'rectified' | 'dignity', BreakdownRow>>;
+
 /**
- * How honey is made (spec 12): the Heart's breakdown, grouped by factor
- * rather than by route, read from the rates the ledger reads. The sources and
- * their qi/s, then each factor in the order the router takes it, each
- * planet's signs at `N/M routes` even where none pass, then every active path
- * that changes honey in its effect's words, the element's honey and the honey/s. Pure: lines out.
+ * The Heart's Routes table (spec 16): a row a planet whose glyphs reach a
+ * route, in Tree order, with its signs', decans', rectification's and
+ * Dignity's factors and the routes it reaches. A factor reaching fewer routes
+ * than its planet carries its own count. Pure: the breakdown in, rows out.
  */
-export function honeyLines(state: GameState, rates: HiveRates): string[] {
+export function routeRows(b: HoneyBreakdown): RouteRow[] {
+  const byPlanet = new Map<Planet, RulerRows>();
+  for (const row of b.rows) {
+    if (typeof row.factor !== 'object') continue;
+    const { part, planet } = row.factor;
+    byPlanet.set(planet, { ...byPlanet.get(planet), [part]: row });
+  }
+  return TREE_ORDER.flatMap((planet) => {
+    const parts = byPlanet.get(planet);
+    const signs = parts?.signs;
+    if (!signs || signs.routes === 0) return [];
+    const cell = (row: BreakdownRow | undefined): string =>
+      row === undefined ? NONE : row.routes < signs.routes ? `${multiplierReadout(row.nominal)} on ${row.routes}` : multiplierReadout(row.nominal);
+    return [{ planet: PLANET_SYMBOL[planet], signs: multiplierReadout(signs.nominal), decans: cell(parts.shapes), rectified: cell(parts.rectified), dignity: cell(parts.dignity), routes: `${signs.routes}/${b.routes}` }];
+  });
+}
+
+/** The factors along a route, as they read: a factor and where it acts. */
+const ALONG: Partial<Record<string, (row: BreakdownRow, b: HoneyBreakdown) => string>> = {
+  Sulphur: (row) => `Sulphur ${multiplierReadout(row.nominal)} on the longest route`,
+  Zeus: (row, b) => `♃ Zeus ${multiplierReadout(row.nominal)} on ${row.routes}/${b.routes}`,
+  crystal: (row, b) => `Crystals ${multiplierReadout(row.nominal)} on ${row.routes}/${b.routes}`,
+};
+
+/** What honey loses, in the order the readout lists it (spec 16). */
+const LOST: readonly [string, (row: BreakdownRow, b: HoneyBreakdown) => string][] = [
+  ['Salt', (row) => `Tide ${change(row.effect)}`],
+  ['stranded', (row, b) => `Stranded ${b.sources.count - b.routes}/${b.sources.count} ${change(row.effect)}`],
+  ['drain', (row) => `Drain ${change(row.effect)}`],
+  ['diverted', (row) => `Diverted ${change(row.effect)}`],
+  ['Stone', (row) => `${ELEMENT_SYMBOL.Spirit} into the Stone ${change(row.effect)}`],
+];
+
+/**
+ * How honey is made (spec 12, grouped by spec 16): the Heart's breakdown,
+ * factor by factor, read from the rates the ledger reads. The sources and
+ * their qi/s; the Routes table, the planets reaching none on one line; the
+ * factors along a route; what is lost; the factors at the Heart, every
+ * element bonus as a factor; and the active paths that change honey. The
+ * honey/s leads the Heart's readout above it, once. Pure: groups out.
+ */
+export function heartReadout(state: GameState, rates: HiveRates): HeartReadout {
   const b = honeyBreakdown(state, rates);
   const sources = TREE_ORDER.filter((p) => b.sources.byPlanet[p]).map((p) => `${b.sources.byPlanet[p]} ${PLANET_SYMBOL[p]}`);
-  // Each active path that changes honey, in its effect's words, by its strength when not ×1.
-  const paths = rates.paths
-    .filter((p) => HONEY_PATHS.has(p.path))
-    .map((p) => `${p.path} ${PATHS[p.path].effect}${multiplierReadout(p.strength) === '×1' ? '' : ` at ${multiplierReadout(p.strength)}`}`);
-  const element = b.elements.map((e) => `${ELEMENT_SYMBOL[e.element]} +${Math.round(e.bonus * 100)}%`);
-  return [
-    `Sources · ${[...sources, `${fmtRate(b.sources.qi)} qi/s`].join(' · ')}`,
-    ...b.rows.flatMap((row) => rowLine(row, b) ?? []),
-    ...(paths.length > 0 ? [`Paths · ${paths.join(' · ')}`] : []),
-    ...(element.length > 0 ? [`Element honey · ${element.join(' · ')}`] : []),
-    `Honey · ${fmtRate(b.honey)}/s`,
-  ];
+  const routes = routeRows(b);
+  const reached = new Set(routes.map((r) => r.planet));
+  const none = b.rows.flatMap((r) => (typeof r.factor === 'object' && r.factor.part === 'signs' && !reached.has(PLANET_SYMBOL[r.factor.planet]) ? [PLANET_SYMBOL[r.factor.planet]] : []));
+  const named = (factor: string) => b.rows.find((r) => r.factor === factor);
+  const queen = named('Queen');
+  return {
+    sources: [...sources, `${fmtRate(b.sources.qi)} qi/s`].join(' · '),
+    routes,
+    noRoute: none.length > 0 ? `${none.join(' ')} · no route` : null,
+    along: b.rows.flatMap((r) => (typeof r.factor === 'string' && ALONG[r.factor] ? [ALONG[r.factor]!(r, b)] : [])),
+    lost: LOST.flatMap(([factor, line]) => {
+      const row = named(factor);
+      return row ? [line(row, b)] : [];
+    }),
+    atHeart: [
+      ...b.elements.map((e) => `${ELEMENT_SYMBOL[e.element]} ${multiplierReadout(1 + e.bonus)}`),
+      ...(queen ? [`Queen row ${multiplierReadout(queen.nominal)}`] : []),
+    ],
+    paths: rates.paths.filter((p) => HONEY_PATHS.has(p.path)).map((p) => p.path),
+  };
 }

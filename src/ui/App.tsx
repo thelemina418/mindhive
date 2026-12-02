@@ -409,7 +409,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
             {/* The calm line, on top in a breather (spec 13): nothing to do but step away; the way back is in the bar. */}
             {!focus && s.breather && <p class="calm">Step away. The hive is working.</p>}
             {/* Docked: with nothing selected it reads the Heart. */}
-            <Inspector state={s} rates={rates} inspected={selected ?? glanced ?? HEART} idle={(selected ?? glanced) === null} dispatch={dispatch} now={now} />
+            <Inspector state={s} rates={rates} inspected={selected ?? glanced ?? HEART} idle={(selected ?? glanced) === null} dispatch={dispatch} now={now} onPath={(path) => (inspected.value = path)} />
             {bivouac ? (
               // The bivouac's column (spec 13): the Queen row, spent here and nowhere else.
               <section class="panel bivouac-panel" aria-label="Bivouac">

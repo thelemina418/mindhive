@@ -1,6 +1,6 @@
 /** Dignity in the UI (spec 14): the honey breakdown, the standing modifiers, the planet Inspector and the Swarm dialog. */
 import { describe, expect, it } from 'vitest';
-import { honeyLines, inspectPlanet, jellyReadout } from './inspectReadouts';
+import { heartReadout, inspectPlanet, jellyReadout } from './inspectReadouts';
 import { dignityPips } from './format';
 import { apply, hiveRates, initialState, SWARM, type Action, type GameState, type Hex } from '../engine/engine';
 
@@ -13,12 +13,12 @@ const dignified = (): GameState => ({ ...[place('Sol', B), place('Luna', A)].red
 describe('Dignity in the UI', () => {
   it('the honey breakdown shows ☽’s Dignity factor on the route through its glyph', () => {
     const s = dignified();
-    expect(honeyLines(s, hiveRates(s))).toContain('☽ Dignity · ×1.2 · 1/1 routes');
+    expect(heartReadout(s, hiveRates(s)).routes.find((r) => r.planet === '☽')?.dignity).toBe('×1.2');
   });
 
   it('the breakdown shows no Dignity line in a hive without it', () => {
     const s = { ...dignified(), dignity: {} };
-    expect(honeyLines(s, hiveRates(s)).some((l) => l.includes('Dignity'))).toBe(false);
+    expect(heartReadout(s, hiveRates(s)).routes.every((r) => r.dignity === '—')).toBe(true);
   });
 
   it('the standing modifiers list every planet’s Dignity on one line, its factor and hours this hive', () => {
