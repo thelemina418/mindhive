@@ -34,6 +34,19 @@ export type Concept =
   | 'Tint'
   | 'Paths'
   | 'Tree'
+  | 'Samekh'
+  | 'Ayin'
+  | 'Nun'
+  | 'Resh'
+  | 'Tzaddi'
+  | 'Peh'
+  | 'Teth'
+  | 'Lamed'
+  | 'Yod'
+  | 'Kaph'
+  | 'Mem'
+  | 'Zain'
+  | 'Cheth'
   | 'Tide'
   | 'Breather'
   | 'Away time'
@@ -81,7 +94,7 @@ export type Concept =
   | `${Planet} ${number}`;
 
 /** The fixed concepts, in the Grimoire's order; variety-to-come entries follow them. */
-export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Tithe', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tree', 'Tide', 'Breather', 'Away time', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Bivouac', 'Mars', 'Ares', 'Enyalios', 'Madim', 'Jupiter', 'Zeus', 'Marduk', 'Tzedek', 'Saturn', 'Kronos', 'Shabbathai', 'Kaiwan', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Stone', 'Beth', 'Gimel', 'Aleph', 'Daleth', 'Heh', 'Vav', 'Tav', 'Shin', 'Qoph', 'Auto-swarm', 'Multiplicatio'] as const;
+export const CONCEPTS = ['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Tithe', 'Sun', 'Moon', 'Mercury', 'Venus', 'Conduit', 'Route', 'Tint', 'Paths', 'Tree', 'Samekh', 'Ayin', 'Nun', 'Resh', 'Tzaddi', 'Peh', 'Teth', 'Lamed', 'Yod', 'Kaph', 'Mem', 'Zain', 'Cheth', 'Beth', 'Gimel', 'Aleph', 'Daleth', 'Heh', 'Vav', 'Tav', 'Shin', 'Qoph', 'Tide', 'Breather', 'Away time', 'Zodiac', 'Thoth', 'Selene', 'Helios', 'Ishtar', 'Swarm', 'Royal jelly', 'Queen row', 'Bivouac', 'Mars', 'Ares', 'Enyalios', 'Madim', 'Jupiter', 'Zeus', 'Marduk', 'Tzedek', 'Saturn', 'Kronos', 'Shabbathai', 'Kaiwan', 'Decans', 'Spirit', 'Shemesh', 'Levanah', 'Kokab', 'Nogah', 'Abyss', 'Averse shells', 'Stone', 'Auto-swarm', 'Multiplicatio'] as const;
 
 /**
  * The Routes entry's concept (spec 12): titled Routes, kept under the id
@@ -170,6 +183,29 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   Paths: (s) => hiveRates(s).paths.length > 0,
   // The Tree of Life (spec 12), with Paths: in the same reveal, or in a save where Paths appeared before it.
   Tree: (s) => s.grimoire.appeared.includes('Paths') || hiveRates(s).paths.length > 0,
+  // Each path's own entry, revealed when it is first active (spec 08, spec 14); appeared only grows, so it stays.
+  Samekh: (s) => pathActive(s, 'Samekh'),
+  Ayin: (s) => pathActive(s, 'Ayin'),
+  Nun: (s) => pathActive(s, 'Nun'),
+  Resh: (s) => pathActive(s, 'Resh'),
+  Tzaddi: (s) => pathActive(s, 'Tzaddi'),
+  Peh: (s) => pathActive(s, 'Peh'),
+  Teth: (s) => pathActive(s, 'Teth'),
+  Lamed: (s) => pathActive(s, 'Lamed'),
+  Yod: (s) => pathActive(s, 'Yod'),
+  Kaph: (s) => pathActive(s, 'Kaph'),
+  Mem: (s) => pathActive(s, 'Mem'),
+  Zain: (s) => pathActive(s, 'Zain'),
+  Cheth: (s) => pathActive(s, 'Cheth'),
+  Beth: (s) => pathActive(s, 'Beth'),
+  Gimel: (s) => pathActive(s, 'Gimel'),
+  Aleph: (s) => pathActive(s, 'Aleph'),
+  Daleth: (s) => pathActive(s, 'Daleth'),
+  Heh: (s) => pathActive(s, 'Heh'),
+  Vav: (s) => pathActive(s, 'Vav'),
+  Tav: (s) => pathActive(s, 'Tav'),
+  Shin: (s) => pathActive(s, 'Shin'),
+  Qoph: (s) => pathActive(s, 'Qoph'),
   // Tide held, being released, or released by a breather already run.
   Tide: (s) =>
     gt(s.tide, ZERO) ||
@@ -234,16 +270,6 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   'Averse shells': (s) => fallenShells(s.hive).length > 0 || fallenSignShells(s.hive).length > 0,
   // The Philosopher's Stone, at the crossing (#52).
   Stone: (s) => s.abyssCrossed,
-  // Each Rubedo path, when it is first active (spec 08); appeared only grows, so it stays.
-  Beth: (s) => pathActive(s, 'Beth'),
-  Gimel: (s) => pathActive(s, 'Gimel'),
-  Tav: (s) => pathActive(s, 'Tav'),
-  Shin: (s) => pathActive(s, 'Shin'),
-  Qoph: (s) => pathActive(s, 'Qoph'),
-  Aleph: (s) => pathActive(s, 'Aleph'),
-  Daleth: (s) => pathActive(s, 'Daleth'),
-  Heh: (s) => pathActive(s, 'Heh'),
-  Vav: (s) => pathActive(s, 'Vav'),
   // From the crossing: Rubedo is the arc that swarms by itself (#55).
   'Auto-swarm': (s) => arcRules(arcOf(s)).autoSwarm,
   // The endless post-game, from the first Stone made (#54).

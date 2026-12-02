@@ -1,11 +1,12 @@
 import type { Signal } from '@preact/signals';
 import type { JSX } from 'preact';
-import { RUBEDO_PATH_ENTRIES } from './GrimoirePaths';
+import { PATH_ENTRIES } from './GrimoirePaths';
 import { TreeOfLife } from './GrimoireTree';
 import { inHue } from './ElementSymbol';
 import { OPENING_TEXT } from './Opening';
 import { textPresentation } from './glyph';
-import { grimoireEntries, inRubedo, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type Planet, TUNING } from '../engine/engine';
+import { pathNow } from './inspectReadouts';
+import { grimoireEntries, hiveRates, inRubedo, isPath, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type Planet, TUNING } from '../engine/engine';
 
 /** One Grimoire entry's words: at most about 80, and one small diagram where it helps. */
 export interface Entry {
@@ -84,7 +85,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
   },
   'Element lock': {
     title: 'Element lock',
-    body: 'Some qliphoth are element-locked. The element’s symbol shows inside the broken stroke, in its own hue. A locked qliphah accepts only qi of that tint: qi of any other element, or raw qi, passes it by. Bring the right tint to its border to conquer it. Sanctums are never locked. A lock is Water, Air or Earth, and Fire only in hives founded once ♂ is unsealed.',
+    body: 'Some qliphoth are element-locked: the element’s symbol shows inside the broken stroke, in its hue. A locked qliphah accepts only qi of that tint; any other element, or raw qi, passes it by. Raw qi is not Fire for a lock, though it counts as Fire for honey. Bring the right tint to its border to conquer it. Sanctums are never locked. A lock is Water, Air or Earth, and Fire only in hives founded once ♂ is unsealed.',
   },
   Sanctum: {
     title: 'Sanctum',
@@ -271,7 +272,7 @@ const FIXED: Record<(typeof CONCEPTS)[number], Entry> = {
     title: "Philosopher's Stone",
     body: "The last work. Now that the Abyss is crossed, Spirit that reaches the Heart no longer makes honey: it fills the Philosopher's Stone instead, so every Spirit route sent inward is honey forgone. The Stone fills in four stages, Black, White, Yellow and Red, each in turn. It fills only in focus and breathers, a breather at ×2, and hidden time only once answered Working. Every swarm keeps it, so the work spans many hives.",
   },
-  ...RUBEDO_PATH_ENTRIES,
+  ...PATH_ENTRIES,
   'Auto-swarm': {
     title: 'Auto-swarm',
     body: 'Past the Abyss the hive can swarm by itself. Set a threshold in royal jelly on the Auto-swarm control. Whenever a focus session or breather ends, or a report is answered Working, the hive swarms if a swarm would pay that much. It passes through the bivouac, buying Queen levels cheapest first, then founds the hive. A report owed waits for its answer. The setting is kept by every swarm.',
@@ -361,6 +362,8 @@ export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
             {shown.body.split('\n\n').map((paragraph) => (
               <p>{inHue(textPresentation(paragraph))}</p>
             ))}
+            {/* A path's entry reads its strength now, live (spec 14). */}
+            {isPath(opened) && <p class="coda">{pathNow(opened, hiveRates(state))}</p>}
             {opened === 'Abyss' && inRubedo(state) && <p class="coda">{ABYSS_CODA}</p>}
           </article>
         ) : (
