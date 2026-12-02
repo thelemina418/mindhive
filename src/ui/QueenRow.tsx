@@ -1,5 +1,6 @@
 import { gte } from '../engine/num';
 import { QUEEN_ITEMS, queenCost, type Action, type GameState, type QueenItem } from '../engine/engine';
+import { glanceHandlers } from './glance';
 import { queenReadout } from './queenReadout';
 
 export interface QueenRowProps {
@@ -36,10 +37,7 @@ export function QueenRow({ state, dispatch, now, onSelect, onPreview }: QueenRow
               class={cost === null ? 'owned' : undefined}
               aria-disabled={affordable ? undefined : true}
               // Hover or keyboard focus previews it while nothing is clicked (spec 15); only a click buys.
-              onPointerEnter={() => onPreview?.(info.item)}
-              onPointerLeave={() => onPreview?.(null)}
-              onFocus={() => onPreview?.(info.item)}
-              onBlur={() => onPreview?.(null)}
+              {...glanceHandlers((on) => onPreview?.(on ? info.item : null))}
               onClick={(e: { shiftKey: boolean }) => {
                 onSelect(info.item);
                 if (affordable) dispatch({ type: 'buyQueen', item: info.item, max: e.shiftKey, at: now() });

@@ -1,5 +1,5 @@
 import { signal } from '@preact/signals';
-import { dayView, PLANET_SYMBOL, type DayBlock, type DayView as Day, type GameState, type LocalDay, type Planet } from '../engine/engine';
+import { almanacNow, dayView, PLANET_SYMBOL, TREE_ORDER, type DayBlock, type DayView as Day, type GameState, type LocalDay, type Planet } from '../engine/engine';
 
 /**
  * The Almanac's day view (spec 15): a 24-hour strip of one local day, opened
@@ -25,9 +25,6 @@ export function showDay(day: string | null): void {
   shownDay.value = day;
   pickedMark.value = null;
 }
-
-/** The planets in the Tree's order, for the legend. */
-const ORDER: readonly Planet[] = ['Saturn', 'Jupiter', 'Mars', 'Sun', 'Venus', 'Mercury', 'Moon'];
 
 /** Each planet's engraving, named for the legend and for a screen reader. */
 const HATCH: Record<Planet, string> = {
@@ -201,7 +198,7 @@ function Strip({ day }: { day: Day }) {
 /** The key to the marks on the day shown: each planet's engraving there, then the held time, breathers and Hour glyph if any. */
 function Legend({ day }: { day: Day }) {
   const sessions = day.blocks.filter((b): b is Extract<DayBlock, { kind: 'session' }> => b.kind === 'session');
-  const planets = ORDER.filter((p) => sessions.some((b) => b.planet === p));
+  const planets = TREE_ORDER.filter((p) => sessions.some((b) => b.planet === p));
   // The Hour is keyed with a planet it took that day, never alone.
   const keyHour = sessions.map(hourShown).find((h) => h !== null) ?? null;
   const swatch = (children: preact.ComponentChildren) => (
@@ -248,7 +245,7 @@ function Legend({ day }: { day: Day }) {
 
 /** The day view: the day shown, its credited time, its strip, the clicked mark's line and the key. */
 export function DayView({ state, localDay }: { state: GameState; localDay: LocalDay }) {
-  const today = localDay(state.clock ?? state.history[state.history.length - 1]?.at ?? 0);
+  const today = localDay(almanacNow(state));
   const day = dayView(state, localDay, shownDay.value ?? today);
   const credited = day.blocks.reduce((sum, b) => sum + (b.kind === 'session' ? b.credited : 0), 0);
   const count = day.blocks.filter((b) => b.kind === 'session').length;

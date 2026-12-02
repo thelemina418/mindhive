@@ -1,19 +1,17 @@
 import { releaseCapture } from './drag';
-import { multiplierReadout } from './format';
+import { dignityPips, multiplierReadout } from './format';
 import {
-  activeHabit,
   availableVarieties,
-  habitById,
   hourPlanet,
   levelProgress,
   PLANET_SYMBOL,
   planetAllowance,
   planetDignity,
   planetRectified,
+  practiceHabit,
   remaining,
   remainingSigils,
   sigilAllowance,
-  type Habit,
   TUNING,
   unsealedPlanets,
   type GameState,
@@ -74,9 +72,6 @@ function Ring({ share, rectified }: { share: number; rectified: boolean }) {
   );
 }
 
-/** How many of a planet's five Dignity pips are filled: one per doubling of its hours this hive (1, 3, 7, 15, 31 h), none at none. */
-export const dignityPips = (hours: number): number => (hours > 0 ? Math.min(5, Math.max(1, Math.ceil(Math.log2(1 + hours) - 1e-9))) : 0);
-
 /**
  * A planet's Dignity (spec 14): five small lozenges under its count, filled as `dignityPips`. Its factor is in the planet's name.
  * The planet whose habit is being worked (spec 15) gets a sixth, larger lozenge filled gold before them.
@@ -92,13 +87,6 @@ function Pips({ hours, practice }: { hours: number; practice: boolean }) {
     </span>
   );
 }
-
-/**
- * The habit being worked (spec 15): the session's in focus; otherwise the
- * plan's, which in a breather is the session that banked it. None without one.
- */
-const workedHabit = (state: GameState): Habit | undefined =>
-  state.session.mode === 'focus' ? habitById(state, state.session.habit) : activeHabit(state, state.plan.habit);
 
 /**
  * The planet row (spec 10): beneath the ledger in every mode, the seven
@@ -119,7 +107,7 @@ export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, 
   const unsealed = unsealedPlanets(state);
   const sigils = allowedSigils(state);
   const hour = hourPlanet(state);
-  const habit = workedHabit(state);
+  const habit = practiceHabit(state);
   return (
     <ul class={`planet-row${returning ? ' returning' : ''}`} aria-label="Planets" data-return={returning} onPointerUp={onReturn}>
         {ROW_ORDER.map((planet) => {

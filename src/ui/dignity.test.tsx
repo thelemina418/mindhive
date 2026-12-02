@@ -1,7 +1,7 @@
 /** Dignity in the UI (spec 14): the honey breakdown, the standing modifiers, the planet Inspector and the Swarm dialog. */
 import { describe, expect, it } from 'vitest';
 import { honeyLines, inspectPlanet, inspectQueenLevels } from './inspectReadouts';
-import { dignityPips } from './PlanetRow';
+import { dignityPips } from './format';
 import { apply, hiveRates, initialState, SWARM, type Action, type GameState, type Hex } from '../engine/engine';
 
 const A: Hex = { q: 1, r: 0 };

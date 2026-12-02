@@ -1,9 +1,8 @@
 import { fmt, fmtRate } from '../engine/num';
-import { endLabel, FLOAT_SLACK, ELEMENT_SYMBOL, multiplierReadout, percent } from './format';
+import { dignityPips, endLabel, FLOAT_SLACK, ELEMENT_SYMBOL, multiplierReadout, percent } from './format';
 import { standingLines } from './standingModifiers';
 import { decanReadout, signReadout } from './zodiacReadout';
 import { queenEffectLine, queenReadout } from './queenReadout';
-import { dignityPips } from './PlanetRow';
 import {
   decanInfo,
   elementBonus,

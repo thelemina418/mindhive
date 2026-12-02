@@ -4,7 +4,7 @@ import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import type { VNode } from 'preact';
 import { App } from './App';
-import { dignityPips } from './PlanetRow';
+import { dignityPips } from './format';
 import { findAll, textContent } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { apply, generateHive, initialState, reveal, type GameState, type Planet } from '../engine/engine';

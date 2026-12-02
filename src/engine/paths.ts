@@ -116,10 +116,10 @@ export function touchingPairs(hive: Hive, [a, b]: readonly [PathEnd, PathEnd]): 
     });
   }
   const chokmah = chokmahCell(hive);
-  const cellsOf = (end: PathEnd): Hex[] => (end === 'Kether' ? [HEART] : end === 'Chokmah' ? (chokmah ? [hexOf(chokmah)] : []) : end === 'Malkuth' ? [] : glyphsOf(hive, end));
-  const ys = cellsOf(b);
+  const endCells = (end: PathEnd): Hex[] => (end === 'Kether' ? [HEART] : end === 'Chokmah' ? (chokmah ? [hexOf(chokmah)] : []) : end === 'Malkuth' ? [] : glyphsOf(hive, end));
+  const ys = endCells(b);
   const pairs: (readonly [Hex, Hex])[] = [];
-  for (const x of cellsOf(a)) {
+  for (const x of endCells(a)) {
     const { touched } = touchFrom(hive, x, steps);
     for (const y of ys) if (touched.has(keyOf(y)) || (a === 'Chokmah' && keyOf(y) === keyOf(x))) pairs.push([x, y]);
   }
