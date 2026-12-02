@@ -56,12 +56,12 @@ describe('Dignity in the UI', () => {
     expect(inspectPlanet('Moon', archived)).toContain('Dignity none · no habit');
   });
 
-  it('every planet but ☉ shows a Dignity line, sealed ones included; ☉ none', () => {
+  it('every planet shows a Dignity line, sealed ones and ☉ included (ADR 0013)', () => {
     const s = initialState();
     for (const p of ['Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Sun'] as const) {
-      const has = inspectPlanet(p, s).some((l) => l.startsWith('Dignity'));
-      expect(has, p).toBe(p !== 'Sun');
+      expect(inspectPlanet(p, s).some((l) => l.startsWith('Dignity')), p).toBe(true);
     }
+    expect(inspectPlanet('Sun', { ...s, dignity: { Sun: 3 * 3600 } })).toContain('Dignity ×1.2 · 3.0 h this hive · next ◆ at 3 h · cleared by a swarm');
     expect(inspectPlanet('Saturn', s)).toContain('Dignity none · no habit');
   });
 

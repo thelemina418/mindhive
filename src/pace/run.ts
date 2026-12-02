@@ -56,7 +56,7 @@ export type HabitRotation = 'rotate' | 'one';
 
 /**
  * How the player picks each session's Hour (spec 15, ADR 0012): `habit`, its
- * habit's planet (none for a session with no habit, so only ☉ levels, as
+ * habit's planet (none for a ☉ habit's session, so only ☉ levels, as
  * before the Hour); or `nearest`, greedily the planet nearest its next level
  * (`nearestHour`).
  */
@@ -126,11 +126,11 @@ export interface PaceReport {
 /**
  * Plays the scripted reasonable player through the engine's `apply` and
  * `advanceTo` until `hours` credited hours. The player keeps one habit per
- * planet and none on ☉ (spec 14, ADR 0011): it starts with one attuned to ☽,
- * and works in turn a session with no habit (which levels ☉ alone, as its ☉
- * habit's session did), then every habit, with any a tending move adds (♄'s,
- * #30) after them; with `focus` `one`, it works its first habit alone
- * (spec 14's searching player). Each session's Hour follows `hour` (spec 15). Each cycle is a
+ * planet (ADR 0011): it starts with one attuned to ☽ and, rotating, one to ☉
+ * (ADR 0013), and works in turn its ☉ habit (with no Hour, so it levels ☉
+ * alone, as its no-habit session did before) then every other habit, with
+ * any a tending move adds (♄'s, #30) after them; with `rotation` `one`, it
+ * works its first habit alone (spec 14's searching player). Each session's Hour follows `hour` (spec 15). Each cycle is a
  * 50-minute focus session run to its planned end (honesty, if owed, answered
  * Working), the breather it banked run to the end the engine set, then the
  * player's tending moves; they also run once before the first session,
@@ -141,6 +141,7 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED, tithe = 
   let at = 0;
   let state = apply(advanceTo(initialState(seed), at), { type: 'setTithe', tithe, at });
   state = apply(state, { type: 'createHabit', name: 'Reading', planet: 'Moon', at });
+  if (rotation === 'rotate') state = apply(state, { type: 'createHabit', name: 'Writing', planet: 'Sun', at });
   let cycles = 0;
   const reached: ReachedMilestone[] = [];
   const pending = new Set(milestones.filter((m) => !m.recurs && !m.counted));
@@ -198,10 +199,13 @@ export function runPace({ hours, milestones, player, seed = FIRST_SEED, tithe = 
   while (state.credited < hours * 3600) {
     const before = state.credited;
 
-    // No habit, then every habit in turn, including any a tending move attuned (♄'s, #30); or the first habit alone.
-    const turns = rotation === 'one' ? [state.habits[0]!.id] : [null, ...state.habits.map((h) => h.id)];
+    // ☉'s habit, then every other in turn, including any a tending move attuned (♄'s, #30); or the first habit alone.
+    const sun = state.habits.filter((h) => h.planet === 'Sun');
+    const turns = rotation === 'one' ? [state.habits[0]!.id] : [...sun, ...state.habits.filter((h) => h.planet !== 'Sun')].map((h) => h.id);
     const habit = turns[cycles % turns.length]!;
-    const levels = hour === 'nearest' ? nearestHour(state) : (state.habits.find((h) => h.id === habit)?.planet ?? null);
+    // ☉ is never an Hour (ADR 0012), so its habit's session levels ☉ alone.
+    const planet = state.habits.find((h) => h.id === habit)?.planet;
+    const levels = hour === 'nearest' ? nearestHour(state) : planet && planet !== 'Sun' ? planet : null;
     state = apply(state, { type: 'beginFocus', habit, minutes: FOCUS_SECONDS / 60, hour: levels, at });
     at += FOCUS_SECONDS * 1000;
     // The player ends at the plan: with Overrun on, the session would run on past it.

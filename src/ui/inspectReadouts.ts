@@ -216,8 +216,8 @@ function dignityLine(state: GameState, planet: Planet): string {
 /**
  * The Inspector's readout for a planet of the planet row (spec 10): its name
  * and level, `sealed` while it is; its progress to the next level; its
- * allowance left of all of it; while rectified, by how much; but for ☉,
- * its Dignity in full, sealed or not (spec 15); and while sealed, the
+ * allowance left of all of it; while rectified, by how much; its Dignity
+ * in full, sealed or not (spec 15), ☉'s included (ADR 0013); and while sealed, the
  * sanctum whose conquest unseals it. Pure.
  */
 export function inspectPlanet(planet: Planet, state: GameState): string[] {
@@ -229,7 +229,7 @@ export function inspectPlanet(planet: Planet, state: GameState): string[] {
     `${hoursOf(p.hours)}h of ${hoursOf(p.next)}h to Lv ${p.level + 1}`,
     `${remaining(state, planet)} left of ${planetAllowance(state, planet)}`,
     ...(planetRectified(state.hive, planet) ? [`${glyph} rectified until the swarm · ${multiplierReadout(TUNING.rectified.planet)}`] : []),
-    ...(planet !== 'Sun' ? [dignityLine(state, planet)] : []),
+    dignityLine(state, planet),
     ...(sealed ? [`Unsealed by conquering ${sanctumName(planet)}`] : []),
   ];
 }

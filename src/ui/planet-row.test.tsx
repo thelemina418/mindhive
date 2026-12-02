@@ -80,6 +80,13 @@ describe('the planet row', () => {
     }
   });
 
+  it('shows ☉’s Dignity as it does every planet’s (ADR 0013): its factor in its name, its pips beneath', () => {
+    const s = reveal({ ...initialState(), habits: [{ id: 'h1', name: 'Writing', planet: 'Sun', archived: false }], habitCount: 1, dignity: { Sun: 3 * HOUR } });
+    const v = ui(s);
+    expect(v.names()).toContain('☉ Sun · 1 left · Dignity ×1.2');
+    expect(findAll(v.planet('Sun'), hasClass('pips')).some(hasClass('none'))).toBe(false);
+  });
+
   it('holds the seven planets in order ☽ ☿ ♀ ☉ ♂ ♃ ♄, then the sigils', () => {
     const v = ui(reveal({ ...initialState(), unsealed: ['Mercury'], hive: { ...initialState().hive, allowance: { planets: { Sun: 1, Moon: 1 }, sigils: { Conduit: 1 } } } }));
     expect(v.names()).toEqual(['☽ Moon · 1 left · Hour ☽', '☿ Mercury · 1 left', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed', '◇ Conduit · 1 left']);
@@ -350,7 +357,7 @@ describe('the planet readout in the Inspector', () => {
   it('reads an unsealed planet’s name, level, progress and allowance', () => {
     expect(inspector({ ...initialState(), planetTime: { Moon: 1.1 * HOUR } }, 'Moon')).toEqual(['☽ Moon · Lv 1', '1.1h of 1.5h to Lv 2', '2 left of 2', 'Dignity none · no habit']);
     // ☉ by its own table, from all focus (spec 14).
-    expect(inspector({ ...initialState(), planetTime: { Sun: 1.1 * HOUR } }, 'Sun')).toEqual(['☉ Sun · Lv 1', '1.1h of 2.0h to Lv 2', '2 left of 2']);
+    expect(inspector({ ...initialState(), planetTime: { Sun: 1.1 * HOUR } }, 'Sun')).toEqual(['☉ Sun · Lv 1', '1.1h of 2.0h to Lv 2', '2 left of 2', 'Dignity none · no habit']);
   });
 
   it('reads a sealed planet’s, and its sanctum', () => {

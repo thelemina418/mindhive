@@ -142,6 +142,6 @@ export function swarm(state: GameState, at: number): GameState {
 export function found(state: GameState): GameState {
   if (!state.bivouac) return state;
   // The bivouac ends: from here a planet takes a new habit only if it holds none and has held none since.
-  const heldSinceBivouac = activeHabits(state).map((h) => h.planet).filter((p) => p !== 'Sun');
+  const heldSinceBivouac = activeHabits(state).map((h) => h.planet);
   return { ...state, bivouac: false, heldSinceBivouac, hive: foundedHive(state), honey: queenEffect(state.queen, 'startingHoney') };
 }
