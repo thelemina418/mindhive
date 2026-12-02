@@ -11,7 +11,7 @@ import { bordersHive, isTargetable } from './target';
 import { planetaryStanding } from './shells';
 import { hiveRates } from './routing';
 import { spiritForms } from './meeting';
-import { gt, gte, ZERO } from './num';
+import { D, fmt, gt, gte, ZERO } from './num';
 import { STAGES, stoneRate, stoneStage, type StoneFacts } from './stone';
 import { jellyPaid, type Judged } from './state';
 import { ROUTES_ENTRY, type Concept } from './grimoire';
@@ -81,11 +81,21 @@ const reached =
   (state: Judged): boolean =>
     sanctumReached(state, planet);
 
-/** Whether the swarms have paid the royal jelly a new hive needs to map the ♄ sanctum (`saturnJelly`). */
-const saturnJellyPaid = (state: Judged): boolean => gte(jellyPaid(state), TUNING.saturnJelly);
 
 /** Whether the swarms have paid the royal jelly a new hive needs to map the Supernals sanctum (`abyssJelly`, #31). */
 const abyssJellyPaid = (state: Judged): boolean => gte(jellyPaid(state), TUNING.abyssJelly);
+
+/**
+ * A jelly gate's Goal item (spec 14, gates show progress): `Swarm until <n>
+ * royal jelly has been paid in all`, its copy counting the jelly paid in all
+ * against `n` (`· 410 / 615`), done once paid or by `also`.
+ */
+const jellyGate = (id: string, threshold: number, also: GoalItem['done'] = () => false): GoalItem => ({
+  id,
+  text: `Swarm until ${threshold} royal jelly has been paid in all`,
+  textFor: (state) => `Swarm until ${threshold} royal jelly has been paid in all · ${fmt(jellyPaid(state))} / ${fmt(D(threshold))}`,
+  done: (state) => also(state) || gte(jellyPaid(state), threshold),
+});
 
 /** Whether the hive has swarmed at least once. */
 const swarmed = (state: Judged): boolean => state.swarms >= 1;
@@ -118,7 +128,7 @@ const ALBEDO_GOALS: readonly GoalItem[] = [
   { id: 'unseal-mars', text: 'Unseal ♂', done: unsealed('Mars') },
   { id: 'reach-jupiter', text: 'Reach the ♃ sanctum', done: reached('Jupiter') },
   { id: 'unseal-jupiter', text: 'Unseal ♃', done: unsealed('Jupiter') },
-  { id: 'pay-saturn-jelly', text: `Swarm until ${TUNING.saturnJelly} royal jelly has been paid in all`, done: saturnJellyPaid },
+  jellyGate('pay-saturn-jelly', TUNING.saturnJelly),
   { id: 'reach-saturn', text: 'Reach the ♄ sanctum', done: reached('Saturn') },
   { id: 'unseal-saturn', text: 'Unseal ♄', done: unsealed('Saturn') },
   { id: 'swarm', text: 'Swarm', done: swarmed },
@@ -210,7 +220,7 @@ const CITRINITAS_GOALS: readonly GoalItem[] = [
   ...[1, 2, 3].map(conquerRing),
   conquerRing(4),
   conquerPlanetaryShells,
-  { id: 'pay-abyss-jelly', text: `Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all`, done: orCrossed(abyssJellyPaid) },
+  jellyGate('pay-abyss-jelly', TUNING.abyssJelly, inRubedo),
   { id: 'make-spirit', text: 'Make Spirit', done: orCrossed(spiritMade) },
   { id: 'reach-abyss', text: 'Reach the Abyss', done: abyssReached },
   { id: 'light-binah', text: 'Light Binah', done: lit('Binah') },
@@ -276,10 +286,14 @@ const RUBEDO_GOALS: readonly GoalItem[] = [
   { id: 'reach-ring-5', text: 'Reach ring 5', done: ring5Reached },
   // Each stage that waits for royal jelly (#63) is preceded by the jelly it waits for, done once paid or the stage filled.
   ...STAGES.flatMap((stage, i): GoalItem[] => [
-    ...(TUNING.stone.jelly[i]! > 0
-      ? [{ id: `pay-stone-jelly-${stage.toLowerCase()}`, text: `Swarm until ${TUNING.stone.jelly[i]} royal jelly has been paid in all`, done: (s: Judged) => stageFilled(i)(s) || gte(jellyPaid(s), TUNING.stone.jelly[i]!) }]
-      : []),
-    { id: `fill-${stage.toLowerCase()}`, text: `Fill the Stone · ${stage}`, done: stageFilled(i) },
+    ...(TUNING.stone.jelly[i]! > 0 ? [jellyGate(`pay-stone-jelly-${stage.toLowerCase()}`, TUNING.stone.jelly[i]!, stageFilled(i))] : []),
+    // The stage being filled counts its share, floored so it never reads filled early (spec 14).
+    {
+      id: `fill-${stage.toLowerCase()}`,
+      text: `Fill the Stone · ${stage}`,
+      textFor: (s) => (stoneStage(stoneOf(s)).index === i ? `Fill the Stone · ${stage} · ${Math.floor(stoneStage(stoneOf(s)).share * 100)}%` : `Fill the Stone · ${stage}`),
+      done: stageFilled(i),
+    },
   ]),
   // Multiplicatio (#54): once a Stone is made, the next, counted; never done.
   { id: 'make-again', text: 'Make the Stone again', textFor: (s) => `Make the Stone again · ${stoneOf(s).stonesMade + 1}`, done: () => false },

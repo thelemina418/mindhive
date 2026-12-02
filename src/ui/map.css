@@ -233,9 +233,10 @@
   stroke: none;
 }
 
-/* The fog: a veil of ground over the lattice, thicker toward the map's edge (opacity set in the markup). Never a hue. */
-.fog {
-  pointer-events: none;
+/* The fog: a veil of ground over the lattice, thicker toward the map's edge (opacity set in the markup). Never a hue.
+   The fog as a whole answers a hover or click with what maps it (spec 14); its cells above stay inert. */
+.fog[role='button'] {
+  cursor: help;
 }
 
 .fog .veil {

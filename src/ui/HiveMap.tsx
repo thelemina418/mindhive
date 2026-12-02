@@ -319,6 +319,10 @@ const VIEW = viewBoxOf(FIT, MAP_FRAME);
  */
 export interface HiveMapProps {
   hive: Hive;
+  /** What maps the fog (spec 14), shown on hovering it; none leaves the fog inert. */
+  fogReadout?: string | null;
+  /** A click on the fog as a whole, opening its readout. */
+  onFog?: () => void;
   /** The share of the target's resistance absorbed, 0 to 1; 0 with no target. */
   targetShare?: number;
   /** Qi each qliphah has absorbed towards its resistance, keyed by cell, for the remaining resistance shown in each targetable cell; none by default. */
@@ -363,14 +367,14 @@ export interface HiveMapProps {
   viewBox?: string;
 }
 
-export function HiveMap({ hive, targetShare = 0, absorbed = {}, motes = [], supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, highlighted = NONE, onPath, preview = null, ghost = null, onHover, still = false, viewBox = VIEW }: HiveMapProps) {
+export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absorbed = {}, motes = [], supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onDragStart, onDrop, routes, paths, highlighted = NONE, onPath, preview = null, ghost = null, onHover, still = false, viewBox = VIEW }: HiveMapProps) {
   const drawnPaths = pathsDrawn(paths, highlighted, preview);
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
   return (
     <svg class="hive-map" viewBox={viewBox} role="img" aria-label="Hive" onPointerLeave={() => onHover?.(null)}>
       <Lattice hive={hive} />
-      <Fog hive={hive} />
+      <Fog hive={hive} readout={fogReadout} {...(onFog && { onFog })} />
       {cellsWithin(HIVE_RADIUS).map((c) => (
         <Cell
           key={keyOf(c)}

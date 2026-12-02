@@ -285,6 +285,19 @@ button.clock:focus-visible {
   overflow-wrap: anywhere;
 }
 
+/* The arc (spec 14): a sentence like the Goal, wrapping within the screen. */
+.ledger .arc {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+
+/* The hive an arc was entered in: its name in full gold, the crossing a milestone. */
+.ledger .arc.milestone .number {
+  color: var(--gold);
+  font-weight: 600;
+}
+
 /* The standing settings (spec 13): a line each at the head of the side column, the setting's name then its control. */
 .standing {
   display: flex;
@@ -441,3 +454,14 @@ button.clock:focus-visible {
   opacity: 0.72;
 }
 
+
+/*
+ * A ledger value (spec 14): a fixed width sized to fmt's longest output (`e1.79e308`), right-aligned in
+ * tabular figures, so honey gaining a digit or turning to `1.23e45` moves nothing beside it.
+ */
+.ledger .value {
+  display: inline-block;
+  width: 9ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

@@ -194,7 +194,6 @@ describe('the fog over unmapped cells', () => {
     const sorted = [...veils].sort((a, b) => a.d - b.d);
     expect(sorted[0]!.opacity).toBeLessThan(sorted.at(-1)!.opacity);
     expect(allCss()).toMatch(/\.fog \.veil\s*\{[^}]*fill\s*:\s*var\(--ground\)/);
-    expect(allCss()).toMatch(/\.fog\s*\{[^}]*pointer-events\s*:\s*none/);
   });
 
   it('leaves unmapped cells inert: no click, no drag, no drop, default cursor', () => {

@@ -439,7 +439,7 @@ describe('the session bar', () => {
 describe('the ledger', () => {
   const ledger = (s: GameState) => render(ui(s).only(hasClass('ledger')));
 
-  it('reads Honey first, as name · number', () => expect(ledger({ ...initialState(), honey: D(377) })).toMatch(/Honey[^<]*<\/span>[^<]*<span[^>]*>377/));
+  it('reads Honey first, as name · number', () => expect(ledger({ ...initialState(), honey: D(377) })).toMatch(/Honey[^<]*<\/span>[^<]*<span class="number"><span class="value">377/));
 
   it('shows the Goal in tending, as name · number like the other entries', () => {
     const h = ledger(initialState());
