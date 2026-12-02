@@ -60,7 +60,7 @@ export function SwarmDialog({ state, open, dispatch, now }: SwarmDialogProps) {
       </div>
       <div class="next-hive">
         <h3>Next hive</h3>
-        <ul aria-label="Next hive">
+        <ul class="readout" aria-label="Next hive">
           {NEXT_HIVE.flatMap((line) => line(state)).map((l) => (
             <li>{l}</li>
           ))}
