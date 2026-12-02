@@ -176,6 +176,15 @@ const SECTIONS: readonly { readonly title: string; readonly concepts: readonly C
   { title: 'The Work', concepts: ['Stone', 'Multiplicatio'] },
 ];
 
+/**
+ * Each planet's variety-to-come entries that no variety's own entry stands in
+ * for: those at a variety level past its last variety. The others are counted
+ * by their variety's entry.
+ */
+const ONLY_TO_COME: readonly Concept[] = PLANET_ENTRIES.flatMap(([planet]) =>
+  TUNING.varietyLevels.filter((_, i) => !VARIETIES[planet]?.[i + 1]).map((m): Concept => `${planet} ${m}`),
+);
+
 /** The concepts listed beneath a planet's: its varieties. */
 const NESTED = new Set<Concept>(PLANET_ENTRIES.flatMap(([, varieties]) => varieties));
 
@@ -189,7 +198,8 @@ const treeSeen = ({ appeared, seen }: Grimoire): boolean =>
 /**
  * The Grimoire as the view lists it (spec 15): its sections in order, each
  * holding its appeared entries, a planet's varieties nested beneath it, and
- * a nameless count of those yet to appear. A section with none appeared is
+ * a nameless count of those yet to appear, a planet's varieties to come
+ * included. A section with none appeared is
  * left out, so no title gives away what is to come. Paths and the paths
  * merge into the Tree, which carries their unseen dot.
  */
@@ -212,7 +222,8 @@ export function grimoireSections(state: { readonly grimoire: Grimoire }): readon
       return [...(has(c) ? [c] : []), ...(lastOfPlanet ? toCome(lastOfPlanet[0]) : [])];
     });
     if (listed.length === 0) return [];
-    return [{ title, entries: listed.map(entry), hidden: concepts.filter((c) => !has(c)).length }];
+    const toAppear = [...concepts, ...ONLY_TO_COME.filter((c) => concepts.includes(c.split(' ')[0] as Concept))];
+    return [{ title, entries: listed.map(entry), hidden: toAppear.filter((c) => !has(c)).length }];
   });
 }
 

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { honeyLines, inspectPlanet, inspectQueenLevels } from './inspectReadouts';
 import { dignityPips } from './PlanetRow';
-import { apply, hiveRates, initialState, unsealedPlanets, SWARM, type Action, type GameState, type Hex } from '../engine/engine';
+import { apply, hiveRates, initialState, SWARM, type Action, type GameState, type Hex } from '../engine/engine';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };

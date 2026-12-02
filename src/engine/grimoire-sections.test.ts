@@ -63,4 +63,13 @@ describe('the Grimoire’s sections (spec 15)', () => {
     // Basics: Route, Tint, Tide, Breather, Away time. Conquest: all but Qliphoth. The Tree: none; paths are not entries.
     expect(hidden).toEqual({ Basics: 5, Conquest: 6, 'The Tree': 0 });
   });
+
+  it('counts a planet’s varieties to come yet to appear among its section’s', () => {
+    // Planets: 7 planets, 17 varieties and Conduit, and each planet's variety to come at level 12, the one with no variety of its own.
+    const planets = (s: GameState) => grimoireSections(s).find((x) => x.title === 'Planets')!.hidden;
+    expect(planets(holding(['Sun']))).toBe(24 + 7);
+    expect(planets(holding(['Sun', 'Sun 12']))).toBe(24 + 6);
+    // A variety to come whose variety will stand in its place is not counted again.
+    expect(planets(holding(['Sun', 'Sun 3']))).toBe(24 + 7);
+  });
 });
