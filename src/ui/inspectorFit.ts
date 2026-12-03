@@ -27,9 +27,8 @@ export function fitInspector(side: HTMLElement, rem: number): void {
   side.style.setProperty('--inspector-lines', `${+(lines * LINE + EDGES).toFixed(3)}rem`);
 }
 
-/** The column's observers, by column, so a re-render never rebinds. */
-const bound = new WeakMap<HTMLElement, () => void>();
-let current: HTMLElement | null = null;
+/** The one side column bound, and how to unbind it, so a re-render never rebinds. */
+let bound: { readonly el: HTMLElement; readonly unbind: () => void } | null = null;
 
 /**
  * The side column's ref: fits the Inspector on mount, and again whenever the
@@ -37,12 +36,10 @@ let current: HTMLElement | null = null;
  * or goes. Unbinds on unmount.
  */
 export function fitInspectorRef(el: HTMLElement | null): void {
-  if (current && current !== el) {
-    bound.get(current)?.();
-    bound.delete(current);
-  }
-  current = el;
-  if (!el || bound.has(el) || typeof ResizeObserver === 'undefined') return;
+  if (bound?.el === el) return;
+  bound?.unbind();
+  bound = null;
+  if (!el || typeof ResizeObserver === 'undefined') return;
   const fit = () => fitInspector(el, px(getComputedStyle(document.documentElement).fontSize) || 16);
   const resized = new ResizeObserver(fit);
   const watch = () => {
@@ -57,8 +54,11 @@ export function fitInspectorRef(el: HTMLElement | null): void {
   changed.observe(el, { childList: true });
   watch();
   fit();
-  bound.set(el, () => {
-    resized.disconnect();
-    changed.disconnect();
-  });
+  bound = {
+    el,
+    unbind: () => {
+      resized.disconnect();
+      changed.disconnect();
+    },
+  };
 }
