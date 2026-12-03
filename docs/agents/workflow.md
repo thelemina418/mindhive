@@ -29,7 +29,7 @@ A change that moves pace re-derives the tables and re-records the pins; when a s
 | fast | `npm test` | every push to a `t3/` branch, a PR to master, by hand |
 | pace | `npm run test:pace` | a PR to master, by hand (any branch); **not** on a push |
 
-Pace isn't on every push because each run costs about an hour of billed Actions minutes. A newer push to the same branch cancels the older run.
+Pace isn't on every push because each run costs about an hour of billed Actions minutes. A newer run on the same branch cancels the older one, whether it came from a push or by hand: trigger pace after your last push, and don't push while it runs.
 
 ```sh
 git push origin HEAD                                  # starts check and fast
