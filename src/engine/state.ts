@@ -230,7 +230,7 @@ export interface Plan {
   readonly habit: string | null;
   /**
    * The Hour (spec 15, ADR 0012): the planet the session levels, beside ☉.
-   * Null until one is chosen; the plan's habit's planet is taken then (`planHour`).
+   * Null until one is chosen; the plan's habit's planet is taken then (`changePlan`).
    */
   readonly hour: Planet | null;
   readonly length: Length | null;

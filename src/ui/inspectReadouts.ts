@@ -1,5 +1,5 @@
 import { fmt, fmtRate } from '../engine/num';
-import { dignityPips, endLabel, FLOAT_SLACK, ELEMENT_SYMBOL, multiplierReadout, percent } from './format';
+import { endLabel, ELEMENT_SYMBOL, hoursReadout, multiplierReadout, percent } from './format';
 import { standingLines } from './standingModifiers';
 import { decanReadout, signReadout } from './zodiacReadout';
 import { queenEffectLine, queenReadout } from './queenReadout';
@@ -11,16 +11,13 @@ import {
   honeyBreakdown,
   jellyPaid,
   nextJellyHoney,
-  levelProgress,
   PATHS,
   PLANET_SYMBOL,
-  planetAllowance,
-  planetDignity,
+  planetStanding,
+  type PlanetStanding,
   planetRectified,
   QUEEN_ITEMS,
-  activeHabits,
   rectifiedLevels,
-  remaining,
   rulerMultiplier,
   SATURN_AVERSE,
   shapeMet,
@@ -28,7 +25,6 @@ import {
   signOpen,
   signRectified,
   TUNING,
-  unsealedPlanets,
   type AnchorContact,
   type Decan,
   type Element,
@@ -210,9 +206,6 @@ export function jellyReadout(state: GameState): JellyReadout {
   };
 }
 
-/** Hours to one decimal place, truncated (with float slack) so a level is never shown reached early. */
-const hoursOf = (h: number): string => (Math.floor(h * 10 + FLOAT_SLACK) / 10).toFixed(1);
-
 /**
  * A planet's Dignity in full (spec 15, Readouts): with some, its factor, its
  * hours this hive, the hours past which the planet row's next pip fills (1,
@@ -221,16 +214,10 @@ const hoursOf = (h: number): string => (Math.floor(h * 10 + FLOAT_SLACK) / 10).t
  * with none, what builds it: `Dignity none · built by focus on <habit>`, or
  * `· no habit` when the planet holds none. Pure.
  */
-function dignityLine(state: GameState, planet: Planet): string {
-  const { hours, factor } = planetDignity(state, planet);
-  if (hours <= 0) {
-    const habit = activeHabits(state).find((h) => h.planet === planet);
-    return `Dignity none · ${habit ? `built by focus on ${habit.name}` : 'no habit'}`;
-  }
-  // The row's pip n fills past 2^(n−1) − 1 h, so with `pips` filled the next fills past 2^pips − 1 h.
-  const pips = dignityPips(hours);
-  const next = pips < 5 ? [`next ◆ at ${2 ** pips - 1} h`] : [];
-  return [`Dignity ${multiplierReadout(factor)}`, `${hoursOf(hours)} h this hive`, ...next, 'cleared by a swarm'].join(' · ');
+function dignityLine({ dignity: { hours, factor, nextPipAt }, practice }: PlanetStanding): string {
+  if (hours <= 0) return `Dignity none · ${practice ? `built by focus on ${practice.name}` : 'no habit'}`;
+  const next = nextPipAt === null ? [] : [`next ◆ at ${nextPipAt} h`];
+  return [`Dignity ${multiplierReadout(factor)}`, `${hoursReadout(hours)} h this hive`, ...next, 'cleared by a swarm'].join(' · ');
 }
 
 /**
@@ -242,14 +229,14 @@ function dignityLine(state: GameState, planet: Planet): string {
  */
 export function inspectPlanet(planet: Planet, state: GameState): string[] {
   const glyph = PLANET_SYMBOL[planet];
-  const sealed = !unsealedPlanets(state).includes(planet);
-  const p = levelProgress(state, planet);
+  const standing = planetStanding(state, planet);
+  const { sealed, progress: p } = standing;
   return [
     `${glyph} ${planet}${sealed ? ' · sealed' : ''} · Lv ${p.level}`,
-    `${hoursOf(p.hours)}h of ${hoursOf(p.next)}h to Lv ${p.level + 1}`,
-    `${remaining(state, planet)} left of ${planetAllowance(state, planet)}`,
-    ...(planetRectified(state.hive, planet) ? [`${glyph} rectified until the swarm · ${multiplierReadout(TUNING.rectified.planet)}`] : []),
-    dignityLine(state, planet),
+    `${hoursReadout(p.hours)}h of ${hoursReadout(p.next)}h to Lv ${p.level + 1}`,
+    `${standing.remaining} left of ${standing.allowance}`,
+    ...(standing.rectified ? [`${glyph} rectified until the swarm · ${multiplierReadout(standing.rectification)}`] : []),
+    dignityLine(standing),
     ...(sealed ? [`Unsealed by conquering ${sanctumName(planet)}`] : []),
   ];
 }
