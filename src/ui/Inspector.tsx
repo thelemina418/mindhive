@@ -163,7 +163,7 @@ export function Inspector({ state, rates, inspected, dispatch, now, idle = false
   // Auto-swarm has a panel of its own, with a threshold to type and a switch.
   if (inspected === 'autoSwarm') return AutoSwarmInspector({ state, dispatch, now });
   // The royal jelly's is grouped (spec 16), its Queen row a grid.
-  if (inspected === 'queen') return JellyInspector({ state });
+  if (inspected === 'queen') return <JellyInspector state={state} />;
   const cell = inspectedCell(inspected);
   const lines = inspected === 'fog'
     ? (fogReadout(state) ?? [])
