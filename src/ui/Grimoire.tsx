@@ -39,7 +39,7 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
   },
   Conquest: {
     title: 'Conquest',
-    body: 'In tending, choose a qliphah that borders the hive as the target. During focus and breathers, every glyph beside the target diverts its tithe of the qi leaving it into the target’s resistance. Diverted qi makes no honey. Every qliphah beside a glyph also drains its qi, targeted or not. Once the target has taken its full resistance, its cell joins the hive.',
+    body: 'With no target, the hive chooses the qliphah beside it with the least resistance left that a glyph would divert into. In tending, target another to change it. During focus and breathers, every glyph beside the target diverts its tithe of the qi leaving it into the target’s resistance. Diverted qi makes no honey. Every qliphah beside a glyph also drains its qi, targeted or not. Once the target has taken its full resistance, its cell joins the hive.',
   },
   Tithe: {
     title: 'Tithe',

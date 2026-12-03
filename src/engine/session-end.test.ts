@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { advance, apply, initialState, type GameState } from './engine';
 import { D } from './num';
 import { startFocus } from './focus.test-helper';
+import { aside } from './target.test-helper';
 
-/** The opening hive with Sol on A, next to the Heart: 2 qi/s drained 20%, 1.6 honey/s. */
-const hived = (): GameState => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+/** The opening hive with Sol on A, next to the Heart: 2 qi/s drained 20%, 1.6 honey/s, its target taking nothing (so each report's conquest gains 0). */
+const hived = (): GameState => aside(apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 }));
 
 /** A fully visible focus session of `minutes` credited minutes, ended at its last second. */
 function visibleSession(minutes: number, from: GameState = hived()): GameState {
@@ -16,7 +17,7 @@ function visibleSession(minutes: number, from: GameState = hived()): GameState {
 describe('the end of a session', () => {
   it('records a report of the credited time, honey made and banked breather', () => {
     const s = visibleSession(50);
-    expect(s.report).toEqual({ kind: 'session', at: 3_000_000, start: 0, habit: 'h1', hour: 'Moon', planet: 'Moon', credited: 3000, honey: D(4800), stone: 0, breather: 600, conquest: null });
+    expect(s.report).toEqual({ kind: 'session', at: 3_000_000, start: 0, habit: 'h1', hour: 'Moon', planet: 'Moon', credited: 3000, honey: D(4800), stone: 0, breather: 600, conquest: { gained: 0, conquered: [], unsealed: [] } });
     expect(s.honesty).toBeNull();
   });
 
@@ -79,14 +80,14 @@ describe('the end of a session', () => {
 
     it('Working credits the away time in the summary, the banking and the history', () => {
       const s = apply(owing(), { type: 'answerHonesty', working: true, at: 3_100_000 });
-      expect(s.report).toEqual({ kind: 'session', at: 3_000_000, start: 0, habit: 'h1', hour: 'Moon', planet: 'Moon', credited: 3000, honey: D(4800), stone: 0, breather: 600, conquest: null });
+      expect(s.report).toEqual({ kind: 'session', at: 3_000_000, start: 0, habit: 'h1', hour: 'Moon', planet: 'Moon', credited: 3000, honey: D(4800), stone: 0, breather: 600, conquest: { gained: 0, conquered: [], unsealed: [] } });
       expect(s.banked).toBe(600);
       expect(s.history).toEqual([{ kind: 'session', at: 3_000_000, start: 0, habit: 'h1', hour: 'Moon', credited: 3000, honey: D(4800) }]);
     });
 
     it('Not working excludes the away time', () => {
       const s = apply(owing(), { type: 'answerHonesty', working: false, at: 3_100_000 });
-      expect(s.report).toEqual({ kind: 'session', at: 3_000_000, start: 0, habit: 'h1', hour: 'Moon', planet: 'Moon', credited: 1800, honey: D(2880), stone: 0, breather: 360, conquest: null });
+      expect(s.report).toEqual({ kind: 'session', at: 3_000_000, start: 0, habit: 'h1', hour: 'Moon', planet: 'Moon', credited: 1800, honey: D(2880), stone: 0, breather: 360, conquest: { gained: 0, conquered: [], unsealed: [] } });
       expect(s.banked).toBe(360);
       expect(s.history).toEqual([{ kind: 'session', at: 3_000_000, start: 0, habit: 'h1', hour: 'Moon', credited: 1800, honey: D(2880) }]);
     });

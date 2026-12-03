@@ -21,10 +21,10 @@ describe('disclosure', () => {
     expect(disclosure(ended)).toEqual([...EIGHT, 'almanac', 'grimoire']);
   });
 
-  it('adds the target while a target is set, and drops it once cleared', () => {
+  it('adds the target while a target is set, none before', () => {
     const targeted = apply(initialState(), { type: 'target', cell: { q: 1, r: -1 }, at: 0 });
     expect(disclosure(targeted)).toEqual([...EIGHT, 'target']);
-    expect(disclosure(apply(targeted, { type: 'clearTarget', at: 0 }))).toEqual(EIGHT);
+    expect(disclosure(initialState())).toEqual(EIGHT);
   });
 
   describe('the Zodiac', () => {

@@ -159,8 +159,8 @@ describe('the session’s conquest', () => {
     expect(c?.gained).toBeGreaterThan(0);
   });
 
-  it('is null with no target and nothing conquered', () => {
-    const untargeted = run(initialState(), place('Sol', B), place('Luna', A));
+  it('is null with no target and nothing conquered: a lone Sol on B borders no qliphah the hive may target', () => {
+    const untargeted = run(initialState(), place('Sol', B));
     expect(conquestOf(session(2000, untargeted))).toBeNull();
   });
 
@@ -272,7 +272,6 @@ describe('conquest in hidden focus', () => {
     const ended = endAt(hidden(), 2000);
     expect(canTarget(ended, BESIDE_HEART)).toBe(false);
     expect(apply(ended, target(BESIDE_HEART))).toBe(ended);
-    expect(apply(ended, { type: 'clearTarget', at: 100_000 })).toBe(ended);
     const answered = apply(ended, { type: 'answerHonesty', working: true, at: 2000_000 });
     expect(apply(answered, target(BESIDE_HEART)).hive.target).toEqual(BESIDE_HEART);
   });

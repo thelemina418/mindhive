@@ -174,7 +174,8 @@ describe.each(['plain', 'searching'] as const)('the %s player across hives', (pl
     expect(Object.values(report.state.queen).some((l) => l > 0)).toBe(true);
   }, 60_000);
 
+  // Two 20-hour searching runs: every trial layout with no target now has the hive choose one (spec 16), so this takes longer.
   it('gives identical runs on a seed', () => {
     expect(played(5).report).toEqual(played(5).report);
-  }, 60_000);
+  }, 180_000);
 });

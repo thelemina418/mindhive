@@ -4,8 +4,8 @@ import { FIRST_SEED, generateHive } from './generate';
 import { move, place, placeSigil, remove, swap } from './placement';
 import { hiveRates, type Producing } from './routing';
 import { TUNING } from './tuning';
-import { clearTarget, setTarget, targetUnlocked } from './target';
-import { absorbing, conquer, unabsorbed } from './conquest';
+import { setTarget, targetUnlocked } from './target';
+import { absorbing, autoTargeted, conquer, unabsorbed } from './conquest';
 import { markSeen, openingGrimoire, reveal } from './grimoire';
 import { archiveHabit, createHabit, reattune, renameHabit, restoreHabit, setIntention } from './habits';
 import { answerHonesty, away, beginFocus, closeStretch, credit, elapsedSeconds, endFocus, endsAfter, holdsAway, holdsInStretch, join, pauseFocus, setPlan } from './focus';
@@ -181,7 +181,6 @@ const IN_THE_BIVOUAC: Readonly<Record<Action['type'], boolean>> = {
   swap: false,
   remove: false,
   target: false,
-  clearTarget: false,
   buySign: false,
   buyDecan: false,
   buyCheapestDecans: false,
@@ -192,7 +191,7 @@ function applyAction(state: GameState, action: Action): GameState {
   if (state.bivouac && !IN_THE_BIVOUAC[action.type]) return state;
   switch (action.type) {
     case 'beginFocus':
-      return beginFocus(state, action.habit, action.minutes, action.at, action.hour);
+      return begun(state, (s) => beginFocus(s, action.habit, action.minutes, action.at, action.hour));
     case 'setPlan':
       return setPlan(state, action.habit, action.length, action.hour);
     // Honey credited (a visible session's end, Working, a breather's end) may
@@ -207,7 +206,7 @@ function applyAction(state: GameState, action: Action): GameState {
     case 'answerHonesty':
       return action.working ? autoSwarmThenBuy(answerHonesty(state, true), action.at) : answerHonesty(state, false);
     case 'takeBreather':
-      return takeBreather(state, action.at);
+      return begun(state, (s) => takeBreather(s, action.at));
     case 'skipBreather':
       return skipBreather(state);
     case 'endBreather':
@@ -245,8 +244,6 @@ function applyAction(state: GameState, action: Action): GameState {
     // layout, and while a report is owed, so held diversion reaches its target.
     case 'target':
       return targetUnlocked(state) ? layout(state, (h) => setTarget(h, action.cell)) : state;
-    case 'clearTarget':
-      return targetUnlocked(state) ? layout(state, clearTarget) : state;
     // One level, or with `max` as many as honey covers.
     case 'buySign':
       return buySign(state, action.sign, action.max);
@@ -298,7 +295,27 @@ const autoSwarmThenBuy = (state: GameState, at: number): GameState => autoBuy(au
 function layout(state: GameState, change: (hive: Hive) => Hive): GameState {
   if (state.session.mode !== 'tending') return state;
   const hive = change(state.hive);
-  return hive === state.hive ? state : { ...state, hive };
+  return hive === state.hive ? state : withTarget({ ...state, hive });
+}
+
+/**
+ * Begins focus or a breather with `begin`, the hive first choosing a target
+ * if it has none (`withTarget`). Refused, the very same state.
+ */
+function begun(state: GameState, begin: (state: GameState) => GameState): GameState {
+  const targeted = withTarget(state);
+  const started = begin(targeted);
+  return started === targeted ? state : started;
+}
+
+/**
+ * The hive always has a target (spec 16): with none, it chooses the
+ * qliphah `nextAutoTarget` names, if any. A target already set stays.
+ */
+function withTarget(state: GameState): GameState {
+  if (state.hive.target) return state;
+  const hive = autoTargeted(state);
+  return hive ? { ...state, hive } : state;
 }
 
 /**

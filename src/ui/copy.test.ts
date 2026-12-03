@@ -114,7 +114,8 @@ describe('UI copy', () => {
 
   it('includes targeting and diversion', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
-    expect(all).toEqual(expect.arrayContaining(['Target', 'Clear target', 'Diverting', 'Conquest']));
+    expect(all).toEqual(expect.arrayContaining(['Target', 'Diverting', 'Conquest']));
+    expect(all).not.toContain('Clear target');
   });
 
   it('is flagged for a banned word or an exclamation mark', () => {

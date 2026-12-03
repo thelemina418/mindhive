@@ -325,6 +325,7 @@ describe('App', () => {
 
     it('fills with the clicked cell’s readout, in focus as in tending', () => {
       const inspected = signal<Hex | null>(null);
+      // Focus begins with a target, the hive's own pick, so Luna diverts into it.
       const focusing = startFocus(puzzle(), 0);
       ui(focusing, inspected).click('1,0');
       expect(inspected.value).toEqual(A);
@@ -333,7 +334,7 @@ describe('App', () => {
         'Fixes 30% of passing qi into Tide',
         'On route from Sol · 1.8 qi/s through',
         'Tide  0  · releases in next breather',
-        'Drain 20%',
+        'Drain 20% · Diverting 0.25 qi/s',
       ]);
     });
 

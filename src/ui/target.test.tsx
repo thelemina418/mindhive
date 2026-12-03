@@ -156,27 +156,15 @@ describe('targeting from the Inspector', () => {
     expect(ui(puzzle(), A).button('Target')).toBeUndefined();
   });
 
-  it('offers Clear target on the current target, dispatching clearTarget', () => {
-    const sent: Action[] = [];
-    const { button } = ui(run(initialState(), target(BESIDE_A)), BESIDE_A, sent);
+  it('offers no control on the current target: targeting another qliphah is the only change', () => {
+    const { button } = ui(run(initialState(), target(BESIDE_A)), BESIDE_A);
     expect(button('Target')).toBeUndefined();
-    (button('Clear target')!.props.onClick as () => void)();
-    expect(sent).toEqual([{ type: 'clearTarget', at: 1234 }]);
+    expect(button('Clear target')).toBeUndefined();
   });
 
-  it('draws Clear target disabled on the target outside tending', () => {
-    const sent: Action[] = [];
-    const focusing = startFocus(run(initialState(), target(BESIDE_A)), 0);
-    const clear = ui(focusing, BESIDE_A, sent).button('Clear target')!;
-    expect(clear.props.disabled).toBe(true);
-    (clear.props.onClick as (() => void) | undefined)?.();
-    expect(sent).toEqual([]);
-  });
-
-  it('offers neither control while an honesty report is owed', () => {
+  it('offers no Target while an honesty report is owed', () => {
     const owed = apply(hiddenFocus(run(puzzle(), target(BESIDE_A)), 0), { type: 'endFocus', at: 60_000 });
     expect(owed.honesty).not.toBeNull();
-    expect(ui(owed, BESIDE_A).button('Clear target')).toBeUndefined();
     expect(ui(owed, { q: -1, r: 0 }).button('Target')).toBeUndefined();
   });
 });
@@ -225,7 +213,8 @@ describe('conquest progress', () => {
 
   it('shows it in tending whenever a target is set, and nowhere without one', () => {
     expect(ledgerConquest(run(puzzle(), target(BESIDE_A)))?.text).toBe('Conquest ▕░░░░░░░░░░▏ 1\u2009000 left');
-    expect(ledgerConquest(startFocus(puzzle(), 0, 90))).toBeUndefined();
+    // A lone Sol on B borders no qliphah the hive may target, so focus begins with none.
+    expect(ledgerConquest(startFocus(run(initialState(), place('Sol', B)), 0, 90))).toBeUndefined();
   });
 
   it('sits in the ledger beside honey, before royal jelly and Spirit', () => {

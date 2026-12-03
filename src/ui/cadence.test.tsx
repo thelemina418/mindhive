@@ -7,6 +7,7 @@ import { findAll, textContent, findButton as button } from './vnode.test-helper'
 import { D } from '../engine/num';
 import { advance, advanceTo, apply, goal, initialState, keyOf, type Action, type GameState } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';
+import { aside } from '../engine/target.test-helper';
 
 const THIN = '\u2009';
 
@@ -68,7 +69,7 @@ describe('App', () => {
   describe('the end-of-session summary', () => {
     /** Sol on A (1.6 honey/s after drain), then a 10-minute session of `visible` seconds shown and `hidden` seconds hidden: away time once past the plan. */
     const ended = (visible: number, hidden = 0): GameState => {
-      let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+      let s = aside(apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 }));
       s = startFocus(s, 0, 10);
       s = advance(s, visible, 'focus');
       s = apply(s, { type: 'hide', at: 0 });
@@ -112,10 +113,13 @@ describe('App', () => {
   });
 
   describe('the summary’s conquest', () => {
-    /** Sol on B, Luna on A, targeting the ring-1 qliphah beside A (0.252 qi/s diverted, 0.756 honey/s), then `seconds` of visible focus ended. */
+    /**
+     * Sol on B, Luna on A, targeting the ring-1 qliphah beside A (0.252 qi/s diverted, 0.756 honey/s), then `seconds` of visible focus ended.
+     * Not `aimed`: Sol on B alone, bordering no qliphah the hive may target, so it has none.
+     */
     const conquering = (seconds: number, aimed = true): GameState => {
       let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 0 });
-      s = apply(s, { type: 'place', variety: 'Luna', cell: { q: 1, r: 0 }, at: 0 });
+      if (aimed) s = apply(s, { type: 'place', variety: 'Luna', cell: { q: 1, r: 0 }, at: 0 });
       if (aimed) s = apply(s, { type: 'target', cell: { q: 1, r: -1 }, at: 0 });
       s = advance(startFocus(s, 0, 90), seconds, 'focus');
       return apply(s, { type: 'endFocus', at: seconds * 1000 });
@@ -150,7 +154,7 @@ describe('App', () => {
   describe('the focus screen', () => {
     /** Sol placed on A, then 25 minutes of focus begun at 0 with 3 min 56 s passed. */
     const focusing = () => {
-      const s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+      const s = aside(apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 }));
       return advance(startFocus(s, 0), 236, 'focus');
     };
     const ui = (state: GameState) => {
@@ -192,9 +196,10 @@ describe('App', () => {
       // The bar's two, the ledger's honey, then the planet row's seven, which pick up nothing in focus.
       expect(v.buttons.slice(0, 3)).toEqual(['Pause', 'End', 'Honey · 377']);
       expect(v.buttons.slice(3, 10)).toEqual(['☽ Moon · 1 left · Writing · Hour ☽', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 0 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
-      // Then the paths strip's six Nigredo letters, then the Zodiac's twelve signs, disabled.
+      // Then the paths strip's six Nigredo letters, the Tithe (the hive has a target), then the Zodiac's twelve signs, disabled.
       expect(v.buttons.slice(10, 16)).toEqual(['ס Samekh · not active', 'ע Ayin · not active', 'נ Nun · not active', 'ר Resh · not active', 'צ Tzaddi · not active', 'פ Peh · not active']);
-      expect(v.buttons.slice(16)).toHaveLength(12);
+      expect(v.buttons.slice(16, 19)).toEqual(['Light', 'Even', 'Heavy']);
+      expect(v.buttons.slice(19)).toHaveLength(12);
       expect(v.html.replace(/<[^>]+>/g, '')).toContain('Honey · 377');
       // 377 honey: ♌ 50 + 80 + 128, ♋ 80 + 128.
       expect(v.html).toContain('Leo · 0 · 50 · ×3');
@@ -238,7 +243,7 @@ describe('App', () => {
   describe('the breather', () => {
     /** Sol placed on A, 50 minutes of visible focus from 0 ended at 3 000 000 ms and its summary dismissed: 10 min banked. */
     const banked = () => {
-      let s = apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+      let s = aside(apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 }));
       s = advanceTo(startFocus(s, 0, 50), 0);
       s = apply(advanceTo(s, 3_000_000), { type: 'endFocus', at: 3_000_000 });
       return apply(s, { type: 'dismiss', at: 3_000_000 });

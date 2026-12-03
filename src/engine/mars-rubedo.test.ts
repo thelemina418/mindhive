@@ -18,6 +18,7 @@ import {
   type Planet,
   type Variety,
 } from './engine';
+import { aside } from './target.test-helper';
 
 const HOUR = 3600;
 const ALL: Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
@@ -135,11 +136,12 @@ describe('Madim (♂’s third): a source kindled by the qliphoth beside it', ()
   });
 
   it('emits half a Sol’s qi for each sealed cell beside it, multiplies it, and tints it Fire', () => {
-    const two = run(sealed(rubedo, [{ q: 2, r: 0 }, { q: 2, r: -1 }]), place('Madim', M));
+    // Its target set aside, so all its qi reaches the Heart.
+    const two = aside(run(sealed(rubedo, [{ q: 2, r: 0 }, { q: 2, r: -1 }]), place('Madim', M)));
     // 2 × 0.5 qi/s, ×2 by its Sulphur, less 2 × 5% drain: 1.8 qi/s of Fire at the Heart.
     expect(honeyFrom(two)).toBeCloseTo(1.8);
     expect(hiveRates(two).routes[0]?.tints).toEqual(['Fire', 'Fire']);
-    const three = run(sealed(rubedo, [{ q: 2, r: 0 }, { q: 2, r: -1 }, { q: 1, r: 1 }]), place('Madim', M));
+    const three = aside(run(sealed(rubedo, [{ q: 2, r: 0 }, { q: 2, r: -1 }, { q: 1, r: 1 }]), place('Madim', M)));
     expect(honeyFrom(three)).toBeCloseTo(3 * 0.85);
   });
 
