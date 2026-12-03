@@ -5,6 +5,7 @@ import { D, div, eq, gt, gte, pow } from '../engine/num';
 import { citrinitasState } from '../engine/abyss.test-helper';
 import { LEVEL_7 } from './citrinitas.test-helper';
 import { openToRing4 } from './rubedo.test-helper';
+import { budget } from '../test-budget';
 
 const moveOf = (player: 'plain' | 'searching', id: string) => PLAYERS[player].find((m) => m.id === id)!;
 
@@ -132,14 +133,15 @@ describe.each(['plain', 'searching'] as const)('the %s player’s decan buying w
   it('buys the same levels as one at a time, cheapest first', () => {
     const s = rich(40);
     const bought = buy.tend(s, 0);
-    expect(bought.decans).toEqual(oneByOne(s).decans);
-    expect(div(bought.honey, oneByOne(s).honey).toNumber()).toBeCloseTo(1, 6);
+    const slow = oneByOne(s);
+    expect(bought.decans).toEqual(slow.decans);
+    expect(div(bought.honey, slow.honey).toNumber()).toBeCloseTo(1, 6);
   });
 
   it('stays fast however much honey it holds, and leaves every next level unaffordable', () => {
     const t = performance.now();
     const bought = buy.tend(rich(900), 0);
-    expect(performance.now() - t).toBeLessThan(1000);
+    expect(performance.now() - t).toBeLessThan(budget(1000));
     for (const { cost } of offered(bought)) expect(gt(cost, bought.honey)).toBe(true);
     expect(gte(bought.honey, 0)).toBe(true);
   });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MILESTONES, PLAYERS } from './registry';
 import { runPace } from './run';
+import { budget } from '../test-budget';
 
 describe('the Albedo arc over 60h (#75)', () => {
   // docs/build-log.md (#75): the derived Albedo table, with the Queen row's
@@ -49,7 +50,7 @@ describe('the Albedo arc over 60h (#75)', () => {
       expect(ARC.map((id) => at(run(player, seed), id))).toEqual(recorded[player][seed]);
       // 20 minutes: since #136 a searching 60h run takes 7–13 minutes under vitest (the hive chooses a target after
       // every trial placement).
-    }, 1_200_000);
+    }, budget(1_200_000));
   }
 
   // Seed 7 skipped from #125 (paths by contact) and restored by #133's re-derivation: the plain player unseals ♂ in
@@ -58,5 +59,5 @@ describe('the Albedo arc over 60h (#75)', () => {
     /** The hive ♂ was unsealed in, Infinity when never. */
     const hive = (report: ReturnType<typeof runPace>) => report.reached.find((m) => m.id === 'unseal-mars')?.hive ?? Infinity;
     expect(hive(run('searching', seed))).toBeGreaterThanOrEqual(hive(run('plain', seed)) - 1);
-  }, 1_200_000);
+  }, budget(1_200_000));
 });

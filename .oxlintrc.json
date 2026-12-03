@@ -1,0 +1,6 @@
+{
+  "rules": {
+    "no-unused-vars": ["warn", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_", "ignoreRestSiblings": true }],
+    "unicorn/no-useless-spread": "off"
+  }
+}

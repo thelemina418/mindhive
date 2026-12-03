@@ -6,6 +6,7 @@ import { MILESTONES, PLAYERS } from './registry';
 import { formatReport } from './format';
 import { aside } from '../engine/target.test-helper';
 import { apply, FIRST_SEED, generateHive, isBreather } from '../engine/engine';
+import { budget } from '../test-budget';
 
 /**
  * The baseline placement alone, without buying, its target set aside on a
@@ -164,7 +165,7 @@ describe('runPace', () => {
     expect(report.reached.find((m) => m.id === 'focused')).not.toHaveProperty('hive');
     // Seed 42's plain player swarms at 10.0h (#133's re-derived tables; 9.2h from #125).
     expect(formatReport(report).join('\n')).toContain('Swarmed · 10.0h · hive 2 · target —');
-  }, 30_000);
+  }, budget(30_000));
 
   it('records a recurring milestone once in each hive it is reached in, with its hive', () => {
     // Seed 42's plain player swarms at 10.0h (#133; 9.2h from #125, 8.3h before); a cell conquered is reached in both hives.
@@ -175,7 +176,7 @@ describe('runPace', () => {
     expect(records[0]!.hours).toBeLessThan(10);
     expect(records[1]!.hours).toBeGreaterThanOrEqual(10);
     expect(report.unreached).toEqual([]);
-  }, 30_000);
+  }, budget(30_000));
 
   it('lists a recurring milestone never reached in any hive as unreached', () => {
     const never: Milestone = { id: 'n', label: 'Never', target: '—', recurs: true, reached: () => false };
@@ -186,5 +187,5 @@ describe('runPace', () => {
     const run = () => runPace({ hours: 15, milestones: MILESTONES, player: PLAYERS[player], seed: 42 });
     expect(formatReport(run())).toEqual(formatReport(run()));
     expect(run()).toEqual(run());
-  }, 120_000);
+  }, budget(120_000));
 });
