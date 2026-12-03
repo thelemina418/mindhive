@@ -2,6 +2,7 @@ import type { ReadonlySignal, Signal } from '@preact/signals';
 import { showsFinale, showsOpening, absorbedShare, fogReadout, availableVarieties, canSwarm, canTarget, CATALOGUE, disclosure, foundedHive, fillsStone, goalHint, grimoireEntries, hiveRates, isDecan, isFree, isPath, isSign, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, PLANET_SYMBOL, type Action, type Concept, type GameState, type Hex, type Hive, type PathName, type Planet, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
+import { fitInspectorRef } from './inspectorFit';
 import { ZoomCluster } from './ZoomCluster';
 import { MAP_FRAME } from './mapGeometry';
 import { viewBox, type Viewport } from './viewport';
@@ -429,7 +430,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
             {/* The last result, over the top of the map until dismissed (spec 13). */}
             <ReportBanner state={s} onDismiss={() => dispatch({ type: 'dismiss', at: now() })} />
           </div>
-          <div class="side">
+          {/* The Inspector takes the height the panel leaves, cut to whole lines (spec 16). */}
+          <div class="side" ref={fitInspectorRef}>
             {/* The calm line, on top in a breather (spec 13): nothing to do but step away; the way back is in the bar. */}
             {!focus && s.breather && <p class="calm">Step away. The hive is working.</p>}
             {/* Docked: with nothing selected it reads the Heart. */}

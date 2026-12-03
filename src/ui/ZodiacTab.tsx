@@ -21,7 +21,7 @@ export interface ZodiacTabProps {
 }
 
 /** Whether the Zodiac buys now: in tending, with no honesty report owed. */
-const buys = (state: GameState): boolean => state.session.mode === 'tending' && !state.honesty;
+const buys = (state: GameState): boolean => state.session.mode === 'tending' && state.honesty === null;
 
 /**
  * The sign or decan readout's `Buy · <cost>` (spec 16): one level, as a click

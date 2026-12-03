@@ -223,8 +223,9 @@
 
 /*
  * The Inspector: a fixed panel of readout lines, never a tooltip. Its height
- * is fixed and longer readouts scroll inside it, so the zodiac beneath never
- * moves as its text changes length.
+ * never follows what it reads, and longer readouts scroll inside it, so the
+ * zodiac beneath never moves as its text changes length. On phones it is
+ * 6.5rem; from 768×600 it takes the height the panel leaves (screens.css).
  */
 .inspector {
   flex: none;
