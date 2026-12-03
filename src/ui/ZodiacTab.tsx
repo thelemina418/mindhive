@@ -67,8 +67,13 @@ const NUMERALS = ['I', 'II', 'III'] as const;
  */
 const cellText = (text: string): string => textPresentation(text).replace(/\u2009/g, '\u2009\u2060');
 
-/** Whether the press that will end in the next click began on touch. */
-let touched = false;
+/**
+ * A cell's button as its press and click see it: whether the press that will
+ * end in its next click began on touch is kept on the button itself
+ * (`data-touched`), so it belongs to that one cell and outlasts a re-render
+ * between the two. Optional, as a test's click may carry none.
+ */
+type Pressed = { readonly currentTarget?: { readonly dataset: DOMStringMap } | null };
 
 /**
  * A buy cell's props, a sign's or a decan's: disabled unless `buying` and
@@ -83,12 +88,12 @@ function buyCell(affordable: boolean, buying: boolean, selected: boolean, select
   return {
     'aria-disabled': enabled ? undefined : true,
     ...glanceHandlers(preview),
-    onPointerDown: (e: { pointerType: string }) => {
-      touched = e.pointerType === 'touch';
+    onPointerDown: (e: { pointerType: string } & Pressed) => {
+      if (e.currentTarget) e.currentTarget.dataset.touched = String(e.pointerType === 'touch');
     },
-    onClick: (e: { shiftKey: boolean }) => {
-      const tap = touched;
-      touched = false;
+    onClick: (e: { shiftKey: boolean } & Pressed) => {
+      const tap = e.currentTarget?.dataset.touched === 'true';
+      if (e.currentTarget) delete e.currentTarget.dataset.touched;
       select();
       if (enabled && (!tap || selected)) buy(e.shiftKey);
     },
