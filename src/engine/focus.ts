@@ -11,7 +11,8 @@ import { crystallise } from './crystal';
 import { fillStone, stoneFilled } from './stone';
 import { dignify } from './dignity';
 import { unsealedPlanets } from './habits';
-import { activeHabit, earn, habitById, NONE_AWAY, session, type Away, type GameState, type Length, type SessionConquest, type SessionReport } from './state';
+import { activeHabit, habitById } from './habit-lookups';
+import { earn, NONE_AWAY, session, type Away, type GameState, type Length, type SessionConquest, type SessionReport } from './state';
 
 /** Whether `minutes` is a focus length the player may choose: whole minutes within the tuned bounds (10 to 180). */
 export const isFocusLength = (minutes: number): boolean =>

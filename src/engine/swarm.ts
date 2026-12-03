@@ -8,7 +8,8 @@ import { TUNING } from './catalogue';
 import { generateHive, nextSeed } from './generate';
 import { DIRECTIONS, keyOf, OPENING_DIRECTION, type Hive, type Planet } from './hive';
 import { queenEffect, withConduit } from './queen';
-import { activeHabits, jellyPaid, type GameState, type SwarmEntry } from './state';
+import { activeHabits } from './habit-lookups';
+import { jellyPaid, type GameState, type SwarmEntry } from './state';
 
 /** One line of the swarm's ledger: its copy, and the part of the state it names. */
 export interface SwarmItem {

@@ -10,7 +10,6 @@ const EXTENSIONS = /\.(ts|tsx|css)$/;
 // Files already over the limit when the check landed, at their size then.
 // Each may shrink but not grow; split it and delete its line here.
 const OVER: Record<string, number> = {
-  'src/engine/state.ts': 465,
   'src/save/migrations.ts': 469,
   'src/ui/HiveMap.tsx': 424,
   'src/ui/map-legibility.test.tsx': 447,
