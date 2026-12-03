@@ -15,9 +15,18 @@ A new worktree has no `node_modules`. Run `npm ci` first.
 
 `npm run test:all` runs both test sets; `deploy.yml` gates on it. The searching player's guards sit in the pace set but skip unless `PACE_SEARCHING=1`; `searching-guards.yml` runs them nightly.
 
-A change that moves pace re-derives the tables and re-records the pins: ADR 0005's "How to re-derive" gives the loop, with `npm run pace`'s grid, `--override` and `--print-pins`.
+A change that moves pace re-derives the tables and re-records the pins, done by one ticket per spec (**Pace-moving tickets** below): ADR 0005's "How to re-derive" gives the loop, with `npm run pace`'s grid, `--override` and `--print-pins`.
 
 `test:pace` takes about 45 minutes on an idle machine, most of it in `registry.albedo.test.ts`. Run it in the background with a timeout of an hour or more, and run it once per change, after the fast set is green.
+
+### Pace-moving tickets
+
+A ticket is **pace-moving** if it touches anything on the `npm run test:pace` row's list in the table above. Within a hive, strength grows so fast that the tables interact across arcs, so two re-derivations run at once can't be done independently: in spec 16, #135 and #136 each re-derived in parallel, and #136 had to start again on top of #135's tables. When a spec has more than one pace-moving ticket:
+
+- **Mark them at breakdown.** Each pace-moving ticket's body says it is pace-moving, and which ticket owns the re-derivation.
+- **Sequence them.** Each pace-moving ticket is blocked by the one before it, with a native GitHub blocking edge (**Blocking** in [`issue-tracker.md`](issue-tracker.md)). They never run in parallel.
+- **One ticket re-derives.** Exactly one ticket per spec owns re-deriving the tables (ADR 0005), normally the last pace-moving one. Its brief says so.
+- **The others leave the tables alone.** They run the pace tests and record in their PR or `docs/build-log.md` which times moved. Pace pins may fail until the owning ticket lands.
 
 ## A shared machine
 
