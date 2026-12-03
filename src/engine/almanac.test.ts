@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { D } from './num';
-import { almanac, apply, initialState, reveal, type BreatherEntry, type GameState, type SessionEntry } from './engine';
+import { almanac, apply, type BreatherEntry, type GameState, type SessionEntry } from './engine';
+import { all, clockAt, habit, scenario, unsealed, withHistory, withHoney, withPlanetTime, withTide } from './scenario.test-helper';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -12,15 +13,8 @@ const session = (at: number, habit: string, minutes: number, honey = 0): Session
 const breather = (at: number, minutes: number, honey: number): BreatherEntry => ({ kind: 'breather', at, seconds: minutes * 60, honey: D(honey), released: D(1) });
 
 /** Writing ☿ and Reading ☽, with `history`, the clock at `clock`. */
-const played = (history: GameState['history'], clock: number): GameState => {
-  const s = apply(apply({ ...initialState(), unsealed: ['Mercury'] }, { type: 'createHabit', name: 'Writing', planet: 'Mercury', at: 0 }), {
-    type: 'createHabit',
-    name: 'Reading',
-    planet: 'Moon',
-    at: 0,
-  });
-  return { ...s, history, clock };
-};
+const played = (history: GameState['history'], clock: number): GameState =>
+  scenario(unsealed('Mercury'), habit('Writing', 'Mercury'), habit('Reading', 'Moon'), withHistory(...history), clockAt(clock));
 
 describe('almanac', () => {
   it('totals each habit’s credited time from the history, breathers aside', () => {
@@ -92,8 +86,7 @@ describe('setIntention', () => {
   });
 
   it('changes nothing in the hive, honey, Tide or rates', () => {
-    // Built by hand, so its Grimoire is first brought up to what it shows (Tide).
-    const rich = reveal({ ...s, honey: D(500), tide: D(7) });
+    const rich = all(withHoney(500), withTide(7))(s);
     const after = set(rich, 'h1', 45);
     const { intentions: _i, ...rest } = after;
     const { intentions: _j, ...before } = rich;
@@ -135,7 +128,7 @@ describe('almanac stats', () => {
     session(40 * DAY, 'h1', 30),
     session(40 * DAY + HOUR, 'h2', 5),
   ];
-  const stats = almanac({ ...played(history, clock), planetTime: { Moon: 135 * 60, Sun: 140 * 60 } }, zone(0)).stats;
+  const stats = almanac(withPlanetTime({ Moon: 135 * 60, Sun: 140 * 60 })(played(history, clock)), zone(0)).stats;
 
   it('totals all focus time, the last 7 local days’ and today’s, breathers aside', () => {
     expect([stats.total, stats.week, stats.today].map((s) => s / 60)).toEqual([275, 65, 35]);

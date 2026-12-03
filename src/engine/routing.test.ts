@@ -3,19 +3,14 @@ import { apply, hiveRates, initialState, keyOf, type Action, type GameState, typ
 import { eq } from './num';
 import { TUNING } from './catalogue';
 import { laidOut } from './target.test-helper';
+import { all, clockAt, edited, inBreather, opened as openedCells, scenario } from './scenario.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
 
-/** The opening hive with `cells` opened as well, reached by editing only the cell map. */
-function opened(...cells: Hex[]): GameState {
-  const s = initialState();
-  const extra = Object.fromEntries(cells.map((c) => [keyOf(c), { kind: 'open' } as const]));
-  return {
-    ...s,
-    hive: { ...s.hive, cells: { ...s.hive.cells, ...extra }, allowance: { planets: { Sun: 3, Moon: 1 }, sigils: {} } },
-  };
-}
+/** The opening hive with `cells` opened as well, and a ☉ allowance of 3, which the first hive never starts with (`edited`). */
+const opened = (...cells: Hex[]): GameState =>
+  scenario(edited((s) => ({ ...s, hive: { ...s.hive, allowance: { planets: { Sun: 3, Moon: 1 }, sigils: {} } } })), openedCells(...cells));
 
 const run = laidOut;
 const place = (variety: 'Sol' | 'Luna', cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });
@@ -153,7 +148,7 @@ describe('hiveRates', () => {
 
     it('is computed once per layout, not per tick', () => {
     const s = run(initialState(), place('Sol', A));
-    const later: GameState = { ...s, credited: 99, clock: 5 };
+    const later = all(clockAt(0), clockAt(5_000))(s);
     expect(hiveRates(later)).toBe(hiveRates(s));
   });
 });
@@ -169,7 +164,7 @@ describe('placing glyphs', () => {
     ['during focus', run(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }), place('Sol', A)],
     [
       'during a breather',
-      { ...initialState(), session: { ...initialState().session, mode: 'breather' } },
+      scenario(inBreather()),
       place('Sol', A),
     ],
     ['on the Heart', initialState(), place('Sol', { q: 0, r: 0 })],

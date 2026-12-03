@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, apply, grimoireEntries, hasUnseen, initialState, reveal, type Action, type CellState, type GameState, type Variety } from './engine';
 import { D } from './num';
 import { startFocus } from './focus.test-helper';
+import { edited, scenario } from './scenario.test-helper';
 
 /** The appeared entries, in order: every entry but the Opening, which is always first (#85). */
 const appeared = (s: GameState) => grimoireEntries(s).map((e) => e.concept).filter((c) => c !== 'Opening');
@@ -19,12 +20,15 @@ describe('the Grimoire', () => {
   });
 
   describe('Element lock', () => {
-    /** A fresh game whose hive is reshaped by `cell` before anything is revealed. */
-    const reshaped = (cell: (k: string, c: CellState) => CellState): GameState => {
-      const s = initialState();
-      const cells = Object.fromEntries(Object.entries(s.hive.cells).map(([k, c]) => [k, cell(k, c)]));
-      return { ...s, hive: { ...s.hive, cells }, grimoire: { appeared: ['Heart', 'Qliphoth'], seen: [] } };
-    };
+    /** A fresh game whose hive is reshaped by `cell` before anything is revealed, as no generated hive is (`edited`). */
+    const reshaped = (cell: (k: string, c: CellState) => CellState): GameState =>
+      scenario(
+        edited((s) => ({
+          ...s,
+          hive: { ...s.hive, cells: Object.fromEntries(Object.entries(s.hive.cells).map(([k, c]) => [k, cell(k, c)])) },
+          grimoire: { appeared: ['Heart', 'Qliphoth'], seen: [] },
+        })),
+      );
     const unlocked = (_: string, c: CellState): CellState => (c.kind === 'sealed' ? { ...c, lock: null } : c);
 
     it('does not appear while no locked qliphah lies within the map', () => {
@@ -87,7 +91,7 @@ describe('the Grimoire', () => {
     expect(appeared(s).slice(-3)).toEqual(['Paths', 'Tree', 'Samekh']);
     expect(appeared(run(initialState(), place('Sol', A)))).not.toContain('Tree');
     // An older save: Paths appeared, the Tree not, and no path active now.
-    const older: GameState = { ...initialState(), grimoire: { appeared: ['Heart', 'Paths'], seen: [] } };
+    const older = scenario(edited((s) => ({ ...s, grimoire: { appeared: ['Heart', 'Paths'], seen: [] } })));
     expect(appeared(reveal(older))).toContain('Tree');
   });
 

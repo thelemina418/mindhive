@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTo, apply, attunablePlanets, initialState, levelProgress, levelThreshold, planetLevel, plannedBegin, planetDignity, TUNING, type GameState, type Planet } from './engine';
+import { all, inBivouac, planned, scenario, unsealed, withPlanetTime } from './scenario.test-helper';
 
 const create = (s: GameState, name: string, planet: Planet) => apply(s, { type: 'createHabit', name, planet, at: 0 });
 
@@ -26,7 +27,7 @@ describe('one practice per planet (spec 14, ADR 0011)', () => {
     });
 
     it('a session on a ♂ habit credits both ☉ and ♂', () => {
-      const s = session(create({ ...initialState(), unsealed: ['Mars'] }, 'Running', 'Mars'), 'h1');
+      const s = session(create(scenario(unsealed('Mars')), 'Running', 'Mars'), 'h1');
       expect(s.planetTime).toEqual({ Sun: 25 * 60, Mars: 25 * 60 });
     });
   });
@@ -35,7 +36,7 @@ describe('one practice per planet (spec 14, ADR 0011)', () => {
     it('is kept as the plan, and begins at once once its length is set', () => {
       const s = apply(initialState(), { type: 'beginFocus', habit: null, minutes: 50, at: 0 });
       expect(s.plan).toEqual({ habit: null, hour: null, length: 50 });
-      expect(plannedBegin({ ...initialState(), plan: { habit: null, hour: null, length: 50 } })).toEqual({ habit: null, minutes: 50 });
+      expect(plannedBegin(scenario(planned({ habit: null, length: 50 })))).toEqual({ habit: null, minutes: 50 });
     });
 
     it('setPlan can choose no habit', () => {
@@ -58,16 +59,17 @@ describe('☉ level thresholds (re-derived against the plain player, spec 14)', 
   });
 
   it('levelProgress shows ☉ against its own table', () => {
-    const s = { ...initialState(), planetTime: { Sun: 3 * 3600 } };
+    const s = scenario(withPlanetTime({ Sun: 3 * 3600 }));
     expect(levelProgress(s, 'Sun')).toMatchObject({ level: 2, next: TUNING.sunLevels[2] });
   });
 });
 
 describe('attunement: one habit per planet, changed only in the bivouac', () => {
   /** A game with ☿ and ♀ unsealed. */
-  const open = (): GameState => ({ ...initialState(), unsealed: ['Mercury', 'Venus'] });
+  const open = (): GameState => scenario(unsealed('Mercury', 'Venus'));
   const act = (s: GameState, action: Record<string, unknown>) => apply(s, { at: 0, ...action } as Parameters<typeof apply>[1]);
-  const bivouac = (s: GameState): GameState => ({ ...s, bivouac: true });
+  /** `s` swarmed into the bivouac, ☿ and ♀ unsealed so it may. */
+  const bivouac = (s: GameState): GameState => all(unsealed('Mercury', 'Venus'), inBivouac())(s);
   const found = (s: GameState) => act(s, { type: 'found' });
 
   it('☉ holds one habit like every planet (ADR 0013): a fresh game offers ☉ and ☽, and a second habit is refused on ☉', () => {

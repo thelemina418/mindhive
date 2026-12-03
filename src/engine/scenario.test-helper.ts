@@ -11,7 +11,7 @@
  * derivations (`derived`). `edited` is the escape hatch for states play
  * cannot reach: it derives nothing, so a raw edit stays visible.
  */
-import { advanceTo, apply, foundedHive, hexOf, initialState, keyOf, permits, type Action, type GameState, type Hex, type Length, type NewHabit, type Planet, type QueenLevels, type SignLevels, TUNING, type Variety } from './engine';
+import { advanceTo, apply, foundedHive, hexOf, initialState, keyOf, permits, type Action, type GameState, type Hex, type HistoryEntry, type Length, type NewHabit, type Planet, type QueenLevels, type SignLevels, TUNING, type Variety } from './engine';
 import { autoTargeted, conquer } from './conquest';
 import { reveal } from './grimoire';
 import { revealDecans } from './decans';
@@ -107,8 +107,8 @@ export const focusing =
 
 /**
  * Through actions: the banked breather taken at `at`. With none banked, a
- * 25-minute focus session with no habit is run to its end first, from `at`,
- * and the breather taken as it ends.
+ * 25-minute focus session with no habit is run from `at` and ended at its
+ * plan first, and the breather taken as it ends.
  */
 export const inBreather =
   (at = 0): Step =>
@@ -116,7 +116,7 @@ export const inBreather =
     if (s.banked !== null) return acted({ type: 'takeBreather', at })(s);
     const end = at + 25 * 60_000;
     const begun = acted({ type: 'beginFocus', habit: null, minutes: 25, at })(advanceTo(s, at));
-    return acted({ type: 'takeBreather', at: end })(advanceTo(begun, end));
+    return acted({ type: 'endFocus', at: end }, { type: 'takeBreather', at: end })(advanceTo(begun, end));
   };
 
 /**
@@ -144,8 +144,17 @@ export const owingReport =
     return all(focusing(null, at), acted({ type: 'hide', at }), passed(seconds), acted({ type: 'endFocus', at: at + seconds * 1000 }))(s);
   };
 
+/** Through `advanceTo`: the clock brought up to `now` (ms), started there if it has none. */
+export const clockAt =
+  (now: number): Step =>
+  (s) =>
+    advanceTo(s, now);
+
 /** Through actions: a swarm into the bivouac (`swarm`), so ☿ and ♀ must be unsealed. */
 export const inBivouac = (at = 0): Step => acted({ type: 'swarm', at });
+
+/** Through actions: a swarm, then the next hive founded (`found`), ending the bivouac. */
+export const throughBivouac = (at = 0): Step => acted({ type: 'swarm', at }, { type: 'found', at });
 
 // ---- Standing in for long play ---------------------------------------------
 
@@ -220,6 +229,16 @@ export const holding =
     if (at?.kind !== 'sealed') throw new Error(`scenario: ${keyOf(cell)} is no qliphah to hold qi`);
     return derived({ ...s, absorbed: { ...s.absorbed, [keyOf(cell)]: mul(at.resistance, share) } });
   };
+
+/**
+ * Stands in for sessions, breathers and swarms played: `entries` joined to
+ * the history, oldest first. Nothing else is credited for them; set planet
+ * time with `withPlanetTime`, swarms with `swarmed`.
+ */
+export const withHistory =
+  (...entries: HistoryEntry[]): Step =>
+  (s) =>
+    derived({ ...s, history: [...s.history, ...entries] });
 
 /** Stands in for focus fixing Tide: `tide` held for the next breather. */
 export const withTide =

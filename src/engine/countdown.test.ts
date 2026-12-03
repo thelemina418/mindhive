@@ -3,9 +3,10 @@ import { advanceTo, apply, initialState, remainingSeconds, remainingSigils, type
 import { eq } from './num';
 import { startFocus } from './focus.test-helper';
 import { aside } from './target.test-helper';
+import { inBreather, laid, scenario, unsealed } from './scenario.test-helper';
 
 /** The opening hive with Sol on A, next to the Heart: 2 qi/s drained 20%, 1.6 honey/s. */
-const hived = (): GameState => aside(apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 }));
+const hived = (): GameState => aside(scenario(laid({ '1,0': 'Sol' })));
 
 /**
  * A session of `minutes` begun at 0, with the clock started at 0. Overrun is
@@ -89,8 +90,7 @@ describe('auto-end', () => {
 
 describe('remainingSigils', () => {
   it('counts an unplaced Conduit, and stops counting it once placed', () => {
-    const s = initialState();
-    const granted: GameState = { ...s, hive: { ...s.hive, allowance: { ...s.hive.allowance, sigils: { Conduit: 1 } } } };
+    const granted = scenario(unsealed('Mercury'));
     expect(remainingSigils(granted, 'Conduit')).toBe(1);
     const placed = apply(granted, { type: 'placeSigil', sigil: 'Conduit', cell: { q: 1, r: 0 }, at: 0 });
     expect(remainingSigils(placed, 'Conduit')).toBe(0);
@@ -144,7 +144,7 @@ describe('pause and resume', () => {
     const tending = initialState();
     expect(apply(tending, { type: 'pause', at: 0 })).toBe(tending);
     expect(apply(tending, { type: 'resume', at: 0 })).toBe(tending);
-    const breather: GameState = { ...tending, session: { ...tending.session, mode: 'breather' } };
+    const breather = inBreather()(tending);
     expect(apply(breather, { type: 'pause', at: 0 })).toBe(breather);
     const p = paused();
     expect(apply(p, { type: 'pause', at: 5 * MIN })).toBe(p);
