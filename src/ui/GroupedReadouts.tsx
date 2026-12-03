@@ -80,7 +80,7 @@ export function HeartBreakdown({ state, rates, onPath }: { state: GameState; rat
       <Group head="Sources" items={[sources]} />
       {routes.length > 0 && (
         <table class="routes group">
-          <caption class="group-head">Routes</caption>
+          <caption class="visually-hidden">Routes</caption>
           <thead>
             <tr>
               <th scope="col">

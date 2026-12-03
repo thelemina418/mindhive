@@ -2,8 +2,8 @@
 
 /* The breakdown beneath the Heart's readout: one factor a line, set apart by a hairline. */
 .inspector .breakdown {
-  margin-top: 0.5rem;
-  padding-top: 0.5rem;
+  margin-top: 0.25rem;
+  padding-top: 0.25rem;
   border-top: 1px solid var(--gold);
   font-variant-numeric: tabular-nums;
 }
@@ -19,7 +19,6 @@
   font-size: 0.8rem;
   font-weight: normal;
   font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
   text-align: left;
   opacity: 0.72;
 }
@@ -30,8 +29,8 @@
 
 .inspector .group,
 .inspector .jelly-standing {
-  margin-top: 0.25rem;
-  padding-top: 0.25rem;
+  margin-top: 0.15rem;
+  padding-top: 0.15rem;
   border-top: 1px solid var(--gold);
 }
 
@@ -43,8 +42,13 @@
 
 .inspector table th,
 .inspector table td {
-  padding: 0 0.75rem 0 0;
+  padding: 0 0.4rem 0 0;
   text-align: left;
+}
+
+.inspector table th:last-child,
+.inspector table td:last-child {
+  padding-right: 0;
 }
 
 .inspector .queen-levels td:last-child {

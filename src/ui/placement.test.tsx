@@ -325,10 +325,10 @@ describe('App', () => {
 
     it('is docked, reading the Heart until a cell is clicked, and stays on that cell from then on', () => {
       const inspected = signal<Hex | null>(null);
-      expect(ui(puzzle(), inspected).lines()[0]).toBe('Heart');
+      expect(ui(puzzle(), inspected).lines()[0]).toMatch(/^Heart · /);
       ui(puzzle(), inspected).click('2,0');
-      expect(ui(puzzle(), inspected).lines()[0]).not.toBe('Heart');
-      expect(ui(startFocus(puzzle(), 0), inspected).lines()[0]).not.toBe('Heart');
+      expect(ui(puzzle(), inspected).lines()[0]).not.toMatch(/^Heart/);
+      expect(ui(startFocus(puzzle(), 0), inspected).lines()[0]).not.toMatch(/^Heart/);
     });
 
     it('fills with the clicked cell’s readout, in focus as in tending', () => {

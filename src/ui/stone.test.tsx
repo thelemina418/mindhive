@@ -29,7 +29,7 @@ describe('the Heart’s Inspector in Rubedo', () => {
     const s = rubedo(black + white * 0.42);
     const rates = hiveRates(s);
     const lines = inspect(HEART, s, rates);
-    expect(lines).toEqual(['Heart', expect.stringMatching(/^Honey /), 'Stone · White · 42%', `🜀 Spirit · ${fmtRate(rates.spirit)} qi/s into the Stone`]);
+    expect(lines).toEqual([expect.stringMatching(/^Heart · Honey /), 'Stone · White · 42%', `🜀 Spirit · ${fmtRate(rates.spirit)} qi/s into the Stone`]);
     expect(lines.length).toBeLessThanOrEqual(5);
   });
 

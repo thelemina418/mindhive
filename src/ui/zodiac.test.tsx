@@ -260,7 +260,7 @@ describe('a sign in the Inspector', () => {
     (u.sign('Leo').props[enter] as () => void)();
     (u.sign('Leo').props[leave] as () => void)();
     expect(glance.value).toBeNull();
-    expect(ui(holding(60), signal(null), glance).lines?.[0]).toBe('Heart');
+    expect(ui(holding(60), signal(null), glance).lines?.[0]).toMatch(/^Heart · /);
   });
 
   it('gains Buy · its cost, which buys one level in tending and sends nothing it can’t afford (spec 16)', () => {
@@ -291,10 +291,10 @@ describe('a sign in the Inspector', () => {
   it('replaces a selected cell, and is replaced by one', () => {
     const inspected = signal<Inspected | null>({ q: 0, r: 0 });
     const s = holding(60);
-    expect(ui(s, inspected).lines?.[0]).toBe('Heart');
+    expect(ui(s, inspected).lines?.[0]).toMatch(/^Heart · /);
     ui(s, inspected).click('Scorpio');
     expect(ui(s, inspected).lines).toEqual(['♏\uFE0E Scorpio · ruled by ♂ · sealed']);
     ui(s, inspected).cell('0,0');
-    expect(ui(s, inspected).lines?.[0]).toBe('Heart');
+    expect(ui(s, inspected).lines?.[0]).toMatch(/^Heart · /);
   });
 });

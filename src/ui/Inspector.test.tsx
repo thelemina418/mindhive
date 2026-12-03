@@ -126,7 +126,7 @@ describe('inspect', () => {
     };
 
     it('shows the Heart with the honey store and honey/s', () => {
-      expect(readout({ q: 0, r: 0 }, puzzle())).toEqual(['Heart', 'Honey 12\u2009480 · 1.0/s']);
+      expect(readout({ q: 0, r: 0 }, puzzle())).toEqual(['Heart · Honey 12\u2009480 · 1.0/s']);
     });
 
     it('shows an empty open cell as empty', () => {
@@ -201,7 +201,7 @@ describe('inspect', () => {
     s = advance(s, 100, 'focus');
     expect(readout(A, s)[3]).toBe('Tide  54  · releases in next breather');
     expect(readout(A, s)).not.toEqual(before);
-    expect(readout({ q: 0, r: 0 }, s)[1]).toBe('Honey 100 · 1.0/s');
+    expect(readout({ q: 0, r: 0 }, s)[0]).toBe('Heart · Honey 100 · 1.0/s');
   });
 });
 
@@ -211,7 +211,7 @@ describe('inspect with sign levels', () => {
     const s = { ...run(initialState(), place('Sol', B), place('Luna', A)), zodiac: { Leo: 1 } };
     expect(readout(A, s)[2]).toBe('On route from Sol · 2.2 qi/s through');
     expect(readout(B, s)[3]).toBe('Honey · 1.2/s from this source');
-    expect(readout({ q: 0, r: 0 }, s)[1]).toMatch(/· 1\.2\/s$/);
+    expect(readout({ q: 0, r: 0 }, s)[0]).toMatch(/· 1\.2\/s$/);
   });
 });
 
@@ -294,7 +294,8 @@ describe('the honey breakdown (spec 12)', () => {
     const s = run({ ...initialState(), zodiac: { Cancer: 3 } }, place('Sol', B), place('Luna', A));
     const opened: string[] = [];
     const html = render(<Inspector state={s} rates={hiveRates(s)} inspected={{ q: 0, r: 0 }} dispatch={() => {}} now={() => 0} onPath={(p) => opened.push(p)} />);
-    expect(html).toMatch(/<table[^>]*>\s*<caption[^>]*>Routes<\/caption>/);
+    // Its caption names it for a screen reader; on screen its small-caps head row heads it, a line saved (#141).
+    expect(html).toMatch(/<table[^>]*>\s*<caption class="visually-hidden">Routes<\/caption>/);
     expect(html).toMatch(/<th[^>]*scope="col"[^>]*>Signs<\/th>/);
     expect(html).toMatch(/<th[^>]*scope="row"[^>]*>☉︎?<\/th>/);
     expect(html).toMatch(/<button[^>]*aria-label="Samekh"[^>]*>ס<\/button>/);
@@ -304,14 +305,14 @@ describe('the honey breakdown (spec 12)', () => {
   it('reads in one line a group, a table row a planet: about twelve lines in an Albedo hive', () => {
     const s = run({ ...initialState(), zodiac: { Cancer: 3 } }, place('Sol', B), place('Luna', A));
     const html = render(<Inspector state={s} rates={hiveRates(s)} inspected={{ q: 0, r: 0 }} dispatch={() => {}} now={() => 0} />);
-    const lines = [...html.matchAll(/<(p|tr|caption)\b/g)];
-    // Heart, Honey, Sources, the Routes caption, its head row and two planets, Along, Lost, At Heart, Paths.
-    expect(lines).toHaveLength(11);
+    const lines = [...html.matchAll(/<(p|tr|caption(?![^>]*visually-hidden))\b/g)];
+    // Heart and Honey, Sources, the Routes head row and two planets, Along, Lost, At Heart, Paths.
+    expect(lines).toHaveLength(9);
   });
 
   it('leads with the Heart and its honey/s once, without doubled spaces', () => {
     const s = run(initialState(), place('Sol', B), place('Luna', A));
-    expect(readout({ q: 0, r: 0 }, s).slice(0, 2)).toEqual(['Heart', 'Honey 0 · 1.0/s']);
+    expect(readout({ q: 0, r: 0 }, s)[0]).toBe('Heart · Honey 0 · 1.0/s');
   });
 
   it('shows the breakdown beneath the Heart’s readout, and nowhere else', () => {
