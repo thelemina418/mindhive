@@ -51,12 +51,7 @@ export function availableVarieties(state: Judged, planet: Planet): readonly Vari
  * 3) also has its variety level; a first has none, being granted with its
  * planet's first allowance.
  */
-export interface VarietyGrant {
-  readonly planet: Planet;
-  readonly ordinal: number;
-  readonly level?: number;
-  readonly arc: BuiltArc;
-}
+export type VarietyGrant = { readonly planet: Planet; readonly arc: BuiltArc } & ({ readonly ordinal: 1 } | { readonly ordinal: 2 | 3; readonly level: number });
 
 /**
  * A variety's grant, derived from where `availableVarieties` reads it: its
@@ -66,7 +61,7 @@ export interface VarietyGrant {
  */
 export function varietyGrant(variety: Variety): VarietyGrant {
   const [planet, varieties] = (Object.entries(VARIETIES) as [Planet, readonly Variety[]][]).find(([, vs]) => vs.includes(variety))!;
-  const ordinal = varieties.indexOf(variety) + 1;
+  const ordinal = (varieties.indexOf(variety) + 1) as 1 | 2 | 3;
   const from = [
     ARC_ORDER.find((a) => arcRules(a).varieties >= ordinal)!,
     VARIETY_FROM_ARC[variety] ?? 'Nigredo',

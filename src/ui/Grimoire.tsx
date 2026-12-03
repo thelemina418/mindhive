@@ -23,7 +23,9 @@ const ORDINAL = ['first', 'second', 'third'];
  * the allowance.
  */
 function laterVariety(variety: Variety, prose: string): Entry {
-  const { planet, ordinal, level, arc } = varietyGrant(variety);
+  const grant = varietyGrant(variety);
+  if (grant.ordinal === 1) throw new Error(`${variety} is a first variety`);
+  const { planet, ordinal, level, arc } = grant;
   const glyph = PLANET_SYMBOL[planet];
   const sharing = (VARIETIES[planet] ?? []).slice(0, ordinal);
   const names = `${sharing.slice(0, -1).join(', ')} and ${sharing.at(-1)}`;

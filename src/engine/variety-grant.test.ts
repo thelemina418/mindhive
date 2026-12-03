@@ -36,8 +36,9 @@ describe('varietyGrant', () => {
   });
 
   it.each(later)('agrees with availableVarieties for %s: granted at its level from its arc, never below it or before it', (variety) => {
-    const { planet, level, arc } = varietyGrant(variety);
-    if (level === undefined) throw new Error('a later variety has a level');
+    const grant = varietyGrant(variety);
+    if (grant.ordinal === 1) throw new Error('a later variety has a level');
+    const { planet, level, arc } = grant;
     for (const a of ARCS) {
       const from = ARCS.indexOf(a) >= ARCS.indexOf(arc);
       expect(availableVarieties(at(planet, level, a), planet).includes(variety), `${variety} at ${level} in ${a}`).toBe(from);
@@ -81,8 +82,9 @@ describe('the Grimoire’s variety reveals', () => {
   });
 
   it.each(later)('reveal %s once it is granted, and not before', (variety) => {
-    const { planet, level, arc } = varietyGrant(variety);
-    if (level === undefined) throw new Error('a later variety has a level');
+    const grant = varietyGrant(variety);
+    if (grant.ordinal === 1) throw new Error('a later variety has a level');
+    const { planet, level, arc } = grant;
     expect(reveal(at(planet, level, arc)).grimoire.appeared).toContain(variety);
     expect(reveal(at(planet, level - 1, arc)).grimoire.appeared).not.toContain(variety);
   });
