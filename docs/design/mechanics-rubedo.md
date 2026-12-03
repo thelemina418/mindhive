@@ -75,7 +75,7 @@ Rubedo's Supernals cell is laid open, so its multiple is never read; it stays in
 - **The mark.** From the crossing the Heart carries an engraved Stone: a ring of four quarters, clockwise from the top, one more engraved (a dim gold fill) per stage the current Stone has completed. Gold and ground only: the stages' colours are names, never hues.
 - **Disclosure** `stone` appears in an arc that fills the Stone (`fillsStone`, from the crossing), and the Grimoire's `Stone` entry (titled Philosopher's Stone) with it. `inRubedo` (`arc.ts`) is the one test of the Abyss crossed; `arcOf` reads it.
 - **Goal.** After `Swarm`: `Send Spirit into the Heart` (done while Spirit reaches the Heart, and for good once any has gathered towards the Stone), then `Fill the Stone · Black` to `· Red`, each done for good once its stage is filled or a Stone is made, so in every later hive. `Reach ring 5` (#51) goes between `Send Spirit into the Heart` and the first stage.
-- **Save v19.** A v18 save migrates with `stone` 0 and `stonesMade` 0, and nothing filled in the running session, its provisional time, an owed report, a running breather or a shown report. The shape check requires `stonesMade` to be a whole non-negative number. Every later Rubedo ticket adds its fields to the same `18:` migration (`atV19` in `save/migrations.ts`).
+- **Save v19.** A v18 save migrates with `stone` 0 and `stonesMade` 0, and nothing filled in the running session, its provisional time, an owed report, a running breather or a shown report. The shape check requires `stonesMade` to be a whole non-negative number. Every later Rubedo ticket adds its fields to the same `18:` migration (`atV19` in `save/old-states.ts`, called from `save/migrations.ts`).
 
 ## The finale (#53)
 

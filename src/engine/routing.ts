@@ -4,14 +4,13 @@
  * per hive, zodiac, Queen and decan levels, so it is recomputed only when one changes, never per tick.
  */
 import { add, D, mul, sub, ZERO, type Num } from './num';
-import { HEART, hexOf, keyOf, neighbours, ring, shortestChain, type CellKey, type Hex, type Hive, type Planet } from './hive';
+import { hexOf, keyOf, neighbours, ring, type CellKey, type Hex, type Hive, type Planet } from './hive';
 import { CATALOGUE, TUNING, type BuiltArc, type Element, type PathName, type Qi } from './catalogue';
 import { activePaths, MALKUTH_RING, type ActivePath } from './paths';
-import { glyphAt } from './placement';
 import { flowAlong, type ConquestFactors, type WalkContext, type WalkFactor } from './walk';
 import { meetingsOf, widened } from './meeting';
 import { intoTheHeart, type Walked } from './heart';
-import { stepsOn } from './reach';
+import { nearestRouteTail, pulledRoute, route } from './route-finding';
 import { elementBonus, rulerMultiplier } from './zodiac';
 import { planetRectification, rectifiedLevels } from './rectified';
 import { queenConquest, queenMultiplier } from './queen';
@@ -109,32 +108,6 @@ export interface CellFlow {
   readonly meeting: boolean;
   /** Spirit qi/s flowing on from the cell, made here or passing through. */
   readonly spirit: Num;
-}
-
-/**
- * The shortest chain of occupied cells from `source` to the Heart, ties going
- * to the earlier direction in E, NE, NW, W, SW, SE order, so the route found
- * among equals is always the same one. Null when there is none. The `avoid`
- * cell, if given, is treated as empty. A jump across one empty cell (Thoth) is
- * one step, and the cell jumped is not on the route.
- */
-const route = (hive: Hive, source: Hex, avoid?: Hex): Hex[] | null =>
-  shortestChain(source, HEART, (c) => !!hive.contents[keyOf(c)] && !(avoid && keyOf(c) === keyOf(avoid)), stepsOn(hive));
-
-/**
- * An adjacent Aphrodite draws a source's qi into her own route, even when the
- * source has a shorter one: the source's cell, then her route to the Heart.
- * Her route here is her shortest one that does not run back through the
- * source, so the source's glyph applies once; without one she cannot pull it.
- * The first Aphrodite able to pull, in E, NE, NW, W, SW, SE order, wins.
- */
-function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
-  for (const n of neighbours(source)) {
-    if (!glyphAt(hive, n)?.pulls) continue;
-    const hers = route(hive, n, source);
-    if (hers) return [source, ...hers];
-  }
-  return null;
 }
 
 /**
@@ -305,26 +278,6 @@ interface Walk {
 /** How many sealed cells within the arc's radius border `cell`. */
 const sealedBeside = (hive: Hive, cell: Hex): number =>
   neighbours(cell).filter((n) => ring(n) <= hive.maxRadius && hive.cells[keyOf(n)]?.kind === 'sealed').length;
-
-/** Hex distance between two cells. */
-const distance = (a: Hex, b: Hex): number => ring({ q: a.q - b.q, r: a.r - b.r });
-
-/**
- * The rest of the route from the route cell nearest `from` (the Heart
- * included), or null when no source has a route. Ties go to the cell met first
- * walking the routes in order, each from source to Heart.
- */
-function nearestRouteTail(routes: readonly Route[], from: Hex): readonly Hex[] | null {
-  let best: { cells: readonly Hex[]; at: number; d: number } | null = null;
-  for (const { cells } of routes) {
-    cells?.forEach((c, at) => {
-      const d = distance(c, from);
-      if (!best || d < best.d) best = { cells, at, d };
-    });
-  }
-  const found = best as { cells: readonly Hex[]; at: number } | null;
-  return found && found.cells.slice(found.at);
-}
 
 /** Whether the hive is producing in focus or in a breather; Salt fixes Tide only in focus. */
 export type Producing = 'focus' | 'breather';

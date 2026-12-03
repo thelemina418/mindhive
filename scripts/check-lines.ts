@@ -9,15 +9,7 @@ const EXTENSIONS = /\.(ts|tsx|css)$/;
 
 // Files already over the limit when the check landed, at their size then.
 // Each may shrink but not grow; split it and delete its line here.
-const OVER: Record<string, number> = {
-  'src/engine/routing.ts': 409,
-  'src/engine/state.ts': 465,
-  'src/save/migrations.ts': 469,
-  'src/ui/HiveMap.tsx': 424,
-  'src/ui/map-legibility.test.tsx': 447,
-  'src/ui/session-bar.test.tsx': 569,
-  'src/ui/tab.test.ts': 448,
-};
+const OVER: Record<string, number> = {};
 
 function files(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {

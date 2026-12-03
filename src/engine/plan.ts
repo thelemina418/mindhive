@@ -9,7 +9,8 @@ import type { Planet } from './hive';
 import { TUNING } from './catalogue';
 import { isFocusLength } from './focus';
 import { createHabit, mayCreate, nameTaken, nextHabitId, unsealedPlanets } from './habits';
-import { activeHabit, activeHabits, session, type GameState, type Length, type Plan } from './state';
+import { activeHabit, activeHabits } from './habit-lookups';
+import { session, type GameState, type Length, type Plan } from './state';
 
 /** A habit being made as Begin starts: its name as typed, and its planet. */
 export interface NewHabit {

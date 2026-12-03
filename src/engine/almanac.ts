@@ -5,7 +5,8 @@
  */
 import type { Num } from './num';
 import type { Planet } from './hive';
-import { habitById, isSession, type GameState, type Habit, type HistoryEntry, type SessionEntry } from './state';
+import { habitById } from './habit-lookups';
+import { isSession, type GameState, type Habit, type HistoryEntry, type SessionEntry } from './state';
 import { unsealedPlanets } from './habits';
 import { ZERO } from './num';
 

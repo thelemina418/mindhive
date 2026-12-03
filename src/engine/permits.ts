@@ -20,7 +20,8 @@ import { swarmUnsealed } from './swarm';
 import { validAutoSwarm } from './auto-swarm';
 import { showsFinale } from './finale';
 import { showsOpening } from './opening';
-import type { Action, GameState } from './state';
+import type { Action } from './action';
+import type { GameState } from './state';
 
 /** What an action waits for (GLOSSARY.md, Waits): the end of focus or a breather, the founding, or the report answered. */
 export type Wait = 'focus' | 'breather' | 'bivouac' | 'report';
