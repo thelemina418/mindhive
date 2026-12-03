@@ -1,0 +1,35 @@
+# Working in this repo
+
+## Setup
+
+A new worktree has no `node_modules`. Run `npm ci` first.
+
+## Checks
+
+| Command | What it runs | When |
+| --- | --- | --- |
+| `npm run check` | typecheck, oxlint, the 400-line limit (`scripts/check-lines.ts`) | every change |
+| `npm test` | the fast tests, about 20 seconds | every change |
+| `npm run test:pace` | the pace pins and other slow tests | a change that can move pace: `TUNING`, the players in `src/pace/`, production, routing, targeting, swarming |
+| `npm run build` | typecheck and Vite build | before pushing |
+
+`npm run test:all` runs both test sets; `deploy.yml` gates on it. The searching player's guards sit in the pace set but skip unless `PACE_SEARCHING=1`; `searching-guards.yml` runs them nightly.
+
+`test:pace` takes about 45 minutes on an idle machine, most of it in `registry.albedo.test.ts`. Run it in the background with a timeout of an hour or more, and run it once per change, after the fast set is green.
+
+## A shared machine
+
+Other agents run tests here at the same time. Test timeouts and "stays fast" budgets scale with the load average when vitest starts (`src/test-budget.ts`); set `TEST_TIMEOUT_SCALE=4` to widen them further. A timeout in a test your change can't reach: rerun that file alone (`npx vitest run <file>`) before judging it.
+
+## Merging into a branch another worktree has checked out
+
+`git checkout -B <branch>` fails when another worktree holds the branch. Merge on a detached HEAD and push by name:
+
+```sh
+git fetch origin
+git checkout --detach origin/<branch>
+git merge --no-ff origin/<ticket-branch> -m "Merge ticket #<n> (<name>)"
+git push origin HEAD:<branch>
+```
+
+When the push is rejected because the branch moved, fetch, `git checkout --detach origin/<branch>`, merge again and push.

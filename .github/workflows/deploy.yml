@@ -46,7 +46,7 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - run: npm test
+      - run: npm run test:all
       - name: Build with Vercel
         run: |
           npx --yes "$VERCEL_CLI" pull --yes --environment=production --token="$VERCEL_TOKEN"

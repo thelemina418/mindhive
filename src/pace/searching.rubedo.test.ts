@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MILESTONES, PLAYERS } from './registry';
 import { runPace, type PaceReport } from './run';
 import type { GameState } from '../engine/engine';
+import { budget } from '../test-budget';
 
 /** The hive a milestone fell in, null when not reached. */
 const hiveOf = (report: PaceReport, id: string) => report.reached.find((m) => m.id === id)?.hive ?? null;
@@ -28,5 +29,5 @@ describe.skipIf(!process.env.PACE_SEARCHING)('the searching player’s guard ove
     const searchingHive = hiveOf(searching, 'the-stone-is-made') ?? searching.state.swarms + 1;
     console.log(`plain: Stone ${hours.toFixed(1)}h, hive ${plainHive}; searching: hive ${searchingHive} at ${searching.endHours.toFixed(1)}h`);
     expect(searchingHive).toBeGreaterThanOrEqual(plainHive - 1);
-  }, 7_200_000);
+  }, budget(7_200_000));
 });

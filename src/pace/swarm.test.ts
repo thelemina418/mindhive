@@ -4,6 +4,7 @@ import { runPace, type TendingMove } from './run';
 import { apply, canSwarm, canTarget, divertedInto, cellsWithin, HIVE_RADIUS, initialState, isSession, QUEEN_ITEMS, queenCost, reveal, TUNING, type GameState } from '../engine/engine';
 import { D, gt } from '../engine/num';
 import { openToTheAbyss, supernals } from './citrinitas.test-helper';
+import { budget } from '../test-budget';
 
 /** The first hive past ☿ and ♀, in tending, with `conquered` cells taken in it (edited onto public state). */
 const pastVenus = (conquered: string[]): GameState => {
@@ -172,10 +173,10 @@ describe.each(['plain', 'searching'] as const)('the %s player across hives', (pl
     expect(report.state.history.slice(firstSwarm).some(isSession)).toBe(true);
     // The jelly the first swarm paid went on the Queen row.
     expect(Object.values(report.state.queen).some((l) => l > 0)).toBe(true);
-  }, 60_000);
+  }, budget(60_000));
 
   // Two 20-hour searching runs: every trial layout with no target now has the hive choose one (spec 16), so this takes longer.
   it('gives identical runs on a seed', () => {
     expect(played(5).report).toEqual(played(5).report);
-  }, 180_000);
+  }, budget(180_000));
 });

@@ -4,6 +4,7 @@ import { advanceTo, apply, buyCheapest, cheapestOpenSigns, decanCost, DECANS, in
 import { D, div, gt, gte, pow, toNumber } from './num';
 import { hiddenFocus, startFocus } from './focus.test-helper';
 import { buySign } from './zodiac';
+import { budget } from '../test-budget';
 
 /** A fresh game moved into Citrinitas: one swarm made and ♄ unsealed. ♑ and ♒ open, far beyond 200 honey. */
 const citrinitas = (state: GameState = initialState()): GameState => ({ ...state, swarms: 1, unsealed: ['Saturn'] });
@@ -113,14 +114,15 @@ describe('auto-buy past e308 (Multiplicatio, #54)', () => {
   it('buys the same levels as one at a time, cheapest first', () => {
     const s = rich(60);
     const bought = buyCheapest(s);
-    expect(bought.zodiac).toEqual(oneByOne(s).zodiac);
-    expect(div(bought.honey, oneByOne(s).honey).toNumber()).toBeCloseTo(1, 6);
+    const slow = oneByOne(s);
+    expect(bought.zodiac).toEqual(slow.zodiac);
+    expect(div(bought.honey, slow.honey).toNumber()).toBeCloseTo(1, 6);
   });
 
   it('stays fast however much honey it holds, and leaves every next level unaffordable', () => {
     const t = performance.now();
     const bought = buyCheapest(rich(20_000));
-    expect(performance.now() - t).toBeLessThan(500);
+    expect(performance.now() - t).toBeLessThan(budget(500));
     for (const { cost } of cheapestOpenSigns(bought)) expect(gt(cost, bought.honey)).toBe(true);
     expect(gte(bought.honey, 0)).toBe(true);
   });
@@ -149,15 +151,16 @@ describe('buyCheapestDecans (the pace players\' decan buying, #62)', () => {
     for (const e of [6, 45]) {
       const s = rich(e);
       const bought = apply(s, { type: 'buyCheapestDecans', at: 0 });
-      expect(bought.decans, `1e${e}`).toEqual(oneByOne(s).decans);
-      expect(div(bought.honey, oneByOne(s).honey).toNumber()).toBeCloseTo(1, 6);
+      const slow = oneByOne(s);
+      expect(bought.decans, `1e${e}`).toEqual(slow.decans);
+      expect(div(bought.honey, slow.honey).toNumber()).toBeCloseTo(1, 6);
     }
   });
 
   it('stays fast however much honey it holds, and leaves every next level unaffordable', () => {
     const t = performance.now();
     const bought = apply(rich(20_000), { type: 'buyCheapestDecans', at: 0 });
-    expect(performance.now() - t).toBeLessThan(500);
+    expect(performance.now() - t).toBeLessThan(budget(500));
     for (const d of bought.revealedDecans) expect(gt(decanCost(bought, d), bought.honey)).toBe(true);
   });
 

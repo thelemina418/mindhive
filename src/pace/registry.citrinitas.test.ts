@@ -6,6 +6,7 @@ import { runPace, type PaceReport } from './run';
 import { formatReport } from './format';
 import { TUNING } from '../engine/catalogue';
 import { besideSupernals, citrinitasState, holdingSupernals } from '../engine/abyss.test-helper';
+import { budget } from '../test-budget';
 
 describe('the First Spirit milestone', () => {
   const spirit = MILESTONES.find((m) => m.id === 'first-spirit')!;
@@ -203,7 +204,7 @@ describe('the Citrinitas arc (#30, #31, #37, #48)', () => {
     const [, , , crossed] = recorded[seed].minutes;
     expect(ARC.map((id) => minuteOf(report, id))).toEqual(recorded[seed].minutes);
     expect(hiveOf(report, 'abyss-crossed')).toBe(crossed === null ? null : recorded[seed].hive);
-  }, 1_200_000);
+  }, budget(1_200_000));
 
   it.each(SEEDS)('records Binah, then Chokmah, lit after the Abyss is reached and before it is crossed, in the crossing hive, on seed %i (#36)', (seed) => {
     const report = run(seed);
@@ -216,20 +217,20 @@ describe('the Citrinitas arc (#30, #31, #37, #48)', () => {
     expect(chokmah).toBeLessThanOrEqual(crossed!);
     expect(hiveOf(report, 'binah-lit')).toBe(recorded[seed].hive);
     expect(hiveOf(report, 'chokmah-lit')).toBe(recorded[seed].hive);
-  }, 1_200_000);
+  }, budget(1_200_000));
 
   it.each(SEEDS)('prints every Citrinitas milestone in the report on seed %i, reached or not', (seed) => {
     const lines = formatReport(run(seed));
     for (const label of ['♄ unsealed', 'First Spirit', 'Abyss reached', 'Binah lit', 'Chokmah lit', 'Abyss crossed']) {
       expect(lines.filter((l) => l.startsWith(`  ${label} · `))).toHaveLength(1);
     }
-  }, 1_200_000);
+  }, budget(1_200_000));
 
   it('plays each seed the same way every time, the Citrinitas rules included', () => {
     const again = pinned(1);
     expect(again.reached).toEqual(run(1).reached);
     expect(again.state.hive).toEqual(run(1).state.hive);
-  }, 1_200_000);
+  }, budget(1_200_000));
 });
 
 describe('the Rubedo milestones with the derived tables (#63)', () => {
@@ -275,7 +276,7 @@ describe('the Rubedo milestones with the derived tables (#63)', () => {
     const report = run(seed);
     expect(RUBEDO.map((id) => minuteOf(report, id))).toEqual(recorded[seed].minutes);
     expect(RUBEDO.map((id) => hiveOf(report, id))).toEqual(recorded[seed].hives);
-  }, 1_200_000);
+  }, budget(1_200_000));
 
   it.each(SEEDS)('prints every Rubedo milestone and the Stones made on seed %i', (seed) => {
     const lines = formatReport(run(seed));
@@ -285,5 +286,5 @@ describe('the Rubedo milestones with the derived tables (#63)', () => {
     const stones = lines.find((l) => l.startsWith('Stones made '))!;
     // Each Stone once, numbered from 1, as many as the run made.
     expect(stones.match(/Stone \d+ /g)).toHaveLength(run(seed).state.stonesMade);
-  }, 1_200_000);
+  }, budget(1_200_000));
 });

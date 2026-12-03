@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "vitest run",
+    "check": "tsc --noEmit && oxlint --deny-warnings src scripts && tsx scripts/check-lines.ts",
+    "check:lines": "tsx scripts/check-lines.ts",
+    "test": "vitest run --project fast",
+    "test:pace": "vitest run --project pace",
+    "test:all": "vitest run",
     "pace": "tsx scripts/pace.ts"
   },
   "dependencies": {
@@ -18,6 +22,7 @@
     "@preact/preset-vite": "^2.10.6",
     "@types/node": "^26.6.6",
     "happy-dom": "^21.0.4",
+    "oxlint": "1.94.0",
     "preact-render-to-string": "^6.8.3",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",

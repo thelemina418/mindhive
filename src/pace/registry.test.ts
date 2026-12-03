@@ -7,6 +7,7 @@ import { TUNING } from '../engine/tuning';
 import { add, D, sub, ZERO, type Num } from '../engine/num';
 import { besideSaturn, saturnHive } from '../engine/saturn.test-helper';
 import { besideSupernals, citrinitasState } from '../engine/abyss.test-helper';
+import { budget } from '../test-budget';
 
 describe('each player’s focus (spec 14)', () => {
   it('the plain player rotates across its habits; the searching player works one habit only', () => {
@@ -73,7 +74,7 @@ describe.each(['plain', 'searching'] as const)('the %s player against Nigredo’
     const mercury = report.reached.find((m) => m.id === 'unseal-mercury')!.hours;
     expect(mercury).toBeGreaterThanOrEqual(3);
     expect(mercury).toBeLessThanOrEqual(5);
-  }, 30_000);
+  }, budget(30_000));
 });
 
 describe('the pace runs recorded for the #55 review fixes', () => {
@@ -103,7 +104,7 @@ describe('the pace runs recorded for the #55 review fixes', () => {
   for (const player of ['plain', 'searching'] as const) {
     it.each([1, 4, 5, 7, 42] as const)(`${player} player, seed %i`, (seed) => {
       expect(run(player, seed)).toEqual(recorded[player][seed]);
-    }, 30_000);
+    }, budget(30_000));
   }
 });
 
@@ -240,7 +241,7 @@ describe('the zodiac milestones', () => {
     // crossover #55 recorded at 26.7h, and each hive after it swarms again
     // before its zodiac outpaces production.
     expect(at('zodiac-outpaces-production')).toBeUndefined();
-  }, 60_000);
+  }, budget(60_000));
 
   const outpaces = zodiac[1]!;
   const after = (honey: number, cycle: [number, number]) => ({
@@ -307,11 +308,11 @@ describe('sign levels over a 15h pace run (ADR 0004)', () => {
     const { ratios } = stepped();
     expect(ratios.length).toBeGreaterThan(10);
     expect(Math.max(...ratios)).toBeLessThanOrEqual(1.375 + 1e-9);
-  }, 60_000);
+  }, budget(60_000));
 
   it('ends with lifetime honey below 1e12 on seed 42', () => {
     expect(stepped().lifetime.lt(1e12)).toBe(true);
-  }, 60_000);
+  }, budget(60_000));
 });
 
 describe('the First swarm milestone', () => {
@@ -335,7 +336,7 @@ describe('the First swarm milestone', () => {
       const report = runPace({ hours: 20, milestones: MILESTONES, player: PLAYERS[player], seed });
       // Rounded to the minute: credited seconds gather rounding error (#89's searching runs).
       expect(Math.round(report.reached.find((m) => m.id === 'first-swarm')!.hours * 60)).toBe(recorded[player][seed]);
-    }, 60_000);
+    }, budget(60_000));
   }
 });
 

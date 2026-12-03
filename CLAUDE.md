@@ -11,3 +11,7 @@ Default five-role vocabulary: needs-triage, needs-info, ready-for-agent, ready-f
 ### Domain docs
 
 Single-context: root `GLOSSARY.md` plus `docs/adr/`. See `docs/agents/domain.md`.
+
+### Workflow
+
+Setup, which checks and tests to run, the shared machine, and merging into a checked-out branch: `docs/agents/workflow.md`.

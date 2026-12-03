@@ -166,7 +166,7 @@ describe('diverted Spirit', () => {
 
 describe('a swarm', () => {
   it('keeps the Stone and the Stones made, and lists both under Keeps', () => {
-    const s: GameState = { ...rubedo(), unsealed: ['Mercury', 'Venus', 'Saturn'], stone: D(1.2345678901234567e400), stonesMade: 2 };
+    const s: GameState = { ...rubedo(), unsealed: ['Mercury', 'Venus', 'Saturn'], stone: D('1.2345678901234567e400'), stonesMade: 2 };
     const swarmed = apply(s, { type: 'swarm', at: 0 });
     expect(swarmed.swarms).toBe(s.swarms + 1);
     expect(eq(swarmed.stone, s.stone)).toBe(true);
