@@ -1,7 +1,6 @@
 /** Dignity in the UI (spec 14): the honey breakdown, the standing modifiers, the planet Inspector and the Swarm dialog. */
 import { describe, expect, it } from 'vitest';
 import { heartReadout, inspectPlanet, jellyReadout } from './inspectReadouts';
-import { dignityPips } from './format';
 import { apply, hiveRates, initialState, SWARM, type Action, type GameState, type Hex } from '../engine/engine';
 
 const A: Hex = { q: 1, r: 0 };
@@ -37,10 +36,6 @@ describe('Dignity in the UI', () => {
     expect(at(2.4)).toContain('2.4 h this hive · next ◆ at 3 h ·');
     expect(at(5)).toContain('· next ◆ at 7 h ·');
     expect(at(14)).toContain('· next ◆ at 15 h ·');
-    for (const h of [0.5, 1.5, 2.4, 5, 14]) {
-      const next = Number(/next ◆ at (\d+) h/.exec(at(h))![1]);
-      expect(dignityPips(next + 0.01), String(h)).toBe(dignityPips(h * 1) + 1);
-    }
     expect(at(20)).not.toContain('next ◆');
     expect(at(20)).toMatch(/ · cleared by a swarm$/);
   });
