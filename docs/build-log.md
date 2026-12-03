@@ -2795,4 +2795,6 @@ Albedo's ring 3, ♃ and ♄, `saturnJelly`, `abyssJelly`, Citrinitas's and Rube
 
 **The searching player's ♂ guard** (60h, the guard test's runs): it unseals ♂ in hives 5, 2, 2, 2 and 2 on seeds 1, 4, 5, 7 and 42, against the plain player's hive 3 on each, so it is never more than one hive ahead.
 
+**Pins re-recorded**: `registry.test.ts` (the #55 review-fix runs and First swarm for the searching player, plain seed 4's First swarm, and the Albedo arc: plain seed 4 and the searching player, which works the ☉ habit too in these runs), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones; seed 4 now crosses in hive 14 and makes the Stone in hive 21 at 237.5h), `run.test.ts` (the opening layout's honey with ☉ Dignity on Sol's route and Tide), `citrinitas.test.ts` and `hour.test.ts` (the rotation), and three resistance pins: `generate.test.ts` (Nigredo's table), `shells.test.ts` (the Nigredo and Albedo hive digests; only resistance changed) and `Inspector.test.tsx` (a ring-2 qliphah reads 8 000). A test holds the new Nigredo table and ♂ ×20.
+
 **Scan method**: as #133, scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones on seeds 1, 4, 5, 7 and 42, about 40 tables in all. Nigredo ran to 12h, Albedo to 72h, the two finalists to 270h, and the searching guard to 60h.
