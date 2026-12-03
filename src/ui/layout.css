@@ -531,3 +531,54 @@ button.clock:focus-visible {
   height: 100%;
   background: var(--gold);
 }
+
+/*
+ * The Heart's and the royal jelly's grouped readouts (spec 16): each group
+ * under a small-caps head, a hairline between them; the Routes and the Queen
+ * row as tables, their numbers tabular.
+ */
+.inspector .group-head {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: normal;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  text-align: left;
+  opacity: 0.72;
+}
+
+.inspector .group,
+.inspector .jelly-standing {
+  margin-top: 0.25rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--gold);
+}
+
+.inspector table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.inspector table th,
+.inspector table td {
+  padding: 0 0.75rem 0 0;
+  text-align: left;
+}
+
+.inspector .routes thead th {
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  opacity: 0.72;
+}
+
+.inspector .queen-levels td:last-child {
+  white-space: normal;
+}
+
+/* A path's letter: a control that reads as the letter, opening the path's readout. */
+.inspector button.letter {
+  min-width: 1.5rem;
+  padding: 0 0.25rem;
+  margin-right: 0.25rem;
+}
