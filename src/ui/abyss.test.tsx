@@ -120,4 +120,10 @@ describe('the Abyss Grimoire entry', () => {
     expect(opened(citrinitasState())).not.toContain('The Abyss is crossed');
     expect(opened({ ...citrinitasState(), abyssCrossed: true })).toContain('The Abyss is crossed');
   });
+
+  it("names the Tree's turn in its coda: Kether is found at the Heart (#166)", () => {
+    const line = 'Kether, lit beyond the Abyss, is found at the Heart.';
+    expect(opened(citrinitasState())).not.toContain(line);
+    expect(opened({ ...citrinitasState(), abyssCrossed: true })).toContain(line);
+  });
 });
