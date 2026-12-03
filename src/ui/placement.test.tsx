@@ -18,7 +18,15 @@ describe('App', () => {
         findAll(tree, (n) => n.type === 'button' && String(n.props['aria-label'] ?? n.props.children).startsWith(label))[0]!;
       const available = () =>
         findAll(tree, (n) => n.props['data-available'] === true).map((n) => n.props['data-cell'] as string);
-      return { tree, cell, row, available, click: (n: { props: Record<string, unknown> }) => (n.props.onClick as () => void)() };
+      return {
+        tree,
+        cell,
+        row,
+        available,
+        click: (n: { props: Record<string, unknown> }) => (n.props.onClick as () => void)(),
+        // A double-click picks up a placed glyph (spec 16).
+        dbl: (n: { props: Record<string, unknown> }) => (n.props.onDblClick as () => void)(),
+      };
     };
     const tending = initialState;
     const focusing = () => startFocus(initialState(), 0);
@@ -45,12 +53,12 @@ describe('App', () => {
       expect(picked.value).toBeNull();
     });
 
-    it('picks up a placed glyph and moves it, dispatching move stamped with the time', () => {
+    it('picks up a placed glyph on a double-click and moves it, dispatching move stamped with the time', () => {
       const picked = signal<Picked | null>(null);
       const sent: Action[] = [];
       const s = withSolOnA();
       const before = ui(s, picked);
-      before.click(before.cell('1,0'));
+      before.dbl(before.cell('1,0'));
       const after = ui(s, picked, sent);
       expect(after.cell('1,0').props.class).toContain('picked');
       expect(after.available()).toEqual(['2,0']);
@@ -63,7 +71,7 @@ describe('App', () => {
       const sent: Action[] = [];
       const s = withSolOnA();
       const before = ui(s, picked);
-      before.click(before.cell('1,0'));
+      before.dbl(before.cell('1,0'));
       const after = ui(s, picked, sent);
       after.click(after.row('☉ Sun'));
       expect(sent).toEqual([{ type: 'remove', cell: { q: 1, r: 0 }, at: 1234 }]);
@@ -74,7 +82,7 @@ describe('App', () => {
       const sent: Action[] = [];
       const s = apply(withSolOnA(), { type: 'place', variety: 'Luna', cell: { q: 2, r: 0 }, at: 0 });
       const before = ui(s, picked);
-      before.click(before.cell('1,0'));
+      before.dbl(before.cell('1,0'));
       const after = ui(s, picked, sent);
       expect(after.available()).toEqual(['2,0']);
       after.click(after.cell('2,0'));
@@ -87,7 +95,7 @@ describe('App', () => {
       const tray = (v: ReturnType<typeof ui>) => findAll(v.tree, (n) => n.type === 'ul' && String(n.props.class).split(' ').includes('planet-row'))[0]!;
       const before = ui(withSolOnA(), picked);
       expect(tray(before).props['data-return']).toBe(false);
-      before.click(before.cell('1,0'));
+      before.dbl(before.cell('1,0'));
       expect(tray(ui(withSolOnA(), picked)).props['data-return']).toBe(true);
     });
 
@@ -286,12 +294,12 @@ describe('App', () => {
       }
     });
 
-    it('leaves click-to-pick unchanged when pressed and released on the same glyph', () => {
+    it('leaves double-click-to-pick unchanged when pressed and released on the same glyph', () => {
       const picked = signal<Picked | null>(null);
       const r = dragFrom(withSolOnA(), (v) => v.cell('1,0'), (v) => v.cell('1,0'), picked);
       expect(r.sent).toEqual([]);
       const view = ui(withSolOnA(), r.drag, r.sent, picked);
-      (view.cell('1,0').props.onClick as () => void)();
+      (view.cell('1,0').props.onDblClick as () => void)();
       expect(picked.value).toEqual({ from: 'cell', cell: { q: 1, r: 0 } });
       const after = ui(withSolOnA(), r.drag, r.sent, picked);
       expect(after.available()).toEqual(['2,0']);
@@ -317,14 +325,15 @@ describe('App', () => {
 
     it('is docked, reading the Heart until a cell is clicked, and stays on that cell from then on', () => {
       const inspected = signal<Hex | null>(null);
-      expect(ui(puzzle(), inspected).lines()[0]).toBe('Heart');
+      expect(ui(puzzle(), inspected).lines()[0]).toMatch(/^Heart · /);
       ui(puzzle(), inspected).click('2,0');
-      expect(ui(puzzle(), inspected).lines()[0]).not.toBe('Heart');
-      expect(ui(startFocus(puzzle(), 0), inspected).lines()[0]).not.toBe('Heart');
+      expect(ui(puzzle(), inspected).lines()[0]).not.toMatch(/^Heart/);
+      expect(ui(startFocus(puzzle(), 0), inspected).lines()[0]).not.toMatch(/^Heart/);
     });
 
     it('fills with the clicked cell’s readout, in focus as in tending', () => {
       const inspected = signal<Hex | null>(null);
+      // Focus begins with a target, the hive's own pick, so Luna diverts into it.
       const focusing = startFocus(puzzle(), 0);
       ui(focusing, inspected).click('1,0');
       expect(inspected.value).toEqual(A);
@@ -333,7 +342,7 @@ describe('App', () => {
         'Fixes 30% of passing qi into Tide',
         'On route from Sol · 1.8 qi/s through',
         'Tide  0  · releases in next breather',
-        'Drain 20%',
+        'Drain 20% · Diverting 0.25 qi/s',
       ]);
     });
 
@@ -343,12 +352,12 @@ describe('App', () => {
       expect(ui(advance(focusing, 100, 'focus'), inspected).lines()[3]).toBe('Tide  54  · releases in next breather');
     });
 
-    it('inspects a glyph clicked while tending and picks it up, as before', () => {
+    it('inspects a glyph clicked while tending, and picks up nothing (spec 16)', () => {
       const inspected = signal<Hex | null>(null);
       const picked = signal<Picked | null>(null);
       ui(puzzle(), inspected, picked).click('1,0');
       expect(inspected.value).toEqual(A);
-      expect(picked.value).toEqual({ from: 'cell', cell: A });
+      expect(picked.value).toBeNull();
     });
 
     it('inspects the cell a click places a glyph on', () => {

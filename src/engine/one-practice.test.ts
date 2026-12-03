@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, apply, attunablePlanets, initialState, levelProgress, levelThreshold, planetLevel, plannedBegin, TUNING, type GameState, type Planet } from './engine';
+import { advanceTo, apply, attunablePlanets, initialState, levelProgress, levelThreshold, planetLevel, plannedBegin, planetDignity, TUNING, type GameState, type Planet } from './engine';
 
 const create = (s: GameState, name: string, planet: Planet) => apply(s, { type: 'createHabit', name, planet, at: 0 });
 
@@ -16,6 +16,13 @@ describe('one practice per planet (spec 14, ADR 0011)', () => {
       const s = session(initialState(), null);
       expect(s.planetTime).toEqual({ Sun: 25 * 60, Moon: 25 * 60 });
       expect(s.history).toMatchObject([{ kind: 'session', habit: null, credited: 25 * 60 }]);
+    });
+
+    it('a session on a ☉ habit with Hour ☽ builds ☉ Dignity and levels ☽ and ☉ (ADR 0013)', () => {
+      const s = session(create(initialState(), 'Writing', 'Sun'), 'h1');
+      expect(s.planetTime).toEqual({ Sun: 25 * 60, Moon: 25 * 60 });
+      expect(planetDignity(s, 'Sun').hours).toBeCloseTo(25 / 60);
+      expect(planetDignity(s, 'Moon').hours).toBe(0);
     });
 
     it('a session on a ♂ habit credits both ☉ and ♂', () => {
@@ -63,18 +70,33 @@ describe('attunement: one habit per planet, changed only in the bivouac', () => 
   const bivouac = (s: GameState): GameState => ({ ...s, bivouac: true });
   const found = (s: GameState) => act(s, { type: 'found' });
 
-  it('☉ takes no habit: createHabit and reattune refuse it, and it is never offered', () => {
+  it('☉ holds one habit like every planet (ADR 0013): a fresh game offers ☉ and ☽, and a second habit is refused on ☉', () => {
+    expect(attunablePlanets(initialState())).toEqual(['Sun', 'Moon']);
+    const s = create(initialState(), 'Writing', 'Sun');
+    expect(s.habits[0]).toMatchObject({ name: 'Writing', planet: 'Sun' });
+    expect(attunablePlanets(s)).toEqual(['Moon']);
+    expect(create(s, 'Journal', 'Sun')).toBe(s);
+    const both = create(s, 'Reading', 'Moon');
+    expect(act(bivouac(both), { type: 'reattune', habit: 'h2', planet: 'Sun' }).habits[1]!.planet).toBe('Moon');
+  });
+
+  it('a ☉ habit counts as held at founding, like any planet’s: archived outside the bivouac, ☉ waits for the next', () => {
+    const s = found(bivouac(create(initialState(), 'Writing', 'Sun')));
+    expect(s.heldSinceBivouac).toEqual(['Sun']);
+    const archived = act(s, { type: 'archiveHabit', habit: 'h1' });
+    expect(create(archived, 'Journal', 'Sun')).toBe(archived);
+  });
+
+  it('an existing habit moves to ☉ only in the bivouac', () => {
     const s = create(open(), 'Reading', 'Moon');
-    expect(create(s, 'Writing', 'Sun')).toBe(s);
-    expect(act(bivouac(s), { type: 'reattune', habit: 'h1', planet: 'Sun' }).habits[0]!.planet).toBe('Moon');
-    expect(attunablePlanets(s)).not.toContain('Sun');
-    expect(attunablePlanets(initialState())).toEqual(['Moon']);
+    expect(act(s, { type: 'reattune', habit: 'h1', planet: 'Sun' })).toBe(s);
+    expect(act(bivouac(s), { type: 'reattune', habit: 'h1', planet: 'Sun' }).habits[0]!.planet).toBe('Sun');
   });
 
   it('a planet that holds a habit takes no second one', () => {
     const s = create(open(), 'Reading', 'Moon');
     expect(create(s, 'Journal', 'Moon')).toBe(s);
-    expect(attunablePlanets(s)).toEqual(['Mercury', 'Venus']);
+    expect(attunablePlanets(s)).toEqual(['Sun', 'Mercury', 'Venus']);
     const both = create(s, 'Running', 'Mercury');
     expect(act(bivouac(both), { type: 'reattune', habit: 'h2', planet: 'Moon' }).habits[1]!.planet).toBe('Mercury');
   });
@@ -88,7 +110,7 @@ describe('attunement: one habit per planet, changed only in the bivouac', () => 
   it('archiving works at any time, but the freed planet takes a new habit only in the bivouac', () => {
     const archived = act(create(open(), 'Reading', 'Moon'), { type: 'archiveHabit', habit: 'h1' });
     expect(archived.habits[0]!.archived).toBe(true);
-    expect(attunablePlanets(archived)).toEqual(['Mercury', 'Venus']);
+    expect(attunablePlanets(archived)).toEqual(['Sun', 'Mercury', 'Venus']);
     expect(create(archived, 'Journal', 'Moon')).toBe(archived);
     const filled = create(bivouac(archived), 'Journal', 'Moon');
     expect(filled.habits[1]).toMatchObject({ name: 'Journal', planet: 'Moon' });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, apply, hiveRates, honeyBreakdown, initialState, keyOf, planetDignity, reveal, TUNING, type Action, type GameState, type Hex, type Planet } from './engine';
+import { advanceTo, apply, hiveRates, honeyBreakdown, initialState, keyOf, dignityPlanets, planetDignity, reveal, TUNING, type Action, type GameState, type Hex, type Planet } from './engine';
 import { hiddenFocus } from './focus.test-helper';
+import { aside } from './target.test-helper';
 
 const create = (s: GameState, name: string, planet: Planet) => apply(s, { type: 'createHabit', name, planet, at: 0 });
 
@@ -25,10 +26,13 @@ describe('Dignity (spec 14)', () => {
     expect(planetDignity(midway, 'Moon').hours).toBe(0);
   });
 
-  it('☉ never has Dignity, though all focus levels it', () => {
+  it('☉ has Dignity only from its own habit, though all focus levels it (ADR 0013)', () => {
     const s = session(session(create(initialState(), 'Writing', 'Moon'), 'h1'), null);
     expect(s.planetTime.Sun).toBeGreaterThan(0);
     expect(planetDignity(s, 'Sun')).toEqual({ hours: 0, factor: 1 });
+    const sol = session(create(initialState(), 'Writing', 'Sun'), 'h1');
+    expect(planetDignity(sol, 'Sun').hours).toBeGreaterThan(0);
+    expect(dignityPlanets(sol)).toEqual(['Sun']);
   });
 
   describe('away time', () => {
@@ -60,7 +64,7 @@ describe('Dignity on routes (spec 14)', () => {
   /** Credited seconds of ☽ Dignity whose factor is ×1.25, whatever k is: 2^(0.25/k) − 1 hours. */
   const QUARTER = (2 ** (0.25 / TUNING.dignity.k) - 1) * 3600;
   /** The first hive: Sol on B behind Luna on A. */
-  const firstHive = () => run(initialState(), place('Sol', B), place('Luna', A));
+  const firstHive = () => aside(run(initialState(), place('Sol', B), place('Luna', A)));
   /** Sol on D behind Luna on C behind Luna on A: one route through two ☽ glyphs. */
   function twoLunas(): GameState {
     const s = initialState();

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { advance, apply, availableVarieties, HEART, hiveRates, grimoireEntries, initialState, keyOf, reveal, type Action, type GameState, type Hex, type Variety } from './engine';
+import { advance, availableVarieties, HEART, hiveRates, grimoireEntries, initialState, keyOf, reveal, type Action, type GameState, type Hex, type Variety } from './engine';
+import { laidOut } from './target.test-helper';
 
 const HOUR = 3600;
 
@@ -15,7 +16,7 @@ function opened(s: GameState, ...cells: Hex[]): GameState {
   return { ...s, hive: { ...s.hive, cells: { ...s.hive.cells, ...extra } } };
 }
 
-const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
+const run = laidOut;
 const place = (variety: Variety, cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });
 
 describe('Selene, ☽’s second variety', () => {

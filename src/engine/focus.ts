@@ -204,7 +204,7 @@ export const away = (seconds: number, held: Num, tide: Num, hour: Planet | null,
   held,
   tide,
   planets: hour ? { [hour]: seconds } : {},
-  dignity: practice && practice !== 'Sun' ? { [practice]: seconds } : {},
+  dignity: practice ? { [practice]: seconds } : {},
   diverted: ZERO,
   stone,
 });

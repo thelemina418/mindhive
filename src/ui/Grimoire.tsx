@@ -39,7 +39,7 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
   },
   Conquest: {
     title: 'Conquest',
-    body: 'In tending, choose a qliphah that borders the hive as the target. During focus and breathers, every glyph beside the target diverts its tithe of the qi leaving it into the target’s resistance. Diverted qi makes no honey. Every qliphah beside a glyph also drains its qi, targeted or not. Once the target has taken its full resistance, its cell joins the hive.',
+    body: 'With no target, the hive chooses the qliphah beside it with the least resistance left that a glyph would divert into. In tending, target another to change it. During focus and breathers, every glyph beside the target diverts its tithe of the qi leaving it into the target’s resistance. Diverted qi makes no honey. Every qliphah beside a glyph also drains its qi, targeted or not. Once the target has taken its full resistance, its cell joins the hive.',
   },
   Tithe: {
     title: 'Tithe',
@@ -47,7 +47,7 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
   },
   Sun: {
     title: '☉ Sun',
-    body: '☉ glyphs are sources. Sol emits raw qi and multiplies the qi passing through it. Its qi makes honey only if a chain of occupied cells leads from it to the Heart.',
+    body: '☉ glyphs are sources. Sol emits raw qi and multiplies the qi passing through it. Its qi makes honey only if a chain of occupied cells leads from it to the Heart. A click on a placed glyph inspects it; a double-click, or a second tap, picks it up to move it.',
   },
   Moon: {
     title: '☽ Moon',
@@ -229,7 +229,7 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
   },
   Dignity: {
     title: 'Dignity',
-    body: "A planet's standing in this hive. Every hour of focus on its habit since the hive was founded adds to it, and away time only once answered Working. The qi on every route through one of its glyphs is multiplied by its Dignity, once however many of its glyphs the route passes, and the first hours count for most. ☉ has none: all focus feeds its level, and none its standing. A swarm clears every planet's Dignity; planet levels stay.",
+    body: "A planet's standing in this hive. Every hour of focus on its habit since the hive was founded adds to it, and away time only once answered Working. The qi on every route through one of its glyphs is multiplied by its Dignity, once however many of its glyphs the route passes, and the first hours count for most. It is built so for every planet, ☉ included. A swarm clears every planet's Dignity; planet levels stay.",
   },
 };
 

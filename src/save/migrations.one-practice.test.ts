@@ -27,8 +27,13 @@ describe('one practice per planet in a save', () => {
     expect(s.heldSinceBivouac).toEqual(['Moon', 'Mercury']);
   });
 
-  it('opens the one-time Re-attunement for a habit on ☉, or a planet holding several', () => {
-    expect(load(v26([habit('h1', 'Writing', 'Sun'), habit('h2', 'Reading', 'Moon')]))!.reattunement).toBe(true);
+  it('keeps a habit on ☉, which holds one like every planet (ADR 0013), as held since the bivouac', () => {
+    const s = load(v26([habit('h1', 'Writing', 'Sun'), habit('h2', 'Reading', 'Moon')]))!;
+    expect(s.reattunement).toBe(false);
+    expect(s.heldSinceBivouac).toEqual(['Sun', 'Moon']);
+  });
+
+  it('opens the one-time Re-attunement for a planet holding several', () => {
     expect(load(v26([habit('h1', 'Reading', 'Moon'), habit('h2', 'Journal', 'Moon')]))!.reattunement).toBe(true);
   });
 

@@ -1,4 +1,4 @@
-/** The planet row, the Zodiac from the first screen, and the focus panel's per-sign counts (spec 10, #82). */
+/** The planet row and the Zodiac from the first screen (spec 10, #82). */
 import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal, type Signal } from '@preact/signals';
@@ -6,8 +6,7 @@ import type { VNode } from 'preact';
 import { App, type Inspected, type Picked } from './App';
 import { findAll } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
-import { D } from '../engine/num';
-import { advance, advanceTo, apply, initialState, reveal, type Action, type GameState, type Hex } from '../engine/engine';
+import { advance, apply, initialState, reveal, type Action, type GameState, type Hex } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';
 
 type Node = VNode<Record<string, unknown> & { children?: unknown }>;
@@ -78,6 +77,13 @@ describe('the planet row', () => {
       const inBar = ((Array.isArray(bar.props.children) ? bar.props.children : [bar.props.children]) as Node[]).map((c) => (c.type as { name?: string }).name);
       expect(inBar, s.session.mode).toEqual(['ArcBlock', 'PlanetRow']);
     }
+  });
+
+  it('shows ☉’s Dignity as it does every planet’s (ADR 0013): its factor in its name, its pips beneath', () => {
+    const s = reveal({ ...initialState(), habits: [{ id: 'h1', name: 'Writing', planet: 'Sun', archived: false }], habitCount: 1, dignity: { Sun: 3 * HOUR } });
+    const v = ui(s);
+    expect(v.names()).toContain('☉ Sun · 1 left · Dignity ×1.2');
+    expect(findAll(v.planet('Sun'), hasClass('pips')).some(hasClass('none'))).toBe(false);
   });
 
   it('holds the seven planets in order ☽ ☿ ♀ ☉ ♂ ♃ ♄, then the sigils', () => {
@@ -350,59 +356,10 @@ describe('the planet readout in the Inspector', () => {
   it('reads an unsealed planet’s name, level, progress and allowance', () => {
     expect(inspector({ ...initialState(), planetTime: { Moon: 1.1 * HOUR } }, 'Moon')).toEqual(['☽ Moon · Lv 1', '1.1h of 1.5h to Lv 2', '2 left of 2', 'Dignity none · no habit']);
     // ☉ by its own table, from all focus (spec 14).
-    expect(inspector({ ...initialState(), planetTime: { Sun: 1.1 * HOUR } }, 'Sun')).toEqual(['☉ Sun · Lv 1', '1.1h of 2.0h to Lv 2', '2 left of 2']);
+    expect(inspector({ ...initialState(), planetTime: { Sun: 1.1 * HOUR } }, 'Sun')).toEqual(['☉ Sun · Lv 1', '1.1h of 2.0h to Lv 2', '2 left of 2', 'Dignity none · no habit']);
   });
 
   it('reads a sealed planet’s, and its sanctum', () => {
     expect(inspector(initialState(), 'Mercury')).toEqual(['☿ Mercury · sealed · Lv 0', '0.0h of 0.5h to Lv 1', '0 left of 0', 'Dignity none · no habit', 'Unsealed by conquering ☿ Sanctum · Mercury']);
-  });
-});
-
-describe('the focus panel', () => {
-  /** Sol on A, focus begun at 0, with `honey`. */
-  const focusing = (honey: number): GameState => ({ ...startFocus(withSolOnA(), 0), honey: D(honey) });
-  const panel = (s: GameState) => ui(s).all(hasClass(s.session.mode === 'focus' ? 'focus-panel' : 'breather'))[0]!;
-  const rows = (s: GameState) => findAll(panel(s), (n) => n.type === 'tr' && n.props['data-sign'] !== undefined);
-  const rowText = (s: GameState, sign: string) => render(rows(s).find((r) => r.props['data-sign'] === sign)!).replace(/<[^>]+>/g, '');
-
-  it('shows the Zodiac with its prices, each sign followed by the levels the honey buys now: ♌ Leo · 0 · 50 · ×2', () => {
-    // 130 honey: ♌ 50 + 80, ♋ 80.
-    expect(rows(focusing(130))).toHaveLength(12);
-    expect(rowText(focusing(130), 'Leo')).toBe('♌\uFE0E Leo · 0 · 50 · ×2');
-    expect(rowText(focusing(130), 'Cancer')).toBe('♋\uFE0E Cancer · 0 · 80 · ×1');
-  });
-
-  it('shows no count on a sign it can’t afford a level of, and a sealed sign’s dim glyph alone', () => {
-    expect(rowText(focusing(79), 'Cancer')).toBe('♋\uFE0E Cancer · 0 · 80');
-    expect(rowText(focusing(1e9), 'Gemini')).toBe('♊\uFE0E');
-  });
-
-  it('counts each revealed decan the same way', () => {
-    const s: GameState = { ...startFocus(reveal({ ...initialState(), swarms: 1, unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'] }), 0), honey: D(1.8e7), revealedDecans: ['Aries I', 'Aries II'] };
-    // Aries I: 6e6 then 1.08e7 (×1.8); Aries II: 1.2e7.
-    const aries = rows(s)[0]!;
-    expect(findAll(aries, (n) => n.type === 'td').map((td) => render(td).replace(/<[^>]+>/g, ''))).toEqual(['♂ · 0 · 6e6 · ×2', '☉ · 0 · 1.2e7 · ×1', '']);
-  });
-
-  it('can’t be acted on: every sign in it is disabled, however much honey there is', () => {
-    const signs = findAll(panel(focusing(1e6)), (n) => n.type === 'button' && n.props['data-sign'] !== undefined);
-    expect(signs).toHaveLength(12);
-    expect(signs.every((b) => b.props['aria-disabled'] === true)).toBe(true);
-  });
-
-  it('has no level bar and no Ready to tend line', () => {
-    const html = render(panel({ ...focusing(130), planetTime: { Sun: 1.1 * HOUR } }));
-    expect(html).not.toContain('Lv');
-    expect(html).not.toContain('Ready to tend');
-  });
-
-  it('shows the counts beneath the calm line in a breather', () => {
-    // Sol on A, 50 visible minutes of focus, dismissed: a breather taken, 19 s in, with 130 honey.
-    let b = advanceTo(advanceTo(startFocus(withSolOnA(), 0, 50), 0), 3_000_000);
-    b = apply(apply(apply(b, { type: 'endFocus', at: 3_000_000 }), { type: 'dismiss', at: 3_000_000 }), { type: 'takeBreather', at: 3_000_000 });
-    const breather = { ...advanceTo(b, 3_019_000), honey: D(130) };
-    const html = render(ui(breather).all(hasClass('side'))[0]!);
-    expect(html.indexOf('Step away. The hive is working.')).toBeGreaterThan(-1);
-    expect(html.indexOf('Step away.')).toBeLessThan(html.indexOf('Leo · 0 · 50 · ×2'));
   });
 });

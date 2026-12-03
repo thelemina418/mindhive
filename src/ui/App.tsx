@@ -1,16 +1,17 @@
-import type { ReadonlySignal, Signal } from '@preact/signals';
-import { showsFinale, showsOpening, absorbedShare, fogReadout, availableVarieties, canSwarm, canTarget, CATALOGUE, disclosure, foundedHive, fillsStone, goalHint, grimoireEntries, hiveRates, isFree, isPath, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, PLANET_SYMBOL, type Action, type Concept, type GameState, type Hex, type Hive, type PathName, type Planet, type SigilKind, type Variety } from '../engine/engine';
+import type { Signal } from '@preact/signals';
+import { showsFinale, showsOpening, absorbedShare, fogReadout, availableVarieties, canSwarm, canTarget, CATALOGUE, disclosure, fillsStone, goalHint, grimoireEntries, hiveRates, isDecan, isFree, isPath, isSign, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, reattunementOpen, type GameState, type Hex, type Planet, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
+import { fitInspectorRef } from './inspectorFit';
 import { ZoomCluster } from './ZoomCluster';
 import { MAP_FRAME } from './mapGeometry';
-import { viewBox, type Viewport } from './viewport';
+import { viewBox } from './viewport';
 import { Inspector, inspectedCell, type Inspected } from './Inspector';
 import { PlanetRow } from './PlanetRow';
 import { PathsStrip } from './PathsStrip';
 import { ArcBlock } from './ArcBlock';
 import { highlightedPaths } from './highlight';
-import { HeldGlyph, type HeldMark, type Pointer } from './HeldGlyph';
+import { HeldGlyph } from './HeldGlyph';
 import { honeyChange, offHive, placementPreview, placing } from './preview';
 import { ZodiacTab } from './ZodiacTab';
 import { QueenRow } from './QueenRow';
@@ -25,90 +26,19 @@ import { Opening } from './Opening';
 import { Reattunement } from './Reattunement';
 import { ReportBanner } from './TendingPanel';
 import { Grimoire } from './Grimoire';
-import { SaveControls, type SaveControlsProps } from './SaveControls';
+import { SaveControls } from './SaveControls';
 import { Settings } from './Settings';
 import { AlmanacView } from './Almanac';
 import { localDayKey } from './host';
-import type { LocalDay } from '../engine/engine';
+import { bivouacHive, heldMark } from './appHive';
+import type { AppProps, Picked, View } from './appProps';
 
-export type { BeginDraft };
-
-export interface AppProps {
-  state: ReadonlySignal<GameState>;
-  dispatch: (action: Action) => void;
-  /** Wall-clock ms, used only to stamp the actions the player sends. */
-  now: () => number;
-  /** What the player has picked up to place: UI state, never saved. */
-  picked: Signal<Picked | null>;
-  /** What the player is dragging, from press to release: UI state, never saved. */
-  drag: Signal<Picked | null>;
-  /** The cell, sign, decan, Queen item, path or planet shown in the Inspector, set by any click on one: UI state, never saved. */
-  inspected: Signal<Inspected | null>;
-  /** The Begin focus dialog's choices while it is open, else null: UI state, never saved. */
-  begin: Signal<BeginDraft | null>;
-  /**
-   * The view on screen: the hive, or the Almanac or Grimoire once disclosed.
-   * UI state, never saved. Optional so a hive-only render needs no view.
-   */
-  view?: Signal<View>;
-  /** The Grimoire entry opened: UI state, never saved. Optional, like `view`. */
-  entry?: Signal<Concept | null>;
-  /** Whether the swarm confirmation is open: UI state, never saved. Optional, like `view`. */
-  swarming?: Signal<boolean>;
-  /** Whether the player asks for reduced motion: the qi then holds still. UI state, never saved. Optional, like `view`. */
-  still?: ReadonlySignal<boolean>;
-  /** The map's pan and zoom: UI state, never saved. Optional, like `view`; without it the map is fitted and fixed. */
-  viewport?: Signal<Viewport>;
-  /** Export and import of the save, shown in the Almanac. */
-  saves?: SaveControlsProps;
-  /** The local day of a wall-clock time, for the Almanac. Defaults to the browser's calendar day. */
-  localDay?: LocalDay;
-  /** Where a mouse or pen pointer is, which a held glyph follows: UI state, never saved. Optional, like `view`; touch never sets it, and a touch clears it. */
-  pointer?: Signal<Pointer | null>;
-  /** The cell a mouse or pen pointer is over, which a held glyph previews, cleared as the pointer leaves it: UI state, never saved. Optional, like `view`. */
-  hovered?: Signal<Hex | null>;
-  /** The path whose letter in the paths strip a mouse or pen is over, highlighting it (spec 13): UI state, never saved. Optional, like `view`. */
-  hoveredPath?: Signal<PathName | null>;
-  /**
-   * The sign, decan or Queen item hovered or focused, previewed in the Inspector
-   * only while nothing is clicked (spec 15): UI state, never saved. Optional, like
-   * `view`; without it a hover previews nothing.
-   */
-  glance?: Signal<Inspected | null>;
-}
-
+export type { AppProps, BeginDraft, Picked, View };
 export type { Pointer } from './HeldGlyph';
-
 export type { Inspected } from './Inspector';
-
-/** The views the screen can show. */
-export type View = 'hive' | 'almanac' | 'grimoire';
 
 /** The Heart's cell, which the docked Inspector reads with nothing selected. */
 const HEART: Hex = { q: 0, r: 0 };
-
-/** A glyph picked up from the allowance, a sigil from its allowance, or whatever is on a cell of the hive. */
-export type Picked =
-  | { readonly from: 'allowance'; readonly variety: Variety }
-  | { readonly from: 'sigils'; readonly sigil: SigilKind }
-  | { readonly from: 'cell'; readonly cell: Hex };
-
-/** The last hive `bivouacHive` gave, with what it was founded from. */
-let lastFounded: { readonly from: Pick<GameState, 'hive' | 'queen' | 'unsealed'>; readonly hive: Hive } | null = null;
-
-/**
- * The hive the bivouac's map draws, `foundedHive`, kept while what it depends
- * on is unchanged so each render draws the very same hive and what is derived
- * from it (`pathCells`) stays cached. In the bivouac the hive laid out (`hive`)
- * stands for the seed, swarm count and jelly paid it was generated from; the
- * Queen row and the unsealed planets furnish it.
- */
-function bivouacHive(s: GameState): Hive {
-  const from = lastFounded?.from;
-  if (lastFounded && from?.hive === s.hive && from.queen === s.queen && from.unsealed === s.unsealed) return lastFounded.hive;
-  lastFounded = { from: { hive: s.hive, queen: s.queen, unsealed: s.unsealed }, hive: foundedHive(s) };
-  return lastFounded.hive;
-}
 
 /**
  * Esc clears a clicked selection (spec 15): the Inspector reads the Heart
@@ -156,8 +86,14 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
     dispatch({ type: 'target', cell, at: now() });
   };
 
+  /** A double-click on `cell`: it targets a qliphah (spec 15) and, in tending, picks up a glyph or sigil (spec 16). */
+  const onDouble = (cell: Hex) => {
+    onTarget(cell);
+    if (tending && s.hive.contents[keyOf(cell)]) picked.value = { from: 'cell', cell };
+  };
+
   const onCell = (cell: Hex, touch = false) => {
-    // On touch a second tap on the selected qliphah targets it, as a double-click does (spec 15).
+    // On touch a second tap on the selected cell is a double-click: it targets a qliphah (spec 15) and picks up a glyph (spec 16).
     const was = inspected.value === null ? null : inspectedCell(inspected.value);
     const again = touch && was !== null && keyOf(was) === keyOf(cell);
     // Any click on a cell inspects it, in every mode; picking and placing follow.
@@ -173,8 +109,10 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       return;
     }
     if (glyph) {
+      // A click inspects a glyph and nothing else (spec 16): it puts down the glyph it holds, and a second tap picks it up, as a double-click does.
       const same = held?.from === 'cell' && keyOf(held.cell) === keyOf(cell);
-      picked.value = same ? null : { from: 'cell', cell };
+      if (same) picked.value = null;
+      else if (again) picked.value = { from: 'cell', cell };
       return;
     }
     if (held && canGo(held, cell)) {
@@ -312,7 +250,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       }}
     >
       {/* A save made under the old habit rules (spec 14): its one-time Re-attunement, over the game until it complies. */}
-      {s.reattunement && <Reattunement state={s} dispatch={dispatch} now={now} />}
+      {reattunementOpen(s) && <Reattunement state={s} dispatch={dispatch} now={now} />}
       <SessionBar
         state={s}
         dispatch={dispatch}
@@ -378,7 +316,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               inspected={selectedCell}
               available={(c) => shown !== null && canGo(shown, c)}
               onCell={onCell}
-              onTarget={onTarget}
+              onTarget={onDouble}
               onDragStart={(cell) => onDragStart({ from: 'cell', cell })}
               onDrop={onDrop}
               routes={producingNow ? rates.routes : []}
@@ -401,15 +339,32 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               onPath={(path) => (inspected.value = path)}
               onHover={(path) => hoveredPath && (hoveredPath.value = path)}
             />
-            {viewport && <ZoomCluster viewport={viewport} options={navigation} />}
+            {/*
+              The toolbar along the map's lower edge (spec 16): the standing settings, each as disclosed and
+              drawn disabled outside tending, beside the zoom cluster. The bivouac sets none of them.
+            */}
+            <div class="map-toolbar" aria-label="Map toolbar">
+              {!bivouac && (
+                <StandingSettings
+                  state={s}
+                  shows={{ tithe: shows.has('target'), autoBuy: shows.has('autoBuy'), autoSwarm: shows.has('autoSwarm') }}
+                  acting={acting}
+                  onTithe={(tithe) => dispatch({ type: 'setTithe', tithe, at: now() })}
+                  onAutoBuy={(on) => dispatch({ type: 'setAutoBuy', on, at: now() })}
+                  onAutoSwarm={() => (inspected.value = 'autoSwarm')}
+                />
+              )}
+              {viewport && <ZoomCluster viewport={viewport} options={navigation} />}
+            </div>
             {/* The last result, over the top of the map until dismissed (spec 13). */}
             <ReportBanner state={s} onDismiss={() => dispatch({ type: 'dismiss', at: now() })} />
           </div>
-          <div class="side">
+          {/* The Inspector takes the height the panel leaves, cut to whole lines (spec 16). */}
+          <div class="side" ref={fitInspectorRef}>
             {/* The calm line, on top in a breather (spec 13): nothing to do but step away; the way back is in the bar. */}
             {!focus && s.breather && <p class="calm">Step away. The hive is working.</p>}
             {/* Docked: with nothing selected it reads the Heart. */}
-            <Inspector state={s} rates={rates} inspected={selected ?? glanced ?? HEART} idle={(selected ?? glanced) === null} dispatch={dispatch} now={now} />
+            <Inspector state={s} rates={rates} inspected={selected ?? glanced ?? HEART} idle={(selected ?? glanced) === null} dispatch={dispatch} now={now} onPath={(path) => (inspected.value = path)} />
             {bivouac ? (
               // The bivouac's column (spec 13): the Queen row, spent here and nowhere else.
               <section class="panel bivouac-panel" aria-label="Bivouac">
@@ -423,15 +378,6 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               <section class={`panel ${focus ? 'focus-panel' : s.breather ? 'breather' : 'tending-panel'}`} aria-label={focus ? 'Focus' : s.breather ? 'Breather' : 'Tending'}>
                 {/* What a session fills of the Stone, once disclosed (#52). */}
                 {producingNow && shows.has('stone') && <StoneBar state={s} />}
-                {/* The standing settings, each line as disclosed (spec 13); drawn disabled outside tending. */}
-                <StandingSettings
-                  state={s}
-                  shows={{ tithe: shows.has('target'), autoBuy: shows.has('autoBuy'), autoSwarm: shows.has('autoSwarm') }}
-                  acting={acting}
-                  onTithe={(tithe) => dispatch({ type: 'setTithe', tithe, at: now() })}
-                  onAutoBuy={(on) => dispatch({ type: 'setAutoBuy', on, at: now() })}
-                  onAutoSwarm={() => (inspected.value = 'autoSwarm')}
-                />
                 {/* The Zodiac table, the column's one panel now the Queen row is spent in the bivouac (spec 13). */}
                 <ZodiacTab
                   state={s}
@@ -441,6 +387,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
                   onSelectDecan={(decan) => (inspected.value = decan)}
                   onPreview={glimpse}
                   decans={shows.has('decans')}
+                  selected={selected !== null && (isSign(selected) || isDecan(selected)) ? selected : null}
                 />
               </section>
             )}
@@ -450,13 +397,4 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       {shown && pointer && <HeldGlyph pointer={pointer} mark={heldMark(s, shown)} snapped={snap !== null} change={preview && honeyChange(preview)} />}
     </div>
   );
-}
-
-/** What a held hex shows: its planet's symbol and variety, or a sigil's mark and name. */
-function heldMark(s: GameState, held: Picked): HeldMark {
-  if (held.from === 'allowance') return { symbol: PLANET_SYMBOL[CATALOGUE[held.variety].planet], name: held.variety };
-  if (held.from === 'sigils') return { symbol: '◇', name: held.sigil };
-  const content = s.hive.contents[keyOf(held.cell)];
-  if (content?.kind === 'glyph') return { symbol: PLANET_SYMBOL[content.planet], name: content.variety };
-  return { symbol: '◇', name: content?.kind === 'sigil' ? content.sigil : '' };
 }

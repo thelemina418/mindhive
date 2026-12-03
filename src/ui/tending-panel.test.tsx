@@ -113,12 +113,12 @@ describe('the Zodiac tab', () => {
     expect(findAll(table(open(citrinitas(1e9, []))), (n) => n.type === 'td')).toHaveLength(0);
   });
 
-  it('gives each row three decan cells, I to III, once decans are disclosed: ruler, level and cost', () => {
+  it('gives each row three decan cells, I to III, once decans are disclosed: ruler and level', () => {
     const v = open(citrinitas(1e9));
     for (const row of rows(v)) expect(findAll(row, (n) => n.type === 'td')).toHaveLength(3);
     expect(findAll(table(v), (n) => n.type === 'th' && n.props.scope === 'col').map((n) => n.props.children)).toEqual(['I', 'II', 'III']);
     const aries = rows(v)[0]!;
-    expect(findAll(aries, (n) => n.type === 'button' && n.props['data-decan'] !== undefined).map((b) => b.props.children)).toEqual(['♂ · 0 · 6e6', '☉ · 0 · 1.2e7', '♀ · 0 · 2.4e7']);
+    expect(findAll(aries, (n) => n.type === 'button' && n.props['data-decan'] !== undefined).map((b) => b.props.children)).toEqual(['♂ 0', '☉ 0', '♀ 0']);
   });
 
   it('leaves an unrevealed decan’s cell empty, so the columns hold', () => {

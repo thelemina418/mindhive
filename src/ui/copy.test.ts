@@ -16,7 +16,8 @@ const BANNED = [
  */
 function copyIn(source: string): string[] {
   const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-  const text = [...code.matchAll(/>([^<>{}]+)[<{]/g)].map((m) => m[1]!.trim());
+  // A statement's `;` after a closing tag (`return <X />;`) starts code, not text.
+  const text = [...code.matchAll(/>([^<>{}]+)[<{]/g)].map((m) => m[1]!.trim()).filter((t) => !t.startsWith(';'));
   const literals = [...code.matchAll(/'([^'\n]*)'|"([^"\n]*)"/g)].map((m) => m[1] ?? m[2]!);
   const templates = [...code.matchAll(/`([^`]*)`/g)].flatMap((m) => m[1]!.split(/\$\{[^}]*\}/).map((t) => t.trim()));
   const imports = new Set([...code.matchAll(/from\s+['"]([^'"]+)['"]/g)].map((m) => m[1]));
@@ -32,7 +33,7 @@ const READOUTS = ['zodiacReadout.ts', 'queenReadout.ts', 'inspectReadouts.ts', '
 /** The component sources, and the plain modules that write copy for them. */
 const components = readdirSync(UI).filter((f) => (f.endsWith('.tsx') && !f.endsWith('.test.tsx')) || READOUTS.includes(f));
 /** The Inspector's copy: its cell readouts, and its readouts for paths, signs, decans, Queen items and planets. */
-const inspectorCopy = () => ['Inspector.tsx', 'inspectReadouts.ts'].flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+const inspectorCopy = () => ['Inspector.tsx', 'inspectReadouts.ts', 'GroupedReadouts.tsx'].flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
 
 describe('UI copy', () => {
   it('is collected from the component sources', () => {
@@ -114,7 +115,8 @@ describe('UI copy', () => {
 
   it('includes targeting and diversion', () => {
     const all = components.flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
-    expect(all).toEqual(expect.arrayContaining(['Target', 'Clear target', 'Diverting', 'Conquest']));
+    expect(all).toEqual(expect.arrayContaining(['Target', 'Diverting', 'Conquest']));
+    expect(all).not.toContain('Clear target');
   });
 
   it('is flagged for a banned word or an exclamation mark', () => {
@@ -220,8 +222,8 @@ describe('UI copy', () => {
     expect(copy.filter((s) => s.includes('once per route'))).toEqual([]);
   });
 
-  it('labels the honey breakdown by factor, with how many routes each reaches (spec 12)', () => {
+  it('groups the honey breakdown under its heads, with how many routes each factor reaches (spec 12, spec 16)', () => {
     const copy = inspectorCopy();
-    expect(copy).toEqual(expect.arrayContaining(['How honey is made', 'Paths ·', 'on the longest route', 'Drain ·', 'to the target', 'Element honey ·', 'routes']));
+    expect(copy).toEqual(expect.arrayContaining(['How honey is made', 'Sources', 'Routes', 'Along', 'Lost', 'At Heart', 'Paths', 'on the longest route', 'Drain', 'Diverted', '· no route']));
   });
 });

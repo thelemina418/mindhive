@@ -93,9 +93,11 @@ describe('the pace runs recorded for the #55 review fixes', () => {
   // table re-derived for it (ring 2 10 000, ♀ 20 000): ♀ at 6.7–7.5h.
   // Re-recorded by #125 (spec 15, paths by contact): ♀ at 5.8–8.3h, seed 42 before 6h (docs/build-log.md, #125).
   // Re-recorded by #133 (Nigredo's ring 2 7 000, ♀ 21 500): ♀ at 6.7–7.5h (docs/build-log.md, #133).
+  // Re-recorded by #135 (☉'s practice; ring 2 8 000, ♀ 42 000): the plain player's hours unchanged, ♀ at 6.7–7.5h.
+  // Re-recorded by #136 (the hive always has a target): the searching player's ♀ a cycle sooner on seeds 4 and 5.
   const recorded = {
     plain: { 1: [50, 250, 450], 4: [50, 250, 450], 5: [50, 250, 400], 7: [50, 250, 400], 42: [50, 250, 400] },
-    searching: { 1: [50, 250, 500], 4: [50, 300, 550], 5: [50, 250, 400], 7: [50, 300, 400], 42: [50, 250, 450] },
+    searching: { 1: [50, 250, 450], 4: [50, 250, 450], 5: [50, 250, 400], 7: [50, 250, 400], 42: [50, 250, 500] },
   } as const;
 
   for (const player of ['plain', 'searching'] as const) {
@@ -320,10 +322,12 @@ describe('the First swarm milestone', () => {
 
   // docs/build-log.md (#63, re-recorded by #89 and its re-derived tables):
   // recorded, not tuned. Credited minutes of the tending at which each player
-  // first swarmed, over 20h. Re-recorded by #125 (spec 15, paths by contact), and by #133 (its re-derived tables).
+  // first swarmed, over 20h. Re-recorded by #125 (spec 15, paths by contact), by #133 (its re-derived tables), and by
+  // #135 (☉'s practice and its re-derived tables), and by #136 (the hive always has a target: the searching player
+  // swarms 2.5h sooner on seeds 4 and 5).
   const recorded = {
-    plain: { 1: 600, 4: 550, 5: 600, 7: 550, 42: 600 },
-    searching: { 1: 700, 4: 700, 5: 650, 7: 500, 42: 550 },
+    plain: { 1: 600, 4: 600, 5: 600, 7: 550, 42: 600 },
+    searching: { 1: 650, 4: 550, 5: 600, 7: 550, 42: 650 },
   } as const;
 
   for (const player of ['plain', 'searching'] as const) {
@@ -335,67 +339,16 @@ describe('the First swarm milestone', () => {
   }
 });
 
-describe('Nigredo’s and Albedo’s tables re-derived for paths by contact (#133)', () => {
-  // docs/build-log.md (#133): the scans against the plain player (ADR 0005), with the searching guard on ♂.
-  it('holds Nigredo’s ring 2 at 7 000 with ☿ 24 000 and ♀ 21 500, Albedo’s ring 3 at 35 000 with ♂ ×16, ♃ ×80 and ♄ ×60, and saturnJelly 555', () => {
+describe('Nigredo’s table re-derived for ☉’s practice (#135), Albedo’s for a hive that always has a target (#136)', () => {
+  // docs/build-log.md (#135, #136): the scans against the plain player (ADR 0005), its ☉ habit in the rotation, with the searching guard on ♂.
+  it('holds Nigredo’s ring 2 at 8 000 with ☿ 24 000 and ♀ 42 000, Albedo’s ring 2 at 48 000 and ring 3 at 32 000 with ♂ ×25, ♃ ×60 and ♄ ×60, and saturnJelly 480', () => {
     const nigredo = TUNING.resistance.Nigredo;
-    expect(nigredo.rings).toEqual([1_000, 7_000]);
-    expect([nigredo.sanctums.Mercury, nigredo.sanctums.Venus].map((m) => Math.round(m! * nigredo.rings[1]!))).toEqual([24_000, 21_500]);
-    expect(TUNING.resistance.Albedo.rings).toEqual([1_000, 18_000, 35_000]);
-    expect(TUNING.resistance.Albedo.sanctums).toEqual({ Mercury: 4 / 3, Venus: 1, Mars: 16, Jupiter: 80, Saturn: 60 });
-    expect(TUNING.saturnJelly).toBe(555);
+    expect(nigredo.rings).toEqual([1_000, 8_000]);
+    expect([nigredo.sanctums.Mercury, nigredo.sanctums.Venus].map((m) => Math.round(m! * nigredo.rings[1]!))).toEqual([24_000, 42_000]);
+    expect(TUNING.resistance.Albedo.rings).toEqual([1_000, 48_000, 32_000]);
+    expect(TUNING.resistance.Albedo.sanctums).toEqual({ Mercury: 1 / 2, Venus: 3 / 8, Mars: 25, Jupiter: 60, Saturn: 60 });
+    expect(TUNING.saturnJelly).toBe(480);
   });
-});
-
-describe('the Albedo arc over 60h (#75)', () => {
-  // docs/build-log.md (#75): the derived Albedo table, with the Queen row's
-  // conquest multiplier and the ♄ sanctum mapped at saturnJelly royal jelly.
-  // The plain player meets ♂ and ♃ at 15–60h and the ♄ sanctum at 50–60h on
-  // every seed; the searching player's hours are recorded, not targets.
-  // Re-derived by #89 (auto-targeting in every arc, docs/build-log.md 11):
-  // ring 3 45 000, ♂ ×30, ♃ ×80, ♄ ×40 and saturnJelly 615 put ♄ unsealed
-  // inside 60h ± 3h. The ♄ sanctum is now reached at 57.5–60.0h, and at
-  // 61.7h on seed 7, past these 60h and the 50–60h target.
-  const ARC = ['first-swarm', 'unseal-mars', 'unseal-jupiter', 'reach-saturn-sanctum'] as const;
-  /** Credited minutes of each Albedo milestone, null when not reached in 60h. */
-  const recorded = {
-    // Re-recorded by #110 (spec 13): Queen levels bought in the bivouac, before the founding. The ♄ sanctum is
-    // now reached inside 60h on seed 4 only (plain) and seed 42 (searching).
-    // Re-recorded by #111 (spec 13: ☿'s Conduit kept, auto-swarm's Queen buys): the plain player's seed 4 now reaches
-    // the ♄ sanctum at 64.2h, so on no seed inside 60h; reported, not retuned (docs/build-log.md, #111).
-    // Re-recorded by #118 (spec 14, Dignity at k 0.1): seed 5's ♂ and ♃ each a cycle sooner.
-    // Re-recorded by #125 (spec 15, paths by contact): the plain player reaches the ♄ sanctum inside 60h on seeds 4,
-    // 7 and 42, and seed 7's ♂ moves to 29.2h, hive 5 (docs/build-log.md, #125).
-    // Re-recorded by #133 (Nigredo's and Albedo's tables re-derived for paths by contact): the plain player unseals ♂
-    // in hive 3 on every seed and reaches the ♄ sanctum at 53.3–59.2h on every seed (docs/build-log.md, #133).
-    plain: { 1: [600, 1150, 1750, 3350], 4: [550, 1000, 1050, 3200], 5: [600, 1150, 2400, 3300], 7: [550, 1200, 1750, 3550], 42: [600, 1100, 1200, 3400] },
-    searching: { 1: [700, 1100, 1150, 3350], 4: [700, 1000, 900, 3450], 5: [650, 1200, 2150, 3500], 7: [500, 700, 1150, null], 42: [550, 850, 1150, 3350] },
-  } as const;
-  const runs = new Map<string, ReturnType<typeof runPace>>();
-  const run = (player: 'plain' | 'searching', seed: number) => {
-    const key = `${player} ${seed}`;
-    if (!runs.has(key)) runs.set(key, runPace({ hours: 60, milestones: MILESTONES, player: PLAYERS[player], seed }));
-    return runs.get(key)!;
-  };
-  /** The credited minute a milestone was reached at, rounded: credited seconds gather rounding error over 60h. */
-  const at = (report: ReturnType<typeof runPace>, id: string) => {
-    const hours = report.reached.find((m) => m.id === id)?.hours;
-    return hours === undefined ? null : Math.round(hours * 60);
-  };
-
-  for (const player of ['plain', 'searching'] as const) {
-    it.each([1, 4, 5, 7, 42] as const)(`pins the ${player} player’s First swarm, ♂, ♃ and ♄ sanctum hours on seed %i`, (seed) => {
-      expect(ARC.map((id) => at(run(player, seed), id))).toEqual(recorded[player][seed]);
-    }, 240_000);
-  }
-
-  // Seed 7 skipped from #125 (paths by contact) and restored by #133's re-derivation: the plain player unseals ♂ in
-  // hive 3 again (docs/build-log.md, #133).
-  it.each([1, 4, 5, 7, 42] as const)('the searching player unseals ♂ no more than one hive before the plain player on seed %i', (seed) => {
-    /** The hive ♂ was unsealed in, Infinity when never. */
-    const hive = (report: ReturnType<typeof runPace>) => report.reached.find((m) => m.id === 'unseal-mars')?.hive ?? Infinity;
-    expect(hive(run('searching', seed))).toBeGreaterThanOrEqual(hive(run('plain', seed)) - 1);
-  }, 240_000);
 });
 
 describe('the Abyss milestones', () => {

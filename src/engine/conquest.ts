@@ -8,7 +8,7 @@ import { TUNING, type BuiltArc } from './catalogue';
 import { arcOf } from './arc';
 import { hiveRates } from './routing';
 import { activePaths } from './paths';
-import { isTargetable } from './target';
+import { isTargetable, reachesTarget } from './target';
 import { withConduit } from './queen';
 import type { GameState, Mode } from './state';
 
@@ -85,8 +85,8 @@ export function conquer(state: GameState): GameState {
       allowance: withConduit(hive.allowance, unsealed, state.queen),
     },
   };
-  const next = nextAutoTarget(conquered);
-  return next ? { ...conquered, hive: { ...conquered.hive, target: next } } : conquered;
+  const next = autoTargeted(conquered);
+  return next ? { ...conquered, hive: next } : conquered;
 }
 
 /**
@@ -117,20 +117,32 @@ function weakened(hive: Hive, arc: BuiltArc, conquered: CellKey, absorbed: Recor
  * (spec 11, #89); the pace players read the same rule.
  */
 export function nextAutoTarget(state: Pick<GameState, 'hive' | 'zodiac' | 'absorbed' | 'swarms' | 'unsealed'>): Hex | null {
+  return autoTargeted(state)?.target ?? null;
+}
+
+/**
+ * The hive with the target `nextAutoTarget` names, or null when none
+ * qualifies. It is the very hive the choice was routed on, so its rates are
+ * cached already.
+ */
+export function autoTargeted(state: Pick<GameState, 'hive' | 'zodiac' | 'absorbed' | 'swarms' | 'unsealed'>): Hive | null {
   const { hive } = state;
-  let best: { cell: Hex; left: Num } | null = null;
+  const candidates: { cell: Hex; left: Num }[] = [];
   // One ring past the radius, for a sanctum mapped beyond it (the ♄ sanctum).
   for (const cell of cellsWithin(hive.maxRadius + 1)) {
     if (!isTargetable(hive, cell)) continue;
     const at = hive.cells[keyOf(cell)];
-    if (at?.kind !== 'sealed') continue;
-    const left = sub(at.resistance, state.absorbed[keyOf(cell)] ?? ZERO);
-    // Strictly less replaces, so a tie keeps the earlier cell.
-    if (best && !lt(left, best.left)) continue;
-    if (!divertsInto(state, cell)) continue;
-    best = { cell, left };
+    if (at?.kind !== 'sealed' || !reachedBySomeGlyph(hive, cell)) continue;
+    candidates.push({ cell, left: sub(at.resistance, state.absorbed[keyOf(cell)] ?? ZERO) });
   }
-  return best && best.cell;
+  // Least left first; the sort is stable, so a tie keeps `cellsWithin` order.
+  // Routing the hive is the cost, so it runs only until one qualifies.
+  candidates.sort((a, b) => (lt(a.left, b.left) ? -1 : lt(b.left, a.left) ? 1 : 0));
+  for (const { cell } of candidates) {
+    const targeted = targetingIfDiverted(state, cell);
+    if (targeted) return targeted;
+  }
+  return null;
 }
 
 /**
@@ -140,7 +152,22 @@ export function nextAutoTarget(state: Pick<GameState, 'hive' | 'zodiac' | 'absor
 export const divertedInto = (state: Pick<GameState, 'hive' | 'zodiac' | 'swarms' | 'unsealed'>, cell: Hex): Num =>
   hiveRates(state, 'focus').diversion[keyOf(cell)] ?? ZERO;
 
-/** Whether some glyph would divert qi into `cell` in focus, were it the target. */
-const divertsInto = (state: Pick<GameState, 'hive' | 'zodiac' | 'swarms' | 'unsealed'>, cell: Hex): boolean =>
-  gt(divertedInto({ ...state, hive: { ...state.hive, target: cell } }, cell), 0);
+/**
+ * The hive with `cell` as its target, when some glyph would then divert qi
+ * into it in focus; else null. It is the very hive routed, so its rates are
+ * cached already.
+ */
+export function targetingIfDiverted(state: Pick<GameState, 'hive' | 'zodiac' | 'swarms' | 'unsealed'>, cell: Hex): Hive | null {
+  const targeted: Hive = { ...state.hive, target: cell };
+  return gt(divertedInto({ ...state, hive: targeted }, cell), 0) ? targeted : null;
+}
+
+/**
+ * Whether some glyph would reach `cell` were it the target: only such a glyph
+ * diverts, so a cheap test before routing the whole hive (`autoTargeted`).
+ */
+function reachedBySomeGlyph(hive: Hive, cell: Hex): boolean {
+  const aimed = { ...hive, target: cell };
+  return Object.keys(hive.contents).some((k) => reachesTarget(aimed, hexOf(k as CellKey)));
+}
 

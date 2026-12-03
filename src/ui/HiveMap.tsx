@@ -144,7 +144,7 @@ interface CellProps {
   available: boolean;
   /** A click, `touch` when the press that made it was a touch. */
   onClick: (touch: boolean) => void;
-  /** A double-click, which targets a qliphah that may be targeted (spec 15). */
+  /** A double-click, which targets a qliphah that may be targeted (spec 15) and picks up a glyph or sigil (spec 16). */
   onDoubleClick: () => void;
   onDragStart: () => void;
   onDrop: () => void;
@@ -349,7 +349,7 @@ export interface HiveMapProps {
   available: (cell: Hex) => boolean;
   /** A click on `cell`, `touch` when it was a tap. */
   onCell: (cell: Hex, touch: boolean) => void;
-  /** A double-click on `cell` (spec 15). */
+  /** A double-click on `cell`: it targets a qliphah (spec 15) and picks up a glyph or sigil (spec 16). */
   onTarget?: (cell: Hex) => void;
   /** Pressing on a placed glyph starts a drag of it. */
   onDragStart: (cell: Hex) => void;

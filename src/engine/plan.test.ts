@@ -4,12 +4,13 @@ import { advance, advanceTo, apply, elapsedSeconds, initialState, plannedBegin, 
 import { eq } from './num';
 import { createSaveStore } from '../save/store';
 import { fakeStorage } from '../save/store.test-helper';
+import { aside } from './target.test-helper';
 
-/** The opening hive with Sol on A, next to the Heart (1.6 honey/s), ☿ unsealed, and two habits: Writing ☿ (h1) and Reading ☽ (h2). */
+/** The opening hive with Sol on A, next to the Heart (1.6 honey/s, its target taking nothing), ☿ unsealed, and two habits: Writing ☿ (h1) and Reading ☽ (h2). */
 const hived = (): GameState => {
   let s = apply({ ...initialState(), unsealed: ['Mercury'] }, { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
   s = apply(s, { type: 'createHabit', name: 'Writing', planet: 'Mercury', at: 0 });
-  return apply(s, { type: 'createHabit', name: 'Reading', planet: 'Moon', at: 0 });
+  return aside(apply(s, { type: 'createHabit', name: 'Reading', planet: 'Moon', at: 0 }));
 };
 
 /** An untimed session on Writing begun at 0, with the clock started at 0. */

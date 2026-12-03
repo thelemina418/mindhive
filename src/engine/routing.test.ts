@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { apply, hiveRates, initialState, keyOf, type Action, type GameState, type Hex } from './engine';
 import { eq } from './num';
 import { TUNING } from './catalogue';
+import { laidOut } from './target.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -16,7 +17,7 @@ function opened(...cells: Hex[]): GameState {
   };
 }
 
-const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
+const run = laidOut;
 const place = (variety: 'Sol' | 'Luna', cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });
 
 describe('hiveRates', () => {
@@ -60,10 +61,10 @@ describe('hiveRates', () => {
     expect(eq(hiveRates(run(opened(), place('Sol', B), place('Sol', A))).honey, 4.48)).toBe(true);
   });
 
-  it('reports no Tide without Luna, and no diversion yet', () => {
+  it('reports no Tide without Luna, and no diversion into a target no glyph reaches', () => {
     const rates = hiveRates(run(initialState(), place('Sol', A)));
     expect(eq(rates.tide, 0)).toBe(true);
-    expect(rates.diversion).toEqual({});
+    expect(Object.values(rates.diversion).every((v) => eq(v, 0))).toBe(true);
   });
 
   it('breaks ties between equal-length routes by the direction order E, NE, NW, W, SW, SE', () => {

@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { advanceTo, apply, initialState, remainingSeconds, remainingSigils, type GameState } from './engine';
 import { eq } from './num';
 import { startFocus } from './focus.test-helper';
+import { aside } from './target.test-helper';
 
 /** The opening hive with Sol on A, next to the Heart: 2 qi/s drained 20%, 1.6 honey/s. */
-const hived = (): GameState => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+const hived = (): GameState => aside(apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 }));
 
 /**
  * A session of `minutes` begun at 0, with the clock started at 0. Overrun is

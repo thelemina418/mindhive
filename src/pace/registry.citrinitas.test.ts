@@ -142,13 +142,13 @@ describe('Citrinitas’s table re-derived with the shells and points (#37), then
     expect(TUNING.supernalPoints).toEqual({ Binah: 0.3, Chokmah: 0.6 });
     expect(TUNING.rectified).toEqual({ sign: 1.5, planet: 1.5 });
     expect(TUNING.resistance.Citrinitas.sanctums.Supernals).toBe(60_000);
-    expect(TUNING.abyssJelly).toBe(1365);
+    expect(TUNING.abyssJelly).toBe(1230);
   });
 });
 
 describe('the Citrinitas arc (#30, #31, #37, #48)', () => {
   // docs/build-log.md (#31, #37, #48): the derived Citrinitas table (the Supernals at
-  // ×60 000 of ring 4, mapped once 1365 royal jelly (1350 until #89) is paid, and the players
+  // ×60 000 of ring 4, mapped once 1230 royal jelly (1350 until #89, 1365 until #136) is paid, and the players
   // holding the Abyss while Spirit diverts into it). Credited minutes of ♄
   // unsealed, First Spirit, Abyss reached and Abyss crossed for the plain
   // player, and the hive the Abyss was crossed in.
@@ -170,11 +170,15 @@ describe('the Citrinitas arc (#30, #31, #37, #48)', () => {
     // seed 1 now crosses inside 145h and seed 5 past it, at 153.3h. Not retuned (docs/build-log.md, #125).
     // Re-recorded by #133 (the tables re-derived for paths by contact): ♄ unsealed at 58.3–61.7h, the Abyss crossed
     // at 135.0–142.5h, both inside their targets on every seed (docs/build-log.md, #133).
-    1: { minutes: [3500, 7550, 8100, 8400], hive: 14 },
-    4: { minutes: [3650, 5000, 7700, 8400], hive: 13 },
-    5: { minutes: [3650, 7450, 7650, 8100], hive: 14 },
-    7: { minutes: [3700, 7600, 8100, 8400], hive: 14 },
-    42: { minutes: [3550, 7550, 8000, 8550], hive: 13 },
+    // Re-recorded by #135 (☉'s practice, the tables re-derived for it): ♄ unsealed at 58.3–61.7h, the Abyss crossed
+    // at 133.3–139.2h; seed 4 crosses in hive 14.
+    // Re-recorded by #136 (the hive always has a target; Albedo re-derived, abyssJelly 1 230): ♄ unsealed at
+    // 58.3–62.5h, the Abyss crossed at 131.7–143.3h in hive 12 or 13; seed 5 crosses at the tending it reaches it.
+    1: { minutes: [3750, 7800, 8400, 8600], hive: 12 },
+    4: { minutes: [3700, 7450, 8150, 8400], hive: 13 },
+    5: { minutes: [3500, 7200, 7900, 7900], hive: 13 },
+    7: { minutes: [3600, 6150, 8200, 8550], hive: 12 },
+    42: { minutes: [3750, 7350, 7800, 8450], hive: 12 },
   } as const;
 
   // Skipped from #110 (spec 13, the bivouac) to #125 (paths by contact), when seed 5 crossed at 153.3h; restored by
@@ -230,8 +234,8 @@ describe('the Citrinitas arc (#30, #31, #37, #48)', () => {
 
 describe('the Rubedo milestones with the derived tables (#63)', () => {
   // docs/build-log.md (#63): Black fills at the crossing, in the hive the Abyss fell in; White, Yellow and Red each
-  // wait for royal jelly (1950, 2600, 3070 paid in all; Red 3000 until #89) and fill in the hive that pays it, so the Stone is made in the
-  // hive founded once 3070 has been paid, at 237.5–251.7h (about 250h, spec 08, read as 235–265h).
+  // wait for royal jelly (1950, 2600, 2900 paid in all; Red 3000 until #89, 3070 until #136) and fill in the hive that pays it, so the Stone is made in the
+  // hive founded once Red's jelly has been paid, at 237.5–251.7h (about 250h, spec 08, read as 235–265h).
   const RUBEDO = ['abyss-crossed', 'first-rubedo-hive', 'ring-5-reached', 'stone-black', 'stone-white', 'stone-yellow', 'stone-red', 'the-stone-is-made'] as const;
   const recorded = {
     // Re-recorded by #89 (auto-targeting in every arc), with the tables re-derived for it (Red at 3070): the Stone
@@ -242,16 +246,19 @@ describe('the Rubedo milestones with the derived tables (#63)', () => {
     // Re-recorded by #118 (spec 14, Dignity at k 0.1): the Stone at 240.0–246.7h; seed 7's Yellow 15.8h and a hive sooner.
     // Re-recorded by #125 (spec 15, paths by contact): the Stone at 236.7–268.3h, seed 5 past 265h.
     // Re-recorded by #133 (the tables re-derived for paths by contact): the Stone at 243.3–253.3h.
-    1: { minutes: [8400, 8450, 8600, 8400, 10400, 13200, 15000, 15000], hives: [14, 15, 15, 14, 17, 20, 22, 22] },
-    4: { minutes: [8400, 8450, 8550, 8400, 10550, 13700, 14800, 14800], hives: [13, 14, 14, 13, 16, 19, 20, 20] },
-    5: { minutes: [8100, 8150, 8250, 8100, 10450, 13100, 15100, 15100], hives: [14, 15, 15, 14, 17, 20, 22, 22] },
-    7: { minutes: [8400, 8450, 8600, 8400, 10400, 13000, 14600, 14600], hives: [14, 15, 15, 14, 17, 20, 22, 22] },
-    42: { minutes: [8550, 8600, 8700, 8550, 10350, 13200, 15200, 15200], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
+    // Re-recorded by #135 (☉'s practice, the tables re-derived for it): the Stone at 237.5–252.5h.
+    // Re-recorded by #136 (the hive always has a target; Albedo re-derived, abyssJelly 1 230, Red at 2900): the Stone
+    // at 251.7–261.7h.
+    1: { minutes: [8600, 8650, 8750, 8600, 10850, 13300, 15100, 15100], hives: [12, 13, 13, 12, 15, 18, 20, 20] },
+    4: { minutes: [8400, 8450, 8550, 8400, 10300, 13450, 15700, 15700], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
+    5: { minutes: [7900, 7950, 8050, 7900, 10050, 12900, 15150, 15150], hives: [13, 14, 14, 13, 16, 19, 21, 21] },
+    7: { minutes: [8550, 8600, 8700, 8550, 10600, 14200, 15350, 15350], hives: [12, 13, 13, 12, 15, 19, 20, 20] },
+    42: { minutes: [8450, 8500, 8650, 8450, 11550, 14750, 15500, 15500], hives: [12, 13, 13, 12, 16, 19, 20, 20] },
   } as const;
 
   it('holds the derived Rubedo table: ring 5 at ×2.5 ring 4, the stages, their royal jelly, growth and multiplier', () => {
     expect(TUNING.resistance.Rubedo.rings).toEqual([1_000, 18_000, 40_000, 100_000, 250_000]);
-    expect(TUNING.stone).toEqual({ stages: [2e10, 4e10, 8e10, 1.6e11], jelly: [0, 1950, 2600, 3070], multiplier: 10, growth: 2 });
+    expect(TUNING.stone).toEqual({ stages: [2e10, 4e10, 8e10, 1.6e11], jelly: [0, 1950, 2600, 2900], multiplier: 10, growth: 2 });
   });
 
   // Skipped from #125 (spec 15, paths by contact), when seed 5 made the Stone at 268.3h; restored by #133's

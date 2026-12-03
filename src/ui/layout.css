@@ -1,4 +1,4 @@
-/* The screen's frame (09-look-and-feel.md): the session bar, the ledger beneath it, then the map and the side column. Tokens are on :root in style.css. */
+/* The screen's frame (09-look-and-feel.md): the session bar, the ledger beneath it, then the map and the side column. The ledger's, the toolbar's and the Inspector's own rules are in ledger.css, toolbar.css and inspector.css. Tokens are on :root in style.css. */
 
 /* Phones first: one column, the bar's row stuck to the top, the page scrolling. The views follow the ledger. */
 .screen {
@@ -243,111 +243,6 @@ button.clock:focus-visible {
   background: var(--ground);
 }
 
-/* The ledger: the stores and the Goal, `name · number`, in one strip beneath the bar. */
-.ledger {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 1.5rem;
-  padding: 0.5rem 1rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.ledger p {
-  margin: 0;
-}
-
-/* An entry wraps as a whole, never between its name and its number. */
-.ledger .entry {
-  white-space: nowrap;
-}
-
-/* Honey opens its breakdown: an entry that reads as the others do, a control only on hover. */
-.ledger button.opens {
-  border: 0;
-  padding: 0;
-}
-
-/* The breakdown beneath the Heart's readout: one factor a line, set apart by a hairline. */
-.inspector .breakdown {
-  margin-top: 0.5rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--gold);
-  font-variant-numeric: tabular-nums;
-}
-
-/* The Goal is a sentence: it wraps within the screen at any width, never pushing past its edge. */
-.ledger .goal {
-  min-width: 0;
-  max-width: 100%;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-/* The standing settings (spec 13): a line each at the head of the side column, the setting's name then its control. */
-.standing {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.25rem;
-  margin: 0 0 0.5rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.standing .setting {
-  margin: 0;
-  white-space: nowrap;
-}
-
-.standing button {
-  padding: 0.1rem 0.5rem;
-}
-
-/* A setting outside tending (spec 11): drawn disabled, never removed. */
-.standing button[aria-disabled='true'] {
-  opacity: 0.4;
-  cursor: default;
-}
-
-/* The tithe (spec 12): three joined segments, kept together on one line. */
-.tithe {
-  display: inline-flex;
-  white-space: nowrap;
-}
-
-.tithe button + button {
-  margin-left: -1px;
-}
-
-/* The tithe set: an engraved double rule, as the chosen session length is. */
-.tithe button[aria-pressed='true'] {
-  position: relative;
-  border: 3px double var(--gold);
-  padding: calc(0.1rem - 2px) calc(0.5rem - 2px);
-}
-
-/* A Goal that opens its Grimoire entry still reads as a sentence, set from the start. */
-.ledger button.goal {
-  text-align: start;
-}
-
-/* Swarm outside tending (spec 11): drawn disabled, never removed, as a disabled control is. */
-.ledger button[aria-disabled='true'] {
-  opacity: 0.4;
-  cursor: default;
-  box-shadow: none;
-}
-
-/* The swarm confirmation, dropped from the ledger over the map. */
-.ledger > .swarm {
-  position: absolute;
-  top: 100%;
-  left: 1rem;
-  z-index: 3;
-  background: var(--ground);
-}
-
 .hive {
   padding: 0 1rem 1rem;
 }
@@ -384,6 +279,13 @@ button.clock:focus-visible {
   border-color: transparent;
   padding: 0 0.5rem;
   line-height: 1.35;
+}
+
+/* On phones the path letters are a row across the map's top: the banner starts below it (spec 16). */
+@media (max-width: 47.99rem), (max-height: 37.49rem) {
+  .report-banner {
+    top: 2.25rem;
+  }
 }
 
 /* The side column: the calm line in a breather, the docked Inspector, then the panel. */
@@ -439,16 +341,4 @@ button.clock:focus-visible {
 .card .label {
   margin: 0 0 0.25rem;
   opacity: 0.72;
-}
-
-
-/*
- * A ledger value (spec 14): a fixed width sized to fmt's longest output (`e1.79e308`), right-aligned in
- * tabular figures, so honey gaining a digit or turning to `1.23e45` moves nothing beside it.
- */
-.ledger .value {
-  display: inline-block;
-  width: 9ch;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
 }

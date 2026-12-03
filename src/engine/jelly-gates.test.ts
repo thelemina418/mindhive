@@ -5,7 +5,7 @@ import { D, toNumber } from './num';
 
 describe('the jelly gates', () => {
   it('are ♄’s sanctum, the Supernals and the Stone’s waiting stages, in the order of their thresholds', () => {
-    expect(JELLY_GATES.map((g) => g.threshold)).toEqual([TUNING.saturnJelly, TUNING.abyssJelly, 1950, 2600, 3070]);
+    expect(JELLY_GATES.map((g) => g.threshold)).toEqual([TUNING.saturnJelly, TUNING.abyssJelly, 1950, 2600, 2900]);
     expect(JELLY_GATES.map((g) => g.opens)).toEqual(['the ♄ sanctum mapped', 'the Supernals mapped', 'the Stone’s White stage', 'the Stone’s Yellow stage', 'the Stone’s Red stage']);
   });
 

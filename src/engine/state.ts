@@ -197,7 +197,7 @@ export interface GameState {
    */
   readonly bivouac: boolean;
   /**
-   * The planets other than ☉ that have held a habit since the last bivouac
+   * The planets, ☉ among them (ADR 0013), that have held a habit since the last bivouac
    * (ADR 0011): set at each founding to the planets holding one, and added to
    * when a planet takes one outside the bivouac. Outside the bivouac, a planet
    * takes a habit only if it is not here, so a planet freed by archiving waits
@@ -206,9 +206,10 @@ export interface GameState {
   readonly heldSinceBivouac: readonly Planet[];
   /**
    * Whether the one-time Re-attunement (spec 14) is open: a save made under
-   * the old rules, with a habit on ☉ or a planet holding several, loads with
-   * it open. While open, habits re-attune outside the bivouac; it closes for
-   * good once every planet holds at most one habit and ☉ none. False in a new game.
+   * the old rules, with a planet holding several habits, loads with it open
+   * (`reattunementOpen`; a habit on ☉ keeps the rules since ADR 0013). While
+   * open, habits re-attune outside the bivouac; it closes for good once every
+   * planet holds at most one habit. False in a new game.
    */
   readonly reattunement: boolean;
 }
@@ -447,7 +448,6 @@ export type Action =
   | { readonly type: 'swap'; readonly a: Hex; readonly b: Hex; readonly at: number }
   | { readonly type: 'remove'; readonly cell: Hex; readonly at: number }
   | { readonly type: 'target'; readonly cell: Hex; readonly at: number }
-  | { readonly type: 'clearTarget'; readonly at: number }
   | { readonly type: 'buySign'; readonly sign: Sign; readonly max: boolean; readonly at: number }
   | { readonly type: 'buyDecan'; readonly decan: Decan; readonly max: boolean; readonly at: number }
   | { readonly type: 'buyQueen'; readonly item: QueenItem; readonly max: boolean; readonly at: number }

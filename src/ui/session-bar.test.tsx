@@ -439,7 +439,7 @@ describe('the session bar', () => {
 describe('the ledger', () => {
   const ledger = (s: GameState) => render(ui(s).only(hasClass('ledger')));
 
-  it('reads Honey first, as name · number', () => expect(ledger({ ...initialState(), honey: D(377) })).toMatch(/Honey[^<]*<\/span>[^<]*<span class="number"><span class="value">377/));
+  it('reads Honey first, as name · number', () => expect(ledger({ ...initialState(), honey: D(377) })).toMatch(/Honey[^<]*<\/span>[^<]*<span class="number steady"[^>]*><span><span class="value">377/));
 
   it('shows the Goal in tending, as name · number like the other entries', () => {
     const h = ledger(initialState());
@@ -459,7 +459,7 @@ describe('the one-screen layout', () => {
   it('docks the Inspector in the side column, showing the Heart with nothing selected', () => {
     const v = ui(initialState());
     const side = v.only(hasClass('side'));
-    expect(render(side)).toMatch(/class="inspector"[^>]*>\s*<p>Heart<\/p>/);
+    expect(render(side)).toMatch(/class="inspector"[^>]*>\s*<p>Heart · Honey /);
   });
 
   it('puts the tending panel beneath the Inspector', () => {

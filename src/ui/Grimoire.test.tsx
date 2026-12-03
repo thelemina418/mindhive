@@ -43,6 +43,12 @@ describe('Grimoire entries', () => {
     expect(body).toMatch(/counts as Fire for honey/);
   });
 
+  it('gives ☉ Dignity like any planet in the Dignity entry (ADR 0013)', () => {
+    const { body } = entryFor('Dignity');
+    expect(body).not.toContain('☉ has none');
+    expect(body).toContain('every planet, ☉ included');
+  });
+
   it('names the planet and the level in a variety-to-come entry', () => {
     const { title, body } = entryFor('Sun 3');
     expect(title).toBe('☉ Sun · Lv 3');

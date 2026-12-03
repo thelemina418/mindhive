@@ -92,7 +92,7 @@ function Pips({ hours, practice }: { hours: number; practice: boolean }) {
  * The planet row (spec 10): beneath the ledger in every mode, the seven
  * planets ☽ ☿ ♀ ☉ ♂ ♃ ♄, then the sigils set apart (spec 13). An unsealed planet is its glyph in
  * a ring of its level progress, `left/allowance` beneath it: its shared
- * allowance unplaced, of all of it; beneath that, but for ☉, its Dignity
+ * allowance unplaced, of all of it; beneath that, its Dignity (☉'s too, ADR 0013)
  * as five pips, and a second ring outside while it is rectified (spec 14);
  * a sealed planet is its dim glyph alone. Any click on a planet shows it in
  * the Inspector. In tending a click picks up a planet's one variety, or
@@ -128,8 +128,8 @@ export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, 
           // The planet itself is pressed when its one variety is picked up.
           const pressed = !several && varieties[0] !== undefined && varieties[0] === picked;
           const rectified = planetRectified(state.hive, planet);
-          // ☉ has no Dignity (spec 14); a planet with some reads its factor in its name.
-          const dignity = planet === 'Sun' ? null : planetDignity(state, planet);
+          // Every planet, ☉ included (ADR 0013), has Dignity; one with some reads its factor in its name.
+          const dignity = planetDignity(state, planet);
           // The Hour and the habit's planet are marked in every mode (spec 15).
           const isHour = planet === hour;
           const practice = habit?.planet === planet ? habit : undefined;
@@ -157,8 +157,7 @@ export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, 
                   <span>{glyph}</span>
                 </span>
                 <span class="left">{`${left}/${planetAllowance(state, planet)}`}</span>
-                {/* ☉'s place holds the pips' height empty, so every planet stands level. */}
-                {dignity ? <Pips hours={dignity.hours} practice={!!practice} /> : <span class="pips none" aria-hidden="true" />}
+                <Pips hours={dignity.hours} practice={!!practice} />
               </button>
               {/* Laid over the row beside the planet, so no other planet moves along (spec 10). */}
               {open && (

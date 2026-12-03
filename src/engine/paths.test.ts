@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { apply, hiveRates, initialState, keyOf, touchingPairs, PATHS, type Action, type GameState, type Hex, type Variety } from './engine';
+import { hiveRates, initialState, keyOf, touchingPairs, PATHS, type Action, type GameState, type Hex, type Variety } from './engine';
 import { laid } from './spirit.test-helper';
+import { laidOut } from './target.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -22,7 +23,7 @@ function opened(...cells: Hex[]): GameState {
   };
 }
 
-const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
+const run = laidOut;
 const place = (variety: Variety, cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });
 const remove = (cell: Hex): Action => ({ type: 'remove', cell, at: 0 });
 const names = (s: GameState) => hiveRates(s).paths.map((p) => p.path);

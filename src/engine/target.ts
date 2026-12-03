@@ -70,9 +70,6 @@ export function setTarget(hive: Hive, cell: Hex): Hive {
   return { ...hive, target: cell };
 }
 
-/** Clears the target. Unchanged when there is none. */
-export const clearTarget = (hive: Hive): Hive => (hive.target ? { ...hive, target: null } : hive);
-
 /** A glyph diverting qi into the target: its cell, the tint of the qi it diverts (raw when null), and the qi/s. */
 export interface Mote {
   readonly from: Hex;

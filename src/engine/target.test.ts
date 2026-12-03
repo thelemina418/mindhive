@@ -17,7 +17,8 @@ const eq = (a: Num, b: number): boolean => Math.abs(a.toNumber() - b) < 1e-9;
 const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
 const place = (variety: 'Sol' | 'Luna', cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });
 const target = (cell: Hex): Action => ({ type: 'target', cell, at: 0 });
-const clear: Action = { type: 'clearTarget', at: 0 };
+/** `s` with no target, as the router sees a hive before any qliphah qualifies: no action clears one. */
+const untargeted = (s: GameState): GameState => ({ ...s, hive: { ...s.hive, target: null } });
 
 describe('target', () => {
   it('sets a ring-1 qliphah bordering the hive as the target on the first hive', () => {
@@ -56,27 +57,19 @@ describe('target', () => {
     expect(apply(s, target({ q: -1, r: 2 }))).toBe(s);
   });
 
-  it('replaces the target with a second one, and clearTarget clears it', () => {
+  it('replaces the target with a second one', () => {
     const s = run(initialState(), target(BESIDE_A), target(BESIDE_HEART));
     expect(s.hive.target).toEqual(BESIDE_HEART);
-    expect(apply(s, clear).hive.target).toBeNull();
   });
 
-  it('leaves the very same state when re-targeting the target or clearing no target', () => {
+  it('leaves the very same state when re-targeting the target', () => {
     const s = run(initialState(), target(BESIDE_A));
     expect(apply(s, target(BESIDE_A))).toBe(s);
-    const fresh = initialState();
-    expect(apply(fresh, clear)).toBe(fresh);
-  });
-
-  it('refuses clearTarget outside tending', () => {
-    const focusing = startFocus(run(initialState(), target(BESIDE_A)), 0);
-    expect(apply(focusing, clear)).toBe(focusing);
   });
 
   it('reveals the Conquest Grimoire entry on the first target set', () => {
     expect(initialState().grimoire.appeared).not.toContain('Conquest');
-    const s = run(initialState(), target(BESIDE_A), clear);
+    const s = run(initialState(), target(BESIDE_A));
     expect(s.grimoire.appeared).toContain('Conquest');
   });
 });
@@ -98,7 +91,7 @@ describe('diversion', () => {
   });
 
   it('diverts nothing and forgoes nothing with no target', () => {
-    const rates = hiveRates(puzzle());
+    const rates = hiveRates(untargeted(puzzle()));
     expect(rates.diversion).toEqual({});
     expect(eq(rates.forgone, 0)).toBe(true);
     expect(eq(rates.byCell[keyOf(A)]!.diverted, 0)).toBe(true);
@@ -155,11 +148,11 @@ describe('element-locked targets', () => {
 
   it('gets nothing from a Sol’s raw qi, and honey/s is as with no target', () => {
     const s = locked(run(initialState(), place('Sol', A)), BESIDE_A, 'Water');
-    const untargeted = hiveRates(s);
+    const without = hiveRates(untargeted(s));
     const rates = hiveRates(apply(s, target(BESIDE_A)));
     expect(eq(rates.diversion[keyOf(BESIDE_A)]!, 0)).toBe(true);
     expect(eq(rates.byCell[keyOf(A)]!.diverted, 0)).toBe(true);
-    expect(eq(rates.honey, untargeted.honey.toNumber())).toBe(true);
+    expect(eq(rates.honey, without.honey.toNumber())).toBe(true);
     expect(eq(rates.honey, 1.6)).toBe(true);
     expect(eq(rates.forgone, 0)).toBe(true);
   });

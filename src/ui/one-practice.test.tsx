@@ -47,17 +47,25 @@ describe('the Begin focus sheet', () => {
     expect(u.sent).toEqual([{ type: 'beginFocus', habit: null, minutes: 25, at: 42 }]);
   });
 
-  it('offers a new habit only the planets that may take one: never ☉, never one holding a habit', () => {
+  it('offers a new habit only the planets that may take one: ☉ among them (ADR 0013), never one holding a habit', () => {
     const u = ui(habits(opened(), ['Reading', 'Moon']));
     u.click('Begin focus');
     u.click('+ New habit');
     const select = u.find((n) => n.type === 'select' && n.props.name === 'planet');
-    expect(findAll(select, ((n: { type: unknown }) => n.type === 'option') as never).map((n: { props: Record<string, unknown> }) => n.props.value)).toEqual(['Mercury']);
-    expect(u.begin.value!.creating).toMatchObject({ planet: 'Mercury' });
+    expect(findAll(select, ((n: { type: unknown }) => n.type === 'option') as never).map((n: { props: Record<string, unknown> }) => n.props.value)).toEqual(['Sun', 'Mercury']);
+    expect(u.begin.value!.creating).toMatchObject({ planet: 'Sun' });
+  });
+
+  it('offers a new player two slots, ☉ and ☽', () => {
+    const u = ui(initialState());
+    u.click('Begin focus');
+    u.click('+ New habit');
+    const select = u.find((n) => n.type === 'select' && n.props.name === 'planet');
+    expect(findAll(select, ((n: { type: unknown }) => n.type === 'option') as never).map((n: { props: Record<string, unknown> }) => n.props.value)).toEqual(['Sun', 'Moon']);
   });
 
   it('offers no new habit when no planet may take one', () => {
-    const u = ui(habits(initialState(), ['Reading', 'Moon']));
+    const u = ui(habits(initialState(), ['Writing', 'Sun'], ['Reading', 'Moon']));
     u.click('Begin focus');
     expect(u.find((n) => n.type === 'button' && n.props.children === '+ New habit')).toEqual([]);
   });
@@ -67,10 +75,10 @@ describe('the Almanac', () => {
   it('creates a habit from its New habit row, on a planet that may take one', () => {
     const u = ui(played(habits(opened(), ['Reading', 'Moon'])), 'almanac');
     const options = u.find((n) => n.type === 'select' && n.props['aria-label'] === 'New habit planet').flatMap((n) => findAll(n.props.children as never, (c: VNode<Record<string, unknown>>) => c.type === 'option'));
-    expect(options.map((o) => (o as VNode<Record<string, unknown>>).props.value)).toEqual(['Mercury']);
+    expect(options.map((o) => (o as VNode<Record<string, unknown>>).props.value)).toEqual(['Sun', 'Mercury']);
     u.fire((n) => n.props['aria-label'] === 'New habit name', 'onInput', 'Running');
     u.click('Create');
-    expect(u.sent).toEqual([{ type: 'createHabit', name: 'Running', planet: 'Mercury', at: 42 }]);
+    expect(u.sent).toEqual([{ type: 'createHabit', name: 'Running', planet: 'Sun', at: 42 }]);
   });
 
   it('keeps a name another habit has and says why, creating nothing', () => {
@@ -84,7 +92,7 @@ describe('the Almanac', () => {
   });
 
   it('says when no planet may take a habit until the bivouac', () => {
-    const u = ui(played(habits(initialState(), ['Reading', 'Moon'])), 'almanac');
+    const u = ui(played(habits(initialState(), ['Writing', 'Sun'], ['Reading', 'Moon'])), 'almanac');
     expect(u.find((n) => n.props['aria-label'] === 'New habit name')).toEqual([]);
     expect(u.html()).toContain('No planet takes a new habit until the bivouac');
   });
@@ -126,6 +134,20 @@ describe('the Re-attunement', () => {
     ],
     habitCount: 3,
     reattunement: true,
+  });
+
+  it('says nothing of ☉ taking no habit, and leaves a habit on ☉ where it is (ADR 0013)', () => {
+    const text = textContent(ui(old()).find((n) => n.props['aria-label'] === 'Re-attunement')[0]!);
+    expect(text).not.toContain('takes none');
+    const writing = ui(old()).find((n) => n.props.class === 'habit' || n.props.class === 'habit breaks').map(textContent);
+    expect(writing.find((t) => t.startsWith('Writing'))).toBeDefined();
+    expect(ui(old()).find((n) => n.props.class === 'habit breaks').map(textContent).some((t) => t.startsWith('Writing'))).toBe(false);
+  });
+
+  it('stays closed for a save whose only breach was a habit on ☉, and re-attunes nothing outside the bivouac', () => {
+    const solOnly: GameState = { ...old(), habits: old().habits.slice(0, 2), habitCount: 2 };
+    expect(ui(solOnly).html()).not.toContain('Re-attunement');
+    expect(apply(solOnly, { type: 'reattune', habit: 'h2', planet: 'Mercury', at: 0 }).habits[1]!.planet).toBe('Moon');
   });
 
   it('opens over the game while it is owed, naming the habits that break the rules', () => {

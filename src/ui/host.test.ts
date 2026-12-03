@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { createHost, freshSeed, localDayKey } from './host';
 import { apply, initialState } from '../engine/engine';
 import { D, fmt } from '../engine/num';
+import { aside } from '../engine/target.test-helper';
 
 /** A Writing · ☉ habit, h1. */
 /** The opening hive with Sol on A, next to the Heart: 2 qi/s drained 20%, 1.6 honey/s. */
 const writing = () => apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
-const hived = () => apply(writing(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+/** Writing, and Sol on A beside the Heart (1.6 honey/s), its target taking nothing. */
+const hived = () => aside(apply(writing(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 }));
 
 describe('host', () => {
   it('advances focus by the wall-clock gap between frames, not the frame count', () => {
