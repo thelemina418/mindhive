@@ -14,7 +14,8 @@ function rubedo(autoSwarm: GameState['autoSwarm'] = { on: true, threshold: D(6) 
   const s = citrinitasState();
   const ring1 = DIRECTIONS.map(keyOf);
   const cells = { ...s.hive.cells, ...Object.fromEntries(ring1.map((k) => [k, { kind: 'open' } as const])) };
-  return { ...s, abyssCrossed: crossed, autoSwarm, hive: { ...s.hive, cells, conquered: ring1 } };
+  // The jelly the swarms paid all spent, with nothing bought: no play leaves it so.
+  return { ...s, abyssCrossed: crossed, autoSwarm, royalJelly: D(0), hive: { ...s.hive, cells, conquered: ring1 } };
 }
 
 const at = (threshold: number | null, on = true): GameState['autoSwarm'] => ({ on, threshold: threshold === null ? null : D(threshold) });

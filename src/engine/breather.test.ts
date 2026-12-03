@@ -1,27 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, initialState, keyOf, plannedBreather, reveal, sessionBreather, type Action, type GameState, type Hex, type Variety } from './engine';
-import { D } from './num';
+import { advance, advanceTo, apply, initialState, plannedBreather, sessionBreather, type Action, type GameState, type Hex, type Variety } from './engine';
 import { hiddenFocus, startFocus } from './focus.test-helper';
 import { laidOut } from './target.test-helper';
+import { all, edited, opened as openedCells, owingReport, scenario, withQueen, withSigns, withTide } from './scenario.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
 const C: Hex = { q: 3, r: 0 };
 const W: Hex = { q: -1, r: 0 };
 
-/** The opening hive with C opened and allowance for every starting variety, reached by editing only the hive. */
-function opened(): GameState {
-  const s = initialState();
-  return {
-    ...s,
-    hive: {
-      ...s.hive,
-      maxRadius: 4,
-      cells: { ...s.hive.cells, [keyOf(C)]: { kind: 'open' } },
-      allowance: { planets: { Sun: 3, Moon: 3, Mercury: 2, Venus: 2 }, sigils: {} },
-    },
-  };
-}
+/**
+ * The opening hive with C and W opened, widened to radius 4 with allowance
+ * for every starting variety, which no play gives the first hive (`edited`).
+ */
+const opened = (): GameState =>
+  scenario(
+    edited((s) => ({ ...s, hive: { ...s.hive, maxRadius: 4, allowance: { planets: { Sun: 3, Moon: 3, Mercury: 2, Venus: 2 }, sigils: {} } } })),
+    openedCells(C, W),
+  );
 
 const place = (variety: Variety, cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });
 const run = laidOut;
@@ -68,8 +64,8 @@ describe('taking the breather', () => {
     expect(take(none)).toBe(none);
     const focusing = startFocus(afterFocus(lunaPuzzle()), T);
     expect(take(focusing)).toBe(focusing);
-    // Revealed as play would have it, so the report's Away time entry is not new.
-    const owed: GameState = reveal({ ...afterFocus(lunaPuzzle()), honesty: { awaySeconds: 60, held: D(1), tide: D(0), planets: { Sun: 60 }, dignity: {}, diverted: D(0), stone: D(0) } });
+    const owed = owingReport(T)(afterFocus(lunaPuzzle()));
+    expect(owed.honesty).not.toBeNull();
     expect(take(owed)).toBe(owed);
   });
 
@@ -97,8 +93,8 @@ describe('skipping the breather', () => {
     expect(skip(none)).toBe(none);
     const focusing = startFocus(afterFocus(lunaPuzzle()), T);
     expect(skip(focusing)).toBe(focusing);
-    // Revealed as play would have it, so the report's Away time entry is not new.
-    const owed: GameState = reveal({ ...afterFocus(lunaPuzzle()), honesty: { awaySeconds: 60, held: D(1), tide: D(0), planets: { Sun: 60 }, dignity: {}, diverted: D(0), stone: D(0) } });
+    const owed = owingReport(T)(afterFocus(lunaPuzzle()));
+    expect(owed.honesty).not.toBeNull();
     expect(skip(owed)).toBe(owed);
   });
 });
@@ -152,7 +148,9 @@ describe('the end of a breather', () => {
     // (at + 1000 × length − at) / 1000 falls just short of it.
     const length = 816.5662747460461;
     const at = 7_620_000;
-    const s = take(advanceTo({ ...afterFocus(lunaPuzzle()), banked: length }, at), at);
+    // A banked length no plan banks: Resh lengthens the breather only when it is taken.
+    const banked = edited((s) => ({ ...s, banked: length }))(afterFocus(lunaPuzzle()));
+    const s = take(advanceTo(banked, at), at);
     expect(s.breather?.length).toBe(length);
     const ended = advanceTo(s, at + length * 1000);
     expect(ended.session.mode).toBe('tending');
@@ -173,7 +171,7 @@ describe('the end of a breather', () => {
 
   it('gives the released Tide the Water bonus on top of Samekh, and the hive its bonus at ×2', () => {
     // Pisces 2: Water ×1.2, its ruler ♃ absent from the hive.
-    const before: GameState = { ...afterFocus(lunaPuzzle()), zodiac: { Pisces: 2 } };
+    const before = withSigns({ Pisces: 2 })(afterFocus(lunaPuzzle()));
     const s = advanceTo(take(before), T + 600_000);
     // 600 s × 1.44 Water honey/s × 1.2 × 2 = 2073.6, plus 1620 Tide × 1.5 × 1.2 = 2916.
     expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(4989.6);
@@ -181,7 +179,7 @@ describe('the end of a breather', () => {
 
   it('gives the released Tide no Fire bonus: raw qi gets it, the Tide does not', () => {
     // Aries 1: Fire ×1.1. Sol on A makes 1.6 raw qi/s, ×1.1 = 1.76, ×2 in the breather.
-    const before: GameState = { ...afterFocus(apart()), tide: D(1800), zodiac: { Aries: 1 } };
+    const before = all(withTide(1800), withSigns({ Aries: 1 }))(afterFocus(apart()));
     const s = advanceTo(take(before), T + 600_000);
     // 600 s × 1.76 × 2 = 2112, plus 1800 Tide × 1.
     expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(3912);
@@ -189,7 +187,7 @@ describe('the end of a breather', () => {
 
   it('gives the released Tide the Queen honey multiplier: Tide reaching the Heart is honey made there', () => {
     // Honey multiplier 2: ×1.5 at the Heart, on the hive's honey and on the Tide alike.
-    const before: GameState = { ...afterFocus(apart()), tide: D(1800), queen: { multiplier: 2 } };
+    const before = all(withTide(1800), withQueen({ multiplier: 2 }))(afterFocus(apart()));
     const s = advanceTo(take(before), T + 600_000);
     // 600 s × 1.6 honey/s × 1.5 × 2 = 2880, plus 1800 Tide × 1.5 = 2700.
     expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(5580);
@@ -197,7 +195,7 @@ describe('the end of a breather', () => {
   });
 
   it('releases Tide at ×1 without Samekh', () => {
-    const before: GameState = { ...afterFocus(apart()), tide: D(1800) };
+    const before = withTide(1800)(afterFocus(apart()));
     const s = advanceTo(take(before), T + 600_000);
     // 600 s × 1.6 honey/s × 2 = 1920, plus 1800 Tide × 1.
     expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(3720);

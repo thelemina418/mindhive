@@ -170,7 +170,7 @@ describe('Nun (☉–♀): stranded qi decays into the nearest route at 20% × s
   });
 
   it('does nothing when there is no route to decay into', () => {
-    const s = run(opened(FAR), place('Sol', B), place('Aphrodite', { q: 3, r: -1 }), place('Sol', FAR));
+    const s = run(opened(FAR, { q: 3, r: -1 }), place('Sol', B), place('Aphrodite', { q: 3, r: -1 }), place('Sol', FAR));
     eqTo(hiveRates(s).honey, 0);
   });
 });
