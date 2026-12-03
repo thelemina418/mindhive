@@ -14,8 +14,9 @@ const citrinitas = FIXTURES.citrinitas!;
  * wraps: its 313px at no more than 6.6px a character, measured in Chromium
  * (EB Garamond at 16px, the breakdown's widest lines). Measured with
  * `npm run measure -- --state citrinitas --viewport 848x1068 --select 0,0`:
- * `inspectorText.lineWidth` (313), `inspectorText.pxPerChar` (6.24) and
- * `inspectorText.charsPerLine` (46), the fewest characters a wrapped line held.
+ * `inspectorText.lineWidth` (313), `inspectorText.pxPerChar` (6.13 in
+ * Playwright's Chromium) and `inspectorText.charsPerLine` (46), the fewest
+ * characters a wrapped line held.
  */
 const CHARS = 46;
 

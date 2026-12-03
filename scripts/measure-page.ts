@@ -66,8 +66,8 @@ export function collect({ regions, viewport }: { regions: Record<string, Region>
   }
   const cells = [...document.querySelectorAll('.hive-map g.cell[data-cell]')].map((g) => ({ cell: g.getAttribute('data-cell')!, box: boxOf(g.querySelector('.outline') ?? g) }));
   const scroller = document.scrollingElement ?? document.documentElement;
-  const panel = document.querySelector('.side > .panel');
-  const inspector = document.querySelector('.side .inspector');
+  const panel = document.querySelector(regions.panel!.selector);
+  const inspector = document.querySelector(regions.inspector!.selector);
   let inspectorText: InspectorText | null = null;
   if (inspector) {
     const style = getComputedStyle(inspector);
@@ -97,7 +97,7 @@ export function collect({ regions, viewport }: { regions: Record<string, Region>
       : { lineWidth, pxPerChar: null, charsPerLine: null };
   }
   // The Zodiac's widest row at its natural width, its spacing in: the table set to max-content for a moment.
-  const zodiac = document.querySelector<HTMLTableElement>('.side .zodiac');
+  const zodiac = document.querySelector<HTMLTableElement>(regions.zodiac!.selector);
   let zodiacRow: number | null = null;
   if (zodiac?.tHead) {
     const width = zodiac.style.width;

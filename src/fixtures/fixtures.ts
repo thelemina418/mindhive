@@ -33,8 +33,9 @@ function citrinitas(): GameState {
   return state;
 }
 
-/** When the breather fixture's session begins: any wall-clock ms will do. */
-const BEGUN = 1_700_000_000_000;
+/** A wall-clock ms for a fixture to start from: when the breather's session begins, and the clock a state with none is opened at. */
+export const FIXTURE_CLOCK = 1_700_000_000_000;
+const BEGUN = FIXTURE_CLOCK;
 
 /** The Albedo hive after a 50-minute session, its banked breather taken. */
 function breather(): GameState {

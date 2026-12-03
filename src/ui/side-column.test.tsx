@@ -182,8 +182,8 @@ describe('the side column’s fit', () => {
   const THEAD = 17;
   /**
    * The widest Zodiac table at body size in tending, a Citrinitas row `♐ Sagittarius · 27 · 3.89e10` then `☿ 33` thrice, its spacing in. Measured in Chromium.
-   * `npm run measure -- --state citrinitas --viewport 848x1068` gives a fixture's widest row at its natural width as `zodiacRow`: 314.59 for
-   * that fixture's rows, which are narrower than this one.
+   * `npm run measure -- --state citrinitas --viewport 848x1068` gives a fixture's widest row at its natural width as `zodiacRow`: 315.38 in
+   * Playwright's Chromium for that fixture's rows, which are narrower than this one, so no fixture regenerates 319.
    */
   const ROW = 319;
   /** The viewports spec 16 is judged at, with the existing matrix, from 768×600 up. */

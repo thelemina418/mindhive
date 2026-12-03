@@ -13,11 +13,13 @@
  * freezes it; the run fails if the "Open in another tab" cover or the Opening
  * (a save that did not load) shows. `--select q,r` clicks that map cell
  * before measuring, as a player selects it: `--select 0,0` has the Inspector
- * read the Heart with its breakdown, which the docked Heart leaves out. The server, the browser and the build are
- * gone when it exits, on an error too.
+ * read the Heart with its breakdown, which the docked Heart leaves out. The
+ * server, the browser and the build are gone when it exits, on an error too.
  *
  * Browser: Playwright's Chromium (`npx playwright install chromium`), or the
  * one at `MEASURE_CHROMIUM` (e.g. `MEASURE_CHROMIUM=/usr/bin/chromium`).
+ * Text widths differ a little between Chromium builds; the numbers the tests
+ * quote are Playwright's.
  *
  * Output: one JSON object per viewport on stdout, a line each (progress goes
  * to stderr):
@@ -49,14 +51,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build, preview, type PreviewServer } from 'vite';
 import { chromium, type Browser } from 'playwright';
-import { FIXTURES, saveText } from '../src/fixtures/fixtures';
+import { FIXTURE_CLOCK, FIXTURES, saveText } from '../src/fixtures/fixtures';
 import { SAVE_KEY } from '../src/save/store';
 import { parseArgs, type Viewport } from './measure-args';
 import { collect, REGIONS } from './measure-page';
 import { report } from './measure-report';
-
-/** The clock a state with none yet (a fresh game) is opened at: any fixed wall-clock ms. */
-const NO_CLOCK = 1_700_000_000_000;
 
 const log = (line: string) => void process.stderr.write(`${line}\n`);
 
@@ -75,7 +74,7 @@ async function measure(browser: Browser, url: string, name: string, viewport: Vi
     const page = await context.newPage();
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.clock.setFixedTime(state.clock ?? NO_CLOCK);
+    await page.clock.setFixedTime(state.clock ?? FIXTURE_CLOCK);
     // tsx keeps function names with a `__name` helper the page lacks; `collect` needs it defined there.
     await page.addInitScript('window.__name = (f) => f');
     await page.addInitScript(([key, text]) => localStorage.setItem(key, text), [SAVE_KEY, saveText(state)] as const);

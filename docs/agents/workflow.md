@@ -27,7 +27,7 @@ Tests run in happy-dom, which lays nothing out. To check a viewport criterion ("
 npm run measure -- --state citrinitas --viewport 848x1068 --viewport 720x900 [--screenshot <dir>] [--select 0,0]
 ```
 
-**Setup, once per machine:** `npx playwright install chromium`, or point it at a Chromium you have: `MEASURE_CHROMIUM=/usr/bin/chromium npm run measure -- …`.
+**Setup, once per machine:** `npx playwright install chromium`, or point it at a Chromium you have: `MEASURE_CHROMIUM=/usr/bin/chromium npm run measure -- …`. Text widths differ a little between Chromium builds (a character's width by a few hundredths of a pixel); the numbers the tests quote come from Playwright's.
 
 It builds the app, serves the build on `127.0.0.1` at a free port, opens the fixture's save in a fresh browser context per viewport, and leaves no server or browser behind. The fixtures are named game states in `src/fixtures/fixtures.ts`: one per arc (`nigredo`, `albedo`, `citrinitas`, `rubedo`) and one per side-column mode (`focus`, `breather`, `bivouac`). A bad `--state` or `--viewport` lists them. `--select q,r` clicks that cell first; `--select 0,0` shows the Heart's breakdown in the Inspector.
 
