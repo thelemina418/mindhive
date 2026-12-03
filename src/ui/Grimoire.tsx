@@ -212,8 +212,8 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
   },
 };
 
-/** The Abyss entry's coda, once it is crossed. */
-const ABYSS_CODA = 'The Abyss is crossed. The Supernals are reached, and every hive keeps it.';
+/** The Abyss entry's coda, once it is crossed: it names the Tree's turn, Kether found at the Heart (ADR 0014, #166). */
+const ABYSS_CODA = 'The Abyss is crossed. The Supernals are reached, and every hive keeps it. Kether, lit beyond the Abyss, is found at the Heart.';
 
 /** The Grimoire's first entry: the Opening's words, the same as the plate's (#85). */
 const OPENING_ENTRY: Entry = { title: 'Opening', body: OPENING_TEXT };
