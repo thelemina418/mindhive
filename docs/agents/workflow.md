@@ -26,7 +26,37 @@ A ticket is **pace-moving** if it touches anything on the `npm run test:pace` ro
 - **Mark them when the spec is broken into tickets.** Each pace-moving ticket's body says it is pace-moving.
 - **Sequence them.** Each pace-moving ticket is blocked by the one before it, with a native GitHub blocking edge (**Blocking** in [`issue-tracker.md`](issue-tracker.md)). They never run in parallel.
 - **One ticket re-derives.** Exactly one ticket per spec owns re-deriving the tables ([ADR 0005](../adr/0005-resistance-is-derived-from-the-pace-of-a-plain-player.md)), normally the last pace-moving one. Its brief says so.
-- **The others leave the tables alone.** They run the pace tests and record in their PR or `docs/build-log.md` which times moved. Pace pins may fail until the owning ticket lands.
+- **The others leave the tables alone.** They run the pace tests and record in their PR or their build-log entry (**Build log** below) which times moved. Pace pins may fail until the owning ticket lands.
+
+## Build log
+
+`docs/build-log.md` is append-only history, one section per spec or ticket. New entries take a `### #N <title>` heading under their spec's `## NN: <spec>` section. Docs cite it as evidence ("the scan and both players' reports are in `docs/build-log.md` (#48)"). Don't follow it as a procedure, and don't read a current rule from it: a later entry may have replaced an earlier one. Never rewrite or remove an entry, and keep it one file. A correction goes in a new entry.
+
+Where procedure and current rules live instead:
+
+- Re-deriving the tables: ADR 0005's "How to re-derive".
+- Checks, tests and sequencing pace-moving tickets: this doc.
+- Current numbers and rules: the mechanics docs (`docs/design/mechanics-*.md`), whose marked resistance tables are checked against `TUNING`; the ADRs; `GLOSSARY.md`.
+
+When a ticket changes a rule one of those holds, it changes that doc too. Its entry may say what it replaced ("This replaces #38's …"), but the doc is where the rule is read.
+
+### An entry
+
+Every entry has:
+
+- **Built**: what now exists, naming the modules, actions and `TUNING` keys.
+- **Improvised**: each decision the spec or ticket left open, one bullet each, bold lead first.
+- The pace runner's report: what it showed for the arc the ticket touches, or that nothing moved. A ticket that moves pace but doesn't own the re-derivation says which times moved and that the pins wait for the owner (**Pace-moving tickets** above).
+
+An entry for a re-derivation (the one ticket per spec that owns it) adds:
+
+- **Final numbers** (`TUNING`): a `| What | Value | Was |` table of every `TUNING` value that changed.
+- **What was decided, and why**: the values tried, and why the chosen ones won.
+- **Pace**: the plain player's credited hours and hives per seed, old → new, then **Met** (or which window is missed), and the searching player's guard runs.
+- **Pins re-recorded**: which test files and describe blocks.
+- **Scan method**: the commands from ADR 0005's "How to re-derive" as run, with their arguments, and the grid's table pasted as printed. Not scripts outside the repo.
+
+Review fixes go under the ticket's entry as **Review fixes**, one bullet each.
 
 ## Checking layout
 

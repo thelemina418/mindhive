@@ -368,7 +368,7 @@ Describes a planned focus session that has run past its planned length. Its cloc
 _Avoid_: Overtime, extra time, bonus time
 
 **Away time**:
-Focus time while the hive's tab was hidden that is held, not credited, until the honesty report is answered: in a planned session, hidden time past the planned length; in an untimed session, any hidden stretch longer than 30 minutes. Hidden time otherwise counts as working.
+Focus time while the hive's tab was hidden that is held, not credited, until the honesty report is answered: in a planned session, hidden time past the planned length; in an untimed session, any hidden stretch longer than 30 minutes. Hidden time otherwise counts as working. The qi the hive would have diverted into its target in that time is held too: answered as working, the time credits each planet with its own share and the held qi is absorbed by the target, which may conquer it; otherwise the held time and all it made are dropped.
 _Avoid_: Idle time, AFK
 
 **Breather**:
