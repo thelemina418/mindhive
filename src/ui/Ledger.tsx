@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { fmt, fmtRate, type Num } from '../engine/num';
-import { goal, jellyGain, jellyProgress, type GameState } from '../engine/engine';
+import { goal, jellyGain, jellyProgress, permits, type GameState } from '../engine/engine';
 import { ConquestEntry } from './ConquestEntry';
 import { Held } from './LedgerValue';
 
@@ -10,8 +10,6 @@ export interface LedgerProps {
   spirit: Num;
   /** What the game has disclosed of the ledger. */
   shows: { spirit: boolean; jelly: boolean; goal: boolean; target: boolean; swarm: boolean };
-  /** Whether Swarm acts now: in tending with nothing owed. Otherwise it is drawn disabled. */
-  acting: boolean;
   /** Opens the swarm confirmation. */
   onSwarm: () => void;
   /** Opens the Inspector on the Heart, where the breakdown shows how honey is made (spec 12). */
@@ -34,12 +32,13 @@ const GoalEntry = ({ children }: { children: ComponentChildren }) => (
 /**
  * The ledger (09-look-and-feel.md): the strip beneath the session bar holding
  * the hive's honey and the target's conquest beside it, its other stores and the Goal, each as
- * `name · number` once disclosed, with Swarm at its end, drawn disabled outside tending (spec 11). It
+ * `name · number` once disclosed, with Swarm at its end, drawn disabled while the engine does not permit it (spec 11). It
  * only reports (spec 13): Swarm is the one action it holds, the tithe and
  * auto-swarm standing in the side column. It shows in every mode and every
  * view. Production is read here, never in the bar.
  */
-export function Ledger({ state: s, spirit, shows, acting, onSwarm, onHoney, onJelly, onGoalHint, children }: LedgerProps) {
+export function Ledger({ state: s, spirit, shows, onSwarm, onHoney, onJelly, onGoalHint, children }: LedgerProps) {
+  const swarming = permits(s, { type: 'swarm' }) === true;
   return (
     <div class="ledger" aria-label="Ledger">
       {/* Honey opens its breakdown in the Inspector, in any mode (spec 12). */}
@@ -69,7 +68,7 @@ export function Ledger({ state: s, spirit, shows, acting, onSwarm, onHoney, onJe
           <GoalEntry>{goal(s)}</GoalEntry>
         ))}
       {shows.swarm && (
-        <button type="button" class="swarm-button" aria-disabled={acting ? undefined : true} onClick={() => acting && onSwarm()}>
+        <button type="button" class="swarm-button" aria-disabled={swarming ? undefined : true} onClick={() => swarming && onSwarm()}>
           Swarm · <Held value={fmt(jellyGain(s))} tail=" jelly" />
           {/* Progress to the next jelly (spec 16): the part of the jelly sum above its floor, empty with no conquests. */}
           <span class="next-jelly" aria-hidden="true">

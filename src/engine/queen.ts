@@ -148,10 +148,15 @@ export const buyQueenCheapest = (state: GameState): GameState => spendOnCheapest
  * 0010), where founding the hive applies it: refused outside it, at the cap,
  * or when jelly is short of the next level, when the very same state comes back.
  */
-export function buyQueen(state: GameState, item: QueenItem, max = false): GameState {
-  if (!state.bivouac) return state;
+/** Whether a level of `item` may be bought now: in the bivouac, with royal jelly for its next level. */
+export function queenBuyable(state: GameState, item: QueenItem): boolean {
   const cost = queenCost(state, item);
-  if (!cost || !gte(state.royalJelly, cost)) return state;
+  return state.bivouac && !!cost && gte(state.royalJelly, cost);
+}
+
+export function buyQueen(state: GameState, item: QueenItem, max = false): GameState {
+  const cost = queenCost(state, item);
+  if (!cost || !queenBuyable(state, item)) return state;
   const bought = max ? affordLevels(state, item) : { count: 1, left: sub(state.royalJelly, cost) };
   return { ...state, royalJelly: bought.left, queen: { ...state.queen, [item]: levelOf(state.queen, item) + bought.count } };
 }

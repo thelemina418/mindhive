@@ -1,5 +1,5 @@
 import type { Signal } from '@preact/signals';
-import { breatherLength, elapsedSeconds, habitById, hasUnseen, pastPlanSeconds, PLANET_SYMBOL, plannedBegin, remainingSeconds, TUNING, type Action, type GameState } from '../engine/engine';
+import { breatherLength, elapsedSeconds, habitById, hasUnseen, pastPlanSeconds, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, TUNING, type Action, type GameState } from '../engine/engine';
 import { BeginFocusDialog, beginFromDraft, isOpen, reopenDraft, type BeginDraft } from './BeginFocusDialog';
 import { wholeMinutes } from './format';
 import type { View } from './App';
@@ -119,12 +119,13 @@ export function SessionBar({ state, dispatch, now, begin, view, beginFocus, view
   const focus = s.session.mode === 'focus';
   // The bivouac (spec 13): Found the hive is its one action, and no session or breather begins.
   const bivouac = s.bivouac;
+  // The mode, for the label alone: the plan's habit follows the status word in tending.
   const tending = !focus && !s.breather && !bivouac;
   const clock = sessionClock(s);
   const banked = breatherLength(s);
   // A banked breather asks Take or Skip first: Begin, its sheet and the views wait on the choice.
-  const choosing = tending && banked !== null && !s.honesty;
-  const sheet = tending && !choosing && !s.honesty && beginFocus && isOpen(begin.value) ? begin.value : null;
+  const choosing = banked !== null && permits(s, { type: 'takeBreather' }) === true;
+  const sheet = !choosing && beginFocus && isOpen(begin.value) && permits(s, { type: 'beginFocus', habit: null, minutes: null }) === true ? begin.value : null;
   const planned = tending ? plannedBegin(s) : null;
   // The habit right after the status word in every mode: the session's in focus, the plan's in tending.
   const habit = s.session.mode === 'focus' ? habitLabel(s, s.session.habit) : planned ? habitLabel(s, planned.habit) : null;

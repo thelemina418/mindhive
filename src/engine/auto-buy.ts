@@ -65,24 +65,25 @@ const DECAN_LEVELS: Levels<Decan> = {
 
 /**
  * Buys `levels` cheapest first until none is affordable: in bulk first
- * (`bulkBought`), then one level at a time. Refused as the player's buy is,
- * outside tending or with an honesty report owed: the very same state comes
- * back, as it does with nothing affordable.
+ * (`bulkBought`), then one level at a time. Refused outside tending or with
+ * an honesty report owed: the very same state comes back, as it does with
+ * nothing affordable. Auto-buy runs inside a transition, so it asks this
+ * itself rather than `permits`.
  */
 const buyCheapestOf = <T>(state: GameState, levels: Levels<T>): GameState =>
-  buyCheapestWhileAffordable(bulkBought(state, levels), levels.offers, levels.buyOne);
+  state.session.mode !== 'tending' || state.honesty ? state : buyCheapestWhileAffordable(bulkBought(state, levels), levels.offers, levels.buyOne);
 
 /**
  * Buys sign levels one at a time, each the open sign whose next level costs
  * least (zodiac order on a tie), until none is affordable. Only signs: never
- * decans or the Queen row. Refused as `buySign` is.
+ * decans or the Queen row. Refused as `buyCheapestOf` is.
  */
 export const buyCheapest = (state: GameState): GameState => buyCheapestOf(state, SIGN_LEVELS);
 
 /**
  * The same rule for the revealed decans (the `buyCheapestDecans` action, the
  * pace players' decan buying, #62): the decan whose next level costs least,
- * DECANS order on a tie, until none is affordable. Refused as `buyDecan` is.
+ * DECANS order on a tie, until none is affordable. Refused as `buyCheapestOf` is.
  */
 export const buyCheapestDecans = (state: GameState): GameState => buyCheapestOf(state, DECAN_LEVELS);
 
@@ -123,9 +124,8 @@ function bulkLevels<T>(honey: Num, offers: readonly Offer<T>[]): { counts: { ite
   return { counts: counts.map(({ item, count }) => ({ item, count })), spent: costUnder(lo) };
 }
 
-/** `levels`' bulk phase (`bulkLevels`). Refused as the player's buy is: the very same state, as with honey under the bulk threshold. */
+/** `levels`' bulk phase (`bulkLevels`): the very same state with honey under the bulk threshold. */
 function bulkBought<T>(state: GameState, levels: Levels<T>): GameState {
-  if (state.session.mode !== 'tending' || state.honesty) return state;
   const bulk = bulkLevels(state.honey, levels.offers(state));
   if (!bulk) return state;
   return levels.added({ ...state, honey: sub(state.honey, bulk.spent) }, bulk.counts);

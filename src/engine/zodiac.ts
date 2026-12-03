@@ -113,7 +113,7 @@ export function affordableCounts(state: Pick<GameState, 'unsealed' | 'zodiac' | 
  * back.
  */
 export function buySign(state: GameState, sign: Sign, max = false): GameState {
-  if (state.session.mode !== 'tending' || state.honesty || !signAffordable(state, sign)) return state;
+  if (!signAffordable(state, sign)) return state;
   const cost = signCost(state, sign)!;
   const { count, left } = max ? affordLevels(state.honey, TUNING.zodiac.costGrowth, levelCost(state, sign)) : { count: 1, left: sub(state.honey, cost) };
   return { ...state, honey: left, zodiac: { ...state.zodiac, [sign]: (state.zodiac[sign] ?? 0) + count } };

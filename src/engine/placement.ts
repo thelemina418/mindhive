@@ -30,11 +30,16 @@ export function isFree(hive: Hive, cell: Hex): boolean {
  * Places `variety` on `cell`, if it is free, the variety is available, and
  * `state`'s allowance has room for another of its planet, which its varieties share.
  */
+/** Whether a glyph of `variety` may be placed on `cell`: a free cell, its planet's allowance not spent, and the variety available. */
+export function placeable(state: AllowanceJudged, variety: Variety, cell: Hex): boolean {
+  const { planet } = CATALOGUE[variety];
+  return isFree(state.hive, cell) && remaining(state, planet) > 0 && availableVarieties(state, planet).includes(variety);
+}
+
 export function place(state: AllowanceJudged, variety: Variety, cell: Hex): Hive {
   const { hive } = state;
-  const { planet } = CATALOGUE[variety];
-  if (!isFree(hive, cell) || remaining(state, planet) <= 0 || !availableVarieties(state, planet).includes(variety)) return hive;
-  return { ...hive, contents: { ...hive.contents, [keyOf(cell)]: { kind: 'glyph', planet, variety } } };
+  if (!placeable(state, variety, cell)) return hive;
+  return { ...hive, contents: { ...hive.contents, [keyOf(cell)]: { kind: 'glyph', planet: CATALOGUE[variety].planet, variety } } };
 }
 
 /** How many sigils of `sigil` are on the hive now. */
@@ -49,29 +54,41 @@ export const remainingSigils = (state: { readonly hive: Hive }, sigil: SigilKind
   sigilAllowance(state.hive, sigil) - placedSigils(state.hive, sigil);
 
 /** Places `sigil` on `cell`, if it is free and the hive's sigil allowance has room for another. */
+/** Whether a sigil of `sigil` may be placed on `cell`: a free cell, with its allowance not spent. */
+export const sigilPlaceable = (hive: Hive, sigil: SigilKind, cell: Hex): boolean => isFree(hive, cell) && remainingSigils({ hive }, sigil) > 0;
+
 export function placeSigil(hive: Hive, sigil: SigilKind, cell: Hex): Hive {
-  if (!isFree(hive, cell) || remainingSigils({ hive }, sigil) <= 0) return hive;
+  if (!sigilPlaceable(hive, sigil, cell)) return hive;
   return { ...hive, contents: { ...hive.contents, [keyOf(cell)]: { kind: 'sigil', sigil } } };
 }
 
+/** Whether what stands on `from` may move to `to`: something is there, and `to` is free. */
+export const movable = (hive: Hive, from: Hex, to: Hex): boolean => !!hive.contents[keyOf(from)] && isFree(hive, to);
+
 export function move(hive: Hive, from: Hex, to: Hex): Hive {
   const content = hive.contents[keyOf(from)];
-  if (!content || !isFree(hive, to)) return hive;
+  if (!content || !movable(hive, from, to)) return hive;
   const { [keyOf(from)]: _, ...rest } = hive.contents;
   return { ...hive, contents: { ...rest, [keyOf(to)]: content } };
 }
+
+/** Whether `a` and `b` may swap: two different cells, both occupied. */
+export const swappable = (hive: Hive, a: Hex, b: Hex): boolean => keyOf(a) !== keyOf(b) && !!hive.contents[keyOf(a)] && !!hive.contents[keyOf(b)];
 
 /** Exchanges the contents of two different occupied cells; the allowance is untouched. */
 export function swap(hive: Hive, a: Hex, b: Hex): Hive {
   const [ka, kb] = [keyOf(a), keyOf(b)];
   const [ca, cb] = [hive.contents[ka], hive.contents[kb]];
-  if (!ca || !cb || ka === kb) return hive;
+  if (!ca || !cb || !swappable(hive, a, b)) return hive;
   return { ...hive, contents: { ...hive.contents, [ka]: cb, [kb]: ca } };
 }
 
 /** Takes the glyph off `cell`; it goes back to the allowance. */
+/** Whether `cell` holds something to take off. */
+export const removable = (hive: Hive, cell: Hex): boolean => !!hive.contents[keyOf(cell)];
+
 export function remove(hive: Hive, cell: Hex): Hive {
-  if (!hive.contents[keyOf(cell)]) return hive;
+  if (!removable(hive, cell)) return hive;
   const { [keyOf(cell)]: _, ...rest } = hive.contents;
   return { ...hive, contents: rest };
 }

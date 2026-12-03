@@ -385,15 +385,15 @@ export function reveal(state: GameState): GameState {
   return { ...state, grimoire: { ...state.grimoire, appeared: [...state.grimoire.appeared, ...fresh] } };
 }
 
-/**
- * Marks an appeared entry as seen, when the player opens it. An entry not yet
- * appeared, or already seen, leaves the very same state.
- */
+/** What opening `concept` marks seen: none unless it has appeared. Opening the Tree reads Paths and every revealed path with it (spec 15). */
+const opening = ({ grimoire: { appeared, seen } }: GameState, concept: Concept): Concept[] =>
+  appeared.includes(concept) ? (concept === 'Tree' ? [concept, ...appeared.filter(ON_THE_TREE)] : [concept]).filter((c) => !seen.includes(c)) : [];
+
+/** Whether opening `concept` marks anything seen: it has appeared, and it or what it opens is unseen. */
+export const unseen = (state: GameState, concept: Concept): boolean => opening(state, concept).length > 0;
+
+/** Marks an appeared entry as seen, when the player opens it; one not yet appeared, or already seen, leaves the very same state. */
 export function markSeen(state: GameState, concept: Concept): GameState {
-  const { appeared, seen } = state.grimoire;
-  // Opening the Tree reads Paths and every revealed path with it (spec 15).
-  const opened = concept === 'Tree' ? [concept, ...appeared.filter(ON_THE_TREE)] : [concept];
-  const fresh = opened.filter((c) => !seen.includes(c));
-  if (!appeared.includes(concept) || fresh.length === 0) return state;
-  return { ...state, grimoire: { appeared, seen: [...seen, ...fresh] } };
+  const fresh = opening(state, concept);
+  return fresh.length === 0 ? state : { ...state, grimoire: { ...state.grimoire, seen: [...state.grimoire.seen, ...fresh] } };
 }

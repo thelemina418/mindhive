@@ -149,6 +149,15 @@ export const planHour = (state: Pick<GameState, 'plan' | 'habits' | 'unsealed'>,
 export const hourPlanet = (state: Pick<GameState, 'plan' | 'habits' | 'unsealed' | 'session'>): Planet | null =>
   state.session.mode === 'focus' ? state.session.hour : planHour(state);
 
+/** Whether focus may begin on `habit` (null for none) for `minutes` (null for untimed) with `hour`: an active habit, a length in bounds, and an Hour that may be one. */
+export const beginsWith = (state: GameState, habit: string | null, minutes: number | null, hour?: Planet | null): boolean =>
+  (minutes === null || isFocusLength(minutes)) && (habit === null || !!activeHabit(state, habit)) && (hour === undefined || hour === null || isHourPlanet(state, hour));
+
+/** Whether the plan may take these fields: at least one given, each as `beginsWith` allows. */
+export const plansWith = (state: GameState, habit: string | null | undefined, length: Length | undefined, hour?: Planet): boolean =>
+  (habit !== undefined || length !== undefined || hour !== undefined) &&
+  beginsWith(state, habit ?? null, length === undefined || length === 'untimed' ? null : length, hour);
+
 /**
  * Begins a focus session on `habit` (null for none) for `minutes` (null for
  * untimed) with `hour` as its Hour (the plan's, `planHour`, when not given;
@@ -159,9 +168,7 @@ export const hourPlanet = (state: Pick<GameState, 'plan' | 'habits' | 'unsealed'
  */
 export function beginFocus(state: GameState, habit: string | null, minutes: number | null, at: number, hour?: Planet | null): GameState {
   // The report must be answered first; focus never settles it silently.
-  if (state.honesty || state.session.mode !== 'tending') return state;
-  if ((minutes !== null && !isFocusLength(minutes)) || (habit !== null && !activeHabit(state, habit))) return state;
-  if (hour !== undefined && hour !== null && !isHourPlanet(state, hour)) return state;
+  if (state.honesty || state.session.mode !== 'tending' || !beginsWith(state, habit, minutes, hour)) return state;
   const levels = hour === undefined ? planHour(state, habit) : hour;
   // ☽ standing in for no Hour chosen is not a choice: the plan keeps none.
   const plan = { habit, hour: hour === undefined ? chosenHour(state, habit) : (hour ?? state.plan.hour), length: minutes ?? 'untimed' } as const;
@@ -178,11 +185,7 @@ export function beginFocus(state: GameState, habit: string | null, minutes: numb
  * focus could start.
  */
 export function setPlan(state: GameState, habit: string | null | undefined, length: Length | undefined, hour?: Planet): GameState {
-  if (state.session.mode !== 'tending') return state;
-  if (habit !== undefined && habit !== null && !activeHabit(state, habit)) return state;
-  if (length !== undefined && length !== 'untimed' && !isFocusLength(length)) return state;
-  if (hour !== undefined && !isHourPlanet(state, hour)) return state;
-  if (habit === undefined && length === undefined && hour === undefined) return state;
+  if (state.session.mode !== 'tending' || !plansWith(state, habit, length, hour)) return state;
   const nextHabit = habit === undefined ? state.plan.habit : habit;
   return { ...state, plan: { habit: nextHabit, hour: hour ?? chosenHour(state, nextHabit), length: length ?? state.plan.length } };
 }

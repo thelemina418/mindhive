@@ -14,6 +14,7 @@ import {
   sigilAllowance,
   TUNING,
   unsealedPlanets,
+  waitsFor,
   type GameState,
   type Planet,
   type SigilKind,
@@ -25,8 +26,6 @@ export const ROW_ORDER: readonly Planet[] = ['Moon', 'Mercury', 'Venus', 'Sun', 
 
 export interface PlanetRowProps {
   state: GameState;
-  /** Whether glyphs can be picked up and dropped: tending only. */
-  tending: boolean;
   /** The variety or sigil picked up or dragged from the row, shown pressed, or null. */
   picked: Variety | SigilKind | null;
   /** The planet expanded to its varieties, or null. */
@@ -95,7 +94,7 @@ function Pips({ hours, practice }: { hours: number; practice: boolean }) {
  * allowance unplaced, of all of it; beneath that, its Dignity (☉'s too, ADR 0013)
  * as five pips, and a second ring outside while it is rectified (spec 14);
  * a sealed planet is its dim glyph alone. Any click on a planet shows it in
- * the Inspector. In tending a click picks up a planet's one variety, or
+ * the Inspector. While placing waits for nothing a click picks up a planet's one variety, or
  * expands a planet with several to its varieties, laid over the row beside
  * it so no other planet moves, each picked up on a click; a press drags from either. With nothing left a planet is muted but
  * keeps its place. A glyph from the hive dropped on the row goes back.
@@ -103,11 +102,13 @@ function Pips({ hours, practice }: { hours: number; practice: boolean }) {
  * In every mode the Hour's planet is ringed at its level, and the habit's
  * planet gets a lozenge by its Dignity (spec 15); their names say so.
  */
-export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, onDragStart, onPickSigil, onDragSigil, returning, onReturn }: PlanetRowProps) {
+export function PlanetRow({ state, picked, expanded, onPlanet, onPick, onDragStart, onPickSigil, onDragSigil, returning, onReturn }: PlanetRowProps) {
   const unsealed = unsealedPlanets(state);
   const sigils = allowedSigils(state);
   const hour = hourPlanet(state);
   const habit = practiceHabit(state);
+  // Glyphs are picked up and dropped only while placing waits for nothing (not in focus, a breather or the bivouac).
+  const arranging = waitsFor(state, 'place') === null;
   return (
     <ul class={`planet-row${returning ? ' returning' : ''}`} aria-label="Planets" data-return={returning} onPointerUp={onReturn}>
         {ROW_ORDER.map((planet) => {
@@ -124,7 +125,7 @@ export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, 
           const left = remaining(state, planet);
           const varieties = availableVarieties(state, planet);
           const several = varieties[1] !== undefined;
-          const open = tending && several && expanded === planet;
+          const open = arranging && several && expanded === planet;
           // The planet itself is pressed when its one variety is picked up.
           const pressed = !several && varieties[0] !== undefined && varieties[0] === picked;
           const rectified = planetRectified(state.hive, planet);
@@ -143,8 +144,8 @@ export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, 
                 aria-label={`${glyph} ${planet} · ${left} left${dignity && dignity.hours > 0 ? ` · Dignity ${multiplierReadout(dignity.factor)}` : ''}${rectified ? ` · rectified ×${TUNING.rectified.planet}` : ''}${practice ? ` · ${practice.name}` : ''}${isHour ? ` · Hour ${glyph}` : ''}`}
                 aria-pressed={several ? undefined : pressed}
                 aria-expanded={several ? open : undefined}
-                // Outside tending it places nothing (spec 11): drawn disabled, a click still shows it in the Inspector.
-                aria-disabled={tending ? undefined : true}
+                // While placing waits it places nothing (spec 11): drawn disabled, a click still shows it in the Inspector.
+                aria-disabled={arranging ? undefined : true}
                 onClick={() => onPlanet(planet)}
                 onPointerDown={dragOn(() => {
                   // From a planet with several varieties, the one picked up if it is this planet's, else its first.
@@ -189,7 +190,7 @@ export function PlanetRow({ state, tending, picked, expanded, onPlanet, onPick, 
               const left = remainingSigils(state, sigil);
               const cls = ['sigil', sigil === picked && 'picked', left <= 0 && 'spent'].filter(Boolean).join(' ');
               return (
-                <button key={sigil} type="button" class={cls} aria-pressed={sigil === picked} aria-disabled={tending ? undefined : true} onClick={() => onPickSigil(sigil)} onPointerDown={dragOn(() => onDragSigil(sigil))}>
+                <button key={sigil} type="button" class={cls} aria-pressed={sigil === picked} aria-disabled={arranging ? undefined : true} onClick={() => onPickSigil(sigil)} onPointerDown={dragOn(() => onDragSigil(sigil))}>
                   {`◇ ${sigil} · ${left} left`}
                 </button>
               );

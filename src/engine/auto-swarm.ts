@@ -27,10 +27,12 @@ export function lastSwarmJelly(state: Pick<GameState, 'history'>): Num | null {
  * tending, with a threshold that is neither null nor `isThreshold`, or turned
  * on with no threshold. It swarms nothing itself.
  */
+/** Whether `setting` is one auto-swarm may take: any threshold one of the offered, and on only with a threshold. */
+export const validAutoSwarm = (setting: AutoSwarm): boolean =>
+  (setting.threshold === null || isThreshold(setting.threshold)) && !(setting.on && setting.threshold === null);
+
 export function setAutoSwarm(state: GameState, setting: AutoSwarm): GameState {
-  if (state.session.mode !== 'tending') return state;
-  if (setting.threshold !== null && !isThreshold(setting.threshold)) return state;
-  if (setting.on && setting.threshold === null) return state;
+  if (!validAutoSwarm(setting)) return state;
   const { on, threshold } = state.autoSwarm;
   const same = on === setting.on && (threshold === null ? setting.threshold === null : setting.threshold !== null && eq(threshold, setting.threshold));
   return same ? state : { ...state, autoSwarm: setting };

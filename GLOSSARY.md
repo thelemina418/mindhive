@@ -387,6 +387,10 @@ _Avoid_: Daily goal (Goal is the signpost line), quota, streak
 The interactive time between focus sessions, when the player spends honey, arranges the hive and buys upgrades. The hive does not produce during tending.
 _Avoid_: Upgrade mode, shop, edit mode, build phase
 
+**Waits**:
+What a legal action is held back by: a **focus session**, a **breather**, the **bivouac**, or a report owed (**away time** not yet answered). An action that waits is drawn disabled and does nothing; it acts once the wait is over. An action that is not legal at all (a cell not free, honey short, nothing to end) does not wait: it is refused. Spending, targeting and beginning wait for all four. Placing waits for all but a report owed. The standing settings (tithe, auto-buy, auto-swarm) wait for all but the bivouac.
+_Avoid_: Locked, blocked, gated (for the cadence)
+
 ### Interface
 
 **Grimoire**:

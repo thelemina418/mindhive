@@ -120,7 +120,7 @@ export function decanMaxBuy(state: Buying, decan: Decan): { count: number; cost:
  * state comes back.
  */
 export function buyDecan(state: GameState, decan: Decan, max = false): GameState {
-  if (state.session.mode !== 'tending' || state.honesty || !decanAffordable(state, decan)) return state;
+  if (!decanAffordable(state, decan)) return state;
   const cost = decanCost(state, decan);
   const { count, left } = max ? affordLevels(state.honey, TUNING.decans[decan].growth, levelCost(state, decan)) : { count: 1, left: sub(state.honey, cost) };
   return { ...state, honey: left, decans: { ...state.decans, [decan]: decanLevel(state.decans, decan) + count } };
