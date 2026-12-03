@@ -156,8 +156,14 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
     dispatch({ type: 'target', cell, at: now() });
   };
 
+  /** A double-click on `cell`: it targets a qliphah (spec 15) and, in tending, picks up a glyph or sigil (spec 16). */
+  const onDouble = (cell: Hex) => {
+    onTarget(cell);
+    if (tending && s.hive.contents[keyOf(cell)]) picked.value = { from: 'cell', cell };
+  };
+
   const onCell = (cell: Hex, touch = false) => {
-    // On touch a second tap on the selected qliphah targets it, as a double-click does (spec 15).
+    // On touch a second tap on the selected cell is a double-click: it targets a qliphah (spec 15) and picks up a glyph (spec 16).
     const was = inspected.value === null ? null : inspectedCell(inspected.value);
     const again = touch && was !== null && keyOf(was) === keyOf(cell);
     // Any click on a cell inspects it, in every mode; picking and placing follow.
@@ -173,8 +179,10 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       return;
     }
     if (glyph) {
+      // A click inspects a glyph and nothing else (spec 16): it puts down the glyph it holds, and a second tap picks it up, as a double-click does.
       const same = held?.from === 'cell' && keyOf(held.cell) === keyOf(cell);
-      picked.value = same ? null : { from: 'cell', cell };
+      if (same) picked.value = null;
+      else if (again) picked.value = { from: 'cell', cell };
       return;
     }
     if (held && canGo(held, cell)) {
@@ -378,7 +386,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               inspected={selectedCell}
               available={(c) => shown !== null && canGo(shown, c)}
               onCell={onCell}
-              onTarget={onTarget}
+              onTarget={onDouble}
               onDragStart={(cell) => onDragStart({ from: 'cell', cell })}
               onDrop={onDrop}
               routes={producingNow ? rates.routes : []}
@@ -401,7 +409,23 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               onPath={(path) => (inspected.value = path)}
               onHover={(path) => hoveredPath && (hoveredPath.value = path)}
             />
-            {viewport && <ZoomCluster viewport={viewport} options={navigation} />}
+            {/*
+              The toolbar along the map's lower edge (spec 16): the standing settings, each as disclosed and
+              drawn disabled outside tending, beside the zoom cluster. The bivouac sets none of them.
+            */}
+            <div class="map-toolbar" aria-label="Map toolbar">
+              {!bivouac && (
+                <StandingSettings
+                  state={s}
+                  shows={{ tithe: shows.has('target'), autoBuy: shows.has('autoBuy'), autoSwarm: shows.has('autoSwarm') }}
+                  acting={acting}
+                  onTithe={(tithe) => dispatch({ type: 'setTithe', tithe, at: now() })}
+                  onAutoBuy={(on) => dispatch({ type: 'setAutoBuy', on, at: now() })}
+                  onAutoSwarm={() => (inspected.value = 'autoSwarm')}
+                />
+              )}
+              {viewport && <ZoomCluster viewport={viewport} options={navigation} />}
+            </div>
             {/* The last result, over the top of the map until dismissed (spec 13). */}
             <ReportBanner state={s} onDismiss={() => dispatch({ type: 'dismiss', at: now() })} />
           </div>
@@ -423,15 +447,6 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               <section class={`panel ${focus ? 'focus-panel' : s.breather ? 'breather' : 'tending-panel'}`} aria-label={focus ? 'Focus' : s.breather ? 'Breather' : 'Tending'}>
                 {/* What a session fills of the Stone, once disclosed (#52). */}
                 {producingNow && shows.has('stone') && <StoneBar state={s} />}
-                {/* The standing settings, each line as disclosed (spec 13); drawn disabled outside tending. */}
-                <StandingSettings
-                  state={s}
-                  shows={{ tithe: shows.has('target'), autoBuy: shows.has('autoBuy'), autoSwarm: shows.has('autoSwarm') }}
-                  acting={acting}
-                  onTithe={(tithe) => dispatch({ type: 'setTithe', tithe, at: now() })}
-                  onAutoBuy={(on) => dispatch({ type: 'setAutoBuy', on, at: now() })}
-                  onAutoSwarm={() => (inspected.value = 'autoSwarm')}
-                />
                 {/* The Zodiac table, the column's one panel now the Queen row is spent in the bivouac (spec 13). */}
                 <ZodiacTab
                   state={s}

@@ -80,14 +80,15 @@ describe('the standing settings', () => {
     expect(ui(targeting).lines()).toEqual(['Tithe · LightEvenHeavy', 'Auto-buy · on', 'Auto-swarm at 30 jelly']);
   });
 
-  it('stand under the Inspector, above the Zodiac, at the head of the tending panel', () => {
+  it('stand in the toolbar at the map’s lower edge, before the zoom cluster, and nowhere in the side column', () => {
     const v = ui(citrinitas());
-    const side = render(v.all((n) => n.props.class === 'side')[0]!);
-    const at = (text: string) => side.indexOf(text);
-    expect(at('aria-label="Inspector"')).toBeGreaterThan(-1);
-    expect(at('aria-label="Inspector"')).toBeLessThan(at('aria-label="Standing settings"'));
-    expect(at('aria-label="Standing settings"')).toBeLessThan(at('aria-label="Zodiac"'));
-    expect(render(v.labelled('Tending')[0]!)).toMatch(/^<section[^>]*><div class="standing"/);
+    const map = v.all((n) => String(n.props.class ?? '').split(' ').includes('map'))[0]!;
+    const toolbar = findAll(map, (n) => n.props['aria-label'] === 'Map toolbar');
+    expect(toolbar).toHaveLength(1);
+    expect(findAll(toolbar, (n) => n.props['aria-label'] === 'Standing settings')).toHaveLength(1);
+    const side = v.all((n) => n.props.class === 'side')[0]!;
+    expect(findAll(side, (n) => n.props['aria-label'] === 'Standing settings')).toHaveLength(0);
+    expect(textContent(side)).not.toMatch(/Auto-buy|Tithe ·|Auto-swarm/);
   });
 
   it('are drawn disabled in focus, sending nothing', () => {
@@ -108,9 +109,11 @@ describe('the standing settings', () => {
 });
 
 describe('the focus and breather panels', () => {
-  it('show the same column in focus, with the Stone bar', () => {
-    const html = render(ui(startFocus(rubedo(), 0)).labelled('Focus')[0]!);
-    expect(html).toContain('aria-label="Standing settings"');
+  it('show the same column in focus, with the Stone bar, the settings still at the map’s edge', () => {
+    const v = ui(startFocus(rubedo(), 0));
+    const html = render(v.labelled('Focus')[0]!);
+    expect(html).not.toContain('aria-label="Standing settings"');
+    expect(v.settings()).toHaveLength(1);
     expect(html).toContain('aria-label="Zodiac"');
     expect(html).toMatch(/Stone ·/);
   });
@@ -121,6 +124,40 @@ describe('the focus and breather panels', () => {
     const first = [side.props.children].flat().find(Boolean) as Node;
     expect(textContent(first)).toBe('Step away. The hive is working.');
     expect(ui(startFocus(rubedo(), 0)).all((n) => n.props.class === 'calm')).toHaveLength(0);
+  });
+});
+
+/** The map-edge toolbar's place on the page (spec 16), as the stylesheet sets it. */
+describe('the map-edge toolbar’s place', () => {
+  const rules = (sel: string, media?: string) =>
+    cssRules()
+      .filter((r) => r.media === media && r.sel.split(',').map((x) => x.trim()).includes(sel))
+      .map((r) => r.body)
+      .join(';');
+  const DESKTOP = '@media (min-width: 48rem) and (min-height: 37.5rem)';
+
+  it('sets its words at the label size, every changing number tabular', () => {
+    expect(rules('.map-toolbar')).toMatch(/font-size:\s*0\.8rem/);
+    expect(rules('.map-toolbar')).toMatch(/font-variant-numeric:\s*tabular-nums/);
+  });
+
+  it('falls under the map’s frame, never over it, so it covers none of its cells', () => {
+    expect(rules('.map-toolbar')).not.toMatch(/position:\s*absolute/);
+    expect(rules('.zoom-cluster')).not.toMatch(/position:\s*absolute/);
+    // On phones the map is a square as wide as the screen; ring 5 reaches 10.3 of the frame's 170 units past its foot (6.04% of its width).
+    expect(parseFloat(rules('.map-toolbar').match(/margin-top:\s*([\d.]+)%/)![1]!)).toBeGreaterThanOrEqual(6.04);
+  });
+
+  it('takes its line under the map from 768×600, the map giving it the height, right-aligned left of the side column', () => {
+    expect(rules('.map', DESKTOP)).toMatch(/flex-direction:\s*column/);
+    expect(rules('.map .hive-map', DESKTOP)).toMatch(/min-height:\s*0/);
+    expect(rules('.map .hive-map', DESKTOP)).toMatch(/flex:\s*1 1 0/);
+    expect(rules('.map .map-toolbar', DESKTOP)).not.toMatch(/position:\s*absolute/);
+    expect(rules('.map .zoom-cluster', DESKTOP)).toBe('');
+  });
+
+  it('draws a setting outside tending disabled, never removed', () => {
+    expect(rules(".standing button[aria-disabled='true']")).toMatch(/opacity:\s*0\.4/);
   });
 });
 
@@ -167,16 +204,15 @@ describe('the side column’s fit', () => {
   /** The hive's padding beneath the column. */
   const below = () => shorthand('.hive', 'padding', 2, cssRules().filter((r) => !r.media));
 
-  /** The fullest column: a breather in Rubedo past the first Stone (the calm line on top, then in the panel the Stone bar and Multiplicatio), three settings and twelve rows of decans. */
+  /** The fullest column: a breather in Rubedo past the first Stone (the calm line on top, then in the panel the Stone bar and Multiplicatio) and twelve rows of decans. */
   const fullest = () => {
     const gap = length('.side', 'gap');
     const pad = 2 * shorthand('.side > .panel', 'padding');
     const calm = LINE + gap;
     const lines = calm + 2 * (LINE + shorthand('.side .panel > p', 'margin', 2));
-    const settings = 3 * length('.side', '--setting-row') + shorthand('.standing', 'margin', 2, cssRules().filter((r) => !r.media));
     const spacing = length('.side .zodiac', 'border-spacing');
     const table = spacing + THEAD + spacing + 12 * (length('.side', '--zodiac-row') + spacing);
-    return inspectorBox() + gap + pad + lines + settings + table;
+    return inspectorBox() + gap + pad + lines + table;
   };
 
   it.each([
@@ -186,10 +222,9 @@ describe('the side column’s fit', () => {
     expect(fullest()).toBeLessThanOrEqual(h - ABOVE - below());
   });
 
-  it('sets each Zodiac row on one line, of a fixed height, and each standing setting too', () => {
+  it('sets each Zodiac row on one line, of a fixed height', () => {
     expect(body('.side .zodiac button')).toMatch(/white-space:\s*nowrap/);
     expect(body('.side .zodiac button')).toMatch(/height:\s*var\(--zodiac-row\)/);
-    expect(body('.side .standing .setting')).toMatch(/height:\s*var\(--setting-row\)/);
   });
 
   it('is wide enough at 1280 for a row of four cells in focus, each price followed by what the honey buys', () => {
@@ -199,10 +234,10 @@ describe('the side column’s fit', () => {
     expect(width).toBeGreaterThanOrEqual(488);
   });
 
-  it('keeps the standing settings and the first Zodiac rows on the first screen below 800px tall', () => {
+  it('keeps the first Zodiac rows on the first screen below 800px tall', () => {
     const gap = length('.side', 'gap');
     // A breather's: the calm line on top, then the Stone bar and Multiplicatio in the panel.
-    const head = LINE + gap + inspectorBox() + gap + shorthand('.side > .panel', 'padding') + 2 * (LINE + 0.25 * REM) + 3 * length('.side', '--setting-row') + THEAD;
+    const head = LINE + gap + inspectorBox() + gap + shorthand('.side > .panel', 'padding') + 2 * (LINE + 0.25 * REM) + THEAD;
     expect(head + 3 * length('.side', '--zodiac-row')).toBeLessThanOrEqual(768 - ABOVE - below());
   });
 });

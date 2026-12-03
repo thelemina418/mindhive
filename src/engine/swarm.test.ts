@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, canSwarm, disclosure, generateHive, goal, grimoireEntries, hexOf, initialState, jellyGain, keyOf, reveal, SWARM, TUNING, type GameState, type Hex, type Planet } from './engine';
+import { advance, advanceTo, apply, canSwarm, disclosure, generateHive, goal, grimoireEntries, hexOf, initialState, jellyGain, jellyProgress, keyOf, reveal, SWARM, TUNING, type GameState, type Hex, type Planet } from './engine';
 import { add, D, eq, gt, lt } from './num';
 import { hiddenFocus, startFocus } from './focus.test-helper';
 import { SANCTUM } from './sanctum.test-helper';
@@ -68,6 +68,21 @@ describe('jellyGain', () => {
     const cell = next.hive.sanctums.Mercury!;
     expect(next.hive.cells[cell]).toMatchObject({ kind: 'sealed', sanctum: null });
     expect(jellyGain(conquered(next, [hexOf(cell)], 0)).toNumber()).toBe(6);
+  });
+});
+
+describe('jellyProgress, toward the swarm’s next whole jelly (spec 16)', () => {
+  it('is 0 with no conquests', () => {
+    expect(jellyProgress(conquered(pastVenus(), [], 1e9))).toBe(0);
+  });
+
+  it('is the part above the floor: five conquests with 10³ honey are 6.5, so 0.5', () => {
+    expect(jellyProgress(conquered(pastVenus(), ORDINARY, 1e3))).toBeCloseTo(0.5, 9);
+  });
+
+  it('is 0.6 for 11 × 1.6 = 17.6, and 0 at a whole sum', () => {
+    expect(jellyProgress(conquered(pastVenus(), [...ORDINARY, SANCTUM.Mercury.cell], 1e6))).toBeCloseTo(0.6, 9);
+    expect(jellyProgress(conquered(pastVenus(), ORDINARY, 0.5))).toBe(0);
   });
 });
 

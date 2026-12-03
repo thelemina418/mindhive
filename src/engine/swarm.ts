@@ -3,7 +3,7 @@
  * a seed derived from the current one and royal jelly is paid out; real-life
  * progress is never touched (ADR 0002). Pure.
  */
-import { add, floor, gt, log10, mul, ZERO, type Num } from './num';
+import { add, floor, gt, log10, mul, sub, ZERO, type Num } from './num';
 import { TUNING } from './catalogue';
 import { generateHive, nextSeed } from './generate';
 import { DIRECTIONS, keyOf, OPENING_DIRECTION, type Hive, type Planet } from './hive';
@@ -57,19 +57,33 @@ export const canSwarm = (state: GameState): boolean =>
   swarmUnsealed(state.unsealed) && state.session.mode === 'tending' && !state.honesty && !state.bivouac;
 
 /**
- * The royal jelly a swarm now would pay: floor((conquests + 5 × sanctums) ×
- * (1 + log10(hive honey) / 10)). Conquests are the cells conquered in this
- * hive; sanctums are those on a sanctum's cell, an already-unsealed planet's
+ * The jelly sum before rounding down: (conquests + 5 × sanctums) × (1 +
+ * log10(hive honey) / 10). Conquests are the cells conquered in this hive;
+ * sanctums are those on a sanctum's cell, an already-unsealed planet's
  * included. Hive honey below 1 counts as none.
  */
-export function jellyGain(state: Pick<GameState, 'hive' | 'hiveHoney'>): Num {
+function jellySum(state: Pick<GameState, 'hive' | 'hiveHoney'>): Num {
   const { conquered, sanctums } = state.hive;
   const sites = new Set(Object.values(sanctums));
   const weights = TUNING.jelly;
   const weight = conquered.length * weights.conquest + conquered.filter((k) => sites.has(k)).length * weights.sanctum;
   const log = gt(state.hiveHoney, 1) ? log10(state.hiveHoney) : ZERO;
+  return mul(weight, add(1, log.div(weights.logDivisor)));
+}
+
+/** The royal jelly a swarm now would pay: the jelly sum (`jellySum`), rounded down. */
+export function jellyGain(state: Pick<GameState, 'hive' | 'hiveHoney'>): Num {
   // A hair added before rounding down, so a whole product the float arithmetic just misses still counts.
-  return floor(add(mul(weight, add(1, log.div(weights.logDivisor))), 1e-9));
+  return floor(add(jellySum(state), 1e-9));
+}
+
+/**
+ * How far the swarm is toward its next whole jelly (spec 16), from 0 to below
+ * 1: the part of the jelly sum above `jellyGain`. 0 with no conquests.
+ */
+export function jellyProgress(state: Pick<GameState, 'hive' | 'hiveHoney'>): number {
+  const part = sub(jellySum(state), jellyGain(state)).toNumber();
+  return Math.min(Math.max(part, 0), 1);
 }
 
 /**

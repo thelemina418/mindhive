@@ -86,14 +86,14 @@ const reached =
 const abyssJellyPaid = (state: Judged): boolean => gte(jellyPaid(state), TUNING.abyssJelly);
 
 /**
- * A jelly gate's Goal item (spec 14, gates show progress): `Swarm until <n>
- * royal jelly has been paid in all`, its copy counting the jelly paid in all
- * against `n` (`· 410 / 615`), done once paid or by `also`.
+ * A jelly gate's Goal item (spec 14, gates show progress; short since spec 16):
+ * `Earn royal jelly · 410 / 615`, counting the jelly paid in all against `n`,
+ * done once paid or by `also`. The Inspector's readouts keep "paid in all".
  */
 const jellyGate = (id: string, threshold: number, also: GoalItem['done'] = () => false): GoalItem => ({
   id,
-  text: `Swarm until ${threshold} royal jelly has been paid in all`,
-  textFor: (state) => `Swarm until ${threshold} royal jelly has been paid in all · ${fmtProgress(jellyPaid(state), threshold)}`,
+  text: `Earn ${threshold} royal jelly`,
+  textFor: (state) => `Earn royal jelly · ${fmtProgress(jellyPaid(state), threshold)}`,
   done: (state) => also(state) || gte(jellyPaid(state), threshold),
 });
 
@@ -274,8 +274,8 @@ function ring5Reached({ hive }: Pick<Judged, 'hive'>): boolean {
  * The first two are per hive; `Swarm` is done once a hive has been founded
  * in Rubedo (`rubedoHive`), so the hive the Abyss fell in shows it. Then
  * `Send Spirit into the Heart` (#52), `Reach ring 5`, per hive (#51), and the
- * Stone's four stages (#52), each after `Swarm until <n> royal jelly has
- * been paid in all` when it waits for jelly (#63), then `Make the Stone
+ * Stone's four stages (#52), each after `Earn royal jelly · x / n` when it
+ * waits for jelly (#63), then `Make the Stone
  * again · <n+1>`, never done (Multiplicatio, #54).
  */
 const RUBEDO_GOALS: readonly GoalItem[] = [

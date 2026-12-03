@@ -75,10 +75,10 @@ describe('the Conduit readout', () => {
     expect(drag.value).toBeNull();
   });
 
-  it('takes a placed Conduit back, by click and by drag, dispatching remove', () => {
+  it('takes a placed Conduit back, by double-click then click, and by drag, dispatching remove', () => {
     const [picked, drag, sent] = [signal<Picked | null>(null), signal<Picked | null>(null), [] as Action[]];
     const a = ui(withConduitOnA(), picked, drag, sent);
-    a.click(a.cell('1,0'));
+    (a.cell('1,0').props.onDblClick as () => void)();
     const b = ui(withConduitOnA(), picked, drag, sent);
     b.click(b.row('◇ Conduit'));
     const c = ui(withConduitOnA(), picked, drag, sent);

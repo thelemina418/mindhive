@@ -285,19 +285,39 @@ button.clock:focus-visible {
   overflow-wrap: anywhere;
 }
 
-/* The standing settings (spec 13): a line each at the head of the side column, the setting's name then its control. */
-.standing {
+/*
+ * The map-edge toolbar (spec 16): the standing settings, each as the game
+ * discloses it, then the zoom cluster, in words at the label size. It falls
+ * under the map's frame, never over it, so it covers none of its cells.
+ */
+.map-toolbar {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.25rem;
-  margin: 0 0 0.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  /* On phones the map is a square as wide as the screen, and ring 5 reaches 10.3 of its 170 units past the frame's foot: clear it. */
+  margin-top: 6.5%;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }
 
+.standing {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem 0.5rem;
+}
+
+/* A setting's name, the dot and its control, on the ground so no cell reads through. */
 .standing .setting {
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0 0.25rem;
   white-space: nowrap;
+  background: var(--ground);
 }
 
 .standing button {
@@ -442,13 +462,65 @@ button.clock:focus-visible {
 }
 
 
-/*
- * A ledger value (spec 14): a fixed width sized to fmt's longest output (`e1.79e308`), right-aligned in
- * tabular figures, so honey gaining a digit or turning to `1.23e45` moves nothing beside it.
- */
+/* A ledger value (spec 16): at its own width, straight after its label, in the ledger's tabular figures. */
 .ledger .value {
-  display: inline-block;
-  width: 9ch;
-  text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/*
+ * A ledger number that holds still (spec 16): its widest form laid unseen under
+ * it in one grid cell, so the spare width falls at the number's end and a value
+ * gaining a digit, or turning to `1.23e45`, moves nothing beside it.
+ */
+.ledger .steady {
+  display: inline-grid;
+  justify-items: start;
+}
+
+.ledger .steady > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.ledger .steady::after {
+  content: attr(data-widest);
+  grid-area: 1 / 1;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
+/* Swarm (spec 16): a minimum width, its fill under it. */
+.ledger .swarm-button {
+  position: relative;
+  min-width: 12ch;
+  text-align: start;
+}
+
+/*
+ * Progress to the next jelly (spec 16), in the outline grammar: a thin
+ * outlined track along Swarm's foot, filled gold for the part of the jelly sum
+ * above its floor.
+ */
+.ledger .next-jelly {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0.15rem;
+  height: 3px;
+  pointer-events: none;
+}
+
+/* The track's outline, muted. */
+.ledger .next-jelly::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--gold);
+  opacity: 0.45;
+}
+
+.ledger .next-jelly > span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
 }

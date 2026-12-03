@@ -1,8 +1,8 @@
 import type { ComponentChildren } from 'preact';
 import { fmt, fmtRate, type Num } from '../engine/num';
-import { goal, jellyGain, type GameState } from '../engine/engine';
+import { goal, jellyGain, jellyProgress, type GameState } from '../engine/engine';
 import { ConquestEntry } from './ConquestEntry';
-import { Value } from './LedgerValue';
+import { Held } from './LedgerValue';
 
 export interface LedgerProps {
   state: GameState;
@@ -24,10 +24,10 @@ export interface LedgerProps {
   children?: ComponentChildren;
 }
 
-/** One ledger entry: its name, then its number. */
-const Entry = ({ name, goal, children }: { name: string; goal?: boolean; children: ComponentChildren }) => (
-  <p class={goal ? 'entry goal' : 'entry'}>
-    <span class="name">{name}</span> · <span class="number">{children}</span>
+/** The Goal entry: its name, then its sentence. */
+const GoalEntry = ({ children }: { children: ComponentChildren }) => (
+  <p class="entry goal">
+    <span class="name">Goal</span> · <span class="number">{children}</span>
   </p>
 );
 
@@ -44,20 +44,20 @@ export function Ledger({ state: s, spirit, shows, acting, onSwarm, onHoney, onJe
     <div class="ledger" aria-label="Ledger">
       {/* Honey opens its breakdown in the Inspector, in any mode (spec 12). */}
       <button type="button" class="entry opens" onClick={() => onHoney?.()}>
-        <span class="name">Honey</span> · <span class="number"><Value>{fmt(s.honey)}</Value></span>
+        <span class="name">Honey</span> · <Held value={fmt(s.honey)} />
       </button>
       {/* The target's conquest sits beside honey, which pays for it (spec 11). */}
       {shows.target && <ConquestEntry state={s} />}
       {/* Royal jelly opens the Queen levels bought in the Inspector (spec 13). */}
       {shows.jelly && (
         <button type="button" class="entry opens" onClick={() => onJelly?.()}>
-          <span class="name">Royal jelly</span> · <span class="number"><Value>{fmt(s.royalJelly)}</Value></span>
+          <span class="name">Royal jelly</span> · <Held value={fmt(s.royalJelly)} />
         </button>
       )}
       {shows.spirit && (
-        <Entry name="Spirit">
-          <Value>{fmtRate(spirit)}</Value> qi/s at the Heart
-        </Entry>
+        <p class="entry">
+          <span class="name">Spirit</span> · <Held value={fmtRate(spirit)} tail=" qi/s at the Heart" />
+        </p>
       )}
       {/* A Goal with a Grimoire hint opens that entry (spec 12). */}
       {shows.goal &&
@@ -66,13 +66,15 @@ export function Ledger({ state: s, spirit, shows, acting, onSwarm, onHoney, onJe
             <span class="name">Goal</span> · <span class="number">{goal(s)}</span>
           </button>
         ) : (
-          <Entry name="Goal" goal>
-            {goal(s)}
-          </Entry>
+          <GoalEntry>{goal(s)}</GoalEntry>
         ))}
       {shows.swarm && (
         <button type="button" class="swarm-button" aria-disabled={acting ? undefined : true} onClick={() => acting && onSwarm()}>
-          Swarm · <Value>{fmt(jellyGain(s))}</Value> jelly
+          Swarm · <Held value={fmt(jellyGain(s))} tail=" jelly" />
+          {/* Progress to the next jelly (spec 16): the part of the jelly sum above its floor, empty with no conquests. */}
+          <span class="next-jelly" aria-hidden="true">
+            <span style={{ width: `${jellyProgress(s) * 100}%` }} />
+          </span>
         </button>
       )}
       {children}

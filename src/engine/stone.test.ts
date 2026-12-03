@@ -143,9 +143,9 @@ describe('the stages wait for royal jelly (#63)', () => {
   it('names the jelly on the Goal line before each stage that waits for it', () => {
     const texts = GOALS.Rubedo.map((g) => g.text);
     const at = (t: string) => texts.indexOf(t);
-    expect(at(`Swarm until ${whiteJelly} royal jelly has been paid in all`)).toBe(at('Fill the Stone · White') - 1);
-    expect(at(`Swarm until ${yellowJelly} royal jelly has been paid in all`)).toBe(at('Fill the Stone · Yellow') - 1);
-    expect(at(`Swarm until ${redJelly} royal jelly has been paid in all`)).toBe(at('Fill the Stone · Red') - 1);
+    expect(at(`Earn ${whiteJelly} royal jelly`)).toBe(at('Fill the Stone · White') - 1);
+    expect(at(`Earn ${yellowJelly} royal jelly`)).toBe(at('Fill the Stone · Yellow') - 1);
+    expect(at(`Earn ${redJelly} royal jelly`)).toBe(at('Fill the Stone · Red') - 1);
     const item = GOALS.Rubedo.find((g) => g.id === 'pay-stone-jelly-white')!;
     expect(item.done(paid(whiteJelly! - 1))).toBe(false);
     expect(item.done(paid(whiteJelly!))).toBe(true);
