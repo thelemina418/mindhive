@@ -125,7 +125,8 @@ export const TUNING = {
   planetLevels: [0.5, 1.5, 3, 5, 8, 12, 17] as readonly number[],
   /**
    * ☉'s level thresholds, in hours of all credited focus time (spec 14, ADR
-   * 0011): ☉ takes no habit and levels from every session. Re-derived against
+   * 0011): ☉ levels from every session, whether or not it holds a habit
+   * (ADR 0013), and is never an Hour. Re-derived against
    * the plain player so ☉'s levels fall in the same cycles as when it held one
    * of the player's habits (`docs/build-log.md`, #117). Beyond the table each
    * gap is one hour longer than the last, as `planetLevels`.
@@ -230,10 +231,15 @@ export const TUNING = {
    * 35 000, ♂ ×16 (so the plain player unseals it in hive 3 on every seed,
    * at 15h or later, and within a hive of the searching player), ♃ ×80
    * and ♄ ×60, with saturnJelly, so ♄ is unsealed at 58.3–61.7h.
+   * #135 re-derived both once the plain player works a ☉ habit, whose
+   * Dignity reaches nearly every route (ADR 0013; docs/build-log.md, #135):
+   * Nigredo's ring 2 8 000 with ☿ kept at 24 000 and ♀ at 42 000, so ♀ falls
+   * at 6.7–7.5h and the first swarm at 9.2–10.0h; Albedo's ♂ ×20 (700 000),
+   * so the plain player unseals it in hive 3 on every seed at 17.5h or later.
    */
   resistance: {
-    Nigredo: { rings: [1_000, 7_000], sanctums: { Mercury: 24 / 7, Venus: 21.5 / 7 } },
-    Albedo: { rings: [1_000, 18_000, 35_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 16, Jupiter: 80, Saturn: 60 } },
+    Nigredo: { rings: [1_000, 8_000], sanctums: { Mercury: 3, Venus: 5.25 } },
+    Albedo: { rings: [1_000, 18_000, 35_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 20, Jupiter: 80, Saturn: 60 } },
     // Derived (#31, docs/build-log.md): Albedo's rings 1–3 and multiples, ring 4 at 100 000 and the shared swarmFactor,
     // confirmed by the scan; the Supernals, mapped once `abyssJelly` is paid, set so the hive that may cross does so
     // at about 130–140h. ♄'s ×80 (Albedo's table) confirmed: ♄ unsealed at 57.5–62.5h.

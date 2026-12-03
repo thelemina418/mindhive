@@ -65,12 +65,15 @@ describe('runPace', () => {
     // leaving no Tide. Three hours take four cycles of 50 credited minutes,
     // each on that layout, laid out before the first session. ☉'s second
     // glyph, from level 1, has no free cell in the opening hive.
-    // Sessions run no habit, ☽, no habit, ☽ (spec 14): each ☽ session's 50
-    // minutes join ☽'s Dignity as it ends, so Luna's route takes ×1.0875
-    // (1 + 0.1 × log₂(1 + 5/6)) from breather 2 to session 4, and ×1.1415
-    // (1 + 0.1 × log₂(1 + 10/6)) in breather 4. Tide and its release are not on the route.
+    // Sessions run ☉, ☽, ☉, ☽ (ADR 0013): each session's 50 minutes join its
+    // habit's planet's Dignity as it ends, and the one route passes both Sol
+    // and Luna, so it takes each planet's factor once: ×1.0875
+    // (1 + 0.1 × log₂(1 + 5/6)) for 50 minutes, ×1.1415 (1 + 0.1 × log₂(1 + 10/6))
+    // for 100. Sessions 1–4 take 1, d1, d1², d1·d2; breathers 1–4 d1, d1², d1·d2, d2².
+    // The Tide rises from Sol's qi before Luna, so it and its release take ☉'s
+    // factor alone, as it stood in the session: 1, d1, d1, d2.
     const [d1, d2] = [1.087447, 1.141504];
-    const honey = 3024 * (2 + 2 * d1) + 1728 * (1 + 2 * d1 + d2) + 4 * 2430;
+    const honey = 3024 * (1 + d1 + d1 * d1 + d1 * d2) + 1728 * (d1 + d1 * d1 + d1 * d2 + d2 * d2) + 2430 * (1 + d1 + d1 + d2);
     expect(report.state.honey.toNumber() / honey).toBeCloseTo(1, 6);
     expect(report.state.tide.toNumber()).toBeCloseTo(0);
   });
@@ -107,12 +110,13 @@ describe('runPace', () => {
     expect(report.gaps).toEqual([{ from: { label: 'start', hours: 0 }, to: { label: 'end of run', hours: 5 } }]);
   });
 
-  it('works a session with no habit and its ☽ habit in turn, starting with no habit; ☉ levels from all of them', () => {
+  it('works its ☉ habit and its ☽ habit in turn, starting with ☉ (ADR 0013); ☉ levels from all of them, and its habit builds ☉ Dignity', () => {
     const report = runPace({ hours: 3, milestones: [], player: [] });
-    // Four 50-minute sessions: no habit, ☽, no habit, ☽.
-    expect(report.state.habits.map((h) => h.planet)).toEqual(['Moon']);
-    expect(report.state.history.filter((e) => e.kind === 'session').map((e) => e.habit)).toEqual([null, 'h1', null, 'h1']);
+    // Four 50-minute sessions: ☉, ☽, ☉, ☽. A ☉ session has no Hour, so it levels ☉ alone.
+    expect(report.state.habits.map((h) => h.planet)).toEqual(['Moon', 'Sun']);
+    expect(report.state.history.filter((e) => e.kind === 'session').map((e) => e.habit)).toEqual(['h2', 'h1', 'h2', 'h1']);
     expect(report.state.planetTime).toEqual({ Sun: 12000, Moon: 6000 });
+    expect(report.state.dignity).toEqual({ Sun: 6000, Moon: 6000 });
   });
 
   it('works only its first habit with focus `one` (spec 14’s searching rule), even once a tending move attunes another', () => {

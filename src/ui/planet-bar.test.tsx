@@ -89,13 +89,14 @@ describe('Dignity on a planet', () => {
     expect([0, 0.5, 1, 3, 7, 15, 31, 1000].map(dignityPips)).toEqual([0, 1, 1, 2, 3, 4, 5, 5]);
   });
 
-  it('draws five pips under each planet but ☉, filled as its Dignity, in every mode', () => {
-    const s = reveal({ ...initialState(), dignity: { Moon: 3 * HOUR } });
+  it('draws five pips under each planet, ☉ included (ADR 0013), filled as its Dignity, in every mode', () => {
+    const s = reveal({ ...initialState(), dignity: { Moon: 3 * HOUR, Sun: 1 * HOUR } });
     for (const [mode, m] of modes(s)) {
       const moon = planet(m, 'Moon');
       expect(findAll(moon, (c) => c.type === 'i'), mode).toHaveLength(5);
       expect(pips(moon), mode).toBe(2);
-      expect(findAll(planet(m, 'Sun'), (c) => c.type === 'i'), mode).toHaveLength(0);
+      expect(findAll(planet(m, 'Sun'), (c) => c.type === 'i'), mode).toHaveLength(5);
+      expect(pips(planet(m, 'Sun')), mode).toBe(1);
     }
   });
 

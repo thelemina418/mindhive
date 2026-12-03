@@ -2755,6 +2755,50 @@ The maintainer ruled (2026-12-02) that the re-derivation happens in this spec. T
 
 ## 16: ☉'s practice, the side column at half screen, the map-edge toolbar
 
+### #135 ☉'s practice
+
+**Built** (ADR 0013)
+- **Engine.** ☉ takes a habit like every planet: `mayTake` no longer refuses it, so `createHabit`, `reattune` (in the bivouac), `restoreHabit` and `attunablePlanets` treat ☉ as any unsealed planet. A new game offers ☉ and ☽. `breaksRules` no longer counts a habit on ☉, and `found` records ☉ in `heldSinceBivouac` like any planet. A ☉ habit's session builds ☉ Dignity (`dignify`, `planetDignity` and held time's `away` lost their ☉ exceptions). ☉'s level still comes from all credited focus, and ☉ is still never an Hour: a session on a ☉ habit levels ☉ and its Hour (☽ by default).
+- **No save migrates.** A save whose one-time Re-attunement was owed only for a habit on ☉ now keeps the rules, so the dialog and its outside-the-bivouac re-attuning follow `reattunementOpen` (owed *and* some habit still breaks the rules) rather than the stored flag alone. The v26 → v27 migration no longer counts a habit on ☉ as a breach.
+- **Readouts.** The planet row shows ☉'s Dignity pips and factor (its empty placeholder and `.pips.none` are gone), and the planet Inspector its Dignity line. The Grimoire's Dignity entry drops "☉ has none"; the Re-attunement dialog drops "☉ takes none", and the Almanac's restore refusal "☉ takes no habit". There is no separate Attunement entry in the Grimoire to change.
+
+**Improvised**
+- **The plain player's ☉ habit takes the no-habit session's place** in its rotation: it creates `Writing` on ☉ after `Reading` on ☽ and works ☉, ☽, then any other habit (♄'s) in turn. The ☉ session has no Hour, so its levelling is exactly the old no-habit session's; only ☉ Dignity is new. The searching player (`rotation: 'one'`) is unchanged. The pace tests' searching runs keep the default rotation, as #118 and #124 kept theirs, so they work the ☉ habit too.
+
+**Final numbers** (`TUNING`), re-derived from the plain player's pace (ADR 0005):
+
+| What | Value | Was |
+|---|---|---|
+| Nigredo ring 2 | 8 000 | 7 000 |
+| Nigredo ☿ sanctum | ×3 (24 000, unchanged) | ×24/7 |
+| Nigredo ♀ sanctum | ×5.25 (42 000) | ×21.5/7 (21 500) |
+| Albedo ♂ sanctum | ×20 (700 000) | ×16 (560 000) |
+
+Albedo's ring 3, ♃ and ♄, `saturnJelly`, `abyssJelly`, Citrinitas's and Rubedo's tables and the Stone's royal jelly are unchanged.
+
+**What was decided, and why**
+- **☉ Dignity made Nigredo fast.** With the ☉ habit on #133's table, ♀ fell at 5.0–5.8h on seeds 5, 7 and 42. On seed 5 ☿ falls at 4.2h, auto-targeting takes four more cells that session, and ♀ falls the next: ♀ alone at ×10 (70 000) still fell at 5.0h there. A grid of ring 2 at 7 000–12 000 against ♀ at 25 000–55 000 (☿ held at 24 000, 12h runs) found ring 2 8 000–9 000 with ♀ 40 000–45 000 inside 6–9h and 8–10h on every seed. Ring 2 8 000 and ♀ 42 000 sit in the middle; 8 500 gave identical hours to 270h.
+- **♂ ×20.** With the new Nigredo, seed 4 unsealed ♂ in hive 2 at 14.2h, before 15h, at ×16–×18. ×20 puts it in hive 3 at 17.5h; ×22 moves seed 4's ♄ to 63.3h, past 60h ± 3h, and ×25 throws seeds 5 and 7's ♂ into hive 4.
+- **No ☉-specific lever.** ADR 0013 rejected a reduced ☉ rate; the tables alone met every target.
+
+**Pace** (plain, credited hours, hive; #133's table with the ☉ habit → the re-derived table):
+
+| Seed | ☿ (3–5h) | ♀ (6–9h) | First swarm (8–10h) | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum reached (50–60h) | ♄ unsealed (60h ± 3h) | Abyss crossed (125–145h) | The Stone (235–265h) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 4.2 | 6.7 → 7.5 | 9.2 → 10.0 | 18.3, h3 → 19.2, h3 | 28.3 → 29.2, h5 | 54.2 → 55.8 | **56.7** → 58.3, h9 | 138.3 → 138.3, h14 | 240.8 → 249.2, h22 |
+| 4 | 4.2 | 7.5 | 9.2 → 10.0 | **13.3, h2** → 17.5, h3 | 27.5 → 29.2, h5 | 56.7 → 55.0 | **63.3** → 61.7, h9 | 143.3 → 133.3, h14 | 258.3 → 237.5, h21 |
+| 5 | 4.2 | **5.0** → 6.7 | 8.3 → 10.0 | 17.5 → 19.2, h3 | 38.3 → 40.0, h7 | 53.3 → 55.0 | 58.3 → 60.0, h9 | 133.3 → 135.0, h14 | 255.0 → 246.7, h22 |
+| 7 | 4.2 | **5.8** → 6.7 | 8.3 → 9.2 | 19.2 → 20.0, h3 | 28.3 → 29.2, h5 | 58.3 → 59.2 | 60.0 → 61.7, h9 | 136.7 → 135.8, h14 | 239.2 → 238.3, h22 |
+| 42 | 4.2 | **5.8** → 6.7 | 9.2 → 10.0 | 17.5 → 18.3, h3 | 29.2 → 20.0, h3 | 60.0 → 56.7 | 60.8 → 59.2, h8 | 140.8 → 139.2, h13 | 258.3 → 252.5, h21 |
+
+**Met**: every plain-player arc hour inside its window on all five seeds. The first swarm now falls at 10.0h, the window's edge, on four seeds.
+
+**The searching player's ♂ guard** (60h, the guard test's runs): it unseals ♂ in hives 5, 2, 2, 2 and 2 on seeds 1, 4, 5, 7 and 42, against the plain player's hive 3 on each, so it is never more than one hive ahead.
+
+**Pins re-recorded**: `registry.test.ts` (the #55 review-fix runs and First swarm for the searching player, plain seed 4's First swarm, and the Albedo arc: plain seed 4 and the searching player, which works the ☉ habit too in these runs), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones; seed 4 now crosses in hive 14 and makes the Stone in hive 21 at 237.5h), `run.test.ts` (the opening layout's honey with ☉ Dignity on Sol's route and Tide), `citrinitas.test.ts` and `hour.test.ts` (the rotation), and three resistance pins: `generate.test.ts` (Nigredo's table), `shells.test.ts` (the Nigredo and Albedo hive digests; only resistance changed) and `Inspector.test.tsx` (a ring-2 qliphah reads 8 000). A test holds the new Nigredo table and ♂ ×20.
+
+**Scan method**: as #133, scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones on seeds 1, 4, 5, 7 and 42, about 40 tables in all. Nigredo ran to 12h, Albedo to 72h, the two finalists to 270h, and the searching guard to 60h.
+
 ### #136 The hive always has a target
 
 **Built**: whenever the hive has no target, it chooses one by the least-resistance-left rule: after a conquest as before, after any placement, move, swap or removal in tending (`layout` in `engine.ts`), and as focus or a breather begins (`begun`, which leaves a refused begin the very same state). `clearTarget` is gone from the engine, and `Clear target` from the Inspector, which offers no control on the target itself. The Conquest Grimoire entry says the hive chooses. A target the player chose stays until it is conquered or replaced.

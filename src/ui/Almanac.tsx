@@ -265,7 +265,7 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
                     onClick={() => dispatch({ type: 'restoreHabit', habit: h.id, at: now() })}>
                     Restore
                   </button>
-                  {!mayRestore(state, h.id) && <span class="refusal">{h.planet === 'Sun' ? ' ☉ takes no habit' : ` ${PLANET_SYMBOL[h.planet]} takes a habit again in the bivouac`}</span>}
+                  {!mayRestore(state, h.id) && <span class="refusal">{` ${PLANET_SYMBOL[h.planet]} takes a habit again in the bivouac`}</span>}
                 </li>
               ))}
             </ul>

@@ -93,9 +93,10 @@ describe('the pace runs recorded for the #55 review fixes', () => {
   // table re-derived for it (ring 2 10 000, ♀ 20 000): ♀ at 6.7–7.5h.
   // Re-recorded by #125 (spec 15, paths by contact): ♀ at 5.8–8.3h, seed 42 before 6h (docs/build-log.md, #125).
   // Re-recorded by #133 (Nigredo's ring 2 7 000, ♀ 21 500): ♀ at 6.7–7.5h (docs/build-log.md, #133).
+  // Re-recorded by #135 (☉'s practice; ring 2 8 000, ♀ 42 000): the plain player's hours unchanged, ♀ at 6.7–7.5h.
   const recorded = {
     plain: { 1: [50, 250, 450], 4: [50, 250, 450], 5: [50, 250, 400], 7: [50, 250, 400], 42: [50, 250, 400] },
-    searching: { 1: [50, 250, 500], 4: [50, 300, 550], 5: [50, 250, 400], 7: [50, 300, 400], 42: [50, 250, 450] },
+    searching: { 1: [50, 250, 450], 4: [50, 250, 500], 5: [50, 250, 450], 7: [50, 250, 400], 42: [50, 250, 500] },
   } as const;
 
   for (const player of ['plain', 'searching'] as const) {
@@ -320,10 +321,11 @@ describe('the First swarm milestone', () => {
 
   // docs/build-log.md (#63, re-recorded by #89 and its re-derived tables):
   // recorded, not tuned. Credited minutes of the tending at which each player
-  // first swarmed, over 20h. Re-recorded by #125 (spec 15, paths by contact), and by #133 (its re-derived tables).
+  // first swarmed, over 20h. Re-recorded by #125 (spec 15, paths by contact), by #133 (its re-derived tables), and by
+  // #135 (☉'s practice and its re-derived tables).
   const recorded = {
-    plain: { 1: 600, 4: 550, 5: 600, 7: 550, 42: 600 },
-    searching: { 1: 700, 4: 700, 5: 650, 7: 500, 42: 550 },
+    plain: { 1: 600, 4: 600, 5: 600, 7: 550, 42: 600 },
+    searching: { 1: 650, 4: 700, 5: 750, 7: 550, 42: 650 },
   } as const;
 
   for (const player of ['plain', 'searching'] as const) {
@@ -335,14 +337,14 @@ describe('the First swarm milestone', () => {
   }
 });
 
-describe('Nigredo’s and Albedo’s tables re-derived for paths by contact (#133)', () => {
-  // docs/build-log.md (#133): the scans against the plain player (ADR 0005), with the searching guard on ♂.
-  it('holds Nigredo’s ring 2 at 7 000 with ☿ 24 000 and ♀ 21 500, Albedo’s ring 3 at 35 000 with ♂ ×16, ♃ ×80 and ♄ ×60, and saturnJelly 555', () => {
+describe('Nigredo’s and Albedo’s tables re-derived for ☉’s practice (#135)', () => {
+  // docs/build-log.md (#135): the scans against the plain player (ADR 0005), its ☉ habit in the rotation, with the searching guard on ♂.
+  it('holds Nigredo’s ring 2 at 8 000 with ☿ 24 000 and ♀ 42 000, Albedo’s ring 3 at 35 000 with ♂ ×20, ♃ ×80 and ♄ ×60, and saturnJelly 555', () => {
     const nigredo = TUNING.resistance.Nigredo;
-    expect(nigredo.rings).toEqual([1_000, 7_000]);
-    expect([nigredo.sanctums.Mercury, nigredo.sanctums.Venus].map((m) => Math.round(m! * nigredo.rings[1]!))).toEqual([24_000, 21_500]);
+    expect(nigredo.rings).toEqual([1_000, 8_000]);
+    expect([nigredo.sanctums.Mercury, nigredo.sanctums.Venus].map((m) => Math.round(m! * nigredo.rings[1]!))).toEqual([24_000, 42_000]);
     expect(TUNING.resistance.Albedo.rings).toEqual([1_000, 18_000, 35_000]);
-    expect(TUNING.resistance.Albedo.sanctums).toEqual({ Mercury: 4 / 3, Venus: 1, Mars: 16, Jupiter: 80, Saturn: 60 });
+    expect(TUNING.resistance.Albedo.sanctums).toEqual({ Mercury: 4 / 3, Venus: 1, Mars: 20, Jupiter: 80, Saturn: 60 });
     expect(TUNING.saturnJelly).toBe(555);
   });
 });
@@ -368,8 +370,11 @@ describe('the Albedo arc over 60h (#75)', () => {
     // 7 and 42, and seed 7's ♂ moves to 29.2h, hive 5 (docs/build-log.md, #125).
     // Re-recorded by #133 (Nigredo's and Albedo's tables re-derived for paths by contact): the plain player unseals ♂
     // in hive 3 on every seed and reaches the ♄ sanctum at 53.3–59.2h on every seed (docs/build-log.md, #133).
-    plain: { 1: [600, 1150, 1750, 3350], 4: [550, 1000, 1050, 3200], 5: [600, 1150, 2400, 3300], 7: [550, 1200, 1750, 3550], 42: [600, 1100, 1200, 3400] },
-    searching: { 1: [700, 1100, 1150, 3350], 4: [700, 1000, 900, 3450], 5: [650, 1200, 2150, 3500], 7: [500, 700, 1150, null], 42: [550, 850, 1150, 3350] },
+    // Re-recorded by #135 (☉'s practice, ♂ ×20 and Nigredo re-derived): seed 4's ♂ moves to hive 3 at 17.5h; the
+    // searching player works the ☉ habit too here (the default rotation), and still unseals ♂ no more than a hive
+    // before the plain player (docs/build-log.md, #135).
+    plain: { 1: [600, 1150, 1750, 3350], 4: [600, 1050, 1750, 3300], 5: [600, 1150, 2400, 3300], 7: [550, 1200, 1750, 3550], 42: [600, 1100, 1200, 3400] },
+    searching: { 1: [650, 1350, 1700, null], 4: [700, 900, 950, 3400], 5: [750, 1100, 1150, 3500], 7: [550, 750, 1200, null], 42: [650, 950, 1250, 3400] },
   } as const;
   const runs = new Map<string, ReturnType<typeof runPace>>();
   const run = (player: 'plain' | 'searching', seed: number) => {

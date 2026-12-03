@@ -323,14 +323,15 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
   },
   // v27: a planet holds one practice (spec 14, #117, ADR 0011). The planets
   // holding a habit count as held since the bivouac, as if one had just
-  // ended. A save with a habit on ☉, or a planet holding several, opens the
-  // one-time Re-attunement; its archived habits and their history are kept.
+  // ended. A save with a planet holding several opens the one-time
+  // Re-attunement; its archived habits and their history are kept. A habit
+  // on ☉ keeps the rules since ADR 0013.
   26: (blob) => {
     if (!isPlain(blob.state)) return { ...blob, version: 27 };
     const { habits } = blob.state;
     const planets = (Array.isArray(habits) ? habits : []).filter((h) => isPlain(h) && h.archived !== true).map((h) => (h as Plain).planet);
-    const heldSinceBivouac = [...new Set(planets.filter((p) => p !== 'Sun'))];
-    const reattunement = planets.includes('Sun') || new Set(planets).size !== planets.length;
+    const heldSinceBivouac = [...new Set(planets)];
+    const reattunement = new Set(planets).size !== planets.length;
     return { ...blob, version: 27, state: { ...blob.state, heldSinceBivouac, reattunement } };
   },
   // v28: Dignity (spec 14, #118), a planet's standing in this hive. A v27
