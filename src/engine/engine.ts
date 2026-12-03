@@ -165,10 +165,10 @@ function applyAction(state: GameState, action: Action): GameState {
 
 /**
  * Honey credited at `at`, the one transition for the three ways it happens:
- * a focus session's end, a breather's end, a report answered Working. The
- * ending first, then auto-swarm, then auto-buy (on the new hive when it
- * swarmed). Below `permits`: an end by the clock is never refused, as time
- * passing ends a session even in the Bivouac.
+ * a focus session's end (credited when it was visible), a breather's end, a
+ * report answered Working. The ending first, then auto-swarm, then auto-buy
+ * (on the new hive when it swarmed). Below `permits`: an end by the clock is
+ * never refused, as time passing ends a session even in the bivouac.
  */
 function honeyCredited(state: GameState, credit: 'endFocus' | 'endBreather' | 'working', at: number): GameState {
   const ended = credit === 'endFocus' ? endFocus(state, at) : credit === 'endBreather' ? endBreather(state, at) : answerHonesty(state, true);

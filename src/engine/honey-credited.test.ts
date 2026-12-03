@@ -20,35 +20,31 @@ function swarming(): GameState {
   return { ...s, abyssCrossed: true, autoSwarm: { on: true, threshold: D(6) }, autoBuy: true, hive: { ...s.hive, cells, conquered: ring1 } };
 }
 
-const games: [string, () => GameState][] = [
-  ['auto-buy', buying],
-  ['auto-swarm', swarming],
+/** Each game with what its end must have done: bought ♌, or swarmed. */
+const games: [string, () => GameState, (ended: GameState) => void][] = [
+  ['auto-buy', buying, (ended) => expect(ended.zodiac.Leo).toBeGreaterThan(0)],
+  ['auto-swarm', swarming, (ended) => expect(ended.swarms).toBe(swarming().swarms + 1)],
 ];
 
 describe('honey credited at an end', () => {
-  it.each(games)('a focus session running out by itself ends as End focus at that instant does (%s)', (_, game) => {
+  it.each(games)('a focus session running out by itself ends as End focus at that instant does (%s)', (_, game, effect) => {
     // Overrun off: the 25-minute session ends by itself at its plan.
     const s = { ...startFocus(game(), 0), clock: 0, overrun: false };
     const end = 25 * 60_000;
     const byItself = advanceTo(s, end);
     const ended = apply({ ...advance(s, end / 1000, 'focus'), clock: end }, { type: 'endFocus', at: end });
     expect(byItself.session.mode).toBe('tending');
+    effect(byItself);
     expect(byItself).toEqual(ended);
   });
 
-  it.each(games)('a breather running out by itself ends as End breather at that instant does (%s)', (_, game) => {
+  it.each(games)('a breather running out by itself ends as End breather at that instant does (%s)', (_, game, effect) => {
     const s = { ...apply({ ...game(), banked: 300 }, { type: 'takeBreather', at: 0 }), clock: 0 };
     const end = 300_000;
     const byItself = advanceTo(s, end);
     const ended = apply({ ...advance(s, end / 1000, 'breather'), clock: end }, { type: 'endBreather', at: end });
     expect(byItself.session.mode).toBe('tending');
+    effect(byItself);
     expect(byItself).toEqual(ended);
-  });
-
-  it('the ends credit, swarm and buy', () => {
-    const focus = advanceTo({ ...startFocus(swarming(), 0), clock: 0, overrun: false }, 25 * 60_000);
-    expect(focus.swarms).toBe(swarming().swarms + 1);
-    const breather = advanceTo({ ...apply({ ...buying(), banked: 300 }, { type: 'takeBreather', at: 0 }), clock: 0 }, 300_000);
-    expect(breather.zodiac.Leo).toBeGreaterThan(0);
   });
 });
