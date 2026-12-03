@@ -2807,16 +2807,18 @@ Albedo's ring 3, ♃ and ♄, `saturnJelly`, `abyssJelly`, Citrinitas's and Rube
 - **Cost**: a trial layout with no target now routes the hive once more. The searching player's 20h run on seed 5 went from about 5s to about 21s (32 conquests against 21 before, so part of that is a bigger game), and `swarm.test.ts`'s twin 20h searching runs were given 180s.
 - **Tests** that read a layout's rates with nothing diverted now set the target aside on a qliphah no glyph reaches (`aside` and `laidOut`, `target.test-helper.ts`), through `target`: dropping it would not last, since focus begins by choosing one. Where every qliphah would take diversion, `aside` drops the target from the state, which holds only for reading rates. `run.test.ts`'s baseline player sets it aside too, so the opening hive keeps its cells.
 
-**Pace** (plain, credited hours, hive; integration head at 506f4c8 → this ticket, before #135's tables): the times moved, against the spec's expectation that they would not.
+**Pace** (plain, credited hours, hive; the integration head with #135's tables at dc8b5d3 → this ticket on top of it): the times moved, against the spec's expectation that they would not.
 
 | Seed | ♀ (6–9h) | First swarm (8–10h) | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum reached (50–60h) | ♄ unsealed (60h ± 3h) | Abyss crossed (125–145h) | The Stone (235–265h) |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 7.5 | 10.0 | 19.2, h3 → 16.7, h2 | 29.2, h5 → 52.5, h9 | 55.8 → **60.8** | 58.3 → **64.2**, h10 | 140.0 → **145.8**, h15 | 250.0 → 260.8, h23 |
-| 4 | 7.5 → 8.3 | 9.2 → **10.8** | 16.7, h3 → 15.8, h2 | 17.5, h3 → **14.2**, h2 | 53.3 → **61.7** | 60.8 → **68.3** | 140.0 → 145.0 | 246.7 → 258.3, h21 |
-| 5 | 6.7 | 10.0 | 19.2 → 21.7, h3 | 40.0, h7 → **70.0**, h14 | 55.0 → **78.3** | 60.8 → **80.0**, h15 | 135.0 → **150.0**, h19 | 251.7 → **268.3**, h27 |
-| 7 | 6.7 | 9.2 | 20.0 → 24.2, h3 | 29.2 → 35.8, h5 | 59.2 → **68.3** | 61.7 → **73.3** | 140.0 → **155.0** | 243.3 → **268.3** |
-| 42 | 6.7 | 10.0 | 18.3 → 20.8, h3 | 20.0, h3 → 30.8, h5 | 56.7 → 55.8 | 59.2 → **56.7** | 142.5 → 145.0 | 253.3 → 259.2 |
+| 1 | 7.5 | 10.0 | 19.2, h3 → 16.7, h2 | 29.2, h5 → 47.5, h8 | 55.8 → **61.7** | 58.3 → 62.5, h10 | 138.3 → 144.2, h15 | 249.2 → 253.3, h23 |
+| 4 | 7.5 | 10.0 | 17.5, h3 → 15.0, h2 | 29.2, h5 → **13.3**, h2 | 55.0 → **61.7** | 61.7 → **68.3**, h8 | 133.3 → 145.0, h13 | 237.5 → 258.3 |
+| 5 | 6.7 | 10.0 | 19.2 → 21.7, h3 | 40.0, h7 → 52.5, h9 | 55.0 → 57.5 | 60.0 → 60.0, h10 | 135.0 → **150.0**, h15 | 246.7 → **not by 270h** |
+| 7 | 6.7 | 9.2 | 20.0 → 24.2, h3 | 29.2 → 35.8, h5 | 59.2 → **68.3** | 61.7 → **73.3** | 135.8 → **153.3** | 238.3 → 258.3 |
+| 42 | 6.7 | 10.0 | 18.3 → 20.8, h3 | 20.0, h3 → 30.8, h5 | 56.7 → 55.8 | 59.2 → **56.7** | 139.2 → 143.3 | 252.5 → 256.7 |
+
+The same runs before #135's tables (on 506f4c8) moved alike: ♃ to 52.5h (seed 1) and 70.0h (seed 5), ♄ unsealed to 64.2–80.0h on seeds 1, 4, 5 and 7, the crossing to 145–155h.
 
 **Why they move**: the plain player keeps "a target something diverts into" and otherwise targets by its own order: nearest ring, nearest the Goal's sanctum, least resistance left. Before, the hive chose only after a conquest; a tending that began with no target was the player's to order. Now the player's placement moves run first and the hive chooses by least resistance left during them, so the targeting move finds a target already set and keeps it. The player's ring-and-sanctum order is skipped wherever a tending began with none.
 
-**Not done**: the tables were not re-derived. #135 re-derives the same tables for ☉ Dignity at the same time, so they should be re-derived once, on top of both tickets. The other lever is a plain-player rule (ADR 0005): keep only a target the tending began with, so the player orders a hive-chosen target as it did before. Either is a decision for the spec, not this ticket.
+**Not done**: the tables were not re-derived, and the pace pins in `registry.test.ts` and `registry.citrinitas.test.ts` were not re-recorded, so they fail. Re-recording them to off-target hours would only be undone by a re-derivation. #135 has just re-derived the tables for ☉ Dignity, so the next derivation runs on top of both tickets. The other lever is a plain-player rule (ADR 0005): keep only a target the tending began with, so the player orders a hive-chosen target as it did before. Either is a decision for the spec, not this ticket.
