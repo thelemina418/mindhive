@@ -2752,3 +2752,27 @@ The maintainer ruled (2026-12-02) that the re-derivation happens in this spec. T
 **Pins re-recorded**: `registry.test.ts` (the review-fix runs, First swarm and the Albedo arc, both players), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones), `run.test.ts` (seed 42 swarms at 10.0h), and three engine and UI pins of resistance: `generate.test.ts` (Nigredo's table), `shells.test.ts` (the Nigredo and Albedo hive digests; with every resistance left out their draws are unchanged), `Inspector.test.tsx` (a ring-2 qliphah reads 7 000) and `swarm.test.tsx` (its fixture's 600 jelly now passes the ♄ gate, so it pays 500). **Restored**: the crossing inside 125–145h and ♄ unsealed inside 60h ± 3h (skipped since #110), the Stone inside 235–265h and the searching guard on seed 7 (skipped since #125). A test holds the new Nigredo and Albedo tables and `saturnJelly`.
 
 **Scan method**: as #89, scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones on seeds 1, 4, 5, 7 and 42, about 150 tables in all. Nigredo ran to 12h. Albedo ran to 30–72h, logging each swarm's hour and royal jelly paid. The chosen table ran to 270h.
+
+## 16: ☉'s practice, the side column at half screen, the map-edge toolbar
+
+### #136 The hive always has a target
+
+**Built**: whenever the hive has no target, it chooses one by the least-resistance-left rule: after a conquest as before, after any placement, move, swap or removal in tending (`layout` in `engine.ts`), and as focus or a breather begins (`begun`, which leaves a refused begin the very same state). `clearTarget` is gone from the engine, and `Clear target` from the Inspector, which offers no control on the target itself. The Conquest Grimoire entry says the hive chooses. A target the player chose stays until it is conquered or replaced.
+
+- **`autoTargeted(state)`** (`conquest.ts`) returns the hive with the chosen target, the very object it was routed on, so its rates stay cached. `nextAutoTarget` reads it. It routes only qliphoth some glyph reaches (`reachesTarget`, the only glyphs that divert), least left first, and stops at the first that diverts. The pick is unchanged.
+- **Cost**: a trial layout with no target now routes the hive once more. The searching player's 20h run on seed 5 went from about 5s to about 21s (32 conquests against 21 before, so part of that is a bigger game), and `swarm.test.ts`'s twin 20h searching runs were given 180s.
+- **Tests** that read a layout's rates with nothing diverted now set the target aside on a qliphah no glyph reaches (`aside` and `laidOut`, `target.test-helper.ts`), through `target`: dropping it would not last, since focus begins by choosing one. Where every qliphah would take diversion, `aside` drops the target from the state, which holds only for reading rates. `run.test.ts`'s baseline player sets it aside too, so the opening hive keeps its cells.
+
+**Pace** (plain, credited hours, hive; integration head at 506f4c8 → this ticket, before #135's tables): the times moved, against the spec's expectation that they would not.
+
+| Seed | ♀ (6–9h) | First swarm (8–10h) | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum reached (50–60h) | ♄ unsealed (60h ± 3h) | Abyss crossed (125–145h) | The Stone (235–265h) |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 7.5 | 10.0 | 19.2, h3 → 16.7, h2 | 29.2, h5 → 52.5, h9 | 55.8 → **60.8** | 58.3 → **64.2**, h10 | 140.0 → **145.8**, h15 | 250.0 → 260.8, h23 |
+| 4 | 7.5 → 8.3 | 9.2 → **10.8** | 16.7, h3 → 15.8, h2 | 17.5, h3 → **14.2**, h2 | 53.3 → **61.7** | 60.8 → **68.3** | 140.0 → 145.0 | 246.7 → 258.3, h21 |
+| 5 | 6.7 | 10.0 | 19.2 → 21.7, h3 | 40.0, h7 → **70.0**, h14 | 55.0 → **78.3** | 60.8 → **80.0**, h15 | 135.0 → **150.0**, h19 | 251.7 → **268.3**, h27 |
+| 7 | 6.7 | 9.2 | 20.0 → 24.2, h3 | 29.2 → 35.8, h5 | 59.2 → **68.3** | 61.7 → **73.3** | 140.0 → **155.0** | 243.3 → **268.3** |
+| 42 | 6.7 | 10.0 | 18.3 → 20.8, h3 | 20.0, h3 → 30.8, h5 | 56.7 → 55.8 | 59.2 → **56.7** | 142.5 → 145.0 | 253.3 → 259.2 |
+
+**Why they move**: the plain player keeps "a target something diverts into" and otherwise targets by its own order: nearest ring, nearest the Goal's sanctum, least resistance left. Before, the hive chose only after a conquest; a tending that began with no target was the player's to order. Now the player's placement moves run first and the hive chooses by least resistance left during them, so the targeting move finds a target already set and keeps it. The player's ring-and-sanctum order is skipped wherever a tending began with none.
+
+**Not done**: the tables were not re-derived. #135 re-derives the same tables for ☉ Dignity at the same time, so they should be re-derived once, on top of both tickets. The other lever is a plain-player rule (ADR 0005): keep only a target the tending began with, so the player orders a hive-chosen target as it did before. Either is a decision for the spec, not this ticket.
