@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { apply, initialState, keyOf, type Action, type GameState, type Hex } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';
+import { FIXTURES } from '../fixtures/fixtures';
 import { gesture, type Hold } from './hold';
 
 const A: Hex = { q: 1, r: 0 };
@@ -14,7 +15,7 @@ function opened(...cells: Hex[]): GameState {
   const extra = Object.fromEntries(cells.map((c) => [keyOf(c), { kind: 'open' } as const]));
   return {
     ...s,
-    hive: { ...s.hive, maxRadius: 4, cells: { ...s.hive.cells, ...extra }, allowance: { planets: { Sun: 3, Moon: 3, Mercury: 2 }, sigils: {} } },
+    hive: { ...s.hive, maxRadius: 4, cells: { ...s.hive.cells, ...extra }, allowance: { planets: { Sun: 3, Moon: 3, Mercury: 2 }, sigils: { Conduit: 1 } } },
   };
 }
 const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
@@ -40,6 +41,12 @@ describe('the held-glyph gesture', () => {
     const full = run(s, { type: 'place', variety: 'Sol', cell: A, at: 0 });
     expect(gesture(full, NONE, AT).pick('Sol')).toEqual({ ...NONE, actions: [] });
     expect(gesture(full, NONE, AT).press({ from: 'allowance', variety: 'Sol' })).toEqual({ ...NONE, actions: [] });
+  });
+
+  it('picks a sigil from its allowance, and puts it down picked again', () => {
+    const conduit = { from: 'sigils', sigil: 'Conduit' } as const;
+    expect(gesture(tending(), NONE, AT).pickSigil('Conduit')).toEqual({ ...NONE, picked: conduit, actions: [] });
+    expect(gesture(tending(), { ...NONE, picked: conduit }, AT).pickSigil('Conduit')).toEqual({ ...NONE, actions: [] });
   });
 
   it('places the held glyph on a free cell, inspecting it', () => {
@@ -82,6 +89,11 @@ describe('the held-glyph gesture', () => {
     expect(gesture(solOnA(), hold, AT).drop(C)).toEqual({ ...hold, inspected: C, actions: [{ type: 'move', from: A, to: C, at: AT }] });
   });
 
+  it('swaps a dragged glyph dropped on another glyph', () => {
+    const hold = { ...NONE, drag: { from: 'cell', cell: A } } as const;
+    expect(gesture(solOnALunaOnB(), hold, AT).drop(B)).toEqual({ ...hold, inspected: B, actions: [{ type: 'swap', a: A, b: B, at: AT }] });
+  });
+
   it('does nothing on a drop where permits refuses', () => {
     const hold = { ...NONE, drag: { from: 'allowance', variety: 'Sol' } } as const;
     // A cell that is not open: the engine does not permit placing there.
@@ -105,11 +117,12 @@ describe('the held-glyph gesture', () => {
   it('does nothing but inspect while placing waits', () => {
     const picked = { ...NONE, picked: { from: 'allowance', variety: 'Sol' } } as const;
     const dragged = { ...NONE, drag: { from: 'cell', cell: A } } as const;
-    for (const s of [focusing(), breather()]) {
+    for (const s of [focusing(), breather(), FIXTURES.bivouac!()]) {
       expect(gesture(s, NONE, AT).pick('Sol')).toEqual({ ...NONE, actions: [] });
       expect(gesture(s, NONE, AT).pickSigil('Conduit')).toEqual({ ...NONE, actions: [] });
       expect(gesture(s, picked, AT).cell(A)).toEqual({ ...picked, inspected: A, actions: [] });
       expect(gesture(s, NONE, AT).planet('Sun')).toEqual({ ...NONE, inspected: 'Sun', actions: [] });
+      expect(gesture(s, NONE, AT).double(A)).toEqual({ ...NONE, actions: [] });
       expect(gesture(s, NONE, AT).press({ from: 'cell', cell: A })).toEqual({ ...NONE, actions: [] });
       expect(gesture(s, dragged, AT).drop(C)).toEqual({ ...dragged, actions: [] });
       expect(gesture(s, dragged, AT).returned()).toEqual({ ...dragged, actions: [] });

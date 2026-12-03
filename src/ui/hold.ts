@@ -1,5 +1,5 @@
 /**
- * The held-glyph gesture (spec 12, spec 16): picking a glyph up from the
+ * The held-glyph gesture (spec 12, The held glyph; spec 16): picking a glyph up from the
  * allowance, a sigil allowance or a cell, putting it down, placing, moving and
  * swapping it, by click or by drag. Pure: each press, release, drop and return
  * gives the next hold and the actions to dispatch. `App` wires its signals and
@@ -32,7 +32,7 @@ export interface Step extends Hold {
 }
 
 /** Whether the player may arrange the hive now: placing waits for nothing (not in focus, a breather or the bivouac). */
-export const arranging = (state: GameState): boolean => waitsFor(state, 'place') === null;
+const arranging = (state: GameState): boolean => waitsFor(state, 'place') === null;
 
 /** The glyph shown as held: the one dragged, else the one picked, and nothing while placing waits. */
 export function shownOf(state: GameState, hold: Pick<Hold, 'picked' | 'drag'>): Picked | null {
@@ -43,7 +43,7 @@ export function shownOf(state: GameState, hold: Pick<Hold, 'picked' | 'drag'>): 
 export const canGo = (state: GameState, glyph: Picked, cell: Hex): boolean => permits(state, placingIntent(state, glyph, cell)) === true;
 
 /** Whether any of `source` is left to pick up. Only an allowance runs out; a cell's glyph is always there to lift. */
-function left(state: GameState, source: Picked): boolean {
+function remains(state: GameState, source: Picked): boolean {
   if (source.from === 'allowance') return remaining(state, CATALOGUE[source.variety].planet) > 0;
   if (source.from === 'sigils') return remainingSigils(state, source.sigil) > 0;
   return true;
@@ -51,9 +51,9 @@ function left(state: GameState, source: Picked): boolean {
 
 /** The gesture's transitions from `hold` in `state`, each action stamped `at`. */
 export function gesture(state: GameState, hold: Hold, at: number) {
-  const on = arranging(state);
+  const arranges = arranging(state);
   // While placing waits nothing is held, though what was picked stays picked.
-  const held = on ? hold.picked : null;
+  const held = arranges ? hold.picked : null;
   const step = (change: Partial<Hold> = {}, ...actions: Action[]): Step => ({ ...hold, ...change, actions });
   /** A glyph picked up from the hive goes back to the allowance. */
   const putBack = (cell: Hex): Step => step({ picked: null }, { type: 'remove', cell, at });
@@ -62,10 +62,10 @@ export function gesture(state: GameState, hold: Hold, at: number) {
 
   /** Picks `source` from its allowance, or puts down the same one, or returns a glyph held from the hive. */
   const pickFrom = (source: Exclude<Picked, { from: 'cell' }>): Step => {
-    if (!on) return step();
+    if (!arranges) return step();
     if (held?.from === 'cell') return putBack(held.cell);
     const same = source.from === 'allowance' ? held?.from === 'allowance' && held.variety === source.variety : held?.from === 'sigils' && held.sigil === source.sigil;
-    return step({ picked: same || !left(state, source) ? null : source });
+    return step({ picked: same || !remains(state, source) ? null : source });
   };
 
   return {
@@ -78,7 +78,7 @@ export function gesture(state: GameState, hold: Hold, at: number) {
       const was = hold.inspected === null ? null : inspectedCell(hold.inspected);
       const again = touch && was !== null && keyOf(was) === keyOf(cell);
       const target = again ? targets(cell) : [];
-      if (!on) return step({ inspected: cell }, ...target);
+      if (!arranges) return step({ inspected: cell }, ...target);
       // A glyph or a sigil: either is picked up, moved and swapped alike.
       const glyph = state.hive.contents[keyOf(cell)];
       // A glyph picked up from the hive, clicked onto another glyph: they swap.
@@ -95,7 +95,7 @@ export function gesture(state: GameState, hold: Hold, at: number) {
 
     /** A double-click on `cell`: it targets a qliphah (spec 15) and, while arranging, picks up a glyph or sigil (spec 16). */
     double(cell: Hex): Step {
-      const picks = on && state.hive.contents[keyOf(cell)] !== undefined;
+      const picks = arranges && state.hive.contents[keyOf(cell)] !== undefined;
       return step(picks ? { picked: { from: 'cell', cell } } : {}, ...targets(cell));
     },
 
@@ -113,27 +113,27 @@ export function gesture(state: GameState, hold: Hold, at: number) {
      */
     planet(planet: Planet): Step {
       const varieties = availableVarieties(state, planet);
-      const folds = on && held?.from !== 'cell' && varieties[1] !== undefined && hold.inspected === planet;
+      const folds = arranges && held?.from !== 'cell' && varieties[1] !== undefined && hold.inspected === planet;
       const inspected = folds ? null : planet;
-      if (!on) return step({ inspected });
+      if (!arranges) return step({ inspected });
       if (held?.from === 'cell') return { ...putBack(held.cell), inspected };
       if (varieties.length === 1) return { ...pickFrom({ from: 'allowance', variety: varieties[0]! }), inspected };
       return step({ inspected });
     },
 
     /** Pressing on a glyph or sigil starts a drag of it, while placing waits for nothing and some is left. */
-    press: (source: Picked): Step => step(on && left(state, source) ? { drag: source } : {}),
+    press: (source: Picked): Step => step(arranges && remains(state, source) ? { drag: source } : {}),
 
     /** Releasing a drag over `cell` places, moves or swaps the glyph there, if it can go there, and inspects the cell. */
     drop(cell: Hex): Step {
-      const source = on ? hold.drag : null;
+      const source = arranges ? hold.drag : null;
       if (!source || !canGo(state, source, cell)) return step();
       return step({ picked: null, inspected: cell }, placing(state, source, cell, at));
     },
 
     /** Releasing a drag from the hive over the planet row takes the glyph off, back into the allowance. */
     returned(): Step {
-      const source = on ? hold.drag : null;
+      const source = arranges ? hold.drag : null;
       return source?.from === 'cell' ? putBack(source.cell) : step();
     },
 
