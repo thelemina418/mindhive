@@ -2,6 +2,33 @@
 
 The fourth arc, built by spec 08 (`docs/spec/08-rubedo.md`, issue #49). Every improvised number and effect of Rubedo is recorded here. `mechanics-citrinitas.md`, `mechanics-albedo.md` and `mechanics-nigredo.md` still hold everything Rubedo leaves as it was.
 
+## Resistance
+
+The current values of `TUNING.resistance.Rubedo`, each × `swarmFactor`^swarms. `src/engine/tuning-docs.test.ts` checks this table against `TUNING`, so a change to either must change both. Any other resistance table in this doc records how the values were derived, and is history.
+
+<!-- tuning:resistance -->
+| Cell | Multiple | Resistance |
+|---|---|---|
+| Ring 1 | | 1 000 |
+| Ring 2 | | 18 000 |
+| Ring 3 | | 40 000 |
+| Ring 4 | | 100 000 |
+| Ring 5 | | 250 000 |
+| ☿ sanctum | ×4/3 of ring 2 | 24 000 |
+| ♀ sanctum | ×1 of ring 2 | 18 000 |
+| ♂ sanctum | ×45 of ring 3 | 1 800 000 |
+| ♃ sanctum | ×60 of ring 3 | 2 400 000 |
+| Supernals sanctum | ×60 000 of ring 4 | 6 000 000 000 |
+| ☽ shell | ×1 of ring 4 | 100 000 |
+| ☿ shell | ×1.02 of ring 4 | 102 000 |
+| ♀ shell | ×1.05 of ring 4 | 105 000 |
+| ☉ shell | ×1.1 of ring 4 | 110 000 |
+| ♂ shell | ×1.3 of ring 4 | 130 000 |
+| ♃ shell | ×1.6 of ring 4 | 160 000 |
+| Swarm factor | ×1.05 per swarm | |
+
+Rubedo's Supernals cell is laid open, so its multiple is never read; it stays in the table because `TUNING` keeps it.
+
 ## The arc (#50)
 
 - `arcOf(state)` is Rubedo from the moment the Abyss is crossed (`abyssCrossed`), whatever else holds. It reads only `swarms`, `unsealed` and `abyssCrossed` (ADR 0006); a state without `abyssCrossed` reads as not crossed. A version-18 save with the Abyss crossed loads straight into Rubedo, with no migration.
