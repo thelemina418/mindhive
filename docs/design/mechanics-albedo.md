@@ -188,7 +188,7 @@ Five new paths by the Golden Dawn attributions (#72). Each is active, and scaled
 - **Yod**: every source's emission ×(1 + 0.1 × strength × its ring), after Ayin's boost. A layout factor, linear in the ring (ADR 0004). A Zeus in a component with a Sol always brings Yod, so no ♃-free reference isolates Zeus's ×1.5: the Zeus tests' ratios carry Yod's factor.
 - **Kaph**: each sealed cell of the outer ring bordering a glyph drains 5% × (1 − 0.5 × strength) of the qi leaving it, never below none; other qliphoth drain as before. Undrained qi also raises what a glyph diverts.
 - **Mem**: when a target is conquered, each sealed cell within the radius beside it counts 10% × strength of its own resistance as absorbed, added to what it holds and never past its resistance. Mem is read from the layout at the conquest. In Albedo the automated pick, made just after, sees their lower remaining resistance.
-- **Inspector**: a path's letter on the map is clickable (in focus and breathers, where path lines show) and inspects the path: `ט Teth · ♃–♂ · Strength`, its effect sentence, and `Active · ×1.34` (strength floored to hundredths) or `Not active`. This applies to all eleven paths.
+- **Inspector**: a path's letter is clickable, in the Paths strip or on the map while the path is highlighted and drawn (spec 13), and inspects the path: `ט Teth · ♃–♂ · Strength`, its effect sentence, and `Active · ×1.34` (strength floored to hundredths) or `Not active`. This applies to all eleven paths.
 - **Grimoire**: the Paths entry says where ♂'s and ♃'s paths act and that the letter can be clicked.
 
 ## Pace runner
