@@ -4,7 +4,8 @@
  */
 import { TUNING } from './catalogue';
 import { VARIETIES, VARIETY_FROM_ARC, type Planet, type Variety } from './hive';
-import { arcOf, arcReached, arcRules } from './arc';
+import { ARC_ORDER, arcOf, arcReached, arcRules, CITRINITAS_PLANET } from './arc';
+import type { BuiltArc } from './catalogue';
 import type { GameState } from './state';
 
 /**
@@ -42,6 +43,37 @@ export function availableVarieties(state: Judged, planet: Planet): readonly Vari
   return (VARIETIES[planet] ?? [])
     .slice(0, arcRules(arc).varieties)
     .filter((v, i) => (i === 0 || level >= TUNING.varietyLevels[i - 1]!) && reached(v));
+}
+
+/**
+ * When a variety is granted: its planet, its place in `VARIETIES[planet]`
+ * (`ordinal`, from 1), and the arc it comes in. A later variety (ordinal 2 or
+ * 3) also has its variety level; a first has none, being granted with its
+ * planet's first allowance.
+ */
+export interface VarietyGrant {
+  readonly planet: Planet;
+  readonly ordinal: number;
+  readonly level?: number;
+  readonly arc: BuiltArc;
+}
+
+/**
+ * A variety's grant, derived from where `availableVarieties` reads it: its
+ * place in `VARIETIES`, `TUNING.varietyLevels`, and the latest of the first arc
+ * whose `ArcRules.varieties` reaches its place, its `VARIETY_FROM_ARC`, and
+ * Citrinitas for ♄'s, since unsealing ♄ begins it.
+ */
+export function varietyGrant(variety: Variety): VarietyGrant {
+  const [planet, varieties] = (Object.entries(VARIETIES) as [Planet, readonly Variety[]][]).find(([, vs]) => vs.includes(variety))!;
+  const ordinal = varieties.indexOf(variety) + 1;
+  const from = [
+    ARC_ORDER.find((a) => arcRules(a).varieties >= ordinal)!,
+    VARIETY_FROM_ARC[variety] ?? 'Nigredo',
+    planet === CITRINITAS_PLANET ? 'Citrinitas' : 'Nigredo',
+  ] as const;
+  const arc = from.reduce((a, b) => (arcReached(a, b) ? a : b));
+  return ordinal === 1 ? { planet, ordinal, arc } : { planet, ordinal, level: TUNING.varietyLevels[ordinal - 2]!, arc };
 }
 
 /** The planets with any glyph allowance, base or earned by level. */

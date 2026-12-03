@@ -3,7 +3,7 @@
  * appeared in play, and which the player has opened. The entries' words live
  * in the UI; here are only the predicates that reveal them. Pure.
  */
-import { hexOf, ring, VARIETIES, type Planet } from './hive';
+import { hexOf, ring, VARIETIES, type Planet, type Variety } from './hive';
 import { isBreather, isSession, type GameState } from './state';
 import { PATHS, TUNING, type PathName } from './catalogue';
 import { hiveRates } from './routing';
@@ -242,7 +242,21 @@ const placed = (state: GameState, planet: Planet) =>
 /** Each path's predicate: whether it is active in the hive now. */
 const PATH_PREDICATES = Object.fromEntries((Object.keys(PATHS) as PathName[]).map((path) => [path, (s: GameState) => pathActive(s, path)])) as Record<PathName, (state: GameState) => boolean>;
 
-const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolean> = {
+/** A concept's reveal: whether the state shows it. */
+type Reveal = (state: GameState) => boolean;
+
+/** The fixed concepts that are a planet's second or third variety: their reveals are generated, never written by hand. */
+type LaterVariety = Exclude<Extract<(typeof CONCEPTS)[number], Variety>, 'Ares' | 'Zeus' | 'Kronos'>;
+
+/** Each second and third variety's reveal, from `VARIETIES`: it appears once granted. */
+export const VARIETY_REVEALS = Object.fromEntries(
+  (Object.entries(VARIETIES) as [Planet, readonly Variety[]][]).flatMap(([planet, varieties]) =>
+    varieties.slice(1).map((v) => [v, (s: GameState) => availableVarieties(s, planet).includes(v)]),
+  ),
+) as Record<LaterVariety, Reveal>;
+
+/** The reveals written by hand: every fixed concept's but the later varieties'. */
+export const REVEALS_BY_HAND: Record<Exclude<(typeof CONCEPTS)[number], LaterVariety>, Reveal> = {
   Heart: () => true,
   Qliphoth: () => true,
   // A locked qliphah within the arc's radius: on the map, so on the first screen of every first hive.
@@ -287,11 +301,6 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   'Away time': (s) => s.honesty !== null,
   // The first time any open sign is affordable; appeared only grows, so the row stays after honey is spent.
   Zodiac: anySignAffordable,
-  // A second variety, once granted: in Albedo, at its planet's first variety level.
-  Thoth: (s) => availableVarieties(s, 'Mercury').includes('Thoth'),
-  Selene: (s) => availableVarieties(s, 'Moon').includes('Selene'),
-  Helios: (s) => availableVarieties(s, 'Sun').includes('Helios'),
-  Ishtar: (s) => availableVarieties(s, 'Venus').includes('Ishtar'),
   // Once swarming is possible: ☿ and ♀ unsealed, for good.
   Swarm: (s) => swarmUnsealed(s.unsealed),
   // The first swarm, which pays the first jelly.
@@ -308,27 +317,14 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   Jupiter: (s) => s.hive.sanctums.Jupiter !== undefined,
   // ♃'s variety, once its sanctum is conquered.
   Zeus: (s) => s.unsealed.includes('Jupiter'),
-  // ♃'s second and third varieties, once granted: in Rubedo only, at ♃'s first and second variety levels.
-  Marduk: (s) => availableVarieties(s, 'Jupiter').includes('Marduk'),
-  Tzedek: (s) => availableVarieties(s, 'Jupiter').includes('Tzedek'),
   // The ♄ sanctum on the map: mapped beyond the radius once ♂ and ♃ are unsealed and the jelly is paid.
   Saturn: (s) => s.hive.sanctums.Saturn !== undefined,
   // ♄'s first variety, once its sanctum is conquered.
   Kronos: (s) => s.unsealed.includes('Saturn'),
-  // ♄'s second variety, once granted: in Citrinitas, at ♄'s first variety level.
-  Shabbathai: (s) => availableVarieties(s, 'Saturn').includes('Shabbathai'),
-  // ♄'s third variety, once granted: in Rubedo only, at ♄'s second variety level.
-  Kaiwan: (s) => availableVarieties(s, 'Saturn').includes('Kaiwan'),
   // The decans revealed: all 36 at once when ♄ is unsealed. Revealed decans are kept, so the entry is too.
   Decans: (s) => s.revealedDecans.length > 0,
   // The first time Spirit forms: a meeting with qi through it, or Spirit at the Heart.
   Spirit: (s) => spiritForms(hiveRates(s)),
-  // ☉'s third variety, once granted: in Citrinitas, at ☉'s second variety level.
-  Shemesh: (s) => availableVarieties(s, 'Sun').includes('Shemesh'),
-  // ☽ ☿ ♀'s third varieties, likewise.
-  Levanah: (s) => availableVarieties(s, 'Moon').includes('Levanah'),
-  Kokab: (s) => availableVarieties(s, 'Mercury').includes('Kokab'),
-  Nogah: (s) => availableVarieties(s, 'Venus').includes('Nogah'),
   // The Abyss, first drawn the moment ♄ is unsealed; the UI adds its coda once it is crossed.
   Abyss: (s) => abyssDrawn(s.hive),
   // The first averse shell to fall (#35); appeared only grows, so a swarm keeps the entry.
@@ -341,10 +337,9 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   Multiplicatio: (s) => s.stonesMade >= 1,
   // The first time a planet has Dignity this hive (spec 14); appeared only grows, so a swarm keeps the entry.
   Dignity: (s) => dignityPlanets(s).length > 0,
-  // ♂'s second and third varieties, once granted: in Rubedo only, at ♂'s variety levels.
-  Enyalios: (s) => availableVarieties(s, 'Mars').includes('Enyalios'),
-  Madim: (s) => availableVarieties(s, 'Mars').includes('Madim'),
 };
+
+const PREDICATES: Record<(typeof CONCEPTS)[number], Reveal> = { ...REVEALS_BY_HAND, ...VARIETY_REVEALS };
 
 /** Whether `path` is active in the state's layout and arc. */
 function pathActive(s: GameState, path: PathName): boolean {

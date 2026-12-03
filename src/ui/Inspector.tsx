@@ -48,34 +48,9 @@ import {
   type SigilKind,
   type QueenItem,
   type Sign,
-  type Variety,
 } from '../engine/engine';
 
 
-/** Each variety's single effect sentence, its numbers taken from TUNING. */
-const EFFECT: Record<Variety, string> = {
-  Sol: `Emits raw qi and multiplies passing qi ×${TUNING.sulphur}`,
-  Shemesh: `Emits qi; what it sends into the Heart arrives as ${ELEMENT_SYMBOL.Spirit} Spirit`,
-  Helios: 'Shines straight across empty cells to the next glyph or the Heart',
-  Luna: `Fixes ${percent(TUNING.salt)} of passing qi into Tide`,
-  Selene: `Fixes ${percent(TUNING.salt)} of each route beside it into Tide; no drain beside it in a breather`,
-  Levanah: `Fixes ${percent(TUNING.salt)} of passing qi into Tide; its tint reaches meetings two cells away`,
-  Hermes: 'Passes qi on without loss',
-  Thoth: 'Conducts across one empty cell in a straight line',
-  Kokab: 'Its qi carries every tint its route has taken, for meetings',
-  Aphrodite: 'Pulls adjacent sources’ qi through its route',
-  Ishtar: `Diverts into a target up to ${TUNING.ishtarReach} cells away`,
-  Nogah: 'Links to the six cells two steps away between the straight lines',
-  Ares: `Qi it diverts counts ×${TUNING.ares} against resistance`,
-  Enyalios: 'Diverts down any straight line of empty cells',
-  Madim: `Emits ${TUNING.madimKindling} qi/s per qliphah beside it`,
-  Zeus: `Each route through or beside him: qi ×${TUNING.zeus}`,
-  Marduk: `Each route within two cells of him: qi ×${TUNING.zeus}`,
-  Tzedek: `Beside a meeting: the qi leaving him and his neighbours is ${ELEMENT_SYMBOL.Spirit} Spirit`,
-  Kronos: 'Closed on two sides; leaves a crystal where its qi passes',
-  Shabbathai: 'Open only along its ring; leaves a crystal where its qi passes',
-  Kaiwan: 'Closed toward the Heart; leaves a crystal where its qi passes',
-};
 
 /** A crystal cell's line, whatever occupies it. */
 const CRYSTAL_LINE = `Crystal · ×${TUNING.crystal} on each route through it`;
@@ -296,7 +271,7 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
     ...(tint ? [`tints ${ELEMENT_SYMBOL[tint]}`] : []),
     ...(source ? ['source'] : []),
   ];
-  const lines = [name.join(' · '), EFFECT[variety], routeLine(k, state, rates)];
+  const lines = [name.join(' · '), CATALOGUE[variety].effect, routeLine(k, state, rates)];
   const made = rates.bySource[k];
   if (made && gt(made, 0)) lines.push(`Honey · ${fmtRate(made)}/s from this source`);
   if (info.store === 'Tide') lines.push(`Tide  ${fmt(state.tide)}  · releases in next breather`);

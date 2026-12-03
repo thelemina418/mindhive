@@ -30,8 +30,11 @@ export const inRubedo = (state: Pick<ArcFacts, 'abyssCrossed'>): boolean => !!st
 export function arcOf(state: ArcFacts): BuiltArc {
   if (inRubedo(state)) return 'Rubedo';
   if (state.swarms === 0) return 'Nigredo';
-  return state.unsealed.includes('Saturn') ? 'Citrinitas' : 'Albedo';
+  return state.unsealed.includes(CITRINITAS_PLANET) ? 'Citrinitas' : 'Albedo';
 }
+
+/** The planet whose unsealing begins Citrinitas, so none of its varieties comes sooner (`varietyGrant`). */
+export const CITRINITAS_PLANET = 'Saturn' satisfies Planet;
 
 /** The arcs in the order the game passes through them. */
 export const ARC_ORDER: readonly BuiltArc[] = ['Nigredo', 'Albedo', 'Citrinitas', 'Rubedo'];
