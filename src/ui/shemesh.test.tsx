@@ -40,7 +40,7 @@ describe('Shemesh in the UI', () => {
   it('has a Grimoire entry that names ☉ level 7, the Heart and Spirit', () => {
     const { title, body } = entryFor('Shemesh');
     expect(title).toBe('☉ Shemesh');
-    for (const part of ['☉ level 7', 'Heart', 'Spirit', 'no triplicity bonus', 'share the ☉ allowance']) expect(body).toContain(part);
+    for (const part of ['Shemesh is the third ☉ variety, granted at ☉ level 7 in Citrinitas.', 'Heart', 'Spirit', 'no triplicity bonus', 'Sol, Helios and Shemesh share the ☉ allowance']) expect(body).toContain(part);
   });
 
   it('words a variety-to-come entry as coming in a later arc, without claiming one variety per arc', () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import type { VNode } from 'preact';
-import { advance, apply, CONCEPTS, initialState, PATHS, reveal, ROUTES_ENTRY, PLANET_SYMBOL, TUNING, type Action, type Concept, type GameState, type Planet } from '../engine/engine';
+import { advance, apply, CONCEPTS, VARIETIES, varietyGrant, type Variety, initialState, PATHS, reveal, ROUTES_ENTRY, PLANET_SYMBOL, TUNING, type Action, type Concept, type GameState, type Planet } from '../engine/engine';
 import { App, type View } from './App';
 import { entryFor, Grimoire } from './Grimoire';
 import { findAll } from './vnode.test-helper';
@@ -359,5 +359,21 @@ describe('the Grimoire’s sections (spec 15)', () => {
     expect(html).toContain('· 6 yet to appear');
     // No hidden entry's name shows anywhere.
     for (const hidden of ['Route', 'Tide', 'Tithe', 'Abyss', 'Sanctum', 'Swarm', 'Stone', 'Planets']) expect(html, hidden).not.toContain(hidden);
+  });
+});
+
+/** Every second and third variety, in `VARIETIES` order. */
+const LATER = (Object.values(VARIETIES) as (readonly Variety[])[]).flatMap((vs) => vs.slice(1));
+
+describe('a later variety’s entry (#162)', () => {
+  it.each(LATER)('%s opens with its grant, from the catalogue and TUNING, and ends with the planet’s varieties granted so far', (variety) => {
+    const { planet, ordinal, arc } = varietyGrant(variety);
+    const glyph = PLANET_SYMBOL[planet];
+    const level = TUNING.varietyLevels[ordinal - 2];
+    const { body } = entryFor(variety as Concept);
+    expect(body.startsWith(`${variety} is the ${ordinal === 2 ? 'second' : 'third'} ${glyph} variety, granted at ${glyph} level ${level} in ${arc}. `)).toBe(true);
+    const sharing = VARIETIES[planet]!.slice(0, ordinal);
+    const names = `${sharing.slice(0, -1).join(', ')} and ${sharing.at(-1)}`;
+    expect(body.endsWith(` ${names} share the ${glyph} allowance; choose which to place.`)).toBe(true);
   });
 });

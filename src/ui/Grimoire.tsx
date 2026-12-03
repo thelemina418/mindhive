@@ -5,13 +5,34 @@ import { inHue } from './ElementSymbol';
 import { Hex, PathDiagram, Row } from './GrimoireDiagrams';
 import { OPENING_TEXT } from './Opening';
 import { textPresentation } from './glyph';
-import { grimoireSections, inRubedo, isPath, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type PathName, type Planet, TUNING } from '../engine/engine';
+import { grimoireSections, inRubedo, isPath, PLANET_SYMBOL, type Action, type CONCEPTS, type Concept, type GameState, type PathName, type Planet, TUNING, VARIETIES, varietyGrant, type Variety } from '../engine/engine';
 
 /** One Grimoire entry's words: at most about 80, and one small diagram where it helps. */
 export interface Entry {
   readonly title: string;
   readonly body: string;
   readonly diagram?: JSX.Element;
+}
+
+const ORDINAL = ['first', 'second', 'third'];
+
+/**
+ * A second or third variety's entry: its hand-written `prose` between two
+ * sentences from the catalogue (#162). The first names its grant, planet level
+ * and arc; the last names the planet's varieties granted up to it, which share
+ * the allowance.
+ */
+function laterVariety(variety: Variety, prose: string): Entry {
+  const grant = varietyGrant(variety);
+  if (grant.ordinal === 1) throw new Error(`${variety} is a first variety`);
+  const { planet, ordinal, level, arc } = grant;
+  const glyph = PLANET_SYMBOL[planet];
+  const sharing = (VARIETIES[planet] ?? []).slice(0, ordinal);
+  const names = `${sharing.slice(0, -1).join(', ')} and ${sharing.at(-1)}`;
+  return {
+    title: `${glyph} ${variety}`,
+    body: `${variety} is the ${ORDINAL[ordinal - 1]} ${glyph} variety, granted at ${glyph} level ${level} in ${arc}. ${prose} ${names} share the ${glyph} allowance; choose which to place.`,
+  };
 }
 
 /** The fixed entries. Plain, dry sentences in glossary terms (philosophy.md, Words). Paths have no entries of their own: they live on the Tree's (spec 15). */
@@ -103,22 +124,10 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
     title: 'Zodiac',
     body: `The zodiac is a row of twelve signs, bought with honey in tending, a level at a time. Each sign has a ruler, the planet it strengthens: each level adds +${Math.round(TUNING.zodiac.rulerBonus * 100)}% to its ruler’s multiplier, which applies once on every route through that planet’s glyphs. The three signs of one element form a triplicity, and each level adds +${Math.round(TUNING.zodiac.triplicityBonus * 100)}% honey to qi of its element. Raw qi counts as Fire. A sign whose ruler is sealed cannot be bought.`,
   },
-  Thoth: {
-    title: '☿ Thoth',
-    body: 'Thoth is the second ☿ variety, granted at ☿ level 3. It conducts in a straight line across one empty cell: a route may jump that cell, which counts as no distance, and glyphs either side of the jump touch for paths. It passes qi on without loss and tints it Air. Thoth and Hermes share the ☿ allowance; choose which to place.',
-  },
-  Selene: {
-    title: '☽ Selene',
-    body: `Selene is the second ☽ variety, granted at ☽ level 3. During focus she fixes ${Math.round(TUNING.salt * 100)}% of the qi on every route beside her into Tide, not only on the route through her, and tints the qi passing through her Water. She fixes from each route once. During a breather she fixes nothing, but the glyphs beside her, and she herself, are not drained. Selene and Luna share the ☽ allowance; choose which to place.`,
-  },
-  Helios: {
-    title: '☉ Helios',
-    body: `Helios is the second ☉ variety, granted at ☉ level 3. It is a source like Sol, emitting raw qi and multiplying it ×${TUNING.sulphur}, but its qi shines in a straight line across empty cells to the first glyph or sigil, or to the Heart, as one step. A qliphah stops the line. Glyphs at either end of the line touch for paths. Helios and Sol share the ☉ allowance; choose which to place.`,
-  },
-  Ishtar: {
-    title: '♀ Ishtar',
-    body: `Ishtar is the second ♀ variety, granted at ♀ level 3. She diverts into the target from up to ${TUNING.ishtarReach} cells away, where every other glyph must border it. Set back from the qliphoth, she escapes their drain and still feeds the conquest. She passes qi on without loss and tints it Water. Ishtar and Aphrodite share the ♀ allowance; choose which to place.`,
-  },
+  Thoth: laterVariety('Thoth', 'It conducts in a straight line across one empty cell: a route may jump that cell, which counts as no distance, and glyphs either side of the jump touch for paths. It passes qi on without loss and tints it Air.'),
+  Selene: laterVariety('Selene', `During focus she fixes ${Math.round(TUNING.salt * 100)}% of the qi on every route beside her into Tide, not only on the route through her, and tints the qi passing through her Water. She fixes from each route once. During a breather she fixes nothing, but the glyphs beside her, and she herself, are not drained.`),
+  Helios: laterVariety('Helios', `It is a source like Sol, emitting raw qi and multiplying it ×${TUNING.sulphur}, but its qi shines in a straight line across empty cells to the first glyph or sigil, or to the Heart, as one step. A qliphah stops the line. Glyphs at either end of the line touch for paths.`),
+  Ishtar: laterVariety('Ishtar', `She diverts into the target from up to ${TUNING.ishtarReach} cells away, where every other glyph must border it. Set back from the qliphoth, she escapes their drain and still feeds the conquest. She passes qi on without loss and tints it Water.`),
   Swarm: {
     title: 'Swarm',
     body: 'Once ☿ and ♀ are unsealed, the hive can swarm from tending. It pays royal jelly and leads into the bivouac, where the next hive waits to be founded with new qliphoth, each a little harder. Honey, Tide, placement, conquests and sign levels reset. Planet levels, attunements, focus time, unsealed planets, royal jelly and the Queen row are kept: an unsealed planet’s sanctum waits as an ordinary qliphah.',
@@ -143,14 +152,8 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
     title: '♂ Ares',
     body: `♂ is unsealed. Ares is a Sulphur glyph that tints the qi passing through it Fire. It helps only conquest: qi it diverts into the target counts ×${TUNING.ares} against the qliphah’s resistance, while the qi taken from its route, and so the honey forgone, is no more than any other glyph’s. It never multiplies honey. Ares is the glyph that can open a Fire-locked qliphah. Habits can now be attuned to ♂, and ♂ levels grant more Ares glyphs.`,
   },
-  Enyalios: {
-    title: '♂ Enyalios',
-    body: 'Enyalios is the second ♂ variety, granted at ♂ level 3 once the Abyss is crossed. It charges: besides the target beside it, it diverts into a target at the end of any straight line of empty cells from it, however long. Anything on the line stops the charge. It passes qi on without loss and tints it Fire. Ares and Enyalios share the ♂ allowance; choose which to place.',
-  },
-  Madim: {
-    title: '♂ Madim',
-    body: `Madim is the third ♂ variety, granted at ♂ level 7 once the Abyss is crossed. A source the qliphoth kindle: it emits ${TUNING.madimKindling} raw qi/s for each sealed cell beside it, none with none, then multiplies it like Sol and tints it Fire. Those qliphoth drain it too, and it dims as they are conquered. Ares, Enyalios and Madim share the ♂ allowance; choose which to place.`,
-  },
+  Enyalios: laterVariety('Enyalios', 'It charges: besides the target beside it, it diverts into a target at the end of any straight line of empty cells from it, however long. Anything on the line stops the charge. It passes qi on without loss and tints it Fire.'),
+  Madim: laterVariety('Madim', `A source the qliphoth kindle: it emits ${TUNING.madimKindling} raw qi/s for each sealed cell beside it, none with none, then multiplies it like Sol and tints it Fire. Those qliphoth drain it too, and it dims as they are conquered.`),
   Jupiter: {
     title: '♃ Jupiter',
     body: '♃’s sanctum is on a corner of ring 3, a cell that borders only one cell of ring 2, so a single glyph can divert into it. Conquering it unseals ♃ for good: its first glyph and its allowance, attunement for habits, and the signs it rules, ♐ Sagittarius and ♓ Pisces.',
@@ -159,14 +162,8 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
     title: '♃ Zeus',
     body: `♃ is unsealed. Zeus is a Sulphur glyph that tints the qi passing through it Air. The qi on any route that passes Zeus, or a glyph beside Zeus, is multiplied ×${TUNING.zeus}. Each route takes this once, however many such glyphs or Zeuses it passes. It comes from where Zeus stands, never from a level. Habits can now be attuned to ♃, and ♃ levels grant more Zeus glyphs.`,
   },
-  Marduk: {
-    title: '♃ Marduk',
-    body: `Marduk is the second ♃ variety, granted at ♃ level 3 in Rubedo. His Sulphur is Zeus’s, reaching farther: the qi on any route that passes within two cells of Marduk is multiplied ×${TUNING.zeus}, once per route, and never again with a Zeus. It comes from where Marduk stands, never from a level. He tints passing qi Fire. Zeus, Marduk and Tzedek share the ♃ allowance; choose which to place.`,
-  },
-  Tzedek: {
-    title: '♃ Tzedek',
-    body: 'Tzedek is the third ♃ variety, granted at ♃ level 7 in Rubedo, and carries Spirit. Where a meeting is at Tzedek or beside him, the meeting widens: the qi leaving Tzedek and every glyph beside him is Spirit, so more routes send Spirit into the Heart to fill the Stone. Only a true meeting widens. He tints passing qi Air. Zeus, Marduk and Tzedek share the ♃ allowance; choose which to place.',
-  },
+  Marduk: laterVariety('Marduk', `His Sulphur is Zeus’s, reaching farther: the qi on any route that passes within two cells of Marduk is multiplied ×${TUNING.zeus}, once per route, and never again with a Zeus. It comes from where Marduk stands, never from a level. He tints passing qi Fire.`),
+  Tzedek: laterVariety('Tzedek', 'He carries Spirit. Where a meeting is at Tzedek or beside him, the meeting widens: the qi leaving Tzedek and every glyph beside him is Spirit, so more routes send Spirit into the Heart to fill the Stone. Only a true meeting widens. He tints passing qi Air.'),
   Saturn: {
     title: '♄ Saturn',
     body: '♄’s sanctum lies on ring 4, past the hive’s edge, on a cell bordering two cells of ring 3. It is mapped once ♂ and ♃ are unsealed and the swarms have paid enough royal jelly. Once the hive borders it, target it like any sanctum; its resistance is far greater. Conquering it unseals ♄ for good: its first glyph and allowance, attunement for habits, and its signs, ♑ Capricorn and ♒ Aquarius.',
@@ -175,14 +172,8 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
     title: '♄ Kronos',
     body: '♄ is unsealed, and Citrinitas begins. Kronos is a Salt glyph that tints the qi passing through it Earth. Its Salt fixes no Tide. Habits can now be attuned to ♄, and ♄ levels grant more Kronos glyphs. The hive ♄ fell in keeps its shape; hives founded from now on reach further.',
   },
-  Shabbathai: {
-    title: '♄ Shabbathai',
-    body: `Shabbathai is the second ♄ variety, granted at ♄ level 3. Where Kronos closes the sides along its ring, Shabbathai closes the rest: qi steps to and from it only along its ring, turning a route sideways. Like Kronos, it leaves a crystal where its qi passes. Its Salt fixes no Tide; it tints passing qi Air. Shabbathai and Kronos share the ♄ allowance; choose which to place.`,
-  },
-  Kaiwan: {
-    title: '♄ Kaiwan',
-    body: 'Kaiwan is the third ♄ variety, granted at ♄ level 7 in Rubedo. It closes the sides toward the Heart: qi steps to it from outward or along its ring, never inward, so a route through it turns along its ring, joining a Kronos spoke to a Shabbathai ring. It leaves a crystal where its qi passes. Its Salt fixes no Tide; it tints passing qi Earth. Kronos, Shabbathai and Kaiwan share the ♄ allowance; choose which to place.',
-  },
+  Shabbathai: laterVariety('Shabbathai', 'Where Kronos closes the sides along its ring, Shabbathai closes the rest: qi steps to and from it only along its ring, turning a route sideways. Like Kronos, it leaves a crystal where its qi passes. Its Salt fixes no Tide; it tints passing qi Air.'),
+  Kaiwan: laterVariety('Kaiwan', 'It closes the sides toward the Heart: qi steps to it from outward or along its ring, never inward, so a route through it turns along its ring, joining a Kronos spoke to a Shabbathai ring. It leaves a crystal where its qi passes. Its Salt fixes no Tide; it tints passing qi Earth.'),
   Decans: {
     title: 'Decans',
     body: 'Each sign holds three decans of ten degrees, each ruled by a planet in the old Chaldean order. All 36 are revealed at once when ♄ is unsealed, and stay revealed in every later hive. They are bought with honey, and a swarm clears their levels as it clears the signs’. A decan acts only where its ruler’s glyphs form its shape: a line, a triangle or a ring. A route through that shape carries more of its ruler’s qi.',
@@ -191,22 +182,10 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
     title: '🜀 Spirit',
     body: 'Spirit, the fifth element, has formed. It forms at a meeting: a glyph or Conduit with qi passing through, where the qi leaving it and the qi leaving the cells beside it carry Fire, Water, Air and Earth between them. All the qi leaving a meeting is Spirit, and no glyph tints it again. At the Heart it makes honey like any qi, with no triplicity bonus. The Heart’s Inspector shows how much arrives.',
   },
-  Shemesh: {
-    title: '☉ Shemesh',
-    body: 'Shemesh is the third ☉ variety, granted at ☉ level 7. Like Sol it is a Sulphur source, and it tints its qi Fire. The qi it sends into the Heart arrives as Spirit: its own and any route’s it passes on, so it must stand beside the Heart. That Spirit makes honey with no triplicity bonus. Sol, Helios and Shemesh share the ☉ allowance; choose which to place.',
-  },
-  Levanah: {
-    title: '☽ Levanah',
-    body: 'Levanah is the third ☽ variety, granted at ☽ level 7. Like Luna it is Salt, fixing a share of the qi through it into Tide, and it tints qi Water. Its Water reflects across a cell: for meetings, Levanah and the cells two steps from it in a straight line count as beside each other, whatever lies between. Routes are not changed. Luna, Selene and Levanah share the ☽ allowance; choose which to place.',
-  },
-  Kokab: {
-    title: '☿ Kokab',
-    body: 'Kokab is the third ☿ variety, granted at ☿ level 7. Like Hermes it passes qi on without loss, tinting it Air. The qi leaving it carries every tint its route has taken on the way, not only the last. So a single route through Fire, Water and Earth glyphs, then Kokab, is a meeting at Kokab, with nothing beside it. Hermes, Thoth and Kokab share the ☿ allowance; choose which to place.',
-  },
-  Nogah: {
-    title: '♀ Nogah',
-    body: 'Nogah is the third ♀ variety, granted at ♀ level 7. Like Aphrodite it passes qi on without loss, tinting it Earth. It links to the six cells two steps away that lie between the straight lines, as if they were beside it, so a route can step there in one and a path counts them as touching. Aphrodite, Ishtar and Nogah share the ♀ allowance; choose which to place.',
-  },
+  Shemesh: laterVariety('Shemesh', 'Like Sol it is a Sulphur source, and it tints its qi Fire. The qi it sends into the Heart arrives as Spirit: its own and any route’s it passes on, so it must stand beside the Heart. That Spirit makes honey with no triplicity bonus.'),
+  Levanah: laterVariety('Levanah', 'Like Luna it is Salt, fixing a share of the qi through it into Tide, and it tints qi Water. Its Water reflects across a cell: for meetings, Levanah and the cells two steps from it in a straight line count as beside each other, whatever lies between. Routes are not changed.'),
+  Kokab: laterVariety('Kokab', 'Like Hermes it passes qi on without loss, tinting it Air. The qi leaving it carries every tint its route has taken on the way, not only the last. So a single route through Fire, Water and Earth glyphs, then Kokab, is a meeting at Kokab, with nothing beside it.'),
+  Nogah: laterVariety('Nogah', 'Like Aphrodite it passes qi on without loss, tinting it Earth. It links to the six cells two steps away that lie between the straight lines, as if they were beside it, so a route can step there in one and a path counts them as touching.'),
   Abyss: {
     title: 'Abyss',
     body: 'Beyond ring 4 lies the Abyss, a dark ring between the hive and the Supernals, the three highest sephiroth. One cell of it is their sanctum, marked by three dim points. It accepts only Spirit: no other qi is diverted into it, whatever paths stand. Its resistance is far beyond any ring. It can be targeted once it borders the hive and the six planetary shells have fallen. Conquering it crosses the Abyss, for good.',

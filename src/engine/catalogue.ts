@@ -6,6 +6,7 @@ import { add, D, mul, type Num } from './num';
 import type { Planet, SanctumHolder, Variety } from './hive';
 import type { ShellPlanet } from './shells';
 import { TUNING } from './tuning';
+import { percent } from './pathCatalogue';
 
 export { TUNING };
 export * from './pathCatalogue';
@@ -56,6 +57,8 @@ export interface Qi {
 
 export interface VarietyInfo {
   readonly planet: Planet;
+  /** The glyph's effect in one sentence, its TUNING numbers written in: the Inspector's line under its name. */
+  readonly effect: string;
   readonly principle: Principle;
   /** The element this glyph tints passing qi with, or null if it leaves the tint alone. Never Spirit. */
   readonly tint: TintElement | null;
@@ -184,6 +187,7 @@ const salt = (qi: Qi, fixing: boolean): Qi =>
 export const CATALOGUE: Record<Variety, VarietyInfo> = {
   Sol: {
     planet: 'Sun',
+    effect: `Emits raw qi and multiplies passing qi ×${TUNING.sulphur}`,
     principle: 'Sulphur',
     tint: null,
     emits: D(TUNING.solEmission),
@@ -192,6 +196,7 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
   },
   Helios: {
     planet: 'Sun',
+    effect: 'Shines straight across empty cells to the next glyph or the Heart',
     principle: 'Sulphur',
     tint: null,
     emits: D(TUNING.solEmission),
@@ -202,6 +207,7 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
   // Shemesh is a source like Sol; its Fire tint is what it shows its neighbours, since what it sends into the Heart is Spirit.
   Shemesh: {
     planet: 'Sun',
+    effect: 'Emits qi; what it sends into the Heart arrives as 🜀 Spirit',
     principle: 'Sulphur',
     tint: 'Fire',
     emits: D(TUNING.solEmission),
@@ -209,30 +215,30 @@ export const CATALOGUE: Record<Variety, VarietyInfo> = {
     sendsSpirit: true,
     step: sulphur,
   },
-  Luna: { planet: 'Moon', principle: 'Salt', tint: 'Water', store: 'Tide', step: salt },
-  Selene: { planet: 'Moon', principle: 'Salt', tint: 'Water', store: 'Tide', salts: true, step: salt },
-  Levanah: { planet: 'Moon', principle: 'Salt', tint: 'Water', store: 'Tide', meetsAcross: true, step: salt },
-  Hermes: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', step: mercury },
-  Thoth: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', jumps: true, step: mercury },
-  Kokab: { planet: 'Mercury', principle: 'Mercury', tint: 'Air', gathers: true, step: mercury },
-  Aphrodite: { planet: 'Venus', principle: 'Mercury', tint: 'Earth', pulls: true, step: mercury },
-  Ishtar: { planet: 'Venus', principle: 'Mercury', tint: 'Water', reach: TUNING.ishtarReach, step: mercury },
-  Nogah: { planet: 'Venus', principle: 'Mercury', tint: 'Earth', stepsBetween: true, step: mercury },
+  Luna: { planet: 'Moon', effect: `Fixes ${percent(TUNING.salt)} of passing qi into Tide`, principle: 'Salt', tint: 'Water', store: 'Tide', step: salt },
+  Selene: { planet: 'Moon', effect: `Fixes ${percent(TUNING.salt)} of each route beside it into Tide; no drain beside it in a breather`, principle: 'Salt', tint: 'Water', store: 'Tide', salts: true, step: salt },
+  Levanah: { planet: 'Moon', effect: `Fixes ${percent(TUNING.salt)} of passing qi into Tide; its tint reaches meetings two cells away`, principle: 'Salt', tint: 'Water', store: 'Tide', meetsAcross: true, step: salt },
+  Hermes: { planet: 'Mercury', effect: 'Passes qi on without loss', principle: 'Mercury', tint: 'Air', step: mercury },
+  Thoth: { planet: 'Mercury', effect: 'Conducts across one empty cell in a straight line', principle: 'Mercury', tint: 'Air', jumps: true, step: mercury },
+  Kokab: { planet: 'Mercury', effect: 'Its qi carries every tint its route has taken, for meetings', principle: 'Mercury', tint: 'Air', gathers: true, step: mercury },
+  Aphrodite: { planet: 'Venus', effect: 'Pulls adjacent sources’ qi through its route', principle: 'Mercury', tint: 'Earth', pulls: true, step: mercury },
+  Ishtar: { planet: 'Venus', effect: `Diverts into a target up to ${TUNING.ishtarReach} cells away`, principle: 'Mercury', tint: 'Water', reach: TUNING.ishtarReach, step: mercury },
+  Nogah: { planet: 'Venus', effect: 'Links to the six cells two steps away between the straight lines', principle: 'Mercury', tint: 'Earth', stepsBetween: true, step: mercury },
   // Ares' Sulphur multiplies only the qi it diverts; what passes on is unchanged.
-  Ares: { planet: 'Mars', principle: 'Sulphur', tint: 'Fire', conquest: TUNING.ares, step: mercury },
-  Enyalios: { planet: 'Mars', principle: 'Mercury', tint: 'Fire', charges: true, step: mercury },
+  Ares: { planet: 'Mars', effect: `Qi it diverts counts ×${TUNING.ares} against resistance`, principle: 'Sulphur', tint: 'Fire', conquest: TUNING.ares, step: mercury },
+  Enyalios: { planet: 'Mars', effect: 'Diverts down any straight line of empty cells', principle: 'Mercury', tint: 'Fire', charges: true, step: mercury },
   // Madim is a source like Sol, but what it emits the qliphoth beside it decide; its Sulphur multiplies it.
-  Madim: { planet: 'Mars', principle: 'Sulphur', tint: 'Fire', kindles: TUNING.madimKindling, step: sulphur },
+  Madim: { planet: 'Mars', effect: `Emits ${TUNING.madimKindling} qi/s per qliphah beside it`, principle: 'Sulphur', tint: 'Fire', kindles: TUNING.madimKindling, step: sulphur },
   // Zeus' Sulphur acts on the routes around him, once each; the router applies it.
-  Zeus: { planet: 'Jupiter', principle: 'Sulphur', tint: 'Air', amplifies: TUNING.zeus, step: mercury },
+  Zeus: { planet: 'Jupiter', effect: `Each route through or beside him: qi ×${TUNING.zeus}`, principle: 'Sulphur', tint: 'Air', amplifies: TUNING.zeus, step: mercury },
   // Marduk's Sulphur is Zeus's, reaching two cells: the router applies it. It tints passing qi Fire (♐).
-  Marduk: { planet: 'Jupiter', principle: 'Sulphur', tint: 'Fire', amplifies: TUNING.zeus, amplifiesWithin: 2, step: mercury },
+  Marduk: { planet: 'Jupiter', effect: `Each route within two cells of him: qi ×${TUNING.zeus}`, principle: 'Sulphur', tint: 'Fire', amplifies: TUNING.zeus, amplifiesWithin: 2, step: mercury },
   // Tzedek's Sulphur widens a meeting at or beside it; it passes qi on, tinting it Air like Zeus.
-  Tzedek: { planet: 'Jupiter', principle: 'Sulphur', tint: 'Air', widens: true, step: mercury },
+  Tzedek: { planet: 'Jupiter', effect: 'Beside a meeting: the qi leaving him and his neighbours is 🜀 Spirit', principle: 'Sulphur', tint: 'Air', widens: true, step: mercury },
   // Kronos' Salt fixes no Tide: it is spent on crystals. It passes qi on, tinting it Earth.
-  Kronos: { planet: 'Saturn', principle: 'Salt', tint: 'Earth', closes: 'along', crystallises: true, step: mercury },
+  Kronos: { planet: 'Saturn', effect: 'Closed on two sides; leaves a crystal where its qi passes', principle: 'Salt', tint: 'Earth', closes: 'along', crystallises: true, step: mercury },
   // Shabbathai's Salt, like Kronos's, fixes no Tide: it is spent on crystals. It passes qi on, tinting it Air (♒).
-  Shabbathai: { planet: 'Saturn', principle: 'Salt', tint: 'Air', closes: 'across', crystallises: true, step: mercury },
+  Shabbathai: { planet: 'Saturn', effect: 'Open only along its ring; leaves a crystal where its qi passes', principle: 'Salt', tint: 'Air', closes: 'across', crystallises: true, step: mercury },
   // Kaiwan's Salt, like theirs, fixes no Tide: it is spent on crystals. It passes qi on, tinting it Earth (Tav, ♄'s path, is Earth's).
-  Kaiwan: { planet: 'Saturn', principle: 'Salt', tint: 'Earth', closes: 'inward', crystallises: true, step: mercury },
+  Kaiwan: { planet: 'Saturn', effect: 'Closed toward the Heart; leaves a crystal where its qi passes', principle: 'Salt', tint: 'Earth', closes: 'inward', crystallises: true, step: mercury },
 };
