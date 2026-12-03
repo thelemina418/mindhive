@@ -1,6 +1,6 @@
 import type { Signal } from '@preact/signals';
 import { BreatherNote } from './BreatherNote';
-import { multiplierReadout } from './format';
+import { hoursReadout, multiplierReadout } from './format';
 import {
   activeHabits,
   attunablePlanets,
@@ -8,9 +8,8 @@ import {
   habitById,
   hourPlanets,
   isNewHabit,
-  levelProgress,
   planDraft,
-  planetDignity,
+  planetStanding,
   PLANET_SYMBOL,
   settlePlan,
   type Action,
@@ -108,11 +107,10 @@ function writePlan(state: GameState, d: BeginDraft, dispatch: (action: Action) =
 export function hourReadout(state: GameState, d: BeginDraft): string {
   const { habit, levels: hour } = settlePlan(state, planOf(d));
   const named = isNewHabit(habit) ? { name: habit.name || 'New habit', planet: habit.planet } : habitById(state, habit);
-  const dignity = named && planetDignity(state, named.planet);
+  const dignity = named && planetStanding(state, named.planet).dignity;
   const practice = named && dignity ? `${named.name} · ${PLANET_SYMBOL[named.planet]} Dignity ${dignity.hours > 0 ? multiplierReadout(dignity.factor) : 'none'}` : 'No habit';
-  const p = levelProgress(state, hour);
-  const left = Math.max(0, p.next - p.hours);
-  return `${practice} · Hour ${PLANET_SYMBOL[hour]} (${p.level} → ${p.level + 1} in ${(Math.ceil(left * 10 - 1e-9) / 10).toFixed(1)} h)`;
+  const p = planetStanding(state, hour).progress;
+  return `${practice} · Hour ${PLANET_SYMBOL[hour]} (${p.level} → ${p.level + 1} in ${hoursReadout(Math.max(0, p.next - p.hours), 'left')} h)`;
 }
 
 /** The readout line, its Hour's progress `(3 → 4 in 1.6 h)` kept whole when the line wraps. */

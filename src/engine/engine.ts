@@ -57,6 +57,7 @@ export { seeOpening, showsOpening } from './opening';
 export { fillStone, intoTheStone, STAGES, stageSize, stoneOpen, stoneFilled, stoneMadeBy, stoneProgress, stoneRate, stoneStage, stoneTotal, type Stage, type StoneStage } from './stone';
 export { multiplicatio, type Multiplicatio } from './multiplicatio';
 export { dignityFactor, dignityPlanets, planetDignity, type PlanetDignity } from './dignity';
+export { planetStanding, type PlanetStanding } from './standing';
 export { autoBuy, buyCheapest, buyCheapestDecans, cheapestOpenSigns } from './auto-buy';
 export { spiritForms } from './meeting';
 export { planetRectification, planetRectified, rectifiedLevels, signRectified } from './rectified';
