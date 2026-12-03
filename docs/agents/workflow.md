@@ -33,3 +33,13 @@ git push origin HEAD:<branch>
 ```
 
 When the push is rejected because the branch moved, fetch, `git checkout --detach origin/<branch>`, merge again and push.
+
+## Project Claude Code settings
+
+`.claude/settings.json` is committed; everything else under `.claude/` stays ignored. It trims context a spec agent never uses:
+
+- `enabledPlugins` turns off the Vercel plugin. Vercel deploys only through `deploy.yml` ([ADR 0008](../adr/0008-release-channels-promote-tested-build.md)), so its hook, MCP tools and skills are dead weight.
+- `disableClaudeAiConnectors` stops the claude.ai account connectors (Claude Docs, Gmail, Calendar, Drive) loading.
+- `skillOverrides` hides the machine-administration user skills `omarchy`, `omarchy-app` and `diagnose-crash`.
+
+Together they cut a fresh session's first-turn context from about 57k tokens to about 39k (#149). To get one back for a single session, override it in your own `.claude/settings.local.json`. That works for `enabledPlugins` and `skillOverrides`. `disableClaudeAiConnectors` is true-from-any-scope, so connectors need a change to this file.
