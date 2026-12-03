@@ -21,6 +21,9 @@ import './ui/dayview.css';
 import './ui/habits.css';
 import './ui/grimoire.css';
 import './ui/layout.css';
+import './ui/ledger.css';
+import './ui/toolbar.css';
+import './ui/inspector.css';
 import './ui/screens.css';
 
 // The host is the only place that reads the clock; the engine is handed times.

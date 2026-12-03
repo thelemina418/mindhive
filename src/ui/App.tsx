@@ -1,17 +1,17 @@
-import type { ReadonlySignal, Signal } from '@preact/signals';
-import { showsFinale, showsOpening, absorbedShare, fogReadout, availableVarieties, canSwarm, canTarget, CATALOGUE, disclosure, foundedHive, fillsStone, goalHint, grimoireEntries, hiveRates, isDecan, isFree, isPath, isSign, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, PLANET_SYMBOL, reattunementOpen, type Action, type Concept, type GameState, type Hex, type Hive, type PathName, type Planet, type SigilKind, type Variety } from '../engine/engine';
+import type { Signal } from '@preact/signals';
+import { showsFinale, showsOpening, absorbedShare, fogReadout, availableVarieties, canSwarm, canTarget, CATALOGUE, disclosure, fillsStone, goalHint, grimoireEntries, hiveRates, isDecan, isFree, isPath, isSign, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, reattunementOpen, type GameState, type Hex, type Planet, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
 import { fitInspectorRef } from './inspectorFit';
 import { ZoomCluster } from './ZoomCluster';
 import { MAP_FRAME } from './mapGeometry';
-import { viewBox, type Viewport } from './viewport';
+import { viewBox } from './viewport';
 import { Inspector, inspectedCell, type Inspected } from './Inspector';
 import { PlanetRow } from './PlanetRow';
 import { PathsStrip } from './PathsStrip';
 import { ArcBlock } from './ArcBlock';
 import { highlightedPaths } from './highlight';
-import { HeldGlyph, type HeldMark, type Pointer } from './HeldGlyph';
+import { HeldGlyph } from './HeldGlyph';
 import { honeyChange, offHive, placementPreview, placing } from './preview';
 import { ZodiacTab } from './ZodiacTab';
 import { QueenRow } from './QueenRow';
@@ -26,90 +26,19 @@ import { Opening } from './Opening';
 import { Reattunement } from './Reattunement';
 import { ReportBanner } from './TendingPanel';
 import { Grimoire } from './Grimoire';
-import { SaveControls, type SaveControlsProps } from './SaveControls';
+import { SaveControls } from './SaveControls';
 import { Settings } from './Settings';
 import { AlmanacView } from './Almanac';
 import { localDayKey } from './host';
-import type { LocalDay } from '../engine/engine';
+import { bivouacHive, heldMark } from './appHive';
+import type { AppProps, Picked, View } from './appProps';
 
-export type { BeginDraft };
-
-export interface AppProps {
-  state: ReadonlySignal<GameState>;
-  dispatch: (action: Action) => void;
-  /** Wall-clock ms, used only to stamp the actions the player sends. */
-  now: () => number;
-  /** What the player has picked up to place: UI state, never saved. */
-  picked: Signal<Picked | null>;
-  /** What the player is dragging, from press to release: UI state, never saved. */
-  drag: Signal<Picked | null>;
-  /** The cell, sign, decan, Queen item, path or planet shown in the Inspector, set by any click on one: UI state, never saved. */
-  inspected: Signal<Inspected | null>;
-  /** The Begin focus dialog's choices while it is open, else null: UI state, never saved. */
-  begin: Signal<BeginDraft | null>;
-  /**
-   * The view on screen: the hive, or the Almanac or Grimoire once disclosed.
-   * UI state, never saved. Optional so a hive-only render needs no view.
-   */
-  view?: Signal<View>;
-  /** The Grimoire entry opened: UI state, never saved. Optional, like `view`. */
-  entry?: Signal<Concept | null>;
-  /** Whether the swarm confirmation is open: UI state, never saved. Optional, like `view`. */
-  swarming?: Signal<boolean>;
-  /** Whether the player asks for reduced motion: the qi then holds still. UI state, never saved. Optional, like `view`. */
-  still?: ReadonlySignal<boolean>;
-  /** The map's pan and zoom: UI state, never saved. Optional, like `view`; without it the map is fitted and fixed. */
-  viewport?: Signal<Viewport>;
-  /** Export and import of the save, shown in the Almanac. */
-  saves?: SaveControlsProps;
-  /** The local day of a wall-clock time, for the Almanac. Defaults to the browser's calendar day. */
-  localDay?: LocalDay;
-  /** Where a mouse or pen pointer is, which a held glyph follows: UI state, never saved. Optional, like `view`; touch never sets it, and a touch clears it. */
-  pointer?: Signal<Pointer | null>;
-  /** The cell a mouse or pen pointer is over, which a held glyph previews, cleared as the pointer leaves it: UI state, never saved. Optional, like `view`. */
-  hovered?: Signal<Hex | null>;
-  /** The path whose letter in the paths strip a mouse or pen is over, highlighting it (spec 13): UI state, never saved. Optional, like `view`. */
-  hoveredPath?: Signal<PathName | null>;
-  /**
-   * The sign, decan or Queen item hovered or focused, previewed in the Inspector
-   * only while nothing is clicked (spec 15): UI state, never saved. Optional, like
-   * `view`; without it a hover previews nothing.
-   */
-  glance?: Signal<Inspected | null>;
-}
-
+export type { AppProps, BeginDraft, Picked, View };
 export type { Pointer } from './HeldGlyph';
-
 export type { Inspected } from './Inspector';
-
-/** The views the screen can show. */
-export type View = 'hive' | 'almanac' | 'grimoire';
 
 /** The Heart's cell, which the docked Inspector reads with nothing selected. */
 const HEART: Hex = { q: 0, r: 0 };
-
-/** A glyph picked up from the allowance, a sigil from its allowance, or whatever is on a cell of the hive. */
-export type Picked =
-  | { readonly from: 'allowance'; readonly variety: Variety }
-  | { readonly from: 'sigils'; readonly sigil: SigilKind }
-  | { readonly from: 'cell'; readonly cell: Hex };
-
-/** The last hive `bivouacHive` gave, with what it was founded from. */
-let lastFounded: { readonly from: Pick<GameState, 'hive' | 'queen' | 'unsealed'>; readonly hive: Hive } | null = null;
-
-/**
- * The hive the bivouac's map draws, `foundedHive`, kept while what it depends
- * on is unchanged so each render draws the very same hive and what is derived
- * from it (`pathCells`) stays cached. In the bivouac the hive laid out (`hive`)
- * stands for the seed, swarm count and jelly paid it was generated from; the
- * Queen row and the unsealed planets furnish it.
- */
-function bivouacHive(s: GameState): Hive {
-  const from = lastFounded?.from;
-  if (lastFounded && from?.hive === s.hive && from.queen === s.queen && from.unsealed === s.unsealed) return lastFounded.hive;
-  lastFounded = { from: { hive: s.hive, queen: s.queen, unsealed: s.unsealed }, hive: foundedHive(s) };
-  return lastFounded.hive;
-}
 
 /**
  * Esc clears a clicked selection (spec 15): the Inspector reads the Heart
@@ -468,13 +397,4 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       {shown && pointer && <HeldGlyph pointer={pointer} mark={heldMark(s, shown)} snapped={snap !== null} change={preview && honeyChange(preview)} />}
     </div>
   );
-}
-
-/** What a held hex shows: its planet's symbol and variety, or a sigil's mark and name. */
-function heldMark(s: GameState, held: Picked): HeldMark {
-  if (held.from === 'allowance') return { symbol: PLANET_SYMBOL[CATALOGUE[held.variety].planet], name: held.variety };
-  if (held.from === 'sigils') return { symbol: '◇', name: held.sigil };
-  const content = s.hive.contents[keyOf(held.cell)];
-  if (content?.kind === 'glyph') return { symbol: PLANET_SYMBOL[content.planet], name: content.variety };
-  return { symbol: '◇', name: content?.kind === 'sigil' ? content.sigil : '' };
 }

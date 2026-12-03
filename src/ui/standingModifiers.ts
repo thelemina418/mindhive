@@ -10,10 +10,10 @@ import { FLOAT_SLACK, multiplierReadout } from './format';
 /** One standing modifier: its lines for a state, none where it does not apply yet. */
 export type StandingModifier = (state: GameState) => readonly string[];
 
-/** A planet's Dignity this hive, `×1.2 3.0h`: its factor, and its credited hours to one decimal place, truncated. Pure. */
+/** A planet's Dignity this hive, `×1.2 · 3.0h` (DESIGN.md's `name · number · effect`): its factor, and its credited hours to one decimal place, truncated. Pure. */
 export function dignityReadout(state: GameState, planet: Planet): string {
   const { hours, factor } = planetDignity(state, planet);
-  return `${multiplierReadout(factor)} ${(Math.floor(hours * 10 + FLOAT_SLACK) / 10).toFixed(1)}h`;
+  return `${multiplierReadout(factor)} · ${(Math.floor(hours * 10 + FLOAT_SLACK) / 10).toFixed(1)}h`;
 }
 
 const plural = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;

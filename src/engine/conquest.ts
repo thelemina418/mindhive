@@ -139,8 +139,8 @@ export function autoTargeted(state: Pick<GameState, 'hive' | 'zodiac' | 'absorbe
   // Routing the hive is the cost, so it runs only until one qualifies.
   candidates.sort((a, b) => (lt(a.left, b.left) ? -1 : lt(b.left, a.left) ? 1 : 0));
   for (const { cell } of candidates) {
-    const aimed: Hive = { ...hive, target: cell };
-    if (gt(hiveRates({ ...state, hive: aimed }, 'focus').diversion[keyOf(cell)] ?? ZERO, 0)) return aimed;
+    const targeted = targetingIfDiverted(state, cell);
+    if (targeted) return targeted;
   }
   return null;
 }
@@ -151,6 +151,16 @@ export function autoTargeted(state: Pick<GameState, 'hive' | 'zodiac' | 'absorbe
  */
 export const divertedInto = (state: Pick<GameState, 'hive' | 'zodiac' | 'swarms' | 'unsealed'>, cell: Hex): Num =>
   hiveRates(state, 'focus').diversion[keyOf(cell)] ?? ZERO;
+
+/**
+ * The hive with `cell` as its target, when some glyph would then divert qi
+ * into it in focus; else null. It is the very hive routed, so its rates are
+ * cached already.
+ */
+export function targetingIfDiverted(state: Pick<GameState, 'hive' | 'zodiac' | 'swarms' | 'unsealed'>, cell: Hex): Hive | null {
+  const targeted: Hive = { ...state.hive, target: cell };
+  return gt(divertedInto({ ...state, hive: targeted }, cell), 0) ? targeted : null;
+}
 
 /**
  * Whether some glyph would reach `cell` were it the target: only such a glyph

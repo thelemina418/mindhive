@@ -19,11 +19,15 @@ const ui = (state: GameState, inspected = signal<Inspected | null>(null), glance
   const signs = findAll(rows, (n) => n.type === 'button' && n.props['data-sign'] !== undefined);
   const head = findAll(tree, (n) => n.props['aria-label'] === 'Standing settings');
   const sign = (name: string) => signs.find((b) => b.props['data-sign'] === name)!;
-  const click = (name: string, shiftKey = false) => (sign(name).props.onClick as (e: { shiftKey: boolean }) => void)({ shiftKey });
+  /** Each sign's button element, as the browser keeps it between a press and its click. */
+  const elements = new Map<string, { dataset: Record<string, string> }>();
+  const element = (name: string) => elements.get(name) ?? elements.set(name, { dataset: {} }).get(name)!;
+  const click = (name: string, shiftKey = false) => (sign(name).props.onClick as (e: unknown) => void)({ shiftKey, currentTarget: element(name) });
+  const press = (name: string, pointerType: string) => (sign(name).props.onPointerDown as (e: unknown) => void)({ pointerType, currentTarget: element(name) });
   const panel = findAll(tree, (n) => n.props.class === 'inspector')[0];
   const lines = panel ? findAll(panel, (n) => n.type === 'p').map(textContent) : undefined;
   const cell = (k: string) => (findAll(tree, (n) => n.props['data-cell'] === k)[0]!.props.onClick as () => void)();
-  return { sent, tree, rows, head, signs, sign, click, lines, cell };
+  return { sent, tree, rows, head, signs, sign, click, press, lines, cell };
 };
 
 const SYMBOLS = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
@@ -165,7 +169,7 @@ describe('the auto-buy toggle', () => {
 
 describe('buying on touch (spec 16)', () => {
   const tap = (u: ReturnType<typeof ui>, name: string) => {
-    (u.sign(name).props.onPointerDown as (e: { pointerType: string }) => void)({ pointerType: 'touch' });
+    u.press(name, 'touch');
     u.click(name);
   };
 
@@ -194,9 +198,17 @@ describe('buying on touch (spec 16)', () => {
 
   it('still buys on a mouse click of a sign not selected', () => {
     const u = ui(holding(60));
-    (u.sign('Leo').props.onPointerDown as (e: { pointerType: string }) => void)({ pointerType: 'mouse' });
+    u.press('Leo', 'mouse');
     u.click('Leo');
     expect(u.sent).toEqual([{ type: 'buySign', sign: 'Leo', max: false, at: 1234 }]);
+  });
+
+  it('keeps a touch press to its own sign: one that never became a tap leaves a keyboard click on another sign buying', () => {
+    const u = ui(holding(130));
+    // A touch press on ♌ that scrolled the table rather than tapping, then Enter on ♋.
+    u.press('Leo', 'touch');
+    u.click('Cancer');
+    expect(u.sent).toEqual([{ type: 'buySign', sign: 'Cancer', max: false, at: 1234 }]);
   });
 });
 
@@ -248,7 +260,7 @@ describe('a sign in the Inspector', () => {
     (u.sign('Leo').props[enter] as () => void)();
     (u.sign('Leo').props[leave] as () => void)();
     expect(glance.value).toBeNull();
-    expect(ui(holding(60), signal(null), glance).lines?.[0]).toBe('Heart');
+    expect(ui(holding(60), signal(null), glance).lines?.[0]).toMatch(/^Heart · /);
   });
 
   it('gains Buy · its cost, which buys one level in tending and sends nothing it can’t afford (spec 16)', () => {
@@ -279,10 +291,10 @@ describe('a sign in the Inspector', () => {
   it('replaces a selected cell, and is replaced by one', () => {
     const inspected = signal<Inspected | null>({ q: 0, r: 0 });
     const s = holding(60);
-    expect(ui(s, inspected).lines?.[0]).toBe('Heart');
+    expect(ui(s, inspected).lines?.[0]).toMatch(/^Heart · /);
     ui(s, inspected).click('Scorpio');
     expect(ui(s, inspected).lines).toEqual(['♏\uFE0E Scorpio · ruled by ♂ · sealed']);
     ui(s, inspected).cell('0,0');
-    expect(ui(s, inspected).lines?.[0]).toBe('Heart');
+    expect(ui(s, inspected).lines?.[0]).toMatch(/^Heart · /);
   });
 });

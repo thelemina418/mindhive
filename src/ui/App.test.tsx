@@ -209,7 +209,7 @@ describe('App', () => {
       const screen = v.tree() as VNode<{ children: unknown[] }>;
       expect(screen.props.children.filter(Boolean)).toHaveLength(4);
       // The docked Inspector reads the Heart.
-      expect(html).toMatch(/class="inspector"[^>]*><p>Heart<\/p>/);
+      expect(html).toMatch(/class="inspector"[^>]*><p>Heart · Honey /);
       expect(html).not.toContain('Save');
       expect(html).not.toContain('Almanac');
       expect(html).not.toContain('Grimoire');

@@ -247,6 +247,13 @@ export const TUNING = {
    * player's own placement (docs/build-log.md, #136): ring 2 48 000, ring 3
    * 32 000 (☿ and ♀ kept at 24 000 and 18 000), ♂ ×25 and ♃ ×60, so seed 4's hive 2 no longer takes ♃ before
    * 15h and ♂ and ♃ fall at 16.7–34.2h and 19.2–48.3h on every seed.
+   * Albedo's ring 2 sits above its ring 3 on purpose (ADR 0005, #136): seed
+   * 4's second hive diverted into ♃ about four times what a ring-3 cell gets,
+   * so ♃ fell at 13.3–15.0h at any multiple from ×20 to ×300, and from ×90 up
+   * seed 5 took it only at 70h. Ring 2 at 40 000 or more slows a second
+   * hive's way to ♃ through the ring-2 cells around it; ring 3, which a hive
+   * must still conquer to reach the sanctums, stays cheap enough that every
+   * seed reaches ♂ and ♃ inside 15–60h.
    */
   resistance: {
     Nigredo: { rings: [1_000, 8_000], sanctums: { Mercury: 3, Venus: 5.25 } },

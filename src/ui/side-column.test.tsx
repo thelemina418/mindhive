@@ -186,6 +186,14 @@ describe('the side column’s fit', () => {
     [960, 1000],
     [1074, 1353],
   ] as const;
+  /** Every viewport spec 16 is judged at: 720×900 too, below 768 wide, where the phone layout takes it and the page scrolls. */
+  const ALL_VIEWPORTS = [[720, 900], ...VIEWPORTS] as const;
+  /** Whether `w`×`h` takes the phone layout: one column, the page scrolling. */
+  const phone = (w: number, h: number) => w < 48 * REM || h < 37.5 * REM;
+  /** The map-edge toolbar's line: its zoom cluster, the tallest thing in it. Measured in Chromium. */
+  const TOOLBAR = 40;
+  /** How far ring 5 reaches past the map frame's foot, as a share of the frame's side: 10.3 of its 170 units. */
+  const RING_5 = 10.3 / 170;
 
   const desktop = () => cssRules().filter((r) => r.media === '@media (min-width: 48rem) and (min-height: 37.5rem)');
   const body = (sel: string, rules = desktop()) =>
@@ -256,8 +264,35 @@ describe('the side column’s fit', () => {
   });
 
   it('fits a Zodiac row of four cells across a phone 720 wide, where the column takes the screen', () => {
+    expect(phone(720, 900)).toBe(true);
     const hive = shorthand('.hive', 'padding', 1, cssRules().filter((r) => !r.media));
     expect(720 - 2 * hive).toBeGreaterThanOrEqual(ROW);
+  });
+
+  /**
+   * The toolbar's top margin at `w`×`h`, in px: on a phone a share of the
+   * map's width; from 768×600 the stylesheet's `max(<rem>, min(<n>cqw, <n>cqh))`
+   * of the map's box, which is a size container.
+   */
+  const toolbarMargin = (w: number, mapWidth: number, mapHeight: number, h: number): number => {
+    if (phone(w, h)) return (parseFloat(body('.map-toolbar', cssRules().filter((r) => !r.media)).match(/margin-top:\s*([\d.]+)%/)![1]!) / 100) * mapWidth;
+    expect(body('.map')).toMatch(/container-type:\s*size/);
+    const m = body('.map .map-toolbar').match(/margin-top:\s*max\(([\d.]+)rem,\s*min\(([\d.]+)cqw,\s*([\d.]+)cqh\)\)/);
+    expect(m, '.map .map-toolbar { margin-top }').not.toBeNull();
+    return Math.max(Number(m![1]) * REM, Math.min((Number(m![2]) / 100) * mapWidth, (Number(m![3]) / 100) * mapHeight));
+  };
+
+  it.each(ALL_VIEWPORTS)('keeps the map-edge toolbar off every cell at fit at %i×%i, ring 5 included', (w, h) => {
+    const hive = shorthand('.hive', 'padding', 1, cssRules().filter((r) => !r.media));
+    // On a phone the map is a square as wide as the screen; from 768×600 it is left of the column, the column's height.
+    const mapWidth = phone(w, h) ? w - 2 * hive : w - 2 * hive - sideWidth(w) - 1.5 * REM;
+    const mapHeight = phone(w, h) ? mapWidth : room(w, h);
+    const margin = toolbarMargin(w, mapWidth, mapHeight, h);
+    // The svg takes what the toolbar leaves; the frame, a square, fits it and is centred in it.
+    const svg = phone(w, h) ? mapWidth : mapHeight - TOOLBAR - margin;
+    const frame = Math.min(mapWidth, svg);
+    const pastFoot = RING_5 * frame - (svg - frame) / 2;
+    expect(pastFoot).toBeLessThanOrEqual(margin);
   });
 
   it('keeps the first Zodiac rows on the first screen below 800px tall', () => {

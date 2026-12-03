@@ -163,7 +163,7 @@ export function Inspector({ state, rates, inspected, dispatch, now, idle = false
   // Auto-swarm has a panel of its own, with a threshold to type and a switch.
   if (inspected === 'autoSwarm') return AutoSwarmInspector({ state, dispatch, now });
   // The royal jelly's is grouped (spec 16), its Queen row a grid.
-  if (inspected === 'queen') return JellyInspector({ state });
+  if (inspected === 'queen') return <JellyInspector state={state} />;
   const cell = inspectedCell(inspected);
   const lines = inspected === 'fog'
     ? (fogReadout(state) ?? [])
@@ -255,9 +255,9 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
         ? ['Supernals · beyond this arc', `Mapped once ${TUNING.abyssJelly} royal jelly has been paid in all`]
         : ['Abyss · beyond this arc'];
     case 'heart':
+      // The Heart and its honey/s lead on one line, as a sanctum's name line carries its resistance (spec 16: about 17 lines in Citrinitas).
       return [
-        'Heart',
-        `Honey ${fmt(state.honey)} · ${fmtRate(rates.honey)}/s`,
+        `Heart · Honey ${fmt(state.honey)} · ${fmtRate(rates.honey)}/s`,
         // In Rubedo, Spirit here fills the Stone (#52); before, it makes honey, its rate shown once any arrives.
         ...(fillsStone(state) ? heartStoneLines(state, rates) : gt(rates.spirit, 0) ? [`${ELEMENT_SYMBOL.Spirit} Spirit · ${fmtRate(rates.spirit)} qi/s`] : []),
       ];

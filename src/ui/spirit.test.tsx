@@ -34,9 +34,9 @@ describe('Spirit in the UI', () => {
   it('shows the Spirit rate on the Heart once any arrives, and no Spirit line before', () => {
     const s = laid(FOUR);
     const rates = hiveRates(s);
-    expect(inspect(HEART, s, rates)).toEqual(['Heart', expect.stringMatching(/^Honey /), `🜀 Spirit · ${fmtRate(rates.spirit)} qi/s`]);
+    expect(inspect(HEART, s, rates)).toEqual([expect.stringMatching(/^Heart · Honey /), `🜀 Spirit · ${fmtRate(rates.spirit)} qi/s`]);
     const three = laid(THREE);
-    expect(inspect(HEART, three, hiveRates(three))).toHaveLength(2);
+    expect(inspect(HEART, three, hiveRates(three))).toHaveLength(1);
   });
 
   it('shows a Spirit readout beside honey once Spirit has formed, and keeps it', () => {

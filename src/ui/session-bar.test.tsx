@@ -459,7 +459,7 @@ describe('the one-screen layout', () => {
   it('docks the Inspector in the side column, showing the Heart with nothing selected', () => {
     const v = ui(initialState());
     const side = v.only(hasClass('side'));
-    expect(render(side)).toMatch(/class="inspector"[^>]*>\s*<p>Heart<\/p>/);
+    expect(render(side)).toMatch(/class="inspector"[^>]*>\s*<p>Heart · Honey /);
   });
 
   it('puts the tending panel beneath the Inspector', () => {

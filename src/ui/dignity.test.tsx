@@ -22,7 +22,7 @@ describe('Dignity in the UI', () => {
   });
 
   it('the standing modifiers list every planet’s Dignity on one line, its factor and hours this hive', () => {
-    expect(jellyReadout({ ...initialState(), dignity: { Moon: 3 * 3600, Mars: 1800 } }).standing).toContain('Dignity · ♂ ×1.05 0.5h · ☽ ×1.2 3.0h this hive');
+    expect(jellyReadout({ ...initialState(), dignity: { Moon: 3 * 3600, Mars: 1800 } }).standing).toContain('Dignity · ♂ ×1.05 · 0.5h · ☽ ×1.2 · 3.0h this hive');
     expect(jellyReadout(initialState()).standing.some((l) => l.includes('Dignity'))).toBe(false);
   });
 

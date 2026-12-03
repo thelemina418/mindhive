@@ -62,12 +62,19 @@ describe('the Royal jelly Inspector', () => {
     expect(jellyReadout(swarmed(1, 4, 0)).next).toBe('Next jelly · one more conquest');
   });
 
-  it('reads in at most about ten lines, none repeated, with every Queen item bought and Dignity held', () => {
+  it('reads in at most ten lines, none repeated, with every Queen item bought, a Stone made and Dignity held', () => {
     const s = conquered(swarmed(3, 400, 12, { stonesMade: 1, queen: { startingHoney: 1, multiplier: 1, conquest: 1, conduit: 1, kit: 1 }, dignity: { Moon: 3 * 3600, Mars: 1800 } }), FIVE, 1e3);
     const html = render(<Inspector state={s} rates={hiveRates(s)} inspected="queen" dispatch={() => {}} now={() => 0} />);
     const lines = [...html.matchAll(/<(p|tr|h3)\b[^>]*>(.*?)<\/\1>/g)].map((m) => m[2]!.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
-    expect(lines.length).toBeLessThanOrEqual(11);
+    // The head, five Queen rows, the three standing lines (Qliphoth, Multiplicatio, Dignity) and Next jelly.
+    expect(lines.length).toBeLessThanOrEqual(10);
     expect(new Set(lines).size).toBe(lines.length);
+  });
+
+  it('runs the Standing head in before its first line, as the Heart’s group heads are', () => {
+    const s = swarmed(3, 400, 12, { dignity: { Moon: 3 * 3600 } });
+    const html = render(<Inspector state={s} rates={hiveRates(s)} inspected="queen" dispatch={() => {}} now={() => 0} />);
+    expect(html).toMatch(/<p[^>]*><span class="group-head">Standing in this hive<\/span> Qliphoth ×1\.15 harder · 3 swarms<\/p>/);
   });
 
   it('draws the Queen row as a grid a screen reader reads as one: a table of item, level and effect', () => {

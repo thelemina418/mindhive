@@ -19,10 +19,14 @@ const ui = (state: GameState, inspected = signal<Inspected | null>(null), glance
   const table = findAll(tree, (n) => n.props['aria-label'] === 'Zodiac');
   const decans = findAll(table, (n) => n.type === 'button' && n.props['data-decan'] !== undefined);
   const decan = (name: string) => decans.find((b) => b.props['data-decan'] === name)!;
-  const click = (name: string, shiftKey = false) => (decan(name).props.onClick as (e: { shiftKey: boolean }) => void)({ shiftKey });
+  /** Each decan's button element, as the browser keeps it between a press and its click. */
+  const elements = new Map<string, { dataset: Record<string, string> }>();
+  const element = (name: string) => elements.get(name) ?? elements.set(name, { dataset: {} }).get(name)!;
+  const click = (name: string, shiftKey = false) => (decan(name).props.onClick as (e: unknown) => void)({ shiftKey, currentTarget: element(name) });
+  const press = (name: string, pointerType: string) => (decan(name).props.onPointerDown as (e: unknown) => void)({ pointerType, currentTarget: element(name) });
   const panel = findAll(tree, (n) => n.props.class === 'inspector')[0];
   const lines = panel ? findAll(panel, (n) => n.type === 'p').map((n) => String(n.props.children)) : undefined;
-  return { sent, tree, table, decans, decan, click, lines };
+  return { sent, tree, table, decans, decan, click, press, lines };
 };
 
 describe('the decans in the Zodiac tab', () => {
@@ -56,7 +60,7 @@ describe('the decans in the Zodiac tab', () => {
     const inspected = signal<Inspected | null>(null);
     const tap = () => {
       const u = ui(citrinitas(1e9), inspected);
-      (u.decan('Aries I').props.onPointerDown as (e: { pointerType: string }) => void)({ pointerType: 'touch' });
+      u.press('Aries I', 'touch');
       u.click('Aries I');
       return u.sent;
     };

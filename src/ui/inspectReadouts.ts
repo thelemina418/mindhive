@@ -203,7 +203,10 @@ export function jellyReadout(state: GameState): JellyReadout {
   const at = nextJellyHoney(state);
   return {
     head: `Royal jelly · ${fmt(state.royalJelly)} held · ${fmt(jellyPaid(state))} paid in all`,
-    queen: QUEEN_ITEMS.filter(({ item }) => (state.queen[item] ?? 0) > 0).map(({ item, label }) => ({ label, level: state.queen[item]!, effect: queenEffectLine(state, item) })),
+    queen: QUEEN_ITEMS.flatMap(({ item, label }) => {
+      const level = state.queen[item] ?? 0;
+      return level > 0 ? [{ label, level, effect: queenEffectLine(state, item) }] : [];
+    }),
     standing: standingLines(state),
     next: `Next jelly · ${at ? `at ${fmt(at)} hive honey, or one more conquest` : 'one more conquest'}`,
   };

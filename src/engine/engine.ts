@@ -1,12 +1,11 @@
 import { add, div, gt, min, mul, sub, ZERO, type Num } from './num';
 import type { Hive, Planet } from './hive';
-import { FIRST_SEED, generateHive } from './generate';
 import { move, place, placeSigil, remove, swap } from './placement';
 import { hiveRates, type Producing } from './routing';
 import { TUNING } from './tuning';
 import { setTarget, targetUnlocked } from './target';
 import { absorbing, autoTargeted, conquer, unabsorbed } from './conquest';
-import { markSeen, openingGrimoire, reveal } from './grimoire';
+import { markSeen, reveal } from './grimoire';
 import { archiveHabit, createHabit, reattune, renameHabit, restoreHabit, setIntention } from './habits';
 import { answerHonesty, away, beginFocus, closeStretch, credit, elapsedSeconds, endFocus, endsAfter, holdsAway, holdsInStretch, join, pauseFocus, setPlan } from './focus';
 import { breathe, breatherHoney, breatherSpirit, endBreather, skipBreather, takeBreather } from './breather';
@@ -19,7 +18,8 @@ import { autoSwarm, setAutoSwarm } from './auto-swarm';
 import { seeFinale } from './finale';
 import { seeOpening } from './opening';
 import { buyDecan, revealDecans } from './decans';
-import { earn, session, sessionHabitPlanet, type Action, type GameState, type Mode } from './state';
+import { IN_THE_BIVOUAC } from './bivouac';
+import { earn, sessionHabitPlanet, type Action, type GameState, type Mode } from './state';
 
 export * from './hive';
 export { FIRST_SEED, generateHive, swarmHardening } from './generate';
@@ -37,7 +37,7 @@ export { cheapestQueenItem, isQueenItem, spendOnCheapestQueen, QUEEN_ITEMS, quee
 export { canSwarm, foundedHive, jellyGain, jellyProgress, nextJellyHoney, SWARM, type SwarmItem } from './swarm';
 export { disclosure, type Disclosed } from './disclosure';
 export { arcReadout, fogReadout, JELLY_GATES, nextJellyGate, type ArcReadout, type JellyGate } from './readouts';
-export { absorbedShare, divertedInto, nextAutoTarget, unabsorbed } from './conquest';
+export { absorbedShare, divertedInto, nextAutoTarget, targetingIfDiverted, unabsorbed } from './conquest';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type DayBlock, type DayView, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type LocalDay } from './almanac';
 export { CONCEPTS, ROUTES_ENTRY, grimoireEntries, grimoireSections, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry, type GrimoireSection } from './grimoire';
 export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
@@ -57,66 +57,8 @@ export { abyssGated, fallenShells, fallenSignShells, planetaryStanding, nextShel
 export { nextPoint, pointLit, pointsLit, SUPERNAL_POINTS, supernalThreshold, type SupernalPoint } from './supernals';
 export { buyDecan, decanAffordable, decanCost, decanEffect, decanInfo, decanLevel, decanMaxBuy, DECANS, isDecan, type DecanInfo, type Shape } from './decans';
 export { shapeCells, shapeMet } from './shapes';
+export { initialState, newGame } from './initial';
 export { affordableCounts, anySignAffordable, elementBonus, isSign, levelsOf, maxBuy, rulerMultiplier, signAffordable, signCost, signInfo, signOpen, SIGNS, type SignInfo } from './zodiac';
-
-/**
- * A new game as the host starts it (#85): the first hive laid out from `seed`,
- * with the Opening still to show before the first screen. The host picks a
- * fresh seed; tests use fixed ones.
- */
-export const newGame = (seed: number = FIRST_SEED): GameState => ({ ...initialState(seed), openingSeen: false });
-
-/**
- * The first screen of a new game, its first hive laid out from `seed` and the
- * Opening already left (see `newGame`). Tests and the pace runner start here.
- */
-export function initialState(seed: number = FIRST_SEED): GameState {
-  // Revealed at once: the first screen may already show concepts (a locked qliphah).
-  return reveal({
-    seed,
-    swarms: 0,
-    honey: ZERO,
-    hiveHoney: ZERO,
-    royalJelly: ZERO,
-    tide: ZERO,
-    hive: generateHive(seed, 0),
-    absorbed: {},
-    unsealed: [],
-    session: session('tending', null),
-    credited: 0,
-    planetTime: {},
-    dignity: {},
-    visible: true,
-    honesty: null,
-    clock: null,
-    habits: [],
-    habitCount: 0,
-    plan: { habit: null, hour: null, length: null },
-    report: null,
-    history: [],
-    banked: null,
-    breather: null,
-    intentions: {},
-    grimoire: openingGrimoire(),
-    zodiac: {},
-    queen: {},
-    autoBuy: true,
-    decans: {},
-    revealedDecans: [],
-    abyssCrossed: false,
-    autoSwarm: { on: false, threshold: null },
-    overrun: true,
-    mute: false,
-    stone: ZERO,
-    stonesMade: 0,
-    finaleSeen: false,
-    openingSeen: true,
-    tithe: 'Light',
-    bivouac: false,
-    heldSinceBivouac: [],
-    reattunement: false,
-  });
-}
 
 /**
  * Reveals what a changed state now shows: all 36 decans
@@ -131,61 +73,6 @@ const settle = (state: GameState): GameState => reveal(revealDecans(state));
  * no-op when illegal.
  */
 export const apply = (state: GameState, action: Action): GameState => settle(applyAction(state, action));
-
-/**
- * Whether each action is allowed in the bivouac (spec 13, ADR 0010). The rule:
- * the bivouac allows the Queen row, founding the hive, and what touches neither
- * the hive waiting to be founded nor a session (habits, settings, the tab, the
- * Grimoire and the plates). Everything else is refused, so no session or
- * breather begins and that hive is neither laid out nor bought for.
- *
- * `setPlan` is refused too: the Plan is what Begin focus starts, written only
- * from the Begin focus sheet, and no session begins until the hive is founded,
- * so the Plan stays as the player left it in tending.
- *
- * A `Record` over every action type, so a new action does not compile until it
- * is given a place here.
- */
-const IN_THE_BIVOUAC: Readonly<Record<Action['type'], boolean>> = {
-  found: true,
-  buyQueen: true,
-  markSeen: true,
-  createHabit: true,
-  renameHabit: true,
-  reattune: true,
-  setIntention: true,
-  archiveHabit: true,
-  restoreHabit: true,
-  hide: true,
-  show: true,
-  dismiss: true,
-  setAutoBuy: true,
-  setAutoSwarm: true,
-  setOverrun: true,
-  setMute: true,
-  setTithe: true,
-  seeFinale: true,
-  seeOpening: true,
-  setPlan: false,
-  beginFocus: false,
-  endFocus: false,
-  pause: false,
-  resume: false,
-  answerHonesty: false,
-  takeBreather: false,
-  skipBreather: false,
-  endBreather: false,
-  place: false,
-  placeSigil: false,
-  move: false,
-  swap: false,
-  remove: false,
-  target: false,
-  buySign: false,
-  buyDecan: false,
-  buyCheapestDecans: false,
-  swarm: false,
-};
 
 function applyAction(state: GameState, action: Action): GameState {
   if (state.bivouac && !IN_THE_BIVOUAC[action.type]) return state;

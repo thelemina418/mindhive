@@ -34,10 +34,14 @@ export function JellyInspector({ state }: { state: GameState }) {
       ) : (
         <p class="dim">Queen row · nothing bought yet</p>
       )}
+      {/* Its small-caps head runs in before its first line, as the Heart's group heads do (spec 16: about ten lines). */}
       <section class="jelly-standing" aria-label="Standing in this hive">
-        <h3 class="group-head">Standing in this hive</h3>
-        {standing.map((l) => (
-          <p key={l}>{line(l)}</p>
+        {standing.map((l, i) => (
+          <p key={l}>
+            {i === 0 && <span class="group-head">Standing in this hive</span>}
+            {i === 0 && ' '}
+            {line(l)}
+          </p>
         ))}
       </section>
       <p class="group">{next}</p>
@@ -76,7 +80,7 @@ export function HeartBreakdown({ state, rates, onPath }: { state: GameState; rat
       <Group head="Sources" items={[sources]} />
       {routes.length > 0 && (
         <table class="routes group">
-          <caption class="group-head">Routes</caption>
+          <caption class="visually-hidden">Routes</caption>
           <thead>
             <tr>
               <th scope="col">

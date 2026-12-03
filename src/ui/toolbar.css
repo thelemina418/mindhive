@@ -1,0 +1,63 @@
+/* The map-edge toolbar (spec 16): the standing settings and the zoom cluster under the map. Imported after layout.css. */
+
+/*
+ * The map-edge toolbar (spec 16): the standing settings, each as the game
+ * discloses it, then the zoom cluster, in words at the label size. It falls
+ * under the map's frame, never over it, so it covers none of its cells.
+ */
+.map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  /* On phones the map is a square as wide as the screen, and ring 5 reaches 10.3 of its 170 units past the frame's foot: clear it. */
+  margin-top: 6.5%;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.standing {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem 0.5rem;
+}
+
+/* A setting's name, the dot and its control, on the ground so no cell reads through. */
+.standing .setting {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0 0.25rem;
+  white-space: nowrap;
+  background: var(--ground);
+}
+
+.standing button {
+  padding: 0.1rem 0.5rem;
+}
+
+/* A setting outside tending (spec 11): drawn disabled, never removed. */
+.standing button[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* The tithe (spec 12): three joined segments, kept together on one line. */
+.tithe {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.tithe button + button {
+  margin-left: -1px;
+}
+
+/* The tithe set: an engraved double rule, as the chosen session length is. */
+.tithe button[aria-pressed='true'] {
+  position: relative;
+  border: 3px double var(--gold);
+  padding: calc(0.1rem - 2px) calc(0.5rem - 2px);
+}

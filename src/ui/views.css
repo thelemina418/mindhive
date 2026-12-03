@@ -1,4 +1,4 @@
-/* The cadence views around the hive: the Begin focus sheet, the Almanac and the Grimoire. Tokens are on :root in style.css; the screen's frame is in layout.css; form fields are engraved once, in style.css. */
+/* The cadence views around the hive: the Begin focus sheet, the Almanac and the Grimoire. Tokens are on :root in style.css; the screen's frame is in layout.css, ledger.css, toolbar.css and inspector.css; form fields are engraved once, in style.css. */
 
 /* The label size (spec 09, Type): small caps, quieter than the body. The views' form labels, column heads and section heads. */
 .begin-focus .label,

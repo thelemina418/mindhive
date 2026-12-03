@@ -16,7 +16,8 @@ const BANNED = [
  */
 function copyIn(source: string): string[] {
   const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-  const text = [...code.matchAll(/>([^<>{}]+)[<{]/g)].map((m) => m[1]!.trim());
+  // A statement's `;` after a closing tag (`return <X />;`) starts code, not text.
+  const text = [...code.matchAll(/>([^<>{}]+)[<{]/g)].map((m) => m[1]!.trim()).filter((t) => !t.startsWith(';'));
   const literals = [...code.matchAll(/'([^'\n]*)'|"([^"\n]*)"/g)].map((m) => m[1] ?? m[2]!);
   const templates = [...code.matchAll(/`([^`]*)`/g)].flatMap((m) => m[1]!.split(/\$\{[^}]*\}/).map((t) => t.trim()));
   const imports = new Set([...code.matchAll(/from\s+['"]([^'"]+)['"]/g)].map((m) => m[1]));
