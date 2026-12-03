@@ -401,7 +401,23 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               onPath={(path) => (inspected.value = path)}
               onHover={(path) => hoveredPath && (hoveredPath.value = path)}
             />
-            {viewport && <ZoomCluster viewport={viewport} options={navigation} />}
+            {/*
+              The toolbar along the map's lower edge (spec 16): the standing settings, each as disclosed and
+              drawn disabled outside tending, beside the zoom cluster. The bivouac sets none of them.
+            */}
+            <div class="map-toolbar" aria-label="Map toolbar">
+              {!bivouac && (
+                <StandingSettings
+                  state={s}
+                  shows={{ tithe: shows.has('target'), autoBuy: shows.has('autoBuy'), autoSwarm: shows.has('autoSwarm') }}
+                  acting={acting}
+                  onTithe={(tithe) => dispatch({ type: 'setTithe', tithe, at: now() })}
+                  onAutoBuy={(on) => dispatch({ type: 'setAutoBuy', on, at: now() })}
+                  onAutoSwarm={() => (inspected.value = 'autoSwarm')}
+                />
+              )}
+              {viewport && <ZoomCluster viewport={viewport} options={navigation} />}
+            </div>
             {/* The last result, over the top of the map until dismissed (spec 13). */}
             <ReportBanner state={s} onDismiss={() => dispatch({ type: 'dismiss', at: now() })} />
           </div>
@@ -423,15 +439,6 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               <section class={`panel ${focus ? 'focus-panel' : s.breather ? 'breather' : 'tending-panel'}`} aria-label={focus ? 'Focus' : s.breather ? 'Breather' : 'Tending'}>
                 {/* What a session fills of the Stone, once disclosed (#52). */}
                 {producingNow && shows.has('stone') && <StoneBar state={s} />}
-                {/* The standing settings, each line as disclosed (spec 13); drawn disabled outside tending. */}
-                <StandingSettings
-                  state={s}
-                  shows={{ tithe: shows.has('target'), autoBuy: shows.has('autoBuy'), autoSwarm: shows.has('autoSwarm') }}
-                  acting={acting}
-                  onTithe={(tithe) => dispatch({ type: 'setTithe', tithe, at: now() })}
-                  onAutoBuy={(on) => dispatch({ type: 'setAutoBuy', on, at: now() })}
-                  onAutoSwarm={() => (inspected.value = 'autoSwarm')}
-                />
                 {/* The Zodiac table, the column's one panel now the Queen row is spent in the bivouac (spec 13). */}
                 <ZodiacTab
                   state={s}
