@@ -52,9 +52,9 @@ const cadenceMilestones: Milestone[] = [
  * conquered; a sanctum's milestone is its planet unsealed.
  */
 const conquestMilestones: Milestone[] = [
-  { id: 'first-conquest', label: 'First conquest', target: '≤1h', reached: (s) => s.hive.conquered.length > 0 },
-  { id: 'unseal-mercury', label: '☿ unsealed', target: '3–5h', reached: (s) => s.unsealed.includes('Mercury') },
-  { id: 'unseal-venus', label: '♀ unsealed', target: '6–9h', reached: (s) => s.unsealed.includes('Venus') },
+  { id: 'first-conquest', label: 'First conquest', target: '≤1h', window: { max: 1 }, reached: (s) => s.hive.conquered.length > 0 },
+  { id: 'unseal-mercury', label: '☿ unsealed', target: '3–5h', window: { min: 3, max: 5 }, reached: (s) => s.unsealed.includes('Mercury') },
+  { id: 'unseal-venus', label: '♀ unsealed', target: '6–9h', window: { min: 6, max: 9 }, reached: (s) => s.unsealed.includes('Venus') },
 ];
 
 /**
@@ -103,15 +103,16 @@ const zodiacMilestones: Milestone[] = [
  * an open cell (#68).
  */
 const albedoMilestones: Milestone[] = [
-  { id: 'first-swarm', label: 'First swarm', target: '8–10h', reached: (s) => s.swarms > 0 },
-  { id: 'unseal-mars', label: '♂ unsealed', target: '15–60h', inHive: true, reached: (s) => s.unsealed.includes('Mars') },
-  { id: 'unseal-jupiter', label: '♃ unsealed', target: '15–60h', inHive: true, reached: (s) => s.unsealed.includes('Jupiter') },
-  { id: 'reach-saturn-sanctum', label: '♄ sanctum reached', target: '50–60h', reached: (s) => sanctumReached(s, 'Saturn') },
+  { id: 'first-swarm', label: 'First swarm', target: '8–10h', window: { min: 8, max: 10 }, reached: (s) => s.swarms > 0 },
+  { id: 'unseal-mars', label: '♂ unsealed', target: '15–60h', window: { min: 15, max: 60 }, inHive: true, reached: (s) => s.unsealed.includes('Mars') },
+  { id: 'unseal-jupiter', label: '♃ unsealed', target: '15–60h', window: { min: 15, max: 60 }, inHive: true, reached: (s) => s.unsealed.includes('Jupiter') },
+  { id: 'reach-saturn-sanctum', label: '♄ sanctum reached', target: '50–60h', window: { min: 50, max: 60 }, reached: (s) => sanctumReached(s, 'Saturn') },
 ];
 
 /**
  * Chunk 07: Citrinitas (07-citrinitas.md). ♄ unsealed begins the arc, at
- * about 60h on the progression map, recorded with the hive it fell in (#18).
+ * about 60h on the progression map, recorded with the hive it fell in (#18);
+ * its window is the 60h ± 3h the tables are derived to (ADR 0005).
  * First Spirit is the first tending at which Spirit forms in the hive,
  * recorded, not tuned, with its hive (#30).
  * Abyss reached is the Supernals sanctum bordering the hive (the Goal's
@@ -124,12 +125,12 @@ const albedoMilestones: Milestone[] = [
  * Kether lit is the crossing itself.
  */
 const citrinitasMilestones: Milestone[] = [
-  { id: 'unseal-saturn', label: '♄ unsealed', target: '~60h', inHive: true, reached: (s) => s.unsealed.includes('Saturn') },
+  { id: 'unseal-saturn', label: '♄ unsealed', target: '~60h', window: { min: 57, max: 63 }, inHive: true, reached: (s) => s.unsealed.includes('Saturn') },
   { id: 'first-spirit', label: 'First Spirit', target: 'recorded, not tuned', inHive: true, reached: (s) => spiritForms(hiveRates(s)) },
   { id: 'abyss-reached', label: 'Abyss reached', target: 'recorded, not tuned', reached: abyssReached },
   { id: 'binah-lit', label: 'Binah lit', target: 'recorded, not tuned', inHive: true, reached: (s) => pointLitMovedGoal(s, 'Binah') },
   { id: 'chokmah-lit', label: 'Chokmah lit', target: 'recorded, not tuned', inHive: true, reached: (s) => pointLitMovedGoal(s, 'Chokmah') },
-  { id: 'abyss-crossed', label: 'Abyss crossed', target: '125–145h', inHive: true, reached: (s) => s.abyssCrossed },
+  { id: 'abyss-crossed', label: 'Abyss crossed', target: '125–145h', window: { min: 125, max: 145 }, inHive: true, reached: (s) => s.abyssCrossed },
 ];
 
 /** Ring `n` falling (#34), recorded in every hive where its fall moves the Goal line on (`ringFallMovedGoal`). */
@@ -176,7 +177,8 @@ const rubedoDone = (id: string) => GOALS.Rubedo.find((g) => g.id === id)!.done;
  * founded with the Abyss crossed; Ring 5 reached is the Goal's `Reach ring
  * 5`, a ring-5 qliphah bordering the grown hive; the four stages are the
  * Goal's `Fill the Stone`, each done for good once filled; The Stone is made
- * is the first Stone, the arc's target (about 250h). Each is recorded with its
+ * is the first Stone, the arc's target (about 250h, its window read as
+ * 235–265h, docs/build-log.md #63). Each is recorded with its
  * hive. #63 derived the tables: the stages are recorded, not tuned (White,
  * Yellow and Red each fill in the hive that pays their royal jelly), and
  * the Stone is made at 237.5–240.0h on seeds 1, 4, 5, 7 and 42.
@@ -191,7 +193,7 @@ const rubedoMilestones: Milestone[] = [
     inHive: true,
     reached: rubedoDone(`fill-${stage.toLowerCase()}`),
   })),
-  { id: 'the-stone-is-made', label: 'The Stone is made', target: '~250h', inHive: true, reached: (s) => (s.stonesMade ?? 0) >= 1 },
+  { id: 'the-stone-is-made', label: 'The Stone is made', target: '~250h', window: { min: 235, max: 265 }, inHive: true, reached: (s) => (s.stonesMade ?? 0) >= 1 },
 ];
 
 /**

@@ -8,6 +8,12 @@ export const FOCUS_SECONDS = 50 * 60;
 /** Wall-clock time the player spends tending. Tending is frozen, so it only moves `at`. */
 export const TENDING_SECONDS = 5 * 60;
 
+/** A span of credited hours, either end open. */
+export interface Window {
+  readonly min?: number;
+  readonly max?: number;
+}
+
 /**
  * A milestone detector: a named moment in the progression with its target from
  * progression-map.md (free text, e.g. `8–10h`, or `—` when the map sets none).
@@ -16,6 +22,12 @@ export interface Milestone {
   readonly id: string;
   readonly label: string;
   readonly target: string;
+  /**
+   * The target as a window in credited hours, for the grid's flags (#144):
+   * set where `target` is a range or a bound, or an approximate target whose
+   * tolerance ADR 0005 or docs/build-log.md records; absent otherwise.
+   */
+  readonly window?: Window;
   /** Recorded with the hive it fell in (`ReachedMilestone.hive`). */
   readonly inHive?: boolean;
   /**

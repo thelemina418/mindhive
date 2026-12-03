@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { MILESTONES, PLAYERS } from './registry';
 import { openToTheAbyss } from './citrinitas.test-helper';
 import { cellsWithin, keyOf, ring } from '../engine/engine';
-import { runPace, type PaceReport } from './run';
+import type { PaceReport } from './run';
+import { hiveOf, minuteOf, PINS, runPin } from './pins';
 import { formatReport } from './format';
 import { TUNING } from '../engine/catalogue';
 import { besideSupernals, citrinitasState, holdingSupernals } from '../engine/abyss.test-helper';
@@ -110,26 +111,9 @@ describe('the Supernals’ points milestones (#36)', () => {
   });
 });
 
-const SEEDS = [1, 4, 5, 7, 42] as const;
-const ARC = ['unseal-saturn', 'first-spirit', 'abyss-reached', 'abyss-crossed'] as const;
-
-/** The credited minute a milestone was reached at, rounded (credited seconds gather rounding error over 150h); null when not reached. */
-const minuteOf = (report: PaceReport, id: string) => {
-  const hours = report.reached.find((m) => m.id === id)?.hours;
-  return hours === undefined ? null : Math.round(hours * 60);
-};
-/** The hive a milestone fell in, null when not reached. */
-const hiveOf = (report: PaceReport, id: string) => report.reached.find((m) => m.id === id)?.hive ?? null;
-
-/**
- * The credited hours the pins are taken over: the runner's 270h, stopped once
- * the first Stone is made (#63), which every seed does by 254h with the
- * derived tables. Nothing pinned comes after the Stone, and a run is the same
- * up to it however long it was asked to go.
- */
-const PINNED_HOURS = 270;
-const pinned = (seed: number) => runPace({ hours: PINNED_HOURS, milestones: MILESTONES, player: PLAYERS.plain, seed, until: (s) => s.stonesMade >= 1 });
-/** One plain run per seed, shared by the Citrinitas and Rubedo pins. */
+/** One plain run per seed to the first Stone, shared by the Citrinitas and Rubedo pins (`PINS.citrinitasArc`, `PINS.rubedo`). */
+const SEEDS = PINS.citrinitasArc.seeds;
+const pinned = (seed: number) => runPin({ ...PINS.citrinitasArc.span, player: 'plain', seed });
 const runs = new Map<number, PaceReport>();
 const run = (seed: number) => {
   if (!runs.has(seed)) runs.set(seed, pinned(seed));
@@ -199,24 +183,21 @@ describe('the Citrinitas arc (#30, #31, #37, #48)', () => {
   });
 
   it.each(SEEDS)('pins the plain player’s ♄ unsealed, First Spirit, Abyss reached and Abyss crossed on seed %i', (seed) => {
-    const report = run(seed);
     // The map's targets, ♄ unsealed at about 60h and the Abyss crossed at about 125–145h, are checked in the tests above.
-    const [, , , crossed] = recorded[seed].minutes;
-    expect(ARC.map((id) => minuteOf(report, id))).toEqual(recorded[seed].minutes);
-    expect(hiveOf(report, 'abyss-crossed')).toBe(crossed === null ? null : recorded[seed].hive);
+    expect(PINS.citrinitasArc.record(run(seed).reached)).toEqual(recorded[seed]);
   }, budget(1_200_000));
 
   it.each(SEEDS)('records Binah, then Chokmah, lit after the Abyss is reached and before it is crossed, in the crossing hive, on seed %i (#36)', (seed) => {
     const report = run(seed);
-    const [reached, binah, chokmah, crossed] = ['abyss-reached', 'binah-lit', 'chokmah-lit', 'abyss-crossed'].map((id) => minuteOf(report, id));
+    const [reached, binah, chokmah, crossed] = ['abyss-reached', 'binah-lit', 'chokmah-lit', 'abyss-crossed'].map((id) => minuteOf(report.reached, id));
     // A seed that crosses at the tending it reaches the Abyss lights every point at once, and no point is
     // recorded (#48: seeds 1 and 42 then; since #89's re-derived tables, seed 1).
     if (binah == null || chokmah == null) return;
     expect(reached).toBeLessThanOrEqual(binah);
     expect(binah).toBeLessThanOrEqual(chokmah);
     expect(chokmah).toBeLessThanOrEqual(crossed!);
-    expect(hiveOf(report, 'binah-lit')).toBe(recorded[seed].hive);
-    expect(hiveOf(report, 'chokmah-lit')).toBe(recorded[seed].hive);
+    expect(hiveOf(report.reached, 'binah-lit')).toBe(recorded[seed].hive);
+    expect(hiveOf(report.reached, 'chokmah-lit')).toBe(recorded[seed].hive);
   }, budget(1_200_000));
 
   it.each(SEEDS)('prints every Citrinitas milestone in the report on seed %i, reached or not', (seed) => {
@@ -237,7 +218,7 @@ describe('the Rubedo milestones with the derived tables (#63)', () => {
   // docs/build-log.md (#63): Black fills at the crossing, in the hive the Abyss fell in; White, Yellow and Red each
   // wait for royal jelly (1950, 2600, 2900 paid in all; Red 3000 until #89, 3070 until #136) and fill in the hive that pays it, so the Stone is made in the
   // hive founded once Red's jelly has been paid, at 237.5–251.7h (about 250h, spec 08, read as 235–265h).
-  const RUBEDO = ['abyss-crossed', 'first-rubedo-hive', 'ring-5-reached', 'stone-black', 'stone-white', 'stone-yellow', 'stone-red', 'the-stone-is-made'] as const;
+  // Credited minutes and hives of `RUBEDO_ARC` (`PINS.rubedo`).
   const recorded = {
     // Re-recorded by #89 (auto-targeting in every arc), with the tables re-derived for it (Red at 3070): the Stone
     // at 237.5–251.7h.
@@ -273,9 +254,7 @@ describe('the Rubedo milestones with the derived tables (#63)', () => {
   });
 
   it.each(SEEDS)('pins the plain player’s Rubedo milestones, minutes and hives, on seed %i', (seed) => {
-    const report = run(seed);
-    expect(RUBEDO.map((id) => minuteOf(report, id))).toEqual(recorded[seed].minutes);
-    expect(RUBEDO.map((id) => hiveOf(report, id))).toEqual(recorded[seed].hives);
+    expect(PINS.rubedo.record(run(seed).reached)).toEqual(recorded[seed]);
   }, budget(1_200_000));
 
   it.each(SEEDS)('prints every Rubedo milestone and the Stones made on seed %i', (seed) => {

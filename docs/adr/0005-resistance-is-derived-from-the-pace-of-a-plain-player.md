@@ -23,3 +23,26 @@ Spec 12 (#99) let the player choose a tithe, the share of qi beside a target tha
 Spec 15 (#125, #133) made a path active only where its two ends touch, so far fewer paths were lit and the plain player's hours moved off their targets. It added one rule to the plain player, a tie-break a person makes without searching layouts: between cells its placement already finds equal, it takes the one that adds the most touching pairs on lit paths. Seeking pairs before nearness to the Heart was tried and dropped, since it threw ♃ and the crossing out on several seeds. The tables were then re-derived rather than a path's number moved: Nigredo's ring 2 fell to 7 000 with ♀ at 21 500, Albedo's ring 3 to 35 000 with ♂ ×16, ♃ ×80 and ♄ ×60, and `saturnJelly` to 555. Every plain-player arc hour is back inside its target on every seed, and the searching player's guard holds again (`docs/build-log.md`, #125 and #133). As in #89, ♂ was the hardest: its hive flips with its absolute resistance, and only the swarm hours that ring 2 sets let one ♂ value suit every seed.
 
 Spec 16 (#135, #136) changed the plain player twice, and each time the tables were re-derived rather than a target moved. First, ☉ takes a practice (ADR 0013), so the plain player works a ☉ habit where it used to run a session with no habit, and its rotation is ☉, ☽, then any other habit. The ☉ session levels as the old no-habit session did; only ☉ Dignity is new, and it reaches nearly every route, so Nigredo ran fast. Nigredo's ring 2 rose to 8 000 with ☿ kept at 24 000 and ♀ at 42 000, and Albedo's ♂ to ×20. Second, the hive always has a target: whenever it has none it chooses one by least resistance left, after the plain player's own placements and as a session begins. The player's model was kept as above, so its ordering of targets now applies only where a tending began with none, and the hive's choice runs first everywhere else. Albedo's table was re-derived for it: ring 2 48 000 and ring 3 32 000, ☿ and ♀ kept at 24 000 and 18 000, ♂ ×25, ♃ ×60 and ♄ ×60, with `saturnJelly` 480, `abyssJelly` 1 230 and Red's royal jelly 2 900 (`docs/build-log.md`, #135 and #136). Albedo's ring 2 now sits above its ring 3. Seed 4's second hive targeted ♃ as soon as it bordered the hive, through a layout already diverting about four times what a ring-3 cell gets, so ♃ fell at 13.3–15.0h at any multiple from ×20 to ×300; from ×90 another seed took ♃ only at 70h. ♃'s multiple could not meet both. A dearer ring 2 is what slows a second hive's way to ♃: at 40 000 or more it takes longer to open the ring-2 cells around the sanctum, and ring 3, which a hive must still conquer to reach the sanctums, is then kept cheap enough that every seed reaches ♂ and ♃ inside 15–60h. The order of the rings is a means here, not a law: each arc's table is whatever puts the plain player on its hours.
+
+## How to re-derive
+
+Every step is a committed command (#144). The grid and `--print-pins` run in worker processes, three by default, since other agents share the machine; `--workers N` sets how many.
+
+1. **Change `TUNING` or a player.** To try a value without editing the source, give it as an override: a dot path into `TUNING` and a JSON value, repeatable. It patches `TUNING` in the run's own processes only.
+2. **Run the grid** over the seeds the pins are read on, for a span that covers the arc being tuned (15h for Nigredo, 60h for Albedo, 270h for Citrinitas and Rubedo):
+
+   ```sh
+   npm run pace -- --hours 60 --seeds 1,4,5,7,42 --players plain,searching --override resistance.Albedo.sanctums.Mars=30
+   ```
+
+   It prints one Markdown table: a row per player and seed, a column per milestone with its window (`Milestone.window`), each cell the credited hours (and the hive, where the milestone is recorded in one), marked ✗ when it falls outside its window, and each run's report flags. It exits 0 whatever is flagged: it is a report, not a gate.
+3. **Adjust and run it again** until the plain player has no ✗ on any seed and the searching player's guard holds. A milestone with no window (`recorded, not tuned`) is reported, never flagged.
+4. **Commit the chosen values** to `src/engine/tuning.ts` (or the player's rule to `src/pace/`).
+5. **Print the pins** and paste each block over the recorded values in the test file and describe block its comment names. The runs each pin makes are defined once, in `src/pace/pins.ts`, which the pin tests read too:
+
+   ```sh
+   npm run pace -- --print-pins
+   ```
+
+6. **Run the pace tests**: `npm run test:pace` (about 45 minutes; `docs/agents/workflow.md`).
+7. **Record it in `docs/build-log.md`**: the grid's table pastes in as it is, with what was tried and why the chosen values won.

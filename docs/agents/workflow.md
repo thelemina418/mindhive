@@ -15,6 +15,8 @@ A new worktree has no `node_modules`. Run `npm ci` first.
 
 `npm run test:all` runs both test sets; `deploy.yml` gates on it. The searching player's guards sit in the pace set but skip unless `PACE_SEARCHING=1`; `searching-guards.yml` runs them nightly.
 
+A change that moves pace re-derives the tables and re-records the pins: ADR 0005's "How to re-derive" gives the loop, with `npm run pace`'s grid, `--override` and `--print-pins`.
+
 `test:pace` takes about 45 minutes on an idle machine, most of it in `registry.albedo.test.ts`. Run it in the background with a timeout of an hour or more, and run it once per change, after the fast set is green.
 
 ## A shared machine
