@@ -1,5 +1,5 @@
 /** Test helpers: a Citrinitas game, and its Supernals sanctum reached. */
-import { generateHive, hexOf, initialState, keyOf, neighbours, ring, type CellKey, type GameState, type Hex, type Planet } from './engine';
+import { generateHive, hexOf, initialState, keyOf, neighbours, ring, type CellKey, type GameState, type Hex, type Hive, type Planet } from './engine';
 import { swarmsPaying } from './saturn.test-helper';
 import { TUNING } from './catalogue';
 import { D, mul } from './num';
@@ -13,6 +13,15 @@ export const ALL_UNSEALED: Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'S
 export function citrinitasState(): GameState {
   const s = initialState();
   return { ...s, swarms: 3, unsealed: ALL_UNSEALED, history: swarmsPaying(TUNING.abyssJelly, 3), hive: generateHive(s.seed, 3, ALL_UNSEALED, ABYSS_JELLY) };
+}
+
+/** A hive founded in Rubedo from `seed` (radius 5), after `swarms` swarms, with every planet unsealed and `abyssJelly` paid. */
+export const rubedoHive = (seed: number, swarms = 7): Hive => generateHive(seed, swarms, ALL_UNSEALED, ABYSS_JELLY, true);
+
+/** A game in Rubedo, in a hive founded with the Abyss crossed, made by editing the public state. */
+export function rubedoState(): GameState {
+  const s = citrinitasState();
+  return { ...s, swarms: 7, abyssCrossed: true, hive: rubedoHive(s.seed) };
 }
 
 /** `state` with its six planetary shells conquered, so the Abyss is not gated (#47), by editing only the hive. */

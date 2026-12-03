@@ -28,6 +28,29 @@ A ticket is **pace-moving** if it touches anything on the `npm run test:pace` ro
 - **One ticket re-derives.** Exactly one ticket per spec owns re-deriving the tables ([ADR 0005](../adr/0005-resistance-is-derived-from-the-pace-of-a-plain-player.md)), normally the last pace-moving one. Its brief says so.
 - **The others leave the tables alone.** They run the pace tests and record in their PR or `docs/build-log.md` which times moved. Pace pins may fail until the owning ticket lands.
 
+## Checking layout
+
+Tests run in happy-dom, which lays nothing out. To check a viewport criterion ("no scroll at 848×1068", the 720×900 fit matrix) or regenerate a number a test marks "Measured in Chromium", load a fixture in a real browser:
+
+```sh
+npm run measure -- --state citrinitas --viewport 848x1068 --viewport 720x900 [--screenshot <dir>] [--select 0,0]
+```
+
+**Setup, once per machine:** `npx playwright install chromium`, or point it at a Chromium you have: `MEASURE_CHROMIUM=/usr/bin/chromium npm run measure -- …`. Text widths differ a little between Chromium builds (a character's width by a few hundredths of a pixel); the numbers the tests quote come from Playwright's.
+
+It builds the app, serves the build on `127.0.0.1` at a free port, opens the fixture's save in a fresh browser context per viewport, and leaves no server or browser behind. The fixtures are named game states in `src/fixtures/fixtures.ts`: one per arc (`nigredo`, `albedo`, `citrinitas`, `rubedo`) and one per side-column mode (`focus`, `breather`, `bivouac`). A bad `--state` or `--viewport` lists them. `--select q,r` clicks that cell first; `--select 0,0` shows the Heart's breakdown in the Inspector.
+
+**Output:** one JSON line per viewport on stdout (progress goes to stderr):
+
+- `scrolls.x`, `scrolls.y`: whether the page scrolls that way.
+- `regions`: each named region's box in CSS pixels (`x`, `y`, `width`, `height`), or `null` when it is not on the page. The names are in `scripts/measure-page.ts`: the session bar, the ledger, the planet bar, the Almanac, the map, the map toolbar and its zoom cluster, the side column, the active panel, the Inspector, the Heart (the Inspector while it reads the Heart), and the Zodiac table and its head.
+- `overlaps`: each map cell whose box, as far as the map shows it, crosses the map toolbar, with the square pixels shared. `[]` means none.
+- `panel`: which panel the column shows (`Tending`, `Focus`, `Breather` or `Bivouac`).
+- `inspectorText`: the Inspector's line width, and over its lines that wrapped, the most pixels a character takes and the fewest characters a line holds.
+- `zodiacRow`: the Zodiac's widest row at its natural width.
+
+`scripts/measure.ts`'s header documents the shape. A test that holds a measured number names the command and the field that gives it.
+
 ## A shared machine
 
 Other agents run tests here at the same time. Test timeouts and "stays fast" budgets scale with the load average when vitest starts (`src/test-budget.ts`); set `TEST_TIMEOUT_SCALE=4` to widen them further. A timeout in a test your change can't reach: rerun that file alone (`npx vitest run <file>`) before judging it.

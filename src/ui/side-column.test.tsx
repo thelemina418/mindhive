@@ -170,13 +170,21 @@ describe('the map-edge toolbar’s place', () => {
  */
 describe('the side column’s fit', () => {
   const REM = 16;
-  /** The bar, the ledger and the planet row, above the column: one bar row from 72rem wide, two below. Measured at 1280×800 and 848×1068. */
+  /**
+   * The bar, the ledger and the planet row, above the column: one bar row from 72rem wide, two below. Measured at 1280×800 and 848×1068:
+   * `npm run measure -- --state albedo --viewport 1280x800 --viewport 848x1068`, `regions.side.y` (175.9 and 201.6). A Citrinitas
+   * ledger takes a second line at 1280×800 (`--state citrinitas` gives 201.5 there).
+   */
   const above = (w: number) => (w >= 72 * REM ? 176 : 202);
   /** A readout line in the panel (the calm line, the breather note, the Stone bar or Multiplicatio) at a line-height of 1.35. */
   const LINE = 1.35 * REM;
-  /** The Zodiac's numerals, I to III, at 0.8rem. Measured. */
+  /** The Zodiac's numerals, I to III, at 0.8rem. Measured: `npm run measure -- --state citrinitas --viewport 848x1068`, `regions.zodiacHead.height` (17.27). */
   const THEAD = 17;
-  /** The widest Zodiac table at body size in tending, a Citrinitas row `♐ Sagittarius · 27 · 3.89e10` then `☿ 33` thrice, its spacing in. Measured in Chromium. */
+  /**
+   * The widest Zodiac table at body size in tending, a Citrinitas row `♐ Sagittarius · 27 · 3.89e10` then `☿ 33` thrice, its spacing in. Measured in Chromium.
+   * `npm run measure -- --state citrinitas --viewport 848x1068` gives a fixture's widest row at its natural width as `zodiacRow`: 315.38 in
+   * Playwright's Chromium for that fixture's rows, which are narrower than this one, so no fixture regenerates 319.
+   */
   const ROW = 319;
   /** The viewports spec 16 is judged at, with the existing matrix, from 768×600 up. */
   const VIEWPORTS = [
@@ -190,7 +198,7 @@ describe('the side column’s fit', () => {
   const ALL_VIEWPORTS = [[720, 900], ...VIEWPORTS] as const;
   /** Whether `w`×`h` takes the phone layout: one column, the page scrolling. */
   const phone = (w: number, h: number) => w < 48 * REM || h < 37.5 * REM;
-  /** The map-edge toolbar's line: its zoom cluster, the tallest thing in it. Measured in Chromium. */
+  /** The map-edge toolbar's line: its zoom cluster, the tallest thing in it. Measured in Chromium: `npm run measure -- --state citrinitas --viewport 848x1068`, `regions.zoomCluster.height` (40). */
   const TOOLBAR = 40;
   /** How far ring 5 reaches past the map frame's foot, as a share of the frame's side: 10.3 of its 170 units. */
   const RING_5 = 10.3 / 170;

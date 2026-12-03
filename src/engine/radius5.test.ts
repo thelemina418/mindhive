@@ -17,7 +17,7 @@ import {
   type Hive,
   type Variety,
 } from './engine';
-import { ABYSS_JELLY, ALL_UNSEALED, besideSupernals, citrinitasState } from './abyss.test-helper';
+import { ABYSS_JELLY, ALL_UNSEALED, besideSupernals, rubedoHive, rubedoState } from './abyss.test-helper';
 import { laid } from './spirit.test-helper';
 import { conquer } from './conquest';
 import { GOALS } from './goal';
@@ -25,7 +25,6 @@ import { TUNING } from './catalogue';
 import { mul, pow } from './num';
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => i * 7919 + 1);
-const rubedoHive = (seed: number, swarms = 7): Hive => generateHive(seed, swarms, ALL_UNSEALED, ABYSS_JELLY, true);
 const ringCells = (n: number) => cellsWithin(n).filter((c) => ring(c) === n);
 
 describe('a hive founded in Rubedo', () => {
@@ -39,12 +38,6 @@ describe('a hive founded in Rubedo', () => {
     }
   });
 });
-
-/** A game in Rubedo, in a hive founded with the Abyss crossed, made by editing the public state. */
-function rubedoState(): GameState {
-  const s = citrinitasState();
-  return { ...s, swarms: 7, abyssCrossed: true, hive: rubedoHive(s.seed) };
-}
 
 /** `state` with every cell of rings 1–4 open, as if conquered, and `layout` laid, by editing only the hive. */
 function ringFourOpen(layout: Record<string, Variety> = {}, state: GameState = rubedoState()): GameState {

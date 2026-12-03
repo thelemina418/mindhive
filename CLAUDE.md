@@ -14,7 +14,7 @@ Single-context: root `GLOSSARY.md` plus `docs/adr/`. See `docs/agents/domain.md`
 
 ### Workflow
 
-Setup, which checks and tests to run, the shared machine, and merging into a checked-out branch: `docs/agents/workflow.md`.
+Setup, which checks and tests to run, checking layout in a real browser (`npm run measure`), the shared machine, and merging into a checked-out branch: `docs/agents/workflow.md`.
 
 ### Design files
 
