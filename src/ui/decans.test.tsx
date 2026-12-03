@@ -52,6 +52,19 @@ describe('the decans in the Zodiac tab', () => {
     ]);
   });
 
+  it('select on a first tap on touch, buying nothing, and buy on a second (spec 16)', () => {
+    const inspected = signal<Inspected | null>(null);
+    const tap = () => {
+      const u = ui(citrinitas(1e9), inspected);
+      (u.decan('Aries I').props.onPointerDown as (e: { pointerType: string }) => void)({ pointerType: 'touch' });
+      u.click('Aries I');
+      return u.sent;
+    };
+    expect(tap()).toEqual([]);
+    expect(inspected.value).toBe('Aries I');
+    expect(tap()).toEqual([{ type: 'buyDecan', decan: 'Aries I', max: false, at: 1234 }]);
+  });
+
   it('draw an unaffordable decan as unavailable and send nothing for it', () => {
     const u = ui(citrinitas(7e6));
     expect(u.decan('Aries I').props['aria-disabled']).toBeUndefined();

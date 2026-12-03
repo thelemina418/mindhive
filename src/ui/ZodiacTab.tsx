@@ -16,6 +16,8 @@ export interface ZodiacTabProps {
   onPreview?: (item: Sign | Decan | null) => void;
   /** Whether the decan columns are disclosed (the first decan revealed). */
   decans?: boolean;
+  /** The sign or decan selected in the Inspector, which a tap on touch buys (spec 16). */
+  selected?: Sign | Decan | null;
 }
 
 /** Whether the Zodiac buys now: in tending, with no honesty report owed. */
@@ -65,21 +67,30 @@ const NUMERALS = ['I', 'II', 'III'] as const;
  */
 const cellText = (text: string): string => textPresentation(text).replace(/\u2009/g, '\u2009\u2060');
 
+/** Whether the press that will end in the next click began on touch. */
+let touched = false;
+
 /**
  * A buy cell's props, a sign's or a decan's: disabled unless `buying` and
  * honey covers its next level. Hovering over it or focusing it previews it in
  * the Inspector while nothing is clicked (spec 15), so reading never buys; any
- * click (a tap on touch) selects it, and a click on an enabled one buys a
- * level, a shift-click as many as honey covers.
+ * click selects it, and a click on an enabled one buys a level, a shift-click
+ * as many as honey covers. On touch (spec 16) the first tap only selects; a tap
+ * on the cell already `selected` buys.
  */
-function buyCell(affordable: boolean, buying: boolean, select: () => void, buy: (max: boolean) => void, preview: (on: boolean) => void) {
+function buyCell(affordable: boolean, buying: boolean, selected: boolean, select: () => void, buy: (max: boolean) => void, preview: (on: boolean) => void) {
   const enabled = buying && affordable;
   return {
     'aria-disabled': enabled ? undefined : true,
     ...glanceHandlers(preview),
+    onPointerDown: (e: { pointerType: string }) => {
+      touched = e.pointerType === 'touch';
+    },
     onClick: (e: { shiftKey: boolean }) => {
+      const tap = touched;
+      touched = false;
       select();
-      if (enabled) buy(e.shiftKey);
+      if (enabled && (!tap || selected)) buy(e.shiftKey);
     },
   } as const;
 }
@@ -97,7 +108,7 @@ function buyCell(affordable: boolean, buying: boolean, select: () => void, buy: 
  * honey buys now, `♌ Leo · 3 · 879 · ×2`; a decan, priced in the Inspector, has none. Gold and ground only: hue is
  * reserved for elements.
  */
-export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, onPreview, decans = false }: ZodiacTabProps) {
+export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, onPreview, decans = false, selected = null }: ZodiacTabProps) {
   const buying = buys(state);
   // Producing, nothing is bought: the levels the honey buys now stand beside each price.
   const counts = state.session.mode === 'tending' ? null : affordableCounts(state);
@@ -120,6 +131,7 @@ export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, onPre
                     {...buyCell(
                       affordable,
                       buying,
+                      selected === sign.name,
                       () => onSelect(sign.name),
                       (max) => dispatch({ type: 'buySign', sign: sign.name, max, at: now() }),
                       (on) => onPreview?.(on ? sign.name : null),
@@ -131,7 +143,7 @@ export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, onPre
                 {decans &&
                   DECANS.filter((d) => d.sign === sign.name).map(({ decan }) => (
                     <td key={decan} class="decan">
-                      {state.revealedDecans.includes(decan) && <DecanCell state={state} decan={decan} buying={buying} dispatch={dispatch} now={now} onSelect={onSelectDecan} onPreview={onPreview} />}
+                      {state.revealedDecans.includes(decan) && <DecanCell state={state} decan={decan} buying={buying} selected={selected === decan} dispatch={dispatch} now={now} onSelect={onSelectDecan} onPreview={onPreview} />}
                     </td>
                   ))}
               </tr>
@@ -144,7 +156,7 @@ export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, onPre
 }
 
 /** A revealed decan's cell, its ruler and level: selects it, and buys a level (shift: as many as honey covers) when affordable. */
-function DecanCell({ state, decan, buying, dispatch, now, onSelect, onPreview }: { state: GameState; decan: Decan; buying: boolean; dispatch: (a: Action) => void; now: () => number; onSelect: (decan: Decan) => void; onPreview: ((item: Decan | null) => void) | undefined }) {
+function DecanCell({ state, decan, buying, selected, dispatch, now, onSelect, onPreview }: { state: GameState; decan: Decan; buying: boolean; selected: boolean; dispatch: (a: Action) => void; now: () => number; onSelect: (decan: Decan) => void; onPreview: ((item: Decan | null) => void) | undefined }) {
   return (
     <button
       type="button"
@@ -152,6 +164,7 @@ function DecanCell({ state, decan, buying, dispatch, now, onSelect, onPreview }:
       {...buyCell(
         decanAffordable(state, decan),
         buying,
+        selected,
         () => onSelect(decan),
         (max) => dispatch({ type: 'buyDecan', decan, max, at: now() }),
         (on) => onPreview?.(on ? decan : null),
