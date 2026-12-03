@@ -200,7 +200,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const glanced = selected === null ? (glance?.value ?? null) : null;
   const selectedCell = selected === null ? null : inspectedCell(selected);
   const producing = s.session.mode === 'breather' ? 'breather' : 'focus';
-  const rates = hiveRates(s, producing);
+  // Read from the hive drawn (#158): in the bivouac, the one founding would deploy, as the map and the Inspector read it.
+  const rates = hiveRates(drawn, producing);
   // The held glyph over a cell it can go to previews the placement (spec 12): its paths and its honey change.
   const over = shown && hovered?.value;
   // Over such a cell the held hex snaps into it (spec 13); elsewhere it floats at the pointer.
@@ -208,7 +209,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const preview = shown && snap ? placementPreview(s, shown, snap, producing) : null;
   // The paths highlighted (spec 13): those through the hovered or inspected cell, and a letter hovered or inspected.
   // While a held glyph's preview shows, it replaces every cell's highlight, hovered and inspected: the paths it would be on.
-  const highlighted = highlightedPaths(s.hive, rates.paths, {
+  const highlighted = highlightedPaths(drawn.hive, rates.paths, {
     cells: preview ? [] : [hovered?.value ?? null, selectedCell],
     paths: [hoveredPath?.value ?? null, isPath(selected) ? selected : null],
   });
@@ -303,7 +304,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               onFog={() => (inspected.value = 'fog')}
               targetShare={s.hive.target ? absorbedShare(s, s.hive.target) : 0}
               absorbed={s.absorbed}
-              motes={motesOf(s, rates)}
+              motes={motesOf(drawn, rates)}
               supernalsLit={pointsLit(s)}
               stoneStages={fillsStone(s) ? stoneStage(s).index : null}
               picked={shown?.from === 'cell' ? shown.cell : null}
@@ -357,7 +358,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
             {/* The calm line, on top in a breather (spec 13): nothing to do but step away; the way back is in the bar. */}
             {!focus && s.breather && <p class="calm">Step away. The hive is working.</p>}
             {/* Docked: with nothing selected it reads the Heart. */}
-            <Inspector state={s} rates={rates} inspected={selected ?? glanced ?? HEART} idle={(selected ?? glanced) === null} dispatch={dispatch} now={now} onPath={(path) => (inspected.value = path)} />
+            <Inspector state={drawn} rates={rates} inspected={selected ?? glanced ?? HEART} idle={(selected ?? glanced) === null} dispatch={dispatch} now={now} onPath={(path) => (inspected.value = path)} />
             {bivouac ? (
               // The bivouac's column (spec 13): the Queen row, spent here and nowhere else.
               <section class="panel bivouac-panel" aria-label="Bivouac">
