@@ -31,8 +31,8 @@ export { honeyBreakdown, type BreakdownRow, type HoneyBreakdown } from './breakd
 export * from './state';
 export * from './action';
 export * from './habit-lookups';
-export type { ActivePath } from './paths';
-export { chokmahCell, endPlaced, touchingPairs, MALKUTH_RING, pathCells } from './paths';
+export type { ActivePath, AnchorContact, PathNeed } from './paths';
+export { chokmahCell, pathNeed, touchingPairs, MALKUTH_RING, pathCells } from './paths';
 export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAllowance } from './placement';
 export { reachesTarget, isTargetable, motesOf, type Mote } from './target';
 export { canTarget, permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
