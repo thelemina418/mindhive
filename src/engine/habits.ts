@@ -4,7 +4,8 @@
  * progress, never reset (ADR-0002). Pure.
  */
 import type { Planet } from './hive';
-import { activeHabits, habitById, type GameState, type Habit } from './state';
+import { activeHabits, habitById } from './habit-lookups';
+import type { GameState, Habit } from './state';
 
 /** The planets open from the start, before any sanctum is conquered. */
 const OPENING_PLANETS: readonly Planet[] = ['Sun', 'Moon'];
