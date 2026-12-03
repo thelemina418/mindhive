@@ -15,7 +15,7 @@ One hex of the hive. Cells are rare, precious and unlocked slowly.
 _Avoid_: Tile, slot, hex
 
 **Heart**:
-The fixed central cell of the hive, from which the hive grows outward in rings. In Rubedo, Spirit that reaches it fills the Philosopher's Stone instead of making honey. Kether is the Heart's role on the Tree, never its name in copy.
+The fixed central cell of the hive, from which the hive grows outward in rings. In Rubedo, Spirit that reaches it fills the Philosopher's Stone instead of making honey. On the Tree it is Kether's seat from the crossing on: the hive climbs outward to light Kether beyond the Abyss, then finds it at the centre (ADR 0014). Kether is never its name in copy.
 _Avoid_: Kether cell, queen, core, origin
 
 **Planet**:
@@ -274,7 +274,7 @@ Ring-1 cells a new hive opens with already conquered, bought on the Queen row. T
 _Avoid_: Head start, bonus
 
 **Abyss**:
-The great divide between the seven planets and the Supernals, and the hardest wall in the game. On the map it is ring 5, drawn as a dark ring from the moment ♄ is unsealed, with the Supernals sanctum on it. Conquering that sanctum crosses the Abyss: a permanent fact, kept by every swarm. The hive it fell in still draws it; a hive founded in Rubedo maps ring 5 as cells to conquer, with the Supernals cell open on it.
+The great divide between the seven planets and the Supernals, and the hardest wall in the game. On the map it is ring 5, drawn as a dark ring from the moment ♄ is unsealed, with the Supernals sanctum on it. Conquering that sanctum crosses the Abyss: a permanent fact, kept by every swarm. The hive it fell in still draws it; a hive founded in Rubedo maps ring 5 as cells to conquer, with the Supernals cell open on it. From the crossing on, ring 5 is also Malkuth, the hive's lifetime edge, where the Tree's lowest paths anchor (ADR 0014).
 _Avoid_: Wall, barrier
 
 **Supernals**:
