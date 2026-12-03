@@ -62,4 +62,4 @@ Chunks 1–5 are specified exactly. Chunks 6–8 give a **framework**: fixed str
 
 - `npm test` passes and the pace runner's targets for that chunk are met.
 - Every new visible string passes the removal test and contains no banned word. A unit test greps the built UI strings for the banned list from `philosophy.md`.
-- A short note in `docs/build-log.md` records what was built, what was improvised and what the pace runner reported.
+- A short entry in `docs/build-log.md` records what was built, what was improvised and what the pace runner reported, shaped as **Build log** in `docs/agents/workflow.md` says.

@@ -43,5 +43,10 @@ export const percent = (share: number): string => `${Math.floor(share * 100 + FL
 /** A multiplier to hundredths, floored so it is never shown above what it gives: ×1.95, ×1. */
 export const multiplierReadout = (x: number): string => `×${Math.floor(x * 100 + FLOAT_SLACK) / 100}`;
 
-/** How many of a planet's five Dignity pips are filled: one per doubling of its hours this hive (1, 3, 7, 15, 31 h), none at none. */
-export const dignityPips = (hours: number): number => (hours > 0 ? Math.min(5, Math.max(1, Math.ceil(Math.log2(1 + hours) - 1e-9))) : 0);
+/**
+ * Hours to one decimal place, the one hours formatter of the UI, so a level
+ * is never shown reached early: hours done truncated, hours left rounded up
+ * (each with float slack): `2.4`.
+ */
+export const hoursReadout = (hours: number, as: 'done' | 'left' = 'done'): string =>
+  (as === 'done' ? Math.floor(hours * 10 + FLOAT_SLACK) / 10 : Math.ceil(hours * 10 - FLOAT_SLACK) / 10).toFixed(1);

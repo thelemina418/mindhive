@@ -4,16 +4,16 @@
  * modifier is one more entry. Pure.
  */
 import { fmt, toNumber } from '../engine/num';
-import { dignityPlanets, multiplicatio, planetDignity, PLANET_SYMBOL, swarmHardening, TREE_ORDER, type GameState, type Planet } from '../engine/engine';
-import { FLOAT_SLACK, multiplierReadout } from './format';
+import { multiplicatio, planetStanding, PLANET_SYMBOL, swarmHardening, TREE_ORDER, type GameState, type Planet } from '../engine/engine';
+import { hoursReadout, multiplierReadout } from './format';
 
 /** One standing modifier: its lines for a state, none where it does not apply yet. */
 export type StandingModifier = (state: GameState) => readonly string[];
 
 /** A planet's Dignity this hive, `×1.2 · 3.0h` (DESIGN.md's `name · number · effect`): its factor, and its credited hours to one decimal place, truncated. Pure. */
 export function dignityReadout(state: GameState, planet: Planet): string {
-  const { hours, factor } = planetDignity(state, planet);
-  return `${multiplierReadout(factor)} · ${(Math.floor(hours * 10 + FLOAT_SLACK) / 10).toFixed(1)}h`;
+  const { hours, factor } = planetStanding(state, planet).dignity;
+  return `${multiplierReadout(factor)} · ${hoursReadout(hours)}h`;
 }
 
 const plural = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;
@@ -30,7 +30,7 @@ export const STANDING_MODIFIERS: readonly StandingModifier[] = [
   },
   // Every planet's Dignity (spec 14) on one line (spec 16), in Tree order, once any has some this hive.
   (s) => {
-    const dignified = TREE_ORDER.filter((p) => dignityPlanets(s).includes(p));
+    const dignified = TREE_ORDER.filter((p) => planetStanding(s, p).dignity.hours > 0);
     return dignified.length > 0 ? [`Dignity · ${dignified.map((p) => `${PLANET_SYMBOL[p]} ${dignityReadout(s, p)}`).join(' · ')} this hive`] : [];
   },
 ];

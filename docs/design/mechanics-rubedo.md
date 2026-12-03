@@ -2,6 +2,33 @@
 
 The fourth arc, built by spec 08 (`docs/spec/08-rubedo.md`, issue #49). Every improvised number and effect of Rubedo is recorded here. `mechanics-citrinitas.md`, `mechanics-albedo.md` and `mechanics-nigredo.md` still hold everything Rubedo leaves as it was.
 
+## Resistance
+
+The current values of `TUNING.resistance.Rubedo`, each × `swarmFactor`^swarms. `src/engine/tuning-docs.test.ts` checks this table against `TUNING`, so a change to either must change both. Any other resistance table in this doc records how the values were derived, and is history.
+
+<!-- tuning:resistance -->
+| Cell | Multiple | Resistance |
+|---|---|---|
+| Ring 1 | | 1 000 |
+| Ring 2 | | 18 000 |
+| Ring 3 | | 40 000 |
+| Ring 4 | | 100 000 |
+| Ring 5 | | 250 000 |
+| ☿ sanctum | ×4/3 of ring 2 | 24 000 |
+| ♀ sanctum | ×1 of ring 2 | 18 000 |
+| ♂ sanctum | ×45 of ring 3 | 1 800 000 |
+| ♃ sanctum | ×60 of ring 3 | 2 400 000 |
+| Supernals sanctum | ×60 000 of ring 4 | 6 000 000 000 |
+| ☽ shell | ×1 of ring 4 | 100 000 |
+| ☿ shell | ×1.02 of ring 4 | 102 000 |
+| ♀ shell | ×1.05 of ring 4 | 105 000 |
+| ☉ shell | ×1.1 of ring 4 | 110 000 |
+| ♂ shell | ×1.3 of ring 4 | 130 000 |
+| ♃ shell | ×1.6 of ring 4 | 160 000 |
+| Swarm factor | ×1.05 per swarm | |
+
+Rubedo's Supernals cell is laid open, so its multiple is never read; it stays in the table because `TUNING` keeps it.
+
 ## The arc (#50)
 
 - `arcOf(state)` is Rubedo from the moment the Abyss is crossed (`abyssCrossed`), whatever else holds. It reads only `swarms`, `unsealed` and `abyssCrossed` (ADR 0006); a state without `abyssCrossed` reads as not crossed. A version-18 save with the Abyss crossed loads straight into Rubedo, with no migration.
@@ -48,7 +75,7 @@ The fourth arc, built by spec 08 (`docs/spec/08-rubedo.md`, issue #49). Every im
 - **The mark.** From the crossing the Heart carries an engraved Stone: a ring of four quarters, clockwise from the top, one more engraved (a dim gold fill) per stage the current Stone has completed. Gold and ground only: the stages' colours are names, never hues.
 - **Disclosure** `stone` appears in an arc that fills the Stone (`fillsStone`, from the crossing), and the Grimoire's `Stone` entry (titled Philosopher's Stone) with it. `inRubedo` (`arc.ts`) is the one test of the Abyss crossed; `arcOf` reads it.
 - **Goal.** After `Swarm`: `Send Spirit into the Heart` (done while Spirit reaches the Heart, and for good once any has gathered towards the Stone), then `Fill the Stone · Black` to `· Red`, each done for good once its stage is filled or a Stone is made, so in every later hive. `Reach ring 5` (#51) goes between `Send Spirit into the Heart` and the first stage.
-- **Save v19.** A v18 save migrates with `stone` 0 and `stonesMade` 0, and nothing filled in the running session, its provisional time, an owed report, a running breather or a shown report. The shape check requires `stonesMade` to be a whole non-negative number. Every later Rubedo ticket adds its fields to the same `18:` migration (`atV19` in `save/migrations.ts`).
+- **Save v19.** A v18 save migrates with `stone` 0 and `stonesMade` 0, and nothing filled in the running session, its provisional time, an owed report, a running breather or a shown report. The shape check requires `stonesMade` to be a whole non-negative number. Every later Rubedo ticket adds its fields to the same `18:` migration (`atV19` in `save/old-states.ts`, called from `save/migrations.ts`).
 
 ## The finale (#53)
 

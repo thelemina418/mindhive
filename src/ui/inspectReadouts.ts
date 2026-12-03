@@ -1,27 +1,23 @@
 import { fmt, fmtRate } from '../engine/num';
-import { dignityPips, endLabel, FLOAT_SLACK, ELEMENT_SYMBOL, multiplierReadout, percent } from './format';
+import { endLabel, ELEMENT_SYMBOL, hoursReadout, multiplierReadout, percent } from './format';
 import { standingLines } from './standingModifiers';
 import { decanReadout, signReadout } from './zodiacReadout';
 import { queenEffectLine, queenReadout } from './queenReadout';
 import {
   decanInfo,
   elementBonus,
-  endPlaced,
+  pathNeed,
   hiveRates,
   honeyBreakdown,
   jellyPaid,
   nextJellyHoney,
-  isAnchor,
-  levelProgress,
   PATHS,
   PLANET_SYMBOL,
-  planetAllowance,
-  planetDignity,
+  planetStanding,
+  type PlanetStanding,
   planetRectified,
   QUEEN_ITEMS,
-  activeHabits,
   rectifiedLevels,
-  remaining,
   rulerMultiplier,
   SATURN_AVERSE,
   shapeMet,
@@ -29,14 +25,14 @@ import {
   signOpen,
   signRectified,
   TUNING,
-  unsealedPlanets,
-  type Anchor,
+  type AnchorContact,
   type Decan,
   type Element,
   type GameState,
   type Hive,
   type HiveRates,
   type PathEnd,
+  type PathNeed,
   type PathName,
   type Planet,
   type QueenItem,
@@ -59,27 +55,25 @@ export const sanctumName = (planet: Planet): string =>
 /** How a path's end reads as the other end of an unlit path: `☉`, `the Heart`, `the Supernals`, `ring 5`. */
 const endName = (e: PathEnd): string => endLabel(e, true);
 
-/** Where a glyph touches an anchor (spec 15): `beside the Heart`, `on or beside the Supernals`, `on ring 5`. */
-const ANCHOR_TOUCHED: Readonly<Record<Anchor, string>> = { Kether: 'beside the Heart', Chokmah: 'on or beside the Supernals', Malkuth: 'on ring 5' };
 const glyphOf = (p: PathEnd): string => `a ${endName(p)} glyph`;
 
-/**
- * What would light an unlit path (spec 15), its two ends touching: a glyph of
- * one beside the other's, or joined by Conduits alone. Between planets, the
- * missing glyph touching the one placed; both glyphs when neither is; the two
- * touching when both are placed apart. With an anchor, the planet's glyph
- * where it touches it. Aleph, between two anchors, asks for its Conduits.
- */
-function needs([a, b]: readonly [PathEnd, PathEnd], hive: Hive): string {
-  if (isAnchor(a) && isAnchor(b)) return `Needs Conduits from ${endName(a)} to ${endName(b)}`;
-  if (isAnchor(a)) return `Needs ${glyphOf(b)} ${ANCHOR_TOUCHED[a]}`;
-  if (isAnchor(b)) return `Needs ${glyphOf(a)} ${ANCHOR_TOUCHED[b]}`;
-  const hasA = endPlaced(hive, a);
-  const hasB = endPlaced(hive, b);
-  if (hasA && hasB) return `Needs ${endName(a)} and ${endName(b)} to touch`;
-  if (hasA) return `Needs ${glyphOf(b)} touching ${endName(a)}`;
-  if (hasB) return `Needs ${glyphOf(a)} touching ${endName(b)}`;
-  return `Needs ${glyphOf(a)} touching ${glyphOf(b)}`;
+/** How a glyph stands to an anchor it touches, in words: `beside`, `on or beside`, `on`. */
+const CONTACT: Readonly<Record<AnchorContact, string>> = { beside: 'beside', onOrBeside: 'on or beside', on: 'on' };
+
+/** What would light an unlit path (spec 15), the engine's `pathNeed` in words: `Needs a ☿ glyph touching ☉`. */
+function needs(need: PathNeed): string {
+  switch (need.kind) {
+    case 'conduits':
+      return `Needs Conduits from ${endName(need.from)} to ${endName(need.to)}`;
+    case 'glyphAtAnchor':
+      return `Needs ${glyphOf(need.planet)} ${CONTACT[need.contact]} ${endName(need.anchor)}`;
+    case 'touch':
+      return `Needs ${endName(need.a)} and ${endName(need.b)} to touch`;
+    case 'glyphTouching':
+      return `Needs ${glyphOf(need.missing)} touching ${endName(need.placed)}`;
+    case 'glyphs':
+      return `Needs ${glyphOf(need.a)} touching ${glyphOf(need.b)}`;
+  }
 }
 
 /**
@@ -95,7 +89,7 @@ export function inspectPath(path: PathName, rates: HiveRates, hive: Hive): strin
   return [
     `${letter} ${path} · ${endLabel(ends[0])}–${endLabel(ends[1])} · ${trump}`,
     effect,
-    ...(active ? [`Active · ${multiplierReadout(active.strength)} · ${pairs} touching ${pairs === 1 ? 'pair' : 'pairs'}`] : ['Not active', needs(ends, hive)]),
+    ...(active ? [`Active · ${multiplierReadout(active.strength)} · ${pairs} touching ${pairs === 1 ? 'pair' : 'pairs'}`] : ['Not active', needs(pathNeed(hive, ends))]),
   ];
 }
 
@@ -212,9 +206,6 @@ export function jellyReadout(state: GameState): JellyReadout {
   };
 }
 
-/** Hours to one decimal place, truncated (with float slack) so a level is never shown reached early. */
-const hoursOf = (h: number): string => (Math.floor(h * 10 + FLOAT_SLACK) / 10).toFixed(1);
-
 /**
  * A planet's Dignity in full (spec 15, Readouts): with some, its factor, its
  * hours this hive, the hours past which the planet row's next pip fills (1,
@@ -223,16 +214,10 @@ const hoursOf = (h: number): string => (Math.floor(h * 10 + FLOAT_SLACK) / 10).t
  * with none, what builds it: `Dignity none · built by focus on <habit>`, or
  * `· no habit` when the planet holds none. Pure.
  */
-function dignityLine(state: GameState, planet: Planet): string {
-  const { hours, factor } = planetDignity(state, planet);
-  if (hours <= 0) {
-    const habit = activeHabits(state).find((h) => h.planet === planet);
-    return `Dignity none · ${habit ? `built by focus on ${habit.name}` : 'no habit'}`;
-  }
-  // The row's pip n fills past 2^(n−1) − 1 h, so with `pips` filled the next fills past 2^pips − 1 h.
-  const pips = dignityPips(hours);
-  const next = pips < 5 ? [`next ◆ at ${2 ** pips - 1} h`] : [];
-  return [`Dignity ${multiplierReadout(factor)}`, `${hoursOf(hours)} h this hive`, ...next, 'cleared by a swarm'].join(' · ');
+function dignityLine({ dignity: { hours, factor, nextPipAt }, practice }: PlanetStanding): string {
+  if (hours <= 0) return `Dignity none · ${practice ? `built by focus on ${practice.name}` : 'no habit'}`;
+  const next = nextPipAt === null ? [] : [`next ◆ at ${nextPipAt} h`];
+  return [`Dignity ${multiplierReadout(factor)}`, `${hoursReadout(hours)} h this hive`, ...next, 'cleared by a swarm'].join(' · ');
 }
 
 /**
@@ -244,14 +229,14 @@ function dignityLine(state: GameState, planet: Planet): string {
  */
 export function inspectPlanet(planet: Planet, state: GameState): string[] {
   const glyph = PLANET_SYMBOL[planet];
-  const sealed = !unsealedPlanets(state).includes(planet);
-  const p = levelProgress(state, planet);
+  const standing = planetStanding(state, planet);
+  const { sealed, progress: p } = standing;
   return [
     `${glyph} ${planet}${sealed ? ' · sealed' : ''} · Lv ${p.level}`,
-    `${hoursOf(p.hours)}h of ${hoursOf(p.next)}h to Lv ${p.level + 1}`,
-    `${remaining(state, planet)} left of ${planetAllowance(state, planet)}`,
-    ...(planetRectified(state.hive, planet) ? [`${glyph} rectified until the swarm · ${multiplierReadout(TUNING.rectified.planet)}`] : []),
-    dignityLine(state, planet),
+    `${hoursReadout(p.hours)}h of ${hoursReadout(p.next)}h to Lv ${p.level + 1}`,
+    `${standing.remaining} left of ${standing.allowance}`,
+    ...(standing.rectified ? [`${glyph} rectified until the swarm · ${multiplierReadout(standing.rectification)}`] : []),
+    dignityLine(standing),
     ...(sealed ? [`Unsealed by conquering ${sanctumName(planet)}`] : []),
   ];
 }
@@ -261,13 +246,6 @@ const change = (effect: number): string => {
   const p = Math.round((effect - 1) * 100);
   return `${p < 0 ? '−' : '+'}${Math.abs(p)}%`;
 };
-
-/**
- * The paths whose effect changes the honey made: at emission, along the
- * route, at the Heart, by what is diverted from it, or by the Tide released
- * as honey (Samekh, Tav). The rest act on conquest, the breather or the Stone.
- */
-const HONEY_PATHS: ReadonlySet<PathName> = new Set<PathName>(['Samekh', 'Ayin', 'Nun', 'Tzaddi', 'Yod', 'Kaph', 'Zain', 'Beth', 'Gimel', 'Daleth', 'Heh', 'Vav', 'Tav', 'Qoph']);
 
 /** One row of the Heart's Routes table: a planet whose glyphs reach a route, and its four factors. */
 export interface RouteRow {
@@ -373,6 +351,6 @@ export function heartReadout(state: GameState, rates: HiveRates): HeartReadout {
       ...b.elements.map((e) => `${ELEMENT_SYMBOL[e.element]} ${multiplierReadout(1 + e.bonus)}`),
       ...(queen ? [`Queen row ${multiplierReadout(queen.nominal)}`] : []),
     ],
-    paths: rates.paths.filter((p) => HONEY_PATHS.has(p.path)).map((p) => p.path),
+    paths: rates.paths.filter((p) => PATHS[p.path].honey).map((p) => p.path),
   };
 }

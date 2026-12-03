@@ -4,7 +4,6 @@ import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import type { VNode } from 'preact';
 import { App } from './App';
-import { dignityPips } from './format';
 import { findAll, textContent } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { apply, generateHive, initialState, reveal, type GameState, type Planet } from '../engine/engine';
@@ -85,10 +84,6 @@ describe('the arc block', () => {
 });
 
 describe('Dignity on a planet', () => {
-  it('is a pip per doubling of its hours this hive, up to five', () => {
-    expect([0, 0.5, 1, 3, 7, 15, 31, 1000].map(dignityPips)).toEqual([0, 1, 1, 2, 3, 4, 5, 5]);
-  });
-
   it('draws five pips under each planet, ☉ included (ADR 0013), filled as its Dignity, in every mode', () => {
     const s = reveal({ ...initialState(), dignity: { Moon: 3 * HOUR, Sun: 1 * HOUR } });
     for (const [mode, m] of modes(s)) {

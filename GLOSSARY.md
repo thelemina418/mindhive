@@ -15,7 +15,7 @@ One hex of the hive. Cells are rare, precious and unlocked slowly.
 _Avoid_: Tile, slot, hex
 
 **Heart**:
-The fixed central cell of the hive, from which the hive grows outward in rings. In Rubedo, Spirit that reaches it fills the Philosopher's Stone instead of making honey. Kether is the Heart's role on the Tree, never its name in copy.
+The fixed central cell of the hive, from which the hive grows outward in rings. In Rubedo, Spirit that reaches it fills the Philosopher's Stone instead of making honey. On the Tree it is Kether's seat from the crossing on: the hive climbs outward to light Kether beyond the Abyss, then finds it at the centre (ADR 0014). Kether is never its name in copy.
 _Avoid_: Kether cell, queen, core, origin
 
 **Planet**:
@@ -274,7 +274,7 @@ Ring-1 cells a new hive opens with already conquered, bought on the Queen row. T
 _Avoid_: Head start, bonus
 
 **Abyss**:
-The great divide between the seven planets and the Supernals, and the hardest wall in the game. On the map it is ring 5, drawn as a dark ring from the moment ♄ is unsealed, with the Supernals sanctum on it. Conquering that sanctum crosses the Abyss: a permanent fact, kept by every swarm. The hive it fell in still draws it; a hive founded in Rubedo maps ring 5 as cells to conquer, with the Supernals cell open on it.
+The great divide between the seven planets and the Supernals, and the hardest wall in the game. On the map it is ring 5, drawn as a dark ring from the moment ♄ is unsealed, with the Supernals sanctum on it. Conquering that sanctum crosses the Abyss: a permanent fact, kept by every swarm. The hive it fell in still draws it; a hive founded in Rubedo maps ring 5 as cells to conquer, with the Supernals cell open on it. From the crossing on, ring 5 is also Malkuth, the hive's lifetime edge, where the Tree's lowest paths anchor (ADR 0014).
 _Avoid_: Wall, barrier
 
 **Supernals**:
@@ -355,6 +355,10 @@ _Avoid_: Flow session (flow is what qi does), run, work session
 The habit, **Hour** and length the next focus session will use, kept between sessions and saved as soon as any is changed. When the habit and length are set, Begin starts the session at once.
 _Avoid_: Preset, draft, setup
 
+**Plan draft**:
+A plan as it is being chosen in the Begin focus sheet: it may name a habit not yet made and a length not yet readable, and Begin starts from it. The **Plan** is a Plan draft that Begin could start, holding only existing habits.
+_Avoid_: Draft alone (the saved **Plan** is never a draft), choice, selection
+
 **Hour**:
 The planet a focus session levels, chosen in the plan apart from its habit: any unsealed planet but ☉. A new plan starts on its habit's planet, and changing the habit leaves the Hour as it is. A session with no habit still has an Hour. Always written with its planet (`Hour ♃`), never alone, so it is not read as a length of time.
 _Avoid_: Fed, aim, focus planet, level planet
@@ -368,7 +372,7 @@ Describes a planned focus session that has run past its planned length. Its cloc
 _Avoid_: Overtime, extra time, bonus time
 
 **Away time**:
-Focus time while the hive's tab was hidden that is held, not credited, until the honesty report is answered: in a planned session, hidden time past the planned length; in an untimed session, any hidden stretch longer than 30 minutes. Hidden time otherwise counts as working.
+Focus time while the hive's tab was hidden that is held, not credited, until the honesty report is answered: in a planned session, hidden time past the planned length; in an untimed session, any hidden stretch longer than 30 minutes. Hidden time otherwise counts as working. The qi the hive would have diverted into its target in that time is held too: answered as working, the time credits each planet with its own share and the held qi is absorbed by the target, which may conquer it; otherwise the held time and all it made are dropped.
 _Avoid_: Idle time, AFK
 
 **Breather**:

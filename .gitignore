@@ -2,5 +2,6 @@ node_modules/
 dist/
 *.log
 *.tsbuildinfo
-.claude/
+.claude/*
+!.claude/settings.json
 .impeccable/shots/

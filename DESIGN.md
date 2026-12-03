@@ -1,4 +1,5 @@
 ---
+# The source of truth for the design: DESIGN.md wins. .impeccable/design-full.md holds the long form and a copy of this frontmatter; change a token in both (src/ui/design-files.test.ts checks they agree).
 name: Mindhive
 description: An alchemical emblem plate in honey-gold line on near-black, where only moving qi carries colour.
 colors:

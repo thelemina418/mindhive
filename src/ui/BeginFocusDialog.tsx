@@ -1,39 +1,33 @@
 import type { Signal } from '@preact/signals';
 import { BreatherNote } from './BreatherNote';
-import { multiplierReadout } from './format';
+import { hoursReadout, multiplierReadout } from './format';
 import {
-  activeHabit,
   activeHabits,
   attunablePlanets,
+  changePlan,
   habitById,
   hourPlanets,
-  isFocusLength,
-  levelProgress,
-  planetDignity,
-  settledHour,
-  nameTaken,
-  nextHabitId,
+  isNewHabit,
+  planDraft,
+  planetStanding,
   PLANET_SYMBOL,
+  settlePlan,
   type Action,
   type GameState,
   type Planet,
+  type PlanDraft,
   TUNING,
   plannedBreather,
 } from '../engine/engine';
 
 const LENGTHS = TUNING.focusLengths;
 
-/** What the player has chosen so far in the Begin focus dialog: UI state, never saved. */
-export interface BeginDraft {
-  /** The chosen habit's id, or null for no habit: the session builds no Dignity. */
-  readonly habit: string | null;
-  /**
-   * The Hour chosen so far (spec 15), the planet the session levels beside ☉;
-   * null while none is, when the habit's planet stands in (`draftHour`).
-   */
-  readonly hour: Planet | null;
-  /** A habit being made inline with `+ New habit`, which Begin creates first; else null. */
-  readonly creating: { readonly name: string; readonly planet: Planet } | null;
+/**
+ * What the player has chosen so far in the Begin focus dialog: UI state,
+ * never saved. A Plan draft's habit and Hour, with the length as its fields
+ * hold it; `planOf` reads it as the Plan draft the engine settles.
+ */
+export interface BeginDraft extends Omit<PlanDraft, 'length'> {
   /** The chosen preset length in minutes, used while `custom` is null and `untimed` false. */
   readonly minutes: number;
   /** The custom length as typed, or null while a preset or untimed is chosen. */
@@ -74,68 +68,35 @@ export function listenForSheetDismissal(doc: Document, draft: Signal<BeginDraft 
   };
 }
 
-/** The length the draft would begin with, in minutes: null for untimed, NaN for unreadable custom text. */
-const lengthOf = (d: BeginDraft): number | null =>
-  d.untimed ? null : d.custom === null ? d.minutes : d.custom.trim() ? Number(d.custom) : NaN;
-
-/** Whether the new habit being made has a name another habit already has. */
-const takenName = (state: GameState, d: BeginDraft): boolean => !!d.creating && nameTaken(state, d.creating.name);
-
-/** Whether the draft has a length it may begin with, and a free name for a new habit being made. */
-const isReady = (state: GameState, d: BeginDraft): boolean => {
-  const minutes = lengthOf(d);
-  return (d.creating ? d.creating.name.trim() !== '' && !takenName(state, d) : true) && (minutes === null || isFocusLength(minutes));
-};
+/** The Plan draft the sheet holds: its length from the fields, NaN for custom text that does not read. */
+const planOf = (d: BeginDraft): PlanDraft => ({
+  habit: d.habit,
+  hour: d.hour,
+  length: d.untimed ? 'untimed' : d.custom === null ? d.minutes : d.custom.trim() ? Number(d.custom) : NaN,
+});
 
 /**
- * Begins focus from the draft, all stamped with `at`: creates the new habit
- * if there is one, then begins on the habit for the chosen length. Returns
- * whether it began; a draft missing either field, or naming a new habit as
- * another is named, sends nothing.
+ * Begins focus from the draft, stamped with `at`, in one action: a habit
+ * being made is made by the engine as the session begins. Returns whether it
+ * began; a draft the engine would refuse (`settlePlan`) sends nothing.
  */
 export function beginFromDraft(state: GameState, d: BeginDraft, dispatch: (action: Action) => void, at: number): boolean {
-  if (!isReady(state, d)) return false;
-  let habit = d.habit;
-  if (d.creating) {
-    // The id createHabit will give it, read before it is made.
-    habit = nextHabitId(state);
-    dispatch({ type: 'createHabit', name: d.creating.name.trim(), planet: d.creating.planet, at });
-  }
-  // With no Hour chosen and no habit, the engine begins on ☽ for this session only.
-  const hour = settledHour(state, d.hour, draftPlanet(state, d));
-  dispatch({ type: 'beginFocus', habit, minutes: lengthOf(d), ...(hour === null ? {} : { hour }), at });
+  const { habit, hour, minutes, refusal } = settlePlan(state, planOf(d));
+  if (refusal) return false;
+  // With no Hour the plan keeps, the engine begins on ☽ for this session only.
+  dispatch({ type: 'beginFocus', habit, minutes, ...(hour === null ? {} : { hour }), at });
   return true;
 }
 
 /**
- * Writes the draft to the plan with `setPlan`: the fields it holds that Begin
- * could use, the chosen habit (not one still being made), the Hour and a
- * readable length.
+ * Writes the draft to the plan with `setPlan`, which keeps what the plan may
+ * hold (a habit still being made leaves its habit and Hour). A length that
+ * does not read is left out, as `setPlan` refuses the whole change for it.
  */
 function writePlan(state: GameState, d: BeginDraft, dispatch: (action: Action) => void, at: number): void {
-  const minutes = lengthOf(d);
-  const habit = d.creating ? undefined : d.habit === null ? null : activeHabit(state, d.habit)?.id;
-  const length = minutes === null ? 'untimed' : isFocusLength(minutes) ? minutes : undefined;
-  // setPlan leaves a field given as undefined as it was.
-  // The Hour a habit still being made brought waits for it, as the habit does.
-  dispatch({ type: 'setPlan', habit, length, hour: d.creating ? undefined : (d.hour ?? undefined), at });
-}
-
-/** The planet of the draft's habit, the chosen one or one being made; undefined for none. */
-const draftPlanet = (state: GameState, d: BeginDraft): Planet | undefined => (d.creating ? d.creating.planet : habitById(state, d.habit)?.planet);
-
-/** The Hour the draft would begin on: the one chosen (`settledHour`), else ☽, the first that may be one. */
-export const draftHour = (state: GameState, d: BeginDraft): Planet => settledHour(state, d.hour, draftPlanet(state, d)) ?? (hourPlanets(state)[0] as Planet);
-
-/**
- * The draft after `change` (spec 15): choosing an existing habit while no
- * Hour is chosen sets it to that habit's planet, as `setPlan` does; after
- * that only choosing an Hour changes it. A habit being made only stands in.
- */
-function withHour(state: GameState, d: BeginDraft, change: Partial<BeginDraft>): BeginDraft {
-  const next = { ...d, ...change };
-  if (change.hour !== undefined || next.creating || change.habit === undefined) return next;
-  return { ...next, hour: settledHour(state, d.hour, habitById(state, next.habit)?.planet) };
+  const plan = planOf(d);
+  const reads = !settlePlan(state, plan).refusals.includes('length');
+  dispatch({ type: 'setPlan', habit: plan.habit, hour: plan.hour ?? undefined, length: reads ? plan.length : undefined, at });
 }
 
 /**
@@ -144,13 +105,12 @@ function withHour(state: GameState, d: BeginDraft, change: Partial<BeginDraft>):
  * `Running · ♂ Dignity ×1.12 · Hour ♃ (3 → 4 in 1.6 h)`.
  */
 export function hourReadout(state: GameState, d: BeginDraft): string {
-  const named = d.creating ? { name: d.creating.name.trim() || 'New habit', planet: d.creating.planet } : habitById(state, d.habit);
-  const dignity = named && planetDignity(state, named.planet);
+  const { habit, levels: hour } = settlePlan(state, planOf(d));
+  const named = isNewHabit(habit) ? { name: habit.name || 'New habit', planet: habit.planet } : habitById(state, habit);
+  const dignity = named && planetStanding(state, named.planet).dignity;
   const practice = named && dignity ? `${named.name} · ${PLANET_SYMBOL[named.planet]} Dignity ${dignity.hours > 0 ? multiplierReadout(dignity.factor) : 'none'}` : 'No habit';
-  const hour = draftHour(state, d);
-  const p = levelProgress(state, hour);
-  const left = Math.max(0, p.next - p.hours);
-  return `${practice} · Hour ${PLANET_SYMBOL[hour]} (${p.level} → ${p.level + 1} in ${(Math.ceil(left * 10 - 1e-9) / 10).toFixed(1)} h)`;
+  const p = planetStanding(state, hour).progress;
+  return `${practice} · Hour ${PLANET_SYMBOL[hour]} (${p.level} → ${p.level + 1} in ${hoursReadout(Math.max(0, p.next - p.hours), 'left')} h)`;
 }
 
 /** The readout line, its Hour's progress `(3 → 4 in 1.6 h)` kept whole when the line wraps. */
@@ -168,21 +128,13 @@ function HourReadout({ line }: { line: string }) {
 /** A new habit's starting choice: no name yet, attuned to the first planet that may take one. */
 const newHabit = (state: GameState) => ({ name: '', planet: attunablePlanets(state)[0]! });
 
-/**
- * The draft the dialog opens with: the plan's habit, or no habit when the
- * plan chose none, else the first habit, else no habit; and the plan's
- * length, else 25 minutes. Archived habits are left out.
- */
+/** The draft the dialog opens with: the engine's (`planDraft`), its length in the fields. */
 export function openDraft(state: GameState): BeginDraft {
-  const planned = activeHabit(state, state.plan.habit);
-  const choseNone = state.plan.habit === null && state.plan.length !== null;
-  const habit = (planned ?? (choseNone ? undefined : activeHabits(state)[0]))?.id ?? null;
-  const length = state.plan.length;
+  const { habit, hour, length } = planDraft(state);
   const preset = typeof length === 'number' && LENGTHS.presets.includes(length);
   return {
     habit,
-    hour: settledHour(state, state.plan.hour, undefined),
-    creating: null,
+    hour,
     minutes: preset ? length : LENGTHS.presets[0]!,
     custom: typeof length === 'number' && !preset ? String(length) : null,
     untimed: length === 'untimed',
@@ -205,14 +157,16 @@ export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDial
   if (!isOpen(d)) return null;
   // Each change is kept in the draft and written to the plan (spec 13), so the bar's habit label follows at once.
   const set = (change: Partial<BeginDraft>) => {
-    const next = withHour(state, d, change);
+    const { habit, hour } = changePlan(state, planOf(d), { habit: change.habit, hour: change.hour });
+    const next = { ...d, ...change, habit, hour };
     draft.value = next;
     writePlan(state, next, dispatch, now());
   };
 
-  const creating = d.creating;
-  const ready = isReady(state, d);
-  const length = lengthOf(d);
+  // The habit being made, if one is; else the one chosen, if any.
+  const creating = isNewHabit(d.habit) ? d.habit : null;
+  const chosen = isNewHabit(d.habit) ? null : d.habit;
+  const settled = settlePlan(state, planOf(d));
   const begin = () => {
     if (beginFromDraft(state, d, dispatch, now())) draft.value = null;
   };
@@ -232,24 +186,24 @@ export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDial
               type="text"
               placeholder="Name"
               value={creating.name}
-              onInput={(e) => set({ creating: { ...creating, name: valueOf(e) } })}
+              onInput={(e) => set({ habit: { ...creating, name: valueOf(e) } })}
             />
             <select
               name="planet"
               aria-label="Planet"
               value={creating.planet}
-              onInput={(e) => set({ creating: { ...creating, planet: valueOf(e) as Planet } })}
+              onInput={(e) => set({ habit: { ...creating, planet: valueOf(e) as Planet } })}
             >
               {attunablePlanets(state).map((p) => (
                 <option key={p} value={p} selected={p === creating.planet}>{`${PLANET_SYMBOL[p]} ${p}`}</option>
               ))}
             </select>
             {/* A taken name is kept, and says why Begin waits, as the engine would refuse it. */}
-            {takenName(state, d) && <span class="refusal">A habit already has that name</span>}
+            {settled.refusal === 'nameTaken' && <span class="refusal">A habit already has that name</span>}
           </div>
         ) : (
           <div class="control habit">
-            <select id="begin-habit" name="habit" value={d.habit ?? ''} onInput={(e) => set({ habit: valueOf(e) || null })}>
+            <select id="begin-habit" name="habit" value={chosen ?? ''} onInput={(e) => set({ habit: valueOf(e) || null })}>
               {/* No habit: the session builds no Dignity, and still levels its Hour (spec 15). */}
               <option value="" selected={d.habit === null}>No habit</option>
               {activeHabits(state).map((h) => (
@@ -257,7 +211,7 @@ export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDial
               ))}
             </select>
             {attunablePlanets(state).length > 0 && (
-              <button type="button" class="quiet" onClick={() => set({ creating: newHabit(state) })}>
+              <button type="button" class="quiet" onClick={() => set({ habit: newHabit(state) })}>
                 + New habit
               </button>
             )}
@@ -269,9 +223,9 @@ export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDial
           Hour
         </label>
         <div class="control hour">
-          <select id="begin-hour" name="hour" value={draftHour(state, d)} onInput={(e) => set({ hour: valueOf(e) as Planet })}>
+          <select id="begin-hour" name="hour" value={settled.levels} onInput={(e) => set({ hour: valueOf(e) as Planet })}>
             {hourPlanets(state).map((p) => (
-              <option key={p} value={p} selected={p === draftHour(state, d)}>{`${PLANET_SYMBOL[p]} ${p}`}</option>
+              <option key={p} value={p} selected={p === settled.levels}>{`${PLANET_SYMBOL[p]} ${p}`}</option>
             ))}
           </select>
         </div>
@@ -321,13 +275,13 @@ export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDial
         </div>
       </div>
       {/* What breather the plan banks, once its length reads. */}
-      {(length === null || isFocusLength(length)) && <BreatherNote breather={plannedBreather(length)} />}
+      {!settled.refusals.includes('length') && <BreatherNote breather={plannedBreather(settled.minutes)} />}
       <div class="begin-actions">
         {/* The plan is already saved; Close keeps the draft too, for the sheet's next opening. */}
         <button type="button" class="quiet" onClick={() => (draft.value = { ...d, closed: true })}>
           Close
         </button>
-        <button type="button" class="primary" disabled={!ready} onClick={begin}>
+        <button type="button" class="primary" disabled={settled.refusal !== null} onClick={begin}>
           Begin
         </button>
       </div>

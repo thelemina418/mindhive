@@ -7,7 +7,8 @@ import { setTarget } from './target';
 import { absorbing, autoTargeted, conquer, unabsorbed } from './conquest';
 import { markSeen, reveal } from './grimoire';
 import { archiveHabit, createHabit, reattune, renameHabit, restoreHabit, setIntention } from './habits';
-import { answerHonesty, away, beginFocus, closeStretch, credit, elapsedSeconds, endFocus, endsAfter, holdsAway, holdsInStretch, join, pauseFocus, setPlan } from './focus';
+import { answerHonesty, away, closeStretch, credit, elapsedSeconds, endFocus, endsAfter, holdsAway, holdsInStretch, join, pauseFocus } from './focus';
+import { beginFocus, setPlan } from './plan';
 import { breathe, breatherHoney, breatherSpirit, endBreather, skipBreather, takeBreather } from './breather';
 import { fillStone, stoneFilled, stoneRate, stoneTotal } from './stone';
 import { buySign } from './zodiac';
@@ -19,7 +20,9 @@ import { seeFinale } from './finale';
 import { seeOpening } from './opening';
 import { buyDecan, revealDecans } from './decans';
 import { permits } from './permits';
-import { earn, sessionHabitPlanet, type Action, type GameState, type Mode } from './state';
+import type { Action } from './action';
+import { sessionHabitPlanet } from './habit-lookups';
+import { earn, type GameState, type Mode } from './state';
 
 export * from './hive';
 export { FIRST_SEED, generateHive, swarmHardening } from './generate';
@@ -27,8 +30,10 @@ export * from './catalogue';
 export * from './routing';
 export { honeyBreakdown, type BreakdownRow, type HoneyBreakdown } from './breakdown';
 export * from './state';
-export type { ActivePath } from './paths';
-export { chokmahCell, endPlaced, touchingPairs, MALKUTH_RING, pathCells } from './paths';
+export * from './action';
+export * from './habit-lookups';
+export type { ActivePath, AnchorContact, PathNeed } from './paths';
+export { chokmahCell, pathNeed, touchingPairs, MALKUTH_RING, pathCells } from './paths';
 export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAllowance } from './placement';
 export { reachesTarget, isTargetable, motesOf, type Mote } from './target';
 export { canTarget, permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
@@ -43,14 +48,16 @@ export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type DayBl
 export { CONCEPTS, ROUTES_ENTRY, grimoireEntries, grimoireSections, hasUnseen, reveal, type Concept, type Grimoire, type GrimoireEntry, type GrimoireSection } from './grimoire';
 export { allowedPlanets, availableVarieties, levelProgress, levelThreshold, planetAllowance, planetLevel, type LevelProgress } from './levels';
 export { attunablePlanets, breaksRules, habitsComply, isIntention, mayRestore, nameTaken, nextHabitId, practiceMayChange, reattunementOpen, unsealedPlanets } from './habits';
-export { bankedFor, elapsedSeconds, hourPlanet, hourPlanets, isFocusLength, isHourPlanet, planHour, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather, settledHour } from './focus';
+export { bankedFor, elapsedSeconds, isFocusLength, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
+export { changePlan, hourPlanet, hourPlanets, isNewHabit, planDraft, settlePlan, type NewHabit, type PlanChange, type PlanDraft, type PlanRefusal, type SettledPlan } from './plan';
 export { breatherLength } from './breather';
 export { autoSwarm, isThreshold, lastSwarmJelly } from './auto-swarm';
 export { seeFinale, showsFinale } from './finale';
 export { seeOpening, showsOpening } from './opening';
 export { fillStone, intoTheStone, STAGES, stageSize, stoneOpen, stoneFilled, stoneMadeBy, stoneProgress, stoneRate, stoneStage, stoneTotal, type Stage, type StoneStage } from './stone';
 export { multiplicatio, type Multiplicatio } from './multiplicatio';
-export { dignityFactor, dignityPlanets, planetDignity, type PlanetDignity } from './dignity';
+export { DIGNITY_PIPS, dignityFactor, dignityPlanets, planetDignity, type PlanetDignity } from './dignity';
+export { planetStanding, type PlanetStanding } from './standing';
 export { autoBuy, buyCheapest, buyCheapestDecans, cheapestOpenSigns } from './auto-buy';
 export { spiritForms } from './meeting';
 export { planetRectification, planetRectified, rectifiedLevels, signRectified } from './rectified';
@@ -81,7 +88,7 @@ function applyAction(state: GameState, action: Action): GameState {
     case 'beginFocus':
       return begun(state, (s) => beginFocus(s, action.habit, action.minutes, action.at, action.hour));
     case 'setPlan':
-      return setPlan(state, action.habit, action.length, action.hour);
+      return setPlan(state, action);
     case 'endFocus':
       return honeyCredited(state, 'endFocus', action.at);
     case 'pause':

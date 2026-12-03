@@ -1,19 +1,12 @@
 import { releaseCapture } from './drag';
-import { dignityPips, multiplierReadout } from './format';
+import { multiplierReadout } from './format';
 import {
   availableVarieties,
-  hourPlanet,
-  levelProgress,
+  DIGNITY_PIPS,
   PLANET_SYMBOL,
-  planetAllowance,
-  planetDignity,
-  planetRectified,
-  practiceHabit,
-  remaining,
+  planetStanding,
   remainingSigils,
   sigilAllowance,
-  TUNING,
-  unsealedPlanets,
   waitsFor,
   type GameState,
   type Planet,
@@ -72,15 +65,14 @@ function Ring({ share, rectified }: { share: number; rectified: boolean }) {
 }
 
 /**
- * A planet's Dignity (spec 14): five small lozenges under its count, filled as `dignityPips`. Its factor is in the planet's name.
+ * A planet's Dignity (spec 14): five small lozenges under its count, `on` of them filled. Its factor is in the planet's name.
  * The planet whose habit is being worked (spec 15) gets a sixth, larger lozenge filled gold before them.
  */
-function Pips({ hours, practice }: { hours: number; practice: boolean }) {
-  const on = dignityPips(hours);
+function Pips({ on, practice }: { on: number; practice: boolean }) {
   return (
     <span class="pips" aria-hidden="true">
       {practice && <b class="practice" />}
-      {[0, 1, 2, 3, 4].map((i) => (
+      {Array.from({ length: DIGNITY_PIPS }, (_, i) => (
         <i key={i} class={i < on ? 'on' : undefined} />
       ))}
     </span>
@@ -103,17 +95,15 @@ function Pips({ hours, practice }: { hours: number; practice: boolean }) {
  * planet gets a lozenge by its Dignity (spec 15); their names say so.
  */
 export function PlanetRow({ state, picked, expanded, onPlanet, onPick, onDragStart, onPickSigil, onDragSigil, returning, onReturn }: PlanetRowProps) {
-  const unsealed = unsealedPlanets(state);
   const sigils = allowedSigils(state);
-  const hour = hourPlanet(state);
-  const habit = practiceHabit(state);
   // Glyphs are picked up and dropped only while placing waits for nothing (not in focus, a breather or the bivouac).
   const arranging = waitsFor(state, 'place') === null;
   return (
     <ul class={`planet-row${returning ? ' returning' : ''}`} aria-label="Planets" data-return={returning} onPointerUp={onReturn}>
         {ROW_ORDER.map((planet) => {
           const glyph = PLANET_SYMBOL[planet];
-          if (!unsealed.includes(planet)) {
+          const standing = planetStanding(state, planet);
+          if (standing.sealed) {
             return (
               <li key={planet}>
                 <button type="button" class="sealed" data-planet={planet} aria-label={`${glyph} ${planet} · sealed`} onClick={() => onPlanet(planet)}>
@@ -122,18 +112,15 @@ export function PlanetRow({ state, picked, expanded, onPlanet, onPick, onDragSta
               </li>
             );
           }
-          const left = remaining(state, planet);
+          const { remaining: left, rectified, dignity, isHour } = standing;
           const varieties = availableVarieties(state, planet);
           const several = varieties[1] !== undefined;
           const open = arranging && several && expanded === planet;
           // The planet itself is pressed when its one variety is picked up.
           const pressed = !several && varieties[0] !== undefined && varieties[0] === picked;
-          const rectified = planetRectified(state.hive, planet);
           // Every planet, ☉ included (ADR 0013), has Dignity; one with some reads its factor in its name.
-          const dignity = planetDignity(state, planet);
           // The Hour and the habit's planet are marked in every mode (spec 15).
-          const isHour = planet === hour;
-          const practice = habit?.planet === planet ? habit : undefined;
+          const practice = standing.isPractice ? standing.practice : null;
           const cls = ['planet', pressed && 'picked', left <= 0 && 'spent', rectified && 'rectified', isHour && 'hour'].filter(Boolean).join(' ');
           return (
             <li key={planet} class={open ? 'expanded' : undefined}>
@@ -141,7 +128,7 @@ export function PlanetRow({ state, picked, expanded, onPlanet, onPick, onDragSta
                 type="button"
                 class={cls}
                 data-planet={planet}
-                aria-label={`${glyph} ${planet} · ${left} left${dignity && dignity.hours > 0 ? ` · Dignity ${multiplierReadout(dignity.factor)}` : ''}${rectified ? ` · rectified ×${TUNING.rectified.planet}` : ''}${practice ? ` · ${practice.name}` : ''}${isHour ? ` · Hour ${glyph}` : ''}`}
+                aria-label={`${glyph} ${planet} · ${left} left${dignity.hours > 0 ? ` · Dignity ${multiplierReadout(dignity.factor)}` : ''}${rectified ? ` · rectified ×${standing.rectification}` : ''}${practice ? ` · ${practice.name}` : ''}${isHour ? ` · Hour ${glyph}` : ''}`}
                 aria-pressed={several ? undefined : pressed}
                 aria-expanded={several ? open : undefined}
                 // While placing waits it places nothing (spec 11): drawn disabled, a click still shows it in the Inspector.
@@ -154,11 +141,11 @@ export function PlanetRow({ state, picked, expanded, onPlanet, onPick, onDragSta
                 })}
               >
                 <span class="glyph">
-                  <Ring share={levelProgress(state, planet).share} rectified={rectified} />
+                  <Ring share={standing.progress.share} rectified={rectified} />
                   <span>{glyph}</span>
                 </span>
-                <span class="left">{`${left}/${planetAllowance(state, planet)}`}</span>
-                <Pips hours={dignity.hours} practice={!!practice} />
+                <span class="left">{`${left}/${standing.allowance}`}</span>
+                <Pips on={dignity.pips} practice={!!practice} />
               </button>
               {/* Laid over the row beside the planet, so no other planet moves along (spec 10). */}
               {open && (

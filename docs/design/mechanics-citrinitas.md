@@ -2,12 +2,36 @@
 
 The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every improvised number and effect of Citrinitas is recorded here. `mechanics-albedo.md` and `mechanics-nigredo.md` still hold everything Citrinitas leaves as it was. All numbers can be tuned through the pace runner. #31 derived or confirmed every number that was provisional (ADR 0005), and #37 re-derived the table with the averse shells and the Supernals' points; their scans are in `docs/build-log.md` and the result is under *Citrinitas's resistance table* below.
 
+## Resistance
+
+The current values of `TUNING.resistance.Citrinitas`, each × `swarmFactor`^swarms. `src/engine/tuning-docs.test.ts` checks this table against `TUNING`, so a change to either must change both. Any other resistance table in this doc records how the values were derived, and is history.
+
+<!-- tuning:resistance -->
+| Cell | Multiple | Resistance |
+|---|---|---|
+| Ring 1 | | 1 000 |
+| Ring 2 | | 18 000 |
+| Ring 3 | | 40 000 |
+| Ring 4 | | 100 000 |
+| ☿ sanctum | ×4/3 of ring 2 | 24 000 |
+| ♀ sanctum | ×1 of ring 2 | 18 000 |
+| ♂ sanctum | ×45 of ring 3 | 1 800 000 |
+| ♃ sanctum | ×60 of ring 3 | 2 400 000 |
+| Supernals sanctum | ×60 000 of ring 4 | 6 000 000 000 |
+| ☽ shell | ×1 of ring 4 | 100 000 |
+| ☿ shell | ×1.02 of ring 4 | 102 000 |
+| ♀ shell | ×1.05 of ring 4 | 105 000 |
+| ☉ shell | ×1.1 of ring 4 | 110 000 |
+| ♂ shell | ×1.3 of ring 4 | 130 000 |
+| ♃ shell | ×1.6 of ring 4 | 160 000 |
+| Swarm factor | ×1.05 per swarm | |
+
 ## The arc
 
 - `arcOf(state)` is Citrinitas once ♄ is unsealed (and the hive has swarmed). It reads only `swarms` and `unsealed` (ADR 0006).
 - Citrinitas's rules (`arcRules`): radius 4, automated targeting on, `autoBuy` on. `autoBuy` is false in Nigredo and Albedo, so automation is a property of the arc.
 - When ♄ falls the arc changes at once, but the hive ♄ fell in keeps its Albedo cells and radius 3. The next hive a swarm founds is a Citrinitas hive, because the generator reads `unsealed`.
-- `TUNING.resistance.Citrinitas` is **derived** (#31; set by #18, kept by #19): Albedo's rings 1–3 (1 000, 18 000, 40 000) with ring 4 at **100 000** (×2.5 ring 3), the same ☿ ♀ ♂ ♃ sanctum multiples, and no ♄ multiple, since ♄ is unsealed in every Citrinitas hive. The swarm factor is the shared `TUNING.conquest.swarmFactor` (1.05 per swarm); the table has no factor of its own. #31's scan confirmed rings 1–4 and the shared factor, and set the Supernals multiple (below).
+- `TUNING.resistance.Citrinitas` is **derived** (#31; set by #18, kept by #19): rings 1–3 at 1 000, 18 000 and 40 000 (Albedo's when #31 set them; Albedo's have been re-derived since, Citrinitas's have not) with ring 4 at **100 000** (×2.5 ring 3), ☿ ×4/3, ♀ ×1, ♂ ×45 and ♃ ×60 (Albedo's multiples then, kept), and no ♄ multiple, since ♄ is unsealed in every Citrinitas hive. The swarm factor is the shared `TUNING.conquest.swarmFactor` (1.05 per swarm); the table has no factor of its own. #31's scan confirmed rings 1–4 and the shared factor, and set the Supernals multiple (below).
 - `TUNING.lockElements.Citrinitas` is Water, Air, Earth and Fire, in that order, so a Citrinitas hive draws locks from the same list an Albedo hive with ♂ unsealed does.
 - The Citrinitas Goal list is begun (#18, so that every arc-keyed record covers the arc): `Place Sol where its qi reaches the Heart`, `Conquer the shell beside the Heart`, `Swarm` (done once the hive reaches ring 4, so once a hive has been founded in Citrinitas). The Spirit and Abyss tickets add their items.
 
@@ -22,7 +46,7 @@ The third arc, built by spec 07 (`docs/spec/07-citrinitas.md`, issue #17). Every
 
 - The ♄ cell from #68 and #75 is **adopted** as ♄'s sanctum. It is a ring-4 edge cell, mapped beyond the radius in an Albedo hive once ♂ and ♃ are unsealed and 555 royal jelly has been paid (500 until #89, 615 until #133).
 - **Targetable beyond the radius.** A sealed sanctum mapped beyond the radius can be targeted once it borders the hive (`isTargetable` asks `isMapped`). Automated targeting follows the same rule, and `nextAutoTarget` looks one ring past the radius for it. Ordinary qliphoth beyond the radius stay unmapped and untargetable.
-- **Resistance**: Albedo's ring 3 (40 000) × ♄'s sanctum multiple × `swarmFactor`^swarms. The multiple, `TUNING.resistance.Albedo.sanctums.Saturn`, is **×60** of Albedo's ring 3 (35 000), 2 100 000 before the per-swarm factor (#133; #89's was ×40 of 45 000, and ×80 of 40 000, confirmed by #31, before it). It replaces the placeholder #68 set, which was never read.
+- **Resistance**: Albedo's ring 3 (32 000) × ♄'s sanctum multiple × `swarmFactor`^swarms. The multiple, `TUNING.resistance.Albedo.sanctums.Saturn`, is **×60**, 1 920 000 before the per-swarm factor (`mechanics-albedo.md`'s resistance table; #133's ×60 was of 35 000, 2 100 000; #89's was ×40 of 45 000, and ×80 of 40 000, confirmed by #31, before it). It replaces the placeholder #68 set, which was never read.
 - **Inspector**: the cell reads as every sanctum does (`♄ Sanctum · Saturn`, `Conquering it unseals Saturn`, `Resistance … · …%`) and offers `Target` once it borders the hive. It no longer reads `♄ sanctum · sealed`.
 - **Unsealing** goes through the existing sanctum rules: ♄ joins `unsealed` for good, its allowance is 1 (plus its levels), habits can be attuned to it, and ♑ and ♒ open.
 - **♑ and ♒ base costs** are confirmed by #31 (×0.3 to ×3 moves no milestone): Capricorn 250 000 and Aquarius 360 000, after Pisces's 180 000, priced for when ♄ arrives (about 60h).
@@ -220,7 +244,7 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 ## Pace runner
 
 - `Abyss reached` (recorded, not tuned) and `Abyss crossed` (target 125–145h since #48, was 130–140h; recorded with its hive) milestones (#22), and `First Spirit` (recorded, not tuned, with its hive, #30).
-- #30: both players attune a habit to ♄ once it is unsealed, buy decans cheapest first after the signs (which the engine's auto-buy buys), place each Kronos on the busiest route that has no crystal yet and move it once its cell has crystallised, and build a meeting beside the Supernals sanctum: Shemesh on a ring-4 cell, pulled by Aphrodite on the ring-4 cell beside the Supernals, then Hermes inward of her and Levanah two straight steps in. She meets with Earth, Fire, Air and Water (Levanah's reflection) around her, and her Spirit diverts into the Supernals. The full rule and the 150h hours are in `docs/build-log.md` (#30).
+- #30: both players attune a habit to ♄ once it is unsealed, buy decans cheapest first after the signs (which the engine's auto-buy buys), place each Kronos on the busiest route that has no crystal yet and move it once its cell has crystallised, and build a meeting beside the Supernals sanctum: Shemesh on a ring-4 cell, pulled by Aphrodite on the ring-4 cell beside the Supernals, then Hermes inward of her and Levanah two straight steps in. She meets with Earth, Fire, Air and Water (Levanah's reflection) around her, and her Spirit diverts into the Supernals. The full rule is the doc comment of `src/pace/meeting.ts`; the 150h hours are in `docs/build-log.md` (#30).
 - #30: runs default to 150h. From ♄ unsealed to the Abyss crossed, flat stretches are judged against 2h (`CHECKS.citrinitasGap`) instead of 3h. The stretch after the crossing is spec 08's, and only hives founded before ♄ unsealed are held to the 4–8h swarm interval.
 - A `♄ unsealed` milestone, target ~60h, recorded with the hive it fell in. With ×80 the plain player unseals ♄ at 57.5–62.5h on seeds 1, 4, 5, 7 and 42 (`docs/build-log.md`, #18).
 - #31: both players **hold the Abyss**: while Spirit would divert into the Supernals sanctum they don't swarm on a stall (`holdsTheAbyss`), since a swarm throws away what it has absorbed (ADR 0005).
@@ -235,6 +259,8 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 | 42 | 125.0 | 128.3 | 129.2 | 130.0 |
 
 ## Citrinitas's resistance table (#31, re-derived by #37)
+
+The table as #37 left it, kept as history; the current values are under **Resistance** above.
 
 | What | Value |
 |---|---|
