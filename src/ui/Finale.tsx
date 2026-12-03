@@ -6,7 +6,7 @@
  */
 import { showsFinale, STAGES, type GameState } from '../engine/engine';
 import { StoneMark } from './Stone';
-import type { AppProps } from './App';
+import type { AppProps } from './appProps';
 
 /** The finale screen; a click anywhere on it dispatches `seeFinale`. */
 export function Finale({ dispatch, now }: Pick<AppProps, 'dispatch' | 'now'>) {

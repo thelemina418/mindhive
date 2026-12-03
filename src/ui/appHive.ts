@@ -1,6 +1,6 @@
 import { CATALOGUE, foundedHive, keyOf, PLANET_SYMBOL, type GameState, type Hive } from '../engine/engine';
 import type { HeldMark } from './HeldGlyph';
-import type { Picked } from './appProps';
+import type { Picked } from './hold';
 
 /** The last hive `bivouacHive` gave, with what it was founded from. */
 let lastFounded: { readonly from: Pick<GameState, 'hive' | 'queen' | 'unsealed'>; readonly hive: Hive } | null = null;
