@@ -88,30 +88,33 @@
 }
 
 /*
- * Progress to the next jelly (spec 16), in the outline grammar: a thin
- * outlined track along Swarm's foot, filled gold for the part of the jelly sum
- * above its floor.
+ * Progress to the next jelly (spec 16), in the outline grammar, as line and
+ * never as a filled shape: a muted hairline along Swarm's foot, and the part
+ * of the jelly sum above its floor drawn along it at full strength, a heavier
+ * stroke, as the session bar's progress line runs along the bar.
  */
 .ledger .next-jelly {
   position: absolute;
   left: 0.5rem;
   right: 0.5rem;
   bottom: 0.15rem;
-  height: 3px;
+  height: 2px;
   pointer-events: none;
 }
 
-/* The track's outline, muted. */
+/* The track: a muted hairline. */
 .ledger .next-jelly::before {
   content: '';
   position: absolute;
-  inset: 0;
-  border: 1px solid var(--gold);
+  left: 0;
+  right: 0;
+  top: 0;
+  border-top: 1px solid var(--gold);
   opacity: 0.45;
 }
 
+/* The progress: the same line at full strength, its stroke heavier. */
 .ledger .next-jelly > span {
   display: block;
-  height: 100%;
-  background: var(--gold);
+  border-top: 2px solid var(--gold);
 }

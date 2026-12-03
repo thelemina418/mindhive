@@ -100,9 +100,10 @@ describe('progress to the next jelly (spec 16)', () => {
     expect(fill(conquered(initialState(), FIVE, 1e3))).toBeCloseTo(50, 6);
   });
 
-  it('is drawn in the outline grammar: a thin outlined track under Swarm, filled gold', () => {
-    expect(rule('.ledger .next-jelly::before')).toMatch(/border:\s*1px solid var\(--gold\)/);
+  it('is drawn in the outline grammar, as line and never as a filled shape: a muted hairline under Swarm, the progress along it at full strength and a heavier stroke', () => {
+    expect(rule('.ledger .next-jelly::before')).toMatch(/border-top:\s*1px solid var\(--gold\)/);
     expect(rule('.ledger .next-jelly::before')).toMatch(/opacity:\s*0\.45/);
-    expect(rule('.ledger .next-jelly > span')).toMatch(/background:\s*var\(--gold\)/);
+    expect(rule('.ledger .next-jelly > span')).toMatch(/border-top:\s*2px solid var\(--gold\)/);
+    for (const part of ['.ledger .next-jelly', '.ledger .next-jelly::before', '.ledger .next-jelly > span']) expect(rule(part)).not.toMatch(/background|(^|[^-])border:/);
   });
 });
