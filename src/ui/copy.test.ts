@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DECANS, GOALS, PATHS, SIGNS, SWARM } from '../engine/engine';
+import { CATALOGUE, DECANS, GOALS, PATHS, SIGNS, SWARM } from '../engine/engine';
+import { entryFor } from './Grimoire';
 
 // philosophy.md, Words rule 4: banned in UI copy, along with exclamation marks.
 const BANNED = [
@@ -110,7 +111,9 @@ describe('UI copy', () => {
 
   it('includes the sanctum and planet Grimoire entries, Mars, Ares, Jupiter, Zeus, Saturn, Kronos, Shabbathai and Shemesh among them', () => {
     const all = copyIn(readFileSync(join(UI, 'Grimoire.tsx'), 'utf8'));
-    expect(all).toEqual(expect.arrayContaining(['Sanctum', '☿ Mercury', '♀ Venus', '♂ Mars', '♂ Ares', '♃ Jupiter', '♃ Zeus', '♄ Saturn', '♄ Kronos', '♄ Shabbathai', '☉ Shemesh', '☽ Levanah', '☿ Kokab', '♀ Nogah']));
+    expect(all).toEqual(expect.arrayContaining(['Sanctum', '☿ Mercury', '♀ Venus', '♂ Mars', '♂ Ares', '♃ Jupiter', '♃ Zeus', '♄ Saturn', '♄ Kronos']));
+    // A later variety's title is built from the catalogue (#162).
+    expect((['Shabbathai', 'Shemesh', 'Levanah', 'Kokab', 'Nogah'] as const).map((v) => entryFor(v).title)).toEqual(['♄ Shabbathai', '☉ Shemesh', '☽ Levanah', '☿ Kokab', '♀ Nogah']);
   });
 
   it('includes targeting and diversion', () => {
@@ -169,6 +172,12 @@ describe('UI copy', () => {
   it('in the paths’ names, trumps and effect sentences has no banned word and no exclamation mark', () => {
     const copy = Object.entries(PATHS).flatMap(([name, p]) => [name, p.trump, p.effect]);
     expect(copy).toEqual(expect.arrayContaining(['Teth', 'Wheel of Fortune', 'Locked qliphoth take other qi at 25%', 'Zain', 'Lovers', 'Cheth', 'Chariot', 'Beth', 'Magician', 'Gimel', 'High Priestess', 'Aleph', 'Fool', 'Daleth', 'Empress', 'Heh', 'Emperor', 'Vav', 'Hierophant', 'Tav', 'Universe', 'Shin', 'Judgement', 'Qoph', 'Moon']));
+    expect(offending(copy)).toEqual([]);
+  });
+
+  it('in the varieties’ effect sentences has no banned word and no exclamation mark', () => {
+    const copy = Object.values(CATALOGUE).map((v) => v.effect);
+    expect(copy).toContain('Passes qi on without loss');
     expect(offending(copy)).toEqual([]);
   });
 

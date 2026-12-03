@@ -37,9 +37,9 @@ describe('Marduk and Tzedek in the UI', () => {
   it('has a Grimoire entry for each that names its level in Rubedo, its rule and the shared allowance', () => {
     const marduk = entryFor('Marduk');
     expect(marduk.title).toBe('♃ Marduk');
-    for (const part of ['♃ level 3', 'Rubedo', 'two cells', 'Fire', 'share the ♃ allowance']) expect(marduk.body).toContain(part);
+    for (const part of ['Marduk is the second ♃ variety, granted at ♃ level 3 in Rubedo.', 'two cells', 'Fire', 'Zeus and Marduk share the ♃ allowance']) expect(marduk.body).toContain(part);
     const tzedek = entryFor('Tzedek');
     expect(tzedek.title).toBe('♃ Tzedek');
-    for (const part of ['♃ level 7', 'Rubedo', 'meeting', 'Spirit', 'Stone', 'Air', 'share the ♃ allowance']) expect(tzedek.body).toContain(part);
+    for (const part of ['Tzedek is the third ♃ variety, granted at ♃ level 7 in Rubedo.', 'carries Spirit', 'meeting', 'Stone', 'Air', 'Zeus, Marduk and Tzedek share the ♃ allowance']) expect(tzedek.body).toContain(part);
   });
 });

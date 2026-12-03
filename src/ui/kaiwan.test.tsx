@@ -46,6 +46,6 @@ describe('Kaiwan in the UI', () => {
   it('has a Grimoire entry that names ♄ level 7 in Rubedo, its restriction and its crystals', () => {
     const { title, body } = entryFor('Kaiwan');
     expect(title).toBe('♄ Kaiwan');
-    for (const part of ['♄ level 7', 'Rubedo', 'toward the Heart', 'crystal', 'Earth', 'share the ♄ allowance']) expect(body).toContain(part);
+    for (const part of ['Kaiwan is the third ♄ variety, granted at ♄ level 7 in Rubedo.', 'toward the Heart', 'crystal', 'Earth', 'Kronos, Shabbathai and Kaiwan share the ♄ allowance']) expect(body).toContain(part);
   });
 });

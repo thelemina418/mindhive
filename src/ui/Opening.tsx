@@ -6,7 +6,7 @@
  * first entry.
  */
 import { showsOpening, type GameState } from '../engine/engine';
-import type { AppProps } from './App';
+import type { AppProps } from './appProps';
 
 /** The Opening's words: paragraphs, each of the lines the plate sets it in. */
 export const OPENING: readonly (readonly string[])[] = [

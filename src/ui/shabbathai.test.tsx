@@ -46,6 +46,6 @@ describe('Shabbathai in the UI', () => {
   it('has a Grimoire entry that names ♄ level 3, its restriction and its crystals', () => {
     const { title, body } = entryFor('Shabbathai');
     expect(title).toBe('♄ Shabbathai');
-    for (const part of ['♄ level 3', 'along its ring', 'crystal', 'Air', 'share the ♄ allowance']) expect(body).toContain(part);
+    for (const part of ['Shabbathai is the second ♄ variety, granted at ♄ level 3 in Citrinitas.', 'along its ring', 'crystal', 'Air', 'Kronos and Shabbathai share the ♄ allowance']) expect(body).toContain(part);
   });
 });

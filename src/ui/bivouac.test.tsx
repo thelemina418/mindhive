@@ -4,13 +4,15 @@ import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import type { VNode } from 'preact';
 import { App, type Inspected } from './App';
+import { Inspector } from './Inspector';
+import { bivouacHive } from './appHive';
 import { HiveMap } from './HiveMap';
 import { SwarmDialog } from './SwarmDialog';
 import { Grimoire } from './Grimoire';
 import { findAll, textContent } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
-import { apply, foundedHive, grimoireEntries, initialState, reveal, type Action, type Concept, type GameState } from '../engine/engine';
+import { apply, foundedHive, grimoireEntries, initialState, hexOf, isTargetable, remainingSigils, reveal, type Action, type Concept, type GameState } from '../engine/engine';
 
 type Node = VNode<Record<string, unknown> & { children?: unknown }>;
 const hasClass = (name: string) => (n: Node) => String(n.props.class ?? '').split(' ').includes(name);
@@ -21,6 +23,12 @@ const inBivouac = (jelly = 1e6, over: Partial<GameState> = {}): GameState => {
   s = apply(s, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
   s = { ...s, plan: { habit: s.habits[0]!.id, hour: null, length: 25 } };
   return reveal({ ...apply(s, { type: 'swarm', at: 0 }), ...over });
+};
+
+/** The starting kit's cells: sealed in the hive laid out, open in the one founding deploys. */
+const kitCells = (s: GameState) => {
+  const deployed = foundedHive(s);
+  return Object.keys(deployed.cells).filter((k) => deployed.cells[k]!.kind === 'open' && s.hive.cells[k]!.kind !== 'open');
 };
 
 /** The bivouac's state after `found`: a founded hive, back in tending. */
@@ -71,8 +79,7 @@ describe('the map in the bivouac', () => {
     expect(maps).toHaveLength(1);
     expect(hasClass('bivouac')(maps[0]!)).toBe(true);
     // The starting kit's cell, sealed in the hive laid out and open in the one founding deploys, is drawn open.
-    const deployed = foundedHive(s);
-    const kitCell = Object.keys(deployed.cells).find((k) => deployed.cells[k]!.kind === 'open' && s.hive.cells[k]!.kind !== 'open')!;
+    const kitCell = kitCells(s)[0]!;
     expect(kitCell).toBeDefined();
     expect(v.html()).toMatch(new RegExp(`data-state="open" data-cell="${kitCell}"`));
   });
@@ -175,5 +182,61 @@ describe('the Grimoire', () => {
     const html = render(<Grimoire state={s} entry={signal<Concept | null>('Bivouac')} dispatch={() => {}} now={() => 0} />);
     expect(html).toContain('Bivouac');
     expect(html).toMatch(/Found the hive/);
+  });
+});
+
+describe('the Inspector in the bivouac (#158)', () => {
+  /** The Inspector's element in the App's tree, rendering the components above it but not it. */
+  const inspector = (tree: unknown): Node | undefined => {
+    if (Array.isArray(tree)) return tree.map(inspector).find(Boolean);
+    if (!tree || typeof tree !== 'object' || !('props' in tree)) return undefined;
+    const node = tree as Node;
+    if (node.type === (Inspector as unknown)) return node;
+    if (typeof node.type === 'function') return inspector((node.type as (p: unknown) => unknown)(node.props));
+    return inspector(node.props.children);
+  };
+  /** In the bivouac with three levels of the starting kit bought. */
+  const withKit = () => [1, 2, 3].reduce((st) => apply(st, { type: 'buyQueen', item: 'kit', max: false, at: 0 }), inBivouac());
+
+  it('reads each starting kit cell as open, as the map draws it', () => {
+    const s = withKit();
+    const cells = kitCells(s);
+    expect(cells.length).toBeGreaterThan(0);
+    for (const k of cells) {
+      const v = ui(s, signal<Inspected | null>(hexOf(k)));
+      expect(v.html()).toMatch(new RegExp(`data-state="open" data-cell="${k}"`));
+      const text = textContent(v.all(hasClass('inspector'))[0]);
+      expect(text).toContain('Open cell');
+      expect(text).not.toContain('Resistance');
+    }
+  });
+
+  it('reads the hive the map draws: the furnished one, its permanent Conduit in the allowance', () => {
+    const s = apply(inBivouac(), { type: 'buyQueen', item: 'conduit', max: false, at: 0 });
+    const v = ui(s);
+    const state = inspector(v.tree)!.props.state as GameState;
+    expect(state.hive).toBe(bivouacHive(s));
+    // ☿'s permanent Conduit and the one bought, as the planet row shows.
+    expect(remainingSigils(state, 'Conduit')).toBe(2);
+    expect(textContent(v.all(hasClass('planet-bar'))[0])).toContain('Conduit · 2 left');
+  });
+
+  it('draws Target disabled on a qliphah of the drawn hive: targeting waits for tending', () => {
+    const s = withKit();
+    const hive = foundedHive(s);
+    const cell = Object.keys(hive.cells)
+      .map(hexOf)
+      .find((c) => isTargetable(hive, c) && !isTargetable(s.hive, c))!;
+    expect(cell).toBeDefined();
+    const v = ui(s, signal<Inspected | null>(cell));
+    const target = v.named(v.all(hasClass('inspector'))[0], 'Target')!;
+    expect(target.props.disabled).toBe(true);
+    (target.props.onClick as (() => void) | undefined)?.();
+    expect(v.sent).toEqual([]);
+  });
+
+  it('reads the game state itself once the hive is founded', () => {
+    const s = founded();
+    expect(inspector(ui(s).tree)!.props.state).toBe(s);
   });
 });
