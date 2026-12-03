@@ -17,7 +17,31 @@ A new worktree has no `node_modules`. Run `npm ci` first.
 
 A change that moves pace re-derives the tables and re-records the pins; when a spec has several, only one ticket does (**Pace-moving tickets** below). ADR 0005's "How to re-derive" gives the loop, with `npm run pace`'s grid, `--override` and `--print-pins`.
 
-`test:pace` takes about 45 minutes on an idle machine, most of it in `registry.albedo.test.ts`. Run it in the background with a timeout of an hour or more, and run it once per change, after the fast set is green.
+`test:pace` takes about 45 minutes on an idle machine, most of it in `registry.albedo.test.ts`. On this machine, under load from other agents, it has taken up to 52 minutes or been killed, so run it in CI instead.
+
+### Checks in CI
+
+`ci.yml` runs the checks on GitHub's runners, off the shared machine. Push your branch and read the results there instead of relying on local runs:
+
+| Job | What it runs | Runs on |
+| --- | --- | --- |
+| check | `npm run check` | every push to a `t3/` branch, a PR to master, by hand |
+| fast | `npm test` | every push to a `t3/` branch, a PR to master, by hand |
+| pace | `npm run test:pace` | a PR to master, by hand (any branch); **not** on a push |
+
+Pace isn't on every push because each run costs about an hour of billed Actions minutes. A newer push to the same branch cancels the older run.
+
+```sh
+git push origin HEAD                                  # starts check and fast
+gh run list --workflow ci.yml --branch <branch>       # find the run
+gh run watch <run-id> --exit-status                   # follow it; nonzero if it fails
+gh run view <run-id> --log-failed                     # the failing steps' logs
+gh workflow run ci.yml --ref <branch>                 # all three jobs, pace included
+```
+
+- **Every change**: push, and read check and fast from CI. A local `npm run check` or a single test file (`npx vitest run <file>`) is still the quick loop while you work.
+- **A change that can move pace** (the `npm run test:pace` row above): trigger pace by hand with `gh workflow run`, once per change, after fast is green. Don't run `test:pace` locally.
+- **The PR to master** runs all three. Link the green runs in the PR.
 
 ### Pace-moving tickets
 
