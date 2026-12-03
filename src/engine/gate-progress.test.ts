@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { GOALS, TUNING, type GameState } from './engine';
 import { swarmsPaying } from './saturn.test-helper';
-import { D } from './num';
+import { D, fmt } from './num';
 import { afterSaturn } from './spirit.test-helper';
 
 /** fmt groups thousands with a thin space: `1 365`. */
@@ -17,16 +17,15 @@ const paying = (jelly: number, s: GameState = afterSaturn()): GameState => ({ ..
 
 describe('a jelly gate on the Goal line', () => {
   it('counts the jelly paid in all against the threshold, ♄’s', () => {
-    expect(copy('Albedo', 'pay-saturn-jelly', paying(410))).toBe(`Swarm until ${TUNING.saturnJelly} royal jelly has been paid in all · 410 / ${TUNING.saturnJelly}`);
+    expect(copy('Albedo', 'pay-saturn-jelly', paying(410))).toBe(`Earn royal jelly · 410 / ${TUNING.saturnJelly}`);
   });
 
   it('counts the Abyss’s the same', () => {
-    expect(copy('Citrinitas', 'pay-abyss-jelly', paying(900))).toBe(`Swarm until ${TUNING.abyssJelly} royal jelly has been paid in all · 900 / 1 365`);
+    expect(copy('Citrinitas', 'pay-abyss-jelly', paying(900))).toBe(`Earn royal jelly · 900 / 1 365`);
   });
 
   it('counts each of the Stone’s stages that waits for jelly', () => {
-    const white = TUNING.stone.jelly[1]!;
-    expect(copy('Rubedo', 'pay-stone-jelly-white', paying(1500))).toBe(`Swarm until ${white} royal jelly has been paid in all · 1 500 / 1 950`);
+    expect(copy('Rubedo', 'pay-stone-jelly-white', paying(1500))).toBe(`Earn royal jelly · ${fmt(D(1500))} / ${fmt(D(TUNING.stone.jelly[1]!))}`);
   });
 });
 
