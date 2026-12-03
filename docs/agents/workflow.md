@@ -19,6 +19,29 @@ A change that moves pace re-derives the tables and re-records the pins: ADR 0005
 
 `test:pace` takes about 45 minutes on an idle machine, most of it in `registry.albedo.test.ts`. Run it in the background with a timeout of an hour or more, and run it once per change, after the fast set is green.
 
+## Checking layout
+
+Tests run in happy-dom, which lays nothing out. To check a viewport criterion ("no scroll at 848×1068", the 720×900 fit matrix) or regenerate a number a test marks "Measured in Chromium", load a fixture in a real browser:
+
+```sh
+npm run measure -- --state citrinitas --viewport 848x1068 --viewport 720x900 [--screenshot <dir>] [--select 0,0]
+```
+
+**Setup, once per machine:** `npx playwright install chromium`, or point it at a Chromium you have: `MEASURE_CHROMIUM=/usr/bin/chromium npm run measure -- …`.
+
+It builds the app, serves the build on `127.0.0.1` at a free port, opens the fixture's save in a fresh browser context per viewport, and leaves no server or browser behind. The fixtures are named game states in `src/fixtures/fixtures.ts`: one per arc (`nigredo`, `albedo`, `citrinitas`, `rubedo`) and one per side-column mode (`focus`, `breather`, `bivouac`). A bad `--state` or `--viewport` lists them. `--select q,r` clicks that cell first; `--select 0,0` shows the Heart's breakdown in the Inspector.
+
+**Output:** one JSON line per viewport on stdout (progress goes to stderr):
+
+- `scrolls.x`, `scrolls.y`: whether the page scrolls that way.
+- `regions`: each named region's box in CSS pixels (`x`, `y`, `width`, `height`), or `null` when it is not on the page. The names are in `scripts/measure-page.ts`: the session bar, the ledger, the planet bar, the Almanac, the map, the map toolbar and its zoom cluster, the side column, the active panel, the Inspector, the Heart (the Inspector while it reads the Heart), and the Zodiac table and its head.
+- `overlaps`: each map cell whose box, as far as the map shows it, crosses the map toolbar, with the square pixels shared. `[]` means none.
+- `panel`: which panel the column shows (`Tending`, `Focus`, `Breather` or `Bivouac`).
+- `inspectorText`: the Inspector's line width, and over its lines that wrapped, the most pixels a character takes and the fewest characters a line holds.
+- `zodiacRow`: the Zodiac's widest row at its natural width.
+
+`scripts/measure.ts`'s header documents the shape. A test that holds a measured number names the command and the field that gives it.
+
 ## A shared machine
 
 Other agents run tests here at the same time. Test timeouts and "stays fast" budgets scale with the load average when vitest starts (`src/test-budget.ts`); set `TEST_TIMEOUT_SCALE=4` to widen them further. A timeout in a test your change can't reach: rerun that file alone (`npx vitest run <file>`) before judging it.

@@ -11,7 +11,8 @@
     "test": "vitest run --project fast",
     "test:pace": "vitest run --project pace",
     "test:all": "vitest run",
-    "pace": "tsx scripts/pace.ts"
+    "pace": "tsx scripts/pace.ts",
+    "measure": "tsx scripts/measure.ts"
   },
   "dependencies": {
     "@preact/signals": "^2.11.4",
@@ -23,6 +24,7 @@
     "@types/node": "^26.6.6",
     "happy-dom": "^21.0.4",
     "oxlint": "1.94.0",
+    "playwright": "^1.65.2",
     "preact-render-to-string": "^6.8.3",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
