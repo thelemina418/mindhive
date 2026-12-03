@@ -1,4 +1,5 @@
 ---
+# The full design file. DESIGN.md wins: it is the source of truth, and this frontmatter is a copy of its frontmatter (src/ui/design-files.test.ts checks they agree).
 name: Mindhive
 description: An alchemical emblem plate in honey-gold line on near-black, where only moving qi carries colour.
 colors:
@@ -51,7 +52,7 @@ components:
     typography: "{typography.readout}"
     rounded: "{rounded.none}"
     padding: "0.5rem 0.75rem"
-    height: "6.5rem"
+    height: "6.5rem min"
   button:
     backgroundColor: "transparent"
     textColor: "{colors.gold}"
@@ -69,6 +70,20 @@ components:
     textColor: "{colors.gold}"
     rounded: "{rounded.none}"
     padding: "0.2rem 0.5rem"
+  session-clock:
+    backgroundColor: "transparent"
+    textColor: "{colors.gold}"
+    typography: "{typography.clock}"
+    rounded: "{rounded.none}"
+    padding: "0 0.25rem"
+    height: "2.75rem"
+  form-field:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.gold}"
+    typography: "{typography.body}"
+    rounded: "{rounded.none}"
+    padding: "0.2rem 0.5rem"
+    height: "2rem"
   save-field:
     backgroundColor: "transparent"
     textColor: "{colors.gold}"

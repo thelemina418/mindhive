@@ -2,6 +2,23 @@
 
 The second arc, built by spec 06 (`docs/spec/06-albedo.md`, issue #60). Every improvised number and effect of Albedo is recorded here; `mechanics-nigredo.md` still holds everything Albedo leaves as it was. All numbers can be tuned through the pace runner.
 
+## Resistance
+
+The current values of `TUNING.resistance.Albedo`, each × `swarmFactor`^swarms. `src/engine/tuning-docs.test.ts` checks this table against `TUNING`, so a change to either must change both. Any other resistance table in this doc records how the values were derived, and is history.
+
+<!-- tuning:resistance -->
+| Cell | Multiple | Resistance |
+|---|---|---|
+| Ring 1 | | 1 000 |
+| Ring 2 | | 48 000 |
+| Ring 3 | | 32 000 |
+| ☿ sanctum | ×1/2 of ring 2 | 24 000 |
+| ♀ sanctum | ×3/8 of ring 2 | 18 000 |
+| ♂ sanctum | ×25 of ring 3 | 800 000 |
+| ♃ sanctum | ×60 of ring 3 | 1 920 000 |
+| ♄ sanctum | ×60 of ring 3 | 1 920 000 |
+| Swarm factor | ×1.05 per swarm | |
+
 ## Second varieties
 
 - In Albedo (`swarms ≥ 1`), a planet at its first variety level (`TUNING.varietyLevels[0]`, level 3) or above has its second variety available (`availableVarieties`).
