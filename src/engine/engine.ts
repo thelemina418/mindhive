@@ -82,23 +82,21 @@ function applyAction(state: GameState, action: Action): GameState {
       return begun(state, (s) => beginFocus(s, action.habit, action.minutes, action.at, action.hour));
     case 'setPlan':
       return setPlan(state, action.habit, action.length, action.hour);
-    // Honey credited (a visible session's end, Working, a breather's end) may
-    // auto-swarm, then is auto-bought.
     case 'endFocus':
-      return autoSwarmThenBuy(endFocus(state, action.at), action.at);
+      return honeyCredited(state, 'endFocus', action.at);
     case 'pause':
     case 'resume':
       return pauseFocus(state, action.type === 'pause');
     case 'dismiss':
       return { ...state, report: null };
     case 'answerHonesty':
-      return action.working ? autoSwarmThenBuy(answerHonesty(state, true), action.at) : answerHonesty(state, false);
+      return action.working ? honeyCredited(state, 'working', action.at) : answerHonesty(state, false);
     case 'takeBreather':
       return begun(state, (s) => takeBreather(s, action.at));
     case 'skipBreather':
       return skipBreather(state);
     case 'endBreather':
-      return autoSwarmThenBuy(endBreather(state, action.at), action.at);
+      return honeyCredited(state, 'endBreather', action.at);
     case 'markSeen':
       return markSeen(state, action.concept);
     case 'createHabit':
@@ -166,11 +164,16 @@ function applyAction(state: GameState, action: Action): GameState {
 }
 
 /**
- * What follows honey credited at `at` (a visible session's end, a breather's
- * end, a report answered Working): auto-swarm, then auto-buy, on the new hive
- * when it swarmed.
+ * Honey credited at `at`, the one transition for the three ways it happens:
+ * a focus session's end, a breather's end, a report answered Working. The
+ * ending first, then auto-swarm, then auto-buy (on the new hive when it
+ * swarmed). Below `permits`: an end by the clock is never refused, as time
+ * passing ends a session even in the Bivouac.
  */
-const autoSwarmThenBuy = (state: GameState, at: number): GameState => autoBuy(autoSwarm(state, at));
+function honeyCredited(state: GameState, credit: 'endFocus' | 'endBreather' | 'working', at: number): GameState {
+  const ended = credit === 'endFocus' ? endFocus(state, at) : credit === 'endBreather' ? endBreather(state, at) : answerHonesty(state, true);
+  return autoBuy(autoSwarm(ended, at));
+}
 
 /**
  * Changes the layout (or the target), the hive choosing a target if it has
@@ -338,12 +341,11 @@ function passTo(state: GameState, now: number): GameState {
     // need not survive the round trip through seconds, and would never end.
     if (now < state.clock + left * 1000) return { ...pass(state, seconds, mode), clock: now };
     const end = state.clock + left * 1000;
-    return { ...autoSwarmThenBuy(endBreather(pass(state, left, mode), end), end), clock: now };
+    return { ...honeyCredited(pass(state, left, mode), 'endBreather', end), clock: now };
   }
   if (mode !== 'focus') return { ...pass(state, seconds, mode), clock: now };
   const left = Math.max(0, endsAfter(state) - elapsedSeconds(state));
   if (seconds < left) return { ...pass(state, seconds, 'focus'), clock: now };
   const end = state.clock + left * 1000;
-  const ended = autoSwarmThenBuy(endFocus(pass(state, left, 'focus'), end), end);
-  return { ...ended, clock: now };
+  return { ...honeyCredited(pass(state, left, 'focus'), 'endFocus', end), clock: now };
 }
