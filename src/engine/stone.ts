@@ -10,6 +10,7 @@ import { triangle } from './multiplicatio';
 import { hiveRates, type HiveRates, type Producing } from './routing';
 import { fillsStone, type ArcFacts } from './arc';
 import { jellyPaid, type GameState } from './state';
+import { stoneMade } from './progress';
 
 /** The Stone's four stages, filled in turn. */
 export const STAGES = ['Black', 'White', 'Yellow', 'Red'] as const;
@@ -102,7 +103,7 @@ export function fillStone<S extends StoneFacts & Pick<GameState, 'history'>>(sta
   if (!spirit.gt(0)) return state;
   let stone = add(state.stone, spirit);
   const open = stoneOpen(state);
-  if (state.stonesMade === 0 && !gte(open, stoneTotal(0))) {
+  if (!stoneMade(state) && !gte(open, stoneTotal(0))) {
     // A stage waits for its jelly: fill up to it, and take nothing back from a Stone already past it.
     if (gte(state.stone, open)) return state;
     return { ...state, stone: gte(stone, open) ? open : stone };

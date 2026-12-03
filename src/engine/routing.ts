@@ -8,7 +8,7 @@ import { hexOf, keyOf, neighbours, ring, type CellKey, type Hex, type Hive, type
 import { CATALOGUE, TUNING, type BuiltArc, type Element, type PathName, type Qi } from './catalogue';
 import { activePaths, MALKUTH_RING, type ActivePath } from './paths';
 import { flowAlong, type ConquestFactors, type WalkContext, type WalkFactor } from './walk';
-import { meetingsOf, widened } from './meeting';
+import { meetingsOf, spiritForms, widened } from './meeting';
 import { intoTheHeart, type Walked } from './heart';
 import { nearestRouteTail, pulledRoute, route } from './route-finding';
 import { elementBonus, rulerMultiplier } from './zodiac';
@@ -117,7 +117,7 @@ export interface CellFlow {
 const honeyOf = (qi: Qi, zodiac: SignLevels, queen: number): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire') * queen);
 
 function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean, arc: BuiltArc, multiplier: Num, tithe: Tithe, dignity: Dignities): HiveRates {
-  const { spirit: spiritForms, fillsStone } = arcRules(arc);
+  const { spirit: spiritAllowed, fillsStone } = arcRules(arc);
   const queen = queenMultiplier(queenLevels);
   // A planet's decans whose shapes the route passes sum into one factor beside its signs' (ADR 0004).
   const decanFactor = decanFactors(hive, decans);
@@ -204,8 +204,8 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
     }
   } else for (const { source, issued } of stranded) records.push(strandedRecord(source, issued));
   // Before ♄ is unsealed no Spirit forms (`ArcRules.spirit`): no meeting, and every walk arrives as walked.
-  const meetings = spiritForms ? meetingsOf(hive, walks) : new Set<CellKey>();
-  const atTheHeart = spiritForms ? intoTheHeart : (_h: Hive, _c: readonly Hex[], walked: Walked) => walked;
+  const meetings = spiritAllowed ? meetingsOf(hive, walks) : new Set<CellKey>();
+  const atTheHeart = spiritAllowed ? intoTheHeart : (_h: Hive, _c: readonly Hex[], walked: Walked) => walked;
   // Tzedek widens a meeting at or beside it: the qi leaving it and the glyphs beside it turns Spirit too.
   const context: WalkContext = { hive, fixing, conquest, meetings: widened(hive, meetings), crystal, crystalDrain, crystalEach, zeusBonus, tideFixed, rimDrain };
   // Runs each walk's qi to the Heart, banking its honey, Spirit and Tide; a source's own route keeps its tints.
@@ -360,3 +360,10 @@ export function hiveRates(
   const tithe = state.tithe ?? 'Light';
   return (byMode[`${mode}:${arc}:${made}:${tithe}`] ??= compute(state.hive, zodiac, queen, decans, mode === 'focus', arc, multiplicatio({ stonesMade: made }).multiplier, tithe, dignity));
 }
+
+/**
+ * Whether Spirit forms in this hive now (#157): `spiritForms` on its
+ * `hiveRates`, for a reader that holds the state rather than the rates. Live,
+ * so a new hive must make it again.
+ */
+export const spiritFormsIn = (state: Parameters<typeof hiveRates>[0]): boolean => spiritForms(hiveRates(state));

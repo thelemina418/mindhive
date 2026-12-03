@@ -6,8 +6,8 @@
 import { hexOf, ring, VARIETIES, type Planet } from './hive';
 import { isBreather, isSession, type GameState } from './state';
 import { PATHS, TUNING, type PathName } from './catalogue';
-import { hiveRates } from './routing';
-import { spiritForms } from './meeting';
+import { hiveRates, spiritFormsIn } from './routing';
+import { hasSwarmed, stoneMade } from './progress';
 import { availableVarieties, planetLevel } from './levels';
 import { gt, ZERO } from './num';
 import { anySignAffordable } from './zodiac';
@@ -295,11 +295,11 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   // Once swarming is possible: ☿ and ♀ unsealed, for good.
   Swarm: (s) => swarmUnsealed(s.unsealed),
   // The first swarm, which pays the first jelly.
-  'Royal jelly': (s) => s.swarms >= 1,
+  'Royal jelly': hasSwarmed,
   // The Queen row appears with the first jelly to spend.
-  'Queen row': (s) => s.swarms >= 1,
+  'Queen row': hasSwarmed,
   // The bivouac appears as the first swarm leads into it.
-  Bivouac: (s) => s.swarms >= 1,
+  Bivouac: hasSwarmed,
   // The ♂ sanctum on the map: every Albedo hive lays one out in ring 3.
   Mars: (s) => s.hive.sanctums.Mars !== undefined,
   // ♂'s variety, once its sanctum is conquered.
@@ -322,7 +322,7 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   // The decans revealed: all 36 at once when ♄ is unsealed. Revealed decans are kept, so the entry is too.
   Decans: (s) => s.revealedDecans.length > 0,
   // The first time Spirit forms: a meeting with qi through it, or Spirit at the Heart.
-  Spirit: (s) => spiritForms(hiveRates(s)),
+  Spirit: spiritFormsIn,
   // ☉'s third variety, once granted: in Citrinitas, at ☉'s second variety level.
   Shemesh: (s) => availableVarieties(s, 'Sun').includes('Shemesh'),
   // ☽ ☿ ♀'s third varieties, likewise.
@@ -338,7 +338,7 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   // From the crossing: Rubedo is the arc that swarms by itself (#55).
   'Auto-swarm': (s) => arcRules(arcOf(s)).autoSwarm,
   // The endless post-game, from the first Stone made (#54).
-  Multiplicatio: (s) => s.stonesMade >= 1,
+  Multiplicatio: stoneMade,
   // The first time a planet has Dignity this hive (spec 14); appeared only grows, so a swarm keeps the entry.
   Dignity: (s) => dignityPlanets(s).length > 0,
   // ♂'s second and third varieties, once granted: in Rubedo only, at ♂'s variety levels.

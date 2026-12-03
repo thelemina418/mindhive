@@ -6,6 +6,7 @@
 import { add, div, mul, ONE, pow, type Num } from './num';
 import { TUNING } from './tuning';
 import type { GameState } from './state';
+import { stoneMade } from './progress';
 
 /** `n(n+1)/2` in `Num`, so a count of Stones whose triangle passes e308 stays finite. */
 export const triangle = (n: number): Num => div(mul(n, add(n, 1)), 2);
@@ -23,5 +24,5 @@ export interface Multiplicatio {
  */
 export const multiplicatio = (state: Pick<GameState, 'stonesMade'>): Multiplicatio => ({
   made: state.stonesMade,
-  multiplier: state.stonesMade > 0 ? pow(TUNING.stone.multiplier, triangle(state.stonesMade)) : ONE,
+  multiplier: stoneMade(state) ? pow(TUNING.stone.multiplier, triangle(state.stonesMade)) : ONE,
 });

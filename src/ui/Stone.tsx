@@ -4,7 +4,7 @@
  * the Heart carries. Gold and ground only: the stages' colours are names,
  * never hues (hue is element only).
  */
-import { fillsStone, intoTheStone, jellyPaid, multiplicatio, STAGES, stoneStage, TUNING, type GameState, type HiveRates } from '../engine/engine';
+import { fillsStone, intoTheStone, jellyPaid, multiplicatio, STAGES, stoneMade, stoneStage, TUNING, type GameState, type HiveRates } from '../engine/engine';
 import { fmt, fmtRate, gte } from '../engine/num';
 import { cellBar, ELEMENT_SYMBOL, percent } from './format';
 
@@ -21,7 +21,7 @@ export function heartStoneLines(state: GameState, rates: HiveRates): string[] {
 /** ` · waits for 1950 royal jelly paid` while stage `index` of the first Stone waits for its royal jelly (#63); nothing otherwise. */
 function waitsFor(state: GameState, index: number): string {
   const jelly = TUNING.stone.jelly[index]!;
-  return state.stonesMade === 0 && !gte(jellyPaid(state), jelly) ? ` · waits for ${jelly} royal jelly paid` : '';
+  return !stoneMade(state) && !gte(jellyPaid(state), jelly) ? ` · waits for ${jelly} royal jelly paid` : '';
 }
 
 /** `Multiplicatio · 3 · ×1 000 000`, once a Stone is made; nothing before. */

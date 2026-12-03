@@ -13,6 +13,7 @@ import { allowedPlanets, availableVarieties } from './levels';
 import type { Grimoire } from './grimoire';
 import { swarmUnsealed } from './swarm';
 import { abyssDrawn, arcOf, arcRules, fillsStone } from './arc';
+import { hasSwarmed, stoneMade } from './progress';
 
 /** An element the screen can show, a placeable variety or sigil readout by its name. */
 export type Disclosed =
@@ -74,9 +75,9 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     // The Philosopher's Stone, in an arc that fills it (from the crossing, #52): permanent, so it never flickers.
     ...(fillsStone(state) ? (['stone'] as const) : []),
     // Multiplicatio, from the first Stone made (#54): Stones made only grow, so it never flickers.
-    ...((state.stonesMade ?? 0) >= 1 ? (['multiplicatio'] as const) : []),
+    ...(stoneMade(state) ? (['multiplicatio'] as const) : []),
     // The royal jelly readout, from the first swarm on.
-    ...(state.swarms >= 1 ? (['jelly'] as const) : []),
+    ...(hasSwarmed(state) ? (['jelly'] as const) : []),
     'goal',
     'beginFocus',
     // The Zodiac, from the first screen (spec 10): something to buy from the start.
@@ -92,7 +93,7 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     // The decan row, once the first decan is revealed; revealed decans are kept, so it never flickers.
     ...(state.revealedDecans.length > 0 ? (['decans'] as const) : []),
     // The Queen row, from the first swarm on, when there is first jelly to spend.
-    ...(state.swarms >= 1 ? (['queen'] as const) : []),
+    ...(hasSwarmed(state) ? (['queen'] as const) : []),
     ...(played ? (['almanac', 'grimoire'] as const) : []),
   ];
 }

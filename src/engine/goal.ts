@@ -9,8 +9,8 @@ import { hexOf, HIVE_RADIUS, keyOf, neighbours, OPENING_DIRECTION, ring, type He
 import { pointLit, type SupernalPoint } from './supernals';
 import { bordersHive, isTargetable } from './target';
 import { planetaryStanding } from './shells';
-import { hiveRates } from './routing';
-import { spiritForms } from './meeting';
+import { hiveRates, spiritFormsIn } from './routing';
+import { hasSwarmed, stoneMade } from './progress';
 import { fmtProgress, gt, gte, ZERO } from './num';
 import { STAGES, stoneRate, stoneStage, type StoneFacts } from './stone';
 import { jellyPaid, type Judged } from './state';
@@ -97,9 +97,6 @@ const jellyGate = (id: string, threshold: number, also: GoalItem['done'] = () =>
   done: (state) => also(state) || gte(jellyPaid(state), threshold),
 });
 
-/** Whether the hive has swarmed at least once. */
-const swarmed = (state: Judged): boolean => state.swarms >= 1;
-
 /** Nigredo's priority list. Its last item, `Swarm`, is done once the hive has swarmed. */
 const NIGREDO_GOALS: readonly GoalItem[] = [
   { id: 'place-sol', text: 'Place Sol where its qi reaches the Heart', done: solReachesHeart },
@@ -110,7 +107,7 @@ const NIGREDO_GOALS: readonly GoalItem[] = [
   { id: 'unseal-mercury', text: 'Unseal ☿', done: unsealed('Mercury') },
   { id: 'reach-venus', text: 'Reach the ♀ sanctum', done: reached('Venus') },
   { id: 'unseal-venus', text: 'Unseal ♀', done: unsealed('Venus') },
-  { id: 'swarm', text: 'Swarm', done: swarmed },
+  { id: 'swarm', text: 'Swarm', done: hasSwarmed },
 ];
 
 /**
@@ -131,14 +128,11 @@ const ALBEDO_GOALS: readonly GoalItem[] = [
   jellyGate('pay-saturn-jelly', TUNING.saturnJelly),
   { id: 'reach-saturn', text: 'Reach the ♄ sanctum', done: reached('Saturn') },
   { id: 'unseal-saturn', text: 'Unseal ♄', done: unsealed('Saturn') },
-  { id: 'swarm', text: 'Swarm', done: swarmed },
+  { id: 'swarm', text: 'Swarm', done: hasSwarmed },
 ];
 
 /** Whether this hive was founded in Citrinitas: it reaches Citrinitas's radius. */
 const citrinitasHive = (state: Judged): boolean => state.hive.maxRadius >= arcRules('Citrinitas').radius;
-
-/** Whether Spirit flows in this hive's layout: per hive, so a new hive must make it again. */
-const spiritMade = (state: Judged): boolean => spiritForms(hiveRates(state));
 
 /**
  * Whether the Abyss is reached: the Supernals sanctum can be targeted. It
@@ -221,7 +215,7 @@ const CITRINITAS_GOALS: readonly GoalItem[] = [
   conquerRing(4),
   conquerPlanetaryShells,
   jellyGate('pay-abyss-jelly', TUNING.abyssJelly, inRubedo),
-  { id: 'make-spirit', text: 'Make Spirit', done: orCrossed(spiritMade) },
+  { id: 'make-spirit', text: 'Make Spirit', done: orCrossed(spiritFormsIn) },
   { id: 'reach-abyss', text: 'Reach the Abyss', done: abyssReached },
   { id: 'light-binah', text: 'Light Binah', done: lit('Binah') },
   { id: 'light-chokmah', text: 'Light Chokmah', done: lit('Chokmah') },
@@ -246,13 +240,13 @@ const stoneOf = (state: Judged): StoneFacts => ({ stone: state.stone ?? ZERO, st
  * Whether Spirit is sent into the Heart (#52): arriving there in this hive,
  * or any already gathered towards the Stone, so it stays done for good.
  */
-const spiritSent = (state: Judged): boolean => gt(stoneRate(state), 0) || gt(stoneOf(state).stone, 0) || stoneOf(state).stonesMade > 0;
+const spiritSent = (state: Judged): boolean => gt(stoneRate(state), 0) || gt(stoneOf(state).stone, 0) || stoneMade(state);
 
 /** Whether stage `index` of the first Stone is filled (#52): read from the kept Stone, so done in every later hive. */
 const stageFilled =
   (index: number) =>
   (state: Judged): boolean =>
-    stoneOf(state).stonesMade > 0 || stoneStage(stoneOf(state)).index > index;
+    stoneMade(state) || stoneStage(stoneOf(state)).index > index;
 
 /**
  * Whether ring 5 is reached (#51): one of its qliphoth, within the hive's

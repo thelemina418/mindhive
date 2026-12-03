@@ -5,6 +5,7 @@
  */
 import { TUNING, type BuiltArc, type Element, type ResistanceTable } from './catalogue';
 import { HIVE_RADIUS, keyOf, ring, type Hex, type Hive, type Planet, type SanctumHolder } from './hive';
+import { hasSwarmed } from './progress';
 
 /** The state facts `arcOf` reads (ADR 0006). */
 export interface ArcFacts {
@@ -29,7 +30,7 @@ export const inRubedo = (state: Pick<ArcFacts, 'abyssCrossed'>): boolean => !!st
  */
 export function arcOf(state: ArcFacts): BuiltArc {
   if (inRubedo(state)) return 'Rubedo';
-  if (state.swarms === 0) return 'Nigredo';
+  if (!hasSwarmed(state)) return 'Nigredo';
   return state.unsealed.includes('Saturn') ? 'Citrinitas' : 'Albedo';
 }
 
