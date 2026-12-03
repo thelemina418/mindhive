@@ -261,3 +261,10 @@ describe('the path table', () => {
     });
   });
 });
+
+describe('PathInfo.honey', () => {
+  it('flags exactly the paths whose effect changes the honey made', () => {
+    const honey = Object.entries(PATHS).filter(([, info]) => info.honey).map(([path]) => path);
+    expect(new Set(honey)).toEqual(new Set(['Samekh', 'Ayin', 'Nun', 'Tzaddi', 'Yod', 'Kaph', 'Zain', 'Beth', 'Gimel', 'Daleth', 'Heh', 'Vav', 'Tav', 'Qoph']));
+  });
+});

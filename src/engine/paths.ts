@@ -5,7 +5,7 @@
  */
 import { arcReached } from './arc';
 import { HEART, HIVE_RADIUS, hexOf, keyOf, ring, type CellKey, type Hex, type Hive, type Planet, type Steps } from './hive';
-import { isAnchor, PATHS, TUNING, type BuiltArc, type PathEnd, type PathName } from './catalogue';
+import { isAnchor, PATHS, TUNING, type Anchor, type BuiltArc, type PathEnd, type PathName } from './catalogue';
 import { stepsOn } from './reach';
 
 export interface ActivePath {
@@ -78,16 +78,49 @@ function touchFrom(hive: Hive, from: Hex, steps: Steps): Touch {
   return touch;
 }
 
+/** Whether a glyph of `planet` is on the hive. */
+const hasGlyph = (hive: Hive, planet: Planet): boolean => Object.keys(hive.contents).some((k) => isGlyphOf(hive, k, planet));
+
 /**
- * Whether anything on the hive stands for `end`: a glyph of its planet, or,
- * for an anchor, its place: the Heart and ring 5 always, the Supernals cell
- * while the hive has one. What an unlit path's readout asks for is the end
- * that is not.
+ * How a glyph must stand to an anchor to touch it, by itself (spec 15,
+ * `touchingPairs`): `beside` Kether, the Heart; `onOrBeside` Chokmah, the
+ * Supernals cell; `on` Malkuth, ring 5. Conduits alone may join it from
+ * there instead.
  */
-export function endPlaced(hive: Hive, end: PathEnd): boolean {
-  if (end === 'Chokmah') return chokmahCell(hive) !== null;
-  if (isAnchor(end)) return true;
-  return Object.keys(hive.contents).some((k) => isGlyphOf(hive, k, end));
+export type AnchorContact = 'beside' | 'onOrBeside' | 'on';
+
+const ANCHOR_CONTACT: Readonly<Record<Anchor, AnchorContact>> = { Kether: 'beside', Chokmah: 'onOrBeside', Malkuth: 'on' };
+
+/**
+ * What would light an unlit path (spec 15), its two ends touching. Planets
+ * are in the order of the path's ends.
+ * - `conduits`: two anchors (Aleph), joined by Conduits alone from `from` to `to`.
+ * - `glyphAtAnchor`: an anchor and a planet, a glyph of the planet standing to
+ *   the anchor as `contact` says; `anchorFirst` while the anchor is the first end.
+ * - `touch`: two planets, both placed but apart.
+ * - `glyphTouching`: two planets, `placed` on the hive and `missing` not.
+ * - `glyphs`: two planets, neither placed.
+ */
+export type PathNeed =
+  | { readonly kind: 'conduits'; readonly from: Anchor; readonly to: Anchor }
+  | { readonly kind: 'glyphAtAnchor'; readonly planet: Planet; readonly anchor: Anchor; readonly contact: AnchorContact; readonly anchorFirst: boolean }
+  | { readonly kind: 'touch'; readonly a: Planet; readonly b: Planet }
+  | { readonly kind: 'glyphTouching'; readonly missing: Planet; readonly placed: Planet }
+  | { readonly kind: 'glyphs'; readonly a: Planet; readonly b: Planet };
+
+/** What would light the path joining `ends` on `hive`: the end missing, or how the two must stand. */
+export function pathNeed(hive: Hive, [a, b]: readonly [PathEnd, PathEnd]): PathNeed {
+  if (isAnchor(a)) {
+    if (isAnchor(b)) return { kind: 'conduits', from: a, to: b };
+    return { kind: 'glyphAtAnchor', planet: b, anchor: a, contact: ANCHOR_CONTACT[a], anchorFirst: true };
+  }
+  if (isAnchor(b)) return { kind: 'glyphAtAnchor', planet: a, anchor: b, contact: ANCHOR_CONTACT[b], anchorFirst: false };
+  const hasA = hasGlyph(hive, a);
+  const hasB = hasGlyph(hive, b);
+  if (hasA && hasB) return { kind: 'touch', a, b };
+  if (hasA) return { kind: 'glyphTouching', missing: b, placed: a };
+  if (hasB) return { kind: 'glyphTouching', missing: a, placed: b };
+  return { kind: 'glyphs', a, b };
 }
 
 /** The glyphs of `planet` on the hive. */
