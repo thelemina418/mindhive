@@ -7,6 +7,7 @@ import { add, ZERO, type Num } from './num';
 import type { CellKey, Hex, Hive, Planet, SigilKind, Variety } from './hive';
 import type { Concept, Grimoire } from './grimoire';
 import type { Breather, HistoryEntry, SessionReport, BreatherReport } from './history';
+import type { NewHabit } from './plan';
 
 export { isBreather, isSession } from './history';
 export type { Breather, BreatherEntry, BreatherReport, HistoryEntry, SessionConquest, SessionEntry, SessionReport, SwarmEntry } from './history';
@@ -229,7 +230,7 @@ export interface Plan {
   readonly habit: string | null;
   /**
    * The Hour (spec 15, ADR 0012): the planet the session levels, beside ☉.
-   * Null until one is chosen; the plan's habit's planet is taken then (`planHour`).
+   * Null until one is chosen; the plan's habit's planet is taken then (`changePlan`).
    */
   readonly hour: Planet | null;
   readonly length: Length | null;
@@ -418,13 +419,12 @@ export const session = (mode: Mode, since: number | null, habit: string | null =
  */
 export type Action =
   /**
-   * `minutes` null begins an untimed session. `hour` absent begins on the
-   * plan's Hour (`planHour`); null begins with none, so only ☉ levels: the
-   * pace's plain player, whose no-habit session levelled ☉ alone (ADR 0012).
+   * A new `habit` is made and begun on in one action. `minutes` null begins untimed. `hour` absent begins
+   * on the plan's (`settlePlan`); null begins with none, so only ☉ levels: the pace's plain player (ADR 0012).
    */
-  | { readonly type: 'beginFocus'; readonly habit: string | null; readonly minutes: number | null; readonly hour?: Planet | null | undefined; readonly at: number }
-  /** Sets the plan's habit, Hour and/or length as the Begin focus sheet changes; tending only. A field absent or undefined is left as it was. */
-  | { readonly type: 'setPlan'; readonly habit?: string | null | undefined; readonly hour?: Planet | undefined; readonly length?: Length | undefined; readonly at: number }
+  | { readonly type: 'beginFocus'; readonly habit: string | null | NewHabit; readonly minutes: number | null; readonly hour?: Planet | null | undefined; readonly at: number }
+  /** Changes the plan as the sheet's Plan draft changes (`setPlan`); tending only. A field absent or undefined stays. */
+  | { readonly type: 'setPlan'; readonly habit?: string | null | NewHabit | undefined; readonly hour?: Planet | undefined; readonly length?: Length | undefined; readonly at: number }
   | { readonly type: 'endFocus'; readonly at: number }
   | { readonly type: 'pause'; readonly at: number }
   | { readonly type: 'resume'; readonly at: number }

@@ -1,4 +1,4 @@
-import { advanceTo, apply, FIRST_SEED, hourPlanets, initialState, levelThreshold, planetLevel, type GameState, type Planet, type Tithe } from '../engine/engine';
+import { advanceTo, apply, FIRST_SEED, hourPlanets, initialState, levelProgress, type GameState, type Planet, type Tithe } from '../engine/engine';
 import { findGaps, type Gap } from './gaps';
 import { citrinitasFrom } from './checks';
 import { swarmHours, tendingRecord, type TendingRecord } from './tendings';
@@ -81,8 +81,8 @@ export type HourRule = 'habit' | 'nearest';
  */
 export function nearestHour(state: GameState): Planet {
   const toNext = (p: Planet) => {
-    const seconds = state.planetTime[p] ?? 0;
-    return levelThreshold(planetLevel(seconds, p) + 1, p) * 3600 - seconds;
+    const { next, hours } = levelProgress(state, p);
+    return next - hours;
   };
   return hourPlanets(state).reduce((best, p) => (toNext(p) < toNext(best) ? p : best));
 }

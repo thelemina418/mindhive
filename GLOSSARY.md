@@ -355,6 +355,10 @@ _Avoid_: Flow session (flow is what qi does), run, work session
 The habit, **Hour** and length the next focus session will use, kept between sessions and saved as soon as any is changed. When the habit and length are set, Begin starts the session at once.
 _Avoid_: Preset, draft, setup
 
+**Plan draft**:
+A plan as it is being chosen in the Begin focus sheet: it may name a habit not yet made and a length not yet readable, and Begin starts from it. The **Plan** is a Plan draft that Begin could start, holding only existing habits.
+_Avoid_: Draft alone (the saved **Plan** is never a draft), choice, selection
+
 **Hour**:
 The planet a focus session levels, chosen in the plan apart from its habit: any unsealed planet but ☉. A new plan starts on its habit's planet, and changing the habit leaves the Hour as it is. A session with no habit still has an Hour. Always written with its planet (`Hour ♃`), never alone, so it is not read as a length of time.
 _Avoid_: Fed, aim, focus planet, level planet

@@ -53,7 +53,7 @@ describe('the Begin focus sheet', () => {
     u.click('+ New habit');
     const select = u.find((n) => n.type === 'select' && n.props.name === 'planet');
     expect(findAll(select, ((n: { type: unknown }) => n.type === 'option') as never).map((n: { props: Record<string, unknown> }) => n.props.value)).toEqual(['Sun', 'Mercury']);
-    expect(u.begin.value!.creating).toMatchObject({ planet: 'Sun' });
+    expect(u.begin.value!.habit).toMatchObject({ planet: 'Sun' });
   });
 
   it('offers a new player two slots, ☉ and ☽', () => {
