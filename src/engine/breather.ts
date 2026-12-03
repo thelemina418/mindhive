@@ -26,13 +26,13 @@ export function breatherLength(state: GameState): number | null {
 }
 
 /**
- * Takes the banked breather at `at`: only in tending, with one banked and no
- * honesty owed. Its length is fixed now, and the whole Tide store is
+ * Takes the banked breather at `at`, with one banked; when it may be taken is
+ * `permits`'s (tending, no honesty owed). Its length is fixed now, and the whole Tide store is
  * scheduled to release over it. A report still shown is cleared.
  */
 export function takeBreather(state: GameState, at: number): GameState {
   const length = breatherLength(state);
-  if (state.session.mode !== 'tending' || length === null || state.honesty) return state;
+  if (length === null) return state;
   return {
     ...state,
     session: session('breather', at),
@@ -44,10 +44,10 @@ export function takeBreather(state: GameState, at: number): GameState {
 
 /**
  * Skips the banked breather: it is forfeited, and tending goes on. Allowed
- * where taking it is (tending, one banked, no honesty owed).
+ * where taking it is (`permits`: tending, one banked, no honesty owed).
  */
 export function skipBreather(state: GameState): GameState {
-  if (state.session.mode !== 'tending' || state.banked === null || state.honesty) return state;
+  if (state.banked === null) return state;
   return { ...state, banked: null };
 }
 

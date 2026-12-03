@@ -142,18 +142,18 @@ export function spendOnCheapestQueen(state: GameState, buy: (state: GameState, i
  */
 export const buyQueenCheapest = (state: GameState): GameState => spendOnCheapestQueen(state, buyQueen);
 
-/**
- * Buys one level of `item`, spending exactly its cost, or with `max` as many
- * as royal jelly covers (`queenMaxBuy`). Bought in the bivouac only (ADR
- * 0010), where founding the hive applies it: refused outside it, at the cap,
- * or when jelly is short of the next level, when the very same state comes back.
- */
 /** Whether a level of `item` may be bought now: in the bivouac, with royal jelly for its next level. */
 export function queenBuyable(state: GameState, item: QueenItem): boolean {
   const cost = queenCost(state, item);
   return state.bivouac && !!cost && gte(state.royalJelly, cost);
 }
 
+/**
+ * Buys one level of `item`, spending exactly its cost, or with `max` as many
+ * as royal jelly covers (`queenMaxBuy`). Bought in the bivouac only (ADR
+ * 0010), where founding the hive applies it: refused outside it, at the cap,
+ * or when jelly is short of the next level, when the very same state comes back.
+ */
 export function buyQueen(state: GameState, item: QueenItem, max = false): GameState {
   const cost = queenCost(state, item);
   if (!cost || !queenBuyable(state, item)) return state;

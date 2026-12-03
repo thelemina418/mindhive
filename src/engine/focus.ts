@@ -161,14 +161,13 @@ export const plansWith = (state: GameState, habit: string | null | undefined, le
 /**
  * Begins a focus session on `habit` (null for none) for `minutes` (null for
  * untimed) with `hour` as its Hour (the plan's, `planHour`, when not given;
- * null for none), at `at`, and makes them the plan. Refused outside tending
- * (so during a breather or a session), with honesty owed, for an unknown or
- * archived habit, a length out of bounds, or an Hour that may not be one. A
- * banked breather stays banked; a report still shown is cleared.
+ * null for none), at `at`, and makes them the plan. When it may begin is
+ * `permits`'s (tending, outside the bivouac, no report owed); refused for an
+ * unknown or archived habit, a length out of bounds, or an Hour that may not
+ * be one. A banked breather stays banked; a report still shown is cleared.
  */
 export function beginFocus(state: GameState, habit: string | null, minutes: number | null, at: number, hour?: Planet | null): GameState {
-  // The report must be answered first; focus never settles it silently.
-  if (state.honesty || state.session.mode !== 'tending' || !beginsWith(state, habit, minutes, hour)) return state;
+  if (!beginsWith(state, habit, minutes, hour)) return state;
   const levels = hour === undefined ? planHour(state, habit) : hour;
   // ☽ standing in for no Hour chosen is not a choice: the plan keeps none.
   const plan = { habit, hour: hour === undefined ? chosenHour(state, habit) : (hour ?? state.plan.hour), length: minutes ?? 'untimed' } as const;
@@ -179,13 +178,13 @@ export function beginFocus(state: GameState, habit: string | null, minutes: numb
  * Sets the plan's habit (null for none), its Hour, its length, or any of them,
  * as the Begin focus sheet changes (spec 13, 15); a field not given is left as
  * it was. With no Hour given, the Hour is as `chosenHour` says: a habit sets
- * it only while the plan has none, so changing the habit leaves it. Refused outside
- * tending, like the sheet, and for a habit not active, an Hour that may not
- * be one or a length out of bounds, so the plan only ever holds what Begin
- * focus could start.
+ * it only while the plan has none, so changing the habit leaves it. When it
+ * may change is `permits`'s (tending, like the sheet); refused for a habit not
+ * active, an Hour that may not be one or a length out of bounds, so the plan
+ * only ever holds what Begin focus could start.
  */
 export function setPlan(state: GameState, habit: string | null | undefined, length: Length | undefined, hour?: Planet): GameState {
-  if (state.session.mode !== 'tending' || !plansWith(state, habit, length, hour)) return state;
+  if (!plansWith(state, habit, length, hour)) return state;
   const nextHabit = habit === undefined ? state.plan.habit : habit;
   return { ...state, plan: { habit: nextHabit, hour: hour ?? chosenHour(state, nextHabit), length: length ?? state.plan.length } };
 }

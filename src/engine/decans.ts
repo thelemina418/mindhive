@@ -115,9 +115,9 @@ export function decanMaxBuy(state: Buying, decan: Decan): { count: number; cost:
 
 /**
  * Buys one level of `decan`, spending exactly its cost, or with `max` as many
- * as honey covers (`decanMaxBuy`). Refused outside tending, with an honesty
- * report owed, on a decan not revealed, or when honey is short: the very same
- * state comes back.
+ * as honey covers (`decanMaxBuy`). When it may be bought is `permits`'s
+ * (tending, no honesty report owed); refused on a decan not revealed, or when
+ * honey is short: the very same state comes back.
  */
 export function buyDecan(state: GameState, decan: Decan, max = false): GameState {
   if (!decanAffordable(state, decan)) return state;

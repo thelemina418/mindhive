@@ -96,11 +96,11 @@ const TABLE: { readonly [T in Action['type']]: readonly [Extract<Intent, { type:
   buyCheapestDecans: [{ type: 'buyCheapestDecans' }, 'ok', 'focus', 'breather', 'bivouac', 'report'],
   swarm: [{ type: 'swarm' }, 'ok', 'focus', 'breather', 'bivouac', 'report'],
   found: [{ type: 'found' }, 'no', 'no', 'no', 'ok', 'no'],
-  // The standing settings are open in the bivouac (ADR 0010).
-  setAutoBuy: [{ type: 'setAutoBuy', on: true }, 'ok', 'focus', 'breather', 'ok', 'report'],
-  setAutoSwarm: [{ type: 'setAutoSwarm', setting: { on: false, threshold: null } }, 'ok', 'focus', 'breather', 'ok', 'report'],
+  // The standing settings are open in the bivouac (ADR 0010). Each row sets a value other than the one held.
+  setAutoBuy: [{ type: 'setAutoBuy', on: false }, 'ok', 'focus', 'breather', 'ok', 'report'],
+  setAutoSwarm: [{ type: 'setAutoSwarm', setting: { on: true, threshold: D(100) } }, 'ok', 'focus', 'breather', 'ok', 'report'],
   setTithe: [{ type: 'setTithe', tithe: 'Heavy' }, 'ok', 'focus', 'breather', 'ok', 'report'],
-  setOverrun: [{ type: 'setOverrun', on: true }, 'ok', 'ok', 'ok', 'ok', 'ok'],
+  setOverrun: [{ type: 'setOverrun', on: false }, 'ok', 'ok', 'ok', 'ok', 'ok'],
   setMute: [{ type: 'setMute', on: true }, 'ok', 'ok', 'ok', 'ok', 'ok'],
   // No Stone made, so no finale to leave.
   seeFinale: [{ type: 'seeFinale' }, 'no', 'no', 'no', 'no', 'no'],
@@ -126,7 +126,19 @@ describe('permits', () => {
 
   it.each(ROWS)('apply acts on $type in $column only when permitted', ({ intent, state, answer }) => {
     const applied = apply(state, { ...intent, at: 2000 } as Action);
-    if (answer !== 'ok') expect(applied).toBe(state);
+    if (answer === 'ok') expect(applied).not.toBe(state);
+    else expect(applied).toBe(state);
+  });
+
+  it('resume in a paused session', () => {
+    const paused = apply(COLUMNS.focus, { type: 'pause', at: 0 });
+    expect(permits(paused, { type: 'resume' })).toBe(true);
+    expect(permits(paused, { type: 'pause' })).toEqual({ refused: true });
+  });
+
+  it('a setting set to the value it holds is permitted, and changes nothing', () => {
+    expect(permits(base, { type: 'setAutoBuy', on: base.autoBuy })).toBe(true);
+    expect(apply(base, { type: 'setAutoBuy', on: base.autoBuy, at: 0 })).toBe(base);
   });
 });
 

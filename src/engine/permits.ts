@@ -51,7 +51,7 @@ const LAYOUT: readonly Wait[] = ['bivouac', 'focus', 'breather'];
 const SETTLED: readonly Wait[] = ['bivouac', 'focus', 'breather', 'report'];
 /** The standing settings (tithe, auto-buy, auto-swarm): tending with no report owed, and open in the bivouac (ADR 0010). */
 const STANDING: readonly Wait[] = ['focus', 'breather', 'report'];
-/** What only a running session or the report needs: refused outside it, so the bivouac (always in tending) refuses it too. */
+/** What only a running session or the report acts on: refused outside it, and waiting in the bivouac should it ever be legal there (ADR 0010). */
 const NOT_IN_BIVOUAC: readonly Wait[] = ['bivouac'];
 
 const always = (): boolean => true;
@@ -61,6 +61,7 @@ const always = (): boolean => true;
  * does not compile until it is given a place here.
  */
 const RULES: { readonly [T in Action['type']]: Rule<T> } = {
+  // The report must be answered first: focus never settles it silently.
   beginFocus: { waits: SETTLED, legal: (s, a) => beginsWith(s, a.habit, a.minutes, a.hour) },
   // The Plan is what Begin focus starts, so it stays as left in tending through the bivouac.
   setPlan: { waits: LAYOUT, legal: (s, a) => plansWith(s, a.habit, a.length, a.hour) },

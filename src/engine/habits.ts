@@ -85,14 +85,14 @@ export const isIntention = (minutes: number): boolean => Number.isInteger(minute
 export const nameTaken = (state: Pick<GameState, 'habits'>, name: string, except?: string): boolean =>
   state.habits.some((h) => h.id !== except && h.name.trim().toLowerCase() === name.trim().toLowerCase());
 
+/** Whether a habit named `name` may be made on `planet`: a name, not taken, and a planet that may take a habit now. */
+export const mayCreate = (state: GameState, name: string, planet: Planet): boolean => !!name.trim() && !nameTaken(state, name) && mayTake(state, planet);
+
 /**
  * Makes a habit named `name` (trimmed) attuned to `planet`. Refused for an
  * empty name, a name another habit has (ignoring case), or a planet that may
  * not take a habit now (`attunablePlanets`).
  */
-/** Whether a habit named `name` may be made on `planet`: a name, not taken, and a planet that may take a habit now. */
-export const mayCreate = (state: GameState, name: string, planet: Planet): boolean => !!name.trim() && !nameTaken(state, name) && mayTake(state, planet);
-
 export function createHabit(state: GameState, name: string, planet: Planet): GameState {
   const trimmed = name.trim();
   if (!mayCreate(state, name, planet)) return state;
@@ -100,18 +100,24 @@ export function createHabit(state: GameState, name: string, planet: Planet): Gam
   return attuned({ ...state, habits: [...state.habits, habit], habitCount: state.habitCount + 1 }, planet);
 }
 
+/** Whether habit `id` may be renamed `name`: a known habit, and a name no other habit has. */
+export const mayRename = (state: GameState, id: string, name: string): boolean => !!name.trim() && !!habitById(state, id) && !nameTaken(state, name, id);
+
 /**
  * Renames a habit to `name` (trimmed). Its id, planet, intention and history
  * are untouched. Refused for an unknown habit, an empty name, or a name another
  * habit already has (trimmed, ignoring case).
  */
-/** Whether habit `id` may be renamed `name`: a known habit, and a name no other habit has. */
-export const mayRename = (state: GameState, id: string, name: string): boolean => !!name.trim() && !!habitById(state, id) && !nameTaken(state, name, id);
-
 export function renameHabit(state: GameState, id: string, name: string): GameState {
   const trimmed = name.trim();
   if (!mayRename(state, id, name)) return state;
   return { ...state, habits: state.habits.map((h) => (h.id === id ? { ...h, name: trimmed } : h)) };
+}
+
+/** Whether habit `id` may be re-attuned to `planet` now: a known habit, another planet, while practice may change, and a planet that may take it. */
+export function mayReattune(state: GameState, id: string, planet: Planet): boolean {
+  const habit = habitById(state, id);
+  return !!habit && habit.planet !== planet && practiceMayChange(state) && mayTake(state, planet, id);
 }
 
 /**
@@ -120,22 +126,16 @@ export function renameHabit(state: GameState, id: string, name: string): GameSta
  * planet; only the link moves. Refused for an unknown habit, its own planet,
  * a sealed planet, or one holding another habit.
  */
-/** Whether habit `id` may be re-attuned to `planet` now: a known habit, another planet, while practice may change, and a planet that may take it. */
-export function mayReattune(state: GameState, id: string, planet: Planet): boolean {
-  const habit = habitById(state, id);
-  return !!habit && habit.planet !== planet && practiceMayChange(state) && mayTake(state, planet, id);
-}
-
 export function reattune(state: GameState, id: string, planet: Planet): GameState {
   const habit = habitById(state, id);
   if (!habit || !mayReattune(state, id, planet)) return state;
   return attuned({ ...state, habits: state.habits.map((h) => (h.id === id ? { ...h, planet } : h)) }, habit.archived ? null : planet);
 }
 
-/** Sets a habit's daily intention in minutes, or clears it with null. Planning only: the hive is untouched. */
 /** Whether habit `id`'s intention may be set to `minutes`: a known habit, and an intention or none. */
 export const mayIntend = (state: GameState, id: string, minutes: number | null): boolean => !!habitById(state, id) && (minutes === null || isIntention(minutes));
 
+/** Sets a habit's daily intention in minutes, or clears it with null. Planning only: the hive is untouched. */
 export function setIntention(state: GameState, id: string, minutes: number | null): GameState {
   if (!mayIntend(state, id, minutes)) return state;
   const { [id]: _old, ...others } = state.intentions;
@@ -143,14 +143,14 @@ export function setIntention(state: GameState, id: string, minutes: number | nul
   return { ...state, intentions: { ...others, [id]: minutes } };
 }
 
+/** Whether habit `id` may be archived: a known habit, not archived already. */
+export const mayArchive = (state: GameState, id: string): boolean => habitById(state, id)?.archived === false;
+
 /**
  * Archives a habit: it leaves the plan sheet and the Almanac's rows, and a
  * plan naming it loses its habit. Its history, intention and planet time are
  * kept (ADR-0002). Refused for an unknown or already archived habit.
  */
-/** Whether habit `id` may be archived: a known habit, not archived already. */
-export const mayArchive = (state: GameState, id: string): boolean => habitById(state, id)?.archived === false;
-
 export function archiveHabit(state: GameState, id: string): GameState {
   if (!mayArchive(state, id)) return state;
   const plan = state.plan.habit === id ? { ...state.plan, habit: null } : state.plan;

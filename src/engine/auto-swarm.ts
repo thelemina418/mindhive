@@ -22,15 +22,16 @@ export function lastSwarmJelly(state: Pick<GameState, 'history'>): Num | null {
   return null;
 }
 
-/**
- * Sets auto-swarm, in tending only. Refused (the very same state) outside
- * tending, with a threshold that is neither null nor `isThreshold`, or turned
- * on with no threshold. It swarms nothing itself.
- */
 /** Whether `setting` is one auto-swarm may take: any threshold one of the offered, and on only with a threshold. */
 export const validAutoSwarm = (setting: AutoSwarm): boolean =>
   (setting.threshold === null || isThreshold(setting.threshold)) && !(setting.on && setting.threshold === null);
 
+/**
+ * Sets auto-swarm (when, `permits` says: tending with no report owed, or the
+ * bivouac). Refused (the very same state) with a threshold that is neither
+ * null nor `isThreshold` (`validAutoSwarm`), or turned on with no threshold.
+ * It swarms nothing itself.
+ */
 export function setAutoSwarm(state: GameState, setting: AutoSwarm): GameState {
   if (!validAutoSwarm(setting)) return state;
   const { on, threshold } = state.autoSwarm;

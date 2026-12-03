@@ -26,16 +26,16 @@ export function isFree(hive: Hive, cell: Hex): boolean {
   return hive.cells[k]?.kind === 'open' && ring(cell) <= hive.maxRadius && !hive.contents[k];
 }
 
-/**
- * Places `variety` on `cell`, if it is free, the variety is available, and
- * `state`'s allowance has room for another of its planet, which its varieties share.
- */
 /** Whether a glyph of `variety` may be placed on `cell`: a free cell, its planet's allowance not spent, and the variety available. */
 export function placeable(state: AllowanceJudged, variety: Variety, cell: Hex): boolean {
   const { planet } = CATALOGUE[variety];
   return isFree(state.hive, cell) && remaining(state, planet) > 0 && availableVarieties(state, planet).includes(variety);
 }
 
+/**
+ * Places `variety` on `cell`, if it is free, the variety is available, and
+ * `state`'s allowance has room for another of its planet, which its varieties share.
+ */
 export function place(state: AllowanceJudged, variety: Variety, cell: Hex): Hive {
   const { hive } = state;
   if (!placeable(state, variety, cell)) return hive;
@@ -53,10 +53,10 @@ export const sigilAllowance = (hive: Hive, sigil: SigilKind): number => hive.all
 export const remainingSigils = (state: { readonly hive: Hive }, sigil: SigilKind): number =>
   sigilAllowance(state.hive, sigil) - placedSigils(state.hive, sigil);
 
-/** Places `sigil` on `cell`, if it is free and the hive's sigil allowance has room for another. */
 /** Whether a sigil of `sigil` may be placed on `cell`: a free cell, with its allowance not spent. */
 export const sigilPlaceable = (hive: Hive, sigil: SigilKind, cell: Hex): boolean => isFree(hive, cell) && remainingSigils({ hive }, sigil) > 0;
 
+/** Places `sigil` on `cell`, if it is free and the hive's sigil allowance has room for another. */
 export function placeSigil(hive: Hive, sigil: SigilKind, cell: Hex): Hive {
   if (!sigilPlaceable(hive, sigil, cell)) return hive;
   return { ...hive, contents: { ...hive.contents, [keyOf(cell)]: { kind: 'sigil', sigil } } };
@@ -83,10 +83,10 @@ export function swap(hive: Hive, a: Hex, b: Hex): Hive {
   return { ...hive, contents: { ...hive.contents, [ka]: cb, [kb]: ca } };
 }
 
-/** Takes the glyph off `cell`; it goes back to the allowance. */
 /** Whether `cell` holds something to take off. */
 export const removable = (hive: Hive, cell: Hex): boolean => !!hive.contents[keyOf(cell)];
 
+/** Takes the glyph off `cell`; it goes back to the allowance. */
 export function remove(hive: Hive, cell: Hex): Hive {
   if (!removable(hive, cell)) return hive;
   const { [keyOf(cell)]: _, ...rest } = hive.contents;
