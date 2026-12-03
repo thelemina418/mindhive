@@ -1,7 +1,7 @@
 import type { HabitRotation, HourRule, Milestone, Player } from './run';
 import { CHECKS, type PaceCheck } from './checks';
 import type { PlayerId } from './args';
-import { cheapestOpenSigns, hiveRates, planetLevel, abyssReached, PLANET_SYMBOL, fallenShells, fallenSignShells, pointLitMovedGoal, ringFallMovedGoal, rubedoHive, sanctumReached, SHELLS, STAGES, GOALS, SIGN_SHELLS, signInfo, spiritForms, type GameState, type Planet } from '../engine/engine';
+import { cheapestOpenSigns, hasSwarmed, planetLevel, abyssReached, PLANET_SYMBOL, fallenShells, fallenSignShells, pointLitMovedGoal, ringFallMovedGoal, rubedoHive, sanctumReached, SHELLS, STAGES, GOALS, SIGN_SHELLS, signInfo, spiritFormsIn, stoneMade, type GameState, type Planet } from '../engine/engine';
 import { add, gt, gte, type Num } from '../engine/num';
 import { PLAIN } from './plain';
 import { SEARCHING } from './searching';
@@ -103,7 +103,7 @@ const zodiacMilestones: Milestone[] = [
  * an open cell (#68).
  */
 const albedoMilestones: Milestone[] = [
-  { id: 'first-swarm', label: 'First swarm', target: '8–10h', window: { min: 8, max: 10 }, reached: (s) => s.swarms > 0 },
+  { id: 'first-swarm', label: 'First swarm', target: '8–10h', window: { min: 8, max: 10 }, reached: hasSwarmed },
   { id: 'unseal-mars', label: '♂ unsealed', target: '15–60h', window: { min: 15, max: 60 }, inHive: true, reached: (s) => s.unsealed.includes('Mars') },
   { id: 'unseal-jupiter', label: '♃ unsealed', target: '15–60h', window: { min: 15, max: 60 }, inHive: true, reached: (s) => s.unsealed.includes('Jupiter') },
   { id: 'reach-saturn-sanctum', label: '♄ sanctum reached', target: '50–60h', window: { min: 50, max: 60 }, reached: (s) => sanctumReached(s, 'Saturn') },
@@ -126,7 +126,7 @@ const albedoMilestones: Milestone[] = [
  */
 const citrinitasMilestones: Milestone[] = [
   { id: 'unseal-saturn', label: '♄ unsealed', target: '~60h', window: { min: 57, max: 63 }, inHive: true, reached: (s) => s.unsealed.includes('Saturn') },
-  { id: 'first-spirit', label: 'First Spirit', target: 'recorded, not tuned', inHive: true, reached: (s) => spiritForms(hiveRates(s)) },
+  { id: 'first-spirit', label: 'First Spirit', target: 'recorded, not tuned', inHive: true, reached: spiritFormsIn },
   { id: 'abyss-reached', label: 'Abyss reached', target: 'recorded, not tuned', reached: abyssReached },
   { id: 'binah-lit', label: 'Binah lit', target: 'recorded, not tuned', inHive: true, reached: (s) => pointLitMovedGoal(s, 'Binah') },
   { id: 'chokmah-lit', label: 'Chokmah lit', target: 'recorded, not tuned', inHive: true, reached: (s) => pointLitMovedGoal(s, 'Chokmah') },
@@ -193,7 +193,7 @@ const rubedoMilestones: Milestone[] = [
     inHive: true,
     reached: rubedoDone(`fill-${stage.toLowerCase()}`),
   })),
-  { id: 'the-stone-is-made', label: 'The Stone is made', target: '~250h', window: { min: 235, max: 265 }, inHive: true, reached: (s) => (s.stonesMade ?? 0) >= 1 },
+  { id: 'the-stone-is-made', label: 'The Stone is made', target: '~250h', window: { min: 235, max: 265 }, inHive: true, reached: stoneMade },
 ];
 
 /**

@@ -7,6 +7,7 @@
 import { PACE_SEEDS, type PlayerId } from './args';
 import { MILESTONES, PLAYERS } from './registry';
 import { runPace, type PaceReport, type ReachedMilestone } from './run';
+import { stoneMade } from '../engine/engine';
 
 /** A recorded value as the pin files write it. */
 export type PinValue = number | null | readonly PinValue[] | { readonly [key: string]: PinValue };
@@ -108,7 +109,7 @@ export interface PinRun extends PinSpan {
 
 /** One pinned run, in-process: the player's moves alone, at the default rotation and Hour, as the pins were recorded. */
 export function runPin({ hours, untilStone, player, seed }: PinRun): PaceReport {
-  return runPace({ hours, milestones: MILESTONES, player: PLAYERS[player], seed, ...(untilStone ? { until: (s) => s.stonesMade >= 1 } : {}) });
+  return runPace({ hours, milestones: MILESTONES, player: PLAYERS[player], seed, ...(untilStone ? { until: stoneMade } : {}) });
 }
 
 export const pinRunKey = (r: PinRun): string => `${r.player} ${r.seed} ${r.hours}${r.untilStone ? ' stone' : ''}`;

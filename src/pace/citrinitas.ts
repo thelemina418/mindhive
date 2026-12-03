@@ -9,7 +9,7 @@ import {
   hexOf,
   hiveRates,
   keyOf,
-  spiritForms,
+  spiritFormsIn,
   type CellKey,
   type GameState,
   type Hex,
@@ -103,7 +103,7 @@ function ontoBusyRoute(state: GameState, from: Hex, routes: readonly Wanted[], a
   const byCell = hiveRates(state).byCell;
   const through = (k: CellKey) => byCell[k]?.through ?? ZERO;
   const crystals = new Set(state.hive.crystals);
-  const spirit = spiritForms(hiveRates(state));
+  const spirit = spiritFormsIn(state);
   const stranded = strandedCount(state);
   for (const route of routes) {
     // Array.sort is stable, so cells with equal qi keep route order.
@@ -113,7 +113,7 @@ function ontoBusyRoute(state: GameState, from: Hex, routes: readonly Wanted[], a
       if (swapped === state || strandedCount(swapped) > stranded) continue;
       // Its closed sides can turn the route away from it, leaving it no qi to crystallise.
       if (!gt(hiveRates(swapped).byCell[k]?.through ?? ZERO, 0)) continue;
-      if (spirit && !spiritForms(hiveRates(swapped))) continue;
+      if (spirit && !spiritFormsIn(swapped)) continue;
       return { state: swapped, route: route.source };
     }
   }

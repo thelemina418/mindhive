@@ -60,6 +60,7 @@ export { DIGNITY_PIPS, dignityFactor, dignityPlanets, planetDignity, type Planet
 export { planetStanding, type PlanetStanding } from './standing';
 export { autoBuy, buyCheapest, buyCheapestDecans, cheapestOpenSigns } from './auto-buy';
 export { spiritForms } from './meeting';
+export { hasSwarmed, stoneMade } from './progress';
 export { planetRectification, planetRectified, rectifiedLevels, signRectified } from './rectified';
 export { abyssGated, fallenShells, fallenSignShells, planetaryStanding, nextShell, SATURN_AVERSE, shellAt, shellName, SHELLS, SIGN_SHELLS, signShellAt, signShellName, type ShellPlanet } from './shells';
 export { nextPoint, pointLit, pointsLit, SUPERNAL_POINTS, supernalThreshold, type SupernalPoint } from './supernals';
