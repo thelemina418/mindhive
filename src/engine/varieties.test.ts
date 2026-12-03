@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { apply, CATALOGUE, hiveRates, initialState, keyOf, type Action, type GameState, type Hex, type Variety } from './engine';
+import { CATALOGUE, hiveRates, initialState, keyOf, type Action, type GameState, type Hex, type Variety } from './engine';
 import { eq, isNum } from './num';
+import { laidOut } from './target.test-helper';
 
 const HEART: Hex = { q: 0, r: 0 };
 const A: Hex = { q: 1, r: 0 };
@@ -22,7 +23,7 @@ function opened(...cells: Hex[]): GameState {
   };
 }
 
-const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
+const run = laidOut;
 const place = (variety: Variety, cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });
 
 describe('Hermes (☿)', () => {

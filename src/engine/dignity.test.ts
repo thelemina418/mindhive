@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTo, apply, hiveRates, honeyBreakdown, initialState, keyOf, dignityPlanets, planetDignity, reveal, TUNING, type Action, type GameState, type Hex, type Planet } from './engine';
 import { hiddenFocus } from './focus.test-helper';
+import { aside } from './target.test-helper';
 
 const create = (s: GameState, name: string, planet: Planet) => apply(s, { type: 'createHabit', name, planet, at: 0 });
 
@@ -63,7 +64,7 @@ describe('Dignity on routes (spec 14)', () => {
   /** Credited seconds of ☽ Dignity whose factor is ×1.25, whatever k is: 2^(0.25/k) − 1 hours. */
   const QUARTER = (2 ** (0.25 / TUNING.dignity.k) - 1) * 3600;
   /** The first hive: Sol on B behind Luna on A. */
-  const firstHive = () => run(initialState(), place('Sol', B), place('Luna', A));
+  const firstHive = () => aside(run(initialState(), place('Sol', B), place('Luna', A)));
   /** Sol on D behind Luna on C behind Luna on A: one route through two ☽ glyphs. */
   function twoLunas(): GameState {
     const s = initialState();

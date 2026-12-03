@@ -91,8 +91,9 @@ describe('the Grimoire', () => {
     expect(appeared(reveal(older))).toContain('Tree');
   });
 
+  // The first fed Luna gives the hive its first target, so Conquest and Tithe appear with it.
   it('reveals Tint on the first tinted qi at the Heart', () => {
-    expect(appeared(lunaPuzzle())).toEqual(['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Sun', 'Moon', 'Route', 'Tint', 'Paths', 'Tree', 'Samekh']);
+    expect(appeared(lunaPuzzle())).toEqual(['Heart', 'Qliphoth', 'Element lock', 'Sanctum', 'Conquest', 'Tithe', 'Sun', 'Moon', 'Route', 'Tint', 'Paths', 'Tree', 'Samekh']);
   });
 
   it('reveals Tide on the first Tide fixed in focus, through advance', () => {

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, apply, initialState, keyOf, plannedBreather, reveal, sessionBreather, type Action, type GameState, type Hex, type Variety } from './engine';
 import { D } from './num';
 import { hiddenFocus, startFocus } from './focus.test-helper';
+import { laidOut } from './target.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -23,7 +24,7 @@ function opened(): GameState {
 }
 
 const place = (variety: Variety, cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });
-const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
+const run = laidOut;
 
 /**
  * Sol on B behind Luna on A, after drain: 1.008 honey/s and 0.54 Tide/s in

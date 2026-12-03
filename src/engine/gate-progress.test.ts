@@ -5,7 +5,7 @@ import { swarmsPaying } from './saturn.test-helper';
 import { D, fmt } from './num';
 import { afterSaturn } from './spirit.test-helper';
 
-/** fmt groups thousands with a thin space: `1 365`. */
+/** fmt groups thousands with a thin space: `1 230`. */
 /** The copy `id`'s Goal item gives `state`, as the Goal line would show it. */
 const copy = (arc: keyof typeof GOALS, id: string, state: GameState): string => {
   const item = GOALS[arc].find((g) => g.id === id)!;
@@ -21,7 +21,7 @@ describe('a jelly gate on the Goal line', () => {
   });
 
   it('counts the Abyss’s the same', () => {
-    expect(copy('Citrinitas', 'pay-abyss-jelly', paying(900))).toBe(`Earn royal jelly · 900 / 1 365`);
+    expect(copy('Citrinitas', 'pay-abyss-jelly', paying(900))).toBe(`Earn royal jelly · 900 / 1 230`);
   });
 
   it('counts each of the Stone’s stages that waits for jelly', () => {

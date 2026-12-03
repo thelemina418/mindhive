@@ -2798,3 +2798,71 @@ Albedo's ring 3, ♃ and ♄, `saturnJelly`, `abyssJelly`, Citrinitas's and Rube
 **Pins re-recorded**: `registry.test.ts` (the #55 review-fix runs and First swarm for the searching player, plain seed 4's First swarm, and the Albedo arc: plain seed 4 and the searching player, which works the ☉ habit too in these runs), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones; seed 4 now crosses in hive 14 and makes the Stone in hive 21 at 237.5h), `run.test.ts` (the opening layout's honey with ☉ Dignity on Sol's route and Tide), `citrinitas.test.ts` and `hour.test.ts` (the rotation), and three resistance pins: `generate.test.ts` (Nigredo's table), `shells.test.ts` (the Nigredo and Albedo hive digests; only resistance changed) and `Inspector.test.tsx` (a ring-2 qliphah reads 8 000). A test holds the new Nigredo table and ♂ ×20.
 
 **Scan method**: as #133, scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones on seeds 1, 4, 5, 7 and 42, about 40 tables in all. Nigredo ran to 12h, Albedo to 72h, the two finalists to 270h, and the searching guard to 60h.
+
+### #136 The hive always has a target
+
+**Built**: whenever the hive has no target, it chooses one by the least-resistance-left rule: after a conquest as before, after any placement, move, swap or removal in tending (`layout` in `engine.ts`), and as focus or a breather begins (`begun`, which leaves a refused begin the very same state). `clearTarget` is gone from the engine, and `Clear target` from the Inspector, which offers no control on the target itself. The Conquest Grimoire entry says the hive chooses. A target the player chose stays until it is conquered or replaced.
+
+- **`autoTargeted(state)`** (`conquest.ts`) returns the hive with the chosen target, the very object it was routed on, so its rates stay cached. `nextAutoTarget` reads it. It routes only qliphoth some glyph reaches (`reachesTarget`, the only glyphs that divert), least left first, and stops at the first that diverts. The pick is unchanged.
+- **Cost**: a trial layout with no target now routes the hive once more. The searching player's 20h run on seed 5 went from about 5s to about 21s (32 conquests against 21 before, so part of that is a bigger game), and `swarm.test.ts`'s twin 20h searching runs were given 180s.
+- **Tests** that read a layout's rates with nothing diverted now set the target aside on a qliphah no glyph reaches (`aside` and `laidOut`, `target.test-helper.ts`), through `target`: dropping it would not last, since focus begins by choosing one. Where every qliphah would take diversion, `aside` drops the target from the state, which holds only for reading rates. `run.test.ts`'s baseline player sets it aside too, so the opening hive keeps its cells.
+
+**Pace** (plain, credited hours, hive; the integration head with #135's tables at dc8b5d3 → this ticket on top of it): the times moved, against the spec's expectation that they would not.
+
+| Seed | ♀ (6–9h) | First swarm (8–10h) | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum reached (50–60h) | ♄ unsealed (60h ± 3h) | Abyss crossed (125–145h) | The Stone (235–265h) |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 7.5 | 10.0 | 19.2, h3 → 16.7, h2 | 29.2, h5 → 47.5, h8 | 55.8 → **61.7** | 58.3 → 62.5, h10 | 138.3 → 144.2, h15 | 249.2 → 253.3, h23 |
+| 4 | 7.5 | 10.0 | 17.5, h3 → 15.0, h2 | 29.2, h5 → **13.3**, h2 | 55.0 → **61.7** | 61.7 → **68.3**, h8 | 133.3 → 145.0, h13 | 237.5 → 258.3 |
+| 5 | 6.7 | 10.0 | 19.2 → 21.7, h3 | 40.0, h7 → 52.5, h9 | 55.0 → 57.5 | 60.0 → 60.0, h10 | 135.0 → **150.0**, h15 | 246.7 → **not by 270h** |
+| 7 | 6.7 | 9.2 | 20.0 → 24.2, h3 | 29.2 → 35.8, h5 | 59.2 → **68.3** | 61.7 → **73.3** | 135.8 → **153.3** | 238.3 → 258.3 |
+| 42 | 6.7 | 10.0 | 18.3 → 20.8, h3 | 20.0, h3 → 30.8, h5 | 56.7 → 55.8 | 59.2 → **56.7** | 139.2 → 143.3 | 252.5 → 256.7 |
+
+The same runs before #135's tables (on 506f4c8) moved alike: ♃ to 52.5h (seed 1) and 70.0h (seed 5), ♄ unsealed to 64.2–80.0h on seeds 1, 4, 5 and 7, the crossing to 145–155h.
+
+**Why they move**: the plain player keeps "a target something diverts into" and otherwise targets by its own order: nearest ring, nearest the Goal's sanctum, least resistance left. Before, the hive chose only after a conquest; a tending that began with no target was the player's to order. Now the player's placement moves run first and the hive chooses by least resistance left during them, so the targeting move finds a target already set and keeps it. The player's ring-and-sanctum order is skipped wherever a tending began with none.
+
+**Not done**: the tables were not re-derived, and the pace pins in `registry.test.ts` and `registry.citrinitas.test.ts` were not re-recorded, so they fail. Re-recording them to off-target hours would only be undone by a re-derivation. #135 has just re-derived the tables for ☉ Dignity, so the next derivation runs on top of both tickets. The other lever is a plain-player rule (ADR 0005): keep only a target the tending began with, so the player orders a hive-chosen target as it did before. Either is a decision for the spec, not this ticket.
+
+### #136 The tables re-derived for a hive that always has a target
+
+The spec ruled that the plain player keeps its model as ADR 0005 describes it and the tables follow its times. They are re-derived per ADR 0005 on top of #135's. Nigredo, Citrinitas's and Rubedo's resistance tables, swarmFactor and every path's number are unchanged.
+
+**Final numbers** (`TUNING`):
+
+| What | Value | Was |
+|---|---|---|
+| Albedo ring 2 | 48 000 | 18 000 |
+| Albedo ring 3 | 32 000 | 35 000 |
+| Albedo ☿ and ♀ sanctums | ×1/2 and ×3/8 (24 000 and 18 000, unchanged) | ×4/3 and ×1 |
+| Albedo ♂ sanctum | ×25 (800 000) | ×20 (700 000) |
+| Albedo ♃ sanctum | ×60 (1 920 000) | ×80 (2 800 000) |
+| `saturnJelly` | 480 | 555 |
+| `abyssJelly` | 1 230 | 1 365 |
+| The Stone's Red jelly | 2 900 | 3 070 |
+
+Albedo's ♄ multiple (×60) is unchanged. ☿ and ♀ are unsealed before any swarm, so their Albedo cells take ring 2's ordinary value in play; their multiples were changed only to keep their absolute values when ring 2 rose.
+
+**What was decided, and why**
+- **Seed 4's ♃ set the Albedo table.** With the hive choosing during placement, seed 4's second hive targets ♃ as soon as it borders the hive, and the layout already built diverts about 900 qi/s into it, four times what a ring-3 cell gets. ♃ fell at 13.3–15.0h in hive 2 at any multiple from ×20 to ×300. Only ×400 moved it to hive 3, and from ×90 up seed 5 took ♃ in hive 14 at 70h. ♃'s multiple could not meet both.
+- **Albedo's ring 2 is the lever.** At 40 000 or more, a second hive takes longer to open the ring-2 cells around ♃, and seed 4's ♃ moves to hive 5–6. A grid of ring 2 at 35 000–50 000 against ring 3 at 28 000–55 000 found ring 2 45 000–48 000 with ring 3 30 000–35 000 putting ♂ and ♃ inside 15–60h on every seed. Ring 2 above ring 3 breaks the old order of the rings. Ring 3 is still the ring a hive must conquer to reach the sanctums, and here a cheaper ring 3 is what lets every seed reach ♂ and ♃ in time.
+- **♂ ×25, ♃ ×60, `saturnJelly` 480.** With ring 2 at 45 000, seed 1 mapped ♄ in hive 7 at 50.8h and unsealed it at 52.5h, or in hive 8 at 64.2h. ♄'s multiple from ×45 to ×170 moved its unsealing by at most 0.8h, as #89 found. A random sample of 40 tables (ring 2 42 000–48 000, ring 3 28 000–35 000, ♂ ×16–×30, ♃ ×60–×100, `saturnJelly` 445–500) found one table with every Albedo hour inside its window. Of its neighbours, `saturnJelly` 470, ♃ ×55 and ♂ ×23 or ×27 also keep every Albedo hour inside its window to 72h. ♃ ×65, `saturnJelly` 490, ring 3 31 000 or 33 000 and ring 2 47 000 or 49 000 each put one seed's ♄ outside 60h ± 3h.
+- **`abyssJelly` 1 230.** At 1 365, seeds 5, 7 and 42 crossed at 149.2–152.5h. At 1 230 every seed crosses at 131.7–143.3h. At 1 215 seed 4 crosses a hive sooner, at 125.8h, and at 1 240 seed 42 crosses a hive later, at 149.2h. A lower Supernals multiple (×45 000 and ×50 000 of ring 4) did not bring seeds 5, 7 or 42 inside 145h.
+- **Red's jelly 2 900.** With the new Albedo table, at 3 070 seed 1 made the Stone at 272.5h. At 2 900 every seed makes it at 251.7–261.7h. At 2 950 (with `abyssJelly` 1 200), seed 42 made none by 270h.
+
+**Pace** (plain, credited hours, hive; #136's runs above → now). ☿, ♀ and the first swarm are unchanged.
+
+| Seed | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum reached (50–60h) | ♄ unsealed (60h ± 3h) | Abyss crossed (125–145h) | The Stone (235–265h) |
+|---|---|---|---|---|---|---|
+| 1 | 16.7, h2 → 16.7, h2 | 47.5, h8 → 26.7, h3 | **61.7** → 60.0 | 62.5 → 62.5, h7 | 144.2 → 143.3, h12 | 253.3 → 251.7, h20 |
+| 4 | 15.0, h2 → 19.2, h3 | **13.3**, h2 → 30.8, h5 | **61.7** → 58.3 | **68.3** → 61.7, h8 | 145.0 → 140.0, h13 | 258.3 → 261.7, h21 |
+| 5 | 21.7 → 17.5, h2 | 52.5 → 48.3, h7 | 57.5 → 56.7 | 60.0 → 58.3, h8 | **150.0** → 131.7, h13 | **not by 270h** → 252.5, h21 |
+| 7 | 24.2 → 21.7, h3 | 35.8 → 19.2, h3 | **68.3** → 55.0 | **73.3** → 60.0, h7 | **153.3** → 142.5, h12 | 258.3 → 255.8, h20 |
+| 42 | 20.8 → 23.3, h3 | 30.8 → 34.2, h5 | 55.8 → 59.2 | **56.7** → 62.5, h8 | 143.3 → 140.8, h12 | 256.7 → 258.3, h20 |
+
+**Met**: every plain-player arc hour inside its window on all five seeds. Seed 1's ♄ sanctum (60.0h) and the ♄ unsealing on seeds 1 and 42 (62.5h) are within a cycle of their windows' edges.
+
+**The searching player's ♂ guard** (60h, the guard test's runs): it unseals ♂ in hives 2, 2, 3, 3 and 3 on seeds 1, 4, 5, 7 and 42, against the plain player's 2, 3, 2, 3 and 3, so it is never more than one hive ahead. The searching guards over the crossing and the Stone (`PACE_SEARCHING=1`, seed 42) were not run to the end here: since the hive chooses during placement the searching player runs about four times slower, and each was stopped after 2h. They are left to the nightly run.
+
+**Pins re-recorded**: `registry.test.ts` (the #55 review-fix runs and First swarm for the searching player on seeds 4 and 5, the Albedo arc for both players, and the table test; the Albedo arc's tests now allow 20 minutes, since a searching 60h run takes 7–13 minutes under vitest), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones; every seed now crosses in hive 12 or 13 and makes the Stone in hive 20 or 21, and seed 5 crosses at the tending it reaches the Abyss), `generate.test.ts` (Albedo's ring 2), `shells.test.ts` (the Albedo hive digests; only resistance changed), `jelly-gates.test.ts`, `gate-progress.test.ts` and `goal.citrinitas.test.ts` (Red's jelly and `abyssJelly` in the copy), and `swarm.test.tsx` (its fixture's 502 jelly is past the new ♄ gate, so it pays 400).
+
+**Scan method**: as #133, scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones on seeds 1, 4, 5, 7 and 42, about 110 tables in all. Albedo ran to 72h, the jelly gates to 150–330h, the chosen table to 270h, and the searching guard to 60h.

@@ -4,10 +4,15 @@ import { gte, D } from '../engine/num';
 import { MILESTONES, PLAYERS } from './registry';
 
 import { formatReport } from './format';
+import { aside } from '../engine/target.test-helper';
 import { apply, FIRST_SEED, generateHive, isBreather } from '../engine/engine';
 
-/** The baseline placement alone, without targeting or buying, so the opening hive keeps its cells and rates. */
-const untargeted = PLAYERS.plain.filter((s) => s.id === 'place-on-joined-cells');
+/**
+ * The baseline placement alone, without buying, its target set aside on a
+ * qliphah no glyph diverts into (the hive would otherwise choose one and
+ * conquer), so the opening hive keeps its cells and rates.
+ */
+const untargeted: TendingMove[] = [...PLAYERS.plain.filter((s) => s.id === 'place-on-joined-cells'), { id: 'aside', tend: aside }];
 
 describe('runPace', () => {
   it('plays the hive of the seed given, the first seed by default, the same way each time', () => {

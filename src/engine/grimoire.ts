@@ -251,7 +251,7 @@ const PREDICATES: Record<(typeof CONCEPTS)[number], (state: GameState) => boolea
   // A sanctum within the arc's radius: both ☿ and ♀ lie in ring 2, so every first hive opens with it.
   Sanctum: (s) =>
     Object.entries(s.hive.cells).some(([k, c]) => c.kind === 'sealed' && c.sanctum !== null && ring(hexOf(k)) <= s.hive.maxRadius),
-  // The first target set; appeared only grows, so clearing it keeps the entry.
+  // The first target, chosen by the player or by the hive.
   Conquest: (s) => s.hive.target !== null,
   // The tithe's control shows beside the Conquest bar, so it appears with the first target.
   Tithe: (s) => s.hive.target !== null,

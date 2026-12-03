@@ -448,7 +448,6 @@ export type Action =
   | { readonly type: 'swap'; readonly a: Hex; readonly b: Hex; readonly at: number }
   | { readonly type: 'remove'; readonly cell: Hex; readonly at: number }
   | { readonly type: 'target'; readonly cell: Hex; readonly at: number }
-  | { readonly type: 'clearTarget'; readonly at: number }
   | { readonly type: 'buySign'; readonly sign: Sign; readonly max: boolean; readonly at: number }
   | { readonly type: 'buyDecan'; readonly decan: Decan; readonly max: boolean; readonly at: number }
   | { readonly type: 'buyQueen'; readonly item: QueenItem; readonly max: boolean; readonly at: number }

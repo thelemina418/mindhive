@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { advance, apply, hiveRates, initialState, keyOf, rulerMultiplier, type Action, type GameState, type Hex } from './engine';
 import { D, type Num } from './num';
 import { startFocus } from './focus.test-helper';
+import { laidOut } from './target.test-helper';
 
 describe('rulerMultiplier', () => {
   it('is ×1 for a planet with no sign levels', () => {
@@ -24,7 +25,7 @@ describe('rulerMultiplier', () => {
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
-const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
+const run = laidOut;
 const place = (variety: 'Sol' | 'Luna', cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });
 const near = (n: Num, x: number) => expect(n.toNumber()).toBeCloseTo(x, 9);
 const levels = (s: GameState, zodiac: GameState['zodiac']): GameState => ({ ...s, zodiac });

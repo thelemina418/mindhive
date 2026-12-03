@@ -5,6 +5,7 @@ import { App } from './App';
 import { createHost } from './host';
 import { createSaveStore, type SaveStorage } from '../save/store';
 import { apply, initialState, type GameState } from '../engine/engine';
+import { aside } from '../engine/target.test-helper';
 
 const THIN = ' ';
 
@@ -21,7 +22,7 @@ describe('the cadence loop (spec 03 acceptance)', () => {
   it('Begin → 25 minutes and on → End → honesty report → summary → tending → breather → reopen → result shown → Begin', () => {
     const storage = memory();
     let start = apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
-    start = apply(start, { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+    start = aside(apply(start, { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 }));
     const host = createHost(start, 0);
 
     // Begin, 20 minutes visible, then 10 minutes hidden: the session runs on past its plan (Overrun) until End at 30.

@@ -133,7 +133,7 @@ export interface InspectorProps {
   rates: HiveRates;
   /** The cell, sign, decan, Queen item or path clicked last. */
   inspected: Inspected;
-  /** Sends `target` and `clearTarget`. */
+  /** Sends `target`. */
   dispatch: (action: Action) => void;
   /** Wall-clock ms, stamping the actions sent. */
   now: () => number;
@@ -219,23 +219,17 @@ function diverting(k: CellKey, rates: HiveRates): string[] {
 }
 
 /**
- * `Target` on a qliphah that may be targeted, or `Clear target` on the target
- * itself; nothing anywhere else, nor while an honesty report is owed. In a
- * focus session or a breather either is drawn disabled (spec 11): targeting
- * waits for tending.
+ * `Target` on a qliphah that may be targeted other than the target itself;
+ * nothing anywhere else, nor while an honesty report is owed. No control
+ * clears the target (spec 16): the player changes it only by targeting
+ * another. In a focus session or a breather it is drawn disabled (spec 11):
+ * targeting waits for tending.
  */
 function TargetControl({ state, cell, dispatch, now }: { state: GameState; cell: Hex; dispatch: (action: Action) => void; now: () => number }) {
   if (state.honesty) return null;
   const waits = !targetUnlocked(state);
   const { target } = state.hive;
-  if (target && keyOf(target) === keyOf(cell)) {
-    return (
-      <button type="button" disabled={waits} onClick={waits ? undefined : () => dispatch({ type: 'clearTarget', at: now() })}>
-        Clear target
-      </button>
-    );
-  }
-  if (!isTargetable(state.hive, cell)) return null;
+  if ((target && keyOf(target) === keyOf(cell)) || !isTargetable(state.hive, cell)) return null;
   return (
     <button type="button" disabled={waits} onClick={waits ? undefined : () => dispatch({ type: 'target', cell, at: now() })}>
       Target

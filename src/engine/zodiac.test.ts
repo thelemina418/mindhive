@@ -3,6 +3,7 @@ import { affordableCounts, apply, elementBonus, hiveRates, initialState, keyOf, 
 import { D, toNumber } from './num';
 import { conquerSanctum } from './sanctum.test-helper';
 import { startFocus } from './focus.test-helper';
+import { aside } from './target.test-helper';
 
 const cost = (state: GameState, sign: Sign) => {
   const c = signCost(state, sign);
@@ -128,9 +129,9 @@ describe('the triplicity bonus at the Heart', () => {
   const place = (variety: 'Sol' | 'Luna', cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });
   const levels = (s: GameState, zodiac: GameState['zodiac']): GameState => ({ ...s, zodiac });
   /** Sol on A beside the Heart: 1.6 raw qi/s arrives. */
-  const raw = () => apply(initialState(), place('Sol', A));
+  const raw = () => aside(apply(initialState(), place('Sol', A)));
   /** Sol on B behind Luna on A: 1.008 Water qi/s arrives. */
-  const water = () => [place('Sol', B), place('Luna', A)].reduce(apply, initialState());
+  const water = () => aside([place('Sol', B), place('Luna', A)].reduce(apply, initialState()));
 
   it('counts raw qi as Fire: Aries 1 (its ruler ♂ absent) makes 1.6 raw qi/s into 1.76 honey/s', () => {
     expect(toNumber(hiveRates(levels(raw(), { Aries: 1 })).honey)).toBeCloseTo(1.76);

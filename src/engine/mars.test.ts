@@ -109,7 +109,7 @@ describe('unsealing ♂', () => {
     const concepts = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
     expect(concepts(initialState())).not.toContain('Mars');
     // Any action reveals what the edited state shows.
-    const mapped = apply(albedo(), { type: 'clearTarget', at: 0 });
+    const mapped = apply(albedo(), { type: 'dismiss', at: 0 });
     expect(concepts(mapped)).toContain('Mars');
     expect(concepts(mapped)).not.toContain('Ares');
     expect(concepts(unsealMars())).toContain('Ares');

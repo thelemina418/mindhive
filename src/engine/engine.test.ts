@@ -2,16 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, apply, hiveRates, initialState, type Action, type GameState } from './engine';
 import { D, eq, fmt } from './num';
 import { startFocus } from './focus.test-helper';
+import { aside } from './target.test-helper';
 
-/** The opening hive with Sol on A, next to the Heart: 2 qi/s drained 20%, 1.6 honey/s. */
-const hived = (): GameState => apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+/** The opening hive with Sol on A, next to the Heart: 2 qi/s drained 20%, 1.6 honey/s, its target taking nothing. */
+const hived = (): GameState => aside(apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 }));
 
-/** The first puzzle solved: Sol on B behind Luna on A, 1.008 honey/s and 0.54 Tide/s after drain. */
+/** The first puzzle solved: Sol on B behind Luna on A, 1.008 honey/s and 0.54 Tide/s after drain, its target taking nothing. */
 const lunaPuzzle = (): GameState =>
-  [
+  aside([
     { type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 0 },
     { type: 'place', variety: 'Luna', cell: { q: 1, r: 0 }, at: 0 },
-  ].reduce<GameState>((s, a) => apply(s, a as Action), initialState());
+  ].reduce<GameState>((s, a) => apply(s, a as Action), initialState()));
 
 /** Expects `n` to be `x` to within floating-point error. */
 const near = (n: { toNumber(): number }, x: number) => expect(n.toNumber()).toBeCloseTo(x, 6);

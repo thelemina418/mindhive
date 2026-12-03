@@ -92,11 +92,11 @@ Five permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 
 ## Automated targeting
 
-- **When**: a conquest completes, in every arc (spec 11, #89; it was Albedo onward before). It is applied inside `conquer`, so it covers every conquest: during `advance` in visible focus and breathers, and when an honesty report is answered Working.
+- **When**: a conquest completes, in every arc (spec 11, #89; it was Albedo onward before). It is applied inside `conquer`, so it covers every conquest: during `advance` in visible focus and breathers, and when an honesty report is answered Working. Since spec 16 it also runs whenever the hive has no target: after each placement or move in tending (`layout` in `engine.ts`) and as focus or a breather begins. The engine applies `autoTargeted`, which returns the routed hive, so its rates stay cached.
 - **The rule** is one pure query, `nextAutoTarget(state)` (`src/engine/conquest.ts`): of the qliphoth the hive may target (`isTargetable`), those some bordering glyph would divert qi into, the one with the least resistance left (resistance − absorbed). Ties go by `cellsWithin` order (ring, then q, then r). With none, the target stays empty.
 - **"Would divert into"** is read from the router: the cell's focus diversion, were it the target, is above zero. So element locks are honoured through the tint qi leaves each bordering glyph with, a stranded glyph or one fully drained counts for nothing, and a qliphah beside no glyph is skipped. Focus, not a breather, is the mode asked; the two divert into the same cells.
 - **The pick continues the step**: `advance` runs the rest of a step after a conquest with the new layout, so the picked qliphah starts absorbing at once, and a step long enough can conquer it too.
-- **Overrides**: `target` and `clearTarget` work in tending as before. The hive picks only after a conquest, so a target the player chose stays until it is conquered.
+- **Overrides**: `target` works in tending as before; there is no `clearTarget` (spec 16). The hive picks whenever it has no target: after a conquest, after a placement or move in tending, and as focus or a breather begins. A target the player chose stays until it is conquered or replaced.
 - **Hidden focus** never conquers mid-gap (held diversion is capped at the target's remaining resistance), so the pick happens only when the report is answered Working and conquers; Not working drops the diversion and leaves the old target.
 - **The spec's `nextAutoTarget(hive, state)`** is `nextAutoTarget(state)`: it reads `hive`, `zodiac` and `absorbed` from the one argument, as `hiveRates` does.
 
