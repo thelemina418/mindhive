@@ -80,6 +80,8 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    /* A size container, so the toolbar's margin can follow the frame's size. */
+    container-type: size;
     padding-right: calc(var(--side-width) + 1.5rem);
   }
 
@@ -90,11 +92,17 @@
     overflow: visible;
   }
 
-  /* Right-aligned left of the column, over the hive only where a pan has slid it. The report banner keeps to the framed part too. */
+  /*
+   * Right-aligned left of the column, over the hive only where a pan has slid
+   * it. Ring 5 reaches 10.3 of the frame's 170 units (6.06%) past its foot. The
+   * frame is a square no larger than the map's width or height, so a margin
+   * of 6.1% of the smaller clears it: on a wide, short screen, where the map
+   * is bound by its height, the toolbar covers no cell (spec 16).
+   */
   .map .map-toolbar {
     position: relative;
     z-index: 1;
-    margin-top: 0.25rem;
+    margin-top: max(0.25rem, min(6.1cqw, 6.1cqh));
   }
 
   /* Right of the path letters' column (spec 16), so it covers none of them. */
