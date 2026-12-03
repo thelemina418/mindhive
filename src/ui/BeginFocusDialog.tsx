@@ -7,6 +7,7 @@ import {
   changePlan,
   habitById,
   hourPlanets,
+  isNewHabit,
   levelProgress,
   planDraft,
   planetDignity,
@@ -106,7 +107,7 @@ function writePlan(state: GameState, d: BeginDraft, dispatch: (action: Action) =
  */
 export function hourReadout(state: GameState, d: BeginDraft): string {
   const { habit, levels: hour } = settlePlan(state, planOf(d));
-  const named = typeof habit === 'string' ? habitById(state, habit) : habit && { name: habit.name || 'New habit', planet: habit.planet };
+  const named = isNewHabit(habit) ? { name: habit.name || 'New habit', planet: habit.planet } : habitById(state, habit);
   const dignity = named && planetDignity(state, named.planet);
   const practice = named && dignity ? `${named.name} · ${PLANET_SYMBOL[named.planet]} Dignity ${dignity.hours > 0 ? multiplierReadout(dignity.factor) : 'none'}` : 'No habit';
   const p = levelProgress(state, hour);
@@ -165,8 +166,8 @@ export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDial
   };
 
   // The habit being made, if one is; else the one chosen, if any.
-  const creating = typeof d.habit === 'object' ? d.habit : null;
-  const chosen = typeof d.habit === 'string' ? d.habit : null;
+  const creating = isNewHabit(d.habit) ? d.habit : null;
+  const chosen = isNewHabit(d.habit) ? null : d.habit;
   const settled = settlePlan(state, planOf(d));
   const begin = () => {
     if (beginFromDraft(state, d, dispatch, now())) draft.value = null;

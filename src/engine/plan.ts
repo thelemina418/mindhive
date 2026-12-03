@@ -48,11 +48,12 @@ export interface SettledPlan {
   readonly minutes: number | null;
   /** Null when Begin is ready, else the first of `refusals`. */
   readonly refusal: PlanRefusal | null;
-  /** Every reason Begin may not start it, in the order above's union names them: the name first, then the habit, length and Hour. */
+  /** Every reason Begin may not start it: the new habit's name or the habit first, then the length, then the Hour. */
   readonly refusals: readonly PlanRefusal[];
 }
 
-const isNewHabit = (habit: PlanDraft['habit']): habit is NewHabit => typeof habit === 'object' && habit !== null;
+/** Whether a draft's habit is one still being made. */
+export const isNewHabit = (habit: PlanDraft['habit']): habit is NewHabit => typeof habit === 'object' && habit !== null;
 
 /** The planets that may be a session's Hour (ADR 0012): the unsealed planets but ☉, in the order unsealed. */
 export const hourPlanets = (state: Pick<GameState, 'unsealed'>): readonly Planet[] => unsealedPlanets(state).filter((p) => p !== 'Sun');
@@ -142,16 +143,12 @@ export function changedPlan(state: GameState, change: PlanChange): Plan | null {
   if (change.habit === undefined && change.hour === undefined && change.length === undefined) return null;
   // An unset length reads as none, and is refused only when given.
   const draft = changePlan(state, { ...state.plan, length: state.plan.length ?? NaN }, change);
-  const refusals = refusalsOf(state, draft);
-  const making = isNewHabit(draft.habit);
-  const refused = (r: PlanRefusal) =>
-    r === 'hour' || (r === 'length' && change.length !== undefined) || (r === 'habit' && !making);
-  if (refusals.some(refused)) return null;
-  return {
-    habit: making ? state.plan.habit : (draft.habit as string | null),
-    hour: making ? state.plan.hour : draft.hour,
-    length: change.length === undefined ? state.plan.length : draft.length,
-  };
+  const { habit } = draft;
+  const making = isNewHabit(habit);
+  const refused = (r: PlanRefusal) => r === 'hour' || (r === 'length' && change.length !== undefined) || (r === 'habit' && !making);
+  if (refusalsOf(state, draft).some(refused)) return null;
+  const length = change.length === undefined ? state.plan.length : draft.length;
+  return making ? { ...state.plan, length } : { habit, hour: draft.hour, length };
 }
 
 /**
@@ -169,11 +166,15 @@ export function setPlan(state: GameState, change: PlanChange): GameState {
  * The draft a `beginFocus` of `habit`, `minutes` (null for untimed) and
  * `hour` asks for: `hour` absent takes the plan's; null asks for none.
  */
-export const beginDraft = (state: GameState, habit: PlanDraft['habit'], minutes: number | null, hour: Planet | null | undefined): PlanDraft => ({
+const beginDraft = (state: GameState, habit: PlanDraft['habit'], minutes: number | null, hour: Planet | null | undefined): PlanDraft => ({
   habit,
   hour: hour === undefined ? plannedHour(state) : hour,
   length: minutes ?? 'untimed',
 });
+
+/** Whether focus may begin on `habit`, `minutes` and `hour` as `beginFocus` takes them: `settlePlan` refuses nothing. */
+export const mayBegin = (state: GameState, habit: PlanDraft['habit'], minutes: number | null, hour: Planet | null | undefined): boolean =>
+  settlePlan(state, beginDraft(state, habit, minutes, hour)).refusal === null;
 
 /**
  * Begins a focus session on `habit` (null for none, or a new habit, which is

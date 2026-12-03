@@ -9,7 +9,7 @@
 import type { Hex } from './hive';
 import { movable, placeable, removable, sigilPlaceable, swappable } from './placement';
 import { isTargetable, retargets } from './target';
-import { beginDraft, changedPlan, settlePlan } from './plan';
+import { changedPlan, mayBegin } from './plan';
 import { breatherLength } from './breather';
 import { unseen } from './grimoire';
 import { mayArchive, mayCreate, mayIntend, mayReattune, mayRename, mayRestore } from './habits';
@@ -62,7 +62,7 @@ const always = (): boolean => true;
  */
 const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   // The report must be answered first: focus never settles it silently.
-  beginFocus: { waits: SETTLED, legal: (s, a) => settlePlan(s, beginDraft(s, a.habit, a.minutes, a.hour)).refusal === null },
+  beginFocus: { waits: SETTLED, legal: (s, a) => mayBegin(s, a.habit, a.minutes, a.hour) },
   // The Plan is what Begin focus starts, so it stays as left in tending through the bivouac.
   setPlan: { waits: LAYOUT, legal: (s, a) => changedPlan(s, a) !== null },
   endFocus: { waits: NOT_IN_BIVOUAC, legal: (s) => s.session.mode === 'focus' },
