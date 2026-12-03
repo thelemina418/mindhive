@@ -14,15 +14,20 @@ const cost = (c: Num): string => fmt(c.ceil());
  * swarm, `♌ Leo · 3 ×1.5 · 879` (#46): the level bought, and its cost, are unchanged.
  */
 export function signReadout(state: GameState, sign: SignInfo): string {
-  const level = signLevelReadout(state, sign);
-  const next = signCost(state, sign.name);
-  return next === null ? level : `${level} · ${cost(next)}`;
+  const counts = signRectified(state.hive, sign.name) ? ` ×${TUNING.rectified.sign}` : '';
+  return withCost(state, sign, `${signLevel(state, sign)}${counts}`);
 }
 
-/** An open sign's name and level, `♌ Leo · 3`, a rectified one's with what it counts for, `♌ Leo · 3 ×1.5`. */
-function signLevelReadout(state: GameState, sign: SignInfo): string {
-  const counts = signRectified(state.hive, sign.name) ? ` ×${TUNING.rectified.sign}` : '';
-  return `${signGlyph(sign.name)} ${sign.name} · ${state.zodiac[sign.name] ?? 0}${counts}`;
+/** An open sign's cell, `♌ Leo · 3 · 879` (spec 16): a rectified one's without `×1.5`, which its mark and the Inspector carry. */
+export const signCellReadout = (state: GameState, sign: SignInfo): string => withCost(state, sign, signLevel(state, sign));
+
+/** An open sign's name and level, `♌ Leo · 3`. */
+const signLevel = (state: GameState, sign: SignInfo): string => `${signGlyph(sign.name)} ${sign.name} · ${state.zodiac[sign.name] ?? 0}`;
+
+/** `level` followed by the sign's next cost, or alone while it has none. */
+function withCost(state: GameState, sign: SignInfo, level: string): string {
+  const next = signCost(state, sign.name);
+  return next === null ? level : `${level} · ${cost(next)}`;
 }
 
 /** ` · ×2`, the levels the honey buys now (spec 10), or nothing when it buys none: the focus-only addition beside a price. */
@@ -37,5 +42,5 @@ export function decanReadout(state: GameState, decan: Decan): string {
   return `${signGlyph(sign)} ${numeral} · ${PLANET_SYMBOL[ruler]} · ${decanLevelAndCost(state, decan)}`;
 }
 
-/** A decan's cell, `☉ · 3 · 6.99e7`: its row names the sign and its column the decan, so it reads ruler, level and next cost. */
-export const decanCellReadout = (state: GameState, decan: Decan): string => `${PLANET_SYMBOL[decanInfo(decan).ruler]} · ${decanLevelAndCost(state, decan)}`;
+/** A decan's cell, `☉ 3` (spec 16): its row names the sign, its column the decan and the Inspector its cost, so it reads its ruler and level. */
+export const decanCellReadout = (state: GameState, decan: Decan): string => `${PLANET_SYMBOL[decanInfo(decan).ruler]} ${state.decans[decan] ?? 0}`;

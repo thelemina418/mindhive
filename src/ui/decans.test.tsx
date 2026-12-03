@@ -37,9 +37,9 @@ describe('the decans in the Zodiac tab', () => {
     expect(rowsWith.map((tr) => tr.props['data-sign'])).toEqual(['Aries', 'Cancer']);
   });
 
-  it('read ruler, level and next cost, the row naming the sign and the column the decan: ☉ · 3 · 6.99e7', () => {
+  it('read their ruler and level only, the row naming the sign, the column the decan and the Inspector the cost (spec 16): ☉ 3', () => {
     const { decan } = ui(citrinitas(0, undefined, { decans: { 'Aries II': 3 } }));
-    expect(decan('Aries II').props.children).toBe('☉ · 3 · 6.99e7');
+    expect(decan('Aries II').props.children).toBe('☉ 3');
   });
 
   it('buy a level on a click and as many as honey covers on a shift-click, stamped with the time', () => {

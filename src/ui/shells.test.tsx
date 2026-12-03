@@ -111,7 +111,7 @@ describe('the gated Abyss in the Inspector (#47)', () => {
 describe('rectified signs and planets on screen (#46)', () => {
   const open = (s: GameState, k: string): GameState => ({ ...s, hive: { ...s.hive, cells: { ...s.hive.cells, [k]: { kind: 'open' } }, conquered: [...s.hive.conquered, k] } });
 
-  it('reads a rectified sign’s level with what it counts for, in the Zodiac tab and the Inspector', () => {
+  it('reads a rectified sign’s level with what it counts for in the Inspector; its cell carries the mark alone (spec 16)', () => {
     const s = { ...citrinitasState(), zodiac: { Leo: 3 } };
     expect(signReadout(s, SIGNS.find((x) => x.name === 'Leo')!)).toMatch(/^♌ Leo · 3 · /);
     const rectified = open(s, s.hive.signShells.Leo!);
@@ -119,6 +119,8 @@ describe('rectified signs and planets on screen (#46)', () => {
     const row = render(<ZodiacTab state={rectified} dispatch={() => {}} now={() => 0} onSelect={() => {}} onSelectDecan={() => {}} />);
     expect(row).toMatch(/<button[^>]*data-sign="Leo"[^>]*class="rectified"/);
     expect(row.match(/class="rectified"/g)).toHaveLength(1);
+    expect(row).toMatch(/data-sign="Leo"[^>]*>♌\uFE0E Leo · 3 · /);
+    expect(row).not.toContain('×1.5');
     expect(inspectSign('Leo', rectified)).toContain('Rectified until the swarm · its levels count ×1.5');
     expect(inspectSign('Leo', s).some((l) => l.includes('Rectified'))).toBe(false);
   });
