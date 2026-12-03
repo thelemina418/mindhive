@@ -49,8 +49,8 @@ export interface TendingMove {
 export type Player = readonly TendingMove[];
 
 /**
- * Which habits the player works (spec 14): `rotate`, a session with no habit
- * then every habit in turn; or `one`, its first habit only, every session.
+ * Which habits the player works (spec 14): `rotate`, its ☉ habit (ADR 0013)
+ * then every other in turn; or `one`, its first habit only, every session.
  */
 export type HabitRotation = 'rotate' | 'one';
 

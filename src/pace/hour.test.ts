@@ -7,11 +7,14 @@ import { initialState, isSession, type GameState } from '../engine/engine';
 const HOUR = 3600;
 
 describe('the plain player’s Hour', () => {
-  it('is each session’s habit’s planet, and none for its no-habit session, so its runs don’t move', () => {
+  it('is each session’s habit’s planet, and none for its ☉ habit’s session, so ☉ levels alone as before', () => {
     const { state } = runPace({ hours: 4, milestones: [], player: PLAYERS.plain, hour: PLAYER_HOUR.plain });
     const sessions = state.history.filter(isSession);
     expect(sessions.length).toBeGreaterThan(2);
-    for (const e of sessions) expect(e.hour).toBe(e.habit === null ? null : state.habits.find((h) => h.id === e.habit)!.planet);
+    for (const e of sessions) {
+      const planet = state.habits.find((h) => h.id === e.habit)!.planet;
+      expect(e.hour).toBe(planet === 'Sun' ? null : planet);
+    }
   });
 
   it('is the default rule', () => {

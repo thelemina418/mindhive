@@ -53,7 +53,11 @@ describe('allowance', () => {
 /** A game with ☿ unsealed. */
 const opened = (): GameState => ({ ...initialState(), unsealed: ['Mercury'] });
 /** `opened` with Writing ☽ (h1) and the one-time Re-attunement open, so it re-attunes outside the bivouac (spec 14). */
-const reattuning = (): GameState => ({ ...apply(opened(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }), reattunement: true });
+/** An old save's one-time Re-attunement, owed for a second habit on ☽, Writing (h1) among them. */
+const reattuning = (): GameState => {
+  const s = apply(opened(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
+  return { ...s, habits: [...s.habits, { id: 'h2', name: 'Journal', planet: 'Moon', archived: false }], habitCount: 2, reattunement: true };
+};
 
 describe('crediting a planet', () => {
   it('30 credited minutes on a ☽ habit gives ☽ level 1 and ☽ allowance 2, and ☉ the same from all focus; ☿ is unchanged', () => {
