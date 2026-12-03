@@ -1,9 +1,8 @@
-import { apply, canTarget, divertedInto, nextAutoTarget, type Action, type GameState } from './engine';
+import { apply, canTarget, nextAutoTarget, targetingIfDiverted, type Action, type GameState } from './engine';
 import { cellsWithin, type Hex } from './hive';
 
 /** Whether no glyph would divert qi into `cell` were it the target. */
-const takesNothing = (state: GameState, cell: Hex): boolean =>
-  divertedInto({ ...state, hive: { ...state.hive, target: cell } }, cell).toNumber() === 0;
+const takesNothing = (state: GameState, cell: Hex): boolean => targetingIfDiverted(state, cell) === null;
 
 /**
  * Test helper: leaves the hive diverting nothing in focus, for tests of a

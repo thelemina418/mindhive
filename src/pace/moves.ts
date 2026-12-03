@@ -16,7 +16,7 @@ import {
   spendOnCheapestQueen,
   canTarget,
   cellsWithin,
-  divertedInto,
+  targetingIfDiverted,
   CATALOGUE,
   hexOf,
   HIVE_RADIUS,
@@ -121,7 +121,7 @@ export function holdsTheAbyss(state: GameState): boolean {
   const site = state.hive.sanctums.Supernals;
   if (!site || !canTarget(state, hexOf(site))) return false;
   const cell = hexOf(site);
-  return gt(divertedInto({ ...state, hive: { ...state.hive, target: cell } }, cell), 0);
+  return targetingIfDiverted(state, cell) !== null;
 }
 
 /**
