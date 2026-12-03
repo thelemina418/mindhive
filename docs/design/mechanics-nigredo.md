@@ -2,6 +2,19 @@
 
 Fully specified for the opening arc. All numbers can be tuned through the pace runner. Later arcs follow the framework in `progression-map.md` and are improvised within it.
 
+## Resistance
+
+The current values of `TUNING.resistance.Nigredo`, each × `swarmFactor`^swarms. `src/engine/tuning-docs.test.ts` checks this table against `TUNING`, so a change to either must change both. Any other resistance table in this doc records how the values were derived, and is history.
+
+<!-- tuning:resistance -->
+| Cell | Multiple | Resistance |
+|---|---|---|
+| Ring 1 | | 1 000 |
+| Ring 2 | | 8 000 |
+| ☿ sanctum | ×3 of ring 2 | 24 000 |
+| ♀ sanctum | ×5.25 of ring 2 | 42 000 |
+| Swarm factor | ×1.05 per swarm | |
+
 ## Hive physics
 
 - The engine computes output **analytically**: rates per second, recalculated whenever the layout changes. On-screen pulses illustrate the computed routes; they are not the simulation.
@@ -11,7 +24,7 @@ Fully specified for the opening arc. All numbers can be tuned through the pace r
 - **Tint**: glyphs tint passing qi with their element, and the last tint wins. Raw qi becomes honey at ×1. Tinted qi becomes honey at ×1 plus its element's triplicity bonus.
 - **Zodiac**: a planet's sign levels add into one multiplier, `1 + 0.25 × levels`. It applies once to the qi on every route that passes one of that planet's glyphs, at the first of them the qi meets. Sulphur's ×2 is separate and compounds for every Sol on the route.
 - **Conquest**: in tending, the player targets one qliphah bordering the hive. Each glyph bordering the target diverts 25% of the qi passing through it into the target's resistance. A qliphah drains the qi of the glyphs bordering it, but never takes cells back. A conquered cell belongs to the hive until the next swarm. Sanctums stay conquered permanently.
-- **Resistance**: ring 1 is 1 000 and ring 2 is 7 000. The ♀ sanctum is 21 500 and the ☿ sanctum 24 000 (re-derived by #133, when paths began to light by contact; #89, when the hive began to target for itself after every conquest, had ring 2 at 10 000 and ♀ at 20 000, and before it both were 18 000). The ☿ sanctum borders two ring-1 cells and the ♀ sanctum one.
+- **Resistance**: ring 1 is 1 000 and ring 2 is 8 000. The ♀ sanctum is 42 000 (×5.25) and the ☿ sanctum 24 000 (×3) (re-derived by #135, once the plain player worked a ☉ habit; #133, when paths began to light by contact, had ring 2 at 7 000 and ♀ at 21 500; #89, when the hive began to target for itself after every conquest, had ring 2 at 10 000 and ♀ at 20 000, and before it both were 18 000). The ☿ sanctum borders two ring-1 cells and the ♀ sanctum one.
 
 ## Starting varieties
 

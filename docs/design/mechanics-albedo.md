@@ -2,6 +2,23 @@
 
 The second arc, built by spec 06 (`docs/spec/06-albedo.md`, issue #60). Every improvised number and effect of Albedo is recorded here; `mechanics-nigredo.md` still holds everything Albedo leaves as it was. All numbers can be tuned through the pace runner.
 
+## Resistance
+
+The current values of `TUNING.resistance.Albedo`, each × `swarmFactor`^swarms. `src/engine/tuning-docs.test.ts` checks this table against `TUNING`, so a change to either must change both. Any other resistance table in this doc records how the values were derived, and is history.
+
+<!-- tuning:resistance -->
+| Cell | Multiple | Resistance |
+|---|---|---|
+| Ring 1 | | 1 000 |
+| Ring 2 | | 48 000 |
+| Ring 3 | | 32 000 |
+| ☿ sanctum | ×1/2 of ring 2 | 24 000 |
+| ♀ sanctum | ×3/8 of ring 2 | 18 000 |
+| ♂ sanctum | ×25 of ring 3 | 800 000 |
+| ♃ sanctum | ×60 of ring 3 | 1 920 000 |
+| ♄ sanctum | ×60 of ring 3 | 1 920 000 |
+| Swarm factor | ×1.05 per swarm | |
+
 ## Second varieties
 
 - In Albedo (`swarms ≥ 1`), a planet at its first variety level (`TUNING.varietyLevels[0]`, level 3) or above has its second variety available (`availableVarieties`).
@@ -125,7 +142,7 @@ Five permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 ## ♃
 
 - **Sanctum cell**: ♃ is drawn after ♂, on a ring-3 corner cell bordering one ring-2 cell (as ♀ in ring 2), never on or beside an opening cell or beside another sanctum, and recorded in `hive.sanctums` whether or not ♃ is already unsealed. Nigredo hives and ♂'s cell draw as before; an Albedo hive's locks, drawn after the sanctums, change.
-- **Resistance (provisional)**: ♃'s multiple in `TUNING.resistance.Albedo` is 1, the ♀ multiple, since both sit on corners a single glyph can divert into. #73 could not derive it (below).
+- **Resistance**: ♃'s multiple in `TUNING.resistance.Albedo` is ×60 of ring 3 (**Resistance** above), derived by #75 and re-derived since (Albedo's resistance table). It began provisional at 1, the ♀ multiple, since both sit on corners a single glyph can divert into, and #73 could not derive it (below).
 - **Unsealing ♃** goes through the existing sanctum rules: allowance 1, attunement, and its signs ♐ and ♓ open, at base costs `Sagittarius 120 000` and `Pisces 180 000` (♈'s and ♏'s ×2, provisional). ♑ and ♒ stay without a cost (spec 07). ♃ adds no lock element: Air is already in every arc's list.
 
 | Planet | Variety | Principle | Tint | Effect |

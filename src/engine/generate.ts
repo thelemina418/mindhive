@@ -71,7 +71,7 @@ function choose<T>(rand: () => number, xs: readonly T[], k: number): T[] {
  * planet in `after` is unsealed and the swarms have paid `saturnJelly` royal
  * jelly in all, and last, so the others keep their cells.
  */
-const SANCTUM_CELLS: readonly { planet: Planet; ring: number; inward: number; after?: readonly Planet[] }[] = [
+export const SANCTUM_CELLS: readonly { planet: Planet; ring: number; inward: number; after?: readonly Planet[] }[] = [
   { planet: 'Mercury', ring: 2, inward: 2 },
   { planet: 'Venus', ring: 2, inward: 1 },
   { planet: 'Mars', ring: 3, inward: 2 },
