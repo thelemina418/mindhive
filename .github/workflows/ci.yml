@@ -1,0 +1,66 @@
+# Checks and tests for ticket and integration branches (#146), so agents can
+# verify a change off the shared machine.
+#
+# check (`npm run check`) and fast (`npm test`) run on every push to a t3/
+# branch, on PRs to master, and by hand.
+#
+# pace (`npm run test:pace`) runs only on PRs to master and by hand
+# (`gh workflow run ci.yml --ref <branch>`), not on every push: the repo is
+# private and a pace run costs about an hour of billed Actions minutes, so a
+# ticket triggers it when its change can move pace (docs/agents/workflow.md)
+# and the PR gates on it.
+#
+# The three jobs run in parallel. A newer run on the same ref cancels the
+# older one. This workflow never deploys and has no Vercel secrets; deploy.yml
+# does that.
+name: ci
+
+on:
+  push:
+    branches: ['t3/**']
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  fast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  pace:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run test:pace
