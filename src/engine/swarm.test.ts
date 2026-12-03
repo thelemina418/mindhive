@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, canSwarm, disclosure, generateHive, goal, grimoireEntries, hexOf, initialState, jellyGain, jellyProgress, keyOf, reveal, SWARM, TUNING, type GameState, type Hex, type Planet } from './engine';
+import { advance, advanceTo, apply, canSwarm, disclosure, generateHive, goal, grimoireEntries, hexOf, initialState, jellyGain, jellyProgress, keyOf, nextJellyHoney, reveal, SWARM, TUNING, type GameState, type Hex, type Planet } from './engine';
 import { add, D, eq, gt, lt } from './num';
 import { hiddenFocus, startFocus } from './focus.test-helper';
 import { SANCTUM } from './sanctum.test-helper';
@@ -83,6 +83,23 @@ describe('jellyProgress, toward the swarm’s next whole jelly (spec 16)', () =>
   it('is 0.6 for 11 × 1.6 = 17.6, and 0 at a whole sum', () => {
     expect(jellyProgress(conquered(pastVenus(), [...ORDINARY, SANCTUM.Mercury.cell], 1e6))).toBeCloseTo(0.6, 9);
     expect(jellyProgress(conquered(pastVenus(), ORDINARY, 0.5))).toBe(0);
+  });
+});
+
+describe('nextJellyHoney', () => {
+  it('is the hive honey at which a swarm next pays one jelly more: five conquests pay 6 at 10³, 7 from 10⁴', () => {
+    expect(nextJellyHoney(conquered(pastVenus(), ORDINARY, 1e3))?.toNumber()).toBeCloseTo(1e4);
+  });
+
+  it('is where the floor rises for any weight: just below it pays as now, at it one more', () => {
+    const s = conquered(pastVenus(), [...ORDINARY, SANCTUM.Mercury.cell], 1e6);
+    const at = nextJellyHoney(s)!;
+    expect(jellyGain({ ...s, hiveHoney: at }).toNumber()).toBe(18);
+    expect(jellyGain({ ...s, hiveHoney: at.mul(0.999) }).toNumber()).toBe(17);
+  });
+
+  it('is null with no conquests: no honey raises it, only a conquest', () => {
+    expect(nextJellyHoney(conquered(pastVenus(), [], 1e9))).toBeNull();
   });
 });
 

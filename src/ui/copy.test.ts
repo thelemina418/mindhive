@@ -32,7 +32,7 @@ const READOUTS = ['zodiacReadout.ts', 'queenReadout.ts', 'inspectReadouts.ts', '
 /** The component sources, and the plain modules that write copy for them. */
 const components = readdirSync(UI).filter((f) => (f.endsWith('.tsx') && !f.endsWith('.test.tsx')) || READOUTS.includes(f));
 /** The Inspector's copy: its cell readouts, and its readouts for paths, signs, decans, Queen items and planets. */
-const inspectorCopy = () => ['Inspector.tsx', 'inspectReadouts.ts'].flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
+const inspectorCopy = () => ['Inspector.tsx', 'inspectReadouts.ts', 'GroupedReadouts.tsx'].flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
 
 describe('UI copy', () => {
   it('is collected from the component sources', () => {
@@ -220,8 +220,8 @@ describe('UI copy', () => {
     expect(copy.filter((s) => s.includes('once per route'))).toEqual([]);
   });
 
-  it('labels the honey breakdown by factor, with how many routes each reaches (spec 12)', () => {
+  it('groups the honey breakdown under its heads, with how many routes each factor reaches (spec 12, spec 16)', () => {
     const copy = inspectorCopy();
-    expect(copy).toEqual(expect.arrayContaining(['How honey is made', 'Paths ·', 'on the longest route', 'Drain ·', 'to the target', 'Element honey ·', 'routes']));
+    expect(copy).toEqual(expect.arrayContaining(['How honey is made', 'Sources', 'Routes', 'Along', 'Lost', 'At Heart', 'Paths', 'on the longest route', 'Drain', 'Diverted', '· no route']));
   });
 });

@@ -4,7 +4,7 @@ import { App, type Inspected } from './App';
 import { findAll, textContent } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
-import { apply, initialState, NONE_AWAY, reveal, type Action, type GameState } from '../engine/engine';
+import { apply, initialState, NONE_AWAY, reveal, type Action, type GameState, type Sign } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';
 import { conquerSanctum } from '../engine/sanctum.test-helper';
 
@@ -23,7 +23,7 @@ const ui = (state: GameState, inspected = signal<Inspected | null>(null), glance
   const panel = findAll(tree, (n) => n.props.class === 'inspector')[0];
   const lines = panel ? findAll(panel, (n) => n.type === 'p').map(textContent) : undefined;
   const cell = (k: string) => (findAll(tree, (n) => n.props['data-cell'] === k)[0]!.props.onClick as () => void)();
-  return { sent, rows, head, signs, sign, click, lines, cell };
+  return { sent, tree, rows, head, signs, sign, click, lines, cell };
 };
 
 const SYMBOLS = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
@@ -163,6 +163,43 @@ describe('the auto-buy toggle', () => {
   });
 });
 
+describe('buying on touch (spec 16)', () => {
+  const tap = (u: ReturnType<typeof ui>, name: string) => {
+    (u.sign(name).props.onPointerDown as (e: { pointerType: string }) => void)({ pointerType: 'touch' });
+    u.click(name);
+  };
+
+  it('selects on the first tap and buys nothing', () => {
+    const inspected = signal<Inspected | null>(null);
+    const u = ui(holding(60), inspected);
+    tap(u, 'Leo');
+    expect(u.sent).toEqual([]);
+    expect(inspected.value).toBe('Leo');
+  });
+
+  it('buys on a second tap of the sign selected', () => {
+    const inspected = signal<Inspected | null>('Leo');
+    const u = ui(holding(60), inspected);
+    tap(u, 'Leo');
+    expect(u.sent).toEqual([{ type: 'buySign', sign: 'Leo', max: false, at: 1234 }]);
+  });
+
+  it('selects another sign on a first tap of it, buying nothing', () => {
+    const inspected = signal<Inspected | null>('Cancer');
+    const u = ui(holding(60), inspected);
+    tap(u, 'Leo');
+    expect(u.sent).toEqual([]);
+    expect(inspected.value).toBe('Leo');
+  });
+
+  it('still buys on a mouse click of a sign not selected', () => {
+    const u = ui(holding(60));
+    (u.sign('Leo').props.onPointerDown as (e: { pointerType: string }) => void)({ pointerType: 'mouse' });
+    u.click('Leo');
+    expect(u.sent).toEqual([{ type: 'buySign', sign: 'Leo', max: false, at: 1234 }]);
+  });
+});
+
 describe('a sign in the Inspector', () => {
   it('shows a clicked sealed sign as its name, ruler and sealed, and sends nothing', () => {
     const inspected = signal<Inspected | null>(null);
@@ -212,6 +249,31 @@ describe('a sign in the Inspector', () => {
     (u.sign('Leo').props[leave] as () => void)();
     expect(glance.value).toBeNull();
     expect(ui(holding(60), signal(null), glance).lines?.[0]).toBe('Heart');
+  });
+
+  it('gains Buy · its cost, which buys one level in tending and sends nothing it can’t afford (spec 16)', () => {
+    const s = holding(60);
+    const buy = (name: Sign, state = s) => {
+      const u = ui(state, signal<Inspected | null>(name));
+      const button = findAll(u.tree, (n) => n.props.class === 'inspector' || n.props['aria-label'] === 'Inspector')
+        .flatMap((panel) => findAll(panel, (n) => n.type === 'button' && textContent(n).startsWith('Buy')))[0];
+      return { u, button, press: () => (button!.props.onClick as () => void)() };
+    };
+    const leo = buy('Leo');
+    expect(textContent(leo.button!)).toBe('Buy · 50');
+    expect(leo.button!.props['aria-disabled']).toBeUndefined();
+    leo.press();
+    expect(leo.u.sent).toEqual([{ type: 'buySign', sign: 'Leo', max: false, at: 1234 }]);
+    const cancer = buy('Cancer');
+    expect(textContent(cancer.button!)).toBe('Buy · 80');
+    expect(cancer.button!.props['aria-disabled']).toBe(true);
+    cancer.press();
+    expect(cancer.u.sent).toEqual([]);
+    expect(buy('Scorpio').button).toBeUndefined();
+    const focused = buy('Leo', startFocus(s, 0));
+    expect(focused.button!.props['aria-disabled']).toBe(true);
+    focused.press();
+    expect(focused.u.sent).toEqual([]);
   });
 
   it('replaces a selected cell, and is replaced by one', () => {

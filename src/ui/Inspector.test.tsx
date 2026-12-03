@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { Inspector, inspect } from './Inspector';
-import { honeyLines, inspectSign } from './inspectReadouts';
+import { heartReadout, inspectSign, routeRows } from './inspectReadouts';
 import { D } from '../engine/num';
-import { advance, apply, hiveRates, initialState, isMapped, keyOf, type Action, type GameState, type Hex } from '../engine/engine';
+import { advance, apply, hiveRates, initialState, isMapped, keyOf, type Action, type GameState, type Hex, type HoneyBreakdown } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
@@ -125,7 +125,7 @@ describe('inspect', () => {
     };
 
     it('shows the Heart with the honey store and honey/s', () => {
-      expect(readout({ q: 0, r: 0 }, puzzle())).toEqual(['Heart', 'Honey  12\u2009480  · 1.0/s']);
+      expect(readout({ q: 0, r: 0 }, puzzle())).toEqual(['Heart', 'Honey 12\u2009480 · 1.0/s']);
     });
 
     it('shows an empty open cell as empty', () => {
@@ -200,7 +200,7 @@ describe('inspect', () => {
     s = advance(s, 100, 'focus');
     expect(readout(A, s)[3]).toBe('Tide  54  · releases in next breather');
     expect(readout(A, s)).not.toEqual(before);
-    expect(readout({ q: 0, r: 0 }, s)[1]).toBe('Honey  100  · 1.0/s');
+    expect(readout({ q: 0, r: 0 }, s)[1]).toBe('Honey 100 · 1.0/s');
   });
 });
 
@@ -249,41 +249,75 @@ describe('the honey breakdown (spec 12)', () => {
     return { ...base, zodiac: { Cancer: 3 }, hive: { ...base.hive, cells: { ...base.hive.cells, [keyOf(C)]: { kind: 'open' } }, allowance: { planets: { Sun: 2, Moon: 1 }, sigils: {} } } };
   };
 
-  it('reads Sol on B through Luna on A factor by factor: 1 qi/s, Sulphur ×2, Tide, drain, Water honey, honey', () => {
+  it('groups Sol on B through Luna on A: sources, a route row a planet, along, lost, at the Heart and the paths', () => {
     // Sol: 1 ×2, drained 10%; Luna fixes 30%, ☽ ×1.75, drained 20%; Cancer's Water +30%: 1 × 2 × 0.7 × 1.75 × 0.72 × 1.3 = 2.29.
     const s = run({ ...initialState(), zodiac: { Cancer: 3 } }, place('Sol', B), place('Luna', A));
-    expect(honeyLines(s, hiveRates(s))).toEqual([
-      'Sources · 1 ☉ · 1.0 qi/s',
-      'Sulphur · ×2 on the longest route',
-      'Every route through a ☉ glyph ×1 · 1/1 routes',
-      'Every route through a ☽ glyph ×1.75 · 1/1 routes',
-      'Tide · −30% fixed',
-      'Drain · −28%',
-      'Paths · Samekh Tide releases ×1.5',
-      'Element honey · 🜄 +30%',
-      'Honey · 2.2/s',
-    ]);
+    expect(heartReadout(s, hiveRates(s))).toEqual({
+      sources: '1 ☉ · 1.0 qi/s',
+      routes: [
+        { planet: '☉', signs: '×1', decans: '—', rectified: '—', dignity: '—', routes: '1/1' },
+        { planet: '☽', signs: '×1.75', decans: '—', rectified: '—', dignity: '—', routes: '1/1' },
+      ],
+      noRoute: null,
+      along: ['Sulphur ×2 on the longest route'],
+      lost: ['Tide −30%', 'Drain −28%'],
+      atHeart: ['🜄 ×1.3'],
+      paths: ['Samekh'],
+    });
   });
 
-  it('names every active path that changes honey in its own effect’s words, Samekh’s Tide included, with its strength when not ×1', () => {
-    // Two ☉ beside the one ☽: Samekh by two links.
-    const s = run(roomy(), place('Sol', B), place('Luna', A), place('Sol', C));
-    const paths = honeyLines(s, hiveRates(s)).find((l) => l.startsWith('Paths ·'));
-    expect(paths).toMatch(/^Paths · Samekh Tide releases ×1\.5 at ×\d/);
-  });
-
-  it('shows a planet no route passes at 0 routes, and what diverting costs', () => {
+  it('folds the planets that reach no route into one line, and lists what is diverted among the lost', () => {
     const s = run(roomy(), place('Sol', A), place('Luna', C), { type: 'target', cell: { q: 1, r: -1 }, at: 0 });
-    const lines = honeyLines(s, hiveRates(s));
-    expect(lines).toContain('Every route through a ☽ glyph ×1.75 · 0/1 routes');
-    expect(lines).toContain('Diverted · −25% to the target');
+    const heart = heartReadout(s, hiveRates(s));
+    expect(heart.routes.map((r) => r.planet)).toEqual(['☉']);
+    expect(heart.noRoute).toBe('☽ · no route');
+    expect(heart.lost).toContain('Diverted −25%');
+  });
+
+  it('gives a decan factor its own count where it reaches fewer routes than its planet', () => {
+    const b = {
+      sources: { count: 2, byPlanet: { Sun: 2 }, qi: D(2) },
+      routes: 2,
+      rows: [
+        { factor: { part: 'signs', planet: 'Sun' }, effect: 1, routes: 2, nominal: 1.5 },
+        { factor: { part: 'shapes', planet: 'Sun' }, effect: 1.1, routes: 1, nominal: 1.2 },
+        { factor: { part: 'dignity', planet: 'Sun' }, effect: 1.2, routes: 2, nominal: 1.2 },
+      ],
+      elements: [],
+      honey: D(3),
+    } as const satisfies HoneyBreakdown;
+    expect(routeRows(b)).toEqual([{ planet: '☉', signs: '×1.5', decans: '×1.2 on 1', rectified: '—', dignity: '×1.2', routes: '2/2' }]);
+  });
+
+  it('draws the Routes as a table with header cells, its paths as letter buttons that open the path', () => {
+    const s = run({ ...initialState(), zodiac: { Cancer: 3 } }, place('Sol', B), place('Luna', A));
+    const opened: string[] = [];
+    const html = render(<Inspector state={s} rates={hiveRates(s)} inspected={{ q: 0, r: 0 }} dispatch={() => {}} now={() => 0} onPath={(p) => opened.push(p)} />);
+    expect(html).toMatch(/<table[^>]*>\s*<caption[^>]*>Routes<\/caption>/);
+    expect(html).toMatch(/<th[^>]*scope="col"[^>]*>Signs<\/th>/);
+    expect(html).toMatch(/<th[^>]*scope="row"[^>]*>☉︎?<\/th>/);
+    expect(html).toMatch(/<button[^>]*aria-label="Samekh"[^>]*>ס<\/button>/);
+    expect(html).not.toMatch(/ {2}/);
+  });
+
+  it('reads in one line a group, a table row a planet: about twelve lines in an Albedo hive', () => {
+    const s = run({ ...initialState(), zodiac: { Cancer: 3 } }, place('Sol', B), place('Luna', A));
+    const html = render(<Inspector state={s} rates={hiveRates(s)} inspected={{ q: 0, r: 0 }} dispatch={() => {}} now={() => 0} />);
+    const lines = [...html.matchAll(/<(p|tr|caption)\b/g)];
+    // Heart, Honey, Sources, the Routes caption, its head row and two planets, Along, Lost, At Heart, Paths.
+    expect(lines).toHaveLength(11);
+  });
+
+  it('leads with the Heart and its honey/s once, without doubled spaces', () => {
+    const s = run(initialState(), place('Sol', B), place('Luna', A));
+    expect(readout({ q: 0, r: 0 }, s).slice(0, 2)).toEqual(['Heart', 'Honey 0 · 1.0/s']);
   });
 
   it('shows the breakdown beneath the Heart’s readout, and nowhere else', () => {
     const s = run(roomy(), place('Sol', B), place('Luna', A));
     const html = (inspected: Hex) => render(<Inspector state={s} rates={hiveRates(s)} inspected={inspected} dispatch={() => {}} now={() => 0} />);
     expect(html({ q: 0, r: 0 })).toContain('aria-label="How honey is made"');
-    expect(html({ q: 0, r: 0 })).toContain('Sulphur · ×2 on the longest route');
+    expect(html({ q: 0, r: 0 })).toContain('Sulphur ×2 on the longest route');
     expect(html(A)).not.toContain('How honey is made');
   });
 });

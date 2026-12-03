@@ -150,8 +150,9 @@ describe('tending after the founding', () => {
     expect(inspected.value).toBe('queen');
     const panel = ui(s, inspected).all(hasClass('inspector'))[0]!;
     const text = textContent(panel);
-    expect(text).toContain('Starting kit · 2');
-    expect(text).toContain('2 ring-1 cells open in each new hive');
+    const kit = findAll(panel, (n) => n.type === 'tr' && textContent(n).startsWith('Starting kit'))[0]!;
+    expect(findAll(kit, (n) => n.type === 'td').map(textContent)).toEqual(['2', '2 ring-1 cells open in each new hive']);
+    expect(text).toContain('Queen row');
     expect(findAll(panel, (n) => n.type === 'button')).toHaveLength(0);
   });
 });

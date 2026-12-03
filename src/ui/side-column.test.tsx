@@ -162,25 +162,30 @@ describe('the map-edge toolbar’s place', () => {
 });
 
 /**
- * The column's fit (spec 13), as a sum of the heights the stylesheet fixes in
- * the column from 768×600 up, against the room left under the bar, the ledger
- * and the planet row. The parts the stylesheet leaves to their text are
- * measured once in Chromium at 1280×800 and named here; screenshots at spec
- * 09's sizes check the sum against the page.
+ * The column's fit (specs 13 and 16), as a sum of the heights the stylesheet
+ * fixes in the column from 768×600 up, against the room left under the bar,
+ * the ledger and the planet row. The parts the stylesheet leaves to their text
+ * are measured in Chromium and named here; screenshots at spec 16's sizes
+ * check the sum against the page.
  */
 describe('the side column’s fit', () => {
   const REM = 16;
-  /** The bar (4rem), the ledger on one line and the planet row, above the column. Measured. */
-  const ABOVE = 168;
+  /** The bar, the ledger and the planet row, above the column: one bar row from 72rem wide, two below. Measured at 1280×800 and 848×1068. */
+  const above = (w: number) => (w >= 72 * REM ? 176 : 202);
   /** A readout line in the panel (the calm line, the breather note, the Stone bar or Multiplicatio) at a line-height of 1.35. */
   const LINE = 1.35 * REM;
   /** The Zodiac's numerals, I to III, at 0.8rem. Measured. */
-  const THEAD = 15.3;
-  /** The Inspector's box: its fixed height, its padding and its border. */
-  const inspectorBox = () => {
-    const rules = cssRules().filter((r) => r.sel === '.inspector' && !r.media);
-    return length('.inspector', 'height', rules) + 2 * shorthand('.inspector', 'padding', 0, rules) + 2;
-  };
+  const THEAD = 17;
+  /** The widest Zodiac table at body size in tending, a Citrinitas row `♐ Sagittarius · 27 · 3.89e10` then `☿ 33` thrice, its spacing in. Measured in Chromium. */
+  const ROW = 319;
+  /** The viewports spec 16 is judged at, with the existing matrix, from 768×600 up. */
+  const VIEWPORTS = [
+    [1280, 800],
+    [1440, 900],
+    [848, 1068],
+    [960, 1000],
+    [1074, 1353],
+  ] as const;
 
   const desktop = () => cssRules().filter((r) => r.media === '@media (min-width: 48rem) and (min-height: 37.5rem)');
   const body = (sel: string, rules = desktop()) =>
@@ -203,6 +208,20 @@ describe('the side column’s fit', () => {
   };
   /** The hive's padding beneath the column. */
   const below = () => shorthand('.hive', 'padding', 2, cssRules().filter((r) => !r.media));
+  /** The Inspector's least box: its minimum height, its padding and its border. */
+  const inspectorBox = () => length('.side .inspector', 'min-height') + 2 * shorthand('.inspector', 'padding', 0, cssRules().filter((r) => !r.media)) + 2;
+  /** The column's height at `w`×`h`. */
+  const room = (w: number, h: number) => h - above(w) - below();
+  /** The Zodiac table, twelve rows of decans under the numerals. */
+  const table = () => {
+    const spacing = length('.side .zodiac', 'border-spacing');
+    return spacing + THEAD + spacing + 12 * (length('.side', '--zodiac-row') + spacing);
+  };
+  /** The side column's width at `w`, as the clamp sets it. */
+  const sideWidth = (w: number) => {
+    const clamp = body('.screen > .hive').match(/--side-width:\s*clamp\(([\d.]+)rem,\s*([\d.]+)vw,\s*([\d.]+)rem\)/)!;
+    return Math.min(Math.max(Number(clamp[1]) * REM, (Number(clamp[2]) / 100) * w), Number(clamp[3]) * REM);
+  };
 
   /** The fullest column: a breather in Rubedo past the first Stone (the calm line on top, then in the panel the Stone bar and Multiplicatio) and twelve rows of decans. */
   const fullest = () => {
@@ -210,34 +229,77 @@ describe('the side column’s fit', () => {
     const pad = 2 * shorthand('.side > .panel', 'padding');
     const calm = LINE + gap;
     const lines = calm + 2 * (LINE + shorthand('.side .panel > p', 'margin', 2));
-    const spacing = length('.side .zodiac', 'border-spacing');
-    const table = spacing + THEAD + spacing + 12 * (length('.side', '--zodiac-row') + spacing);
-    return inspectorBox() + gap + pad + lines + table;
+    return inspectorBox() + gap + pad + lines + table();
   };
 
-  it.each([
-    [1280, 800],
-    [1440, 900],
-  ])('never scrolls at %i×%i, in its fullest state', (_w, h) => {
-    expect(fullest()).toBeLessThanOrEqual(h - ABOVE - below());
+  it.each(VIEWPORTS)('never scrolls at %i×%i, in its fullest state', (w, h) => {
+    expect(fullest()).toBeLessThanOrEqual(room(w, h));
   });
 
-  it('sets each Zodiac row on one line, of a fixed height', () => {
+  it.each([
+    [848, 1068],
+    [1074, 1353],
+  ])('gives the Inspector the band a tending Zodiac leaves at %i×%i, well past its minimum', (w, h) => {
+    const panel = 2 * shorthand('.side > .panel', 'padding') + table();
+    const inspector = room(w, h) - length('.side', 'gap') - panel;
+    expect(inspector).toBeGreaterThan(3 * inspectorBox());
+  });
+
+  it('sets each Zodiac row on one line, of a fixed height that holds a line of body text', () => {
     expect(body('.side .zodiac button')).toMatch(/white-space:\s*nowrap/);
     expect(body('.side .zodiac button')).toMatch(/height:\s*var\(--zodiac-row\)/);
+    expect(length('.side', '--zodiac-row')).toBeGreaterThanOrEqual(LINE + 2);
   });
 
-  it('is wide enough at 1280 for a row of four cells in focus, each price followed by what the honey buys', () => {
-    const clamp = body('.screen > .hive').match(/--side-width:\s*clamp\(([\d.]+)rem,\s*([\d.]+)vw,\s*([\d.]+)rem\)/)!;
-    const width = Math.min(Math.max(Number(clamp[1]) * REM, (Number(clamp[2]) / 100) * 1280), Number(clamp[3]) * REM);
-    // A Rubedo row at 0.8rem, `♐ Sagittarius · 27 · 3.89e10` then three `☉ · 0 · 1.44e8 · ×16`, measured at 488px with the panel's padding.
-    expect(width).toBeGreaterThanOrEqual(488);
+  it.each(VIEWPORTS)('fits a Zodiac row of four cells across the column at %i wide, never scrolling sideways', (w) => {
+    expect(sideWidth(w) - 2 * shorthand('.side > .panel', 'padding')).toBeGreaterThanOrEqual(ROW);
+  });
+
+  it('fits a Zodiac row of four cells across a phone 720 wide, where the column takes the screen', () => {
+    const hive = shorthand('.hive', 'padding', 1, cssRules().filter((r) => !r.media));
+    expect(720 - 2 * hive).toBeGreaterThanOrEqual(ROW);
   });
 
   it('keeps the first Zodiac rows on the first screen below 800px tall', () => {
     const gap = length('.side', 'gap');
     // A breather's: the calm line on top, then the Stone bar and Multiplicatio in the panel.
     const head = LINE + gap + inspectorBox() + gap + shorthand('.side > .panel', 'padding') + 2 * (LINE + 0.25 * REM) + THEAD;
-    expect(head + 3 * length('.side', '--zodiac-row')).toBeLessThanOrEqual(768 - ABOVE - below());
+    expect(head + 3 * length('.side', '--zodiac-row')).toBeLessThanOrEqual(room(1280, 768));
+  });
+});
+
+/** The side column at half screen (spec 16), as the stylesheet sets it from 768×600 up. */
+describe('the side column at half screen', () => {
+  const DESKTOP = '@media (min-width: 48rem) and (min-height: 37.5rem)';
+  const PHONE = '@media (max-width: 47.99rem), (max-height: 37.49rem)';
+  const rules = (sel: string, media?: string) =>
+    cssRules()
+      .filter((r) => r.media === media && r.sel.split(',').map((x) => x.trim()).includes(sel))
+      .map((r) => r.body)
+      .join(';');
+
+  it('gives the Inspector all the height the panel leaves, at least 6.5rem, whatever it reads', () => {
+    expect(rules('.side .inspector', DESKTOP)).toMatch(/flex:\s*1 1 0(;|$)/);
+    expect(rules('.side .inspector', DESKTOP)).toMatch(/min-height:\s*6\.5rem/);
+    expect(rules('.side .inspector', DESKTOP)).toMatch(/height:\s*auto/);
+    // The panel keeps its own height, so the Zodiac stands where the Inspector ends.
+    expect(rules('.side > .panel', DESKTOP)).toMatch(/flex:\s*none/);
+  });
+
+  it('sets the Zodiac at body size again, as spec 13 shrank it', () => {
+    expect(rules('.side .zodiac', DESKTOP)).not.toMatch(/font-size/);
+  });
+
+  it('starts the report banner clear of the path letters: right of their column, below their row on phones', () => {
+    const strip = rules('.paths-strip');
+    const stripLeft = parseFloat(strip.match(/left:\s*([\d.]+)rem/)![1]!);
+    // A letter's button: its min-width and its 1px borders.
+    const letter = parseFloat(rules('.paths-strip button').match(/min-width:\s*([\d.]+)rem/)![1]!);
+    const left = parseFloat(rules('.map .report-banner', DESKTOP).match(/left:\s*([\d.]+)rem/)![1]!);
+    expect(left).toBeGreaterThanOrEqual(stripLeft + letter + 0.25);
+    const rowTop = parseFloat(rules('.paths-strip', PHONE).match(/top:\s*([\d.]+)rem/)![1]!);
+    const top = parseFloat(rules('.report-banner', PHONE).match(/top:\s*([\d.]+)rem/)![1]!);
+    // A row of letters: the body's line and the buttons' padding and borders.
+    expect(top).toBeGreaterThanOrEqual(rowTop + 1.35 + 0.1 + 0.125 + 0.25);
   });
 });
