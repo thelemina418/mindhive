@@ -13,7 +13,7 @@ import { apply, initialState, keyOf, type GameState, type Hex } from '../engine/
 
 const SHOWS = { spirit: true, jelly: true, goal: true, target: true, swarm: true };
 
-const ledger = (s: GameState): string => render(<Ledger state={s} spirit={D(0)} shows={SHOWS} acting onSwarm={() => {}} />);
+const ledger = (s: GameState): string => render(<Ledger state={s} spirit={D(0)} shows={SHOWS} onSwarm={() => {}} />);
 
 /** The Ledger over `s` with `honey`, as markup, every value's own text cut out. */
 const shape = (s: GameState, honey: Num): string => ledger({ ...s, honey }).replace(/<span class="value">[^<]*<\/span>/g, '<span class="value"></span>');

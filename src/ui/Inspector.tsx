@@ -14,14 +14,13 @@ import {
   pointsLit,
   supernalThreshold,
   reachesTarget,
-  isTargetable,
   isPath,
   isDecan,
   isPlanet,
   isQueenItem,
   isSign,
   signInfo,
-  targetUnlocked,
+  permits,
   CATALOGUE,
   HEART,
   isMapped,
@@ -222,14 +221,14 @@ function diverting(k: CellKey, rates: HiveRates): string[] {
  * `Target` on a qliphah that may be targeted other than the target itself;
  * nothing anywhere else, nor while an honesty report is owed. No control
  * clears the target (spec 16): the player changes it only by targeting
- * another. In a focus session or a breather it is drawn disabled (spec 11):
- * targeting waits for tending.
+ * another. In a focus session, a breather or the bivouac it is drawn
+ * disabled (spec 11): targeting waits for tending.
  */
 function TargetControl({ state, cell, dispatch, now }: { state: GameState; cell: Hex; dispatch: (action: Action) => void; now: () => number }) {
-  if (state.honesty) return null;
-  const waits = !targetUnlocked(state);
-  const { target } = state.hive;
-  if ((target && keyOf(target) === keyOf(cell)) || !isTargetable(state.hive, cell)) return null;
+  const permit = permits(state, { type: 'target', cell });
+  // Refused (not targetable, or the target already) or waiting on the report: no control at all.
+  if (permit !== true && ('refused' in permit || permit.waits === 'report')) return null;
+  const waits = permit !== true;
   return (
     <button type="button" disabled={waits} onClick={waits ? undefined : () => dispatch({ type: 'target', cell, at: now() })}>
       Target

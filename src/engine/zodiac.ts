@@ -107,13 +107,13 @@ export function affordableCounts(state: Pick<GameState, 'unsealed' | 'zodiac' | 
 
 /**
  * Buys one level of `sign`, spending exactly its cost, or with `max` as many
- * as honey covers (`maxBuy`). Refused outside tending, with an honesty report
- * owed (honey not yet earned can't be spent), on a sealed sign, on one with no
- * cost, or when honey is short of the next level: the very same state comes
- * back.
+ * as honey covers (`maxBuy`). When it may be bought is `permits`'s (tending,
+ * no honesty report owed: honey not yet earned can't be spent); refused on a
+ * sealed sign, on one with no cost, or when honey is short of the next level:
+ * the very same state comes back.
  */
 export function buySign(state: GameState, sign: Sign, max = false): GameState {
-  if (state.session.mode !== 'tending' || state.honesty || !signAffordable(state, sign)) return state;
+  if (!signAffordable(state, sign)) return state;
   const cost = signCost(state, sign)!;
   const { count, left } = max ? affordLevels(state.honey, TUNING.zodiac.costGrowth, levelCost(state, sign)) : { count: 1, left: sub(state.honey, cost) };
   return { ...state, honey: left, zodiac: { ...state.zodiac, [sign]: (state.zodiac[sign] ?? 0) + count } };

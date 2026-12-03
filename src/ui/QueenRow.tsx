@@ -1,5 +1,4 @@
-import { gte } from '../engine/num';
-import { QUEEN_ITEMS, queenCost, type Action, type GameState, type QueenItem } from '../engine/engine';
+import { permits, QUEEN_ITEMS, queenCost, type Action, type GameState, type QueenItem } from '../engine/engine';
 import { glanceHandlers } from './glance';
 import { queenReadout } from './queenReadout';
 
@@ -23,12 +22,12 @@ export interface QueenRowProps {
  * one place it is spent (spec 13, ADR 0010). Gold and ground only: hue is reserved for elements.
  */
 export function QueenRow({ state, dispatch, now, onSelect, onPreview }: QueenRowProps) {
-  const buying = state.bivouac;
   return (
     <ol class="queen" aria-label="Queen row">
       {QUEEN_ITEMS.map((info) => {
         const cost = queenCost(state, info.item);
-        const affordable = buying && cost !== null && gte(state.royalJelly, cost);
+        // The engine permits a level bought only in the bivouac, with jelly to cover it.
+        const affordable = permits(state, { type: 'buyQueen', item: info.item, max: false }) === true;
         return (
           <li key={info.item}>
             <button

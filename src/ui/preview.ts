@@ -4,7 +4,7 @@
  * placement. Pure, and memoised per hovered cell, so a sweep across Rubedo's
  * 91 cells routes each layout once.
  */
-import { apply, hiveRates, isFree, keyOf, pathCells, type Action, type ActivePath, type GameState, type Hex, type HiveRates, type Producing, type SigilKind, type Variety } from '../engine/engine';
+import { apply, hiveRates, isFree, keyOf, pathCells, type Action, type Intent, type ActivePath, type GameState, type Hex, type HiveRates, type Producing, type SigilKind, type Variety } from '../engine/engine';
 import { div, fmtRate, gt, type Num } from '../engine/num';
 import type { Picked } from './App';
 
@@ -25,15 +25,18 @@ export interface PlacementPreview {
 export type PathsPreview = Pick<PlacementPreview, 'lit' | 'strengthened' | 'through' | 'broken'>;
 
 /**
- * The action that puts `held` on `cell`, as the map sends it: `place` or
- * `placeSigil` from an allowance, `move` to a free cell or `swap` with an
- * occupied one from the hive.
+ * The intent that puts `held` on `cell`, as the map asks and sends it:
+ * `place` or `placeSigil` from an allowance, `move` to a free cell or `swap`
+ * with an occupied one from the hive.
  */
-export function placing(state: GameState, held: Picked, cell: Hex, at: number): Action {
-  if (held.from === 'allowance') return { type: 'place', variety: held.variety, cell, at };
-  if (held.from === 'sigils') return { type: 'placeSigil', sigil: held.sigil, cell, at };
-  return isFree(state.hive, cell) ? { type: 'move', from: held.cell, to: cell, at } : { type: 'swap', a: held.cell, b: cell, at };
+export function placingIntent(state: GameState, held: Picked, cell: Hex): Intent {
+  if (held.from === 'allowance') return { type: 'place', variety: held.variety, cell };
+  if (held.from === 'sigils') return { type: 'placeSigil', sigil: held.sigil, cell };
+  return isFree(state.hive, cell) ? { type: 'move', from: held.cell, to: cell } : { type: 'swap', a: held.cell, b: cell };
 }
+
+/** `placingIntent` sent at `at`. */
+export const placing = (state: GameState, held: Picked, cell: Hex, at: number): Action => ({ ...placingIntent(state, held, cell), at });
 
 /** What a hold from off the hive holds, its variety or its sigil; null for whatever is on a cell. */
 export const offHive = (held: Picked): Variety | SigilKind | null =>

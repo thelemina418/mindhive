@@ -3,7 +3,7 @@ import type { Hive, Planet } from './hive';
 import { move, place, placeSigil, remove, swap } from './placement';
 import { hiveRates, type Producing } from './routing';
 import { TUNING } from './tuning';
-import { setTarget, targetUnlocked } from './target';
+import { setTarget } from './target';
 import { absorbing, autoTargeted, conquer, unabsorbed } from './conquest';
 import { markSeen, reveal } from './grimoire';
 import { archiveHabit, createHabit, reattune, renameHabit, restoreHabit, setIntention } from './habits';
@@ -18,7 +18,7 @@ import { autoSwarm, setAutoSwarm } from './auto-swarm';
 import { seeFinale } from './finale';
 import { seeOpening } from './opening';
 import { buyDecan, revealDecans } from './decans';
-import { IN_THE_BIVOUAC } from './bivouac';
+import { permits } from './permits';
 import { earn, sessionHabitPlanet, type Action, type GameState, type Mode } from './state';
 
 export * from './hive';
@@ -30,7 +30,8 @@ export * from './state';
 export type { ActivePath } from './paths';
 export { chokmahCell, endPlaced, touchingPairs, MALKUTH_RING, pathCells } from './paths';
 export { isFree, placedCount, placedSigils, remaining, remainingSigils, sigilAllowance } from './placement';
-export { reachesTarget, canTarget, isTargetable, motesOf, targetUnlocked, type Mote } from './target';
+export { reachesTarget, isTargetable, motesOf, type Mote } from './target';
+export { canTarget, permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { abyssDrawn, arcOf, arcReached, fillsStone, inRubedo, inTheAbyss, arcRules, isMapped, type ArcRules } from './arc';
 export { abyssReached, goal, goalHint, GOAL_SANCTUMS, GOALS, pointLitMovedGoal, ringFallen, ringFallMovedGoal, rubedoHive, sanctumReached } from './goal';
 export { cheapestQueenItem, isQueenItem, spendOnCheapestQueen, QUEEN_ITEMS, queenConquest, queenCost, queenEffect, queenMaxBuy, queenMultiplier, type QueenItemInfo } from './queen';
@@ -69,13 +70,13 @@ const settle = (state: GameState): GameState => reveal(revealDecans(state));
 
 /**
  * Applies one action, then reveals any decan and Grimoire concept the result shows.
- * An action that changes nothing returns the very same state; each is a
- * no-op when illegal.
+ * An action that changes nothing returns the very same state, as does one
+ * `permits` does not allow now.
  */
 export const apply = (state: GameState, action: Action): GameState => settle(applyAction(state, action));
 
 function applyAction(state: GameState, action: Action): GameState {
-  if (state.bivouac && !IN_THE_BIVOUAC[action.type]) return state;
+  if (permits(state, action) !== true) return state;
   switch (action.type) {
     case 'beginFocus':
       return begun(state, (s) => beginFocus(s, action.habit, action.minutes, action.at, action.hour));
@@ -89,7 +90,7 @@ function applyAction(state: GameState, action: Action): GameState {
     case 'resume':
       return pauseFocus(state, action.type === 'pause');
     case 'dismiss':
-      return state.report && !state.honesty ? { ...state, report: null } : state;
+      return { ...state, report: null };
     case 'answerHonesty':
       return action.working ? autoSwarmThenBuy(answerHonesty(state, true), action.at) : answerHonesty(state, false);
     case 'takeBreather':
@@ -127,10 +128,8 @@ function applyAction(state: GameState, action: Action): GameState {
       return layout(state, (h) => swap(h, action.a, action.b));
     case 'remove':
       return layout(state, (h) => remove(h, action.cell));
-    // The target lives on the hive, so it is locked outside tending like the
-    // layout, and while a report is owed, so held diversion reaches its target.
     case 'target':
-      return targetUnlocked(state) ? layout(state, (h) => setTarget(h, action.cell)) : state;
+      return layout(state, (h) => setTarget(h, action.cell));
     // One level, or with `max` as many as honey covers.
     case 'buySign':
       return buySign(state, action.sign, action.max);
@@ -145,10 +144,9 @@ function applyAction(state: GameState, action: Action): GameState {
       return swarm(state, action.at);
     case 'found':
       return found(state);
-    // A setting, so allowed at any time; it buys nothing itself.
+    // The standing settings: they buy, swarm and divert nothing themselves.
     case 'setAutoBuy':
       return state.autoBuy === action.on ? state : { ...state, autoBuy: action.on };
-    // A setting, but tending only; it swarms nothing itself.
     case 'setAutoSwarm':
       return setAutoSwarm(state, action.setting);
     // Settings, allowed at any time: Overrun is read when the session would end.
@@ -156,9 +154,8 @@ function applyAction(state: GameState, action: Action): GameState {
       return state.overrun === action.on ? state : { ...state, overrun: action.on };
     case 'setMute':
       return state.mute === action.on ? state : { ...state, mute: action.on };
-    // A setting, but locked like the target: tending only, never with a report owed.
     case 'setTithe':
-      return !targetUnlocked(state) || state.tithe === action.tithe ? state : { ...state, tithe: action.tithe };
+      return state.tithe === action.tithe ? state : { ...state, tithe: action.tithe };
     // Leaving the finale: a click or any key while it shows.
     case 'seeFinale':
       return seeFinale(state);
@@ -176,11 +173,10 @@ function applyAction(state: GameState, action: Action): GameState {
 const autoSwarmThenBuy = (state: GameState, at: number): GameState => autoBuy(autoSwarm(state, at));
 
 /**
- * Changes the layout, only while tending (placement is locked in focus and
- * breathers). An illegal change returns the very same state.
+ * Changes the layout (or the target), the hive choosing a target if it has
+ * none. An illegal change returns the very same state.
  */
 function layout(state: GameState, change: (hive: Hive) => Hive): GameState {
-  if (state.session.mode !== 'tending') return state;
   const hive = change(state.hive);
   return hive === state.hive ? state : withTarget({ ...state, hive });
 }

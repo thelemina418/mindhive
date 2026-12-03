@@ -1,5 +1,5 @@
 import type { Signal } from '@preact/signals';
-import { showsFinale, showsOpening, absorbedShare, fogReadout, availableVarieties, canSwarm, canTarget, CATALOGUE, disclosure, fillsStone, goalHint, grimoireEntries, hiveRates, isDecan, isFree, isPath, isSign, isPlanet, keyOf, motesOf, pointsLit, remaining, stoneStage, remainingSigils, reattunementOpen, type GameState, type Hex, type Planet, type SigilKind, type Variety } from '../engine/engine';
+import { showsFinale, showsOpening, absorbedShare, fogReadout, availableVarieties, CATALOGUE, disclosure, fillsStone, goalHint, grimoireEntries, hiveRates, isDecan, isPath, isSign, isPlanet, keyOf, motesOf, permits, pointsLit, remaining, stoneStage, remainingSigils, reattunementOpen, waitsFor, type GameState, type Hex, type Planet, type SigilKind, type Variety } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
 import { fitInspectorRef } from './inspectorFit';
@@ -12,7 +12,7 @@ import { PathsStrip } from './PathsStrip';
 import { ArcBlock } from './ArcBlock';
 import { highlightedPaths } from './highlight';
 import { HeldGlyph } from './HeldGlyph';
-import { honeyChange, offHive, placementPreview, placing } from './preview';
+import { honeyChange, offHive, placementPreview, placing, placingIntent } from './preview';
 import { ZodiacTab } from './ZodiacTab';
 import { QueenRow } from './QueenRow';
 import { StoneBar } from './Stone';
@@ -61,17 +61,14 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   // The bivouac (spec 13): between a swarm and the founding, the next hive drawn faintly as founding would deploy it.
   const bivouac = s.bivouac;
   const drawn: GameState = bivouac ? { ...s, hive: bivouacHive(s) } : s;
-  // Placement is locked outside tending, and in the bivouac: nothing is picked, nothing dispatched.
-  const tending = s.session.mode === 'tending' && !bivouac;
-  const held = tending ? picked.value : null;
+  // While placing waits (focus, a breather, the bivouac), nothing is picked and nothing dispatched.
+  const arranging = waitsFor(s, 'place') === null;
+  const held = arranging ? picked.value : null;
   // A glyph being dragged is shown as picked up, with the cells it can go to.
-  const shown = tending ? (drag.value ?? held) : null;
+  const shown = arranging ? (drag.value ?? held) : null;
 
-  /** Whether `glyph` can go to `cell`: a free cell, or another glyph or sigil to swap with when it comes from the hive. */
-  const canGo = (glyph: Picked, cell: Hex) =>
-    isFree(s.hive, cell) || (glyph.from === 'cell' && keyOf(glyph.cell) !== keyOf(cell) && !!s.hive.contents[keyOf(cell)]);
-
-  /** How many more of `sigil` the hive's sigil allowance lets the player place. */
+  /** Whether `glyph` can go to `cell` now: the engine permits placing, moving or swapping it there. */
+  const canGo = (glyph: Picked, cell: Hex) => permits(s, placingIntent(s, glyph, cell)) === true;
 
   /**
    * Sends `place` for a glyph from the allowance, `placeSigil` for a sigil from
@@ -80,16 +77,16 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
    */
   const placeOrMove = (glyph: Picked, cell: Hex) => dispatch(placing(s, glyph, cell, now()));
 
-  /** Targets `cell` (spec 15): as the Inspector's Target, tending only and never with a report owed, and not the target already. */
+  /** Targets `cell` (spec 15), as the Inspector's Target: only when the engine permits it. */
   const onTarget = (cell: Hex) => {
-    if (bivouac || !canTarget(s, cell) || (s.hive.target && keyOf(s.hive.target) === keyOf(cell))) return;
+    if (permits(s, { type: 'target', cell }) !== true) return;
     dispatch({ type: 'target', cell, at: now() });
   };
 
-  /** A double-click on `cell`: it targets a qliphah (spec 15) and, in tending, picks up a glyph or sigil (spec 16). */
+  /** A double-click on `cell`: it targets a qliphah (spec 15) and, while arranging, picks up a glyph or sigil (spec 16). */
   const onDouble = (cell: Hex) => {
     onTarget(cell);
-    if (tending && s.hive.contents[keyOf(cell)]) picked.value = { from: 'cell', cell };
+    if (arranging && s.hive.contents[keyOf(cell)]) picked.value = { from: 'cell', cell };
   };
 
   const onCell = (cell: Hex, touch = false) => {
@@ -99,7 +96,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
     // Any click on a cell inspects it, in every mode; picking and placing follow.
     inspected.value = cell;
     if (again) onTarget(cell);
-    if (!tending) return;
+    if (!arranging) return;
     // A glyph or a sigil: either is picked up, moved and swapped alike.
     const glyph = s.hive.contents[keyOf(cell)];
     if (glyph && held?.from === 'cell' && canGo(held, cell)) {
@@ -122,7 +119,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   };
 
   const onPick = (variety: Variety) => {
-    if (!tending) return;
+    if (!arranging) return;
     if (held?.from === 'cell') {
       // A glyph picked up from the hive goes back to the allowance.
       dispatch({ type: 'remove', cell: held.cell, at: now() });
@@ -136,7 +133,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
 
   /** Picks a sigil from its allowance, as `onPick` does a glyph. */
   const onPickSigil = (sigil: SigilKind) => {
-    if (!tending) return;
+    if (!arranging) return;
     if (held?.from === 'cell') {
       dispatch({ type: 'remove', cell: held.cell, at: now() });
       picked.value = null;
@@ -148,16 +145,16 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   };
 
   /**
-   * Any click on a planet of the row shows it in the Inspector. In tending it
+   * Any click on a planet of the row shows it in the Inspector. While arranging it
    * takes back a glyph picked up from the hive, or picks up the planet's one
    * variety; a planet with several expands to them (it is the one inspected),
    * and a second click folds it again.
    */
   const onPlanet = (planet: Planet) => {
     const varieties = availableVarieties(s, planet);
-    const folds = tending && held?.from !== 'cell' && varieties[1] !== undefined && inspected.value === planet;
+    const folds = arranging && held?.from !== 'cell' && varieties[1] !== undefined && inspected.value === planet;
     inspected.value = folds ? null : planet;
-    if (!tending) return;
+    if (!arranging) return;
     if (held?.from === 'cell') {
       dispatch({ type: 'remove', cell: held.cell, at: now() });
       picked.value = null;
@@ -166,9 +163,9 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
     }
   };
 
-  /** Pressing on a glyph or sigil starts a drag of it, during tending. */
+  /** Pressing on a glyph or sigil starts a drag of it, while placing waits for nothing. */
   const onDragStart = (source: Picked) => {
-    if (!tending) return;
+    if (!arranging) return;
     if (source.from === 'allowance' && remaining(s, CATALOGUE[source.variety].planet) <= 0) return;
     if (source.from === 'sigils' && remainingSigils(s, source.sigil) <= 0) return;
     drag.value = source;
@@ -176,7 +173,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
 
   /** Releasing a drag over `cell` places or moves the glyph there, if the cell is free. */
   const onDrop = (cell: Hex) => {
-    const source = tending ? drag.value : null;
+    const source = arranging ? drag.value : null;
     if (!source || !canGo(source, cell)) return;
     placeOrMove(source, cell);
     picked.value = null;
@@ -185,7 +182,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
 
   /** Releasing a drag from the hive over the planet row takes the glyph off, back into the allowance. */
   const onReturn = () => {
-    const source = tending ? drag.value : null;
+    const source = arranging ? drag.value : null;
     if (source?.from !== 'cell') return;
     dispatch({ type: 'remove', cell: source.cell, at: now() });
     picked.value = null;
@@ -217,8 +214,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   });
   const previewed = preview ? [...preview.lit, ...preview.strengthened, ...preview.through].map((p) => p.path) : [];
   // The swarm confirmation, only while a swarm is possible; outside it Swarm and Auto-swarm are drawn disabled.
-  const swarmable = shows.has('swarm') && canSwarm(s);
-  const acting = tending && s.honesty === null;
+  const swarmable = shows.has('swarm') && permits(s, { type: 'swarm' }) === true;
   // Every mode but tending and the bivouac: focus or a breather.
   const producingNow = s.session.mode !== 'tending';
   // The Almanac and the Grimoire open in place of the map and the column, once disclosed.
@@ -264,7 +260,6 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         state={s}
         spirit={rates.spirit}
         shows={{ spirit: shows.has('spirit'), jelly: shows.has('jelly'), goal: shows.has('goal'), target: shows.has('target'), swarm: shows.has('swarm') }}
-        acting={acting}
         onSwarm={() => swarming && (swarming.value = true)}
         onHoney={() => (inspected.value = HEART)}
         onJelly={() => (inspected.value = 'queen')}
@@ -277,9 +272,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
         <ArcBlock state={s} />
         <PlanetRow
           state={drawn}
-          tending={tending}
           picked={shown && offHive(shown)}
-          expanded={tending && isPlanet(selected) ? selected : null}
+          expanded={isPlanet(selected) ? selected : null}
           onPlanet={onPlanet}
           onPick={onPick}
           onDragStart={(variety) => onDragStart({ from: 'allowance', variety })}
@@ -348,7 +342,6 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
                 <StandingSettings
                   state={s}
                   shows={{ tithe: shows.has('target'), autoBuy: shows.has('autoBuy'), autoSwarm: shows.has('autoSwarm') }}
-                  acting={acting}
                   onTithe={(tithe) => dispatch({ type: 'setTithe', tithe, at: now() })}
                   onAutoBuy={(on) => dispatch({ type: 'setAutoBuy', on, at: now() })}
                   onAutoSwarm={() => (inspected.value = 'autoSwarm')}

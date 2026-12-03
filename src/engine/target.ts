@@ -56,17 +56,12 @@ export function reachesTarget(hive: Hive, cell: Hex): boolean {
   return (apart >= 1 && apart <= (info.reach ?? 1)) || (!!info.charges && chargesInto(hive, cell, target));
 }
 
-/** Whether the target may change now: in tending, with no honesty report owed (its held diversion is for the target). */
-export const targetUnlocked = (state: Pick<GameState, 'session' | 'honesty'>): boolean =>
-  state.session.mode === 'tending' && !state.honesty;
-
-/** Whether the player may target `cell` now: the target unlocked, and `cell` targetable (`isTargetable`). */
-export const canTarget = (state: Pick<GameState, 'hive' | 'session' | 'honesty'>, cell: Hex): boolean =>
-  targetUnlocked(state) && isTargetable(state.hive, cell);
+/** Whether targeting `cell` changes the target: it is targetable (`isTargetable`) and not the target already. */
+export const retargets = (hive: Hive, cell: Hex): boolean => isTargetable(hive, cell) && !(hive.target && keyOf(hive.target) === keyOf(cell));
 
 /** Makes `cell` the target, replacing any other. Unchanged when it cannot be targeted or already is. */
 export function setTarget(hive: Hive, cell: Hex): Hive {
-  if (!isTargetable(hive, cell) || (hive.target && keyOf(hive.target) === keyOf(cell))) return hive;
+  if (!retargets(hive, cell)) return hive;
   return { ...hive, target: cell };
 }
 

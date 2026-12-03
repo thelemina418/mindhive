@@ -7,7 +7,7 @@ import { Ledger } from './Ledger';
 import { ConquestEntry } from './ConquestEntry';
 import { D } from '../engine/num';
 import { findAll, textContent } from './vnode.test-helper';
-import { advance, apply, hiveRates, initialState, type Action, type GameState, type Hex } from '../engine/engine';
+import { advance, apply, cellsWithin, hiveRates, initialState, isTargetable, keyOf, type Action, type GameState, type Hex } from '../engine/engine';
 import { hiddenFocus, startFocus } from '../engine/focus.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
@@ -151,6 +151,17 @@ describe('targeting from the Inspector', () => {
     expect(sent).toEqual([]);
   });
 
+  it('draws Target disabled in the bivouac, as in focus, dispatching nothing (#159)', () => {
+    const sent: Action[] = [];
+    const bivouac = apply({ ...initialState(), unsealed: ['Mercury', 'Venus'] }, { type: 'swarm', at: 0 });
+    expect(bivouac.bivouac).toBe(true);
+    const cell = cellsWithin(2).find((c) => isTargetable(bivouac.hive, c) && keyOf(c) !== (bivouac.hive.target && keyOf(bivouac.hive.target)))!;
+    const target = ui(bivouac, cell, sent).button('Target')!;
+    expect(target.props.disabled).toBe(true);
+    (target.props.onClick as (() => void) | undefined)?.();
+    expect(sent).toEqual([]);
+  });
+
   it('offers no Target on a qliphah not bordering the hive, or on a glyph', () => {
     expect(ui(initialState(), { q: 0, r: -2 }).button('Target')).toBeUndefined();
     expect(ui(puzzle(), A).button('Target')).toBeUndefined();
@@ -219,7 +230,7 @@ describe('conquest progress', () => {
 
   it('sits in the ledger beside honey, before royal jelly and Spirit', () => {
     const shows = { spirit: true, jelly: true, goal: true, target: true, swarm: false };
-    const tree = Ledger({ state: halfway(), spirit: D(1), shows, acting: true, onSwarm: () => {} });
+    const tree = Ledger({ state: halfway(), spirit: D(1), shows, onSwarm: () => {} });
     const names = findAll(tree, (n) => n.props.class === 'name').map(textContent);
     expect(names.slice(0, 4)).toEqual(['Honey', 'Conquest', 'Royal jelly', 'Spirit']);
   });
