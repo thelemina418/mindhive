@@ -1,8 +1,9 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
-import type { Action, Concept, GameState, Hex, LocalDay, PathName, SigilKind, Variety } from '../engine/engine';
+import type { Action, Concept, GameState, Hex, LocalDay, PathName } from '../engine/engine';
 import type { BeginDraft } from './BeginFocusDialog';
 import type { Pointer } from './HeldGlyph';
 import type { Inspected } from './Inspector';
+import type { Picked } from './hold';
 import type { SaveControlsProps } from './SaveControls';
 import type { Viewport } from './viewport';
 
@@ -53,8 +54,4 @@ export interface AppProps {
 /** The views the screen can show. */
 export type View = 'hive' | 'almanac' | 'grimoire';
 
-/** A glyph picked up from the allowance, a sigil from its allowance, or whatever is on a cell of the hive. */
-export type Picked =
-  | { readonly from: 'allowance'; readonly variety: Variety }
-  | { readonly from: 'sigils'; readonly sigil: SigilKind }
-  | { readonly from: 'cell'; readonly cell: Hex };
+export type { Picked };

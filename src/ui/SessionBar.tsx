@@ -2,7 +2,7 @@ import type { Signal } from '@preact/signals';
 import { breatherLength, elapsedSeconds, habitById, hasUnseen, pastPlanSeconds, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, TUNING, type Action, type GameState } from '../engine/engine';
 import { BeginFocusDialog, beginFromDraft, isOpen, reopenDraft, type BeginDraft } from './BeginFocusDialog';
 import { wholeMinutes } from './format';
-import type { View } from './App';
+import type { View } from './appProps';
 
 /** The clock as `M:SS`, rounded up to the whole second (a count-up passes whole seconds already); minutes run past 60. */
 export function timer(seconds: number): string {

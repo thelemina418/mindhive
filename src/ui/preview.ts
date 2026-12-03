@@ -6,7 +6,7 @@
  */
 import { apply, hiveRates, isFree, keyOf, pathCells, type Action, type Intent, type ActivePath, type GameState, type Hex, type HiveRates, type Producing, type SigilKind, type Variety } from '../engine/engine';
 import { div, fmtRate, gt, type Num } from '../engine/num';
-import type { Picked } from './App';
+import type { Picked } from './hold';
 
 export interface PlacementPreview {
   /** Paths the placement would make active, as they would stand. */
