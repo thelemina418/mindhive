@@ -18,12 +18,13 @@ The current values of `TUNING.resistance.Nigredo`, each × `swarmFactor`^swarms.
 ## Hive physics
 
 - The engine computes output **analytically**: rates per second, recalculated whenever the layout changes. On-screen pulses illustrate the computed routes; they are not the simulation.
-- Each source's qi takes its **route**, the shortest occupied chain to the Heart. Ties are broken by a fixed hex-direction order, E, NE, NW, W, SW, SE: among equal-length routes, the one through the earlier direction at the earliest step wins. Routes and the pace players' chains use the one search, `shortestChain` in `src/engine/hive.ts`.
+- Each source's qi takes its **route**, the shortest occupied chain to the Heart. Ties are broken by a fixed hex-direction order, E, NE, NW, W, SW, SE: among equal-length routes, the one through the earlier direction at the earliest step wins. The router and both pace players find routes with the one search, `shortestChain` in `src/engine/hive.ts`.
 - Every glyph on a route applies its principle once to the qi passing through.
 - Qi from a stranded source produces no honey.
 - **Tint**: glyphs tint passing qi with their element, and the last tint wins. Raw qi becomes honey at ×1. Tinted qi becomes honey at ×1 plus its element's triplicity bonus.
 - **Zodiac**: a planet's sign levels add into one multiplier, `1 + 0.25 × levels`. It applies once to the qi on every route that passes one of that planet's glyphs, at the first of them the qi meets. Sulphur's ×2 is separate and compounds for every Sol on the route.
-- **Conquest**: in tending, the player targets one qliphah bordering the hive. Each glyph bordering the target diverts 25% of the qi passing through it into the target's resistance. A qliphah drains the qi of the glyphs bordering it, but never takes cells back. A conquered cell belongs to the hive until the next swarm. Sanctums stay conquered permanently. The Inspector ends each glyph whose drain or diversion is non-zero with one conquest line: `Drain 20% · Diverting 0.25 qi/s` beside the target, `Drain 20%` alone elsewhere (#40).
+- **Conquest**: in tending, the player targets one qliphah bordering the hive. Each glyph bordering the target diverts 25% of the qi passing through it into the target's resistance. A qliphah drains the qi of the glyphs bordering it, but never takes cells back. A conquered cell belongs to the hive until the next swarm. Sanctums stay conquered permanently.
+- **Inspector**: each glyph whose drain or diversion is non-zero ends with one conquest line, `Drain 20% · Diverting 0.25 qi/s` beside the target, `Drain 20%` alone elsewhere (spec 04).
 - **Resistance**: ring 1 is 1 000 and ring 2 is 8 000. The ♀ sanctum is 42 000 (×5.25) and the ☿ sanctum 24 000 (×3) (re-derived by #135, once the plain player worked a ☉ habit; #133, when paths began to light by contact, had ring 2 at 7 000 and ♀ at 21 500; #89, when the hive began to target for itself after every conquest, had ring 2 at 10 000 and ♀ at 20 000, and before it both were 18 000). The ☿ sanctum borders two ring-1 cells and the ♀ sanctum one.
 
 ## Starting varieties
@@ -62,4 +63,4 @@ Sigil allowance comes only from conquest milestones. The ☿ sanctum grants the 
 - Breather length is credited time ÷ 5, from a 5-minute minimum to a 15-minute maximum.
 - During a breather, the whole hive runs ×2, Luna releases its Tide, and the Resh path extends the breather.
 - A breather pays out only if completed. Its result appears the next time the app is opened.
-- The end-of-session summary and the breather's result show in tending above the next actions, with no `Continue` button, until the next focus session or breather begins (#22).
+- The last session's or breather's report shows as a banner across the top of the map on returning to tending, once the honesty question is answered. It stays, with no timer, until × dismisses it or the next focus session or breather begins; nothing has to be clicked to go on (spec 13, which replaced spec 03's `Continue`).

@@ -30,7 +30,7 @@ A ticket is **pace-moving** if it touches anything on the `npm run test:pace` ro
 
 ## Build log
 
-`docs/build-log.md` is append-only history: one `## NN: <spec>` section per spec, one `### #N <title>` entry per ticket under it (`#N` stands alone for a one-ticket spec). Docs cite it as evidence ("the scan is in the build log, #48"). Don't follow it as a procedure, and don't read a current rule from it: a later entry may have replaced an earlier one. Never rewrite or remove an entry, and keep it one file. A correction goes in a new entry.
+`docs/build-log.md` is append-only history, one section per spec or ticket. New entries take a `### #N <title>` heading under their spec's `## NN: <spec>` section. Docs cite it as evidence ("the scan and both players' reports are in `docs/build-log.md` (#48)"). Don't follow it as a procedure, and don't read a current rule from it: a later entry may have replaced an earlier one. Never rewrite or remove an entry, and keep it one file. A correction goes in a new entry.
 
 Where procedure and current rules live instead:
 
@@ -54,7 +54,7 @@ An entry for a re-derivation (the one ticket per spec that owns it) adds:
 - **What was decided, and why**: the values tried, and why the chosen ones won.
 - **Pace**: the plain player's credited hours and hives per seed, old → new, then **Met** (or which window is missed), and the searching player's guard runs.
 - **Pins re-recorded**: which test files and describe blocks.
-- **Scan method**: the committed commands from ADR 0005's "How to re-derive", as run (`npm run pace -- --hours … --seeds … --override …`, `npm run pace -- --print-pins`), with the grid's table pasted as printed. Not scripts outside the repo.
+- **Scan method**: the commands from ADR 0005's "How to re-derive" as run, with their arguments, and the grid's table pasted as printed. Not scripts outside the repo.
 
 Review fixes go under the ticket's entry as **Review fixes**, one bullet each.
 
