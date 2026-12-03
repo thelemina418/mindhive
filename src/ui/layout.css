@@ -406,6 +406,13 @@ button.clock:focus-visible {
   line-height: 1.35;
 }
 
+/* On phones the path letters are a row across the map's top: the banner starts below it (spec 16). */
+@media (max-width: 47.99rem), (max-height: 37.49rem) {
+  .report-banner {
+    top: 2.25rem;
+  }
+}
+
 /* The side column: the calm line in a breather, the docked Inspector, then the panel. */
 .side {
   display: flex;

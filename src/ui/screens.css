@@ -97,7 +97,9 @@
     margin-top: 0.25rem;
   }
 
+  /* Right of the path letters' column (spec 16), so it covers none of them. */
   .map .report-banner {
+    left: 2.5rem;
     right: calc(var(--side-width) + 2rem);
   }
 
@@ -115,9 +117,23 @@
     pointer-events: auto;
   }
 
-  /* A little room round the panel's text, so the map's lines never run up against it. */
+  /* A little room round the panel's text, so the map's lines never run up against it. It keeps its own height. */
   .side > .panel {
+    flex: none;
     padding: 0.5rem;
+  }
+
+  /*
+   * The Inspector takes all the height the panel leaves (spec 16): from the
+   * window, never from what it reads, so the Zodiac under it never moves. It
+   * keeps 6.5rem at least, is cut to whole lines (`--inspector-lines`, set by
+   * the column as it is sized), and scrolls only what truly overflows.
+   */
+  .side .inspector {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 6.5rem;
+    max-height: var(--inspector-lines, none);
   }
 
   /*
@@ -128,7 +144,7 @@
    */
   .side {
     gap: 0.5rem;
-    --zodiac-row: 1.2rem;
+    --zodiac-row: 1.5rem;
   }
 
   /* The panel's readout lines (the breather note, the Stone bar) set close. */
@@ -136,11 +152,10 @@
     margin: 0 0 0.25rem;
   }
 
+  /* At body size (spec 16), as the rest of the column reads. */
   .side .zodiac {
     margin: 0;
     border-spacing: 0.125rem;
-    font-size: 0.8rem;
-    line-height: 1.2;
   }
 
   .side .zodiac button {

@@ -1,6 +1,7 @@
 import { fmt, fmtRate, gt, lt, lte, toNumber, type Num } from '../engine/num';
 import { AutoSwarmInspector } from './AutoSwarm';
 import { inHue } from './ElementSymbol';
+import { BuyControl } from './ZodiacTab';
 import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
 import { textPresentation } from './glyph';
 import { heartStoneLines } from './Stone';
@@ -194,6 +195,7 @@ export function Inspector({ state, rates, inspected, dispatch, now, idle = false
         </section>
       )}
       {cell && <TargetControl state={state} cell={cell} dispatch={dispatch} now={now} />}
+      {(isSign(inspected) || isDecan(inspected)) && <BuyControl state={state} item={inspected} dispatch={dispatch} now={now} />}
     </aside>
   );
 }
