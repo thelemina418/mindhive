@@ -9,9 +9,7 @@ const EXTENSIONS = /\.(ts|tsx|css)$/;
 
 // Files already over the limit when the check landed, at their size then.
 // Each may shrink but not grow; split it and delete its line here.
-const OVER: Record<string, number> = {
-  'src/ui/tab.test.ts': 448,
-};
+const OVER: Record<string, number> = {};
 
 function files(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
