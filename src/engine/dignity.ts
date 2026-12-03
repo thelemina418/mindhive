@@ -25,7 +25,7 @@ export interface PlanetDignity {
 /** The factor `hours` of Dignity give a route: 1 + k·log₂(1 + h), ×1 at none. */
 export const dignityFactor = (hours: number): number => (hours > 0 ? 1 + TUNING.dignity.k * Math.log2(1 + hours) : 1);
 
-/** How many pips a planet's Dignity fills on the planet row. */
+/** How many pips the planet row draws for a planet's Dignity, filled or not. */
 export const DIGNITY_PIPS = 5;
 
 /**

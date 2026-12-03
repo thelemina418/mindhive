@@ -2,6 +2,7 @@ import { releaseCapture } from './drag';
 import { multiplierReadout } from './format';
 import {
   availableVarieties,
+  DIGNITY_PIPS,
   PLANET_SYMBOL,
   planetStanding,
   remainingSigils,
@@ -71,7 +72,7 @@ function Pips({ on, practice }: { on: number; practice: boolean }) {
   return (
     <span class="pips" aria-hidden="true">
       {practice && <b class="practice" />}
-      {[0, 1, 2, 3, 4].map((i) => (
+      {Array.from({ length: DIGNITY_PIPS }, (_, i) => (
         <i key={i} class={i < on ? 'on' : undefined} />
       ))}
     </span>

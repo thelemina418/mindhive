@@ -86,7 +86,7 @@ describe('planetStanding', () => {
     expect(planetStanding(focus, 'Jupiter').isHour).toBe(false);
   });
 
-  it('the habit a planet holds, and whether it is the current practice: the plan’s, else the session’s in focus', () => {
+  it('the habit a planet holds, and whether it is the current practice: the session’s in focus, else the plan’s', () => {
     const s = apply(running(), { type: 'createHabit', name: 'Chess', planet: 'Jupiter', at: 0 });
     expect(planetStanding(s, 'Mars')).toMatchObject({ practice: { name: 'Running' }, isPractice: false });
     expect(planetStanding(s, 'Moon')).toMatchObject({ practice: null, isPractice: false });
@@ -96,6 +96,12 @@ describe('planetStanding', () => {
     const focus = apply(planned, { type: 'beginFocus', habit: 'h2', minutes: 25, at: 0 });
     expect(planetStanding(focus, 'Jupiter').isPractice).toBe(true);
     expect(planetStanding(focus, 'Mars').isPractice).toBe(false);
+  });
+
+  it('a habit archived mid-session is still its planet’s practice until the session ends', () => {
+    const focus = apply(apply(running(), { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }), { type: 'archiveHabit', habit: 'h1', at: 0 });
+    expect(focus.habits[0]!.archived).toBe(true);
+    expect(planetStanding(focus, 'Mars')).toMatchObject({ practice: { name: 'Running' }, isPractice: true });
   });
 
   it('an archived habit is held by no planet', () => {
