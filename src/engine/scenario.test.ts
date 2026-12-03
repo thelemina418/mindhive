@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { apply, initialState, keyOf, nextAutoTarget, permits, type GameState } from './engine';
-import { conquered, edited, focusing, habit, inBivouac, inBreather, laid, opened, owingReport, planned, scenario, swarmed, targeting, unsealed, withHoney } from './scenario.test-helper';
+import { conquered, edited, focusing, habit, inBivouac, inBreather, laid, opened, owingReport, planned, scenario, swarmed, targeting, unsealed, withHoney, withSigns, withTide } from './scenario.test-helper';
 import { SANCTUM } from './sanctum.test-helper';
 import { D } from './num';
 
@@ -11,6 +11,13 @@ describe('the scenario builder', () => {
     expect(s.history.filter((e) => e.kind === 'swarm').map((e) => e.swarms)).toEqual([1, 2, 3]);
     expect(s.royalJelly.toNumber()).toBe(40);
     expect(s.bivouac).toBe(false);
+    expect(s.heldSinceBivouac).toEqual([]);
+  });
+
+  it('swarmed clears what a swarm clears', () => {
+    const s = scenario(unsealed('Mercury', 'Venus'), withHoney(500), withTide(9), withSigns({ Leo: 1 }), swarmed(1));
+    expect([s.honey.toNumber(), s.hiveHoney.toNumber(), s.tide.toNumber()]).toEqual([0, 0, 0]);
+    expect(s.zodiac).toEqual({});
   });
 
   it('after conquered(...) the hive has a target whenever automatic targeting would give one', () => {
@@ -36,7 +43,7 @@ describe('the scenario builder', () => {
     expect(() => scenario(targeting({ q: 3, r: 3 }))).toThrow(/refused/);
   });
 
-  it('opened cells are open but not conquered, and the hive targets from them', () => {
+  it('opened cells are open but not conquered', () => {
     const s = scenario(opened({ q: 1, r: 0 }));
     expect(s.hive.cells['1,0']).toEqual({ kind: 'open' });
     expect(s.hive.conquered).not.toContain('1,0');

@@ -2,26 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { hiveRates, initialState, keyOf, touchingPairs, PATHS, type Action, type GameState, type Hex, type Variety } from './engine';
 import { laid } from './spirit.test-helper';
 import { laidOut } from './target.test-helper';
+import { edited, opened as openedCells, scenario } from './scenario.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
 const C: Hex = { q: 3, r: 0 };
 const WEST: Hex = { q: -1, r: 0 };
 
-/** The opening hive with `cells` opened as well and extra allowance, reached by editing only the hive. */
-function opened(...cells: Hex[]): GameState {
-  const s = initialState();
-  const extra = Object.fromEntries(cells.map((c) => [keyOf(c), { kind: 'open' } as const]));
-  return {
-    ...s,
-    hive: {
-      ...s.hive,
-      maxRadius: 4,
-      cells: { ...s.hive.cells, ...extra },
-      allowance: { planets: { Sun: 3, Moon: 3, Mercury: 2, Venus: 2 }, sigils: {} },
-    },
-  };
-}
+/** The opening hive with `cells` opened as well, widened to radius 4 with extra allowance, which no play gives the first hive (`edited`). */
+const opened = (...cells: Hex[]): GameState =>
+  scenario(
+    edited((s) => ({ ...s, hive: { ...s.hive, maxRadius: 4, allowance: { planets: { Sun: 3, Moon: 3, Mercury: 2, Venus: 2 }, sigils: {} } } })),
+    openedCells(...cells),
+  );
 
 const run = laidOut;
 const place = (variety: Variety, cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });

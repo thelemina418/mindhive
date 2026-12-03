@@ -4,7 +4,6 @@ import { D } from './num';
 import { startFocus } from './focus.test-helper';
 import { acted, all, conquered, edited, laid, passed, targeting } from './scenario.test-helper';
 
-
 /** The first hive's sanctums (FIRST_SEED), and the ring-1 cell between each and the Heart. */
 export const SANCTUM: Record<'Mercury' | 'Venus', { cell: Hex; inner: Hex }> = {
   Mercury: { cell: { q: -1, r: 2 }, inner: { q: 0, r: 1 } },

@@ -11,24 +11,25 @@
  * derivations (`derived`). `edited` is the escape hatch for states play
  * cannot reach: it derives nothing, so a raw edit stays visible.
  */
-import { advanceTo, apply, foundedHive, hexOf, initialState, keyOf, permits, type Action, type GameState, type Hex, type HistoryEntry, type Length, type NewHabit, type Planet, type QueenLevels, type SignLevels, TUNING, type Variety } from './engine';
+import { advanceTo, apply, hexOf, initialState, keyOf, permits, type Action, type GameState, type Hex, type HistoryEntry, type Length, type NewHabit, type Planet, type QueenLevels, type SignLevels, type SwarmEntry, TUNING, type Variety } from './engine';
 import { autoTargeted, conquer } from './conquest';
 import { reveal } from './grimoire';
 import { revealDecans } from './decans';
 import { withConduit } from './queen';
-import { add, D, max, mul, type Num } from './num';
+import { add, D, max, mul, ZERO, type Num } from './num';
+import { found } from './swarm';
 
 /** One step of a scenario: a change to the state, applied in order. */
 export type Step = (s: GameState) => GameState;
-
-/** `initialState()` with each step applied in turn. */
-export const scenario = (...steps: Step[]): GameState => steps.reduce((s, step) => step(s), initialState());
 
 /** The steps applied in turn, as one step: for a helper that names a situation. */
 export const all =
   (...steps: Step[]): Step =>
   (s) =>
     steps.reduce((state, step) => step(state), s);
+
+/** `initialState()` with each step applied in turn. */
+export const scenario = (...steps: Step[]): GameState => all(...steps)(initialState());
 
 /**
  * The escape hatch: `fn` applied as it stands, with nothing derived after it,
@@ -45,7 +46,8 @@ export const edited =
  * What the engine derives after a change, as `apply` does: the hive chooses
  * a target if it has none (`autoTargeted`), and the decans and Grimoire
  * concepts the state now shows are revealed. Every step that edits fields
- * ends here.
+ * ends here. It mirrors `engine.ts`'s private `withTarget` and `settle`, from
+ * the same engine functions: a derivation added there belongs here too.
  */
 function derived(s: GameState): GameState {
   const hive = s.hive.target ? null : autoTargeted(s);
@@ -154,7 +156,7 @@ export const clockAt =
 export const inBivouac = (at = 0): Step => acted({ type: 'swarm', at });
 
 /** Through actions: a swarm, then the next hive founded (`found`), ending the bivouac. */
-export const throughBivouac = (at = 0): Step => acted({ type: 'swarm', at }, { type: 'found', at });
+export const throughBivouac = (at = 0): Step => all(inBivouac(at), acted({ type: 'found', at }));
 
 // ---- Standing in for long play ---------------------------------------------
 
@@ -170,19 +172,36 @@ export const unsealed =
     return derived({ ...s, unsealed: list, hive: { ...s.hive, allowance: withConduit(s.hive.allowance, list, s.queen) } });
   };
 
+/** A history of `swarms` swarms that paid `jelly` royal jelly in all: the first paid it all. */
+export const swarmsPaying = (jelly: number | Num, swarms = 2, after = 0): SwarmEntry[] =>
+  Array.from({ length: swarms }, (_, i) => ({ kind: 'swarm', at: 0, jelly: i === 0 ? D(jelly) : D(0), swarms: after + i + 1 }));
+
 /**
  * Stands in for `n` swarms, the first paying `jelly` royal jelly and the rest
- * none: the swarms counted, each joining the history, the jelly held, and the
- * hive refounded from the same seed in the arc they give (`foundedHive`).
- * Unseal planets first: the hive is laid out for them.
+ * none (`swarmsPaying`): the swarms counted and in the history, the jelly
+ * held, what a swarm clears cleared, and the next hive founded by the
+ * engine's own `found`, from the same seed in the arc they give. Unseal
+ * planets and cross the Abyss first: the hive is laid out for them.
  */
 export const swarmed =
   (n: number, jelly: number | Num = 0): Step =>
   (s) => {
-    const paid = D(jelly);
-    const swarms = Array.from({ length: n }, (_, i) => ({ kind: 'swarm' as const, at: 0, jelly: i === 0 ? paid : D(0), swarms: s.swarms + i + 1 }));
-    const counted: GameState = { ...s, swarms: s.swarms + n, history: [...s.history, ...swarms], royalJelly: add(s.royalJelly, paid), bivouac: false };
-    return derived({ ...counted, hive: foundedHive(counted) });
+    const cleared: GameState = {
+      ...s,
+      swarms: s.swarms + n,
+      history: [...s.history, ...swarmsPaying(jelly, n, s.swarms)],
+      royalJelly: add(s.royalJelly, D(jelly)),
+      bivouac: true,
+      honey: ZERO,
+      hiveHoney: ZERO,
+      tide: ZERO,
+      absorbed: {},
+      zodiac: {},
+      decans: {},
+      dignity: {},
+      report: null,
+    };
+    return derived(found(cleared));
   };
 
 /**

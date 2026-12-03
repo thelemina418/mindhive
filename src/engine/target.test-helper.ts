@@ -24,8 +24,9 @@ export function aside(state: GameState): GameState {
 
 /**
  * Test helper: `actions` applied to `s` in turn (`acted`, so each must be
- * allowed; a target as `targeting`, so one the hive chose already stands), then `aside` unless one of them targets a qliphah, so a layout
- * diverts only into a target the test chose.
+ * allowed; a target as `targeting`, so one the hive chose already stands),
+ * then `aside` unless one of them targets a qliphah, so a layout diverts
+ * only into a target the test chose.
  */
 export const laidOut = (s: GameState, ...actions: Action[]): GameState => {
   const out = actions.reduce((state, a) => (a.type === 'target' ? targeting(a.cell, a.at) : acted(a))(state), s);
