@@ -327,10 +327,6 @@
   transform: rotate(45deg);
 }
 
-.planet-row .pips.none {
-  visibility: hidden;
-}
-
 /* Rectified (spec 14): a second, thin ring outside the level ring, until the swarm. Its name says ×, so the state never rests on the ring alone. */
 .ring .rectified {
   fill: none;

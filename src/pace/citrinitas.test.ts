@@ -69,9 +69,9 @@ describe.each(['plain', 'searching'] as const)('the %s player’s ♄ habit', (p
 describe('the pace runner’s habits', () => {
   it('works every habit in turn, so a habit attuned in tending (as ♄’s is) earns its planet time', () => {
     // ☿ opened by hand, so the move has a free planet to attune Study to.
-    const addHabit = { id: 'add-habit', tend: (s: GameState, at: number) => (s.habits.length < 2 ? apply({ ...s, unsealed: ['Mercury'] }, { type: 'createHabit', name: 'Study', planet: 'Mercury', at }) : s) };
+    const addHabit = { id: 'add-habit', tend: (s: GameState, at: number) => (!s.habits.some((h) => h.planet === 'Mercury') ? apply({ ...s, unsealed: ['Mercury'] }, { type: 'createHabit', name: 'Study', planet: 'Mercury', at }) : s) };
     const report = runPace({ hours: 2.5, milestones: [], player: [addHabit] });
-    // Sessions of 50 minutes: no habit, Reading (☽), Study (☿); ☉ levels from all three.
+    // Sessions of 50 minutes: Writing (☉, no Hour), Reading (☽), Study (☿); ☉ levels from all three.
     expect(report.state.planetTime).toEqual({ Sun: 9000, Moon: 3000, Mercury: 3000 });
   });
 });

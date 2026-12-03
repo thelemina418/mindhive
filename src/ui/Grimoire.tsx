@@ -229,7 +229,7 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
   },
   Dignity: {
     title: 'Dignity',
-    body: "A planet's standing in this hive. Every hour of focus on its habit since the hive was founded adds to it, and away time only once answered Working. The qi on every route through one of its glyphs is multiplied by its Dignity, once however many of its glyphs the route passes, and the first hours count for most. ☉ has none: all focus feeds its level, and none its standing. A swarm clears every planet's Dignity; planet levels stay.",
+    body: "A planet's standing in this hive. Every hour of focus on its habit since the hive was founded adds to it, and away time only once answered Working. The qi on every route through one of its glyphs is multiplied by its Dignity, once however many of its glyphs the route passes, and the first hours count for most. It is built so for every planet, ☉ included. A swarm clears every planet's Dignity; planet levels stay.",
   },
 };
 

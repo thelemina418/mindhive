@@ -149,7 +149,7 @@ describe('inspect', () => {
       expect(readout({ q: 2, r: -1 }, initialState())).toEqual([
         'Qliphah · ring 2',
         'Conquering it adds the cell to the hive',
-        'Resistance 7\u2009000 · 0%',
+        'Resistance 8\u2009000 · 0%',
         'Accepts 🜁 only',
       ]);
       const s = initialState();

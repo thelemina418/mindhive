@@ -110,8 +110,8 @@ describe('save store migrates', () => {
         habits: [{ id: 'h1', name: 'Writing', planet: 'Sun', archived: false }],
         habitCount: 1,
         plan: { habit: 'h1', hour: null, length: null },
-        // Its habit is on ☉: the one-time Re-attunement opens (spec 14).
-        reattunement: true,
+        // Its habit is on ☉, which holds one like every planet (ADR 0013): no Re-attunement, and ☉ counts as held.
+        heldSinceBivouac: ['Sun'],
         session: { mode: 'tending', since: 8_000, habit: null, hour: null, minutes: null, trusted: 0, made: D(0), stone: 0, provisional: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, dignity: {}, diverted: D(0), stone: D(0) }, stretch: { awaySeconds: 0, held: D(0), tide: D(0), planets: {}, dignity: {}, diverted: D(0), stone: D(0) }, paused: false, diverted: D(0), conquered: [], unsealed: [] },
         history: [],
         banked: null,

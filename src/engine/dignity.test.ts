@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, apply, hiveRates, honeyBreakdown, initialState, keyOf, planetDignity, reveal, TUNING, type Action, type GameState, type Hex, type Planet } from './engine';
+import { advanceTo, apply, hiveRates, honeyBreakdown, initialState, keyOf, dignityPlanets, planetDignity, reveal, TUNING, type Action, type GameState, type Hex, type Planet } from './engine';
 import { hiddenFocus } from './focus.test-helper';
 
 const create = (s: GameState, name: string, planet: Planet) => apply(s, { type: 'createHabit', name, planet, at: 0 });
@@ -25,10 +25,13 @@ describe('Dignity (spec 14)', () => {
     expect(planetDignity(midway, 'Moon').hours).toBe(0);
   });
 
-  it('☉ never has Dignity, though all focus levels it', () => {
+  it('☉ has Dignity only from its own habit, though all focus levels it (ADR 0013)', () => {
     const s = session(session(create(initialState(), 'Writing', 'Moon'), 'h1'), null);
     expect(s.planetTime.Sun).toBeGreaterThan(0);
     expect(planetDignity(s, 'Sun')).toEqual({ hours: 0, factor: 1 });
+    const sol = session(create(initialState(), 'Writing', 'Sun'), 'h1');
+    expect(planetDignity(sol, 'Sun').hours).toBeGreaterThan(0);
+    expect(dignityPlanets(sol)).toEqual(['Sun']);
   });
 
   describe('away time', () => {

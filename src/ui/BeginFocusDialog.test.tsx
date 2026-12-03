@@ -237,13 +237,13 @@ describe('App', () => {
     });
 
     describe('+ New habit', () => {
-      it('offers only the unsealed planets free to take one, never ☉, by glyph and name', () => {
+      it('offers only the unsealed planets free to take one, ☉ among them (ADR 0013), by glyph and name', () => {
         const u = ui(habits(['Writing', 'Mercury']));
         u.click('Begin focus');
         u.click('+ New habit');
         const select = u.find((n) => n.type === 'select' && n.props.name === 'planet');
         const planets = findAll(select, ((n: VNode<Record<string, unknown>>) => n.type === 'option') as never).map((n: VNode<Record<string, unknown>>) => [n.props.value, n.props.children]);
-        expect(planets).toEqual([['Moon', '☽ Moon']]);
+        expect(planets).toEqual([['Sun', '☉ Sun'], ['Moon', '☽ Moon']]);
       });
 
       it('creates the habit, then begins focus on it with the chosen length, both stamped with the time', () => {
@@ -261,7 +261,7 @@ describe('App', () => {
         expect(u.begin.value).toBeNull();
       });
 
-      it('is offered with no habits yet, attuned to ☽, the one planet free', () => {
+      it('is offered with no habits yet, attuned to ☉, the first of the two planets free (ADR 0013)', () => {
         const u = ui(initialState());
         u.click('Begin focus');
         u.click('+ New habit');
@@ -269,8 +269,9 @@ describe('App', () => {
         u.choose('name', '  Writing ');
         u.click('Begin');
         expect(u.sent).toEqual([
-          { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 42 },
-          { type: 'beginFocus', habit: 'h1', minutes: 25, hour: 'Moon', at: 42 },
+          { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 42 },
+          // ☉ is never an Hour: none is chosen, so ☽ stands in for this session, as with no habit.
+          { type: 'beginFocus', habit: 'h1', minutes: 25, at: 42 },
         ]);
       });
 
