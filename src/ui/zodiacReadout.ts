@@ -6,7 +6,7 @@ import { decanCost, decanInfo, PLANET_SYMBOL, signCost, signInfo, signRectified,
 export const signGlyph = (sign: Sign): string => signInfo(sign).symbol;
 
 /** A cost as the tab shows it: rounded up to whole honey, so it is never shown below what it takes. */
-const cost = (c: Num): string => fmt(c.ceil());
+export const cost = (c: Num): string => fmt(c.ceil());
 
 /**
  * An open sign's readout, `♌ Leo · 3 · 879`; a sign with no cost yet shows no

@@ -1,7 +1,7 @@
 import { glanceHandlers } from './glance';
 import { textPresentation } from './glyph';
-import { affords, decanCellReadout, signCellReadout, signGlyph } from './zodiacReadout';
-import { affordableCounts, decanAffordable, DECANS, signAffordable, signOpen, signRectified, SIGNS, type Action, type Decan, type GameState, type Sign } from '../engine/engine';
+import { affords, cost, decanCellReadout, signCellReadout, signGlyph } from './zodiacReadout';
+import { affordableCounts, decanAffordable, decanCost, DECANS, isSign, signAffordable, signCost, signOpen, signRectified, SIGNS, type Action, type Decan, type GameState, type Sign } from '../engine/engine';
 
 export interface ZodiacTabProps {
   state: GameState;
@@ -16,6 +16,28 @@ export interface ZodiacTabProps {
   onPreview?: (item: Sign | Decan | null) => void;
   /** Whether the decan columns are disclosed (the first decan revealed). */
   decans?: boolean;
+}
+
+/** Whether the Zodiac buys now: in tending, with no honesty report owed. */
+const buys = (state: GameState): boolean => state.session.mode === 'tending' && !state.honesty;
+
+/**
+ * The sign or decan readout's `Buy · <cost>` (spec 16): one level, as a click
+ * on its cell buys. Drawn disabled, sending nothing, while the honey falls
+ * short or outside tending; absent while the sign is sealed or has no cost.
+ */
+export function BuyControl({ state, item, dispatch, now }: { state: GameState; item: Sign | Decan; dispatch: (action: Action) => void; now: () => number }) {
+  const sign = isSign(item);
+  if (sign && !signOpen(state, item)) return null;
+  const next = sign ? signCost(state, item) : decanCost(state, item);
+  if (next === null) return null;
+  const enabled = buys(state) && (sign ? signAffordable(state, item) : decanAffordable(state, item));
+  const buy = () => dispatch(sign ? { type: 'buySign', sign: item, max: false, at: now() } : { type: 'buyDecan', decan: item, max: false, at: now() });
+  return (
+    <button type="button" class="buy" aria-disabled={enabled ? undefined : true} onClick={enabled ? buy : () => {}}>
+      {`Buy · ${cost(next)}`}
+    </button>
+  );
 }
 
 /** The decan column heads, once decans are disclosed. */
@@ -76,7 +98,7 @@ function buyCell(affordable: boolean, buying: boolean, select: () => void, buy: 
  * reserved for elements.
  */
 export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, onPreview, decans = false }: ZodiacTabProps) {
-  const buying = state.session.mode === 'tending' && !state.honesty;
+  const buying = buys(state);
   // Producing, nothing is bought: the levels the honey buys now stand beside each price.
   const counts = state.session.mode === 'tending' ? null : affordableCounts(state);
   return (

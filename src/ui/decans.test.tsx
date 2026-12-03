@@ -22,7 +22,7 @@ const ui = (state: GameState, inspected = signal<Inspected | null>(null), glance
   const click = (name: string, shiftKey = false) => (decan(name).props.onClick as (e: { shiftKey: boolean }) => void)({ shiftKey });
   const panel = findAll(tree, (n) => n.props.class === 'inspector')[0];
   const lines = panel ? findAll(panel, (n) => n.type === 'p').map((n) => String(n.props.children)) : undefined;
-  return { sent, table, decans, decan, click, lines };
+  return { sent, tree, table, decans, decan, click, lines };
 };
 
 describe('the decans in the Zodiac tab', () => {
@@ -105,6 +105,14 @@ describe('a decan in the Inspector', () => {
     expect(u.sent).toEqual([]);
     expect(glance.value).toBe('Aries I');
     expect(inspected.value).toBeNull();
+  });
+
+  it('gains Buy · its cost, which buys one level (spec 16)', () => {
+    const u = ui(citrinitas(7e6), signal<Inspected | null>('Aries I'));
+    const buy = findAll(u.tree, (n) => n.type === 'button' && String(n.props.children).startsWith('Buy'));
+    expect(buy.map((b) => String(b.props.children))).toEqual(['Buy · 6e6']);
+    (buy[0]!.props.onClick as () => void)();
+    expect(u.sent).toEqual([{ type: 'buyDecan', decan: 'Aries I', max: false, at: 1234 }]);
   });
 
   it('follows a purchase', () => {
