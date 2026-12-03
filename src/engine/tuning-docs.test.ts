@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { TUNING, type BuiltArc } from './catalogue';
+import { SANCTUM_CELLS } from './generate';
 import { PLANET_SYMBOL, type SanctumHolder } from './hive';
 
 const MARKER = '<!-- tuning:resistance -->';
@@ -18,7 +19,8 @@ const ARCS: readonly BuiltArc[] = ['Nigredo', 'Albedo', 'Citrinitas', 'Rubedo'];
  * `saturnCell` in generate.ts): its own ring, or the arc's outermost when it
  * lies beyond the radius (♄ in Albedo). The Supernals and the shells take ring 4's.
  */
-const SANCTUM_RING: Record<SanctumHolder, number> = { Mercury: 2, Venus: 2, Mars: 3, Jupiter: 3, Saturn: 4, Sun: 1, Moon: 1, Supernals: 4 };
+const sanctumRing = (holder: SanctumHolder, rings: number): number =>
+  Math.min(holder === 'Supernals' ? 4 : SANCTUM_CELLS.find((s) => s.planet === holder)!.ring, rings);
 
 /** One row the doc must hold: a multiple of a ring (or none), and the absolute value it comes to (or none). */
 interface Row {
@@ -32,7 +34,7 @@ const expected = (arc: BuiltArc): Map<string, Row> => {
   const rows = new Map<string, Row>();
   rings.forEach((value, i) => rows.set(`Ring ${i + 1}`, { value }));
   for (const [holder, multiple] of Object.entries(sanctums) as [SanctumHolder, number][]) {
-    const r = Math.min(SANCTUM_RING[holder], rings.length);
+    const r = sanctumRing(holder, rings.length);
     const name = holder === 'Supernals' ? 'Supernals' : PLANET_SYMBOL[holder];
     rows.set(`${name} sanctum`, { multiple, of: `of ring ${r}`, value: rings[r - 1]! * multiple });
   }

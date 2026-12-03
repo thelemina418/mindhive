@@ -142,7 +142,7 @@ Five permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 ## ♃
 
 - **Sanctum cell**: ♃ is drawn after ♂, on a ring-3 corner cell bordering one ring-2 cell (as ♀ in ring 2), never on or beside an opening cell or beside another sanctum, and recorded in `hive.sanctums` whether or not ♃ is already unsealed. Nigredo hives and ♂'s cell draw as before; an Albedo hive's locks, drawn after the sanctums, change.
-- **Resistance (provisional)**: ♃'s multiple in `TUNING.resistance.Albedo` is 1, the ♀ multiple, since both sit on corners a single glyph can divert into. #73 could not derive it (below).
+- **Resistance**: ♃'s multiple in `TUNING.resistance.Albedo` is ×60 of ring 3 (**Resistance** above), derived by #75 and re-derived since (Albedo's resistance table). It began provisional at 1, the ♀ multiple, since both sit on corners a single glyph can divert into, and #73 could not derive it (below).
 - **Unsealing ♃** goes through the existing sanctum rules: allowance 1, attunement, and its signs ♐ and ♓ open, at base costs `Sagittarius 120 000` and `Pisces 180 000` (♈'s and ♏'s ×2, provisional). ♑ and ♒ stay without a cost (spec 07). ♃ adds no lock element: Air is already in every arc's list.
 
 | Planet | Variety | Principle | Tint | Effect |
