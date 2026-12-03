@@ -47,7 +47,7 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
   },
   Sun: {
     title: '☉ Sun',
-    body: '☉ glyphs are sources. Sol emits raw qi and multiplies the qi passing through it. Its qi makes honey only if a chain of occupied cells leads from it to the Heart.',
+    body: '☉ glyphs are sources. Sol emits raw qi and multiplies the qi passing through it. Its qi makes honey only if a chain of occupied cells leads from it to the Heart. A click on a placed glyph inspects it; a double-click, or a second tap, picks it up to move it.',
   },
   Moon: {
     title: '☽ Moon',

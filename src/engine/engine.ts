@@ -34,7 +34,7 @@ export { reachesTarget, canTarget, isTargetable, motesOf, targetUnlocked, type M
 export { abyssDrawn, arcOf, arcReached, fillsStone, inRubedo, inTheAbyss, arcRules, isMapped, type ArcRules } from './arc';
 export { abyssReached, goal, goalHint, GOAL_SANCTUMS, GOALS, pointLitMovedGoal, ringFallen, ringFallMovedGoal, rubedoHive, sanctumReached } from './goal';
 export { cheapestQueenItem, isQueenItem, spendOnCheapestQueen, QUEEN_ITEMS, queenConquest, queenCost, queenEffect, queenMaxBuy, queenMultiplier, type QueenItemInfo } from './queen';
-export { canSwarm, foundedHive, jellyGain, SWARM, type SwarmItem } from './swarm';
+export { canSwarm, foundedHive, jellyGain, jellyProgress, nextJellyHoney, SWARM, type SwarmItem } from './swarm';
 export { disclosure, type Disclosed } from './disclosure';
 export { arcReadout, fogReadout, JELLY_GATES, nextJellyGate, type ArcReadout, type JellyGate } from './readouts';
 export { absorbedShare, divertedInto, nextAutoTarget, unabsorbed } from './conquest';

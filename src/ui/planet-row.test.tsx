@@ -377,11 +377,11 @@ describe('the focus panel', () => {
     expect(rowText(focusing(1e9), 'Gemini')).toBe('♊\uFE0E');
   });
 
-  it('counts each revealed decan the same way', () => {
+  it('shows each revealed decan by its ruler and level only, its price and count in the Inspector (spec 16)', () => {
     const s: GameState = { ...startFocus(reveal({ ...initialState(), swarms: 1, unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'] }), 0), honey: D(1.8e7), revealedDecans: ['Aries I', 'Aries II'] };
     // Aries I: 6e6 then 1.08e7 (×1.8); Aries II: 1.2e7.
     const aries = rows(s)[0]!;
-    expect(findAll(aries, (n) => n.type === 'td').map((td) => render(td).replace(/<[^>]+>/g, ''))).toEqual(['♂ · 0 · 6e6 · ×2', '☉ · 0 · 1.2e7 · ×1', '']);
+    expect(findAll(aries, (n) => n.type === 'td').map((td) => render(td).replace(/<[^>]+>/g, ''))).toEqual(['♂ 0', '☉ 0', '']);
   });
 
   it('can’t be acted on: every sign in it is disabled, however much honey there is', () => {

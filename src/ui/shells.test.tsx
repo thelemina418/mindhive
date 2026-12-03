@@ -3,11 +3,11 @@ import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import { App } from './App';
 import { inspect } from './Inspector';
-import { honeyLines, inspectPlanet, inspectSign } from './inspectReadouts';
+import { inspectPlanet, inspectSign } from './inspectReadouts';
 import { ZodiacTab } from './ZodiacTab';
 import { signReadout } from './zodiacReadout';
 import { entryFor } from './Grimoire';
-import { hexOf, hiveRates, keyOf, PLANET_SYMBOL, SIGNS, type CellState, type GameState, type Hex } from '../engine/engine';
+import { hexOf, hiveRates, honeyBreakdown, keyOf, PLANET_SYMBOL, SIGNS, type CellState, type GameState, type Hex } from '../engine/engine';
 import { ELEMENT_SYMBOL } from './format';
 import { fmt } from '../engine/num';
 import { besideSupernals, citrinitasState } from '../engine/abyss.test-helper';
@@ -111,7 +111,7 @@ describe('the gated Abyss in the Inspector (#47)', () => {
 describe('rectified signs and planets on screen (#46)', () => {
   const open = (s: GameState, k: string): GameState => ({ ...s, hive: { ...s.hive, cells: { ...s.hive.cells, [k]: { kind: 'open' } }, conquered: [...s.hive.conquered, k] } });
 
-  it('reads a rectified sign’s level with what it counts for, in the Zodiac tab and the Inspector', () => {
+  it('reads a rectified sign’s level with what it counts for in the Inspector; its cell carries the mark alone (spec 16)', () => {
     const s = { ...citrinitasState(), zodiac: { Leo: 3 } };
     expect(signReadout(s, SIGNS.find((x) => x.name === 'Leo')!)).toMatch(/^♌ Leo · 3 · /);
     const rectified = open(s, s.hive.signShells.Leo!);
@@ -119,6 +119,8 @@ describe('rectified signs and planets on screen (#46)', () => {
     const row = render(<ZodiacTab state={rectified} dispatch={() => {}} now={() => 0} onSelect={() => {}} onSelectDecan={() => {}} />);
     expect(row).toMatch(/<button[^>]*data-sign="Leo"[^>]*class="rectified"/);
     expect(row.match(/class="rectified"/g)).toHaveLength(1);
+    expect(row).toMatch(/data-sign="Leo"[^>]*>♌\uFE0E Leo · 3 · /);
+    expect(row).not.toContain('×1.5');
     expect(inspectSign('Leo', rectified)).toContain('Rectified until the swarm · its levels count ×1.5');
     expect(inspectSign('Leo', s).some((l) => l.includes('Rectified'))).toBe(false);
   });
@@ -136,6 +138,7 @@ describe('rectified signs and planets on screen (#46)', () => {
     const rectified = open({ ...citrinitasState(), zodiac: { Leo: 3 } }, citrinitasState().hive.shells.Sun!);
     const line = inspectSign('Leo', rectified).find((l) => l.startsWith('Every route through a ☉ glyph'));
     expect(line).toMatch(/^Every route through a ☉ glyph ×1\.75 · /);
-    expect(honeyLines(rectified, hiveRates(rectified))).toContain(line);
+    const signs = honeyBreakdown(rectified).rows.find((r) => typeof r.factor === 'object' && r.factor.part === 'signs' && r.factor.planet === 'Sun');
+    expect(signs?.nominal).toBe(1.75);
   });
 });

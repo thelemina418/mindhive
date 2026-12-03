@@ -1,7 +1,7 @@
 import { fmt } from '../engine/num';
 import { absorbedShare, hiveRates, keyOf, unabsorbed, type GameState } from '../engine/engine';
 import { lamedLine } from './inspectReadouts';
-import { Value } from './LedgerValue';
+import { Held } from './LedgerValue';
 import { ElementSymbol } from './ElementSymbol';
 import { cellBar } from './format';
 
@@ -21,10 +21,7 @@ export function ConquestEntry({ state }: { state: GameState }) {
   const lamed = lock ? lamedLine(hiveRates(state)) : null;
   return (
     <p class="entry conquest">
-      <span class="name">Conquest</span> <span class="number">
-        {`${cellBar(absorbedShare(state, target))} `}
-        <Value>{fmt(at.left)}</Value> left
-      </span>
+      <span class="name">Conquest</span> <Held head={`${cellBar(absorbedShare(state, target))} `} value={fmt(at.left)} tail=" left" />
       {lock && (
         <>
           {' '}

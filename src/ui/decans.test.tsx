@@ -22,7 +22,7 @@ const ui = (state: GameState, inspected = signal<Inspected | null>(null), glance
   const click = (name: string, shiftKey = false) => (decan(name).props.onClick as (e: { shiftKey: boolean }) => void)({ shiftKey });
   const panel = findAll(tree, (n) => n.props.class === 'inspector')[0];
   const lines = panel ? findAll(panel, (n) => n.type === 'p').map((n) => String(n.props.children)) : undefined;
-  return { sent, table, decans, decan, click, lines };
+  return { sent, tree, table, decans, decan, click, lines };
 };
 
 describe('the decans in the Zodiac tab', () => {
@@ -37,9 +37,9 @@ describe('the decans in the Zodiac tab', () => {
     expect(rowsWith.map((tr) => tr.props['data-sign'])).toEqual(['Aries', 'Cancer']);
   });
 
-  it('read ruler, level and next cost, the row naming the sign and the column the decan: ☉ · 3 · 6.99e7', () => {
+  it('read their ruler and level only, the row naming the sign, the column the decan and the Inspector the cost (spec 16): ☉ 3', () => {
     const { decan } = ui(citrinitas(0, undefined, { decans: { 'Aries II': 3 } }));
-    expect(decan('Aries II').props.children).toBe('☉ · 3 · 6.99e7');
+    expect(decan('Aries II').props.children).toBe('☉ 3');
   });
 
   it('buy a level on a click and as many as honey covers on a shift-click, stamped with the time', () => {
@@ -50,6 +50,19 @@ describe('the decans in the Zodiac tab', () => {
       { type: 'buyDecan', decan: 'Aries I', max: false, at: 1234 },
       { type: 'buyDecan', decan: 'Aries I', max: true, at: 1234 },
     ]);
+  });
+
+  it('select on a first tap on touch, buying nothing, and buy on a second (spec 16)', () => {
+    const inspected = signal<Inspected | null>(null);
+    const tap = () => {
+      const u = ui(citrinitas(1e9), inspected);
+      (u.decan('Aries I').props.onPointerDown as (e: { pointerType: string }) => void)({ pointerType: 'touch' });
+      u.click('Aries I');
+      return u.sent;
+    };
+    expect(tap()).toEqual([]);
+    expect(inspected.value).toBe('Aries I');
+    expect(tap()).toEqual([{ type: 'buyDecan', decan: 'Aries I', max: false, at: 1234 }]);
   });
 
   it('draw an unaffordable decan as unavailable and send nothing for it', () => {
@@ -105,6 +118,14 @@ describe('a decan in the Inspector', () => {
     expect(u.sent).toEqual([]);
     expect(glance.value).toBe('Aries I');
     expect(inspected.value).toBeNull();
+  });
+
+  it('gains Buy · its cost, which buys one level (spec 16)', () => {
+    const u = ui(citrinitas(7e6), signal<Inspected | null>('Aries I'));
+    const buy = findAll(u.tree, (n) => n.type === 'button' && String(n.props.children).startsWith('Buy'));
+    expect(buy.map((b) => String(b.props.children))).toEqual(['Buy · 6e6']);
+    (buy[0]!.props.onClick as () => void)();
+    expect(u.sent).toEqual([{ type: 'buyDecan', decan: 'Aries I', max: false, at: 1234 }]);
   });
 
   it('follows a purchase', () => {
