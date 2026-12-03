@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MILESTONES, PLAYER_CHECKS, PLAYER_ROTATION, PLAYERS } from './registry';
 import { runPace, type TendingMove } from './run';
 import { paceFlags } from './checks';
+import { PINS, runPin } from './pins';
 import { canTarget, hiveRates, initialState, signCost, signOpen, SIGNS, type GameState } from '../engine/engine';
 import { TUNING } from '../engine/tuning';
 import { add, D, sub, ZERO, type Num } from '../engine/num';
@@ -78,16 +79,8 @@ describe.each(['plain', 'searching'] as const)('the %s player against Nigredo’
 });
 
 describe('the pace runs recorded for the #55 review fixes', () => {
-  /** First conquest, ☿ and ♀ unsealed, in credited hours (null if not reached), over 15h. */
-  const run = (player: 'plain' | 'searching', seed: number) => {
-    const report = runPace({ hours: 15, milestones: MILESTONES, player: PLAYERS[player], seed });
-    // Rounded to the minute: credited seconds gather rounding error (#89's searching runs).
-    const at = (id: string) => {
-      const hours = report.reached.find((m) => m.id === id)?.hours;
-      return hours === undefined ? null : Math.round(hours * 60);
-    };
-    return [at('first-conquest'), at('unseal-mercury'), at('unseal-venus')];
-  };
+  /** First conquest, ☿ and ♀ unsealed, in credited minutes (null if not reached), over 15h (`PINS.reviewFixes`). */
+  const pin = PINS.reviewFixes;
   // docs/build-log.md (#55 review fixes): the plain player's Sol swap or
   // move reaches ☿ and ♀ on every seed under Nigredo's starting table.
   // Re-recorded with auto-targeting in every arc (#89), then with Nigredo's
@@ -101,9 +94,9 @@ describe('the pace runs recorded for the #55 review fixes', () => {
     searching: { 1: [50, 250, 450], 4: [50, 250, 450], 5: [50, 250, 400], 7: [50, 250, 400], 42: [50, 250, 500] },
   } as const;
 
-  for (const player of ['plain', 'searching'] as const) {
-    it.each([1, 4, 5, 7, 42] as const)(`${player} player, seed %i`, (seed) => {
-      expect(run(player, seed)).toEqual(recorded[player][seed]);
+  for (const player of pin.players) {
+    it.each(pin.seeds)(`${player} player, seed %i`, (seed) => {
+      expect(pin.record(runPin({ ...pin.span, player, seed }).reached)).toEqual(recorded[player][seed]);
     }, budget(30_000));
   }
 });
@@ -331,11 +324,11 @@ describe('the First swarm milestone', () => {
     searching: { 1: 650, 4: 550, 5: 600, 7: 550, 42: 650 },
   } as const;
 
-  for (const player of ['plain', 'searching'] as const) {
-    it.each([1, 4, 5, 7, 42] as const)(`${player} player, seed %i`, (seed) => {
-      const report = runPace({ hours: 20, milestones: MILESTONES, player: PLAYERS[player], seed });
-      // Rounded to the minute: credited seconds gather rounding error (#89's searching runs).
-      expect(Math.round(report.reached.find((m) => m.id === 'first-swarm')!.hours * 60)).toBe(recorded[player][seed]);
+  // The credited minute of the first swarm over 20h (`PINS.firstSwarm`).
+  const pin = PINS.firstSwarm;
+  for (const player of pin.players) {
+    it.each(pin.seeds)(`${player} player, seed %i`, (seed) => {
+      expect(pin.record(runPin({ ...pin.span, player, seed }).reached)).toBe(recorded[player][seed]);
     }, budget(60_000));
   }
 });

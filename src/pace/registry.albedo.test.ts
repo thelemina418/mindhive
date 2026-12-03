@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MILESTONES, PLAYERS } from './registry';
-import { runPace } from './run';
+import { PINS, runPin } from './pins';
+import type { PaceReport } from './run';
 import { budget } from '../test-budget';
 
 describe('the Albedo arc over 60h (#75)', () => {
@@ -12,8 +12,7 @@ describe('the Albedo arc over 60h (#75)', () => {
   // ring 3 45 000, ♂ ×30, ♃ ×80, ♄ ×40 and saturnJelly 615 put ♄ unsealed
   // inside 60h ± 3h. The ♄ sanctum is now reached at 57.5–60.0h, and at
   // 61.7h on seed 7, past these 60h and the 50–60h target.
-  const ARC = ['first-swarm', 'unseal-mars', 'unseal-jupiter', 'reach-saturn-sanctum'] as const;
-  /** Credited minutes of each Albedo milestone, null when not reached in 60h. */
+  /** Credited minutes of each Albedo milestone (`ALBEDO_ARC`), null when not reached in 60h (`PINS.albedoArc`). */
   const recorded = {
     // Re-recorded by #110 (spec 13): Queen levels bought in the bivouac, before the founding. The ♄ sanctum is
     // now reached inside 60h on seed 4 only (plain) and seed 42 (searching).
@@ -33,21 +32,17 @@ describe('the Albedo arc over 60h (#75)', () => {
     plain: { 1: [600, 1000, 1600, 3600], 4: [600, 1150, 1850, 3500], 5: [600, 1050, 2900, 3400], 7: [550, 1300, 1150, 3300], 42: [600, 1400, 2050, 3550] },
     searching: { 1: [650, 850, 1750, 3150], 4: [550, 700, 1400, 3150], 5: [600, 1000, 1300, 3050], 7: [550, 950, 1250, 3150], 42: [650, 1150, 1650, 3100] },
   } as const;
-  const runs = new Map<string, ReturnType<typeof runPace>>();
+  const pin = PINS.albedoArc;
+  const runs = new Map<string, PaceReport>();
   const run = (player: 'plain' | 'searching', seed: number) => {
     const key = `${player} ${seed}`;
-    if (!runs.has(key)) runs.set(key, runPace({ hours: 60, milestones: MILESTONES, player: PLAYERS[player], seed }));
+    if (!runs.has(key)) runs.set(key, runPin({ ...pin.span, player, seed }));
     return runs.get(key)!;
   };
-  /** The credited minute a milestone was reached at, rounded: credited seconds gather rounding error over 60h. */
-  const at = (report: ReturnType<typeof runPace>, id: string) => {
-    const hours = report.reached.find((m) => m.id === id)?.hours;
-    return hours === undefined ? null : Math.round(hours * 60);
-  };
 
-  for (const player of ['plain', 'searching'] as const) {
-    it.each([1, 4, 5, 7, 42] as const)(`pins the ${player} player’s First swarm, ♂, ♃ and ♄ sanctum hours on seed %i`, (seed) => {
-      expect(ARC.map((id) => at(run(player, seed), id))).toEqual(recorded[player][seed]);
+  for (const player of pin.players) {
+    it.each(pin.seeds)(`pins the ${player} player’s First swarm, ♂, ♃ and ♄ sanctum hours on seed %i`, (seed) => {
+      expect(pin.record(run(player, seed).reached)).toEqual(recorded[player][seed]);
       // 20 minutes: since #136 a searching 60h run takes 7–13 minutes under vitest (the hive chooses a target after
       // every trial placement).
     }, budget(1_200_000));
@@ -55,9 +50,9 @@ describe('the Albedo arc over 60h (#75)', () => {
 
   // Seed 7 skipped from #125 (paths by contact) and restored by #133's re-derivation: the plain player unseals ♂ in
   // hive 3 again (docs/build-log.md, #133).
-  it.each([1, 4, 5, 7, 42] as const)('the searching player unseals ♂ no more than one hive before the plain player on seed %i', (seed) => {
+  it.each(pin.seeds)('the searching player unseals ♂ no more than one hive before the plain player on seed %i', (seed) => {
     /** The hive ♂ was unsealed in, Infinity when never. */
-    const hive = (report: ReturnType<typeof runPace>) => report.reached.find((m) => m.id === 'unseal-mars')?.hive ?? Infinity;
+    const hive = (report: PaceReport) => report.reached.find((m) => m.id === 'unseal-mars')?.hive ?? Infinity;
     expect(hive(run('searching', seed))).toBeGreaterThanOrEqual(hive(run('plain', seed)) - 1);
   }, budget(1_200_000));
 });
