@@ -12,7 +12,7 @@ import { Grimoire } from './Grimoire';
 import { findAll, textContent } from './vnode.test-helper';
 import { cssRules } from './css.test-helper';
 import { D } from '../engine/num';
-import { apply, foundedHive, grimoireEntries, initialState, isTargetable, remainingSigils, reveal, type Action, type Hex, type Concept, type GameState } from '../engine/engine';
+import { apply, foundedHive, grimoireEntries, initialState, hexOf, isTargetable, remainingSigils, reveal, type Action, type Concept, type GameState } from '../engine/engine';
 
 type Node = VNode<Record<string, unknown> & { children?: unknown }>;
 const hasClass = (name: string) => (n: Node) => String(n.props.class ?? '').split(' ').includes(name);
@@ -23,6 +23,12 @@ const inBivouac = (jelly = 1e6, over: Partial<GameState> = {}): GameState => {
   s = apply(s, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
   s = { ...s, plan: { habit: s.habits[0]!.id, hour: null, length: 25 } };
   return reveal({ ...apply(s, { type: 'swarm', at: 0 }), ...over });
+};
+
+/** The starting kit's cells: sealed in the hive laid out, open in the one founding deploys. */
+const kitCells = (s: GameState) => {
+  const deployed = foundedHive(s);
+  return Object.keys(deployed.cells).filter((k) => deployed.cells[k]!.kind === 'open' && s.hive.cells[k]!.kind !== 'open');
 };
 
 /** The bivouac's state after `found`: a founded hive, back in tending. */
@@ -73,8 +79,7 @@ describe('the map in the bivouac', () => {
     expect(maps).toHaveLength(1);
     expect(hasClass('bivouac')(maps[0]!)).toBe(true);
     // The starting kit's cell, sealed in the hive laid out and open in the one founding deploys, is drawn open.
-    const deployed = foundedHive(s);
-    const kitCell = Object.keys(deployed.cells).find((k) => deployed.cells[k]!.kind === 'open' && s.hive.cells[k]!.kind !== 'open')!;
+    const kitCell = kitCells(s)[0]!;
     expect(kitCell).toBeDefined();
     expect(v.html()).toMatch(new RegExp(`data-state="open" data-cell="${kitCell}"`));
   });
@@ -190,19 +195,14 @@ describe('the Inspector in the bivouac (#158)', () => {
     if (typeof node.type === 'function') return inspector((node.type as (p: unknown) => unknown)(node.props));
     return inspector(node.props.children);
   };
-  const hexOf = (k: string): Hex => {
-    const [q, r] = k.split(',').map(Number);
-    return { q: q!, r: r! };
-  };
   /** In the bivouac with three levels of the starting kit bought. */
   const withKit = () => [1, 2, 3].reduce((st) => apply(st, { type: 'buyQueen', item: 'kit', max: false, at: 0 }), inBivouac());
 
   it('reads each starting kit cell as open, as the map draws it', () => {
     const s = withKit();
-    const deployed = foundedHive(s);
-    const kitCells = Object.keys(deployed.cells).filter((k) => deployed.cells[k]!.kind === 'open' && s.hive.cells[k]!.kind !== 'open');
-    expect(kitCells.length).toBeGreaterThan(0);
-    for (const k of kitCells) {
+    const cells = kitCells(s);
+    expect(cells.length).toBeGreaterThan(0);
+    for (const k of cells) {
       const v = ui(s, signal<Inspected | null>(hexOf(k)));
       expect(v.html()).toMatch(new RegExp(`data-state="open" data-cell="${k}"`));
       const text = textContent(v.all(hasClass('inspector'))[0]);
