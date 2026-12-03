@@ -26,6 +26,8 @@ Spec 16 (#135, #136) changed the plain player twice, and each time the tables we
 
 ## How to re-derive
 
+When a spec has several pace-moving tickets, only one re-derives: see **Pace-moving tickets** in `docs/agents/workflow.md`.
+
 Every step is a committed command (#144). The grid and `--print-pins` run in worker processes, three by default, since other agents share the machine; `--workers N` sets how many.
 
 1. **Change `TUNING` or a player.** To try a value without editing the source, give it as an override: a dot path into `TUNING` and a JSON value, repeatable. It patches `TUNING` in the run's own processes only.
