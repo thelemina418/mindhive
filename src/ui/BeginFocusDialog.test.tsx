@@ -42,7 +42,7 @@ describe('App', () => {
     it('opens on no habit when every habit is archived', () => {
       const u = ui(apply(habits(['Writing', 'Mercury']), { type: 'archiveHabit', habit: 'h1', at: 0 }));
       u.click('Begin focus');
-      expect(u.begin.value).toMatchObject({ habit: null, creating: null });
+      expect(u.begin.value).toMatchObject({ habit: null });
     });
 
     for (const length of ['25', '50', '90']) {
@@ -142,6 +142,19 @@ describe('App', () => {
         u.click('Begin focus');
         expect(u.host.state.value.session).toMatchObject({ mode: 'focus', habit: 'h2', minutes: 90 });
       });
+
+      it('begins on a new habit made in the sheet: the habit made with the next id, its session running, and the plan holding it', () => {
+        const u = live(habits(['Writing', 'Mercury']));
+        u.click('Begin focus');
+        u.click('+ New habit');
+        u.choose('name', 'Reading');
+        u.choose('planet', 'Moon');
+        u.click('Begin');
+        const s = u.host.state.value;
+        expect(s.habits.at(-1)).toEqual({ id: 'h2', name: 'Reading', planet: 'Moon', archived: false });
+        expect(s.session).toMatchObject({ mode: 'focus', habit: 'h2', minutes: 25, hour: 'Moon' });
+        expect(s.plan).toEqual({ habit: 'h2', hour: 'Moon', length: 25 });
+      });
     });
 
     it('closes on Close, beginning nothing', () => {
@@ -226,7 +239,7 @@ describe('App', () => {
         expect(planets).toEqual([['Sun', '☉ Sun'], ['Moon', '☽ Moon']]);
       });
 
-      it('creates the habit, then begins focus on it with the chosen length, both stamped with the time', () => {
+      it('begins focus on the new habit with the chosen length in one action, stamped with the time', () => {
         const u = ui(habits(['Writing', 'Mercury']));
         u.click('Begin focus');
         u.click('+ New habit');
@@ -234,10 +247,7 @@ describe('App', () => {
         u.choose('planet', 'Moon');
         u.click('50');
         u.click('Begin');
-        expect(u.sent).toEqual([
-          { type: 'createHabit', name: 'Reading', planet: 'Moon', at: 42 },
-          { type: 'beginFocus', habit: 'h2', minutes: 50, hour: 'Moon', at: 42 },
-        ]);
+        expect(u.sent).toEqual([{ type: 'beginFocus', habit: { name: 'Reading', planet: 'Moon' }, minutes: 50, hour: 'Moon', at: 42 }]);
         expect(u.begin.value).toBeNull();
       });
 
@@ -248,11 +258,8 @@ describe('App', () => {
         expect(u.html()).toMatch(/<button[^>]*disabled[^>]*>Begin<\/button>/);
         u.choose('name', '  Writing ');
         u.click('Begin');
-        expect(u.sent).toEqual([
-          { type: 'createHabit', name: 'Writing', planet: 'Sun', at: 42 },
-          // ☉ is never an Hour: none is chosen, so ☽ stands in for this session, as with no habit.
-          { type: 'beginFocus', habit: 'h1', minutes: 25, at: 42 },
-        ]);
+        // ☉ is never an Hour: none is chosen, so ☽ stands in for this session, as with no habit.
+        expect(u.sent).toEqual([{ type: 'beginFocus', habit: { name: 'Writing', planet: 'Sun' }, minutes: 25, at: 42 }]);
       });
 
       it('will not begin with a name another habit has, staying open and saying why', () => {

@@ -2,6 +2,7 @@
 import type { Hex, Planet, SigilKind, Variety } from './hive';
 import type { Concept } from './grimoire';
 import type { AutoSwarm, Decan, Length, QueenItem, Sign, Tithe } from './state';
+import type { NewHabit } from './plan';
 
 /**
  * Every discrete change to the game. Each carries `at`, the wall-clock ms at
@@ -10,13 +11,18 @@ import type { AutoSwarm, Decan, Length, QueenItem, Sign, Tithe } from './state';
  */
 export type Action =
   /**
+   * A new `habit` `{ name, planet }` is made and begun on in one action.
    * `minutes` null begins an untimed session. `hour` absent begins on the
-   * plan's Hour (`planHour`); null begins with none, so only ☉ levels: the
+   * plan's Hour (`settlePlan`); null begins with none, so only ☉ levels: the
    * pace's plain player, whose no-habit session levelled ☉ alone (ADR 0012).
    */
-  | { readonly type: 'beginFocus'; readonly habit: string | null; readonly minutes: number | null; readonly hour?: Planet | null | undefined; readonly at: number }
-  /** Sets the plan's habit, Hour and/or length as the Begin focus sheet changes; tending only. A field absent or undefined is left as it was. */
-  | { readonly type: 'setPlan'; readonly habit?: string | null | undefined; readonly hour?: Planet | undefined; readonly length?: Length | undefined; readonly at: number }
+  | { readonly type: 'beginFocus'; readonly habit: string | null | NewHabit; readonly minutes: number | null; readonly hour?: Planet | null | undefined; readonly at: number }
+  /**
+   * Changes the plan as the Begin focus sheet's Plan draft changes
+   * (`setPlan`); tending only. A field absent or undefined is left as it was;
+   * a habit still being made leaves the plan's habit and Hour.
+   */
+  | { readonly type: 'setPlan'; readonly habit?: string | null | NewHabit | undefined; readonly hour?: Planet | undefined; readonly length?: Length | undefined; readonly at: number }
   | { readonly type: 'endFocus'; readonly at: number }
   | { readonly type: 'pause'; readonly at: number }
   | { readonly type: 'resume'; readonly at: number }
