@@ -13,14 +13,19 @@
  * under a small-caps head, a hairline between them; the Routes and the Queen
  * row as tables, their numbers tabular.
  */
-.inspector .group-head {
-  margin: 0;
+/* A group's head and the Routes table's column heads: one small-caps label. */
+.inspector .group-head,
+.inspector .routes thead th {
   font-size: 0.8rem;
   font-weight: normal;
   font-variant-caps: small-caps;
   letter-spacing: 0.05em;
   text-align: left;
   opacity: 0.72;
+}
+
+.inspector .group-head {
+  margin: 0;
 }
 
 .inspector .group,
@@ -40,12 +45,6 @@
 .inspector table td {
   padding: 0 0.75rem 0 0;
   text-align: left;
-}
-
-.inspector .routes thead th {
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  opacity: 0.72;
 }
 
 .inspector .queen-levels td:last-child {
