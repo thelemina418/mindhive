@@ -179,9 +179,12 @@ export const TUNING = {
    * hive late. Re-derived by #133 (paths by contact) with Albedo's table
    * below: 555 maps the ♄ sanctum in the hive founded at 53.3–57.5h on all
    * five seeds; the plain player pays 550–563 at that swarm
-   * (docs/build-log.md, #133).
+   * (docs/build-log.md, #133). Re-derived by #136 (the hive always has a
+   * target) with Albedo's table below: 480 maps the ♄ sanctum at 55.0–60.0h
+   * and puts ♄ unsealed at 58.3–62.5h on all five seeds; 470 gives the same
+   * hours, 490 a hive late on seed 5 (docs/build-log.md, #136).
    */
-  saturnJelly: 555,
+  saturnJelly: 480,
   /**
    * The royal jelly every swarm so far must have paid, in all, before a new
    * hive maps the Supernals sanctum (spec 07; its mark is drawn from the start
@@ -196,8 +199,12 @@ export const TUNING = {
    * cross two hives before the plain player. #89 raised it to 1 365: once the
    * hive targets for itself in every arc, seed 4 paid 1 353 a hive sooner and
    * crossed at 124.2h; 1 354–1 374 keeps every other seed's crossing hive.
+   * #136 lowered it to 1 230 with Albedo's re-derived table: at 1 365 seeds
+   * 5, 7 and 42 crossed at 149.2–152.5h; 1 230 crosses at 131.7–143.3h on
+   * every seed. At 1 215 seed 4 crosses a hive sooner, at 125.8h, and at
+   * 1 240 seed 42 a hive later, at 149.2h (docs/build-log.md, #136).
    */
-  abyssJelly: 1365,
+  abyssJelly: 1230,
   /**
    * The share of the Supernals sanctum's resistance absorbed at which each of
    * its points lights (spec 07, #36): Binah, then Chokmah. Kether's is the
@@ -236,10 +243,14 @@ export const TUNING = {
    * Nigredo's ring 2 8 000 with ☿ kept at 24 000 and ♀ at 42 000, so ♀ falls
    * at 6.7–7.5h and the first swarm at 9.2–10.0h; Albedo's ♂ ×20 (700 000),
    * so the plain player unseals it in hive 3 on every seed at 17.5h or later.
+   * #136 re-derived Albedo's once the hive chooses a target during the plain
+   * player's own placement (docs/build-log.md, #136): ring 2 48 000, ring 3
+   * 32 000 (☿ and ♀ kept at 24 000 and 18 000), ♂ ×25 and ♃ ×60, so seed 4's hive 2 no longer takes ♃ before
+   * 15h and ♂ and ♃ fall at 16.7–34.2h and 19.2–48.3h on every seed.
    */
   resistance: {
     Nigredo: { rings: [1_000, 8_000], sanctums: { Mercury: 3, Venus: 5.25 } },
-    Albedo: { rings: [1_000, 18_000, 35_000], sanctums: { Mercury: 4 / 3, Venus: 1, Mars: 20, Jupiter: 80, Saturn: 60 } },
+    Albedo: { rings: [1_000, 48_000, 32_000], sanctums: { Mercury: 1 / 2, Venus: 3 / 8, Mars: 25, Jupiter: 60, Saturn: 60 } },
     // Derived (#31, docs/build-log.md): Albedo's rings 1–3 and multiples, ring 4 at 100 000 and the shared swarmFactor,
     // confirmed by the scan; the Supernals, mapped once `abyssJelly` is paid, set so the hive that may cross does so
     // at about 130–140h. ♄'s ×80 (Albedo's table) confirmed: ♄ unsealed at 57.5–62.5h.
@@ -358,9 +369,11 @@ export const TUNING = {
    * the plain player makes it at 237.5–251.7h. Red's 3000 was the gate that keeps the searching player's Stone no more than a
    * hive before the plain player's on all five seeds; 3200 puts the plain
    * player's at 253.3–259.2h, but the searching player's two hives sooner on
-   * seed 4.
+   * seed 4. #136 lowered Red's to 2900 with Albedo's re-derived table and
+   * abyssJelly 1 230: at 3070 seed 1 made no Stone by 270h; at 2900 the plain
+   * player makes it at 242.5–258.3h (docs/build-log.md, #136).
    */
-  stone: { stages: [2e10, 4e10, 8e10, 1.6e11], jelly: [0, 1950, 2600, 3070], multiplier: 10, growth: 2 },
+  stone: { stages: [2e10, 4e10, 8e10, 1.6e11], jelly: [0, 1950, 2600, 2900], multiplier: 10, growth: 2 },
   queen: {
     startingHoney: { base: 5, growth: 1.6, cap: null, honey: 100 },
     multiplier: { base: 2, growth: 1.3, cap: null, step: 0.25 },

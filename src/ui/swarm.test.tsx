@@ -89,9 +89,9 @@ describe('the swarm confirmation', () => {
   });
 
   it('counts the hardening over every swarm behind the next hive, and the jelly paid before', () => {
-    const s: GameState = { ...pastVenus(), swarms: 3, history: [{ kind: 'swarm', at: 0, jelly: D(500), swarms: 3 }] };
-    // 1.05^4 = 1.2155…, floored to hundredths; 500 paid + 2 gained.
-    expect(list(s)).toEqual(['Qliphoth ×1.05 harder · ×1.21 after 4 swarms', '+2 royal jelly', `Next jelly gate · 502 / ${TUNING.saturnJelly} · the ♄ sanctum mapped`]);
+    const s: GameState = { ...pastVenus(), swarms: 3, history: [{ kind: 'swarm', at: 0, jelly: D(400), swarms: 3 }] };
+    // 1.05^4 = 1.2155…, floored to hundredths; 400 paid + 2 gained.
+    expect(list(s)).toEqual(['Qliphoth ×1.05 harder · ×1.21 after 4 swarms', '+2 royal jelly', `Next jelly gate · 402 / ${TUNING.saturnJelly} · the ♄ sanctum mapped`]);
   });
 
   it('names no gate once every jelly gate is paid', () => {

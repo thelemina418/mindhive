@@ -49,7 +49,7 @@ describe('Citrinitas’s Goal line as the rings fall (#34)', () => {
       'Conquer ring 2',
       'Conquer ring 3',
       'Conquer ring 4',
-      `Earn royal jelly · 1 364 / 1 365`,
+      `Earn royal jelly · 1 229 / 1 230`,
     ]);
   });
 
@@ -146,7 +146,7 @@ describe('Citrinitas’s Goal line', () => {
 
   it('asks a Citrinitas hive to swarm until the swarms have paid `abyssJelly` in all, the jelly that maps the Supernals', () => {
     const short = { ...citrinitas(4), history: swarmsPaying(TUNING.abyssJelly - 1, 3) };
-    expect(goal(shellsFallen(ringsFallen(shellOpened(laid(FOUR, short)), 4)))).toBe(`Earn royal jelly · 1 364 / 1 365`);
+    expect(goal(shellsFallen(ringsFallen(shellOpened(laid(FOUR, short)), 4)))).toBe(`Earn royal jelly · 1 229 / 1 230`);
     expect(goal(shellsFallen(ringsFallen(shellOpened(laid(FOUR, citrinitas(4))), 3)))).not.toContain('royal jelly');
     expect(goal({ ...short, abyssCrossed: true })).toBe('Place Sol where its qi reaches the Heart');
   });
