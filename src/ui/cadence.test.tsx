@@ -5,9 +5,10 @@ import { App } from './App';
 import { SessionSummary } from './SessionSummary';
 import { findAll, textContent, findButton as button } from './vnode.test-helper';
 import { D } from '../engine/num';
-import { advance, advanceTo, apply, goal, initialState, keyOf, type Action, type GameState } from '../engine/engine';
+import { advance, advanceTo, apply, goal, initialState, type Action, type GameState } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';
 import { aside } from '../engine/target.test-helper';
+import { edited, laid, scenario, withHoney, withPlanetTime } from '../engine/scenario.test-helper';
 
 const THIN = '\u2009';
 
@@ -186,9 +187,9 @@ describe('App', () => {
     });
 
     it('counts the levels of each sign the honey buys now, in place of Ready to tend', () => {
-      expect(ui({ ...focusing(), honey: D(49) }).html).not.toContain('×');
-      expect(ui({ ...focusing(), honey: D(50) }).html).toContain('Leo · 0 · 50 · ×1');
-      expect(ui({ ...focusing(), honey: D(50) }).html).not.toContain('Ready to tend');
+      expect(ui(withHoney(49)(focusing())).html).not.toContain('×');
+      expect(ui(withHoney(50)(focusing())).html).toContain('Leo · 0 · 50 · ×1');
+      expect(ui(withHoney(50)(focusing())).html).not.toContain('Ready to tend');
     });
 
     it('shows the hive, honey, the planet row, the Zodiac, the clock (which pauses) and End', () => {
@@ -271,17 +272,11 @@ describe('App', () => {
 
     it('shows the length the breather will run, Resh included: 10 min banked × 1.2', () => {
       // Sol on A, Luna on B and Hermes on C beside Luna: Resh (☿–☽) active at strength 1.
-      const s0 = initialState();
-      let s: GameState = {
-        ...s0,
-        hive: {
-          ...s0.hive,
-          maxRadius: 4,
-          cells: { ...s0.hive.cells, [keyOf({ q: 3, r: 0 })]: { kind: 'open' } },
-          allowance: { planets: { Sun: 1, Moon: 1, Mercury: 1 }, sigils: {} },
-        },
-      };
-      for (const [variety, q] of [['Sol', 1], ['Luna', 2], ['Hermes', 3]] as const) s = apply(s, { type: 'place', variety, cell: { q, r: 0 }, at: 0 });
+      let s = scenario(
+        // Radius 4 and a ☿ allowance in the first hive, which no play gives it.
+        edited((s) => ({ ...s, hive: { ...s.hive, maxRadius: 4, allowance: { planets: { Sun: 1, Moon: 1, Mercury: 1 }, sigils: {} } } })),
+        laid({ '1,0': 'Sol', '2,0': 'Luna', '3,0': 'Hermes' }),
+      );
       s = apply(advanceTo(advanceTo(startFocus(s, 0, 50), 0), 3_000_000), { type: 'endFocus', at: 3_000_000 });
       const v = ui(s);
       expect(v.buttons).toContain('Take breather · 12 min');
@@ -307,7 +302,8 @@ describe('App', () => {
 
     it('shows the result once it ends, in tending beside Begin focus, with no prompt', () => {
       const s = advanceTo(apply(banked(), { type: 'takeBreather', at: 3_000_000 }), 9_000_000);
-      const v = ui({ ...s, report: { kind: 'breather', at: 3_600_000, seconds: 600, honey: D(31_400), released: D(1_840), stone: 0 } });
+      // A report with round figures to read, in place of the one the breather made.
+      const v = ui(edited((state) => ({ ...state, report: { kind: 'breather', at: 3_600_000, seconds: 600, honey: D(31_400), released: D(1_840), stone: 0 } }))(s));
       expect(v.html).toContain(`Breather complete · +31${THIN}400 honey · Tide released 1${THIN}840`);
       expect(v.buttons).toContain('Begin focus');
       expect(v.buttons).not.toContain('Continue');
@@ -317,7 +313,7 @@ describe('App', () => {
   describe('the attuned planet’s level', () => {
     const html = (state: GameState) =>
       render(<App state={signal(state)} dispatch={noop} now={() => 0} picked={signal(null)} drag={signal(null)} inspected={signal(null)} begin={signal(null)} />);
-    const moonAt = (hours: number) => ({ ...startFocus(initialState(), 0), planetTime: { Moon: hours * 3600 } });
+    const moonAt = (hours: number) => withPlanetTime({ Moon: hours * 3600 })(startFocus(initialState(), 0));
 
     it('is no level bar in focus: its ring in the planet row carries it', () => {
       expect(html(moonAt(1.1))).not.toContain('Lv');

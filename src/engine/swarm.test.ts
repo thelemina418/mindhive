@@ -88,8 +88,8 @@ describe('nextJellyHoney', () => {
   it('is where the floor rises for any weight: just below it pays as now, at it one more', () => {
     const s = conquered(pastVenus(), [...ORDINARY, SANCTUM.Mercury.cell], 1e6);
     const at = nextJellyHoney(s)!;
-    expect(jellyGain({ ...s, hiveHoney: at }).toNumber()).toBe(18);
-    expect(jellyGain({ ...s, hiveHoney: at.mul(0.999) }).toNumber()).toBe(17);
+    expect(jellyGain({ hive: s.hive, hiveHoney: at }).toNumber()).toBe(18);
+    expect(jellyGain({ hive: s.hive, hiveHoney: at.mul(0.999) }).toNumber()).toBe(17);
   });
 
   it('is null with no conquests: no honey raises it, only a conquest', () => {

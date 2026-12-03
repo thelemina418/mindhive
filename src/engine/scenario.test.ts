@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { apply, initialState, keyOf, nextAutoTarget, permits, type GameState } from './engine';
-import { conquered, edited, focusing, habit, laid, inBivouac, opened, planned, scenario, swarmed, targeting, unsealed, withHoney } from './scenario.test-helper';
+import { conquered, edited, focusing, habit, inBivouac, inBreather, laid, opened, owingReport, planned, scenario, swarmed, targeting, unsealed, withHoney } from './scenario.test-helper';
 import { SANCTUM } from './sanctum.test-helper';
 import { D } from './num';
 
@@ -56,6 +56,18 @@ describe('the scenario builder', () => {
     const s = scenario(unsealed('Mercury', 'Venus'), inBivouac());
     expect(s.bivouac).toBe(true);
     expect(permits(s, { type: 'found' })).toBe(true);
+  });
+
+  it('inBreather runs a session to its plan and takes the breather it banks', () => {
+    const s = scenario(inBreather());
+    expect(s.session.mode).toBe('breather');
+    expect(s.breather?.length).toBe(300);
+  });
+
+  it('owingReport leaves an honesty report owed, in tending', () => {
+    const s = scenario(owingReport());
+    expect(s.honesty).not.toBeNull();
+    expect(s.session.mode).toBe('tending');
   });
 
   it('edited applies its change as given, deriving nothing', () => {
