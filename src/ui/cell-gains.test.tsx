@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { signal } from '@preact/signals';
 import { App, type Picked, type Pointer } from './App';
 import { findAll, textContent } from './vnode.test-helper';
+import { appProps } from './app.test-helper';
 import { keyOf, type GameState, type Hex } from '../engine/engine';
 import { laid, opened, scenario } from '../engine/scenario.test-helper';
 import { cellGainsWithin, gainLabel } from './preview';
@@ -13,21 +14,17 @@ const W: Hex = { q: -1, r: 0 };
 
 /** The map as the App draws it, holding `held`, with the pointer over `hovered` if given. */
 function map(state: GameState, held: Picked | null, hovered: Hex | null = null) {
-  const tree = App({
-    state: signal(state),
-    dispatch: () => {},
-    now: () => 0,
+  const tree = App(appProps(state, {
     picked: signal(held),
-    drag: signal(null),
-    inspected: signal(null),
-    begin: signal(null),
     pointer: signal<Pointer | null>(hovered ? { x: 0, y: 0 } : null),
     hovered: signal(hovered),
-  });
+  }));
   const cell = (c: Hex) => findAll(tree, (n) => n.type === 'g' && n.props['data-cell'] === keyOf(c) && String(n.props.class).includes('cell'))[0]!;
   const gain = (c: Hex) => findAll(cell(c), (n) => String(n.props.class ?? '').split(' ').includes('gain-label'))[0];
   const best = (c: Hex) => String(cell(c).props.class).split(' ').includes('best');
-  return { label: (c: Hex) => (gain(c) ? textContent(gain(c)) : null), gain, best };
+  const ghost = findAll(tree, (n) => n.type === 'g' && String(n.props.class).includes('held-ghost'))[0];
+  const ghostGain = ghost && findAll(ghost, (n) => String(n.props.class ?? '').split(' ').includes('gain-label'))[0];
+  return { label: (c: Hex) => (gain(c) ? textContent(gain(c)) : null), gain, best, ghostLabel: ghostGain ? textContent(ghostGain) : null };
 }
 
 describe('holding a glyph previews the honey/s of each free cell (#204)', () => {
@@ -67,9 +64,10 @@ describe('holding a glyph previews the honey/s of each free cell (#204)', () => 
     expect([A, B, W].map(view.label)).toEqual([null, null, null]);
   });
 
-  it('leaves the cell the held glyph is snapped into to its ghost', () => {
+  it('shows the honey/s change of the cell the held glyph is snapped into on its ghost', () => {
     const view = map(empty, { from: 'allowance', variety: 'Sol' }, A);
     expect(view.label(A)).toBeNull();
+    expect(view.ghostLabel).toBe('+1.2/s');
     expect(view.label(W)).toBe('+1.1/s');
   });
 });

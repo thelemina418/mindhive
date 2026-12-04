@@ -1,11 +1,14 @@
 import { centre, SIZE } from './mapGeometry';
-import { keyOf, neighbours, ring, type CellKey, type HiveRates, type Hex, type Hive, type Mote, type Route } from '../engine/engine';
+import { keyOf, neighbours, ring, type CellKey, type HiveRates, type Hex, type Hive, type Mote, type Route, type Element } from '../engine/engine';
 import { log10, max, mul, toNumber, ZERO, type Num } from '../engine/num';
 
 /** Qi in motion on the map: the route dots, and the motes diverted into the target. */
 
 /** The qi through each cell, by cell: what sizes the dots and shows the drain. */
 type Flow = HiveRates['byCell'];
+
+/** A qi dot's hue class: its tint's, or raw qi's when untinted. */
+const tintClass = (tint: Element | null | undefined): string => (tint ? tint.toLowerCase() : 'raw');
 
 /** Seconds qi takes to cross one cell. Cosmetic: nothing reads it back. */
 const STEP_SECONDS = 1.6;
@@ -100,13 +103,14 @@ function radiusFor(amount: Num, top: Num): number {
  * and setting off again. Each dot is sized by the qi on its step on a log
  * scale (`radiusFor`), so a strong route reads apart from a trickle. Each
  * route runs in its own phase. Stranded routes have none. Beside each drained
- * glyph, the drain (`Drain`).
+ * glyph, the drain (`Drain`), except at the cells in `drawnElsewhere`, whose
+ * drain another `Dots` over a share of the routes draws.
  */
-export function Dots({ hive, routes, byCell = {}, top = flowTop(routes, byCell), still }: { hive: Hive; routes: readonly Route[]; byCell?: Flow; top?: Num; still: boolean }) {
+export function Dots({ hive, routes, byCell = {}, top = flowTop(routes, byCell), still, drawnElsewhere }: { hive: Hive; routes: readonly Route[]; byCell?: Flow; top?: Num; still: boolean; drawnElsewhere?: ReadonlySet<CellKey> | undefined }) {
   const amounts = routes.map(({ cells }) => stepAmounts(byCell, cells));
   return (
     <g class="flow" aria-hidden="true">
-      <Drain hive={hive} routes={routes} byCell={byCell} top={top} still={still} />
+      <Drain hive={hive} routes={routes} byCell={byCell} top={top} still={still} skip={drawnElsewhere} />
       {routes.flatMap(({ source, cells, tints }, at) => {
         const steps = cells ? cells.length - 1 : 0;
         if (!cells || !tints || steps < 1) return [];
@@ -121,7 +125,7 @@ export function Dots({ hive, routes, byCell = {}, top = flowTop(routes, byCell),
           return (
             <circle
               key={`${keyOf(source)}:${i}`}
-              class={`qi ${tint ? tint.toLowerCase() : 'raw'}`}
+              class={`qi ${tintClass(tint)}`}
               data-source={keyOf(source)}
               data-tint={tint ?? 'raw'}
               r={radiusFor(amounts[at]![i]!, top).toFixed(2)}
@@ -152,11 +156,14 @@ const DRAIN_OPACITY = 0.7;
  * The drain (spec 18): from each drained glyph on a route, a dot toward each
  * qliphah beside it that drains it, in the hue of the qi leaving the glyph,
  * fading out as it crosses into the qliphah. Sized on the flow's log scale by
- * the qi drained there (each qliphah's share). Under reduced motion each holds
- * still past the shared edge, faint.
+ * the qi drained there, split evenly among the qliphoth: routing gives a
+ * cell's drain as one share, not each qliphah's part of it (Kaph's outer ring
+ * drains less). Each cell's drain is drawn once, however many routes pass it,
+ * and not at all at the cells in `skip`. Under reduced motion each holds still
+ * past the shared edge, faint.
  */
-function Drain({ hive, routes, byCell, top, still }: { hive: Hive; routes: readonly Route[]; byCell: Flow; top: Num; still: boolean }) {
-  const seen = new Set<CellKey>();
+function Drain({ hive, routes, byCell, top, still, skip }: { hive: Hive; routes: readonly Route[]; byCell: Flow; top: Num; still: boolean; skip?: ReadonlySet<CellKey> | undefined }) {
+  const seen = new Set<CellKey>(skip);
   return (
     <>
       {routes.flatMap(({ cells, tints }) =>
@@ -177,7 +184,7 @@ function Drain({ hive, routes, byCell, top, still }: { hive: Hive; routes: reado
             return (
               <circle
                 key={`${k}>${keyOf(q)}`}
-                class={`drained ${tint ? tint.toLowerCase() : 'raw'}`}
+                class={`drained ${tintClass(tint)}`}
                 data-cell={k}
                 data-into={keyOf(q)}
                 r={r}
@@ -222,7 +229,7 @@ export function Motes({ motes, target }: { motes: readonly Mote[]; target: Hex }
         return Array.from({ length: n }, (_, i) => {
           const begin = beginAt(phase + (i * MOTE_SECONDS) / n);
           return (
-            <circle key={`${keyOf(from)}:${i}`} class={`mote ${tint ? tint.toLowerCase() : 'raw'}`} data-source={keyOf(from)} r={SIZE * 0.09}>
+            <circle key={`${keyOf(from)}:${i}`} class={`mote ${tintClass(tint)}`} data-source={keyOf(from)} r={SIZE * 0.09}>
               <animateMotion calcMode="linear" values={`${x.toFixed(2)},${y.toFixed(2)};${to}`} keyTimes="0;1" dur={dur} begin={begin} repeatCount="indefinite" />
               <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.85;1" dur={dur} begin={begin} repeatCount="indefinite" />
             </circle>

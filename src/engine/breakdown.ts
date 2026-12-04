@@ -24,7 +24,7 @@ import type { GameState } from './state';
  * it is in now. The one measure the ledger's rate in tending (#187), a
  * purchase's preview (#201) and the held glyph's per-cell preview (#204) read.
  */
-export const focusHoney = (state: Parameters<typeof hiveRates>[0]): Num => hiveRates(state, 'focus').honey;
+export const focusHoney = (state: GameState): Num => hiveRates(state, 'focus').honey;
 
 /** One factor of the breakdown. */
 export interface BreakdownRow {

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { apply, hiveRates, initialState, keyOf, type Action, type GameState, type Hex, type Variety } from '../engine/engine';
+import { apply, focusHoney, focusHoneyGain, hiveRates, initialState, keyOf, type Action, type GameState, type Hex, type Variety } from '../engine/engine';
 import { honeyChange, placementPreview, placing } from './preview';
-import { D } from '../engine/num';
+import { D, sub } from '../engine/num';
+import { inBreather, laid, opened as openedStep, scenario } from '../engine/scenario.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -55,6 +56,17 @@ describe('placementPreview', () => {
     // Sol beside the Heart, moved out to the hive's edge: its qi has further to go, through the drain.
     const s = run(opened(C), place('Sol', A));
     expect(honeyChange(placementPreview(s, { from: 'cell', cell: A }, C))).toMatch(/^−\d+%$/);
+  });
+
+  it('reads its honey as a focus session would make it, the measure of the ledger and the per-cell preview, even in a breather', () => {
+    // Sol's qi relayed through Luna, which fixes Tide from it in focus and not in a breather.
+    const s = scenario(openedStep(FAR), laid({ [keyOf(B)]: 'Sol', [keyOf(A)]: 'Luna' }), inBreather());
+    const held = { from: 'cell', cell: B } as const;
+    // A breather makes honey at its own rate; the preview reads the focus one.
+    expect(hiveRates(s, 'breather').honey.eq(focusHoney(s))).toBe(false);
+    const { honey } = placementPreview(s, held, FAR, 'breather');
+    expect(honey.before.eq(focusHoney(s))).toBe(true);
+    expect(sub(honey.after, honey.before).eq(focusHoneyGain(s, placing(s, held, FAR, 0)))).toBe(true);
   });
 
   it('is the same object for the same hold over the same cell', () => {
