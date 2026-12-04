@@ -2957,3 +2957,19 @@ Pace: nothing moved (CSS only).
 - **A child that newly mounts in an unchanged Inspector fades in too** (a Buy control appearing as a sign opens). It is something changing, so spec 09's Motion allows it.
 
 **Pace**: nothing moved; only a stylesheet rule changed.
+
+### #196 Vow: Hardening
+
+**Built**
+- `HARDENING` in `src/engine/vow-hardening.ts` gives both hooks as `conquered`: the hardship multiplies each mapped qliphah bordering the fallen cell (sanctums included) by `TUNING.vows.Hardening.harden` (1.2); the reward by `weaken` (0.9). Absorbed qi is kept, capped at the new resistance. The very same state when nothing borders the cell.
+- `TUNING.vows.Hardening` gains `harden` and `weaken`; `jelly` stays ×1.75.
+- Tests: `src/engine/vow-hardening.test.ts` (the factor on bordering qliphoth only, compounding across conquests, nothing without the vow, the reward after `cleared` and a founding, the absorbed cap, and hardship with reward together).
+- Mechanics: `mechanics-albedo.md`'s Vows gains a Hardening subsection.
+
+**Improvised**
+- **A multiplier on the stored resistance**, not a separate counter: the cell's own `resistance` changes, so the map, Inspector and auto-targeting read it with no new code, and it compounds as the ticket's "order of conquest matters" asks.
+- **×1.2 per conquest, ×0.9 rewarded.** A ring-2 or ring-3 qliphah typically borders two to four conquests by its turn (×1.44–×2.07), set against jelly ×1.75. "A little" for the reward reads as a tenth.
+- **Mapped qliphoth only** (`isMapped`), as fulfilment counts them; unmapped cells beyond the radius are left alone. Mem uses the radius alone; `isMapped` also covers ♄ and the Supernals mapped beyond it.
+- **Jelly ×1.75 confirmed without a searching-player run**: the brief kept `test:pace` off this ticket.
+
+**Pace**: nothing moved; the plain player takes no vow, and `TUNING.vows.Hardening` is read only with Hardening taken or rewarding. `npm run test:pace` was not run.
