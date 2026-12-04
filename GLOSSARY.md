@@ -55,7 +55,7 @@ The averse shell of one of the twelve signs, at its ring's ordinary resistance: 
 _Avoid_: Lesser shell, sign shell
 
 **Rectified**:
-The state of a planet or sign whose averse shell has fallen in this hive, until the swarm. A rectified sign's levels count for a multiple in both of its effects, at the same cost; qi on a route through a rectified planet's glyphs is multiplied, once however many of them it passes (the planet's own multiplier, raised).
+The state of a planet or sign whose averse shell has fallen in this hive, until the swarm. A rectified sign's levels count for a multiple in its effect, at the same cost; qi on a route through a rectified planet's glyphs is multiplied, once however many of them it passes (the planet's own multiplier, raised).
 _Avoid_: Buffed, blessed, boosted, empowered
 
 **Fog**:
@@ -83,7 +83,7 @@ A glyph that emits raw qi of its own, such as Sol. Every route starts at a sourc
 _Avoid_: Emitter, generator, producer, spawner
 
 **Route**:
-The shortest unbroken chain of occupied cells along which a source's qi travels to the Heart.
+The shortest unbroken chain of occupied cells along which a source's qi travels to the Heart. Among routes of equal length, qi takes the one past the target, then the one least drained.
 _Avoid_: Path (a path is a Tree connection), line, pipe, chain
 
 **Stranded**:
@@ -242,7 +242,7 @@ The prestige reset: the hive is refounded with a new arrangement of qliphoth, ke
 _Avoid_: Prestige, rebirth, ascension, era (in player-facing copy)
 
 **Bivouac**:
-The pause between a swarm and the founding of the next hive. The old hive is gone and the new one is not yet founded. Royal jelly is spent on the Queen row here and nowhere else, so its upgrades are in place from the new hive's first moment. A planet's practice changes here and nowhere else: re-attuning a habit, or giving a planet whose habit was archived a new one. Founding the hive ends it.
+The pause between a swarm and the founding of the next hive. The old hive is gone and the new one is not yet founded. Royal jelly is spent on the Queen row here and nowhere else, so its upgrades are in place from the new hive's first moment. A planet's practice changes here and nowhere else: re-attuning a habit, or giving a planet whose habit was archived a new one. Vows are taken and set aside here and nowhere else. Founding the hive ends it.
 _Avoid_: Ascension, limbo, interlude, shop
 
 **Crystal**:
@@ -260,6 +260,14 @@ _Avoid_: Gap, dead zone, grind
 **Royal jelly**:
 The prestige currency, carried from hive to hive across swarms.
 _Avoid_: Prestige points, arete, essence
+
+**Vow**:
+A hardship the player binds the hive to in the bivouac, such as stronger or more stubborn qliphoth, in return for more royal jelly when it swarms. Vows stack, their rewards multiplying, and stay taken across swarms, auto-swarm included, until the player sets them aside in a bivouac. The first four: **Regrowth** (every qliphah regrows a share of its resistance while the hive produces, so each conquest is a race), **Hardening** (each conquest hardens the qliphoth bordering it), **Wards** (one qliphah per ring takes diverted qi only from two glyphs at once) and **Weight** (every resistance multiplied).
+_Avoid_: Challenge, heat, pact, modifier, difficulty
+
+**Fulfilled**:
+The lasting state of a vow once a hive bound by it has conquered every cell it maps. Fulfilling a vow grants its one permanent reward, once.
+_Avoid_: Completed, cleared, beaten
 
 **Queen row**:
 The row of permanent upgrades bought with royal jelly, shown only in the **bivouac**: starting honey, a honey multiplier, a conquest multiplier, permanent Conduit allowance and a starting kit.
@@ -302,27 +310,35 @@ One of the four macro stages of the whole game, named for the stages of the Magn
 _Avoid_: Act, chapter, layer, era
 
 **Zodiac**:
-The first tier of global upgrades: twelve always-visible signs, each strengthening its ruling planet.
+The honey upgrades, in two layers: the **Elements** from the start, and from Albedo the **Signs**, each shown under its element. Each level does one thing to the qi on the layout as it stands.
 _Avoid_: Upgrade shop, skill tree, perks
 
+**Element level**:
+How much qi of one element is worth when it makes honey, bought with honey a level at a time. There are five: Fire, Water, Air, Earth, and raw qi, whose value rises more slowly. Cleared by a swarm.
+_Avoid_: Element upgrade, tier, bonus
+
 **Sign**:
-One of the twelve zodiac purchases (♈ to ♓), each with a level and a ruling planet. It is bought with honey, a level at a time.
+One of the twelve zodiac purchases of the second layer (♈ to ♓), from Albedo. A sign acts on qi of its element, in the way its **modality** names. Each opens once its ruler is unsealed, and any open sign may be bought at any time, a level at a time, with honey. Cleared by a swarm.
 _Avoid_: Upgrade, perk, node
 
 **Decan**:
-One of the 36 ten-degree divisions of the zodiac, three per sign, each ruled by a planet in the Chaldean order: the second honey row, from Citrinitas. All 36 are revealed at once when ♄ is unsealed and stay revealed for good; their levels are bought with honey and cleared by a swarm. A decan acts only on routes through its shape, formed by its ruler's glyphs.
+One of the 36 ten-degree divisions of the zodiac, three per sign, each ruled by a planet in the Chaldean order, from Citrinitas. All 36 are revealed at once when ♄ is unsealed and stay revealed for good. A decan is never bought: it lights by itself wherever its ruler's glyphs form its shape on the map, and acts only on routes through that shape.
 _Avoid_: Sub-sign, perk, node
 
 **Shape**:
 The arrangement a decan asks of its ruler's glyphs: a line (three in a straight line), a triangle (three mutually adjacent) or a ring (six around one cell). A layout condition, never a level.
 _Avoid_: Pattern, formation, combo
 
+**Modality**:
+How a sign acts on qi of its element. **Cardinal** (♈ ♋ ♎ ♑) generates: each glyph that tints qi that element adds qi of its own. **Fixed** (♉ ♌ ♏ ♒) multiplies: that element's qi is multiplied once per route. **Mutable** (♊ ♍ ♐ ♓) spreads: that element's qi keeps part of its worth after another tint, and is drained less. So the three reward a wide, a deep and a mixed hive.
+_Avoid_: Mode, quality, type
+
 **Ruler**:
-The planet a sign strengthens. The levels of a planet's signs add up to one multiplier, which applies once to the qi on every route that passes one of that planet's glyphs, however many of them the route passes. A sign can be bought only once its ruler is unsealed.
+The planet that rules a sign: the sign opens once its ruler is unsealed. A sign does not strengthen its ruler; **Dignity** strengthens a planet.
 _Avoid_: Owner, parent
 
 **Auto-buy**:
-Citrinitas's zodiac automation, set at the map's edge beside the tithe: whenever honey is credited (a visible focus session ending, a breather ending, a report answered Working), sign levels are bought one at a time, the cheapest next level first, until none is affordable. Never with a report owed, and never decans or the Queen row. A permanent toggle, on by default and kept across swarms.
+Citrinitas's zodiac automation, set at the map's edge beside the tithe: whenever honey is credited (a visible focus session ending, a breather ending, a report answered Working), element and sign levels are bought one at a time, each time the one that adds the most honey per second for its price on the layout as it stands, until none is affordable. Never with a report owed, and never the Queen row. A permanent toggle, on by default and kept across swarms.
 _Avoid_: Autobuyer, auto-purchase, automation (alone)
 
 **Auto-swarm**:
@@ -330,7 +346,7 @@ Rubedo's swarm automation, granted by the arc and never bought: the player sets 
 _Avoid_: Autoswarm, auto-prestige, auto-reset
 
 **Triplicity**:
-The three signs of one element (Fire ♈♌♐, Earth ♉♍♑, Air ♊♎♒, Water ♋♏♓), whose levels add to that element's honey.
+The three signs of one element, one of each modality (Fire ♈♌♐, Earth ♉♍♑, Air ♊♎♒, Water ♋♏♓), shown under that element.
 _Avoid_: Group, set, family
 
 **Variety**:
@@ -338,7 +354,7 @@ A distinct kind of glyph within a planet, unlocked at milestone planet levels. T
 _Avoid_: Subtype, upgrade, variant, model
 
 **Dignity**:
-A planet's standing in this hive, built by credited focus time on its habit since the hive was founded, and cleared by a swarm. It multiplies the qi on every route that passes one of that planet's glyphs, once however many it passes. Credited time joins it when it settles: a session's trusted time as the session ends, held away time once answered Working; so the hive's rates hold still through a session. Distinct from **Planet level**, which is lifelong, and from **Rectified**, which a fallen shell gives.
+A planet's standing in this hive, built by credited focus time on its habit since the hive was founded, and cleared by a swarm. It rises in steps, the first after one short session, and each step is a milestone. It multiplies the qi on every route that passes one of that planet's glyphs, once however many it passes. Credited time joins it when it settles: a session's trusted time as the session ends, held away time once answered Working; so the hive's rates hold still through a session. Distinct from **Planet level**, which is lifelong, and from **Rectified**, which a fallen shell gives.
 _Avoid_: Charge, heat, focus bonus, fed
 
 **Attunement**:
@@ -414,7 +430,7 @@ The fixed bar at the top of every screen that reports the current mode of play (
 _Avoid_: Header, toolbar, console
 
 **Ledger**:
-The strip beneath the session bar that shows the hive's stores, the conquest of the target and the Goal: honey, royal jelly, Spirit. It shows in every mode and every view. Production is read here, never in the session bar. It reports; the one action it holds is Swarm.
+The strip beneath the session bar that shows the hive's stores, the conquest of the target and the Goal: honey, royal jelly, Spirit. It shows in every mode and every view. Production is read here, never in the session bar: honey per second for the mode producing now, or in tending what the layout would make in a focus session. It reports; the one action it holds is Swarm.
 _Avoid_: Resource bar, HUD, stats
 
 **Tending panel**:
