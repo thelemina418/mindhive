@@ -63,7 +63,12 @@ describe('the Inspector', () => {
     expect(heart.key).toBeTruthy();
     expect(other.key).not.toBe(heart.key);
     expect(asides(initialState(), { q: 0, r: 0 })[0]!.key).toBe(heart.key);
-    expect(rulesFor('.inspector').some((r) => /animation\s*:[^;]*150ms/.test(r.body))).toBe(true);
+    expect(rulesFor('.inspector > *').some((r) => /animation\s*:[^;]*150ms/.test(r.body))).toBe(true);
+  });
+
+  // #190: a Zodiac cell's click both selects and buys, so a buy remounts the Inspector; fading the panel took its ground backing with it, and the map showed through.
+  it('never fades its panel, whose ground backing stands while the contents fade in', () => {
+    expect(rulesFor('.inspector').filter((r) => /animation\s*:[^;]*fade-in/.test(r.body))).toEqual([]);
   });
 });
 

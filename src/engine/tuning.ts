@@ -392,7 +392,8 @@ export const TUNING = {
   vows: {
     /** `share`: the share of its resistance every qliphah regrows per hour the hive produces (#195). */
     Regrowth: { jelly: 2, share: 0.1 },
-    Hardening: { jelly: 1.75 },
+    // Hardening (#196): each conquest multiplies the resistance of the mapped qliphoth bordering it by `harden`; fulfilled, by `weaken`.
+    Hardening: { jelly: 1.75, harden: 1.2, weaken: 0.9 },
     Wards: { jelly: 1.75 },
     Weight: { jelly: 1.5 },
   },
