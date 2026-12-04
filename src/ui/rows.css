@@ -50,9 +50,14 @@
   text-align: left;
 }
 
-/* An open sign, decan or Queen item the honey or jelly can't cover yet: muted, still a control. */
+/*
+ * An open sign, decan or Queen item the honey or jelly can't cover yet, or one
+ * waiting outside tending: muted, still a control. The Inspector's Buy (#189)
+ * is drawn the same.
+ */
 .zodiac button[aria-disabled='true'],
-.queen button[aria-disabled='true'] {
+.queen button[aria-disabled='true'],
+.inspector button.buy[aria-disabled='true'] {
   opacity: 0.55;
   cursor: default;
 }

@@ -2866,3 +2866,15 @@ Albedo's ♄ multiple (×60) is unchanged. ☿ and ♀ are unsealed before any s
 **Pins re-recorded**: `registry.test.ts` (the #55 review-fix runs and First swarm for the searching player on seeds 4 and 5, the Albedo arc for both players, and the table test; the Albedo arc's tests now allow 20 minutes, since a searching 60h run takes 7–13 minutes under vitest), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones; every seed now crosses in hive 12 or 13 and makes the Stone in hive 20 or 21, and seed 5 crosses at the tending it reaches the Abyss), `generate.test.ts` (Albedo's ring 2), `shells.test.ts` (the Albedo hive digests; only resistance changed), `jelly-gates.test.ts`, `gate-progress.test.ts` and `goal.citrinitas.test.ts` (Red's jelly and `abyssJelly` in the copy), and `swarm.test.tsx` (its fixture's 502 jelly is past the new ♄ gate, so it pays 400).
 
 **Scan method**: as #133, scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones on seeds 1, 4, 5, 7 and 42, about 110 tables in all. Albedo ran to 72h, the jelly gates to 150–330h, the chosen table to 270h, and the searching guard to 60h.
+
+## 17: Qi routes, Albedo pacing and vows
+
+### #189 Inspector zodiac buy button looks buyable during focus and when unaffordable
+
+**Built**: the Inspector's `Buy · <cost>` (`BuyControl` in `src/ui/ZodiacTab.tsx`) already sent nothing and carried `aria-disabled` both when it waits (a focus session) and when it is refused (honey short), but no stylesheet drew that state, so it kept the full-strength look of a control that buys. `.inspector button.buy[aria-disabled='true']` now joins the tending panel's rule in `src/ui/rows.css` (`.zodiac` and `.queen` buttons at `aria-disabled`: opacity 0.55, default cursor), so the two can't drift apart. A test in `src/ui/zodiac.test.tsx` builds both states with `scenario(...)` and checks the Inspector's rule matches the tending panel's.
+
+**Improvised**:
+- **One look for waiting and refused**: **Waits** in `GLOSSARY.md` separates the two in behaviour, but the tending panel draws both muted the same way, and the ticket asks to match it, so the Inspector does too.
+- **The rule's home**: the selector joins the tending panel's rule in `rows.css` rather than a copy in `inspector.css`, so one edit changes both.
+
+No pace change: styling only.
