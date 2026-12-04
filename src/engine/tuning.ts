@@ -390,7 +390,8 @@ export const TUNING = {
   },
   /** Each vow's numbers (spec 17), its royal jelly multiplier `jelly` first; never pace-moving, as the plain player takes none (ADR 0005). */
   vows: {
-    Regrowth: { jelly: 2 },
+    /** `share`: the share of its resistance every qliphah regrows per hour the hive produces (#195). */
+    Regrowth: { jelly: 2, share: 0.1 },
     Hardening: { jelly: 1.75 },
     Wards: { jelly: 1.75 },
     Weight: { jelly: 1.5 },

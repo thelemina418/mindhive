@@ -7,6 +7,7 @@ import { add, div, sub, toNumber, ZERO, type Num } from './num';
 import type { Planet } from './hive';
 import { TUNING } from './catalogue';
 import { absorb, unabsorbed } from './conquest';
+import { regrown } from './vow-regrowth';
 import { crystallise } from './crystal';
 import { fillStone, stoneFilled } from './stone';
 import { dignify } from './dignity';
@@ -176,12 +177,13 @@ export function credit(state: GameState, seconds: number, planets: Away['planets
 
 /**
  * Applies held time as if it had passed visible: its honey earned, its Spirit
- * into the Stone, its Tide added, its diversion absorbed by the target (which
- * may conquer it), and its seconds credited, each planet its share.
+ * into the Stone, its Tide added, the qliphoth regrown over it (Regrowth),
+ * its diversion absorbed by the target (which may conquer it), and its seconds credited, each planet its share.
  */
 function applyHeld(state: GameState, held: Away): GameState {
   const produced = fillStone({ ...earn(state, held.held), tide: add(state.tide, held.tide) }, held.stone);
-  return credit(absorb(produced, held.diverted), held.awaySeconds, held.planets);
+  // Bound by Regrowth (#195) the qliphoth regrew over the held time, before its diversion is absorbed.
+  return credit(absorb(regrown(produced, held.awaySeconds), held.diverted), held.awaySeconds, held.planets);
 }
 
 /**
