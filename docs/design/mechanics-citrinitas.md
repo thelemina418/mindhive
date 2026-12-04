@@ -44,7 +44,7 @@ The current values of `TUNING.resistance.Citrinitas`, each × `swarmFactor`^swar
 
 ## The ♄ sanctum and unsealing ♄
 
-- The ♄ cell from #68 and #75 is **adopted** as ♄'s sanctum. It is a ring-4 edge cell, mapped beyond the radius in an Albedo hive once ♂ and ♃ are unsealed and 555 royal jelly has been paid (500 until #89, 615 until #133).
+- The ♄ cell from #68 and #75 is **adopted** as ♄'s sanctum. It is a ring-4 edge cell, mapped beyond the radius in an Albedo hive once ♂ and ♃ are unsealed and 410 royal jelly has been paid (500 until #89, 615 until #133, 555 until #136, 480 until #186).
 - **Targetable beyond the radius.** A sealed sanctum mapped beyond the radius can be targeted once it borders the hive (`isTargetable` asks `isMapped`). Automated targeting follows the same rule, and `nextAutoTarget` looks one ring past the radius for it. Ordinary qliphoth beyond the radius stay unmapped and untargetable.
 - **Resistance**: Albedo's ring 3 (32 000) × ♄'s sanctum multiple × `swarmFactor`^swarms. The multiple, `TUNING.resistance.Albedo.sanctums.Saturn`, is **×60**, 1 920 000 before the per-swarm factor (`mechanics-albedo.md`'s resistance table; #133's ×60 was of 35 000, 2 100 000; #89's was ×40 of 45 000, and ×80 of 40 000, confirmed by #31, before it). It replaces the placeholder #68 set, which was never read.
 - **Inspector**: the cell reads as every sanctum does (`♄ Sanctum · Saturn`, `Conquering it unseals Saturn`, `Resistance … · …%`) and offers `Target` once it borders the hive. It no longer reads `♄ sanctum · sealed`.

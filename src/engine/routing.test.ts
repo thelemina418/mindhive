@@ -62,12 +62,30 @@ describe('hiveRates', () => {
     expect(Object.values(rates.diversion).every((v) => eq(v, 0))).toBe(true);
   });
 
-  it('breaks ties between equal-length routes by the direction order E, NE, NW, W, SW, SE', () => {
-    // From (1,1), both (1,0) (NW of it) and (0,1) (W of it) lie next to the Heart.
-    const src = { q: 1, r: 1 };
-    const s = run(opened(src, { q: 0, r: 1 }), place('Sol', src), place('Luna', { q: 0, r: 1 }), place('Sol', A));
-    const route = hiveRates(s).routes.find((r) => keyOf(r.source) === '1,1');
-    expect(route?.cells).toEqual([src, A, { q: 0, r: 0 }]);
+  describe('among routes of equal length', () => {
+    // From SRC (1,1), both A (1,0), NW of it, and LEFT (0,1), W of it, lie next to the Heart.
+    const SRC: Hex = { q: 1, r: 1 };
+    const LEFT: Hex = { q: 0, r: 1 };
+    const HEART: Hex = { q: 0, r: 0 };
+    /** Sol on SRC and on A, Luna on LEFT, with `more` opened too and `target` targeted. */
+    const twoWays = (target: Hex, ...more: Hex[]): GameState =>
+      run(opened(SRC, LEFT, ...more), place('Sol', SRC), place('Luna', LEFT), place('Sol', A), { type: 'target', cell: target, at: 0 });
+    const routeOf = (s: GameState) => hiveRates(s).routes.find((r) => keyOf(r.source) === keyOf(SRC))?.cells;
+
+    it('takes the one past the target, even when it is drained more', () => {
+      // (-1,1) borders LEFT, not A. LEFT is drained 15% (three qliphoth), A 10% (two).
+      expect(routeOf(twoWays({ q: -1, r: 1 }))).toEqual([SRC, LEFT, HEART]);
+    });
+
+    it('when both pass the target, takes the one least drained, against the direction order', () => {
+      // (0,2) borders SRC, so both routes pass it. With (-1,1) and (-1,2) open, LEFT is drained 5%, A 10%.
+      expect(routeOf(twoWays({ q: 0, r: 2 }, { q: -1, r: 1 }, { q: -1, r: 2 }))).toEqual([SRC, LEFT, HEART]);
+    });
+
+    it('when they tie on both, takes the earlier direction in E, NE, NW, W, SW, SE order', () => {
+      // With (-1,2) open, LEFT and A are both drained 10%; A is NW of SRC, LEFT W.
+      expect(routeOf(twoWays({ q: 0, r: 2 }, { q: -1, r: 2 }))).toEqual([SRC, A, HEART]);
+    });
   });
 
   describe('per cell', () => {

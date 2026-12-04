@@ -182,9 +182,9 @@ export const TUNING = {
    * (docs/build-log.md, #133). Re-derived by #136 (the hive always has a
    * target) with Albedo's table below: 480 maps the ♄ sanctum at 55.0–60.0h
    * and puts ♄ unsealed at 58.3–62.5h on all five seeds; 470 gives the same
-   * hours, 490 a hive late on seed 5 (docs/build-log.md, #136).
+   * hours, 490 a hive late on seed 5 (#136); #186 lowered it to 410 (build log).
    */
-  saturnJelly: 480,
+  saturnJelly: 410,
   /**
    * The royal jelly every swarm so far must have paid, in all, before a new
    * hive maps the Supernals sanctum (spec 07; its mark is drawn from the start
@@ -253,11 +253,11 @@ export const TUNING = {
    * seed 5 took it only at 70h. Ring 2 at 40 000 or more slows a second
    * hive's way to ♃ through the ring-2 cells around it; ring 3, which a hive
    * must still conquer to reach the sanctums, stays cheap enough that every
-   * seed reaches ♂ and ♃ inside 15–60h.
+   * seed reaches ♂ and ♃ inside 15–60h. #186 re-derived it again (build log).
    */
   resistance: {
     Nigredo: { rings: [1_000, 8_000], sanctums: { Mercury: 3, Venus: 5.25 } },
-    Albedo: { rings: [1_000, 48_000, 32_000], sanctums: { Mercury: 1 / 2, Venus: 3 / 8, Mars: 25, Jupiter: 60, Saturn: 60 } },
+    Albedo: { rings: [1_000, 56_000, 41_500], sanctums: { Mercury: 3 / 7, Venus: 9 / 28, Mars: 17, Jupiter: 79, Saturn: 60 } },
     // Derived (#31, docs/build-log.md): Albedo's rings 1–3 and multiples, ring 4 at 100 000 and the shared swarmFactor,
     // confirmed by the scan; the Supernals, mapped once `abyssJelly` is paid, set so the hive that may cross does so
     // at about 130–140h. ♄'s ×80 (Albedo's table) confirmed: ♄ unsealed at 57.5–62.5h.
