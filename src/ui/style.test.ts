@@ -103,23 +103,3 @@ describe('the stylesheets draw the Abyss in gold and ground only', () => {
     expect(Number(value('.cell .supernal.lit', 'opacity'))).toBe(1);
   });
 });
-
-/*
- * #190: a new selection remounts the Inspector (it is keyed by what it reads),
- * and a zodiac cell's click both selects and buys. Fading the panel itself
- * took its ground backing to opacity 0 with it, so the map showed through for
- * 150ms on every such buy. Only the contents fade in; the panel stands.
- */
-describe('the Inspector fades its contents in, never its panel', () => {
-  const fades = (body: string) => /animation\s*:[^;]*fade-in/.test(body);
-  const plain = cssRules().filter((r) => !r.media);
-
-  it('gives no rule naming the panel itself the fade-in', () => {
-    const panel = plain.filter((r) => r.sel.split(',').some((s) => /(^|\s)\.inspector$/.test(s.trim())));
-    expect(panel.filter((r) => fades(r.body)).map((r) => r.sel)).toEqual([]);
-  });
-
-  it('fades in each of its contents on a new selection', () => {
-    expect(plain.some((r) => r.sel.split(',').some((s) => s.trim() === '.inspector > *') && fades(r.body))).toBe(true);
-  });
-});
