@@ -55,7 +55,7 @@ The averse shell of one of the twelve signs, at its ring's ordinary resistance: 
 _Avoid_: Lesser shell, sign shell
 
 **Rectified**:
-The state of a planet or sign whose averse shell has fallen in this hive, until the swarm. A rectified sign's levels count for a multiple in both of its effects, at the same cost; qi on a route through a rectified planet's glyphs is multiplied, once however many of them it passes (the planet's own multiplier, raised).
+The state of a planet or sign whose averse shell has fallen in this hive, until the swarm. A rectified sign's levels count for a multiple in its effect, at the same cost; qi on a route through a rectified planet's glyphs is multiplied, once however many of them it passes (the planet's own multiplier, raised).
 _Avoid_: Buffed, blessed, boosted, empowered
 
 **Fog**:
@@ -310,27 +310,35 @@ One of the four macro stages of the whole game, named for the stages of the Magn
 _Avoid_: Act, chapter, layer, era
 
 **Zodiac**:
-The first tier of global upgrades: twelve always-visible signs, each strengthening its ruling planet.
+The honey upgrades, in two layers: the **Elements** from the start, and from Albedo the **Signs**, each shown under its element. Each level does one thing to the qi on the layout as it stands.
 _Avoid_: Upgrade shop, skill tree, perks
 
+**Element level**:
+How much qi of one element is worth when it makes honey, bought with honey a level at a time. There are five: Fire, Water, Air, Earth, and raw qi, whose value rises more slowly. Cleared by a swarm.
+_Avoid_: Element upgrade, tier, bonus
+
 **Sign**:
-One of the twelve zodiac purchases (♈ to ♓), each with a level and a ruling planet. It is bought with honey, a level at a time.
+One of the twelve zodiac purchases of the second layer (♈ to ♓), from Albedo. A sign acts on qi of its element, in the way its **modality** names. Each opens once its ruler is unsealed, and any open sign may be bought at any time, a level at a time, with honey. Cleared by a swarm.
 _Avoid_: Upgrade, perk, node
 
 **Decan**:
-One of the 36 ten-degree divisions of the zodiac, three per sign, each ruled by a planet in the Chaldean order: the second honey row, from Citrinitas. All 36 are revealed at once when ♄ is unsealed and stay revealed for good; their levels are bought with honey and cleared by a swarm. A decan acts only on routes through its shape, formed by its ruler's glyphs.
+One of the 36 ten-degree divisions of the zodiac, three per sign, each ruled by a planet in the Chaldean order, from Citrinitas. All 36 are revealed at once when ♄ is unsealed and stay revealed for good. A decan is never bought: it lights by itself wherever its ruler's glyphs form its shape on the map, and acts only on routes through that shape.
 _Avoid_: Sub-sign, perk, node
 
 **Shape**:
 The arrangement a decan asks of its ruler's glyphs: a line (three in a straight line), a triangle (three mutually adjacent) or a ring (six around one cell). A layout condition, never a level.
 _Avoid_: Pattern, formation, combo
 
+**Modality**:
+How a sign acts on qi of its element. **Cardinal** (♈ ♋ ♎ ♑) generates: each glyph that tints qi that element adds qi of its own. **Fixed** (♉ ♌ ♏ ♒) multiplies: that element's qi is multiplied once per route. **Mutable** (♊ ♍ ♐ ♓) spreads: that element's qi keeps part of its worth after another tint, and is drained less. So the three reward a wide, a deep and a mixed hive.
+_Avoid_: Mode, quality, type
+
 **Ruler**:
-The planet a sign strengthens. The levels of a planet's signs add up to one multiplier, which applies once to the qi on every route that passes one of that planet's glyphs, however many of them the route passes. A sign can be bought only once its ruler is unsealed.
+The planet that rules a sign: the sign opens once its ruler is unsealed. A sign does not strengthen its ruler; **Dignity** strengthens a planet.
 _Avoid_: Owner, parent
 
 **Auto-buy**:
-Citrinitas's zodiac automation, set at the map's edge beside the tithe: whenever honey is credited (a visible focus session ending, a breather ending, a report answered Working), sign levels are bought one at a time, the cheapest next level first, until none is affordable. Never with a report owed, and never decans or the Queen row. A permanent toggle, on by default and kept across swarms.
+Citrinitas's zodiac automation, set at the map's edge beside the tithe: whenever honey is credited (a visible focus session ending, a breather ending, a report answered Working), element and sign levels are bought one at a time, each time the one that adds the most honey per second for its price on the layout as it stands, until none is affordable. Never with a report owed, and never the Queen row. A permanent toggle, on by default and kept across swarms.
 _Avoid_: Autobuyer, auto-purchase, automation (alone)
 
 **Auto-swarm**:
@@ -338,7 +346,7 @@ Rubedo's swarm automation, granted by the arc and never bought: the player sets 
 _Avoid_: Autoswarm, auto-prestige, auto-reset
 
 **Triplicity**:
-The three signs of one element (Fire ♈♌♐, Earth ♉♍♑, Air ♊♎♒, Water ♋♏♓), whose levels add to that element's honey.
+The three signs of one element, one of each modality (Fire ♈♌♐, Earth ♉♍♑, Air ♊♎♒, Water ♋♏♓), shown under that element.
 _Avoid_: Group, set, family
 
 **Variety**:
