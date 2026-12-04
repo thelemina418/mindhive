@@ -1,5 +1,5 @@
 import { add, div, gt, min, mul, sub, ZERO, type Num } from './num';
-import type { Hive, Planet } from './hive';
+import type { CellKey, Hive, Planet } from './hive';
 import { move, place, placeSigil, remove, swap } from './placement';
 import { hiveRates, type Producing } from './routing';
 import { TUNING } from './tuning';
@@ -21,6 +21,7 @@ import { seeOpening } from './opening';
 import { buyDecan, revealDecans } from './decans';
 import { permits } from './permits';
 import { fulfil, setVow } from './vows';
+import { carries, regrowing, regrown } from './vow-regrowth';
 import type { Action } from './action';
 import { sessionHabitPlanet } from './habit-lookups';
 import { earn, type GameState, type Mode } from './state';
@@ -45,6 +46,7 @@ export { canSwarm, foundedHive, jellyGain, jellyProgress, nextJellyHoney, SWARM,
 export { disclosure, type Disclosed } from './disclosure';
 export { isWarded, wardsOf } from './vow-wards';
 export { everyCellConquered, isVow, vowDef, vowJelly, vowSettable, vowsOn, VOWS, type VowDef, type VowHooks } from './vows';
+export { regrowing } from './vow-regrowth';
 export { arcReadout, fogReadout, JELLY_GATES, nextJellyGate, type ArcReadout, type JellyGate } from './readouts';
 export { absorbedShare, divertedInto, nextAutoTarget, targetingIfDiverted, unabsorbed } from './conquest';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type DayBlock, type DayView, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type LocalDay } from './almanac';
@@ -239,20 +241,33 @@ function pass(state: GameState, seconds: number, mode: Mode): GameState {
   return passWithin(state, seconds, mode);
 }
 
-/** `pass` for a step within which hidden time is all trusted or all held. */
+/**
+ * `pass` for a step within which hidden time is all trusted or all held.
+ * Bound by Regrowth (#195) every qliphah regrows as the hive produces, so the
+ * target falls only at its net rate; hidden focus regrows when its held time
+ * is applied (`applyHeld`), as its diversion is absorbed.
+ */
 function passWithin(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending' || !(seconds > 0)) return state;
+  const held = mode === 'focus' && holdsAway(state);
   const rate = absorbing(state, mode);
   const at = unabsorbed(state);
-  if (!at || !gt(rate, 0)) return produceThroughStones(state, seconds, mode);
+  if (!at || !gt(rate, 0)) {
+    const produced = produceThroughStones(state, seconds, mode);
+    return held ? produced : { ...produced, absorbed: regrown(state, seconds).absorbed };
+  }
   // Hidden focus is provisional: its diversion is held for the report, never
   // conquering mid-gap, so the layout holds until the report is answered.
-  if (mode === 'focus' && holdsAway(state)) return hold(produceThroughStones(state, seconds, mode), at.left, mul(rate, seconds));
-  const until = div(at.left, rate).toNumber();
+  if (held) {
+    const produced = produceThroughStones(state, seconds, mode);
+    return hold(produced, heldCap(produced, at.key, at.left), mul(rate, seconds));
+  }
+  const net = sub(rate, regrowing(state, at.key));
+  const until = gt(net, 0) ? div(at.left, net).toNumber() : Infinity;
   if (until > seconds) {
     const gained = mul(rate, seconds);
     const produced = produceThroughStones(state, seconds, mode);
-    const absorbed = { ...state.absorbed, [at.key]: add(state.absorbed[at.key] ?? ZERO, gained) };
+    const { absorbed } = regrown(state, seconds, gained);
     // Only a focus session's own absorption counts towards its summary.
     if (mode !== 'focus') return { ...produced, absorbed };
     const s = produced.session;
@@ -260,7 +275,8 @@ function passWithin(state: GameState, seconds: number, mode: Mode): GameState {
   }
   // The resistance is met within the step: run up to that instant, conquer,
   // then run the rest with the new layout's rates.
-  const conquered = conquer(produceThroughStones(state, until, mode));
+  const reached = produceThroughStones(state, until, mode);
+  const conquered = conquer({ ...reached, absorbed: regrown(state, until, mul(rate, until)).absorbed });
   const s = conquered.session;
   const unsealed = [...s.unsealed, ...conquered.unsealed.slice(state.unsealed.length)];
   const counted = mode === 'focus' ? { ...conquered, session: { ...s, diverted: ZERO, conquered: [...s.conquered, at.key], unsealed } } : conquered;
@@ -268,17 +284,31 @@ function passWithin(state: GameState, seconds: number, mode: Mode): GameState {
 }
 
 /**
- * Adds `diverted` to the held diversion (the stretch's, in an untimed
- * session), capped at the target's remaining resistance `left`. Anything
- * held beyond it when applied is absorbed by conquering (`absorb`).
+ * The most diversion hidden focus may hold for the target `key`: what is left
+ * of its resistance (`left`), plus, bound by Regrowth, what it regrows over the
+ * held time, which is applied with it; none (null) once Regrowth is fulfilled,
+ * as qi beyond a resistance carries into the next target (#195).
  */
-function hold(state: GameState, left: Num, diverted: Num): GameState {
+function heldCap(state: GameState, key: CellKey, left: Num): Num | null {
+  if (carries(state)) return null;
   const s = state.session;
+  const seconds = holdsInStretch(state) ? s.stretch.awaySeconds : s.provisional.awaySeconds;
+  return add(left, mul(regrowing(state, key), seconds));
+}
+
+/**
+ * Adds `diverted` to the held diversion (the stretch's, in an untimed
+ * session), capped at `cap` (none with null). Anything held beyond what is
+ * left of the target's resistance when applied is absorbed by conquering (`absorb`).
+ */
+function hold(state: GameState, cap: Num | null, diverted: Num): GameState {
+  const s = state.session;
+  const capped = (n: Num): Num => (cap ? min(cap, n) : n);
   if (holdsInStretch(state)) {
-    const held = min(left, add(s.stretch.diverted, diverted));
+    const held = capped(add(s.stretch.diverted, diverted));
     return { ...state, session: { ...s, stretch: { ...s.stretch, diverted: held } } };
   }
-  const held = min(left, add(s.provisional.diverted, diverted));
+  const held = capped(add(s.provisional.diverted, diverted));
   return { ...state, session: { ...s, provisional: { ...s.provisional, diverted: held } } };
 }
 

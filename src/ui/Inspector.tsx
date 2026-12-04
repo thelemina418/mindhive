@@ -30,6 +30,7 @@ import {
   inTheAbyss,
   keyOf,
   PLANET_SYMBOL,
+  regrowing,
   ring,
   abyssGated,
   planetaryStanding,
@@ -192,10 +193,17 @@ function supernalsLine(state: GameState, cell: Hex): string {
   ].join(' · ');
 }
 
-/** The target's cost: the qi/s diverted into it and the honey/s forgone. None on any other qliphah. */
-function diverting(k: CellKey, rates: HiveRates): string[] {
+/**
+ * The target's cost: the qi/s diverted into it, bound by Regrowth what it
+ * regrows (its net rate, #195), and the honey/s forgone. On any other
+ * qliphah bound by Regrowth and holding qi, the qi/s it regrows; else none.
+ */
+function diverting(state: GameState, k: CellKey, rates: HiveRates): string[] {
   const into = rates.diversion[k];
-  return into ? [`Diverting ${divertRate(into)} qi/s · −${divertRate(rates.forgone)} honey/s`] : [];
+  const regrow = regrowing(state, k);
+  const regrows = gt(regrow, 0) ? ` · −${divertRate(regrow)}/s regrowing` : '';
+  if (into) return [`Diverting ${divertRate(into)} qi/s${regrows} · −${divertRate(rates.forgone)} honey/s`];
+  return regrows && gt(state.absorbed[k] ?? 0, 0) ? [`Regrowing ${divertRate(regrow)} qi/s`] : [];
 }
 
 /**
@@ -250,7 +258,7 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
           // Gated (#47): it takes no Spirit while a planetary shell stands.
           ...(abyssGated(state.hive) ? [`Closed while ${planetaryStanding(state.hive)} of the six planetary shells ${planetaryStanding(state.hive) === 1 ? 'stands' : 'stand'}`] : []),
           supernalsLine(state, cell),
-          ...diverting(k, rates),
+          ...diverting(state, k, rates),
         ];
       }
       return [
@@ -260,7 +268,7 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
         // Absorbed qi is kept per qliphah, so a former target shows its share too.
         `Resistance ${fmt(at.resistance)} · ${percent(absorbedShare(state, cell))}${boundBy(state, cell)}`,
         ...(at.lock ? [lockLine(at.lock, !!hive.target && keyOf(hive.target) === k, rates)] : []),
-        ...diverting(k, rates),
+        ...diverting(state, k, rates),
       ];
   }
   const crystal = hive.crystals.includes(k);

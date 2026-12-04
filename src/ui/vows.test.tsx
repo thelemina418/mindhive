@@ -7,8 +7,9 @@ import { inspect } from './Inspector';
 import { SwarmDialog } from './SwarmDialog';
 import { inspectVow } from './vowReadout';
 import { findAll, textContent } from './vnode.test-helper';
-import { hexOf, hiveRates, isMapped, TUNING, type Action, type GameState, type Hex } from '../engine/engine';
-import { acted, all, cleared, inBivouac, scenario, unsealed, vowed } from '../engine/scenario.test-helper';
+import { hexOf, hiveRates, isMapped, keyOf, TUNING, type Action, type GameState, type Hex } from '../engine/engine';
+import { acted, all, cleared, holding, inBivouac, laid, scenario, unsealed, vowed } from '../engine/scenario.test-helper';
+import type { Num } from '../engine/num';
 
 type Node = VNode<Record<string, unknown> & { children?: unknown }>;
 
@@ -91,5 +92,28 @@ describe('the Inspector', () => {
 
   it('names none on a qliphah of a hive bound by no vow', () => {
     expect(resistanceLine(scenario(unsealed('Mercury', 'Venus')))).not.toMatch(/bound by/);
+  });
+});
+
+describe('the Inspector under Regrowth (#195)', () => {
+  const bound = (...vows: Parameters<typeof vowed>) => scenario(unsealed('Mercury', 'Venus'), inBivouac(), vowed(...vows), acted({ type: 'found', at: 0 }), laid({ '1,0': 'Sol' }));
+  const lines = (s: GameState, cell: Hex) => inspect(cell, s, hiveRates(s));
+
+  it('the target reads its net rate: qi/s diverted and qi/s regrowing', () => {
+    const s = bound('Regrowth');
+    const t = s.hive.target!;
+    // Its resistance 1 050 regrows 0.029 qi/s, read to two places as diversion is.
+    expect((s.hive.cells[keyOf(t)] as { resistance: Num }).resistance.toNumber()).toBe(1050);
+    expect(lines(s, t).find((l) => l.startsWith('Diverting'))).toBe('Diverting 0.40 qi/s · −0.02/s regrowing · −0.40 honey/s');
+  });
+
+  it('a qliphah holding qi reads what it regrows; one holding none, or in a hive not bound, nothing', () => {
+    const s0 = bound('Regrowth');
+    const other = Object.keys(s0.hive.cells).map(hexOf).find((c) => s0.hive.cells[keyOf(c)]!.kind === 'sealed' && keyOf(c) !== keyOf(s0.hive.target!) && isMapped(s0.hive, c))!;
+    expect(lines(s0, other).join('\n')).not.toMatch(/regrowing/i);
+    expect(lines(holding(other, 0.5)(s0), other).at(-1)).toMatch(/^Regrowing .+ qi\/s$/);
+    const plain = bound();
+    expect(lines(holding(other, 0.5)(plain), other).join('\n')).not.toMatch(/regrowing/i);
+    expect(lines(plain, plain.hive.target!).join('\n')).not.toMatch(/regrowing/);
   });
 });

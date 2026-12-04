@@ -11,6 +11,7 @@ import { activePaths } from './paths';
 import { isTargetable, reachesTarget } from './target';
 import { withConduit } from './queen';
 import { vowsConquered } from './vows';
+import { carries } from './vow-regrowth';
 import type { GameState, Mode } from './state';
 
 /**
@@ -44,12 +45,14 @@ export function unabsorbed(state: GameState): { key: CellKey; resistance: Num; l
 
 /**
  * Adds `qi` to the target's absorbed qi, conquering it when that meets its
- * resistance (none carries over). Unchanged with no sealed target.
+ * resistance. None carries over, unless Regrowth is fulfilled (#195): then the
+ * qi beyond it is absorbed by the next target, which it may conquer too.
+ * Unchanged with no sealed target.
  */
 export function absorb(state: GameState, qi: Num): GameState {
   const at = unabsorbed(state);
   if (!at || !gt(qi, 0)) return state;
-  if (gte(qi, at.left)) return conquer(state);
+  if (gte(qi, at.left)) return carries(state) ? absorb(conquer(state), sub(qi, at.left)) : conquer(state);
   return { ...state, absorbed: { ...state.absorbed, [at.key]: add(state.absorbed[at.key] ?? ZERO, qi) } };
 }
 

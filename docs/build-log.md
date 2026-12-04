@@ -3001,3 +3001,21 @@ Pace: nothing moved (CSS only).
 - **The jelly multiplier** stays ×1.75: no searching-player run was made for this ticket.
 
 **Pace**: nothing moved; the plain player takes no vow, the ward flag is set only by the vow's hook, and the router's new branch is read only for a warded target. `npm run test:pace` was not run.
+
+### #195 Vow: Regrowth
+
+**Built**
+- `src/engine/vow-regrowth.ts`: `regrowing(state, cell)` (a qliphah's qi/s regrown: resistance × `TUNING.vows.Regrowth.share` per hour, bound by Regrowth), `regrown(state, seconds, gained)` (every qliphah's absorbed qi falls by it, never below none, the target's `gained` added first), and `carries` (the reward acts in this hive).
+- The time loop (`passWithin` in `engine.ts`): visible focus and breathers regrow every qliphah; the target falls at its net rate, so a conquest comes at `left / (diverted − regrowing)`, and a target the hive can't out-divert is a wall that loses what it held. Hidden focus regrows when its held time is applied (`applyHeld` in `focus.ts`), and the hold's cap (`heldCap`) rises by what the target regrows over the held time.
+- The fulfilled reward: `absorb` carries the qi beyond a resistance into the next target (recursively), and the hidden-focus hold is uncapped, so that qi exists to carry.
+- Inspector: the target's line reads `Diverting 0.40 qi/s · −0.02/s regrowing · −0.40 honey/s`; any other qliphah holding qi reads `Regrowing … qi/s`.
+- Tests: `vow-regrowth.test.ts` (rate, tending, breathers, the floor, hidden focus Working/Not working, the race, the wall, the reward) and `ui/vows.test.tsx` (the Inspector lines).
+
+**Improvised**
+- **The share is 0.1 per hour** (`TUNING.vows.Regrowth.share`): a conquest that would take T hours takes T / (1 − 0.1·T), so anything past 10 h of diversion is a wall (most ♂ and ♃ sanctums on a thin layout). Provisional, with the ×2 jelly multiplier kept from #194; neither was checked with a searching-player run.
+- **"Per credited hour" is per second the hive produces**: breathers credit no time, but the ticket names them, so they regrow too, at ×1 (not the breather's ×2 speed).
+- **Hidden focus regrows only once its time is trusted** (Working or a short stretch), so Not working leaves the qliphoth as they were, matching "only while the hive produces".
+- **The reward only matters for held time**: visible time is continuous, so the qi after a conquest already flows into the next target and none is lost; the qi lost before was the hidden-focus hold's cap and `absorb`'s overflow. Flagged: the reward is weak in visible play.
+- **Every qliphah regrows**, sanctums and the Supernals included (a Supernals point once lit can go dark again under the vow).
+
+**Pace**: nothing moved; the plain player takes no vow, and with none taken `regrown` adds the diverted qi exactly as before. `npm run test:pace` was not run.
