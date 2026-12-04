@@ -16,7 +16,7 @@ import { MALKUTH_RING } from './paths';
  * radius bordering it, capped at 1. Unmapped cells do not count. With Kaph, a
  * qliphah in the outer ring (the arc's radius) drains `1 − outer` less.
  */
-function drainAt(hive: Hive, cell: Hex, outer: number): number {
+export function drainAt(hive: Hive, cell: Hex, outer = 1): number {
   let sealed = 0;
   for (const n of neighbours(cell)) {
     if (ring(n) > hive.maxRadius || hive.cells[keyOf(n)]?.kind !== 'sealed') continue;

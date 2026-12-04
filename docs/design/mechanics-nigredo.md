@@ -18,7 +18,7 @@ The current values of `TUNING.resistance.Nigredo`, each × `swarmFactor`^swarms.
 ## Hive physics
 
 - The engine computes output **analytically**: rates per second, recalculated whenever the layout changes. On-screen pulses illustrate the computed routes; they are not the simulation.
-- Each source's qi takes its **route**, the shortest occupied chain to the Heart. Ties are broken by a fixed hex-direction order, E, NE, NW, W, SW, SE: among equal-length routes, the one through the earlier direction at the earliest step wins. The router and both pace players find routes with the one search, `shortestChain` in `src/engine/hive.ts`.
+- Each source's qi takes its **route**, the shortest occupied chain to the Heart. Among equal-length routes it takes, in order: the one **past the target** (through a glyph that diverts into it); the one **least drained** (the most qi kept through its glyphs' drains as the layout sets them, before paths and Selene); then the earlier direction in a fixed hex-direction order, E, NE, NW, W, SW, SE, at the earliest step, so the choice stays deterministic (#186). The router finds routes with `route` in `src/engine/route-finding.ts`. The pace players measure chain length with `shortestChain` in `src/engine/hive.ts`, which the tie-break never changes.
 - Every glyph on a route applies its principle once to the qi passing through.
 - Qi from a stranded source produces no honey.
 - **Tint**: glyphs tint passing qi with their element, and the last tint wins. Raw qi becomes honey at ×1. Tinted qi becomes honey at ×1 plus its element's triplicity bonus.

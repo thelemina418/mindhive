@@ -3,20 +3,74 @@
  * Routing and rates): a source's shortest route, an Aphrodite's pull, and the
  * route tail Nun decays stranded qi into. Pure.
  */
-import { HEART, keyOf, neighbours, ring, shortestChain, type Hex, type Hive } from './hive';
+import { HEART, hexOf, keyOf, neighbours, ring, type CellKey, type Hex, type Hive } from './hive';
 import { glyphAt } from './placement';
 import { stepsOn } from './reach';
+import { reachesTarget } from './target';
+import { drainAt } from './walk';
 import type { Route } from './routing';
 
 /**
- * The shortest chain of occupied cells from `source` to the Heart, ties going
- * to the earlier direction in E, NE, NW, W, SW, SE order, so the route found
- * among equals is always the same one. Null when there is none. The `avoid`
- * cell, if given, is treated as empty. A jump across one empty cell (Thoth) is
- * one step, and the cell jumped is not on the route.
+ * The shortest chain of occupied cells from `source` to the Heart, or null
+ * when there is none. Among chains of equal length it takes, in order: the one
+ * past the target (through a glyph that diverts into it, `reachesTarget`);
+ * the one least drained (the most qi kept through its glyphs' drains, as the
+ * layout sets them); then the earlier direction in E, NE, NW, W, SW, SE order
+ * at the earliest step, so the route found among equals is always the same
+ * one. The `avoid` cell, if given, is treated as empty. A jump across one
+ * empty cell (Thoth) is one step, and the cell jumped is not on the route.
  */
-export const route = (hive: Hive, source: Hex, avoid?: Hex): Hex[] | null =>
-  shortestChain(source, HEART, (c) => !!hive.contents[keyOf(c)] && !(avoid && keyOf(c) === keyOf(avoid)), stepsOn(hive));
+export function route(hive: Hive, source: Hex, avoid?: Hex): Hex[] | null {
+  const stepsOf = stepsOn(hive);
+  const cached = new Map<CellKey, CellKey[]>();
+  const steps = (k: CellKey) => cached.get(k) ?? cached.set(k, stepsOf(hexOf(k)).map(keyOf)).get(k)!;
+  const goal = keyOf(HEART);
+  const passes = (k: CellKey) => !!hive.contents[k] && !(avoid && k === keyOf(avoid));
+  // Breadth-first from the source, level by level, each cell's steps in order: `order` is the order met.
+  const depth = new Map<CellKey, number>([[keyOf(source), 0]]);
+  const met = new Map<CellKey, number>([[keyOf(source), 0]]);
+  const order: CellKey[] = [keyOf(source)];
+  for (let i = 0; i < order.length && !depth.has(goal); i++) {
+    const here = order[i]!;
+    const d = depth.get(here)!;
+    for (const k of steps(here)) {
+      if (depth.has(k) || (k !== goal && !passes(k))) continue;
+      depth.set(k, d + 1);
+      met.set(k, order.length);
+      order.push(k);
+    }
+  }
+  if (!depth.has(goal)) return null;
+  // Each cell's best chain from the source over the shortest steps into it,
+  // ties going to the predecessor met first: with nothing else between them,
+  // that is the direction order, the chain plain breadth-first search finds.
+  const best = new Map<CellKey, { from: CellKey | null; past: boolean; kept: number }>();
+  const own = (k: CellKey) => ({ past: reachesTarget(hive, hexOf(k)), kept: 1 - (glyphAt(hive, hexOf(k)) ? drainAt(hive, hexOf(k)) : 0) });
+  const first = own(keyOf(source));
+  best.set(keyOf(source), { from: null, ...first });
+  for (const k of order.slice(1)) {
+    const d = depth.get(k)!;
+    const mine = k === goal ? { past: false, kept: 1 } : own(k);
+    let chosen: { from: CellKey | null; past: boolean; kept: number } | null = null;
+    // The cells one step back, in the order met (links run both ways, `reach.ts`).
+    const back = steps(k).filter((p) => p !== goal && depth.get(p) === d - 1 && steps(p).includes(k));
+    for (const p of back.sort((a, b) => met.get(a)! - met.get(b)!)) {
+      const before = best.get(p)!;
+      const here = { from: p, past: before.past || mine.past, kept: before.kept * mine.kept };
+      if (!chosen || better(here, chosen)) chosen = here;
+    }
+    best.set(k, chosen!);
+  }
+  const chain: Hex[] = [];
+  for (let at: CellKey | null = goal; at !== null; at = best.get(at)!.from) chain.unshift(hexOf(at));
+  return chain;
+}
+
+/** Whether chain `a` beats chain `b` of equal length: past the target first, then less drained. */
+function better(a: { past: boolean; kept: number }, b: { past: boolean; kept: number }): boolean {
+  if (a.past !== b.past) return a.past;
+  return a.kept > b.kept * (1 + 1e-12);
+}
 
 /**
  * An adjacent Aphrodite draws a source's qi into her own route, even when the
