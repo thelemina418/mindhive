@@ -292,6 +292,19 @@ describe('the planet row', () => {
       expect(body('.planet-row .pips .practice')).toMatch(/background:\s*var\(--gold\)/);
       expect(rules.some((r) => /\.fed\b/.test(r.sel))).toBe(false);
     });
+
+    it('the Hour underlined by a short gold bar, not boxed, so the row never shifts as the Hour moves (#188)', () => {
+      const rules = cssRules();
+      const body = (sel: string) => rules.filter((r) => r.sel.split(',').map((x) => x.trim()).includes(sel)).map((r) => r.body).join(';');
+      // No box: the Hour's button draws no border and changes no box metric of its own.
+      expect(body('.planet-row button.hour')).not.toMatch(/\b(border|padding|margin|width|height)[\w-]*\s*:/);
+      // A gold bar beneath it, on the button's bottom edge, out of the flow.
+      const bar = body('.planet-row button.hour::after');
+      expect(bar).toMatch(/position:\s*absolute/);
+      expect(bar).toMatch(/background:\s*var\(--gold\)/);
+      expect(bar).toMatch(/bottom:\s*-1px/);
+      expect(body('.planet-row button.planet')).toMatch(/position:\s*relative/);
+    });
   });
 
   describe('sets the sigils apart at the row’s end (spec 13)', () => {

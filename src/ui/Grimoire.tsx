@@ -39,7 +39,7 @@ function laterVariety(variety: Variety, prose: string): Entry {
 const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
   Heart: {
     title: 'Heart',
-    body: 'The fixed central cell of the hive. Qi that reaches the Heart becomes honey. The hive grows outward from it in rings. Nothing is placed on the Heart.',
+    body: 'The fixed central cell of the hive. Qi that reaches the Heart becomes honey. The hive refines qi into honey as bees refine nectar. The hive grows outward from it in rings. Nothing is placed on the Heart.',
     diagram: (
       <svg class="diagram" viewBox="0 0 30 30" role="img" aria-label="The Heart">
         <Hex x={15} y={15} heart />
