@@ -36,6 +36,7 @@ export type Disclosed =
   | 'decans'
   | 'autoBuy'
   | 'queen'
+  | 'vows'
   | 'almanac'
   | 'grimoire';
 
@@ -94,6 +95,8 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     ...(state.revealedDecans.length > 0 ? (['decans'] as const) : []),
     // The Queen row, from the first swarm on, when there is first jelly to spend.
     ...(hasSwarmed(state) ? (['queen'] as const) : []),
+    // The vows, once a hive has conquered every cell it maps (spec 17): their Grimoire entry, which only stays.
+    ...(state.grimoire.appeared.includes('Vows') ? (['vows'] as const) : []),
     ...(played ? (['almanac', 'grimoire'] as const) : []),
   ];
 }

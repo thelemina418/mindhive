@@ -1,7 +1,7 @@
 import { ZERO } from './num';
 import { FIRST_SEED, generateHive } from './generate';
 import { openingGrimoire, reveal } from './grimoire';
-import { session, type GameState } from './state';
+import { NO_VOWS, session, type GameState } from './state';
 
 /**
  * A new game as the host starts it (#85): the first hive laid out from `seed`,
@@ -59,5 +59,6 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     bivouac: false,
     heldSinceBivouac: [],
     reattunement: false,
+    vows: NO_VOWS,
   });
 }

@@ -10,6 +10,7 @@ import { hiveRates } from './routing';
 import { activePaths } from './paths';
 import { isTargetable, reachesTarget } from './target';
 import { withConduit } from './queen';
+import { vowsConquered } from './vows';
 import type { GameState, Mode } from './state';
 
 /**
@@ -58,7 +59,8 @@ export function absorb(state: GameState, qi: Num): GameState {
  * `hive.conquered`. With Mem, each qliphah beside it counts a share of its own
  * resistance as absorbed (`weakened`). A sanctum unseals its planet, for good, or,
  * the Supernals', crosses the Abyss, for good; unsealing ☿ grants its
- * Conduit for good (`withConduit`), so this hive has it at once.
+ * Conduit for good (`withConduit`), so this hive has it at once. Then the
+ * vows acting in this hive act on the fall (`vowsConquered`).
  * Unchanged with no sealed target.
  */
 export function conquer(state: GameState): GameState {
@@ -85,8 +87,10 @@ export function conquer(state: GameState): GameState {
       allowance: withConduit(hive.allowance, unsealed, state.queen),
     },
   };
-  const next = autoTargeted(conquered);
-  return next ? { ...conquered, hive: next } : conquered;
+  // The vows act on the fall before the hive targets afresh (Hardening's harder neighbours, #196).
+  const vowed = vowsConquered(conquered, at.key);
+  const next = autoTargeted(vowed);
+  return next ? { ...vowed, hive: next } : vowed;
 }
 
 /**

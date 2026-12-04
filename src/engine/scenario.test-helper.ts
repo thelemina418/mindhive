@@ -11,13 +11,14 @@
  * derivations (`derived`). `edited` is the escape hatch for states play
  * cannot reach: it derives nothing, so a raw edit stays visible.
  */
-import { advanceTo, apply, hexOf, initialState, keyOf, permits, type Action, type GameState, type Hex, type HistoryEntry, type Length, type NewHabit, type Planet, type QueenLevels, type SignLevels, type SwarmEntry, TUNING, type Variety } from './engine';
+import { advanceTo, apply, hexOf, initialState, isMapped, keyOf, permits, type Action, type GameState, type Hex, type HistoryEntry, type Length, type NewHabit, type Planet, type QueenLevels, type SignLevels, type SwarmEntry, TUNING, type Variety, type VowId } from './engine';
 import { autoTargeted, conquer } from './conquest';
 import { reveal } from './grimoire';
 import { revealDecans } from './decans';
 import { withConduit } from './queen';
 import { add, D, max, mul, ZERO, type Num } from './num';
 import { found } from './swarm';
+import { fulfil } from './vows';
 
 /** One step of a scenario: a change to the state, applied in order. */
 export type Step = (s: GameState) => GameState;
@@ -52,7 +53,7 @@ export const edited =
 function derived(s: GameState): GameState {
   const hive = s.hive.target ? null : autoTargeted(s);
   const targeted = hive ? { ...s, hive } : s;
-  return reveal(revealDecans(targeted));
+  return reveal(revealDecans(fulfil(targeted)));
 }
 
 // ---- Through real actions --------------------------------------------------
@@ -155,6 +156,12 @@ export const clockAt =
 /** Through actions: a swarm into the bivouac (`swarm`), so ☿ and ♀ must be unsealed. */
 export const inBivouac = (at = 0): Step => acted({ type: 'swarm', at });
 
+/** Through actions, in the bivouac: each of `vows` taken (`setVow`). */
+export const vowed = (...vows: VowId[]): Step => acted(...vows.map((vow): Action => ({ type: 'setVow', vow, taken: true, at: 0 })));
+
+/** Through actions, in the bivouac: each of `vows` set aside (`setVow`). */
+export const vowsSetAside = (...vows: VowId[]): Step => acted(...vows.map((vow): Action => ({ type: 'setVow', vow, taken: false, at: 0 })));
+
 /** Through actions: a swarm, then the next hive founded (`found`), ending the bivouac. */
 export const throughBivouac = (at = 0): Step => all(inBivouac(at), acted({ type: 'found', at }));
 
@@ -221,6 +228,14 @@ export const conquered =
     const kept = before && after.hive.cells[keyOf(before)]?.kind === 'sealed' ? { ...after, hive: { ...after.hive, target: before } } : after;
     return derived(kept);
   };
+
+/**
+ * Stands in for a hive conquered whole: every qliphah on a mapped cell
+ * (`isMapped`) conquered as by `conquered`, so the hive has conquered every
+ * cell it maps (spec 17: what discloses vows and fulfils them).
+ */
+export const cleared: Step = (s) =>
+  conquered(...Object.keys(s.hive.cells).map(hexOf).filter((c) => s.hive.cells[keyOf(c)]!.kind === 'sealed' && isMapped(s.hive, c)))(s);
 
 /**
  * Stands in for cells opened without conquest (a Queen kit, a hive laid

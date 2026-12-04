@@ -2924,3 +2924,24 @@ Pace: nothing moved (CSS only).
 **Widths** (`npm run measure`, ledger height in px, base → now): no viewport gains a scroll. At 848×1068 Albedo and Rubedo's ledger goes from one line to two (46.0 → 71.6); Citrinitas already took two. At 720×900 nothing changes. At 390×844 and 360×740 Albedo, Rubedo and the breather and bivouac fixtures go from four lines to five (97.2 → 122.8), Royal jelly wrapping under Honey; Nigredo and Citrinitas are unchanged. At its widest (both values `e8.88e888`, in breather) the entry is about 250px, inside a 360px phone's 328px. Citrinitas scrolls sideways at 390 and 360 before and after: its Conquest entry overruns, untouched here.
 
 **Pace**: not pace-moving; production is unchanged, nothing moved.
+
+### #194 Vows: the framework (bivouac, stacking jelly multiplier, fulfilled)
+
+**Built**
+- `src/engine/vows.ts`: the registry `VOWS` (Regrowth, Hardening, Wards, Weight, each its own module `vow-<name>.ts` with its words and empty hooks), `vowJelly`, `vowSettable`/`setVow`, `everyCellConquered`, `fulfil`, `vowsOn`, and the hooks `VowHooks` (`founded`, `conquered`, `actsOn`) run by `vowsFound` in `foundedHive` and `vowsConquered` in `conquer`.
+- `state.vows` (`vow-state.ts`: `taken`, `fulfilled`, `rewards`), the action `setVow { vow, taken, at }` (bivouac only, in `permits`), `TUNING.vows[id].jelly`. `found` puts every fulfilled vow's reward in effect.
+- The jelly a swarm pays multiplies by the vows taken (`jellyGain`, `jellyProgress`, `nextJellyHoney`).
+- `fulfil` runs in `settle` and in the scenario helper's `derived`. Grimoire `Vows` (a hive has conquered every cell it maps) and `Fulfilled` (the first vow fulfilled), in the Swarm section; `disclosure` gains `vows`.
+- UI: `VowRow` under the Queen row in the bivouac, `inspectVow` in the Inspector, ` · bound by …` on a qliphah's resistance line, and `Vows taken and fulfilled` in the swarm confirmation's Keeps once disclosed (`SwarmItem.listed`).
+- Save v30: the v29 migration adds no vows; the shape check holds each list to known vows.
+- Scenario steps `vowed`, `vowsSetAside` and `cleared` (every mapped qliphah conquered).
+
+**Improvised**
+- **The multipliers**: Regrowth ×2, Hardening ×1.75, Wards ×1.75, Weight ×1.5 (product ×9.2). The spec asks for about ×1.5–×2 each and all four to roughly halve the hives to a jelly gate; each vow's ticket owns its number and checks it with a reported searching-player run.
+- **Rewards act from the founding**: `rewards` is set to `fulfilled` at each founding, so the bivouac's map already draws a reward fulfilled in the hive just swarmed. A fulfilled reward keeps acting when the vow is set aside.
+- **"Every cell it maps"** is `isMapped`: within the radius, plus the ♄ and Supernals cells mapped beyond it. The Abyss ring and fog do not count.
+- **The milestones** are the Grimoire entries `Vows` and `Fulfilled`, and ` · fulfilled` on the vow's row; no banner or session-summary line.
+- **The Inspector's vow line** rides on the resistance line (` · bound by Regrowth, Weight`) so an ordinary qliphah keeps its five lines.
+- **The swarm confirmation** lists the vows only once disclosed (`SwarmItem.listed`), so it never names them first.
+
+**Pace**: nothing moved; the plain player takes no vow, and `TUNING.vows` is read only with a vow taken. `npm run test:pace` was not run.
