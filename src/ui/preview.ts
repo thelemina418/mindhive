@@ -4,7 +4,7 @@
  * placement. Pure, and memoised per hovered cell, so a sweep across Rubedo's
  * 91 cells routes each layout once.
  */
-import { apply, focusHoneyGain, hiveRates, isFree, keyOf, pathCells, type Action, type CellKey, type Intent, type ActivePath, type GameState, type Hex, type HiveRates, type Producing, type SigilKind, type Variety } from '../engine/engine';
+import { apply, focusHoney, focusHoneyGain, hiveRates, isFree, keyOf, pathCells, type Action, type CellKey, type Intent, type ActivePath, type GameState, type Hex, type HiveRates, type Producing, type SigilKind, type Variety } from '../engine/engine';
 import { div, eq, fmtRate, gt, lt, type Num } from '../engine/num';
 import type { Picked } from './hold';
 
@@ -17,7 +17,7 @@ export interface PlacementPreview {
   readonly through: readonly ActivePath[];
   /** Active paths the placement would break, as they stand now. */
   readonly broken: readonly ActivePath[];
-  /** Honey per second now, and with the placement. */
+  /** Honey per second in a focus session now, and with the placement (`focusHoney`, whatever the mode): their difference is `focusHoneyGain`. */
   readonly honey: { readonly before: Num; readonly after: Num };
 }
 
@@ -49,9 +49,10 @@ const heldKey = (held: Picked): string => (held.from === 'cell' ? keyOf(held.cel
 const memo = new WeakMap<HiveRates, Map<string, PlacementPreview>>();
 
 /**
- * What putting `held` on `cell` would change, in `mode`'s terms (focus by
- * default, as tending shows): the paths it would light, strengthen or break,
- * and the honey per second before and after.
+ * What putting `held` on `cell` would change: the paths it would light,
+ * strengthen or break in `mode`'s terms (focus by default, as tending shows),
+ * and the honey per second a focus session would make before and after, the
+ * measure the ledger's rate and the per-cell preview read.
  */
 export function placementPreview(state: GameState, held: Picked, cell: Hex, mode: Producing = 'focus'): PlacementPreview {
   const before = hiveRates(state, mode);
@@ -71,7 +72,7 @@ export function placementPreview(state: GameState, held: Picked, cell: Hex, mode
     strengthened,
     through: after.paths.filter((p) => !lit.includes(p) && !strengthened.includes(p) && pathCells(placed.hive, p).has(keyOf(cell))),
     broken: before.paths.filter((p) => !now.has(p.path)),
-    honey: { before: before.honey, after: after.honey },
+    honey: { before: focusHoney(state), after: focusHoney(placed) },
   };
   byHold.set(key, preview);
   return preview;
@@ -114,9 +115,11 @@ function bestOf(byCell: ReadonlyMap<CellKey, Num>): ReadonlySet<CellKey> {
 }
 
 /**
- * `cellGains` a pass at a time: each call routes cells until `budget` ms have
- * passed on `clock` (at least one), and returns the gains so far, with no
- * best marked until `done`. Each cell routes its layout once (about 6 ms in a
+ * The honey/s in a focus session that putting `held` on each of `cells` would
+ * add (`focusHoneyGain`), whatever mode the hive is in now, and the best of
+ * them, a pass at a time: each call routes cells until `budget` ms have
+ * passed on `clock` (at least one; `Infinity` routes them all), and returns
+ * the gains so far, with no best marked until `done`. Each cell routes its layout once (about 6 ms in a
  * Citrinitas hive on an idle machine), so the map spreads a hold's cells over
  * frames rather than stall the pickup. Memoised per hold for as long as the
  * hive stands: a hold pays once, and hovering across the map reads it back.
@@ -139,13 +142,6 @@ export function cellGainsWithin(state: GameState, held: Picked, cells: readonly 
   }
   return { gains: progress.gains, done: pending.length === 0 };
 }
-
-/**
- * The honey/s in a focus session that putting `held` on each of `cells` would
- * add (`focusHoneyGain`), whatever mode the hive is in now, and the best of
- * them: `cellGainsWithin` all at once.
- */
-export const cellGains = (state: GameState, held: Picked, cells: readonly Hex[]): CellGains => cellGainsWithin(state, held, cells, Infinity).gains;
 
 /** A cell's gain as the map labels it: `+3.2/s`, `−0.4/s` (a true minus), `±0/s` for none. */
 export function gainLabel(gain: Num): string {

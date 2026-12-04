@@ -29,25 +29,25 @@ export function highlightedPaths(hive: Hive, paths: readonly ActivePath[], { cel
 }
 
 /**
- * An upgrade hovered, highlighting what it acts on (spec 18, #205): a
+ * A readout hovered, highlighting what it acts on (spec 18, #205): a
  * planet's Dignity, on its glyphs. An element (#199) joins as its own kind,
  * matching the glyphs of its affinity.
  */
-export type Upgrade = { readonly kind: 'dignity'; readonly planet: Planet };
+export type Readout = { readonly kind: 'dignity'; readonly planet: Planet };
 
-/** What an upgrade acts on: its glyphs, the routes through them (by source), and the cells those routes carry qi along. */
+/** What a readout acts on: its glyphs, the routes through them (by source), and the cells those routes carry qi along. */
 export interface ActsOn {
   readonly glyphs: ReadonlySet<CellKey>;
   readonly routes: ReadonlySet<CellKey>;
   readonly carries: ReadonlySet<CellKey>;
 }
 
-/** Whether the content of a cell is one of the glyphs `upgrade` acts on. */
-const actedOn = (upgrade: Upgrade, content: Hive['contents'][CellKey] | undefined): boolean => content?.kind === 'glyph' && content.planet === upgrade.planet;
+/** Whether the content of a cell is one of the glyphs `readout` acts on. */
+const actedOn = (readout: Readout, content: Hive['contents'][CellKey] | undefined): boolean => content?.kind === 'glyph' && content.planet === readout.planet;
 
-/** The glyphs `upgrade` acts on, and every unbroken route through one of them: Dignity multiplies each such route once. */
-export function actsOn(hive: Hive, routes: readonly Route[], upgrade: Upgrade): ActsOn {
-  const glyphs = new Set(Object.keys(hive.contents).filter((k) => actedOn(upgrade, hive.contents[k])));
+/** The glyphs `readout` acts on, and every unbroken route through one of them: Dignity multiplies each such route once. */
+export function actsOn(hive: Hive, routes: readonly Route[], readout: Readout): ActsOn {
+  const glyphs = new Set(Object.keys(hive.contents).filter((k) => actedOn(readout, hive.contents[k])));
   const through = routes.filter((r) => r.cells?.some((c) => glyphs.has(keyOf(c))));
   return {
     glyphs,

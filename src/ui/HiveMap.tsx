@@ -146,7 +146,7 @@ interface CellProps {
   onHover: () => void;
   /** The pointer leaving the cell, so a gap between hexes previews nothing. */
   onLeave: () => void;
-  /** While an upgrade is hovered (spec 18): `acts` for a glyph it acts on, `carries` for a cell of a route through one; else null. */
+  /** While a readout is hovered (spec 18): `acts` for a glyph it acts on, `carries` for a cell of a route through one; else null. */
   acting: 'acts' | 'carries' | null;
 }
 
@@ -234,6 +234,9 @@ const drawsLock = (state: Extract<CellState, { kind: 'sealed' }>): boolean => (s
 /** No path highlighted. */
 const NONE: ReadonlySet<PathName> = new Set();
 
+/** How far above a ghost's centre its honey/s change sits, as a share of a cell's size: between the glyph and the hex's top edge. */
+const GHOST_GAIN_RISE = 0.62;
+
 /** The fitted view: the whole hive. */
 const VIEW = viewBoxOf(FIT, MAP_FRAME);
 
@@ -282,7 +285,7 @@ export interface HiveMapProps {
   paths: readonly ActivePath[];
   /** The paths highlighted, drawn in the highlight; none by default, so no path is drawn. */
   highlighted?: ReadonlySet<PathName>;
-  /** What a hovered upgrade acts on (spec 18): its glyphs and routes drawn at full strength, the rest dimmed; null by default. */
+  /** What a hovered readout acts on (spec 18): its glyphs and routes drawn at full strength, the rest dimmed; null by default. */
   actsOn?: ActsOn | null;
   /** A path's letter was clicked. */
   onPath: (path: PathName) => void;
@@ -293,7 +296,7 @@ export interface HiveMapProps {
   preview?: PathsPreview | null;
   /** A held glyph snapped into a cell it may go to (spec 13), drawn there as a ghost placement; none by default. */
   ghost?: { readonly cell: Hex; readonly mark: HeldMark } | null;
-  /** While a glyph is held (#204): each free cell's honey/s change, the snapped cell's left to its ghost; none by default. */
+  /** While a glyph is held (#204): each free cell's honey/s change, the snapped cell's drawn on its ghost; none by default. */
   gains?: CellGains | null;
   /** A mouse or pen moved over `cell`, or off the map (null). */
   onHover?: (cell: Hex | null) => void;
@@ -308,6 +311,11 @@ export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absor
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
   const ghostKey = ghost && keyOf(ghost.cell);
+  // One scale for every dot; while a readout is hovered, the routes it does not act on dim.
+  const top = flowTop(routes, byCell);
+  const bright: Route[] = [];
+  const dimmed: Route[] = [];
+  for (const r of routes) (!actsOn || actsOn.routes.has(keyOf(r.source)) ? bright : dimmed).push(r);
   return (
     <svg class={`hive-map${actsOn ? ' acting' : ''}`} viewBox={viewBox} role="img" aria-label="Hive" onPointerLeave={() => onHover?.(null)}>
       <Lattice hive={hive} />
@@ -338,21 +346,22 @@ export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absor
       {ghost && (
         <g class="held-ghost" data-cell={keyOf(ghost.cell)} aria-hidden="true">
           <HexMark x={centre(ghost.cell)[0]} y={centre(ghost.cell)[1]} mark={ghost.mark} />
+          {/* The snapped cell's honey/s change (#204), above the glyph, where the cell's own label would sit under it. */}
+          <GainMark x={centre(ghost.cell)[0]} y={centre(ghost.cell)[1] - SIZE * GHOST_GAIN_RISE} gain={gains?.byCell.get(ghostKey!)} best={false} />
         </g>
       )}
       {/* Paths are drawn on highlight alone (spec 13): a held glyph's preview, then whatever else is highlighted. */}
       {drawnPaths.map(({ path, as }) => (
         <PathLine key={path.path} path={path} as={as} onClick={as === 'highlight' ? () => onPath(path.path) : undefined} />
       ))}
-      {/* While an upgrade is hovered, the qi of the routes it does not act on dims (spec 18); both halves sized on one scale. */}
-      {actsOn ? (
-        <>
-          <g class="dimmed"><Dots hive={hive} routes={routes.filter((r) => !actsOn.routes.has(keyOf(r.source)))} byCell={byCell} top={flowTop(routes, byCell)} still={still} /></g>
-          <Dots hive={hive} routes={routes.filter((r) => actsOn.routes.has(keyOf(r.source)))} byCell={byCell} top={flowTop(routes, byCell)} still={still} />
-        </>
-      ) : (
-        <Dots hive={hive} routes={routes} byCell={byCell} still={still} />
+      {/* While a readout is hovered, the qi of the routes it does not act on dims (spec 18); both halves sized on one scale. */}
+      {dimmed.length > 0 && (
+        <g class="dimmed">
+          {/* A drained cell on both halves drains on the bright one. */}
+          <Dots hive={hive} routes={dimmed} byCell={byCell} top={top} still={still} drawnElsewhere={actsOn?.carries} />
+        </g>
       )}
+      <Dots hive={hive} routes={bright} byCell={byCell} top={top} still={still} />
       {!still && hive.target && motes.length > 0 && <Motes motes={motes} target={hive.target} />}
       {/* The selection: outside every cell's group, so a dimmed qliphah's never dims it. */}
       {inspected && <Selection cell={inspected} />}

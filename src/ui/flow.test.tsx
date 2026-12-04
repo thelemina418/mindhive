@@ -11,8 +11,8 @@ import { HiveMap } from './HiveMap';
 import { centre } from './mapGeometry';
 import { scenario, focusing, laid } from '../engine/scenario.test-helper';
 import { D, ZERO } from '../engine/num';
-import { initialState, neighbours, keyOf, type CellFlow, type CellKey, type GameState, type Route } from '../engine/engine';
-import type { Inspected } from './Inspector';
+import { neighbours, keyOf, type CellFlow, type CellKey, type Route } from '../engine/engine';
+import { appProps } from './app.test-helper';
 import type { ActsOn } from './highlight';
 
 const flowOf = (through: number, drain = 0): CellFlow => ({ through: D(through), sources: [], fixed: ZERO, drain, diverted: ZERO, meeting: false, spirit: ZERO });
@@ -26,7 +26,7 @@ const routes: Route[] = [
 const renderMap = (flow: Readonly<Record<CellKey, CellFlow>>, still = false, actsOn: ActsOn | null = null) =>
   render(
     <HiveMap
-      hive={initialState().hive}
+      hive={scenario().hive}
       picked={null}
       inspected={null}
       available={() => false}
@@ -65,7 +65,7 @@ describe('route dots', () => {
     expect(strong! - hundred).toBeCloseTo(hundred - ten!, 6);
   });
 
-  it('keep one scale while an upgrade is hovered, the routes it acts on and the dimmed rest alike', () => {
+  it('keep one scale while a readout is hovered, the routes it acts on and the dimmed rest alike', () => {
     const flow = { '1,0': flowOf(1000), '0,1': flowOf(10) };
     const trickleOnly: ActsOn = { glyphs: new Set(['0,2']), routes: new Set(['0,2']), carries: new Set(['0,2', '0,1', '0,0']) };
     const bySource = (html: string) => dots(html).map((d) => `${d.source}:${d.r}`).sort();
@@ -78,17 +78,6 @@ describe('route dots', () => {
     expect(tiny[2]!.r).toBeGreaterThan(0);
     expect(tiny[2]!.r).toBe(thousandth[2]!.r);
   });
-});
-
-const props = (s: GameState, extra: Record<string, unknown> = {}) => ({
-  state: signal(s),
-  dispatch: () => {},
-  now: () => 0,
-  picked: signal(null),
-  drag: signal(null),
-  inspected: signal<Inspected | null>(null),
-  begin: signal(null),
-  ...extra,
 });
 
 /** A Sol at 1,0 in focus, beside the qliphoth at 1,-1 and 0,1 (and the cells off the hive, which drain nothing). */
@@ -104,7 +93,7 @@ describe('the drain', () => {
       .map(keyOf)
       .sort();
     expect(sealedBeside.length).toBeGreaterThan(0);
-    const all = drains(render(<App {...props(s)} />));
+    const all = drains(render(<App {...appProps(s)} />));
     expect(all.map((d) => d.into).sort()).toEqual(sealedBeside);
     for (const { cell, inner, cls } of all) {
       expect(cell).toBe('1,0');
@@ -116,12 +105,22 @@ describe('the drain', () => {
     }
   });
 
+  it('is drawn once for a cell on both a route a hovered readout acts on and a dimmed one', () => {
+    // The Heart lies on both routes; give it a drain so each route would draw it.
+    const flow = { '1,0': flowOf(1000), '0,1': flowOf(10), '0,0': flowOf(100, 0.1) };
+    const trickleOnly: ActsOn = { glyphs: new Set(['0,2']), routes: new Set(['0,2']), carries: new Set(['0,2', '0,1', '0,0']) };
+    const keys = (html: string) => drains(html).map((d) => `${d.cell}>${d.into}`).sort();
+    const plain = keys(renderMap(flow));
+    expect(plain.length).toBeGreaterThan(0);
+    expect(keys(renderMap(flow, false, trickleOnly))).toEqual(plain);
+  });
+
   it('is not drawn for a glyph that nothing drains', () => {
     expect(drains(renderMap({ '2,0': flowOf(10), '1,0': flowOf(10) }))).toEqual([]);
   });
 
   it('holds still beside the qliphah under reduced motion, faint and unanimated', () => {
-    const html = render(<App {...props(drained(), { still: signal(true) })} />);
+    const html = render(<App {...appProps(drained(), { still: signal(true) })} />);
     const all = drains(html);
     expect(all.length).toBeGreaterThan(0);
     expect(html).not.toMatch(/<animate/);

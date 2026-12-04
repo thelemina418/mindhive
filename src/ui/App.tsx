@@ -12,6 +12,7 @@ import { PathsStrip } from './PathsStrip';
 import { ArcBlock } from './ArcBlock';
 import { actsOn, highlightedPaths } from './highlight';
 import { HeldGlyph } from './HeldGlyph';
+import { NextFrame } from './NextFrame';
 import { cellGainsWithin, honeyChange, offHive, placementPreview } from './preview';
 import { canGo, gesture, shownOf, type Gesture, type Step } from './hold';
 import { ZodiacTab } from './ZodiacTab';
@@ -54,7 +55,7 @@ export function clearSelectionByKey(key: string, inspected: Signal<Inspected | n
   inspected.value = null;
 }
 
-export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, still, viewport, saves, localDay = localDayKey, pointer, hovered, hoveredPath, hoveredUpgrade, glance, gainsTick }: AppProps) {
+export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, still, viewport, saves, localDay = localDayKey, pointer, hovered, hoveredPath, hoveredReadout, glance, gainsTick }: AppProps) {
   const s = state.value;
   // A new game (#85): the Opening, once, before the first screen.
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
@@ -99,10 +100,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   const preview = shown && snap ? placementPreview(s, shown, snap, producing) : null;
   // Every free cell it may go to shows the honey/s placing it there would add in a focus session (#204):
   // given a tick, routed a frame's budget at a time, the next pass on the next frame; else all at once.
-  const tick = gainsTick?.value;
   const free = shown && !bivouac ? cellsWithin(HIVE_RADIUS).filter((c) => isFree(s.hive, c) && canGo(s, shown, c)) : null;
   const pass = shown && free ? cellGainsWithin(s, shown, free, gainsTick ? GAINS_BUDGET_MS : Infinity) : null;
-  if (pass && !pass.done && gainsTick) requestAnimationFrame(() => (gainsTick.value = (tick ?? 0) + 1));
   const gains = pass?.gains ?? null;
   // The paths highlighted (spec 13): those through the hovered or inspected cell, and a letter hovered or inspected.
   // While a held glyph's preview shows, it replaces every cell's highlight, hovered and inspected: the paths it would be on.
@@ -110,8 +109,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
     cells: preview ? [] : [hovered?.value ?? null, selectedCell],
     paths: [hoveredPath?.value ?? null, isPath(selected) ? selected : null],
   });
-  // An upgrade's readout hovered (spec 18): its glyphs and the routes through them, the rest dimmed.
-  const acting = hoveredUpgrade?.value ? actsOn(drawn.hive, rates.routes, hoveredUpgrade.value) : null;
+  // A Dignity readout hovered (spec 18): its glyphs and the routes through them, the rest dimmed.
+  const acting = hoveredReadout?.value ? actsOn(drawn.hive, rates.routes, hoveredReadout.value) : null;
   const previewed = preview ? [...preview.lit, ...preview.strengthened, ...preview.through].map((p) => p.path) : [];
   // The swarm confirmation, only while a swarm is possible; outside it Swarm and Auto-swarm are drawn disabled.
   const swarmable = shows.has('swarm') && permits(s, { type: 'swarm' }) === true;
@@ -181,7 +180,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           onDragSigil={(sigil) => act((g) => g.press({ from: 'sigils', sigil }))}
           returning={shown?.from === 'cell'}
           onReturn={() => act((g) => g.returned())}
-          onDignity={(planet) => hoveredUpgrade && (hoveredUpgrade.value = planet && { kind: 'dignity', planet })}
+          onDignity={(planet) => hoveredReadout && (hoveredReadout.value = planet && { kind: 'dignity', planet })}
         />
       </div>
       {screen === 'almanac' && (
@@ -228,6 +227,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               still={(still?.value ?? false) || (focus && s.session.paused)}
               {...(viewport && { viewBox: viewBox(viewport.value, MAP_FRAME) })}
             />
+            {/* While the per-cell preview is still routing, its next pass on the next frame. */}
+            {pass && !pass.done && gainsTick && <NextFrame tick={gainsTick} at={gainsTick.value} />}
             {/* The path letters by the map (spec 14): a column down its left edge, a row across its top on phones. */}
             <PathsStrip
               state={s}

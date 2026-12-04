@@ -6,7 +6,7 @@ import type { Inspected } from './Inspector';
 import type { Picked } from './hold';
 import type { SaveControlsProps } from './SaveControls';
 import type { Viewport } from './viewport';
-import type { Upgrade } from './highlight';
+import type { Readout } from './highlight';
 
 export interface AppProps {
   state: ReadonlySignal<GameState>;
@@ -44,8 +44,8 @@ export interface AppProps {
   hovered?: Signal<Hex | null>;
   /** The path whose letter in the paths strip a mouse or pen is over, highlighting it (spec 13): UI state, never saved. Optional, like `view`. */
   hoveredPath?: Signal<PathName | null>;
-  /** The upgrade whose readout a mouse or pen is over, highlighting what it acts on (spec 18): UI state, never saved. Optional, like `view`. */
-  hoveredUpgrade?: Signal<Upgrade | null>;
+  /** The Dignity or element readout a mouse or pen is over, highlighting what it acts on (spec 18): UI state, never saved. Optional, like `view`. */
+  hoveredReadout?: Signal<Readout | null>;
   /**
    * The sign, decan or Queen item hovered or focused, previewed in the Inspector
    * only while nothing is clicked (spec 15): UI state, never saved. Optional, like
