@@ -2866,3 +2866,15 @@ Albedo's ♄ multiple (×60) is unchanged. ☿ and ♀ are unsealed before any s
 **Pins re-recorded**: `registry.test.ts` (the #55 review-fix runs and First swarm for the searching player on seeds 4 and 5, the Albedo arc for both players, and the table test; the Albedo arc's tests now allow 20 minutes, since a searching 60h run takes 7–13 minutes under vitest), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones; every seed now crosses in hive 12 or 13 and makes the Stone in hive 20 or 21, and seed 5 crosses at the tending it reaches the Abyss), `generate.test.ts` (Albedo's ring 2), `shells.test.ts` (the Albedo hive digests; only resistance changed), `jelly-gates.test.ts`, `gate-progress.test.ts` and `goal.citrinitas.test.ts` (Red's jelly and `abyssJelly` in the copy), and `swarm.test.tsx` (its fixture's 502 jelly is past the new ♄ gate, so it pays 400).
 
 **Scan method**: as #133, scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones on seeds 1, 4, 5, 7 and 42, about 110 tables in all. Albedo ran to 72h, the jelly gates to 150–330h, the chosen table to 270h, and the searching guard to 60h.
+
+## 17: Qi routes, Albedo pacing and vows
+
+### #188 Hour: a gold underline instead of the box
+
+**Built**: the Hour's planet in the planet row (`src/ui/rows.css`, `.planet-row button.hour`) loses its 2px gold box. It is marked instead by a short gold bar, 1rem by 2px, centred beneath it on the button's bottom edge (`.planet-row button.hour::after`), like a tab's underline; it keeps full stroke and its level ring drawn whole. Every unsealed planet's button is `position: relative`, and the Hour's rule changes no box metric, so the row never shifts as the Hour moves; `planet-row.test.tsx` holds both. `DESIGN.md` describes the mark under the planet bar. No tokens changed.
+
+**Improvised**:
+- **Where the bar sits.** "Beneath the glyph" read as beneath the whole planet (glyph, `left/allowance`, Dignity), at the button's bottom edge, as a tab's underline is. Placed on the line of the button's transparent bottom border (`bottom: -1px`) rather than in its 2.4px bottom padding, which left the bar touching the Dignity lozenges. Checked with `npm run measure -- --state citrinitas --viewport 848x1068 --screenshot` and the `focus` fixture.
+- **Size.** 1rem wide, about a glyph's width, and 2px, the weight the box's line had.
+
+Pace: nothing moved (CSS only).

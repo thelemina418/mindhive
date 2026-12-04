@@ -126,6 +126,7 @@
 
 /* An unsealed planet: its ringed glyph, its left/allowance beneath. */
 .planet-row button.planet {
+  position: relative;
   flex-direction: column;
   gap: 0;
 }
@@ -196,15 +197,24 @@
 }
 
 /*
- * The Hour's planet, in every mode (spec 15): full stroke, a heavier outline,
- * and its level ring drawn whole, so it reads as ringed at its level.
+ * The Hour's planet, in every mode (spec 15): full stroke, its level ring drawn
+ * whole, so it reads as ringed at its level, and a short gold bar beneath it like
+ * a tab's underline (#188), on the line of the button's (transparent) bottom
+ * border. No box: the bar is out of the flow, so the row never shifts as the Hour moves.
  */
 .planet-row button.hour {
   opacity: 1;
-  border-color: var(--gold);
-  border-width: 2px;
-  /* The heavier line comes out of the padding, so the row never shifts. */
-  padding: calc(0.15rem - 1px) calc(0.4rem - 1px);
+}
+
+.planet-row button.hour::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: 1rem;
+  height: 2px;
+  transform: translateX(-50%);
+  background: var(--gold);
 }
 
 .planet-row button.hour .ring .track {
