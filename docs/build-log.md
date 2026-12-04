@@ -2869,6 +2869,16 @@ Albedo's ♄ multiple (×60) is unchanged. ☿ and ♀ are unsealed before any s
 
 ## 17: Qi routes, Albedo pacing and vows
 
+### #189 Inspector zodiac buy button looks buyable during focus and when unaffordable
+
+**Built**: the Inspector's `Buy · <cost>` (`BuyControl` in `src/ui/ZodiacTab.tsx`) already sent nothing and carried `aria-disabled` both when it waits (a focus session) and when it is refused (honey short), but no stylesheet drew that state, so it kept the full-strength look of a control that buys. `.inspector button.buy[aria-disabled='true']` now joins the tending panel's rule in `src/ui/rows.css` (`.zodiac` and `.queen` buttons at `aria-disabled`: opacity 0.55, default cursor), so the two can't drift apart. A test in `src/ui/zodiac.test.tsx` builds both states with `scenario(...)` and checks the Inspector's rule matches the tending panel's.
+
+**Improvised**:
+- **One look for waiting and refused**: **Waits** in `GLOSSARY.md` separates the two in behaviour, but the tending panel draws both muted the same way, and the ticket asks to match it, so the Inspector does too.
+- **The rule's home**: the selector joins the tending panel's rule in `rows.css` rather than a copy in `inspector.css`, so one edit changes both.
+
+No pace change: styling only.
+
 ### #193 Dignity reads as its multiplier, not pips
 
 **Built**: the planet row shows a planet's Dignity as its multiplier in text under its `left/allowance`, at the label size (`×1.2`, truncated by `multiplierReadout` as its name reads it), and `×1` at 0.45 while it has none, ☉'s included (`PlanetRow.tsx`'s `Dignity`, `.planet-row .dignity` in `rows.css`). The five pips, `DIGNITY_PIPS`, `dignityPips` and `nextPipAt` are gone. The habit's planet keeps its gold lozenge, now before the multiplier. `planetStanding(...).dignity` carries `next: DignityStep | null`, from the new `nextDignity(hours)` in `src/engine/dignity.ts`, and the planet Inspector's Dignity line reads `Dignity ×1.2 · 3.0 h this hive · next ×1.3 in 4.0 h · cleared by a swarm`, the hours left rounded up. `withDignity` in `scenario.test-helper.ts` stands in for focus on a planet's habit. DESIGN.md's planet bar bullet says so. The Dignity formula is unchanged.
