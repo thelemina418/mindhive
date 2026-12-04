@@ -2909,6 +2909,43 @@ Pace: nothing moved (CSS only).
 
 **Pace**: nothing moved; no rule, `TUNING` value or player changed. `npm run measure -- --state citrinitas --viewport 848x1068 --viewport 768x600 --viewport 720x900`: no scroll at 848×1068 or 768×600, and the planet bar is one line, 72.8 px tall, at each.
 
+### #187 Ledger shows honey per second
+
+**Built**
+- The ledger's Honey entry reads `Honey · 2.71e10 · 4.33e10/s in focus` (`Ledger.tsx`, new `honeyRate` prop): honey/s beside honey, the mode named after it. It is a steady number (`Held`, spec 16) whose tail is `/s in focus` or `/s in breather`, so the spare width falls at the entry's end.
+- `App.tsx` passes the rates it already reads for the map and the Inspector (`hiveRates(drawn, producing)`): in focus the focus rate, in a breather the breather rate ×`TUNING.breather`, in tending and the bivouac the focus rate of the hive drawn. So the rate follows the layout as the player lays it, and in the bivouac reads the hive founding would deploy.
+- Tests: `ledger-honey-rate.test.tsx` (tending, a layout change, and in focus and a breather the rate equal to the honey one second of play makes); `ledger-widths.test.tsx` holds the rate steady. `App.test.tsx` and `cadence.test.tsx` read the longer Honey entry.
+
+**Improvised**
+- **The breather's rate is ×`TUNING.breather`.** `hiveRates` reads rates at speed ×1; the ledger shows the rate honey actually grows at (`breatherHoney`), so in a breather it doubles. Spirit's `qi/s at the Heart` stays at speed ×1, as before.
+- **One entry, not two.** The rate sits inside the Honey button, so clicking either opens the Heart's breakdown, and the entry wraps as a whole.
+- **The first screen shows `0.0/s in focus`.** The rate is not disclosed separately: it is part of honey.
+
+**Widths** (`npm run measure`, ledger height in px, base → now): no viewport gains a scroll. At 848×1068 Albedo and Rubedo's ledger goes from one line to two (46.0 → 71.6); Citrinitas already took two. At 720×900 nothing changes. At 390×844 and 360×740 Albedo, Rubedo and the breather and bivouac fixtures go from four lines to five (97.2 → 122.8), Royal jelly wrapping under Honey; Nigredo and Citrinitas are unchanged. At its widest (both values `e8.88e888`, in breather) the entry is about 250px, inside a 360px phone's 328px. Citrinitas scrolls sideways at 390 and 360 before and after: its Conquest entry overruns, untouched here.
+
+**Pace**: not pace-moving; production is unchanged, nothing moved.
+
+### #194 Vows: the framework (bivouac, stacking jelly multiplier, fulfilled)
+
+**Built**
+- `src/engine/vows.ts`: the registry `VOWS` (Regrowth, Hardening, Wards, Weight, each its own module `vow-<name>.ts` with its words and empty hooks), `vowJelly`, `vowSettable`/`setVow`, `everyCellConquered`, `fulfil`, `vowsOn`, and the hooks `VowHooks` (`founded`, `conquered`, `actsOn`) run by `vowsFound` in `foundedHive` and `vowsConquered` in `conquer`.
+- `state.vows` (`vow-state.ts`: `taken`, `fulfilled`, `rewards`), the action `setVow { vow, taken, at }` (bivouac only, in `permits`), `TUNING.vows[id].jelly`. `found` puts every fulfilled vow's reward in effect.
+- The jelly a swarm pays multiplies by the vows taken (`jellyGain`, `jellyProgress`, `nextJellyHoney`).
+- `fulfil` runs in `settle` and in the scenario helper's `derived`. Grimoire `Vows` (a hive has conquered every cell it maps) and `Fulfilled` (the first vow fulfilled), in the Swarm section; `disclosure` gains `vows`.
+- UI: `VowRow` under the Queen row in the bivouac, `inspectVow` in the Inspector, ` · bound by …` on a qliphah's resistance line, and `Vows taken and fulfilled` in the swarm confirmation's Keeps once disclosed (`SwarmItem.listed`).
+- Save v30: the v29 migration adds no vows; the shape check holds each list to known vows.
+- Scenario steps `vowed`, `vowsSetAside` and `cleared` (every mapped qliphah conquered).
+
+**Improvised**
+- **The multipliers**: Regrowth ×2, Hardening ×1.75, Wards ×1.75, Weight ×1.5 (product ×9.2). The spec asks for about ×1.5–×2 each and all four to roughly halve the hives to a jelly gate; each vow's ticket owns its number and checks it with a reported searching-player run.
+- **Rewards act from the founding**: `rewards` is set to `fulfilled` at each founding, so the bivouac's map already draws a reward fulfilled in the hive just swarmed. A fulfilled reward keeps acting when the vow is set aside.
+- **"Every cell it maps"** is `isMapped`: within the radius, plus the ♄ and Supernals cells mapped beyond it. The Abyss ring and fog do not count.
+- **The milestones** are the Grimoire entries `Vows` and `Fulfilled`, and ` · fulfilled` on the vow's row; no banner or session-summary line.
+- **The Inspector's vow line** rides on the resistance line (` · bound by Regrowth, Weight`) so an ordinary qliphah keeps its five lines.
+- **The swarm confirmation** lists the vows only once disclosed (`SwarmItem.listed`), so it never names them first.
+
+**Pace**: nothing moved; the plain player takes no vow, and `TUNING.vows` is read only with a vow taken. `npm run test:pace` was not run.
+
 ### #190 Inspector flashes when buying a zodiac level
 
 **Root cause**: not a re-fit (`inspectorFit.ts` held `--inspector-lines` steady) but the motion. The Inspector's `<aside>` is keyed by what it reads, so a new selection mounts it afresh, and `marks.css` ran the 150ms `fade-in` on `.inspector` itself. That took the panel's ground backing (#91's see-through) to opacity 0 along with its text, so the map showed through the whole panel for the fade. A Zodiac cell's click both selects and buys, so a buy made while the Inspector read anything else (a map cell, the Heart, another sign) always started that fade. A repeat buy of the sign already read did not. Repro: Playwright against the built app (the albedo fixture with honey to spare): select cell `0,0`, click ♈ Aries. The `<aside>` was replaced and `animationstart fade-in` fired on it, its computed opacity climbed from 0, and the panel's empty area read darker for nine screencast frames.

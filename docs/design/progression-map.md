@@ -63,10 +63,11 @@ Unlock order, ascending the Tree: ☉ ☽ (start) → ☿ → ♀ → ♂ → �
 | | |
 |---|---|
 | Resets | Honey, Tide, placement, conquests (except sanctums), zodiac and decan purchases, crystals, Dignity |
-| Keeps | Planet levels, attunements, lifetime focus time, unsealed planets, royal jelly, Queen row purchases, revealed decans, the Abyss crossed, the Stone, Stones made |
+| Keeps | Planet levels, attunements, lifetime focus time, unsealed planets, royal jelly, Queen row purchases, revealed decans, the Abyss crossed, the Stone, Stones made, vows taken and fulfilled (listed once vows are disclosed) |
 | Royal jelly | Bounded by geometric milestones reached (conquests and sanctums), not only by raw honey, so that swarm timing stays predictable |
 | New hive | A seeded, fresh qliphoth layout, with resistance scaled by swarm count |
 | Cadence | First swarm at about 8–10h; later swarms every 4–8h during Albedo, lengthening in later arcs |
+| Vows | Once a hive has conquered every cell it maps, vows are taken and set aside in the bivouac. Each multiplies the royal jelly a swarm pays, stacked vows multiplying; each is fulfilled once, for good, the first time a hive bound by it conquers every cell it maps, and its reward acts from the next hive founded |
 | Auto-swarm | From Rubedo, the same swarm taken by itself where honey is credited, once its jelly reaches the player's threshold; the setting is kept by every swarm |
 
 ## Qliphoth

@@ -1,7 +1,7 @@
 /** The player's actions, as one type: every change the host hands the engine. */
 import type { Hex, Planet, SigilKind, Variety } from './hive';
 import type { Concept } from './grimoire';
-import type { AutoSwarm, Decan, Length, QueenItem, Sign, Tithe } from './state';
+import type { AutoSwarm, Decan, Length, QueenItem, Sign, Tithe, VowId } from './state';
 import type { NewHabit } from './plan';
 
 /**
@@ -54,6 +54,8 @@ export type Action =
   | { readonly type: 'swarm'; readonly at: number }
   /** Ends the bivouac: the next hive founded from its seed, furnished from the Queen row. */
   | { readonly type: 'found'; readonly at: number }
+  /** Takes `vow` (`taken` true) or sets it aside, in the bivouac only (spec 17). */
+  | { readonly type: 'setVow'; readonly vow: VowId; readonly taken: boolean; readonly at: number }
   | { readonly type: 'setAutoBuy'; readonly on: boolean; readonly at: number }
   | { readonly type: 'setAutoSwarm'; readonly setting: AutoSwarm; readonly at: number }
   | { readonly type: 'setOverrun'; readonly on: boolean; readonly at: number }

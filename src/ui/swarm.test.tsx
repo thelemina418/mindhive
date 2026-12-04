@@ -77,7 +77,8 @@ describe('the swarm confirmation', () => {
     const { dialog, list, html } = ui(pastVenus(), true);
     expect(dialog).toBeDefined();
     expect(list('Resets')).toEqual(SWARM.resets.map((i) => i.label));
-    expect(list('Keeps')).toEqual(SWARM.keeps.map((i) => i.label));
+    // Those listed only once disclosed (the vows, spec 17) are not yet.
+    expect(list('Keeps')).toEqual(SWARM.keeps.filter((i) => !i.listed).map((i) => i.label));
     expect(html()).toContain('Resets');
     expect(html()).toContain('Keeps');
     expect(html()).toContain('+2 royal jelly');
