@@ -2946,6 +2946,18 @@ Pace: nothing moved (CSS only).
 
 **Pace**: nothing moved; the plain player takes no vow, and `TUNING.vows` is read only with a vow taken. `npm run test:pace` was not run.
 
+### #190 Inspector flashes when buying a zodiac level
+
+**Root cause**: not a re-fit (`inspectorFit.ts` held `--inspector-lines` steady) but the motion. The Inspector's `<aside>` is keyed by what it reads, so a new selection mounts it afresh, and `marks.css` ran the 150ms `fade-in` on `.inspector` itself. That took the panel's ground backing (#91's see-through) to opacity 0 along with its text, so the map showed through the whole panel for the fade. A Zodiac cell's click both selects and buys, so a buy made while the Inspector read anything else (a map cell, the Heart, another sign) always started that fade. A repeat buy of the sign already read did not. Repro: Playwright against the built app (the albedo fixture with honey to spare): select cell `0,0`, click ♈ Aries. The `<aside>` was replaced and `animationstart fade-in` fired on it, its computed opacity climbed from 0, and the panel's empty area read darker for nine screencast frames.
+
+**Built**: the `fade-in` moves from `.inspector` to `.inspector > *` (`marks.css`), so a new selection fades in its readout lines, the Heart's breakdown and the Buy and Target controls where the old ones stood, while the panel and its backing stand. The same repro now keeps the empty area at the ground colour on every frame. Regression test: `motion.test.tsx`, "never fades its panel, whose ground backing stands while the contents fade in", checks the stylesheet's rules, since happy-dom runs no animations; the existing "fades its contents in…" test now reads the fade from `.inspector > *`.
+
+**Improvised**:
+- **The contents fade, not a wrapper**: fading each direct child kept the Inspector's DOM and `inspectorFit.ts`'s line arithmetic as they were, rather than adding an inner keyed element.
+- **A child that newly mounts in an unchanged Inspector fades in too** (a Buy control appearing as a sign opens). It is something changing, so spec 09's Motion allows it.
+
+**Pace**: nothing moved; only a stylesheet rule changed.
+
 ### #197 Vow: Wards
 
 **Built**
