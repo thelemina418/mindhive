@@ -71,9 +71,15 @@ const DECADES = 3;
  * step into the Heart (which holds no glyph), what entered its near one.
  * Where routes merge, the merged flow: the dot shows how much qi is there.
  */
-function stepAmount(flow: Flow, cells: readonly Hex[], i: number): Num {
-  return (flow[keyOf(cells[i + 1]!)] ?? flow[keyOf(cells[i]!)])?.through ?? ZERO;
+function stepAmount(byCell: Flow, cells: readonly Hex[], i: number): Num {
+  return (byCell[keyOf(cells[i + 1]!)] ?? byCell[keyOf(cells[i]!)])?.through ?? ZERO;
 }
+
+/** The qi crossing each step of a route, none when stranded. */
+const stepAmounts = (byCell: Flow, cells: readonly Hex[] | null): Num[] => (cells ? cells.slice(0, -1).map((_, i) => stepAmount(byCell, cells, i)) : []);
+
+/** The strongest step's qi among `routes`: what the dots' log scale runs against. Pass it to `Dots` drawing a share of them, so every share shares one scale. */
+export const flowTop = (routes: readonly Route[], byCell: Flow): Num => routes.flatMap(({ cells }) => stepAmounts(byCell, cells)).reduce((a, b) => max(a, b), ZERO);
 
 /**
  * A dot's radius for `amount` qi/s on a log scale against the map's strongest
@@ -96,12 +102,11 @@ function radiusFor(amount: Num, top: Num): number {
  * route runs in its own phase. Stranded routes have none. Beside each drained
  * glyph, the drain (`Drain`).
  */
-export function Dots({ hive, routes, flow = {}, still }: { hive: Hive; routes: readonly Route[]; flow?: Flow; still: boolean }) {
-  const amounts = routes.map(({ cells }) => (cells ? cells.slice(0, -1).map((_, i) => stepAmount(flow, cells, i)) : []));
-  const top = amounts.flat().reduce((a, b) => max(a, b), ZERO);
+export function Dots({ hive, routes, byCell = {}, top = flowTop(routes, byCell), still }: { hive: Hive; routes: readonly Route[]; byCell?: Flow; top?: Num; still: boolean }) {
+  const amounts = routes.map(({ cells }) => stepAmounts(byCell, cells));
   return (
     <g class="flow" aria-hidden="true">
-      <Drain hive={hive} routes={routes} flow={flow} top={top} still={still} />
+      <Drain hive={hive} routes={routes} byCell={byCell} top={top} still={still} />
       {routes.flatMap(({ source, cells, tints }, at) => {
         const steps = cells ? cells.length - 1 : 0;
         if (!cells || !tints || steps < 1) return [];
@@ -150,14 +155,14 @@ const DRAIN_OPACITY = 0.7;
  * the qi drained there (each qliphah's share). Under reduced motion each holds
  * still past the shared edge, faint.
  */
-function Drain({ hive, routes, flow, top, still }: { hive: Hive; routes: readonly Route[]; flow: Flow; top: Num; still: boolean }) {
+function Drain({ hive, routes, byCell, top, still }: { hive: Hive; routes: readonly Route[]; byCell: Flow; top: Num; still: boolean }) {
   const seen = new Set<CellKey>();
   return (
     <>
       {routes.flatMap(({ cells, tints }) =>
         (cells ?? []).flatMap((cell, i) => {
           const k = keyOf(cell);
-          const here = flow[k];
+          const here = byCell[k];
           if (seen.has(k) || !here || here.drain <= 0) return [];
           seen.add(k);
           const into = neighbours(cell).filter((n) => ring(n) <= hive.maxRadius && hive.cells[keyOf(n)]?.kind === 'sealed');

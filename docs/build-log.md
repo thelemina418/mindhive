@@ -2869,6 +2869,19 @@ Albedo's ♄ multiple (×60) is unchanged. ☿ and ♀ are unsealed before any s
 
 ## 18: The map shows what the hive is doing
 
+### #205 Hovering an element or Dignity highlights what it acts on
+
+**Built**: hovering a planet's Dignity lozenges in the planet bar (a mouse or pen; touch has none) highlights what that Dignity acts on: the planet's glyphs and every route through one of them. `src/ui/highlight.ts` gains `Upgrade` (`{ kind: 'dignity', planet }`) and `actsOn(hive, routes, upgrade)`, which gives the glyphs (by cell), the routes through them (by source) and the cells those routes carry qi along. `PlanetRow`'s `Pips` take `data-dignity` and report the hover through `onDignity`; `App` holds it in a new UI signal, `hoveredUpgrade` (`appProps.ts`, `main.tsx`), and passes `actsOn` to `HiveMap`. The map takes the class `acting`, each such glyph's cell `acts` and each route cell `carries`; `map.css` drops every other mapped cell to 0.25 and draws the glyphs' outline at the available weight (1.4). In focus and a breather the dots of the other routes go in a `g.dimmed` at 0.25. DESIGN.md's Elevation section gains the rule. Tests: `src/ui/acts-on.test.tsx`. No `TUNING`, routing or production touched.
+
+**Improvised**:
+- **The element hover waits for the Elements layer.** #199's element readouts don't exist yet, so only Dignity is wired. `Upgrade` is a union of one kind, and `actsOn` matches glyphs through one predicate (`actedOn`), so an element adds `{ kind: 'element', element }` and a branch matching its affinity, with the map and CSS unchanged.
+- **Weight and opacity, not violet.** Violet is the Highlight Exception's, for paths alone. The glyphs an upgrade acts on are drawn at the available weight and everything else dims, so no hue or new colour enters the map. Paths highlighted at the same time keep their violet.
+- **Routes are their cells, not a new line.** Routes aren't drawn in tending, so a route through the glyphs shows as its cells kept at full strength from source to Heart while the rest dims. In focus and a breather, its dots also stay bright while the other routes' dots dim. The route dots stay in `mapMotion.tsx` unchanged (#203 is reworking them): the map splits the routes and wraps the dimmed ones in a group.
+- **Every route through a glyph counts once,** whichever of the planet's glyphs it passes, as Dignity multiplies it (GLOSSARY, **Dignity**). A stranded source's route has no cells and is never highlighted.
+- **Hover only, no click.** A click on a planet still shows it in the Inspector, and a tap on touch keeps its meaning. The lozenges are the hover target, so hovering the rest of the planet still highlights nothing.
+
+**Pace**: not pace-moving; nothing moved.
+
 ### #203 Route flow shows tint and amount
 
 **Built**: `src/ui/mapMotion.tsx`'s `Dots` now takes the hive and the router's `byCell` (`HiveRates.byCell`, passed from `App` through `HiveMap`'s new `byCell` prop) and sizes each route step's dot by the qi on that step on a log scale (`radiusFor`): 0.15 of a hex for the map's strongest step, the same less for each tenfold weaker, down to a floor of 0.06 three tenfolds below (`DOT_RADIUS`, `DECADES`). Dots keep the tint of the qi leaving each step's cell, so a retint shows where it happens, and Spirit its own hue. A new `Drain` draws, from each drained glyph on a route, one `drained` dot toward each sealed cell bordering it within the radius, in the qi's hue: it crosses the shared edge (0.3 → 0.75 of the way) and fades out (peak 0.7), sized on the same scale by that qliphah's share of the drain. Under reduced motion or a paused session it holds still at 0.6 of the way, at 0.35. `map.css` gives `.drained` the element `--hue`s and fill as `.qi`; the Reagent Rule guards in `App.test.tsx` and `style.test.ts` now count drained dots as qi in motion. `DESIGN.md` gains a "Size carries amount" line and `.impeccable/design-full.md`'s map section describes both. Tests: `src/ui/flow.test.tsx`. Not pace-moving: no `TUNING`, routing or production change.
@@ -2879,5 +2892,6 @@ Albedo's ♄ multiple (×60) is unchanged. ☿ and ♀ are unsealed before any s
 - **A step's amount.** The router records qi per cell, not per route step, so a step carries what enters its far cell (`CellFlow.through`), or, on the step into the Heart (no entry in `byCell`), what entered its last glyph. Where routes merge, a dot shows the merged flow: how much qi is there, not how much is its own source's.
 - **Drain's amount** is the qi entering the glyph × its drain share, split evenly among the qliphoth beside it. A cell on several routes draws its drain once, in the first route's tint.
 - **Drained dots are their own class** (`drained`, not `qi`), so the existing qi-dot counts and queries stay about route dots.
+- **One scale under #205's dimming.** While an upgrade is hovered, `HiveMap` draws the routes in two `Dots` (dimmed and not); both take `top` from `flowTop` over every route, so a route's dots keep their size when the hover splits them. A drained cell on both halves draws its drain in each.
 
 The pace runner was not run: nothing pace-moving changed.

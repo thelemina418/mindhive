@@ -13,6 +13,7 @@ import { scenario, focusing, laid } from '../engine/scenario.test-helper';
 import { D, ZERO } from '../engine/num';
 import { initialState, neighbours, keyOf, type CellFlow, type CellKey, type GameState, type Route } from '../engine/engine';
 import type { Inspected } from './Inspector';
+import type { ActsOn } from './highlight';
 
 const flowOf = (through: number, drain = 0): CellFlow => ({ through: D(through), sources: [], fixed: ZERO, drain, diverted: ZERO, meeting: false, spirit: ZERO });
 
@@ -22,7 +23,7 @@ const routes: Route[] = [
   { source: { q: 0, r: 2 }, cells: [{ q: 0, r: 2 }, { q: 0, r: 1 }, { q: 0, r: 0 }], tints: ['Water', 'Water', 'Water'] },
 ];
 
-const renderMap = (flow: Readonly<Record<CellKey, CellFlow>>, still = false) =>
+const renderMap = (flow: Readonly<Record<CellKey, CellFlow>>, still = false, actsOn: ActsOn | null = null) =>
   render(
     <HiveMap
       hive={initialState().hive}
@@ -34,6 +35,7 @@ const renderMap = (flow: Readonly<Record<CellKey, CellFlow>>, still = false) =>
       onDrop={() => {}}
       routes={routes}
       byCell={flow}
+      actsOn={actsOn}
       paths={[]}
       onPath={() => {}}
       still={still}
@@ -61,6 +63,13 @@ describe('route dots', () => {
     expect(hundred).toBeLessThan(strong!);
     // Each tenfold adds the same: 10 → 100 → 1000 qi/s in equal steps.
     expect(strong! - hundred).toBeCloseTo(hundred - ten!, 6);
+  });
+
+  it('keep one scale while an upgrade is hovered, the routes it acts on and the dimmed rest alike', () => {
+    const flow = { '1,0': flowOf(1000), '0,1': flowOf(10) };
+    const trickleOnly: ActsOn = { glyphs: new Set(['0,2']), routes: new Set(['0,2']), carries: new Set(['0,2', '0,1', '0,0']) };
+    const bySource = (html: string) => dots(html).map((d) => `${d.source}:${d.r}`).sort();
+    expect(bySource(renderMap(flow, false, trickleOnly))).toEqual(bySource(renderMap(flow)));
   });
 
   it('keep a floor: a trickle thousands of times weaker is still drawn, no smaller than one a thousandth as strong', () => {

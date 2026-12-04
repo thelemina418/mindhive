@@ -35,6 +35,8 @@ export interface PlanetRowProps {
   returning: boolean;
   /** A drag was released anywhere over the row. */
   onReturn: () => void;
+  /** A mouse or pen over a planet's Dignity, or off it (null): the map highlights what it acts on (spec 18). */
+  onDignity?: (planet: Planet | null) => void;
 }
 
 /** The hive's sigils with any allowance, in the order granted. */
@@ -68,9 +70,16 @@ function Ring({ share, rectified }: { share: number; rectified: boolean }) {
  * A planet's Dignity (spec 14): five small lozenges under its count, `on` of them filled. Its factor is in the planet's name.
  * The planet whose habit is being worked (spec 15) gets a sixth, larger lozenge filled gold before them.
  */
-function Pips({ on, practice }: { on: number; practice: boolean }) {
+function Pips({ planet, on, practice, onHover }: { planet: Planet; on: number; practice: boolean; onHover: ((planet: Planet | null) => void) | undefined }) {
   return (
-    <span class="pips" aria-hidden="true">
+    <span
+      class="pips"
+      aria-hidden="true"
+      data-dignity={planet}
+      // Hover is a mouse's or pen's (spec 18): a touch has none, and its tap belongs to the planet.
+      onPointerEnter={(e) => e.pointerType !== 'touch' && onHover?.(planet)}
+      onPointerLeave={() => onHover?.(null)}
+    >
       {practice && <b class="practice" />}
       {Array.from({ length: DIGNITY_PIPS }, (_, i) => (
         <i key={i} class={i < on ? 'on' : undefined} />
@@ -94,7 +103,7 @@ function Pips({ on, practice }: { on: number; practice: boolean }) {
  * In every mode the Hour's planet is ringed at its level, and the habit's
  * planet gets a lozenge by its Dignity (spec 15); their names say so.
  */
-export function PlanetRow({ state, picked, expanded, onPlanet, onPick, onDragStart, onPickSigil, onDragSigil, returning, onReturn }: PlanetRowProps) {
+export function PlanetRow({ state, picked, expanded, onPlanet, onPick, onDragStart, onPickSigil, onDragSigil, returning, onReturn, onDignity }: PlanetRowProps) {
   const sigils = allowedSigils(state);
   // Glyphs are picked up and dropped only while placing waits for nothing (not in focus, a breather or the bivouac).
   const arranging = waitsFor(state, 'place') === null;
@@ -145,7 +154,7 @@ export function PlanetRow({ state, picked, expanded, onPlanet, onPick, onDragSta
                   <span>{glyph}</span>
                 </span>
                 <span class="left">{`${left}/${standing.allowance}`}</span>
-                <Pips on={dignity.pips} practice={!!practice} />
+                <Pips planet={planet} on={dignity.pips} practice={!!practice} onHover={onDignity} />
               </button>
               {/* Laid over the row beside the planet, so no other planet moves along (spec 10). */}
               {open && (
