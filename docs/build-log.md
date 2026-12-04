@@ -2866,3 +2866,45 @@ Albedo's ♄ multiple (×60) is unchanged. ☿ and ♀ are unsealed before any s
 **Pins re-recorded**: `registry.test.ts` (the #55 review-fix runs and First swarm for the searching player on seeds 4 and 5, the Albedo arc for both players, and the table test; the Albedo arc's tests now allow 20 minutes, since a searching 60h run takes 7–13 minutes under vitest), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones; every seed now crosses in hive 12 or 13 and makes the Stone in hive 20 or 21, and seed 5 crosses at the tending it reaches the Abyss), `generate.test.ts` (Albedo's ring 2), `shells.test.ts` (the Albedo hive digests; only resistance changed), `jelly-gates.test.ts`, `gate-progress.test.ts` and `goal.citrinitas.test.ts` (Red's jelly and `abyssJelly` in the copy), and `swarm.test.tsx` (its fixture's 502 jelly is past the new ♄ gate, so it pays 400).
 
 **Scan method**: as #133, scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones on seeds 1, 4, 5, 7 and 42, about 110 tables in all. Albedo ran to 72h, the jelly gates to 150–330h, the chosen table to 270h, and the searching guard to 60h.
+
+## 17: Qi routes, Albedo pacing and vows
+
+### #189 Inspector zodiac buy button looks buyable during focus and when unaffordable
+
+**Built**: the Inspector's `Buy · <cost>` (`BuyControl` in `src/ui/ZodiacTab.tsx`) already sent nothing and carried `aria-disabled` both when it waits (a focus session) and when it is refused (honey short), but no stylesheet drew that state, so it kept the full-strength look of a control that buys. `.inspector button.buy[aria-disabled='true']` now joins the tending panel's rule in `src/ui/rows.css` (`.zodiac` and `.queen` buttons at `aria-disabled`: opacity 0.55, default cursor), so the two can't drift apart. A test in `src/ui/zodiac.test.tsx` builds both states with `scenario(...)` and checks the Inspector's rule matches the tending panel's.
+
+**Improvised**:
+- **One look for waiting and refused**: **Waits** in `GLOSSARY.md` separates the two in behaviour, but the tending panel draws both muted the same way, and the ticket asks to match it, so the Inspector does too.
+- **The rule's home**: the selector joins the tending panel's rule in `rows.css` rather than a copy in `inspector.css`, so one edit changes both.
+
+No pace change: styling only.
+
+### #188 Hour: a gold underline instead of the box
+
+**Built**: the Hour's planet in the planet row (`src/ui/rows.css`, `.planet-row button.hour`) loses its 2px gold box. It is marked instead by a short gold bar, 1rem by 2px, centred beneath it on the button's bottom edge (`.planet-row button.hour::after`), like a tab's underline; it keeps full stroke and its level ring drawn whole. Every unsealed planet's button is `position: relative`, and the Hour's rule changes no box metric, so the row never shifts as the Hour moves; `planet-row.test.tsx` holds both. `DESIGN.md` describes the mark under the planet bar. No tokens changed.
+
+**Improvised**:
+- **Where the bar sits.** "Beneath the glyph" read as beneath the whole planet (glyph, `left/allowance`, Dignity), at the button's bottom edge, as a tab's underline is. Placed on the line of the button's transparent bottom border (`bottom: -1px`) rather than in its 2.4px bottom padding, which left the bar touching the Dignity lozenges. Checked with `npm run measure -- --state citrinitas --viewport 848x1068 --screenshot` and the `focus` fixture.
+- **Size.** 1rem wide, about a glyph's width, and 2px, the weight the box's line had.
+
+Pace: nothing moved (CSS only).
+
+### #191 Grimoire: qi is refined as bees refine nectar
+
+**Built**
+- **The Heart entry** gains one line after "Qi that reaches the Heart becomes honey": "The hive refines qi into honey as bees refine nectar." Qi keeps its name; the line likens the hive's work to the bees', and no copy calls qi nectar (`GLOSSARY.md`, **Qi**). A Grimoire test holds the line and checks that no entry equates qi with nectar.
+
+**Improvised**
+- **The Heart entry, not a new one.** The Heart is where qi becomes honey, so the credit sits there rather than in a new concept that saves would have to learn.
+
+### #193 Dignity reads as its multiplier, not pips
+
+**Built**: the planet row shows a planet's Dignity as its multiplier in text under its `left/allowance`, at the label size (`×1.2`, truncated by `multiplierReadout` as its name reads it), and `×1` at 0.45 while it has none, ☉'s included (`PlanetRow.tsx`'s `Dignity`, `.planet-row .dignity` in `rows.css`). The five pips, `DIGNITY_PIPS`, `dignityPips` and `nextPipAt` are gone. The habit's planet keeps its gold lozenge, now before the multiplier. `planetStanding(...).dignity` carries `next: DignityStep | null`, from the new `nextDignity(hours)` in `src/engine/dignity.ts`, and the planet Inspector's Dignity line reads `Dignity ×1.2 · 3.0 h this hive · next ×1.3 in 4.0 h · cleared by a swarm`, the hours left rounded up. `withDignity` in `scenario.test-helper.ts` stands in for focus on a planet's habit. DESIGN.md's planet bar bullet says so. The Dignity formula is unchanged.
+
+**Improvised**:
+- **The next step is the next tenth of the multiplier.** The curve is still continuous (the steps are #192, now spec 19), so `nextDignity` names the next multiple of 0.1 above the factor and the hours it is reached at, the inverse of `dignityFactor`: with k = 0.1 that is ×1.1 at 1 h, ×1.2 at 3 h, ×1.3 at 7 h, ×1.4 at 15 h, the old pip thresholds. #192 swaps in its steps by changing `nextDignity` alone; `DignityStep | null` already allows a last step.
+- **The time to it is in hours left, `in 4.0 h`**, not the hours it is reached at, so the Inspector names both the step and the time to it.
+- **A planet with none reads `×1`, muted,** rather than nothing, so the row keeps its height and never shifts as Dignity grows (the pips held their place the same way).
+- **The multiplier is text in the planet's ordinary colour,** set apart from the gold level ring by being text, not a drawing; only the habit's lozenge is gold.
+
+**Pace**: nothing moved; no rule, `TUNING` value or player changed. `npm run measure -- --state citrinitas --viewport 848x1068 --viewport 768x600 --viewport 720x900`: no scroll at 848×1068 or 768×600, and the planet bar is one line, 72.8 px tall, at each.

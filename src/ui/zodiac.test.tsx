@@ -7,6 +7,7 @@ import { D } from '../engine/num';
 import { apply, initialState, NONE_AWAY, reveal, type Action, type GameState, type Sign } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';
 import { conquerSanctum } from '../engine/sanctum.test-helper';
+import { focusing, scenario, withHoney } from '../engine/scenario.test-helper';
 
 /** `state` holding `honey`, its reveals applied, as play would have them. */
 const holding = (honey: number, state: GameState = initialState()): GameState => reveal({ ...state, honey: D(honey) });
@@ -286,6 +287,27 @@ describe('a sign in the Inspector', () => {
     expect(focused.button!.props['aria-disabled']).toBe(true);
     focused.press();
     expect(focused.u.sent).toEqual([]);
+  });
+
+  it('draws Buy disabled as the tending panel does, waiting in focus and refused when honey is short (#189)', () => {
+    const inspectorBuy = (name: Sign, state: GameState) =>
+      findAll(ui(state, signal<Inspected | null>(name)).tree, (n) => n.props.class === 'inspector')
+        .flatMap((panel) => findAll(panel, (n) => n.type === 'button' && textContent(n).startsWith('Buy')))[0]!;
+    const waiting = inspectorBuy('Leo', scenario(withHoney(60), focusing()));
+    const refused = inspectorBuy('Cancer', scenario(withHoney(60)));
+    // Every rule whose selector list names exactly `sel`, whichever stylesheet holds it.
+    const body = (sel: string) =>
+      cssRules()
+        .filter((r) => !r.media && r.sel.split(',').map((x) => x.trim()).includes(sel))
+        .map((r) => r.body)
+        .join('\n');
+    const opacity = (sel: string) => body(sel).match(/opacity\s*:\s*([\d.]+)/)?.[1];
+    for (const button of [waiting, refused]) {
+      expect(button.props['aria-disabled']).toBe(true);
+      expect(button.props.class).toBe('buy');
+    }
+    expect(opacity(".inspector button.buy[aria-disabled='true']")).toBe(opacity(".zodiac button[aria-disabled='true']"));
+    expect(body(".inspector button.buy[aria-disabled='true']")).toMatch(/cursor\s*:\s*default/);
   });
 
   it('replaces a selected cell, and is replaced by one', () => {

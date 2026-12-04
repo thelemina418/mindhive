@@ -207,17 +207,17 @@ export function jellyReadout(state: GameState): JellyReadout {
 }
 
 /**
- * A planet's Dignity in full (spec 15, Readouts): with some, its factor, its
- * hours this hive, the hours past which the planet row's next pip fills (1,
- * 3, 7, 15 h; none once all five are) and that a swarm clears it,
- * `Dignity ×1.18 · 2.4 h this hive · next ◆ at 3 h · cleared by a swarm`;
+ * A planet's Dignity in full (spec 15, Readouts; #193): with some, its factor,
+ * its hours this hive, the next step and the hours left to it (none once
+ * there is none) and that a swarm clears it,
+ * `Dignity ×1.2 · 3.0 h this hive · next ×1.3 in 4.0 h · cleared by a swarm`;
  * with none, what builds it: `Dignity none · built by focus on <habit>`, or
  * `· no habit` when the planet holds none. Pure.
  */
-function dignityLine({ dignity: { hours, factor, nextPipAt }, practice }: PlanetStanding): string {
+function dignityLine({ dignity: { hours, factor, next }, practice }: PlanetStanding): string {
   if (hours <= 0) return `Dignity none · ${practice ? `built by focus on ${practice.name}` : 'no habit'}`;
-  const next = nextPipAt === null ? [] : [`next ◆ at ${nextPipAt} h`];
-  return [`Dignity ${multiplierReadout(factor)}`, `${hoursReadout(hours)} h this hive`, ...next, 'cleared by a swarm'].join(' · ');
+  const step = next === null ? [] : [`next ${multiplierReadout(next.factor)} in ${hoursReadout(next.at - hours, 'left')} h`];
+  return [`Dignity ${multiplierReadout(factor)}`, `${hoursReadout(hours)} h this hive`, ...step, 'cleared by a swarm'].join(' · ');
 }
 
 /**

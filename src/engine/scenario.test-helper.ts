@@ -292,3 +292,9 @@ export const withHoney =
   (honey: number | Num): Step =>
   (s) =>
     derived({ ...s, honey: D(honey), hiveHoney: max(s.hiveHoney, D(honey)) });
+
+/** Stands in for focus on planets' habits this hive: each planet's Dignity, in credited seconds, set as given. */
+export const withDignity =
+  (seconds: Partial<Record<Planet, number>>): Step =>
+  (s) =>
+    derived({ ...s, dignity: { ...s.dignity, ...seconds } });
