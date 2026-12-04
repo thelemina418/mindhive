@@ -2888,3 +2888,11 @@ No pace change: styling only.
 - **Size.** 1rem wide, about a glyph's width, and 2px, the weight the box's line had.
 
 Pace: nothing moved (CSS only).
+
+### #191 Grimoire: qi is refined as bees refine nectar
+
+**Built**
+- **The Heart entry** gains one line after "Qi that reaches the Heart becomes honey": "The hive refines qi into honey as bees refine nectar." Qi keeps its name; the line likens the hive's work to the bees', and no copy calls qi nectar (`GLOSSARY.md`, **Qi**). A Grimoire test holds the line and checks that no entry equates qi with nectar.
+
+**Improvised**
+- **The Heart entry, not a new one.** The Heart is where qi becomes honey, so the credit sits there rather than in a new concept that saves would have to learn.
