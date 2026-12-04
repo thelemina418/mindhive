@@ -3,16 +3,13 @@ import { advance, advanceTo, apply, hiveRates, initialState, type Action, type G
 import { D, eq, fmt } from './num';
 import { startFocus } from './focus.test-helper';
 import { aside } from './target.test-helper';
+import { laid, scenario } from './scenario.test-helper';
 
 /** The opening hive with Sol on A, next to the Heart: 2 qi/s drained 20%, 1.6 honey/s, its target taking nothing. */
-const hived = (): GameState => aside(apply(initialState(), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 }));
+const hived = (): GameState => aside(scenario(laid({ '1,0': 'Sol' })));
 
 /** The first puzzle solved: Sol on B behind Luna on A, 1.008 honey/s and 0.54 Tide/s after drain, its target taking nothing. */
-const lunaPuzzle = (): GameState =>
-  aside([
-    { type: 'place', variety: 'Sol', cell: { q: 2, r: 0 }, at: 0 },
-    { type: 'place', variety: 'Luna', cell: { q: 1, r: 0 }, at: 0 },
-  ].reduce<GameState>((s, a) => apply(s, a as Action), initialState()));
+const lunaPuzzle = (): GameState => aside(scenario(laid({ '2,0': 'Sol', '1,0': 'Luna' })));
 
 /** Expects `n` to be `x` to within floating-point error. */
 const near = (n: { toNumber(): number }, x: number) => expect(n.toNumber()).toBeCloseTo(x, 6);

@@ -1,4 +1,5 @@
-import { initialState, VARIETIES, type GameState, type Hive, type Planet, type Variety } from './engine';
+import { VARIETIES, type GameState, type Hive, type Planet, type Variety } from './engine';
+import { edited, scenario } from './scenario.test-helper';
 
 const planetOf = (variety: Variety): Planet =>
   (Object.entries(VARIETIES) as [Planet, readonly Variety[]][]).find(([, vs]) => vs.includes(variety))![0];
@@ -8,10 +9,17 @@ const planetOf = (variety: Variety): Planet =>
  * forms (`ArcRules.spirit`). The hive itself is the opening one: no ♄ cell, so
  * no Abyss is drawn.
  */
-export const afterSaturn = (): GameState => ({ ...initialState(), swarms: 1, unsealed: ['Saturn'] });
+export const afterSaturn = (): GameState => scenario(edited((s) => ({ ...s, swarms: 1, unsealed: ['Saturn'] })));
 
-/** Test helper: `s` (`afterSaturn()` by default) with exactly `layout` on the hive, each of its cells opened. Keys are `q,r`. */
-export function laid(layout: Record<string, Variety | 'Conduit'>, s: GameState = afterSaturn()): GameState {
+/**
+ * Test helper: `s` (`afterSaturn()` by default) with exactly `layout` on the
+ * hive, each of its cells opened, set into the contents directly as no
+ * allowance there allows (`edited`). Keys are `q,r`. The builder's `laid`
+ * places through actions instead.
+ */
+export const laid = (layout: Record<string, Variety | 'Conduit'>, s: GameState = afterSaturn()): GameState => edited((state) => laidByHand(layout, state))(s);
+
+function laidByHand(layout: Record<string, Variety | 'Conduit'>, s: GameState): GameState {
   const cells = { ...s.hive.cells };
   const contents: Record<string, Hive['contents'][string]> = {};
   for (const [k, v] of Object.entries(layout)) {

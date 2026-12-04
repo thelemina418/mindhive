@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, apply, initialState, levelProgress, placedCount, planetLevel, remaining, type GameState } from './engine';
+import { edited, habit, scenario, unsealed, withPlanetTime } from './scenario.test-helper';
 import { hiddenFocus, startFocus } from './focus.test-helper';
 
 const H = 3600;
@@ -30,7 +31,7 @@ describe('planetLevel', () => {
 
 describe('levelProgress', () => {
   it('gives a planet’s level, its credited hours, the next threshold and the share of the way there', () => {
-    const s = { ...initialState(), planetTime: { Moon: 1.1 * H } };
+    const s = scenario(withPlanetTime({ Moon: 1.1 * H }));
     const p = levelProgress(s, 'Moon');
     expect(p).toMatchObject({ planet: 'Moon', level: 1, next: 1.5 });
     expect(p.hours).toBeCloseTo(1.1);
@@ -44,20 +45,23 @@ describe('levelProgress', () => {
 
 describe('allowance', () => {
   it('is derived from planet time: the opening base plus one per level, whatever the hive holds', () => {
-    const s = { ...initialState(), planetTime: { Moon: 1.5 * H } };
+    const s = scenario(withPlanetTime({ Moon: 1.5 * H }));
     expect(remaining(s, 'Moon')).toBe(3);
     expect(remaining(s, 'Sun')).toBe(1);
   });
 });
 
 /** A game with ☿ unsealed. */
-const opened = (): GameState => ({ ...initialState(), unsealed: ['Mercury'] });
+const opened = (): GameState => scenario(unsealed('Mercury'));
 /** `opened` with Writing ☽ (h1) and the one-time Re-attunement open, so it re-attunes outside the bivouac (spec 14). */
 /** An old save's one-time Re-attunement, owed for a second habit on ☽, Writing (h1) among them. */
-const reattuning = (): GameState => {
-  const s = apply(opened(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
-  return { ...s, habits: [...s.habits, { id: 'h2', name: 'Journal', planet: 'Moon', archived: false }], habitCount: 2, reattunement: true };
-};
+const reattuning = (): GameState =>
+  scenario(
+    unsealed('Mercury'),
+    habit('Writing', 'Moon'),
+    // As loaded from a save under the old rules: a second habit on ☽, which no play now makes.
+    edited((s) => ({ ...s, habits: [...s.habits, { id: 'h2', name: 'Journal', planet: 'Moon', archived: false }], habitCount: 2, reattunement: true })),
+  );
 
 describe('crediting a planet', () => {
   it('30 credited minutes on a ☽ habit gives ☽ level 1 and ☽ allowance 2, and ☉ the same from all focus; ☿ is unchanged', () => {

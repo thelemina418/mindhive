@@ -5,7 +5,8 @@ import { MILESTONES, PLAYERS } from './registry';
 
 import { formatReport } from './format';
 import { aside } from '../engine/target.test-helper';
-import { apply, FIRST_SEED, generateHive, isBreather } from '../engine/engine';
+import { FIRST_SEED, generateHive, isBreather } from '../engine/engine';
+import { all, habit, unsealed } from '../engine/scenario.test-helper';
 import { budget } from '../test-budget';
 
 /**
@@ -121,10 +122,10 @@ describe('runPace', () => {
   });
 
   it('works only its first habit with focus `one` (spec 14’s searching rule), even once a tending move attunes another', () => {
-    // ☿ unsealed by editing the state, so a second habit can be attuned to it.
+    // ☿ unsealed as if its sanctum were conquered, so a second habit can be attuned to it.
     const attuneMercury: TendingMove = {
       id: 'mercury',
-      tend: (s, at) => (s.habits.length > 1 ? s : apply({ ...s, unsealed: [...s.unsealed, 'Mercury'] }, { type: 'createHabit', name: 'Letters', planet: 'Mercury', at })),
+      tend: (s, at) => (s.habits.length > 1 ? s : all(unsealed('Mercury'), habit('Letters', 'Mercury', at))(s)),
     };
     const report = runPace({ hours: 3, milestones: [], player: [attuneMercury], rotation: 'one' });
     expect(report.state.habits.map((h) => h.planet)).toEqual(['Moon', 'Mercury']);

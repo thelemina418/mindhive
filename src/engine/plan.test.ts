@@ -5,13 +5,10 @@ import { eq } from './num';
 import { createSaveStore } from '../save/store';
 import { fakeStorage } from '../save/store.test-helper';
 import { aside } from './target.test-helper';
+import { edited, habit, laid, planned, scenario, unsealed } from './scenario.test-helper';
 
 /** The opening hive with Sol on A, next to the Heart (1.6 honey/s, its target taking nothing), ☿ unsealed, and two habits: Writing ☿ (h1) and Reading ☽ (h2). */
-const hived = (): GameState => {
-  let s = apply({ ...initialState(), unsealed: ['Mercury'] }, { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
-  s = apply(s, { type: 'createHabit', name: 'Writing', planet: 'Mercury', at: 0 });
-  return aside(apply(s, { type: 'createHabit', name: 'Reading', planet: 'Moon', at: 0 }));
-};
+const hived = (): GameState => aside(scenario(unsealed('Mercury'), laid({ '1,0': 'Sol' }), habit('Writing', 'Mercury'), habit('Reading', 'Moon')));
 
 /** An untimed session on Writing begun at 0, with the clock started at 0. */
 const untimed = (): GameState => advanceTo(apply(hived(), { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 }), 0);
@@ -47,20 +44,21 @@ describe('the plan', () => {
 
   describe('begins at once with both fields set', () => {
     it('gives the habit and minutes to begin with', () => {
-      expect(plannedBegin({ ...hived(), plan: { habit: 'h2', hour: null, length: 50 } })).toEqual({ habit: 'h2', minutes: 50 });
+      expect(plannedBegin(planned({ habit: 'h2', length: 50 })(hived()))).toEqual({ habit: 'h2', minutes: 50 });
     });
 
     it('gives null minutes for an untimed plan', () => {
-      expect(plannedBegin({ ...hived(), plan: { habit: 'h1', hour: null, length: 'untimed' } })).toEqual({ habit: 'h1', minutes: null });
+      expect(plannedBegin(planned({ habit: 'h1', length: 'untimed' })(hived()))).toEqual({ habit: 'h1', minutes: null });
     });
 
     it('not with the length unset; with no habit it begins on none (spec 14)', () => {
-      expect(plannedBegin({ ...hived(), plan: { habit: 'h1', hour: null, length: null } })).toBeNull();
-      expect(plannedBegin({ ...hived(), plan: { habit: null, hour: null, length: 25 } })).toEqual({ habit: null, minutes: 25 });
+      expect(plannedBegin(planned({ habit: 'h1' })(hived()))).toBeNull();
+      expect(plannedBegin(planned({ length: 25 })(hived()))).toEqual({ habit: null, minutes: 25 });
     });
 
     it('not when the habit no longer exists: a deleted habit counts as unset', () => {
-      expect(plannedBegin({ ...hived(), plan: { habit: 'h7', hour: null, length: 25 } })).toBeNull();
+      // A plan naming a habit gone from the save: no action leaves one.
+      expect(plannedBegin(edited((s) => ({ ...s, plan: { habit: 'h7', hour: null, length: 25 } }))(hived()))).toBeNull();
     });
   });
 });

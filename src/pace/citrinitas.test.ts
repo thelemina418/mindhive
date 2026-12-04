@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYERS } from './registry';
 import { runPace } from './run';
-import { apply, divertedInto, hiveRates, keyOf, reveal, type Decan, type GameState } from '../engine/engine';
+import { apply, divertedInto, hiveRates, keyOf, TUNING, type Decan, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { spiritForms } from '../engine/meeting';
 import { laid } from '../engine/spirit.test-helper';
 import { citrinitasState } from '../engine/abyss.test-helper';
+import { edited, scenario, swarmed, unsealed, withHoney } from '../engine/scenario.test-helper';
 import { besideTheAbyss, openToTheAbyss, supernals } from './citrinitas.test-helper';
 
 const moveOf = (player: 'plain' | 'searching', id: string) => PLAYERS[player].find((m) => m.id === id)!;
@@ -114,7 +115,8 @@ describe.each(['plain', 'searching'] as const)('the %s player’s Kronos', (play
 
   it('leaves every Kronos where it is once every route runs through a crystal', () => {
     const placed = kronos.tend(withKronos(), 0);
-    const crystallised = { ...placed, hive: { ...placed.hive, crystals: kronosCells(placed) } };
+    // Every occupied cell crystallised, so every route (the Conduit's ☿ grants included) runs through one.
+    const crystallised = edited((s) => ({ ...s, hive: { ...s.hive, crystals: Object.keys(s.hive.contents) } }))(placed);
     expect(kronos.tend(crystallised, 0)).toBe(crystallised);
   });
 
@@ -144,9 +146,8 @@ describe.each(['plain', 'searching'] as const)('the %s player’s decans', (play
   });
 
   it('buys none that are not revealed, as in Albedo, where none are', () => {
-    // Settled (`reveal`) as every state reached through `apply` is, so only buying could change it.
-    const albedo = citrinitasState();
-    const s = reveal({ ...albedo, unsealed: albedo.unsealed.filter((p) => p !== 'Saturn'), honey: D(1e9) });
+    // ♄ sealed, so no decan is revealed: only buying could change it.
+    const s = scenario(unsealed('Mercury', 'Venus', 'Mars', 'Jupiter'), swarmed(3, TUNING.abyssJelly), withHoney(1e9));
     expect(s.revealedDecans).toEqual([]);
     expect(buy.tend(s, 0)).toBe(s);
   });

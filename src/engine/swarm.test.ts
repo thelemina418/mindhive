@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, canSwarm, disclosure, generateHive, goal, grimoireEntries, hexOf, initialState, jellyGain, jellyProgress, keyOf, nextJellyHoney, reveal, SWARM, TUNING, type GameState, type Hex, type Planet } from './engine';
+import { advance, advanceTo, apply, canSwarm, disclosure, generateHive, goal, grimoireEntries, hexOf, initialState, jellyGain, jellyProgress, keyOf, nextJellyHoney, SWARM, TUNING, type GameState, type Hex, type Planet } from './engine';
 import { add, D, eq, gt, lt } from './num';
 import { hiddenFocus, startFocus } from './focus.test-helper';
 import { SANCTUM } from './sanctum.test-helper';
 import { swarmsPaying } from './saturn.test-helper';
+import { acted, all as allSteps, conquered as conqueredCells, edited, focusing, habit, laid, owingReport, passed, scenario, targeting, unsealed, withHoney, withSigns, withTide } from './scenario.test-helper';
 
-/** A first hive past ☿ and ♀, in tending: unsealed by editing public state, as the sanctum tests do. */
-const pastVenus = (s: GameState = initialState()): GameState => reveal({ ...s, unsealed: ['Mercury', 'Venus'] });
+/** A first hive past ☿ and ♀, in tending, standing in for their sanctums conquered (`unsealed`). */
+const pastVenus = (s: GameState = initialState()): GameState => unsealed('Mercury', 'Venus')(s);
 
 const swarm = (s: GameState, at = 0) => apply(s, { type: 'swarm', at });
 
@@ -17,24 +18,17 @@ describe('canSwarm', () => {
 
   it.each([
     ['before ☿ and ♀', initialState()],
-    ['with only ☿', reveal({ ...initialState(), unsealed: ['Mercury'] })],
+    ['with only ☿', scenario(unsealed('Mercury'))],
     ['outside tending', startFocus(pastVenus(), 0)],
-    ['with an honesty report owed', reveal({ ...pastVenus(), honesty: { awaySeconds: 60, held: initialState().honey, tide: initialState().tide, planets: {}, dignity: {}, diverted: initialState().honey, stone: initialState().honey } })],
+    ['with an honesty report owed', owingReport()(pastVenus())],
   ])('is false %s, and swarm returns the same state', (_, s) => {
     expect(canSwarm(s)).toBe(false);
     expect(swarm(s)).toBe(s);
   });
 });
 
-/** `state` with `cells` conquered in this hive (open, listed in `hive.conquered`) and `honey` made by it. */
-function conquered(state: GameState, cells: readonly Hex[], honey: number): GameState {
-  const open = Object.fromEntries(cells.map((c) => [keyOf(c), { kind: 'open' } as const]));
-  return {
-    ...state,
-    hiveHoney: D(honey),
-    hive: { ...state.hive, cells: { ...state.hive.cells, ...open }, conquered: [...state.hive.conquered, ...cells.map(keyOf)] },
-  };
-}
+/** `state` with `cells` conquered in this hive and `honey` made by it. */
+const conquered = (state: GameState, cells: readonly Hex[], honey: number): GameState => allSteps(conqueredCells(...cells), withHoney(honey))(state);
 
 /** Five ordinary ring-1 qliphoth of the first hive (A at (1,0) is open from the start). */
 const ORDINARY: readonly Hex[] = [
@@ -94,8 +88,8 @@ describe('nextJellyHoney', () => {
   it('is where the floor rises for any weight: just below it pays as now, at it one more', () => {
     const s = conquered(pastVenus(), [...ORDINARY, SANCTUM.Mercury.cell], 1e6);
     const at = nextJellyHoney(s)!;
-    expect(jellyGain({ ...s, hiveHoney: at }).toNumber()).toBe(18);
-    expect(jellyGain({ ...s, hiveHoney: at.mul(0.999) }).toNumber()).toBe(17);
+    expect(jellyGain({ hive: s.hive, hiveHoney: at }).toNumber()).toBe(18);
+    expect(jellyGain({ hive: s.hive, hiveHoney: at.mul(0.999) }).toNumber()).toBe(17);
   });
 
   it('is null with no conquests: no honey raises it, only a conquest', () => {
@@ -105,22 +99,27 @@ describe('nextJellyHoney', () => {
 
 /**
  * A first hive well into play past ☿ and ♀: habits, intentions, planet time
- * and history from a real focus session, then honey, Tide, a placed Sol and
- * Conduit, conquests, absorbed qi, a target, sign levels, a crystal and jelly edited in.
+ * and history from a real focus session, conquests, honey, Tide and sign
+ * levels stood in for, a placed Sol and Conduit and a target; jelly held
+ * before any swarm, absorbed qi and a crystal edited in, as no play gives them so.
  */
-function played(): GameState {
-  let s = pastVenus();
-  s = apply(s, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
-  s = apply(s, { type: 'setIntention', habit: s.habits[0]!.id, minutes: 30, at: 0 });
-  s = advance(startFocus(s, 0, 25), 1500, 'focus');
-  s = apply(s, { type: 'endFocus', at: 1_500_000 });
-  s = conquered(s, [...ORDINARY, SANCTUM.Mercury.cell], 1e6);
-  s = { ...s, honey: D(5000), tide: D(40), zodiac: { Leo: 2 }, royalJelly: D(3), absorbed: { [keyOf(SANCTUM.Venus.cell)]: D(7) } };
-  s = { ...s, hive: { ...s.hive, allowance: { ...s.hive.allowance, sigils: { Conduit: 1 } }, crystals: [keyOf(ORDINARY[0]!)] } };
-  s = apply(s, { type: 'place', variety: 'Sol', cell: ORDINARY[0]!, at: 0 });
-  s = apply(s, { type: 'placeSigil', sigil: 'Conduit', cell: ORDINARY[1]!, at: 0 });
-  return apply(s, { type: 'target', cell: SANCTUM.Venus.cell, at: 0 });
-}
+const played = (): GameState =>
+  scenario(
+    unsealed('Mercury', 'Venus'),
+    habit('Writing', 'Moon'),
+    acted({ type: 'setIntention', habit: 'h1', minutes: 30, at: 0 }),
+    focusing(25),
+    passed(1500),
+    acted({ type: 'endFocus', at: 1_500_000 }),
+    conqueredCells(...ORDINARY, SANCTUM.Mercury.cell),
+    withHoney(1e6),
+    withHoney(5000),
+    withTide(40),
+    withSigns({ Leo: 2 }),
+    edited((s) => ({ ...s, royalJelly: D(3), absorbed: { [keyOf(SANCTUM.Venus.cell)]: D(7) }, hive: { ...s.hive, crystals: [keyOf(ORDINARY[0]!)] } })),
+    laid({ [keyOf(ORDINARY[0]!)]: 'Sol', [keyOf(ORDINARY[1]!)]: 'Conduit' }),
+    targeting(SANCTUM.Venus.cell),
+  );
 
 describe('swarm', () => {
   const before = played();
@@ -180,7 +179,7 @@ describe('swarm', () => {
 
   it('gives the same next hive for the same seed and actions', () => {
     expect(swarm(played(), 2_000_000)).toEqual(after);
-    const other = swarm({ ...played(), seed: 99 }, 2_000_000);
+    const other = swarm(edited((s) => ({ ...s, seed: 99 }))(played()), 2_000_000);
     expect(other.hive).not.toEqual(after.hive);
   });
 
@@ -213,7 +212,7 @@ describe('hiveHoney', () => {
 
   it('counts a running breather’s honey, its released Tide included', () => {
     const tended = apply(advance(startFocus(making(), 0, 90), 3000, 'focus'), { type: 'endFocus', at: 3_000_000 });
-    const s = advanceTo(advanceTo(apply({ ...tended, tide: D(50) }, { type: 'takeBreather', at: 3_000_000 }), 3_000_000), 3_060_000);
+    const s = advanceTo(advanceTo(apply(withTide(50)(tended), { type: 'takeBreather', at: 3_000_000 }), 3_000_000), 3_060_000);
     expect(gt(s.breather!.made, 0)).toBe(true);
     expect(eq(s.hiveHoney, add(tended.hiveHoney, s.breather!.made))).toBe(true);
   });
@@ -231,7 +230,12 @@ describe('hiveHoney', () => {
 describe('the ♄ sanctum across swarms', () => {
   const all: Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter'];
   /** `played()` with `unsealed` planets and earlier swarms having paid `paid` royal jelly in all. */
-  const having = (unsealed: Planet[], paid: number): GameState => ({ ...played(), unsealed, history: swarmsPaying(paid, 1) });
+  const having = (planets: Planet[], paid: number): GameState =>
+    allSteps(
+      unsealed(...planets),
+      // A swarm's jelly in the history, the hive not refounded and the count not raised, as no swarm leaves it.
+      edited((s) => ({ ...s, history: swarmsPaying(paid, 1) })),
+    )(played());
 
   it('is mapped by the swarm whose jelly brings the total paid to saturnJelly, with ♂ and ♃ unsealed', () => {
     const gain = jellyGain(having(all, 0)).toNumber();
@@ -245,7 +249,8 @@ describe('the ♄ sanctum across swarms', () => {
   });
 
   it('counts jelly paid, not jelly held: spending it on the Queen row changes nothing', () => {
-    const spent = { ...having(all, TUNING.saturnJelly), royalJelly: D(0) };
+    // Spent with nothing bought on the Queen row: edited, as no play spends it so.
+    const spent = edited((s) => ({ ...s, royalJelly: D(0) }))(having(all, TUNING.saturnJelly));
     expect(swarm(spent).hive.sanctums.Saturn).toBeDefined();
   });
 });
@@ -253,7 +258,7 @@ describe('the ♄ sanctum across swarms', () => {
 describe('around a swarm', () => {
   it('discloses the swarm once ☿ and ♀ are unsealed, and royal jelly from the first swarm on', () => {
     expect(disclosure(initialState())).toHaveLength(8);
-    expect(disclosure(reveal({ ...initialState(), unsealed: ['Mercury'] }))).not.toContain('swarm');
+    expect(disclosure(scenario(unsealed('Mercury')))).not.toContain('swarm');
     expect(disclosure(pastVenus())).toContain('swarm');
     expect(disclosure(pastVenus())).not.toContain('jelly');
     const after = swarm(pastVenus());
@@ -270,7 +275,7 @@ describe('around a swarm', () => {
 
   it('reveals the Swarm entry when swarming is first possible, and Royal jelly at the first swarm', () => {
     const appeared = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
-    expect(appeared(reveal({ ...initialState(), unsealed: ['Mercury'] }))).not.toContain('Swarm');
+    expect(appeared(scenario(unsealed('Mercury')))).not.toContain('Swarm');
     expect(appeared(pastVenus())).toContain('Swarm');
     expect(appeared(pastVenus())).not.toContain('Royal jelly');
     expect(appeared(swarm(pastVenus()))).toEqual(expect.arrayContaining(['Swarm', 'Royal jelly']));

@@ -13,6 +13,8 @@ A new worktree has no `node_modules`. Run `npm ci` first.
 | `npm run test:pace` | the pace pins and other slow tests | a change that can move pace: `TUNING`, the players in `src/pace/`, production, routing, targeting, swarming |
 | `npm run build` | typecheck and Vite build | before pushing |
 
+**Building test states.** New and touched tests build a `GameState` with `scenario(...steps)` from `src/engine/scenario.test-helper.ts`, not by spreading fields over `initialState()`. Use `edited(fn)` only for a state play can't reach (a raw save shape, an impossible layout); a state play reaches has a step, or gets one.
+
 `npm run test:all` runs both test sets; `deploy.yml` gates on it. The searching player's guards sit in the pace set but skip unless `PACE_SEARCHING=1`; `searching-guards.yml` runs them nightly.
 
 A change that moves pace re-derives the tables and re-records the pins; when a spec has several, only one ticket does (**Pace-moving tickets** below). ADR 0005's "How to re-derive" gives the loop, with `npm run pace`'s grid, `--override` and `--print-pins`.

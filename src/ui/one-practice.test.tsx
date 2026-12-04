@@ -7,14 +7,17 @@ import { App, type BeginDraft, type View } from './App';
 import { findAll, textContent } from './vnode.test-helper';
 import { D } from '../engine/num';
 import { apply, initialState, type Action, type GameState, type Planet } from '../engine/engine';
+import { all, edited, habit, inBivouac, scenario, unsealed, withHistory } from '../engine/scenario.test-helper';
 
-const habits = (base: GameState, ...made: [string, Planet][]) =>
-  made.reduce<GameState>((s, [name, planet]) => apply(s, { type: 'createHabit', name, planet, at: 0 }), base);
+const habits = (base: GameState, ...made: [string, Planet][]) => all(...made.map(([name, planet]) => habit(name, planet)))(base);
 /** A game with ☿ unsealed. */
-const opened = (): GameState => ({ ...initialState(), unsealed: ['Mercury'] });
+const opened = (): GameState => scenario(unsealed('Mercury'));
 
 /** `state` with one session ended, so the Almanac is disclosed. */
-const played = (state: GameState): GameState => ({ ...state, history: [{ kind: 'session', at: 0, habit: null, hour: null, credited: 600, honey: D(1) }] });
+const played = (state: GameState): GameState => withHistory({ kind: 'session', at: 0, habit: null, hour: null, credited: 600, honey: D(1) })(state);
+
+/** `state` swarmed into the bivouac, ♀ unsealed so it may. */
+const bivouac = (state: GameState): GameState => all(unsealed('Venus'), inBivouac())(state);
 
 /** The App over `state` on `view`, collecting what it dispatches but the plan's writes. */
 const ui = (state: GameState, view: View = 'hive') => {
@@ -101,7 +104,7 @@ describe('the Almanac', () => {
     const s = played(habits(opened(), ['Reading', 'Moon']));
     const fixed = ui(s, 'almanac').find((n) => n.type === 'select' && n.props['aria-label'] === 'Reading planet');
     expect(fixed[0]!.props.disabled).toBe(true);
-    const open = ui({ ...s, bivouac: true }, 'almanac').find((n) => n.type === 'select' && n.props['aria-label'] === 'Reading planet');
+    const open = ui(bivouac(s), 'almanac').find((n) => n.type === 'select' && n.props['aria-label'] === 'Reading planet');
     expect(open[0]!.props.disabled).toBeFalsy();
   });
 
@@ -112,29 +115,30 @@ describe('the Almanac', () => {
     expect(html).not.toMatch(/ title="/);
     expect(html).toContain('Re-attuned in the bivouac');
     expect(html).toContain('☽ takes a habit again in the bivouac');
-    expect(ui({ ...archived, bivouac: true }, 'almanac').html()).not.toContain('in the bivouac</span>');
+    expect(ui(bivouac(archived), 'almanac').html()).not.toContain('in the bivouac</span>');
   });
 
   it('restores an archived habit only where its planet may take it', () => {
     const archived = played(apply(habits(opened(), ['Reading', 'Moon']), { type: 'archiveHabit', habit: 'h1', at: 0 }));
     const restore = (s: GameState) => ui(s, 'almanac').find((n) => n.type === 'button' && n.props['aria-label'] === 'Restore Reading')[0]!;
     expect(restore(archived).props.disabled).toBe(true);
-    expect(restore({ ...archived, bivouac: true }).props.disabled).toBeFalsy();
+    expect(restore(bivouac(archived)).props.disabled).toBeFalsy();
   });
 });
 
 describe('the Re-attunement', () => {
-  /** A save under the old rules: Writing on ☉ and two habits on ☽. */
-  const old = (): GameState => ({
-    ...opened(),
-    habits: [
-      { id: 'h1', name: 'Writing', planet: 'Sun', archived: false },
-      { id: 'h2', name: 'Reading', planet: 'Moon', archived: false },
-      { id: 'h3', name: 'Journal', planet: 'Moon', archived: false },
-    ],
-    habitCount: 3,
-    reattunement: true,
-  });
+  /** A save under the old rules: Writing on ☉ and two habits on ☽, which no play now makes (`edited`). */
+  const old = (): GameState =>
+    edited((s) => ({
+      ...s,
+      habits: [
+        { id: 'h1', name: 'Writing', planet: 'Sun', archived: false },
+        { id: 'h2', name: 'Reading', planet: 'Moon', archived: false },
+        { id: 'h3', name: 'Journal', planet: 'Moon', archived: false },
+      ],
+      habitCount: 3,
+      reattunement: true,
+    }))(opened());
 
   it('says nothing of ☉ taking no habit, and leaves a habit on ☉ where it is (ADR 0013)', () => {
     const text = textContent(ui(old()).find((n) => n.props['aria-label'] === 'Re-attunement')[0]!);
@@ -145,7 +149,7 @@ describe('the Re-attunement', () => {
   });
 
   it('stays closed for a save whose only breach was a habit on ☉, and re-attunes nothing outside the bivouac', () => {
-    const solOnly: GameState = { ...old(), habits: old().habits.slice(0, 2), habitCount: 2 };
+    const solOnly = edited((s) => ({ ...s, habits: s.habits.slice(0, 2), habitCount: 2 }))(old());
     expect(ui(solOnly).html()).not.toContain('Re-attunement');
     expect(apply(solOnly, { type: 'reattune', habit: 'h2', planet: 'Mercury', at: 0 }).habits[1]!.planet).toBe('Moon');
   });
@@ -156,7 +160,7 @@ describe('the Re-attunement', () => {
     const text = textContent(ui(old()).find((n) => n.props['aria-label'] === 'Re-attunement')[0]!);
     expect(text).toContain('Writing');
     expect(text).toContain('Journal');
-    expect(ui({ ...old(), reattunement: false }).html()).not.toContain('Re-attunement');
+    expect(ui(edited((s) => ({ ...s, reattunement: false }))(old())).html()).not.toContain('Re-attunement');
   });
 
   it('re-attunes and archives from the dialog', () => {

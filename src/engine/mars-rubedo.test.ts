@@ -6,7 +6,6 @@ import {
   cellsWithin,
   HEART,
   hiveRates,
-  initialState,
   keyOf,
   levelThreshold,
   planetAllowance,
@@ -19,6 +18,7 @@ import {
   type Variety,
 } from './engine';
 import { aside } from './target.test-helper';
+import { crossed as abyssCrossed, edited, scenario, swarmed, unsealed, withPlanetTime } from './scenario.test-helper';
 
 const HOUR = 3600;
 const ALL: Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
@@ -30,24 +30,24 @@ const ALL: Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
  * Citrinitas when `crossed` is false.
  */
 function clear(hours: number, crossed = true): GameState {
-  const s = initialState();
   const cells = Object.fromEntries(cellsWithin(4).map((c) => [keyOf(c), keyOf(c) === keyOf(HEART) ? { kind: 'heart' } : { kind: 'open' }])) as Record<string, CellState>;
-  return {
-    ...s,
-    swarms: 3,
-    unsealed: ALL,
-    abyssCrossed: crossed,
-    planetTime: { Sun: levelThreshold(3, 'Sun') * HOUR, Mars: hours * HOUR },
-    hive: { ...s.hive, maxRadius: 4, cells, target: null },
-  };
+  return scenario(
+    unsealed(...ALL),
+    ...(crossed ? [abyssCrossed()] : []),
+    swarmed(3),
+    withPlanetTime({ Sun: levelThreshold(3, 'Sun') * HOUR, Mars: hours * HOUR }),
+    // A radius-4 hive laid open but for the Heart, with no shells to fall and no target, as no swarm founds one.
+    edited((s) => ({ ...s, hive: { ...s.hive, maxRadius: 4, cells, shells: {}, signShells: {}, target: null } })),
+  );
 }
 
-/** `s` with each of `cells` sealed as an ordinary qliphah, the first made the target when `target` is set. */
-function sealed(s: GameState, cells: readonly Hex[], target = false): GameState {
-  const qliphah: CellState = { kind: 'sealed', sanctum: null, resistance: num(1000), lock: null };
-  const at = Object.fromEntries(cells.map((c) => [keyOf(c), qliphah]));
-  return { ...s, hive: { ...s.hive, cells: { ...s.hive.cells, ...at }, target: target ? cells[0]! : s.hive.target } };
-}
+/** `s` with each of `cells` sealed as an ordinary qliphah of resistance 1000, the first made the target when `target` is set, as no hive is laid (`edited`). */
+const sealed = (s: GameState, cells: readonly Hex[], target = false): GameState =>
+  edited((state) => {
+    const qliphah: CellState = { kind: 'sealed', sanctum: null, resistance: num(1000), lock: null };
+    const at = Object.fromEntries(cells.map((c) => [keyOf(c), qliphah]));
+    return { ...state, hive: { ...state.hive, cells: { ...state.hive.cells, ...at }, target: target ? cells[0]! : state.hive.target } };
+  })(s);
 
 const run = (s: GameState, ...actions: Action[]): GameState => actions.reduce(apply, s);
 const place = (variety: Variety, cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });

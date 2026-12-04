@@ -4,6 +4,7 @@ import { advance, advanceTo, apply, autoBuy, DIRECTIONS, disclosure, initialStat
 import { D, toNumber, type Num } from './num';
 import { startFocus } from './focus.test-helper';
 import { citrinitasState } from './abyss.test-helper';
+import { edited } from './scenario.test-helper';
 
 /**
  * A Rubedo game (the Abyss crossed) whose hive has conquered its six ring-1
@@ -11,10 +12,16 @@ import { citrinitasState } from './abyss.test-helper';
  * auto-swarm set as given.
  */
 function rubedo(autoSwarm: GameState['autoSwarm'] = { on: true, threshold: D(6) }, crossed = true): GameState {
-  const s = citrinitasState();
   const ring1 = DIRECTIONS.map(keyOf);
-  const cells = { ...s.hive.cells, ...Object.fromEntries(ring1.map((k) => [k, { kind: 'open' } as const])) };
-  return { ...s, abyssCrossed: crossed, autoSwarm, hive: { ...s.hive, cells, conquered: ring1 } };
+  // All six ring-1 cells counted as conquered, the opening one among them, and the swarms' jelly all spent with
+  // nothing bought: no play leaves the hive so.
+  return edited((s) => ({
+    ...s,
+    abyssCrossed: crossed,
+    autoSwarm,
+    royalJelly: D(0),
+    hive: { ...s.hive, cells: { ...s.hive.cells, ...Object.fromEntries(ring1.map((k) => [k, { kind: 'open' } as const])) }, conquered: ring1 },
+  }))(citrinitasState());
 }
 
 const at = (threshold: number | null, on = true): GameState['autoSwarm'] => ({ on, threshold: threshold === null ? null : D(threshold) });
