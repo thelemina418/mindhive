@@ -1,7 +1,11 @@
 import { centre, SIZE } from './mapGeometry';
-import { keyOf, type Hex, type Mote, type Route } from '../engine/engine';
+import { keyOf, neighbours, ring, type CellKey, type HiveRates, type Hex, type Hive, type Mote, type Route } from '../engine/engine';
+import { log10, max, mul, toNumber, ZERO, type Num } from '../engine/num';
 
 /** Qi in motion on the map: the route dots, and the motes diverted into the target. */
+
+/** The qi through each cell, by cell: what sizes the dots and shows the drain. */
+type Flow = HiveRates['byCell'];
 
 /** Seconds qi takes to cross one cell. Cosmetic: nothing reads it back. */
 const STEP_SECONDS = 1.6;
@@ -56,18 +60,54 @@ function phaseOf(source: Hex, cycleSeconds: number): number {
 /** A SMIL `begin` that starts `seconds` into the cycle. */
 const beginAt = (seconds: number): string => `-${seconds.toFixed(3)}s`;
 
+/** A qi dot's radius, as a share of a cell's size, for the weakest flow drawn and for the strongest on the map. */
+const DOT_RADIUS = { least: 0.06, most: 0.15 } as const;
+
+/** How many tenfolds below the map's strongest flow a dot shrinks over; anything weaker is drawn at the least. */
+const DECADES = 3;
+
+/**
+ * The qi crossing a route's step `i`: what enters its far cell, or, on the
+ * step into the Heart (which holds no glyph), what entered its near one.
+ * Where routes merge, the merged flow: the dot shows how much qi is there.
+ */
+function stepAmount(byCell: Flow, cells: readonly Hex[], i: number): Num {
+  return (byCell[keyOf(cells[i + 1]!)] ?? byCell[keyOf(cells[i]!)])?.through ?? ZERO;
+}
+
+/** The qi crossing each step of a route, none when stranded. */
+const stepAmounts = (byCell: Flow, cells: readonly Hex[] | null): Num[] => (cells ? cells.slice(0, -1).map((_, i) => stepAmount(byCell, cells, i)) : []);
+
+/** The strongest step's qi among `routes`: what the dots' log scale runs against. Pass it to `Dots` drawing a share of them, so every share shares one scale. */
+export const flowTop = (routes: readonly Route[], byCell: Flow): Num => routes.flatMap(({ cells }) => stepAmounts(byCell, cells)).reduce((a, b) => max(a, b), ZERO);
+
+/**
+ * A dot's radius for `amount` qi/s on a log scale against the map's strongest
+ * flow `top`: each tenfold weaker takes the same off, down to a floor
+ * `DECADES` tenfolds below, so a trickle is still drawn.
+ */
+function radiusFor(amount: Num, top: Num): number {
+  const decades = amount.gt(0) && top.gt(0) ? toNumber(log10(amount)) - toNumber(log10(top)) : -DECADES;
+  const t = Math.min(1, Math.max(0, 1 + decades / DECADES));
+  return SIZE * (DOT_RADIUS.least + (DOT_RADIUS.most - DOT_RADIUS.least) * t);
+}
+
 /**
  * Qi in motion: along each route, one dot per step, coloured by the tint of
- * the qi leaving that step's cell (raw qi pale gold). The only hue on screen.
+ * the qi leaving that step's cell (raw qi pale gold; Spirit its own). The only hue on screen.
  * The steps' dots run as a relay, so each route shows one dot travelling from
  * its source to the Heart, changing colour as it is tinted, then fading out
- * and setting off again. Each route runs in its own phase. Stranded routes
- * have none.
+ * and setting off again. Each dot is sized by the qi on its step on a log
+ * scale (`radiusFor`), so a strong route reads apart from a trickle. Each
+ * route runs in its own phase. Stranded routes have none. Beside each drained
+ * glyph, the drain (`Drain`).
  */
-export function Dots({ routes, still }: { routes: readonly Route[]; still: boolean }) {
+export function Dots({ hive, routes, byCell = {}, top = flowTop(routes, byCell), still }: { hive: Hive; routes: readonly Route[]; byCell?: Flow; top?: Num; still: boolean }) {
+  const amounts = routes.map(({ cells }) => stepAmounts(byCell, cells));
   return (
     <g class="flow" aria-hidden="true">
-      {routes.flatMap(({ source, cells, tints }) => {
+      <Drain hive={hive} routes={routes} byCell={byCell} top={top} still={still} />
+      {routes.flatMap(({ source, cells, tints }, at) => {
         const steps = cells ? cells.length - 1 : 0;
         if (!cells || !tints || steps < 1) return [];
         const cycle = steps * STEP_SECONDS;
@@ -84,7 +124,7 @@ export function Dots({ routes, still }: { routes: readonly Route[]; still: boole
               class={`qi ${tint ? tint.toLowerCase() : 'raw'}`}
               data-source={keyOf(source)}
               data-tint={tint ?? 'raw'}
-              r={SIZE * 0.12}
+              r={radiusFor(amounts[at]![i]!, top).toFixed(2)}
               {...(still ? { cx: ((x1 + x2) / 2).toFixed(2), cy: ((y1 + y2) / 2).toFixed(2) } : {})}
             >
               {!still && (
@@ -99,6 +139,62 @@ export function Dots({ routes, still }: { routes: readonly Route[]; still: boole
         });
       })}
     </g>
+  );
+}
+
+/** Where a drained dot travels, as shares of the way from its glyph's centre to the qliphah's: over their shared edge, at half. */
+const DRAIN_PATH = { from: 0.3, to: 0.75, still: 0.6 } as const;
+
+/** A drained dot's peak opacity: fainter than the flow, as qi being lost. */
+const DRAIN_OPACITY = 0.7;
+
+/**
+ * The drain (spec 18): from each drained glyph on a route, a dot toward each
+ * qliphah beside it that drains it, in the hue of the qi leaving the glyph,
+ * fading out as it crosses into the qliphah. Sized on the flow's log scale by
+ * the qi drained there (each qliphah's share). Under reduced motion each holds
+ * still past the shared edge, faint.
+ */
+function Drain({ hive, routes, byCell, top, still }: { hive: Hive; routes: readonly Route[]; byCell: Flow; top: Num; still: boolean }) {
+  const seen = new Set<CellKey>();
+  return (
+    <>
+      {routes.flatMap(({ cells, tints }) =>
+        (cells ?? []).flatMap((cell, i) => {
+          const k = keyOf(cell);
+          const here = byCell[k];
+          if (seen.has(k) || !here || here.drain <= 0) return [];
+          seen.add(k);
+          const into = neighbours(cell).filter((n) => ring(n) <= hive.maxRadius && hive.cells[keyOf(n)]?.kind === 'sealed');
+          const tint = tints?.[i] ?? null;
+          const r = radiusFor(mul(here.through, here.drain / Math.max(1, into.length)), top).toFixed(2);
+          const [x1, y1] = centre(cell);
+          const timing = { dur: `${STEP_SECONDS}s`, begin: beginAt(phaseOf(cell, STEP_SECONDS)), repeatCount: 'indefinite' };
+          return into.map((q) => {
+            const [x2, y2] = centre(q);
+            const at = (share: number) => `${(x1 + (x2 - x1) * share).toFixed(2)},${(y1 + (y2 - y1) * share).toFixed(2)}`;
+            const [sx, sy] = at(DRAIN_PATH.still).split(',');
+            return (
+              <circle
+                key={`${k}>${keyOf(q)}`}
+                class={`drained ${tint ? tint.toLowerCase() : 'raw'}`}
+                data-cell={k}
+                data-into={keyOf(q)}
+                r={r}
+                {...(still ? { cx: sx, cy: sy, opacity: (DRAIN_OPACITY / 2).toFixed(2) } : {})}
+              >
+                {!still && (
+                  <>
+                    <animateMotion calcMode="linear" values={`${at(DRAIN_PATH.from)};${at(DRAIN_PATH.to)}`} keyTimes="0;1" {...timing} />
+                    <animate attributeName="opacity" values={`0;${DRAIN_OPACITY};0`} keyTimes="0;0.25;1" {...timing} />
+                  </>
+                )}
+              </circle>
+            );
+          });
+        }),
+      )}
+    </>
   );
 }
 

@@ -215,6 +215,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               onDragStart={(cell) => act((g) => g.press({ from: 'cell', cell }))}
               onDrop={(cell) => act((g) => g.drop(cell))}
               routes={producingNow ? rates.routes : []}
+              byCell={rates.byCell}
               paths={rates.paths}
               highlighted={highlighted}
               actsOn={acting}

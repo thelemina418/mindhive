@@ -2882,6 +2882,20 @@ Albedo's ♄ multiple (×60) is unchanged. ☿ and ♀ are unsealed before any s
 
 **Pace**: not pace-moving; nothing moved.
 
+### #203 Route flow shows tint and amount
+
+**Built**: `src/ui/mapMotion.tsx`'s `Dots` now takes the hive and the router's `byCell` (`HiveRates.byCell`, passed from `App` through `HiveMap`'s new `byCell` prop) and sizes each route step's dot by the qi on that step on a log scale (`radiusFor`): 0.15 of a hex for the map's strongest step, the same less for each tenfold weaker, down to a floor of 0.06 three tenfolds below (`DOT_RADIUS`, `DECADES`). Dots keep the tint of the qi leaving each step's cell, so a retint shows where it happens, and Spirit its own hue. A new `Drain` draws, from each drained glyph on a route, one `drained` dot toward each sealed cell bordering it within the radius, in the qi's hue: it crosses the shared edge (0.3 → 0.75 of the way) and fades out (peak 0.7), sized on the same scale by that qliphah's share of the drain. Under reduced motion or a paused session it holds still at 0.6 of the way, at 0.35. `map.css` gives `.drained` the element `--hue`s and fill as `.qi`; the Reagent Rule guards in `App.test.tsx` and `style.test.ts` now count drained dots as qi in motion. `DESIGN.md` gains a "Size carries amount" line and `.impeccable/design-full.md`'s map section describes both. Tests: `src/ui/flow.test.tsx`. Not pace-moving: no `TUNING`, routing or production change.
+
+**Improvised**:
+- **Size, not brightness.** The ticket allowed either. Opacity would wash out the hue and weaken the Mote Check, and opacity already carries distance in the design; size keeps every dot at full hue.
+- **Relative scale.** The log scale runs against the map's strongest step, not an absolute qi/s, since flows grow by many orders of magnitude across hives; a fixed scale would saturate. The floor keeps a trickle visible.
+- **A step's amount.** The router records qi per cell, not per route step, so a step carries what enters its far cell (`CellFlow.through`), or, on the step into the Heart (no entry in `byCell`), what entered its last glyph. Where routes merge, a dot shows the merged flow: how much qi is there, not how much is its own source's.
+- **Drain's amount** is the qi entering the glyph × its drain share, split evenly among the qliphoth beside it. A cell on several routes draws its drain once, in the first route's tint.
+- **Drained dots are their own class** (`drained`, not `qi`), so the existing qi-dot counts and queries stay about route dots.
+- **One scale under #205's dimming.** While an upgrade is hovered, `HiveMap` draws the routes in two `Dots` (dimmed and not); both take `top` from `flowTop` over every route, so a route's dots keep their size when the hover splits them. A drained cell on both halves draws its drain in each.
+
+The pace runner was not run: nothing pace-moving changed.
+
 ### #204 Holding a glyph previews the honey/s of each free cell
 
 **Built**
