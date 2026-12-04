@@ -9,6 +9,7 @@ import { cssRules } from './css.test-helper';
 import { apply, generateHive, initialState, reveal, type GameState, type Planet } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';
 import { swarmsPaying } from '../engine/saturn.test-helper';
+import { scenario, withDignity } from '../engine/scenario.test-helper';
 
 type Node = VNode<Record<string, unknown> & { children?: unknown }>;
 const hasClass = (name: string) => (n: Node) => String(n.props.class ?? '').split(' ').includes(name);
@@ -20,7 +21,8 @@ const all = (state: GameState, match: (n: Node) => boolean) => findAll(tree(stat
 const bar = (state: GameState) => all(state, hasClass('planet-bar'))[0]!;
 const arcBlock = (state: GameState) => all(state, (n) => n.props['aria-label'] === 'Arc')[0]!;
 const planet = (state: GameState, p: Planet) => all(state, (n) => n.type === 'button' && n.props['data-planet'] === p)[0]!;
-const pips = (n: Node) => findAll(n, (c) => c.type === 'i' && hasClass('on')(c)).length;
+/** A planet's Dignity readout in the row. */
+const dignityOf = (n: Node) => findAll(n, hasClass('dignity'))[0]!;
 
 const after = (swarms: number, unsealed: Planet[]): GameState => {
   const s = initialState();
@@ -84,15 +86,28 @@ describe('the arc block', () => {
 });
 
 describe('Dignity on a planet', () => {
-  it('draws five pips under each planet, ☉ included (ADR 0013), filled as its Dignity, in every mode', () => {
-    const s = reveal({ ...initialState(), dignity: { Moon: 3 * HOUR, Sun: 1 * HOUR } });
+  it('reads as its multiplier in text under each planet, ☉ included (ADR 0013), in every mode, with no pips', () => {
+    const s = scenario(withDignity({ Moon: 3 * HOUR, Sun: 1 * HOUR }));
     for (const [mode, m] of modes(s)) {
-      const moon = planet(m, 'Moon');
-      expect(findAll(moon, (c) => c.type === 'i'), mode).toHaveLength(5);
-      expect(pips(moon), mode).toBe(2);
-      expect(findAll(planet(m, 'Sun'), (c) => c.type === 'i'), mode).toHaveLength(5);
-      expect(pips(planet(m, 'Sun')), mode).toBe(1);
+      expect(textContent(dignityOf(planet(m, 'Moon'))), mode).toBe('×1.2');
+      expect(textContent(dignityOf(planet(m, 'Sun'))), mode).toBe('×1.1');
+      expect(findAll(planet(m, 'Moon'), (c) => c.type === 'i' || hasClass('pips')(c)), mode).toHaveLength(0);
     }
+  });
+
+  it('reads ×1, muted, with none, so the row never shifts as it grows', () => {
+    const none = dignityOf(planet(initialState(), 'Moon'));
+    expect(textContent(none)).toBe('×1');
+    expect(hasClass('none')(none)).toBe(true);
+    expect(hasClass('none')(dignityOf(planet(scenario(withDignity({ Moon: HOUR })), 'Moon')))).toBe(false);
+  });
+
+  it('is text at the label size, set apart from the level ring and its count; the pips are gone', () => {
+    const rules = cssRules();
+    const body = rules.find((r) => r.sel === '.planet-row .dignity')!.body;
+    expect(body).toMatch(/font-size:\s*0\.8rem/);
+    expect(rules.find((r) => r.sel === '.planet-row .dignity.none')!.body).toMatch(/opacity:\s*0\.45/);
+    expect(rules.some((r) => /\.pips\b/.test(r.sel))).toBe(false);
   });
 
   it('reads its factor in the planet’s name, only once there is some', () => {

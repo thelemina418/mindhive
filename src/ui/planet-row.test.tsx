@@ -79,11 +79,11 @@ describe('the planet row', () => {
     }
   });
 
-  it('shows ☉’s Dignity as it does every planet’s (ADR 0013): its factor in its name, its pips beneath', () => {
+  it('shows ☉’s Dignity as it does every planet’s (ADR 0013): its factor in its name and beneath it', () => {
     const s = reveal({ ...initialState(), habits: [{ id: 'h1', name: 'Writing', planet: 'Sun', archived: false }], habitCount: 1, dignity: { Sun: 3 * HOUR } });
     const v = ui(s);
     expect(v.names()).toContain('☉ Sun · 1 left · Dignity ×1.2');
-    expect(findAll(v.planet('Sun'), hasClass('pips')).some(hasClass('none'))).toBe(false);
+    expect(findAll(v.planet('Sun'), hasClass('dignity')).map((n) => n.props.class)).toEqual(['dignity']);
   });
 
   it('holds the seven planets in order ☽ ☿ ♀ ☉ ♂ ♃ ♄, then the sigils', () => {
@@ -91,17 +91,17 @@ describe('the planet row', () => {
     expect(v.names()).toEqual(['☽ Moon · 1 left · Hour ☽', '☿ Mercury · 1 left', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed', '◇ Conduit · 1 left']);
   });
 
-  it('shows an unsealed planet’s glyph in a ring of its level progress, its left/allowance beneath', () => {
+  it('shows an unsealed planet’s glyph in a ring of its level progress, its left/allowance beneath, then its Dignity', () => {
     // ☽ at 1.1 h: level 1 (from 0.5 h), 60% of the way to level 2 (1.5 h).
     const v = ui({ ...initialState(), planetTime: { Moon: 1.1 * HOUR } });
     const moon = v.planet('Moon');
     expect(ring(moon)).toBe('60 100');
-    expect(render(moon).replace(/<[^>]+>/g, '')).toBe('☽2/2');
+    expect(render(moon).replace(/<[^>]+>/g, '')).toBe('☽2/2×1');
     expect(ring(v.planet('Sun'))).toBe('0 100');
   });
 
   it('counts down the left of left/allowance as glyphs are placed', () => {
-    expect(render(ui(withSolOnA()).planet('Sun')).replace(/<[^>]+>/g, '')).toBe('☉0/1');
+    expect(render(ui(withSolOnA()).planet('Sun')).replace(/<[^>]+>/g, '')).toBe('☉0/1×1');
   });
 
   it('stacks the count beneath the glyph', () => {
@@ -289,7 +289,7 @@ describe('the planet row', () => {
       const body = (sel: string) => rules.filter((r) => r.sel.split(',').map((x) => x.trim()).includes(sel)).map((r) => r.body).join(';');
       expect(body('.planet-row button.hour')).toMatch(/opacity:\s*1\b/);
       expect(body('.planet-row button.hour .ring .track')).toMatch(/opacity:\s*1\b/);
-      expect(body('.planet-row .pips .practice')).toMatch(/background:\s*var\(--gold\)/);
+      expect(body('.planet-row .dignity .practice')).toMatch(/background:\s*var\(--gold\)/);
       expect(rules.some((r) => /\.fed\b/.test(r.sel))).toBe(false);
     });
   });
