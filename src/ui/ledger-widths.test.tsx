@@ -13,7 +13,7 @@ import { apply, initialState, keyOf, type GameState, type Hex } from '../engine/
 
 const SHOWS = { spirit: true, jelly: true, goal: true, target: true, swarm: true };
 
-const ledger = (s: GameState): string => render(<Ledger state={s} spirit={D(0)} shows={SHOWS} onSwarm={() => {}} />);
+const ledger = (s: GameState): string => render(<Ledger state={s} spirit={D(0)} honeyRate={{ perSecond: D(0), mode: 'focus' }} shows={SHOWS} onSwarm={() => {}} />);
 
 /** The Ledger over `s` with `honey`, as markup, every value's own text cut out. */
 const shape = (s: GameState, honey: Num): string => ledger({ ...s, honey }).replace(/<span class="value">[^<]*<\/span>/g, '<span class="value"></span>');
@@ -73,6 +73,7 @@ describe('numbers sit against their labels (spec 16)', () => {
     const html = ledger({ ...targeted(), royalJelly: D(142) });
     expect(html).toContain(`data-widest="${WIDEST}"`);
     expect(html).toContain(`data-widest="${WIDEST} jelly"`);
+    expect(html).toContain(`data-widest="${WIDEST}/s in focus"`);
     expect(html).toContain(`data-widest="${WIDEST} qi/s at the Heart"`);
     expect(html).toMatch(new RegExp(`data-widest="[^"]*${WIDEST.replace(/\./g, '\\.')} left"`));
     expect(rule('.ledger .steady')).toMatch(/display:\s*inline-grid/);

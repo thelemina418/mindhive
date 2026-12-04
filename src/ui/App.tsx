@@ -1,5 +1,6 @@
 import { batch, type Signal } from '@preact/signals';
-import { showsFinale, showsOpening, absorbedShare, fogReadout, disclosure, fillsStone, goalHint, grimoireEntries, hiveRates, isDecan, isPath, isSign, isPlanet, motesOf, permits, pointsLit, stoneStage, reattunementOpen, type GameState, type Hex } from '../engine/engine';
+import { showsFinale, showsOpening, absorbedShare, fogReadout, disclosure, fillsStone, goalHint, grimoireEntries, hiveRates, isDecan, isPath, isSign, isPlanet, motesOf, permits, pointsLit, stoneStage, reattunementOpen, TUNING, type GameState, type Hex } from '../engine/engine';
+import { mul } from '../engine/num';
 import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
 import { fitInspectorRef } from './inspectorFit';
@@ -147,6 +148,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       <Ledger
         state={s}
         spirit={rates.spirit}
+        honeyRate={{ perSecond: producing === 'breather' ? mul(rates.honey, TUNING.breather) : rates.honey, mode: producing }}
         shows={{ spirit: shows.has('spirit'), jelly: shows.has('jelly'), goal: shows.has('goal'), target: shows.has('target'), swarm: shows.has('swarm') }}
         onSwarm={() => swarming && (swarming.value = true)}
         onHoney={() => (inspected.value = HEART)}

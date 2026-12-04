@@ -2866,3 +2866,21 @@ Albedo's ♄ multiple (×60) is unchanged. ☿ and ♀ are unsealed before any s
 **Pins re-recorded**: `registry.test.ts` (the #55 review-fix runs and First swarm for the searching player on seeds 4 and 5, the Albedo arc for both players, and the table test; the Albedo arc's tests now allow 20 minutes, since a searching 60h run takes 7–13 minutes under vitest), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones; every seed now crosses in hive 12 or 13 and makes the Stone in hive 20 or 21, and seed 5 crosses at the tending it reaches the Abyss), `generate.test.ts` (Albedo's ring 2), `shells.test.ts` (the Albedo hive digests; only resistance changed), `jelly-gates.test.ts`, `gate-progress.test.ts` and `goal.citrinitas.test.ts` (Red's jelly and `abyssJelly` in the copy), and `swarm.test.tsx` (its fixture's 502 jelly is past the new ♄ gate, so it pays 400).
 
 **Scan method**: as #133, scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones on seeds 1, 4, 5, 7 and 42, about 110 tables in all. Albedo ran to 72h, the jelly gates to 150–330h, the chosen table to 270h, and the searching guard to 60h.
+
+## 17: Qi routes, Albedo pacing and vows
+
+### #187 Ledger shows honey per second
+
+**Built**
+- The ledger's Honey entry reads `Honey · 2.71e10 · 4.33e10/s in focus` (`Ledger.tsx`, new `honeyRate` prop): honey/s beside honey, the mode named after it. It is a steady number (`Held`, spec 16) whose tail is `/s in focus` or `/s in breather`, so the spare width falls at the entry's end.
+- `App.tsx` passes the rates it already reads for the map and the Inspector (`hiveRates(drawn, producing)`): in focus the focus rate, in a breather the breather rate ×`TUNING.breather`, in tending and the bivouac the focus rate of the hive drawn. So the rate follows the layout as the player lays it, and in the bivouac reads the hive founding would deploy.
+- Tests: `ledger-honey-rate.test.tsx` (tending, a layout change, and in focus and a breather the rate equal to the honey one second of play makes); `ledger-widths.test.tsx` holds the rate steady. `App.test.tsx` and `cadence.test.tsx` read the longer Honey entry.
+
+**Improvised**
+- **The breather's rate is ×`TUNING.breather`.** `hiveRates` reads rates at speed ×1; the ledger shows the rate honey actually grows at (`breatherHoney`), so in a breather it doubles. Spirit's `qi/s at the Heart` stays at speed ×1, as before.
+- **One entry, not two.** The rate sits inside the Honey button, so clicking either opens the Heart's breakdown, and the entry wraps as a whole.
+- **The first screen shows `0.0/s in focus`.** The rate is not disclosed separately: it is part of honey.
+
+**Widths** (`npm run measure`, ledger height in px, base → now): no viewport gains a scroll. At 848×1068 Albedo and Rubedo's ledger goes from one line to two (46.0 → 71.6); Citrinitas already took two. At 720×900 nothing changes. At 390×844 and 360×740 Albedo, Rubedo and the breather and bivouac fixtures go from four lines to five (97.2 → 122.8), Royal jelly wrapping under Honey; Nigredo and Citrinitas are unchanged. At its widest (both values `e8.88e888`, in breather) the entry is about 250px, inside a 360px phone's 328px. Citrinitas scrolls sideways at 390 and 360 before and after: its Conquest entry overruns, untouched here.
+
+**Pace**: not pace-moving; production is unchanged, nothing moved.

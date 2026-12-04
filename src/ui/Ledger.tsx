@@ -8,6 +8,8 @@ export interface LedgerProps {
   state: GameState;
   /** Qi/s of Spirit at the Heart, in the mode producing now. */
   spirit: Num;
+  /** Honey/s (#187): the rate honey grows at in the mode producing now, or in tending what the layout would make in focus, and that mode. */
+  honeyRate: { perSecond: Num; mode: 'focus' | 'breather' };
   /** What the game has disclosed of the ledger. */
   shows: { spirit: boolean; jelly: boolean; goal: boolean; target: boolean; swarm: boolean };
   /** Opens the swarm confirmation. */
@@ -35,15 +37,15 @@ const GoalEntry = ({ children }: { children: ComponentChildren }) => (
  * `name · number` once disclosed, with Swarm at its end, drawn disabled while the engine does not permit it (spec 11). It
  * only reports (spec 13): Swarm is the one action it holds, the tithe and
  * auto-swarm standing in the side column. It shows in every mode and every
- * view. Production is read here, never in the bar.
+ * view. Production is read here, never in the bar: honey/s beside honey (#187).
  */
-export function Ledger({ state: s, spirit, shows, onSwarm, onHoney, onJelly, onGoalHint, children }: LedgerProps) {
+export function Ledger({ state: s, spirit, honeyRate, shows, onSwarm, onHoney, onJelly, onGoalHint, children }: LedgerProps) {
   const swarming = permits(s, { type: 'swarm' }) === true;
   return (
     <div class="ledger" aria-label="Ledger">
       {/* Honey opens its breakdown in the Inspector, in any mode (spec 12). */}
       <button type="button" class="entry opens" onClick={() => onHoney?.()}>
-        <span class="name">Honey</span> · <Held value={fmt(s.honey)} />
+        <span class="name">Honey</span> · <Held value={fmt(s.honey)} /> · <Held value={fmtRate(honeyRate.perSecond)} tail={`/s in ${honeyRate.mode}`} />
       </button>
       {/* The target's conquest sits beside honey, which pays for it (spec 11). */}
       {shows.target && <ConquestEntry state={s} />}
