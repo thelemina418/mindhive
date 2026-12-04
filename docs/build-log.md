@@ -2895,3 +2895,19 @@ Albedo's ♄ multiple (×60) is unchanged. ☿ and ♀ are unsealed before any s
 - **One scale under #205's dimming.** While an upgrade is hovered, `HiveMap` draws the routes in two `Dots` (dimmed and not); both take `top` from `flowTop` over every route, so a route's dots keep their size when the hover splits them. A drained cell on both halves draws its drain in each.
 
 The pace runner was not run: nothing pace-moving changed.
+
+### #204 Holding a glyph previews the honey/s of each free cell
+
+**Built**
+- **Engine.** `focusHoney(state)` (`src/engine/breakdown.ts`): the honey/s in a focus session for this layout, as GLOSSARY **Ledger** defines it, whatever mode the hive is in now (`hiveRates(state, 'focus').honey`). `focusHoneyGain(state, action)` (`src/engine/engine.ts`, beside `apply`): what an action would change that rate by, signed, zero for a refused action. #187's ledger rate and #201's purchase preview are meant to read these two.
+- **Preview.** `cellGainsWithin(state, held, cells, budget, clock)` and `cellGains` (`src/ui/preview.ts`): each free cell's gain for a hold and the best cells, memoised per focus rates and hold. `gainLabel` formats a gain: `+3.2/s`, `−0.4/s` (a true minus), `±0/s`.
+- **Map.** While a glyph is held, from the planet row or moved from a cell, each free cell it may go to shows its gain at its centre (`GainMark` in `src/ui/mapMarks.tsx`, `.gain-label` in `map.css`), gold at the resistance's size; a loss at 0.55 opacity, no change at 0.4. The best cell (class `best`) has a second line engraved inside its outline (`.best-mark`, 0.84 of the hex, 0.4 wide). The snapped cell leaves its label to the ghost. Not in the bivouac. DESIGN.md's Elevation list has the rule.
+- **Progressive routing.** Each cell routes a new layout (about 6 ms in the Citrinitas fixture on an idle machine, 15–25 ms at load 40–60). With the new `gainsTick` prop (set in `main.tsx`) the App routes 8 ms of cells a frame and bumps the tick on the next animation frame until every cell is in. The best cell is marked only once every cell is in. Without the tick (tests), every cell routes at once. Hovering reads the memo back, so a hold pays once.
+
+**Improvised**
+- **Absolute honey/s, not percent, on the cells.** The ticket's examples are absolute. The held glyph's percent change beside the pointer (spec 12) is kept.
+- **Ties.** Every cell tied for the greatest gain is marked best. No cell is marked when none would gain.
+- **Free cells only.** An occupied cell (a swap) shows no label, as the ticket names free cells.
+- **Measured in Chromium** (a throwaway Playwright script on the `citrinitas` fixture, picking up ☉ at `-2,-1` by double-click, load average about 40): at 390 px wide a label like `+4.64e9/s` is 22 px across a 39.6 px hex, so it fits. Pickup already ran one 55–90 ms long task before this change. With the preview it runs one or two of 80–130 ms while the 12 cells fill in over a few frames.
+
+Not pace-moving: no `TUNING`, routing or production change. The pace runner wasn't run.

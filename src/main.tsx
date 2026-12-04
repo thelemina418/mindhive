@@ -50,6 +50,8 @@ const inspected = signal<Inspected | null>(null);
 document.addEventListener('keydown', (e) => clearSelectionByKey(e.key, inspected, document));
 // The sign, decan or Queen item hovered or focused, previewed while nothing is clicked.
 const glance = signal<Inspected | null>(null);
+// Bumped each frame while a held glyph's per-cell honey/s preview is still routing (#204).
+const gainsTick = signal(0);
 // The Begin focus dialog's choices while it is open.
 const begin = signal<BeginDraft | null>(null);
 // An outside click or Esc closes the sheet, keeping its draft.
@@ -103,6 +105,7 @@ render(
       drag={drag}
       inspected={inspected}
       glance={glance}
+      gainsTick={gainsTick}
       begin={begin}
       view={view}
       entry={entry}
