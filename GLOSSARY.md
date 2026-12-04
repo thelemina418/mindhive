@@ -83,7 +83,7 @@ A glyph that emits raw qi of its own, such as Sol. Every route starts at a sourc
 _Avoid_: Emitter, generator, producer, spawner
 
 **Route**:
-The shortest unbroken chain of occupied cells along which a source's qi travels to the Heart.
+The shortest unbroken chain of occupied cells along which a source's qi travels to the Heart. Among routes of equal length, qi takes the one past the target, then the one least drained.
 _Avoid_: Path (a path is a Tree connection), line, pipe, chain
 
 **Stranded**:
@@ -242,7 +242,7 @@ The prestige reset: the hive is refounded with a new arrangement of qliphoth, ke
 _Avoid_: Prestige, rebirth, ascension, era (in player-facing copy)
 
 **Bivouac**:
-The pause between a swarm and the founding of the next hive. The old hive is gone and the new one is not yet founded. Royal jelly is spent on the Queen row here and nowhere else, so its upgrades are in place from the new hive's first moment. A planet's practice changes here and nowhere else: re-attuning a habit, or giving a planet whose habit was archived a new one. Founding the hive ends it.
+The pause between a swarm and the founding of the next hive. The old hive is gone and the new one is not yet founded. Royal jelly is spent on the Queen row here and nowhere else, so its upgrades are in place from the new hive's first moment. A planet's practice changes here and nowhere else: re-attuning a habit, or giving a planet whose habit was archived a new one. Vows are taken and set aside here and nowhere else. Founding the hive ends it.
 _Avoid_: Ascension, limbo, interlude, shop
 
 **Crystal**:
@@ -260,6 +260,14 @@ _Avoid_: Gap, dead zone, grind
 **Royal jelly**:
 The prestige currency, carried from hive to hive across swarms.
 _Avoid_: Prestige points, arete, essence
+
+**Vow**:
+A hardship the player binds the hive to in the bivouac, such as stronger or more stubborn qliphoth, in return for more royal jelly when it swarms. Vows stack, their rewards multiplying, and stay taken across swarms, auto-swarm included, until the player sets them aside in a bivouac. The first four: **Regrowth** (every qliphah regrows a share of its resistance while the hive produces, so each conquest is a race), **Hardening** (each conquest hardens the qliphoth bordering it), **Wards** (one qliphah per ring takes diverted qi only from two glyphs at once) and **Weight** (every resistance multiplied).
+_Avoid_: Challenge, heat, pact, modifier, difficulty
+
+**Fulfilled**:
+The lasting state of a vow once a hive bound by it has conquered every cell it maps. Fulfilling a vow grants its one permanent reward, once.
+_Avoid_: Completed, cleared, beaten
 
 **Queen row**:
 The row of permanent upgrades bought with royal jelly, shown only in the **bivouac**: starting honey, a honey multiplier, a conquest multiplier, permanent Conduit allowance and a starting kit.
@@ -338,7 +346,7 @@ A distinct kind of glyph within a planet, unlocked at milestone planet levels. T
 _Avoid_: Subtype, upgrade, variant, model
 
 **Dignity**:
-A planet's standing in this hive, built by credited focus time on its habit since the hive was founded, and cleared by a swarm. It multiplies the qi on every route that passes one of that planet's glyphs, once however many it passes. Credited time joins it when it settles: a session's trusted time as the session ends, held away time once answered Working; so the hive's rates hold still through a session. Distinct from **Planet level**, which is lifelong, and from **Rectified**, which a fallen shell gives.
+A planet's standing in this hive, built by credited focus time on its habit since the hive was founded, and cleared by a swarm. It rises in steps, the first after one short session, and each step is a milestone. It multiplies the qi on every route that passes one of that planet's glyphs, once however many it passes. Credited time joins it when it settles: a session's trusted time as the session ends, held away time once answered Working; so the hive's rates hold still through a session. Distinct from **Planet level**, which is lifelong, and from **Rectified**, which a fallen shell gives.
 _Avoid_: Charge, heat, focus bonus, fed
 
 **Attunement**:
@@ -414,7 +422,7 @@ The fixed bar at the top of every screen that reports the current mode of play (
 _Avoid_: Header, toolbar, console
 
 **Ledger**:
-The strip beneath the session bar that shows the hive's stores, the conquest of the target and the Goal: honey, royal jelly, Spirit. It shows in every mode and every view. Production is read here, never in the session bar. It reports; the one action it holds is Swarm.
+The strip beneath the session bar that shows the hive's stores, the conquest of the target and the Goal: honey, royal jelly, Spirit. It shows in every mode and every view. Production is read here, never in the session bar: honey per second for the mode producing now, or in tending what the layout would make in a focus session. It reports; the one action it holds is Swarm.
 _Avoid_: Resource bar, HUD, stats
 
 **Tending panel**:
