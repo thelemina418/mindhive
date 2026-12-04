@@ -84,11 +84,11 @@ describe('averse shells in the generator', () => {
       // A hive founded in Rubedo (#51): radius 5, ring 5's draws after every other.
       rubedo: digest(ALL, 2000, 6, true),
     }).toEqual({
-      // Nigredo's and Albedo's digests re-recorded by #133, then #135 and #136, for their re-derived resistances; only
-      // resistance changed in the tables, so those hives' draws are otherwise unchanged.
+      // Nigredo's and Albedo's digests re-recorded by #133, then #135, #136 and #186, for their re-derived resistances;
+      // only resistance changed in the tables, so those hives' draws are otherwise unchanged.
       nigredo: 'd4fa688521840938',
-      albedo: '15d02985a34da798',
-      albedoSaturn: 'cab05daeb97f27a5',
+      albedo: '4939373c022b27ad',
+      albedoSaturn: '61c768d2b61af12c',
       citrinitas: 'dd26b6313fb3fcc5',
       citrinitasAbyss: '7548de93d480d971',
       rubedo: 'b8b12ff74c2e2050',
