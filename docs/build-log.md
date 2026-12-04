@@ -2866,3 +2866,13 @@ Albedo's ♄ multiple (×60) is unchanged. ☿ and ♀ are unsealed before any s
 **Pins re-recorded**: `registry.test.ts` (the #55 review-fix runs and First swarm for the searching player on seeds 4 and 5, the Albedo arc for both players, and the table test; the Albedo arc's tests now allow 20 minutes, since a searching 60h run takes 7–13 minutes under vitest), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones; every seed now crosses in hive 12 or 13 and makes the Stone in hive 20 or 21, and seed 5 crosses at the tending it reaches the Abyss), `generate.test.ts` (Albedo's ring 2), `shells.test.ts` (the Albedo hive digests; only resistance changed), `jelly-gates.test.ts`, `gate-progress.test.ts` and `goal.citrinitas.test.ts` (Red's jelly and `abyssJelly` in the copy), and `swarm.test.tsx` (its fixture's 502 jelly is past the new ♄ gate, so it pays 400).
 
 **Scan method**: as #133, scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones on seeds 1, 4, 5, 7 and 42, about 110 tables in all. Albedo ran to 72h, the jelly gates to 150–330h, the chosen table to 270h, and the searching guard to 60h.
+
+## 17: Qi routes, Albedo pacing and vows
+
+### #191 Grimoire: qi is refined as bees refine nectar
+
+**Built**
+- **The Heart entry** gains one line after "Qi that reaches the Heart becomes honey": "The hive refines qi into honey as bees refine nectar." Qi keeps its name; the line likens the hive's work to the bees', and no copy calls qi nectar (`GLOSSARY.md`, **Qi**). A Grimoire test holds the line and checks that no entry equates qi with nectar.
+
+**Improvised**
+- **The Heart entry, not a new one.** The Heart is where qi becomes honey, so the credit sits there rather than in a new concept that saves would have to learn.
