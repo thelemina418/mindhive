@@ -306,6 +306,24 @@
   stroke-width: 1.4;
 }
 
+/*
+ * An upgrade's readout hovered (spec 18): what it acts on keeps full strength,
+ * its glyphs at the available weight, the cells of the routes through them as
+ * they are; every other mapped cell, and the qi of every other route, drops
+ * back to 0.25. Weight and opacity alone: no hue, no violet (DESIGN.md).
+ */
+.hive-map.acting .cell:not(.acts, .carries, .unmapped) {
+  opacity: 0.25;
+}
+
+.hive-map.acting .cell.acts .outline {
+  stroke-width: 1.4;
+}
+
+.hive-map .dimmed {
+  opacity: 0.25;
+}
+
 /* Qi in motion: dots along each route, in their tint's --hue. */
 .qi {
   stroke: none;

@@ -10,7 +10,7 @@ import { Inspector, inspectedCell, type Inspected } from './Inspector';
 import { PlanetRow } from './PlanetRow';
 import { PathsStrip } from './PathsStrip';
 import { ArcBlock } from './ArcBlock';
-import { highlightedPaths } from './highlight';
+import { actsOn, highlightedPaths } from './highlight';
 import { HeldGlyph } from './HeldGlyph';
 import { honeyChange, offHive, placementPreview } from './preview';
 import { canGo, gesture, shownOf, type Gesture, type Step } from './hold';
@@ -51,7 +51,7 @@ export function clearSelectionByKey(key: string, inspected: Signal<Inspected | n
   inspected.value = null;
 }
 
-export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, still, viewport, saves, localDay = localDayKey, pointer, hovered, hoveredPath, glance }: AppProps) {
+export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, still, viewport, saves, localDay = localDayKey, pointer, hovered, hoveredPath, hoveredUpgrade, glance }: AppProps) {
   const s = state.value;
   // A new game (#85): the Opening, once, before the first screen.
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
@@ -100,6 +100,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
     cells: preview ? [] : [hovered?.value ?? null, selectedCell],
     paths: [hoveredPath?.value ?? null, isPath(selected) ? selected : null],
   });
+  // An upgrade's readout hovered (spec 18): its glyphs and the routes through them, the rest dimmed.
+  const acting = hoveredUpgrade?.value ? actsOn(drawn.hive, rates.routes, hoveredUpgrade.value) : null;
   const previewed = preview ? [...preview.lit, ...preview.strengthened, ...preview.through].map((p) => p.path) : [];
   // The swarm confirmation, only while a swarm is possible; outside it Swarm and Auto-swarm are drawn disabled.
   const swarmable = shows.has('swarm') && permits(s, { type: 'swarm' }) === true;
@@ -169,6 +171,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           onDragSigil={(sigil) => act((g) => g.press({ from: 'sigils', sigil }))}
           returning={shown?.from === 'cell'}
           onReturn={() => act((g) => g.returned())}
+          onDignity={(planet) => hoveredUpgrade && (hoveredUpgrade.value = planet && { kind: 'dignity', planet })}
         />
       </div>
       {screen === 'almanac' && (
@@ -204,6 +207,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               routes={producingNow ? rates.routes : []}
               paths={rates.paths}
               highlighted={highlighted}
+              actsOn={acting}
               preview={preview}
               ghost={shown && snap && pointer?.value ? { cell: snap, mark: heldMark(s, shown) } : null}
               onHover={(cell) => hovered && (hovered.value = cell)}

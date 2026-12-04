@@ -2,6 +2,7 @@ import { releaseCapture } from './drag';
 import { HexMark, type HeldMark } from './HeldGlyph';
 import type { PathsPreview } from './preview';
 import { PathLine, pathsDrawn } from './mapPaths';
+import type { ActsOn } from './highlight';
 import { ElementSymbol } from './ElementSymbol';
 import { textPresentation } from './glyph';
 import { StoneMark } from './Stone';
@@ -151,12 +152,14 @@ interface CellProps {
   onHover: () => void;
   /** The pointer leaving the cell, so a gap between hexes previews nothing. */
   onLeave: () => void;
+  /** While an upgrade is hovered (spec 18): `acts` for a glyph it acts on, `carries` for a cell of a route through one; else null. */
+  acting: 'acts' | 'carries' | null;
 }
 
 /** The pointer type of the last press on a cell, so its click knows a tap from a mouse's click. */
 let pressedBy = '';
 
-function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, picked, inspected, available, onClick, onDoubleClick, onDragStart, onDrop, onHover, onLeave }: CellProps) {
+function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, picked, inspected, available, onClick, onDoubleClick, onDragStart, onDrop, onHover, onLeave, acting }: CellProps) {
   const k = keyOf(cell);
   const state = hive.cells[k]!;
   const drawn = drawnAs(hive, cell);
@@ -173,7 +176,7 @@ function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, pi
   const locked = drawn === 'sealed' && state.kind === 'sealed' && drawsLock(state) && state.lock ? ` locked ${state.lock.toLowerCase()}` : '';
   return (
     <g
-      class={`cell ${drawn === 'sealed' ? 'qliphah' : drawn}${locked}${targeted ? ' target' : ''}${picked ? ' picked' : ''}${inspected ? ' inspected' : ''}${available ? ' available' : ''}`}
+      class={`cell ${drawn === 'sealed' ? 'qliphah' : drawn}${locked}${targeted ? ' target' : ''}${picked ? ' picked' : ''}${inspected ? ' inspected' : ''}${available ? ' available' : ''}${acting ? ` ${acting}` : ''}`}
       data-state={drawn}
       data-cell={k}
       data-available={available}
@@ -319,6 +322,8 @@ export interface HiveMapProps {
   paths: readonly ActivePath[];
   /** The paths highlighted, drawn in the highlight; none by default, so no path is drawn. */
   highlighted?: ReadonlySet<PathName>;
+  /** What a hovered upgrade acts on (spec 18): its glyphs and routes drawn at full strength, the rest dimmed; null by default. */
+  actsOn?: ActsOn | null;
   /** A path's letter was clicked. */
   onPath: (path: PathName) => void;
   /**
@@ -336,12 +341,12 @@ export interface HiveMapProps {
   viewBox?: string;
 }
 
-export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absorbed = {}, motes = [], supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onTarget, onDragStart, onDrop, routes, paths, highlighted = NONE, onPath, preview = null, ghost = null, onHover, still = false, viewBox = VIEW }: HiveMapProps) {
+export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absorbed = {}, motes = [], supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onTarget, onDragStart, onDrop, routes, paths, highlighted = NONE, actsOn = null, onPath, preview = null, ghost = null, onHover, still = false, viewBox = VIEW }: HiveMapProps) {
   const drawnPaths = pathsDrawn(paths, highlighted, preview);
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
   return (
-    <svg class="hive-map" viewBox={viewBox} role="img" aria-label="Hive" onPointerLeave={() => onHover?.(null)}>
+    <svg class={`hive-map${actsOn ? ' acting' : ''}`} viewBox={viewBox} role="img" aria-label="Hive" onPointerLeave={() => onHover?.(null)}>
       <Lattice hive={hive} />
       <Fog hive={hive} readout={fogReadout} {...(onFog && { onFog })} />
       {cellsWithin(HIVE_RADIUS).map((c) => (
@@ -362,6 +367,7 @@ export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absor
           onDrop={() => onDrop(c)}
           onHover={() => onHover?.(c)}
           onLeave={() => onHover?.(null)}
+          acting={actsOn?.glyphs.has(keyOf(c)) ? 'acts' : actsOn?.carries.has(keyOf(c)) ? 'carries' : null}
         />
       ))}
       {ghost && (
@@ -373,7 +379,17 @@ export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absor
       {drawnPaths.map(({ path, as }) => (
         <PathLine key={path.path} path={path} as={as} onClick={as === 'highlight' ? () => onPath(path.path) : undefined} />
       ))}
-      <Dots routes={routes} still={still} />
+      {/* While an upgrade is hovered, the qi of the routes it does not act on dims (spec 18). */}
+      {actsOn ? (
+        <>
+          <g class="dimmed">
+            <Dots routes={routes.filter((r) => !actsOn.routes.has(keyOf(r.source)))} still={still} />
+          </g>
+          <Dots routes={routes.filter((r) => actsOn.routes.has(keyOf(r.source)))} still={still} />
+        </>
+      ) : (
+        <Dots routes={routes} still={still} />
+      )}
       {!still && hive.target && motes.length > 0 && <Motes motes={motes} target={hive.target} />}
       {/* The selection: outside every cell's group, so a dimmed qliphah's never dims it. */}
       {inspected && <Selection cell={inspected} />}
