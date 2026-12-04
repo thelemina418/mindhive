@@ -2973,3 +2973,16 @@ Pace: nothing moved (CSS only).
 - **Jelly ×1.75 confirmed without a searching-player run**: the brief kept `test:pace` off this ticket.
 
 **Pace**: nothing moved; the plain player takes no vow, and `TUNING.vows.Hardening` is read only with Hardening taken or rewarding. `npm run test:pace` was not run.
+
+### #198 Vow: Weight
+
+**Built**
+- `vow-weight.ts`: the hardship as the `founded` hook, every qliphah's resistance ×`TUNING.vows.Weight.resistance`, in the founded hive and the bivouac's preview; `weightConquest(vows)` for the reward.
+- `routing.ts`: `hiveRates` reads `state.vows.rewards` (optional, ×1 when absent) and multiplies Weight's fulfilled `conquest` into `ConquestFactors.counts` beside `queenConquest`; the factor joins the cache's mode key, as the same hive object can be read with and without the reward.
+- `vow-weight.test.ts`: resistances doubled at founding and in the preview, none when set aside; the reward multiplies diversion, stacks with the Queen row's, and leaves honey and Tide alone.
+
+**Improvised**
+- **The numbers**: resistance ×2, conquest ×1.5; the jelly multiplier ×1.5 confirmed as #194's placeholder. Not checked with a searching-player run (no `npm run test:pace`, per the brief); the vow is never taken by the plain player.
+- **The reward is not a hook**: `VowHooks` has no conquest point, so the router reads `weightConquest` directly rather than widening the framework while Wards, Regrowth and Hardening are built alongside. `WEIGHT.fulfilled` stays empty.
+
+**Pace**: nothing moved; with no vow taken or fulfilled every factor is ×1. `npm run test:pace` was not run.

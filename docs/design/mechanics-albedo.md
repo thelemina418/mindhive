@@ -120,7 +120,9 @@ Spec 17 (#194). The framework is `src/engine/vows.ts`; each vow is its own modul
 | Regrowth | ×2 | every qliphah regrows a share of its resistance while the hive produces | qi beyond a resistance carries into the next target |
 | Hardening | ×1.75 | each conquest hardens the qliphoth bordering it | each conquest weakens the qliphoth bordering it |
 | Wards | ×1.75 | one qliphah per ring takes diverted qi only from two glyphs at once | +1 permanent Conduit |
-| Weight | ×1.5 | every resistance multiplied | a permanent conquest multiplier |
+| Weight | ×1.5 | every resistance ×2 | diverted qi counts ×1.5 against every target |
+
+- **Weight** (#198, `vow-weight.ts`; `TUNING.vows.Weight`): its `founded` hook multiplies every qliphah's resistance by `resistance` (×2), in the hive founded and in the bivouac's preview. Fulfilled, `weightConquest` gives `conquest` (×1.5), which the router multiplies into every target's `counts` beside the Queen row's conquest multiplier (`hiveRates` reads `state.vows.rewards`, and keys its cache by the factor); honey and Tide are untouched. The reward lives in the router, not a hook, as no hook reaches conquest.
 
 - **Disclosure**: the Grimoire's `Vows` appears the first time a founded hive has conquered every cell it maps (`everyCellConquered`: no qliphah on a mapped cell, `isMapped`), and `disclosure` gains `vows` with it. The vow row then stands under the Queen row in the bivouac, and the swarm confirmation lists *Vows taken and fulfilled* among what it keeps.
 - **Fulfilled**: whenever the hive has conquered every cell it maps, each vow taken and not yet fulfilled is fulfilled (`fulfil`, in the engine's `settle` after every action and clock step). The Grimoire's `Fulfilled` appears with the first. Each vow is fulfilled once ever. Its reward acts from the next hive founded: `found` sets `rewards` to `fulfilled`, and stays whether the vow is taken or not.

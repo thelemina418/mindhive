@@ -19,6 +19,7 @@ import type { DecanLevels, GameState, QueenLevels, SignLevels, Tithe } from './s
 import { dignityPlanets, planetDignity } from './dignity';
 import { arcOf, arcRules } from './arc';
 import { multiplicatio } from './multiplicatio';
+import { weightConquest } from './vow-weight';
 
 /** One source's route: the cells from the source to the Heart, both included, or null when stranded. */
 export interface Route {
@@ -116,7 +117,7 @@ export interface CellFlow {
  */
 const honeyOf = (qi: Qi, zodiac: SignLevels, queen: number): Num => mul(qi.rate, elementBonus(zodiac, qi.tint ?? 'Fire') * queen);
 
-function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean, arc: BuiltArc, multiplier: Num, tithe: Tithe, dignity: Dignities): HiveRates {
+function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean, arc: BuiltArc, multiplier: Num, tithe: Tithe, dignity: Dignities, vowConquest: number): HiveRates {
   const { spirit: spiritAllowed, fillsStone } = arcRules(arc);
   const queen = queenMultiplier(queenLevels);
   // A planet's decans whose shapes the route passes sum into one factor beside its signs' (ADR 0004).
@@ -137,13 +138,14 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
     // Kaph: the share of its drain an outer-ring qliphah keeps, never below none.
     outer: Math.max(0, 1 - TUNING.paths.Kaph * strengthOf('Kaph')),
     // Teth: qi diverted into a target in the outer ring counts +50% × strength against its resistance.
-    // The Queen row's conquest multiplier and Cheth's +25% × strength apply to every target, and to nothing that reaches the Heart.
+    // The Queen row's conquest multiplier, Weight's fulfilled one (#198) and Cheth's +25% × strength apply to every target, and to nothing that reaches the Heart.
     // Shin: qi diverted into a ring-5 target counts +25% × strength.
     counts:
       (hive.target && ring(hive.target) === hive.maxRadius ? 1 + TUNING.paths.Teth * strengthOf('Teth') : 1) *
       (hive.target && ring(hive.target) === MALKUTH_RING ? 1 + TUNING.paths.Shin * strengthOf('Shin') : 1) *
       (1 + TUNING.paths.Cheth * strengthOf('Cheth')) *
-      queenConquest(queenLevels),
+      queenConquest(queenLevels) *
+      vowConquest,
     // Lamed: a locked target counts this share of qi of another tint.
     other: Math.min(1, TUNING.paths.Lamed * strengthOf('Lamed')),
   };
@@ -251,7 +253,7 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
   }
   if (!hive.target) return { honey, spirit, tide, diversion: {}, forgone: ZERO, routes, paths, byCell, bySource, walks: records };
   // What the target costs: the same layout's honey without it.
-  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, decans, fixing, arc, multiplier, tithe, dignity).honey;
+  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, decans, fixing, arc, multiplier, tithe, dignity, vowConquest).honey;
   const diversion = { [keyOf(hive.target)]: diverting };
   return { honey, spirit, tide, diversion, forgone: sub(untargeted, honey), routes, paths, byCell, bySource, walks: records };
 }
@@ -290,7 +292,7 @@ const NO_QUEEN: QueenLevels = {};
 const NO_DECANS: DecanLevels = {};
 
 /** The cache's last key: the mode and the state's arc (whether Spirit forms, which paths may be active). */
-type ModeKey = `${Producing}:${BuiltArc}:${number}:${Tithe}`;
+type ModeKey = `${Producing}:${BuiltArc}:${number}:${Tithe}:${number}`;
 
 /** Each planet's Dignity factor on a route through its glyphs, absent for ×1. */
 type Dignities = Readonly<Partial<Record<Planet, number>>>;
@@ -322,7 +324,8 @@ const cache = new WeakMap<Hive, WeakMap<SignLevels, WeakMap<QueenLevels, WeakMap
  * (`ArcRules.spirit`), and a path only from its first arc (`PathInfo.from`);
  * the arc is read from the swarm count, the unsealed planets and whether the
  * Abyss is crossed. Every source's emission is multiplied by Multiplicatio's
- * multiplier, from the Stones made (none counts as none, #54).
+ * multiplier, from the Stones made (none counts as none, #54). Weight's
+ * fulfilled reward (#198) multiplies conquest, keyed with the mode.
  */
 export function hiveRates(
   state: {
@@ -336,6 +339,7 @@ export function hiveRates(
     readonly stonesMade?: number;
     readonly tithe?: Tithe;
     readonly dignity?: GameState['dignity'];
+    readonly vows?: Pick<GameState['vows'], 'rewards'>;
   },
   mode: Producing = 'focus',
 ): HiveRates {
@@ -358,7 +362,8 @@ export function hiveRates(
   const arc = arcOf(state);
   const made = state.stonesMade ?? 0;
   const tithe = state.tithe ?? 'Light';
-  return (byMode[`${mode}:${arc}:${made}:${tithe}`] ??= compute(state.hive, zodiac, queen, decans, mode === 'focus', arc, multiplicatio({ stonesMade: made }).multiplier, tithe, dignity));
+  const vowConquest = state.vows ? weightConquest(state.vows) : 1;
+  return (byMode[`${mode}:${arc}:${made}:${tithe}:${vowConquest}`] ??= compute(state.hive, zodiac, queen, decans, mode === 'focus', arc, multiplicatio({ stonesMade: made }).multiplier, tithe, dignity, vowConquest));
 }
 
 /**

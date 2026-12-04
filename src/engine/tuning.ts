@@ -394,6 +394,7 @@ export const TUNING = {
     // Hardening (#196): each conquest multiplies the resistance of the mapped qliphoth bordering it by `harden`; fulfilled, by `weaken`.
     Hardening: { jelly: 1.75, harden: 1.2, weaken: 0.9 },
     Wards: { jelly: 1.75 },
-    Weight: { jelly: 1.5 },
+    // Weight (#198): every resistance ×`resistance`; fulfilled, diverted qi counts ×`conquest` beside the Queen row's.
+    Weight: { jelly: 1.5, resistance: 2, conquest: 1.5 },
   },
 } as const;
