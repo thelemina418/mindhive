@@ -128,6 +128,14 @@ Spec 17 (#194). The framework is `src/engine/vows.ts`; each vow is its own modul
 - **UI**: `VowRow` in the bivouac, each vow a toggle reading `Weight · ×1.5`, pressed while taken, ` · fulfilled` once it is. A click selects it in the Inspector (`inspectVow`: its multiplier, hardship, whether fulfilled, and reward) and takes it or sets it aside. A qliphah's resistance line ends ` · bound by Regrowth, Weight` with the vows acting on it.
 - **Not pace-moving**: the plain player takes no vow (ADR 0005).
 
+### Hardening
+
+Spec 17 (#196), `src/engine/vow-hardening.ts`, through the `conquered` hook (after the fall and Mem's share, before the hive targets afresh).
+
+- **Hardship**: each conquest multiplies the resistance of every mapped qliphah bordering the fallen cell, sanctums included, by `TUNING.vows.Hardening.harden` (×1.2). It compounds: a qliphah beside three conquests is ×1.728, so the order of conquest matters. Qi it has already absorbed is kept.
+- **Fulfilled reward**, the inverse: the factor is `weaken` (×0.9). Qi a weakened qliphah holds is capped at its new resistance. Taken and rewarding at once, both act: ×1.08.
+- The changed resistance is the cell's own, so the map, the Inspector's resistance line and auto-targeting's least-resistance pick all read it.
+
 ## Automated targeting
 
 - **When**: a conquest completes, in every arc (spec 11, #89; it was Albedo onward before). It is applied inside `conquer`, so it covers every conquest: during `advance` in visible focus and breathers, and when an honesty report is answered Working. Since spec 16 it also runs whenever the hive has no target: after each placement or move in tending (`layout` in `engine.ts`) and as focus or a breather begins. The engine applies `autoTargeted`, which returns the routed hive, so its rates stay cached.
