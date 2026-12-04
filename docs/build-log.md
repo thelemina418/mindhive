@@ -2869,6 +2869,19 @@ Albedo's ♄ multiple (×60) is unchanged. ☿ and ♀ are unsealed before any s
 
 ## 18: The map shows what the hive is doing
 
+### #205 Hovering an element or Dignity highlights what it acts on
+
+**Built**: hovering a planet's Dignity lozenges in the planet bar (a mouse or pen; touch has none) highlights what that Dignity acts on: the planet's glyphs and every route through one of them. `src/ui/highlight.ts` gains `Upgrade` (`{ kind: 'dignity', planet }`) and `actsOn(hive, routes, upgrade)`, which gives the glyphs (by cell), the routes through them (by source) and the cells those routes carry qi along. `PlanetRow`'s `Pips` take `data-dignity` and report the hover through `onDignity`; `App` holds it in a new UI signal, `hoveredUpgrade` (`appProps.ts`, `main.tsx`), and passes `actsOn` to `HiveMap`. The map takes the class `acting`, each such glyph's cell `acts` and each route cell `carries`; `map.css` drops every other mapped cell to 0.25 and draws the glyphs' outline at the available weight (1.4). In focus and a breather the dots of the other routes go in a `g.dimmed` at 0.25. DESIGN.md's Elevation section gains the rule. Tests: `src/ui/acts-on.test.tsx`. No `TUNING`, routing or production touched.
+
+**Improvised**:
+- **The element hover waits for the Elements layer.** #199's element readouts don't exist yet, so only Dignity is wired. `Upgrade` is a union of one kind, and `actsOn` matches glyphs through one predicate (`actedOn`), so an element adds `{ kind: 'element', element }` and a branch matching its affinity, with the map and CSS unchanged.
+- **Weight and opacity, not violet.** Violet is the Highlight Exception's, for paths alone. The glyphs an upgrade acts on are drawn at the available weight and everything else dims, so no hue or new colour enters the map. Paths highlighted at the same time keep their violet.
+- **Routes are their cells, not a new line.** Routes aren't drawn in tending, so a route through the glyphs shows as its cells kept at full strength from source to Heart while the rest dims. In focus and a breather, its dots also stay bright while the other routes' dots dim. The route dots stay in `mapMotion.tsx` unchanged (#203 is reworking them): the map splits the routes and wraps the dimmed ones in a group.
+- **Every route through a glyph counts once,** whichever of the planet's glyphs it passes, as Dignity multiplies it (GLOSSARY, **Dignity**). A stranded source's route has no cells and is never highlighted.
+- **Hover only, no click.** A click on a planet still shows it in the Inspector, and a tap on touch keeps its meaning. The lozenges are the hover target, so hovering the rest of the planet still highlights nothing.
+
+**Pace**: not pace-moving; nothing moved.
+
 ### #204 Holding a glyph previews the honey/s of each free cell
 
 **Built**

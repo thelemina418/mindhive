@@ -1,5 +1,6 @@
 import { centre, corners, drawnAs, SIZE } from './mapGeometry';
-import { cellsWithin, HIVE_RADIUS, keyOf, ring, type Hex, type Hive } from '../engine/engine';
+import { cellsWithin, HIVE_RADIUS, keyOf, PLANET_SYMBOL, ring, shellAt, signInfo, signShellAt, type Hex, type Hive } from '../engine/engine';
+import { textPresentation } from './glyph';
 import { gt, lt, type Num } from '../engine/num';
 import { gainLabel } from './preview';
 
@@ -128,5 +129,49 @@ export function GainMark({ x, y, gain, best }: { x: number; y: number; gain: Num
         </text>
       )}
     </>
+  );
+}
+
+/**
+ * Where a locked qliphah's sanctum or averse glyph stands, as an offset from
+ * its centre: a small mark toward the hex's upper-right corner, so the lock
+ * keeps the centre and the two never overlap.
+ */
+const CORNER: readonly [number, number] = [SIZE * 0.55 * Math.cos(-Math.PI / 3), SIZE * 0.55 * Math.sin(-Math.PI / 3)];
+
+/**
+ * A qliphah's sanctum or averse glyph, dim gold: at the centre, or, on a cell
+ * whose lock keeps the centre, a small mark at the top corner (class
+ * `corner`). `turned` draws it upside down about its own position.
+ */
+export function SealedMark({ cls, x, y, corner, turned = false, children }: { cls: string; x: number; y: number; corner: boolean; turned?: boolean; children: string }) {
+  const [gx, gy] = corner ? [x + CORNER[0], y + CORNER[1]] : [x, y];
+  return (
+    <text
+      class={`${cls}${corner ? ' corner' : ''}`}
+      x={gx.toFixed(2)}
+      y={gy.toFixed(2)}
+      transform={turned ? `rotate(180 ${gx.toFixed(2)} ${gy.toFixed(2)})` : undefined}
+      text-anchor="middle"
+      dominant-baseline="central"
+    >
+      {children}
+    </text>
+  );
+}
+
+/**
+ * An averse shell's mark (#35, #45): its planet's or sign's glyph turned
+ * upside down and dim, where a sanctum's stands upright. Gold only. On a
+ * locked shell it is the small corner mark, the lock keeping the centre.
+ */
+export function Averse({ hive, k, x, y, corner }: { hive: Hive; k: string; x: number; y: number; corner: boolean }) {
+  const planet = shellAt(hive, k);
+  const sign = signShellAt(hive, k);
+  if (!planet && !sign) return null;
+  return (
+    <SealedMark cls="averse" x={x} y={y} corner={corner} turned>
+      {planet ? PLANET_SYMBOL[planet] : textPresentation(signInfo(sign!).symbol)}
+    </SealedMark>
   );
 }

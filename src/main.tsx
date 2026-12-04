@@ -10,6 +10,7 @@ import { browserClaims, createTab } from './ui/tab';
 import { browserNotifier } from './ui/notifier';
 import { newGame, type Concept, type Hex, type PathName } from './engine/engine';
 import { FIT, type Viewport } from './ui/viewport';
+import type { Upgrade } from './ui/highlight';
 import './ui/fonts.css';
 // Stylesheets in cascade order: each split file follows the one it was split from.
 import './ui/style.css';
@@ -43,6 +44,7 @@ const pointer = signal<Pointer | null>(null);
 const hovered = signal<Hex | null>(null);
 // The path whose letter in the paths strip a mouse or pen is over, drawn on the map.
 const hoveredPath = signal<PathName | null>(null);
+const hoveredUpgrade = signal<Upgrade | null>(null);
 // The cell shown in the Inspector; any click on a cell sets it, and Esc clears it.
 const inspected = signal<Inspected | null>(null);
 document.addEventListener('keydown', (e) => clearSelectionByKey(e.key, inspected, document));
@@ -98,6 +100,7 @@ render(
       pointer={pointer}
       hovered={hovered}
       hoveredPath={hoveredPath}
+      hoveredUpgrade={hoveredUpgrade}
       picked={picked}
       drag={drag}
       inspected={inspected}
