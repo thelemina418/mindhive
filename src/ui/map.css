@@ -141,9 +141,10 @@
   stroke: var(--hue);
 }
 
-/* Each element's hue as one --hue, shared by its symbol, its qi dots, its motes and an element-locked qliphah's stroke; raw qi is pale gold. */
+/* Each element's hue as one --hue, shared by its symbol, its qi dots, its drained dots, its motes and an element-locked qliphah's stroke; raw qi is pale gold. */
 .element.fire,
 .qi.fire,
+.drained.fire,
 .mote.fire,
 .locked.fire {
   --hue: var(--fire);
@@ -151,6 +152,7 @@
 
 .element.water,
 .qi.water,
+.drained.water,
 .mote.water,
 .locked.water {
   --hue: var(--water);
@@ -158,6 +160,7 @@
 
 .element.air,
 .qi.air,
+.drained.air,
 .mote.air,
 .locked.air {
   --hue: var(--air);
@@ -165,6 +168,7 @@
 
 .element.earth,
 .qi.earth,
+.drained.earth,
 .mote.earth,
 .locked.earth {
   --hue: var(--earth);
@@ -172,11 +176,13 @@
 
 .element.spirit,
 .qi.spirit,
+.drained.spirit,
 .mote.spirit {
   --hue: var(--spirit);
 }
 
 .qi.raw,
+.drained.raw,
 .mote.raw {
   --hue: var(--qi);
 }
@@ -308,6 +314,12 @@
 
 /* Qi in motion: dots along each route, in their tint's --hue. */
 .qi {
+  stroke: none;
+  fill: var(--hue);
+}
+
+/* The drain (spec 18): dots fading out beside the qliphoth, in the drained qi's --hue. */
+.drained {
   stroke: none;
   fill: var(--hue);
 }

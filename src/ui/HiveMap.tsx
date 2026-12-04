@@ -29,6 +29,7 @@ import {
   type Element,
   type Content,
   type CellKey,
+  type HiveRates,
   type Hex,
   type Hive,
   type Mote,
@@ -315,6 +316,8 @@ export interface HiveMapProps {
   onDrop: (cell: Hex) => void;
   /** The routes qi is flowing along, drawn as moving dots; empty in tending. */
   routes: readonly Route[];
+  /** The qi through each cell (`HiveRates.byCell`): sizes the route dots and shows the drain (spec 18); none by default. */
+  byCell?: HiveRates['byCell'];
   /** The active paths, of which only the highlighted are drawn (spec 13). */
   paths: readonly ActivePath[];
   /** The paths highlighted, drawn in the highlight; none by default, so no path is drawn. */
@@ -336,7 +339,7 @@ export interface HiveMapProps {
   viewBox?: string;
 }
 
-export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absorbed = {}, motes = [], supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onTarget, onDragStart, onDrop, routes, paths, highlighted = NONE, onPath, preview = null, ghost = null, onHover, still = false, viewBox = VIEW }: HiveMapProps) {
+export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absorbed = {}, motes = [], supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onTarget, onDragStart, onDrop, routes, byCell = {}, paths, highlighted = NONE, onPath, preview = null, ghost = null, onHover, still = false, viewBox = VIEW }: HiveMapProps) {
   const drawnPaths = pathsDrawn(paths, highlighted, preview);
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
@@ -373,7 +376,7 @@ export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absor
       {drawnPaths.map(({ path, as }) => (
         <PathLine key={path.path} path={path} as={as} onClick={as === 'highlight' ? () => onPath(path.path) : undefined} />
       ))}
-      <Dots routes={routes} still={still} />
+      <Dots hive={hive} routes={routes} flow={byCell} still={still} />
       {!still && hive.target && motes.length > 0 && <Motes motes={motes} target={hive.target} />}
       {/* The selection: outside every cell's group, so a dimmed qliphah's never dims it. */}
       {inspected && <Selection cell={inspected} />}

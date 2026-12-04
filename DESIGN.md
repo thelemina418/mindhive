@@ -112,6 +112,7 @@ Rules:
 - The Mote Check. The six qi hues stay apart as motes: by CIEDE2000, each ≥ 40 off the ground and every pair ≥ 15 (nearest Spirit–raw qi 25.4), Earth ≥ 35 off raw qi (38.4), and every element hue ≥ 15 off gold (nearest Air 17.1); `src/ui/qi-hues.test.ts` guards it.
 Elevation:
 - Line weight carries importance: unmapped 0.3, qliphah 0.5, ordinary cell 0.6, open 0.9, Heart 1.1, available 1.4, inspected 1.6 (all in SVG units).
+- Size carries amount (spec 18): a qi dot's radius follows the qi on its step on a log scale against the map's strongest flow, 0.06 to 0.15 of a hex; drained qi fades out beside the qliphoth that take it.
 - Opacity carries distance: unmapped cells at 0.08, a qliphah's hatching and averse glyph at 0.24 (its outline, lock and resistance at full strength).
 - Paths are drawn on highlight alone (spec 13): none by default; a highlighted path, through a hovered or inspected cell or by its letter hovered or inspected, is drawn in violet, its line at 0.9 and its letter at full strength, and its letter by the map takes violet with it. Nothing else dims.
 - A click on a glyph or sigil on the map inspects it and nothing else (spec 16); a double-click picks it up, as it targets a qliphah, and on touch so does a second tap on the selected glyph. A press drags it; a held glyph clicked onto another swaps. The planet row still picks up on a click.
