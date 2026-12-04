@@ -2,7 +2,6 @@ import { releaseCapture } from './drag';
 import { multiplierReadout } from './format';
 import {
   availableVarieties,
-  DIGNITY_PIPS,
   PLANET_SYMBOL,
   planetStanding,
   remainingSigils,
@@ -65,16 +64,15 @@ function Ring({ share, rectified }: { share: number; rectified: boolean }) {
 }
 
 /**
- * A planet's Dignity (spec 14): five small lozenges under its count, `on` of them filled. Its factor is in the planet's name.
- * The planet whose habit is being worked (spec 15) gets a sixth, larger lozenge filled gold before them.
+ * A planet's Dignity (spec 14, #193): its multiplier in text under its count, `×1.2`,
+ * muted at `×1` while it has none, so the row never shifts as it grows.
+ * The planet whose habit is being worked (spec 15) gets a lozenge filled gold before it.
  */
-function Pips({ on, practice }: { on: number; practice: boolean }) {
+function Dignity({ factor, hours, practice }: { factor: number; hours: number; practice: boolean }) {
   return (
-    <span class="pips" aria-hidden="true">
+    <span class={hours > 0 ? 'dignity' : 'dignity none'} aria-hidden="true">
       {practice && <b class="practice" />}
-      {Array.from({ length: DIGNITY_PIPS }, (_, i) => (
-        <i key={i} class={i < on ? 'on' : undefined} />
-      ))}
+      {hours > 0 ? multiplierReadout(factor) : '×1'}
     </span>
   );
 }
@@ -84,7 +82,7 @@ function Pips({ on, practice }: { on: number; practice: boolean }) {
  * planets ☽ ☿ ♀ ☉ ♂ ♃ ♄, then the sigils set apart (spec 13). An unsealed planet is its glyph in
  * a ring of its level progress, `left/allowance` beneath it: its shared
  * allowance unplaced, of all of it; beneath that, its Dignity (☉'s too, ADR 0013)
- * as five pips, and a second ring outside while it is rectified (spec 14);
+ * as its multiplier, and a second ring outside while it is rectified (spec 14);
  * a sealed planet is its dim glyph alone. Any click on a planet shows it in
  * the Inspector. While placing waits for nothing a click picks up a planet's one variety, or
  * expands a planet with several to its varieties, laid over the row beside
@@ -145,7 +143,7 @@ export function PlanetRow({ state, picked, expanded, onPlanet, onPick, onDragSta
                   <span>{glyph}</span>
                 </span>
                 <span class="left">{`${left}/${standing.allowance}`}</span>
-                <Pips on={dignity.pips} practice={!!practice} />
+                <Dignity factor={dignity.factor} hours={dignity.hours} practice={!!practice} />
               </button>
               {/* Laid over the row beside the planet, so no other planet moves along (spec 10). */}
               {open && (

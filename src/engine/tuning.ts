@@ -182,11 +182,7 @@ export const TUNING = {
    * (docs/build-log.md, #133). Re-derived by #136 (the hive always has a
    * target) with Albedo's table below: 480 maps the ♄ sanctum at 55.0–60.0h
    * and puts ♄ unsealed at 58.3–62.5h on all five seeds; 470 gives the same
-   * hours, 490 a hive late on seed 5 (docs/build-log.md, #136). Re-derived
-   * by #186 (equal routes prefer the one past the target) with Albedo's table
-   * below: 410 maps the ♄ sanctum at 54.2–59.2h and puts ♄ unsealed at
-   * 56.7–60.8h; 400 and 420 give the same hours, 380 a hive early on seed 5,
-   * 430 a hive late on seed 5 (docs/build-log.md, #186).
+   * hours, 490 a hive late on seed 5 (#136); #186 lowered it to 410 (build log).
    */
   saturnJelly: 410,
   /**
@@ -257,13 +253,7 @@ export const TUNING = {
    * seed 5 took it only at 70h. Ring 2 at 40 000 or more slows a second
    * hive's way to ♃ through the ring-2 cells around it; ring 3, which a hive
    * must still conquer to reach the sanctums, stays cheap enough that every
-   * seed reaches ♂ and ♃ inside 15–60h.
-   * #186 re-derived Albedo's once equal routes prefer the one past the target
-   * (docs/build-log.md, #186): ring 2 56 000, ring 3 41 500 (☿ and ♀ kept at
-   * 24 000 and 18 000), ♂ ×17 and ♃ ×79. Qi now passes the target where it
-   * can, so hives conquer faster; ring 3 at 38 000 or more keeps seed 42's ♂
-   * out of its second hive before 15h, and ♂ at ×17 brings seed 7's into
-   * hive 2, within a hive of the searching player's.
+   * seed reaches ♂ and ♃ inside 15–60h. #186 re-derived it again (build log).
    */
   resistance: {
     Nigredo: { rings: [1_000, 8_000], sanctums: { Mercury: 3, Venus: 5.25 } },
@@ -397,5 +387,14 @@ export const TUNING = {
     conquest: { base: 2, growth: 1.3, cap: null, step: 4 },
     conduit: { base: 8, growth: 2, cap: 3 },
     kit: { base: 5, growth: 1.8, cap: 5 },
+  },
+  /** Each vow's numbers (spec 17), its royal jelly multiplier `jelly` first; never pace-moving, as the plain player takes none (ADR 0005). */
+  vows: {
+    Regrowth: { jelly: 2, share: 0.1 }, // #195: every qliphah regrows `share` of its resistance per hour the hive produces.
+    // Hardening (#196): each conquest multiplies the resistance of the mapped qliphoth bordering it by `harden`; fulfilled, by `weaken`.
+    Hardening: { jelly: 1.75, harden: 1.2, weaken: 0.9 },
+    /** Wards (#197): a warded qliphah takes diverted qi only while `glyphs` divert into it at once; fulfilled, `conduit` more Conduits in every hive. */
+    Wards: { jelly: 1.75, glyphs: 2, conduit: 1 },
+    Weight: { jelly: 1.5, resistance: 2, conquest: 1.5 }, // #198: every resistance ×`resistance`; fulfilled, diverted qi counts ×`conquest` beside the Queen row's.
   },
 } as const;

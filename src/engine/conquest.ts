@@ -10,6 +10,8 @@ import { hiveRates } from './routing';
 import { activePaths } from './paths';
 import { isTargetable, reachesTarget } from './target';
 import { withConduit } from './queen';
+import { vowsConquered } from './vows';
+import { carries } from './vow-regrowth';
 import type { GameState, Mode } from './state';
 
 /**
@@ -43,12 +45,14 @@ export function unabsorbed(state: GameState): { key: CellKey; resistance: Num; l
 
 /**
  * Adds `qi` to the target's absorbed qi, conquering it when that meets its
- * resistance (none carries over). Unchanged with no sealed target.
+ * resistance. None carries over, unless Regrowth is fulfilled (#195): then the
+ * qi beyond it is absorbed by the next target, which it may conquer too.
+ * Unchanged with no sealed target.
  */
 export function absorb(state: GameState, qi: Num): GameState {
   const at = unabsorbed(state);
   if (!at || !gt(qi, 0)) return state;
-  if (gte(qi, at.left)) return conquer(state);
+  if (gte(qi, at.left)) return carries(state) ? absorb(conquer(state), sub(qi, at.left)) : conquer(state);
   return { ...state, absorbed: { ...state.absorbed, [at.key]: add(state.absorbed[at.key] ?? ZERO, qi) } };
 }
 
@@ -58,7 +62,8 @@ export function absorb(state: GameState, qi: Num): GameState {
  * `hive.conquered`. With Mem, each qliphah beside it counts a share of its own
  * resistance as absorbed (`weakened`). A sanctum unseals its planet, for good, or,
  * the Supernals', crosses the Abyss, for good; unsealing ☿ grants its
- * Conduit for good (`withConduit`), so this hive has it at once.
+ * Conduit for good (`withConduit`), so this hive has it at once. Then the
+ * vows acting in this hive act on the fall (`vowsConquered`).
  * Unchanged with no sealed target.
  */
 export function conquer(state: GameState): GameState {
@@ -82,11 +87,13 @@ export function conquer(state: GameState): GameState {
       cells: { ...hive.cells, [at.key]: { kind: 'open' } },
       target: null,
       conquered: [...hive.conquered, at.key],
-      allowance: withConduit(hive.allowance, unsealed, state.queen),
+      allowance: withConduit(hive.allowance, unsealed, state.queen, state.vows.rewards),
     },
   };
-  const next = autoTargeted(conquered);
-  return next ? { ...conquered, hive: next } : conquered;
+  // The vows act on the fall before the hive targets afresh (Hardening's harder neighbours, #196).
+  const vowed = vowsConquered(conquered, at.key);
+  const next = autoTargeted(vowed);
+  return next ? { ...vowed, hive: next } : vowed;
 }
 
 /**

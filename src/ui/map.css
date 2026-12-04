@@ -282,6 +282,13 @@
   stroke-dasharray: 0.8 0.6;
 }
 
+/* A warded qliphah (the Wards vow, #197): an unbroken inner hex, gold only, at full strength, inside the broken stroke. */
+.cell.qliphah .ward {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.4;
+}
+
 /* A closing glyph's closed sides (Kronos along its ring, Shabbathai across it): heavy strokes. */
 .cell .closed {
   fill: none;

@@ -6,7 +6,7 @@
 import { add, gte, lte, mul, pow, sub, ZERO, type Num } from './num';
 import { TUNING } from './catalogue';
 import type { Allowance, Planet } from './hive';
-import type { GameState, QueenItem, QueenLevels } from './state';
+import type { GameState, QueenItem, QueenLevels, VowId } from './state';
 
 export interface QueenItemInfo {
   readonly item: QueenItem;
@@ -85,14 +85,15 @@ export function queenEffect(queen: QueenLevels, item: QueenItem): Num {
 
 /**
  * The Conduit allowance every hive has (spec 13, The Conduit stays): one for
- * good once ☿ is unsealed, plus the Queen row's Conduit level.
+ * good once ☿ is unsealed, plus the Queen row's Conduit level, plus the Wards
+ * vow's reward while it acts in the hive (`rewards`, spec 17, #197).
  */
-export const conduitAllowance = (unsealed: readonly Planet[], queen: QueenLevels): number =>
-  (unsealed.includes('Mercury') ? 1 : 0) + levelOf(queen, 'conduit');
+export const conduitAllowance = (unsealed: readonly Planet[], queen: QueenLevels, rewards: readonly VowId[] = []): number =>
+  (unsealed.includes('Mercury') ? 1 : 0) + levelOf(queen, 'conduit') + (rewards.includes('Wards') ? TUNING.vows.Wards.conduit : 0);
 
 /** `allowance` with its Conduits set to `conduitAllowance`; the very same allowance when that is none. */
-export function withConduit(allowance: Allowance, unsealed: readonly Planet[], queen: QueenLevels): Allowance {
-  const conduit = conduitAllowance(unsealed, queen);
+export function withConduit(allowance: Allowance, unsealed: readonly Planet[], queen: QueenLevels, rewards: readonly VowId[] = []): Allowance {
+  const conduit = conduitAllowance(unsealed, queen, rewards);
   if (conduit === 0) return allowance;
   return { ...allowance, sigils: { ...allowance.sigils, Conduit: conduit } };
 }

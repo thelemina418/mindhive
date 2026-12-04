@@ -43,6 +43,12 @@ describe('Grimoire entries', () => {
     expect(body).toMatch(/counts as Fire for honey/);
   });
 
+  it('credits the bee metaphor in the Heart entry without calling qi nectar (#191)', () => {
+    const { body } = entryFor('Heart');
+    expect(body).toContain('The hive refines qi into honey as bees refine nectar.');
+    for (const concept of ALL) expect(entryFor(concept).body).not.toMatch(/qi (is|as) nectar|nectar of qi/i);
+  });
+
   it('gives ☉ Dignity like any planet in the Dignity entry (ADR 0013)', () => {
     const { body } = entryFor('Dignity');
     expect(body).not.toContain('☉ has none');

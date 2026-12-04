@@ -2869,6 +2869,157 @@ Albedo's ♄ multiple (×60) is unchanged. ☿ and ♀ are unsealed before any s
 
 ## 17: Qi routes, Albedo pacing and vows
 
+### #189 Inspector zodiac buy button looks buyable during focus and when unaffordable
+
+**Built**: the Inspector's `Buy · <cost>` (`BuyControl` in `src/ui/ZodiacTab.tsx`) already sent nothing and carried `aria-disabled` both when it waits (a focus session) and when it is refused (honey short), but no stylesheet drew that state, so it kept the full-strength look of a control that buys. `.inspector button.buy[aria-disabled='true']` now joins the tending panel's rule in `src/ui/rows.css` (`.zodiac` and `.queen` buttons at `aria-disabled`: opacity 0.55, default cursor), so the two can't drift apart. A test in `src/ui/zodiac.test.tsx` builds both states with `scenario(...)` and checks the Inspector's rule matches the tending panel's.
+
+**Improvised**:
+- **One look for waiting and refused**: **Waits** in `GLOSSARY.md` separates the two in behaviour, but the tending panel draws both muted the same way, and the ticket asks to match it, so the Inspector does too.
+- **The rule's home**: the selector joins the tending panel's rule in `rows.css` rather than a copy in `inspector.css`, so one edit changes both.
+
+No pace change: styling only.
+
+### #188 Hour: a gold underline instead of the box
+
+**Built**: the Hour's planet in the planet row (`src/ui/rows.css`, `.planet-row button.hour`) loses its 2px gold box. It is marked instead by a short gold bar, 1rem by 2px, centred beneath it on the button's bottom edge (`.planet-row button.hour::after`), like a tab's underline; it keeps full stroke and its level ring drawn whole. Every unsealed planet's button is `position: relative`, and the Hour's rule changes no box metric, so the row never shifts as the Hour moves; `planet-row.test.tsx` holds both. `DESIGN.md` describes the mark under the planet bar. No tokens changed.
+
+**Improvised**:
+- **Where the bar sits.** "Beneath the glyph" read as beneath the whole planet (glyph, `left/allowance`, Dignity), at the button's bottom edge, as a tab's underline is. Placed on the line of the button's transparent bottom border (`bottom: -1px`) rather than in its 2.4px bottom padding, which left the bar touching the Dignity lozenges. Checked with `npm run measure -- --state citrinitas --viewport 848x1068 --screenshot` and the `focus` fixture.
+- **Size.** 1rem wide, about a glyph's width, and 2px, the weight the box's line had.
+
+Pace: nothing moved (CSS only).
+
+### #191 Grimoire: qi is refined as bees refine nectar
+
+**Built**
+- **The Heart entry** gains one line after "Qi that reaches the Heart becomes honey": "The hive refines qi into honey as bees refine nectar." Qi keeps its name; the line likens the hive's work to the bees', and no copy calls qi nectar (`GLOSSARY.md`, **Qi**). A Grimoire test holds the line and checks that no entry equates qi with nectar.
+
+**Improvised**
+- **The Heart entry, not a new one.** The Heart is where qi becomes honey, so the credit sits there rather than in a new concept that saves would have to learn.
+
+### #193 Dignity reads as its multiplier, not pips
+
+**Built**: the planet row shows a planet's Dignity as its multiplier in text under its `left/allowance`, at the label size (`×1.2`, truncated by `multiplierReadout` as its name reads it), and `×1` at 0.45 while it has none, ☉'s included (`PlanetRow.tsx`'s `Dignity`, `.planet-row .dignity` in `rows.css`). The five pips, `DIGNITY_PIPS`, `dignityPips` and `nextPipAt` are gone. The habit's planet keeps its gold lozenge, now before the multiplier. `planetStanding(...).dignity` carries `next: DignityStep | null`, from the new `nextDignity(hours)` in `src/engine/dignity.ts`, and the planet Inspector's Dignity line reads `Dignity ×1.2 · 3.0 h this hive · next ×1.3 in 4.0 h · cleared by a swarm`, the hours left rounded up. `withDignity` in `scenario.test-helper.ts` stands in for focus on a planet's habit. DESIGN.md's planet bar bullet says so. The Dignity formula is unchanged.
+
+**Improvised**:
+- **The next step is the next tenth of the multiplier.** The curve is still continuous (the steps are #192, now spec 19), so `nextDignity` names the next multiple of 0.1 above the factor and the hours it is reached at, the inverse of `dignityFactor`: with k = 0.1 that is ×1.1 at 1 h, ×1.2 at 3 h, ×1.3 at 7 h, ×1.4 at 15 h, the old pip thresholds. #192 swaps in its steps by changing `nextDignity` alone; `DignityStep | null` already allows a last step.
+- **The time to it is in hours left, `in 4.0 h`**, not the hours it is reached at, so the Inspector names both the step and the time to it.
+- **A planet with none reads `×1`, muted,** rather than nothing, so the row keeps its height and never shifts as Dignity grows (the pips held their place the same way).
+- **The multiplier is text in the planet's ordinary colour,** set apart from the gold level ring by being text, not a drawing; only the habit's lozenge is gold.
+
+**Pace**: nothing moved; no rule, `TUNING` value or player changed. `npm run measure -- --state citrinitas --viewport 848x1068 --viewport 768x600 --viewport 720x900`: no scroll at 848×1068 or 768×600, and the planet bar is one line, 72.8 px tall, at each.
+
+### #187 Ledger shows honey per second
+
+**Built**
+- The ledger's Honey entry reads `Honey · 2.71e10 · 4.33e10/s in focus` (`Ledger.tsx`, new `honeyRate` prop): honey/s beside honey, the mode named after it. It is a steady number (`Held`, spec 16) whose tail is `/s in focus` or `/s in breather`, so the spare width falls at the entry's end.
+- `App.tsx` passes the rates it already reads for the map and the Inspector (`hiveRates(drawn, producing)`): in focus the focus rate, in a breather the breather rate ×`TUNING.breather`, in tending and the bivouac the focus rate of the hive drawn. So the rate follows the layout as the player lays it, and in the bivouac reads the hive founding would deploy.
+- Tests: `ledger-honey-rate.test.tsx` (tending, a layout change, and in focus and a breather the rate equal to the honey one second of play makes); `ledger-widths.test.tsx` holds the rate steady. `App.test.tsx` and `cadence.test.tsx` read the longer Honey entry.
+
+**Improvised**
+- **The breather's rate is ×`TUNING.breather`.** `hiveRates` reads rates at speed ×1; the ledger shows the rate honey actually grows at (`breatherHoney`), so in a breather it doubles. Spirit's `qi/s at the Heart` stays at speed ×1, as before.
+- **One entry, not two.** The rate sits inside the Honey button, so clicking either opens the Heart's breakdown, and the entry wraps as a whole.
+- **The first screen shows `0.0/s in focus`.** The rate is not disclosed separately: it is part of honey.
+
+**Widths** (`npm run measure`, ledger height in px, base → now): no viewport gains a scroll. At 848×1068 Albedo and Rubedo's ledger goes from one line to two (46.0 → 71.6); Citrinitas already took two. At 720×900 nothing changes. At 390×844 and 360×740 Albedo, Rubedo and the breather and bivouac fixtures go from four lines to five (97.2 → 122.8), Royal jelly wrapping under Honey; Nigredo and Citrinitas are unchanged. At its widest (both values `e8.88e888`, in breather) the entry is about 250px, inside a 360px phone's 328px. Citrinitas scrolls sideways at 390 and 360 before and after: its Conquest entry overruns, untouched here.
+
+**Pace**: not pace-moving; production is unchanged, nothing moved.
+
+### #194 Vows: the framework (bivouac, stacking jelly multiplier, fulfilled)
+
+**Built**
+- `src/engine/vows.ts`: the registry `VOWS` (Regrowth, Hardening, Wards, Weight, each its own module `vow-<name>.ts` with its words and empty hooks), `vowJelly`, `vowSettable`/`setVow`, `everyCellConquered`, `fulfil`, `vowsOn`, and the hooks `VowHooks` (`founded`, `conquered`, `actsOn`) run by `vowsFound` in `foundedHive` and `vowsConquered` in `conquer`.
+- `state.vows` (`vow-state.ts`: `taken`, `fulfilled`, `rewards`), the action `setVow { vow, taken, at }` (bivouac only, in `permits`), `TUNING.vows[id].jelly`. `found` puts every fulfilled vow's reward in effect.
+- The jelly a swarm pays multiplies by the vows taken (`jellyGain`, `jellyProgress`, `nextJellyHoney`).
+- `fulfil` runs in `settle` and in the scenario helper's `derived`. Grimoire `Vows` (a hive has conquered every cell it maps) and `Fulfilled` (the first vow fulfilled), in the Swarm section; `disclosure` gains `vows`.
+- UI: `VowRow` under the Queen row in the bivouac, `inspectVow` in the Inspector, ` · bound by …` on a qliphah's resistance line, and `Vows taken and fulfilled` in the swarm confirmation's Keeps once disclosed (`SwarmItem.listed`).
+- Save v30: the v29 migration adds no vows; the shape check holds each list to known vows.
+- Scenario steps `vowed`, `vowsSetAside` and `cleared` (every mapped qliphah conquered).
+
+**Improvised**
+- **The multipliers**: Regrowth ×2, Hardening ×1.75, Wards ×1.75, Weight ×1.5 (product ×9.2). The spec asks for about ×1.5–×2 each and all four to roughly halve the hives to a jelly gate; each vow's ticket owns its number and checks it with a reported searching-player run.
+- **Rewards act from the founding**: `rewards` is set to `fulfilled` at each founding, so the bivouac's map already draws a reward fulfilled in the hive just swarmed. A fulfilled reward keeps acting when the vow is set aside.
+- **"Every cell it maps"** is `isMapped`: within the radius, plus the ♄ and Supernals cells mapped beyond it. The Abyss ring and fog do not count.
+- **The milestones** are the Grimoire entries `Vows` and `Fulfilled`, and ` · fulfilled` on the vow's row; no banner or session-summary line.
+- **The Inspector's vow line** rides on the resistance line (` · bound by Regrowth, Weight`) so an ordinary qliphah keeps its five lines.
+- **The swarm confirmation** lists the vows only once disclosed (`SwarmItem.listed`), so it never names them first.
+
+**Pace**: nothing moved; the plain player takes no vow, and `TUNING.vows` is read only with a vow taken. `npm run test:pace` was not run.
+
+### #190 Inspector flashes when buying a zodiac level
+
+**Root cause**: not a re-fit (`inspectorFit.ts` held `--inspector-lines` steady) but the motion. The Inspector's `<aside>` is keyed by what it reads, so a new selection mounts it afresh, and `marks.css` ran the 150ms `fade-in` on `.inspector` itself. That took the panel's ground backing (#91's see-through) to opacity 0 along with its text, so the map showed through the whole panel for the fade. A Zodiac cell's click both selects and buys, so a buy made while the Inspector read anything else (a map cell, the Heart, another sign) always started that fade. A repeat buy of the sign already read did not. Repro: Playwright against the built app (the albedo fixture with honey to spare): select cell `0,0`, click ♈ Aries. The `<aside>` was replaced and `animationstart fade-in` fired on it, its computed opacity climbed from 0, and the panel's empty area read darker for nine screencast frames.
+
+**Built**: the `fade-in` moves from `.inspector` to `.inspector > *` (`marks.css`), so a new selection fades in its readout lines, the Heart's breakdown and the Buy and Target controls where the old ones stood, while the panel and its backing stand. The same repro now keeps the empty area at the ground colour on every frame. Regression test: `motion.test.tsx`, "never fades its panel, whose ground backing stands while the contents fade in", checks the stylesheet's rules, since happy-dom runs no animations; the existing "fades its contents in…" test now reads the fade from `.inspector > *`.
+
+**Improvised**:
+- **The contents fade, not a wrapper**: fading each direct child kept the Inspector's DOM and `inspectorFit.ts`'s line arithmetic as they were, rather than adding an inner keyed element.
+- **A child that newly mounts in an unchanged Inspector fades in too** (a Buy control appearing as a sign opens). It is something changing, so spec 09's Motion allows it.
+
+**Pace**: nothing moved; only a stylesheet rule changed.
+
+### #196 Vow: Hardening
+
+**Built**
+- `HARDENING` in `src/engine/vow-hardening.ts` gives both hooks as `conquered`: the hardship multiplies each mapped qliphah bordering the fallen cell (sanctums included) by `TUNING.vows.Hardening.harden` (1.2); the reward by `weaken` (0.9). Absorbed qi is kept, capped at the new resistance. The very same state when nothing borders the cell.
+- `TUNING.vows.Hardening` gains `harden` and `weaken`; `jelly` stays ×1.75.
+- Tests: `src/engine/vow-hardening.test.ts` (the factor on bordering qliphoth only, compounding across conquests, nothing without the vow, the reward after `cleared` and a founding, the absorbed cap, and hardship with reward together).
+- Mechanics: `mechanics-albedo.md`'s Vows gains a Hardening subsection.
+
+**Improvised**
+- **A multiplier on the stored resistance**, not a separate counter: the cell's own `resistance` changes, so the map, Inspector and auto-targeting read it with no new code, and it compounds as the ticket's "order of conquest matters" asks.
+- **×1.2 per conquest, ×0.9 rewarded.** A ring-2 or ring-3 qliphah typically borders two to four conquests by its turn (×1.44–×2.07), set against jelly ×1.75. "A little" for the reward reads as a tenth.
+- **Mapped qliphoth only** (`isMapped`), as fulfilment counts them; unmapped cells beyond the radius are left alone. Mem uses the radius alone; `isMapped` also covers ♄ and the Supernals mapped beyond it.
+- **Jelly ×1.75 confirmed without a searching-player run**: the brief kept `test:pace` off this ticket.
+
+**Pace**: nothing moved; the plain player takes no vow, and `TUNING.vows.Hardening` is read only with Hardening taken or rewarding. `npm run test:pace` was not run.
+
+### #198 Vow: Weight
+
+**Built**
+- `vow-weight.ts`: the hardship as the `founded` hook, every qliphah's resistance ×`TUNING.vows.Weight.resistance`, in the founded hive and the bivouac's preview; `weightConquest(vows)` for the reward.
+- `routing.ts`: `hiveRates` reads `state.vows.rewards` (optional, ×1 when absent) and multiplies Weight's fulfilled `conquest` into `ConquestFactors.counts` beside `queenConquest`; the factor joins the cache's mode key, as the same hive object can be read with and without the reward.
+- `vow-weight.test.ts`: resistances doubled at founding and in the preview, none when set aside; the reward multiplies diversion, stacks with the Queen row's, and leaves honey and Tide alone.
+
+**Improvised**
+- **The numbers**: resistance ×2, conquest ×1.5; the jelly multiplier ×1.5 confirmed as #194's placeholder. Not checked with a searching-player run (no `npm run test:pace`, per the brief); the vow is never taken by the plain player.
+- **The reward is not a hook**: `VowHooks` has no conquest point, so the router reads `weightConquest` directly rather than widening the framework while Wards, Regrowth and Hardening are built alongside. `WEIGHT.fulfilled` stays empty.
+
+**Pace**: nothing moved; with no vow taken or fulfilled every factor is ×1. `npm run test:pace` was not run.
+
+### #197 Vow: Wards
+
+**Built**
+- `src/engine/vow-wards.ts`: the `founded` hook wards one ordinary qliphah per ring (a `ward` flag on the sealed cell, `hive.ts`), `wardsOf`, `isWarded`, `wardRefuses`, and `actsOn` for the Inspector's ` · bound by Wards`.
+- The ward rule in `routing.ts`: after the walks, a warded target with fewer than two glyphs diverting into it returns the untargeted rates with its diversion 0. One call site, at the end of `compute`.
+- The reward: `conduitAllowance`/`withConduit` take `rewards` and add `TUNING.vows.Wards.conduit` while Wards rewards, so a conquest's recount keeps it. Callers: `furnish`, `conquer`, the scenario's `unsealed`.
+- The map draws a warded qliphah's unbroken inner hex (`.cell.qliphah .ward`); DESIGN.md and the mechanics doc's Vows section say so.
+
+**Improvised**
+- **Which qliphah**: an ordinary one (no sanctum, averse or sign shell), picked from the ring's sealed cells by the hive's seed, so each hive's wards stand elsewhere; cells the starting kit opened are not candidates. Ring 1 has none when the kit opens all of it.
+- **Refused qi** is not diverted at all: it flows on to the Heart, as with no target, rather than being lost. Auto-targeting passes a refusing ward by, as it diverts nothing.
+- **The jelly multiplier** stays ×1.75: no searching-player run was made for this ticket.
+
+**Pace**: nothing moved; the plain player takes no vow, the ward flag is set only by the vow's hook, and the router's new branch is read only for a warded target. `npm run test:pace` was not run.
+
+### #195 Vow: Regrowth
+
+**Built**
+- `src/engine/vow-regrowth.ts`: `regrowing(state, cell)` (a qliphah's qi/s regrown: resistance × `TUNING.vows.Regrowth.share` per hour, bound by Regrowth), `regrown(state, seconds, gained)` (every qliphah's absorbed qi falls by it, never below none, the target's `gained` added first), and `carries` (the reward acts in this hive).
+- The time loop (`passWithin` in `engine.ts`): visible focus and breathers regrow every qliphah; the target falls at its net rate, so a conquest comes at `left / (diverted − regrowing)`, and a target the hive can't out-divert is a wall that loses what it held. Hidden focus regrows when its held time is applied (`applyHeld` in `focus.ts`), and the hold's cap (`heldCap`) rises by what the target regrows over the held time.
+- The fulfilled reward: `absorb` carries the qi beyond a resistance into the next target (recursively), and the hidden-focus hold is uncapped, so that qi exists to carry.
+- Inspector: the target's line reads `Diverting 0.40 qi/s · −0.02/s regrowing · −0.40 honey/s`; any other qliphah holding qi reads `Regrowing … qi/s`.
+- Tests: `vow-regrowth.test.ts` (rate, tending, breathers, the floor, hidden focus Working/Not working, the race, the wall, the reward) and `ui/vows.test.tsx` (the Inspector lines).
+
+**Improvised**
+- **The share is 0.1 per hour** (`TUNING.vows.Regrowth.share`): a conquest that would take T hours takes T / (1 − 0.1·T), so anything past 10 h of diversion is a wall (most ♂ and ♃ sanctums on a thin layout). Provisional, with the ×2 jelly multiplier kept from #194; neither was checked with a searching-player run.
+- **"Per credited hour" is per second the hive produces**: breathers credit no time, but the ticket names them, so they regrow too, at ×1 (not the breather's ×2 speed).
+- **Hidden focus regrows only once its time is trusted** (Working or a short stretch), so Not working leaves the qliphoth as they were, matching "only while the hive produces".
+- **The reward only matters for held time**: visible time is continuous, so the qi after a conquest already flows into the next target and none is lost; the qi lost before was the hidden-focus hold's cap and `absorb`'s overflow. Flagged: the reward is weak in visible play.
+- **Every qliphah regrows**, sanctums and the Supernals included (a Supernals point once lit can go dark again under the vow).
+
+**Pace**: nothing moved; the plain player takes no vow, and with none taken `regrown` adds the diverted qi exactly as before. `npm run test:pace` was not run.
+
 ### #186 Routing: equal routes prefer the one past the target, then the least drained
 
 **Built**

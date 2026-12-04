@@ -1,5 +1,6 @@
 import { batch, type Signal } from '@preact/signals';
-import { showsFinale, showsOpening, absorbedShare, fogReadout, disclosure, fillsStone, goalHint, grimoireEntries, hiveRates, isDecan, isPath, isSign, isPlanet, motesOf, permits, pointsLit, stoneStage, reattunementOpen, type GameState, type Hex } from '../engine/engine';
+import { showsFinale, showsOpening, absorbedShare, fogReadout, disclosure, fillsStone, goalHint, grimoireEntries, hiveRates, isDecan, isPath, isSign, isPlanet, motesOf, permits, pointsLit, stoneStage, reattunementOpen, TUNING, type GameState, type Hex } from '../engine/engine';
+import { mul } from '../engine/num';
 import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
 import { fitInspectorRef } from './inspectorFit';
@@ -16,6 +17,7 @@ import { honeyChange, offHive, placementPreview } from './preview';
 import { canGo, gesture, shownOf, type Gesture, type Step } from './hold';
 import { ZodiacTab } from './ZodiacTab';
 import { QueenRow } from './QueenRow';
+import { VowRow } from './VowRow';
 import { StoneBar } from './Stone';
 import type { BeginDraft } from './BeginFocusDialog';
 import { SessionBar } from './SessionBar';
@@ -147,6 +149,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       <Ledger
         state={s}
         spirit={rates.spirit}
+        honeyRate={{ perSecond: producing === 'breather' ? mul(rates.honey, TUNING.breather) : rates.honey, mode: producing }}
         shows={{ spirit: shows.has('spirit'), jelly: shows.has('jelly'), goal: shows.has('goal'), target: shows.has('target'), swarm: shows.has('swarm') }}
         onSwarm={() => swarming && (swarming.value = true)}
         onHoney={() => (inspected.value = HEART)}
@@ -250,6 +253,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               // The bivouac's column (spec 13): the Queen row, spent here and nowhere else.
               <section class="panel bivouac-panel" aria-label="Bivouac">
                 <QueenRow state={s} dispatch={dispatch} now={now} onSelect={(item) => (inspected.value = item)} onPreview={glimpse} />
+                {/* The vows, taken and set aside here and nowhere else, once a hive has conquered every cell it maps (spec 17). */}
+                {shows.has('vows') && <VowRow state={s} dispatch={dispatch} now={now} onSelect={(vow) => (inspected.value = vow)} onPreview={glimpse} />}
               </section>
             ) : (
               /*

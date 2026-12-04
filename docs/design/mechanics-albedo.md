@@ -107,6 +107,40 @@ Five permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 - **Grimoire**: `Queen row` appears at the first swarm.
 - **Save**: still v15. The v14 migration adds `queen: {}`; the shape check holds Queen levels to known items, whole, non-negative and within caps, and each history entry to its kind's fields: a swarm entry's `at` a number, `jelly` a `Num` and `swarms` a whole number, a session's and a breather's as their types say.
 
+## Vows
+
+Spec 17 (#194). The framework is `src/engine/vows.ts`; each vow is its own module, `vow-<name>.ts`, listed once in `VOWS`. Vocabulary: GLOSSARY's **Vow** and **Fulfilled**.
+
+- **State** (`state.vows`, `vow-state.ts`): `taken` (binding the hive, in the order taken), `fulfilled` (for good, in the order fulfilled) and `rewards` (the fulfilled vows whose rewards act in this hive). Kept by every swarm; save v30, whose migration gives an older save none of each.
+- **Taking and setting aside**: `setVow { vow, taken, at }`, in the bivouac only (`vowSettable`); taking one already taken or setting aside one not taken is refused. Auto-swarm founds through the same `found`, so vows stay taken across its swarms too.
+- **Royal jelly**: each vow multiplies the jelly sum by `TUNING.vows[id].jelly`; stacked vows multiply (`vowJelly`), applied to the weight before the honey term, so `jellyGain`, `jellyProgress` and `nextJellyHoney` all read it.
+
+| Vow | Jelly | Hardship | Fulfilled reward |
+|---|---|---|---|
+| Regrowth | ×2 | every qliphah regrows a share of its resistance while the hive produces | qi beyond a resistance carries into the next target |
+| Hardening | ×1.75 | each conquest hardens the qliphoth bordering it | each conquest weakens the qliphoth bordering it |
+| Wards | ×1.75 | one qliphah per ring takes diverted qi only from two glyphs at once | +1 permanent Conduit |
+| Weight | ×1.5 | every resistance ×2 | diverted qi counts ×1.5 against every target |
+
+- **Weight** (#198, `vow-weight.ts`; `TUNING.vows.Weight`): its `founded` hook multiplies every qliphah's resistance by `resistance` (×2), in the hive founded and in the bivouac's preview. Fulfilled, `weightConquest` gives `conquest` (×1.5), which the router multiplies into every target's `counts` beside the Queen row's conquest multiplier (`hiveRates` reads `state.vows.rewards`, and keys its cache by the factor); honey and Tide are untouched. The reward lives in the router, not a hook, as no hook reaches conquest.
+
+- **Disclosure**: the Grimoire's `Vows` appears the first time a founded hive has conquered every cell it maps (`everyCellConquered`: no qliphah on a mapped cell, `isMapped`), and `disclosure` gains `vows` with it. The vow row then stands under the Queen row in the bivouac, and the swarm confirmation lists *Vows taken and fulfilled* among what it keeps.
+- **Fulfilled**: whenever the hive has conquered every cell it maps, each vow taken and not yet fulfilled is fulfilled (`fulfil`, in the engine's `settle` after every action and clock step). The Grimoire's `Fulfilled` appears with the first. Each vow is fulfilled once ever. Its reward acts from the next hive founded: `found` sets `rewards` to `fulfilled`, and stays whether the vow is taken or not.
+- **Hooks** (`VowHooks`): each vow gives its hardship (`effect`) and its reward (`fulfilled`) as hooks. `founded` runs on the hive founding deploys and the bivouac draws (`foundedHive`), after the Queen row furnished it; `conquered` runs in `conquer` after the fall, before the hive targets afresh; `actsOn` says whether the hardship acts on a qliphah, for its Inspector line (every qliphah when absent).
+- **UI**: `VowRow` in the bivouac, each vow a toggle reading `Weight · ×1.5`, pressed while taken, ` · fulfilled` once it is. A click selects it in the Inspector (`inspectVow`: its multiplier, hardship, whether fulfilled, and reward) and takes it or sets it aside. A qliphah's resistance line ends ` · bound by Regrowth, Weight` with the vows acting on it.
+- **Wards** (#197, `vow-wards.ts`): its `founded` hook wards one qliphah in each ring out to the radius, an ordinary one (no sanctum or shell) picked from the ring's sealed cells (`cellsWithin` order) by the hive's seed; a ring with none has no ward. The ward is a flag on the sealed cell (`ward`), so it survives saves and every other vow's edits, and the map draws it as an unbroken inner hex. The router (`compute` in `routing.ts`) counts the glyphs diverting into the target; a warded target with fewer than `TUNING.vows.Wards.glyphs` (2) takes nothing, and the hive's rates are those with no target (the qi flows on to the Heart, nothing forgone). So auto-targeting, which needs qi diverted, passes it by. `actsOn` names Wards on the warded only. Its reward is counted by `conduitAllowance` from `rewards` (`TUNING.vows.Wards.conduit`, 1), so `withConduit` keeps it at founding and at every conquest; its `fulfilled` hooks stay empty.
+- **Regrowth** (#195, `vow-regrowth.ts`): bound by it, every qliphah regrows `TUNING.vows.Regrowth.share` (0.1) of its resistance per hour the hive produces, targeted or not: its absorbed qi falls by `regrowing` qi/s, never below none (never past its full resistance). It regrows in visible focus and in breathers, at that rate whatever the breather's speed; never in tending or while paused. Hidden focus regrows when its held time is applied (answered Working, or a short stretch closing), before the held diversion is absorbed, and the hold's cap rises by what the target regrows over the held time; answered Not working, nothing regrows. The target falls at its net rate (diverted − regrowing), so `advance` conquers it at `left / net`; when the hive diverts no more than it regrows, the target is a wall and loses what it held. The Inspector's target line reads `Diverting 1.2k qi/s · −300/s regrowing · −… honey/s`, and any other qliphah holding qi `Regrowing 300 qi/s`.
+- **Regrowth fulfilled**: qi beyond a resistance carries into the next target. Visible time is continuous, so the qi after a conquest already flows to the next target; what carries is the held diversion of hidden focus: `absorb` passes the qi beyond the target's resistance to the target chosen next (which it may conquer too), and the hold is not capped at the target's resistance.
+- **Not pace-moving**: the plain player takes no vow (ADR 0005).
+
+### Hardening
+
+Spec 17 (#196), `src/engine/vow-hardening.ts`, through the `conquered` hook (after the fall and Mem's share, before the hive targets afresh).
+
+- **Hardship**: each conquest multiplies the resistance of every mapped qliphah bordering the fallen cell, sanctums included, by `TUNING.vows.Hardening.harden` (×1.2). It compounds: a qliphah beside three conquests is ×1.728, so the order of conquest matters. Qi it has already absorbed is kept.
+- **Fulfilled reward**, the inverse: the factor is `weaken` (×0.9). Qi a weakened qliphah holds is capped at its new resistance. Taken and rewarding at once, both act: ×1.08.
+- The changed resistance is the cell's own, so the map, the Inspector's resistance line and auto-targeting's least-resistance pick all read it.
+
 ## Automated targeting
 
 - **When**: a conquest completes, in every arc (spec 11, #89; it was Albedo onward before). It is applied inside `conquer`, so it covers every conquest: during `advance` in visible focus and breathers, and when an honesty report is answered Working. Since spec 16 it also runs whenever the hive has no target: after each placement or move in tending (`layout` in `engine.ts`) and as focus or a breather begins. The engine applies `autoTargeted`, which returns the routed hive, so its rates stay cached.

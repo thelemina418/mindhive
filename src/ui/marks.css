@@ -283,8 +283,12 @@
   transition: opacity 150ms ease-out, border-color 150ms ease-out;
 }
 
-/* The Inspector's contents on a new selection fade in where the old ones stood. */
-.inspector {
+/*
+ * The Inspector's contents on a new selection fade in where the old ones
+ * stood. The contents only: the panel and its ground backing stand, or the map
+ * would show through it for the fade (#190).
+ */
+.inspector > * {
   animation: fade-in 150ms ease-out;
 }
 

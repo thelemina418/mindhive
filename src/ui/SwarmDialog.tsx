@@ -52,7 +52,7 @@ export function SwarmDialog({ state, open, dispatch, now }: SwarmDialogProps) {
         <div>
           <h3>Keeps</h3>
           <ul aria-label="Keeps">
-            {SWARM.keeps.map((i) => (
+            {SWARM.keeps.filter((i) => i.listed?.(state) ?? true).map((i) => (
               <li>{i.label}</li>
             ))}
           </ul>
