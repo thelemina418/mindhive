@@ -2869,6 +2869,26 @@ Albedo's ♄ multiple (×60) is unchanged. ☿ and ♀ are unsealed before any s
 
 ## 17: Qi routes, Albedo pacing and vows
 
+### #189 Inspector zodiac buy button looks buyable during focus and when unaffordable
+
+**Built**: the Inspector's `Buy · <cost>` (`BuyControl` in `src/ui/ZodiacTab.tsx`) already sent nothing and carried `aria-disabled` both when it waits (a focus session) and when it is refused (honey short), but no stylesheet drew that state, so it kept the full-strength look of a control that buys. `.inspector button.buy[aria-disabled='true']` now joins the tending panel's rule in `src/ui/rows.css` (`.zodiac` and `.queen` buttons at `aria-disabled`: opacity 0.55, default cursor), so the two can't drift apart. A test in `src/ui/zodiac.test.tsx` builds both states with `scenario(...)` and checks the Inspector's rule matches the tending panel's.
+
+**Improvised**:
+- **One look for waiting and refused**: **Waits** in `GLOSSARY.md` separates the two in behaviour, but the tending panel draws both muted the same way, and the ticket asks to match it, so the Inspector does too.
+- **The rule's home**: the selector joins the tending panel's rule in `rows.css` rather than a copy in `inspector.css`, so one edit changes both.
+
+No pace change: styling only.
+
+### #188 Hour: a gold underline instead of the box
+
+**Built**: the Hour's planet in the planet row (`src/ui/rows.css`, `.planet-row button.hour`) loses its 2px gold box. It is marked instead by a short gold bar, 1rem by 2px, centred beneath it on the button's bottom edge (`.planet-row button.hour::after`), like a tab's underline; it keeps full stroke and its level ring drawn whole. Every unsealed planet's button is `position: relative`, and the Hour's rule changes no box metric, so the row never shifts as the Hour moves; `planet-row.test.tsx` holds both. `DESIGN.md` describes the mark under the planet bar. No tokens changed.
+
+**Improvised**:
+- **Where the bar sits.** "Beneath the glyph" read as beneath the whole planet (glyph, `left/allowance`, Dignity), at the button's bottom edge, as a tab's underline is. Placed on the line of the button's transparent bottom border (`bottom: -1px`) rather than in its 2.4px bottom padding, which left the bar touching the Dignity lozenges. Checked with `npm run measure -- --state citrinitas --viewport 848x1068 --screenshot` and the `focus` fixture.
+- **Size.** 1rem wide, about a glyph's width, and 2px, the weight the box's line had.
+
+Pace: nothing moved (CSS only).
+
 ### #187 Ledger shows honey per second
 
 **Built**
