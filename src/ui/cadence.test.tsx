@@ -187,7 +187,7 @@ describe('App', () => {
     });
 
     it('counts the levels of each sign the honey buys now, in place of Ready to tend', () => {
-      expect(ui(withHoney(49)(focusing())).html).not.toContain('×');
+      expect(ui(withHoney(49)(focusing())).html).not.toContain(' · ×');
       expect(ui(withHoney(50)(focusing())).html).toContain('Leo · 0 · 50 · ×1');
       expect(ui(withHoney(50)(focusing())).html).not.toContain('Ready to tend');
     });

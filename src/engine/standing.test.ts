@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTo, apply, initialState, planetStanding, TUNING, type GameState } from './engine';
 import { citrinitasState } from './abyss.test-helper';
+import { scenario, withDignity } from './scenario.test-helper';
 import type { ShellPlanet } from './shells';
 
 const HOUR = 3600;
@@ -43,10 +44,10 @@ describe('planetStanding', () => {
   });
 
   describe('Dignity', () => {
-    const dignity = (hours: number) => planetStanding({ ...initialState(), dignity: { Moon: hours * HOUR } }, 'Moon').dignity;
+    const dignity = (hours: number) => planetStanding(scenario(withDignity({ Moon: hours * HOUR })), 'Moon').dignity;
 
-    it('at none: no hours, ×1, no pips, and the first pip fills past 0 h', () => {
-      expect(dignity(0)).toEqual({ hours: 0, factor: 1, pips: 0, nextPipAt: 0 });
+    it('at none: no hours, ×1, and the next step ×1.1 at 1 h', () => {
+      expect(dignity(0)).toEqual({ hours: 0, factor: 1, next: { factor: 1.1, at: 1 } });
     });
 
     it('carries the raw hours and the factor they give', () => {
@@ -54,18 +55,16 @@ describe('planetStanding', () => {
       expect(dignity(3).factor).toBeCloseTo(1 + TUNING.dignity.k * 2, 9);
     });
 
-    it('fills a pip past each of 1, 3, 7 and 15 h, and names the next until all five are filled', () => {
-      const pips = (h: number) => [dignity(h).pips, dignity(h).nextPipAt];
-      expect(pips(0.5)).toEqual([1, 1]);
-      expect(pips(1)).toEqual([1, 1]);
-      expect(pips(1.01)).toEqual([2, 3]);
-      expect(pips(3)).toEqual([2, 3]);
-      expect(pips(3.01)).toEqual([3, 7]);
-      expect(pips(7)).toEqual([3, 7]);
-      expect(pips(7.01)).toEqual([4, 15]);
-      expect(pips(15)).toEqual([4, 15]);
-      expect(pips(15.01)).toEqual([5, null]);
-      expect(pips(1000)).toEqual([5, null]);
+    it('names the next tenth of its multiplier and the hours it is reached at', () => {
+      const next = (h: number) => dignity(h).next!;
+      // ×1.1 at 1 h, ×1.2 at 3 h, ×1.3 at 7 h, ×1.4 at 15 h (k = 0.1: one tenth per doubling of 1 + h).
+      expect(next(0.5)).toEqual({ factor: 1.1, at: 1 });
+      expect(next(1)).toEqual({ factor: 1.2, at: 3 });
+      expect(next(2.4)).toEqual({ factor: 1.2, at: 3 });
+      expect(next(3)).toEqual({ factor: 1.3, at: 7 });
+      expect(next(14)).toEqual({ factor: 1.4, at: 15 });
+      expect(next(15).factor).toBe(1.5);
+      expect(next(15).at).toBeCloseTo(31, 9);
     });
   });
 
@@ -73,7 +72,7 @@ describe('planetStanding', () => {
     const s = apply(advanceTo({ ...initialState(), dignity: { Sun: 2 * HOUR } }, 0), { type: 'createHabit', name: 'Meditation', planet: 'Sun', at: 0 });
     const sun = planetStanding(s, 'Sun');
     expect(sun.practice?.name).toBe('Meditation');
-    expect(sun.dignity).toMatchObject({ hours: 2, pips: 2, nextPipAt: 3 });
+    expect(sun.dignity).toMatchObject({ hours: 2, next: { factor: 1.2, at: 3 } });
   });
 
   it('the Hour: the plan’s Hour while tending, the session’s in focus, never ☉ (ADR 0012)', () => {

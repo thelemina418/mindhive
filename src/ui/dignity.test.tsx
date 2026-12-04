@@ -1,6 +1,7 @@
 /** Dignity in the UI (spec 14): the honey breakdown, the standing modifiers, the planet Inspector and the Swarm dialog. */
 import { describe, expect, it } from 'vitest';
 import { heartReadout, inspectPlanet, jellyReadout } from './inspectReadouts';
+import { scenario, withDignity } from '../engine/scenario.test-helper';
 import { apply, hiveRates, initialState, SWARM, type Action, type GameState, type Hex } from '../engine/engine';
 
 const A: Hex = { q: 1, r: 0 };
@@ -25,19 +26,17 @@ describe('Dignity in the UI', () => {
     expect(jellyReadout(initialState()).standing.some((l) => l.includes('Dignity'))).toBe(false);
   });
 
-  it('the planet’s Inspector shows its Dignity in full: factor, hours, the next ◆ and that a swarm clears it', () => {
-    expect(inspectPlanet('Moon', dignified())).toContain('Dignity ×1.2 · 3.0 h this hive · next ◆ at 3 h · cleared by a swarm');
+  it('the planet’s Inspector shows its Dignity in full: factor, hours, the next step and the time to it, and that a swarm clears it', () => {
+    expect(inspectPlanet('Moon', dignified())).toContain('Dignity ×1.2 · 3.0 h this hive · next ×1.3 in 4.0 h · cleared by a swarm');
   });
 
-  it('the next ◆ is where the planet row’s next pip fills: past 1, 3, 7 or 15 h, and none once all five are', () => {
-    const at = (h: number) => inspectPlanet('Moon', { ...initialState(), dignity: { Moon: h * 3600 } }).find((l) => l.startsWith('Dignity'))!;
-    expect(at(0.5)).toContain('· next ◆ at 1 h ·');
-    expect(at(1.5)).toContain('· next ◆ at 3 h ·');
-    expect(at(2.4)).toContain('2.4 h this hive · next ◆ at 3 h ·');
-    expect(at(5)).toContain('· next ◆ at 7 h ·');
-    expect(at(14)).toContain('· next ◆ at 15 h ·');
-    expect(at(20)).not.toContain('next ◆');
-    expect(at(20)).toMatch(/ · cleared by a swarm$/);
+  it('names the next tenth of the multiplier and the hours left to it, rounded up', () => {
+    const at = (h: number) => inspectPlanet('Moon', scenario(withDignity({ Moon: h * 3600 }))).find((l) => l.startsWith('Dignity'))!;
+    expect(at(0.5)).toBe('Dignity ×1.05 · 0.5 h this hive · next ×1.1 in 0.5 h · cleared by a swarm');
+    expect(at(2.41)).toContain('2.4 h this hive · next ×1.2 in 0.6 h ·');
+    expect(at(5)).toContain('· next ×1.3 in 2.0 h ·');
+    expect(at(14)).toContain('· next ×1.4 in 1.0 h ·');
+    expect(at(20)).toContain('· next ×1.5 in 11.0 h ·');
   });
 
   it('a planet with no Dignity says so, and what builds it: focus on its habit, or no habit', () => {
@@ -54,7 +53,7 @@ describe('Dignity in the UI', () => {
     for (const p of ['Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Sun'] as const) {
       expect(inspectPlanet(p, s).some((l) => l.startsWith('Dignity')), p).toBe(true);
     }
-    expect(inspectPlanet('Sun', { ...s, dignity: { Sun: 3 * 3600 } })).toContain('Dignity ×1.2 · 3.0 h this hive · next ◆ at 3 h · cleared by a swarm');
+    expect(inspectPlanet('Sun', { ...s, dignity: { Sun: 3 * 3600 } })).toContain('Dignity ×1.2 · 3.0 h this hive · next ×1.3 in 4.0 h · cleared by a swarm');
     expect(inspectPlanet('Saturn', s)).toContain('Dignity none · no habit');
   });
 

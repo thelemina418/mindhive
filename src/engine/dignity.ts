@@ -25,19 +25,30 @@ export interface PlanetDignity {
 /** The factor `hours` of Dignity give a route: 1 + k·log₂(1 + h), ×1 at none. */
 export const dignityFactor = (hours: number): number => (hours > 0 ? 1 + TUNING.dignity.k * Math.log2(1 + hours) : 1);
 
-/** How many pips the planet row draws for a planet's Dignity, filled or not. */
-export const DIGNITY_PIPS = 5;
+/**
+ * The size of a step of Dignity the UI names as the next: a tenth of its
+ * multiplier. The curve is continuous; a step is where the readout says to
+ * look next. When Dignity rises in steps (#192) this gives way to them.
+ */
+const DIGNITY_STEP = 0.1;
+
+/** A step of Dignity: the factor, and the hours this hive at which it is reached. */
+export interface DignityStep {
+  readonly factor: number;
+  readonly at: number;
+}
 
 /**
- * How many of a planet's `DIGNITY_PIPS` pips `hours` of Dignity fill: one per
- * doubling (pip n fills past 2^(n−1) − 1 h: 0, 1, 3, 7, 15 h), none at none.
- * The same log₂(1 + h) as `dignityFactor`.
+ * The next step past `hours` of Dignity: the next tenth of its multiplier and
+ * the hours it is reached at (×1.1 at 1 h, ×1.2 at 3 h, ×1.3 at 7 h with
+ * k = 0.1), or null once there is none. The inverse of `dignityFactor`.
  */
-export const dignityPips = (hours: number): number =>
-  hours > 0 ? Math.min(DIGNITY_PIPS, Math.max(1, Math.ceil(Math.log2(1 + hours) - 1e-9))) : 0;
-
-/** The hours past which the next pip fills with `pips` filled, 2^pips − 1, or null once all are. */
-export const nextPipAt = (pips: number): number | null => (pips < DIGNITY_PIPS ? 2 ** pips - 1 : null);
+export function nextDignity(hours: number): DignityStep | null {
+  const perStep = DIGNITY_STEP / TUNING.dignity.k;
+  const reached = hours > 0 ? Math.floor(Math.log2(1 + hours) / perStep + 1e-9) : 0;
+  const n = reached + 1;
+  return { factor: Math.round((1 + n * DIGNITY_STEP) * 1e9) / 1e9, at: 2 ** (n * perStep) - 1 };
+}
 
 /** `state` with each planet's seconds in `planets` added to its Dignity. */
 export function dignify<S extends Pick<GameState, 'dignity'>>(state: S, planets: Readonly<Partial<Record<Planet, number>>>): S {

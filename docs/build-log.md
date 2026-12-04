@@ -2896,3 +2896,15 @@ Pace: nothing moved (CSS only).
 
 **Improvised**
 - **The Heart entry, not a new one.** The Heart is where qi becomes honey, so the credit sits there rather than in a new concept that saves would have to learn.
+
+### #193 Dignity reads as its multiplier, not pips
+
+**Built**: the planet row shows a planet's Dignity as its multiplier in text under its `left/allowance`, at the label size (`×1.2`, truncated by `multiplierReadout` as its name reads it), and `×1` at 0.45 while it has none, ☉'s included (`PlanetRow.tsx`'s `Dignity`, `.planet-row .dignity` in `rows.css`). The five pips, `DIGNITY_PIPS`, `dignityPips` and `nextPipAt` are gone. The habit's planet keeps its gold lozenge, now before the multiplier. `planetStanding(...).dignity` carries `next: DignityStep | null`, from the new `nextDignity(hours)` in `src/engine/dignity.ts`, and the planet Inspector's Dignity line reads `Dignity ×1.2 · 3.0 h this hive · next ×1.3 in 4.0 h · cleared by a swarm`, the hours left rounded up. `withDignity` in `scenario.test-helper.ts` stands in for focus on a planet's habit. DESIGN.md's planet bar bullet says so. The Dignity formula is unchanged.
+
+**Improvised**:
+- **The next step is the next tenth of the multiplier.** The curve is still continuous (the steps are #192, now spec 19), so `nextDignity` names the next multiple of 0.1 above the factor and the hours it is reached at, the inverse of `dignityFactor`: with k = 0.1 that is ×1.1 at 1 h, ×1.2 at 3 h, ×1.3 at 7 h, ×1.4 at 15 h, the old pip thresholds. #192 swaps in its steps by changing `nextDignity` alone; `DignityStep | null` already allows a last step.
+- **The time to it is in hours left, `in 4.0 h`**, not the hours it is reached at, so the Inspector names both the step and the time to it.
+- **A planet with none reads `×1`, muted,** rather than nothing, so the row keeps its height and never shifts as Dignity grows (the pips held their place the same way).
+- **The multiplier is text in the planet's ordinary colour,** set apart from the gold level ring by being text, not a drawing; only the habit's lozenge is gold.
+
+**Pace**: nothing moved; no rule, `TUNING` value or player changed. `npm run measure -- --state citrinitas --viewport 848x1068 --viewport 768x600 --viewport 720x900`: no scroll at 848×1068 or 768×600, and the planet bar is one line, 72.8 px tall, at each.
