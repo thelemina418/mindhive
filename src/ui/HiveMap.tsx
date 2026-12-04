@@ -202,6 +202,8 @@ function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, pi
       {drawn === 'heart' && <polygon class="engraved" points={corners(x, y, SIZE * 0.7)} />}
       {drawn === 'heart' && stoneStages !== null && <StoneMark x={x} y={y} r={SIZE * 0.45} stages={stoneStages} />}
       {drawn === 'open' && hive.crystals.includes(k) && <polygon class="crystal" points={corners(x, y, SIZE * 0.62)} />}
+      {/* A warded qliphah (the Wards vow, #197): an unbroken inner hex inside its broken stroke. */}
+      {drawn === 'sealed' && state.kind === 'sealed' && state.ward && <polygon class="ward" points={corners(x, y, SIZE * 0.66)} />}
       {/* Visible from the start of Citrinitas, on the Abyss before the swarms have paid enough to map it (#31). */}
       {((drawn === 'sealed' && state.kind === 'sealed' && state.sanctum === 'Supernals') || (drawn === 'abyss' && hive.sanctums.Supernals === k)) && <Supernals x={x} y={y} lit={supernalsLit} />}
       {/* One mark at the centre: a sanctum's planet, else a shell's averse glyph, else the lock. A drawn lock keeps the centre, the glyph moved to the corner. */}

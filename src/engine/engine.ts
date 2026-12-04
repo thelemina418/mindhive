@@ -43,6 +43,7 @@ export { abyssReached, goal, goalHint, GOAL_SANCTUMS, GOALS, pointLitMovedGoal, 
 export { cheapestQueenItem, isQueenItem, spendOnCheapestQueen, QUEEN_ITEMS, queenConquest, queenCost, queenEffect, queenMaxBuy, queenMultiplier, type QueenItemInfo } from './queen';
 export { canSwarm, foundedHive, jellyGain, jellyProgress, nextJellyHoney, SWARM, type SwarmItem } from './swarm';
 export { disclosure, type Disclosed } from './disclosure';
+export { isWarded, wardsOf } from './vow-wards';
 export { everyCellConquered, isVow, vowDef, vowJelly, vowSettable, vowsOn, VOWS, type VowDef, type VowHooks } from './vows';
 export { arcReadout, fogReadout, JELLY_GATES, nextJellyGate, type ArcReadout, type JellyGate } from './readouts';
 export { absorbedShare, divertedInto, nextAutoTarget, targetingIfDiverted, unabsorbed } from './conquest';

@@ -392,7 +392,8 @@ export const TUNING = {
   vows: {
     Regrowth: { jelly: 2 },
     Hardening: { jelly: 1.75 },
-    Wards: { jelly: 1.75 },
+    /** Wards (#197): a warded qliphah takes diverted qi only while `glyphs` divert into it at once; fulfilled, `conduit` more Conduits in every hive. */
+    Wards: { jelly: 1.75, glyphs: 2, conduit: 1 },
     Weight: { jelly: 1.5 },
   },
 } as const;

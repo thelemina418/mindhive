@@ -176,7 +176,7 @@ export const unsealed =
   (...planets: Planet[]): Step =>
   (s) => {
     const list = [...s.unsealed, ...planets.filter((p) => !s.unsealed.includes(p))];
-    return derived({ ...s, unsealed: list, hive: { ...s.hive, allowance: withConduit(s.hive.allowance, list, s.queen) } });
+    return derived({ ...s, unsealed: list, hive: { ...s.hive, allowance: withConduit(s.hive.allowance, list, s.queen, s.vows.rewards) } });
   };
 
 /** A history of `swarms` swarms that paid `jelly` royal jelly in all: the first paid it all. */

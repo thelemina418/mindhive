@@ -119,9 +119,10 @@ export function nextJellyHoney(state: JellyJudged): Num | null {
  * `hive` with the Queen row's starting kit and the permanent Conduits applied:
  * the first `kit` ring-1 cells in DIRECTIONS order, skipping the opening cell
  * and any sanctum's, opened empty and left out of `conquered` (so of jelly),
- * and the Conduit allowance set to ☿'s one plus the Queen level (`withConduit`).
+ * and the Conduit allowance set to ☿'s one plus the Queen level and Wards'
+ * reward (`withConduit`).
  */
-function furnish(hive: Hive, { queen, unsealed }: Pick<GameState, 'queen' | 'unsealed'>): Hive {
+function furnish(hive: Hive, { queen, unsealed, vows }: Pick<GameState, 'queen' | 'unsealed' | 'vows'>): Hive {
   const kit = queenEffect(queen, 'kit').toNumber();
   const sites = new Set(Object.values(hive.sanctums));
   const cells = { ...hive.cells };
@@ -129,7 +130,7 @@ function furnish(hive: Hive, { queen, unsealed }: Pick<GameState, 'queen' | 'uns
     .filter((k) => k !== keyOf(OPENING_DIRECTION) && !sites.has(k) && cells[k]?.kind === 'sealed')
     .slice(0, kit)
     .forEach((k) => (cells[k] = { kind: 'open' }));
-  return { ...hive, cells, allowance: withConduit(hive.allowance, unsealed, queen) };
+  return { ...hive, cells, allowance: withConduit(hive.allowance, unsealed, queen, vows.rewards) };
 }
 
 /** The hive the bivouac waits to found: laid out from the seed, in the arc the swarm count gives, with nothing from the Queen row applied. */

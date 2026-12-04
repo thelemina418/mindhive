@@ -3,7 +3,7 @@
  * sign levels, the Queen row and the decans (02-hive.md, Routing and rates; 05-zodiac.md). Pure, and cached
  * per hive, zodiac, Queen and decan levels, so it is recomputed only when one changes, never per tick.
  */
-import { add, D, mul, sub, ZERO, type Num } from './num';
+import { add, D, gt, mul, sub, ZERO, type Num } from './num';
 import { hexOf, keyOf, neighbours, ring, type CellKey, type Hex, type Hive, type Planet } from './hive';
 import { CATALOGUE, TUNING, type BuiltArc, type Element, type PathName, type Qi } from './catalogue';
 import { activePaths, MALKUTH_RING, type ActivePath } from './paths';
@@ -19,6 +19,7 @@ import type { DecanLevels, GameState, QueenLevels, SignLevels, Tithe } from './s
 import { dignityPlanets, planetDignity } from './dignity';
 import { arcOf, arcRules } from './arc';
 import { multiplicatio } from './multiplicatio';
+import { wardRefuses } from './vow-wards';
 
 /** One source's route: the cells from the source to the Heart, both included, or null when stranded. */
 export interface Route {
@@ -251,9 +252,11 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
   }
   if (!hive.target) return { honey, spirit, tide, diversion: {}, forgone: ZERO, routes, paths, byCell, bySource, walks: records };
   // What the target costs: the same layout's honey without it.
-  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, decans, fixing, arc, multiplier, tithe, dignity).honey;
+  const untargeted = compute({ ...hive, target: null }, zodiac, queenLevels, decans, fixing, arc, multiplier, tithe, dignity);
+  // Wards (#197): a warded target turns away qi diverted by too few glyphs at once, and it flows on to the Heart as with no target.
+  if (wardRefuses(hive, hive.target, Object.values(byCell).filter((c) => gt(c.diverted, 0)).length)) return { ...untargeted, diversion: { [keyOf(hive.target)]: ZERO } };
   const diversion = { [keyOf(hive.target)]: diverting };
-  return { honey, spirit, tide, diversion, forgone: sub(untargeted, honey), routes, paths, byCell, bySource, walks: records };
+  return { honey, spirit, tide, diversion, forgone: sub(untargeted.honey, honey), routes, paths, byCell, bySource, walks: records };
 }
 
 /** A factor noted before the walk: a path's at emission. */
