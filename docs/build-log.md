@@ -2986,3 +2986,18 @@ Pace: nothing moved (CSS only).
 - **The reward is not a hook**: `VowHooks` has no conquest point, so the router reads `weightConquest` directly rather than widening the framework while Wards, Regrowth and Hardening are built alongside. `WEIGHT.fulfilled` stays empty.
 
 **Pace**: nothing moved; with no vow taken or fulfilled every factor is ×1. `npm run test:pace` was not run.
+
+### #197 Vow: Wards
+
+**Built**
+- `src/engine/vow-wards.ts`: the `founded` hook wards one ordinary qliphah per ring (a `ward` flag on the sealed cell, `hive.ts`), `wardsOf`, `isWarded`, `wardRefuses`, and `actsOn` for the Inspector's ` · bound by Wards`.
+- The ward rule in `routing.ts`: after the walks, a warded target with fewer than two glyphs diverting into it returns the untargeted rates with its diversion 0. One call site, at the end of `compute`.
+- The reward: `conduitAllowance`/`withConduit` take `rewards` and add `TUNING.vows.Wards.conduit` while Wards rewards, so a conquest's recount keeps it. Callers: `furnish`, `conquer`, the scenario's `unsealed`.
+- The map draws a warded qliphah's unbroken inner hex (`.cell.qliphah .ward`); DESIGN.md and the mechanics doc's Vows section say so.
+
+**Improvised**
+- **Which qliphah**: an ordinary one (no sanctum, averse or sign shell), picked from the ring's sealed cells by the hive's seed, so each hive's wards stand elsewhere; cells the starting kit opened are not candidates. Ring 1 has none when the kit opens all of it.
+- **Refused qi** is not diverted at all: it flows on to the Heart, as with no target, rather than being lost. Auto-targeting passes a refusing ward by, as it diverts nothing.
+- **The jelly multiplier** stays ×1.75: no searching-player run was made for this ticket.
+
+**Pace**: nothing moved; the plain player takes no vow, the ward flag is set only by the vow's hook, and the router's new branch is read only for a warded target. `npm run test:pace` was not run.

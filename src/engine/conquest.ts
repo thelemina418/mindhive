@@ -84,7 +84,7 @@ export function conquer(state: GameState): GameState {
       cells: { ...hive.cells, [at.key]: { kind: 'open' } },
       target: null,
       conquered: [...hive.conquered, at.key],
-      allowance: withConduit(hive.allowance, unsealed, state.queen),
+      allowance: withConduit(hive.allowance, unsealed, state.queen, state.vows.rewards),
     },
   };
   // The vows act on the fall before the hive targets afresh (Hardening's harder neighbours, #196).
