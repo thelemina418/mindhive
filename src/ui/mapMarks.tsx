@@ -1,5 +1,7 @@
 import { centre, corners, drawnAs, SIZE } from './mapGeometry';
 import { cellsWithin, HIVE_RADIUS, keyOf, ring, type Hex, type Hive } from '../engine/engine';
+import { gt, lt, type Num } from '../engine/num';
+import { gainLabel } from './preview';
 
 /**
  * The map's marks of spec 10: a sealed cell's hatching, the target's trace,
@@ -109,3 +111,22 @@ export function Fog({ hive, readout = null, onFog }: { hive: Hive; readout?: str
 
 /** The inspected cell's outline, full gold, just outside the cell: drawn outside every cell's group, so a dimmed qliphah's never dims it. */
 export const Selection = ({ cell }: { cell: Hex }) => <polygon class="selection" points={corners(...centre(cell), SIZE * 1.04)} />;
+
+/**
+ * A free cell's honey/s preview while a glyph is held (#204): the change
+ * placing it there would make in a focus session, at the cell's centre, a loss
+ * dimmed; the best cell (`best`) engraved with a second line just inside its
+ * outline (the Burin Rule).
+ */
+export function GainMark({ x, y, gain, best }: { x: number; y: number; gain: Num | undefined; best: boolean }) {
+  return (
+    <>
+      {best && <polygon class="best-mark" points={corners(x, y, SIZE * 0.84)} />}
+      {gain && (
+        <text class={`gain-label ${lt(gain, 0) ? 'loss' : gt(gain, 0) ? 'gain' : 'none'}`} x={x.toFixed(2)} y={y.toFixed(2)} text-anchor="middle" dominant-baseline="central">
+          {gainLabel(gain)}
+        </text>
+      )}
+    </>
+  );
+}

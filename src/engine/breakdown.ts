@@ -18,6 +18,14 @@ import { elementBonus, rulerMultiplier } from './zodiac';
 import { unsealedPlanets } from './habits';
 import type { GameState } from './state';
 
+/**
+ * Honey per second in a focus session for this layout (GLOSSARY **Ledger**):
+ * what the hive as it stands would make each second of focus, whatever mode
+ * it is in now. The one measure the ledger's rate in tending (#187), a
+ * purchase's preview (#201) and the held glyph's per-cell preview (#204) read.
+ */
+export const focusHoney = (state: Parameters<typeof hiveRates>[0]): Num => hiveRates(state, 'focus').honey;
+
 /** One factor of the breakdown. */
 export interface BreakdownRow {
   readonly factor: RouteFactor;

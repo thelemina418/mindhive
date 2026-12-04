@@ -1,13 +1,13 @@
 import { releaseCapture } from './drag';
 import { HexMark, type HeldMark } from './HeldGlyph';
-import type { PathsPreview } from './preview';
+import type { CellGains, PathsPreview } from './preview';
 import { PathLine, pathsDrawn } from './mapPaths';
 import { ElementSymbol } from './ElementSymbol';
 import { textPresentation } from './glyph';
 import { StoneMark } from './Stone';
 import { Lattice } from './Lattice';
 import { centre, corners, drawnAs, MAP_FRAME, SIZE, type Drawn } from './mapGeometry';
-import { Fog, Hatch, HATCH, HATCH_TARGET, Selection, Trace } from './mapMarks';
+import { Fog, GainMark, Hatch, HATCH, HATCH_TARGET, Selection, Trace } from './mapMarks';
 import { Dots, Motes } from './mapMotion';
 import { FIT, viewBox as viewBoxOf } from './viewport';
 import { fmt, sub, ZERO, type Num } from '../engine/num';
@@ -142,6 +142,9 @@ interface CellProps {
   picked: boolean;
   inspected: boolean;
   available: boolean;
+  /** While a glyph is held (#204): the honey/s change placing it here would make, if it may go here; and whether this is the best cell. */
+  gain: Num | undefined;
+  best: boolean;
   /** A click, `touch` when the press that made it was a touch. */
   onClick: (touch: boolean) => void;
   /** A double-click, which targets a qliphah that may be targeted (spec 15) and picks up a glyph or sigil (spec 16). */
@@ -156,7 +159,7 @@ interface CellProps {
 /** The pointer type of the last press on a cell, so its click knows a tap from a mouse's click. */
 let pressedBy = '';
 
-function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, picked, inspected, available, onClick, onDoubleClick, onDragStart, onDrop, onHover, onLeave }: CellProps) {
+function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, picked, inspected, available, gain, best, onClick, onDoubleClick, onDragStart, onDrop, onHover, onLeave }: CellProps) {
   const k = keyOf(cell);
   const state = hive.cells[k]!;
   const drawn = drawnAs(hive, cell);
@@ -173,7 +176,7 @@ function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, pi
   const locked = drawn === 'sealed' && state.kind === 'sealed' && drawsLock(state) && state.lock ? ` locked ${state.lock.toLowerCase()}` : '';
   return (
     <g
-      class={`cell ${drawn === 'sealed' ? 'qliphah' : drawn}${locked}${targeted ? ' target' : ''}${picked ? ' picked' : ''}${inspected ? ' inspected' : ''}${available ? ' available' : ''}`}
+      class={`cell ${drawn === 'sealed' ? 'qliphah' : drawn}${locked}${targeted ? ' target' : ''}${picked ? ' picked' : ''}${inspected ? ' inspected' : ''}${available ? ' available' : ''}${best ? ' best' : ''}`}
       data-state={drawn}
       data-cell={k}
       data-available={available}
@@ -225,6 +228,7 @@ function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, pi
         </text>
       )}
       {targeted && targetShare > 0 && <Trace x={x} y={y} share={targetShare} />}
+      <GainMark x={x} y={y} gain={gain} best={best} />
     </g>
   );
 }
@@ -328,6 +332,8 @@ export interface HiveMapProps {
   preview?: PathsPreview | null;
   /** A held glyph snapped into a cell it may go to (spec 13), drawn there as a ghost placement; none by default. */
   ghost?: { readonly cell: Hex; readonly mark: HeldMark } | null;
+  /** While a glyph is held (#204): each free cell's honey/s change, the snapped cell's left to its ghost; none by default. */
+  gains?: CellGains | null;
   /** A mouse or pen moved over `cell`, or off the map (null). */
   onHover?: (cell: Hex | null) => void;
   /** Reduced motion: each qi dot holds still midway along its step, where it otherwise moves, and no motes travel. */
@@ -336,10 +342,11 @@ export interface HiveMapProps {
   viewBox?: string;
 }
 
-export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absorbed = {}, motes = [], supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onTarget, onDragStart, onDrop, routes, paths, highlighted = NONE, onPath, preview = null, ghost = null, onHover, still = false, viewBox = VIEW }: HiveMapProps) {
+export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absorbed = {}, motes = [], supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onTarget, onDragStart, onDrop, routes, paths, highlighted = NONE, onPath, preview = null, ghost = null, gains = null, onHover, still = false, viewBox = VIEW }: HiveMapProps) {
   const drawnPaths = pathsDrawn(paths, highlighted, preview);
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
+  const ghostKey = ghost && keyOf(ghost.cell);
   return (
     <svg class="hive-map" viewBox={viewBox} role="img" aria-label="Hive" onPointerLeave={() => onHover?.(null)}>
       <Lattice hive={hive} />
@@ -356,6 +363,8 @@ export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absor
           picked={keyOf(c) === pickedKey}
           inspected={keyOf(c) === inspectedKey}
           available={available(c)}
+          gain={keyOf(c) === ghostKey ? undefined : gains?.byCell.get(keyOf(c))}
+          best={gains?.best.has(keyOf(c)) ?? false}
           onClick={(touch) => onCell(c, touch)}
           onDoubleClick={() => onTarget?.(c)}
           onDragStart={() => onDragStart(c)}

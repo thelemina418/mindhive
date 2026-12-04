@@ -4,8 +4,8 @@
  * placement. Pure, and memoised per hovered cell, so a sweep across Rubedo's
  * 91 cells routes each layout once.
  */
-import { apply, hiveRates, isFree, keyOf, pathCells, type Action, type Intent, type ActivePath, type GameState, type Hex, type HiveRates, type Producing, type SigilKind, type Variety } from '../engine/engine';
-import { div, fmtRate, gt, type Num } from '../engine/num';
+import { apply, focusHoneyGain, hiveRates, isFree, keyOf, pathCells, type Action, type CellKey, type Intent, type ActivePath, type GameState, type Hex, type HiveRates, type Producing, type SigilKind, type Variety } from '../engine/engine';
+import { div, eq, fmtRate, gt, lt, type Num } from '../engine/num';
 import type { Picked } from './hold';
 
 export interface PlacementPreview {
@@ -85,4 +85,70 @@ export function honeyChange({ honey: { before, after } }: PlacementPreview): str
   if (!gt(before, 0)) return gt(after, 0) ? `+${fmtRate(after)}/s` : '±0%';
   const pct = Math.round((div(after, before).toNumber() - 1) * 100);
   return pct > 0 ? `+${pct}%` : pct < 0 ? `−${-pct}%` : '±0%';
+}
+
+/** What holding a glyph shows on each free cell it may go to (#204). */
+export interface CellGains {
+  /** Each cell's honey/s change in a focus session, by cell key. */
+  readonly byCell: ReadonlyMap<CellKey, Num>;
+  /** The cells with the greatest gain, every one tied for it; none when no cell gains. */
+  readonly best: ReadonlySet<CellKey>;
+}
+
+/** A hold's gains so far: the cells routed, and those still to route. */
+interface Progress {
+  readonly byCell: Map<CellKey, Num>;
+  readonly pending: Hex[];
+  gains: CellGains;
+}
+
+/** Progress per focus rates (one per hive and levels), then per hold and the cells it may go to. */
+const gainsMemo = new WeakMap<HiveRates, Map<string, Progress>>();
+
+const NO_BEST: ReadonlySet<CellKey> = new Set();
+
+/** The cells with the greatest gain, every one tied for it; none when no cell gains. */
+function bestOf(byCell: ReadonlyMap<CellKey, Num>): ReadonlySet<CellKey> {
+  const top = [...byCell.values()].reduce<Num | null>((m, g) => (m === null || gt(g, m) ? g : m), null);
+  return top && gt(top, 0) ? new Set([...byCell].filter(([, g]) => eq(g, top)).map(([k]) => k)) : NO_BEST;
+}
+
+/**
+ * `cellGains` a pass at a time: each call routes cells until `budget` ms have
+ * passed on `clock` (at least one), and returns the gains so far, with no
+ * best marked until `done`. Each cell routes its layout once (about 6 ms in a
+ * Citrinitas hive on an idle machine), so the map spreads a hold's cells over
+ * frames rather than stall the pickup. Memoised per hold for as long as the
+ * hive stands: a hold pays once, and hovering across the map reads it back.
+ */
+export function cellGainsWithin(state: GameState, held: Picked, cells: readonly Hex[], budget: number, clock: () => number = () => performance.now()): { gains: CellGains; done: boolean } {
+  const rates = hiveRates(state, 'focus');
+  let byHold = gainsMemo.get(rates);
+  if (!byHold) gainsMemo.set(rates, (byHold = new Map()));
+  const key = `${heldKey(held)}>${cells.map(keyOf).join(';')}`;
+  let progress = byHold.get(key);
+  if (!progress) byHold.set(key, (progress = { byCell: new Map(), pending: [...cells], gains: { byCell: new Map(), best: NO_BEST } }));
+  const { byCell, pending } = progress;
+  if (pending.length) {
+    const until = clock() + budget;
+    do {
+      const c = pending.shift()!;
+      byCell.set(keyOf(c), focusHoneyGain(state, placing(state, held, c, 0)));
+    } while (pending.length && clock() < until);
+    progress.gains = { byCell: new Map(byCell), best: pending.length ? NO_BEST : bestOf(byCell) };
+  }
+  return { gains: progress.gains, done: pending.length === 0 };
+}
+
+/**
+ * The honey/s in a focus session that putting `held` on each of `cells` would
+ * add (`focusHoneyGain`), whatever mode the hive is in now, and the best of
+ * them: `cellGainsWithin` all at once.
+ */
+export const cellGains = (state: GameState, held: Picked, cells: readonly Hex[]): CellGains => cellGainsWithin(state, held, cells, Infinity).gains;
+
+/** A cell's gain as the map labels it: `+3.2/s`, `−0.4/s` (a true minus), `±0/s` for none. */
+export function gainLabel(gain: Num): string {
+  if (eq(gain, 0)) return '±0/s';
+  return `${lt(gain, 0) ? '−' : '+'}${fmtRate(gain.abs())}/s`;
 }

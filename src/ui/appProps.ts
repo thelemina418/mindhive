@@ -49,6 +49,12 @@ export interface AppProps {
    * `view`; without it a hover previews nothing.
    */
   glance?: Signal<Inspected | null>;
+  /**
+   * The held glyph's per-cell preview (#204), bumped each frame while it is
+   * still routing: given, the map routes a frame's budget of cells at a time;
+   * without it (tests), every cell at once. UI state, never saved.
+   */
+  gainsTick?: Signal<number>;
 }
 
 /** The views the screen can show. */

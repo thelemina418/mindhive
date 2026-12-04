@@ -2,6 +2,7 @@ import { add, div, gt, min, mul, sub, ZERO, type Num } from './num';
 import type { Hive, Planet } from './hive';
 import { move, place, placeSigil, remove, swap } from './placement';
 import { hiveRates, type Producing } from './routing';
+import { focusHoney } from './breakdown';
 import { TUNING } from './tuning';
 import { setTarget } from './target';
 import { absorbing, autoTargeted, conquer, unabsorbed } from './conquest';
@@ -28,7 +29,7 @@ export * from './hive';
 export { FIRST_SEED, generateHive, swarmHardening } from './generate';
 export * from './catalogue';
 export * from './routing';
-export { honeyBreakdown, type BreakdownRow, type HoneyBreakdown } from './breakdown';
+export { focusHoney, honeyBreakdown, type BreakdownRow, type HoneyBreakdown } from './breakdown';
 export * from './state';
 export * from './action';
 export * from './habit-lookups';
@@ -82,6 +83,13 @@ const settle = (state: GameState): GameState => reveal(revealDecans(state));
  * `permits` does not allow now.
  */
 export const apply = (state: GameState, action: Action): GameState => settle(applyAction(state, action));
+
+/**
+ * What `action` would change the honey/s in a focus session by (`focusHoney`),
+ * applied to `state` as it stands: negative for a loss, zero for an action
+ * refused or one that changes no route.
+ */
+export const focusHoneyGain = (state: GameState, action: Action): Num => sub(focusHoney(apply(state, action)), focusHoney(state));
 
 function applyAction(state: GameState, action: Action): GameState {
   if (permits(state, action) !== true) return state;

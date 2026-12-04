@@ -306,6 +306,30 @@
   stroke-width: 1.4;
 }
 
+/* While a glyph is held (#204): each free cell's honey/s change at its centre, as small as a resistance; a loss dims as the held change's does, no change further. */
+.cell .gain-label {
+  fill: var(--gold);
+  font-size: 2.6px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.cell .gain-label.loss {
+  opacity: 0.55;
+}
+
+.cell .gain-label.none {
+  opacity: 0.4;
+}
+
+/* The best cell: a second, fine line engraved just inside its outline (the Burin Rule). */
+.cell .best-mark {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.4;
+  pointer-events: none;
+}
+
 /* Qi in motion: dots along each route, in their tint's --hue. */
 .qi {
   stroke: none;

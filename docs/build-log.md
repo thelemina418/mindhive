@@ -2866,3 +2866,21 @@ Albedo's ♄ multiple (×60) is unchanged. ☿ and ♀ are unsealed before any s
 **Pins re-recorded**: `registry.test.ts` (the #55 review-fix runs and First swarm for the searching player on seeds 4 and 5, the Albedo arc for both players, and the table test; the Albedo arc's tests now allow 20 minutes, since a searching 60h run takes 7–13 minutes under vitest), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones; every seed now crosses in hive 12 or 13 and makes the Stone in hive 20 or 21, and seed 5 crosses at the tending it reaches the Abyss), `generate.test.ts` (Albedo's ring 2), `shells.test.ts` (the Albedo hive digests; only resistance changed), `jelly-gates.test.ts`, `gate-progress.test.ts` and `goal.citrinitas.test.ts` (Red's jelly and `abyssJelly` in the copy), and `swarm.test.tsx` (its fixture's 502 jelly is past the new ♄ gate, so it pays 400).
 
 **Scan method**: as #133, scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones on seeds 1, 4, 5, 7 and 42, about 110 tables in all. Albedo ran to 72h, the jelly gates to 150–330h, the chosen table to 270h, and the searching guard to 60h.
+
+## 18: The map shows what the hive is doing
+
+### #204 Holding a glyph previews the honey/s of each free cell
+
+**Built**
+- **Engine.** `focusHoney(state)` (`src/engine/breakdown.ts`): the honey/s in a focus session for this layout, as GLOSSARY **Ledger** defines it, whatever mode the hive is in now (`hiveRates(state, 'focus').honey`). `focusHoneyGain(state, action)` (`src/engine/engine.ts`, beside `apply`): what an action would change that rate by, signed, zero for a refused action. #187's ledger rate and #201's purchase preview are meant to read these two.
+- **Preview.** `cellGainsWithin(state, held, cells, budget, clock)` and `cellGains` (`src/ui/preview.ts`): each free cell's gain for a hold and the best cells, memoised per focus rates and hold. `gainLabel` formats a gain: `+3.2/s`, `−0.4/s` (a true minus), `±0/s`.
+- **Map.** While a glyph is held, from the planet row or moved from a cell, each free cell it may go to shows its gain at its centre (`GainMark` in `src/ui/mapMarks.tsx`, `.gain-label` in `map.css`), gold at the resistance's size; a loss at 0.55 opacity, no change at 0.4. The best cell (class `best`) has a second line engraved inside its outline (`.best-mark`, 0.84 of the hex, 0.4 wide). The snapped cell leaves its label to the ghost. Not in the bivouac. DESIGN.md's Elevation list has the rule.
+- **Progressive routing.** Each cell routes a new layout (about 6 ms in the Citrinitas fixture on an idle machine, 15–25 ms at load 40–60). With the new `gainsTick` prop (set in `main.tsx`) the App routes 8 ms of cells a frame and bumps the tick on the next animation frame until every cell is in. The best cell is marked only once every cell is in. Without the tick (tests), every cell routes at once. Hovering reads the memo back, so a hold pays once.
+
+**Improvised**
+- **Absolute honey/s, not percent, on the cells.** The ticket's examples are absolute. The held glyph's percent change beside the pointer (spec 12) is kept.
+- **Ties.** Every cell tied for the greatest gain is marked best. No cell is marked when none would gain.
+- **Free cells only.** An occupied cell (a swap) shows no label, as the ticket names free cells.
+- **Measured in Chromium** (a throwaway Playwright script on the `citrinitas` fixture, picking up ☉ at `-2,-1` by double-click, load average about 40): at 390 px wide a label like `+4.64e9/s` is 22 px across a 39.6 px hex, so it fits. Pickup already ran one 55–90 ms long task before this change. With the preview it runs one or two of 80–130 ms while the 12 cells fill in over a few frames.
+
+Not pace-moving: no `TUNING`, routing or production change. The pace runner wasn't run.
