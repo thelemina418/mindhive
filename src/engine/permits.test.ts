@@ -96,6 +96,8 @@ const TABLE: { readonly [T in Action['type']]: readonly [Extract<Intent, { type:
   buyCheapestDecans: [{ type: 'buyCheapestDecans' }, 'ok', 'focus', 'breather', 'bivouac', 'report'],
   swarm: [{ type: 'swarm' }, 'ok', 'focus', 'breather', 'bivouac', 'report'],
   found: [{ type: 'found' }, 'no', 'no', 'no', 'ok', 'no'],
+  // Vows are taken and set aside in the bivouac and nowhere else (spec 17).
+  setVow: [{ type: 'setVow', vow: 'Weight', taken: true }, 'no', 'no', 'no', 'ok', 'no'],
   // The standing settings are open in the bivouac (ADR 0010). Each row sets a value other than the one held.
   setAutoBuy: [{ type: 'setAutoBuy', on: false }, 'ok', 'focus', 'breather', 'ok', 'report'],
   setAutoSwarm: [{ type: 'setAutoSwarm', setting: { on: true, threshold: D(100) } }, 'ok', 'focus', 'breather', 'ok', 'report'],

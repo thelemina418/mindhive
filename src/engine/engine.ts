@@ -20,6 +20,7 @@ import { seeFinale } from './finale';
 import { seeOpening } from './opening';
 import { buyDecan, revealDecans } from './decans';
 import { permits } from './permits';
+import { fulfil, setVow } from './vows';
 import type { Action } from './action';
 import { sessionHabitPlanet } from './habit-lookups';
 import { earn, type GameState, type Mode } from './state';
@@ -42,6 +43,7 @@ export { abyssReached, goal, goalHint, GOAL_SANCTUMS, GOALS, pointLitMovedGoal, 
 export { cheapestQueenItem, isQueenItem, spendOnCheapestQueen, QUEEN_ITEMS, queenConquest, queenCost, queenEffect, queenMaxBuy, queenMultiplier, type QueenItemInfo } from './queen';
 export { canSwarm, foundedHive, jellyGain, jellyProgress, nextJellyHoney, SWARM, type SwarmItem } from './swarm';
 export { disclosure, type Disclosed } from './disclosure';
+export { everyCellConquered, isVow, vowDef, vowJelly, vowSettable, vowsOn, VOWS, type VowDef, type VowHooks } from './vows';
 export { arcReadout, fogReadout, JELLY_GATES, nextJellyGate, type ArcReadout, type JellyGate } from './readouts';
 export { absorbedShare, divertedInto, nextAutoTarget, targetingIfDiverted, unabsorbed } from './conquest';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type DayBlock, type DayView, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type LocalDay } from './almanac';
@@ -70,11 +72,11 @@ export { initialState, newGame } from './initial';
 export { affordableCounts, anySignAffordable, elementBonus, isSign, levelsOf, maxBuy, rulerMultiplier, signAffordable, signCost, signInfo, signOpen, SIGNS, type SignInfo } from './zodiac';
 
 /**
- * Reveals what a changed state now shows: all 36 decans
- * (in an arc that reveals them), then the Grimoire's concepts, which the
- * first decan revealed may be one of.
+ * Reveals what a changed state now shows: the vows a hive that has conquered
+ * every cell it maps fulfils, all 36 decans (in an arc that reveals them),
+ * then the Grimoire's concepts, which the first decan revealed may be one of.
  */
-const settle = (state: GameState): GameState => reveal(revealDecans(state));
+const settle = (state: GameState): GameState => reveal(revealDecans(fulfil(state)));
 
 /**
  * Applies one action, then reveals any decan and Grimoire concept the result shows.
@@ -150,6 +152,8 @@ function applyAction(state: GameState, action: Action): GameState {
       return swarm(state, action.at);
     case 'found':
       return found(state);
+    case 'setVow':
+      return setVow(state, action.vow, action.taken);
     // The standing settings: they buy, swarm and divert nothing themselves.
     case 'setAutoBuy':
       return state.autoBuy === action.on ? state : { ...state, autoBuy: action.on };

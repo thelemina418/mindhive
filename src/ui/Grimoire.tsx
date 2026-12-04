@@ -209,6 +209,13 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
   Dignity: {
     title: 'Dignity',
     body: "A planet's standing in this hive. Every hour of focus on its habit since the hive was founded adds to it, and away time only once answered Working. The qi on every route through one of its glyphs is multiplied by its Dignity, once however many of its glyphs the route passes, and the first hours count for most. It is built so for every planet, ☉ included. A swarm clears every planet's Dignity; planet levels stay.",
+  },  Vows: {
+    title: 'Vows',
+    body: 'A hive has conquered every cell it maps. From now on, in the bivouac, the hive can be bound by vows: hardships taken for more royal jelly. Each vow multiplies the jelly a swarm pays, and vows taken together multiply. A vow stays taken across every swarm, auto-swarm included, until it is set aside in a bivouac.',
+  },
+  Fulfilled: {
+    title: 'Fulfilled',
+    body: 'A hive bound by a vow has conquered every cell it maps, and the vow is fulfilled for good. Its reward acts in every hive founded from the next on, whether the vow is still taken or not. Each vow is fulfilled once.',
   },
 };
 

@@ -107,6 +107,27 @@ Five permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 - **Grimoire**: `Queen row` appears at the first swarm.
 - **Save**: still v15. The v14 migration adds `queen: {}`; the shape check holds Queen levels to known items, whole, non-negative and within caps, and each history entry to its kind's fields: a swarm entry's `at` a number, `jelly` a `Num` and `swarms` a whole number, a session's and a breather's as their types say.
 
+## Vows
+
+Spec 17 (#194). The framework is `src/engine/vows.ts`; each vow is its own module, `vow-<name>.ts`, listed once in `VOWS`. Vocabulary: GLOSSARY's **Vow** and **Fulfilled**.
+
+- **State** (`state.vows`, `vow-state.ts`): `taken` (binding the hive, in the order taken), `fulfilled` (for good, in the order fulfilled) and `rewards` (the fulfilled vows whose rewards act in this hive). Kept by every swarm; save v30, whose migration gives an older save none of each.
+- **Taking and setting aside**: `setVow { vow, taken, at }`, in the bivouac only (`vowSettable`); taking one already taken or setting aside one not taken is refused. Auto-swarm founds through the same `found`, so vows stay taken across its swarms too.
+- **Royal jelly**: each vow multiplies the jelly sum by `TUNING.vows[id].jelly`; stacked vows multiply (`vowJelly`), applied to the weight before the honey term, so `jellyGain`, `jellyProgress` and `nextJellyHoney` all read it.
+
+| Vow | Jelly | Hardship | Fulfilled reward |
+|---|---|---|---|
+| Regrowth | ×2 | every qliphah regrows a share of its resistance while the hive produces | qi beyond a resistance carries into the next target |
+| Hardening | ×1.75 | each conquest hardens the qliphoth bordering it | each conquest weakens the qliphoth bordering it |
+| Wards | ×1.75 | one qliphah per ring takes diverted qi only from two glyphs at once | +1 permanent Conduit |
+| Weight | ×1.5 | every resistance multiplied | a permanent conquest multiplier |
+
+- **Disclosure**: the Grimoire's `Vows` appears the first time a founded hive has conquered every cell it maps (`everyCellConquered`: no qliphah on a mapped cell, `isMapped`), and `disclosure` gains `vows` with it. The vow row then stands under the Queen row in the bivouac, and the swarm confirmation lists *Vows taken and fulfilled* among what it keeps.
+- **Fulfilled**: whenever the hive has conquered every cell it maps, each vow taken and not yet fulfilled is fulfilled (`fulfil`, in the engine's `settle` after every action and clock step). The Grimoire's `Fulfilled` appears with the first. Each vow is fulfilled once ever. Its reward acts from the next hive founded: `found` sets `rewards` to `fulfilled`, and stays whether the vow is taken or not.
+- **Hooks** (`VowHooks`): each vow gives its hardship (`effect`) and its reward (`fulfilled`) as hooks. `founded` runs on the hive founding deploys and the bivouac draws (`foundedHive`), after the Queen row furnished it; `conquered` runs in `conquer` after the fall, before the hive targets afresh; `actsOn` says whether the hardship acts on a qliphah, for its Inspector line (every qliphah when absent).
+- **UI**: `VowRow` in the bivouac, each vow a toggle reading `Weight · ×1.5`, pressed while taken, ` · fulfilled` once it is. A click selects it in the Inspector (`inspectVow`: its multiplier, hardship, whether fulfilled, and reward) and takes it or sets it aside. A qliphah's resistance line ends ` · bound by Regrowth, Weight` with the vows acting on it.
+- **Not pace-moving**: the plain player takes no vow (ADR 0005).
+
 ## Automated targeting
 
 - **When**: a conquest completes, in every arc (spec 11, #89; it was Albedo onward before). It is applied inside `conquer`, so it covers every conquest: during `advance` in visible focus and breathers, and when an honesty report is answered Working. Since spec 16 it also runs whenever the hive has no target: after each placement or move in tending (`layout` in `engine.ts`) and as focus or a breather begins. The engine applies `autoTargeted`, which returns the routed hive, so its rates stay cached.

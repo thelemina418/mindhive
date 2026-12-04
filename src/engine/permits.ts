@@ -16,6 +16,7 @@ import { mayArchive, mayCreate, mayIntend, mayReattune, mayRename, mayRestore } 
 import { signAffordable } from './zodiac';
 import { decanAffordable } from './decans';
 import { queenBuyable } from './queen';
+import { vowSettable } from './vows';
 import { swarmUnsealed } from './swarm';
 import { validAutoSwarm } from './auto-swarm';
 import { showsFinale } from './finale';
@@ -97,6 +98,8 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   buyCheapestDecans: { waits: SETTLED, legal: always },
   swarm: { waits: SETTLED, legal: (s) => swarmUnsealed(s.unsealed) },
   found: { waits: ANY, legal: (s) => s.bivouac },
+  // Vows are taken and set aside in the bivouac and nowhere else (spec 17).
+  setVow: { waits: ANY, legal: (s, a) => vowSettable(s, a.vow, a.taken) },
   setAutoBuy: { waits: STANDING, legal: always },
   setAutoSwarm: { waits: STANDING, legal: (_, a) => validAutoSwarm(a.setting) },
   setTithe: { waits: STANDING, legal: always },

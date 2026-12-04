@@ -2866,3 +2866,26 @@ Albedo's ♄ multiple (×60) is unchanged. ☿ and ♀ are unsealed before any s
 **Pins re-recorded**: `registry.test.ts` (the #55 review-fix runs and First swarm for the searching player on seeds 4 and 5, the Albedo arc for both players, and the table test; the Albedo arc's tests now allow 20 minutes, since a searching 60h run takes 7–13 minutes under vitest), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones; every seed now crosses in hive 12 or 13 and makes the Stone in hive 20 or 21, and seed 5 crosses at the tending it reaches the Abyss), `generate.test.ts` (Albedo's ring 2), `shells.test.ts` (the Albedo hive digests; only resistance changed), `jelly-gates.test.ts`, `gate-progress.test.ts` and `goal.citrinitas.test.ts` (Red's jelly and `abyssJelly` in the copy), and `swarm.test.tsx` (its fixture's 502 jelly is past the new ♄ gate, so it pays 400).
 
 **Scan method**: as #133, scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones on seeds 1, 4, 5, 7 and 42, about 110 tables in all. Albedo ran to 72h, the jelly gates to 150–330h, the chosen table to 270h, and the searching guard to 60h.
+
+## 17: Qi routes, Albedo pacing and vows
+
+### #194 Vows: the framework (bivouac, stacking jelly multiplier, fulfilled)
+
+**Built**
+- `src/engine/vows.ts`: the registry `VOWS` (Regrowth, Hardening, Wards, Weight, each its own module `vow-<name>.ts` with its words and empty hooks), `vowJelly`, `vowSettable`/`setVow`, `everyCellConquered`, `fulfil`, `vowsOn`, and the hooks `VowHooks` (`founded`, `conquered`, `actsOn`) run by `vowsFound` in `foundedHive` and `vowsConquered` in `conquer`.
+- `state.vows` (`vow-state.ts`: `taken`, `fulfilled`, `rewards`), the action `setVow { vow, taken, at }` (bivouac only, in `permits`), `TUNING.vows[id].jelly`. `found` puts every fulfilled vow's reward in effect.
+- The jelly a swarm pays multiplies by the vows taken (`jellyGain`, `jellyProgress`, `nextJellyHoney`).
+- `fulfil` runs in `settle` and in the scenario helper's `derived`. Grimoire `Vows` (a hive has conquered every cell it maps) and `Fulfilled` (the first vow fulfilled), in the Swarm section; `disclosure` gains `vows`.
+- UI: `VowRow` under the Queen row in the bivouac, `inspectVow` in the Inspector, ` · bound by …` on a qliphah's resistance line, and `Vows taken and fulfilled` in the swarm confirmation's Keeps once disclosed (`SwarmItem.listed`).
+- Save v30: the v29 migration adds no vows; the shape check holds each list to known vows.
+- Scenario steps `vowed`, `vowsSetAside` and `cleared` (every mapped qliphah conquered).
+
+**Improvised**
+- **The multipliers**: Regrowth ×2, Hardening ×1.75, Wards ×1.75, Weight ×1.5 (product ×9.2). The spec asks for about ×1.5–×2 each and all four to roughly halve the hives to a jelly gate; each vow's ticket owns its number and checks it with a reported searching-player run.
+- **Rewards act from the founding**: `rewards` is set to `fulfilled` at each founding, so the bivouac's map already draws a reward fulfilled in the hive just swarmed. A fulfilled reward keeps acting when the vow is set aside.
+- **"Every cell it maps"** is `isMapped`: within the radius, plus the ♄ and Supernals cells mapped beyond it. The Abyss ring and fog do not count.
+- **The milestones** are the Grimoire entries `Vows` and `Fulfilled`, and ` · fulfilled` on the vow's row; no banner or session-summary line.
+- **The Inspector's vow line** rides on the resistance line (` · bound by Regrowth, Weight`) so an ordinary qliphah keeps its five lines.
+- **The swarm confirmation** lists the vows only once disclosed (`SwarmItem.listed`), so it never names them first.
+
+**Pace**: nothing moved; the plain player takes no vow, and `TUNING.vows` is read only with a vow taken. `npm run test:pace` was not run.

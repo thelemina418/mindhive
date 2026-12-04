@@ -6,6 +6,7 @@ import { ELEMENT_SYMBOL, FLOAT_SLACK, percent } from './format';
 import { textPresentation } from './glyph';
 import { heartStoneLines } from './Stone';
 import { HeartBreakdown, JellyInspector } from './GroupedReadouts';
+import { inspectVow } from './vowReadout';
 import { inspectDecan, inspectPath, inspectPlanet, inspectQueen, inspectSign, lockLine, sanctumName } from './inspectReadouts';
 import {
   absorbedShare,
@@ -18,6 +19,8 @@ import {
   isDecan,
   isPlanet,
   isQueenItem,
+  isVow,
+  vowsOn,
   isSign,
   signInfo,
   permits,
@@ -47,6 +50,7 @@ import {
   type Planet,
   type SigilKind,
   type QueenItem,
+  type VowId,
   type Sign,
 } from '../engine/engine';
 
@@ -123,11 +127,11 @@ export interface InspectorProps {
  * row, the auto-swarm setting, or the Queen levels bought (`queen`, from the
  * Ledger's royal jelly), or the fog as a whole (`fog`, spec 14).
  */
-export type Inspected = Hex | Sign | Decan | QueenItem | PathName | Planet | 'autoSwarm' | 'queen' | 'fog';
+export type Inspected = Hex | Sign | Decan | QueenItem | VowId | PathName | Planet | 'autoSwarm' | 'queen' | 'fog';
 
 /** The cell `inspected` names, or null when it names a sign, decan, Queen item, path, planet, auto-swarm, the Queen levels or the fog. */
 export const inspectedCell = (inspected: Inspected): Hex | null =>
-  inspected === 'autoSwarm' || inspected === 'queen' || inspected === 'fog' || isSign(inspected) || isDecan(inspected) || isQueenItem(inspected) || isPath(inspected) || isPlanet(inspected) ? null : inspected;
+  inspected === 'autoSwarm' || inspected === 'queen' || inspected === 'fog' || isSign(inspected) || isDecan(inspected) || isQueenItem(inspected) || isVow(inspected) || isPath(inspected) || isPlanet(inspected) ? null : inspected;
 
 /**
  * The fixed Inspector panel: the clicked cell's, sign's or Queen item's readout, one line
@@ -147,6 +151,8 @@ export function Inspector({ state, rates, inspected, dispatch, now, idle = false
       ? inspectDecan(inspected, state)
       : isQueenItem(inspected)
         ? inspectQueen(inspected, state)
+        : isVow(inspected)
+          ? inspectVow(inspected, state)
         : isPath(inspected)
           ? inspectPath(inspected, rates, state.hive)
           : isPlanet(inspected)
@@ -252,7 +258,7 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
           ? [sanctumName(at.sanctum), `Conquering it unseals ${at.sanctum}`]
           : [qliphahName(hive, cell), conqueringLine(hive, cell)]),
         // Absorbed qi is kept per qliphah, so a former target shows its share too.
-        `Resistance ${fmt(at.resistance)} · ${percent(absorbedShare(state, cell))}`,
+        `Resistance ${fmt(at.resistance)} · ${percent(absorbedShare(state, cell))}${boundBy(state, cell)}`,
         ...(at.lock ? [lockLine(at.lock, !!hive.target && keyOf(hive.target) === k, rates)] : []),
         ...diverting(k, rates),
       ];
@@ -278,6 +284,12 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
   const conquest = conquestLine(cell, state, rates);
   if (conquest) lines.push(conquest);
   return withCrystal(lines, crystal);
+}
+
+/** The vows acting on the qliphah at `cell` (spec 17), as its resistance line's tail: ` · bound by Regrowth, Weight`; none, nothing. */
+function boundBy(state: GameState, cell: Hex): string {
+  const vows = vowsOn(state, cell);
+  return vows.length > 0 ? ` · bound by ${vows.join(', ')}` : '';
 }
 
 /** An ordinary qliphah's name line: an averse shell's name and its planet (#35) or sign (#45), or its ring. */

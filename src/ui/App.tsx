@@ -16,6 +16,7 @@ import { honeyChange, offHive, placementPreview } from './preview';
 import { canGo, gesture, shownOf, type Gesture, type Step } from './hold';
 import { ZodiacTab } from './ZodiacTab';
 import { QueenRow } from './QueenRow';
+import { VowRow } from './VowRow';
 import { StoneBar } from './Stone';
 import type { BeginDraft } from './BeginFocusDialog';
 import { SessionBar } from './SessionBar';
@@ -250,6 +251,8 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               // The bivouac's column (spec 13): the Queen row, spent here and nowhere else.
               <section class="panel bivouac-panel" aria-label="Bivouac">
                 <QueenRow state={s} dispatch={dispatch} now={now} onSelect={(item) => (inspected.value = item)} onPreview={glimpse} />
+                {/* The vows, taken and set aside here and nowhere else, once a hive has conquered every cell it maps (spec 17). */}
+                {shows.has('vows') && <VowRow state={s} dispatch={dispatch} now={now} onSelect={(vow) => (inspected.value = vow)} onPreview={glimpse} />}
               </section>
             ) : (
               /*

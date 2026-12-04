@@ -376,6 +376,12 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
       },
     };
   },
+  // v30: vows (spec 17, #194). A v29 save had none to take, so it has none
+  // taken, fulfilled or rewarding.
+  29: (blob) => {
+    if (!isPlain(blob.state)) return { ...blob, version: 30 };
+    return { ...blob, version: 30, state: { ...blob.state, vows: { taken: [], fulfilled: [], rewards: [] } } };
+  },
 };
 
 /** The first version that saved the Grimoire; an older save's appeared set is recomputed on load. */

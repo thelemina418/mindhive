@@ -9,6 +9,7 @@ import { generateHive, nextSeed } from './generate';
 import { DIRECTIONS, keyOf, OPENING_DIRECTION, type Hive, type Planet } from './hive';
 import { queenEffect, withConduit } from './queen';
 import { activeHabits } from './habit-lookups';
+import { vowJelly, vowsFound } from './vows';
 import { jellyPaid, type GameState, type SwarmEntry } from './state';
 
 /** One line of the swarm's ledger: its copy, and the part of the state it names. */
@@ -17,6 +18,8 @@ export interface SwarmItem {
   readonly label: string;
   /** Reads that part from a state, so a test can check a swarm resets or keeps it. */
   readonly part: (state: GameState) => unknown;
+  /** Whether the confirmation lists it in `state`; always when absent. An item not yet disclosed stays unnamed. */
+  readonly listed?: (state: GameState) => boolean;
 }
 
 /**
@@ -47,6 +50,8 @@ export const SWARM: { readonly resets: readonly SwarmItem[]; readonly keeps: rea
     { label: 'The Abyss crossed', part: (s) => s.abyssCrossed },
     { label: 'The Stone', part: (s) => s.stone },
     { label: 'Stones made', part: (s) => s.stonesMade },
+    // Listed once vows are disclosed (spec 17), so the confirmation never names them first.
+    { label: 'Vows taken and fulfilled', part: (s) => s.vows, listed: (s) => s.grimoire.appeared.includes('Vows') },
   ],
 };
 
@@ -63,21 +68,26 @@ function jellyWeight({ conquered, sanctums }: Hive): number {
   return conquered.length * TUNING.jelly.conquest + conquered.filter((k) => sites.has(k)).length * TUNING.jelly.sanctum;
 }
 
+/** What the royal jelly a swarm pays is judged from: the hive, its honey made, and the vows binding it (none when absent). */
+type JellyJudged = Pick<GameState, 'hive' | 'hiveHoney'> & Partial<Pick<GameState, 'vows'>>;
+
+/** The jelly weight: the conquests a swarm pays for (`jellyWeight`), times the vows' multiplier (`vowJelly`). */
+const vowedWeight = (state: JellyJudged): number => jellyWeight(state.hive) * (state.vows ? vowJelly(state.vows) : 1);
+
 /**
- * The jelly sum before rounding down: (conquests + 5 × sanctums) × (1 +
- * log10(hive honey) / 10). Conquests are the cells conquered in this hive;
- * sanctums are those on a sanctum's cell, an already-unsealed planet's
- * included. Hive honey below 1 counts as none.
+ * The jelly sum before rounding down: (conquests + 5 × sanctums) × the vows'
+ * multiplier × (1 + log10(hive honey) / 10). Conquests are the cells
+ * conquered in this hive; sanctums are those on a sanctum's cell, an
+ * already-unsealed planet's included. Hive honey below 1 counts as none.
  */
-function jellySum(state: Pick<GameState, 'hive' | 'hiveHoney'>): Num {
+function jellySum(state: JellyJudged): Num {
   const weights = TUNING.jelly;
-  const weight = jellyWeight(state.hive);
   const log = gt(state.hiveHoney, 1) ? log10(state.hiveHoney) : ZERO;
-  return mul(weight, add(1, log.div(weights.logDivisor)));
+  return mul(vowedWeight(state), add(1, log.div(weights.logDivisor)));
 }
 
 /** The royal jelly a swarm now would pay: the jelly sum (`jellySum`), rounded down. */
-export function jellyGain(state: Pick<GameState, 'hive' | 'hiveHoney'>): Num {
+export function jellyGain(state: JellyJudged): Num {
   // A hair added before rounding down, so a whole product the float arithmetic just misses still counts.
   return floor(add(jellySum(state), 1e-9));
 }
@@ -86,20 +96,20 @@ export function jellyGain(state: Pick<GameState, 'hive' | 'hiveHoney'>): Num {
  * How far the swarm is toward its next whole jelly (spec 16), from 0 to below
  * 1: the part of the jelly sum above `jellyGain`. 0 with no conquests.
  */
-export function jellyProgress(state: Pick<GameState, 'hive' | 'hiveHoney'>): number {
+export function jellyProgress(state: JellyJudged): number {
   const part = sub(jellySum(state), jellyGain(state)).toNumber();
   return Math.min(Math.max(part, 0), 1);
 }
 
 /**
  * The hive honey at which a swarm next pays one jelly more (spec 16, the
- * royal jelly readout): where weight × (1 + log10(honey) / 10) reaches the
+ * royal jelly readout): where the vowed weight × (1 + log10(honey) / 10) reaches the
  * jelly it pays now plus one, rounded up to whole honey (a hair taken off
  * first, so a power of ten the float arithmetic just overshoots stays
  * itself). Null with no conquests, when only a conquest raises it.
  */
-export function nextJellyHoney(state: Pick<GameState, 'hive' | 'hiveHoney'>): Num | null {
-  const weight = jellyWeight(state.hive);
+export function nextJellyHoney(state: JellyJudged): Num | null {
+  const weight = vowedWeight(state);
   if (weight === 0) return null;
   const next = add(jellyGain(state), 1);
   return pow(10, mul(TUNING.jelly.logDivisor, next.div(weight).sub(1))).mul(1 - 1e-12).ceil();
@@ -127,10 +137,18 @@ const unfurnishedHive = (state: GameState): Hive => generateHive(state.seed, sta
 
 /**
  * The hive founding would deploy now: `unfurnishedHive` furnished from the Queen row
- * bought so far (its starting kit) and the permanent Conduits. What the bivouac's
- * map shows, each purchase at once.
+ * bought so far (its starting kit) and the permanent Conduits, then passed
+ * through the vows taken and the rewards of those fulfilled (`vowsFound`).
+ * What the bivouac's map shows, each purchase and vow at once.
  */
-export const foundedHive = (state: GameState): Hive => furnish(unfurnishedHive(state), state);
+export const foundedHive = (state: GameState): Hive => {
+  const founding = withRewards(state);
+  return vowsFound(furnish(unfurnishedHive(founding), founding), founding);
+};
+
+/** `state` with the rewards of every vow fulfilled so far in effect: as the next hive is founded. */
+const withRewards = (state: GameState): GameState =>
+  state.vows.rewards.length === state.vows.fulfilled.length ? state : { ...state, vows: { ...state.vows, rewards: state.vows.fulfilled } };
 
 /**
  * Swarms at `at`, into the bivouac (ADR 0010): refused (the very same state)
@@ -169,12 +187,14 @@ export function swarm(state: GameState, at: number): GameState {
 
 /**
  * Founds the hive the bivouac waited on, ending it: the next hive generated
- * from the seed the swarm fixed, furnished from the Queen row (`foundedHive`),
- * with the starting honey it buys. Refused (the very same state) outside the bivouac.
+ * from the seed the swarm fixed, furnished from the Queen row and bound by
+ * the vows taken (`foundedHive`), with the starting honey it buys. Every vow
+ * fulfilled so far rewards it. Refused (the very same state) outside the bivouac.
  */
 export function found(state: GameState): GameState {
   if (!state.bivouac) return state;
   // The bivouac ends: from here a planet takes a new habit only if it holds none and has held none since.
   const heldSinceBivouac = activeHabits(state).map((h) => h.planet);
-  return { ...state, bivouac: false, heldSinceBivouac, hive: foundedHive(state), honey: queenEffect(state.queen, 'startingHoney') };
+  const founding = withRewards(state);
+  return { ...founding, bivouac: false, heldSinceBivouac, hive: foundedHive(founding), honey: queenEffect(state.queen, 'startingHoney') };
 }
