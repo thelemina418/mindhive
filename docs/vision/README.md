@@ -1,6 +1,6 @@
-# The next Mindhive (proposed)
+# The next Mindhive
 
-A proposed pivot, settled in a design grilling on 2026-12-05 and not yet adopted. Nothing here binds the game as built: the root `GLOSSARY.md`, `PRODUCT.md`, the specs and the ADRs still do. Its language is in [`GLOSSARY.md`](GLOSSARY.md) here. The genre-level rubric it was judged against is the bible in the `focus-kit` repo (`thelemina418/focus-kit`, `BIBLE.md`).
+The pivot settled in a design grilling on 2026-12-05 and adopted the same day by ADR 0016, after a prototype held up in real sessions. It is what the rewrite is designed against. The game as built is still described by the root `GLOSSARY.md`, `PRODUCT.md`, the specs and ADRs 0001–0015 until the rewrite replaces it. The rewrite's language is in [`GLOSSARY.md`](GLOSSARY.md) here. The genre-level rubric it was judged against is the bible in the `focus-kit` repo (`thelemina418/focus-kit`, `BIBLE.md`).
 
 ## Why
 
@@ -37,8 +37,23 @@ Real hours buy options, honey buys strength, jelly buys permanence. Draft planet
 - **Cut as mechanics**: the zodiac, paths, qi elements, principles, decans, Hour, Dignity, the arcs as player-facing gates. The Tree and the qliphoth survive as names.
 - **From today's save**: habits, focus history, intentions and planet levels carry over; past deeds (Abyss crossed, Stone made, shells fallen) become achievements; royal jelly, the Queen row, the Stone and arc state are retired.
 
+## The prototype and its verdict
+
+A throwaway prototype (branch `prototype/ambient-hive`, `prototypes/ambient-hive/`): one shell, two castes, two building kinds, deposits, push back, the three order dials; no planets, Queen or vows. It asked: is the glance worth giving, is the change worth coming back to, and does tending feel like rewriting orders rather than rearranging pieces?
+
+**Verdict, 2026-12-05: the idea holds.** Watching the hive move and cells fall beside work held the author's attention without taking it. The return report made sense and did its job. Tending was mostly buying strength, with the orders and caste mix changed a few times. The push direction barely changes the pace, but the agency felt good: pushing toward the heart took it earlier than pushing wide would have.
+
+What the rewrite must do differently:
+
+- **Bees keep a post and travel.** The prototype re-placed each bee every second, so dots looped and jumped between distant cells. In the rewrite a bee holds an assignment and moves along the ground to it, so motion means something at a glance.
+- **Show the contest before the cell falls.** It was hard to tell what the soldiers faced until a cell started to fall. Every cell on the front should show, from the first second, how hard it holds against how hard it is struck.
+- **Growth within a session cannot depend on ground taken.** When the brood's room came from ground, a stalled front froze everything until tending. Hatching, not room, has to limit the brood, so a stalled hive still grows and the line creeps forward.
+- **Bees strike only ground they could hold.** Letting them take ground the shell would retake made the front flicker hundreds of times a session. A stall should be a calm front with a readable reason.
+- **Keep small agency even where it isn't the pace lever.** The push direction stays for the choice it gives, not its numbers.
+- **Watch tending's balance.** Buying strength dominated tending. If it stays dominant, tending drifts back to a shop and away from composition (bible principle 4); orders and buildings need decisions worth revisiting.
+
 ## Next
 
-1. The current game is frozen and stays playable. No feature work, including the deploy-on-conquest patch.
-2. A throwaway prototype, `prototypes/ambient-hive/`, played by the author over three to five real sessions: one shell, two castes, two building kinds, deposits, push back, the three order dials; no planets, Queen or vows. It answers one question: is the glance worth giving, is the change worth coming back to, and does tending feel like rewriting orders rather than rearranging pieces?
-3. If it holds, an ADR adopts the pivot, the draft glossary becomes binding, and the shared kernel (sessions, breathers, honesty, habits, saves, the pace runner) is extracted as the rewrite needs it.
+1. The game as built stays playable and frozen. No feature work, including the deploy-on-conquest patch.
+2. Specs for the rewrite, written against this document, its glossary and the bible, in sequenced chunks that each leave the game playable.
+3. The shared kernel (sessions, breathers, honesty, habits, saves, the pace runner) is extracted from the current code as the rewrite needs it, into `focus-kit` once a second game uses it.

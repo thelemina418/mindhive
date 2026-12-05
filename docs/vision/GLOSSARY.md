@@ -1,6 +1,6 @@
-# Mindhive, the next design (draft)
+# Mindhive, the rewrite
 
-The language of the proposed pivot: a hive that expands from its Heart into stronger and stronger shells, playing itself out during focus sessions. A draft context: nothing here binds code or copy until the pivot is adopted. The root `GLOSSARY.md` still governs the game as built.
+The language of the rewrite adopted by ADR 0016: a hive that expands from its Heart into stronger and stronger shells, playing itself out during focus sessions. It binds new design work and the rewrite's code and copy. The root `GLOSSARY.md` still governs the game as built, until the rewrite replaces it.
 
 ## Language
 
