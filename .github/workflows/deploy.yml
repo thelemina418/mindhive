@@ -1,8 +1,10 @@
 # Deploys, per ADR 0008 (docs/adr/0008-release-channels-promote-tested-build.md).
 #
-# Next (next.mindhive.thelemina.dev): every push to master is tested, built
-# here, deployed to Vercel's production target WITHOUT the production
-# domains (--skip-domain), and aliased to the Next domain.
+# Next (next.mindhive.thelemina.dev): every push to master is smoke-tested
+# (check and fast; the master ruleset already required check, fast and pace
+# on the PR, so pace isn't re-run here), built here, deployed to Vercel's
+# production target WITHOUT the production domains (--skip-domain), and
+# aliased to the Next domain.
 #
 # Production (mindhive.thelemina.dev): publishing a GitHub Release (not a
 # draft or pre-release) tagged vX.Y.Z, matching package.json, promotes the
@@ -46,7 +48,8 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - run: npm run test:all
+      - run: npm run check
+      - run: npm test
       - name: Build with Vercel
         run: |
           npx --yes "$VERCEL_CLI" pull --yes --environment=production --token="$VERCEL_TOKEN"

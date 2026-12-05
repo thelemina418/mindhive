@@ -6,9 +6,12 @@
 #
 # pace (`npm run test:pace`) runs only on PRs to master and by hand
 # (`gh workflow run ci.yml --ref <branch>`), not on every push: the repo is
-# private and a pace run costs about an hour of billed Actions minutes, so a
-# ticket triggers it when its change can move pace (docs/agents/workflow.md)
-# and the PR gates on it.
+# private and a pace run is long, so a ticket triggers it when its change can
+# move pace (docs/agents/workflow.md) and the PR gates on it.
+#
+# pace runs on Ubicloud, not GitHub's runners (thelemina ADR 0003: long
+# private jobs go there). Set the repo variable PACE_RUNNER to ubuntu-latest
+# to move it back to GitHub without a commit, e.g. while Ubicloud is down.
 #
 # The three jobs run in parallel. A newer run on the same ref cancels the
 # older one. This workflow never deploys and has no Vercel secrets; deploy.yml
@@ -54,7 +57,7 @@ jobs:
 
   pace:
     if: github.event_name != 'push'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.PACE_RUNNER || 'ubicloud-standard-4' }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
