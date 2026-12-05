@@ -85,7 +85,7 @@ describe('auto-swarm', () => {
     expect(apply(focusing(citrinitas), { type: 'endFocus', at: 1 }).swarms).toBe(citrinitas.swarms);
   });
 
-  it('resets and keeps what a manual swarm with the same buys does, and auto-buy spends the new hive’s starting honey', () => {
+  it('resets and keeps what a manual swarm with the same buys does, and auto-buy runs on the new hive, keeping its starting honey while nothing laid adds honey/s (#209)', () => {
     // Starting honey level 2: each new hive opens with 400 honey.
     const before = { ...rubedo(), queen: { startingHoney: 2 } };
     const ended = apply(focusing(before), { type: 'endFocus', at: 1 });
@@ -96,8 +96,8 @@ describe('auto-swarm', () => {
     for (const item of [...SWARM.resets, ...SWARM.keeps]) expect(item.part(ended)).toEqual(item.part(manual));
     expect(ended.seed).toBe(manual.seed);
     expect(ended.hive).toEqual(manual.hive);
-    expect(Object.keys(ended.elements).length).toBeGreaterThan(0);
-    expect(toNumber(ended.honey)).toBeLessThan(400);
+    expect(ended.elements).toEqual({});
+    expect(toNumber(ended.honey)).toBeCloseTo(400);
   });
 
   it('passes through the bivouac, buying the Queen row and founding the next hive', () => {

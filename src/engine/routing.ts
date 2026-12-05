@@ -262,12 +262,14 @@ function compute(hive: Hive, elements: ElementLevels, zodiac: SignLevels, queenL
     if (at !== null) routes[at] = { source, cells, tints };
   }
   if (!hive.target) return { honey, spirit, tide, diversion: {}, forgone: ZERO, routes, paths, byCell, bySource, walks: records };
-  // What the target costs: the same layout's honey without it.
-  const untargeted = compute({ ...hive, target: null }, elements, zodiac, queenLevels, fixing, arc, multiplier, tithe, dignity, vowConquest);
+  // The same layout with no target, for what the target costs: routed only when read, as auto-buy weighs honey alone (#209).
+  const untargeted = () => compute({ ...hive, target: null }, elements, zodiac, queenLevels, fixing, arc, multiplier, tithe, dignity, vowConquest);
   // Wards (#197): a warded target turns away qi diverted by too few glyphs at once, and it flows on to the Heart as with no target.
-  if (wardRefuses(hive, hive.target, Object.values(byCell).filter((c) => gt(c.diverted, 0)).length)) return { ...untargeted, diversion: { [keyOf(hive.target)]: ZERO } };
+  if (wardRefuses(hive, hive.target, Object.values(byCell).filter((c) => gt(c.diverted, 0)).length)) return { ...untargeted(), diversion: { [keyOf(hive.target)]: ZERO } };
   const diversion = { [keyOf(hive.target)]: diverting };
-  return { honey, spirit, tide, diversion, forgone: sub(untargeted.honey, honey), routes, paths, byCell, bySource, walks: records };
+  let forgone: Num | undefined;
+  const rates = { honey, spirit, tide, diversion, routes, paths, byCell, bySource, walks: records };
+  return { ...rates, get forgone() { return (forgone ??= sub(untargeted().honey, honey)); } };
 }
 
 /** A factor noted before the walk: a path's at emission. */

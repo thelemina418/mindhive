@@ -66,7 +66,7 @@ export { fillStone, intoTheStone, STAGES, stageSize, stoneOpen, stoneFilled, sto
 export { multiplicatio, type Multiplicatio } from './multiplicatio';
 export { dignityFactor, dignityPlanets, nextDignity, planetDignity, type DignityStep, type PlanetDignity } from './dignity';
 export { planetStanding, type PlanetStanding } from './standing';
-export { autoBuy, buyCheapest, cheapestElementLevels } from './auto-buy';
+export { autoBuy, buyBest, buyCheapest, cheapestElementLevels } from './auto-buy';
 export { spiritForms } from './meeting';
 export { hasSwarmed, stoneMade } from './progress';
 export { planetRectification, planetRectified, rectifiedLevels, signRectified } from './rectified';
