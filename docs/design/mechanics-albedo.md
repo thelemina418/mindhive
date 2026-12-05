@@ -38,7 +38,7 @@ The current values of `TUNING.resistance.Albedo`, each × `swarmFactor`^swarms. 
 - A Thoth glyph links to the cell two steps away along any of the six directions when the cell between is **free**: open, empty and within the arc's radius. A qliphah, an occupied cell, the Heart or an unmapped cell cannot be jumped, and only one cell is ever jumped.
 - The link runs both ways (Thoth may be either end) and is one step long: the jumped cell counts as distance 0. It is not on the route, so it has no drain and diverts nothing.
 - A Thoth jump counts as bordering for paths (spec 15): the glyphs at its two ends touch, as if side by side. Routing steps by the same rule (`src/engine/reach.ts`).
-- Among equal routes, adjacent steps are tried before jumps, each in E, NE, NW, W, SW, SE order.
+- Among equal routes, the one past the target comes first, then the least drained, as in Nigredo (`mechanics-nigredo.md`, #186); after those, adjacent steps are tried before jumps, each in E, NE, NW, W, SW, SE order.
 - Thoth is otherwise Hermes: Mercury passes qi without loss.
 - Inspector line: `Conducts across one empty cell in a straight line`.
 
@@ -56,7 +56,7 @@ The current values of `TUNING.resistance.Albedo`, each × `swarmFactor`^swarms. 
 
 - A Helios glyph links along each of the six directions to the first cell past a straight run of one or more **free** cells (open, empty, within the arc's radius): a glyph, a sigil or the Heart. A qliphah, an unmapped cell or the radius ends the run without a link a route can use.
 - The link runs both ways (Helios may be either end) and is one step long: the cells crossed count as distance 0, are not on the route, and drain and divert nothing.
-- Routing and path reach step by the same rule as Thoth (`stepsOn` in `src/engine/reach.ts`). Among equal routes, adjacent steps come before lines, each in E, NE, NW, W, SW, SE order.
+- Routing and path reach step by the same rule as Thoth (`stepsOn` in `src/engine/reach.ts`). Among equal routes, the one past the target comes first, then the least drained (#186); after those, adjacent steps come before lines, each in E, NE, NW, W, SW, SE order.
 - Helios is otherwise Sol: emits `TUNING.solEmission` raw qi/s, multiplies passing qi ×`TUNING.sulphur`, and Ayin boosts its emission. It takes ☉'s ruler multiplier once per route like every glyph (ADR 0004). It adds no multiplier of its own, so nothing compounds with route length.
 - Inspector line: `Shines straight across empty cells to the next glyph or the Heart`.
 

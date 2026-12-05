@@ -294,7 +294,7 @@ const NO_QUEEN: QueenLevels = {};
 /** The decan levels of a state that holds none: the cache key for every such state. */
 const NO_DECANS: DecanLevels = {};
 
-/** The cache's last key: the mode and the state's arc (whether Spirit forms, which paths may be active). */
+/** The cache's last key: the mode, the state's arc (whether Spirit forms, which paths may be active), the Stones made, the tithe and the vows' conquest factor (Weight's reward, #198). */
 type ModeKey = `${Producing}:${BuiltArc}:${number}:${Tithe}:${number}`;
 
 /** Each planet's Dignity factor on a route through its glyphs, absent for ×1. */
@@ -342,7 +342,7 @@ export function hiveRates(
     readonly stonesMade?: number;
     readonly tithe?: Tithe;
     readonly dignity?: GameState['dignity'];
-    readonly vows?: Pick<GameState['vows'], 'rewards'>;
+    readonly vows: Pick<GameState['vows'], 'rewards'>;
   },
   mode: Producing = 'focus',
 ): HiveRates {

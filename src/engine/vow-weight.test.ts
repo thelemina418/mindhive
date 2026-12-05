@@ -1,7 +1,7 @@
 /** The Weight vow (spec 17, #198): every resistance multiplied; fulfilled, a permanent conquest multiplier apart from the Queen row's. */
 import { describe, expect, it } from 'vitest';
 import { foundedHive, hiveRates, keyOf, neighbours, TUNING, type GameState, type Hive } from './engine';
-import { acted, all, cleared, inBivouac, laid, scenario, targeting, unsealed, vowed, vowsSetAside, type Step } from './scenario.test-helper';
+import { acted, all, cleared, edited, inBivouac, laid, scenario, targeting, unsealed, vowed, vowsSetAside, withQueen, type Step } from './scenario.test-helper';
 
 const { resistance, conquest } = TUNING.vows.Weight;
 
@@ -33,6 +33,12 @@ describe('the hardship: every resistance multiplied', () => {
 const rewarded = (): GameState =>
   scenario(unsealed('Mercury', 'Venus'), inBivouac(), vowed('Weight'), acted({ type: 'found', at: 0 }), cleared, all(inBivouac(), vowsSetAside('Weight'), acted({ type: 'found', at: 0 })));
 
+/** The very same hive with the reward taken away: a state play cannot reach, to compare against. */
+const unrewarded: Step = edited((s) => ({ ...s, vows: { ...s.vows, rewards: [] } }));
+
+/** The Queen row's conquest bought to level 2. */
+const conquestTwo = withQueen({ conquest: 2 });
+
 describe('the reward: a permanent conquest multiplier', () => {
   /** The qi/s diverted into an unlocked qliphah beside a Sol laid at 1,0, targeted. */
   const diverted = (s: GameState): number => {
@@ -46,17 +52,16 @@ describe('the reward: a permanent conquest multiplier', () => {
   it('fulfilled, Weight multiplies the qi diverted into every target, and stacks with the Queen row’s', () => {
     const s = rewarded();
     expect(s.vows.rewards).toEqual(['Weight']);
-    const without = { ...s, vows: { ...s.vows, rewards: [] } };
+    const without = unrewarded(s);
     const base = diverted(without);
     expect(base).toBeGreaterThan(0);
     expect(diverted(s)).toBeCloseTo(base * conquest);
-    const queen = { ...s.queen, conquest: 2 };
-    expect(diverted({ ...s, queen })).toBeCloseTo(diverted({ ...without, queen }) * conquest);
+    expect(diverted(conquestTwo(s))).toBeCloseTo(diverted(conquestTwo(without)) * conquest);
   });
 
   it('touches neither honey nor Tide', () => {
     const s = rewarded();
-    const without = { ...s, vows: { ...s.vows, rewards: [] } };
+    const without = unrewarded(s);
     expect(hiveRates(s).honey.toNumber()).toBe(hiveRates(without).honey.toNumber());
     expect(hiveRates(s).tide.toNumber()).toBe(hiveRates(without).tide.toNumber());
   });

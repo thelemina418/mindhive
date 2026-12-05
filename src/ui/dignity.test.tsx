@@ -1,14 +1,16 @@
 /** Dignity in the UI (spec 14): the honey breakdown, the standing modifiers, the planet Inspector and the Swarm dialog. */
 import { describe, expect, it } from 'vitest';
 import { heartReadout, inspectPlanet, jellyReadout } from './inspectReadouts';
-import { scenario, withDignity } from '../engine/scenario.test-helper';
-import { apply, hiveRates, initialState, SWARM, type Action, type GameState, type Hex } from '../engine/engine';
+import { acted, scenario, withDignity } from '../engine/scenario.test-helper';
+import { hiveRates, initialState, SWARM, type Action, type GameState, type Hex } from '../engine/engine';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
 const place = (variety: 'Sol' | 'Luna', cell: Hex): Action => ({ type: 'place', variety, cell, at: 0 });
-/** The first hive, Sol on B behind Luna on A, with 3 hours of ☽ Dignity: log₂ 4 = 2, so ×(1 + 2k). */
-const dignified = (): GameState => ({ ...[place('Sol', B), place('Luna', A)].reduce(apply, initialState()), dignity: { Moon: 3 * 3600 } });
+/** The first hive, Sol on B behind Luna on A. */
+const laidOut = acted(place('Sol', B), place('Luna', A));
+/** That hive with 3 hours of ☽ Dignity: log₂ 4 = 2, so ×(1 + 2k). */
+const dignified = (): GameState => scenario(laidOut, withDignity({ Moon: 3 * 3600 }));
 
 describe('Dignity in the UI', () => {
   it('the honey breakdown shows ☽’s Dignity factor on the route through its glyph', () => {
@@ -17,12 +19,12 @@ describe('Dignity in the UI', () => {
   });
 
   it('the breakdown shows no Dignity line in a hive without it', () => {
-    const s = { ...dignified(), dignity: {} };
+    const s = scenario(laidOut);
     expect(heartReadout(s, hiveRates(s)).routes.every((r) => r.dignity === '—')).toBe(true);
   });
 
   it('the standing modifiers list every planet’s Dignity on one line, its factor and hours this hive', () => {
-    expect(jellyReadout({ ...initialState(), dignity: { Moon: 3 * 3600, Mars: 1800 } }).standing).toContain('Dignity · ♂ ×1.05 · 0.5h · ☽ ×1.2 · 3.0h this hive');
+    expect(jellyReadout(scenario(withDignity({ Moon: 3 * 3600, Mars: 1800 }))).standing).toContain('Dignity · ♂ ×1.05 · 0.5h · ☽ ×1.2 · 3.0h this hive');
     expect(jellyReadout(initialState()).standing.some((l) => l.includes('Dignity'))).toBe(false);
   });
 
@@ -53,7 +55,7 @@ describe('Dignity in the UI', () => {
     for (const p of ['Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Sun'] as const) {
       expect(inspectPlanet(p, s).some((l) => l.startsWith('Dignity')), p).toBe(true);
     }
-    expect(inspectPlanet('Sun', { ...s, dignity: { Sun: 3 * 3600 } })).toContain('Dignity ×1.2 · 3.0 h this hive · next ×1.3 in 4.0 h · cleared by a swarm');
+    expect(inspectPlanet('Sun', scenario(withDignity({ Sun: 3 * 3600 })))).toContain('Dignity ×1.2 · 3.0 h this hive · next ×1.3 in 4.0 h · cleared by a swarm');
     expect(inspectPlanet('Saturn', s)).toContain('Dignity none · no habit');
   });
 

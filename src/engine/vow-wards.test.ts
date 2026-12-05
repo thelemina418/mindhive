@@ -73,6 +73,17 @@ describe('the ward rule', () => {
     ).toBe(true);
   });
 
+  it('a Conduit beside a warded target counts as no glyph diverting: one glyph and a Conduit are refused', () => {
+    // The Sol's route runs through the Conduit, both beside the target; only the Sol diverts.
+    const withConduit = { '2,-1': 'Sol', '1,0': 'Conduit' } as const;
+    const plain = scenario(unsealed('Mercury'), laid(withConduit), targeting(NE));
+    const { byCell } = hiveRates(plain);
+    expect(gt(byCell['1,0']!.through, 0)).toBe(true);
+    expect(Object.values(byCell).filter((c) => gt(c.diverted, 0))).toHaveLength(1);
+    const ward = scenario(unsealed('Mercury'), laid(withConduit), wardOn(NE), targeting(NE));
+    expect(eq(hiveRates(ward).diversion[keyOf(NE)]!, 0)).toBe(true);
+  });
+
   it('a warded target takes diverted qi while two glyphs divert into it at once, as an unwarded one would', () => {
     const plain = hiveRates(scenario(laid(two), targeting(NE)));
     const rates = hiveRates(scenario(laid(two), wardOn(NE), targeting(NE)));

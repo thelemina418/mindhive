@@ -196,6 +196,6 @@ export function found(state: GameState): GameState {
   if (!state.bivouac) return state;
   // The bivouac ends: from here a planet takes a new habit only if it holds none and has held none since.
   const heldSinceBivouac = activeHabits(state).map((h) => h.planet);
-  const founding = withRewards(state);
-  return { ...founding, bivouac: false, heldSinceBivouac, hive: foundedHive(founding), honey: queenEffect(state.queen, 'startingHoney') };
+  // `foundedHive` puts the rewards in effect for the hive itself; the state keeps them too.
+  return { ...withRewards(state), bivouac: false, heldSinceBivouac, hive: foundedHive(state), honey: queenEffect(state.queen, 'startingHoney') };
 }

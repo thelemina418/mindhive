@@ -26,7 +26,7 @@ export interface PlanetStanding {
   /** Whether its averse shell has fallen this hive, and the factor that gives (×1 when not). */
   readonly rectified: boolean;
   readonly rectification: number;
-  /** Its Dignity this hive: hours, factor, and the next step with the hours it is reached at (null once there is none). */
+  /** Its Dignity this hive: hours, factor, and the next step with the hours it is reached at (null once there is none: never on today's curve, which has no last step; ready for #192's). */
   readonly dignity: {
     readonly hours: number;
     readonly factor: number;
