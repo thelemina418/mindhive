@@ -205,11 +205,11 @@ describe('inspect', () => {
   });
 });
 
-describe('inspect with sign levels', () => {
-  it('with Leo 1 on the first hive, reads the multiplied rates hiveRates reports', () => {
-    // Sol: 1 ×2 ×1.25 = 2.5, drained 10% → 2.25 into Luna; 1.26 honey/s at the Heart.
-    const s = { ...run(initialState(), place('Sol', B), place('Luna', A)), zodiac: { Leo: 1 } };
-    expect(readout(A, s)[2]).toBe('On route from Sol · 2.2 qi/s through');
+describe('inspect with element levels', () => {
+  it('with 🜄 1 on the first hive, reads the multiplied rates hiveRates reports', () => {
+    // Sol: 1 ×2 = 2, drained 10% → 1.8 into Luna; 1.008 Water qi/s ×1.25 = 1.26 honey/s at the Heart.
+    const s = { ...run(initialState(), place('Sol', B), place('Luna', A)), elements: { Water: 1 } };
+    expect(readout(A, s)[2]).toBe('On route from Sol · 1.8 qi/s through');
     expect(readout(B, s)[3]).toBe('Honey · 1.2/s from this source');
     expect(readout({ q: 0, r: 0 }, s)[0]).toMatch(/· 1\.2\/s$/);
   });
@@ -220,49 +220,34 @@ describe('inspectSign', () => {
     expect(inspectSign('Scorpio', initialState())).toEqual(['♏ Scorpio · ruled by ♂ · sealed']);
   });
 
-  it('shows an open sign’s readout, its ruler’s multiplier and its triplicity’s honey bonus', () => {
+  it('shows an open sign’s readout, then its ruler and element: no multiplier on its ruler and no honey bonus (ADR 0015)', () => {
     const s = { ...initialState(), zodiac: { Leo: 3 } };
-    expect(inspectSign('Leo', s)).toEqual(['♌ Leo · 3 · 205', 'Adds no honey/s on this layout', 'Every route through a ☉ glyph ×1.75 · 0/0 routes', '+25% for each level of a ☉ sign', '🜂 Fire honey +30%']);
-  });
-
-  it('counts the whole triplicity in the honey bonus, and an unbought sign as ×1', () => {
-    const s = { ...initialState(), zodiac: { Leo: 2, Aries: 1 } };
-    expect(inspectSign('Cancer', s)).toEqual(['♋ Cancer · 0 · 80', 'Adds no honey/s on this layout', 'Every route through a ☽ glyph ×1 · 0/0 routes', '+25% for each level of a ☽ sign', '🜄 Water honey +0%']);
-    expect(inspectSign('Leo', s)[4]).toBe('🜂 Fire honey +30%');
-  });
-
-  it('says in plain words which routes a sign multiplies, and how many of them pass its ruler: ☽ on 1 of 2', () => {
-    // Sol on B routes through Luna on A; Sol on C beside the Heart passes no ☽.
-    const C: Hex = { q: 0, r: 1 };
-    const base = initialState();
-    const s0 = { ...base, zodiac: { Cancer: 3 }, hive: { ...base.hive, cells: { ...base.hive.cells, [keyOf(C)]: { kind: 'open' as const } }, allowance: { planets: { Sun: 2, Moon: 1 }, sigils: {} } } };
-    const s = run(s0, place('Sol', B), place('Luna', A), place('Sol', C));
-    expect(inspectSign('Cancer', s).slice(2, 4)).toEqual(['Every route through a ☽ glyph ×1.75 · 1/2 routes', '+25% for each level of a ☽ sign']);
-    expect(inspectSign('Leo', s)[2]).toBe('Every route through a ☉ glyph ×1 · 2/2 routes');
+    expect(inspectSign('Leo', s)).toEqual(['♌ Leo · 3 · 205', 'Adds no honey/s on this layout', 'Ruled by ☉ · 🜂 Fire']);
+    expect(inspectSign('Cancer', s)).toEqual(['♋ Cancer · 0 · 80', 'Adds no honey/s on this layout', 'Ruled by ☽ · 🜄 Water']);
   });
 });
 
 describe('the honey breakdown (spec 12)', () => {
   const C: Hex = { q: 0, r: 1 };
-  /** The first hive with C opened, room for two ☉ and a ☽, and ☽ at Cancer 3. */
+  /** The first hive with C opened, room for two ☉ and a ☽, and 🜄 at level 3. */
   const roomy = (): GameState => {
     const base = initialState();
-    return { ...base, zodiac: { Cancer: 3 }, hive: { ...base.hive, cells: { ...base.hive.cells, [keyOf(C)]: { kind: 'open' } }, allowance: { planets: { Sun: 2, Moon: 1 }, sigils: {} } } };
+    return { ...base, elements: { Water: 3 }, hive: { ...base.hive, cells: { ...base.hive.cells, [keyOf(C)]: { kind: 'open' } }, allowance: { planets: { Sun: 2, Moon: 1 }, sigils: {} } } };
   };
 
   it('groups Sol on B through Luna on A: sources, a route row a planet, along, lost, at the Heart and the paths', () => {
-    // Sol: 1 ×2, drained 10%; Luna fixes 30%, ☽ ×1.75, drained 20%; Cancer's Water +30%: 1 × 2 × 0.7 × 1.75 × 0.72 × 1.3 = 2.29.
-    const s = run({ ...initialState(), zodiac: { Cancer: 3 } }, place('Sol', B), place('Luna', A));
+    // Sol: 1 ×2, drained 10%; Luna fixes 30%, drained 20%; 🜄 3 makes Water ×1.75: 1 × 2 × 0.7 × 0.72 × 1.75 = 1.76.
+    const s = run({ ...initialState(), elements: { Water: 3 } }, place('Sol', B), place('Luna', A));
     expect(heartReadout(s, hiveRates(s))).toEqual({
       sources: '1 ☉ · 1.0 qi/s',
       routes: [
-        { planet: '☉', signs: '×1', decans: '—', rectified: '—', dignity: '—', routes: '1/1' },
-        { planet: '☽', signs: '×1.75', decans: '—', rectified: '—', dignity: '—', routes: '1/1' },
+        { planet: '☉', decans: '—', rectified: '—', dignity: '—', routes: '1/1' },
+        { planet: '☽', decans: '—', rectified: '—', dignity: '—', routes: '1/1' },
       ],
       noRoute: null,
       along: ['Sulphur ×2 on the longest route'],
       lost: ['Tide −30%', 'Drain −28%'],
-      atHeart: ['🜄 ×1.3'],
+      atHeart: ['🜄 ×1.75'],
       paths: ['Samekh'],
     });
   });
@@ -280,30 +265,31 @@ describe('the honey breakdown (spec 12)', () => {
       sources: { count: 2, byPlanet: { Sun: 2 }, qi: D(2) },
       routes: 2,
       rows: [
-        { factor: { part: 'signs', planet: 'Sun' }, effect: 1, routes: 2, nominal: 1.5 },
+        { factor: { part: 'through', planet: 'Sun' }, effect: 1, routes: 2, nominal: 1 },
         { factor: { part: 'shapes', planet: 'Sun' }, effect: 1.1, routes: 1, nominal: 1.2 },
         { factor: { part: 'dignity', planet: 'Sun' }, effect: 1.2, routes: 2, nominal: 1.2 },
       ],
       elements: [],
       honey: D(3),
     } as const satisfies HoneyBreakdown;
-    expect(routeRows(b)).toEqual([{ planet: '☉', signs: '×1.5', decans: '×1.2 on 1', rectified: '—', dignity: '×1.2', routes: '2/2' }]);
+    expect(routeRows(b)).toEqual([{ planet: '☉', decans: '×1.2 on 1', rectified: '—', dignity: '×1.2', routes: '2/2' }]);
   });
 
   it('draws the Routes as a table with header cells, its paths as letter buttons that open the path', () => {
-    const s = run({ ...initialState(), zodiac: { Cancer: 3 } }, place('Sol', B), place('Luna', A));
+    const s = run({ ...initialState(), elements: { Water: 3 } }, place('Sol', B), place('Luna', A));
     const opened: string[] = [];
     const html = render(<Inspector state={s} rates={hiveRates(s)} inspected={{ q: 0, r: 0 }} dispatch={() => {}} now={() => 0} onPath={(p) => opened.push(p)} />);
     // Its caption names it for a screen reader; on screen its small-caps head row heads it, a line saved (#141).
     expect(html).toMatch(/<table[^>]*>\s*<caption class="visually-hidden">Routes<\/caption>/);
-    expect(html).toMatch(/<th[^>]*scope="col"[^>]*>Signs<\/th>/);
+    expect(html).toMatch(/<th[^>]*scope="col"[^>]*>Decans<\/th>/);
+    expect(html).not.toMatch(/>Signs<\/th>/);
     expect(html).toMatch(/<th[^>]*scope="row"[^>]*>☉︎?<\/th>/);
     expect(html).toMatch(/<button[^>]*aria-label="Samekh"[^>]*>ס<\/button>/);
     expect(html).not.toMatch(/ {2}/);
   });
 
   it('reads in one line a group, a table row a planet: about twelve lines in an Albedo hive', () => {
-    const s = run({ ...initialState(), zodiac: { Cancer: 3 } }, place('Sol', B), place('Luna', A));
+    const s = run({ ...initialState(), elements: { Water: 3 } }, place('Sol', B), place('Luna', A));
     const html = render(<Inspector state={s} rates={hiveRates(s)} inspected={{ q: 0, r: 0 }} dispatch={() => {}} now={() => 0} />);
     const lines = [...html.matchAll(/<(p|tr|caption(?![^>]*visually-hidden))\b/g)];
     // Heart and Honey, Sources, the Routes head row and two planets, Along, Lost, At Heart, Paths.
@@ -324,15 +310,15 @@ describe('the honey breakdown (spec 12)', () => {
   });
 });
 
-describe('the Inspector’s triplicity line (#80)', () => {
+describe('the Inspector’s sign element line (#80)', () => {
   const html = (sign: 'Leo' | 'Cancer' | 'Gemini' | 'Taurus', s: GameState) =>
     render(<Inspector state={s} rates={hiveRates(s)} inspected={sign} dispatch={() => {}} now={() => 0} />);
 
-  it('draws each triplicity’s element symbol in its element’s hue, the rest of the line gold', () => {
+  it('draws each sign’s element symbol in its element’s hue, the rest of the line gold', () => {
     const s = { ...initialState(), unsealed: ['Mercury', 'Venus'] as const, zodiac: { Leo: 3 } } as GameState;
-    const cases = { Leo: ['fire', '🜂', 'Fire honey +30%'], Cancer: ['water', '🜄', 'Water honey +0%'], Gemini: ['air', '🜁', 'Air honey +0%'], Taurus: ['earth', '🜃', 'Earth honey +0%'] } as const;
+    const cases = { Leo: ['fire', '🜂', 'Fire'], Cancer: ['water', '🜄', 'Water'], Gemini: ['air', '🜁', 'Air'], Taurus: ['earth', '🜃', 'Earth'] } as const;
     for (const [sign, [cls, symbol, rest]] of Object.entries(cases)) {
-      expect(html(sign as keyof typeof cases, s), sign).toContain(`<p><span class="element ${cls}">${symbol}</span> ${rest}</p>`);
+      expect(html(sign as keyof typeof cases, s), sign).toContain(`<span class="element ${cls}">${symbol}</span> ${rest}</p>`);
     }
   });
 

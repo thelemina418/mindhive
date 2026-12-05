@@ -222,13 +222,13 @@ describe('a sign in the Inspector', () => {
     expect(ui(s, inspected).lines).toEqual(['♏\uFE0E Scorpio · ruled by ♂ · sealed']);
   });
 
-  it('shows a clicked open sign’s four lines, unaffordable or not', () => {
+  it('shows a clicked open sign’s two lines, its readout then its ruler and element, unaffordable or not', () => {
     const inspected = signal<Inspected | null>(null);
     const s = holding(100, { ...initialState(), zodiac: { Leo: 3 } });
     ui(s, inspected).click('Leo');
-    expect(ui(s, inspected).lines).toEqual(['♌\uFE0E Leo · 3 · 205', 'Adds no honey/s on this layout', 'Every route through a ☉ glyph ×1.75 · 0/0 routes', '+25% for each level of a ☉ sign', '🜂 Fire honey +30%']);
+    expect(ui(s, inspected).lines).toEqual(['♌\uFE0E Leo · 3 · 205', 'Adds no honey/s on this layout', 'Ruled by ☉ · 🜂 Fire']);
     ui(s, inspected).click('Cancer');
-    expect(ui(s, inspected).lines).toEqual(['♋\uFE0E Cancer · 0 · 80', 'Adds no honey/s on this layout', 'Every route through a ☽ glyph ×1 · 0/0 routes', '+25% for each level of a ☽ sign', '🜄 Water honey +0%']);
+    expect(ui(s, inspected).lines).toEqual(['♋\uFE0E Cancer · 0 · 80', 'Adds no honey/s on this layout', 'Ruled by ☽ · 🜄 Water']);
   });
 
   it('still buys an open, affordable sign it selects, and its lines follow the purchase', () => {
@@ -238,7 +238,7 @@ describe('a sign in the Inspector', () => {
     u.click('Leo');
     expect(u.sent).toEqual([{ type: 'buySign', sign: 'Leo', max: false, at: 1234 }]);
     const bought = apply(s, u.sent[0]!);
-    expect(ui(bought, inspected).lines).toEqual(['♌\uFE0E Leo · 1 · 80', 'Adds no honey/s on this layout', 'Every route through a ☉ glyph ×1.25 · 0/0 routes', '+25% for each level of a ☉ sign', '🜂 Fire honey +10%']);
+    expect(ui(bought, inspected).lines).toEqual(['♌\uFE0E Leo · 1 · 80', 'Adds no honey/s on this layout', 'Ruled by ☉ · 🜂 Fire']);
   });
 
   it.each(['onPointerEnter', 'onFocus'])('previews a sign on %s without buying it, affordable or not', (event) => {

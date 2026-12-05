@@ -5,6 +5,9 @@
  */
 import { allowedPlanets, hiveRates, levelsOf, planetAllowance, type GameState } from '../engine/engine';
 
+/** The element levels held, summed. */
+const elementLevelsOf = (s: GameState): number => Object.values(s.elements).reduce((sum, n) => sum + (n ?? 0), 0);
+
 /** What the checks read from one tending. */
 export interface TendingRecord {
   /** Credited hours at the tending. */
@@ -13,7 +16,7 @@ export interface TendingRecord {
   readonly openCells: number;
   /** The glyph allowance summed over planets (sigils not counted). */
   readonly glyphAllowance: number;
-  /** Sign levels bought in the tending. */
+  /** Zodiac levels bought in the tending: element levels and sign levels. */
   readonly levelsBought: number;
   /** How many planets have been unsealed, as of the end of the tending. */
   readonly unsealedCount: number;
@@ -29,7 +32,7 @@ export function tendingRecord(before: GameState, after: GameState): TendingRecor
     hours: after.credited / 3600,
     openCells: Object.values(after.hive.cells).filter((c) => c.kind === 'open').length,
     glyphAllowance: allowedPlanets(after).reduce((sum, p) => sum + planetAllowance(after, p), 0),
-    levelsBought: levelsOf(after.zodiac) - levelsOf(before.zodiac),
+    levelsBought: levelsOf(after.zodiac) - levelsOf(before.zodiac) + elementLevelsOf(after) - elementLevelsOf(before),
     unsealedCount: after.unsealed.length,
     swarms: after.swarms,
     honeyRate: hiveRates(after, 'focus').honey.toNumber(),

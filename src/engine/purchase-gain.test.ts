@@ -5,26 +5,35 @@ import { all, crossed, laid, scenario, swarmed, unsealed, withHoney, withPlanetT
 
 const A: Hex = { q: 1, r: 0 };
 
-/** Sol alone beside the Heart: raw qi through one ☉ glyph, so a ☉ sign touches every route and a ☽ sign none. */
+/** Sol alone beside the Heart: its raw qi arrives untinted, through one ☉ glyph. */
 const LONE_SOL = laid({ [keyOf(A)]: 'Sol' });
+/** Sol on (2,0) behind Luna on A: the qi arrives Water. */
+const WATER = laid({ [keyOf(A)]: 'Luna', '2,0': 'Sol' });
 
 describe('purchaseGain: the honey/s a purchase would add in a focus session on this layout (#201)', () => {
-  it('is 37.5% of the honey/s for ♌ Leo on a lone Sol: ×1.25 on every route through a ☉ glyph, ×1.1 on Fire honey, which raw qi counts as (ADR 0004)', () => {
+  it('is 10% of the honey/s for raw qi’s level on a lone Sol, the slower curve, and nothing for 🜂 (spec 19)', () => {
     const s = scenario(LONE_SOL);
-    expect(toNumber(div(purchaseGain(s, { kind: 'sign', sign: 'Leo' }), focusHoney(s)))).toBeCloseTo(1.25 * 1.1 - 1, 9);
+    expect(toNumber(div(purchaseGain(s, { kind: 'element', element: 'Raw' }), focusHoney(s)))).toBeCloseTo(0.1, 9);
+    expect(toNumber(purchaseGain(s, { kind: 'element', element: 'Fire' }))).toBe(0);
   });
 
-  it('is nothing for ♋ Cancer on a lone Sol: no ☽ glyph and no Water qi on the layout', () => {
-    expect(toNumber(purchaseGain(scenario(LONE_SOL), { kind: 'sign', sign: 'Cancer' }))).toBe(0);
+  it('is 25% of the honey/s for 🜄 where the qi arrives Water, and nothing for raw qi there', () => {
+    const s = scenario(WATER);
+    expect(toNumber(div(purchaseGain(s, { kind: 'element', element: 'Water' }), focusHoney(s)))).toBeCloseTo(0.25, 9);
+    expect(toNumber(purchaseGain(s, { kind: 'element', element: 'Raw' }))).toBe(0);
+  });
+
+  it('is nothing for a sign, which has no effect until it acts by its modality (#207): ♌ Leo on a lone Sol', () => {
+    expect(toNumber(purchaseGain(scenario(LONE_SOL), { kind: 'sign', sign: 'Leo' }))).toBe(0);
   });
 
   it('is the same whether the honey covers the level or not, and spends none', () => {
     const broke = scenario(LONE_SOL, withHoney(0));
     const rich = scenario(LONE_SOL, withHoney(1e6));
-    expect(toNumber(purchaseGain(broke, { kind: 'sign', sign: 'Leo' }))).toBeGreaterThan(0);
-    expect(toNumber(purchaseGain(broke, { kind: 'sign', sign: 'Leo' }))).toBe(toNumber(purchaseGain(rich, { kind: 'sign', sign: 'Leo' })));
+    expect(toNumber(purchaseGain(broke, { kind: 'element', element: 'Raw' }))).toBeGreaterThan(0);
+    expect(toNumber(purchaseGain(broke, { kind: 'element', element: 'Raw' }))).toBe(toNumber(purchaseGain(rich, { kind: 'element', element: 'Raw' })));
     expect(toNumber(broke.honey)).toBe(0);
-    expect(broke.zodiac.Leo ?? 0).toBe(0);
+    expect(broke.elements.Raw ?? 0).toBe(0);
   });
 });
 

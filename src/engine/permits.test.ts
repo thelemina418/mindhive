@@ -89,6 +89,7 @@ const TABLE: { readonly [T in Action['type']]: readonly [Extract<Intent, { type:
   remove: [{ type: 'remove', cell: A }, 'ok', 'focus', 'breather', 'no', 'ok'],
   target: [{ type: 'target', cell: aim }, 'ok', 'focus', 'breather', 'bivouac', 'report'],
   // Swarming leaves no honey, so neither is affordable in the bivouac.
+  buyElement: [{ type: 'buyElement', element: 'Raw', max: false }, 'ok', 'focus', 'breather', 'no', 'report'],
   buySign: [{ type: 'buySign', sign, max: false }, 'ok', 'focus', 'breather', 'no', 'report'],
   buyDecan: [{ type: 'buyDecan', decan: 'Aries I', max: false }, 'ok', 'focus', 'breather', 'no', 'report'],
   // The Queen row is spent in the bivouac and nowhere else.

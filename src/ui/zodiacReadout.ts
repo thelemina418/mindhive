@@ -1,6 +1,7 @@
 /** The zodiac's readouts as text, shared by the Zodiac tab and the Inspector. Signs in them are bare: the view asks for line glyphs (`textPresentation`). */
 import { eq, fmt, fmtRate, lt, type Num } from '../engine/num';
-import { decanCost, decanInfo, PLANET_SYMBOL, purchaseGain, signCost, signInfo, signRectified, TUNING, type Decan, type GameState, type Purchase, type Sign, type SignInfo } from '../engine/engine';
+import { decanCost, decanInfo, elementCost, PLANET_SYMBOL, purchaseGain, signCost, signInfo, signRectified, TUNING, type Decan, type GameState, type LevelledQi, type Purchase, type Sign, type SignInfo } from '../engine/engine';
+import { ELEMENT_SYMBOL } from './format';
 import { gainLabel } from './preview';
 
 /** A sign's glyph, as every sign in the Zodiac tab and the Inspector's readouts is written. */
@@ -61,3 +62,17 @@ export function decanReadout(state: GameState, decan: Decan): string {
 
 /** A decan's cell, `☉ 3` (spec 16): its row names the sign, its column the decan and the Inspector its cost, so it reads its ruler and level. */
 export const decanCellReadout = (state: GameState, decan: Decan): string => `${PLANET_SYMBOL[decanInfo(decan).ruler]} ${state.decans[decan] ?? 0}`;
+
+/** An element level's name as the zodiac writes it: its element's symbol and name, `🜂 Fire`, or `Raw qi`, which has no symbol (spec 19). */
+export const elementLabel = (element: LevelledQi): string => (element === 'Raw' ? 'Raw qi' : `${ELEMENT_SYMBOL[element]} ${element}`);
+
+/** An element level's readout, `🜂 Fire · 3 · 205`: its name, level and next cost, as the Inspector shows it. */
+export const elementReadout = (state: GameState, element: LevelledQi): string => `${elementLabel(element)} · ${state.elements[element] ?? 0} · ${cost(elementCost(state, element))}`;
+
+/**
+ * An element level's cell, `🜂 +4.1/s` or `Raw ±0/s`: its symbol (raw qi has
+ * none, so its word) and the honey/s a level would add on this layout (#201),
+ * what the choice turns on. Its level and cost are in its name and the Inspector.
+ */
+export const elementCellReadout = (state: GameState, element: LevelledQi): string =>
+  `${element === 'Raw' ? 'Raw' : ELEMENT_SYMBOL[element]} ${gainLabel(purchaseGain(state, { kind: 'element', element }))}`;

@@ -1,9 +1,9 @@
-/** Zodiac auto-buy (spec 07, #23): Citrinitas buys sign levels itself as honey is credited. */
+/** Zodiac auto-buy (spec 07, #23): Citrinitas buys element levels itself as honey is credited (spec 19). */
 import { describe, expect, it } from 'vitest';
-import { advanceTo, apply, buyCheapest, cheapestOpenSigns, decanCost, DECANS, initialState, type GameState } from './engine';
+import { advanceTo, apply, buyCheapest, cheapestElementLevels, decanCost, DECANS, initialState, type GameState } from './engine';
 import { D, div, gt, gte, pow, toNumber } from './num';
 import { hiddenFocus, startFocus } from './focus.test-helper';
-import { buySign } from './zodiac';
+import { buyElement } from './elements';
 import { budget } from '../test-budget';
 
 /** A fresh game moved into Citrinitas: one swarm made and ♄ unsealed. ♑ and ♒ open, far beyond 200 honey. */
@@ -13,21 +13,22 @@ const citrinitas = (state: GameState = initialState()): GameState => ({ ...state
 const focusing = (state: GameState, honey: number): GameState => ({ ...startFocus(state, 0), honey: D(honey) });
 
 describe('zodiac auto-buy', () => {
-  it('in Citrinitas, buys at a visible session end one level at a time, cheapest first, ties in zodiac order, until none is affordable', () => {
-    // ♌ for 50 (next 80), then ♋ and ♌ tie at 80 and ♋ comes first; 70 left is short of ♌'s 80.
+  it('in Citrinitas, buys at a visible session end one level at a time, cheapest first, ties in the element levels’ order, until none is affordable', () => {
+    // Raw qi for 50 (next 80), then 🜂, 🜄 and raw tie at 80 and 🜂 comes first; 70 left is short of 80.
+    // No sign: a sign has no effect until it acts by its modality (#207).
     const ended = apply(focusing(citrinitas(), 200), { type: 'endFocus', at: 1 });
-    expect(ended.zodiac).toEqual({ Leo: 1, Cancer: 1 });
+    expect(ended.elements).toEqual({ Raw: 1, Fire: 1 });
     expect(toNumber(ended.honey)).toBeCloseTo(70);
   });
 
   it('buys at a breather ending, early or by itself', () => {
     const resting = apply({ ...citrinitas(), banked: 300 }, { type: 'takeBreather', at: 0 });
     const early = apply({ ...resting, honey: D(200) }, { type: 'endBreather', at: 1000 });
-    expect(early.zodiac).toEqual({ Leo: 1, Cancer: 1 });
+    expect(early.elements).toEqual({ Raw: 1, Fire: 1 });
     const clocked = { ...resting, clock: 0 };
     const byItself = advanceTo({ ...clocked, honey: D(200) }, 300_000);
     expect(byItself.session.mode).toBe('tending');
-    expect(byItself.zodiac.Leo).toBeGreaterThan(0);
+    expect(byItself.elements.Raw).toBeGreaterThan(0);
   });
 
   it('buys when a session runs out by itself', () => {
@@ -35,34 +36,34 @@ describe('zodiac auto-buy', () => {
     const s = { ...focusing(citrinitas(), 200), clock: 0, overrun: false };
     const ended = advanceTo(s, 25 * 60_000);
     expect(ended.session.mode).toBe('tending');
-    expect(ended.zodiac.Leo).toBeGreaterThan(0);
+    expect(ended.elements.Raw).toBeGreaterThan(0);
   });
 
   it('with a report owed buys nothing, until it is answered Working', () => {
     const hidden = hiddenFocus(citrinitas(), 0);
     const owed = apply({ ...hidden, honey: D(200) }, { type: 'endFocus', at: 60_000 });
     expect(owed.honesty).not.toBeNull();
-    expect(owed.zodiac).toEqual({});
+    expect(owed.elements).toEqual({});
     const working = apply(owed, { type: 'answerHonesty', working: true, at: 61_000 });
-    expect(working.zodiac).toEqual({ Leo: 1, Cancer: 1 });
+    expect(working.elements).toEqual({ Raw: 1, Fire: 1 });
   });
 
   it('buys nothing when the report is answered Not working, since nothing is credited', () => {
     const hidden = hiddenFocus(citrinitas(), 0);
     const owed = apply({ ...hidden, honey: D(200) }, { type: 'endFocus', at: 60_000 });
-    expect(apply(owed, { type: 'answerHonesty', working: false, at: 61_000 }).zodiac).toEqual({});
+    expect(apply(owed, { type: 'answerHonesty', working: false, at: 61_000 }).elements).toEqual({});
   });
 
   it('buys nothing with the toggle off', () => {
     const ended = apply(focusing({ ...citrinitas(), autoBuy: false }, 200), { type: 'endFocus', at: 1 });
-    expect(ended.zodiac).toEqual({});
+    expect(ended.elements).toEqual({});
     expect(toNumber(ended.honey)).toBe(200);
   });
 
   it('buys nothing before Citrinitas: in Nigredo or Albedo', () => {
     for (const swarms of [0, 1]) {
       const ended = apply(focusing({ ...initialState(), swarms }, 200), { type: 'endFocus', at: 1 });
-      expect(ended.zodiac).toEqual({});
+      expect(ended.elements).toEqual({});
     }
   });
 
@@ -78,10 +79,10 @@ describe('setAutoBuy', () => {
     const rich = { ...citrinitas(), honey: D(200) };
     const off = apply(rich, { type: 'setAutoBuy', on: false, at: 0 });
     expect(off.autoBuy).toBe(false);
-    expect(off.zodiac).toEqual({});
+    expect(off.elements).toEqual({});
     const on = apply(off, { type: 'setAutoBuy', on: true, at: 0 });
     expect(on.autoBuy).toBe(true);
-    expect(on.zodiac).toEqual({});
+    expect(on.elements).toEqual({});
   });
 
   it('changes nothing when the toggle is already so', () => {
@@ -105,9 +106,9 @@ describe('auto-buy past e308 (Multiplicatio, #54)', () => {
   const oneByOne = (state: GameState): GameState => {
     let s = state;
     for (;;) {
-      const [cheapest] = cheapestOpenSigns(s);
+      const [cheapest] = cheapestElementLevels(s);
       if (!cheapest || !gte(s.honey, cheapest.cost)) return s;
-      s = buySign(s, cheapest.sign);
+      s = buyElement(s, cheapest.element);
     }
   };
 
@@ -115,7 +116,7 @@ describe('auto-buy past e308 (Multiplicatio, #54)', () => {
     const s = rich(60);
     const bought = buyCheapest(s);
     const slow = oneByOne(s);
-    expect(bought.zodiac).toEqual(slow.zodiac);
+    expect(bought.elements).toEqual(slow.elements);
     expect(div(bought.honey, slow.honey).toNumber()).toBeCloseTo(1, 6);
   });
 
@@ -123,7 +124,7 @@ describe('auto-buy past e308 (Multiplicatio, #54)', () => {
     const t = performance.now();
     const bought = buyCheapest(rich(20_000));
     expect(performance.now() - t).toBeLessThan(budget(500));
-    for (const { cost } of cheapestOpenSigns(bought)) expect(gt(cost, bought.honey)).toBe(true);
+    for (const { cost } of cheapestElementLevels(bought)) expect(gt(cost, bought.honey)).toBe(true);
     expect(gte(bought.honey, 0)).toBe(true);
   });
 });

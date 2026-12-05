@@ -50,10 +50,9 @@ describe('a meeting', () => {
 });
 
 describe('Spirit at the Heart', () => {
-  it('makes honey with no triplicity bonus, whatever the signs', () => {
+  it('makes honey at ×1, whatever the element levels', () => {
     const s = laid(FOUR);
-    const levels = { Aries: 10, Leo: 10, Sagittarius: 10, Taurus: 10, Virgo: 10, Capricorn: 10, Gemini: 10, Libra: 10, Aquarius: 10, Cancer: 10, Scorpio: 10, Pisces: 10 };
-    const rates = hiveRates({ ...s, zodiac: levels });
+    const rates = hiveRates({ ...s, elements: { Fire: 10, Water: 10, Air: 10, Earth: 10, Raw: 10 } });
     // The Spirit route's honey is its Spirit qi/s, ×1.
     expect(eq(rates.bySource['3,0']!, rates.spirit)).toBe(true);
   });

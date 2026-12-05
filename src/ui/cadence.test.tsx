@@ -197,10 +197,10 @@ describe('App', () => {
       // The bar's two, the ledger's honey, then the planet row's seven, which pick up nothing in focus.
       expect(v.buttons.slice(0, 3)).toEqual(['Pause', 'End', 'Honey · 377 · 1.6/s in focus']);
       expect(v.buttons.slice(3, 10)).toEqual(['☽ Moon · 1 left · Writing · Hour ☽', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 0 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
-      // Then the paths strip's six Nigredo letters, the Tithe (the hive has a target), then the Zodiac's twelve signs, disabled.
+      // Then the paths strip's six Nigredo letters, the Tithe (the hive has a target), then the Zodiac's five element levels and twelve signs, disabled.
       expect(v.buttons.slice(10, 16)).toEqual(['ס Samekh · not active', 'ע Ayin · not active', 'נ Nun · not active', 'ר Resh · not active', 'צ Tzaddi · not active', 'פ Peh · not active']);
       expect(v.buttons.slice(16, 19)).toEqual(['Light', 'Even', 'Heavy']);
-      expect(v.buttons.slice(19)).toHaveLength(12);
+      expect(v.buttons.slice(19)).toHaveLength(17);
       expect(v.html.replace(/<[^>]+>/g, '')).toContain('Honey · 377');
       // 377 honey: ♌ 50 + 80 + 128, ♋ 80 + 128.
       expect(v.html).toContain('Leo · 0 · 50 · ×3');

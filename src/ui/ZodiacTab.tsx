@@ -1,41 +1,54 @@
 import { glanceHandlers } from './glance';
 import { textPresentation } from './glyph';
-import { affords, cost, decanCellReadout, gainCell, signCellReadout, signGlyph } from './zodiacReadout';
-import { affordableCounts, decanCost, DECANS, isSign, permits, signCost, signOpen, signRectified, SIGNS, type Action, type Decan, type GameState, type Sign } from '../engine/engine';
+import { inHue } from './ElementSymbol';
+import { affords, cost, decanCellReadout, elementCellReadout, elementReadout, gainCell, signCellReadout, signGlyph } from './zodiacReadout';
+import { affordableCounts, decanCost, DECANS, ELEMENT_LEVELS, elementCost, isElementLevel, isSign, maxElementBuy, permits, signCost, signOpen, signRectified, SIGNS, type Action, type Decan, type GameState, type LevelledQi, type Sign } from '../engine/engine';
+
+/** What the Zodiac table buys: an element level, a sign or a decan. */
+export type ZodiacItem = LevelledQi | Sign | Decan;
 
 export interface ZodiacTabProps {
   state: GameState;
   dispatch: (action: Action) => void;
   /** Wall-clock ms, to stamp a purchase. */
   now: () => number;
-  /** Shows a clicked sign in the Inspector, sealed or open, bought or not. */
-  onSelect: (sign: Sign) => void;
+  /** Shows a clicked element level or sign in the Inspector, sealed or open, bought or not. */
+  onSelect: (item: LevelledQi | Sign) => void;
   /** Shows a clicked decan in the Inspector, bought or not. */
   onSelectDecan: (decan: Decan) => void;
-  /** Previews a hovered or focused sign or decan, and null as the pointer or focus leaves it (spec 15). */
-  onPreview?: (item: Sign | Decan | null) => void;
+  /** Previews a hovered or focused element level, sign or decan, and null as the pointer or focus leaves it (spec 15). */
+  onPreview?: (item: ZodiacItem | null) => void;
   /** Whether the decan columns are disclosed (the first decan revealed). */
   decans?: boolean;
-  /** The sign or decan selected in the Inspector, which a tap on touch buys (spec 16). */
-  selected?: Sign | Decan | null;
+  /** Hovers an element level's row with a mouse or pen, and null as it leaves: the map highlights what it acts on (spec 18, spec 19). */
+  onElementHover?: (element: LevelledQi | null) => void;
+  /** The element level, sign or decan selected in the Inspector, which a tap on touch buys (spec 16). */
+  selected?: ZodiacItem | null;
 }
 
+/** The action buying `item`: one level, or with `max` as many as honey covers. */
+const buyAction = (item: ZodiacItem, max: boolean) =>
+  isElementLevel(item)
+    ? ({ type: 'buyElement', element: item, max } as const)
+    : isSign(item)
+      ? ({ type: 'buySign', sign: item, max } as const)
+      : ({ type: 'buyDecan', decan: item, max } as const);
+
 /** Whether a level of `item` would be bought now: the engine permits it, so honey covers it in tending with no report owed. */
-const buys = (state: GameState, item: Sign | Decan): boolean =>
-  permits(state, isSign(item) ? { type: 'buySign', sign: item, max: false } : { type: 'buyDecan', decan: item, max: false }) === true;
+const buys = (state: GameState, item: ZodiacItem): boolean => permits(state, buyAction(item, false)) === true;
 
 /**
- * The sign or decan readout's `Buy · <cost>` (spec 16): one level, as a click
- * on its cell buys. Drawn disabled, sending nothing, while the honey falls
- * short or outside tending; absent while the sign is sealed or has no cost.
+ * The element level, sign or decan readout's `Buy · <cost>` (spec 16): one
+ * level, as a click on its cell buys. Drawn disabled, sending nothing, while
+ * the honey falls short or outside tending; absent while the sign is sealed
+ * or has no cost.
  */
-export function BuyControl({ state, item, dispatch, now }: { state: GameState; item: Sign | Decan; dispatch: (action: Action) => void; now: () => number }) {
-  const sign = isSign(item);
-  if (sign && !signOpen(state, item)) return null;
-  const next = sign ? signCost(state, item) : decanCost(state, item);
+export function BuyControl({ state, item, dispatch, now }: { state: GameState; item: ZodiacItem; dispatch: (action: Action) => void; now: () => number }) {
+  if (isSign(item) && !signOpen(state, item)) return null;
+  const next = isElementLevel(item) ? elementCost(state, item) : isSign(item) ? signCost(state, item) : decanCost(state, item);
   if (next === null) return null;
   const enabled = buys(state, item);
-  const buy = () => dispatch(sign ? { type: 'buySign', sign: item, max: false, at: now() } : { type: 'buyDecan', decan: item, max: false, at: now() });
+  const buy = () => dispatch({ ...buyAction(item, false), at: now() });
   return (
     <button type="button" class="buy" aria-disabled={enabled ? undefined : true} onClick={enabled ? buy : () => {}}>
       {`Buy · ${cost(next)}`}
@@ -101,8 +114,11 @@ function buyCell(enabled: boolean, selected: boolean, select: () => void, buy: (
 }
 
 /**
- * The Zodiac tab (specs 05, 07 and 09): one table of the twelve signs in
- * zodiac order. Each row's first cell is its sign, `♌ Leo · 3 · 879`, or the
+ * The Zodiac tab (specs 05, 07, 09 and 19): its first layer the five
+ * element levels above the table, each its symbol in its hue (raw qi's word in
+ * gold) and the honey/s a level would add, `🜂 +4.1/s` (#201): named in full
+ * with its level, cost, and producing the levels the honey buys, for a screen
+ * reader and in the Inspector; like a decan's, its cell carries no count, then the table of the twelve signs in zodiac order. Each row's first cell is its sign, `♌ Leo · 3 · 879`, or the
  * dim glyph alone while sealed; once decans are disclosed, three cells follow,
  * I to III, each a revealed decan's ruler and level, `♄ 33`, or empty until
  * revealed (spec 16: the cost is in the Inspector). A cell the honey covers has a full stroke; one it can't is muted.
@@ -113,11 +129,35 @@ function buyCell(enabled: boolean, selected: boolean, select: () => void, buy: (
  * honey buys now, `♌ Leo · 3 · 879 · ×2`; a decan, priced in the Inspector, has none. Gold and ground only: hue is
  * reserved for elements.
  */
-export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, onPreview, decans = false, selected = null }: ZodiacTabProps) {
+export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, onPreview, onElementHover, decans = false, selected = null }: ZodiacTabProps) {
   // Producing, nothing is bought: the levels the honey buys now stand beside each price.
   const counts = state.session.mode === 'tending' ? null : affordableCounts(state);
   return (
     <div class="zodiac-tab">
+      {/* The first layer (spec 19): what each element's qi, and raw qi, is worth at the Heart, above the signs and their decans. */}
+      <div class="element-levels" role="group" aria-label="Element levels">
+        {ELEMENT_LEVELS.map((element) => (
+          <button
+            key={element}
+            type="button"
+            data-element={element}
+            aria-label={`${elementReadout(state, element)}${counts ? affords(maxElementBuy(state, element).count) : ''}${gainCell(state, { kind: 'element', element })}`}
+            {...hovered(
+              buyCell(
+                buys(state, element),
+                selected === element,
+                () => onSelect(element),
+                (max) => dispatch({ ...buyAction(element, max), at: now() }),
+                (on) => onPreview?.(on ? element : null),
+              ),
+              element,
+              onElementHover,
+            )}
+          >
+            {inHue(elementCellReadout(state, element))}
+          </button>
+        ))}
+      </div>
       <table class="zodiac" aria-label="Zodiac">
         {decans && <DecanHead />}
         <tbody>
@@ -159,6 +199,25 @@ export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, onPre
       </table>
     </div>
   );
+}
+
+/**
+ * An element level's cell, `cell`'s props with its hover: `buyCell`'s preview,
+ * then, for a mouse or pen (touch has no hover), the map's highlight of what it acts on.
+ */
+function hovered(cell: ReturnType<typeof buyCell>, element: LevelledQi, onHover: ((element: LevelledQi | null) => void) | undefined) {
+  if (!onHover) return cell;
+  return {
+    ...cell,
+    onPointerEnter: (e?: { pointerType?: string }) => {
+      cell.onPointerEnter();
+      if (e?.pointerType !== 'touch') onHover(element);
+    },
+    onPointerLeave: () => {
+      cell.onPointerLeave();
+      onHover(null);
+    },
+  };
 }
 
 /** A revealed decan's cell, its ruler and level: selects it, and buys a level (shift: as many as honey covers) when affordable. */

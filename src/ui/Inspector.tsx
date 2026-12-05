@@ -7,7 +7,7 @@ import { textPresentation } from './glyph';
 import { heartStoneLines } from './Stone';
 import { HeartBreakdown, JellyInspector } from './GroupedReadouts';
 import { inspectVow } from './vowReadout';
-import { inspectDecan, inspectPath, inspectPlanet, inspectQueen, inspectSign, lockLine, sanctumName } from './inspectReadouts';
+import { inspectDecan, inspectElement, inspectPath, inspectPlanet, inspectQueen, inspectSign, lockLine, sanctumName } from './inspectReadouts';
 import {
   absorbedShare,
   fogReadout,
@@ -17,6 +17,7 @@ import {
   reachesTarget,
   isPath,
   isDecan,
+  isElementLevel,
   isPlanet,
   isQueenItem,
   isVow,
@@ -52,6 +53,7 @@ import {
   type SigilKind,
   type QueenItem,
   type VowId,
+  type LevelledQi,
   type Sign,
 } from '../engine/engine';
 
@@ -123,16 +125,16 @@ export interface InspectorProps {
 }
 
 /**
- * What the Inspector shows: a cell of the hive, a sign of the zodiac row, a
+ * What the Inspector shows: a cell of the hive, an element level or a sign of the zodiac, a
  * decan, an item of the Queen row, a path on the map, a planet of the planet
  * row, the auto-swarm setting, or the Queen levels bought (`queen`, from the
  * Ledger's royal jelly), or the fog as a whole (`fog`, spec 14).
  */
-export type Inspected = Hex | Sign | Decan | QueenItem | VowId | PathName | Planet | 'autoSwarm' | 'queen' | 'fog';
+export type Inspected = Hex | LevelledQi | Sign | Decan | QueenItem | VowId | PathName | Planet | 'autoSwarm' | 'queen' | 'fog';
 
 /** The cell `inspected` names, or null when it names a sign, decan, Queen item, path, planet, auto-swarm, the Queen levels or the fog. */
 export const inspectedCell = (inspected: Inspected): Hex | null =>
-  inspected === 'autoSwarm' || inspected === 'queen' || inspected === 'fog' || isSign(inspected) || isDecan(inspected) || isQueenItem(inspected) || isVow(inspected) || isPath(inspected) || isPlanet(inspected) ? null : inspected;
+  inspected === 'autoSwarm' || inspected === 'queen' || inspected === 'fog' || isElementLevel(inspected) || isSign(inspected) || isDecan(inspected) || isQueenItem(inspected) || isVow(inspected) || isPath(inspected) || isPlanet(inspected) ? null : inspected;
 
 /**
  * The fixed Inspector panel: the clicked cell's, sign's or Queen item's readout, one line
@@ -146,8 +148,10 @@ export function Inspector({ state, rates, inspected, dispatch, now, idle = false
   const cell = inspectedCell(inspected);
   const lines = inspected === 'fog'
     ? (fogReadout(state) ?? [])
+    : isElementLevel(inspected)
+    ? inspectElement(inspected, state, rates)
     : isSign(inspected)
-    ? inspectSign(inspected, state, rates)
+    ? inspectSign(inspected, state)
     : isDecan(inspected)
       ? inspectDecan(inspected, state)
       : isQueenItem(inspected)
@@ -173,7 +177,7 @@ export function Inspector({ state, rates, inspected, dispatch, now, idle = false
       {/* The Heart shows how its honey is made, factor by factor (spec 12), grouped (spec 16). */}
       {cell && !idle && keyOf(cell) === keyOf(HEART) && <HeartBreakdown state={state} rates={rates} onPath={onPath} />}
       {cell && <TargetControl state={state} cell={cell} dispatch={dispatch} now={now} />}
-      {(isSign(inspected) || isDecan(inspected)) && <BuyControl state={state} item={inspected} dispatch={dispatch} now={now} />}
+      {(isElementLevel(inspected) || isSign(inspected) || isDecan(inspected)) && <BuyControl state={state} item={inspected} dispatch={dispatch} now={now} />}
     </aside>
   );
 }

@@ -20,9 +20,9 @@ function swarming(): GameState {
   return { ...s, abyssCrossed: true, autoSwarm: { on: true, threshold: D(6) }, autoBuy: true, hive: { ...s.hive, cells, conquered: ring1 } };
 }
 
-/** Each game with what its end must have done: bought ♌, or swarmed. */
+/** Each game with what its end must have done: bought raw qi's level, or swarmed. */
 const games: [string, () => GameState, (ended: GameState) => void][] = [
-  ['auto-buy', buying, (ended) => expect(ended.zodiac.Leo).toBeGreaterThan(0)],
+  ['auto-buy', buying, (ended) => expect(ended.elements.Raw).toBeGreaterThan(0)],
   ['auto-swarm', swarming, (ended) => expect(ended.swarms).toBe(swarming().swarms + 1)],
 ];
 

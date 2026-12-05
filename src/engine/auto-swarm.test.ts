@@ -96,7 +96,7 @@ describe('auto-swarm', () => {
     for (const item of [...SWARM.resets, ...SWARM.keeps]) expect(item.part(ended)).toEqual(item.part(manual));
     expect(ended.seed).toBe(manual.seed);
     expect(ended.hive).toEqual(manual.hive);
-    expect(Object.keys(ended.zodiac).length).toBeGreaterThan(0);
+    expect(Object.keys(ended.elements).length).toBeGreaterThan(0);
     expect(toNumber(ended.honey)).toBeLessThan(400);
   });
 

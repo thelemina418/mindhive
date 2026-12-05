@@ -38,7 +38,7 @@ describe('the honey breakdown', () => {
   });
 
   it('multiplies out with signs levelled and a target diverting', () => {
-    const s = run({ ...initialState(), zodiac: { Cancer: 3, Leo: 2, Pisces: 1 } }, place('Sol', B), place('Luna', A), target(BESIDE_A));
+    const s = run({ ...initialState(), elements: { Water: 3, Fire: 2, Raw: 1 } }, place('Sol', B), place('Luna', A), target(BESIDE_A));
     expectMultipliesOut(s);
     expectMultipliesOut(s, 'breather');
   });
@@ -50,17 +50,17 @@ describe('the honey breakdown', () => {
 
   it('multiplies out on a Citrinitas hive laid out to the Abyss, signs levelled', () => {
     const s = openToTheAbyss();
-    expectMultipliesOut({ ...s, zodiac: { Leo: 8, Cancer: 6, Gemini: 4, Taurus: 3, Aries: 2 } });
+    expectMultipliesOut({ ...s, elements: { Fire: 8, Water: 6, Air: 4, Earth: 3, Raw: 2 } });
   });
 
   it('multiplies out on a Rubedo hive laid out to ring 4, Spirit filling the Stone', () => {
-    expectMultipliesOut({ ...openToRing4(), zodiac: { Leo: 5, Cancer: 5, Virgo: 2 } });
+    expectMultipliesOut({ ...openToRing4(), elements: { Fire: 5, Water: 5, Earth: 2 } });
   });
 
   describe('route counts per planet', () => {
     const D: Hex = { q: 0, r: 1 };
     const C: Hex = { q: -2, r: 0 };
-    const hive = () => run({ ...opened(D, C), zodiac: { Cancer: 3 } }, place('Sol', B), place('Luna', A), place('Sol', D), place('Sol', C));
+    const hive = () => run({ ...opened(D, C), elements: { Water: 3 } }, place('Sol', B), place('Luna', A), place('Sol', D), place('Sol', C));
     const row = (factor: RouteFactor) => honeyBreakdown(hive()).rows.find((r) => sameFactor(r.factor, factor));
 
     it('counts the sources and the routes: three ☉ sources, one stranded, so two routes', () => {
@@ -71,18 +71,18 @@ describe('the honey breakdown', () => {
       expect(row('stranded')?.routes).toBe(0);
     });
 
-    it('counts ☉ on both routes and ☽ on one, with ☽’s multiplier from its signs: ×1.75', () => {
-      expect(row({ part: 'signs', planet: 'Sun' })).toMatchObject({ routes: 2, nominal: 1, effect: 1 });
-      expect(row({ part: 'signs', planet: 'Moon' })).toMatchObject({ routes: 1, nominal: 1.75 });
+    it('counts ☉ on both routes and ☽ on one, at ×1 now no sign strengthens its ruler', () => {
+      expect(row({ part: 'through', planet: 'Sun' })).toMatchObject({ routes: 2, nominal: 1, effect: 1 });
+      expect(row({ part: 'through', planet: 'Moon' })).toMatchObject({ routes: 1, nominal: 1, effect: 1 });
     });
 
     it('shows an unsealed planet no route passes at 0 routes, and no sealed planet', () => {
       const b = honeyBreakdown(run({ ...opened(D), unsealed: ['Mercury'] }, place('Sol', A), place('Luna', D)));
-      const signs = b.rows.filter((r) => typeof r.factor === 'object' && r.factor.part === 'signs');
-      expect(signs.map((r) => [r.factor, r.routes])).toEqual([
-        [{ part: 'signs', planet: 'Sun' }, 1],
-        [{ part: 'signs', planet: 'Mercury' }, 0],
-        [{ part: 'signs', planet: 'Moon' }, 0],
+      const through = b.rows.filter((r) => typeof r.factor === 'object' && r.factor.part === 'through');
+      expect(through.map((r) => [r.factor, r.routes])).toEqual([
+        [{ part: 'through', planet: 'Sun' }, 1],
+        [{ part: 'through', planet: 'Mercury' }, 0],
+        [{ part: 'through', planet: 'Moon' }, 0],
       ]);
     });
 

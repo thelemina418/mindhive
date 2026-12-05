@@ -68,12 +68,12 @@ describe('Helios (☉)', () => {
     expect(hiveRates(run(sealed(albedo, B), place('Helios', C))).routes[0]?.cells).toBeNull();
   });
 
-  it('takes ☉’s ruler multiplier once per route, however many ☉ glyphs it passes (ADR 0004)', () => {
-    // Leo 1: ☉ ×1.25 once per route, raw qi as Fire ×1.1. Helios shines into Sol: 1 × 2 × 2 × 1.25 × 1.1.
-    const s = { ...run(albedo, place('Sol', A), place('Helios', C)), zodiac: { Leo: 1 } };
+  it('shines into Sol, its raw qi taking raw qi’s level at the Heart', () => {
+    // Raw 1: raw qi ×1.1 at the Heart. Helios shines into Sol: 1 × 2 × 2 × 1.1.
+    const s = { ...run(albedo, place('Sol', A), place('Helios', C)), elements: { Raw: 1 } };
     const rates = hiveRates(s);
     expect(rates.routes.find((r) => keyOf(r.source) === keyOf(C))?.cells).toEqual([C, A, HEART]);
-    expect(rates.bySource[keyOf(C)]?.toNumber()).toBeCloseTo(5.5);
+    expect(rates.bySource[keyOf(C)]?.toNumber()).toBeCloseTo(4.4);
   });
 
   it('joins the glyph at the end of its line to its chain for path reach', () => {

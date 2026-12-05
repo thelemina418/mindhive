@@ -33,7 +33,7 @@ export function allowanceFlags(tendings: readonly TendingRecord[]): string[] {
 
 /**
  * Each tending after `BUYING_FROM_HOURS` that buys more than
- * `MAX_LEVELS_BOUGHT` sign levels, except the tending after a planet is
+ * `MAX_LEVELS_BOUGHT` zodiac levels (element and sign), except the tending after a planet is
  * unsealed, when its two signs open at level 0. `tendings` must be in order.
  */
 export function buyingFlags(tendings: readonly TendingRecord[]): string[] {
@@ -42,7 +42,7 @@ export function buyingFlags(tendings: readonly TendingRecord[]): string[] {
       const unsealedSince = t.unsealedCount > (tendings[i - 1]?.unsealedCount ?? 0);
       return t.hours > BUYING_FROM_HOURS && t.levelsBought > MAX_LEVELS_BOUGHT && !unsealedSince;
     })
-    .map((t) => `${t.levelsBought} sign levels bought in the tending at ${hoursText(t.hours)}`);
+    .map((t) => `${t.levelsBought} zodiac levels bought in the tending at ${hoursText(t.hours)}`);
 }
 
 /** ☿ unsealed before `EARLIEST_MERCURY_HOURS`: the targets arriving early, for the searching player. */

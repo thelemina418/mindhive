@@ -1,7 +1,7 @@
 import type { HabitRotation, HourRule, Milestone, Player } from './run';
 import { CHECKS, type PaceCheck } from './checks';
 import type { PlayerId } from './args';
-import { cheapestOpenSigns, hasSwarmed, planetLevel, abyssReached, PLANET_SYMBOL, fallenShells, fallenSignShells, pointLitMovedGoal, ringFallMovedGoal, rubedoHive, sanctumReached, SHELLS, STAGES, GOALS, SIGN_SHELLS, signInfo, spiritFormsIn, stoneMade, type GameState, type Planet } from '../engine/engine';
+import { cheapestElementLevels, hasSwarmed, planetLevel, abyssReached, PLANET_SYMBOL, fallenShells, fallenSignShells, pointLitMovedGoal, ringFallMovedGoal, rubedoHive, sanctumReached, SHELLS, STAGES, GOALS, SIGN_SHELLS, signInfo, spiritFormsIn, stoneMade, type GameState, type Planet } from '../engine/engine';
 import { add, gt, gte, type Num } from '../engine/num';
 import { PLAIN } from './plain';
 import { SEARCHING } from './searching';
@@ -70,24 +70,24 @@ function lastCycleHoney(state: GameState): Num | null {
 /**
  * Chunk 05: the zodiac (05-zodiac.md). Zodiac outpaces production is the
  * first tending where, once the player has bought all it can, the cheapest
- * open sign's next level costs more than the last cycle made: one cycle no
+ * element level's next level costs more than the last cycle made: one cycle no
  * longer pays for a level. It is checked on a state with a whole cycle just
- * ended and no sign affordable, which is the same before and after the buy
+ * ended and no element level affordable, which is the same before and after the buy
  * move (nothing would be bought), so the check after the breather and the one
- * after tending agree. The runner tends only between sessions, so Leo bought
+ * after tending agree. The runner tends only between sessions, so the first element level
  * is first seen at the tending after session 1; its target names that, with
  * the map's ≤25 min of focus beside it. Spec 05 no longer sets an hour for
  * the crossover; the report records it (#55 review fixes).
  */
 const zodiacMilestones: Milestone[] = [
-  { id: 'leo-bought', label: 'Leo bought', target: 'tending after session 1 (map: ≤25 min)', reached: (s) => (s.zodiac.Leo ?? 0) > 0 },
+  { id: 'first-element-level', label: 'First element level bought', target: 'tending after session 1 (map: ≤25 min)', reached: (s) => Object.values(s.elements).some((n) => (n ?? 0) > 0) },
   {
     id: 'zodiac-outpaces-production',
     label: 'Zodiac outpaces production',
     target: 'recorded, not tuned',
     reached: (s) => {
       const made = lastCycleHoney(s);
-      const cheapest = cheapestOpenSigns(s)[0];
+      const cheapest = cheapestElementLevels(s)[0];
       return made !== null && cheapest !== undefined && !gte(s.honey, cheapest.cost) && gt(cheapest.cost, made);
     },
   },

@@ -4,20 +4,23 @@
  * one measure every purchase's preview reads, and the one auto-buy weighs
  * against price (#209). Pure, and memoised per layout and levels.
  *
- * To add a kind of purchase (Element levels, #206): a `Purchase` case, its
- * key in `purchaseKey`, and its level raised in `purchased`.
+ * To add a kind of purchase: a `Purchase` case, its key in `purchaseKey`,
+ * and its level raised in `purchased`.
  */
 import { sub, type Num } from './num';
 import { focusHoney } from './breakdown';
 import { hiveRates, type HiveRates } from './routing';
 import { decanLevel } from './decans';
-import type { Decan, GameState, Sign } from './state';
+import type { Decan, GameState, LevelledQi, Sign } from './state';
 
-/** One level of something bought with honey. */
-export type Purchase = { readonly kind: 'sign'; readonly sign: Sign } | { readonly kind: 'decan'; readonly decan: Decan };
+/** One level of something bought with honey: an element level (spec 19), a sign or a decan. */
+export type Purchase =
+  | { readonly kind: 'element'; readonly element: LevelledQi }
+  | { readonly kind: 'sign'; readonly sign: Sign }
+  | { readonly kind: 'decan'; readonly decan: Decan };
 
 /** A purchase's key in the memo. */
-const purchaseKey = (p: Purchase): string => (p.kind === 'sign' ? `sign:${p.sign}` : `decan:${p.decan}`);
+const purchaseKey = (p: Purchase): string => (p.kind === 'element' ? `element:${p.element}` : p.kind === 'sign' ? `sign:${p.sign}` : `decan:${p.decan}`);
 
 /**
  * `state` with one more level of `purchase`, its honey untouched: what the
@@ -25,6 +28,8 @@ const purchaseKey = (p: Purchase): string => (p.kind === 'sign' ? `sign:${p.sign
  */
 export function purchased(state: GameState, purchase: Purchase): GameState {
   switch (purchase.kind) {
+    case 'element':
+      return { ...state, elements: { ...state.elements, [purchase.element]: (state.elements[purchase.element] ?? 0) + 1 } };
     case 'sign':
       return { ...state, zodiac: { ...state.zodiac, [purchase.sign]: (state.zodiac[purchase.sign] ?? 0) + 1 } };
     case 'decan':

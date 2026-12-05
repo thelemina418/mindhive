@@ -11,7 +11,7 @@
  * derivations (`derived`). `edited` is the escape hatch for states play
  * cannot reach: it derives nothing, so a raw edit stays visible.
  */
-import { advanceTo, apply, hexOf, initialState, isMapped, keyOf, permits, type Action, type GameState, type Hex, type HistoryEntry, type Length, type NewHabit, type Planet, type QueenLevels, type SignLevels, type SwarmEntry, TUNING, type Variety, type VowId } from './engine';
+import { advanceTo, apply, hexOf, initialState, isMapped, keyOf, permits, type Action, type ElementLevels, type GameState, type Hex, type HistoryEntry, type Length, type NewHabit, type Planet, type QueenLevels, type SignLevels, type SwarmEntry, TUNING, type Variety, type VowId } from './engine';
 import { autoTargeted, conquer } from './conquest';
 import { reveal } from './grimoire';
 import { revealDecans } from './decans';
@@ -204,6 +204,7 @@ export const swarmed =
       tide: ZERO,
       absorbed: {},
       zodiac: {},
+      elements: {},
       decans: {},
       dignity: {},
       report: null,
@@ -285,6 +286,12 @@ export const withSigns =
   (levels: SignLevels): Step =>
   (s) =>
     derived({ ...s, zodiac: { ...s.zodiac, ...levels } });
+
+/** Stands in for honey spent on element levels: each at the level given. */
+export const withElements =
+  (levels: ElementLevels): Step =>
+  (s) =>
+    derived({ ...s, elements: { ...s.elements, ...levels } });
 
 /** Stands in for royal jelly spent in the bivouac: each Queen row item at the level given. */
 export const withQueen =

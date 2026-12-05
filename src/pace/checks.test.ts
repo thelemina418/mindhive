@@ -17,7 +17,7 @@ const tending = (hours: number, over: Partial<TendingRecord> = {}): TendingRecor
 });
 
 describe('tendingRecord', () => {
-  it('reads the credited hours, open cells, glyph allowance, sign levels bought and planets unsealed', () => {
+  it('reads the credited hours, open cells, glyph allowance, zodiac levels bought and planets unsealed', () => {
     const start = initialState();
     // Two cells opened (as if conquered), ☉ at level 1 (1 + 1 glyphs) and ☽ 1; ☿ unsealed, adding a ☿ glyph.
     const before = {
@@ -28,10 +28,10 @@ describe('tendingRecord', () => {
       zodiac: { Leo: 2 },
       hive: { ...start.hive, cells: { ...start.hive.cells, '0,1': { kind: 'open' as const }, '1,-1': { kind: 'open' as const } } },
     };
-    const after = { ...before, zodiac: { Leo: 4, Cancer: 1 }, honey: D(0), queen: { multiplier: 2 } };
-    // A and B and the two opened: 4 open cells. ☉ 1 + 1, ☽ 1 and ☿ 1: 4 glyphs. ♌ 2 → 4 and ♋ 0 → 1: 3 levels.
+    const after = { ...before, zodiac: { Leo: 4, Cancer: 1 }, elements: { Raw: 2 }, honey: D(0), queen: { multiplier: 2 } };
+    // A and B and the two opened: 4 open cells. ☉ 1 + 1, ☽ 1 and ☿ 1: 4 glyphs. ♌ 2 → 4, ♋ 0 → 1 and raw 0 → 2: 5 levels.
     // The layout makes the after state's honey/s in focus, Queen multiplier included.
-    expect(tendingRecord(before, after)).toEqual({ hours: 3, openCells: 4, glyphAllowance: 4, levelsBought: 3, unsealedCount: 1, swarms: 0, honeyRate: hiveRates(after).honey.toNumber() });
+    expect(tendingRecord(before, after)).toEqual({ hours: 3, openCells: 4, glyphAllowance: 4, levelsBought: 5, unsealedCount: 1, swarms: 0, honeyRate: hiveRates(after).honey.toNumber() });
   });
 });
 
@@ -52,7 +52,7 @@ describe('the allowance check', () => {
 
 describe('the buying check', () => {
   it('flags a tending after 2h that buys more than 5 sign levels', () => {
-    expect(buyingFlags([tending(2.5), tending(3.3, { levelsBought: 6 })])).toEqual(['6 sign levels bought in the tending at 3.3h']);
+    expect(buyingFlags([tending(2.5), tending(3.3, { levelsBought: 6 })])).toEqual(['6 zodiac levels bought in the tending at 3.3h']);
   });
 
   it('does not flag 5 levels, a tending by 2h, or the tending after a planet is unsealed', () => {
@@ -107,7 +107,7 @@ describe('paceFlags', () => {
   it('gathers the checks the caller names for a report, in the order named', () => {
     expect(paceFlags(report, [CHECKS.allowance, CHECKS.buying, CHECKS.earlyMercury])).toEqual([
       'glyph allowance 9 against 4 open cells at 3.3h',
-      '7 sign levels bought in the tending at 2.5h',
+      '7 zodiac levels bought in the tending at 2.5h',
       '☿ unsealed at 2.5h, before 3h',
     ]);
     expect(paceFlags(report, [CHECKS.earlyMercury, CHECKS.allowance])).toEqual([
