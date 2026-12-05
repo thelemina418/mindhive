@@ -3142,3 +3142,87 @@ The chosen table, searching:
 - **Hardening's reward conquers a qliphah it fills**: when `weaken` lowers a bordering qliphah's resistance to or below the qi it holds, `conquer` conquers it at once (`filledBy`), as the target falls on meeting its resistance, and its own fall weakens its neighbours in turn. Only cells a vow filled count, so a hive with no vow (and Mem's capped cells) conquers as before; pace cannot move.
 - **Wards' "glyphs diverting"**: verified only glyphs divert (`walk.ts` sets `diverted` only on a glyph's cell), so a Conduit on the route beside a ward is not counted; a test pins it. No code change.
 - **Cleanups, behaviour unchanged**: `wardsOf` reuses `isWarded`; `RING_SPREAD` names `warded()`'s 7919; `route()` names `Passage` and `BestChain`, with `passageOf`, `cellPassage` and `metAt` for `own`, `mine` and `met`; `found()` leaves putting the rewards in effect for the hive to `foundedHive`; the `ModeKey` comment names the Stones, the tithe and the vow factor; `Grimoire.tsx`'s `},  Vows: {` and a double blank line in `state.ts` fixed.
+
+### #186 Pace fixes: Albedo's table re-derived so seed 4's ♄ is in its window
+
+#186's table left seed 4's ♄ unsealed at 56.7h, a cycle before 57–63h, and `registry.citrinitas.test.ts`'s "within 3h" test failed on it. This re-derivation keeps the searching player's ♂ guard and puts every plain-player hour inside its window. Two pins #186 had not re-recorded are re-recorded here too.
+
+**Final numbers** (`TUNING`):
+
+| What | Value | Was |
+|---|---|---|
+| Albedo ring 2 | 53 500 | 56 000 |
+| Albedo ring 3 | 43 000 | 41 500 |
+| Albedo ☿ and ♀ sanctums | ×48/107 and ×36/107 (24 000 and 18 000, unchanged) | ×3/7 and ×9/28 |
+| Albedo ♂ sanctum | ×16 (688 000) | ×17 (705 500) |
+| Albedo ♃ sanctum | ×72 (3 096 000) | ×79 (3 278 500) |
+| Albedo ♄ sanctum | ×200 (8 600 000) | ×60 (2 490 000) |
+| `saturnJelly` | 395 | 410 |
+
+Nigredo's, Citrinitas's and Rubedo's tables, `swarmFactor`, `abyssJelly`, the Stone's jelly and every path's number are unchanged.
+
+**What was decided, and why**
+- **Every seed maps ♄ at much the same hour, but seed 4's hive takes it fastest.** On #186's table every seed maps ♄ in a hive founded at 49.2–53.3h. Seed 4's takes it 5.9h later, seed 5's 11.6h later. No `saturnJelly` from 400 to 450 separates them: it moves which hive maps ♄, not how long a hive takes it, and from 420 seed 5 maps it a hive late, past 64h.
+- **♄'s multiple holds seed 4's hive back, which #186 found it could not.** On #186's rings, ♄ ×130 moves seed 4 to 57.5h and ×170 to 60.8h. But from ×70, seed 1's hive 8 swarms before ♄ falls, and seed 1 takes ♄ a hive later, at 63.3–64.2h. At ×80 and above, seed 5 also misses 64h. The ♄ multiple works only together with the rings that set when seed 1's hives end.
+- **A random scan found the rings.** 79 random tables (ring 2 52 000–60 500, ring 3 39 000–44 500, ♂ ×14–×21, ♃ ×70–×90, ♄ ×60–×160, `saturnJelly` 395–430; seeded, 64h, plain player) found ring 2 53 500 and ring 3 43 000 with ♂ ×16, ♃ ×77, ♄ ×160 and 395 missing only seed 5, at 56.7h. There, seed 1 maps ♄ a hive later than on #186's table and takes it at 61.7h, inside 63h.
+- **A finer scan settled ♄ ×200 and ♃ ×72.** Around that table, ♄ ×165–×190 kept seed 5 at 56.7h. At ♃ ×77, ♄ ×165–×200 lost seed 4 past 64h. At ♃ ×68–×74, ×200–×210 put every seed inside 57–63h. ♃ ×72 is the middle of that range. Neighbours with the same hours: ♃ ×68, ♄ ×210, `saturnJelly` 400 and ring 2 54 000. Neighbours that break: ♄ ×220 loses seed 4, `saturnJelly` 390 moves seed 7, ring 3 42 500 brings seed 1's ♄ to 49.2h, and ♂ ×15 (at ♄ ×160) to 50.0h.
+- **The searching guard holds.** The pin runs (the searching player in the default rotation, run until ♂ falls) unseal ♂ in hives 2, 2, 3, 4 and 2 on seeds 1, 4, 5, 7 and 42, against the plain player's 2, 2, 3, 2 and 2. The searching player is never ahead.
+
+**Pace** (plain, credited hours, hive; #186's table → this one). ☿, ♀ and the first swarm are unchanged.
+
+| Seed | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum reached (50–60h) | ♄ unsealed (57–63h) | Abyss crossed (125–145h) | The Stone (235–265h) |
+|---|---|---|---|---|---|---|
+| 1 | 18.3, h2 → 18.3, h2 | 44.2, h7 → 50.8, h8 | 54.2 → 56.7 | 59.2, h8 → 61.7, h9 | 139.2, h13 → 136.7, h14 | 252.5 → 255.8, h22 |
+| 4 | 17.5, h2 → 17.5, h2 | 36.7, h5 → 36.7, h5 | 54.2 → 54.2 | **56.7**, h7 → 60.8, h7 | 133.3, h12 → 134.2, h12 | 256.7 → 249.2, h20 |
+| 5 | 25.8, h3 → 25.0, h3 | 18.3, h2 → 17.5, h2 | 55.0 → 53.3 | 60.8, h6 → 57.5, h6 | 132.5, h11 → 132.5, h11 | 245.8 → 243.3, h19 |
+| 7 | 18.3, h2 → 18.3, h2 | 32.5, h4 → 32.5, h4 | 59.2 → 59.2 | 60.8, h7 → 62.5, h7 | 140.8, h12 → 140.0, h12 | 260.8 → 255.8, h20 |
+| 42 | 15.0, h2 → 15.0, h2 | 45.8, h8 → 48.3, h8 | 57.5 → 58.3 | 59.2, h9 → 61.7, h9 | 133.3, h14 → 134.2, h14 | 244.2 → 248.3, h21 |
+
+**Met** on every seed. Seed 42's ♂ (15.0h) is still on its window's edge, and seeds 5's and 7's ♄ (57.5h, 62.5h) are one cycle inside theirs.
+
+**The searching player's ♂ guard** (above): hives 2, 2, 3, 4 and 2 against the plain player's 2, 2, 3, 2 and 2. In the grid below, where the searching player works one habit and its own Hour, it unseals ♂ in hives 5, 7, 4, 2 and 2, never ahead of the plain player. The searching guards over the crossing and the Stone (`PACE_SEARCHING=1`) were not run here; the nightly run covers them.
+
+**Pins re-recorded**: `run.test.ts` (seed 42's plain player swarms at 9.2h, stale since #186), `registry.test.ts` (the table pin, which still held #136's values; renamed to cite #186), `registry.albedo.test.ts` (the Albedo arc: the plain player's seeds 1, 5 and 42 and the searching player's seed 4), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones), `shells.test.ts` (the Albedo hive digests; only resistance changed), `generate.test.ts` (Albedo's ring 2). In `swarm.test.tsx`, the swarm confirmation's jelly paid falls from 400 to 300, under the new 395 gate. `registry.test.ts`'s #55 review-fix runs and First swarm pins did not move.
+
+**Scan method**: `npm run pace` as ADR 0005's "How to re-derive" gives it, 64h on seeds 1, 4, 5, 7 and 42 for the plain player, `--workers 5`, two grids at a time, each with these overrides:
+
+```sh
+npm run pace -- --hours 64 --seeds 1,4,5,7,42 --players plain --workers 5 \
+  --override resistance.Albedo.rings=[1000,R2,R3] --override resistance.Albedo.sanctums.Mercury=24000/R2 \
+  --override resistance.Albedo.sanctums.Venus=18000/R2 --override resistance.Albedo.sanctums.Mars=M \
+  --override resistance.Albedo.sanctums.Jupiter=J --override resistance.Albedo.sanctums.Saturn=S --override saturnJelly=G
+```
+
+That is about 140 grids: ♄ ×40–×230 and `saturnJelly` 400–450 on #186's table, the random scan above, then the finer scan. The ♂ guard was checked with `runPace` from `src/pace/run.ts` on each seed, the searching player in the default rotation as `runPin` runs it, with `applyOverrides` and `until` ♂ unsealed. Then the chosen table, to 270h for the plain player and 60h for the searching player:
+
+```sh
+O='--override resistance.Albedo.rings=[1000,53500,43000] --override resistance.Albedo.sanctums.Mercury=0.4485981308411215 --override resistance.Albedo.sanctums.Venus=0.3364485981308411 --override resistance.Albedo.sanctums.Mars=16 --override resistance.Albedo.sanctums.Jupiter=72 --override resistance.Albedo.sanctums.Saturn=200 --override saturnJelly=395'
+npm run pace -- --hours 270 --seeds 1,4,5,7,42 --players plain --workers 5 $O
+npm run pace -- --hours 60 --seeds 1,4,5,7,42 --players searching --workers 5 $O
+npm run pace -- --print-pins --workers 8   # after committing the table
+```
+
+The grids follow as printed, without their flags column.
+
+The chosen table, plain:
+
+| player | seed | First focus session (placeholder) | ☉ level 1 | ☉ level 3 | ☽ level 1 | First conquest ≤1h | ☿ unsealed 3–5h | ♀ unsealed 6–9h | Leo bought | Zodiac outpaces production | First swarm 8–10h | ♂ unsealed 15–60h | ♃ unsealed 15–60h | ♄ sanctum reached 50–60h | ♄ unsealed 57–63h | First Spirit | Abyss reached | Binah lit | Chokmah lit | Abyss crossed 125–145h | First Rubedo hive | Ring 5 reached | Stone · Black | Stone · White | Stone · Yellow | Stone · Red | The Stone is made 235–265h |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| plain | 1 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 7.5h | 0.8h | 112.5h | 10.0h | 18.3h, hive 2 | 50.8h, hive 8 | 56.7h | 61.7h, hive 9 | 75.0h, hive 10 | 136.7h | 136.7h, hive 14 | 136.7h, hive 14 | 136.7h, hive 14 | 137.5h, hive 15 | 139.2h, hive 15 | 136.7h, hive 14 | 173.3h, hive 17 | 215.8h, hive 20 | 255.8h, hive 22 | 255.8h, hive 22 |
+| plain | 4 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 7.5h | 0.8h | 100.0h | 10.0h | 17.5h, hive 2 | 36.7h, hive 5 | 54.2h | 60.8h, hive 7 | 125.0h, hive 12 | 131.7h | 132.5h, hive 12 | 133.3h, hive 12 | 134.2h, hive 12 | 135.0h, hive 13 | 136.7h, hive 13 | 134.2h, hive 12 | 184.2h, hive 16 | 216.7h, hive 18 | 249.2h, hive 20 | 249.2h, hive 20 |
+| plain | 5 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 6.7h | 0.8h | 144.2h | 8.3h | 25.0h, hive 3 | 17.5h, hive 2 | 53.3h | 57.5h, hive 6 | 115.8h, hive 11 | 128.3h | 129.2h, hive 11 | 130.8h, hive 11 | 132.5h, hive 11 | 133.3h, hive 12 | 135.0h, hive 12 | 132.5h, hive 11 | 181.7h, hive 15 | 225.0h, hive 18 | 243.3h, hive 19 | 243.3h, hive 19 |
+| plain | 7 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 6.7h | 0.8h | 220.8h | 9.2h | 18.3h, hive 2 | 32.5h, hive 4 | 59.2h | 62.5h, hive 7 | 129.2h, hive 12 | 134.2h | 135.8h, hive 12 | 137.5h, hive 12 | 140.0h, hive 12 | 140.8h, hive 13 | 142.5h, hive 13 | 140.0h, hive 12 | 174.2h, hive 15 | 235.8h, hive 19 | 255.8h, hive 20 | 255.8h, hive 20 |
+| plain | 42 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 6.7h | 0.8h | 200.0h | 9.2h | 15.0h, hive 2 | 48.3h, hive 8 | 58.3h | 61.7h, hive 9 | 121.7h, hive 14 | 134.2h | — | — | 134.2h, hive 14 | 135.0h, hive 15 | 136.7h, hive 15 | 134.2h, hive 14 | 173.3h, hive 17 | 227.5h, hive 20 | 248.3h, hive 21 | 248.3h, hive 21 |
+
+
+The chosen table, searching:
+
+| player | seed | First focus session (placeholder) | ☉ level 1 | ☉ level 3 | ☽ level 1 | First conquest ≤1h | ☿ unsealed 3–5h | ♀ unsealed 6–9h | Leo bought | First swarm 8–10h | ♂ unsealed 15–60h | ♃ unsealed 15–60h | ♄ sanctum reached 50–60h | ♄ unsealed 57–63h |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| searching | 1 | 0.8h | 0.8h | 5.8h | 0.8h | 0.8h | 4.2h | 7.5h | 0.8h | 10.0h | 21.7h, hive 5 | 22.5h, hive 5 | — ✗ | — |
+| searching | 4 | 0.8h | 0.8h | 5.8h | 0.8h | 0.8h | 4.2h | 7.5h | 0.8h | 10.8h ✗ | 30.0h, hive 7 | 30.8h, hive 7 | 58.3h | — |
+| searching | 5 | 0.8h | 0.8h | 5.8h | 0.8h | 0.8h | 4.2h | 8.3h | 0.8h | 11.7h ✗ | 23.3h, hive 4 | 27.5h, hive 4 | — ✗ | — |
+| searching | 7 | 0.8h | 0.8h | 5.8h | 0.8h | 0.8h | 4.2h | 7.5h | 0.8h | 9.2h | 15.0h, hive 2 | 15.8h, hive 2 | 60.0h | — |
+| searching | 42 | 0.8h | 0.8h | 5.8h | 0.8h | 0.8h | 4.2h | 7.5h | 0.8h | 8.3h | 14.2h, hive 2 ✗ | 20.8h, hive 3 | 45.8h ✗ | 59.2h, hive 9 |
+
+✗ outside the milestone’s window, or not reached by the run’s end once past it.
