@@ -141,9 +141,10 @@
   stroke: var(--hue);
 }
 
-/* Each element's hue as one --hue, shared by its symbol, its qi dots, its motes and an element-locked qliphah's stroke; raw qi is pale gold. */
+/* Each element's hue as one --hue, shared by its symbol, its qi dots, its drained dots, its motes and an element-locked qliphah's stroke; raw qi is pale gold. */
 .element.fire,
 .qi.fire,
+.drained.fire,
 .mote.fire,
 .locked.fire {
   --hue: var(--fire);
@@ -151,6 +152,7 @@
 
 .element.water,
 .qi.water,
+.drained.water,
 .mote.water,
 .locked.water {
   --hue: var(--water);
@@ -158,6 +160,7 @@
 
 .element.air,
 .qi.air,
+.drained.air,
 .mote.air,
 .locked.air {
   --hue: var(--air);
@@ -165,6 +168,7 @@
 
 .element.earth,
 .qi.earth,
+.drained.earth,
 .mote.earth,
 .locked.earth {
   --hue: var(--earth);
@@ -172,11 +176,13 @@
 
 .element.spirit,
 .qi.spirit,
+.drained.spirit,
 .mote.spirit {
   --hue: var(--spirit);
 }
 
 .qi.raw,
+.drained.raw,
 .mote.raw {
   --hue: var(--qi);
 }
@@ -313,8 +319,59 @@
   stroke-width: 1.4;
 }
 
+/*
+ * An upgrade's readout hovered (spec 18): what it acts on keeps full strength,
+ * its glyphs at the available weight, the cells of the routes through them as
+ * they are; every other mapped cell, and the qi of every other route, drops
+ * back to 0.25. Weight and opacity alone: no hue, no violet (DESIGN.md).
+ */
+.hive-map.acting .cell:not(.acts, .carries, .unmapped) {
+  opacity: 0.25;
+}
+
+.hive-map.acting .cell.acts .outline {
+  stroke-width: 1.4;
+}
+
+.hive-map .dimmed {
+  opacity: 0.25;
+}
+
+/* While a glyph is held (#204): each free cell's honey/s change at its centre, as small as a resistance; a loss dims as the held change's does, no change further. */
+.cell .gain-label,
+.held-ghost .gain-label {
+  fill: var(--gold);
+  font-size: 2.6px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.cell .gain-label.loss,
+.held-ghost .gain-label.loss {
+  opacity: 0.55;
+}
+
+.cell .gain-label.none,
+.held-ghost .gain-label.none {
+  opacity: 0.4;
+}
+
+/* The best cell: a second, fine line engraved just inside its outline (the Burin Rule). */
+.cell .best-mark {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.4;
+  pointer-events: none;
+}
+
 /* Qi in motion: dots along each route, in their tint's --hue. */
 .qi {
+  stroke: none;
+  fill: var(--hue);
+}
+
+/* The drain (spec 18): dots fading out beside the qliphoth, in the drained qi's --hue. */
+.drained {
   stroke: none;
   fill: var(--hue);
 }

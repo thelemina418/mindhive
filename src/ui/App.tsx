@@ -1,6 +1,5 @@
 import { batch, type Signal } from '@preact/signals';
-import { showsFinale, showsOpening, absorbedShare, fogReadout, disclosure, fillsStone, goalHint, grimoireEntries, hiveRates, isDecan, isPath, isSign, isPlanet, motesOf, permits, pointsLit, stoneStage, reattunementOpen, TUNING, type GameState, type Hex } from '../engine/engine';
-import { mul } from '../engine/num';
+import { showsFinale, showsOpening, absorbedShare, cellsWithin, HIVE_RADIUS, isFree, fogReadout, disclosure, fillsStone, goalHint, grimoireEntries, hiveRates, isDecan, isPath, isSign, isPlanet, motesOf, permits, pointsLit, stoneStage, reattunementOpen, honeyPerSecond, type GameState, type Hex } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
 import { fitInspectorRef } from './inspectorFit';
@@ -11,9 +10,10 @@ import { Inspector, inspectedCell, type Inspected } from './Inspector';
 import { PlanetRow } from './PlanetRow';
 import { PathsStrip } from './PathsStrip';
 import { ArcBlock } from './ArcBlock';
-import { highlightedPaths } from './highlight';
+import { actsOn, highlightedPaths } from './highlight';
 import { HeldGlyph } from './HeldGlyph';
-import { honeyChange, offHive, placementPreview } from './preview';
+import { NextFrame } from './NextFrame';
+import { cellGainsWithin, honeyChange, offHive, placementPreview } from './preview';
 import { canGo, gesture, shownOf, type Gesture, type Step } from './hold';
 import { ZodiacTab } from './ZodiacTab';
 import { QueenRow } from './QueenRow';
@@ -40,6 +40,9 @@ export type { AppProps, BeginDraft, Picked, View };
 export type { Pointer } from './HeldGlyph';
 export type { Inspected } from './Inspector';
 
+/** How long a held glyph's per-cell preview routes in one frame (#204), in ms: half a 60 Hz frame. */
+const GAINS_BUDGET_MS = 8;
+
 /** The Heart's cell, which the docked Inspector reads with nothing selected. */
 const HEART: Hex = { q: 0, r: 0 };
 
@@ -53,7 +56,7 @@ export function clearSelectionByKey(key: string, inspected: Signal<Inspected | n
   inspected.value = null;
 }
 
-export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, still, viewport, saves, localDay = localDayKey, pointer, hovered, hoveredPath, glance }: AppProps) {
+export function App({ state, dispatch, now, picked, drag, inspected, begin, view, entry, swarming, still, viewport, saves, localDay = localDayKey, pointer, hovered, hoveredPath, hoveredReadout, glance, gainsTick }: AppProps) {
   const s = state.value;
   // A new game (#85): the Opening, once, before the first screen.
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
@@ -96,12 +99,19 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
   // Over such a cell the held hex snaps into it (spec 13); elsewhere it floats at the pointer.
   const snap = shown && over && canGo(s, shown, over) ? over : null;
   const preview = shown && snap ? placementPreview(s, shown, snap, producing) : null;
+  // Every free cell it may go to shows the honey/s placing it there would add in a focus session (#204):
+  // given a tick, routed a frame's budget at a time, the next pass on the next frame; else all at once.
+  const free = shown && !bivouac ? cellsWithin(HIVE_RADIUS).filter((c) => isFree(s.hive, c) && canGo(s, shown, c)) : null;
+  const pass = shown && free ? cellGainsWithin(s, shown, free, gainsTick ? GAINS_BUDGET_MS : Infinity) : null;
+  const gains = pass?.gains ?? null;
   // The paths highlighted (spec 13): those through the hovered or inspected cell, and a letter hovered or inspected.
   // While a held glyph's preview shows, it replaces every cell's highlight, hovered and inspected: the paths it would be on.
   const highlighted = highlightedPaths(drawn.hive, rates.paths, {
     cells: preview ? [] : [hovered?.value ?? null, selectedCell],
     paths: [hoveredPath?.value ?? null, isPath(selected) ? selected : null],
   });
+  // A Dignity readout hovered (spec 18): its glyphs and the routes through them, the rest dimmed.
+  const acting = hoveredReadout?.value ? actsOn(drawn.hive, rates.routes, hoveredReadout.value) : null;
   const previewed = preview ? [...preview.lit, ...preview.strengthened, ...preview.through].map((p) => p.path) : [];
   // The swarm confirmation, only while a swarm is possible; outside it Swarm and Auto-swarm are drawn disabled.
   const swarmable = shows.has('swarm') && permits(s, { type: 'swarm' }) === true;
@@ -149,7 +159,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
       <Ledger
         state={s}
         spirit={rates.spirit}
-        honeyRate={{ perSecond: producing === 'breather' ? mul(rates.honey, TUNING.breather) : rates.honey, mode: producing }}
+        honeyRate={{ perSecond: honeyPerSecond(rates, producing), mode: producing }}
         shows={{ spirit: shows.has('spirit'), jelly: shows.has('jelly'), goal: shows.has('goal'), target: shows.has('target'), swarm: shows.has('swarm') }}
         onSwarm={() => swarming && (swarming.value = true)}
         onHoney={() => (inspected.value = HEART)}
@@ -172,6 +182,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
           onDragSigil={(sigil) => act((g) => g.press({ from: 'sigils', sigil }))}
           returning={shown?.from === 'cell'}
           onReturn={() => act((g) => g.returned())}
+          onDignity={(planet) => hoveredReadout && (hoveredReadout.value = planet && { kind: 'dignity', planet })}
         />
       </div>
       {screen === 'almanac' && (
@@ -205,16 +216,21 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               onDragStart={(cell) => act((g) => g.press({ from: 'cell', cell }))}
               onDrop={(cell) => act((g) => g.drop(cell))}
               routes={producingNow ? rates.routes : []}
+              byCell={rates.byCell}
               paths={rates.paths}
               highlighted={highlighted}
+              actsOn={acting}
               preview={preview}
               ghost={shown && snap && pointer?.value ? { cell: snap, mark: heldMark(s, shown) } : null}
+              gains={gains}
               onHover={(cell) => hovered && (hovered.value = cell)}
               onPath={(path) => (inspected.value = path)}
               // A paused session moves nothing on the map: its qi holds still as under reduced motion (#93).
               still={(still?.value ?? false) || (focus && s.session.paused)}
               {...(viewport && { viewBox: viewBox(viewport.value, MAP_FRAME) })}
             />
+            {/* While the per-cell preview is still routing, its next pass on the next frame. */}
+            {pass && !pass.done && gainsTick && <NextFrame tick={gainsTick} at={gainsTick.value} />}
             {/* The path letters by the map (spec 14): a column down its left edge, a row across its top on phones. */}
             <PathsStrip
               state={s}

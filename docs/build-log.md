@@ -3226,3 +3226,63 @@ The chosen table, searching:
 | searching | 42 | 0.8h | 0.8h | 5.8h | 0.8h | 0.8h | 4.2h | 7.5h | 0.8h | 8.3h | 14.2h, hive 2 ✗ | 20.8h, hive 3 | 45.8h ✗ | 59.2h, hive 9 |
 
 ✗ outside the milestone’s window, or not reached by the run’s end once past it.
+
+## 18: The map shows what the hive is doing
+
+### #205 Hovering an element or Dignity highlights what it acts on
+
+**Built**: hovering a planet's Dignity lozenges in the planet bar (a mouse or pen; touch has none) highlights what that Dignity acts on: the planet's glyphs and every route through one of them. `src/ui/highlight.ts` gains `Upgrade` (`{ kind: 'dignity', planet }`) and `actsOn(hive, routes, upgrade)`, which gives the glyphs (by cell), the routes through them (by source) and the cells those routes carry qi along. `PlanetRow`'s `Pips` take `data-dignity` and report the hover through `onDignity`; `App` holds it in a new UI signal, `hoveredUpgrade` (`appProps.ts`, `main.tsx`), and passes `actsOn` to `HiveMap`. The map takes the class `acting`, each such glyph's cell `acts` and each route cell `carries`; `map.css` drops every other mapped cell to 0.25 and draws the glyphs' outline at the available weight (1.4). In focus and a breather the dots of the other routes go in a `g.dimmed` at 0.25. DESIGN.md's Elevation section gains the rule. Tests: `src/ui/acts-on.test.tsx`. No `TUNING`, routing or production touched.
+
+**Improvised**:
+- **The element hover waits for the Elements layer.** #199's element readouts don't exist yet, so only Dignity is wired. `Upgrade` is a union of one kind, and `actsOn` matches glyphs through one predicate (`actedOn`), so an element adds `{ kind: 'element', element }` and a branch matching its affinity, with the map and CSS unchanged.
+- **Weight and opacity, not violet.** Violet is the Highlight Exception's, for paths alone. The glyphs an upgrade acts on are drawn at the available weight and everything else dims, so no hue or new colour enters the map. Paths highlighted at the same time keep their violet.
+- **Routes are their cells, not a new line.** Routes aren't drawn in tending, so a route through the glyphs shows as its cells kept at full strength from source to Heart while the rest dims. In focus and a breather, its dots also stay bright while the other routes' dots dim. The route dots stay in `mapMotion.tsx` unchanged (#203 is reworking them): the map splits the routes and wraps the dimmed ones in a group.
+- **Every route through a glyph counts once,** whichever of the planet's glyphs it passes, as Dignity multiplies it (GLOSSARY, **Dignity**). A stranded source's route has no cells and is never highlighted.
+- **Hover only, no click.** A click on a planet still shows it in the Inspector, and a tap on touch keeps its meaning. The lozenges are the hover target, so hovering the rest of the planet still highlights nothing.
+
+**Pace**: not pace-moving; nothing moved.
+
+**Review fixes** (code review of spec 18's integration branch):
+- **`Upgrade` is now `Readout`.** GLOSSARY lists _Upgrade_ to avoid, so `highlight.ts`'s type is `Readout` (what is hovered is a Dignity or, with #199, an element readout) and the UI signal is `hoveredReadout` (`App.tsx`, `appProps.ts`, `main.tsx`). DESIGN.md's rule reads "Hovering a readout".
+- **The map splits the routes once.** `HiveMap` computes `flowTop` once and partitions the routes into bright and dimmed in one pass, drawing the dimmed group only when it holds any.
+- **One App test harness.** `acts-on.test.tsx`, `cell-gains.test.tsx` and `flow.test.tsx` build the App's props with `appProps(state, extra)` from the new `src/ui/app.test-helper.ts`.
+
+### #203 Route flow shows tint and amount
+
+**Built**: `src/ui/mapMotion.tsx`'s `Dots` now takes the hive and the router's `byCell` (`HiveRates.byCell`, passed from `App` through `HiveMap`'s new `byCell` prop) and sizes each route step's dot by the qi on that step on a log scale (`radiusFor`): 0.15 of a hex for the map's strongest step, the same less for each tenfold weaker, down to a floor of 0.06 three tenfolds below (`DOT_RADIUS`, `DECADES`). Dots keep the tint of the qi leaving each step's cell, so a retint shows where it happens, and Spirit its own hue. A new `Drain` draws, from each drained glyph on a route, one `drained` dot toward each sealed cell bordering it within the radius, in the qi's hue: it crosses the shared edge (0.3 → 0.75 of the way) and fades out (peak 0.7), sized on the same scale by that qliphah's share of the drain. Under reduced motion or a paused session it holds still at 0.6 of the way, at 0.35. `map.css` gives `.drained` the element `--hue`s and fill as `.qi`; the Reagent Rule guards in `App.test.tsx` and `style.test.ts` now count drained dots as qi in motion. `DESIGN.md` gains a "Size carries amount" line and `.impeccable/design-full.md`'s map section describes both. Tests: `src/ui/flow.test.tsx`. Not pace-moving: no `TUNING`, routing or production change.
+
+**Improvised**:
+- **Size, not brightness.** The ticket allowed either. Opacity would wash out the hue and weaken the Mote Check, and opacity already carries distance in the design; size keeps every dot at full hue.
+- **Relative scale.** The log scale runs against the map's strongest step, not an absolute qi/s, since flows grow by many orders of magnitude across hives; a fixed scale would saturate. The floor keeps a trickle visible.
+- **A step's amount.** The router records qi per cell, not per route step, so a step carries what enters its far cell (`CellFlow.through`), or, on the step into the Heart (no entry in `byCell`), what entered its last glyph. Where routes merge, a dot shows the merged flow: how much qi is there, not how much is its own source's.
+- **Drain's amount** is the qi entering the glyph × its drain share, split evenly among the qliphoth beside it. A cell on several routes draws its drain once, in the first route's tint.
+- **Drained dots are their own class** (`drained`, not `qi`), so the existing qi-dot counts and queries stay about route dots.
+- **One scale under #205's dimming.** While an upgrade is hovered, `HiveMap` draws the routes in two `Dots` (dimmed and not); both take `top` from `flowTop` over every route, so a route's dots keep their size when the hover splits them. A drained cell on both halves draws its drain in each.
+
+The pace runner was not run: nothing pace-moving changed.
+
+**Review fixes** (code review of spec 18's integration branch):
+- **A drained cell draws its drain once under a hover.** A cell on both a route a hovered readout acts on and a dimmed one drew its drained dots in each group. The dimmed `Dots` now skips the cells the bright routes carry (`drawnElsewhere`), so the drain is drawn once, bright.
+- **The drain stays split evenly.** Routing exposes a cell's drain as one share (`CellFlow.drain`), not each qliphah's part: Kaph's outer-ring weighting lives inside `walk.ts`'s `drainAt` and isn't returned. Giving each qliphah its own part would mean a routing change, which this review leaves alone, so `Drain` keeps the even split and its doc says why. (Peh acts on diverted qi only, not on the drain shown.)
+- **One tint class.** `mapMotion.tsx`'s `tintClass` names a dot's hue class for route dots, drained dots and motes alike.
+- **`flow.test.tsx` builds its hive with `scenario()`,** not `initialState()`.
+
+### #204 Holding a glyph previews the honey/s of each free cell
+
+**Built**: `focusHoney(state)` (`src/engine/breakdown.ts`): the honey/s in a focus session for this layout, as GLOSSARY **Ledger** defines it, whatever mode the hive is in now (`hiveRates(state, 'focus').honey`). `focusHoneyGain(state, action)` (`src/engine/engine.ts`, beside `apply`): what an action would change that rate by, signed, zero for a refused action. #187's ledger rate and #201's purchase preview are meant to read these two. `cellGainsWithin(state, held, cells, budget, clock)` and `cellGains` (`src/ui/preview.ts`): each free cell's gain for a hold and the best cells, memoised per focus rates and hold. `gainLabel` formats a gain: `+3.2/s`, `−0.4/s` (a true minus), `±0/s`. While a glyph is held, from the planet row or moved from a cell, each free cell it may go to shows its gain at its centre (`GainMark` in `src/ui/mapMarks.tsx`, `.gain-label` in `map.css`), gold at the resistance's size; a loss at 0.55 opacity, no change at 0.4. The best cell (class `best`) has a second line engraved inside its outline (`.best-mark`, 0.84 of the hex, 0.4 wide). The snapped cell leaves its label to the ghost. Not in the bivouac. DESIGN.md's Elevation list has the rule. Each cell routes a new layout (about 6 ms in the Citrinitas fixture on an idle machine, 15–25 ms at load 40–60). With the new `gainsTick` prop (set in `main.tsx`) the App routes 8 ms of cells a frame and bumps the tick on the next animation frame until every cell is in. The best cell is marked only once every cell is in. Without the tick (tests), every cell routes at once. Hovering reads the memo back, so a hold pays once.
+
+**Improvised**:
+- **Absolute honey/s, not percent, on the cells.** The ticket's examples are absolute. The held glyph's percent change beside the pointer (spec 12) is kept.
+- **Ties.** Every cell tied for the greatest gain is marked best. No cell is marked when none would gain.
+- **Free cells only.** An occupied cell (a swap) shows no label, as the ticket names free cells.
+- **Measured in Chromium** (a throwaway Playwright script on the `citrinitas` fixture, picking up ☉ at `-2,-1` by double-click, load average about 40): at 390 px wide a label like `+4.64e9/s` is 22 px across a 39.6 px hex, so it fits. Pickup already ran one 55–90 ms long task before this change. With the preview it runs one or two of 80–130 ms while the 12 cells fill in over a few frames.
+
+Not pace-moving: no `TUNING`, routing or production change. The pace runner wasn't run.
+
+**Review fixes** (code review of spec 18's integration branch):
+- **The entry above uses the inline `**Built**:` / `**Improvised**:` format** of the other entries; only its formatting changed.
+- **The held glyph's percent reads `focusHoney`.** `placementPreview`'s honey before and after are now `focusHoney` of the hive without and with the placement, so their difference is `focusHoneyGain`, the measure the per-cell labels, #187's ledger rate and #201's purchase preview read. Its paths stay in the mode producing now. Before, in a breather the percent read breather honey while the cells read focus honey.
+- **The snapped cell's honey/s shows on its ghost.** The cell under the held glyph gave its label up to the ghost's percent, so its honey/s change was never seen. The ghost now draws the cell's `GainMark` above its glyph (`GHOST_GAIN_RISE`, 0.62 of a hex), at the ghost's 0.7. DESIGN.md says so. Not checked in a real browser.
+- **`focusHoney` takes a `GameState`,** like `focusHoneyGain`.
+- **`cellGains` is gone.** Nothing used it; `cellGainsWithin` with an `Infinity` budget routes every cell at once, and its doc now says so.
+- **The next pass is asked for in an effect.** `App` called `requestAnimationFrame` while rendering. It now renders a `NextFrame` (`src/ui/NextFrame.tsx`) while the preview is still routing, which bumps `gainsTick` from an effect on the next frame and cancels it if unmounted first. `App` stays hook-free, so tests that call it as a function are unchanged. Tests: `src/ui/next-frame.dom.test.tsx`.

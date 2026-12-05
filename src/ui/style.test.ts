@@ -56,11 +56,11 @@ describe('the stylesheets hold Spirit’s hue to Spirit', () => {
     expect(value('.qi', 'fill')).toBe('var(--hue)');
   });
 
-  it('use var(--spirit) in no other rule than Spirit’s symbol and Spirit qi, dot or mote', () => {
+  it('use var(--spirit) in no other rule than Spirit’s symbol and Spirit qi, dot, drained dot or mote', () => {
     const using = cssRules()
       .filter((r) => /var\(--spirit\)/.test(r.body))
       .flatMap((r) => r.sel.split(',').map((x) => x.trim()));
-    expect(using.sort()).toEqual(['.element.spirit', '.mote.spirit', '.qi.spirit']);
+    expect(using.sort()).toEqual(['.drained.spirit', '.element.spirit', '.mote.spirit', '.qi.spirit']);
   });
 
   it('give --spirit a hue of its own, shared with no other token', () => {

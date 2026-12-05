@@ -1,14 +1,14 @@
 import { releaseCapture } from './drag';
 import { HexMark, type HeldMark } from './HeldGlyph';
-import type { PathsPreview } from './preview';
+import type { CellGains, PathsPreview } from './preview';
 import { PathLine, pathsDrawn } from './mapPaths';
+import type { ActsOn } from './highlight';
 import { ElementSymbol } from './ElementSymbol';
-import { textPresentation } from './glyph';
 import { StoneMark } from './Stone';
 import { Lattice } from './Lattice';
 import { centre, corners, drawnAs, MAP_FRAME, SIZE, type Drawn } from './mapGeometry';
-import { Fog, Hatch, HATCH, HATCH_TARGET, Selection, Trace } from './mapMarks';
-import { Dots, Motes } from './mapMotion';
+import { Averse, Fog, GainMark, SealedMark, Hatch, HATCH, HATCH_TARGET, Selection, Trace } from './mapMarks';
+import { Dots, flowTop, Motes } from './mapMotion';
 import { FIT, viewBox as viewBoxOf } from './viewport';
 import { fmt, sub, ZERO, type Num } from '../engine/num';
 import {
@@ -19,9 +19,6 @@ import {
   HIVE_RADIUS,
   keyOf,
   PLANET_SYMBOL,
-  shellAt,
-  signInfo,
-  signShellAt,
   SUPERNAL_POINTS,
   type ActivePath,
   type SupernalPoint,
@@ -29,6 +26,7 @@ import {
   type Element,
   type Content,
   type CellKey,
+  type HiveRates,
   type Hex,
   type Hive,
   type Mote,
@@ -37,12 +35,6 @@ import {
   isTargetable,
 } from '../engine/engine';
 
-/**
- * Where a locked qliphah's sanctum or averse glyph stands, as an offset from
- * its centre: a small mark toward the hex's upper-right corner, so the lock
- * keeps the centre and the two never overlap.
- */
-const CORNER: readonly [number, number] = [SIZE * 0.55 * Math.cos(-Math.PI / 3), SIZE * 0.55 * Math.sin(-Math.PI / 3)];
 
 const LABEL: Record<Drawn, string> = {
   heart: 'Heart',
@@ -142,6 +134,9 @@ interface CellProps {
   picked: boolean;
   inspected: boolean;
   available: boolean;
+  /** While a glyph is held (#204): the honey/s change placing it here would make, if it may go here; and whether this is the best cell. */
+  gain: Num | undefined;
+  best: boolean;
   /** A click, `touch` when the press that made it was a touch. */
   onClick: (touch: boolean) => void;
   /** A double-click, which targets a qliphah that may be targeted (spec 15) and picks up a glyph or sigil (spec 16). */
@@ -151,12 +146,14 @@ interface CellProps {
   onHover: () => void;
   /** The pointer leaving the cell, so a gap between hexes previews nothing. */
   onLeave: () => void;
+  /** While a readout is hovered (spec 18): `acts` for a glyph it acts on, `carries` for a cell of a route through one; else null. */
+  acting: 'acts' | 'carries' | null;
 }
 
 /** The pointer type of the last press on a cell, so its click knows a tap from a mouse's click. */
 let pressedBy = '';
 
-function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, picked, inspected, available, onClick, onDoubleClick, onDragStart, onDrop, onHover, onLeave }: CellProps) {
+function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, picked, inspected, available, gain, best, onClick, onDoubleClick, onDragStart, onDrop, onHover, onLeave, acting }: CellProps) {
   const k = keyOf(cell);
   const state = hive.cells[k]!;
   const drawn = drawnAs(hive, cell);
@@ -173,7 +170,7 @@ function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, pi
   const locked = drawn === 'sealed' && state.kind === 'sealed' && drawsLock(state) && state.lock ? ` locked ${state.lock.toLowerCase()}` : '';
   return (
     <g
-      class={`cell ${drawn === 'sealed' ? 'qliphah' : drawn}${locked}${targeted ? ' target' : ''}${picked ? ' picked' : ''}${inspected ? ' inspected' : ''}${available ? ' available' : ''}`}
+      class={`cell ${drawn === 'sealed' ? 'qliphah' : drawn}${locked}${targeted ? ' target' : ''}${picked ? ' picked' : ''}${inspected ? ' inspected' : ''}${available ? ' available' : ''}${best ? ' best' : ''}${acting ? ` ${acting}` : ''}`}
       data-state={drawn}
       data-cell={k}
       data-available={available}
@@ -227,6 +224,7 @@ function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, pi
         </text>
       )}
       {targeted && targetShare > 0 && <Trace x={x} y={y} share={targetShare} />}
+      <GainMark x={x} y={y} gain={gain} best={best} />
     </g>
   );
 }
@@ -235,45 +233,11 @@ function Cell({ hive, targetShare, absorbed, supernalsLit, stoneStages, cell, pi
 const DRAWN_LOCKS: ReadonlySet<Element> = new Set(['Fire', 'Water', 'Air', 'Earth']);
 const drawsLock = (state: Extract<CellState, { kind: 'sealed' }>): boolean => (state.lock ? DRAWN_LOCKS.has(state.lock) : false);
 
-/**
- * A qliphah's sanctum or averse glyph, dim gold: at the centre, or, on a cell
- * whose lock keeps the centre, a small mark at the top corner (class
- * `corner`). `turned` draws it upside down about its own position.
- */
-function SealedMark({ cls, x, y, corner, turned = false, children }: { cls: string; x: number; y: number; corner: boolean; turned?: boolean; children: string }) {
-  const [gx, gy] = corner ? [x + CORNER[0], y + CORNER[1]] : [x, y];
-  return (
-    <text
-      class={`${cls}${corner ? ' corner' : ''}`}
-      x={gx.toFixed(2)}
-      y={gy.toFixed(2)}
-      transform={turned ? `rotate(180 ${gx.toFixed(2)} ${gy.toFixed(2)})` : undefined}
-      text-anchor="middle"
-      dominant-baseline="central"
-    >
-      {children}
-    </text>
-  );
-}
-
-/**
- * An averse shell's mark (#35, #45): its planet's or sign's glyph turned
- * upside down and dim, where a sanctum's stands upright. Gold only. On a
- * locked shell it is the small corner mark, the lock keeping the centre.
- */
-function Averse({ hive, k, x, y, corner }: { hive: Hive; k: string; x: number; y: number; corner: boolean }) {
-  const planet = shellAt(hive, k);
-  const sign = signShellAt(hive, k);
-  if (!planet && !sign) return null;
-  return (
-    <SealedMark cls="averse" x={x} y={y} corner={corner} turned>
-      {planet ? PLANET_SYMBOL[planet] : textPresentation(signInfo(sign!).symbol)}
-    </SealedMark>
-  );
-}
-
 /** No path highlighted. */
 const NONE: ReadonlySet<PathName> = new Set();
+
+/** How far above a ghost's centre its honey/s change sits, as a share of a cell's size: between the glyph and the hex's top edge. */
+const GHOST_GAIN_RISE = 0.62;
 
 /** The fitted view: the whole hive. */
 const VIEW = viewBoxOf(FIT, MAP_FRAME);
@@ -317,10 +281,14 @@ export interface HiveMapProps {
   onDrop: (cell: Hex) => void;
   /** The routes qi is flowing along, drawn as moving dots; empty in tending. */
   routes: readonly Route[];
+  /** The qi through each cell (`HiveRates.byCell`): sizes the route dots and shows the drain (spec 18); none by default. */
+  byCell?: HiveRates['byCell'];
   /** The active paths, of which only the highlighted are drawn (spec 13). */
   paths: readonly ActivePath[];
   /** The paths highlighted, drawn in the highlight; none by default, so no path is drawn. */
   highlighted?: ReadonlySet<PathName>;
+  /** What a hovered readout acts on (spec 18): its glyphs and routes drawn at full strength, the rest dimmed; null by default. */
+  actsOn?: ActsOn | null;
   /** A path's letter was clicked. */
   onPath: (path: PathName) => void;
   /**
@@ -330,6 +298,8 @@ export interface HiveMapProps {
   preview?: PathsPreview | null;
   /** A held glyph snapped into a cell it may go to (spec 13), drawn there as a ghost placement; none by default. */
   ghost?: { readonly cell: Hex; readonly mark: HeldMark } | null;
+  /** While a glyph is held (#204): each free cell's honey/s change, the snapped cell's drawn on its ghost; none by default. */
+  gains?: CellGains | null;
   /** A mouse or pen moved over `cell`, or off the map (null). */
   onHover?: (cell: Hex | null) => void;
   /** Reduced motion: each qi dot holds still midway along its step, where it otherwise moves, and no motes travel. */
@@ -338,12 +308,18 @@ export interface HiveMapProps {
   viewBox?: string;
 }
 
-export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absorbed = {}, motes = [], supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onTarget, onDragStart, onDrop, routes, paths, highlighted = NONE, onPath, preview = null, ghost = null, onHover, still = false, viewBox = VIEW }: HiveMapProps) {
+export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absorbed = {}, motes = [], supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onTarget, onDragStart, onDrop, routes, byCell = {}, paths, highlighted = NONE, actsOn = null, onPath, preview = null, ghost = null, gains = null, onHover, still = false, viewBox = VIEW }: HiveMapProps) {
   const drawnPaths = pathsDrawn(paths, highlighted, preview);
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
+  const ghostKey = ghost && keyOf(ghost.cell);
+  // One scale for every dot; while a readout is hovered, the routes it does not act on dim.
+  const top = flowTop(routes, byCell);
+  const bright: Route[] = [];
+  const dimmed: Route[] = [];
+  for (const r of routes) (!actsOn || actsOn.routes.has(keyOf(r.source)) ? bright : dimmed).push(r);
   return (
-    <svg class="hive-map" viewBox={viewBox} role="img" aria-label="Hive" onPointerLeave={() => onHover?.(null)}>
+    <svg class={`hive-map${actsOn ? ' acting' : ''}`} viewBox={viewBox} role="img" aria-label="Hive" onPointerLeave={() => onHover?.(null)}>
       <Lattice hive={hive} />
       <Fog hive={hive} readout={fogReadout} {...(onFog && { onFog })} />
       {cellsWithin(HIVE_RADIUS).map((c) => (
@@ -358,24 +334,36 @@ export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absor
           picked={keyOf(c) === pickedKey}
           inspected={keyOf(c) === inspectedKey}
           available={available(c)}
+          gain={keyOf(c) === ghostKey ? undefined : gains?.byCell.get(keyOf(c))}
+          best={gains?.best.has(keyOf(c)) ?? false}
           onClick={(touch) => onCell(c, touch)}
           onDoubleClick={() => onTarget?.(c)}
           onDragStart={() => onDragStart(c)}
           onDrop={() => onDrop(c)}
           onHover={() => onHover?.(c)}
           onLeave={() => onHover?.(null)}
+          acting={actsOn?.glyphs.has(keyOf(c)) ? 'acts' : actsOn?.carries.has(keyOf(c)) ? 'carries' : null}
         />
       ))}
       {ghost && (
         <g class="held-ghost" data-cell={keyOf(ghost.cell)} aria-hidden="true">
           <HexMark x={centre(ghost.cell)[0]} y={centre(ghost.cell)[1]} mark={ghost.mark} />
+          {/* The snapped cell's honey/s change (#204), above the glyph, where the cell's own label would sit under it. */}
+          <GainMark x={centre(ghost.cell)[0]} y={centre(ghost.cell)[1] - SIZE * GHOST_GAIN_RISE} gain={gains?.byCell.get(ghostKey!)} best={false} />
         </g>
       )}
       {/* Paths are drawn on highlight alone (spec 13): a held glyph's preview, then whatever else is highlighted. */}
       {drawnPaths.map(({ path, as }) => (
         <PathLine key={path.path} path={path} as={as} onClick={as === 'highlight' ? () => onPath(path.path) : undefined} />
       ))}
-      <Dots routes={routes} still={still} />
+      {/* While a readout is hovered, the qi of the routes it does not act on dims (spec 18); both halves sized on one scale. */}
+      {dimmed.length > 0 && (
+        <g class="dimmed">
+          {/* A drained cell on both halves drains on the bright one. */}
+          <Dots hive={hive} routes={dimmed} byCell={byCell} top={top} still={still} drawnElsewhere={actsOn?.carries} />
+        </g>
+      )}
+      <Dots hive={hive} routes={bright} byCell={byCell} top={top} still={still} />
       {!still && hive.target && motes.length > 0 && <Motes motes={motes} target={hive.target} />}
       {/* The selection: outside every cell's group, so a dimmed qliphah's never dims it. */}
       {inspected && <Selection cell={inspected} />}
