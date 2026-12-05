@@ -50,7 +50,7 @@ What the rewrite must do differently:
 - **Growth within a session cannot depend on ground taken.** When the brood's room came from ground, a stalled front froze everything until tending. Hatching, not room, has to limit the brood, so a stalled hive still grows and the line creeps forward.
 - **Bees strike only ground they could hold.** Letting them take ground the shell would retake made the front flicker hundreds of times a session. A stall should be a calm front with a readable reason.
 - **Keep small agency even where it isn't the pace lever.** The push direction stays for the choice it gives, not its numbers.
-- **Watch tending's balance.** Buying strength dominated tending. If it stays dominant, tending drifts back to a shop and away from composition (bible principle 4); orders and buildings need decisions worth revisiting.
+- **Balance tending.** Buying strength dominated tending in the prototype. The intent is a balance of three: rewriting orders, buying strength and moving buildings, each with decisions worth revisiting, so tending never drifts back into a shop (bible principle 4). Blessings may become a fourth; that is open.
 
 ## Next
 
