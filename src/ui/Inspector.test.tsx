@@ -222,8 +222,8 @@ describe('inspectSign', () => {
 
   it('shows an open sign’s readout, then its ruler and element: no multiplier on its ruler and no honey bonus (ADR 0015)', () => {
     const s = { ...initialState(), zodiac: { Leo: 3 } };
-    expect(inspectSign('Leo', s)).toEqual(['♌ Leo · 3 · 205', 'Ruled by ☉ · 🜂 Fire']);
-    expect(inspectSign('Cancer', s)).toEqual(['♋ Cancer · 0 · 80', 'Ruled by ☽ · 🜄 Water']);
+    expect(inspectSign('Leo', s)).toEqual(['♌ Leo · 3 · 205', 'Adds no honey/s on this layout', 'Ruled by ☉ · 🜂 Fire']);
+    expect(inspectSign('Cancer', s)).toEqual(['♋ Cancer · 0 · 80', 'Adds no honey/s on this layout', 'Ruled by ☽ · 🜄 Water']);
   });
 });
 

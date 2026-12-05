@@ -36,15 +36,16 @@ describe('the focus panel', () => {
   const rows = (s: GameState) => findAll(panel(s), (n) => n.type === 'tr' && n.props['data-sign'] !== undefined);
   const rowText = (s: GameState, sign: string) => render(rows(s).find((r) => r.props['data-sign'] === sign)!).replace(/<[^>]+>/g, '');
 
-  it('shows the Zodiac with its prices, each sign followed by the levels the honey buys now: ♌ Leo · 0 · 50 · ×2', () => {
+  it('shows the Zodiac with its prices, each sign followed by the levels the honey buys now and its gain: ♌ Leo · 0 · 50 · ×2 · ±0/s', () => {
     // 130 honey: ♌ 50 + 80, ♋ 80.
     expect(rows(focusing(130))).toHaveLength(12);
-    expect(rowText(focusing(130), 'Leo')).toBe('♌\uFE0E Leo · 0 · 50 · ×2');
-    expect(rowText(focusing(130), 'Cancer')).toBe('♋\uFE0E Cancer · 0 · 80 · ×1');
+    // A sign adds nothing until it acts by its modality (#207).
+    expect(rowText(focusing(130), 'Leo')).toBe('♌\uFE0E Leo · 0 · 50 · ×2 · ±0/s');
+    expect(rowText(focusing(130), 'Cancer')).toBe('♋\uFE0E Cancer · 0 · 80 · ×1 · ±0/s');
   });
 
   it('shows no count on a sign it can’t afford a level of, and a sealed sign’s dim glyph alone', () => {
-    expect(rowText(focusing(79), 'Cancer')).toBe('♋\uFE0E Cancer · 0 · 80');
+    expect(rowText(focusing(79), 'Cancer')).toBe('♋\uFE0E Cancer · 0 · 80 · ±0/s');
     expect(rowText(focusing(1e9), 'Gemini')).toBe('♊\uFE0E');
   });
 

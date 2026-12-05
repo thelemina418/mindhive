@@ -1,7 +1,7 @@
 import { fmt, fmtRate } from '../engine/num';
 import { endLabel, ELEMENT_SYMBOL, hoursReadout, multiplierReadout, percent } from './format';
 import { standingLines } from './standingModifiers';
-import { decanReadout, elementReadout, signReadout } from './zodiacReadout';
+import { decanReadout, elementReadout, gainLine, signReadout } from './zodiacReadout';
 import { queenEffectLine, queenReadout } from './queenReadout';
 import {
   decanInfo,
@@ -120,9 +120,10 @@ export function pathNow(path: PathName, rates: HiveRates): string {
 
 /**
  * The Inspector's readout for `sign`: a sealed sign's one line, its name and
- * ruler; an open sign's readout as the row shows it, then its ruler and
- * element. A sign no longer strengthens its ruler nor adds honey to its
- * element (ADR 0015); its modality's effect comes with #207. Pure.
+ * ruler; an open sign's readout as the row shows it, the honey/s a level
+ * would add on this layout (#201), then its ruler and element. A sign no
+ * longer strengthens its ruler nor adds honey to its element (ADR 0015); its
+ * modality's effect comes with #207. Pure.
  */
 export function inspectSign(sign: Sign, state: GameState): string[] {
   const details = signInfo(sign);
@@ -131,6 +132,7 @@ export function inspectSign(sign: Sign, state: GameState): string[] {
   if (signOpen(state, sign)) {
     return [
       signReadout(state, details),
+      gainLine(state, { kind: 'sign', sign }),
       ...(signRectified(state.hive, sign) ? [`Rectified until the swarm · its levels count ${multiplierReadout(TUNING.rectified.sign)}`] : []),
       `Ruled by ${ruler} · ${ELEMENT_SYMBOL[details.element]} ${details.element}`,
     ];
@@ -139,8 +141,8 @@ export function inspectSign(sign: Sign, state: GameState): string[] {
 }
 
 /**
- * The Inspector's readout for an element level (spec 19): its readout as the
- * row shows it, what each level adds (raw qi's on the slower curve), and
+ * The Inspector's readout for an element level (spec 19): its readout, the
+ * honey/s a level would add on this layout (#201), what each level adds (raw qi's on the slower curve), and
  * what that qi is worth now, with the routes that bring it to the Heart and
  * the honey/s they make. Pure: the level, the state and its rates in, lines out.
  */
@@ -153,6 +155,7 @@ export function inspectElement(element: LevelledQi, state: GameState, rates: Hiv
   const routes = arriving.length === 0 ? 'no route' : `${arriving.length} ${arriving.length === 1 ? 'route' : 'routes'} · ${fmtRate(made)} honey/s`;
   return [
     elementReadout(state, element),
+    gainLine(state, { kind: 'element', element }),
     `Each level +${percent(TUNING.elements.bonus[element])} to what ${named} makes at the Heart${element === 'Raw' ? ', the slower curve' : ''}`,
     `${short} ${worth} · ${routes}`,
   ];
@@ -160,11 +163,12 @@ export function inspectElement(element: LevelledQi, state: GameState, rates: Hiv
 
 /**
  * The Inspector's readout for `decan`: its readout as the row shows it (level
- * and next cost), its effect line, and whether its ruler's glyphs form its
+ * and next cost), the honey/s a level would add on this layout (#201), its effect line, and whether its ruler's glyphs form its
  * shape on the hive now.
  */
 export const inspectDecan = (decan: Decan, state: GameState): string[] => [
   decanReadout(state, decan),
+  gainLine(state, { kind: 'decan', decan }),
   decanInfo(decan).line,
   shapeMet(state.hive, decan) ? 'Shape met' : 'Shape not met',
 ];

@@ -181,11 +181,12 @@ describe('the side column’s fit', () => {
   /** The Zodiac's numerals, I to III, at 0.8rem. Measured: `npm run measure -- --state citrinitas --viewport 848x1068`, `regions.zodiacHead.height` (17.27). */
   const THEAD = 17;
   /**
-   * The widest Zodiac table at body size in tending, a Citrinitas row `♐ Sagittarius · 27 · 3.89e10` then `☿ 33` thrice, its spacing in. Measured in Chromium.
-   * `npm run measure -- --state citrinitas --viewport 848x1068` gives a fixture's widest row at its natural width as `zodiacRow`: 315.38 in
-   * Playwright's Chromium for that fixture's rows, which are narrower than this one, so no fixture regenerates 319.
+   * The widest Zodiac table at body size in tending: beside the decans a sign reads its glyph, cost and gain (#201), so a Citrinitas row
+   * `♐ 9.99e99 · +999 999.9/s` then the fixture's decans, its spacing in. Measured in Chromium, `npm run measure -- --state citrinitas
+   * --viewport 848x1068`, `zodiacRow`: 309.38 with that sign cell written in place of the fixture's, 299.38 for the fixture's own rows, so no
+   * fixture regenerates 310. (Before #201: `♐ Sagittarius · 27 · 3.89e10` then `☿ 33` thrice, 319.)
    */
-  const ROW = 319;
+  const ROW = 310;
   /** The viewports spec 16 is judged at, with the existing matrix, from 768×600 up. */
   const VIEWPORTS = [
     [1280, 800],

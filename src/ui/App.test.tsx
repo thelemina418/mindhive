@@ -205,8 +205,8 @@ describe('App', () => {
       expect(v.buttons().slice(0, 9)).toEqual(['Begin focus', 'Honey · 0 · 0.0/s in focus', '☽ Moon · 1 left · Hour ☽', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
       // The paths strip beside the planet row: the six Nigredo paths, none lit yet (#96).
       expect(v.buttons().slice(9, 15)).toEqual(['ס Samekh · not active', 'ע Ayin · not active', 'נ Nun · not active', 'ר Resh · not active', 'צ Tzaddi · not active', 'פ Peh · not active']);
-      expect(v.buttons().slice(15, 20)).toEqual(['🜂 Fire · 0 · 80', '🜄 Water · 0 · 80', '🜁 Air · 0 · 2\u2009000', '🜃 Earth · 0 · 3\u2009500', 'Raw qi · 0 · 50']);
-      expect(v.buttons().slice(20)).toEqual(['Aries', 'Taurus', 'Gemini', '♋\uFE0E Cancer · 0 · 80', '♌\uFE0E Leo · 0 · 50', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']);
+      expect(v.buttons().slice(15, 20)).toEqual(['🜂 Fire · 0 · 80 · ±0/s', '🜄 Water · 0 · 80 · ±0/s', '🜁 Air · 0 · 2\u2009000 · ±0/s', '🜃 Earth · 0 · 3\u2009500 · ±0/s', 'Raw qi · 0 · 50 · ±0/s']);
+      expect(v.buttons().slice(20)).toEqual(['Aries', 'Taurus', 'Gemini', '♋\uFE0E Cancer · 0 · 80 · ±0/s', '♌\uFE0E Leo · 0 · 50 · ±0/s', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']);
       // Nothing else: the bar, the ledger, the planet row with the paths strip, and the map beside the side column.
       const screen = v.tree() as VNode<{ children: unknown[] }>;
       expect(screen.props.children.filter(Boolean)).toHaveLength(4);
