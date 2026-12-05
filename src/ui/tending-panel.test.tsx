@@ -103,10 +103,10 @@ describe('the Zodiac tab', () => {
   const table = (v: ReturnType<typeof ui>) => v.all((n) => n.type === 'table' && n.props['aria-label'] === 'Zodiac');
   const rows = (v: ReturnType<typeof ui>) => findAll(table(v), (n) => n.type === 'tr' && n.props['data-sign'] !== undefined);
 
-  it('is one table of twelve rows, one per sign in zodiac order', () => {
+  it('is one table of twelve rows, one per sign, each element’s three together in the element levels’ order (#207)', () => {
     const v = open(zodiac());
     expect(table(v)).toHaveLength(1);
-    expect(rows(v).map((r) => r.props['data-sign'])).toEqual(['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']);
+    expect(rows(v).map((r) => r.props['data-sign'])).toEqual(['Aries', 'Leo', 'Sagittarius', 'Cancer', 'Scorpio', 'Pisces', 'Libra', 'Aquarius', 'Gemini', 'Capricorn', 'Taurus', 'Virgo']);
   });
 
   it('has no decan cells before the first decan is revealed', () => {

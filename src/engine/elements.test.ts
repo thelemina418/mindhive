@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { apply, ELEMENT_LEVELS, elementCost, elementWorth, hiveRates, permits, type Action, type GameState, type Hex } from './engine';
 import { toNumber } from './num';
-import { acted, all, focusing, scenario, withHoney, withSigns, type Step } from './scenario.test-helper';
+import { acted, focusing, scenario, withHoney, withSigns, type Step } from './scenario.test-helper';
 import { aside } from './target.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
@@ -67,11 +67,7 @@ describe('what qi is worth at the Heart', () => {
 });
 
 describe('the signs, under the element levels', () => {
-  it('no longer strengthen their ruler nor add honey to their element: Leo 3 and Aries 2 leave raw qi at 1.6 honey/s', () => {
+  it('no longer strengthen their ruler, and act only on qi of their element (#207): Leo 3 and Aries 2 leave raw qi at 1.6 honey/s', () => {
     expect(honeyOf(scenario(raw, withSigns({ Leo: 3, Aries: 2 })))).toBeCloseTo(1.6);
-  });
-
-  it('no longer add honey to Water qi: Cancer 3 leaves 1.008', () => {
-    expect(honeyOf(scenario(water, all(withSigns({ Cancer: 3 }))))).toBeCloseTo(1.008);
   });
 });

@@ -1,8 +1,9 @@
 import { glanceHandlers } from './glance';
 import { textPresentation } from './glyph';
 import { inHue } from './ElementSymbol';
+import { ELEMENT_SYMBOL } from './format';
 import { affords, cost, decanCellReadout, elementCellReadout, elementReadout, gainCell, signCellReadout, signGlyph } from './zodiacReadout';
-import { affordableCounts, decanCost, DECANS, ELEMENT_LEVELS, elementCost, isElementLevel, isSign, maxElementBuy, permits, signCost, signOpen, signRectified, SIGNS, type Action, type Decan, type GameState, type LevelledQi, type Sign } from '../engine/engine';
+import { affordableCounts, decanCost, DECANS, ELEMENT_LEVELS, elementCost, FOUR_ELEMENTS, isElementLevel, isSign, maxElementBuy, permits, signCost, signInfo, signOpen, signRectified, TRIPLICITY, type Action, type Decan, type GameState, type LevelledQi, type Sign } from '../engine/engine';
 
 /** What the Zodiac table buys: an element level, a sign or a decan. */
 export type ZodiacItem = LevelledQi | Sign | Decan;
@@ -118,7 +119,9 @@ function buyCell(enabled: boolean, selected: boolean, select: () => void, buy: (
  * element levels above the table, each its symbol in its hue (raw qi's word in
  * gold) and the honey/s a level would add, `🜂 +4.1/s` (#201): named in full
  * with its level, cost, and producing the levels the honey buys, for a screen
- * reader and in the Inspector; like a decan's, its cell carries no count, then the table of the twelve signs in zodiac order. Each row's first cell is its sign, `♌ Leo · 3 · 879`, or the
+ * reader and in the Inspector; like a decan's, its cell carries no count, then the table of the twelve signs, each
+ * under its element (#207): a row group per element in the element levels' order, its cardinal, fixed then mutable
+ * sign, a hairline between groups. Each row's first cell is its sign, `♌ Leo · 3 · 879`, or the
  * dim glyph alone while sealed; once decans are disclosed, three cells follow,
  * I to III, each a revealed decan's ruler and level, `♄ 33`, or empty until
  * revealed (spec 16: the cost is in the Inspector). A cell the honey covers has a full stroke; one it can't is muted.
@@ -160,42 +163,44 @@ export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, onPre
       </div>
       <table class="zodiac" aria-label="Zodiac">
         {decans && <DecanHead />}
-        <tbody>
-          {SIGNS.map((sign) => {
-            const open = signOpen(state, sign.name);
-            // Its readout, then the levels the honey buys while producing, then its gain (#201).
-            // Beside the decans, its name and level are its label's and the Inspector's.
-            const openCell = (full: boolean) =>
-              `${signCellReadout(state, sign, full)}${counts ? affords(counts[sign.name] ?? 0) : ''}${gainCell(state, { kind: 'sign', sign: sign.name })}`;
-            return (
-              <tr key={sign.name} data-sign={sign.name}>
-                <th scope="row">
-                  <button
-                    type="button"
-                    data-sign={sign.name}
-                    class={open ? (signRectified(state.hive, sign.name) ? 'rectified' : undefined) : 'sealed'}
-                    aria-label={open ? (decans ? openCell(true).replace(`${signGlyph(sign.name)} `, '') : undefined) : sign.name}
-                    {...buyCell(
-                      buys(state, sign.name),
-                      selected === sign.name,
-                      () => onSelect(sign.name),
-                      (max) => dispatch({ type: 'buySign', sign: sign.name, max, at: now() }),
-                      (on) => onPreview?.(on ? sign.name : null),
-                    )}
-                  >
-                    {cellText(open ? openCell(!decans) : signGlyph(sign.name))}
-                  </button>
-                </th>
-                {decans &&
-                  DECANS.filter((d) => d.sign === sign.name).map(({ decan }) => (
-                    <td key={decan} class="decan">
-                      {state.revealedDecans.includes(decan) && <DecanCell state={state} decan={decan} selected={selected === decan} dispatch={dispatch} now={now} onSelect={onSelectDecan} onPreview={onPreview} />}
-                    </td>
-                  ))}
-              </tr>
-            );
-          })}
-        </tbody>
+        {FOUR_ELEMENTS.map((element) => (
+          <tbody key={element} data-element={element} aria-label={`${ELEMENT_SYMBOL[element]} ${element} signs`}>
+            {TRIPLICITY[element].map(signInfo).map((sign) => {
+              const open = signOpen(state, sign.name);
+              // Its readout, then the levels the honey buys while producing, then its gain (#201).
+              // Beside the decans, its name and level are its label's and the Inspector's.
+              const openCell = (full: boolean) =>
+                `${signCellReadout(state, sign, full)}${counts ? affords(counts[sign.name] ?? 0) : ''}${gainCell(state, { kind: 'sign', sign: sign.name })}`;
+              return (
+                <tr key={sign.name} data-sign={sign.name}>
+                  <th scope="row">
+                    <button
+                      type="button"
+                      data-sign={sign.name}
+                      class={open ? (signRectified(state.hive, sign.name) ? 'rectified' : undefined) : 'sealed'}
+                      aria-label={open ? (decans ? openCell(true).replace(`${signGlyph(sign.name)} `, '') : undefined) : sign.name}
+                      {...buyCell(
+                        buys(state, sign.name),
+                        selected === sign.name,
+                        () => onSelect(sign.name),
+                        (max) => dispatch({ type: 'buySign', sign: sign.name, max, at: now() }),
+                        (on) => onPreview?.(on ? sign.name : null),
+                      )}
+                    >
+                      {cellText(open ? openCell(!decans) : signGlyph(sign.name))}
+                    </button>
+                  </th>
+                  {decans &&
+                    DECANS.filter((d) => d.sign === sign.name).map(({ decan }) => (
+                      <td key={decan} class="decan">
+                        {state.revealedDecans.includes(decan) && <DecanCell state={state} decan={decan} selected={selected === decan} dispatch={dispatch} now={now} onSelect={onSelectDecan} onPreview={onPreview} />}
+                      </td>
+                    ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        ))}
       </table>
     </div>
   );

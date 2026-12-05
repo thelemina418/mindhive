@@ -1,16 +1,17 @@
 /**
  * Zodiac auto-buy (07-citrinitas.md, Automation): in an arc whose rules have
- * `autoBuy`, honey credited is spent on element levels at once, cheapest
- * first. No sign: a sign has no effect until it acts by its modality (#207),
- * and auto-buy's best-for-its-price rule (#209) replaces this one. The pace
- * runner's buying is the same rule (`buyCheapest`). Pure.
+ * `autoBuy`, honey credited is spent on element levels and open signs at
+ * once, cheapest first, until auto-buy's best-for-its-price rule (#209)
+ * replaces this one. The pace runner's buying is the same rule
+ * (`buyCheapest`). Pure.
  */
 import { add, div, gte, log10, lte, mul, pow, sub, toNumber, ZERO, type Num } from './num';
 import { TUNING } from './tuning';
 import { arcOf, arcRules } from './arc';
-import { buyElement, ELEMENT_LEVELS, elementCost } from './elements';
+import { buyElement, ELEMENT_LEVELS, elementCost, isElementLevel } from './elements';
+import { buySign, signCost, signOpen, SIGNS } from './zodiac';
 import { buyDecan, decanCost, decanLevel, DECANS } from './decans';
-import type { Decan, GameState, LevelledQi } from './state';
+import type { Decan, GameState, LevelledQi, Sign } from './state';
 
 /** The element levels, cheapest next level first (`ELEMENT_LEVELS` order on a tie, as Array.sort is stable), each with that cost. */
 export const cheapestElementLevels = (state: GameState): { element: LevelledQi; cost: Num }[] =>
@@ -35,14 +36,28 @@ interface Offer<T> {
   readonly growth: number;
 }
 
-/** The element levels: `ELEMENT_LEVELS` order on a tie, each costing more by `TUNING.elements.costGrowth`. */
-const ELEMENT_LEVEL_OFFERS: Levels<LevelledQi> = {
-  offers: (s) => cheapestElementLevels(s).map(({ element, cost }) => ({ item: element, cost, growth: TUNING.elements.costGrowth })),
-  buyOne: (s, element) => buyElement(s, element),
+/**
+ * The element levels, `ELEMENT_LEVELS` order on a tie, each costing more by
+ * `TUNING.elements.costGrowth`, then the open signs with a cost (#207), zodiac
+ * order on a tie, each by `TUNING.zodiac.costGrowth`.
+ */
+const ZODIAC_OFFERS: Levels<LevelledQi | Sign> = {
+  offers: (s) => [
+    ...ELEMENT_LEVELS.map((element) => ({ item: element, cost: elementCost(s, element), growth: TUNING.elements.costGrowth })),
+    ...SIGNS.flatMap(({ name }) => {
+      const cost = signOpen(s, name) ? signCost(s, name) : null;
+      return cost === null ? [] : [{ item: name, cost, growth: TUNING.zodiac.costGrowth }];
+    }),
+  ],
+  buyOne: (s, item) => (isElementLevel(item) ? buyElement(s, item) : buySign(s, item)),
   added: (s, counts) => {
     const elements = { ...s.elements };
-    for (const { item, count } of counts) elements[item] = (elements[item] ?? 0) + count;
-    return { ...s, elements };
+    const zodiac = { ...s.zodiac };
+    for (const { item, count } of counts) {
+      if (isElementLevel(item)) elements[item] = (elements[item] ?? 0) + count;
+      else zodiac[item] = (zodiac[item] ?? 0) + count;
+    }
+    return { ...s, elements, zodiac };
   },
 };
 
@@ -69,11 +84,12 @@ const buyCheapestOf = <T>(state: GameState, levels: Levels<T>): GameState =>
   state.session.mode !== 'tending' || state.honesty ? state : buyCheapestWhileAffordable(bulkBought(state, levels), levels.offers, levels.buyOne);
 
 /**
- * Buys element levels one at a time, each the one whose next level costs
- * least (`ELEMENT_LEVELS` order on a tie), until none is affordable. Only
- * element levels: never signs, decans or the Queen row. Refused as `buyCheapestOf` is.
+ * Buys element levels and open signs one at a time, each the one whose next
+ * level costs least (element levels in `ELEMENT_LEVELS` order, then signs in
+ * zodiac order, on a tie), until none is affordable. Never decans or the
+ * Queen row. Refused as `buyCheapestOf` is.
  */
-export const buyCheapest = (state: GameState): GameState => buyCheapestOf(state, ELEMENT_LEVEL_OFFERS);
+export const buyCheapest = (state: GameState): GameState => buyCheapestOf(state, ZODIAC_OFFERS);
 
 /**
  * The same rule for the revealed decans (the `buyCheapestDecans` action, the

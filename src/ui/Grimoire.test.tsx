@@ -81,6 +81,15 @@ describe('Grimoire entries', () => {
     const { body } = entryFor('Zodiac');
     expect(body).toContain(`+${Math.round(TUNING.elements.bonus.Fire * 100)}%`);
     expect(body).toContain(`+${Math.round(TUNING.elements.bonus.Raw * 100)}%`);
+    const { generates, multiplies, keeps } = TUNING.zodiac.modality;
+    for (const share of [generates, multiplies, keeps]) expect(body).toContain(`+${Math.round(share * 100)}% a level`);
+  });
+
+  it('says in the Zodiac entry that the signs open from Albedo under their element, each acting on its element’s qi by its modality (#207)', () => {
+    const { body } = entryFor('Zodiac');
+    for (const part of ['from Albedo', 'under its element', 'cardinal sign (♈ ♋ ♎ ♑)', 'adds qi of its own', 'fixed sign (♉ ♌ ♏ ♒)', 'once per route', 'mutable sign (♊ ♍ ♐ ♓)', 'after another tint', 'drained less']) {
+      expect(body, part).toContain(part);
+    }
   });
 
   it('titles the Route entry Routes, kept under its id so links and saves still find it (spec 12)', () => {

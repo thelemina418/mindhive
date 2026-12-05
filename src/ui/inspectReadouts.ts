@@ -1,9 +1,10 @@
 import { fmt, fmtRate } from '../engine/num';
 import { endLabel, ELEMENT_SYMBOL, hoursReadout, multiplierReadout, percent } from './format';
 import { standingLines } from './standingModifiers';
-import { decanReadout, elementReadout, gainLine, signReadout } from './zodiacReadout';
+import { decanReadout, elementReadout, gainLine, modalityLine, signReadout } from './zodiacReadout';
 import { queenEffectLine, queenReadout } from './queenReadout';
 import {
+  arcOf,
   decanInfo,
   elementWorth,
   levelFor,
@@ -121,9 +122,8 @@ export function pathNow(path: PathName, rates: HiveRates): string {
 /**
  * The Inspector's readout for `sign`: a sealed sign's one line, its name and
  * ruler; an open sign's readout as the row shows it, the honey/s a level
- * would add on this layout (#201), then its ruler and element. A sign no
- * longer strengthens its ruler nor adds honey to its element (ADR 0015); its
- * modality's effect comes with #207. Pure.
+ * would add on this layout (#201), what its modality does to its element's
+ * qi a level (#207), then its ruler and element. Pure.
  */
 export function inspectSign(sign: Sign, state: GameState): string[] {
   const details = signInfo(sign);
@@ -133,11 +133,13 @@ export function inspectSign(sign: Sign, state: GameState): string[] {
     return [
       signReadout(state, details),
       gainLine(state, { kind: 'sign', sign }),
+      modalityLine(sign),
       ...(signRectified(state.hive, sign) ? [`Rectified until the swarm · its levels count ${multiplierReadout(TUNING.rectified.sign)}`] : []),
       `Ruled by ${ruler} · ${ELEMENT_SYMBOL[details.element]} ${details.element}`,
     ];
   }
-  return [`${details.symbol} ${details.name} · ruled by ${ruler} · sealed`];
+  // In Nigredo no sign is open yet, its ruler unsealed or not (#207).
+  return [`${details.symbol} ${details.name} · ruled by ${ruler} · ${arcOf(state) === 'Nigredo' ? 'opens in Albedo' : 'sealed'}`];
 }
 
 /**
@@ -321,6 +323,9 @@ const ALONG: Partial<Record<string, (row: BreakdownRow, b: HoneyBreakdown) => st
   Sulphur: (row) => `Sulphur ${multiplierReadout(row.nominal)} on the longest route`,
   Zeus: (row, b) => `♃ Zeus ${multiplierReadout(row.nominal)} on ${row.routes}/${b.routes}`,
   crystal: (row, b) => `Crystals ${multiplierReadout(row.nominal)} on ${row.routes}/${b.routes}`,
+  cardinal: (row) => `Cardinal ${multiplierReadout(row.nominal)}`,
+  fixed: (row) => `Fixed ${multiplierReadout(row.nominal)}`,
+  mutable: (row) => `Mutable ${multiplierReadout(row.nominal)}`,
 };
 
 /** What honey loses, in the order the readout lists it (spec 16). */

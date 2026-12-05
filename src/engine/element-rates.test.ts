@@ -3,6 +3,7 @@ import { advance, apply, hiveRates, initialState, type Action, type GameState, t
 import { D, type Num } from './num';
 import { startFocus } from './focus.test-helper';
 import { laidOut } from './target.test-helper';
+import { inAlbedo } from './scenario.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -25,8 +26,8 @@ describe('rates after buying an element level', () => {
     near(hiveRates(bought).honey, 1.26);
   });
 
-  it('stay the same when a sign is bought: a sign no longer strengthens its ruler (ADR 0015)', () => {
-    const bought = apply({ ...firstHive(), honey: D(50) }, { type: 'buySign', sign: 'Leo', max: false, at: 0 });
+  it('stay the same when a sign of another element is bought: ♌ no longer strengthens its ruler (ADR 0015) and acts only on Fire qi (#207)', () => {
+    const bought = apply({ ...inAlbedo(firstHive()), honey: D(50) }, { type: 'buySign', sign: 'Leo', max: false, at: 0 });
     expect(bought.zodiac).toEqual({ Leo: 1 });
     near(hiveRates(bought).honey, 1.008);
   });

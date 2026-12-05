@@ -76,7 +76,7 @@ export { buyDecan, decanAffordable, decanCost, decanEffect, decanInfo, decanLeve
 export { shapeCells, shapeMet } from './shapes';
 export { initialState, newGame } from './initial';
 export { buyElement, elementAffordable, elementCost, elementWorth, ELEMENT_LEVELS, isElementLevel, levelFor, maxElementBuy } from './elements';
-export { affordableCounts, anySignAffordable, isSign, levelsOf, maxBuy, signAffordable, signCost, signInfo, signOpen, SIGNS, type SignInfo } from './zodiac';
+export { affordableCounts, anySignAffordable, isSign, levelsOf, maxBuy, signAffordable, signCost, signInfo, signOpen, SIGNS, TRIPLICITY, zodiacAffordable, type Modality, type SignInfo } from './zodiac';
 
 /**
  * Reveals what a changed state now shows: the vows a hive that has conquered

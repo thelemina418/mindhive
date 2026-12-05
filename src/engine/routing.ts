@@ -1,7 +1,7 @@
 /**
  * The router: the hive's analytic rates, computed from the layout, the
- * element levels, the Queen row and the decans (02-hive.md, Routing and rates; 05-zodiac.md). Pure, and cached
- * per hive, element, Queen and decan levels, so it is recomputed only when one changes, never per tick.
+ * element and sign levels, the Queen row and the decans (02-hive.md, Routing and rates; 05-zodiac.md). Pure, and cached
+ * per hive, element, sign, Queen and decan levels, so it is recomputed only when one changes, never per tick.
  */
 import { add, D, gt, mul, sub, ZERO, type Num } from './num';
 import { hexOf, keyOf, neighbours, ring, type CellKey, type Hex, type Hive, type Planet } from './hive';
@@ -12,10 +12,11 @@ import { meetingsOf, spiritForms, widened } from './meeting';
 import { intoTheHeart, type Walked } from './heart';
 import { nearestRouteTail, pulledRoute, route, routeCells } from './route-finding';
 import { elementWorth } from './elements';
-import { planetRectification } from './rectified';
+import { planetRectification, rectifiedLevels } from './rectified';
+import { signEffects } from './modality';
 import { queenConquest, queenMultiplier } from './queen';
 import { decanFactors } from './shapes';
-import type { DecanLevels, ElementLevels, GameState, QueenLevels, Tithe } from './state';
+import type { DecanLevels, ElementLevels, GameState, QueenLevels, SignLevels, Tithe } from './state';
 import { dignityPlanets, planetDignity } from './dignity';
 import { arcOf, arcRules } from './arc';
 import { multiplicatio } from './multiplicatio';
@@ -124,7 +125,7 @@ export interface CellFlow {
  */
 const honeyOf = (qi: Qi, elements: ElementLevels, queen: number): Num => mul(qi.rate, elementWorth(elements, qi.tint) * queen);
 
-function compute(hive: Hive, elements: ElementLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean, arc: BuiltArc, multiplier: Num, tithe: Tithe, dignity: Dignities, vowConquest: number): HiveRates {
+function compute(hive: Hive, elements: ElementLevels, zodiac: SignLevels, queenLevels: QueenLevels, decans: DecanLevels, fixing: boolean, arc: BuiltArc, multiplier: Num, tithe: Tithe, dignity: Dignities, vowConquest: number): HiveRates {
   const { spirit: spiritAllowed, fillsStone } = arcRules(arc);
   const queen = queenMultiplier(queenLevels);
   // A planet's decans whose shapes the route passes sum into one factor beside its signs' (ADR 0004).
@@ -218,7 +219,7 @@ function compute(hive: Hive, elements: ElementLevels, queenLevels: QueenLevels, 
   const meetings = spiritAllowed ? meetingsOf(hive, walks) : new Set<CellKey>();
   const atTheHeart = spiritAllowed ? intoTheHeart : (_h: Hive, _c: readonly Hex[], walked: Walked) => walked;
   // Tzedek widens a meeting at or beside it: the qi leaving it and the glyphs beside it turns Spirit too.
-  const context: WalkContext = { hive, fixing, conquest, meetings: widened(hive, meetings), crystal, crystalDrain, crystalEach, zeusBonus, tideFixed, rimDrain };
+  const context: WalkContext = { hive, fixing, conquest, meetings: widened(hive, meetings), crystal, crystalDrain, crystalEach, zeusBonus, tideFixed, rimDrain, signs: signEffects(zodiac) };
   // Runs each walk's qi to the Heart, banking its honey, Spirit and Tide; a source's own route keeps its tints.
   for (const { source, cells, emitted, route: at, issued, noted } of walks) {
     const factors = [...noted];
@@ -262,7 +263,7 @@ function compute(hive: Hive, elements: ElementLevels, queenLevels: QueenLevels, 
   }
   if (!hive.target) return { honey, spirit, tide, diversion: {}, forgone: ZERO, routes, paths, byCell, bySource, walks: records };
   // What the target costs: the same layout's honey without it.
-  const untargeted = compute({ ...hive, target: null }, elements, queenLevels, decans, fixing, arc, multiplier, tithe, dignity, vowConquest);
+  const untargeted = compute({ ...hive, target: null }, elements, zodiac, queenLevels, decans, fixing, arc, multiplier, tithe, dignity, vowConquest);
   // Wards (#197): a warded target turns away qi diverted by too few glyphs at once, and it flows on to the Heart as with no target.
   if (wardRefuses(hive, hive.target, Object.values(byCell).filter((c) => gt(c.diverted, 0)).length)) return { ...untargeted, diversion: { [keyOf(hive.target)]: ZERO } };
   const diversion = { [keyOf(hive.target)]: diverting };
@@ -297,6 +298,8 @@ export type Producing = 'focus' | 'breather';
 
 /** The element levels of a state that holds none: the cache key for every such state. */
 const NO_LEVELS: ElementLevels = {};
+/** The sign levels of a state that holds none: the cache key for every such state. */
+const NO_SIGNS: SignLevels = {};
 /** The Queen levels of a state that holds none: the cache key for every such state. */
 const NO_QUEEN: QueenLevels = {};
 /** The decan levels of a state that holds none: the cache key for every such state. */
@@ -318,17 +321,19 @@ interface ByDignity {
 }
 
 /**
- * Rates per hive, then per element levels, then per Queen levels, then per decan
- * levels, then per Dignity, then per mode and arc, so a purchase of any misses and an unchanged state hits.
+ * Rates per hive, then per element levels, then per sign levels as they count
+ * in the hive, then per Queen levels, then per decan levels, then per Dignity,
+ * then per mode and arc, so a purchase of any misses and an unchanged state hits.
  */
-const cache = new WeakMap<Hive, WeakMap<ElementLevels, WeakMap<QueenLevels, WeakMap<DecanLevels, ByDignity>>>>();
+const cache = new WeakMap<Hive, WeakMap<ElementLevels, WeakMap<SignLevels, WeakMap<QueenLevels, WeakMap<DecanLevels, ByDignity>>>>>();
 
 /**
  * The hive's rates per second at speed ×1, in focus (the default) or in a
  * breather, where nothing is fixed into Tide. They depend on the layout, the
- * element levels (what each element's qi is worth at the Heart), the Queen
- * row's honey multiplier and the decan levels, all immutable, so the result
- * is cached per hive, element, Queen and decan object, then per
+ * element levels (what each element's qi is worth at the Heart), the sign
+ * levels as they count in this hive (`rectifiedLevels`: how each sign acts by
+ * its modality, #207), the Queen row's honey multiplier and the decan levels,
+ * all immutable, so the result is cached per hive, element, sign, Queen and decan object, then per
  * mode, arc and Stones made, and per Dignity (spec 14), which keeps only its
  * latest. Spirit forms only in an arc whose rules allow it
  * (`ArcRules.spirit`), and a path only from its first arc (`PathInfo.from`);
@@ -341,6 +346,7 @@ export function hiveRates(
   state: {
     readonly hive: Hive;
     readonly elements?: ElementLevels;
+    readonly zodiac?: SignLevels;
     readonly queen?: QueenLevels;
     readonly decans?: DecanLevels;
     readonly swarms: number;
@@ -357,8 +363,12 @@ export function hiveRates(
   const queen = state.queen ?? NO_QUEEN;
   let byElements = cache.get(state.hive);
   if (!byElements) cache.set(state.hive, (byElements = new WeakMap()));
-  let byQueen = byElements.get(elements);
-  if (!byQueen) byElements.set(elements, (byQueen = new WeakMap()));
+  // A rectified sign's levels count for more in this hive (#46); the same object for the same hive and levels.
+  const zodiac = rectifiedLevels(state.hive, state.zodiac ?? NO_SIGNS);
+  let bySigns = byElements.get(elements);
+  if (!bySigns) byElements.set(elements, (bySigns = new WeakMap()));
+  let byQueen = bySigns.get(zodiac);
+  if (!byQueen) bySigns.set(zodiac, (byQueen = new WeakMap()));
   let byDecans = byQueen.get(queen);
   if (!byDecans) byQueen.set(queen, (byDecans = new WeakMap()));
   const decans = state.decans ?? NO_DECANS;
@@ -372,7 +382,7 @@ export function hiveRates(
   const made = state.stonesMade ?? 0;
   const tithe = state.tithe ?? 'Light';
   const vowConquest = state.vows ? weightConquest(state.vows) : 1;
-  return (byMode[`${mode}:${arc}:${made}:${tithe}:${vowConquest}`] ??= compute(state.hive, elements, queen, decans, mode === 'focus', arc, multiplicatio({ stonesMade: made }).multiplier, tithe, dignity, vowConquest));
+  return (byMode[`${mode}:${arc}:${made}:${tithe}:${vowConquest}`] ??= compute(state.hive, elements, zodiac, queen, decans, mode === 'focus', arc, multiplicatio({ stonesMade: made }).multiplier, tithe, dignity, vowConquest));
 }
 
 /**

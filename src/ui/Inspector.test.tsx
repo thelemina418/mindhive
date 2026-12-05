@@ -217,13 +217,18 @@ describe('inspect with element levels', () => {
 
 describe('inspectSign', () => {
   it('shows a sealed sign as its name, ruler and sealed', () => {
-    expect(inspectSign('Scorpio', initialState())).toEqual(['♏ Scorpio · ruled by ♂ · sealed']);
+    expect(inspectSign('Scorpio', { ...initialState(), swarms: 1 })).toEqual(['♏ Scorpio · ruled by ♂ · sealed']);
   });
 
-  it('shows an open sign’s readout, then its ruler and element: no multiplier on its ruler and no honey bonus (ADR 0015)', () => {
-    const s = { ...initialState(), zodiac: { Leo: 3 } };
-    expect(inspectSign('Leo', s)).toEqual(['♌ Leo · 3 · 205', 'Adds no honey/s on this layout', 'Ruled by ☉ · 🜂 Fire']);
-    expect(inspectSign('Cancer', s)).toEqual(['♋ Cancer · 0 · 80', 'Adds no honey/s on this layout', 'Ruled by ☽ · 🜄 Water']);
+  it('shows every sign in Nigredo as opening in Albedo, its ruler unsealed or not (#207)', () => {
+    expect(inspectSign('Leo', initialState())).toEqual(['♌ Leo · ruled by ☉ · opens in Albedo']);
+    expect(inspectSign('Scorpio', initialState())).toEqual(['♏ Scorpio · ruled by ♂ · opens in Albedo']);
+  });
+
+  it('shows an open sign’s readout, its gain, its modality’s effect, then its ruler and element: no multiplier on its ruler (ADR 0015)', () => {
+    const s = { ...initialState(), swarms: 1, zodiac: { Leo: 3 } };
+    expect(inspectSign('Leo', s)).toEqual(['♌ Leo · 3 · 205', 'Adds no honey/s on this layout', 'Fixed · 🜂 qi +25% a level, once per route', 'Ruled by ☉ · 🜂 Fire']);
+    expect(inspectSign('Cancer', s)).toEqual(['♋ Cancer · 0 · 80', 'Adds no honey/s on this layout', 'Cardinal · each glyph tinting 🜄 adds +10% of its route’s qi a level', 'Ruled by ☽ · 🜄 Water']);
   });
 });
 
@@ -315,7 +320,7 @@ describe('the Inspector’s sign element line (#80)', () => {
     render(<Inspector state={s} rates={hiveRates(s)} inspected={sign} dispatch={() => {}} now={() => 0} />);
 
   it('draws each sign’s element symbol in its element’s hue, the rest of the line gold', () => {
-    const s = { ...initialState(), unsealed: ['Mercury', 'Venus'] as const, zodiac: { Leo: 3 } } as GameState;
+    const s = { ...initialState(), swarms: 1, unsealed: ['Mercury', 'Venus'] as const, zodiac: { Leo: 3 } } as GameState;
     const cases = { Leo: ['fire', '🜂', 'Fire'], Cancer: ['water', '🜄', 'Water'], Gemini: ['air', '🜁', 'Air'], Taurus: ['earth', '🜃', 'Earth'] } as const;
     for (const [sign, [cls, symbol, rest]] of Object.entries(cases)) {
       expect(html(sign as keyof typeof cases, s), sign).toContain(`<span class="element ${cls}">${symbol}</span> ${rest}</p>`);

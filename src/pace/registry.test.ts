@@ -197,14 +197,22 @@ describe('the ♄ milestone', () => {
 const buyMove = PLAYERS.plain.find((s) => s.id === 'buy-cheapest-affordable')!;
 
 describe('the buy-cheapest-affordable move', () => {
-  it('buys one element level at a time, the lowest next cost first, the five’s order on a tie, until none is affordable', () => {
+  it('buys one element level at a time in Nigredo, the lowest next cost first, the five’s order on a tie, until none is affordable', () => {
     // 200 honey: raw qi for 50 (next 80), then 🜂, 🜄 and raw tie at 80 and 🜂
-    // comes first; 70 left is short of 80. No sign: a sign has no effect yet (#207).
+    // comes first; 70 left is short of 80. No sign: none opens before Albedo (#207).
     const state = { ...initialState(), honey: D(200) };
     const bought = buyMove.tend(state, 0);
     expect(bought.elements).toEqual({ Raw: 1, Fire: 1 });
     expect(bought.zodiac).toEqual({});
     expect(bought.honey.toNumber()).toBeCloseTo(70);
+  });
+
+  it('buys the open signs too from Albedo, element levels first on a tie (#207)', () => {
+    // 200 honey: raw qi and ♌ tie at 50, then 🜂 at 80 comes before the rest; 20 left.
+    const bought = buyMove.tend({ ...initialState(), swarms: 1, honey: D(200) }, 0);
+    expect(bought.elements).toEqual({ Raw: 1, Fire: 1 });
+    expect(bought.zodiac).toEqual({ Leo: 1 });
+    expect(bought.honey.toNumber()).toBeCloseTo(20);
   });
 
   it('changes nothing when no element level is affordable', () => {

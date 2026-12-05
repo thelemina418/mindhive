@@ -1,7 +1,7 @@
 /** The zodiac's readouts as text, shared by the Zodiac tab and the Inspector. Signs in them are bare: the view asks for line glyphs (`textPresentation`). */
 import { eq, fmt, fmtRate, lt, type Num } from '../engine/num';
 import { decanCost, decanInfo, elementCost, PLANET_SYMBOL, purchaseGain, signCost, signInfo, signRectified, TUNING, type Decan, type GameState, type LevelledQi, type Purchase, type Sign, type SignInfo } from '../engine/engine';
-import { ELEMENT_SYMBOL } from './format';
+import { ELEMENT_SYMBOL, percent } from './format';
 import { gainLabel } from './preview';
 
 /** A sign's glyph, as every sign in the Zodiac tab and the Inspector's readouts is written. */
@@ -76,3 +76,16 @@ export const elementReadout = (state: GameState, element: LevelledQi): string =>
  */
 export const elementCellReadout = (state: GameState, element: LevelledQi): string =>
   `${element === 'Raw' ? 'Raw' : ELEMENT_SYMBOL[element]} ${gainLabel(purchaseGain(state, { kind: 'element', element }))}`;
+
+/**
+ * What `sign`'s modality does to qi of its element (#207), per level, for the
+ * Inspector: `Fixed · 🜂 qi +25% a level, once per route`.
+ */
+export function modalityLine(sign: Sign): string {
+  const { element, modality } = signInfo(sign);
+  const symbol = ELEMENT_SYMBOL[element];
+  const { generates, multiplies, keeps } = TUNING.zodiac.modality;
+  if (modality === 'cardinal') return `Cardinal · each glyph tinting ${symbol} adds +${percent(generates)} of its route’s qi a level`;
+  if (modality === 'fixed') return `Fixed · ${symbol} qi +${percent(multiplies)} a level, once per route`;
+  return `Mutable · ${symbol} qi retinted keeps +${percent(keeps)} a level, and is drained less`;
+}

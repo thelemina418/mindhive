@@ -59,9 +59,10 @@ export const TUNING = {
     baseCost: { Fire: 80, Water: 80, Air: 2000, Earth: 3500, Raw: 50 } satisfies Record<LevelledQi, number> as Readonly<Record<LevelledQi, number>>,
     bonus: { Fire: 0.25, Water: 0.25, Air: 0.25, Earth: 0.25, Raw: 0.1 } satisfies Record<LevelledQi, number> as Readonly<Record<LevelledQi, number>>,
   },
-  /** The zodiac's signs (spec 05): next cost baseCost × costGrowth^level, none bought without a base cost; no effect until #207 (ADR 0015). */
+  /** The zodiac's signs (spec 05): next cost baseCost × costGrowth^level, none without a base cost; `modality`, what each level does (#207, `modality.ts`). */
   zodiac: {
     costGrowth: 1.6,
+    modality: { generates: 0.1, multiplies: 0.25, keeps: 0.25, drainLess: 0.5 },
     baseCost: { Leo: 50, Cancer: 80, Gemini: 2000, Virgo: 3500, Taurus: 6000, Libra: 9000, Aries: 60_000, Scorpio: 90_000, Sagittarius: 120_000, Pisces: 180_000, Capricorn: 250_000, Aquarius: 360_000 } as SignLevels,
   },
   /**
