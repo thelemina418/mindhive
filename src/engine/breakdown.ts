@@ -11,12 +11,28 @@
  */
 import { add, div, mul, toNumber, ZERO, type Num } from './num';
 import { keyOf, TREE_ORDER, type Hive, type Planet } from './hive';
-import { CATALOGUE, type Element } from './catalogue';
-import { hiveRates, sameFactor, type HiveRates, type RouteFactor, type WalkRecord } from './routing';
+import { CATALOGUE, TUNING, type Element } from './catalogue';
+import { hiveRates, sameFactor, type HiveRates, type Producing, type RouteFactor, type WalkRecord } from './routing';
 import { rectifiedLevels } from './rectified';
 import { elementBonus, rulerMultiplier } from './zodiac';
 import { unsealedPlanets } from './habits';
 import type { GameState } from './state';
+
+/**
+ * Honey per second in a focus session for this layout (GLOSSARY **Ledger**):
+ * what the hive as it stands would make each second of focus, whatever mode
+ * it is in now. The one measure the ledger's rate in tending (#187), a
+ * purchase's preview (#201) and the held glyph's per-cell preview (#204) read.
+ */
+export const focusHoney = (state: GameState): Num => honeyPerSecond(hiveRates(state, 'focus'), 'focus');
+
+/**
+ * Honey per second the hive makes in `mode`, from its rates there: a
+ * breather's run ×`TUNING.breather`. The ledger's rate (#187) reads it with
+ * the rates it already has, so it and `focusHoney` are one measure.
+ */
+export const honeyPerSecond = (rates: Pick<HiveRates, 'honey'>, mode: Producing): Num =>
+  mode === 'breather' ? mul(rates.honey, TUNING.breather) : rates.honey;
 
 /** One factor of the breakdown. */
 export interface BreakdownRow {

@@ -5,6 +5,7 @@
 import { add, mul, sub, ZERO } from './num';
 import { TUNING, type PathName } from './catalogue';
 import { hiveRates } from './routing';
+import { honeyPerSecond } from './breakdown';
 import { elementBonus } from './zodiac';
 import { rectifiedLevels } from './rectified';
 import { queenMultiplier } from './queen';
@@ -74,7 +75,7 @@ export const breatherSpirit = (state: GameState, seconds: number) => mul(stoneRa
 
 /** The hive's honey over `seconds` of breather: its breather rates, run ×`TUNING.breather`. */
 export const breatherHoney = (state: GameState, seconds: number) =>
-  mul(hiveRates(state, 'breather').honey, TUNING.breather * seconds);
+  mul(honeyPerSecond(hiveRates(state, 'breather'), 'breather'), seconds);
 
 /**
  * Runs the breather for `seconds`: the hive at ×2 with no fixing, plus the

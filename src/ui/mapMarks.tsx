@@ -1,5 +1,8 @@
 import { centre, corners, drawnAs, SIZE } from './mapGeometry';
-import { cellsWithin, HIVE_RADIUS, keyOf, ring, type Hex, type Hive } from '../engine/engine';
+import { cellsWithin, HIVE_RADIUS, keyOf, PLANET_SYMBOL, ring, shellAt, signInfo, signShellAt, type Hex, type Hive } from '../engine/engine';
+import { textPresentation } from './glyph';
+import { gt, lt, type Num } from '../engine/num';
+import { gainLabel } from './preview';
 
 /**
  * The map's marks of spec 10: a sealed cell's hatching, the target's trace,
@@ -109,3 +112,66 @@ export function Fog({ hive, readout = null, onFog }: { hive: Hive; readout?: str
 
 /** The inspected cell's outline, full gold, just outside the cell: drawn outside every cell's group, so a dimmed qliphah's never dims it. */
 export const Selection = ({ cell }: { cell: Hex }) => <polygon class="selection" points={corners(...centre(cell), SIZE * 1.04)} />;
+
+/**
+ * A free cell's honey/s preview while a glyph is held (#204): the change
+ * placing it there would make in a focus session, at the cell's centre, a loss
+ * dimmed; the best cell (`best`) engraved with a second line just inside its
+ * outline (the Burin Rule).
+ */
+export function GainMark({ x, y, gain, best }: { x: number; y: number; gain: Num | undefined; best: boolean }) {
+  return (
+    <>
+      {best && <polygon class="best-mark" points={corners(x, y, SIZE * 0.84)} />}
+      {gain && (
+        <text class={`gain-label ${lt(gain, 0) ? 'loss' : gt(gain, 0) ? 'gain' : 'none'}`} x={x.toFixed(2)} y={y.toFixed(2)} text-anchor="middle" dominant-baseline="central">
+          {gainLabel(gain)}
+        </text>
+      )}
+    </>
+  );
+}
+
+/**
+ * Where a locked qliphah's sanctum or averse glyph stands, as an offset from
+ * its centre: a small mark toward the hex's upper-right corner, so the lock
+ * keeps the centre and the two never overlap.
+ */
+const CORNER: readonly [number, number] = [SIZE * 0.55 * Math.cos(-Math.PI / 3), SIZE * 0.55 * Math.sin(-Math.PI / 3)];
+
+/**
+ * A qliphah's sanctum or averse glyph, dim gold: at the centre, or, on a cell
+ * whose lock keeps the centre, a small mark at the top corner (class
+ * `corner`). `turned` draws it upside down about its own position.
+ */
+export function SealedMark({ cls, x, y, corner, turned = false, children }: { cls: string; x: number; y: number; corner: boolean; turned?: boolean; children: string }) {
+  const [gx, gy] = corner ? [x + CORNER[0], y + CORNER[1]] : [x, y];
+  return (
+    <text
+      class={`${cls}${corner ? ' corner' : ''}`}
+      x={gx.toFixed(2)}
+      y={gy.toFixed(2)}
+      transform={turned ? `rotate(180 ${gx.toFixed(2)} ${gy.toFixed(2)})` : undefined}
+      text-anchor="middle"
+      dominant-baseline="central"
+    >
+      {children}
+    </text>
+  );
+}
+
+/**
+ * An averse shell's mark (#35, #45): its planet's or sign's glyph turned
+ * upside down and dim, where a sanctum's stands upright. Gold only. On a
+ * locked shell it is the small corner mark, the lock keeping the centre.
+ */
+export function Averse({ hive, k, x, y, corner }: { hive: Hive; k: string; x: number; y: number; corner: boolean }) {
+  const planet = shellAt(hive, k);
+  const sign = signShellAt(hive, k);
+  if (!planet && !sign) return null;
+  return (
+    <SealedMark cls="averse" x={x} y={y} corner={corner} turned>
+      {planet ? PLANET_SYMBOL[planet] : textPresentation(signInfo(sign!).symbol)}
+    </SealedMark>
+  );
+}

@@ -8,6 +8,9 @@ import { add, ZERO, type Num } from './num';
 import type { CellKey, Hive, Planet } from './hive';
 import type { Grimoire } from './grimoire';
 import type { Breather, HistoryEntry, SessionReport, BreatherReport } from './history';
+import type { Vows } from './vow-state';
+
+export { NO_VOWS, type VowId, type Vows } from './vow-state';
 
 export { isBreather, isSession } from './history';
 export type { Breather, BreatherEntry, BreatherReport, HistoryEntry, SessionConquest, SessionEntry, SessionReport, SwarmEntry } from './history';
@@ -213,6 +216,8 @@ export interface GameState {
    * planet holds at most one habit. False in a new game.
    */
   readonly reattunement: boolean;
+  /** The vows (spec 17, `vow-state.ts`): changed in the bivouac only, kept across every swarm, none in a new game. */
+  readonly vows: Vows;
 }
 
 /** A tithe: the share of its qi a glyph bordering the target diverts (`TUNING.tithe`). */
@@ -286,7 +291,7 @@ export const earn = <S extends Pick<GameState, 'honey' | 'hiveHoney'>>(state: S,
  * qliphah has absorbed, and the Stone's progress (absent counts as not
  * crossed, none absorbed and no Stone gathered).
  */
-export type Judged = Pick<GameState, 'hive' | 'unsealed' | 'swarms' | 'history'> & Partial<Pick<GameState, 'abyssCrossed' | 'absorbed' | 'stone' | 'stonesMade'>>;
+export type Judged = Pick<GameState, 'hive' | 'unsealed' | 'swarms' | 'history' | 'vows'> & Partial<Pick<GameState, 'abyssCrossed' | 'absorbed' | 'stone' | 'stonesMade'>>;
 
 /** The royal jelly every swarm so far has paid, in all: spent or not, it only grows. */
 export const jellyPaid = (state: Pick<GameState, 'history'>): Num =>

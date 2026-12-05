@@ -2866,3 +2866,425 @@ Albedo's ♄ multiple (×60) is unchanged. ☿ and ♀ are unsealed before any s
 **Pins re-recorded**: `registry.test.ts` (the #55 review-fix runs and First swarm for the searching player on seeds 4 and 5, the Albedo arc for both players, and the table test; the Albedo arc's tests now allow 20 minutes, since a searching 60h run takes 7–13 minutes under vitest), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones; every seed now crosses in hive 12 or 13 and makes the Stone in hive 20 or 21, and seed 5 crosses at the tending it reaches the Abyss), `generate.test.ts` (Albedo's ring 2), `shells.test.ts` (the Albedo hive digests; only resistance changed), `jelly-gates.test.ts`, `gate-progress.test.ts` and `goal.citrinitas.test.ts` (Red's jelly and `abyssJelly` in the copy), and `swarm.test.tsx` (its fixture's 502 jelly is past the new ♄ gate, so it pays 400).
 
 **Scan method**: as #133, scripts outside the repo set `TUNING` and ran `runPace` with the registry's milestones on seeds 1, 4, 5, 7 and 42, about 110 tables in all. Albedo ran to 72h, the jelly gates to 150–330h, the chosen table to 270h, and the searching guard to 60h.
+
+## 17: Qi routes, Albedo pacing and vows
+
+### #189 Inspector zodiac buy button looks buyable during focus and when unaffordable
+
+**Built**: the Inspector's `Buy · <cost>` (`BuyControl` in `src/ui/ZodiacTab.tsx`) already sent nothing and carried `aria-disabled` both when it waits (a focus session) and when it is refused (honey short), but no stylesheet drew that state, so it kept the full-strength look of a control that buys. `.inspector button.buy[aria-disabled='true']` now joins the tending panel's rule in `src/ui/rows.css` (`.zodiac` and `.queen` buttons at `aria-disabled`: opacity 0.55, default cursor), so the two can't drift apart. A test in `src/ui/zodiac.test.tsx` builds both states with `scenario(...)` and checks the Inspector's rule matches the tending panel's.
+
+**Improvised**:
+- **One look for waiting and refused**: **Waits** in `GLOSSARY.md` separates the two in behaviour, but the tending panel draws both muted the same way, and the ticket asks to match it, so the Inspector does too.
+- **The rule's home**: the selector joins the tending panel's rule in `rows.css` rather than a copy in `inspector.css`, so one edit changes both.
+
+No pace change: styling only.
+
+### #188 Hour: a gold underline instead of the box
+
+**Built**: the Hour's planet in the planet row (`src/ui/rows.css`, `.planet-row button.hour`) loses its 2px gold box. It is marked instead by a short gold bar, 1rem by 2px, centred beneath it on the button's bottom edge (`.planet-row button.hour::after`), like a tab's underline; it keeps full stroke and its level ring drawn whole. Every unsealed planet's button is `position: relative`, and the Hour's rule changes no box metric, so the row never shifts as the Hour moves; `planet-row.test.tsx` holds both. `DESIGN.md` describes the mark under the planet bar. No tokens changed.
+
+**Improvised**:
+- **Where the bar sits.** "Beneath the glyph" read as beneath the whole planet (glyph, `left/allowance`, Dignity), at the button's bottom edge, as a tab's underline is. Placed on the line of the button's transparent bottom border (`bottom: -1px`) rather than in its 2.4px bottom padding, which left the bar touching the Dignity lozenges. Checked with `npm run measure -- --state citrinitas --viewport 848x1068 --screenshot` and the `focus` fixture.
+- **Size.** 1rem wide, about a glyph's width, and 2px, the weight the box's line had.
+
+Pace: nothing moved (CSS only).
+
+### #191 Grimoire: qi is refined as bees refine nectar
+
+**Built**
+- **The Heart entry** gains one line after "Qi that reaches the Heart becomes honey": "The hive refines qi into honey as bees refine nectar." Qi keeps its name; the line likens the hive's work to the bees', and no copy calls qi nectar (`GLOSSARY.md`, **Qi**). A Grimoire test holds the line and checks that no entry equates qi with nectar.
+
+**Improvised**
+- **The Heart entry, not a new one.** The Heart is where qi becomes honey, so the credit sits there rather than in a new concept that saves would have to learn.
+
+### #193 Dignity reads as its multiplier, not pips
+
+**Built**: the planet row shows a planet's Dignity as its multiplier in text under its `left/allowance`, at the label size (`×1.2`, truncated by `multiplierReadout` as its name reads it), and `×1` at 0.45 while it has none, ☉'s included (`PlanetRow.tsx`'s `Dignity`, `.planet-row .dignity` in `rows.css`). The five pips, `DIGNITY_PIPS`, `dignityPips` and `nextPipAt` are gone. The habit's planet keeps its gold lozenge, now before the multiplier. `planetStanding(...).dignity` carries `next: DignityStep | null`, from the new `nextDignity(hours)` in `src/engine/dignity.ts`, and the planet Inspector's Dignity line reads `Dignity ×1.2 · 3.0 h this hive · next ×1.3 in 4.0 h · cleared by a swarm`, the hours left rounded up. `withDignity` in `scenario.test-helper.ts` stands in for focus on a planet's habit. DESIGN.md's planet bar bullet says so. The Dignity formula is unchanged.
+
+**Improvised**:
+- **The next step is the next tenth of the multiplier.** The curve is still continuous (the steps are #192, now spec 19), so `nextDignity` names the next multiple of 0.1 above the factor and the hours it is reached at, the inverse of `dignityFactor`: with k = 0.1 that is ×1.1 at 1 h, ×1.2 at 3 h, ×1.3 at 7 h, ×1.4 at 15 h, the old pip thresholds. #192 swaps in its steps by changing `nextDignity` alone; `DignityStep | null` already allows a last step.
+- **The time to it is in hours left, `in 4.0 h`**, not the hours it is reached at, so the Inspector names both the step and the time to it.
+- **A planet with none reads `×1`, muted,** rather than nothing, so the row keeps its height and never shifts as Dignity grows (the pips held their place the same way).
+- **The multiplier is text in the planet's ordinary colour,** set apart from the gold level ring by being text, not a drawing; only the habit's lozenge is gold.
+
+**Pace**: nothing moved; no rule, `TUNING` value or player changed. `npm run measure -- --state citrinitas --viewport 848x1068 --viewport 768x600 --viewport 720x900`: no scroll at 848×1068 or 768×600, and the planet bar is one line, 72.8 px tall, at each.
+
+### #187 Ledger shows honey per second
+
+**Built**
+- The ledger's Honey entry reads `Honey · 2.71e10 · 4.33e10/s in focus` (`Ledger.tsx`, new `honeyRate` prop): honey/s beside honey, the mode named after it. It is a steady number (`Held`, spec 16) whose tail is `/s in focus` or `/s in breather`, so the spare width falls at the entry's end.
+- `App.tsx` passes the rates it already reads for the map and the Inspector (`hiveRates(drawn, producing)`): in focus the focus rate, in a breather the breather rate ×`TUNING.breather`, in tending and the bivouac the focus rate of the hive drawn. So the rate follows the layout as the player lays it, and in the bivouac reads the hive founding would deploy.
+- Tests: `ledger-honey-rate.test.tsx` (tending, a layout change, and in focus and a breather the rate equal to the honey one second of play makes); `ledger-widths.test.tsx` holds the rate steady. `App.test.tsx` and `cadence.test.tsx` read the longer Honey entry.
+
+**Improvised**
+- **The breather's rate is ×`TUNING.breather`.** `hiveRates` reads rates at speed ×1; the ledger shows the rate honey actually grows at (`breatherHoney`), so in a breather it doubles. Spirit's `qi/s at the Heart` stays at speed ×1, as before.
+- **One entry, not two.** The rate sits inside the Honey button, so clicking either opens the Heart's breakdown, and the entry wraps as a whole.
+- **The first screen shows `0.0/s in focus`.** The rate is not disclosed separately: it is part of honey.
+
+**Widths** (`npm run measure`, ledger height in px, base → now): no viewport gains a scroll. At 848×1068 Albedo and Rubedo's ledger goes from one line to two (46.0 → 71.6); Citrinitas already took two. At 720×900 nothing changes. At 390×844 and 360×740 Albedo, Rubedo and the breather and bivouac fixtures go from four lines to five (97.2 → 122.8), Royal jelly wrapping under Honey; Nigredo and Citrinitas are unchanged. At its widest (both values `e8.88e888`, in breather) the entry is about 250px, inside a 360px phone's 328px. Citrinitas scrolls sideways at 390 and 360 before and after: its Conquest entry overruns, untouched here.
+
+**Pace**: not pace-moving; production is unchanged, nothing moved.
+
+### #194 Vows: the framework (bivouac, stacking jelly multiplier, fulfilled)
+
+**Built**
+- `src/engine/vows.ts`: the registry `VOWS` (Regrowth, Hardening, Wards, Weight, each its own module `vow-<name>.ts` with its words and empty hooks), `vowJelly`, `vowSettable`/`setVow`, `everyCellConquered`, `fulfil`, `vowsOn`, and the hooks `VowHooks` (`founded`, `conquered`, `actsOn`) run by `vowsFound` in `foundedHive` and `vowsConquered` in `conquer`.
+- `state.vows` (`vow-state.ts`: `taken`, `fulfilled`, `rewards`), the action `setVow { vow, taken, at }` (bivouac only, in `permits`), `TUNING.vows[id].jelly`. `found` puts every fulfilled vow's reward in effect.
+- The jelly a swarm pays multiplies by the vows taken (`jellyGain`, `jellyProgress`, `nextJellyHoney`).
+- `fulfil` runs in `settle` and in the scenario helper's `derived`. Grimoire `Vows` (a hive has conquered every cell it maps) and `Fulfilled` (the first vow fulfilled), in the Swarm section; `disclosure` gains `vows`.
+- UI: `VowRow` under the Queen row in the bivouac, `inspectVow` in the Inspector, ` · bound by …` on a qliphah's resistance line, and `Vows taken and fulfilled` in the swarm confirmation's Keeps once disclosed (`SwarmItem.listed`).
+- Save v30: the v29 migration adds no vows; the shape check holds each list to known vows.
+- Scenario steps `vowed`, `vowsSetAside` and `cleared` (every mapped qliphah conquered).
+
+**Improvised**
+- **The multipliers**: Regrowth ×2, Hardening ×1.75, Wards ×1.75, Weight ×1.5 (product ×9.2). The spec asks for about ×1.5–×2 each and all four to roughly halve the hives to a jelly gate; each vow's ticket owns its number and checks it with a reported searching-player run.
+- **Rewards act from the founding**: `rewards` is set to `fulfilled` at each founding, so the bivouac's map already draws a reward fulfilled in the hive just swarmed. A fulfilled reward keeps acting when the vow is set aside.
+- **"Every cell it maps"** is `isMapped`: within the radius, plus the ♄ and Supernals cells mapped beyond it. The Abyss ring and fog do not count.
+- **The milestones** are the Grimoire entries `Vows` and `Fulfilled`, and ` · fulfilled` on the vow's row; no banner or session-summary line.
+- **The Inspector's vow line** rides on the resistance line (` · bound by Regrowth, Weight`) so an ordinary qliphah keeps its five lines.
+- **The swarm confirmation** lists the vows only once disclosed (`SwarmItem.listed`), so it never names them first.
+
+**Pace**: nothing moved; the plain player takes no vow, and `TUNING.vows` is read only with a vow taken. `npm run test:pace` was not run.
+
+### #190 Inspector flashes when buying a zodiac level
+
+**Root cause**: not a re-fit (`inspectorFit.ts` held `--inspector-lines` steady) but the motion. The Inspector's `<aside>` is keyed by what it reads, so a new selection mounts it afresh, and `marks.css` ran the 150ms `fade-in` on `.inspector` itself. That took the panel's ground backing (#91's see-through) to opacity 0 along with its text, so the map showed through the whole panel for the fade. A Zodiac cell's click both selects and buys, so a buy made while the Inspector read anything else (a map cell, the Heart, another sign) always started that fade. A repeat buy of the sign already read did not. Repro: Playwright against the built app (the albedo fixture with honey to spare): select cell `0,0`, click ♈ Aries. The `<aside>` was replaced and `animationstart fade-in` fired on it, its computed opacity climbed from 0, and the panel's empty area read darker for nine screencast frames.
+
+**Built**: the `fade-in` moves from `.inspector` to `.inspector > *` (`marks.css`), so a new selection fades in its readout lines, the Heart's breakdown and the Buy and Target controls where the old ones stood, while the panel and its backing stand. The same repro now keeps the empty area at the ground colour on every frame. Regression test: `motion.test.tsx`, "never fades its panel, whose ground backing stands while the contents fade in", checks the stylesheet's rules, since happy-dom runs no animations; the existing "fades its contents in…" test now reads the fade from `.inspector > *`.
+
+**Improvised**:
+- **The contents fade, not a wrapper**: fading each direct child kept the Inspector's DOM and `inspectorFit.ts`'s line arithmetic as they were, rather than adding an inner keyed element.
+- **A child that newly mounts in an unchanged Inspector fades in too** (a Buy control appearing as a sign opens). It is something changing, so spec 09's Motion allows it.
+
+**Pace**: nothing moved; only a stylesheet rule changed.
+
+### #196 Vow: Hardening
+
+**Built**
+- `HARDENING` in `src/engine/vow-hardening.ts` gives both hooks as `conquered`: the hardship multiplies each mapped qliphah bordering the fallen cell (sanctums included) by `TUNING.vows.Hardening.harden` (1.2); the reward by `weaken` (0.9). Absorbed qi is kept, capped at the new resistance. The very same state when nothing borders the cell.
+- `TUNING.vows.Hardening` gains `harden` and `weaken`; `jelly` stays ×1.75.
+- Tests: `src/engine/vow-hardening.test.ts` (the factor on bordering qliphoth only, compounding across conquests, nothing without the vow, the reward after `cleared` and a founding, the absorbed cap, and hardship with reward together).
+- Mechanics: `mechanics-albedo.md`'s Vows gains a Hardening subsection.
+
+**Improvised**
+- **A multiplier on the stored resistance**, not a separate counter: the cell's own `resistance` changes, so the map, Inspector and auto-targeting read it with no new code, and it compounds as the ticket's "order of conquest matters" asks.
+- **×1.2 per conquest, ×0.9 rewarded.** A ring-2 or ring-3 qliphah typically borders two to four conquests by its turn (×1.44–×2.07), set against jelly ×1.75. "A little" for the reward reads as a tenth.
+- **Mapped qliphoth only** (`isMapped`), as fulfilment counts them; unmapped cells beyond the radius are left alone. Mem uses the radius alone; `isMapped` also covers ♄ and the Supernals mapped beyond it.
+- **Jelly ×1.75 confirmed without a searching-player run**: the brief kept `test:pace` off this ticket.
+
+**Pace**: nothing moved; the plain player takes no vow, and `TUNING.vows.Hardening` is read only with Hardening taken or rewarding. `npm run test:pace` was not run.
+
+### #198 Vow: Weight
+
+**Built**
+- `vow-weight.ts`: the hardship as the `founded` hook, every qliphah's resistance ×`TUNING.vows.Weight.resistance`, in the founded hive and the bivouac's preview; `weightConquest(vows)` for the reward.
+- `routing.ts`: `hiveRates` reads `state.vows.rewards` (optional, ×1 when absent) and multiplies Weight's fulfilled `conquest` into `ConquestFactors.counts` beside `queenConquest`; the factor joins the cache's mode key, as the same hive object can be read with and without the reward.
+- `vow-weight.test.ts`: resistances doubled at founding and in the preview, none when set aside; the reward multiplies diversion, stacks with the Queen row's, and leaves honey and Tide alone.
+
+**Improvised**
+- **The numbers**: resistance ×2, conquest ×1.5; the jelly multiplier ×1.5 confirmed as #194's placeholder. Not checked with a searching-player run (no `npm run test:pace`, per the brief); the vow is never taken by the plain player.
+- **The reward is not a hook**: `VowHooks` has no conquest point, so the router reads `weightConquest` directly rather than widening the framework while Wards, Regrowth and Hardening are built alongside. `WEIGHT.fulfilled` stays empty.
+
+**Pace**: nothing moved; with no vow taken or fulfilled every factor is ×1. `npm run test:pace` was not run.
+
+### #197 Vow: Wards
+
+**Built**
+- `src/engine/vow-wards.ts`: the `founded` hook wards one ordinary qliphah per ring (a `ward` flag on the sealed cell, `hive.ts`), `wardsOf`, `isWarded`, `wardRefuses`, and `actsOn` for the Inspector's ` · bound by Wards`.
+- The ward rule in `routing.ts`: after the walks, a warded target with fewer than two glyphs diverting into it returns the untargeted rates with its diversion 0. One call site, at the end of `compute`.
+- The reward: `conduitAllowance`/`withConduit` take `rewards` and add `TUNING.vows.Wards.conduit` while Wards rewards, so a conquest's recount keeps it. Callers: `furnish`, `conquer`, the scenario's `unsealed`.
+- The map draws a warded qliphah's unbroken inner hex (`.cell.qliphah .ward`); DESIGN.md and the mechanics doc's Vows section say so.
+
+**Improvised**
+- **Which qliphah**: an ordinary one (no sanctum, averse or sign shell), picked from the ring's sealed cells by the hive's seed, so each hive's wards stand elsewhere; cells the starting kit opened are not candidates. Ring 1 has none when the kit opens all of it.
+- **Refused qi** is not diverted at all: it flows on to the Heart, as with no target, rather than being lost. Auto-targeting passes a refusing ward by, as it diverts nothing.
+- **The jelly multiplier** stays ×1.75: no searching-player run was made for this ticket.
+
+**Pace**: nothing moved; the plain player takes no vow, the ward flag is set only by the vow's hook, and the router's new branch is read only for a warded target. `npm run test:pace` was not run.
+
+### #195 Vow: Regrowth
+
+**Built**
+- `src/engine/vow-regrowth.ts`: `regrowing(state, cell)` (a qliphah's qi/s regrown: resistance × `TUNING.vows.Regrowth.share` per hour, bound by Regrowth), `regrown(state, seconds, gained)` (every qliphah's absorbed qi falls by it, never below none, the target's `gained` added first), and `carries` (the reward acts in this hive).
+- The time loop (`passWithin` in `engine.ts`): visible focus and breathers regrow every qliphah; the target falls at its net rate, so a conquest comes at `left / (diverted − regrowing)`, and a target the hive can't out-divert is a wall that loses what it held. Hidden focus regrows when its held time is applied (`applyHeld` in `focus.ts`), and the hold's cap (`heldCap`) rises by what the target regrows over the held time.
+- The fulfilled reward: `absorb` carries the qi beyond a resistance into the next target (recursively), and the hidden-focus hold is uncapped, so that qi exists to carry.
+- Inspector: the target's line reads `Diverting 0.40 qi/s · −0.02/s regrowing · −0.40 honey/s`; any other qliphah holding qi reads `Regrowing … qi/s`.
+- Tests: `vow-regrowth.test.ts` (rate, tending, breathers, the floor, hidden focus Working/Not working, the race, the wall, the reward) and `ui/vows.test.tsx` (the Inspector lines).
+
+**Improvised**
+- **The share is 0.1 per hour** (`TUNING.vows.Regrowth.share`): a conquest that would take T hours takes T / (1 − 0.1·T), so anything past 10 h of diversion is a wall (most ♂ and ♃ sanctums on a thin layout). Provisional, with the ×2 jelly multiplier kept from #194; neither was checked with a searching-player run.
+- **"Per credited hour" is per second the hive produces**: breathers credit no time, but the ticket names them, so they regrow too, at ×1 (not the breather's ×2 speed).
+- **Hidden focus regrows only once its time is trusted** (Working or a short stretch), so Not working leaves the qliphoth as they were, matching "only while the hive produces".
+- **The reward only matters for held time**: visible time is continuous, so the qi after a conquest already flows into the next target and none is lost; the qi lost before was the hidden-focus hold's cap and `absorb`'s overflow. Flagged: the reward is weak in visible play.
+- **Every qliphah regrows**, sanctums and the Supernals included (a Supernals point once lit can go dark again under the vow).
+
+**Pace**: nothing moved; the plain player takes no vow, and with none taken `regrown` adds the diverted qi exactly as before. `npm run test:pace` was not run.
+
+### #186 Routing: equal routes prefer the one past the target, then the least drained
+
+**Built**
+- `route` (`src/engine/route-finding.ts`) no longer calls `shortestChain`. It searches breadth-first from the source as before, then walks the cells on shortest chains in the order met, keeping for each cell the best chain into it: one past the target (some glyph on it `reachesTarget`) beats one that is not; then the one keeping the most qi through its glyphs' drains (the product of 1 − `drainAt` over its glyphs); then the predecessor met first. With nothing else between two chains, the predecessor met first is what plain breadth-first search took, so the direction order E, NE, NW, W, SW, SE breaks the last tie as before. `pulledRoute` (Aphrodite) and Nun's tails use it unchanged.
+- `drainAt` (`src/engine/walk.ts`) is exported, its Kaph share defaulting to none.
+- The Grimoire's Routes entry has a second paragraph: "Of two routes of equal length, qi takes the one past the target, then the one least drained." `mechanics-nigredo.md`'s Hive physics says the same. `GLOSSARY.md` **Route** already did.
+- Tests (`routing.test.ts`, at `hiveRates(...).routes`): the route past the target wins even when it is drained more; with both past it, the less drained wins against the direction order; tied on both, the direction order decides.
+
+**Improvised**
+- **"Past the target" is where the layout reaches it.** A glyph counts when `reachesTarget` holds (bordering, Ishtar's two cells, Enyalios's charge), whatever tint the qi carries there, so an element lock does not change a route.
+- **"Least drained" is the layout's drain.** Each glyph's 5% per sealed neighbour, before Kaph, Beth, Qoph and a breather's Selene, so a route does not change between focus and a breather, nor when a path lights. Conduits and the Heart drain nothing.
+- **Honey forgone** still compares honey/s with no target: without one, routes take the least drained way, so the forgone figure now includes what the detour past the target costs.
+- **The pace players' `shortestChain`** (chain length for placement, and the searching player's cells to fill) is unchanged: the tie-break never changes a chain's length.
+
+**Pace**: on #136's tables the tie-break moved Albedo sooner on every seed, so the tables were re-derived (below).
+
+### #186 The tables re-derived for routes past the target
+
+**Final numbers** (`TUNING`):
+
+| What | Value | Was |
+|---|---|---|
+| Albedo ring 2 | 56 000 | 48 000 |
+| Albedo ring 3 | 41 500 | 32 000 |
+| Albedo ☿ and ♀ sanctums | ×3/7 and ×9/28 (24 000 and 18 000, unchanged) | ×1/2 and ×3/8 |
+| Albedo ♂ sanctum | ×17 (705 500) | ×25 (800 000) |
+| Albedo ♃ sanctum | ×79 (3 278 500) | ×60 (1 920 000) |
+| Albedo ♄ sanctum | ×60 (2 490 000; multiple unchanged) | ×60 (1 920 000) |
+| `saturnJelly` | 410 | 480 |
+
+Nigredo's, Citrinitas's and Rubedo's tables, `swarmFactor`, `abyssJelly`, the Stone's jelly and every path's number are unchanged.
+
+**What was decided, and why**
+- **What moved.** With qi passing the target where it can, a hive diverts more into it and conquers sooner. On #136's tables seed 42 unsealed ♂ at 12.5h in hive 2; seeds 1 and 42 reached the ♄ sanctum before 50h; seeds 1, 5 and 42 unsealed ♄ before 57h; seed 5 made the Stone at 228.3h. Nigredo's hours did not move.
+- **♂'s multiple can't hold seed 42; ring 3 can.** From ×25 to ×40, seed 42's ♂ stayed at 12.5h in hive 2: its second hive swamps ♂ as #136's seed 4 swamped ♃. Ring 3 at 38 000 or more slows the second hive's way to it, and seed 42's ♂ falls at 15.0h.
+- **`saturnJelly` alone could not place ♄.** On #136's rings, seed 1 needed about 600 to reach ♄ inside 50–60h and seed 7 about 520 or less. Random scans of 40–48 tables (ring 2 44 000–72 000, ring 3 28 000–44 000, ♂ ×6–×40, ♃ ×40–×100, `saturnJelly` 380–620) found one family, ring 2 about 56 000 and ring 3 about 41 000–41 500, whose ♂ and ♃ hours let 400–420 map ♄ in time on every seed. 380 maps seed 5's ♄ a hive early, 430 a hive late. ♄'s own multiple (×60–×100) did not move the seed that missed.
+- **♂ ×17, not ×21, for the searching guard.** Ring 2 57 000, ring 3 41 000, ♂ ×21, ♃ ×80 and 410 put every plain-player hour inside its window to 72h. But there seed 7's plain player unseals ♂ in hive 4 and the searching player in hive 2, two hives apart. At ×17–×18 the plain player's seed 7 ♂ moves to hive 2; at ×16 or less seed 5's ♃ falls to hive 11, past 60h. The chosen table (ring 2 56 000, ring 3 41 500, ♂ ×17, ♃ ×79) keeps the searching player within a hive on every seed.
+- **Seed 4's ♄ unsealed at 56.7h, a cycle early.** Every table found that holds the searching guard brings seed 4's ♄ a hive sooner: hive 7, at 55.0–56.7h, whatever ♄'s multiple or `saturnJelly` (400–450). Ring 2 55 500–56 500, ring 3 41 000–42 000, ♂ ×16–×17 and ♃ ×77–×83 gave 55.0h or 56.7h, or broke another seed. 56.7h is the closest found. It is left one cycle outside 57–63h, and the guard is kept.
+
+**Pace** (plain, credited hours, hive; on #136's tables with the tie-break → re-derived). ☿, ♀ and the first swarm are unchanged by the re-derivation.
+
+| Seed | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum reached (50–60h) | ♄ unsealed (57–63h) | Abyss crossed (125–145h) | The Stone (235–265h) |
+|---|---|---|---|---|---|---|
+| 1 | 16.7, h2 → 18.3, h2 | 40.8, h7 → 44.2, h7 | **49.2** → 54.2 | **51.7** → 59.2, h8 | 135.0 → 139.2, h13 | 250.8 → 252.5, h20 |
+| 4 | 19.2, h3 → 17.5, h2 | 30.8, h5 → 36.7, h5 | 58.3 → 54.2 | 60.0 → **56.7**, h7 | 140.0 → 133.3, h12 | 255.8 → 256.7, h20 |
+| 5 | 20.0, h3 → 25.8, h3 | 35.8, h6 → 18.3, h2 | 51.7 → 55.0 | **55.8** → 60.8, h6 | 127.5 → 132.5, h11 | **228.3** → 245.8, h19 |
+| 7 | 23.3, h3 → 18.3, h2 | 21.7, h3 → 32.5, h4 | 58.3 → 59.2 | 60.0 → 60.8, h7 | 142.5 → 140.8, h12 | 257.5 → 260.8, h20 |
+| 42 | **12.5**, h2 → 15.0, h2 | 38.3, h7 → 45.8, h8 | **44.2** → 57.5 | **46.7** → 59.2, h9 | 128.3 → 133.3, h14 | 246.7 → 244.2, h21 |
+
+**Met**, except seed 4's ♄ unsealed at 56.7h, one cycle before 57h (above). Seed 42's ♂ (15.0h) is on its window's edge.
+
+**The searching player's ♂ guard** (60h). The guard test reads the pin runs, where the searching player keeps the default rotation: they put its ♂ at 14.2, 12.5, 16.7, 20.0 and 14.2h on seeds 1, 4, 5, 7 and 42, against the plain player's hives 2, 2, 3, 2 and 2. Only seed 5 needs a later hive than the first, and its 16.7h falls after its first swarm (8.3h), so the searching player is never more than one hive ahead. In the grid, where the searching player works one habit and its own Hour, it unseals ♂ in hives 6, 7, 4, 2 and 2. On the rejected table (♂ ×21) the grid had seed 7's plain player in hive 4 against the searching player's hive 2. The guards over the crossing and the Stone (`PACE_SEARCHING=1`) were not run here: they are left to the nightly run.
+
+**Pins re-recorded**: `registry.test.ts` (the #55 review-fix runs: the searching player's ♀ a cycle sooner on seed 42; First swarm: the plain player at 8.3h on seed 5 and 9.2h on seed 42, the searching player sooner on seeds 5 and 42), `registry.albedo.test.ts` (the Albedo arc for both players), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones: the crossing in hives 11–14 at 132.5–140.8h, the Stone at 244.2–260.8h), `generate.test.ts` (Albedo's ring 2) and `shells.test.ts` (the Albedo hive digests; only resistance changed).
+
+**Scan method**: `npm run pace` as ADR 0005's "How to re-derive" gives it. The first grid, on #136's tables with the tie-break:
+
+```sh
+npm run pace -- --hours 270 --seeds 1,4,5,7,42 --players plain --workers 5
+```
+
+Then about 150 grids of 72h on the same seeds and the plain player, each with `--override` for `resistance.Albedo.rings`, `resistance.Albedo.sanctums.Mercury`, `.Venus`, `.Mars`, `.Jupiter`, `.Saturn` and `saturnJelly`, chosen by hand and by random sampling within the ranges above. Then the chosen table, to 270h for the plain player and 60h for the searching player:
+
+```sh
+O='--override resistance.Albedo.rings=[1000,56000,41500] --override resistance.Albedo.sanctums.Mercury=0.42857142857142855 --override resistance.Albedo.sanctums.Venus=0.32142857142857145 --override resistance.Albedo.sanctums.Mars=17 --override resistance.Albedo.sanctums.Jupiter=79 --override saturnJelly=410'
+npm run pace -- --hours 270 --seeds 1,4,5,7,42 --players plain --workers 5 $O
+npm run pace -- --hours 60 --seeds 1,4,5,7,42 --players searching --workers 5 $O
+npm run pace -- --print-pins --workers 8   # after committing the table
+```
+
+The grids follow as printed, without their flags column (every run's sign-level, allowance and swarm-interval flags, which run to several thousand words).
+
+#136's tables with the tie-break:
+
+
+| player | seed | First focus session (placeholder) | ☉ level 1 | ☉ level 3 | ☽ level 1 | First conquest ≤1h | ☿ unsealed 3–5h | ♀ unsealed 6–9h | Leo bought | Zodiac outpaces production | First swarm 8–10h | ♂ unsealed 15–60h | ♃ unsealed 15–60h | ♄ sanctum reached 50–60h | ♄ unsealed 57–63h | First Spirit | Abyss reached | Binah lit | Chokmah lit | Abyss crossed 125–145h | First Rubedo hive | Ring 5 reached | Stone · Black | Stone · White | Stone · Yellow | Stone · Red | The Stone is made 235–265h |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| plain | 1 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 7.5h | 0.8h | 88.3h | 10.0h | 16.7h, hive 2 | 40.8h, hive 7 | 49.2h ✗ | 51.7h, hive 8 ✗ | 125.8h, hive 13 | 131.7h | 132.5h, hive 13 | 133.3h, hive 13 | 135.0h, hive 13 | 135.8h, hive 14 | 137.5h, hive 14 | 135.0h, hive 13 | 180.0h, hive 16 | 230.8h, hive 19 | 250.8h, hive 20 | 250.8h, hive 20 |
+| plain | 4 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 7.5h | 0.8h | 164.2h | 10.0h | 19.2h, hive 3 | 30.8h, hive 5 | 58.3h | 60.0h, hive 8 | 120.8h, hive 13 | 132.5h | 135.0h, hive 13 | 137.5h, hive 13 | 140.0h, hive 13 | 140.8h, hive 14 | 142.5h, hive 14 | 140.0h, hive 13 | 171.7h, hive 16 | 221.7h, hive 19 | 255.8h, hive 21 | 255.8h, hive 21 |
+| plain | 5 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 6.7h | 0.8h | 79.2h | 8.3h | 20.0h, hive 3 | 35.8h, hive 6 | 51.7h | 55.8h, hive 8 ✗ | 65.0h, hive 9 | 126.7h | 126.7h, hive 13 | 127.5h, hive 13 | 127.5h, hive 13 | 128.3h, hive 14 | 130.0h, hive 14 | 127.5h, hive 13 | 172.5h, hive 17 | 215.0h, hive 20 | 228.3h, hive 21 | 228.3h, hive 21 ✗ |
+| plain | 7 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 6.7h | 0.8h | 179.2h | 9.2h | 23.3h, hive 3 | 21.7h, hive 3 | 58.3h | 60.0h, hive 7 | 129.2h, hive 12 | 136.7h | 138.3h, hive 12 | 140.8h, hive 12 | 142.5h, hive 12 | 143.3h, hive 13 | 145.0h, hive 13 | 142.5h, hive 12 | 190.8h, hive 16 | 243.3h, hive 19 | 257.5h, hive 20 | 257.5h, hive 20 |
+| plain | 42 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 6.7h | 0.8h | 234.2h | 9.2h | 12.5h, hive 2 ✗ | 38.3h, hive 7 | 44.2h ✗ | 46.7h, hive 8 ✗ | 116.7h, hive 13 | 123.3h | 125.0h, hive 13 | 126.7h, hive 13 | 128.3h, hive 13 | 129.2h, hive 14 | 130.8h, hive 14 | 128.3h, hive 13 | 165.0h, hive 16 | 227.5h, hive 20 | 246.7h, hive 21 | 246.7h, hive 21 |
+
+
+The chosen table, plain:
+
+
+| player | seed | First focus session (placeholder) | ☉ level 1 | ☉ level 3 | ☽ level 1 | First conquest ≤1h | ☿ unsealed 3–5h | ♀ unsealed 6–9h | Leo bought | Zodiac outpaces production | First swarm 8–10h | ♂ unsealed 15–60h | ♃ unsealed 15–60h | ♄ sanctum reached 50–60h | ♄ unsealed 57–63h | First Spirit | Abyss reached | Binah lit | Chokmah lit | Abyss crossed 125–145h | First Rubedo hive | Ring 5 reached | Stone · Black | Stone · White | Stone · Yellow | Stone · Red | The Stone is made 235–265h |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| plain | 1 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 7.5h | 0.8h | 72.5h | 10.0h | 18.3h, hive 2 | 44.2h, hive 7 | 54.2h | 59.2h, hive 8 | 130.0h, hive 13 | 135.8h | 136.7h, hive 13 | 137.5h, hive 13 | 139.2h, hive 13 | 140.0h, hive 14 | 141.7h, hive 14 | 139.2h, hive 13 | 179.2h, hive 16 | 231.7h, hive 19 | 252.5h, hive 20 | 252.5h, hive 20 |
+| plain | 4 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 7.5h | 0.8h | 97.5h | 10.0h | 17.5h, hive 2 | 36.7h, hive 5 | 54.2h | 56.7h, hive 7 ✗ | 124.2h, hive 12 | 130.8h | 131.7h, hive 12 | 132.5h, hive 12 | 133.3h, hive 12 | 134.2h, hive 13 | 135.8h, hive 13 | 133.3h, hive 12 | 175.8h, hive 15 | 221.7h, hive 18 | 256.7h, hive 20 | 256.7h, hive 20 |
+| plain | 5 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 6.7h | 0.8h | 144.2h | 8.3h | 25.8h, hive 3 | 18.3h, hive 2 | 55.0h | 60.8h, hive 6 | 72.5h, hive 7 | 129.2h | 130.0h, hive 11 | 131.7h, hive 11 | 132.5h, hive 11 | 133.3h, hive 12 | 135.0h, hive 12 | 132.5h, hive 11 | 178.3h, hive 15 | 226.7h, hive 18 | 245.8h, hive 19 | 245.8h, hive 19 |
+| plain | 7 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 6.7h | 0.8h | 150.0h | 9.2h | 18.3h, hive 2 | 32.5h, hive 4 | 59.2h | 60.8h, hive 7 | 129.2h, hive 12 | 134.2h | 135.8h, hive 12 | 138.3h, hive 12 | 140.8h, hive 12 | 141.7h, hive 13 | 143.3h, hive 13 | 140.8h, hive 12 | 195.8h, hive 16 | 240.0h, hive 19 | 260.8h, hive 20 | 260.8h, hive 20 |
+| plain | 42 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 6.7h | 0.8h | 141.7h | 9.2h | 15.0h, hive 2 | 45.8h, hive 8 | 57.5h | 59.2h, hive 9 | 120.8h, hive 14 | 133.3h | — | — | 133.3h, hive 14 | 134.2h, hive 15 | 135.8h, hive 15 | 133.3h, hive 14 | 169.2h, hive 17 | 225.8h, hive 20 | 244.2h, hive 21 | 244.2h, hive 21 |
+
+
+The chosen table, searching:
+
+
+| player | seed | First focus session (placeholder) | ☉ level 1 | ☉ level 3 | ☽ level 1 | First conquest ≤1h | ☿ unsealed 3–5h | ♀ unsealed 6–9h | Leo bought | First swarm 8–10h | ♂ unsealed 15–60h | ♃ unsealed 15–60h | ♄ sanctum reached 50–60h | ♄ unsealed 57–63h | First Spirit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| searching | 1 | 0.8h | 0.8h | 5.8h | 0.8h | 0.8h | 4.2h | 7.5h | 0.8h | 10.0h | 24.2h, hive 6 | 28.3h, hive 6 | 50.0h | 58.3h, hive 11 | — |
+| searching | 4 | 0.8h | 0.8h | 5.8h | 0.8h | 0.8h | 4.2h | 7.5h | 0.8h | 10.8h ✗ | 30.0h, hive 7 | 30.8h, hive 7 | 58.3h | — | — |
+| searching | 5 | 0.8h | 0.8h | 5.8h | 0.8h | 0.8h | 4.2h | 8.3h | 0.8h | 11.7h ✗ | 23.3h, hive 4 | 27.5h, hive 4 | — ✗ | — | — |
+| searching | 7 | 0.8h | 0.8h | 5.8h | 0.8h | 0.8h | 4.2h | 7.5h | 0.8h | 9.2h | 15.0h, hive 2 | 15.8h, hive 2 | 54.2h | 55.0h, hive 6 ✗ | 56.7h, hive 6 |
+| searching | 42 | 0.8h | 0.8h | 5.8h | 0.8h | 0.8h | 4.2h | 7.5h | 0.8h | 8.3h | 14.2h, hive 2 ✗ | 20.8h, hive 3 | 48.3h ✗ | 49.2h, hive 6 ✗ | 49.2h, hive 6 |
+
+✗ outside the milestone’s window, or not reached by the run’s end once past it.
+
+### Spec 17 review fixes
+
+**Review fixes**
+
+- **`CellState`'s docstring** (`hive.ts`) no longer says a resistance never changes: it is set when the hive is made and changed only by Hardening as a neighbour falls (#196).
+- **GLOSSARY Resistance**: qi beyond a resistance is lost unless Regrowth's reward carries it on to the next target (#195).
+- **`mechanics-albedo.md`**: Thoth's and Helios's tie-break lines now put the route past the target, then the least drained, before adjacent-before-jump/line and direction order, as `mechanics-nigredo.md` does (#186).
+- **`nextDignity`** returns `DignityStep`, never null, and says why: today's curve has no last step. `PlanetStanding`'s `next` keeps `| null` for #192's steps.
+- **Test states**: `dignity.test.tsx` builds Dignity with `withDignity`; `vow-weight.test.ts` uses `withQueen` and a named `edited` step for the reward taken away; `migrations.vows.test.ts` builds its save shape with `edited`.
+- **`withConduit` and `conduitAllowance`** take the vows' rewards with no default, so no caller can drop Wards' Conduit. `hiveRates` takes `vows` as required: every `GameState` has it; `Judged` and the targeting helpers' `Pick`s (`divertedInto`, `targetingIfDiverted`, `nextAutoTarget`, `autoTargeted`) now name it. Runtime unchanged: callers already passed whole states.
+- **Hardening's reward conquers a qliphah it fills**: when `weaken` lowers a bordering qliphah's resistance to or below the qi it holds, `conquer` conquers it at once (`filledBy`), as the target falls on meeting its resistance, and its own fall weakens its neighbours in turn. Only cells a vow filled count, so a hive with no vow (and Mem's capped cells) conquers as before; pace cannot move.
+- **Wards' "glyphs diverting"**: verified only glyphs divert (`walk.ts` sets `diverted` only on a glyph's cell), so a Conduit on the route beside a ward is not counted; a test pins it. No code change.
+- **Cleanups, behaviour unchanged**: `wardsOf` reuses `isWarded`; `RING_SPREAD` names `warded()`'s 7919; `route()` names `Passage` and `BestChain`, with `passageOf`, `cellPassage` and `metAt` for `own`, `mine` and `met`; `found()` leaves putting the rewards in effect for the hive to `foundedHive`; the `ModeKey` comment names the Stones, the tithe and the vow factor; `Grimoire.tsx`'s `},  Vows: {` and a double blank line in `state.ts` fixed.
+- **Routing reads each cell once per hive** (`RouteCells`, `route-finding.ts`): the tie-break had each source's `route` work out every cell's steps, target reach and drain afresh, so `pace`'s searching player on seed 42 timed out its 60 s budget in CI (74.8 s). `hiveRates` now makes one `routeCells(hive)` and every route and Aphrodite's pull on that hive shares it. Seed 42's 20 h searching run: 65.7 s → 46.5 s locally, every milestone reached at the same minute.
+- **Reconciled with spec 18** (merged in): the Dignity readout keeps #193's multiplier text and takes #205's hover (`data-dignity`, mouse and pen only); the ledger's rate (#187), `focusHoney` (#204) and the breather's honey read one `honeyPerSecond`, so they cannot drift apart.
+
+### #186 Pace fixes: Albedo's table re-derived so seed 4's ♄ is in its window
+
+#186's table left seed 4's ♄ unsealed at 56.7h, a cycle before 57–63h, and `registry.citrinitas.test.ts`'s "within 3h" test failed on it. This re-derivation keeps the searching player's ♂ guard and puts every plain-player hour inside its window. Two pins #186 had not re-recorded are re-recorded here too.
+
+**Final numbers** (`TUNING`):
+
+| What | Value | Was |
+|---|---|---|
+| Albedo ring 2 | 53 500 | 56 000 |
+| Albedo ring 3 | 43 000 | 41 500 |
+| Albedo ☿ and ♀ sanctums | ×48/107 and ×36/107 (24 000 and 18 000, unchanged) | ×3/7 and ×9/28 |
+| Albedo ♂ sanctum | ×16 (688 000) | ×17 (705 500) |
+| Albedo ♃ sanctum | ×72 (3 096 000) | ×79 (3 278 500) |
+| Albedo ♄ sanctum | ×200 (8 600 000) | ×60 (2 490 000) |
+| `saturnJelly` | 395 | 410 |
+
+Nigredo's, Citrinitas's and Rubedo's tables, `swarmFactor`, `abyssJelly`, the Stone's jelly and every path's number are unchanged.
+
+**What was decided, and why**
+- **Every seed maps ♄ at much the same hour, but seed 4's hive takes it fastest.** On #186's table every seed maps ♄ in a hive founded at 49.2–53.3h. Seed 4's takes it 5.9h later, seed 5's 11.6h later. No `saturnJelly` from 400 to 450 separates them: it moves which hive maps ♄, not how long a hive takes it, and from 420 seed 5 maps it a hive late, past 64h.
+- **♄'s multiple holds seed 4's hive back, which #186 found it could not.** On #186's rings, ♄ ×130 moves seed 4 to 57.5h and ×170 to 60.8h. But from ×70, seed 1's hive 8 swarms before ♄ falls, and seed 1 takes ♄ a hive later, at 63.3–64.2h. At ×80 and above, seed 5 also misses 64h. The ♄ multiple works only together with the rings that set when seed 1's hives end.
+- **A random scan found the rings.** 79 random tables (ring 2 52 000–60 500, ring 3 39 000–44 500, ♂ ×14–×21, ♃ ×70–×90, ♄ ×60–×160, `saturnJelly` 395–430; seeded, 64h, plain player) found ring 2 53 500 and ring 3 43 000 with ♂ ×16, ♃ ×77, ♄ ×160 and 395 missing only seed 5, at 56.7h. There, seed 1 maps ♄ a hive later than on #186's table and takes it at 61.7h, inside 63h.
+- **A finer scan settled ♄ ×200 and ♃ ×72.** Around that table, ♄ ×165–×190 kept seed 5 at 56.7h. At ♃ ×77, ♄ ×165–×200 lost seed 4 past 64h. At ♃ ×68–×74, ×200–×210 put every seed inside 57–63h. ♃ ×72 is the middle of that range. Neighbours with the same hours: ♃ ×68, ♄ ×210, `saturnJelly` 400 and ring 2 54 000. Neighbours that break: ♄ ×220 loses seed 4, `saturnJelly` 390 moves seed 7, ring 3 42 500 brings seed 1's ♄ to 49.2h, and ♂ ×15 (at ♄ ×160) to 50.0h.
+- **The searching guard holds.** The pin runs (the searching player in the default rotation, run until ♂ falls) unseal ♂ in hives 2, 2, 3, 4 and 2 on seeds 1, 4, 5, 7 and 42, against the plain player's 2, 2, 3, 2 and 2. The searching player is never ahead.
+
+**Pace** (plain, credited hours, hive; #186's table → this one). ☿, ♀ and the first swarm are unchanged.
+
+| Seed | ♂ (15–60h) | ♃ (15–60h) | ♄ sanctum reached (50–60h) | ♄ unsealed (57–63h) | Abyss crossed (125–145h) | The Stone (235–265h) |
+|---|---|---|---|---|---|---|
+| 1 | 18.3, h2 → 18.3, h2 | 44.2, h7 → 50.8, h8 | 54.2 → 56.7 | 59.2, h8 → 61.7, h9 | 139.2, h13 → 136.7, h14 | 252.5 → 255.8, h22 |
+| 4 | 17.5, h2 → 17.5, h2 | 36.7, h5 → 36.7, h5 | 54.2 → 54.2 | **56.7**, h7 → 60.8, h7 | 133.3, h12 → 134.2, h12 | 256.7 → 249.2, h20 |
+| 5 | 25.8, h3 → 25.0, h3 | 18.3, h2 → 17.5, h2 | 55.0 → 53.3 | 60.8, h6 → 57.5, h6 | 132.5, h11 → 132.5, h11 | 245.8 → 243.3, h19 |
+| 7 | 18.3, h2 → 18.3, h2 | 32.5, h4 → 32.5, h4 | 59.2 → 59.2 | 60.8, h7 → 62.5, h7 | 140.8, h12 → 140.0, h12 | 260.8 → 255.8, h20 |
+| 42 | 15.0, h2 → 15.0, h2 | 45.8, h8 → 48.3, h8 | 57.5 → 58.3 | 59.2, h9 → 61.7, h9 | 133.3, h14 → 134.2, h14 | 244.2 → 248.3, h21 |
+
+**Met** on every seed. Seed 42's ♂ (15.0h) is still on its window's edge, and seeds 5's and 7's ♄ (57.5h, 62.5h) are one cycle inside theirs.
+
+**The searching player's ♂ guard** (above): hives 2, 2, 3, 4 and 2 against the plain player's 2, 2, 3, 2 and 2. In the grid below, where the searching player works one habit and its own Hour, it unseals ♂ in hives 5, 7, 4, 2 and 2, never ahead of the plain player. The searching guards over the crossing and the Stone (`PACE_SEARCHING=1`) were not run here; the nightly run covers them.
+
+**Pins re-recorded**: `run.test.ts` (seed 42's plain player swarms at 9.2h, stale since #186), `registry.test.ts` (the table pin, which still held #136's values; renamed to cite #186), `registry.albedo.test.ts` (the Albedo arc: the plain player's seeds 1, 5 and 42 and the searching player's seed 4), `registry.citrinitas.test.ts` (the Citrinitas arc and the Rubedo milestones), `shells.test.ts` (the Albedo hive digests; only resistance changed), `generate.test.ts` (Albedo's ring 2). In `swarm.test.tsx`, the swarm confirmation's jelly paid falls from 400 to 300, under the new 395 gate. `registry.test.ts`'s #55 review-fix runs and First swarm pins did not move.
+
+**Scan method**: `npm run pace` as ADR 0005's "How to re-derive" gives it, 64h on seeds 1, 4, 5, 7 and 42 for the plain player, `--workers 5`, two grids at a time, each with these overrides:
+
+```sh
+npm run pace -- --hours 64 --seeds 1,4,5,7,42 --players plain --workers 5 \
+  --override resistance.Albedo.rings=[1000,R2,R3] --override resistance.Albedo.sanctums.Mercury=24000/R2 \
+  --override resistance.Albedo.sanctums.Venus=18000/R2 --override resistance.Albedo.sanctums.Mars=M \
+  --override resistance.Albedo.sanctums.Jupiter=J --override resistance.Albedo.sanctums.Saturn=S --override saturnJelly=G
+```
+
+That is about 140 grids: ♄ ×40–×230 and `saturnJelly` 400–450 on #186's table, the random scan above, then the finer scan. The ♂ guard was checked with `runPace` from `src/pace/run.ts` on each seed, the searching player in the default rotation as `runPin` runs it, with `applyOverrides` and `until` ♂ unsealed. Then the chosen table, to 270h for the plain player and 60h for the searching player:
+
+```sh
+O='--override resistance.Albedo.rings=[1000,53500,43000] --override resistance.Albedo.sanctums.Mercury=0.4485981308411215 --override resistance.Albedo.sanctums.Venus=0.3364485981308411 --override resistance.Albedo.sanctums.Mars=16 --override resistance.Albedo.sanctums.Jupiter=72 --override resistance.Albedo.sanctums.Saturn=200 --override saturnJelly=395'
+npm run pace -- --hours 270 --seeds 1,4,5,7,42 --players plain --workers 5 $O
+npm run pace -- --hours 60 --seeds 1,4,5,7,42 --players searching --workers 5 $O
+npm run pace -- --print-pins --workers 8   # after committing the table
+```
+
+The grids follow as printed, without their flags column.
+
+The chosen table, plain:
+
+| player | seed | First focus session (placeholder) | ☉ level 1 | ☉ level 3 | ☽ level 1 | First conquest ≤1h | ☿ unsealed 3–5h | ♀ unsealed 6–9h | Leo bought | Zodiac outpaces production | First swarm 8–10h | ♂ unsealed 15–60h | ♃ unsealed 15–60h | ♄ sanctum reached 50–60h | ♄ unsealed 57–63h | First Spirit | Abyss reached | Binah lit | Chokmah lit | Abyss crossed 125–145h | First Rubedo hive | Ring 5 reached | Stone · Black | Stone · White | Stone · Yellow | Stone · Red | The Stone is made 235–265h |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| plain | 1 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 7.5h | 0.8h | 112.5h | 10.0h | 18.3h, hive 2 | 50.8h, hive 8 | 56.7h | 61.7h, hive 9 | 75.0h, hive 10 | 136.7h | 136.7h, hive 14 | 136.7h, hive 14 | 136.7h, hive 14 | 137.5h, hive 15 | 139.2h, hive 15 | 136.7h, hive 14 | 173.3h, hive 17 | 215.8h, hive 20 | 255.8h, hive 22 | 255.8h, hive 22 |
+| plain | 4 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 7.5h | 0.8h | 100.0h | 10.0h | 17.5h, hive 2 | 36.7h, hive 5 | 54.2h | 60.8h, hive 7 | 125.0h, hive 12 | 131.7h | 132.5h, hive 12 | 133.3h, hive 12 | 134.2h, hive 12 | 135.0h, hive 13 | 136.7h, hive 13 | 134.2h, hive 12 | 184.2h, hive 16 | 216.7h, hive 18 | 249.2h, hive 20 | 249.2h, hive 20 |
+| plain | 5 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 6.7h | 0.8h | 144.2h | 8.3h | 25.0h, hive 3 | 17.5h, hive 2 | 53.3h | 57.5h, hive 6 | 115.8h, hive 11 | 128.3h | 129.2h, hive 11 | 130.8h, hive 11 | 132.5h, hive 11 | 133.3h, hive 12 | 135.0h, hive 12 | 132.5h, hive 11 | 181.7h, hive 15 | 225.0h, hive 18 | 243.3h, hive 19 | 243.3h, hive 19 |
+| plain | 7 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 6.7h | 0.8h | 220.8h | 9.2h | 18.3h, hive 2 | 32.5h, hive 4 | 59.2h | 62.5h, hive 7 | 129.2h, hive 12 | 134.2h | 135.8h, hive 12 | 137.5h, hive 12 | 140.0h, hive 12 | 140.8h, hive 13 | 142.5h, hive 13 | 140.0h, hive 12 | 174.2h, hive 15 | 235.8h, hive 19 | 255.8h, hive 20 | 255.8h, hive 20 |
+| plain | 42 | 0.8h | 0.8h | 5.8h | 1.7h | 0.8h | 4.2h | 6.7h | 0.8h | 200.0h | 9.2h | 15.0h, hive 2 | 48.3h, hive 8 | 58.3h | 61.7h, hive 9 | 121.7h, hive 14 | 134.2h | — | — | 134.2h, hive 14 | 135.0h, hive 15 | 136.7h, hive 15 | 134.2h, hive 14 | 173.3h, hive 17 | 227.5h, hive 20 | 248.3h, hive 21 | 248.3h, hive 21 |
+
+
+The chosen table, searching:
+
+| player | seed | First focus session (placeholder) | ☉ level 1 | ☉ level 3 | ☽ level 1 | First conquest ≤1h | ☿ unsealed 3–5h | ♀ unsealed 6–9h | Leo bought | First swarm 8–10h | ♂ unsealed 15–60h | ♃ unsealed 15–60h | ♄ sanctum reached 50–60h | ♄ unsealed 57–63h |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| searching | 1 | 0.8h | 0.8h | 5.8h | 0.8h | 0.8h | 4.2h | 7.5h | 0.8h | 10.0h | 21.7h, hive 5 | 22.5h, hive 5 | — ✗ | — |
+| searching | 4 | 0.8h | 0.8h | 5.8h | 0.8h | 0.8h | 4.2h | 7.5h | 0.8h | 10.8h ✗ | 30.0h, hive 7 | 30.8h, hive 7 | 58.3h | — |
+| searching | 5 | 0.8h | 0.8h | 5.8h | 0.8h | 0.8h | 4.2h | 8.3h | 0.8h | 11.7h ✗ | 23.3h, hive 4 | 27.5h, hive 4 | — ✗ | — |
+| searching | 7 | 0.8h | 0.8h | 5.8h | 0.8h | 0.8h | 4.2h | 7.5h | 0.8h | 9.2h | 15.0h, hive 2 | 15.8h, hive 2 | 60.0h | — |
+| searching | 42 | 0.8h | 0.8h | 5.8h | 0.8h | 0.8h | 4.2h | 7.5h | 0.8h | 8.3h | 14.2h, hive 2 ✗ | 20.8h, hive 3 | 45.8h ✗ | 59.2h, hive 9 |
+
+✗ outside the milestone’s window, or not reached by the run’s end once past it.
+
+## 18: The map shows what the hive is doing
+
+### #205 Hovering an element or Dignity highlights what it acts on
+
+**Built**: hovering a planet's Dignity lozenges in the planet bar (a mouse or pen; touch has none) highlights what that Dignity acts on: the planet's glyphs and every route through one of them. `src/ui/highlight.ts` gains `Upgrade` (`{ kind: 'dignity', planet }`) and `actsOn(hive, routes, upgrade)`, which gives the glyphs (by cell), the routes through them (by source) and the cells those routes carry qi along. `PlanetRow`'s `Pips` take `data-dignity` and report the hover through `onDignity`; `App` holds it in a new UI signal, `hoveredUpgrade` (`appProps.ts`, `main.tsx`), and passes `actsOn` to `HiveMap`. The map takes the class `acting`, each such glyph's cell `acts` and each route cell `carries`; `map.css` drops every other mapped cell to 0.25 and draws the glyphs' outline at the available weight (1.4). In focus and a breather the dots of the other routes go in a `g.dimmed` at 0.25. DESIGN.md's Elevation section gains the rule. Tests: `src/ui/acts-on.test.tsx`. No `TUNING`, routing or production touched.
+
+**Improvised**:
+- **The element hover waits for the Elements layer.** #199's element readouts don't exist yet, so only Dignity is wired. `Upgrade` is a union of one kind, and `actsOn` matches glyphs through one predicate (`actedOn`), so an element adds `{ kind: 'element', element }` and a branch matching its affinity, with the map and CSS unchanged.
+- **Weight and opacity, not violet.** Violet is the Highlight Exception's, for paths alone. The glyphs an upgrade acts on are drawn at the available weight and everything else dims, so no hue or new colour enters the map. Paths highlighted at the same time keep their violet.
+- **Routes are their cells, not a new line.** Routes aren't drawn in tending, so a route through the glyphs shows as its cells kept at full strength from source to Heart while the rest dims. In focus and a breather, its dots also stay bright while the other routes' dots dim. The route dots stay in `mapMotion.tsx` unchanged (#203 is reworking them): the map splits the routes and wraps the dimmed ones in a group.
+- **Every route through a glyph counts once,** whichever of the planet's glyphs it passes, as Dignity multiplies it (GLOSSARY, **Dignity**). A stranded source's route has no cells and is never highlighted.
+- **Hover only, no click.** A click on a planet still shows it in the Inspector, and a tap on touch keeps its meaning. The lozenges are the hover target, so hovering the rest of the planet still highlights nothing.
+
+**Pace**: not pace-moving; nothing moved.
+
+**Review fixes** (code review of spec 18's integration branch):
+- **`Upgrade` is now `Readout`.** GLOSSARY lists _Upgrade_ to avoid, so `highlight.ts`'s type is `Readout` (what is hovered is a Dignity or, with #199, an element readout) and the UI signal is `hoveredReadout` (`App.tsx`, `appProps.ts`, `main.tsx`). DESIGN.md's rule reads "Hovering a readout".
+- **The map splits the routes once.** `HiveMap` computes `flowTop` once and partitions the routes into bright and dimmed in one pass, drawing the dimmed group only when it holds any.
+- **One App test harness.** `acts-on.test.tsx`, `cell-gains.test.tsx` and `flow.test.tsx` build the App's props with `appProps(state, extra)` from the new `src/ui/app.test-helper.ts`.
+
+### #203 Route flow shows tint and amount
+
+**Built**: `src/ui/mapMotion.tsx`'s `Dots` now takes the hive and the router's `byCell` (`HiveRates.byCell`, passed from `App` through `HiveMap`'s new `byCell` prop) and sizes each route step's dot by the qi on that step on a log scale (`radiusFor`): 0.15 of a hex for the map's strongest step, the same less for each tenfold weaker, down to a floor of 0.06 three tenfolds below (`DOT_RADIUS`, `DECADES`). Dots keep the tint of the qi leaving each step's cell, so a retint shows where it happens, and Spirit its own hue. A new `Drain` draws, from each drained glyph on a route, one `drained` dot toward each sealed cell bordering it within the radius, in the qi's hue: it crosses the shared edge (0.3 → 0.75 of the way) and fades out (peak 0.7), sized on the same scale by that qliphah's share of the drain. Under reduced motion or a paused session it holds still at 0.6 of the way, at 0.35. `map.css` gives `.drained` the element `--hue`s and fill as `.qi`; the Reagent Rule guards in `App.test.tsx` and `style.test.ts` now count drained dots as qi in motion. `DESIGN.md` gains a "Size carries amount" line and `.impeccable/design-full.md`'s map section describes both. Tests: `src/ui/flow.test.tsx`. Not pace-moving: no `TUNING`, routing or production change.
+
+**Improvised**:
+- **Size, not brightness.** The ticket allowed either. Opacity would wash out the hue and weaken the Mote Check, and opacity already carries distance in the design; size keeps every dot at full hue.
+- **Relative scale.** The log scale runs against the map's strongest step, not an absolute qi/s, since flows grow by many orders of magnitude across hives; a fixed scale would saturate. The floor keeps a trickle visible.
+- **A step's amount.** The router records qi per cell, not per route step, so a step carries what enters its far cell (`CellFlow.through`), or, on the step into the Heart (no entry in `byCell`), what entered its last glyph. Where routes merge, a dot shows the merged flow: how much qi is there, not how much is its own source's.
+- **Drain's amount** is the qi entering the glyph × its drain share, split evenly among the qliphoth beside it. A cell on several routes draws its drain once, in the first route's tint.
+- **Drained dots are their own class** (`drained`, not `qi`), so the existing qi-dot counts and queries stay about route dots.
+- **One scale under #205's dimming.** While an upgrade is hovered, `HiveMap` draws the routes in two `Dots` (dimmed and not); both take `top` from `flowTop` over every route, so a route's dots keep their size when the hover splits them. A drained cell on both halves draws its drain in each.
+
+The pace runner was not run: nothing pace-moving changed.
+
+**Review fixes** (code review of spec 18's integration branch):
+- **A drained cell draws its drain once under a hover.** A cell on both a route a hovered readout acts on and a dimmed one drew its drained dots in each group. The dimmed `Dots` now skips the cells the bright routes carry (`drawnElsewhere`), so the drain is drawn once, bright.
+- **The drain stays split evenly.** Routing exposes a cell's drain as one share (`CellFlow.drain`), not each qliphah's part: Kaph's outer-ring weighting lives inside `walk.ts`'s `drainAt` and isn't returned. Giving each qliphah its own part would mean a routing change, which this review leaves alone, so `Drain` keeps the even split and its doc says why. (Peh acts on diverted qi only, not on the drain shown.)
+- **One tint class.** `mapMotion.tsx`'s `tintClass` names a dot's hue class for route dots, drained dots and motes alike.
+- **`flow.test.tsx` builds its hive with `scenario()`,** not `initialState()`.
+
+### #204 Holding a glyph previews the honey/s of each free cell
+
+**Built**: `focusHoney(state)` (`src/engine/breakdown.ts`): the honey/s in a focus session for this layout, as GLOSSARY **Ledger** defines it, whatever mode the hive is in now (`hiveRates(state, 'focus').honey`). `focusHoneyGain(state, action)` (`src/engine/engine.ts`, beside `apply`): what an action would change that rate by, signed, zero for a refused action. #187's ledger rate and #201's purchase preview are meant to read these two. `cellGainsWithin(state, held, cells, budget, clock)` and `cellGains` (`src/ui/preview.ts`): each free cell's gain for a hold and the best cells, memoised per focus rates and hold. `gainLabel` formats a gain: `+3.2/s`, `−0.4/s` (a true minus), `±0/s`. While a glyph is held, from the planet row or moved from a cell, each free cell it may go to shows its gain at its centre (`GainMark` in `src/ui/mapMarks.tsx`, `.gain-label` in `map.css`), gold at the resistance's size; a loss at 0.55 opacity, no change at 0.4. The best cell (class `best`) has a second line engraved inside its outline (`.best-mark`, 0.84 of the hex, 0.4 wide). The snapped cell leaves its label to the ghost. Not in the bivouac. DESIGN.md's Elevation list has the rule. Each cell routes a new layout (about 6 ms in the Citrinitas fixture on an idle machine, 15–25 ms at load 40–60). With the new `gainsTick` prop (set in `main.tsx`) the App routes 8 ms of cells a frame and bumps the tick on the next animation frame until every cell is in. The best cell is marked only once every cell is in. Without the tick (tests), every cell routes at once. Hovering reads the memo back, so a hold pays once.
+
+**Improvised**:
+- **Absolute honey/s, not percent, on the cells.** The ticket's examples are absolute. The held glyph's percent change beside the pointer (spec 12) is kept.
+- **Ties.** Every cell tied for the greatest gain is marked best. No cell is marked when none would gain.
+- **Free cells only.** An occupied cell (a swap) shows no label, as the ticket names free cells.
+- **Measured in Chromium** (a throwaway Playwright script on the `citrinitas` fixture, picking up ☉ at `-2,-1` by double-click, load average about 40): at 390 px wide a label like `+4.64e9/s` is 22 px across a 39.6 px hex, so it fits. Pickup already ran one 55–90 ms long task before this change. With the preview it runs one or two of 80–130 ms while the 12 cells fill in over a few frames.
+
+Not pace-moving: no `TUNING`, routing or production change. The pace runner wasn't run.
+
+**Review fixes** (code review of spec 18's integration branch):
+- **The entry above uses the inline `**Built**:` / `**Improvised**:` format** of the other entries; only its formatting changed.
+- **The held glyph's percent reads `focusHoney`.** `placementPreview`'s honey before and after are now `focusHoney` of the hive without and with the placement, so their difference is `focusHoneyGain`, the measure the per-cell labels, #187's ledger rate and #201's purchase preview read. Its paths stay in the mode producing now. Before, in a breather the percent read breather honey while the cells read focus honey.
+- **The snapped cell's honey/s shows on its ghost.** The cell under the held glyph gave its label up to the ghost's percent, so its honey/s change was never seen. The ghost now draws the cell's `GainMark` above its glyph (`GHOST_GAIN_RISE`, 0.62 of a hex), at the ghost's 0.7. DESIGN.md says so. Not checked in a real browser.
+- **`focusHoney` takes a `GameState`,** like `focusHoneyGain`.
+- **`cellGains` is gone.** Nothing used it; `cellGainsWithin` with an `Infinity` budget routes every cell at once, and its doc now says so.
+- **The next pass is asked for in an effect.** `App` called `requestAnimationFrame` while rendering. It now renders a `NextFrame` (`src/ui/NextFrame.tsx`) while the preview is still routing, which bumps `gainsTick` from an effect on the next frame and cancels it if unmounted first. `App` stays hook-free, so tests that call it as a function are unchanged. Tests: `src/ui/next-frame.dom.test.tsx`.

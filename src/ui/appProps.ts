@@ -6,6 +6,7 @@ import type { Inspected } from './Inspector';
 import type { Picked } from './hold';
 import type { SaveControlsProps } from './SaveControls';
 import type { Viewport } from './viewport';
+import type { Readout } from './highlight';
 
 export interface AppProps {
   state: ReadonlySignal<GameState>;
@@ -43,12 +44,20 @@ export interface AppProps {
   hovered?: Signal<Hex | null>;
   /** The path whose letter in the paths strip a mouse or pen is over, highlighting it (spec 13): UI state, never saved. Optional, like `view`. */
   hoveredPath?: Signal<PathName | null>;
+  /** The Dignity or element readout a mouse or pen is over, highlighting what it acts on (spec 18): UI state, never saved. Optional, like `view`. */
+  hoveredReadout?: Signal<Readout | null>;
   /**
    * The sign, decan or Queen item hovered or focused, previewed in the Inspector
    * only while nothing is clicked (spec 15): UI state, never saved. Optional, like
    * `view`; without it a hover previews nothing.
    */
   glance?: Signal<Inspected | null>;
+  /**
+   * The held glyph's per-cell preview (#204), bumped each frame while it is
+   * still routing: given, the map routes a frame's budget of cells at a time;
+   * without it (tests), every cell at once. UI state, never saved.
+   */
+  gainsTick?: Signal<number>;
 }
 
 /** The views the screen can show. */

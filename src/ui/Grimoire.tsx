@@ -39,7 +39,7 @@ function laterVariety(variety: Variety, prose: string): Entry {
 const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
   Heart: {
     title: 'Heart',
-    body: 'The fixed central cell of the hive. Qi that reaches the Heart becomes honey. The hive grows outward from it in rings. Nothing is placed on the Heart.',
+    body: 'The fixed central cell of the hive. Qi that reaches the Heart becomes honey. The hive refines qi into honey as bees refine nectar. The hive grows outward from it in rings. Nothing is placed on the Heart.',
     diagram: (
       <svg class="diagram" viewBox="0 0 30 30" role="img" aria-label="The Heart">
         <Hex x={15} y={15} heart />
@@ -90,7 +90,7 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
   // Titled Routes (spec 12), kept under its concept id so saves and the Goal's hint still find it.
   Route: {
     title: 'Routes',
-    body: 'A route is the shortest chain of occupied cells qi follows from a source to the Heart, each glyph on it applying its principle once. Each planet’s signs act once on every route that passes one of its glyphs, however many it passes, so a route that winds through more planets collects more. A glyph beside the Heart can cut a route short, past planets it would meet. A source with no route is stranded, and makes no honey.',
+    body: 'A route is the shortest chain of occupied cells qi follows from a source to the Heart, each glyph on it applying its principle once. Each planet’s signs act once on every route that passes one of its glyphs, however many it passes, so a route that winds through more planets collects more. A glyph beside the Heart can cut a route short, past planets it would meet. A source with no route is stranded, and makes no honey.\n\nOf two routes of equal length, qi takes the one past the target, then the one least drained.',
     diagram: <Row marks={['☉', '☽', '']} label="Qi from a ☉ source through a ☽ glyph to the Heart" />,
   },
   Tint: {
@@ -209,6 +209,14 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
   Dignity: {
     title: 'Dignity',
     body: "A planet's standing in this hive. Every hour of focus on its habit since the hive was founded adds to it, and away time only once answered Working. The qi on every route through one of its glyphs is multiplied by its Dignity, once however many of its glyphs the route passes, and the first hours count for most. It is built so for every planet, ☉ included. A swarm clears every planet's Dignity; planet levels stay.",
+  },
+  Vows: {
+    title: 'Vows',
+    body: 'A hive has conquered every cell it maps. From now on, in the bivouac, the hive can be bound by vows: hardships taken for more royal jelly. Each vow multiplies the jelly a swarm pays, and vows taken together multiply. A vow stays taken across every swarm, auto-swarm included, until it is set aside in a bivouac.',
+  },
+  Fulfilled: {
+    title: 'Fulfilled',
+    body: 'A hive bound by a vow has conquered every cell it maps, and the vow is fulfilled for good. Its reward acts in every hive founded from the next on, whether the vow is still taken or not. Each vow is fulfilled once.',
   },
 };
 

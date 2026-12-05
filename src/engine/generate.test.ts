@@ -113,14 +113,14 @@ describe('generateHive', () => {
     expect([...elements].sort()).toEqual(['Air', 'Earth', 'Water', null].sort());
   });
 
-  it('reads resistance from Nigredo’s table, ring 1 1 000, ring 2 8 000, ♀ 42 000, ☿ 24 000, then Albedo’s ring 1 1 000, ring 2 48 000, ♀ 18 000, ☿ 24 000, × swarmFactor per swarm', () => {
+  it('reads resistance from Nigredo’s table, ring 1 1 000, ring 2 8 000, ♀ 42 000, ☿ 24 000, then Albedo’s ring 1 1 000, ring 2 53 500, ♀ 18 000, ☿ 24 000, × swarmFactor per swarm', () => {
     const near = (x: Num, y: number) => x.sub(D(y)).abs().lt(1e-6);
     for (const seed of SEEDS.slice(0, 20)) {
       const f = TUNING.conquest.swarmFactor;
       for (const [swarms, factor] of [[0, 1], [1, f], [2, f * f]] as const) {
-        // The first hive is Nigredo's; a swarmed one is Albedo's, whose ring 2 #136 raised to 48 000 with ☿ and ♀
-        // kept at 24 000 and 18 000; its ring 3 is checked below.
-        const [ring2, venus] = swarms === 0 ? [8_000, 42_000] : [48_000, 18_000];
+        // The first hive is Nigredo's; a swarmed one is Albedo's, whose ring 2 #136 raised to 48 000, #186 to 56 000 and its
+        // pace fixes set at 53 500, with ☿ and ♀ kept at 24 000 and 18 000; its ring 3 is checked below.
+        const [ring2, venus] = swarms === 0 ? [8_000, 42_000] : [53_500, 18_000];
         const cells = sealed(generateHive(seed, swarms)).filter(([c]) => ring(c) <= 2);
         for (const [c, s] of cells) {
           const expected = s.sanctum === 'Mercury' ? 24_000 : s.sanctum === 'Venus' ? venus : ring(c) === 1 ? 1_000 : ring2;
@@ -135,7 +135,7 @@ describe('generateHive', () => {
     const mercury = keyOf(sanctumOf(hive, 'Mercury')!);
     const after = generateHive(SEEDS[0]!, 1, ['Mercury']).cells[mercury] as Sealed;
     expect(after.sanctum).toBeNull();
-    expect(eq(after.resistance, 48_000 * TUNING.conquest.swarmFactor)).toBe(true);
+    expect(eq(after.resistance, 53_500 * TUNING.conquest.swarmFactor)).toBe(true);
   });
 
   describe('in Albedo', () => {

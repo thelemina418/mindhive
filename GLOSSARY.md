@@ -212,7 +212,7 @@ The share of its qi a glyph bordering the target diverts into it, chosen by the 
 _Avoid_: Aggression, stance, priority
 
 **Resistance**:
-How much qi a qliphah must absorb before it is conquered. What it has absorbed is kept when the target changes; qi beyond its resistance is lost.
+How much qi a qliphah must absorb before it is conquered. What it has absorbed is kept when the target changes; qi beyond its resistance is lost, unless Regrowth's reward carries it on to the next target.
 _Avoid_: HP, health, armor
 
 **Honey**:

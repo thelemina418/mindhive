@@ -164,13 +164,15 @@ export type SigilKind = 'Conduit';
  * The state of one cell: the Heart; open (part of the hive, placeable);
  * sealed, holding a qliphah, which is a sanctum when it holds a locked planet;
  * or unmapped, beyond the hive's known territory. A qliphah's `resistance` is
- * the full qi it must absorb to be conquered, and never changes; `lock` is the
- * one element it accepts when it is element-locked, or null.
+ * the full qi it must absorb to be conquered, set when the hive is made and
+ * changed only by the Hardening vow as a qliphah beside it falls (#196); `lock` is the
+ * one element it accepts when it is element-locked, or null. `ward` marks a
+ * qliphah the Wards vow wards (spec 17, #197): absent on every other.
  */
 export type CellState =
   | { readonly kind: 'heart' }
   | { readonly kind: 'open' }
-  | { readonly kind: 'sealed'; readonly sanctum: SanctumHolder | null; readonly resistance: Num; readonly lock: Element | null }
+  | { readonly kind: 'sealed'; readonly sanctum: SanctumHolder | null; readonly resistance: Num; readonly lock: Element | null; readonly ward?: true }
   | { readonly kind: 'unmapped' };
 
 /** What occupies an open cell. An open cell with no entry in `contents` is empty. */

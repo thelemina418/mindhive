@@ -10,6 +10,8 @@ import { hiveRates } from './routing';
 import { activePaths } from './paths';
 import { isTargetable, reachesTarget } from './target';
 import { withConduit } from './queen';
+import { vowsConquered } from './vows';
+import { carries } from './vow-regrowth';
 import type { GameState, Mode } from './state';
 
 /**
@@ -43,12 +45,14 @@ export function unabsorbed(state: GameState): { key: CellKey; resistance: Num; l
 
 /**
  * Adds `qi` to the target's absorbed qi, conquering it when that meets its
- * resistance (none carries over). Unchanged with no sealed target.
+ * resistance. None carries over, unless Regrowth is fulfilled (#195): then the
+ * qi beyond it is absorbed by the next target, which it may conquer too.
+ * Unchanged with no sealed target.
  */
 export function absorb(state: GameState, qi: Num): GameState {
   const at = unabsorbed(state);
   if (!at || !gt(qi, 0)) return state;
-  if (gte(qi, at.left)) return conquer(state);
+  if (gte(qi, at.left)) return carries(state) ? absorb(conquer(state), sub(qi, at.left)) : conquer(state);
   return { ...state, absorbed: { ...state.absorbed, [at.key]: add(state.absorbed[at.key] ?? ZERO, qi) } };
 }
 
@@ -58,7 +62,9 @@ export function absorb(state: GameState, qi: Num): GameState {
  * `hive.conquered`. With Mem, each qliphah beside it counts a share of its own
  * resistance as absorbed (`weakened`). A sanctum unseals its planet, for good, or,
  * the Supernals', crosses the Abyss, for good; unsealing ☿ grants its
- * Conduit for good (`withConduit`), so this hive has it at once.
+ * Conduit for good (`withConduit`), so this hive has it at once. Then the
+ * vows acting in this hive act on the fall (`vowsConquered`); a qliphah
+ * they leave holding its resistance falls too (`filledBy`).
  * Unchanged with no sealed target.
  */
 export function conquer(state: GameState): GameState {
@@ -82,11 +88,31 @@ export function conquer(state: GameState): GameState {
       cells: { ...hive.cells, [at.key]: { kind: 'open' } },
       target: null,
       conquered: [...hive.conquered, at.key],
-      allowance: withConduit(hive.allowance, unsealed, state.queen),
+      allowance: withConduit(hive.allowance, unsealed, state.queen, state.vows.rewards),
     },
   };
-  const next = autoTargeted(conquered);
-  return next ? { ...conquered, hive: next } : conquered;
+  // The vows act on the fall before the hive targets afresh (Hardening's harder neighbours, #196).
+  const vowed = vowsConquered(conquered, at.key);
+  const filled = filledBy(conquered, vowed);
+  if (filled.length) return filled.reduce((s, key) => (s.hive.cells[key]?.kind === 'sealed' ? conquer({ ...s, hive: { ...s.hive, target: hexOf(key) } }) : s), vowed);
+  const next = autoTargeted(vowed);
+  return next ? { ...vowed, hive: next } : vowed;
+}
+
+/**
+ * The qliphoth the vows left holding qi that meets their resistance, which
+ * they did not before (Hardening's reward lowering a resistance to or below
+ * what a cell holds, #196): each falls as the target would on meeting it.
+ * Empty with no vow acting, so a plain hive's conquests are untouched.
+ */
+function filledBy(before: GameState, after: GameState): CellKey[] {
+  if (after === before) return [];
+  const full = (s: GameState, key: CellKey): boolean => {
+    const cell = s.hive.cells[key];
+    const held = s.absorbed[key];
+    return cell?.kind === 'sealed' && !!held && gte(held, cell.resistance);
+  };
+  return (Object.keys(after.absorbed) as CellKey[]).filter((key) => full(after, key) && !full(before, key));
 }
 
 /**
@@ -116,7 +142,7 @@ function weakened(hive: Hive, arc: BuiltArc, conquered: CellKey, absorbed: Recor
  * none qualifies. The engine applies it after every conquest, in every arc
  * (spec 11, #89); the pace players read the same rule.
  */
-export function nextAutoTarget(state: Pick<GameState, 'hive' | 'zodiac' | 'absorbed' | 'swarms' | 'unsealed'>): Hex | null {
+export function nextAutoTarget(state: Pick<GameState, 'hive' | 'zodiac' | 'absorbed' | 'swarms' | 'unsealed' | 'vows'>): Hex | null {
   return autoTargeted(state)?.target ?? null;
 }
 
@@ -125,7 +151,7 @@ export function nextAutoTarget(state: Pick<GameState, 'hive' | 'zodiac' | 'absor
  * qualifies. It is the very hive the choice was routed on, so its rates are
  * cached already.
  */
-export function autoTargeted(state: Pick<GameState, 'hive' | 'zodiac' | 'absorbed' | 'swarms' | 'unsealed'>): Hive | null {
+export function autoTargeted(state: Pick<GameState, 'hive' | 'zodiac' | 'absorbed' | 'swarms' | 'unsealed' | 'vows'>): Hive | null {
   const { hive } = state;
   const candidates: { cell: Hex; left: Num }[] = [];
   // One ring past the radius, for a sanctum mapped beyond it (the ♄ sanctum).
@@ -149,7 +175,7 @@ export function autoTargeted(state: Pick<GameState, 'hive' | 'zodiac' | 'absorbe
  * The qi/s the hive diverts into `cell` in focus as laid out: zero unless
  * `cell` is the hive's target. The pace players read it of trial layouts.
  */
-export const divertedInto = (state: Pick<GameState, 'hive' | 'zodiac' | 'swarms' | 'unsealed'>, cell: Hex): Num =>
+export const divertedInto = (state: Pick<GameState, 'hive' | 'zodiac' | 'swarms' | 'unsealed' | 'vows'>, cell: Hex): Num =>
   hiveRates(state, 'focus').diversion[keyOf(cell)] ?? ZERO;
 
 /**
@@ -157,7 +183,7 @@ export const divertedInto = (state: Pick<GameState, 'hive' | 'zodiac' | 'swarms'
  * into it in focus; else null. It is the very hive routed, so its rates are
  * cached already.
  */
-export function targetingIfDiverted(state: Pick<GameState, 'hive' | 'zodiac' | 'swarms' | 'unsealed'>, cell: Hex): Hive | null {
+export function targetingIfDiverted(state: Pick<GameState, 'hive' | 'zodiac' | 'swarms' | 'unsealed' | 'vows'>, cell: Hex): Hive | null {
   const targeted: Hive = { ...state.hive, target: cell };
   return gt(divertedInto({ ...state, hive: targeted }, cell), 0) ? targeted : null;
 }

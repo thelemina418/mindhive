@@ -187,7 +187,7 @@ describe('App', () => {
     });
 
     it('counts the levels of each sign the honey buys now, in place of Ready to tend', () => {
-      expect(ui(withHoney(49)(focusing())).html).not.toContain('×');
+      expect(ui(withHoney(49)(focusing())).html).not.toContain(' · ×');
       expect(ui(withHoney(50)(focusing())).html).toContain('Leo · 0 · 50 · ×1');
       expect(ui(withHoney(50)(focusing())).html).not.toContain('Ready to tend');
     });
@@ -195,7 +195,7 @@ describe('App', () => {
     it('shows the hive, honey, the planet row, the Zodiac, the clock (which pauses) and End', () => {
       const v = ui(focusing());
       // The bar's two, the ledger's honey, then the planet row's seven, which pick up nothing in focus.
-      expect(v.buttons.slice(0, 3)).toEqual(['Pause', 'End', 'Honey · 377']);
+      expect(v.buttons.slice(0, 3)).toEqual(['Pause', 'End', 'Honey · 377 · 1.6/s in focus']);
       expect(v.buttons.slice(3, 10)).toEqual(['☽ Moon · 1 left · Writing · Hour ☽', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 0 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
       // Then the paths strip's six Nigredo letters, the Tithe (the hive has a target), then the Zodiac's twelve signs, disabled.
       expect(v.buttons.slice(10, 16)).toEqual(['ס Samekh · not active', 'ע Ayin · not active', 'נ Nun · not active', 'ר Resh · not active', 'צ Tzaddi · not active', 'פ Peh · not active']);

@@ -141,20 +141,21 @@ describe('App', () => {
       // A qi dot, a mote and an element's symbol each draw in the --hue its element sets; raw qi's is pale gold.
       expect(of('.qi', 'fill')).toBe('var(--hue)');
       expect(of('.mote', 'fill')).toBe('var(--hue)');
+      expect(of('.drained', 'fill')).toBe('var(--hue)');
       expect(of('.element', 'color')).toBe('var(--hue)');
       expect(of('.element', 'fill')).toBe('var(--hue)');
       expect(hueOf('.qi.raw')).toBe('var(--qi)');
       expect(hueOf('.mote.raw')).toBe('var(--qi)');
-      for (const e of ['fire', 'water', 'air', 'earth', 'spirit']) for (const kind of ['element', 'qi', 'mote']) expect(hueOf(`.${kind}.${e}`), `${kind} ${e}`).toBe(`var(--${e})`);
+      for (const e of ['fire', 'water', 'air', 'earth', 'spirit']) for (const kind of ['element', 'qi', 'drained', 'mote']) expect(hueOf(`.${kind}.${e}`), `${kind} ${e}`).toBe(`var(--${e})`);
       // An element-locked qliphah's broken stroke (#93); Spirit's lock is never drawn.
       for (const e of ['fire', 'water', 'air', 'earth']) expect(hueOf(`.locked.${e}`), `locked ${e}`).toBe(`var(--${e})`);
       expect(of('.cell.qliphah.locked .outline', 'stroke')).toBe('var(--hue)');
       for (const { sel, sels, body } of rules) {
-        const qi = /\.(qi|mote)\b/.test(sel);
-        const hued = sels.map((x) => x.match(/^\.(?:element|qi|mote|locked)\.(fire|water|air|earth|spirit|raw)$/)?.[1]);
+        const qi = /\.(qi|drained|mote)\b/.test(sel);
+        const hued = sels.map((x) => x.match(/^\.(?:element|qi|drained|mote|locked)\.(fire|water|air|earth|spirit|raw)$/)?.[1]);
         // Colour is written literally only as a token on :root.
         if (sel !== ':root') expect(body, sel).not.toMatch(/#[0-9a-f]{3,8}\b|rgb|hsl|oklch/i);
-        // Element hues, and pale gold qi, are set only as the --hue of qi dots, diversion motes and element symbols, each its own element's (hue is element only).
+        // Element hues, and pale gold qi, are set only as the --hue of qi dots, drained dots, diversion motes and element symbols, each its own element's (hue is element only).
         if (hued.every((e) => e !== undefined)) {
           const token = hued[0] === 'raw' ? 'qi' : hued[0];
           expect(new Set(hued).size, sel).toBe(1);
@@ -201,7 +202,7 @@ describe('App', () => {
       expect(html).toContain('Honey</span> · <span class="number steady" data-widest="e8.88e888"><span><span class="value">0<');
       expect(html).toContain(goal(initialState()));
       // Begin focus in the bar; honey in the ledger, which opens its breakdown; the planet row, ☉ and ☽ unplaced and the rest sealed; the paths strip; then the Zodiac's twelve signs.
-      expect(v.buttons().slice(0, 9)).toEqual(['Begin focus', 'Honey · 0', '☽ Moon · 1 left · Hour ☽', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
+      expect(v.buttons().slice(0, 9)).toEqual(['Begin focus', 'Honey · 0 · 0.0/s in focus', '☽ Moon · 1 left · Hour ☽', '☿ Mercury · sealed', '♀ Venus · sealed', '☉ Sun · 1 left', '♂ Mars · sealed', '♃ Jupiter · sealed', '♄ Saturn · sealed']);
       // The paths strip beside the planet row: the six Nigredo paths, none lit yet (#96).
       expect(v.buttons().slice(9, 15)).toEqual(['ס Samekh · not active', 'ע Ayin · not active', 'נ Nun · not active', 'ר Resh · not active', 'צ Tzaddi · not active', 'פ Peh · not active']);
       expect(v.buttons().slice(15)).toEqual(['Aries', 'Taurus', 'Gemini', '♋\uFE0E Cancer · 0 · 80', '♌\uFE0E Leo · 0 · 50', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']);

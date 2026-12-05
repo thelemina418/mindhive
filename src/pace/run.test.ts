@@ -164,12 +164,12 @@ describe('runPace', () => {
     const report = runPace({ hours: 12, milestones: [swarmed, plain], player: PLAYERS.plain, seed: 42 });
     expect(report.reached.find((m) => m.id === 'swarmed')).toMatchObject({ hive: 2 });
     expect(report.reached.find((m) => m.id === 'focused')).not.toHaveProperty('hive');
-    // Seed 42's plain player swarms at 10.0h (#133's re-derived tables; 9.2h from #125).
-    expect(formatReport(report).join('\n')).toContain('Swarmed · 10.0h · hive 2 · target —');
+    // Seed 42's plain player swarms at 9.2h (#186's re-derived tables; 10.0h from #133, 9.2h from #125).
+    expect(formatReport(report).join('\n')).toContain('Swarmed · 9.2h · hive 2 · target —');
   }, budget(30_000));
 
   it('records a recurring milestone once in each hive it is reached in, with its hive', () => {
-    // Seed 42's plain player swarms at 10.0h (#133; 9.2h from #125, 8.3h before); a cell conquered is reached in both hives.
+    // Seed 42's plain player swarms at 9.2h (#186; 10.0h from #133, 9.2h from #125, 8.3h before); a cell conquered is reached in both hives.
     const conquered: Milestone = { id: 'c', label: 'Conquered', target: '—', recurs: true, reached: (s) => s.hive.conquered.length > 0 };
     const report = runPace({ hours: 12, milestones: [conquered], player: PLAYERS.plain, seed: 42 });
     const records = report.reached.filter((m) => m.id === 'c');

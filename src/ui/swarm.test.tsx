@@ -77,7 +77,8 @@ describe('the swarm confirmation', () => {
     const { dialog, list, html } = ui(pastVenus(), true);
     expect(dialog).toBeDefined();
     expect(list('Resets')).toEqual(SWARM.resets.map((i) => i.label));
-    expect(list('Keeps')).toEqual(SWARM.keeps.map((i) => i.label));
+    // Those listed only once disclosed (the vows, spec 17) are not yet.
+    expect(list('Keeps')).toEqual(SWARM.keeps.filter((i) => !i.listed).map((i) => i.label));
     expect(html()).toContain('Resets');
     expect(html()).toContain('Keeps');
     expect(html()).toContain('+2 royal jelly');
@@ -89,9 +90,9 @@ describe('the swarm confirmation', () => {
   });
 
   it('counts the hardening over every swarm behind the next hive, and the jelly paid before', () => {
-    const s: GameState = { ...pastVenus(), swarms: 3, history: [{ kind: 'swarm', at: 0, jelly: D(400), swarms: 3 }] };
-    // 1.05^4 = 1.2155…, floored to hundredths; 400 paid + 2 gained.
-    expect(list(s)).toEqual(['Qliphoth ×1.05 harder · ×1.21 after 4 swarms', '+2 royal jelly', `Next jelly gate · 402 / ${TUNING.saturnJelly} · the ♄ sanctum mapped`]);
+    const s: GameState = { ...pastVenus(), swarms: 3, history: [{ kind: 'swarm', at: 0, jelly: D(300), swarms: 3 }] };
+    // 1.05^4 = 1.2155…, floored to hundredths; 300 paid + 2 gained.
+    expect(list(s)).toEqual(['Qliphoth ×1.05 harder · ×1.21 after 4 swarms', '+2 royal jelly', `Next jelly gate · 302 / ${TUNING.saturnJelly} · the ♄ sanctum mapped`]);
   });
 
   it('names no gate once every jelly gate is paid', () => {

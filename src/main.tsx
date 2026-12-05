@@ -10,6 +10,7 @@ import { browserClaims, createTab } from './ui/tab';
 import { browserNotifier } from './ui/notifier';
 import { newGame, type Concept, type Hex, type PathName } from './engine/engine';
 import { FIT, type Viewport } from './ui/viewport';
+import type { Readout } from './ui/highlight';
 import './ui/fonts.css';
 // Stylesheets in cascade order: each split file follows the one it was split from.
 import './ui/style.css';
@@ -43,11 +44,14 @@ const pointer = signal<Pointer | null>(null);
 const hovered = signal<Hex | null>(null);
 // The path whose letter in the paths strip a mouse or pen is over, drawn on the map.
 const hoveredPath = signal<PathName | null>(null);
+const hoveredReadout = signal<Readout | null>(null);
 // The cell shown in the Inspector; any click on a cell sets it, and Esc clears it.
 const inspected = signal<Inspected | null>(null);
 document.addEventListener('keydown', (e) => clearSelectionByKey(e.key, inspected, document));
 // The sign, decan or Queen item hovered or focused, previewed while nothing is clicked.
 const glance = signal<Inspected | null>(null);
+// Bumped each frame while a held glyph's per-cell honey/s preview is still routing (#204).
+const gainsTick = signal(0);
 // The Begin focus dialog's choices while it is open.
 const begin = signal<BeginDraft | null>(null);
 // An outside click or Esc closes the sheet, keeping its draft.
@@ -96,10 +100,12 @@ render(
       pointer={pointer}
       hovered={hovered}
       hoveredPath={hoveredPath}
+      hoveredReadout={hoveredReadout}
       picked={picked}
       drag={drag}
       inspected={inspected}
       glance={glance}
+      gainsTick={gainsTick}
       begin={begin}
       view={view}
       entry={entry}

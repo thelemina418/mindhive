@@ -89,9 +89,10 @@ describe('the pace runs recorded for the #55 review fixes', () => {
   // Re-recorded by #133 (Nigredo's ring 2 7 000, ♀ 21 500): ♀ at 6.7–7.5h (docs/build-log.md, #133).
   // Re-recorded by #135 (☉'s practice; ring 2 8 000, ♀ 42 000): the plain player's hours unchanged, ♀ at 6.7–7.5h.
   // Re-recorded by #136 (the hive always has a target): the searching player's ♀ a cycle sooner on seeds 4 and 5.
+  // Re-recorded by #186 (equal routes prefer the one past the target): the searching player's ♀ a cycle sooner on seed 42.
   const recorded = {
     plain: { 1: [50, 250, 450], 4: [50, 250, 450], 5: [50, 250, 400], 7: [50, 250, 400], 42: [50, 250, 400] },
-    searching: { 1: [50, 250, 450], 4: [50, 250, 450], 5: [50, 250, 400], 7: [50, 250, 400], 42: [50, 250, 500] },
+    searching: { 1: [50, 250, 450], 4: [50, 250, 450], 5: [50, 250, 400], 7: [50, 250, 400], 42: [50, 250, 450] },
   } as const;
 
   for (const player of pin.players) {
@@ -318,10 +319,11 @@ describe('the First swarm milestone', () => {
   // recorded, not tuned. Credited minutes of the tending at which each player
   // first swarmed, over 20h. Re-recorded by #125 (spec 15, paths by contact), by #133 (its re-derived tables), and by
   // #135 (☉'s practice and its re-derived tables), and by #136 (the hive always has a target: the searching player
-  // swarms 2.5h sooner on seeds 4 and 5).
+  // swarms 2.5h sooner on seeds 4 and 5). Re-recorded by #186 (equal routes prefer the one past the target): the plain
+  // player swarms first at 8.3h on seed 5 and 9.2h on seed 42, the searching player sooner on seeds 5 and 42.
   const recorded = {
-    plain: { 1: 600, 4: 600, 5: 600, 7: 550, 42: 600 },
-    searching: { 1: 650, 4: 550, 5: 600, 7: 550, 42: 650 },
+    plain: { 1: 600, 4: 600, 5: 500, 7: 550, 42: 550 },
+    searching: { 1: 650, 4: 550, 5: 500, 7: 550, 42: 500 },
   } as const;
 
   // The credited minute of the first swarm over 20h (`PINS.firstSwarm`).
@@ -333,15 +335,15 @@ describe('the First swarm milestone', () => {
   }
 });
 
-describe('Nigredo’s table re-derived for ☉’s practice (#135), Albedo’s for a hive that always has a target (#136)', () => {
-  // docs/build-log.md (#135, #136): the scans against the plain player (ADR 0005), its ☉ habit in the rotation, with the searching guard on ♂.
-  it('holds Nigredo’s ring 2 at 8 000 with ☿ 24 000 and ♀ 42 000, Albedo’s ring 2 at 48 000 and ring 3 at 32 000 with ♂ ×25, ♃ ×60 and ♄ ×60, and saturnJelly 480', () => {
+describe('Nigredo’s table re-derived for ☉’s practice (#135), Albedo’s for routes past the target (#186 and its pace fixes)', () => {
+  // docs/build-log.md (#135, #186): the scans against the plain player (ADR 0005), its ☉ habit in the rotation, with the searching guard on ♂.
+  it('holds Nigredo’s ring 2 at 8 000 with ☿ 24 000 and ♀ 42 000, Albedo’s ring 2 at 53 500 and ring 3 at 43 000 with ☿ 24 000, ♀ 18 000, ♂ ×16, ♃ ×72 and ♄ ×200, and saturnJelly 395', () => {
     const nigredo = TUNING.resistance.Nigredo;
     expect(nigredo.rings).toEqual([1_000, 8_000]);
     expect([nigredo.sanctums.Mercury, nigredo.sanctums.Venus].map((m) => Math.round(m! * nigredo.rings[1]!))).toEqual([24_000, 42_000]);
-    expect(TUNING.resistance.Albedo.rings).toEqual([1_000, 48_000, 32_000]);
-    expect(TUNING.resistance.Albedo.sanctums).toEqual({ Mercury: 1 / 2, Venus: 3 / 8, Mars: 25, Jupiter: 60, Saturn: 60 });
-    expect(TUNING.saturnJelly).toBe(480);
+    expect(TUNING.resistance.Albedo.rings).toEqual([1_000, 53_500, 43_000]);
+    expect(TUNING.resistance.Albedo.sanctums).toEqual({ Mercury: 48 / 107, Venus: 36 / 107, Mars: 16, Jupiter: 72, Saturn: 200 });
+    expect(TUNING.saturnJelly).toBe(395);
   });
 });
 

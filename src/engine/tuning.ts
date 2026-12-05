@@ -182,9 +182,9 @@ export const TUNING = {
    * (docs/build-log.md, #133). Re-derived by #136 (the hive always has a
    * target) with Albedo's table below: 480 maps the ♄ sanctum at 55.0–60.0h
    * and puts ♄ unsealed at 58.3–62.5h on all five seeds; 470 gives the same
-   * hours, 490 a hive late on seed 5 (docs/build-log.md, #136).
+   * hours, 490 a hive late on seed 5 (#136); #186 lowered it to 410, its pace fixes to 395 (build log).
    */
-  saturnJelly: 480,
+  saturnJelly: 395,
   /**
    * The royal jelly every swarm so far must have paid, in all, before a new
    * hive maps the Supernals sanctum (spec 07; its mark is drawn from the start
@@ -253,11 +253,11 @@ export const TUNING = {
    * seed 5 took it only at 70h. Ring 2 at 40 000 or more slows a second
    * hive's way to ♃ through the ring-2 cells around it; ring 3, which a hive
    * must still conquer to reach the sanctums, stays cheap enough that every
-   * seed reaches ♂ and ♃ inside 15–60h.
+   * seed reaches ♂ and ♃ inside 15–60h. #186 re-derived it again, and its pace fixes (♄ ×200) once more.
    */
   resistance: {
     Nigredo: { rings: [1_000, 8_000], sanctums: { Mercury: 3, Venus: 5.25 } },
-    Albedo: { rings: [1_000, 48_000, 32_000], sanctums: { Mercury: 1 / 2, Venus: 3 / 8, Mars: 25, Jupiter: 60, Saturn: 60 } },
+    Albedo: { rings: [1_000, 53_500, 43_000], sanctums: { Mercury: 48 / 107, Venus: 36 / 107, Mars: 16, Jupiter: 72, Saturn: 200 } },
     // Derived (#31, docs/build-log.md): Albedo's rings 1–3 and multiples, ring 4 at 100 000 and the shared swarmFactor,
     // confirmed by the scan; the Supernals, mapped once `abyssJelly` is paid, set so the hive that may cross does so
     // at about 130–140h. ♄'s ×80 (Albedo's table) confirmed: ♄ unsealed at 57.5–62.5h.
@@ -387,5 +387,14 @@ export const TUNING = {
     conquest: { base: 2, growth: 1.3, cap: null, step: 4 },
     conduit: { base: 8, growth: 2, cap: 3 },
     kit: { base: 5, growth: 1.8, cap: 5 },
+  },
+  /** Each vow's numbers (spec 17), its royal jelly multiplier `jelly` first; never pace-moving, as the plain player takes none (ADR 0005). */
+  vows: {
+    Regrowth: { jelly: 2, share: 0.1 }, // #195: every qliphah regrows `share` of its resistance per hour the hive produces.
+    // Hardening (#196): each conquest multiplies the resistance of the mapped qliphoth bordering it by `harden`; fulfilled, by `weaken`.
+    Hardening: { jelly: 1.75, harden: 1.2, weaken: 0.9 },
+    /** Wards (#197): a warded qliphah takes diverted qi only while `glyphs` divert into it at once; fulfilled, `conduit` more Conduits in every hive. */
+    Wards: { jelly: 1.75, glyphs: 2, conduit: 1 },
+    Weight: { jelly: 1.5, resistance: 2, conquest: 1.5 }, // #198: every resistance ×`resistance`; fulfilled, diverted qi counts ×`conquest` beside the Queen row's.
   },
 } as const;

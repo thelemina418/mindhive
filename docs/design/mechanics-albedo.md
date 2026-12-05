@@ -10,13 +10,13 @@ The current values of `TUNING.resistance.Albedo`, each × `swarmFactor`^swarms. 
 | Cell | Multiple | Resistance |
 |---|---|---|
 | Ring 1 | | 1 000 |
-| Ring 2 | | 48 000 |
-| Ring 3 | | 32 000 |
-| ☿ sanctum | ×1/2 of ring 2 | 24 000 |
-| ♀ sanctum | ×3/8 of ring 2 | 18 000 |
-| ♂ sanctum | ×25 of ring 3 | 800 000 |
-| ♃ sanctum | ×60 of ring 3 | 1 920 000 |
-| ♄ sanctum | ×60 of ring 3 | 1 920 000 |
+| Ring 2 | | 53 500 |
+| Ring 3 | | 43 000 |
+| ☿ sanctum | ×48/107 of ring 2 | 24 000 |
+| ♀ sanctum | ×36/107 of ring 2 | 18 000 |
+| ♂ sanctum | ×16 of ring 3 | 688 000 |
+| ♃ sanctum | ×72 of ring 3 | 3 096 000 |
+| ♄ sanctum | ×200 of ring 3 | 8 600 000 |
 | Swarm factor | ×1.05 per swarm | |
 
 ## Second varieties
@@ -38,7 +38,7 @@ The current values of `TUNING.resistance.Albedo`, each × `swarmFactor`^swarms. 
 - A Thoth glyph links to the cell two steps away along any of the six directions when the cell between is **free**: open, empty and within the arc's radius. A qliphah, an occupied cell, the Heart or an unmapped cell cannot be jumped, and only one cell is ever jumped.
 - The link runs both ways (Thoth may be either end) and is one step long: the jumped cell counts as distance 0. It is not on the route, so it has no drain and diverts nothing.
 - A Thoth jump counts as bordering for paths (spec 15): the glyphs at its two ends touch, as if side by side. Routing steps by the same rule (`src/engine/reach.ts`).
-- Among equal routes, adjacent steps are tried before jumps, each in E, NE, NW, W, SW, SE order.
+- Among equal routes, the one past the target comes first, then the least drained, as in Nigredo (`mechanics-nigredo.md`, #186); after those, adjacent steps are tried before jumps, each in E, NE, NW, W, SW, SE order.
 - Thoth is otherwise Hermes: Mercury passes qi without loss.
 - Inspector line: `Conducts across one empty cell in a straight line`.
 
@@ -56,7 +56,7 @@ The current values of `TUNING.resistance.Albedo`, each × `swarmFactor`^swarms. 
 
 - A Helios glyph links along each of the six directions to the first cell past a straight run of one or more **free** cells (open, empty, within the arc's radius): a glyph, a sigil or the Heart. A qliphah, an unmapped cell or the radius ends the run without a link a route can use.
 - The link runs both ways (Helios may be either end) and is one step long: the cells crossed count as distance 0, are not on the route, and drain and divert nothing.
-- Routing and path reach step by the same rule as Thoth (`stepsOn` in `src/engine/reach.ts`). Among equal routes, adjacent steps come before lines, each in E, NE, NW, W, SW, SE order.
+- Routing and path reach step by the same rule as Thoth (`stepsOn` in `src/engine/reach.ts`). Among equal routes, the one past the target comes first, then the least drained (#186); after those, adjacent steps come before lines, each in E, NE, NW, W, SW, SE order.
 - Helios is otherwise Sol: emits `TUNING.solEmission` raw qi/s, multiplies passing qi ×`TUNING.sulphur`, and Ayin boosts its emission. It takes ☉'s ruler multiplier once per route like every glyph (ADR 0004). It adds no multiplier of its own, so nothing compounds with route length.
 - Inspector line: `Shines straight across empty cells to the next glyph or the Heart`.
 
@@ -107,6 +107,40 @@ Five permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 - **Grimoire**: `Queen row` appears at the first swarm.
 - **Save**: still v15. The v14 migration adds `queen: {}`; the shape check holds Queen levels to known items, whole, non-negative and within caps, and each history entry to its kind's fields: a swarm entry's `at` a number, `jelly` a `Num` and `swarms` a whole number, a session's and a breather's as their types say.
 
+## Vows
+
+Spec 17 (#194). The framework is `src/engine/vows.ts`; each vow is its own module, `vow-<name>.ts`, listed once in `VOWS`. Vocabulary: GLOSSARY's **Vow** and **Fulfilled**.
+
+- **State** (`state.vows`, `vow-state.ts`): `taken` (binding the hive, in the order taken), `fulfilled` (for good, in the order fulfilled) and `rewards` (the fulfilled vows whose rewards act in this hive). Kept by every swarm; save v30, whose migration gives an older save none of each.
+- **Taking and setting aside**: `setVow { vow, taken, at }`, in the bivouac only (`vowSettable`); taking one already taken or setting aside one not taken is refused. Auto-swarm founds through the same `found`, so vows stay taken across its swarms too.
+- **Royal jelly**: each vow multiplies the jelly sum by `TUNING.vows[id].jelly`; stacked vows multiply (`vowJelly`), applied to the weight before the honey term, so `jellyGain`, `jellyProgress` and `nextJellyHoney` all read it.
+
+| Vow | Jelly | Hardship | Fulfilled reward |
+|---|---|---|---|
+| Regrowth | ×2 | every qliphah regrows a share of its resistance while the hive produces | qi beyond a resistance carries into the next target |
+| Hardening | ×1.75 | each conquest hardens the qliphoth bordering it | each conquest weakens the qliphoth bordering it |
+| Wards | ×1.75 | one qliphah per ring takes diverted qi only from two glyphs at once | +1 permanent Conduit |
+| Weight | ×1.5 | every resistance ×2 | diverted qi counts ×1.5 against every target |
+
+- **Weight** (#198, `vow-weight.ts`; `TUNING.vows.Weight`): its `founded` hook multiplies every qliphah's resistance by `resistance` (×2), in the hive founded and in the bivouac's preview. Fulfilled, `weightConquest` gives `conquest` (×1.5), which the router multiplies into every target's `counts` beside the Queen row's conquest multiplier (`hiveRates` reads `state.vows.rewards`, and keys its cache by the factor); honey and Tide are untouched. The reward lives in the router, not a hook, as no hook reaches conquest.
+
+- **Disclosure**: the Grimoire's `Vows` appears the first time a founded hive has conquered every cell it maps (`everyCellConquered`: no qliphah on a mapped cell, `isMapped`), and `disclosure` gains `vows` with it. The vow row then stands under the Queen row in the bivouac, and the swarm confirmation lists *Vows taken and fulfilled* among what it keeps.
+- **Fulfilled**: whenever the hive has conquered every cell it maps, each vow taken and not yet fulfilled is fulfilled (`fulfil`, in the engine's `settle` after every action and clock step). The Grimoire's `Fulfilled` appears with the first. Each vow is fulfilled once ever. Its reward acts from the next hive founded: `found` sets `rewards` to `fulfilled`, and stays whether the vow is taken or not.
+- **Hooks** (`VowHooks`): each vow gives its hardship (`effect`) and its reward (`fulfilled`) as hooks. `founded` runs on the hive founding deploys and the bivouac draws (`foundedHive`), after the Queen row furnished it; `conquered` runs in `conquer` after the fall, before the hive targets afresh; `actsOn` says whether the hardship acts on a qliphah, for its Inspector line (every qliphah when absent).
+- **UI**: `VowRow` in the bivouac, each vow a toggle reading `Weight · ×1.5`, pressed while taken, ` · fulfilled` once it is. A click selects it in the Inspector (`inspectVow`: its multiplier, hardship, whether fulfilled, and reward) and takes it or sets it aside. A qliphah's resistance line ends ` · bound by Regrowth, Weight` with the vows acting on it.
+- **Wards** (#197, `vow-wards.ts`): its `founded` hook wards one qliphah in each ring out to the radius, an ordinary one (no sanctum or shell) picked from the ring's sealed cells (`cellsWithin` order) by the hive's seed; a ring with none has no ward. The ward is a flag on the sealed cell (`ward`), so it survives saves and every other vow's edits, and the map draws it as an unbroken inner hex. The router (`compute` in `routing.ts`) counts the glyphs diverting into the target; a warded target with fewer than `TUNING.vows.Wards.glyphs` (2) takes nothing, and the hive's rates are those with no target (the qi flows on to the Heart, nothing forgone). So auto-targeting, which needs qi diverted, passes it by. `actsOn` names Wards on the warded only. Its reward is counted by `conduitAllowance` from `rewards` (`TUNING.vows.Wards.conduit`, 1), so `withConduit` keeps it at founding and at every conquest; its `fulfilled` hooks stay empty.
+- **Regrowth** (#195, `vow-regrowth.ts`): bound by it, every qliphah regrows `TUNING.vows.Regrowth.share` (0.1) of its resistance per hour the hive produces, targeted or not: its absorbed qi falls by `regrowing` qi/s, never below none (never past its full resistance). It regrows in visible focus and in breathers, at that rate whatever the breather's speed; never in tending or while paused. Hidden focus regrows when its held time is applied (answered Working, or a short stretch closing), before the held diversion is absorbed, and the hold's cap rises by what the target regrows over the held time; answered Not working, nothing regrows. The target falls at its net rate (diverted − regrowing), so `advance` conquers it at `left / net`; when the hive diverts no more than it regrows, the target is a wall and loses what it held. The Inspector's target line reads `Diverting 1.2k qi/s · −300/s regrowing · −… honey/s`, and any other qliphah holding qi `Regrowing 300 qi/s`.
+- **Regrowth fulfilled**: qi beyond a resistance carries into the next target. Visible time is continuous, so the qi after a conquest already flows to the next target; what carries is the held diversion of hidden focus: `absorb` passes the qi beyond the target's resistance to the target chosen next (which it may conquer too), and the hold is not capped at the target's resistance.
+- **Not pace-moving**: the plain player takes no vow (ADR 0005).
+
+### Hardening
+
+Spec 17 (#196), `src/engine/vow-hardening.ts`, through the `conquered` hook (after the fall and Mem's share, before the hive targets afresh).
+
+- **Hardship**: each conquest multiplies the resistance of every mapped qliphah bordering the fallen cell, sanctums included, by `TUNING.vows.Hardening.harden` (×1.2). It compounds: a qliphah beside three conquests is ×1.728, so the order of conquest matters. Qi it has already absorbed is kept.
+- **Fulfilled reward**, the inverse: the factor is `weaken` (×0.9). Qi a weakened qliphah holds is capped at its new resistance. Taken and rewarding at once, both act: ×1.08.
+- The changed resistance is the cell's own, so the map, the Inspector's resistance line and auto-targeting's least-resistance pick all read it.
+
 ## Automated targeting
 
 - **When**: a conquest completes, in every arc (spec 11, #89; it was Albedo onward before). It is applied inside `conquer`, so it covers every conquest: during `advance` in visible focus and breathers, and when an honesty report is answered Working. Since spec 16 it also runs whenever the hive has no target: after each placement or move in tending (`layout` in `engine.ts`) and as focus or a breather begins. The engine applies `autoTargeted`, which returns the routed hive, so its rates stay cached.
@@ -121,7 +155,7 @@ Five permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 
 - **Radius**: Albedo hives map rings 1–3; ring 4 and beyond are unmapped (`arcRules('Albedo').radius`). Existing Nigredo hives keep radius 2 until they swarm.
 - **Sanctum cells**: the generator places each sanctum whose ring is within the arc's radius, in a fixed order: ☿ (ring 2, edge, two inward neighbours), ♀ (ring 2, corner, one), ♂ (ring 3, edge, two ring-2 neighbours). Like ☿ and ♀, ♂ is never on or beside an opening cell or beside another sanctum, and its cell is recorded in `hive.sanctums` whether or not ♂ is already unsealed. Because ♂ is drawn after ☿ and ♀, a Nigredo hive draws exactly as before.
-- **Resistance**: `TUNING.resistance.Albedo` is rings `[1 000, 48 000, 32 000]` with ♂ at ×25 and ♃ at ×60 of ring 3 (re-derived by #136, ring 2 above ring 3: see Albedo's resistance table; #135 had ♂ ×20; #133 ring 2 18 000, ring 3 35 000, ♂ ×16, ♃ ×80; #89 ring 3 45 000, ♂ ×30; #75 ring 3 40 000, ♂ ×45, ♃ ×60), × `swarmFactor^swarms` (1.05). Derived in #75 (below, Albedo's resistance table).
+- **Resistance**: `TUNING.resistance.Albedo` is rings `[1 000, 53 500, 43 000]` with ♂ at ×16 and ♃ at ×72 of ring 3 (re-derived by #186's pace fixes; #186 had ring 2 56 000, ring 3 41 500, ♂ ×17, ♃ ×79; by #136, ring 2 above ring 3: see Albedo's resistance table; #136 had ring 2 48 000, ring 3 32 000, ♂ ×25, ♃ ×60; #135 had ♂ ×20; #133 ring 2 18 000, ring 3 35 000, ♂ ×16, ♃ ×80; #89 ring 3 45 000, ♂ ×30; #75 ring 3 40 000, ♂ ×45, ♃ ×60), × `swarmFactor^swarms` (1.05). Derived in #75 (below, Albedo's resistance table).
 - **Lock elements**: `lockElements(arc, unsealed)` (`src/engine/arc.ts`) is the arc's own list plus the tint each unsealed planet adds. Only ♂ adds one, Fire. It is read when a hive is generated, so Fire locks appear only in hives founded after ♂ is unsealed, in every ring from `lockFromRing` (ring 2) outward, ring 3 included. Sanctums are never locked.
 - **Unsealing ♂** goes through the existing sanctum rules: allowance 1, attunement, and its signs ♈ and ♏ open. Their base costs are `Aries 60 000` and `Scorpio 90 000` (Taurus's and Libra's ×10, priced for a planet that arrives in the second or third hive; provisional with ring 3).
 
@@ -162,9 +196,9 @@ Five permanent items bought with royal jelly (`buyQueen { item, max, at }`, mirr
 
 ## Albedo's Goal line and the ♄ sanctum
 
-- **Goal list** (`GOALS.Albedo`, `src/engine/goal.ts`): `Place Sol where its qi reaches the Heart`, `Conquer the shell beside the Heart`, `Reach the ♂ sanctum`, `Unseal ♂`, `Reach the ♃ sanctum`, `Unseal ♃`, `Swarm until 555 royal jelly has been paid in all`, `Reach the ♄ sanctum`, `Swarm`. The first two are per hive; `Unseal ♂` and `Unseal ♃` read `unsealed`, so they and their `Reach` items stay done in every later hive. `Swarm` is always done in Albedo (`swarms ≥ 1`), so it shows only once ♄'s sanctum is reached; before that, a hive with ♂ and ♃ unsealed shows the jelly Goal until the swarms have paid `TUNING.saturnJelly` (`jellyPaid`, the sum of the history's swarm entries), then `Reach the ♄ sanctum`.
+- **Goal list** (`GOALS.Albedo`, `src/engine/goal.ts`): `Place Sol where its qi reaches the Heart`, `Conquer the shell beside the Heart`, `Reach the ♂ sanctum`, `Unseal ♂`, `Reach the ♃ sanctum`, `Unseal ♃`, `Swarm until 395 royal jelly has been paid in all`, `Reach the ♄ sanctum`, `Swarm`. The first two are per hive; `Unseal ♂` and `Unseal ♃` read `unsealed`, so they and their `Reach` items stay done in every later hive. `Swarm` is always done in Albedo (`swarms ≥ 1`), so it shows only once ♄'s sanctum is reached; before that, a hive with ♂ and ♃ unsealed shows the jelly Goal until the swarms have paid `TUNING.saturnJelly` (`jellyPaid`, the sum of the history's swarm entries), then `Reach the ♄ sanctum`.
 - **Reached** (`sanctumReached(state, planet)`, exported for the pace runner): the planet is unsealed, or a sealed cell holding its sanctum borders an open cell or the Heart. Before #68 it also asked that the cell be targetable; for ☿, ♀, ♂ and ♃, always within the radius, the two agree.
-- **The ♄ sanctum** (the spec's one framework gap; ADR 0006 records it as an arc reading). Once ♂ and ♃ are both in `unsealed` and the swarms have paid `TUNING.saturnJelly` (500) royal jelly in all, the founding swarm's included (#75), a newly generated Albedo hive maps one cell of ring 4 for ♄; the rest of ring 4 stays unmapped. The current hive is never changed: the cell appears in the next hive a swarm founds.
+- **The ♄ sanctum** (the spec's one framework gap; ADR 0006 records it as an arc reading). Once ♂ and ♃ are both in `unsealed` and the swarms have paid `TUNING.saturnJelly` (395; 500 at #75) royal jelly in all, the founding swarm's included (#75), a newly generated Albedo hive maps one cell of ring 4 for ♄; the rest of ring 4 stays unmapped. The current hive is never changed: the cell appears in the next hive a swarm founds.
   - **Cell**: a ring-4 edge cell (two ring-3 neighbours), drawn last in `SANCTUM_CELLS`, after ♃, never beside an opening cell or another sanctum, recorded in `hive.sanctums.Saturn`. ☿, ♀, ♂ and ♃ keep their cells; locks, drawn after the sanctums, change in those hives only.
   - **Mapped, not targetable**: `isMapped(hive, cell)` (`src/engine/arc.ts`, beside the arc's rules) is the radius plus this cell. The map draws it as a sealed sanctum with a dim ♄; the Inspector reads only `♄ sanctum · sealed`, and offers no `Target`. Targeting still requires the radius (`isTargetable`), so `target` is refused and automated targeting never picks it.
   - **Resistance**: spec 07's. The cell holds ring 3's ordinary resistance (×`swarmFactor^swarms`) as a placeholder, never read, since it cannot be targeted.
@@ -209,21 +243,23 @@ Five new paths by the Golden Dawn attributions (#72). Each is active, and scaled
 
 ## Albedo's resistance table (#75)
 
-**Derived** (`docs/build-log.md`, #75), together with the Queen row's conquest multiplier and `saturnJelly`; **re-derived** by #89 (`docs/build-log.md`, 11), once the hive targets for itself after every conquest, by #133 (`docs/build-log.md`, #133), once paths light by contact, and by #135 and #136 (`docs/build-log.md`, #135 and #136), once the plain player works a ☉ habit and the hive always has a target:
+**Derived** (`docs/build-log.md`, #75), together with the Queen row's conquest multiplier and `saturnJelly`; **re-derived** by #89 (`docs/build-log.md`, 11), once the hive targets for itself after every conquest, by #133 (`docs/build-log.md`, #133), once paths light by contact, and by #135 and #136 (`docs/build-log.md`, #135 and #136), once the plain player works a ☉ habit and the hive always has a target, and by #186 (`docs/build-log.md`, #186), once equal routes prefer the one past the target, then again in #186's pace fixes, so seed 4's ♄ is not unsealed a cycle early:
 
 | Cell | Resistance (× 1.05^swarms) |
 |---|---|
 | Ring 1 | 1 000 (Nigredo's) |
-| Ring 2 | 48 000 (#136; Nigredo's 18 000 until #89, which lowered Nigredo's to 10 000, #133 to 7 000, #135 to 8 000) |
-| ♀ sanctum (×3/8; ×1 until #136), ☿ sanctum (×1/2; ×4/3 until #136) | 18 000, 24 000 |
-| Ring 3 | 32 000 (#75: 40 000; #89: 45 000; #133: 35 000) |
-| ♂ sanctum (×25; #75: ×45; #89: ×30; #133: ×16; #135: ×20) | 800 000 |
-| ♃ sanctum (×60; #133: ×80) | 1 920 000 |
-| ♄ sanctum (×60; #75: ×80; #89: ×40) | 1 920 000 |
+| Ring 2 | 53 500 (#186's pace fixes; #186: 56 000; #136: 48 000; Nigredo's 18 000 until #89, which lowered Nigredo's to 10 000, #133 to 7 000, #135 to 8 000) |
+| ♀ sanctum (×36/107; #186: ×9/28; #136: ×3/8; ×1 before), ☿ sanctum (×48/107; #186: ×3/7; #136: ×1/2; ×4/3 before) | 18 000, 24 000 |
+| Ring 3 | 43 000 (#75: 40 000; #89: 45 000; #133: 35 000; #136: 32 000; #186: 41 500) |
+| ♂ sanctum (×16; #75: ×45; #89: ×30; #133: ×16; #135: ×20; #136: ×25; #186: ×17) | 688 000 |
+| ♃ sanctum (×72; #133: ×80; #136: ×60; #186: ×79) | 3 096 000 |
+| ♄ sanctum (×200; #75: ×80; #89: ×40; ×60 from #133 to #186) | 8 600 000 |
 
 - **Ring 3 is low, the sanctums are high.** Every ring-3 qliphah asks about the same, so a hive either conquers all of ring 3 or none of it. With ring 3 high, which of the two happened turned on one target's diversion, which varies tenfold with the layout, and no table held across seeds. With ring 3 at 40 000 every hive after the first conquers it, and the ♂ and ♃ sanctums are the cells a hive must grow strong enough for. Their multiples are far above ☿'s and ♀'s because the conquest multiplier is already ×17 (level 4) in the second hive and rises from there, and a target beside a busy route then takes hundreds of qi/s. ♂ is the lower of the two so that the plain player unseals it within a hive of the searching player.
 - **Ring 2 above ring 3 (#136).** Once the hive chooses a target during the plain player's own placement, seed 4's second hive targeted ♃ as soon as it bordered the hive, through a layout already diverting about 900 qi/s into it, four times what a ring-3 cell gets. ♃ fell at 13.3–15.0h in hive 2 at any multiple from ×20 to ×300; only ×400 moved it to hive 3, and from ×90 up seed 5 took ♃ in hive 14 at 70h, so ♃'s multiple could not meet both. Ring 2 was the lever: at 40 000 or more a second hive takes longer to open the ring-2 cells around ♃, and seed 4's ♃ moved to hive 5–6. A grid of ring 2 at 35 000–50 000 against ring 3 at 28 000–55 000 found ring 2 45 000–48 000 with ring 3 30 000–35 000 putting ♂ and ♃ inside 15–60h on every seed. Ring 3 is still the ring a hive must conquer to reach the sanctums, and a cheaper ring 3 is what lets every seed reach them in time. ☿'s and ♀'s multiples fell only to keep their absolute values: both are unsealed before any swarm, so their Albedo cells take ring 2's ordinary value in play.
+- **Routes past the target (#186).** Once equal routes prefer the one past the target, more of a hive's qi passes a glyph diverting into it, and hives conquer faster: on #136's table seed 42 unsealed ♂ at 12.5h in its second hive, and seeds 1, 5 and 42 unsealed ♄ before 57h. ♂'s multiple did not move seed 42's ♂ from ×25 to ×40; ring 3 at 38 000 or more did. ♂ at ×17 keeps seed 7's ♂ in hive 2, within a hive of the searching player's; at ×19 or more it fell in hive 4. Seed 4 then unseals ♄ at 56.7h, a cycle before the window, on every table #186 found that holds the rest.
+- **♄'s multiple holds the fastest hive back (#186's pace fixes).** Every seed maps ♄ in a hive founded at 49–54h, but seed 4's takes it within 6h and seed 5's needs nearly 12h. With ♄ at ×60 no `saturnJelly` separates them; ×200 holds seed 4's hive to 60.8h while seed 5's still takes it at 57.5h. It needs ring 2 53 500 and ring 3 43 000, ♂ ×16 and ♃ ×72 around it: at 56 000 and 41 500 seed 1's hive 8 ends before ♄ falls and seed 1 takes it a hive later, at 63.3–64.2h. ×220 or more pushes seed 4 a hive late.
 - **`swarmFactor` 1.05**: the conquest multiplier grows with the log of royal jelly, so anything much above 1 outruns it within a few hives (#73's ×1.5 stalled hives on ring 1 by the tenth).
-- **The ♄ sanctum waits for royal jelly, not for strength.** A hive with ♂ and ♃ unsealed conquers ring 3 anyway, so without the wait the sanctum would be reached in the hive after ♃, well before 50h. Royal jelly paid per hour is steadier across seeds than swarms per hour: a hive that conquers everything pays about 100 in 7–10h, a short one 15–80 in 2.5–7h. A swarm count was tried first and let a seed with four short hives reach the sanctum at 35h. 500 royal jelly in all put the reach at 51.7–56.7h on the five seeds; #89 raised it to 615, which put the reach at 57.5–61.7h and ♄ unsealed at 58.3–62.5h. #133 lowered it to 555 with ring 3 and the multiples: the reach at 53.3–59.2h and ♄ unsealed at 58.3–61.7h. #136 lowered it to 480 with the re-derived table: the reach at 55.0–60.0h and ♄ unsealed at 58.3–62.5h.
+- **The ♄ sanctum waits for royal jelly, not for strength.** A hive with ♂ and ♃ unsealed conquers ring 3 anyway, so without the wait the sanctum would be reached in the hive after ♃, well before 50h. Royal jelly paid per hour is steadier across seeds than swarms per hour: a hive that conquers everything pays about 100 in 7–10h, a short one 15–80 in 2.5–7h. A swarm count was tried first and let a seed with four short hives reach the sanctum at 35h. 500 royal jelly in all put the reach at 51.7–56.7h on the five seeds; #89 raised it to 615, which put the reach at 57.5–61.7h and ♄ unsealed at 58.3–62.5h. #133 lowered it to 555 with ring 3 and the multiples: the reach at 53.3–59.2h and ♄ unsealed at 58.3–61.7h. #136 lowered it to 480 with the re-derived table: the reach at 55.0–60.0h and ♄ unsealed at 58.3–62.5h. #186 lowered it to 410 with the re-derived table: the reach at 54.2–59.2h and ♄ unsealed at 56.7–60.8h. #186's pace fixes lowered it to 395 with ♄ ×200: the reach at 53.3–59.2h and ♄ unsealed at 57.5–62.5h.
 - **What the plain player does with it**: the first hive is Nigredo's. Until both sanctums have fallen, a hive conquers rings 1 and 2 and part of ring 3, then stalls on a sanctum after 4–8h, each hive a little stronger. ♂ falls at 15.8–25.8h in hives 2 to 4, ♃ at 19.2–37.5h in hives 3 to 6. From then on each hive conquers every qliphah, or nearly, in 5.8–10.8h.
 - **Pinned**: `registry.albedo.test.ts` pins both players' First swarm, ♂, ♃ and ♄ sanctum hours over 60h on seeds 1, 4, 5, 7 and 42, and that the searching player unseals ♂ no more than one hive before the plain player.

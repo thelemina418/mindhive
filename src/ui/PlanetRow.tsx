@@ -2,7 +2,6 @@ import { releaseCapture } from './drag';
 import { multiplierReadout } from './format';
 import {
   availableVarieties,
-  DIGNITY_PIPS,
   PLANET_SYMBOL,
   planetStanding,
   remainingSigils,
@@ -35,6 +34,8 @@ export interface PlanetRowProps {
   returning: boolean;
   /** A drag was released anywhere over the row. */
   onReturn: () => void;
+  /** A mouse or pen over a planet's Dignity, or off it (null): the map highlights what it acts on (spec 18). */
+  onDignity?: (planet: Planet | null) => void;
 }
 
 /** The hive's sigils with any allowance, in the order granted. */
@@ -65,16 +66,22 @@ function Ring({ share, rectified }: { share: number; rectified: boolean }) {
 }
 
 /**
- * A planet's Dignity (spec 14): five small lozenges under its count, `on` of them filled. Its factor is in the planet's name.
- * The planet whose habit is being worked (spec 15) gets a sixth, larger lozenge filled gold before them.
+ * A planet's Dignity (spec 14, #193): its multiplier in text under its count, `×1.2`,
+ * muted at `×1` while it has none, so the row never shifts as it grows.
+ * The planet whose habit is being worked (spec 15) gets a lozenge filled gold before it.
  */
-function Pips({ on, practice }: { on: number; practice: boolean }) {
+function Dignity({ planet, factor, hours, practice, onHover }: { planet: Planet; factor: number; hours: number; practice: boolean; onHover: ((planet: Planet | null) => void) | undefined }) {
   return (
-    <span class="pips" aria-hidden="true">
+    <span
+      class={hours > 0 ? 'dignity' : 'dignity none'}
+      aria-hidden="true"
+      data-dignity={planet}
+      // Hover is a mouse's or pen's (spec 18): a touch has none, and its tap belongs to the planet.
+      onPointerEnter={(e) => e.pointerType !== 'touch' && onHover?.(planet)}
+      onPointerLeave={() => onHover?.(null)}
+    >
       {practice && <b class="practice" />}
-      {Array.from({ length: DIGNITY_PIPS }, (_, i) => (
-        <i key={i} class={i < on ? 'on' : undefined} />
-      ))}
+      {hours > 0 ? multiplierReadout(factor) : '×1'}
     </span>
   );
 }
@@ -84,7 +91,7 @@ function Pips({ on, practice }: { on: number; practice: boolean }) {
  * planets ☽ ☿ ♀ ☉ ♂ ♃ ♄, then the sigils set apart (spec 13). An unsealed planet is its glyph in
  * a ring of its level progress, `left/allowance` beneath it: its shared
  * allowance unplaced, of all of it; beneath that, its Dignity (☉'s too, ADR 0013)
- * as five pips, and a second ring outside while it is rectified (spec 14);
+ * as its multiplier, and a second ring outside while it is rectified (spec 14);
  * a sealed planet is its dim glyph alone. Any click on a planet shows it in
  * the Inspector. While placing waits for nothing a click picks up a planet's one variety, or
  * expands a planet with several to its varieties, laid over the row beside
@@ -94,7 +101,7 @@ function Pips({ on, practice }: { on: number; practice: boolean }) {
  * In every mode the Hour's planet is ringed at its level, and the habit's
  * planet gets a lozenge by its Dignity (spec 15); their names say so.
  */
-export function PlanetRow({ state, picked, expanded, onPlanet, onPick, onDragStart, onPickSigil, onDragSigil, returning, onReturn }: PlanetRowProps) {
+export function PlanetRow({ state, picked, expanded, onPlanet, onPick, onDragStart, onPickSigil, onDragSigil, returning, onReturn, onDignity }: PlanetRowProps) {
   const sigils = allowedSigils(state);
   // Glyphs are picked up and dropped only while placing waits for nothing (not in focus, a breather or the bivouac).
   const arranging = waitsFor(state, 'place') === null;
@@ -145,7 +152,7 @@ export function PlanetRow({ state, picked, expanded, onPlanet, onPick, onDragSta
                   <span>{glyph}</span>
                 </span>
                 <span class="left">{`${left}/${standing.allowance}`}</span>
-                <Pips on={dignity.pips} practice={!!practice} />
+                <Dignity planet={planet} factor={dignity.factor} hours={dignity.hours} practice={!!practice} onHover={onDignity} />
               </button>
               {/* Laid over the row beside the planet, so no other planet moves along (spec 10). */}
               {open && (

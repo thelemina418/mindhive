@@ -29,8 +29,13 @@ describe('the Albedo arc over 60h (#75)', () => {
     // Re-recorded by #136 (the hive always has a target; Albedo's ring 2 48 000, ring 3 32 000, ♂ ×25, ♃ ×60 and
     // saturnJelly 480): the plain player unseals ♂ in hive 2 or 3 at 16.7–23.3h, ♃ at 19.2–48.3h and reaches the ♄
     // sanctum at 55.0–60.0h on every seed (docs/build-log.md, #136).
-    plain: { 1: [600, 1000, 1600, 3600], 4: [600, 1150, 1850, 3500], 5: [600, 1050, 2900, 3400], 7: [550, 1300, 1150, 3300], 42: [600, 1400, 2050, 3550] },
-    searching: { 1: [650, 850, 1750, 3150], 4: [550, 700, 1400, 3150], 5: [600, 1000, 1300, 3050], 7: [550, 950, 1250, 3150], 42: [650, 1150, 1650, 3100] },
+    // Re-recorded by #186 (equal routes prefer the one past the target; Albedo's ring 2 56 000, ring 3 41 500, ♂ ×17,
+    // ♃ ×79 and saturnJelly 410): the plain player unseals ♂ in hive 2 or 3 at 15.0–25.8h, ♃ at 18.3–45.8h and
+    // reaches the ♄ sanctum at 54.2–59.2h on every seed (docs/build-log.md, #186).
+    // Re-recorded by #186's pace fixes (Albedo's ring 2 53 500, ring 3 43 000, ♂ ×16, ♃ ×72, ♄ ×200 and saturnJelly
+    // 395): the plain player unseals ♂ at 15.0–25.0h, ♃ at 17.5–50.8h and reaches the ♄ sanctum at 53.3–59.2h.
+    plain: { 1: [600, 1100, 3050, 3400], 4: [600, 1050, 2200, 3250], 5: [500, 1500, 1050, 3200], 7: [550, 1100, 1950, 3550], 42: [550, 900, 2900, 3500] },
+    searching: { 1: [650, 850, 1000, 2750], 4: [550, 750, 1700, 2700], 5: [500, 1000, 1300, 2650], 7: [550, 1200, 1700, 2600], 42: [500, 850, 1150, 2700] },
   } as const;
   const pin = PINS.albedoArc;
   const runs = new Map<string, PaceReport>();

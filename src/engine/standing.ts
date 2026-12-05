@@ -4,7 +4,7 @@
  * modifier and the Begin sheet read it and only format. Every curve and
  * threshold stays behind it. Hours stay raw; the UI rounds them. Pure.
  */
-import { dignityPips, nextPipAt, planetDignity } from './dignity';
+import { nextDignity, planetDignity, type DignityStep } from './dignity';
 import { activeHabits, practiceHabit } from './habit-lookups';
 import { unsealedPlanets } from './habits';
 import type { Planet } from './hive';
@@ -26,12 +26,11 @@ export interface PlanetStanding {
   /** Whether its averse shell has fallen this hive, and the factor that gives (×1 when not). */
   readonly rectified: boolean;
   readonly rectification: number;
-  /** Its Dignity this hive: hours, factor, the row's pips filled, and the hours past which the next fills (null once all are). */
+  /** Its Dignity this hive: hours, factor, and the next step with the hours it is reached at (null once there is none: never on today's curve, which has no last step; ready for #192's). */
   readonly dignity: {
     readonly hours: number;
     readonly factor: number;
-    readonly pips: number;
-    readonly nextPipAt: number | null;
+    readonly next: DignityStep | null;
   };
   /** Whether it is the Hour now, the session's in focus or the plan's (`hourPlanet`). */
   readonly isHour: boolean;
@@ -48,7 +47,6 @@ export interface PlanetStanding {
 /** Where `planet` stands in `state`: the one query the UI reads to show a planet. */
 export function planetStanding(state: GameState, planet: Planet): PlanetStanding {
   const { hours, factor } = planetDignity(state, planet);
-  const pips = dignityPips(hours);
   const current = practiceHabit(state);
   const isPractice = current?.planet === planet;
   return {
@@ -59,7 +57,7 @@ export function planetStanding(state: GameState, planet: Planet): PlanetStanding
     remaining: remaining(state, planet),
     rectified: planetRectified(state.hive, planet),
     rectification: planetRectification(state.hive, planet),
-    dignity: { hours, factor, pips, nextPipAt: nextPipAt(pips) },
+    dignity: { hours, factor, next: nextDignity(hours) },
     isHour: hourPlanet(state) === planet,
     practice: (isPractice ? current : activeHabits(state).find((h) => h.planet === planet)) ?? null,
     isPractice,

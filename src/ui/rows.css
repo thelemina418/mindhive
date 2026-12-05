@@ -50,9 +50,14 @@
   text-align: left;
 }
 
-/* An open sign, decan or Queen item the honey or jelly can't cover yet: muted, still a control. */
+/*
+ * An open sign, decan or Queen item the honey or jelly can't cover yet, or one
+ * waiting outside tending: muted, still a control. The Inspector's Buy (#189)
+ * is drawn the same.
+ */
 .zodiac button[aria-disabled='true'],
-.queen button[aria-disabled='true'] {
+.queen button[aria-disabled='true'],
+.inspector button.buy[aria-disabled='true'] {
   opacity: 0.55;
   cursor: default;
 }
@@ -126,6 +131,7 @@
 
 /* An unsealed planet: its ringed glyph, its left/allowance beneath. */
 .planet-row button.planet {
+  position: relative;
   flex-direction: column;
   gap: 0;
 }
@@ -196,15 +202,24 @@
 }
 
 /*
- * The Hour's planet, in every mode (spec 15): full stroke, a heavier outline,
- * and its level ring drawn whole, so it reads as ringed at its level.
+ * The Hour's planet, in every mode (spec 15): full stroke, its level ring drawn
+ * whole, so it reads as ringed at its level, and a short gold bar beneath it like
+ * a tab's underline (#188), on the line of the button's (transparent) bottom
+ * border. No box: the bar is out of the flow, so the row never shifts as the Hour moves.
  */
 .planet-row button.hour {
   opacity: 1;
-  border-color: var(--gold);
-  border-width: 2px;
-  /* The heavier line comes out of the padding, so the row never shifts. */
-  padding: calc(0.15rem - 1px) calc(0.4rem - 1px);
+}
+
+.planet-row button.hour::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: 1rem;
+  height: 2px;
+  transform: translateX(-50%);
+  background: var(--gold);
 }
 
 .planet-row button.hour .ring .track {
@@ -296,33 +311,27 @@
   text-underline-offset: 0.2em;
 }
 
-/* A planet's Dignity: five small lozenges under its count, filled gold as it grows; ☉'s place held empty. */
-.planet-row .pips {
-  display: flex;
-  gap: 2px;
-  height: 5px;
-  margin-top: 3px;
+/*
+ * A planet's Dignity (#193): its multiplier in text under its count, at the label size,
+ * so it reads as a factor, not as a level token; muted at ×1 while it has none.
+ */
+.planet-row .dignity {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8rem;
+  line-height: 1;
+  margin-top: 2px;
 }
 
-.planet-row .pips i {
-  width: 5px;
-  height: 5px;
-  box-sizing: border-box;
-  border: 1px solid var(--gold);
-  transform: rotate(45deg) scale(0.8);
+.planet-row .dignity.none {
   opacity: 0.45;
 }
 
-.planet-row .pips i.on {
-  background: var(--gold);
-  opacity: 1;
-}
-
-/* The habit's planet (spec 15): one larger lozenge, filled gold, set before its Dignity's five. */
-.planet-row .pips .practice {
-  width: 6px;
-  height: 6px;
-  margin-right: 2px;
+/* The habit's planet (spec 15): a lozenge, filled gold, set before its Dignity. */
+.planet-row .dignity .practice {
+  width: 5px;
+  height: 5px;
+  margin-right: 4px;
   background: var(--gold);
   transform: rotate(45deg);
 }
