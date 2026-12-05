@@ -32,6 +32,7 @@ export { FIRST_SEED, generateHive, swarmHardening } from './generate';
 export * from './catalogue';
 export * from './routing';
 export { focusHoney, honeyPerSecond, honeyBreakdown, type BreakdownRow, type HoneyBreakdown } from './breakdown';
+export { purchased, purchaseGain, type Purchase } from './purchase-gain';
 export * from './state';
 export * from './action';
 export * from './habit-lookups';

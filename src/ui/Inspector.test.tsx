@@ -222,13 +222,13 @@ describe('inspectSign', () => {
 
   it('shows an open sign’s readout, its ruler’s multiplier and its triplicity’s honey bonus', () => {
     const s = { ...initialState(), zodiac: { Leo: 3 } };
-    expect(inspectSign('Leo', s)).toEqual(['♌ Leo · 3 · 205', 'Every route through a ☉ glyph ×1.75 · 0/0 routes', '+25% for each level of a ☉ sign', '🜂 Fire honey +30%']);
+    expect(inspectSign('Leo', s)).toEqual(['♌ Leo · 3 · 205', 'Adds no honey/s on this layout', 'Every route through a ☉ glyph ×1.75 · 0/0 routes', '+25% for each level of a ☉ sign', '🜂 Fire honey +30%']);
   });
 
   it('counts the whole triplicity in the honey bonus, and an unbought sign as ×1', () => {
     const s = { ...initialState(), zodiac: { Leo: 2, Aries: 1 } };
-    expect(inspectSign('Cancer', s)).toEqual(['♋ Cancer · 0 · 80', 'Every route through a ☽ glyph ×1 · 0/0 routes', '+25% for each level of a ☽ sign', '🜄 Water honey +0%']);
-    expect(inspectSign('Leo', s)[3]).toBe('🜂 Fire honey +30%');
+    expect(inspectSign('Cancer', s)).toEqual(['♋ Cancer · 0 · 80', 'Adds no honey/s on this layout', 'Every route through a ☽ glyph ×1 · 0/0 routes', '+25% for each level of a ☽ sign', '🜄 Water honey +0%']);
+    expect(inspectSign('Leo', s)[4]).toBe('🜂 Fire honey +30%');
   });
 
   it('says in plain words which routes a sign multiplies, and how many of them pass its ruler: ☽ on 1 of 2', () => {
@@ -237,8 +237,8 @@ describe('inspectSign', () => {
     const base = initialState();
     const s0 = { ...base, zodiac: { Cancer: 3 }, hive: { ...base.hive, cells: { ...base.hive.cells, [keyOf(C)]: { kind: 'open' as const } }, allowance: { planets: { Sun: 2, Moon: 1 }, sigils: {} } } };
     const s = run(s0, place('Sol', B), place('Luna', A), place('Sol', C));
-    expect(inspectSign('Cancer', s).slice(1, 3)).toEqual(['Every route through a ☽ glyph ×1.75 · 1/2 routes', '+25% for each level of a ☽ sign']);
-    expect(inspectSign('Leo', s)[1]).toBe('Every route through a ☉ glyph ×1 · 2/2 routes');
+    expect(inspectSign('Cancer', s).slice(2, 4)).toEqual(['Every route through a ☽ glyph ×1.75 · 1/2 routes', '+25% for each level of a ☽ sign']);
+    expect(inspectSign('Leo', s)[2]).toBe('Every route through a ☉ glyph ×1 · 2/2 routes');
   });
 });
 

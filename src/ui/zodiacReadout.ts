@@ -1,6 +1,7 @@
 /** The zodiac's readouts as text, shared by the Zodiac tab and the Inspector. Signs in them are bare: the view asks for line glyphs (`textPresentation`). */
-import { fmt, type Num } from '../engine/num';
-import { decanCost, decanInfo, PLANET_SYMBOL, signCost, signInfo, signRectified, TUNING, type Decan, type GameState, type Sign, type SignInfo } from '../engine/engine';
+import { eq, fmt, fmtRate, lt, type Num } from '../engine/num';
+import { decanCost, decanInfo, PLANET_SYMBOL, purchaseGain, signCost, signInfo, signRectified, TUNING, type Decan, type GameState, type Purchase, type Sign, type SignInfo } from '../engine/engine';
+import { gainLabel } from './preview';
 
 /** A sign's glyph, as every sign in the Zodiac tab and the Inspector's readouts is written. */
 export const signGlyph = (sign: Sign): string => signInfo(sign).symbol;
@@ -18,16 +19,32 @@ export function signReadout(state: GameState, sign: SignInfo): string {
   return withCost(state, sign, `${signLevel(state, sign)}${counts}`);
 }
 
-/** An open sign's cell, `♌ Leo · 3 · 879` (spec 16): a rectified one's without `×1.5`, which its mark and the Inspector carry. */
-export const signCellReadout = (state: GameState, sign: SignInfo): string => withCost(state, sign, signLevel(state, sign));
+/**
+ * An open sign's cell, `♌ Leo · 3 · 879` (spec 16): a rectified one's without
+ * `×1.5`, which its mark and the Inspector carry. Its glyph and cost alone,
+ * `♌ 879`, while the decan columns leave its cell no room for its name and
+ * level beside its gain (#201): its label and the Inspector carry them.
+ */
+export const signCellReadout = (state: GameState, sign: SignInfo, full = true): string =>
+  full ? withCost(state, sign, signLevel(state, sign)) : withCost(state, sign, signGlyph(sign.name), ' ');
 
 /** An open sign's name and level, `♌ Leo · 3`. */
 const signLevel = (state: GameState, sign: SignInfo): string => `${signGlyph(sign.name)} ${sign.name} · ${state.zodiac[sign.name] ?? 0}`;
 
-/** `level` followed by the sign's next cost, or alone while it has none. */
-function withCost(state: GameState, sign: SignInfo, level: string): string {
+/** ` · +4.1/s`, a purchase's gain in a focus session on this layout (#201), as a cell shows it after its cost; ` · ±0/s` for none. The map's per-cell gain reads the same (#204). */
+export const gainCell = (state: GameState, purchase: Purchase): string => ` · ${gainLabel(purchaseGain(state, purchase))}`;
+
+/** A purchase's gain as the Inspector reads it (#201): `+4.1 honey/s in focus on this layout`, or that it adds none. */
+export function gainLine(state: GameState, purchase: Purchase): string {
+  const gain = purchaseGain(state, purchase);
+  if (eq(gain, 0)) return 'Adds no honey/s on this layout';
+  return `${lt(gain, 0) ? '−' : '+'}${fmtRate(gain.abs())} honey/s in focus on this layout`;
+}
+
+/** `level` followed by the sign's next cost, after `between`, or alone while it has none. */
+function withCost(state: GameState, sign: SignInfo, level: string, between = ' · '): string {
   const next = signCost(state, sign.name);
-  return next === null ? level : `${level} · ${cost(next)}`;
+  return next === null ? level : `${level}${between}${cost(next)}`;
 }
 
 /** ` · ×2`, the levels the honey buys now (spec 10), or nothing when it buys none: the focus-only addition beside a price. */

@@ -160,7 +160,7 @@ All three are **improvised**, named in Hebrew like Shemesh and Shabbathai (the M
 | ♓ III | ♂ | triangle | +30% | 72 000 000 | 1.8 |
 
   The same rule as ♈–♋: rings only for ☉ ☽ ♀ (six of their nine ♌–♓ decans), lines and triangles for ♂ ♃ ♄ ☿, alternating so each of those planets has both. Each line reads `Routes through <shape>: <planet> qi +N% a level`, generated from the shape and `TUNING.decans[d].bonus`. Over all 36: 12 lines, 15 triangles, 9 rings; every planet has at least one line or triangle, so no planet's decans all ask for six glyphs.
-- **The row**: `DecanRow`, below the zodiac row, gold and ground only, revealed decans only, one `<li>` per sign. Readout `♈ II · ☉ · 3 · 6.99e7` (the spec's `4.1M` is written in the game's own number format). Click buys +1, shift-click buys max. Inspector: readout, effect line, `Shape met` or `Shape not met`.
+- **The row**: `DecanRow`, below the zodiac row, gold and ground only, revealed decans only, one `<li>` per sign. Readout `♈ II · ☉ · 3 · 6.99e7` (the spec's `4.1M` is written in the game's own number format). Click buys +1, shift-click buys max. Inspector: readout, the honey/s a level would add on this layout (#201), effect line, `Shape met` or `Shape not met`.
 - **Disclosure** `decans` once the first decan is revealed. **Grimoire** `Decans` at the first reveal.
 - **Save**: `decans` and `revealedDecans` added by `MIGRATIONS[15]` (v16). The shape check accepts only known decan ids, as levels (whole, non-negative) and as revealed entries.
 

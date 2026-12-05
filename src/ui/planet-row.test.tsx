@@ -55,7 +55,7 @@ describe('the first screen', () => {
     expect(table).toHaveLength(1);
     const signs = findAll(table, (n) => n.type === 'button' && n.props['data-sign'] !== undefined);
     const open = signs.filter((b) => !hasClass('sealed')(b));
-    expect(open.map((b) => b.props.children)).toEqual(['♋\uFE0E Cancer · 0 · 80', '♌\uFE0E Leo · 0 · 50']);
+    expect(open.map((b) => b.props.children)).toEqual(['♋\uFE0E Cancer · 0 · 80 · ±0/s', '♌\uFE0E Leo · 0 · 50 · ±0/s']);
     expect(open.map((b) => b.props['aria-disabled'])).toEqual([true, true]);
     expect(signs.filter(hasClass('sealed'))).toHaveLength(10);
   });
