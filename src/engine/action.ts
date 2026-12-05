@@ -1,7 +1,7 @@
 /** The player's actions, as one type: every change the host hands the engine. */
 import type { Hex, Planet, SigilKind, Variety } from './hive';
 import type { Concept } from './grimoire';
-import type { AutoSwarm, Decan, Length, QueenItem, Sign, Tithe, VowId } from './state';
+import type { AutoSwarm, Decan, LevelledQi, Length, QueenItem, Sign, Tithe, VowId } from './state';
 import type { NewHabit } from './plan';
 
 /**
@@ -46,6 +46,8 @@ export type Action =
   | { readonly type: 'swap'; readonly a: Hex; readonly b: Hex; readonly at: number }
   | { readonly type: 'remove'; readonly cell: Hex; readonly at: number }
   | { readonly type: 'target'; readonly cell: Hex; readonly at: number }
+  /** One element level, or with `max` as many as honey covers (spec 19). */
+  | { readonly type: 'buyElement'; readonly element: LevelledQi; readonly max: boolean; readonly at: number }
   | { readonly type: 'buySign'; readonly sign: Sign; readonly max: boolean; readonly at: number }
   | { readonly type: 'buyDecan'; readonly decan: Decan; readonly max: boolean; readonly at: number }
   | { readonly type: 'buyQueen'; readonly item: QueenItem; readonly max: boolean; readonly at: number }

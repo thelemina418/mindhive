@@ -8,7 +8,7 @@ import { laid, scenario, withPlanetTime } from '../engine/scenario.test-helper';
 import { startFocus } from '../engine/focus.test-helper';
 import type { Readout } from './highlight';
 
-// Spec 18 (#205): hovering a Dignity or element readout highlights what it acts on. Dignity now; an element once #199 adds the Elements layer.
+// Spec 18 (#205): hovering a Dignity or element readout highlights what it acts on; an element level since spec 19 (#206).
 
 const HEART: Hex = { q: 0, r: 0 };
 /** Beside the Heart. */
@@ -27,8 +27,9 @@ function ui(state: GameState, hoveredReadout: Signal<Readout | null> = signal(nu
   const classes = (n: { props: Record<string, unknown> }) => String(n.props.class ?? '').split(' ');
   const cell = (c: Hex) => classes(findAll(map, (n) => n.props['data-cell'] === keyOf(c))[0]!);
   const dignity = (planet: string) => findAll(tree, (n) => n.props['data-dignity'] === planet)[0]!;
+  const element = (name: string) => findAll(tree, (n) => n.type === 'button' && n.props['data-element'] === name)[0]!;
   const call = (n: { props: Record<string, unknown> }, name: string, e: unknown = {}) => (n.props[name] as (e: unknown) => void)(e);
-  return { tree, map, classes, cell, dignity, call };
+  return { tree, map, classes, cell, dignity, element, call };
 }
 
 describe('hovering a Dignity readout', () => {
@@ -74,5 +75,36 @@ describe('hovering a Dignity readout', () => {
     expect(new Set(dimmed.map(source))).toEqual(new Set([keyOf(D)]));
     // B's route still runs, undimmed: every route's qi is drawn, and only D's in the dimmed group.
     expect(new Set(dots(view.map).map(source))).toEqual(new Set([keyOf(B), keyOf(D)]));
+  });
+});
+
+describe('hovering an element level', () => {
+  it('highlights the glyphs that tint its qi and the routes arriving with it, from the Zodiac table, and stops as it leaves', () => {
+    const hovered = signal<Readout | null>(null);
+    const view = ui(hive(), hovered);
+    view.call(view.element('Water'), 'onPointerEnter', { pointerType: 'mouse' });
+    expect(hovered.value).toEqual({ kind: 'element', element: 'Water' });
+    const over = ui(hive(), hovered);
+    // ☽ Luna on A tints B's qi Water; that route carries; D's raw qi does not.
+    expect(over.cell(A)).toContain('acts');
+    expect(over.cell(B)).toContain('carries');
+    expect(over.cell(HEART)).toContain('carries');
+    expect(over.cell(D)).not.toContain('carries');
+    view.call(view.element('Water'), 'onPointerLeave', { pointerType: 'mouse' });
+    expect(hovered.value).toBeNull();
+  });
+
+  it('takes raw qi’s sources as its glyphs: the routes arriving untinted', () => {
+    const view = ui(hive(), signal<Readout | null>({ kind: 'element', element: 'Raw' }));
+    expect(view.cell(D)).toContain('acts');
+    expect(view.cell(HEART)).toContain('carries');
+    expect(view.cell(A)).not.toContain('carries');
+    expect(view.cell(B)).not.toContain('acts');
+  });
+
+  it('is not hovered by a touch', () => {
+    const hovered = signal<Readout | null>(null);
+    ui(hive(), hovered).call(ui(hive(), hovered).element('Fire'), 'onPointerEnter', { pointerType: 'touch' });
+    expect(hovered.value).toBeNull();
   });
 });

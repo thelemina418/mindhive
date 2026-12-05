@@ -4,7 +4,7 @@
  * the catalogue only refers to it, and re-exports it.
  */
 import type { BuiltArc, Element, PathName, ResistanceTable } from './catalogue';
-import type { Decan, SignLevels } from './state';
+import type { Decan, LevelledQi, SignLevels } from './state';
 
 /** A decan's tunable numbers: its first level's cost, the growth of each next, and the share a level adds. */
 export interface DecanTuning {
@@ -53,16 +53,15 @@ export const TUNING = {
    * no milestone hour.
    */
   crystal: 1.5,
-  /**
-   * The zodiac (spec 05). A sign's next level costs baseCost × costGrowth^level;
-   * a sign with no base cost cannot be bought yet. Each level adds rulerBonus
-   * to its ruler's multiplier, which applies once per route (ADR 0004), and
-   * adds triplicityBonus to its element's honey.
-   */
+  /** Element levels (spec 19, ADR 0015): next cost baseCost × costGrowth^level; each level adds `bonus` to that qi's worth at the Heart (ADR 0004). */
+  elements: {
+    costGrowth: 1.6,
+    baseCost: { Fire: 80, Water: 80, Air: 2000, Earth: 3500, Raw: 50 } satisfies Record<LevelledQi, number> as Readonly<Record<LevelledQi, number>>,
+    bonus: { Fire: 0.25, Water: 0.25, Air: 0.25, Earth: 0.25, Raw: 0.1 } satisfies Record<LevelledQi, number> as Readonly<Record<LevelledQi, number>>,
+  },
+  /** The zodiac's signs (spec 05): next cost baseCost × costGrowth^level, none bought without a base cost; no effect until #207 (ADR 0015). */
   zodiac: {
     costGrowth: 1.6,
-    rulerBonus: 0.25,
-    triplicityBonus: 0.1,
     baseCost: { Leo: 50, Cancer: 80, Gemini: 2000, Virgo: 3500, Taurus: 6000, Libra: 9000, Aries: 60_000, Scorpio: 90_000, Sagittarius: 120_000, Pisces: 180_000, Capricorn: 250_000, Aquarius: 360_000 } as SignLevels,
   },
   /**

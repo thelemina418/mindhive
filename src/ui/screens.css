@@ -166,11 +166,17 @@
     border-spacing: 0.125rem;
   }
 
-  .side .zodiac button {
+  .side .zodiac button,
+  .side .element-levels button {
     box-sizing: border-box;
     height: var(--zodiac-row);
     padding: 0 0.3rem;
     white-space: nowrap;
+  }
+
+  .side .element-levels {
+    gap: 0.125rem;
+    margin: 0 0.125rem;
   }
 
   .screen > .almanac {

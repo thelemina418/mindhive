@@ -1,6 +1,7 @@
 /** The zodiac's readouts as text, shared by the Zodiac tab and the Inspector. Signs in them are bare: the view asks for line glyphs (`textPresentation`). */
 import { fmt, type Num } from '../engine/num';
-import { decanCost, decanInfo, PLANET_SYMBOL, signCost, signInfo, signRectified, TUNING, type Decan, type GameState, type Sign, type SignInfo } from '../engine/engine';
+import { decanCost, decanInfo, elementCost, PLANET_SYMBOL, signCost, signInfo, signRectified, TUNING, type Decan, type GameState, type LevelledQi, type Sign, type SignInfo } from '../engine/engine';
+import { ELEMENT_SYMBOL } from './format';
 
 /** A sign's glyph, as every sign in the Zodiac tab and the Inspector's readouts is written. */
 export const signGlyph = (sign: Sign): string => signInfo(sign).symbol;
@@ -44,3 +45,12 @@ export function decanReadout(state: GameState, decan: Decan): string {
 
 /** A decan's cell, `☉ 3` (spec 16): its row names the sign, its column the decan and the Inspector its cost, so it reads its ruler and level. */
 export const decanCellReadout = (state: GameState, decan: Decan): string => `${PLANET_SYMBOL[decanInfo(decan).ruler]} ${state.decans[decan] ?? 0}`;
+
+/** An element level's name as the zodiac writes it: its element's symbol and name, `🜂 Fire`, or `Raw qi`, which has no symbol (spec 19). */
+export const elementLabel = (element: LevelledQi): string => (element === 'Raw' ? 'Raw qi' : `${ELEMENT_SYMBOL[element]} ${element}`);
+
+/** An element level's readout, `🜂 Fire · 3 · 205`: its name, level and next cost, as the Inspector shows it. */
+export const elementReadout = (state: GameState, element: LevelledQi): string => `${elementLabel(element)} · ${state.elements[element] ?? 0} · ${cost(elementCost(state, element))}`;
+
+/** An element level's cell, `🜂 3` or `Raw 3`, as a decan's (spec 16): its symbol (raw qi has none, so its word) and level; the Inspector names it and its cost. */
+export const elementCellReadout = (state: GameState, element: LevelledQi): string => `${element === 'Raw' ? 'Raw' : ELEMENT_SYMBOL[element]} ${state.elements[element] ?? 0}`;

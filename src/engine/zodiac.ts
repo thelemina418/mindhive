@@ -1,21 +1,23 @@
 /**
  * The zodiac (05-zodiac.md): the twelve signs, bought with honey a level at
- * a time, each strengthening its ruling planet. The catalogue and
- * the queries over a state's sign levels. Pure.
+ * a time, each opening once its ruler is unsealed. A sign no longer
+ * strengthens its ruler nor adds honey to its element (ADR 0015): the
+ * element levels (`elements.ts`) set what qi is worth. The catalogue and the
+ * queries over a state's sign levels. Pure.
  */
 import { gte, mul, pow, sub, ZERO, type Num } from './num';
 import { affordLevels } from './geometric';
 import type { Planet } from './hive';
-import { TUNING, type Element, type TintElement } from './catalogue';
+import { TUNING, type TintElement } from './catalogue';
 import { unsealedPlanets } from './habits';
 import type { GameState, Sign, SignLevels } from './state';
 
 export interface SignInfo {
   readonly name: Sign;
   readonly symbol: string;
-  /** The planet the sign strengthens; the sign opens once it is unsealed. */
+  /** The sign's ruler: the sign opens once it is unsealed. */
   readonly ruler: Planet;
-  /** The element of the sign's triplicity: one of the four, never Spirit, so Spirit honey takes no bonus. */
+  /** The element of the sign's triplicity: one of the four, never Spirit. */
   readonly element: TintElement;
 }
 
@@ -34,13 +36,6 @@ export const SIGNS: readonly SignInfo[] = [
   { name: 'Aquarius', symbol: '♒', ruler: 'Saturn', element: 'Air' },
   { name: 'Pisces', symbol: '♓', ruler: 'Jupiter', element: 'Water' },
 ];
-
-/**
- * The honey multiplier for qi of `element` arriving at the Heart:
- * 1 + triplicityBonus × the sum of the levels of that element's three signs.
- */
-export const elementBonus = (zodiac: SignLevels, element: Element): number =>
-  1 + TUNING.zodiac.triplicityBonus * levelsOf(zodiac, (s) => s.element === element);
 
 /** The sum of the levels of the signs `which` picks, every sign by default. */
 export const levelsOf = (zodiac: SignLevels, which: (s: SignInfo) => boolean = () => true): number =>
@@ -119,9 +114,3 @@ export function buySign(state: GameState, sign: Sign, max = false): GameState {
   return { ...state, honey: left, zodiac: { ...state.zodiac, [sign]: (state.zodiac[sign] ?? 0) + count } };
 }
 
-/**
- * `planet`'s ruler multiplier: 1 + rulerBonus × (the sum of the levels of the
- * signs it rules), ×1 with none. The router applies it once per route (ADR 0004).
- */
-export const rulerMultiplier = (zodiac: SignLevels, planet: Planet): number =>
-  1 + TUNING.zodiac.rulerBonus * levelsOf(zodiac, (s) => s.ruler === planet);

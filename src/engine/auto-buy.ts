@@ -1,25 +1,20 @@
 /**
  * Zodiac auto-buy (07-citrinitas.md, Automation): in an arc whose rules have
- * `autoBuy`, honey credited is spent on sign levels at once, cheapest first.
- * The pace runner's sign buying is the same rule (`buyCheapest`). Pure.
+ * `autoBuy`, honey credited is spent on element levels at once, cheapest
+ * first. No sign: a sign has no effect until it acts by its modality (#207),
+ * and auto-buy's best-for-its-price rule (#209) replaces this one. The pace
+ * runner's buying is the same rule (`buyCheapest`). Pure.
  */
 import { add, div, gte, log10, lte, mul, pow, sub, toNumber, ZERO, type Num } from './num';
 import { TUNING } from './tuning';
 import { arcOf, arcRules } from './arc';
-import { buySign, signCost, signOpen, SIGNS } from './zodiac';
+import { buyElement, ELEMENT_LEVELS, elementCost } from './elements';
 import { buyDecan, decanCost, decanLevel, DECANS } from './decans';
-import type { Decan, GameState, Sign } from './state';
+import type { Decan, GameState, LevelledQi } from './state';
 
-/**
- * The open signs, cheapest next level first (zodiac order on a tie, as
- * Array.sort is stable), each with that cost; a sign with no cost is left out.
- */
-export function cheapestOpenSigns(state: GameState): { sign: Sign; cost: Num }[] {
-  return SIGNS.filter((s) => signOpen(state, s.name))
-    .map((s) => ({ sign: s.name, cost: signCost(state, s.name) }))
-    .filter((c): c is { sign: Sign; cost: Num } => c.cost !== null)
-    .sort((a, b) => a.cost.cmp(b.cost));
-}
+/** The element levels, cheapest next level first (`ELEMENT_LEVELS` order on a tie, as Array.sort is stable), each with that cost. */
+export const cheapestElementLevels = (state: GameState): { element: LevelledQi; cost: Num }[] =>
+  ELEMENT_LEVELS.map((element) => ({ element, cost: elementCost(state, element) })).sort((a, b) => a.cost.cmp(b.cost));
 
 /**
  * A kind of level bought cheapest first: the levels on offer now, in the
@@ -40,14 +35,14 @@ interface Offer<T> {
   readonly growth: number;
 }
 
-/** The sign levels: the open signs, zodiac order on a tie, each costing more by `TUNING.zodiac.costGrowth`. */
-const SIGN_LEVELS: Levels<Sign> = {
-  offers: (s) => cheapestOpenSigns(s).map(({ sign, cost }) => ({ item: sign, cost, growth: TUNING.zodiac.costGrowth })),
-  buyOne: buySign,
+/** The element levels: `ELEMENT_LEVELS` order on a tie, each costing more by `TUNING.elements.costGrowth`. */
+const ELEMENT_LEVEL_OFFERS: Levels<LevelledQi> = {
+  offers: (s) => cheapestElementLevels(s).map(({ element, cost }) => ({ item: element, cost, growth: TUNING.elements.costGrowth })),
+  buyOne: (s, element) => buyElement(s, element),
   added: (s, counts) => {
-    const zodiac = { ...s.zodiac };
-    for (const { item, count } of counts) zodiac[item] = (zodiac[item] ?? 0) + count;
-    return { ...s, zodiac };
+    const elements = { ...s.elements };
+    for (const { item, count } of counts) elements[item] = (elements[item] ?? 0) + count;
+    return { ...s, elements };
   },
 };
 
@@ -74,11 +69,11 @@ const buyCheapestOf = <T>(state: GameState, levels: Levels<T>): GameState =>
   state.session.mode !== 'tending' || state.honesty ? state : buyCheapestWhileAffordable(bulkBought(state, levels), levels.offers, levels.buyOne);
 
 /**
- * Buys sign levels one at a time, each the open sign whose next level costs
- * least (zodiac order on a tie), until none is affordable. Only signs: never
- * decans or the Queen row. Refused as `buyCheapestOf` is.
+ * Buys element levels one at a time, each the one whose next level costs
+ * least (`ELEMENT_LEVELS` order on a tie), until none is affordable. Only
+ * element levels: never signs, decans or the Queen row. Refused as `buyCheapestOf` is.
  */
-export const buyCheapest = (state: GameState): GameState => buyCheapestOf(state, SIGN_LEVELS);
+export const buyCheapest = (state: GameState): GameState => buyCheapestOf(state, ELEMENT_LEVEL_OFFERS);
 
 /**
  * The same rule for the revealed decans (the `buyCheapestDecans` action, the

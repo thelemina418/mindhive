@@ -1,11 +1,12 @@
 import { fmt, fmtRate } from '../engine/num';
 import { endLabel, ELEMENT_SYMBOL, hoursReadout, multiplierReadout, percent } from './format';
 import { standingLines } from './standingModifiers';
-import { decanReadout, signReadout } from './zodiacReadout';
+import { decanReadout, elementReadout, signReadout } from './zodiacReadout';
 import { queenEffectLine, queenReadout } from './queenReadout';
 import {
   decanInfo,
-  elementBonus,
+  elementWorth,
+  levelFor,
   pathNeed,
   hiveRates,
   honeyBreakdown,
@@ -15,10 +16,7 @@ import {
   PLANET_SYMBOL,
   planetStanding,
   type PlanetStanding,
-  planetRectified,
   QUEEN_ITEMS,
-  rectifiedLevels,
-  rulerMultiplier,
   SATURN_AVERSE,
   shapeMet,
   signInfo,
@@ -30,6 +28,7 @@ import {
   type Element,
   type GameState,
   type Hive,
+  type LevelledQi,
   type HiveRates,
   type PathEnd,
   type PathNeed,
@@ -121,34 +120,42 @@ export function pathNow(path: PathName, rates: HiveRates): string {
 
 /**
  * The Inspector's readout for `sign`: a sealed sign's one line, its name and
- * ruler; an open sign's four, in plain words (spec 12): its readout as the
- * row shows it, the multiplier its ruler's signs give every route through one
- * of its glyphs with how many routes do, what each level adds, and the honey
- * bonus of its whole triplicity. Pure: the sign, the game state and the rates
- * the ledger reads in, lines out.
+ * ruler; an open sign's readout as the row shows it, then its ruler and
+ * element. A sign no longer strengthens its ruler nor adds honey to its
+ * element (ADR 0015); its modality's effect comes with #207. Pure.
  */
-export function inspectSign(sign: Sign, state: GameState, rates: HiveRates = hiveRates(state)): string[] {
+export function inspectSign(sign: Sign, state: GameState): string[] {
   const details = signInfo(sign);
   const ruler = PLANET_SYMBOL[details.ruler];
   // Open first: the copy test reads `!` in code beside JSX-like text as copy.
   if (signOpen(state, sign)) {
-    // As the levels count in this hive: a rectified sign's for more (#46).
-    const counted = rectifiedLevels(state.hive, state.zodiac);
-    const bonus = Math.round((elementBonus(counted, details.element) - 1) * 100);
-    // The signs alone, as the breakdown's line reads: a rectified ruler's factor has a line of its own.
-    const multiplier = rulerMultiplier(counted, details.ruler);
-    const breakdown = honeyBreakdown(state, rates);
-    const through = breakdown.rows.find((r) => typeof r.factor === 'object' && r.factor.part === 'signs' && r.factor.planet === details.ruler)?.routes ?? 0;
     return [
       signReadout(state, details),
       ...(signRectified(state.hive, sign) ? [`Rectified until the swarm · its levels count ${multiplierReadout(TUNING.rectified.sign)}`] : []),
-      `Every route through a ${ruler} glyph ${multiplierReadout(multiplier)} · ${through}/${breakdown.routes} routes`,
-      `+${percent(TUNING.zodiac.rulerBonus)} for each level of a ${ruler} sign`,
-      ...(planetRectified(state.hive, details.ruler) ? [`${ruler} rectified until the swarm · ${multiplierReadout(TUNING.rectified.planet)}`] : []),
-      `${ELEMENT_SYMBOL[details.element]} ${details.element} honey +${bonus}%`,
+      `Ruled by ${ruler} · ${ELEMENT_SYMBOL[details.element]} ${details.element}`,
     ];
   }
   return [`${details.symbol} ${details.name} · ruled by ${ruler} · sealed`];
+}
+
+/**
+ * The Inspector's readout for an element level (spec 19): its readout as the
+ * row shows it, what each level adds (raw qi's on the slower curve), and
+ * what that qi is worth now, with the routes that bring it to the Heart and
+ * the honey/s they make. Pure: the level, the state and its rates in, lines out.
+ */
+export function inspectElement(element: LevelledQi, state: GameState, rates: HiveRates = hiveRates(state)): string[] {
+  const named = element === 'Raw' ? 'raw qi' : `${ELEMENT_SYMBOL[element]} ${element} qi`;
+  const short = element === 'Raw' ? 'Raw qi' : `${ELEMENT_SYMBOL[element]} qi`;
+  const arriving = rates.walks.filter((w) => w.own && w.made.gt(0) && levelFor(w.tint) === element);
+  const worth = multiplierReadout(elementWorth(state.elements, element === 'Raw' ? null : element));
+  const made = arriving.reduce((sum, w) => sum.add(w.made), rates.honey.mul(0));
+  const routes = arriving.length === 0 ? 'no route' : `${arriving.length} ${arriving.length === 1 ? 'route' : 'routes'} · ${fmtRate(made)} honey/s`;
+  return [
+    elementReadout(state, element),
+    `Each level +${percent(TUNING.elements.bonus[element])} to what ${named} makes at the Heart${element === 'Raw' ? ', the slower curve' : ''}`,
+    `${short} ${worth} · ${routes}`,
+  ];
 }
 
 /**
@@ -251,7 +258,6 @@ const change = (effect: number): string => {
 export interface RouteRow {
   /** The planet's glyph. */
   readonly planet: string;
-  readonly signs: string;
   /** Its decans' shapes, with their own count where they reach fewer routes than the planet. */
   readonly decans: string;
   readonly rectified: string;
@@ -280,12 +286,12 @@ export interface HeartReadout {
 /** A cell of the Routes table with nothing in it. */
 const NONE = '—';
 
-/** A ruler's parts by planet: the breakdown's rows for its signs, shapes, rectification and Dignity. */
-type RulerRows = Partial<Record<'signs' | 'shapes' | 'rectified' | 'dignity', BreakdownRow>>;
+/** A ruler's parts by planet: the breakdown's rows for the routes through its glyphs, its shapes, rectification and Dignity. */
+type RulerRows = Partial<Record<'through' | 'shapes' | 'rectified' | 'dignity', BreakdownRow>>;
 
 /**
  * The Heart's Routes table (spec 16): a row a planet whose glyphs reach a
- * route, in Tree order, with its signs', decans', rectification's and
+ * route, in Tree order, with its decans', rectification's and
  * Dignity's factors and the routes it reaches. A factor reaching fewer routes
  * than its planet carries its own count. Pure: the breakdown in, rows out.
  */
@@ -298,11 +304,11 @@ export function routeRows(b: HoneyBreakdown): RouteRow[] {
   }
   return TREE_ORDER.flatMap((planet) => {
     const parts = byPlanet.get(planet);
-    const signs = parts?.signs;
-    if (!signs || signs.routes === 0) return [];
+    const through = parts?.through;
+    if (!through || through.routes === 0) return [];
     const cell = (row: BreakdownRow | undefined): string =>
-      row === undefined ? NONE : row.routes < signs.routes ? `${multiplierReadout(row.nominal)} on ${row.routes}` : multiplierReadout(row.nominal);
-    return [{ planet: PLANET_SYMBOL[planet], signs: multiplierReadout(signs.nominal), decans: cell(parts.shapes), rectified: cell(parts.rectified), dignity: cell(parts.dignity), routes: `${signs.routes}/${b.routes}` }];
+      row === undefined ? NONE : row.routes < through.routes ? `${multiplierReadout(row.nominal)} on ${row.routes}` : multiplierReadout(row.nominal);
+    return [{ planet: PLANET_SYMBOL[planet], decans: cell(parts.shapes), rectified: cell(parts.rectified), dignity: cell(parts.dignity), routes: `${through.routes}/${b.routes}` }];
   });
 }
 
@@ -335,7 +341,7 @@ export function heartReadout(state: GameState, rates: HiveRates): HeartReadout {
   const sources = TREE_ORDER.filter((p) => b.sources.byPlanet[p]).map((p) => `${b.sources.byPlanet[p]} ${PLANET_SYMBOL[p]}`);
   const routes = routeRows(b);
   const reached = new Set(routes.map((r) => r.planet));
-  const none = b.rows.flatMap((r) => (typeof r.factor === 'object' && r.factor.part === 'signs' && !reached.has(PLANET_SYMBOL[r.factor.planet]) ? [PLANET_SYMBOL[r.factor.planet]] : []));
+  const none = b.rows.flatMap((r) => (typeof r.factor === 'object' && r.factor.part === 'through' && !reached.has(PLANET_SYMBOL[r.factor.planet]) ? [PLANET_SYMBOL[r.factor.planet]] : []));
   const named = (factor: string) => b.rows.find((r) => r.factor === factor);
   const queen = named('Queen');
   return {
@@ -348,7 +354,7 @@ export function heartReadout(state: GameState, rates: HiveRates): HeartReadout {
       return row ? [line(row, b)] : [];
     }),
     atHeart: [
-      ...b.elements.map((e) => `${ELEMENT_SYMBOL[e.element]} ${multiplierReadout(1 + e.bonus)}`),
+      ...b.elements.map((e) => `${e.element === 'Raw' ? 'Raw qi' : ELEMENT_SYMBOL[e.element]} ${multiplierReadout(1 + e.bonus)}`),
       ...(queen ? [`Queen row ${multiplierReadout(queen.nominal)}`] : []),
     ],
     paths: rates.paths.filter((p) => PATHS[p.path].honey).map((p) => p.path),

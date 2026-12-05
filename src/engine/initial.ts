@@ -43,6 +43,7 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     intentions: {},
     grimoire: openingGrimoire(),
     zodiac: {},
+    elements: {},
     queen: {},
     autoBuy: true,
     decans: {},

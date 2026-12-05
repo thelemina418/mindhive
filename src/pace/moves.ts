@@ -1,7 +1,7 @@
 /**
  * What the pace runner's players share: the pieces the allowance still has
- * room for, what a target would take, the Goal's sanctum, and buying signs.
- * Every move acts through `apply`, but buying signs (`buyCheapestAffordable`).
+ * room for, what a target would take, the Goal's sanctum, and buying element levels.
+ * Every move acts through `apply`, but buying them (`buyCheapestAffordable`).
  */
 import {
   allowedPlanets,
@@ -105,8 +105,8 @@ export function targetGoalSanctumFirst(
 
 /**
  * Spends honey on the zodiac by the engine's own auto-buy rule
- * (`buyCheapest`): one level at a time of the open sign whose next level
- * costs least, zodiac order on a tie, until none is affordable. The one move
+ * (`buyCheapest`): one level at a time of the element level whose next level
+ * costs least, `ELEMENT_LEVELS` order on a tie, until none is affordable. The one move
  * not made through `apply`, since the rule is no action; its reveals are
  * applied as `apply` would.
  */

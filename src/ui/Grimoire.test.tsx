@@ -61,25 +61,26 @@ describe('Grimoire entries', () => {
     expect(body).toContain('☉');
   });
 
-  it('covers rulers, +25% to the ruler’s multiplier once per route, triplicities, +10% a level and raw qi counting as Fire in the Zodiac entry', () => {
+  it('covers the five element levels in the Zodiac entry: what each makes its qi worth at the Heart, raw qi on a slower curve, and the signs under them', () => {
     const { title, body } = entryFor('Zodiac');
     expect(title).toBe('Zodiac');
-    for (const part of ['ruler', '+25% to its ruler’s multiplier', 'once', 'every route', 'triplicity', '+10%', 'Raw qi counts as Fire']) expect(body).toContain(part);
-    expect(body).not.toContain('×1.25');
+    for (const part of ['five element levels', '🜂 Fire', '🜄 Water', '🜁 Air', '🜃 Earth', 'raw qi', 'worth', 'Heart', 'slower curve', 'Spirit takes none', 'twelve signs', 'ruler is unsealed', 'swarm']) expect(body).toContain(part);
+    expect(body).not.toContain('triplicity');
+    expect(body).not.toContain('strengthens');
   });
 
-  it('says in the Tint entry that honey follows its element’s triplicity and raw qi counts as Fire, not a zodiac multiplier or ×1', () => {
+  it('says in the Tint entry that honey follows its element level, and raw qi has its own', () => {
     const { body } = entryFor('Tint');
-    expect(body).toContain('triplicity');
-    expect(body).toContain('Raw qi counts as Fire');
-    expect(body).not.toContain('zodiac multiplier');
-    expect(body).not.toContain('×1.');
+    expect(body).toContain('element level');
+    expect(body).toContain('Raw qi');
+    expect(body).not.toContain('triplicity');
+    expect(body).not.toContain('counts as Fire');
   });
 
   it('takes the Zodiac entry’s numbers from TUNING', () => {
     const { body } = entryFor('Zodiac');
-    expect(body).toContain(`+${Math.round(TUNING.zodiac.rulerBonus * 100)}% to its ruler’s multiplier`);
-    expect(body).toContain(`+${Math.round(TUNING.zodiac.triplicityBonus * 100)}%`);
+    expect(body).toContain(`+${Math.round(TUNING.elements.bonus.Fire * 100)}%`);
+    expect(body).toContain(`+${Math.round(TUNING.elements.bonus.Raw * 100)}%`);
   });
 
   it('titles the Route entry Routes, kept under its id so links and saves still find it (spec 12)', () => {

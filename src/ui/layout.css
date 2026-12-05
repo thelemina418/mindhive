@@ -310,6 +310,7 @@ button.clock:focus-visible {
 .side .panel > :not(.zodiac-tab),
 .side .zodiac th,
 .side .zodiac td:not(:empty),
+.side .element-levels button,
 .side .queen li {
   background: var(--ground);
 }

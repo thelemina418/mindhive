@@ -6,8 +6,7 @@ import { add, mul, sub, ZERO } from './num';
 import { TUNING, type PathName } from './catalogue';
 import { hiveRates } from './routing';
 import { honeyPerSecond } from './breakdown';
-import { elementBonus } from './zodiac';
-import { rectifiedLevels } from './rectified';
+import { elementWorth } from './elements';
 import { queenMultiplier } from './queen';
 import { fillStone, stoneFilled, stoneRate } from './stone';
 import { earn, session, type Breather, type BreatherEntry, type GameState } from './state';
@@ -80,7 +79,7 @@ export const breatherHoney = (state: GameState, seconds: number) =>
 /**
  * Runs the breather for `seconds`: the hive at ×2 with no fixing, plus the
  * Tide released over them, which arrives at the Heart as Water qi and becomes
- * honey × the Samekh multiplier × the Water triplicity bonus × the Queen
+ * honey × the Samekh multiplier × what the 🜄 element level makes Water qi worth × the Queen
  * honey multiplier, both of which act only at the Heart (ADR 0001). Release
  * stops once the whole scheduled Tide is out. Breather time is trusted and is
  * not credited.
@@ -91,7 +90,7 @@ export function breathe(state: GameState, b: Breather, seconds: number): GameSta
   const released = mul(b.tide, Math.min(1, elapsed / b.length));
   const releasing = sub(released, b.released);
   const samekh = 1 + (TUNING.paths.Samekh - 1) * strengthOf(state, 'Samekh');
-  const made = add(hive, mul(releasing, samekh * elementBonus(rectifiedLevels(state.hive, state.zodiac), 'Water') * queenMultiplier(state.queen)));
+  const made = add(hive, mul(releasing, samekh * elementWorth(state.elements, 'Water') * queenMultiplier(state.queen)));
   // The hive at ×2 fills the Stone too; the released Tide arrives as Water, never Spirit.
   const filled = fillStone(earn(state, made), breatherSpirit(state, seconds));
   return {

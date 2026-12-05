@@ -56,6 +56,7 @@
  * is drawn the same.
  */
 .zodiac button[aria-disabled='true'],
+.element-levels button[aria-disabled='true'],
 .queen button[aria-disabled='true'],
 .inspector button.buy[aria-disabled='true'] {
   opacity: 0.55;
@@ -72,6 +73,27 @@
   border-style: dashed;
   opacity: 0.35;
 }
+
+/*
+ * The element levels (spec 19): the zodiac's first layer, five equal cells in
+ * one row above the signs, at the table's cell spacing and inset, so their
+ * edges line up. Each reads its symbol and level, as a decan's cell does.
+ */
+.element-levels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin: 0 0.25rem 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.element-levels button {
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--gold);
+  text-align: left;
+  white-space: nowrap;
+}
+
 
 /* A narrow column scrolls the table sideways rather than squeezing a cell past reading. */
 .zodiac-tab {

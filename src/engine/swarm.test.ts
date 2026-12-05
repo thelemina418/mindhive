@@ -114,6 +114,7 @@ const played = (): GameState =>
     conqueredCells(...ORDINARY, SANCTUM.Mercury.cell),
     withHoney(1e6),
     withHoney(5000),
+    acted({ type: 'buyElement', element: 'Fire', max: false, at: 0 }),
     withTide(40),
     withSigns({ Leo: 2 }),
     edited((s) => ({ ...s, royalJelly: D(3), absorbed: { [keyOf(SANCTUM.Venus.cell)]: D(7) }, hive: { ...s.hive, crystals: [keyOf(ORDINARY[0]!)] } })),

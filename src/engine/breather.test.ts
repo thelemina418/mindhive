@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, apply, initialState, plannedBreather, sessionBreather, type Action, type GameState, type Hex, type Variety } from './engine';
 import { hiddenFocus, startFocus } from './focus.test-helper';
 import { laidOut } from './target.test-helper';
-import { all, edited, opened as openedCells, owingReport, scenario, withQueen, withSigns, withTide } from './scenario.test-helper';
+import { all, edited, opened as openedCells, owingReport, scenario, withElements, withQueen, withTide } from './scenario.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
 const B: Hex = { q: 2, r: 0 };
@@ -169,17 +169,17 @@ describe('the end of a breather', () => {
     expect(many.report).toMatchObject({ kind: 'breather', at: T + 600_000, seconds: 600 });
   });
 
-  it('gives the released Tide the Water bonus on top of Samekh, and the hive its bonus at ×2', () => {
-    // Pisces 2: Water ×1.2, its ruler ♃ absent from the hive.
-    const before = withSigns({ Pisces: 2 })(afterFocus(lunaPuzzle()));
+  it('gives the released Tide the 🜄 level on top of Samekh, and the hive its levels at ×2', () => {
+    // 🜄 1: Water qi ×1.25.
+    const before = withElements({ Water: 1 })(afterFocus(lunaPuzzle()));
     const s = advanceTo(take(before), T + 600_000);
-    // 600 s × 1.44 Water honey/s × 1.2 × 2 = 2073.6, plus 1620 Tide × 1.5 × 1.2 = 2916.
-    expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(4989.6);
+    // 600 s × 1.44 Water honey/s × 1.25 × 2 = 2160, plus 1620 Tide × 1.5 × 1.25 = 3037.5.
+    expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(5197.5);
   });
 
-  it('gives the released Tide no Fire bonus: raw qi gets it, the Tide does not', () => {
-    // Aries 1: Fire ×1.1. Sol on A makes 1.6 raw qi/s, ×1.1 = 1.76, ×2 in the breather.
-    const before = all(withTide(1800), withSigns({ Aries: 1 }))(afterFocus(apart()));
+  it('gives the released Tide no raw qi level: raw qi gets it, the Tide, Water, does not', () => {
+    // Raw 1: raw qi ×1.1. Sol on A makes 1.6 raw qi/s, ×1.1 = 1.76, ×2 in the breather.
+    const before = all(withTide(1800), withElements({ Raw: 1 }))(afterFocus(apart()));
     const s = advanceTo(take(before), T + 600_000);
     // 600 s × 1.76 × 2 = 2112, plus 1800 Tide × 1.
     expect(s.honey.sub(before.honey).toNumber()).toBeCloseTo(3912);
