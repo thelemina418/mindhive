@@ -25,7 +25,8 @@ const loaded = (text: string): GameState | null => createSaveStore({ getItem: ()
  * Seed 5's plain player in Citrinitas, as the pace runner left it the first
  * time all seven planets reach a route (its history dropped): crystals laid,
  * Spirit reaching the Heart, Sulphur and ♃ Zeus along the routes. The fullest
- * Citrinitas Heart (#141).
+ * Citrinitas Heart (#141). Saved since as spec 19's migration loads it (#210):
+ * no sign, decan or element levels, the honey they cost refunded.
  */
 function citrinitas(): GameState {
   const state = loaded(readFileSync(join(import.meta.dirname, 'citrinitas-heart.save.json'), 'utf8'));

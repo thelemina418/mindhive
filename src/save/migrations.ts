@@ -7,6 +7,7 @@ import { ZERO } from '../engine/num';
 import { encode } from './codec';
 import { adding, atV19, hiveHoneyOf, sanctumSites, targetsGatedSupernals } from './old-states';
 import { isPlain, type Plain } from './shape';
+import { refundZodiac } from './refund';
 
 /**
  * What is written to storage and exported, as JSON. `state` is the GameState
@@ -377,19 +378,18 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
       },
     };
   },
-  // v30: vows (spec 17, #194). A v29 save had none to take, so it has none
-  // taken, fulfilled or rewarding.
+  // v30: vows (spec 17, #194). A v29 save had none to take, so none taken, fulfilled or rewarding.
   29: (blob) => (isPlain(blob.state) ? { ...blob, version: 30, state: { ...blob.state, vows: { taken: [], fulfilled: [], rewards: [] } } } : { ...blob, version: 30 }),
   // v31: element levels (spec 19, #206). A v30 save had none to buy, so every one is at 0.
   30: (blob) => (isPlain(blob.state) ? { ...blob, version: 31, state: { ...blob.state, elements: {} } } : { ...blob, version: 31 }),
+  // v32: spec 19 (#210). Sign and decan levels are cleared and their honey refunded (`refund.ts`).
+  31: refundZodiac,
 };
 
 /** The first version that saved the Grimoire; an older save's appeared set is recomputed on load. */
 const GRIMOIRE_FROM = 11;
-
 /** The first version that knew the Zodiac; an older save reveals it on load if its honey covers a zodiac level. */
 const ZODIAC_FROM = 14;
-
 /** `game`, read from version `from`, with the Grimoire concepts its version could not have recorded revealed. */
 export function revealUnrecorded(game: GameState, from: number): GameState {
   if (from < GRIMOIRE_FROM) return reveal(game);
