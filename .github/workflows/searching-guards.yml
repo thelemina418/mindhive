@@ -10,6 +10,10 @@
 # reaches the maintainer. The Rubedo guard prints both players' hives to the log.
 #
 # The heap, the timeouts and the measured wall times are in docs/build-log.md (#40).
+#
+# The guards run on Ubicloud, not GitHub's runners (thelemina ADR 0003: long
+# private jobs go there). Set the repo variable GUARD_RUNNER to ubuntu-latest
+# to move them back to GitHub without a commit, e.g. while Ubicloud is down.
 name: searching guards
 
 on:
@@ -53,7 +57,7 @@ jobs:
   guard:
     needs: should-run
     if: needs.should-run.outputs.run == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.GUARD_RUNNER || 'ubicloud-standard-2' }}
     timeout-minutes: 240
     strategy:
       fail-fast: false

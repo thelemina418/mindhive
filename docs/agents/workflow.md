@@ -15,7 +15,7 @@ A new worktree has no `node_modules`. Run `npm ci` first.
 
 **Building test states.** New and touched tests build a `GameState` with `scenario(...steps)` from `src/engine/scenario.test-helper.ts`, not by spreading fields over `initialState()`. Use `edited(fn)` only for a state play can't reach (a raw save shape, an impossible layout); a state play reaches has a step, or gets one.
 
-`npm run test:all` runs both test sets; `deploy.yml` gates on it. The searching player's guards sit in the pace set but skip unless `PACE_SEARCHING=1`; `searching-guards.yml` runs them nightly.
+`npm run test:all` runs both test sets. `deploy.yml` runs only `npm run check` and `npm test` before building, because the master ruleset already requires check, fast and pace to pass on the PR. The searching player's guards sit in the pace set but skip unless `PACE_SEARCHING=1`; `searching-guards.yml` runs them nightly.
 
 A change that moves pace re-derives the tables and re-records the pins; when a spec has several, only one ticket does (**Pace-moving tickets** below). ADR 0005's "How to re-derive" gives the loop, with `npm run pace`'s grid, `--override` and `--print-pins`.
 
@@ -23,7 +23,7 @@ A change that moves pace re-derives the tables and re-records the pins; when a s
 
 ### Checks in CI
 
-`ci.yml` runs the checks on GitHub's runners, off the shared machine. Push your branch and read the results there instead of relying on local runs:
+`ci.yml` runs the checks off the shared machine: check and fast on GitHub's runners, pace on Ubicloud (`PACE_RUNNER`; see [thelemina ADR 0003](https://github.com/thelemina418/thelemina/blob/main/docs/adr/0003-ci-runners-across-projects.md)). Push your branch and read the results there instead of relying on local runs:
 
 | Job | What it runs | Runs on |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ A change that moves pace re-derives the tables and re-records the pins; when a s
 | fast | `npm test` | every push to a `t3/` branch, a PR to master, by hand |
 | pace | `npm run test:pace` | a PR to master, by hand (any branch); **not** on a push |
 
-Pace isn't on every push because each run costs about an hour of billed Actions minutes. Runs from a push and runs by hand on the same branch share one queue, and a newer one cancels the older: trigger pace after your last push, and don't push while it runs. A PR's runs have their own queue, and every push to a branch with an open PR runs all three again, so open the PR when the branch is ready.
+Pace isn't on every push because each run is long and billed. Runs from a push and runs by hand on the same branch share one queue, and a newer one cancels the older: trigger pace after your last push, and don't push while it runs. A PR's runs have their own queue, and every push to a branch with an open PR runs all three again, so open the PR when the branch is ready.
 
 ```sh
 git push origin HEAD                                  # starts check and fast
