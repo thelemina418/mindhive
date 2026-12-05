@@ -10,6 +10,17 @@ import { reachesTarget } from './target';
 import { drainAt } from './walk';
 import type { Route } from './routing';
 
+/** What a chain from the source has made of its cells so far: whether it passes the target, and the share of qi its drains keep. */
+interface Passage {
+  readonly past: boolean;
+  readonly kept: number;
+}
+
+/** A cell's best chain from the source: the cell it comes from (null at the source) and its `Passage`. */
+interface BestChain extends Passage {
+  readonly from: CellKey | null;
+}
+
 /**
  * The shortest chain of occupied cells from `source` to the Heart, or null
  * when there is none. Among chains of equal length it takes, in order: the one
@@ -26,9 +37,9 @@ export function route(hive: Hive, source: Hex, avoid?: Hex): Hex[] | null {
   const steps = (k: CellKey) => cached.get(k) ?? cached.set(k, stepsOf(hexOf(k)).map(keyOf)).get(k)!;
   const goal = keyOf(HEART);
   const passes = (k: CellKey) => !!hive.contents[k] && !(avoid && k === keyOf(avoid));
-  // Breadth-first from the source, level by level, each cell's steps in order: `order` is the order met.
+  // Breadth-first from the source, level by level, each cell's steps in order: `order` is the order met, `metAt` each cell's place in it.
   const depth = new Map<CellKey, number>([[keyOf(source), 0]]);
-  const met = new Map<CellKey, number>([[keyOf(source), 0]]);
+  const metAt = new Map<CellKey, number>([[keyOf(source), 0]]);
   const order: CellKey[] = [keyOf(source)];
   for (let i = 0; i < order.length && !depth.has(goal); i++) {
     const here = order[i]!;
@@ -36,7 +47,7 @@ export function route(hive: Hive, source: Hex, avoid?: Hex): Hex[] | null {
     for (const k of steps(here)) {
       if (depth.has(k) || (k !== goal && !passes(k))) continue;
       depth.set(k, d + 1);
-      met.set(k, order.length);
+      metAt.set(k, order.length);
       order.push(k);
     }
   }
@@ -44,19 +55,19 @@ export function route(hive: Hive, source: Hex, avoid?: Hex): Hex[] | null {
   // Each cell's best chain from the source over the shortest steps into it,
   // ties going to the predecessor met first: with nothing else between them,
   // that is the direction order, the chain plain breadth-first search finds.
-  const best = new Map<CellKey, { from: CellKey | null; past: boolean; kept: number }>();
-  const own = (k: CellKey) => ({ past: reachesTarget(hive, hexOf(k)), kept: 1 - (glyphAt(hive, hexOf(k)) ? drainAt(hive, hexOf(k)) : 0) });
-  const first = own(keyOf(source));
-  best.set(keyOf(source), { from: null, ...first });
+  const best = new Map<CellKey, BestChain>();
+  // The cell's own part of a passage: whether it diverts into the target, and the share its drain keeps.
+  const passageOf = (k: CellKey): Passage => ({ past: reachesTarget(hive, hexOf(k)), kept: 1 - (glyphAt(hive, hexOf(k)) ? drainAt(hive, hexOf(k)) : 0) });
+  best.set(keyOf(source), { from: null, ...passageOf(keyOf(source)) });
   for (const k of order.slice(1)) {
     const d = depth.get(k)!;
-    const mine = k === goal ? { past: false, kept: 1 } : own(k);
-    let chosen: { from: CellKey | null; past: boolean; kept: number } | null = null;
+    const cellPassage: Passage = k === goal ? { past: false, kept: 1 } : passageOf(k);
+    let chosen: BestChain | null = null;
     // The cells one step back, in the order met (links run both ways, `reach.ts`).
     const back = steps(k).filter((p) => p !== goal && depth.get(p) === d - 1 && steps(p).includes(k));
-    for (const p of back.sort((a, b) => met.get(a)! - met.get(b)!)) {
+    for (const p of back.sort((a, b) => metAt.get(a)! - metAt.get(b)!)) {
       const before = best.get(p)!;
-      const here = { from: p, past: before.past || mine.past, kept: before.kept * mine.kept };
+      const here: BestChain = { from: p, past: before.past || cellPassage.past, kept: before.kept * cellPassage.kept };
       if (!chosen || better(here, chosen)) chosen = here;
     }
     best.set(k, chosen!);
@@ -67,7 +78,7 @@ export function route(hive: Hive, source: Hex, avoid?: Hex): Hex[] | null {
 }
 
 /** Whether chain `a` beats chain `b` of equal length: past the target first, then less drained. */
-function better(a: { past: boolean; kept: number }, b: { past: boolean; kept: number }): boolean {
+function better(a: Passage, b: Passage): boolean {
   if (a.past !== b.past) return a.past;
   return a.kept > b.kept * (1 + 1e-12);
 }

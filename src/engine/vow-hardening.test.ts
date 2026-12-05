@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { keyOf, neighbours, TUNING, type GameState, type Hex } from './engine';
 import { D } from './num';
-import { acted, cleared, conquered, edited, inBivouac, scenario, throughBivouac, unsealed, vowed, vowsSetAside, type Step } from './scenario.test-helper';
+import { acted, cleared, conquered, edited, holding, inBivouac, scenario, throughBivouac, unsealed, vowed, vowsSetAside, type Step } from './scenario.test-helper';
 
 /** The qliphah conquered (NE of the Heart; E is an opening cell). */
 const E: Hex = { q: 1, r: -1 };
@@ -79,6 +79,20 @@ describe('Hardening: the fulfilled reward', () => {
     const full = edited((s) => ({ ...s, absorbed: { ...s.absorbed, [keyOf(NE)]: D(resistanceAt(s, NE)) } }))(rewarded());
     const after = conquered(E)(full);
     expect(after.absorbed[keyOf(NE)]!.toNumber()).toBeCloseTo(resistanceAt(after, NE), 6);
+  });
+
+  it('conquers a bordering qliphah at once when the weakening leaves it no more resistance than the qi it holds', () => {
+    // NE took qi as an earlier target, then the hive turned to E: weakened past what NE holds, it falls with E.
+    const held = holding(NE, (1 + TUNING.vows.Hardening.weaken) / 2)(rewarded());
+    const after = conquered(E)(held);
+    expect(after.hive.cells[keyOf(NE)]).toEqual({ kind: 'open' });
+    expect(after.hive.conquered).toContain(keyOf(NE));
+    expect(after.absorbed[keyOf(NE)]).toBeUndefined();
+  });
+
+  it('leaves a bordering qliphah sealed when the weakening leaves it more resistance than the qi it holds', () => {
+    const held = holding(NE, TUNING.vows.Hardening.weaken / 2)(rewarded());
+    expect(conquered(E)(held).hive.cells[keyOf(NE)]?.kind).toBe('sealed');
   });
 
   it('hardship and reward together cancel to their product', () => {

@@ -3128,3 +3128,17 @@ The chosen table, searching:
 | searching | 42 | 0.8h | 0.8h | 5.8h | 0.8h | 0.8h | 4.2h | 7.5h | 0.8h | 8.3h | 14.2h, hive 2 ✗ | 20.8h, hive 3 | 48.3h ✗ | 49.2h, hive 6 ✗ | 49.2h, hive 6 |
 
 ✗ outside the milestone’s window, or not reached by the run’s end once past it.
+
+### Spec 17 review fixes
+
+**Review fixes**
+
+- **`CellState`'s docstring** (`hive.ts`) no longer says a resistance never changes: it is set when the hive is made and changed only by Hardening as a neighbour falls (#196).
+- **GLOSSARY Resistance**: qi beyond a resistance is lost unless Regrowth's reward carries it on to the next target (#195).
+- **`mechanics-albedo.md`**: Thoth's and Helios's tie-break lines now put the route past the target, then the least drained, before adjacent-before-jump/line and direction order, as `mechanics-nigredo.md` does (#186).
+- **`nextDignity`** returns `DignityStep`, never null, and says why: today's curve has no last step. `PlanetStanding`'s `next` keeps `| null` for #192's steps.
+- **Test states**: `dignity.test.tsx` builds Dignity with `withDignity`; `vow-weight.test.ts` uses `withQueen` and a named `edited` step for the reward taken away; `migrations.vows.test.ts` builds its save shape with `edited`.
+- **`withConduit` and `conduitAllowance`** take the vows' rewards with no default, so no caller can drop Wards' Conduit. `hiveRates` takes `vows` as required: every `GameState` has it; `Judged` and the targeting helpers' `Pick`s (`divertedInto`, `targetingIfDiverted`, `nextAutoTarget`, `autoTargeted`) now name it. Runtime unchanged: callers already passed whole states.
+- **Hardening's reward conquers a qliphah it fills**: when `weaken` lowers a bordering qliphah's resistance to or below the qi it holds, `conquer` conquers it at once (`filledBy`), as the target falls on meeting its resistance, and its own fall weakens its neighbours in turn. Only cells a vow filled count, so a hive with no vow (and Mem's capped cells) conquers as before; pace cannot move.
+- **Wards' "glyphs diverting"**: verified only glyphs divert (`walk.ts` sets `diverted` only on a glyph's cell), so a Conduit on the route beside a ward is not counted; a test pins it. No code change.
+- **Cleanups, behaviour unchanged**: `wardsOf` reuses `isWarded`; `RING_SPREAD` names `warded()`'s 7919; `route()` names `Passage` and `BestChain`, with `passageOf`, `cellPassage` and `metAt` for `own`, `mine` and `met`; `found()` leaves putting the rewards in effect for the hive to `foundedHive`; the `ModeKey` comment names the Stones, the tithe and the vow factor; `Grimoire.tsx`'s `},  Vows: {` and a double blank line in `state.ts` fixed.

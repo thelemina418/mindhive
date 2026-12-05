@@ -41,9 +41,11 @@ export interface DignityStep {
 /**
  * The next step past `hours` of Dignity: the next tenth of its multiplier and
  * the hours it is reached at (×1.1 at 1 h, ×1.2 at 3 h, ×1.3 at 7 h with
- * k = 0.1), or null once there is none. The inverse of `dignityFactor`.
+ * k = 0.1). The inverse of `dignityFactor`. The curve has no last step, so
+ * there is always a next; when Dignity rises in steps (#192) the last will
+ * have none, which `PlanetStanding`'s `next` already allows (null).
  */
-export function nextDignity(hours: number): DignityStep | null {
+export function nextDignity(hours: number): DignityStep {
   const perStep = DIGNITY_STEP / TUNING.dignity.k;
   const reached = hours > 0 ? Math.floor(Math.log2(1 + hours) / perStep + 1e-9) : 0;
   const n = reached + 1;

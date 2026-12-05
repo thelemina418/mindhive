@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createSaveStore, SAVE_VERSION } from './store';
 import { fakeStorage, KEY, played } from './store.test-helper';
 import { initialState, NO_VOWS, type GameState } from '../engine/engine';
+import { edited } from '../engine/scenario.test-helper';
 
 const load = (text: string): GameState | null => createSaveStore(fakeStorage({ [KEY]: text })).load();
 
@@ -13,7 +14,8 @@ const v29 = (state: GameState): string => {
   return JSON.stringify({ ...blob, version: 29 });
 };
 
-const vowed: GameState = { ...played, vows: { taken: ['Weight', 'Regrowth'], fulfilled: ['Weight'], rewards: ['Weight'] } };
+/** `played` with vows taken, fulfilled and rewarding, and nothing else changed: a save shape for the migration, which no play reaches. */
+const vowed: GameState = edited((s) => ({ ...s, vows: { taken: ['Weight', 'Regrowth'], fulfilled: ['Weight'], rewards: ['Weight'] } }))(played);
 
 describe('vows in a save', () => {
   it('is in every version written since 30', () => {

@@ -88,11 +88,11 @@ export function queenEffect(queen: QueenLevels, item: QueenItem): Num {
  * good once ☿ is unsealed, plus the Queen row's Conduit level, plus the Wards
  * vow's reward while it acts in the hive (`rewards`, spec 17, #197).
  */
-export const conduitAllowance = (unsealed: readonly Planet[], queen: QueenLevels, rewards: readonly VowId[] = []): number =>
+export const conduitAllowance = (unsealed: readonly Planet[], queen: QueenLevels, rewards: readonly VowId[]): number =>
   (unsealed.includes('Mercury') ? 1 : 0) + levelOf(queen, 'conduit') + (rewards.includes('Wards') ? TUNING.vows.Wards.conduit : 0);
 
 /** `allowance` with its Conduits set to `conduitAllowance`; the very same allowance when that is none. */
-export function withConduit(allowance: Allowance, unsealed: readonly Planet[], queen: QueenLevels, rewards: readonly VowId[] = []): Allowance {
+export function withConduit(allowance: Allowance, unsealed: readonly Planet[], queen: QueenLevels, rewards: readonly VowId[]): Allowance {
   const conduit = conduitAllowance(unsealed, queen, rewards);
   if (conduit === 0) return allowance;
   return { ...allowance, sigils: { ...allowance.sigils, Conduit: conduit } };

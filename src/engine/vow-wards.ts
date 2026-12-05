@@ -11,6 +11,9 @@ import type { GameState } from './state';
 import { TUNING } from './tuning';
 import type { VowDef } from './vows';
 
+/** A prime each ring's index is scaled by before the seed picks its ward, so rings of the same size don't ward the same place. */
+const RING_SPREAD = 7919;
+
 /**
  * `hive` with one qliphah warded in each ring out to its radius: an ordinary
  * one (no sanctum, no shell), chosen from the ring's in `cellsWithin` order
@@ -26,7 +29,7 @@ function warded(hive: Hive, state: GameState): Hive {
       .map(keyOf)
       .filter((k) => !special.has(k) && cells[k]?.kind === 'sealed');
     if (ordinary.length === 0) continue;
-    const k = ordinary[(state.seed + r * 7919) % ordinary.length]!;
+    const k = ordinary[(state.seed + r * RING_SPREAD) % ordinary.length]!;
     const cell = cells[k];
     if (cell?.kind === 'sealed') cells[k] = { ...cell, ward: true };
   }
@@ -36,17 +39,14 @@ function warded(hive: Hive, state: GameState): Hive {
 /** The warded qliphoth still standing, nearest the Heart first (in `cellsWithin` order). */
 export const wardsOf = (hive: Hive): CellKey[] =>
   cellsWithin(hive.maxRadius)
-    .map(keyOf)
-    .filter((k) => {
-      const c = hive.cells[k];
-      return c?.kind === 'sealed' && c.ward === true;
-    });
+    .filter((c) => isWarded(hive, c))
+    .map(keyOf);
 
 /** Whether the qliphah at `cell` is warded. */
-export const isWarded = (hive: Hive, cell: Hex): boolean => {
+export function isWarded(hive: Hive, cell: Hex): boolean {
   const c = hive.cells[keyOf(cell)];
   return c?.kind === 'sealed' && c.ward === true;
-};
+}
 
 /**
  * Whether the ward at `cell` turns away the qi `diverting` glyphs divert into
