@@ -3,7 +3,7 @@
  * the map draws. None by default; a path is drawn while a highlighted cell
  * lies on it, or while its own letter is highlighted.
  */
-import { CATALOGUE, keyOf, levelFor, pathCells, type ActivePath, type CellKey, type Hex, type Hive, type LevelledQi, type PathName, type Planet, type Route } from '../engine/engine';
+import { CATALOGUE, keyOf, levelFor, pathCells, signInfo, type ActivePath, type CellKey, type Hex, type Hive, type LevelledQi, type PathName, type Planet, type Route, type Sign } from '../engine/engine';
 
 /**
  * The active paths `cell` lies on: as an end (one of a link's cells, the
@@ -30,10 +30,13 @@ export function highlightedPaths(hive: Hive, paths: readonly ActivePath[], { cel
 
 /**
  * A readout hovered, highlighting what it acts on (spec 18, #205): a
- * planet's Dignity, on its glyphs; or an element level (spec 19), on the
- * qi arriving at the Heart with its element.
+ * planet's Dignity, on its glyphs; an element level (spec 19), on the
+ * qi arriving at the Heart with its element; or a sign (#211), by its modality.
  */
-export type Readout = { readonly kind: 'dignity'; readonly planet: Planet } | { readonly kind: 'element'; readonly element: LevelledQi };
+export type Readout =
+  | { readonly kind: 'dignity'; readonly planet: Planet }
+  | { readonly kind: 'element'; readonly element: LevelledQi }
+  | { readonly kind: 'sign'; readonly sign: Sign };
 
 /** What a readout acts on: its glyphs, the routes through them (by source), and the cells those routes carry qi along. */
 export interface ActsOn {
@@ -50,10 +53,11 @@ const ofPlanet = (planet: Planet, content: Hive['contents'][CellKey] | undefined
  * cells they carry qi along. Dignity: the planet's glyphs and every route
  * through one, which it multiplies once. An element level: every route whose
  * qi arrives at the Heart with its element (raw qi's: untinted), and on them
- * the glyphs tinting it so, or for raw qi their sources.
+ * the glyphs tinting it so, or for raw qi their sources. A sign: see `bySign`.
  */
 export function actsOn(hive: Hive, routes: readonly Route[], readout: Readout): ActsOn {
-  const { glyphs, through } = readout.kind === 'dignity' ? byPlanet(hive, routes, readout.planet) : byElement(hive, routes, readout.element);
+  const { glyphs, through } =
+    readout.kind === 'dignity' ? byPlanet(hive, routes, readout.planet) : readout.kind === 'element' ? byElement(hive, routes, readout.element) : bySign(hive, routes, readout.sign);
   return {
     glyphs,
     routes: new Set(through.map((r) => keyOf(r.source))),
@@ -76,4 +80,31 @@ function byElement(hive: Hive, routes: readonly Route[], element: LevelledQi) {
   };
   const glyphs = new Set(through.flatMap((r) => (element === 'Raw' ? [keyOf(r.source)] : (r.cells ?? []).map(keyOf).filter(tints))));
   return { glyphs, through };
+}
+
+/**
+ * Where a sign acts (#211), by its modality (#207), on each route the cells
+ * it acts at: cardinal, each glyph tinting its element (one already over
+ * Spirit adds nothing); fixed, where the route first takes its element's
+ * tint, the route carrying it on; mutable, where its element's qi is tinted
+ * another (Spirit too). Its routes are those with such a cell.
+ */
+function bySign(hive: Hive, routes: readonly Route[], sign: Sign) {
+  const { element, modality } = signInfo(sign);
+  const tinting = (k: CellKey) => {
+    const content = hive.contents[k];
+    return content?.kind === 'glyph' && CATALOGUE[content.variety].tint === element;
+  };
+  const at = ({ cells, tints }: Route): CellKey[] => {
+    if (!cells || !tints) return [];
+    const keys = cells.map(keyOf);
+    if (modality === 'cardinal') return keys.filter((k, i) => tints[i] === element && tinting(k));
+    if (modality === 'fixed') {
+      const first = tints.indexOf(element);
+      return first < 0 ? [] : [keys[first]!];
+    }
+    return keys.filter((_, i) => i > 0 && tints[i - 1] === element && tints[i] !== element && tints[i] !== null);
+  };
+  const acting = routes.map((r) => [r, at(r)] as const).filter(([, cells]) => cells.length > 0);
+  return { glyphs: new Set(acting.flatMap(([, cells]) => cells)), through: acting.map(([r]) => r) };
 }

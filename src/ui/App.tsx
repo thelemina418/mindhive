@@ -289,6 +289,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
                   onSelectDecan={(decan) => (inspected.value = decan)}
                   onPreview={glimpse}
                   onElementHover={(element) => hoveredReadout && (hoveredReadout.value = element && { kind: 'element', element })}
+                  onSignHover={(sign) => hoveredReadout && (hoveredReadout.value = sign && { kind: 'sign', sign })}
                   decans={shows.has('decans')}
                   selected={selected !== null && (isElementLevel(selected) || isSign(selected) || isDecan(selected)) ? selected : null}
                 />

@@ -23,6 +23,8 @@ export interface ZodiacTabProps {
   decans?: boolean;
   /** Hovers an element level's row with a mouse or pen, and null as it leaves: the map highlights what it acts on (spec 18, spec 19). */
   onElementHover?: (element: LevelledQi | null) => void;
+  /** Hovers an open sign's cell with a mouse or pen, and null as it leaves: the map highlights what it acts on, by its modality (#211). */
+  onSignHover?: (sign: Sign | null) => void;
   /** The element level, sign or decan selected in the Inspector, which a tap on touch buys (spec 16). */
   selected?: ZodiacItem | null;
 }
@@ -132,7 +134,7 @@ function buyCell(enabled: boolean, selected: boolean, select: () => void, buy: (
  * honey buys now, `♌ Leo · 3 · 879 · ×2`; a decan, priced in the Inspector, has none. Gold and ground only: hue is
  * reserved for elements.
  */
-export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, onPreview, onElementHover, decans = false, selected = null }: ZodiacTabProps) {
+export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, onPreview, onElementHover, onSignHover, decans = false, selected = null }: ZodiacTabProps) {
   // Producing, nothing is bought: the levels the honey buys now stand beside each price.
   const counts = state.session.mode === 'tending' ? null : affordableCounts(state);
   return (
@@ -179,12 +181,16 @@ export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, onPre
                       data-sign={sign.name}
                       class={open ? (signRectified(state.hive, sign.name) ? 'rectified' : undefined) : 'sealed'}
                       aria-label={open ? (decans ? openCell(true).replace(`${signGlyph(sign.name)} `, '') : undefined) : sign.name}
-                      {...buyCell(
-                        buys(state, sign.name),
-                        selected === sign.name,
-                        () => onSelect(sign.name),
-                        (max) => dispatch({ type: 'buySign', sign: sign.name, max, at: now() }),
-                        (on) => onPreview?.(on ? sign.name : null),
+                      {...hovered(
+                        buyCell(
+                          buys(state, sign.name),
+                          selected === sign.name,
+                          () => onSelect(sign.name),
+                          (max) => dispatch({ type: 'buySign', sign: sign.name, max, at: now() }),
+                          (on) => onPreview?.(on ? sign.name : null),
+                        ),
+                        sign.name,
+                        open ? onSignHover : undefined,
                       )}
                     >
                       {cellText(open ? openCell(!decans) : signGlyph(sign.name))}
@@ -207,16 +213,16 @@ export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, onPre
 }
 
 /**
- * An element level's cell, `cell`'s props with its hover: `buyCell`'s preview,
+ * An element level's or open sign's cell, `cell`'s props with its hover: `buyCell`'s preview,
  * then, for a mouse or pen (touch has no hover), the map's highlight of what it acts on.
  */
-function hovered(cell: ReturnType<typeof buyCell>, element: LevelledQi, onHover: ((element: LevelledQi | null) => void) | undefined) {
+function hovered<T extends LevelledQi | Sign>(cell: ReturnType<typeof buyCell>, item: T, onHover: ((item: T | null) => void) | undefined) {
   if (!onHover) return cell;
   return {
     ...cell,
     onPointerEnter: (e?: { pointerType?: string }) => {
       cell.onPointerEnter();
-      if (e?.pointerType !== 'touch') onHover(element);
+      if (e?.pointerType !== 'touch') onHover(item);
     },
     onPointerLeave: () => {
       cell.onPointerLeave();
