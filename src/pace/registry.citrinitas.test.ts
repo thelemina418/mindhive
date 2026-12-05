@@ -161,11 +161,13 @@ describe('the Citrinitas arc (#30, #31, #37, #48)', () => {
     // 58.3–62.5h, the Abyss crossed at 131.7–143.3h in hive 12 or 13; seed 5 crosses at the tending it reaches it.
     // Re-recorded by #186 (equal routes prefer the one past the target; Albedo re-derived, saturnJelly 410): ♄
     // unsealed at 56.7–60.8h, the Abyss crossed at 132.5–140.8h in hives 11–14 (docs/build-log.md, #186).
-    1: { minutes: [3550, 7800, 8150, 8350], hive: 13 },
-    4: { minutes: [3400, 7450, 7850, 8000], hive: 12 },
-    5: { minutes: [3650, 4350, 7750, 7950], hive: 11 },
-    7: { minutes: [3650, 7750, 8050, 8450], hive: 12 },
-    42: { minutes: [3550, 7250, 8000, 8000], hive: 14 },
+    // Re-recorded by #186's pace fixes (♄ ×200, saturnJelly 395): ♄ unsealed at 57.5–62.5h, back inside 57–63h on
+    // every seed, the Abyss crossed at 132.5–140.0h in hives 11–14 (docs/build-log.md, #186).
+    1: { minutes: [3700, 4500, 8200, 8200], hive: 14 },
+    4: { minutes: [3650, 7500, 7900, 8050], hive: 12 },
+    5: { minutes: [3450, 6950, 7700, 7950], hive: 11 },
+    7: { minutes: [3750, 7750, 8050, 8400], hive: 12 },
+    42: { minutes: [3700, 7300, 8050, 8050], hive: 14 },
   } as const;
 
   // Skipped from #110 (spec 13, the bivouac) to #125 (paths by contact), when seed 5 crossed at 153.3h; restored by
@@ -234,11 +236,12 @@ describe('the Rubedo milestones with the derived tables (#63)', () => {
     // Re-recorded by #136 (the hive always has a target; Albedo re-derived, abyssJelly 1 230, Red at 2900): the Stone
     // at 251.7–261.7h.
     // Re-recorded by #186 (equal routes prefer the one past the target; Albedo re-derived): the Stone at 244.2–260.8h.
-    1: { minutes: [8350, 8400, 8500, 8350, 10750, 13900, 15150, 15150], hives: [13, 14, 14, 13, 16, 19, 20, 20] },
-    4: { minutes: [8000, 8050, 8150, 8000, 10550, 13300, 15400, 15400], hives: [12, 13, 13, 12, 15, 18, 20, 20] },
-    5: { minutes: [7950, 8000, 8100, 7950, 10700, 13600, 14750, 14750], hives: [11, 12, 12, 11, 15, 18, 19, 19] },
-    7: { minutes: [8450, 8500, 8600, 8450, 11750, 14400, 15650, 15650], hives: [12, 13, 13, 12, 16, 19, 20, 20] },
-    42: { minutes: [8000, 8050, 8150, 8000, 10150, 13550, 14650, 14650], hives: [14, 15, 15, 14, 17, 20, 21, 21] },
+    // Re-recorded by #186's pace fixes (♄ ×200, saturnJelly 395): the Stone at 243.3–255.8h.
+    1: { minutes: [8200, 8250, 8350, 8200, 10400, 12950, 15350, 15350], hives: [14, 15, 15, 14, 17, 20, 22, 22] },
+    4: { minutes: [8050, 8100, 8200, 8050, 11050, 13000, 14950, 14950], hives: [12, 13, 13, 12, 16, 18, 20, 20] },
+    5: { minutes: [7950, 8000, 8100, 7950, 10900, 13500, 14600, 14600], hives: [11, 12, 12, 11, 15, 18, 19, 19] },
+    7: { minutes: [8400, 8450, 8550, 8400, 10450, 14150, 15350, 15350], hives: [12, 13, 13, 12, 15, 19, 20, 20] },
+    42: { minutes: [8050, 8100, 8200, 8050, 10400, 13650, 14900, 14900], hives: [14, 15, 15, 14, 17, 20, 21, 21] },
   } as const;
 
   it('holds the derived Rubedo table: ring 5 at ×2.5 ring 4, the stages, their royal jelly, growth and multiplier', () => {

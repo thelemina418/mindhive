@@ -26,6 +26,8 @@ Spec 16 (#135, #136) changed the plain player twice, and each time the tables we
 
 Spec 17 (#194) added vows, hardships taken in the bivouac for more royal jelly. The plain player never takes a vow, as it never tithes above Light, so no vow moves a table; the vows' multipliers are checked with reported searching-player runs only.
 
+Spec 17's routing tie-break (#186), under which equal routes prefer the one past the target, sped Albedo up, and its table was re-derived twice. The first table left seed 4's ♄ a cycle early. In the second, ♄'s own multiple, which #186 had found could not move that seed, became the lever. Every seed maps ♄ in a hive founded at about the same hour, so `saturnJelly` cannot separate a hive that takes ♄ in 6h from one that takes 12h. At ×200 of ring 3, ♄ holds the fast hive back. Rings 2 and 3 (53 500 and 43 000) set where each seed's hives end, so the slower hives still take ♄ inside 57–63h (`docs/build-log.md`, #186).
+
 ## How to re-derive
 
 When a spec has several pace-moving tickets, only one re-derives: see **Pace-moving tickets** in `docs/agents/workflow.md`.
