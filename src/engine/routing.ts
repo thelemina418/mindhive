@@ -10,7 +10,7 @@ import { activePaths, MALKUTH_RING, type ActivePath } from './paths';
 import { flowAlong, type ConquestFactors, type WalkContext, type WalkFactor } from './walk';
 import { meetingsOf, spiritForms, widened } from './meeting';
 import { intoTheHeart, type Walked } from './heart';
-import { nearestRouteTail, pulledRoute, route } from './route-finding';
+import { nearestRouteTail, pulledRoute, route, routeCells } from './route-finding';
 import { elementBonus, rulerMultiplier } from './zodiac';
 import { planetRectification, rectifiedLevels } from './rectified';
 import { queenConquest, queenMultiplier } from './queen';
@@ -170,6 +170,8 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
   const bySource: Record<CellKey, Num> = {};
   // Every walk is found first, so the meetings are read from all of them in one pass.
   const routes: Route[] = [];
+  // What routing reads of each cell, worked out once for every source's route on this hive.
+  const shared = routeCells(hive);
   const walks: Walk[] = [];
   const stranded: { source: Hex; emitted: Num; issued: Num; atEmission: Noted[] }[] = [];
   const records: WalkRecord[] = [];
@@ -188,7 +190,7 @@ function compute(hive: Hive, zodiac: SignLevels, queenLevels: QueenLevels, decan
       { factor: 'Heh', ratio: heh },
     ];
     const issued = mul(base, multiplier);
-    const cells = pulledRoute(hive, source) ?? route(hive, source);
+    const cells = pulledRoute(hive, source, shared) ?? route(hive, source, undefined, shared);
     bySource[k] = ZERO;
     // A stranded source makes nothing (ADR-0001), unless Nun decays its qi into a route.
     if (!cells) stranded.push({ source, emitted, issued, atEmission });

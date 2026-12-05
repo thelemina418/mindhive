@@ -89,11 +89,7 @@ const settle = (state: GameState): GameState => reveal(revealDecans(fulfil(state
  */
 export const apply = (state: GameState, action: Action): GameState => settle(applyAction(state, action));
 
-/**
- * What `action` would change the honey/s in a focus session by (`focusHoney`),
- * applied to `state` as it stands: negative for a loss, zero for an action
- * refused or one that changes no route.
- */
+/** What `action` would change the honey/s in a focus session by (`focusHoney`): negative for a loss, zero if refused or no route changes. */
 export const focusHoneyGain = (state: GameState, action: Action): Num => sub(focusHoney(apply(state, action)), focusHoney(state));
 
 function applyAction(state: GameState, action: Action): GameState {

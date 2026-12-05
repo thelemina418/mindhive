@@ -22,6 +22,38 @@ interface BestChain extends Passage {
 }
 
 /**
+ * What routing reads of each cell of one hive, worked out once and shared by
+ * every route found on it (spec 17 review: the tie-break made each route read
+ * every cell it met afresh, and the searching player's pace runs timed out).
+ * Make one per hive, as `hiveRates` does; a route found with none makes its own.
+ */
+export interface RouteCells {
+  /** The cells a chain may step to next from a cell (`stepsOn`). */
+  readonly steps: (k: CellKey) => readonly CellKey[];
+  /** The cell's own part of a passage: whether it diverts into the target, and the share its drain keeps. */
+  readonly passage: (k: CellKey) => Passage;
+}
+
+/** Fresh `RouteCells` for `hive`, each answer worked out on first asking. */
+export function routeCells(hive: Hive): RouteCells {
+  const stepsOf = stepsOn(hive);
+  const steps = new Map<CellKey, CellKey[]>();
+  const passages = new Map<CellKey, Passage>();
+  return {
+    steps: (k) => steps.get(k) ?? steps.set(k, stepsOf(hexOf(k)).map(keyOf)).get(k)!,
+    passage: (k) => {
+      let p = passages.get(k);
+      if (!p) {
+        const c = hexOf(k);
+        p = { past: reachesTarget(hive, c), kept: 1 - (glyphAt(hive, c) ? drainAt(hive, c) : 0) };
+        passages.set(k, p);
+      }
+      return p;
+    },
+  };
+}
+
+/**
  * The shortest chain of occupied cells from `source` to the Heart, or null
  * when there is none. Among chains of equal length it takes, in order: the one
  * past the target (through a glyph that diverts into it, `reachesTarget`);
@@ -31,10 +63,8 @@ interface BestChain extends Passage {
  * one. The `avoid` cell, if given, is treated as empty. A jump across one
  * empty cell (Thoth) is one step, and the cell jumped is not on the route.
  */
-export function route(hive: Hive, source: Hex, avoid?: Hex): Hex[] | null {
-  const stepsOf = stepsOn(hive);
-  const cached = new Map<CellKey, CellKey[]>();
-  const steps = (k: CellKey) => cached.get(k) ?? cached.set(k, stepsOf(hexOf(k)).map(keyOf)).get(k)!;
+export function route(hive: Hive, source: Hex, avoid?: Hex, cells: RouteCells = routeCells(hive)): Hex[] | null {
+  const { steps, passage: passageOf } = cells;
   const goal = keyOf(HEART);
   const passes = (k: CellKey) => !!hive.contents[k] && !(avoid && k === keyOf(avoid));
   // Breadth-first from the source, level by level, each cell's steps in order: `order` is the order met, `metAt` each cell's place in it.
@@ -56,8 +86,6 @@ export function route(hive: Hive, source: Hex, avoid?: Hex): Hex[] | null {
   // ties going to the predecessor met first: with nothing else between them,
   // that is the direction order, the chain plain breadth-first search finds.
   const best = new Map<CellKey, BestChain>();
-  // The cell's own part of a passage: whether it diverts into the target, and the share its drain keeps.
-  const passageOf = (k: CellKey): Passage => ({ past: reachesTarget(hive, hexOf(k)), kept: 1 - (glyphAt(hive, hexOf(k)) ? drainAt(hive, hexOf(k)) : 0) });
   best.set(keyOf(source), { from: null, ...passageOf(keyOf(source)) });
   for (const k of order.slice(1)) {
     const d = depth.get(k)!;
@@ -90,10 +118,11 @@ function better(a: Passage, b: Passage): boolean {
  * source, so the source's glyph applies once; without one she cannot pull it.
  * The first Aphrodite able to pull, in E, NE, NW, W, SW, SE order, wins.
  */
-export function pulledRoute(hive: Hive, source: Hex): Hex[] | null {
+export function pulledRoute(hive: Hive, source: Hex, cells: RouteCells = routeCells(hive)): Hex[] | null {
   for (const n of neighbours(source)) {
     if (!glyphAt(hive, n)?.pulls) continue;
-    const hers = route(hive, n, source);
+    // Her route avoids the source, which changes only which cells pass, never what a cell is, so the shared cells hold.
+    const hers = route(hive, n, source, cells);
     if (hers) return [source, ...hers];
   }
   return null;
