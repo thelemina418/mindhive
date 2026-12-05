@@ -281,6 +281,12 @@ export const withTide =
   (s) =>
     derived({ ...s, tide: D(tide) });
 
+/**
+ * Stands in for the first swarm, keeping this hive: the arc is Albedo (or
+ * later), so the signs whose rulers are unsealed open (spec 19, #207).
+ */
+export const inAlbedo: Step = (s) => derived({ ...s, swarms: Math.max(1, s.swarms) });
+
 /** Stands in for honey spent on the zodiac: each sign at the level given. */
 export const withSigns =
   (levels: SignLevels): Step =>

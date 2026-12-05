@@ -8,6 +8,7 @@ import { findAll } from './vnode.test-helper';
 import { D } from '../engine/num';
 import { advanceTo, apply, initialState, reveal, type Action, type GameState, type Hex } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';
+import { inAlbedo } from '../engine/scenario.test-helper';
 
 type Node = VNode<Record<string, unknown> & { children?: unknown }>;
 const hasClass = (name: string) => (n: Node) => String(n.props.class ?? '').split(' ').includes(name);
@@ -27,7 +28,8 @@ const ui = (state: GameState) => {
   });
   return { all: (match: (n: Node) => boolean) => findAll(tree, match) };
 };
-const withSolOnA = () => apply(initialState(), { type: 'place', variety: 'Sol', cell: A, at: 0 });
+/** Sol on A, in Albedo where the signs open (#207). */
+const withSolOnA = () => apply(inAlbedo(initialState()), { type: 'place', variety: 'Sol', cell: A, at: 0 });
 
 describe('the focus panel', () => {
   /** Sol on A, focus begun at 0, with `honey`. */

@@ -1,7 +1,8 @@
 /** Zodiac auto-buy (spec 07, #23): Citrinitas buys element levels itself as honey is credited (spec 19). */
 import { describe, expect, it } from 'vitest';
-import { advanceTo, apply, buyCheapest, cheapestElementLevels, decanCost, DECANS, initialState, type GameState } from './engine';
-import { D, div, gt, gte, pow, toNumber } from './num';
+import { advanceTo, apply, buyCheapest, cheapestElementLevels, decanCost, DECANS, initialState, signCost, signOpen, SIGNS, type GameState, type Sign } from './engine';
+import { buySign } from './zodiac';
+import { D, div, gt, gte, pow, toNumber, type Num } from './num';
 import { hiddenFocus, startFocus } from './focus.test-helper';
 import { buyElement } from './elements';
 import { budget } from '../test-budget';
@@ -13,12 +14,18 @@ const citrinitas = (state: GameState = initialState()): GameState => ({ ...state
 const focusing = (state: GameState, honey: number): GameState => ({ ...startFocus(state, 0), honey: D(honey) });
 
 describe('zodiac auto-buy', () => {
-  it('in Citrinitas, buys at a visible session end one level at a time, cheapest first, ties in the element levels’ order, until none is affordable', () => {
-    // Raw qi for 50 (next 80), then 🜂, 🜄 and raw tie at 80 and 🜂 comes first; 70 left is short of 80.
-    // No sign: a sign has no effect until it acts by its modality (#207).
+  it('in Citrinitas, buys at a visible session end one level at a time of an element level or open sign, cheapest first, element levels then zodiac order on a tie, until none is affordable', () => {
+    // Raw qi and ♌ tie at 50: raw qi first, then ♌ (next 80 each). Then 🜂, 🜄, raw qi, ♋ and ♌ tie at 80
+    // and 🜂 comes first; 20 left is short of 50. Signs act by their modality (#207).
     const ended = apply(focusing(citrinitas(), 200), { type: 'endFocus', at: 1 });
     expect(ended.elements).toEqual({ Raw: 1, Fire: 1 });
-    expect(toNumber(ended.honey)).toBeCloseTo(70);
+    expect(ended.zodiac).toEqual({ Leo: 1 });
+    expect(toNumber(ended.honey)).toBeCloseTo(20);
+  });
+
+  it('buys no sign that is not open: none before its ruler is unsealed', () => {
+    const ended = apply(focusing(citrinitas(), 1e9), { type: 'endFocus', at: 1 });
+    expect(Object.keys(ended.zodiac).sort()).toEqual(['Aquarius', 'Cancer', 'Capricorn', 'Leo']);
   });
 
   it('buys at a breather ending, early or by itself', () => {
@@ -102,13 +109,16 @@ describe('setAutoBuy', () => {
 describe('auto-buy past e308 (Multiplicatio, #54)', () => {
   /** Every sign open, holding 10^`e` honey, in tending. */
   const rich = (e: number): GameState => ({ ...citrinitas(), unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'], honey: pow(10, e) });
-  /** The rule bought one level at a time, as the auto-buy states it. */
+  /** The rule bought one level at a time, as the auto-buy states it: the cheapest element level or open sign, element levels first on a tie. */
   const oneByOne = (state: GameState): GameState => {
     let s = state;
     for (;;) {
-      const [cheapest] = cheapestElementLevels(s);
-      if (!cheapest || !gte(s.honey, cheapest.cost)) return s;
-      s = buyElement(s, cheapest.element);
+      const [element] = cheapestElementLevels(s);
+      const sign = SIGNS.filter((x) => signOpen(s, x.name)).map((x) => ({ sign: x.name, cost: signCost(s, x.name)! })).reduce<{ sign: Sign; cost: Num } | null>((a, o) => (a === null || o.cost.lt(a.cost) ? o : a), null);
+      const buySignNext = sign !== null && sign.cost.lt(element!.cost);
+      const cost = buySignNext ? sign.cost : element!.cost;
+      if (!gte(s.honey, cost)) return s;
+      s = buySignNext ? buySign(s, sign.sign) : buyElement(s, element!.element);
     }
   };
 
@@ -117,6 +127,7 @@ describe('auto-buy past e308 (Multiplicatio, #54)', () => {
     const bought = buyCheapest(s);
     const slow = oneByOne(s);
     expect(bought.elements).toEqual(slow.elements);
+    expect(bought.zodiac).toEqual(slow.zodiac);
     expect(div(bought.honey, slow.honey).toNumber()).toBeCloseTo(1, 6);
   });
 

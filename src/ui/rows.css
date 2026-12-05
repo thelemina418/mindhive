@@ -68,6 +68,28 @@
   border-bottom: 2px solid var(--gold);
 }
 
+/*
+ * Each element's three signs (#207) are a row group: a small gap before each
+ * group after the first, a gold hairline across it. No hue: the group names
+ * its element for a screen reader, and the element levels above carry the hue
+ * with their symbols.
+ */
+.zodiac tbody + tbody > tr:first-child > * {
+  position: relative;
+  padding-top: 0.375rem;
+}
+
+.zodiac tbody + tbody > tr:first-child > *::before {
+  content: '';
+  position: absolute;
+  top: 0.125rem;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--gold);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
 /* A sealed sign: its glyph alone, dim, with a broken rule. */
 .zodiac button.sealed {
   border-style: dashed;

@@ -206,7 +206,7 @@ describe('hiveHoney', () => {
     expect(gt(s.honey, 0)).toBe(true);
     expect(eq(s.hiveHoney, s.honey)).toBe(true);
     const made = s.hiveHoney;
-    s = apply(apply(s, { type: 'endFocus', at: 3_000_000 }), { type: 'buySign', sign: 'Leo', max: true, at: 3_000_000 });
+    s = apply(apply(s, { type: 'endFocus', at: 3_000_000 }), { type: 'buyElement', element: 'Raw', max: true, at: 3_000_000 });
     expect(lt(s.honey, made)).toBe(true);
     expect(eq(s.hiveHoney, made)).toBe(true);
   });

@@ -142,7 +142,7 @@ describe('one tab holds the hive', () => {
   describe('keeps the tending a takeover would otherwise lose', () => {
     const cases: Record<string, [Action, (s: GameState) => unknown]> = {
       'a placement': [{ type: 'place', variety: 'Luna', cell: { q: 2, r: 0 }, at: 0 }, (s) => s.hive.contents['2,0']],
-      'a purchase': [{ type: 'buySign', sign: 'Leo', max: false, at: 0 }, (s) => s.zodiac.Leo],
+      'a purchase': [{ type: 'buyElement', element: 'Raw', max: false, at: 0 }, (s) => s.elements.Raw],
     };
     for (const [name, [action, read]] of Object.entries(cases)) {
       it(`${name} in A, then B opens: B sees it`, () => {

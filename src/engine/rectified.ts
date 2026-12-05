@@ -1,8 +1,8 @@
 /**
  * Rectification (spec 07, #46): a planet or sign whose averse shell has
  * fallen in this hive is rectified until the swarm. A rectified sign's levels
- * count for a multiple in both of its effects, its ruler's multiplier and its
- * element's honey bonus; a rectified planet's multiplier, taken once on every
+ * count for a multiple in its modality's effect on its element's qi (#207);
+ * a rectified planet's multiplier, taken once on every
  * route through its glyphs (ADR 0004), is multiplied. Derived from the hive's
  * fallen shells, so nothing is saved and a swarm clears it with the hive
  * (ADR 0002). Pure.

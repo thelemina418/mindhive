@@ -193,9 +193,9 @@ describe('UI copy', () => {
     expect(inspectorCopy()).toEqual(expect.arrayContaining(['Shape met', 'Shape not met']));
   });
 
-  it('includes a sign in the Inspector', () => {
+  it('includes a sign in the Inspector: sealed, or opening in Albedo (#207)', () => {
     const all = inspectorCopy();
-    expect(all).toEqual(expect.arrayContaining(['· ruled by', '· sealed', 'Ruled by']));
+    expect(all).toEqual(expect.arrayContaining(['· ruled by', 'sealed', 'opens in Albedo', 'Ruled by']));
   });
 
   it('in the finale is exactly one line, The Stone is made. (#53)', () => {
