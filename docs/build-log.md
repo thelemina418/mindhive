@@ -3350,6 +3350,17 @@ Not pace-moving: no `TUNING`, routing, production or buying rule changed. The pa
 
 **Pace** (pace-moving, doesn't re-derive; #192 owns the re-derivation): CI run https://github.com/thelemina418/mindhive/actions/runs/47529380740 (check and fast green; pace red, 53 of 192 failing, every failure a pin or an hour bound). Against #206's run (https://github.com/thelemina418/mindhive/actions/runs/47527218021), every reported time is the same but one: the searching player on seed 42 now unseals ♂ at 3 150 min, in its fourth hive (was not reached in 60h), so the new failure is *the searching player unseals ♂ no more than one hive before the plain player on seed 42*, the plain player still not reaching ♂. First swarm stays at 1 800–2 000 min on every seed for both players; ☿ unsealed (650–750 min) and the 10.8h ☿ hunt are unchanged, since no sign opens in the first hive now. ♃ and ♄ are still not reached in 60h, so the Citrinitas and Rubedo pins read null. The pins stay as they were: #192 re-derives the tables and re-records them.
 
+
+### #211 Hovering a sign highlights what it acts on, by modality
+
+**Built**: hovering an open sign's cell in the Zodiac table (a mouse or pen; touch has none) highlights on the map what that sign acts on, through #205's `actsOn` and map classes. `src/ui/highlight.ts`'s `Readout` gains `{ kind: 'sign', sign }`; `bySign` reads each route's `tints` by the sign's `SignInfo.modality` and element: **cardinal**, each glyph on a route tinting its element (the cell's tint after it is that element, so a glyph over Spirit is left out); **fixed**, the cell where each route first takes the element's tint; **mutable**, each cell where qi of its element is tinted another (Spirit included). The routes highlighted are those with such a cell, and the cells they carry qi along take `carries`. `ZodiacTab` takes `onSignHover`, wired in `App` to `hoveredReadout`; its element-level `hovered` helper is now generic over element levels and signs. DESIGN.md's hover rule names the sign. Tests: `src/ui/acts-on.test.tsx` (`hovering a sign`). Display only: no `TUNING`, routing or production touched, so not pace-moving.
+
+**Improvised**:
+- **Only open signs hover.** A sealed sign (every sign in Nigredo) does nothing to qi, so its cell takes no hover rather than highlighting what it would act on once open.
+- **A sign hovers at level 0.** As an element level does: the highlight shows where a level would act, which is what the choice turns on.
+- **Fixed highlights where the tint is first taken, not the whole stretch.** The glyph acted at is the first tinting the element on each route (where the walk multiplies); the route carries the rest. A sign with nothing to act on dims the whole map, which says so.
+- **Mutable's drain cut isn't drawn.** The ticket names the retinting cells; drawing every cell its element's qi is drained at would highlight most of a fixed sign's routes too.
+
 ### #208 Decans are found, not bought
 
 **Built**: decan levels, costs and buying are gone (ADR 0015). A decan lights by itself wherever its ruler's glyphs form its shape, in an arc whose `ArcRules.revealsDecans` holds (Citrinitas on), and multiplies its ruler's qi on a route through that shape by a fixed geometry factor.

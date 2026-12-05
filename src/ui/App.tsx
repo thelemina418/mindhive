@@ -289,6 +289,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
                   onSelect={(sign) => (inspected.value = sign)}
                   onPreview={glimpse}
                   onElementHover={(element) => hoveredReadout && (hoveredReadout.value = element && { kind: 'element', element })}
+                  onSignHover={(sign) => hoveredReadout && (hoveredReadout.value = sign && { kind: 'sign', sign })}
                   selected={selected !== null && (isElementLevel(selected) || isSign(selected)) ? selected : null}
                 />
               </section>
