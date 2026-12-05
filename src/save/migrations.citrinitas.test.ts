@@ -51,9 +51,8 @@ function unsealedSaturn(): GameState {
 
 describe('save version 16', () => {
   describe('a version-15 save', () => {
-    it('loads with no decan levels and no decans revealed', () => {
+    it('loads with no decans revealed', () => {
       const loaded = createSaveStore(fakeStorage({ [KEY]: v15({ ...unsealedSaturn(), zodiac: { Leo: 12 } }) })).load()!;
-      expect(loaded.decans).toEqual({});
       expect(loaded.revealedDecans).toEqual([]);
     });
 
@@ -125,15 +124,13 @@ describe('save version 16', () => {
       }
     });
 
-    it('round-trips decan levels and revealed decans exactly', () => {
-      const s = { ...unsealedSaturn(), zodiac: { Leo: 10 }, decans: { 'Leo I': 3, 'Leo III': 1 }, revealedDecans: ['Leo I', 'Leo II', 'Leo III'] } as GameState;
+    it('round-trips revealed decans exactly', () => {
+      const s = { ...unsealedSaturn(), zodiac: { Leo: 10 }, revealedDecans: ['Leo I', 'Leo II', 'Leo III'] } as GameState;
       expect(roundTrip(s)).toEqual(s);
     });
 
-    it('is refused with an unknown decan, a decan level not a whole number, or an unknown decan revealed', () => {
+    it('is refused with an unknown decan revealed', () => {
       const s = unsealedSaturn();
-      expect(roundTrip({ ...s, decans: { 'Leo IV': 1 } } as unknown as GameState)).toBeNull();
-      expect(roundTrip({ ...s, decans: { 'Leo I': 1.5 } })).toBeNull();
       expect(roundTrip({ ...s, revealedDecans: ['Leo'] } as unknown as GameState)).toBeNull();
     });
 

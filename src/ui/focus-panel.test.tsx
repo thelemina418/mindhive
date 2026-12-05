@@ -6,7 +6,7 @@ import type { VNode } from 'preact';
 import { App, type Inspected, type Picked } from './App';
 import { findAll } from './vnode.test-helper';
 import { D } from '../engine/num';
-import { advanceTo, apply, initialState, reveal, type Action, type GameState, type Hex } from '../engine/engine';
+import { advanceTo, apply, initialState, type Action, type GameState, type Hex } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';
 import { inAlbedo } from '../engine/scenario.test-helper';
 
@@ -49,13 +49,6 @@ describe('the focus panel', () => {
   it('shows no count on a sign it can’t afford a level of, and a sealed sign’s dim glyph alone', () => {
     expect(rowText(focusing(79), 'Cancer')).toBe('♋\uFE0E Cancer · 0 · 80 · ±0/s');
     expect(rowText(focusing(1e9), 'Gemini')).toBe('♊\uFE0E');
-  });
-
-  it('shows each revealed decan by its ruler and level only, its price and count in the Inspector (spec 16)', () => {
-    const s: GameState = { ...startFocus(reveal({ ...initialState(), swarms: 1, unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'] }), 0), honey: D(1.8e7), revealedDecans: ['Aries I', 'Aries II'] };
-    // Aries I: 6e6 then 1.08e7 (×1.8); Aries II: 1.2e7.
-    const aries = rows(s)[0]!;
-    expect(findAll(aries, (n) => n.type === 'td').map((td) => render(td).replace(/<[^>]+>/g, ''))).toEqual(['♂ 0', '☉ 0', '']);
   });
 
   it('can’t be acted on: every sign in it is disabled, however much honey there is', () => {

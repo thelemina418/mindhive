@@ -30,10 +30,10 @@ const offending = (copy: string[]) =>
 
 const UI = import.meta.dirname;
 /** The plain modules that write copy for the components: the zodiac's readouts, the Queen row's, the Inspector's and the shared formatters. */
-const READOUTS = ['zodiacReadout.ts', 'queenReadout.ts', 'inspectReadouts.ts', 'standingModifiers.ts', 'format.ts'];
+const READOUTS = ['zodiacReadout.ts', 'decanReadout.ts', 'queenReadout.ts', 'inspectReadouts.ts', 'standingModifiers.ts', 'format.ts'];
 /** The component sources, and the plain modules that write copy for them. */
 const components = readdirSync(UI).filter((f) => (f.endsWith('.tsx') && !f.endsWith('.test.tsx')) || READOUTS.includes(f));
-/** The Inspector's copy: its cell readouts, and its readouts for paths, signs, decans, Queen items and planets. */
+/** The Inspector's copy: its cell readouts, and its readouts for paths, signs, Queen items and planets. */
 const inspectorCopy = () => ['Inspector.tsx', 'inspectReadouts.ts', 'GroupedReadouts.tsx'].flatMap((f) => copyIn(readFileSync(join(UI, f), 'utf8')));
 
 describe('UI copy', () => {
@@ -183,14 +183,13 @@ describe('UI copy', () => {
 
   it('in the decans’ effect lines has no banned word and no exclamation mark, each one line', () => {
     const lines = DECANS.map((d) => d.line);
-    expect(lines).toContain('Routes through three ♂ in a line: ♂ qi +20% a level');
+    expect(lines).toContain('Routes through three ♂ in a line: ♂ qi +100%');
     expect(offending(lines)).toEqual([]);
     for (const line of lines) expect(line).not.toMatch(/\n/);
   });
 
-  it('includes the decan columns and a decan in the Inspector', () => {
-    expect(copyIn(readFileSync(join(UI, 'ZodiacTab.tsx'), 'utf8'))).toEqual(expect.arrayContaining(['I', 'II', 'III']));
-    expect(inspectorCopy()).toEqual(expect.arrayContaining(['Shape met', 'Shape not met']));
+  it('includes a lit decan in the Inspector of a cell forming it (#208)', () => {
+    expect(copyIn(readFileSync(join(UI, 'decanReadout.ts'), 'utf8'))).toEqual(expect.arrayContaining(['Decans', 'lit ·', 'qi', 'through here']));
   });
 
   it('includes a sign in the Inspector: sealed, or opening in Albedo (#207)', () => {

@@ -109,22 +109,8 @@ describe('the Zodiac tab', () => {
     expect(rows(v).map((r) => r.props['data-sign'])).toEqual(['Aries', 'Leo', 'Sagittarius', 'Cancer', 'Scorpio', 'Pisces', 'Libra', 'Aquarius', 'Gemini', 'Capricorn', 'Taurus', 'Virgo']);
   });
 
-  it('has no decan cells before the first decan is revealed', () => {
-    expect(findAll(table(open(citrinitas(1e9, []))), (n) => n.type === 'td')).toHaveLength(0);
-  });
-
-  it('gives each row three decan cells, I to III, once decans are disclosed: ruler and level', () => {
-    const v = open(citrinitas(1e9));
-    for (const row of rows(v)) expect(findAll(row, (n) => n.type === 'td')).toHaveLength(3);
-    expect(findAll(table(v), (n) => n.type === 'th' && n.props.scope === 'col').map((n) => n.props.children)).toEqual(['I', 'II', 'III']);
-    const aries = rows(v)[0]!;
-    expect(findAll(aries, (n) => n.type === 'button' && n.props['data-decan'] !== undefined).map((b) => b.props.children)).toEqual(['♂ 0', '☉ 0', '♀ 0']);
-  });
-
-  it('leaves an unrevealed decan’s cell empty, so the columns hold', () => {
-    const leo = rows(open(citrinitas(1e9))).find((r) => r.props['data-sign'] === 'Leo')!;
-    expect(findAll(leo, (n) => n.type === 'button' && n.props['data-decan'] !== undefined)).toHaveLength(0);
-    expect(findAll(leo, (n) => n.type === 'td')).toHaveLength(3);
+  it('has no decan cells, even with every decan revealed: decans are found on the map (#208)', () => {
+    expect(findAll(table(open(citrinitas(1e9))), (n) => n.type === 'td' || (n.type === 'th' && n.props.scope === 'col'))).toHaveLength(0);
   });
 
   it('leaves Auto-buy to the standing settings, outside the table', () => {

@@ -99,7 +99,7 @@ It builds the app, serves the build on `127.0.0.1` at a free port, opens the fix
 **Output:** one JSON line per viewport on stdout (progress goes to stderr):
 
 - `scrolls.x`, `scrolls.y`: whether the page scrolls that way.
-- `regions`: each named region's box in CSS pixels (`x`, `y`, `width`, `height`), or `null` when it is not on the page. The names are in `scripts/measure-page.ts`: the session bar, the ledger, the planet bar, the Almanac, the map, the map toolbar and its zoom cluster, the side column, the active panel, the Inspector, the Heart (the Inspector while it reads the Heart), and the Zodiac table and its head.
+- `regions`: each named region's box in CSS pixels (`x`, `y`, `width`, `height`), or `null` when it is not on the page. The names are in `scripts/measure-page.ts`: the session bar, the ledger, the planet bar, the Almanac, the map, the map toolbar and its zoom cluster, the side column, the active panel, the Inspector, the Heart (the Inspector while it reads the Heart), the element levels and the Zodiac table.
 - `overlaps`: each map cell whose box, as far as the map shows it, crosses the map toolbar, with the square pixels shared. `[]` means none.
 - `panel`: which panel the column shows (`Tending`, `Focus`, `Breather` or `Bivouac`).
 - `inspectorText`: the Inspector's line width, and over its lines that wrapped, the most pixels a character takes and the fewest characters a line holds.

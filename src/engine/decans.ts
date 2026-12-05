@@ -1,18 +1,15 @@
 /**
- * The decans (07-citrinitas.md, Decans): the second honey row, 36 decans,
- * three per sign, each ruled by a planet in the Chaldean order. All 36 are
- * revealed at once when ♄ is unsealed, and kept for good;
- * their levels are bought with honey like signs and cleared by a swarm. Each
- * acts only on routes through its shape, a layout condition (`shapes.ts`).
- * The catalogue and the queries over a state's decan levels. Pure.
+ * The decans (07-citrinitas.md, Decans): 36 decans, three per sign, each ruled
+ * by a planet in the Chaldean order. All 36 are revealed at once when ♄ is
+ * unsealed, and kept for good. A decan is found, not bought (ADR 0015): it
+ * lights wherever its ruler's glyphs form its shape, and multiplies the routes
+ * through that shape by a fixed geometry factor (`shapes.ts`). The catalogue. Pure.
  */
-import { gte, mul, pow, sub, ZERO, type Num } from './num';
 import { PLANET_SYMBOL, type Planet } from './hive';
 import { percent, TUNING } from './catalogue';
 import { arcOf, arcRules } from './arc';
-import { affordLevels } from './geometric';
 import { SIGNS } from './zodiac';
-import type { Decan, DecanLevels, GameState, Sign } from './state';
+import type { Decan, GameState, Sign } from './state';
 
 /** The shapes a decan asks of its ruler's glyphs: three in a straight line, three mutually adjacent, or six around one cell. */
 export type Shape = 'line' | 'triangle' | 'ring';
@@ -61,10 +58,13 @@ const SHAPE_WORDS: Record<Shape, (symbol: string) => string> = {
   ring: (p) => `six ${p} ringing a cell`,
 };
 
-/** `decan`'s effect line: `Routes through three ♂ in a line: ♂ qi +20% a level`. */
-const lineOf = (decan: Decan, ruler: Planet, shape: Shape): string => {
+/** What a lit decan of `shape` adds to its ruler's factor on a route through it: a geometry factor, never a level (ADR 0004). */
+export const shapeShare = (shape: Shape): number => TUNING.decans[shape];
+
+/** `decan`'s effect line: `Routes through three ♂ in a line: ♂ qi +100%`. */
+const lineOf = (ruler: Planet, shape: Shape): string => {
   const p = PLANET_SYMBOL[ruler];
-  return `Routes through ${SHAPE_WORDS[shape](p)}: ${p} qi +${percent(TUNING.decans[decan].bonus)} a level`;
+  return `Routes through ${SHAPE_WORDS[shape](p)}: ${p} qi +${percent(shapeShare(shape))}`;
 };
 
 /** The 36 decans, in zodiac order: ♈ I, ♈ II, ♈ III, ♉ I… */
@@ -73,7 +73,7 @@ export const DECANS: readonly DecanInfo[] = SIGNS.flatMap((s, i) =>
     const decan: Decan = `${s.name} ${numeral}`;
     const ruler = CHALDEAN[(2 + 3 * i + n) % 7]!;
     const shape = SHAPES[s.name][n]!;
-    return { decan, sign: s.name, numeral, ruler, shape, line: lineOf(decan, ruler, shape) };
+    return { decan, sign: s.name, numeral, ruler, shape, line: lineOf(ruler, shape) };
   }),
 );
 
@@ -82,52 +82,6 @@ export const isDecan = (x: unknown): x is Decan => DECANS.some((d) => d.decan ==
 
 /** `decan`'s catalogue entry. */
 export const decanInfo = (decan: Decan): DecanInfo => DECANS.find((d) => d.decan === decan)!;
-
-/** `decan`'s level, 0 when absent. */
-export const decanLevel = (decans: DecanLevels, decan: Decan): number => decans[decan] ?? 0;
-
-/** The cost of `decan`'s next level: base × growth^level. */
-export function decanCost(state: Pick<GameState, 'decans'>, decan: Decan): Num {
-  const { base, growth } = TUNING.decans[decan];
-  return mul(base, pow(growth, decanLevel(state.decans, decan)));
-}
-
-/** The cost of the k-th next level of `decan`, from its current level up. */
-const levelCost = (state: Pick<GameState, 'decans'>, decan: Decan) => (k: number): Num =>
-  decanCost({ decans: { [decan]: decanLevel(state.decans, decan) + k } }, decan);
-
-type Buying = Pick<GameState, 'decans' | 'revealedDecans' | 'honey'>;
-
-/** Whether `decan` is revealed and its next level affordable now. */
-export const decanAffordable = (state: Buying, decan: Decan): boolean =>
-  state.revealedDecans.includes(decan) && gte(state.honey, decanCost(state, decan));
-
-/**
- * How many levels of `decan` honey covers now, and their total cost: zero
- * levels, costing zero, for one not revealed. After paying `cost` honey is
- * below the next level's cost.
- */
-export function decanMaxBuy(state: Buying, decan: Decan): { count: number; cost: Num } {
-  if (!state.revealedDecans.includes(decan)) return { count: 0, cost: ZERO };
-  const { count, left } = affordLevels(state.honey, TUNING.decans[decan].growth, levelCost(state, decan));
-  return { count, cost: sub(state.honey, left) };
-}
-
-/**
- * Buys one level of `decan`, spending exactly its cost, or with `max` as many
- * as honey covers (`decanMaxBuy`). When it may be bought is `permits`'s
- * (tending, no honesty report owed); refused on a decan not revealed, or when
- * honey is short: the very same state comes back.
- */
-export function buyDecan(state: GameState, decan: Decan, max = false): GameState {
-  if (!decanAffordable(state, decan)) return state;
-  const cost = decanCost(state, decan);
-  const { count, left } = max ? affordLevels(state.honey, TUNING.decans[decan].growth, levelCost(state, decan)) : { count: 1, left: sub(state.honey, cost) };
-  return { ...state, honey: left, decans: { ...state.decans, [decan]: decanLevel(state.decans, decan) + count } };
-}
-
-/** The share `decan` adds to its ruler's factor on a route through its shape: bonus × level, linear in the level (ADR 0004). */
-export const decanEffect = (decans: DecanLevels, decan: Decan): number => TUNING.decans[decan].bonus * decanLevel(decans, decan);
 
 /**
  * `state` with all 36 decans revealed at once, in zodiac order, in an arc that

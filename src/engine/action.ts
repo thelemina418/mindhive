@@ -1,7 +1,7 @@
 /** The player's actions, as one type: every change the host hands the engine. */
 import type { Hex, Planet, SigilKind, Variety } from './hive';
 import type { Concept } from './grimoire';
-import type { AutoSwarm, Decan, LevelledQi, Length, QueenItem, Sign, Tithe, VowId } from './state';
+import type { AutoSwarm, LevelledQi, Length, QueenItem, Sign, Tithe, VowId } from './state';
 import type { NewHabit } from './plan';
 
 /**
@@ -49,10 +49,7 @@ export type Action =
   /** One element level, or with `max` as many as honey covers (spec 19). */
   | { readonly type: 'buyElement'; readonly element: LevelledQi; readonly max: boolean; readonly at: number }
   | { readonly type: 'buySign'; readonly sign: Sign; readonly max: boolean; readonly at: number }
-  | { readonly type: 'buyDecan'; readonly decan: Decan; readonly max: boolean; readonly at: number }
   | { readonly type: 'buyQueen'; readonly item: QueenItem; readonly max: boolean; readonly at: number }
-  /** Revealed decan levels bought cheapest first, DECANS order on a tie, until none is affordable (the pace players' decan buying). */
-  | { readonly type: 'buyCheapestDecans'; readonly at: number }
   | { readonly type: 'swarm'; readonly at: number }
   /** Ends the bivouac: the next hive founded from its seed, furnished from the Queen row. */
   | { readonly type: 'found'; readonly at: number }

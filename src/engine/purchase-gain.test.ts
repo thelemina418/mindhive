@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { focusHoney, keyOf, purchaseGain, type Hex } from './engine';
 import { div, toNumber } from './num';
-import { all, crossed, laid, scenario, swarmed, unsealed, withHoney, withPlanetTime } from './scenario.test-helper';
+import { laid, scenario, withHoney } from './scenario.test-helper';
 
 const A: Hex = { q: 1, r: 0 };
 
@@ -34,24 +34,5 @@ describe('purchaseGain: the honey/s a purchase would add in a focus session on t
     expect(toNumber(purchaseGain(broke, { kind: 'element', element: 'Raw' }))).toBe(toNumber(purchaseGain(rich, { kind: 'element', element: 'Raw' })));
     expect(toNumber(broke.honey)).toBe(0);
     expect(broke.elements.Raw ?? 0).toBe(0);
-  });
-});
-
-describe('purchaseGain for a decan', () => {
-  /** A radius-5 hive with ☿ levelled: room on r = 0 for Sol beyond three ☿. */
-  const RUBEDO = all(unsealed('Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'), crossed(), swarmed(1), withPlanetTime({ Mercury: 1e7 }));
-  /** Sol on r = 0 with `hermes` ☿ between it and the Heart, so its one route runs through them all. */
-  const SOL_THROUGH_HERMES = (hermes: number) =>
-    laid({ [`${hermes + 1},0`]: 'Sol', ...Object.fromEntries(Array.from({ length: hermes }, (_, i) => [`${i + 1},0`, 'Hermes' as const])) });
-
-  it('is a fifth of the honey/s for ♍ III where three ☿ in a line carry the route: +20% a level on routes through its shape', () => {
-    const s = scenario(RUBEDO, SOL_THROUGH_HERMES(3));
-    expect(toNumber(div(purchaseGain(s, { kind: 'decan', decan: 'Virgo III' }), focusHoney(s)))).toBeCloseTo(0.2, 9);
-  });
-
-  it('is nothing for ♍ III where only two ☿ stand on the route: its shape is not formed', () => {
-    const s = scenario(RUBEDO, SOL_THROUGH_HERMES(2));
-    expect(toNumber(focusHoney(s))).toBeGreaterThan(0);
-    expect(toNumber(purchaseGain(s, { kind: 'decan', decan: 'Virgo III' }))).toBe(0);
   });
 });

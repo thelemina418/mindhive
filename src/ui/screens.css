@@ -147,7 +147,7 @@
   /*
    * The column fits (spec 13): from 1280×800 up it never scrolls in tending,
    * focus or a breather. Its lines are set close, and the Zodiac's rows are
-   * one line each, of a fixed height, so twelve of them, decans and all, stand
+   * one line each, of a fixed height, so twelve of them stand
    * under the Inspector.
    */
   .side {

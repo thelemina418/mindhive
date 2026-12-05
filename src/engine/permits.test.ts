@@ -91,10 +91,8 @@ const TABLE: { readonly [T in Action['type']]: readonly [Extract<Intent, { type:
   // Swarming leaves no honey, so neither is affordable in the bivouac.
   buyElement: [{ type: 'buyElement', element: 'Raw', max: false }, 'ok', 'focus', 'breather', 'no', 'report'],
   buySign: [{ type: 'buySign', sign, max: false }, 'ok', 'focus', 'breather', 'no', 'report'],
-  buyDecan: [{ type: 'buyDecan', decan: 'Aries I', max: false }, 'ok', 'focus', 'breather', 'no', 'report'],
   // The Queen row is spent in the bivouac and nowhere else.
   buyQueen: [{ type: 'buyQueen', item: 'multiplier', max: false }, 'no', 'no', 'no', 'ok', 'no'],
-  buyCheapestDecans: [{ type: 'buyCheapestDecans' }, 'ok', 'focus', 'breather', 'bivouac', 'report'],
   swarm: [{ type: 'swarm' }, 'ok', 'focus', 'breather', 'bivouac', 'report'],
   found: [{ type: 'found' }, 'no', 'no', 'no', 'ok', 'no'],
   // Vows are taken and set aside in the bivouac and nowhere else (spec 17).

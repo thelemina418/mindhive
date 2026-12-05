@@ -140,11 +140,6 @@ export interface GameState {
    */
   readonly autoBuy: boolean;
   /**
-   * Each decan's level, 0 when absent. Bought with honey in tending, like
-   * sign levels, and cleared by a swarm.
-   */
-  readonly decans: DecanLevels;
-  /**
    * The decans revealed, in the order revealed: all 36 at once when ♄ is
    * unsealed, those not yet revealed appended in zodiac order. A permanent record, kept by every swarm.
    */
@@ -254,8 +249,6 @@ export interface AutoSwarm {
 /** One of the 36 decans: a sign's first, second or third ten degrees (spec 07). */
 export type Decan = `${Sign} ${'I' | 'II' | 'III'}`;
 
-/** A level for each decan, 0 when absent. */
-export type DecanLevels = Readonly<Partial<Record<Decan, number>>>;
 
 /** The Queen row's five items (spec 06, #64, #75). */
 export type QueenItem = 'startingHoney' | 'multiplier' | 'conquest' | 'conduit' | 'kit';

@@ -92,8 +92,8 @@ describe('Cheth (♄–♂): qi diverted counts +25% against resistance, × stre
   });
 
   it('scales with strength: a second Kronos makes it 1 + 0.25 × 1.3466', () => {
-    /** Ring 1, inward of BY_A: a second Kronos beside the Ares, off the route. */
-    const D3: Hex = { q: 0, r: 1 };
+    /** Ring 3, beside BY_A but not A: a second Kronos beside the Ares, off the route, forming no ♄ decan shape with the Kronos on A and BY_A (#208). */
+    const D3: Hex = { q: 2, r: 1 };
     const ratio = diverted('Ares', [[D3, 'Kronos']]).div(diverted('Kronos', [[D3, 'Kronos']]));
     expect(near(ratio, 1 + 0.25 * (1 + 0.5 * Math.log(2)))).toBe(true);
   });

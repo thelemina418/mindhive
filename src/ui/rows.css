@@ -17,7 +17,7 @@
   text-align: left;
 }
 
-/* The Zodiac table: twelve rows, a sign then its three decans, every cell an engraved control. */
+/* The Zodiac table: twelve rows, one a sign, every cell an engraved control. */
 .zodiac {
   width: 100%;
   margin: 0 0 1rem;
@@ -33,15 +33,6 @@
   text-align: left;
 }
 
-/* The decan columns' numerals: labels, small caps and quiet. */
-.zodiac thead th {
-  font-size: 0.8rem;
-  font-variant: small-caps;
-  text-align: center;
-  /* Quiet, yet AA on the ground: 0.72 of the gold is 4.8:1. */
-  opacity: 0.72;
-}
-
 /* A cell the honey covers: a full stroke. */
 .zodiac button {
   width: 100%;
@@ -51,7 +42,7 @@
 }
 
 /*
- * An open sign, decan or Queen item the honey or jelly can't cover yet, or one
+ * An open sign, element level or Queen item the honey or jelly can't cover yet, or one
  * waiting outside tending: muted, still a control. The Inspector's Buy (#189)
  * is drawn the same.
  */

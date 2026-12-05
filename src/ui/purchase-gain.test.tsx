@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { signal } from '@preact/signals';
 import { App, type Inspected } from './App';
 import { findAll, textContent } from './vnode.test-helper';
-import { keyOf, reveal, type Decan, type GameState, type Hex } from '../engine/engine';
+import { keyOf, reveal, type GameState, type Hex } from '../engine/engine';
 import { aside } from '../engine/target.test-helper';
-import { acted, all, crossed, focusing, inAlbedo, laid, scenario, swarmed, unsealed, withElements, withHoney, withPlanetTime } from '../engine/scenario.test-helper';
+import { acted, all, crossed, focusing, inAlbedo, laid, scenario, swarmed, unsealed, withElements, withHoney } from '../engine/scenario.test-helper';
 
 /** One render of the App: the Zodiac's sign buttons and element levels by name, and the Inspector's lines. */
 const ui = (state: GameState, inspected: Inspected | null = null) => {
@@ -41,12 +41,12 @@ describe('a sign’s gain in the Zodiac table', () => {
     expect(ui(scenario(LONE_SOL, withHoney(60), focusing())).sign('Leo').props.children).toBe('♌\uFE0E Leo · 0 · 50 · ×1 · ±0/s');
   });
 
-  it('reads its glyph, cost and gain once the decan columns show, its name and level in its label, so a row still fits the column', () => {
+  it('reads in full in Citrinitas too, with every decan revealed: no decan columns take its room (#208)', () => {
     const decans = reveal(scenario(unsealed('Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'), crossed(), swarmed(1), LONE_SOL));
     expect(decans.revealedDecans.length).toBeGreaterThan(0);
     const leo = ui(decans).sign('Leo');
-    expect(leo.props.children).toBe('♌\uFE0E 50 · ±0/s');
-    expect(leo.props['aria-label']).toBe('Leo · 0 · 50 · ±0/s');
+    expect(leo.props.children).toBe('♌\uFE0E Leo · 0 · 50 · ±0/s');
+    expect(leo.props['aria-label']).toBeUndefined();
   });
 });
 
@@ -70,22 +70,5 @@ describe('a purchase’s gain in the Inspector', () => {
 
   it('shows none for a sealed sign', () => {
     expect(ui(scenario(LONE_SOL), 'Scorpio').lines).toEqual(['♏\uFE0E Scorpio · ruled by ♂ · sealed']);
-  });
-
-  /** Sol on r = 0 beyond three ☿, in a radius-5 hive: its route runs through ♍ III's line. */
-  const SOL_THROUGH_HERMES = all(
-    unsealed('Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'),
-    crossed(),
-    swarmed(1),
-    withPlanetTime({ Mercury: 1e7 }),
-    laid({ '1,0': 'Hermes', '2,0': 'Hermes', '3,0': 'Hermes', '4,0': 'Sol' }),
-  );
-
-  it.each<[Decan, RegExp]>([
-    ['Virgo III', /^\+[\d.]+ honey\/s in focus on this layout$/],
-    ['Leo I', /^Adds no honey\/s on this layout$/],
-  ])('reads a decan’s gain under its readout: %s', (decan, line) => {
-    const s = reveal(scenario(SOL_THROUGH_HERMES));
-    expect(ui(s, decan).lines[1]).toMatch(line);
   });
 });
