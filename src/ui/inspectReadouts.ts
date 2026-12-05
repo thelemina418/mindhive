@@ -1,11 +1,10 @@
 import { fmt, fmtRate } from '../engine/num';
 import { endLabel, ELEMENT_SYMBOL, hoursReadout, multiplierReadout, percent } from './format';
 import { standingLines } from './standingModifiers';
-import { decanReadout, elementReadout, gainLine, modalityLine, signReadout } from './zodiacReadout';
+import { elementReadout, gainLine, modalityLine, signReadout } from './zodiacReadout';
 import { queenEffectLine, queenReadout } from './queenReadout';
 import {
   arcOf,
-  decanInfo,
   elementWorth,
   levelFor,
   pathNeed,
@@ -19,13 +18,11 @@ import {
   type PlanetStanding,
   QUEEN_ITEMS,
   SATURN_AVERSE,
-  shapeMet,
   signInfo,
   signOpen,
   signRectified,
   TUNING,
   type AnchorContact,
-  type Decan,
   type Element,
   type GameState,
   type Hive,
@@ -44,7 +41,7 @@ import {
 } from '../engine/engine';
 
 /**
- * The Inspector's readouts for what is not a cell: a path, a sign, a decan, a
+ * The Inspector's readouts for what is not a cell: a path, a sign, a
  * Queen row item and a planet of the planet row. Pure: lines out.
  */
 
@@ -162,18 +159,6 @@ export function inspectElement(element: LevelledQi, state: GameState, rates: Hiv
     `${short} ${worth} · ${routes}`,
   ];
 }
-
-/**
- * The Inspector's readout for `decan`: its readout as the row shows it (level
- * and next cost), the honey/s a level would add on this layout (#201), its effect line, and whether its ruler's glyphs form its
- * shape on the hive now.
- */
-export const inspectDecan = (decan: Decan, state: GameState): string[] => [
-  decanReadout(state, decan),
-  gainLine(state, { kind: 'decan', decan }),
-  decanInfo(decan).line,
-  shapeMet(state.hive, decan) ? 'Shape met' : 'Shape not met',
-];
 
 /** The Inspector's readout for a Queen row item: its readout as the row shows it (level and next cost), then its effect. */
 export const inspectQueen = (item: QueenItem, state: GameState): string[] => [

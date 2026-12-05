@@ -2,6 +2,7 @@ import { releaseCapture } from './drag';
 import { HexMark, type HeldMark } from './HeldGlyph';
 import type { CellGains, PathsPreview } from './preview';
 import { PathLine, pathsDrawn } from './mapPaths';
+import { Decans } from './mapDecans';
 import type { ActsOn } from './highlight';
 import { ElementSymbol } from './ElementSymbol';
 import { StoneMark } from './Stone';
@@ -27,6 +28,7 @@ import {
   type Content,
   type CellKey,
   type HiveRates,
+  type LitDecan,
   type Hex,
   type Hive,
   type Mote,
@@ -285,6 +287,8 @@ export interface HiveMapProps {
   byCell?: HiveRates['byCell'];
   /** The active paths, of which only the highlighted are drawn (spec 13). */
   paths: readonly ActivePath[];
+  /** The decans lit on the hive (#208), each drawn through its shape; none by default. */
+  decans?: readonly LitDecan[];
   /** The paths highlighted, drawn in the highlight; none by default, so no path is drawn. */
   highlighted?: ReadonlySet<PathName>;
   /** What a hovered readout acts on (spec 18): its glyphs and routes drawn at full strength, the rest dimmed; null by default. */
@@ -308,7 +312,7 @@ export interface HiveMapProps {
   viewBox?: string;
 }
 
-export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absorbed = {}, motes = [], supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onTarget, onDragStart, onDrop, routes, byCell = {}, paths, highlighted = NONE, actsOn = null, onPath, preview = null, ghost = null, gains = null, onHover, still = false, viewBox = VIEW }: HiveMapProps) {
+export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absorbed = {}, motes = [], supernalsLit = [], stoneStages = null, picked, inspected, available, onCell, onTarget, onDragStart, onDrop, routes, byCell = {}, paths, decans = [], highlighted = NONE, actsOn = null, onPath, preview = null, ghost = null, gains = null, onHover, still = false, viewBox = VIEW }: HiveMapProps) {
   const drawnPaths = pathsDrawn(paths, highlighted, preview);
   const pickedKey = picked && keyOf(picked);
   const inspectedKey = inspected && keyOf(inspected);
@@ -345,6 +349,8 @@ export function HiveMap({ hive, fogReadout = null, onFog, targetShare = 0, absor
           acting={actsOn?.glyphs.has(keyOf(c)) ? 'acts' : actsOn?.carries.has(keyOf(c)) ? 'carries' : null}
         />
       ))}
+      {/* Lit decans over the cells, beneath the ghost, the paths and the qi (#208). */}
+      <Decans decans={decans} />
       {ghost && (
         <g class="held-ghost" data-cell={keyOf(ghost.cell)} aria-hidden="true">
           <HexMark x={centre(ghost.cell)[0]} y={centre(ghost.cell)[1]} mark={ghost.mark} />

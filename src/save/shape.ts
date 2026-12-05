@@ -65,9 +65,6 @@ const queenFits = (queen: unknown): boolean =>
     return known !== undefined && (cap === null || (level as number) <= cap!);
   });
 
-/** Whether `decans` is a record of decan levels, each a known decan's, a non-negative whole number. */
-const decansFit = (decans: unknown): boolean => levelsFit(decans) && Object.keys(decans as Plain).every(isDecan);
-
 /** Whether `revealed` lists known decans. */
 const revealedFit = (revealed: unknown): boolean => Array.isArray(revealed) && revealed.every(isDecan);
 
@@ -178,7 +175,7 @@ const template = (): unknown => {
 /**
  * Whether a decoded `state` has a game state's shape: `fits` the template, its
  * hive's cells `cellsFit`, its sanctums `sanctumsFit`, its shells `shellsFit` and `signShellsFit`, its crystals `crystalsFit`, its sign levels `levelsFit`, its element levels `elementsFit`, its Queen levels
- * `queenFits`, its decans `decansFit` and `revealedFit`, its history `historyFits`, its habits `habitsFit`, its Stones made `isCount`, its auto-swarm setting `autoSwarmFits`, its plan `planFits`, its tithe one of `TITHES` and its vows `vowsFit`.
+ * `queenFits`, its revealed decans `revealedFit`, its history `historyFits`, its habits `habitsFit`, its Stones made `isCount`, its auto-swarm setting `autoSwarmFits`, its plan `planFits`, its tithe one of `TITHES` and its vows `vowsFit`.
  */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
@@ -192,7 +189,6 @@ export function isGameState(state: unknown): state is GameState {
     levelsFit(s.zodiac) &&
     elementsFit(s.elements) &&
     queenFits(s.queen) &&
-    decansFit(s.decans) &&
     revealedFit(s.revealedDecans) &&
     historyFits(s.history) &&
     habitsFit(s.habits) &&

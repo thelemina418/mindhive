@@ -36,7 +36,7 @@ export const SWARM: { readonly resets: readonly SwarmItem[]; readonly keeps: rea
     { label: 'Placement', part: (s) => s.hive.contents },
     { label: 'Conquests, except sanctums', part: (s) => s.hive.conquered },
     { label: 'Element levels', part: (s) => s.elements },
-    { label: 'Zodiac and decan purchases', part: (s) => ({ zodiac: s.zodiac, decans: s.decans }) },
+    { label: 'Sign levels', part: (s) => s.zodiac },
     { label: 'Crystals', part: (s) => s.hive.crystals },
     { label: 'Dignity', part: (s) => s.dignity },
   ],
@@ -161,7 +161,7 @@ const withRewards = (state: GameState): GameState =>
  * sanctum mapped once the jelly paid in all, this swarm's included, reaches
  * `saturnJelly`, its Supernals cell open once the Abyss is crossed; it is
  * furnished only when founded (`found`). Honey, hive honey, Tide, absorbed
- * qi, sign and decan levels, Dignity and the report are cleared, and the swarm joins
+ * qi, element and sign levels, Dignity and the report are cleared, and the swarm joins
  * the history. Everything else, real-life progress and the Queen row above
  * all, is kept.
  */
@@ -182,7 +182,6 @@ export function swarm(state: GameState, at: number): GameState {
     absorbed: {},
     zodiac: {},
     elements: {},
-    decans: {},
     dignity: {},
     report: null,
   };

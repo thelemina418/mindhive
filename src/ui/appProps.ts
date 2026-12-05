@@ -17,7 +17,7 @@ export interface AppProps {
   picked: Signal<Picked | null>;
   /** What the player is dragging, from press to release: UI state, never saved. */
   drag: Signal<Picked | null>;
-  /** The cell, sign, decan, Queen item, path or planet shown in the Inspector, set by any click on one: UI state, never saved. */
+  /** The cell, element level, sign, Queen item, path or planet shown in the Inspector, set by any click on one: UI state, never saved. */
   inspected: Signal<Inspected | null>;
   /** The Begin focus dialog's choices while it is open, else null: UI state, never saved. */
   begin: Signal<BeginDraft | null>;
@@ -47,7 +47,7 @@ export interface AppProps {
   /** The Dignity or element readout a mouse or pen is over, highlighting what it acts on (spec 18): UI state, never saved. Optional, like `view`. */
   hoveredReadout?: Signal<Readout | null>;
   /**
-   * The sign, decan or Queen item hovered or focused, previewed in the Inspector
+   * The element level, sign or Queen item hovered or focused, previewed in the Inspector
    * only while nothing is clicked (spec 15): UI state, never saved. Optional, like
    * `view`; without it a hover previews nothing.
    */

@@ -10,8 +10,7 @@ import { TUNING } from './tuning';
 import { arcOf, arcRules } from './arc';
 import { buyElement, ELEMENT_LEVELS, elementCost, isElementLevel } from './elements';
 import { buySign, signCost, signOpen, SIGNS } from './zodiac';
-import { buyDecan, decanCost, decanLevel, DECANS } from './decans';
-import type { Decan, GameState, LevelledQi, Sign } from './state';
+import type { GameState, LevelledQi, Sign } from './state';
 
 /** The element levels, cheapest next level first (`ELEMENT_LEVELS` order on a tie, as Array.sort is stable), each with that cost. */
 export const cheapestElementLevels = (state: GameState): { element: LevelledQi; cost: Num }[] =>
@@ -61,18 +60,6 @@ const ZODIAC_OFFERS: Levels<LevelledQi | Sign> = {
   },
 };
 
-/** The decan levels: the revealed decans, DECANS order on a tie. */
-const DECAN_LEVELS: Levels<Decan> = {
-  offers: (s) =>
-    DECANS.filter((d) => s.revealedDecans.includes(d.decan)).map((d) => ({ item: d.decan, cost: decanCost(s, d.decan), growth: TUNING.decans[d.decan].growth })),
-  buyOne: (s, decan) => buyDecan(s, decan),
-  added: (s, counts) => {
-    const decans = { ...s.decans };
-    for (const { item, count } of counts) decans[item] = decanLevel(s.decans, item) + count;
-    return { ...s, decans };
-  },
-};
-
 /**
  * Buys `levels` cheapest first until none is affordable: in bulk first
  * (`bulkBought`), then one level at a time. Refused outside tending or with
@@ -86,17 +73,9 @@ const buyCheapestOf = <T>(state: GameState, levels: Levels<T>): GameState =>
 /**
  * Buys element levels and open signs one at a time, each the one whose next
  * level costs least (element levels in `ELEMENT_LEVELS` order, then signs in
- * zodiac order, on a tie), until none is affordable. Never decans or the
- * Queen row. Refused as `buyCheapestOf` is.
+ * zodiac order, on a tie), until none is affordable. Never the Queen row. Refused as `buyCheapestOf` is.
  */
 export const buyCheapest = (state: GameState): GameState => buyCheapestOf(state, ZODIAC_OFFERS);
-
-/**
- * The same rule for the revealed decans (the `buyCheapestDecans` action, the
- * pace players' decan buying, #62): the decan whose next level costs least,
- * DECANS order on a tie, until none is affordable. Refused as `buyCheapestOf` is.
- */
-export const buyCheapestDecans = (state: GameState): GameState => buyCheapestOf(state, DECAN_LEVELS);
 
 /** Honey at least this many times the cheapest next level's cost is first bought in bulk: one at a time it would be thousands of levels. */
 const BULK_FROM_COST_MULTIPLE = 1e30;

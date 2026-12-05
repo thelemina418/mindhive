@@ -35,7 +35,7 @@ Rings beyond the current arc are visible as dark, unmapped territory.
 |---|---|---|---|
 | Nigredo | Routing qi to the Heart, first conquests, ☿ and ♀ sanctums, zodiac | none | First swarm (worthwhile at about 8–10h) |
 | Albedo | Paths become the main puzzle, ♂ and ♃ sanctums, deeper ☽ breathers, royal-jelly upgrades | Conquest targeting | Unseal ♄ |
-| Citrinitas | ♄ crystallisation, Spirit qi, more sigils, second upgrade deck (decans) | Zodiac auto-buy | Cross the Abyss (the hardest wall; a large burst of unlocks waits on the far side) |
+| Citrinitas | ♄ crystallisation, Spirit qi, more sigils, decans lit where their shapes are formed | Zodiac auto-buy | Cross the Abyss (the hardest wall; a large burst of unlocks waits on the far side) |
 | Rubedo | Kether/Spirit routing at the Heart, the Philosopher's Stone, ring 5, the last nine paths, ♄'s, ♂'s and ♃'s new varieties | Swarm (auto-swarm at a threshold) | Complete the Stone (its later stages wait for royal jelly), then endless post-game |
 
 ## Planets
@@ -62,7 +62,7 @@ Unlock order, ascending the Tree: ☉ ☽ (start) → ☿ → ♀ → ♂ → �
 
 | | |
 |---|---|
-| Resets | Honey, Tide, placement, conquests (except sanctums), element levels, zodiac and decan purchases, crystals, Dignity |
+| Resets | Honey, Tide, placement, conquests (except sanctums), element levels, sign levels, crystals, Dignity |
 | Keeps | Planet levels, attunements, lifetime focus time, unsealed planets, royal jelly, Queen row purchases, revealed decans, the Abyss crossed, the Stone, Stones made, vows taken and fulfilled (listed once vows are disclosed) |
 | Royal jelly | Bounded by geometric milestones reached (conquests and sanctums), not only by raw honey, so that swarm timing stays predictable |
 | New hive | A seeded, fresh qliphoth layout, with resistance scaled by swarm count |

@@ -115,6 +115,7 @@ Elevation:
 - Size carries amount (spec 18): a qi dot's radius follows the qi on its step on a log scale against the map's strongest flow, 0.06 to 0.15 of a hex; drained qi fades out beside the qliphoth that take it.
 - Opacity carries distance: unmapped cells at 0.08, a qliphah's hatching and averse glyph at 0.24 (its outline, lock and resistance at full strength).
 - A warded qliphah (the Wards vow, #197) carries an unbroken inner hex, gold only, at 0.4 and full strength, inside its broken stroke; its Inspector's resistance line ends ` · bound by Wards`.
+- A lit decan (#208) is drawn while lit as a gold line, 0.4 wide at 0.45, through the centres of the cells forming its shape: open for a line of three, closed for a triangle or a ring of six. It sits over the cells and beneath the paths and the qi, and takes no clicks; the Inspector of a cell forming it names it. Decans are found, never bought: the Zodiac table has no decan columns.
 - Paths are drawn on highlight alone (spec 13): none by default; a highlighted path, through a hovered or inspected cell or by its letter hovered or inspected, is drawn in violet, its line at 0.9 and its letter at full strength, and its letter by the map takes violet with it. Nothing else dims.
 - Hovering a readout highlights what it acts on (spec 18). A mouse or pen over a planet's Dignity multiplier in the planet bar keeps that planet's glyphs at full strength with their outline at the available weight (1.4), and the cells of every route through them at full strength; every other mapped cell, and the qi of every other route, drops to 0.25 over the usual 150ms. It is drawn in weight and opacity alone, so it takes no hue and no violet. An element's readout (#199) does the same for the glyphs of its affinity. Touch has no hover, so it shows nothing there.
 - A click on a glyph or sigil on the map inspects it and nothing else (spec 16); a double-click picks it up, as it targets a qliphah, and on touch so does a second tap on the selected glyph. A press drags it; a held glyph clicked onto another swaps. The planet row still picks up on a click.
@@ -129,7 +130,7 @@ Don't:
 - Don't add tints or shades of gold as tokens; vary opacity and stroke width instead.
 - Don't fill hexes, panels or buttons with colour, and don't add drop shadows, gradients or glows.
 - Don't round corners on any HTML element.
-- Don't add hover tooltips; inspection is a click into the Inspector (a zodiac sign, decan or Queen item also previews there on hover or keyboard focus, and only its click buys; on touch the first tap selects and the second, or the Inspector's `Buy · <cost>`, buys). Two SVG `<title>`s are the named exceptions (spec 14): a revealed path on the Grimoire's Tree names itself, and the fog names what lifts it.
+- Don't add hover tooltips; inspection is a click into the Inspector (an element level, zodiac sign or Queen item also previews there on hover or keyboard focus, and only its click buys; on touch the first tap selects and the second, or the Inspector's `Buy · <cost>`, buys). Two SVG `<title>`s are the named exceptions (spec 14): a revealed path on the Grimoire's Tree names itself, and the fog names what lifts it.
 - Don't add a second text typeface, bold weights, or sizes beyond clock, label and body.
 - Don't leave controls in the browser's default grey button style.
 Do:

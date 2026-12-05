@@ -221,7 +221,7 @@ The plate's figure, an SVG of flat-top hexes. Each cell is a gold outline with n
 - **Progress line:** a gold hairline along the bottom edge that fills as a planned session runs, holds while paused, and runs down through a breather. Mode is never shown by hue.
 
 ### Tending panel and focus panel
-- **Tending panel:** a Last session card, then tabs (Glyphs, Zodiac, Queen, Planets), each shown once disclosed. Glyphs are tiles grouped by planet (`glyph · name · N left`); a fully placed tile is muted in place. Zodiac is one 12-row table: sign, level, cost, then decans I–III with ruler, level and cost.
+- **Tending panel:** a Last session card, then tabs (Glyphs, Zodiac, Queen, Planets), each shown once disclosed. Glyphs are tiles grouped by planet (`glyph · name · N left`); a fully placed tile is muted in place. Zodiac is the element levels above one 12-row table of signs: sign, level, cost and gain. Decans are not bought; a lit decan is drawn on the map.
 - **Focus panel:** level, Conquest, Stone, Ready to tend. It only reads.
 
 ### Inspector
@@ -287,6 +287,6 @@ A textarea in the form-field grammar, monospace text, up to 40rem wide, inside t
 - **Don't** add tints or shades of gold as tokens; vary opacity and stroke width instead.
 - **Don't** fill hexes, panels or buttons with colour, and don't add drop shadows, gradients or glows.
 - **Don't** round corners on any HTML element.
-- **Don't** add hover tooltips; inspection is a click into the Inspector (a zodiac sign, decan or Queen item also previews there on hover or keyboard focus, and only its click buys). Two SVG `<title>`s are the named exceptions (spec 14): a revealed path on the Grimoire's Tree names itself, and the fog names what lifts it.
+- **Don't** add hover tooltips; inspection is a click into the Inspector (an element level, zodiac sign or Queen item also previews there on hover or keyboard focus, and only its click buys). Two SVG `<title>`s are the named exceptions (spec 14): a revealed path on the Grimoire's Tree names itself, and the fog names what lifts it.
 - **Don't** add a second text typeface, bold weights, or sizes beyond clock, label and body.
 - **Don't** leave controls in the browser's default grey button style.

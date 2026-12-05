@@ -64,7 +64,7 @@ describe('the element levels in the Zodiac table', () => {
     expect(view.sent).toEqual([]);
   });
 
-  it('in a focus session are drawn disabled, the levels the honey buys now named after the price, as a decan’s are not in its cell', () => {
+  it('in a focus session are drawn disabled, the levels the honey buys now named after the price', () => {
     const s = { ...scenario(focusing()), honey: scenario(withHoney(130)).honey };
     const { level } = ui(s);
     expect(level('Raw').props['aria-disabled']).toBe(true);

@@ -48,7 +48,7 @@ const hoveredReadout = signal<Readout | null>(null);
 // The cell shown in the Inspector; any click on a cell sets it, and Esc clears it.
 const inspected = signal<Inspected | null>(null);
 document.addEventListener('keydown', (e) => clearSelectionByKey(e.key, inspected, document));
-// The sign, decan or Queen item hovered or focused, previewed while nothing is clicked.
+// The element level, sign or Queen item hovered or focused, previewed while nothing is clicked.
 const glance = signal<Inspected | null>(null);
 // Bumped each frame while a held glyph's per-cell honey/s preview is still routing (#204).
 const gainsTick = signal(0);

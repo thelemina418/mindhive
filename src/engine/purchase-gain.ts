@@ -10,17 +10,15 @@
 import { sub, type Num } from './num';
 import { focusHoney } from './breakdown';
 import { hiveRates, type HiveRates } from './routing';
-import { decanLevel } from './decans';
-import type { Decan, GameState, LevelledQi, Sign } from './state';
+import type { GameState, LevelledQi, Sign } from './state';
 
-/** One level of something bought with honey: an element level (spec 19), a sign or a decan. */
+/** One level of something bought with honey: an element level (spec 19) or a sign. Decans are found, not bought (#208). */
 export type Purchase =
   | { readonly kind: 'element'; readonly element: LevelledQi }
-  | { readonly kind: 'sign'; readonly sign: Sign }
-  | { readonly kind: 'decan'; readonly decan: Decan };
+  | { readonly kind: 'sign'; readonly sign: Sign };
 
 /** A purchase's key in the memo. */
-const purchaseKey = (p: Purchase): string => (p.kind === 'element' ? `element:${p.element}` : p.kind === 'sign' ? `sign:${p.sign}` : `decan:${p.decan}`);
+const purchaseKey = (p: Purchase): string => (p.kind === 'element' ? `element:${p.element}` : `sign:${p.sign}`);
 
 /**
  * `state` with one more level of `purchase`, its honey untouched: what the
@@ -32,8 +30,6 @@ export function purchased(state: GameState, purchase: Purchase): GameState {
       return { ...state, elements: { ...state.elements, [purchase.element]: (state.elements[purchase.element] ?? 0) + 1 } };
     case 'sign':
       return { ...state, zodiac: { ...state.zodiac, [purchase.sign]: (state.zodiac[purchase.sign] ?? 0) + 1 } };
-    case 'decan':
-      return { ...state, decans: { ...state.decans, [purchase.decan]: decanLevel(state.decans, purchase.decan) + 1 } };
   }
 }
 

@@ -205,7 +205,6 @@ export const swarmed =
       absorbed: {},
       zodiac: {},
       elements: {},
-      decans: {},
       dignity: {},
       report: null,
     };

@@ -46,7 +46,6 @@ export function initialState(seed: number = FIRST_SEED): GameState {
     elements: {},
     queen: {},
     autoBuy: true,
-    decans: {},
     revealedDecans: [],
     abyssCrossed: false,
     autoSwarm: { on: false, threshold: null },

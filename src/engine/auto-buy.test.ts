@@ -1,6 +1,6 @@
 /** Zodiac auto-buy (spec 07, #23): Citrinitas buys element levels itself as honey is credited (spec 19). */
 import { describe, expect, it } from 'vitest';
-import { advanceTo, apply, buyCheapest, cheapestElementLevels, decanCost, DECANS, initialState, signCost, signOpen, SIGNS, type GameState, type Sign } from './engine';
+import { advanceTo, apply, buyCheapest, cheapestElementLevels, initialState, signCost, signOpen, SIGNS, type GameState, type Sign } from './engine';
 import { buySign } from './zodiac';
 import { D, div, gt, gte, pow, toNumber, type Num } from './num';
 import { hiddenFocus, startFocus } from './focus.test-helper';
@@ -137,50 +137,5 @@ describe('auto-buy past e308 (Multiplicatio, #54)', () => {
     expect(performance.now() - t).toBeLessThan(budget(500));
     for (const { cost } of cheapestElementLevels(bought)) expect(gt(cost, bought.honey)).toBe(true);
     expect(gte(bought.honey, 0)).toBe(true);
-  });
-});
-
-describe('buyCheapestDecans (the pace players\' decan buying, #62)', () => {
-  /** Every sign open and all 36 decans revealed, as in Citrinitas, holding 10^`e` honey, in tending. */
-  const rich = (e: number): GameState => ({
-    ...citrinitas(),
-    unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'],
-    revealedDecans: DECANS.map((d) => d.decan),
-    honey: pow(10, e),
-  });
-  /** The rule bought through `apply` one level at a time: the revealed decan whose next level costs least, DECANS order on a tie. */
-  const oneByOne = (state: GameState): GameState => {
-    let s = state;
-    for (;;) {
-      const offers = DECANS.filter((d) => s.revealedDecans.includes(d.decan)).map((d) => ({ decan: d.decan, cost: decanCost(s, d.decan) }));
-      const cheapest = offers.reduce<(typeof offers)[number] | null>((a, o) => (a === null || o.cost.lt(a.cost) ? o : a), null);
-      if (!cheapest || !gte(s.honey, cheapest.cost)) return s;
-      s = apply(s, { type: 'buyDecan', decan: cheapest.decan, max: false, at: 0 });
-    }
-  };
-
-  it('buys the same levels as one at a time through apply, cheapest first', () => {
-    for (const e of [6, 45]) {
-      const s = rich(e);
-      const bought = apply(s, { type: 'buyCheapestDecans', at: 0 });
-      const slow = oneByOne(s);
-      expect(bought.decans, `1e${e}`).toEqual(slow.decans);
-      expect(div(bought.honey, slow.honey).toNumber()).toBeCloseTo(1, 6);
-    }
-  });
-
-  it('stays fast however much honey it holds, and leaves every next level unaffordable', () => {
-    const t = performance.now();
-    const bought = apply(rich(20_000), { type: 'buyCheapestDecans', at: 0 });
-    expect(performance.now() - t).toBeLessThan(budget(500));
-    for (const d of bought.revealedDecans) expect(gt(decanCost(bought, d), bought.honey)).toBe(true);
-  });
-
-  it('is refused outside tending or with a report owed: the very same state', () => {
-    const focusing = startFocus(rich(60), 0);
-    expect(apply(focusing, { type: 'buyCheapestDecans', at: 0 })).toBe(focusing);
-    const owed = apply(hiddenFocus(rich(60), 0), { type: 'endFocus', at: 60_000 });
-    expect(owed.honesty).not.toBeNull();
-    expect(apply(owed, { type: 'buyCheapestDecans', at: 0 })).toBe(owed);
   });
 });

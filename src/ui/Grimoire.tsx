@@ -176,7 +176,7 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
   Kaiwan: laterVariety('Kaiwan', 'It closes the sides toward the Heart: qi steps to it from outward or along its ring, never inward, so a route through it turns along its ring, joining a Kronos spoke to a Shabbathai ring. It leaves a crystal where its qi passes. Its Salt fixes no Tide; it tints passing qi Earth.'),
   Decans: {
     title: 'Decans',
-    body: 'Each sign holds three decans of ten degrees, each ruled by a planet in the old Chaldean order. All 36 are revealed at once when ♄ is unsealed, and stay revealed in every later hive. They are bought with honey, and a swarm clears their levels as it clears the signs’. A decan acts only where its ruler’s glyphs form its shape: a line, a triangle or a ring. A route through that shape carries more of its ruler’s qi.',
+    body: `Each sign holds three decans, each ruled by a planet in the old Chaldean order. All 36 are revealed when ♄ is unsealed, and stay revealed. A decan is never bought: it lights wherever its ruler’s glyphs form its shape, and the map draws it while lit. A route through that shape carries more of its ruler’s qi: +${Math.round(TUNING.decans.line * 100)}% for three in a line, +${Math.round(TUNING.decans.triangle * 100)}% for three in a triangle, +${Math.round(TUNING.decans.ring * 100)}% for six ringing a cell.`,
   },
   Spirit: {
     title: '🜀 Spirit',

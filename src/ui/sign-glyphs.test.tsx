@@ -1,10 +1,11 @@
-/** Every sign on screen is asked for as a line glyph (spec 09, The map): the map, the Zodiac and decan rows, the Inspector. */
+/** Every sign on screen is asked for as a line glyph (spec 09, The map): the map, the Zodiac table, the Inspector. */
 import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
 import { signal } from '@preact/signals';
 import { App, type Inspected } from './App';
 import { D } from '../engine/num';
-import { hexOf, initialState, reveal, type Decan, type GameState } from '../engine/engine';
+import { hexOf, initialState, reveal, type Content, type Decan, type GameState } from '../engine/engine';
+import { at, hiveOf, inArc } from '../engine/decan-shapes.test-helper';
 import { citrinitasState } from '../engine/abyss.test-helper';
 import { CONCEPTS, type Concept } from '../engine/engine';
 import { Grimoire } from './Grimoire';
@@ -30,14 +31,17 @@ describe('signs on screen', () => {
   it('reach the Zodiac tab with U+FE0E after each', () => {
     const h = html(citrinitas(), null);
     expect(h).toContain('data-sign="Aries"');
-    expect(h).toContain('data-decan="Aries II"');
     expect(h).toContain('♈︎');
     expect(bare(h)).toEqual([]);
   });
 
-  it('reach the Inspector with U+FE0E after each, for a sign, a decan and a zodiacal shell', () => {
+  it('reach the Inspector with U+FE0E after each, for a sign, a cell forming a lit decan and a zodiacal shell', () => {
     const s = citrinitas();
-    for (const inspected of ['Aries', 'Leo', 'Pisces', 'Aries II'] as Inspected[]) expect(bare(html(s, inspected)), String(inspected)).toEqual([]);
+    for (const inspected of ['Aries', 'Leo', 'Pisces'] as Inspected[]) expect(bare(html(s, inspected)), String(inspected)).toEqual([]);
+    const mars: Content = { kind: 'glyph', planet: 'Mars', variety: 'Ares' };
+    const lit = html(inArc(hiveOf([[at(1, 0), mars], [at(2, 0), mars], [at(3, 0), mars]]), 'Citrinitas'), at(2, 0));
+    expect(lit).toContain('Decans ♈︎ I');
+    expect(bare(lit)).toEqual([]);
     const shells = citrinitasState();
     const leo = hexOf(shells.hive.signShells.Leo!);
     const h = html(shells, leo);

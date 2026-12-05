@@ -33,7 +33,6 @@ export type Disclosed =
   | 'autoSwarm'
   | 'target'
   | 'zodiac'
-  | 'decans'
   | 'autoBuy'
   | 'queen'
   | 'vows'
@@ -48,7 +47,6 @@ type Judged = {
   readonly swarms: number;
   readonly history: readonly unknown[];
   readonly grimoire: Grimoire;
-  readonly revealedDecans: readonly unknown[];
   readonly abyssCrossed?: boolean;
   readonly stonesMade?: number;
 };
@@ -91,8 +89,6 @@ export function disclosure(state: Judged): readonly Disclosed[] {
     ...(arcRules(arcOf(state)).autoSwarm ? (['autoSwarm'] as const) : []),
     // The ledger's Conquest entry, only while a target is set.
     ...(hive.target ? (['target'] as const) : []),
-    // The decan row, once the first decan is revealed; revealed decans are kept, so it never flickers.
-    ...(state.revealedDecans.length > 0 ? (['decans'] as const) : []),
     // The Queen row, from the first swarm on, when there is first jelly to spend.
     ...(hasSwarmed(state) ? (['queen'] as const) : []),
     // The vows, once a hive has conquered every cell it maps (spec 17): their Grimoire entry, which only stays.

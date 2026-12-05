@@ -116,7 +116,7 @@ describe('rectified signs and planets on screen (#46)', () => {
     expect(signReadout(s, SIGNS.find((x) => x.name === 'Leo')!)).toMatch(/^♌ Leo · 3 · /);
     const rectified = open(s, s.hive.signShells.Leo!);
     expect(signReadout(rectified, SIGNS.find((x) => x.name === 'Leo')!)).toMatch(/^♌ Leo · 3 ×1\.5 · /);
-    const row = render(<ZodiacTab state={rectified} dispatch={() => {}} now={() => 0} onSelect={() => {}} onSelectDecan={() => {}} />);
+    const row = render(<ZodiacTab state={rectified} dispatch={() => {}} now={() => 0} onSelect={() => {}} />);
     expect(row).toMatch(/<button[^>]*data-sign="Leo"[^>]*class="rectified"/);
     expect(row.match(/class="rectified"/g)).toHaveLength(1);
     expect(row).toMatch(/data-sign="Leo"[^>]*>♌\uFE0E Leo · 3 · /);

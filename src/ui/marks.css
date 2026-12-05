@@ -307,3 +307,22 @@
     animation: none !important;
   }
 }
+
+/*
+ * A lit decan (#208): a gold line through the centres of the cells forming its
+ * shape, open for a line, closed for a triangle or a ring. Quieter than a
+ * path, and never in the pointer's way: its cells' Inspector names it.
+ */
+.decan {
+  pointer-events: none;
+}
+
+.decan polyline,
+.decan polygon {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0.45;
+}

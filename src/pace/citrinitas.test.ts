@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYERS } from './registry';
 import { runPace } from './run';
-import { apply, divertedInto, hiveRates, keyOf, TUNING, type Decan, type GameState } from '../engine/engine';
-import { D } from '../engine/num';
+import { apply, divertedInto, hiveRates, keyOf, type GameState } from '../engine/engine';
 import { spiritForms } from '../engine/meeting';
 import { laid } from '../engine/spirit.test-helper';
 import { citrinitasState } from '../engine/abyss.test-helper';
-import { edited, scenario, swarmed, unsealed, withHoney } from '../engine/scenario.test-helper';
+import { edited } from '../engine/scenario.test-helper';
 import { besideTheAbyss, openToTheAbyss, supernals } from './citrinitas.test-helper';
 
 const moveOf = (player: 'plain' | 'searching', id: string) => PLAYERS[player].find((m) => m.id === id)!;
@@ -129,26 +128,7 @@ describe.each(['plain', 'searching'] as const)('the %s player’s Kronos', (play
 });
 
 describe.each(['plain', 'searching'] as const)('the %s player’s decans', (player) => {
-  const buy = moveOf(player, 'buy-decans-cheapest');
-  const ids = PLAYERS[player].map((m) => m.id);
-
-  it('buys decans after the signs', () => {
-    expect(ids.indexOf('buy-decans-cheapest')).toBe(ids.indexOf('buy-cheapest-affordable') + 1);
-  });
-
-  it('buys one level at a time of the revealed decan whose next level costs least, through apply, until none is affordable', () => {
-    // Leo's decans cost 5 000, 10 000 and 20 000; Cancer's 8 000, 16 000, 32 000.
-    const s = { ...citrinitasState(), revealedDecans: ['Cancer I', 'Cancer II', 'Cancer III', 'Leo I', 'Leo II', 'Leo III'] as Decan[], honey: D(30_000) };
-    const bought = buy.tend(s, 0);
-    // Leo I 5 000, Cancer I 8 000, then Leo I again at 9 000 (×1.8): the 8 000 left is short of Leo II's 10 000.
-    expect(bought.decans).toEqual({ 'Leo I': 2, 'Cancer I': 1 });
-    expect(bought.honey.toNumber()).toBeCloseTo(30_000 - 5_000 - 8_000 - 9_000);
-  });
-
-  it('buys none that are not revealed, as in Albedo, where none are', () => {
-    // ♄ sealed, so no decan is revealed: only buying could change it.
-    const s = scenario(unsealed('Mercury', 'Venus', 'Mars', 'Jupiter'), swarmed(3, TUNING.abyssJelly), withHoney(1e9));
-    expect(s.revealedDecans).toEqual([]);
-    expect(buy.tend(s, 0)).toBe(s);
+  it('are never bought: no move buys one (#208), they light where their shapes are formed', () => {
+    expect(PLAYERS[player].map((m) => m.id)).not.toContain('buy-decans-cheapest');
   });
 });
