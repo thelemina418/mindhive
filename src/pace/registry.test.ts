@@ -335,15 +335,15 @@ describe('the First swarm milestone', () => {
   }
 });
 
-describe('Nigredo’s table re-derived for ☉’s practice (#135), Albedo’s for a hive that always has a target (#136)', () => {
-  // docs/build-log.md (#135, #136): the scans against the plain player (ADR 0005), its ☉ habit in the rotation, with the searching guard on ♂.
-  it('holds Nigredo’s ring 2 at 8 000 with ☿ 24 000 and ♀ 42 000, Albedo’s ring 2 at 48 000 and ring 3 at 32 000 with ♂ ×25, ♃ ×60 and ♄ ×60, and saturnJelly 480', () => {
+describe('Nigredo’s table re-derived for ☉’s practice (#135), Albedo’s for routes past the target (#186 and its pace fixes)', () => {
+  // docs/build-log.md (#135, #186): the scans against the plain player (ADR 0005), its ☉ habit in the rotation, with the searching guard on ♂.
+  it('holds Nigredo’s ring 2 at 8 000 with ☿ 24 000 and ♀ 42 000, Albedo’s ring 2 at 53 500 and ring 3 at 43 000 with ☿ 24 000, ♀ 18 000, ♂ ×16, ♃ ×72 and ♄ ×200, and saturnJelly 395', () => {
     const nigredo = TUNING.resistance.Nigredo;
     expect(nigredo.rings).toEqual([1_000, 8_000]);
     expect([nigredo.sanctums.Mercury, nigredo.sanctums.Venus].map((m) => Math.round(m! * nigredo.rings[1]!))).toEqual([24_000, 42_000]);
-    expect(TUNING.resistance.Albedo.rings).toEqual([1_000, 48_000, 32_000]);
-    expect(TUNING.resistance.Albedo.sanctums).toEqual({ Mercury: 1 / 2, Venus: 3 / 8, Mars: 25, Jupiter: 60, Saturn: 60 });
-    expect(TUNING.saturnJelly).toBe(480);
+    expect(TUNING.resistance.Albedo.rings).toEqual([1_000, 53_500, 43_000]);
+    expect(TUNING.resistance.Albedo.sanctums).toEqual({ Mercury: 48 / 107, Venus: 36 / 107, Mars: 16, Jupiter: 72, Saturn: 200 });
+    expect(TUNING.saturnJelly).toBe(395);
   });
 });
 
