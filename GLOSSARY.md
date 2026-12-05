@@ -310,7 +310,7 @@ One of the four macro stages of the whole game, named for the stages of the Magn
 _Avoid_: Act, chapter, layer, era
 
 **Zodiac**:
-The honey upgrades, in two layers: the **Elements** from the start, and from Albedo the **Signs**, each shown under its element. Each level does one thing to the qi on the layout as it stands.
+The honey upgrades, in two layers: the **Elements** from the start, and from Albedo the **Signs**, each shown under its element. Each level does one thing to the qi on the layout as it stands, and each shows the honey per second it would add to that layout in a focus session (its **gain**), or that it would add none.
 _Avoid_: Upgrade shop, skill tree, perks
 
 **Element level**:

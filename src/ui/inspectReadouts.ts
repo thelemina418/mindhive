@@ -1,7 +1,7 @@
 import { fmt, fmtRate } from '../engine/num';
 import { endLabel, ELEMENT_SYMBOL, hoursReadout, multiplierReadout, percent } from './format';
 import { standingLines } from './standingModifiers';
-import { decanReadout, signReadout } from './zodiacReadout';
+import { decanReadout, gainLine, signReadout } from './zodiacReadout';
 import { queenEffectLine, queenReadout } from './queenReadout';
 import {
   decanInfo,
@@ -121,8 +121,8 @@ export function pathNow(path: PathName, rates: HiveRates): string {
 
 /**
  * The Inspector's readout for `sign`: a sealed sign's one line, its name and
- * ruler; an open sign's four, in plain words (spec 12): its readout as the
- * row shows it, the multiplier its ruler's signs give every route through one
+ * ruler; an open sign's five, in plain words (spec 12): its readout as the
+ * row shows it, the honey/s a level would add on this layout (#201), the multiplier its ruler's signs give every route through one
  * of its glyphs with how many routes do, what each level adds, and the honey
  * bonus of its whole triplicity. Pure: the sign, the game state and the rates
  * the ledger reads in, lines out.
@@ -141,6 +141,7 @@ export function inspectSign(sign: Sign, state: GameState, rates: HiveRates = hiv
     const through = breakdown.rows.find((r) => typeof r.factor === 'object' && r.factor.part === 'signs' && r.factor.planet === details.ruler)?.routes ?? 0;
     return [
       signReadout(state, details),
+      gainLine(state, { kind: 'sign', sign }),
       ...(signRectified(state.hive, sign) ? [`Rectified until the swarm · its levels count ${multiplierReadout(TUNING.rectified.sign)}`] : []),
       `Every route through a ${ruler} glyph ${multiplierReadout(multiplier)} · ${through}/${breakdown.routes} routes`,
       `+${percent(TUNING.zodiac.rulerBonus)} for each level of a ${ruler} sign`,
@@ -153,11 +154,12 @@ export function inspectSign(sign: Sign, state: GameState, rates: HiveRates = hiv
 
 /**
  * The Inspector's readout for `decan`: its readout as the row shows it (level
- * and next cost), its effect line, and whether its ruler's glyphs form its
+ * and next cost), the honey/s a level would add on this layout (#201), its effect line, and whether its ruler's glyphs form its
  * shape on the hive now.
  */
 export const inspectDecan = (decan: Decan, state: GameState): string[] => [
   decanReadout(state, decan),
+  gainLine(state, { kind: 'decan', decan }),
   decanInfo(decan).line,
   shapeMet(state.hive, decan) ? 'Shape met' : 'Shape not met',
 ];

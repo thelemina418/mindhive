@@ -1,6 +1,6 @@
 import { glanceHandlers } from './glance';
 import { textPresentation } from './glyph';
-import { affords, cost, decanCellReadout, signCellReadout, signGlyph } from './zodiacReadout';
+import { affords, cost, decanCellReadout, gainCell, signCellReadout, signGlyph } from './zodiacReadout';
 import { affordableCounts, decanCost, DECANS, isSign, permits, signCost, signOpen, signRectified, SIGNS, type Action, type Decan, type GameState, type Sign } from '../engine/engine';
 
 export interface ZodiacTabProps {
@@ -123,6 +123,10 @@ export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, onPre
         <tbody>
           {SIGNS.map((sign) => {
             const open = signOpen(state, sign.name);
+            // Its readout, then the levels the honey buys while producing, then its gain (#201).
+            // Beside the decans, its name and level are its label's and the Inspector's.
+            const openCell = (full: boolean) =>
+              `${signCellReadout(state, sign, full)}${counts ? affords(counts[sign.name] ?? 0) : ''}${gainCell(state, { kind: 'sign', sign: sign.name })}`;
             return (
               <tr key={sign.name} data-sign={sign.name}>
                 <th scope="row">
@@ -130,7 +134,7 @@ export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, onPre
                     type="button"
                     data-sign={sign.name}
                     class={open ? (signRectified(state.hive, sign.name) ? 'rectified' : undefined) : 'sealed'}
-                    aria-label={open ? undefined : sign.name}
+                    aria-label={open ? (decans ? openCell(true).replace(`${signGlyph(sign.name)} `, '') : undefined) : sign.name}
                     {...buyCell(
                       buys(state, sign.name),
                       selected === sign.name,
@@ -139,7 +143,7 @@ export function ZodiacTab({ state, dispatch, now, onSelect, onSelectDecan, onPre
                       (on) => onPreview?.(on ? sign.name : null),
                     )}
                   >
-                    {cellText(open ? `${signCellReadout(state, sign)}${counts ? affords(counts[sign.name] ?? 0) : ''}` : signGlyph(sign.name))}
+                    {cellText(open ? openCell(!decans) : signGlyph(sign.name))}
                   </button>
                 </th>
                 {decans &&
