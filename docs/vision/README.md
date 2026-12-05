@@ -55,5 +55,5 @@ What the rewrite must do differently:
 ## Next
 
 1. The game as built stays playable and frozen. No feature work, including the deploy-on-conquest patch.
-2. Specs for the rewrite, written against this document, its glossary and the bible, in sequenced chunks that each leave the game playable.
-3. The shared kernel (sessions, breathers, honesty, habits, saves, the pace runner) is extracted from the current code as the rewrite needs it, into `focus-kit` once a second game uses it.
+2. The rewrite is built in place on `master` (ADR 0017), from the specs in [`spec/`](spec/00-overview.md): chunks 01–03 exact, 04–08 frameworks made exact just before each is built. Its targets are in [`progression-map.md`](progression-map.md) and its rules for look, words and disclosure in [`philosophy.md`](philosophy.md).
+3. The shared kernel (sessions, breathers, honesty, habits, saves, the pace runner) is carried over and owned in this repo, and moves into `focus-kit` only once a second game uses it.
