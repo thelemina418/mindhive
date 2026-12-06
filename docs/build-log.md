@@ -3551,7 +3551,7 @@ Pace grid · 40h · TUNING as committed
 
 `npm run measure -- --record` (#233) at the new start: `recorded 10 minutes of play at ×30 from seed 5 (the game played 13.1): 1190 frames over 20.00 s, 136 dots, 5 cells struck. passed.` (136 dots at 3 bees each, was 28.)
 
-Pace run by hand in CI: CI_RUN.
+Pace run by hand in CI ([run 47673194380](https://github.com/thelemina418/mindhive/actions/runs/47673194380)): check, fast and pace all pass; the pace set takes 16 seconds.
 
 **Bible tests** (`focus-kit` `BIBLE.md`), for chunk 02:
 1. *Cadence.* Does leaving the tab open ever beat going to work? **Yes, until chunk 03**: an open page plays the hive in tending too (`openTo`), by the spec's design, and chunk 03 removes it. Nothing during focus asks for input, and there are no decisions yet.
