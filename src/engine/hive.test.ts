@@ -18,7 +18,10 @@ describe('the hive plays itself (spec 02, The simulation)', () => {
   });
 });
 
-/** A game holding the cells `held` beside its four, as no play reaches yet (strike is a later ticket), each with the given yield. */
+/** The keys the hive holds, joined. */
+const held = (s: GameState): string => Object.keys(s.map.cells).filter((k) => s.map.cells[k]!.side === 'hive').sort().join(' ');
+
+/** A game holding the cells `held` beside its four, as no play reaches from a new game, each with the given yield. */
 function holding(held: Record<string, 1 | 4 | 8>, brood: number): GameState {
   const s = initialState(5);
   const cells = { ...s.map.cells };
@@ -32,14 +35,14 @@ describe('posts (spec 02, Posts)', () => {
     const s = holding({ '2,0': 8, '2,-1': 4, '1,1': 4 }, 40.5);
     expect(bees(s)).toEqual({ total: 40, workers: 26, soldiers: 14 });
     const p = posts(s);
-    expect(p['2,0']).toEqual({ workers: 4, soldiers: 0, waiting: 0 });
-    expect(p['1,1']).toEqual({ workers: 4, soldiers: 0, waiting: 0 });
-    expect(p['2,-1']).toEqual({ workers: 4, soldiers: 0, waiting: 0 });
+    expect(p['2,0']).toMatchObject({ workers: 4, waiting: 0 });
+    expect(p['1,1']).toMatchObject({ workers: 4, waiting: 0 });
+    expect(p['2,-1']).toMatchObject({ workers: 4, waiting: 0 });
     // Then the ×1 cells by key: "0,0", "0,1", "1,-1", "1,0".
-    expect(p['0,0']).toEqual({ workers: 4, soldiers: 0, waiting: 0 });
-    expect(p['0,1']).toEqual({ workers: 4, soldiers: 0, waiting: 0 });
-    expect(p['1,-1']).toEqual({ workers: 4, soldiers: 0, waiting: 0 });
-    expect(p['1,0']).toEqual({ workers: 2, soldiers: 0, waiting: 0 });
+    expect(p['0,0']).toMatchObject({ workers: 4, waiting: 0 });
+    expect(p['0,1']).toMatchObject({ workers: 4, waiting: 0 });
+    expect(p['1,-1']).toMatchObject({ workers: 4, waiting: 0 });
+    expect(p['1,0']).toMatchObject({ workers: 2, waiting: 0 });
   });
 
   it('makes honey at the sum of the posted workers’ yields × 0.03/s', () => {
@@ -49,22 +52,43 @@ describe('posts (spec 02, Posts)', () => {
     expect(cellHoneyRate(s, '2,-1').toNumber()).toBeCloseTo(0.48, 10);
   });
 
+  it('posts strikers beside the cells they strike, in proportion to their share, on the shallowest hive cell beside it', () => {
+    // 100 bees: 35 soldiers strike 2,-1 (60%), 1,1 (25%) and -1,2 (15%): 21, 8.75, 5.25 soldiers,
+    // apportioned by largest remainder to 21, 9 and 5. 2,-1's post is 1,-1 (before 1,0 by key);
+    // 1,1's is 0,1 (before 1,0); -1,2's is 0,1, its only hive cell beside it.
+    const s = holding({}, 100);
+    const cells = { ...s.map.cells, '2,-1': { ...s.map.cells['2,-1']!, hold: D(10) }, '1,1': { ...s.map.cells['1,1']!, hold: D(500) } };
+    const p = posts({ ...s, map: { ...s.map, cells } });
+    expect(p['1,-1']).toEqual({ workers: 4, soldiers: 21, waiting: 0 });
+    expect(p['0,1']).toEqual({ workers: 4, soldiers: 14, waiting: 0 });
+    expect(p['1,0']).toEqual({ workers: 4, soldiers: 0, waiting: 0 });
+    expect(p['0,0']).toEqual({ workers: 4, soldiers: 0, waiting: 49 });
+    expect(Object.values(p).reduce((n, x) => n + x.soldiers, 0)).toBe(35);
+  });
+
   it('sends workers past every cell’s cap to wait at the Heart', () => {
     // 100 bees: 35 soldiers, 65 workers; four ×1 cells take 16.
     const p = posts(holding({}, 100));
-    expect(p['0,0']).toEqual({ workers: 4, soldiers: 0, waiting: 49 });
+    expect(p['0,0']).toMatchObject({ workers: 4, waiting: 49 });
   });
 
-  it('is the same for the same state, and no cell’s workers fall from one step to the next', () => {
+  it('is the same for the same state, and no cell’s workers fall between steps with no ground changing hands', () => {
     let s = holding({ '2,0': 8, '2,-1': 4 }, 20);
-    expect(posts(s)).toEqual(posts(structuredClone(s)));
+    // structuredClone would strip the holds' Num type, so the same state is built twice.
+    expect(posts(s)).toEqual(posts(holding({ '2,0': 8, '2,-1': 4 }, 20)));
+    expect(Object.values(posts(s)).reduce((n, p) => n + p.soldiers, 0)).toBe(7);
+    let calm = 0;
     for (let i = 0; i < 3000; i++) {
       const next = advance(s, 1, 'focus');
-      const before = posts(s);
-      const after = posts(next);
-      for (const [key, p] of Object.entries(before)) expect(after[key]!.workers).toBeGreaterThanOrEqual(p.workers);
+      if (held(next) === held(s)) {
+        calm++;
+        const before = posts(s);
+        const after = posts(next);
+        for (const [key, p] of Object.entries(before)) expect(after[key]!.workers).toBeGreaterThanOrEqual(p.workers);
+      }
       s = next;
     }
+    expect(calm).toBeGreaterThan(2500);
   });
 });
 

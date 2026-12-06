@@ -4,7 +4,8 @@
  * they make. Pure.
  */
 import { D, mul, type Num } from './num';
-import { HEART } from './map';
+import { depthOf, HEART, neighbours, type Cell } from './map';
+import { strikesBy } from './front';
 import { TUNING } from './tuning';
 import type { GameState } from './state';
 
@@ -31,10 +32,13 @@ export function castes(total: number): Bees {
 /** The hive's bees now. */
 export const bees = (state: GameState): Bees => castes(Math.floor(state.hive.brood));
 
+/** The soldiers' strike per second on each cell they strike now. */
+export const strikes = (state: GameState): Record<string, number> => strikesBy(state.map.cells, bees(state).soldiers);
+
 /** The held cells in the order workers take posts: richest first, ties by cell key. */
-export function harvestOrder(state: GameState): readonly { key: string; yield: number }[] {
+export function harvestOrder(cells: Readonly<Record<string, Cell>>): readonly { key: string; yield: number }[] {
   const held: { key: string; yield: number }[] = [];
-  for (const [key, cell] of Object.entries(state.map.cells)) if (cell.side === 'hive') held.push({ key, yield: cell.yield });
+  for (const [key, cell] of Object.entries(cells)) if (cell.side === 'hive') held.push({ key, yield: cell.yield });
   return held.sort((a, b) => b.yield - a.yield || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 }
 
@@ -55,25 +59,58 @@ export function harvestRate(order: readonly { yield: number }[], workers: number
 }
 
 /**
+ * Soldiers apportioned to `strikes` by share, largest remainder first (ties
+ * by the strike's rank), so the counts are whole and sum to `soldiers`.
+ */
+function apportion(strikes: readonly { key: string; strike: number }[], soldiers: number): number[] {
+  const total = strikes.reduce((n, s) => n + s.strike, 0);
+  const exact = strikes.map((s) => (soldiers * s.strike) / total);
+  const counts = exact.map(Math.floor);
+  const left = soldiers - counts.reduce((n, c) => n + c, 0);
+  const byRemainder = exact.map((x, i) => ({ i, r: x - counts[i]! })).sort((a, b) => b.r - a.r || a.i - b.i);
+  for (let j = 0; j < left; j++) counts[byRemainder[j]!.i]!++;
+  return counts;
+}
+
+/** Where a striker against `key` stands: the shallowest hive cell beside it, ties by key. A dot never stands on shell ground. */
+function strikerPost(cells: Readonly<Record<string, Cell>>, key: string): string {
+  const beside = neighbours(key).filter((k) => cells[k]?.side === 'hive');
+  return beside.sort((a, b) => depthOf(a) - depthOf(b) || (a < b ? -1 : 1))[0] ?? HEART;
+}
+
+/**
  * Each cell's posted bees: workers on held cells, richest first (ties by
- * key), at most `perCell` to a cell, the rest waiting at the Heart. Soldiers
- * take no posts yet. Cells with no one posted are left out.
+ * key), at most `perCell` to a cell, the rest waiting at the Heart; soldiers
+ * beside the cells they strike, in proportion to each cell's share (at the
+ * Heart when nothing is struck). Cells with no one posted are left out.
  */
 export function posts(state: GameState): Readonly<Record<string, Post>> {
   const out: Record<string, Post> = {};
-  let left = bees(state).workers;
-  for (const { key } of harvestOrder(state)) {
+  const post = (key: string): Post => out[key] ?? { workers: 0, soldiers: 0, waiting: 0 };
+  const { workers, soldiers } = bees(state);
+  let left = workers;
+  for (const { key } of harvestOrder(state.map.cells)) {
     if (left <= 0) break;
     const n = Math.min(left, TUNING.harvest.perCell);
-    out[key] = { workers: n, soldiers: 0, waiting: 0 };
+    out[key] = { ...post(key), workers: n };
     left -= n;
   }
-  if (left > 0) out[HEART] = { ...(out[HEART] ?? { workers: 0, soldiers: 0 }), waiting: left };
+  if (left > 0) out[HEART] = { ...post(HEART), waiting: left };
+  const struck = Object.entries(strikes(state)).map(([key, strike]) => ({ key, strike }));
+  if (struck.length === 0) {
+    if (soldiers > 0) out[HEART] = { ...post(HEART), soldiers };
+    return out;
+  }
+  apportion(struck, soldiers).forEach((n, i) => {
+    if (n === 0) return;
+    const at = strikerPost(state.map.cells, struck[i]!.key);
+    out[at] = { ...post(at), soldiers: post(at).soldiers + n };
+  });
   return out;
 }
 
 /** The honey per second the hive's posted workers make now. */
-export const honeyRate = (state: GameState): Num => D(harvestRate(harvestOrder(state), bees(state).workers));
+export const honeyRate = (state: GameState): Num => D(harvestRate(harvestOrder(state.map.cells), bees(state).workers));
 
 /** The honey per second one cell's posted workers make. */
 export function cellHoneyRate(state: GameState, key: string): Num {

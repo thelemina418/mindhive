@@ -2,7 +2,7 @@ import type { ReadonlySignal, Signal } from '@preact/signals';
 import type { Action, GameState } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
-import { cellLine, ledgerLines, workerLine } from './inspect';
+import { inspectorLines, ledgerLines } from './inspect';
 import { ShellMap } from './ShellMap';
 import { localDayKey } from './host';
 import { SaveControls } from './SaveControls';
@@ -33,7 +33,6 @@ export function App({ state, dispatch, now, view, selected, saves }: AppProps) {
   const almanac = showsAlmanac(s);
   const screen = almanac ? view.value : 'hive';
   const ledger = ledgerLines(s);
-  const workers = selected.value === null ? null : workerLine(s, selected.value);
   return (
     <div class="screen">
       <header class="top">
@@ -67,8 +66,9 @@ export function App({ state, dispatch, now, view, selected, saves }: AppProps) {
           <ShellMap state={s} selected={selected} />
           {selected.value !== null && (
             <aside class="inspector" aria-label="Inspector">
-              <p>{cellLine(s, selected.value)}</p>
-              {workers !== null && <p>{workers}</p>}
+              {inspectorLines(s, selected.value).map((line) => (
+                <p key={line}>{line}</p>
+              ))}
             </aside>
           )}
           <footer class="hive-foot">
