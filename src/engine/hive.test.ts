@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { advance, bees, cellHoneyRate, HEART, honeyRate, initialState, neighbours, posts, type GameState } from './engine';
+import { advance, bees, cellHoneyRate, HEART, honeyRate, initialState, neighbours, posts, strikes, type GameState } from './engine';
 import { D } from './num';
 import { budget } from '../test-budget';
+import { held } from './ground.test-helper';
 
 const HOUR = 3600;
 
@@ -19,10 +20,7 @@ describe('the hive plays itself (spec 02, The simulation)', () => {
   });
 });
 
-/** The keys the hive holds, joined. */
-const held = (s: GameState): string => Object.keys(s.map.cells).filter((k) => s.map.cells[k]!.side === 'hive').sort().join(' ');
-
-/** A game holding the cells `held` beside its four, as no play reaches from a new game, each with the given yield. */
+/** A game holding the cells `held` beside its four, each with the given yield, and `brood` bees: below the 400 a new game starts with, so no play reaches it. */
 function holding(held: Record<string, 1 | 4 | 8>, brood: number): GameState {
   const s = initialState(5);
   const cells = { ...s.map.cells };
@@ -81,7 +79,7 @@ describe('posts (spec 02, Posts)', () => {
     let calm = 0;
     for (let i = 0; i < 3000; i++) {
       const next = advance(s, 1, 'focus');
-      if (held(next) === held(s)) {
+      if (held(next).join() === held(s).join()) {
         calm++;
         const before = posts(s);
         const after = posts(next);
@@ -90,6 +88,25 @@ describe('posts (spec 02, Posts)', () => {
       s = next;
     }
     expect(calm).toBeGreaterThan(2500);
+  });
+
+  it('never takes a soldier from a post when one more soldier hatches and the strike falls on the same cells', () => {
+    // The same ground at every brood, so only the soldiers change: largest remainder must not drop a post
+    // as the total rises by one (the Alabama paradox). A cell joining or leaving the strike may move posts.
+    let before = posts(holding({}, 400));
+    let struckBefore = Object.keys(strikes(holding({}, 400))).join();
+    let compared = 0;
+    for (let brood = 401; brood <= 1400; brood++) {
+      const s = holding({}, brood);
+      const after = posts(s);
+      const struck = Object.keys(strikes(s)).join();
+      if (struck === struckBefore) {
+        compared++;
+        for (const [key, p] of Object.entries(before)) expect(after[key]?.soldiers ?? 0).toBeGreaterThanOrEqual(p.soldiers);
+      }
+      [before, struckBefore] = [after, struck];
+    }
+    expect(compared).toBeGreaterThan(900);
   });
 });
 

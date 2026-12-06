@@ -3470,6 +3470,7 @@ The run on this machine: `recorded 10 minutes of play at ×30 from seed 5 (the g
 - Struck shell cells drawn with no notches: `FAILED, 6 failures`, e.g. `frame 0 (0.01 s): cell 1,-2 is struck (since frame 0) but drew no notches, in 786 frames` and `frame 423 (7.06 s): cell 0,2 is struck (since frame 423) but drew no notches, in 647 frames`.
 
 Pace: not pace-moving (a script, and a data attribute on the map); `TUNING` and the simulation are untouched, so nothing moved.
+
 ### #231 Shell 02: Pace targets and the re-derivation
 
 **Built**:
@@ -3563,3 +3564,18 @@ Pace run by hand in CI ([run 47673194380](https://github.com/thelemina418/mindhi
 7. *Show, don't explain.* No paragraph on screen; the Inspector's lines name each number. **Holds.**
 8. *Restraint.* Three ledger lines and the map; one session holds bees, their castes and the front in mind. **Holds.**
 9. *Symbolism.* Lilith and the qliphoth only name things. **Holds.**
+
+### #225 Review fixes
+
+**Review fixes**
+- **Glossary words**: `Target` is on the avoid lists of Post and Rally marker, so the strike's ranked cell is `FrontCell` and `strikeOn(front, soldiers)` (`src/engine/front.ts`); `play.ts`'s `Live` is `ShellCell` (it extends `FrontCell`), `Guarded` (not the glossary's Guard) is `HiveCell`, and its `targets` are `strikable`. `ShellMap.tsx`'s `CORE` (Heart avoids core) is `HEART_MARK`, and the hold mark's "ring" wording (Depth avoids ring) in its header and `Hold`'s docstring is "a line round its rim"; `layout.css`'s two "core" comments went with it.
+- **Posts move only as they must**: largest-remainder apportionment (`hive.ts` `apportion`) can't drop a post's soldiers when one more hatches on the same strike. The shares are multiples of 1⁄20, so the remainders repeat every 20 soldiers; one, two and three struck cells (the first taking the missing shares) were run for 1–200 000 soldiers with no drop. Left as it is, pinned by a new `hive.test.ts` case like the workers one: broods 400–1 400 on the same ground, no post's soldiers fall while the struck cells stay the same.
+- **One source for what is struck**: `strikableFront(cells, soldiers, as)` (`front.ts`) filters the front by `judge` and maps each cell as its caller needs; `strikesBy` and `play`'s `arm()` both use it, and `holdableFront` (only they used it) is gone. `FrontCell` and `ShellCell` share the key/depth/hold fields.
+- **Test fixtures**: `crafted` and `held` (front, push and hive tests) are in `src/engine/ground.test-helper.ts`. `ShellMap`'s two chained yield ternaries are one map from yield to hatch offsets (`HATCHES`). `play.ts`'s `settle` is `writeBack`, so it no longer shares a name with `flock.ts`'s.
+- **Test states**: no test spreads `brood` over a state play reaches: every brood spread is below the 400 a new game starts with, or more on a new game's ground, which the hive leaves as its brood grows. Each helper (`crafted`, `holding`, `withBrood`, `withBees`, flock's `game`) and inline spread says so in a line.
+- **ADR 0005's "How to re-derive"** describes the rewrite's `npm run pace` (`--hours`, `--seed`, `--seeds`, `--override`, pins recorded by hand in `src/pace/run.pace.test.ts`, pace run in CI) instead of the built game's `--players`, workers and `--print-pins`.
+- **Spec 02's Inspector example** reads `Struck 21/s · falls in 2:36`: (2 211 − 6.8) ÷ (21 − 6.8) is 155.2, the 156th strike. Issue #225's body still says 4:10.
+- **Thousands in the Inspector's rates**: `perSecond` (`src/ui/inspect.ts`) groups the whole part like `fmt` (`recovers 1 927.5/s`), and from 1e6 writes the rate as `fmt` does.
+- **Build log**: a blank line before `### #231`.
+
+Pace: `play.ts` changed (names and the shared strike filter only), so pace was run in CI by hand. Locally, `npm run pace -- --hours 40` gives the pinned timeline unchanged (4:57, 42:00, the same changes per hour). `npm run measure -- --record` passed (seed 5, 1 188 frames, 136 dots, 5 cells struck).

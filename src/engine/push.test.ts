@@ -1,17 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { advance, bees, depthOf, frontWord, HEART, initialState, LILITH_HEART, neighbours, posts, strikes, type Cell, type GameState } from './engine';
 import { D } from './num';
-
-/** A game whose cells are set by hand (ground no play reaches from a new game), with `brood` bees. */
-function crafted(cells: Record<string, Partial<Cell>>, brood = 20): GameState {
-  const s = initialState(5);
-  const all = { ...s.map.cells };
-  for (const [k, c] of Object.entries(cells)) all[k] = { ...all[k]!, ...c };
-  return { ...s, map: { ...s.map, cells: all }, hive: { ...s.hive, brood } };
-}
+import { crafted, held } from './ground.test-helper';
 
 const HOUR = 3600;
-const held = (s: GameState): string[] => Object.keys(s.map.cells).filter((k) => s.map.cells[k]!.side === 'hive').sort();
 
 describe('push back (spec 02, The simulation, step 5)', () => {
   it('pushes a hive front cell 0.03 × 1.62^depth per shell cell beside it, by the pushing cell’s depth, against 0.3/s recovery', () => {
@@ -36,7 +28,7 @@ describe('push back (spec 02, The simulation, step 5)', () => {
 
   it('quickens recovery by the guard: 1 + (soldiers ÷ the hive’s front cells) ÷ 3', () => {
     // 60 bees: 21 soldiers over 1,0 1,-1 0,1: guard 1 + 7/3, recovery 1/s. Nothing holdable to strike
-    // that is shallower, so the strike's targets don't matter here: 1,0 at 50 gains 1 − its push.
+    // that is shallower, so what the strike ranks doesn’t matter here: 1,0 at 50 gains 1 − its push.
     // 1,0 is pushed by 2,0 2,-1 1,1 (depth 2): 3 × 0.078732.
     const s = advance(crafted({ '1,0': { hold: D(50) } }, 60.5), 1, 'focus');
     expect(s.map.cells['1,0']!.hold.toNumber()).toBeCloseTo(50 + 1 - 3 * 0.078732, 7);

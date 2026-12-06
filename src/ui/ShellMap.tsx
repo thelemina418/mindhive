@@ -3,7 +3,7 @@
  * Held ground is engraved, a double gold line; the shell's is broken, dim,
  * inverted line work. A deposit carries one hatch for ×4 and two for ×8.
  * Lilith's heart is marked from the first frame, and shown fallen once taken.
- * Every cell on the front, both sides of it, draws its hold as a ring mark
+ * Every cell on the front, both sides of it, draws its hold as a line
  * round its rim in its side's hue: a shell cell's cut with warm notches while
  * struck, a hive cell's with cold notches for the push back on it. Clicking a cell selects
  * it for the Inspector; the selected cell is drawn inset. Over it all, the
@@ -29,7 +29,8 @@ const hex = (k: number) =>
 const OUTLINE = hex(0.96);
 const INNER = hex(0.72);
 const INSET = hex(0.84);
-const CORE = hex(0.44);
+/** The small hex at the middle of a heart, the hive's or Lilith's. */
+const HEART_MARK = hex(0.44);
 
 const PLACES = mapCells();
 const XS = PLACES.map((p) => centre(p).x);
@@ -39,9 +40,12 @@ const VIEW = [Math.min(...XS) - PAD, Math.min(...YS) - PAD, Math.max(...XS) - Ma
   .map((n) => n.toFixed(2))
   .join(' ');
 
-/** A deposit's hatches: short engraved strokes across the cell, one for ×4 and two for ×8. */
-function Hatches({ count }: { count: number }) {
-  const offsets = count === 2 ? [-2.2, 2.2] : count === 1 ? [0] : [];
+/** Each yield's hatches, as offsets across the cell: none for ×1, one for ×4 and two for ×8. */
+const HATCHES: Readonly<Record<number, readonly number[]>> = { 1: [], 4: [0], 8: [-2.2, 2.2] };
+
+/** A deposit's hatches: short engraved strokes across the cell, by its yield. */
+function Hatches({ yield: y }: { yield: number }) {
+  const offsets = HATCHES[y] ?? [];
   return (
     <>
         {offsets.map((d) => (
@@ -59,8 +63,8 @@ const NOTCH_OUT = R * 0.94;
 const NOTCH_GAP = 14;
 
 /**
- * A front cell's hold, a ring round its rim from the top clockwise (full
- * ring = full hold), and notches at its head for the force against it ÷ its
+ * A front cell's hold, a line round its rim from the top clockwise (all the
+ * way round = full hold), and notches at its head for the force against it ÷ its
  * recovery: on a shell cell the strike, on a hive cell the push back. The
  * side's hues come from the cell's class.
  */
@@ -114,7 +118,6 @@ export function ShellMap({ state, selected, wall }: ShellMapProps) {
         if (!cell) return null;
         const { x, y } = centre(p);
         const held = cell.side === 'hive';
-        const hatches = cell.yield === 8 ? 2 : cell.yield === 4 ? 1 : 0;
         const mark = hold(p.key);
         return (
           <g
@@ -131,14 +134,14 @@ export function ShellMap({ state, selected, wall }: ShellMapProps) {
           >
             <polygon class="ground" points={OUTLINE} />
             {held && <polygon class="engraving" points={INNER} />}
-            {p.key === HEART && <polygon class="heart" points={CORE} />}
+            {p.key === HEART && <polygon class="heart" points={HEART_MARK} />}
             {p.key === LILITH_HEART && (
               <g class={held ? 'lilith-heart fallen' : 'lilith-heart'}>
                 <polygon points={INNER} />
-                <polygon points={CORE} />
+                <polygon points={HEART_MARK} />
               </g>
             )}
-            <Hatches count={hatches} />
+            <Hatches yield={cell.yield} />
             {mark && <Hold {...mark} />}
             {selected.value === p.key && <polygon class="inset" points={INSET} />}
           </g>

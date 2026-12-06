@@ -1,6 +1,6 @@
 /** The Inspector's lines for a clicked cell (spec 02, Ledger and Inspector). */
 import { bees, cellHoneyRate, depthOf, fallsIn, front, frontWord, fullShellHold, HEART, hiveFront, hiveRecovery, honeyRate, judge, LILITH_HEART, neighbours, posts, press, pushedOn, shellRecovery, strikes, type GameState } from '../engine/engine';
-import { fmt, fmtRate } from '../engine/num';
+import { D, fmt, fmtRate } from '../engine/num';
 
 /** Whose a cell is: the hive's, Lilith's, or one of the two hearts. */
 function sideName(state: GameState, key: string): string {
@@ -33,11 +33,16 @@ export function workerLine(state: GameState, key: string): string | null {
   return parts.join(' · ');
 }
 
-/** A small rate per second to the tenth, truncated, with no `.0` (`6.8/s`, `21/s`); under a tenth, to the hundredth (`0.07/s`). */
+/**
+ * A rate per second to the tenth, truncated, with no `.0` (`6.8/s`, `21/s`),
+ * thousands grouped like `fmt` (`1 927.5/s`); under a tenth, to the hundredth
+ * (`0.07/s`); from 1e6, as `fmt` writes it.
+ */
 function perSecond(n: number): string {
   if (n > 0 && n < 0.1) return `${(Math.floor(n * 100 + 1e-6) / 100).toFixed(2)}/s`;
+  if (n >= 1e6) return `${fmt(D(n))}/s`;
   const tenths = Math.floor(n * 10 + 1e-6);
-  return `${tenths % 10 === 0 ? tenths / 10 : (tenths / 10).toFixed(1)}/s`;
+  return `${fmt(D(Math.floor(tenths / 10)))}${tenths % 10 === 0 ? '' : `.${tenths % 10}`}/s`;
 }
 
 /** A count of seconds as `m:ss`, or `h:mm:ss` from an hour. */

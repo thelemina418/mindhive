@@ -1,0 +1,19 @@
+/** Test helper: games whose ground is set by hand, for layouts and broods no play reaches. */
+import { initialState, type Cell, type GameState } from './engine';
+
+/**
+ * A new game (seed 5) with the cells given set by hand and `brood` bees: a
+ * layout play doesn't reach from a new game, or a brood below the 400 one starts with.
+ */
+export function crafted(cells: Record<string, Partial<Cell>>, brood = 20): GameState {
+  const s = initialState(5);
+  const all = { ...s.map.cells };
+  for (const [k, c] of Object.entries(cells)) all[k] = { ...all[k]!, ...c };
+  return { ...s, map: { ...s.map, cells: all }, hive: { ...s.hive, brood } };
+}
+
+/** The keys the hive holds, sorted. */
+export const held = (s: GameState): string[] =>
+  Object.keys(s.map.cells)
+    .filter((k) => s.map.cells[k]!.side === 'hive')
+    .sort();

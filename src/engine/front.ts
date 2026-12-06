@@ -24,33 +24,45 @@ export const front = (state: GameState): string[] => frontOf(state.map.cells);
 
 const byKey = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
-/** A front cell as the strike ranks it. */
-export interface Target {
+/** A front cell as the strike ranks it: by depth, then by hold, a plain number. */
+export interface FrontCell {
   readonly key: string;
   readonly depth: number;
-  readonly hold: number;
+  hold: number;
 }
 
 /**
- * The strike on `targets` by `soldiers`: the default push, wide (shallowest
+ * The strike on `front` by `soldiers`: the default push, wide (shallowest
  * first, then the cell nearest to falling, then by key), the best three
  * taking `shares` of it. With fewer than three, the first takes the shares
  * of the cells missing, so the whole strike always lands.
  */
-export function strikeOn(targets: readonly Target[], soldiers: number): { key: string; strike: number }[] {
-  if (soldiers <= 0 || targets.length === 0) return [];
-  const ranked = [...targets].sort((a, b) => a.depth - b.depth || a.hold - b.hold || byKey(a.key, b.key));
+export function strikeOn(front: readonly FrontCell[], soldiers: number): { key: string; strike: number }[] {
+  if (soldiers <= 0 || front.length === 0) return [];
+  const ranked = [...front].sort((a, b) => a.depth - b.depth || a.hold - b.hold || byKey(a.key, b.key));
   const shares = TUNING.strike.shares;
   const n = Math.min(shares.length, ranked.length);
   const total = soldiers * TUNING.strike.perSoldier;
   const missing = shares.slice(n).reduce((s, x) => s + x, 0);
-  return ranked.slice(0, n).map((t, i) => ({ key: t.key, strike: total * (shares[i]! + (i === 0 ? missing : 0)) }));
+  return ranked.slice(0, n).map((c, i) => ({ key: c.key, strike: total * (shares[i]! + (i === 0 ? missing : 0)) }));
 }
 
-/** The soldiers' strike per second on each cell they strike now, by `soldiers` of the hive's bees: only ground the hive could hold. */
+/** A front cell of `cells` as the strike ranks it. */
+const frontCell = (cells: Cells, key: string): FrontCell => ({ key, depth: depthOf(key), hold: cells[key]!.hold.toNumber() });
+
+/**
+ * The front cells `soldiers` may strike in `cells`, each as `as` gives it:
+ * only those the hive could hold once taken (`judge`). The one source of
+ * what is struck, for `strikesBy` and for `play`'s steps.
+ */
+export const strikableFront = <C extends FrontCell>(cells: Cells, soldiers: number, as: (key: string) => C): C[] =>
+  frontOf(cells)
+    .filter((key) => judge(cells, key, soldiers).holdable)
+    .map(as);
+
+/** The soldiers' strike per second on each cell they strike now, by `soldiers` of the hive's bees. */
 export function strikesBy(cells: Cells, soldiers: number): Record<string, number> {
-  const targets = holdableFront(cells, soldiers).map((key) => ({ key, depth: depthOf(key), hold: cells[key]!.hold.toNumber() }));
-  return Object.fromEntries(strikeOn(targets, soldiers).map(({ key, strike }) => [key, strike]));
+  return Object.fromEntries(strikeOn(strikableFront(cells, soldiers, (key) => frontCell(cells, key)), soldiers).map(({ key, strike }) => [key, strike]));
 }
 
 /** The hive's cells on the front in `cells`: every hive cell beside a shell cell, by key. */
@@ -98,9 +110,6 @@ export function judge(cells: Cells, key: string, soldiers: number): Judgement {
   const recovers = hiveRecovery(soldiers, hiveFrontOf(taken).length);
   return { pressed, recovers, holdable: key === LILITH_HEART || pressed <= recovers * (1 + TUNING.strike.margin) };
 }
-
-/** The front cells the soldiers may strike: those the hive could hold once taken. */
-export const holdableFront = (cells: Cells, soldiers: number): string[] => frontOf(cells).filter((key) => judge(cells, key, soldiers).holdable);
 
 /** A shell cell's recovery per second: `recovery.shell` of its full hold. */
 export const shellRecovery = (key: string): number => TUNING.recovery.shell * fullShellHold(key).toNumber();
