@@ -8,7 +8,7 @@
  * Every cell on the front, both sides of it, draws its hold as a line
  * round its rim in its side's hue: a shell cell's cut with warm notches while
  * struck, a hive cell's with cold notches for the push back on it. Clicking a cell selects
- * it for the Inspector; the selected cell is drawn inset. Over it all, the
+ * it for the Inspector (or ends a building's move, `onCell`); the selected cell is drawn inset. Over it all, the
  * bees: each dot a bee at its post, or past 160 bees ⌈bees ÷ 160⌉ of them
  * (`flock.ts`), in the hive's hue. Dots and cells carry data attributes
  * (`data-dot`, `data-post`, `data-at`, `data-cell`, `data-notches`, and
@@ -106,12 +106,14 @@ export interface ShellMapProps {
   selected: Signal<string | null>;
   /** The wall clock (ms) the dots travel and drift by: real time, even when the host plays faster. */
   wall: () => number;
+  /** A cell clicked: selects it for the Inspector when not given. */
+  onCell?: (key: string) => void;
 }
 
 /** A dot's radius in map units. */
 const DOT = R * 0.12;
 
-export function ShellMap({ state, selected, wall }: ShellMapProps) {
+export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key) }: ShellMapProps) {
   const flockRef = useRef<Flock | null>(null);
   const flock = (flockRef.current = settle(flockRef.current, state, wall() / 1000));
   const engravingRef = useRef<Engraving | null>(null);
@@ -150,7 +152,7 @@ export function ShellMap({ state, selected, wall }: ShellMapProps) {
             role="button"
             aria-label={cellLine(state, p.key)}
             aria-pressed={selected.value === p.key}
-            onClick={() => (selected.value = p.key)}
+            onClick={() => onCell(p.key)}
           >
             <polygon class="ground" points={OUTLINE} />
             {held && <polygon class="engraving" points={INNER} />}

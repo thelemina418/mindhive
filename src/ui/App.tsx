@@ -4,7 +4,7 @@ import { goal, hasUnseen, showsBuildPlan, showsOpening, waitsFor, type Action, t
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
-import { Inspector } from './Inspector';
+import { cancelPick, clickCell, Inspector } from './Inspector';
 import { ShellMap } from './ShellMap';
 import { localDayKey } from './host';
 import { SaveControls } from './SaveControls';
@@ -55,6 +55,10 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   // The Grimoire entry opened: UI state, never saved.
   const entry = useSignal<Concept | null>(null);
   useEffect(() => listenForSheetDismissal(document, begin), [begin]);
+  // The building a `Move` has armed to move, while the next click on the map waits: UI state, never saved.
+  const moving = useSignal<string | null>(null);
+  const armed = moving.value !== null;
+  useEffect(() => (armed ? cancelPick(document, moving) : undefined), [armed, moving]);
   // The tending controls wait, as the plan does, for the end of focus or a breather.
   const tending = waitsFor(s, 'setPlan') === null;
   const almanac = showsAlmanac(s);
@@ -107,10 +111,10 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
         </section>
       ) : (
         <main class="hive">
-          <ShellMap state={s} selected={selected} wall={wall} />
+          <ShellMap state={s} selected={selected} wall={wall} onCell={(key) => clickCell(s, key, moving, selected, dispatch, now)} />
           <Orders state={s} dispatch={dispatch} now={now} />
           {showsBuildPlan(s) && <BuildPlan state={s} dispatch={dispatch} now={now} />}
-          {selected.value !== null && <Inspector state={s} cell={selected.value} dispatch={dispatch} now={now} />}
+          {selected.value !== null && <Inspector state={s} cell={selected.value} dispatch={dispatch} now={now} moving={moving} />}
         </main>
       )}
     </div>

@@ -42,4 +42,8 @@ export type Action =
   /** The build plan's edits: a kind added to the end, the kind at `index` removed, the kind at `from` moved to `to`. */
   | { readonly type: 'addToPlan'; readonly kind: BuildingKind; readonly at: number }
   | { readonly type: 'removeFromPlan'; readonly index: number; readonly at: number }
-  | { readonly type: 'movePlanItem'; readonly from: number; readonly to: number; readonly at: number };
+  | { readonly type: 'movePlanItem'; readonly from: number; readonly to: number; readonly at: number }
+  /** A standing building moved from its cell to another free held cell, at no cost (spec 04, Tending the buildings). */
+  | { readonly type: 'moveBuilding'; readonly from: string; readonly to: string; readonly at: number }
+  /** The building on `cell` taken down: its points freed, no honey back. */
+  | { readonly type: 'takeDown'; readonly cell: string; readonly at: number };

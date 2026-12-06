@@ -12,6 +12,7 @@ import { mayRead } from './grimoire';
 import { mayCastes, mayPush } from './orders';
 import { mayRally } from './rally';
 import { changedBuildPlan } from './plan-edits';
+import { mayMove, mayTakeDown } from './building-moves';
 import { mayArchive, mayCreate, mayIntend, mayRename, mayRestore } from './habits';
 import type { Action } from './action';
 import type { GameState } from './state';
@@ -79,6 +80,8 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   addToPlan: { waits: TENDING, legal: (s, a) => changedBuildPlan(s, a) !== null },
   removeFromPlan: { waits: TENDING, legal: (s, a) => changedBuildPlan(s, a) !== null },
   movePlanItem: { waits: TENDING, legal: (s, a) => changedBuildPlan(s, a) !== null },
+  moveBuilding: { waits: TENDING, legal: (s, a) => mayMove(s, a.from, a.to) },
+  takeDown: { waits: TENDING, legal: (s, a) => mayTakeDown(s, a.cell) },
 };
 
 /** Whether `wait` holds in `state`. */
