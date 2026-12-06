@@ -32,6 +32,7 @@ function draw(first: GameState) {
   return { root, show };
 }
 
+/** A new game with `brood` bees: below the 400 it starts with, or more on its first ground, which no play reaches (the hive takes ground as its brood grows). */
 const withBees = (brood: number): GameState => {
   const s = initialState(11);
   return { ...s, hive: { ...s.hive, brood } };
@@ -74,7 +75,7 @@ describe('bees on the map (spec 02, Bees)', () => {
   });
 
   it('marks each cell with its notch count', () => {
-    // 500 bees: 175 soldiers strike -1,2 105/s against 31.36/s recovery (three notches) and leave 1,1 unstruck.
+    // 500 bees on a new game's ground (by hand: the hive takes ground as its brood grows). 175 soldiers strike -1,2 105/s against 31.36/s recovery (three notches) and leave 1,1 unstruck.
     const { root } = draw({ ...initialState(11), hive: { ...initialState(11).hive, brood: 500 } });
     expect(root.querySelector('[data-cell="-1,2"]')!.getAttribute('data-notches')).toBe('3');
     expect(root.querySelector('[data-cell="1,1"]')!.getAttribute('data-notches')).toBe('0');

@@ -37,10 +37,10 @@ const click = async (el: Element) => {
   await Promise.resolve();
 };
 
-/** A game whose map is set by hand: one deposit on the hive's ground no play reaches yet. */
-/** `state` with a brood of `bees`. */
+/** `state` with a brood of `bees`, on ground no play reaches with it: below the 400 a new game starts with, or more on ground the hive would have grown from by then. */
 const withBrood = (state: GameState, bees: number): GameState => ({ ...state, hive: { ...state.hive, brood: bees } });
 
+/** A game whose map is set by hand: one deposit on the hive's ground no play reaches yet. */
 function withCells(cells: Record<string, Partial<Cell>>): GameState {
   const s = initialState(3);
   const all = { ...s.map.cells };
@@ -104,6 +104,7 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     expect(inspector(root)!.slice(0, 2)).toEqual(['The hive · depth 1 · deposit ×4', '4 workers · 0.48 honey/s']);
     await click(cellAt(root, '1,0'));
     expect(inspector(root)!.slice(0, 2)).toEqual(['The hive · depth 1', '1 worker · 0.03 honey/s']);
+    // Broods below the 400 a new game starts with: no play reaches them.
     const crowded = draw({ ...initialState(3), hive: { ...initialState().hive, brood: 5 } });
     await click(cellAt(crowded, '1,0'));
     expect(inspector(crowded)!.slice(0, 2)).toEqual(['The hive · depth 1', '0 workers · 0.00 honey/s']);
@@ -121,6 +122,7 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
 
 describe('the ledger (spec 02, Ledger and Inspector)', () => {
   it('reads honey with its rate, then bees by caste', () => {
+    // A brood below the 400 a new game starts with: no play reaches it.
     const s = { ...initialState(3), honey: D(12_480.7), hive: { ...initialState().hive, brood: 61.9 } };
     // 61 bees: 21 soldiers, 40 workers; four ×1 cells post 16 of them, 0.48 honey/s.
     expect(ledger(draw(s))).toEqual(['Honey · 12\u2009480 · +0.4/s', 'Bees · 61 · 40 workers · 21 soldiers', 'Holding']);
@@ -139,7 +141,7 @@ describe('the ledger (spec 02, Ledger and Inspector)', () => {
   });
 });
 
-/** Every cell within depth 5 the hive's, and 6,0 (depth 6, ×4) at hold 2 211, with 100 bees. */
+/** Every cell within depth 5 the hive's, and 6,0 (depth 6, ×4) at hold 2 211, with 100 bees: ground no play reaches from a new game. */
 function deepFront(): GameState {
   const s = initialState(3);
   const cells: Record<string, Partial<Cell>> = {};
@@ -221,7 +223,7 @@ describe('a shell cell in the Inspector (spec 02, Ledger and Inspector)', () => 
     await click(cellAt(root, '6,0'));
     expect(inspector(root)).toEqual([
       'Lilith · depth 6 · deposit ×4',
-      'Hold 2\u2009211 / 963\u2009780 · recovers 1927.5/s',
+      'Hold 2\u2009211 / 963\u2009780 · recovers 1\u2009927.5/s',
       'Not struck · would fall back (pressed 3.7/s, recovers 0.3/s)',
       'Presses 0.5/s on the hive beside it',
     ]);

@@ -8,7 +8,7 @@ import { D } from '../engine/num';
 import { beesPerDot, dotPoint, settle, type Flock } from './flock';
 import { centre, R } from './geometry';
 
-/** A new game (seed 3) with `brood` bees and the cells given set by hand. */
+/** A new game (seed 3) with `brood` bees and the cells given set by hand: broods and ground no play reaches, as the hive takes ground while its brood grows. */
 function game(brood: number, cells: Record<string, Partial<Cell>> = {}): GameState {
   const s = initialState(3);
   const all = { ...s.map.cells };

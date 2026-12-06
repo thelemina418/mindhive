@@ -101,12 +101,12 @@
   opacity: 0.45;
 }
 
-/* The Heart: a third engraved line at its core. */
+/* The Heart: a third engraved line at its middle. */
 .map .heart {
   stroke-width: 1.1;
 }
 
-/* Lilith's heart: marked from the first frame, a broken line inside its own and a solid core, at full strength. */
+/* Lilith's heart: marked from the first frame, a broken line inside its own and a solid one at its middle, at full strength. */
 .map .lilith-heart polygon {
   stroke-width: 1.1;
   stroke-dasharray: 3 2;

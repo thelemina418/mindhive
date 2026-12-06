@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, fallen, fallsIn, front, notches, initialState, LILITH_HEART, strikes, type Cell, type GameState } from './engine';
 import { D } from './num';
-
-/** A game whose cells are set by hand (ground no play reaches from a new game), with `brood` bees. */
-function crafted(cells: Record<string, Partial<Cell>>, brood = 20): GameState {
-  const s = initialState(5);
-  const all = { ...s.map.cells };
-  for (const [k, c] of Object.entries(cells)) all[k] = { ...all[k]!, ...c };
-  return { ...s, map: { ...s.map, cells: all }, hive: { ...s.hive, brood } };
-}
+import { crafted, held } from './ground.test-helper';
 
 describe('the strike (spec 02, The simulation, step 3)', () => {
   it('finds the front: the shell’s cells beside the hive’s', () => {
@@ -36,9 +29,6 @@ describe('the strike (spec 02, The simulation, step 3)', () => {
     expect(strikes(crafted(cells, 100))).toEqual({ '14,0': 35 });
   });
 });
-
-/** The keys the hive holds. */
-const held = (s: GameState): string[] => Object.keys(s.map.cells).filter((k) => s.map.cells[k]!.side === 'hive');
 
 /** Every cell the hive's but Lilith's heart, at `hold`. */
 function besieged(hold: number): GameState {
