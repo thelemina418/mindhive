@@ -8,7 +8,7 @@ import type { Planet } from './planets';
 import { layOut, type ShellMap } from './map';
 import { TUNING } from './tuning';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
-import type { Grimoire } from './grimoire';
+import { NO_GRIMOIRE, type Grimoire } from './grimoire';
 
 export type { Breather, BreatherEntry, BreatherReport, HistoryEntry, SessionEntry, SessionReport } from './history';
 export { isBreather, isSession } from './history';
@@ -73,7 +73,7 @@ export interface GameState {
  * whole steps played, and `gained` and `lost` the step at which ground last
  * changed hands each way (null if never), for the front's word. `cellsTaken`
  * and `cellsLost` count every cell that ever changed hands each way, and
- * `fell` is the step Lilith fell at (null while she stands), for the return
+ * `fellAt` is the step Lilith fell at (null while she stands), for the return
  * report.
  */
 export interface HiveLife {
@@ -84,7 +84,7 @@ export interface HiveLife {
   readonly lost: number | null;
   readonly cellsTaken: number;
   readonly cellsLost: number;
-  readonly fell: number | null;
+  readonly fellAt: number | null;
 }
 
 /**
@@ -215,8 +215,8 @@ export const initialState = (seed = 0): GameState => ({
   overrun: true,
   mute: false,
   openingSeen: false,
-  grimoire: { seen: [], flagged: [] },
+  grimoire: NO_GRIMOIRE,
   deeds: null,
   map: layOut(seed),
-  hive: { brood: TUNING.brood.start, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fell: null },
+  hive: { brood: TUNING.brood.start, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null },
 });

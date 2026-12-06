@@ -20,6 +20,22 @@
   padding: 0 1rem;
 }
 
+/* In focus the clock and End take the row, and the tending controls, drawn disabled, sit on a second row beneath. */
+.session-bar:is([data-mode='in-focus'], [data-mode='paused']) .bar-row {
+  height: auto;
+  min-height: 3.5rem;
+  grid-template-areas:
+    '. clock end'
+    'plan plan main';
+  row-gap: 0.25rem;
+  padding-bottom: 0.5rem;
+}
+
+.bar-row button.end {
+  grid-area: end;
+  justify-self: end;
+}
+
 /* The bar's edge: a faint engraved rule. */
 .bar-row::after {
   content: '';
@@ -39,6 +55,16 @@
   white-space: nowrap;
 }
 
+/* DESIGN.md's label style, shared by the bar's plan, the sheet's labels and the report's readout names: small caps at the label size, quiet. */
+.session-bar .plan,
+.begin-focus .label,
+.report .report-line .name {
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  opacity: 0.72;
+}
+
 /* The plan in tending, in the label size: it yields before the controls move. */
 .session-bar .plan {
   grid-area: plan;
@@ -46,10 +72,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
-  opacity: 0.72;
 }
 
 /* In focus the clock is the pause control and the largest text on the screen: no box, an engraved mark beside the digits, a 44px hit area. */
@@ -130,13 +152,6 @@ button.clock:hover .mark {
   padding: 1rem;
   border: 1px solid var(--gold);
   background: var(--ground);
-}
-
-.begin-focus .label {
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
-  opacity: 0.72;
 }
 
 .begin-focus .field {
@@ -267,13 +282,6 @@ button.clock:hover .mark {
   margin-top: 0.35rem;
 }
 
-.report .report-line .name {
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
-  opacity: 0.72;
-}
-
 /* The header names the session: the largest line, set apart from the readouts beneath it. */
 .report .report-line[data-kind='header'] {
   margin-bottom: 0.75rem;
@@ -305,14 +313,23 @@ button.clock:hover .mark {
   min-width: 6rem;
 }
 
-/* The breather's calm screen (spec 03, Breather): one quiet line over the hive, the time left in tabular figures. */
+/* The breather's calm screen (spec 03, Breather): the whole screen, nothing of the hive on it; one quiet line, the time left in tabular figures, and the way back early beneath. */
 .breather-note {
   box-sizing: border-box;
-  width: 29rem;
-  max-width: calc(100% - 2rem);
-  margin: 1rem auto 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
   padding: 1rem;
   text-align: center;
+}
+
+.breather-note button {
+  min-height: 2.75rem;
+  min-width: 6rem;
 }
 
 .breather-note p {

@@ -96,7 +96,7 @@ const hiveFits = (hive: unknown): boolean =>
   isStepOrNever(hive.lost, hive.played as number) &&
   isCount(hive.cellsTaken) &&
   isCount(hive.cellsLost) &&
-  isStepOrNever(hive.fell, hive.played as number);
+  isStepOrNever(hive.fellAt, hive.played as number);
 
 /** Whether `from` is the hive as a return report's start kept it: whole counts, deposits by yield and honey a `Num`. */
 const startFits = (from: unknown): boolean =>

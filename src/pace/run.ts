@@ -3,7 +3,7 @@
  * player whose milestones are timed in credited hours against the
  * progression map's targets. It is consulted, never a gate on commits.
  */
-import { advance, advanceTo, apply, frontWord, honeyRate, initialState, reportStart, type Action, type GameState } from '../engine/engine';
+import { advance, advanceTo, apply, frontWord, heldGround, honeyRate, initialState, type Action, type GameState } from '../engine/engine';
 import { findGaps, type Gap } from './gaps';
 
 /** One focus session of the plain player: 50 minutes, fully visible (all trusted). */
@@ -114,7 +114,7 @@ export function runPace(hours: number, start: GameState = initialState()): PaceR
   let breathers = 0;
   let tendingChanged = false;
   let honeyZero = false;
-  const ground = [reportStart(state).ground];
+  const ground = [heldGround(state)];
   const note = () => {
     for (const m of MILESTONES) {
       if (!reached.some((r) => r.id === m.id) && m.reached(state)) reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600 });
@@ -142,7 +142,7 @@ export function runPace(hours: number, start: GameState = initialState()): PaceR
         }
       }
       if (honeyRate(state).lte(0)) honeyZero = true;
-      if (state.credited >= ground.length * 3600) ground.push(reportStart(state).ground);
+      if (state.credited >= ground.length * 3600) ground.push(heldGround(state));
       note();
       t = next;
     }

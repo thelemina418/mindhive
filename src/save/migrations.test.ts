@@ -66,22 +66,22 @@ describe('version 3 of the save: the hive’s life', () => {
   });
 
   it('round-trips the brood and the carried remainder exactly', () => {
-    const state = { ...played, hive: { brood: 61.25, carry: 420, played: 900, gained: 300, lost: null, cellsTaken: 2, cellsLost: 1, fell: null } };
+    const state = { ...played, hive: { brood: 61.25, carry: 420, played: 900, gained: 300, lost: null, cellsTaken: 2, cellsLost: 1, fellAt: null } };
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
   it('refuses a hive life of the wrong shape', () => {
-    const ok = { played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fell: null };
+    const ok = { played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null };
     const wrong = [
       { brood: -1, carry: 0, ...ok },
       { brood: 20, carry: 1000, ...ok },
       { brood: 20, carry: 0.5, ...ok },
       { brood: Number.NaN, carry: 0, ...ok },
-      { brood: 20, carry: 0, played: 1.5, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fell: null },
+      { brood: 20, carry: 0, played: 1.5, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null },
       { brood: 20, carry: 0, ...ok, cellsTaken: -1 },
       { brood: 20, carry: 0, ...ok, cellsLost: 0.5 },
-      { brood: 20, carry: 0, ...ok, fell: 1 },
+      { brood: 20, carry: 0, ...ok, fellAt: 1 },
       { brood: 20, carry: 0, ...ok, played: 10, gained: 11 },
       { brood: 20, carry: 0, ...ok, played: 10, lost: -1 },
     ];
@@ -95,14 +95,14 @@ describe('version 3 of the save: the hive’s life', () => {
 describe('version 4 of the save: the front’s word', () => {
   it('migrates a version 3 save to nothing played, no ground gained or lost', () => {
     const v3 = JSON.stringify({ format: 'hive', version: 3, revision: 1, savedAt: 0, state: encode({ ...played, hive: { brood: 61.25, carry: 420 } }) });
-    expect(createSaveStore(fakeStorage({ [KEY]: v3 })).load()).toEqual({ ...played, hive: { brood: 61.25, carry: 420, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fell: null } });
+    expect(createSaveStore(fakeStorage({ [KEY]: v3 })).load()).toEqual({ ...played, hive: { brood: 61.25, carry: 420, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null } });
   });
 });
 
 describe('version 5 of the save: the return report', () => {
   /** `state` as version 4 saved it: no counts of ground taken and lost, no fall, and no start kept for its session or report. */
   const v4 = (state: GameState) => {
-    const { cellsTaken: _, cellsLost: __, fell: ___, ...hive } = state.hive;
+    const { cellsTaken: _, cellsLost: __, fellAt: ___, ...hive } = state.hive;
     const { from: ____, ...session } = state.session;
     const report = state.report && (({ from: _____, ...r }) => r)(state.report);
     return JSON.stringify({ format: 'hive', version: 4, revision: 1, savedAt: 0, state: encode({ ...state, hive, session, report }) });
@@ -112,7 +112,7 @@ describe('version 5 of the save: the return report', () => {
     const ended = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     const loaded = createSaveStore(fakeStorage({ [KEY]: v4(ended) })).load()!;
     // From a new game (seed 0) a 50-minute session takes 7 cells.
-    expect(loaded.hive).toEqual({ ...ended.hive, cellsTaken: 7, cellsLost: 0, fell: null });
+    expect(loaded.hive).toEqual({ ...ended.hive, cellsTaken: 7, cellsLost: 0, fellAt: null });
   });
 
   it('keeps a report as its header and the breather it banked, and a session under way with no start', () => {
@@ -124,7 +124,7 @@ describe('version 5 of the save: the return report', () => {
   it('gives a fallen Lilith the step played as her fall', () => {
     const cells = Object.fromEntries(Object.entries(played.map.cells).map(([k, c]) => [k, { ...c, side: 'hive' as const }]));
     const fallen = { ...played, map: { ...played.map, cells }, hive: { ...played.hive, played: 900 } };
-    expect(createSaveStore(fakeStorage({ [KEY]: v4(fallen) })).load()!.hive.fell).toBe(900);
+    expect(createSaveStore(fakeStorage({ [KEY]: v4(fallen) })).load()!.hive.fellAt).toBe(900);
   });
 
   it('round-trips a report with its start exactly', () => {

@@ -48,6 +48,30 @@ describe('the return report (spec 03, The return report)', () => {
     expect(returnReport(s).find((l) => l.kind === 'stall')).toMatchObject({ value: '20 min', detail: 'at depth 3' });
   });
 
+  it('leaves out a stall whose minutes round to 0', () => {
+    // Stalled since 31:13 of the first session: the second runs 20 seconds, all of them stalled.
+    let s = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN }, { type: 'beginFocus', habit: 'h1', minutes: 20, at: 50 * MIN });
+    s = acted(advanceTo(s, 50 * MIN + 20_000), { type: 'endFocus', at: 50 * MIN + 20_000 });
+    expect(kinds(s)).not.toContain('stall');
+  });
+
+  /** A minute of focus ended, its start rewritten as `from`: trades of ground and deposits that net to nothing are hard to reach by play. */
+  const tradedSince = (from: (f: NonNullable<Extract<GameState['report'], { kind: 'session' }>['from']>) => object): GameState => {
+    const s = acted(advanceTo(focusing(25), MIN), { type: 'endFocus', at: MIN });
+    const r = s.report as Extract<GameState['report'], { kind: 'session' }>;
+    return { ...s, report: { ...r, from: { ...r.from!, ...from(r.from!) } } };
+  };
+
+  it('shows Ground whenever cells were taken or lost, though the count is unchanged', () => {
+    const s = tradedSince((f) => ({ cellsTaken: f.cellsTaken - 2, cellsLost: f.cellsLost - 2 }));
+    expect(returnReport(s).find((l) => l.kind === 'ground')).toEqual({ kind: 'ground', name: 'Ground', value: '4 → 4', detail: '+2 taken · 2 lost' });
+  });
+
+  it('shows Deposits whenever one was gained or lost, though the count is unchanged', () => {
+    const s = tradedSince((f) => ({ deposits: { '4': f.deposits['4'] + 1, '8': f.deposits['8'] - 1 } }));
+    expect(returnReport(s).find((l) => l.kind === 'deposits')).toEqual({ kind: 'deposits', name: 'Deposits', value: null, detail: '×8 · ×4 lost' });
+  });
+
   it('puts Lilith falls first when she fell during it, and leaves out the distance to her heart', () => {
     const s = acted(besieged(10), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
     const ended = acted(advanceTo(s, 2 * MIN), { type: 'endFocus', at: 2 * MIN });

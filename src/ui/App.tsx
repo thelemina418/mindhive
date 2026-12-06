@@ -39,9 +39,10 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * Inspector beneath it once a cell is clicked, and the Almanac once disclosed,
  * with the save controls and the Settings in it, and the Grimoire with it
  * (spec 03, Disclosure). The save controls also
- * take a save exported from the game as built (ADR 0017). Outside tending the
- * hive is on screen, and every tending control is drawn disabled: the map,
- * ledger and Inspector stay live.
+ * take a save exported from the game as built (ADR 0017). In focus the hive
+ * is on screen, and every tending control is drawn disabled: the map, ledger
+ * and Inspector stay live. A breather has its calm screen instead
+ * (`BreatherNote`).
  */
 export function App({ state, dispatch, now, wall = now, view, selected, saves }: AppProps) {
   const s = state.value;
@@ -56,6 +57,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const screen = almanac && tending ? view.value : 'hive';
   const ledger = ledgerLines(s);
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
+  if (s.session.mode === 'breather') return <BreatherNote state={s} dispatch={dispatch} now={now} />;
   return (
     <div class="screen">
       <SessionBar state={s} dispatch={dispatch} now={now} begin={begin} />
@@ -89,7 +91,6 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
           </nav>
         )}
       </header>
-      <BreatherNote state={s} />
       <Reports state={s} dispatch={dispatch} now={now} />
       {screen === 'grimoire' ? (
         <Grimoire state={s} entry={entry} dispatch={dispatch} now={now} />

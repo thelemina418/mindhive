@@ -5,13 +5,17 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { HEART, initialState, strikes, type GameState } from '../engine/engine';
+import { acted } from '../engine/cadence.test-helper';
+
+/** `s` with its Opening seen, through the action that sees it. */
+const opened = (s: GameState): GameState => acted(s, { type: 'seeOpening', at: 0 });
 
 /** Draws the App for a state that can change, on a wall clock the test sets (ms). */
 function draw(first: GameState) {
   const root = document.createElement('div');
   document.body.append(root);
   // The Opening seen: the first screen, as every frame after it.
-  const state = signal({ ...first, openingSeen: true });
+  const state = signal(opened(first));
   const clock = { ms: 0 };
   render(
     <App
@@ -27,7 +31,7 @@ function draw(first: GameState) {
   );
   const show = async (next: GameState, ms: number) => {
     clock.ms = ms;
-    state.value = { ...next, openingSeen: true };
+    state.value = opened(next);
     await new Promise((r) => setTimeout(r, 0));
   };
   return { root, show };

@@ -3601,6 +3601,12 @@ Pace: `play.ts` changed (names and the shared strike filter only), so pace was r
 
 **Pace**: the plain player never called `openTo` (it plays through `advanceTo`), so nothing moved. `npm run pace -- --hours 40` here and at `356afef2` print the same report: first ground 0:04:57, the front first stalls 0:42:00, changes per hour unchanged, every target met, tending never changed the game. The pins are left for the plain player ticket (#242). `npm run measure -- --record` passed (seed 5, 1 188 frames, 136 dots, 5 cells struck).
 
+**Review fixes**
+- **Tending controls drawn disabled in focus**: the session bar keeps the plan, `Begin focus`, `▾` and `Take breather` on screen in focus, each disabled as `permits` refuses it, on a second row under the clock and `End` (`src/ui/SessionBar.tsx`, `session.css`). The focus-screen test finds them disabled beside the two enabled controls.
+- **`SaveControls`' `disabled` prop removed**: the save controls live in the Almanac view, which only tending shows, so nothing passed it.
+- **One label rule**: the bar's plan, the sheet's labels and the report's readout names share one rule in `session.css`, DESIGN.md's `label` style (0.8rem small caps, 0.05em, 0.72).
+- **`timer` moved** from `SessionBar.tsx` to `src/ui/format.ts`, beside `wholeMinutes`.
+
 ### #237 Cadence 03: The return report
 
 **Built**
@@ -3626,6 +3632,13 @@ Pace: `play.ts` changed (names and the shared strike filter only), so pace was r
 
 **Pace**: pace-moving by the ticket's marking (`play` keeps new counts), but nothing moved: the counts are written beside the simulation, not into it. `npm run pace -- --hours 40` here and at `11d231f0` print the same report: first ground 0:04:57, the front first stalls 0:42:00, ground changed hands each hour unchanged (7 · 2 · 4 · 3 · 0 …), every target met, tending never changed the game. The pins wait for the plain player ticket (#242). `npm run measure` was not run: neither the map's drawing nor the host's clock changed.
 
+**Review fixes**
+- **Ground shows on any change of hands**: the line shows whenever cells were taken or lost, the count unchanged or not (`Ground · 4 → 4 · +2 taken · 2 lost`).
+- **Deposits show on any deposit gained or lost** (improvised readout): the net change is the value, left out at 0; the detail lists each yield gained, then each yield lost with `lost` after them (`Deposits · ×8 · ×4 lost`). Gained and lost are counted per yield from the start and the end, so a deposit lost and another of the same yield gained in one report cancel.
+- **The stall line** is left out when its minutes round to 0 (a stall begun in the report's last half minute).
+- **One minutes rounding**: `wholeMinutes` lives in the engine (`src/engine/minutes.ts`); `report.ts` and `src/ui/format.ts` both use it.
+- **Names**: `report.ts`'s `own` is `inReportTime`; `HiveLife.fell` is `fellAt`, the step she fell at. Save version 5 never reached master, so its migration (and the shape check) writes `fellAt` directly, with no new version.
+
 ### #239 Cadence 03: The Goal, the first screen and the Opening
 
 **Built**
@@ -3643,6 +3656,9 @@ Pace: `play.ts` changed (names and the shared strike filter only), so pace was r
 - **The dot scale** (`One dot · 3 bees`) counts as part of the map in the six things.
 
 **Pace**: nothing the plain player plays changed (`play`, `TUNING` and `src/pace/` untouched; `seeOpening` is not among its actions), so nothing moved. `npm run measure -- --record` passed (seed 5, 1 190 frames, 136 dots, 5 cells struck).
+
+**Review fixes**
+- **The Opening seen through its action**: `dots.test.tsx`, `map.test.tsx` and `almanac.test.tsx` (#241's imported save) build it with `acted(…, { type: 'seeOpening', at: 0 })` instead of spreading `openingSeen: true`.
 
 ### #242 Cadence 03: The plain player plays the cadence
 
@@ -3717,6 +3733,9 @@ Pace grid · 40h · TUNING as committed
 
 The process lesson "one pace runner … consulted, never a gate on commits" holds for commits; the master ruleset gates a PR on the pace pins (`docs/agents/workflow.md`).
 
+**Review fixes**
+- **Ground held read cheaply**: `heldGround(state)` (`src/engine/report.ts`, exported by the engine) counts the hive's cells; the runner reads it each hour instead of building a whole `reportStart`. Same numbers, so nothing moved.
+
 ### #238 Cadence 03: Breathers
 
 **Built**
@@ -3733,6 +3752,10 @@ The process lesson "one pace runner … consulted, never a gate on commits" hold
 - **The hive stays on screen** under the calm line, as it does in focus: the map is live, the tending controls drawn disabled.
 
 **Pace**: nothing the plain player plays changed (`src/engine/`, `TUNING` and `src/pace/` untouched; the new code is UI and docs), so nothing moved. `npm run measure` was not run: neither the map's drawing nor the host's clock changed.
+
+**Review fixes**
+- **The calm screen stands alone**: while a breather runs, `App` draws `BreatherNote` in place of the whole screen: the calm line, the countdown and `Return early`, with no session bar, ledger or map. This replaces "The hive stays on screen" and "`Return early` … in the bar" above. `breather.test.tsx` checks nothing of the hive is drawn and `Return early` is the one control.
+- **`docs/design/philosophy.md`** says "Away time", the glossary's word, for "Hidden time".
 
 ### #240 Cadence 03: The Grimoire
 
@@ -3755,6 +3778,9 @@ The process lesson "one pace runner … consulted, never a gate on commits" hold
 - **The Opening's entry is always read**: its plate was read before the first screen, so it never carries the dot and is never saved.
 
 **Pace**: nothing the hive plays changed (`noteConcepts` runs after `play` and only writes `grimoire.flagged`). `npm run pace -- --hours 40` prints the same report as #237: first ground 0:04:57, the front first stalls 0:42:00, ground changed hands each hour 7 · 2 · 4 · 3 · 0 …, every target met, tending never changed the game. `npm run measure` was not run: neither the map's drawing nor the host's clock changed.
+
+**Review fixes**
+- **`NO_GRIMOIRE` used**: `initialState` takes it. Migration 5 keeps its own literal, so it writes version 6's shape whatever a new game's Grimoire becomes.
 
 ### #241 Cadence 03: The Almanac against the spec, and Settings
 

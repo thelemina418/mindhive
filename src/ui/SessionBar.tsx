@@ -1,13 +1,7 @@
 import type { Signal } from '@preact/signals';
 import { breatherLength, elapsedSeconds, habitById, pastPlanSeconds, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, type Action, type GameState } from '../engine/engine';
 import { BeginFocusDialog, isOpen, reopenDraft, type BeginDraft } from './BeginFocusDialog';
-import { wholeMinutes } from './format';
-
-/** The clock as `M:SS`, rounded up to the whole second (a count-up passes whole seconds already); minutes run past 60. */
-export function timer(seconds: number): string {
-  const whole = Math.ceil(seconds);
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
-}
+import { timer, wholeMinutes } from './format';
 
 /**
  * The focus clock: a planned session counts down (held while paused, as no
@@ -52,15 +46,15 @@ export interface SessionBarProps {
  * The session bar (spec 03, Focus session). In tending it shows the plan and
  * `Begin focus`: with the plan complete, Begin focus starts it at once and `▾`
  * drops the sheet to change it; without one, Begin focus drops the sheet. In a
- * session it holds the clock, which pauses and resumes, and `End`. With a
- * breather banked, tending also offers `Take breather · 10 min`; while one
- * runs, the bar holds `Return early` (its calm screen is `BreatherNote`). The
+ * session it holds the clock, which pauses and resumes, and `End`, with the
+ * tending controls drawn disabled beside them. With a breather banked, it also
+ * offers `Take breather · 10 min`; while one runs, its calm screen
+ * (`BreatherNote`) stands in for the bar. The
  * honesty report and the return report that follow End are drawn beneath it
  * (`Reports`); Begin focus waits for them.
  */
 export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) {
   const focus = s.session.mode === 'focus';
-  const breather = s.session.mode === 'breather';
   const banked = breatherLength(s);
   // Whether a session may begin now on some plan: tending, with no report owed or shown.
   const may = permits(s, { type: 'beginFocus', habit: null, minutes: null }) === true;
@@ -78,47 +72,37 @@ export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) 
   return (
     <header class="session-bar" aria-label="Session" data-mode={focus ? (s.session.paused ? 'paused' : 'in-focus') : s.session.mode}>
       <div class="bar-row">
-        {focus ? (
+        {focus && (
           <>
             {/* The clock is the pause control: a button naming its action, with an engraved mark beside the digits. */}
             <button type="button" class="clock" aria-label={s.session.paused ? 'Resume' : 'Pause'} onClick={() => dispatch({ type: s.session.paused ? 'resume' : 'pause', at: now() })}>
               <ClockMark paused={s.session.paused} />
               <span role="timer">{focusClock(s)}</span>
             </button>
-            <div class="bar-main">
-              <button type="button" onClick={end}>
-                End
-              </button>
-            </div>
-          </>
-        ) : breather ? (
-          <div class="bar-main">
-            <button type="button" onClick={() => dispatch({ type: 'endBreather', at: now() })}>
-              Return early
+            <button type="button" class="end" onClick={end}>
+              End
             </button>
-          </div>
-        ) : (
-          <>
-            <p class="plan">{plan ?? ''}</p>
-            <div class="bar-main">
-              <span class="begin">
-                <button type="button" disabled={beginWaits} aria-expanded={planned ? undefined : sheet !== null} onClick={beginNow}>
-                  Begin focus
-                </button>
-                {planned && (
-                  <button type="button" class="plan-toggle" disabled={!may} aria-label="Change plan" aria-expanded={sheet !== null} onClick={() => (begin.value = sheet ? null : reopenDraft(s, begin.value))}>
-                    ▾
-                  </button>
-                )}
-              </span>
-              {banked !== null && (
-                <button type="button" class="take-breather" disabled={permits(s, { type: 'takeBreather' }) !== true} onClick={() => dispatch({ type: 'takeBreather', at: now() })}>
-                  {`Take breather · ${wholeMinutes(banked)} min`}
-                </button>
-              )}
-            </div>
           </>
         )}
+        {/* The tending controls, each drawn disabled while `permits` refuses it: in focus, and while a report is owed. */}
+        <p class="plan">{plan ?? ''}</p>
+        <div class="bar-main">
+          <span class="begin">
+            <button type="button" disabled={beginWaits} aria-expanded={planned ? undefined : sheet !== null} onClick={beginNow}>
+              Begin focus
+            </button>
+            {planned && (
+              <button type="button" class="plan-toggle" disabled={!may} aria-label="Change plan" aria-expanded={sheet !== null} onClick={() => (begin.value = sheet ? null : reopenDraft(s, begin.value))}>
+                ▾
+              </button>
+            )}
+          </span>
+          {banked !== null && (
+            <button type="button" class="take-breather" disabled={permits(s, { type: 'takeBreather' }) !== true} onClick={() => dispatch({ type: 'takeBreather', at: now() })}>
+              {`Take breather · ${wholeMinutes(banked)} min`}
+            </button>
+          )}
+        </div>
         {sheet && (
           <div class="sheet">
             <BeginFocusDialog state={s} draft={begin} dispatch={dispatch} now={now} />

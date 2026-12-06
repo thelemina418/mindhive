@@ -79,7 +79,7 @@ export function play(state: GameState, seconds: number): GameState {
   let carry = total - steps * STEP_MS;
   if (steps === 0) return { ...state, hive: { ...state.hive, carry } };
   const cells: Record<string, Cell> = { ...state.map.cells };
-  let { brood, played, gained, lost, cellsTaken, cellsLost, fell } = state.hive;
+  let { brood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
   let honey = state.honey;
   // What holds until ground changes hands: the harvest order, hatching, the cells worked and the hive's front.
   let order = harvestOrder(cells);
@@ -132,7 +132,7 @@ export function play(state: GameState, seconds: number): GameState {
       gained = played;
       cellsTaken += taken.size;
       if (taken.has(LILITH_HEART)) {
-        fell = played;
+        fellAt = played;
         carry = 0;
         break;
       }
@@ -155,5 +155,5 @@ export function play(state: GameState, seconds: number): GameState {
     survey();
   }
   writeBack(cells, worked, held);
-  return { ...state, honey, map: { ...state.map, cells }, hive: { brood, carry, played, gained, lost, cellsTaken, cellsLost, fell } };
+  return { ...state, honey, map: { ...state.map, cells }, hive: { brood, carry, played, gained, lost, cellsTaken, cellsLost, fellAt } };
 }

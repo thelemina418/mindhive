@@ -1,5 +1,13 @@
-/** Seconds as whole minutes, rounded, for display: the one minutes formatter of the UI. */
-export const wholeMinutes = (seconds: number): number => Math.round(seconds / 60);
+import { wholeMinutes } from '../engine/engine';
+
+/** Seconds as whole minutes, rounded: the engine's, so the UI and the return report round alike. */
+export { wholeMinutes };
+
+/** The clock as `M:SS`, rounded up to the whole second (a count-up passes whole seconds already); minutes run past 60. */
+export function timer(seconds: number): string {
+  const whole = Math.ceil(seconds);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+}
 
 /** Seconds as a span of time, to the minute: `40 min` under an hour, else `4h 10m`, or `14h` on the hour. */
 export function span(seconds: number): string {

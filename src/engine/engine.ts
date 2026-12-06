@@ -29,8 +29,9 @@ export { attunablePlanets, isIntention, mayRestore, nameTaken, nextHabitId } fro
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
 export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type PlanChange, type PlanDraft, type PlanRefusal, type SettledPlan } from './plan';
 export { breatherLength } from './breather';
-export { returnReport, reportStart, toHeart, type ReportLine, type ReportLineKind } from './report';
+export { heldGround, returnReport, reportStart, toHeart, type ReportLine, type ReportLineKind } from './report';
 export { goal } from './goal';
+export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
 export { CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry } from './grimoire';
 
