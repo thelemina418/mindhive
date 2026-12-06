@@ -1,0 +1,92 @@
+/**
+ * The Grimoire's engine side (spec 03, Grimoire): which concepts have
+ * appeared in play, and which entries the player has read. An entry appears
+ * when its concept first appears in play: derived from the state where it
+ * can be, else from a flag set when it first appears (`noteConcepts`). The
+ * entries' words live in the UI. Pure.
+ */
+import { frontWord } from './front';
+import { gt, ZERO } from './num';
+import type { GameState } from './state';
+
+/** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Front', 'Stall', 'Deposit', 'Honey', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit'] as const;
+
+export type Concept = (typeof CONCEPTS)[number];
+
+/** The concepts a flag marks: those whose first appearance the state does not keep. */
+export const FLAGGED = ['Stall', 'Deposit'] as const satisfies readonly Concept[];
+
+export type Flagged = (typeof FLAGGED)[number];
+
+/**
+ * What the save keeps: the entries read, and the flagged concepts that have
+ * appeared, each in the order it happened. The Opening is never recorded: it
+ * is read before the first screen.
+ */
+export interface Grimoire {
+  readonly seen: readonly Concept[];
+  readonly flagged: readonly Flagged[];
+}
+
+/** A new game's Grimoire: nothing read, nothing flagged. */
+export const NO_GRIMOIRE: Grimoire = { seen: [], flagged: [] };
+
+/** Whether `state` holds a deposit now: a cell of the hive's ground richer than ×1. */
+const holdsDeposit = (state: GameState): boolean => Object.values(state.map.cells).some((c) => c.side === 'hive' && c.yield > 1);
+
+/** When each flagged concept appears, read from the state at that moment. */
+const FLAGS: Readonly<Record<Flagged, (state: GameState) => boolean>> = {
+  Stall: (s) => frontWord(s) === 'Stalled',
+  // A held deposit can be lost back to the shell, so its first hold is flagged.
+  Deposit: holdsDeposit,
+};
+
+/** When each concept appears, judged from the state. */
+const APPEARS: Readonly<Record<Concept, (state: GameState) => boolean>> = {
+  Opening: () => true,
+  // On the first screen: the Heart, the bees, the caste mix, the front, the shell and its name.
+  Heart: () => true,
+  Bee: () => true,
+  Caste: () => true,
+  Front: () => true,
+  Shell: () => true,
+  Lilith: () => true,
+  Stall: (s) => s.grimoire.flagged.includes('Stall'),
+  Deposit: (s) => s.grimoire.flagged.includes('Deposit'),
+  // Nothing spends honey in this chunk, so honey above zero stays above it.
+  Honey: (s) => gt(s.honey, ZERO),
+  'Focus session': (s) => s.session.mode === 'focus' || s.history.some((e) => e.kind === 'session'),
+  Breather: (s) => s.session.mode === 'breather' || s.history.some((e) => e.kind === 'breather'),
+  // Habits are archived, never removed.
+  Habit: (s) => s.habits.length > 0,
+};
+
+/** One entry as the view lists it. */
+export interface GrimoireEntry {
+  readonly concept: Concept;
+  readonly seen: boolean;
+}
+
+/** The appeared entries in the Grimoire's order, the Opening first and read, each with whether it has been read. */
+export const grimoireEntries = (state: GameState): readonly GrimoireEntry[] =>
+  CONCEPTS.filter((c) => APPEARS[c](state)).map((concept) => ({ concept, seen: concept === 'Opening' || state.grimoire.seen.includes(concept) }));
+
+/** Whether any appeared entry is unread: the Grimoire's quiet dot. */
+export const hasUnseen = (state: GameState): boolean => grimoireEntries(state).some((e) => !e.seen);
+
+/** Whether `concept` may be read: listed, and not yet read. */
+export const mayRead = (state: GameState, concept: Concept): boolean => grimoireEntries(state).some((e) => e.concept === concept && !e.seen);
+
+/** `state` with `concept`'s entry read. */
+export const readEntry = (state: GameState, concept: Concept): GameState => ({ ...state, grimoire: { ...state.grimoire, seen: [...state.grimoire.seen, concept] } });
+
+/**
+ * `state` with each flagged concept that has appeared in it recorded, or the
+ * very same state when none is new. Asked after time passes; it changes
+ * nothing the hive plays.
+ */
+export function noteConcepts(state: GameState): GameState {
+  const fresh = FLAGGED.filter((c) => !state.grimoire.flagged.includes(c) && FLAGS[c](state));
+  return fresh.length === 0 ? state : { ...state, grimoire: { ...state.grimoire, flagged: [...state.grimoire.flagged, ...fresh] } };
+}

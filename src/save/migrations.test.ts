@@ -35,7 +35,7 @@ describe('version 2 of the save: the map', () => {
   it('round-trips a map exactly, holds included', () => {
     const state = { ...played, map: initialState(99).map };
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(5);
+    expect(JSON.parse(text).version).toBe(6);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
@@ -86,7 +86,7 @@ describe('version 3 of the save: the hive’s life', () => {
       { brood: 20, carry: 0, ...ok, played: 10, lost: -1 },
     ];
     for (const hive of wrong) {
-      const text = JSON.stringify({ format: 'hive', version: 5, revision: 1, savedAt: 0, state: encode({ ...initialState(), hive }) });
+      const text = JSON.stringify({ format: 'hive', version: 6, revision: 1, savedAt: 0, state: encode({ ...initialState(), hive }) });
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
     }
   });
@@ -136,7 +136,33 @@ describe('version 5 of the save: the return report', () => {
   it('refuses a report start of the wrong shape', () => {
     const state = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     const report = { ...state.report!, from: { ...state.report!.from!, honey: 5 } };
-    const text = JSON.stringify({ format: 'hive', version: 5, revision: 1, savedAt: 0, state: encode({ ...state, report }) });
+    const text = JSON.stringify({ format: 'hive', version: 6, revision: 1, savedAt: 0, state: encode({ ...state, report }) });
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
+  });
+});
+
+describe('version 6 of the save: the Grimoire', () => {
+  /** `state` as version 5 saved it: no Grimoire. */
+  const v5 = (state: GameState) => {
+    const { grimoire: _, ...rest } = state;
+    return JSON.stringify({ format: 'hive', version: 5, revision: 1, savedAt: 0, state: encode(rest) });
+  };
+
+  it('migrates a version 5 save to nothing read and nothing flagged', () => {
+    expect(createSaveStore(fakeStorage({ [KEY]: v5(played) })).load()).toEqual({ ...played, grimoire: { seen: [], flagged: [] } });
+  });
+
+  it('round-trips the entries read and the concepts flagged exactly', () => {
+    const state = { ...played, grimoire: { seen: ['Heart', 'Stall'], flagged: ['Stall'] } } as const;
+    const text = createSaveStore(fakeStorage()).exportText(state);
+    expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
+  });
+
+  it('refuses a Grimoire of the wrong shape', () => {
+    const wrong = [{ seen: ['Tree'], flagged: [] }, { seen: [], flagged: ['Heart'] }, { seen: 'Heart', flagged: [] }, { seen: [] }];
+    for (const grimoire of wrong) {
+      const text = JSON.stringify({ format: 'hive', version: 6, revision: 1, savedAt: 0, state: encode({ ...played, grimoire }) });
+      expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
+    }
   });
 });

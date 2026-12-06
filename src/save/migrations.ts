@@ -27,7 +27,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -55,6 +55,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   }),
   // 5 brings the return report (spec 03): the ground taken and lost so far, Lilith's fall, and no start kept for a session or report under way.
   4: (blob) => ({ ...blob, version: 5, state: withReportCounts(blob.state) }),
+  // 6 brings the Grimoire (spec 03): nothing read, nothing flagged; the next pass of time flags what the hive already shows.
+  5: (blob) => ({ ...blob, version: 6, state: isPlain(blob.state) ? { ...blob.state, grimoire: { seen: [], flagged: [] } } : blob.state }),
 };
 
 /**

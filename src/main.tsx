@@ -14,6 +14,7 @@ import './ui/session.css';
 import './ui/almanac.css';
 import './ui/habits.css';
 import './ui/dayview.css';
+import './ui/grimoire.css';
 
 // The host is the only place that reads the clock; the engine is handed times.
 // The bees move by the wall clock; in development builds `?speed=30` plays

@@ -5,6 +5,7 @@
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
 import type { Length } from './state';
+import type { Concept } from './grimoire';
 
 export type Action =
   /** Begins a focus session on a habit (null for none, or a new one, made first) for `minutes` (null for untimed). */
@@ -30,4 +31,6 @@ export type Action =
   | { readonly type: 'setOverrun'; readonly on: boolean; readonly at: number }
   | { readonly type: 'setMute'; readonly on: boolean; readonly at: number }
   /** The Opening's `Begin`: it never shows again. */
-  | { readonly type: 'seeOpening'; readonly at: number };
+  | { readonly type: 'seeOpening'; readonly at: number }
+  /** A Grimoire entry read: its unseen dot clears. */
+  | { readonly type: 'readEntry'; readonly concept: Concept; readonly at: number };

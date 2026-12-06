@@ -8,6 +8,7 @@
 import { changedPlan, mayBegin } from './plan';
 import { breatherLength } from './breather';
 import { showsOpening } from './opening';
+import { mayRead } from './grimoire';
 import { mayArchive, mayCreate, mayIntend, mayRename, mayRestore } from './habits';
 import type { Action } from './action';
 import type { GameState } from './state';
@@ -68,6 +69,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   setOverrun: { waits: ANY, legal: always },
   setMute: { waits: ANY, legal: always },
   seeOpening: { waits: ANY, legal: (s) => showsOpening(s) },
+  readEntry: { waits: ANY, legal: (s, a) => mayRead(s, a.concept) },
 };
 
 /** Whether `wait` holds in `state`. */

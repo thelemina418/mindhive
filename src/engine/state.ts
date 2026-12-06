@@ -8,6 +8,7 @@ import type { Planet } from './planets';
 import { layOut, type ShellMap } from './map';
 import { TUNING } from './tuning';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
+import type { Grimoire } from './grimoire';
 
 export type { Breather, BreatherEntry, BreatherReport, HistoryEntry, SessionEntry, SessionReport } from './history';
 export { isBreather, isSession } from './history';
@@ -52,6 +53,8 @@ export interface GameState {
   /** Whether the end of a session or breather sounds no chime. */
   readonly mute: boolean;
   readonly openingSeen: boolean;
+  /** The Grimoire's entries read and its flagged concepts appeared (spec 03, Grimoire). */
+  readonly grimoire: Grimoire;
   /**
    * What a save of the game as built had done, kept for chunk 08 to turn into
    * achievements (ADR 0017). Null for a game begun in the rewrite.
@@ -212,6 +215,7 @@ export const initialState = (seed = 0): GameState => ({
   overrun: true,
   mute: false,
   openingSeen: false,
+  grimoire: { seen: [], flagged: [] },
   deeds: null,
   map: layOut(seed),
   hive: { brood: TUNING.brood.start, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fell: null },
