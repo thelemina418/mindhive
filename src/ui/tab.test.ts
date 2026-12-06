@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { browserClaims, CLAIM_KEY, storageClaims, type Claim } from './tab';
-import { type Action, type GameState } from '../engine/engine';
-import { D } from '../engine/num';
+import type { Action } from '../engine/engine';
 import { createSaveStore } from '../save/store';
 import { fakeStorage, KEY } from '../save/store.test-helper';
 import { browser, hived } from './tab.test-helper';
@@ -135,27 +134,17 @@ describe('one tab holds the hive', () => {
       const before = b.revision();
       tab.page.pagehide();
       expect(b.revision()).toBe(before + 1);
-      expect(b.stored().honey).toEqual(tab.state.value.honey);
+      expect(b.stored().session).toEqual(tab.state.value.session);
     });
   });
 
-  describe('keeps the tending a takeover would otherwise lose', () => {
-    const cases: Record<string, [Action, (s: GameState) => unknown]> = {
-      'a placement': [{ type: 'place', variety: 'Luna', cell: { q: 2, r: 0 }, at: 0 }, (s) => s.hive.contents['2,0']],
-      'a purchase': [{ type: 'buySign', sign: 'Leo', max: false, at: 0 }, (s) => s.zodiac.Leo],
-    };
-    for (const [name, [action, read]] of Object.entries(cases)) {
-      it(`${name} in A, then B opens: B sees it`, () => {
-        const b = browser({ ...hived(), honey: D(1_000) });
-        const A = b.open();
-        b.pass(1_000);
-        A.dispatch({ ...action, at: b.now() } as Action);
-        expect(read(A.state.value)).toBeDefined();
-
-        const B = b.open();
-        expect(read(B.state.value)).toEqual(read(A.state.value));
-      });
-    }
+  it('keeps a habit made in A when B opens: B sees it', () => {
+    const b = browser();
+    const A = b.open();
+    b.pass(1_000);
+    A.dispatch({ type: 'createHabit', name: 'Reading', planet: 'Mars', at: b.now() });
+    const B = b.open();
+    expect(B.state.value.habits.map((h) => h.name)).toEqual(['Writing', 'Reading']);
   });
 
   it('refuses an import while frozen', () => {
@@ -163,7 +152,7 @@ describe('one tab holds the hive', () => {
     const A = b.open();
     b.open();
     const written = b.storage.data.get(KEY);
-    expect(A.importText(createSaveStore(fakeStorage()).exportText({ ...hived(), credited: 99 }))).toBe(false);
+    expect(A.importText(createSaveStore(fakeStorage()).exportText({ ...hived(), credited: 99 }))).toBe('stale');
     expect(b.storage.data.get(KEY)).toBe(written);
   });
 
@@ -211,7 +200,7 @@ describe('one tab holds the hive', () => {
 
     expect(A.held.value).toBe(false);
     expect(b.storage.data.get(KEY)).toBe(written);
-    expect(A.importText(createSaveStore(fakeStorage()).exportText(hived()))).toBe(false);
+    expect(A.importText(createSaveStore(fakeStorage()).exportText(hived()))).toBe('stale');
   });
 });
 

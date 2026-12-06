@@ -1,16 +1,6 @@
 :root {
   --ground: #0b0a08;
   --gold: #c9a45c;
-  /* Qi in motion, the only hues on screen: raw qi, then one colour per element. */
-  --qi: #f1e3b4;
-  --fire: #d4466a;
-  --water: #4f8fd6;
-  --air: #e67e22;
-  --earth: #3d7f35;
-  /* Spirit's own hue: used for Spirit qi and its symbol, and nothing else. */
-  --spirit: #bee9f4;
-  /* The Highlight Exception: violet means a highlighted path and nothing else, only while a highlight is on. */
-  --highlight: #a47de0;
   color-scheme: dark;
 }
 
@@ -18,7 +8,7 @@ body {
   margin: 0;
   background: var(--ground);
   color: var(--gold);
-  /* The symbol faces first: their unicode-ranges hold only the glyphs (fonts.css), so words fall through to EB Garamond, the one text face. */
+  /* The symbol faces first: their unicode-ranges hold only the symbols (fonts.css), so words fall through to EB Garamond, the one text face. */
   font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'EB Garamond', Georgia, serif;
   font-size: 1rem;
   font-weight: 400;
@@ -64,7 +54,7 @@ button:hover {
   box-shadow: inset 0 0 0 1px var(--gold);
 }
 
-/* Pressed: inset, as a picked glyph is. */
+/* Pressed: inset. */
 button:active {
   box-shadow: inset 0 0 0 2px var(--ground), inset 0 0 0 3px var(--gold);
 }

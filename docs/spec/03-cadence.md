@@ -1,104 +1,120 @@
 # 03: Cadence
 
-*Amended by spec 10: the flow session is now the **focus session**, with a kept plan, one-press Begin and untimed sessions; the first screen holds eight things (the Zodiac joins); the flow panel is the focus panel, with per-sign counts in place of `Ready to tend · N`.*
+Put the simulation under the cadence. The hive plays itself out only in focus sessions and breathers, and is frozen in tending. The return report becomes the screen the player comes back for. Habits, the Almanac, the Grimoire and the Opening come back from the game as built, reworded for the rewrite. At the end of this chunk the game is a full day of play against Lilith, with nothing yet to decide in tending but the next session's plan.
 
-*Amended by spec 14 (ADR 0011): a planet holds one practice. ☉ takes no habit and levels from all credited focus; each other planet holds at most one habit; a planet's practice changes only in the bivouac; a session may run on no habit; the Almanac creates habits.*
+Recover the built screens from the tag as starting points (`SessionBar`, `BeginFocusDialog`, `Almanac`, `Grimoire`, `SessionSummary`, `BreatherNote`, `Opening`, `SaveControls`, `Settings`), and keep their rules unless this spec changes them.
 
 ## Habits
 
-- A habit is a name plus one attuned planet, and nothing else. It is that planet's one practice.
-- Only unsealed planets can be chosen, and never ☉: ☉ takes no habit, since all focus feeds it.
-- Each other planet holds at most one habit. A new habit is offered only the planets that hold none.
-- A planet's practice changes only in the bivouac. Re-attuning a habit happens there. Archiving can happen at any time, but the freed planet takes a new habit only in the bivouac. A planet that has held no habit since the last bivouac takes one at any time. Restoring an archived habit follows the same rules. Planet level already earned stays with the planet.
-- A focus session may run on no habit: it feeds ☉ alone.
-- Habits can be created inline in the Begin focus dialog, and in the Almanac's `New habit` row. A name another habit has is refused.
+- A habit is a name and one planet, and nothing else: that planet's one practice (ADRs 0011, 0013). ☉ holds a habit too.
+- A habit is offered only the planets that hold none. A name another habit has is refused.
+- Re-attuning a habit waits for the bivouac, which comes in chunk 06; until then a habit's planet doesn't change. Archiving can happen at any time. A planet with no habit takes one at any time, and a planet freed by archiving takes one only at the bivouac.
+- A focus session may run on no habit.
+- Habits are created in the Begin focus sheet and in the Almanac's `New habit` row.
+
+## Focus session
+
+- The plan is a habit (or none) and a length: 25, 50 or 90 minutes, custom 10–180, or untimed. It is kept between sessions. When it is complete, `Begin focus` starts at once.
+- An untimed session counts up and ends by itself at 180 minutes. Overrun (on by default) lets a planned session run on past its length, counting up, to 180 minutes.
+- Pause is allowed, and paused time is neither credited nor played. In a session the clock is the pause control.
+- Credited minutes go to the habit's planet's time, and to ☉'s time whatever the habit. Planet levels aren't shown until chunk 07.
+- The hive plays at ×1: one simulated second per credited second.
+- **Hidden time** follows the built game's trust accounting (spec 10): in a planned session, hidden time past the planned length is held; in an untimed one, any hidden stretch over 30 minutes. Held time is played only once the honesty report credits it, and dropped otherwise. Nothing already credited is taken back.
+
+The focus screen asks for nothing. While a session runs, the session bar holds the clock and `End`, and every tending control is shown disabled. The map, ledger and Inspector stay live.
+
+## End of a session
+
+1. The honesty report, only if time is held: `Away 14 min · Working · Not working`.
+2. The **return report**.
+3. → Tending.
+
+A session with at least 10 credited minutes banks one breather. At most one is banked, and a newer one replaces it.
+
+## The return report
+
+The screen the player comes back for. It shows what the hive did, as readouts, with no sentences. It follows every session, every breather, and any reopening of the game after one of them ended unseen. It names the change, not the totals: a line that would read `+0` is left out.
 
 ```
-Begin focus
-Habit   [ Writing · ☽ ▾ ]   + New habit
-Length  [25] [50] [90] [custom]
-                                   [Begin]
+50 min of focus · Writing
+
+Ground        31 → 38      +9 taken · 2 lost
+Deposits      +1           ×4
+Honey         +12 480
+Bees          +36          97
+Lilith        7 cells to her heart, was 9
+
+Breather banked · 10 min
+                                          [Tend]
 ```
 
-## Flow session
-
-- Lengths are 25, 50 or 90 minutes, or a custom 10–180. Pause is allowed, and paused time is not credited.
-- Credited minutes go to ☉'s level, and to the level of the habit's planet. Thresholds are 0.5, 1.5, 3, 5, 8, 12, 17h, continuing roughly quadratically. ☉ has its own table, in hours of all credited focus: 0.5, 2, 5.5, 9, 15.5, 24, 34, 45.5, 59, 80.5, 108, 140, 190, 250h (`TUNING.sunLevels`, spec 14).
-- Each level grants +1 allowance of that planet. Levels 3, 7 and 12 grant a variety instead. (Nigredo has one variety per planet, so in Nigredo levels 3, 7 and 12 grant +1 allowance and a Grimoire entry for the variety to come.)
-- The flow screen shows only these:
-
-```
-                      ⬡ hive (qi moving toward the Heart)
-
-Honey  48 210        ☉ Sun · Lv 2 ▕██████░░░▏ 1.1h / 1.5h
-Conquest  ▕████░░░░░░▏ 61%          Ready to tend · 3
-                         31:04   [Pause] [End]
-```
-
-  - `Ready to tend · N` counts affordable zodiac levels plus unplaced allowance.
-  - The flow screen has no other controls and never prompts the player.
-
-## End of session
-
-1. Honesty report, only if provisional time is owed.
-2. Summary, with no paragraphs. Example: `+48 210 honey · ☉ +50 min · Conquest +38%`.
-3. If at least 10 credited minutes: `Breather banked · 10 min`.
-4. → Tending.
+- When the front stalled for the last part of the session, one line says where: `Stalled · 22 min · at depth 7`.
+- When Lilith fell: `Lilith falls · 41 min in`. It is the report's first line.
+- `Tend` closes it. The map behind it already shows the hive as it now stands.
 
 ## Breather
 
-- Length is credited ÷ 5, from a 5-minute minimum to a 15-minute maximum, plus Resh. At most one is banked, and a newer one replaces it.
+- Length is credited minutes ÷ 5, at least 5 and at most 15.
 - Tending shows `Take breather · 10 min` while one is banked.
-- Taking it shows a calm screen: `Step away. The hive is working. 9:41`. The hive runs ×2 and Luna releases its Tide, with Samekh's multiplier if active.
-- The breather ends by itself. The next time the app is opened, it shows `Breather complete · +31 400 honey · Tide released 1 840`.
-- An abandoned breather pays nothing beyond the time already elapsed. Nothing already credited is taken back.
+- Taking it shows a calm screen: `Step away. The hive plays on. 9:41`. The hive plays at ×2.
+- It ends by itself. On return, or the next time the game opens, the return report shows it: `Breather · 10 min`, then the same readouts.
+- A breather left early pays only the time already elapsed.
 
 ## Tending
 
-The hive is frozen. Available actions: arrange the hive, choose the conquest target, buy upgrades, take the breather, Begin flow, open the Almanac or Grimoire.
+The hive is frozen: nothing hatches, harvests, strikes or falls, whatever time passes. In this chunk tending holds the plan, `Take breather`, `Begin focus`, the Almanac, the Grimoire, and inspecting any cell. Chunks 04 and 05 fill it.
 
-## Goal line
+## The Goal
 
-There is always exactly one Goal, chosen by a fixed priority list per arc. Examples in order:
-1. `Place Sol where its qi reaches the Heart`
-2. `Conquer the shell beside the Heart`
-3. `Reach the ☿ sanctum`
-4. `Unseal ☿`
-5. `Reach the ♀ sanctum`
-6. `Unseal ♀`
-7. `Swarm`
+Exactly one Goal line, from a fixed priority list that later chunks extend. It names a thing the player can see on the map. In this chunk there is one: `Take Lilith's heart`, and once she has fallen, `Lilith has fallen`.
 
-A Goal names a thing the player can see.
+## Disclosure
 
-## The first screen (exactly seven things)
+- **The Opening**, once, before the first screen, kept as the Grimoire's first entry:
 
-1. The hive with the Heart
-2. Sol, unplaced
-3. Luna, unplaced
-4. The bordering qliphah
-5. Honey `0`
-6. The Goal
-7. `Begin flow`
+  ```
+  Mindhive
 
-The zodiac row appears when the first sign is affordable. The planet panel appears when a second planet is unsealed. The Almanac and Grimoire entries appear after the first session ends.
+  A hive that grows while you work.
+  Begin a focus session and go to your work. The bees take ground,
+  make honey and fight the shell beside them.
+  Between sessions the hive is still, and you decide what it does next.
+  Step away for a breather and it works harder.
+
+                                              [Begin]
+  ```
+
+- **The first screen** in this chunk holds six things: the map (the Heart, its first ground, its bees), Lilith's ground and her heart, the front, the honey count, the Goal, and `Begin focus`. Chunk 04 adds the orders, the seventh.
+- The Almanac and the Grimoire appear after the first session ends.
 
 ## Almanac
 
-A planning view with **no effect on the hive**. It contains:
-- **Per habit**: total credited time, the last 7 and 30 days as a small bar strip, and its planet (re-attuned only in the bivouac).
-- **New habit**: a name and a planet free to take one.
+A planning view with no effect on the hive:
+
+- **Per habit**: total credited time, the last 7 and 30 days as a small bar strip, and its planet.
+- **New habit**: a name, and a planet free to take one.
 - **Intentions**: an optional daily minutes target per habit, shown as `Writing · 40 / 60 min today`.
-- **History**: a list of sessions and breathers (date, habit, credited minutes, honey).
+- **History**: sessions and breathers, each with its date, habit and credited minutes.
+
+Imported history (chunk 01) shows exactly as the rewrite's own.
 
 ## Grimoire
 
-- Voluntary concept entries: Heart, Route, Tint, each planet, Qliphoth, Breather, Swarm…
-- The entries are grouped in sections (spec 15): The Heart, Conquest, Planets (varieties nested beneath their planet), The Tree, Qi, Zodiac, Swarm, The Stone. Paths have no entries of their own: each revealed path is a row under the Tree.
-- An entry appears when its concept first appears in play. Hidden entries stay hidden; a toggle, off by default, shows only a nameless count per section.
-- One quiet dot marks unseen entries. There are no popups and no tours.
-- Each entry is at most about 80 words and includes one small diagram where it helps.
+- Voluntary entries of at most about 80 words, with one small diagram where it helps. An entry appears when its concept first appears in play. No popups, no tours; one quiet dot marks unseen entries.
+- Entries in this chunk: the Opening, Heart, Bee, Caste, Front, Stall, Deposit, Honey, Shell, Lilith, Focus session, Breather, Habit.
+- Lilith's entry names her sphere in one line, `Averse to Malkuth`, and nothing more. No entry teaches the Tree: symbolism names things, it adds no system.
+
+## Pace runner
+
+The plain player now plays the real cadence: a 50-minute session on its habits in rotation, the report answered as working, the breather taken in full, then tending (nothing to do yet). It reports the hour the front first stalls and the ground held at each hour, and checks that tending time never changes the hive.
 
 ## Acceptance
 
-- A full loop works: Begin → 25 minutes → honesty report → summary → tending → breather → reopen → result shown → Begin.
-- With the first session not yet started, the screen contains exactly the seven things.
+- A full loop works: Begin → 25 minutes → honesty report → return report → tending → breather → reopen → the breather's return report → Begin.
+- `advance(s, 3600, 'tending')` leaves the hive exactly as it was.
+- Hidden time held then answered `Not working` leaves the hive as it was before the hidden stretch.
+- A breather of 10 minutes plays 20 minutes of the hive.
+- With no session yet begun, the screen holds exactly the six things above.
+- Nothing on the focus screen is enabled except the clock (pause) and `End`.
+- The return report leaves out every line that would read `+0`, and puts `Lilith falls` first when she fell.
+- An imported save shows its habits, intentions and history in the Almanac with the same totals the built game showed.

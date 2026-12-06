@@ -1,14 +1,11 @@
 /**
- * The Almanac (spec 03): a planning view over real-life progress, built purely
+ * The Almanac (GLOSSARY.md): a planning view over real-life progress, built purely
  * from the history, the habits and the intentions. It has no effect on the
  * hive, and holds no streaks and no penalties.
  */
-import type { Num } from './num';
-import type { Planet } from './hive';
+import { PLANETS, type Planet } from './planets';
 import { habitById } from './habit-lookups';
 import { isSession, type GameState, type Habit, type HistoryEntry, type SessionEntry } from './state';
-import { unsealedPlanets } from './habits';
-import { ZERO } from './num';
 
 /**
  * The host's local day for a wall-clock time (ms), as a key that is equal for
@@ -34,19 +31,16 @@ export interface AlmanacHabit {
   readonly intention: number | null;
 }
 
-/** One ended session or breather, or a swarm. A breather or swarm has no habit and credits no time. */
+/** One ended session or breather. A breather has no habit and credits no time. */
 export interface AlmanacRow {
   readonly kind: HistoryEntry['kind'];
   readonly at: number;
   /** The local day it ended on. */
   readonly day: string;
-  /** The habit's name, or null for a breather, a swarm or a session with no habit. */
+  /** The habit's name, or null for a breather or a session with no habit. */
   readonly habit: string | null;
-  /** Credited seconds. */
+  /** Credited seconds: none for a breather. */
   readonly credited: number;
-  readonly honey: Num;
-  /** The royal jelly a swarm paid; present only on a swarm's row. */
-  readonly jelly?: Num;
 }
 
 /** One local day's credited focus time, for the 30-day chart. */
@@ -68,7 +62,7 @@ export interface AlmanacStats {
   readonly sessions: number;
   /** The longest session's credited time; 0 before any. */
   readonly longest: number;
-  /** Planet time per planet, in the order planets open (☉, ☽, then as unsealed), leaving out a planet with none. */
+  /** Planet time per planet, in Tree order, leaving out a planet with none. */
   readonly planets: readonly { readonly planet: Planet; readonly seconds: number }[];
   /** The last 30 local days, oldest first, ending today. */
   readonly days: readonly AlmanacDay[];
@@ -80,7 +74,7 @@ export interface Almanac {
   /** The archived habits, their time still counted (ADR-0002). */
   readonly archived: readonly AlmanacHabit[];
   readonly stats: AlmanacStats;
-  /** Sessions, breathers and swarms, oldest first. */
+  /** Sessions and breathers, oldest first. */
   readonly history: readonly AlmanacRow[];
 }
 
@@ -136,9 +130,7 @@ export function almanac(state: GameState, localDay: LocalDay): Almanac {
 
   const all = perDay(sessions);
   const days = month.map((day) => ({ day, seconds: all.get(day) ?? 0 }));
-  const planets = [...unsealedPlanets(state), ...(Object.keys(state.planetTime) as Planet[])]
-    .filter((p, i, ps) => ps.indexOf(p) === i && (state.planetTime[p] ?? 0) > 0)
-    .map((planet) => ({ planet, seconds: state.planetTime[planet]! }));
+  const planets = PLANETS.filter((p) => (state.planetTime[p] ?? 0) > 0).map((planet) => ({ planet, seconds: state.planetTime[planet]! }));
   const stats: AlmanacStats = {
     total: sum(sessions.map((e) => e.credited)),
     week: sum(days.slice(-7).map((d) => d.seconds)),
@@ -151,9 +143,8 @@ export function almanac(state: GameState, localDay: LocalDay): Almanac {
 
   const row = (e: HistoryEntry): AlmanacRow => {
     const day = localDay(e.at);
-    if (e.kind === 'swarm') return { kind: e.kind, at: e.at, day, habit: null, credited: 0, honey: ZERO, jelly: e.jelly };
-    if (e.kind === 'breather') return { kind: e.kind, at: e.at, day, habit: null, credited: 0, honey: e.honey };
-    return { kind: e.kind, at: e.at, day, habit: habitById(state, e.habit)?.name ?? null, credited: e.credited, honey: e.honey };
+    if (e.kind === 'breather') return { kind: e.kind, at: e.at, day, habit: null, credited: 0 };
+    return { kind: e.kind, at: e.at, day, habit: habitById(state, e.habit)?.name ?? null, credited: e.credited };
   };
   const history = state.history.map(row);
 
@@ -169,8 +160,7 @@ export function almanac(state: GameState, localDay: LocalDay): Almanac {
 export type DayBlock =
   /**
    * A focus session: its habit's name (null for none), the planet whose
-   * treatment it wears (its habit's, ☉ for none), its Hour (null for a session
-   * saved before the Hour with no habit) and its credited seconds.
+   * treatment it wears (its habit's, ☉ for none) and its credited seconds.
    */
   | {
       readonly kind: 'session';
@@ -178,7 +168,6 @@ export type DayBlock =
       readonly end: number;
       readonly habit: string | null;
       readonly planet: Planet;
-      readonly hour: Planet | null;
       readonly credited: number;
     }
   /** A breather: a thin tick on the strip. */
@@ -212,7 +201,7 @@ function firstWhere(lo: number, hi: number, past: (ms: number) => boolean): numb
 }
 
 /**
- * The Almanac's day view (spec 15): the local `day` (a key `localDay` gives,
+ * The Almanac's day view: the local `day` (a key `localDay` gives,
  * one of the last 30), each session at the time it ran, each breather, and
  * the away time still held for the honesty report, drawn after the trusted
  * part of its session. A planning view only: it reads the state and changes
@@ -232,7 +221,6 @@ export function dayView(state: GameState, localDay: LocalDay, day: string): DayV
     end: to,
     habit: habitById(state, e.habit)?.name ?? null,
     planet: planetOf(e.habit),
-    hour: e.hour,
     credited,
   });
   const blocks: DayBlock[] = [];
@@ -243,7 +231,7 @@ export function dayView(state: GameState, localDay: LocalDay, day: string): DayV
   // A session whose honesty report is owed is not yet in the history: its trusted part, then its held time.
   const r = state.report;
   if (state.honesty && r?.kind === 'session') {
-    const away = state.honesty.awaySeconds * 1000;
+    const away = state.honesty.seconds * 1000;
     const from = r.start ?? r.at - r.credited * 1000 - away;
     if (r.at - away > from) blocks.push(sessionBlock(r, from, r.at - away, r.credited));
     blocks.push({ kind: 'held', start: r.at - away, end: r.at });

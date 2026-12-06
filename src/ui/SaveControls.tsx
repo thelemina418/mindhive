@@ -1,10 +1,18 @@
 import { useState } from 'preact/hooks';
+import type { Refusal } from '../save/store';
+
+/** What the save controls say when text is refused. */
+export const REFUSED: Record<Refusal, string> = {
+  unreadable: 'Not a save',
+  builtTooOld: 'Built save is too old · open it in the game as built first',
+  stale: 'Newer save in another tab',
+};
 
 export interface SaveControlsProps {
   /** The current game as save text. */
   exportText: () => string;
-  /** Loads save text into the game; false when the text is not a save. */
-  importText: (text: string) => boolean;
+  /** Loads save text into the game: true, or why it was refused. */
+  importText: (text: string) => true | Refusal;
   /** Starts a new game over the save, back to the Opening. */
   clearSave?: () => void;
 }
@@ -15,7 +23,7 @@ export interface SaveControlsProps {
  */
 export function SaveControls({ exportText, importText, clearSave }: SaveControlsProps) {
   const [text, setText] = useState('');
-  const [rejected, setRejected] = useState(false);
+  const [refused, setRefused] = useState<Refusal | null>(null);
   const [clearing, setClearing] = useState(false);
 
   return (
@@ -27,17 +35,23 @@ export function SaveControls({ exportText, importText, clearSave }: SaveControls
         value={text}
         onInput={(e) => {
           setText(e.currentTarget.value);
-          setRejected(false);
+          setRefused(null);
         }}
       />
       <div>
         <button type="button" onClick={() => setText(exportText())}>
           Export
         </button>
-        <button type="button" onClick={() => setRejected(!importText(text))}>
+        <button
+          type="button"
+          onClick={() => {
+            const result = importText(text);
+            setRefused(result === true ? null : result);
+          }}
+        >
           Import
         </button>
-        {rejected && <span class="note">Not a save</span>}
+        {refused && <span class="note">{REFUSED[refused]}</span>}
       </div>
       {clearSave && !clearing && (
         <div>

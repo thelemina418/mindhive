@@ -1,0 +1,206 @@
+/* The Almanac: its frame, stats, chart, habits and history. Tokens are on :root in style.css; form fields are engraved once, in style.css; the habits' rows are in habits.css and the day view in dayview.css. */
+
+/* The label size (spec 09, Type): small caps, quieter than the body. The Almanac's labels, column heads and section heads. */
+.almanac .label,
+.almanac .chart-max,
+.almanac .chart-axis,
+.almanac h3,
+.almanac .history th,
+.almanac .save summary {
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  opacity: 0.72;
+}
+
+/* A faint engraved rule across a block's top: a hairline of gold at 0.3, the bar's edge weight. */
+.almanac .habit::before,
+.almanac .save::before,
+.almanac .clear-save::before,
+.almanac .settings::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--gold);
+  opacity: 0.3;
+}
+
+/* A quiet control: no rule at rest and quieter than the gold; the rule shows on hover, as a readout's does. */
+button.quiet {
+  border-color: transparent;
+  opacity: 0.72;
+}
+
+button.quiet:hover {
+  opacity: 1;
+  border-color: var(--gold);
+  box-shadow: none;
+}
+
+/*
+ * The Almanac: the focus time as a whole, the habits, each on a grid of
+ * labelled rows, the archived habits folded, then the history as a table. One
+ * column on a phone; from 64rem the history stands beside the rest, the Save
+ * disclosure under them.
+ */
+.almanac {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  row-gap: 1.5rem;
+  padding: 1.5rem 1rem 2rem;
+}
+
+.almanac-body {
+  display: contents;
+}
+
+.almanac-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 30rem;
+}
+
+/* The focus time as a whole: labelled pairs, the label in small caps, the number tabular beside it. */
+.almanac .stats h3 {
+  margin-bottom: 0.75rem;
+}
+
+.almanac .stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.35rem 1.5rem;
+}
+
+.almanac .stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The 30-day chart: a gold line per day on a 1px baseline, scaled to the
+ * fullest day, whose minutes label the top over a faint hairline. Today stands
+ * at full strength; every other day is quieter. Line work, never a fill, and no
+ * hue.
+ */
+.almanac .chart {
+  margin: 1rem 0 0;
+}
+
+.almanac .chart figcaption {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.almanac .chart-plot {
+  position: relative;
+  padding-top: 1.25rem;
+}
+
+/* The top of the scale: a hairline at the fullest day's height, faint, so the label above it reads as its value. */
+.almanac .chart-plot::before {
+  content: '';
+  position: absolute;
+  top: 1.25rem;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--gold);
+  opacity: 0.25;
+}
+
+.almanac .chart-max {
+  position: absolute;
+  top: 0;
+  left: 0;
+  line-height: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.almanac .chart-bars {
+  box-sizing: border-box;
+  height: 5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--gold);
+}
+
+.almanac .chart-bars i {
+  width: 0;
+  min-height: 0.2rem;
+  border-left: 3px solid var(--gold);
+  opacity: 0.6;
+}
+
+.almanac .chart-bars i.today {
+  opacity: 1;
+}
+
+/* A day with no time: a short tick on the baseline, dimmer still, so the chart reads as days. */
+.almanac .chart-bars i.empty {
+  border-left-width: 1px;
+  opacity: 0.35;
+}
+
+.almanac .chart-bars i.today.empty {
+  opacity: 1;
+}
+
+/* Each day is a button the full height of the plot, its line at the foot; the day shown in the day view is outlined. */
+.almanac .chart-bars .chart-day {
+  height: 100%;
+  width: 3%;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.almanac .chart-bars .chart-day:hover i,
+.almanac .chart-bars .chart-day:focus-visible i {
+  opacity: 0.85;
+}
+
+.almanac .chart-bars .chart-day.shown i {
+  opacity: 1;
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.almanac .chart-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+}
+
+.almanac .habits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.almanac .habit {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding-top: 1rem;
+}
+
+.almanac .habit p {
+  grid-column: 1 / -1;
+  margin: 0;
+}

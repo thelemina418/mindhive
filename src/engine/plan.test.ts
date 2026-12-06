@@ -1,187 +1,42 @@
-/** The plan and untimed focus sessions (spec 10, Focus sessions; #81). */
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, elapsedSeconds, initialState, plannedBegin, remainingSeconds, type GameState } from './engine';
-import { eq } from './num';
-import { createSaveStore } from '../save/store';
-import { fakeStorage } from '../save/store.test-helper';
-import { aside } from './target.test-helper';
-import { edited, habit, laid, planned, scenario, unsealed } from './scenario.test-helper';
-
-/** The opening hive with Sol on A, next to the Heart (1.6 honey/s, its target taking nothing), ☿ unsealed, and two habits: Writing ☿ (h1) and Reading ☽ (h2). */
-const hived = (): GameState => aside(scenario(unsealed('Mercury'), laid({ '1,0': 'Sol' }), habit('Writing', 'Mercury'), habit('Reading', 'Moon')));
-
-/** An untimed session on Writing begun at 0, with the clock started at 0. */
-const untimed = (): GameState => advanceTo(apply(hived(), { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 }), 0);
-
-const MIN = 60_000;
+import { apply, isFocusLength, permits, planDraft, settlePlan } from './engine';
+import { acted, focusing, habited } from './cadence.test-helper';
 
 describe('the plan', () => {
-  it('is unset in a new game', () => {
-    expect(initialState().plan).toEqual({ habit: null, hour: null, length: null });
-    expect(plannedBegin(hived())).toBeNull();
+  it('opens on the first active habit and the first preset, before any plan', () => {
+    expect(planDraft(habited())).toEqual({ habit: 'h1', length: 25 });
   });
 
-  it('is updated on every begin: the habit and the length', () => {
-    const s = apply(hived(), { type: 'beginFocus', habit: 'h2', minutes: 50, at: 0 });
-    expect(s.plan).toEqual({ habit: 'h2', hour: 'Moon', length: 50 });
-    const again = apply(apply(s, { type: 'endFocus', at: MIN }), { type: 'beginFocus', habit: 'h1', minutes: null, at: MIN });
-    // The Hour chosen stays when the habit changes (spec 15).
-    expect(again.plan).toEqual({ habit: 'h1', hour: 'Moon', length: 'untimed' });
+  it('opens on the plan, or on no habit when the plan chose none', () => {
+    expect(planDraft(acted(habited(), { type: 'setPlan', habit: 'h2', length: 'untimed', at: 0 }))).toEqual({ habit: 'h2', length: 'untimed' });
+    expect(planDraft(acted(habited(), { type: 'setPlan', habit: null, length: 50, at: 0 }))).toEqual({ habit: null, length: 50 });
   });
 
-  it('is kept between sessions', () => {
-    const s = apply(apply(hived(), { type: 'beginFocus', habit: 'h2', minutes: 90, at: 0 }), { type: 'endFocus', at: MIN });
-    expect(s.session.mode).toBe('tending');
-    expect(s.plan).toEqual({ habit: 'h2', hour: 'Moon', length: 90 });
-  });
-
-  it('is left as it was by a refused begin', () => {
-    const s = apply(hived(), { type: 'beginFocus', habit: 'h2', minutes: 50, at: 0 });
-    const ended = apply(s, { type: 'endFocus', at: MIN });
-    expect(apply(ended, { type: 'beginFocus', habit: 'h9', minutes: 25, at: MIN }).plan).toEqual({ habit: 'h2', hour: 'Moon', length: 50 });
-    expect(apply(ended, { type: 'beginFocus', habit: 'h1', minutes: 9, at: MIN }).plan).toEqual({ habit: 'h2', hour: 'Moon', length: 50 });
-  });
-
-  describe('begins at once with both fields set', () => {
-    it('gives the habit and minutes to begin with', () => {
-      expect(plannedBegin(planned({ habit: 'h2', length: 50 })(hived()))).toEqual({ habit: 'h2', minutes: 50 });
-    });
-
-    it('gives null minutes for an untimed plan', () => {
-      expect(plannedBegin(planned({ habit: 'h1', length: 'untimed' })(hived()))).toEqual({ habit: 'h1', minutes: null });
-    });
-
-    it('not with the length unset; with no habit it begins on none (spec 14)', () => {
-      expect(plannedBegin(planned({ habit: 'h1' })(hived()))).toBeNull();
-      expect(plannedBegin(planned({ length: 25 })(hived()))).toEqual({ habit: null, minutes: 25 });
-    });
-
-    it('not when the habit no longer exists: a deleted habit counts as unset', () => {
-      // A plan naming a habit gone from the save: no action leaves one.
-      expect(plannedBegin(edited((s) => ({ ...s, plan: { habit: 'h7', hour: null, length: 25 } }))(hived()))).toBeNull();
-    });
-  });
-});
-
-describe('an untimed session', () => {
-  it('records no planned length', () => {
-    expect(untimed().session).toMatchObject({ mode: 'focus', habit: 'h1', minutes: null });
-  });
-
-  it('counts up: its elapsed time is its trusted and provisional time', () => {
-    let s = advanceTo(untimed(), 5 * MIN);
-    expect(elapsedSeconds(s)).toBe(300);
-    s = apply(s, { type: 'hide', at: 5 * MIN });
-    s = advanceTo(s, 15 * MIN);
-    expect(elapsedSeconds(s)).toBe(900);
-    expect(elapsedSeconds(initialState())).toBe(0);
-  });
-
-  it('holds still while paused', () => {
-    const s = apply(advanceTo(untimed(), 5 * MIN), { type: 'pause', at: 5 * MIN });
-    expect(elapsedSeconds(advanceTo(s, 20 * MIN))).toBe(300);
-  });
-
-  it('produces and credits as a planned one does', () => {
-    const s = advanceTo(untimed(), 30 * MIN);
-    expect(s.session.mode).toBe('focus');
-    expect(s.credited).toBe(1800);
-    expect(eq(s.honey, 2880)).toBe(true);
-  });
-
-  it('runs on past every preset length', () => {
-    const s = advanceTo(untimed(), 179 * MIN);
-    expect(s.session.mode).toBe('focus');
-    expect(remainingSeconds(s)).toBe(60);
-  });
-
-  it('ends by itself at 180 minutes, as a planned one ends at its length', () => {
-    const s = advanceTo(untimed(), 240 * MIN);
-    expect(s.session).toMatchObject({ mode: 'tending', since: 180 * MIN });
-    expect(s.credited).toBe(180 * 60);
-    expect(s.report).toMatchObject({ at: 180 * MIN, credited: 180 * 60 });
-  });
-
-  it('gives the same end for many advanceTo calls as for one', () => {
-    const once = advanceTo(untimed(), 200 * MIN);
-    let many = untimed();
-    for (let at = 61_000; at <= 200 * MIN; at += 61_000) many = advanceTo(many, at);
-    many = advanceTo(many, 200 * MIN);
-    expect(many.session).toEqual(once.session);
-    expect(many.credited).toBe(once.credited);
-  });
-
-  it('banks a breather as usual: credited ÷ 5, within 5 to 15 minutes', () => {
-    const end = (minutes: number) => apply(advanceTo(untimed(), minutes * MIN), { type: 'endFocus', at: minutes * MIN });
-    expect(end(9).banked).toBeNull();
-    expect(end(30).banked).toBe(360);
-    expect(advanceTo(untimed(), 180 * MIN).banked).toBe(900);
-  });
-
-  describe('away time', () => {
-    it('is provisional, and the honesty report settles it', () => {
-      let s = advanceTo(untimed(), 10 * MIN);
-      s = apply(s, { type: 'hide', at: 10 * MIN });
-      s = advanceTo(s, 70 * MIN);
-      s = apply(s, { type: 'show', at: 70 * MIN });
-      s = apply(s, { type: 'endFocus', at: 70 * MIN });
-      expect(s.credited).toBe(600);
-      expect(s.honesty?.awaySeconds).toBe(3600);
-      const working = apply(s, { type: 'answerHonesty', working: true, at: 70 * MIN });
-      expect(working.credited).toBe(4200);
-      expect(working.banked).toBe(840);
-      const not = apply(s, { type: 'answerHonesty', working: false, at: 70 * MIN });
-      expect(not.credited).toBe(600);
-    });
-
-    it('owes no more than the 180-minute end after a hidden or closed tab', () => {
-      let s = advanceTo(untimed(), 10 * MIN);
-      s = apply(s, { type: 'hide', at: 10 * MIN });
-      s = advanceTo(s, 12 * 60 * MIN);
-      expect(s.session.mode).toBe('tending');
-      expect(s.credited).toBe(600);
-      expect(s.honesty?.awaySeconds).toBe(170 * 60);
-    });
-  });
-
-  it('is refused like any begin outside tending', () => {
-    const s = untimed();
-    expect(apply(s, { type: 'beginFocus', habit: 'h2', minutes: null, at: MIN })).toBe(s);
-  });
-
-  it('advances its countdown to the 180-minute end through advance, as well as advanceTo', () => {
-    expect(remainingSeconds(advance(untimed(), 600, 'focus'))).toBe(170 * 60);
-  });
-});
-
-describe('setPlan (spec 13)', () => {
-  it('sets the habit, the length, or both, leaving the other as it was', () => {
-    let s = apply(hived(), { type: 'setPlan', habit: 'h2', at: 0 });
-    expect(s.plan).toEqual({ habit: 'h2', hour: 'Moon', length: null });
-    s = apply(s, { type: 'setPlan', length: 50, at: 0 });
-    expect(s.plan).toEqual({ habit: 'h2', hour: 'Moon', length: 50 });
-    s = apply(s, { type: 'setPlan', habit: 'h1', length: 'untimed', at: 0 });
-    expect(s.plan).toEqual({ habit: 'h1', hour: 'Moon', length: 'untimed' });
-    expect(plannedBegin(s)).toEqual({ habit: 'h1', minutes: null });
-  });
-
-  it('is refused outside tending', () => {
-    const focusing = apply(hived(), { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
-    expect(apply(focusing, { type: 'setPlan', habit: 'h2', length: 90, at: 0 })).toBe(focusing);
-  });
-
-  it('is refused for an unknown or archived habit, or a length out of bounds', () => {
-    const s = hived();
-    expect(apply(s, { type: 'setPlan', habit: 'h9', at: 0 })).toBe(s);
+  it('takes lengths of whole minutes from 10 to 180', () => {
+    expect([9, 10, 180, 181, 25.5, NaN].map(isFocusLength)).toEqual([false, true, true, false, false, false]);
+    const s = habited();
     expect(apply(s, { type: 'setPlan', length: 9, at: 0 })).toBe(s);
-    expect(apply(s, { type: 'setPlan', length: 12.5, at: 0 })).toBe(s);
-    const archived = apply(s, { type: 'archiveHabit', habit: 'h2', at: 0 });
-    expect(apply(archived, { type: 'setPlan', habit: 'h2', at: 0 })).toBe(archived);
   });
 
-  it('is kept across a save and reload', () => {
-    const storage = fakeStorage();
-    createSaveStore(storage).save(apply(hived(), { type: 'setPlan', habit: 'h2', length: 90, at: 0 }));
-    expect(createSaveStore(storage).load()!.plan).toEqual({ habit: 'h2', hour: 'Moon', length: 90 });
+  it('settles a new habit’s name, and says each reason Begin is refused', () => {
+    const s = habited();
+    expect(settlePlan(s, { habit: { name: ' Study ', planet: 'Sun' }, length: 50 })).toEqual({ habit: { name: 'Study', planet: 'Sun' }, minutes: 50, refusal: null, refusals: [] });
+    expect(settlePlan(s, { habit: { name: '', planet: 'Sun' }, length: 5 }).refusals).toEqual(['nameEmpty', 'length']);
+    expect(settlePlan(s, { habit: { name: 'WRITING', planet: 'Sun' }, length: 25 }).refusal).toBe('nameTaken');
+    expect(settlePlan(s, { habit: { name: 'Study', planet: 'Moon' }, length: 25 }).refusal).toBe('habit');
+    expect(settlePlan(s, { habit: 'h9', length: 25 }).refusal).toBe('habit');
+  });
+
+  it('begins on a new habit, making it first, and makes both the plan', () => {
+    const s = acted(habited(), { type: 'beginFocus', habit: { name: 'Study', planet: 'Sun' }, minutes: null, at: 0 });
+    expect(s.habits.at(-1)).toEqual({ id: 'h3', name: 'Study', planet: 'Sun', archived: false });
+    expect(s.session).toMatchObject({ mode: 'focus', habit: 'h3', minutes: null });
+    expect(s.plan).toEqual({ habit: 'h3', length: 'untimed' });
+  });
+
+  it('may change in focus or a breather only by its next session', () => {
+    expect(permits(focusing(25), { type: 'setPlan', length: 50 })).not.toBe(true);
+    expect(permits(focusing(25), { type: 'beginFocus', habit: 'h1', minutes: 25 })).not.toBe(true);
+    expect(permits(habited(), { type: 'setPlan', length: 50 })).toBe(true);
   });
 });
