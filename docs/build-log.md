@@ -3798,3 +3798,31 @@ The process lesson "one pace runner … consulted, never a gate on commits" hold
 - **A breather's minutes in the history**: spec 03 asks for each entry's credited minutes; a breather credits none, so its row shows the real minutes it ran.
 
 **Pace**: nothing the plain player plays changed (`play`, `TUNING` and `src/pace/` untouched; the Almanac and Settings are readouts and planning actions), so nothing moved. `npm run measure` was not run: neither the map's drawing nor the host's clock changed.
+
+## Rewrite 04: Orders and buildings
+
+### #245 Orders 04: Caste mix and push
+
+**Built**
+- **The orders** (`src/engine/state.ts`): `GameState.orders`, `{ soldiers, push }`, the soldiers' share of the hatching in whole percent and the push (`Push`: `'wide' | 'deposits' | 'heart'`, listed in `PUSHES`). `DEFAULT_ORDERS` is 35% (`TUNING.castes.soldiers`) and `wide`.
+- **The caste mix** (`src/engine/hive.ts`): `HiveLife.soldierBrood`, the soldiers' share of the brood beside `brood`. `hatchSoldiers` gives each step's hatching to the caste short of the share until it is reached, then splits it at the share; `castes(brood, soldierBrood)` reads soldiers as the floor of the soldier brood and workers as the floor of the rest. `play` reads `orders.soldiers` each call.
+- **The push** (`src/engine/front.ts`): `pushKey(cells, push)` gives each front cell its key, and `strikeOn` ranks by it, then depth, hold and key. `strikesBy` and `play` take the push; `play` keeps the keys with the strikable front, re-surveyed when ground changes hands.
+- **Actions** (`src/engine/orders.ts`, `permits.ts`): `setCastes` (`isShare`: a whole percent 0–100 in steps of `SHARE_STEP`, 5) and `setPush`, each waiting for focus and breathers and legal only when it changes the order.
+- **`ordersReadout(state)`**: `{ castes, push }`, each `{ name, value, effect }`: `Soldiers · 35% · strike 140/s` and `Push · wide · striking depth 2`. `perSecond` moved from `src/ui/inspect.ts` to `src/engine/num.ts` to format the strike.
+- **The orders panel** (`src/ui/Orders.tsx`, styles in `layout.css`): under the map, the two readouts in the ledger's form, a `Fewer soldiers`/`More soldiers` (−/+) pair and the three push words (the chosen one inset, `aria-pressed`). Every control asks `permits`, so all are drawn disabled in focus.
+- **The Grimoire**: `Order` and `Push` after `Caste`, on the first screen; Caste's entry now says the hive hatches toward the orders' share.
+- **Save version 7** (`src/save/migrations.ts`): adds the default orders and a soldier brood; the shape check checks the share, the push and `0 ≤ soldierBrood ≤ brood`.
+- **Docs**: `docs/spec/04-orders-and-buildings.md`'s Open section becomes Settled, with #244's decisions.
+- **Tests**: `src/engine/orders.test.ts` (chunk 03's castes within a bee through `advanceTo`, a raised share reached by hatching, refusals, frozen tending, the three pushes on one crafted front, the readouts), `src/ui/orders.test.tsx` (the panel), `src/save/migrations.test.ts` (version 7). `disclosure.test.tsx`'s first screen holds seven things. The tests that set a brood by hand cast it with `broodOf` (`src/engine/ground.test-helper.ts`).
+
+**Improvised**
+- **Workers are the floor of the worker brood**, not the whole bees less soldiers: each caste's brood only grows, so neither count ever falls between steps (`hive.test.ts`'s posts test holds). The whole bees are their sum and may run a bee short of the brood's floor: the 50-minute return report reads `Bees · +41 · 441` where it read 442.
+- **A float slack of 1e-6** in each caste's floor, so a brood a hair short of a whole bee after many hatches counts it.
+- **The v7 migration casts the bees exactly as they were**: the soldier brood is the floor of 35% of the whole bees, not the brood × 0.35 #244 says, so soldiers and workers read the same after loading. The next hatching catches up the fraction.
+- **`deposits` with no deposit left in the shell** ranks by depth, as `wide`.
+- **The ×8-two-away example ties**: #244 says a ×8 two cells away beats a ×4 one away; with yield ÷ 4 both key 0, and the tie goes to depth, hold and key.
+- **The push readout** names the depth of the cell taking the strike's largest share, and reads `nothing to strike` while every soldier guards; the caste line's strike is then `0/s`.
+- **The push words are drawn disabled only while they wait** (focus, a breather); in tending the chosen one stays enabled and inset, and clicking it does nothing (`setPush` is refused).
+- **Where the panel sits**: under the map, before the Inspector, so the screen's top strip stays the ledger and the Goal.
+
+**Pace**: pace-moving (it changes `play`), but nothing the runner reports moved. `npm run pace -- --hours 40 --seeds 0,1,4,5,7,42` prints the same grid as before this ticket: first ground 0:04:57, the front first stalls 0:42:00, busiest hour after the first 4, ground held 4 · 11 · 13 · 17 · 20 … 42, honey/s never 0. Only the fractional castes moved: a 50-minute session's honey is +3 040 where it was +3 039, and its bees one fewer (above). The pins are left for the plain player ticket's re-derivation; `test:pace` was not run locally. `npm run measure` was not run: the map's drawing and the host's clock are unchanged.

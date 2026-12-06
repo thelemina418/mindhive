@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, bees, depthOf, frontWord, HEART, initialState, LILITH_HEART, neighbours, posts, strikes, type Cell, type GameState } from './engine';
 import { D } from './num';
-import { crafted, held } from './ground.test-helper';
+import { broodOf, crafted, held } from './ground.test-helper';
 
 const HOUR = 3600;
 
@@ -112,5 +112,5 @@ describe('the front’s word (spec 02, Drawing it)', () => {
 function freeze(s: GameState): GameState {
   const cells = { ...s.map.cells };
   for (const [k, c] of Object.entries(cells)) if (c.side === 'shell') cells[k] = { ...c, hold: D(1e12) };
-  return { ...s, map: { ...s.map, cells }, hive: { ...s.hive, brood: 0 } };
+  return { ...s, map: { ...s.map, cells }, hive: { ...s.hive, ...broodOf(0) } };
 }

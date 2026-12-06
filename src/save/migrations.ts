@@ -27,7 +27,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -57,7 +57,21 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   4: (blob) => ({ ...blob, version: 5, state: withReportCounts(blob.state) }),
   // 6 brings the Grimoire (spec 03): nothing read, nothing flagged; the next pass of time flags what the hive already shows. A literal, not NO_GRIMOIRE: a migration writes version 6's shape whatever a new game's becomes.
   5: (blob) => ({ ...blob, version: 6, state: isPlain(blob.state) ? { ...blob.state, grimoire: { seen: [], flagged: [] } } : blob.state }),
+  // 7 brings the orders (spec 04): the default orders, and the bees cast as they were. Literals, as version 7 wrote them.
+  6: (blob) => ({ ...blob, version: 7, state: withOrders(blob.state) }),
 };
+
+/**
+ * A version 6 state with spec 04's fields: the default orders (35% soldiers,
+ * push `wide`), and a soldier brood of the floor of 35% of the whole bees, so the castes
+ * read exactly as they did (soldiers the floor of it, workers the rest).
+ */
+function withOrders(state: unknown): unknown {
+  if (!isPlain(state) || !isPlain(state.hive)) return state;
+  const brood = state.hive.brood;
+  const soldierBrood = typeof brood === 'number' ? Math.floor(Math.floor(brood) * 0.35) : brood;
+  return { ...state, orders: { soldiers: 35, push: 'wide' }, hive: { ...state.hive, soldierBrood } };
+}
 
 /**
  * A version 4 state with the return report's fields: the hive's ground

@@ -29,12 +29,13 @@ describe('the return report (spec 03, The return report)', () => {
 
   it('names what changed in a 50-minute session, and where the front stalled for its last part', () => {
     // From a new game (seed 0) the hive takes 7 cells, the last at 31:13, and the front stalls 10 minutes on: 18:47 of it before End.
+    // 441 bees: each caste's brood is floored apart (spec 04, Orders), a bee short of the brood's 442.
     const s = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     expect(returnReport(s)).toEqual([
       { kind: 'header', name: '50 min of focus', value: 'Writing', detail: null },
       { kind: 'ground', name: 'Ground', value: '4 → 11', detail: '+7 taken' },
-      { kind: 'honey', name: 'Honey', value: '+3\u2009039', detail: null },
-      { kind: 'bees', name: 'Bees', value: '+42', detail: '442' },
+      { kind: 'honey', name: 'Honey', value: '+3\u2009040', detail: null },
+      { kind: 'bees', name: 'Bees', value: '+41', detail: '441' },
       { kind: 'lilith', name: 'Lilith', value: '12 cells to her heart', detail: 'was 13' },
       { kind: 'stall', name: 'Stalled', value: '19 min', detail: 'at depth 3' },
       { kind: 'banked', name: 'Breather banked', value: '10 min', detail: null },

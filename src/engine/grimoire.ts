@@ -10,7 +10,7 @@ import { gt, ZERO } from './num';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Front', 'Stall', 'Deposit', 'Honey', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Deposit', 'Honey', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -45,10 +45,12 @@ const FLAGS: Readonly<Record<Flagged, (state: GameState) => boolean>> = {
 /** When each concept appears, judged from the state. */
 const APPEARS: Readonly<Record<Concept, (state: GameState) => boolean>> = {
   Opening: () => true,
-  // On the first screen: the Heart, the bees, the caste mix, the front, the shell and its name.
+  // On the first screen: the Heart, the bees, the caste mix, the orders, the front, the shell and its name.
   Heart: () => true,
   Bee: () => true,
   Caste: () => true,
+  Order: () => true,
+  Push: () => true,
   Front: () => true,
   Shell: () => true,
   Lilith: () => true,

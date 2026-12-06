@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { advance, bees, cellHoneyRate, HEART, honeyRate, initialState, neighbours, posts, strikes, type GameState } from './engine';
 import { D } from './num';
 import { budget } from '../test-budget';
-import { held } from './ground.test-helper';
+import { broodOf, held } from './ground.test-helper';
 
 const HOUR = 3600;
 
@@ -25,7 +25,7 @@ function holding(held: Record<string, 1 | 4 | 8>, brood: number): GameState {
   const s = initialState(5);
   const cells = { ...s.map.cells };
   for (const [key, y] of Object.entries(held)) cells[key] = { ...cells[key]!, side: 'hive', hold: D(100), yield: y };
-  return { ...s, map: { ...s.map, cells }, hive: { ...s.hive, brood } };
+  return { ...s, map: { ...s.map, cells }, hive: { ...s.hive, ...broodOf(brood) } };
 }
 
 describe('posts (spec 02, Posts)', () => {

@@ -9,7 +9,7 @@ import { hiveFrontOf, strikesBy } from './front';
 import { TUNING } from './tuning';
 import type { GameState } from './state';
 
-/** The hive's bees: the whole bees of the brood, split into castes by the default mix. */
+/** The hive's bees: the whole bees of the brood, and its castes. */
 export interface Bees {
   readonly total: number;
   readonly workers: number;
@@ -23,17 +23,35 @@ export interface Post {
   readonly waiting: number;
 }
 
-/** The castes of `total` whole bees: soldiers the floor of `total × soldiers`, workers the rest. */
-export function castes(total: number): Bees {
-  const soldiers = Math.floor(total * TUNING.castes.soldiers);
-  return { total, workers: total - soldiers, soldiers };
+/** Float error a caste's count forgives: a brood a hair short of a whole bee, by sums of hatches, counts it. */
+const SLACK = 1e-6;
+
+/**
+ * The castes of a brood with `soldierBrood` of it soldiers (spec 04, Orders):
+ * soldiers the floor of the soldier brood, workers the floor of the rest, and
+ * the whole bees both. Each caste's brood only grows, so neither count ever
+ * falls; their sum may run a bee short of the brood's floor.
+ */
+export function castes(brood: number, soldierBrood: number): Bees {
+  const soldiers = Math.floor(soldierBrood + SLACK);
+  const workers = Math.floor(brood - soldierBrood + SLACK);
+  return { total: workers + soldiers, workers, soldiers };
 }
 
+/**
+ * The soldier brood once `hatched` bees join `brood` (spec 04, Orders): the
+ * hatching goes to the caste short of `share` until it is reached, then
+ * splits at it, so the soldier brood moves toward `share` of the brood
+ * without ever losing a bee or taking more than were hatched.
+ */
+export const hatchSoldiers = (brood: number, soldierBrood: number, hatched: number, share: number): number =>
+  Math.min(soldierBrood + hatched, Math.max(soldierBrood, (brood + hatched) * share));
+
 /** The hive's bees now. */
-export const bees = (state: GameState): Bees => castes(Math.floor(state.hive.brood));
+export const bees = (state: GameState): Bees => castes(state.hive.brood, state.hive.soldierBrood);
 
 /** The soldiers' strike per second on each cell they strike now. */
-export const strikes = (state: GameState): Record<string, number> => strikesBy(state.map.cells, bees(state).soldiers);
+export const strikes = (state: GameState): Record<string, number> => strikesBy(state.map.cells, bees(state).soldiers, state.orders.push);
 
 /** The held cells in the order workers take posts: richest first, ties by cell key. */
 export function harvestOrder(cells: Readonly<Record<string, Cell>>): readonly { key: string; yield: number }[] {

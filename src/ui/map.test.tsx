@@ -6,6 +6,7 @@ import { App, type View } from './App';
 import { depthOf, initialState, LILITH_HEART, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { acted } from '../engine/cadence.test-helper';
+import { broodOf } from '../engine/ground.test-helper';
 
 /** Draws the App for `state`, its Opening seen, into a fresh container. */
 function draw(state: GameState) {
@@ -39,7 +40,7 @@ const click = async (el: Element) => {
 };
 
 /** `state` with a brood of `bees`, on ground no play reaches with it: below the 400 a new game starts with, or more on ground the hive would have grown from by then. */
-const withBrood = (state: GameState, bees: number): GameState => ({ ...state, hive: { ...state.hive, brood: bees } });
+const withBrood = (state: GameState, bees: number): GameState => ({ ...state, hive: { ...state.hive, ...broodOf(bees) } });
 
 /** A game whose map is set by hand: one deposit on the hive's ground no play reaches yet. */
 function withCells(cells: Record<string, Partial<Cell>>): GameState {
@@ -106,11 +107,11 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     await click(cellAt(root, '1,0'));
     expect(inspector(root)!.slice(0, 2)).toEqual(['The hive · depth 1', '1 worker · 0.03 honey/s']);
     // Broods below the 400 a new game starts with: no play reaches them.
-    const crowded = draw({ ...initialState(3), hive: { ...initialState().hive, brood: 5 } });
+    const crowded = draw({ ...initialState(3), hive: { ...initialState().hive, ...broodOf(5) } });
     await click(cellAt(crowded, '1,0'));
     expect(inspector(crowded)!.slice(0, 2)).toEqual(['The hive · depth 1', '0 workers · 0.00 honey/s']);
     // 100 bees: 65 workers, 16 posted, 49 waiting at the Heart.
-    const full = draw({ ...initialState(3), hive: { ...initialState().hive, brood: 100 } });
+    const full = draw({ ...initialState(3), hive: { ...initialState().hive, ...broodOf(100) } });
     await click(cellAt(full, '0,0'));
     expect(inspector(full)).toEqual(['The Heart · depth 0', '4 workers · 0.12 honey/s · 49 waiting']);
   });
@@ -124,7 +125,7 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
 describe('the ledger (spec 02, Ledger and Inspector)', () => {
   it('reads honey with its rate, then bees by caste', () => {
     // A brood below the 400 a new game starts with: no play reaches it.
-    const s = { ...initialState(3), honey: D(12_480.7), hive: { ...initialState().hive, brood: 61.9 } };
+    const s = { ...initialState(3), honey: D(12_480.7), hive: { ...initialState().hive, ...broodOf(61.9) } };
     // 61 bees: 21 soldiers, 40 workers; four ×1 cells post 16 of them, 0.48 honey/s.
     expect(ledger(draw(s))).toEqual(['Honey · 12\u2009480 · +0.4/s', 'Bees · 61 · 40 workers · 21 soldiers', 'Holding']);
   });
@@ -136,7 +137,7 @@ describe('the ledger (spec 02, Ledger and Inspector)', () => {
   });
 
   it('reads the rate as the posted workers make it', () => {
-    const s = { ...withCells({ '1,0': { yield: 8 }, '1,-1': { yield: 8 } }), hive: { ...initialState().hive, brood: 61 } };
+    const s = { ...withCells({ '1,0': { yield: 8 }, '1,-1': { yield: 8 } }), hive: { ...initialState().hive, ...broodOf(61) } };
     // 2 × 4 × 8 + 8 × 1 = 72 yields: 2.16 honey/s.
     expect(ledger(draw(s))[0]).toBe('Honey · 0 · +2.1/s');
   });
@@ -148,7 +149,7 @@ function deepFront(): GameState {
   const cells: Record<string, Partial<Cell>> = {};
   for (const key of Object.keys(s.map.cells)) if (depthOf(key) <= 5) cells[key] = { side: 'hive', hold: D(100) };
   cells['6,0'] = { hold: D(2211.4), yield: 4 };
-  return { ...withCells(cells), hive: { ...initialState().hive, brood: 100 } };
+  return { ...withCells(cells), hive: { ...initialState().hive, ...broodOf(100) } };
 }
 
 describe('the contest (spec 02, Drawing it)', () => {
@@ -220,7 +221,7 @@ describe('a shell cell in the Inspector (spec 02, Ledger and Inspector)', () => 
 
   it('says why a deep front cell isn’t struck', async () => {
     // No bees: recovery 0.3/s. 6,0 taken would be pressed by 7,0 7,-1 6,1 (depth 7, 0.88/s) and 6,-1 5,1 (depth 6, 0.54/s): 3.7/s.
-    const root = draw({ ...deepFront(), hive: { ...initialState().hive, brood: 0 } });
+    const root = draw({ ...deepFront(), hive: { ...initialState().hive, ...broodOf(0) } });
     await click(cellAt(root, '6,0'));
     expect(inspector(root)).toEqual([
       'Lilith · depth 6 · deposit ×4',

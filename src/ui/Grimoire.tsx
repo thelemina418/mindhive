@@ -5,7 +5,7 @@
  * and on the view's button. The words name things; none teaches the Tree.
  */
 import type { Signal } from '@preact/signals';
-import { grimoireEntries, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
+import { grimoireEntries, SHARE_STEP, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
 import { OPENING } from './Opening';
 
 /** One entry's words: a title and its paragraphs, at most about 80 words in all. */
@@ -30,7 +30,21 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Caste: {
     title: 'Caste',
-    body: [`A kind of bee. Workers harvest honey on held ground. Soldiers strike the shell’s cells along the front, and guard the hive’s own there. The hive hatches about ${SOLDIERS}% soldiers and the rest workers.`],
+    body: [`A kind of bee. Workers harvest honey on held ground. Soldiers strike the shell’s cells along the front, and guard the hive’s own there. The hive hatches toward the share of soldiers the orders set, ${SOLDIERS}% at first, and the rest workers.`],
+  },
+  Order: {
+    title: 'Order',
+    body: [
+      'A standing instruction you give the bees in tending, which they carry out through the next focus session or breather without asking you again.',
+      `The caste mix sets the share of soldiers, in steps of ${SHARE_STEP}%. The hive hatches toward it; bees already hatched keep their caste, so the mix moves as the brood grows.`,
+    ],
+  },
+  Push: {
+    title: 'Push',
+    body: [
+      'The order that ranks which cells of the front the soldiers strike first. Wide strikes the shallowest ground. Deposits strikes toward the nearest rich deposit. Heart strikes toward Lilith’s heart.',
+      'It changes nothing else: the strike is shared as before, and Lilith’s heart is always worth striking.',
+    ],
   },
   Front: {
     title: 'Front',

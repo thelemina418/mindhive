@@ -4,7 +4,7 @@
  */
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
-import type { Length } from './state';
+import type { Length, Push } from './state';
 import type { Concept } from './grimoire';
 
 export type Action =
@@ -33,4 +33,7 @@ export type Action =
   /** The Opening's `Begin`: it never shows again. */
   | { readonly type: 'seeOpening'; readonly at: number }
   /** A Grimoire entry read: its unseen dot clears. */
-  | { readonly type: 'readEntry'; readonly concept: Concept; readonly at: number };
+  | { readonly type: 'readEntry'; readonly concept: Concept; readonly at: number }
+  /** The caste mix: the soldiers' share of the hatching, in whole percent. */
+  | { readonly type: 'setCastes'; readonly soldiers: number; readonly at: number }
+  | { readonly type: 'setPush'; readonly push: Push; readonly at: number };

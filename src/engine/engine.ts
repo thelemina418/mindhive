@@ -10,6 +10,7 @@ import { permits } from './permits';
 import { seeOpening } from './opening';
 import { noteConcepts, readEntry } from './grimoire';
 import { play } from './play';
+import { setCastes, setPush } from './orders';
 import type { Action } from './action';
 import type { GameState, Mode } from './state';
 
@@ -20,6 +21,7 @@ export * from './habit-lookups';
 export { TUNING } from './tuning';
 export { axialOf, neighbours, depthOf, distance, fullShellHold, HEART, keyOf, layOut, LILITH_HEART, mapCells, type Cell, type Place, type ShellMap, type Side, type Yield } from './map';
 export { toSeed } from './rng';
+export { isShare, ordersReadout, SHARE_STEP, type OrderReadout } from './orders';
 export { bees, cellHoneyRate, honeyRate, posts, strikes, type Bees, type Post } from './hive';
 export { fallen, fallsIn, front, frontWord, hiveFront, hiveRecovery, judge, notches, press, pushedOn, shellRecovery, standsFast, type FrontWord, type Judgement } from './front';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
@@ -85,6 +87,10 @@ export function apply(state: GameState, action: Action): GameState {
       return seeOpening(state);
     case 'readEntry':
       return readEntry(state, action.concept);
+    case 'setCastes':
+      return setCastes(state, action.soldiers);
+    case 'setPush':
+      return setPush(state, action.push);
   }
 }
 
