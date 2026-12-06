@@ -43,6 +43,9 @@ export function App({ state, dispatch, now, view, selected, saves }: AppProps) {
           <p class="ledger">
             <span class="name">Bees</span> · <span class="value">{ledger.bees}</span>
           </p>
+          <p class="ledger">
+            <span class="value">{ledger.front}</span>
+          </p>
         </div>
         {almanac && (
           <nav class="views" aria-label="Views">

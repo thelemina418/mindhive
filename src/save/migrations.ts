@@ -27,7 +27,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -46,6 +46,12 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
     ...blob,
     version: 3,
     state: isPlain(blob.state) ? { ...blob.state, hive: initialState().hive } : blob.state,
+  }),
+  // 4 brings the front's word (spec 02): nothing played yet, no ground gained or lost.
+  3: (blob) => ({
+    ...blob,
+    version: 4,
+    state: isPlain(blob.state) && isPlain(blob.state.hive) ? { ...blob.state, hive: { ...blob.state.hive, played: 0, gained: null, lost: null } } : blob.state,
   }),
 };
 

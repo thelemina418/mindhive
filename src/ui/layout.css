@@ -123,7 +123,7 @@
   opacity: 0.4;
 }
 
-/* The contest: a front shell cell's hold round its rim in the shell's hue, cut with the hive's warm notches while struck. */
+/* The contest: a front cell's hold round its rim in its side's hue, cut with the other side's notches. */
 .map .rim {
   fill: none;
   stroke: var(--shell);
@@ -135,6 +135,15 @@
   stroke: var(--hive);
   stroke-width: 1.6;
   stroke-linecap: round;
+}
+
+/* The hive's front ground: its hold in the hive's hue, the shell's push back notched in the cold hue. */
+.map .held .rim {
+  stroke: var(--hive);
+}
+
+.map .held line.notch {
+  stroke: var(--shell);
 }
 
 /* A deposit: denser engraving, a hatch per step of richness. */

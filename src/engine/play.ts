@@ -3,12 +3,12 @@
  * breather passes through `play`, held away time only once the honesty
  * report credits it, and an open page's wall-clock time through `openTo`
  * (engine.ts). The simulation (spec 02) advances in whole one-second steps:
- * hatch, harvest, strike, take, recover. It stops once Lilith has fallen.
+ * hatch, harvest, strike, take, recover and push back. It stops once Lilith has fallen.
  * Pure.
  */
 import { add, D } from './num';
 import { castes, harvestOrder, harvestRate, hatchRate } from './hive';
-import { fallen, frontOf, shellRecovery, strikeOn } from './front';
+import { fallen, frontOf, hiveFrontOf, hiveRecovery, holdableFront, pushedOn, shellRecovery, standsFast, strikeOn } from './front';
 import { depthOf, fullShellHold, LILITH_HEART, type Cell } from './map';
 import { TUNING } from './tuning';
 import type { GameState } from './state';
@@ -25,6 +25,14 @@ interface Live {
   hold: number;
 }
 
+/** A hive cell the steps work on: on the front, or short of its full hold, with the push back on it. */
+interface Guarded {
+  readonly key: string;
+  readonly pushed: number;
+  readonly standsFast: boolean;
+  hold: number;
+}
+
 /** The shell cells a play works on: the front, and every shell cell recovering. */
 function live(cells: Readonly<Record<string, Cell>>): Live[] {
   const onFront = new Set(frontOf(cells));
@@ -38,11 +46,26 @@ function live(cells: Readonly<Record<string, Cell>>): Live[] {
   return out;
 }
 
-/** `cells` with the live cells' worked holds written back, where they moved. */
-function settle(cells: Record<string, Cell>, worked: readonly Live[]): void {
-  for (const c of worked) {
+/** The hive cells a play works on: its front, and every hive cell recovering. */
+function guarded(cells: Readonly<Record<string, Cell>>, onFront: ReadonlySet<string>): Guarded[] {
+  const out: Guarded[] = [];
+  for (const [key, cell] of Object.entries(cells)) {
+    if (cell.side !== 'hive') continue;
+    const hold = cell.hold.toNumber();
+    if (onFront.has(key) || hold < TUNING.holds.hive) out.push({ key, pushed: pushedOn(cells, key), standsFast: standsFast(key), hold });
+  }
+  return out;
+}
+
+/** `cells` with the worked holds written back, where they moved and the cell is still on the same side. */
+function settle(cells: Record<string, Cell>, shell: readonly Live[], hive: readonly Guarded[]): void {
+  for (const c of shell) {
     const cell = cells[c.key]!;
     if (cell.side === 'shell' && cell.hold.toNumber() !== c.hold) cells[c.key] = { ...cell, hold: D(c.hold) };
+  }
+  for (const c of hive) {
+    const cell = cells[c.key]!;
+    if (cell.side === 'hive' && cell.hold.toNumber() !== c.hold) cells[c.key] = { ...cell, hold: D(c.hold) };
   }
 }
 
@@ -59,43 +82,78 @@ export function play(state: GameState, seconds: number): GameState {
   let carry = total - steps * STEP_MS;
   if (steps === 0) return { ...state, hive: { ...state.hive, carry } };
   const cells: Record<string, Cell> = { ...state.map.cells };
-  // The harvest order, hatching and front hold until ground changes hands.
+  let { brood, played, gained, lost } = state.hive;
+  let honey = state.honey;
+  // What holds until ground changes hands: the harvest order, hatching, the cells worked and the hive's front.
   let order = harvestOrder(cells);
   let hatch = hatchRate(order.length);
   let worked = live(cells);
-  let targets = worked.filter((c) => c.onFront);
-  let brood = state.hive.brood;
-  let honey = state.honey;
+  let hiveFront = hiveFrontOf(cells);
+  let held = guarded(cells, new Set(hiveFront));
+  const survey = (): void => {
+    order = harvestOrder(cells);
+    hatch = hatchRate(order.length);
+    rate = D(harvestRate(order, workers));
+    worked = live(cells);
+    hiveFront = hiveFrontOf(cells);
+    held = guarded(cells, new Set(hiveFront));
+    arm();
+  };
+  // What holds until the soldiers change too: the ground worth striking and the hive's recovery.
+  let soldiers = -1;
+  let targets: Live[] = [];
+  let recovery = 0;
+  const arm = (): void => {
+    const holdable = new Set(holdableFront(cells, soldiers));
+    targets = worked.filter((c) => c.onFront && holdable.has(c.key));
+    recovery = hiveRecovery(soldiers, hiveFront.length);
+  };
   let workers = -1;
   let rate = D(0);
   for (let i = 0; i < steps; i++) {
+    played++;
     brood += hatch;
     const bees = castes(Math.floor(brood));
     if (bees.workers !== workers) {
       workers = bees.workers;
       rate = D(harvestRate(order, workers));
     }
+    if (bees.soldiers !== soldiers) {
+      soldiers = bees.soldiers;
+      arm();
+    }
     honey = add(honey, rate);
     const taken = new Set<string>();
-    for (const { key, strike } of strikeOn(targets, bees.soldiers)) {
+    for (const { key, strike } of strikeOn(targets, soldiers)) {
       const c = targets.find((t) => t.key === key)!;
       c.hold -= strike;
       if (c.hold <= 0) taken.add(key);
     }
-    for (const c of worked) if (!taken.has(c.key) && c.hold < c.full) c.hold = Math.min(c.full, c.hold + c.recovery);
-    if (taken.size === 0) continue;
-    settle(cells, worked);
-    for (const key of taken) cells[key] = { ...cells[key]!, side: 'hive', hold: D(TUNING.holds.hive) };
-    if (taken.has(LILITH_HEART)) {
-      carry = 0;
-      break;
+    if (taken.size > 0) {
+      settle(cells, worked, held);
+      for (const key of taken) cells[key] = { ...cells[key]!, side: 'hive', hold: D(TUNING.holds.hive) };
+      gained = played;
+      if (taken.has(LILITH_HEART)) {
+        carry = 0;
+        break;
+      }
+      survey();
     }
-    order = harvestOrder(cells);
-    hatch = hatchRate(order.length);
-    rate = D(harvestRate(order, workers));
-    worked = live(cells);
-    targets = worked.filter((c) => c.onFront);
+    for (const c of worked) if (c.hold < c.full) c.hold = Math.min(c.full, c.hold + c.recovery);
+    const lostNow: string[] = [];
+    for (const c of held) {
+      c.hold = Math.min(TUNING.holds.hive, c.hold + recovery - c.pushed);
+      if (c.hold <= 0) {
+        if (c.standsFast) c.hold = 0;
+        else lostNow.push(c.key);
+      }
+    }
+    if (lostNow.length === 0) continue;
+    settle(cells, worked, held);
+    for (const key of lostNow) cells[key] = { ...cells[key]!, side: 'shell', hold: fullShellHold(key) };
+    lost = played;
+    survey();
   }
-  settle(cells, worked);
-  return { ...state, honey, map: { ...state.map, cells }, hive: { brood, carry } };
+  settle(cells, worked, held);
+  return { ...state, honey, map: { ...state.map, cells }, hive: { brood, carry, played, gained, lost } };
 }
