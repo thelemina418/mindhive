@@ -3426,3 +3426,24 @@ Pace-moving (`TUNING`, `play`), not the re-derivation. Pace run by hand in CI ([
 - **The 1-hour growth test** checked new ground still held 100; pushed back, it now holds at most 100.
 
 Pace-moving (`TUNING`, `play`), not the re-derivation. Pace run by hand in CI ([run 47670506676](https://github.com/thelemina418/mindhive/actions/runs/47670506676)): all 3 pins pass and no time moved, since the runner still times no milestones (`MILESTONES` is empty until the pace-targets ticket). Outside the runner, a new game (seed 5) in unbroken focus takes its first ground in minute 4 and first reads `Stalled` at 56:04; it holds 26 cells after an hour and 62 after 8 hours (was 34 and 119 before push back). Steps in which ground changed hands, per hour of the 8: 22, 9, 8, 1, 17, 2, 18, 17, 18 of them losses: past the first hour that is over the spec's 5 an hour in five hours of seven, so the stall is not yet a calm line at these starting values. 8 hours advance in about 450 ms. The pins and the re-derivation wait for the pace-targets ticket.
+
+### #232 Shell 02: Bee dots travel to their posts
+
+**Built**:
+- **The flock** (`src/ui/flock.ts`, pure): `settle(prev, state, now)` carries the dots from one frame to the next. Each dot (`{ id, post, cell, path, progress }`) is a bee, up to `MAX_DOTS` (160); past that each stands for `beesPerDot(total)` = ⌈bees ÷ 160⌉ bees, and there are ⌈bees ÷ that⌉ dots. Each cell's dots are its posted bees (`posts(state)`, workers + soldiers + waiting) ÷ bees per dot, largest remainder first, ties by key. `dotPoint(dot, t)` is where a dot is drawn: part way across to its next cell, plus its drift.
+- **Travel**: a dot whose post still has room keeps it; the others take the post with room nearest them (hex distance, ties by key). A dot heads for its post by the shortest way over held ground (breadth-first over `neighbours`), at a cell a second. A dot mid-crossing re-plans from the cell it is crossing to; one crossing toward ground the shell has just taken turns back. With no way over held ground, it waits. A new dot hatches at the Heart with an identity never used before.
+- **Drift**: a slow sway of up to 0.35 of a cell's radius, 0.15–0.35 rad/s on each axis, seeded by the dot's identity through `rolls`.
+- **`src/ui/geometry.ts`**: `R` and `centre`, moved out of `ShellMap.tsx` so the flock shares them.
+- **Drawing** (`ShellMap.tsx`, `layout.css`): the dots are `circle.bee` in `--hive` over the cells, not taking clicks. Data attributes for the browser check: each dot's `data-dot` (identity), `data-post` and `data-at` (the cell it last stood on); each cell's `data-cell` and `data-notches` (0 off the front or unstruck); the map's `data-bees-per-dot`. Past 160 bees a line under the map reads `One dot · 7 bees`.
+- **`?speed=30`** (`src/ui/speed.ts`, `speeded(wall, search)`): in development builds the host's clock runs `speed` times faster from the moment the page opens. `main.tsx` takes it only under `import.meta.env.DEV`, so `npm run build`'s output has neither `speed` nor `URLSearchParams` in it. `App` gains an optional `wall` clock (defaulting to `now`) that the dots move by.
+
+**Improvised**:
+- **The dots move by the wall clock, not the host's**: under `?speed=30` the posts change thirty times faster but a dot still crosses a cell a second, so the browser check sees travel, not jumps.
+- **A frame moves a dot at most half a second**, so a stalled or hidden page catches up over a few frames instead of jumping.
+- **First frame**: on opening, every dot is set at its post; only bees hatched after that start at the Heart.
+- **Fewer dots** (the bees-per-dot multiple grows past 160, 320, …): the newest dots go; the rest keep their identity and travel to their new posts. Dots are not split by caste: a cell's dots are all the bees posted on it.
+- **Turning back** reports the cell the dot is leaving (the one just lost) as `data-at` until it is back on held ground; it never gets further into it. `data-at` is otherwise always held ground.
+- **The per-dot multiple is shown under the map** (`One dot · 7 bees`), only past 160 bees, since the spec's ledger lines are fixed and the first screen holds nothing more.
+- **The way's helper is named `headFor`**, as `words.test.ts` cuts `route`.
+
+Pace: not pace-moving (UI only); `TUNING` and the simulation are untouched, so nothing moved. In `npm run dev` at `?speed=30`, 20 seconds (10 minutes of play, 1 185 frames) hatched 8 dots at the Heart, and no dot moved more than 1.1 map units between frames (cell centres are 17.3 apart).
