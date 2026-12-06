@@ -6,14 +6,14 @@ import { crafted } from './ground.test-helper';
 
 describe('a fort at work (spec 04, Buildings)', () => {
   it('quickens recovery ×4 on its cell and the held cells beside it', () => {
-    // No bees: recovery 0.3/s, ×4 by the fort on 1,0 is 1.2/s. 2,0 beside it is pushed 0.5401/s (push.test.ts),
-    // so it gains. 1,0 itself is pushed by 2,-1 and 1,1 (depth 2, 0.078732/s each).
+    // No bees: recovery 0.3/s, ×4 by the fort on 1,0 is 1.2/s. 2,0 beside it is pushed 2.818431/s (push.test.ts).
+    // 1,0 itself is pushed by 2,-1 and 1,1 (depth 2, 0.33957/s each), so it gains.
     const cells = { '2,0': { side: 'hive' as const, hold: D(99) }, '1,0': { hold: D(50) } };
     const s = advance({ ...crafted(cells, 0), buildings: { '1,0': 'fort' as const } }, 1, 'focus');
-    expect(s.map.cells['2,0']!.hold.toNumber()).toBeCloseTo(99 + 1.2 - 0.54010152, 7);
-    expect(s.map.cells['1,0']!.hold.toNumber()).toBeCloseTo(50 + 1.2 - 2 * 0.078732, 6);
-    // Without it, 2,0 loses ground to the push.
-    expect(advance(crafted(cells, 0), 1, 'focus').map.cells['2,0']!.hold.toNumber()).toBeCloseTo(99 + 0.3 - 0.54010152, 7);
+    expect(s.map.cells['2,0']!.hold.toNumber()).toBeCloseTo(99 + 1.2 - 2.818431, 7);
+    expect(s.map.cells['1,0']!.hold.toNumber()).toBeCloseTo(50 + 1.2 - 2 * 0.33957, 6);
+    // Without it, 2,0 loses more ground to the push.
+    expect(advance(crafted(cells, 0), 1, 'focus').map.cells['2,0']!.hold.toNumber()).toBeCloseTo(99 + 0.3 - 2.818431, 7);
   });
 
   it('leaves a held cell not beside it at the guard’s recovery', () => {
@@ -24,16 +24,16 @@ describe('a fort at work (spec 04, Buildings)', () => {
   });
 
   it('makes a cell beside it holdable that wasn’t, so the soldiers strike it', () => {
-    // 20 bees, 7 soldiers: 2,0 as the hive's would recover 0.475/s against 0.5401/s of push (push.test.ts).
-    // A fort on 1,0 makes it 1.9/s.
-    const s = crafted({ '2,0': { hold: D(1) } }, 20);
+    // 100 bees, 35 soldiers: 2,0 as the hive's would recover 0.3 × (1 + 35/4/3) = 1.175/s against 2.818/s
+    // of push (push.test.ts). A fort on 1,0 makes it 4.7/s.
+    const s = crafted({ '2,0': { hold: D(1) } }, 100);
     expect(Object.keys(strikes(s))).not.toContain('2,0');
     expect(Object.keys(strikes({ ...s, buildings: { '1,0': 'fort' } }))).toContain('2,0');
   });
 });
 
 describe('buildings lost with their ground (spec 04, Buildings)', () => {
-  // No bees: 2,0 recovers 0.3/s against 0.5401/s of push, so at hold 0.1 it is lost in the first step.
+  // No bees: 2,0 recovers 0.3/s against 2.818/s of push, so at hold 0.1 it is lost in the first step.
   // The fort on 1,-1 is not beside it, and spends the allowance with the comb.
   const losing = (hold: number): GameState => ({
     ...crafted({ '2,0': { side: 'hive', hold: D(hold) } }, 0),
@@ -73,8 +73,8 @@ describe('buildings lost with their ground (spec 04, Buildings)', () => {
 });
 
 describe('where a fort deploys (spec 04, deploySite)', () => {
-  // The hive holds the Heart's three cells on the map and 2,0: its front is 0,1 1,-1 (pushed 0.2362/s each),
-  // 1,0 (0.1575/s) and 2,0 (0.5401/s).
+  // The hive holds the Heart's three cells on the map and 2,0: its front is 0,1 1,-1 (pushed 1.0187/s each),
+  // 1,0 (0.6791/s) and 2,0 (2.8184/s).
   const front = (): GameState => crafted({ '2,0': { side: 'hive', hold: D(100) } });
 
   it('takes the free hive front cell with the most push back on it', () => {
@@ -84,7 +84,7 @@ describe('where a fort deploys (spec 04, deploySite)', () => {
   });
 
   it('prefers a cell no fort covers, ties toward the rally marker, then by key', () => {
-    // A fort on 3,0 covers 2,0 (pushed 0.41/s now): the uncovered 0,1 and 1,-1 tie at 0.2362/s.
+    // A fort on 3,0 covers 2,0 (pushed 2.105/s now): the uncovered 0,1 and 1,-1 tie at 1.0187/s.
     const s = { ...crafted({ '2,0': { side: 'hive', hold: D(100) }, '3,0': { side: 'hive', hold: D(100) } }), buildings: { '3,0': 'fort' as const } };
     expect(deploySite(s, 'fort')).toBe('0,1');
     expect(deploySite(acted(s, { type: 'setRally', rally: '2,-2', at: 0 }), 'fort')).toBe('1,-1');

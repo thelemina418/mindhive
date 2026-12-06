@@ -74,7 +74,7 @@ describe('the caste mix (spec 04, Orders)', () => {
 
 /**
  * One crafted front: the hive holds its first ground and a line east to 4,0,
- * with 3,000 bees, so every front cell is worth striking. The shell's only
+ * with 10,000 bees, so every front cell is worth striking. The shell's only
  * deposits are a ×8 at 0,3 (one cell past the front cell 0,2) and a ×4 at
  * 5,-2 (one past 5,-1 and 4,-1).
  */
@@ -84,7 +84,7 @@ function craftedFront(push: Push): GameState {
   for (const key of ['2,0', '3,0', '4,0']) cells[key] = { side: 'hive', hold: D(100) };
   cells['0,3'] = { yield: 8 };
   cells['5,-2'] = { yield: 4 };
-  const s = crafted(cells, 3000);
+  const s = crafted(cells, 10000);
   return push === 'wide' ? s : acted(s, { type: 'setPush', push, at: 0 });
 }
 
@@ -135,9 +135,9 @@ describe('the orders’ readouts (spec 04, Orders)', () => {
   });
 
   it('names the depth of the cell the push leads the strike to, and the strike per second now', () => {
-    // 3,000 bees: 1,050 soldiers. The heart push leads to 5,0, at depth 5.
+    // 10,000 bees: 3,500 soldiers. The heart push leads to 5,0, at depth 5.
     const s = acted(craftedFront('heart'), { type: 'setCastes', soldiers: 50, at: 0 });
-    expect(readouts(s)).toEqual(['Soldiers · 50% · strike 1\u2009050/s', 'Push · heart · striking depth 5']);
+    expect(readouts(s)).toEqual(['Soldiers · 50% · strike 3\u2009500/s', 'Push · heart · striking depth 5']);
   });
 
   it('says so when nothing is struck', () => {

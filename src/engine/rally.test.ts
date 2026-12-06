@@ -8,14 +8,14 @@ const MIN = 60_000;
 
 /**
  * One crafted front: the hive holds its first ground and a line east to 4,0,
- * with 3,000 bees, so every front cell is worth striking, and the shell has
+ * with 10,000 bees, so every front cell is worth striking, and the shell has
  * no deposits.
  */
 function craftedFront(): GameState {
   const cells: Record<string, Partial<Cell>> = {};
   for (const [key, cell] of Object.entries(initialState(5).map.cells)) if (cell.side === 'shell') cells[key] = { yield: 1 };
   for (const key of ['2,0', '3,0', '4,0']) cells[key] = { side: 'hive', hold: D(100) };
-  return crafted(cells, 3000);
+  return crafted(cells, 10000);
 }
 
 /** The cell taking the strike's largest share. */
