@@ -1,16 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { advance, apply, permits, type Action, type GameState } from './engine';
+import { advance, advanceTo, apply, permits, planReadout, type Action, type GameState } from './engine';
 import { acted, focusing, habited } from './cadence.test-helper';
 
 const add = (kind: 'comb' | 'fort'): Action => ({ type: 'addToPlan', kind, at: 0 });
 const remove = (index: number): Action => ({ type: 'removeFromPlan', index, at: 0 });
 const move = (from: number, to: number): Action => ({ type: 'movePlanItem', from, to, at: 0 });
 
+const MIN = 60_000;
+
 /**
- * `habited()` with its plan's next mark moved on to index `n`, as deployments
- * move it. Written by hand: play can't reach the third kind until forts deploy.
+ * A fresh game's plan, `comb · fort · comb`, with its next mark moved on to
+ * index `n` by deployment: its first focus session ended once the comb has
+ * deployed (at 6 minutes), or the fort too (at 12).
  */
-const markedAt = (n: number): GameState => ({ ...habited(), buildPlan: { ...habited().buildPlan, next: n } });
+function markedAt(n: 1 | 2): GameState {
+  const at = (n === 1 ? 10 : 15) * MIN;
+  return acted(advanceTo(focusing(50), at), { type: 'endFocus', at }, { type: 'dismiss', at });
+}
 
 describe('editing the build plan (spec 04, Tending the buildings)', () => {
   it('adds a kind to the end', () => {
@@ -55,9 +61,10 @@ describe('editing the build plan (spec 04, Tending the buildings)', () => {
 
   it('waits for the end of focus and of breathers', () => {
     const s = focusing(50);
+    const breather = acted(markedAt(1), { type: 'takeBreather', at: 10 * MIN });
     for (const intent of [{ type: 'addToPlan', kind: 'comb' }, { type: 'removeFromPlan', index: 0 }, { type: 'movePlanItem', from: 0, to: 1 }] as const) {
       expect(permits(s, intent)).toEqual({ waits: 'focus' });
-      expect(permits({ ...s, session: { ...s.session, mode: 'breather' } }, intent)).toEqual({ waits: 'breather' });
+      expect(permits(breather, intent)).toEqual({ waits: 'breather' });
     }
   });
 });
@@ -86,5 +93,19 @@ describe('the next mark through edits (spec 04, Tending the buildings)', () => {
     expect(played.hive.cellsTaken).toBeGreaterThan(0);
     // Adding to the emptied plan marks the new kind.
     expect(acted(empty, add('fort')).buildPlan).toEqual({ kinds: ['fort'], next: 0 });
+  });
+});
+
+describe('the build plan readout (spec 04, UI)', () => {
+  it('lists the kinds in order with their price and points, the next marked, and the allowance', () => {
+    expect(planReadout(markedAt(2))).toEqual({
+      kinds: [
+        { kind: 'comb', price: '150 honey', points: '1 point', next: false },
+        { kind: 'fort', price: '400 honey', points: '2 points', next: false },
+        { kind: 'comb', price: '150 honey', points: '1 point', next: true },
+      ],
+      allowance: '3 of 3',
+    });
+    expect(planReadout(acted(habited(), remove(0), remove(0), remove(0)))).toEqual({ kinds: [], allowance: '0 of 3' });
   });
 });

@@ -9,7 +9,7 @@ import { HEART, type Cell } from './map';
 import { fortCovers, hiveFrontOf, pushedOn } from './front';
 import { byRally } from './rally';
 import { TUNING } from './tuning';
-import { BUILDING_KINDS, type BuildingKind, type BuildPlan, type ByKind, type GameState } from './state';
+import { BUILDING_KINDS, type BuildingKind, type Buildings, type BuildPlan, type ByKind, type GameState } from './state';
 
 /** The honey a kind costs to deploy. */
 export const price = (kind: BuildingKind): number => TUNING[kind].price;
@@ -18,7 +18,7 @@ export const price = (kind: BuildingKind): number => TUNING[kind].price;
 export const points = (kind: BuildingKind): number => TUNING[kind].points;
 
 /** The points the standing `buildings` cost in all. */
-export const pointsUsed = (buildings: Readonly<Record<string, BuildingKind>>): number => Object.values(buildings).reduce((n, kind) => n + points(kind), 0);
+export const pointsUsed = (buildings: Buildings): number => Object.values(buildings).reduce((n, kind) => n + points(kind), 0);
 
 /** The allowance (spec 04, Buildings): the points standing buildings cost, and the budget, one in this chunk. */
 export const allowance = (state: GameState): { used: number; total: number } => ({ used: pointsUsed(state.buildings), total: TUNING.allowance });
@@ -31,7 +31,6 @@ const freeHeld = (cells: Cells, buildings: Buildings): string[] =>
   Object.keys(cells).filter((key) => key !== HEART && cells[key]!.side === 'hive' && buildings[key] === undefined);
 
 type Cells = Readonly<Record<string, Cell>>;
-type Buildings = Readonly<Record<string, BuildingKind>>;
 
 /** A kind's rule for its site: which free held cells it may take (all when absent), ranked best first before the rally tie-break. */
 interface Rule {
@@ -92,3 +91,18 @@ export const advancePlan = (plan: BuildPlan): BuildPlan => ({ ...plan, next: (pl
 
 /** Whether the build plan is disclosed (spec 04, Settled): honey reaches the cheapest kind's price, or any building has deployed. */
 export const showsBuildPlan = (state: GameState): boolean => gte(state.honey, Math.min(...BUILDING_KINDS.map(price))) || total(state.hive.deployed) > 0;
+
+/** One kind of the build plan as its panel reads it: `comb · 150 honey · 1 point`, and whether it is next. */
+export interface PlanItem {
+  readonly kind: BuildingKind;
+  readonly price: string;
+  readonly points: string;
+  readonly next: boolean;
+}
+
+/** The build plan readout (spec 04, UI): its kinds in order, each with its price and points, the next marked, and the allowance (`1 of 3`). */
+export function planReadout(state: GameState): { kinds: readonly PlanItem[]; allowance: string } {
+  const { used, total: budget } = allowance(state);
+  const kinds = state.buildPlan.kinds.map((kind, i) => ({ kind, price: `${price(kind)} honey`, points: points(kind) === 1 ? '1 point' : `${points(kind)} points`, next: i === state.buildPlan.next }));
+  return { kinds, allowance: `${used} of ${budget}` };
+}

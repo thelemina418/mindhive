@@ -89,7 +89,7 @@ function Hold({ share: raw, count }: { share: number; count: number }) {
 
 /**
  * The rally marker (spec 04, Orders): a small engraved pennant, a staff and
- * its flag in gold line, no hue. `data-rally` marks it for tests; it is
+ * its pennant cloth in gold line, no hue. `data-rally` marks it for tests; it is
  * never a `notch`.
  */
 function Rally() {

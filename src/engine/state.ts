@@ -70,7 +70,7 @@ export interface GameState {
    * The buildings standing (spec 04, Buildings): each cell key with its kind.
    * Kept beside the map, not on its cells, so the layout stays the deposit roll's.
    */
-  readonly buildings: Readonly<Record<string, BuildingKind>>;
+  readonly buildings: Buildings;
   /** The build plan (GLOSSARY.md, Build plan): the kinds the hive deploys, in order, and the next. */
   readonly buildPlan: BuildPlan;
 }
@@ -80,6 +80,9 @@ export type BuildingKind = 'comb' | 'fort';
 
 /** The kinds, in the order the plan panel and the report list them. */
 export const BUILDING_KINDS: readonly BuildingKind[] = ['comb', 'fort'];
+
+/** The buildings standing: each cell key with its kind. */
+export type Buildings = Readonly<Record<string, BuildingKind>>;
 
 /** A count for each kind: deployments, or buildings lost. */
 export type ByKind = Readonly<Record<BuildingKind, number>>;
@@ -115,6 +118,13 @@ export interface Orders {
   readonly soldiers: number;
   readonly push: Push;
   readonly rally: string | null;
+}
+
+/** One order as a readout: its name, its setting and its effect (null when it has none: `Rally · none`). */
+export interface OrderReadout {
+  readonly name: string;
+  readonly value: string;
+  readonly effect: string | null;
 }
 
 /** A new game's orders: the default caste mix (`TUNING.castes.soldiers`), the push `wide` and no rally marker. */

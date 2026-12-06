@@ -112,7 +112,7 @@ export function returnReport(state: GameState): ReportLine[] {
 }
 
 /** Each kind's count now less its count at the start. */
-const since = (now: ByKind, from: ByKind): ByKind => ({ comb: now.comb - from.comb, fort: now.fort - from.fort });
+const since = (now: ByKind, from: ByKind): ByKind => Object.fromEntries(BUILDING_KINDS.map((k) => [k, now[k] - from[k]])) as Record<keyof ByKind, number>;
 
 /** The kinds counted, in the plan panel's order, a count before a kind counted more than once: `2 combs · fort`. */
 export const kinds = (counts: ByKind): string =>

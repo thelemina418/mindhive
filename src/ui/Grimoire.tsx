@@ -74,7 +74,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Building: {
     title: 'Building',
-    body: ['A structure on one held cell that strengthens what happens there. It never acts: bees act, buildings strengthen. Each kind costs honey to deploy and points of the allowance while it stands. Ground lost to the shell loses its building.'],
+    body: ['Something the hive raises on one held cell that strengthens what happens there. It never acts: bees act, buildings strengthen. Each kind costs honey to deploy and points of the allowance while it stands. Ground lost to the shell loses its building.'],
   },
   Comb: {
     title: 'Comb',

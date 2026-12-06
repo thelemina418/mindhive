@@ -4,11 +4,13 @@
  * any cell, `Clear rally` on the rally marker's own, and on a building's
  * cell `Move` and `Take down`. `Move` arms a pick: the next click on a free
  * held cell moves the building there (`clickCell`), and a click anywhere
- * else cancels it (`cancelPick`). During focus and breathers it shows the
- * lines alone.
+ * else cancels it (`cancelPick`). Every action asks `permits`: `Move` is
+ * drawn disabled when no cell would take the building. During focus and
+ * breathers it shows the lines alone.
  */
 import type { Signal } from '@preact/signals';
 import { permits, waitsFor, type Action, type GameState, type Intent } from '../engine/engine';
+import { sender } from './send';
 import { inspectorLines } from './inspect';
 
 export interface InspectorProps {
@@ -29,10 +31,7 @@ export interface InspectorProps {
 export function clickCell(state: GameState, key: string, moving: Signal<string | null>, selected: Signal<string | null>, dispatch: (action: Action) => void, now: () => number): void {
   const from = moving.value;
   moving.value = null;
-  if (from !== null) {
-    const move: Intent = { type: 'moveBuilding', from, to: key };
-    if (permits(state, move) === true) dispatch({ ...move, at: now() });
-  }
+  if (from !== null) sender(state, dispatch, now)({ type: 'moveBuilding', from, to: key });
   selected.value = key;
 }
 
@@ -52,10 +51,10 @@ export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorPr
   const tending = waitsFor(s, 'setRally') === null;
   const rally: Intent = { type: 'setRally', rally: s.orders.rally === cell ? null : cell };
   const down: Intent = { type: 'takeDown', cell };
-  const send = (intent: Intent) => {
-    if (permits(s, intent) === true) dispatch({ ...intent, at: now() } as Action);
-  };
+  const send = sender(s, dispatch, now);
   const standing = s.buildings[cell] !== undefined;
+  // Move arms a pick, so it asks whether any cell would take the building: none in a full hive.
+  const mayMove = standing && Object.keys(s.map.cells).some((to) => permits(s, { type: 'moveBuilding', from: cell, to }) === true);
   return (
     <aside class="inspector" aria-label="Inspector">
       {inspectorLines(s, cell).map((line) => (
@@ -67,7 +66,7 @@ export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorPr
             {s.orders.rally === cell ? 'Clear rally' : 'Rally here'}
           </button>
           {standing && (
-            <button type="button" aria-pressed={moving.value === cell} onClick={() => (moving.value = cell)}>
+            <button type="button" aria-pressed={moving.value === cell} disabled={!mayMove} onClick={() => (moving.value = cell)}>
               Move
             </button>
           )}
