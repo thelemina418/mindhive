@@ -9,8 +9,8 @@
  * it for the Inspector; the selected cell is drawn inset. Over it all, the
  * bees: each dot a bee at its post, or past 160 bees ⌈bees ÷ 160⌉ of them
  * (`flock.ts`), in the hive's hue. Dots and cells carry data attributes
- * (`data-dot`, `data-post`, `data-at`, `data-cell`, `data-notches`) for the
- * browser check.
+ * (`data-dot`, `data-post`, `data-at`, `data-cell`, `data-notches`, and
+ * `data-struck` on a cell the hive strikes now) for `npm run measure -- --record`.
  */
 import type { Signal } from '@preact/signals';
 import { useRef } from 'preact/hooks';
@@ -121,6 +121,7 @@ export function ShellMap({ state, selected, wall }: ShellMapProps) {
             key={p.key}
             data-cell={p.key}
             data-notches={mark?.count ?? 0}
+            data-struck={onFront.has(p.key) && (struck[p.key] ?? 0) > 0 ? 'true' : undefined}
             class={held ? 'cell held' : 'cell shell'}
             transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}
             role="button"

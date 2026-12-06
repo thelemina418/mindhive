@@ -3447,3 +3447,26 @@ Pace-moving (`TUNING`, `play`), not the re-derivation. Pace run by hand in CI ([
 - **The way's helper is named `headFor`**, as `words.test.ts` cuts `route`.
 
 Pace: not pace-moving (UI only); `TUNING` and the simulation are untouched, so nothing moved. In `npm run dev` at `?speed=30`, 20 seconds (10 minutes of play, 1 185 frames) hatched 8 dots at the Heart, and no dot moved more than 1.1 map units between frames (cell centres are 17.3 apart).
+
+### #233 Shell 02: npm run measure records the glance
+
+**Built**:
+- **`npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5]`** (`scripts/measure.ts`), rebuilt from the `built-final` tag's measure script: it builds the app into a temporary directory, serves it on 127.0.0.1 at a free port, opens it in Playwright's Chromium (or `MEASURE_CHROMIUM`) at `?speed=<speed>` in a fresh context, records, and removes the server, browser and build on exit, an interrupt included. Exit 0 on a pass, 1 on a failure or error, 2 on bad arguments.
+- **The recording** (`scripts/measure-page.ts`, run in the page): every animation frame for `minutes × 60 ÷ speed` seconds of wall time, each dot (`circle.bee`: `data-dot`, `data-at`, `cx`/`cy`) and each struck cell (`[data-struck]`, counting the `.notch` strokes it drew).
+- **The checks** (`scripts/measure-record.ts`, `check(frames, { asked, played })`): no dot moves more than one cell between consecutive frames, by its cell (`data-at`, hex distance) or where it is drawn (over one cell's width, √3 R = 17.32 map units); every struck cell draws at least one notch in every frame it is struck. **The report** (`scripts/measure-report.ts`): what was recorded, then `passed`, or each failure as the frame, the dot or cell and what was seen, at most 20 listed.
+- **`data-struck`** on a map cell the hive strikes now (`ShellMap.tsx`): `data-notches` alone can't tell the check which cells should be notched, and the check counts the drawn `.notch` strokes rather than trusting the attribute.
+- **The arguments** (`scripts/measure-args.ts`) and the report have unit tests, as the tag's did. `docs/agents/workflow.md`'s "Checking in a real browser" says when to run it.
+
+**Improvised**:
+- **Only the recording mode came back.** The tag's layout mode read fixtures, regions and panels the rewrite doesn't have; `--record` names the mode so a layout mode can return beside it.
+- **The development build sets `NODE_ENV=development`.** Vite's `build({ mode: 'development' })` still compiles `import.meta.env.DEV` to false, which left `?speed=` out and the first run passing on 20 seconds of play. The script sets it before building.
+- **The run proves it played at speed.** At the end it has the app save (a `visibilitychange`) and reads the saved state's clock; under 90% of the minutes asked, or no save, fails as "?speed= was not live". So does a run of under two frames or one in which nothing was struck, since the checks would pass on nothing.
+- **The map is seeded** (`--seed`, default 5, as the earlier entries' numbers): the page's `Math.random` is replaced before the app loads, so the new game's map is the same each run.
+- **A struck cell without notches fails once**, at the first frame it was, with the frame it was first struck and in how many frames it drew none, rather than a line per frame.
+- **1280×800**, one tab, a fresh context (no save, so a new game).
+
+The run on this machine: `recorded 10 minutes of play at ×30 from seed 5 (the game played 10.9): 1189 frames over 20.02 s, 28 dots, 6 cells struck. passed.` (The game played a little over 10 minutes because its clock starts when the page opens, before recording begins.) Two deliberate breaks, each reverted:
+- Dot 0 drawn 5 cells right, cell and all, every other 4 s: `FAILED, 5 failures`, e.g. `frame 392 (6.55 s): dot 0 jumped 5 cells, 0,0 → 5,0, drawn 86.6 map units from where it was (one cell is 17.32)`. Moving only where it is drawn, an earlier run caught it as `frame 458 (7.65 s): dot 0 jumped 0 cells, 0,0 → 0,0, drawn 86.61 map units …`; that line now reads `dot 0 at 0,0 was drawn 86.61 map units …`.
+- Struck shell cells drawn with no notches: `FAILED, 6 failures`, e.g. `frame 0 (0.01 s): cell 1,-2 is struck (since frame 0) but drew no notches, in 786 frames` and `frame 423 (7.06 s): cell 0,2 is struck (since frame 423) but drew no notches, in 647 frames`.
+
+Pace: not pace-moving (a script, and a data attribute on the map); `TUNING` and the simulation are untouched, so nothing moved.
