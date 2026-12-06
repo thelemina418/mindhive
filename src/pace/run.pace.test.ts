@@ -49,7 +49,13 @@ describe('the plain player', () => {
     expect(report.fortMoves).toEqual([0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0]);
   });
 
-  it('reaches nothing after the first stall, so the rest of the run is one flat stretch (the pacing law waits for later chunks)', () => {
-    expect(report.gaps).toEqual([{ from: { label: 'The front first stalls', hours: 0.7 }, to: { label: 'end of run', hours: report.credited } }]);
+  // Spec 05 (#257): every deployment, deposit taken and new depth reached counts toward a flat stretch. Recorded from `npm run pace -- --hours 40` (seed 0) before the plain player buys strength (#258).
+  it('reaches ground events between flat stretches longer than 3 hours, buying nothing', () => {
+    expect(report.gaps.map((g) => [g.from.label, Math.round(g.from.hours * 3600), g.to.label, Math.round(g.to.hours * 3600)])).toEqual([
+      ['Depth 3 reached', 5513, 'Deposit taken', 29933],
+      ['Deposit taken', 49187, 'Deposit taken', 63000],
+      ['Deposit taken', 63000, 'Depth 5 reached', 101250],
+      ['Deposit taken', 109525, 'end of run', 144000],
+    ]);
   });
 });
