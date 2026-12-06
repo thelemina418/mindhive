@@ -43,7 +43,9 @@ function play() {
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
 const panel = (root: Element) => root.querySelector('[aria-label="Build plan"]');
-const kinds = (root: Element) => [...(panel(root)?.querySelectorAll('li') ?? [])].map((li) => text(li));
+const kinds = (root: Element) => [...(panel(root)?.querySelectorAll('li .plan-readout') ?? [])].map((li) => text(li));
+const controls = (root: Element) => [...(panel(root)?.querySelectorAll('button') ?? [])].map((b) => [b.getAttribute('aria-label'), (b as HTMLButtonElement).disabled] as const);
+const click = (root: Element, label: string) => panel(root)!.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!.click();
 const next = (root: Element) => [...(panel(root)?.querySelectorAll('li') ?? [])].findIndex((li) => li.getAttribute('aria-current') === 'step');
 const allowanceLine = (root: Element) => text(panel(root)?.querySelector('.allowance'));
 const marks = (root: Element) => [...root.querySelectorAll('svg.map [data-cell]')].filter((g) => g.querySelector('[data-building]')).map((g) => g.getAttribute('data-cell'));
@@ -53,7 +55,7 @@ afterEach(() => {
 });
 
 describe('the build plan panel (spec 04, UI)', () => {
-  it('appears once the first building can be afforded, read-only, its next kind marked', () => {
+  it('appears once the first building can be afforded, its next kind marked', () => {
     const app = play();
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
     app.pass(5 * MIN);
@@ -64,7 +66,39 @@ describe('the build plan panel (spec 04, UI)', () => {
     expect(kinds(app.root)).toEqual(['comb · 150 honey · 1 point', 'fort · 400 honey · 2 points', 'comb · 150 honey · 1 point']);
     expect(next(app.root)).toBe(1);
     expect(allowanceLine(app.root)).toBe('Allowance · 1 of 3');
-    expect(panel(app.root)?.querySelectorAll('button')).toHaveLength(0);
+  });
+
+  it('edits the plan in tending, its controls disabled in focus', () => {
+    const app = play();
+    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
+    app.pass(10 * MIN);
+    // In focus every control is drawn disabled.
+    expect(controls(app.root).length).toBeGreaterThan(0);
+    expect(controls(app.root).filter(([, disabled]) => !disabled)).toEqual([]);
+    app.host.dispatch({ type: 'endFocus', at: 10 * MIN });
+    app.host.dispatch({ type: 'dismiss', at: 10 * MIN });
+    app.pass(16);
+    // In tending each asks `permits`: the first kind can't go earlier, nor the last later.
+    expect(controls(app.root).filter(([, disabled]) => disabled)).toEqual([
+      ['Move comb, 1st, earlier', true],
+      ['Move comb, 3rd, later', true],
+    ]);
+    click(app.root, 'Add fort');
+    app.pass(16);
+    expect(kinds(app.root)).toEqual(['comb · 150 honey · 1 point', 'fort · 400 honey · 2 points', 'comb · 150 honey · 1 point', 'fort · 400 honey · 2 points']);
+    // Removing the first comb keeps the mark on the fort it pointed at.
+    click(app.root, 'Remove comb, 1st');
+    app.pass(16);
+    expect(kinds(app.root).map((k) => k?.split(' · ')[0])).toEqual(['fort', 'comb', 'fort']);
+    expect(next(app.root)).toBe(0);
+    click(app.root, 'Move fort, 1st, later');
+    app.pass(16);
+    expect(kinds(app.root).map((k) => k?.split(' · ')[0])).toEqual(['comb', 'fort', 'fort']);
+    expect(next(app.root)).toBe(1);
+    click(app.root, 'Move fort, 3rd, earlier');
+    app.pass(16);
+    expect(kinds(app.root).map((k) => k?.split(' · ')[0])).toEqual(['comb', 'fort', 'fort']);
+    expect(next(app.root)).toBe(2);
   });
 
   it('shows a deployed comb’s mark on its cell, engraving itself, and its line in the Inspector', () => {

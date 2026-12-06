@@ -109,7 +109,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
         <main class="hive">
           <ShellMap state={s} selected={selected} wall={wall} />
           <Orders state={s} dispatch={dispatch} now={now} />
-          {showsBuildPlan(s) && <BuildPlan state={s} />}
+          {showsBuildPlan(s) && <BuildPlan state={s} dispatch={dispatch} now={now} />}
           {selected.value !== null && <Inspector state={s} cell={selected.value} dispatch={dispatch} now={now} />}
         </main>
       )}

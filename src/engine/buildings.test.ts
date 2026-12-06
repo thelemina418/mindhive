@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, allowance, cellHoneyRate, deploySite, fullShellHold, HEART, neighbours, posts, showsBuildPlan, type BuildingKind, type GameState } from './engine';
 import { D } from './num';
-import { acted, focusing } from './cadence.test-helper';
+import { acted, focusing, habited } from './cadence.test-helper';
 import { crafted } from './ground.test-helper';
+import { focusingPlanned, planned } from './plan-edits.test-helper';
 
 const MIN = 60_000;
 const HOUR = 3600;
@@ -14,8 +15,6 @@ const standing = (s: GameState, kind: BuildingKind): string[] =>
     .map(([key]) => key)
     .sort();
 
-/** `state` with its build plan written by hand: the plan's edits are a later ticket's. */
-const planned = (state: GameState, kinds: BuildingKind[]): GameState => ({ ...state, buildPlan: { kinds, next: 0 } });
 
 describe('deployment (spec 04, The build plan and deployment)', () => {
   it('deploys a fresh game’s first comb within its first 50-minute session', () => {
@@ -43,7 +42,7 @@ describe('deployment (spec 04, The build plan and deployment)', () => {
 
   it('cycles the plan and waits on points once the allowance is spent', () => {
     // Combs cost a point each of the allowance's 3: the fourth waits on points.
-    const s = advance(planned(focusing(180), ['comb', 'comb']), 3 * HOUR, 'focus');
+    const s = advance(focusingPlanned(habited(), ['comb', 'comb'], 180), 3 * HOUR, 'focus');
     expect(s.hive.deployed).toEqual({ comb: 3, fort: 0 });
     expect(standing(s, 'comb')).toHaveLength(3);
     expect(s.buildPlan.next).toBe(1);
@@ -52,7 +51,7 @@ describe('deployment (spec 04, The build plan and deployment)', () => {
   });
 
   it('pays the honey and deploys at most one a step', () => {
-    const rich = { ...planned(focusing(50), ['comb', 'comb', 'comb']), honey: D(1000) };
+    const rich = { ...focusingPlanned(habited(), ['comb', 'comb', 'comb'], 50), honey: D(1000) };
     const one = advance(rich, 1, 'focus');
     expect(one.hive.deployed.comb).toBe(1);
     expect(one.honey.toNumber()).toBeLessThan(1000 - 150 + 1);
@@ -71,7 +70,7 @@ describe('deployment (spec 04, The build plan and deployment)', () => {
 
   it('never deploys a plan of two forts, and an empty plan plays on bees alone', () => {
     for (const kinds of [['fort', 'fort'], []] as BuildingKind[][]) {
-      const s = advance(planned(focusing(180), kinds), 3 * HOUR, 'focus');
+      const s = advance(focusingPlanned(habited(), kinds, 180), 3 * HOUR, 'focus');
       expect(s.buildings).toEqual({});
       expect(s.hive.deployed).toEqual({ comb: 0, fort: 0 });
       expect(s.hive.cellsTaken).toBeGreaterThan(0);

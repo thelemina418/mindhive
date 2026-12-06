@@ -3877,3 +3877,19 @@ The process lesson "one pace runner … consulted, never a gate on commits" hold
 - **Tests write the build plan by hand** (`{ ...state, buildPlan }`) for plans other than the default, until the plan's edits (#249) exist.
 
 **Pace**: pace-moving (combs and deployment change `play` and `TUNING`), but a comb changes only honey, which buys nothing but buildings, so nothing the runner reports moved. `npm run pace -- --hours 40 --seeds 0,1,4,5,7,42` prints the same grid as #246: first ground 0:04:57, the front first stalls 0:42:00, busiest hour after the first 4, ground held 4 · 11 · 13 · 17 · 20 … 42, honey/s never 0. The plain player (seed 0) deploys its first comb at 5:10 credited, on plain ground; the plan then waits on the fort for the rest of the run. The pins wait for the plain player ticket's re-derivation; `test:pace` was not run locally. `npm run measure -- --record` (Chromium, seed 5): passed, 1189 frames over 20.00 s, 136 dots, 5 cells struck.
+
+### #249 Buildings 04: Editing the build plan
+
+**Built**
+- **Actions** (`src/engine/action.ts`): `addToPlan { kind }`, `removeFromPlan { index }`, `movePlanItem { from, to }`. Each waits for focus and breathers (`TENDING` in `src/engine/permits.ts`) and is legal only when it changes the plan's kinds or its next mark.
+- **The edits** (`src/engine/plan-edits.ts`): `changedBuildPlan(state, edit)` (the plan an edit would leave, or null when refused or a no-op; `permits` asks it) and `editPlan` (`apply`'s reducer). Adding appends, refused past `TUNING.plan.length` (8). Removing a kind before the mark shifts the mark back with its kind; removing the marked kind marks the one after it, cycling; an emptied plan rests at 0. Moving takes the kind out and puts it back at `to`, and the mark stays on the kind it pointed at.
+- **The build plan panel** (`src/ui/BuildPlan.tsx`, `src/ui/buildings.css`): each kind gains `‹` (earlier), `›` (later) and `×` (remove), named `Move comb, 1st, earlier` and so on, and the panel gains `+ comb` / `+ fort` (`Add comb`, `Add fort`). Every control asks `permits`, so all are disabled in focus and breathers, as are the first kind's earlier and the last kind's later. The panel now takes `dispatch` and `now` from `App`.
+- **Tests**: `src/engine/plan-edits.test.ts` (add, a ninth refused, remove, move, a no-op move refused, waits in focus and breathers, the mark through edits, an emptied plan plays on bees alone), `src/ui/build-plan.test.tsx` (App through the host: controls disabled in focus, then adding, removing and moving in tending with the mark kept). `src/engine/plan-edits.test-helper.ts` (`planned`, `focusingPlanned`) writes plans through the new actions, replacing #247's hand-written plans in `buildings.test.ts` and `build-report.test.ts`.
+
+**Improvised**
+- **The mark follows the item, not only its kind**: in `comb · fort · fort` marked on the first fort, moving the second fort earlier leaves the mark on index 2, since the marked fort moved. The order the hive then builds differs (`fort · comb · fort` against `fort · fort · comb`), so the move changes something and is allowed. Swapping two like kinds with the mark elsewhere changes nothing and is refused.
+- **`movePlanItem` takes a target index** (`from`, `to`), as the ticket says; the panel sends only a step either way.
+- **Controls are marks with accessible names**: `‹ › ×` and `+ comb` / `+ fort` keep each kind's row short; the names give the kind and its place (`1st` … `8th`), since a plan may hold a kind twice.
+- **One test still writes the next mark by hand**: `plan-edits.test.ts`'s `markedAt`, since play can't move the mark past the fort until forts deploy (#248).
+
+**Pace**: not pace-moving; `play` and `TUNING` are untouched, and the plain player edits nothing.

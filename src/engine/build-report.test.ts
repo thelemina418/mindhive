@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, goal, grimoireEntries, LILITH_HEART, returnReport, type BuildingKind, type GameState } from './engine';
+import { advance, advanceTo, goal, grimoireEntries, LILITH_HEART, returnReport, type GameState } from './engine';
 import { D } from './num';
 import { acted, focusing, habited } from './cadence.test-helper';
 import { crafted } from './ground.test-helper';
+import { focusingPlanned, planned } from './plan-edits.test-helper';
 
 const MIN = 60_000;
 
-/** `state` with its build plan written by hand: the plan's edits are a later ticket's. */
-const planned = (state: GameState, kinds: BuildingKind[]): GameState => ({ ...state, buildPlan: { kinds, next: 0 } });
 
 /** `state`'s focus session played to `minutes` and ended there. */
 const ended = (state: GameState, minutes: number): GameState => acted(advanceTo(state, minutes * MIN), { type: 'endFocus', at: minutes * MIN });
@@ -21,7 +20,7 @@ describe('the return report’s deployments (spec 04, Settled)', () => {
   });
 
   it('names a kind deployed more than once with its count', () => {
-    const s = ended({ ...planned(focusing(50), ['comb']), honey: D(1000) }, 1);
+    const s = ended({ ...focusingPlanned(habited(), ['comb'], 50), honey: D(1000) }, 1);
     expect(returnReport(s).find((l) => l.kind === 'deployed')).toEqual({ kind: 'deployed', name: 'Deployed', value: '3', detail: '3 combs' });
   });
 
