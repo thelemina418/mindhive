@@ -4,7 +4,7 @@
  */
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
-import type { Length, Push } from './state';
+import type { BuildingKind, Length, Push } from './state';
 import type { Concept } from './grimoire';
 
 export type Action =
@@ -38,4 +38,8 @@ export type Action =
   | { readonly type: 'setCastes'; readonly soldiers: number; readonly at: number }
   | { readonly type: 'setPush'; readonly push: Push; readonly at: number }
   /** The rally marker: a cell's key, or null to clear it. */
-  | { readonly type: 'setRally'; readonly rally: string | null; readonly at: number };
+  | { readonly type: 'setRally'; readonly rally: string | null; readonly at: number }
+  /** The build plan's edits: a kind added to the end, the kind at `index` removed, the kind at `from` moved to `to`. */
+  | { readonly type: 'addToPlan'; readonly kind: BuildingKind; readonly at: number }
+  | { readonly type: 'removeFromPlan'; readonly index: number; readonly at: number }
+  | { readonly type: 'movePlanItem'; readonly from: number; readonly to: number; readonly at: number };

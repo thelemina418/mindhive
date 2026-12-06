@@ -47,7 +47,17 @@
 }
 
 .plan-kind {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   padding: 0.15rem 0.5rem;
+}
+
+/* Each kind's edits and the add pair: small buttons in a row, as the caste mix's −/+. */
+.plan-edits,
+.plan-add {
+  display: flex;
+  gap: 0.2rem;
 }
 
 /* The next kind: inset, one line inside its own rule, as the chosen push. */

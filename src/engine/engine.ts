@@ -12,6 +12,7 @@ import { noteConcepts, readEntry } from './grimoire';
 import { play } from './play';
 import { setCastes, setPush } from './orders';
 import { setRally } from './rally';
+import { editPlan } from './plan-edits';
 import type { Action } from './action';
 import type { GameState, Mode } from './state';
 
@@ -96,6 +97,10 @@ export function apply(state: GameState, action: Action): GameState {
       return setPush(state, action.push);
     case 'setRally':
       return setRally(state, action.rally);
+    case 'addToPlan':
+    case 'removeFromPlan':
+    case 'movePlanItem':
+      return editPlan(state, action);
   }
 }
 
