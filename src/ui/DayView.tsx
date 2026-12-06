@@ -1,12 +1,11 @@
 import { signal } from '@preact/signals';
-import { almanacNow, dayView, PLANET_SYMBOL, TREE_ORDER, type DayBlock, type DayView as Day, type GameState, type LocalDay, type Planet } from '../engine/engine';
+import { almanacNow, dayView, PLANET_SYMBOL, PLANETS, type DayBlock, type DayView as Day, type GameState, type LocalDay, type Planet } from '../engine/engine';
 
 /**
- * The Almanac's day view (spec 15): a 24-hour strip of one local day, opened
- * by clicking a day in the 30-day chart. Each session is a block at the time
- * it ran, engraved in its habit's planet's own hatching in the one gold (#129,
- * treatment (a)) under that planet's glyph, with a small ringed Hour glyph
- * beneath where the Hour differs. Breathers are thin ticks; away time held for
+ * The Almanac's day view: a 24-hour strip of one local day, opened by
+ * clicking a day in the 30-day chart. Each session is a block at the time it
+ * ran, engraved in its habit's planet's own hatching in the one gold, under
+ * that planet's symbol. Breathers are thin ticks; away time held for
  * the honesty report is hollow until answered. A planning view only: nothing
  * here touches the hive.
  */
@@ -77,9 +76,6 @@ const clockOf = (ms: number): string => {
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 };
 
-/** The Hour glyph shows only where it differs from the block's planet; a session with no Hour levelled only ☉. */
-const hourShown = (b: Extract<DayBlock, { kind: 'session' }>): Planet | null => (b.hour === null || b.hour === b.planet ? null : b.hour);
-
 /** A mark's line: when it ran, what it was, and how long. */
 function describe(b: DayBlock, day: Day): string {
   const time = `${clockOf(b.start - day.start)}–${clockOf(b.end - day.start)}`;
@@ -87,16 +83,13 @@ function describe(b: DayBlock, day: Day): string {
   if (b.kind === 'breather') return `${time} · Breather · ${mins}`;
   if (b.kind === 'held') return `${time} · Away, not yet answered · ${mins}`;
   const who = b.habit ? `${b.habit} ${PLANET_SYMBOL[b.planet]}` : `No habit · ${PLANET_SYMBOL.Sun}`;
-  // A session saved before the Hour with no habit had none: no Hour is written.
-  const hour = b.hour === null ? '' : ` · Hour ${PLANET_SYMBOL[b.hour]}`;
-  return `${time} · ${who}${hour} · ${mins}`;
+  return `${time} · ${who} · ${mins}`;
 }
 
-/* The strip's rows, in px: the glyphs above the lane, the lane, the Hour glyphs below, then the hours. */
+/* The strip's rows, in px: the symbols above the lane, the lane, then the hours. */
 const LANE_TOP = 26;
 const LANE_H = 40;
-const HOUR_ROW = 22;
-const HEIGHT = LANE_TOP + LANE_H + HOUR_ROW + 20;
+const HEIGHT = LANE_TOP + LANE_H + 20;
 
 /** The 24-hour strip, every position a share of the day's width, so it fills its column without measuring. */
 function Strip({ day }: { day: Day }) {
@@ -173,21 +166,12 @@ function Strip({ day }: { day: Day }) {
             </g>
           );
         }
-        const hour = hourShown(b);
         return (
           <g {...mark}>
             <rect class="day-block" x={x0} y={LANE_TOP + 0.5} width={width} height={LANE_H - 1} fill={`url(#${hatchId(b.planet)})`} data-planet={b.planet} />
-            <text class={b.habit ? 'day-glyph' : 'day-glyph no-habit'} x={mid} y={LANE_TOP - 6} text-anchor="middle">
+            <text class={b.habit ? 'day-symbol' : 'day-symbol no-habit'} x={mid} y={LANE_TOP - 6} text-anchor="middle">
               {PLANET_SYMBOL[b.planet]}
             </text>
-            {hour && (
-              <g class="day-hour" data-hour={hour}>
-                <circle cx={mid} cy={LANE_TOP + LANE_H + HOUR_ROW / 2} r="8.5" />
-                <text x={mid} y={LANE_TOP + LANE_H + HOUR_ROW / 2 + 4.5} text-anchor="middle">
-                  {PLANET_SYMBOL[hour]}
-                </text>
-              </g>
-            )}
           </g>
         );
       })}
@@ -195,12 +179,10 @@ function Strip({ day }: { day: Day }) {
   );
 }
 
-/** The key to the marks on the day shown: each planet's engraving there, then the held time, breathers and Hour glyph if any. */
+/** The key to the marks on the day shown: each planet's engraving there, then the held time and breathers if any. */
 function Legend({ day }: { day: Day }) {
   const sessions = day.blocks.filter((b): b is Extract<DayBlock, { kind: 'session' }> => b.kind === 'session');
-  const planets = TREE_ORDER.filter((p) => sessions.some((b) => b.planet === p));
-  // The Hour is keyed with a planet it took that day, never alone.
-  const keyHour = sessions.map(hourShown).find((h) => h !== null) ?? null;
+  const planets = PLANETS.filter((p) => sessions.some((b) => b.planet === p));
   const swatch = (children: preact.ComponentChildren) => (
     <svg width="44" height="22" aria-hidden="true">
       {children}
@@ -224,19 +206,6 @@ function Legend({ day }: { day: Day }) {
         <li>
           {swatch(<line class="day-breather" x1="22" x2="22" y1="5" y2="22" />)}
           <span>Breather</span>
-        </li>
-      )}
-      {keyHour && (
-        <li>
-          {swatch(
-            <g class="day-hour">
-              <circle cx="22" cy="11" r="8.5" />
-              <text x="22" y="15.5" text-anchor="middle">
-                {PLANET_SYMBOL[keyHour]}
-              </text>
-            </g>,
-          )}
-          <span>{`Hour ${PLANET_SYMBOL[keyHour]}, where it differs from the habit’s planet`}</span>
         </li>
       )}
     </ul>

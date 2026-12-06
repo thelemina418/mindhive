@@ -10,11 +10,11 @@ Default five-role vocabulary: needs-triage, needs-info, ready-for-agent, ready-f
 
 ### Domain docs
 
-Two contexts, listed in `GLOSSARY-MAP.md`: the game as built (root `GLOSSARY.md`) and the rewrite adopted by ADR 0016 (`docs/vision/GLOSSARY.md`), plus `docs/adr/`. See `docs/agents/domain.md`.
+Two contexts, listed in `GLOSSARY-MAP.md`: the rewrite adopted by ADR 0016 (root `GLOSSARY.md`, binding) and the game as built (`docs/built/GLOSSARY.md`, history only), plus `docs/adr/`. The rewrite's specs are in `docs/spec/`, its design in `docs/design/`. See `docs/agents/domain.md`.
 
 ### Workflow
 
-Setup, which checks and tests to run, checking layout in a real browser (`npm run measure`), the shared machine, and merging into a checked-out branch: `docs/agents/workflow.md`.
+Setup, which checks and tests to run, the shared machine, and merging into a checked-out branch: `docs/agents/workflow.md`.
 
 ### Design files
 

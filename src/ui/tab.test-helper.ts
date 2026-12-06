@@ -1,7 +1,7 @@
 /** Fake browsers for the tab tests: a shared storage, channel and clock, and tabs opened on them. */
 import { vi } from 'vitest';
 import { createTab, type Claim, type Claims, type Notice, type TabPage } from './tab';
-import { apply, initialState, newGame, type GameState } from '../engine/engine';
+import { apply, initialState, type GameState } from '../engine/engine';
 import { createSaveStore } from '../save/store';
 import { fakeStorage, KEY } from '../save/store.test-helper';
 
@@ -42,9 +42,8 @@ export function fakePage(): TabPage & { hide(): void; show(): void; pagehide(): 
   };
 }
 
-/** The opening hive with a Writing · ☉ habit (h1) and Sol beside the Heart. */
-export const hived = (): GameState =>
-  apply(apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }), { type: 'place', variety: 'Sol', cell: { q: 1, r: 0 }, at: 0 });
+/** A new game with a Writing · ☽ habit (h1). */
+export const hived = (): GameState => apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
 
 /** One browser: a shared storage and channel, a shared fake clock, and tabs opened on it. */
 export function browser(seed: GameState = hived()) {
@@ -55,7 +54,7 @@ export function browser(seed: GameState = hived()) {
   const now = () => t;
   const open = () => {
     const page = fakePage();
-    const tab = createTab({ storage, claims: bus.claims(), page, now, fresh: () => newGame() });
+    const tab = createTab({ storage, claims: bus.claims(), page, now, fresh: initialState });
     return Object.assign(tab, { page });
   };
   return {

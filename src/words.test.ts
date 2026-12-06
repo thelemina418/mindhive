@@ -1,0 +1,101 @@
+/**
+ * The rewrite's words (philosophy.md, Words; spec 01, Acceptance): no source
+ * file keeps a word of a system the rewrite cut, and no UI copy uses a word
+ * the philosophy bans.
+ */
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const ROOT = join(import.meta.dirname, '..');
+
+/** Every source file under `dir`, as a path from the repo root. */
+function sources(dir: string): string[] {
+  return readdirSync(join(ROOT, dir), { withFileTypes: true, recursive: true })
+    .filter((f) => f.isFile() && /\.(ts|tsx|css|html)$/.test(f.name))
+    .map((f) => relative(ROOT, join(f.parentPath, f.name)));
+}
+
+/**
+ * Files that read the game as built's save, so name its fields by its own
+ * words: the import and its tests. The fixture is JSON, never scanned.
+ */
+const READS_BUILT = new Set(['src/save/built-import.ts', 'src/save/built-import.test.ts', 'src/words.test.ts']);
+
+/**
+ * Words of the built glossary the rewrite's does not define, whole words in
+ * any case, each with its plurals and derived forms.
+ */
+const CUT = /^(glyphs?|sigils?|qi|routes?|routing|tints?|tinted|zodiacs?|zodiacal|decans?|dignity|dignities|arcs?|sanctums?|stones?)$/i;
+
+/**
+ * The deed spec 01 names: what the built save had made, kept for chunk 08's
+ * achievements. Its one cut word is the built system it records.
+ */
+const ALLOWED = ['stonesMade'];
+
+/** The words of `text`: split at anything not a letter, and at each camelCase or CAPS boundary. */
+const words = (text: string): string[] =>
+  text
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .split(/[^A-Za-z]+/)
+    .filter(Boolean);
+
+/** The cut words in `text`, and `Hour` as a planet: the capitalised word, never the span of time. */
+function cutWords(text: string): string[] {
+  const kept = ALLOWED.reduce((t, w) => t.replaceAll(w, ' '), text);
+  const found = words(kept).filter((w) => CUT.test(w));
+  const hours = kept.match(/\bHours?\b(?!\s+(?:to|of)\b)|\bhour\s*:|\w*[Pp]lanetaryHours?\b/g) ?? [];
+  return [...found, ...hours];
+}
+
+describe('no word of a cut system', () => {
+  const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_BUILT.has(f));
+
+  it('in any file name', () => {
+    expect(files.filter((f) => cutWords(f).length)).toEqual([]);
+  });
+
+  it('in any source file, string, identifier or comment', () => {
+    const offending = files.flatMap((f) => cutWords(readFileSync(join(ROOT, f), 'utf8')).map((w) => `${f}: ${w}`));
+    expect(offending).toEqual([]);
+  });
+
+  it('finds them, split from camelCase, and passes the span of an hour', () => {
+    expect(cutWords('const sigilTint = routeOf(planetaryHour); hour: "Moon"')).toEqual(['sigil', 'Tint', 'route', 'planetaryHour', 'hour:']);
+    expect(cutWords('one hour longer; 24-hour strip; endHours; MILESTONES; milestone; stonesMade; searching; arcane')).toEqual([]);
+  });
+});
+
+/** Banned in UI copy (philosophy.md, Words 4), as whole words in any case. */
+const BANNED = /\b(unlock\w*|boost\w*|enhanc\w*|powerful|synerg\w*|seamless\w*|journey\w*|unleash\w*|harness\w*|empower\w*|optimi[sz]\w*|level(?:s|led|ing)? up|amazing)\b/i;
+
+/**
+ * The copy in a component: its string literals and JSX text, comments
+ * dropped. A plain lexer, enough for a guard: it reads quoted strings on one
+ * line and the text between a tag's `>` and the next `<` or `{`.
+ */
+function copyOf(source: string): string[] {
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+  const strings = [...code.matchAll(/'([^'\n]*)'|"([^"\n]*)"|`([^`]*)`/g)].map((m) => m[1] ?? m[2] ?? m[3] ?? '');
+  const text = [...code.matchAll(/>([^<>{}]+)[<{]/g)].map((m) => m[1]!.trim()).filter((t) => /[A-Za-z]/.test(t) && !/[=;()]/.test(t));
+  return [...strings, ...text];
+}
+
+describe('UI copy', () => {
+  const components = sources('src').filter((f) => f.endsWith('.tsx'));
+
+  it('uses no banned word and no exclamation mark', () => {
+    const offending = components.flatMap((f) =>
+      copyOf(readFileSync(join(ROOT, f), 'utf8'))
+        .filter((c) => BANNED.test(c) || /[A-Za-z]!(\s|$)/.test(c))
+        .map((c) => `${f}: ${c}`),
+    );
+    expect(offending).toEqual([]);
+  });
+
+  it('finds them in strings and JSX text, and not in code', () => {
+    expect(copyOf(`<p>Unlock the hive</p>; const a = 'Well done!'; // boost\nif (!x) y();`)).toEqual(['Well done!', 'Unlock the hive']);
+  });
+});

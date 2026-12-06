@@ -1,6 +1,6 @@
 import { signal, type ReadonlySignal } from '@preact/signals';
 import { plannedEndReached, secondsToAnnouncedEnd, type Action, type GameState } from '../engine/engine';
-import { createSaveStore, type SaveStorage } from '../save/store';
+import { createSaveStore, type Refusal, type SaveStorage } from '../save/store';
 import { startAutosave } from '../save/autosave';
 import { createHost } from './host';
 
@@ -75,8 +75,8 @@ export interface Tab {
   useHere(): void;
   /** The current state as save text, for the player to keep. */
   exportText(): string;
-  /** Imports save text: false if it is unreadable, or the tab is (or turns) frozen. */
-  importText(text: string): boolean;
+  /** Imports save text, the rewrite's or the game as built's: true, or why it was refused (a frozen tab refuses as `stale`). */
+  importText(text: string): true | Refusal;
   /** Starts a new game, the Opening unseen, and saves it over the old: false while frozen. */
   clearSave(): boolean;
 }
@@ -142,6 +142,8 @@ export function createTab({ storage, claims, page, now, fresh, id = Math.random(
   startAutosave(save, page.doc);
   page.win.addEventListener('pagehide', save);
   claim();
+  // A game the store imported from the game as built, or a new one, is written at once (ADR 0017).
+  save();
   // A save reopened mid-session or mid-breather has its end ahead already.
   schedule(now());
 
@@ -181,11 +183,11 @@ export function createTab({ storage, claims, page, now, fresh, id = Math.random(
     },
     exportText: () => store.exportText(host.state.value),
     importText(text) {
-      if (!held.value) return false;
+      if (!held.value) return 'stale';
       const result = store.importText(text);
       if (!result.ok) {
-        if (result.stale) freeze();
-        return false;
+        if (result.refusal === 'stale') freeze();
+        return result.refusal;
       }
       host.replace(result.state);
       schedule(now());

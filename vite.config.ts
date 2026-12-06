@@ -4,15 +4,9 @@ import preact from '@preact/preset-vite';
 import { budget } from './src/test-budget';
 
 // The pace pins and other files that take more than a few seconds each
-// (`npm run test:pace`). Everything else is the fast set (`npm test`).
-// docs/agents/workflow.md says which to run when.
-const SLOW = [
-  'src/pace/registry*.test.ts',
-  'src/pace/run.test.ts',
-  'src/pace/swarm.test.ts',
-  'src/pace/rubedo.test.ts',
-  'src/pace/searching.*.test.ts',
-];
+// (`npm run test:pace`), named `*.pace.test.ts`. Everything else is the fast
+// set (`npm test`). docs/agents/workflow.md says which to run when.
+const SLOW = ['src/**/*.pace.test.ts'];
 
 export default defineConfig({
   plugins: [preact()],

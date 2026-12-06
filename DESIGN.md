@@ -147,6 +147,6 @@ Do:
 - Do give a browsing view two panes from 768px (an index at the left in the tabs' grammar, the item at the right, each scrolling inside itself); on a phone, the index or the item, with a way back.
 - (+4 more)
 Map: src/ui/style.test.ts
-Map: docs/design/philosophy.md
+Map: docs/built/design/philosophy.md
 Map: assets/icon.svg
 Full: .impeccable/design-full.md (read a section when you need its detail)

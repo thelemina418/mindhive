@@ -9,17 +9,17 @@ A new worktree has no `node_modules`. Run `npm ci` first.
 | Command | What it runs | When |
 | --- | --- | --- |
 | `npm run check` | typecheck, oxlint, the 400-line limit (`scripts/check-lines.ts`) | every change |
-| `npm test` | the fast tests, about 20 seconds | every change |
-| `npm run test:pace` | the pace pins and other slow tests | a change that can move pace: `TUNING`, the players in `src/pace/`, production, routing, targeting, swarming |
+| `npm test` | the fast tests, a few seconds | every change |
+| `npm run test:pace` | the pace pins and other slow tests (`*.pace.test.ts`) | a change that can move pace: `TUNING`, the player in `src/pace/`, the simulation behind `play` (`src/engine/play.ts`) |
 | `npm run build` | typecheck and Vite build | before pushing |
 
-**Building test states.** New and touched tests build a `GameState` with `scenario(...steps)` from `src/engine/scenario.test-helper.ts`, not by spreading fields over `initialState()`. Use `edited(fn)` only for a state play can't reach (a raw save shape, an impossible layout); a state play reaches has a step, or gets one.
+**Building test states.** Tests build a `GameState` through real actions with `acted(state, ...actions)` from `src/engine/cadence.test-helper.ts`, which throws when the engine refuses one, and pass time with `advanceTo`. Spread fields over a state only for one play can't reach (a raw save shape, an imported save).
 
-`npm run test:all` runs both test sets. `deploy.yml` runs only `npm run check` and `npm test` before building, because the master ruleset already requires check, fast and pace to pass on the PR. The searching player's guards sit in the pace set but skip unless `PACE_SEARCHING=1`; `searching-guards.yml` runs them nightly.
+`npm run test:all` runs both test sets. `deploy.yml` runs only `npm run check` and `npm test` before building, because the master ruleset already requires check, fast and pace to pass on the PR.
 
-A change that moves pace re-derives the tables and re-records the pins; when a spec has several, only one ticket does (**Pace-moving tickets** below). ADR 0005's "How to re-derive" gives the loop, with `npm run pace`'s grid, `--override` and `--print-pins`.
+A change that moves pace re-derives the tables and re-records the pins; when a spec has several, only one ticket does (**Pace-moving tickets** below). ADR 0005's "How to re-derive" gives the method; `npm run pace -- --hours <n>` prints the plain player's timeline against `docs/design/progression-map.md`'s targets.
 
-`test:pace` takes about 45 minutes on an idle machine, most of it in `registry.albedo.test.ts`. On this machine, under load from other agents, it has taken up to 52 minutes or been killed, so run it in CI instead.
+The pace set takes seconds until chunk 02 gives the plain player a shell to play. As it grows, run it in CI rather than on this shared machine.
 
 ### Checks in CI
 
@@ -47,7 +47,7 @@ gh workflow run ci.yml --ref <branch>                 # all three jobs, pace inc
 
 ### Pace-moving tickets
 
-A ticket is **pace-moving** if it touches anything on the list in the Checks table's `npm run test:pace` row. Within a hive, strength grows so fast that the tables interact across arcs, so two re-derivations run at once can't be done independently: in spec 16, #135 and #136 each re-derived in parallel, and #136 had to start again on top of #135's tables. Within a spec:
+A ticket is **pace-moving** if it touches anything on the list in the Checks table's `npm run test:pace` row. The tables interact across the ladder, so two re-derivations run at once can't be done independently: in the game as built's spec 16, #135 and #136 each re-derived in parallel, and #136 had to start again on top of #135's tables. Within a spec:
 
 - **Mark them when the spec is broken into tickets.** Each pace-moving ticket's body says it is pace-moving.
 - **Sequence them.** Each pace-moving ticket is blocked by the one before it, with a native GitHub blocking edge (**Blocking** in [`issue-tracker.md`](issue-tracker.md)). They never run in parallel.
@@ -62,7 +62,7 @@ Where procedure and current rules live instead:
 
 - Re-deriving the tables: ADR 0005's "How to re-derive".
 - Checks, tests and sequencing pace-moving tickets: this doc.
-- Current numbers and rules: the mechanics docs (`docs/design/mechanics-*.md`), whose marked resistance tables are checked against `TUNING`; the ADRs; `GLOSSARY.md`.
+- Current numbers and rules: `TUNING` (`src/engine/tuning.ts`), `docs/design/progression-map.md`'s targets, the specs (`docs/spec/`), the ADRs and `GLOSSARY.md`. `docs/built/` is the game as built's, history only.
 
 When a ticket changes a rule one of those holds, it changes that doc too. Its entry may say what it replaced ("This replaces #38's …"), but the doc is where the rule is read.
 
@@ -78,7 +78,7 @@ An entry for a re-derivation (the one ticket per spec that owns it) adds:
 
 - **Final numbers** (`TUNING`): a `| What | Value | Was |` table of every `TUNING` value that changed.
 - **What was decided, and why**: the values tried, and why the chosen ones won.
-- **Pace**: the plain player's credited hours and hives per seed, old → new, then **Met** (or which window is missed), and the searching player's guard runs.
+- **Pace**: the plain player's credited hours to each milestone, old → new, then **Met** (or which window is missed).
 - **Pins re-recorded**: which test files and describe blocks.
 - **Scan method**: the commands from ADR 0005's "How to re-derive" as run, with their arguments, and the grid's table pasted as printed. Not scripts outside the repo.
 
@@ -86,26 +86,7 @@ Review fixes go under the ticket's entry as **Review fixes**, one bullet each.
 
 ## Checking layout
 
-Tests run in happy-dom, which lays nothing out. To check a viewport criterion ("no scroll at 848×1068", the 720×900 fit matrix) or regenerate a number a test marks "Measured in Chromium", load a fixture in a real browser:
-
-```sh
-npm run measure -- --state citrinitas --viewport 848x1068 --viewport 720x900 [--screenshot <dir>] [--select 0,0]
-```
-
-**Setup, once per machine:** `npx playwright install chromium`, or point it at a Chromium you have: `MEASURE_CHROMIUM=/usr/bin/chromium npm run measure -- …`. Text widths differ a little between Chromium builds (a character's width by a few hundredths of a pixel); the numbers the tests quote come from Playwright's.
-
-It builds the app, serves the build on `127.0.0.1` at a free port, opens the fixture's save in a fresh browser context per viewport, and leaves no server or browser behind. The fixtures are named game states in `src/fixtures/fixtures.ts`: one per arc (`nigredo`, `albedo`, `citrinitas`, `rubedo`) and one per side-column mode (`focus`, `breather`, `bivouac`). A bad `--state` or `--viewport` lists them. `--select q,r` clicks that cell first; `--select 0,0` shows the Heart's breakdown in the Inspector.
-
-**Output:** one JSON line per viewport on stdout (progress goes to stderr):
-
-- `scrolls.x`, `scrolls.y`: whether the page scrolls that way.
-- `regions`: each named region's box in CSS pixels (`x`, `y`, `width`, `height`), or `null` when it is not on the page. The names are in `scripts/measure-page.ts`: the session bar, the ledger, the planet bar, the Almanac, the map, the map toolbar and its zoom cluster, the side column, the active panel, the Inspector, the Heart (the Inspector while it reads the Heart), and the Zodiac table and its head.
-- `overlaps`: each map cell whose box, as far as the map shows it, crosses the map toolbar, with the square pixels shared. `[]` means none.
-- `panel`: which panel the column shows (`Tending`, `Focus`, `Breather` or `Bivouac`).
-- `inspectorText`: the Inspector's line width, and over its lines that wrapped, the most pixels a character takes and the fewest characters a line holds.
-- `zodiacRow`: the Zodiac's widest row at its natural width.
-
-`scripts/measure.ts`'s header documents the shape. A test that holds a measured number names the command and the field that gives it.
+Tests run in happy-dom, which lays nothing out. The game as built's `npm run measure` went with it (spec 01); chunk 02 brings a layout check back with the map. Until then, check a viewport criterion by eye: run `npm run dev` and open it over the tailnet.
 
 ## A shared machine
 

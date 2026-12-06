@@ -1,47 +1,24 @@
-/* The screen's frame (09-look-and-feel.md): the session bar, the ledger beneath it, then the map and the side column. The ledger's, the toolbar's and the Inspector's own rules are in ledger.css, toolbar.css and inspector.css. Tokens are on :root in style.css. */
+/* The screen's frame as chunk 01 has it: the top strip with the ledger and the views, then the hive or the Almanac. Tokens are on :root in style.css. */
 
-/* Phones first: one column, the bar's row stuck to the top, the page scrolling. The views follow the ledger. */
 .screen {
-  position: relative;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
-.screen > .hive,
-.screen > .almanac,
-.screen > .grimoire {
-  order: 2;
-}
-
-/* The planet row and the paths strip under the ledger, their own height whatever the screen. */
-.screen > .planet-bar {
-  order: 1;
-  flex: none;
-}
-
-/* On phones the bar's own box dissolves: its row sticks to the top, and its views fall in under the ledger. */
-.session-bar {
-  display: contents;
-}
-
-/* The bar's one row: status, clock, main action, at a fixed height, so nothing beneath it moves. The clock stays centred until the main action needs the room. */
-.bar-row {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  box-sizing: border-box;
-  height: 3.5rem;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  grid-template-areas: 'status clock main';
+/* The top strip: the ledger at the left, the views at the right, over a faint engraved rule. */
+.top {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  column-gap: 0.5rem;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  min-height: 3.5rem;
   padding: 0 1rem;
-  background: var(--ground);
 }
 
-/* The bar's edge: a faint engraved rule the progress line runs along. */
-.bar-row::after {
+.top::after {
   content: '';
   position: absolute;
   left: 0;
@@ -51,294 +28,56 @@
   opacity: 0.2;
 }
 
-.session-bar p {
+.ledger {
   margin: 0;
+  font-variant-numeric: tabular-nums;
 }
 
-.bar-row button {
-  white-space: nowrap;
-}
-
-.session-bar .status {
-  grid-area: status;
-  white-space: nowrap;
-  /* The habit after the status word yields first: it is cut short before the clock or the controls move. */
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* On phones the habit leaves the status word to the controls. */
-@media (max-width: 29.99rem) {
-  .session-bar .status .habit {
-    display: none;
-  }
-}
-
-/*
- * The label size (spec 09, Type): small caps, for the bar's status word, the
- * ledger's names, card heads, tab names and the views. The three sizes are
- * the clock, this, and the body.
- */
-.session-bar .status,
-.ledger .name,
-.card .label,
-.views button {
+.ledger .name {
   font-size: 0.8rem;
   font-variant-caps: small-caps;
   letter-spacing: 0.05em;
-}
-
-/* A ledger name is quieter than its number. */
-.ledger .name {
   opacity: 0.72;
 }
 
-/* The clock: the largest text on the screen, ticking without jitter. */
-.session-bar .clock {
-  grid-area: clock;
-  min-width: 4.5ch;
-  font-size: 2.25rem;
-  line-height: 1;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-/* In tending with no plan the clock is empty and gives its room to the main action. */
-.session-bar p.clock:empty {
-  min-width: 0;
-}
-
-/* Begin focus and its ▾, which drops the sheet to change the plan, as one pair. */
-.bar-main .begin {
-  display: inline-flex;
-  gap: 0.25rem;
-}
-
-.bar-main .plan-toggle {
-  min-width: 2.75rem;
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
-}
-
-/* In focus the clock is the pause control: no box, an engraved mark beside the digits, a 44px hit area. */
-button.clock {
-  min-height: 2.75rem;
-  min-width: 2.75rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-  padding: 0 0.25rem;
-  border-color: transparent;
-}
-
-/* Hover and press deepen the mark's line rather than draw a box. */
-button.clock:hover,
-button.clock:active {
-  box-shadow: none;
-}
-
-button.clock:hover .mark {
-  stroke-width: 1.6;
-}
-
-button.clock:focus-visible {
-  outline: 1px solid var(--gold);
-  outline-offset: 2px;
-}
-
-/* The mark: two thin bars while running, an outline triangle while paused, in the clock's gold. */
-.clock .mark {
-  flex: none;
-  width: 0.8rem;
-  height: 0.8rem;
-}
-
-.bar-main {
-  grid-area: main;
+.views {
   display: flex;
-  justify-content: flex-end;
   gap: 0.5rem;
 }
 
-/* The views on phones: a quiet strip under the ledger, in the panel tabs' grammar. */
-.session-bar .views {
-  order: 1;
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 0.25rem;
-  padding: 0 1rem 0.5rem;
-}
-
-.views button {
-  flex: none;
-  border-color: transparent;
-  opacity: 0.72;
-}
-
-/* A tab-grammar control has no box to double: hover brings it to full gold instead. */
-.views button:hover {
-  opacity: 1;
-  box-shadow: none;
-}
-
-/* The view on screen: full gold, underlined by a solid rule, as the open tab is. */
 .views button[aria-pressed='true'] {
-  opacity: 1;
-  border-bottom-color: var(--gold);
-}
-
-/* The honesty question takes the centre and the right until it is answered, its answers on one line. On a phone it takes the whole row: the status word yields to it. */
-.session-bar .honesty {
-  grid-column: 1 / -1;
-  justify-self: center;
-  white-space: nowrap;
-}
-
-.bar-row:has(> .honesty) > .status {
-  display: none;
-}
-
-/* Why it asks: one quiet line in the label size, above the answers, so the bar keeps its height and the answers their line. */
-.session-bar .honesty .why {
-  display: block;
-  font-size: 0.8rem;
-  line-height: 1.2;
-  opacity: 0.72;
-}
-
-@media (min-width: 30rem) {
-  .bar-row:has(> .honesty) > .status {
-    display: block;
-  }
-
-  .session-bar .honesty {
-    grid-column: 2 / -1;
-    justify-self: end;
-  }
-}
-
-/* The progress line: a gold hairline filling or running down along the bar's bottom edge. */
-.session-bar .progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border-top: 1px solid var(--gold);
-  transform-origin: left;
-}
-
-/* The Begin focus sheet, dropped from the bar over the map. */
-.session-bar .sheet {
-  position: absolute;
-  top: 100%;
-  right: 1rem;
-  left: 1rem;
-  z-index: 3;
-}
-
-.sheet .begin-focus {
-  margin-left: auto;
-  background: var(--ground);
+  box-shadow: inset 0 0 0 1px var(--gold);
 }
 
 .hive {
-  padding: 0 1rem 1rem;
-}
-
-/* The report banner (spec 13): the last session's summary across the top of the map, engraved on the ground, with × at its end. */
-.report-banner {
-  position: absolute;
-  top: 0.5rem;
-  left: 0.5rem;
-  right: 0.5rem;
-  z-index: 2;
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--gold);
-  background: var(--ground);
-  font-variant-numeric: tabular-nums;
-}
-
-.report-banner .summary {
   flex: 1;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
-}
-
-.report-banner p {
-  margin: 0;
-}
-
-.report-banner .dismiss {
-  flex: none;
-  border-color: transparent;
-  padding: 0 0.5rem;
-  line-height: 1.35;
-}
-
-/* On phones the path letters are a row across the map's top: the banner starts below it (spec 16). */
-@media (max-width: 47.99rem), (max-height: 37.49rem) {
-  .report-banner {
-    top: 2.25rem;
-  }
-}
-
-/* The side column: the calm line in a breather, the docked Inspector, then the panel. */
-.side {
-  display: flex;
   flex-direction: column;
-  gap: 1rem;
+  align-items: center;
+  padding: 1rem;
 }
 
-.side > .calm {
-  margin: 0;
+.map {
+  width: 100%;
+  max-width: 40rem;
+  flex: 1;
+  min-height: 16rem;
 }
 
-/*
- * See-through (#91): a plain ground backing behind the panels' text and
- * controls only, so they read over the map while it shows through the
- * panels' empty areas, between the lines and round the table's cells. No
- * blur, glow or gradient. A faded control keeps its cell's backing whole.
- */
-.side .inspector,
-.side > .calm,
-.side .panel > :not(.zodiac-tab),
-.side .zodiac th,
-.side .zodiac td:not(:empty),
-.side .queen li {
-  background: var(--ground);
+/* The Heart: engraved, a double gold line, no fill. */
+.map .heart,
+.map .heart-inner {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.2;
 }
 
-.panel > * {
-  margin-top: 0;
+.map .heart-inner {
+  stroke-width: 0.6;
+  opacity: 0.6;
 }
 
-/* The breather a plan or session banks (#91): one quiet readout line, in the sheet and the Focus panel. */
-.breather-note {
-  margin: 0 0 0.75rem;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.72;
-}
-
-/* A card in the panel: an engraved frame of readout lines, as the Inspector is. */
-.card {
-  margin: 0 0 1rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--gold);
-  font-variant-numeric: tabular-nums;
-}
-
-.card p {
-  margin: 0.15rem 0;
-}
-
-/* A label: small caps, quieter than the body, for card heads and tab names. */
-.card .label {
-  margin: 0 0 0.25rem;
-  opacity: 0.72;
+.hive-foot {
+  align-self: stretch;
+  max-width: 30rem;
 }

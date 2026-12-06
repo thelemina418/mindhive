@@ -1,9 +1,7 @@
-import { fmt } from '../engine/num';
 import { span, wholeMinutes as minutes } from './format';
 import { signal } from '@preact/signals';
 import { DayView, showDay, shownDay } from './DayView';
-import { almanac, attunablePlanets, isIntention, mayRestore, nameTaken, PLANET_SYMBOL, practiceMayChange, type Action, type AlmanacDay, type AlmanacStats, type GameState, type LocalDay, type Planet } from '../engine/engine';
-
+import { almanac, attunablePlanets, isIntention, mayRestore, nameTaken, PLANET_SYMBOL, type Action, type AlmanacDay, type AlmanacStats, type GameState, type LocalDay, type Planet } from '../engine/engine';
 
 /** The value of the form control an event came from. */
 const valueOf = (e: Event): string => (e.currentTarget as HTMLInputElement).value;
@@ -36,14 +34,13 @@ export interface AlmanacViewProps {
 const newHabit = signal<{ name: string; planet: Planet | null }>({ name: '', planet: null });
 
 /**
- * The New habit row (spec 14): a name and a planet, then Create. Only the
- * planets that may take a habit now are offered (ADR 0011); with none, it
- * says the next bivouac frees one. An empty or taken name is not sent: a
- * taken one is kept, with why beside it.
+ * The New habit row: a name and a planet, then Create. Only the planets that
+ * may take a habit now are offered (ADR 0011). An empty or taken name is not
+ * sent: a taken one is kept, with why beside it.
  */
 function NewHabit({ state, dispatch, now }: Pick<AlmanacViewProps, 'state' | 'dispatch' | 'now'>) {
   const planets = attunablePlanets(state);
-  if (planets.length === 0) return <p class="readout new-habit-none">No planet takes a new habit until the bivouac.</p>;
+  if (planets.length === 0) return <p class="readout new-habit-none">No planet is free for a new habit</p>;
   const draft = newHabit.value;
   const planet = draft.planet && planets.includes(draft.planet) ? draft.planet : planets[0]!;
   const name = draft.name.trim();
@@ -86,7 +83,7 @@ const sum = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0);
  * The last 30 days as one series of columns (the dataviz skill): a gold line
  * per day on a visible baseline, scaled to the fullest day, whose minutes label
  * the top; today drawn at full strength and named beneath. No element hue:
- * this is time, not qi. Each day is a button that opens it in the day view,
+ * this is time, not the hive. Each day is a button that opens it in the day view,
  * the day shown outlined. The history below is its table.
  */
 function DaysChart({ days }: { days: readonly AlmanacDay[] }) {
@@ -155,24 +152,19 @@ function Stats({ stats, state, localDay }: { stats: AlmanacStats; state: GameSta
 }
 
 /**
- * The Almanac (spec 03, spec 11): the focus time as a whole, then per habit one
- * line (its name, planet, total and today's time), its 7- and 30-day totals,
- * an optional daily intention and its planet, re-attuned only in the
- * bivouac; a New habit row; the archived habits folded away; then the history. A planning view only: nothing here touches the hive.
+ * The Almanac: the focus time as a whole, then per habit one line (its name,
+ * planet, total and today's time), its 7- and 30-day totals and an optional
+ * daily intention; a New habit row; the archived habits folded away; then
+ * the history. A planning view only: nothing here touches the hive.
  */
 export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps) {
   const a = almanac(state, localDay);
-  // A habit's planet changes only in the bivouac (ADR 0011): to a planet that may take it.
-  const reattunable = practiceMayChange(state);
-  const planets = attunablePlanets(state);
   return (
     <div class="almanac-body">
       <div class="almanac-main">
         <Stats stats={a.stats} state={state} localDay={localDay} />
         <ul class="habits">
           {a.habits.map((h) => {
-            // A planet holding a habit is never attunable, so its own is not offered twice.
-            const choices = reattunable ? [h.planet, ...planets] : [h.planet];
             return (
               // A habit on a grid: its two readout lines across, then labelled rows with the values aligned in one column.
               <li key={h.id} class="habit">
@@ -226,23 +218,6 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
                   />
                   <span>min a day</span>
                 </span>
-                <label class="label" for={`planet-${h.id}`}>
-                  Planet
-                </label>
-                <span class="control">
-                  <select
-                    id={`planet-${h.id}`}
-                    aria-label={`${h.name} planet`}
-                    disabled={!reattunable}
-                    value={h.planet}
-                    onChange={(e) => dispatch({ type: 'reattune', habit: h.id, planet: valueOf(e) as Planet, at: now() })}
-                  >
-                    {choices.map((p) => (
-                      <option value={p} selected={p === h.planet}>{`${PLANET_SYMBOL[p]} ${p}`}</option>
-                    ))}
-                  </select>
-                  {!reattunable && <span class="refusal">Re-attuned in the bivouac</span>}
-                </span>
               </li>
             );
           })}
@@ -265,7 +240,7 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
                     onClick={() => dispatch({ type: 'restoreHabit', habit: h.id, at: now() })}>
                     Restore
                   </button>
-                  {!mayRestore(state, h.id) && <span class="refusal">{` ${PLANET_SYMBOL[h.planet]} takes a habit again in the bivouac`}</span>}
+                  {!mayRestore(state, h.id) && <span class="refusal">{` ${PLANET_SYMBOL[h.planet]} is not free`}</span>}
                 </li>
               ))}
             </ul>
@@ -275,23 +250,21 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
       {a.history.length > 0 && (
         <section class="log" aria-labelledby="almanac-history">
           <h3 id="almanac-history">History</h3>
-          {/* The log as a table: day and habit at the left, time and yield in right-aligned tabular columns. */}
+          {/* The log as a table: day and habit at the left, time in a right-aligned tabular column. */}
           <table class="history" aria-label="History">
             <thead>
               <tr>
                 <th scope="col">Day</th>
                 <th scope="col">Habit</th>
                 <th scope="col">Time</th>
-                <th scope="col">Yield</th>
               </tr>
             </thead>
             <tbody>
               {a.history.map((r, i) => (
                 <tr key={`${r.at}-${i}`}>
                   <td>{r.day}</td>
-                  <td>{r.kind === 'session' ? (r.habit ?? `No habit · ${PLANET_SYMBOL.Sun}`) : r.kind === 'swarm' ? 'Swarm' : 'Breather'}</td>
+                  <td>{r.kind === 'session' ? (r.habit ?? `No habit · ${PLANET_SYMBOL.Sun}`) : 'Breather'}</td>
                   <td>{r.kind === 'session' ? `${minutes(r.credited)} min` : '—'}</td>
-                  <td>{r.jelly ? `+${fmt(r.jelly)} jelly` : `+${fmt(r.honey)} honey`}</td>
                 </tr>
               ))}
             </tbody>

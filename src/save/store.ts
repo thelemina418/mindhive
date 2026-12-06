@@ -1,6 +1,7 @@
 import type { GameState } from '../engine/engine';
 import { decode, encode, Unreadable } from './codec';
-import { MIGRATIONS, revealUnrecorded, type SaveBlob } from './migrations';
+import { FORMAT, MIGRATIONS, SAVE_VERSION, type SaveBlob } from './migrations';
+import { BuiltTooOld, importBuilt, isBuiltBlob } from './built-import';
 import { isGameState, isPlain } from './shape';
 
 /** The slice of the Web Storage API the store needs; localStorage satisfies it. */
@@ -10,31 +11,51 @@ export interface SaveStorage {
 }
 
 export type { SaveBlob } from './migrations';
+export { SAVE_VERSION } from './migrations';
 
-export const SAVE_KEY = 'mindhive.save';
-export const SAVE_VERSION = 30;
+/** Where the rewrite saves (ADR 0017). */
+export const SAVE_KEY = 'mindhive.hive';
+/** Where the game as built saved. The rewrite reads it once, and never writes it. */
+export const BUILT_KEY = 'mindhive.save';
 
-/** Parses, migrates and checks a blob's text, throwing Unreadable on any fault. */
+/** Why save text was not taken: unreadable, a built save too old to import, or a newer save in storage. */
+export type Refusal = 'unreadable' | 'builtTooOld' | 'stale';
+
+class Refused extends Error {
+  constructor(readonly refusal: Refusal) {
+    super(refusal);
+  }
+}
+
+/**
+ * Parses save text: a rewrite save, migrated and shape-checked, or a built
+ * save, imported (`importBuilt`). Throws `Refused` on any fault.
+ */
 function read(text: string): { revision: number; state: GameState } {
   let blob: unknown;
   try {
     blob = JSON.parse(text);
   } catch {
-    throw new Unreadable('not JSON');
+    throw new Refused('unreadable');
   }
-  if (!isPlain(blob) || typeof blob.version !== 'number' || !('state' in blob)) throw new Unreadable('not a save');
-  let b = blob as unknown as SaveBlob;
-  const from = b.version;
-  while (b.version < SAVE_VERSION) {
-    const step = MIGRATIONS[b.version];
-    if (!step) throw new Unreadable(`no migration from version ${b.version}`);
-    b = step(b);
+  try {
+    if (isBuiltBlob(blob)) return { revision: 0, state: importBuilt(blob) };
+    if (!isPlain(blob) || blob.format !== FORMAT || typeof blob.version !== 'number' || !('state' in blob)) throw new Unreadable('not a save');
+    let b = blob as unknown as SaveBlob;
+    while (b.version < SAVE_VERSION) {
+      const step = MIGRATIONS[b.version];
+      if (!step) throw new Unreadable(`no migration from version ${b.version}`);
+      b = step(b);
+    }
+    if (b.version !== SAVE_VERSION) throw new Unreadable(`unknown version ${b.version}`);
+    const state = decode(b.state);
+    if (!isGameState(state)) throw new Unreadable('wrong shape');
+    return { revision: revisionOf(b.revision), state };
+  } catch (e) {
+    if (e instanceof BuiltTooOld) throw new Refused('builtTooOld');
+    if (e instanceof Unreadable) throw new Refused('unreadable');
+    throw e;
   }
-  if (b.version !== SAVE_VERSION) throw new Unreadable(`unknown version ${b.version}`);
-  const state = decode(b.state);
-  if (!isGameState(state)) throw new Unreadable('wrong shape');
-  const game = state as GameState;
-  return { revision: revisionOf(b.revision), state: revealUnrecorded(game, from) };
 }
 
 export interface SaveStoreOptions {
@@ -43,24 +64,25 @@ export interface SaveStoreOptions {
 }
 
 export interface SaveStore {
-  /** The stored game, or null when storage holds no save or an unreadable one. */
+  /**
+   * The stored game; with none of its own, the game as built's save
+   * imported, if storage holds one it can read (left as it was); else null.
+   */
   load(): GameState | null;
   /**
    * Writes `state` as the next revision, unless storage holds a revision
    * newer than any this store has loaded or written: then the write is
-   * refused and storage is left as it is. A state
-   * that differs from the one last loaded or written only by its clock is
-   * not written, and the revision stays as it is.
+   * refused and storage is left as it is. A state that differs from the one
+   * last loaded or written only by its clock is not written.
    */
   save(state: GameState): SaveResult;
   /** `state` as save text, for the player to keep. */
   exportText(state: GameState): string;
   /**
-   * Reads save text. If it is a readable save, writes it as the next
-   * revision and returns its state. A failed write still returns the state;
-   * the next save retries. Unreadable text returns `{ ok: false }`, and a
-   * newer revision in storage refuses the import as a save is refused
-   * (`{ ok: false, stale: true }`); neither writes anything.
+   * Reads save text, the rewrite's or the game as built's. If it is readable,
+   * writes it as the next revision and returns its state. A failed write
+   * still returns the state; the next save retries. Otherwise nothing is
+   * written, and the refusal says why.
    */
   importText(text: string): ImportResult;
 }
@@ -68,7 +90,7 @@ export interface SaveStore {
 /** `failed`: storage threw (full, or blocked); nothing was claimed, so a later save retries. */
 export type SaveResult = 'saved' | 'unchanged' | 'stale' | 'failed';
 
-export type ImportResult = { readonly ok: true; readonly state: GameState } | { readonly ok: false; readonly stale?: true };
+export type ImportResult = { readonly ok: true; readonly state: GameState } | { readonly ok: false; readonly refusal: Refusal };
 
 /** A blob's `revision` field as a number, or 0 if it is missing or not one. */
 const revisionOf = (r: unknown): number => (typeof r === 'number' && Number.isFinite(r) ? r : 0);
@@ -91,7 +113,7 @@ export function createSaveStore(storage: SaveStorage, { now = Date.now }: SaveSt
   const content = (state: GameState): string => JSON.stringify(encode({ ...state, clock: null }));
 
   const blobText = (state: GameState, rev: number): string => {
-    const blob: SaveBlob = { version: SAVE_VERSION, revision: rev, savedAt: now(), state: encode(state) };
+    const blob: SaveBlob = { format: FORMAT, version: SAVE_VERSION, revision: rev, savedAt: now(), state: encode(state) };
     return JSON.stringify(blob);
   };
 
@@ -107,26 +129,36 @@ export function createSaveStore(storage: SaveStorage, { now = Date.now }: SaveSt
     return true;
   };
 
+  /** The game as built's save, imported, or null when there is none it can read. Its key is only read. */
+  const loadBuilt = (): GameState | null => {
+    const text = storage.getItem(BUILT_KEY);
+    if (text === null) return null;
+    try {
+      return read(text).state;
+    } catch (e) {
+      if (e instanceof Refused) return null;
+      throw e;
+    }
+  };
+
   return {
     load() {
       const text = storage.getItem(SAVE_KEY);
-      if (text === null) return null;
+      if (text === null) return loadBuilt();
       try {
         const loaded = read(text);
         revision = loaded.revision;
         last = content(loaded.state);
         return loaded.state;
       } catch (e) {
-        if (!(e instanceof Unreadable)) throw e;
+        if (!(e instanceof Refused)) throw e;
         // This tab has seen that revision, so starting fresh may write past it.
         revision = revisionIn(text);
         return null;
       }
     },
     save(state) {
-      if (revisionIn(storage.getItem(SAVE_KEY)) > revision) {
-        return 'stale';
-      }
+      if (revisionIn(storage.getItem(SAVE_KEY)) > revision) return 'stale';
       if (content(state) === last) return 'unchanged';
       return write(state) ? 'saved' : 'failed';
     },
@@ -136,12 +168,10 @@ export function createSaveStore(storage: SaveStorage, { now = Date.now }: SaveSt
       try {
         state = read(text).state;
       } catch (e) {
-        if (e instanceof Unreadable) return { ok: false };
+        if (e instanceof Refused) return { ok: false, refusal: e.refusal };
         throw e;
       }
-      if (revisionIn(storage.getItem(SAVE_KEY)) > revision) {
-        return { ok: false, stale: true };
-      }
+      if (revisionIn(storage.getItem(SAVE_KEY)) > revision) return { ok: false, refusal: 'stale' };
       write(state);
       return { ok: true, state };
     },

@@ -3288,3 +3288,30 @@ Not pace-moving: no `TUNING`, routing or production change. The pace runner wasn
 - **`focusHoney` takes a `GameState`,** like `focusHoneyGain`.
 - **`cellGains` is gone.** Nothing used it; `cellGainsWithin` with an `Infinity` budget routes every cell at once, and its doc now says so.
 - **The next pass is asked for in an effect.** `App` called `requestAnimationFrame` while rendering. It now renders a `NextFrame` (`src/ui/NextFrame.tsx`) while the preview is still routing, which bumps `gainsTick` from an effect on the next frame and cancels it if unmounted first. `App` stays hook-free, so tests that call it as a function are unchanged. Tests: `src/ui/next-frame.dom.test.tsx`.
+
+## Rewrite 01: Foundation
+
+The first chunk of the rewrite (ADRs 0016 and 0017, `docs/spec/01-foundation.md`). From here on a spec number names a rewrite spec in `docs/spec/`; the sections above name the game as built's, now in `docs/built/spec/`.
+
+### Foundation: the ground cleared, the kernel carried, a save of its own
+
+**Built**:
+- **The ground cleared.** Every module, test, fixture and script of a cut system is deleted, with `npm run measure`, the searching player and `searching-guards.yml`. The game as built is recovered from the `built-final` tag.
+- **The kernel**, cut from what it served: `planets.ts`, `tuning.ts` (the cadence's numbers and the level tables only), `history.ts`, `state.ts`, `habits.ts` and `habit-lookups.ts`, `plan.ts`, `focus.ts` and `breather.ts` (the accounting only), `levels.ts`, `almanac.ts`, `action.ts`, `permits.ts`, `engine.ts`. Time passes through `advance(state, seconds, mode)`; credited and breather time is handed to `play(state, seconds)` (`src/engine/play.ts`), a stub until chunk 02. In tending, `advance` changes nothing but the clock.
+- **Trust.** Visible focus is credited at once. Hidden time past the plan, or in an untimed session a hidden stretch over `TUNING.awayStretch`, is held as `honesty: { seconds, planets }`: Working credits and plays it, Not working drops it. A breather plays at `TUNING.breather` and credits nothing.
+- **The save** (`src/save/`): key `mindhive.hive`, envelope `{ format: 'hive', version: 1, revision, savedAt, state }`, no migrations yet. `built-import.ts` imports a version 30 built save on first start or from the import box, keeping what the spec's table keeps and recording `deeds`; `mindhive.save` is only ever read. An older built save is refused as `Built save is too old · open it in the game as built first`.
+- **The fixture** `src/save/fixtures/built-v30.save.json`: `src/fixtures/citrinitas-heart.save.json` (version 29) loaded by the game at `built-final`, given three days of sessions and breathers so the Almanac has something to sum (an intention on h1, a session per habit and one with none each day), and saved at version 30.
+- **The UI**: the ledger (`Honey · 0`), the Heart (`HeartMap.tsx`), the Almanac with its day view, and the save controls; the stale-tab guard (`tab.ts`, `host.ts`, `notifier.ts`) as it was.
+- **The pace runner frame**: `src/pace/{run,gaps,format}.ts` and `scripts/pace.ts --hours <n>`. One plain player: 50-minute sessions, each breather taken in full, a tending step that does nothing. `MILESTONES` is empty. Slow tests are named `*.pace.test.ts`.
+- **Words** (`src/words.test.ts`): no file name, identifier, string or comment under `src/`, `scripts/` or `index.html` uses a cut word (glyph, sigil, qi, route, tint, zodiac, decan, Dignity, Hour as a planet, arc, sanctum, Stone), whole words split at camelCase; and no component's copy uses a word the philosophy bans or an exclamation mark.
+- **Docs moved** as the spec's table says. The game as built's `GLOSSARY.md`, `PRODUCT.md`, `docs/spec/` and `docs/design/` are now under `docs/built/`. **Entries above name them at their old paths: read `GLOSSARY.md`, `PRODUCT.md`, `docs/spec/…` and `docs/design/…` there as `docs/built/GLOSSARY.md`, `docs/built/PRODUCT.md`, `docs/built/spec/…` and `docs/built/design/…`.** `PRODUCT.md` is rewritten for the rewrite.
+
+**Improvised**:
+- **The envelope carries `format: 'hive'`.** The built game's versions run 1–30 and the rewrite's start at 1, so a version alone can't tell them apart. An envelope without `format` is read as the game as built's. Spec 01 now says so.
+- **An archived habit is restored as the game as built restored it**: only onto a planet that has held no habit since the bivouac. Until the bivouac returns (spec 06), a habit archived in the rewrite stays archived; one imported archived onto a free planet may be restored.
+- **`honey` is in the state** as a Decimal at zero, so the ledger has its number from the first screen. Nothing makes it until chunk 02.
+- **The plain player presses End at its plan.** Overrun is on by default, so a 50-minute session would otherwise run on to 180 minutes.
+- **The shells fallen** are the built hive's planetary and zodiacal shells whose cells are open, by their names in the built save.
+- **The cut-word test's exceptions**: `built-import.ts` and its test, which read the built save by its own field names, and the deed `stonesMade`, which spec 01 names. The copy test reads string literals and JSX text with a small lexer: TypeScript 7 ships no JS compiler API.
+
+Pace (`npm run pace`, 10h): 12 sessions, 12 breathers, no milestones yet, so the whole run is one flat stretch, 0.0h → 10.0h. Tending never changed the game. `src/pace/run.pace.test.ts` pins the plain player's cadence over 40h.
