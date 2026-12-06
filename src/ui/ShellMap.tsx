@@ -2,11 +2,13 @@
  * The map (spec 02, Drawing it): Lilith's ground and the hive's on one plate.
  * Held ground is engraved, a double gold line; the shell's is broken, dim,
  * inverted line work. A deposit carries one hatch for ×4 and two for ×8.
- * Lilith's heart is marked from the first frame. Clicking a cell selects it
- * for the Inspector; the selected cell is drawn inset.
+ * Lilith's heart is marked from the first frame, and shown fallen once taken.
+ * Each shell cell on the front draws its hold as a ring mark round its rim in
+ * the shell hue, cut with warm notches while struck. Clicking a cell selects
+ * it for the Inspector; the selected cell is drawn inset.
  */
 import type { Signal } from '@preact/signals';
-import { HEART, LILITH_HEART, mapCells, type GameState, type Place } from '../engine/engine';
+import { front, fullShellHold, HEART, LILITH_HEART, mapCells, notches, shellRecovery, strikes, type Cell, type GameState, type Place } from '../engine/engine';
 import { cellLine } from './inspect';
 
 /** A cell's radius, centre to corner, in map units. */
@@ -47,12 +49,41 @@ function Hatches({ count }: { count: number }) {
   );
 }
 
+/** The rim mark's radius, and the reach of a notch across it. */
+const RIM = R * 0.8;
+const NOTCH_IN = R * 0.66;
+const NOTCH_OUT = R * 0.94;
+/** Degrees between notches, cut back from the head of the hold. */
+const NOTCH_GAP = 14;
+
+/**
+ * A front shell cell's hold, a ring round its rim from the top clockwise
+ * (full ring = full hold), and the strike's notches at its head.
+ */
+function Hold({ cell, at, strike }: { cell: Cell; at: string; strike: number | undefined }) {
+  const share = Math.max(0, Math.min(1, cell.hold.toNumber() / fullShellHold(at).toNumber()));
+  const count = strike === undefined ? 0 : notches(strike, shellRecovery(at));
+  const head = share * 360 - 90;
+  return (
+    <>
+      <circle class="rim" r={RIM} pathLength={1} stroke-dasharray={`${Math.round(share * 1000) / 1000} 1`} transform="rotate(-90)" />
+      {Array.from({ length: count }, (_, i) => {
+        const a = ((head - i * NOTCH_GAP) * Math.PI) / 180;
+        const [c, s] = [Math.cos(a), Math.sin(a)];
+        return <line key={i} class="notch" x1={(c * NOTCH_IN).toFixed(2)} y1={(s * NOTCH_IN).toFixed(2)} x2={(c * NOTCH_OUT).toFixed(2)} y2={(s * NOTCH_OUT).toFixed(2)} />;
+      })}
+    </>
+  );
+}
+
 export interface ShellMapProps {
   state: GameState;
   selected: Signal<string | null>;
 }
 
 export function ShellMap({ state, selected }: ShellMapProps) {
+  const onFront = new Set(front(state));
+  const struck = strikes(state);
   return (
     <svg class="map" viewBox={VIEW} role="group" aria-label="The map">
       {PLACES.map((p) => {
@@ -76,12 +107,13 @@ export function ShellMap({ state, selected }: ShellMapProps) {
             {held && <polygon class="engraving" points={INNER} />}
             {p.key === HEART && <polygon class="heart" points={CORE} />}
             {p.key === LILITH_HEART && (
-              <g class="lilith-heart">
+              <g class={held ? 'lilith-heart fallen' : 'lilith-heart'}>
                 <polygon points={INNER} />
                 <polygon points={CORE} />
               </g>
             )}
             <Hatches count={hatches} />
+            {onFront.has(p.key) && <Hold cell={cell} at={p.key} strike={struck[p.key]} />}
             {selected.value === p.key && <polygon class="inset" points={INSET} />}
           </g>
         );

@@ -117,6 +117,26 @@
   stroke-dasharray: none;
 }
 
+/* Fallen: her heart taken, its marks dimmed and whole. */
+.map .lilith-heart.fallen polygon {
+  stroke-dasharray: none;
+  opacity: 0.4;
+}
+
+/* The contest: a front shell cell's hold round its rim in the shell's hue, cut with the hive's warm notches while struck. */
+.map .rim {
+  fill: none;
+  stroke: var(--shell);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+
+.map line.notch {
+  stroke: var(--hive);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
 /* A deposit: denser engraving, a hatch per step of richness. */
 .map .hatch {
   stroke-width: 1;

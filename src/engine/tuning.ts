@@ -56,4 +56,16 @@ export const TUNING = {
    * `honey`/s × the cell's yield.
    */
   harvest: { perCell: 4, honey: 0.03 },
+  /**
+   * The strike (spec 02): each soldier strikes `perSoldier` hold/s, and the
+   * three best front cells take `shares` of it.
+   */
+  strike: { perSoldier: 1, shares: [0.6, 0.25, 0.15] as readonly number[] },
+  /** Recovery (spec 02): the shell's cells recover `shell` of their full hold per second, up to it. */
+  recovery: { shell: 0.002 },
+  /**
+   * Notches (spec 02, The contest): a struck cell's strike ÷ recovery up to
+   * `held` cuts one, up to `slow` two, past it three.
+   */
+  notches: { held: 1, slow: 3 },
 };

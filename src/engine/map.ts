@@ -60,6 +60,23 @@ export const LILITH_HEART = place(COLUMNS - 1, HEART_ROW).key;
 
 export const mapCells = (): readonly Place[] => PLACES;
 
+/** Every cell's key on Lilith's ground. */
+const ON_MAP = new Set(PLACES.map((p) => p.key));
+const STEPS = [
+  [1, 0],
+  [1, -1],
+  [0, -1],
+  [-1, 0],
+  [-1, 1],
+  [0, 1],
+] as const;
+
+/** The cells beside `key` that are on the map. */
+export function neighbours(key: string): readonly string[] {
+  const { q, r } = axialOf(key);
+  return STEPS.map(([dq, dr]) => keyOf(q + dq, r + dr)).filter((k) => ON_MAP.has(k));
+}
+
 /** The distance in cells between two keys. */
 export function distance(a: string, b: string): number {
   const x = axialOf(a);
