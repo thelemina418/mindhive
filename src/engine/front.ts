@@ -3,9 +3,9 @@
  * the hive's, the soldiers' strike on the best of them, and how a struck
  * cell reads against its recovery. Pure.
  */
-import { fullShellHold, HEART, LILITH_HEART, depthOf, neighbours, type Cell } from './map';
+import { distance, fullShellHold, HEART, LILITH_HEART, depthOf, neighbours, type Cell } from './map';
 import { TUNING } from './tuning';
-import type { GameState } from './state';
+import type { GameState, Push } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -31,20 +31,44 @@ export interface FrontCell {
   hold: number;
 }
 
+/** A front cell's key under a push: the strike goes to the lowest first (spec 04, Orders). */
+export type PushKey = (key: string) => number;
+
 /**
- * The strike on `front` by `soldiers`: the default push, wide (shallowest
- * first, then the cell nearest to falling, then by key), the best three
- * taking `shares` of it. With fewer than three, the first takes the shares
- * of the cells missing, so the whole strike always lands.
+ * The push's key for each front cell of `cells` (spec 04, Orders): `wide`
+ * its depth; `deposits` the least, over the shell's deposits, of the distance
+ * to one less its yield ÷ 4 (the depth with no deposit left in the shell);
+ * `heart` its distance to Lilith's heart.
  */
-export function strikeOn(front: readonly FrontCell[], soldiers: number): { key: string; strike: number }[] {
+export function pushKey(cells: Cells, push: Push): PushKey {
+  if (push === 'wide') return depthOf;
+  if (push === 'heart') return (key) => distance(key, LILITH_HEART);
+  const deposits = Object.entries(cells).filter(([, c]) => c.side === 'shell' && c.yield > 1);
+  if (deposits.length === 0) return depthOf;
+  return (key) => Math.min(...deposits.map(([at, c]) => distance(key, at) - c.yield / 4));
+}
+
+/**
+ * The strike on `front` by `soldiers`, ranked by the push's key (`by`, the
+ * shallowest first by default: `wide`), then shallowest first, then the cell
+ * nearest to falling, then by key, the best three taking `shares` of it. With
+ * fewer than three, the first takes the shares of the cells missing, so the
+ * whole strike always lands.
+ */
+export function strikeOn(front: readonly FrontCell[], soldiers: number, by: PushKey = depthOf): { key: string; strike: number }[] {
   if (soldiers <= 0 || front.length === 0) return [];
-  const ranked = [...front].sort((a, b) => a.depth - b.depth || a.hold - b.hold || byKey(a.key, b.key));
+  const ranked = rank(front, by);
   const shares = TUNING.strike.shares;
   const n = Math.min(shares.length, ranked.length);
   const total = soldiers * TUNING.strike.perSoldier;
   const missing = shares.slice(n).reduce((s, x) => s + x, 0);
   return ranked.slice(0, n).map((c, i) => ({ key: c.key, strike: total * (shares[i]! + (i === 0 ? missing : 0)) }));
+}
+
+/** `front` in the strike's order: by the push's key, then depth, hold and key. */
+function rank<C extends FrontCell>(front: readonly C[], by: PushKey): C[] {
+  const keys = new Map(front.map((c) => [c.key, by(c.key)]));
+  return [...front].sort((a, b) => keys.get(a.key)! - keys.get(b.key)! || a.depth - b.depth || a.hold - b.hold || byKey(a.key, b.key));
 }
 
 /** A front cell of `cells` as the strike ranks it. */
@@ -60,9 +84,9 @@ export const strikableFront = <C extends FrontCell>(cells: Cells, soldiers: numb
     .filter((key) => judge(cells, key, soldiers).holdable)
     .map(as);
 
-/** The soldiers' strike per second on each cell they strike now, by `soldiers` of the hive's bees. */
-export function strikesBy(cells: Cells, soldiers: number): Record<string, number> {
-  return Object.fromEntries(strikeOn(strikableFront(cells, soldiers, (key) => frontCell(cells, key)), soldiers).map(({ key, strike }) => [key, strike]));
+/** The soldiers' strike per second on each cell they strike now, by `soldiers` of the hive's bees under `push`. */
+export function strikesBy(cells: Cells, soldiers: number, push: Push = 'wide'): Record<string, number> {
+  return Object.fromEntries(strikeOn(strikableFront(cells, soldiers, (key) => frontCell(cells, key)), soldiers, pushKey(cells, push)).map(({ key, strike }) => [key, strike]));
 }
 
 /** The hive's cells on the front in `cells`: every hive cell beside a shell cell, by key. */

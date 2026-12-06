@@ -64,7 +64,27 @@ export interface GameState {
   readonly map: ShellMap;
   /** The hive's life: its brood and the time played but not yet stepped. */
   readonly hive: HiveLife;
+  /** The orders the player sets in tending (spec 04, Orders): they act from the next played second. */
+  readonly orders: Orders;
 }
+
+/** The push (GLOSSARY.md, Push): which front cells the soldiers strike first. */
+export type Push = 'wide' | 'deposits' | 'heart';
+
+/** The pushes, in the order the orders panel offers them. */
+export const PUSHES: readonly Push[] = ['wide', 'deposits', 'heart'];
+
+/**
+ * The orders (spec 04, Orders): the caste mix, as the soldiers' share of the
+ * hatching in whole percent (0 to 100, in steps of 5), and the push.
+ */
+export interface Orders {
+  readonly soldiers: number;
+  readonly push: Push;
+}
+
+/** A new game's orders: the default caste mix (`TUNING.castes.soldiers`) and the push `wide`. */
+export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), push: 'wide' };
 
 /**
  * The hive's life (spec 02, The simulation): the brood, a fractional count of
@@ -74,10 +94,13 @@ export interface GameState {
  * changed hands each way (null if never), for the front's word. `cellsTaken`
  * and `cellsLost` count every cell that ever changed hands each way, and
  * `fellAt` is the step Lilith fell at (null while she stands), for the return
- * report.
+ * report. `soldierBrood` is the soldiers' share of the brood, a fractional
+ * count no greater than it: the hatching goes to the caste short of the
+ * orders' share (spec 04, Orders).
  */
 export interface HiveLife {
   readonly brood: number;
+  readonly soldierBrood: number;
   readonly carry: number;
   readonly played: number;
   readonly gained: number | null;
@@ -218,5 +241,6 @@ export const initialState = (seed = 0): GameState => ({
   grimoire: NO_GRIMOIRE,
   deeds: null,
   map: layOut(seed),
-  hive: { brood: TUNING.brood.start, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null },
+  orders: DEFAULT_ORDERS,
+  hive: { brood: TUNING.brood.start, soldierBrood: TUNING.brood.start * TUNING.castes.soldiers, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null },
 });

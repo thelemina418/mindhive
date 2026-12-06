@@ -187,6 +187,45 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The orders (spec 04, Orders): under the map, each readout in the ledger's form with its control beside it. */
+.orders {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 2rem;
+  margin: 0.5rem 0 0;
+}
+
+.order-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.75rem;
+}
+
+.order {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.order .name {
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  opacity: 0.72;
+}
+
+.orders .steps,
+.orders .choice {
+  display: flex;
+  gap: 0.2rem;
+}
+
+/* The chosen push: inset, one line inside its own rule. */
+.orders .choice button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--ground), inset 0 0 0 3px var(--gold);
+}
+
 .inspector {
   align-self: stretch;
   max-width: 30rem;

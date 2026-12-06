@@ -16,6 +16,8 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
       { concept: 'Heart', seen: false },
       { concept: 'Bee', seen: false },
       { concept: 'Caste', seen: false },
+      { concept: 'Order', seen: false },
+      { concept: 'Push', seen: false },
       { concept: 'Front', seen: false },
       { concept: 'Shell', seen: false },
       { concept: 'Lilith', seen: false },
@@ -28,7 +30,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     const read = acted(fresh, { type: 'readEntry', concept: 'Heart', at: 0 });
     expect(grimoireEntries(read).find((e) => e.concept === 'Heart')!.seen).toBe(true);
     expect(hasUnseen(read)).toBe(true);
-    const all = acted(read, ...(['Bee', 'Caste', 'Front', 'Shell', 'Lilith'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
+    const all = acted(read, ...(['Bee', 'Caste', 'Order', 'Push', 'Front', 'Shell', 'Lilith'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
     expect(hasUnseen(all)).toBe(false);
   });
 
@@ -103,6 +105,6 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     const at = 90 * MIN;
     const begun = acted(advanceTo(initialState(4), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 90, at: 0 });
     const ended = acted(advanceTo(begun, at), { type: 'endFocus', at }, { type: 'dismiss', at }, { type: 'takeBreather', at });
-    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Front', 'Stall', 'Deposit', 'Honey', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit']);
+    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Deposit', 'Honey', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit']);
   });
 });

@@ -49,7 +49,7 @@ export const TUNING = {
    * `hatch` bees/s plus `perCell` per cell the hive holds. Nothing caps it.
    */
   brood: { start: 400, hatch: 0.01, perCell: 0.0005 },
-  /** The default caste mix (spec 02): soldiers are the floor of bees × `soldiers`, workers the rest. */
+  /** The default caste mix (spec 02, spec 04 Orders): the soldiers' share of the hatching a new game's orders set. */
   castes: { soldiers: 0.35 },
   /**
    * Harvest (spec 02): at most `perCell` workers to a held cell, each making

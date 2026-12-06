@@ -5,7 +5,7 @@
  * compare against, each map cell's side and yield, the hive's life, the
  * return report's start and the Grimoire, which a type alone does not check.
  */
-import { CONCEPTS, FLAGGED, initialState, isPlanet, type GameState } from '../engine/engine';
+import { CONCEPTS, FLAGGED, initialState, isPlanet, isShare, PUSHES, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -89,6 +89,9 @@ const hiveFits = (hive: unknown): boolean =>
   typeof hive.brood === 'number' &&
   Number.isFinite(hive.brood) &&
   hive.brood >= 0 &&
+  typeof hive.soldierBrood === 'number' &&
+  hive.soldierBrood >= 0 &&
+  hive.soldierBrood <= hive.brood &&
   isCount(hive.carry) &&
   (hive.carry as number) < 1000 &&
   isCount(hive.played) &&
@@ -118,6 +121,9 @@ const grimoireFits = (grimoire: unknown): boolean =>
   Array.isArray(grimoire.flagged) &&
   grimoire.flagged.every((c) => (FLAGGED as readonly unknown[]).includes(c));
 
+/** Whether `orders` are the orders: a share of soldiers in its steps, and a push. */
+const ordersFit = (orders: unknown): boolean => isPlain(orders) && typeof orders.soldiers === 'number' && isShare(orders.soldiers) && (PUSHES as readonly unknown[]).includes(orders.push);
+
 /** Whether a decoded `state` has a game state's shape. */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
@@ -134,6 +140,7 @@ export function isGameState(state: unknown): state is GameState {
     hiveFits(s.hive) &&
     reportFits(s.report) &&
     grimoireFits(s.grimoire) &&
+    ordersFit(s.orders) &&
     (s.session.from === null || startFits(s.session.from))
   );
 }

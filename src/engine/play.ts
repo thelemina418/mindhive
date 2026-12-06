@@ -7,8 +7,8 @@
  * Pure.
  */
 import { add, D } from './num';
-import { castes, harvestOrder, harvestRate, hatchRate } from './hive';
-import { fallen, frontOf, hiveFrontOf, hiveRecovery, pushedOn, shellRecovery, standsFast, strikableFront, strikeOn, type FrontCell } from './front';
+import { castes, harvestOrder, harvestRate, hatchRate, hatchSoldiers } from './hive';
+import { fallen, frontOf, hiveFrontOf, hiveRecovery, pushedOn, pushKey, shellRecovery, standsFast, strikableFront, strikeOn, type FrontCell, type PushKey } from './front';
 import { depthOf, fullShellHold, LILITH_HEART, type Cell } from './map';
 import { TUNING } from './tuning';
 import type { GameState } from './state';
@@ -79,7 +79,8 @@ export function play(state: GameState, seconds: number): GameState {
   let carry = total - steps * STEP_MS;
   if (steps === 0) return { ...state, hive: { ...state.hive, carry } };
   const cells: Record<string, Cell> = { ...state.map.cells };
-  let { brood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
+  const share = state.orders.soldiers / 100;
+  let { brood, soldierBrood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
   let honey = state.honey;
   // What holds until ground changes hands: the harvest order, hatching, the cells worked and the hive's front.
   let order = harvestOrder(cells);
@@ -100,17 +101,23 @@ export function play(state: GameState, seconds: number): GameState {
   let soldiers = -1;
   let strikable: ShellCell[] = [];
   let recovery = 0;
+  // The push's key for each cell worth striking, kept with it: the deposits' depend on the ground.
+  let by: PushKey = () => 0;
   const arm = (): void => {
     const byKey = new Map(worked.map((c) => [c.key, c]));
     strikable = strikableFront(cells, soldiers, (key) => byKey.get(key)!);
+    const key = pushKey(cells, state.orders.push);
+    const keys = new Map(strikable.map((c) => [c.key, key(c.key)]));
+    by = (k) => keys.get(k)!;
     recovery = hiveRecovery(soldiers, hiveFront.length);
   };
   let workers = -1;
   let rate = D(0);
   for (let i = 0; i < steps; i++) {
     played++;
+    soldierBrood = hatchSoldiers(brood, soldierBrood, hatch, share);
     brood += hatch;
-    const bees = castes(Math.floor(brood));
+    const bees = castes(brood, soldierBrood);
     if (bees.workers !== workers) {
       workers = bees.workers;
       rate = D(harvestRate(order, workers));
@@ -121,7 +128,7 @@ export function play(state: GameState, seconds: number): GameState {
     }
     honey = add(honey, rate);
     const taken = new Set<string>();
-    for (const { key, strike } of strikeOn(strikable, soldiers)) {
+    for (const { key, strike } of strikeOn(strikable, soldiers, by)) {
       const c = strikable.find((s) => s.key === key)!;
       c.hold -= strike;
       if (c.hold <= 0) taken.add(key);
@@ -155,5 +162,5 @@ export function play(state: GameState, seconds: number): GameState {
     survey();
   }
   writeBack(cells, worked, held);
-  return { ...state, honey, map: { ...state.map, cells }, hive: { brood, carry, played, gained, lost, cellsTaken, cellsLost, fellAt } };
+  return { ...state, honey, map: { ...state.map, cells }, hive: { brood, soldierBrood, carry, played, gained, lost, cellsTaken, cellsLost, fellAt } };
 }

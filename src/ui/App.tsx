@@ -13,6 +13,7 @@ import { Reports } from './ReturnReport';
 import { Opening } from './Opening';
 import { BreatherNote } from './BreatherNote';
 import { Grimoire } from './Grimoire';
+import { Orders } from './Orders';
 import { listenForSheetDismissal, type BeginDraft } from './BeginFocusDialog';
 
 /** The view on screen: the hive, or the Almanac or the Grimoire once disclosed. */
@@ -36,7 +37,7 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
 /**
  * The screen, after the Opening has been seen once: the session bar, the
  * ledger with the Goal beneath it, the map of the hive and Lilith with the
- * Inspector beneath it once a cell is clicked, and the Almanac once disclosed,
+ * orders beneath it (spec 04) and the Inspector once a cell is clicked, and the Almanac once disclosed,
  * with the save controls and the Settings in it, and the Grimoire with it
  * (spec 03, Disclosure). The save controls also
  * take a save exported from the game as built (ADR 0017). In focus the hive
@@ -104,6 +105,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
       ) : (
         <main class="hive">
           <ShellMap state={s} selected={selected} wall={wall} />
+          <Orders state={s} dispatch={dispatch} now={now} />
           {selected.value !== null && (
             <aside class="inspector" aria-label="Inspector">
               {inspectorLines(s, selected.value).map((line) => (

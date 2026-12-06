@@ -68,7 +68,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     const { root, redraw } = draw(signal(afterFirstSession()), () => {});
     await click(buttonNamed(root, 'Grimoire'));
     redraw();
-    expect(titles(root)).toEqual(['The Opening', 'Heart', 'Bee', 'Caste', 'Front', 'Honey', 'Shell', 'Lilith', 'Focus session']);
+    expect(titles(root)).toEqual(['The Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Shell', 'Lilith', 'Focus session']);
   });
 
   it('marks unread entries and the view with one quiet dot, cleared as each is read, across a reload', async () => {
@@ -92,7 +92,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     const second = draw(again.state, again.dispatch, b.now, signal<View>('grimoire'));
     expect(dotted(second.root)).toBe(true);
     expect(buttonNamed(second.root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
-    for (const title of ['Bee', 'Caste', 'Front', 'Honey', 'Shell', 'Lilith', 'Focus session']) {
+    for (const title of ['Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Shell', 'Lilith', 'Focus session']) {
       await click(buttonNamed(second.root, title));
       second.redraw();
     }
