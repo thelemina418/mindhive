@@ -14,6 +14,8 @@ export interface AppProps {
   state: ReadonlySignal<GameState>;
   dispatch: (action: Action) => void;
   now: () => number;
+  /** The wall clock (ms) the bees on the map move by; `now` when not given. Differs from `now` only under `?speed`. */
+  wall?: () => number;
   view: Signal<View>;
   /** The cell clicked into the Inspector, or null. */
   selected: Signal<string | null>;
@@ -28,7 +30,7 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0 || s
  * beneath it once a cell is clicked, the Almanac once disclosed, and the save controls, which also take a save
  * exported from the game as built (ADR 0017).
  */
-export function App({ state, dispatch, now, view, selected, saves }: AppProps) {
+export function App({ state, dispatch, now, wall = now, view, selected, saves }: AppProps) {
   const s = state.value;
   const almanac = showsAlmanac(s);
   const screen = almanac ? view.value : 'hive';
@@ -66,7 +68,7 @@ export function App({ state, dispatch, now, view, selected, saves }: AppProps) {
         </section>
       ) : (
         <main class="hive">
-          <ShellMap state={s} selected={selected} />
+          <ShellMap state={s} selected={selected} wall={wall} />
           {selected.value !== null && (
             <aside class="inspector" aria-label="Inspector">
               {inspectorLines(s, selected.value).map((line) => (

@@ -161,6 +161,20 @@
   stroke-width: 1.4;
 }
 
+/* The bees: each dot a bee at its post, in the hive's hue. They never take a click from the cell beneath. */
+.map .bee {
+  fill: var(--hive);
+  stroke: none;
+  pointer-events: none;
+}
+
+/* Past 160 bees, what one dot stands for, under the map. */
+.dot-scale {
+  margin: 0.25rem 0 0;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
 .inspector {
   align-self: stretch;
   max-width: 30rem;
