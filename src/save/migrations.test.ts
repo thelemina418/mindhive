@@ -5,6 +5,7 @@ import { envelopeSeed } from './migrations';
 import { importBuilt } from './built-import';
 import { advanceTo, bees, initialState, layOut, returnReport, type GameState, type ReportStart } from '../engine/engine';
 import { acted, focusing } from '../engine/cadence.test-helper';
+import { saved } from '../engine/plan-edits.test-helper';
 
 const MIN = 60_000;
 import { BUILT_V30, fakeStorage, KEY, played } from './store.test-helper';
@@ -35,7 +36,7 @@ describe('version 2 of the save: the map', () => {
   it('round-trips a map exactly, holds included', () => {
     const state = { ...played, map: initialState(99).map };
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(7);
+    expect(JSON.parse(text).version).toBe(8);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
@@ -271,6 +272,48 @@ describe('version 7 of the save: the buildings', () => {
     ];
     for (const state of wrong) {
       const text = JSON.stringify({ format: 'hive', version: 7, revision: 1, savedAt: 0, state: encode(state) });
+      expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
+    }
+  });
+});
+
+describe('version 8 of the save: strength', () => {
+  /** `state` as version 7 saved it: no strength. */
+  const v7 = (state: GameState) => {
+    const { strength: _, ...rest } = state;
+    return JSON.stringify({ format: 'hive', version: 7, revision: 1, savedAt: 0, state: encode(rest) });
+  };
+
+  it('migrates a version 7 save to no levels and no points bought, the rest as it was', () => {
+    const ended = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
+    const loaded = createSaveStore(fakeStorage({ [KEY]: v7(ended) })).load()!;
+    expect(loaded.strength).toEqual({ levels: { brood: 0, stingers: 0, wax: 0 }, points: 0 });
+    expect(loaded).toEqual(ended);
+    // The report owed reads no strength.
+    expect(returnReport(loaded)).toEqual(returnReport(ended));
+  });
+
+  it('round-trips the levels held exactly', () => {
+    const at = 50 * MIN;
+    const state = acted(saved(50), { type: 'buyLevel', kind: 'stingers', at }, { type: 'buyLevel', kind: 'stingers', at });
+    expect(state.strength.levels.stingers).toBe(2);
+    const text = createSaveStore(fakeStorage()).exportText(state);
+    expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
+  });
+
+  it('refuses strength of the wrong shape', () => {
+    const fresh = initialState();
+    const levels = fresh.strength.levels;
+    const wrong: GameState[] = [
+      { ...fresh, strength: { ...fresh.strength, levels: { ...levels, stingers: -1 } } },
+      { ...fresh, strength: { ...fresh.strength, levels: { ...levels, wax: 0.5 } } },
+      { ...fresh, strength: { ...fresh.strength, levels: { brood: 0, stingers: 0 } as never } },
+      { ...fresh, strength: { ...fresh.strength, points: -1 } },
+      { ...fresh, strength: { ...fresh.strength, points: 1.5 } },
+      { ...fresh, strength: undefined as never },
+    ];
+    for (const state of wrong) {
+      const text = JSON.stringify({ format: 'hive', version: 8, revision: 1, savedAt: 0, state: encode(state) });
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
     }
   });

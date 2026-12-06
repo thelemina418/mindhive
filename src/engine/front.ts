@@ -62,14 +62,15 @@ function pushAlone(cells: Cells, push: Push): PushKey {
  * shallowest first by default: `wide`), then shallowest first, then the cell
  * nearest to falling, then by key, the best three taking `shares` of it. With
  * fewer than three, the first takes the shares of the cells missing, so the
- * whole strike always lands.
+ * whole strike always lands. Each soldier strikes `each` per second
+ * (`strikePerSoldier`, with the hive's stingers).
  */
-export function strikeOn(front: readonly FrontCell[], soldiers: number, by: PushKey = depthOf): { key: string; strike: number }[] {
+export function strikeOn(front: readonly FrontCell[], soldiers: number, by: PushKey = depthOf, each: number = TUNING.strike.perSoldier): { key: string; strike: number }[] {
   if (soldiers <= 0 || front.length === 0) return [];
   const ranked = rank(front, by);
   const shares = TUNING.strike.shares;
   const n = Math.min(shares.length, ranked.length);
-  const total = soldiers * TUNING.strike.perSoldier;
+  const total = soldiers * each;
   const missing = shares.slice(n).reduce((s, x) => s + x, 0);
   return ranked.slice(0, n).map((c, i) => ({ key: c.key, strike: total * (shares[i]! + (i === 0 ? missing : 0)) }));
 }
@@ -93,9 +94,9 @@ export const strikableFront = <C extends FrontCell>(cells: Cells, soldiers: numb
     .filter((key) => judge(cells, key, soldiers, buildings).holdable)
     .map(as);
 
-/** The soldiers' strike per second on each cell they strike now, by `soldiers` of the hive's bees under `push`, pulled toward `rally`, with `buildings` standing. */
-export function strikesBy(cells: Cells, soldiers: number, push: Push = 'wide', rally: string | null = null, buildings: Buildings = {}): Record<string, number> {
-  return Object.fromEntries(strikeOn(strikableFront(cells, soldiers, (key) => frontCell(cells, key), buildings), soldiers, pushKey(cells, push, rally)).map(({ key, strike }) => [key, strike]));
+/** The soldiers' strike per second on each cell they strike now, by `soldiers` of the hive's bees each striking `each` under `push`, pulled toward `rally`, with `buildings` standing. */
+export function strikesBy(cells: Cells, soldiers: number, push: Push = 'wide', rally: string | null = null, buildings: Buildings = {}, each: number = TUNING.strike.perSoldier): Record<string, number> {
+  return Object.fromEntries(strikeOn(strikableFront(cells, soldiers, (key) => frontCell(cells, key), buildings), soldiers, pushKey(cells, push, rally), each).map(({ key, strike }) => [key, strike]));
 }
 
 /** The hive's cells on the front in `cells`: every hive cell beside a shell cell, by key. */

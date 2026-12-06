@@ -14,6 +14,7 @@ import { setCastes, setPush } from './orders';
 import { setRally } from './rally';
 import { editPlan } from './plan-edits';
 import { moveBuilding, takeDown } from './building-moves';
+import { buyLevel } from './buying';
 import type { Action } from './action';
 import type { GameState, Mode } from './state';
 
@@ -38,6 +39,8 @@ export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type P
 export { breatherLength } from './breather';
 export { heldGround, returnReport, reportStart, toHeart, type ReportLine, type ReportLineKind } from './report';
 export { goal } from './goal';
+export { levelPrice, strengthFactor, strikePerSoldier } from './strength';
+export { mayBuyLevel, ON_SALE, showsStrength, strengthReadout, type LevelReadout, type OnSale, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
 export { CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry } from './grimoire';
@@ -106,6 +109,8 @@ export function apply(state: GameState, action: Action): GameState {
       return moveBuilding(state, action.from, action.to);
     case 'takeDown':
       return takeDown(state, action.cell);
+    case 'buyLevel':
+      return buyLevel(state, action.kind);
   }
 }
 

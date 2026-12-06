@@ -6,6 +6,7 @@
 import { D, mul, type Num } from './num';
 import { depthOf, HEART, neighbours, type Cell } from './map';
 import { byKey, hiveFrontOf, strikesBy } from './front';
+import { strikePerSoldier } from './strength';
 import { TUNING } from './tuning';
 import type { Buildings, GameState } from './state';
 
@@ -50,8 +51,9 @@ export const hatchSoldiers = (brood: number, soldierBrood: number, hatched: numb
 /** The hive's bees now. */
 export const bees = (state: GameState): Bees => castes(state.hive.brood, state.hive.soldierBrood);
 
-/** The soldiers' strike per second on each cell they strike now. */
-export const strikes = (state: GameState): Record<string, number> => strikesBy(state.map.cells, bees(state).soldiers, state.orders.push, state.orders.rally, state.buildings);
+/** The soldiers' strike per second on each cell they strike now, the hive's stingers included. */
+export const strikes = (state: GameState): Record<string, number> =>
+  strikesBy(state.map.cells, bees(state).soldiers, state.orders.push, state.orders.rally, state.buildings, strikePerSoldier(state.strength));
 
 /** A held cell as workers take posts on it: its worth, the yield a worker makes there, and how many workers it takes. */
 export interface Worked {

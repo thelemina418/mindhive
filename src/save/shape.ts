@@ -3,9 +3,10 @@
  * `initialState()` (so every cell of the map is present), the habits,
  * history, plan and deeds on their own, since a fresh game has none to
  * compare against, each map cell's side and yield, the hive's life, the
- * return report's start and the Grimoire, which a type alone does not check.
+ * return report's start, the Grimoire and strength, which a type alone does
+ * not check.
  */
-import { BUILDING_KINDS, CONCEPTS, FLAGGED, HEART, initialState, isPlanet, isShare, PUSHES, TUNING, type GameState } from '../engine/engine';
+import { BUILDING_KINDS, CONCEPTS, FLAGGED, HEART, initialState, isPlanet, isShare, PUSHES, STRENGTH_KINDS, TUNING, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -152,6 +153,10 @@ const buildPlanFits = (plan: unknown): boolean =>
   isCount(plan.next) &&
   (plan.next as number) < Math.max(1, plan.kinds.length);
 
+/** Whether `strength` is a whole level of each kind and a whole count of points bought. */
+const strengthFits = (strength: unknown): boolean =>
+  isPlain(strength) && isPlain(strength.levels) && STRENGTH_KINDS.every((k) => isCount((strength.levels as Plain)[k])) && isCount(strength.points);
+
 /** Whether a decoded `state` has a game state's shape. */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
@@ -171,6 +176,7 @@ export function isGameState(state: unknown): state is GameState {
     ordersFit(s.orders, s.map.cells) &&
     buildingsFit(s.buildings, s.map.cells) &&
     buildPlanFits(s.buildPlan) &&
+    strengthFits(s.strength) &&
     (s.session.from === null || startFits(s.session.from))
   );
 }

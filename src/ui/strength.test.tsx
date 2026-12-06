@@ -1,0 +1,115 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it } from 'vitest';
+import { render } from 'preact';
+import { signal } from '@preact/signals';
+import { App, type View } from './App';
+import { createHost } from './host';
+import { advanceTo, apply, initialState, strikes, type Action } from '../engine/engine';
+
+const MIN = 60_000;
+
+/**
+ * The App drawn through a host on a fake clock, on the first screen with a
+ * Writing habit (h1) and the build plan emptied, so the honey a session makes
+ * is saved for strength.
+ */
+function play() {
+  let t = 0;
+  const steps: Action[] = [
+    { type: 'seeOpening', at: 0 },
+    { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 },
+    ...[0, 0, 0].map((): Action => ({ type: 'removeFromPlan', index: 0, at: 0 })),
+  ];
+  const host = createHost(steps.reduce(apply, advanceTo(initialState(), 0)), t);
+  const root = document.createElement('div');
+  document.body.append(root);
+  const selected = signal<string | null>(null);
+  const draw = () =>
+    render(
+      <App
+        state={host.state}
+        dispatch={host.dispatch}
+        now={() => t}
+        view={signal<View>('hive')}
+        selected={selected}
+        saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }}
+      />,
+      root,
+    );
+  draw();
+  return {
+    host,
+    root,
+    selected,
+    /** A focus session of `minutes` played, ended and its report closed: back in tending. */
+    session(minutes: number) {
+      host.dispatch({ type: 'beginFocus', habit: 'h1', minutes, at: t });
+      this.pass(minutes * MIN);
+      host.dispatch({ type: 'endFocus', at: t });
+      host.dispatch({ type: 'dismiss', at: t });
+      this.pass(16);
+    },
+    pass(ms: number) {
+      t += ms;
+      host.frame(t);
+      draw();
+    },
+  };
+}
+
+const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
+const panel = (root: Element) => root.querySelector('[aria-label="Strength"]');
+const rows = (root: Element) => [...(panel(root)?.querySelectorAll('.strength-readout') ?? [])].map((r) => text(r));
+const buttons = (root: Element) => [...(panel(root)?.querySelectorAll('button') ?? [])].map((b) => [text(b), (b as HTMLButtonElement).disabled] as const);
+const honey = (root: Element) => text(root.querySelector('.ledger'));
+
+afterEach(() => {
+  document.body.innerHTML = '';
+});
+
+describe('the strength panel (spec 05, UI)', () => {
+  it('appears once the first level can be afforded', () => {
+    const app = play();
+    app.session(10);
+    // Ten minutes save about 240 honey, twenty about 830: the first stingers level costs 500.
+    expect(panel(app.root)).toBeNull();
+    app.session(10);
+    expect(panel(app.root)).not.toBeNull();
+    expect(rows(app.root)).toEqual(['Stingers · 0 · strike ×1.5 · 145 → 217.5/s']);
+    expect(buttons(app.root)).toEqual([['500 honey', false]]);
+  });
+
+  it('buys a level with a click: the level and readout rise, and the ledger’s honey falls by the price', () => {
+    const app = play();
+    app.session(20);
+    expect(honey(app.root)).toMatch(/^Honey · 828 /);
+    panel(app.root)!.querySelector('button')!.click();
+    app.pass(16);
+    expect(app.host.state.value.strength.levels.stingers).toBe(1);
+    expect(rows(app.root)).toEqual(['Stingers · 1 · strike ×1.5 · 217.5 → 326.2/s']);
+    expect(honey(app.root)).toMatch(/^Honey · 328 /);
+    // The next level costs 1 250: drawn disabled, the panel kept.
+    expect(buttons(app.root)).toEqual([['1 250 honey', true]]);
+  });
+
+  it('draws every button disabled in focus', () => {
+    const app = play();
+    app.session(20);
+    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 20 * MIN + 16 });
+    app.pass(16);
+    expect(buttons(app.root)).toEqual([['500 honey', true]]);
+  });
+
+  it('strikes with the stingers in the Inspector’s strike line', () => {
+    const app = play();
+    app.session(20);
+    panel(app.root)!.querySelector('button')!.click();
+    app.pass(16);
+    const [key, strike] = Object.entries(strikes(app.host.state.value)).sort((a, b) => b[1] - a[1])[0]!;
+    // The lead cell takes 0.75 of the strike with two cells struck: 145 × 1.5 × 0.75.
+    expect(strike).toBeCloseTo(163.125, 9);
+    app.selected.value = key;
+    app.pass(16);
+    expect(text(app.root.querySelector('.inspector'))).toContain('Struck 163.1/s');
+  });
+});

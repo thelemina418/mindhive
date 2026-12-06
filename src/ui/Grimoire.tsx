@@ -70,7 +70,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Honey: {
     title: 'Honey',
-    body: ['The hive’s one currency. Workers make it on the ground the hive holds, each cell’s honey multiplied by its yield. It is made only during focus sessions and breathers, and spent on buildings.'],
+    body: ['The hive’s one currency. Workers make it on the ground the hive holds, each cell’s honey multiplied by its yield. It is made only during focus sessions and breathers, and spent on buildings and strength.'],
   },
   Building: {
     title: 'Building',
@@ -95,6 +95,17 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Allowance: {
     title: 'Allowance',
     body: [`The points standing buildings may cost in all: ${TUNING.allowance} for now. A rarer kind costs more. While the plan’s next kind would cost more than is free, it waits.`],
+  },
+  Strength: {
+    title: 'Strength',
+    body: [
+      `What honey buys the hive in tending, one level at a time. Each level of a kind multiplies its effect by a fixed factor, and each costs more than the last: ×${TUNING.strength.stingers.growth} the price before. A level acts from the next second played.`,
+      'Nothing is sold back. A swarm clears it.',
+    ],
+  },
+  Stingers: {
+    title: 'Stingers',
+    body: [`A kind of strength. Each level multiplies every soldier’s strike by ×${TUNING.strength.stingers.factor}, so the cells the soldiers strike fall sooner. The first costs ${TUNING.strength.stingers.price} honey.`],
   },
   Shell: {
     title: 'Shell',

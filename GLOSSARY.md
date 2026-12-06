@@ -74,6 +74,14 @@ _Avoid_: Placement (the player's act in tending), spawn, build
 The budget of points that the hive's standing buildings may cost in all. A rarer building costs more of it. One budget for now; categories come with planets (chunk 07).
 _Avoid_: Slots, cap, supply, inventory
 
+**Strength**:
+What honey buys the hive within an attempt, in tending: repeatable levels of a kind, each multiplying one effect the map shows by a fixed factor, each costing more than the last. Never sold back; cleared by a swarm.
+_Avoid_: Upgrade, buff, tier, perk, power (that is a Queen power)
+
+**Stingers**:
+The strength kind that multiplies each soldier's strike, so struck cells fall sooner.
+_Avoid_: Attack, damage, weapons, strike level
+
 **Deposit**:
 A cell richer than others: bees harvesting it make more honey. Deposits differ in yield, never in kind.
 _Avoid_: Node, resource tile, mine
@@ -117,7 +125,7 @@ The state of a hive whose front holds still against a shell's push back. A stall
 _Avoid_: Defeat, loss, stuck, wall
 
 **Swarm**:
-The hive leaving one shell, defeated or abandoned, to attempt another. Honey and buildings are cleared; everything permanent stays.
+The hive leaving one shell, defeated or abandoned, to attempt another. Honey, strength and buildings are cleared; everything permanent stays.
 _Avoid_: Prestige, reset, rebirth, retreat
 
 **Attempt**:

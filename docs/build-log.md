@@ -4065,3 +4065,32 @@ Pace grid · 40h · TUNING as committed
 - **`planReadout(state)`** (`buildings.ts`, exported by the engine): the plan's kinds in order with their price and points (`150 honey`, `1 point`), the next marked, and the allowance (`3 of 3`). `BuildPlan.tsx` only renders it.
 - **`movePlanItem` still refuses an index out of range**: the settled spec dropped "clamped", so no change.
 - Nothing here moves pace: `npm run pace -- --hours 40` prints the same report before and after. `deposits.x4` and the rest of `TUNING` are left for the author.
+
+## Rewrite 05: Strength
+
+### #254 Strength 05: Buying stingers levels
+
+**Built**
+- **Strength state** (`src/engine/state.ts`): `GameState.strength`, a `Strength` of `levels` (a whole level of each `StrengthKind`: `brood`, `stingers`, `wax`) and `points` (allowance points bought), `NO_STRENGTH` for a new game, `STRENGTH_KINDS` in the panel's order. Only stingers acts in this ticket.
+- **Strength's rules** (`src/engine/strength.ts`, a leaf: imports only `TUNING` and the state's types): `strengthFactor(strength, kind)` (`factor^level`), `levelPrice(strength, kind)` (`price × growth^level`, rounded to whole honey) and `strikePerSoldier(strength)` (`strike.perSoldier × ` the stingers factor).
+- **Stingers in `play`**: `strikeOn` and `strikesBy` (`front.ts`) take each soldier's strike as a last argument, `play` reads `strikePerSoldier(state.strength)` once at its start and `strikes(state)` (`hive.ts`) passes it, so the Inspector's strike line, the orders' `strike n/s` readout and the soldiers' posts all read the stingers through the rule `play` uses.
+- **Buying** (`src/engine/buying.ts`): `ON_SALE` (the kinds a level may be bought of: `['stingers']` here, the type `OnSale`), `mayBuyLevel`, `buyLevel`, `strengthReadout(state)` (`{ kinds: LevelReadout[] }`, each `{ kind, name, level, effect, factor, before, after, price, affordable }`) and `showsStrength(state)`. Each kind's measure is an entry of `EFFECTS`.
+- **The action** `buyLevel(kind)`, with its `permits` rule: waits for focus and breathers (`TENDING`), refused unless `mayBuyLevel`.
+- **`TUNING.strength`**: `brood` {1.5, 600, 2.5}, `stingers` and `wax` {1.5, 500, 2.5} as `{ factor, price, growth }`, and `point` {1 500, 3} as `{ price, growth }`.
+- **Save v8** (`src/save/migrations.ts`): `SAVE_VERSION` 8; `MIGRATIONS[7]` fills `{ levels: { brood: 0, stingers: 0, wax: 0 }, points: 0 }` as a literal. `shape.ts` checks it (`strengthFits`). The built-save import is unchanged.
+- **The strength panel** (`src/ui/Strength.tsx`, styles in `buildings.css`): under the build plan once `showsStrength` holds, one row per kind on sale (`Stingers · 0 · strike ×1.5 · 145 → 217.5/s`) with one button carrying its price (`500 honey`), drawn disabled by `permits`.
+- **The Grimoire**: `Strength` and `Stingers`, appearing with `showsStrength` (derived, as the build plan's concepts are). Honey's entry says it is spent on strength too.
+- **Docs**: `GLOSSARY.md` gains **Strength** and **Stingers**, and **Swarm** clears strength. `docs/spec/05-strength.md`'s Open section is now **Settled**, with #253's decisions.
+- **Tests**: `src/engine/strength.test.ts` (buying, prices, waits, frozen tending, the strike in play, the readout against play, disclosure), `grimoire.test.ts`, `src/save/migrations.test.ts` (version 8), `src/ui/strength.test.tsx` (the panel through the host, the Inspector's strike line).
+
+**Improvised**
+- **Prices are rounded to whole honey** (`levelPrice`), so the button never shows a fraction: 500, 1 250, 3 125, 7 813.
+- **The stingers readout reads the soldiers' whole strike** (soldiers × each soldier's strike), not the strike landed now: the two are equal whenever anything is struck, and stingers don't change which cells are holdable (`judge` reads the soldiers' count, not their strike), so a stalled front still reads what a level would give.
+- **The readout's words**: `name · level · effect ×factor · before → after/s`, the before written without its `/s`, both by `perSecond` (tenths, truncated): `strike ×1.5 · 217.5 → 326.2/s`.
+- **The button's accessible name** is `Stingers, next level, 500 honey`; its text is the price alone.
+- **The panel sits under the build plan**, in the orders' and plan's form, so the hive's three tending panels read top to bottom: orders, plan, strength.
+- **`ON_SALE` gates the kinds**: the state holds all three, but a level is bought, read and counted toward `showsStrength` only for a kind on sale, so no level bought here is invisible. #255 adds brood and wax to it.
+- **`showsStrength` and the Grimoire's two entries are derived**, as the build plan's are: before anything is bought, honey spent below the price hides them again.
+- **The flat stretch's rewording** (glossary and `progression-map.md`'s pacing law) is left to the pace ticket, which first counts what is new.
+
+Pace: this ticket changes `play` and `TUNING`, but the plain player buys nothing yet, so its strike is unchanged (`strike.perSoldier × 1.5^0`). `npm run pace -- --hours 10` prints the same report on this branch as on `t3/implement-issue-253` (diffed: identical). No times moved; the pins wait for #258.

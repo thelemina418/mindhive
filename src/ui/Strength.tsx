@@ -1,0 +1,43 @@
+/**
+ * The strength panel (spec 05, UI), shown once the first level can be
+ * afforded (`showsStrength`): it renders `strengthReadout`, one row per kind
+ * in the ledger's `name · number · effect` form (`Stingers · 3 · strike ×1.5
+ * · 21 → 31.5/s`), each with one button carrying its price. Every button asks
+ * `permits`, so it is drawn disabled when the honey doesn't cover it and in
+ * focus and breathers. One level a click: no control buys more.
+ */
+import { permits, strengthReadout, type Action, type GameState, type LevelReadout } from '../engine/engine';
+import { D, fmt, perSecond } from '../engine/num';
+import { sender } from './send';
+
+export interface StrengthProps {
+  state: GameState;
+  dispatch: (action: Action) => void;
+  now: () => number;
+}
+
+/** A rate as `perSecond` writes it, without its `/s`: the readout's before. */
+const bare = (n: number): string => perSecond(n).replace(/\/s$/, '');
+
+/** One kind's effect: `strike ×1.5 · 21 → 31.5/s`. */
+export const effectLine = (r: LevelReadout): string => `${r.effect} ×${r.factor} · ${bare(r.before)} → ${perSecond(r.after)}`;
+
+export function Strength({ state: s, dispatch, now }: StrengthProps) {
+  const send = sender(s, dispatch, now);
+  return (
+    <section class="strength" aria-label="Strength">
+      <ul class="strength-kinds">
+        {strengthReadout(s).kinds.map((r) => (
+          <li key={r.kind} class="strength-kind">
+            <span class="strength-readout">
+              <span class="name">{r.name}</span> · <span class="value">{r.level}</span> · <span class="effect">{effectLine(r)}</span>
+            </span>
+            <button type="button" aria-label={`${r.name}, next level, ${fmt(D(r.price))} honey`} disabled={permits(s, { type: 'buyLevel', kind: r.kind }) !== true} onClick={() => send({ type: 'buyLevel', kind: r.kind })}>
+              {fmt(D(r.price))} honey
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

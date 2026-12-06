@@ -4,7 +4,8 @@
  * report credits it; tending and a paused session play nothing (engine.ts).
  * The simulation (spec 02) advances in whole one-second steps:
  * hatch, harvest, strike, take, recover and push back, then deploy from the
- * build plan. It stops once Lilith has fallen.
+ * build plan. Each soldier strikes with the hive's stingers (spec 05). It
+ * stops once Lilith has fallen.
  * Pure.
  */
 import { add, D, sub } from './num';
@@ -12,6 +13,7 @@ import { advancePlan, points, pointsUsed, price, ready, siteOn } from './buildin
 import { castes, harvestOrder, harvestRate, hatchRate, hatchSoldiers } from './hive';
 import { fallen, fortRecovery, frontOf, hiveFrontOf, hiveRecovery, pushedOn, pushKey, shellRecovery, standsFast, strikableFront, strikeOn, type FrontCell, type PushKey } from './front';
 import { depthOf, fullShellHold, LILITH_HEART, type Cell } from './map';
+import { strikePerSoldier } from './strength';
 import { TUNING } from './tuning';
 import type { Buildings, GameState } from './state';
 
@@ -83,6 +85,8 @@ export function play(state: GameState, seconds: number): GameState {
   if (steps === 0) return { ...state, hive: { ...state.hive, carry } };
   const cells: Record<string, Cell> = { ...state.map.cells };
   const share = state.orders.soldiers / 100;
+  // Strength changes only in tending, so between calls: read once here, it holds for the whole play.
+  const each = strikePerSoldier(state.strength);
   let { brood, soldierBrood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
   let honey = state.honey;
   let { deployed, buildingsLost } = state.hive;
@@ -137,7 +141,7 @@ export function play(state: GameState, seconds: number): GameState {
     }
     honey = add(honey, rate);
     const taken = new Set<string>();
-    for (const { key, strike } of strikeOn(strikable, soldiers, by)) {
+    for (const { key, strike } of strikeOn(strikable, soldiers, by, each)) {
       const c = strikable.find((s) => s.key === key)!;
       c.hold -= strike;
       if (c.hold <= 0) taken.add(key);
