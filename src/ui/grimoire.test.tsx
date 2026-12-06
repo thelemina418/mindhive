@@ -117,4 +117,11 @@ describe('the Grimoire’s words', () => {
     expect(ENTRIES.Opening.body).toEqual(OPENING.map((lines) => lines.join(' ')));
     expect(ENTRIES.Lilith.body).toEqual(['Averse to Malkuth']);
   });
+
+  it('gives each kind of strength its own first price and growth (TUNING.strength)', () => {
+    expect(ENTRIES.Brood.body.join(' ')).toContain('The first costs 30000 honey, each next ×3 the one before.');
+    expect(ENTRIES.Stingers.body.join(' ')).toContain('The first costs 10000 honey, each next ×3 the one before.');
+    expect(ENTRIES.Wax.body.join(' ')).toContain('The first costs 30000 honey, each next ×3 the one before.');
+    expect(ENTRIES.Strength.body.join(' ')).not.toMatch(/×\d/);
+  });
 });

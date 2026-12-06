@@ -4,15 +4,12 @@
  * soonest when a copy of the game is played forward.
  */
 import { advanceTo, fallen, type GameState } from '../engine/engine';
-import { act, purchases, sessionAndBreather, tend, TENDING_SECONDS, type Bought, type Walk } from './cycle';
+import { act, affordable, LOOK_MS, sessionAndBreather, tend, TENDING_SECONDS, type Bought, type Walk } from './cycle';
 
 /** How far forward a copy is played, in credited hours, before the plain player gives up on it taking ground. */
 export const HORIZON_HOURS = 3;
 /** At most this many purchases a tending (spec 05, Pace runner). */
 export const BUYS_A_TENDING = 2;
-
-/** A copy is read this often (wall-clock ms) and, once ground is taken, again second by second to time it to the step. */
-const LOOK_MS = 60 * 1000;
 
 /**
  * Plays `state`, in tending at `at`, forward as plain play would (sessions,
@@ -69,9 +66,7 @@ export function buyStrength(state: GameState, at: number, horizon = HORIZON_HOUR
   const bought: Bought[] = [];
   let fallbacks = 0;
   while (bought.length < BUYS_A_TENDING) {
-    const onSale = purchases(state)
-      .filter((p) => p.affordable)
-      .sort((a, b) => a.price - b.price);
+    const onSale = affordable(state);
     if (onSale.length === 0) break;
     const nothing = groundTakenAt(state, at, horizon);
     const timed = onSale.map((p) => ({ p, at: groundTakenAt(act(state, p.action), at, horizon) }));

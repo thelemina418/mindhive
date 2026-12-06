@@ -31,7 +31,8 @@ interface ShellCell extends FrontCell {
 interface HiveCell {
   readonly key: string;
   readonly pushed: number;
-  readonly fort: number;
+  /** What a fort and the wax multiply its recovery by (`heldRecovery`). */
+  readonly recoveryFactor: number;
   readonly standsFast: boolean;
   hold: number;
 }
@@ -55,7 +56,7 @@ function hiveCells(cells: Readonly<Record<string, Cell>>, onFront: ReadonlySet<s
   for (const [key, cell] of Object.entries(cells)) {
     if (cell.side !== 'hive') continue;
     const hold = cell.hold.toNumber();
-    if (onFront.has(key) || hold < TUNING.holds.hive) out.push({ key, pushed: pushedOn(cells, key), fort: heldRecovery(buildings, key, wax), standsFast: standsFast(key), hold });
+    if (onFront.has(key) || hold < TUNING.holds.hive) out.push({ key, pushed: pushedOn(cells, key), recoveryFactor: heldRecovery(buildings, key, wax), standsFast: standsFast(key), hold });
   }
   return out;
 }
@@ -164,7 +165,7 @@ export function play(state: GameState, seconds: number): GameState {
     for (const c of worked) if (c.hold < c.full) c.hold = Math.min(c.full, c.hold + c.recovery);
     const lostNow: string[] = [];
     for (const c of held) {
-      c.hold = Math.min(TUNING.holds.hive, c.hold + recovery * c.fort - c.pushed);
+      c.hold = Math.min(TUNING.holds.hive, c.hold + recovery * c.recoveryFactor - c.pushed);
       if (c.hold <= 0) {
         if (c.standsFast) c.hold = 0;
         else lostNow.push(c.key);

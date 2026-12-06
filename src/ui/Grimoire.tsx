@@ -99,7 +99,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Strength: {
     title: 'Strength',
     body: [
-      `What honey buys the hive in tending, one level at a time. Each level of a kind multiplies its effect by a fixed factor, and each costs more than the last: ×${TUNING.strength.stingers.growth} the price before. A level acts from the next second played.`,
+      `What honey buys the hive in tending, one level at a time. Each level of a kind multiplies its effect by a fixed factor, and each costs more than the last. A level acts from the next second played.`,
       'Nothing is sold back. A swarm clears it.',
     ],
   },
@@ -107,17 +107,17 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Brood',
     body: [
       'The hive’s bees as a count that grows by itself, a fraction at a time, faster the more ground the hive holds. Each bee hatches to the caste mix.',
-      `Brood is also a kind of strength. Each level quickens the hatching ×${TUNING.strength.brood.factor}, so more bees come out on the map. The first costs ${TUNING.strength.brood.price} honey.`,
+      `Brood is also a kind of strength. Each level quickens the hatching ×${TUNING.strength.brood.factor}, so more bees come out on the map. The first costs ${TUNING.strength.brood.price} honey, each next ×${TUNING.strength.brood.growth} the one before.`,
     ],
   },
   Stingers: {
     title: 'Stingers',
-    body: [`A kind of strength. Each level multiplies every soldier’s strike by ×${TUNING.strength.stingers.factor}, so the cells the soldiers strike fall sooner. The first costs ${TUNING.strength.stingers.price} honey.`],
+    body: [`A kind of strength. Each level multiplies every soldier’s strike by ×${TUNING.strength.stingers.factor}, so the cells the soldiers strike fall sooner. The first costs ${TUNING.strength.stingers.price} honey, each next ×${TUNING.strength.stingers.growth} the one before.`],
   },
   Wax: {
     title: 'Wax',
     body: [
-      `A kind of strength. Each level quickens the recovery of all the hive’s ground ×${TUNING.strength.wax.factor}, so the front holds where the shell pushes back. It multiplies with a fort’s. The first costs ${TUNING.strength.wax.price} honey.`,
+      `A kind of strength. Each level quickens the recovery of all the hive’s ground ×${TUNING.strength.wax.factor}, so the front holds where the shell pushes back. It multiplies with a fort’s. The first costs ${TUNING.strength.wax.price} honey, each next ×${TUNING.strength.wax.growth} the one before.`,
       'The soldiers strike only ground the hive could hold, so wax can open ground they left alone.',
     ],
   },

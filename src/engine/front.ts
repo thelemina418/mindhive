@@ -58,14 +58,14 @@ function pushAlone(cells: Cells, push: Push): PushKey {
 }
 
 /**
- * The strike on `front` by `soldiers`, ranked by the push's key (`by`, the
- * shallowest first by default: `wide`), then shallowest first, then the cell
+ * The strike on `front` by `soldiers`, ranked by the push's key (`by`;
+ * `depthOf` for `wide`), then shallowest first, then the cell
  * nearest to falling, then by key, the best three taking `shares` of it. With
  * fewer than three, the first takes the shares of the cells missing, so the
  * whole strike always lands. Each soldier strikes `each` per second
  * (`strikePerSoldier`, with the hive's stingers).
  */
-export function strikeOn(front: readonly FrontCell[], soldiers: number, by: PushKey = depthOf, each: number = TUNING.strike.perSoldier): { key: string; strike: number }[] {
+export function strikeOn(front: readonly FrontCell[], soldiers: number, by: PushKey, each: number): { key: string; strike: number }[] {
   if (soldiers <= 0 || front.length === 0) return [];
   const ranked = rank(front, by);
   const shares = TUNING.strike.shares;
@@ -89,13 +89,22 @@ const frontCell = (cells: Cells, key: string): FrontCell => ({ key, depth: depth
  * only those the hive could hold once taken (`judge`). The one source of
  * what is struck, for `strikesBy` and for `play`'s steps.
  */
-export const strikableFront = <C extends FrontCell>(cells: Cells, soldiers: number, as: (key: string) => C, buildings: Buildings = {}, wax = 1): C[] =>
+export const strikableFront = <C extends FrontCell>(cells: Cells, soldiers: number, as: (key: string) => C, buildings: Buildings, wax: number): C[] =>
   frontOf(cells)
     .filter((key) => judge(cells, key, soldiers, buildings, wax).holdable)
     .map(as);
 
-/** The soldiers' strike per second on each cell they strike now, by `soldiers` of the hive's bees each striking `each` under `push`, pulled toward `rally`, with `buildings` standing and the hive's `wax` factor. */
-export function strikesBy(cells: Cells, soldiers: number, push: Push = 'wide', rally: string | null = null, buildings: Buildings = {}, each: number = TUNING.strike.perSoldier, wax = 1): Record<string, number> {
+/** What the soldiers strike with, besides the ground: the orders' `push` and `rally`, the `buildings` standing, each soldier's strike (`each`, with the stingers) and the hive's `wax` factor. Every field is required, so no caller leaves out strength. */
+export interface Striking {
+  readonly push: Push;
+  readonly rally: string | null;
+  readonly buildings: Buildings;
+  readonly each: number;
+  readonly wax: number;
+}
+
+/** The soldiers' strike per second on each cell they strike now, by `soldiers` of the hive's bees, as `striking` gives. */
+export function strikesBy(cells: Cells, soldiers: number, { push, rally, buildings, each, wax }: Striking): Record<string, number> {
   return Object.fromEntries(strikeOn(strikableFront(cells, soldiers, (key) => frontCell(cells, key), buildings, wax), soldiers, pushKey(cells, push, rally), each).map(({ key, strike }) => [key, strike]));
 }
 
@@ -148,7 +157,7 @@ export interface Judgement {
  * factor included, by no more than `strike.margin`. Lilith's heart is always
  * worth striking.
  */
-export function judge(cells: Cells, key: string, soldiers: number, buildings: Buildings = {}, wax = 1): Judgement {
+export function judge(cells: Cells, key: string, soldiers: number, buildings: Buildings, wax: number): Judgement {
   const taken = { ...cells, [key]: { ...cells[key]!, side: 'hive' as const } };
   const pressed = pushedOn(taken, key);
   const recovers = hiveRecovery(soldiers, hiveFrontOf(taken).length) * heldRecovery(buildings, key, wax);

@@ -62,15 +62,13 @@ describe('the wax readout (spec 05, Engine)', () => {
     expect(wax.after).toBeCloseTo(wax.before * 1.5, 12);
   });
 
-  it('gives as its after the recovery play then gives on that cell', () => {
-    const s = saved(RICH);
+  it('gives as its after the recovery play then gives on the front cell that recovers least', () => {
+    // A crafted front: 2,0 held short of full, so a played second shows its recovery (held cells in play stay full).
+    const s = crafted({ '2,0': { side: 'hive' as const, hold: D(50) } }, 40);
     const next = strengthReadout(s).kinds.find((k) => k.kind === 'wax')!;
-    const bought = buy(s);
-    const key = hiveFront(bought).find((k) => recoveryOn(bought, k) === least(bought))!;
-    // Its hold set short of full by hand: one second of focus gains it its recovery less its push back.
-    const begun = acted(bought, { type: 'beginFocus', habit: 'h1', minutes: 25, at: AT });
-    const after = advanceTo({ ...begun, map: { ...begun.map, cells: { ...begun.map.cells, [key]: { ...begun.map.cells[key]!, hold: D(50) } } } }, AT + 1000);
-    expect(after.map.cells[key]!.hold.toNumber()).toBeCloseTo(50 + next.after - pushedOn(bought.map.cells, key), 9);
+    const after = advance(waxed(s, 1), 1, 'focus');
+    // No fort: every front cell recovers alike, so 2,0 is one that recovers least.
+    expect(after.map.cells['2,0']!.hold.toNumber()).toBeCloseTo(50 + next.after - pushedOn(s.map.cells, '2,0'), 9);
   });
 });
 

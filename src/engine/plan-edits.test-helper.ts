@@ -24,3 +24,10 @@ export function saved(minutes = 50): GameState {
   const at = minutes * 60_000;
   return acted(advanceTo(focusingPlanned(habited(), [], minutes), at), { type: 'endFocus', at }, { type: 'dismiss', at });
 }
+
+/** `state`, in tending, with one more `minutes`-long focus session on h1 played from its clock, ended and dismissed: more honey saved. */
+export function savedMore(state: GameState, minutes: number): GameState {
+  const at = state.clock!;
+  const end = at + minutes * 60_000;
+  return acted(advanceTo(acted(state, { type: 'beginFocus', habit: 'h1', minutes, at }), end), { type: 'endFocus', at: end }, { type: 'dismiss', at: end });
+}
