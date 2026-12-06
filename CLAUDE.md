@@ -10,7 +10,7 @@ Default five-role vocabulary: needs-triage, needs-info, ready-for-agent, ready-f
 
 ### Domain docs
 
-Single-context: root `GLOSSARY.md` plus `docs/adr/`. See `docs/agents/domain.md`.
+Two contexts, listed in `GLOSSARY-MAP.md`: the game as built (root `GLOSSARY.md`) and the rewrite adopted by ADR 0016 (`docs/vision/GLOSSARY.md`), plus `docs/adr/`. See `docs/agents/domain.md`.
 
 ### Workflow
 

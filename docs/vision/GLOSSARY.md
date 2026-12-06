@@ -1,0 +1,229 @@
+# Mindhive, the rewrite
+
+The language of the rewrite adopted by ADR 0016: a hive that expands from its Heart into stronger and stronger shells, playing itself out during focus sessions. It binds new design work and the rewrite's code and copy. The root `GLOSSARY.md` still governs the game as built, until the rewrite replaces it.
+
+## Language
+
+### The hive
+
+**Hive**:
+The player's own colony, grown from its Heart into the ground of a shell. Only the player's colony is ever called the hive.
+_Avoid_: Base, colony, player hive
+
+**Heart**:
+The hive's fixed starting cell, where bees hatch.
+_Avoid_: Queen, core, base
+
+**Cell**:
+One hex of the map. Each cell is the hive's or a shell's.
+_Avoid_: Tile, slot, hex
+
+**Depth**:
+A cell's distance in cells from the Heart. Deeper ground holds harder and pushes back harder.
+_Avoid_: Ring, distance, tier
+
+**Bee**:
+A member of the hive that acts on its own during focus sessions and breathers, following the hive's orders: taking ground, fighting, harvesting. Bees alone can carry the hive forward without any building. Bees are a population that hatches by itself; none is bought or placed.
+_Avoid_: Unit, minion, troop
+
+**Caste**:
+A kind of bee, such as worker or soldier. The player sets the hive's caste mix; the hive hatches to it.
+_Avoid_: Class, type, role, unit type
+
+**Post**:
+The cell a bee works at: a worker's where it harvests, a soldier's where it strikes or guards. A bee keeps its post until the hive needs it elsewhere, and travels there along held ground.
+_Avoid_: Assignment, job, slot, target
+
+**Order**:
+A standing instruction the player gives the bees in tending, which they carry out during sessions without further input: the caste mix, where to push, and one rally marker on the map.
+_Avoid_: Command, script, behaviour, AI, gambit
+
+**Push**:
+The order that ranks which cells of the front soldiers strike: wide, toward deposits, or toward the shell's heart.
+_Avoid_: Strategy, direction, focus, aim
+
+**Rally marker**:
+The one cell the player marks in tending. Soldiers favour the front near it, and deployment favours ground near it.
+_Avoid_: Waypoint, flag, target, pin
+
+**Building**:
+A structure on one cell that strengthens what happens on that cell. It is not an actor: bees act, buildings strengthen.
+_Avoid_: Tower, structure, module, glyph
+
+**Build plan**:
+The ordered list of building kinds the hive deploys, one after another, as it can pay for them. Written in tending and kept between attempts.
+_Avoid_: Plan alone (that is the next focus session's), queue, blueprint, loadout
+
+**Deployment**:
+The hive putting a planned building onto ground it has just taken, during a session, without the player. Buildings already standing move only in tending.
+_Avoid_: Placement (the player's act in tending), spawn, build
+
+**Allowance**:
+The budget of points, per category, that the hive's buildings may cost in all. A rarer building costs more of it.
+_Avoid_: Slots, cap, supply, inventory
+
+**Deposit**:
+A cell richer than others: bees harvesting it make more honey. Deposits differ in yield, never in kind.
+_Avoid_: Node, resource tile, mine
+
+**Honey**:
+The one in-run currency, harvested by bees and spent on the hive's strength during an attempt. Cleared by a swarm.
+_Avoid_: Gold, points, money
+
+### Shells
+
+**Shell**:
+A rival hive the hive attacks, each named for a qliphah. Taking its heart defeats it.
+_Avoid_: Enemy hive, rival hive, boss, level, stage
+
+**Front**:
+The line where the hive's ground meets a shell's. A shell pushes back against it.
+_Avoid_: Frontline, border, edge
+
+**Hold**:
+How much a cell resists being taken. Strike wears it down, and it recovers by itself. A cell whose hold reaches 0 changes side, at full hold.
+_Avoid_: HP, health, resistance, durability
+
+**Strike**:
+The hold soldiers take off a cell of the front each second.
+_Avoid_: Damage, DPS, attack
+
+**Push back**:
+The hold a shell takes off the hive's cells beside it each second.
+_Avoid_: Counterattack, damage, aggression
+
+**Stall**:
+The state of a hive whose front holds still against a shell's push back. A stall is never a loss: what the hive holds still harvests, and its strength keeps growing.
+_Avoid_: Defeat, loss, stuck, wall
+
+**Swarm**:
+The hive leaving one shell, defeated or abandoned, to attempt another. Honey and buildings are cleared; everything permanent stays.
+_Avoid_: Prestige, reset, rebirth, retreat
+
+**Attempt**:
+A hive's time against one shell, from leaving the bivouac to the next swarm. The pacing law is judged per attempt.
+_Avoid_: Run (in copy), round, game, life
+
+**Ladder**:
+The order in which shells open: ten named for the qliphoth, from Lilith to Thaumiel, each larger than the last, with Choronzon between the seventh and the eighth, then numbered shells without end. Defeating a shell for the first time opens the next.
+_Avoid_: Levels, tiers, progression track, map list
+
+**Choronzon**:
+The shell of Da'ath, in the Abyss between the seven lower shells and the three supernal ones: the hardest stall in the game, and the only shell with a rule of its own. It scatters the hive's rally marker, so it falls to the build alone.
+_Avoid_: Abyss boss, gatekeeper, final boss
+
+**Tribute**:
+The royal jelly a defeated shell pays, at a small rate, while the hive still holds it, until the player swarms.
+_Avoid_: Idle income, interest, passive jelly
+
+**Bivouac**:
+The pause between shells, entered by swarming: the player chooses the next shell, takes or sets aside vows, and spends royal jelly on Queen powers, here and nowhere else.
+_Avoid_: Shop, lobby, interlude, menu
+
+**Vow**:
+A hardship the player binds an attempt to, in return for a larger bounty.
+_Avoid_: Challenge, modifier, difficulty, heat
+
+### Permanence
+
+**Royal jelly**:
+The bounty for defeating a shell: full the first time, reduced for each later defeat of the same shell. Spent on Queen powers.
+_Avoid_: Prestige points, reward, loot
+
+**Bounty**:
+The royal jelly a shell pays when its heart is taken: in full the first time, reduced on each later defeat, multiplied by the attempt's vows.
+_Avoid_: Reward, loot, prize
+
+**Queen power**:
+A permanent hive-wide upgrade bought with royal jelly.
+_Avoid_: Perk, prestige upgrade, talent
+
+**Habit**:
+A real-world practice the player works on during focus sessions, attuned to one planet.
+_Avoid_: Task, activity, skill
+
+**Planet level**:
+A planet's lifelong standing, earned by credited focus time on its habit. It grants options in that planet's domain (castes, building kinds, allowance), never bought with honey.
+_Avoid_: Planet XP, rank, tier
+
+**Blessing**:
+A planet's hive-wide effect in its domain, growing with its level.
+_Avoid_: Buff, aura, bonus
+
+**Achievement**:
+A permanent, one-time deed the player collects, each granting a small lasting bonus. Achievements gate nothing.
+_Avoid_: Milestone (a design-doc pacing term), trophy, badge, quest
+
+### Play cadence
+
+Carried from the game as built (`docs/built/GLOSSARY.md` after chunk 01), with the meanings below.
+
+**Focus session**:
+A period of real-world focused work on one habit, or on none, planned or untimed, during which the hive plays itself out without player input.
+_Avoid_: Flow session, run, work session
+
+**Plan**:
+The habit and length the next focus session will use, kept between sessions. Never the build plan.
+_Avoid_: Preset, setup
+
+**Untimed**:
+Describes a focus session with no planned length: its clock counts up.
+_Avoid_: Open-ended, endless, free session
+
+**Overrun**:
+Describes a planned focus session that has run past its length. All of it counts, up to the longest session allowed. A setting, on by default.
+_Avoid_: Overtime, extra time, bonus time
+
+**Away time**:
+Focus time while the game's tab was hidden that is held, not credited or played, until the honesty report is answered.
+_Avoid_: Idle time, AFK
+
+**Breather**:
+A timed step away from the screen, banked at the end of a focus session. While it runs, the hive plays on harder than in a focus session. It pays only if taken in full.
+_Avoid_: Break, rest, pause
+
+**Intention**:
+A player-set daily target of focus time for a habit, tracked in the Almanac. It has no effect on the hive.
+_Avoid_: Daily goal, quota, streak
+
+**Tending**:
+The time between focus sessions, when the hive is frozen and the player decides: orders, strength, buildings, the build plan.
+_Avoid_: Upgrade mode, shop, edit mode, build phase
+
+**Return report**:
+What the hive did while the player was away, shown after every focus session and breather: ground taken and lost, deposits, honey, bees, the distance to the shell's heart. Readouts only, and only what changed.
+_Avoid_: Summary, recap, offline report, results
+
+**Goal**:
+The single line that always names the next thing worth reaching, something the player can see. Exactly one is shown.
+_Avoid_: Quest, objective, mission, task
+
+**Flat stretch**:
+Credited time within one attempt in which nothing new becomes reachable. The pacing law allows none longer than 3 hours. A stall may last longer, if something new is reachable within it.
+_Avoid_: Gap, dead zone, grind
+
+### Interface
+
+**Grimoire**:
+The voluntary reference where concepts are explained. Nothing forces the player into it.
+_Avoid_: Encyclopedia, help, tutorial, codex, wiki
+
+**Almanac**:
+The planning view: habits, intentions and focus history. Nothing in it affects the hive.
+_Avoid_: Planner, dashboard, stats page, journal
+
+**Inspector**:
+The fixed panel that shows the full readout of whatever the player has clicked.
+_Avoid_: Tooltip, popover, details drawer
+
+**Session bar**:
+The fixed bar at the top of every screen that reports the mode of play, shows the clock, and holds the one action that moves the cadence on.
+_Avoid_: Header, toolbar, console
+
+**Ledger**:
+The strip beneath the session bar that shows the hive's stores and the front's word: honey, bees, royal jelly once there is any.
+_Avoid_: Resource bar, HUD, stats
+
+**Opening**:
+The quiet plate shown once, before the first screen, saying in a few dry lines what the game is. It stays as the Grimoire's first entry.
+_Avoid_: Tutorial, onboarding, intro, tour
