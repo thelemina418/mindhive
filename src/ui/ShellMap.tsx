@@ -1,0 +1,160 @@
+/**
+ * The map (spec 02, Drawing it): Lilith's ground and the hive's on one plate.
+ * Held ground is engraved, a double gold line; the shell's is broken, dim,
+ * inverted line work. A deposit carries one hatch for ×4 and two for ×8.
+ * Lilith's heart is marked from the first frame, and shown fallen once taken.
+ * Every cell on the front, both sides of it, draws its hold as a line
+ * round its rim in its side's hue: a shell cell's cut with warm notches while
+ * struck, a hive cell's with cold notches for the push back on it. Clicking a cell selects
+ * it for the Inspector; the selected cell is drawn inset. Over it all, the
+ * bees: each dot a bee at its post, or past 160 bees ⌈bees ÷ 160⌉ of them
+ * (`flock.ts`), in the hive's hue. Dots and cells carry data attributes
+ * (`data-dot`, `data-post`, `data-at`, `data-cell`, `data-notches`, and
+ * `data-struck` on a cell the hive strikes now) for `npm run measure -- --record`.
+ */
+import type { Signal } from '@preact/signals';
+import { useRef } from 'preact/hooks';
+import { bees, front, fullShellHold, HEART, hiveFront, hiveRecovery, LILITH_HEART, mapCells, notches, pushedOn, shellRecovery, strikes, TUNING, type GameState } from '../engine/engine';
+import { cellLine } from './inspect';
+import { dotPoint, settle, type Flock } from './flock';
+import { centre, R } from './geometry';
+
+/** A pointy-top hex's six corners around the origin, scaled by `k`. */
+const hex = (k: number) =>
+  Array.from({ length: 6 }, (_, i) => {
+    const a = (Math.PI / 180) * (60 * i - 30);
+    return `${(Math.cos(a) * R * k).toFixed(2)},${(Math.sin(a) * R * k).toFixed(2)}`;
+  }).join(' ');
+
+const OUTLINE = hex(0.96);
+const INNER = hex(0.72);
+const INSET = hex(0.84);
+/** The small hex at the middle of a heart, the hive's or Lilith's. */
+const HEART_MARK = hex(0.44);
+
+const PLACES = mapCells();
+const XS = PLACES.map((p) => centre(p).x);
+const YS = PLACES.map((p) => centre(p).y);
+const PAD = R * 1.2;
+const VIEW = [Math.min(...XS) - PAD, Math.min(...YS) - PAD, Math.max(...XS) - Math.min(...XS) + 2 * PAD, Math.max(...YS) - Math.min(...YS) + 2 * PAD]
+  .map((n) => n.toFixed(2))
+  .join(' ');
+
+/** Each yield's hatches, as offsets across the cell: none for ×1, one for ×4 and two for ×8. */
+const HATCHES: Readonly<Record<number, readonly number[]>> = { 1: [], 4: [0], 8: [-2.2, 2.2] };
+
+/** A deposit's hatches: short engraved strokes across the cell, by its yield. */
+function Hatches({ yield: y }: { yield: number }) {
+  const offsets = HATCHES[y] ?? [];
+  return (
+    <>
+        {offsets.map((d) => (
+          <line key={d} class="hatch" x1={-4 + d} y1={4} x2={4 + d} y2={-4} />
+        ))}
+    </>
+  );
+}
+
+/** The rim mark's radius, and the reach of a notch across it. */
+const RIM = R * 0.8;
+const NOTCH_IN = R * 0.66;
+const NOTCH_OUT = R * 0.94;
+/** Degrees between notches, cut back from the head of the hold. */
+const NOTCH_GAP = 14;
+
+/**
+ * A front cell's hold, a line round its rim from the top clockwise (all the
+ * way round = full hold), and notches at its head for the force against it ÷ its
+ * recovery: on a shell cell the strike, on a hive cell the push back. The
+ * side's hues come from the cell's class.
+ */
+function Hold({ share: raw, count }: { share: number; count: number }) {
+  const share = Math.max(0, Math.min(1, raw));
+  const head = share * 360 - 90;
+  return (
+    <>
+      <circle class="rim" r={RIM} pathLength={1} stroke-dasharray={`${Math.round(share * 1000) / 1000} 1`} transform="rotate(-90)" />
+      {Array.from({ length: count }, (_, i) => {
+        const a = ((head - i * NOTCH_GAP) * Math.PI) / 180;
+        const [c, s] = [Math.cos(a), Math.sin(a)];
+        return <line key={i} class="notch" x1={(c * NOTCH_IN).toFixed(2)} y1={(s * NOTCH_IN).toFixed(2)} x2={(c * NOTCH_OUT).toFixed(2)} y2={(s * NOTCH_OUT).toFixed(2)} />;
+      })}
+    </>
+  );
+}
+
+export interface ShellMapProps {
+  state: GameState;
+  selected: Signal<string | null>;
+  /** The wall clock (ms) the dots travel and drift by: real time, even when the host plays faster. */
+  wall: () => number;
+}
+
+/** A dot's radius in map units. */
+const DOT = R * 0.12;
+
+export function ShellMap({ state, selected, wall }: ShellMapProps) {
+  const flockRef = useRef<Flock | null>(null);
+  const flock = (flockRef.current = settle(flockRef.current, state, wall() / 1000));
+  const onFront = new Set(front(state));
+  const hiveOnFront = hiveFront(state);
+  const struck = strikes(state);
+  const recovers = hiveRecovery(bees(state).soldiers, hiveOnFront.length);
+  /** A front cell's hold mark, or null off the front. */
+  const hold = (key: string): { share: number; count: number } | null => {
+    const cell = state.map.cells[key]!;
+    if (onFront.has(key)) {
+      const strike = struck[key];
+      return { share: cell.hold.toNumber() / fullShellHold(key).toNumber(), count: strike === undefined ? 0 : notches(strike, shellRecovery(key)) };
+    }
+    if (hiveOnFront.includes(key)) return { share: cell.hold.toNumber() / TUNING.holds.hive, count: notches(pushedOn(state.map.cells, key), recovers) };
+    return null;
+  };
+  return (
+    <>
+    <svg class="map" viewBox={VIEW} role="group" aria-label="The map" data-bees-per-dot={flock.perDot}>
+      {PLACES.map((p) => {
+        const cell = state.map.cells[p.key];
+        if (!cell) return null;
+        const { x, y } = centre(p);
+        const held = cell.side === 'hive';
+        const mark = hold(p.key);
+        return (
+          <g
+            key={p.key}
+            data-cell={p.key}
+            data-notches={mark?.count ?? 0}
+            data-struck={onFront.has(p.key) && (struck[p.key] ?? 0) > 0 ? 'true' : undefined}
+            class={held ? 'cell held' : 'cell shell'}
+            transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}
+            role="button"
+            aria-label={cellLine(state, p.key)}
+            aria-pressed={selected.value === p.key}
+            onClick={() => (selected.value = p.key)}
+          >
+            <polygon class="ground" points={OUTLINE} />
+            {held && <polygon class="engraving" points={INNER} />}
+            {p.key === HEART && <polygon class="heart" points={HEART_MARK} />}
+            {p.key === LILITH_HEART && (
+              <g class={held ? 'lilith-heart fallen' : 'lilith-heart'}>
+                <polygon points={INNER} />
+                <polygon points={HEART_MARK} />
+              </g>
+            )}
+            <Hatches yield={cell.yield} />
+            {mark && <Hold {...mark} />}
+            {selected.value === p.key && <polygon class="inset" points={INSET} />}
+          </g>
+        );
+      })}
+      <g class="bees" aria-hidden="true">
+        {flock.dots.map((d) => {
+          const { x, y } = dotPoint(d, flock.at);
+          return <circle key={d.id} class="bee" data-dot={d.id} data-post={d.post} data-at={d.cell} cx={x.toFixed(2)} cy={y.toFixed(2)} r={DOT} />;
+        })}
+      </g>
+    </svg>
+    {flock.perDot > 1 && <p class="dot-scale">One dot · {flock.perDot} bees</p>}
+    </>
+  );
+}

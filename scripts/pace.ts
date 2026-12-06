@@ -1,15 +1,44 @@
-// Pace runner (spec 01): a headless scripted plain player that prints a
-// milestone timeline in credited hours against progression-map.md's targets,
-// then the flat-stretch check, judged per attempt.
-// Usage: npm run pace [-- --hours N (default 10)]
-import { formatReport } from '../src/pace/format';
-import { runPace } from '../src/pace/run';
+// Pace runner (spec 01, spec 02): a headless scripted plain player that prints
+// a milestone timeline in credited time against progression-map.md's targets,
+// then the chunk's checks.
+// Usage: npm run pace [-- --hours N (default 10)] [--seed N (default 0)]
+// Re-deriving (ADR 0005, How to re-derive):
+//   [--seeds 0,1,4,5,7,42]  runs each seed and prints one Markdown table, each target missed marked ✗
+//   [--override <TUNING path>=<JSON>]...  patches TUNING in this run only (e.g. --override strike.margin=0)
+import { applyOverrides, parseOverrides } from '../src/pace/overrides';
 
 const argv = process.argv.slice(2);
-const at = argv.indexOf('--hours');
-const hours = at === -1 ? 10 : Number(argv[at + 1]);
-if (!(hours > 0)) {
-  console.error('--hours takes a positive number of credited hours');
+// Before the engine loads, so nothing reads TUNING unpatched.
+const overrides = parseOverrides(argv);
+applyOverrides(overrides);
+
+const { initialState } = await import('../src/engine/engine');
+const { formatGrid, formatReport } = await import('../src/pace/format');
+const { runPace } = await import('../src/pace/run');
+
+const value = (flag: string): string | undefined => {
+  const at = argv.indexOf(flag);
+  return at === -1 ? undefined : argv[at + 1];
+};
+const fail = (message: string): never => {
+  console.error(message);
   process.exit(1);
+};
+const wholeSeed = (s: string): number => (/^\d+$/.test(s) ? Number(s) : fail(`a seed is a whole number, got "${s}"`));
+
+const hours = Number(value('--hours') ?? 10);
+if (!(hours > 0)) fail('--hours takes a positive number of credited hours');
+const seeds = value('--seeds');
+if (seeds !== undefined) {
+  const patched = overrides.map((o) => `${o.path}=${JSON.stringify(o.value)}`).join(' · ');
+  console.log(`Pace grid · ${hours}h · ${patched === '' ? 'TUNING as committed' : `overrides ${patched}`}`);
+  console.log('');
+  const rows = seeds.split(',').map((s) => {
+    const seed = wholeSeed(s);
+    return { seed, report: runPace(hours, initialState(seed)) };
+  });
+  for (const line of formatGrid(rows)) console.log(line);
+} else {
+  const seed = wholeSeed(value('--seed') ?? '0');
+  for (const line of formatReport(runPace(hours, initialState(seed)), seed)) console.log(line);
 }
-for (const line of formatReport(runPace(hours))) console.log(line);

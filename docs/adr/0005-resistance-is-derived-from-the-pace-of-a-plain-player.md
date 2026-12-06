@@ -32,23 +32,18 @@ Spec 17's routing tie-break (#186), under which equal routes prefer the one past
 
 When a spec has several pace-moving tickets, only one re-derives: see **Pace-moving tickets** in `docs/agents/workflow.md`.
 
-Every step is a committed command (#144). The grid and `--print-pins` run in worker processes, three by default, since other agents share the machine; `--workers N` sets how many.
+Every step is a committed command (#144). This is the rewrite's runner (#231): one plain player, played in one process. The game as built's searching player, `--players`, `--workers` and `--print-pins` went with it (spec 01).
 
-1. **Change `TUNING` or a player.** To try a value without editing the source, give it as an override: a dot path into `TUNING` and a JSON value, repeatable. It patches `TUNING` in the run's own processes only.
-2. **Run the grid** over the seeds the pins are read on, for a span that covers the arc being tuned (15h for Nigredo, 60h for Albedo, 270h for Citrinitas and Rubedo):
+1. **Change `TUNING` or the player.** To try a value without editing the source, give it as an override: a dot path into `TUNING` and a JSON value, repeatable (`--override strike.margin=0`). It patches `TUNING` in that run only, before the engine loads.
+2. **Run the grid** over the seeds the targets are read on, for a span that covers the milestones being tuned:
 
    ```sh
-   npm run pace -- --hours 60 --seeds 1,4,5,7,42 --players plain,searching --override resistance.Albedo.sanctums.Mars=30
+   npm run pace -- --hours 40 --seeds 0,1,4,5,7,42 --override brood.start=400 --override holds.growth=1.5
    ```
 
-   It prints one Markdown table: a row per player and seed, a column per milestone with its window (`Milestone.window`), each cell the credited hours (and the hive, where the milestone is recorded in one), marked ✗ when it falls outside its window, and each run's report flags. It exits 0 whatever is flagged: it is a report, not a gate.
-3. **Adjust and run it again** until the plain player has no ✗ on any seed and the searching player's guard holds. A milestone with no window (`recorded, not tuned`) is reported, never flagged.
+   It prints one Markdown table (`formatGrid`): a row a seed, a column per milestone with its target (`docs/design/progression-map.md`), each cell the credited hours, marked ✗ when it misses, and the chunk's checks. It exits 0 whatever is marked: it is a report, not a gate. One seed's full timeline and checks: `npm run pace -- --hours 40 --seed 0` (`--seed` defaults to 0, `--hours` to 10).
+3. **Adjust and run it again** until the plain player misses no target on any seed.
 4. **Commit the chosen values** to `src/engine/tuning.ts` (or the player's rule to `src/pace/`).
-5. **Print the pins** and paste each block over the recorded values in the test file and describe block its comment names. The runs each pin makes are defined once, in `src/pace/pins.ts`, which the pin tests read too:
-
-   ```sh
-   npm run pace -- --print-pins
-   ```
-
-6. **Run the pace tests**: `npm run test:pace` (about 45 minutes; `docs/agents/workflow.md`).
+5. **Record the pins by hand**: run `npm run pace -- --hours <n>` on the pins' seed and copy its milestone times and checks over the recorded values in `src/pace/run.pace.test.ts`, whose comment names the command they were read from. There is no `--print-pins` in the rewrite yet.
+6. **Run the pace tests** in CI, by hand (`gh workflow run ci.yml --ref <branch>`; `docs/agents/workflow.md`, **Checks in CI**), not on this shared machine.
 7. **Record it in `docs/build-log.md`**, as **Build log** in `docs/agents/workflow.md` shapes a re-derivation's entry: the grid's table pastes in as it is, with what was tried and why the chosen values won.

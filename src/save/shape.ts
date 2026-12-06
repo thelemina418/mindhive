@@ -1,7 +1,9 @@
 /**
  * The shape check a loaded save must pass: the state against a fresh
- * `initialState()`, and the habits, history, plan and deeds on their own,
- * since a fresh game has none to compare against.
+ * `initialState()` (so every cell of the map is present), the habits,
+ * history, plan and deeds on their own, since a fresh game has none to
+ * compare against, each map cell's side and yield, and the hive's life,
+ * which a type alone does not check.
  */
 import { initialState, isPlanet, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
@@ -65,6 +67,34 @@ const deedsFit = (deeds: unknown): boolean =>
     isStrings(deeds.vowsFulfilled) &&
     isStrings(deeds.shellsFallen));
 
+/** Whether `map` is a map: a seed, and every cell a side, a `Num` hold and a yield of 1, 4 or 8. */
+const mapFits = (map: unknown): boolean =>
+  isPlain(map) &&
+  typeof map.seed === 'number' &&
+  Number.isInteger(map.seed) &&
+  map.seed >= 0 &&
+  isPlain(map.cells) &&
+  Object.values(map.cells).every((c) => isPlain(c) && (c.side === 'hive' || c.side === 'shell') && isNum(c.hold) && (c.yield === 1 || c.yield === 4 || c.yield === 8));
+
+/** Whether `x` is a step at which ground changed hands, no later than `played`, or null for never. */
+const isStepOrNever = (x: unknown, played: number): boolean => x === null || (isCount(x) && (x as number) <= played);
+
+/**
+ * Whether `hive` is the hive's life: a finite brood of at least 0, a whole
+ * count of milliseconds carried, under a second, a whole count of steps
+ * played, and the steps at which ground was last gained and lost.
+ */
+const hiveFits = (hive: unknown): boolean =>
+  isPlain(hive) &&
+  typeof hive.brood === 'number' &&
+  Number.isFinite(hive.brood) &&
+  hive.brood >= 0 &&
+  isCount(hive.carry) &&
+  (hive.carry as number) < 1000 &&
+  isCount(hive.played) &&
+  isStepOrNever(hive.gained, hive.played as number) &&
+  isStepOrNever(hive.lost, hive.played as number);
+
 /** Whether a decoded `state` has a game state's shape. */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
@@ -76,6 +106,8 @@ export function isGameState(state: unknown): state is GameState {
     Array.isArray(s.heldSinceBivouac) &&
     s.heldSinceBivouac.every(isPlanet) &&
     planFits(s.plan) &&
-    deedsFit(s.deeds)
+    deedsFit(s.deeds) &&
+    mapFits(s.map) &&
+    hiveFits(s.hive)
   );
 }

@@ -1,6 +1,9 @@
 :root {
   --ground: #0b0a08;
   --gold: #c9a45c;
+  /* The two side hues (The Side Rule): the hive's warm honey and the shell's one cold hue. */
+  --hive: #f1e3b4;
+  --shell: #7d9fc4;
   color-scheme: dark;
 }
 

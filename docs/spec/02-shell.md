@@ -71,7 +71,7 @@ Clicking a cell fills the Inspector, at most five lines. Examples:
 ```
 Lilith · depth 6 · deposit ×4
 Hold 2 211 / 3 417 · recovers 6.8/s
-Struck 21/s · falls in 4:10
+Struck 21/s · falls in 2:36
 Presses 1.2/s on the hive beside it
 ```
 

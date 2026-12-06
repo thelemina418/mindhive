@@ -3315,3 +3315,267 @@ The first chunk of the rewrite (ADRs 0016 and 0017, `docs/spec/01-foundation.md`
 - **The cut-word test's exceptions**: `built-import.ts` and its test, which read the built save by its own field names, and the deed `stonesMade`, which spec 01 names. The copy test reads string literals and JSX text with a small lexer: TypeScript 7 ships no JS compiler API.
 
 Pace (`npm run pace`, 10h): 12 sessions, 12 breathers, no milestones yet, so the whole run is one flat stretch, 0.0h → 10.0h. Tending never changed the game. `src/pace/run.pace.test.ts` pins the plain player's cadence over 40h.
+
+## Rewrite 02: The shell
+
+The hive and its first shell, Lilith, on one map (`docs/spec/02-shell.md`, spec #225).
+
+### #226 Shell 02: Side hues and the shell's words
+
+**Built**:
+- **The Side Rule.** `DESIGN.md` and `.impeccable/design-full.md` drop the element hues, `qi-raw` and `highlight`, and gain `hive` (`#f1e3b4`) and `shell` (`#7d9fc4`). The Reagent Rule becomes The Side Rule (hue means side and nothing else); the Highlight Exception, the Glyph Rides With the Hue Rule, and every rule and description of qi, elements, glyphs, routes and paths are gone. The Mote Check and the Hive Map component now describe the two side hues.
+- **`style.css`** declares `--hive` and `--shell` in `:root`, beside `--ground` and `--gold`.
+- **`src/ui/side-hues.test.ts`** replaces the game as built's `qi-hues.test.ts`: each side hue ≥ 40 ΔE00 off the ground, ≥ 15 off gold, the two ≥ 15 apart; `:root` declares no colour but those four; `DESIGN.md`'s `colors` are exactly those four and match `style.css`; `DESIGN.md` states the Side Rule. The CIEDE2000 helper (`src/ui/colour.test-helper.ts`, with its test against Sharma, Wu & Dalal's table) is recovered from `built-final` unchanged.
+- **`GLOSSARY.md`** defines brood, yield, guard and notch.
+
+**Improvised**:
+- **Both starting hues kept.** By ΔE00: hive 86.2 off the ground, 17.0 off gold; shell 52.3 off the ground, 38.0 off gold; 39.7 apart. All pass, so neither moved.
+- **`highlight` removed too.** It was the Highlight Exception's violet for highlighted paths, a second meaning for hue that the Side Rule leaves no room for, and paths are gone.
+- **Rules about the game as built's other systems stay** (the planet bar's Dignity, qliphah line weights, the zodiac in the tooltip rule) unless they speak of qi, elements, glyphs, routes or paths. Removing them is the chunk that replaces each.
+- **`arc` is a cut word in `src/`** (`words.test.ts`, for the built game's arcs), but spec 02 draws hold as an arc. This ticket's test avoids the word; the ticket that draws the map has to allow it or name the mark otherwise.
+- **This section's heading** is `Rewrite 02`, as Rewrite 01's, since `## 02: Hive` already names the game as built's chunk.
+
+Pace: not pace-moving; nothing moved.
+
+### #227 Shell 02: Lilith's map on screen
+
+**Built**:
+- **The map** (`src/engine/map.ts`, re-exported from the engine): Lilith's ground, 15 columns by 9 rows of pointy-top cells, stored by axial coordinates keyed `"q,r"`. `HEART` is `0,0` (column 0, row 4) and `LILITH_HEART` is `14,0` (column 14, row 4). `mapCells()` lists every cell's place (key, `q, r`, `col, row`); `depthOf`, `distance`, `keyOf`, `axialOf`, `fullShellHold` and `layOut(seed)`.
+- **The state** gains `map: { seed, cells }`, each cell `{ side: 'hive' | 'shell', hold: Num, yield: 1 | 4 | 8 }`. `initialState(seed = 0)` lays Lilith out; the host draws the seed for a new game (`main.tsx`, `toSeed(Math.random() * 2 ** 32)`). The engine's only rolls come from `rolls(seed)` (`src/engine/rng.ts`, mulberry32).
+- **`TUNING`** gains `deposits: { x8: 0.05, x4: 0.09 }` and `holds: { shell: 300, growth: 1.5, shellHeart: 6, hive: 100 }`.
+- **The save** is version 2. `MIGRATIONS[1]` lays out a fresh Lilith seeded by `envelopeSeed(savedAt, revision)` (`src/save/migrations.ts`, FNV-1a over both), and `importBuilt` does the same from the built envelope. The shape check also checks each cell's side, hold and yield.
+- **Drawing** (`src/ui/ShellMap.tsx`, replacing `HeartMap.tsx`; styles in `layout.css`): every cell as an SVG group with `data-cell`, class `held` (engraved double line) or `shell` (broken dashed outline over a faint gold ground, dim). Hatches (`.hatch`): one for ×4, two for ×8. The Heart has a third line at its core; Lilith's heart (`.lilith-heart`) a broken inner line and a solid core. The selected cell is drawn inset.
+- **The Inspector**: clicking a cell sets the App's new `selected` signal and shows `cellLine(state, key)` (`src/ui/inspect.ts`) in `<aside aria-label="Inspector">` under the map. Nothing shows until a cell is clicked. No `title` anywhere.
+
+**Improvised**:
+- **Odd rows sit half a cell right** (odd-r), with the Heart's row even, so each heart sits flush at its edge with three cells beside it on the ground: the hive starts with four cells, the Heart and `1,0`, `1,-1`, `0,1`. Axial `r` is the row less 4, so the Heart is the origin.
+- **Lilith's heart rolls no deposit**, being a heart; the other 130 cells roll in `mapCells()` order (row by row, left to right).
+- **A ×1 cell's line names no deposit** (`Lilith · depth 5`): a ×1 cell is not a deposit (GLOSSARY.md). The hearts are named for themselves: `The Heart · depth 0`, `Lilith’s heart · depth 14`.
+- **Holds are `Num`s**, as every economy value is, so a v2 save round-trips them through the `$num` encoding.
+- **Inverted line work** is read as a faint gold ground under a broken, dim outline: the held ground's opposite (an engraved line on bare ground).
+- **The Inspector sits under the map** and is the only new thing on screen, and only after a click, so the first screen holds nothing beyond `philosophy.md`'s list.
+
+Pace-moving (`TUNING` gained the deposit odds and holds), but `play` is still the chunk 01 stub and nothing reads the map yet, so no time moved. The pins wait for the pace-targets ticket, which owns the re-derivation.
+
+### #228 Shell 02: Bees hatch and harvest
+
+**Built**:
+- **The simulation's first two steps** (`src/engine/play.ts`): `play` advances in whole one-second steps, each a hatch then a harvest. Time is counted in whole milliseconds and the remainder under a second carried, so many small advances give the same state as one large one.
+- **The hive's life** in the state: `hive: { brood, carry }`, the brood a fractional count of bees (from `TUNING.brood.start`) and `carry` the milliseconds short of a step.
+- **Bees and posts** (`src/engine/hive.ts`, re-exported from the engine): `bees(state)` (`{ total, workers, soldiers }`, soldiers the floor of bees × 35%), `posts(state)` (each cell's `{ workers, soldiers, waiting }`: workers on held cells richest first, ties by key, at most 4 to a cell; the rest `waiting` at the Heart; soldiers 0 until the strike ticket), `honeyRate(state)` and `cellHoneyRate(state, key)`.
+- **`openTo(state, now)`** (engine.ts), the one entry that plays an open page's wall-clock time: time `advanceTo` doesn't play (tending, a paused session) plays the hive too, crediting no focus time; everything else is `advanceTo`. The host's frames and dispatches use it; a loaded save's closed time still passes through `advanceTo` alone, so a closed page plays nothing.
+- **`TUNING`** gains `brood: { start: 20, hatch: 0.012, perCell: 0.0005 }`, `castes: { soldiers: 0.35 }` and `harvest: { perCell: 4, honey: 0.03 }`.
+- **The save** is version 3: `MIGRATIONS[2]` gives an older save a fresh brood and nothing carried. The shape check checks the brood (finite, ≥ 0) and the carry (whole ms under a second).
+- **The ledger** reads `Honey · 12 480 · +4.2/s` then `Bees · 61 · 40 workers · 21 soldiers` (`ledgerLines`, `src/ui/inspect.ts`). **The Inspector** adds a held cell's `4 workers · 0.48 honey/s` (`workerLine`).
+
+**Improvised**:
+- **The brood is a plain number, not a `Num`**: it is a count of bees that grows by about a bee a minute, far inside the float range, and stepping it as a `Num` 28 800 times would cost the 8-hour budget. Honey stays a `Num`, added once per step.
+- **Whole milliseconds**: a play rounds its seconds to the millisecond before carrying, so fractions such as 0.1 + 0.2 never lose or gain a step to float error.
+- **Hatch before harvest within a step**, as the spec orders them: a bee hatched in a step harvests in it.
+- **Waiting workers** are reported at the Heart as `waiting`, apart from its 4 harvesting there, so a post's `workers` always harvest and the honey rate is the sum of posted workers' yields. The Heart's Inspector line adds `· 49 waiting` when any wait.
+- **A held cell with no post** reads `0 workers · 0.00 honey/s`; a cell's rate is shown to the hundredth (truncated) as the spec's `0.48` is, the ledger's rate to the tenth (`fmtRate`).
+- **Hidden focus held for the honesty report doesn't play while the page is open**: it plays when the report credits it, as before, so nothing plays twice. A focus or breather gap that ends mid-frame plays its tending remainder only from the next frame.
+- **`tab.test.ts`'s "a tick that changes nothing"** became "an autosave that finds nothing changed", since an open page's tending frames now change the game; a new test checks the played hive is saved.
+
+Pace-moving (`TUNING`, `play`), not the re-derivation. Pace run by hand in CI ([run 47668487093](https://github.com/thelemina418/mindhive/actions/runs/47668487093)): all 3 pins pass, and no time moved, since the runner times no milestones yet (`MILESTONES` is empty until the pace-targets ticket); the plain player's 40 hours still never change the game in tending. The pins wait for the pace-targets ticket, which owns the re-derivation.
+
+### #229 Shell 02: Soldiers take ground
+
+**Built**:
+- **Steps 3–5 of the simulation, shell side** (`src/engine/play.ts`): each step after harvest the soldiers strike, a struck cell whose hold reaches 0 is taken at the hive's full hold (`TUNING.holds.hive`), and the shell's cells recover 0.2% of their full hold a second, up to it. Taking Lilith's heart stops the simulation: `play` on a fallen state returns it unchanged, so a later `advance` moves only the clock and credited time. The harvest order, hatching and front are recomputed whenever a cell changes side.
+- **The front** (`src/engine/front.ts`, re-exported from the engine): `front(state)`, `strikeOn(targets, soldiers)` (the default push, wide: shallowest, then lowest hold, then key; 60/25/15), `shellRecovery(key)`, `notches(strike, recovery)` (0 when not struck, else 1/2/3 by the ratio's thresholds), `fallsIn(hold, strike, recovery)` (whole steps, or null) and `fallen(state)`. `neighbours(key)` joins `map.ts`; `strikes(state)` (each struck cell's hold/s) joins `hive.ts`.
+- **`posts`** gains strikers, and `harvestOrder` now takes the cells rather than the state.
+- **`TUNING`** gains `strike: { perSoldier: 1, shares: [0.6, 0.25, 0.15] }`, `recovery: { shell: 0.002 }` and `notches: { held: 1, slow: 3 }`.
+- **Drawing** (`ShellMap.tsx`, `layout.css`): every shell cell on the front draws its hold as a `.rim` ring round its rim in `--shell` (a circle with `pathLength` 1, dashed to the share of full hold, from the top clockwise), cut with one to three `.notch` strokes in `--hive` at the ring's head while it is struck. The notches read `strikes(state)` directly, so a cell is notched from the first frame it is ranked to be struck. Lilith's heart, once taken, is drawn `.lilith-heart.fallen` (dimmed, unbroken).
+- **The Inspector** (`inspectorLines`, `src/ui/inspect.ts`) adds a shell cell's `Hold 2 211 / 3 417 · recovers 6.8/s` (`holdLine`) and, when struck, `Struck 21/s · falls in 2:36` or `Struck 1/s · won’t fall` (`strikeLine`). The App renders whatever `inspectorLines` returns, at most four lines so far.
+
+**Improvised**:
+- **Strikers' posts.** The soldiers are apportioned to the struck cells by share, largest remainder first (ties by rank), so the counts are whole and add up to every soldier. A striker's post is the shallowest hive cell beside the cell it strikes, ties by key: a dot never stands on shell ground, and the shallowest cell is the one nearest the Heart, so the posts move as little as ground taken allows. With nothing to strike (Lilith fallen) the soldiers are posted at the Heart. Guards (the soldiers not striking) wait for push back, the next ticket; until then every soldier strikes.
+- **Fewer than three cells on the front**: the first takes the shares of the missing ones (75/25 for two, all of it for one), so the whole strike always lands.
+- **"Nearest to falling"** is the lowest hold, not the soonest fall, since the time to fall depends on the strike the ranking hands out.
+- **Rates in the Inspector** are to the tenth, truncated, with no `.0` (`21/s`, `6.8/s`, `2/s`), matching the spec's examples; times are `m:ss`, `h:mm:ss` from an hour. Falls-in counts whole steps as `play` takes them: struck, then recovering after each strike that leaves it standing. The spec's `4:10` is illustrative; the crafted test's numbers give `2:36`.
+- **The hold mark is called the rim** (`.rim`, `Hold`), not an arc, so `words.test.ts` keeps `arc` cut.
+- **Holds are plain numbers within one `play`** and written back as `Num`s once ground changes hands and at the end. A shell hold stays within the float range (Lilith's heart, the largest, is about 525 000), and a float round-trips through `Num` exactly, so many small advances still give the same map as one large one.
+- **`posts`' "no cell's workers fall" test** now skips steps in which ground changed hands, as the spec words it: a richer cell taken may draw workers from a poorer one. `structuredClone` strips the holds' `Num` type, so the "same state" check builds the state twice.
+- **No save change**: Lilith's fall is read from her heart's side, so the state gains no field and the save stays version 3.
+
+Pace-moving (`TUNING`, `play`), not the re-derivation. Pace run by hand in CI ([run 47669507762](https://github.com/thelemina418/mindhive/actions/runs/47669507762)): all 3 pins pass and no time moved, since the runner still times no milestones (`MILESTONES` is empty until the pace-targets ticket). Outside the runner, a new game (seed 5) in unbroken focus holds 34 cells after an hour, 119 after 8 hours, and takes Lilith's heart in hour 24: with no push back and no holdable-ground rule yet, nothing stalls the front. 8 hours advance in about 130 ms. The pins wait for the pace-targets ticket, which owns the re-derivation.
+
+### #230 Shell 02: The shell pushes back, and the hive stalls
+
+**Built**:
+- **Step 5, hive side** (`src/engine/play.ts`): each step after the shell recovers, every hive cell on the front, and every hive cell short of its full hold, recovers `TUNING.recovery.hive` (0.3/s) × guard and is pushed back by each shell cell beside it. One whose hold reaches 0 returns to the shell at its full hold. The Heart and the cells beside it stop at 0 and are never lost (`standsFast`). The harvest order, hatching, front and cells worked are recomputed whenever a cell changes side either way; the holdable ground and the recovery also whenever the soldiers' count changes.
+- **Strike only holdable ground** (`src/engine/front.ts`): `judge(cells, key, soldiers)` judges a front shell cell as if it were the hive's (`{ pressed, recovers, holdable }`), with the hive's front recounted for its taking; `holdableFront` keeps the cells whose push back would exceed the recovery there by no more than `TUNING.strike.margin` (10%), and Lilith's heart always. `strikesBy`, and so `strikes(state)` and `play`, rank only those. With none, nothing is struck: the front stalls and the hive still harvests.
+- **Push back and guard** (`front.ts`): `press(key)` (a shell cell's push on each hive cell beside it, 0.03 × 1.62^its depth), `pushedOn(cells, key)`, `hiveFrontOf`/`hiveFront` (the hive's cells beside a shell cell), `hiveRecovery(soldiers, frontCells)` (0.3 × (1 + soldiers ÷ front cells ÷ 3)).
+- **Guards** (`posts`, `hive.ts`): with nothing to strike, every soldier is posted on the hive's front cells, spread evenly by key, the first cells taking one more each while any are left over (at the Heart if the hive has no front).
+- **The front's word**: `frontWord(state)` (`front.ts`), read from `hive.played` (whole steps played) and `hive.gained`/`hive.lost` (the step ground last changed hands each way, or null). The ledger's third line (`ledgerLines(...).front`).
+- **`TUNING`** gains `strike.margin: 0.1`, `recovery.hive: 0.3`, `recovery.guard: 1/3`, `pushBack: { base: 0.03, growth: 1.62 }` and `frontWord: { advancing: 600, pushedBack: 120, stalled: 600 }`.
+- **The save** is version 4: `MIGRATIONS[3]` gives an older save nothing played and no ground gained or lost. The shape check checks `played` (a whole count) and `gained`/`lost` (null, or a whole step no later than `played`).
+- **Drawing** (`ShellMap.tsx`, `layout.css`): every hive cell on the front draws its hold as the `.rim` in `--hive` (full ring = 100), cut with one to three `.notch` strokes in `--shell` by `notches(push back, recovery)`, the strike's thresholds.
+- **The Inspector** (`inspect.ts`): a hive front cell's `Hold 100 · pressed 0.2/s · recovers 0.5/s` (`holdLine`); a shell cell beside the hive's `Presses 0.07/s on the hive beside it` (`pressLine`); a front cell the soldiers won't strike `Not struck · would fall back (pressed 0.5/s, recovers 0.4/s)` (`strikeLine`). A shell front cell shows at most four lines, a hive one three.
+
+**Improvised**:
+- **The pushing shell cell's depth counts**: each shell cell presses 0.03 × 1.62^its own depth on every hive cell beside it, so a hive cell is pushed by the sum over its shell neighbours. The pusher is the shell, deeper shell holds harder (its hold grows by depth too), and the Inspector's `Presses 1.2/s on the hive beside it` is then one number per shell cell.
+- **Guard counts every soldier**, as the spec's table words it (`soldiers ÷ hive cells on the front`), not only the guards posted. Counting only those not striking would make the recovery jump the moment the front stalls, ground become holdable, the soldiers strike and the recovery drop again: the flicker the stall is meant to end. GLOSSARY.md's Guard still names the soldiers posted on the front, which they are when nothing is struck.
+- **Hive ground off the front recovers too**, at the same rate, so a cell pushed low and then sheltered by ground taken beside it doesn't sit damaged; only front cells are pushed.
+- **Recover and push back are netted, then capped at 100**: a front cell whose recovery outweighs its push sits at full hold.
+- **Judged as the hive's** means with the hive's front recounted for the cell's taking (it joins the front; hive cells it was the last shell neighbour of leave it), so the recovery used is the one the hive would have.
+- **The word's order**: `Advancing` first (ground gained within 10 minutes), then `Pushed back` (lost within 2), then `Stalled` (nothing changed hands, and the game didn't begin, within 10), else `Holding`. So with only gains, `Advancing` turns straight to `Stalled`; `Holding` is a new game's first 10 minutes, or 2 to 10 minutes after a loss. Once Lilith falls `play` returns the state unchanged, so the word stays where it was (chunk 06 decides what follows).
+- **Rates under a tenth** read to the hundredth (`0.07/s`): the depth-2 press, 0.0787/s, would otherwise truncate to `0/s`.
+- **`posts`' guards and the workers rule**: a cell can now be posted guards only, so the "no cell's workers fall" test reads a cell missing from the later posts as 0 workers.
+- **The 1-hour growth test** checked new ground still held 100; pushed back, it now holds at most 100.
+
+Pace-moving (`TUNING`, `play`), not the re-derivation. Pace run by hand in CI ([run 47670506676](https://github.com/thelemina418/mindhive/actions/runs/47670506676)): all 3 pins pass and no time moved, since the runner still times no milestones (`MILESTONES` is empty until the pace-targets ticket). Outside the runner, a new game (seed 5) in unbroken focus takes its first ground in minute 4 and first reads `Stalled` at 56:04; it holds 26 cells after an hour and 62 after 8 hours (was 34 and 119 before push back). Steps in which ground changed hands, per hour of the 8: 22, 9, 8, 1, 17, 2, 18, 17, 18 of them losses: past the first hour that is over the spec's 5 an hour in five hours of seven, so the stall is not yet a calm line at these starting values. 8 hours advance in about 450 ms. The pins and the re-derivation wait for the pace-targets ticket.
+
+### #232 Shell 02: Bee dots travel to their posts
+
+**Built**:
+- **The flock** (`src/ui/flock.ts`, pure): `settle(prev, state, now)` carries the dots from one frame to the next. Each dot (`{ id, post, cell, path, progress }`) is a bee, up to `MAX_DOTS` (160); past that each stands for `beesPerDot(total)` = ⌈bees ÷ 160⌉ bees, and there are ⌈bees ÷ that⌉ dots. Each cell's dots are its posted bees (`posts(state)`, workers + soldiers + waiting) ÷ bees per dot, largest remainder first, ties by key. `dotPoint(dot, t)` is where a dot is drawn: part way across to its next cell, plus its drift.
+- **Travel**: a dot whose post still has room keeps it; the others take the post with room nearest them (hex distance, ties by key). A dot heads for its post by the shortest way over held ground (breadth-first over `neighbours`), at a cell a second. A dot mid-crossing re-plans from the cell it is crossing to; one crossing toward ground the shell has just taken turns back. With no way over held ground, it waits. A new dot hatches at the Heart with an identity never used before.
+- **Drift**: a slow sway of up to 0.35 of a cell's radius, 0.15–0.35 rad/s on each axis, seeded by the dot's identity through `rolls`.
+- **`src/ui/geometry.ts`**: `R` and `centre`, moved out of `ShellMap.tsx` so the flock shares them.
+- **Drawing** (`ShellMap.tsx`, `layout.css`): the dots are `circle.bee` in `--hive` over the cells, not taking clicks. Data attributes for the browser check: each dot's `data-dot` (identity), `data-post` and `data-at` (the cell it last stood on); each cell's `data-cell` and `data-notches` (0 off the front or unstruck); the map's `data-bees-per-dot`. Past 160 bees a line under the map reads `One dot · 7 bees`.
+- **`?speed=30`** (`src/ui/speed.ts`, `speeded(wall, search)`): in development builds the host's clock runs `speed` times faster from the moment the page opens. `main.tsx` takes it only under `import.meta.env.DEV`, so `npm run build`'s output has neither `speed` nor `URLSearchParams` in it. `App` gains an optional `wall` clock (defaulting to `now`) that the dots move by.
+
+**Improvised**:
+- **The dots move by the wall clock, not the host's**: under `?speed=30` the posts change thirty times faster but a dot still crosses a cell a second, so the browser check sees travel, not jumps.
+- **A frame moves a dot at most half a second**, so a stalled or hidden page catches up over a few frames instead of jumping.
+- **First frame**: on opening, every dot is set at its post; only bees hatched after that start at the Heart.
+- **Fewer dots** (the bees-per-dot multiple grows past 160, 320, …): the newest dots go; the rest keep their identity and travel to their new posts. Dots are not split by caste: a cell's dots are all the bees posted on it.
+- **Turning back** reports the cell the dot is leaving (the one just lost) as `data-at` until it is back on held ground; it never gets further into it. `data-at` is otherwise always held ground.
+- **The per-dot multiple is shown under the map** (`One dot · 7 bees`), only past 160 bees, since the spec's ledger lines are fixed and the first screen holds nothing more.
+- **The way's helper is named `headFor`**, as `words.test.ts` cuts `route`.
+
+Pace: not pace-moving (UI only); `TUNING` and the simulation are untouched, so nothing moved. In `npm run dev` at `?speed=30`, 20 seconds (10 minutes of play, 1 185 frames) hatched 8 dots at the Heart, and no dot moved more than 1.1 map units between frames (cell centres are 17.3 apart).
+
+### #233 Shell 02: npm run measure records the glance
+
+**Built**:
+- **`npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5]`** (`scripts/measure.ts`), rebuilt from the `built-final` tag's measure script: it builds the app into a temporary directory, serves it on 127.0.0.1 at a free port, opens it in Playwright's Chromium (or `MEASURE_CHROMIUM`) at `?speed=<speed>` in a fresh context, records, and removes the server, browser and build on exit, an interrupt included. Exit 0 on a pass, 1 on a failure or error, 2 on bad arguments.
+- **The recording** (`scripts/measure-page.ts`, run in the page): every animation frame for `minutes × 60 ÷ speed` seconds of wall time, each dot (`circle.bee`: `data-dot`, `data-at`, `cx`/`cy`) and each struck cell (`[data-struck]`, counting the `.notch` strokes it drew).
+- **The checks** (`scripts/measure-record.ts`, `check(frames, { asked, played })`): no dot moves more than one cell between consecutive frames, by its cell (`data-at`, hex distance) or where it is drawn (over one cell's width, √3 R = 17.32 map units); every struck cell draws at least one notch in every frame it is struck. **The report** (`scripts/measure-report.ts`): what was recorded, then `passed`, or each failure as the frame, the dot or cell and what was seen, at most 20 listed.
+- **`data-struck`** on a map cell the hive strikes now (`ShellMap.tsx`): `data-notches` alone can't tell the check which cells should be notched, and the check counts the drawn `.notch` strokes rather than trusting the attribute.
+- **The arguments** (`scripts/measure-args.ts`) and the report have unit tests, as the tag's did. `docs/agents/workflow.md`'s "Checking in a real browser" says when to run it.
+
+**Improvised**:
+- **Only the recording mode came back.** The tag's layout mode read fixtures, regions and panels the rewrite doesn't have; `--record` names the mode so a layout mode can return beside it.
+- **The development build sets `NODE_ENV=development`.** Vite's `build({ mode: 'development' })` still compiles `import.meta.env.DEV` to false, which left `?speed=` out and the first run passing on 20 seconds of play. The script sets it before building.
+- **The run proves it played at speed.** At the end it has the app save (a `visibilitychange`) and reads the saved state's clock; under 90% of the minutes asked, or no save, fails as "?speed= was not live". So does a run of under two frames or one in which nothing was struck, since the checks would pass on nothing.
+- **The map is seeded** (`--seed`, default 5, as the earlier entries' numbers): the page's `Math.random` is replaced before the app loads, so the new game's map is the same each run.
+- **A struck cell without notches fails once**, at the first frame it was, with the frame it was first struck and in how many frames it drew none, rather than a line per frame.
+- **1280×800**, one tab, a fresh context (no save, so a new game).
+
+The run on this machine: `recorded 10 minutes of play at ×30 from seed 5 (the game played 10.9): 1189 frames over 20.02 s, 28 dots, 6 cells struck. passed.` (The game played a little over 10 minutes because its clock starts when the page opens, before recording begins.) Two deliberate breaks, each reverted:
+- Dot 0 drawn 5 cells right, cell and all, every other 4 s: `FAILED, 5 failures`, e.g. `frame 392 (6.55 s): dot 0 jumped 5 cells, 0,0 → 5,0, drawn 86.6 map units from where it was (one cell is 17.32)`. Moving only where it is drawn, an earlier run caught it as `frame 458 (7.65 s): dot 0 jumped 0 cells, 0,0 → 0,0, drawn 86.61 map units …`; that line now reads `dot 0 at 0,0 was drawn 86.61 map units …`.
+- Struck shell cells drawn with no notches: `FAILED, 6 failures`, e.g. `frame 0 (0.01 s): cell 1,-2 is struck (since frame 0) but drew no notches, in 786 frames` and `frame 423 (7.06 s): cell 0,2 is struck (since frame 423) but drew no notches, in 647 frames`.
+
+Pace: not pace-moving (a script, and a data attribute on the map); `TUNING` and the simulation are untouched, so nothing moved.
+
+### #231 Shell 02: Pace targets and the re-derivation
+
+**Built**:
+- **Two milestones** (`MILESTONES`, `src/pace/run.ts`): **First ground taken** (`hive.gained` set; target under 10 credited minutes) and **The front first stalls** (`frontWord` first reads `Stalled`; reported, no target).
+- **The report's new checks** (`PaceReport`): `changes`, the cells that changed hands in each credited hour, and `honeyZero`, whether honey per second was ever 0 when read. `src/pace/targets.ts` judges them: `FIRST_GROUND_MINUTES` (10), `MAX_CHANGES_PER_HOUR` (5), `busiestHourAfterFirst` and `missed` (each target missed, in words). `formatReport` prints the milestones to the second, the changes per hour, the busiest hour after the first, honey, the flat stretches and tending, then `Every target met.` or a `Missed:` line each.
+- **The runner reads the game as it plays.** It walks each session and breather a minute at a time; a minute in which ground changed hands (`hive.gained` or `hive.lost` moved) is played again second by second from its start, so first ground and every change of hands are timed to the step, and a change is counted by the cells whose side differs. `play` gives the same state for many small advances as for one large one, so this is the run the old single advance was.
+- **The scan, as committed commands** (ADR 0005, How to re-derive): `npm run pace` takes `--seed N`, `--seeds a,b,…` (one Markdown table, a row a seed, each target missed marked ✗; `formatGrid`) and `--override <TUNING path>=<JSON>` (`src/pace/overrides.ts`, recovered from `built-final` with its test, its fixtures renamed for the rewrite's words). There are no worker processes, `--players` or `--print-pins` yet: one plain player, and a 40-hour run takes about 6 seconds.
+- **`run.pace.test.ts`**: the chunk-01 case "reaches nothing yet" is replaced by the targets (first ground under 10 credited minutes, at most 5 changes of hands an hour after the first, honey per second never 0, tending never changing the game) and the pins.
+- **`TUNING`**: `brood.start`, `brood.hatch`, `holds.shell` and `holds.growth` re-derived (**Final numbers**).
+
+**Improvised**:
+- **A change of hands is a cell changing side**, each counted once, so a step that takes two cells counts 2 (#230 counted steps). A change during a breather counts toward the credited hour it follows, as a breather credits nothing.
+- **"After the first hour"** is every credited hour from 1:00:00, each bucket `[h, h+1)`. The last bucket of a run may be partial.
+- **The first stall is the front's word**, `Stalled`: 10 minutes of play (`frontWord.stalled`) with nothing changing hands. Read once a minute while nothing changes hands, so it is timed to the minute.
+- **Honey per second is read once a minute.** It falls only when workers do, and the brood never shrinks, so a minute is fine enough.
+- **The seed doesn't move the front.** Deposits change only honey, and honey buys nothing yet, so every seed gives the same timeline: the grid runs six seeds to show it, and the pins read seed 0 (`initialState()`).
+- **`strike.margin` stays at 10%.** With the chosen values the strike, not holdability, gates every take, so the margin changes nothing (the same table with it at 0), and the spec's rule stands.
+- **Fast tests that read the starting values** follow them (`map.test.ts`, `front.test.ts`, `push.test.ts`, `host.test.ts`, `ui/map.test.tsx`, and #232's `dots.test.tsx`, merged after). A UI test that needs a given soldier count now sets its brood (`withBrood`) rather than reading the start's, and the notch test uses 500 bees to show one, two and three notches.
+- **Readouts at the new scale**: a depth-6 cell's recovery reads `1927.5/s`, with no thin space, while its hold reads `963 780`. That is `fmtRate`'s existing format, left for the ticket that next touches the Inspector.
+
+**Final numbers** (`TUNING`):
+
+| What | Value | Was |
+| --- | --- | --- |
+| `brood.start` | 400 | 20 |
+| `brood.hatch` | 0.01 | 0.012 |
+| `holds.shell` | 2000 | 300 |
+| `holds.growth` | 2.8 | 1.5 |
+
+**What was decided, and why**:
+- **Two causes of a busy front.** At the starting values ground changed hands up to 634 times in a credited hour. (1) The margin let the hive take ground pressed up to 10% past its recovery, which then drained, fell back and was taken again a few minutes later, the same cells round and round. (2) Every cell of a depth has the same push back, so a whole layer of about 8 cells became holdable at once and fell within minutes: the strike, at about 0.6 × soldiers a second, dwarfed the shell's recovery (0.2% of a small hold).
+- **Margin 0 alone** ended the falling back but not the waves: 9 changes in the busiest hour, a layer every 1–3 hours.
+- **Make the shell's recovery the gate.** A cell falls only once 60% of the strike beats 0.2% of its full hold, and that threshold grows with the hold. If holds grow faster with depth than the soldiers holdability needs (about ×1.7 a depth), a layer is holdable long before it can be taken, and its cells fall one at a time as the soldiers slowly outgrow the threshold: the k-th about √k later than the first. Holds growing ×2.8 a depth do that. The base hold then sets the first ground: `holds.shell` ≈ 5 × `brood.start` puts depth 2 at about 5 minutes.
+- **A bigger starting brood.** At 20 bees the soldiers triple between the first and second hour, so depths 3 and 4 still fell in a burst (9–15 changes in hour 1). A brood of 150–400 makes that growth gentle. 400 with hatching at 0.01 gave the most headroom (at most 4 an hour); at 0.012 it reached 5, at 200–300 bees 5 or 6.
+- Tried (20h, seed 0; the busiest hour after the first): growth 1.62–1.9 with shell recovery 0.006–0.015, at 20 and 60 bees: 9–20, and first ground past 10 minutes at the higher recoveries. Growth 2–2.8 with recovery 0.005–0.02, base hold sized for the first ground: 9–15. Bees 60–150 at growth 2.2–2.8: 6–11. Bees 150–200 at growth 2.8–3.2, hatching 0.008–0.012: 5–7. At 40h: bees 200–500, growth 2.8–3, hatching 0.008–0.012 (shell recovery back at 0.002, holds.shell = 5 × bees): 4–6.
+- **What it costs.** Holds now grow ×2.8 a depth: depth 7 holds 2.7 million and Lilith's heart about 2 × 10¹⁰. The plain player takes 38 cells in 40 credited hours (7 at depth 2, 9 at 3, 13 at 4, 9 at 5) and loses none, then stalls from about hour 32. The chunk that brings strength (05) re-derives against these holds. A new game starts with 400 bees, so its dots each stand for 3 bees from the first frame (spec 02, more than 160 bees).
+
+**Pace** (credited time, seed 0; every seed the same):
+- First ground taken: 0:03:53 → 0:04:57. **Met** (under 10 minutes).
+- The front first stalls: 0:50:00 → 0:42:00 (reported). It stalls for good between waves: no change in hours 4–9, 14–26 and 32–39.
+- Busiest credited hour after the first: 634 → 4 changes. **Met** (at most 5).
+- Honey per second never 0: **Met**, before and after.
+- Tending never changed the game: **Met**.
+- Lilith doesn't fall in 40 hours, as the spec expects without strength and buildings.
+- The pacing law: one flat stretch, from the first stall (0.7h) to the end of the run (40h). Nothing but ground is reachable yet; the next thing to reach comes with tending's choices (chunks 03–05). Recorded, not a target for this chunk.
+
+**Pins re-recorded**: `src/pace/run.pace.test.ts`, describe `the plain player`: the milestone times, the changes per credited hour and the flat stretch, read off `npm run pace -- --hours 40` (there is no `--print-pins` in the rewrite yet).
+
+**Scan method**:
+
+```sh
+npm run pace -- --hours 40 --seeds 0 --override brood.start=20 --override brood.hatch=0.012 --override holds.shell=300 --override holds.growth=1.5
+npm run pace -- --hours 20 --seeds 0 --override strike.margin=0 --override brood.start=<b> --override holds.growth=<g> --override recovery.shell=<r> --override holds.shell=<B> [--override brood.hatch=<h>]
+npm run pace -- --hours 40 --seeds 0 --override brood.start=<b> --override holds.growth=<g> --override brood.hatch=<h> --override holds.shell=<5 × b>
+npm run pace -- --hours 40 --seeds 0,1,4,5,7,42
+npm run pace -- --hours 40
+```
+
+Before (the old values as overrides):
+
+Pace grid · 40h · overrides brood.start=20 · brood.hatch=0.012 · holds.shell=300 · holds.growth=1.5
+
+| Seed | First ground taken (under 10 minutes) | The front first stalls | Changes of hands, busiest hour after the first (at most 5) | Changes per credited hour | Honey/s ever 0 |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0:03:53 | 0:50:00 | 634 ✗ | 22 · 11 · 7 · 19 · 0 · 37 · 0 · 62 · 23 · 0 · 0 · 142 · 39 · 8 · 0 · 0 · 189 · 137 · 57 · 52 · 0 · 0 · 0 · 0 · 149 · 502 · 59 · 91 · 126 · 38 · 0 · 0 · 0 · 0 · 0 · 0 · 186 · 634 · 487 · 157 | no |
+
+After (`TUNING` as committed):
+
+Pace grid · 40h · TUNING as committed
+
+| Seed | First ground taken (under 10 minutes) | The front first stalls | Changes of hands, busiest hour after the first (at most 5) | Changes per credited hour | Honey/s ever 0 |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
+| 1 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
+| 4 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
+| 5 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
+| 7 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
+| 42 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
+
+`npm run measure -- --record` (#233) at the new start: `recorded 10 minutes of play at ×30 from seed 5 (the game played 13.1): 1190 frames over 20.00 s, 136 dots, 5 cells struck. passed.` (136 dots at 3 bees each, was 28.)
+
+Pace run by hand in CI ([run 47673194380](https://github.com/thelemina418/mindhive/actions/runs/47673194380)): check, fast and pace all pass; the pace set takes 16 seconds.
+
+**Bible tests** (`focus-kit` `BIBLE.md`), for chunk 02:
+1. *Cadence.* Does leaving the tab open ever beat going to work? **Yes, until chunk 03**: an open page plays the hive in tending too (`openTo`), by the spec's design, and chunk 03 removes it. Nothing during focus asks for input, and there are no decisions yet.
+2. *Ambient.* The map and the ledger's three lines read in two seconds, and nothing rewards a longer look. After an hour away there is always more honey and more bees; but on these values the map itself shows no change for hours at a time during a stall (hours 4–9, 14–26). **Partly**: the return report (chunk 03) has to carry the change.
+3. *Real effort.* No reset exists yet; every save migration keeps focus history and levels. **No hour missing.**
+4. *Composition.* The hive grows during a session without the player: **yes**. There is nothing to compose yet (fixed default orders).
+5. *Plays itself out.* Honey per second is never 0 and the brood always grows, so no session produces nothing; but in a stall a session yields only honey and bees, and honey buys nothing until chunk 05. **Holds, thinly.**
+6. *Bought or won.* Ground is won by the soldiers; nothing opens on a lifetime total. **Holds.**
+7. *Show, don't explain.* No paragraph on screen; the Inspector's lines name each number. **Holds.**
+8. *Restraint.* Three ledger lines and the map; one session holds bees, their castes and the front in mind. **Holds.**
+9. *Symbolism.* Lilith and the qliphoth only name things. **Holds.**
+
+### #225 Review fixes
+
+**Review fixes**
+- **Glossary words**: `Target` is on the avoid lists of Post and Rally marker, so the strike's ranked cell is `FrontCell` and `strikeOn(front, soldiers)` (`src/engine/front.ts`); `play.ts`'s `Live` is `ShellCell` (it extends `FrontCell`), `Guarded` (not the glossary's Guard) is `HiveCell`, and its `targets` are `strikable`. `ShellMap.tsx`'s `CORE` (Heart avoids core) is `HEART_MARK`, and the hold mark's "ring" wording (Depth avoids ring) in its header and `Hold`'s docstring is "a line round its rim"; `layout.css`'s two "core" comments went with it.
+- **Posts move only as they must**: largest-remainder apportionment (`hive.ts` `apportion`) can't drop a post's soldiers when one more hatches on the same strike. The shares are multiples of 1⁄20, so the remainders repeat every 20 soldiers; one, two and three struck cells (the first taking the missing shares) were run for 1–200 000 soldiers with no drop. Left as it is, pinned by a new `hive.test.ts` case like the workers one: broods 400–1 400 on the same ground, no post's soldiers fall while the struck cells stay the same.
+- **One source for what is struck**: `strikableFront(cells, soldiers, as)` (`front.ts`) filters the front by `judge` and maps each cell as its caller needs; `strikesBy` and `play`'s `arm()` both use it, and `holdableFront` (only they used it) is gone. `FrontCell` and `ShellCell` share the key/depth/hold fields.
+- **Test fixtures**: `crafted` and `held` (front, push and hive tests) are in `src/engine/ground.test-helper.ts`. `ShellMap`'s two chained yield ternaries are one map from yield to hatch offsets (`HATCHES`). `play.ts`'s `settle` is `writeBack`, so it no longer shares a name with `flock.ts`'s.
+- **Test states**: no test spreads `brood` over a state play reaches: every brood spread is below the 400 a new game starts with, or more on a new game's ground, which the hive leaves as its brood grows. Each helper (`crafted`, `holding`, `withBrood`, `withBees`, flock's `game`) and inline spread says so in a line.
+- **ADR 0005's "How to re-derive"** describes the rewrite's `npm run pace` (`--hours`, `--seed`, `--seeds`, `--override`, pins recorded by hand in `src/pace/run.pace.test.ts`, pace run in CI) instead of the built game's `--players`, workers and `--print-pins`.
+- **Spec 02's Inspector example** reads `Struck 21/s · falls in 2:36`: (2 211 − 6.8) ÷ (21 − 6.8) is 155.2, the 156th strike. Issue #225's body still says 4:10.
+- **Thousands in the Inspector's rates**: `perSecond` (`src/ui/inspect.ts`) groups the whole part like `fmt` (`recovers 1 927.5/s`), and from 1e6 writes the rate as `fmt` does.
+- **Build log**: a blank line before `### #231`.
+
+Pace: `play.ts` changed (names and the shared strike filter only), so pace was run in CI by hand: check, fast and pace all passed ([run 47674155073](https://github.com/thelemina418/mindhive/actions/runs/47674155073)), the pins unchanged. Locally, `npm run pace -- --hours 40` gives the pinned timeline unchanged (4:57, 42:00, the same changes per hour). `npm run measure -- --record` passed (seed 5, 1 188 frames, 136 dots, 5 cells struck).

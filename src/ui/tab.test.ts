@@ -176,15 +176,24 @@ describe('one tab holds the hive', () => {
     expect(b.storage.data.get(KEY)).toBe(written);
   });
 
-  it('a tick that changes nothing does not bump the revision', () => {
+  // An open page plays the hive (spec 02), so a frame in tending changes the game: only autosaves with no frame between them change nothing.
+  it('an autosave that finds nothing changed does not bump the revision', () => {
+    const b = browser();
+    b.open();
+    const before = b.revision();
+    for (let i = 0; i < 3; i++) b.pass(10_000);
+    expect(b.revision()).toBe(before);
+  });
+
+  it('saves the hive an open page played', () => {
     const b = browser();
     const A = b.open();
     const before = b.revision();
-    for (let i = 0; i < 3; i++) {
-      b.pass(10_000);
-      A.frame(b.now());
-    }
-    expect(b.revision()).toBe(before);
+    b.pass(10_000);
+    A.frame(b.now());
+    b.pass(10_000);
+    expect(b.revision()).toBeGreaterThan(before);
+    expect(b.stored().honey.toNumber()).toBeGreaterThan(0);
   });
 
   it('freezes instead of writing when it finds a newer save it never heard claimed', () => {

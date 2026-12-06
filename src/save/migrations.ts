@@ -1,3 +1,7 @@
+import { initialState, layOut } from '../engine/engine';
+import { encode } from './codec';
+import { isPlain } from './shape';
+
 /**
  * The save's envelope and how an older one is brought up to the current
  * version: the migrations, one per version.
@@ -23,11 +27,44 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 4;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
  * version-n blob into a version-(n+1) blob. A migration may meet a malformed
  * state; it passes it on and the shape check rejects it.
  */
-export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> = {};
+export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> = {
+  // 2 brings the map (spec 02): a fresh Lilith, seeded from the envelope.
+  1: (blob) => ({
+    ...blob,
+    version: 2,
+    state: isPlain(blob.state) ? { ...blob.state, map: encode(layOut(envelopeSeed(blob.savedAt, blob.revision))) } : blob.state,
+  }),
+  // 3 brings the hive's life (spec 02, The simulation): a fresh brood, nothing carried.
+  2: (blob) => ({
+    ...blob,
+    version: 3,
+    state: isPlain(blob.state) ? { ...blob.state, hive: initialState().hive } : blob.state,
+  }),
+  // 4 brings the front's word (spec 02): nothing played yet, no ground gained or lost.
+  3: (blob) => ({
+    ...blob,
+    version: 4,
+    state: isPlain(blob.state) && isPlain(blob.state.hive) ? { ...blob.state, hive: { ...blob.state.hive, played: 0, gained: null, lost: null } } : blob.state,
+  }),
+};
+
+/**
+ * A seed for a save that has no map, derived from its envelope's `savedAt`
+ * and `revision` (FNV-1a over both), so laying one out stays pure: the same
+ * save always gets the same Lilith.
+ */
+export function envelopeSeed(savedAt: unknown, revision: unknown): number {
+  let h = 0x811c9dc5;
+  for (const ch of `${String(savedAt)}:${String(revision)}`) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h;
+}

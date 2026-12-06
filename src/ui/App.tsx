@@ -1,9 +1,9 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
-import { fmt } from '../engine/num';
 import type { Action, GameState } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
-import { HeartMap } from './HeartMap';
+import { inspectorLines, ledgerLines } from './inspect';
+import { ShellMap } from './ShellMap';
 import { localDayKey } from './host';
 import { SaveControls } from './SaveControls';
 
@@ -14,7 +14,11 @@ export interface AppProps {
   state: ReadonlySignal<GameState>;
   dispatch: (action: Action) => void;
   now: () => number;
+  /** The wall clock (ms) the bees on the map move by; `now` when not given. Differs from `now` only under `?speed`. */
+  wall?: () => number;
   view: Signal<View>;
+  /** The cell clicked into the Inspector, or null. */
+  selected: Signal<string | null>;
   saves: { exportText: () => string; importText: (text: string) => true | Refusal; clearSave: () => void };
 }
 
@@ -22,20 +26,29 @@ export interface AppProps {
 export const showsAlmanac = (s: GameState): boolean => s.history.length > 0 || s.habits.length > 0;
 
 /**
- * The screen as chunk 01 has it: the ledger, the map with the Heart, the
- * Almanac once disclosed, and the save controls, which also take a save
+ * The screen: the ledger, the map of the hive and Lilith with the Inspector
+ * beneath it once a cell is clicked, the Almanac once disclosed, and the save controls, which also take a save
  * exported from the game as built (ADR 0017).
  */
-export function App({ state, dispatch, now, view, saves }: AppProps) {
+export function App({ state, dispatch, now, wall = now, view, selected, saves }: AppProps) {
   const s = state.value;
   const almanac = showsAlmanac(s);
   const screen = almanac ? view.value : 'hive';
+  const ledger = ledgerLines(s);
   return (
     <div class="screen">
       <header class="top">
-        <p class="ledger">
-          <span class="name">Honey</span> · <span class="value">{fmt(s.honey)}</span>
-        </p>
+        <div class="ledgers">
+          <p class="ledger">
+            <span class="name">Honey</span> · <span class="value">{ledger.honey}</span>
+          </p>
+          <p class="ledger">
+            <span class="name">Bees</span> · <span class="value">{ledger.bees}</span>
+          </p>
+          <p class="ledger">
+            <span class="value">{ledger.front}</span>
+          </p>
+        </div>
         {almanac && (
           <nav class="views" aria-label="Views">
             <button type="button" aria-pressed={screen === 'hive'} onClick={() => (view.value = 'hive')}>
@@ -55,7 +68,14 @@ export function App({ state, dispatch, now, view, saves }: AppProps) {
         </section>
       ) : (
         <main class="hive">
-          <HeartMap />
+          <ShellMap state={s} selected={selected} wall={wall} />
+          {selected.value !== null && (
+            <aside class="inspector" aria-label="Inspector">
+              {inspectorLines(s, selected.value).map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </aside>
+          )}
           <footer class="hive-foot">
             <SaveControls {...saves} />
           </footer>

@@ -1,6 +1,6 @@
 /**
  * The one table of tunable numbers. Every number the pace runner may tune
- * lives here (ADR 0005's method). Chunk 01 holds only the cadence's.
+ * lives here (ADR 0005's method).
  */
 export const TUNING = {
   /** How much faster the hive plays during a breather than in a focus session. */
@@ -34,4 +34,52 @@ export const TUNING = {
    * as working.
    */
   awayStretch: 30 * 60,
+  /**
+   * Deposits (spec 02): each cell but the two hearts and the cells beside the
+   * Heart rolls once, ×8 at `x8`, ×4 at `x4`, else ×1.
+   */
+  deposits: { x8: 0.05, x4: 0.09 },
+  /**
+   * Starting holds (spec 02): a shell cell's full hold is `shell × growth^depth`,
+   * ×`shellHeart` for the shell's heart; the hive's ground holds `hive`.
+   */
+  holds: { shell: 2000, growth: 2.8, shellHeart: 6, hive: 100 },
+  /**
+   * The brood (spec 02, Hatch): it starts at `start` bees and grows by
+   * `hatch` bees/s plus `perCell` per cell the hive holds. Nothing caps it.
+   */
+  brood: { start: 400, hatch: 0.01, perCell: 0.0005 },
+  /** The default caste mix (spec 02): soldiers are the floor of bees × `soldiers`, workers the rest. */
+  castes: { soldiers: 0.35 },
+  /**
+   * Harvest (spec 02): at most `perCell` workers to a held cell, each making
+   * `honey`/s × the cell's yield.
+   */
+  harvest: { perCell: 4, honey: 0.03 },
+  /**
+   * The strike (spec 02): each soldier strikes `perSoldier` hold/s, and the
+   * three best front cells take `shares` of it. Only ground the hive could
+   * hold is struck: where, judged as the hive's, the push back on it exceeds
+   * the hive's recovery there by no more than `margin` (Lilith's heart always).
+   */
+  strike: { perSoldier: 1, shares: [0.6, 0.25, 0.15] as readonly number[], margin: 0.1 },
+  /**
+   * Recovery (spec 02): the shell's cells recover `shell` of their full hold
+   * per second, up to it; the hive's recover `hive`/s × guard, where guard is
+   * 1 + (soldiers ÷ the hive's cells on the front) × `guard`.
+   */
+  recovery: { shell: 0.002, hive: 0.3, guard: 1 / 3 },
+  /** Push back (spec 02): each shell cell presses `base × growth^depth` hold/s (its own depth) on each hive cell beside it. */
+  pushBack: { base: 0.03, growth: 1.62 },
+  /**
+   * The front's word (spec 02), in simulated seconds: `Advancing` while ground
+   * was gained within `advancing`, `Pushed back` while lost within
+   * `pushedBack`, `Stalled` once nothing changed hands for `stalled`.
+   */
+  frontWord: { advancing: 600, pushedBack: 120, stalled: 600 },
+  /**
+   * Notches (spec 02, The contest): a struck cell's strike ÷ recovery up to
+   * `held` cuts one, up to `slow` two, past it three.
+   */
+  notches: { held: 1, slow: 3 },
 };

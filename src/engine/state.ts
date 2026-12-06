@@ -1,10 +1,12 @@
 /**
  * The game state: one serialisable object. Every change goes through
  * `apply(state, action)`, and time through `advance` and `advanceTo`
- * (engine.ts). Imports no engine logic, so every module may import it.
+ * (engine.ts). Imports no engine logic but the map's layout and `TUNING`, so every module may import it.
  */
 import { ZERO, type Num } from './num';
 import type { Planet } from './planets';
+import { layOut, type ShellMap } from './map';
+import { TUNING } from './tuning';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 
 export type { Breather, BreatherEntry, BreatherReport, HistoryEntry, SessionEntry, SessionReport } from './history';
@@ -55,6 +57,25 @@ export interface GameState {
    * achievements (ADR 0017). Null for a game begun in the rewrite.
    */
   readonly deeds: Deeds | null;
+  /** The map: the hive's ground and the shell's, each cell's side, hold and yield, and the seed its deposits were rolled from. */
+  readonly map: ShellMap;
+  /** The hive's life: its brood and the time played but not yet stepped. */
+  readonly hive: HiveLife;
+}
+
+/**
+ * The hive's life (spec 02, The simulation): the brood, a fractional count of
+ * bees, and `carry`, the milliseconds played but short of a whole one-second
+ * step, kept so many small advances equal one large one. `played` counts the
+ * whole steps played, and `gained` and `lost` the step at which ground last
+ * changed hands each way (null if never), for the front's word.
+ */
+export interface HiveLife {
+  readonly brood: number;
+  readonly carry: number;
+  readonly played: number;
+  readonly gained: number | null;
+  readonly lost: number | null;
 }
 
 /**
@@ -140,8 +161,12 @@ export interface Deeds {
   readonly shellsFallen: readonly string[];
 }
 
-/** A new game: tending, no habits, nothing credited, the Opening unseen. */
-export const initialState = (): GameState => ({
+/**
+ * A new game: tending, no habits, nothing credited, the Opening unseen, and
+ * Lilith laid out from `seed`. The host draws the seed for a new game; the
+ * default is for tests and shape checks.
+ */
+export const initialState = (seed = 0): GameState => ({
   honey: ZERO,
   session: session('tending', null),
   credited: 0,
@@ -162,4 +187,6 @@ export const initialState = (): GameState => ({
   mute: false,
   openingSeen: false,
   deeds: null,
+  map: layOut(seed),
+  hive: { brood: TUNING.brood.start, carry: 0, played: 0, gained: null, lost: null },
 });
