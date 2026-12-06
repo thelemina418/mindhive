@@ -5,6 +5,8 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
 import { advanceTo, apply, initialState, type GameState } from '../engine/engine';
+import { createSaveStore } from '../save/store';
+import { fakeStorage } from '../save/store.test-helper';
 
 const MIN = 60_000;
 
@@ -88,19 +90,10 @@ describe('Begin focus (spec 03, Focus session)', () => {
     app.redraw();
     expect(app.host.state.value.session.mode).toBe('tending');
     expect(app.root.querySelector('.session-bar .plan')?.textContent).toBe('Writing ☽ · 50 min');
+    await click(buttonNamed(app.root, 'Tend'));
     await click(buttonNamed(app.root, 'Begin focus'));
     expect(sheet(app.root)).toBeNull();
     expect(app.host.state.value.session).toMatchObject({ mode: 'focus', habit: 'h1', minutes: 50 });
-  });
-
-  it('returns to tending on End with the engine’s report dismissed', async () => {
-    const app = play(writing());
-    await click(buttonNamed(app.root, 'Begin focus'));
-    await click(buttonNamed(sheet(app.root)!, 'Begin'));
-    app.pass(MIN);
-    await click(buttonNamed(app.root, 'End'));
-    expect(app.host.state.value.session.mode).toBe('tending');
-    expect(app.host.state.value.report).toBeNull();
   });
 });
 
@@ -177,6 +170,8 @@ describe('the focus screen (spec 03, Focus session)', () => {
     expect(enabled(app.root)).toEqual(['Pause', 'End']);
     app.pass(MIN);
     await click(buttonNamed(app.root, 'End'));
+    app.redraw();
+    await click(buttonNamed(app.root, 'Tend'));
     await click(buttonNamed(app.root, 'Begin focus'));
     app.redraw();
     // The Almanac is disclosed once a session has ended: its view is drawn disabled.
@@ -221,5 +216,68 @@ describe('the focus screen (spec 03, Focus session)', () => {
     app.pass(150 * MIN + 1);
     expect(app.host.state.value.session.mode).toBe('tending');
     expect(app.host.state.value.credited).toBe(180 * 60);
+  });
+});
+
+describe('the end of a session (spec 03, End of a session; The return report)', () => {
+  /** In a 25-minute session on Writing, begun through the sheet at 0. */
+  async function writingFor25() {
+    const app = play(writing());
+    await click(buttonNamed(app.root, 'Begin focus'));
+    await click(buttonNamed(sheet(app.root)!, '25'));
+    await click(buttonNamed(sheet(app.root)!, 'Begin'));
+    return app;
+  }
+  const report = (root: Element) => root.querySelector('[aria-label="Return report"]');
+  const honesty = (root: Element) => root.querySelector('[aria-label="Honesty report"]');
+  const lines = (root: Element) => [...(report(root)?.querySelectorAll('p') ?? [])].map((p) => p.textContent);
+
+  it('goes from End straight to the return report when no time is held, and Tend returns to tending', async () => {
+    const app = await writingFor25();
+    app.pass(MIN);
+    await click(buttonNamed(app.root, 'End'));
+    app.redraw();
+    expect(honesty(app.root)).toBeNull();
+    expect(lines(app.root)[0]).toBe('1 min of focus · Writing');
+    expect(buttonNamed(app.root, 'Begin focus')!.disabled).toBe(true);
+    await click(buttonNamed(app.root, 'Tend'));
+    app.redraw();
+    expect(report(app.root)).toBeNull();
+    expect(buttonNamed(app.root, 'Begin focus')!.disabled).toBe(false);
+  });
+
+  it('asks the honesty report first when time is held, then shows the return report with the held time played', async () => {
+    const app = await writingFor25();
+    app.pass(MIN);
+    app.host.dispatch({ type: 'hide', at: MIN });
+    app.pass(39 * MIN);
+    app.host.dispatch({ type: 'show', at: 40 * MIN });
+    await click(buttonNamed(app.root, 'End'));
+    app.redraw();
+    expect(honesty(app.root)?.textContent).toBe('Away 15 min · Working · Not working');
+    expect(report(app.root)).toBeNull();
+    expect(buttonNamed(app.root, 'Tend')).toBeNull();
+    await click(buttonNamed(app.root, 'Working'));
+    app.redraw();
+    expect(honesty(app.root)).toBeNull();
+    expect(lines(app.root)[0]).toBe('40 min of focus · Writing');
+    expect(lines(app.root)).toContain('Breather banked · 8 min');
+    await click(buttonNamed(app.root, 'Tend'));
+    app.redraw();
+    expect(report(app.root)).toBeNull();
+    expect(app.host.state.value.session.mode).toBe('tending');
+  });
+
+  it('shows a report that ended unseen after a reload', async () => {
+    const app = await writingFor25();
+    // Overrun on: the session ends by itself at 180 minutes.
+    app.pass(181 * MIN);
+    const store = createSaveStore(fakeStorage());
+    const reloaded = store.importText(store.exportText(app.host.state.value));
+    if (reloaded.ok !== true) throw new Error('unreadable');
+    document.body.innerHTML = '';
+    const again = play(reloaded.state);
+    expect(lines(again.root)[0]).toBe('180 min of focus · Writing');
+    expect(buttonNamed(again.root, 'Tend')).not.toBeNull();
   });
 });

@@ -5,6 +5,7 @@
  */
 import { TUNING } from './tuning';
 import { play } from './play';
+import { reportStart } from './report';
 import { session, type BreatherEntry, type GameState } from './state';
 
 /** The length in seconds the banked breather would run if taken now, or null with none banked. */
@@ -17,7 +18,7 @@ export const breatherLength = (state: GameState): number | null => state.banked;
 export function takeBreather(state: GameState, at: number): GameState {
   const length = breatherLength(state);
   if (length === null) return state;
-  return { ...state, session: session('breather', at), breather: { length, elapsed: 0 }, banked: null, report: null };
+  return { ...state, session: session('breather', at, null, null, reportStart(state)), breather: { length, elapsed: 0 }, banked: null, report: null };
 }
 
 /** Skips the banked breather: it is forfeited, and tending goes on. */
@@ -28,14 +29,16 @@ export function skipBreather(state: GameState): GameState {
 
 /**
  * Ends the running breather at `at`, paying only for the time it ran. The
- * result is the report and joins the history. Outside a breather it changes
+ * result joins the history, and is the report with the hive as it stood
+ * when the breather was taken. Outside a breather it changes
  * nothing.
  */
 export function endBreather(state: GameState, at: number): GameState {
   const b = state.breather;
   if (state.session.mode !== 'breather' || !b) return state;
   const result: BreatherEntry = { kind: 'breather', at, seconds: b.elapsed };
-  return { ...state, session: session('tending', at), breather: null, report: result, history: [...state.history, result] };
+  const from = state.session.from;
+  return { ...state, session: session('tending', at), breather: null, report: from ? { ...result, from } : result, history: [...state.history, result] };
 }
 
 /** Runs the breather for `seconds`: the hive plays ×`TUNING.breather`. */

@@ -8,6 +8,7 @@ import { ShellMap } from './ShellMap';
 import { localDayKey } from './host';
 import { SaveControls } from './SaveControls';
 import { SessionBar } from './SessionBar';
+import { Reports } from './ReturnReport';
 import { listenForSheetDismissal, type BeginDraft } from './BeginFocusDialog';
 
 /** The view on screen: the hive, or the Almanac once disclosed. */
@@ -71,6 +72,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
           </nav>
         )}
       </header>
+      <Reports state={s} dispatch={dispatch} now={now} />
       {screen === 'almanac' ? (
         <section class="almanac" aria-label="Almanac">
           <h2 class="visually-hidden">Almanac</h2>

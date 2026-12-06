@@ -38,7 +38,7 @@ export const played: GameState = {
   planetTime: { Sun: 5400, Mercury: 600 },
   credited: 5400,
   visible: false,
-  session: { mode: 'focus', since: 1_700_000_000_000, habit: 'h1', minutes: 50, trusted: 600, provisional: { seconds: 90, planets: { Mercury: 90 } }, stretch: { seconds: 0, planets: {} }, paused: false },
+  session: { mode: 'focus', since: 1_700_000_000_000, habit: 'h1', minutes: 50, trusted: 600, provisional: { seconds: 90, planets: { Mercury: 90 } }, stretch: { seconds: 0, planets: {} }, paused: false, from: null },
   honesty: { seconds: 300, planets: {} },
   clock: 1_700_000_600_000,
   history: [

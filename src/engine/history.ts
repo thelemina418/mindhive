@@ -4,6 +4,7 @@
  * (ADR 0002).
  */
 import type { Planet } from './planets';
+import type { ReportStart } from './state';
 
 /** A breather in progress. Its length is fixed when it is taken. */
 export interface Breather {
@@ -42,11 +43,18 @@ export const isBreather = (e: HistoryEntry): e is BreatherEntry => e.kind === 'b
 /** Whether a history entry is a focus session's. */
 export const isSession = (e: HistoryEntry): e is SessionEntry => e.kind === 'session';
 
-/** A focus session's end as shown: its entry, its habit's planet (☉ for none) and the breather it banked (seconds, or null). */
+/**
+ * A focus session's end as shown: its entry, its habit's planet (☉ for none),
+ * the breather it banked (seconds, or null), and the hive as it stood when it
+ * began (absent on a report from an older save).
+ */
 export interface SessionReport extends SessionEntry {
   readonly planet: Planet;
   readonly breather: number | null;
+  readonly from?: ReportStart;
 }
 
-/** A breather's end as shown: its entry. */
-export type BreatherReport = BreatherEntry;
+/** A breather's end as shown: its entry, and the hive as it stood when it was taken (absent on a report from an older save). */
+export interface BreatherReport extends BreatherEntry {
+  readonly from?: ReportStart;
+}
