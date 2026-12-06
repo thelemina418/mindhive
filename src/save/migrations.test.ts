@@ -178,17 +178,25 @@ describe('version 7 of the save: the orders', () => {
   it('migrates a version 6 save to the default orders, its bees cast as they were', () => {
     const ended = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     const loaded = createSaveStore(fakeStorage({ [KEY]: v6(ended) })).load()!;
-    expect(loaded.orders).toEqual({ soldiers: 35, push: 'wide' });
+    expect(loaded.orders).toEqual({ soldiers: 35, push: 'wide', rally: null });
     // Chunk 03's castes: soldiers the floor of 35% of the whole bees.
     const total = Math.floor(ended.hive.brood);
     expect(bees(loaded)).toEqual({ total, soldiers: Math.floor(total * 0.35), workers: total - Math.floor(total * 0.35) });
     expect({ ...loaded, hive: ended.hive }).toEqual(ended);
   });
 
-  it('round-trips the orders and the soldier brood exactly', () => {
-    const state = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN }, { type: 'setCastes', soldiers: 70, at: 50 * MIN }, { type: 'setPush', push: 'heart', at: 50 * MIN });
+  it('round-trips the orders, the rally marker and the soldier brood exactly', () => {
+    const state = acted(
+      advanceTo(focusing(50), 50 * MIN),
+      { type: 'endFocus', at: 50 * MIN },
+      { type: 'dismiss', at: 50 * MIN },
+      { type: 'setCastes', soldiers: 70, at: 50 * MIN },
+      { type: 'setPush', push: 'heart', at: 50 * MIN },
+      { type: 'setRally', rally: '5,-2', at: 50 * MIN },
+    );
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
+    expect(state.orders.rally).toBe('5,-2');
   });
 
   it('refuses orders or a soldier brood of the wrong shape', () => {
@@ -197,6 +205,9 @@ describe('version 7 of the save: the orders', () => {
       { ...fresh, orders: { ...fresh.orders, soldiers: 33 } },
       { ...fresh, orders: { ...fresh.orders, soldiers: 105 } },
       { ...fresh, orders: { ...fresh.orders, push: 'north' as never } },
+      { ...fresh, orders: { ...fresh.orders, rally: '99,99' } },
+      { ...fresh, orders: { ...fresh.orders, rally: 7 as never } },
+      { ...fresh, orders: { soldiers: 35, push: 'wide' } as never },
       { ...fresh, hive: { ...fresh.hive, soldierBrood: -1 } },
       { ...fresh, hive: { ...fresh.hive, soldierBrood: fresh.hive.brood + 1 } },
       { ...fresh, hive: { ...fresh.hive, soldierBrood: Number.NaN } },

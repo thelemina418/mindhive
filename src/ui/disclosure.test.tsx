@@ -127,6 +127,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'wide',
       'deposits',
       'heart',
+      'Rally · none',
     ]);
     expect(buttons(root)).toEqual(['Begin focus', 'Fewer soldiers', 'More soldiers', 'wide', 'deposits', 'heart']);
   });

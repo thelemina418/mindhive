@@ -76,15 +76,17 @@ export const PUSHES: readonly Push[] = ['wide', 'deposits', 'heart'];
 
 /**
  * The orders (spec 04, Orders): the caste mix, as the soldiers' share of the
- * hatching in whole percent (0 to 100, in steps of 5), and the push.
+ * hatching in whole percent (0 to 100, in steps of 5), the push, and the
+ * rally marker: a cell's key, or null for none.
  */
 export interface Orders {
   readonly soldiers: number;
   readonly push: Push;
+  readonly rally: string | null;
 }
 
-/** A new game's orders: the default caste mix (`TUNING.castes.soldiers`) and the push `wide`. */
-export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), push: 'wide' };
+/** A new game's orders: the default caste mix (`TUNING.castes.soldiers`), the push `wide` and no rally marker. */
+export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), push: 'wide', rally: null };
 
 /**
  * The hive's life (spec 02, The simulation): the brood, a fractional count of

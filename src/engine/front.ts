@@ -38,9 +38,17 @@ export type PushKey = (key: string) => number;
  * The push's key for each front cell of `cells` (spec 04, Orders): `wide`
  * its depth; `deposits` the least, over the shell's deposits, of the distance
  * to one less its yield ÷ 4 (the depth with no deposit left in the shell);
- * `heart` its distance to Lilith's heart.
+ * `heart` its distance to Lilith's heart. With a rally marker, `rally.pull`
+ * × the cell's distance to it is added.
  */
-export function pushKey(cells: Cells, push: Push): PushKey {
+export function pushKey(cells: Cells, push: Push, rally: string | null = null): PushKey {
+  const key = pushAlone(cells, push);
+  if (rally === null) return key;
+  return (at) => key(at) + TUNING.rally.pull * distance(at, rally);
+}
+
+/** The push's key with no rally marker. */
+function pushAlone(cells: Cells, push: Push): PushKey {
   if (push === 'wide') return depthOf;
   if (push === 'heart') return (key) => distance(key, LILITH_HEART);
   const deposits = Object.entries(cells).filter(([, c]) => c.side === 'shell' && c.yield > 1);
@@ -84,9 +92,9 @@ export const strikableFront = <C extends FrontCell>(cells: Cells, soldiers: numb
     .filter((key) => judge(cells, key, soldiers).holdable)
     .map(as);
 
-/** The soldiers' strike per second on each cell they strike now, by `soldiers` of the hive's bees under `push`. */
-export function strikesBy(cells: Cells, soldiers: number, push: Push = 'wide'): Record<string, number> {
-  return Object.fromEntries(strikeOn(strikableFront(cells, soldiers, (key) => frontCell(cells, key)), soldiers, pushKey(cells, push)).map(({ key, strike }) => [key, strike]));
+/** The soldiers' strike per second on each cell they strike now, by `soldiers` of the hive's bees under `push`, pulled toward `rally`. */
+export function strikesBy(cells: Cells, soldiers: number, push: Push = 'wide', rally: string | null = null): Record<string, number> {
+  return Object.fromEntries(strikeOn(strikableFront(cells, soldiers, (key) => frontCell(cells, key)), soldiers, pushKey(cells, push, rally)).map(({ key, strike }) => [key, strike]));
 }
 
 /** The hive's cells on the front in `cells`: every hive cell beside a shell cell, by key. */

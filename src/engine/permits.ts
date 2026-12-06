@@ -10,6 +10,7 @@ import { breatherLength } from './breather';
 import { showsOpening } from './opening';
 import { mayRead } from './grimoire';
 import { mayCastes, mayPush } from './orders';
+import { mayRally } from './rally';
 import { mayArchive, mayCreate, mayIntend, mayRename, mayRestore } from './habits';
 import type { Action } from './action';
 import type { GameState } from './state';
@@ -73,6 +74,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   readEntry: { waits: ANY, legal: (s, a) => mayRead(s, a.concept) },
   setCastes: { waits: TENDING, legal: (s, a) => mayCastes(s, a.soldiers) },
   setPush: { waits: TENDING, legal: (s, a) => mayPush(s, a.push) },
+  setRally: { waits: TENDING, legal: (s, a) => mayRally(s, a.rally) },
 };
 
 /** Whether `wait` holds in `state`. */

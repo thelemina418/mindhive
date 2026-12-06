@@ -3,6 +3,7 @@
  * Held ground is engraved, a double gold line; the shell's is broken, dim,
  * inverted line work. A deposit carries one hatch for ×4 and two for ×8.
  * Lilith's heart is marked from the first frame, and shown fallen once taken.
+ * The rally marker, when set, is an engraved pennant on its cell.
  * Every cell on the front, both sides of it, draws its hold as a line
  * round its rim in its side's hue: a shell cell's cut with warm notches while
  * struck, a hive cell's with cold notches for the push back on it. Clicking a cell selects
@@ -83,6 +84,20 @@ function Hold({ share: raw, count }: { share: number; count: number }) {
   );
 }
 
+/**
+ * The rally marker (spec 04, Orders): a small engraved pennant, a staff and
+ * its flag in gold line, no hue. `data-rally` marks it for tests; it is
+ * never a `notch`.
+ */
+function Rally() {
+  return (
+    <g class="rally" data-rally="true">
+      <line x1={-2.5} y1={5.5} x2={-2.5} y2={-6} />
+      <polygon points="-2.5,-6 4,-3.5 -2.5,-1" />
+    </g>
+  );
+}
+
 export interface ShellMapProps {
   state: GameState;
   selected: Signal<string | null>;
@@ -143,6 +158,7 @@ export function ShellMap({ state, selected, wall }: ShellMapProps) {
             )}
             <Hatches yield={cell.yield} />
             {mark && <Hold {...mark} />}
+            {state.orders.rally === p.key && <Rally />}
             {selected.value === p.key && <polygon class="inset" points={INSET} />}
           </g>
         );

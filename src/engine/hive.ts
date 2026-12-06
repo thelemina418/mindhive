@@ -51,7 +51,7 @@ export const hatchSoldiers = (brood: number, soldierBrood: number, hatched: numb
 export const bees = (state: GameState): Bees => castes(state.hive.brood, state.hive.soldierBrood);
 
 /** The soldiers' strike per second on each cell they strike now. */
-export const strikes = (state: GameState): Record<string, number> => strikesBy(state.map.cells, bees(state).soldiers, state.orders.push);
+export const strikes = (state: GameState): Record<string, number> => strikesBy(state.map.cells, bees(state).soldiers, state.orders.push, state.orders.rally);
 
 /** The held cells in the order workers take posts: richest first, ties by cell key. */
 export function harvestOrder(cells: Readonly<Record<string, Cell>>): readonly { key: string; yield: number }[] {

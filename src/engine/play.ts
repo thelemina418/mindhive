@@ -106,7 +106,7 @@ export function play(state: GameState, seconds: number): GameState {
   const arm = (): void => {
     const byKey = new Map(worked.map((c) => [c.key, c]));
     strikable = strikableFront(cells, soldiers, (key) => byKey.get(key)!);
-    const key = pushKey(cells, state.orders.push);
+    const key = pushKey(cells, state.orders.push, state.orders.rally);
     const keys = new Map(strikable.map((c) => [c.key, key(c.key)]));
     by = (k) => keys.get(k)!;
     recovery = hiveRecovery(soldiers, hiveFront.length);

@@ -36,4 +36,6 @@ export type Action =
   | { readonly type: 'readEntry'; readonly concept: Concept; readonly at: number }
   /** The caste mix: the soldiers' share of the hatching, in whole percent. */
   | { readonly type: 'setCastes'; readonly soldiers: number; readonly at: number }
-  | { readonly type: 'setPush'; readonly push: Push; readonly at: number };
+  | { readonly type: 'setPush'; readonly push: Push; readonly at: number }
+  /** The rally marker: a cell's key, or null to clear it. */
+  | { readonly type: 'setRally'; readonly rally: string | null; readonly at: number };
