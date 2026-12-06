@@ -142,15 +142,3 @@ export function advanceTo(state: GameState, now: number): GameState {
   return { ...endFocus(pass(state, left, 'focus'), end), clock: now };
 }
 
-/**
- * Brings the state up to wall-clock `now` (ms) while the page is open and
- * holds the hive: as `advanceTo`, and until chunk 03, time that `advanceTo`
- * would not play (tending, a paused session) plays the hive for wall-clock
- * time too, crediting no focus time. Focus, held away time and breathers
- * play as `advanceTo` plays them, so nothing plays twice.
- */
-export function openTo(state: GameState, now: number): GameState {
-  if (state.clock === null || !(now > state.clock)) return advanceTo(state, now);
-  const idle = state.session.mode === 'tending' || state.session.paused;
-  return advanceTo(idle ? play(state, (now - state.clock) / 1000) : state, now);
-}

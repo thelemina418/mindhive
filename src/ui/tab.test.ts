@@ -185,10 +185,11 @@ describe('one tab holds the hive', () => {
     expect(b.revision()).toBe(before);
   });
 
-  it('saves the hive an open page played', () => {
+  it('saves the hive a focus session played', () => {
     const b = browser();
     const A = b.open();
     const before = b.revision();
+    A.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
     b.pass(10_000);
     A.frame(b.now());
     b.pass(10_000);

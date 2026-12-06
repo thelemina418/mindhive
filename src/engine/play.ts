@@ -1,8 +1,8 @@
 /**
  * Where the hive plays itself out: every second of credited focus and of a
- * breather passes through `play`, held away time only once the honesty
- * report credits it, and an open page's wall-clock time through `openTo`
- * (engine.ts). The simulation (spec 02) advances in whole one-second steps:
+ * breather passes through `play`, and held away time only once the honesty
+ * report credits it; tending and a paused session play nothing (engine.ts).
+ * The simulation (spec 02) advances in whole one-second steps:
  * hatch, harvest, strike, take, recover and push back. It stops once Lilith has fallen.
  * Pure.
  */
