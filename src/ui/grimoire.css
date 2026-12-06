@@ -1,0 +1,98 @@
+/* The Grimoire (spec 03): the appeared entries in a list and the opened one to read. Tokens are on :root in style.css. */
+
+/* The unseen dot: one quiet point of text beside a label, dimmed. Never a filled shape. */
+button[data-unseen]::after {
+  content: '\2022';
+  margin-left: 0.4em;
+  opacity: 0.6;
+}
+
+/* On a phone, the list or the entry, with a way back; from 48rem, two panes, the list at the left and the entry at the right. */
+.grimoire {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.grimoire-index,
+.grimoire-page {
+  padding: 1.5rem 1rem 2rem;
+}
+
+.grimoire[data-open] .grimoire-index,
+.grimoire:not([data-open]) .grimoire-page {
+  display: none;
+}
+
+.grimoire-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+}
+
+/* An entry's name, in the tabs' grammar: no box, quieter than the gold until it is the one opened. */
+.grimoire-list button {
+  min-height: 2.25rem;
+  padding: 0.2rem 0;
+  border-color: transparent;
+  text-align: left;
+  opacity: 0.72;
+  transition: opacity 150ms ease-out, border-color 150ms ease-out;
+}
+
+.grimoire-list button:hover {
+  opacity: 1;
+  box-shadow: none;
+}
+
+.grimoire-list button[aria-pressed='true'] {
+  opacity: 1;
+  border-bottom-color: var(--gold);
+}
+
+.grimoire-entry {
+  max-width: 36rem;
+}
+
+.grimoire-entry h3 {
+  margin: 0 0 0.75rem;
+}
+
+.grimoire-entry p {
+  margin: 0 0 1rem;
+  line-height: 1.5;
+}
+
+.grimoire-empty {
+  margin: 0;
+  opacity: 0.72;
+}
+
+.grimoire .back {
+  margin: 0 0 1rem;
+}
+
+@media (min-width: 48rem) {
+  .grimoire {
+    grid-template-columns: 14rem minmax(0, 1fr);
+  }
+
+  .grimoire[data-open] .grimoire-index,
+  .grimoire:not([data-open]) .grimoire-page {
+    display: block;
+  }
+
+  .grimoire .back {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grimoire-list button {
+    transition: none;
+  }
+}

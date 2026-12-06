@@ -1,8 +1,8 @@
 /**
  * Where the hive plays itself out: every second of credited focus and of a
- * breather passes through `play`, held away time only once the honesty
- * report credits it, and an open page's wall-clock time through `openTo`
- * (engine.ts). The simulation (spec 02) advances in whole one-second steps:
+ * breather passes through `play`, and held away time only once the honesty
+ * report credits it; tending and a paused session play nothing (engine.ts).
+ * The simulation (spec 02) advances in whole one-second steps:
  * hatch, harvest, strike, take, recover and push back. It stops once Lilith has fallen.
  * Pure.
  */
@@ -79,7 +79,7 @@ export function play(state: GameState, seconds: number): GameState {
   let carry = total - steps * STEP_MS;
   if (steps === 0) return { ...state, hive: { ...state.hive, carry } };
   const cells: Record<string, Cell> = { ...state.map.cells };
-  let { brood, played, gained, lost } = state.hive;
+  let { brood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
   let honey = state.honey;
   // What holds until ground changes hands: the harvest order, hatching, the cells worked and the hive's front.
   let order = harvestOrder(cells);
@@ -130,7 +130,9 @@ export function play(state: GameState, seconds: number): GameState {
       writeBack(cells, worked, held);
       for (const key of taken) cells[key] = { ...cells[key]!, side: 'hive', hold: D(TUNING.holds.hive) };
       gained = played;
+      cellsTaken += taken.size;
       if (taken.has(LILITH_HEART)) {
+        fellAt = played;
         carry = 0;
         break;
       }
@@ -149,8 +151,9 @@ export function play(state: GameState, seconds: number): GameState {
     writeBack(cells, worked, held);
     for (const key of lostNow) cells[key] = { ...cells[key]!, side: 'shell', hold: fullShellHold(key) };
     lost = played;
+    cellsLost += lostNow.length;
     survey();
   }
   writeBack(cells, worked, held);
-  return { ...state, honey, map: { ...state.map, cells }, hive: { brood, carry, played, gained, lost } };
+  return { ...state, honey, map: { ...state.map, cells }, hive: { brood, carry, played, gained, lost, cellsTaken, cellsLost, fellAt } };
 }

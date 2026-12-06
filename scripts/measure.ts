@@ -9,7 +9,8 @@
  * compiles it out) into a temporary directory, serves the build on 127.0.0.1
  * at a free port, and opens it at `?speed=<speed>` in a fresh browser context:
  * no save, so a new game, its map seeded by `--seed` (the page's
- * `Math.random` is). It samples the map every frame for `minutes` of play
+ * `Math.random` is). As the hive is frozen in tending (spec 03), it begins an
+ * untimed focus session on no habit first. It samples the map every frame for `minutes` of play
  * (minutes × 60 ÷ speed seconds of wall time) and checks, by
  * `scripts/measure-record.ts`, that no dot moves more than one cell between
  * consecutive frames and that every struck cell is notched from the first
@@ -72,8 +73,17 @@ async function main(): Promise<number> {
     await page.addInitScript('window.__name = (f) => f');
     await page.addInitScript(prepare, args.seed);
     await page.goto(`${url}?speed=${args.speed}`);
+    await page.waitForSelector('svg.map circle.bee, .elsewhere, .opening');
+    // A fresh hive shows the Opening first (spec 03, Disclosure): Begin leaves it for the first screen.
+    if (await page.locator('.opening').count()) await page.getByRole('button', { name: 'Begin', exact: true }).click();
     await page.waitForSelector('svg.map circle.bee, .elsewhere');
     if (await page.locator('.elsewhere').count()) throw new Error('the page shows "Open in another tab": another tab holds the hive');
+    // The hive is frozen in tending (spec 03): begin an untimed session on no habit, which runs up to 180 minutes, before recording.
+    await page.getByRole('button', { name: 'Begin focus' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Begin focus' });
+    await sheet.getByRole('button', { name: 'untimed' }).click();
+    await sheet.getByRole('button', { name: 'Begin', exact: true }).click();
+    await page.getByRole('button', { name: 'End' }).waitFor();
     const ms = (args.minutes * 60 * 1000) / args.speed;
     log(`measure: recording ${args.minutes} minutes of play at ×${args.speed} (${(ms / 1000).toFixed(1)} s)…`);
     const frames = await page.evaluate(record, ms);

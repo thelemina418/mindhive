@@ -1,0 +1,120 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render } from 'preact';
+import { signal, type ReadonlySignal } from '@preact/signals';
+import { App, type View } from './App';
+import { ENTRIES } from './Grimoire';
+import { OPENING } from './Opening';
+import { browser } from './tab.test-helper';
+import { acted } from '../engine/cadence.test-helper';
+import { advanceTo, CONCEPTS, initialState, type Action, type GameState } from '../engine/engine';
+
+/** Draws the App for a live state and dispatch into a fresh container, on the Grimoire's view when asked. */
+function draw(state: ReadonlySignal<GameState>, dispatch: (a: Action) => void, now = () => 0, view = signal<View>('hive')) {
+  const root = document.createElement('div');
+  document.body.append(root);
+  const redraw = () =>
+    render(
+      <App
+        state={state}
+        dispatch={dispatch}
+        now={now}
+        view={view}
+        selected={signal<string | null>(null)}
+        saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }}
+      />,
+      root,
+    );
+  redraw();
+  return { root, redraw, view };
+}
+
+const buttonNamed = (root: Element, name: string) => [...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === name);
+const click = async (el: Element | null | undefined) => {
+  if (!el) throw new Error('no such control');
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  await Promise.resolve();
+};
+/** Whether the Grimoire's view button carries the unseen dot. */
+const dotted = (root: Element) => buttonNamed(root, 'Grimoire')?.hasAttribute('data-unseen');
+/** The entries listed, by title. */
+const titles = (root: Element) => [...root.querySelectorAll('.grimoire-list button')].map((b) => b.textContent?.trim());
+
+/** A new game (seed 5), the Opening seen, with its first session (a minute untimed, on no habit) ended and its report closed. */
+const afterFirstSession = () => {
+  const begun = acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+  return acted(advanceTo(begun, 60_000), { type: 'endFocus', at: 60_000 }, { type: 'dismiss', at: 60_000 });
+};
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  document.body.innerHTML = '';
+});
+
+describe('the Grimoire (spec 03, Grimoire)', () => {
+  it('appears with the Almanac, after the first session', () => {
+    const begun = acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 });
+    expect(buttonNamed(draw(signal(begun), () => {}).root, 'Grimoire')).toBeUndefined();
+    const { root } = draw(signal(afterFirstSession()), () => {});
+    expect(buttonNamed(root, 'Almanac')).toBeDefined();
+    expect(buttonNamed(root, 'Grimoire')).toBeDefined();
+  });
+
+  it('lists the Opening first, then each entry that has appeared, in order', async () => {
+    const { root, redraw } = draw(signal(afterFirstSession()), () => {});
+    await click(buttonNamed(root, 'Grimoire'));
+    redraw();
+    expect(titles(root)).toEqual(['The Opening', 'Heart', 'Bee', 'Caste', 'Front', 'Honey', 'Shell', 'Lilith', 'Focus session']);
+  });
+
+  it('marks unread entries and the view with one quiet dot, cleared as each is read, across a reload', async () => {
+    const b = browser(afterFirstSession());
+    const tab = b.open();
+    const first = draw(tab.state, tab.dispatch, b.now);
+    expect(dotted(first.root)).toBe(true);
+    await click(buttonNamed(first.root, 'Grimoire'));
+    first.redraw();
+    // The Opening was read before the first screen.
+    expect(first.root.querySelectorAll('.grimoire-list button[data-unseen]').length).toBe(titles(first.root).length - 1);
+    await click(buttonNamed(first.root, 'Heart'));
+    first.redraw();
+    expect(first.root.querySelector('.grimoire-entry h3')?.textContent).toBe('Heart');
+    expect(buttonNamed(first.root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
+    expect(dotted(first.root)).toBe(true);
+
+    // A reload keeps what was read, and the dot for what was not.
+    tab.page.pagehide();
+    const again = b.open();
+    const second = draw(again.state, again.dispatch, b.now, signal<View>('grimoire'));
+    expect(dotted(second.root)).toBe(true);
+    expect(buttonNamed(second.root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
+    for (const title of ['Bee', 'Caste', 'Front', 'Honey', 'Shell', 'Lilith', 'Focus session']) {
+      await click(buttonNamed(second.root, title));
+      second.redraw();
+    }
+    expect(dotted(second.root)).toBe(false);
+    again.page.pagehide();
+    expect(dotted(draw(b.open().state, () => {}).root)).toBe(false);
+  });
+});
+
+describe('the Grimoire’s words', () => {
+  const words = (text: string) => text.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w));
+
+  it('gives every concept an entry of at most 80 words', () => {
+    for (const concept of CONCEPTS) {
+      const { title, body } = ENTRIES[concept];
+      expect(title.length, concept).toBeGreaterThan(0);
+      expect(words(body.join(' ')).length, concept).toBeLessThanOrEqual(80);
+    }
+  });
+
+  it('gives the Opening its own words, and Lilith one line', () => {
+    expect(ENTRIES.Opening.body).toEqual(OPENING.map((lines) => lines.join(' ')));
+    expect(ENTRIES.Lilith.body).toEqual(['Averse to Malkuth']);
+  });
+});

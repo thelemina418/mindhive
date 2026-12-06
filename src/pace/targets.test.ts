@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { initialState } from '../engine/engine';
 import { busiestHourAfterFirst, missed } from './targets';
 import type { PaceReport } from './run';
 
@@ -12,6 +13,8 @@ const report = (over: Partial<PaceReport> = {}): PaceReport => ({
   tendingChanged: false,
   changes: [30, 5, 2],
   honeyZero: false,
+  ground: [4, 9, 11, 12],
+  state: initialState(),
   ...over,
 });
 

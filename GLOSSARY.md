@@ -190,8 +190,12 @@ _Avoid_: Overtime, extra time, bonus time
 Focus time while the game's tab was hidden that is held, not credited or played, until the honesty report is answered.
 _Avoid_: Idle time, AFK
 
+**Honesty report**:
+The one question asked at the end of a focus session that held away time, before the return report: `Away 14 min · Working · Not working`. Working credits and plays the held time; Not working drops it. Nothing already credited is taken back.
+_Avoid_: Check-in, confirmation, audit, prompt
+
 **Breather**:
-A timed step away from the screen, banked at the end of a focus session. While it runs, the hive plays on harder than in a focus session. It pays only if taken in full.
+A timed step away from the screen, banked at the end of a focus session. While it runs, the hive plays on harder than in a focus session. One left early pays only the time already elapsed.
 _Avoid_: Break, rest, pause
 
 **Intention**:

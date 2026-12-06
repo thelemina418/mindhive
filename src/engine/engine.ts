@@ -7,6 +7,8 @@ import { answerHonesty, away, closeStretch, credit, elapsedSeconds, endFocus, en
 import { beginFocus, setPlan } from './plan';
 import { breathe, endBreather, skipBreather, takeBreather } from './breather';
 import { permits } from './permits';
+import { seeOpening } from './opening';
+import { noteConcepts, readEntry } from './grimoire';
 import { play } from './play';
 import type { Action } from './action';
 import type { GameState, Mode } from './state';
@@ -27,6 +29,11 @@ export { attunablePlanets, isIntention, mayRestore, nameTaken, nextHabitId } fro
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
 export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type PlanChange, type PlanDraft, type PlanRefusal, type SettledPlan } from './plan';
 export { breatherLength } from './breather';
+export { heldGround, returnReport, reportStart, toHeart, type ReportLine, type ReportLineKind } from './report';
+export { goal } from './goal';
+export { wholeMinutes } from './minutes';
+export { seeOpening, showsOpening } from './opening';
+export { CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry } from './grimoire';
 
 /**
  * Applies one action. An action that changes nothing returns the very same
@@ -74,6 +81,10 @@ export function apply(state: GameState, action: Action): GameState {
       return state.overrun === action.on ? state : { ...state, overrun: action.on };
     case 'setMute':
       return state.mute === action.on ? state : { ...state, mute: action.on };
+    case 'seeOpening':
+      return seeOpening(state);
+    case 'readEntry':
+      return readEntry(state, action.concept);
   }
 }
 
@@ -83,9 +94,9 @@ export function apply(state: GameState, action: Action): GameState {
  * played at once. Hidden focus past the plan is held for the honesty report,
  * neither credited nor played. A breather plays the hive faster and credits
  * no time. Zero, negative or non-finite `seconds` change nothing, so credited
- * time can never fall.
+ * time can never fall. The Grimoire's flags are recorded as in `advanceTo`.
  */
-export const advance = (state: GameState, seconds: number, mode: Mode): GameState => pass(state, seconds, mode);
+export const advance = (state: GameState, seconds: number, mode: Mode): GameState => noteConcepts(pass(state, seconds, mode));
 
 function pass(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
@@ -120,9 +131,13 @@ function passWithin(state: GameState, seconds: number, mode: Mode): GameState {
  * gives the same result as many small ones. A breather's gap is split the
  * same way at its end, so it ends by itself while the app is closed. A paused
  * session passes no time at all. With no clock yet it only starts one; it
- * never runs the clock backwards.
+ * never runs the clock backwards. The Grimoire's flagged concepts that
+ * appear by then are recorded (`noteConcepts`): play is untouched.
  */
-export function advanceTo(state: GameState, now: number): GameState {
+export const advanceTo = (state: GameState, now: number): GameState => noteConcepts(bringTo(state, now));
+
+/** `advanceTo` without the Grimoire's flags. */
+function bringTo(state: GameState, now: number): GameState {
   if (state.clock === null) return { ...state, clock: now };
   if (!(now > state.clock)) return state;
   const seconds = (now - state.clock) / 1000;
@@ -142,15 +157,3 @@ export function advanceTo(state: GameState, now: number): GameState {
   return { ...endFocus(pass(state, left, 'focus'), end), clock: now };
 }
 
-/**
- * Brings the state up to wall-clock `now` (ms) while the page is open and
- * holds the hive: as `advanceTo`, and until chunk 03, time that `advanceTo`
- * would not play (tending, a paused session) plays the hive for wall-clock
- * time too, crediting no focus time. Focus, held away time and breathers
- * play as `advanceTo` plays them, so nothing plays twice.
- */
-export function openTo(state: GameState, now: number): GameState {
-  if (state.clock === null || !(now > state.clock)) return advanceTo(state, now);
-  const idle = state.session.mode === 'tending' || state.session.paused;
-  return advanceTo(idle ? play(state, (now - state.clock) / 1000) : state, now);
-}

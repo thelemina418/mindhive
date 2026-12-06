@@ -1,0 +1,106 @@
+/**
+ * The return report (spec 03, The return report): the hive as it stood when
+ * a focus session began or a breather was taken, and the report's lines,
+ * comparing that start with the hive now. The UI only renders the lines.
+ * Pure.
+ */
+import { fmt, sub } from './num';
+import { depthOf, distance, LILITH_HEART } from './map';
+import { bees } from './hive';
+import { fallen, front, frontWord } from './front';
+import { habitById } from './habit-lookups';
+import { TUNING } from './tuning';
+import { wholeMinutes as minutes } from './minutes';
+import type { GameState, ReportStart } from './state';
+
+/** Which line of the report: each appears at most once, in this order. */
+export type ReportLineKind = 'falls' | 'header' | 'ground' | 'deposits' | 'honey' | 'bees' | 'lilith' | 'stall' | 'banked';
+
+/** One line of the return report, as a readout: its name, its number or change, and its detail (null for none). */
+export interface ReportLine {
+  readonly kind: ReportLineKind;
+  readonly name: string;
+  readonly value: string | null;
+  readonly detail: string | null;
+}
+
+/** The hive's held cells. */
+const held = (state: GameState) => Object.values(state.map.cells).filter((c) => c.side === 'hive');
+
+/** How many cells the hive holds: its ground. */
+export const heldGround = (state: GameState): number => held(state).length;
+
+/** Cells from the hive's nearest ground to Lilith's heart: 0 once she has fallen. */
+export function toHeart(state: GameState): number {
+  let nearest = Infinity;
+  for (const [key, cell] of Object.entries(state.map.cells)) if (cell.side === 'hive') nearest = Math.min(nearest, distance(key, LILITH_HEART));
+  return Number.isFinite(nearest) ? nearest : 0;
+}
+
+/** The hive now, as the return report will compare it: taken when a focus session begins or a breather is taken. */
+export function reportStart(state: GameState): ReportStart {
+  const ground = held(state);
+  return {
+    ground: ground.length,
+    cellsTaken: state.hive.cellsTaken,
+    cellsLost: state.hive.cellsLost,
+    deposits: { '4': ground.filter((c) => c.yield === 4).length, '8': ground.filter((c) => c.yield === 8).length },
+    honey: state.honey,
+    bees: bees(state).total,
+    toHeart: toHeart(state),
+    played: state.hive.played,
+  };
+}
+
+const line = (kind: ReportLineKind, name: string, value: string | null = null, detail: string | null = null): ReportLine => ({ kind, name, value, detail });
+
+/** Parts of a detail, the empty ones left out, or null with none. */
+const parts = (...xs: (string | null)[]): string | null => xs.filter((x) => x !== null).join(' · ') || null;
+
+/**
+ * The return report's lines, in order, for the report in `state` (none
+ * without one): `Lilith falls` first when she fell during it, the header,
+ * then each readout that changed (ground, deposits, honey, bees, cells to
+ * Lilith's heart), where the front stalled, and the breather banked. A
+ * report from an older save, with no start kept, shows its header and the
+ * breather banked only.
+ */
+export function returnReport(state: GameState): ReportLine[] {
+  const r = state.report;
+  if (!r) return [];
+  const focus = r.kind === 'session';
+  // Simulated seconds as the report's own time: credited time for focus, real time for a breather.
+  const inReportTime = (simulated: number): number => (focus ? simulated : simulated / TUNING.breather);
+  const header = focus ? line('header', `${minutes(r.credited)} min of focus`, habitById(state, r.habit)?.name ?? null) : line('header', 'Breather', `${minutes(r.seconds)} min`);
+  const banked = focus && r.breather !== null ? [line('banked', 'Breather banked', `${minutes(r.breather)} min`)] : [];
+  const from = r.from;
+  if (!from) return [header, ...banked];
+  const out: ReportLine[] = [];
+  const { fellAt, played, cellsTaken, cellsLost } = state.hive;
+  if (fellAt !== null && fellAt > from.played) out.push(line('falls', 'Lilith falls', `${Math.ceil(inReportTime(fellAt - from.played) / 60)} min in`));
+  out.push(header);
+  const now = reportStart(state);
+  const taken = cellsTaken - from.cellsTaken;
+  const lost = cellsLost - from.cellsLost;
+  if (taken || lost || now.ground !== from.ground) out.push(line('ground', 'Ground', `${from.ground} → ${now.ground}`, parts(taken ? `+${taken} taken` : null, lost ? `${lost} lost` : null)));
+  // Deposits by yield, gained and lost: the line shows whenever either moved, its net left out at 0.
+  const change = (y: '4' | '8') => now.deposits[y] - from.deposits[y];
+  const gained = (['4', '8'] as const).flatMap((y) => Array<string>(Math.max(0, change(y))).fill(`×${y}`));
+  const dropped = (['4', '8'] as const).flatMap((y) => Array<string>(Math.max(0, -change(y))).fill(`×${y}`));
+  const deposits = change('4') + change('8');
+  if (gained.length || dropped.length) out.push(line('deposits', 'Deposits', deposits ? signed(deposits) : null, parts(gained.join(' ') || null, dropped.length ? `${dropped.join(' ')} lost` : null)));
+  const honey = fmt(sub(now.honey, from.honey));
+  if (honey !== '0') out.push(line('honey', 'Honey', `+${honey}`));
+  if (now.bees !== from.bees) out.push(line('bees', 'Bees', signed(now.bees - from.bees), `${now.bees}`));
+  if (!fallen(state) && now.toHeart !== from.toHeart) out.push(line('lilith', 'Lilith', `${now.toHeart} cells to her heart`, `was ${from.toHeart}`));
+  if (frontWord(state) === 'Stalled') {
+    const still = Math.min(played - Math.max(state.hive.gained ?? 0, state.hive.lost ?? 0), played - from.played);
+    const depth = Math.min(...front(state).map(depthOf));
+    const stalled = minutes(inReportTime(still));
+    if (stalled > 0 && Number.isFinite(depth)) out.push(line('stall', 'Stalled', `${stalled} min`, `at depth ${depth}`));
+  }
+  return [...out, ...banked];
+}
+
+/** A whole change with its sign: `+9`, `-2`. */
+const signed = (n: number): string => (n > 0 ? `+${n}` : `${n}`);

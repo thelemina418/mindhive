@@ -32,6 +32,7 @@ export function SaveControls({ exportText, importText, clearSave }: SaveControls
       <textarea
         aria-label="Save text"
         rows={4}
+       
         value={text}
         onInput={(e) => {
           setText(e.currentTarget.value);
@@ -44,6 +45,7 @@ export function SaveControls({ exportText, importText, clearSave }: SaveControls
         </button>
         <button
           type="button"
+         
           onClick={() => {
             const result = importText(text);
             setRefused(result === true ? null : result);
@@ -71,6 +73,7 @@ export function SaveControls({ exportText, importText, clearSave }: SaveControls
             <button
               type="button"
               class="confirm"
+             
               onClick={() => {
                 setClearing(false);
                 setText('');

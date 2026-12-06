@@ -7,12 +7,18 @@
  */
 import { changedPlan, mayBegin } from './plan';
 import { breatherLength } from './breather';
+import { showsOpening } from './opening';
+import { mayRead } from './grimoire';
 import { mayArchive, mayCreate, mayIntend, mayRename, mayRestore } from './habits';
 import type { Action } from './action';
 import type { GameState } from './state';
 
-/** What an action waits for (GLOSSARY.md, Tending): the end of focus or a breather, or the report answered. */
-export type Wait = 'focus' | 'breather' | 'report';
+/**
+ * What an action waits for (GLOSSARY.md, Tending): the end of focus or a
+ * breather, the honesty report answered, or the return report closed with
+ * `Tend`.
+ */
+export type Wait = 'focus' | 'breather' | 'honesty' | 'report';
 
 /**
  * The answer: `true` when the engine would act now; else refused, when the
@@ -35,21 +41,21 @@ interface Rule<T extends Action['type']> {
 const ANY: readonly Wait[] = [];
 /** The plan: tending, a report owed or not. */
 const TENDING: readonly Wait[] = ['focus', 'breather'];
-/** Beginning: tending, with no report owed. */
-const SETTLED: readonly Wait[] = ['focus', 'breather', 'report'];
+/** Beginning: tending, the honesty report answered and the return report closed. */
+const SETTLED: readonly Wait[] = ['focus', 'breather', 'honesty', 'report'];
 
 const always = (): boolean => true;
 
 /** Every action's rule. A `Record` over every action type, so a new action does not compile until it is given a place here. */
 const RULES: { readonly [T in Action['type']]: Rule<T> } = {
-  // The report must be answered first: focus never settles it silently.
+  // The reports must be answered and closed first: focus never settles them silently.
   beginFocus: { waits: SETTLED, legal: (s, a) => mayBegin(s, a.habit, a.minutes) },
   setPlan: { waits: TENDING, legal: (s, a) => changedPlan(s, a) !== null },
   endFocus: { waits: ANY, legal: (s) => s.session.mode === 'focus' },
   pause: { waits: ANY, legal: (s) => s.session.mode === 'focus' && !s.session.paused },
   resume: { waits: ANY, legal: (s) => s.session.mode === 'focus' && s.session.paused },
   answerHonesty: { waits: ANY, legal: (s) => s.honesty !== null },
-  dismiss: { waits: ['report'], legal: (s) => s.report !== null },
+  dismiss: { waits: ['honesty'], legal: (s) => s.report !== null },
   takeBreather: { waits: SETTLED, legal: (s) => breatherLength(s) !== null },
   skipBreather: { waits: SETTLED, legal: (s) => s.banked !== null },
   endBreather: { waits: ANY, legal: (s) => s.session.mode === 'breather' && s.breather !== null },
@@ -62,11 +68,15 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   show: { waits: ANY, legal: always },
   setOverrun: { waits: ANY, legal: always },
   setMute: { waits: ANY, legal: always },
+  seeOpening: { waits: ANY, legal: (s) => showsOpening(s) },
+  readEntry: { waits: ANY, legal: (s, a) => mayRead(s, a.concept) },
 };
 
 /** Whether `wait` holds in `state`. */
 function holds(state: GameState, wait: Wait): boolean {
-  return wait === 'report' ? state.honesty !== null : state.session.mode === wait;
+  if (wait === 'honesty') return state.honesty !== null;
+  if (wait === 'report') return state.report !== null;
+  return state.session.mode === wait;
 }
 
 /** What an action of `type` waits for now, the cadence alone: null when it waits for nothing. */

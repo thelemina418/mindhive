@@ -60,6 +60,7 @@ describe('the holding tab announces the end of a session or breather', () => {
     tab.page.show();
     run(MIN);
     tab.dispatch({ type: 'endFocus', at: b.now() });
+    tab.dispatch({ type: 'dismiss', at: b.now() });
     tab.dispatch({ type: 'takeBreather', at: b.now() });
     const length = tab.state.value.breather!.length * 1000;
     tab.page.hide();
@@ -81,13 +82,16 @@ describe('the holding tab announces the end of a session or breather', () => {
     const { b, tab, run } = focusing();
     run(25 * MIN);
     tab.dispatch({ type: 'endFocus', at: b.now() });
+    tab.dispatch({ type: 'dismiss', at: b.now() });
     tab.dispatch({ type: 'takeBreather', at: b.now() });
     run(6 * MIN);
     expect(tab.page.notices).toEqual(['sessionEnd', 'breatherEnd']);
 
+    tab.dispatch({ type: 'dismiss', at: b.now() });
     tab.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
     run(25 * MIN);
     tab.dispatch({ type: 'endFocus', at: b.now() });
+    tab.dispatch({ type: 'dismiss', at: b.now() });
     tab.dispatch({ type: 'takeBreather', at: b.now() });
     run(MIN);
     tab.dispatch({ type: 'endBreather', at: b.now() });

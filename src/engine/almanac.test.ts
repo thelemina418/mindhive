@@ -49,14 +49,14 @@ describe('the Almanac', () => {
     expect(stats.days.at(-1)).toEqual({ day: '2026-12-06', seconds: 1800 });
   });
 
-  it('lists the history oldest first, a breather with no habit or time', () => {
+  it('lists the history oldest first, a breather with no habit or credited time, and the time it ran', () => {
     const rows = almanac(game(history), utcDay).history;
-    expect(rows.map((r) => [r.kind, r.habit, r.credited])).toEqual([
-      ['session', 'Writing', 1500],
-      ['session', 'Running', 3000],
-      ['breather', null, 0],
-      ['session', 'Writing', 1200],
-      ['session', null, 600],
+    expect(rows.map((r) => [r.kind, r.habit, r.credited, r.seconds])).toEqual([
+      ['session', 'Writing', 1500, 1500],
+      ['session', 'Running', 3000, 3000],
+      ['breather', null, 0, 600],
+      ['session', 'Writing', 1200, 1200],
+      ['session', null, 600, 600],
     ]);
   });
 

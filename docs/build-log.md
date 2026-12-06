@@ -3579,3 +3579,222 @@ Pace run by hand in CI ([run 47673194380](https://github.com/thelemina418/mindhi
 - **Build log**: a blank line before `### #231`.
 
 Pace: `play.ts` changed (names and the shared strike filter only), so pace was run in CI by hand: check, fast and pace all passed ([run 47674155073](https://github.com/thelemina418/mindhive/actions/runs/47674155073)), the pins unchanged. Locally, `npm run pace -- --hours 40` gives the pinned timeline unchanged (4:57, 42:00, the same changes per hour). `npm run measure -- --record` passed (seed 5, 1 188 frames, 136 dots, 5 cells struck).
+
+## Rewrite 03: Cadence
+
+### #236 Cadence 03: Begin focus, the session bar and frozen tending
+
+**Built**
+- **Frozen tending**: `openTo` is gone from `src/engine/engine.ts`; the host (`src/ui/host.ts`) brings the state up with `advanceTo` alone, open or closed, so tending and a paused session play nothing. `host.test.ts`'s "plays the hive for the wall-clock time the page is open in tending" is replaced by its opposite, with a second case for an hour of a paused session left open. `tab.test.ts`'s autosave case now plays a focus session ("saves the hive a focus session played").
+- **The session bar** (`src/ui/SessionBar.tsx`, from `SessionBar` at `built-final`): in tending the plan (`planLabel`: `Writing ☽ · 50 min`) and `Begin focus`, with `▾` to change a complete plan; in a session the clock (`focusClock`: down for a planned session, up for an untimed one, `+M:SS` in overrun), which pauses and resumes, and `End`.
+- **The Begin focus sheet** (`src/ui/BeginFocusDialog.tsx`, from `BeginFocusDialog` at the tag, the Hour, its readout and the breather note cut): a habit, none, or a new one (a name and a planet from `attunablePlanets`, ☉ among them; a taken name refused with `A habit already has that name`), and a length (25, 50, 90, custom 10–180, untimed), settled by `settlePlan`. Each change goes to the plan by `setPlan`, so the plan is kept between sessions. An outside press or Esc closes it and keeps the draft (`listenForSheetDismissal`, registered by `App`).
+- **The focus screen** (`src/ui/App.tsx`): outside tending the hive is on screen, and the views and the save controls are drawn disabled (`SaveControls` takes `disabled`); `Begin focus` and `▾` ask `permits`. The map, ledger and Inspector stay live. `src/ui/session-bar.test.tsx` renders the App through the host on a fake clock.
+- **Styles**: `src/ui/session.css`, the bar and the sheet from the built `layout.css` and `views.css`.
+- **`npm run measure -- --record`** begins an untimed session on no habit through the sheet before it records (`scripts/measure.ts`).
+
+**Improvised**
+- **The report on End**: until the return report ticket, the bar dispatches `dismiss` after `endFocus` and after an honesty answer. A session that ends by itself leaves its report in state, unshown, as before; `beginFocus` clears it.
+- **The honesty question in the bar**: kept from the built bar as `Away 14 min · Working · Not working`, so held time never leaves `Begin focus` waiting with nothing to answer. The return report ticket owns its final form.
+- **No status word**: the built bar's `Tending` / `In focus` is left out; the bar holds the plan in tending and the clock in focus, as the spec lists.
+- **Which controls are tending controls**: the views (`Hive`, `Almanac`) and the save controls, which wait as the plan does (`waitsFor(s, 'setPlan')`); the Almanac view is not shown outside tending.
+- **The plan with no habit** reads `No habit · 25 min`; an untimed plan `… · untimed`.
+
+**Pace**: the plain player never called `openTo` (it plays through `advanceTo`), so nothing moved. `npm run pace -- --hours 40` here and at `356afef2` print the same report: first ground 0:04:57, the front first stalls 0:42:00, changes per hour unchanged, every target met, tending never changed the game. The pins are left for the plain player ticket (#242). `npm run measure -- --record` passed (seed 5, 1 188 frames, 136 dots, 5 cells struck).
+
+**Review fixes**
+- **Tending controls drawn disabled in focus**: the session bar keeps the plan, `Begin focus`, `▾` and `Take breather` on screen in focus, each disabled as `permits` refuses it, on a second row under the clock and `End` (`src/ui/SessionBar.tsx`, `session.css`). The focus-screen test finds them disabled beside the two enabled controls.
+- **`SaveControls`' `disabled` prop removed**: the save controls live in the Almanac view, which only tending shows, so nothing passed it.
+- **One label rule**: the bar's plan, the sheet's labels and the report's readout names share one rule in `session.css`, DESIGN.md's `label` style (0.8rem small caps, 0.05em, 0.72).
+- **`timer` moved** from `SessionBar.tsx` to `src/ui/format.ts`, beside `wholeMinutes`.
+
+### #237 Cadence 03: The return report
+
+**Built**
+- **The counts behind the report**: `HiveLife` gains `cellsTaken` and `cellsLost`, running totals `play` keeps as ground changes hands, and `fell`, the step Lilith fell at (null while she stands).
+- **The report's start**: `beginFocus` and `takeBreather` record `reportStart(state)` on the session as `session.from` (`ReportStart` in `src/engine/state.ts`: ground held, cells taken and lost, deposits held by yield, honey, whole bees, cells to Lilith's heart, the step played). `endFocus` and `endBreather` copy it onto the report as `report.from`; the history entries never carry it.
+- **`returnReport(state)`** (`src/engine/report.ts`): the report's lines in order, each `{ kind, name, value, detail }`: `Lilith falls · <n> min in` first when she fell during it, the header (`<n> min of focus · <habit>`, or `Breather · <n> min`), `Ground <from> → <to> · +<n> taken · <n> lost`, `Deposits +<n> · ×4 …`, `Honey +<n>`, `Bees +<n> · <total>`, `Lilith · <n> cells to her heart · was <n>`, `Stalled · <n> min · at depth <d>`, `Breather banked · <n> min`. A line whose change is zero, and a detail that would read 0, are left out. Also exported: `reportStart`, `toHeart`.
+- **The report kept until `Tend`**: `permits` gains the wait `honesty` (the honesty report owed) beside `report`, which now means a return report shown. `beginFocus`, `takeBreather` and `skipBreather` wait for both; `dismiss` (`Tend`) waits for the honesty report. A report that ended unseen (a breather ending with the game closed, a session ending by itself) is in the save and shows the next time the game opens.
+- **The screens** (`src/ui/ReturnReport.tsx`, `Reports`, mounted in `App` under the top strip; styles in `src/ui/session.css`): the honesty report (`Away 15 min · Working · Not working`), moved out of the session bar, only while time is held; then the return report's lines as readouts and `Tend`. The session bar no longer dispatches `dismiss` after `End` or an answer.
+- **Save version 5** (`src/save/migrations.ts`): fills `cellsTaken` from the map (the hive's cells beyond its starting ground for the map's seed), `cellsLost` 0, `fell` the step played if Lilith's heart is the hive's, else null, and `session.from` null. A report in an old save has no `from`, so it shows its header and `Breather banked` line only. The shape check (`src/save/shape.ts`) checks the new counts and any kept start.
+- **`GLOSSARY.md`**: **Honesty report** added under Play cadence.
+- **Tests**: `src/engine/return-report.test.ts` (the lines, `+0` left out, the stall line, Lilith falls first, `Tend`'s waits, the honesty answers, a breather's report, an old report); `src/save/migrations.test.ts` (version 5); `src/ui/session-bar.test.tsx` (End to the return report, the honesty report first when time is held, `Tend` back to tending, a report shown after a reload). The cadence, tab and notice tests now close the report with `dismiss` before beginning again or taking a breather.
+
+**Improvised**
+- **The stall line's minutes and depth** (as proposed): the simulated time since ground last changed hands, capped at the time the report played, in the report's own time; the depth of the shallowest shell cell on the front. It shows whenever the front's word is `Stalled` at the end.
+- **The report's own time**: credited minutes for focus, real minutes for a breather (simulated ÷ `TUNING.breather`), for both `Lilith falls · <n> min in` (rounded up, so a fall in the first second reads `1 min in`) and the stall line. A fall partway into a breather can't be reached by play (Lilith's heart recovers far faster than any strike after the first), so the test checks the conversion on the stall line.
+- **A `Working` answer plays into the same report** (as proposed): the start is taken once, at Begin, so held time answered `Working` counts in the report's ground, honey and bees and its header's minutes.
+- **Cells to Lilith's heart**: the hex distance from the hive's nearest ground to her heart. The `Lilith` line is left out once she has fallen: `Lilith falls` says it.
+- **Deposits**: the line's change is the net change in deposits held; its detail lists each yield gained once per deposit (`×4 ×4 ×8`).
+- **Honey**: left out when the change reads `0` as `fmt` writes it.
+- **The two waits**: the honesty report and the return report are separate waits (`honesty`, `report`), so `Tend` can wait for the one and Begin for both.
+- **Where the report sits**: a card under the top strip, above the map or the Almanac, rather than over the map; the map beneath it already shows the hive as it now stands.
+- **A session under way in an old save** gets no start (`from: null`), so its report shows its header and `Breather banked` only, as an old report does.
+
+**Pace**: pace-moving by the ticket's marking (`play` keeps new counts), but nothing moved: the counts are written beside the simulation, not into it. `npm run pace -- --hours 40` here and at `11d231f0` print the same report: first ground 0:04:57, the front first stalls 0:42:00, ground changed hands each hour unchanged (7 · 2 · 4 · 3 · 0 …), every target met, tending never changed the game. The pins wait for the plain player ticket (#242). `npm run measure` was not run: neither the map's drawing nor the host's clock changed.
+
+**Review fixes**
+- **Ground shows on any change of hands**: the line shows whenever cells were taken or lost, the count unchanged or not (`Ground · 4 → 4 · +2 taken · 2 lost`).
+- **Deposits show on any deposit gained or lost** (improvised readout): the net change is the value, left out at 0; the detail lists each yield gained, then each yield lost with `lost` after them (`Deposits · ×8 · ×4 lost`). Gained and lost are counted per yield from the start and the end, so a deposit lost and another of the same yield gained in one report cancel.
+- **The stall line** is left out when its minutes round to 0 (a stall begun in the report's last half minute).
+- **One minutes rounding**: `wholeMinutes` lives in the engine (`src/engine/minutes.ts`); `report.ts` and `src/ui/format.ts` both use it.
+- **Names**: `report.ts`'s `own` is `inReportTime`; `HiveLife.fell` is `fellAt`, the step she fell at. Save version 5 never reached master, so its migration (and the shape check) writes `fellAt` directly, with no new version.
+
+### #239 Cadence 03: The Goal, the first screen and the Opening
+
+**Built**
+- **The Goal** (`src/engine/goal.ts`): a pure `goal(state)` takes the first line of a priority list (`GOALS`) whose test holds; later chunks put theirs ahead. In this chunk, `Take Lilith's heart` until `fallen`, then `Lilith has fallen`. `App` sets it as `.goal` under the ledger, the two wrapped in `.standing`.
+- **The Opening** (`src/ui/Opening.tsx`, from `Opening` at `built-final`, with spec 03's words; `src/engine/opening.ts`, `showsOpening` and `seeOpening`): `App` draws it in place of the whole screen while `openingSeen` is false. `Begin` dispatches the new action `seeOpening` (waits for nothing, legal only while the Opening shows), which sets `openingSeen` and starts no session. `openingSeen` was already in `GameState` and the save, so `SAVE_VERSION` is unchanged. Its styles move from the built `grimoire.css` to `layout.css`.
+- **The first screen**: with the Opening seen and no session yet, the screen holds the session bar's `Begin focus`, the ledger (honey, bees, the front's word), the Goal and the map. `src/ui/disclosure.test.tsx` renders the App and checks there is nothing else, then checks the Opening shows once and not after `Begin` or a reload (a tab reopened on the same fake storage).
+- **The Almanac's disclosure**: `showsAlmanac` is now `history.length > 0` alone; habits no longer disclose it.
+- **The other App tests** (`map.test.tsx`, `dots.test.tsx`, `session-bar.test.tsx`) draw with the Opening seen. `npm run measure -- --record` presses the Opening's `Begin` before `Begin focus` (`scripts/measure.ts`).
+
+**Improvised**
+- **Where the save controls live**: in the Almanac view only, so they appear with it, after the first session ends or at once for a save with history. The hive's footer that held them is gone (`.hive-foot`). A save of the game as built is still imported on first start by the store without them (ADR 0017). Until the first session a player cannot export or clear the save; there is nothing yet to keep.
+- **An imported built save sees the Opening**: the built import leaves `openingSeen` false, as before, so the rewrite's Opening (new words) shows once before its first screen.
+- **No Enter handler**: the built Opening's `leaveOpeningByKey` is left out; `Begin` is autofocused, so Enter presses it.
+- **The Opening as the Grimoire's first entry** waits for the Grimoire; `OPENING` is exported for it.
+- **The dot scale** (`One dot · 3 bees`) counts as part of the map in the six things.
+
+**Pace**: nothing the plain player plays changed (`play`, `TUNING` and `src/pace/` untouched; `seeOpening` is not among its actions), so nothing moved. `npm run measure -- --record` passed (seed 5, 1 190 frames, 136 dots, 5 cells struck).
+
+**Review fixes**
+- **The Opening seen through its action**: `dots.test.tsx`, `map.test.tsx` and `almanac.test.tsx` (#241's imported save) build it with `acted(…, { type: 'seeOpening', at: 0 })` instead of spreading `openingSeen: true`.
+
+### #242 Cadence 03: The plain player plays the cadence
+
+**Built**
+- **The plain player's habits** (`HABITS` in `src/pace/run.ts`): before its first session it makes `Writing` on ☉ and `Reading` on ☽ through `createHabit`, unless a habit already holds the planet, and works them in turn, ☉ first (as the game as built's spec 16 player did).
+- **The way back to tending** (`backToTending`): after each session and each breather the honesty report is answered `Working` if one is owed, then the return report is closed with `Tend` (`dismiss`). Every action still goes through `act`, which throws when the engine refuses it. Tending (`tend`) still does nothing.
+- **Ground held at each credited hour** (`PaceReport.ground`): the hive's held cells (`reportStart(state).ground`) at credited hour 0 and at each whole credited hour reached; in focus the runner's one-minute look stops at the hour so the reading is exact. `formatReport` prints it as `Ground held at each credited hour from 0 · …`, and `formatGrid` gains its column. The first-stall hour is reported as before.
+- **The tending check** now also passes an hour straight through the engine at each tending, `advance(s, 3600, 'tending')`, and marks `tendingChanged` if it changed anything, beside the existing check on the 5 minutes of wall clock the player tends for.
+- **`PaceReport.state`**: the game as the run left it, so tests read its habits and history.
+- **Tests**: `src/pace/run.test.ts` (fast: the habits and their rotation over 2.5 credited hours, the ground readings, `backToTending` with and without an owed honesty report); `format.test.ts` and `targets.test.ts` fixtures gain `ground` and `state`.
+
+**Improvised**
+- **Which habits**: ☉ and ☽, the pair the game as built's plain player worked (ADR 0005, spec 16), named `Writing` and `Reading`. A habit's planet takes credited time and nothing the hive plays reads it yet, so the choice moves no time.
+- **The ground series starts at hour 0** (the Heart's four cells), so it has one more entry than the changes-of-hands series, which counts within each hour.
+- **`backToTending` is exported** so its honesty branch is tested directly: the plain player is always visible, so in its own run no honesty report is ever owed.
+
+**Final numbers** (`TUNING`): none changed. No chunk 02 target is missed, so `TUNING` was not re-derived.
+
+| What | Value | Was |
+| --- | --- | --- |
+| (none) | | |
+
+**What was decided, and why**: no value was tried. The run is the same as #231's to the second on every seed: playing through the real cadence changes no simulated time, since the plain player never went through `openTo` (#236 removed it; tending was already a fixed 5 minutes of clock the hive didn't play), the return report's counts are kept beside the simulation (#237), and the habits' planets feed nothing `play` reads.
+
+**Pace** (credited time, seed 0; every seed the same), #231 → #242:
+- First ground taken: 0:04:57 → 0:04:57 (target under 10 minutes). **Met.**
+- The front first stalls: 0:42:00 → 0:42:00 (reported).
+- Changes of hands, busiest hour after the first: 4 → 4 (at most 5). **Met.**
+- Honey per second never 0. **Met.** Tending never changed the game, by either check.
+- Ground held at each credited hour from 0 (new): 4 · 11 · 13 · 17 · 20 · 20 · 20 · 20 · 20 · 20 · 20 · 23 · 25 · 29 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 40 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42.
+
+Nothing moved since #231; #236, #237 and #239 each reported the same.
+
+**Pins re-recorded**: `src/pace/run.pace.test.ts`, describe `the plain player`: the comment now names #242; the session test also checks the ☉ and ☽ habits; the tending test's name covers the `advance` check; a new pin, `holds ground in steps, a layer of the shell each, from the Heart’s four cells`, holds the ground series above. The milestone, changes and gap pins are unchanged.
+
+**Scan method** (ADR 0005, How to re-derive):
+
+```sh
+npm run pace -- --hours 40
+npm run pace -- --hours 40 --seeds 0,1,4,5,7,42
+```
+
+Pace grid · 40h · TUNING as committed
+
+| Seed | First ground taken (under 10 minutes) | The front first stalls | Changes of hands, busiest hour after the first (at most 5) | Changes per credited hour | Ground held at each credited hour from 0 | Honey/s ever 0 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | 4 · 11 · 13 · 17 · 20 · 20 · 20 · 20 · 20 · 20 · 20 · 23 · 25 · 29 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 40 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 | no |
+| 1 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | 4 · 11 · 13 · 17 · 20 · 20 · 20 · 20 · 20 · 20 · 20 · 23 · 25 · 29 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 40 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 | no |
+| 4 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | 4 · 11 · 13 · 17 · 20 · 20 · 20 · 20 · 20 · 20 · 20 · 23 · 25 · 29 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 40 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 | no |
+| 5 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | 4 · 11 · 13 · 17 · 20 · 20 · 20 · 20 · 20 · 20 · 20 · 23 · 25 · 29 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 40 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 | no |
+| 7 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | 4 · 11 · 13 · 17 · 20 · 20 · 20 · 20 · 20 · 20 · 20 · 23 · 25 · 29 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 40 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 | no |
+| 42 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | 4 · 11 · 13 · 17 · 20 · 20 · 20 · 20 · 20 · 20 · 20 · 23 · 25 · 29 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 40 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 | no |
+
+**Bible tests** (`thelemina418/focus-kit`, `BIBLE.md`), run on the cadence as chunk 03 builds it:
+
+1. *Cadence is the product.*
+   - Does leaving the tab open ever beat going to work? **In tending, no; in a running session, it can.** The hive is frozen in tending (#236), and the plain player's run shows tending never changes the game, by 5 minutes of clock or by `advance(s, 3600, 'tending')`. A paused session plays nothing. But visible focus is trusted, so a tab left open on a running session, with overrun on by default, is credited and played up to 180 minutes whether or not the player works. That is the genre's chosen trade (the honesty report covers hidden time; the game doesn't detect work), so it is recorded here, not changed.
+   - Does anything during focus ask for input? **No.** Every tending control is disabled; the honesty report comes after `End`, not during.
+   - Does any decision have to be made outside tending? **No game decision.** The honesty answer and `Tend` come between a session's end and tending, but they report and acknowledge; nothing about the hive is decided there.
+   - The claim says a breather pays more "only if taken in full". Spec 03 pays a breather left early for the time already elapsed (at ×2), so leaving early still beats focus per second, only less in all. A gap between the bible and the spec, for the spec's owner to settle.
+2. *Ambient, not absorbing.*
+   - Can every focus-time screen be read in two seconds? **Yes**: the map, the ledger, the Goal and the session clock; the glance check (#225) holds.
+   - Does anything reward a longer look? **No**: nothing on screen is collected or answered.
+   - After an hour, is there a clear change worth seeing? **Not always.** The return report always shows honey and bees changing, and a stall's line when the front stalled. But the ground series shows the front holding still for long stretches: 20 cells from 4h to 10h, 33 cells from 14h to 27h. For over a dozen credited hours in a row the map's ground doesn't change. Chunk 04's orders are what should give those hours a change worth seeing.
+3. *Real effort is never erased.* Is an hour of credited focus missing after a reset or pivot? **No**: history, habits and planet time are kept and imported. Nothing in this ticket touches the save.
+4. *Composition is the decision.* Is tending time spent on what the build should do? **Not yet testable**: tending holds nothing to decide but the next plan until chunk 04. Can the build grow during a session without the player? **Yes**: the plain player's hive takes 42 cells in 40 credited hours with no tending decision.
+5. *The game can always play itself out.* Is there any point at which a session produces nothing meaningful? **Honey per second never fell to 0**, so every session makes honey, and bees hatch. But honey buys nothing until chunk 04, so in the stalled stretches above a session's only visible product is a larger number. When the goal is reached mid-session, does the rest still count? Lilith doesn't fall within 40 credited hours here; in the engine, play goes on after she falls and the report says when (`Lilith falls · n min in`).
+6. *Progress is bought or won.* Can the player point at what opened each new thing? **Yes**: the Almanac and the Grimoire appear after the first session ends, a deed. No gate is a lifetime total.
+7. *Show, don't explain.* A paragraph of explanation on a play screen? **No**: the Opening's paragraph shows once, before the first screen, and is kept in the Grimoire. Any concept only discoverable by reading? **No**: each Grimoire entry names something already on the map.
+8. *Restraint over furniture.* Would removing a word, panel or system lead to a wrong choice? The return report leaves out every `+0` line. Systems to hold for one session: the hive (ground, front, bees), honey, the session and its breather, the habit, and the honesty report only when time was hidden. None of them is yet a choice beyond the plan.
+9. *Symbolism names things.* Does a mechanic need the symbolism? **No**: a habit's planet is the one symbolic mechanic (ADR 0011), and nothing the hive plays reads it yet. Lilith's entry names her sphere in one line and adds no rule.
+
+The process lesson "one pace runner … consulted, never a gate on commits" holds for commits; the master ruleset gates a PR on the pace pins (`docs/agents/workflow.md`).
+
+**Review fixes**
+- **Ground held read cheaply**: `heldGround(state)` (`src/engine/report.ts`, exported by the engine) counts the hive's cells; the runner reads it each hour instead of building a whole `reportStart`. Same numbers, so nothing moved.
+
+### #238 Cadence 03: Breathers
+
+**Built**
+- **The engine, checked against spec 03**: banking (`bankedFor`, `TUNING.banking`: credited ÷ 5, clamped to 5–15 minutes, none under 10 credited minutes, a newer one replacing the banked one), `takeBreather`, `breathe` (×`TUNING.breather`), `endBreather` (paying the time elapsed) and `advanceTo` ending a breather by itself, also across a gap with the game closed, already matched it. Nothing in `src/engine/` changed. `src/engine/cadence.test.ts` gains two cases: a 10-minute breather plays 20 minutes of the hive (`hive.played`), and one left early after 4 minutes plays 8 and nothing after.
+- **`Take breather · 10 min`** in the session bar (`src/ui/SessionBar.tsx`) beside `Begin focus` while one is banked, drawn disabled while `permits` refuses `takeBreather` (a report shown or owed). While a breather runs the bar holds `Return early` (`endBreather`).
+- **The calm screen** (`src/ui/BreatherNote.tsx`, recovered from `BreatherNote` at `built-final`): `Step away. The hive plays on. 9:41`, the time left counting down, drawn by `App` under the top strip where the reports go; styles in `src/ui/session.css`.
+- **`GLOSSARY.md`** (Breather) and **`docs/design/philosophy.md`**: "pays only if taken in full" becomes "one left early pays only the time already elapsed", as spec 03 has it. This replaces the rule those two docs carried over from the game as built.
+- **Tests**: `src/ui/breather.test.tsx` renders the App on tabs in a fake browser (`tab.test-helper`'s `browser`): the button shown only with a breather banked and waiting for `Tend`, the calm screen counting down with the hive at ×2, the breather ending by itself into `Breather · 10 min`, `Return early` paying 4 minutes, and the full loop (Begin → 25 minutes → honesty report → return report → tending → breather → the game closed and reopened after it ended → the breather's return report → Begin).
+
+**Improvised**
+- **`BreatherNote` given a new job**: at the tag it was the Begin sheet's `Banks a breather · ~N min` line, which #236 cut from the sheet. The ticket asks for the calm screen from it, so the recovered component is now that screen, and the sheet stays without the line.
+- **No Skip**: the built bar's `Skip` (`skipBreather`) is left out of the screen. Spec 03's tending lists `Take breather` only, a newer breather replaces the banked one, and the banked one no longer blocks `Begin focus` (as it did in the built bar, which asked Take or Skip first). The action stays in the engine.
+- **`Return early`**, the built bar's word for leaving a breather early, kept, in the bar rather than on the calm screen, so the calm line reads as the spec writes it.
+- **The hive stays on screen** under the calm line, as it does in focus: the map is live, the tending controls drawn disabled.
+
+**Pace**: nothing the plain player plays changed (`src/engine/`, `TUNING` and `src/pace/` untouched; the new code is UI and docs), so nothing moved. `npm run measure` was not run: neither the map's drawing nor the host's clock changed.
+
+**Review fixes**
+- **The calm screen stands alone**: while a breather runs, `App` draws `BreatherNote` in place of the whole screen: the calm line, the countdown and `Return early`, with no session bar, ledger or map. This replaces "The hive stays on screen" and "`Return early` … in the bar" above. `breather.test.tsx` checks nothing of the hive is drawn and `Return early` is the one control.
+- **`docs/design/philosophy.md`** says "Away time", the glossary's word, for "Hidden time".
+
+### #240 Cadence 03: The Grimoire
+
+**Built**
+- **The Grimoire's engine side** (`src/engine/grimoire.ts`): `CONCEPTS` in the Grimoire's order (the Opening, Heart, Bee, Caste, Front, Stall, Deposit, Honey, Shell, Lilith, Focus session, Breather, Habit); `grimoireEntries(state)`, the appeared entries with whether each is read, the Opening first and always read; `hasUnseen`, the quiet dot. Each entry's appearance is derived from state where it can be: Heart, Bee, Caste, Front, Shell and Lilith from the first screen; Honey once above zero; Focus session once one is under way or in the history; Breather likewise; Habit once one is made.
+- **Flagged concepts** (`FLAGGED`, kept in `grimoire.flagged`), recorded by `noteConcepts` at the end of `advance` and `advanceTo`, after the hive has played, so `play` is untouched:
+  - **Stall**: flagged the first time the front reads `Stalled`; the word changes again, and the state keeps no record that it was ever read.
+  - **Deposit**: flagged the first time the hive holds a deposit; a held deposit can be lost back to the shell, so "held now" alone would hide the entry again.
+- **Reading an entry**: the new action `readEntry` (waits for nothing, legal only for a listed, unread entry) adds it to `grimoire.seen`.
+- **The view** (`src/ui/Grimoire.tsx`, from `Grimoire` at `built-final`, sections, counts and the Tree cut; styles in `src/ui/grimoire.css`): the entries by title, each unread one with the quiet dot, and the opened one read in place; the `Grimoire` button joins `Hive` and `Almanac` in `App`'s views (disclosed with the Almanac, after the first session) and carries the dot while any entry is unread. `ENTRIES` holds every entry's words, the Opening's from `OPENING`, Lilith's `Averse to Malkuth` alone.
+- **Save version 6** (`src/save/migrations.ts`): adds `grimoire: { seen: [], flagged: [] }`; the shape check (`src/save/shape.ts`) checks each read entry is a concept and each flag a flagged concept.
+- **Tests**: `src/engine/grimoire.test.ts` (the first screen's entries, reading, Honey, Deposit on seed 4 at 10 minutes, Stall on seed 0 at 42 minutes kept after the word changes at 113, Breather, the order), `src/save/migrations.test.ts` (version 6), `src/ui/grimoire.test.tsx` (disclosure with the Almanac, the list, the dot cleared entry by entry across a reload, the words at most 80 each, the Opening's and Lilith's).
+
+**Improvised**
+- **No diagrams**: no entry in this chunk is clearer with one; the built diagrams drew cut systems.
+- **A migrated save flags nothing**: the first pass of time after loading flags what the hive already shows (a stall under way, a deposit held), so nothing is lost but a stall that ended before the save was migrated.
+- **A stall that begins and ends inside one advance is not flagged**: the flag is read at the end of each advance, which the host runs every frame; a stall the player could not have seen has not appeared in play.
+- **The Grimoire is a tending view**, as the Almanac is: drawn disabled outside tending, its dot on the button meanwhile.
+- **Honey's appearance is derived**: nothing spends honey in this chunk, so above zero stays above zero. A chunk that spends honey must flag it.
+- **The Opening's entry is always read**: its plate was read before the first screen, so it never carries the dot and is never saved.
+
+**Pace**: nothing the hive plays changed (`noteConcepts` runs after `play` and only writes `grimoire.flagged`). `npm run pace -- --hours 40` prints the same report as #237: first ground 0:04:57, the front first stalls 0:42:00, ground changed hands each hour 7 · 2 · 4 · 3 · 0 …, every target met, tending never changed the game. `npm run measure` was not run: neither the map's drawing nor the host's clock changed.
+
+**Review fixes**
+- **`NO_GRIMOIRE` used**: `initialState` takes it. Migration 5 keeps its own literal, so it writes version 6's shape whatever a new game's Grimoire becomes.
+
+### #241 Cadence 03: The Almanac against the spec, and Settings
+
+**Built**
+- **The habit's head** (`src/ui/Almanac.tsx`): each habit's line reads as spec 03 writes it, `Writing · 40 / 60 min today` (`Writing · 40 min today` with no intention), then `☽ Moon · 2h 30m in all`. The name is plain text, no longer the field it was.
+- **The bar strip** (`Strip` in `src/ui/Almanac.tsx`, styles in `src/ui/habits.css`): a habit's last 30 days as 30 small bars scaled to its fullest day, the last 7 at full strength, a day with no time a faint tick; its label reads `7 days · … · 30 days · …`. This replaces the 7- and 30-day totals line (the game as built drew no strips).
+- **The history** gives a breather its minutes (`Breather · 8 min`) where it read `—`: `AlmanacRow` gains `seconds`, the time an entry ran (a session's credited time, a breather's time run); `credited` stays 0 for a breather.
+- **Settings** (`src/ui/Settings.tsx`, from `Settings` at `built-final`): `Overrun · on` and `Chime · on`, each pressed while on, dispatching `setOverrun` and `setMute`, in the Almanac view straight after the save controls (its styles were already in `habits.css`).
+- **Tests**: `src/ui/almanac.test.tsx` draws the App on the Almanac view: the intention line, the strip, a planet freed by archiving not offered, the history's breather minutes, the built fixture's habits, intention, totals and 24 history rows, every Almanac and Settings control leaving the map, the hive's life, honey, clock and session as they were, the chime turned off and on, and a 25-minute session ending at 25 with Overrun off and running on with it on.
+
+**Improvised**
+- **The chime, not Mute**: the built toggle read `Mute · off`; spec 03 names the chime, so it reads `Chime · on` and turns `mute` off. The state keeps `mute` (and the save its shape).
+- **Renaming** stays (an engine action from chunk 01) and moves into the habit's row menu, a field beside `Archive`, so the head reads as plain text.
+- **The Almanac's other parts kept**: the focus totals, the 30-day chart, the day view and the archived habits with Restore are not in spec 03's list but contradict nothing in it, so they stay as chunk 01 left them. Restore keeps waiting for a planet free to take it (`mayRestore`), so a planet freed by archiving still takes no habit before the bivouac.
+- **A breather's minutes in the history**: spec 03 asks for each entry's credited minutes; a breather credits none, so its row shows the real minutes it ran.
+
+**Pace**: nothing the plain player plays changed (`play`, `TUNING` and `src/pace/` untouched; the Almanac and Settings are readouts and planning actions), so nothing moved. `npm run measure` was not run: neither the map's drawing nor the host's clock changed.

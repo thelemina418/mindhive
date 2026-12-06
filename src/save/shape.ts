@@ -2,10 +2,10 @@
  * The shape check a loaded save must pass: the state against a fresh
  * `initialState()` (so every cell of the map is present), the habits,
  * history, plan and deeds on their own, since a fresh game has none to
- * compare against, each map cell's side and yield, and the hive's life,
- * which a type alone does not check.
+ * compare against, each map cell's side and yield, the hive's life, the
+ * return report's start and the Grimoire, which a type alone does not check.
  */
-import { initialState, isPlanet, type GameState } from '../engine/engine';
+import { CONCEPTS, FLAGGED, initialState, isPlanet, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -93,7 +93,30 @@ const hiveFits = (hive: unknown): boolean =>
   (hive.carry as number) < 1000 &&
   isCount(hive.played) &&
   isStepOrNever(hive.gained, hive.played as number) &&
-  isStepOrNever(hive.lost, hive.played as number);
+  isStepOrNever(hive.lost, hive.played as number) &&
+  isCount(hive.cellsTaken) &&
+  isCount(hive.cellsLost) &&
+  isStepOrNever(hive.fellAt, hive.played as number);
+
+/** Whether `from` is the hive as a return report's start kept it: whole counts, deposits by yield and honey a `Num`. */
+const startFits = (from: unknown): boolean =>
+  isPlain(from) &&
+  ['ground', 'cellsTaken', 'cellsLost', 'bees', 'toHeart', 'played'].every((k) => isCount(from[k])) &&
+  isPlain(from.deposits) &&
+  isCount(from.deposits['4']) &&
+  isCount(from.deposits['8']) &&
+  isNum(from.honey);
+
+/** Whether `report` is null or a report whose start, when kept, fits (`startFits`). */
+const reportFits = (report: unknown): boolean => report === null || (isPlain(report) && (report.from === undefined || startFits(report.from)));
+
+/** Whether `grimoire` is the Grimoire's record: entries read, each a concept, and flags, each a flagged concept. */
+const grimoireFits = (grimoire: unknown): boolean =>
+  isPlain(grimoire) &&
+  Array.isArray(grimoire.seen) &&
+  grimoire.seen.every((c) => (CONCEPTS as readonly unknown[]).includes(c)) &&
+  Array.isArray(grimoire.flagged) &&
+  grimoire.flagged.every((c) => (FLAGGED as readonly unknown[]).includes(c));
 
 /** Whether a decoded `state` has a game state's shape. */
 export function isGameState(state: unknown): state is GameState {
@@ -108,6 +131,9 @@ export function isGameState(state: unknown): state is GameState {
     planFits(s.plan) &&
     deedsFit(s.deeds) &&
     mapFits(s.map) &&
-    hiveFits(s.hive)
+    hiveFits(s.hive) &&
+    reportFits(s.report) &&
+    grimoireFits(s.grimoire) &&
+    (s.session.from === null || startFits(s.session.from))
   );
 }

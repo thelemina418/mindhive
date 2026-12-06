@@ -11,7 +11,7 @@ How the rewrite looks, speaks and reveals itself. It is binding on every screen.
 | Breather | Steps away from the screen. | Plays on, harder than in focus. |
 | Return | Reads the return report, tends, begins again. | — |
 
-A finished focus session banks one breather, and at most one is held. It pays out only if taken in full. Hidden time is held until the honesty report is answered.
+A finished focus session banks one breather, and at most one is held. One left early pays only the time already elapsed. Away time is held until the honesty report is answered.
 
 The focus screen's job is to be **meaningful background noise**: something working in the corner of the eye that can be read in two seconds and rewards nothing longer. The payoff is coming back, so the return report is the most important screen in the game.
 

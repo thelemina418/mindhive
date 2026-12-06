@@ -5,15 +5,16 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { depthOf, initialState, LILITH_HEART, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
+import { acted } from '../engine/cadence.test-helper';
 
-/** Draws the App for `state` into a fresh container. */
+/** Draws the App for `state`, its Opening seen, into a fresh container. */
 function draw(state: GameState) {
   const root = document.createElement('div');
   document.body.append(root);
   const selected = signal<string | null>(null);
   render(
     <App
-      state={signal(state)}
+      state={signal(acted(state, { type: 'seeOpening', at: 0 }))}
       dispatch={() => {}}
       now={() => 0}
       view={signal<View>('hive')}

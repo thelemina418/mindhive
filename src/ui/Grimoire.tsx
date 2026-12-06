@@ -1,0 +1,127 @@
+/**
+ * The Grimoire (spec 03, Grimoire; recovered from the game as built's): the
+ * entries that have appeared in play, by title, and the one opened, read in
+ * place. Voluntary: no popups, no tours, one quiet dot on each unread entry
+ * and on the view's button. The words name things; none teaches the Tree.
+ */
+import type { Signal } from '@preact/signals';
+import { grimoireEntries, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
+import { OPENING } from './Opening';
+
+/** One entry's words: a title and its paragraphs, at most about 80 words in all. */
+export interface Entry {
+  readonly title: string;
+  readonly body: readonly string[];
+}
+
+const SOLDIERS = Math.round(TUNING.castes.soldiers * 100);
+const STALLED = TUNING.frontWord.stalled / 60;
+
+/** Every concept's entry, in plain, dry sentences in the glossary's terms. */
+export const ENTRIES: Readonly<Record<Concept, Entry>> = {
+  Opening: { title: 'The Opening', body: OPENING.map((lines) => lines.join(' ')) },
+  Heart: {
+    title: 'Heart',
+    body: ['The hive’s fixed starting cell, where its bees hatch. The hive grows outward from it into the shell’s ground, one cell at a time. Deeper ground, further from the Heart, holds harder and pushes back harder.'],
+  },
+  Bee: {
+    title: 'Bee',
+    body: ['Bees act on their own during focus sessions and breathers: they take ground, fight and harvest. None is bought or placed. The brood grows by itself, a fraction at a time, faster the more ground the hive holds. One dot on the map stands for several bees.'],
+  },
+  Caste: {
+    title: 'Caste',
+    body: [`A kind of bee. Workers harvest honey on held ground. Soldiers strike the shell’s cells along the front, and guard the hive’s own there. The hive hatches about ${SOLDIERS}% soldiers and the rest workers.`],
+  },
+  Front: {
+    title: 'Front',
+    body: [
+      'The line where the hive’s ground meets the shell’s. Soldiers strike the shell’s cells along it, wearing down their hold; a cell whose hold reaches 0 changes side. The shell pushes back on the hive’s cells beside it in the same way.',
+      'One word reads the front: Advancing, Pushed back, Holding or Stalled.',
+    ],
+  },
+  Stall: {
+    title: 'Stall',
+    body: [`The front reads Stalled once no ground has changed hands for ${STALLED} minutes. A stall is never a loss: the ground the hive holds still makes honey, and the brood keeps growing, so the front moves again in time.`],
+  },
+  Deposit: {
+    title: 'Deposit',
+    body: ['A cell richer than others: workers harvesting it make more honey. Its yield is ×4 or ×8, against ×1 for ordinary ground, rolled once when the shell is laid out and never changed. A deposit held can be lost back to the shell.'],
+  },
+  Honey: {
+    title: 'Honey',
+    body: ['The hive’s one currency. Workers make it on the ground the hive holds, each cell’s honey multiplied by its yield. It is made only during focus sessions and breathers.'],
+  },
+  Shell: {
+    title: 'Shell',
+    body: ['A rival hive the hive attacks, each named for a qliphah. Its cells hold harder the deeper they lie, and its heart hardest of all. Taking its heart defeats it.'],
+  },
+  Lilith: { title: 'Lilith', body: ['Averse to Malkuth'] },
+  'Focus session': {
+    title: 'Focus session',
+    body: [
+      'A stretch of real work on one habit, or on none, planned or untimed. While it runs the hive plays itself out; between sessions it is frozen, and you decide what it does next.',
+      'Time while the game’s tab is hidden may be held until you say whether you were working.',
+    ],
+  },
+  Breather: {
+    title: 'Breather',
+    body: [`A session of at least ${TUNING.banking.minCredited / 60} credited minutes banks one breather. Take it and step away from the screen: the hive plays ×${TUNING.breather} as fast while it runs. It ends by itself. One is banked at a time; a newer one replaces it.`],
+  },
+  Habit: {
+    title: 'Habit',
+    body: ['A real-world practice: a name and one planet. Each planet holds at most one habit. Its sessions’ minutes count toward that planet’s time, and every session’s toward ☉’s. Archive a habit to set it aside; its history stays.'],
+  },
+};
+
+export interface GrimoireProps {
+  state: GameState;
+  /** The entry opened: UI state, never saved. */
+  entry: Signal<Concept | null>;
+  dispatch: (action: Action) => void;
+  now: () => number;
+}
+
+/**
+ * The Grimoire view: the appeared entries by title, and the opened one beside
+ * them. Opening an unread entry reads it, and its dot clears.
+ */
+export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
+  const entries = grimoireEntries(state);
+  const opened = entries.some((e) => e.concept === entry.value) ? entry.value : null;
+  const open = (concept: Concept, seen: boolean) => {
+    entry.value = concept;
+    if (!seen) dispatch({ type: 'readEntry', concept, at: now() });
+  };
+  const shown = opened ? ENTRIES[opened] : null;
+  return (
+    <section class="grimoire" aria-label="Grimoire" data-open={opened ? true : undefined}>
+      <h2 class="visually-hidden">Grimoire</h2>
+      <nav class="grimoire-index" aria-label="Entries">
+        <ul class="grimoire-list">
+          {entries.map(({ concept, seen }) => (
+            <li key={concept}>
+              <button type="button" aria-pressed={concept === opened} data-unseen={!seen || undefined} onClick={() => open(concept, seen)}>
+                {ENTRIES[concept].title}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="grimoire-page">
+        {shown ? (
+          <article class="grimoire-entry" aria-label={shown.title}>
+            <button type="button" class="quiet back" onClick={() => (entry.value = null)}>
+              All entries
+            </button>
+            <h3>{shown.title}</h3>
+            {shown.body.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </article>
+        ) : (
+          <p class="grimoire-empty">Open an entry to read it.</p>
+        )}
+      </div>
+    </section>
+  );
+}

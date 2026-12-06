@@ -8,6 +8,7 @@ import type { Planet } from './planets';
 import { layOut, type ShellMap } from './map';
 import { TUNING } from './tuning';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
+import { NO_GRIMOIRE, type Grimoire } from './grimoire';
 
 export type { Breather, BreatherEntry, BreatherReport, HistoryEntry, SessionEntry, SessionReport } from './history';
 export { isBreather, isSession } from './history';
@@ -52,6 +53,8 @@ export interface GameState {
   /** Whether the end of a session or breather sounds no chime. */
   readonly mute: boolean;
   readonly openingSeen: boolean;
+  /** The Grimoire's entries read and its flagged concepts appeared (spec 03, Grimoire). */
+  readonly grimoire: Grimoire;
   /**
    * What a save of the game as built had done, kept for chunk 08 to turn into
    * achievements (ADR 0017). Null for a game begun in the rewrite.
@@ -68,7 +71,10 @@ export interface GameState {
  * bees, and `carry`, the milliseconds played but short of a whole one-second
  * step, kept so many small advances equal one large one. `played` counts the
  * whole steps played, and `gained` and `lost` the step at which ground last
- * changed hands each way (null if never), for the front's word.
+ * changed hands each way (null if never), for the front's word. `cellsTaken`
+ * and `cellsLost` count every cell that ever changed hands each way, and
+ * `fellAt` is the step Lilith fell at (null while she stands), for the return
+ * report.
  */
 export interface HiveLife {
   readonly brood: number;
@@ -76,6 +82,26 @@ export interface HiveLife {
   readonly played: number;
   readonly gained: number | null;
   readonly lost: number | null;
+  readonly cellsTaken: number;
+  readonly cellsLost: number;
+  readonly fellAt: number | null;
+}
+
+/**
+ * The hive as it stood when a focus session began or a breather was taken:
+ * what the return report compares the hive's end with (`returnReport`).
+ * Ground held, the cells ever taken and lost, the deposits held by yield,
+ * honey, whole bees, cells to Lilith's heart, and the step played.
+ */
+export interface ReportStart {
+  readonly ground: number;
+  readonly cellsTaken: number;
+  readonly cellsLost: number;
+  readonly deposits: Readonly<Record<'4' | '8', number>>;
+  readonly honey: Num;
+  readonly bees: number;
+  readonly toHeart: number;
+  readonly played: number;
 }
 
 /**
@@ -134,9 +160,11 @@ export interface Session {
    */
   readonly stretch: Away;
   readonly paused: boolean;
+  /** The hive as it stood when the focus session began or the breather was taken; null in tending, and in a session from an older save. */
+  readonly from: ReportStart | null;
 }
 
-export const session = (mode: Mode, since: number | null, habit: string | null = null, minutes: number | null = null): Session => ({
+export const session = (mode: Mode, since: number | null, habit: string | null = null, minutes: number | null = null, from: ReportStart | null = null): Session => ({
   mode,
   since,
   habit,
@@ -145,6 +173,7 @@ export const session = (mode: Mode, since: number | null, habit: string | null =
   provisional: NONE_AWAY,
   stretch: NONE_AWAY,
   paused: false,
+  from,
 });
 
 /**
@@ -186,7 +215,8 @@ export const initialState = (seed = 0): GameState => ({
   overrun: true,
   mute: false,
   openingSeen: false,
+  grimoire: NO_GRIMOIRE,
   deeds: null,
   map: layOut(seed),
-  hive: { brood: TUNING.brood.start, carry: 0, played: 0, gained: null, lost: null },
+  hive: { brood: TUNING.brood.start, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null },
 });
