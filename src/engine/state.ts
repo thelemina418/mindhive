@@ -73,7 +73,28 @@ export interface GameState {
   readonly buildings: Buildings;
   /** The build plan (GLOSSARY.md, Build plan): the kinds the hive deploys, in order, and the next. */
   readonly buildPlan: BuildPlan;
+  /**
+   * The hive's strength (spec 05): the levels held of each kind and the
+   * allowance points bought, all bought with honey in tending. Kept apart from
+   * everything a swarm keeps, so the swarm clears it alone.
+   */
+  readonly strength: Strength;
 }
+
+/** A kind of strength (GLOSSARY.md, Strength). */
+export type StrengthKind = 'brood' | 'stingers' | 'wax';
+
+/** The kinds, in the order the strength panel lists them. */
+export const STRENGTH_KINDS: readonly StrengthKind[] = ['brood', 'stingers', 'wax'];
+
+/** The strength held: a whole level of each kind, and the allowance points bought, all from 0. */
+export interface Strength {
+  readonly levels: Readonly<Record<StrengthKind, number>>;
+  readonly points: number;
+}
+
+/** A new attempt's strength: no levels, no points. */
+export const NO_STRENGTH: Strength = { levels: { brood: 0, stingers: 0, wax: 0 }, points: 0 };
 
 /** A building's kind (spec 04, Buildings). */
 export type BuildingKind = 'comb' | 'fort';
@@ -295,5 +316,6 @@ export const initialState = (seed = 0): GameState => ({
   orders: DEFAULT_ORDERS,
   buildings: {},
   buildPlan: DEFAULT_PLAN,
+  strength: NO_STRENGTH,
   hive: { brood: TUNING.brood.start, soldierBrood: TUNING.brood.start * TUNING.castes.soldiers, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: NO_KINDS, buildingsLost: NO_KINDS },
 });

@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
-import { goal, hasUnseen, showsBuildPlan, showsOpening, waitsFor, type Action, type Concept, type GameState } from '../engine/engine';
+import { goal, hasUnseen, showsBuildPlan, showsOpening, showsStrength, waitsFor, type Action, type Concept, type GameState } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -16,6 +16,7 @@ import { BreatherNote } from './BreatherNote';
 import { Grimoire } from './Grimoire';
 import { Orders } from './Orders';
 import { BuildPlan } from './BuildPlan';
+import { Strength } from './Strength';
 import { listenForSheetDismissal, type BeginDraft } from './BeginFocusDialog';
 
 /** The view on screen: the hive, or the Almanac or the Grimoire once disclosed. */
@@ -40,7 +41,8 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * The screen, after the Opening has been seen once: the session bar, the
  * ledger with the Goal beneath it, the map of the hive and Lilith with the
  * orders beneath it (spec 04), the build plan once the first building can be
- * afforded, and the Inspector once a cell is clicked, and the Almanac once disclosed,
+ * afforded, the strength panel once the first level can be (spec 05), and
+ * the Inspector once a cell is clicked, and the Almanac once disclosed,
  * with the save controls and the Settings in it, and the Grimoire with it
  * (spec 03, Disclosure). The save controls also
  * take a save exported from the game as built (ADR 0017). In focus the hive
@@ -114,6 +116,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
           <ShellMap state={s} selected={selected} wall={wall} onCell={(key) => clickCell(s, key, moving, selected, dispatch, now)} />
           <Orders state={s} dispatch={dispatch} now={now} />
           {showsBuildPlan(s) && <BuildPlan state={s} dispatch={dispatch} now={now} />}
+          {showsStrength(s) && <Strength state={s} dispatch={dispatch} now={now} />}
           {selected.value !== null && <Inspector state={s} cell={selected.value} dispatch={dispatch} now={now} moving={moving} />}
         </main>
       )}

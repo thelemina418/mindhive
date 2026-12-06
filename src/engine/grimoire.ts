@@ -8,10 +8,11 @@
 import { frontWord } from './front';
 import { gt, ZERO } from './num';
 import { showsBuildPlan, total } from './buildings';
+import { showsStrength } from './buying';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -50,8 +51,13 @@ const WITH_BUILD_PLAN = ['Building', 'Comb', 'Fort', 'Build plan', 'Deployment',
 type WithBuildPlan = (typeof WITH_BUILD_PLAN)[number];
 const withBuildPlan = (concept: Concept): concept is WithBuildPlan => (WITH_BUILD_PLAN as readonly Concept[]).includes(concept);
 
+/** The concepts that appear with the strength panel (`showsStrength`). */
+const WITH_STRENGTH = ['Strength', 'Brood', 'Stingers', 'Wax'] as const satisfies readonly Concept[];
+type WithStrength = (typeof WITH_STRENGTH)[number];
+const withStrength = (concept: Concept): concept is WithStrength => (WITH_STRENGTH as readonly Concept[]).includes(concept);
+
 /** When each other concept appears, judged from the state. */
-const APPEARS: Readonly<Record<Exclude<Concept, WithBuildPlan>, (state: GameState) => boolean>> = {
+const APPEARS: Readonly<Record<Exclude<Concept, WithBuildPlan | WithStrength>, (state: GameState) => boolean>> = {
   Opening: () => true,
   // On the first screen: the Heart, the bees, the caste mix, the orders, the front, the shell and its name.
   Heart: () => true,
@@ -76,11 +82,12 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildPlan>, (state: GameStat
 /**
  * Whether `concept` has appeared in `state`. The build plan's concepts are
  * derived: the plan shows once honey reaches the cheapest price, and stays
- * once a building has deployed. `showsBuildPlan` is called late: buildings.ts
- * imports state.ts, which imports this module.
+ * once a building has deployed. Strength's are the same: they show with the
+ * strength panel (`showsStrength`). Both are called late: buildings.ts and
+ * buying.ts import state.ts, which imports this module.
  */
 const appears = (state: GameState, concept: Concept): boolean =>
-  withBuildPlan(concept) ? showsBuildPlan(state) : APPEARS[concept](state);
+  withBuildPlan(concept) ? showsBuildPlan(state) : withStrength(concept) ? showsStrength(state) : APPEARS[concept](state);
 
 /** One entry as the view lists it. */
 export interface GrimoireEntry {

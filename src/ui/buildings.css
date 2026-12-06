@@ -66,10 +66,49 @@
 }
 
 .build-plan .allowance {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
   margin: 0;
 }
 
+/* The allowance point's priced button, a little apart from the readout it raises. */
+.build-plan .allowance button {
+  margin-left: 0.5rem;
+}
+
 .build-plan .name {
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  opacity: 0.72;
+}
+
+/* The strength panel (spec 05, UI): under the build plan, each kind in the ledger's form with its one priced button beside it. */
+.strength {
+  display: flex;
+  justify-content: center;
+  margin: 0.5rem 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.strength-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.strength-kind {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.strength .name {
   font-size: 0.8rem;
   font-variant-caps: small-caps;
   letter-spacing: 0.05em;

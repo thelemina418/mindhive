@@ -27,7 +27,7 @@ A member of the hive that acts on its own during focus sessions and breathers, f
 _Avoid_: Unit, minion, troop
 
 **Brood**:
-The hive's bees as a count that grows by itself at the hatching rate, a fraction at a time, so slow hatching still adds up. Nothing caps it: a stalled hive's brood keeps growing.
+The hive's bees as a count that grows by itself at the hatching rate, a fraction at a time, so slow hatching still adds up. Nothing caps it: a stalled hive's brood keeps growing. Brood is also a strength kind: each level multiplies the hatching rate, and the extra bees hatch to the caste mix.
 _Avoid_: Population (in copy), spawn, supply
 
 **Caste**:
@@ -71,8 +71,20 @@ The hive putting the build plan's next building onto ground it holds, during a s
 _Avoid_: Placement (the player's act in tending), spawn, build
 
 **Allowance**:
-The budget of points that the hive's standing buildings may cost in all. A rarer building costs more of it. One budget for now; categories come with planets (chunk 07).
+The budget of points that the hive's standing buildings may cost in all. A rarer building costs more of it. Its base is fixed; points are also bought with honey within an attempt, one at a time, each costing more than the last, and a swarm clears them. One budget for now; categories come with planets (chunk 07).
 _Avoid_: Slots, cap, supply, inventory
+
+**Strength**:
+What honey buys the hive within an attempt, in tending: repeatable levels of a kind, each multiplying one effect the map shows by a fixed factor, each costing more than the last. Never sold back; cleared by a swarm.
+_Avoid_: Upgrade, buff, tier, perk, power (that is a Queen power)
+
+**Stingers**:
+The strength kind that multiplies each soldier's strike, so struck cells fall sooner.
+_Avoid_: Attack, damage, weapons, strike level
+
+**Wax**:
+The strength kind that multiplies the recovery of all the hive's held ground, multiplied with a fort's where one covers the cell. The soldiers judge what they could hold with it, so wax can open ground they left alone.
+_Avoid_: Armor, defense, shield, walls, recovery level
 
 **Deposit**:
 A cell richer than others: bees harvesting it make more honey. Deposits differ in yield, never in kind.
@@ -117,7 +129,7 @@ The state of a hive whose front holds still against a shell's push back. A stall
 _Avoid_: Defeat, loss, stuck, wall
 
 **Swarm**:
-The hive leaving one shell, defeated or abandoned, to attempt another. Honey and buildings are cleared; everything permanent stays.
+The hive leaving one shell, defeated or abandoned, to attempt another. Honey, strength and buildings are cleared; everything permanent stays.
 _Avoid_: Prestige, reset, rebirth, retreat
 
 **Attempt**:
@@ -223,7 +235,7 @@ The single line that always names the next thing worth reaching, something the p
 _Avoid_: Quest, objective, mission, task
 
 **Flat stretch**:
-Credited time within one attempt in which nothing new becomes reachable. The pacing law allows none longer than 3 hours. A stall may last longer, if something new is reachable within it.
+Credited time within one attempt in which nothing new becomes reachable. Something new is a ground event: a deployment, a deposit taken, a new depth reached (the first cell the hive holds at a deeper depth) or a shell falling. A strength level or an allowance point bought is not. The pacing law allows no flat stretch longer than 3 hours. A stall may last longer, if a ground event comes within it.
 _Avoid_: Gap, dead zone, grind
 
 ### Interface

@@ -11,10 +11,11 @@ const MIN = 60_000;
 /**
  * A fresh game's plan, `comb · fort · comb`, with its next mark moved on to
  * index `n` by deployment: its first focus session ended once the comb has
- * deployed (at 6 minutes), or the fort too (at 12).
+ * deployed (at about 4 minutes, ended at 6), or the fort too (at about 8½,
+ * ended at 10, which banks a breather).
  */
 function markedAt(n: 1 | 2): GameState {
-  const at = (n === 1 ? 10 : 15) * MIN;
+  const at = (n === 1 ? 6 : 10) * MIN;
   return acted(advanceTo(focusing(50), at), { type: 'endFocus', at }, { type: 'dismiss', at });
 }
 
@@ -61,7 +62,7 @@ describe('editing the build plan (spec 04, Tending the buildings)', () => {
 
   it('waits for the end of focus and of breathers', () => {
     const s = focusing(50);
-    const breather = acted(markedAt(1), { type: 'takeBreather', at: 10 * MIN });
+    const breather = acted(markedAt(2), { type: 'takeBreather', at: 10 * MIN });
     for (const intent of [{ type: 'addToPlan', kind: 'comb' }, { type: 'removeFromPlan', index: 0 }, { type: 'movePlanItem', from: 0, to: 1 }] as const) {
       expect(permits(s, intent)).toEqual({ waits: 'focus' });
       expect(permits(breather, intent)).toEqual({ waits: 'breather' });

@@ -13,6 +13,7 @@ import { mayCastes, mayPush } from './orders';
 import { mayRally } from './rally';
 import { changedBuildPlan } from './plan-edits';
 import { mayMove, mayTakeDown } from './building-moves';
+import { mayBuyLevel, mayBuyPoint } from './buying';
 import { mayArchive, mayCreate, mayIntend, mayRename, mayRestore } from './habits';
 import type { Action } from './action';
 import type { GameState } from './state';
@@ -82,6 +83,8 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   movePlanItem: { waits: TENDING, legal: (s, a) => changedBuildPlan(s, a) !== null },
   moveBuilding: { waits: TENDING, legal: (s, a) => mayMove(s, a.from, a.to) },
   takeDown: { waits: TENDING, legal: (s, a) => mayTakeDown(s, a.cell) },
+  buyLevel: { waits: TENDING, legal: (s, a) => mayBuyLevel(s, a.kind) },
+  buyPoint: { waits: TENDING, legal: (s) => mayBuyPoint(s) },
 };
 
 /** Whether `wait` holds in `state`. */

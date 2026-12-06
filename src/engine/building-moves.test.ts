@@ -7,7 +7,7 @@ const MIN = 60_000;
 /**
  * A fresh game after its first 50-minute session, ended at 50:00 and back in
  * tending with the report still open: a comb stands on -1,2 and a fort on 0,2,
- * spending all 3 of the allowance, with 3 620 honey.
+ * spending all 3 of the allowance, with 13 359 honey. It holds every cell to depth 4.
  */
 const tended = (): GameState => acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
 const AT = 50 * MIN;
@@ -40,7 +40,7 @@ describe('moving a building (spec 04, Tending the buildings)', () => {
     const refused = (from: string, to: string) => permits(s, { type: 'moveBuilding', from, to });
     expect(refused('0,2', HEART)).toEqual({ refused: true });
     expect(refused('0,2', '-1,2')).toEqual({ refused: true });
-    expect(refused('0,2', '3,0')).toEqual({ refused: true });
+    expect(refused('0,2', '5,0')).toEqual({ refused: true });
     expect(refused('1,0', '1,1')).toEqual({ refused: true });
     expect(refused('0,2', '0,2')).toEqual({ refused: true });
     expect(refused('0,2', 'nowhere')).toEqual({ refused: true });

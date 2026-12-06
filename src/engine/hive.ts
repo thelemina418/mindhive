@@ -5,9 +5,10 @@
  */
 import { D, mul, type Num } from './num';
 import { depthOf, HEART, neighbours, type Cell } from './map';
-import { byKey, hiveFrontOf, strikesBy } from './front';
+import { byKey, heldRecovery, hiveFront, hiveFrontOf, hiveRecovery, judge, strikesBy, type Judgement } from './front';
+import { strengthFactor, strikePerSoldier } from './strength';
 import { TUNING } from './tuning';
-import type { Buildings, GameState } from './state';
+import type { Buildings, GameState, Strength } from './state';
 
 /** The hive's bees: the whole bees of the brood, and its castes. */
 export interface Bees {
@@ -50,8 +51,19 @@ export const hatchSoldiers = (brood: number, soldierBrood: number, hatched: numb
 /** The hive's bees now. */
 export const bees = (state: GameState): Bees => castes(state.hive.brood, state.hive.soldierBrood);
 
-/** The soldiers' strike per second on each cell they strike now. */
-export const strikes = (state: GameState): Record<string, number> => strikesBy(state.map.cells, bees(state).soldiers, state.orders.push, state.orders.rally, state.buildings);
+/** The soldiers' strike per second on each cell they strike now, the hive's stingers included. */
+export const strikes = (state: GameState): Record<string, number> =>
+  strikesBy(state.map.cells, bees(state).soldiers, { push: state.orders.push, rally: state.orders.rally, buildings: state.buildings, each: strikePerSoldier(state.strength), wax: wax(state.strength) });
+
+/** The hive's wax factor with `strength`. */
+const wax = (strength: Strength): number => strengthFactor(strength, 'wax');
+
+/** The hive's recovery per second on its front cell `key` with `strength` (the hive's own unless given): the guard's, × a fort's where one covers it, × the wax. */
+export const recoveryOn = (state: GameState, key: string, strength: Strength = state.strength): number =>
+  hiveRecovery(bees(state).soldiers, hiveFront(state).length) * heldRecovery(state.buildings, key, wax(strength));
+
+/** A front shell cell judged as `play` judges it: as the hive's, with its soldiers, forts and wax. */
+export const judged = (state: GameState, key: string): Judgement => judge(state.map.cells, key, bees(state).soldiers, state.buildings, wax(state.strength));
 
 /** A held cell as workers take posts on it: its worth, the yield a worker makes there, and how many workers it takes. */
 export interface Worked {
@@ -75,8 +87,8 @@ export function harvestOrder(cells: Readonly<Record<string, Cell>>, buildings: B
   return held.sort((a, b) => b.worth - a.worth || byKey(a.key, b.key));
 }
 
-/** The brood's growth per second: `hatch` plus `perCell` per held cell. */
-export const hatchRate = (heldCells: number): number => TUNING.brood.hatch + TUNING.brood.perCell * heldCells;
+/** The brood's growth per second: `hatch` plus `perCell` per held cell, × the brood factor of `strength`. */
+export const hatchRate = (heldCells: number, strength: Strength): number => (TUNING.brood.hatch + TUNING.brood.perCell * heldCells) * strengthFactor(strength, 'brood');
 
 /** The honey per second `workers` make posted in `order`: each cell taking at most its cap, each worker `honey` × the cell's worth. */
 export function harvestRate(order: readonly Worked[], workers: number): number {

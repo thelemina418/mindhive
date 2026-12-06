@@ -4017,6 +4017,7 @@ npm run pace -- --hours 40 --seeds 0,1,4,5,7,42 --override deposits.x4=0.13 --ov
 npm run pace -- --hours 40 --seed 0 --override deposits.x4=0.13 --override strike.margin=0 --override pushBack.base=<base> --override pushBack.growth=<growth>   # each row of the table above
 npm run pace -- --hours 40 --seeds 0,1,4,5,7,42 --override deposits.x4=0.13 --override pushBack.base=0.077 --override pushBack.growth=2.1 --override strike.margin=0
 # committed:
+npm run pace -- --hours 8 --override strength.{stingers,wax,brood,point}.price=5e12
 npm run pace -- --hours 40 --seeds 0,1,4,5,7,42
 npm run pace -- --hours 40 --seeds 0,1,4,5,7,42 --override fort.recovery=1
 npm run pace -- --hours 40
@@ -4065,3 +4066,282 @@ Pace grid · 40h · TUNING as committed
 - **`planReadout(state)`** (`buildings.ts`, exported by the engine): the plan's kinds in order with their price and points (`150 honey`, `1 point`), the next marked, and the allowance (`3 of 3`). `BuildPlan.tsx` only renders it.
 - **`movePlanItem` still refuses an index out of range**: the settled spec dropped "clamped", so no change.
 - Nothing here moves pace: `npm run pace -- --hours 40` prints the same report before and after. `deposits.x4` and the rest of `TUNING` are left for the author.
+
+## Rewrite 05: Strength
+
+### #254 Strength 05: Buying stingers levels
+
+**Built**
+- **Strength state** (`src/engine/state.ts`): `GameState.strength`, a `Strength` of `levels` (a whole level of each `StrengthKind`: `brood`, `stingers`, `wax`) and `points` (allowance points bought), `NO_STRENGTH` for a new game, `STRENGTH_KINDS` in the panel's order. Only stingers acts in this ticket.
+- **Strength's rules** (`src/engine/strength.ts`, a leaf: imports only `TUNING` and the state's types): `strengthFactor(strength, kind)` (`factor^level`), `levelPrice(strength, kind)` (`price × growth^level`, rounded to whole honey) and `strikePerSoldier(strength)` (`strike.perSoldier × ` the stingers factor).
+- **Stingers in `play`**: `strikeOn` and `strikesBy` (`front.ts`) take each soldier's strike as a last argument, `play` reads `strikePerSoldier(state.strength)` once at its start and `strikes(state)` (`hive.ts`) passes it, so the Inspector's strike line, the orders' `strike n/s` readout and the soldiers' posts all read the stingers through the rule `play` uses.
+- **Buying** (`src/engine/buying.ts`): `ON_SALE` (the kinds a level may be bought of: `['stingers']` here, the type `OnSale`), `mayBuyLevel`, `buyLevel`, `strengthReadout(state)` (`{ kinds: LevelReadout[] }`, each `{ kind, name, level, effect, factor, before, after, price, affordable }`) and `showsStrength(state)`. Each kind's measure is an entry of `EFFECTS`.
+- **The action** `buyLevel(kind)`, with its `permits` rule: waits for focus and breathers (`TENDING`), refused unless `mayBuyLevel`.
+- **`TUNING.strength`**: `brood` {1.5, 600, 2.5}, `stingers` and `wax` {1.5, 500, 2.5} as `{ factor, price, growth }`, and `point` {1 500, 3} as `{ price, growth }`.
+- **Save v8** (`src/save/migrations.ts`): `SAVE_VERSION` 8; `MIGRATIONS[7]` fills `{ levels: { brood: 0, stingers: 0, wax: 0 }, points: 0 }` as a literal. `shape.ts` checks it (`strengthFits`). The built-save import is unchanged.
+- **The strength panel** (`src/ui/Strength.tsx`, styles in `buildings.css`): under the build plan once `showsStrength` holds, one row per kind on sale (`Stingers · 0 · strike ×1.5 · 145 → 217.5/s`) with one button carrying its price (`500 honey`), drawn disabled by `permits`.
+- **The Grimoire**: `Strength` and `Stingers`, appearing with `showsStrength` (derived, as the build plan's concepts are). Honey's entry says it is spent on strength too.
+- **Docs**: `GLOSSARY.md` gains **Strength** and **Stingers**, and **Swarm** clears strength. `docs/spec/05-strength.md`'s Open section is now **Settled**, with #253's decisions.
+- **Tests**: `src/engine/strength.test.ts` (buying, prices, waits, frozen tending, the strike in play, the readout against play, disclosure), `grimoire.test.ts`, `src/save/migrations.test.ts` (version 8), `src/ui/strength.test.tsx` (the panel through the host, the Inspector's strike line).
+
+**Improvised**
+- **Prices are rounded to whole honey** (`levelPrice`), so the button never shows a fraction: 500, 1 250, 3 125, 7 813.
+- **The stingers readout reads the soldiers' whole strike** (soldiers × each soldier's strike), not the strike landed now: the two are equal whenever anything is struck, and stingers don't change which cells are holdable (`judge` reads the soldiers' count, not their strike), so a stalled front still reads what a level would give.
+- **The readout's words**: `name · level · effect ×factor · before → after/s`, the before written without its `/s`, both by `perSecond` (tenths, truncated): `strike ×1.5 · 217.5 → 326.2/s`.
+- **The button's accessible name** is `Stingers, next level, 500 honey`; its text is the price alone.
+- **The panel sits under the build plan**, in the orders' and plan's form, so the hive's three tending panels read top to bottom: orders, plan, strength.
+- **`ON_SALE` gates the kinds**: the state holds all three, but a level is bought, read and counted toward `showsStrength` only for a kind on sale, so no level bought here is invisible. #255 adds brood and wax to it.
+- **`showsStrength` and the Grimoire's two entries are derived**, as the build plan's are: before anything is bought, honey spent below the price hides them again.
+- **The flat stretch's rewording** (glossary and `progression-map.md`'s pacing law) is left to the pace ticket, which first counts what is new.
+
+Pace: this ticket changes `play` and `TUNING`, but the plain player buys nothing yet, so its strike is unchanged (`strike.perSoldier × 1.5^0`). `npm run pace -- --hours 10` prints the same report on this branch as on `t3/implement-issue-253` (diffed: identical). No times moved; the pins wait for #258.
+
+### #257 Strength 05: The pace report reads strength and Lilith's fall
+
+**Built**
+- **Lilith falls** (`src/pace/run.ts`, `MILESTONES`): a milestone `lilith-falls`, target `2:30 to 3:30` (`LILITH_FALLS_HOURS` in `targets.ts`). `runPace` stops at the step she falls, mid-session if need be: the report's `credited` is the fall's, and the session she fell in is not counted as ended. `fallMissed` and `missed` name a fall outside the band (`Lilith fell at 4:00:00, not within 2:30 to 3:30`) or none (`Lilith never fell`).
+- **Ground events** (`groundEvents(before, after, hours, deepest)`): each deployment, each deposit taken (every deposit cell turning to the hive, not only the first) and each depth deeper than the deepest yet held (`Depth 3 reached`). `PaceReport.events` holds them in order; `gaps` is now judged on milestones and events together. A purchase is none of them.
+- **Levels a tending could afford** (`couldAfford`, `purchases`): after the plain player's moves in each tending, how many purchases the honey covers bought cheapest first, each paid through `apply` on a copy. `PaceReport.afford` is the list; `fewLevels` and `shop` (`targets.ts`) judge it against `AFFORD_AT_MOST` 2 and `AFFORD_SHARE` 3 in 4.
+- **Levels bought by kind**, read in `format.ts` from `strengthReadout(report.state)` and `strength.points`: `Levels bought by kind · Stingers 0 · allowance points 0`, then `Never bought · Stingers` for each kind at level 0.
+- **`formatReport`** prints the fall as a milestone, the could-afford line, the guardrail, and levels bought; **`formatGrid`** gains the columns *Lilith falls*, *Tendings that could afford at most 2 levels* and *Levels bought*.
+- **Docs**: `GLOSSARY.md`'s **Flat stretch** and `progression-map.md`'s pacing law: something new is a ground event (a deployment, a deposit taken, a new depth reached, a shell falling), not a strength level or allowance point bought.
+- **Tests**: `run.test.ts` (the fall on a crafted last cell, ground events, a purchase being none, gaps read from events, could-afford), `targets.test.ts`, `format.test.ts`. `run.pace.test.ts`'s flat-stretch pin is re-recorded for the events (the run itself is unchanged).
+
+**Improvised**
+- **A run shorter than the band's end isn't a miss for no fall**, as a run of an hour or less isn't judged on its fort moves: `Lilith never fell` needs a run past 3:30.
+- **`purchases(state)` is the one list of what tending may buy**, built from `strengthReadout`'s `kinds`. It picks up brood and wax as #255 puts them on sale; #256's allowance point must be added there (with its action), and #258's plain player should buy from the same list.
+- **Cheapest first** breaks a tie by the readout's order.
+- **A new depth** is the first cell held at a depth deeper than any held before in the run, so a depth lost and taken again counts once. The start's deepest (the Heart's four cells, depth 1) counts as reached.
+- **Levels bought are read from the state at the run's end**, not counted as bought, since nothing is sold back.
+- **A planet option** is dropped from the pacing law's examples: the author's decision names ground events only, and planet options are chunk 07's to place.
+
+Pace: not pace-moving; the plain player plays exactly as before and buys nothing. `npm run pace -- --hours 40` (seed 0):
+
+```
+Pace · plain player · seed 0 · 40.0h credited · 48 sessions · 48 breathers
+
+0:04:57  First ground taken  (target under 10 minutes)
+0:05:10  First deployment  (target within the first session)
+0:31:29  First deposit taken  (target within the first session)
+0:42:00  The front first stalls  (target reported)
+
+Ground held at each credited hour from 0 · 4 · 11 · 13 · 14 · 14 · 14 · 16 · 16 · 17 · 20 · 20 · 21 · 24 · 27 · 29 · 30 · 31 · 31 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 38 · 40 · 40 · 40 · 42 · 42 · 42 · 42 · 42
+Ground changed hands each credited hour · 7 · 2 · 1 · 0 · 0 · 2 · 0 · 1 · 3 · 0 · 1 · 3 · 3 · 2 · 1 · 1 · 0 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 1 · 2 · 0 · 0 · 2 · 0 · 0 · 0 · 0
+After the first hour, at most 3 in an hour (target at most 5).
+Tendings whose fort move changed its cell, each credited hour · 0 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 1 · 1 · 1 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 1 · 1 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0
+After the first hour, the fort moved in 13 tendings (target at least 1).
+Levels a tending could afford, each tending · 3 · 4 · 4 · 5 · 5 · 5 · 5 · 5 · 6 · 6 · 6 · 6 · 6 · 6 · 6 · 7 · 7 · 7 · 7 · 7 · 7 · 7 · 7 · 7 · 7 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 9 · 9 · 9
+0 of 48 tendings could afford at most 2 levels (target at least 3 in 4) ✗
+Levels bought by kind · Stingers 0 · allowance points 0
+Never bought · Stingers
+Honey per second never fell to 0.
+Flat stretch · 6.8h · Depth 3 reached (1.5h) → Deposit taken (8.3h)
+Flat stretch · 3.8h · Deposit taken (13.7h) → Deposit taken (17.5h)
+Flat stretch · 10.6h · Deposit taken (17.5h) → Depth 5 reached (28.1h)
+Flat stretch · 9.6h · Deposit taken (30.4h) → end of run (40.0h)
+Tending never changed the game.
+
+Missed: Lilith never fell
+Missed: 0 of 48 tendings could afford at most 2 levels, under 3 in 4
+```
+
+The two misses are expected until the plain player buys (#258): honey piles with nothing bought, so even the first tending could afford 3 stingers levels. `run.pace.test.ts`'s `missed(report)` pin now fails on them; #258 re-records it. The ground events leave four flat stretches over 3 hours (6.8h, 3.8h, 10.6h, 9.6h), the gaps strength has to close.
+
+### #255 Strength 05: Brood and wax
+
+**Built**
+- **Brood in `play`**: `hatchRate(heldCells, strength)` (`hive.ts`) is `(brood.hatch + brood.perCell × cells) × ` the brood factor; `play` passes `state.strength`, so each step's hatching is split by the caste mix as before.
+- **Wax in `play`**: `heldRecovery(buildings, key, wax)` (`front.ts`) is a fort's recovery × the wax factor, the one rule for a held cell's recovery. `judge`, `strikableFront` and `strikesBy` take the wax factor as a last argument (default 1), and `play` reads it once at its start with the stingers, so holdability, the strike and the held cells' recovery all read it. Strength changes only in tending, so reading it at the start of `play` recomputes everything a change of hands would.
+- **State readouts** (`hive.ts`, exported from `engine.ts`): `recoveryOn(state, key, strength?)` (the hive's recovery on a front cell: guard × fort × wax) and `judged(state, key)` (`judge` with the state's soldiers, forts and wax). The Inspector's hold and strike lines and the map's hive notches read them, so they can't drift from `play`.
+- **Buying**: `ON_SALE` is `['brood', 'stingers', 'wax']`. `EFFECTS` gains brood (`hatching`) and wax (`recovery`), and every `LevelReadout` carries its `unit` (`Per`: `'s'` or `'min'`).
+- **The strength panel** shows three rows: `Brood · 0 · hatching ×1.5 · 0.8 → 1.3/min`, `Stingers · 0 · strike ×1.5 · 145 → 217.5/s`, `Wax · 0 · recovery ×1.5 · 2.3 → 3.5/s`.
+- **The Inspector's hold line** adds `· wax ×1.5` once a level is held, after a fort's `· fort ×4`; still at most five lines.
+- **The Grimoire**: concepts `Brood` and `Wax`, in `WITH_STRENGTH` (order: Strength, Brood, Stingers, Wax).
+- **Docs**: `GLOSSARY.md` gains **Wax**; **Brood** gains its strength level.
+- **Tests**: `src/engine/strength-brood.test.ts`, `src/engine/strength-wax.test.ts` (buying, more bees in the caste mix's share, a front cell's recovery, a crafted front opened by wax, wax × fort on the fort's cell and beside it, each readout's after against play, frozen tending with both kinds), `grimoire.test.ts`, `src/ui/strength.test.tsx` (three rows, brood and wax clicks, the Inspector's wax, the Grimoire's entries). #254's stingers tests now pick the stingers row out of three.
+
+**Improvised**
+- **Brood's readout counts bees a minute** (`/min`), not a second: a fresh hive hatches about 0.0145 bees a second, which `perSecond` writes `0.01 → 0.02/s`, a ×1.5 that reads as ×2. A minute reads `0.8 → 1.3/min`. The unit comes from the engine readout (`LevelReadout.unit`), so every number on the panel still comes from `strengthReadout`.
+- **Wax's readout is the least recovery on the hive's front** (the spec's proposal): the hive's recovery per second on its front cell that recovers least, forts included, × the wax. With no hive front, the guard's base × the wax.
+- **Wax is passed as a factor** to `judge`, `strikableFront` and `strikesBy`, like stingers' `each`, rather than the `Strength` itself: `front.ts` stays free of strength's rules.
+- **A Brood Grimoire entry is new**: the Grimoire had no Brood entry to gain a level (Bee's entry spoke of the brood), so `Brood` is added with the strength panel, saying what the brood is and what its level does.
+- **The Inspector writes wax's factor to two places at most** (`wax ×2.25`, `wax ×3.38`), shown only once a level is held.
+
+Pace: this ticket changes `play`, but the plain player buys nothing yet, so the brood and wax factors stay ×1. No times moved: `npm run pace -- --hours 10`, diffed against `t3/implement-issue-253` with #257 merged, differs only in two lines, because brood and wax are now on sale. **Levels a tending could afford** rises from `3 · 4 · 4 · 5 · 5 · 5 · 5 · 5 · 6 · 6 · 6 · 6` to `6 · 8 · 10 · 11 · 12 · 12 · 13 · 13 · 14 · 15 · 15 · 15` (honey that piles up unspent now covers three cheap first levels), and **Levels bought by kind** and **Never bought** list all three kinds. The pins wait for #258; `run.pace.test.ts`'s targets miss Lilith's fall and the afford guardrail, as they did before this ticket. #257's fast tests (`format.test.ts`, `run.test.ts`'s `couldAfford`) are updated for three kinds on sale. `npm run measure -- --record` passes (seed 5, 10 minutes at ×30).
+
+### #256 Strength 05: Allowance points bought with honey
+
+**Built**
+- **The point's rules** (`src/engine/strength.ts`): `pointPrice(strength)` (`point.price × point.growth^points`, rounded to whole honey: 1 500, 4 500, 13 500) and `allowanceTotal(strength)` (`TUNING.allowance` plus the points bought).
+- **The allowance** (`buildings.ts`): `allowance(state)`'s `total` and so `planReadout`'s `0 of 4` read `allowanceTotal`. `ready(plan, used, total, honey)` takes the total, and `play` reads it once at its start with the stingers and wax, so a waiting plan deploys into a bought point in the next played second it can pay.
+- **Buying** (`buying.ts`): `mayBuyPoint`, `buyPoint`, and `strengthReadout`'s `point` (`PointReadout`: `{ bought, price, affordable }`). `showsStrength` counts the point's price among the cheapest purchase's (it is never the cheapest at these prices; a bought point already kept the panel).
+- **The action** `buyPoint`, with its `permits` rule: waits for focus and breathers (`TENDING`), refused unless `mayBuyPoint`.
+- **The UI** (`BuildPlan.tsx`, `buildings.css`): once `showsStrength` holds, the point's button sits in the allowance line, `Allowance · 0 of 3 [1 500 honey]`, accessible name `Allowance point, 1 500 honey`, drawn disabled by `permits`.
+- **The pace runner** (`src/pace/run.ts`): `purchases(state)` lists the point after the kinds, with its `buyPoint` action, so `couldAfford` (and #258's buying) see it.
+- **The Grimoire**: Allowance's entry says points are bought with honey beside it, each dearer than the last, lasting until the swarm.
+- **Docs**: `GLOSSARY.md`'s **Allowance**: points are also bought with honey within an attempt, and a swarm clears them.
+- **Tests**: `src/engine/strength-points.test.ts` (buying, the price's growth, refusal, waits, frozen tending, a waiting plan deploying into a bought point, the readout, disclosure), `src/save/migrations.test.ts` (a round trip keeps the points; the v8 migration's no points was #254's), `src/ui/strength.test.tsx` (the button appears with strength, a click raises `Allowance · 0 of 3` to `0 of 4`, disabled in focus), `src/pace/run.test.ts` (`couldAfford` counts the point).
+
+**Improvised**
+- **The point's button sits inside the build plan's allowance line**, not in the strength panel: the spec puts it beside the readout it raises. Its text is the price alone, as the strength panel's buttons are.
+- **`ready` takes the allowance's total as an argument** rather than the `Strength`: `buildings.ts`'s deployment rule stays free of strength's rules, as `front.ts` does for wax.
+- **The point is last in `purchases`**, after the kinds, so a tie at the same price (brood's second level and the first point, both 1 500) goes to the kind, the readout's order.
+- **`Never bought` in the pace report still lists kinds only**: the line reads `allowance points 0` beside them, and whether an unbought point is a guardrail miss is #258's to judge.
+
+Pace: this ticket changes `play` (the allowance it deploys into), but the plain player buys nothing yet, so the allowance stays 3. No times moved: `npm run pace -- --hours 10`, diffed against `t3/implement-issue-253`, differs in one line, because the point is now on sale: **Levels a tending could afford** rises from `6 · 8 · 10 · 11 · 12 · 12 · 13 · 13 · 14 · 15 · 15 · 15` to `6 · 9 · 11 · 12 · 13 · 14 · 15 · 15 · 16 · 17 · 17 · 18`. The pins wait for #258; `run.pace.test.ts`'s targets miss Lilith's fall and the afford guardrail, as they did before this ticket.
+
+### #258 Strength 05: The plain player buys strength, and the re-derivation
+
+**Built**
+- **The plain player's cycle** (`src/pace/cycle.ts`): `act`, `backToTending`, `tend`, `purchases` (each now names what it buys: `Bought`, `'brood' | 'stingers' | 'wax' | 'point'`) and `sessionAndBreather(state, at, walk)`, one session on the next habit in rotation and its breather, each stretch played by a `walk` that may stop short. `runPace` and the buying's copies both play it, so a copy plays forward exactly as the run does. `run.ts` re-exports what it used to define.
+- **The plain player buys** (`src/pace/buy.ts`): `buyStrength(state, at, horizon)` buys up to `BUYS_A_TENDING` (2) purchases, one at a time. For each affordable purchase, and for buying nothing, `groundTakenAt` plays a copy forward (sessions, breathers and fort moves, buying nothing more) until the hive next takes ground or Lilith falls, read each minute and then second by second, or until `HORIZON_HOURS` (3) credited hours pass. It buys the purchase that takes ground soonest, if sooner than buying nothing; ties go to the cheaper, then `purchases`' order (brood, stingers, wax, point). When no copy takes ground within the horizon it buys the cheapest affordable purchase and counts a fallback. Every buy goes through `act` (`apply`).
+- **`runPace`** buys after the fort move in each tending. `PaceReport` gains `buys` (what each tending bought, in order) and `fallbacks`.
+- **The report**: `formatReport` prints `Bought each tending · stingers · stingers, brood · …` and `Fallback buys (the cheapest, when no copy took ground within 3h) · n`; `formatGrid` gains a *Fallback buys* column.
+- **`TUNING` re-derived**: `holds`, `pushBack.growth` and `strength` (below).
+- **Docs**: `docs/spec/05-strength.md` names the re-derived strength values and the plain player's buying rule (its horizon, fallback, and that the could-afford count is read before it buys). `progression-map.md`'s targets are unchanged.
+- **Tests**: `src/pace/buy.test.ts` (fast, on crafted cases: a new hive's first ground falls sooner to stingers, so it buys stingers; at most two buys however much honey; each paid through `apply`; nothing bought when no purchase takes ground sooner (a heart struck down to a hold of 1); the fallback buys the cheapest twice when no copy takes ground within a 6-minute horizon, and counts it). `run.test.ts` (buys recorded per tending, at most two, matching the levels held; the could-afford count on a fresh hive's prices; the flat-stretch test now reads the longest stretch, since no stretch is over 3 hours any more), `format.test.ts`. The fast tests that read spec 02's or spec 05's numbers are brought to the new ones (below).
+
+**Improvised**
+- **The could-afford count is read before the plain player buys**, after its fort move: it is what the honey offers the player when it arrives at the panel. Read after buying, it would count only what is left over.
+- **A copy is timed by the wall clock**, not credited time: every copy starts at the same clock and plays the same schedule, so the clock orders them the same way, and a take during a breather (where credited time runs at another rate) is still told apart.
+- **A copy buys nothing more** and moves its fort as the run does. Letting copies buy would branch without end.
+- **The fallback applies to each of the two buys**: when no copy takes ground within the horizon, both buys may be the cheapest.
+- **The horizon stays 3 credited hours.** The 40-hour pace run now ends at the fall (2:44 on seed 0) and takes about 15 seconds; most copies stop within minutes, at the next ground taken.
+- **The habit in rotation is read from the history's sessions**, not a counter in `runPace`, so a copy and the run pick the same habit.
+- **An allowance point is never sooner**: the plan's next kind after a bought point is a comb, which only makes honey. The report lists the points beside the kinds; no point was bought on any seed.
+- **One migrations test reads less** (`src/save/migrations.test.ts`, the v6 buildings test): it compares the return report without its bees line. The orders' migration casts the bees afresh, and on this tuning that moves the whole bees by one at every minute tried; it held before only by chance.
+- **The Grimoire's Stall test plays four 180-minute sessions**: on this tuning no untimed session on seeds 0–19 stalls within 180 minutes, and seed 0 first stalls at 495 minutes when it buys nothing. A stingers level after the third session sets the front advancing again.
+
+**Final numbers** (`TUNING`):
+
+| What | Value | Was |
+| --- | --- | --- |
+| `holds.shell` | 4 000 | 2 000 |
+| `holds.growth` | 1.25 | 2.8 |
+| `pushBack.growth` | 1.25 | 2.1 |
+| `strength.stingers` | ×1.7, 10 000 honey, ×3 a level | ×1.5, 500, ×2.5 |
+| `strength.brood` | ×1.5, 30 000 honey, ×3 a level | ×1.5, 600, ×2.5 |
+| `strength.wax` | ×1.5, 30 000 honey, ×3 a level | ×1.5, 500, ×2.5 |
+| `strength.point` | 60 000 honey, ×3 | 1 500, ×3 |
+
+Everything else (`holds.shellHeart` 6, `pushBack.base` 0.077, `strike.margin` 0, the buildings, the brood, the harvest, the guard) is as it was.
+
+**What was decided, and why**
+
+On #256's tables the plain player, now buying, held 61 cells at 12.5h (seed 0) and Lilith did not fall. The heart is at depth 14 (`14,0`), and a shell cell's hold grows 2.8× a depth: depth 13 holds 2 000 × 2.8¹³, about 1.3 × 10⁹, and her heart six times depth 14's. No strength the honey can buy closes 2.8¹⁰ in three hours. And honey piled far past the prices: every tending could afford 4 to 11 purchases.
+
+- **The shell's growth is the lever** for the fall, as #253 warned. Seed 0, prices ×10 (5 000, brood 6 000, ×3), 4 hours: `holds.growth` = `pushBack.growth` = 1.6 held 59 cells at 4h, 1.4 held 83 and 1.3 held 97, none with a fall. Push back has to fall with the holds: at `holds.growth` 1.3 with `pushBack.growth` 1.5 the hive stalled at 71 cells, every cell past depth 10 too pressed to hold.
+- **Push back still bites.** A throwaway probe of `judged` on each front cell (not committed) showed, at `holds.growth` 1.3, the hive pushing a spearhead three cells wide down the middle of the map, the edge cells beside it pressed 1.2 to 2.1 times their recovery and left alone. With nothing bought (prices of 5 × 10¹²), `holds.growth` 1.25 held 123 cells at 5h and 1.3 from 1 200 stalled at 92, neither with a fall: it's the heart's own hold, struck against its recovery (0.2% a second), that strength must close. Holdability sets how the front moves; the strike sets when the heart falls.
+- **Where the holds start.** `holds.shell` 1 200 at ×1.3 took 75 cells in the first hour (first ground at 0:00:26) and then stalled; 4 000 at ×1.25 spreads the ground over the attempt (51 cells at 1h, 93 at 2h) with first ground at 1:28. 3 000 at ×1.28 with `shellHeart` 3 fell at 3:27 but took 56 cells in the first hour; 6 000 at ×1.2 fell at 3:18 but moved 40 cells an hour throughout.
+- **Prices**: the guardrail is read across all four purchases cheapest first, and the plain player mostly buys stingers (below), so brood and wax must cost more than a tending's honey leaves over. At 5 000 (brood 6 000) ×3 every tending could afford 4 to 7. Stingers 15 000, brood and wax 20 000, ×3: 1 of 5 tendings met the guardrail and Lilith fell at 4:17. All 20 000 ×4: 1 of 4, and 3:33. **Stingers 10 000, brood and wax 30 000, ×3, a point 60 000**: 1 or 2 each tending, on every seed.
+- **Stingers ×1.7** puts every seed in the band. At ×1.5 (`holds.shell` 4 000, ×1.25), seeds 0, 1, 4 and 42 fell at 3:09:53 but seeds 5 and 7 at 4:20:16 and 3:48:33. `holds.shellHeart` 4 brought seed 7 only to 3:33:50; `holds.shell` 3 500 made every seed later (3:39:02), since the cheaper first rings let the plain player buy a stingers level later. At ×1.7 seeds 0, 1, 4 and 42 fall at 2:44:11 and seeds 5 and 7 at 3:20:00.
+- **`pushBack.base` stays 0.077.** At 0.1 and 0.13 the plain player bought all three kinds (wax in its fourth tending), but Lilith fell at 4:29 to 5:00 on seed 0; cheaper wax (15 000 or 10 000, ×2) moved neither. The plain player's rule looks only to the next ground taken, and while the front advances that is always a cell already being struck, which stingers fell soonest.
+- **The fort still decides.** `--override fort.recovery=1` (the grid pasted below) puts Lilith's fall at 3:44:44 to 3:49:38 on every seed, an hour later, and makes the plain player buy wax on every seed: with forts gone wax is what holds the front. The fort moved in 2 tendings after the first hour on every seed (the count target).
+- **Wax is never bought** on the committed tables, and **the allowance point** never. Wax is bought when push back bites harder (`pushBack.base` 0.13) or when forts are weaker (above), each time Lilith falls an hour late. So wax isn't invisible, but the plain player never needs it. Whether wax should be merged with the fort (both multiply recovery) or cut is the owner's to say (spec 05, Guardrails). The fort-move check "with wax bought" can't be read on the plain player's run, since it buys none.
+- **A miss: changes of hands.** Spec 02's "at most 5 changes of hands an hour after the first" is missed on every seed (42 in the second hour). Lilith's heart is at depth 14, and the plain player keeps the default push, `wide` (shallowest first). The map holds 7, 9 and 13 cells at depths 2 to 4 and 9 a depth to 13. To reach the heart in three hours the hive takes 89 to 106 cells, most after the first hour. Nothing short of a narrower push, or a smaller shell, meets both targets. The author chooses which target gives.
+
+**Pace** (credited time, seed 0), #256 → #258:
+- First ground taken: 0:04:57 → 0:01:28 (under 10 minutes). **Met** on every seed.
+- First deployment: 0:05:10 → 0:04:02 (within the first session). **Met** on every seed (0:03:34 to 0:04:02).
+- First deposit taken: 0:31:29 → 0:07:30 (within the first session). **Met** on every seed (0:02:28 to 0:07:30).
+- The front first stalls: 0:42:00 → 2:17:00 (reported).
+- **Lilith falls** (new): never in 40h → 2:44:11 (2:30 to 3:30). **Met** on every seed: 2:44:11 on seeds 0, 1, 4 and 42, 3:20:00 on 5 and 7.
+- Changes of hands, busiest hour after the first: 3 → 42 (at most 5). **Missed** on every seed (above).
+- Fort moves that changed its cell after the first hour: 13 (of 40h) → 2 (of 2.7h) (at least 1). **Met.**
+- Tendings that could afford at most 2 levels: 0 of 48 → 3 of 3 (at least 3 in 4). **Met** on every seed.
+- Levels bought: brood 1, stingers 3 (seeds 5 and 7: stingers 2); no wax, no point; no fallback.
+- No flat stretch over 3h (was four, 3.8h to 10.6h). **Met.** Honey per second never 0. **Met.** Tending never changed the game, by either check. **Met.**
+- Ground held at each credited hour from 0: 4 · 11 · 13 · 14 … 42 at 40h → 4 · 51 · 93, and the heart at 2:44:11.
+
+`npm run measure -- --record` (Chromium, seed 5): passed, 1181 frames over 20.00 s, 136 dots, 11 cells struck.
+
+**Pins re-recorded**: `src/pace/run.pace.test.ts`, describe `the plain player`: the comment names #258. The run ends at the fall: 3 sessions and 3 breathers, credited the fall's. The targets pin checks the fall in its band, no flat stretch, and 3 of 3 tendings affording at most two. A new pin records the one miss (`missed(report)` is exactly the changes-of-hands line, 42). The milestones are `first-ground` 88, `first-deployment` 242, `first-deposit` 450, `first-stall` 8220 and `lilith-falls` 9851. The changes are 47 · 42 · 18, the ground 4 · 51 · 93 and the fort moves 1 · 1 · 1. A new pin records what the tendings could afford (1 · 2 · 2), bought (stingers; stingers, brood; stingers) and no fallback. #257's flat-stretch pin is gone: there is no stretch over 3 hours. Fast tests brought to the new numbers: `push.test.ts`, `front.test.ts`, `forts.test.ts`, `map.test.ts`, `return-report.test.ts`, `buildings.test.ts`, `build-report.test.ts`, `building-moves.test.ts`, `plan-edits.test.ts` (and `saved()`'s comment: 12 750 honey after 50 minutes), `strength.test.ts`, `strength-brood.test.ts`, `strength-wax.test.ts`, `strength-points.test.ts`, `grimoire.test.ts`, `src/save/migrations.test.ts`, `src/ui/map.test.tsx`, `src/ui/build-plan.test.tsx` and `src/ui/strength.test.tsx`. Where a crafted front had to stay just short of holdable, it was given the bees that are, under the new push back.
+
+**Scan method** (ADR 0005, How to re-derive). The `P5` prices are `strength.stingers.price=5000 strength.wax.price=5000 strength.brood.price=6000 strength.{stingers,wax,brood}.growth=3 strength.point.price=15000`, each passed as `--override`. `strength.{a,b}.price=x` stands for one `--override` per kind, and `<x>` for each value listed after the `#`:
+
+```sh
+npm run pace -- --hours 12
+npm run pace -- --hours 4 --override holds.growth=<g> --override pushBack.growth=<p>   # g, p: 1.5 1.4 · 1.3 1.3 · 1.6 1.6
+npm run pace -- --hours 4 <P5> --override holds.growth=<g> --override pushBack.growth=<p>   # 1.3 1.3 · 1.4 1.4 · 1.3 1.5 · 1.25 1.25
+npm run pace -- --hours 4 <P5> --override holds.growth=1.3 --override pushBack.growth=1.3 --override holds.shell=1200
+npm run pace -- --hours 4 <P5> --override holds.growth=1.3 --override pushBack.growth=1.3 --override strength.stingers.factor=2
+npm run pace -- --hours 5 --override holds.growth=1.25 --override pushBack.growth=1.25 --override strength.{stingers,wax,brood,point}.price=5e12
+npm run pace -- --hours 5 --override holds.growth=1.3 --override pushBack.growth=1.3 --override holds.shell=1200 --override strength.{stingers,wax,brood,point}.price=5e12
+npm run pace -- --hours 5 --override holds.growth=1.3 --override pushBack.growth=1.3 --override holds.shell=1200 --override strength.stingers.price=<s> --override strength.wax.price=<w> --override strength.brood.price=<b> --override strength.{stingers,wax,brood}.growth=<g> --override strength.point.price=<p>   # 15000 20000 20000 3 50000 · 20000 20000 20000 4 60000 · 10000 30000 30000 3 60000
+npm run pace -- --hours 6 --seeds 0,1,4,5,7,42 --override holds.growth=1.3 --override pushBack.growth=1.3 --override holds.shell=1200 --override strength.stingers.price=10000 --override strength.wax.price=30000 --override strength.brood.price=30000 --override strength.{stingers,wax,brood}.growth=3 --override strength.point.price=60000
+# with those prices (<P10>), seed 0, 5 hours:
+npm run pace -- --hours 5 <P10> --override holds.shell=<s> --override holds.growth=<g> --override pushBack.growth=<g> [--override holds.shellHeart=3]   # 4000 1.25 · 3000 1.28 (heart 3) · 6000 1.2 (heart 3)
+npm run pace -- --hours 5 <P10> --override holds.shell=4000 --override holds.growth=1.25 --override pushBack.growth=1.25 --override pushBack.base=<b>   # 0.1 · 0.13
+npm run pace -- --hours 5 <P10> --override holds.shell=4000 --override holds.growth=1.25 --override pushBack.growth=1.25 --override fort.recovery=1
+npm run pace -- --hours 5 <P10> --override holds.growth=1.25 --override pushBack.growth=1.25 --override holds.shell=<s> --override pushBack.base=<b> [--override holds.shellHeart=<h>]   # 4000 0.13 h3 · 3000 0.13 · 4000 0.11 h4
+npm run pace -- --hours 5 <holds 4000 ×1.25, push ×1.25, stingers 10000> --override pushBack.base=<b> --override strength.wax.price=<w> --override strength.brood.price=<b2> [--override strength.wax.factor=2]   # 0.13 15000 20000 · 0.1 15000 20000 · 0.13 10000 15000 ×2
+npm run pace -- --hours 6 --seeds 0,1,4,5,7,42 <P10> --override holds.shell=4000 --override holds.growth=1.25 --override pushBack.growth=1.25
+npm run pace -- --hours 5 --seeds 0,1,4,5,7,42 <same> [--override holds.shellHeart=4 | --override holds.shell=3500 | --override strength.stingers.factor=1.7]
+npm run pace -- --hours 5 --seeds 0,1,4,5,7,42 <same> --override strength.stingers.factor=1.7 --override fort.recovery=1
+# committed:
+npm run pace -- --hours 8 --override strength.{stingers,wax,brood,point}.price=5e12
+npm run pace -- --hours 40 --seeds 0,1,4,5,7,42
+npm run pace -- --hours 40 --seeds 0,1,4,5,7,42 --override fort.recovery=1
+npm run pace -- --hours 40
+```
+
+Pace grid · 40h · TUNING as committed
+
+| Seed | First ground taken (under 10 minutes) | First deployment (within the first session) | First deposit taken (within the first session) | The front first stalls | Lilith falls (2:30 to 3:30) | Changes of hands, busiest hour after the first (at most 5) | Changes per credited hour | Ground held at each credited hour from 0 | Fort moves per credited hour (at least one after the first hour) | Tendings that could afford at most 2 levels (at least 3 in 4) | Levels bought | Fallback buys | Honey/s ever 0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0:01:28 | 0:04:02 | 0:07:30 | 2:17:00 | 2:44:11 | 42 ✗ | 47 · 42 · 18 | 4 · 51 · 93 | 1 · 1 · 1 | 3 of 3 | Brood 1 · Stingers 3 · Wax 0 · allowance points 0 | 0 | no |
+| 1 | 0:01:28 | 0:04:02 | 0:05:29 | 2:17:00 | 2:44:11 | 42 ✗ | 47 · 42 · 18 | 4 · 51 · 93 | 1 · 1 · 1 | 3 of 3 | Brood 1 · Stingers 3 · Wax 0 · allowance points 0 | 0 | no |
+| 4 | 0:01:28 | 0:03:34 | 0:02:28 | 2:17:00 | 2:44:11 | 42 ✗ | 47 · 42 · 18 | 4 · 51 · 93 | 1 · 1 · 1 | 3 of 3 | Brood 1 · Stingers 3 · Wax 0 · allowance points 0 | 0 | no |
+| 5 | 0:01:28 | 0:04:02 | 0:07:30 | 2:17:00 | 3:20:00 | 42 ✗ | 47 · 42 · 17 · 1 | 4 · 51 · 93 · 110 | 1 · 1 · 1 · 0 | 3 of 3 | Brood 1 · Stingers 2 · Wax 0 · allowance points 0 | 0 | no |
+| 7 | 0:01:28 | 0:04:02 | 0:07:30 | 2:17:00 | 3:20:00 | 42 ✗ | 47 · 42 · 17 · 1 | 4 · 51 · 93 · 110 | 1 · 1 · 1 · 0 | 3 of 3 | Brood 1 · Stingers 2 · Wax 0 · allowance points 0 | 0 | no |
+| 42 | 0:01:28 | 0:03:52 | 0:03:26 | 2:17:00 | 2:44:11 | 42 ✗ | 47 · 42 · 18 | 4 · 51 · 93 | 1 · 1 · 1 | 3 of 3 | Brood 1 · Stingers 3 · Wax 0 · allowance points 0 | 0 | no |
+
+Pace grid · 40h · overrides fort.recovery=1
+
+| Seed | First ground taken (under 10 minutes) | First deployment (within the first session) | First deposit taken (within the first session) | The front first stalls | Lilith falls (2:30 to 3:30) | Changes of hands, busiest hour after the first (at most 5) | Changes per credited hour | Ground held at each credited hour from 0 | Fort moves per credited hour (at least one after the first hour) | Tendings that could afford at most 2 levels (at least 3 in 4) | Levels bought | Fallback buys | Honey/s ever 0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0:01:28 | 0:04:02 | 0:07:30 | 2:26:00 | 3:49:38 ✗ | 39 ✗ | 47 · 39 · 32 · 12 | 4 · 51 · 90 · 122 | 1 · 1 · 1 · 1 | 3 of 4 | Brood 0 · Stingers 3 · Wax 1 · allowance points 0 | 0 | no |
+| 1 | 0:01:28 | 0:04:02 | 0:05:29 | 2:26:00 | 3:49:38 ✗ | 39 ✗ | 47 · 39 · 32 · 12 | 4 · 51 · 90 · 122 | 1 · 1 · 1 · 1 | 3 of 4 | Brood 0 · Stingers 3 · Wax 1 · allowance points 0 | 0 | no |
+| 4 | 0:01:28 | 0:03:34 | 0:02:28 | 2:26:00 | 3:49:38 ✗ | 39 ✗ | 47 · 39 · 32 · 12 | 4 · 51 · 90 · 122 | 1 · 1 · 1 · 1 | 3 of 4 | Brood 0 · Stingers 3 · Wax 1 · allowance points 0 | 0 | no |
+| 5 | 0:01:28 | 0:04:02 | 0:07:30 | 2:26:00 | 3:44:44 ✗ | 39 ✗ | 47 · 39 · 23 · 17 | 4 · 51 · 90 · 113 | 1 · 1 · 1 · 1 | 4 of 4 | Brood 1 · Stingers 3 · Wax 1 · allowance points 0 | 0 | no |
+| 7 | 0:01:28 | 0:04:02 | 0:07:30 | 2:26:00 | 3:44:44 ✗ | 39 ✗ | 47 · 39 · 23 · 17 | 4 · 51 · 90 · 113 | 1 · 1 · 1 · 1 | 4 of 4 | Brood 1 · Stingers 3 · Wax 1 · allowance points 0 | 0 | no |
+| 42 | 0:01:28 | 0:03:52 | 0:03:26 | 2:26:00 | 3:49:38 ✗ | 39 ✗ | 47 · 39 · 32 · 12 | 4 · 51 · 90 · 122 | 1 · 1 · 1 · 1 | 3 of 4 | Brood 0 · Stingers 3 · Wax 1 · allowance points 0 | 0 | no |
+
+**Bible tests** (`thelemina418/focus-kit`, `BIBLE.md`), run on chunk 05 as built (#254–#258):
+
+1. *Cadence is the product.*
+   - Does leaving the tab open ever beat going to work? **No more than in chunk 04.** Nothing bought pays for an open tab, and honey comes only from play.
+   - Does anything during focus ask for input? **No.** Every purchase waits for tending (`permits`), and its button is drawn disabled in focus and breathers.
+   - Does any decision have to be made outside tending? **No.** The plain player buys only in tending, after its fort move.
+2. *Ambient, not absorbing.*
+   - Can every focus-time screen be read in two seconds? **Yes.** Strength adds nothing to the map: it shows through bees, cells falling and notches. `npm run measure` passes.
+   - Does anything reward a longer look? **No.**
+   - When the player returns after an hour, is there a clear change worth seeing? **Yes, now, every hour.** The ground goes 4 → 51 → 93 cells and the heart falls at 2:44 (seed 0). 35 ground events (deployments, deposits, depths) fall inside 2.7 hours, and no flat stretch is over 3 hours. Chunk 04's ten flat hours at 33 cells are gone. The change may now be too much rather than too little: 42 cells change hands in the second hour (the changes-of-hands miss above). The glance sees a front that advances in most minutes, not a calm line.
+3. *Real effort is never erased.* Is an hour of credited focus missing after a reset or pivot? **No.** Strength and points sit apart from what lasts (#254's v8 save). No swarm yet.
+4. *Composition is the decision, and the session carries it out.*
+   - Is most tending time spent on what the build should do rather than where each piece goes? **Yes, more than in chunk 04: buying is a minority of tending.** Every tending on every seed could afford one or two purchases, never a run of them (3 of 3, the guardrail met). The plain player bought one or two, each a choice of *what* the hive is better at, not where. With the fort move, the plain player makes at most three decisions a tending. But the plain player's buying is narrow: its rule looks to the next ground taken, so it buys stingers in every tending and brood once.
+   - Can the build grow during a session without the player? **Yes**: the plan deploys and the soldiers advance on their own. Strength grows only in tending.
+5. *The game can always play itself out.* Is there any layout or point at which a session produces nothing meaningful? **No, up to the fall**: honey per second never fell to 0, and every session takes ground. When the goal is reached mid-session: Lilith falls mid-session (in the fourth session on seed 0) and the run ends there. What the rest of that session does is chunk 06's (the swarm).
+6. *Progress is bought or won.* Can the player point at what opened each new thing? **Yes**: the strength panel appears when the first purchase can be afforded, and each level is a purchase. No gate is a lifetime total.
+7. *Show, don't explain.* A paragraph of explanation on a play screen? **No**: each purchase is a `name · number · effect` readout with its price on its button, and the Grimoire holds the entries.
+8. *Restraint over furniture.* If this word, panel or system were removed, would the player make a materially wrong choice?
+   - **Strength: yes.** With nothing bought (every price 5 × 10¹², the committed tables otherwise), the hive holds 122 cells from 6h and stalls there, and Lilith doesn't fall in 8 hours (`npm run pace -- --hours 8 --override strength.{stingers,wax,brood,point}.price=5e12`). So what is bought decides when the heart falls.
+   - **Stingers: yes.** It's what the plain player buys in every tending.
+   - **Brood: barely.** One level is bought, in the second tending. A brood level adds bees over hours, and the plain player's rule looks only to the next ground taken.
+   - **Wax: not for the plain player.** It is never bought on the committed tables. It is bought when the fort is weakened (`fort.recovery` 1) or when push back is stronger (`pushBack.base` 0.13), so wax and the fort overlap: each stands in for the other. Raised for the owner: merge wax into the fort, or cut it?
+   - **The allowance point: no.** It is never bought, since the plan's next kind is a comb and a comb makes only honey.
+   - Systems to hold for one session: chunk 04's seven, plus strength.
+9. *Symbolism names things, never adds a system.* Does a mechanic need the symbolism? **No.** Brood, stingers and wax read nothing symbolic.
+
+**Review fixes** (#253's code review, branch `t3/review-fixes-253`; pace unchanged):
+- **Test states are reached through play**: `buy.test.ts`, `format.test.ts` and `run.test.ts` (`couldAfford`, a level bought being no ground event) save honey by playing sessions (`saved`, and `savedMore` in `plan-edits.test-helper.ts` for another session from the state's clock), not by spreading `honey` over a state; `couldAfford`'s steps are read at the honey those sessions save (20 913 → 1, 58 513 → 2, 170 219 → 5, 312 079 → 6, 483 336 → 8). `strength-wax.test.ts`'s readout-against-play test reads a crafted front (2,0 held at 50) instead of a hand-set hold on a played state: a held cell in play stays full, so a played state shows no recovery to read. Crafted fronts and save shapes keep their spreads.
+- **`ON_SALE` and `OnSale` are gone**: every kind is on sale, so `buying.ts` reads `STRENGTH_KINDS`, and `mayBuyLevel` checks only the price. `cycle.ts`'s `Bought` is `StrengthKind | 'point'`.
+- **One cheapest-first list**: `affordable(state)` (`cycle.ts`) serves `couldAfford` and `buyStrength`, and `LOOK_MS` is defined once there. `groundTakenAt`'s walk is left apart from `runPace`'s: the run's records milestones, events, changes and the hourly ground, and stops at each credited hour; the copy's only looks for the next ground taken.
+- **Strength can't be left out of the strike**: `judge`, `strikableFront`, `strikeOn` and `heldRecovery` take no defaults, and `strikesBy` takes one `Striking` value (`push`, `rally`, `buildings`, `each`, `wax`, all required), so the two numbers (`each`, `wax`) can't be swapped by position.
+- **`HiveCell.fort` is `recoveryFactor`** (`play.ts`): it holds fort × wax.
+- **`run.ts` re-exports nothing from `cycle.ts`**: `run.test.ts` imports `backToTending` from `cycle.ts`.
+- **The Grimoire's price growth is per kind**: Strength says each level costs more than the last; Brood, Stingers and Wax each say `The first costs n honey, each next ×g the one before.` from their own `TUNING.strength.<kind>.growth`.
+- **The v6 migration's bees line is expected, now pinned** (`migrations.test.ts`): not a migration bug. Played 3 minutes on today's castes, the brood is 402.22 and the soldier brood 140.78, and `castes` floors each caste apart (140 soldiers, 261.44 → 261 workers), so 401 bees. A version 6 save had no castes and counted the whole brood, 402. The orders' migration casts a whole soldier brood (`floor(402 × 0.35)` = 140), so the loaded game floors nothing twice and reads 402: its bees line is `+2 · 402` against the played game's `+1 · 401`. The test asserts both lines exactly, and the rest of the report equal.
+- **The guardrail's "3 of 3" is thin**: Lilith falls at 2:44 on seed 0, so the could-afford guardrail (at least 3 in 4 tendings affording at most 2) rests on only three tendings before the fall. Every seed reads 3 of 3: one tending over 2 would make it 2 of 3, a miss, so the pin shows little margin.
+- **The wax-and-fort check** (#253 Further Notes: the fort move still changes something after the first hour with wax bought), run on a one-off copy of `run.ts` (not committed) that buys a wax level at the first tending wax is affordable, before the plain player's own buying: `npx tsx <scratchpad>/pace-wax.mts` (seeds 0 and 5, 10 hours). Wax was forced at 1.67h credited on both. **The fort still moves**: seed 0, fort moves per credited hour `1 · 1 · 1 · 0`, 2 tendings after the first hour (the one at about 2.5h after the wax); seed 5, `1 · 1 · 1 · 1`, 3. Wax displaces the brood level the plain player buys in that tending (`wax, stingers` instead of `stingers, brood`), and the fall slips: seed 0 2:44:11 → 3:03:48 (in band), seed 5 3:20:00 → 3:59:58 (missed).
+- **A narrower push doesn't meet both targets on these tables** (#258 said only a narrower push or a smaller shell would): the committed plain player with its push set by `setPush` at the start (`npx tsx <scratchpad>/pace-push.mts`, a one-off, seeds 0, 1, 4, 5, 7, 42, 10 hours). `heart`: changes of hands 53 to 57 in the second hour (worse than `wide`'s 42), Lilith at 3:34:54 to 3:41:32 (missed on every seed), the afford guardrail 2 of 4 on three seeds. `deposits`: 45 to 55, Lilith at 3:33:24 to 4:10:00 (missed on every seed). Either way the hive holds about 101 cells by the heart: a narrower push changes where it advances, not how much ground it takes. A smaller shell was not tried. The miss stays open for the author (`docs/spec/05-strength.md`, Pace targets).

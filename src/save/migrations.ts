@@ -27,7 +27,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -59,6 +59,12 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   5: (blob) => ({ ...blob, version: 6, state: isPlain(blob.state) ? { ...blob.state, grimoire: { seen: [], flagged: [] } } : blob.state }),
   // 7 brings the orders and buildings (spec 04): the default orders, the bees cast as they were, the default plan, no buildings and nothing deployed or lost. Literals, as version 7 wrote them.
   6: (blob) => ({ ...blob, version: 7, state: withOrders(blob.state) }),
+  // 8 brings strength (spec 05): no levels of any kind, no allowance points bought. A literal, as version 8 wrote it. A report owed is untouched: it reads no strength.
+  7: (blob) => ({
+    ...blob,
+    version: 8,
+    state: isPlain(blob.state) ? { ...blob.state, strength: { levels: { brood: 0, stingers: 0, wax: 0 }, points: 0 } } : blob.state,
+  }),
 };
 
 /**

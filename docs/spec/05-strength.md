@@ -17,15 +17,27 @@ Honey buys the hive's strength within an attempt. A swarm clears it. This is the
 - **No strength level is invisible.** If a level changes nothing the glance can see, it is merged into another or cut.
 - **Strength is cleared by a swarm.** Anything lasting is a Queen power (chunk 06), never a honey purchase.
 
-## Open, settled when made exact
+## Settled
 
-- The final set of strength kinds, their factors and cost curves.
-- Whether costs scale with the shell being attempted.
-- Whether a level once bought can be sold back.
+Settled by #253, the spec revision that made this framework exact. Where #253 and this file differ, this file wins.
+
+- **The kinds are brood, stingers and wax.** Brood multiplies the hatching (`brood.hatch` plus `brood.perCell` per cell held), split by the caste mix as now. Stingers multiplies each soldier's strike (`strike.perSoldier`). Wax multiplies the hive's recovery on every held cell, multiplied with a fort's where one covers it, and holdability (`judge`) reads it, so wax opens ground to strike. Foragers are cut: they changed only honey, which the map doesn't show (guardrail "No strength level is invisible"), and their honey compounded into more buying (guardrail "Buying must not dominate tending"). *(Author's decision.)*
+- **No selling back.** A level or a bought point lasts until the swarm. *(Author's decision.)*
+- **Prices are flat for Lilith.** Whether and how they scale with the shell attempted is chunk 06's to settle, with the buildings' prices.
+- **Factors and price curves.** A kind's effect is `factor^level`, and its next level costs `price × growth^level` honey, rounded to whole honey. An allowance point costs `price × growth^bought`. The values are `TUNING.strength`'s, re-derived by #258: stingers ×1.7 a level from 10 000 honey, brood and wax ×1.5 from 30 000, each level ×3 dearer than the last; a point 60 000 honey, ×3 (they started at ×1.5, 500 honey (brood 600) and ×2.5, a point 1 500). Spec 04's 3 points stay the base.
+- **The state.** `strength`: the levels held of each kind and the allowance points bought, whole numbers from 0, kept by the save (version 8) apart from everything a swarm keeps, so chunk 06 clears it alone. Strength changes only in tending, so `play` reads it once at its start.
+- **Buying.** `buyLevel(kind)` and `buyPoint` pay the next price and add one. `permits` waits for focus and breathers, and refuses a purchase the honey doesn't cover. One a click: no "buy all", "max" or quantity control.
+- **Readouts.** `strengthReadout(state)` gives each purchase's `{ name, level, factor, before, after, price, affordable }`; every number on the panel comes from it. `showsStrength(state)`: the honey covers the cheapest purchase, or anything has been bought. Derived: no flag. The Grimoire's strength entries appear with it.
+- **The panel.** Once disclosed, one row per kind in `name · number · effect` form (`Stingers · 3 · strike ×1.5 · 21 → 31.5/s`), each with one button carrying its price. The allowance point's price and button sit beside the build plan's allowance readout.
+- **The Inspector** reads strength through the rules `play` uses: the strike line with stingers, the hold line with wax and forts.
+- **The return report and the Goal gain nothing.** Purchases are made in tending, and their effect shows in the lines the report already has.
+- **What counts as new for a flat stretch**: ground events (a deployment, a deposit taken, a new depth reached, a shell falling), not a strength level bought. *(Author's decision.)*
 
 ## Pace targets
 
 - The plain player (default orders, plan `comb · fort · comb`, buying the purchase that most shortens the time to the next ground, at most two a tending) defeats Lilith at about 3 credited hours.
+- **The plain player's buying** (`src/pace/buy.ts`): in each tending, after its fort move, it buys up to two purchases, one at a time. For each affordable purchase, and for buying nothing, it plays a copy forward as plain play would (sessions, breathers and fort moves, buying nothing more) until the hive next takes ground or 3 credited hours pass, and buys the purchase that takes ground soonest if sooner than buying nothing; ties go to the cheaper, then brood, stingers, wax, point. If no copy takes ground within the 3 hours, it buys the cheapest affordable purchase (the fallback), and the report counts it. The could-afford count is read before it buys.
 - No flat stretch over 3 hours inside the attempt.
+- **Open miss, awaiting the author: changes of hands.** Spec 02's "at most 5 changes of hands an hour after the first" is missed on every seed on #258's tables: up to 42 an hour (the second hour), against 5. Reaching Lilith's heart (depth 14) in about 3 hours under the default push (`wide`) takes 89 to 106 cells, most after the first hour. Pushing `heart` or `deposits` from the start makes it worse (45 to 57) and misses the fall (`docs/build-log.md`, #258's **Review fixes**). The author chooses which target gives: the 3-hour fall or the 5 changes an hour.
 
 This chunk is pace-moving. It owns re-deriving `TUNING` against the plain player (ADR 0005's method).

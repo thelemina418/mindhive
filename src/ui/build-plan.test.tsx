@@ -58,10 +58,10 @@ describe('the build plan panel (spec 04, UI)', () => {
   it('appears once the first building can be afforded, its next kind marked', () => {
     const app = play();
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
-    app.pass(5 * MIN);
+    app.pass(3.5 * MIN);
     expect(panel(app.root)).toBeNull();
-    // 150 honey comes a little after six minutes; the frame that crosses it deploys the comb at once.
-    app.pass(MIN + 15_000);
+    // 150 honey comes at about four minutes; the frame that crosses it deploys the comb at once.
+    app.pass(MIN);
     expect(panel(app.root)).not.toBeNull();
     expect(kinds(app.root)).toEqual(['comb · 150 honey · 1 point', 'fort · 400 honey · 2 points', 'comb · 150 honey · 1 point']);
     expect(next(app.root)).toBe(1);
@@ -71,12 +71,13 @@ describe('the build plan panel (spec 04, UI)', () => {
   it('edits the plan in tending, its controls disabled in focus', () => {
     const app = play();
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
-    app.pass(10 * MIN);
+    // The comb has deployed by 6 minutes and the fort waits on its honey, so the mark is on the fort.
+    app.pass(6 * MIN);
     // In focus every control is drawn disabled.
     expect(controls(app.root).length).toBeGreaterThan(0);
     expect(controls(app.root).filter(([, disabled]) => !disabled)).toEqual([]);
-    app.host.dispatch({ type: 'endFocus', at: 10 * MIN });
-    app.host.dispatch({ type: 'dismiss', at: 10 * MIN });
+    app.host.dispatch({ type: 'endFocus', at: 6 * MIN });
+    app.host.dispatch({ type: 'dismiss', at: 6 * MIN });
     app.pass(16);
     // In tending each asks `permits`: the first kind can't go earlier, nor the last later.
     expect(controls(app.root).filter(([, disabled]) => disabled)).toEqual([
@@ -104,9 +105,9 @@ describe('the build plan panel (spec 04, UI)', () => {
   it('shows a deployed comb’s mark on its cell, engraving itself, and its line in the Inspector', () => {
     const app = play();
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
-    app.pass(5 * MIN);
+    app.pass(3.5 * MIN);
     expect(marks(app.root)).toEqual([]);
-    app.pass(2 * MIN);
+    app.pass(MIN);
     const [site] = Object.keys(app.host.state.value.buildings);
     expect(marks(app.root)).toEqual([site]);
     const mark = app.root.querySelector(`[data-cell="${site}"] [data-building]`)!;

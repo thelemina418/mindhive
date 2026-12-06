@@ -14,6 +14,7 @@ import { setCastes, setPush } from './orders';
 import { setRally } from './rally';
 import { editPlan } from './plan-edits';
 import { moveBuilding, takeDown } from './building-moves';
+import { buyLevel, buyPoint } from './buying';
 import type { Action } from './action';
 import type { GameState, Mode } from './state';
 
@@ -27,7 +28,7 @@ export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP } from './orders';
 export { byRally, nearestRally } from './rally';
 export { allowance, deploySite, planReadout, points, price, showsBuildPlan, type PlanItem } from './buildings';
-export { bees, cellHoneyRate, honeyRate, posts, strikes, type Bees, type Post } from './hive';
+export { bees, cellHoneyRate, honeyRate, judged, posts, recoveryOn, strikes, type Bees, type Post } from './hive';
 export { fallen, fallsIn, fortRecovery, front, frontWord, hiveFront, hiveRecovery, judge, notches, press, pushedOn, shellRecovery, standsFast, type FrontWord, type Judgement } from './front';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
@@ -38,6 +39,8 @@ export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type P
 export { breatherLength } from './breather';
 export { heldGround, returnReport, reportStart, toHeart, type ReportLine, type ReportLineKind } from './report';
 export { goal } from './goal';
+export { levelPrice, strengthFactor, strikePerSoldier } from './strength';
+export { mayBuyLevel, showsStrength, strengthReadout, type LevelReadout, type Per, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
 export { CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry } from './grimoire';
@@ -106,6 +109,10 @@ export function apply(state: GameState, action: Action): GameState {
       return moveBuilding(state, action.from, action.to);
     case 'takeDown':
       return takeDown(state, action.cell);
+    case 'buyLevel':
+      return buyLevel(state, action.kind);
+    case 'buyPoint':
+      return buyPoint(state);
   }
 }
 

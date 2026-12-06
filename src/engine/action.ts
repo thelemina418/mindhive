@@ -4,7 +4,7 @@
  */
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
-import type { BuildingKind, Length, Push } from './state';
+import type { BuildingKind, Length, Push, StrengthKind } from './state';
 import type { Concept } from './grimoire';
 
 export type Action =
@@ -46,4 +46,8 @@ export type Action =
   /** A standing building moved from its cell to another free held cell, at no cost (spec 04, Tending the buildings). */
   | { readonly type: 'moveBuilding'; readonly from: string; readonly to: string; readonly at: number }
   /** The building on `cell` taken down: its points freed, no honey back. */
-  | { readonly type: 'takeDown'; readonly cell: string; readonly at: number };
+  | { readonly type: 'takeDown'; readonly cell: string; readonly at: number }
+  /** One level of a strength kind bought with honey: its price paid, the kind raised by one (spec 05). */
+  | { readonly type: 'buyLevel'; readonly kind: StrengthKind; readonly at: number }
+  /** One allowance point bought with honey: its price paid, the allowance raised by one (spec 05). */
+  | { readonly type: 'buyPoint'; readonly at: number };
