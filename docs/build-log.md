@@ -3643,3 +3643,20 @@ Pace: `play.ts` changed (names and the shared strike filter only), so pace was r
 - **The dot scale** (`One dot · 3 bees`) counts as part of the map in the six things.
 
 **Pace**: nothing the plain player plays changed (`play`, `TUNING` and `src/pace/` untouched; `seeOpening` is not among its actions), so nothing moved. `npm run measure -- --record` passed (seed 5, 1 190 frames, 136 dots, 5 cells struck).
+
+### #238 Cadence 03: Breathers
+
+**Built**
+- **The engine, checked against spec 03**: banking (`bankedFor`, `TUNING.banking`: credited ÷ 5, clamped to 5–15 minutes, none under 10 credited minutes, a newer one replacing the banked one), `takeBreather`, `breathe` (×`TUNING.breather`), `endBreather` (paying the time elapsed) and `advanceTo` ending a breather by itself, also across a gap with the game closed, already matched it. Nothing in `src/engine/` changed. `src/engine/cadence.test.ts` gains two cases: a 10-minute breather plays 20 minutes of the hive (`hive.played`), and one left early after 4 minutes plays 8 and nothing after.
+- **`Take breather · 10 min`** in the session bar (`src/ui/SessionBar.tsx`) beside `Begin focus` while one is banked, drawn disabled while `permits` refuses `takeBreather` (a report shown or owed). While a breather runs the bar holds `Return early` (`endBreather`).
+- **The calm screen** (`src/ui/BreatherNote.tsx`, recovered from `BreatherNote` at `built-final`): `Step away. The hive plays on. 9:41`, the time left counting down, drawn by `App` under the top strip where the reports go; styles in `src/ui/session.css`.
+- **`GLOSSARY.md`** (Breather) and **`docs/design/philosophy.md`**: "pays only if taken in full" becomes "one left early pays only the time already elapsed", as spec 03 has it. This replaces the rule those two docs carried over from the game as built.
+- **Tests**: `src/ui/breather.test.tsx` renders the App on tabs in a fake browser (`tab.test-helper`'s `browser`): the button shown only with a breather banked and waiting for `Tend`, the calm screen counting down with the hive at ×2, the breather ending by itself into `Breather · 10 min`, `Return early` paying 4 minutes, and the full loop (Begin → 25 minutes → honesty report → return report → tending → breather → the game closed and reopened after it ended → the breather's return report → Begin).
+
+**Improvised**
+- **`BreatherNote` given a new job**: at the tag it was the Begin sheet's `Banks a breather · ~N min` line, which #236 cut from the sheet. The ticket asks for the calm screen from it, so the recovered component is now that screen, and the sheet stays without the line.
+- **No Skip**: the built bar's `Skip` (`skipBreather`) is left out of the screen. Spec 03's tending lists `Take breather` only, a newer breather replaces the banked one, and the banked one no longer blocks `Begin focus` (as it did in the built bar, which asked Take or Skip first). The action stays in the engine.
+- **`Return early`**, the built bar's word for leaving a breather early, kept, in the bar rather than on the calm screen, so the calm line reads as the spec writes it.
+- **The hive stays on screen** under the calm line, as it does in focus: the map is live, the tending controls drawn disabled.
+
+**Pace**: nothing the plain player plays changed (`src/engine/`, `TUNING` and `src/pace/` untouched; the new code is UI and docs), so nothing moved. `npm run measure` was not run: neither the map's drawing nor the host's clock changed.
