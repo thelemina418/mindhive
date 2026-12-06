@@ -3427,6 +3427,49 @@ Pace-moving (`TUNING`, `play`), not the re-derivation. Pace run by hand in CI ([
 
 Pace-moving (`TUNING`, `play`), not the re-derivation. Pace run by hand in CI ([run 47670506676](https://github.com/thelemina418/mindhive/actions/runs/47670506676)): all 3 pins pass and no time moved, since the runner still times no milestones (`MILESTONES` is empty until the pace-targets ticket). Outside the runner, a new game (seed 5) in unbroken focus takes its first ground in minute 4 and first reads `Stalled` at 56:04; it holds 26 cells after an hour and 62 after 8 hours (was 34 and 119 before push back). Steps in which ground changed hands, per hour of the 8: 22, 9, 8, 1, 17, 2, 18, 17, 18 of them losses: past the first hour that is over the spec's 5 an hour in five hours of seven, so the stall is not yet a calm line at these starting values. 8 hours advance in about 450 ms. The pins and the re-derivation wait for the pace-targets ticket.
 
+### #232 Shell 02: Bee dots travel to their posts
+
+**Built**:
+- **The flock** (`src/ui/flock.ts`, pure): `settle(prev, state, now)` carries the dots from one frame to the next. Each dot (`{ id, post, cell, path, progress }`) is a bee, up to `MAX_DOTS` (160); past that each stands for `beesPerDot(total)` = ⌈bees ÷ 160⌉ bees, and there are ⌈bees ÷ that⌉ dots. Each cell's dots are its posted bees (`posts(state)`, workers + soldiers + waiting) ÷ bees per dot, largest remainder first, ties by key. `dotPoint(dot, t)` is where a dot is drawn: part way across to its next cell, plus its drift.
+- **Travel**: a dot whose post still has room keeps it; the others take the post with room nearest them (hex distance, ties by key). A dot heads for its post by the shortest way over held ground (breadth-first over `neighbours`), at a cell a second. A dot mid-crossing re-plans from the cell it is crossing to; one crossing toward ground the shell has just taken turns back. With no way over held ground, it waits. A new dot hatches at the Heart with an identity never used before.
+- **Drift**: a slow sway of up to 0.35 of a cell's radius, 0.15–0.35 rad/s on each axis, seeded by the dot's identity through `rolls`.
+- **`src/ui/geometry.ts`**: `R` and `centre`, moved out of `ShellMap.tsx` so the flock shares them.
+- **Drawing** (`ShellMap.tsx`, `layout.css`): the dots are `circle.bee` in `--hive` over the cells, not taking clicks. Data attributes for the browser check: each dot's `data-dot` (identity), `data-post` and `data-at` (the cell it last stood on); each cell's `data-cell` and `data-notches` (0 off the front or unstruck); the map's `data-bees-per-dot`. Past 160 bees a line under the map reads `One dot · 7 bees`.
+- **`?speed=30`** (`src/ui/speed.ts`, `speeded(wall, search)`): in development builds the host's clock runs `speed` times faster from the moment the page opens. `main.tsx` takes it only under `import.meta.env.DEV`, so `npm run build`'s output has neither `speed` nor `URLSearchParams` in it. `App` gains an optional `wall` clock (defaulting to `now`) that the dots move by.
+
+**Improvised**:
+- **The dots move by the wall clock, not the host's**: under `?speed=30` the posts change thirty times faster but a dot still crosses a cell a second, so the browser check sees travel, not jumps.
+- **A frame moves a dot at most half a second**, so a stalled or hidden page catches up over a few frames instead of jumping.
+- **First frame**: on opening, every dot is set at its post; only bees hatched after that start at the Heart.
+- **Fewer dots** (the bees-per-dot multiple grows past 160, 320, …): the newest dots go; the rest keep their identity and travel to their new posts. Dots are not split by caste: a cell's dots are all the bees posted on it.
+- **Turning back** reports the cell the dot is leaving (the one just lost) as `data-at` until it is back on held ground; it never gets further into it. `data-at` is otherwise always held ground.
+- **The per-dot multiple is shown under the map** (`One dot · 7 bees`), only past 160 bees, since the spec's ledger lines are fixed and the first screen holds nothing more.
+- **The way's helper is named `headFor`**, as `words.test.ts` cuts `route`.
+
+Pace: not pace-moving (UI only); `TUNING` and the simulation are untouched, so nothing moved. In `npm run dev` at `?speed=30`, 20 seconds (10 minutes of play, 1 185 frames) hatched 8 dots at the Heart, and no dot moved more than 1.1 map units between frames (cell centres are 17.3 apart).
+
+### #233 Shell 02: npm run measure records the glance
+
+**Built**:
+- **`npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5]`** (`scripts/measure.ts`), rebuilt from the `built-final` tag's measure script: it builds the app into a temporary directory, serves it on 127.0.0.1 at a free port, opens it in Playwright's Chromium (or `MEASURE_CHROMIUM`) at `?speed=<speed>` in a fresh context, records, and removes the server, browser and build on exit, an interrupt included. Exit 0 on a pass, 1 on a failure or error, 2 on bad arguments.
+- **The recording** (`scripts/measure-page.ts`, run in the page): every animation frame for `minutes × 60 ÷ speed` seconds of wall time, each dot (`circle.bee`: `data-dot`, `data-at`, `cx`/`cy`) and each struck cell (`[data-struck]`, counting the `.notch` strokes it drew).
+- **The checks** (`scripts/measure-record.ts`, `check(frames, { asked, played })`): no dot moves more than one cell between consecutive frames, by its cell (`data-at`, hex distance) or where it is drawn (over one cell's width, √3 R = 17.32 map units); every struck cell draws at least one notch in every frame it is struck. **The report** (`scripts/measure-report.ts`): what was recorded, then `passed`, or each failure as the frame, the dot or cell and what was seen, at most 20 listed.
+- **`data-struck`** on a map cell the hive strikes now (`ShellMap.tsx`): `data-notches` alone can't tell the check which cells should be notched, and the check counts the drawn `.notch` strokes rather than trusting the attribute.
+- **The arguments** (`scripts/measure-args.ts`) and the report have unit tests, as the tag's did. `docs/agents/workflow.md`'s "Checking in a real browser" says when to run it.
+
+**Improvised**:
+- **Only the recording mode came back.** The tag's layout mode read fixtures, regions and panels the rewrite doesn't have; `--record` names the mode so a layout mode can return beside it.
+- **The development build sets `NODE_ENV=development`.** Vite's `build({ mode: 'development' })` still compiles `import.meta.env.DEV` to false, which left `?speed=` out and the first run passing on 20 seconds of play. The script sets it before building.
+- **The run proves it played at speed.** At the end it has the app save (a `visibilitychange`) and reads the saved state's clock; under 90% of the minutes asked, or no save, fails as "?speed= was not live". So does a run of under two frames or one in which nothing was struck, since the checks would pass on nothing.
+- **The map is seeded** (`--seed`, default 5, as the earlier entries' numbers): the page's `Math.random` is replaced before the app loads, so the new game's map is the same each run.
+- **A struck cell without notches fails once**, at the first frame it was, with the frame it was first struck and in how many frames it drew none, rather than a line per frame.
+- **1280×800**, one tab, a fresh context (no save, so a new game).
+
+The run on this machine: `recorded 10 minutes of play at ×30 from seed 5 (the game played 10.9): 1189 frames over 20.02 s, 28 dots, 6 cells struck. passed.` (The game played a little over 10 minutes because its clock starts when the page opens, before recording begins.) Two deliberate breaks, each reverted:
+- Dot 0 drawn 5 cells right, cell and all, every other 4 s: `FAILED, 5 failures`, e.g. `frame 392 (6.55 s): dot 0 jumped 5 cells, 0,0 → 5,0, drawn 86.6 map units from where it was (one cell is 17.32)`. Moving only where it is drawn, an earlier run caught it as `frame 458 (7.65 s): dot 0 jumped 0 cells, 0,0 → 0,0, drawn 86.61 map units …`; that line now reads `dot 0 at 0,0 was drawn 86.61 map units …`.
+- Struck shell cells drawn with no notches: `FAILED, 6 failures`, e.g. `frame 0 (0.01 s): cell 1,-2 is struck (since frame 0) but drew no notches, in 786 frames` and `frame 423 (7.06 s): cell 0,2 is struck (since frame 423) but drew no notches, in 647 frames`.
+
+Pace: not pace-moving (a script, and a data attribute on the map); `TUNING` and the simulation are untouched, so nothing moved.
 ### #231 Shell 02: Pace targets and the re-derivation
 
 **Built**:
@@ -3444,7 +3487,7 @@ Pace-moving (`TUNING`, `play`), not the re-derivation. Pace run by hand in CI ([
 - **Honey per second is read once a minute.** It falls only when workers do, and the brood never shrinks, so a minute is fine enough.
 - **The seed doesn't move the front.** Deposits change only honey, and honey buys nothing yet, so every seed gives the same timeline: the grid runs six seeds to show it, and the pins read seed 0 (`initialState()`).
 - **`strike.margin` stays at 10%.** With the chosen values the strike, not holdability, gates every take, so the margin changes nothing (the same table with it at 0), and the spec's rule stands.
-- **Fast tests that read the starting values** follow them (`map.test.ts`, `front.test.ts`, `push.test.ts`, `host.test.ts`, `ui/map.test.tsx`). A UI test that needs a given soldier count now sets its brood (`withBrood`) rather than reading the start's, and the notch test uses 500 bees to show one, two and three notches.
+- **Fast tests that read the starting values** follow them (`map.test.ts`, `front.test.ts`, `push.test.ts`, `host.test.ts`, `ui/map.test.tsx`, and #232's `dots.test.tsx`, merged after). A UI test that needs a given soldier count now sets its brood (`withBrood`) rather than reading the start's, and the notch test uses 500 bees to show one, two and three notches.
 - **Readouts at the new scale**: a depth-6 cell's recovery reads `1927.5/s`, with no thin space, while its hold reads `963 780`. That is `fmtRate`'s existing format, left for the ticket that next touches the Inspector.
 
 **Final numbers** (`TUNING`):
@@ -3505,6 +3548,8 @@ Pace grid · 40h · TUNING as committed
 | 5 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
 | 7 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
 | 42 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
+
+`npm run measure -- --record` (#233) at the new start: `recorded 10 minutes of play at ×30 from seed 5 (the game played 13.1): 1190 frames over 20.00 s, 136 dots, 5 cells struck. passed.` (136 dots at 3 bees each, was 28.)
 
 Pace run by hand in CI: CI_RUN.
 

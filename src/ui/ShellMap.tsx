@@ -6,15 +6,18 @@
  * Every cell on the front, both sides of it, draws its hold as a ring mark
  * round its rim in its side's hue: a shell cell's cut with warm notches while
  * struck, a hive cell's with cold notches for the push back on it. Clicking a cell selects
- * it for the Inspector; the selected cell is drawn inset.
+ * it for the Inspector; the selected cell is drawn inset. Over it all, the
+ * bees: each dot a bee at its post, or past 160 bees ⌈bees ÷ 160⌉ of them
+ * (`flock.ts`), in the hive's hue. Dots and cells carry data attributes
+ * (`data-dot`, `data-post`, `data-at`, `data-cell`, `data-notches`, and
+ * `data-struck` on a cell the hive strikes now) for `npm run measure -- --record`.
  */
 import type { Signal } from '@preact/signals';
-import { bees, front, fullShellHold, HEART, hiveFront, hiveRecovery, LILITH_HEART, mapCells, notches, pushedOn, shellRecovery, strikes, TUNING, type GameState, type Place } from '../engine/engine';
+import { useRef } from 'preact/hooks';
+import { bees, front, fullShellHold, HEART, hiveFront, hiveRecovery, LILITH_HEART, mapCells, notches, pushedOn, shellRecovery, strikes, TUNING, type GameState } from '../engine/engine';
 import { cellLine } from './inspect';
-
-/** A cell's radius, centre to corner, in map units. */
-const R = 10;
-const SQRT3 = Math.sqrt(3);
+import { dotPoint, settle, type Flock } from './flock';
+import { centre, R } from './geometry';
 
 /** A pointy-top hex's six corners around the origin, scaled by `k`. */
 const hex = (k: number) =>
@@ -27,8 +30,6 @@ const OUTLINE = hex(0.96);
 const INNER = hex(0.72);
 const INSET = hex(0.84);
 const CORE = hex(0.44);
-
-const centre = ({ q, r }: Place) => ({ x: R * SQRT3 * (q + r / 2), y: R * 1.5 * r });
 
 const PLACES = mapCells();
 const XS = PLACES.map((p) => centre(p).x);
@@ -43,9 +44,9 @@ function Hatches({ count }: { count: number }) {
   const offsets = count === 2 ? [-2.2, 2.2] : count === 1 ? [0] : [];
   return (
     <>
-      {offsets.map((d) => (
-        <line key={d} class="hatch" x1={-4 + d} y1={4} x2={4 + d} y2={-4} />
-      ))}
+        {offsets.map((d) => (
+          <line key={d} class="hatch" x1={-4 + d} y1={4} x2={4 + d} y2={-4} />
+        ))}
     </>
   );
 }
@@ -81,9 +82,16 @@ function Hold({ share: raw, count }: { share: number; count: number }) {
 export interface ShellMapProps {
   state: GameState;
   selected: Signal<string | null>;
+  /** The wall clock (ms) the dots travel and drift by: real time, even when the host plays faster. */
+  wall: () => number;
 }
 
-export function ShellMap({ state, selected }: ShellMapProps) {
+/** A dot's radius in map units. */
+const DOT = R * 0.12;
+
+export function ShellMap({ state, selected, wall }: ShellMapProps) {
+  const flockRef = useRef<Flock | null>(null);
+  const flock = (flockRef.current = settle(flockRef.current, state, wall() / 1000));
   const onFront = new Set(front(state));
   const hiveOnFront = hiveFront(state);
   const struck = strikes(state);
@@ -99,7 +107,8 @@ export function ShellMap({ state, selected }: ShellMapProps) {
     return null;
   };
   return (
-    <svg class="map" viewBox={VIEW} role="group" aria-label="The map">
+    <>
+    <svg class="map" viewBox={VIEW} role="group" aria-label="The map" data-bees-per-dot={flock.perDot}>
       {PLACES.map((p) => {
         const cell = state.map.cells[p.key];
         if (!cell) return null;
@@ -111,6 +120,8 @@ export function ShellMap({ state, selected }: ShellMapProps) {
           <g
             key={p.key}
             data-cell={p.key}
+            data-notches={mark?.count ?? 0}
+            data-struck={onFront.has(p.key) && (struck[p.key] ?? 0) > 0 ? 'true' : undefined}
             class={held ? 'cell held' : 'cell shell'}
             transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}
             role="button"
@@ -133,6 +144,14 @@ export function ShellMap({ state, selected }: ShellMapProps) {
           </g>
         );
       })}
+      <g class="bees" aria-hidden="true">
+        {flock.dots.map((d) => {
+          const { x, y } = dotPoint(d, flock.at);
+          return <circle key={d.id} class="bee" data-dot={d.id} data-post={d.post} data-at={d.cell} cx={x.toFixed(2)} cy={y.toFixed(2)} r={DOT} />;
+        })}
+      </g>
     </svg>
+    {flock.perDot > 1 && <p class="dot-scale">One dot · {flock.perDot} bees</p>}
+    </>
   );
 }

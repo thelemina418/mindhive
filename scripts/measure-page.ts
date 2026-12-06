@@ -1,0 +1,62 @@
+/**
+ * What `npm run measure -- --record` runs inside the page (#233). Each
+ * function is passed to Playwright whole, so it may use nothing from outside
+ * its own body.
+ */
+import type { Frame } from './measure-record';
+
+/**
+ * Before the app loads: replaces `Math.random` with a generator seeded by
+ * `seed` (mulberry32), so the new game's map is the same each run, and notes
+ * the wall time the page opened, which `played` counts from.
+ */
+export function prepare(seed: number): void {
+  (window as unknown as { measureOpened: number }).measureOpened = Date.now();
+  let a = seed >>> 0;
+  Math.random = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+  };
+}
+
+/**
+ * Samples the map once a frame for `ms` of wall time, through its data
+ * attributes: each dot (`circle.bee`: `data-dot`, `data-at`, its centre) and
+ * each struck cell (`[data-struck]`, and the `.notch` strokes it drew).
+ */
+export function record(ms: number): Promise<Frame[]> {
+  const frames: Frame[] = [];
+  const start = performance.now();
+  const sample = (at: number): Frame => ({
+    ms: Math.round((at - start) * 10) / 10,
+    dots: [...document.querySelectorAll('svg.map circle.bee[data-dot]')].map((c) => ({
+      id: c.getAttribute('data-dot')!,
+      at: c.getAttribute('data-at')!,
+      x: Number(c.getAttribute('cx')),
+      y: Number(c.getAttribute('cy')),
+    })),
+    struck: [...document.querySelectorAll('svg.map [data-cell][data-struck]')].map((g) => ({ cell: g.getAttribute('data-cell')!, notches: g.querySelectorAll('.notch').length })),
+  });
+  return new Promise((done) => {
+    const tick = (at: number) => {
+      frames.push(sample(at));
+      if (at - start < ms) requestAnimationFrame(tick);
+      else done(frames);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+/**
+ * The game's time played since the page opened, ms: has the app save now (it
+ * saves on `visibilitychange`) and reads the saved state's clock, which runs
+ * at `?speed=`. NaN when there is no save to read.
+ */
+export function played(key: string): number {
+  document.dispatchEvent(new Event('visibilitychange'));
+  const clock = (JSON.parse(localStorage.getItem(key) ?? 'null') as { state?: { clock?: number } } | null)?.state?.clock;
+  return typeof clock === 'number' ? clock - (window as unknown as { measureOpened: number }).measureOpened : NaN;
+}
