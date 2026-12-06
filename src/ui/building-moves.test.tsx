@@ -1,0 +1,120 @@
+// @vitest-environment happy-dom
+import { describe, expect, it } from 'vitest';
+import { render } from 'preact';
+import { signal } from '@preact/signals';
+import { App, type View } from './App';
+import { createHost } from './host';
+import { advanceTo, allowance, apply, type GameState } from '../engine/engine';
+import { acted, focusing } from '../engine/cadence.test-helper';
+import { inspectorLines } from './inspect';
+
+const MIN = 60_000;
+const AT = 50 * MIN;
+
+/** A fresh game's first 50-minute session ended: a comb on -1,2 and a fort on 0,2. */
+const tended = (): GameState => acted(advanceTo(focusing(50), AT), { type: 'endFocus', at: AT });
+
+/** The App drawn through a host on a fake clock from `start` ms: `pass` moves the clock on and renders a frame. */
+function play(initial: GameState, start: number) {
+  let t = start;
+  const host = createHost(apply(initial, { type: 'seeOpening', at: t }), t);
+  const root = document.createElement('div');
+  document.body.append(root);
+  const view = signal<View>('hive');
+  const selected = signal<string | null>(null);
+  const draw = () =>
+    render(
+      <App state={host.state} dispatch={host.dispatch} now={() => t} view={view} selected={selected} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />,
+      root,
+    );
+  draw();
+  return {
+    host,
+    root,
+    selected,
+    pass(ms: number) {
+      t += ms;
+      host.frame(t);
+      draw();
+    },
+  };
+}
+
+type App = ReturnType<typeof play>;
+
+const click = async (app: App, el: Element | null) => {
+  if (!el) throw new Error('no such control');
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  await Promise.resolve();
+  app.pass(16);
+};
+const cell = (app: App, key: string) => app.root.querySelector(`svg.map [data-cell="${key}"]`);
+const inspector = (app: App) => app.root.querySelector('[aria-label="Inspector"]');
+const actions = (app: App) => [...(inspector(app)?.querySelectorAll('button') ?? [])].map((b) => b.textContent?.trim());
+const action = (app: App, name: string) => [...(inspector(app)?.querySelectorAll('button') ?? [])].find((b) => b.textContent?.trim() === name) ?? null;
+const marks = (app: App) =>
+  Object.fromEntries([...app.root.querySelectorAll('svg.map [data-building]')].map((g) => [g.closest('[data-cell]')!.getAttribute('data-cell'), g.getAttribute('data-building')]));
+
+describe('moving and taking down from the Inspector (spec 04, UI)', () => {
+  it('offers Move and Take down on a building’s cell in tending, and neither elsewhere', async () => {
+    const app = play(tended(), AT);
+    await click(app, cell(app, '0,2'));
+    expect(actions(app)).toEqual(['Rally here', 'Move', 'Take down']);
+    expect(inspectorLines(app.host.state.value, '0,2').length).toBeLessThanOrEqual(5);
+    await click(app, cell(app, '1,0'));
+    expect(actions(app)).toEqual(['Rally here']);
+  });
+
+  it('moves the building with Move, then a click on a free held cell', async () => {
+    const app = play(tended(), AT);
+    await click(app, cell(app, '-1,2'));
+    await click(app, action(app, 'Move'));
+    expect(action(app, 'Move')?.getAttribute('aria-pressed')).toBe('true');
+    await click(app, cell(app, '1,0'));
+    expect(app.host.state.value.buildings).toEqual({ '1,0': 'comb', '0,2': 'fort' });
+    expect(marks(app)).toEqual({ '1,0': 'comb', '0,2': 'fort' });
+    // The Inspector follows the building to its new cell, the pick spent.
+    expect(app.selected.value).toBe('1,0');
+    expect(action(app, 'Move')?.getAttribute('aria-pressed')).toBe('false');
+    await click(app, cell(app, '1,1'));
+    expect(app.host.state.value.buildings).toEqual({ '1,0': 'comb', '0,2': 'fort' });
+  });
+
+  it('cancels the pick on a click anywhere else', async () => {
+    const app = play(tended(), AT);
+    await click(app, cell(app, '-1,2'));
+    await click(app, action(app, 'Move'));
+    // A cell with a building: no move, the pick cancelled, that cell inspected.
+    await click(app, cell(app, '0,2'));
+    expect(app.host.state.value.buildings).toEqual({ '-1,2': 'comb', '0,2': 'fort' });
+    expect(app.selected.value).toBe('0,2');
+    await click(app, cell(app, '1,0'));
+    expect(app.host.state.value.buildings).toEqual({ '-1,2': 'comb', '0,2': 'fort' });
+    // Off the map: the pick cancelled too.
+    await click(app, cell(app, '-1,2'));
+    await click(app, action(app, 'Move'));
+    await click(app, inspector(app));
+    await click(app, cell(app, '1,0'));
+    expect(app.host.state.value.buildings).toEqual({ '-1,2': 'comb', '0,2': 'fort' });
+  });
+
+  it('takes the building down with Take down', async () => {
+    const app = play(tended(), AT);
+    await click(app, cell(app, '0,2'));
+    await click(app, action(app, 'Take down'));
+    expect(app.host.state.value.buildings).toEqual({ '-1,2': 'comb' });
+    expect(allowance(app.host.state.value)).toEqual({ used: 1, total: 3 });
+    expect(marks(app)).toEqual({ '-1,2': 'comb' });
+    expect(actions(app)).toEqual(['Rally here']);
+  });
+
+  it('offers neither in focus', async () => {
+    const app = play(focusing(50), 0);
+    app.pass(AT - 1000);
+    expect(app.host.state.value.session.mode).toBe('focus');
+    expect(app.host.state.value.buildings['0,2']).toBe('fort');
+    await click(app, cell(app, '0,2'));
+    expect(inspector(app)).not.toBeNull();
+    expect(actions(app)).toEqual([]);
+  });
+});

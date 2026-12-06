@@ -13,6 +13,7 @@ import { play } from './play';
 import { setCastes, setPush } from './orders';
 import { setRally } from './rally';
 import { editPlan } from './plan-edits';
+import { moveBuilding, takeDown } from './building-moves';
 import type { Action } from './action';
 import type { GameState, Mode } from './state';
 
@@ -101,6 +102,10 @@ export function apply(state: GameState, action: Action): GameState {
     case 'removeFromPlan':
     case 'movePlanItem':
       return editPlan(state, action);
+    case 'moveBuilding':
+      return moveBuilding(state, action.from, action.to);
+    case 'takeDown':
+      return takeDown(state, action.cell);
   }
 }
 
