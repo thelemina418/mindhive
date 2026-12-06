@@ -194,6 +194,19 @@ describe('a breather', () => {
     expect(s.history.at(-1)).toEqual({ kind: 'breather', at: 55 * MIN, seconds: 300 });
   });
 
+  it('of 10 minutes plays 20 minutes of the hive (spec 03, Acceptance)', () => {
+    const before = banked().hive.played;
+    const s = advanceTo(acted(banked(), { type: 'takeBreather', at: 50 * MIN }), 120 * MIN);
+    expect(s.hive.played - before).toBe(20 * 60);
+  });
+
+  it('left early, plays the hive for the time elapsed only, and nothing after', () => {
+    const before = banked().hive.played;
+    const left = acted(advanceTo(acted(banked(), { type: 'takeBreather', at: 50 * MIN }), 54 * MIN), { type: 'endBreather', at: 54 * MIN });
+    expect(left.hive.played - before).toBe(8 * 60);
+    expect(advanceTo(left, 120 * MIN).hive).toEqual(left.hive);
+  });
+
   it('skipped, is forfeited and tending goes on', () => {
     const s = acted(banked(), { type: 'skipBreather', at: 50 * MIN });
     expect(s.banked).toBeNull();

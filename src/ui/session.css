@@ -87,6 +87,7 @@ button.clock:hover .mark {
 .bar-main {
   grid-area: main;
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.5rem;
 }
@@ -302,4 +303,19 @@ button.clock:hover .mark {
 .report-actions button {
   min-height: 2rem;
   min-width: 6rem;
+}
+
+/* The breather's calm screen (spec 03, Breather): one quiet line over the hive, the time left in tabular figures. */
+.breather-note {
+  box-sizing: border-box;
+  width: 29rem;
+  max-width: calc(100% - 2rem);
+  margin: 1rem auto 0;
+  padding: 1rem;
+  text-align: center;
+}
+
+.breather-note p {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
 }

@@ -195,7 +195,7 @@ The one question asked at the end of a focus session that held away time, before
 _Avoid_: Check-in, confirmation, audit, prompt
 
 **Breather**:
-A timed step away from the screen, banked at the end of a focus session. While it runs, the hive plays on harder than in a focus session. It pays only if taken in full.
+A timed step away from the screen, banked at the end of a focus session. While it runs, the hive plays on harder than in a focus session. One left early pays only the time already elapsed.
 _Avoid_: Break, rest, pause
 
 **Intention**:

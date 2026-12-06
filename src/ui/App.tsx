@@ -10,6 +10,7 @@ import { SaveControls } from './SaveControls';
 import { SessionBar } from './SessionBar';
 import { Reports } from './ReturnReport';
 import { Opening } from './Opening';
+import { BreatherNote } from './BreatherNote';
 import { listenForSheetDismissal, type BeginDraft } from './BeginFocusDialog';
 
 /** The view on screen: the hive, or the Almanac once disclosed. */
@@ -79,6 +80,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
           </nav>
         )}
       </header>
+      <BreatherNote state={s} />
       <Reports state={s} dispatch={dispatch} now={now} />
       {screen === 'almanac' ? (
         <section class="almanac" aria-label="Almanac">
