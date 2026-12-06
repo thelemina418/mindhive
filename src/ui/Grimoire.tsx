@@ -46,6 +46,13 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
       'It changes nothing else: the strike is shared as before, and Lilith’s heart is always worth striking.',
     ],
   },
+  'Rally marker': {
+    title: 'Rally marker',
+    body: [
+      'One cell of the map you mark in tending, from the Inspector, or none. Soldiers favour the cells of the front near it, the nearer the more, on top of the push. When the hive builds, a tie in where a building goes falls toward it.',
+      'Move it or clear it in tending; it stays where you left it through every session.',
+    ],
+  },
   Front: {
     title: 'Front',
     body: [

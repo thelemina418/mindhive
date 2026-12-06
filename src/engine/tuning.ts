@@ -72,6 +72,12 @@ export const TUNING = {
   /** Push back (spec 02): each shell cell presses `base × growth^depth` hold/s (its own depth) on each hive cell beside it. */
   pushBack: { base: 0.03, growth: 1.62 },
   /**
+   * The rally marker (spec 04, Orders): `pull` × a front cell's distance to
+   * the marker is added to the push's key, and the readout counts the front
+   * cells within `near` of it.
+   */
+  rally: { pull: 2.5, near: 2 },
+  /**
    * The front's word (spec 02), in simulated seconds: `Advancing` while ground
    * was gained within `advancing`, `Pushed back` while lost within
    * `pushedBack`, `Stalled` once nothing changed hands for `stalled`.

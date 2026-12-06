@@ -63,14 +63,14 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
 
 /**
  * A version 6 state with spec 04's fields: the default orders (35% soldiers,
- * push `wide`), and a soldier brood of the floor of 35% of the whole bees, so the castes
+ * push `wide`, no rally marker), and a soldier brood of the floor of 35% of the whole bees, so the castes
  * read exactly as they did (soldiers the floor of it, workers the rest).
  */
 function withOrders(state: unknown): unknown {
   if (!isPlain(state) || !isPlain(state.hive)) return state;
   const brood = state.hive.brood;
   const soldierBrood = typeof brood === 'number' ? Math.floor(Math.floor(brood) * 0.35) : brood;
-  return { ...state, orders: { soldiers: 35, push: 'wide' }, hive: { ...state.hive, soldierBrood } };
+  return { ...state, orders: { soldiers: 35, push: 'wide', rally: null }, hive: { ...state.hive, soldierBrood } };
 }
 
 /**

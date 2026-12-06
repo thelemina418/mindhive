@@ -3,7 +3,8 @@ import { useEffect } from 'preact/hooks';
 import { goal, hasUnseen, showsOpening, waitsFor, type Action, type Concept, type GameState } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
-import { inspectorLines, ledgerLines } from './inspect';
+import { ledgerLines } from './inspect';
+import { Inspector } from './Inspector';
 import { ShellMap } from './ShellMap';
 import { localDayKey } from './host';
 import { SaveControls } from './SaveControls';
@@ -106,13 +107,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
         <main class="hive">
           <ShellMap state={s} selected={selected} wall={wall} />
           <Orders state={s} dispatch={dispatch} now={now} />
-          {selected.value !== null && (
-            <aside class="inspector" aria-label="Inspector">
-              {inspectorLines(s, selected.value).map((line) => (
-                <p key={line}>{line}</p>
-              ))}
-            </aside>
-          )}
+          {selected.value !== null && <Inspector state={s} cell={selected.value} dispatch={dispatch} now={now} />}
         </main>
       )}
     </div>

@@ -121,8 +121,13 @@ const grimoireFits = (grimoire: unknown): boolean =>
   Array.isArray(grimoire.flagged) &&
   grimoire.flagged.every((c) => (FLAGGED as readonly unknown[]).includes(c));
 
-/** Whether `orders` are the orders: a share of soldiers in its steps, and a push. */
-const ordersFit = (orders: unknown): boolean => isPlain(orders) && typeof orders.soldiers === 'number' && isShare(orders.soldiers) && (PUSHES as readonly unknown[]).includes(orders.push);
+/** Whether `orders` are the orders: a share of soldiers in its steps, a push, and a rally marker on a cell of `cells` or none. */
+const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
+  isPlain(orders) &&
+  typeof orders.soldiers === 'number' &&
+  isShare(orders.soldiers) &&
+  (PUSHES as readonly unknown[]).includes(orders.push) &&
+  (orders.rally === null || (typeof orders.rally === 'string' && Object.hasOwn(cells, orders.rally)));
 
 /** Whether a decoded `state` has a game state's shape. */
 export function isGameState(state: unknown): state is GameState {
@@ -140,7 +145,7 @@ export function isGameState(state: unknown): state is GameState {
     hiveFits(s.hive) &&
     reportFits(s.report) &&
     grimoireFits(s.grimoire) &&
-    ordersFit(s.orders) &&
+    ordersFit(s.orders, s.map.cells) &&
     (s.session.from === null || startFits(s.session.from))
   );
 }

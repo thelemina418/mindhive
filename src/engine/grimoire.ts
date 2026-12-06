@@ -10,12 +10,12 @@ import { gt, ZERO } from './num';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Deposit', 'Honey', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
 /** The concepts a flag marks: those whose first appearance the state does not keep. */
-export const FLAGGED = ['Stall', 'Deposit'] as const satisfies readonly Concept[];
+export const FLAGGED = ['Stall', 'Deposit', 'Rally marker'] as const satisfies readonly Concept[];
 
 export type Flagged = (typeof FLAGGED)[number];
 
@@ -40,6 +40,8 @@ const FLAGS: Readonly<Record<Flagged, (state: GameState) => boolean>> = {
   Stall: (s) => frontWord(s) === 'Stalled',
   // A held deposit can be lost back to the shell, so its first hold is flagged.
   Deposit: holdsDeposit,
+  // Set in tending and clearable before time passes, so `setRally` flags it too.
+  'Rally marker': (s) => s.orders.rally !== null,
 };
 
 /** When each concept appears, judged from the state. */
@@ -56,6 +58,7 @@ const APPEARS: Readonly<Record<Concept, (state: GameState) => boolean>> = {
   Lilith: () => true,
   Stall: (s) => s.grimoire.flagged.includes('Stall'),
   Deposit: (s) => s.grimoire.flagged.includes('Deposit'),
+  'Rally marker': (s) => s.grimoire.flagged.includes('Rally marker'),
   // Nothing spends honey in this chunk, so honey above zero stays above it.
   Honey: (s) => gt(s.honey, ZERO),
   'Focus session': (s) => s.session.mode === 'focus' || s.history.some((e) => e.kind === 'session'),

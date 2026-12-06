@@ -53,9 +53,9 @@ afterEach(() => {
 });
 
 describe('the orders panel (spec 04, Orders)', () => {
-  it('reads the caste mix and the push, the chosen push inset', () => {
+  it('reads the caste mix, the push and the rally marker, the chosen push inset', () => {
     const { root } = play();
-    expect(readouts(root)).toEqual(['Soldiers · 35% · strike 140/s', 'Push · wide · striking depth 2']);
+    expect(readouts(root)).toEqual(['Soldiers · 35% · strike 140/s', 'Push · wide · striking depth 2', 'Rally · none']);
     expect(control(root, 'wide')?.getAttribute('aria-pressed')).toBe('true');
     expect(control(root, 'heart')?.getAttribute('aria-pressed')).toBe('false');
   });
@@ -67,8 +67,8 @@ describe('the orders panel (spec 04, Orders)', () => {
     await click(control(game.root, 'Fewer soldiers'));
     await click(control(game.root, 'heart'));
     game.redraw();
-    expect(game.host.state.value.orders).toEqual({ soldiers: 40, push: 'heart' });
-    expect(readouts(game.root)).toEqual(['Soldiers · 40% · strike 140/s', 'Push · heart · striking depth 2']);
+    expect(game.host.state.value.orders).toEqual({ soldiers: 40, push: 'heart', rally: null });
+    expect(readouts(game.root)).toEqual(['Soldiers · 40% · strike 140/s', 'Push · heart · striking depth 2', 'Rally · none']);
     expect(control(game.root, 'heart')?.getAttribute('aria-pressed')).toBe('true');
   });
 
@@ -82,7 +82,7 @@ describe('the orders panel (spec 04, Orders)', () => {
     for (const b of buttons) expect(b.disabled).toBe(true);
     await click(control(game.root, 'heart'));
     expect(game.host.state.value.orders.push).toBe('wide');
-    expect(readouts(game.root)).toHaveLength(2);
+    expect(readouts(game.root)).toHaveLength(3);
   });
 
   it('refuses a share past 100%: More soldiers is drawn disabled there', async () => {

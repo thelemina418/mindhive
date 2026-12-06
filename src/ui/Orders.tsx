@@ -1,8 +1,9 @@
 /**
  * The orders panel (spec 04, Orders): the first screen's seventh thing. Each
  * order is a readout in `name · value · effect` form with its control: a −/+
- * pair for the caste mix, and the three push words as one choice, the chosen
- * one inset. Every control asks `permits`, so all are drawn disabled in
+ * pair for the caste mix, the three push words as one choice, the chosen
+ * one inset, and the rally marker's readout alone: the marker is set from the
+ * map, through the Inspector. Every control asks `permits`, so all are drawn disabled in
  * focus; the readouts stay live.
  */
 import { ordersReadout, permits, PUSHES, SHARE_STEP, type Action, type GameState, type Intent, type OrderReadout } from '../engine/engine';
@@ -17,7 +18,13 @@ export interface OrdersProps {
 function Readout({ r }: { r: OrderReadout }) {
   return (
     <p class="order">
-      <span class="name">{r.name}</span> · <span class="value">{r.value}</span> · <span class="effect">{r.effect}</span>
+      <span class="name">{r.name}</span> · <span class="value">{r.value}</span>
+      {r.effect !== null && (
+        <>
+          {' · '}
+          <span class="effect">{r.effect}</span>
+        </>
+      )}
     </p>
   );
 }
@@ -54,6 +61,9 @@ export function Orders({ state: s, dispatch, now }: OrdersProps) {
             </button>
           ))}
         </span>
+      </div>
+      <div class="order-row">
+        <Readout r={r.rally} />
       </div>
     </section>
   );

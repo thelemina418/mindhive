@@ -3826,3 +3826,25 @@ The process lesson "one pace runner … consulted, never a gate on commits" hold
 - **Where the panel sits**: under the map, before the Inspector, so the screen's top strip stays the ledger and the Goal.
 
 **Pace**: pace-moving (it changes `play`), but nothing the runner reports moved. `npm run pace -- --hours 40 --seeds 0,1,4,5,7,42` prints the same grid as before this ticket: first ground 0:04:57, the front first stalls 0:42:00, busiest hour after the first 4, ground held 4 · 11 · 13 · 17 · 20 … 42, honey/s never 0. Only the fractional castes moved: a 50-minute session's honey is +3 040 where it was +3 039, and its bees one fewer (above). The pins are left for the plain player ticket's re-derivation; `test:pace` was not run locally. `npm run measure` was not run: the map's drawing and the host's clock are unchanged.
+
+### #246 Orders 04: The rally marker
+
+**Built**
+- **The rally marker** (`src/engine/state.ts`, `src/engine/rally.ts`): `orders.rally`, a cell's key or null, none in `DEFAULT_ORDERS`. `setRally` (a key or null) waits for focus and breathers and is legal only when it changes the marker and names a cell of the map (`mayRally`).
+- **Its pull** (`src/engine/front.ts`): `pushKey(cells, push, rally)` adds `TUNING.rally.pull` (2.5) × the cell's distance to the marker to the push's key; `strikesBy`, `strikes` and `play` pass `orders.rally`. With no marker the push alone ranks, as before.
+- **Deployment's tie-break** (`src/engine/rally.ts`, exported from `engine.ts`): `byRally(rally)`, a sort comparison (nearest the marker first, then by key; by key alone with no marker), and `nearestRally(keys, rally)`, the first of equally ranked candidates by it, or null with none. No caller yet but its tests: `deploySite` (#247) uses it.
+- **The rally readout**: `ordersReadout(state).rally`, `Rally · depth 6 · 3 front cells near` (front cells within `TUNING.rally.near`, 2) or `Rally · none`. `OrderReadout.effect` is now `string | null`.
+- **The orders panel**: a third row with the rally readout alone; the marker is set from the map.
+- **The map**: the marker is an engraved gold pennant (`g.rally[data-rally]`, a staff and its flag), no hue.
+- **The Inspector** (`src/ui/Inspector.tsx`, out of `App.tsx`): below its lines, in tending only, `Rally here` on any cell and `Clear rally` on the marker's cell. Absent during focus and breathers.
+- **The Grimoire**: `Rally marker` after `Push`, a flagged concept. `setRally` flags it when first set (and `noteConcepts` would too), so it appears at once in tending and stays once cleared.
+- **Save**: the v7 migration's orders gain `rally: null`; the shape check refuses a marker that is not null or a cell of the map.
+- **Tests**: `src/engine/rally.test.ts` (the pull on a crafted front and in play, `setRally`'s refusals and waits, the readout, the Grimoire flag, the tie-break), `src/ui/rally.test.tsx` (App through the host: Rally here, move, Clear rally, the mark drawn; no actions in focus), `src/save/migrations.test.ts` (round trip, wrong shapes). `disclosure.test.tsx`'s first screen gains `Rally · none`.
+
+**Improvised**
+- **`TUNING.rally.near` is 2**: #244 names it but gives no number.
+- **The readout says `1 front cell near`** in the singular.
+- **`Clear rally` replaces `Rally here` on the marker's cell**: there `Rally here` would change nothing and be refused.
+- **The marker may sit on any cell of the map**, either side, the Heart included; a marker on a cell far from the front just weighs every front cell's key by its distance.
+
+**Pace**: pace-moving (the pull changes `play`'s ranking), but the plain player sets no marker, so nothing the runner reports moved. `npm run pace -- --hours 40 --seeds 0,1,4,5,7,42` prints the same grid as #245: first ground 0:04:57, the front first stalls 0:42:00, busiest hour after the first 4, ground held 4 · 11 · 13 · 17 · 20 … 42, honey/s never 0. The pins wait for the plain player ticket's re-derivation; `test:pace` was not run locally. `npm run measure -- --record` (Chromium, seed 5): passed, 1189 frames over 20.01 s, 136 dots, 5 cells struck (a fresh hive has no marker, so the mark is not in the recording).
