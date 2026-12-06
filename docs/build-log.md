@@ -3578,4 +3578,4 @@ Pace run by hand in CI ([run 47673194380](https://github.com/thelemina418/mindhi
 - **Thousands in the Inspector's rates**: `perSecond` (`src/ui/inspect.ts`) groups the whole part like `fmt` (`recovers 1 927.5/s`), and from 1e6 writes the rate as `fmt` does.
 - **Build log**: a blank line before `### #231`.
 
-Pace: `play.ts` changed (names and the shared strike filter only), so pace was run in CI by hand. Locally, `npm run pace -- --hours 40` gives the pinned timeline unchanged (4:57, 42:00, the same changes per hour). `npm run measure -- --record` passed (seed 5, 1 188 frames, 136 dots, 5 cells struck).
+Pace: `play.ts` changed (names and the shared strike filter only), so pace was run in CI by hand: check, fast and pace all passed ([run 47674155073](https://github.com/thelemina418/mindhive/actions/runs/47674155073)), the pins unchanged. Locally, `npm run pace -- --hours 40` gives the pinned timeline unchanged (4:57, 42:00, the same changes per hour). `npm run measure -- --record` passed (seed 5, 1 188 frames, 136 dots, 5 cells struck).
