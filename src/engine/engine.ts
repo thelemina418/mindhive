@@ -18,6 +18,7 @@ export * from './habit-lookups';
 export { TUNING } from './tuning';
 export { axialOf, depthOf, distance, fullShellHold, HEART, keyOf, layOut, LILITH_HEART, mapCells, type Cell, type Place, type ShellMap, type Side, type Yield } from './map';
 export { toSeed } from './rng';
+export { bees, cellHoneyRate, honeyRate, posts, type Bees, type Post } from './hive';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
@@ -138,4 +139,17 @@ export function advanceTo(state: GameState, now: number): GameState {
   if (seconds < left) return { ...pass(state, seconds, 'focus'), clock: now };
   const end = state.clock + left * 1000;
   return { ...endFocus(pass(state, left, 'focus'), end), clock: now };
+}
+
+/**
+ * Brings the state up to wall-clock `now` (ms) while the page is open and
+ * holds the hive: as `advanceTo`, and until chunk 03, time that `advanceTo`
+ * would not play (tending, a paused session) plays the hive for wall-clock
+ * time too, crediting no focus time. Focus, held away time and breathers
+ * play as `advanceTo` plays them, so nothing plays twice.
+ */
+export function openTo(state: GameState, now: number): GameState {
+  if (state.clock === null || !(now > state.clock)) return advanceTo(state, now);
+  const idle = state.session.mode === 'tending' || state.session.paused;
+  return advanceTo(idle ? play(state, (now - state.clock) / 1000) : state, now);
 }

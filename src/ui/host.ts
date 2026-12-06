@@ -1,10 +1,11 @@
 import { signal, type ReadonlySignal } from '@preact/signals';
-import { advanceTo, apply, type Action, type GameState } from '../engine/engine';
+import { advanceTo, apply, openTo, type Action, type GameState } from '../engine/engine';
 
 /**
  * The browser side of the engine. It owns the clock: it is told the wall-clock
  * time on each frame and on each action, and brings the state up to it with
- * `advanceTo`. The engine itself never reads a clock.
+ * `openTo`, which plays the hive whenever the page is open; time the page was
+ * closed passes through `advanceTo` alone. The engine itself never reads a clock.
  */
 export interface Host {
   readonly state: ReadonlySignal<GameState>;
@@ -28,8 +29,9 @@ export interface Host {
  */
 export function createHost(initial: GameState, now: number): Host {
   const state = signal(advanceTo(initial, now));
+  // While open, the page plays the hive for wall-clock time (until chunk 03).
   const catchUp = (to: number): void => {
-    state.value = advanceTo(state.value, to);
+    state.value = openTo(state.value, to);
   };
 
   return {

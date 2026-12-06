@@ -44,4 +44,16 @@ export const TUNING = {
    * ×`shellHeart` for the shell's heart; the hive's ground holds `hive`.
    */
   holds: { shell: 300, growth: 1.5, shellHeart: 6, hive: 100 },
+  /**
+   * The brood (spec 02, Hatch): it starts at `start` bees and grows by
+   * `hatch` bees/s plus `perCell` per cell the hive holds. Nothing caps it.
+   */
+  brood: { start: 20, hatch: 0.012, perCell: 0.0005 },
+  /** The default caste mix (spec 02): soldiers are the floor of bees × `soldiers`, workers the rest. */
+  castes: { soldiers: 0.35 },
+  /**
+   * Harvest (spec 02): at most `perCell` workers to a held cell, each making
+   * `honey`/s × the cell's yield.
+   */
+  harvest: { perCell: 4, honey: 0.03 },
 };

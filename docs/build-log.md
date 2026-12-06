@@ -3356,3 +3356,25 @@ Pace: not pace-moving; nothing moved.
 - **The Inspector sits under the map** and is the only new thing on screen, and only after a click, so the first screen holds nothing beyond `philosophy.md`'s list.
 
 Pace-moving (`TUNING` gained the deposit odds and holds), but `play` is still the chunk 01 stub and nothing reads the map yet, so no time moved. The pins wait for the pace-targets ticket, which owns the re-derivation.
+
+### #228 Shell 02: Bees hatch and harvest
+
+**Built**:
+- **The simulation's first two steps** (`src/engine/play.ts`): `play` advances in whole one-second steps, each a hatch then a harvest. Time is counted in whole milliseconds and the remainder under a second carried, so many small advances give the same state as one large one.
+- **The hive's life** in the state: `hive: { brood, carry }`, the brood a fractional count of bees (from `TUNING.brood.start`) and `carry` the milliseconds short of a step.
+- **Bees and posts** (`src/engine/hive.ts`, re-exported from the engine): `bees(state)` (`{ total, workers, soldiers }`, soldiers the floor of bees × 35%), `posts(state)` (each cell's `{ workers, soldiers, waiting }`: workers on held cells richest first, ties by key, at most 4 to a cell; the rest `waiting` at the Heart; soldiers 0 until the strike ticket), `honeyRate(state)` and `cellHoneyRate(state, key)`.
+- **`openTo(state, now)`** (engine.ts), the one entry that plays an open page's wall-clock time: time `advanceTo` doesn't play (tending, a paused session) plays the hive too, crediting no focus time; everything else is `advanceTo`. The host's frames and dispatches use it; a loaded save's closed time still passes through `advanceTo` alone, so a closed page plays nothing.
+- **`TUNING`** gains `brood: { start: 20, hatch: 0.012, perCell: 0.0005 }`, `castes: { soldiers: 0.35 }` and `harvest: { perCell: 4, honey: 0.03 }`.
+- **The save** is version 3: `MIGRATIONS[2]` gives an older save a fresh brood and nothing carried. The shape check checks the brood (finite, ≥ 0) and the carry (whole ms under a second).
+- **The ledger** reads `Honey · 12 480 · +4.2/s` then `Bees · 61 · 40 workers · 21 soldiers` (`ledgerLines`, `src/ui/inspect.ts`). **The Inspector** adds a held cell's `4 workers · 0.48 honey/s` (`workerLine`).
+
+**Improvised**:
+- **The brood is a plain number, not a `Num`**: it is a count of bees that grows by about a bee a minute, far inside the float range, and stepping it as a `Num` 28 800 times would cost the 8-hour budget. Honey stays a `Num`, added once per step.
+- **Whole milliseconds**: a play rounds its seconds to the millisecond before carrying, so fractions such as 0.1 + 0.2 never lose or gain a step to float error.
+- **Hatch before harvest within a step**, as the spec orders them: a bee hatched in a step harvests in it.
+- **Waiting workers** are reported at the Heart as `waiting`, apart from its 4 harvesting there, so a post's `workers` always harvest and the honey rate is the sum of posted workers' yields. The Heart's Inspector line adds `· 49 waiting` when any wait.
+- **A held cell with no post** reads `0 workers · 0.00 honey/s`; a cell's rate is shown to the hundredth (truncated) as the spec's `0.48` is, the ledger's rate to the tenth (`fmtRate`).
+- **Hidden focus held for the honesty report doesn't play while the page is open**: it plays when the report credits it, as before, so nothing plays twice. A focus or breather gap that ends mid-frame plays its tending remainder only from the next frame.
+- **`tab.test.ts`'s "a tick that changes nothing"** became "an autosave that finds nothing changed", since an open page's tending frames now change the game; a new test checks the played hive is saved.
+
+Pace-moving (`TUNING`, `play`), not the re-derivation. Pace run by hand in CI ([run 47668487093](https://github.com/thelemina418/mindhive/actions/runs/47668487093)): all 3 pins pass, and no time moved, since the runner times no milestones yet (`MILESTONES` is empty until the pace-targets ticket); the plain player's 40 hours still never change the game in tending. The pins wait for the pace-targets ticket, which owns the re-derivation.

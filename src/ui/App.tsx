@@ -1,9 +1,8 @@
 import type { ReadonlySignal, Signal } from '@preact/signals';
-import { fmt } from '../engine/num';
 import type { Action, GameState } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
-import { cellLine } from './inspect';
+import { cellLine, ledgerLines, workerLine } from './inspect';
 import { ShellMap } from './ShellMap';
 import { localDayKey } from './host';
 import { SaveControls } from './SaveControls';
@@ -33,12 +32,19 @@ export function App({ state, dispatch, now, view, selected, saves }: AppProps) {
   const s = state.value;
   const almanac = showsAlmanac(s);
   const screen = almanac ? view.value : 'hive';
+  const ledger = ledgerLines(s);
+  const workers = selected.value === null ? null : workerLine(s, selected.value);
   return (
     <div class="screen">
       <header class="top">
-        <p class="ledger">
-          <span class="name">Honey</span> · <span class="value">{fmt(s.honey)}</span>
-        </p>
+        <div class="ledgers">
+          <p class="ledger">
+            <span class="name">Honey</span> · <span class="value">{ledger.honey}</span>
+          </p>
+          <p class="ledger">
+            <span class="name">Bees</span> · <span class="value">{ledger.bees}</span>
+          </p>
+        </div>
         {almanac && (
           <nav class="views" aria-label="Views">
             <button type="button" aria-pressed={screen === 'hive'} onClick={() => (view.value = 'hive')}>
@@ -62,6 +68,7 @@ export function App({ state, dispatch, now, view, selected, saves }: AppProps) {
           {selected.value !== null && (
             <aside class="inspector" aria-label="Inspector">
               <p>{cellLine(s, selected.value)}</p>
+              {workers !== null && <p>{workers}</p>}
             </aside>
           )}
           <footer class="hive-foot">

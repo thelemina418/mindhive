@@ -28,6 +28,12 @@
   opacity: 0.2;
 }
 
+.ledgers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+
 .ledger {
   margin: 0;
   font-variant-numeric: tabular-nums;

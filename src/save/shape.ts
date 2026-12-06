@@ -2,8 +2,8 @@
  * The shape check a loaded save must pass: the state against a fresh
  * `initialState()` (so every cell of the map is present), the habits,
  * history, plan and deeds on their own, since a fresh game has none to
- * compare against, and each map cell's side and yield, which a type alone
- * does not check.
+ * compare against, each map cell's side and yield, and the hive's life,
+ * which a type alone does not check.
  */
 import { initialState, isPlanet, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
@@ -76,6 +76,10 @@ const mapFits = (map: unknown): boolean =>
   isPlain(map.cells) &&
   Object.values(map.cells).every((c) => isPlain(c) && (c.side === 'hive' || c.side === 'shell') && isNum(c.hold) && (c.yield === 1 || c.yield === 4 || c.yield === 8));
 
+/** Whether `hive` is the hive's life: a finite brood of at least 0, and a whole count of milliseconds carried, under a second. */
+const hiveFits = (hive: unknown): boolean =>
+  isPlain(hive) && typeof hive.brood === 'number' && Number.isFinite(hive.brood) && hive.brood >= 0 && isCount(hive.carry) && (hive.carry as number) < 1000;
+
 /** Whether a decoded `state` has a game state's shape. */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
@@ -88,6 +92,7 @@ export function isGameState(state: unknown): state is GameState {
     s.heldSinceBivouac.every(isPlanet) &&
     planFits(s.plan) &&
     deedsFit(s.deeds) &&
-    mapFits(s.map)
+    mapFits(s.map) &&
+    hiveFits(s.hive)
   );
 }
