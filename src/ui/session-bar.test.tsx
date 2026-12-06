@@ -11,7 +11,8 @@ const MIN = 60_000;
 /** The App drawn through a host on a fake clock: `pass` moves the clock on and renders a frame. */
 function play(initial: GameState = initialState()) {
   let t = 0;
-  const host = createHost(initial, t);
+  // The Opening seen: these tests begin on the first screen.
+  const host = createHost(apply(initial, { type: 'seeOpening', at: t }), t);
   const root = document.createElement('div');
   document.body.append(root);
   const view = signal<View>('hive');

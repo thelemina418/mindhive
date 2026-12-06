@@ -1,0 +1,157 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render } from 'preact';
+import { signal, type ReadonlySignal } from '@preact/signals';
+import { App, type View } from './App';
+import { browser } from './tab.test-helper';
+import { acted } from '../engine/cadence.test-helper';
+import { advanceTo, initialState, type Action, type GameState } from '../engine/engine';
+
+/** The Opening's words as spec 03 sets them, line for line. */
+const OPENING = [
+  'Mindhive',
+  'A hive that grows while you work.',
+  'Begin a focus session and go to your work. The bees take ground,',
+  'make honey and fight the shell beside them.',
+  'Between sessions the hive is still, and you decide what it does next.',
+  'Step away for a breather and it works harder.',
+  'Begin',
+];
+
+/** Draws the App for a live state and dispatch into a fresh container. */
+function draw(state: ReadonlySignal<GameState>, dispatch: (a: Action) => void, now = () => 0) {
+  const root = document.createElement('div');
+  document.body.append(root);
+  const redraw = () =>
+    render(
+      <App
+        state={state}
+        dispatch={dispatch}
+        now={now}
+        view={signal<View>('hive')}
+        selected={signal<string | null>(null)}
+        saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }}
+      />,
+      root,
+    );
+  redraw();
+  return { root, redraw };
+}
+
+/** A tab in a fake browser, drawn: `reload` opens the same save in a new tab. */
+function inBrowser(seed: GameState) {
+  const b = browser(seed);
+  const open = () => {
+    const tab = b.open();
+    return { tab, ...draw(tab.state, tab.dispatch, b.now) };
+  };
+  return { b, open };
+}
+
+/** Rendered text, line breaks and block ends as newlines. */
+const lines = (el: Element) =>
+  el.innerHTML
+    .replace(/<br\s*\/?>|<\/(h1|p|button)>/g, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&#39;|&#x27;/g, "'")
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+const opening = (root: Element) => root.querySelector('[aria-label="Opening"]');
+const buttons = (root: Element) => [...root.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim());
+const click = async (el: Element | null | undefined) => {
+  if (!el) throw new Error('no such control');
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  await Promise.resolve();
+};
+const buttonNamed = (root: Element, name: string) => [...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === name);
+const seen = (s: GameState = initialState(5)) => acted(advanceTo(s, 0), { type: 'seeOpening', at: 0 });
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  document.body.innerHTML = '';
+});
+
+describe('the Opening (spec 03, Disclosure)', () => {
+  it('shows on a new game in place of the screen, in the spec’s words, with one Begin button', () => {
+    const { root } = draw(signal(initialState(5)), () => {});
+    expect(lines(opening(root)!)).toEqual(OPENING);
+    expect(buttons(root)).toEqual(['Begin']);
+    expect(root.querySelector('svg.map')).toBeNull();
+  });
+
+  it('is left by Begin, which starts no session, and does not come back after a reload', async () => {
+    const { b, open } = inBrowser(advanceTo(initialState(5), 0));
+    const first = open();
+    await click(buttonNamed(first.root, 'Begin'));
+    first.redraw();
+    expect(opening(first.root)).toBeNull();
+    expect(first.tab.state.value.session.mode).toBe('tending');
+    expect(buttons(first.root)).toContain('Begin focus');
+    first.tab.page.pagehide();
+    b.pass(1_000);
+    const again = open();
+    expect(opening(again.root)).toBeNull();
+    expect(again.root.querySelector('svg.map')).not.toBeNull();
+  });
+});
+
+describe('the first screen (spec 03, Disclosure)', () => {
+  it('holds exactly six things: the map, Lilith, the front, the honey, the Goal and Begin focus', () => {
+    const { root } = draw(signal(seen()), () => {});
+    const map = root.querySelector('svg.map')!;
+    // The map: the Heart, its first ground, its bees; and Lilith's ground and her heart.
+    expect(map.querySelector('.heart')).not.toBeNull();
+    expect(map.querySelectorAll('.cell.held').length).toBeGreaterThan(0);
+    expect(map.querySelector('.bees')).not.toBeNull();
+    expect(map.querySelectorAll('.cell.shell').length).toBeGreaterThan(0);
+    expect(map.querySelector('.lilith-heart')).not.toBeNull();
+    // Outside the map: the honey, the bees line and the front's word (the map's and the front's), the Goal, and Begin focus. Nothing else.
+    map.remove();
+    root.querySelector('.dot-scale')?.remove();
+    expect(lines(root)).toEqual(['Begin focus', 'Honey · 0 · +0.4/s', 'Bees · 400 · 260 workers · 140 soldiers', 'Holding', "Take Lilith's heart"]);
+    expect(buttons(root)).toEqual(['Begin focus']);
+  });
+
+  it('sets the Goal line under the ledger', () => {
+    const { root } = draw(signal(seen()), () => {});
+    const goal = root.querySelector('.goal')!;
+    expect(goal.textContent).toBe("Take Lilith's heart");
+    expect(goal.previousElementSibling?.classList.contains('ledgers')).toBe(true);
+  });
+});
+
+describe('the Almanac’s disclosure', () => {
+  const almanacButton = (root: Element) => buttonNamed(root, 'Almanac');
+
+  it('waits for the first session to end, not for a habit', () => {
+    const habited = acted(seen(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
+    expect(almanacButton(draw(signal(habited), () => {}).root)).toBeUndefined();
+    const ended = acted(habited, { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 }, { type: 'endFocus', at: 60_000 }, { type: 'dismiss', at: 60_000 });
+    expect(almanacButton(draw(signal(ended), () => {}).root)).toBeDefined();
+  });
+
+  it('shows at once for an imported save with history, and the save controls with it', async () => {
+    const history = acted(seen(), { type: 'beginFocus', habit: null, minutes: null, at: 0 }, { type: 'endFocus', at: 60_000 }, { type: 'dismiss', at: 60_000 }).history;
+    const imported: GameState = { ...seen(), history };
+    const view = signal<View>('hive');
+    const root = document.createElement('div');
+    document.body.append(root);
+    const redraw = () =>
+      render(
+        <App state={signal(imported)} dispatch={() => {}} now={() => 0} view={view} selected={signal(null)} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />,
+        root,
+      );
+    redraw();
+    expect(root.querySelector('details.save')).toBeNull();
+    await click(almanacButton(root));
+    redraw();
+    expect(root.querySelector('[aria-label="Almanac"]')).not.toBeNull();
+    expect(root.querySelector('.almanac details.save')).not.toBeNull();
+  });
+});

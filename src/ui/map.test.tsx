@@ -6,14 +6,14 @@ import { App, type View } from './App';
 import { depthOf, initialState, LILITH_HEART, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 
-/** Draws the App for `state` into a fresh container. */
+/** Draws the App for `state`, its Opening seen, into a fresh container. */
 function draw(state: GameState) {
   const root = document.createElement('div');
   document.body.append(root);
   const selected = signal<string | null>(null);
   render(
     <App
-      state={signal(state)}
+      state={signal({ ...state, openingSeen: true })}
       dispatch={() => {}}
       now={() => 0}
       view={signal<View>('hive')}

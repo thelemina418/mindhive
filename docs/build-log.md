@@ -3600,3 +3600,21 @@ Pace: `play.ts` changed (names and the shared strike filter only), so pace was r
 - **The plan with no habit** reads `No habit · 25 min`; an untimed plan `… · untimed`.
 
 **Pace**: the plain player never called `openTo` (it plays through `advanceTo`), so nothing moved. `npm run pace -- --hours 40` here and at `356afef2` print the same report: first ground 0:04:57, the front first stalls 0:42:00, changes per hour unchanged, every target met, tending never changed the game. The pins are left for the plain player ticket (#242). `npm run measure -- --record` passed (seed 5, 1 188 frames, 136 dots, 5 cells struck).
+
+### #239 Cadence 03: The Goal, the first screen and the Opening
+
+**Built**
+- **The Goal** (`src/engine/goal.ts`): a pure `goal(state)` takes the first line of a priority list (`GOALS`) whose test holds; later chunks put theirs ahead. In this chunk, `Take Lilith's heart` until `fallen`, then `Lilith has fallen`. `App` sets it as `.goal` under the ledger, the two wrapped in `.standing`.
+- **The Opening** (`src/ui/Opening.tsx`, from `Opening` at `built-final`, with spec 03's words; `src/engine/opening.ts`, `showsOpening` and `seeOpening`): `App` draws it in place of the whole screen while `openingSeen` is false. `Begin` dispatches the new action `seeOpening` (waits for nothing, legal only while the Opening shows), which sets `openingSeen` and starts no session. `openingSeen` was already in `GameState` and the save, so `SAVE_VERSION` is unchanged. Its styles move from the built `grimoire.css` to `layout.css`.
+- **The first screen**: with the Opening seen and no session yet, the screen holds the session bar's `Begin focus`, the ledger (honey, bees, the front's word), the Goal and the map. `src/ui/disclosure.test.tsx` renders the App and checks there is nothing else, then checks the Opening shows once and not after `Begin` or a reload (a tab reopened on the same fake storage).
+- **The Almanac's disclosure**: `showsAlmanac` is now `history.length > 0` alone; habits no longer disclose it.
+- **The other App tests** (`map.test.tsx`, `dots.test.tsx`, `session-bar.test.tsx`) draw with the Opening seen. `npm run measure -- --record` presses the Opening's `Begin` before `Begin focus` (`scripts/measure.ts`).
+
+**Improvised**
+- **Where the save controls live**: in the Almanac view only, so they appear with it, after the first session ends or at once for a save with history. The hive's footer that held them is gone (`.hive-foot`). A save of the game as built is still imported on first start by the store without them (ADR 0017). Until the first session a player cannot export or clear the save; there is nothing yet to keep.
+- **An imported built save sees the Opening**: the built import leaves `openingSeen` false, as before, so the rewrite's Opening (new words) shows once before its first screen.
+- **No Enter handler**: the built Opening's `leaveOpeningByKey` is left out; `Begin` is autofocused, so Enter presses it.
+- **The Opening as the Grimoire's first entry** waits for the Grimoire; `OPENING` is exported for it.
+- **The dot scale** (`One dot · 3 bees`) counts as part of the map in the six things.
+
+**Pace**: nothing the plain player plays changed (`play`, `TUNING` and `src/pace/` untouched; `seeOpening` is not among its actions), so nothing moved. `npm run measure -- --record` passed (seed 5, 1 190 frames, 136 dots, 5 cells struck).
