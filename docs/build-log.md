@@ -3399,4 +3399,4 @@ Pace-moving (`TUNING`, `play`), not the re-derivation. Pace run by hand in CI ([
 - **`posts`' "no cell's workers fall" test** now skips steps in which ground changed hands, as the spec words it: a richer cell taken may draw workers from a poorer one. `structuredClone` strips the holds' `Num` type, so the "same state" check builds the state twice.
 - **No save change**: Lilith's fall is read from her heart's side, so the state gains no field and the save stays version 3.
 
-Pace-moving (`TUNING`, `play`), not the re-derivation.
+Pace-moving (`TUNING`, `play`), not the re-derivation. Pace run by hand in CI ([run 47669507762](https://github.com/thelemina418/mindhive/actions/runs/47669507762)): all 3 pins pass and no time moved, since the runner still times no milestones (`MILESTONES` is empty until the pace-targets ticket). Outside the runner, a new game (seed 5) in unbroken focus holds 34 cells after an hour, 119 after 8 hours, and takes Lilith's heart in hour 24: with no push back and no holdable-ground rule yet, nothing stalls the front. 8 hours advance in about 130 ms. The pins wait for the pace-targets ticket, which owns the re-derivation.
