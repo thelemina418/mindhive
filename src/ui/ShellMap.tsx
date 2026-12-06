@@ -3,12 +3,13 @@
  * Held ground is engraved, a double gold line; the shell's is broken, dim,
  * inverted line work. A deposit carries one hatch for ×4 and two for ×8.
  * Lilith's heart is marked from the first frame, and shown fallen once taken.
- * Each shell cell on the front draws its hold as a ring mark round its rim in
- * the shell hue, cut with warm notches while struck. Clicking a cell selects
+ * Every cell on the front, both sides of it, draws its hold as a ring mark
+ * round its rim in its side's hue: a shell cell's cut with warm notches while
+ * struck, a hive cell's with cold notches for the push back on it. Clicking a cell selects
  * it for the Inspector; the selected cell is drawn inset.
  */
 import type { Signal } from '@preact/signals';
-import { front, fullShellHold, HEART, LILITH_HEART, mapCells, notches, shellRecovery, strikes, type Cell, type GameState, type Place } from '../engine/engine';
+import { bees, front, fullShellHold, HEART, hiveFront, hiveRecovery, LILITH_HEART, mapCells, notches, pushedOn, shellRecovery, strikes, TUNING, type GameState, type Place } from '../engine/engine';
 import { cellLine } from './inspect';
 
 /** A cell's radius, centre to corner, in map units. */
@@ -57,12 +58,13 @@ const NOTCH_OUT = R * 0.94;
 const NOTCH_GAP = 14;
 
 /**
- * A front shell cell's hold, a ring round its rim from the top clockwise
- * (full ring = full hold), and the strike's notches at its head.
+ * A front cell's hold, a ring round its rim from the top clockwise (full
+ * ring = full hold), and notches at its head for the force against it ÷ its
+ * recovery: on a shell cell the strike, on a hive cell the push back. The
+ * side's hues come from the cell's class.
  */
-function Hold({ cell, at, strike }: { cell: Cell; at: string; strike: number | undefined }) {
-  const share = Math.max(0, Math.min(1, cell.hold.toNumber() / fullShellHold(at).toNumber()));
-  const count = strike === undefined ? 0 : notches(strike, shellRecovery(at));
+function Hold({ share: raw, count }: { share: number; count: number }) {
+  const share = Math.max(0, Math.min(1, raw));
   const head = share * 360 - 90;
   return (
     <>
@@ -83,7 +85,19 @@ export interface ShellMapProps {
 
 export function ShellMap({ state, selected }: ShellMapProps) {
   const onFront = new Set(front(state));
+  const hiveOnFront = hiveFront(state);
   const struck = strikes(state);
+  const recovers = hiveRecovery(bees(state).soldiers, hiveOnFront.length);
+  /** A front cell's hold mark, or null off the front. */
+  const hold = (key: string): { share: number; count: number } | null => {
+    const cell = state.map.cells[key]!;
+    if (onFront.has(key)) {
+      const strike = struck[key];
+      return { share: cell.hold.toNumber() / fullShellHold(key).toNumber(), count: strike === undefined ? 0 : notches(strike, shellRecovery(key)) };
+    }
+    if (hiveOnFront.includes(key)) return { share: cell.hold.toNumber() / TUNING.holds.hive, count: notches(pushedOn(state.map.cells, key), recovers) };
+    return null;
+  };
   return (
     <svg class="map" viewBox={VIEW} role="group" aria-label="The map">
       {PLACES.map((p) => {
@@ -92,6 +106,7 @@ export function ShellMap({ state, selected }: ShellMapProps) {
         const { x, y } = centre(p);
         const held = cell.side === 'hive';
         const hatches = cell.yield === 8 ? 2 : cell.yield === 4 ? 1 : 0;
+        const mark = hold(p.key);
         return (
           <g
             key={p.key}
@@ -113,7 +128,7 @@ export function ShellMap({ state, selected }: ShellMapProps) {
               </g>
             )}
             <Hatches count={hatches} />
-            {onFront.has(p.key) && <Hold cell={cell} at={p.key} strike={struck[p.key]} />}
+            {mark && <Hold {...mark} />}
             {selected.value === p.key && <polygon class="inset" points={INSET} />}
           </g>
         );

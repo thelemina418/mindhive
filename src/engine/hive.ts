@@ -5,7 +5,7 @@
  */
 import { D, mul, type Num } from './num';
 import { depthOf, HEART, neighbours, type Cell } from './map';
-import { strikesBy } from './front';
+import { hiveFrontOf, strikesBy } from './front';
 import { TUNING } from './tuning';
 import type { GameState } from './state';
 
@@ -79,10 +79,25 @@ function strikerPost(cells: Readonly<Record<string, Cell>>, key: string): string
 }
 
 /**
+ * Guards: `soldiers` spread evenly over the hive's front cells, by key, the
+ * first cells taking one more each while any are left over (at the Heart if
+ * the hive has no front).
+ */
+function guard(cells: Readonly<Record<string, Cell>>, soldiers: number): [string, number][] {
+  if (soldiers <= 0) return [];
+  const front = hiveFrontOf(cells);
+  if (front.length === 0) return [[HEART, soldiers]];
+  const each = Math.floor(soldiers / front.length);
+  const extra = soldiers - each * front.length;
+  return front.map((key, i): [string, number] => [key, each + (i < extra ? 1 : 0)]).filter(([, n]) => n > 0);
+}
+
+/**
  * Each cell's posted bees: workers on held cells, richest first (ties by
  * key), at most `perCell` to a cell, the rest waiting at the Heart; soldiers
- * beside the cells they strike, in proportion to each cell's share (at the
- * Heart when nothing is struck). Cells with no one posted are left out.
+ * beside the cells they strike, in proportion to each cell's share; with
+ * nothing to strike, every soldier guards the hive's front cells. Cells with
+ * no one posted are left out.
  */
 export function posts(state: GameState): Readonly<Record<string, Post>> {
   const out: Record<string, Post> = {};
@@ -98,7 +113,7 @@ export function posts(state: GameState): Readonly<Record<string, Post>> {
   if (left > 0) out[HEART] = { ...post(HEART), waiting: left };
   const struck = Object.entries(strikes(state)).map(([key, strike]) => ({ key, strike }));
   if (struck.length === 0) {
-    if (soldiers > 0) out[HEART] = { ...post(HEART), soldiers };
+    guard(state.map.cells, soldiers).forEach(([at, n]) => (out[at] = { ...post(at), soldiers: n }));
     return out;
   }
   apportion(struck, soldiers).forEach((n, i) => {

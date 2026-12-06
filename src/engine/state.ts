@@ -66,11 +66,16 @@ export interface GameState {
 /**
  * The hive's life (spec 02, The simulation): the brood, a fractional count of
  * bees, and `carry`, the milliseconds played but short of a whole one-second
- * step, kept so many small advances equal one large one.
+ * step, kept so many small advances equal one large one. `played` counts the
+ * whole steps played, and `gained` and `lost` the step at which ground last
+ * changed hands each way (null if never), for the front's word.
  */
 export interface HiveLife {
   readonly brood: number;
   readonly carry: number;
+  readonly played: number;
+  readonly gained: number | null;
+  readonly lost: number | null;
 }
 
 /**
@@ -183,5 +188,5 @@ export const initialState = (seed = 0): GameState => ({
   openingSeen: false,
   deeds: null,
   map: layOut(seed),
-  hive: { brood: TUNING.brood.start, carry: 0 },
+  hive: { brood: TUNING.brood.start, carry: 0, played: 0, gained: null, lost: null },
 });

@@ -58,11 +58,25 @@ export const TUNING = {
   harvest: { perCell: 4, honey: 0.03 },
   /**
    * The strike (spec 02): each soldier strikes `perSoldier` hold/s, and the
-   * three best front cells take `shares` of it.
+   * three best front cells take `shares` of it. Only ground the hive could
+   * hold is struck: where, judged as the hive's, the push back on it exceeds
+   * the hive's recovery there by no more than `margin` (Lilith's heart always).
    */
-  strike: { perSoldier: 1, shares: [0.6, 0.25, 0.15] as readonly number[] },
-  /** Recovery (spec 02): the shell's cells recover `shell` of their full hold per second, up to it. */
-  recovery: { shell: 0.002 },
+  strike: { perSoldier: 1, shares: [0.6, 0.25, 0.15] as readonly number[], margin: 0.1 },
+  /**
+   * Recovery (spec 02): the shell's cells recover `shell` of their full hold
+   * per second, up to it; the hive's recover `hive`/s × guard, where guard is
+   * 1 + (soldiers ÷ the hive's cells on the front) × `guard`.
+   */
+  recovery: { shell: 0.002, hive: 0.3, guard: 1 / 3 },
+  /** Push back (spec 02): each shell cell presses `base × growth^depth` hold/s (its own depth) on each hive cell beside it. */
+  pushBack: { base: 0.03, growth: 1.62 },
+  /**
+   * The front's word (spec 02), in simulated seconds: `Advancing` while ground
+   * was gained within `advancing`, `Pushed back` while lost within
+   * `pushedBack`, `Stalled` once nothing changed hands for `stalled`.
+   */
+  frontWord: { advancing: 600, pushedBack: 120, stalled: 600 },
   /**
    * Notches (spec 02, The contest): a struck cell's strike ÷ recovery up to
    * `held` cuts one, up to `slow` two, past it three.

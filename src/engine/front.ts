@@ -3,7 +3,7 @@
  * the hive's, the soldiers' strike on the best of them, and how a struck
  * cell reads against its recovery. Pure.
  */
-import { fullShellHold, LILITH_HEART, depthOf, neighbours, type Cell } from './map';
+import { fullShellHold, HEART, LILITH_HEART, depthOf, neighbours, type Cell } from './map';
 import { TUNING } from './tuning';
 import type { GameState } from './state';
 
@@ -47,11 +47,60 @@ export function strikeOn(targets: readonly Target[], soldiers: number): { key: s
   return ranked.slice(0, n).map((t, i) => ({ key: t.key, strike: total * (shares[i]! + (i === 0 ? missing : 0)) }));
 }
 
-/** The soldiers' strike per second on each cell they strike now, by `soldiers` of the hive's bees. */
+/** The soldiers' strike per second on each cell they strike now, by `soldiers` of the hive's bees: only ground the hive could hold. */
 export function strikesBy(cells: Cells, soldiers: number): Record<string, number> {
-  const targets = frontOf(cells).map((key) => ({ key, depth: depthOf(key), hold: cells[key]!.hold.toNumber() }));
+  const targets = holdableFront(cells, soldiers).map((key) => ({ key, depth: depthOf(key), hold: cells[key]!.hold.toNumber() }));
   return Object.fromEntries(strikeOn(targets, soldiers).map(({ key, strike }) => [key, strike]));
 }
+
+/** The hive's cells on the front in `cells`: every hive cell beside a shell cell, by key. */
+export function hiveFrontOf(cells: Cells): string[] {
+  return Object.keys(cells)
+    .filter((key) => cells[key]!.side === 'hive' && neighbours(key).some((n) => cells[n]?.side === 'shell'))
+    .sort(byKey);
+}
+
+/** The hive's cells on the front now. */
+export const hiveFront = (state: GameState): string[] => hiveFrontOf(state.map.cells);
+
+/** The push back a shell cell presses on each hive cell beside it, per second: `base × growth^depth`, by its own depth. */
+export const press = (key: string): number => TUNING.pushBack.base * TUNING.pushBack.growth ** depthOf(key);
+
+/** The push back per second on `key` as the hive's: the press of every shell cell beside it. */
+export const pushedOn = (cells: Cells, key: string): number =>
+  neighbours(key).reduce((sum, n) => (cells[n]?.side === 'shell' ? sum + press(n) : sum), 0);
+
+/** The hive's recovery per second on its front cells: `hive` × guard, guard 1 + (soldiers ÷ front cells) × `guard`. */
+export function hiveRecovery(soldiers: number, frontCells: number): number {
+  const { hive, guard } = TUNING.recovery;
+  return hive * (1 + (frontCells > 0 ? soldiers / frontCells : 0) * guard);
+}
+
+/** The Heart and the cells beside it: the hive never loses them. */
+export const standsFast = (key: string): boolean => key === HEART || neighbours(HEART).includes(key);
+
+/** How a front shell cell would fare as the hive's: the push back on it and the hive's recovery there. */
+export interface Judgement {
+  readonly pressed: number;
+  readonly recovers: number;
+  readonly holdable: boolean;
+}
+
+/**
+ * A front shell cell judged as if it were already the hive's, with the
+ * hive's front grown or shrunk by its taking: holdable if the push back would
+ * exceed the hive's recovery there by no more than `strike.margin`. Lilith's
+ * heart is always worth striking.
+ */
+export function judge(cells: Cells, key: string, soldiers: number): Judgement {
+  const taken = { ...cells, [key]: { ...cells[key]!, side: 'hive' as const } };
+  const pressed = pushedOn(taken, key);
+  const recovers = hiveRecovery(soldiers, hiveFrontOf(taken).length);
+  return { pressed, recovers, holdable: key === LILITH_HEART || pressed <= recovers * (1 + TUNING.strike.margin) };
+}
+
+/** The front cells the soldiers may strike: those the hive could hold once taken. */
+export const holdableFront = (cells: Cells, soldiers: number): string[] => frontOf(cells).filter((key) => judge(cells, key, soldiers).holdable);
 
 /** A shell cell's recovery per second: `recovery.shell` of its full hold. */
 export const shellRecovery = (key: string): number => TUNING.recovery.shell * fullShellHold(key).toNumber();
@@ -70,6 +119,23 @@ export function notches(strike: number, recovery: number): 0 | 1 | 2 | 3 {
 export function fallsIn(hold: number, strike: number, recovery: number): number | null {
   if (strike <= recovery) return hold <= strike ? 1 : null;
   return Math.max(1, Math.ceil((hold - recovery) / (strike - recovery)));
+}
+
+/** The front's word (spec 02, Drawing it). */
+export type FrontWord = 'Advancing' | 'Pushed back' | 'Holding' | 'Stalled';
+
+/**
+ * The front read as one word over simulated time: `Advancing` while ground
+ * was gained within `advancing`, else `Pushed back` while lost within
+ * `pushedBack`, else `Stalled` once nothing changed hands (nor the game
+ * began) within `stalled`, else `Holding`.
+ */
+export function frontWord(state: GameState): FrontWord {
+  const { played, gained, lost } = state.hive;
+  const w = TUNING.frontWord;
+  if (gained !== null && played - gained < w.advancing) return 'Advancing';
+  if (lost !== null && played - lost < w.pushedBack) return 'Pushed back';
+  return played - Math.max(gained ?? 0, lost ?? 0) >= w.stalled ? 'Stalled' : 'Holding';
 }
 
 /** True once the hive has taken Lilith's heart: the simulation stops there. */

@@ -32,7 +32,7 @@ describe('version 2 of the save: the map', () => {
   it('round-trips a map exactly, holds included', () => {
     const state = { ...played, map: initialState(99).map };
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(3);
+    expect(JSON.parse(text).version).toBe(4);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
@@ -59,19 +59,36 @@ describe('version 3 of the save: the hive’s life', () => {
   };
 
   it('migrates a version 2 save to a fresh brood of 20 bees', () => {
-    expect(createSaveStore(fakeStorage({ [KEY]: v2() })).load()).toEqual({ ...played, hive: { brood: 20, carry: 0 } });
+    expect(createSaveStore(fakeStorage({ [KEY]: v2() })).load()).toEqual({ ...played, hive: initialState().hive });
   });
 
   it('round-trips the brood and the carried remainder exactly', () => {
-    const state = { ...played, hive: { brood: 61.25, carry: 420 } };
+    const state = { ...played, hive: { brood: 61.25, carry: 420, played: 900, gained: 300, lost: null } };
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
   it('refuses a hive life of the wrong shape', () => {
-    for (const hive of [{ brood: -1, carry: 0 }, { brood: 20, carry: 1000 }, { brood: 20, carry: 0.5 }, { brood: Number.NaN, carry: 0 }]) {
-      const text = JSON.stringify({ format: 'hive', version: 3, revision: 1, savedAt: 0, state: encode({ ...initialState(), hive }) });
+    const ok = { played: 0, gained: null, lost: null };
+    const wrong = [
+      { brood: -1, carry: 0, ...ok },
+      { brood: 20, carry: 1000, ...ok },
+      { brood: 20, carry: 0.5, ...ok },
+      { brood: Number.NaN, carry: 0, ...ok },
+      { brood: 20, carry: 0, played: 1.5, gained: null, lost: null },
+      { brood: 20, carry: 0, played: 10, gained: 11, lost: null },
+      { brood: 20, carry: 0, played: 10, gained: null, lost: -1 },
+    ];
+    for (const hive of wrong) {
+      const text = JSON.stringify({ format: 'hive', version: 4, revision: 1, savedAt: 0, state: encode({ ...initialState(), hive }) });
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
     }
+  });
+});
+
+describe('version 4 of the save: the front’s word', () => {
+  it('migrates a version 3 save to nothing played, no ground gained or lost', () => {
+    const v3 = JSON.stringify({ format: 'hive', version: 3, revision: 1, savedAt: 0, state: encode({ ...played, hive: { brood: 61.25, carry: 420 } }) });
+    expect(createSaveStore(fakeStorage({ [KEY]: v3 })).load()).toEqual({ ...played, hive: { brood: 61.25, carry: 420, played: 0, gained: null, lost: null } });
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, bees, cellHoneyRate, honeyRate, initialState, posts, type GameState } from './engine';
+import { advance, bees, cellHoneyRate, HEART, honeyRate, initialState, neighbours, posts, type GameState } from './engine';
 import { D } from './num';
 import { budget } from '../test-budget';
 
@@ -15,6 +15,7 @@ describe('the hive plays itself (spec 02, The simulation)', () => {
     }
     expect(bees(s).total).toBeGreaterThan(start);
     expect(honeyRate(s).toNumber()).toBeGreaterThan(0);
+    for (const key of [HEART, ...neighbours(HEART)]) expect(s.map.cells[key]!.side).toBe('hive');
   });
 });
 
@@ -84,7 +85,7 @@ describe('posts (spec 02, Posts)', () => {
         calm++;
         const before = posts(s);
         const after = posts(next);
-        for (const [key, p] of Object.entries(before)) expect(after[key]!.workers).toBeGreaterThanOrEqual(p.workers);
+        for (const [key, p] of Object.entries(before)) expect(after[key]?.workers ?? 0).toBeGreaterThanOrEqual(p.workers);
       }
       s = next;
     }
