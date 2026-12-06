@@ -162,3 +162,36 @@ describe('the strength panel (spec 05, UI)', () => {
     expect(grimoireTitles(app.root)).toEqual(expect.arrayContaining(['Strength', 'Brood', 'Stingers', 'Wax']));
   });
 });
+
+const plan = (root: Element) => root.querySelector('[aria-label="Build plan"]');
+const allowanceLine = (root: Element) => text(plan(root)?.querySelector('.allowance .name')?.parentElement);
+const pointButton = (root: Element) => plan(root)?.querySelector<HTMLButtonElement>('button[aria-label^="Allowance point,"]') ?? null;
+
+describe('the allowance point (spec 05, UI)', () => {
+  it('sits beside the allowance readout once strength shows, its price on its button', () => {
+    const app = play();
+    app.session(10);
+    // About 240 honey: the build plan shows, strength doesn't, and nor does the point.
+    expect(plan(app.root)).not.toBeNull();
+    expect(pointButton(app.root)).toBeNull();
+    app.session(40);
+    const button = pointButton(app.root)!;
+    expect(text(button)).toBe('1 500 honey');
+    expect(button.getAttribute('aria-label')).toBe('Allowance point, 1\u2009500 honey');
+    expect(button.disabled).toBe(false);
+  });
+
+  it('raises the allowance from 3 to 4 when clicked, and is disabled in focus', () => {
+    const app = play();
+    app.session(50);
+    expect(allowanceLine(app.root)).toMatch(/^Allowance · 0 of 3/);
+    pointButton(app.root)!.click();
+    app.pass(16);
+    expect(app.host.state.value.strength.points).toBe(1);
+    expect(allowanceLine(app.root)).toMatch(/^Allowance · 0 of 4/);
+    expect(text(pointButton(app.root))).toBe('4 500 honey');
+    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 50 * MIN + 16 });
+    app.pass(16);
+    expect(pointButton(app.root)!.disabled).toBe(true);
+  });
+});

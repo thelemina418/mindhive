@@ -71,7 +71,7 @@ The hive putting the build plan's next building onto ground it holds, during a s
 _Avoid_: Placement (the player's act in tending), spawn, build
 
 **Allowance**:
-The budget of points that the hive's standing buildings may cost in all. A rarer building costs more of it. One budget for now; categories come with planets (chunk 07).
+The budget of points that the hive's standing buildings may cost in all. A rarer building costs more of it. Its base is fixed; points are also bought with honey within an attempt, one at a time, each costing more than the last, and a swarm clears them. One budget for now; categories come with planets (chunk 07).
 _Avoid_: Slots, cap, supply, inventory
 
 **Strength**:

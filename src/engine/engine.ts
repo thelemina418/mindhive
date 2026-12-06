@@ -14,7 +14,7 @@ import { setCastes, setPush } from './orders';
 import { setRally } from './rally';
 import { editPlan } from './plan-edits';
 import { moveBuilding, takeDown } from './building-moves';
-import { buyLevel } from './buying';
+import { buyLevel, buyPoint } from './buying';
 import type { Action } from './action';
 import type { GameState, Mode } from './state';
 
@@ -111,6 +111,8 @@ export function apply(state: GameState, action: Action): GameState {
       return takeDown(state, action.cell);
     case 'buyLevel':
       return buyLevel(state, action.kind);
+    case 'buyPoint':
+      return buyPoint(state);
   }
 }
 

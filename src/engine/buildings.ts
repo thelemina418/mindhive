@@ -8,6 +8,7 @@ import { gte, type Num } from './num';
 import { HEART, type Cell } from './map';
 import { fortCovers, hiveFrontOf, pushedOn } from './front';
 import { byRally } from './rally';
+import { allowanceTotal } from './strength';
 import { TUNING } from './tuning';
 import { BUILDING_KINDS, type BuildingKind, type Buildings, type BuildPlan, type ByKind, type GameState } from './state';
 
@@ -20,8 +21,8 @@ export const points = (kind: BuildingKind): number => TUNING[kind].points;
 /** The points the standing `buildings` cost in all. */
 export const pointsUsed = (buildings: Buildings): number => Object.values(buildings).reduce((n, kind) => n + points(kind), 0);
 
-/** The allowance (spec 04, Buildings): the points standing buildings cost, and the budget, one in this chunk. */
-export const allowance = (state: GameState): { used: number; total: number } => ({ used: pointsUsed(state.buildings), total: TUNING.allowance });
+/** The allowance (spec 04, Buildings; spec 05): the points standing buildings cost, and the budget, its base plus the points bought. */
+export const allowance = (state: GameState): { used: number; total: number } => ({ used: pointsUsed(state.buildings), total: allowanceTotal(state.strength) });
 
 /** All of a count by kind. */
 export const total = (counts: ByKind): number => BUILDING_KINDS.reduce((n, kind) => n + counts[kind], 0);
@@ -77,12 +78,12 @@ export const deploySite = (state: GameState, kind: BuildingKind): string | null 
 
 /**
  * The plan's next kind, when the hive can pay its honey and its points are
- * free; null while the plan waits on it for either, or is empty. Where it
- * stands is `siteOn`'s to say.
+ * free of the allowance's `total`; null while the plan waits on it for
+ * either, or is empty. Where it stands is `siteOn`'s to say.
  */
-export function ready(plan: BuildPlan, used: number, honey: Num): BuildingKind | null {
+export function ready(plan: BuildPlan, used: number, total: number, honey: Num): BuildingKind | null {
   const kind = plan.kinds[plan.next];
-  if (kind === undefined || used + points(kind) > TUNING.allowance || !gte(honey, price(kind))) return null;
+  if (kind === undefined || used + points(kind) > total || !gte(honey, price(kind))) return null;
   return kind;
 }
 

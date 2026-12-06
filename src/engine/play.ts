@@ -14,7 +14,7 @@ import { advancePlan, points, pointsUsed, price, ready, siteOn } from './buildin
 import { castes, harvestOrder, harvestRate, hatchRate, hatchSoldiers } from './hive';
 import { fallen, frontOf, heldRecovery, hiveFrontOf, hiveRecovery, pushedOn, pushKey, shellRecovery, standsFast, strikableFront, strikeOn, type FrontCell, type PushKey } from './front';
 import { depthOf, fullShellHold, LILITH_HEART, type Cell } from './map';
-import { strengthFactor, strikePerSoldier } from './strength';
+import { allowanceTotal, strengthFactor, strikePerSoldier } from './strength';
 import { TUNING } from './tuning';
 import type { Buildings, GameState } from './state';
 
@@ -89,6 +89,7 @@ export function play(state: GameState, seconds: number): GameState {
   // Strength changes only in tending, so between calls: read once here, it holds for the whole play.
   const each = strikePerSoldier(state.strength);
   const wax = strengthFactor(state.strength, 'wax');
+  const budget = allowanceTotal(state.strength);
   let { brood, soldierBrood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
   let honey = state.honey;
   let { deployed, buildingsLost } = state.hive;
@@ -185,7 +186,7 @@ export function play(state: GameState, seconds: number): GameState {
       survey();
     }
     // Deployment, at most one a step: the plan's next kind, once its honey and points are free and it has a site.
-    const kind = ready(plan, used, honey);
+    const kind = ready(plan, used, budget, honey);
     if (kind === null) continue;
     if (site === undefined) site = siteOn(cells, buildings, kind, state.orders.rally);
     if (site === null) continue;
