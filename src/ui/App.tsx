@@ -1,11 +1,14 @@
-import type { ReadonlySignal, Signal } from '@preact/signals';
-import type { Action, GameState } from '../engine/engine';
+import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
+import { useEffect } from 'preact/hooks';
+import { waitsFor, type Action, type GameState } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { inspectorLines, ledgerLines } from './inspect';
 import { ShellMap } from './ShellMap';
 import { localDayKey } from './host';
 import { SaveControls } from './SaveControls';
+import { SessionBar } from './SessionBar';
+import { listenForSheetDismissal, type BeginDraft } from './BeginFocusDialog';
 
 /** The view on screen: the hive, or the Almanac once disclosed. */
 export type View = 'hive' | 'almanac';
@@ -26,17 +29,25 @@ export interface AppProps {
 export const showsAlmanac = (s: GameState): boolean => s.history.length > 0 || s.habits.length > 0;
 
 /**
- * The screen: the ledger, the map of the hive and Lilith with the Inspector
- * beneath it once a cell is clicked, the Almanac once disclosed, and the save controls, which also take a save
- * exported from the game as built (ADR 0017).
+ * The screen: the session bar, the ledger, the map of the hive and Lilith
+ * with the Inspector beneath it once a cell is clicked, the Almanac once
+ * disclosed, and the save controls, which also take a save exported from the
+ * game as built (ADR 0017). Outside tending the hive is on screen, and every
+ * tending control is drawn disabled: the map, ledger and Inspector stay live.
  */
 export function App({ state, dispatch, now, wall = now, view, selected, saves }: AppProps) {
   const s = state.value;
+  // The Begin focus sheet's draft while it is open: UI state, never saved.
+  const begin = useSignal<BeginDraft | null>(null);
+  useEffect(() => listenForSheetDismissal(document, begin), [begin]);
+  // The tending controls wait, as the plan does, for the end of focus or a breather.
+  const tending = waitsFor(s, 'setPlan') === null;
   const almanac = showsAlmanac(s);
-  const screen = almanac ? view.value : 'hive';
+  const screen = almanac && tending ? view.value : 'hive';
   const ledger = ledgerLines(s);
   return (
     <div class="screen">
+      <SessionBar state={s} dispatch={dispatch} now={now} begin={begin} />
       <header class="top">
         <div class="ledgers">
           <p class="ledger">
@@ -51,10 +62,10 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
         </div>
         {almanac && (
           <nav class="views" aria-label="Views">
-            <button type="button" aria-pressed={screen === 'hive'} onClick={() => (view.value = 'hive')}>
+            <button type="button" disabled={!tending} aria-pressed={screen === 'hive'} onClick={() => (view.value = 'hive')}>
               Hive
             </button>
-            <button type="button" aria-pressed={screen === 'almanac'} onClick={() => (view.value = 'almanac')}>
+            <button type="button" disabled={!tending} aria-pressed={screen === 'almanac'} onClick={() => (view.value = 'almanac')}>
               Almanac
             </button>
           </nav>
@@ -77,7 +88,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
             </aside>
           )}
           <footer class="hive-foot">
-            <SaveControls {...saves} />
+            <SaveControls {...saves} disabled={!tending} />
           </footer>
         </main>
       )}

@@ -6,12 +6,26 @@ import { advanceTo, apply, initialState } from '../engine/engine';
 const writing = () => apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
 
 describe('host', () => {
-  it('plays the hive for the wall-clock time the page is open in tending, crediting nothing', () => {
+  it('plays nothing while the page is open in tending: the hive is frozen', () => {
     const host = createHost(writing(), 0);
-    host.frame(60_000);
+    const before = host.state.value;
+    host.frame(3_600_000);
     expect(host.state.value.credited).toBe(0);
-    // 260 workers, 4 posted on each of the hive's 4 cells.
-    expect(host.state.value.honey.toNumber()).toBeCloseTo(60 * 16 * 0.03, 6);
+    expect(host.state.value.honey.toNumber()).toBe(0);
+    expect(host.state.value.hive).toEqual(before.hive);
+    expect(host.state.value.map).toEqual(before.map);
+  });
+
+  it('plays nothing for an hour of a paused session left open', () => {
+    const host = createHost(writing(), 0);
+    host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    host.dispatch({ type: 'pause', at: 60_000 });
+    const paused = host.state.value;
+    host.frame(30 * 60_000);
+    host.frame(3_660_000);
+    expect(host.state.value.honey.eq(paused.honey)).toBe(true);
+    expect(host.state.value.hive).toEqual(paused.hive);
+    expect(host.state.value.credited).toBe(60);
   });
 
   it('plays a focus session once, as the engine does, not again for the page being open', () => {

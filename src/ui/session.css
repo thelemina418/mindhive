@@ -1,0 +1,249 @@
+/* The session bar and the Begin focus sheet (spec 03), recovered from the game as built's. Imported after layout.css; tokens are on :root in style.css. */
+
+/* The bar's one row: the plan or the clock, then the main action, at a fixed height, so nothing beneath it moves. */
+.session-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--ground);
+}
+
+.bar-row {
+  position: relative;
+  box-sizing: border-box;
+  height: 3.5rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: 'plan clock main';
+  align-items: center;
+  column-gap: 0.5rem;
+  padding: 0 1rem;
+}
+
+/* The bar's edge: a faint engraved rule. */
+.bar-row::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-top: 1px solid var(--gold);
+  opacity: 0.2;
+}
+
+.session-bar p {
+  margin: 0;
+}
+
+.bar-row button {
+  white-space: nowrap;
+}
+
+/* The plan in tending, in the label size: it yields before the controls move. */
+.session-bar .plan {
+  grid-area: plan;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  opacity: 0.72;
+}
+
+/* In focus the clock is the pause control and the largest text on the screen: no box, an engraved mark beside the digits, a 44px hit area. */
+button.clock {
+  grid-area: clock;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0 0.25rem;
+  border-color: transparent;
+  font-size: 2.25rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hover and press deepen the mark's line rather than draw a box. */
+button.clock:hover,
+button.clock:active {
+  box-shadow: none;
+}
+
+button.clock:hover .mark {
+  stroke-width: 1.6;
+}
+
+.clock .mark {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.bar-main {
+  grid-area: main;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* Begin focus and its ▾, which drops the sheet to change the plan, as one pair. */
+.bar-main .begin {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.bar-main .plan-toggle {
+  min-width: 2.75rem;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+/* The honesty question takes the whole row until it is answered, its answers on one line. */
+.session-bar .honesty {
+  grid-column: 1 / -1;
+  justify-self: center;
+  white-space: nowrap;
+}
+
+/* The Begin focus sheet, dropped from the bar over the map. */
+.session-bar .sheet {
+  position: absolute;
+  top: 100%;
+  right: 1rem;
+  left: 1rem;
+  z-index: 3;
+}
+
+/*
+ * The sheet: a thin gold rule around it, a form on a grid, the labels in one
+ * column and their controls aligned in the next; then a faint rule and the
+ * actions at the right.
+ */
+.begin-focus {
+  box-sizing: border-box;
+  width: 29rem;
+  max-width: 100%;
+  margin-left: auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 1rem;
+  border: 1px solid var(--gold);
+  background: var(--ground);
+}
+
+.begin-focus .label {
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  opacity: 0.72;
+}
+
+.begin-focus .field {
+  display: contents;
+}
+
+.begin-focus .field > .label {
+  align-self: start;
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+}
+
+.begin-focus .control {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.begin-focus .control > select,
+.begin-focus .control > input {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.begin-focus .new-habit > select {
+  flex: 0 1 auto;
+}
+
+.begin-focus .control > button {
+  min-height: 2rem;
+}
+
+/* The lengths: one segmented row, every segment the same width, the rules between them shared. */
+.begin-focus .segments {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.begin-focus .segments button {
+  min-height: 2rem;
+  padding: 0.2rem 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.begin-focus .segments button + button {
+  margin-left: -1px;
+}
+
+/* The chosen length: an engraved double rule. */
+.begin-focus .segments button[aria-pressed='true'] {
+  position: relative;
+  border: 3px double var(--gold);
+  padding: calc(0.2rem - 2px) calc(0.25rem - 2px);
+}
+
+.begin-focus .custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.begin-focus .custom input {
+  width: 4.5rem;
+  text-align: right;
+}
+
+/* Why Begin waits: one quiet line under the name. */
+.begin-focus .refusal {
+  flex: 1 1 100%;
+  font-size: 0.8rem;
+  opacity: 0.72;
+}
+
+.begin-focus .begin-actions {
+  grid-column: 1 / -1;
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  padding-top: 1rem;
+}
+
+.begin-focus .begin-actions::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--gold);
+  opacity: 0.3;
+}
+
+.begin-focus .begin-actions button {
+  min-height: 2rem;
+}
+
+.begin-focus .begin-actions .primary {
+  min-width: 6rem;
+}
