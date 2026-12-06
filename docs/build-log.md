@@ -4167,3 +4167,24 @@ The two misses are expected until the plain player buys (#258): honey piles with
 - **The Inspector writes wax's factor to two places at most** (`wax ×2.25`, `wax ×3.38`), shown only once a level is held.
 
 Pace: this ticket changes `play`, but the plain player buys nothing yet, so the brood and wax factors stay ×1. No times moved: `npm run pace -- --hours 10`, diffed against `t3/implement-issue-253` with #257 merged, differs only in two lines, because brood and wax are now on sale. **Levels a tending could afford** rises from `3 · 4 · 4 · 5 · 5 · 5 · 5 · 5 · 6 · 6 · 6 · 6` to `6 · 8 · 10 · 11 · 12 · 12 · 13 · 13 · 14 · 15 · 15 · 15` (honey that piles up unspent now covers three cheap first levels), and **Levels bought by kind** and **Never bought** list all three kinds. The pins wait for #258; `run.pace.test.ts`'s targets miss Lilith's fall and the afford guardrail, as they did before this ticket. #257's fast tests (`format.test.ts`, `run.test.ts`'s `couldAfford`) are updated for three kinds on sale. `npm run measure -- --record` passes (seed 5, 10 minutes at ×30).
+
+### #256 Strength 05: Allowance points bought with honey
+
+**Built**
+- **The point's rules** (`src/engine/strength.ts`): `pointPrice(strength)` (`point.price × point.growth^points`, rounded to whole honey: 1 500, 4 500, 13 500) and `allowanceTotal(strength)` (`TUNING.allowance` plus the points bought).
+- **The allowance** (`buildings.ts`): `allowance(state)`'s `total` and so `planReadout`'s `0 of 4` read `allowanceTotal`. `ready(plan, used, total, honey)` takes the total, and `play` reads it once at its start with the stingers and wax, so a waiting plan deploys into a bought point in the next played second it can pay.
+- **Buying** (`buying.ts`): `mayBuyPoint`, `buyPoint`, and `strengthReadout`'s `point` (`PointReadout`: `{ bought, price, affordable }`). `showsStrength` counts the point's price among the cheapest purchase's (it is never the cheapest at these prices; a bought point already kept the panel).
+- **The action** `buyPoint`, with its `permits` rule: waits for focus and breathers (`TENDING`), refused unless `mayBuyPoint`.
+- **The UI** (`BuildPlan.tsx`, `buildings.css`): once `showsStrength` holds, the point's button sits in the allowance line, `Allowance · 0 of 3 [1 500 honey]`, accessible name `Allowance point, 1 500 honey`, drawn disabled by `permits`.
+- **The pace runner** (`src/pace/run.ts`): `purchases(state)` lists the point after the kinds, with its `buyPoint` action, so `couldAfford` (and #258's buying) see it.
+- **The Grimoire**: Allowance's entry says points are bought with honey beside it, each dearer than the last, lasting until the swarm.
+- **Docs**: `GLOSSARY.md`'s **Allowance**: points are also bought with honey within an attempt, and a swarm clears them.
+- **Tests**: `src/engine/strength-points.test.ts` (buying, the price's growth, refusal, waits, frozen tending, a waiting plan deploying into a bought point, the readout, disclosure), `src/save/migrations.test.ts` (a round trip keeps the points; the v8 migration's no points was #254's), `src/ui/strength.test.tsx` (the button appears with strength, a click raises `Allowance · 0 of 3` to `0 of 4`, disabled in focus), `src/pace/run.test.ts` (`couldAfford` counts the point).
+
+**Improvised**
+- **The point's button sits inside the build plan's allowance line**, not in the strength panel: the spec puts it beside the readout it raises. Its text is the price alone, as the strength panel's buttons are.
+- **`ready` takes the allowance's total as an argument** rather than the `Strength`: `buildings.ts`'s deployment rule stays free of strength's rules, as `front.ts` does for wax.
+- **The point is last in `purchases`**, after the kinds, so a tie at the same price (brood's second level and the first point, both 1 500) goes to the kind, the readout's order.
+- **`Never bought` in the pace report still lists kinds only**: the line reads `allowance points 0` beside them, and whether an unbought point is a guardrail miss is #258's to judge.
+
+Pace: this ticket changes `play` (the allowance it deploys into), but the plain player buys nothing yet, so the allowance stays 3. No times moved: `npm run pace -- --hours 10`, diffed against `t3/implement-issue-253`, differs in one line, because the point is now on sale: **Levels a tending could afford** rises from `6 · 8 · 10 · 11 · 12 · 12 · 13 · 13 · 14 · 15 · 15 · 15` to `6 · 9 · 11 · 12 · 13 · 14 · 15 · 15 · 16 · 17 · 17 · 18`. The pins wait for #258; `run.pace.test.ts`'s targets miss Lilith's fall and the afford guardrail, as they did before this ticket.

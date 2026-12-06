@@ -48,4 +48,6 @@ export type Action =
   /** The building on `cell` taken down: its points freed, no honey back. */
   | { readonly type: 'takeDown'; readonly cell: string; readonly at: number }
   /** One level of a strength kind bought with honey: its price paid, the kind raised by one (spec 05). */
-  | { readonly type: 'buyLevel'; readonly kind: StrengthKind; readonly at: number };
+  | { readonly type: 'buyLevel'; readonly kind: StrengthKind; readonly at: number }
+  /** One allowance point bought with honey: its price paid, the allowance raised by one (spec 05). */
+  | { readonly type: 'buyPoint'; readonly at: number };

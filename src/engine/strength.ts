@@ -18,3 +18,9 @@ export const levelPrice = (strength: Strength, kind: StrengthKind): number => {
 
 /** Each soldier's strike per second with `strength`'s stingers: `strike.perSoldier × factor^level`. */
 export const strikePerSoldier = (strength: Strength): number => TUNING.strike.perSoldier * strengthFactor(strength, 'stingers');
+
+/** The honey the next allowance point costs: `price × growth^bought`, rounded to whole honey. */
+export const pointPrice = (strength: Strength): number => Math.round(TUNING.strength.point.price * TUNING.strength.point.growth ** strength.points);
+
+/** The allowance with `strength`'s bought points: the base (`TUNING.allowance`) plus each point bought. */
+export const allowanceTotal = (strength: Strength): number => TUNING.allowance + strength.points;

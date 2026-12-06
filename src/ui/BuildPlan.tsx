@@ -2,12 +2,14 @@
  * The build plan panel (spec 04, UI), shown once the first building can be
  * afforded (`showsBuildPlan`): it renders `planReadout`, the plan's kinds in
  * order, each with its price and points, the next one marked inset, and the
- * allowance readout.
+ * allowance readout. Once strength shows (`showsStrength`, spec 05), the next
+ * allowance point's price sits on its button beside that readout.
  * Each kind can be moved earlier or later or removed, and a kind added to
  * the end. Every control asks `permits`, so all are drawn disabled in focus
  * and breathers, as is any edit that would change nothing.
  */
-import { BUILDING_KINDS, permits, planReadout, type Action, type GameState, type Intent } from '../engine/engine';
+import { BUILDING_KINDS, permits, planReadout, showsStrength, strengthReadout, type Action, type GameState, type Intent } from '../engine/engine';
+import { D, fmt } from '../engine/num';
 import { sender } from './send';
 
 export interface BuildPlanProps {
@@ -52,7 +54,14 @@ export function BuildPlan({ state: s, dispatch, now }: BuildPlanProps) {
       </span>
       <p class="allowance">
         <span class="name">Allowance</span> · <span class="value">{plan.allowance}</span>
+        {showsStrength(s) && <Point state={s} control={control} />}
       </p>
     </section>
   );
+}
+
+/** The next allowance point's button, its price on it (spec 05, UI). */
+function Point({ state, control }: { state: GameState; control: (intent: Intent, label: string, mark: string) => preact.JSX.Element }) {
+  const price = `${fmt(D(strengthReadout(state).point.price))} honey`;
+  return control({ type: 'buyPoint' }, `Allowance point, ${price}`, price);
 }

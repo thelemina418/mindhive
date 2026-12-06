@@ -301,6 +301,14 @@ describe('version 8 of the save: strength', () => {
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
+  it('round-trips the allowance points bought exactly', () => {
+    const at = 50 * MIN;
+    const state = acted(saved(50), { type: 'buyPoint', at });
+    expect(state.strength.points).toBe(1);
+    const text = createSaveStore(fakeStorage()).exportText(state);
+    expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
+  });
+
   it('refuses strength of the wrong shape', () => {
     const fresh = initialState();
     const levels = fresh.strength.levels;

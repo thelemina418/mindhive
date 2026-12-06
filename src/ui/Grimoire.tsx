@@ -94,7 +94,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Allowance: {
     title: 'Allowance',
-    body: [`The points standing buildings may cost in all: ${TUNING.allowance} for now. A rarer kind costs more. While the plan’s next kind would cost more than is free, it waits.`],
+    body: [`The points standing buildings may cost in all: ${TUNING.allowance}, and one more for each point bought with honey beside it. Each point bought costs more than the last, and lasts until the swarm. A rarer kind costs more. While the plan’s next kind would cost more than is free, it waits.`],
   },
   Strength: {
     title: 'Strength',

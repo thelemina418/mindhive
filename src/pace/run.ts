@@ -151,13 +151,17 @@ export interface Purchase {
 
 /**
  * What tending may buy now, from `strengthReadout` (spec 05, Engine): each
- * purchase on sale. Every purchase the readout offers belongs here (#256 adds
- * the allowance point), so the could-afford count and the plain player's
- * buying see them all.
+ * kind's next level, then the next allowance point. Every purchase the
+ * readout offers belongs here, so the could-afford count and the plain
+ * player's buying see them all.
  */
 export function purchases(state: GameState): Purchase[] {
   const at = state.clock!;
-  return strengthReadout(state).kinds.map(({ kind, price, affordable }) => ({ price, affordable, action: { type: 'buyLevel', kind, at } }));
+  const { kinds, point } = strengthReadout(state);
+  return [
+    ...kinds.map(({ kind, price, affordable }): Purchase => ({ price, affordable, action: { type: 'buyLevel', kind, at } })),
+    { price: point.price, affordable: point.affordable, action: { type: 'buyPoint', at } },
+  ];
 }
 
 /**
