@@ -84,9 +84,13 @@ An entry for a re-derivation (the one ticket per spec that owns it) adds:
 
 Review fixes go under the ticket's entry as **Review fixes**, one bullet each.
 
-## Checking layout
+## Checking in a real browser
 
-Tests run in happy-dom, which lays nothing out. The game as built's `npm run measure` went with it (spec 01); chunk 02 brings a layout check back with the map. Until then, check a viewport criterion by eye: run `npm run dev` and open it over the tailnet.
+Tests run in happy-dom, which neither lays out nor animates. `npm run measure -- --record` plays a fresh hive in Chromium and checks the glance (spec 02, Acceptance): it builds a development build into a temporary directory, serves it on 127.0.0.1, records 10 minutes of play at `?speed=30` (20 seconds), sampling the map's data attributes every frame, and fails if a dot moves more than one cell between frames or a struck cell is drawn without notches. It exits 0 on a pass; on a failure it prints the frame, the dot or cell, and what was seen. `--minutes`, `--speed` and `--seed` (default 5) change the run. It needs Playwright's Chromium (`npx playwright install chromium`) or `MEASURE_CHROMIUM=/usr/bin/chromium`, and cleans up its server, browser and build on exit.
+
+**Run it** after a change to how the map draws its bees or front (`src/ui/ShellMap.tsx`, `src/ui/flock.ts`, the map's CSS), to what they draw from (`posts`, `strikes`, `notches`, the front), or to the host's clock (`src/main.tsx`, `src/ui/speed.ts`), and before opening a spec's PR to master. It is not in CI. If you rename a data attribute it reads (`circle.bee[data-dot][data-at]`, `[data-cell][data-struck]` and its `.notch` strokes), change `scripts/measure-page.ts` with it.
+
+The layout half of the game as built's `npm run measure` (viewports, regions, overlaps) went with it (spec 01). Until a layout check comes back, check a viewport criterion by eye: run `npm run dev` and open it over the tailnet.
 
 ## A shared machine
 

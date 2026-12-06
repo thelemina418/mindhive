@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
-import { HEART, initialState, type GameState } from '../engine/engine';
+import { HEART, initialState, strikes, type GameState } from '../engine/engine';
 
 /** Draws the App for a state that can change, on a wall clock the test sets (ms). */
 function draw(first: GameState) {
@@ -78,5 +78,15 @@ describe('bees on the map (spec 02, Bees)', () => {
     expect(root.querySelector('[data-cell="-1,2"]')!.getAttribute('data-notches')).toBe('3');
     expect(root.querySelector('[data-cell="0,2"]')!.getAttribute('data-notches')).toBe('0');
     expect(root.querySelector(`[data-cell="${HEART}"]`)!.getAttribute('data-notches')).toBe('0');
+  });
+
+  it('marks each cell the hive strikes now, and no other', () => {
+    const state = initialState(11);
+    const { root } = draw(state);
+    const struck = [...root.querySelectorAll<SVGElement>('[data-struck]')].map((g) => g.dataset.cell).sort();
+    expect(struck).toEqual(Object.keys(strikes(state)).filter((k) => strikes(state)[k]! > 0).sort());
+    expect(struck.length).toBeGreaterThan(0);
+    // A hive cell notched for the push back on it is not struck.
+    expect(root.querySelector(`[data-cell="${HEART}"]`)!.hasAttribute('data-struck')).toBe(false);
   });
 });
