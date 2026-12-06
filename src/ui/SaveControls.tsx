@@ -15,15 +15,13 @@ export interface SaveControlsProps {
   importText: (text: string) => true | Refusal;
   /** Starts a new game over the save, back to the Opening. */
   clearSave?: () => void;
-  /** Drawn disabled outside tending: the save waits for the end of focus or a breather. */
-  disabled?: boolean;
 }
 
 /**
  * Export and import of the save as text, folded away until opened, and Clear
  * save behind a confirmation that offers to export first.
  */
-export function SaveControls({ exportText, importText, clearSave, disabled = false }: SaveControlsProps) {
+export function SaveControls({ exportText, importText, clearSave }: SaveControlsProps) {
   const [text, setText] = useState('');
   const [refused, setRefused] = useState<Refusal | null>(null);
   const [clearing, setClearing] = useState(false);
@@ -34,7 +32,7 @@ export function SaveControls({ exportText, importText, clearSave, disabled = fal
       <textarea
         aria-label="Save text"
         rows={4}
-        disabled={disabled}
+       
         value={text}
         onInput={(e) => {
           setText(e.currentTarget.value);
@@ -42,12 +40,12 @@ export function SaveControls({ exportText, importText, clearSave, disabled = fal
         }}
       />
       <div>
-        <button type="button" disabled={disabled} onClick={() => setText(exportText())}>
+        <button type="button" onClick={() => setText(exportText())}>
           Export
         </button>
         <button
           type="button"
-          disabled={disabled}
+         
           onClick={() => {
             const result = importText(text);
             setRefused(result === true ? null : result);
@@ -59,7 +57,7 @@ export function SaveControls({ exportText, importText, clearSave, disabled = fal
       </div>
       {clearSave && !clearing && (
         <div>
-          <button type="button" class="quiet" disabled={disabled} onClick={() => setClearing(true)}>
+          <button type="button" class="quiet" onClick={() => setClearing(true)}>
             Clear save
           </button>
         </div>
@@ -69,13 +67,13 @@ export function SaveControls({ exportText, importText, clearSave, disabled = fal
         <div class="clear-save" role="alertdialog" aria-labelledby="clear-save-question">
           <p id="clear-save-question">Clear the save and start a new game? This cannot be undone.</p>
           <div>
-            <button type="button" disabled={disabled} onClick={() => setText(exportText())}>
+            <button type="button" onClick={() => setText(exportText())}>
               Export first
             </button>
             <button
               type="button"
               class="confirm"
-              disabled={disabled}
+             
               onClick={() => {
                 setClearing(false);
                 setText('');

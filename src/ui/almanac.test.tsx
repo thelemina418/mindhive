@@ -118,7 +118,7 @@ describe('the Almanac’s history (spec 03, Almanac)', () => {
 
 describe('an imported save of the game as built (ADR 0017)', () => {
   /** The fixture as the store imports it, its Opening seen. */
-  const imported = (): GameState => ({ ...importBuilt(JSON.parse(BUILT_V30)), openingSeen: true });
+  const imported = (): GameState => acted(importBuilt(JSON.parse(BUILT_V30)), { type: 'seeOpening', at: 0 });
 
   it('shows its habits with the totals the game as built showed, and its intention', () => {
     const { root } = almanacOf(imported());

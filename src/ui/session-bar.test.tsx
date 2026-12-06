@@ -169,7 +169,10 @@ describe('the focus screen (spec 03, Focus session)', () => {
   it('enables nothing but the clock (pause) and End, the Almanac disclosed or not', async () => {
     const app = await focusing('25');
     expect(enabled(app.root)).toEqual(['Pause', 'End']);
-    app.pass(MIN);
+    // The tending controls are drawn, disabled.
+    for (const name of ['Begin focus', 'Change plan']) expect(buttonNamed(app.root, name)?.disabled).toBe(true);
+    expect(app.root.querySelector('.plan')?.textContent).toBe('Writing ☽ · 25 min');
+    app.pass(10 * MIN);
     await click(buttonNamed(app.root, 'End'));
     app.redraw();
     await click(buttonNamed(app.root, 'Tend'));
@@ -177,6 +180,8 @@ describe('the focus screen (spec 03, Focus session)', () => {
     app.redraw();
     // The Almanac is disclosed once a session has ended: its view is drawn disabled.
     expect(buttonNamed(app.root, 'Almanac')?.disabled).toBe(true);
+    // A breather banked: Take breather is drawn too, disabled.
+    for (const name of ['Begin focus', 'Change plan', 'Take breather · 5 min']) expect(buttonNamed(app.root, name)?.disabled).toBe(true);
     expect(enabled(app.root)).toEqual(['Pause', 'End']);
   });
 

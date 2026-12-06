@@ -55,7 +55,7 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   }),
   // 5 brings the return report (spec 03): the ground taken and lost so far, Lilith's fall, and no start kept for a session or report under way.
   4: (blob) => ({ ...blob, version: 5, state: withReportCounts(blob.state) }),
-  // 6 brings the Grimoire (spec 03): nothing read, nothing flagged; the next pass of time flags what the hive already shows.
+  // 6 brings the Grimoire (spec 03): nothing read, nothing flagged; the next pass of time flags what the hive already shows. A literal, not NO_GRIMOIRE: a migration writes version 6's shape whatever a new game's becomes.
   5: (blob) => ({ ...blob, version: 6, state: isPlain(blob.state) ? { ...blob.state, grimoire: { seen: [], flagged: [] } } : blob.state }),
 };
 
@@ -71,10 +71,10 @@ function withReportCounts(state: unknown): unknown {
   const sideOf = (key: string): unknown => (isPlain(cells[key]) ? cells[key].side : undefined);
   const start = typeof state.map.seed === 'number' ? Object.values(layOut(state.map.seed).cells).filter((c) => c.side === 'hive').length : 0;
   const ground = Object.keys(cells).filter((key) => sideOf(key) === 'hive').length;
-  const fell = sideOf(LILITH_HEART) === 'hive' ? state.hive.played : null;
+  const fellAt = sideOf(LILITH_HEART) === 'hive' ? state.hive.played : null;
   return {
     ...state,
-    hive: { ...state.hive, cellsTaken: Math.max(0, ground - start), cellsLost: 0, fell },
+    hive: { ...state.hive, cellsTaken: Math.max(0, ground - start), cellsLost: 0, fellAt },
     session: { ...state.session, from: null },
   };
 }

@@ -96,12 +96,20 @@ describe('a breather (spec 03, Breather)', () => {
     const { app } = await banked();
     const played = app.tab.state.value.hive.played;
     await app.press('Take breather · 10 min');
-    expect(calm(app.root)?.textContent).toBe('Step away. The hive plays on. 10:00');
+    expect(calm(app.root)?.querySelector('p')?.textContent).toBe('Step away. The hive plays on. 10:00');
     app.pass(MIN + 19_000);
     expect(calm(app.root)?.querySelector('[role="timer"]')?.textContent).toBe('8:41');
     expect(app.tab.state.value.hive.played - played).toBe(2 * 79);
-    expect(buttonNamed(app.root, 'Take breather · 10 min')).toBeNull();
-    expect(buttonNamed(app.root, 'Begin focus')?.disabled ?? true).toBe(true);
+  });
+
+  it('is a calm screen: the line, the countdown and the way back early, and nothing of the hive', async () => {
+    const { app } = await banked();
+    await app.press('Take breather · 10 min');
+    expect(buttonNamed(calm(app.root)!, 'Return early')?.disabled).toBe(false);
+    expect([...app.root.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual(['Return early']);
+    expect(app.root.querySelector('[data-cell]')).toBeNull();
+    expect(app.root.querySelector('.ledger')).toBeNull();
+    expect(app.root.querySelector('[aria-label="Session"]')).toBeNull();
   });
 
   it('ends by itself into its return report: `Breather · 10 min`, then the readouts', async () => {

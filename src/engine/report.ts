@@ -10,6 +10,7 @@ import { bees } from './hive';
 import { fallen, front, frontWord } from './front';
 import { habitById } from './habit-lookups';
 import { TUNING } from './tuning';
+import { wholeMinutes as minutes } from './minutes';
 import type { GameState, ReportStart } from './state';
 
 /** Which line of the report: each appears at most once, in this order. */
@@ -25,6 +26,9 @@ export interface ReportLine {
 
 /** The hive's held cells. */
 const held = (state: GameState) => Object.values(state.map.cells).filter((c) => c.side === 'hive');
+
+/** How many cells the hive holds: its ground. */
+export const heldGround = (state: GameState): number => held(state).length;
 
 /** Cells from the hive's nearest ground to Lilith's heart: 0 once she has fallen. */
 export function toHeart(state: GameState): number {
@@ -50,9 +54,6 @@ export function reportStart(state: GameState): ReportStart {
 
 const line = (kind: ReportLineKind, name: string, value: string | null = null, detail: string | null = null): ReportLine => ({ kind, name, value, detail });
 
-/** Whole minutes, rounded. */
-const minutes = (seconds: number): number => Math.round(seconds / 60);
-
 /** Parts of a detail, the empty ones left out, or null with none. */
 const parts = (...xs: (string | null)[]): string | null => xs.filter((x) => x !== null).join(' · ') || null;
 
@@ -69,22 +70,25 @@ export function returnReport(state: GameState): ReportLine[] {
   if (!r) return [];
   const focus = r.kind === 'session';
   // Simulated seconds as the report's own time: credited time for focus, real time for a breather.
-  const own = (simulated: number): number => (focus ? simulated : simulated / TUNING.breather);
+  const inReportTime = (simulated: number): number => (focus ? simulated : simulated / TUNING.breather);
   const header = focus ? line('header', `${minutes(r.credited)} min of focus`, habitById(state, r.habit)?.name ?? null) : line('header', 'Breather', `${minutes(r.seconds)} min`);
   const banked = focus && r.breather !== null ? [line('banked', 'Breather banked', `${minutes(r.breather)} min`)] : [];
   const from = r.from;
   if (!from) return [header, ...banked];
   const out: ReportLine[] = [];
-  const { fell, played, cellsTaken, cellsLost } = state.hive;
-  if (fell !== null && fell > from.played) out.push(line('falls', 'Lilith falls', `${Math.ceil(own(fell - from.played) / 60)} min in`));
+  const { fellAt, played, cellsTaken, cellsLost } = state.hive;
+  if (fellAt !== null && fellAt > from.played) out.push(line('falls', 'Lilith falls', `${Math.ceil(inReportTime(fellAt - from.played) / 60)} min in`));
   out.push(header);
   const now = reportStart(state);
   const taken = cellsTaken - from.cellsTaken;
   const lost = cellsLost - from.cellsLost;
-  if (now.ground !== from.ground) out.push(line('ground', 'Ground', `${from.ground} → ${now.ground}`, parts(taken ? `+${taken} taken` : null, lost ? `${lost} lost` : null)));
-  const gained = (['4', '8'] as const).flatMap((y) => Array<string>(Math.max(0, now.deposits[y] - from.deposits[y])).fill(`×${y}`));
-  const deposits = now.deposits['4'] + now.deposits['8'] - from.deposits['4'] - from.deposits['8'];
-  if (deposits !== 0) out.push(line('deposits', 'Deposits', signed(deposits), gained.join(' ') || null));
+  if (taken || lost || now.ground !== from.ground) out.push(line('ground', 'Ground', `${from.ground} → ${now.ground}`, parts(taken ? `+${taken} taken` : null, lost ? `${lost} lost` : null)));
+  // Deposits by yield, gained and lost: the line shows whenever either moved, its net left out at 0.
+  const change = (y: '4' | '8') => now.deposits[y] - from.deposits[y];
+  const gained = (['4', '8'] as const).flatMap((y) => Array<string>(Math.max(0, change(y))).fill(`×${y}`));
+  const dropped = (['4', '8'] as const).flatMap((y) => Array<string>(Math.max(0, -change(y))).fill(`×${y}`));
+  const deposits = change('4') + change('8');
+  if (gained.length || dropped.length) out.push(line('deposits', 'Deposits', deposits ? signed(deposits) : null, parts(gained.join(' ') || null, dropped.length ? `${dropped.join(' ')} lost` : null)));
   const honey = fmt(sub(now.honey, from.honey));
   if (honey !== '0') out.push(line('honey', 'Honey', `+${honey}`));
   if (now.bees !== from.bees) out.push(line('bees', 'Bees', signed(now.bees - from.bees), `${now.bees}`));
@@ -92,7 +96,8 @@ export function returnReport(state: GameState): ReportLine[] {
   if (frontWord(state) === 'Stalled') {
     const still = Math.min(played - Math.max(state.hive.gained ?? 0, state.hive.lost ?? 0), played - from.played);
     const depth = Math.min(...front(state).map(depthOf));
-    if (still > 0 && Number.isFinite(depth)) out.push(line('stall', 'Stalled', `${minutes(own(still))} min`, `at depth ${depth}`));
+    const stalled = minutes(inReportTime(still));
+    if (stalled > 0 && Number.isFinite(depth)) out.push(line('stall', 'Stalled', `${stalled} min`, `at depth ${depth}`));
   }
   return [...out, ...banked];
 }
