@@ -26,6 +26,10 @@ _Avoid_: Ring, distance, tier
 A member of the hive that acts on its own during focus sessions and breathers, following the hive's orders: taking ground, fighting, harvesting. Bees alone can carry the hive forward without any building. Bees are a population that hatches by itself; none is bought or placed.
 _Avoid_: Unit, minion, troop
 
+**Brood**:
+The hive's bees as a count that grows by itself at the hatching rate, a fraction at a time, so slow hatching still adds up. Nothing caps it: a stalled hive's brood keeps growing.
+_Avoid_: Population (in copy), spawn, supply
+
 **Caste**:
 A kind of bee, such as worker or soldier. The player sets the hive's caste mix; the hive hatches to it.
 _Avoid_: Class, type, role, unit type
@@ -66,6 +70,10 @@ _Avoid_: Slots, cap, supply, inventory
 A cell richer than others: bees harvesting it make more honey. Deposits differ in yield, never in kind.
 _Avoid_: Node, resource tile, mine
 
+**Yield**:
+How much more honey a deposit makes than ordinary ground: ×1, ×4 or ×8, rolled once when the shell is laid out and never changed.
+_Avoid_: Richness, multiplier (in copy), bonus, rate
+
 **Honey**:
 The one in-run currency, harvested by bees and spent on the hive's strength during an attempt. Cleared by a swarm.
 _Avoid_: Gold, points, money
@@ -91,6 +99,10 @@ _Avoid_: Damage, DPS, attack
 **Push back**:
 The hold a shell takes off the hive's cells beside it each second.
 _Avoid_: Counterattack, damage, aggression
+
+**Guard**:
+The soldiers posted on the hive's cells of the front and not striking, and how much they quicken those cells' recovery against push back.
+_Avoid_: Defence, garrison, armour, shield
 
 **Stall**:
 The state of a hive whose front holds still against a shell's push back. A stall is never a loss: what the hive holds still harvests, and its strength keeps growing.
@@ -215,6 +227,10 @@ _Avoid_: Planner, dashboard, stats page, journal
 **Inspector**:
 The fixed panel that shows the full readout of whatever the player has clicked.
 _Avoid_: Tooltip, popover, details drawer
+
+**Notch**:
+One of one to three marks cut into a front cell's hold arc, saying how hard it is struck or pushed back against how fast it recovers: one, it holds; two, it falls slowly; three, it falls.
+_Avoid_: Pip, tick, danger level, warning
 
 **Session bar**:
 The fixed bar at the top of every screen that reports the mode of play, shows the clock, and holds the one action that moves the cadence on.
