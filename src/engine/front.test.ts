@@ -50,16 +50,16 @@ function besieged(hold: number): GameState {
 
 describe('strike, take and recover (spec 02, The simulation, steps 3–5)', () => {
   it('strikes a cell and lets it recover 0.2% of its full hold, in one step', () => {
-    // 35 soldiers; 2,-1 (depth 2, full hold 675, recovering 1.35/s) is struck 21/s.
+    // 35 soldiers; 2,-1 (depth 2, full hold 15 680, recovering 31.36/s) is struck 21/s.
     const s = advance(crafted({ '2,-1': { hold: D(600) } }, 100), 1, 'focus');
-    expect(s.map.cells['2,-1']!.hold.toNumber()).toBeCloseTo(600 - 21 + 1.35, 9);
+    expect(s.map.cells['2,-1']!.hold.toNumber()).toBeCloseTo(600 - 21 + 31.36, 9);
   });
 
   it('recovers the shell’s cells up to their full hold and no further', () => {
-    // 0 bees: nothing strikes. 2,0 at 600 gains 1.35; 2,-1 at 674.5 stops at 675.
-    const s = advance(crafted({ '2,0': { hold: D(600) }, '2,-1': { hold: D(674.5) } }, 0), 1, 'focus');
-    expect(s.map.cells['2,0']!.hold.toNumber()).toBeCloseTo(601.35, 9);
-    expect(s.map.cells['2,-1']!.hold.toNumber()).toBe(675);
+    // 0 bees: nothing strikes. 2,0 at 600 gains 31.36; 2,-1 at 15 670 stops at 15 680.
+    const s = advance(crafted({ '2,0': { hold: D(600) }, '2,-1': { hold: D(15_670) } }, 0), 1, 'focus');
+    expect(s.map.cells['2,0']!.hold.toNumber()).toBeCloseTo(631.36, 9);
+    expect(s.map.cells['2,-1']!.hold.toNumber()).toBe(15_680);
   });
 
   it('takes a cell whose hold reaches 0, at the hive’s full hold', () => {

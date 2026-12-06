@@ -3426,3 +3426,95 @@ Pace-moving (`TUNING`, `play`), not the re-derivation. Pace run by hand in CI ([
 - **The 1-hour growth test** checked new ground still held 100; pushed back, it now holds at most 100.
 
 Pace-moving (`TUNING`, `play`), not the re-derivation. Pace run by hand in CI ([run 47670506676](https://github.com/thelemina418/mindhive/actions/runs/47670506676)): all 3 pins pass and no time moved, since the runner still times no milestones (`MILESTONES` is empty until the pace-targets ticket). Outside the runner, a new game (seed 5) in unbroken focus takes its first ground in minute 4 and first reads `Stalled` at 56:04; it holds 26 cells after an hour and 62 after 8 hours (was 34 and 119 before push back). Steps in which ground changed hands, per hour of the 8: 22, 9, 8, 1, 17, 2, 18, 17, 18 of them losses: past the first hour that is over the spec's 5 an hour in five hours of seven, so the stall is not yet a calm line at these starting values. 8 hours advance in about 450 ms. The pins and the re-derivation wait for the pace-targets ticket.
+
+### #231 Shell 02: Pace targets and the re-derivation
+
+**Built**:
+- **Two milestones** (`MILESTONES`, `src/pace/run.ts`): **First ground taken** (`hive.gained` set; target under 10 credited minutes) and **The front first stalls** (`frontWord` first reads `Stalled`; reported, no target).
+- **The report's new checks** (`PaceReport`): `changes`, the cells that changed hands in each credited hour, and `honeyZero`, whether honey per second was ever 0 when read. `src/pace/targets.ts` judges them: `FIRST_GROUND_MINUTES` (10), `MAX_CHANGES_PER_HOUR` (5), `busiestHourAfterFirst` and `missed` (each target missed, in words). `formatReport` prints the milestones to the second, the changes per hour, the busiest hour after the first, honey, the flat stretches and tending, then `Every target met.` or a `Missed:` line each.
+- **The runner reads the game as it plays.** It walks each session and breather a minute at a time; a minute in which ground changed hands (`hive.gained` or `hive.lost` moved) is played again second by second from its start, so first ground and every change of hands are timed to the step, and a change is counted by the cells whose side differs. `play` gives the same state for many small advances as for one large one, so this is the run the old single advance was.
+- **The scan, as committed commands** (ADR 0005, How to re-derive): `npm run pace` takes `--seed N`, `--seeds a,b,…` (one Markdown table, a row a seed, each target missed marked ✗; `formatGrid`) and `--override <TUNING path>=<JSON>` (`src/pace/overrides.ts`, recovered from `built-final` with its test, its fixtures renamed for the rewrite's words). There are no worker processes, `--players` or `--print-pins` yet: one plain player, and a 40-hour run takes about 6 seconds.
+- **`run.pace.test.ts`**: the chunk-01 case "reaches nothing yet" is replaced by the targets (first ground under 10 credited minutes, at most 5 changes of hands an hour after the first, honey per second never 0, tending never changing the game) and the pins.
+- **`TUNING`**: `brood.start`, `brood.hatch`, `holds.shell` and `holds.growth` re-derived (**Final numbers**).
+
+**Improvised**:
+- **A change of hands is a cell changing side**, each counted once, so a step that takes two cells counts 2 (#230 counted steps). A change during a breather counts toward the credited hour it follows, as a breather credits nothing.
+- **"After the first hour"** is every credited hour from 1:00:00, each bucket `[h, h+1)`. The last bucket of a run may be partial.
+- **The first stall is the front's word**, `Stalled`: 10 minutes of play (`frontWord.stalled`) with nothing changing hands. Read once a minute while nothing changes hands, so it is timed to the minute.
+- **Honey per second is read once a minute.** It falls only when workers do, and the brood never shrinks, so a minute is fine enough.
+- **The seed doesn't move the front.** Deposits change only honey, and honey buys nothing yet, so every seed gives the same timeline: the grid runs six seeds to show it, and the pins read seed 0 (`initialState()`).
+- **`strike.margin` stays at 10%.** With the chosen values the strike, not holdability, gates every take, so the margin changes nothing (the same table with it at 0), and the spec's rule stands.
+- **Fast tests that read the starting values** follow them (`map.test.ts`, `front.test.ts`, `push.test.ts`, `host.test.ts`, `ui/map.test.tsx`). A UI test that needs a given soldier count now sets its brood (`withBrood`) rather than reading the start's, and the notch test uses 500 bees to show one, two and three notches.
+- **Readouts at the new scale**: a depth-6 cell's recovery reads `1927.5/s`, with no thin space, while its hold reads `963 780`. That is `fmtRate`'s existing format, left for the ticket that next touches the Inspector.
+
+**Final numbers** (`TUNING`):
+
+| What | Value | Was |
+| --- | --- | --- |
+| `brood.start` | 400 | 20 |
+| `brood.hatch` | 0.01 | 0.012 |
+| `holds.shell` | 2000 | 300 |
+| `holds.growth` | 2.8 | 1.5 |
+
+**What was decided, and why**:
+- **Two causes of a busy front.** At the starting values ground changed hands up to 634 times in a credited hour. (1) The margin let the hive take ground pressed up to 10% past its recovery, which then drained, fell back and was taken again a few minutes later, the same cells round and round. (2) Every cell of a depth has the same push back, so a whole layer of about 8 cells became holdable at once and fell within minutes: the strike, at about 0.6 × soldiers a second, dwarfed the shell's recovery (0.2% of a small hold).
+- **Margin 0 alone** ended the falling back but not the waves: 9 changes in the busiest hour, a layer every 1–3 hours.
+- **Make the shell's recovery the gate.** A cell falls only once 60% of the strike beats 0.2% of its full hold, and that threshold grows with the hold. If holds grow faster with depth than the soldiers holdability needs (about ×1.7 a depth), a layer is holdable long before it can be taken, and its cells fall one at a time as the soldiers slowly outgrow the threshold: the k-th about √k later than the first. Holds growing ×2.8 a depth do that. The base hold then sets the first ground: `holds.shell` ≈ 5 × `brood.start` puts depth 2 at about 5 minutes.
+- **A bigger starting brood.** At 20 bees the soldiers triple between the first and second hour, so depths 3 and 4 still fell in a burst (9–15 changes in hour 1). A brood of 150–400 makes that growth gentle. 400 with hatching at 0.01 gave the most headroom (at most 4 an hour); at 0.012 it reached 5, at 200–300 bees 5 or 6.
+- Tried (20h, seed 0; the busiest hour after the first): growth 1.62–1.9 with shell recovery 0.006–0.015, at 20 and 60 bees: 9–20, and first ground past 10 minutes at the higher recoveries. Growth 2–2.8 with recovery 0.005–0.02, base hold sized for the first ground: 9–15. Bees 60–150 at growth 2.2–2.8: 6–11. Bees 150–200 at growth 2.8–3.2, hatching 0.008–0.012: 5–7. At 40h: bees 200–500, growth 2.8–3, hatching 0.008–0.012 (shell recovery back at 0.002, holds.shell = 5 × bees): 4–6.
+- **What it costs.** Holds now grow ×2.8 a depth: depth 7 holds 2.7 million and Lilith's heart about 2 × 10¹⁰. The plain player takes 38 cells in 40 credited hours (7 at depth 2, 9 at 3, 13 at 4, 9 at 5) and loses none, then stalls from about hour 32. The chunk that brings strength (05) re-derives against these holds. A new game starts with 400 bees, so its dots each stand for 3 bees from the first frame (spec 02, more than 160 bees).
+
+**Pace** (credited time, seed 0; every seed the same):
+- First ground taken: 0:03:53 → 0:04:57. **Met** (under 10 minutes).
+- The front first stalls: 0:50:00 → 0:42:00 (reported). It stalls for good between waves: no change in hours 4–9, 14–26 and 32–39.
+- Busiest credited hour after the first: 634 → 4 changes. **Met** (at most 5).
+- Honey per second never 0: **Met**, before and after.
+- Tending never changed the game: **Met**.
+- Lilith doesn't fall in 40 hours, as the spec expects without strength and buildings.
+- The pacing law: one flat stretch, from the first stall (0.7h) to the end of the run (40h). Nothing but ground is reachable yet; the next thing to reach comes with tending's choices (chunks 03–05). Recorded, not a target for this chunk.
+
+**Pins re-recorded**: `src/pace/run.pace.test.ts`, describe `the plain player`: the milestone times, the changes per credited hour and the flat stretch, read off `npm run pace -- --hours 40` (there is no `--print-pins` in the rewrite yet).
+
+**Scan method**:
+
+```sh
+npm run pace -- --hours 40 --seeds 0 --override brood.start=20 --override brood.hatch=0.012 --override holds.shell=300 --override holds.growth=1.5
+npm run pace -- --hours 20 --seeds 0 --override strike.margin=0 --override brood.start=<b> --override holds.growth=<g> --override recovery.shell=<r> --override holds.shell=<B> [--override brood.hatch=<h>]
+npm run pace -- --hours 40 --seeds 0 --override brood.start=<b> --override holds.growth=<g> --override brood.hatch=<h> --override holds.shell=<5 × b>
+npm run pace -- --hours 40 --seeds 0,1,4,5,7,42
+npm run pace -- --hours 40
+```
+
+Before (the old values as overrides):
+
+Pace grid · 40h · overrides brood.start=20 · brood.hatch=0.012 · holds.shell=300 · holds.growth=1.5
+
+| Seed | First ground taken (under 10 minutes) | The front first stalls | Changes of hands, busiest hour after the first (at most 5) | Changes per credited hour | Honey/s ever 0 |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0:03:53 | 0:50:00 | 634 ✗ | 22 · 11 · 7 · 19 · 0 · 37 · 0 · 62 · 23 · 0 · 0 · 142 · 39 · 8 · 0 · 0 · 189 · 137 · 57 · 52 · 0 · 0 · 0 · 0 · 149 · 502 · 59 · 91 · 126 · 38 · 0 · 0 · 0 · 0 · 0 · 0 · 186 · 634 · 487 · 157 | no |
+
+After (`TUNING` as committed):
+
+Pace grid · 40h · TUNING as committed
+
+| Seed | First ground taken (under 10 minutes) | The front first stalls | Changes of hands, busiest hour after the first (at most 5) | Changes per credited hour | Honey/s ever 0 |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
+| 1 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
+| 4 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
+| 5 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
+| 7 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
+| 42 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
+
+Pace run by hand in CI: CI_RUN.
+
+**Bible tests** (`focus-kit` `BIBLE.md`), for chunk 02:
+1. *Cadence.* Does leaving the tab open ever beat going to work? **Yes, until chunk 03**: an open page plays the hive in tending too (`openTo`), by the spec's design, and chunk 03 removes it. Nothing during focus asks for input, and there are no decisions yet.
+2. *Ambient.* The map and the ledger's three lines read in two seconds, and nothing rewards a longer look. After an hour away there is always more honey and more bees; but on these values the map itself shows no change for hours at a time during a stall (hours 4–9, 14–26). **Partly**: the return report (chunk 03) has to carry the change.
+3. *Real effort.* No reset exists yet; every save migration keeps focus history and levels. **No hour missing.**
+4. *Composition.* The hive grows during a session without the player: **yes**. There is nothing to compose yet (fixed default orders).
+5. *Plays itself out.* Honey per second is never 0 and the brood always grows, so no session produces nothing; but in a stall a session yields only honey and bees, and honey buys nothing until chunk 05. **Holds, thinly.**
+6. *Bought or won.* Ground is won by the soldiers; nothing opens on a lifetime total. **Holds.**
+7. *Show, don't explain.* No paragraph on screen; the Inspector's lines name each number. **Holds.**
+8. *Restraint.* Three ledger lines and the map; one session holds bees, their castes and the front in mind. **Holds.**
+9. *Symbolism.* Lilith and the qliphoth only name things. **Holds.**

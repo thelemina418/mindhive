@@ -43,12 +43,12 @@ export const TUNING = {
    * Starting holds (spec 02): a shell cell's full hold is `shell × growth^depth`,
    * ×`shellHeart` for the shell's heart; the hive's ground holds `hive`.
    */
-  holds: { shell: 300, growth: 1.5, shellHeart: 6, hive: 100 },
+  holds: { shell: 2000, growth: 2.8, shellHeart: 6, hive: 100 },
   /**
    * The brood (spec 02, Hatch): it starts at `start` bees and grows by
    * `hatch` bees/s plus `perCell` per cell the hive holds. Nothing caps it.
    */
-  brood: { start: 20, hatch: 0.012, perCell: 0.0005 },
+  brood: { start: 400, hatch: 0.01, perCell: 0.0005 },
   /** The default caste mix (spec 02): soldiers are the floor of bees × `soldiers`, workers the rest. */
   castes: { soldiers: 0.35 },
   /**

@@ -49,13 +49,13 @@ describe("Lilith's map (spec 02, The map)", () => {
     const held = Object.entries(cells).filter(([, c]) => c.side === 'hive').map(([k]) => k);
     expect(held.sort()).toEqual([HEART, ...NEAR_HEART].sort());
     for (const k of held) expect(eq(cells[k]!.hold, 100)).toBe(true);
-    // 300 × 1.5^depth: depth 3 is 1012.5, and Lilith's heart, depth 14, ×6.
-    expect(cells['2,1']!.hold.toNumber()).toBeCloseTo(1012.5);
-    expect(cells[LILITH_HEART]!.hold.toNumber()).toBeCloseTo(300 * 1.5 ** 14 * 6);
+    // 2000 × 2.8^depth: depth 3 is 43 904, and Lilith's heart, depth 14, ×6.
+    expect(cells['2,1']!.hold.toNumber()).toBeCloseTo(43_904);
+    expect(cells[LILITH_HEART]!.hold.toNumber() / (2000 * 2.8 ** 14 * 6)).toBeCloseTo(1, 12);
   });
 
   it('reads its deposit odds and starting holds from TUNING', () => {
     expect(TUNING.deposits).toEqual({ x8: 0.05, x4: 0.09 });
-    expect(TUNING.holds).toEqual({ shell: 300, growth: 1.5, shellHeart: 6, hive: 100 });
+    expect(TUNING.holds).toEqual({ shell: 2000, growth: 2.8, shellHeart: 6, hive: 100 });
   });
 });
