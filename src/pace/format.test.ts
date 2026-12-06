@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { formatGrid, formatReport } from './format';
-import { advanceTo, initialState } from '../engine/engine';
+import { initialState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { D } from '../engine/num';
+import { saved } from '../engine/plan-edits.test-helper';
 import type { PaceReport } from './run';
 
 const report = (over: Partial<PaceReport> = {}): PaceReport => ({
@@ -85,8 +85,9 @@ describe('formatReport', () => {
   });
 
   it('names no kind never bought once each has a level', () => {
-    // Brood's and wax's first levels cost 30 000, stingers' 10 000.
-    const state = acted(advanceTo({ ...initialState(), honey: D(70000) }, 0), ...(['brood', 'stingers', 'wax'] as const).map((kind) => ({ type: 'buyLevel' as const, kind, at: 0 })));
+    // 140 minutes saved: 74 004 honey. Brood's and wax's first levels cost 30 000, stingers' 10 000.
+    const rich = saved(140);
+    const state = acted(rich, ...(['brood', 'stingers', 'wax'] as const).map((kind) => ({ type: 'buyLevel' as const, kind, at: rich.clock! })));
     const lines = formatReport(report({ state }), 0);
     expect(lines).toContain('Levels bought by kind · Brood 1 · Stingers 1 · Wax 1 · allowance points 0');
     expect(lines.some((l) => l.startsWith('Never bought'))).toBe(false);

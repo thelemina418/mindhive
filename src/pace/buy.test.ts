@@ -1,33 +1,42 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, initialState, LILITH_HEART, mapCells, type GameState } from '../engine/engine';
+import { advanceTo, LILITH_HEART, mapCells, type GameState } from '../engine/engine';
 import { crafted } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
+import { saved, savedMore } from '../engine/plan-edits.test-helper';
+import { couldAfford } from './run';
 import { buyStrength } from './buy';
 
-/** `state` in tending at clock 0, with `honey` to spend: a crafted purse no play reaches this early. */
+/** A crafted front in tending at clock 0, with `honey` to spend: part of a layout no play reaches. */
 const tending = (state: GameState, honey: number): GameState => ({ ...advanceTo(state, 0), honey: D(honey) });
 
 const kinds = (s: GameState) => ({ levels: s.strength.levels, points: s.strength.points });
 
 describe('the plain player buys strength (spec 05, Pace runner)', () => {
   it('buys the purchase that takes ground soonest: a new hive’s first ground falls sooner to sharper stingers', () => {
-    const { state, bought } = buyStrength(tending(initialState(5), 20000), 0);
+    // 120 minutes saved: 58 513 honey, enough for stingers (10 000) and then brood, stingers or wax (30 000).
+    const rich = saved(120);
+    expect(couldAfford(rich)).toBe(2);
+    const { state, bought } = buyStrength(rich, rich.clock!);
     expect(bought[0]).toBe('stingers');
     expect(state.strength.levels.stingers).toBeGreaterThanOrEqual(1);
   });
 
   it('buys at most two purchases a tending, however much honey it holds', () => {
-    const { state, bought } = buyStrength(tending(initialState(5), 1e9), 0);
+    // Two 120-minute sessions saved: 170 219 honey, enough for five purchases.
+    const richer = savedMore(saved(120), 120);
+    expect(couldAfford(richer)).toBe(5);
+    const { state, bought } = buyStrength(richer, richer.clock!);
     expect(bought.length).toBeLessThanOrEqual(2);
     const { levels, points } = kinds(state);
     expect(levels.brood + levels.stingers + levels.wax + points).toBe(bought.length);
   });
 
   it('pays for each through `apply`: the honey falls by the prices paid', () => {
-    const { state, bought } = buyStrength(tending(initialState(5), 20000), 0);
-    // Stingers' first level is 10 000 honey; nothing else is affordable after it.
+    // 65 minutes saved: 20 913 honey. Stingers' first level is 10 000; nothing else is affordable after it.
+    const saving = saved(65);
+    const { state, bought } = buyStrength(saving, saving.clock!);
     expect(bought).toEqual(['stingers']);
-    expect(state.honey.toNumber()).toBe(10000);
+    expect(saving.honey.sub(state.honey).toNumber()).toBe(10000);
   });
 
   it('buys nothing when no purchase takes ground sooner than buying nothing', () => {

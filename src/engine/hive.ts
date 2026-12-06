@@ -53,7 +53,7 @@ export const bees = (state: GameState): Bees => castes(state.hive.brood, state.h
 
 /** The soldiers' strike per second on each cell they strike now, the hive's stingers included. */
 export const strikes = (state: GameState): Record<string, number> =>
-  strikesBy(state.map.cells, bees(state).soldiers, state.orders.push, state.orders.rally, state.buildings, strikePerSoldier(state.strength), wax(state.strength));
+  strikesBy(state.map.cells, bees(state).soldiers, { push: state.orders.push, rally: state.orders.rally, buildings: state.buildings, each: strikePerSoldier(state.strength), wax: wax(state.strength) });
 
 /** The hive's wax factor with `strength`. */
 const wax = (strength: Strength): number => strengthFactor(strength, 'wax');

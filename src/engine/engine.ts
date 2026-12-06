@@ -40,7 +40,7 @@ export { breatherLength } from './breather';
 export { heldGround, returnReport, reportStart, toHeart, type ReportLine, type ReportLineKind } from './report';
 export { goal } from './goal';
 export { levelPrice, strengthFactor, strikePerSoldier } from './strength';
-export { mayBuyLevel, ON_SALE, showsStrength, strengthReadout, type LevelReadout, type OnSale, type Per, type StrengthReadout } from './buying';
+export { mayBuyLevel, showsStrength, strengthReadout, type LevelReadout, type Per, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
 export { CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry } from './grimoire';

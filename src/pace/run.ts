@@ -5,17 +5,8 @@
  */
 import { advance, advanceTo, depthOf, fallen, frontWord, heldGround, honeyRate, initialState, type GameState } from '../engine/engine';
 import { buyStrength } from './buy';
-import { act, purchases, sessionAndBreather, tend, TENDING_SECONDS, type Bought } from './cycle';
+import { act, affordable, LOOK_MS, sessionAndBreather, tend, TENDING_SECONDS, type Bought } from './cycle';
 import { findGaps, type Gap, type Point } from './gaps';
-
-/**
- * How often the runner reads the game while it plays, in wall-clock ms. A
- * stretch in which ground changed hands is read again second by second, so
- * milestones and changes of hands are timed to the step.
- */
-const LOOK_MS = 60 * 1000;
-
-export { act, backToTending, FOCUS_MINUTES, purchases, tend, TENDING_SECONDS, type Bought, type Purchase } from './cycle';
 
 /** A milestone: a named moment in the progression, with its target from progression-map.md (`—` when it sets none). */
 export interface Milestone {
@@ -117,9 +108,7 @@ export const HABITS = [
 export function couldAfford(state: GameState): number {
   let n = 0;
   for (;;) {
-    const [cheapest] = purchases(state)
-      .filter((p) => p.affordable)
-      .sort((a, b) => a.price - b.price);
+    const [cheapest] = affordable(state);
     if (!cheapest) return n;
     state = act(state, cheapest.action);
     n++;

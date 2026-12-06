@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { acted, focusing, hiddenAt } from '../engine/cadence.test-helper';
 import { advanceTo, initialState, DEFAULT_ORDERS, DEFAULT_PLAN, deploySite, depthOf, fallen, isSession, LILITH_HEART, mapCells, type GameState } from '../engine/engine';
 import { crafted } from '../engine/ground.test-helper';
+import { saved, savedMore } from '../engine/plan-edits.test-helper';
 import { D } from '../engine/num';
 import { findGaps, stretches, type Point } from './gaps';
-import { backToTending, couldAfford, groundEvents, MILESTONES, runPace } from './run';
+import { backToTending } from './cycle';
+import { couldAfford, groundEvents, MILESTONES, runPace } from './run';
 
 const MIN = 60 * 1000;
 
@@ -132,28 +134,26 @@ describe('the pace runner counts ground events toward flat stretches (spec 05, P
   });
 
   it('doesn’t count a strength level bought', () => {
-    const tending = { ...report.state, honey: D(1e6) };
-    expect(groundEvents(tending, acted(tending, { type: 'buyLevel', kind: 'stingers', at: tending.clock! }), 2.5)).toEqual([]);
+    // 65 minutes saved: 20 913 honey, enough for stingers' first level.
+    const tending = saved(65);
+    expect(groundEvents(tending, acted(tending, { type: 'buyLevel', kind: 'stingers', at: tending.clock! }), 1)).toEqual([]);
   });
 });
 
 describe('the pace runner counts the levels a tending could afford (spec 05, Pace runner)', () => {
   const report = runPace(2.5);
-  // A fresh hive in tending, holding no levels, with a crafted purse.
-  const withHoney = (honey: number): GameState => ({ ...advanceTo(initialState(), 0), honey: D(honey) });
 
   it('counts the purchases the honey covers, bought cheapest first', () => {
     // Cheapest first: stingers 10 000, then brood, stingers and wax at 30 000 each, then the allowance point 60 000, then brood, stingers and wax at 90 000.
-    expect(couldAfford(withHoney(9999))).toBe(0);
-    expect(couldAfford(withHoney(10000))).toBe(1);
-    expect(couldAfford(withHoney(39999))).toBe(1);
-    expect(couldAfford(withHoney(40000))).toBe(2);
-    expect(couldAfford(withHoney(100000))).toBe(4);
-    expect(couldAfford(withHoney(159999))).toBe(4);
-    expect(couldAfford(withHoney(160000))).toBe(5);
-    expect(couldAfford(withHoney(340000))).toBe(7);
-    expect(couldAfford(withHoney(429999))).toBe(7);
-    expect(couldAfford(withHoney(430000))).toBe(8);
+    expect(couldAfford(advanceTo(initialState(), 0))).toBe(0);
+    expect(couldAfford(saved(65))).toBe(1); // 20 913 honey
+    const two = saved(120); // 58 513
+    expect(couldAfford(two)).toBe(2);
+    const five = savedMore(two, 120); // 170 219: 160 000 covers five
+    expect(couldAfford(five)).toBe(5);
+    const six = savedMore(five, 120); // 312 079: 250 000 covers six, 340 000 seven
+    expect(couldAfford(six)).toBe(6);
+    expect(couldAfford(savedMore(six, 120))).toBe(8); // 483 336: 430 000 covers eight
   });
 
   it('counts it in each tending, before the plain player buys', () => {

@@ -1,6 +1,5 @@
 /**
- * Buying strength (spec 05, Engine): which purchases are on sale, whether one
- * may be bought now, the state once it is, the strength panel's readout and
+ * Buying strength (spec 05, Engine): whether a purchase may be bought now, the state once it is, the strength panel's readout and
  * when the panel shows. Prices and factors are `strength.ts`'s, so the panel,
  * `play` and the pace runner share one rule. Pure.
  */
@@ -9,15 +8,7 @@ import { levelPrice, pointPrice, strengthFactor, strikePerSoldier } from './stre
 import { castes, hatchRate, recoveryOn } from './hive';
 import { hiveFront } from './front';
 import { TUNING } from './tuning';
-import type { GameState, Strength, StrengthKind } from './state';
-
-/** The kinds a level may be bought of, in the panel's order. */
-export const ON_SALE = ['brood', 'stingers', 'wax'] as const satisfies readonly StrengthKind[];
-
-/** A kind on sale. */
-export type OnSale = (typeof ON_SALE)[number];
-
-const onSale = (kind: StrengthKind): kind is OnSale => (ON_SALE as readonly StrengthKind[]).includes(kind);
+import { STRENGTH_KINDS, type GameState, type Strength, type StrengthKind } from './state';
 
 /** The time a readout's rate is counted over: a second, or (for a rate too slow to read a second at a time) a minute. */
 export type Per = 's' | 'min';
@@ -36,7 +27,7 @@ function leastRecovery(state: GameState, strength: Strength): number {
   return front.length > 0 ? Math.min(...front.map((key) => recoveryOn(state, key, strength))) : TUNING.recovery.hive * strengthFactor(strength, 'wax');
 }
 
-const EFFECTS: { readonly [K in OnSale]: Effect } = {
+const EFFECTS: { readonly [K in StrengthKind]: Effect } = {
   // The brood's growth a minute on the ground held now: a second's is hundredths of a bee.
   brood: { name: 'Brood', effect: 'hatching', unit: 'min', measure: (s, strength) => 60 * hatchRate(Object.values(s.map.cells).filter((c) => c.side === 'hive').length, strength) },
   // The soldiers' strike per second: what lands on the front whenever anything there is struck.
@@ -45,8 +36,8 @@ const EFFECTS: { readonly [K in OnSale]: Effect } = {
   wax: { name: 'Wax', effect: 'recovery', unit: 's', measure: (s, strength) => leastRecovery(s, strength) },
 };
 
-/** Whether a level of `kind` may be bought: on sale, and the honey covers its price. */
-export const mayBuyLevel = (state: GameState, kind: StrengthKind): boolean => onSale(kind) && gte(state.honey, levelPrice(state.strength, kind));
+/** Whether a level of `kind` may be bought: the honey covers its price. */
+export const mayBuyLevel = (state: GameState, kind: StrengthKind): boolean => gte(state.honey, levelPrice(state.strength, kind));
 
 /** `strength` with one more level of `kind`. */
 const raised = (strength: Strength, kind: StrengthKind): Strength => ({ ...strength, levels: { ...strength.levels, [kind]: strength.levels[kind] + 1 } });
@@ -75,7 +66,7 @@ export const buyPoint = (state: GameState): GameState => ({
  * covers it.
  */
 export interface LevelReadout {
-  readonly kind: OnSale;
+  readonly kind: StrengthKind;
   readonly name: string;
   readonly level: number;
   readonly effect: string;
@@ -94,7 +85,7 @@ export interface PointReadout {
   readonly affordable: boolean;
 }
 
-/** The strength panel's readout: each kind on sale, in order, and the allowance point. */
+/** The strength panel's readout: each kind, in `STRENGTH_KINDS`' order, and the allowance point. */
 export interface StrengthReadout {
   readonly kinds: readonly LevelReadout[];
   readonly point: PointReadout;
@@ -103,7 +94,7 @@ export interface StrengthReadout {
 /** Every number the strength panel shows (spec 05, Engine). */
 export function strengthReadout(state: GameState): StrengthReadout {
   const { strength } = state;
-  const kinds = ON_SALE.map((kind): LevelReadout => {
+  const kinds = STRENGTH_KINDS.map((kind): LevelReadout => {
     const { name, effect, unit, measure } = EFFECTS[kind];
     return {
       kind,
@@ -127,4 +118,4 @@ const bought = (strength: Strength): boolean => strength.points > 0 || Object.va
 
 /** Whether the strength panel is disclosed (spec 05, Settled): the honey covers the cheapest purchase (a level or the point), or anything has been bought. Derived: no flag. */
 export const showsStrength = (state: GameState): boolean =>
-  bought(state.strength) || gte(state.honey, Math.min(pointPrice(state.strength), ...ON_SALE.map((kind) => levelPrice(state.strength, kind))));
+  bought(state.strength) || gte(state.honey, Math.min(pointPrice(state.strength), ...STRENGTH_KINDS.map((kind) => levelPrice(state.strength, kind))));

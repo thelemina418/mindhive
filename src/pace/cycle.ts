@@ -3,10 +3,17 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { apply, deploySite, isSession, strengthReadout, type Action, type GameState } from '../engine/engine';
+import { apply, deploySite, isSession, strengthReadout, type Action, type GameState, type StrengthKind } from '../engine/engine';
 
 /** One focus session of the plain player: 50 minutes, fully visible (all trusted). */
 export const FOCUS_MINUTES = 50;
+/**
+ * How often the runner, and each copy the plain player plays forward, reads
+ * the game while it plays, in wall-clock ms. A stretch in which ground
+ * changed hands is read again second by second, so what happened in it is
+ * timed to the step.
+ */
+export const LOOK_MS = 60 * 1000;
 /** Wall-clock time the player spends tending. Tending is frozen, so it only moves the clock. */
 export const TENDING_SECONDS = 5 * 60;
 
@@ -48,7 +55,7 @@ export function tend(state: GameState, at: number): { state: GameState; moved: b
 }
 
 /** What a purchase buys: a kind's next level, or the next allowance point. */
-export type Bought = 'brood' | 'stingers' | 'wax' | 'point';
+export type Bought = StrengthKind | 'point';
 
 /** A purchase on sale: what it buys, its price in honey, whether the honey covers it, and the action that buys it. */
 export interface Purchase {
@@ -72,6 +79,12 @@ export function purchases(state: GameState): Purchase[] {
     { what: 'point', price: point.price, affordable: point.affordable, action: { type: 'buyPoint', at } },
   ];
 }
+
+/** The purchases the honey covers now, cheapest first; a tie keeps `purchases`' order (the sort is stable). */
+export const affordable = (state: GameState): Purchase[] =>
+  purchases(state)
+    .filter((p) => p.affordable)
+    .sort((a, b) => a.price - b.price);
 
 /** Plays `state` to wall-clock `to`, or stops short of it; the cycle stops wherever a walk does. */
 export type Walk = (state: GameState, to: number) => GameState;
