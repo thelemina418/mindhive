@@ -7,7 +7,8 @@ import { textPresentation } from './glyph';
 import { heartStoneLines } from './Stone';
 import { HeartBreakdown, JellyInspector } from './GroupedReadouts';
 import { inspectVow } from './vowReadout';
-import { inspectDecan, inspectPath, inspectPlanet, inspectQueen, inspectSign, lockLine, sanctumName } from './inspectReadouts';
+import { decanLine } from './decanReadout';
+import { inspectElement, inspectPath, inspectPlanet, inspectQueen, inspectSign, lockLine, sanctumName } from './inspectReadouts';
 import {
   absorbedShare,
   fogReadout,
@@ -16,7 +17,7 @@ import {
   supernalThreshold,
   reachesTarget,
   isPath,
-  isDecan,
+  isElementLevel,
   isPlanet,
   isQueenItem,
   isVow,
@@ -42,7 +43,6 @@ import {
   TUNING,
   type Action,
   type CellKey,
-  type Decan,
   type GameState,
   type Hex,
   type Hive,
@@ -52,6 +52,7 @@ import {
   type SigilKind,
   type QueenItem,
   type VowId,
+  type LevelledQi,
   type Sign,
 } from '../engine/engine';
 
@@ -65,10 +66,11 @@ const CRYSTAL_LINE = `Crystal · ×${TUNING.crystal} on each route through it`;
  * shorter list), kept to five lines: past five, the last two share one line.
  */
 function withCrystal(lines: string[], crystal: boolean): string[] {
-  if (!crystal) return lines;
-  const out = [...lines.slice(0, 3), CRYSTAL_LINE, ...lines.slice(3)];
-  return out.length > 5 ? [...out.slice(0, 4), out.slice(4).join(' · ')] : out;
+  return crystal ? fitted([...lines.slice(0, 3), CRYSTAL_LINE, ...lines.slice(3)]) : lines;
 }
+
+/** `lines` kept to five: past five, the last ones share one line. */
+const fitted = (lines: string[]): string[] => (lines.length > 5 ? [...lines.slice(0, 4), lines.slice(4).join(' · ')] : lines);
 
 /** Each sigil's single effect sentence. */
 const SIGIL_EFFECT: Record<SigilKind, string> = { Conduit: 'Joins two glyphs so they touch for paths' };
@@ -123,16 +125,16 @@ export interface InspectorProps {
 }
 
 /**
- * What the Inspector shows: a cell of the hive, a sign of the zodiac row, a
+ * What the Inspector shows: a cell of the hive, an element level or a sign of the zodiac, a
  * decan, an item of the Queen row, a path on the map, a planet of the planet
  * row, the auto-swarm setting, or the Queen levels bought (`queen`, from the
  * Ledger's royal jelly), or the fog as a whole (`fog`, spec 14).
  */
-export type Inspected = Hex | Sign | Decan | QueenItem | VowId | PathName | Planet | 'autoSwarm' | 'queen' | 'fog';
+export type Inspected = Hex | LevelledQi | Sign | QueenItem | VowId | PathName | Planet | 'autoSwarm' | 'queen' | 'fog';
 
 /** The cell `inspected` names, or null when it names a sign, decan, Queen item, path, planet, auto-swarm, the Queen levels or the fog. */
 export const inspectedCell = (inspected: Inspected): Hex | null =>
-  inspected === 'autoSwarm' || inspected === 'queen' || inspected === 'fog' || isSign(inspected) || isDecan(inspected) || isQueenItem(inspected) || isVow(inspected) || isPath(inspected) || isPlanet(inspected) ? null : inspected;
+  inspected === 'autoSwarm' || inspected === 'queen' || inspected === 'fog' || isElementLevel(inspected) || isSign(inspected) || isQueenItem(inspected) || isVow(inspected) || isPath(inspected) || isPlanet(inspected) ? null : inspected;
 
 /**
  * The fixed Inspector panel: the clicked cell's, sign's or Queen item's readout, one line
@@ -146,11 +148,11 @@ export function Inspector({ state, rates, inspected, dispatch, now, idle = false
   const cell = inspectedCell(inspected);
   const lines = inspected === 'fog'
     ? (fogReadout(state) ?? [])
+    : isElementLevel(inspected)
+    ? inspectElement(inspected, state, rates)
     : isSign(inspected)
-    ? inspectSign(inspected, state, rates)
-    : isDecan(inspected)
-      ? inspectDecan(inspected, state)
-      : isQueenItem(inspected)
+    ? inspectSign(inspected, state)
+    : isQueenItem(inspected)
         ? inspectQueen(inspected, state)
         : isVow(inspected)
           ? inspectVow(inspected, state)
@@ -173,7 +175,7 @@ export function Inspector({ state, rates, inspected, dispatch, now, idle = false
       {/* The Heart shows how its honey is made, factor by factor (spec 12), grouped (spec 16). */}
       {cell && !idle && keyOf(cell) === keyOf(HEART) && <HeartBreakdown state={state} rates={rates} onPath={onPath} />}
       {cell && <TargetControl state={state} cell={cell} dispatch={dispatch} now={now} />}
-      {(isSign(inspected) || isDecan(inspected)) && <BuyControl state={state} item={inspected} dispatch={dispatch} now={now} />}
+      {(isElementLevel(inspected) || isSign(inspected)) && <BuyControl state={state} item={inspected} dispatch={dispatch} now={now} />}
     </aside>
   );
 }
@@ -285,13 +287,15 @@ export function inspect(cell: Hex, state: GameState, rates: HiveRates): string[]
     ...(tint ? [`tints ${ELEMENT_SYMBOL[tint]}`] : []),
     ...(source ? ['source'] : []),
   ];
-  const lines = [name.join(' · '), CATALOGUE[variety].effect, routeLine(k, state, rates)];
+  // A lit decan's shape through this glyph (#208), beside its route.
+  const decans = decanLine(state, cell);
+  const lines = [name.join(' · '), CATALOGUE[variety].effect, routeLine(k, state, rates), ...(decans ? [decans] : [])];
   const made = rates.bySource[k];
   if (made && gt(made, 0)) lines.push(`Honey · ${fmtRate(made)}/s from this source`);
   if (info.store === 'Tide') lines.push(`Tide  ${fmt(state.tide)}  · releases in next breather`);
   const conquest = conquestLine(cell, state, rates);
   if (conquest) lines.push(conquest);
-  return withCrystal(lines, crystal);
+  return fitted(withCrystal(lines, crystal));
 }
 
 /** The vows acting on the qliphah at `cell` (spec 17), as its resistance line's tail: ` · bound by Regrowth, Weight`; none, nothing. */

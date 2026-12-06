@@ -1,5 +1,5 @@
-/** Fixtures for the decans' shapes on the hive: a radius-4 hive laid by hand, and a decan's factor on honey. */
-import { type CellState, cellsWithin, hiveRates, initialState, keyOf, type Content, type DecanLevels, type GameState, type Hex, type Hive } from './engine';
+/** Fixtures for the decans' shapes on the hive: a radius-4 hive laid by hand, and what lit decans do to its honey. */
+import { type CellState, cellsWithin, hiveRates, initialState, keyOf, type Content, type GameState, type Hex, type Hive, type Planet } from './engine';
 
 export const SOL: Content = { kind: 'glyph', planet: 'Sun', variety: 'Sol' };
 export const HERMES: Content = { kind: 'glyph', planet: 'Mercury', variety: 'Hermes' };
@@ -17,8 +17,15 @@ export function hiveOf(glyphs: readonly [Hex, Content][]): Hive {
   return { ...hive, maxRadius: 4, cells, contents: Object.fromEntries(glyphs.map(([c, g]) => [keyOf(c), g])) };
 }
 
-/** Honey/s with `decans` over honey/s with none, on the same hive. */
-export const factor = (hive: Hive, decans: DecanLevels): number => {
-  const state = { ...initialState(), hive } as GameState;
-  return hiveRates({ ...state, decans }).honey.toNumber() / hiveRates({ ...state, decans: {} }).honey.toNumber();
-};
+const ALBEDO: readonly Planet[] = ['Mercury', 'Venus', 'Mars', 'Jupiter'];
+
+/** A game holding `hive` after a swarm, in Citrinitas (♄ unsealed, decans light) or in Albedo (they don't). */
+export const inArc = (hive: Hive, arc: 'Albedo' | 'Citrinitas'): GameState => ({
+  ...initialState(),
+  hive,
+  swarms: 1,
+  unsealed: arc === 'Citrinitas' ? [...ALBEDO, 'Saturn'] : ALBEDO,
+});
+
+/** Honey/s on `hive` in Citrinitas, where its decans light, over honey/s in Albedo, where none does. */
+export const factor = (hive: Hive): number => hiveRates(inArc(hive, 'Citrinitas')).honey.toNumber() / hiveRates(inArc(hive, 'Albedo')).honey.toNumber();

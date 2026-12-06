@@ -178,14 +178,19 @@ describe('the side column’s fit', () => {
   const above = (w: number) => (w >= 72 * REM ? 176 : 202);
   /** A readout line in the panel (the calm line, the breather note, the Stone bar or Multiplicatio) at a line-height of 1.35. */
   const LINE = 1.35 * REM;
-  /** The Zodiac's numerals, I to III, at 0.8rem. Measured: `npm run measure -- --state citrinitas --viewport 848x1068`, `regions.zodiacHead.height` (17.27). */
-  const THEAD = 17;
   /**
-   * The widest Zodiac table at body size in tending, a Citrinitas row `♐ Sagittarius · 27 · 3.89e10` then `☿ 33` thrice, its spacing in. Measured in Chromium.
-   * `npm run measure -- --state citrinitas --viewport 848x1068` gives a fixture's widest row at its natural width as `zodiacRow`: 315.38 in
-   * Playwright's Chromium for that fixture's rows, which are narrower than this one, so no fixture regenerates 319.
+   * The element levels above the Zodiac table (spec 19), at their tallest: two rows where the column is narrow. Measured: `npm run measure
+   * -- --state citrinitas --viewport 848x1068 --viewport 1280x800`, `regions.elementLevels.height` (50 and 24). The decan columns' numerals
+   * stood above the table before #208 (17).
    */
-  const ROW = 319;
+  const ELEMENTS = 50;
+  /**
+   * The widest Zodiac table at body size in tending: a sign's full readout and gain, with no decan columns since #208, so a Citrinitas row
+   * `♐ Sagittarius · 27 · 9.99e99 · +999 999.9/s`, its spacing in. Measured in Chromium, `npm run measure -- --state citrinitas
+   * --viewport 848x1068`, `zodiacRow`: 267.59 with that sign cell written in place of the fixture's, 253.59 for the fixture's own rows, so no
+   * fixture regenerates 268. (Beside the decans, #201: 310; before #201: 319.)
+   */
+  const ROW = 268;
   /** The viewports spec 16 is judged at, with the existing matrix, from 768×600 up. */
   const VIEWPORTS = [
     [1280, 800],
@@ -228,10 +233,10 @@ describe('the side column’s fit', () => {
   const inspectorBox = () => length('.side .inspector', 'min-height') + 2 * shorthand('.inspector', 'padding', 0, cssRules().filter((r) => !r.media)) + 2;
   /** The column's height at `w`×`h`. */
   const room = (w: number, h: number) => h - above(w) - below();
-  /** The Zodiac table, twelve rows of decans under the numerals. */
+  /** The Zodiac table under the element levels: twelve rows, one a sign. */
   const table = () => {
     const spacing = length('.side .zodiac', 'border-spacing');
-    return spacing + THEAD + spacing + 12 * (length('.side', '--zodiac-row') + spacing);
+    return ELEMENTS + spacing + 12 * (length('.side', '--zodiac-row') + spacing);
   };
   /** The side column's width at `w`, as the clamp sets it. */
   const sideWidth = (w: number) => {
@@ -239,7 +244,7 @@ describe('the side column’s fit', () => {
     return Math.min(Math.max(Number(clamp[1]) * REM, (Number(clamp[2]) / 100) * w), Number(clamp[3]) * REM);
   };
 
-  /** The fullest column: a breather in Rubedo past the first Stone (the calm line on top, then in the panel the Stone bar and Multiplicatio) and twelve rows of decans. */
+  /** The fullest column: a breather in Rubedo past the first Stone (the calm line on top, then in the panel the Stone bar and Multiplicatio) and the Zodiac table. */
   const fullest = () => {
     const gap = length('.side', 'gap');
     const pad = 2 * shorthand('.side > .panel', 'padding');
@@ -306,7 +311,7 @@ describe('the side column’s fit', () => {
   it('keeps the first Zodiac rows on the first screen below 800px tall', () => {
     const gap = length('.side', 'gap');
     // A breather's: the calm line on top, then the Stone bar and Multiplicatio in the panel.
-    const head = LINE + gap + inspectorBox() + gap + shorthand('.side > .panel', 'padding') + 2 * (LINE + 0.25 * REM) + THEAD;
+    const head = LINE + gap + inspectorBox() + gap + shorthand('.side > .panel', 'padding') + 2 * (LINE + 0.25 * REM) + ELEMENTS;
     expect(head + 3 * length('.side', '--zodiac-row')).toBeLessThanOrEqual(room(1280, 768));
   });
 });

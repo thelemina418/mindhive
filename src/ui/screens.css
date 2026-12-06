@@ -147,7 +147,7 @@
   /*
    * The column fits (spec 13): from 1280×800 up it never scrolls in tending,
    * focus or a breather. Its lines are set close, and the Zodiac's rows are
-   * one line each, of a fixed height, so twelve of them, decans and all, stand
+   * one line each, of a fixed height, so twelve of them stand
    * under the Inspector.
    */
   .side {
@@ -166,11 +166,17 @@
     border-spacing: 0.125rem;
   }
 
-  .side .zodiac button {
+  .side .zodiac button,
+  .side .element-levels button {
     box-sizing: border-box;
     height: var(--zodiac-row);
     padding: 0 0.3rem;
     white-space: nowrap;
+  }
+
+  .side .element-levels {
+    gap: 0.125rem;
+    margin: 0 0.125rem;
   }
 
   .screen > .almanac {

@@ -1,46 +1,48 @@
 /**
  * The zodiac (05-zodiac.md): the twelve signs, bought with honey a level at
- * a time, each strengthening its ruling planet. The catalogue and
- * the queries over a state's sign levels. Pure.
+ * a time, each opening once its ruler is unsealed. A sign no longer
+ * strengthens its ruler (ADR 0015): it acts on qi of its element by its
+ * modality (`modality.ts`, #207), and the element levels (`elements.ts`) set
+ * what qi is worth. The catalogue and the queries over a state's sign levels. Pure.
  */
 import { gte, mul, pow, sub, ZERO, type Num } from './num';
 import { affordLevels } from './geometric';
 import type { Planet } from './hive';
-import { TUNING, type Element, type TintElement } from './catalogue';
+import { TUNING, type TintElement } from './catalogue';
 import { unsealedPlanets } from './habits';
+import { arcOf, arcReached } from './arc';
+import { ELEMENT_LEVELS, elementAffordable } from './elements';
 import type { GameState, Sign, SignLevels } from './state';
+import type { Modality } from './modality';
+
+export { TRIPLICITY, type Modality } from './modality';
 
 export interface SignInfo {
   readonly name: Sign;
   readonly symbol: string;
-  /** The planet the sign strengthens; the sign opens once it is unsealed. */
+  /** The sign's ruler: the sign opens once it is unsealed. */
   readonly ruler: Planet;
-  /** The element of the sign's triplicity: one of the four, never Spirit, so Spirit honey takes no bonus. */
+  /** The element of the sign's triplicity: one of the four, never Spirit. The sign acts on its qi. */
   readonly element: TintElement;
+  /** How it acts on that qi (#207): cardinal generates, fixed multiplies, mutable spreads. */
+  readonly modality: Modality;
 }
 
 /** The twelve signs, in zodiac order. */
 export const SIGNS: readonly SignInfo[] = [
-  { name: 'Aries', symbol: '♈', ruler: 'Mars', element: 'Fire' },
-  { name: 'Taurus', symbol: '♉', ruler: 'Venus', element: 'Earth' },
-  { name: 'Gemini', symbol: '♊', ruler: 'Mercury', element: 'Air' },
-  { name: 'Cancer', symbol: '♋', ruler: 'Moon', element: 'Water' },
-  { name: 'Leo', symbol: '♌', ruler: 'Sun', element: 'Fire' },
-  { name: 'Virgo', symbol: '♍', ruler: 'Mercury', element: 'Earth' },
-  { name: 'Libra', symbol: '♎', ruler: 'Venus', element: 'Air' },
-  { name: 'Scorpio', symbol: '♏', ruler: 'Mars', element: 'Water' },
-  { name: 'Sagittarius', symbol: '♐', ruler: 'Jupiter', element: 'Fire' },
-  { name: 'Capricorn', symbol: '♑', ruler: 'Saturn', element: 'Earth' },
-  { name: 'Aquarius', symbol: '♒', ruler: 'Saturn', element: 'Air' },
-  { name: 'Pisces', symbol: '♓', ruler: 'Jupiter', element: 'Water' },
+  { name: 'Aries', symbol: '♈', ruler: 'Mars', element: 'Fire', modality: 'cardinal' },
+  { name: 'Taurus', symbol: '♉', ruler: 'Venus', element: 'Earth', modality: 'fixed' },
+  { name: 'Gemini', symbol: '♊', ruler: 'Mercury', element: 'Air', modality: 'mutable' },
+  { name: 'Cancer', symbol: '♋', ruler: 'Moon', element: 'Water', modality: 'cardinal' },
+  { name: 'Leo', symbol: '♌', ruler: 'Sun', element: 'Fire', modality: 'fixed' },
+  { name: 'Virgo', symbol: '♍', ruler: 'Mercury', element: 'Earth', modality: 'mutable' },
+  { name: 'Libra', symbol: '♎', ruler: 'Venus', element: 'Air', modality: 'cardinal' },
+  { name: 'Scorpio', symbol: '♏', ruler: 'Mars', element: 'Water', modality: 'fixed' },
+  { name: 'Sagittarius', symbol: '♐', ruler: 'Jupiter', element: 'Fire', modality: 'mutable' },
+  { name: 'Capricorn', symbol: '♑', ruler: 'Saturn', element: 'Earth', modality: 'cardinal' },
+  { name: 'Aquarius', symbol: '♒', ruler: 'Saturn', element: 'Air', modality: 'fixed' },
+  { name: 'Pisces', symbol: '♓', ruler: 'Jupiter', element: 'Water', modality: 'mutable' },
 ];
-
-/**
- * The honey multiplier for qi of `element` arriving at the Heart:
- * 1 + triplicityBonus × the sum of the levels of that element's three signs.
- */
-export const elementBonus = (zodiac: SignLevels, element: Element): number =>
-  1 + TUNING.zodiac.triplicityBonus * levelsOf(zodiac, (s) => s.element === element);
 
 /** The sum of the levels of the signs `which` picks, every sign by default. */
 export const levelsOf = (zodiac: SignLevels, which: (s: SignInfo) => boolean = () => true): number =>
@@ -52,9 +54,12 @@ export const isSign = (x: unknown): x is Sign => SIGNS.some((s) => s.name === x)
 /** `sign`'s catalogue entry: its symbol, ruler and element. */
 export const signInfo = (sign: Sign): SignInfo => SIGNS.find((s) => s.name === sign)!;
 
-/** Whether `sign` can be bought from: its ruler is unsealed. */
-export const signOpen = (state: Pick<GameState, 'unsealed'>, sign: Sign): boolean =>
-  unsealedPlanets(state).includes(signInfo(sign).ruler);
+/** The facts whether a sign is open reads: the arc's and the unsealed planets. */
+type Opening = Pick<GameState, 'unsealed' | 'swarms' | 'abyssCrossed'>;
+
+/** Whether `sign` can be bought from: from Albedo (spec 19), once its ruler is unsealed. */
+export const signOpen = (state: Opening, sign: Sign): boolean =>
+  arcReached(arcOf(state), 'Albedo') && unsealedPlanets(state).includes(signInfo(sign).ruler);
 
 /** The cost of `sign`'s next level, base × costGrowth^level, or null for a sign with no base cost. */
 export function signCost(state: Pick<GameState, 'zodiac'>, sign: Sign): Num | null {
@@ -64,14 +69,18 @@ export function signCost(state: Pick<GameState, 'zodiac'>, sign: Sign): Num | nu
 }
 
 /** Whether `sign` is open and its next level is affordable now. */
-export function signAffordable(state: Pick<GameState, 'unsealed' | 'zodiac' | 'honey'>, sign: Sign): boolean {
+export function signAffordable(state: Opening & Pick<GameState, 'zodiac' | 'honey'>, sign: Sign): boolean {
   const cost = signCost(state, sign);
   return cost !== null && signOpen(state, sign) && gte(state.honey, cost);
 }
 
 /** Whether any open sign's next level is affordable now. */
-export const anySignAffordable = (state: Pick<GameState, 'unsealed' | 'zodiac' | 'honey'>): boolean =>
+export const anySignAffordable = (state: Opening & Pick<GameState, 'zodiac' | 'honey'>): boolean =>
   SIGNS.some((s) => signAffordable(state, s.name));
+
+/** Whether anything in the zodiac is affordable now: an element level's next level, or an open sign's. */
+export const zodiacAffordable = (state: Opening & Pick<GameState, 'zodiac' | 'elements' | 'honey'>): boolean =>
+  ELEMENT_LEVELS.some((e) => elementAffordable(state, e)) || anySignAffordable(state);
 
 /** The cost of the k-th next level of `sign`, from its current level up. */
 const levelCost = (state: Pick<GameState, 'zodiac'>, sign: Sign) => (k: number): Num =>
@@ -82,7 +91,7 @@ const levelCost = (state: Pick<GameState, 'zodiac'>, sign: Sign) => (k: number):
  * levels, costing zero, for a sealed sign or one with no cost. After paying
  * `cost` honey is below the next level's cost.
  */
-export function maxBuy(state: Pick<GameState, 'unsealed' | 'zodiac' | 'honey'>, sign: Sign): { count: number; cost: Num } {
+export function maxBuy(state: Opening & Pick<GameState, 'zodiac' | 'honey'>, sign: Sign): { count: number; cost: Num } {
   const first = signCost(state, sign);
   if (first === null || !signOpen(state, sign)) return { count: 0, cost: ZERO };
   const { count, left } = affordLevels(state.honey, TUNING.zodiac.costGrowth, levelCost(state, sign));
@@ -96,7 +105,7 @@ export function maxBuy(state: Pick<GameState, 'unsealed' | 'zodiac' | 'honey'>, 
  * `affordLevels`) that auto-buy and a shift-click use. A sign that can't
  * afford a level, or is sealed, is left out. Zodiac order.
  */
-export function affordableCounts(state: Pick<GameState, 'unsealed' | 'zodiac' | 'honey'>): Partial<Record<Sign, number>> {
+export function affordableCounts(state: Opening & Pick<GameState, 'zodiac' | 'honey'>): Partial<Record<Sign, number>> {
   const counts: Partial<Record<Sign, number>> = {};
   for (const { name } of SIGNS) {
     const { count } = maxBuy(state, name);
@@ -119,9 +128,3 @@ export function buySign(state: GameState, sign: Sign, max = false): GameState {
   return { ...state, honey: left, zodiac: { ...state.zodiac, [sign]: (state.zodiac[sign] ?? 0) + count } };
 }
 
-/**
- * `planet`'s ruler multiplier: 1 + rulerBonus × (the sum of the levels of the
- * signs it rules), ×1 with none. The router applies it once per route (ADR 0004).
- */
-export const rulerMultiplier = (zodiac: SignLevels, planet: Planet): number =>
-  1 + TUNING.zodiac.rulerBonus * levelsOf(zodiac, (s) => s.ruler === planet);

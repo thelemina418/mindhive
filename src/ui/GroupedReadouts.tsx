@@ -61,7 +61,6 @@ function Group({ head, items }: { head: string; items: readonly string[] }) {
 
 /** The Routes table's column heads, after the planet's. */
 const ROUTE_COLUMNS = [
-  ['signs', 'Signs'],
   ['decans', 'Decans'],
   ['rectified', 'Rectified'],
   ['dignity', 'Dignity'],

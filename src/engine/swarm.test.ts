@@ -114,6 +114,7 @@ const played = (): GameState =>
     conqueredCells(...ORDINARY, SANCTUM.Mercury.cell),
     withHoney(1e6),
     withHoney(5000),
+    acted({ type: 'buyElement', element: 'Fire', max: false, at: 0 }),
     withTide(40),
     withSigns({ Leo: 2 }),
     edited((s) => ({ ...s, royalJelly: D(3), absorbed: { [keyOf(SANCTUM.Venus.cell)]: D(7) }, hive: { ...s.hive, crystals: [keyOf(ORDINARY[0]!)] } })),
@@ -205,7 +206,7 @@ describe('hiveHoney', () => {
     expect(gt(s.honey, 0)).toBe(true);
     expect(eq(s.hiveHoney, s.honey)).toBe(true);
     const made = s.hiveHoney;
-    s = apply(apply(s, { type: 'endFocus', at: 3_000_000 }), { type: 'buySign', sign: 'Leo', max: true, at: 3_000_000 });
+    s = apply(apply(s, { type: 'endFocus', at: 3_000_000 }), { type: 'buyElement', element: 'Raw', max: true, at: 3_000_000 });
     expect(lt(s.honey, made)).toBe(true);
     expect(eq(s.hiveHoney, made)).toBe(true);
   });

@@ -4,7 +4,7 @@
  * the Queen levels and the history entries on their own, since which cell holds which state depends on the seed and on
  * play, and a fresh game has no levels to compare against.
  */
-import { initialState, isDecan, isFocusLength, isThreshold, isSign, isVow, QUEEN_ITEMS, SHELLS, TITHES, TREE_ORDER, TUNING, type GameState } from '../engine/engine';
+import { initialState, isDecan, isElementLevel, isFocusLength, isThreshold, isSign, isVow, QUEEN_ITEMS, SHELLS, TITHES, TREE_ORDER, TUNING, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -53,6 +53,9 @@ const isCount = (x: unknown): boolean => typeof x === 'number' && Number.isInteg
 const levelsFit = (zodiac: unknown): boolean =>
   isPlain(zodiac) && Object.values(zodiac).every(isCount);
 
+/** Whether `elements` is a record of element levels: each one of the five's, a non-negative whole number (spec 19). */
+const elementsFit = (elements: unknown): boolean => levelsFit(elements) && Object.keys(elements as Plain).every(isElementLevel);
+
 /** Whether `queen` is a record of Queen row levels: each a known item's, a non-negative whole number within its cap. */
 const queenFits = (queen: unknown): boolean =>
   levelsFit(queen) &&
@@ -61,9 +64,6 @@ const queenFits = (queen: unknown): boolean =>
     const cap = known && TUNING.queen[known.item].cap;
     return known !== undefined && (cap === null || (level as number) <= cap!);
   });
-
-/** Whether `decans` is a record of decan levels, each a known decan's, a non-negative whole number. */
-const decansFit = (decans: unknown): boolean => levelsFit(decans) && Object.keys(decans as Plain).every(isDecan);
 
 /** Whether `revealed` lists known decans. */
 const revealedFit = (revealed: unknown): boolean => Array.isArray(revealed) && revealed.every(isDecan);
@@ -174,8 +174,8 @@ const template = (): unknown => {
 
 /**
  * Whether a decoded `state` has a game state's shape: `fits` the template, its
- * hive's cells `cellsFit`, its sanctums `sanctumsFit`, its shells `shellsFit` and `signShellsFit`, its crystals `crystalsFit`, its sign levels `levelsFit`, its Queen levels
- * `queenFits`, its decans `decansFit` and `revealedFit`, its history `historyFits`, its habits `habitsFit`, its Stones made `isCount`, its auto-swarm setting `autoSwarmFits`, its plan `planFits`, its tithe one of `TITHES` and its vows `vowsFit`.
+ * hive's cells `cellsFit`, its sanctums `sanctumsFit`, its shells `shellsFit` and `signShellsFit`, its crystals `crystalsFit`, its sign levels `levelsFit`, its element levels `elementsFit`, its Queen levels
+ * `queenFits`, its revealed decans `revealedFit`, its history `historyFits`, its habits `habitsFit`, its Stones made `isCount`, its auto-swarm setting `autoSwarmFits`, its plan `planFits`, its tithe one of `TITHES` and its vows `vowsFit`.
  */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
@@ -187,8 +187,8 @@ export function isGameState(state: unknown): state is GameState {
     signShellsFit(s.hive.signShells) &&
     crystalsFit(s.hive.crystals, s.hive.cells as Plain) &&
     levelsFit(s.zodiac) &&
+    elementsFit(s.elements) &&
     queenFits(s.queen) &&
-    decansFit(s.decans) &&
     revealedFit(s.revealedDecans) &&
     historyFits(s.history) &&
     habitsFit(s.habits) &&

@@ -52,7 +52,7 @@ describe('a clicked selection stays', () => {
     const sig = { inspected: signal<Inspected | null>(null), glance: signal<Inspected | null>(null) };
     const u = ui(initialState(), sig);
     u.handler(u.sign('Cancer'), 'onPointerEnter')();
-    expect(ui(initialState(), sig).first).toBe('♋︎ Cancer · 0 · 80');
+    expect(ui(initialState(), sig).first).toBe('♋︎ Cancer · ruled by ☽ · opens in Albedo');
     expect(sig.inspected.value).toBeNull();
   });
 });
@@ -69,7 +69,7 @@ describe('Esc clears a clicked selection', () => {
     expect(sig.inspected.value).toBeNull();
     const v = ui(initialState(), sig);
     v.handler(v.sign('Cancer'), 'onPointerEnter')();
-    expect(ui(initialState(), sig).first).toBe('♋\uFE0E Cancer · 0 · 80');
+    expect(ui(initialState(), sig).first).toBe('♋\uFE0E Cancer · ruled by ☽ · opens in Albedo');
   });
 
   it('leaves the selection on any other key', () => {

@@ -4,14 +4,7 @@
  * the catalogue only refers to it, and re-exports it.
  */
 import type { BuiltArc, Element, PathName, ResistanceTable } from './catalogue';
-import type { Decan, SignLevels } from './state';
-
-/** A decan's tunable numbers: its first level's cost, the growth of each next, and the share a level adds. */
-export interface DecanTuning {
-  readonly base: number;
-  readonly growth: number;
-  readonly bonus: number;
-}
+import type { LevelledQi, SignLevels } from './state';
 
 /** Every tunable number of the hive, in one place (mechanics-nigredo.md). */
 export const TUNING = {
@@ -53,16 +46,16 @@ export const TUNING = {
    * no milestone hour.
    */
   crystal: 1.5,
-  /**
-   * The zodiac (spec 05). A sign's next level costs baseCost × costGrowth^level;
-   * a sign with no base cost cannot be bought yet. Each level adds rulerBonus
-   * to its ruler's multiplier, which applies once per route (ADR 0004), and
-   * adds triplicityBonus to its element's honey.
-   */
+  /** Element levels (spec 19, ADR 0015): next cost baseCost × costGrowth^level; each level adds `bonus` to that qi's worth at the Heart (ADR 0004). */
+  elements: {
+    costGrowth: 1.6,
+    baseCost: { Fire: 80, Water: 80, Air: 2000, Earth: 3500, Raw: 50 } satisfies Record<LevelledQi, number> as Readonly<Record<LevelledQi, number>>,
+    bonus: { Fire: 0.25, Water: 0.25, Air: 0.25, Earth: 0.25, Raw: 0.1 } satisfies Record<LevelledQi, number> as Readonly<Record<LevelledQi, number>>,
+  },
+  /** The zodiac's signs (spec 05): next cost baseCost × costGrowth^level, none without a base cost; `modality`, what each level does (#207, `modality.ts`). */
   zodiac: {
     costGrowth: 1.6,
-    rulerBonus: 0.25,
-    triplicityBonus: 0.1,
+    modality: { generates: 0.1, multiplies: 0.25, keeps: 0.25, drainLess: 0.5 },
     baseCost: { Leo: 50, Cancer: 80, Gemini: 2000, Virgo: 3500, Taurus: 6000, Libra: 9000, Aries: 60_000, Scorpio: 90_000, Sagittarius: 120_000, Pisces: 180_000, Capricorn: 250_000, Aquarius: 360_000 } as SignLevels,
   },
   /**
@@ -327,28 +320,12 @@ export const TUNING = {
    */
   dignity: { k: 0.1 },
   /**
-   * The decans (spec 07, #24): each decan's next level costs base ×
-   * growth^level honey, and each level adds `bonus` to its ruler's factor on
-   * a route through its shape (ADR 0004). Base is 100 × its
-   * sign's base cost, ×2 for II and ×4 for III; growth 1.8; bonus 0.2 for a
-   * line, 0.3 for a triangle and 0.6 for a ring (mechanics-citrinitas.md).
-   * Confirmed by #31's scan: growth 1.5–2.2, bases ×0.3–×3 and bonuses
-   * ×0.5–×2 move the plain player's crossing by at most 1.7h.
+   * The decans (spec 07, #208): a lit decan adds this share to its ruler's
+   * factor on a route through its shape, by the shape it asks for, a fixed
+   * geometry factor (ADR 0004, ADR 0015). A ring asks six glyphs, so it pays
+   * most. Five times a bought level's old bonus; #192 re-derives them.
    */
-  decans: {
-    'Aries I': { base: 6_000_000, growth: 1.8, bonus: 0.2 }, 'Aries II': { base: 12_000_000, growth: 1.8, bonus: 0.3 }, 'Aries III': { base: 24_000_000, growth: 1.8, bonus: 0.6 },
-    'Taurus I': { base: 600_000, growth: 1.8, bonus: 0.2 }, 'Taurus II': { base: 1_200_000, growth: 1.8, bonus: 0.3 }, 'Taurus III': { base: 2_400_000, growth: 1.8, bonus: 0.2 },
-    'Gemini I': { base: 200_000, growth: 1.8, bonus: 0.2 }, 'Gemini II': { base: 400_000, growth: 1.8, bonus: 0.3 }, 'Gemini III': { base: 800_000, growth: 1.8, bonus: 0.6 },
-    'Cancer I': { base: 8_000, growth: 1.8, bonus: 0.2 }, 'Cancer II': { base: 16_000, growth: 1.8, bonus: 0.3 }, 'Cancer III': { base: 32_000, growth: 1.8, bonus: 0.6 },
-    'Leo I': { base: 5_000, growth: 1.8, bonus: 0.2 }, 'Leo II': { base: 10_000, growth: 1.8, bonus: 0.3 }, 'Leo III': { base: 20_000, growth: 1.8, bonus: 0.2 },
-    'Virgo I': { base: 350_000, growth: 1.8, bonus: 0.3 }, 'Virgo II': { base: 700_000, growth: 1.8, bonus: 0.6 }, 'Virgo III': { base: 1_400_000, growth: 1.8, bonus: 0.2 },
-    'Libra I': { base: 900_000, growth: 1.8, bonus: 0.6 }, 'Libra II': { base: 1_800_000, growth: 1.8, bonus: 0.3 }, 'Libra III': { base: 3_600_000, growth: 1.8, bonus: 0.2 },
-    'Scorpio I': { base: 9_000_000, growth: 1.8, bonus: 0.3 }, 'Scorpio II': { base: 18_000_000, growth: 1.8, bonus: 0.6 }, 'Scorpio III': { base: 36_000_000, growth: 1.8, bonus: 0.3 },
-    'Sagittarius I': { base: 12_000_000, growth: 1.8, bonus: 0.3 }, 'Sagittarius II': { base: 24_000_000, growth: 1.8, bonus: 0.3 }, 'Sagittarius III': { base: 48_000_000, growth: 1.8, bonus: 0.2 },
-    'Capricorn I': { base: 25_000_000, growth: 1.8, bonus: 0.3 }, 'Capricorn II': { base: 50_000_000, growth: 1.8, bonus: 0.2 }, 'Capricorn III': { base: 100_000_000, growth: 1.8, bonus: 0.6 },
-    'Aquarius I': { base: 36_000_000, growth: 1.8, bonus: 0.6 }, 'Aquarius II': { base: 72_000_000, growth: 1.8, bonus: 0.3 }, 'Aquarius III': { base: 144_000_000, growth: 1.8, bonus: 0.6 },
-    'Pisces I': { base: 18_000_000, growth: 1.8, bonus: 0.3 }, 'Pisces II': { base: 36_000_000, growth: 1.8, bonus: 0.2 }, 'Pisces III': { base: 72_000_000, growth: 1.8, bonus: 0.3 },
-  } as Readonly<Record<Decan, DecanTuning>>,
+  decans: { line: 1, triangle: 1.5, ring: 3 },
   /**
    * The Philosopher's Stone (spec 08, #52): the Spirit each of its four
    * stages, Black, White, Yellow and Red, needs in the first Stone, filled in

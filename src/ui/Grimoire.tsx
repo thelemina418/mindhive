@@ -90,12 +90,12 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
   // Titled Routes (spec 12), kept under its concept id so saves and the Goal's hint still find it.
   Route: {
     title: 'Routes',
-    body: 'A route is the shortest chain of occupied cells qi follows from a source to the Heart, each glyph on it applying its principle once. Each planet’s signs act once on every route that passes one of its glyphs, however many it passes, so a route that winds through more planets collects more. A glyph beside the Heart can cut a route short, past planets it would meet. A source with no route is stranded, and makes no honey.\n\nOf two routes of equal length, qi takes the one past the target, then the one least drained.',
+    body: 'A route is the shortest chain of occupied cells qi follows from a source to the Heart, each glyph on it applying its principle once. Each planet’s Dignity acts once on every route that passes one of its glyphs, however many it passes, so a route that winds through more planets collects more. A glyph beside the Heart can cut a route short, past planets it would meet. A source with no route is stranded, and makes no honey.\n\nOf two routes of equal length, qi takes the one past the target, then the one least drained.',
     diagram: <Row marks={['☉', '☽', '']} label="Qi from a ☉ source through a ☽ glyph to the Heart" />,
   },
   Tint: {
     title: 'Tint',
-    body: 'A glyph gives its element to the qi passing through it, and the last tint wins. Qi that reaches the Heart becomes honey, plus its element’s triplicity bonus. Raw qi counts as Fire.',
+    body: 'A glyph gives its element to the qi passing through it, and the last tint wins. Qi that reaches the Heart becomes honey, worth what its element level makes it. Raw qi, which no glyph has tinted, has a level of its own.',
     diagram: <Row marks={['☉', '🜄', '']} label="Raw qi tinted Water on its way to the Heart" tinted />,
   },
   // Not listed (spec 15): its words are the Tree entry's second paragraph.
@@ -122,7 +122,7 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
   },
   Zodiac: {
     title: 'Zodiac',
-    body: `The zodiac is a row of twelve signs, bought with honey in tending, a level at a time. Each sign has a ruler, the planet it strengthens: each level adds +${Math.round(TUNING.zodiac.rulerBonus * 100)}% to its ruler’s multiplier, which applies once on every route through that planet’s glyphs. The three signs of one element form a triplicity, and each level adds +${Math.round(TUNING.zodiac.triplicityBonus * 100)}% honey to qi of its element. Raw qi counts as Fire. A sign whose ruler is sealed cannot be bought.`,
+    body: `The zodiac’s first layer is the five element levels: 🜂 Fire, 🜄 Water, 🜁 Air, 🜃 Earth and raw qi, bought with honey in tending, a level at a time. Each sets what its qi is worth at the Heart: a level adds +${Math.round(TUNING.elements.bonus.Fire * 100)}% to the honey it makes, raw qi’s +${Math.round(TUNING.elements.bonus.Raw * 100)}%, a slower curve. Spirit takes none. A swarm clears every level.\n\nBelow stand the twelve signs, each under its element. Each opens from Albedo once its ruler is unsealed, and acts on its element’s qi. A cardinal sign (♈ ♋ ♎ ♑): each glyph tinting it adds qi of its own, +${Math.round(TUNING.zodiac.modality.generates * 100)}% a level. A fixed sign (♉ ♌ ♏ ♒): that qi +${Math.round(TUNING.zodiac.modality.multiplies * 100)}% a level, once per route. A mutable sign (♊ ♍ ♐ ♓): it keeps +${Math.round(TUNING.zodiac.modality.keeps * 100)}% a level after another tint, and is drained less.`,
   },
   Thoth: laterVariety('Thoth', 'It conducts in a straight line across one empty cell: a route may jump that cell, which counts as no distance, and glyphs either side of the jump touch for paths. It passes qi on without loss and tints it Air.'),
   Selene: laterVariety('Selene', `During focus she fixes ${Math.round(TUNING.salt * 100)}% of the qi on every route beside her into Tide, not only on the route through her, and tints the qi passing through her Water. She fixes from each route once. During a breather she fixes nothing, but the glyphs beside her, and she herself, are not drained.`),
@@ -176,7 +176,7 @@ const FIXED: Record<Exclude<(typeof CONCEPTS)[number], PathName>, Entry> = {
   Kaiwan: laterVariety('Kaiwan', 'It closes the sides toward the Heart: qi steps to it from outward or along its ring, never inward, so a route through it turns along its ring, joining a Kronos spoke to a Shabbathai ring. It leaves a crystal where its qi passes. Its Salt fixes no Tide; it tints passing qi Earth.'),
   Decans: {
     title: 'Decans',
-    body: 'Each sign holds three decans of ten degrees, each ruled by a planet in the old Chaldean order. All 36 are revealed at once when ♄ is unsealed, and stay revealed in every later hive. They are bought with honey, and a swarm clears their levels as it clears the signs’. A decan acts only where its ruler’s glyphs form its shape: a line, a triangle or a ring. A route through that shape carries more of its ruler’s qi.',
+    body: `Each sign holds three decans, each ruled by a planet in the old Chaldean order. All 36 are revealed when ♄ is unsealed, and stay revealed. A decan is never bought: it lights wherever its ruler’s glyphs form its shape, and the map draws it while lit. A route through that shape carries more of its ruler’s qi: +${Math.round(TUNING.decans.line * 100)}% for three in a line, +${Math.round(TUNING.decans.triangle * 100)}% for three in a triangle, +${Math.round(TUNING.decans.ring * 100)}% for six ringing a cell.`,
   },
   Spirit: {
     title: '🜀 Spirit',

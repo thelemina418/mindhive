@@ -11,12 +11,11 @@
  */
 import { add, div, mul, toNumber, ZERO, type Num } from './num';
 import { keyOf, TREE_ORDER, type Hive, type Planet } from './hive';
-import { CATALOGUE, TUNING, type Element } from './catalogue';
+import { CATALOGUE, TUNING } from './catalogue';
 import { hiveRates, sameFactor, type HiveRates, type Producing, type RouteFactor, type WalkRecord } from './routing';
-import { rectifiedLevels } from './rectified';
-import { elementBonus, rulerMultiplier } from './zodiac';
+import { elementWorth, levelFor } from './elements';
 import { unsealedPlanets } from './habits';
-import type { GameState } from './state';
+import type { GameState, LevelledQi } from './state';
 
 /**
  * Honey per second in a focus session for this layout (GLOSSARY **Ledger**):
@@ -40,12 +39,12 @@ export interface BreakdownRow {
   /** What this factor multiplies the hive's honey/s by, after every row before it. */
   readonly effect: number;
   /**
-   * The routes it acts on: for a planet's signs, the routes through one of its
-   * glyphs, whatever the multiplier; for any other factor, those it changes.
+   * The routes it acts on: for a planet's `through`, the routes through one of its
+   * glyphs; for any other factor, those it changes.
    */
   readonly routes: number;
   /**
-   * The factor on one route: a planet's signs' multiplier, or for any other
+   * The factor on one route: ×1 for a planet's `through`, or for any other
    * factor its strongest on any route, the one furthest from ×1 either way
    * (Sulphur's on the route that passes most, a drain's harshest).
    */
@@ -59,8 +58,8 @@ export interface HoneyBreakdown {
   readonly routes: number;
   /** The factors in turn; the sources' qi/s times every `effect` is `honey`. */
   readonly rows: readonly BreakdownRow[];
-  /** The elements whose qi reaches the Heart with a honey bonus, and the bonus. */
-  readonly elements: readonly { readonly element: Element; readonly bonus: number }[];
+  /** The element levels whose qi reaches the Heart worth more than ×1, and how much more. */
+  readonly elements: readonly { readonly element: LevelledQi; readonly bonus: number }[];
   /** The honey/s, as the ledger shows it. */
   readonly honey: Num;
 }
@@ -74,7 +73,10 @@ const ORDER: readonly RouteFactor[] = [
   'Nun',
   'Sulphur',
   'Mercury',
-  ...TREE_ORDER.flatMap((planet) => (['signs', 'shapes', 'rectified', 'dignity'] as const).map((part) => ({ part, planet }))),
+  'cardinal',
+  'fixed',
+  'mutable',
+  ...TREE_ORDER.flatMap((planet) => (['through', 'shapes', 'rectified', 'dignity'] as const).map((part) => ({ part, planet }))),
   'Zeus',
   'crystal',
   'Salt',
@@ -86,8 +88,8 @@ const ORDER: readonly RouteFactor[] = [
   'Queen',
 ];
 
-/** Whether `factor` is a planet's signs', and that planet. */
-const signsOf = (factor: RouteFactor): Planet | null => (typeof factor === 'object' && factor.part === 'signs' ? factor.planet : null);
+/** Whether `factor` is a planet's `through`, and that planet. */
+const throughOf = (factor: RouteFactor): Planet | null => (typeof factor === 'object' && factor.part === 'through' ? factor.planet : null);
 
 /** The product of a walk's ratios for `factor`, 1 when it took none. */
 const ratioOf = (walk: WalkRecord, factor: RouteFactor): number =>
@@ -111,12 +113,11 @@ function planetAt(hive: Hive, walk: WalkRecord): Planet | null {
 /**
  * How `state`'s honey/s is made, factor by factor, read from `rates`: the
  * same rates the ledger reads, in the mode producing now. Every unsealed
- * planet's signs show, at `0/M routes` when no route passes its glyphs; any
+ * planet's `through` shows, at `0/M routes` when no route passes its glyphs; any
  * other factor shows only where it changes some route.
  */
 export function honeyBreakdown(state: GameState, rates: HiveRates = hiveRates(state)): HoneyBreakdown {
   const walks = rates.walks;
-  const counted = rectifiedLevels(state.hive, state.zodiac);
   const unsealed = unsealedPlanets(state);
   const byPlanet: Partial<Record<Planet, number>> = {};
   for (const w of walks) {
@@ -126,7 +127,7 @@ export function honeyBreakdown(state: GameState, rates: HiveRates = hiveRates(st
   let current = walks.map((w) => w.emitted);
   const rows: BreakdownRow[] = [];
   for (const factor of ORDER) {
-    const planet = signsOf(factor);
+    const planet = throughOf(factor);
     const ratios = walks.map((w) => ratioOf(w, factor));
     const changes = ratios.some((r) => r !== 1);
     if (!changes && !(planet && unsealed.includes(planet))) continue;
@@ -137,12 +138,12 @@ export function honeyBreakdown(state: GameState, rates: HiveRates = hiveRates(st
     const effect = before.gt(0) ? toNumber(div(after, before)) : 1;
     const own = walks.filter((w) => w.own);
     const routes = planet ? own.filter((w) => took(w, factor)).length : own.filter((w) => ratioOf(w, factor) !== 1).length;
-    const nominal = planet ? rulerMultiplier(counted, planet) : strongest(ratios);
+    const nominal = planet ? 1 : strongest(ratios);
     rows.push({ factor, effect, routes, nominal });
   }
-  const tints = new Set(walks.filter((w) => w.made.gt(0)).map((w) => w.tint ?? 'Fire'));
-  const elements = [...tints]
-    .map((element) => ({ element, bonus: elementBonus(counted, element) - 1 }))
+  const levels = new Set(walks.filter((w) => w.made.gt(0)).flatMap((w) => levelFor(w.tint) ?? []));
+  const elements = [...levels]
+    .map((element) => ({ element, bonus: elementWorth(state.elements, element === 'Raw' ? null : element) - 1 }))
     .filter((e) => e.bonus > 0);
   return {
     sources: { count: walks.length, byPlanet, qi: sum(walks.map((w) => w.emitted)) },

@@ -310,7 +310,7 @@ One of the four macro stages of the whole game, named for the stages of the Magn
 _Avoid_: Act, chapter, layer, era
 
 **Zodiac**:
-The honey upgrades, in two layers: the **Elements** from the start, and from Albedo the **Signs**, each shown under its element. Each level does one thing to the qi on the layout as it stands.
+The honey upgrades, in two layers: the **Elements** from the start, and from Albedo the **Signs**, each shown under its element. Each level does one thing to the qi on the layout as it stands, and each shows the honey per second it would add to that layout in a focus session (its **gain**), or that it would add none.
 _Avoid_: Upgrade shop, skill tree, perks
 
 **Element level**:
@@ -338,7 +338,7 @@ The planet that rules a sign: the sign opens once its ruler is unsealed. A sign 
 _Avoid_: Owner, parent
 
 **Auto-buy**:
-Citrinitas's zodiac automation, set at the map's edge beside the tithe: whenever honey is credited (a visible focus session ending, a breather ending, a report answered Working), element and sign levels are bought one at a time, each time the one that adds the most honey per second for its price on the layout as it stands, until none is affordable. Never with a report owed, and never the Queen row. A permanent toggle, on by default and kept across swarms.
+Citrinitas's zodiac automation, set at the map's edge beside the tithe: whenever honey is credited (a visible focus session ending, a breather ending, a report answered Working), element and sign levels are bought one at a time, each time the one that adds the most honey per second for its price on the layout as it stands, until none that adds any is affordable. Never with a report owed, and never the Queen row. A permanent toggle, on by default and kept across swarms.
 _Avoid_: Autobuyer, auto-purchase, automation (alone)
 
 **Auto-swarm**:

@@ -45,7 +45,7 @@ describe('Shemesh (☉’s third variety): granted', () => {
 });
 
 const routeFrom = (s: GameState, k: string) => hiveRates(s).routes.find((r) => keyOf(r.source) === k)!;
-const EVERY_SIGN = { Aries: 10, Leo: 10, Sagittarius: 10, Taurus: 10, Virgo: 10, Capricorn: 10, Gemini: 10, Libra: 10, Aquarius: 10, Cancer: 10, Scorpio: 10, Pisces: 10 };
+const EVERY_LEVEL = { Fire: 10, Water: 10, Air: 10, Earth: 10, Raw: 10 };
 
 describe('Shemesh: Spirit at the Heart', () => {
   /** Shemesh on ring 1 (1,0), sending into the Heart, with a Sol behind it on (2,0). */
@@ -60,11 +60,11 @@ describe('Shemesh: Spirit at the Heart', () => {
     expect(rates.byCell['1,0']?.meeting).toBe(false);
   });
 
-  it('makes honey of that Spirit with no triplicity bonus, whatever the signs', () => {
-    const rates = hiveRates({ ...laid(AT_HEART), zodiac: EVERY_SIGN });
+  it('makes honey of that Spirit at ×1, whatever the element levels', () => {
+    const rates = hiveRates({ ...laid(AT_HEART), elements: EVERY_LEVEL });
     expect(eq(rates.honey, rates.spirit)).toBe(true);
-    // The same cells with a Sol in its place arrive raw, counted as Fire, and take ♈♌♐'s bonus.
-    const plain = hiveRates({ ...laid({ '1,0': 'Sol', '2,0': 'Sol' }), zodiac: EVERY_SIGN });
+    // The same cells with a Sol in its place arrive raw, and take raw qi's level.
+    const plain = hiveRates({ ...laid({ '1,0': 'Sol', '2,0': 'Sol' }), elements: EVERY_LEVEL });
     expect(eq(plain.spirit, 0)).toBe(true);
     expect(gt(plain.honey, rates.honey)).toBe(true);
   });

@@ -49,15 +49,13 @@ const mercury = (): GameState => reveal({ ...initialState(), swarms: 1, unsealed
 const withSolOnA = () => apply(initialState(), { type: 'place', variety: 'Sol', cell: A, at: 0 });
 
 describe('the first screen', () => {
-  it('holds the Zodiac, open on its table: ♌ Leo and ♋ Cancer with their cost, muted, the other ten sealed', () => {
+  it('holds the Zodiac, open on its table: the element levels to buy, and all twelve signs sealed until Albedo (#207)', () => {
     const v = ui(initialState());
     const table = v.all((n) => n.type === 'table' && n.props['aria-label'] === 'Zodiac');
     expect(table).toHaveLength(1);
     const signs = findAll(table, (n) => n.type === 'button' && n.props['data-sign'] !== undefined);
-    const open = signs.filter((b) => !hasClass('sealed')(b));
-    expect(open.map((b) => b.props.children)).toEqual(['♋\uFE0E Cancer · 0 · 80', '♌\uFE0E Leo · 0 · 50']);
-    expect(open.map((b) => b.props['aria-disabled'])).toEqual([true, true]);
-    expect(signs.filter(hasClass('sealed'))).toHaveLength(10);
+    expect(signs.filter(hasClass('sealed'))).toHaveLength(12);
+    expect(v.all((n) => n.type === 'button' && n.props['data-element'] !== undefined)).toHaveLength(5);
   });
 
   it('shows no tab strip', () => {

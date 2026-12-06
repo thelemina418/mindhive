@@ -7,10 +7,10 @@ import { D } from '../engine/num';
 import { apply, initialState, NONE_AWAY, reveal, type Action, type GameState, type Sign } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';
 import { conquerSanctum } from '../engine/sanctum.test-helper';
-import { focusing, scenario, withHoney } from '../engine/scenario.test-helper';
+import { focusing, inAlbedo, scenario, withHoney } from '../engine/scenario.test-helper';
 
-/** `state` holding `honey`, its reveals applied, as play would have them. */
-const holding = (honey: number, state: GameState = initialState()): GameState => reveal({ ...state, honey: D(honey) });
+/** `state` in Albedo, where the signs open (#207), holding `honey`, its reveals applied, as play would have them. */
+const holding = (honey: number, state: GameState = initialState()): GameState => reveal({ ...inAlbedo(state), honey: D(honey) });
 
 /** One render of the App on the Zodiac tab, its dispatches collected; the table's sign buttons in order. */
 const ui = (state: GameState, inspected = signal<Inspected | null>(null), glance = signal<Inspected | null>(null)) => {
@@ -31,7 +31,8 @@ const ui = (state: GameState, inspected = signal<Inspected | null>(null), glance
   return { sent, tree, rows, head, signs, sign, click, press, lines, cell };
 };
 
-const SYMBOLS = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
+/** The twelve signs' symbols as the table shows them: each element's cardinal, fixed and mutable sign (#207). */
+const SYMBOLS = ['♈', '♌', '♐', '♋', '♏', '♓', '♎', '♒', '♊', '♑', '♉', '♍'];
 
 describe('the signs in the Zodiac tab', () => {
   it('is on the first screen: twelve buttons, before any sign is affordable', () => {
@@ -39,7 +40,7 @@ describe('the signs in the Zodiac tab', () => {
     expect(ui(initialState()).signs).toHaveLength(12);
   });
 
-  it('shows twelve buttons in zodiac order', () => {
+  it('shows twelve buttons, each element’s signs together (#207)', () => {
     const { rows, signs } = ui(holding(50));
     expect(rows).toHaveLength(1);
     expect(signs.map((b) => String(b.props.children).slice(0, 1))).toEqual(SYMBOLS);
@@ -52,8 +53,8 @@ describe('the signs in the Zodiac tab', () => {
 
   it('reads an open sign as its name, level and next cost: ♌ Leo · 3 · 205', () => {
     const { sign } = ui(holding(300, { ...initialState(), zodiac: { Leo: 3 } }));
-    expect(sign('Leo').props.children).toBe('♌\uFE0E Leo · 3 · 205');
-    expect(sign('Cancer').props.children).toBe('♋\uFE0E Cancer · 0 · 80');
+    expect(sign('Leo').props.children).toBe('♌\uFE0E Leo · 3 · 205 · ±0/s');
+    expect(sign('Cancer').props.children).toBe('♋\uFE0E Cancer · 0 · 80 · ±0/s');
   });
 
   it('draws an open sign it cannot afford as unavailable, and an affordable one not', () => {
@@ -70,18 +71,18 @@ describe('the signs in the Zodiac tab', () => {
   });
 
   it('keeps each number whole in its cell: a thousands space is joined, so a cost never breaks across two lines', () => {
-    const cost = String(ui(holding(50, conquerSanctum('Mercury'))).sign('Gemini').props.children).split(' · ').at(-1)!;
+    const cost = String(ui(holding(50, conquerSanctum('Mercury'))).sign('Gemini').props.children).split(' · ').at(-2)!;
     expect(cost).toBe('2\u2009\u2060000');
   });
 
   it('opens ♊ and ♍ once ☿ is unsealed, and ♉ and ♎ once ♀ is', () => {
     const mercury = ui(holding(50, conquerSanctum('Mercury')));
-    expect(mercury.sign('Gemini').props.children).toBe('♊\uFE0E Gemini · 0 · 2\u2009\u2060000');
-    expect(mercury.sign('Virgo').props.children).toBe('♍\uFE0E Virgo · 0 · 3\u2009\u2060500');
+    expect(mercury.sign('Gemini').props.children).toBe('♊\uFE0E Gemini · 0 · 2\u2009\u2060000 · ±0/s');
+    expect(mercury.sign('Virgo').props.children).toBe('♍\uFE0E Virgo · 0 · 3\u2009\u2060500 · ±0/s');
     expect(mercury.sign('Taurus').props.children).toBe('♉\uFE0E');
     const venus = ui(holding(50, conquerSanctum('Venus')));
-    expect(venus.sign('Taurus').props.children).toBe('♉\uFE0E Taurus · 0 · 6\u2009\u2060000');
-    expect(venus.sign('Libra').props.children).toBe('♎\uFE0E Libra · 0 · 9\u2009\u2060000');
+    expect(venus.sign('Taurus').props.children).toBe('♉\uFE0E Taurus · 0 · 6\u2009\u2060000 · ±0/s');
+    expect(venus.sign('Libra').props.children).toBe('♎\uFE0E Libra · 0 · 9\u2009\u2060000 · ±0/s');
   });
 
   it('buys a level of an open, affordable sign on a click, sending buySign stamped with the time', () => {
@@ -222,13 +223,13 @@ describe('a sign in the Inspector', () => {
     expect(ui(s, inspected).lines).toEqual(['♏\uFE0E Scorpio · ruled by ♂ · sealed']);
   });
 
-  it('shows a clicked open sign’s four lines, unaffordable or not', () => {
+  it('shows a clicked open sign’s lines, its readout, gain and modality, then its ruler and element, unaffordable or not', () => {
     const inspected = signal<Inspected | null>(null);
     const s = holding(100, { ...initialState(), zodiac: { Leo: 3 } });
     ui(s, inspected).click('Leo');
-    expect(ui(s, inspected).lines).toEqual(['♌\uFE0E Leo · 3 · 205', 'Every route through a ☉ glyph ×1.75 · 0/0 routes', '+25% for each level of a ☉ sign', '🜂 Fire honey +30%']);
+    expect(ui(s, inspected).lines).toEqual(['♌\uFE0E Leo · 3 · 205', 'Adds no honey/s on this layout', 'Fixed · 🜂 qi +25% a level, once per route', 'Ruled by ☉ · 🜂 Fire']);
     ui(s, inspected).click('Cancer');
-    expect(ui(s, inspected).lines).toEqual(['♋\uFE0E Cancer · 0 · 80', 'Every route through a ☽ glyph ×1 · 0/0 routes', '+25% for each level of a ☽ sign', '🜄 Water honey +0%']);
+    expect(ui(s, inspected).lines).toEqual(['♋\uFE0E Cancer · 0 · 80', 'Adds no honey/s on this layout', 'Cardinal · each glyph tinting 🜄 adds +10% of its route’s qi a level', 'Ruled by ☽ · 🜄 Water']);
   });
 
   it('still buys an open, affordable sign it selects, and its lines follow the purchase', () => {
@@ -238,7 +239,7 @@ describe('a sign in the Inspector', () => {
     u.click('Leo');
     expect(u.sent).toEqual([{ type: 'buySign', sign: 'Leo', max: false, at: 1234 }]);
     const bought = apply(s, u.sent[0]!);
-    expect(ui(bought, inspected).lines).toEqual(['♌\uFE0E Leo · 1 · 80', 'Every route through a ☉ glyph ×1.25 · 0/0 routes', '+25% for each level of a ☉ sign', '🜂 Fire honey +10%']);
+    expect(ui(bought, inspected).lines).toEqual(['♌\uFE0E Leo · 1 · 80', 'Adds no honey/s on this layout', 'Fixed · 🜂 qi +25% a level, once per route', 'Ruled by ☉ · 🜂 Fire']);
   });
 
   it.each(['onPointerEnter', 'onFocus'])('previews a sign on %s without buying it, affordable or not', (event) => {
@@ -293,8 +294,8 @@ describe('a sign in the Inspector', () => {
     const inspectorBuy = (name: Sign, state: GameState) =>
       findAll(ui(state, signal<Inspected | null>(name)).tree, (n) => n.props.class === 'inspector')
         .flatMap((panel) => findAll(panel, (n) => n.type === 'button' && textContent(n).startsWith('Buy')))[0]!;
-    const waiting = inspectorBuy('Leo', scenario(withHoney(60), focusing()));
-    const refused = inspectorBuy('Cancer', scenario(withHoney(60)));
+    const waiting = inspectorBuy('Leo', scenario(inAlbedo, withHoney(60), focusing()));
+    const refused = inspectorBuy('Cancer', scenario(inAlbedo, withHoney(60)));
     // Every rule whose selector list names exactly `sel`, whichever stylesheet holds it.
     const body = (sel: string) =>
       cssRules()

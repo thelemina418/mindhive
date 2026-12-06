@@ -10,7 +10,7 @@ import { hiveRates, spiritFormsIn } from './routing';
 import { hasSwarmed, stoneMade } from './progress';
 import { availableVarieties, planetLevel } from './levels';
 import { gt, ZERO } from './num';
-import { anySignAffordable } from './zodiac';
+import { zodiacAffordable } from './zodiac';
 import { swarmUnsealed } from './swarm';
 import { abyssDrawn, arcOf, arcRules } from './arc';
 import { fallenShells, fallenSignShells } from './shells';
@@ -301,8 +301,8 @@ export const REVEALS_BY_HAND: Record<Exclude<(typeof CONCEPTS)[number], LaterVar
     s.history.some((e) => isBreather(e) || (isSession(e) && e.credited >= TUNING.banking.minCredited)),
   // The first honesty report owed (spec 11): the prompt and its entry arrive together.
   'Away time': (s) => s.honesty !== null,
-  // The first time any open sign is affordable; appeared only grows, so the row stays after honey is spent.
-  Zodiac: anySignAffordable,
+  // The first time an element level or open sign is affordable; appeared only grows, so the row stays after honey is spent.
+  Zodiac: zodiacAffordable,
   // Once swarming is possible: ☿ and ♀ unsealed, for good.
   Swarm: (s) => swarmUnsealed(s.unsealed),
   // The first swarm, which pays the first jelly.

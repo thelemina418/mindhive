@@ -97,72 +97,42 @@ All three are **improvised**, named in Hebrew like Shemesh and Shabbathai (the M
 ## Zodiac auto-buy (#23)
 
 - **When**: whenever honey is credited, the engine runs `autoBuy`: at a visible focus session's end (`endFocus`, by the player or by the countdown in `advanceTo`), at a breather's end (early or by itself) and when a report is answered Working. Answered Not working credits nothing, so it buys nothing (the session's trusted honey waits for the next credit). Honey made during focus is not spent mid-session: it is bought at the end.
-- **What**: `buyCheapest` buys one level at a time of the open sign whose next level costs least, zodiac order on a tie, until none is affordable. Signs only: never decans or the Queen row.
+- **What** (#209, ADR 0015): `buyBest` buys one level at a time of the element level or open sign whose next level adds the most honey/s in a focus session per honey (`purchaseGain` over its cost, #201) on the layout as it stands after the last level bought, the first in offer order (element levels in `ELEMENT_LEVELS` order, 🜂 🜄 🜁 🜃 raw, then signs in zodiac order) on a tie, until none that adds honey/s is affordable. Never decans or the Queen row.
+- **Weighing** (`weigher` in `auto-buy.ts`): an element level acts only on what qi is worth at the Heart, so the layout is routed with no element levels, once per sign levels and once per open sign's next level, and each walk's honey is kept by the element level its tint takes. An element level's gain is its tint's honey × its bonus, and a sign's is the raised routing's honey at the current element levels less the layout's. Buying an element level routes nothing; buying a sign routes the open signs again. The same gains as `purchaseGain`, which would route every offer per level bought (a test compares the two in the Citrinitas fixture). A targeted hive's `forgone` is now routed only when read (`routing.ts`), so weighing routes each layout once, not twice.
+- **Improvised**: a level that adds no honey/s on the layout is never bought, so an empty or new hive keeps its honey (a new hive's starting honey waits for a layout). Past e308 the bulk phase (`bulkLevels`, #54) still buys cheapest first, over the levels that add honey/s only, then the rule above goes on one level at a time.
 - **Gates**: the arc's rules must have `autoBuy` (Citrinitas only) and the player's toggle `autoBuy` must be on. Refused as `buySign` is, so never with an honesty report owed.
 - **Toggle**: `setAutoBuy { on }`, a permanent setting allowed at any time, on by default, kept across swarms (a swarm keeps every field it does not reset). Toggling buys nothing by itself. Disclosure `autoBuy` follows `zodiac` from Citrinitas; the zodiac row ends in `Auto-buy · on` / `Auto-buy · off` (`aria-pressed`), and a click toggles it.
-- **Pace runner**: the players' `buy-cheapest-affordable` move is `buyCheapest` itself, so it is unchanged before Citrinitas; in Citrinitas the engine has usually bought already at the session's end, and the move finds nothing left.
+- **Pace runner**: the players' `buy-cheapest-affordable` move is still `buyCheapest` (cheapest first, element levels and open signs, until none is affordable): #192 re-derives the players' buying rule. In Citrinitas the engine has usually bought already at the session's end, best for its price, and the move spends what is left on the cheapest levels, those that add nothing included.
 - **Improvised**: Not working triggers no auto-buy; the toggle is a `<li>` at the end of the zodiac row rather than a separate control.
 
-## Decans (#24)
+## Decans (#24, #208)
+
+Decans are found, not bought (ADR 0015, #208). This replaces #24's decan levels, costs and buying.
 
 - **The 36 decans**, `DECANS` in `src/engine/decans.ts`: three per sign, in zodiac order, ids `Aries I` to `Pisces III`. Rulers follow the Chaldean order (♄ ♃ ♂ ☉ ♀ ☿ ☽) from ♂ at ♈ I, the Golden Dawn attributions: ♈ ♂ ☉ ♀, ♉ ☿ ☽ ♄, ♊ ♃ ♂ ☉, ♋ ♀ ☿ ☽, … ♓ ♄ ♃ ♂.
-- **Revealed** all 36 at once, in zodiac order, in an arc whose `ArcRules.revealsDecans` holds (`revealDecans`, run after every action and every `advance`/`advanceTo`, before the Grimoire's reveal). So when ♄ falls, every decan is revealed at the next action, whatever the sign levels. Chosen in #38 over a per-sign level: the earlier rule, a sign at level 10, already revealed all 36 at ♄ unsealed, since Albedo leaves every sign past 10; and no fixed level is both above every seed's Albedo highs (32–36) and below the dearest sign's Citrinitas peaks (34–45), so a gradual reveal would have left some decans to Rubedo. `revealedDecans` is permanent, kept by every swarm. A v15 save loads with none revealed; they appear at its first action.
-- **Buying**: `buyDecan { decan, max, at }`, tending only, no honesty report owed, revealed only. Cost `base × growth^level`. Max-buy shares the zodiac's rule (`affordLevels` in `geometric.ts`), so a bulk buy spends exactly what single buys would. Levels are cleared on swarm. *Resets* reads `Zodiac and decan purchases`; *Keeps* gains `Revealed decans`.
-- **One effect form.** Every decan multiplies its ruler's qi on a route that passes through its shape: the route's factor for that planet is `1 + Σ bonus × level` over that planet's decans whose shape cells the route passes. The factor is taken once per route walk at the first glyph of the planet, beside (multiplied with) the signs' ruler multiplier: decans of one planet sum, never compound (ADR 0004). The shape is a layout condition and never depends on a level. Honey is still made only at the Heart (ADR 0001).
-- **Shapes** (`src/engine/shapes.ts`): `line`, three of the ruler's glyphs in consecutive cells along one axis; `triangle`, three mutually adjacent; `ring`, six on every neighbour of one cell (the centre may hold anything). A glyph is in a shape's cells if it belongs to any instance of it. The Inspector shows `Shape met` when any instance stands on the hive.
-- **Effect lines** are generated from the data: `Routes through three ♂ in a line: ♂ qi +20% a level` (line), `three ☉ in a triangle` (triangle), `six ♀ ringing a cell` (ring).
-- **♈–♋ (chosen in #24)**, numbers confirmed by #31:
+- **Revealed** all 36 at once, in zodiac order, in an arc whose `ArcRules.revealsDecans` holds (`revealDecans`, run after every action and every `advance`/`advanceTo`, before the Grimoire's reveal): from ♄ unsealed, whatever the sign levels (#38). `revealedDecans` is permanent, kept by every swarm. It names the Grimoire's `Decans` entry, nothing else.
+- **Lit**: a decan lights wherever its ruler's glyphs form its shape, in an arc whose `ArcRules.revealsDecans` holds (Citrinitas on), and only while they do (`litDecans` in `src/engine/shapes.ts`, each lit decan with the cells of every instance of its shape, each instance once). Nothing is bought or levelled, so a swarm has nothing of the decans' to clear.
+- **One effect form.** A lit decan multiplies its ruler's qi on a route that passes through its shape: the route's factor for that planet is `1 + Σ share` over that planet's lit decans whose shape cells the route passes, `share` by the shape, `TUNING.decans`: **line +1, triangle +1.5, ring +3** (a ring asks six glyphs, so it pays most). A geometry factor: it depends on the layout and never on a level (ADR 0004). The factor is taken once per route walk at the first glyph of the planet, beside (multiplied with) its rectification and Dignity, so decans of one planet sum, never compound. One shape can light several decans: three ♂ in a line light ♈ I, ♌ III and ♑ II, a route through them ×4 on ♂ qi. Honey is still made only at the Heart (ADR 0001). The shares are #208's (five times a bought level's old bonus, 0.2, 0.3, 0.6); #192 re-derives them.
+- **Shapes** (`src/engine/shapes.ts`): `line`, three of the ruler's glyphs in consecutive cells along one axis; `triangle`, three mutually adjacent; `ring`, six on every neighbour of one cell (the centre may hold anything).
+- **Effect lines** are generated from the data: `Routes through three ♂ in a line: ♂ qi +100%` (line), `three ☉ in a triangle` (+150%), `six ♀ ringing a cell` (+300%).
+- **On screen**: no decan is bought, so the Zodiac table has no decan columns. The map draws each lit decan (`src/ui/mapDecans.tsx`) as a gold line through the centres of the cells forming its shape, open for a line, closed for a triangle or a ring. The Inspector of a glyph's cell forming one names them and the factor its planet's qi takes there: `Decans ♈ I · ♌ III · ♑ II lit · ♂ qi ×4 through here`. **Grimoire** `Decans` at the first reveal.
+- **Save**: `revealedDecans` added by `MIGRATIONS[15]` (v16), its entries known decan ids. Decan levels are gone from the state (#208). `MIGRATIONS[31]` (v32, #210, `src/save/refund.ts`) drops an older save's decan and sign levels and credits their honey back, priced by the costs those saves paid (decan base 100 × its sign's, ×2 for II, ×4 for III, growth 1.8; sign growth 1.6), frozen in that module.
+- **Shapes by decan**, ♈–♋ chosen in #24 and ♌–♓ in #25. Rings only for ☉ ☽ ♀, whose allowance runs largest; lines and triangles for ♂ ♃ ♄ ☿, alternating so each of those planets has both. Over all 36: 12 lines, 15 triangles, 9 rings; every planet has at least one line or triangle, so no planet's decans all ask for six glyphs.
 
-| Decan | Ruler | Shape | Bonus a level | Base | Growth |
-|---|---|---|---|---|---|
-| ♈ I | ♂ | line | +20% | 6 000 000 | 1.8 |
-| ♈ II | ☉ | triangle | +30% | 12 000 000 | 1.8 |
-| ♈ III | ♀ | ring | +60% | 24 000 000 | 1.8 |
-| ♉ I | ☿ | line | +20% | 600 000 | 1.8 |
-| ♉ II | ☽ | triangle | +30% | 1 200 000 | 1.8 |
-| ♉ III | ♄ | line | +20% | 2 400 000 | 1.8 |
-| ♊ I | ♃ | line | +20% | 200 000 | 1.8 |
-| ♊ II | ♂ | triangle | +30% | 400 000 | 1.8 |
-| ♊ III | ☉ | ring | +60% | 800 000 | 1.8 |
-| ♋ I | ♀ | line | +20% | 8 000 | 1.8 |
-| ♋ II | ☿ | triangle | +30% | 16 000 | 1.8 |
-| ♋ III | ☽ | ring | +60% | 32 000 | 1.8 |
-
-  Rings go to ☉ ☽ ♀, whose allowance runs largest; ♂ ♃ ♄, whose glyphs are few, get lines or a triangle. A ring asks six glyphs, so it pays most.
-- **Base and growth rule** (all 36, confirmed by #31): base = 100 × its sign's base cost, ×2 for II and ×4 for III; growth 1.8. Bonus 0.2 for a line, 0.3 for a triangle, 0.6 for a ring. All in `TUNING.decans`.
-- **♌–♓ (chosen in #25)**, the same one effect form and the same base, growth and bonus rules, numbers confirmed by #31:
-
-| Decan | Ruler | Shape | Bonus a level | Base | Growth |
-|---|---|---|---|---|---|
-| ♌ I | ♄ | line | +20% | 5 000 | 1.8 |
-| ♌ II | ♃ | triangle | +30% | 10 000 | 1.8 |
-| ♌ III | ♂ | line | +20% | 20 000 | 1.8 |
-| ♍ I | ☉ | triangle | +30% | 350 000 | 1.8 |
-| ♍ II | ♀ | ring | +60% | 700 000 | 1.8 |
-| ♍ III | ☿ | line | +20% | 1 400 000 | 1.8 |
-| ♎ I | ☽ | ring | +60% | 900 000 | 1.8 |
-| ♎ II | ♄ | triangle | +30% | 1 800 000 | 1.8 |
-| ♎ III | ♃ | line | +20% | 3 600 000 | 1.8 |
-| ♏ I | ♂ | triangle | +30% | 9 000 000 | 1.8 |
-| ♏ II | ☉ | ring | +60% | 18 000 000 | 1.8 |
-| ♏ III | ♀ | triangle | +30% | 36 000 000 | 1.8 |
-| ♐ I | ☿ | triangle | +30% | 12 000 000 | 1.8 |
-| ♐ II | ☽ | triangle | +30% | 24 000 000 | 1.8 |
-| ♐ III | ♄ | line | +20% | 48 000 000 | 1.8 |
-| ♑ I | ♃ | triangle | +30% | 25 000 000 | 1.8 |
-| ♑ II | ♂ | line | +20% | 50 000 000 | 1.8 |
-| ♑ III | ☉ | ring | +60% | 100 000 000 | 1.8 |
-| ♒ I | ♀ | ring | +60% | 36 000 000 | 1.8 |
-| ♒ II | ☿ | triangle | +30% | 72 000 000 | 1.8 |
-| ♒ III | ☽ | ring | +60% | 144 000 000 | 1.8 |
-| ♓ I | ♄ | triangle | +30% | 18 000 000 | 1.8 |
-| ♓ II | ♃ | line | +20% | 36 000 000 | 1.8 |
-| ♓ III | ♂ | triangle | +30% | 72 000 000 | 1.8 |
-
-  The same rule as ♈–♋: rings only for ☉ ☽ ♀ (six of their nine ♌–♓ decans), lines and triangles for ♂ ♃ ♄ ☿, alternating so each of those planets has both. Each line reads `Routes through <shape>: <planet> qi +N% a level`, generated from the shape and `TUNING.decans[d].bonus`. Over all 36: 12 lines, 15 triangles, 9 rings; every planet has at least one line or triangle, so no planet's decans all ask for six glyphs.
-- **The row**: `DecanRow`, below the zodiac row, gold and ground only, revealed decans only, one `<li>` per sign. Readout `♈ II · ☉ · 3 · 6.99e7` (the spec's `4.1M` is written in the game's own number format). Click buys +1, shift-click buys max. Inspector: readout, effect line, `Shape met` or `Shape not met`.
-- **Disclosure** `decans` once the first decan is revealed. **Grimoire** `Decans` at the first reveal.
-- **Save**: `decans` and `revealedDecans` added by `MIGRATIONS[15]` (v16). The shape check accepts only known decan ids, as levels (whole, non-negative) and as revealed entries.
+| Decan | Ruler | Shape | Decan | Ruler | Shape | Decan | Ruler | Shape |
+|---|---|---|---|---|---|---|---|---|
+| ♈ I | ♂ | line | ♈ II | ☉ | triangle | ♈ III | ♀ | ring |
+| ♉ I | ☿ | line | ♉ II | ☽ | triangle | ♉ III | ♄ | line |
+| ♊ I | ♃ | line | ♊ II | ♂ | triangle | ♊ III | ☉ | ring |
+| ♋ I | ♀ | line | ♋ II | ☿ | triangle | ♋ III | ☽ | ring |
+| ♌ I | ♄ | line | ♌ II | ♃ | triangle | ♌ III | ♂ | line |
+| ♍ I | ☉ | triangle | ♍ II | ♀ | ring | ♍ III | ☿ | line |
+| ♎ I | ☽ | ring | ♎ II | ♄ | triangle | ♎ III | ♃ | line |
+| ♏ I | ♂ | triangle | ♏ II | ☉ | ring | ♏ III | ♀ | triangle |
+| ♐ I | ☿ | triangle | ♐ II | ☽ | triangle | ♐ III | ♄ | line |
+| ♑ I | ♃ | triangle | ♑ II | ♂ | line | ♑ III | ☉ | ring |
+| ♒ I | ♀ | ring | ♒ II | ☿ | triangle | ♒ III | ☽ | ring |
+| ♓ I | ♄ | triangle | ♓ II | ♃ | line | ♓ III | ♂ | triangle |
 
 ## Paths: Zain and Cheth (#29)
 
@@ -208,7 +178,7 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 - **Goal** (#44): the Goal line names no single shell. They fall in whatever order the hive reaches their corners, not the order of the spheres, so the list goes `Conquer ring 1` … `Conquer ring 4` and the rings lead to them. A shell's fall is a milestone at the tending it falls (`fallenShells`), in every hive that laid it.
 - **Zodiacal shells** (#45): twelve more, the averse of the signs (`SIGN_SHELLS`), on ring 3's six corners and the middle cell of each ring-4 side, sign to cell a seeded shuffle drawn last of all. One whose cell is a sanctum's site (♃'s ring-3 corner in every hive, ♄'s ring-4 edge cell in some) moves to the next free cell around its ring. They keep their cell's lock and their ring's ordinary resistance, with no multiple. `hive.signShells` records them; each fall is a recurring milestone at the tending it falls.
 - **The gate** (#47): while a planetary shell laid in this hive stands, the Supernals sanctum cannot be targeted (`abyssGated`, `isTargetable`), so it absorbs no Spirit; `Abyss reached` is the sanctum bordering the hive with the gate open. The hive that maps the Supernals reads `Conquer the six planetary shells · n stand` after ring 3, then `Make Spirit` and `Reach the Abyss`. The Inspector's Supernals cell reads `Closed while n of the six planetary shells stand`. Zodiacal shells do not gate, and a hive that laid no shells is not gated.
-- **Rectified** (#46): a fallen shell's sign or planet, until the swarm (`rectified.ts`, derived from the hive's fallen shells; nothing saved). A rectified sign's levels count × `TUNING.rectified.sign` in its ruler's multiplier and its element's honey bonus, at the cost of the level bought. A rectified planet's multiplier on each route through its glyphs is × `TUNING.rectified.planet`. Both ×1.5, derived (#48). It raises honey and Spirit, not the pace of conquest: every ring and shell falls at the same hour with and without it, and what it sets is how long the gated hold at the Abyss lasts.
+- **Rectified** (#46): a fallen shell's sign or planet, until the swarm (`rectified.ts`, derived from the hive's fallen shells; nothing saved). A rectified sign's levels count × `TUNING.rectified.sign` in its effect, at the cost of the level bought: its modality's effect (#207) counts 1.5 levels for each one bought. A rectified planet's multiplier on each route through its glyphs is × `TUNING.rectified.planet`. Both ×1.5, derived (#48). It raises honey and Spirit, not the pace of conquest: every ring and shell falls at the same hour with and without it, and what it sets is how long the gated hold at the Abyss lasts.
 - **Map**: the planet's glyph turned 180°, gold, as dim as a sanctum glyph (`.averse`); on a locked shell 5 units and raised so the lock symbol keeps the centre. DESIGN.md records the legibility check.
 - **Inspector**: `Thagirion · averse of ☉` (dim, as a sanctum's name), then the ordinary qliphah lines. ♄'s sealed sanctum reads `♄ Sanctum · Saturn · Satariel`.
 - **Grimoire**: *Averse shells*, when the first shell falls.
@@ -224,7 +194,7 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 
 ## Spirit and meetings (#21)
 
-- `Element` gains **Spirit** (🜀). Glyphs tint with `TintElement` (the four), so no variety can tint Spirit, by type. The signs' triplicities are the four too, so `elementBonus(…, 'Spirit')` is 1: Spirit honey takes no triplicity bonus, and takes the Queen honey multiplier as any qi does (ADR 0001).
+- `Element` gains **Spirit** (🜀). Glyphs tint with `TintElement` (the four), so no variety can tint Spirit, by type. No element level is bought for Spirit, so `elementWorth(…, 'Spirit')` is 1: Spirit honey takes no element level, and takes the Queen honey multiplier as any qi does (ADR 0001).
 - **A meeting** is an occupied cell (glyph or Conduit) that some walk passes through, where the tints of the qi leaving it and of the qi leaving the occupied cells beside it include all four elements. A cell's "leaving tints" are the union over every walk through it (each source's route, and Nun's stretches). Raw qi carries no tint; the Heart and stranded cells have no leaving qi, so they count for nothing. A glyph with no qi through it counts for nothing either.
 - **One pass** (`meetingsOf` in `meeting.ts`): the router finds every walk first, reads each cell's leaving tints from the glyphs' tints alone (before any conversion), marks the meetings, then runs the walks. Meetings never feed each other and the result doesn't depend on walk order. Downstream cells of a meeting are judged by their own pre-conversion tints.
 - **Conversion**: at a meeting all the qi leaving the cell turns Spirit, after its principle, tint, ruler, Zeus and Selene steps and before its drain and diversion, so diverted qi from a meeting is Spirit. Once qi is Spirit later glyphs' tints don't change it (overrides "the last tint wins" for Spirit only).
@@ -244,7 +214,7 @@ Two paths join ♄ to the Tree, by the Golden Dawn attributions, active and scal
 ## Pace runner
 
 - `Abyss reached` (recorded, not tuned) and `Abyss crossed` (target 125–145h since #48, was 130–140h; recorded with its hive) milestones (#22), and `First Spirit` (recorded, not tuned, with its hive, #30).
-- #30: both players attune a habit to ♄ once it is unsealed, buy decans cheapest first after the signs (which the engine's auto-buy buys), place each Kronos on the busiest route that has no crystal yet and move it once its cell has crystallised, and build a meeting beside the Supernals sanctum: Shemesh on a ring-4 cell, pulled by Aphrodite on the ring-4 cell beside the Supernals, then Hermes inward of her and Levanah two straight steps in. She meets with Earth, Fire, Air and Water (Levanah's reflection) around her, and her Spirit diverts into the Supernals. The full rule is the doc comment of `src/pace/meeting.ts`; the 150h hours are in `docs/build-log.md` (#30).
+- #30: both players attune a habit to ♄ once it is unsealed, place each Kronos on the busiest route that has no crystal yet and move it once its cell has crystallised, and build a meeting beside the Supernals sanctum: Shemesh on a ring-4 cell, pulled by Aphrodite on the ring-4 cell beside the Supernals, then Hermes inward of her and Levanah two straight steps in. She meets with Earth, Fire, Air and Water (Levanah's reflection) around her, and her Spirit diverts into the Supernals. The full rule is the doc comment of `src/pace/meeting.ts`; the 150h hours are in `docs/build-log.md` (#30).
 - #30: runs default to 150h. From ♄ unsealed to the Abyss crossed, flat stretches are judged against 2h (`CHECKS.citrinitasGap`) instead of 3h. The stretch after the crossing is spec 08's, and only hives founded before ♄ unsealed are held to the 4–8h swarm interval.
 - A `♄ unsealed` milestone, target ~60h, recorded with the hive it fell in. With ×80 the plain player unseals ♄ at 57.5–62.5h on seeds 1, 4, 5, 7 and 42 (`docs/build-log.md`, #18).
 - #31: both players **hold the Abyss**: while Spirit would divert into the Supernals sanctum they don't swarm on a stall (`holdsTheAbyss`), since a swarm throws away what it has absorbed (ADR 0005).

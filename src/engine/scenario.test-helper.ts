@@ -11,7 +11,7 @@
  * derivations (`derived`). `edited` is the escape hatch for states play
  * cannot reach: it derives nothing, so a raw edit stays visible.
  */
-import { advanceTo, apply, hexOf, initialState, isMapped, keyOf, permits, type Action, type GameState, type Hex, type HistoryEntry, type Length, type NewHabit, type Planet, type QueenLevels, type SignLevels, type SwarmEntry, TUNING, type Variety, type VowId } from './engine';
+import { advanceTo, apply, hexOf, initialState, isMapped, keyOf, permits, type Action, type ElementLevels, type GameState, type Hex, type HistoryEntry, type Length, type NewHabit, type Planet, type QueenLevels, type SignLevels, type SwarmEntry, TUNING, type Variety, type VowId } from './engine';
 import { autoTargeted, conquer } from './conquest';
 import { reveal } from './grimoire';
 import { revealDecans } from './decans';
@@ -204,7 +204,7 @@ export const swarmed =
       tide: ZERO,
       absorbed: {},
       zodiac: {},
-      decans: {},
+      elements: {},
       dignity: {},
       report: null,
     };
@@ -280,11 +280,23 @@ export const withTide =
   (s) =>
     derived({ ...s, tide: D(tide) });
 
+/**
+ * Stands in for the first swarm, keeping this hive: the arc is Albedo (or
+ * later), so the signs whose rulers are unsealed open (spec 19, #207).
+ */
+export const inAlbedo: Step = (s) => derived({ ...s, swarms: Math.max(1, s.swarms) });
+
 /** Stands in for honey spent on the zodiac: each sign at the level given. */
 export const withSigns =
   (levels: SignLevels): Step =>
   (s) =>
     derived({ ...s, zodiac: { ...s.zodiac, ...levels } });
+
+/** Stands in for honey spent on element levels: each at the level given. */
+export const withElements =
+  (levels: ElementLevels): Step =>
+  (s) =>
+    derived({ ...s, elements: { ...s.elements, ...levels } });
 
 /** Stands in for royal jelly spent in the bivouac: each Queen row item at the level given. */
 export const withQueen =

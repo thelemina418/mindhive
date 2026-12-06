@@ -13,13 +13,14 @@ import { beginFocus, setPlan } from './plan';
 import { breathe, breatherHoney, breatherSpirit, endBreather, skipBreather, takeBreather } from './breather';
 import { fillStone, stoneFilled, stoneRate, stoneTotal } from './stone';
 import { buySign } from './zodiac';
+import { buyElement } from './elements';
 import { found, swarm } from './swarm';
 import { buyQueen } from './queen';
-import { autoBuy, buyCheapestDecans } from './auto-buy';
+import { autoBuy } from './auto-buy';
 import { autoSwarm, setAutoSwarm } from './auto-swarm';
 import { seeFinale } from './finale';
 import { seeOpening } from './opening';
-import { buyDecan, revealDecans } from './decans';
+import { revealDecans } from './decans';
 import { permits } from './permits';
 import { fulfil, setVow } from './vows';
 import { carries, regrowing, regrown } from './vow-regrowth';
@@ -32,6 +33,7 @@ export { FIRST_SEED, generateHive, swarmHardening } from './generate';
 export * from './catalogue';
 export * from './routing';
 export { focusHoney, honeyPerSecond, honeyBreakdown, type BreakdownRow, type HoneyBreakdown } from './breakdown';
+export { purchased, purchaseGain, type Purchase } from './purchase-gain';
 export * from './state';
 export * from './action';
 export * from './habit-lookups';
@@ -64,16 +66,17 @@ export { fillStone, intoTheStone, STAGES, stageSize, stoneOpen, stoneFilled, sto
 export { multiplicatio, type Multiplicatio } from './multiplicatio';
 export { dignityFactor, dignityPlanets, nextDignity, planetDignity, type DignityStep, type PlanetDignity } from './dignity';
 export { planetStanding, type PlanetStanding } from './standing';
-export { autoBuy, buyCheapest, buyCheapestDecans, cheapestOpenSigns } from './auto-buy';
+export { autoBuy, buyBest, buyCheapest, cheapestElementLevels } from './auto-buy';
 export { spiritForms } from './meeting';
 export { hasSwarmed, stoneMade } from './progress';
 export { planetRectification, planetRectified, rectifiedLevels, signRectified } from './rectified';
 export { abyssGated, fallenShells, fallenSignShells, planetaryStanding, nextShell, SATURN_AVERSE, shellAt, shellName, SHELLS, SIGN_SHELLS, signShellAt, signShellName, type ShellPlanet } from './shells';
 export { nextPoint, pointLit, pointsLit, SUPERNAL_POINTS, supernalThreshold, type SupernalPoint } from './supernals';
-export { buyDecan, decanAffordable, decanCost, decanEffect, decanInfo, decanLevel, decanMaxBuy, DECANS, isDecan, type DecanInfo, type Shape } from './decans';
-export { shapeCells, shapeMet } from './shapes';
+export { decanInfo, DECANS, isDecan, shapeShare, type DecanInfo, type Shape } from './decans';
+export { decansAt, litDecans, shapeCells, shapeMet, type LitDecan } from './shapes';
 export { initialState, newGame } from './initial';
-export { affordableCounts, anySignAffordable, elementBonus, isSign, levelsOf, maxBuy, rulerMultiplier, signAffordable, signCost, signInfo, signOpen, SIGNS, type SignInfo } from './zodiac';
+export { buyElement, elementAffordable, elementCost, elementWorth, ELEMENT_LEVELS, isElementLevel, levelFor, maxElementBuy } from './elements';
+export { affordableCounts, anySignAffordable, isSign, levelsOf, maxBuy, signAffordable, signCost, signInfo, signOpen, SIGNS, TRIPLICITY, zodiacAffordable, type Modality, type SignInfo } from './zodiac';
 
 /**
  * Reveals what a changed state now shows: the vows a hive that has conquered
@@ -82,11 +85,7 @@ export { affordableCounts, anySignAffordable, elementBonus, isSign, levelsOf, ma
  */
 const settle = (state: GameState): GameState => reveal(revealDecans(fulfil(state)));
 
-/**
- * Applies one action, then reveals any decan and Grimoire concept the result shows.
- * An action that changes nothing returns the very same state, as does one
- * `permits` does not allow now.
- */
+/** Applies one action, then reveals any decan and Grimoire concept the result shows; one that changes nothing, or that `permits` refuses now, returns the very same state. */
 export const apply = (state: GameState, action: Action): GameState => settle(applyAction(state, action));
 
 /** What `action` would change the honey/s in a focus session by (`focusHoney`): negative for a loss, zero if refused or no route changes. */
@@ -146,15 +145,12 @@ function applyAction(state: GameState, action: Action): GameState {
     case 'target':
       return layout(state, (h) => setTarget(h, action.cell));
     // One level, or with `max` as many as honey covers.
+    case 'buyElement':
+      return buyElement(state, action.element, action.max);
     case 'buySign':
       return buySign(state, action.sign, action.max);
-    case 'buyDecan':
-      return buyDecan(state, action.decan, action.max);
     case 'buyQueen':
       return buyQueen(state, action.item, action.max);
-    // The pace players' decan buying: cheapest first until none is affordable.
-    case 'buyCheapestDecans':
-      return buyCheapestDecans(state);
     case 'swarm':
       return swarm(state, action.at);
     case 'found':

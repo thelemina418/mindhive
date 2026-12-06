@@ -4,13 +4,14 @@
  * instant, auto-swarm and auto-buy included.
  */
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, DIRECTIONS, initialState, keyOf, type GameState } from './engine';
+import { advance, advanceTo, apply, DIRECTIONS, keyOf, type GameState } from './engine';
 import { D } from './num';
 import { startFocus } from './focus.test-helper';
 import { citrinitasState } from './abyss.test-helper';
+import { inAlbedo, laid, scenario, unsealed, withHoney } from './scenario.test-helper';
 
-/** Citrinitas with 200 honey and auto-buy on: an end buys ♌ and ♋. */
-const buying = (): GameState => ({ ...initialState(), swarms: 1, unsealed: ['Saturn'], honey: D(200), autoBuy: true });
+/** A lone Sol in Citrinitas with 200 honey and auto-buy on: an end buys raw qi's level, the only one that adds honey/s (#209). */
+const buying = (): GameState => scenario(laid({ '1,0': 'Sol' }), inAlbedo, unsealed('Saturn'), withHoney(200));
 
 /** Rubedo with its six ring-1 cells conquered and auto-swarm at 6 jelly: an end swarms, then auto-buys on the new hive. */
 function swarming(): GameState {
@@ -20,9 +21,9 @@ function swarming(): GameState {
   return { ...s, abyssCrossed: true, autoSwarm: { on: true, threshold: D(6) }, autoBuy: true, hive: { ...s.hive, cells, conquered: ring1 } };
 }
 
-/** Each game with what its end must have done: bought ♌, or swarmed. */
+/** Each game with what its end must have done: bought raw qi's level, or swarmed. */
 const games: [string, () => GameState, (ended: GameState) => void][] = [
-  ['auto-buy', buying, (ended) => expect(ended.zodiac.Leo).toBeGreaterThan(0)],
+  ['auto-buy', buying, (ended) => expect(ended.elements.Raw).toBeGreaterThan(0)],
   ['auto-swarm', swarming, (ended) => expect(ended.swarms).toBe(swarming().swarms + 1)],
 ];
 

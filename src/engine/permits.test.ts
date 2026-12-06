@@ -15,7 +15,7 @@ const settled = (s: GameState): GameState => apply(s, { type: 'setMute', on: s.m
 
 /**
  * Tending with every action's representative intent legal where it can be:
- * ☿ and ♀ unsealed, Sol on A and Luna on B with C free and allowance left
+ * in Albedo (so the signs open, #207), ☿ and ♀ unsealed, Sol on A and Luna on B with C free and allowance left
  * for it, no Conduit in the allowance, honey and royal jelly to spend, Aries I revealed,
  * a breather banked, a report shown, a habit, an unseen Grimoire entry, and
  * the Opening still to leave.
@@ -23,7 +23,7 @@ const settled = (s: GameState): GameState => apply(s, { type: 'setMute', on: s.m
 function tending(): GameState {
   const s = initialState();
   const hive = { ...s.hive, maxRadius: 4, cells: { ...s.hive.cells, [keyOf(C)]: { kind: 'open' } as const }, allowance: { planets: { Sun: 3, Moon: 3 }, sigils: {} } };
-  const opened = reveal({ ...s, hive, unsealed: ['Mercury', 'Venus'], honey: D(1e12), royalJelly: D(1e6), revealedDecans: ['Aries I'], openingSeen: false });
+  const opened = reveal({ ...s, hive, swarms: 1, unsealed: ['Mercury', 'Venus'], honey: D(1e12), royalJelly: D(1e6), revealedDecans: ['Aries I'], openingSeen: false });
   const laid = run(
     opened,
     { type: 'createHabit', name: 'Writing', planet: 'Mercury', at: 0 },
@@ -89,11 +89,10 @@ const TABLE: { readonly [T in Action['type']]: readonly [Extract<Intent, { type:
   remove: [{ type: 'remove', cell: A }, 'ok', 'focus', 'breather', 'no', 'ok'],
   target: [{ type: 'target', cell: aim }, 'ok', 'focus', 'breather', 'bivouac', 'report'],
   // Swarming leaves no honey, so neither is affordable in the bivouac.
+  buyElement: [{ type: 'buyElement', element: 'Raw', max: false }, 'ok', 'focus', 'breather', 'no', 'report'],
   buySign: [{ type: 'buySign', sign, max: false }, 'ok', 'focus', 'breather', 'no', 'report'],
-  buyDecan: [{ type: 'buyDecan', decan: 'Aries I', max: false }, 'ok', 'focus', 'breather', 'no', 'report'],
   // The Queen row is spent in the bivouac and nowhere else.
   buyQueen: [{ type: 'buyQueen', item: 'multiplier', max: false }, 'no', 'no', 'no', 'ok', 'no'],
-  buyCheapestDecans: [{ type: 'buyCheapestDecans' }, 'ok', 'focus', 'breather', 'bivouac', 'report'],
   swarm: [{ type: 'swarm' }, 'ok', 'focus', 'breather', 'bivouac', 'report'],
   found: [{ type: 'found' }, 'no', 'no', 'no', 'ok', 'no'],
   // Vows are taken and set aside in the bivouac and nowhere else (spec 17).

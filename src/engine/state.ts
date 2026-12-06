@@ -9,6 +9,8 @@ import type { CellKey, Hive, Planet } from './hive';
 import type { Grimoire } from './grimoire';
 import type { Breather, HistoryEntry, SessionReport, BreatherReport } from './history';
 import type { Vows } from './vow-state';
+import type { ElementLevels } from './elements';
+export type { ElementLevels, LevelledQi } from './elements';
 
 export { NO_VOWS, type VowId, type Vows } from './vow-state';
 
@@ -125,6 +127,8 @@ export interface GameState {
    * purchase like honey, so not real-life progress (ADR-0002).
    */
   readonly zodiac: SignLevels;
+  /** Each element level, 0 when absent (spec 19): bought with honey in tending, cleared by a swarm. */
+  readonly elements: ElementLevels;
   /**
    * Each Queen row item's level, 0 when absent. Bought with royal jelly in
    * the bivouac only, and kept across every swarm.
@@ -135,11 +139,6 @@ export interface GameState {
    * and kept across swarms. Buys only in an arc whose rules have `autoBuy`.
    */
   readonly autoBuy: boolean;
-  /**
-   * Each decan's level, 0 when absent. Bought with honey in tending, like
-   * sign levels, and cleared by a swarm.
-   */
-  readonly decans: DecanLevels;
   /**
    * The decans revealed, in the order revealed: all 36 at once when ♄ is
    * unsealed, those not yet revealed appended in zodiac order. A permanent record, kept by every swarm.
@@ -250,8 +249,6 @@ export interface AutoSwarm {
 /** One of the 36 decans: a sign's first, second or third ten degrees (spec 07). */
 export type Decan = `${Sign} ${'I' | 'II' | 'III'}`;
 
-/** A level for each decan, 0 when absent. */
-export type DecanLevels = Readonly<Partial<Record<Decan, number>>>;
 
 /** The Queen row's five items (spec 06, #64, #75). */
 export type QueenItem = 'startingHoney' | 'multiplier' | 'conquest' | 'conduit' | 'kit';

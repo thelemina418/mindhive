@@ -10,6 +10,7 @@ import { CATALOGUE, TUNING, type Element, type Qi } from './catalogue';
 import { glyphAt } from './placement';
 import { reachesTarget } from './target';
 import { MALKUTH_RING } from './paths';
+import { signsOn, type SignEffects } from './modality';
 
 /**
  * A glyph's drain: `drainPerQliphah` for each sealed cell within the arc's
@@ -89,9 +90,10 @@ export interface ConquestFactors {
 /**
  * A factor a walk's qi rate took at one step, for the honey breakdown
  * (spec 12): a glyph's principle, Zeus's, a crystal's, a Selene's Salt
- * beside the route, the drain, or the share diverted into the target.
+ * beside the route, the drain, the share diverted into the target, or a
+ * sign's by its modality (#207): cardinal qi added, fixed, mutable.
  */
-export type WalkFactor = 'Sulphur' | 'Salt' | 'Mercury' | 'Zeus' | 'crystal' | 'drain' | 'diverted';
+export type WalkFactor = 'Sulphur' | 'Salt' | 'Mercury' | 'Zeus' | 'crystal' | 'cardinal' | 'fixed' | 'mutable' | 'drain' | 'diverted';
 
 /** What every walk in one computation of a hive's rates shares. */
 export interface WalkContext {
@@ -113,12 +115,16 @@ export interface WalkContext {
   readonly crystalEach: number;
   /** What Zeus's factor gains: 0, more with Vav. */
   readonly zeusBonus: number;
+  /** What the sign levels, as they count in this hive, do to each element's qi (`signEffects`, #207). */
+  readonly signs: SignEffects;
 }
 
 /**
  * Walks a route from source to Heart, in the shared `context`, each glyph applying its principle once,
- * then its tint (never over Spirit), then its ruler multiplier (`ruler`, from sign levels and the
- * decans whose shapes the route passes) if it
+ * then its tint (never over Spirit), then the signs of that element by modality (`signs`, #207): a
+ * mutable sign of the tint replaced takes its factor once per walk, a cardinal sign adds its share of
+ * the emitted qi, and a fixed sign multiplies where the walk first takes that tint; then its ruler
+ * multiplier (`ruler`, from the decans whose shapes the route passes, rectification and Dignity) if it
  * is the first glyph of its planet on this walk (ADR 0004), then, at the
  * first glyph that is a Zeus or borders one, or lies within two cells of a Marduk, Zeus's factor, once per walk
  * however many such glyphs or Zeuses it passes (ADR 0004), and at the first
@@ -128,7 +134,7 @@ export interface WalkContext {
  * Selene beside an occupied cell then fixes Salt's share of the qi leaving it,
  * once per walk (passing through her later, she fixes no more). At one of the
  * `meetings` the qi then turns Spirit, all of it. Then the glyph
- * loses its drain (none in a breather beside or on a Selene), then, beside a target that accepts its tint, diverting its share of
+ * loses its drain (none in a breather beside or on a Selene; less for an element with a mutable sign), then, beside a target that accepts its tint, diverting its share of
  * what is left. With Peh the diverted share ignores a share `ignore` of the
  * drain: of L qi/s leaving a glyph, s·L·(1 − d·(1 − ignore)) is diverted and
  * (1 − s)·L·(1 − d) flows on. A glyph with a `conquest` factor (Ares)
@@ -147,7 +153,7 @@ export interface WalkContext {
  * changes nothing.
  */
 export function flowAlong(
-  { hive, fixing, conquest, meetings, crystal, crystalDrain, crystalEach, zeusBonus, tideFixed, rimDrain }: WalkContext,
+  { hive, fixing, conquest, meetings, crystal, crystalDrain, crystalEach, zeusBonus, tideFixed, rimDrain, signs }: WalkContext,
   cells: readonly Hex[],
   emitted: Num,
   ruler: (planet: Planet) => number,
@@ -168,6 +174,17 @@ export function flowAlong(
   // Daleth: the one crystal factor this walk takes counts every further occupied crystal cell on it.
   const crystalCells = crystalEach === 0 ? 0 : cells.filter((c) => crystals.has(keyOf(c)) && !!hive.contents[keyOf(c)]).length;
   const crystalFactor = crystal + crystalEach * Math.max(0, crystalCells - 1);
+  /** The elements this walk's qi has been tinted, for fixed signs, and those whose mutable sign has kept its worth. */
+  const tinted = new Set<Element>();
+  const kept = new Set<Element>();
+  /** A mutable sign's factor, once per walk, as another tint replaces its element's. */
+  const retinted = (from: Element | null) => {
+    const by = from === qi.tint ? undefined : signsOn(signs, from);
+    if (!by || by.keeps === 1 || kept.has(from!)) return;
+    kept.add(from!);
+    qi = { ...qi, rate: mul(qi.rate, by.keeps) };
+    note('mutable', by.keeps);
+  };
   for (const c of cells) {
     const content = hive.contents[keyOf(c)];
     const entering = qi.rate;
@@ -182,7 +199,26 @@ export function flowAlong(
       if (gt(stepping, 0)) note(info.principle, toNumber(div(qi.rate, stepping)));
       if (info.salts) salted.add(keyOf(c));
       // Spirit is never tinted again.
-      if (info.tint && qi.tint !== 'Spirit') qi = { ...qi, tint: info.tint };
+      if (info.tint && qi.tint !== 'Spirit') {
+        const from = qi.tint;
+        qi = { ...qi, tint: info.tint };
+        retinted(from);
+        const by = signsOn(signs, info.tint);
+        // Cardinal: the glyph adds qi of its own, a share of what the walk emitted.
+        if (by && by.generates > 0 && gt(qi.rate, 0)) {
+          const added = mul(emitted, by.generates);
+          note('cardinal', toNumber(div(add(qi.rate, added), qi.rate)));
+          qi = { ...qi, rate: add(qi.rate, added) };
+        }
+        // Fixed: the element's qi is multiplied once per route, where the walk first takes its tint.
+        if (!tinted.has(info.tint)) {
+          tinted.add(info.tint);
+          if (by && by.multiplies !== 1) {
+            qi = { ...qi, rate: mul(qi.rate, by.multiplies) };
+            note('fixed', by.multiplies);
+          }
+        }
+      }
       // Salt has already fixed its Tide from the qi entering Luna; only what leaves is multiplied.
       if (!ruled.has(info.planet)) {
         ruled.add(info.planet);
@@ -215,7 +251,11 @@ export function flowAlong(
     // Tav: the Tide fixed at this cell, by Luna's step or a Selene beside it, counts `tideFixed` times; the qi flowing on is unchanged.
     if (tideFixed !== 1 && qi.fixed.gt(before)) qi = { ...qi, fixed: add(before, mul(sub(qi.fixed, before), tideFixed)) };
     // All the qi leaving a meeting is Spirit, before it is drained or diverted.
-    if (meetings.has(keyOf(c))) qi = { ...qi, tint: 'Spirit' };
+    if (meetings.has(keyOf(c))) {
+      const from = qi.tint;
+      qi = { ...qi, tint: 'Spirit' };
+      retinted(from);
+    }
     if (content?.kind === 'glyph') {
       // In a breather a Selene spares herself and the glyphs beside her their drain.
       drain = !fixing && [c, ...neighbours(c)].some((n) => salts(hive, n)) ? 0 : drainAt(hive, c, conquest.outer);
@@ -223,6 +263,8 @@ export function flowAlong(
       if (crystals.has(keyOf(c))) drain *= crystalDrain;
       // Qoph: qi leaving a ring-5 glyph keeps only `rimDrain` of the drain.
       if (ring(c) === MALKUTH_RING) drain *= rimDrain;
+      // A mutable sign: its element's qi is drained less.
+      drain *= signsOn(signs, qi.tint)?.drained ?? 1;
       const leaving = qi.rate;
       const taken = reachesTarget(hive, c) ? takes(hive, qi.tint, conquest.other) : 0;
       if (taken > 0) {

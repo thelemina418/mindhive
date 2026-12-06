@@ -14,7 +14,7 @@ import { breatherLength } from './breather';
 import { unseen } from './grimoire';
 import { mayArchive, mayCreate, mayIntend, mayReattune, mayRename, mayRestore } from './habits';
 import { signAffordable } from './zodiac';
-import { decanAffordable } from './decans';
+import { elementAffordable } from './elements';
 import { queenBuyable } from './queen';
 import { vowSettable } from './vows';
 import { swarmUnsealed } from './swarm';
@@ -91,11 +91,10 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   remove: { waits: LAYOUT, legal: (s, a) => removable(s.hive, a.cell) },
   // The target lives on the hive, and its held diversion is for it while a report is owed.
   target: { waits: SETTLED, legal: (s, a) => retargets(s.hive, a.cell) },
+  buyElement: { waits: SETTLED, legal: (s, a) => elementAffordable(s, a.element) },
   buySign: { waits: SETTLED, legal: (s, a) => signAffordable(s, a.sign) },
-  buyDecan: { waits: SETTLED, legal: (s, a) => decanAffordable(s, a.decan) },
   // The Queen row is spent in the bivouac and nowhere else.
   buyQueen: { waits: ANY, legal: (s, a) => queenBuyable(s, a.item) },
-  buyCheapestDecans: { waits: SETTLED, legal: always },
   swarm: { waits: SETTLED, legal: (s) => swarmUnsealed(s.unsealed) },
   found: { waits: ANY, legal: (s) => s.bivouac },
   // Vows are taken and set aside in the bivouac and nowhere else (spec 17).

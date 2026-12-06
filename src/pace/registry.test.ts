@@ -3,7 +3,7 @@ import { MILESTONES, PLAYER_CHECKS, PLAYER_ROTATION, PLAYERS } from './registry'
 import { runPace, type TendingMove } from './run';
 import { paceFlags } from './checks';
 import { PINS, runPin } from './pins';
-import { canTarget, hiveRates, initialState, signCost, signOpen, SIGNS, type GameState } from '../engine/engine';
+import { canTarget, cheapestElementLevels, hiveRates, initialState, type GameState } from '../engine/engine';
 import { TUNING } from '../engine/tuning';
 import { add, D, sub, ZERO, type Num } from '../engine/num';
 import { besideSaturn, saturnHive } from '../engine/saturn.test-helper';
@@ -32,7 +32,7 @@ describe('each player’s checks', () => {
   it('holds both players to allowance, buying, the swarm interval and a worthwhile first swarm, and only the searching player to ☿ no earlier than 3h', () => {
     const common = [
       'glyph allowance 9 against 4 open cells at 3.3h',
-      '7 sign levels bought in the tending at 2.5h',
+      '7 zodiac levels bought in the tending at 2.5h',
       'swarm 2 at 11.0h, 1.0h after swarm 1, outside 4–8h',
       'second hive never reached the first hive’s peak 8 honey/s',
     ];
@@ -197,35 +197,44 @@ describe('the ♄ milestone', () => {
 const buyMove = PLAYERS.plain.find((s) => s.id === 'buy-cheapest-affordable')!;
 
 describe('the buy-cheapest-affordable move', () => {
-  it('buys one level at a time of the open sign with the lowest next cost, zodiac order on a tie, until none is affordable', () => {
-    // ☉ and ☽ open ♌ (50) and ♋ (80). 200 honey: ♌ for 50 (♌ next 80), then
-    // ♋ and ♌ tie at 80 and ♋ comes first in the zodiac; 70 left is short of ♌'s 80.
+  it('buys one element level at a time in Nigredo, the lowest next cost first, the five’s order on a tie, until none is affordable', () => {
+    // 200 honey: raw qi for 50 (next 80), then 🜂, 🜄 and raw tie at 80 and 🜂
+    // comes first; 70 left is short of 80. No sign: none opens before Albedo (#207).
     const state = { ...initialState(), honey: D(200) };
     const bought = buyMove.tend(state, 0);
-    expect(bought.zodiac).toEqual({ Leo: 1, Cancer: 1 });
+    expect(bought.elements).toEqual({ Raw: 1, Fire: 1 });
+    expect(bought.zodiac).toEqual({});
     expect(bought.honey.toNumber()).toBeCloseTo(70);
   });
 
-  it('changes nothing when no open sign is affordable', () => {
+  it('buys the open signs too from Albedo, element levels first on a tie (#207)', () => {
+    // 200 honey: raw qi and ♌ tie at 50, then 🜂 at 80 comes before the rest; 20 left.
+    const bought = buyMove.tend({ ...initialState(), swarms: 1, honey: D(200) }, 0);
+    expect(bought.elements).toEqual({ Raw: 1, Fire: 1 });
+    expect(bought.zodiac).toEqual({ Leo: 1 });
+    expect(bought.honey.toNumber()).toBeCloseTo(20);
+  });
+
+  it('changes nothing when no element level is affordable', () => {
     const state = { ...initialState(), honey: D(49) };
     expect(buyMove.tend(state, 0)).toBe(state);
   });
 });
 
 describe('the zodiac milestones', () => {
-  const zodiac = MILESTONES.filter((m) => ['leo-bought', 'zodiac-outpaces-production'].includes(m.id));
+  const zodiac = MILESTONES.filter((m) => ['first-element-level', 'zodiac-outpaces-production'].includes(m.id));
 
-  it('registers Leo bought and Zodiac outpaces production beside the map’s targets', () => {
+  it('registers First element level bought and Zodiac outpaces production beside the map’s targets', () => {
     expect(zodiac.map(({ id, label, target }) => ({ id, label, target }))).toEqual([
-      { id: 'leo-bought', label: 'Leo bought', target: 'tending after session 1 (map: ≤25 min)' },
+      { id: 'first-element-level', label: 'First element level bought', target: 'tending after session 1 (map: ≤25 min)' },
       { id: 'zodiac-outpaces-production', label: 'Zodiac outpaces production', target: 'recorded, not tuned' },
     ]);
   });
 
-  it('reaches Leo bought at the tending after the first session on the default seed', () => {
+  it('reaches First element level bought at the tending after the first session on the default seed', () => {
     const report = runPace({ hours: 1, milestones: MILESTONES, player: PLAYERS.plain });
-    // The opening tending has no honey; session 1 makes thousands, and ♌ costs 50.
-    expect(report.reached.find((m) => m.id === 'leo-bought')?.hours).toBe(50 / 60);
+    // The opening tending has no honey; session 1 makes thousands, and raw qi’s first level costs 50.
+    expect(report.reached.find((m) => m.id === 'first-element-level')?.hours).toBe(50 / 60);
   });
 
   it('is not reached in 40h on the default seed for the plain player, who swarms and so clears the zodiac', () => {
@@ -247,8 +256,8 @@ describe('the zodiac milestones', () => {
     ],
   });
 
-  it('is reached once the cheapest open sign costs more than the last cycle made and none is affordable', () => {
-    // ♌ at 50 is the cheapest open sign; the cycle made 30 + 19 = 49.
+  it('is reached once the cheapest element level costs more than the last cycle made and none is affordable', () => {
+    // Raw qi at 50 is the cheapest element level; the cycle made 30 + 19 = 49.
     expect(outpaces.reached(after(10, [30, 19]))).toBe(true);
   });
 
@@ -256,7 +265,7 @@ describe('the zodiac milestones', () => {
     expect(outpaces.reached(after(10, [30, 20]))).toBe(false);
   });
 
-  it('is not reached while a sign is still affordable, so the player has not yet bought', () => {
+  it('is not reached while an element level is still affordable, so the player has not yet bought', () => {
     expect(outpaces.reached(after(60, [30, 19]))).toBe(false);
   });
 
@@ -265,13 +274,10 @@ describe('the zodiac milestones', () => {
   });
 });
 
-describe('sign levels over a 15h pace run (ADR 0004)', () => {
+describe('element levels over a 15h pace run (ADR 0004)', () => {
   const buy = PLAYERS.searching.find((s) => s.id === 'buy-cheapest-affordable')!;
-  /** The cheapest open sign's next cost, or null when none can be bought. */
-  const cheapest = (s: GameState): Num | null =>
-    SIGNS.filter((x) => signOpen(s, x.name))
-      .map((x) => signCost(s, x.name))
-      .reduce<Num | null>((a, c) => (c === null ? a : a === null || c.lt(a) ? c : a), null);
+  /** The cheapest element level's next cost. */
+  const cheapest = (s: GameState): Num | null => cheapestElementLevels(s)[0]?.cost ?? null;
 
   /**
    * Seed 42's 15h pace run with the buying move stepped one level at a time:
@@ -286,7 +292,7 @@ describe('sign levels over a 15h pace run (ADR 0004)', () => {
         const cost = cheapest(s);
         if (cost === null || s.honey.lt(cost)) return s;
         const next = buy.tend({ ...s, honey: cost }, at);
-        if (next.zodiac === s.zodiac) return s;
+        if (next.elements === s.elements) return s;
         const before = hiveRates(s).honey;
         if (before.gt(0)) ratios.push(hiveRates(next).honey.div(before).toNumber());
         spent = add(spent, cost);
@@ -298,10 +304,10 @@ describe('sign levels over a 15h pace run (ADR 0004)', () => {
     return { ratios, lifetime: add(report.state.honey, spent) };
   }
 
-  it('never lets one level multiply honey/s by more than 1.375 (+25% to the ruler, +10% to the triplicity)', () => {
+  it('never lets one level multiply honey/s by more than 1.25 (+25% to one element’s worth)', () => {
     const { ratios } = stepped();
     expect(ratios.length).toBeGreaterThan(10);
-    expect(Math.max(...ratios)).toBeLessThanOrEqual(1.375 + 1e-9);
+    expect(Math.max(...ratios)).toBeLessThanOrEqual(1.25 + 1e-9);
   }, budget(60_000));
 
   it('ends with lifetime honey below 1e12 on seed 42', () => {

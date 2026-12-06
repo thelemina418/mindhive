@@ -2,11 +2,12 @@
  * How an older save is brought up to the current version: the migrations, one
  * per version, and the Grimoire concepts an old version could not record.
  */
-import { anySignAffordable, FIRST_SEED, generateHive, OPENING_ALLOWANCE, reveal, session as freshSession, type GameState } from '../engine/engine';
+import { zodiacAffordable, FIRST_SEED, generateHive, OPENING_ALLOWANCE, reveal, session as freshSession, type GameState } from '../engine/engine';
 import { ZERO } from '../engine/num';
 import { encode } from './codec';
 import { adding, atV19, hiveHoneyOf, sanctumSites, targetsGatedSupernals } from './old-states';
 import { isPlain, type Plain } from './shape';
+import { refundZodiac } from './refund';
 
 /**
  * What is written to storage and exported, as JSON. `state` is the GameState
@@ -202,7 +203,7 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
   },
   // v14: the state carries the zodiac's sign levels (spec 05). No v13 sign
   // had been bought, so every sign starts at level 0. `read` then reveals the
-  // Zodiac if the save holds honey enough for an open sign (ZODIAC_FROM).
+  // Zodiac if the save holds honey enough for a zodiac level (ZODIAC_FROM).
   13: (blob) => {
     if (!isPlain(blob.state)) return { ...blob, version: 14 };
     return { ...blob, version: 14, state: { ...blob.state, zodiac: {} } };
@@ -229,14 +230,15 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
   },
   // v16: Citrinitas (spec 07). ♄ can be unsealed and Kronos placed, which a
   // v15 reader cannot load. The zodiac auto-buy toggle starts on (#23). No v15
-  // hive had a Kronos, so it has no crystals (#20). The state carries decan
-  // levels and the revealed decans (#24): no v15 save could reveal or buy one.
+  // hive had a Kronos, so it has no crystals (#20). The state carries the
+  // revealed decans (#24): no v15 save could reveal one. (Decan levels, once
+  // added here too, are gone since #208: decans are found, not bought.)
   // No v15 save could cross the Abyss (#22), and no v15 hive drew the
   // Supernals sanctum: a hive that maps the ♄ sanctum keeps its ring 5
   // unmapped until its next swarm draws the Supernals.
   15: (blob) => {
     if (!isPlain(blob.state)) return { ...blob, version: 16 };
-    const state: Record<string, unknown> = { ...blob.state, autoBuy: true, decans: {}, revealedDecans: [], abyssCrossed: false };
+    const state: Record<string, unknown> = { ...blob.state, autoBuy: true, revealedDecans: [], abyssCrossed: false };
     if (isPlain(blob.state.hive)) state.hive = { ...blob.state.hive, crystals: [] };
     return { ...blob, version: 16, state };
   },
@@ -376,24 +378,22 @@ export const MIGRATIONS: Record<number, (blob: SaveBlob) => SaveBlob> = {
       },
     };
   },
-  // v30: vows (spec 17, #194). A v29 save had none to take, so it has none
-  // taken, fulfilled or rewarding.
-  29: (blob) => {
-    if (!isPlain(blob.state)) return { ...blob, version: 30 };
-    return { ...blob, version: 30, state: { ...blob.state, vows: { taken: [], fulfilled: [], rewards: [] } } };
-  },
+  // v30: vows (spec 17, #194). A v29 save had none to take, so none taken, fulfilled or rewarding.
+  29: (blob) => (isPlain(blob.state) ? { ...blob, version: 30, state: { ...blob.state, vows: { taken: [], fulfilled: [], rewards: [] } } } : { ...blob, version: 30 }),
+  // v31: element levels (spec 19, #206). A v30 save had none to buy, so every one is at 0.
+  30: (blob) => (isPlain(blob.state) ? { ...blob, version: 31, state: { ...blob.state, elements: {} } } : { ...blob, version: 31 }),
+  // v32: spec 19 (#210). Sign and decan levels are cleared and their honey refunded (`refund.ts`).
+  31: refundZodiac,
 };
 
 /** The first version that saved the Grimoire; an older save's appeared set is recomputed on load. */
 const GRIMOIRE_FROM = 11;
-
-/** The first version that knew the Zodiac; an older save reveals it on load if its honey covers an open sign. */
+/** The first version that knew the Zodiac; an older save reveals it on load if its honey covers a zodiac level. */
 const ZODIAC_FROM = 14;
-
 /** `game`, read from version `from`, with the Grimoire concepts its version could not have recorded revealed. */
 export function revealUnrecorded(game: GameState, from: number): GameState {
   if (from < GRIMOIRE_FROM) return reveal(game);
-  if (from < ZODIAC_FROM && anySignAffordable(game) && !game.grimoire.appeared.includes('Zodiac')) {
+  if (from < ZODIAC_FROM && zodiacAffordable(game) && !game.grimoire.appeared.includes('Zodiac')) {
     return { ...game, grimoire: { ...game.grimoire, appeared: [...game.grimoire.appeared, 'Zodiac'] } };
   }
   return game;

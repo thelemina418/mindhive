@@ -27,8 +27,9 @@ export const REGIONS: Readonly<Record<string, Region>> = {
   inspector: { selector: '.side .inspector' },
   /** The Inspector while it reads the Heart, as it does docked with nothing selected. */
   heart: { selector: '.side .inspector', reads: 'Heart' },
+  /** The element levels above the Zodiac table (spec 19). */
+  elementLevels: { selector: '.side .element-levels' },
   zodiac: { selector: '.side .zodiac' },
-  zodiacHead: { selector: '.side .zodiac thead' },
 };
 
 /** The Inspector's text: its line box (its width inside its padding), and how its paragraphs wrap in it. */
@@ -99,10 +100,10 @@ export function collect({ regions, viewport }: { regions: Record<string, Region>
   // The Zodiac's widest row at its natural width, its spacing in: the table set to max-content for a moment.
   const zodiac = document.querySelector<HTMLTableElement>(regions.zodiac!.selector);
   let zodiacRow: number | null = null;
-  if (zodiac?.tHead) {
+  if (zodiac) {
     const width = zodiac.style.width;
     zodiac.style.width = 'max-content';
-    zodiacRow = Math.round(zodiac.tHead.getBoundingClientRect().width * 100) / 100;
+    zodiacRow = Math.round(zodiac.getBoundingClientRect().width * 100) / 100;
     zodiac.style.width = width;
   }
   return {

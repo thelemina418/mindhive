@@ -7,7 +7,7 @@ import { inspectPlanet, inspectSign } from './inspectReadouts';
 import { ZodiacTab } from './ZodiacTab';
 import { signReadout } from './zodiacReadout';
 import { entryFor } from './Grimoire';
-import { hexOf, hiveRates, honeyBreakdown, keyOf, PLANET_SYMBOL, SIGNS, type CellState, type GameState, type Hex } from '../engine/engine';
+import { hexOf, hiveRates, keyOf, PLANET_SYMBOL, SIGNS, type CellState, type GameState, type Hex } from '../engine/engine';
 import { ELEMENT_SYMBOL } from './format';
 import { fmt } from '../engine/num';
 import { besideSupernals, citrinitasState } from '../engine/abyss.test-helper';
@@ -116,7 +116,7 @@ describe('rectified signs and planets on screen (#46)', () => {
     expect(signReadout(s, SIGNS.find((x) => x.name === 'Leo')!)).toMatch(/^♌ Leo · 3 · /);
     const rectified = open(s, s.hive.signShells.Leo!);
     expect(signReadout(rectified, SIGNS.find((x) => x.name === 'Leo')!)).toMatch(/^♌ Leo · 3 ×1\.5 · /);
-    const row = render(<ZodiacTab state={rectified} dispatch={() => {}} now={() => 0} onSelect={() => {}} onSelectDecan={() => {}} />);
+    const row = render(<ZodiacTab state={rectified} dispatch={() => {}} now={() => 0} onSelect={() => {}} />);
     expect(row).toMatch(/<button[^>]*data-sign="Leo"[^>]*class="rectified"/);
     expect(row.match(/class="rectified"/g)).toHaveLength(1);
     expect(row).toMatch(/data-sign="Leo"[^>]*>♌\uFE0E Leo · 3 · /);
@@ -131,14 +131,5 @@ describe('rectified signs and planets on screen (#46)', () => {
     expect(html(s)).not.toContain('rectified ×');
     expect(html(rectified)).toMatch(/☉ Sun · \d+ left · rectified ×1\.5/);
     expect(inspectPlanet('Sun', rectified)).toContain('☉ rectified until the swarm · ×1.5');
-    expect(inspectSign('Leo', rectified)).toContain('☉ rectified until the swarm · ×1.5');
-  });
-
-  it('reads a rectified planet’s sign line as the honey breakdown does: the signs alone, the rectification on its own line', () => {
-    const rectified = open({ ...citrinitasState(), zodiac: { Leo: 3 } }, citrinitasState().hive.shells.Sun!);
-    const line = inspectSign('Leo', rectified).find((l) => l.startsWith('Every route through a ☉ glyph'));
-    expect(line).toMatch(/^Every route through a ☉ glyph ×1\.75 · /);
-    const signs = honeyBreakdown(rectified).rows.find((r) => typeof r.factor === 'object' && r.factor.part === 'signs' && r.factor.planet === 'Sun');
-    expect(signs?.nominal).toBe(1.75);
   });
 });

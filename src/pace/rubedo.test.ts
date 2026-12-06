@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYERS } from './registry';
-import { apply, arcOf, buyDecan, canSwarm, decanCost, DECANS, goal, jellyGain, stoneRate, type GameState } from '../engine/engine';
-import { D, div, eq, gt, gte, pow } from '../engine/num';
+import { apply, arcOf, canSwarm, goal, jellyGain, stoneRate, type GameState } from '../engine/engine';
+import { D, eq, gt } from '../engine/num';
 import { citrinitasState } from '../engine/abyss.test-helper';
 import { LEVEL_7 } from './citrinitas.test-helper';
 import { openToRing4 } from './rubedo.test-helper';
-import { budget } from '../test-budget';
 
 const moveOf = (player: 'plain' | 'searching', id: string) => PLAYERS[player].find((m) => m.id === id)!;
 
@@ -112,37 +111,5 @@ describe.each(['plain', 'searching'] as const)('the %s player’s ♂ and ♃ ha
   it('attunes nothing before the Abyss is crossed', () => {
     const s = citrinitasState();
     expect(attune.tend(s, 0)).toBe(s);
-  });
-});
-
-describe.each(['plain', 'searching'] as const)('the %s player’s decan buying with Multiplicatio’s honey', (player) => {
-  const buy = moveOf(player, 'buy-decans-cheapest');
-  /** Every decan revealed, holding 10^`e` honey, in tending. */
-  const rich = (e: number): GameState => ({ ...openToRing4(), revealedDecans: DECANS.map((d) => d.decan), honey: pow(10, e) });
-  const offered = (s: GameState) => DECANS.map((d) => ({ item: d.decan, cost: decanCost(s, d.decan) }));
-  /** The rule bought one level at a time, as the move states it. */
-  const oneByOne = (state: GameState): GameState => {
-    let s = state;
-    for (;;) {
-      const cheapest = offered(s).reduce((a, o) => (o.cost.lt(a.cost) ? o : a));
-      if (!gte(s.honey, cheapest.cost)) return s;
-      s = buyDecan(s, cheapest.item);
-    }
-  };
-
-  it('buys the same levels as one at a time, cheapest first', () => {
-    const s = rich(40);
-    const bought = buy.tend(s, 0);
-    const slow = oneByOne(s);
-    expect(bought.decans).toEqual(slow.decans);
-    expect(div(bought.honey, slow.honey).toNumber()).toBeCloseTo(1, 6);
-  });
-
-  it('stays fast however much honey it holds, and leaves every next level unaffordable', () => {
-    const t = performance.now();
-    const bought = buy.tend(rich(900), 0);
-    expect(performance.now() - t).toBeLessThan(budget(1000));
-    for (const { cost } of offered(bought)) expect(gt(cost, bought.honey)).toBe(true);
-    expect(gte(bought.honey, 0)).toBe(true);
   });
 });

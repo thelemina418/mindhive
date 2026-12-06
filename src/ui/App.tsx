@@ -1,5 +1,5 @@
 import { batch, type Signal } from '@preact/signals';
-import { showsFinale, showsOpening, absorbedShare, cellsWithin, HIVE_RADIUS, isFree, fogReadout, disclosure, fillsStone, goalHint, grimoireEntries, hiveRates, isDecan, isPath, isSign, isPlanet, motesOf, permits, pointsLit, stoneStage, reattunementOpen, honeyPerSecond, type GameState, type Hex } from '../engine/engine';
+import { showsFinale, showsOpening, absorbedShare, cellsWithin, HIVE_RADIUS, isFree, fogReadout, disclosure, fillsStone, goalHint, grimoireEntries, hiveRates, isElementLevel, litDecans, isPath, isSign, isPlanet, motesOf, permits, pointsLit, stoneStage, reattunementOpen, honeyPerSecond, type GameState, type Hex } from '../engine/engine';
 import { HiveMap } from './HiveMap';
 import { navigationRef, type NavigationOptions } from './mapNavigation';
 import { fitInspectorRef } from './inspectorFit';
@@ -218,6 +218,7 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
               routes={producingNow ? rates.routes : []}
               byCell={rates.byCell}
               paths={rates.paths}
+              decans={litDecans(drawn)}
               highlighted={highlighted}
               actsOn={acting}
               preview={preview}
@@ -286,10 +287,10 @@ export function App({ state, dispatch, now, picked, drag, inspected, begin, view
                   dispatch={dispatch}
                   now={now}
                   onSelect={(sign) => (inspected.value = sign)}
-                  onSelectDecan={(decan) => (inspected.value = decan)}
                   onPreview={glimpse}
-                  decans={shows.has('decans')}
-                  selected={selected !== null && (isSign(selected) || isDecan(selected)) ? selected : null}
+                  onElementHover={(element) => hoveredReadout && (hoveredReadout.value = element && { kind: 'element', element })}
+                  onSignHover={(sign) => hoveredReadout && (hoveredReadout.value = sign && { kind: 'sign', sign })}
+                  selected={selected !== null && (isElementLevel(selected) || isSign(selected)) ? selected : null}
                 />
               </section>
             )}

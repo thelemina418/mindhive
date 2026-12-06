@@ -44,7 +44,7 @@
  * characters one holds: the Heart's line count assumes these. Both are null
  * when no line wrapped. `zodiacRow` is the Zodiac table's widest row at its
  * natural width (the table set to `max-content`), its spacing in, where
- * `regions.zodiacHead` is that row as the column lays it out.
+ * `regions.zodiac` is the table as the column lays it out.
  */
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

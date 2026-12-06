@@ -6,8 +6,9 @@ import type { VNode } from 'preact';
 import { App, type Inspected, type Picked } from './App';
 import { findAll } from './vnode.test-helper';
 import { D } from '../engine/num';
-import { advanceTo, apply, initialState, reveal, type Action, type GameState, type Hex } from '../engine/engine';
+import { advanceTo, apply, initialState, type Action, type GameState, type Hex } from '../engine/engine';
 import { startFocus } from '../engine/focus.test-helper';
+import { inAlbedo } from '../engine/scenario.test-helper';
 
 type Node = VNode<Record<string, unknown> & { children?: unknown }>;
 const hasClass = (name: string) => (n: Node) => String(n.props.class ?? '').split(' ').includes(name);
@@ -27,7 +28,8 @@ const ui = (state: GameState) => {
   });
   return { all: (match: (n: Node) => boolean) => findAll(tree, match) };
 };
-const withSolOnA = () => apply(initialState(), { type: 'place', variety: 'Sol', cell: A, at: 0 });
+/** Sol on A, in Albedo where the signs open (#207). */
+const withSolOnA = () => apply(inAlbedo(initialState()), { type: 'place', variety: 'Sol', cell: A, at: 0 });
 
 describe('the focus panel', () => {
   /** Sol on A, focus begun at 0, with `honey`. */
@@ -36,23 +38,17 @@ describe('the focus panel', () => {
   const rows = (s: GameState) => findAll(panel(s), (n) => n.type === 'tr' && n.props['data-sign'] !== undefined);
   const rowText = (s: GameState, sign: string) => render(rows(s).find((r) => r.props['data-sign'] === sign)!).replace(/<[^>]+>/g, '');
 
-  it('shows the Zodiac with its prices, each sign followed by the levels the honey buys now: ♌ Leo · 0 · 50 · ×2', () => {
+  it('shows the Zodiac with its prices, each sign followed by the levels the honey buys now and its gain: ♌ Leo · 0 · 50 · ×2 · ±0/s', () => {
     // 130 honey: ♌ 50 + 80, ♋ 80.
     expect(rows(focusing(130))).toHaveLength(12);
-    expect(rowText(focusing(130), 'Leo')).toBe('♌\uFE0E Leo · 0 · 50 · ×2');
-    expect(rowText(focusing(130), 'Cancer')).toBe('♋\uFE0E Cancer · 0 · 80 · ×1');
+    // A sign adds nothing until it acts by its modality (#207).
+    expect(rowText(focusing(130), 'Leo')).toBe('♌\uFE0E Leo · 0 · 50 · ×2 · ±0/s');
+    expect(rowText(focusing(130), 'Cancer')).toBe('♋\uFE0E Cancer · 0 · 80 · ×1 · ±0/s');
   });
 
   it('shows no count on a sign it can’t afford a level of, and a sealed sign’s dim glyph alone', () => {
-    expect(rowText(focusing(79), 'Cancer')).toBe('♋\uFE0E Cancer · 0 · 80');
+    expect(rowText(focusing(79), 'Cancer')).toBe('♋\uFE0E Cancer · 0 · 80 · ±0/s');
     expect(rowText(focusing(1e9), 'Gemini')).toBe('♊\uFE0E');
-  });
-
-  it('shows each revealed decan by its ruler and level only, its price and count in the Inspector (spec 16)', () => {
-    const s: GameState = { ...startFocus(reveal({ ...initialState(), swarms: 1, unsealed: ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'] }), 0), honey: D(1.8e7), revealedDecans: ['Aries I', 'Aries II'] };
-    // Aries I: 6e6 then 1.08e7 (×1.8); Aries II: 1.2e7.
-    const aries = rows(s)[0]!;
-    expect(findAll(aries, (n) => n.type === 'td').map((td) => render(td).replace(/<[^>]+>/g, ''))).toEqual(['♂ 0', '☉ 0', '']);
   });
 
   it('can’t be acted on: every sign in it is disabled, however much honey there is', () => {

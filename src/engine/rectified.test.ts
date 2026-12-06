@@ -1,6 +1,6 @@
 /** Rectification (spec 07, #46): a fallen averse shell's sign or planet counts for more until the swarm. */
 import { describe, expect, it } from 'vitest';
-import { apply, hiveRates, planetRectification, planetRectified, rectifiedLevels, rulerMultiplier, signCost, signRectified, type GameState, type Sign } from './engine';
+import { apply, hiveRates, planetRectification, planetRectified, rectifiedLevels, signCost, signRectified, type GameState, type Sign } from './engine';
 import { TUNING } from './catalogue';
 import { D } from './num';
 import { citrinitasState } from './abyss.test-helper';
@@ -31,17 +31,6 @@ describe('a rectified sign', () => {
     expect(rectifiedLevels(hive, s.zodiac)).toBe(rectifiedLevels(hive, s.zodiac));
   });
 
-  it('strengthens both of its effects: its ruler’s multiplier and its element’s honey', () => {
-    const s = sol();
-    const { rulerBonus, triplicityBonus } = TUNING.zodiac;
-    const m = TUNING.rectified.sign;
-    const expected = ((1 + rulerBonus * 10 * m) * (1 + triplicityBonus * 10 * m)) / ((1 + rulerBonus * 10) * (1 + triplicityBonus * 10));
-    expect(honey(s)).toBeGreaterThan(0);
-    expect(honey(fallen(s, ['Leo'])) / honey(s)).toBeCloseTo(expected, 9);
-    // A sign that rules no glyph on the route, and whose element no qi has, changes nothing.
-    expect(honey(fallen(s, ['Cancer']))).toBeCloseTo(honey(s), 9);
-  });
-
   it('costs what its bought level costs, and keeps that level', () => {
     const s = sol();
     const after = fallen(s, ['Leo']);
@@ -65,8 +54,6 @@ describe('a rectified planet', () => {
     const s = sol();
     expect(honey(fallen(s, [], ['Sun'])) / honey(s)).toBeCloseTo(TUNING.rectified.planet, 9);
     expect(honey(fallen(s, [], ['Moon']))).toBeCloseTo(honey(s), 9);
-    // Beside the sign's own multiplier, not in place of it.
-    expect(rulerMultiplier(s.zodiac, 'Sun')).toBe(1 + TUNING.zodiac.rulerBonus * 10);
   });
 });
 
