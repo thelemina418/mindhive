@@ -198,6 +198,7 @@ export function endFocus(ending: GameState, at: number): GameState {
     planet: habit?.planet ?? 'Sun',
     credited: s.trusted,
     breather: null,
+    ...(s.from ? { from: s.from } : {}),
   };
   return honesty ? { ...ended, report } : settle(ended, report);
 }

@@ -8,6 +8,7 @@ import type { Planet } from './planets';
 import { TUNING } from './tuning';
 import { createHabit, mayCreate, nameTaken, nextHabitId } from './habits';
 import { activeHabit, activeHabits } from './habit-lookups';
+import { reportStart } from './report';
 import { session, type GameState, type Length, type Plan } from './state';
 
 /** A habit being made as Begin starts: its name as typed, and its planet. */
@@ -129,5 +130,5 @@ export function beginFocus(state: GameState, habit: PlanDraft['habit'], minutes:
   const made = isNewHabit(settled.habit) ? createHabit(state, settled.habit.name, settled.habit.planet) : state;
   const id = isNewHabit(settled.habit) ? nextHabitId(state) : settled.habit;
   const plan: Plan = { habit: id, length: minutes ?? 'untimed' };
-  return { ...made, session: session('focus', at, id, minutes), plan, report: null };
+  return { ...made, session: session('focus', at, id, minutes, reportStart(made)), plan, report: null };
 }

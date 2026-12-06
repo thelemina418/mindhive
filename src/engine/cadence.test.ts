@@ -85,9 +85,9 @@ describe('a focus session', () => {
   });
 
   it('keeps a banked breather when a later session banks none, and replaces it with a newer one', () => {
-    let s = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
+    let s = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN });
     s = acted(s, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 50 * MIN });
-    s = acted(advanceTo(s, 55 * MIN), { type: 'endFocus', at: 55 * MIN });
+    s = acted(advanceTo(s, 55 * MIN), { type: 'endFocus', at: 55 * MIN }, { type: 'dismiss', at: 55 * MIN });
     expect(s.banked).toBe(600);
     s = acted(s, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 55 * MIN });
     s = acted(advanceTo(s, 80 * MIN), { type: 'endFocus', at: 80 * MIN });
@@ -165,8 +165,8 @@ describe('away time', () => {
 });
 
 describe('a breather', () => {
-  /** A 50-minute session ended, its 10-minute breather banked. */
-  const banked = (): GameState => acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
+  /** A 50-minute session ended and its report closed, its 10-minute breather banked. */
+  const banked = (): GameState => acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN });
 
   it('takes the banked length, and credits no focus time', () => {
     const s = acted(banked(), { type: 'takeBreather', at: 50 * MIN });
@@ -185,7 +185,7 @@ describe('a breather', () => {
   it('ends by itself in one large gap, and joins the history', () => {
     const s = advanceTo(acted(banked(), { type: 'takeBreather', at: 50 * MIN }), 120 * MIN);
     expect(s.session.mode).toBe('tending');
-    expect(s.report).toEqual({ kind: 'breather', at: 60 * MIN, seconds: 600 });
+    expect(s.report).toMatchObject({ kind: 'breather', at: 60 * MIN, seconds: 600 });
     expect(s.history.at(-1)).toEqual({ kind: 'breather', at: 60 * MIN, seconds: 600 });
   });
 

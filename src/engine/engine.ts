@@ -27,6 +27,7 @@ export { attunablePlanets, isIntention, mayRestore, nameTaken, nextHabitId } fro
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
 export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type PlanChange, type PlanDraft, type PlanRefusal, type SettledPlan } from './plan';
 export { breatherLength } from './breather';
+export { returnReport, reportStart, toHeart, type ReportLine, type ReportLineKind } from './report';
 
 /**
  * Applies one action. An action that changes nothing returns the very same

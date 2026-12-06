@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest';
+import { advanceTo, initialState, LILITH_HEART, permits, returnReport, type Cell, type GameState } from './engine';
+import { D } from './num';
+import { acted, focusing, hiddenAt } from './cadence.test-helper';
+import { crafted } from './ground.test-helper';
+
+const MIN = 60_000;
+
+/** The report's lines by kind, in order. */
+const kinds = (s: GameState) => returnReport(s).map((l) => l.kind);
+
+/** A game whose hive holds every cell but Lilith's heart, at `hold`, its clock started at 0. */
+function besieged(hold: number): GameState {
+  const cells: Record<string, Partial<Cell>> = {};
+  for (const key of Object.keys(initialState(5).map.cells)) cells[key] = { side: 'hive', hold: D(100) };
+  cells[LILITH_HEART] = { side: 'shell', hold: D(hold) };
+  return advanceTo(crafted(cells, 100), 0);
+}
+
+describe('the return report (spec 03, The return report)', () => {
+  it('leaves out every line that would read +0', () => {
+    // A minute of focus: no ground changes hands, no bee hatches whole, no breather banked; only honey moves.
+    const s = acted(advanceTo(focusing(25), MIN), { type: 'endFocus', at: MIN });
+    expect(returnReport(s)).toEqual([
+      { kind: 'header', name: '1 min of focus', value: 'Writing', detail: null },
+      { kind: 'honey', name: 'Honey', value: expect.stringMatching(/^\+\d/), detail: null },
+    ]);
+  });
+
+  it('names what changed in a 50-minute session, and where the front stalled for its last part', () => {
+    // From a new game (seed 0) the hive takes 7 cells, the last at 31:13, and the front stalls 10 minutes on: 18:47 of it before End.
+    const s = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
+    expect(returnReport(s)).toEqual([
+      { kind: 'header', name: '50 min of focus', value: 'Writing', detail: null },
+      { kind: 'ground', name: 'Ground', value: '4 → 11', detail: '+7 taken' },
+      { kind: 'honey', name: 'Honey', value: '+3\u2009039', detail: null },
+      { kind: 'bees', name: 'Bees', value: '+42', detail: '442' },
+      { kind: 'lilith', name: 'Lilith', value: '12 cells to her heart', detail: 'was 13' },
+      { kind: 'stall', name: 'Stalled', value: '19 min', detail: 'at depth 3' },
+      { kind: 'banked', name: 'Breather banked', value: '10 min', detail: null },
+    ]);
+  });
+
+  it('caps the stall at the time the report played', () => {
+    // Stalled since 31:13 of the first session: the second, 20 minutes long, stalled all of it.
+    let s = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN }, { type: 'beginFocus', habit: 'h1', minutes: 20, at: 50 * MIN });
+    s = acted(advanceTo(s, 70 * MIN), { type: 'endFocus', at: 70 * MIN });
+    expect(returnReport(s).find((l) => l.kind === 'stall')).toMatchObject({ value: '20 min', detail: 'at depth 3' });
+  });
+
+  it('puts Lilith falls first when she fell during it, and leaves out the distance to her heart', () => {
+    const s = acted(besieged(10), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
+    const ended = acted(advanceTo(s, 2 * MIN), { type: 'endFocus', at: 2 * MIN });
+    expect(returnReport(ended)[0]).toEqual({ kind: 'falls', name: 'Lilith falls', value: '1 min in', detail: null });
+    expect(returnReport(ended)[1]).toEqual({ kind: 'header', name: '2 min of focus', value: null, detail: null });
+    expect(kinds(ended)).not.toContain('lilith');
+  });
+});
+
+describe('the report kept until Tend (spec 03, The return report)', () => {
+  /** A 50-minute session ended, its report shown and a 10-minute breather banked. */
+  const ended = (): GameState => acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
+
+  it('makes Begin focus and Take breather wait for Tend', () => {
+    const s = ended();
+    expect(permits(s, { type: 'beginFocus', habit: 'h1', minutes: 25 })).toEqual({ waits: 'report' });
+    expect(permits(s, { type: 'takeBreather' })).toEqual({ waits: 'report' });
+    const tended = acted(s, { type: 'dismiss', at: 50 * MIN });
+    expect(tended.report).toBeNull();
+    expect(permits(tended, { type: 'beginFocus', habit: 'h1', minutes: 25 })).toBe(true);
+    expect(permits(tended, { type: 'takeBreather' })).toBe(true);
+  });
+
+  it('asks the honesty report first: Tend waits for it', () => {
+    const owed = acted(advanceTo(hiddenAt(focusing(25), MIN), 40 * MIN), { type: 'show', at: 40 * MIN }, { type: 'endFocus', at: 40 * MIN });
+    expect(permits(owed, { type: 'dismiss' })).toEqual({ waits: 'honesty' });
+    expect(permits(acted(owed, { type: 'answerHonesty', working: true, at: 40 * MIN }), { type: 'dismiss' })).toBe(true);
+  });
+});
+
+describe('away time in the report (spec 03, End of a session)', () => {
+  /** Writing for 25 minutes, hidden from the first minute to the 40th: 15 minutes held. */
+  const owed = (): GameState => acted(advanceTo(hiddenAt(focusing(25), MIN), 40 * MIN), { type: 'show', at: 40 * MIN }, { type: 'endFocus', at: 40 * MIN });
+
+  it('answered Not working, leaves the hive as it was before the held stretch', () => {
+    const atPlan = advanceTo(hiddenAt(focusing(25), MIN), 25 * MIN);
+    const s = acted(owed(), { type: 'answerHonesty', working: false, at: 40 * MIN });
+    expect(s.hive).toEqual(atPlan.hive);
+    expect(s.map).toEqual(atPlan.map);
+    expect(s.honey.eq(atPlan.honey)).toBe(true);
+    expect(returnReport(s)[0]).toMatchObject({ name: '25 min of focus' });
+  });
+
+  it('answered Working, plays the held stretch into the same report', () => {
+    const working = acted(owed(), { type: 'answerHonesty', working: true, at: 40 * MIN });
+    const visible = acted(advanceTo(focusing(25), 40 * MIN), { type: 'endFocus', at: 40 * MIN });
+    expect(working.hive).toEqual(visible.hive);
+    expect(returnReport(working)).toEqual(returnReport(visible));
+    expect(returnReport(working)[0]).toMatchObject({ name: '40 min of focus' });
+  });
+});
+
+describe('a breather’s report (spec 03, The return report)', () => {
+  /** A 50-minute session ended, its report closed and its 10-minute breather taken at 50 minutes. */
+  const breathing = (state: GameState = advanceTo(focusing(50), 50 * MIN)): GameState =>
+    acted(state, { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN }, { type: 'takeBreather', at: 50 * MIN });
+
+  it('heads its readouts `Breather · 10 min`, and is kept when it ends with the game closed', () => {
+    const s = advanceTo(breathing(), 300 * MIN);
+    expect(s.session.mode).toBe('tending');
+    expect(returnReport(s)[0]).toEqual({ kind: 'header', name: 'Breather', value: '10 min', detail: null });
+    expect(kinds(s)).toContain('bees');
+    expect(kinds(s)).not.toContain('banked');
+  });
+
+  it('counts its time in real minutes: a front stalled all of a 10-minute breather reads 10 min', () => {
+    // Stalled since 31:13 of the session; the breather plays 20 minutes of the hive's time at ×2.
+    const s = advanceTo(breathing(), 60 * MIN);
+    expect(returnReport(s).find((l) => l.kind === 'stall')).toMatchObject({ value: '10 min', detail: 'at depth 3' });
+  });
+
+  it('shows only its header and the breather banked for a report from an older save', () => {
+    const s = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
+    const { from: _, ...old } = s.report as Extract<GameState['report'], { kind: 'session' }>;
+    expect(kinds({ ...s, report: old })).toEqual(['header', 'banked']);
+  });
+});

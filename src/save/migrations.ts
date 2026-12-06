@@ -1,4 +1,4 @@
-import { initialState, layOut } from '../engine/engine';
+import { initialState, layOut, LILITH_HEART } from '../engine/engine';
 import { encode } from './codec';
 import { isPlain } from './shape';
 
@@ -27,7 +27,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -53,7 +53,29 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
     version: 4,
     state: isPlain(blob.state) && isPlain(blob.state.hive) ? { ...blob.state, hive: { ...blob.state.hive, played: 0, gained: null, lost: null } } : blob.state,
   }),
+  // 5 brings the return report (spec 03): the ground taken and lost so far, Lilith's fall, and no start kept for a session or report under way.
+  4: (blob) => ({ ...blob, version: 5, state: withReportCounts(blob.state) }),
 };
+
+/**
+ * A version 4 state with the return report's fields: the hive's ground
+ * beyond its starting ground counted as taken, none lost, Lilith's fall at
+ * the step played if she has fallen, and no start kept for the session (so a
+ * report shows its header and its breather banked only).
+ */
+function withReportCounts(state: unknown): unknown {
+  if (!isPlain(state) || !isPlain(state.hive) || !isPlain(state.map) || !isPlain(state.map.cells) || !isPlain(state.session)) return state;
+  const cells = state.map.cells;
+  const sideOf = (key: string): unknown => (isPlain(cells[key]) ? cells[key].side : undefined);
+  const start = typeof state.map.seed === 'number' ? Object.values(layOut(state.map.seed).cells).filter((c) => c.side === 'hive').length : 0;
+  const ground = Object.keys(cells).filter((key) => sideOf(key) === 'hive').length;
+  const fell = sideOf(LILITH_HEART) === 'hive' ? state.hive.played : null;
+  return {
+    ...state,
+    hive: { ...state.hive, cellsTaken: Math.max(0, ground - start), cellsLost: 0, fell },
+    session: { ...state.session, from: null },
+  };
+}
 
 /**
  * A seed for a save that has no map, derived from its envelope's `savedAt`

@@ -85,6 +85,7 @@ describe('one tab holds the hive', () => {
     expect(B.held.value).toBe(false);
     expect(A.state.value.session.mode).toBe('tending');
     expect(A.state.value.credited).toBe(B.state.value.credited);
+    A.dispatch({ type: 'dismiss', at: b.now() });
     A.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
     expect(b.stored().session.mode).toBe('focus');
   });
@@ -97,6 +98,7 @@ describe('one tab holds the hive', () => {
     const whole: Step = [25 * 60_000, (at) => ({ type: 'endFocus', at })];
     // Hidden past the plan, so the time is away time.
     const away: Step[] = [begin, [1_000, (at) => ({ type: 'hide', at })], [26 * 60_000, (at) => ({ type: 'show', at })], end];
+    const tend: Step = [1_000, (at) => ({ type: 'dismiss', at })];
     const breather: Step = [1_000, (at) => ({ type: 'takeBreather', at })];
 
     const cases: Record<string, [Step[], (at: number) => Action]> = {
@@ -105,8 +107,9 @@ describe('one tab holds the hive', () => {
       'on pause': [[begin], (at) => ({ type: 'pause', at })],
       'on resume': [[begin, [1_000, (at) => ({ type: 'pause', at })]], (at) => ({ type: 'resume', at })],
       'on the honesty answer': [away, (at) => ({ type: 'answerHonesty', working: true, at })],
-      'on taking a breather': [[begin, whole], (at) => ({ type: 'takeBreather', at })],
-      'on returning early': [[begin, whole, breather], (at) => ({ type: 'endBreather', at })],
+      'on Tend': [[begin, whole], (at) => ({ type: 'dismiss', at })],
+      'on taking a breather': [[begin, whole, tend], (at) => ({ type: 'takeBreather', at })],
+      'on returning early': [[begin, whole, tend, breather], (at) => ({ type: 'endBreather', at })],
     };
     for (const [name, [steps, action]] of Object.entries(cases)) {
       it(name, () => {

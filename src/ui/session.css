@@ -103,13 +103,6 @@ button.clock:hover .mark {
   padding-right: 0.5rem;
 }
 
-/* The honesty question takes the whole row until it is answered, its answers on one line. */
-.session-bar .honesty {
-  grid-column: 1 / -1;
-  justify-self: center;
-  white-space: nowrap;
-}
-
 /* The Begin focus sheet, dropped from the bar over the map. */
 .session-bar .sheet {
   position: absolute;
@@ -245,5 +238,68 @@ button.clock:hover .mark {
 }
 
 .begin-focus .begin-actions .primary {
+  min-width: 6rem;
+}
+
+/*
+ * The honesty report and the return report (spec 03, End of a session): a
+ * card framed in a thin gold rule, above the map that already shows the hive
+ * as it now stands. Readouts only, in the ledger's form: the name in small
+ * caps, the number in tabular figures, the effect after it.
+ */
+.report {
+  box-sizing: border-box;
+  width: 29rem;
+  max-width: calc(100% - 2rem);
+  margin: 1rem auto 0;
+  padding: 1rem;
+  border: 1px solid var(--gold);
+  background: var(--ground);
+}
+
+.report p {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.report .report-line + .report-line {
+  margin-top: 0.35rem;
+}
+
+.report .report-line .name {
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  opacity: 0.72;
+}
+
+/* The header names the session: the largest line, set apart from the readouts beneath it. */
+.report .report-line[data-kind='header'] {
+  margin-bottom: 0.75rem;
+}
+
+.report .report-line[data-kind='header'] .name {
+  font-size: 1rem;
+  font-variant-caps: normal;
+  letter-spacing: 0;
+  opacity: 1;
+}
+
+.report .report-line[data-kind='banked'] {
+  margin-top: 0.75rem;
+}
+
+.report .report-line .effect {
+  opacity: 0.72;
+}
+
+.report-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.report-actions button {
+  min-height: 2rem;
   min-width: 6rem;
 }
