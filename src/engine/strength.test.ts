@@ -86,20 +86,21 @@ describe('a stingers level in play (spec 05, Engine)', () => {
   });
 });
 
+/** The stingers row of `state`'s strength readout. */
+const stingers = (state: GameState) => strengthReadout(state).kinds.find((k) => k.kind === 'stingers')!;
+
 describe('the strength readout (spec 05, Engine)', () => {
   it('reads the next stingers level: its price, its factor and the strike before and after', () => {
-    expect(strengthReadout(striking()).kinds).toEqual([
-      { kind: 'stingers', name: 'Stingers', level: 0, effect: 'strike', factor: 1.5, before: 145, after: 217.5, price: 500, affordable: true },
-    ]);
+    expect(stingers(striking())).toEqual({ kind: 'stingers', name: 'Stingers', level: 0, effect: 'strike', factor: 1.5, unit: 's', before: 145, after: 217.5, price: 500, affordable: true });
   });
 
   it('gives as its after the strike play then gives', () => {
     const rich = striking();
-    const [next] = strengthReadout(rich).kinds;
+    const next = stingers(rich);
     const bought = buy(rich, STRIKING);
     const total = Object.values(strikes(bought)).reduce((n, x) => n + x, 0);
-    expect(total).toBeCloseTo(next!.after, 9);
-    expect(strengthReadout(bought).kinds[0]).toMatchObject({ level: 1, before: next!.after, price: 1250, affordable: false });
+    expect(total).toBeCloseTo(next.after, 9);
+    expect(stingers(bought)).toMatchObject({ level: 1, before: next.after, price: 1250, affordable: false });
   });
 });
 

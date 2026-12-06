@@ -45,8 +45,8 @@ describe('formatReport', () => {
       'After the first hour, the fort moved in 3 tendings (target at least 1).',
       'Levels a tending could afford, each tending · 0 · 1 · 2 · 2',
       '4 of 4 tendings could afford at most 2 levels (target at least 3 in 4).',
-      'Levels bought by kind · Stingers 0 · allowance points 0',
-      'Never bought · Stingers',
+      'Levels bought by kind · Brood 0 · Stingers 0 · Wax 0 · allowance points 0',
+      'Never bought · Brood · Stingers · Wax',
       'Honey per second never fell to 0.',
       'No flat stretch over 3h.',
       'Tending never changed the game.',
@@ -81,9 +81,10 @@ describe('formatReport', () => {
   });
 
   it('names no kind never bought once each has a level', () => {
-    const state = acted(advanceTo({ ...initialState(), honey: D(500) }, 0), { type: 'buyLevel', kind: 'stingers', at: 0 });
+    // Brood's first level costs 600, stingers' and wax's 500.
+    const state = acted(advanceTo({ ...initialState(), honey: D(1600) }, 0), ...(['brood', 'stingers', 'wax'] as const).map((kind) => ({ type: 'buyLevel' as const, kind, at: 0 })));
     const lines = formatReport(report({ state }), 0);
-    expect(lines).toContain('Levels bought by kind · Stingers 1 · allowance points 0');
+    expect(lines).toContain('Levels bought by kind · Brood 1 · Stingers 1 · Wax 1 · allowance points 0');
     expect(lines.some((l) => l.startsWith('Never bought'))).toBe(false);
   });
 });
@@ -100,8 +101,8 @@ describe('formatGrid', () => {
     ).toEqual([
       '| Seed | First ground taken (under 10 minutes) | First deployment (within the first session) | First deposit taken (within the first session) | The front first stalls | Lilith falls (2:30 to 3:30) | Changes of hands, busiest hour after the first (at most 5) | Changes per credited hour | Ground held at each credited hour from 0 | Fort moves per credited hour (at least one after the first hour) | Tendings that could afford at most 2 levels (at least 3 in 4) | Levels bought | Honey/s ever 0 |',
       '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
-      '| 0 | 0:03:54 | 0:05:10 | 0:48:00 | 0:45:00 | 3:15:00 | 4 | 22 · 4 · 1 | 4 · 9 · 11 · 12 | 0 · 1 · 2 | 4 of 4 | Stingers 0 · allowance points 0 | no |',
-      '| 4 | 0:03:54 | 0:05:10 | 1:12:00 ✗ | 0:45:00 | never ✗ | 7 ✗ | 1 · 7 · 2 | 4 · 9 · 11 · 12 | 1 · 0 · 0 ✗ | 2 of 4 ✗ | Stingers 0 · allowance points 0 | no |',
+      '| 0 | 0:03:54 | 0:05:10 | 0:48:00 | 0:45:00 | 3:15:00 | 4 | 22 · 4 · 1 | 4 · 9 · 11 · 12 | 0 · 1 · 2 | 4 of 4 | Brood 0 · Stingers 0 · Wax 0 · allowance points 0 | no |',
+      '| 4 | 0:03:54 | 0:05:10 | 1:12:00 ✗ | 0:45:00 | never ✗ | 7 ✗ | 1 · 7 · 2 | 4 · 9 · 11 · 12 | 1 · 0 · 0 ✗ | 2 of 4 ✗ | Brood 0 · Stingers 0 · Wax 0 · allowance points 0 | no |',
     ]);
   });
 });

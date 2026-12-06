@@ -103,9 +103,23 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
       'Nothing is sold back. A swarm clears it.',
     ],
   },
+  Brood: {
+    title: 'Brood',
+    body: [
+      'The hive’s bees as a count that grows by itself, a fraction at a time, faster the more ground the hive holds. Each bee hatches to the caste mix.',
+      `Brood is also a kind of strength. Each level quickens the hatching ×${TUNING.strength.brood.factor}, so more bees come out on the map. The first costs ${TUNING.strength.brood.price} honey.`,
+    ],
+  },
   Stingers: {
     title: 'Stingers',
     body: [`A kind of strength. Each level multiplies every soldier’s strike by ×${TUNING.strength.stingers.factor}, so the cells the soldiers strike fall sooner. The first costs ${TUNING.strength.stingers.price} honey.`],
+  },
+  Wax: {
+    title: 'Wax',
+    body: [
+      `A kind of strength. Each level quickens the recovery of all the hive’s ground ×${TUNING.strength.wax.factor}, so the front holds where the shell pushes back. It multiplies with a fort’s. The first costs ${TUNING.strength.wax.price} honey.`,
+      'The soldiers strike only ground the hive could hold, so wax can open ground they left alone.',
+    ],
   },
   Shell: {
     title: 'Shell',

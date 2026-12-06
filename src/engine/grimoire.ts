@@ -12,7 +12,7 @@ import { showsStrength } from './buying';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Stingers', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -52,7 +52,7 @@ type WithBuildPlan = (typeof WITH_BUILD_PLAN)[number];
 const withBuildPlan = (concept: Concept): concept is WithBuildPlan => (WITH_BUILD_PLAN as readonly Concept[]).includes(concept);
 
 /** The concepts that appear with the strength panel (`showsStrength`). */
-const WITH_STRENGTH = ['Strength', 'Stingers'] as const satisfies readonly Concept[];
+const WITH_STRENGTH = ['Strength', 'Brood', 'Stingers', 'Wax'] as const satisfies readonly Concept[];
 type WithStrength = (typeof WITH_STRENGTH)[number];
 const withStrength = (concept: Concept): concept is WithStrength => (WITH_STRENGTH as readonly Concept[]).includes(concept);
 

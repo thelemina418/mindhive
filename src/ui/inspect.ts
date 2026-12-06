@@ -1,5 +1,5 @@
 /** The Inspector's lines for a clicked cell (spec 02, Ledger and Inspector). */
-import { bees, cellHoneyRate, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, hiveFront, hiveRecovery, honeyRate, judge, LILITH_HEART, neighbours, posts, press, pushedOn, shellRecovery, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
+import { bees, cellHoneyRate, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, hiveFront, honeyRate, judged, LILITH_HEART, neighbours, posts, press, pushedOn, recoveryOn, shellRecovery, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** Whose a cell is: the hive's, Lilith's, or one of the two hearts. */
@@ -53,11 +53,14 @@ function clock(seconds: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
 }
 
+/** A factor to two decimal places at most: `1.5`, `2.25`, `3.38`. */
+const times = (x: number): string => String(Math.round(x * 100) / 100);
+
 /**
  * A cell's hold: a shell cell's against its full hold, and its recovery
  * (`Hold 2 211 / 3 417 · recovers 6.8/s`); a hive cell's on the front, the
  * push back on it and its recovery (`Hold 100 · pressed 0.9/s · recovers 1.1/s`),
- * with what a fort beside it gives (`· fort ×4`).
+ * with what a fort beside it gives (`· fort ×4`) and the hive's wax (`· wax ×2.25`).
  * Null for the hive's cells off the front.
  */
 export function holdLine(state: GameState, key: string): string | null {
@@ -66,8 +69,8 @@ export function holdLine(state: GameState, key: string): string | null {
   const hive = hiveFront(state);
   if (!cell || !hive.includes(key)) return null;
   const fort = fortRecovery(state.buildings, key);
-  const recovers = hiveRecovery(bees(state).soldiers, hive.length) * fort;
-  return `Hold ${fmt(cell.hold)} · pressed ${perSecond(pushedOn(state.map.cells, key))} · recovers ${perSecond(recovers)}${fort > 1 ? ` · fort ×${fort}` : ''}`;
+  const wax = strengthFactor(state.strength, 'wax');
+  return `Hold ${fmt(cell.hold)} · pressed ${perSecond(pushedOn(state.map.cells, key))} · recovers ${perSecond(recoveryOn(state, key))}${fort > 1 ? ` · fort ×${fort}` : ''}${wax > 1 ? ` · wax ×${times(wax)}` : ''}`;
 }
 
 /**
@@ -82,7 +85,7 @@ export function strikeLine(state: GameState, key: string): string | null {
   if (!cell) return null;
   if (strike === undefined) {
     if (!front(state).includes(key)) return null;
-    const j = judge(state.map.cells, key, bees(state).soldiers, state.buildings);
+    const j = judged(state, key);
     return j.holdable ? null : `Not struck · would fall back (pressed ${perSecond(j.pressed)}, recovers ${perSecond(j.recovers)})`;
   }
   const steps = fallsIn(cell.hold.toNumber(), strike, shellRecovery(key));

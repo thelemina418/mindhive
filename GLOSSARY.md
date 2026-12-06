@@ -27,7 +27,7 @@ A member of the hive that acts on its own during focus sessions and breathers, f
 _Avoid_: Unit, minion, troop
 
 **Brood**:
-The hive's bees as a count that grows by itself at the hatching rate, a fraction at a time, so slow hatching still adds up. Nothing caps it: a stalled hive's brood keeps growing.
+The hive's bees as a count that grows by itself at the hatching rate, a fraction at a time, so slow hatching still adds up. Nothing caps it: a stalled hive's brood keeps growing. Brood is also a strength kind: each level multiplies the hatching rate, and the extra bees hatch to the caste mix.
 _Avoid_: Population (in copy), spawn, supply
 
 **Caste**:
@@ -81,6 +81,10 @@ _Avoid_: Upgrade, buff, tier, perk, power (that is a Queen power)
 **Stingers**:
 The strength kind that multiplies each soldier's strike, so struck cells fall sooner.
 _Avoid_: Attack, damage, weapons, strike level
+
+**Wax**:
+The strength kind that multiplies the recovery of all the hive's held ground, multiplied with a fort's where one covers the cell. The soldiers judge what they could hold with it, so wax can open ground they left alone.
+_Avoid_: Armor, defense, shield, walls, recovery level
 
 **Deposit**:
 A cell richer than others: bees harvesting it make more honey. Deposits differ in yield, never in kind.
