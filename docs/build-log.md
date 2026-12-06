@@ -3377,4 +3377,4 @@ Pace-moving (`TUNING` gained the deposit odds and holds), but `play` is still th
 - **Hidden focus held for the honesty report doesn't play while the page is open**: it plays when the report credits it, as before, so nothing plays twice. A focus or breather gap that ends mid-frame plays its tending remainder only from the next frame.
 - **`tab.test.ts`'s "a tick that changes nothing"** became "an autosave that finds nothing changed", since an open page's tending frames now change the game; a new test checks the played hive is saved.
 
-Pace-moving (`TUNING`, `play`): the pace runner's report is in the next entry's note below once CI has run.
+Pace-moving (`TUNING`, `play`), not the re-derivation. Pace run by hand in CI ([run 47668487093](https://github.com/thelemina418/mindhive/actions/runs/47668487093)): all 3 pins pass, and no time moved, since the runner times no milestones yet (`MILESTONES` is empty until the pace-targets ticket); the plain player's 40 hours still never change the game in tending. The pins wait for the pace-targets ticket, which owns the re-derivation.
