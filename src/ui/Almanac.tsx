@@ -124,6 +124,27 @@ function DaysChart({ days }: { days: readonly AlmanacDay[] }) {
   );
 }
 
+/**
+ * A habit's last 30 days as a small bar strip (spec 03, Almanac): one bar per
+ * day, oldest first, scaled to its fullest day; the last 7 drawn stronger, a
+ * day with no time a faint tick. Its label reads the 7- and 30-day totals.
+ */
+function Strip({ name, last7, last30 }: { name: string; last7: readonly number[]; last30: readonly number[] }) {
+  const most = Math.max(0, ...last30);
+  const week = last30.length - last7.length;
+  return (
+    <p class="strip" role="img" aria-label={`${name}, last 30 days: 7 days · ${span(sum(last7))} · 30 days · ${span(sum(last30))}`}>
+      {last30.map((seconds, i) => (
+        <i
+          key={i}
+          class={[i >= week ? 'week' : '', seconds > 0 ? '' : 'empty'].filter(Boolean).join(' ') || undefined}
+          style={seconds > 0 ? { height: `${Math.round((seconds / most) * 1000) / 10}%` } : undefined}
+        />
+      ))}
+    </p>
+  );
+}
+
 /** The focus time as a whole: the totals in labelled pairs, then the 30-day chart and the day view beneath it. */
 function Stats({ stats, state, localDay }: { stats: AlmanacStats; state: GameState; localDay: LocalDay }) {
   const rows: [string, string][] = [
@@ -152,10 +173,11 @@ function Stats({ stats, state, localDay }: { stats: AlmanacStats; state: GameSta
 }
 
 /**
- * The Almanac: the focus time as a whole, then per habit one line (its name,
- * planet, total and today's time), its 7- and 30-day totals and an optional
- * daily intention; a New habit row; the archived habits folded away; then
- * the history. A planning view only: nothing here touches the hive.
+ * The Almanac (spec 03): the focus time as a whole, then per habit its head
+ * (`Writing · 40 / 60 min today`), its planet and total, its last 7 and 30
+ * days as a bar strip and its optional daily intention; a New habit row; the
+ * archived habits folded away; then the history of sessions and breathers.
+ * A planning view only: nothing here touches the hive.
  */
 export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps) {
   const a = almanac(state, localDay);
@@ -169,35 +191,37 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
               // A habit on a grid: its two readout lines across, then labelled rows with the values aligned in one column.
               <li key={h.id} class="habit">
                 <div class="habit-line">
+                  {/* The head reads as spec 03 writes it: `Writing · 40 / 60 min today`, or today's time alone with no intention. */}
                   <p class="habit-head">
-                    {/* The name renames inline: Enter or leaving the field saves it; the engine refuses an empty or taken name. */}
-                    <input
-                      id={`name-${h.id}`}
-                      class="habit-name"
-                      type="text"
-                      aria-label={`${h.name} name`}
-                      value={editing(`name-${h.id}`) ? undefined : h.name}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') (e.currentTarget as HTMLInputElement).blur();
-                      }}
-                      onBlur={(e) => {
-                        const name = valueOf(e).trim();
-                        // Once left, the field is bound again: a refused name goes back to the habit's own.
-                        if (name !== h.name) dispatch({ type: 'renameHabit', habit: h.id, name, at: now() });
-                      }}
-                    />
-                    {` · ${PLANET_SYMBOL[h.planet]} · ${span(h.total)} in all · `}
-                    {h.intention === null ? `${minutes(h.today)} min today` : `${minutes(h.today)} / ${h.intention} min today`}
+                    {h.intention === null ? `${h.name} · ${minutes(h.today)} min today` : `${h.name} · ${minutes(h.today)} / ${h.intention} min today`}
                   </p>
                   {/* The row menu: actions on the habit itself, folded beside its line. */}
                   <details class="row-menu">
                     <summary aria-label={`${h.name} menu`}>⋯</summary>
-                    <button type="button" class="quiet" onClick={() => dispatch({ type: 'archiveHabit', habit: h.id, at: now() })}>
-                      Archive
-                    </button>
+                    <div class="row-menu-body">
+                      {/* Renaming: Enter or leaving the field saves it; the engine refuses an empty or taken name. */}
+                      <input
+                        id={`name-${h.id}`}
+                        type="text"
+                        aria-label={`${h.name} name`}
+                        value={editing(`name-${h.id}`) ? undefined : h.name}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') (e.currentTarget as HTMLInputElement).blur();
+                        }}
+                        onBlur={(e) => {
+                          const name = valueOf(e).trim();
+                          // Once left, the field is bound again: a refused name goes back to the habit's own.
+                          if (name !== h.name) dispatch({ type: 'renameHabit', habit: h.id, name, at: now() });
+                        }}
+                      />
+                      <button type="button" class="quiet" onClick={() => dispatch({ type: 'archiveHabit', habit: h.id, at: now() })}>
+                        Archive
+                      </button>
+                    </div>
                   </details>
                 </div>
-                <p class="readout span">{`7 days · ${span(sum(h.last7))} · 30 days · ${span(sum(h.last30))}`}</p>
+                <p class="readout span">{`${PLANET_SYMBOL[h.planet]} ${h.planet} · ${span(h.total)} in all`}</p>
+                <Strip name={h.name} last7={h.last7} last30={h.last30} />
                 <label class="label" for={`intention-${h.id}`}>
                   Intention
                 </label>
@@ -264,7 +288,7 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
                 <tr key={`${r.at}-${i}`}>
                   <td>{r.day}</td>
                   <td>{r.kind === 'session' ? (r.habit ?? `No habit · ${PLANET_SYMBOL.Sun}`) : 'Breather'}</td>
-                  <td>{r.kind === 'session' ? `${minutes(r.credited)} min` : '—'}</td>
+                  <td>{`${minutes(r.seconds)} min`}</td>
                 </tr>
               ))}
             </tbody>

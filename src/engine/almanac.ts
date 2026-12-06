@@ -41,6 +41,8 @@ export interface AlmanacRow {
   readonly habit: string | null;
   /** Credited seconds: none for a breather. */
   readonly credited: number;
+  /** The time it ran, in seconds: a session's credited time, a breather's time run. */
+  readonly seconds: number;
 }
 
 /** One local day's credited focus time, for the 30-day chart. */
@@ -143,8 +145,8 @@ export function almanac(state: GameState, localDay: LocalDay): Almanac {
 
   const row = (e: HistoryEntry): AlmanacRow => {
     const day = localDay(e.at);
-    if (e.kind === 'breather') return { kind: e.kind, at: e.at, day, habit: null, credited: 0 };
-    return { kind: e.kind, at: e.at, day, habit: habitById(state, e.habit)?.name ?? null, credited: e.credited };
+    if (e.kind === 'breather') return { kind: e.kind, at: e.at, day, habit: null, credited: 0, seconds: e.seconds };
+    return { kind: e.kind, at: e.at, day, habit: habitById(state, e.habit)?.name ?? null, credited: e.credited, seconds: e.credited };
   };
   const history = state.history.map(row);
 
