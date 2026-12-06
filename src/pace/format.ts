@@ -14,6 +14,7 @@ export function formatReport(report: PaceReport, seed: number): string[] {
   for (const m of report.reached) lines.push(`${clock(m.hours)}  ${m.label}  (target ${m.target})`);
   lines.push('');
   const busiest = busiestHourAfterFirst(report);
+  lines.push(`Ground held at each credited hour from 0 · ${report.ground.join(' · ')}`);
   lines.push(`Ground changed hands each credited hour · ${report.changes.join(' · ')}`);
   lines.push(`After the first hour, at most ${busiest} in an hour (target at most ${MAX_CHANGES_PER_HOUR})${busiest > MAX_CHANGES_PER_HOUR ? ' ✗' : '.'}`);
   lines.push(report.honeyZero ? 'Honey per second fell to 0 ✗' : 'Honey per second never fell to 0.');
@@ -37,8 +38,8 @@ export interface GridRow {
 export function formatGrid(rows: readonly GridRow[]): string[] {
   const [ground, stall] = MILESTONES;
   const out = [
-    `| Seed | ${ground!.label} (${ground!.target}) | ${stall!.label} | Changes of hands, busiest hour after the first (at most ${MAX_CHANGES_PER_HOUR}) | Changes per credited hour | Honey/s ever 0 |`,
-    '| --- | --- | --- | --- | --- | --- |',
+    `| Seed | ${ground!.label} (${ground!.target}) | ${stall!.label} | Changes of hands, busiest hour after the first (at most ${MAX_CHANGES_PER_HOUR}) | Changes per credited hour | Ground held at each credited hour from 0 | Honey/s ever 0 |`,
+    '| --- | --- | --- | --- | --- | --- | --- |',
   ];
   for (const { seed, report } of rows) {
     const at = (id: string) => report.reached.find((m) => m.id === id)?.hours;
@@ -51,6 +52,7 @@ export function formatGrid(rows: readonly GridRow[]): string[] {
       stalled === undefined ? 'never' : clock(stalled),
       `${busiest}${miss(busiest > MAX_CHANGES_PER_HOUR)}`,
       report.changes.join(' · '),
+      report.ground.join(' · '),
       report.honeyZero ? 'yes ✗' : 'no',
     ];
     out.push(`| ${cells.join(' | ')} |`);

@@ -3643,3 +3643,76 @@ Pace: `play.ts` changed (names and the shared strike filter only), so pace was r
 - **The dot scale** (`One dot · 3 bees`) counts as part of the map in the six things.
 
 **Pace**: nothing the plain player plays changed (`play`, `TUNING` and `src/pace/` untouched; `seeOpening` is not among its actions), so nothing moved. `npm run measure -- --record` passed (seed 5, 1 190 frames, 136 dots, 5 cells struck).
+
+### #242 Cadence 03: The plain player plays the cadence
+
+**Built**
+- **The plain player's habits** (`HABITS` in `src/pace/run.ts`): before its first session it makes `Writing` on ☉ and `Reading` on ☽ through `createHabit`, unless a habit already holds the planet, and works them in turn, ☉ first (as the game as built's spec 16 player did).
+- **The way back to tending** (`backToTending`): after each session and each breather the honesty report is answered `Working` if one is owed, then the return report is closed with `Tend` (`dismiss`). Every action still goes through `act`, which throws when the engine refuses it. Tending (`tend`) still does nothing.
+- **Ground held at each credited hour** (`PaceReport.ground`): the hive's held cells (`reportStart(state).ground`) at credited hour 0 and at each whole credited hour reached; in focus the runner's one-minute look stops at the hour so the reading is exact. `formatReport` prints it as `Ground held at each credited hour from 0 · …`, and `formatGrid` gains its column. The first-stall hour is reported as before.
+- **The tending check** now also passes an hour straight through the engine at each tending, `advance(s, 3600, 'tending')`, and marks `tendingChanged` if it changed anything, beside the existing check on the 5 minutes of wall clock the player tends for.
+- **`PaceReport.state`**: the game as the run left it, so tests read its habits and history.
+- **Tests**: `src/pace/run.test.ts` (fast: the habits and their rotation over 2.5 credited hours, the ground readings, `backToTending` with and without an owed honesty report); `format.test.ts` and `targets.test.ts` fixtures gain `ground` and `state`.
+
+**Improvised**
+- **Which habits**: ☉ and ☽, the pair the game as built's plain player worked (ADR 0005, spec 16), named `Writing` and `Reading`. A habit's planet takes credited time and nothing the hive plays reads it yet, so the choice moves no time.
+- **The ground series starts at hour 0** (the Heart's four cells), so it has one more entry than the changes-of-hands series, which counts within each hour.
+- **`backToTending` is exported** so its honesty branch is tested directly: the plain player is always visible, so in its own run no honesty report is ever owed.
+
+**Final numbers** (`TUNING`): none changed. No chunk 02 target is missed, so `TUNING` was not re-derived.
+
+| What | Value | Was |
+| --- | --- | --- |
+| (none) | | |
+
+**What was decided, and why**: no value was tried. The run is the same as #231's to the second on every seed: playing through the real cadence changes no simulated time, since the plain player never went through `openTo` (#236 removed it; tending was already a fixed 5 minutes of clock the hive didn't play), the return report's counts are kept beside the simulation (#237), and the habits' planets feed nothing `play` reads.
+
+**Pace** (credited time, seed 0; every seed the same), #231 → #242:
+- First ground taken: 0:04:57 → 0:04:57 (target under 10 minutes). **Met.**
+- The front first stalls: 0:42:00 → 0:42:00 (reported).
+- Changes of hands, busiest hour after the first: 4 → 4 (at most 5). **Met.**
+- Honey per second never 0. **Met.** Tending never changed the game, by either check.
+- Ground held at each credited hour from 0 (new): 4 · 11 · 13 · 17 · 20 · 20 · 20 · 20 · 20 · 20 · 20 · 23 · 25 · 29 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 40 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42.
+
+Nothing moved since #231; #236, #237 and #239 each reported the same.
+
+**Pins re-recorded**: `src/pace/run.pace.test.ts`, describe `the plain player`: the comment now names #242; the session test also checks the ☉ and ☽ habits; the tending test's name covers the `advance` check; a new pin, `holds ground in steps, a layer of the shell each, from the Heart’s four cells`, holds the ground series above. The milestone, changes and gap pins are unchanged.
+
+**Scan method** (ADR 0005, How to re-derive):
+
+```sh
+npm run pace -- --hours 40
+npm run pace -- --hours 40 --seeds 0,1,4,5,7,42
+```
+
+Pace grid · 40h · TUNING as committed
+
+| Seed | First ground taken (under 10 minutes) | The front first stalls | Changes of hands, busiest hour after the first (at most 5) | Changes per credited hour | Ground held at each credited hour from 0 | Honey/s ever 0 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | 4 · 11 · 13 · 17 · 20 · 20 · 20 · 20 · 20 · 20 · 20 · 23 · 25 · 29 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 40 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 | no |
+| 1 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | 4 · 11 · 13 · 17 · 20 · 20 · 20 · 20 · 20 · 20 · 20 · 23 · 25 · 29 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 40 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 | no |
+| 4 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | 4 · 11 · 13 · 17 · 20 · 20 · 20 · 20 · 20 · 20 · 20 · 23 · 25 · 29 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 40 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 | no |
+| 5 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | 4 · 11 · 13 · 17 · 20 · 20 · 20 · 20 · 20 · 20 · 20 · 23 · 25 · 29 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 40 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 | no |
+| 7 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | 4 · 11 · 13 · 17 · 20 · 20 · 20 · 20 · 20 · 20 · 20 · 23 · 25 · 29 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 40 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 | no |
+| 42 | 0:04:57 | 0:42:00 | 4 | 7 · 2 · 4 · 3 · 0 · 0 · 0 · 0 · 0 · 0 · 3 · 2 · 4 · 4 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 3 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | 4 · 11 · 13 · 17 · 20 · 20 · 20 · 20 · 20 · 20 · 20 · 23 · 25 · 29 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 40 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 · 42 | no |
+
+**Bible tests** (`thelemina418/focus-kit`, `BIBLE.md`), run on the cadence as chunk 03 builds it:
+
+1. *Cadence is the product.*
+   - Does leaving the tab open ever beat going to work? **In tending, no; in a running session, it can.** The hive is frozen in tending (#236), and the plain player's run shows tending never changes the game, by 5 minutes of clock or by `advance(s, 3600, 'tending')`. A paused session plays nothing. But visible focus is trusted, so a tab left open on a running session, with overrun on by default, is credited and played up to 180 minutes whether or not the player works. That is the genre's chosen trade (the honesty report covers hidden time; the game doesn't detect work), so it is recorded here, not changed.
+   - Does anything during focus ask for input? **No.** Every tending control is disabled; the honesty report comes after `End`, not during.
+   - Does any decision have to be made outside tending? **No game decision.** The honesty answer and `Tend` come between a session's end and tending, but they report and acknowledge; nothing about the hive is decided there.
+   - The claim says a breather pays more "only if taken in full". Spec 03 pays a breather left early for the time already elapsed (at ×2), so leaving early still beats focus per second, only less in all. A gap between the bible and the spec, for the spec's owner to settle.
+2. *Ambient, not absorbing.*
+   - Can every focus-time screen be read in two seconds? **Yes**: the map, the ledger, the Goal and the session clock; the glance check (#225) holds.
+   - Does anything reward a longer look? **No**: nothing on screen is collected or answered.
+   - After an hour, is there a clear change worth seeing? **Not always.** The return report always shows honey and bees changing, and a stall's line when the front stalled. But the ground series shows the front holding still for long stretches: 20 cells from 4h to 10h, 33 cells from 14h to 27h. For over a dozen credited hours in a row the map's ground doesn't change. Chunk 04's orders are what should give those hours a change worth seeing.
+3. *Real effort is never erased.* Is an hour of credited focus missing after a reset or pivot? **No**: history, habits and planet time are kept and imported. Nothing in this ticket touches the save.
+4. *Composition is the decision.* Is tending time spent on what the build should do? **Not yet testable**: tending holds nothing to decide but the next plan until chunk 04. Can the build grow during a session without the player? **Yes**: the plain player's hive takes 42 cells in 40 credited hours with no tending decision.
+5. *The game can always play itself out.* Is there any point at which a session produces nothing meaningful? **Honey per second never fell to 0**, so every session makes honey, and bees hatch. But honey buys nothing until chunk 04, so in the stalled stretches above a session's only visible product is a larger number. When the goal is reached mid-session, does the rest still count? Lilith doesn't fall within 40 credited hours here; in the engine, play goes on after she falls and the report says when (`Lilith falls · n min in`).
+6. *Progress is bought or won.* Can the player point at what opened each new thing? **Yes**: the Almanac and the Grimoire appear after the first session ends, a deed. No gate is a lifetime total.
+7. *Show, don't explain.* A paragraph of explanation on a play screen? **No**: the Opening's paragraph shows once, before the first screen, and is kept in the Grimoire. Any concept only discoverable by reading? **No**: each Grimoire entry names something already on the map.
+8. *Restraint over furniture.* Would removing a word, panel or system lead to a wrong choice? The return report leaves out every `+0` line. Systems to hold for one session: the hive (ground, front, bees), honey, the session and its breather, the habit, and the honesty report only when time was hidden. None of them is yet a choice beyond the plan.
+9. *Symbolism names things.* Does a mechanic need the symbolism? **No**: a habit's planet is the one symbolic mechanic (ADR 0011), and nothing the hive plays reads it yet. Lilith's entry names her sphere in one line and adds no rule.
+
+The process lesson "one pace runner … consulted, never a gate on commits" holds for commits; the master ruleset gates a PR on the pace pins (`docs/agents/workflow.md`).

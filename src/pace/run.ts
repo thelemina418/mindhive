@@ -3,7 +3,7 @@
  * player whose milestones are timed in credited hours against the
  * progression map's targets. It is consulted, never a gate on commits.
  */
-import { advanceTo, apply, frontWord, honeyRate, initialState, type Action, type GameState } from '../engine/engine';
+import { advance, advanceTo, apply, frontWord, honeyRate, initialState, reportStart, type Action, type GameState } from '../engine/engine';
 import { findGaps, type Gap } from './gaps';
 
 /** One focus session of the plain player: 50 minutes, fully visible (all trusted). */
@@ -49,19 +49,39 @@ export interface PaceReport {
   readonly reached: readonly ReachedMilestone[];
   /** Flat stretches longer than the pacing law allows, judged per attempt. */
   readonly gaps: readonly Gap[];
-  /** Whether a tending step ever changed the game (it must not: the hive is frozen in tending). */
+  /** Whether tending ever changed the game: the plain player's 5 minutes of it, or `advance(s, 3600, 'tending')` (it must not: the hive is frozen in tending). */
   readonly tendingChanged: boolean;
   /** How many times a cell changed hands in each credited hour, by hour from 0 (a breather's count goes to the hour it follows). */
   readonly changes: readonly number[];
   /** Whether honey per second was ever 0 when the runner read it. */
   readonly honeyZero: boolean;
+  /** The cells the hive held at each whole credited hour, by hour from 0. */
+  readonly ground: readonly number[];
+  /** The game as the run left it. */
+  readonly state: GameState;
 }
+
+/** The plain player's habits, made before its first session and worked in turn: ☉, then ☽ (ADR 0013). */
+export const HABITS = [
+  { name: 'Writing', planet: 'Sun' },
+  { name: 'Reading', planet: 'Moon' },
+] as const;
 
 /** Applies `action`, throwing when the engine refuses it: the plain player only plays what it may. */
 function act(state: GameState, action: Action): GameState {
   const next = apply(state, action);
   if (next === state) throw new Error(`pace: ${action.type} refused`);
   return next;
+}
+
+/**
+ * The plain player's way back to tending after a session or breather ends:
+ * the honesty report answered `Working` if one is owed, then the return
+ * report closed with `Tend`.
+ */
+export function backToTending(state: GameState, at: number): GameState {
+  const answered = state.honesty ? act(state, { type: 'answerHonesty', working: true, at }) : state;
+  return answered.report ? act(answered, { type: 'dismiss', at }) : answered;
 }
 
 /** The plain player's tending: nothing to decide yet but the next session. */
@@ -75,20 +95,26 @@ function sidesChanged(a: GameState, b: GameState): number {
 }
 
 /**
- * Plays the plain player for `hours` credited hours: a 50-minute session,
- * ended at its plan, on its habits in rotation (none for a player with no habits), the report
- * dismissed, the banked breather taken in full, then tending, timing each
- * milestone as it is first reached and counting each change of hands.
+ * Plays the plain player for `hours` credited hours (spec 03, Pace runner):
+ * it makes its habits (`HABITS`), then plays a 50-minute session, ended at its
+ * plan, on its habits in rotation, goes back to tending (`backToTending`),
+ * takes the banked breather in full and goes back again, then tends with
+ * nothing to do. It times each milestone as it is first reached, counts each
+ * change of hands, and reads the ground held at each whole credited hour.
  */
 export function runPace(hours: number, start: GameState = initialState()): PaceReport {
   let at = 0;
   let state = advanceTo(start, at);
+  for (const { name, planet } of HABITS) {
+    if (!state.habits.some((h) => !h.archived && h.planet === planet)) state = act(state, { type: 'createHabit', name, planet, at });
+  }
   const reached: ReachedMilestone[] = [];
   const changes: number[] = [];
   let sessions = 0;
   let breathers = 0;
   let tendingChanged = false;
   let honeyZero = false;
+  const ground = [reportStart(state).ground];
   const note = () => {
     for (const m of MILESTONES) {
       if (!reached.some((r) => r.id === m.id) && m.reached(state)) reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600 });
@@ -97,7 +123,9 @@ export function runPace(hours: number, start: GameState = initialState()): PaceR
   /** Moves `state` to `to`, as one `advanceTo` would, reading it on the way. */
   const walk = (to: number) => {
     for (let t = state.clock!; t < to; ) {
-      const next = Math.min(to, t + LOOK_MS);
+      // In focus credited time runs with the clock, so a step stops at the next whole credited hour to read the ground there.
+      const toHour = state.session.mode === 'focus' && state.credited < ground.length * 3600 ? (ground.length * 3600 - state.credited) * 1000 : Infinity;
+      const next = Math.min(to, t + LOOK_MS, t + toHour);
       const after = advanceTo(state, next);
       if (after.hive.gained === state.hive.gained && after.hive.lost === state.hive.lost) state = after;
       else {
@@ -114,6 +142,7 @@ export function runPace(hours: number, start: GameState = initialState()): PaceR
         }
       }
       if (honeyRate(state).lte(0)) honeyZero = true;
+      if (state.credited >= ground.length * 3600) ground.push(reportStart(state).ground);
       note();
       t = next;
     }
@@ -128,21 +157,23 @@ export function runPace(hours: number, start: GameState = initialState()): PaceR
     state = act(state, { type: 'endFocus', at });
     sessions++;
     note();
-    if (state.report) state = act(state, { type: 'dismiss', at });
+    state = backToTending(state, at);
     if (state.banked !== null) {
       state = act(state, { type: 'takeBreather', at });
       at += state.breather!.length * 1000;
       walk(at);
       breathers++;
       note();
-      if (state.report) state = act(state, { type: 'dismiss', at });
+      state = backToTending(state, at);
     }
     const before = state;
+    // An hour of tending passed straight through the engine leaves the hive exactly as it was (spec 03, Acceptance).
+    if (JSON.stringify(advance(state, 3600, 'tending')) !== JSON.stringify(state)) tendingChanged = true;
     at += TENDING_SECONDS * 1000;
     state = tend(advanceTo(state, at));
     if (JSON.stringify({ ...state, clock: null }) !== JSON.stringify({ ...before, clock: null })) tendingChanged = true;
   }
   const credited = state.credited / 3600;
   const counted = Array.from({ length: Math.ceil(credited) }, (_, i) => changes[i] ?? 0);
-  return { hours, credited, sessions, breathers, reached, gaps: findGaps(reached, credited), tendingChanged, changes: counted, honeyZero };
+  return { hours, credited, sessions, breathers, reached, gaps: findGaps(reached, credited), tendingChanged, changes: counted, honeyZero, ground, state };
 }
