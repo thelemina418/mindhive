@@ -3,8 +3,9 @@
  * earned crosses over, the rest is dropped. Read straight from the built
  * save's JSON, so nothing of the game as built is kept to read it.
  */
-import { initialState, isPlanet, type Deeds, type GameState, type HistoryEntry, type Planet } from '../engine/engine';
+import { initialState, isPlanet, layOut, type Deeds, type GameState, type HistoryEntry, type Planet } from '../engine/engine';
 import { Unreadable } from './codec';
+import { envelopeSeed } from './migrations';
 import { habitsFit, isPlain, type Plain } from './shape';
 
 /** The game as built's final save version: the only one imported. */
@@ -87,7 +88,8 @@ function planOf(plan: unknown): GameState['plan'] {
 /**
  * The rewrite's game from a built save's envelope: real time's progress kept
  * exactly, the deeds recorded, everything else dropped. It starts in tending
- * with its own Opening unseen. Throws `BuiltTooOld` for a version before
+ * with its own Opening unseen, and a fresh Lilith seeded from the envelope
+ * (`envelopeSeed`), so the import stays pure. Throws `BuiltTooOld` for a version before
  * `BUILT_VERSION`, and `Unreadable` for anything else it cannot read.
  */
 export function importBuilt(blob: Plain): GameState {
@@ -109,5 +111,6 @@ export function importBuilt(blob: Plain): GameState {
     mute: s.mute === true,
     overrun: s.overrun !== false,
     deeds: deedsOf(s),
+    map: layOut(envelopeSeed(blob.savedAt, blob.revision)),
   };
 }

@@ -64,17 +64,77 @@
   min-height: 16rem;
 }
 
-/* The Heart: engraved, a double gold line, no fill. */
-.map .heart,
-.map .heart-inner {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 1.2;
+/* The map (spec 02): every line gold on the ground, no fill but the shell's faint inverted ground. */
+.map .cell {
+  cursor: pointer;
 }
 
-.map .heart-inner {
+.map polygon,
+.map line {
+  fill: none;
+  stroke: var(--gold);
+  vector-effect: non-scaling-stroke;
+}
+
+/* Held ground: engraved, a double line. */
+.map .held .ground {
+  stroke-width: 1.1;
+}
+
+.map .held .engraving {
   stroke-width: 0.6;
   opacity: 0.6;
+}
+
+/* The shell's ground: broken, dim, inverted — a faint gold ground under a broken line. */
+.map .shell .ground {
+  fill: var(--gold);
+  fill-opacity: 0.05;
+  stroke-width: 0.8;
+  stroke-dasharray: 3 2.5;
+  opacity: 0.45;
+}
+
+/* The Heart: a third engraved line at its core. */
+.map .heart {
+  stroke-width: 1.1;
+}
+
+/* Lilith's heart: marked from the first frame, a broken line inside its own and a solid core, at full strength. */
+.map .lilith-heart polygon {
+  stroke-width: 1.1;
+  stroke-dasharray: 3 2;
+}
+
+.map .lilith-heart polygon:last-child {
+  stroke-width: 1.4;
+  stroke-dasharray: none;
+}
+
+/* A deposit: denser engraving, a hatch per step of richness. */
+.map .hatch {
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.map .shell .hatch {
+  opacity: 0.7;
+}
+
+/* Selected: inset, one line inside the cell's own. */
+.map .inset {
+  stroke-width: 1.4;
+}
+
+.inspector {
+  align-self: stretch;
+  max-width: 30rem;
+  margin: 0.5rem auto 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.inspector p {
+  margin: 0;
 }
 
 .hive-foot {

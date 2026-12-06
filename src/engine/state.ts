@@ -1,10 +1,11 @@
 /**
  * The game state: one serialisable object. Every change goes through
  * `apply(state, action)`, and time through `advance` and `advanceTo`
- * (engine.ts). Imports no engine logic, so every module may import it.
+ * (engine.ts). Imports no engine logic but the map's layout, so every module may import it.
  */
 import { ZERO, type Num } from './num';
 import type { Planet } from './planets';
+import { layOut, type ShellMap } from './map';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 
 export type { Breather, BreatherEntry, BreatherReport, HistoryEntry, SessionEntry, SessionReport } from './history';
@@ -55,6 +56,8 @@ export interface GameState {
    * achievements (ADR 0017). Null for a game begun in the rewrite.
    */
   readonly deeds: Deeds | null;
+  /** The map: the hive's ground and the shell's, each cell's side, hold and yield, and the seed its deposits were rolled from. */
+  readonly map: ShellMap;
 }
 
 /**
@@ -140,8 +143,12 @@ export interface Deeds {
   readonly shellsFallen: readonly string[];
 }
 
-/** A new game: tending, no habits, nothing credited, the Opening unseen. */
-export const initialState = (): GameState => ({
+/**
+ * A new game: tending, no habits, nothing credited, the Opening unseen, and
+ * Lilith laid out from `seed`. The host draws the seed for a new game; the
+ * default is for tests and shape checks.
+ */
+export const initialState = (seed = 0): GameState => ({
   honey: ZERO,
   session: session('tending', null),
   credited: 0,
@@ -162,4 +169,5 @@ export const initialState = (): GameState => ({
   mute: false,
   openingSeen: false,
   deeds: null,
+  map: layOut(seed),
 });

@@ -1,7 +1,9 @@
 /**
  * The shape check a loaded save must pass: the state against a fresh
- * `initialState()`, and the habits, history, plan and deeds on their own,
- * since a fresh game has none to compare against.
+ * `initialState()` (so every cell of the map is present), the habits,
+ * history, plan and deeds on their own, since a fresh game has none to
+ * compare against, and each map cell's side and yield, which a type alone
+ * does not check.
  */
 import { initialState, isPlanet, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
@@ -65,6 +67,15 @@ const deedsFit = (deeds: unknown): boolean =>
     isStrings(deeds.vowsFulfilled) &&
     isStrings(deeds.shellsFallen));
 
+/** Whether `map` is a map: a seed, and every cell a side, a `Num` hold and a yield of 1, 4 or 8. */
+const mapFits = (map: unknown): boolean =>
+  isPlain(map) &&
+  typeof map.seed === 'number' &&
+  Number.isInteger(map.seed) &&
+  map.seed >= 0 &&
+  isPlain(map.cells) &&
+  Object.values(map.cells).every((c) => isPlain(c) && (c.side === 'hive' || c.side === 'shell') && isNum(c.hold) && (c.yield === 1 || c.yield === 4 || c.yield === 8));
+
 /** Whether a decoded `state` has a game state's shape. */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
@@ -76,6 +87,7 @@ export function isGameState(state: unknown): state is GameState {
     Array.isArray(s.heldSinceBivouac) &&
     s.heldSinceBivouac.every(isPlanet) &&
     planFits(s.plan) &&
-    deedsFit(s.deeds)
+    deedsFit(s.deeds) &&
+    mapFits(s.map)
   );
 }
