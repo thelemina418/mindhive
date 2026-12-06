@@ -142,11 +142,14 @@ describe('the pace runner counts the levels a tending could afford (spec 05, Pac
   const withHoney = (honey: number): GameState => ({ ...report.state, honey: D(honey) });
 
   it('counts the purchases the honey covers, bought cheapest first', () => {
-    // Stingers cost 500, then 1 250, then 3 125 honey.
+    // Cheapest first: stingers 500, wax 500, brood 600, then stingers 1 250, wax 1 250, brood 1 500.
     expect(couldAfford(withHoney(499))).toBe(0);
-    expect(couldAfford(withHoney(1749))).toBe(1);
-    expect(couldAfford(withHoney(1750))).toBe(2);
-    expect(couldAfford(withHoney(4875))).toBe(3);
+    expect(couldAfford(withHoney(999))).toBe(1);
+    expect(couldAfford(withHoney(1000))).toBe(2);
+    expect(couldAfford(withHoney(1599))).toBe(2);
+    expect(couldAfford(withHoney(1600))).toBe(3);
+    expect(couldAfford(withHoney(2849))).toBe(3);
+    expect(couldAfford(withHoney(2850))).toBe(4);
   });
 
   it('counts it in each tending, and buys nothing', () => {
