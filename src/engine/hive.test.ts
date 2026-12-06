@@ -79,7 +79,8 @@ describe('posts (spec 02, Posts)', () => {
     let calm = 0;
     for (let i = 0; i < 3000; i++) {
       const next = advance(s, 1, 'focus');
-      if (held(next).join() === held(s).join()) {
+      // A comb deployed moves workers onto its cell, as ground changing hands does.
+      if (held(next).join() === held(s).join() && next.buildings === s.buildings) {
         calm++;
         const before = posts(s);
         const after = posts(next);

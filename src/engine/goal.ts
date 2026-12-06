@@ -6,8 +6,12 @@
 import { fallen } from './front';
 import type { GameState } from './state';
 
+/** Whether a comb stands on a deposit: a held cell of yield above 1. Derived from the map, so losing that ground brings the goal back. */
+const combOnDeposit = (s: GameState): boolean => Object.entries(s.buildings).some(([key, kind]) => kind === 'comb' && (s.map.cells[key]?.yield ?? 1) > 1);
+
 /** Each goal, in priority order: the first whose test holds is the Goal. The last always holds. */
 const GOALS: readonly (readonly [string, (state: GameState) => boolean])[] = [
+  ['Deploy a comb on a deposit', (s) => !combOnDeposit(s) && !fallen(s)],
   ["Take Lilith's heart", (s) => !fallen(s)],
   ['Lilith has fallen', () => true],
 ];

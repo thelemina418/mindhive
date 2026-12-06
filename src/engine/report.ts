@@ -4,17 +4,18 @@
  * comparing that start with the hive now. The UI only renders the lines.
  * Pure.
  */
-import { fmt, sub } from './num';
+import { fmt, lt, sub } from './num';
 import { depthOf, distance, LILITH_HEART } from './map';
 import { bees } from './hive';
 import { fallen, front, frontWord } from './front';
 import { habitById } from './habit-lookups';
 import { TUNING } from './tuning';
 import { wholeMinutes as minutes } from './minutes';
-import type { GameState, ReportStart } from './state';
+import { total } from './buildings';
+import { BUILDING_KINDS, type ByKind, type GameState, type ReportStart } from './state';
 
 /** Which line of the report: each appears at most once, in this order. */
-export type ReportLineKind = 'falls' | 'header' | 'ground' | 'deposits' | 'honey' | 'bees' | 'lilith' | 'stall' | 'banked';
+export type ReportLineKind = 'falls' | 'header' | 'ground' | 'deposits' | 'deployed' | 'honey' | 'bees' | 'lilith' | 'stall' | 'banked';
 
 /** One line of the return report, as a readout: its name, its number or change, and its detail (null for none). */
 export interface ReportLine {
@@ -49,6 +50,7 @@ export function reportStart(state: GameState): ReportStart {
     bees: bees(state).total,
     toHeart: toHeart(state),
     played: state.hive.played,
+    deployed: state.hive.deployed,
   };
 }
 
@@ -60,8 +62,8 @@ const parts = (...xs: (string | null)[]): string | null => xs.filter((x) => x !=
 /**
  * The return report's lines, in order, for the report in `state` (none
  * without one): `Lilith falls` first when she fell during it, the header,
- * then each readout that changed (ground, deposits, honey, bees, cells to
- * Lilith's heart), where the front stalled, and the breather banked. A
+ * then each readout that changed (ground, deposits, buildings deployed,
+ * honey, bees, cells to Lilith's heart), where the front stalled, and the breather banked. A
  * report from an older save, with no start kept, shows its header and the
  * breather banked only.
  */
@@ -89,8 +91,12 @@ export function returnReport(state: GameState): ReportLine[] {
   const dropped = (['4', '8'] as const).flatMap((y) => Array<string>(Math.max(0, -change(y))).fill(`×${y}`));
   const deposits = change('4') + change('8');
   if (gained.length || dropped.length) out.push(line('deposits', 'Deposits', deposits ? signed(deposits) : null, parts(gained.join(' ') || null, dropped.length ? `${dropped.join(' ')} lost` : null)));
-  const honey = fmt(sub(now.honey, from.honey));
-  if (honey !== '0') out.push(line('honey', 'Honey', `+${honey}`));
+  const deployed = since(state.hive.deployed, from.deployed);
+  if (total(deployed) > 0) out.push(line('deployed', 'Deployed', `${total(deployed)}`, kinds(deployed)));
+  // Honey spent on buildings can leave the session's net below its start.
+  const net = sub(now.honey, from.honey);
+  const honey = lt(net, 0) ? `-${fmt(sub(0, net))}` : `+${fmt(net)}`;
+  if (fmt(net) !== '0') out.push(line('honey', 'Honey', honey));
   if (now.bees !== from.bees) out.push(line('bees', 'Bees', signed(now.bees - from.bees), `${now.bees}`));
   if (!fallen(state) && now.toHeart !== from.toHeart) out.push(line('lilith', 'Lilith', `${now.toHeart} cells to her heart`, `was ${from.toHeart}`));
   if (frontWord(state) === 'Stalled') {
@@ -101,6 +107,15 @@ export function returnReport(state: GameState): ReportLine[] {
   }
   return [...out, ...banked];
 }
+
+/** Each kind's count now less its count at the start. */
+const since = (now: ByKind, from: ByKind): ByKind => ({ comb: now.comb - from.comb, fort: now.fort - from.fort });
+
+/** The kinds counted, in the plan panel's order, a count before a kind counted more than once: `2 combs · fort`. */
+export const kinds = (counts: ByKind): string =>
+  BUILDING_KINDS.filter((k) => counts[k] > 0)
+    .map((k) => (counts[k] === 1 ? k : `${counts[k]} ${k}s`))
+    .join(' · ');
 
 /** A whole change with its sign: `+9`, `-2`. */
 const signed = (n: number): string => (n > 0 ? `+${n}` : `${n}`);

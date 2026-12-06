@@ -24,6 +24,7 @@ export { axialOf, neighbours, depthOf, distance, fullShellHold, HEART, keyOf, la
 export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP, type OrderReadout } from './orders';
 export { byRally, nearestRally } from './rally';
+export { allowance, deploySite, points, price, showsBuildPlan } from './buildings';
 export { bees, cellHoneyRate, honeyRate, posts, strikes, type Bees, type Post } from './hive';
 export { fallen, fallsIn, front, frontWord, hiveFront, hiveRecovery, judge, notches, press, pushedOn, shellRecovery, standsFast, type FrontWord, type Judgement } from './front';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';

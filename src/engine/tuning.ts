@@ -78,6 +78,18 @@ export const TUNING = {
    */
   rally: { pull: 2.5, near: 2 },
   /**
+   * The comb (spec 04, Buildings): it costs `price` honey and `points` of the
+   * allowance; its cell's worth is its yield × `yield`, and it takes
+   * `workers` more than `harvest.perCell`.
+   */
+  comb: { price: 150, points: 1, yield: 3, workers: 2 },
+  /** The fort (spec 04, Buildings): it costs `price` honey and `points` of the allowance. */
+  fort: { price: 400, points: 2 },
+  /** The allowance (spec 04, Buildings): the points standing buildings may cost in all, one budget in this chunk. */
+  allowance: 3,
+  /** The build plan (spec 04, Buildings): at most `length` kinds. */
+  plan: { length: 8 },
+  /**
    * The front's word (spec 02), in simulated seconds: `Advancing` while ground
    * was gained within `advancing`, `Pushed back` while lost within
    * `pushedBack`, `Stalled` once nothing changed hands for `stalled`.

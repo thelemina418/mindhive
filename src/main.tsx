@@ -10,6 +10,7 @@ import './ui/fonts.css';
 // Stylesheets in cascade order.
 import './ui/style.css';
 import './ui/layout.css';
+import './ui/buildings.css';
 import './ui/session.css';
 import './ui/almanac.css';
 import './ui/habits.css';

@@ -1,5 +1,5 @@
 /** The Inspector's lines for a clicked cell (spec 02, Ledger and Inspector). */
-import { bees, cellHoneyRate, depthOf, fallsIn, front, frontWord, fullShellHold, HEART, hiveFront, hiveRecovery, honeyRate, judge, LILITH_HEART, neighbours, posts, press, pushedOn, shellRecovery, strikes, type GameState } from '../engine/engine';
+import { bees, cellHoneyRate, depthOf, fallsIn, front, frontWord, fullShellHold, HEART, hiveFront, hiveRecovery, honeyRate, judge, LILITH_HEART, neighbours, posts, press, pushedOn, shellRecovery, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** Whose a cell is: the hive's, Lilith's, or one of the two hearts. */
@@ -13,6 +13,18 @@ function sideName(state: GameState, key: string): string {
 export function cellLine(state: GameState, key: string): string {
   const y = state.map.cells[key]?.yield ?? 1;
   return [sideName(state, key), `depth ${depthOf(key)}`, ...(y > 1 ? [`deposit ×${y}`] : [])].join(' · ');
+}
+
+/** What each kind does, as its Inspector line says it. */
+const BUILDING_LINES: Readonly<Record<BuildingKind, () => string>> = {
+  comb: () => `Comb · ×${TUNING.comb.yield} honey · +${TUNING.comb.workers} workers`,
+  fort: () => 'Fort',
+};
+
+/** The building on a cell and what it does (`Comb · ×3 honey · +2 workers`), or null with none. */
+export function buildingLine(state: GameState, key: string): string | null {
+  const kind = state.buildings[key];
+  return kind === undefined ? null : BUILDING_LINES[kind]();
 }
 
 /** `n` and a noun, plural unless `n` is 1. */
@@ -82,9 +94,13 @@ export function pressLine(state: GameState, key: string): string | null {
   return `Presses ${perSecond(press(key))} on the hive beside it`;
 }
 
-/** The Inspector's lines for a cell, at most five: who and where, then its workers, its hold, the strike on it and its push back. */
+/**
+ * The Inspector's lines for a cell, at most five: who and where, its
+ * building, then its workers, its hold, the strike on it and its push back.
+ * A held cell shows at most four (no strike or push back), a shell cell no building.
+ */
 export const inspectorLines = (state: GameState, key: string): string[] =>
-  [cellLine(state, key), workerLine(state, key), holdLine(state, key), strikeLine(state, key), pressLine(state, key)].filter((l): l is string => l !== null);
+  [cellLine(state, key), buildingLine(state, key), workerLine(state, key), holdLine(state, key), strikeLine(state, key), pressLine(state, key)].filter((l): l is string => l !== null);
 
 /** The ledger's lines: honey and its rate, the bees by caste, then the front's word. */
 export function ledgerLines(state: GameState): { honey: string; bees: string; front: string } {
