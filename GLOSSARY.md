@@ -235,7 +235,7 @@ The single line that always names the next thing worth reaching, something the p
 _Avoid_: Quest, objective, mission, task
 
 **Flat stretch**:
-Credited time within one attempt in which nothing new becomes reachable. The pacing law allows none longer than 3 hours. A stall may last longer, if something new is reachable within it.
+Credited time within one attempt in which nothing new becomes reachable. Something new is a ground event: a deployment, a deposit taken, a new depth reached (the first cell the hive holds at a deeper depth) or a shell falling. A strength level or an allowance point bought is not. The pacing law allows no flat stretch longer than 3 hours. A stall may last longer, if a ground event comes within it.
 _Avoid_: Gap, dead zone, grind
 
 ### Interface

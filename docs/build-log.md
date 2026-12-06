@@ -4095,6 +4095,57 @@ Pace grid · 40h · TUNING as committed
 
 Pace: this ticket changes `play` and `TUNING`, but the plain player buys nothing yet, so its strike is unchanged (`strike.perSoldier × 1.5^0`). `npm run pace -- --hours 10` prints the same report on this branch as on `t3/implement-issue-253` (diffed: identical). No times moved; the pins wait for #258.
 
+### #257 Strength 05: The pace report reads strength and Lilith's fall
+
+**Built**
+- **Lilith falls** (`src/pace/run.ts`, `MILESTONES`): a milestone `lilith-falls`, target `2:30 to 3:30` (`LILITH_FALLS_HOURS` in `targets.ts`). `runPace` stops at the step she falls, mid-session if need be: the report's `credited` is the fall's, and the session she fell in is not counted as ended. `fallMissed` and `missed` name a fall outside the band (`Lilith fell at 4:00:00, not within 2:30 to 3:30`) or none (`Lilith never fell`).
+- **Ground events** (`groundEvents(before, after, hours, deepest)`): each deployment, each deposit taken (every deposit cell turning to the hive, not only the first) and each depth deeper than the deepest yet held (`Depth 3 reached`). `PaceReport.events` holds them in order; `gaps` is now judged on milestones and events together. A purchase is none of them.
+- **Levels a tending could afford** (`couldAfford`, `purchases`): after the plain player's moves in each tending, how many purchases the honey covers bought cheapest first, each paid through `apply` on a copy. `PaceReport.afford` is the list; `fewLevels` and `shop` (`targets.ts`) judge it against `AFFORD_AT_MOST` 2 and `AFFORD_SHARE` 3 in 4.
+- **Levels bought by kind**, read in `format.ts` from `strengthReadout(report.state)` and `strength.points`: `Levels bought by kind · Stingers 0 · allowance points 0`, then `Never bought · Stingers` for each kind at level 0.
+- **`formatReport`** prints the fall as a milestone, the could-afford line, the guardrail, and levels bought; **`formatGrid`** gains the columns *Lilith falls*, *Tendings that could afford at most 2 levels* and *Levels bought*.
+- **Docs**: `GLOSSARY.md`'s **Flat stretch** and `progression-map.md`'s pacing law: something new is a ground event (a deployment, a deposit taken, a new depth reached, a shell falling), not a strength level or allowance point bought.
+- **Tests**: `run.test.ts` (the fall on a crafted last cell, ground events, a purchase being none, gaps read from events, could-afford), `targets.test.ts`, `format.test.ts`. `run.pace.test.ts`'s flat-stretch pin is re-recorded for the events (the run itself is unchanged).
+
+**Improvised**
+- **A run shorter than the band's end isn't a miss for no fall**, as a run of an hour or less isn't judged on its fort moves: `Lilith never fell` needs a run past 3:30.
+- **`purchases(state)` is the one list of what tending may buy**, built from `strengthReadout`'s `kinds`. It picks up brood and wax as #255 puts them on sale; #256's allowance point must be added there (with its action), and #258's plain player should buy from the same list.
+- **Cheapest first** breaks a tie by the readout's order.
+- **A new depth** is the first cell held at a depth deeper than any held before in the run, so a depth lost and taken again counts once. The start's deepest (the Heart's four cells, depth 1) counts as reached.
+- **Levels bought are read from the state at the run's end**, not counted as bought, since nothing is sold back.
+- **A planet option** is dropped from the pacing law's examples: the author's decision names ground events only, and planet options are chunk 07's to place.
+
+Pace: not pace-moving; the plain player plays exactly as before and buys nothing. `npm run pace -- --hours 40` (seed 0):
+
+```
+Pace · plain player · seed 0 · 40.0h credited · 48 sessions · 48 breathers
+
+0:04:57  First ground taken  (target under 10 minutes)
+0:05:10  First deployment  (target within the first session)
+0:31:29  First deposit taken  (target within the first session)
+0:42:00  The front first stalls  (target reported)
+
+Ground held at each credited hour from 0 · 4 · 11 · 13 · 14 · 14 · 14 · 16 · 16 · 17 · 20 · 20 · 21 · 24 · 27 · 29 · 30 · 31 · 31 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 38 · 40 · 40 · 40 · 42 · 42 · 42 · 42 · 42
+Ground changed hands each credited hour · 7 · 2 · 1 · 0 · 0 · 2 · 0 · 1 · 3 · 0 · 1 · 3 · 3 · 2 · 1 · 1 · 0 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 1 · 2 · 0 · 0 · 2 · 0 · 0 · 0 · 0
+After the first hour, at most 3 in an hour (target at most 5).
+Tendings whose fort move changed its cell, each credited hour · 0 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 1 · 1 · 1 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 1 · 1 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0
+After the first hour, the fort moved in 13 tendings (target at least 1).
+Levels a tending could afford, each tending · 3 · 4 · 4 · 5 · 5 · 5 · 5 · 5 · 6 · 6 · 6 · 6 · 6 · 6 · 6 · 7 · 7 · 7 · 7 · 7 · 7 · 7 · 7 · 7 · 7 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 8 · 9 · 9 · 9
+0 of 48 tendings could afford at most 2 levels (target at least 3 in 4) ✗
+Levels bought by kind · Stingers 0 · allowance points 0
+Never bought · Stingers
+Honey per second never fell to 0.
+Flat stretch · 6.8h · Depth 3 reached (1.5h) → Deposit taken (8.3h)
+Flat stretch · 3.8h · Deposit taken (13.7h) → Deposit taken (17.5h)
+Flat stretch · 10.6h · Deposit taken (17.5h) → Depth 5 reached (28.1h)
+Flat stretch · 9.6h · Deposit taken (30.4h) → end of run (40.0h)
+Tending never changed the game.
+
+Missed: Lilith never fell
+Missed: 0 of 48 tendings could afford at most 2 levels, under 3 in 4
+```
+
+The two misses are expected until the plain player buys (#258): honey piles with nothing bought, so even the first tending could afford 3 stingers levels. `run.pace.test.ts`'s `missed(report)` pin now fails on them; #258 re-records it. The ground events leave four flat stretches over 3 hours (6.8h, 3.8h, 10.6h, 9.6h), the gaps strength has to close.
+
 ### #255 Strength 05: Brood and wax
 
 **Built**
