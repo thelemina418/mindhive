@@ -131,7 +131,8 @@ export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldi
  * report. `soldierBrood` is the soldiers' share of the brood, a fractional
  * count no greater than it: the hatching goes to the caste short of the
  * orders' share (spec 04, Orders). `deployed` counts every building ever
- * deployed, by kind, for the return report.
+ * deployed, and `buildingsLost` every one lost with its ground, by kind, for
+ * the return report.
  */
 export interface HiveLife {
   readonly brood: number;
@@ -144,6 +145,7 @@ export interface HiveLife {
   readonly cellsLost: number;
   readonly fellAt: number | null;
   readonly deployed: ByKind;
+  readonly buildingsLost: ByKind;
 }
 
 /**
@@ -151,7 +153,7 @@ export interface HiveLife {
  * what the return report compares the hive's end with (`returnReport`).
  * Ground held, the cells ever taken and lost, the deposits held by yield,
  * honey, whole bees, cells to Lilith's heart, the step played, and the
- * buildings deployed so far by kind.
+ * buildings deployed and lost so far by kind.
  */
 export interface ReportStart {
   readonly ground: number;
@@ -163,6 +165,7 @@ export interface ReportStart {
   readonly toHeart: number;
   readonly played: number;
   readonly deployed: ByKind;
+  readonly buildingsLost: ByKind;
 }
 
 /**
@@ -282,5 +285,5 @@ export const initialState = (seed = 0): GameState => ({
   orders: DEFAULT_ORDERS,
   buildings: {},
   buildPlan: DEFAULT_PLAN,
-  hive: { brood: TUNING.brood.start, soldierBrood: TUNING.brood.start * TUNING.castes.soldiers, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: NO_KINDS },
+  hive: { brood: TUNING.brood.start, soldierBrood: TUNING.brood.start * TUNING.castes.soldiers, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: NO_KINDS, buildingsLost: NO_KINDS },
 });

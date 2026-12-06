@@ -80,6 +80,10 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Comb',
     body: [`A building for honey. Its cell takes ${TUNING.comb.workers} more workers, and each makes ×${TUNING.comb.yield} the honey there. The hive deploys a comb on the richest free ground it holds, a deposit when one is free. ${TUNING.comb.price} honey, ${TUNING.comb.points} point.`],
   },
+  Fort: {
+    title: 'Fort',
+    body: [`A building for holding ground. Its cell and the held cells beside it recover ×${TUNING.fort.recovery} against the push back, so the soldiers strike ground beside it they would otherwise leave. The hive deploys a fort on the front where the push back is hardest, where no fort stands near. ${TUNING.fort.price} honey, ${TUNING.fort.points} points.`],
+  },
   'Build plan': {
     title: 'Build plan',
     body: [`The kinds of building the hive deploys, in order, at most ${TUNING.plan.length}. It waits on the next kind until it can pay the honey and the points are free, never skipping it, then moves on, starting again at the end. The marked kind is the next.`],

@@ -58,6 +58,10 @@ _Avoid_: Tower, structure, module, glyph
 A building whose cell holds more workers, and whose workers make more honey there. It goes where honey is: the richest free ground the hive holds.
 _Avoid_: Farm, mine, extractor, harvester
 
+**Fort**:
+A building whose cell, and the held cells beside it, recover hold faster against the shell's push back. It goes where the push back is hardest: the free front cell no fort covers yet. Ground near a fort is easier to hold, so the soldiers judge it worth striking.
+_Avoid_: Tower, wall, bunker, turret, defense
+
 **Build plan**:
 The ordered list of building kinds the hive deploys, one after another, as it can pay for them. Written in tending and kept between attempts.
 _Avoid_: Plan alone (that is the next focus session's), queue, blueprint, loadout

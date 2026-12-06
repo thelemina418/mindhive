@@ -5,9 +5,10 @@
  */
 import { distance, fullShellHold, HEART, LILITH_HEART, depthOf, neighbours, type Cell } from './map';
 import { TUNING } from './tuning';
-import type { GameState, Push } from './state';
+import type { BuildingKind, GameState, Push } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
+type Buildings = Readonly<Record<string, BuildingKind>>;
 
 /** The front in `cells`: every shell cell beside a hive cell, by key. */
 export function frontOf(cells: Cells): string[] {
@@ -87,14 +88,14 @@ const frontCell = (cells: Cells, key: string): FrontCell => ({ key, depth: depth
  * only those the hive could hold once taken (`judge`). The one source of
  * what is struck, for `strikesBy` and for `play`'s steps.
  */
-export const strikableFront = <C extends FrontCell>(cells: Cells, soldiers: number, as: (key: string) => C): C[] =>
+export const strikableFront = <C extends FrontCell>(cells: Cells, soldiers: number, as: (key: string) => C, buildings: Buildings = {}): C[] =>
   frontOf(cells)
-    .filter((key) => judge(cells, key, soldiers).holdable)
+    .filter((key) => judge(cells, key, soldiers, buildings).holdable)
     .map(as);
 
-/** The soldiers' strike per second on each cell they strike now, by `soldiers` of the hive's bees under `push`, pulled toward `rally`. */
-export function strikesBy(cells: Cells, soldiers: number, push: Push = 'wide', rally: string | null = null): Record<string, number> {
-  return Object.fromEntries(strikeOn(strikableFront(cells, soldiers, (key) => frontCell(cells, key)), soldiers, pushKey(cells, push, rally)).map(({ key, strike }) => [key, strike]));
+/** The soldiers' strike per second on each cell they strike now, by `soldiers` of the hive's bees under `push`, pulled toward `rally`, with `buildings` standing. */
+export function strikesBy(cells: Cells, soldiers: number, push: Push = 'wide', rally: string | null = null, buildings: Buildings = {}): Record<string, number> {
+  return Object.fromEntries(strikeOn(strikableFront(cells, soldiers, (key) => frontCell(cells, key), buildings), soldiers, pushKey(cells, push, rally)).map(({ key, strike }) => [key, strike]));
 }
 
 /** The hive's cells on the front in `cells`: every hive cell beside a shell cell, by key. */
@@ -120,6 +121,12 @@ export function hiveRecovery(soldiers: number, frontCells: number): number {
   return hive * (1 + (frontCells > 0 ? soldiers / frontCells : 0) * guard);
 }
 
+/** Whether a fort among `buildings` stands on `key` or beside it: a held cell there recovers × `fort.recovery`. */
+export const fortCovers = (buildings: Buildings, key: string): boolean => buildings[key] === 'fort' || neighbours(key).some((n) => buildings[n] === 'fort');
+
+/** What a fort makes of a held cell's recovery: × `fort.recovery` where one covers it, else × 1. */
+export const fortRecovery = (buildings: Buildings, key: string): number => (fortCovers(buildings, key) ? TUNING.fort.recovery : 1);
+
 /** The Heart and the cells beside it: the hive never loses them. */
 export const standsFast = (key: string): boolean => key === HEART || neighbours(HEART).includes(key);
 
@@ -133,13 +140,13 @@ export interface Judgement {
 /**
  * A front shell cell judged as if it were already the hive's, with the
  * hive's front grown or shrunk by its taking: holdable if the push back would
- * exceed the hive's recovery there by no more than `strike.margin`. Lilith's
- * heart is always worth striking.
+ * exceed the hive's recovery there, a fort's beside it included, by no more
+ * than `strike.margin`. Lilith's heart is always worth striking.
  */
-export function judge(cells: Cells, key: string, soldiers: number): Judgement {
+export function judge(cells: Cells, key: string, soldiers: number, buildings: Buildings = {}): Judgement {
   const taken = { ...cells, [key]: { ...cells[key]!, side: 'hive' as const } };
   const pressed = pushedOn(taken, key);
-  const recovers = hiveRecovery(soldiers, hiveFrontOf(taken).length);
+  const recovers = hiveRecovery(soldiers, hiveFrontOf(taken).length) * fortRecovery(buildings, key);
   return { pressed, recovers, holdable: key === LILITH_HEART || pressed <= recovers * (1 + TUNING.strike.margin) };
 }
 

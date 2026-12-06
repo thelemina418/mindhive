@@ -11,7 +11,7 @@ import { showsBuildPlan, total } from './buildings';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Build plan', 'Deployment', 'Allowance', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -63,6 +63,7 @@ const APPEARS: Readonly<Record<Concept, (state: GameState) => boolean>> = {
   // Derived: the plan shows once honey reaches the cheapest price, and stays once a building has deployed. Called late: buildings.ts imports state.ts, which imports this module.
   Building: (s) => showsBuildPlan(s),
   Comb: (s) => showsBuildPlan(s),
+  Fort: (s) => showsBuildPlan(s),
   'Build plan': (s) => showsBuildPlan(s),
   Deployment: (s) => showsBuildPlan(s),
   Allowance: (s) => showsBuildPlan(s),

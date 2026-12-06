@@ -6,6 +6,7 @@
  */
 import { gte, type Num } from './num';
 import { HEART, type Cell } from './map';
+import { fortCovers, hiveFrontOf, pushedOn } from './front';
 import { byRally } from './rally';
 import { TUNING } from './tuning';
 import { BUILDING_KINDS, type BuildingKind, type BuildPlan, type ByKind, type GameState } from './state';
@@ -26,15 +27,35 @@ export const allowance = (state: GameState): { used: number; total: number } => 
 export const total = (counts: ByKind): number => BUILDING_KINDS.reduce((n, kind) => n + counts[kind], 0);
 
 /** The held cells a building may stand on: no building on them, never the Heart. */
-const freeHeld = (cells: Readonly<Record<string, Cell>>, buildings: Readonly<Record<string, BuildingKind>>): string[] =>
+const freeHeld = (cells: Cells, buildings: Buildings): string[] =>
   Object.keys(cells).filter((key) => key !== HEART && cells[key]!.side === 'hive' && buildings[key] === undefined);
 
-/** Each kind's rule: the candidates ranked, best first, before the rally tie-break. Null for a kind with no site yet. */
-const RANKS: Readonly<Record<BuildingKind, ((cells: Readonly<Record<string, Cell>>) => (a: string, b: string) => number) | null>> = {
+type Cells = Readonly<Record<string, Cell>>;
+type Buildings = Readonly<Record<string, BuildingKind>>;
+
+/** A kind's rule for its site: which free held cells it may take (all when absent), ranked best first before the rally tie-break. */
+interface Rule {
+  readonly may?: (key: string) => boolean;
+  readonly by: (a: string, b: string) => number;
+}
+
+/** Push back equal but for the float sums' last digits. */
+const EVEN = 1e-9;
+
+/** Each kind's rule on `cells` with `buildings` standing. */
+const RULES: Readonly<Record<BuildingKind, (cells: Cells, buildings: Buildings) => Rule>> = {
   // The richest free cell by yield: a deposit when one is free, else plain ground.
-  comb: (cells) => (a, b) => cells[b]!.yield - cells[a]!.yield,
-  // The fort's site comes with the fort.
-  fort: null,
+  comb: (cells) => ({ by: (a, b) => cells[b]!.yield - cells[a]!.yield }),
+  // A front cell: one no fort covers first, then the hardest pressed.
+  fort: (cells, buildings) => {
+    const onFront = new Set(hiveFrontOf(cells));
+    const pushed = (key: string): number => pushedOn(cells, key);
+    const covered = (key: string): number => (fortCovers(buildings, key) ? 1 : 0);
+    return {
+      may: (key) => onFront.has(key),
+      by: (a, b) => covered(a) - covered(b) || (Math.abs(pushed(b) - pushed(a)) > EVEN ? pushed(b) - pushed(a) : 0),
+    };
+  },
 };
 
 /**
@@ -42,12 +63,14 @@ const RANKS: Readonly<Record<BuildingKind, ((cells: Readonly<Record<string, Cell
  * free held cell by the kind's rule, ties toward `rally`, then by key; null
  * with none. `play`'s form of `deploySite`.
  */
-export function siteOn(cells: Readonly<Record<string, Cell>>, buildings: Readonly<Record<string, BuildingKind>>, kind: BuildingKind, rally: string | null): string | null {
-  const rank = RANKS[kind];
-  if (rank === null) return null;
-  const by = rank(cells);
+export function siteOn(cells: Cells, buildings: Buildings, kind: BuildingKind, rally: string | null): string | null {
+  const { may = () => true, by } = RULES[kind](cells, buildings);
   const tie = byRally(rally);
-  return freeHeld(cells, buildings).sort((a, b) => by(a, b) || tie(a, b))[0] ?? null;
+  return (
+    freeHeld(cells, buildings)
+      .filter(may)
+      .sort((a, b) => by(a, b) || tie(a, b))[0] ?? null
+  );
 }
 
 /** Where the hive would deploy `kind` now (spec 04, Buildings), or null with no site for it. */
