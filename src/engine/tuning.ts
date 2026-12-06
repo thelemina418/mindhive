@@ -87,6 +87,17 @@ export const TUNING = {
   fort: { price: 400, points: 2, recovery: 4 },
   /** The allowance (spec 04, Buildings): the points standing buildings may cost in all, one budget in this chunk. */
   allowance: 3,
+  /**
+   * Strength (spec 05, Settled): each kind's level multiplies its effect by
+   * `factor`, and its next level costs `price × growth^level` honey; an
+   * allowance point costs `price × growth^bought`.
+   */
+  strength: {
+    brood: { factor: 1.5, price: 600, growth: 2.5 },
+    stingers: { factor: 1.5, price: 500, growth: 2.5 },
+    wax: { factor: 1.5, price: 500, growth: 2.5 },
+    point: { price: 1500, growth: 3 },
+  },
   /** The build plan (spec 04, Buildings): at most `length` kinds. */
   plan: { length: 8 },
   /**

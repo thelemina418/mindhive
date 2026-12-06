@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTo, apply, frontWord, grimoireEntries, hasUnseen, initialState, type GameState } from './engine';
 import { acted, focusing } from './cadence.test-helper';
+import { saved } from './plan-edits.test-helper';
 import { gt, ZERO } from './num';
 
 const MIN = 60_000;
@@ -101,10 +102,20 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     expect(listed(acted(ended, { type: 'takeBreather', at: 50 * MIN }))).toContain('Breather');
   });
 
+  it('lists Strength and Stingers once the first level can be bought, and keeps them once one is', () => {
+    // Ten minutes save about 240 honey, fifteen about 550: the first stingers level costs 500.
+    expect(listed(saved(10))).not.toContain('Strength');
+    const rich = saved(15);
+    expect(listed(rich)).toEqual(expect.arrayContaining(['Strength', 'Stingers']));
+    const bought = acted(rich, { type: 'buyLevel', kind: 'stingers', at: 15 * MIN });
+    expect(bought.honey.toNumber()).toBeLessThan(500);
+    expect(listed(bought)).toEqual(expect.arrayContaining(['Strength', 'Stingers']));
+  });
+
   it('keeps the entries in the Grimoire’s order', () => {
     const at = 90 * MIN;
     const begun = acted(advanceTo(initialState(4), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 90, at: 0 });
     const ended = acted(advanceTo(begun, at), { type: 'endFocus', at }, { type: 'dismiss', at }, { type: 'takeBreather', at });
-    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit']);
+    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Stingers', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit']);
   });
 });
