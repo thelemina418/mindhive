@@ -3,7 +3,8 @@ import { fmt } from '../engine/num';
 import type { Action, GameState } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
-import { HeartMap } from './HeartMap';
+import { cellLine } from './inspect';
+import { ShellMap } from './ShellMap';
 import { localDayKey } from './host';
 import { SaveControls } from './SaveControls';
 
@@ -15,6 +16,8 @@ export interface AppProps {
   dispatch: (action: Action) => void;
   now: () => number;
   view: Signal<View>;
+  /** The cell clicked into the Inspector, or null. */
+  selected: Signal<string | null>;
   saves: { exportText: () => string; importText: (text: string) => true | Refusal; clearSave: () => void };
 }
 
@@ -22,11 +25,11 @@ export interface AppProps {
 export const showsAlmanac = (s: GameState): boolean => s.history.length > 0 || s.habits.length > 0;
 
 /**
- * The screen as chunk 01 has it: the ledger, the map with the Heart, the
- * Almanac once disclosed, and the save controls, which also take a save
+ * The screen: the ledger, the map of the hive and Lilith with the Inspector
+ * beneath it once a cell is clicked, the Almanac once disclosed, and the save controls, which also take a save
  * exported from the game as built (ADR 0017).
  */
-export function App({ state, dispatch, now, view, saves }: AppProps) {
+export function App({ state, dispatch, now, view, selected, saves }: AppProps) {
   const s = state.value;
   const almanac = showsAlmanac(s);
   const screen = almanac ? view.value : 'hive';
@@ -55,7 +58,12 @@ export function App({ state, dispatch, now, view, saves }: AppProps) {
         </section>
       ) : (
         <main class="hive">
-          <HeartMap />
+          <ShellMap state={s} selected={selected} />
+          {selected.value !== null && (
+            <aside class="inspector" aria-label="Inspector">
+              <p>{cellLine(s, selected.value)}</p>
+            </aside>
+          )}
           <footer class="hive-foot">
             <SaveControls {...saves} />
           </footer>

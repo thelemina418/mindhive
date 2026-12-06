@@ -3336,3 +3336,23 @@ The hive and its first shell, Lilith, on one map (`docs/spec/02-shell.md`, spec 
 - **This section's heading** is `Rewrite 02`, as Rewrite 01's, since `## 02: Hive` already names the game as built's chunk.
 
 Pace: not pace-moving; nothing moved.
+
+### #227 Shell 02: Lilith's map on screen
+
+**Built**:
+- **The map** (`src/engine/map.ts`, re-exported from the engine): Lilith's ground, 15 columns by 9 rows of pointy-top cells, stored by axial coordinates keyed `"q,r"`. `HEART` is `0,0` (column 0, row 4) and `LILITH_HEART` is `14,0` (column 14, row 4). `mapCells()` lists every cell's place (key, `q, r`, `col, row`); `depthOf`, `distance`, `keyOf`, `axialOf`, `fullShellHold` and `layOut(seed)`.
+- **The state** gains `map: { seed, cells }`, each cell `{ side: 'hive' | 'shell', hold: Num, yield: 1 | 4 | 8 }`. `initialState(seed = 0)` lays Lilith out; the host draws the seed for a new game (`main.tsx`, `toSeed(Math.random() * 2 ** 32)`). The engine's only rolls come from `rolls(seed)` (`src/engine/rng.ts`, mulberry32).
+- **`TUNING`** gains `deposits: { x8: 0.05, x4: 0.09 }` and `holds: { shell: 300, growth: 1.5, shellHeart: 6, hive: 100 }`.
+- **The save** is version 2. `MIGRATIONS[1]` lays out a fresh Lilith seeded by `envelopeSeed(savedAt, revision)` (`src/save/migrations.ts`, FNV-1a over both), and `importBuilt` does the same from the built envelope. The shape check also checks each cell's side, hold and yield.
+- **Drawing** (`src/ui/ShellMap.tsx`, replacing `HeartMap.tsx`; styles in `layout.css`): every cell as an SVG group with `data-cell`, class `held` (engraved double line) or `shell` (broken dashed outline over a faint gold ground, dim). Hatches (`.hatch`): one for ×4, two for ×8. The Heart has a third line at its core; Lilith's heart (`.lilith-heart`) a broken inner line and a solid core. The selected cell is drawn inset.
+- **The Inspector**: clicking a cell sets the App's new `selected` signal and shows `cellLine(state, key)` (`src/ui/inspect.ts`) in `<aside aria-label="Inspector">` under the map. Nothing shows until a cell is clicked. No `title` anywhere.
+
+**Improvised**:
+- **Odd rows sit half a cell right** (odd-r), with the Heart's row even, so each heart sits flush at its edge with three cells beside it on the ground: the hive starts with four cells, the Heart and `1,0`, `1,-1`, `0,1`. Axial `r` is the row less 4, so the Heart is the origin.
+- **Lilith's heart rolls no deposit**, being a heart; the other 130 cells roll in `mapCells()` order (row by row, left to right).
+- **A ×1 cell's line names no deposit** (`Lilith · depth 5`): a ×1 cell is not a deposit (GLOSSARY.md). The hearts are named for themselves: `The Heart · depth 0`, `Lilith’s heart · depth 14`.
+- **Holds are `Num`s**, as every economy value is, so a v2 save round-trips them through the `$num` encoding.
+- **Inverted line work** is read as a faint gold ground under a broken, dim outline: the held ground's opposite (an engraved line on bare ground).
+- **The Inspector sits under the map** and is the only new thing on screen, and only after a click, so the first screen holds nothing beyond `philosophy.md`'s list.
+
+Pace-moving (`TUNING` gained the deposit odds and holds), but `play` is still the chunk 01 stub and nothing reads the map yet, so no time moved. The pins wait for the pace-targets ticket, which owns the re-derivation.

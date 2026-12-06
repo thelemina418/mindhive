@@ -16,6 +16,8 @@ export * from './state';
 export * from './action';
 export * from './habit-lookups';
 export { TUNING } from './tuning';
+export { axialOf, depthOf, distance, fullShellHold, HEART, keyOf, layOut, LILITH_HEART, mapCells, type Cell, type Place, type ShellMap, type Side, type Yield } from './map';
+export { toSeed } from './rng';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';

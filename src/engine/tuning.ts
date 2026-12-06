@@ -1,6 +1,6 @@
 /**
  * The one table of tunable numbers. Every number the pace runner may tune
- * lives here (ADR 0005's method). Chunk 01 holds only the cadence's.
+ * lives here (ADR 0005's method).
  */
 export const TUNING = {
   /** How much faster the hive plays during a breather than in a focus session. */
@@ -34,4 +34,14 @@ export const TUNING = {
    * as working.
    */
   awayStretch: 30 * 60,
+  /**
+   * Deposits (spec 02): each cell but the two hearts and the cells beside the
+   * Heart rolls once, ×8 at `x8`, ×4 at `x4`, else ×1.
+   */
+  deposits: { x8: 0.05, x4: 0.09 },
+  /**
+   * Starting holds (spec 02): a shell cell's full hold is `shell × growth^depth`,
+   * ×`shellHeart` for the shell's heart; the hive's ground holds `hive`.
+   */
+  holds: { shell: 300, growth: 1.5, shellHeart: 6, hive: 100 },
 };
