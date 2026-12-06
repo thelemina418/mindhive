@@ -7,6 +7,7 @@ import { inspectorLines, ledgerLines } from './inspect';
 import { ShellMap } from './ShellMap';
 import { localDayKey } from './host';
 import { SaveControls } from './SaveControls';
+import { Settings } from './Settings';
 import { SessionBar } from './SessionBar';
 import { Reports } from './ReturnReport';
 import { Opening } from './Opening';
@@ -34,7 +35,7 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * The screen, after the Opening has been seen once: the session bar, the
  * ledger with the Goal beneath it, the map of the hive and Lilith with the
  * Inspector beneath it once a cell is clicked, and the Almanac once disclosed,
- * with the save controls in it (spec 03, Disclosure). The save controls also
+ * with the save controls and the Settings in it (spec 03, Disclosure). The save controls also
  * take a save exported from the game as built (ADR 0017). Outside tending the
  * hive is on screen, and every tending control is drawn disabled: the map,
  * ledger and Inspector stay live.
@@ -85,6 +86,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
           <h2 class="visually-hidden">Almanac</h2>
           <AlmanacView state={s} dispatch={dispatch} now={now} localDay={localDayKey} />
           <SaveControls {...saves} />
+          <Settings state={s} dispatch={dispatch} now={now} />
         </section>
       ) : (
         <main class="hive">

@@ -3643,3 +3643,20 @@ Pace: `play.ts` changed (names and the shared strike filter only), so pace was r
 - **The dot scale** (`One dot · 3 bees`) counts as part of the map in the six things.
 
 **Pace**: nothing the plain player plays changed (`play`, `TUNING` and `src/pace/` untouched; `seeOpening` is not among its actions), so nothing moved. `npm run measure -- --record` passed (seed 5, 1 190 frames, 136 dots, 5 cells struck).
+
+### #241 Cadence 03: The Almanac against the spec, and Settings
+
+**Built**
+- **The habit's head** (`src/ui/Almanac.tsx`): each habit's line reads as spec 03 writes it, `Writing · 40 / 60 min today` (`Writing · 40 min today` with no intention), then `☽ Moon · 2h 30m in all`. The name is plain text, no longer the field it was.
+- **The bar strip** (`Strip` in `src/ui/Almanac.tsx`, styles in `src/ui/habits.css`): a habit's last 30 days as 30 small bars scaled to its fullest day, the last 7 at full strength, a day with no time a faint tick; its label reads `7 days · … · 30 days · …`. This replaces the 7- and 30-day totals line (the game as built drew no strips).
+- **The history** gives a breather its minutes (`Breather · 8 min`) where it read `—`: `AlmanacRow` gains `seconds`, the time an entry ran (a session's credited time, a breather's time run); `credited` stays 0 for a breather.
+- **Settings** (`src/ui/Settings.tsx`, from `Settings` at `built-final`): `Overrun · on` and `Chime · on`, each pressed while on, dispatching `setOverrun` and `setMute`, in the Almanac view straight after the save controls (its styles were already in `habits.css`).
+- **Tests**: `src/ui/almanac.test.tsx` draws the App on the Almanac view: the intention line, the strip, a planet freed by archiving not offered, the history's breather minutes, the built fixture's habits, intention, totals and 24 history rows, every Almanac and Settings control leaving the map, the hive's life, honey, clock and session as they were, the chime turned off and on, and a 25-minute session ending at 25 with Overrun off and running on with it on.
+
+**Improvised**
+- **The chime, not Mute**: the built toggle read `Mute · off`; spec 03 names the chime, so it reads `Chime · on` and turns `mute` off. The state keeps `mute` (and the save its shape).
+- **Renaming** stays (an engine action from chunk 01) and moves into the habit's row menu, a field beside `Archive`, so the head reads as plain text.
+- **The Almanac's other parts kept**: the focus totals, the 30-day chart, the day view and the archived habits with Restore are not in spec 03's list but contradict nothing in it, so they stay as chunk 01 left them. Restore keeps waiting for a planet free to take it (`mayRestore`), so a planet freed by archiving still takes no habit before the bivouac.
+- **A breather's minutes in the history**: spec 03 asks for each entry's credited minutes; a breather credits none, so its row shows the real minutes it ran.
+
+**Pace**: nothing the plain player plays changed (`play`, `TUNING` and `src/pace/` untouched; the Almanac and Settings are readouts and planning actions), so nothing moved. `npm run measure` was not run: neither the map's drawing nor the host's clock changed.
