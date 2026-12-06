@@ -3315,3 +3315,24 @@ The first chunk of the rewrite (ADRs 0016 and 0017, `docs/spec/01-foundation.md`
 - **The cut-word test's exceptions**: `built-import.ts` and its test, which read the built save by its own field names, and the deed `stonesMade`, which spec 01 names. The copy test reads string literals and JSX text with a small lexer: TypeScript 7 ships no JS compiler API.
 
 Pace (`npm run pace`, 10h): 12 sessions, 12 breathers, no milestones yet, so the whole run is one flat stretch, 0.0h → 10.0h. Tending never changed the game. `src/pace/run.pace.test.ts` pins the plain player's cadence over 40h.
+
+## Rewrite 02: The shell
+
+The hive and its first shell, Lilith, on one map (`docs/spec/02-shell.md`, spec #225).
+
+### #226 Shell 02: Side hues and the shell's words
+
+**Built**:
+- **The Side Rule.** `DESIGN.md` and `.impeccable/design-full.md` drop the element hues, `qi-raw` and `highlight`, and gain `hive` (`#f1e3b4`) and `shell` (`#7d9fc4`). The Reagent Rule becomes The Side Rule (hue means side and nothing else); the Highlight Exception, the Glyph Rides With the Hue Rule, and every rule and description of qi, elements, glyphs, routes and paths are gone. The Mote Check and the Hive Map component now describe the two side hues.
+- **`style.css`** declares `--hive` and `--shell` in `:root`, beside `--ground` and `--gold`.
+- **`src/ui/side-hues.test.ts`** replaces the game as built's `qi-hues.test.ts`: each side hue ≥ 40 ΔE00 off the ground, ≥ 15 off gold, the two ≥ 15 apart; `:root` declares no colour but those four; `DESIGN.md`'s `colors` are exactly those four and match `style.css`; `DESIGN.md` states the Side Rule. The CIEDE2000 helper (`src/ui/colour.test-helper.ts`, with its test against Sharma, Wu & Dalal's table) is recovered from `built-final` unchanged.
+- **`GLOSSARY.md`** defines brood, yield, guard and notch.
+
+**Improvised**:
+- **Both starting hues kept.** By ΔE00: hive 86.2 off the ground, 17.0 off gold; shell 52.3 off the ground, 38.0 off gold; 39.7 apart. All pass, so neither moved.
+- **`highlight` removed too.** It was the Highlight Exception's violet for highlighted paths, a second meaning for hue that the Side Rule leaves no room for, and paths are gone.
+- **Rules about the game as built's other systems stay** (the planet bar's Dignity, qliphah line weights, the zodiac in the tooltip rule) unless they speak of qi, elements, glyphs, routes or paths. Removing them is the chunk that replaces each.
+- **`arc` is a cut word in `src/`** (`words.test.ts`, for the built game's arcs), but spec 02 draws hold as an arc. This ticket's test avoids the word; the ticket that draws the map has to allow it or name the mark otherwise.
+- **This section's heading** is `Rewrite 02`, as Rewrite 01's, since `## 02: Hive` already names the game as built's chunk.
+
+Pace: not pace-moving; nothing moved.
