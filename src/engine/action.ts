@@ -28,4 +28,6 @@ export type Action =
   | { readonly type: 'skipBreather'; readonly at: number }
   | { readonly type: 'endBreather'; readonly at: number }
   | { readonly type: 'setOverrun'; readonly on: boolean; readonly at: number }
-  | { readonly type: 'setMute'; readonly on: boolean; readonly at: number };
+  | { readonly type: 'setMute'; readonly on: boolean; readonly at: number }
+  /** The Opening's `Begin`: it never shows again. */
+  | { readonly type: 'seeOpening'; readonly at: number };

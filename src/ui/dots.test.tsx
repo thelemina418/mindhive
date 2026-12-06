@@ -10,7 +10,8 @@ import { HEART, initialState, strikes, type GameState } from '../engine/engine';
 function draw(first: GameState) {
   const root = document.createElement('div');
   document.body.append(root);
-  const state = signal(first);
+  // The Opening seen: the first screen, as every frame after it.
+  const state = signal({ ...first, openingSeen: true });
   const clock = { ms: 0 };
   render(
     <App
@@ -26,7 +27,7 @@ function draw(first: GameState) {
   );
   const show = async (next: GameState, ms: number) => {
     clock.ms = ms;
-    state.value = next;
+    state.value = { ...next, openingSeen: true };
     await new Promise((r) => setTimeout(r, 0));
   };
   return { root, show };

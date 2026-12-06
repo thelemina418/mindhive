@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
-import { waitsFor, type Action, type GameState } from '../engine/engine';
+import { goal, showsOpening, waitsFor, type Action, type GameState } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { inspectorLines, ledgerLines } from './inspect';
@@ -9,6 +9,7 @@ import { localDayKey } from './host';
 import { SaveControls } from './SaveControls';
 import { SessionBar } from './SessionBar';
 import { Reports } from './ReturnReport';
+import { Opening } from './Opening';
 import { listenForSheetDismissal, type BeginDraft } from './BeginFocusDialog';
 
 /** The view on screen: the hive, or the Almanac once disclosed. */
@@ -26,15 +27,17 @@ export interface AppProps {
   saves: { exportText: () => string; importText: (text: string) => true | Refusal; clearSave: () => void };
 }
 
-/** Whether the Almanac is disclosed: once a session has ended, or a save brought habits or history with it. */
-export const showsAlmanac = (s: GameState): boolean => s.history.length > 0 || s.habits.length > 0;
+/** Whether the Almanac is disclosed: once the history holds an entry, an imported save's included. Habits alone do not disclose it. */
+export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
 
 /**
- * The screen: the session bar, the ledger, the map of the hive and Lilith
- * with the Inspector beneath it once a cell is clicked, the Almanac once
- * disclosed, and the save controls, which also take a save exported from the
- * game as built (ADR 0017). Outside tending the hive is on screen, and every
- * tending control is drawn disabled: the map, ledger and Inspector stay live.
+ * The screen, after the Opening has been seen once: the session bar, the
+ * ledger with the Goal beneath it, the map of the hive and Lilith with the
+ * Inspector beneath it once a cell is clicked, and the Almanac once disclosed,
+ * with the save controls in it (spec 03, Disclosure). The save controls also
+ * take a save exported from the game as built (ADR 0017). Outside tending the
+ * hive is on screen, and every tending control is drawn disabled: the map,
+ * ledger and Inspector stay live.
  */
 export function App({ state, dispatch, now, wall = now, view, selected, saves }: AppProps) {
   const s = state.value;
@@ -46,20 +49,24 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const almanac = showsAlmanac(s);
   const screen = almanac && tending ? view.value : 'hive';
   const ledger = ledgerLines(s);
+  if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
   return (
     <div class="screen">
       <SessionBar state={s} dispatch={dispatch} now={now} begin={begin} />
       <header class="top">
-        <div class="ledgers">
-          <p class="ledger">
-            <span class="name">Honey</span> · <span class="value">{ledger.honey}</span>
-          </p>
-          <p class="ledger">
-            <span class="name">Bees</span> · <span class="value">{ledger.bees}</span>
-          </p>
-          <p class="ledger">
-            <span class="value">{ledger.front}</span>
-          </p>
+        <div class="standing">
+          <div class="ledgers">
+            <p class="ledger">
+              <span class="name">Honey</span> · <span class="value">{ledger.honey}</span>
+            </p>
+            <p class="ledger">
+              <span class="name">Bees</span> · <span class="value">{ledger.bees}</span>
+            </p>
+            <p class="ledger">
+              <span class="value">{ledger.front}</span>
+            </p>
+          </div>
+          <p class="goal">{goal(s)}</p>
         </div>
         {almanac && (
           <nav class="views" aria-label="Views">
@@ -89,9 +96,6 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
               ))}
             </aside>
           )}
-          <footer class="hive-foot">
-            <SaveControls {...saves} disabled={!tending} />
-          </footer>
         </main>
       )}
     </div>

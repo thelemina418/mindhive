@@ -7,6 +7,7 @@ import { answerHonesty, away, closeStretch, credit, elapsedSeconds, endFocus, en
 import { beginFocus, setPlan } from './plan';
 import { breathe, endBreather, skipBreather, takeBreather } from './breather';
 import { permits } from './permits';
+import { seeOpening } from './opening';
 import { play } from './play';
 import type { Action } from './action';
 import type { GameState, Mode } from './state';
@@ -28,6 +29,8 @@ export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreath
 export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type PlanChange, type PlanDraft, type PlanRefusal, type SettledPlan } from './plan';
 export { breatherLength } from './breather';
 export { returnReport, reportStart, toHeart, type ReportLine, type ReportLineKind } from './report';
+export { goal } from './goal';
+export { seeOpening, showsOpening } from './opening';
 
 /**
  * Applies one action. An action that changes nothing returns the very same
@@ -75,6 +78,8 @@ export function apply(state: GameState, action: Action): GameState {
       return state.overrun === action.on ? state : { ...state, overrun: action.on };
     case 'setMute':
       return state.mute === action.on ? state : { ...state, mute: action.on };
+    case 'seeOpening':
+      return seeOpening(state);
   }
 }
 
