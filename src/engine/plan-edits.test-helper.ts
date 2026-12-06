@@ -17,7 +17,7 @@ export const focusingPlanned = (state: GameState, kinds: readonly BuildingKind[]
 
 /**
  * A fresh game's first focus session of `minutes` played on an emptied plan,
- * ended and dismissed: in tending, nothing built, its honey saved (3,694
+ * ended and dismissed: in tending, nothing built, its honey saved (12,750
  * after 50 minutes) for a plan added afterwards to spend.
  */
 export function saved(minutes = 50): GameState {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, initialState, LILITH_HEART, permits, returnReport, type Cell, type GameState } from './engine';
+import { advanceTo, depthOf, initialState, LILITH_HEART, permits, returnReport, type Cell, type GameState } from './engine';
 import { D } from './num';
 import { acted, focusing, hiddenAt } from './cadence.test-helper';
 import { crafted } from './ground.test-helper';
@@ -17,6 +17,17 @@ function besieged(hold: number): GameState {
   return advanceTo(crafted(cells, 100), 0);
 }
 
+/**
+ * A hive holding every cell to depth 2 with 20 bees, its clock started at 0, its Writing habit (h1)
+ * made and a focus session of `minutes` begun: a front its 7 soldiers can't hold (push.test.ts), so
+ * it stalls at depth 3 from the start. A hand-made front: play from a new game doesn't stall this early.
+ */
+function stalledFocus(minutes: number): GameState {
+  const cells: Record<string, Partial<Cell>> = {};
+  for (const key of Object.keys(initialState(5).map.cells)) if (depthOf(key) <= 2) cells[key] = { side: 'hive', hold: D(100) };
+  return acted(advanceTo(crafted(cells, 20), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes, at: 0 });
+}
+
 describe('the return report (spec 03, The return report)', () => {
   it('leaves out every line that would read +0', () => {
     // A minute of focus: no ground changes hands, no bee hatches whole, no breather banked; only honey moves.
@@ -27,35 +38,37 @@ describe('the return report (spec 03, The return report)', () => {
     ]);
   });
 
-  it('names what changed in a 50-minute session, and where the front stalled for its last part', () => {
-    // From a new game (seed 0) the hive takes 7 cells, the last at 31:13, and the front stalls 10 minutes on: 18:47 of it before End.
-    // One of them is a ×4 deposit, where the comb's ×3 works it.
+  it('names what changed in a 50-minute session', () => {
+    // From a new game (seed 0) the hive takes 31 cells, still advancing at End, 7 of them deposits (five ×4, two ×8).
     // A comb deploys on the first 150 honey and a fort on the next 400 (spec 04); the comb's ×3 more than pays for both by the end.
-    // 441 bees: each caste's brood is floored apart (spec 04, Orders), a bee short of the brood's 442.
     const s = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     expect(returnReport(s)).toEqual([
       { kind: 'header', name: '50 min of focus', value: 'Writing', detail: null },
-      { kind: 'ground', name: 'Ground', value: '4 → 11', detail: '+7 taken' },
-      { kind: 'deposits', name: 'Deposits', value: '+1', detail: '×4' },
+      { kind: 'ground', name: 'Ground', value: '4 → 35', detail: '+31 taken' },
+      { kind: 'deposits', name: 'Deposits', value: '+7', detail: '×4 ×4 ×4 ×4 ×4 ×8 ×8' },
       { kind: 'deployed', name: 'Deployed', value: '2', detail: 'comb · fort' },
-      { kind: 'honey', name: 'Honey', value: '+4\u2009015', detail: null },
-      { kind: 'bees', name: 'Bees', value: '+41', detail: '441' },
-      { kind: 'lilith', name: 'Lilith', value: '12 cells to her heart', detail: 'was 13' },
-      { kind: 'stall', name: 'Stalled', value: '19 min', detail: 'at depth 3' },
+      { kind: 'honey', name: 'Honey', value: '+13\u2009358', detail: null },
+      { kind: 'bees', name: 'Bees', value: '+61', detail: '461' },
+      { kind: 'lilith', name: 'Lilith', value: '10 cells to her heart', detail: 'was 13' },
       { kind: 'banked', name: 'Breather banked', value: '10 min', detail: null },
     ]);
   });
 
+  it('names where the front stalled, at the depth of its shallowest front cell', () => {
+    const s = acted(advanceTo(stalledFocus(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
+    expect(returnReport(s).find((l) => l.kind === 'stall')).toEqual({ kind: 'stall', name: 'Stalled', value: '50 min', detail: 'at depth 3' });
+  });
+
   it('caps the stall at the time the report played', () => {
-    // Stalled since 31:13 of the first session: the second, 20 minutes long, stalled all of it.
-    let s = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN }, { type: 'beginFocus', habit: 'h1', minutes: 20, at: 50 * MIN });
+    // Stalled from the start of the first session: the second, 20 minutes long, stalled all of it.
+    let s = acted(advanceTo(stalledFocus(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN }, { type: 'beginFocus', habit: 'h1', minutes: 20, at: 50 * MIN });
     s = acted(advanceTo(s, 70 * MIN), { type: 'endFocus', at: 70 * MIN });
     expect(returnReport(s).find((l) => l.kind === 'stall')).toMatchObject({ value: '20 min', detail: 'at depth 3' });
   });
 
   it('leaves out a stall whose minutes round to 0', () => {
-    // Stalled since 31:13 of the first session: the second runs 20 seconds, all of them stalled.
-    let s = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN }, { type: 'beginFocus', habit: 'h1', minutes: 20, at: 50 * MIN });
+    // Stalled from the start of the first session: the second runs 20 seconds, all of them stalled.
+    let s = acted(advanceTo(stalledFocus(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN }, { type: 'beginFocus', habit: 'h1', minutes: 20, at: 50 * MIN });
     s = acted(advanceTo(s, 50 * MIN + 20_000), { type: 'endFocus', at: 50 * MIN + 20_000 });
     expect(kinds(s)).not.toContain('stall');
   });
@@ -143,8 +156,8 @@ describe('a breather’s report (spec 03, The return report)', () => {
   });
 
   it('counts its time in real minutes: a front stalled all of a 10-minute breather reads 10 min', () => {
-    // Stalled since 31:13 of the session; the breather plays 20 minutes of the hive's time at ×2.
-    const s = advanceTo(breathing(), 60 * MIN);
+    // Stalled from the start of the session; the breather plays 20 minutes of the hive's time at ×2.
+    const s = advanceTo(breathing(advanceTo(stalledFocus(50), 50 * MIN)), 60 * MIN);
     expect(returnReport(s).find((l) => l.kind === 'stall')).toMatchObject({ value: '10 min', detail: 'at depth 3' });
   });
 

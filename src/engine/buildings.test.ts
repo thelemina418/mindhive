@@ -26,8 +26,8 @@ describe('deployment (spec 04, The build plan and deployment)', () => {
   });
 
   it('waits on honey: nothing deploys before the comb’s 150 can be paid', () => {
-    // 0.4 honey/s from the start: 150 takes over six minutes.
-    const s = advanceTo(focusing(50), 5 * MIN);
+    // About 0.5 honey/s from the start: 150 takes about four minutes, 123 made by three and a half.
+    const s = advanceTo(focusing(50), 3.5 * MIN);
     expect(s.buildings).toEqual({});
     expect(s.buildPlan.next).toBe(0);
     expect(s.honey.toNumber()).toBeGreaterThan(100);
@@ -53,11 +53,11 @@ describe('deployment (spec 04, The build plan and deployment)', () => {
   });
 
   it('pays the honey and deploys at most one a step', () => {
-    // `saved()`'s 3,694 honey pays for all three combs at once.
+    // `saved()`'s 12,750 honey pays for all three combs at once; a second makes under 10 honey.
     const rich = acted(planned(saved(), ['comb', 'comb', 'comb'], 50 * MIN), { type: 'beginFocus', habit: 'h1', minutes: 50, at: 50 * MIN });
     const one = advance(rich, 1, 'focus');
     expect(one.hive.deployed.comb).toBe(1);
-    expect(one.honey.toNumber()).toBeLessThan(rich.honey.toNumber() - 150 + 2);
+    expect(one.honey.toNumber()).toBeLessThan(rich.honey.toNumber() - 150 + 10);
     expect(advance(one, 2, 'focus').hive.deployed.comb).toBe(3);
   });
 
@@ -134,12 +134,12 @@ describe('a comb at work (spec 04, Buildings)', () => {
 
 describe('the build plan’s disclosure (spec 04, Settled)', () => {
   it('shows once honey reaches the comb’s price, and stays once a building has deployed', () => {
-    // On an emptied plan, nothing deploys: 144 honey at 5 minutes, 180 at 6.
+    // On an emptied plan, nothing deploys: 123 honey at 3.5 minutes, 174 at 4.5.
     const empty = focusingPlanned(habited(), [], 50);
-    expect(showsBuildPlan(advanceTo(empty, 5 * MIN))).toBe(false);
-    expect(showsBuildPlan(advanceTo(empty, 6 * MIN))).toBe(true);
-    // A fresh plan's comb deploys at 6 minutes, leaving 51 honey, short of its price.
-    const deployed = advanceTo(focusing(50), 6 * MIN);
+    expect(showsBuildPlan(advanceTo(empty, 3.5 * MIN))).toBe(false);
+    expect(showsBuildPlan(advanceTo(empty, 4.5 * MIN))).toBe(true);
+    // A fresh plan's comb deploys at about 4 minutes, leaving 36 honey at 4.5, short of its price.
+    const deployed = advanceTo(focusing(50), 4.5 * MIN);
     expect(deployed.honey.toNumber()).toBeLessThan(150);
     expect(showsBuildPlan(deployed)).toBe(true);
   });

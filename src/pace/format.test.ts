@@ -85,8 +85,8 @@ describe('formatReport', () => {
   });
 
   it('names no kind never bought once each has a level', () => {
-    // Brood's first level costs 600, stingers' and wax's 500.
-    const state = acted(advanceTo({ ...initialState(), honey: D(1600) }, 0), ...(['brood', 'stingers', 'wax'] as const).map((kind) => ({ type: 'buyLevel' as const, kind, at: 0 })));
+    // Brood's and wax's first levels cost 30 000, stingers' 10 000.
+    const state = acted(advanceTo({ ...initialState(), honey: D(70000) }, 0), ...(['brood', 'stingers', 'wax'] as const).map((kind) => ({ type: 'buyLevel' as const, kind, at: 0 })));
     const lines = formatReport(report({ state }), 0);
     expect(lines).toContain('Levels bought by kind · Brood 1 · Stingers 1 · Wax 1 · allowance points 0');
     expect(lines.some((l) => l.startsWith('Never bought'))).toBe(false);

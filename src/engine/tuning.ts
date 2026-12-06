@@ -43,7 +43,7 @@ export const TUNING = {
    * Starting holds (spec 02): a shell cell's full hold is `shell × growth^depth`,
    * ×`shellHeart` for the shell's heart; the hive's ground holds `hive`.
    */
-  holds: { shell: 2000, growth: 2.8, shellHeart: 6, hive: 100 },
+  holds: { shell: 4000, growth: 1.25, shellHeart: 6, hive: 100 },
   /**
    * The brood (spec 02, Hatch): it starts at `start` bees and grows by
    * `hatch` bees/s plus `perCell` per cell the hive holds. Nothing caps it.
@@ -70,7 +70,7 @@ export const TUNING = {
    */
   recovery: { shell: 0.002, hive: 0.3, guard: 1 / 3 },
   /** Push back (spec 02): each shell cell presses `base × growth^depth` hold/s (its own depth) on each hive cell beside it. */
-  pushBack: { base: 0.077, growth: 2.1 },
+  pushBack: { base: 0.077, growth: 1.25 },
   /**
    * The rally marker (spec 04, Orders): `pull` × a front cell's distance to
    * the marker is added to the push's key, and the readout counts the front
@@ -93,10 +93,10 @@ export const TUNING = {
    * allowance point costs `price × growth^bought`.
    */
   strength: {
-    brood: { factor: 1.5, price: 600, growth: 2.5 },
-    stingers: { factor: 1.5, price: 500, growth: 2.5 },
-    wax: { factor: 1.5, price: 500, growth: 2.5 },
-    point: { price: 1500, growth: 3 },
+    brood: { factor: 1.5, price: 30000, growth: 3 },
+    stingers: { factor: 1.7, price: 10000, growth: 3 },
+    wax: { factor: 1.5, price: 30000, growth: 3 },
+    point: { price: 60000, growth: 3 },
   },
   /** The build plan (spec 04, Buildings): at most `length` kinds. */
   plan: { length: 8 },

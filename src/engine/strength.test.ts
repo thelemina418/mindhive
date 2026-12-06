@@ -9,32 +9,33 @@ const AT = 50 * MIN;
 /** `state` with a stingers level bought at `at`, the end of the saved session. */
 const buy = (state: GameState, at = AT): GameState => acted(state, { type: 'buyLevel', kind: 'stingers', at });
 
-/** A 20-minute session saved: 829 honey, and the soldiers still striking two cells. */
-const STRIKING = 20 * MIN;
-const striking = (): GameState => saved(20);
+/** A 45-minute session saved: 10 468 honey, and the soldiers still striking three cells. */
+const STRIKING = 45 * MIN;
+const striking = (): GameState => saved(45);
 
 describe('buying a stingers level (spec 05, Engine)', () => {
-  it('pays 500 honey for the first level and raises stingers to 1', () => {
+  it('pays 10 000 honey for the first level and raises stingers to 1', () => {
     const s = saved(50);
     const bought = buy(s);
     expect(bought.strength.levels.stingers).toBe(1);
-    expect(s.honey.sub(bought.honey).toNumber()).toBe(500);
+    expect(s.honey.sub(bought.honey).toNumber()).toBe(10000);
   });
 
-  it('prices each level at 500 × 2.5^level: 500, 1 250, then 3 125', () => {
-    // 3,694 honey saved covers 500 + 1,250 but not 3,125 more.
-    const s = saved(50);
-    const twice = buy(buy(s));
+  it('prices each level at 10 000 × 3^level: 10 000, 30 000, then 90 000', () => {
+    // Two hours saved, 58 513 honey, covers 10 000 + 30 000 but not 90 000 more.
+    const s = saved(120);
+    const at = 120 * MIN;
+    const twice = buy(buy(s, at), at);
     expect(twice.strength.levels.stingers).toBe(2);
-    expect(s.honey.sub(twice.honey).toNumber()).toBe(1750);
+    expect(s.honey.sub(twice.honey).toNumber()).toBe(40000);
     expect(permits(twice, { type: 'buyLevel', kind: 'stingers' })).toEqual({ refused: true });
-    expect(apply(twice, { type: 'buyLevel', kind: 'stingers', at: AT })).toBe(twice);
+    expect(apply(twice, { type: 'buyLevel', kind: 'stingers', at })).toBe(twice);
   });
 
   it('is refused while the honey doesn’t cover the price', () => {
-    // Ten minutes make about 240 honey.
-    const s = saved(10);
-    expect(s.honey.toNumber()).toBeLessThan(500);
+    // Forty minutes make about 8 270 honey.
+    const s = saved(40);
+    expect(s.honey.toNumber()).toBeLessThan(10000);
     expect(permits(s, { type: 'buyLevel', kind: 'stingers' })).toEqual({ refused: true });
   });
 
@@ -69,20 +70,20 @@ function firstTaken(state: GameState): number {
 }
 
 describe('a stingers level in play (spec 05, Engine)', () => {
-  it('strikes ×1.5: of two hives played the same, the one with a level takes its next cell sooner', () => {
+  it('strikes ×1.7: of two hives played the same, the one with a level takes its next cell sooner', () => {
     const rich = striking();
     const plain = firstTaken(rich);
     const stung = firstTaken(buy(rich, STRIKING));
     expect(stung).toBeLessThan(plain);
   });
 
-  it('strikes the hive’s whole strike × 1.5 from the next played second', () => {
+  it('strikes the hive’s whole strike × 1.7 from the next played second', () => {
     const rich = striking();
     const total = (s: GameState) => Object.values(strikes(s)).reduce((n, x) => n + x, 0);
-    // 145 soldiers strike 1/s each.
-    expect(bees(rich).soldiers).toBe(145);
-    expect(total(rich)).toBeCloseTo(145, 9);
-    expect(total(buy(rich, STRIKING))).toBeCloseTo(217.5, 9);
+    // 158 soldiers strike 1/s each.
+    expect(bees(rich).soldiers).toBe(158);
+    expect(total(rich)).toBeCloseTo(158, 9);
+    expect(total(buy(rich, STRIKING))).toBeCloseTo(268.6, 9);
   });
 });
 
@@ -91,7 +92,9 @@ const stingers = (state: GameState) => strengthReadout(state).kinds.find((k) => 
 
 describe('the strength readout (spec 05, Engine)', () => {
   it('reads the next stingers level: its price, its factor and the strike before and after', () => {
-    expect(stingers(striking())).toEqual({ kind: 'stingers', name: 'Stingers', level: 0, effect: 'strike', factor: 1.5, unit: 's', before: 145, after: 217.5, price: 500, affordable: true });
+    const next = stingers(striking());
+    expect(next).toEqual({ kind: 'stingers', name: 'Stingers', level: 0, effect: 'strike', factor: 1.7, unit: 's', before: 158, after: next.after, price: 10000, affordable: true });
+    expect(next.after).toBeCloseTo(268.6, 9);
   });
 
   it('gives as its after the strike play then gives', () => {
@@ -100,20 +103,20 @@ describe('the strength readout (spec 05, Engine)', () => {
     const bought = buy(rich, STRIKING);
     const total = Object.values(strikes(bought)).reduce((n, x) => n + x, 0);
     expect(total).toBeCloseTo(next.after, 9);
-    expect(stingers(bought)).toMatchObject({ level: 1, before: next.after, price: 1250, affordable: false });
+    expect(stingers(bought)).toMatchObject({ level: 1, before: next.after, price: 30000, affordable: false });
   });
 });
 
 describe('when strength shows (spec 05, Engine)', () => {
   it('shows once the honey covers the cheapest level, and not before', () => {
-    // Ten minutes make about 240 honey, fifteen about 550.
-    expect(showsStrength(saved(10))).toBe(false);
-    expect(showsStrength(saved(15))).toBe(true);
+    // Forty minutes make about 8 270 honey, forty-five about 10 470.
+    expect(showsStrength(saved(40))).toBe(false);
+    expect(showsStrength(saved(45))).toBe(true);
   });
 
   it('stays once anything is bought, though the honey left covers nothing', () => {
-    const bought = buy(saved(15), 15 * MIN);
-    expect(bought.honey.toNumber()).toBeLessThan(500);
+    const bought = buy(saved(45), 45 * MIN);
+    expect(bought.honey.toNumber()).toBeLessThan(10000);
     expect(showsStrength(bought)).toBe(true);
   });
 });

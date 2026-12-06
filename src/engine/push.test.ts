@@ -6,17 +6,17 @@ import { crafted, held } from './ground.test-helper';
 const HOUR = 3600;
 
 describe('push back (spec 02, The simulation, step 5)', () => {
-  it('pushes a hive front cell 0.077 × 2.1^depth per shell cell beside it, by the pushing cell’s depth, against 0.3/s recovery', () => {
-    // No bees: no strike, guard 1, recovery 0.3/s. 2,0 is pushed by 3,0 3,-1 2,1 (depth 3, 0.713097/s each)
-    // and 2,-1 1,1 (depth 2, 0.33957/s each): 2.818431/s. 100 + 0.3 − 2.818431 = 97.481569.
+  it('pushes a hive front cell 0.077 × 1.25^depth per shell cell beside it, by the pushing cell’s depth, against 0.3/s recovery', () => {
+    // No bees: no strike, guard 1, recovery 0.3/s. 2,0 is pushed by 3,0 3,-1 2,1 (depth 3, 0.150390625/s each)
+    // and 2,-1 1,1 (depth 2, 0.1203125/s each): 0.691796875/s. 100 + 0.3 − 0.691796875 = 99.608203125.
     const s = advance(crafted({ '2,0': { side: 'hive', hold: D(100) } }, 0), 1, 'focus');
-    expect(s.map.cells['2,0']!.hold.toNumber()).toBeCloseTo(97.481569, 7);
+    expect(s.map.cells['2,0']!.hold.toNumber()).toBeCloseTo(99.608203125, 7);
   });
 
   it('returns a hive cell whose hold reaches 0 to the shell, at its full hold', () => {
     const s = advance(crafted({ '2,0': { side: 'hive', hold: D(0.1) } }, 0), 1, 'focus');
     expect(s.map.cells['2,0']).toMatchObject({ side: 'shell' });
-    expect(s.map.cells['2,0']!.hold.toNumber()).toBe(15_680);
+    expect(s.map.cells['2,0']!.hold.toNumber()).toBe(6_250);
     expect(frontWord(s)).toBe('Pushed back');
   });
 
@@ -28,11 +28,11 @@ describe('push back (spec 02, The simulation, step 5)', () => {
   });
 
   it('quickens recovery by the guard: 1 + (soldiers ÷ the hive’s front cells) ÷ 3', () => {
-    // 60 bees: 21 soldiers over 1,0 1,-1 0,1: guard 1 + 7/3, recovery 1/s. Nothing holdable to strike
-    // that is shallower, so what the strike ranks doesn’t matter here: 1,0 at 50 gains 1 − its push.
-    // 1,0 is pushed by 2,0 2,-1 1,1 (depth 2): 3 × 0.33957.
+    // 60 bees: 21 soldiers over 1,0 1,-1 0,1: guard 1 + 7/3, recovery 1/s. The strike falls on shell
+    // cells, so what it ranks doesn’t matter here: 1,0 at 50 gains 1 − its push.
+    // 1,0 is pushed by 2,0 2,-1 1,1 (depth 2): 3 × 0.1203125.
     const s = advance(crafted({ '1,0': { hold: D(50) } }, 60.5), 1, 'focus');
-    expect(s.map.cells['1,0']!.hold.toNumber()).toBeCloseTo(50 + 1 - 3 * 0.33957, 7);
+    expect(s.map.cells['1,0']!.hold.toNumber()).toBeCloseTo(50 + 1 - 3 * 0.1203125, 7);
   });
 
   it('never loses the Heart or the cells beside it, and the brood grows over 8 hours with no ground gained', () => {
@@ -50,13 +50,13 @@ describe('push back (spec 02, The simulation, step 5)', () => {
 
 describe('strike only holdable ground (spec 02, The simulation, step 3)', () => {
   it('never strikes a front cell whose push back as the hive’s would exceed its recovery (by more than `strike.margin`, 0 since #251)', () => {
-    // 280 bees: 98 soldiers. Taken, 2,0 would be pushed 2.818/s (above) and the hive's front would be
-    // 1,0 1,-1 0,1 2,0: recovery 0.3 × (1 + 98/4/3) = 2.75/s, short of it. Struck before the rule
+    // 44 bees: 15 soldiers. Taken, 2,0 would be pushed 0.6918/s (above) and the hive's front would be
+    // 1,0 1,-1 0,1 2,0: recovery 0.3 × (1 + 15/4/3) = 0.675/s, short of it. Struck before the rule
     // as the lowest hold, it is now passed over.
-    const s = crafted({ '2,0': { hold: D(1) } }, 280);
+    const s = crafted({ '2,0': { hold: D(1) } }, 44);
     expect(Object.keys(strikes(s))).not.toContain('2,0');
-    // 300 bees: 105 soldiers make recovery 0.3 × (1 + 105/4/3) = 2.925/s, and 2,0 is struck.
-    expect(Object.keys(strikes(crafted({ '2,0': { hold: D(1) } }, 300)))).toContain('2,0');
+    // 46 bees: 16 soldiers make recovery 0.3 × (1 + 16/4/3) = 0.7/s, and 2,0 is struck.
+    expect(Object.keys(strikes(crafted({ '2,0': { hold: D(1) } }, 46)))).toContain('2,0');
   });
 
   it('may always strike Lilith’s heart', () => {
