@@ -239,11 +239,17 @@ describe('version 7 of the save: the buildings', () => {
     expect(loaded.buildings).toEqual({});
     expect(loaded.hive.deployed).toEqual({ comb: 0, fort: 0 });
     expect(loaded.hive.buildingsLost).toEqual({ comb: 0, fort: 0 });
-    // The report owed keeps its start, which reads nothing deployed or lost. Its bees line is left out:
-    // the orders' migration casts the bees afresh (above), which can move the whole bees by one.
+    // The report owed keeps its start, which reads nothing deployed or lost.
     expect(loaded.report).toEqual(ended.report);
     const unlessBees = (s: GameState) => returnReport(s).filter((l) => l.kind !== 'bees');
     expect(unlessBees(loaded)).toEqual(unlessBees(ended));
+    // The bees line reads the bees as version 6 counted them, the whole brood: 402.22 → 402. Played on
+    // today's castes the same brood is 401, each caste's fraction floored apart (140.78 soldiers → 140,
+    // 261.44 workers → 261); the migration casts a whole soldier brood (140), so nothing is floored twice.
+    const beesLine = (s: GameState) => returnReport(s).find((l) => l.kind === 'bees');
+    expect(Math.floor(ended.hive.brood)).toBe(402);
+    expect(beesLine(ended)).toEqual({ kind: 'bees', name: 'Bees', value: '+1', detail: '401' });
+    expect(beesLine(loaded)).toEqual({ kind: 'bees', name: 'Bees', value: '+2', detail: '402' });
   });
 
   it('round-trips the buildings, the plan’s progress and the deployments exactly', () => {
