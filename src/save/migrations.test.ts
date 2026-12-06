@@ -66,7 +66,7 @@ describe('version 3 of the save: the hive’s life', () => {
   });
 
   it('round-trips the brood and the carried remainder exactly', () => {
-    const state = { ...played, hive: { brood: 61.25, soldierBrood: 21.35, carry: 420, played: 900, gained: 300, lost: null, cellsTaken: 2, cellsLost: 1, fellAt: null, deployed: { comb: 1, fort: 0 } } };
+    const state = { ...played, hive: { brood: 61.25, soldierBrood: 21.35, carry: 420, played: 900, gained: 300, lost: null, cellsTaken: 2, cellsLost: 1, fellAt: null, deployed: { comb: 1, fort: 0 }, buildingsLost: { comb: 0, fort: 1 } } };
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
@@ -95,7 +95,7 @@ describe('version 3 of the save: the hive’s life', () => {
 describe('version 4 of the save: the front’s word', () => {
   it('migrates a version 3 save to nothing played, no ground gained or lost', () => {
     const v3 = JSON.stringify({ format: 'hive', version: 3, revision: 1, savedAt: 0, state: encode({ ...played, hive: { brood: 61.25, carry: 420 } }) });
-    expect(createSaveStore(fakeStorage({ [KEY]: v3 })).load()).toEqual({ ...played, hive: { brood: 61.25, soldierBrood: 21, carry: 420, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: { comb: 0, fort: 0 } } });
+    expect(createSaveStore(fakeStorage({ [KEY]: v3 })).load()).toEqual({ ...played, hive: { brood: 61.25, soldierBrood: 21, carry: 420, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: { comb: 0, fort: 0 }, buildingsLost: { comb: 0, fort: 0 } } });
   });
 });
 
@@ -113,7 +113,7 @@ describe('version 5 of the save: the return report', () => {
     const loaded = createSaveStore(fakeStorage({ [KEY]: v4(ended) })).load()!;
     // From a new game (seed 0) a 50-minute session takes 7 cells.
     // Version 7 counts nothing deployed before it (spec 04).
-    expect(loaded.hive).toEqual({ ...ended.hive, soldierBrood: Math.floor(Math.floor(ended.hive.brood) * 0.35), cellsTaken: 7, cellsLost: 0, fellAt: null, deployed: { comb: 0, fort: 0 } });
+    expect(loaded.hive).toEqual({ ...ended.hive, soldierBrood: Math.floor(Math.floor(ended.hive.brood) * 0.35), cellsTaken: 7, cellsLost: 0, fellAt: null, deployed: { comb: 0, fort: 0 }, buildingsLost: { comb: 0, fort: 0 } });
   });
 
   it('keeps a report as its header and the breather it banked, and a session under way with no start', () => {
@@ -168,17 +168,17 @@ describe('version 6 of the save: the Grimoire', () => {
   });
 });
 
-/** A return report's start as version 6 kept it: no deployments. */
+/** A return report's start as version 6 kept it: no deployments or buildings lost. */
 const startV6 = (from: ReportStart | null | undefined) => {
   if (!from) return from;
-  const { deployed: _, ...rest } = from;
+  const { deployed: _, buildingsLost: __, ...rest } = from;
   return rest;
 };
 
-/** `state` as version 6 saved it: no orders, no soldier brood, no buildings, no build plan, and no deployments counted. */
+/** `state` as version 6 saved it: no orders, no soldier brood, no buildings, no build plan, and no deployments or losses counted. */
 const v6 = (state: GameState) => {
   const { orders: _, buildings: __, buildPlan: ___, ...rest } = state;
-  const { soldierBrood: _s, deployed: _d, ...hive } = state.hive;
+  const { soldierBrood: _s, deployed: _d, buildingsLost: _l, ...hive } = state.hive;
   const report = state.report && { ...state.report, from: startV6(state.report.from) };
   const session = { ...state.session, from: startV6(state.session.from) };
   return JSON.stringify({ format: 'hive', version: 6, revision: 1, savedAt: 0, state: encode({ ...rest, hive, report, session }) });
@@ -237,7 +237,8 @@ describe('version 7 of the save: the buildings', () => {
     expect(loaded.buildPlan).toEqual({ kinds: ['comb', 'fort', 'comb'], next: 0 });
     expect(loaded.buildings).toEqual({});
     expect(loaded.hive.deployed).toEqual({ comb: 0, fort: 0 });
-    // The report owed keeps its start, which reads nothing deployed.
+    expect(loaded.hive.buildingsLost).toEqual({ comb: 0, fort: 0 });
+    // The report owed keeps its start, which reads nothing deployed or lost.
     expect(loaded.report).toEqual(ended.report);
     expect(returnReport(loaded)).toEqual(returnReport(ended));
   });
@@ -265,6 +266,8 @@ describe('version 7 of the save: the buildings', () => {
       { ...fresh, buildPlan: { kinds: [], next: 1 } },
       { ...fresh, hive: { ...fresh.hive, deployed: { comb: -1, fort: 0 } } },
       { ...fresh, hive: { ...fresh.hive, deployed: { comb: 0 } as never } },
+      { ...fresh, hive: { ...fresh.hive, buildingsLost: { comb: 0, fort: 0.5 } } },
+      { ...fresh, hive: { ...fresh.hive, buildingsLost: undefined as never } },
     ];
     for (const state of wrong) {
       const text = JSON.stringify({ format: 'hive', version: 7, revision: 1, savedAt: 0, state: encode(state) });

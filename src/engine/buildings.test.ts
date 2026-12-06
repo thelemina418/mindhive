@@ -17,11 +17,12 @@ const standing = (s: GameState, kind: BuildingKind): string[] =>
 
 
 describe('deployment (spec 04, The build plan and deployment)', () => {
-  it('deploys a fresh game’s first comb within its first 50-minute session', () => {
+  it('deploys a fresh game’s first comb and fort within its first 50-minute session', () => {
     const s = advanceTo(focusing(50), 50 * MIN);
     expect(standing(s, 'comb')).toHaveLength(1);
-    expect(s.hive.deployed).toEqual({ comb: 1, fort: 0 });
-    expect(s.buildPlan).toEqual({ kinds: ['comb', 'fort', 'comb'], next: 1 });
+    expect(standing(s, 'fort')).toHaveLength(1);
+    expect(s.hive.deployed).toEqual({ comb: 1, fort: 1 });
+    expect(s.buildPlan).toEqual({ kinds: ['comb', 'fort', 'comb'], next: 2 });
   });
 
   it('waits on honey: nothing deploys before the comb’s 150 can be paid', () => {
@@ -32,11 +33,12 @@ describe('deployment (spec 04, The build plan and deployment)', () => {
     expect(s.honey.toNumber()).toBeGreaterThan(100);
   });
 
-  it('waits on a kind with no site, never skipping the comb after it', () => {
-    // The fort has no site yet, so the default plan stops at its second kind however much honey piles up.
+  it('waits on points, never skipping the kind it waits on', () => {
+    // The comb and the fort spend the allowance's 3, so the plan's third kind waits however much honey piles up.
     const s = advance(focusing(180), 3 * HOUR, 'focus');
-    expect(s.hive.deployed).toEqual({ comb: 1, fort: 0 });
-    expect(s.buildPlan.next).toBe(1);
+    expect(s.hive.deployed).toEqual({ comb: 1, fort: 1 });
+    expect(s.buildPlan.next).toBe(2);
+    expect(allowance(s)).toEqual({ used: 3, total: 3 });
     expect(s.honey.toNumber()).toBeGreaterThan(1000);
   });
 
@@ -68,14 +70,18 @@ describe('deployment (spec 04, The build plan and deployment)', () => {
     expect(after.buildPlan.next).toBe(0);
   });
 
-  it('never deploys a plan of two forts, and an empty plan plays on bees alone', () => {
-    for (const kinds of [['fort', 'fort'], []] as BuildingKind[][]) {
-      const s = advance(focusingPlanned(habited(), kinds, 180), 3 * HOUR, 'focus');
-      expect(s.buildings).toEqual({});
-      expect(s.hive.deployed).toEqual({ comb: 0, fort: 0 });
-      expect(s.hive.cellsTaken).toBeGreaterThan(0);
-      expect(s.honey.toNumber()).toBeGreaterThan(1000);
-    }
+  it('deploys one fort of a plan of two, the second waiting on points', () => {
+    const s = advance(focusingPlanned(habited(), ['fort', 'fort'], 180), 3 * HOUR, 'focus');
+    expect(standing(s, 'fort')).toHaveLength(1);
+    expect(s.buildPlan.next).toBe(1);
+  });
+
+  it('plays an empty plan on bees alone', () => {
+    const s = advance(focusingPlanned(habited(), [], 180), 3 * HOUR, 'focus');
+    expect(s.buildings).toEqual({});
+    expect(s.hive.deployed).toEqual({ comb: 0, fort: 0 });
+    expect(s.hive.cellsTaken).toBeGreaterThan(0);
+    expect(s.honey.toNumber()).toBeGreaterThan(1000);
   });
 
   it('gives the same state for many small advances as for one large one across a deployment', () => {
@@ -110,10 +116,6 @@ describe('where a comb deploys (spec 04, deploySite)', () => {
     expect(deploySite(acted(s, { type: 'setRally', rally: '3,0', at: 0 }), 'comb')).toBe('1,0');
     // Plain ground when no deposit is free.
     expect(deploySite({ ...s, buildings: { '1,0': 'comb', '1,-1': 'comb' } }, 'comb')).toBe('0,1');
-  });
-
-  it('has no site for a fort before forts', () => {
-    expect(deploySite(crafted({}), 'fort')).toBeNull();
   });
 });
 

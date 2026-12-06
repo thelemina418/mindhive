@@ -15,7 +15,7 @@ describe('the return report’s deployments (spec 04, Settled)', () => {
   it('counts the session’s deployments by kind after Deposits', () => {
     const s = ended(focusing(50), 50);
     const lines = returnReport(s);
-    expect(lines.find((l) => l.kind === 'deployed')).toEqual({ kind: 'deployed', name: 'Deployed', value: '1', detail: 'comb' });
+    expect(lines.find((l) => l.kind === 'deployed')).toEqual({ kind: 'deployed', name: 'Deployed', value: '2', detail: 'comb · fort' });
     expect(lines.map((l) => l.kind)).toEqual(['header', 'ground', 'deployed', 'honey', 'bees', 'lilith', 'stall', 'banked']);
   });
 
@@ -31,9 +31,21 @@ describe('the return report’s deployments (spec 04, Settled)', () => {
     expect(returnReport(s).find((l) => l.kind === 'honey')?.value).toMatch(/^-3\d\d$/);
   });
 
-  it('leaves the line out when nothing deployed', () => {
+  it('leaves the lines out when nothing deployed or was lost', () => {
     const s = ended(focusing(50), 5);
     expect(returnReport(s).map((l) => l.kind)).not.toContain('deployed');
+    expect(returnReport(s).map((l) => l.kind)).not.toContain('buildingsLost');
+  });
+
+  it('counts buildings lost with their ground by kind, after Deployed', () => {
+    // No bees: 2,0 recovers 0.3/s against 0.5401/s of push and is lost in the first step, its comb with it.
+    // The plan's comb, waiting on points, takes the point freed.
+    const ground = crafted({ '2,0': { side: 'hive', hold: D(0.1) } }, 0);
+    const start = { ...planned(habited(), ['comb']), map: ground.map, hive: ground.hive, honey: D(1000), buildings: { '2,0': 'comb' as const, '1,-1': 'fort' as const } };
+    const s = ended(acted(start, { type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 }), 1);
+    const lines = returnReport(s);
+    expect(lines.find((l) => l.kind === 'buildingsLost')).toEqual({ kind: 'buildingsLost', name: 'Buildings lost', value: '1', detail: 'comb' });
+    expect(lines.map((l) => l.kind).filter((k) => ['deposits', 'deployed', 'buildingsLost', 'honey'].includes(k))).toEqual(['deposits', 'deployed', 'buildingsLost', 'honey']);
   });
 });
 
@@ -50,10 +62,10 @@ describe('the Goal with buildings (spec 04, Settled)', () => {
 });
 
 describe('the Grimoire’s buildings (spec 04, Settled)', () => {
-  const BUILDING = ['Building', 'Comb', 'Build plan', 'Deployment', 'Allowance'];
+  const BUILDING = ['Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance'];
   const listed = (s: GameState) => grimoireEntries(s).map((e) => e.concept as string);
 
-  it('lists Building, Comb, Build plan, Deployment and Allowance once the build plan shows', () => {
+  it('lists Building, Comb, Fort, Build plan, Deployment and Allowance once the build plan shows', () => {
     const start = focusing(50);
     expect(listed(start)).not.toContain('Comb');
     const s = advance(start, 7 * 60, 'focus');

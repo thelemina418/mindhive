@@ -83,8 +83,8 @@ export const TUNING = {
    * `workers` more than `harvest.perCell`.
    */
   comb: { price: 150, points: 1, yield: 3, workers: 2 },
-  /** The fort (spec 04, Buildings): it costs `price` honey and `points` of the allowance. */
-  fort: { price: 400, points: 2 },
+  /** The fort (spec 04, Buildings): it costs `price` honey and `points` of the allowance, and its cell and the held cells beside it recover × `recovery`. */
+  fort: { price: 400, points: 2, recovery: 4 },
   /** The allowance (spec 04, Buildings): the points standing buildings may cost in all, one budget in this chunk. */
   allowance: 3,
   /** The build plan (spec 04, Buildings): at most `length` kinds. */

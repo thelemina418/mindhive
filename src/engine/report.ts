@@ -15,7 +15,7 @@ import { total } from './buildings';
 import { BUILDING_KINDS, type ByKind, type GameState, type ReportStart } from './state';
 
 /** Which line of the report: each appears at most once, in this order. */
-export type ReportLineKind = 'falls' | 'header' | 'ground' | 'deposits' | 'deployed' | 'honey' | 'bees' | 'lilith' | 'stall' | 'banked';
+export type ReportLineKind = 'falls' | 'header' | 'ground' | 'deposits' | 'deployed' | 'buildingsLost' | 'honey' | 'bees' | 'lilith' | 'stall' | 'banked';
 
 /** One line of the return report, as a readout: its name, its number or change, and its detail (null for none). */
 export interface ReportLine {
@@ -51,6 +51,7 @@ export function reportStart(state: GameState): ReportStart {
     toHeart: toHeart(state),
     played: state.hive.played,
     deployed: state.hive.deployed,
+    buildingsLost: state.hive.buildingsLost,
   };
 }
 
@@ -62,7 +63,7 @@ const parts = (...xs: (string | null)[]): string | null => xs.filter((x) => x !=
 /**
  * The return report's lines, in order, for the report in `state` (none
  * without one): `Lilith falls` first when she fell during it, the header,
- * then each readout that changed (ground, deposits, buildings deployed,
+ * then each readout that changed (ground, deposits, buildings deployed and lost,
  * honey, bees, cells to Lilith's heart), where the front stalled, and the breather banked. A
  * report from an older save, with no start kept, shows its header and the
  * breather banked only.
@@ -93,6 +94,8 @@ export function returnReport(state: GameState): ReportLine[] {
   if (gained.length || dropped.length) out.push(line('deposits', 'Deposits', deposits ? signed(deposits) : null, parts(gained.join(' ') || null, dropped.length ? `${dropped.join(' ')} lost` : null)));
   const deployed = since(state.hive.deployed, from.deployed);
   if (total(deployed) > 0) out.push(line('deployed', 'Deployed', `${total(deployed)}`, kinds(deployed)));
+  const razed = since(state.hive.buildingsLost, from.buildingsLost);
+  if (total(razed) > 0) out.push(line('buildingsLost', 'Buildings lost', `${total(razed)}`, kinds(razed)));
   // Honey spent on buildings can leave the session's net below its start.
   const net = sub(now.honey, from.honey);
   const honey = lt(net, 0) ? `-${fmt(sub(0, net))}` : `+${fmt(net)}`;

@@ -119,4 +119,24 @@ describe('the build plan panel (spec 04, UI)', () => {
     app.pass(16);
     expect([...app.root.querySelectorAll('[aria-label="Inspector"] p')].map((p) => text(p))).toContain('Comb · ×3 honey · +2 workers');
   });
+
+  it('shows a deployed fort’s mark, its own shape, engraving itself, and its line and recovery in the Inspector', () => {
+    const app = play();
+    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
+    const fort = () => Object.keys(app.host.state.value.buildings).find((k) => app.host.state.value.buildings[k] === 'fort');
+    for (let m = 0; m < 50 && fort() === undefined; m++) app.pass(MIN);
+    const site = fort()!;
+    const mark = app.root.querySelector(`[data-cell="${site}"] [data-building]`)!;
+    expect(mark.getAttribute('data-building')).toBe('fort');
+    expect(mark.getAttribute('data-engraving')).toBe('fort');
+    // A shape of its own, no comb's.
+    const shape = (kind: string) => [...app.root.querySelectorAll(`[data-building="${kind}"] polygon`)].map((p) => p.getAttribute('points'));
+    expect(shape('fort').length).toBeGreaterThan(0);
+    expect(shape('fort').filter((p) => shape('comb').includes(p))).toEqual([]);
+    app.selected.value = site;
+    app.pass(16);
+    const lines = [...app.root.querySelectorAll('[aria-label="Inspector"] p')].map((p) => text(p));
+    expect(lines).toContain('Fort · recovers ×4 here and beside');
+    expect(lines.find((l) => l?.startsWith('Hold '))).toMatch(/· recovers [\d.]+\/s · fort ×4$/);
+  });
 });

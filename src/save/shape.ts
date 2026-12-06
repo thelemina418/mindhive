@@ -100,7 +100,8 @@ const hiveFits = (hive: unknown): boolean =>
   isCount(hive.cellsTaken) &&
   isCount(hive.cellsLost) &&
   isStepOrNever(hive.fellAt, hive.played as number) &&
-  byKindFits(hive.deployed);
+  byKindFits(hive.deployed) &&
+  byKindFits(hive.buildingsLost);
 
 /** Whether `from` is the hive as a return report's start kept it: whole counts, deposits by yield and honey a `Num`. */
 const startFits = (from: unknown): boolean =>
@@ -110,7 +111,8 @@ const startFits = (from: unknown): boolean =>
   isCount(from.deposits['4']) &&
   isCount(from.deposits['8']) &&
   isNum(from.honey) &&
-  byKindFits(from.deployed);
+  byKindFits(from.deployed) &&
+  byKindFits(from.buildingsLost);
 
 /** Whether `report` is null or a report whose start, when kept, fits (`startFits`). */
 const reportFits = (report: unknown): boolean => report === null || (isPlain(report) && (report.from === undefined || startFits(report.from)));

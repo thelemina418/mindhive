@@ -105,6 +105,6 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     const at = 90 * MIN;
     const begun = acted(advanceTo(initialState(4), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 90, at: 0 });
     const ended = acted(advanceTo(begun, at), { type: 'endFocus', at }, { type: 'dismiss', at }, { type: 'takeBreather', at });
-    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Build plan', 'Deployment', 'Allowance', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit']);
+    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit']);
   });
 });

@@ -1,5 +1,5 @@
 /** The Inspector's lines for a clicked cell (spec 02, Ledger and Inspector). */
-import { bees, cellHoneyRate, depthOf, fallsIn, front, frontWord, fullShellHold, HEART, hiveFront, hiveRecovery, honeyRate, judge, LILITH_HEART, neighbours, posts, press, pushedOn, shellRecovery, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
+import { bees, cellHoneyRate, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, hiveFront, hiveRecovery, honeyRate, judge, LILITH_HEART, neighbours, posts, press, pushedOn, shellRecovery, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** Whose a cell is: the hive's, Lilith's, or one of the two hearts. */
@@ -18,7 +18,7 @@ export function cellLine(state: GameState, key: string): string {
 /** What each kind does, as its Inspector line says it. */
 const BUILDING_LINES: Readonly<Record<BuildingKind, () => string>> = {
   comb: () => `Comb · ×${TUNING.comb.yield} honey · +${TUNING.comb.workers} workers`,
-  fort: () => 'Fort',
+  fort: () => `Fort · recovers ×${TUNING.fort.recovery} here and beside`,
 };
 
 /** The building on a cell and what it does (`Comb · ×3 honey · +2 workers`), or null with none. */
@@ -56,7 +56,8 @@ function clock(seconds: number): string {
 /**
  * A cell's hold: a shell cell's against its full hold, and its recovery
  * (`Hold 2 211 / 3 417 · recovers 6.8/s`); a hive cell's on the front, the
- * push back on it and its recovery (`Hold 100 · pressed 0.9/s · recovers 1.1/s`).
+ * push back on it and its recovery (`Hold 100 · pressed 0.9/s · recovers 1.1/s`),
+ * with what a fort beside it gives (`· fort ×4`).
  * Null for the hive's cells off the front.
  */
 export function holdLine(state: GameState, key: string): string | null {
@@ -64,8 +65,9 @@ export function holdLine(state: GameState, key: string): string | null {
   if (cell?.side === 'shell') return `Hold ${fmt(cell.hold)} / ${fmt(fullShellHold(key))} · recovers ${perSecond(shellRecovery(key))}`;
   const hive = hiveFront(state);
   if (!cell || !hive.includes(key)) return null;
-  const recovers = hiveRecovery(bees(state).soldiers, hive.length);
-  return `Hold ${fmt(cell.hold)} · pressed ${perSecond(pushedOn(state.map.cells, key))} · recovers ${perSecond(recovers)}`;
+  const fort = fortRecovery(state.buildings, key);
+  const recovers = hiveRecovery(bees(state).soldiers, hive.length) * fort;
+  return `Hold ${fmt(cell.hold)} · pressed ${perSecond(pushedOn(state.map.cells, key))} · recovers ${perSecond(recovers)}${fort > 1 ? ` · fort ×${fort}` : ''}`;
 }
 
 /**
@@ -80,7 +82,7 @@ export function strikeLine(state: GameState, key: string): string | null {
   if (!cell) return null;
   if (strike === undefined) {
     if (!front(state).includes(key)) return null;
-    const j = judge(state.map.cells, key, bees(state).soldiers);
+    const j = judge(state.map.cells, key, bees(state).soldiers, state.buildings);
     return j.holdable ? null : `Not struck · would fall back (pressed ${perSecond(j.pressed)}, recovers ${perSecond(j.recovers)})`;
   }
   const steps = fallsIn(cell.hold.toNumber(), strike, shellRecovery(key));

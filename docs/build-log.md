@@ -3893,3 +3893,26 @@ The process lesson "one pace runner … consulted, never a gate on commits" hold
 - **One test still writes the next mark by hand**: `plan-edits.test.ts`'s `markedAt`, since play can't move the mark past the fort until forts deploy (#248).
 
 **Pace**: not pace-moving; `play` and `TUNING` are untouched, and the plain player edits nothing.
+
+### #248 Buildings 04: Forts, and buildings lost with their ground
+
+**Built**
+- **Glossary first** (`GLOSSARY.md`): **Fort** added after Comb (_Avoid_: tower, wall, bunker, turret, defense).
+- **`TUNING.fort.recovery`**: 4.
+- **Recovery per cell** (`src/engine/front.ts`): `fortCovers(buildings, key)` (a fort on the cell or beside it) and `fortRecovery(buildings, key)` (× `fort.recovery` where covered, else × 1, exported from `engine.ts`). `play`'s hive cells carry their fort factor (taken at each survey, so a deployment or a loss re-reads it), and recover `recovery × fort − pushed`. `judge`, `strikableFront` and `strikesBy` take the standing buildings, so `strikes(state)` and `play` strike ground a fort makes holdable.
+- **The fort's site** (`src/engine/buildings.ts`): `RANKS` became `RULES`, each kind's `{ may?, by }` on the cells and buildings. The fort may take only free hive front cells; a cell no fort covers first, then the most `pushedOn`, ties (within 1e-9, for the float sums) by `byRally` then key. Never the Heart (`freeHeld` already leaves it out).
+- **Loss** (`src/engine/play.ts`): in the loss block each lost cell's building is removed, its points freed (`used`) and counted in `HiveLife.buildingsLost` (`ByKind`). The survey after the loss clears the cached site, so the plan's waiting kind deploys into the freed points on the same step.
+- **The return report**: `ReportStart.buildingsLost`; `Buildings lost · <n> · <kinds>` (kind `buildingsLost`) right after `Deployed`, left out at zero.
+- **The Inspector** (`src/ui/inspect.ts`): `Fort · recovers ×4 here and beside` on a fort's cell; a hive front cell's hold line gives the recovery with the fort's and says so (`… · recovers 2.4/s · fort ×4`). `Not struck · would fall back` reads the fort too.
+- **The map**: the fort's mark (`src/ui/BuildingMark.tsx`) is a battlemented wall with a gate, gold line, in the comb's place in the lower right (a cell holds one building). `ShellMap`'s hive-front notches use each cell's recovery with its fort's.
+- **The Grimoire**: Fort after Comb, derived from `showsBuildPlan` like Comb.
+- **Save**: the v7 migration fills `buildingsLost` zeros in the hive and in a kept start; the shape check requires them as whole counts.
+- **Tests**: `src/engine/forts.test.ts` (×4 on the fort's cell and beside, not two away; a crafted front made holdable; losses counted, points freed, redeploy on the same step; many small advances against one across a loss; `deploySite`'s fort rule, the uncovered preference, rally and key ties, front only), `src/engine/build-report.test.ts` (the lost line and its place), `src/ui/build-plan.test.tsx` (App through the host: the fort's own mark engraving, its Inspector line and the hold line's `fort ×4`), `src/save/migrations.test.ts`. #247's tests that expected the fort never to deploy now expect it.
+
+**Improvised**
+- **"Cells no fort covers first" is the first key, push back the second**: a covered cell is passed over even when it is pressed harder. #244 lists both without saying which leads; story 39 ("preferring one no fort already covers") reads as the stronger.
+- **The hold line's fort part is `· fort ×4`** after the recovery, left out where no fort covers the cell.
+- **The fort's mark takes the comb's place**: no cell holds both, and the lower right keeps it clear of the hatches and the rally pennant.
+- **`buildingsLost`** names the `HiveLife` and `ReportStart` field.
+
+**Pace**: pace-moving (per-cell recovery and holdability change `play`), but no reported time moved. `npm run pace -- --hours 40 --seeds 0,1,4,5,7,42` prints the same grid as #247: first ground 0:04:57, the front first stalls 0:42:00, busiest hour after the first 4, ground held 4 · 11 · 13 · 17 · 20 … 42, honey/s never 0, tending never changed the game. The plain player (seed 0) now deploys its fort in the first session (the 50-minute return report reads `Deployed · 2 · comb · fort`, honey +3 620 against +4 020), on 0,2, and then waits on points with its third kind for the rest of the run; it loses no ground and no building in 40 hours. **Forts do nothing on current tuning**, the risk #244 flags: the same grid with `--override fort.recovery=1` is identical, so the fort neither keeps ground (none is ever lost) nor opens any (the strike, not holdability, gates every take, and the one fort stands at depth 2, ground the front soon leaves behind). For #251: push back and holdability must bite at the front (`strike.margin`, `pushBack`, `recovery.hive`) and the plain player must move its fort for the fort to matter. The pins wait for the plain player ticket's re-derivation; `test:pace` was not run locally. `npm run measure -- --record` (Chromium, seed 5): passed, 1189 frames over 20.00 s, 136 dots, 5 cells struck.
