@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { runPace } from './run';
+import { busiestHourAfterFirst, missed } from './targets';
 
 describe('the plain player', () => {
   const report = runPace(40);
@@ -14,8 +15,26 @@ describe('the plain player', () => {
     expect(report.tendingChanged).toBe(false);
   });
 
-  it('reaches nothing yet, so the whole run, one attempt, is one flat stretch', () => {
-    expect(report.reached).toEqual([]);
-    expect(report.gaps).toEqual([{ from: { label: 'start', hours: 0 }, to: { label: 'end of run', hours: report.credited } }]);
+  it('meets the chunk’s targets: first ground under 10 credited minutes, at most 5 changes of hands an hour after the first, honey per second never 0', () => {
+    expect(report.reached.find((m) => m.id === 'first-ground')!.hours * 60).toBeLessThan(10);
+    expect(busiestHourAfterFirst(report)).toBeLessThanOrEqual(5);
+    expect(report.honeyZero).toBe(false);
+    expect(missed(report)).toEqual([]);
+  });
+
+  // Pins, re-recorded by #231 from `npm run pace -- --hours 40` (seed 0).
+  it('takes its first ground at 4:57 and first stalls at 42:00, credited', () => {
+    expect(report.reached.map((m) => [m.id, Math.round(m.hours * 3600)])).toEqual([
+      ['first-ground', 297],
+      ['first-stall', 2520],
+    ]);
+  });
+
+  it('changes hands in waves, a deeper layer of the shell each, stalled between', () => {
+    expect(report.changes).toEqual([7, 2, 4, 3, 0, 0, 0, 0, 0, 0, 3, 2, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0]);
+  });
+
+  it('reaches nothing after the first stall, so the rest of the run is one flat stretch (the pacing law waits for later chunks)', () => {
+    expect(report.gaps).toEqual([{ from: { label: 'The front first stalls', hours: 0.7 }, to: { label: 'end of run', hours: report.credited } }]);
   });
 });

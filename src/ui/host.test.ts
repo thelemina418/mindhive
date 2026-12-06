@@ -10,7 +10,8 @@ describe('host', () => {
     const host = createHost(writing(), 0);
     host.frame(60_000);
     expect(host.state.value.credited).toBe(0);
-    expect(host.state.value.honey.toNumber()).toBeCloseTo(60 * 13 * 0.03, 6);
+    // 260 workers, 4 posted on each of the hive's 4 cells.
+    expect(host.state.value.honey.toNumber()).toBeCloseTo(60 * 16 * 0.03, 6);
   });
 
   it('plays a focus session once, as the engine does, not again for the page being open', () => {

@@ -24,7 +24,7 @@ describe('push back (spec 02, The simulation, step 5)', () => {
   it('returns a hive cell whose hold reaches 0 to the shell, at its full hold', () => {
     const s = advance(crafted({ '2,0': { side: 'hive', hold: D(0.1) } }, 0), 1, 'focus');
     expect(s.map.cells['2,0']).toMatchObject({ side: 'shell' });
-    expect(s.map.cells['2,0']!.hold.toNumber()).toBe(675);
+    expect(s.map.cells['2,0']!.hold.toNumber()).toBe(15_680);
     expect(frontWord(s)).toBe('Pushed back');
   });
 
