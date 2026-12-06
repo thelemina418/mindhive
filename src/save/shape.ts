@@ -2,10 +2,10 @@
  * The shape check a loaded save must pass: the state against a fresh
  * `initialState()` (so every cell of the map is present), the habits,
  * history, plan and deeds on their own, since a fresh game has none to
- * compare against, each map cell's side and yield, the hive's life, and the
- * return report's start, which a type alone does not check.
+ * compare against, each map cell's side and yield, the hive's life, the
+ * return report's start and the Grimoire, which a type alone does not check.
  */
-import { initialState, isPlanet, type GameState } from '../engine/engine';
+import { CONCEPTS, FLAGGED, initialState, isPlanet, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -110,6 +110,14 @@ const startFits = (from: unknown): boolean =>
 /** Whether `report` is null or a report whose start, when kept, fits (`startFits`). */
 const reportFits = (report: unknown): boolean => report === null || (isPlain(report) && (report.from === undefined || startFits(report.from)));
 
+/** Whether `grimoire` is the Grimoire's record: entries read, each a concept, and flags, each a flagged concept. */
+const grimoireFits = (grimoire: unknown): boolean =>
+  isPlain(grimoire) &&
+  Array.isArray(grimoire.seen) &&
+  grimoire.seen.every((c) => (CONCEPTS as readonly unknown[]).includes(c)) &&
+  Array.isArray(grimoire.flagged) &&
+  grimoire.flagged.every((c) => (FLAGGED as readonly unknown[]).includes(c));
+
 /** Whether a decoded `state` has a game state's shape. */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
@@ -125,6 +133,7 @@ export function isGameState(state: unknown): state is GameState {
     mapFits(s.map) &&
     hiveFits(s.hive) &&
     reportFits(s.report) &&
+    grimoireFits(s.grimoire) &&
     (s.session.from === null || startFits(s.session.from))
   );
 }

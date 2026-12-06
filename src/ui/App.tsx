@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
-import { goal, showsOpening, waitsFor, type Action, type GameState } from '../engine/engine';
+import { goal, hasUnseen, showsOpening, waitsFor, type Action, type Concept, type GameState } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { inspectorLines, ledgerLines } from './inspect';
@@ -11,10 +11,11 @@ import { SessionBar } from './SessionBar';
 import { Reports } from './ReturnReport';
 import { Opening } from './Opening';
 import { BreatherNote } from './BreatherNote';
+import { Grimoire } from './Grimoire';
 import { listenForSheetDismissal, type BeginDraft } from './BeginFocusDialog';
 
-/** The view on screen: the hive, or the Almanac once disclosed. */
-export type View = 'hive' | 'almanac';
+/** The view on screen: the hive, or the Almanac or the Grimoire once disclosed. */
+export type View = 'hive' | 'almanac' | 'grimoire';
 
 export interface AppProps {
   state: ReadonlySignal<GameState>;
@@ -28,14 +29,14 @@ export interface AppProps {
   saves: { exportText: () => string; importText: (text: string) => true | Refusal; clearSave: () => void };
 }
 
-/** Whether the Almanac is disclosed: once the history holds an entry, an imported save's included. Habits alone do not disclose it. */
+/** Whether the Almanac and the Grimoire are disclosed: once the history holds an entry, an imported save's included. Habits alone do not disclose them. */
 export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
 
 /**
  * The screen, after the Opening has been seen once: the session bar, the
  * ledger with the Goal beneath it, the map of the hive and Lilith with the
  * Inspector beneath it once a cell is clicked, and the Almanac once disclosed,
- * with the save controls in it (spec 03, Disclosure). The save controls also
+ * with the save controls in it, and the Grimoire with it (spec 03, Disclosure). The save controls also
  * take a save exported from the game as built (ADR 0017). Outside tending the
  * hive is on screen, and every tending control is drawn disabled: the map,
  * ledger and Inspector stay live.
@@ -44,6 +45,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const s = state.value;
   // The Begin focus sheet's draft while it is open: UI state, never saved.
   const begin = useSignal<BeginDraft | null>(null);
+  // The Grimoire entry opened: UI state, never saved.
+  const entry = useSignal<Concept | null>(null);
   useEffect(() => listenForSheetDismissal(document, begin), [begin]);
   // The tending controls wait, as the plan does, for the end of focus or a breather.
   const tending = waitsFor(s, 'setPlan') === null;
@@ -77,12 +80,18 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
             <button type="button" disabled={!tending} aria-pressed={screen === 'almanac'} onClick={() => (view.value = 'almanac')}>
               Almanac
             </button>
+            {/* The quiet dot while any entry is unread. */}
+            <button type="button" disabled={!tending} aria-pressed={screen === 'grimoire'} data-unseen={hasUnseen(s) || undefined} onClick={() => (view.value = 'grimoire')}>
+              Grimoire
+            </button>
           </nav>
         )}
       </header>
       <BreatherNote state={s} />
       <Reports state={s} dispatch={dispatch} now={now} />
-      {screen === 'almanac' ? (
+      {screen === 'grimoire' ? (
+        <Grimoire state={s} entry={entry} dispatch={dispatch} now={now} />
+      ) : screen === 'almanac' ? (
         <section class="almanac" aria-label="Almanac">
           <h2 class="visually-hidden">Almanac</h2>
           <AlmanacView state={s} dispatch={dispatch} now={now} localDay={localDayKey} />

@@ -3733,3 +3733,25 @@ The process lesson "one pace runner … consulted, never a gate on commits" hold
 - **The hive stays on screen** under the calm line, as it does in focus: the map is live, the tending controls drawn disabled.
 
 **Pace**: nothing the plain player plays changed (`src/engine/`, `TUNING` and `src/pace/` untouched; the new code is UI and docs), so nothing moved. `npm run measure` was not run: neither the map's drawing nor the host's clock changed.
+
+### #240 Cadence 03: The Grimoire
+
+**Built**
+- **The Grimoire's engine side** (`src/engine/grimoire.ts`): `CONCEPTS` in the Grimoire's order (the Opening, Heart, Bee, Caste, Front, Stall, Deposit, Honey, Shell, Lilith, Focus session, Breather, Habit); `grimoireEntries(state)`, the appeared entries with whether each is read, the Opening first and always read; `hasUnseen`, the quiet dot. Each entry's appearance is derived from state where it can be: Heart, Bee, Caste, Front, Shell and Lilith from the first screen; Honey once above zero; Focus session once one is under way or in the history; Breather likewise; Habit once one is made.
+- **Flagged concepts** (`FLAGGED`, kept in `grimoire.flagged`), recorded by `noteConcepts` at the end of `advance` and `advanceTo`, after the hive has played, so `play` is untouched:
+  - **Stall**: flagged the first time the front reads `Stalled`; the word changes again, and the state keeps no record that it was ever read.
+  - **Deposit**: flagged the first time the hive holds a deposit; a held deposit can be lost back to the shell, so "held now" alone would hide the entry again.
+- **Reading an entry**: the new action `readEntry` (waits for nothing, legal only for a listed, unread entry) adds it to `grimoire.seen`.
+- **The view** (`src/ui/Grimoire.tsx`, from `Grimoire` at `built-final`, sections, counts and the Tree cut; styles in `src/ui/grimoire.css`): the entries by title, each unread one with the quiet dot, and the opened one read in place; the `Grimoire` button joins `Hive` and `Almanac` in `App`'s views (disclosed with the Almanac, after the first session) and carries the dot while any entry is unread. `ENTRIES` holds every entry's words, the Opening's from `OPENING`, Lilith's `Averse to Malkuth` alone.
+- **Save version 6** (`src/save/migrations.ts`): adds `grimoire: { seen: [], flagged: [] }`; the shape check (`src/save/shape.ts`) checks each read entry is a concept and each flag a flagged concept.
+- **Tests**: `src/engine/grimoire.test.ts` (the first screen's entries, reading, Honey, Deposit on seed 4 at 10 minutes, Stall on seed 0 at 42 minutes kept after the word changes at 113, Breather, the order), `src/save/migrations.test.ts` (version 6), `src/ui/grimoire.test.tsx` (disclosure with the Almanac, the list, the dot cleared entry by entry across a reload, the words at most 80 each, the Opening's and Lilith's).
+
+**Improvised**
+- **No diagrams**: no entry in this chunk is clearer with one; the built diagrams drew cut systems.
+- **A migrated save flags nothing**: the first pass of time after loading flags what the hive already shows (a stall under way, a deposit held), so nothing is lost but a stall that ended before the save was migrated.
+- **A stall that begins and ends inside one advance is not flagged**: the flag is read at the end of each advance, which the host runs every frame; a stall the player could not have seen has not appeared in play.
+- **The Grimoire is a tending view**, as the Almanac is: drawn disabled outside tending, its dot on the button meanwhile.
+- **Honey's appearance is derived**: nothing spends honey in this chunk, so above zero stays above zero. A chunk that spends honey must flag it.
+- **The Opening's entry is always read**: its plate was read before the first screen, so it never carries the dot and is never saved.
+
+**Pace**: nothing the hive plays changed (`noteConcepts` runs after `play` and only writes `grimoire.flagged`). `npm run pace -- --hours 40` prints the same report as #237: first ground 0:04:57, the front first stalls 0:42:00, ground changed hands each hour 7 · 2 · 4 · 3 · 0 …, every target met, tending never changed the game. `npm run measure` was not run: neither the map's drawing nor the host's clock changed.
