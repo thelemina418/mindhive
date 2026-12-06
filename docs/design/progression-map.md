@@ -4,7 +4,7 @@ The macro shape of the rewrite. The numbers are targets for the pace runner, not
 
 ## Pacing law
 
-Cost grows faster than production. Within an **attempt** (from the bivouac to the next swarm), no **flat stretch** lasts longer than 3 credited hours. When the pace runner finds one, the fix is something new to reach, never a flatter cost curve. A stall is allowed to last longer than 3 hours: a stalled attempt must still reach something new inside every 3 hours, such as a strength tier, a deployment, a deposit taken or a planet option.
+Cost grows faster than production. Within an **attempt** (from the bivouac to the next swarm), no **flat stretch** lasts longer than 3 credited hours. When the pace runner finds one, the fix is something new to reach, never a flatter cost curve. A stall is allowed to last longer than 3 hours: a stalled attempt must still reach something new inside every 3 hours. Something new is a ground event: a deployment, a deposit taken, a new depth reached or a shell falling. A strength level bought is not, so honey alone can't hide a flat stretch.
 
 ## What pays for what
 

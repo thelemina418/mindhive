@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { acted, focusing, hiddenAt } from '../engine/cadence.test-helper';
-import { advanceTo, DEFAULT_ORDERS, DEFAULT_PLAN, deploySite, isSession, type GameState } from '../engine/engine';
-import { backToTending, MILESTONES, runPace } from './run';
+import { advanceTo, DEFAULT_ORDERS, DEFAULT_PLAN, deploySite, depthOf, fallen, isSession, LILITH_HEART, mapCells, type GameState } from '../engine/engine';
+import { crafted } from '../engine/ground.test-helper';
+import { D } from '../engine/num';
+import { findGaps } from './gaps';
+import { backToTending, couldAfford, groundEvents, MILESTONES, runPace } from './run';
 
 const MIN = 60 * 1000;
 
@@ -51,7 +54,7 @@ describe('the plain player builds (spec 04, Pace runner)', () => {
   });
 
   it('times its first deployment and its first deposit taken against the first session', () => {
-    expect(MILESTONES.map((m) => [m.id, m.label, m.target]).slice(2)).toEqual([
+    expect(MILESTONES.map((m) => [m.id, m.label, m.target]).slice(2, 4)).toEqual([
       ['first-deployment', 'First deployment', 'within the first session'],
       ['first-deposit', 'First deposit taken', 'within the first session'],
     ]);
@@ -68,5 +71,87 @@ describe('the plain player builds (spec 04, Pace runner)', () => {
   it('counts, for each credited hour, the tendings in which its move changed the fort’s cell', () => {
     expect(report.fortMoves).toHaveLength(3);
     expect(report.fortMoves.every((n) => Number.isInteger(n) && n >= 0)).toBe(true);
+  });
+});
+
+/** A game (seed 5) in which the hive holds every cell but Lilith's heart, struck down to a hold of 1: she falls in the first second struck. */
+const lastCell = (): GameState => {
+  const cells = Object.fromEntries(mapCells().map(({ key }) => [key, key === LILITH_HEART ? { hold: D(1) } : { side: 'hive' as const, yield: 1 as const }]));
+  return crafted(cells, 400);
+};
+
+describe('the pace runner times Lilith’s fall (spec 05, Pace runner)', () => {
+  it('names it against its target of about 3 credited hours', () => {
+    expect(MILESTONES.find((m) => m.id === 'lilith-falls')).toMatchObject({ label: 'Lilith falls', target: '2:30 to 3:30' });
+  });
+
+  it('ends the run at the fall: the attempt is over', () => {
+    const report = runPace(10, lastCell());
+    expect(fallen(report.state)).toBe(true);
+    const fall = report.reached.find((m) => m.id === 'lilith-falls')!;
+    expect(fall.hours * 3600).toBeLessThan(5);
+    expect(report.credited).toBe(fall.hours);
+    expect(report.sessions).toBe(0);
+  });
+});
+
+describe('the pace runner counts ground events toward flat stretches (spec 05, Pace runner)', () => {
+  const report = runPace(2.5);
+  const named = (label: string) => report.events.filter((e) => e.label === label);
+
+  it('counts every deployment, not only the first', () => {
+    const { comb, fort } = report.state.hive.deployed;
+    expect(comb + fort).toBeGreaterThan(1);
+    expect(named('Deployment')).toHaveLength(comb + fort);
+  });
+
+  it('counts every deposit taken, not only the first', () => {
+    const first = report.reached.find((m) => m.id === 'first-deposit')!;
+    expect(named('Deposit taken')[0]!.hours).toBe(first.hours);
+    expect(named('Deposit taken').length).toBeGreaterThanOrEqual(Object.values(report.state.map.cells).filter((c) => c.side === 'hive' && c.yield > 1).length);
+  });
+
+  it('counts each new depth once, the first time the hive holds a cell of it', () => {
+    const depths = report.events.filter((e) => e.label.startsWith('Depth ')).map((e) => e.label);
+    const deepest = Math.max(...Object.keys(report.state.map.cells).filter((k) => report.state.map.cells[k]!.side === 'hive').map(depthOf));
+    expect(depths).toEqual(Array.from({ length: deepest - 1 }, (_, i) => `Depth ${i + 2} reached`));
+  });
+
+  it('times them in order, within the run', () => {
+    const hours = report.events.map((e) => e.hours);
+    expect(hours).toEqual([...hours].sort((a, b) => a - b));
+    expect(hours.every((h) => h > 0 && h <= report.credited)).toBe(true);
+  });
+
+  it('judges flat stretches between them as between milestones', () => {
+    const longer = runPace(4);
+    // The milestones alone leave the first stall (0:42:00) to the run's end, over 3 hours (it ends at 4:10:00); depth 3, reached at about 1:32:00, breaks it.
+    expect(findGaps(longer.reached, longer.credited)).not.toEqual([]);
+    expect(longer.gaps).toEqual([]);
+  });
+
+  it('doesn’t count a strength level bought', () => {
+    const tending = report.state;
+    expect(tending.honey.gte(500)).toBe(true);
+    expect(groundEvents(tending, acted(tending, { type: 'buyLevel', kind: 'stingers', at: tending.clock! }), 2.5)).toEqual([]);
+  });
+});
+
+describe('the pace runner counts the levels a tending could afford (spec 05, Pace runner)', () => {
+  const report = runPace(2.5);
+  const withHoney = (honey: number): GameState => ({ ...report.state, honey: D(honey) });
+
+  it('counts the purchases the honey covers, bought cheapest first', () => {
+    // Stingers cost 500, then 1 250, then 3 125 honey.
+    expect(couldAfford(withHoney(499))).toBe(0);
+    expect(couldAfford(withHoney(1749))).toBe(1);
+    expect(couldAfford(withHoney(1750))).toBe(2);
+    expect(couldAfford(withHoney(4875))).toBe(3);
+  });
+
+  it('counts it in each tending, and buys nothing', () => {
+    expect(report.afford).toHaveLength(report.sessions);
+    expect(report.afford.every((n) => Number.isInteger(n) && n >= 0)).toBe(true);
+    expect(report.state.strength.levels.stingers).toBe(0);
   });
 });
