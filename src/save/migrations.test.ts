@@ -112,9 +112,9 @@ describe('version 5 of the save: the return report', () => {
   it('counts the ground beyond the starting ground as taken, none lost, and no fall while Lilith stands', () => {
     const ended = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     const loaded = createSaveStore(fakeStorage({ [KEY]: v4(ended) })).load()!;
-    // From a new game (seed 0) a 50-minute session takes 7 cells.
+    // From a new game (seed 0) a 50-minute session takes 31 cells.
     // Version 7 counts nothing deployed before it (spec 04).
-    expect(loaded.hive).toEqual({ ...ended.hive, soldierBrood: Math.floor(Math.floor(ended.hive.brood) * 0.35), cellsTaken: 7, cellsLost: 0, fellAt: null, deployed: { comb: 0, fort: 0 }, buildingsLost: { comb: 0, fort: 0 } });
+    expect(loaded.hive).toEqual({ ...ended.hive, soldierBrood: Math.floor(Math.floor(ended.hive.brood) * 0.35), cellsTaken: 31, cellsLost: 0, fellAt: null, deployed: { comb: 0, fort: 0 }, buildingsLost: { comb: 0, fort: 0 } });
   });
 
   it('keeps a report as its header and the breather it banked, and a session under way with no start', () => {
@@ -187,8 +187,8 @@ const v6 = (state: GameState) => {
 
 describe('version 7 of the save: the orders', () => {
   it('migrates a version 6 save to the default orders, its bees cast as they were', () => {
-    // Five minutes: short of the first comb's honey, as a version 6 game never deployed.
-    const ended = acted(advanceTo(focusing(50), 5 * MIN), { type: 'endFocus', at: 5 * MIN });
+    // Three minutes: short of the first comb's honey, as a version 6 game never deployed.
+    const ended = acted(advanceTo(focusing(50), 3 * MIN), { type: 'endFocus', at: 3 * MIN });
     const loaded = createSaveStore(fakeStorage({ [KEY]: v6(ended) })).load()!;
     expect(loaded.orders).toEqual({ soldiers: 35, push: 'wide', rally: null });
     // Chunk 03's castes: soldiers the floor of 35% of the whole bees.
@@ -233,15 +233,17 @@ describe('version 7 of the save: the orders', () => {
 
 describe('version 7 of the save: the buildings', () => {
   it('migrates a version 6 save to the default plan at its first kind, no buildings and nothing deployed', () => {
-    const ended = acted(advanceTo(focusing(50), 5 * MIN), { type: 'endFocus', at: 5 * MIN });
+    const ended = acted(advanceTo(focusing(50), 3 * MIN), { type: 'endFocus', at: 3 * MIN });
     const loaded = createSaveStore(fakeStorage({ [KEY]: v6(ended) })).load()!;
     expect(loaded.buildPlan).toEqual({ kinds: ['comb', 'fort', 'comb'], next: 0 });
     expect(loaded.buildings).toEqual({});
     expect(loaded.hive.deployed).toEqual({ comb: 0, fort: 0 });
     expect(loaded.hive.buildingsLost).toEqual({ comb: 0, fort: 0 });
-    // The report owed keeps its start, which reads nothing deployed or lost.
+    // The report owed keeps its start, which reads nothing deployed or lost. Its bees line is left out:
+    // the orders' migration casts the bees afresh (above), which can move the whole bees by one.
     expect(loaded.report).toEqual(ended.report);
-    expect(returnReport(loaded)).toEqual(returnReport(ended));
+    const unlessBees = (s: GameState) => returnReport(s).filter((l) => l.kind !== 'bees');
+    expect(unlessBees(loaded)).toEqual(unlessBees(ended));
   });
 
   it('round-trips the buildings, the plan’s progress and the deployments exactly', () => {
@@ -294,16 +296,18 @@ describe('version 8 of the save: strength', () => {
   });
 
   it('round-trips the levels held exactly', () => {
-    const at = 50 * MIN;
-    const state = acted(saved(50), { type: 'buyLevel', kind: 'stingers', at }, { type: 'buyLevel', kind: 'stingers', at });
+    // Two hours saved, 58 513 honey, cover stingers' first two levels (10 000 and 30 000).
+    const at = 120 * MIN;
+    const state = acted(saved(120), { type: 'buyLevel', kind: 'stingers', at }, { type: 'buyLevel', kind: 'stingers', at });
     expect(state.strength.levels.stingers).toBe(2);
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
   it('round-trips the allowance points bought exactly', () => {
-    const at = 50 * MIN;
-    const state = acted(saved(50), { type: 'buyPoint', at });
+    // 130 minutes saved, 66 117 honey, cover the first point (60 000).
+    const at = 130 * MIN;
+    const state = acted(saved(130), { type: 'buyPoint', at });
     expect(state.strength.points).toBe(1);
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });

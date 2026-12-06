@@ -1,0 +1,109 @@
+/**
+ * The plain player's cycle (spec 03 to spec 05, Pace runner): a session, its
+ * breather, and tending. The pace run plays it, and so does each copy the
+ * plain player plays forward before it buys (`buy.ts`).
+ */
+import { apply, deploySite, isSession, strengthReadout, type Action, type GameState } from '../engine/engine';
+
+/** One focus session of the plain player: 50 minutes, fully visible (all trusted). */
+export const FOCUS_MINUTES = 50;
+/** Wall-clock time the player spends tending. Tending is frozen, so it only moves the clock. */
+export const TENDING_SECONDS = 5 * 60;
+
+/** Applies `action`, throwing when the engine refuses it: the plain player only plays what it may. */
+export function act(state: GameState, action: Action): GameState {
+  const next = apply(state, action);
+  if (next === state) throw new Error(`pace: ${action.type} refused`);
+  return next;
+}
+
+/**
+ * The plain player's way back to tending after a session or breather ends:
+ * the honesty report answered `Working` if one is owed, then the return
+ * report closed with `Tend`.
+ */
+export function backToTending(state: GameState, at: number): GameState {
+  const answered = state.honesty ? act(state, { type: 'answerHonesty', working: true, at }) : state;
+  return answered.report ? act(answered, { type: 'dismiss', at }) : answered;
+}
+
+/**
+ * The plain player's tending (spec 04, Pace targets): it keeps default orders
+ * and the default plan, and moves each fort to the cell `deploySite` gives a
+ * fort once that fort is taken away (the free hive front cell where push back
+ * is hardest), when that isn't the fort's own. Returns the state and whether
+ * a fort moved.
+ */
+export function tend(state: GameState, at: number): { state: GameState; moved: boolean } {
+  let moved = false;
+  for (const [from, kind] of Object.entries(state.buildings)) {
+    if (kind !== 'fort') continue;
+    const away = Object.fromEntries(Object.entries(state.buildings).filter(([key]) => key !== from));
+    const to = deploySite({ ...state, buildings: away }, 'fort');
+    if (to === null || to === from) continue;
+    state = act(state, { type: 'moveBuilding', from, to, at });
+    moved = true;
+  }
+  return { state, moved };
+}
+
+/** What a purchase buys: a kind's next level, or the next allowance point. */
+export type Bought = 'brood' | 'stingers' | 'wax' | 'point';
+
+/** A purchase on sale: what it buys, its price in honey, whether the honey covers it, and the action that buys it. */
+export interface Purchase {
+  readonly what: Bought;
+  readonly price: number;
+  readonly affordable: boolean;
+  readonly action: Action;
+}
+
+/**
+ * What tending may buy now, from `strengthReadout` (spec 05, Engine): each
+ * kind's next level, then the next allowance point. Every purchase the
+ * readout offers belongs here, so the could-afford count and the plain
+ * player's buying see them all.
+ */
+export function purchases(state: GameState): Purchase[] {
+  const at = state.clock!;
+  const { kinds, point } = strengthReadout(state);
+  return [
+    ...kinds.map(({ kind, price, affordable }): Purchase => ({ what: kind, price, affordable, action: { type: 'buyLevel', kind, at } })),
+    { what: 'point', price: point.price, affordable: point.affordable, action: { type: 'buyPoint', at } },
+  ];
+}
+
+/** Plays `state` to wall-clock `to`, or stops short of it; the cycle stops wherever a walk does. */
+export type Walk = (state: GameState, to: number) => GameState;
+
+/** Where a cycle left the game: its state and clock, whether the session ended and a breather was played out, and whether a walk stopped short. */
+export interface Cycled {
+  readonly state: GameState;
+  readonly at: number;
+  readonly session: boolean;
+  readonly breather: boolean;
+  readonly stopped: boolean;
+}
+
+/**
+ * From tending at `at`: a 50-minute session on the next habit in rotation,
+ * ended at its plan, the way back to tending (`backToTending`), then the
+ * banked breather in full and the way back again. Each stretch is played by
+ * `walk`; when one stops short, so does the cycle.
+ */
+export function sessionAndBreather(state: GameState, at: number, walk: Walk): Cycled {
+  const habits = state.habits.filter((h) => !h.archived);
+  const habit = habits.length ? habits[state.history.filter(isSession).length % habits.length]!.id : null;
+  state = act(state, { type: 'beginFocus', habit, minutes: FOCUS_MINUTES, at });
+  at += FOCUS_MINUTES * 60 * 1000;
+  state = walk(state, at);
+  if (state.clock! < at) return { state, at: state.clock!, session: false, breather: false, stopped: true };
+  // Overrun is on by default: the plain player ends its session at the plan.
+  state = backToTending(act(state, { type: 'endFocus', at }), at);
+  if (state.banked === null) return { state, at, session: true, breather: false, stopped: false };
+  state = act(state, { type: 'takeBreather', at });
+  at += state.breather!.length * 1000;
+  state = walk(state, at);
+  if (state.clock! < at) return { state, at: state.clock!, session: true, breather: false, stopped: true };
+  return { state: backToTending(state, at), at, session: true, breather: true, stopped: false };
+}

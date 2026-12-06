@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { acted, focusing, hiddenAt } from '../engine/cadence.test-helper';
-import { advanceTo, DEFAULT_ORDERS, DEFAULT_PLAN, deploySite, depthOf, fallen, isSession, LILITH_HEART, mapCells, type GameState } from '../engine/engine';
+import { advanceTo, initialState, DEFAULT_ORDERS, DEFAULT_PLAN, deploySite, depthOf, fallen, isSession, LILITH_HEART, mapCells, type GameState } from '../engine/engine';
 import { crafted } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
-import { findGaps } from './gaps';
+import { findGaps, stretches, type Point } from './gaps';
 import { backToTending, couldAfford, groundEvents, MILESTONES, runPace } from './run';
 
 const MIN = 60 * 1000;
@@ -124,41 +124,55 @@ describe('the pace runner counts ground events toward flat stretches (spec 05, P
   });
 
   it('judges flat stretches between them as between milestones', () => {
-    const longer = runPace(4);
-    // The milestones alone leave the first stall (0:42:00) to the run's end, over 3 hours (it ends at 4:10:00); depth 3, reached at about 1:32:00, breaks it.
-    expect(findGaps(longer.reached, longer.credited)).not.toEqual([]);
-    expect(longer.gaps).toEqual([]);
+    const longest = (points: readonly Point[]) => Math.max(...stretches(points, report.credited).map((g) => g.to.hours - g.from.hours));
+    const timeline = [...report.reached, ...report.events].sort((a, b) => a.hours - b.hours);
+    // The milestones alone leave the first deposit (0:07:30) to the first stall (2:17:00); the deployments, deposits and depths between break it.
+    expect(longest(timeline)).toBeLessThan(longest(report.reached));
+    expect(report.gaps).toEqual(findGaps(timeline, report.credited));
   });
 
   it('doesn’t count a strength level bought', () => {
-    const tending = report.state;
-    expect(tending.honey.gte(500)).toBe(true);
+    const tending = { ...report.state, honey: D(1e6) };
     expect(groundEvents(tending, acted(tending, { type: 'buyLevel', kind: 'stingers', at: tending.clock! }), 2.5)).toEqual([]);
   });
 });
 
 describe('the pace runner counts the levels a tending could afford (spec 05, Pace runner)', () => {
   const report = runPace(2.5);
-  const withHoney = (honey: number): GameState => ({ ...report.state, honey: D(honey) });
+  // A fresh hive in tending, holding no levels, with a crafted purse.
+  const withHoney = (honey: number): GameState => ({ ...advanceTo(initialState(), 0), honey: D(honey) });
 
   it('counts the purchases the honey covers, bought cheapest first', () => {
-    // Cheapest first: stingers 500, wax 500, brood 600, then stingers 1 250, wax 1 250, then brood 1 500 and the allowance point 1 500.
-    expect(couldAfford(withHoney(499))).toBe(0);
-    expect(couldAfford(withHoney(999))).toBe(1);
-    expect(couldAfford(withHoney(1000))).toBe(2);
-    expect(couldAfford(withHoney(1599))).toBe(2);
-    expect(couldAfford(withHoney(1600))).toBe(3);
-    expect(couldAfford(withHoney(2849))).toBe(3);
-    expect(couldAfford(withHoney(2850))).toBe(4);
-    expect(couldAfford(withHoney(5600))).toBe(6);
-    expect(couldAfford(withHoney(7099))).toBe(6);
-    expect(couldAfford(withHoney(7100))).toBe(7);
+    // Cheapest first: stingers 10 000, then brood, stingers and wax at 30 000 each, then the allowance point 60 000, then brood, stingers and wax at 90 000.
+    expect(couldAfford(withHoney(9999))).toBe(0);
+    expect(couldAfford(withHoney(10000))).toBe(1);
+    expect(couldAfford(withHoney(39999))).toBe(1);
+    expect(couldAfford(withHoney(40000))).toBe(2);
+    expect(couldAfford(withHoney(100000))).toBe(4);
+    expect(couldAfford(withHoney(159999))).toBe(4);
+    expect(couldAfford(withHoney(160000))).toBe(5);
+    expect(couldAfford(withHoney(340000))).toBe(7);
+    expect(couldAfford(withHoney(429999))).toBe(7);
+    expect(couldAfford(withHoney(430000))).toBe(8);
   });
 
-  it('counts it in each tending, and buys nothing', () => {
+  it('counts it in each tending, before the plain player buys', () => {
     expect(report.afford).toHaveLength(report.sessions);
     expect(report.afford.every((n) => Number.isInteger(n) && n >= 0)).toBe(true);
-    expect(report.state.strength.levels.stingers).toBe(0);
-    expect(report.state.strength.points).toBe(0);
+    // No tending buys more than its honey could afford.
+    expect(report.buys.every((b, i) => b.length <= report.afford[i]!)).toBe(true);
+  });
+});
+
+describe('the plain player buys strength in each tending (spec 05, Pace runner)', () => {
+  const report = runPace(2.5);
+
+  it('records what each tending bought, at most two, and every level held was bought so', () => {
+    expect(report.buys).toHaveLength(report.sessions);
+    expect(report.buys.every((b) => b.length <= 2)).toBe(true);
+    const { levels, points } = report.state.strength;
+    const count = (what: string) => report.buys.flat().filter((b) => b === what).length;
+    expect([levels.brood, levels.stingers, levels.wax, points]).toEqual([count('brood'), count('stingers'), count('wax'), count('point')]);
+    expect(report.buys.flat().length).toBeGreaterThan(0);
   });
 });

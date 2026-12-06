@@ -11,8 +11,8 @@ const MIN = 60_000;
 /** `state`'s focus session played to `minutes` and ended there. */
 const ended = (state: GameState, minutes: number): GameState => acted(advanceTo(state, minutes * MIN), { type: 'endFocus', at: minutes * MIN });
 
-/** `saved()`'s 3,694 honey, planned with combs alone, in a second focus session begun at 50 minutes. */
-const SAVED = 50;
+/** `saved(15)`'s 1,242 honey, planned with combs alone, in a second focus session begun at 15 minutes. */
+const SAVED = 15;
 const rich = (): GameState => acted(planned(saved(SAVED), ['comb'], SAVED * MIN), { type: 'beginFocus', habit: 'h1', minutes: 50, at: SAVED * MIN });
 
 describe('the return report’s deployments (spec 04, Settled)', () => {
@@ -20,7 +20,8 @@ describe('the return report’s deployments (spec 04, Settled)', () => {
     const s = ended(focusing(50), 50);
     const lines = returnReport(s);
     expect(lines.find((l) => l.kind === 'deployed')).toEqual({ kind: 'deployed', name: 'Deployed', value: '2', detail: 'comb · fort' });
-    expect(lines.map((l) => l.kind)).toEqual(['header', 'ground', 'deposits', 'deployed', 'honey', 'bees', 'lilith', 'stall', 'banked']);
+    // The front doesn't stall in the first session, so the report has no stall line.
+    expect(lines.map((l) => l.kind)).toEqual(['header', 'ground', 'deposits', 'deployed', 'honey', 'bees', 'lilith', 'banked']);
   });
 
   it('names a kind deployed more than once with its count', () => {
@@ -29,13 +30,14 @@ describe('the return report’s deployments (spec 04, Settled)', () => {
   });
 
   it('shows honey spent past what was made as a fall', () => {
-    // Three combs, 450 honey, in a minute that makes about 250 with them.
+    // Three combs, 450 honey, in a minute that makes about 290 with them.
     const s = ended(rich(), SAVED + 1);
-    expect(returnReport(s).find((l) => l.kind === 'honey')?.value).toMatch(/^-2\d\d$/);
+    expect(returnReport(s).find((l) => l.kind === 'honey')?.value).toMatch(/^-1\d\d$/);
   });
 
   it('leaves the lines out when nothing deployed or was lost', () => {
-    const s = ended(focusing(50), 5);
+    // The plan's comb deploys at about 4 minutes; at 3 nothing has.
+    const s = ended(focusing(50), 3);
     expect(returnReport(s).map((l) => l.kind)).not.toContain('deployed');
     expect(returnReport(s).map((l) => l.kind)).not.toContain('buildingsLost');
   });
