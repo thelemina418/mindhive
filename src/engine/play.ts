@@ -13,7 +13,7 @@ import { castes, harvestOrder, harvestRate, hatchRate, hatchSoldiers } from './h
 import { fallen, fortRecovery, frontOf, hiveFrontOf, hiveRecovery, pushedOn, pushKey, shellRecovery, standsFast, strikableFront, strikeOn, type FrontCell, type PushKey } from './front';
 import { depthOf, fullShellHold, LILITH_HEART, type Cell } from './map';
 import { TUNING } from './tuning';
-import type { BuildingKind, GameState } from './state';
+import type { Buildings, GameState } from './state';
 
 const STEP_MS = 1000;
 
@@ -47,7 +47,7 @@ function shellCells(cells: Readonly<Record<string, Cell>>): ShellCell[] {
 }
 
 /** The hive cells a play works on: its front, and every hive cell recovering. */
-function hiveCells(cells: Readonly<Record<string, Cell>>, onFront: ReadonlySet<string>, buildings: Readonly<Record<string, BuildingKind>>): HiveCell[] {
+function hiveCells(cells: Readonly<Record<string, Cell>>, onFront: ReadonlySet<string>, buildings: Buildings): HiveCell[] {
   const out: HiveCell[] = [];
   for (const [key, cell] of Object.entries(cells)) {
     if (cell.side !== 'hive') continue;
@@ -113,8 +113,8 @@ export function play(state: GameState, seconds: number): GameState {
   // The push's key for each cell worth striking, kept with it: the deposits' depend on the ground.
   let by: PushKey = () => 0;
   const arm = (): void => {
-    const byKey = new Map(worked.map((c) => [c.key, c]));
-    strikable = strikableFront(cells, soldiers, (key) => byKey.get(key)!, buildings);
+    const onKey = new Map(worked.map((c) => [c.key, c]));
+    strikable = strikableFront(cells, soldiers, (key) => onKey.get(key)!, buildings);
     const key = pushKey(cells, state.orders.push, state.orders.rally);
     const keys = new Map(strikable.map((c) => [c.key, key(c.key)]));
     by = (k) => keys.get(k)!;

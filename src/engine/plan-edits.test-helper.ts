@@ -1,5 +1,6 @@
 /** Test helper: build plans written through the plan's own edits. */
-import { acted } from './cadence.test-helper';
+import { acted, habited } from './cadence.test-helper';
+import { advanceTo } from './engine';
 import type { Action, BuildingKind, GameState } from './engine';
 
 /** `state`, in tending, with its build plan emptied and `kinds` added in order, marked at its first. */
@@ -13,3 +14,13 @@ export const planned = (state: GameState, kinds: readonly BuildingKind[], at = 0
 /** `state`, planned with `kinds`, in a focus session on h1 for `minutes` begun at 0. */
 export const focusingPlanned = (state: GameState, kinds: readonly BuildingKind[], minutes: number): GameState =>
   acted(planned(state, kinds), { type: 'beginFocus', habit: 'h1', minutes, at: 0 });
+
+/**
+ * A fresh game's first focus session of `minutes` played on an emptied plan,
+ * ended and dismissed: in tending, nothing built, its honey saved (3,694
+ * after 50 minutes) for a plan added afterwards to spend.
+ */
+export function saved(minutes = 50): GameState {
+  const at = minutes * 60_000;
+  return acted(advanceTo(focusingPlanned(habited(), [], minutes), at), { type: 'endFocus', at }, { type: 'dismiss', at });
+}

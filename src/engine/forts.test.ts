@@ -3,6 +3,7 @@ import { acted } from './cadence.test-helper';
 import { advance, allowance, deploySite, strikes, type GameState } from './engine';
 import { D } from './num';
 import { crafted } from './ground.test-helper';
+import { planned } from './plan-edits.test-helper';
 
 describe('a fort at work (spec 04, Buildings)', () => {
   it('quickens recovery ×4 on its cell and the held cells beside it', () => {
@@ -34,15 +35,13 @@ describe('a fort at work (spec 04, Buildings)', () => {
 
 describe('buildings lost with their ground (spec 04, Buildings)', () => {
   // No bees: 2,0 recovers 0.3/s against 2.818/s of push, so at hold 0.1 it is lost in the first step.
-  // The fort on 1,-1 is not beside it, and spends the allowance with the comb.
-  const losing = (hold: number): GameState => ({
-    ...crafted({ '2,0': { side: 'hive', hold: D(hold) } }, 0),
-    buildings: { '2,0': 'comb', '1,-1': 'fort' },
-    buildPlan: { kinds: ['comb'], next: 0 },
-  });
+  // The fort on 1,-1 is not beside it, and spends the allowance with the comb. A hand-made front and its
+  // buildings, which no play reaches; the plan, `comb` alone unless given, is set by its own edits.
+  const losing = (hold: number, kinds: readonly ('comb' | 'fort')[] = ['comb']): GameState =>
+    planned({ ...crafted({ '2,0': { side: 'hive', hold: D(hold) } }, 0), buildings: { '2,0': 'comb', '1,-1': 'fort' } }, kinds);
 
   it('loses the building, counted by kind, and frees its points', () => {
-    const s = advance({ ...losing(0.1), buildPlan: { kinds: [], next: 0 } }, 1, 'focus');
+    const s = advance(losing(0.1, []), 1, 'focus');
     expect(s.map.cells['2,0']!.side).toBe('shell');
     expect(s.buildings).toEqual({ '1,-1': 'fort' });
     expect(s.hive.buildingsLost).toEqual({ comb: 1, fort: 0 });

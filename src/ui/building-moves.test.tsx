@@ -4,7 +4,7 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
-import { advanceTo, allowance, apply, type GameState } from '../engine/engine';
+import { advanceTo, allowance, apply, HEART, type GameState } from '../engine/engine';
 import { acted, focusing } from '../engine/cadence.test-helper';
 import { inspectorLines } from './inspect';
 
@@ -106,6 +106,18 @@ describe('moving and taking down from the Inspector (spec 04, UI)', () => {
     expect(allowance(app.host.state.value)).toEqual({ used: 1, total: 3 });
     expect(marks(app)).toEqual({ '-1,2': 'comb' });
     expect(actions(app)).toEqual(['Rally here']);
+  });
+
+  it('draws Move disabled when no move is permitted: every held cell but the Heart built on', async () => {
+    // Past the allowance, a shape play can't reach: a building on every held cell but the Heart.
+    const s = tended();
+    const held = Object.keys(s.map.cells).filter((key) => key !== HEART && s.map.cells[key]!.side === 'hive');
+    const full = { ...s, buildings: Object.fromEntries(held.map((key) => [key, 'comb' as const])) };
+    const app = play(full, AT);
+    await click(app, cell(app, '0,1'));
+    expect(action(app, 'Move')?.hasAttribute('disabled')).toBe(true);
+    await click(app, action(app, 'Move'));
+    expect(action(app, 'Move')?.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('offers neither in focus', async () => {

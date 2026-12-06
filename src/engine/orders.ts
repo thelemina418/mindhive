@@ -7,7 +7,7 @@ import { depthOf } from './map';
 import { strikes } from './hive';
 import { perSecond } from './num';
 import { rallyReadout } from './rally';
-import { PUSHES, type GameState, type Push } from './state';
+import { PUSHES, type GameState, type OrderReadout, type Push } from './state';
 
 /** The caste mix's step, in whole percent. */
 export const SHARE_STEP = 5;
@@ -26,13 +26,6 @@ export const setCastes = (state: GameState, soldiers: number): GameState => ({ .
 
 /** `state` with the push set. */
 export const setPush = (state: GameState, push: Push): GameState => ({ ...state, orders: { ...state.orders, push } });
-
-/** One order as a readout: its name, its setting and its effect (null when it has none: `Rally · none`). */
-export interface OrderReadout {
-  readonly name: string;
-  readonly value: string;
-  readonly effect: string | null;
-}
 
 /**
  * The orders' readouts (spec 04, Orders): the caste mix with the strike per

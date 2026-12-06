@@ -2,7 +2,7 @@
  * A building's mark on its cell (spec 04, UI): gold line, no hue, each kind
  * its own shape. The comb is three small hexes, a piece of honeycomb, in the
  * cell's lower right, clear of a deposit's hatches and the rally marker;
- * the fort a battlemented wall with a gate, in the same place.
+ * the fort a small crenellated keep with a gate, in the same place.
  * `data-building` names the kind; while it engraves itself, `data-engraving`
  * names it too, and its lines draw in (buildings.css). Never a `notch`.
  */
@@ -18,7 +18,7 @@ const hexAt = (x: number, y: number, r: number): string =>
 /** The comb's three hexes, side by side as honeycomb lies. */
 const COMB = [hexAt(1.6, 4.2, 1.5), hexAt(4.2, 4.2, 1.5), hexAt(2.9, 1.95, 1.5)];
 
-/** The fort's wall, three merlons on top, and its gate. */
+/** The fort's keep, three merlons on top, and its gate. */
 const FORT = ['0.9,5.2 0.9,1 1.8,1 1.8,2 2.25,2 2.25,1 3.15,1 3.15,2 3.6,2 3.6,1 4.5,1 4.5,5.2', '2.15,5.2 2.15,3.8 3.25,3.8 3.25,5.2'];
 
 /** Each kind's lines. */

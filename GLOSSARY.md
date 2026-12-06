@@ -51,7 +51,7 @@ The one cell the player marks in tending. Soldiers favour the front near it, and
 _Avoid_: Waypoint, flag, target, pin
 
 **Building**:
-A structure on one cell that strengthens what happens on that cell. It is not an actor: bees act, buildings strengthen.
+Something the hive raises on one cell that strengthens what happens on that cell. It is not an actor: bees act, buildings strengthen.
 _Avoid_: Tower, structure, module, glyph
 
 **Comb**:

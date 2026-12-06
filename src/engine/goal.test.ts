@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { goal, initialState, LILITH_HEART } from './engine';
+import { advanceTo, goal, initialState, LILITH_HEART } from './engine';
+import { acted, focusing } from './cadence.test-helper';
 import { crafted } from './ground.test-helper';
+
+const AT = 50 * 60_000;
 
 describe('the Goal (spec 03, The Goal)', () => {
   it('names Lilith’s heart while she stands, once a comb stands on a deposit', () => {
     expect(goal(initialState(5))).toBe('Deploy a comb on a deposit');
-    expect(goal({ ...crafted({ '1,0': { yield: 4 } }), buildings: { '1,0': 'comb' } })).toBe("Take Lilith's heart");
+    // The first session's comb stands on plain ground at -1,2; moved onto the ×4 deposit taken at 2,0, it does.
+    const tended = acted(advanceTo(focusing(50), AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT });
+    expect(goal(tended)).toBe('Deploy a comb on a deposit');
+    expect(goal(acted(tended, { type: 'moveBuilding', from: '-1,2', to: '2,0', at: AT }))).toBe("Take Lilith's heart");
   });
 
   it('says she has fallen once the hive holds her heart', () => {

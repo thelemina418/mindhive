@@ -5,10 +5,9 @@
  */
 import { distance, fullShellHold, HEART, LILITH_HEART, depthOf, neighbours, type Cell } from './map';
 import { TUNING } from './tuning';
-import type { BuildingKind, GameState, Push } from './state';
+import type { Buildings, GameState, Push } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
-type Buildings = Readonly<Record<string, BuildingKind>>;
 
 /** The front in `cells`: every shell cell beside a hive cell, by key. */
 export function frontOf(cells: Cells): string[] {
@@ -23,7 +22,8 @@ export function frontOf(cells: Cells): string[] {
 /** The front now. */
 export const front = (state: GameState): string[] => frontOf(state.map.cells);
 
-const byKey = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+/** Cell keys in order, as a sort's comparison: the tie-break every ranking ends on. */
+export const byKey = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 /** A front cell as the strike ranks it: by depth, then by hold, a plain number. */
 export interface FrontCell {

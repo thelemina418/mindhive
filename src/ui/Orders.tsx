@@ -7,6 +7,7 @@
  * focus; the readouts stay live.
  */
 import { ordersReadout, permits, PUSHES, SHARE_STEP, type Action, type GameState, type Intent, type OrderReadout } from '../engine/engine';
+import { sender } from './send';
 
 export interface OrdersProps {
   state: GameState;
@@ -31,9 +32,7 @@ function Readout({ r }: { r: OrderReadout }) {
 
 export function Orders({ state: s, dispatch, now }: OrdersProps) {
   const r = ordersReadout(s);
-  const send = (intent: Intent) => {
-    if (permits(s, intent) === true) dispatch({ ...intent, at: now() } as Action);
-  };
+  const send = sender(s, dispatch, now);
   const share = (soldiers: number): Intent => ({ type: 'setCastes', soldiers });
   const fewer = share(s.orders.soldiers - SHARE_STEP);
   const more = share(s.orders.soldiers + SHARE_STEP);

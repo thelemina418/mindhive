@@ -3,12 +3,10 @@
  * tending. Soldiers favour front cells near it (its pull is in `pushKey`),
  * and deployment breaks its ties toward it. Pure.
  */
-import { front } from './front';
+import { byKey, front } from './front';
 import { depthOf, distance } from './map';
 import { TUNING } from './tuning';
-import type { GameState } from './state';
-
-const byKey = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+import type { GameState, OrderReadout } from './state';
 
 /**
  * Deployment's tie-break (spec 04, Buildings), as a sort's comparison: among
@@ -25,7 +23,7 @@ export const byRally =
  * cells lie within `rally.near` of it (`Rally · depth 5 · 2 front cells
  * near`), or `Rally · none`.
  */
-export function rallyReadout(state: GameState): { name: string; value: string; effect: string | null } {
+export function rallyReadout(state: GameState): OrderReadout {
   const rally = state.orders.rally;
   if (rally === null) return { name: 'Rally', value: 'none', effect: null };
   const near = front(state).filter((key) => distance(key, rally) <= TUNING.rally.near).length;

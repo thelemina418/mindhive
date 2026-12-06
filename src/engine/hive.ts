@@ -5,9 +5,9 @@
  */
 import { D, mul, type Num } from './num';
 import { depthOf, HEART, neighbours, type Cell } from './map';
-import { hiveFrontOf, strikesBy } from './front';
+import { byKey, hiveFrontOf, strikesBy } from './front';
 import { TUNING } from './tuning';
-import type { BuildingKind, GameState } from './state';
+import type { Buildings, GameState } from './state';
 
 /** The hive's bees: the whole bees of the brood, and its castes. */
 export interface Bees {
@@ -65,14 +65,14 @@ export interface Worked {
  * cell key. A comb's cell is worth its yield × `comb.yield` and takes
  * `comb.workers` more than `harvest.perCell` (spec 04, Buildings).
  */
-export function harvestOrder(cells: Readonly<Record<string, Cell>>, buildings: Readonly<Record<string, BuildingKind>>): readonly Worked[] {
+export function harvestOrder(cells: Readonly<Record<string, Cell>>, buildings: Buildings): readonly Worked[] {
   const held: Worked[] = [];
   for (const [key, cell] of Object.entries(cells)) {
     if (cell.side !== 'hive') continue;
     const comb = buildings[key] === 'comb';
     held.push({ key, worth: cell.yield * (comb ? TUNING.comb.yield : 1), cap: TUNING.harvest.perCell + (comb ? TUNING.comb.workers : 0) });
   }
-  return held.sort((a, b) => b.worth - a.worth || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  return held.sort((a, b) => b.worth - a.worth || byKey(a.key, b.key));
 }
 
 /** The brood's growth per second: `hatch` plus `perCell` per held cell. */
