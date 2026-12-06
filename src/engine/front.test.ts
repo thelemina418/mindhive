@@ -10,10 +10,10 @@ describe('the strike (spec 02, The simulation, step 3)', () => {
   });
 
   it('splits 60/25/15 over the three best cells, ranked wide: shallowest, nearest to falling, then key', () => {
-    // 100 bees: 35 soldiers strike 35 hold/s. Every front cell is depth 2;
-    // 2,-1 is the nearest to falling, then 1,1, then the rest by key: "-1,2" first.
-    const s = crafted({ '2,-1': { hold: D(10) }, '1,1': { hold: D(500) } }, 100);
-    expect(strikes(s)).toEqual({ '2,-1': 35 * 0.6, '1,1': 35 * 0.25, '-1,2': 35 * 0.15 });
+    // 400 bees: 140 soldiers strike 140 hold/s, and guard every depth-2 cell well enough to hold it. Every
+    // front cell is depth 2; 2,-1 is the nearest to falling, then 1,1, then the rest by key: "-1,2" first.
+    const s = crafted({ '2,-1': { hold: D(10) }, '1,1': { hold: D(500) } }, 400);
+    expect(strikes(s)).toEqual({ '2,-1': 140 * 0.6, '1,1': 140 * 0.25, '-1,2': 140 * 0.15 });
   });
 
   it('ranks shallower cells first, whatever their hold', () => {
@@ -40,9 +40,9 @@ function besieged(hold: number): GameState {
 
 describe('strike, take and recover (spec 02, The simulation, steps 3–5)', () => {
   it('strikes a cell and lets it recover 0.2% of its full hold, in one step', () => {
-    // 35 soldiers; 2,-1 (depth 2, full hold 15 680, recovering 31.36/s) is struck 21/s.
-    const s = advance(crafted({ '2,-1': { hold: D(600) } }, 100), 1, 'focus');
-    expect(s.map.cells['2,-1']!.hold.toNumber()).toBeCloseTo(600 - 21 + 31.36, 9);
+    // 140 soldiers; 2,-1 (depth 2, full hold 15 680, recovering 31.36/s) is struck 84/s.
+    const s = advance(crafted({ '2,-1': { hold: D(600) } }, 400), 1, 'focus');
+    expect(s.map.cells['2,-1']!.hold.toNumber()).toBeCloseTo(600 - 84 + 31.36, 9);
   });
 
   it('recovers the shell’s cells up to their full hold and no further', () => {
@@ -53,7 +53,7 @@ describe('strike, take and recover (spec 02, The simulation, steps 3–5)', () =
   });
 
   it('takes a cell whose hold reaches 0, at the hive’s full hold', () => {
-    const s = advance(crafted({ '2,-1': { hold: D(5) } }, 100), 1, 'focus');
+    const s = advance(crafted({ '2,-1': { hold: D(5) } }, 400), 1, 'focus');
     expect(s.map.cells['2,-1']).toMatchObject({ side: 'hive' });
     expect(s.map.cells['2,-1']!.hold.toNumber()).toBe(100);
   });

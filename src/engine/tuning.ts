@@ -38,7 +38,7 @@ export const TUNING = {
    * Deposits (spec 02): each cell but the two hearts and the cells beside the
    * Heart rolls once, ×8 at `x8`, ×4 at `x4`, else ×1.
    */
-  deposits: { x8: 0.05, x4: 0.09 },
+  deposits: { x8: 0.05, x4: 0.13 },
   /**
    * Starting holds (spec 02): a shell cell's full hold is `shell × growth^depth`,
    * ×`shellHeart` for the shell's heart; the hive's ground holds `hive`.
@@ -62,7 +62,7 @@ export const TUNING = {
    * hold is struck: where, judged as the hive's, the push back on it exceeds
    * the hive's recovery there by no more than `margin` (Lilith's heart always).
    */
-  strike: { perSoldier: 1, shares: [0.6, 0.25, 0.15] as readonly number[], margin: 0.1 },
+  strike: { perSoldier: 1, shares: [0.6, 0.25, 0.15] as readonly number[], margin: 0 },
   /**
    * Recovery (spec 02): the shell's cells recover `shell` of their full hold
    * per second, up to it; the hive's recover `hive`/s × guard, where guard is
@@ -70,7 +70,7 @@ export const TUNING = {
    */
   recovery: { shell: 0.002, hive: 0.3, guard: 1 / 3 },
   /** Push back (spec 02): each shell cell presses `base × growth^depth` hold/s (its own depth) on each hive cell beside it. */
-  pushBack: { base: 0.03, growth: 1.62 },
+  pushBack: { base: 0.077, growth: 2.1 },
   /**
    * The rally marker (spec 04, Orders): `pull` × a front cell's distance to
    * the marker is added to the push's key, and the readout counts the front

@@ -29,7 +29,7 @@ describe("Lilith's map (spec 02, The map)", () => {
     expect(initialState(42).map.seed).toBe(42);
   });
 
-  it('rolls deposits near 5% ×8 and 9% ×4, never on the hearts or the cells beside the Heart', () => {
+  it('rolls deposits near 5% ×8 and 13% ×4, never on the hearts or the cells beside the Heart', () => {
     const counts = { 1: 0, 4: 0, 8: 0 };
     const seeds = 400;
     for (let seed = 0; seed < seeds; seed++) {
@@ -40,8 +40,8 @@ describe("Lilith's map (spec 02, The map)", () => {
     const rolled = seeds * 130;
     expect(counts[8] / rolled).toBeGreaterThan(0.045);
     expect(counts[8] / rolled).toBeLessThan(0.055);
-    expect(counts[4] / rolled).toBeGreaterThan(0.084);
-    expect(counts[4] / rolled).toBeLessThan(0.096);
+    expect(counts[4] / rolled).toBeGreaterThan(0.124);
+    expect(counts[4] / rolled).toBeLessThan(0.136);
   });
 
   it('starts a new game holding exactly the Heart and the cells beside it, every other cell the shell’s at full hold', () => {
@@ -55,7 +55,7 @@ describe("Lilith's map (spec 02, The map)", () => {
   });
 
   it('reads its deposit odds and starting holds from TUNING', () => {
-    expect(TUNING.deposits).toEqual({ x8: 0.05, x4: 0.09 });
+    expect(TUNING.deposits).toEqual({ x8: 0.05, x4: 0.13 });
     expect(TUNING.holds).toEqual({ shell: 2000, growth: 2.8, shellHeart: 6, hive: 100 });
   });
 });

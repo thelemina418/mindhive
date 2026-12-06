@@ -16,7 +16,7 @@ describe('the return report’s deployments (spec 04, Settled)', () => {
     const s = ended(focusing(50), 50);
     const lines = returnReport(s);
     expect(lines.find((l) => l.kind === 'deployed')).toEqual({ kind: 'deployed', name: 'Deployed', value: '2', detail: 'comb · fort' });
-    expect(lines.map((l) => l.kind)).toEqual(['header', 'ground', 'deployed', 'honey', 'bees', 'lilith', 'stall', 'banked']);
+    expect(lines.map((l) => l.kind)).toEqual(['header', 'ground', 'deposits', 'deployed', 'honey', 'bees', 'lilith', 'stall', 'banked']);
   });
 
   it('names a kind deployed more than once with its count', () => {
@@ -38,7 +38,7 @@ describe('the return report’s deployments (spec 04, Settled)', () => {
   });
 
   it('counts buildings lost with their ground by kind, after Deployed', () => {
-    // No bees: 2,0 recovers 0.3/s against 0.5401/s of push and is lost in the first step, its comb with it.
+    // No bees: 2,0 recovers 0.3/s against 2.818/s of push and is lost in the first step, its comb with it.
     // The plan's comb, waiting on points, takes the point freed.
     const ground = crafted({ '2,0': { side: 'hive', hold: D(0.1) } }, 0);
     const start = { ...planned(habited(), ['comb']), map: ground.map, hive: ground.hive, honey: D(1000), buildings: { '2,0': 'comb' as const, '1,-1': 'fort' as const } };

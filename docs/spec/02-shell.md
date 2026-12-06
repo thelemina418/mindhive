@@ -10,7 +10,7 @@ This chunk's job is the glance. The prototype showed the idea holds, and that tw
 - The hive's **Heart** is at column 0, row 4. **Lilith's heart** is at column 14, row 4.
 - A cell's **depth** is its hex distance from the Heart.
 - At the start the hive holds the Heart and every cell beside it. Every other cell is the shell's.
-- **Deposits** are seeded: each cell other than the two hearts and the cells beside the Heart rolls once. 5% are ×8, 9% are ×4, the rest ×1. A deposit's yield never changes.
+- **Deposits** are seeded: each cell other than the two hearts and the cells beside the Heart rolls once. 5% are ×8, 13% are ×4 (9% until #251 re-derived it for chunk 04), the rest ×1. A deposit's yield never changes.
 
 ## The simulation
 
@@ -35,7 +35,7 @@ Each step, in this order:
 
 1. **Hatch.** The brood grows by the hatching rate. Nothing else limits it: no room, no cap tied to ground (the prototype's lesson). A stalled hive keeps growing.
 2. **Harvest.** Workers take posts on held cells, richest first (ties by cell key), at most 4 to a cell. Each makes honey at its cell's yield.
-3. **Strike.** Soldiers strike the **front**: the shell's cells beside the hive's. They strike only cells they could hold once taken, where the push back on the cell would not exceed the hive's recovery there by more than 10%. Lilith's heart is always worth striking. The three best such cells take 60%, 25% and 15% of the strike (all of it if there is only one), ranked by the default push, **wide**: shallowest first, then the cell nearest to falling, then by cell key.
+3. **Strike.** Soldiers strike the **front**: the shell's cells beside the hive's. They strike only cells they could hold once taken, where the push back on the cell would not exceed the hive's recovery there by more than `strike.margin` (10% to start; 0 since #251, so the hive strikes only ground it can hold). Lilith's heart is always worth striking. The three best such cells take 60%, 25% and 15% of the strike (all of it if there is only one), ranked by the default push, **wide**: shallowest first, then the cell nearest to falling, then by cell key.
 4. **Take.** A struck cell whose hold reaches 0 becomes the hive's, at full hold. Taking Lilith's heart defeats Lilith: the simulation stops, and the map shows her fallen (chunk 06 decides what follows).
 5. **Recover.** The shell's cells recover hold. The hive's cells on the front recover and are pushed back. One whose hold reaches 0 returns to the shell at its full hold. The Heart and the cells beside it are never lost.
 
@@ -104,7 +104,7 @@ The plain player plays sessions with no tending. Targets for this chunk:
 
 - With the same seed, the same map and deposits.
 - An `advance` of 8 hours never loses the Heart or the cells beside it, and the brood at the end is larger than at the start even when no ground was gained.
-- A front cell whose push back exceeds the hive's recovery there by more than 10% is never struck; Lilith's heart always may be.
+- A front cell whose push back exceeds the hive's recovery there by more than `strike.margin` (0 since #251) is never struck; Lilith's heart always may be.
 - Ground taken starts at full hold.
 - `posts(state)` is the same for the same state, and between two consecutive steps with no ground changing hands, no cell's count of posted workers falls.
 - A recorded 10-minute run at ×30 (development builds only, `?speed=30`) shows no dot jumping more than one cell between frames, and every struck cell notched from the first frame it is struck. The Playwright check in `npm run measure` asserts both.
