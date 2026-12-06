@@ -51,19 +51,27 @@ The one cell the player marks in tending. Soldiers favour the front near it, and
 _Avoid_: Waypoint, flag, target, pin
 
 **Building**:
-A structure on one cell that strengthens what happens on that cell. It is not an actor: bees act, buildings strengthen.
+Something the hive raises on one cell that strengthens what happens on that cell. It is not an actor: bees act, buildings strengthen.
 _Avoid_: Tower, structure, module, glyph
+
+**Comb**:
+A building whose cell holds more workers, and whose workers make more honey there. It goes where honey is: the richest free ground the hive holds.
+_Avoid_: Farm, mine, extractor, harvester
+
+**Fort**:
+A building whose cell, and the held cells beside it, recover hold faster against the shell's push back. It goes where the push back is hardest: the free front cell no fort covers yet. Ground near a fort is easier to hold, so the soldiers judge it worth striking.
+_Avoid_: Tower, wall, bunker, turret, defense
 
 **Build plan**:
 The ordered list of building kinds the hive deploys, one after another, as it can pay for them. Written in tending and kept between attempts.
 _Avoid_: Plan alone (that is the next focus session's), queue, blueprint, loadout
 
 **Deployment**:
-The hive putting a planned building onto ground it has just taken, during a session, without the player. Buildings already standing move only in tending.
+The hive putting the build plan's next building onto ground it holds, during a session, without the player, once it can pay the honey and the allowance's points are free. Buildings already standing move only in tending.
 _Avoid_: Placement (the player's act in tending), spawn, build
 
 **Allowance**:
-The budget of points, per category, that the hive's buildings may cost in all. A rarer building costs more of it.
+The budget of points that the hive's standing buildings may cost in all. A rarer building costs more of it. One budget for now; categories come with planets (chunk 07).
 _Avoid_: Slots, cap, supply, inventory
 
 **Deposit**:

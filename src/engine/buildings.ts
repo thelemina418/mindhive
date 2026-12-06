@@ -1,0 +1,108 @@
+/**
+ * Buildings (spec 04, Buildings): what each kind costs, the allowance, where
+ * the hive deploys each kind (`deploySite`, the one rule deployment, the
+ * Inspector and the pace runner share), and when the build plan is
+ * disclosed. `play` deploys from the plan through `siteOn` and `ready`. Pure.
+ */
+import { gte, type Num } from './num';
+import { HEART, type Cell } from './map';
+import { fortCovers, hiveFrontOf, pushedOn } from './front';
+import { byRally } from './rally';
+import { TUNING } from './tuning';
+import { BUILDING_KINDS, type BuildingKind, type Buildings, type BuildPlan, type ByKind, type GameState } from './state';
+
+/** The honey a kind costs to deploy. */
+export const price = (kind: BuildingKind): number => TUNING[kind].price;
+
+/** The allowance points a standing building of `kind` costs. */
+export const points = (kind: BuildingKind): number => TUNING[kind].points;
+
+/** The points the standing `buildings` cost in all. */
+export const pointsUsed = (buildings: Buildings): number => Object.values(buildings).reduce((n, kind) => n + points(kind), 0);
+
+/** The allowance (spec 04, Buildings): the points standing buildings cost, and the budget, one in this chunk. */
+export const allowance = (state: GameState): { used: number; total: number } => ({ used: pointsUsed(state.buildings), total: TUNING.allowance });
+
+/** All of a count by kind. */
+export const total = (counts: ByKind): number => BUILDING_KINDS.reduce((n, kind) => n + counts[kind], 0);
+
+/** The held cells a building may stand on: no building on them, never the Heart. */
+const freeHeld = (cells: Cells, buildings: Buildings): string[] =>
+  Object.keys(cells).filter((key) => key !== HEART && cells[key]!.side === 'hive' && buildings[key] === undefined);
+
+type Cells = Readonly<Record<string, Cell>>;
+
+/** A kind's rule for its site: which free held cells it may take (all when absent), ranked best first before the rally tie-break. */
+interface Rule {
+  readonly may?: (key: string) => boolean;
+  readonly by: (a: string, b: string) => number;
+}
+
+/** Push back equal but for the float sums' last digits. */
+const EVEN = 1e-9;
+
+/** Each kind's rule on `cells` with `buildings` standing. */
+const RULES: Readonly<Record<BuildingKind, (cells: Cells, buildings: Buildings) => Rule>> = {
+  // The richest free cell by yield: a deposit when one is free, else plain ground.
+  comb: (cells) => ({ by: (a, b) => cells[b]!.yield - cells[a]!.yield }),
+  // A front cell: one no fort covers first, then the hardest pressed.
+  fort: (cells, buildings) => {
+    const onFront = new Set(hiveFrontOf(cells));
+    const pushed = (key: string): number => pushedOn(cells, key);
+    const covered = (key: string): number => (fortCovers(buildings, key) ? 1 : 0);
+    return {
+      may: (key) => onFront.has(key),
+      by: (a, b) => covered(a) - covered(b) || (Math.abs(pushed(b) - pushed(a)) > EVEN ? pushed(b) - pushed(a) : 0),
+    };
+  },
+};
+
+/**
+ * Where `kind` would deploy on `cells` with `buildings` standing: the best
+ * free held cell by the kind's rule, ties toward `rally`, then by key; null
+ * with none. `play`'s form of `deploySite`.
+ */
+export function siteOn(cells: Cells, buildings: Buildings, kind: BuildingKind, rally: string | null): string | null {
+  const { may = () => true, by } = RULES[kind](cells, buildings);
+  const tie = byRally(rally);
+  return (
+    freeHeld(cells, buildings)
+      .filter(may)
+      .sort((a, b) => by(a, b) || tie(a, b))[0] ?? null
+  );
+}
+
+/** Where the hive would deploy `kind` now (spec 04, Buildings), or null with no site for it. */
+export const deploySite = (state: GameState, kind: BuildingKind): string | null => siteOn(state.map.cells, state.buildings, kind, state.orders.rally);
+
+/**
+ * The plan's next kind, when the hive can pay its honey and its points are
+ * free; null while the plan waits on it for either, or is empty. Where it
+ * stands is `siteOn`'s to say.
+ */
+export function ready(plan: BuildPlan, used: number, honey: Num): BuildingKind | null {
+  const kind = plan.kinds[plan.next];
+  if (kind === undefined || used + points(kind) > TUNING.allowance || !gte(honey, price(kind))) return null;
+  return kind;
+}
+
+/** The plan once its next kind has deployed: on to the kind after it, cycling. */
+export const advancePlan = (plan: BuildPlan): BuildPlan => ({ ...plan, next: (plan.next + 1) % plan.kinds.length });
+
+/** Whether the build plan is disclosed (spec 04, Settled): honey reaches the cheapest kind's price, or any building has deployed. */
+export const showsBuildPlan = (state: GameState): boolean => gte(state.honey, Math.min(...BUILDING_KINDS.map(price))) || total(state.hive.deployed) > 0;
+
+/** One kind of the build plan as its panel reads it: `comb · 150 honey · 1 point`, and whether it is next. */
+export interface PlanItem {
+  readonly kind: BuildingKind;
+  readonly price: string;
+  readonly points: string;
+  readonly next: boolean;
+}
+
+/** The build plan readout (spec 04, UI): its kinds in order, each with its price and points, the next marked, and the allowance (`1 of 3`). */
+export function planReadout(state: GameState): { kinds: readonly PlanItem[]; allowance: string } {
+  const { used, total: budget } = allowance(state);
+  const kinds = state.buildPlan.kinds.map((kind, i) => ({ kind, price: `${price(kind)} honey`, points: points(kind) === 1 ? '1 point' : `${points(kind)} points`, next: i === state.buildPlan.next }));
+  return { kinds, allowance: `${used} of ${budget}` };
+}

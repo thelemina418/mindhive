@@ -27,7 +27,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -57,7 +57,34 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   4: (blob) => ({ ...blob, version: 5, state: withReportCounts(blob.state) }),
   // 6 brings the Grimoire (spec 03): nothing read, nothing flagged; the next pass of time flags what the hive already shows. A literal, not NO_GRIMOIRE: a migration writes version 6's shape whatever a new game's becomes.
   5: (blob) => ({ ...blob, version: 6, state: isPlain(blob.state) ? { ...blob.state, grimoire: { seen: [], flagged: [] } } : blob.state }),
+  // 7 brings the orders and buildings (spec 04): the default orders, the bees cast as they were, the default plan, no buildings and nothing deployed or lost. Literals, as version 7 wrote them.
+  6: (blob) => ({ ...blob, version: 7, state: withOrders(blob.state) }),
 };
+
+/**
+ * A version 6 state with spec 04's fields: the default orders (35% soldiers,
+ * push `wide`, no rally marker), and a soldier brood of the floor of 35% of the whole bees, so the castes
+ * read exactly as they did (soldiers the floor of it, workers the rest);
+ * the default plan `comb · fort · comb` at its first kind, no buildings,
+ * nothing deployed or lost, and a return report's start kept reading nothing
+ * deployed or lost.
+ */
+function withOrders(state: unknown): unknown {
+  if (!isPlain(state) || !isPlain(state.hive)) return state;
+  const brood = state.hive.brood;
+  const soldierBrood = typeof brood === 'number' ? Math.floor(Math.floor(brood) * 0.35) : brood;
+  const none = () => ({ comb: 0, fort: 0 });
+  const start = (from: unknown): unknown => (isPlain(from) ? { ...from, deployed: none(), buildingsLost: none() } : from);
+  return {
+    ...state,
+    orders: { soldiers: 35, push: 'wide', rally: null },
+    buildings: {},
+    buildPlan: { kinds: ['comb', 'fort', 'comb'], next: 0 },
+    hive: { ...state.hive, soldierBrood, deployed: none(), buildingsLost: none() },
+    session: isPlain(state.session) ? { ...state.session, from: start(state.session.from) } : state.session,
+    report: isPlain(state.report) ? { ...state.report, from: start(state.report.from) } : state.report,
+  };
+}
 
 /**
  * A version 4 state with the return report's fields: the hive's ground

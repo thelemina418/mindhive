@@ -3,15 +3,17 @@
  * breather passes through `play`, and held away time only once the honesty
  * report credits it; tending and a paused session play nothing (engine.ts).
  * The simulation (spec 02) advances in whole one-second steps:
- * hatch, harvest, strike, take, recover and push back. It stops once Lilith has fallen.
+ * hatch, harvest, strike, take, recover and push back, then deploy from the
+ * build plan. It stops once Lilith has fallen.
  * Pure.
  */
-import { add, D } from './num';
-import { castes, harvestOrder, harvestRate, hatchRate } from './hive';
-import { fallen, frontOf, hiveFrontOf, hiveRecovery, pushedOn, shellRecovery, standsFast, strikableFront, strikeOn, type FrontCell } from './front';
+import { add, D, sub } from './num';
+import { advancePlan, points, pointsUsed, price, ready, siteOn } from './buildings';
+import { castes, harvestOrder, harvestRate, hatchRate, hatchSoldiers } from './hive';
+import { fallen, fortRecovery, frontOf, hiveFrontOf, hiveRecovery, pushedOn, pushKey, shellRecovery, standsFast, strikableFront, strikeOn, type FrontCell, type PushKey } from './front';
 import { depthOf, fullShellHold, LILITH_HEART, type Cell } from './map';
 import { TUNING } from './tuning';
-import type { GameState } from './state';
+import type { Buildings, GameState } from './state';
 
 const STEP_MS = 1000;
 
@@ -22,10 +24,11 @@ interface ShellCell extends FrontCell {
   readonly onFront: boolean;
 }
 
-/** A hive cell the steps work on: on the front, or short of its full hold, with the push back on it. */
+/** A hive cell the steps work on: on the front, or short of its full hold, with the push back on it and what a fort makes of its recovery. */
 interface HiveCell {
   readonly key: string;
   readonly pushed: number;
+  readonly fort: number;
   readonly standsFast: boolean;
   hold: number;
 }
@@ -44,12 +47,12 @@ function shellCells(cells: Readonly<Record<string, Cell>>): ShellCell[] {
 }
 
 /** The hive cells a play works on: its front, and every hive cell recovering. */
-function hiveCells(cells: Readonly<Record<string, Cell>>, onFront: ReadonlySet<string>): HiveCell[] {
+function hiveCells(cells: Readonly<Record<string, Cell>>, onFront: ReadonlySet<string>, buildings: Buildings): HiveCell[] {
   const out: HiveCell[] = [];
   for (const [key, cell] of Object.entries(cells)) {
     if (cell.side !== 'hive') continue;
     const hold = cell.hold.toNumber();
-    if (onFront.has(key) || hold < TUNING.holds.hive) out.push({ key, pushed: pushedOn(cells, key), standsFast: standsFast(key), hold });
+    if (onFront.has(key) || hold < TUNING.holds.hive) out.push({ key, pushed: pushedOn(cells, key), fort: fortRecovery(buildings, key), standsFast: standsFast(key), hold });
   }
   return out;
 }
@@ -79,38 +82,51 @@ export function play(state: GameState, seconds: number): GameState {
   let carry = total - steps * STEP_MS;
   if (steps === 0) return { ...state, hive: { ...state.hive, carry } };
   const cells: Record<string, Cell> = { ...state.map.cells };
-  let { brood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
+  const share = state.orders.soldiers / 100;
+  let { brood, soldierBrood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
   let honey = state.honey;
-  // What holds until ground changes hands: the harvest order, hatching, the cells worked and the hive's front.
-  let order = harvestOrder(cells);
+  let { deployed, buildingsLost } = state.hive;
+  let buildings = state.buildings;
+  let plan = state.buildPlan;
+  let used = pointsUsed(buildings);
+  // What holds until ground changes hands or a building stands: the harvest order, hatching, the cells worked, the hive's front, and the next kind's site (undefined until asked).
+  let site: string | null | undefined;
+  let order = harvestOrder(cells, buildings);
   let hatch = hatchRate(order.length);
   let worked = shellCells(cells);
   let hiveFront = hiveFrontOf(cells);
-  let held = hiveCells(cells, new Set(hiveFront));
+  let held = hiveCells(cells, new Set(hiveFront), buildings);
   const survey = (): void => {
-    order = harvestOrder(cells);
+    site = undefined;
+    order = harvestOrder(cells, buildings);
     hatch = hatchRate(order.length);
     rate = D(harvestRate(order, workers));
     worked = shellCells(cells);
     hiveFront = hiveFrontOf(cells);
-    held = hiveCells(cells, new Set(hiveFront));
+    held = hiveCells(cells, new Set(hiveFront), buildings);
     arm();
   };
   // What holds until the soldiers change too: the ground worth striking and the hive's recovery.
   let soldiers = -1;
   let strikable: ShellCell[] = [];
   let recovery = 0;
+  // The push's key for each cell worth striking, kept with it: the deposits' depend on the ground.
+  let by: PushKey = () => 0;
   const arm = (): void => {
-    const byKey = new Map(worked.map((c) => [c.key, c]));
-    strikable = strikableFront(cells, soldiers, (key) => byKey.get(key)!);
+    const onKey = new Map(worked.map((c) => [c.key, c]));
+    strikable = strikableFront(cells, soldiers, (key) => onKey.get(key)!, buildings);
+    const key = pushKey(cells, state.orders.push, state.orders.rally);
+    const keys = new Map(strikable.map((c) => [c.key, key(c.key)]));
+    by = (k) => keys.get(k)!;
     recovery = hiveRecovery(soldiers, hiveFront.length);
   };
   let workers = -1;
   let rate = D(0);
   for (let i = 0; i < steps; i++) {
     played++;
+    soldierBrood = hatchSoldiers(brood, soldierBrood, hatch, share);
     brood += hatch;
-    const bees = castes(Math.floor(brood));
+    const bees = castes(brood, soldierBrood);
     if (bees.workers !== workers) {
       workers = bees.workers;
       rate = D(harvestRate(order, workers));
@@ -121,7 +137,7 @@ export function play(state: GameState, seconds: number): GameState {
     }
     honey = add(honey, rate);
     const taken = new Set<string>();
-    for (const { key, strike } of strikeOn(strikable, soldiers)) {
+    for (const { key, strike } of strikeOn(strikable, soldiers, by)) {
       const c = strikable.find((s) => s.key === key)!;
       c.hold -= strike;
       if (c.hold <= 0) taken.add(key);
@@ -141,19 +157,48 @@ export function play(state: GameState, seconds: number): GameState {
     for (const c of worked) if (c.hold < c.full) c.hold = Math.min(c.full, c.hold + c.recovery);
     const lostNow: string[] = [];
     for (const c of held) {
-      c.hold = Math.min(TUNING.holds.hive, c.hold + recovery - c.pushed);
+      c.hold = Math.min(TUNING.holds.hive, c.hold + recovery * c.fort - c.pushed);
       if (c.hold <= 0) {
         if (c.standsFast) c.hold = 0;
         else lostNow.push(c.key);
       }
     }
-    if (lostNow.length === 0) continue;
+    if (lostNow.length > 0) {
+      writeBack(cells, worked, held);
+      for (const key of lostNow) {
+        cells[key] = { ...cells[key]!, side: 'shell', hold: fullShellHold(key) };
+        // Its building is lost with it, and its points are free again.
+        const kind = buildings[key];
+        if (kind === undefined) continue;
+        buildings = Object.fromEntries(Object.entries(buildings).filter(([k]) => k !== key));
+        used -= points(kind);
+        buildingsLost = { ...buildingsLost, [kind]: buildingsLost[kind] + 1 };
+      }
+      lost = played;
+      cellsLost += lostNow.length;
+      survey();
+    }
+    // Deployment, at most one a step: the plan's next kind, once its honey and points are free and it has a site.
+    const kind = ready(plan, used, honey);
+    if (kind === null) continue;
+    if (site === undefined) site = siteOn(cells, buildings, kind, state.orders.rally);
+    if (site === null) continue;
+    honey = sub(honey, price(kind));
+    buildings = { ...buildings, [site]: kind };
+    used += points(kind);
+    deployed = { ...deployed, [kind]: deployed[kind] + 1 };
+    plan = advancePlan(plan);
+    // The holds worked so far are written back first: the survey reads them from the cells.
     writeBack(cells, worked, held);
-    for (const key of lostNow) cells[key] = { ...cells[key]!, side: 'shell', hold: fullShellHold(key) };
-    lost = played;
-    cellsLost += lostNow.length;
     survey();
   }
   writeBack(cells, worked, held);
-  return { ...state, honey, map: { ...state.map, cells }, hive: { brood, carry, played, gained, lost, cellsTaken, cellsLost, fellAt } };
+  return {
+    ...state,
+    honey,
+    buildings,
+    buildPlan: plan,
+    map: { ...state.map, cells },
+    hive: { brood, soldierBrood, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, deployed, buildingsLost },
+  };
 }

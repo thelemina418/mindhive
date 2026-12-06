@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { acted, focusing, hiddenAt } from '../engine/cadence.test-helper';
-import { advanceTo, isSession } from '../engine/engine';
-import { backToTending, runPace } from './run';
+import { advanceTo, DEFAULT_ORDERS, DEFAULT_PLAN, deploySite, isSession, type GameState } from '../engine/engine';
+import { backToTending, MILESTONES, runPace } from './run';
 
 const MIN = 60 * 1000;
 
@@ -38,5 +38,35 @@ describe('the plain player’s way back to tending', () => {
     const s = backToTending(ended, 25 * MIN);
     expect(s.report).toBeNull();
     expect(s.credited).toBe(1500);
+  });
+});
+
+describe('the plain player builds (spec 04, Pace runner)', () => {
+  const report = runPace(2.5);
+  const without = (s: GameState, key: string): GameState => ({ ...s, buildings: Object.fromEntries(Object.entries(s.buildings).filter(([k]) => k !== key)) });
+
+  it('keeps default orders and the default plan', () => {
+    expect(report.state.orders).toEqual(DEFAULT_ORDERS);
+    expect(report.state.buildPlan.kinds).toEqual(DEFAULT_PLAN.kinds);
+  });
+
+  it('times its first deployment and its first deposit taken against the first session', () => {
+    expect(MILESTONES.map((m) => [m.id, m.label, m.target]).slice(2)).toEqual([
+      ['first-deployment', 'First deployment', 'within the first session'],
+      ['first-deposit', 'First deposit taken', 'within the first session'],
+    ]);
+    // The plan's first comb costs 150 honey, paid within minutes.
+    expect(report.reached.find((m) => m.id === 'first-deployment')!.hours * 60).toBeLessThan(50);
+  });
+
+  it('leaves its fort, after tending, on the cell `deploySite` gives a fort once that fort is taken away', () => {
+    const fort = Object.keys(report.state.buildings).find((k) => report.state.buildings[k] === 'fort');
+    expect(fort).toBeDefined();
+    expect(deploySite(without(report.state, fort!), 'fort')).toBe(fort);
+  });
+
+  it('counts, for each credited hour, the tendings in which its move changed the fort’s cell', () => {
+    expect(report.fortMoves).toHaveLength(3);
+    expect(report.fortMoves.every((n) => Number.isInteger(n) && n >= 0)).toBe(true);
   });
 });

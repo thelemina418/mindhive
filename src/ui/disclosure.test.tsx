@@ -102,7 +102,7 @@ describe('the Opening (spec 03, Disclosure)', () => {
 });
 
 describe('the first screen (spec 03, Disclosure)', () => {
-  it('holds exactly six things: the map, Lilith, the front, the honey, the Goal and Begin focus', () => {
+  it('holds exactly seven things: the map, Lilith, the front, the honey, the Goal, Begin focus and the orders (spec 04)', () => {
     const { root } = draw(signal(seen()), () => {});
     const map = root.querySelector('svg.map')!;
     // The map: the Heart, its first ground, its bees; and Lilith's ground and her heart.
@@ -111,17 +111,31 @@ describe('the first screen (spec 03, Disclosure)', () => {
     expect(map.querySelector('.bees')).not.toBeNull();
     expect(map.querySelectorAll('.cell.shell').length).toBeGreaterThan(0);
     expect(map.querySelector('.lilith-heart')).not.toBeNull();
-    // Outside the map: the honey, the bees line and the front's word (the map's and the front's), the Goal, and Begin focus. Nothing else.
+    // Outside the map: the honey, the bees line and the front's word (the map's and the front's), the Goal, Begin focus, and the orders with their controls. Nothing else.
     map.remove();
     root.querySelector('.dot-scale')?.remove();
-    expect(lines(root)).toEqual(['Begin focus', 'Honey · 0 · +0.4/s', 'Bees · 400 · 260 workers · 140 soldiers', 'Holding', "Take Lilith's heart"]);
-    expect(buttons(root)).toEqual(['Begin focus']);
+    expect(lines(root)).toEqual([
+      'Begin focus',
+      'Honey · 0 · +0.4/s',
+      'Bees · 400 · 260 workers · 140 soldiers',
+      'Holding',
+      'Deploy a comb on a deposit',
+      'Soldiers · 35% · strike 140/s',
+      '−',
+      '+',
+      'Push · wide · striking depth 2',
+      'wide',
+      'deposits',
+      'heart',
+      'Rally · none',
+    ]);
+    expect(buttons(root)).toEqual(['Begin focus', 'Fewer soldiers', 'More soldiers', 'wide', 'deposits', 'heart']);
   });
 
   it('sets the Goal line under the ledger', () => {
     const { root } = draw(signal(seen()), () => {});
     const goal = root.querySelector('.goal')!;
-    expect(goal.textContent).toBe("Take Lilith's heart");
+    expect(goal.textContent).toBe('Deploy a comb on a deposit');
     expect(goal.previousElementSibling?.classList.contains('ledgers')).toBe(true);
   });
 });

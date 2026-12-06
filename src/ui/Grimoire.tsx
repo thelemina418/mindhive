@@ -5,7 +5,7 @@
  * and on the view's button. The words name things; none teaches the Tree.
  */
 import type { Signal } from '@preact/signals';
-import { grimoireEntries, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
+import { grimoireEntries, SHARE_STEP, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
 import { OPENING } from './Opening';
 
 /** One entry's words: a title and its paragraphs, at most about 80 words in all. */
@@ -30,7 +30,28 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Caste: {
     title: 'Caste',
-    body: [`A kind of bee. Workers harvest honey on held ground. Soldiers strike the shell’s cells along the front, and guard the hive’s own there. The hive hatches about ${SOLDIERS}% soldiers and the rest workers.`],
+    body: [`A kind of bee. Workers harvest honey on held ground. Soldiers strike the shell’s cells along the front, and guard the hive’s own there. The hive hatches toward the share of soldiers the orders set, ${SOLDIERS}% at first, and the rest workers.`],
+  },
+  Order: {
+    title: 'Order',
+    body: [
+      'A standing instruction you give the bees in tending, which they carry out through the next focus session or breather without asking you again.',
+      `The caste mix sets the share of soldiers, in steps of ${SHARE_STEP}%. The hive hatches toward it; bees already hatched keep their caste, so the mix moves as the brood grows.`,
+    ],
+  },
+  Push: {
+    title: 'Push',
+    body: [
+      'The order that ranks which cells of the front the soldiers strike first. Wide strikes the shallowest ground. Deposits strikes toward the nearest rich deposit. Heart strikes toward Lilith’s heart.',
+      'It changes nothing else: the strike is shared as before, and Lilith’s heart is always worth striking.',
+    ],
+  },
+  'Rally marker': {
+    title: 'Rally marker',
+    body: [
+      'One cell of the map you mark in tending, from the Inspector, or none. Soldiers favour the cells of the front near it, the nearer the more, on top of the push. When the hive builds, a tie in where a building goes falls toward it.',
+      'Move it or clear it in tending; it stays where you left it through every session.',
+    ],
   },
   Front: {
     title: 'Front',
@@ -49,7 +70,31 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Honey: {
     title: 'Honey',
-    body: ['The hive’s one currency. Workers make it on the ground the hive holds, each cell’s honey multiplied by its yield. It is made only during focus sessions and breathers.'],
+    body: ['The hive’s one currency. Workers make it on the ground the hive holds, each cell’s honey multiplied by its yield. It is made only during focus sessions and breathers, and spent on buildings.'],
+  },
+  Building: {
+    title: 'Building',
+    body: ['Something the hive raises on one held cell that strengthens what happens there. It never acts: bees act, buildings strengthen. Each kind costs honey to deploy and points of the allowance while it stands. Ground lost to the shell loses its building.'],
+  },
+  Comb: {
+    title: 'Comb',
+    body: [`A building for honey. Its cell takes ${TUNING.comb.workers} more workers, and each makes ×${TUNING.comb.yield} the honey there. The hive deploys a comb on the richest free ground it holds, a deposit when one is free. ${TUNING.comb.price} honey, ${TUNING.comb.points} point.`],
+  },
+  Fort: {
+    title: 'Fort',
+    body: [`A building for holding ground. Its cell and the held cells beside it recover ×${TUNING.fort.recovery} against the push back, so the soldiers strike ground beside it they would otherwise leave. The hive deploys a fort on the front where the push back is hardest, where no fort stands near. ${TUNING.fort.price} honey, ${TUNING.fort.points} points.`],
+  },
+  'Build plan': {
+    title: 'Build plan',
+    body: [`The kinds of building the hive deploys, in order, at most ${TUNING.plan.length}. It waits on the next kind until it can pay the honey and the points are free, never skipping it, then moves on, starting again at the end. The marked kind is the next.`],
+  },
+  Deployment: {
+    title: 'Deployment',
+    body: ['The hive putting the build plan’s next building onto ground it holds, during a session, without you. Each kind has its own rule for where it goes; a tie falls toward the rally marker. The Heart never takes a building. The building engraves itself onto its cell.'],
+  },
+  Allowance: {
+    title: 'Allowance',
+    body: [`The points standing buildings may cost in all: ${TUNING.allowance} for now. A rarer kind costs more. While the plan’s next kind would cost more than is free, it waits.`],
   },
   Shell: {
     title: 'Shell',

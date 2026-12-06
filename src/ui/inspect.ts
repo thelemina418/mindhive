@@ -1,6 +1,6 @@
 /** The Inspector's lines for a clicked cell (spec 02, Ledger and Inspector). */
-import { bees, cellHoneyRate, depthOf, fallsIn, front, frontWord, fullShellHold, HEART, hiveFront, hiveRecovery, honeyRate, judge, LILITH_HEART, neighbours, posts, press, pushedOn, shellRecovery, strikes, type GameState } from '../engine/engine';
-import { D, fmt, fmtRate } from '../engine/num';
+import { bees, cellHoneyRate, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, hiveFront, hiveRecovery, honeyRate, judge, LILITH_HEART, neighbours, posts, press, pushedOn, shellRecovery, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
+import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** Whose a cell is: the hive's, Lilith's, or one of the two hearts. */
 function sideName(state: GameState, key: string): string {
@@ -13,6 +13,18 @@ function sideName(state: GameState, key: string): string {
 export function cellLine(state: GameState, key: string): string {
   const y = state.map.cells[key]?.yield ?? 1;
   return [sideName(state, key), `depth ${depthOf(key)}`, ...(y > 1 ? [`deposit ×${y}`] : [])].join(' · ');
+}
+
+/** What each kind does, as its Inspector line says it. */
+const BUILDING_LINES: Readonly<Record<BuildingKind, () => string>> = {
+  comb: () => `Comb · ×${TUNING.comb.yield} honey · +${TUNING.comb.workers} workers`,
+  fort: () => `Fort · recovers ×${TUNING.fort.recovery} here and beside`,
+};
+
+/** The building on a cell and what it does (`Comb · ×3 honey · +2 workers`), or null with none. */
+export function buildingLine(state: GameState, key: string): string | null {
+  const kind = state.buildings[key];
+  return kind === undefined ? null : BUILDING_LINES[kind]();
 }
 
 /** `n` and a noun, plural unless `n` is 1. */
@@ -33,18 +45,6 @@ export function workerLine(state: GameState, key: string): string | null {
   return parts.join(' · ');
 }
 
-/**
- * A rate per second to the tenth, truncated, with no `.0` (`6.8/s`, `21/s`),
- * thousands grouped like `fmt` (`1 927.5/s`); under a tenth, to the hundredth
- * (`0.07/s`); from 1e6, as `fmt` writes it.
- */
-function perSecond(n: number): string {
-  if (n > 0 && n < 0.1) return `${(Math.floor(n * 100 + 1e-6) / 100).toFixed(2)}/s`;
-  if (n >= 1e6) return `${fmt(D(n))}/s`;
-  const tenths = Math.floor(n * 10 + 1e-6);
-  return `${fmt(D(Math.floor(tenths / 10)))}${tenths % 10 === 0 ? '' : `.${tenths % 10}`}/s`;
-}
-
 /** A count of seconds as `m:ss`, or `h:mm:ss` from an hour. */
 function clock(seconds: number): string {
   const h = Math.floor(seconds / 3600);
@@ -56,7 +56,8 @@ function clock(seconds: number): string {
 /**
  * A cell's hold: a shell cell's against its full hold, and its recovery
  * (`Hold 2 211 / 3 417 · recovers 6.8/s`); a hive cell's on the front, the
- * push back on it and its recovery (`Hold 100 · pressed 0.9/s · recovers 1.1/s`).
+ * push back on it and its recovery (`Hold 100 · pressed 0.9/s · recovers 1.1/s`),
+ * with what a fort beside it gives (`· fort ×4`).
  * Null for the hive's cells off the front.
  */
 export function holdLine(state: GameState, key: string): string | null {
@@ -64,8 +65,9 @@ export function holdLine(state: GameState, key: string): string | null {
   if (cell?.side === 'shell') return `Hold ${fmt(cell.hold)} / ${fmt(fullShellHold(key))} · recovers ${perSecond(shellRecovery(key))}`;
   const hive = hiveFront(state);
   if (!cell || !hive.includes(key)) return null;
-  const recovers = hiveRecovery(bees(state).soldiers, hive.length);
-  return `Hold ${fmt(cell.hold)} · pressed ${perSecond(pushedOn(state.map.cells, key))} · recovers ${perSecond(recovers)}`;
+  const fort = fortRecovery(state.buildings, key);
+  const recovers = hiveRecovery(bees(state).soldiers, hive.length) * fort;
+  return `Hold ${fmt(cell.hold)} · pressed ${perSecond(pushedOn(state.map.cells, key))} · recovers ${perSecond(recovers)}${fort > 1 ? ` · fort ×${fort}` : ''}`;
 }
 
 /**
@@ -80,7 +82,7 @@ export function strikeLine(state: GameState, key: string): string | null {
   if (!cell) return null;
   if (strike === undefined) {
     if (!front(state).includes(key)) return null;
-    const j = judge(state.map.cells, key, bees(state).soldiers);
+    const j = judge(state.map.cells, key, bees(state).soldiers, state.buildings);
     return j.holdable ? null : `Not struck · would fall back (pressed ${perSecond(j.pressed)}, recovers ${perSecond(j.recovers)})`;
   }
   const steps = fallsIn(cell.hold.toNumber(), strike, shellRecovery(key));
@@ -94,9 +96,13 @@ export function pressLine(state: GameState, key: string): string | null {
   return `Presses ${perSecond(press(key))} on the hive beside it`;
 }
 
-/** The Inspector's lines for a cell, at most five: who and where, then its workers, its hold, the strike on it and its push back. */
+/**
+ * The Inspector's lines for a cell, at most five: who and where, its
+ * building, then its workers, its hold, the strike on it and its push back.
+ * A held cell shows at most four (no strike or push back), a shell cell no building.
+ */
 export const inspectorLines = (state: GameState, key: string): string[] =>
-  [cellLine(state, key), workerLine(state, key), holdLine(state, key), strikeLine(state, key), pressLine(state, key)].filter((l): l is string => l !== null);
+  [cellLine(state, key), buildingLine(state, key), workerLine(state, key), holdLine(state, key), strikeLine(state, key), pressLine(state, key)].filter((l): l is string => l !== null);
 
 /** The ledger's lines: honey and its rate, the bees by caste, then the front's word. */
 export function ledgerLines(state: GameState): { honey: string; bees: string; front: string } {

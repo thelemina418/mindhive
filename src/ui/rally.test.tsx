@@ -1,0 +1,85 @@
+// @vitest-environment happy-dom
+import { describe, expect, it } from 'vitest';
+import { render } from 'preact';
+import { signal } from '@preact/signals';
+import { App, type View } from './App';
+import { createHost } from './host';
+import { apply, type GameState } from '../engine/engine';
+import { acted, habited } from '../engine/cadence.test-helper';
+
+/** The App drawn through a host on a fake clock: `pass` moves the clock on and renders a frame. */
+function play(initial: GameState) {
+  let t = 0;
+  const host = createHost(apply(initial, { type: 'seeOpening', at: t }), t);
+  const root = document.createElement('div');
+  document.body.append(root);
+  const view = signal<View>('hive');
+  const selected = signal<string | null>(null);
+  const draw = () =>
+    render(
+      <App state={host.state} dispatch={host.dispatch} now={() => t} view={view} selected={selected} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />,
+      root,
+    );
+  draw();
+  return {
+    host,
+    root,
+    pass(ms: number) {
+      t += ms;
+      host.frame(t);
+      draw();
+    },
+  };
+}
+
+const click = async (el: Element | null) => {
+  if (!el) throw new Error('no such control');
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  await Promise.resolve();
+};
+const inspector = (root: Element) => root.querySelector('[aria-label="Inspector"]');
+const action = (root: Element, name: string) => [...(inspector(root)?.querySelectorAll('button') ?? [])].find((b) => b.textContent?.trim() === name) ?? null;
+const actions = (root: Element) => [...(inspector(root)?.querySelectorAll('button') ?? [])].map((b) => b.textContent?.trim());
+const rallyLine = (root: Element) => [...root.querySelectorAll('.orders .order')].map((p) => p.textContent?.trim()).find((t) => t?.startsWith('Rally'));
+const marks = (root: Element) => [...root.querySelectorAll('svg.map [data-cell]')].filter((g) => g.querySelector('[data-rally]')).map((g) => g.getAttribute('data-cell'));
+
+describe('the rally marker on the map and in the Inspector (spec 04, UI)', () => {
+  it('sets the marker with Rally here and clears it with Clear rally, in tending', async () => {
+    const app = play(habited());
+    expect(rallyLine(app.root)).toBe('Rally · none');
+    expect(marks(app.root)).toEqual([]);
+    await click(app.root.querySelector('[data-cell="3,1"]'));
+    app.pass(16);
+    expect(actions(app.root)).toEqual(['Rally here']);
+    await click(action(app.root, 'Rally here'));
+    app.pass(16);
+    expect(app.host.state.value.orders.rally).toBe('3,1');
+    expect(marks(app.root)).toEqual(['3,1']);
+    expect(rallyLine(app.root)).toMatch(/^Rally · depth 4 · \d+ front cells? near$/);
+    // On the marker's cell, it clears; on another, it moves.
+    expect(actions(app.root)).toEqual(['Clear rally']);
+    await click(app.root.querySelector('[data-cell="2,1"]'));
+    app.pass(16);
+    await click(action(app.root, 'Rally here'));
+    app.pass(16);
+    expect(marks(app.root)).toEqual(['2,1']);
+    await click(action(app.root, 'Clear rally'));
+    app.pass(16);
+    expect(app.host.state.value.orders.rally).toBeNull();
+    expect(marks(app.root)).toEqual([]);
+    expect(rallyLine(app.root)).toBe('Rally · none');
+  });
+
+  it('draws the marker but offers neither action in focus', async () => {
+    const app = play(acted(habited(), { type: 'setRally', rally: '3,1', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }));
+    expect(app.host.state.value.session.mode).toBe('focus');
+    expect(marks(app.root)).toEqual(['3,1']);
+    await click(app.root.querySelector('[data-cell="3,1"]'));
+    app.pass(16);
+    expect(inspector(app.root)).not.toBeNull();
+    expect(actions(app.root)).toEqual([]);
+    await click(app.root.querySelector('[data-cell="0,1"]'));
+    app.pass(16);
+    expect(actions(app.root)).toEqual([]);
+  });
+});

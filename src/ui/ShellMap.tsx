@@ -3,10 +3,12 @@
  * Held ground is engraved, a double gold line; the shell's is broken, dim,
  * inverted line work. A deposit carries one hatch for ×4 and two for ×8.
  * Lilith's heart is marked from the first frame, and shown fallen once taken.
+ * The rally marker, when set, is an engraved pennant on its cell, and each
+ * building its own engraved mark (`BuildingMark`), a new one engraving itself.
  * Every cell on the front, both sides of it, draws its hold as a line
  * round its rim in its side's hue: a shell cell's cut with warm notches while
  * struck, a hive cell's with cold notches for the push back on it. Clicking a cell selects
- * it for the Inspector; the selected cell is drawn inset. Over it all, the
+ * it for the Inspector (or ends a building's move, `onCell`); the selected cell is drawn inset. Over it all, the
  * bees: each dot a bee at its post, or past 160 bees ⌈bees ÷ 160⌉ of them
  * (`flock.ts`), in the hive's hue. Dots and cells carry data attributes
  * (`data-dot`, `data-post`, `data-at`, `data-cell`, `data-notches`, and
@@ -14,8 +16,10 @@
  */
 import type { Signal } from '@preact/signals';
 import { useRef } from 'preact/hooks';
-import { bees, front, fullShellHold, HEART, hiveFront, hiveRecovery, LILITH_HEART, mapCells, notches, pushedOn, shellRecovery, strikes, TUNING, type GameState } from '../engine/engine';
+import { bees, fortRecovery, front, fullShellHold, HEART, hiveFront, hiveRecovery, LILITH_HEART, mapCells, notches, pushedOn, shellRecovery, strikes, TUNING, type GameState } from '../engine/engine';
 import { cellLine } from './inspect';
+import { BuildingMark } from './BuildingMark';
+import { engrave, type Engraving } from './engraving';
 import { dotPoint, settle, type Flock } from './flock';
 import { centre, R } from './geometry';
 
@@ -83,19 +87,37 @@ function Hold({ share: raw, count }: { share: number; count: number }) {
   );
 }
 
+/**
+ * The rally marker (spec 04, Orders): a small engraved pennant, a staff and
+ * its pennant cloth in gold line, no hue. `data-rally` marks it for tests; it is
+ * never a `notch`.
+ */
+function Rally() {
+  return (
+    <g class="rally" data-rally="true">
+      <line x1={-2.5} y1={5.5} x2={-2.5} y2={-6} />
+      <polygon points="-2.5,-6 4,-3.5 -2.5,-1" />
+    </g>
+  );
+}
+
 export interface ShellMapProps {
   state: GameState;
   selected: Signal<string | null>;
   /** The wall clock (ms) the dots travel and drift by: real time, even when the host plays faster. */
   wall: () => number;
+  /** A cell clicked: selects it for the Inspector when not given. */
+  onCell?: (key: string) => void;
 }
 
 /** A dot's radius in map units. */
 const DOT = R * 0.12;
 
-export function ShellMap({ state, selected, wall }: ShellMapProps) {
+export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key) }: ShellMapProps) {
   const flockRef = useRef<Flock | null>(null);
   const flock = (flockRef.current = settle(flockRef.current, state, wall() / 1000));
+  const engravingRef = useRef<Engraving | null>(null);
+  const engraving = (engravingRef.current = engrave(engravingRef.current, state.buildings, wall()));
   const onFront = new Set(front(state));
   const hiveOnFront = hiveFront(state);
   const struck = strikes(state);
@@ -107,7 +129,7 @@ export function ShellMap({ state, selected, wall }: ShellMapProps) {
       const strike = struck[key];
       return { share: cell.hold.toNumber() / fullShellHold(key).toNumber(), count: strike === undefined ? 0 : notches(strike, shellRecovery(key)) };
     }
-    if (hiveOnFront.includes(key)) return { share: cell.hold.toNumber() / TUNING.holds.hive, count: notches(pushedOn(state.map.cells, key), recovers) };
+    if (hiveOnFront.includes(key)) return { share: cell.hold.toNumber() / TUNING.holds.hive, count: notches(pushedOn(state.map.cells, key), recovers * fortRecovery(state.buildings, key)) };
     return null;
   };
   return (
@@ -130,7 +152,7 @@ export function ShellMap({ state, selected, wall }: ShellMapProps) {
             role="button"
             aria-label={cellLine(state, p.key)}
             aria-pressed={selected.value === p.key}
-            onClick={() => (selected.value = p.key)}
+            onClick={() => onCell(p.key)}
           >
             <polygon class="ground" points={OUTLINE} />
             {held && <polygon class="engraving" points={INNER} />}
@@ -143,6 +165,8 @@ export function ShellMap({ state, selected, wall }: ShellMapProps) {
             )}
             <Hatches yield={cell.yield} />
             {mark && <Hold {...mark} />}
+            {state.buildings[p.key] && <BuildingMark kind={state.buildings[p.key]!} engraving={engraving.since.has(p.key)} />}
+            {state.orders.rally === p.key && <Rally />}
             {selected.value === p.key && <polygon class="inset" points={INSET} />}
           </g>
         );

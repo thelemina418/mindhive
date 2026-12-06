@@ -3798,3 +3798,270 @@ The process lesson "one pace runner … consulted, never a gate on commits" hold
 - **A breather's minutes in the history**: spec 03 asks for each entry's credited minutes; a breather credits none, so its row shows the real minutes it ran.
 
 **Pace**: nothing the plain player plays changed (`play`, `TUNING` and `src/pace/` untouched; the Almanac and Settings are readouts and planning actions), so nothing moved. `npm run measure` was not run: neither the map's drawing nor the host's clock changed.
+
+## Rewrite 04: Orders and buildings
+
+### #245 Orders 04: Caste mix and push
+
+**Built**
+- **The orders** (`src/engine/state.ts`): `GameState.orders`, `{ soldiers, push }`, the soldiers' share of the hatching in whole percent and the push (`Push`: `'wide' | 'deposits' | 'heart'`, listed in `PUSHES`). `DEFAULT_ORDERS` is 35% (`TUNING.castes.soldiers`) and `wide`.
+- **The caste mix** (`src/engine/hive.ts`): `HiveLife.soldierBrood`, the soldiers' share of the brood beside `brood`. `hatchSoldiers` gives each step's hatching to the caste short of the share until it is reached, then splits it at the share; `castes(brood, soldierBrood)` reads soldiers as the floor of the soldier brood and workers as the floor of the rest. `play` reads `orders.soldiers` each call.
+- **The push** (`src/engine/front.ts`): `pushKey(cells, push)` gives each front cell its key, and `strikeOn` ranks by it, then depth, hold and key. `strikesBy` and `play` take the push; `play` keeps the keys with the strikable front, re-surveyed when ground changes hands.
+- **Actions** (`src/engine/orders.ts`, `permits.ts`): `setCastes` (`isShare`: a whole percent 0–100 in steps of `SHARE_STEP`, 5) and `setPush`, each waiting for focus and breathers and legal only when it changes the order.
+- **`ordersReadout(state)`**: `{ castes, push }`, each `{ name, value, effect }`: `Soldiers · 35% · strike 140/s` and `Push · wide · striking depth 2`. `perSecond` moved from `src/ui/inspect.ts` to `src/engine/num.ts` to format the strike.
+- **The orders panel** (`src/ui/Orders.tsx`, styles in `layout.css`): under the map, the two readouts in the ledger's form, a `Fewer soldiers`/`More soldiers` (−/+) pair and the three push words (the chosen one inset, `aria-pressed`). Every control asks `permits`, so all are drawn disabled in focus.
+- **The Grimoire**: `Order` and `Push` after `Caste`, on the first screen; Caste's entry now says the hive hatches toward the orders' share.
+- **Save version 7** (`src/save/migrations.ts`): adds the default orders and a soldier brood; the shape check checks the share, the push and `0 ≤ soldierBrood ≤ brood`.
+- **Docs**: `docs/spec/04-orders-and-buildings.md`'s Open section becomes Settled, with #244's decisions.
+- **Tests**: `src/engine/orders.test.ts` (chunk 03's castes within a bee through `advanceTo`, a raised share reached by hatching, refusals, frozen tending, the three pushes on one crafted front, the readouts), `src/ui/orders.test.tsx` (the panel), `src/save/migrations.test.ts` (version 7). `disclosure.test.tsx`'s first screen holds seven things. The tests that set a brood by hand cast it with `broodOf` (`src/engine/ground.test-helper.ts`).
+
+**Improvised**
+- **Workers are the floor of the worker brood**, not the whole bees less soldiers: each caste's brood only grows, so neither count ever falls between steps (`hive.test.ts`'s posts test holds). The whole bees are their sum and may run a bee short of the brood's floor: the 50-minute return report reads `Bees · +41 · 441` where it read 442.
+- **A float slack of 1e-6** in each caste's floor, so a brood a hair short of a whole bee after many hatches counts it.
+- **The v7 migration casts the bees exactly as they were**: the soldier brood is the floor of 35% of the whole bees, not the brood × 0.35 #244 says, so soldiers and workers read the same after loading. The next hatching catches up the fraction.
+- **`deposits` with no deposit left in the shell** ranks by depth, as `wide`.
+- **The ×8-two-away example ties**: #244 says a ×8 two cells away beats a ×4 one away; with yield ÷ 4 both key 0, and the tie goes to depth, hold and key.
+- **The push readout** names the depth of the cell taking the strike's largest share, and reads `nothing to strike` while every soldier guards; the caste line's strike is then `0/s`.
+- **The push words are drawn disabled only while they wait** (focus, a breather); in tending the chosen one stays enabled and inset, and clicking it does nothing (`setPush` is refused).
+- **Where the panel sits**: under the map, before the Inspector, so the screen's top strip stays the ledger and the Goal.
+
+**Pace**: pace-moving (it changes `play`), but nothing the runner reports moved. `npm run pace -- --hours 40 --seeds 0,1,4,5,7,42` prints the same grid as before this ticket: first ground 0:04:57, the front first stalls 0:42:00, busiest hour after the first 4, ground held 4 · 11 · 13 · 17 · 20 … 42, honey/s never 0. Only the fractional castes moved: a 50-minute session's honey is +3 040 where it was +3 039, and its bees one fewer (above). The pins are left for the plain player ticket's re-derivation; `test:pace` was not run locally. `npm run measure` was not run: the map's drawing and the host's clock are unchanged.
+
+### #246 Orders 04: The rally marker
+
+**Built**
+- **The rally marker** (`src/engine/state.ts`, `src/engine/rally.ts`): `orders.rally`, a cell's key or null, none in `DEFAULT_ORDERS`. `setRally` (a key or null) waits for focus and breathers and is legal only when it changes the marker and names a cell of the map (`mayRally`).
+- **Its pull** (`src/engine/front.ts`): `pushKey(cells, push, rally)` adds `TUNING.rally.pull` (2.5) × the cell's distance to the marker to the push's key; `strikesBy`, `strikes` and `play` pass `orders.rally`. With no marker the push alone ranks, as before.
+- **Deployment's tie-break** (`src/engine/rally.ts`, exported from `engine.ts`): `byRally(rally)`, a sort comparison (nearest the marker first, then by key; by key alone with no marker), and `nearestRally(keys, rally)`, the first of equally ranked candidates by it, or null with none. No caller yet but its tests: `deploySite` (#247) uses it.
+- **The rally readout**: `ordersReadout(state).rally`, `Rally · depth 6 · 3 front cells near` (front cells within `TUNING.rally.near`, 2) or `Rally · none`. `OrderReadout.effect` is now `string | null`.
+- **The orders panel**: a third row with the rally readout alone; the marker is set from the map.
+- **The map**: the marker is an engraved gold pennant (`g.rally[data-rally]`, a staff and its flag), no hue.
+- **The Inspector** (`src/ui/Inspector.tsx`, out of `App.tsx`): below its lines, in tending only, `Rally here` on any cell and `Clear rally` on the marker's cell. Absent during focus and breathers.
+- **The Grimoire**: `Rally marker` after `Push`, a flagged concept. `setRally` flags it when first set (and `noteConcepts` would too), so it appears at once in tending and stays once cleared.
+- **Save**: the v7 migration's orders gain `rally: null`; the shape check refuses a marker that is not null or a cell of the map.
+- **Tests**: `src/engine/rally.test.ts` (the pull on a crafted front and in play, `setRally`'s refusals and waits, the readout, the Grimoire flag, the tie-break), `src/ui/rally.test.tsx` (App through the host: Rally here, move, Clear rally, the mark drawn; no actions in focus), `src/save/migrations.test.ts` (round trip, wrong shapes). `disclosure.test.tsx`'s first screen gains `Rally · none`.
+
+**Improvised**
+- **`TUNING.rally.near` is 2**: #244 names it but gives no number.
+- **The readout says `1 front cell near`** in the singular.
+- **`Clear rally` replaces `Rally here` on the marker's cell**: there `Rally here` would change nothing and be refused.
+- **The marker may sit on any cell of the map**, either side, the Heart included; a marker on a cell far from the front just weighs every front cell's key by its distance.
+
+**Pace**: pace-moving (the pull changes `play`'s ranking), but the plain player sets no marker, so nothing the runner reports moved. `npm run pace -- --hours 40 --seeds 0,1,4,5,7,42` prints the same grid as #245: first ground 0:04:57, the front first stalls 0:42:00, busiest hour after the first 4, ground held 4 · 11 · 13 · 17 · 20 … 42, honey/s never 0. The pins wait for the plain player ticket's re-derivation; `test:pace` was not run locally. `npm run measure -- --record` (Chromium, seed 5): passed, 1189 frames over 20.01 s, 136 dots, 5 cells struck (a fresh hive has no marker, so the mark is not in the recording).
+
+### #247 Buildings 04: Combs deploy from the build plan
+
+**Built**
+- **Glossary first** (`GLOSSARY.md`): **Comb** added (_Avoid_: farm, mine, extractor, harvester); **Deployment** now says "onto ground it holds", once the honey and points are free; **Allowance** is one budget, categories left to chunk 07.
+- **State** (`src/engine/state.ts`): `buildings` (cell key → `BuildingKind`, `'comb' | 'fort'`), `buildPlan` (`{ kinds, next }`, `DEFAULT_PLAN` `comb · fort · comb` at 0), `HiveLife.deployed` and `ReportStart.deployed` (`ByKind`, a count per kind; `NO_KINDS`). `BUILDING_KINDS` lists the kinds in the panel's and report's order.
+- **`TUNING`**: `comb { price 150, points 1, yield 3, workers 2 }`, `fort { price 400, points 2 }`, `allowance 3`, `plan { length 8 }`.
+- **Buildings** (`src/engine/buildings.ts`, exported from `engine.ts`): `price`, `points`, `pointsUsed`, `allowance(state)` (`{ used, total }`), `deploySite(state, kind)` over `siteOn(cells, buildings, kind, rally)` (free held cells but the Heart, ranked by the kind's rule in `RANKS`, ties by `byRally`; the fort's rule is null, so its site is null), `ready(plan, used, honey)` (the next kind when its honey and points are free), `advancePlan` (cycling) and `showsBuildPlan(state)`.
+- **Combs in `play`** (`src/engine/hive.ts`): `harvestOrder(cells, buildings)` gives each held cell its worth (yield × `comb.yield` on a comb) and cap (`perCell + comb.workers`), worth most first; `harvestRate`, `posts`, `honeyRate` and `cellHoneyRate` read them.
+- **Deployment in `play`**: after taking and losing ground, at most one a step: the plan's next kind when `ready` and `siteOn` gives a cell; honey paid, the building stands, `deployed` counted, the plan moves on, the holds written back and everything surveyed again. The site is kept until ground changes hands or a building stands. The `continue` after a step with no loss became an `if`, so the deployment check runs every step.
+- **The return report** (`src/engine/report.ts`): `Deployed · <n> · <kinds>` after Deposits, left out at zero (`kinds(counts)`, exported in the module for the lost line). The honey line can now read a fall (`-348`), as a session can spend more than it makes.
+- **The Goal**: `Deploy a comb on a deposit` first, while no comb stands on a cell of yield above 1 and Lilith stands. A fresh game's Goal is now that.
+- **The Grimoire**: Building, Comb, Build plan, Deployment and Allowance after Honey, each derived from `showsBuildPlan` (no flag). Honey appears once honey is above 0 or any building has deployed.
+- **The build plan panel** (`src/ui/BuildPlan.tsx`, `src/ui/buildings.css`): under the orders once `showsBuildPlan` holds; the kinds in order as `comb · 150 honey · 1 point`, the next marked inset (`aria-current="step"`), and `Allowance · 1 of 3`. Read-only.
+- **The map** (`src/ui/BuildingMark.tsx`, `src/ui/engraving.ts`): a comb is three small engraved hexes in its cell's lower right (`g.building[data-building="comb"]`), gold line, no hue, never a `.notch`. A building that was not on its cell at the last frame carries `data-engraving` for 1.2 s of wall time, and its lines draw in (a dash-offset animation; none under reduced motion). Buildings standing at the first frame are drawn engraved.
+- **The Inspector**: `Comb · ×3 honey · +2 workers` on a comb's cell, after the cell line.
+- **Save**: the v7 migration (`withOrders`) also fills `buildings {}`, the default plan at 0, `deployed` zeros, and `deployed` zeros in a kept report or session start. The shape check refuses buildings off held ground or on the Heart, unknown kinds, a plan over 8 kinds or its next off its kinds, and counts that are not whole.
+- **Tests**: `src/engine/buildings.test.ts` (first comb in the first session through `advanceTo`; waits on honey, points and a missing site; cycling; the Heart; forts and an empty plan; many small advances against one; tending; `deploySite`'s rule and ties; 6 workers at ×3; disclosure), `src/engine/build-report.test.ts` (report, Goal, Grimoire), `src/ui/build-plan.test.tsx` (App through the host: the panel appears, the mark engraves, the Inspector line), `src/save/migrations.test.ts` (migration, round trip, wrong shapes).
+
+**Improvised**
+- **A deployment writes the worked holds back before surveying**: the survey reads holds from the cells, which a play keeps elsewhere between changes of hands. Without it the many-small-advances test failed.
+- **The report's kinds read `2 combs · fort`**: a kind deployed more than once gets its count; #244 gives only the one-each example.
+- **The panel says `150 honey`** rather than a bare `150`, so the price reads as honey beside the points.
+- **Building lines come before the worker line** in the Inspector, right after the cell line; a held cell shows at most four lines, within the five.
+- **Engraving follows the cell, not the deployment**: any building new to its cell engraves, so a building moved by #250 would engrave in its new place too.
+- **The fort's Inspector line and shape are placeholders** (`Fort`, no lines): no fort can deploy until #248.
+- **Tests write the build plan by hand** (`{ ...state, buildPlan }`) for plans other than the default, until the plan's edits (#249) exist.
+
+**Pace**: pace-moving (combs and deployment change `play` and `TUNING`), but a comb changes only honey, which buys nothing but buildings, so nothing the runner reports moved. `npm run pace -- --hours 40 --seeds 0,1,4,5,7,42` prints the same grid as #246: first ground 0:04:57, the front first stalls 0:42:00, busiest hour after the first 4, ground held 4 · 11 · 13 · 17 · 20 … 42, honey/s never 0. The plain player (seed 0) deploys its first comb at 5:10 credited, on plain ground; the plan then waits on the fort for the rest of the run. The pins wait for the plain player ticket's re-derivation; `test:pace` was not run locally. `npm run measure -- --record` (Chromium, seed 5): passed, 1189 frames over 20.00 s, 136 dots, 5 cells struck.
+
+### #249 Buildings 04: Editing the build plan
+
+**Built**
+- **Actions** (`src/engine/action.ts`): `addToPlan { kind }`, `removeFromPlan { index }`, `movePlanItem { from, to }`. Each waits for focus and breathers (`TENDING` in `src/engine/permits.ts`) and is legal only when it changes the plan's kinds or its next mark.
+- **The edits** (`src/engine/plan-edits.ts`): `changedBuildPlan(state, edit)` (the plan an edit would leave, or null when refused or a no-op; `permits` asks it) and `editPlan` (`apply`'s reducer). Adding appends, refused past `TUNING.plan.length` (8). Removing a kind before the mark shifts the mark back with its kind; removing the marked kind marks the one after it, cycling; an emptied plan rests at 0. Moving takes the kind out and puts it back at `to`, and the mark stays on the kind it pointed at.
+- **The build plan panel** (`src/ui/BuildPlan.tsx`, `src/ui/buildings.css`): each kind gains `‹` (earlier), `›` (later) and `×` (remove), named `Move comb, 1st, earlier` and so on, and the panel gains `+ comb` / `+ fort` (`Add comb`, `Add fort`). Every control asks `permits`, so all are disabled in focus and breathers, as are the first kind's earlier and the last kind's later. The panel now takes `dispatch` and `now` from `App`.
+- **Tests**: `src/engine/plan-edits.test.ts` (add, a ninth refused, remove, move, a no-op move refused, waits in focus and breathers, the mark through edits, an emptied plan plays on bees alone), `src/ui/build-plan.test.tsx` (App through the host: controls disabled in focus, then adding, removing and moving in tending with the mark kept). `src/engine/plan-edits.test-helper.ts` (`planned`, `focusingPlanned`) writes plans through the new actions, replacing #247's hand-written plans in `buildings.test.ts` and `build-report.test.ts`.
+
+**Improvised**
+- **The mark follows the item, not only its kind**: in `comb · fort · fort` marked on the first fort, moving the second fort earlier leaves the mark on index 2, since the marked fort moved. The order the hive then builds differs (`fort · comb · fort` against `fort · fort · comb`), so the move changes something and is allowed. Swapping two like kinds with the mark elsewhere changes nothing and is refused.
+- **`movePlanItem` takes a target index** (`from`, `to`), as the ticket says; the panel sends only a step either way.
+- **Controls are marks with accessible names**: `‹ › ×` and `+ comb` / `+ fort` keep each kind's row short; the names give the kind and its place (`1st` … `8th`), since a plan may hold a kind twice.
+- **One test still writes the next mark by hand**: `plan-edits.test.ts`'s `markedAt`, since play can't move the mark past the fort until forts deploy (#248).
+
+**Pace**: not pace-moving; `play` and `TUNING` are untouched, and the plain player edits nothing.
+
+### #248 Buildings 04: Forts, and buildings lost with their ground
+
+**Built**
+- **Glossary first** (`GLOSSARY.md`): **Fort** added after Comb (_Avoid_: tower, wall, bunker, turret, defense).
+- **`TUNING.fort.recovery`**: 4.
+- **Recovery per cell** (`src/engine/front.ts`): `fortCovers(buildings, key)` (a fort on the cell or beside it) and `fortRecovery(buildings, key)` (× `fort.recovery` where covered, else × 1, exported from `engine.ts`). `play`'s hive cells carry their fort factor (taken at each survey, so a deployment or a loss re-reads it), and recover `recovery × fort − pushed`. `judge`, `strikableFront` and `strikesBy` take the standing buildings, so `strikes(state)` and `play` strike ground a fort makes holdable.
+- **The fort's site** (`src/engine/buildings.ts`): `RANKS` became `RULES`, each kind's `{ may?, by }` on the cells and buildings. The fort may take only free hive front cells; a cell no fort covers first, then the most `pushedOn`, ties (within 1e-9, for the float sums) by `byRally` then key. Never the Heart (`freeHeld` already leaves it out).
+- **Loss** (`src/engine/play.ts`): in the loss block each lost cell's building is removed, its points freed (`used`) and counted in `HiveLife.buildingsLost` (`ByKind`). The survey after the loss clears the cached site, so the plan's waiting kind deploys into the freed points on the same step.
+- **The return report**: `ReportStart.buildingsLost`; `Buildings lost · <n> · <kinds>` (kind `buildingsLost`) right after `Deployed`, left out at zero.
+- **The Inspector** (`src/ui/inspect.ts`): `Fort · recovers ×4 here and beside` on a fort's cell; a hive front cell's hold line gives the recovery with the fort's and says so (`… · recovers 2.4/s · fort ×4`). `Not struck · would fall back` reads the fort too.
+- **The map**: the fort's mark (`src/ui/BuildingMark.tsx`) is a battlemented wall with a gate, gold line, in the comb's place in the lower right (a cell holds one building). `ShellMap`'s hive-front notches use each cell's recovery with its fort's.
+- **The Grimoire**: Fort after Comb, derived from `showsBuildPlan` like Comb.
+- **Save**: the v7 migration fills `buildingsLost` zeros in the hive and in a kept start; the shape check requires them as whole counts.
+- **Tests**: `src/engine/forts.test.ts` (×4 on the fort's cell and beside, not two away; a crafted front made holdable; losses counted, points freed, redeploy on the same step; many small advances against one across a loss; `deploySite`'s fort rule, the uncovered preference, rally and key ties, front only), `src/engine/build-report.test.ts` (the lost line and its place), `src/ui/build-plan.test.tsx` (App through the host: the fort's own mark engraving, its Inspector line and the hold line's `fort ×4`), `src/save/migrations.test.ts`. #247's tests that expected the fort never to deploy now expect it.
+
+**Improvised**
+- **"Cells no fort covers first" is the first key, push back the second**: a covered cell is passed over even when it is pressed harder. #244 lists both without saying which leads; story 39 ("preferring one no fort already covers") reads as the stronger.
+- **The hold line's fort part is `· fort ×4`** after the recovery, left out where no fort covers the cell.
+- **The fort's mark takes the comb's place**: no cell holds both, and the lower right keeps it clear of the hatches and the rally pennant.
+- **`buildingsLost`** names the `HiveLife` and `ReportStart` field.
+
+**Pace**: pace-moving (per-cell recovery and holdability change `play`), but no reported time moved. `npm run pace -- --hours 40 --seeds 0,1,4,5,7,42` prints the same grid as #247: first ground 0:04:57, the front first stalls 0:42:00, busiest hour after the first 4, ground held 4 · 11 · 13 · 17 · 20 … 42, honey/s never 0, tending never changed the game. The plain player (seed 0) now deploys its fort in the first session (the 50-minute return report reads `Deployed · 2 · comb · fort`, honey +3 620 against +4 020), on 0,2, and then waits on points with its third kind for the rest of the run; it loses no ground and no building in 40 hours. **Forts do nothing on current tuning**, the risk #244 flags: the same grid with `--override fort.recovery=1` is identical, so the fort neither keeps ground (none is ever lost) nor opens any (the strike, not holdability, gates every take, and the one fort stands at depth 2, ground the front soon leaves behind). For #251: push back and holdability must bite at the front (`strike.margin`, `pushBack`, `recovery.hive`) and the plain player must move its fort for the fort to matter. The pins wait for the plain player ticket's re-derivation; `test:pace` was not run locally. `npm run measure -- --record` (Chromium, seed 5): passed, 1189 frames over 20.00 s, 136 dots, 5 cells struck.
+
+### #250 Buildings 04: Moving and taking down buildings
+
+**Built**
+- **Actions** (`src/engine/action.ts`): `moveBuilding { from, to }` and `takeDown { cell }`. Both wait for focus and breathers (`TENDING` in `src/engine/permits.ts`) and are legal only when they change something.
+- **`src/engine/building-moves.ts`**: `mayMove(state, from, to)` (a building stands on `from`; `to` is a held cell other than the Heart with no building, so a move to its own cell is refused) and `moveBuilding`; `mayTakeDown(state, cell)` and `takeDown`. Each returns the very same state when refused. Only `buildings` changes: no honey, no delay, no deployment counted (`hive.deployed`, the report), and taking down returns no honey. The freed points are read off `buildings` at the next session's start, so the plan's waiting kind deploys into them. A fort's recovery moves with it, since `fortRecovery` reads `buildings`.
+- **The Inspector** (`src/ui/Inspector.tsx`): on a building's cell, in tending only, `Move` and `Take down` after `Rally here` in `.inspector-actions`. `Move` arms a pick (the button drawn pressed while armed); `clickCell` sends the move on the next map click when it is permitted and the Inspector follows the building to its new cell; any other cell click spends the pick and inspects that cell. `cancelPick` is a capture-phase document listener, held by `App` while a pick is armed, that cancels it on any click off the map's cells. `ShellMap` takes an optional `onCell` (selecting the cell when not given).
+- **Tests**: `src/engine/building-moves.test.ts` (a move at no cost and to free held cells only, the fort's recovery moving with it, not a deployment, the Goal met by moving a comb onto a deposit, take-down frees points with no honey back and the plan redeploying into them in the next session, both refused in focus and breathers), `src/ui/building-moves.test.tsx` (App through the host on a fake clock: the actions shown on a building's cell only, Move then a click, cancel on another cell and off the map, Take down, nothing in focus).
+
+**Improvised**
+- **`takeDown` names its cell `cell`**; `moveBuilding` takes `from` and `to`, as `movePlanItem` does.
+- **A cancelling click on another cell still inspects it**: the pick is spent and the click does what a click does.
+- **The Inspector follows a moved building** to its new cell, so `Move` and `Take down` stay to hand.
+- **A moved building engraves itself on its new cell**, as `engrave` does for any building new to a cell: the mark is new there. A move still isn't counted as a deployment.
+- **No new Inspector line**: the armed pick shows as the pressed `Move`, so the five-line limit is untouched.
+
+**Pace**: not pace-moving; `play` and `TUNING` are untouched, and the plain player moves nothing yet (#251). `npm run measure` not re-run: the map's drawing is unchanged (only its click handler).
+
+### #251 Orders and buildings 04: The plain player builds, and the re-derivation
+
+**Built**
+- **The plain player builds** (`src/pace/run.ts`): it keeps default orders and the default plan `comb · fort · comb`, and in each tending `tend(state, at)` moves each fort to the cell `deploySite` gives a fort once that fort is taken away (the free hive front cell where push back is hardest), when that isn't the fort's own cell. The move goes through `act`, so a refused move throws. `tend` is exported and returns whether a fort moved.
+- **New milestones** (`MILESTONES`): **First deployment** (`hive.deployed` above zero) and **First deposit taken** (any held cell of yield above 1), each targeted `within the first session`. A minute in which a building deploys is read again second by second, as one in which ground changes hands already was, so the first deployment is timed to the step.
+- **Fort moves** (`PaceReport.fortMoves`): in each credited hour, the tendings in which the plain player's move changed a fort's cell. `formatReport` prints `Tendings whose fort move changed its cell, each credited hour · …` and `After the first hour, the fort moved in n tendings (target at least 1)`; `formatGrid` gains a column for each new milestone and one for the fort moves.
+- **Targets** (`src/pace/targets.ts`): `FIRST_SESSION_MINUTES` (50), `fortMoved(report)`, and `missed` names a first deployment or first deposit outside the first session (or never), and a run longer than an hour in which no fort move changed anything after the first hour (spec 04, Guardrails).
+- **`TUNING` re-derived**: `pushBack`, `strike.margin` and `deposits.x4` (below).
+- **Docs**: `docs/spec/02-shell.md` now reads the strike's margin as `strike.margin` (0 since #251) and the ×4 odds as 13%. `progression-map.md`'s targets are unchanged: the two new milestones were already there.
+- **Tests**: `src/pace/run.test.ts` (fast: default orders and plan kept, the two milestones and their targets, the fort left on the cell `deploySite` gives it, fort moves counted per credited hour), `targets.test.ts` and `format.test.ts` (the new misses, lines and columns). The fast tests that read spec 02's numbers were brought to the new ones: `push.test.ts`, `front.test.ts`, `forts.test.ts`, `hive.test.ts`, `map.test.ts`, `orders.test.ts`, `rally.test.ts`, `return-report.test.ts`, `build-report.test.ts`, `src/ui/map.test.tsx`. Where a crafted front assumed 20 or 100 bees could hold depth-2 ground, it now has the bees that can (400 for a depth-2 front, 10 000 for the push and rally fronts).
+
+**Improvised**
+- **The tending check is read before the plain player's move.** `tendingChanged` compares the state after the 5 minutes of tending's clock with the state before it, and only then does the player move its fort: the move is a decision made in tending, not the hive playing in it. The `advance(s, 3600, 'tending')` check is unchanged.
+- **Every fort moves, in key order.** On this tuning only one fort ever stands (2 of the 3 points), so it is the one.
+- **A fort move is counted in the credited hour its tending follows**, as a breather's changes of hands are.
+- **First deposit taken is any held deposit**: every cell the hive starts with is ×1, so a held deposit was taken.
+- **The fort guardrail is judged only on runs longer than an hour**: a shorter run has no hour after the first.
+- **`strike.margin` 0** changes spec 02's rule (10% over the recovery was struck). Spec 02's file now names the key and its value.
+- **`deposits.x4` was re-derived for a pace target**, not for the map's look: see below.
+
+**Final numbers** (`TUNING`):
+
+| What | Value | Was |
+| --- | --- | --- |
+| `pushBack.base` | 0.077 | 0.03 |
+| `pushBack.growth` | 2.1 | 1.62 |
+| `strike.margin` | 0 | 0.1 |
+| `deposits.x4` | 0.13 | 0.09 |
+
+Everything else, the buildings' values from #247 and #248 included (comb 150 honey, 1 point, ×3 honey, +2 workers; fort 400 honey, 2 points, recovery ×4; allowance 3; rally pull 2.5), is as it was.
+
+**What was decided, and why**
+
+On #250's tables the plain player's grid missed one target and the fort did nothing. Seed 0 took its first deposit at 3:20:15: it has no deposit among the eight depth-2 cells the first session takes, and its nearest, 3,0, waits for the second ring of depth-3 cells. And `--override fort.recovery=1` printed the same grid, so the fort neither kept nor opened any ground. The plain player already moved its fort in 11 tendings after the first hour (the hardest-pressed front cell moves with the front), so the guardrail's count alone was met, but by a fort that changed nothing.
+
+The reason is #248's: the strike, not holdability, gated every take. Taken, the worst front cell would have been pressed at most about a third of the hive's recovery (0.34 of it at 1h, 0.19 at 40h). Recovery grows with the soldiers (the guard), and the soldiers needed to fell depth d grow as the shell's hold, 2.8^d, while push back grew only 1.62^d. So the deeper the front, the less holdability counted.
+
+- **`pushBack`** is the lever. A steeper growth keeps push back in step with the guard as the front deepens; a larger base makes it bite from the first ring. Seed 0, 40 credited hours, `strike.margin` 0 (the ground series is the same on every seed but for where the deposits lie):
+
+  | `pushBack` base × growth | Busiest hour after the first | Ground at 40h | First deposit | Read |
+  | --- | --- | --- | --- | --- |
+  | 0.03 × 1.62 (was) | 4 | 42 | 3:20:15 ✗ (x4 0.09) | fort does nothing |
+  | 0.077 × 1.94, margin 0.1 | 7 ✗ | 42 | 0:31:10 | ground taken at 1.0–1.1× its recovery is lost again and retaken |
+  | 0.077 × 1.94 | 5 | 42 | 0:31:10 | bites early, fades by 30h |
+  | 0.077 × 2.0 | 4 | 42 | 0:31:10 | met |
+  | **0.077 × 2.1** | **3** | **42** | **0:31:29** | **met; most of the front needs the fort at every depth reached** |
+  | 0.06 × 2.2 | 4 | 42 | 0:31:10 | met |
+  | 0.07 × 2.2 | 4 | 38 | 0:31:29 | met; 4 cells lost late |
+  | 0.077 × 2.2 | 4 | 38 | 0:50:00 ✗ | depth-2 ground slower; 6 lost |
+  | 0.065 × 2.3 | 5 | 38 | 0:31:29 | at the edge |
+  | 0.077 × 2.4 | 9 ✗ | 36 | 3:37:42 ✗ | the first ring stalls; 13 lost |
+
+  At 0.077 × 2.1 most of the front is ground the soldiers could strike but not hold without a fort, at every depth the 40 hours reach: 7 of 10 front cells at 1h, 5 of 9 at 12h, 6 of 10 at 32h, and the strike goes to the cells beside the fort (a throwaway probe of `judge` with and without the fort, not committed). The fort's ×4 opens them. With `--override fort.recovery=1` the same tables hold 11–13 cells instead of 13–14 from 2h to 5h and 26 instead of 27–31 from 13h to 16h, and miss the changes-of-hands target (6 in an hour): the fort now decides what the soldiers can strike and keep, and when.
+- **`strike.margin` 0.** With a margin the hive struck ground it could not hold, pressed up to 10% past its recovery: it took it, lost it a minute or two later, and the strike went back. Once push back bites, that churn is what broke the changes-of-hands target (7 at 0.077 × 1.94). At 0 the hive strikes only ground it can hold, and ground is lost only when the front moves or a fort moves away. Spec 02's rule changes with it.
+- **`deposits.x4` 0.09 → 0.13** puts a ×4 deposit among seed 0's depth-2 cells (2,0), so every seed takes a deposit in its first session (the latest 0:31:29). The roll is monotonic, so every deposit there was stays; 0.11 left seed 0 bare, 0.13 is the least that serves it. The plain player keeps push `wide`, so no tuning of the strike can reach seed 0's depth-3 deposit within 50 minutes without breaking the first ring's pace. A ×4 deposit in about one cell in eight, rather than one in eleven, still leaves deposits rare. This is a target met by the six seeds the grid reads, not by a rule: a seed whose eight depth-2 cells roll no deposit still misses it (about 1 in 5 at 18% odds). A rule (a deposit in the first ring of every map) would meet it on every seed; that is the author's to choose.
+- **The fort's move changes something after the first hour.** It moved in 13 tendings after the first hour on every seed, and in each of them the move changed which cells the soldiers strike (the same throwaway probe compared `strikes` before and after each move). Against a fort left where it first stood (0,2, the same probe with the move left out), the moving fort takes ground sooner from 13h to 16h (28–31 cells at those tendings against 26–27) but later from 23h to 33h (33 against 35); both hold 42 by 40h. The hardest-pressed cell is not always the best one, which is what makes the move a decision worth revisiting rather than a chore with one answer.
+- **Not changed**: `recovery.hive`, `recovery.guard`, `holds`, the strike's shares, and the buildings' values. Raising push back moved holdability where the guard's slope alone could not (the guard grows with every hatched soldier, so lowering it changes every ring alike).
+
+**Pace** (credited time, seed 0; every seed the same but the first deposit), #250 → #251:
+- First ground taken: 0:04:57 → 0:04:57 (target under 10 minutes). **Met.**
+- First deployment (new): 0:05:10 → 0:05:10 (within the first session). **Met** on every seed.
+- First deposit taken (new): 3:20:15 → 0:31:29 (within the first session). **Met** on every seed (0:09:30 to 0:31:29).
+- The front first stalls: 0:42:00 → 0:42:00 (reported).
+- Changes of hands, busiest hour after the first: 4 → 3 (at most 5). **Met.**
+- Fort moves that changed its cell after the first hour (new): 11 → 13 (at least 1). **Met**, and the fort now matters (above).
+- Honey per second never 0. **Met.** Tending never changed the game, by either check. **Met.**
+- Ground held at each credited hour from 0: 4 · 11 · 13 · 17 · 20 · 20 … 42 → 4 · 11 · 13 · 14 · 14 · 14 · 16 · 16 · 17 · 20 · 20 · 21 · 24 · 27 · 29 · 30 · 31 · 31 · 33 … 42. The hive reaches the same 42 cells at 40h; the ground comes a cell or two at a time where the fort stands, instead of in whole layers.
+- Lilith does not fall in 40 hours, as spec 04 allows.
+
+`npm run measure -- --record` (Chromium, seed 5): passed, 1188 frames over 20.00 s, 136 dots, 5 cells struck.
+
+**Pins re-recorded**: `src/pace/run.pace.test.ts`, describe `the plain player`: the comment names #251; the targets pin also checks the first deployment and first deposit under 50 credited minutes; the milestone pin is now `first-ground` 297, `first-deployment` 310, `first-deposit` 1889, `first-stall` 2520; the changes and ground pins hold the new series; a new pin holds the fort moves per credited hour. The session, tending and gap pins are unchanged.
+
+**Scan method** (ADR 0005, How to re-derive):
+
+```sh
+npm run pace -- --hours 40 --seeds 0,1,4,5,7,42
+npm run pace -- --hours 40 --seeds 0,1,4,5,7,42 --override fort.recovery=1
+npm run pace -- --hours 40 --seeds 0,1,4,5,7,42 --override deposits.x4=0.13 --override pushBack.base=0.077 --override pushBack.growth=1.94
+npm run pace -- --hours 40 --seeds 0,1,4,5,7,42 --override deposits.x4=0.13 --override pushBack.base=0.077 --override pushBack.growth=1.94 --override fort.recovery=1
+npm run pace -- --hours 40 --seed 0 --override deposits.x4=0.13 --override strike.margin=0 --override pushBack.base=<base> --override pushBack.growth=<growth>   # each row of the table above
+npm run pace -- --hours 40 --seeds 0,1,4,5,7,42 --override deposits.x4=0.13 --override pushBack.base=0.077 --override pushBack.growth=2.1 --override strike.margin=0
+# committed:
+npm run pace -- --hours 40 --seeds 0,1,4,5,7,42
+npm run pace -- --hours 40 --seeds 0,1,4,5,7,42 --override fort.recovery=1
+npm run pace -- --hours 40
+```
+
+Pace grid · 40h · TUNING as committed
+
+| Seed | First ground taken (under 10 minutes) | First deployment (within the first session) | First deposit taken (within the first session) | The front first stalls | Changes of hands, busiest hour after the first (at most 5) | Changes per credited hour | Ground held at each credited hour from 0 | Fort moves per credited hour (at least one after the first hour) | Honey/s ever 0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0:04:57 | 0:05:10 | 0:31:29 | 0:42:00 | 3 | 7 · 2 · 1 · 0 · 0 · 2 · 0 · 1 · 3 · 0 · 1 · 3 · 3 · 2 · 1 · 1 · 0 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 1 · 2 · 0 · 0 · 2 · 0 · 0 · 0 · 0 | 4 · 11 · 13 · 14 · 14 · 14 · 16 · 16 · 17 · 20 · 20 · 21 · 24 · 27 · 29 · 30 · 31 · 31 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 38 · 40 · 40 · 40 · 42 · 42 · 42 · 42 · 42 | 0 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 1 · 1 · 1 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 1 · 1 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
+| 1 | 0:04:57 | 0:05:10 | 0:22:44 | 0:42:00 | 3 | 7 · 2 · 1 · 0 · 0 · 2 · 0 · 1 · 3 · 0 · 1 · 3 · 3 · 2 · 1 · 1 · 0 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 1 · 2 · 0 · 0 · 2 · 0 · 0 · 0 · 0 | 4 · 11 · 13 · 14 · 14 · 14 · 16 · 16 · 17 · 20 · 20 · 21 · 24 · 27 · 29 · 30 · 31 · 31 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 38 · 40 · 40 · 40 · 42 · 42 · 42 · 42 · 42 | 0 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 1 · 1 · 1 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 1 · 1 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
+| 4 | 0:04:57 | 0:05:10 | 0:09:30 | 0:42:00 | 3 | 7 · 2 · 1 · 0 · 0 · 2 · 0 · 1 · 3 · 0 · 1 · 3 · 3 · 2 · 1 · 1 · 0 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 1 · 2 · 0 · 0 · 2 · 0 · 0 · 0 · 0 | 4 · 11 · 13 · 14 · 14 · 14 · 16 · 16 · 17 · 20 · 20 · 21 · 24 · 27 · 29 · 30 · 31 · 31 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 38 · 40 · 40 · 40 · 42 · 42 · 42 · 42 · 42 | 0 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 1 · 1 · 1 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 1 · 1 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
+| 5 | 0:04:57 | 0:05:10 | 0:31:29 | 0:42:00 | 3 | 7 · 2 · 1 · 0 · 0 · 2 · 0 · 1 · 3 · 0 · 1 · 3 · 3 · 2 · 1 · 1 · 0 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 1 · 2 · 0 · 0 · 2 · 0 · 0 · 0 · 0 | 4 · 11 · 13 · 14 · 14 · 14 · 16 · 16 · 17 · 20 · 20 · 21 · 24 · 27 · 29 · 30 · 31 · 31 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 38 · 40 · 40 · 40 · 42 · 42 · 42 · 42 · 42 | 0 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 1 · 1 · 1 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 1 · 1 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
+| 7 | 0:04:57 | 0:05:10 | 0:31:29 | 0:42:00 | 3 | 7 · 2 · 1 · 0 · 0 · 2 · 0 · 1 · 3 · 0 · 1 · 3 · 3 · 2 · 1 · 1 · 0 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 1 · 2 · 0 · 0 · 2 · 0 · 0 · 0 · 0 | 4 · 11 · 13 · 14 · 14 · 14 · 16 · 16 · 17 · 20 · 20 · 21 · 24 · 27 · 29 · 30 · 31 · 31 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 38 · 40 · 40 · 40 · 42 · 42 · 42 · 42 · 42 | 0 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 1 · 1 · 1 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 1 · 1 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
+| 42 | 0:04:57 | 0:05:10 | 0:13:59 | 0:42:00 | 3 | 7 · 2 · 1 · 0 · 0 · 2 · 0 · 1 · 3 · 0 · 1 · 3 · 3 · 2 · 1 · 1 · 0 · 2 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2 · 1 · 1 · 2 · 0 · 0 · 2 · 0 · 0 · 0 · 0 | 4 · 11 · 13 · 14 · 14 · 14 · 16 · 16 · 17 · 20 · 20 · 21 · 24 · 27 · 29 · 30 · 31 · 31 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 33 · 34 · 36 · 37 · 38 · 40 · 40 · 40 · 42 · 42 · 42 · 42 · 42 | 0 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 1 · 1 · 1 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 · 1 · 1 · 1 · 1 · 0 · 0 · 0 · 0 · 0 · 0 · 0 | no |
+
+**Bible tests** (`thelemina418/focus-kit`, `BIBLE.md`), run on chunk 04 as built (#245–#251):
+
+1. *Cadence is the product.*
+   - Does leaving the tab open ever beat going to work? **No more than in chunk 03** (#242's answer stands: a trusted session left open is credited). Nothing in this chunk pays for an open tab.
+   - Does anything during focus ask for input? **No.** The orders, the plan, `Rally here`, `Move` and `Take down` are disabled or absent in focus and breathers; deployment happens by itself.
+   - Does any decision have to be made outside tending? **No.** Every new action waits for tending (`TENDING` in `permits.ts`), and the plain player makes its one decision, the fort move, there.
+2. *Ambient, not absorbing.*
+   - Can every focus-time screen be read in two seconds? **Yes.** Buildings are gold line marks differing by shape; a deployment engraves itself once. `npm run measure` passes.
+   - Does anything reward a longer look? **No.**
+   - When the player returns after an hour, is there a clear change worth seeing? **More often, not always.** The first session now shows a comb and a fort engraving themselves and a deposit taken on every seed, and the ground comes a cell or two at a time beside the fort instead of a layer at once: changes of hands in 18 of the 39 hours after the first, against 12 before. But the ground still holds at 33 cells from 18h to 28h on every seed, and the fort doesn't move in those hours either (its hardest-pressed cell stays put while nothing changes hands). After the first session the plan waits on its third kind with the allowance full (3 of 3), and honey piles up to about 1.37 million by 40h with nothing to buy. In those ten hours the return report's change is honey and bees only. Chunk 05 (buying strength) is what gives them a change worth seeing.
+3. *Real effort is never erased.* Is an hour of credited focus missing after a reset or pivot? **No.** Nothing here touches the save (#245–#250's v7 migration keeps history, habits and planets).
+4. *Composition is the decision, and the session carries it out.*
+   - Can the build grow during a session without the player? **Yes**: the plan's comb and fort deploy in the first session on every seed (5:10 credited for the comb), and a lost building's points redeploy by themselves.
+   - Is most tending time spent on what the build should do rather than where each piece goes? **Not yet; this is the chunk's open question for the author.** The only building decision the plain player makes, and the one spec 04's guardrail asks to stay worth revisiting, is *where the fort stands*. It now matters (13 moves after the first hour, each changing what the soldiers strike), but it is a placement decision, made again whenever the front moves. And the plain player's rule for it is exactly `deploySite`'s, the rule the hive itself uses to deploy a fort. A player following the guardrail moves a piece by hand to where the build's own rule would have put it. Two ways to turn it into a *what* decision, for the author: an order that lets the hive move its forts to `deploySite`'s cell during a session (the player then chooses whether forts follow the front, not where), or a plan that keeps deploying (more allowance or redeploying a fort's points), so tending's choice is the plan's order rather than a cell. The rest of tending is *what*: the caste mix, the push, the rally marker and the plan, though the plain player keeps them all at their defaults.
+5. *The game can always play itself out.* Is there any layout or point at which a session produces nothing meaningful? **Honey per second never fell to 0**, and bees hatch, but in the flat stretches above a session's product is numbers only: the plan waits on points and honey buys nothing more (spec 04 expects this until chunk 05). An empty plan still plays itself out on bees alone. Goal reached mid-session: the plain player never reaches `Deploy a comb on a deposit`. Its comb deploys at 5:10 on the first ground taken (-1,2, plain on every grid seed), before any deposit is held, and the plain player moves only forts, so that Goal holds all 40 hours. A player who moves the comb onto the first deposit meets it in the first session; the rest of the session still counts. Lilith does not fall in 40h.
+6. *Progress is bought or won.* Can the player point at what opened each new thing? **Yes**: the build plan appears when honey reaches the cheapest kind's price (a purchase becomes possible), or once a building deployed. No gate is a lifetime total.
+7. *Show, don't explain.* A paragraph of explanation on a play screen? **No**: each order, the allowance and each building speak as `name · number · effect` readouts and Inspector lines; the Grimoire holds the entries. Any concept only discoverable by reading? **No.**
+8. *Restraint over furniture.* Would removing a word, panel or system lead to a materially wrong choice? **The fort: now yes** (without its strength the hive holds less ground through the middle of the run and the front churns past the target), where on #250's tables it was furniture. **The comb: partly**: its ×3 is what pays for the fort in the first session, but after that its honey buys nothing until chunk 05. **The push and the rally**: the plain player never touches them, so this run can't say; spec 04 keeps them as small agency by design. Systems to hold for one session: the hive, honey, the session and breather, the habit, plus the orders, the plan and the allowance.
+9. *Symbolism names things, never adds a system.* Does a mechanic need the symbolism? **No.** Combs, forts, orders and the plan read nothing symbolic.
+
+**Review fixes**
+- **The fort move sets its fort aside first**: the plain player's `tend` asks `deploySite` with the fort being moved taken away, and moves it when the cell it gives isn't the fort's own. This departs from the ticket's literal "move it to `deploySite`'s cell when that cell isn't the fort's own": a standing fort covers its own cell, which is not free while it stands, and the cells beside it, so asked with the fort in place `deploySite` never gives the fort's own cell and ranks its neighbours behind every uncovered cell. The fort would move every tending, away from the hardest-pressed cell it already guards.
+- **Words from the glossary's _Avoid_ lists**: the Grimoire's Building entry and `GLOSSARY.md`'s own Building definition no longer call a building a structure ("Something the hive raises on one cell …"); the rally marker's code comment (`ShellMap.tsx`) no longer calls its pennant a flag, nor `BuildingMark.tsx`'s the fort a wall (a crenellated keep).
+- **Test states through play**: `build-report.test.ts`, `buildings.test.ts`, `plan-edits.test.ts` and `goal.test.ts` no longer spread `buildings`, `buildPlan` or `honey` over states play reaches. Rich hives come from `saved()` (`plan-edits.test-helper.ts`: a first session played on an emptied plan, 3,694 honey, then a plan added); the next mark is moved by deployment (a first session ended at 10 or 15 minutes); a comb reaches a deposit by `moveBuilding`; a breather is taken, not spread; the build plan's disclosure is read at 5 and 6 minutes of an emptied plan. `forts.test.ts`'s plan is set through `planned`. Kept, on `crafted()` fronts no play reaches: the buildings and honey of `forts.test.ts`'s fronts and losing ground, of `build-report.test.ts`'s buildings-lost front, and of `buildings.test.ts`'s comb sites, comb at work and Heart-alone hive; and `honey: 0` after a real first deployment in `build-report.test.ts` (a deployment leaves the step's remainder, so exactly 0 isn't reached). `building-moves.test.tsx` spreads a building over every held cell, past the allowance, to draw `Move` disabled.
+- **One `byKey`**: `front.ts` exports it; `rally.ts` and `hive.ts`'s `harvestOrder` use it.
+- **One `Buildings` type** (`state.ts`, `Readonly<Record<string, BuildingKind>>`), used by `front.ts`, `buildings.ts`, `hive.ts`, `play.ts` and `src/ui/engraving.ts`.
+- **Readouts**: `OrderReadout` moves to `state.ts`, and `rallyReadout` returns it, so `rally.ts` needn't import `orders.ts`. The report's `since` maps over `BUILDING_KINDS`. The Grimoire's six build-plan concepts share one `WITH_BUILD_PLAN` list read through `showsBuildPlan`.
+- **One permit-checked send** (`src/ui/send.ts`, `sender(state, dispatch, now)`), used by `Orders.tsx`, `BuildPlan.tsx`, `Inspector.tsx` and `clickCell`.
+- **`Move` asks `permits`**: the Inspector draws it disabled when no cell would take the building (`moveBuilding` permitted to none), like every other control.
+- **`planReadout(state)`** (`buildings.ts`, exported by the engine): the plan's kinds in order with their price and points (`150 honey`, `1 point`), the next marked, and the allowance (`3 of 3`). `BuildPlan.tsx` only renders it.
+- **`movePlanItem` still refuses an index out of range**: the settled spec dropped "clamped", so no change.
+- Nothing here moves pace: `npm run pace -- --hours 40` prints the same report before and after. `deposits.x4` and the rest of `TUNING` are left for the author.

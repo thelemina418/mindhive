@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { advance, bees, cellHoneyRate, HEART, honeyRate, initialState, neighbours, posts, strikes, type GameState } from './engine';
 import { D } from './num';
 import { budget } from '../test-budget';
-import { held } from './ground.test-helper';
+import { broodOf, held } from './ground.test-helper';
 
 const HOUR = 3600;
 
@@ -25,7 +25,7 @@ function holding(held: Record<string, 1 | 4 | 8>, brood: number): GameState {
   const s = initialState(5);
   const cells = { ...s.map.cells };
   for (const [key, y] of Object.entries(held)) cells[key] = { ...cells[key]!, side: 'hive', hold: D(100), yield: y };
-  return { ...s, map: { ...s.map, cells }, hive: { ...s.hive, brood } };
+  return { ...s, map: { ...s.map, cells }, hive: { ...s.hive, ...broodOf(brood) } };
 }
 
 describe('posts (spec 02, Posts)', () => {
@@ -52,17 +52,17 @@ describe('posts (spec 02, Posts)', () => {
   });
 
   it('posts strikers beside the cells they strike, in proportion to their share, on the shallowest hive cell beside it', () => {
-    // 100 bees: 35 soldiers strike 2,-1 (60%), 1,1 (25%) and -1,2 (15%): 21, 8.75, 5.25 soldiers,
-    // apportioned by largest remainder to 21, 9 and 5. 2,-1's post is 1,-1 (before 1,0 by key);
-    // 1,1's is 0,1 (before 1,0); -1,2's is 0,1, its only hive cell beside it.
-    const s = holding({}, 100);
+    // 400 bees: 140 soldiers (enough to hold every depth-2 cell) strike 2,-1 (60%), 1,1 (25%) and -1,2 (15%):
+    // 84, 35 and 21 soldiers. 2,-1's post is 1,-1 (before 1,0 by key); 1,1's is 0,1 (before 1,0);
+    // -1,2's is 0,1, its only hive cell beside it.
+    const s = holding({}, 400);
     const cells = { ...s.map.cells, '2,-1': { ...s.map.cells['2,-1']!, hold: D(10) }, '1,1': { ...s.map.cells['1,1']!, hold: D(500) } };
     const p = posts({ ...s, map: { ...s.map, cells } });
-    expect(p['1,-1']).toEqual({ workers: 4, soldiers: 21, waiting: 0 });
-    expect(p['0,1']).toEqual({ workers: 4, soldiers: 14, waiting: 0 });
+    expect(p['1,-1']).toEqual({ workers: 4, soldiers: 84, waiting: 0 });
+    expect(p['0,1']).toEqual({ workers: 4, soldiers: 56, waiting: 0 });
     expect(p['1,0']).toEqual({ workers: 4, soldiers: 0, waiting: 0 });
-    expect(p['0,0']).toEqual({ workers: 4, soldiers: 0, waiting: 49 });
-    expect(Object.values(p).reduce((n, x) => n + x.soldiers, 0)).toBe(35);
+    expect(p['0,0']).toEqual({ workers: 4, soldiers: 0, waiting: 244 });
+    expect(Object.values(p).reduce((n, x) => n + x.soldiers, 0)).toBe(140);
   });
 
   it('sends workers past every cell’s cap to wait at the Heart', () => {
@@ -79,7 +79,8 @@ describe('posts (spec 02, Posts)', () => {
     let calm = 0;
     for (let i = 0; i < 3000; i++) {
       const next = advance(s, 1, 'focus');
-      if (held(next).join() === held(s).join()) {
+      // A comb deployed moves workers onto its cell, as ground changing hands does.
+      if (held(next).join() === held(s).join() && next.buildings === s.buildings) {
         calm++;
         const before = posts(s);
         const after = posts(next);

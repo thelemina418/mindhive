@@ -38,7 +38,7 @@ export const TUNING = {
    * Deposits (spec 02): each cell but the two hearts and the cells beside the
    * Heart rolls once, ×8 at `x8`, ×4 at `x4`, else ×1.
    */
-  deposits: { x8: 0.05, x4: 0.09 },
+  deposits: { x8: 0.05, x4: 0.13 },
   /**
    * Starting holds (spec 02): a shell cell's full hold is `shell × growth^depth`,
    * ×`shellHeart` for the shell's heart; the hive's ground holds `hive`.
@@ -49,7 +49,7 @@ export const TUNING = {
    * `hatch` bees/s plus `perCell` per cell the hive holds. Nothing caps it.
    */
   brood: { start: 400, hatch: 0.01, perCell: 0.0005 },
-  /** The default caste mix (spec 02): soldiers are the floor of bees × `soldiers`, workers the rest. */
+  /** The default caste mix (spec 02, spec 04 Orders): the soldiers' share of the hatching a new game's orders set. */
   castes: { soldiers: 0.35 },
   /**
    * Harvest (spec 02): at most `perCell` workers to a held cell, each making
@@ -62,7 +62,7 @@ export const TUNING = {
    * hold is struck: where, judged as the hive's, the push back on it exceeds
    * the hive's recovery there by no more than `margin` (Lilith's heart always).
    */
-  strike: { perSoldier: 1, shares: [0.6, 0.25, 0.15] as readonly number[], margin: 0.1 },
+  strike: { perSoldier: 1, shares: [0.6, 0.25, 0.15] as readonly number[], margin: 0 },
   /**
    * Recovery (spec 02): the shell's cells recover `shell` of their full hold
    * per second, up to it; the hive's recover `hive`/s × guard, where guard is
@@ -70,7 +70,25 @@ export const TUNING = {
    */
   recovery: { shell: 0.002, hive: 0.3, guard: 1 / 3 },
   /** Push back (spec 02): each shell cell presses `base × growth^depth` hold/s (its own depth) on each hive cell beside it. */
-  pushBack: { base: 0.03, growth: 1.62 },
+  pushBack: { base: 0.077, growth: 2.1 },
+  /**
+   * The rally marker (spec 04, Orders): `pull` × a front cell's distance to
+   * the marker is added to the push's key, and the readout counts the front
+   * cells within `near` of it.
+   */
+  rally: { pull: 2.5, near: 2 },
+  /**
+   * The comb (spec 04, Buildings): it costs `price` honey and `points` of the
+   * allowance; its cell's worth is its yield × `yield`, and it takes
+   * `workers` more than `harvest.perCell`.
+   */
+  comb: { price: 150, points: 1, yield: 3, workers: 2 },
+  /** The fort (spec 04, Buildings): it costs `price` honey and `points` of the allowance, and its cell and the held cells beside it recover × `recovery`. */
+  fort: { price: 400, points: 2, recovery: 4 },
+  /** The allowance (spec 04, Buildings): the points standing buildings may cost in all, one budget in this chunk. */
+  allowance: 3,
+  /** The build plan (spec 04, Buildings): at most `length` kinds. */
+  plan: { length: 8 },
   /**
    * The front's word (spec 02), in simulated seconds: `Advancing` while ground
    * was gained within `advancing`, `Pushed back` while lost within

@@ -10,6 +10,10 @@ import { permits } from './permits';
 import { seeOpening } from './opening';
 import { noteConcepts, readEntry } from './grimoire';
 import { play } from './play';
+import { setCastes, setPush } from './orders';
+import { setRally } from './rally';
+import { editPlan } from './plan-edits';
+import { moveBuilding, takeDown } from './building-moves';
 import type { Action } from './action';
 import type { GameState, Mode } from './state';
 
@@ -20,8 +24,11 @@ export * from './habit-lookups';
 export { TUNING } from './tuning';
 export { axialOf, neighbours, depthOf, distance, fullShellHold, HEART, keyOf, layOut, LILITH_HEART, mapCells, type Cell, type Place, type ShellMap, type Side, type Yield } from './map';
 export { toSeed } from './rng';
+export { isShare, ordersReadout, SHARE_STEP } from './orders';
+export { byRally, nearestRally } from './rally';
+export { allowance, deploySite, planReadout, points, price, showsBuildPlan, type PlanItem } from './buildings';
 export { bees, cellHoneyRate, honeyRate, posts, strikes, type Bees, type Post } from './hive';
-export { fallen, fallsIn, front, frontWord, hiveFront, hiveRecovery, judge, notches, press, pushedOn, shellRecovery, standsFast, type FrontWord, type Judgement } from './front';
+export { fallen, fallsIn, fortRecovery, front, frontWord, hiveFront, hiveRecovery, judge, notches, press, pushedOn, shellRecovery, standsFast, type FrontWord, type Judgement } from './front';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
@@ -85,6 +92,20 @@ export function apply(state: GameState, action: Action): GameState {
       return seeOpening(state);
     case 'readEntry':
       return readEntry(state, action.concept);
+    case 'setCastes':
+      return setCastes(state, action.soldiers);
+    case 'setPush':
+      return setPush(state, action.push);
+    case 'setRally':
+      return setRally(state, action.rally);
+    case 'addToPlan':
+    case 'removeFromPlan':
+    case 'movePlanItem':
+      return editPlan(state, action);
+    case 'moveBuilding':
+      return moveBuilding(state, action.from, action.to);
+    case 'takeDown':
+      return takeDown(state, action.cell);
   }
 }
 

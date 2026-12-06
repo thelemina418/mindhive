@@ -7,15 +7,16 @@
  */
 import { frontWord } from './front';
 import { gt, ZERO } from './num';
+import { showsBuildPlan, total } from './buildings';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Front', 'Stall', 'Deposit', 'Honey', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
 /** The concepts a flag marks: those whose first appearance the state does not keep. */
-export const FLAGGED = ['Stall', 'Deposit'] as const satisfies readonly Concept[];
+export const FLAGGED = ['Stall', 'Deposit', 'Rally marker'] as const satisfies readonly Concept[];
 
 export type Flagged = (typeof FLAGGED)[number];
 
@@ -40,27 +41,46 @@ const FLAGS: Readonly<Record<Flagged, (state: GameState) => boolean>> = {
   Stall: (s) => frontWord(s) === 'Stalled',
   // A held deposit can be lost back to the shell, so its first hold is flagged.
   Deposit: holdsDeposit,
+  // Set in tending and clearable before time passes, so `setRally` flags it too.
+  'Rally marker': (s) => s.orders.rally !== null,
 };
 
-/** When each concept appears, judged from the state. */
-const APPEARS: Readonly<Record<Concept, (state: GameState) => boolean>> = {
+/** The concepts that appear with the build plan (`showsBuildPlan`). */
+const WITH_BUILD_PLAN = ['Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance'] as const satisfies readonly Concept[];
+type WithBuildPlan = (typeof WITH_BUILD_PLAN)[number];
+const withBuildPlan = (concept: Concept): concept is WithBuildPlan => (WITH_BUILD_PLAN as readonly Concept[]).includes(concept);
+
+/** When each other concept appears, judged from the state. */
+const APPEARS: Readonly<Record<Exclude<Concept, WithBuildPlan>, (state: GameState) => boolean>> = {
   Opening: () => true,
-  // On the first screen: the Heart, the bees, the caste mix, the front, the shell and its name.
+  // On the first screen: the Heart, the bees, the caste mix, the orders, the front, the shell and its name.
   Heart: () => true,
   Bee: () => true,
   Caste: () => true,
+  Order: () => true,
+  Push: () => true,
   Front: () => true,
   Shell: () => true,
   Lilith: () => true,
   Stall: (s) => s.grimoire.flagged.includes('Stall'),
   Deposit: (s) => s.grimoire.flagged.includes('Deposit'),
-  // Nothing spends honey in this chunk, so honey above zero stays above it.
-  Honey: (s) => gt(s.honey, ZERO),
+  'Rally marker': (s) => s.grimoire.flagged.includes('Rally marker'),
+  // Only a deployment spends honey: once one has, honey has been made.
+  Honey: (s) => gt(s.honey, ZERO) || total(s.hive.deployed) > 0,
   'Focus session': (s) => s.session.mode === 'focus' || s.history.some((e) => e.kind === 'session'),
   Breather: (s) => s.session.mode === 'breather' || s.history.some((e) => e.kind === 'breather'),
   // Habits are archived, never removed.
   Habit: (s) => s.habits.length > 0,
 };
+
+/**
+ * Whether `concept` has appeared in `state`. The build plan's concepts are
+ * derived: the plan shows once honey reaches the cheapest price, and stays
+ * once a building has deployed. `showsBuildPlan` is called late: buildings.ts
+ * imports state.ts, which imports this module.
+ */
+const appears = (state: GameState, concept: Concept): boolean =>
+  withBuildPlan(concept) ? showsBuildPlan(state) : APPEARS[concept](state);
 
 /** One entry as the view lists it. */
 export interface GrimoireEntry {
@@ -70,7 +90,7 @@ export interface GrimoireEntry {
 
 /** The appeared entries in the Grimoire's order, the Opening first and read, each with whether it has been read. */
 export const grimoireEntries = (state: GameState): readonly GrimoireEntry[] =>
-  CONCEPTS.filter((c) => APPEARS[c](state)).map((concept) => ({ concept, seen: concept === 'Opening' || state.grimoire.seen.includes(concept) }));
+  CONCEPTS.filter((c) => appears(state, c)).map((concept) => ({ concept, seen: concept === 'Opening' || state.grimoire.seen.includes(concept) }));
 
 /** Whether any appeared entry is unread: the Grimoire's quiet dot. */
 export const hasUnseen = (state: GameState): boolean => grimoireEntries(state).some((e) => !e.seen);

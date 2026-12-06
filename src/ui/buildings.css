@@ -1,0 +1,77 @@
+/* Buildings (spec 04, UI): each an engraved gold mark on its cell, no hue; a new one engraves itself. */
+.map .building polygon {
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+/* Engraving: each line draws itself in, as a burin cuts it. */
+.map .building[data-engraving] polygon {
+  stroke-dasharray: 1;
+  animation: engrave 1.2s ease-out both;
+}
+
+@keyframes engrave {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map .building[data-engraving] polygon {
+    animation: none;
+  }
+}
+
+/* The build plan (spec 04, UI): under the orders, its kinds in the ledger's form, the next one inset. */
+.build-plan {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  margin: 0.5rem 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-kind {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0.5rem;
+}
+
+/* Each kind's edits and the add pair: small buttons in a row, as the caste mix's −/+. */
+.plan-edits,
+.plan-add {
+  display: flex;
+  gap: 0.2rem;
+}
+
+/* The next kind: inset, one line inside its own rule, as the chosen push. */
+.plan-kind[aria-current='step'] {
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.build-plan .allowance {
+  margin: 0;
+}
+
+.build-plan .name {
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  opacity: 0.72;
+}

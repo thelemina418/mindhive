@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { axialOf, HEART, initialState, neighbours, posts, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
+import { broodOf } from '../engine/ground.test-helper';
 import { beesPerDot, dotPoint, settle, type Flock } from './flock';
 import { centre, R } from './geometry';
 
@@ -13,7 +14,7 @@ function game(brood: number, cells: Record<string, Partial<Cell>> = {}): GameSta
   const s = initialState(3);
   const all = { ...s.map.cells };
   for (const [k, c] of Object.entries(cells)) all[k] = { ...all[k]!, ...c };
-  return { ...s, hive: { ...s.hive, brood }, map: { ...s.map, cells: all } };
+  return { ...s, hive: { ...s.hive, ...broodOf(brood) }, map: { ...s.map, cells: all } };
 }
 
 const held = (yieldOf: 1 | 4 | 8 = 1): Partial<Cell> => ({ side: 'hive', hold: D(100), yield: yieldOf });

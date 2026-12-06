@@ -5,11 +5,11 @@
  */
 import { D, mul, type Num } from './num';
 import { depthOf, HEART, neighbours, type Cell } from './map';
-import { hiveFrontOf, strikesBy } from './front';
+import { byKey, hiveFrontOf, strikesBy } from './front';
 import { TUNING } from './tuning';
-import type { GameState } from './state';
+import type { Buildings, GameState } from './state';
 
-/** The hive's bees: the whole bees of the brood, split into castes by the default mix. */
+/** The hive's bees: the whole bees of the brood, and its castes. */
 export interface Bees {
   readonly total: number;
   readonly workers: number;
@@ -23,36 +23,69 @@ export interface Post {
   readonly waiting: number;
 }
 
-/** The castes of `total` whole bees: soldiers the floor of `total × soldiers`, workers the rest. */
-export function castes(total: number): Bees {
-  const soldiers = Math.floor(total * TUNING.castes.soldiers);
-  return { total, workers: total - soldiers, soldiers };
+/** Float error a caste's count forgives: a brood a hair short of a whole bee, by sums of hatches, counts it. */
+const SLACK = 1e-6;
+
+/**
+ * The castes of a brood with `soldierBrood` of it soldiers (spec 04, Orders):
+ * soldiers the floor of the soldier brood, workers the floor of the rest, and
+ * the whole bees both. Each caste's brood only grows, so neither count ever
+ * falls; their sum may run a bee short of the brood's floor.
+ */
+export function castes(brood: number, soldierBrood: number): Bees {
+  const soldiers = Math.floor(soldierBrood + SLACK);
+  const workers = Math.floor(brood - soldierBrood + SLACK);
+  return { total: workers + soldiers, workers, soldiers };
 }
 
+/**
+ * The soldier brood once `hatched` bees join `brood` (spec 04, Orders): the
+ * hatching goes to the caste short of `share` until it is reached, then
+ * splits at it, so the soldier brood moves toward `share` of the brood
+ * without ever losing a bee or taking more than were hatched.
+ */
+export const hatchSoldiers = (brood: number, soldierBrood: number, hatched: number, share: number): number =>
+  Math.min(soldierBrood + hatched, Math.max(soldierBrood, (brood + hatched) * share));
+
 /** The hive's bees now. */
-export const bees = (state: GameState): Bees => castes(Math.floor(state.hive.brood));
+export const bees = (state: GameState): Bees => castes(state.hive.brood, state.hive.soldierBrood);
 
 /** The soldiers' strike per second on each cell they strike now. */
-export const strikes = (state: GameState): Record<string, number> => strikesBy(state.map.cells, bees(state).soldiers);
+export const strikes = (state: GameState): Record<string, number> => strikesBy(state.map.cells, bees(state).soldiers, state.orders.push, state.orders.rally, state.buildings);
 
-/** The held cells in the order workers take posts: richest first, ties by cell key. */
-export function harvestOrder(cells: Readonly<Record<string, Cell>>): readonly { key: string; yield: number }[] {
-  const held: { key: string; yield: number }[] = [];
-  for (const [key, cell] of Object.entries(cells)) if (cell.side === 'hive') held.push({ key, yield: cell.yield });
-  return held.sort((a, b) => b.yield - a.yield || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+/** A held cell as workers take posts on it: its worth, the yield a worker makes there, and how many workers it takes. */
+export interface Worked {
+  readonly key: string;
+  readonly worth: number;
+  readonly cap: number;
+}
+
+/**
+ * The held cells in the order workers take posts: worth most first, ties by
+ * cell key. A comb's cell is worth its yield × `comb.yield` and takes
+ * `comb.workers` more than `harvest.perCell` (spec 04, Buildings).
+ */
+export function harvestOrder(cells: Readonly<Record<string, Cell>>, buildings: Buildings): readonly Worked[] {
+  const held: Worked[] = [];
+  for (const [key, cell] of Object.entries(cells)) {
+    if (cell.side !== 'hive') continue;
+    const comb = buildings[key] === 'comb';
+    held.push({ key, worth: cell.yield * (comb ? TUNING.comb.yield : 1), cap: TUNING.harvest.perCell + (comb ? TUNING.comb.workers : 0) });
+  }
+  return held.sort((a, b) => b.worth - a.worth || byKey(a.key, b.key));
 }
 
 /** The brood's growth per second: `hatch` plus `perCell` per held cell. */
 export const hatchRate = (heldCells: number): number => TUNING.brood.hatch + TUNING.brood.perCell * heldCells;
 
-/** The honey per second `workers` make posted in `order`: each at most `perCell` to a cell, `honey` × its yield. */
-export function harvestRate(order: readonly { yield: number }[], workers: number): number {
+/** The honey per second `workers` make posted in `order`: each cell taking at most its cap, each worker `honey` × the cell's worth. */
+export function harvestRate(order: readonly Worked[], workers: number): number {
   let left = workers;
   let yields = 0;
   for (const cell of order) {
     if (left <= 0) break;
-    const n = Math.min(left, TUNING.harvest.perCell);
-    yields += n * cell.yield;
+    const n = Math.min(left, cell.cap);
+    yields += n * cell.worth;
     left -= n;
   }
   return yields * TUNING.harvest.honey;
@@ -93,8 +126,8 @@ function guard(cells: Readonly<Record<string, Cell>>, soldiers: number): [string
 }
 
 /**
- * Each cell's posted bees: workers on held cells, richest first (ties by
- * key), at most `perCell` to a cell, the rest waiting at the Heart; soldiers
+ * Each cell's posted bees: workers on held cells, worth most first (ties by
+ * key), at most a cell's cap to it, the rest waiting at the Heart; soldiers
  * beside the cells they strike, in proportion to each cell's share; with
  * nothing to strike, every soldier guards the hive's front cells. Cells with
  * no one posted are left out.
@@ -104,9 +137,9 @@ export function posts(state: GameState): Readonly<Record<string, Post>> {
   const post = (key: string): Post => out[key] ?? { workers: 0, soldiers: 0, waiting: 0 };
   const { workers, soldiers } = bees(state);
   let left = workers;
-  for (const { key } of harvestOrder(state.map.cells)) {
+  for (const { key, cap } of harvestOrder(state.map.cells, state.buildings)) {
     if (left <= 0) break;
-    const n = Math.min(left, TUNING.harvest.perCell);
+    const n = Math.min(left, cap);
     out[key] = { ...post(key), workers: n };
     left -= n;
   }
@@ -125,11 +158,11 @@ export function posts(state: GameState): Readonly<Record<string, Post>> {
 }
 
 /** The honey per second the hive's posted workers make now. */
-export const honeyRate = (state: GameState): Num => D(harvestRate(harvestOrder(state.map.cells), bees(state).workers));
+export const honeyRate = (state: GameState): Num => D(harvestRate(harvestOrder(state.map.cells, state.buildings), bees(state).workers));
 
 /** The honey per second one cell's posted workers make. */
 export function cellHoneyRate(state: GameState, key: string): Num {
   const post = posts(state)[key];
-  const cell = state.map.cells[key];
-  return post && cell ? mul(post.workers * cell.yield, TUNING.harvest.honey) : D(0);
+  const worked = harvestOrder(state.map.cells, state.buildings).find((c) => c.key === key);
+  return post && worked ? mul(post.workers * worked.worth, TUNING.harvest.honey) : D(0);
 }
