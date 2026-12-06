@@ -5,7 +5,7 @@
  * compare against, each map cell's side and yield, the hive's life, the
  * return report's start and the Grimoire, which a type alone does not check.
  */
-import { CONCEPTS, FLAGGED, initialState, isPlanet, isShare, PUSHES, type GameState } from '../engine/engine';
+import { BUILDING_KINDS, CONCEPTS, FLAGGED, HEART, initialState, isPlanet, isShare, PUSHES, TUNING, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -99,7 +99,8 @@ const hiveFits = (hive: unknown): boolean =>
   isStepOrNever(hive.lost, hive.played as number) &&
   isCount(hive.cellsTaken) &&
   isCount(hive.cellsLost) &&
-  isStepOrNever(hive.fellAt, hive.played as number);
+  isStepOrNever(hive.fellAt, hive.played as number) &&
+  byKindFits(hive.deployed);
 
 /** Whether `from` is the hive as a return report's start kept it: whole counts, deposits by yield and honey a `Num`. */
 const startFits = (from: unknown): boolean =>
@@ -108,7 +109,8 @@ const startFits = (from: unknown): boolean =>
   isPlain(from.deposits) &&
   isCount(from.deposits['4']) &&
   isCount(from.deposits['8']) &&
-  isNum(from.honey);
+  isNum(from.honey) &&
+  byKindFits(from.deployed);
 
 /** Whether `report` is null or a report whose start, when kept, fits (`startFits`). */
 const reportFits = (report: unknown): boolean => report === null || (isPlain(report) && (report.from === undefined || startFits(report.from)));
@@ -129,6 +131,25 @@ const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>): b
   (PUSHES as readonly unknown[]).includes(orders.push) &&
   (orders.rally === null || (typeof orders.rally === 'string' && Object.hasOwn(cells, orders.rally)));
 
+/** Whether `x` is a building's kind. */
+const isKind = (x: unknown): boolean => (BUILDING_KINDS as readonly unknown[]).includes(x);
+
+/** Whether `counts` is a whole count for each kind. */
+const byKindFits = (counts: unknown): boolean => isPlain(counts) && BUILDING_KINDS.every((k) => isCount(counts[k]));
+
+/** Whether `buildings` stand each on a held cell of `cells` but the Heart, each of a kind. */
+const buildingsFit = (buildings: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
+  isPlain(buildings) && Object.entries(buildings).every(([key, kind]) => key !== HEART && isPlain(cells[key]) && cells[key].side === 'hive' && isKind(kind));
+
+/** Whether `plan` is a build plan: at most `TUNING.plan.length` kinds, and its next an index of them (0 when empty). */
+const buildPlanFits = (plan: unknown): boolean =>
+  isPlain(plan) &&
+  Array.isArray(plan.kinds) &&
+  plan.kinds.length <= TUNING.plan.length &&
+  plan.kinds.every(isKind) &&
+  isCount(plan.next) &&
+  (plan.next as number) < Math.max(1, plan.kinds.length);
+
 /** Whether a decoded `state` has a game state's shape. */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
@@ -146,6 +167,8 @@ export function isGameState(state: unknown): state is GameState {
     reportFits(s.report) &&
     grimoireFits(s.grimoire) &&
     ordersFit(s.orders, s.map.cells) &&
+    buildingsFit(s.buildings, s.map.cells) &&
+    buildPlanFits(s.buildPlan) &&
     (s.session.from === null || startFits(s.session.from))
   );
 }

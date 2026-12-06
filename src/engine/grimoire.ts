@@ -7,10 +7,11 @@
  */
 import { frontWord } from './front';
 import { gt, ZERO } from './num';
+import { showsBuildPlan, total } from './buildings';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Build plan', 'Deployment', 'Allowance', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -59,8 +60,14 @@ const APPEARS: Readonly<Record<Concept, (state: GameState) => boolean>> = {
   Stall: (s) => s.grimoire.flagged.includes('Stall'),
   Deposit: (s) => s.grimoire.flagged.includes('Deposit'),
   'Rally marker': (s) => s.grimoire.flagged.includes('Rally marker'),
-  // Nothing spends honey in this chunk, so honey above zero stays above it.
-  Honey: (s) => gt(s.honey, ZERO),
+  // Derived: the plan shows once honey reaches the cheapest price, and stays once a building has deployed. Called late: buildings.ts imports state.ts, which imports this module.
+  Building: (s) => showsBuildPlan(s),
+  Comb: (s) => showsBuildPlan(s),
+  'Build plan': (s) => showsBuildPlan(s),
+  Deployment: (s) => showsBuildPlan(s),
+  Allowance: (s) => showsBuildPlan(s),
+  // Only a deployment spends honey: once one has, honey has been made.
+  Honey: (s) => gt(s.honey, ZERO) || total(s.hive.deployed) > 0,
   'Focus session': (s) => s.session.mode === 'focus' || s.history.some((e) => e.kind === 'session'),
   Breather: (s) => s.session.mode === 'breather' || s.history.some((e) => e.kind === 'breather'),
   // Habits are archived, never removed.

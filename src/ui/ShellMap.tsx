@@ -3,7 +3,8 @@
  * Held ground is engraved, a double gold line; the shell's is broken, dim,
  * inverted line work. A deposit carries one hatch for ×4 and two for ×8.
  * Lilith's heart is marked from the first frame, and shown fallen once taken.
- * The rally marker, when set, is an engraved pennant on its cell.
+ * The rally marker, when set, is an engraved pennant on its cell, and each
+ * building its own engraved mark (`BuildingMark`), a new one engraving itself.
  * Every cell on the front, both sides of it, draws its hold as a line
  * round its rim in its side's hue: a shell cell's cut with warm notches while
  * struck, a hive cell's with cold notches for the push back on it. Clicking a cell selects
@@ -17,6 +18,8 @@ import type { Signal } from '@preact/signals';
 import { useRef } from 'preact/hooks';
 import { bees, front, fullShellHold, HEART, hiveFront, hiveRecovery, LILITH_HEART, mapCells, notches, pushedOn, shellRecovery, strikes, TUNING, type GameState } from '../engine/engine';
 import { cellLine } from './inspect';
+import { BuildingMark } from './BuildingMark';
+import { engrave, type Engraving } from './engraving';
 import { dotPoint, settle, type Flock } from './flock';
 import { centre, R } from './geometry';
 
@@ -111,6 +114,8 @@ const DOT = R * 0.12;
 export function ShellMap({ state, selected, wall }: ShellMapProps) {
   const flockRef = useRef<Flock | null>(null);
   const flock = (flockRef.current = settle(flockRef.current, state, wall() / 1000));
+  const engravingRef = useRef<Engraving | null>(null);
+  const engraving = (engravingRef.current = engrave(engravingRef.current, state.buildings, wall()));
   const onFront = new Set(front(state));
   const hiveOnFront = hiveFront(state);
   const struck = strikes(state);
@@ -158,6 +163,7 @@ export function ShellMap({ state, selected, wall }: ShellMapProps) {
             )}
             <Hatches yield={cell.yield} />
             {mark && <Hold {...mark} />}
+            {state.buildings[p.key] && <BuildingMark kind={state.buildings[p.key]!} engraving={engraving.since.has(p.key)} />}
             {state.orders.rally === p.key && <Rally />}
             {selected.value === p.key && <polygon class="inset" points={INSET} />}
           </g>

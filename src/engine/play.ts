@@ -3,10 +3,12 @@
  * breather passes through `play`, and held away time only once the honesty
  * report credits it; tending and a paused session play nothing (engine.ts).
  * The simulation (spec 02) advances in whole one-second steps:
- * hatch, harvest, strike, take, recover and push back. It stops once Lilith has fallen.
+ * hatch, harvest, strike, take, recover and push back, then deploy from the
+ * build plan. It stops once Lilith has fallen.
  * Pure.
  */
-import { add, D } from './num';
+import { add, D, sub } from './num';
+import { advancePlan, points, pointsUsed, price, ready, siteOn } from './buildings';
 import { castes, harvestOrder, harvestRate, hatchRate, hatchSoldiers } from './hive';
 import { fallen, frontOf, hiveFrontOf, hiveRecovery, pushedOn, pushKey, shellRecovery, standsFast, strikableFront, strikeOn, type FrontCell, type PushKey } from './front';
 import { depthOf, fullShellHold, LILITH_HEART, type Cell } from './map';
@@ -82,14 +84,20 @@ export function play(state: GameState, seconds: number): GameState {
   const share = state.orders.soldiers / 100;
   let { brood, soldierBrood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
   let honey = state.honey;
-  // What holds until ground changes hands: the harvest order, hatching, the cells worked and the hive's front.
-  let order = harvestOrder(cells);
+  let { deployed } = state.hive;
+  let buildings = state.buildings;
+  let plan = state.buildPlan;
+  let used = pointsUsed(buildings);
+  // What holds until ground changes hands or a building stands: the harvest order, hatching, the cells worked, the hive's front, and the next kind's site (undefined until asked).
+  let site: string | null | undefined;
+  let order = harvestOrder(cells, buildings);
   let hatch = hatchRate(order.length);
   let worked = shellCells(cells);
   let hiveFront = hiveFrontOf(cells);
   let held = hiveCells(cells, new Set(hiveFront));
   const survey = (): void => {
-    order = harvestOrder(cells);
+    site = undefined;
+    order = harvestOrder(cells, buildings);
     hatch = hatchRate(order.length);
     rate = D(harvestRate(order, workers));
     worked = shellCells(cells);
@@ -154,13 +162,34 @@ export function play(state: GameState, seconds: number): GameState {
         else lostNow.push(c.key);
       }
     }
-    if (lostNow.length === 0) continue;
+    if (lostNow.length > 0) {
+      writeBack(cells, worked, held);
+      for (const key of lostNow) cells[key] = { ...cells[key]!, side: 'shell', hold: fullShellHold(key) };
+      lost = played;
+      cellsLost += lostNow.length;
+      survey();
+    }
+    // Deployment, at most one a step: the plan's next kind, once its honey and points are free and it has a site.
+    const kind = ready(plan, used, honey);
+    if (kind === null) continue;
+    if (site === undefined) site = siteOn(cells, buildings, kind, state.orders.rally);
+    if (site === null) continue;
+    honey = sub(honey, price(kind));
+    buildings = { ...buildings, [site]: kind };
+    used += points(kind);
+    deployed = { ...deployed, [kind]: deployed[kind] + 1 };
+    plan = advancePlan(plan);
+    // The holds worked so far are written back first: the survey reads them from the cells.
     writeBack(cells, worked, held);
-    for (const key of lostNow) cells[key] = { ...cells[key]!, side: 'shell', hold: fullShellHold(key) };
-    lost = played;
-    cellsLost += lostNow.length;
     survey();
   }
   writeBack(cells, worked, held);
-  return { ...state, honey, map: { ...state.map, cells }, hive: { brood, soldierBrood, carry, played, gained, lost, cellsTaken, cellsLost, fellAt } };
+  return {
+    ...state,
+    honey,
+    buildings,
+    buildPlan: plan,
+    map: { ...state.map, cells },
+    hive: { brood, soldierBrood, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, deployed },
+  };
 }

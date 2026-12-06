@@ -119,7 +119,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'Honey · 0 · +0.4/s',
       'Bees · 400 · 260 workers · 140 soldiers',
       'Holding',
-      "Take Lilith's heart",
+      'Deploy a comb on a deposit',
       'Soldiers · 35% · strike 140/s',
       '−',
       '+',
@@ -135,7 +135,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
   it('sets the Goal line under the ledger', () => {
     const { root } = draw(signal(seen()), () => {});
     const goal = root.querySelector('.goal')!;
-    expect(goal.textContent).toBe("Take Lilith's heart");
+    expect(goal.textContent).toBe('Deploy a comb on a deposit');
     expect(goal.previousElementSibling?.classList.contains('ledgers')).toBe(true);
   });
 });

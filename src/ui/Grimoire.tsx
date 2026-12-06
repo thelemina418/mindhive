@@ -70,7 +70,27 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Honey: {
     title: 'Honey',
-    body: ['The hive’s one currency. Workers make it on the ground the hive holds, each cell’s honey multiplied by its yield. It is made only during focus sessions and breathers.'],
+    body: ['The hive’s one currency. Workers make it on the ground the hive holds, each cell’s honey multiplied by its yield. It is made only during focus sessions and breathers, and spent on buildings.'],
+  },
+  Building: {
+    title: 'Building',
+    body: ['A structure on one held cell that strengthens what happens there. It never acts: bees act, buildings strengthen. Each kind costs honey to deploy and points of the allowance while it stands. Ground lost to the shell loses its building.'],
+  },
+  Comb: {
+    title: 'Comb',
+    body: [`A building for honey. Its cell takes ${TUNING.comb.workers} more workers, and each makes ×${TUNING.comb.yield} the honey there. The hive deploys a comb on the richest free ground it holds, a deposit when one is free. ${TUNING.comb.price} honey, ${TUNING.comb.points} point.`],
+  },
+  'Build plan': {
+    title: 'Build plan',
+    body: [`The kinds of building the hive deploys, in order, at most ${TUNING.plan.length}. It waits on the next kind until it can pay the honey and the points are free, never skipping it, then moves on, starting again at the end. The marked kind is the next.`],
+  },
+  Deployment: {
+    title: 'Deployment',
+    body: ['The hive putting the build plan’s next building onto ground it holds, during a session, without you. Each kind has its own rule for where it goes; a tie falls toward the rally marker. The Heart never takes a building. The building engraves itself onto its cell.'],
+  },
+  Allowance: {
+    title: 'Allowance',
+    body: [`The points standing buildings may cost in all: ${TUNING.allowance} for now. A rarer kind costs more. While the plan’s next kind would cost more than is free, it waits.`],
   },
   Shell: {
     title: 'Shell',
