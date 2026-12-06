@@ -16,6 +16,8 @@ const report = (over: Partial<PaceReport> = {}): PaceReport => ({
   events: [],
   gaps: [],
   afford: [0, 1, 2, 2],
+  buys: [[], [], [], []],
+  fallbacks: 0,
   tendingChanged: false,
   changes: [30, 5, 2],
   honeyZero: false,

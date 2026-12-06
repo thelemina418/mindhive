@@ -3,19 +3,19 @@
  * player whose milestones are timed in credited hours against the
  * progression map's targets. It is consulted, never a gate on commits.
  */
-import { advance, advanceTo, apply, deploySite, depthOf, fallen, frontWord, heldGround, honeyRate, initialState, strengthReadout, type Action, type GameState } from '../engine/engine';
+import { advance, advanceTo, depthOf, fallen, frontWord, heldGround, honeyRate, initialState, type GameState } from '../engine/engine';
+import { buyStrength } from './buy';
+import { act, purchases, sessionAndBreather, tend, TENDING_SECONDS, type Bought } from './cycle';
 import { findGaps, type Gap, type Point } from './gaps';
 
-/** One focus session of the plain player: 50 minutes, fully visible (all trusted). */
-export const FOCUS_MINUTES = 50;
-/** Wall-clock time the player spends tending. Tending is frozen, so it only moves the clock. */
-export const TENDING_SECONDS = 5 * 60;
 /**
  * How often the runner reads the game while it plays, in wall-clock ms. A
  * stretch in which ground changed hands is read again second by second, so
  * milestones and changes of hands are timed to the step.
  */
 const LOOK_MS = 60 * 1000;
+
+export { act, backToTending, FOCUS_MINUTES, purchases, tend, TENDING_SECONDS, type Bought, type Purchase } from './cycle';
 
 /** A milestone: a named moment in the progression, with its target from progression-map.md (`—` when it sets none). */
 export interface Milestone {
@@ -83,8 +83,12 @@ export interface PaceReport {
   readonly events: readonly Point[];
   /** Flat stretches longer than the pacing law allows, judged per attempt. */
   readonly gaps: readonly Gap[];
-  /** For each tending, the purchases its honey could afford (`couldAfford`), after the plain player's own moves. */
+  /** For each tending, the purchases its honey could afford (`couldAfford`), after the plain player's fort move and before it buys. */
   readonly afford: readonly number[];
+  /** For each tending, what the plain player bought in it, in order (`buyStrength`). */
+  readonly buys: readonly (readonly Bought[])[];
+  /** How many buys were the fallback: the cheapest purchase, bought because no copy took ground within the horizon. */
+  readonly fallbacks: number;
   /** Whether tending ever changed the game: the plain player's 5 minutes of it, or `advance(s, 3600, 'tending')` (it must not: the hive is frozen in tending). */
   readonly tendingChanged: boolean;
   /** How many times a cell changed hands in each credited hour, by hour from 0 (a breather's count goes to the hour it follows). */
@@ -104,65 +108,6 @@ export const HABITS = [
   { name: 'Writing', planet: 'Sun' },
   { name: 'Reading', planet: 'Moon' },
 ] as const;
-
-/** Applies `action`, throwing when the engine refuses it: the plain player only plays what it may. */
-function act(state: GameState, action: Action): GameState {
-  const next = apply(state, action);
-  if (next === state) throw new Error(`pace: ${action.type} refused`);
-  return next;
-}
-
-/**
- * The plain player's way back to tending after a session or breather ends:
- * the honesty report answered `Working` if one is owed, then the return
- * report closed with `Tend`.
- */
-export function backToTending(state: GameState, at: number): GameState {
-  const answered = state.honesty ? act(state, { type: 'answerHonesty', working: true, at }) : state;
-  return answered.report ? act(answered, { type: 'dismiss', at }) : answered;
-}
-
-/**
- * The plain player's tending (spec 04, Pace targets): it keeps default orders
- * and the default plan, and moves each fort to the cell `deploySite` gives a
- * fort once that fort is taken away (the free hive front cell where push back
- * is hardest), when that isn't the fort's own. Returns the state and whether
- * a fort moved.
- */
-export function tend(state: GameState, at: number): { state: GameState; moved: boolean } {
-  let moved = false;
-  for (const [from, kind] of Object.entries(state.buildings)) {
-    if (kind !== 'fort') continue;
-    const away = Object.fromEntries(Object.entries(state.buildings).filter(([key]) => key !== from));
-    const to = deploySite({ ...state, buildings: away }, 'fort');
-    if (to === null || to === from) continue;
-    state = act(state, { type: 'moveBuilding', from, to, at });
-    moved = true;
-  }
-  return { state, moved };
-}
-
-/** A purchase on sale: its price in honey, whether the honey covers it, and the action that buys it. */
-export interface Purchase {
-  readonly price: number;
-  readonly affordable: boolean;
-  readonly action: Action;
-}
-
-/**
- * What tending may buy now, from `strengthReadout` (spec 05, Engine): each
- * kind's next level, then the next allowance point. Every purchase the
- * readout offers belongs here, so the could-afford count and the plain
- * player's buying see them all.
- */
-export function purchases(state: GameState): Purchase[] {
-  const at = state.clock!;
-  const { kinds, point } = strengthReadout(state);
-  return [
-    ...kinds.map(({ kind, price, affordable }): Purchase => ({ price, affordable, action: { type: 'buyLevel', kind, at } })),
-    { price: point.price, affordable: point.affordable, action: { type: 'buyPoint', at } },
-  ];
-}
 
 /**
  * How many purchases `state`'s honey would cover, bought one at a time,
@@ -192,8 +137,8 @@ function sidesChanged(a: GameState, b: GameState): number {
  * Plays the plain player for `hours` credited hours (spec 03, Pace runner):
  * it makes its habits (`HABITS`), then plays a 50-minute session, ended at its
  * plan, on its habits in rotation, goes back to tending (`backToTending`),
- * takes the banked breather in full and goes back again, then tends: it
- * moves its fort (`tend`). It times each milestone as it is first reached and
+ * takes the banked breather in full and goes back again (`sessionAndBreather`),
+ * then tends: it moves its fort (`tend`) and buys strength (`buyStrength`). It times each milestone as it is first reached and
  * each ground event (`groundEvents`), counts each change of hands, reads the
  * ground held at each whole credited hour, and counts what each tending could
  * afford (`couldAfford`). The run ends at the hours asked, or at Lilith's fall
@@ -216,13 +161,16 @@ export function runPace(hours: number, start: GameState = initialState()): PaceR
   let deepest = deepestHeld(state);
   const fortMoves: number[] = [];
   const afford: number[] = [];
+  const buys: (readonly Bought[])[] = [];
+  let fallbacks = 0;
   const note = () => {
     for (const m of MILESTONES) {
       if (!reached.some((r) => r.id === m.id) && m.reached(state)) reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600 });
     }
   };
   /** Moves `state` to `to`, as one `advanceTo` would, reading it on the way. */
-  const walk = (to: number) => {
+  const walk = (from: GameState, to: number): GameState => {
+    state = from;
     for (let t = state.clock!; t < to && !fallen(state); ) {
       // In focus credited time runs with the clock, so a step stops at the next whole credited hour to read the ground there.
       const toHour = state.session.mode === 'focus' && state.credited < ground.length * 3600 ? (ground.length * 3600 - state.credited) * 1000 : Infinity;
@@ -249,28 +197,16 @@ export function runPace(hours: number, start: GameState = initialState()): PaceR
       note();
       t = next;
     }
+    return state;
   };
   while (state.credited < hours * 3600) {
-    const habits = state.habits.filter((h) => !h.archived);
-    const habit = habits.length ? habits[sessions % habits.length]!.id : null;
-    state = act(state, { type: 'beginFocus', habit, minutes: FOCUS_MINUTES, at });
-    at += FOCUS_MINUTES * 60 * 1000;
-    walk(at);
-    if (fallen(state)) break;
-    // Overrun is on by default: the plain player ends its session at the plan.
-    state = act(state, { type: 'endFocus', at });
-    sessions++;
+    const cycled = sessionAndBreather(state, at, walk);
+    state = cycled.state;
+    at = cycled.at;
+    if (cycled.session) sessions++;
+    if (cycled.breather) breathers++;
     note();
-    state = backToTending(state, at);
-    if (state.banked !== null) {
-      state = act(state, { type: 'takeBreather', at });
-      at += state.breather!.length * 1000;
-      walk(at);
-      if (fallen(state)) break;
-      breathers++;
-      note();
-      state = backToTending(state, at);
-    }
+    if (cycled.stopped || fallen(state)) break;
     const before = state;
     // An hour of tending passed straight through the engine leaves the hive exactly as it was (spec 03, Acceptance).
     if (JSON.stringify(advance(state, 3600, 'tending')) !== JSON.stringify(state)) tendingChanged = true;
@@ -284,10 +220,15 @@ export function runPace(hours: number, start: GameState = initialState()): PaceR
       const hour = Math.floor(state.credited / 3600);
       fortMoves[hour] = (fortMoves[hour] ?? 0) + 1;
     }
+    // What the honey could buy is counted as the player arrives at its purchases, before it buys.
     afford.push(couldAfford(state));
+    const buying = buyStrength(state, at);
+    state = buying.state;
+    buys.push(buying.bought);
+    fallbacks += buying.fallbacks;
   }
   const credited = state.credited / 3600;
   const byHour = (counts: readonly number[]) => Array.from({ length: Math.ceil(credited) }, (_, i) => counts[i] ?? 0);
   const timeline = [...reached, ...events].sort((a, b) => a.hours - b.hours);
-  return { hours, credited, sessions, breathers, reached, events, gaps: findGaps(timeline, credited), afford, tendingChanged, changes: byHour(changes), honeyZero, ground, fortMoves: byHour(fortMoves), state };
+  return { hours, credited, sessions, breathers, reached, events, gaps: findGaps(timeline, credited), afford, buys, fallbacks, tendingChanged, changes: byHour(changes), honeyZero, ground, fortMoves: byHour(fortMoves), state };
 }

@@ -1,3 +1,4 @@
+import { HORIZON_HOURS } from './buy';
 import { MAX_GAP_HOURS } from './gaps';
 import { MILESTONES, type PaceReport } from './run';
 import { strengthReadout } from '../engine/engine';
@@ -42,6 +43,8 @@ export function formatReport(report: PaceReport, seed: number): string[] {
   lines.push(`Levels bought by kind · ${boughtWords(report)}`);
   const never = bought(report).kinds.filter((k) => k.level === 0);
   if (never.length > 0) lines.push(`Never bought · ${never.map((k) => k.name).join(' · ')}`);
+  lines.push(`Bought each tending · ${report.buys.map((b) => (b.length === 0 ? 'nothing' : b.join(', '))).join(' · ')}`);
+  lines.push(`Fallback buys (the cheapest, when no copy took ground within ${HORIZON_HOURS}h) · ${report.fallbacks}`);
   lines.push(report.honeyZero ? 'Honey per second fell to 0 ✗' : 'Honey per second never fell to 0.');
   if (report.gaps.length === 0) lines.push(`No flat stretch over ${MAX_GAP_HOURS}h.`);
   for (const g of report.gaps) lines.push(`Flat stretch · ${h(g.to.hours - g.from.hours)} · ${g.from.label} (${h(g.from.hours)}) → ${g.to.label} (${h(g.to.hours)})`);
@@ -63,8 +66,8 @@ export interface GridRow {
 export function formatGrid(rows: readonly GridRow[]): string[] {
   const [ground, stall, deployment, deposit, fall] = MILESTONES;
   const out = [
-    `| Seed | ${ground!.label} (${ground!.target}) | ${deployment!.label} (${deployment!.target}) | ${deposit!.label} (${deposit!.target}) | ${stall!.label} | ${fall!.label} (${fall!.target}) | Changes of hands, busiest hour after the first (at most ${MAX_CHANGES_PER_HOUR}) | Changes per credited hour | Ground held at each credited hour from 0 | Fort moves per credited hour (at least one after the first hour) | Tendings that could afford at most ${AFFORD_AT_MOST} levels (at least 3 in 4) | Levels bought | Honey/s ever 0 |`,
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    `| Seed | ${ground!.label} (${ground!.target}) | ${deployment!.label} (${deployment!.target}) | ${deposit!.label} (${deposit!.target}) | ${stall!.label} | ${fall!.label} (${fall!.target}) | Changes of hands, busiest hour after the first (at most ${MAX_CHANGES_PER_HOUR}) | Changes per credited hour | Ground held at each credited hour from 0 | Fort moves per credited hour (at least one after the first hour) | Tendings that could afford at most ${AFFORD_AT_MOST} levels (at least 3 in 4) | Levels bought | Fallback buys | Honey/s ever 0 |`,
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   ];
   for (const { seed, report } of rows) {
     const at = (id: string) => report.reached.find((m) => m.id === id)?.hours;
@@ -87,6 +90,7 @@ export function formatGrid(rows: readonly GridRow[]): string[] {
       `${report.fortMoves.join(' · ')}${miss(fortMissed(report))}`,
       `${few} of ${of}${miss(shop(report))}`,
       boughtWords(report),
+      String(report.fallbacks),
       report.honeyZero ? 'yes ✗' : 'no',
     ];
     out.push(`| ${cells.join(' | ')} |`);
