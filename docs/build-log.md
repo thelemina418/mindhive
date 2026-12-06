@@ -3579,3 +3579,24 @@ Pace run by hand in CI ([run 47673194380](https://github.com/thelemina418/mindhi
 - **Build log**: a blank line before `### #231`.
 
 Pace: `play.ts` changed (names and the shared strike filter only), so pace was run in CI by hand: check, fast and pace all passed ([run 47674155073](https://github.com/thelemina418/mindhive/actions/runs/47674155073)), the pins unchanged. Locally, `npm run pace -- --hours 40` gives the pinned timeline unchanged (4:57, 42:00, the same changes per hour). `npm run measure -- --record` passed (seed 5, 1 188 frames, 136 dots, 5 cells struck).
+
+## Rewrite 03: Cadence
+
+### #236 Cadence 03: Begin focus, the session bar and frozen tending
+
+**Built**
+- **Frozen tending**: `openTo` is gone from `src/engine/engine.ts`; the host (`src/ui/host.ts`) brings the state up with `advanceTo` alone, open or closed, so tending and a paused session play nothing. `host.test.ts`'s "plays the hive for the wall-clock time the page is open in tending" is replaced by its opposite, with a second case for an hour of a paused session left open. `tab.test.ts`'s autosave case now plays a focus session ("saves the hive a focus session played").
+- **The session bar** (`src/ui/SessionBar.tsx`, from `SessionBar` at `built-final`): in tending the plan (`planLabel`: `Writing ☽ · 50 min`) and `Begin focus`, with `▾` to change a complete plan; in a session the clock (`focusClock`: down for a planned session, up for an untimed one, `+M:SS` in overrun), which pauses and resumes, and `End`.
+- **The Begin focus sheet** (`src/ui/BeginFocusDialog.tsx`, from `BeginFocusDialog` at the tag, the Hour, its readout and the breather note cut): a habit, none, or a new one (a name and a planet from `attunablePlanets`, ☉ among them; a taken name refused with `A habit already has that name`), and a length (25, 50, 90, custom 10–180, untimed), settled by `settlePlan`. Each change goes to the plan by `setPlan`, so the plan is kept between sessions. An outside press or Esc closes it and keeps the draft (`listenForSheetDismissal`, registered by `App`).
+- **The focus screen** (`src/ui/App.tsx`): outside tending the hive is on screen, and the views and the save controls are drawn disabled (`SaveControls` takes `disabled`); `Begin focus` and `▾` ask `permits`. The map, ledger and Inspector stay live. `src/ui/session-bar.test.tsx` renders the App through the host on a fake clock.
+- **Styles**: `src/ui/session.css`, the bar and the sheet from the built `layout.css` and `views.css`.
+- **`npm run measure -- --record`** begins an untimed session on no habit through the sheet before it records (`scripts/measure.ts`).
+
+**Improvised**
+- **The report on End**: until the return report ticket, the bar dispatches `dismiss` after `endFocus` and after an honesty answer. A session that ends by itself leaves its report in state, unshown, as before; `beginFocus` clears it.
+- **The honesty question in the bar**: kept from the built bar as `Away 14 min · Working · Not working`, so held time never leaves `Begin focus` waiting with nothing to answer. The return report ticket owns its final form.
+- **No status word**: the built bar's `Tending` / `In focus` is left out; the bar holds the plan in tending and the clock in focus, as the spec lists.
+- **Which controls are tending controls**: the views (`Hive`, `Almanac`) and the save controls, which wait as the plan does (`waitsFor(s, 'setPlan')`); the Almanac view is not shown outside tending.
+- **The plan with no habit** reads `No habit · 25 min`; an untimed plan `… · untimed`.
+
+**Pace**: the plain player never called `openTo` (it plays through `advanceTo`), so nothing moved. `npm run pace -- --hours 40` here and at `356afef2` print the same report: first ground 0:04:57, the front first stalls 0:42:00, changes per hour unchanged, every target met, tending never changed the game. The pins are left for the plain player ticket (#242). `npm run measure -- --record` passed (seed 5, 1 188 frames, 136 dots, 5 cells struck).
