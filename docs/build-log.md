@@ -4094,3 +4094,25 @@ Pace grid · 40h · TUNING as committed
 - **The flat stretch's rewording** (glossary and `progression-map.md`'s pacing law) is left to the pace ticket, which first counts what is new.
 
 Pace: this ticket changes `play` and `TUNING`, but the plain player buys nothing yet, so its strike is unchanged (`strike.perSoldier × 1.5^0`). `npm run pace -- --hours 10` prints the same report on this branch as on `t3/implement-issue-253` (diffed: identical). No times moved; the pins wait for #258.
+
+### #255 Strength 05: Brood and wax
+
+**Built**
+- **Brood in `play`**: `hatchRate(heldCells, strength)` (`hive.ts`) is `(brood.hatch + brood.perCell × cells) × ` the brood factor; `play` passes `state.strength`, so each step's hatching is split by the caste mix as before.
+- **Wax in `play`**: `heldRecovery(buildings, key, wax)` (`front.ts`) is a fort's recovery × the wax factor, the one rule for a held cell's recovery. `judge`, `strikableFront` and `strikesBy` take the wax factor as a last argument (default 1), and `play` reads it once at its start with the stingers, so holdability, the strike and the held cells' recovery all read it. Strength changes only in tending, so reading it at the start of `play` recomputes everything a change of hands would.
+- **State readouts** (`hive.ts`, exported from `engine.ts`): `recoveryOn(state, key, strength?)` (the hive's recovery on a front cell: guard × fort × wax) and `judged(state, key)` (`judge` with the state's soldiers, forts and wax). The Inspector's hold and strike lines and the map's hive notches read them, so they can't drift from `play`.
+- **Buying**: `ON_SALE` is `['brood', 'stingers', 'wax']`. `EFFECTS` gains brood (`hatching`) and wax (`recovery`), and every `LevelReadout` carries its `unit` (`Per`: `'s'` or `'min'`).
+- **The strength panel** shows three rows: `Brood · 0 · hatching ×1.5 · 0.8 → 1.3/min`, `Stingers · 0 · strike ×1.5 · 145 → 217.5/s`, `Wax · 0 · recovery ×1.5 · 2.3 → 3.5/s`.
+- **The Inspector's hold line** adds `· wax ×1.5` once a level is held, after a fort's `· fort ×4`; still at most five lines.
+- **The Grimoire**: concepts `Brood` and `Wax`, in `WITH_STRENGTH` (order: Strength, Brood, Stingers, Wax).
+- **Docs**: `GLOSSARY.md` gains **Wax**; **Brood** gains its strength level.
+- **Tests**: `src/engine/strength-brood.test.ts`, `src/engine/strength-wax.test.ts` (buying, more bees in the caste mix's share, a front cell's recovery, a crafted front opened by wax, wax × fort on the fort's cell and beside it, each readout's after against play, frozen tending with both kinds), `grimoire.test.ts`, `src/ui/strength.test.tsx` (three rows, brood and wax clicks, the Inspector's wax, the Grimoire's entries). #254's stingers tests now pick the stingers row out of three.
+
+**Improvised**
+- **Brood's readout counts bees a minute** (`/min`), not a second: a fresh hive hatches about 0.0145 bees a second, which `perSecond` writes `0.01 → 0.02/s`, a ×1.5 that reads as ×2. A minute reads `0.8 → 1.3/min`. The unit comes from the engine readout (`LevelReadout.unit`), so every number on the panel still comes from `strengthReadout`.
+- **Wax's readout is the least recovery on the hive's front** (the spec's proposal): the hive's recovery per second on its front cell that recovers least, forts included, × the wax. With no hive front, the guard's base × the wax.
+- **Wax is passed as a factor** to `judge`, `strikableFront` and `strikesBy`, like stingers' `each`, rather than the `Strength` itself: `front.ts` stays free of strength's rules.
+- **A Brood Grimoire entry is new**: the Grimoire had no Brood entry to gain a level (Bee's entry spoke of the brood), so `Brood` is added with the strength panel, saying what the brood is and what its level does.
+- **The Inspector writes wax's factor to two places at most** (`wax ×2.25`, `wax ×3.38`), shown only once a level is held.
+
+Pace: this ticket changes `play`, but the plain player buys nothing yet, so the brood and wax factors stay ×1. `npm run pace -- --hours 10` and `-- --hours 40` print the same report on this branch as on `t3/implement-issue-253` (diffed: identical). No times moved; the pins wait for #258. `npm run measure -- --record` passes (seed 5, 10 minutes at ×30).

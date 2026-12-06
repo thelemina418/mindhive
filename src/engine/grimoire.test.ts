@@ -112,10 +112,16 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     expect(listed(bought)).toEqual(expect.arrayContaining(['Strength', 'Stingers']));
   });
 
+  it('lists Brood and Wax with the strength panel', () => {
+    expect(listed(saved(10))).not.toContain('Brood');
+    expect(listed(saved(10))).not.toContain('Wax');
+    expect(listed(saved(15))).toEqual(expect.arrayContaining(['Brood', 'Wax']));
+  });
+
   it('keeps the entries in the Grimoire’s order', () => {
     const at = 90 * MIN;
     const begun = acted(advanceTo(initialState(4), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 90, at: 0 });
     const ended = acted(advanceTo(begun, at), { type: 'endFocus', at }, { type: 'dismiss', at }, { type: 'takeBreather', at });
-    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Stingers', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit']);
+    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit']);
   });
 });

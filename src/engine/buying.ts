@@ -5,29 +5,44 @@
  * `play` and the pace runner share one rule. Pure.
  */
 import { gte, sub } from './num';
-import { levelPrice, strikePerSoldier } from './strength';
-import { castes } from './hive';
+import { levelPrice, strengthFactor, strikePerSoldier } from './strength';
+import { castes, hatchRate, recoveryOn } from './hive';
+import { hiveFront } from './front';
 import { TUNING } from './tuning';
 import type { GameState, Strength, StrengthKind } from './state';
 
 /** The kinds a level may be bought of, in the panel's order. */
-export const ON_SALE = ['stingers'] as const satisfies readonly StrengthKind[];
+export const ON_SALE = ['brood', 'stingers', 'wax'] as const satisfies readonly StrengthKind[];
 
 /** A kind on sale. */
 export type OnSale = (typeof ON_SALE)[number];
 
 const onSale = (kind: StrengthKind): kind is OnSale => (ON_SALE as readonly StrengthKind[]).includes(kind);
 
-/** What a kind's level does, as the readout reads it: its name, the effect it multiplies, and that effect's measure with a given strength. */
+/** The time a readout's rate is counted over: a second, or (for a rate too slow to read a second at a time) a minute. */
+export type Per = 's' | 'min';
+
+/** What a kind's level does, as the readout reads it: its name, the effect it multiplies, and that effect's measure per `unit` with a given strength. */
 interface Effect {
   readonly name: string;
   readonly effect: string;
+  readonly unit: Per;
   readonly measure: (state: GameState, strength: Strength) => number;
 }
 
+/** The hive's recovery per second on its front cell that recovers least, with `strength`: on a hive with no front, the guard's alone × the wax. */
+function leastRecovery(state: GameState, strength: Strength): number {
+  const front = hiveFront(state);
+  return front.length > 0 ? Math.min(...front.map((key) => recoveryOn(state, key, strength))) : TUNING.recovery.hive * strengthFactor(strength, 'wax');
+}
+
 const EFFECTS: { readonly [K in OnSale]: Effect } = {
+  // The brood's growth a minute on the ground held now: a second's is hundredths of a bee.
+  brood: { name: 'Brood', effect: 'hatching', unit: 'min', measure: (s, strength) => 60 * hatchRate(Object.values(s.map.cells).filter((c) => c.side === 'hive').length, strength) },
   // The soldiers' strike per second: what lands on the front whenever anything there is struck.
-  stingers: { name: 'Stingers', effect: 'strike', measure: (s, strength) => castes(s.hive.brood, s.hive.soldierBrood).soldiers * strikePerSoldier(strength) },
+  stingers: { name: 'Stingers', effect: 'strike', unit: 's', measure: (s, strength) => castes(s.hive.brood, s.hive.soldierBrood).soldiers * strikePerSoldier(strength) },
+  // The hive's recovery per second on its front cell that recovers least (the guard's, with no front).
+  wax: { name: 'Wax', effect: 'recovery', unit: 's', measure: (s, strength) => leastRecovery(s, strength) },
 };
 
 /** Whether a level of `kind` may be bought: on sale, and the honey covers its price. */
@@ -46,7 +61,7 @@ export const buyLevel = (state: GameState, kind: StrengthKind): GameState => ({
 /**
  * One kind's next level as the panel reads it (`Stingers · 3 · strike ×1.5 ·
  * 21 → 32/s`): the level held, the factor a level multiplies by, the effect
- * now and with the next level, its price in honey, and whether the honey
+ * now and with the next level (per `unit`), its price in honey, and whether the honey
  * covers it.
  */
 export interface LevelReadout {
@@ -55,6 +70,7 @@ export interface LevelReadout {
   readonly level: number;
   readonly effect: string;
   readonly factor: number;
+  readonly unit: Per;
   readonly before: number;
   readonly after: number;
   readonly price: number;
@@ -70,13 +86,14 @@ export interface StrengthReadout {
 export function strengthReadout(state: GameState): StrengthReadout {
   const { strength } = state;
   const kinds = ON_SALE.map((kind): LevelReadout => {
-    const { name, effect, measure } = EFFECTS[kind];
+    const { name, effect, unit, measure } = EFFECTS[kind];
     return {
       kind,
       name,
       level: strength.levels[kind],
       effect,
       factor: TUNING.strength[kind].factor,
+      unit,
       before: measure(state, strength),
       after: measure(state, raised(strength, kind)),
       price: levelPrice(strength, kind),

@@ -16,7 +16,7 @@
  */
 import type { Signal } from '@preact/signals';
 import { useRef } from 'preact/hooks';
-import { bees, fortRecovery, front, fullShellHold, HEART, hiveFront, hiveRecovery, LILITH_HEART, mapCells, notches, pushedOn, shellRecovery, strikes, TUNING, type GameState } from '../engine/engine';
+import { front, fullShellHold, HEART, hiveFront, LILITH_HEART, mapCells, notches, pushedOn, recoveryOn, shellRecovery, strikes, TUNING, type GameState } from '../engine/engine';
 import { cellLine } from './inspect';
 import { BuildingMark } from './BuildingMark';
 import { engrave, type Engraving } from './engraving';
@@ -121,7 +121,6 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const onFront = new Set(front(state));
   const hiveOnFront = hiveFront(state);
   const struck = strikes(state);
-  const recovers = hiveRecovery(bees(state).soldiers, hiveOnFront.length);
   /** A front cell's hold mark, or null off the front. */
   const hold = (key: string): { share: number; count: number } | null => {
     const cell = state.map.cells[key]!;
@@ -129,7 +128,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
       const strike = struck[key];
       return { share: cell.hold.toNumber() / fullShellHold(key).toNumber(), count: strike === undefined ? 0 : notches(strike, shellRecovery(key)) };
     }
-    if (hiveOnFront.includes(key)) return { share: cell.hold.toNumber() / TUNING.holds.hive, count: notches(pushedOn(state.map.cells, key), recovers * fortRecovery(state.buildings, key)) };
+    if (hiveOnFront.includes(key)) return { share: cell.hold.toNumber() / TUNING.holds.hive, count: notches(pushedOn(state.map.cells, key), recoveryOn(state, key)) };
     return null;
   };
   return (
