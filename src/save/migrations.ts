@@ -1,4 +1,4 @@
-import { layOut } from '../engine/engine';
+import { initialState, layOut } from '../engine/engine';
 import { encode } from './codec';
 import { isPlain } from './shape';
 
@@ -27,7 +27,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -40,6 +40,12 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
     ...blob,
     version: 2,
     state: isPlain(blob.state) ? { ...blob.state, map: encode(layOut(envelopeSeed(blob.savedAt, blob.revision))) } : blob.state,
+  }),
+  // 3 brings the hive's life (spec 02, The simulation): a fresh brood, nothing carried.
+  2: (blob) => ({
+    ...blob,
+    version: 3,
+    state: isPlain(blob.state) ? { ...blob.state, hive: initialState().hive } : blob.state,
   }),
 };
 

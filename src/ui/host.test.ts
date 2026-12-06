@@ -1,11 +1,32 @@
 import { describe, expect, it } from 'vitest';
 import { createHost, localDayKey } from './host';
-import { apply, initialState } from '../engine/engine';
+import { advanceTo, apply, initialState } from '../engine/engine';
 
 /** A Writing · ☽ habit, h1. */
 const writing = () => apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
 
 describe('host', () => {
+  it('plays the hive for the wall-clock time the page is open in tending, crediting nothing', () => {
+    const host = createHost(writing(), 0);
+    host.frame(60_000);
+    expect(host.state.value.credited).toBe(0);
+    expect(host.state.value.honey.toNumber()).toBeCloseTo(60 * 13 * 0.03, 6);
+  });
+
+  it('plays a focus session once, as the engine does, not again for the page being open', () => {
+    const host = createHost(writing(), 0);
+    host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    host.frame(60_000);
+    const engine = advanceTo(apply(advanceTo(writing(), 0), { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }), 60_000);
+    expect(host.state.value.honey.eq(engine.honey)).toBe(true);
+  });
+
+  it('plays none of the time a saved game was closed', () => {
+    const saved = advanceTo(writing(), 0);
+    const host = createHost(saved, 3_600_000);
+    expect(host.state.value.honey.toNumber()).toBe(0);
+  });
+
   it('advances focus by the wall-clock gap between frames, not the frame count', () => {
     const host = createHost(writing(), 0);
     host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });

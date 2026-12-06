@@ -1,11 +1,12 @@
 /**
  * The game state: one serialisable object. Every change goes through
  * `apply(state, action)`, and time through `advance` and `advanceTo`
- * (engine.ts). Imports no engine logic but the map's layout, so every module may import it.
+ * (engine.ts). Imports no engine logic but the map's layout and `TUNING`, so every module may import it.
  */
 import { ZERO, type Num } from './num';
 import type { Planet } from './planets';
 import { layOut, type ShellMap } from './map';
+import { TUNING } from './tuning';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 
 export type { Breather, BreatherEntry, BreatherReport, HistoryEntry, SessionEntry, SessionReport } from './history';
@@ -58,6 +59,18 @@ export interface GameState {
   readonly deeds: Deeds | null;
   /** The map: the hive's ground and the shell's, each cell's side, hold and yield, and the seed its deposits were rolled from. */
   readonly map: ShellMap;
+  /** The hive's life: its brood and the time played but not yet stepped. */
+  readonly hive: HiveLife;
+}
+
+/**
+ * The hive's life (spec 02, The simulation): the brood, a fractional count of
+ * bees, and `carry`, the milliseconds played but short of a whole one-second
+ * step, kept so many small advances equal one large one.
+ */
+export interface HiveLife {
+  readonly brood: number;
+  readonly carry: number;
 }
 
 /**
@@ -170,4 +183,5 @@ export const initialState = (seed = 0): GameState => ({
   openingSeen: false,
   deeds: null,
   map: layOut(seed),
+  hive: { brood: TUNING.brood.start, carry: 0 },
 });
