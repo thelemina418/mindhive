@@ -5158,3 +5158,21 @@ The code review of the integration branch (`0a88a250...t3/implement-issue-271`).
 - **One −/+ row**: the caste mix's and the nurses' rows are one `StepRow`.
 - **Not changed: the strike aim's data clump.** `Aim` already carries the push, rally, soldiers and holding; folding the shell, cells and buildings into it would change `strikeOrder`, `siteOn`, every kind's site rule and `play`'s deployment, which is more than a review fix.
 - **#280's scans, as committed commands.** #280's single-seed scans ran through a wrapper outside the repo that skipped the imported start. Each is reproduced by the committed runner with the same arguments, which also runs the imported start (about twice as long, the plain player's times the same): `npm run pace -- --seed <n> --hours <h> --override <path>=<value> ...`, exactly as the lines of #280's Scan method give them, and the grid by `npm run pace -- --seeds 0,1,4,5,7,42`.
+
+## Rewrite 08: Achievements and the Abyss
+
+### #283 Achievements 08: Settle the words and docs
+
+**Built** (docs only; no code, `TUNING` or test changed):
+- **`GLOSSARY.md`**: the eight achievements under their final names (**Votum**, **Triplex**, **Iterum**, **Transitus**, **Corona**, **Examen**, **Opus**, **Apertum**), each with its deed, its one rate and _Avoid_ words; new **Satariel**, **Ghagiel**, **Thaumiel** and **Numbered shell**. **Achievement** is derived from deeds (shells defeated, under which vows, and the built save's), never stored, never lost, gating nothing, only held ones shown; **Choronzon**'s rule is the marker that can't be set and has no effect, kept in the orders; **Ladder**'s numbered shells grow to a cap, then only in hold and prices; **Carried plate** also carries the built save's achievements, with `carriedDeeds`.
+- **`docs/spec/08-achievements-and-the-abyss.md`**: its Open section is now **Settled**, with #282's decisions: the achievements table (deed, built deed, rate, factor), where they are shown, the burst, Choronzon and the supernal shells with her rule as one helper (`rallyInEffect`), numbered shells' names and size (the author's), the built deeds and the plate, and the test seams (the author's). From here on it wins over #282.
+- **`docs/design/progression-map.md`**: the burst named (Choronzon's bounty × `abyss.bounty`, the supernal tables below trend), numbered shells' cap, and an Achievements table.
+
+**Improvised**
+- **The names are Latin, one word each**, as the Queen powers are (Fecund, Viaticum, Quickening, Temenos): `philosophy.md`, Words 6 gives the mystical voice to names, and an achievement, like a Queen power, is something lasting. The working names were plain phrases describing the deed, which the readout's deed line and Inspector already say.
+  - **Votum** (vow kept): a vow, and a vow fulfilled. **Triplex** (three vows kept): threefold. **Iterum** (retaken): again. **Transitus** (crossing): the passage across. **Corona** (Kether): the crown, Kether's meaning, without reusing Kether, which names the sphere Thaumiel is averse to. **Examen** (old swarm): Latin for a swarm of bees. **Opus** kept: alchemical, the Work, without the cut word "Stone". **Apertum** (unsealed): opened, avoiding "unsealed"/"unlocked" (`unlock` is banned in copy).
+  - None is a cut word (`src/words.test.ts`'s `CUT`) or banned in copy, and none collides with an existing term or _Avoid_ word. Knowing the Latin is never needed: each readout names its rate (`Transitus · hatching ×1.05`), bible 9.
+- **The numbered shells' cap is left to #287.** #282 asks the first ticket to find it with `npm run measure`, but measure only takes an existing `ShellId`, and no numbered shell exists before #287. That ticket measures the largest grid that passes and records it.
+- **Left to the tickets that build them**: whether the Heart's Inspector line names achievements or counts them when many are held (#288), and `ladder.numbered`'s exact growth step (#287). The bivouac's numbered window (the two highest open) and the scattered marker's line (`Rally marker · scattered by Choronzon`) are settled as #282 proposed.
+
+Pace: nothing moved; this ticket changes no code.
