@@ -149,7 +149,7 @@ The royal jelly a defeated shell pays, at a small rate, while the hive still hol
 _Avoid_: Idle income, interest, passive jelly
 
 **Bivouac**:
-The pause between shells, entered by swarming: the player chooses the next shell, takes or sets aside vows, and spends royal jelly on Queen powers, here and nowhere else. The chosen shell's layout is shown there, drawn faint, as the attempt will find it. No focus session or breather begins in it; `Take flight` leaves it for the attempt, in tending.
+The pause between shells, entered by swarming: the player chooses the next shell, takes or sets aside vows, spends royal jelly on Queen powers, and re-attunes habits, here and nowhere else. The chosen shell's layout is shown there, drawn faint, as the attempt will find it. No focus session or breather begins in it; `Take flight` leaves it for the attempt, in tending.
 _Avoid_: Shop, lobby, interlude, menu
 
 **Vow**:
@@ -187,7 +187,7 @@ The Queen power of one level that begins each attempt with the build plan's firs
 _Avoid_: Free building, starter building, founding building
 
 **Habit**:
-A real-world practice the player works on during focus sessions, attuned to one planet.
+A real-world practice the player works on during focus sessions, attuned to one planet, one habit to a planet. It moves to another planet only in the bivouac, and planet time never moves with it. A planet freed by archiving waits for the bivouac to take a new habit; one that has held none since the bivouac was last left takes one at once.
 _Avoid_: Task, activity, skill
 
 **Planet level**:

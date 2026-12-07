@@ -1,7 +1,7 @@
 import { span, wholeMinutes as minutes } from './format';
 import { signal } from '@preact/signals';
 import { DayView, showDay, shownDay } from './DayView';
-import { almanac, attunablePlanets, isIntention, mayRestore, nameTaken, PLANET_SYMBOL, type Action, type AlmanacDay, type AlmanacStats, type GameState, type LocalDay, type Planet } from '../engine/engine';
+import { almanac, attunablePlanets, inBivouac, isIntention, mayReattune, mayRestore, nameTaken, PLANET_SYMBOL, PLANETS, type Action, type AlmanacDay, type AlmanacStats, type GameState, type LocalDay, type Planet } from '../engine/engine';
 
 /** The value of the form control an event came from. */
 const valueOf = (e: Event): string => (e.currentTarget as HTMLInputElement).value;
@@ -73,6 +73,33 @@ function NewHabit({ state, dispatch, now }: Pick<AlmanacViewProps, 'state' | 'di
       </button>
       {taken && <span class="refusal">A habit already has that name</span>}
     </div>
+  );
+}
+
+/**
+ * A habit's planet, to change: drawn in the bivouac only, where a habit may
+ * be re-attuned (spec 06; ADR 0011). It offers the habit's own planet and the
+ * planets holding no other habit, in Tree order. Planet time stays where it is.
+ */
+function Reattune({ habit, state, dispatch, now }: Pick<AlmanacViewProps, 'state' | 'dispatch' | 'now'> & { habit: { id: string; name: string; planet: Planet } }) {
+  const planets = PLANETS.filter((p) => p === habit.planet || mayReattune(state, habit.id, p));
+  return (
+    <>
+      <label class="label" for={`planet-${habit.id}`}>
+        Planet
+      </label>
+      <span class="control">
+        <select
+          id={`planet-${habit.id}`}
+          aria-label={`${habit.name} planet`}
+          value={habit.planet}
+          onChange={(e) => dispatch({ type: 'reattuneHabit', habit: habit.id, planet: valueOf(e) as Planet, at: now() })}>
+          {planets.map((p) => (
+            <option key={p} value={p} selected={p === habit.planet}>{`${PLANET_SYMBOL[p]} ${p}`}</option>
+          ))}
+        </select>
+      </span>
+    </>
   );
 }
 
@@ -181,6 +208,7 @@ function Stats({ stats, state, localDay }: { stats: AlmanacStats; state: GameSta
  */
 export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps) {
   const a = almanac(state, localDay);
+  const bivouac = inBivouac(state);
   return (
     <div class="almanac-body">
       <div class="almanac-main">
@@ -222,6 +250,7 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
                 </div>
                 <p class="readout span">{`${PLANET_SYMBOL[h.planet]} ${h.planet} · ${span(h.total)} in all`}</p>
                 <Strip name={h.name} last7={h.last7} last30={h.last30} />
+                {bivouac && <Reattune habit={h} state={state} dispatch={dispatch} now={now} />}
                 <label class="label" for={`intention-${h.id}`}>
                   Intention
                 </label>

@@ -9,6 +9,7 @@ import { SHELLS, type ShellId } from './shells';
 import { rallyOn } from './swarm';
 import { startingBrood, startingHoney } from './queen';
 import { advancePlan, deploySite } from './buildings';
+import { heldNow } from './habits';
 import { D } from './num';
 import { TUNING } from './tuning';
 import { attempt, type GameState } from './state';
@@ -30,13 +31,24 @@ export function chooseShell(state: GameState, shell: ShellId): GameState {
  * `state` out of the bivouac, in tending, on the chosen shell: its layout
  * from the seed the swarm derived, a new attempt (`attempt`), the vows taken
  * bound, the orders kept (a rally marker off the new ground cleared), the
- * build plan at its first kind, and the Queen powers applied (`crowned`).
+ * build plan at its first kind, the planets held since the bivouac reset
+ * to those holding a habit now, and the Queen powers applied (`crowned`).
  */
 export function leaveBivouac(state: GameState): GameState {
   const b = state.bivouac;
   if (b === null) return state;
   const begun = attempt(state.map.seed, b.shell);
-  return crowned({ ...state, ...begun, ladder: { ...state.ladder, shell: b.shell }, vows: b.vows, bivouac: null, orders: rallyOn(state.orders, begun.map.cells), buildPlan: { kinds: state.buildPlan.kinds, next: 0 } });
+  return crowned({
+    ...state,
+    ...begun,
+    ladder: { ...state.ladder, shell: b.shell },
+    vows: b.vows,
+    bivouac: null,
+    orders: rallyOn(state.orders, begun.map.cells),
+    buildPlan: { kinds: state.buildPlan.kinds, next: 0 },
+    // "Since the bivouac" starts now: the planets holding a habit as it is left have held one since.
+    heldSinceBivouac: heldNow(state),
+  });
 }
 
 /**

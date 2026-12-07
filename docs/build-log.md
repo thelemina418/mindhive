@@ -4452,6 +4452,23 @@ Pace: this ticket changes `play` after the fall only. The plain player stops at 
 
 Pace: this ticket changes neither `play` nor `TUNING` nor the plain player (`pass` returns at once only in the bivouac, which the plain player never enters yet), so nothing moved. Pace was not run.
 
+### #265 Ladder 06: Re-attuning habits in the bivouac
+
+**Built**
+- **`reattuneHabit(habit, planet)`** (action; `reattuneHabit` and `mayReattune` in `src/engine/habits.ts`): moves an active habit to another planet, in the bivouac only (waits as tending does), to a planet holding no other active habit. ☉ takes one like any planet (ADR 0013). It changes only the habit's planet: history, intention and `planetTime` stay where they are, so the sessions to come level the new planet.
+- **"Since the bivouac"** (`heldSinceBivouac`): the swarm clears it, and in the bivouac it is not read: any planet holding no active habit may take one there (create, restore or re-attune), and taking one there does not add to it. `leaveBivouac` sets it to the planets holding an active habit as it is left (`heldNow`), so the rule reads "since the bivouac was last left": a planet freed by archiving during the attempt waits for the next bivouac, and a planet holding none as the bivouac is left takes a habit at once.
+- **The Almanac**: in the bivouac each habit row gains a `Planet` row with a select (`<habit> planet`) offering its own planet and the planets free, in Tree order; a choice sends `reattuneHabit`. Outside the bivouac the row is not drawn.
+- **Glossary**: **Bivouac** names re-attuning; **Habit** states the rule.
+- **Tests**: `src/engine/reattune.test.ts` (refused in tending, after a fall and after leaving; moved in the bivouac with planet time and history unchanged; onto ☉ and back; refused onto another habit's planet, its own, for an archived or unknown habit; a planet freed by archiving waits through the attempt and the swarm, takes a new habit or its own back in the bivouac, and waits again after leaving), `src/ui/reattune.test.tsx` (through a tab: no planet select in tending or after leaving; in the bivouac it offers the free planets and moves the habit).
+
+**Improvised**
+- **"Cleared when the player enters" and "clears at leaving" both hold**: the ticket clears `heldSinceBivouac` at the swarm, #260 at `leaveBivouac`. Clearing it to empty at leaving would free every planet whose habit is archived later in the attempt at once, breaking the rule the ticket keeps; so leaving sets it to the planets holding a habit then (they have held one since), and the bivouac ignores it.
+- **Only an active habit is re-attuned.** An archived habit keeps its planet; restoring it in the bivouac needs that planet free, as before.
+- **The control is a select in the habit's row, labelled `Planet`**, beside `Intention`, not in the row menu: in the bivouac it is the row's one new choice, and its options are the planets the engine allows.
+- **The day view reads a session's planet from its habit now** (as it did before): sessions have no planet of their own in the history, so after re-attuning a habit's past sessions are drawn on its new planet. `planetTime` and the levels are unchanged.
+
+Pace: not pace-moving (no change to `play`, `TUNING` or the plain player, who never re-attunes). Pace was not run.
+
 ### #266 Ladder 06: Queen powers
 
 **Built**
