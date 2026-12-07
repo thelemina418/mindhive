@@ -16,7 +16,7 @@ import { mayMove, mayTakeDown } from './building-moves';
 import { mayBuyLevel, mayBuyPoint } from './buying';
 import { maySwarm } from './swarm';
 import { inBivouac, mayChoose } from './bivouac';
-import { mayArchive, mayCreate, mayIntend, mayRename, mayRestore } from './habits';
+import { mayArchive, mayCreate, mayIntend, mayReattune, mayRename, mayRestore } from './habits';
 import type { Action } from './action';
 import type { GameState } from './state';
 
@@ -72,6 +72,8 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   setIntention: { waits: ANY, legal: (s, a) => mayIntend(s, a.habit, a.minutes) },
   archiveHabit: { waits: ANY, legal: (s, a) => mayArchive(s, a.habit) },
   restoreHabit: { waits: ANY, legal: (s, a) => mayRestore(s, a.habit) },
+  // The bivouac only, which is tending.
+  reattuneHabit: { waits: TENDING, legal: (s, a) => mayReattune(s, a.habit, a.planet) },
   hide: { waits: ANY, legal: always },
   show: { waits: ANY, legal: always },
   setOverrun: { waits: ANY, legal: always },

@@ -21,6 +21,8 @@ export type Action =
   | { readonly type: 'setIntention'; readonly habit: string; readonly minutes: number | null; readonly at: number }
   | { readonly type: 'archiveHabit'; readonly habit: string; readonly at: number }
   | { readonly type: 'restoreHabit'; readonly habit: string; readonly at: number }
+  /** Moves a habit to another planet: in the bivouac only (ADR 0011). */
+  | { readonly type: 'reattuneHabit'; readonly habit: string; readonly planet: Planet; readonly at: number }
   /** The tab hidden or shown: hidden focus time may be held. */
   | { readonly type: 'hide'; readonly at: number }
   | { readonly type: 'show'; readonly at: number }
