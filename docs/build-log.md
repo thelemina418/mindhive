@@ -4373,4 +4373,4 @@ Pace grid · 40h · overrides fort.recovery=1
 
 `npm run measure -- --record` passes on Lilith (seed 5: 136 dots, 11 cells struck) and with `--shell ghagsheblah` (136 dots, 3 cells struck).
 
-Pace: this ticket changes `play` and `TUNING`, but leaves every number Lilith's play reads as it was: her layout is equal cell for cell, her holds are `4000 × 1.25^0`, and every price × 1. No times should move; pace is run in CI (below), and the pins wait for #269.
+Pace: this ticket changes `play` and `TUNING`, but leaves every number Lilith's play reads as it was: her layout is equal cell for cell, her holds are `4000 × 1.25^0`, and every price × 1. No times moved: pace ran in CI on this branch (run 47724726043) and every pin passed unchanged. The pins wait for #269.
