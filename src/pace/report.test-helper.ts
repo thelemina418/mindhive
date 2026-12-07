@@ -1,6 +1,7 @@
 /** Test helper: pace reports set by hand, for the targets and the printed report. */
-import { initialState, NO_KINDS } from '../engine/engine';
+import { initialState, NO_KINDS, shellById, type ShellId } from '../engine/engine';
 import type { Attempt, PaceReport, ReachedMilestone } from './run';
+import { fallTarget } from './targets';
 
 /** Lilith's attempt over the whole of a 3-hour run, every per-attempt target met: no flicker, no bounty, four tendings. */
 export const attempt = (over: Partial<Attempt> = {}): Attempt => ({
@@ -28,7 +29,8 @@ export const at = (id: string, hours: number, attempt = 0): ReachedMilestone => 
     'gamaliel-falls': ['Gamaliel falls', '5:57 to 8:03'],
     'ghagsheblah-falls': ["Gha'agsheblah falls", '52:16 to 70:44'],
   };
-  const [label, target] = words[id]!;
+  const shell = /^(.+)-falls$/.exec(id)?.[1];
+  const [label, target] = words[id] ?? [`${shellById(shell as ShellId).name} falls`, fallTarget(shell as ShellId)];
   return { id, label, target, hours, attempt };
 };
 
@@ -52,6 +54,7 @@ export const report = (over: Partial<PaceReport> = {}): PaceReport => ({
   farming: [],
   options: [],
   fell: [],
+  achievements: [],
   state: initialState(),
   ...over,
 });

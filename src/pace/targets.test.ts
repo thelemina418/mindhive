@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { busiestHourAfterFirst, fallBand, missed } from './targets';
+import { burst, busiestHourAfterFirst, fallBand, fallMissed, fallTarget, missed } from './targets';
 import { at, attempt, report } from './report.test-helper';
 
 describe('the chunk 02 targets', () => {
@@ -118,5 +118,59 @@ describe('the farming check (spec 06, Guardrails: farming has a ceiling)', () =>
       'retaking Gamaliel yields 2.50 jelly an hour, Samael 2.00',
     ]);
     expect(missed(report({ farming: [{ retaken: 'gamaliel', retake: null, next: 'samael', taken: null }] }))).toEqual(['Samael didn’t fall within the run, so it can’t beat retaking Gamaliel']);
+  });
+});
+
+describe('past Gha’agsheblah (spec 08, Pace runner)', () => {
+  /** The ladder fallen at progression-map.md's times, each shell's place in `at` overriding its fall. */
+  const MAP = { lilith: 3, gamaliel: 7, samael: 12.5, 'aarab-zaraq': 20, thagirion: 30, golachab: 43.5, ghagsheblah: 61.5, choronzon: 111.5, satariel: 141.5, ghagiel: 179.5, thaumiel: 224.5, 'shell-11': 285.25 };
+  const ladder = (over: Partial<Record<keyof typeof MAP, number | null>> = {}, credited?: number) => {
+    const falls = Object.entries({ ...MAP, ...over }).flatMap(([shell, hours], i) => (hours === null ? [] : [at(`${shell}-falls`, hours, i)]));
+    return report({ reached: [...report().reached, ...falls], credited: credited ?? Math.max(...falls.map((f) => f.hours)) });
+  };
+  const named = (lines: string[], ...names: string[]) => lines.filter((l) => names.some((n) => l.includes(n)));
+
+  it('give Choronzon and the supernal shells their cumulative times ±15%', () => {
+    expect(fallTarget('choronzon')).toBe('94:46 to 128:14');
+    expect(fallTarget('thaumiel')).toBe('190:49 to 258:11');
+    expect(missed(ladder()).filter((l) => l.includes('fell') || l.includes('Shell 11') || l.includes('trend'))).toEqual([]);
+    expect(named(missed(ladder({ choronzon: 76.4 })), 'Choronzon')).toEqual(['Choronzon fell at 76:24:00, not within 94:46 to 128:14']);
+  });
+
+  it('judge Shell 11 by its own time against Thaumiel’s: 1.35× ±15%', () => {
+    expect(fallTarget('shell-11')).toBe('its own 1.15× to 1.55× Thaumiel’s');
+    expect(fallMissed(ladder(), 'shell-11')).toBe(false);
+    // Thaumiel's own 45h: 75h is 1.67×, 50h is 1.11×.
+    expect(named(missed(ladder({ 'shell-11': 299.5 })), 'Shell 11')).toEqual(['Shell 11’s own time was 1.67× Thaumiel’s, not 1.15× to 1.55×']);
+    expect(named(missed(ladder({ 'shell-11': 274.5 })), 'Shell 11')).toEqual(['Shell 11’s own time was 1.11× Thaumiel’s, not 1.15× to 1.55×']);
+  });
+
+  it('wait on Shell 11 until its ratio’s band has closed, then name it never fallen', () => {
+    expect(fallMissed(ladder({ 'shell-11': null }, 290), 'shell-11')).toBe(false);
+    expect(named(missed(ladder({ 'shell-11': null }, 295)), 'Shell 11')).toEqual(['Shell 11 never fell']);
+    // Thaumiel never fell: her own miss is named, Shell 11 not judged.
+    expect(named(missed(ladder({ thaumiel: null, 'shell-11': null }, 330)), 'Shell 11', 'Thaumiel')).toEqual(['Thaumiel never fell', 'Thaumiel’s own time over the 1.35× trend from Gha’agsheblah’s (59:47:14): it never fell']);
+  });
+
+  it('judge the burst: each supernal shell’s own time under the 1.35× trend from Gha’agsheblah’s', () => {
+    // Gha'agsheblah's own 18h: the trend is 32.8h, 44.3h and 59.8h.
+    expect(burst(ladder()).map((b) => [b.shell, b.own, +b.trend.toFixed(2), b.missed])).toEqual([
+      ['satariel', 30, 32.81, false],
+      ['ghagiel', 38, 44.29, false],
+      ['thaumiel', 45, 59.79, false],
+    ]);
+    const slow = ladder({ thaumiel: 245, 'shell-11': 245 + 1.35 * 65.5 });
+    expect(burst(slow).map((b) => b.missed)).toEqual([false, false, true]);
+    expect(named(missed(slow), 'trend')).toEqual(['Thaumiel’s own time 65:30:00, not under the 1.35× trend from Gha’agsheblah’s (59:47:14)']);
+  });
+
+  it('wait on a supernal shell not yet fallen until its trend has passed, and judge none before Gha’agsheblah falls', () => {
+    expect(burst(ladder({ ghagiel: null, thaumiel: null, 'shell-11': null }, 170)).map((b) => [b.own, b.missed])).toEqual([
+      [30, false],
+      [undefined, false],
+      [undefined, false],
+    ]);
+    expect(named(missed(ladder({ ghagiel: null, thaumiel: null, 'shell-11': null }, 190)), 'trend')).toEqual(['Ghagiel’s own time over the 1.35× trend from Gha’agsheblah’s (44:17:12): it never fell']);
+    expect(burst(ladder({ ghagsheblah: null, choronzon: null, satariel: null, ghagiel: null, thaumiel: null, 'shell-11': null }, 70))).toEqual([]);
   });
 });

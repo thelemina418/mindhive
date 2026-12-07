@@ -1,18 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { nextBetter } from './farming';
 import { formatReport } from './format';
-import { runImported } from './imported';
 import { gapHours, longestOptionGap, MAX_OPTION_GAP_HOURS, neverUsed } from './planets';
 import { CLIMBED, LADDER_HOURS, runPace } from './run';
-import { fallMissed, fewLevels, into, missed } from './targets';
-import { importBuilt } from '../save/built-import';
-import { BUILT_V30 } from '../save/store.test-helper';
+import { burst, fallMissed, fewLevels, into, missed } from './targets';
 
 describe('the plain player on the ladder', () => {
+  const began = performance.now();
   const report = runPace(LADDER_HOURS);
-  const imported = runImported(LADDER_HOURS, importBuilt(JSON.parse(BUILT_V30)).planetTime, 0);
-  // The whole report in the log, so a pace run in CI shows the ladder and the imported start (spec 06 and spec 07, Pace runner).
-  console.log(formatReport(report, 0, imported).join('\n'));
+  // The whole report in the log, so a pace run in CI shows the ladder (spec 06 to spec 08, Pace runner); the imported start is `imported.pace.test.ts`'s, run beside it.
+  console.log(formatReport(report, 0).join('\n'));
+  console.log(`Seed 0 to ${report.credited.toFixed(1)}h credited took ${((performance.now() - began) / 60_000).toFixed(1)} minutes`);
   const lilith = report.attempts[0]!;
 
   it('plays 50-minute sessions on its seven habits in turn, each followed by its breather, and never changes the game in tending', () => {
@@ -77,7 +75,7 @@ describe('the plain player on the ladder', () => {
   });
 
   // The ladder's targets (spec 06, Pace targets), on #269's tables.
-  it('fells every shell through Gha’agsheblah within its band', () => {
+  it('fells every shell through Shell 11 within its band', () => {
     expect(CLIMBED.filter((s) => fallMissed(report, s.id)).map((s) => s.name)).toEqual([]);
   });
 
@@ -124,8 +122,13 @@ describe('the plain player on the ladder', () => {
     expect(report.fell.map((f) => f.shell)).toEqual(CLIMBED.map((s) => s.id));
   });
 
-  it('runs the imported start from the built-v30 fixture’s planet time, reported and never judged', () => {
-    expect(imported.levels.length).toBeGreaterThan(0);
-    expect(imported.report.reached.some((m) => m.id === 'lilith-falls')).toBe(true);
+  // Spec 08's targets: the burst, and the achievements held, each when (reported).
+  it('fells each supernal shell under the 1.35× trend from Gha’agsheblah’s own time', () => {
+    expect(burst(report).filter((b) => b.missed).map((b) => b.shell)).toEqual([]);
+  });
+
+  it('ends at Shell 11’s fall, holding Transitus and Corona from Choronzon’s and Thaumiel’s', () => {
+    expect(report.reached.at(-1)?.id).toBe('shell-11-falls');
+    expect(report.achievements.map((a) => a.id)).toEqual(expect.arrayContaining(['transitus', 'corona']));
   });
 });

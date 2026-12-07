@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { formatGrid, formatReport } from './format';
 import { carriedLevels, grantedBetween, importedStart, longestOptionGap, type Fell, type Granted } from './planets';
 import { acted, habited } from '../engine/cadence.test-helper';
-import { advanceTo, NO_KINDS } from '../engine/engine';
+import { achievementsHeld, advanceTo, NO_KINDS } from '../engine/engine';
 import { importBuilt } from '../save/built-import';
 import { BUILT_V30 } from '../save/store.test-helper';
 import { missed } from './targets';
@@ -108,10 +108,16 @@ describe('the report’s planet lines', () => {
         { planet: 'Saturn' as const, level: 7 },
         { planet: 'Sun' as const, level: 11 },
       ],
-      report: report({ credited: 70, reached: [...report().reached, at('lilith-falls', 1.5)] }),
+      report: report({ credited: 70, reached: [...report().reached, at('lilith-falls', 1.5)], achievements: [{ id: 'examen', hours: 0 }] }),
     };
     const out = formatReport(report(), 0, imported);
-    expect(out).toEqual(expect.arrayContaining(['Imported start, the built-v30 fixture’s planet time (reported, not judged) · ♄ 7 · ☉ 11', '  1:30:00  Lilith falls, its own 1:30:00']));
+    expect(out).toEqual(
+      expect.arrayContaining([
+        'Imported start, the built-v30 fixture’s planet time and deeds, to Choronzon’s fall (reported, not judged) · ♄ 7 · ☉ 11',
+        '  Achievements held, each first held at · Examen 0:00:00',
+        '  1:30:00  Lilith falls, its own 1:30:00',
+      ]),
+    );
     expect(out.filter((l) => l.includes('Gamaliel'))).toEqual([]);
     expect(out.at(-1)).toBe('Every target met.');
   });
@@ -149,11 +155,15 @@ describe('the options a session granted (spec 07, Pace runner)', () => {
 });
 
 describe('the imported start (spec 07, Pace runner)', () => {
-  it('is a new game carrying the built-v30 fixture’s planet time, its plate seen, and reports the levels carried', () => {
-    const { planetTime } = importBuilt(JSON.parse(BUILT_V30));
-    const start = importedStart(planetTime, 3);
+  it('is a new game carrying the built-v30 fixture’s planet time and deeds, its plates seen, and reports the levels carried', () => {
+    const built = importBuilt(JSON.parse(BUILT_V30));
+    const { planetTime } = built;
+    const start = importedStart(built, 3);
     expect(start.planetTime).toEqual(planetTime);
-    expect([start.credited, start.carried, start.habits]).toEqual([0, 'seen', []]);
+    expect([start.credited, start.carried, start.carriedDeeds, start.habits]).toEqual([0, 'seen', 'seen', []]);
+    // Spec 08, Pace runner: the imported start reads the fixture's deeds as well, so its achievements play.
+    expect(start.deeds).toEqual(built.deeds);
+    expect(achievementsHeld(start)).toEqual(['examen', 'apertum']);
     expect(carriedLevels(planetTime)).toEqual([
       { planet: 'Saturn', level: 7 },
       { planet: 'Sun', level: 11 },

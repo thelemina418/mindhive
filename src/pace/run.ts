@@ -3,7 +3,7 @@
  * player whose milestones are timed in credited hours against the
  * progression map's targets. It is consulted, never a gate on commits.
  */
-import { advance, advanceTo, defeatsOf, depthOf, fallen, frontWord, heldGround, honeyRate, initialState, LAST_NAMED, ladderTo, paid, shellAt, type ByKind, type GameState, type QueenPower, type ShellId } from '../engine/engine';
+import { achievementsHeld, advance, advanceTo, defeatsOf, fallen, frontWord, heldGround, honeyRate, initialState, LAST_NAMED, ladderTo, paid, shellAt, type AchievementId, type ByKind, type GameState, type QueenPower, type ShellId } from '../engine/engine';
 import { sub, toNumber } from '../engine/num';
 import { climb } from './bivouac';
 import { buyStrength } from './buy';
@@ -11,6 +11,7 @@ import { act, affordable, LOOK_MS, sessionAndBreather, tend, TENDING_SECONDS, ty
 import { farm, type Rung } from './farming';
 import { flickered, type Flicker } from './flicker';
 import { findGaps, stretches, type Gap, type Point } from './gaps';
+import { deepestHeld, deployments, groundEvents } from './ground-events';
 import { fellAt, grantedBetween, type Fell, type Granted } from './planets';
 import { fallTarget } from './targets';
 
@@ -22,8 +23,6 @@ export interface Milestone {
   readonly reached: (state: GameState) => boolean;
 }
 
-/** Buildings deployed in all, of every kind. */
-const deployments = (s: GameState): number => Object.values(s.hive.deployed).reduce((n, k) => n + k, 0);
 
 /** The milestones each attempt times from its own start (spec 02, spec 04 and spec 05, Pace runner; spec 06: per attempt). */
 export const MILESTONES: readonly Milestone[] = [
@@ -38,8 +37,8 @@ export const MILESTONES: readonly Milestone[] = [
   },
 ];
 
-/** The shells the run climbs, Lilith to Thaumiel, in ladder order. The ladder goes on past her without end; the run stops short. */
-export const CLIMBED = ladderTo(LAST_NAMED);
+/** The shells the run climbs, Lilith to Shell 11, in ladder order (spec 08, Pace runner). The ladder goes on past them without end; the run stops short. */
+export const CLIMBED = ladderTo(LAST_NAMED + 1);
 
 /** Each shell's first fall, `<shell>-falls`, against progression-map.md's cumulative time (spec 06, Pace runner). The run ends at the last's. */
 export const FALLS: readonly Milestone[] = CLIMBED.map((s) => ({
@@ -49,28 +48,8 @@ export const FALLS: readonly Milestone[] = CLIMBED.map((s) => ({
   reached: (state: GameState) => defeatsOf(state.ladder.defeats, s.id) > 0,
 }));
 
-/** The last named shell (Thaumiel): the run ends at its fall. */
-const LAST: ShellId = shellAt(LAST_NAMED).id;
-
-/** The deepest depth the hive holds a cell of. */
-const deepestHeld = (s: GameState): number => Math.max(...Object.entries(s.map.cells).flatMap(([key, c]) => (c.side === 'hive' ? [depthOf(key)] : [])));
-
-/**
- * The ground events from `before` to `after`, at credited hour `hours` (spec
- * 05, Pace runner): each deployment, each deposit taken, and each depth deeper
- * than `deepest` (by default the deepest `before` holds) the hive now holds a
- * cell of. Each is something new reached, a point on the timeline that breaks
- * a flat stretch. A strength level bought is none of these.
- */
-export function groundEvents(before: GameState, after: GameState, hours: number, deepest = deepestHeld(before)): Point[] {
-  const out: Point[] = [];
-  for (let n = deployments(before); n < deployments(after); n++) out.push({ label: 'Deployment', hours });
-  for (const [key, cell] of Object.entries(after.map.cells)) {
-    if (cell.side === 'hive' && cell.yield > 1 && before.map.cells[key]?.side !== 'hive') out.push({ label: 'Deposit taken', hours });
-  }
-  for (let depth = deepest + 1; depth <= deepestHeld(after); depth++) out.push({ label: `Depth ${depth} reached`, hours });
-  return out;
-}
+/** The first numbered shell (Shell 11): the run ends at its fall. */
+const LAST: ShellId = shellAt(LAST_NAMED + 1).id;
 
 /** A milestone as reached: its credited hour from the start of the run, and the attempt it was reached in (an index into `attempts`). */
 export interface ReachedMilestone {
@@ -102,6 +81,12 @@ export interface Attempt {
   readonly longest: number;
   /** The buildings it deployed, by kind: the planets' kinds among them (spec 07, Pace runner: options used). */
   readonly deployed: ByKind;
+}
+
+/** An achievement as the run first held it. */
+export interface Held {
+  readonly id: AchievementId;
+  readonly hours: number;
 }
 
 export interface PaceReport {
@@ -139,6 +124,8 @@ export interface PaceReport {
   readonly options: readonly Granted[];
   /** Each shell's first fall, with the blessings and nurses then (`fellAt`). */
   readonly fell: readonly Fell[];
+  /** Each achievement held, in the order first held, with the credited hour it was first held at (a start's own at its first). Reported (spec 08, Pace runner). */
+  readonly achievements: readonly Held[];
   /** The game as the run left it. */
   readonly state: GameState;
 }
@@ -159,8 +146,8 @@ export const HABITS = [
   { name: 'Reading', planet: 'Moon' },
 ] as const;
 
-/** The credited hours a run is capped at (spec 06, Pace runner: proposed), should Thaumiel not fall first. Still spec 06's 80: past Gha'agsheblah's fall the run plays on into Choronzon until the cap. */
-export const LADDER_HOURS = 80;
+/** The credited hours a run is capped at, should Shell 11 not fall first (spec 08, Pace runner: about 330, past Shell 11's target of about 285). */
+export const LADDER_HOURS = 330;
 
 /**
  * How many purchases `state`'s honey would cover, bought one at a time,
@@ -234,11 +221,12 @@ interface Rules {
  * attempt, each shell's fall, and each ground event (`groundEvents`), counts
  * each change of hands and each flicker (`flickered`), reads the ground held
  * at each whole credited hour, and counts what each tending could afford
- * (`couldAfford`). The run ends at the hours asked, or at Thaumiel's fall:
- * the ladder ends there (spec 08).
+ * (`couldAfford`), and each achievement as it is first held. The run ends
+ * at the hours asked, or at `last`'s fall: Shell 11's, the first numbered
+ * shell (spec 08).
  */
-export const runPace = (hours: number, start: GameState = initialState()): PaceReport =>
-  playLadder(start, { hours, until: (s) => s.ladder.shell === LAST && fallen(s), farming: true });
+export const runPace = (hours: number, start: GameState = initialState(), last: ShellId = LAST): PaceReport =>
+  playLadder(start, { hours, until: (s) => s.ladder.shell === last && fallen(s), farming: true });
 
 function playLadder(start: GameState, { hours, until, farming }: Rules): PaceReport {
   let at = start.clock ?? 0;
@@ -249,6 +237,7 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
   const reached: ReachedMilestone[] = [];
   const options: Granted[] = [];
   const fell: Fell[] = [];
+  const achievements: Held[] = [];
   const changes: number[] = [];
   let sessions = 0;
   let breathers = 0;
@@ -281,6 +270,7 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
       reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600, attempt });
       fell.push(fellAt(state, state.ladder.shell));
     }
+    for (const id of achievementsHeld(state)) if (!achievements.some((a) => a.id === id)) achievements.push({ id, hours: state.credited / 3600 });
   };
   /** Moves `state` to `to`, as one `advanceTo` would, reading it on the way; it stops short once `until` holds. */
   const walk = (from: GameState, to: number): GameState => {
@@ -388,6 +378,7 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
     attempts: attempts.map((a) => ({ ...a, longest: longest(a) })),
     options,
     fell,
+    achievements,
     farming: rungs.map(({ rung, attempt }) => {
       const fell = fellIn(attempt);
       const next = attempts[attempt]!;

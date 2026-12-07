@@ -115,8 +115,11 @@ export interface Imported {
   readonly report: PaceReport;
 }
 
-/** A new game on `seed` carrying `planetTime` (the built-v30 fixture's), its carried plate already seen: the imported start. */
-export const importedStart = (planetTime: GameState['planetTime'], seed: number): GameState => ({ ...initialState(seed), planetTime, carried: 'seen' });
+/** What the imported start carries from a built save: its planet time and its deeds (spec 07 and spec 08, Pace runner). */
+export type Carried = Pick<GameState, 'planetTime' | 'deeds'>;
+
+/** A new game on `seed` carrying `saved`'s planet time and deeds (the built-v30 fixture's), both its carried plates already seen: the imported start. */
+export const importedStart = ({ planetTime, deeds }: Carried, seed: number): GameState => ({ ...initialState(seed), planetTime, deeds, carried: 'seen', carriedDeeds: 'seen' });
 
 /** The planets `planetTime` holds a level on, in Tree order. */
 export const carriedLevels = (planetTime: GameState['planetTime']): CarriedLevel[] =>
