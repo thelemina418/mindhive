@@ -47,6 +47,7 @@ const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g
 const row = (root: Element) => root.querySelector('[aria-label="Planets"]');
 const planets = (root: Element) => [...(row(root)?.querySelectorAll('button') ?? [])].map((b) => text(b));
 const marked = (root: Element) => [...(row(root)?.querySelectorAll('button') ?? [])].filter((b) => b.hasAttribute('data-habit')).map((b) => text(b));
+const reportLines = (root: Element) => [...(root.querySelector('[aria-label="Return report"]')?.querySelectorAll('.report-line') ?? [])].map((p) => text(p));
 const inspector = (root: Element) => [...(root.querySelector('[aria-label="Inspector"]')?.querySelectorAll('p') ?? [])].map((p) => text(p));
 
 afterEach(() => {
@@ -56,6 +57,16 @@ afterEach(() => {
 describe('the planet row (spec 07, UI)', () => {
   it('is not on a fresh first screen', () => {
     expect(row(play().root)).toBeNull();
+  });
+
+  it('is not there after ☉’s first level, which grants no option', () => {
+    const app = play({ Sun: 0.5 * 3600 - 2 * 60 });
+    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    app.pass(25 * MIN);
+    app.host.dispatch({ type: 'endFocus', at: 25 * MIN });
+    app.draw();
+    expect(reportLines(app.root)).toContain('☉ Sun · level 1');
+    expect(row(app.root)).toBeNull();
   });
 
   it('appears when a session grants the first option, seven planets in Tree order, the next session’s habit planet marked', () => {
@@ -93,13 +104,25 @@ describe('the planet row (spec 07, UI)', () => {
   });
 });
 
+describe('the return report (spec 07, UI)', () => {
+  it('names the level a session reached and what it grants', () => {
+    const app = play({ Mars: 0.5 * 3600 - 2 * 60 });
+    app.host.dispatch({ type: 'createHabit', name: 'Running', planet: 'Mars', at: 0 });
+    app.host.dispatch({ type: 'beginFocus', habit: 'h2', minutes: 25, at: 0 });
+    app.pass(25 * MIN);
+    app.host.dispatch({ type: 'endFocus', at: 25 * MIN });
+    app.draw();
+    expect(reportLines(app.root)).toContain('♂ Mars · level 1 · spur');
+  });
+});
+
 describe('the build plan’s allowance readout (spec 07, UI)', () => {
-  it('names the planets’ points', () => {
+  it('gives the planets’ points apart, as one figure', () => {
     const app = play({ Sun: SUN_3 });
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
     // The first comb deploys on 150 honey, at about four minutes.
     app.pass(5 * MIN);
-    expect(text(app.root.querySelector('[aria-label="Build plan"] .allowance'))).toBe('Allowance · 1 of 4 · ☉ +1');
+    expect(text(app.root.querySelector('[aria-label="Build plan"] .allowance'))).toBe('Allowance · 1 of 4 · 1 from planets');
   });
 });
 

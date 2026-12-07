@@ -3,7 +3,7 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { apply, deploySite, holdsNurses, isSession, kindsHeld, strengthReadout, type Action, type GameState, type StrengthKind } from '../engine/engine';
+import { apply, deploySite, grantableKinds, holdsNurses, isSession, kindsHeld, strengthReadout, type Action, type GameState, type StrengthKind } from '../engine/engine';
 
 /** One focus session of the plain player: 50 minutes, fully visible (all trusted). */
 export const FOCUS_MINUTES = 50;
@@ -67,7 +67,7 @@ export function tend(state: GameState, at: number): { state: GameState; moved: b
 function withGrantedKinds(state: GameState, at: number): GameState {
   // The nurse (spec 07, The kinds and the caste): a share of 10% once ♃ grants it.
   if (holdsNurses(state) && state.orders.nurses === 0) state = act(state, { type: 'setNurses', nurses: NURSE_SHARE, at });
-  for (const kind of ['spur', 'nectary'] as const) {
+  for (const kind of grantableKinds()) {
     if (!kindsHeld(state).includes(kind) || state.buildPlan.kinds.includes(kind)) continue;
     state = act(state, { type: 'addToPlan', kind, at });
     const [from, to] = [state.buildPlan.kinds.length - 1, state.buildPlan.kinds.indexOf('comb') + 1];

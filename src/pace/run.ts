@@ -3,7 +3,7 @@
  * player whose milestones are timed in credited hours against the
  * progression map's targets. It is consulted, never a gate on commits.
  */
-import { advance, advanceTo, defeatsOf, depthOf, fallen, frontWord, heldGround, honeyRate, initialState, paid, SHELLS, type GameState, type QueenPower, type ShellId } from '../engine/engine';
+import { advance, advanceTo, defeatsOf, depthOf, fallen, frontWord, heldGround, honeyRate, initialState, paid, SHELLS, type ByKind, type GameState, type QueenPower, type ShellId } from '../engine/engine';
 import { sub, toNumber } from '../engine/num';
 import { climb } from './bivouac';
 import { buyStrength } from './buy';
@@ -97,8 +97,8 @@ export interface Attempt {
   readonly tribute: number;
   /** Its longest flat stretch (`stretches`), in credited hours. */
   readonly longest: number;
-  /** The planets' building kinds it deployed (spec 07, Pace runner: options used). */
-  readonly deployed: { readonly spur: number; readonly nectary: number };
+  /** The buildings it deployed, by kind: the planets' kinds among them (spec 07, Pace runner: options used). */
+  readonly deployed: ByKind;
 }
 
 export interface PaceReport {
@@ -208,8 +208,7 @@ function ended(ongoing: Ongoing, state: GameState): Omit<Attempt, 'longest'> {
   const { defeats } = state.ladder;
   const bounty = defeats.length > ongoing.defeats ? paid(defeats, defeats.length - 1) : 0;
   const { defeats: _, jelly, ...kept } = ongoing;
-  const { spur, nectary } = state.hive.deployed;
-  return { ...kept, to: state.credited / 3600, bounty, tribute: toNumber(sub(state.jelly, jelly)) - bounty, deployed: { spur, nectary } };
+  return { ...kept, to: state.credited / 3600, bounty, tribute: toNumber(sub(state.jelly, jelly)) - bounty, deployed: state.hive.deployed };
 }
 
 /** How a run plays: to `hours` credited at most, until `until` holds, with the farming check or not. */

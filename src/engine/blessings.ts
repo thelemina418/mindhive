@@ -5,7 +5,7 @@
  * none. Every rate `play` reads and every readout showing it reads these, so
  * readouts equal play. Pure.
  */
-import { planetLevel } from './levels';
+import { levelOf } from './levels';
 import type { Planet } from './planets';
 import { TUNING } from './tuning';
 import type { GameState } from './state';
@@ -22,7 +22,7 @@ export const BLESSING_EFFECT: Record<Planet, string> = {
 };
 
 /** `planet`'s blessing now: `1 + blessings[planet] × level`. */
-export const blessing = (state: Pick<GameState, 'planetTime'>, planet: Planet): number => 1 + TUNING.blessings[planet] * planetLevel(state.planetTime[planet] ?? 0, planet);
+export const blessing = (state: Pick<GameState, 'planetTime'>, planet: Planet): number => 1 + TUNING.blessings[planet] * levelOf(state, planet);
 
 /** The breather's rate now: the hive plays × `TUNING.breather`, × ☽'s blessing. */
 export const breatherRate = (state: Pick<GameState, 'planetTime'>): number => TUNING.breather * blessing(state, 'Moon');

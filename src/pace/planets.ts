@@ -4,7 +4,7 @@
  * options through Gha'agsheblah's fall, each blessing at each shell's fall,
  * the options used, and the imported start. Pure, but for the run itself.
  */
-import { bees, blessing, grantName, initialState, levelThreshold, planetLevel, PLANET_SYMBOL, PLANETS, type GameState, type Grant, type Planet, type ShellId } from '../engine/engine';
+import { bees, blessing, grantName, initialState, levelOf, levelThreshold, PLANET_SYMBOL, PLANETS, type GameState, type Grant, type Planet, type ShellId } from '../engine/engine';
 import { TUNING } from '../engine/tuning';
 import type { Gap, Point } from './gaps';
 import type { PaceReport } from './run';
@@ -38,9 +38,8 @@ export interface Fell {
  * played, so the planet's time and the credited time ran together.
  */
 export function grantedBetween(before: GameState, after: GameState): Granted[] {
-  const level = (s: GameState, p: Planet) => planetLevel(s.planetTime[p] ?? 0, p);
   return TUNING.options
-    .filter((o) => level(before, o.planet) < o.level && level(after, o.planet) >= o.level)
+    .filter((o) => levelOf(before, o.planet) < o.level && levelOf(after, o.planet) >= o.level)
     .map((o) => {
       const past = (after.planetTime[o.planet] ?? 0) - levelThreshold(o.level, o.planet) * 3600;
       return { planet: o.planet, level: o.level, grant: o.grant, hours: (after.credited - past) / 3600, shell: before.ladder.shell };
@@ -87,7 +86,7 @@ export function neverUsed(report: PaceReport): string[] {
   if (!laddered(report)) return [];
   const out: string[] = [];
   for (const { grant } of report.options) {
-    if (grant.type === 'kind' && report.attempts.every((a) => a.deployed[grant.kind as 'spur' | 'nectary'] === 0)) out.push(grant.kind);
+    if (grant.type === 'kind' && report.attempts.every((a) => a.deployed[grant.kind] === 0)) out.push(grant.kind);
     if (grant.type === 'caste' && report.fell.every((f) => f.nurses === 0)) out.push(grant.caste);
   }
   return out;
@@ -121,4 +120,4 @@ export const importedStart = (planetTime: GameState['planetTime'], seed: number)
 
 /** The planets `planetTime` holds a level on, in Tree order. */
 export const carriedLevels = (planetTime: GameState['planetTime']): CarriedLevel[] =>
-  PLANETS.map((planet) => ({ planet, level: planetLevel(planetTime[planet] ?? 0, planet) })).filter((l) => l.level > 0);
+  PLANETS.map((planet) => ({ planet, level: levelOf({ planetTime }, planet) })).filter((l) => l.level > 0);

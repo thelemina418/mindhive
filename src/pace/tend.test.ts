@@ -1,11 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTo, type GameState } from '../engine/engine';
-import { habited } from '../engine/cadence.test-helper';
+import { acted, habited } from '../engine/cadence.test-helper';
 import { planned } from '../engine/plan-edits.test-helper';
 import { tend } from './cycle';
 
 /** `state`, in tending, with ♂ credited `hours`: hours play could reach, spread to keep the test fast. */
 const mars = (hours: number, state: GameState = advanceTo(habited(), 0)): GameState => ({ ...state, planetTime: { ...state.planetTime, Mars: hours * 3600 } });
+
+/** `state`, in tending, played in a focus session on h1 until two of its plan's kinds stand, then ended and dismissed: its next mark on the plan's third kind. */
+function twoDeployed(state: GameState): GameState {
+  const at = state.clock!;
+  let s = acted(state, { type: 'beginFocus', habit: 'h1', minutes: 50, at });
+  let t = at;
+  while (Object.keys(s.buildings).length < 2) s = advanceTo(s, (t += 10_000));
+  return acted(s, { type: 'endFocus', at: t }, { type: 'dismiss', at: t });
+}
 
 describe('the plain player’s tending with the spur (spec 07, The kinds)', () => {
   it('keeps the default plan before ♂ grants the spur', () => {
@@ -14,8 +23,9 @@ describe('the plain player’s tending with the spur (spec 07, The kinds)', () =
 
   it('makes its plan comb · spur · fort · comb in the tending after, its next mark on the kind it marked', () => {
     expect(tend(mars(0.5), 0).state.buildPlan).toEqual({ kinds: ['comb', 'spur', 'fort', 'comb'], next: 0 });
-    const marked = { ...mars(0.5), buildPlan: { kinds: ['comb', 'fort', 'comb'] as const, next: 2 } };
-    expect(tend(marked, 0).state.buildPlan).toEqual({ kinds: ['comb', 'spur', 'fort', 'comb'], next: 3 });
+    const marked = twoDeployed(mars(0.5));
+    expect(marked.buildPlan).toEqual({ kinds: ['comb', 'fort', 'comb'], next: 2 });
+    expect(tend(marked, marked.clock!).state.buildPlan).toEqual({ kinds: ['comb', 'spur', 'fort', 'comb'], next: 3 });
   });
 
   it('leaves a plan that already holds the spur as it is', () => {
@@ -35,8 +45,9 @@ describe('the plain player’s tending with the nectary (spec 07, The kinds)', (
   it('adds it after its plan’s first comb in the tending after, its next mark on the kind it marked', () => {
     const s = planned(venus(1.5), ['comb', 'spur', 'fort', 'comb']);
     expect(tend(s, 0).state.buildPlan).toEqual({ kinds: ['comb', 'nectary', 'spur', 'fort', 'comb'], next: 0 });
-    const marked = { ...s, buildPlan: { kinds: ['comb', 'spur', 'fort', 'comb'] as const, next: 2 } };
-    expect(tend(marked, 0).state.buildPlan).toEqual({ kinds: ['comb', 'nectary', 'spur', 'fort', 'comb'], next: 3 });
+    const marked = twoDeployed(s);
+    expect(marked.buildPlan).toEqual({ kinds: ['comb', 'spur', 'fort', 'comb'], next: 2 });
+    expect(tend(marked, marked.clock!).state.buildPlan).toEqual({ kinds: ['comb', 'nectary', 'spur', 'fort', 'comb'], next: 3 });
   });
 
   it('leaves a plan that already holds the nectary as it is', () => {
@@ -58,7 +69,7 @@ describe('the plain player’s tending with the nurse (spec 07, The kinds and th
   });
 
   it('leaves a nurse share already set as it is', () => {
-    const s = { ...jupiter(3), orders: { ...jupiter(3).orders, nurses: 20 } };
+    const s = acted(jupiter(3), { type: 'setNurses', nurses: 20, at: 0 });
     expect(tend(s, 0).state).toBe(s);
   });
 });

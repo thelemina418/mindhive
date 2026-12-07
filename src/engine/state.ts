@@ -10,7 +10,7 @@ import { shellById, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
-import type { Carried } from './carried';
+import type { CarriedPlate } from './carried';
 
 export type { Breather, BreatherEntry, BreatherReport, HistoryEntry, SessionEntry, SessionReport } from './history';
 export { isBreather, isSession } from './history';
@@ -56,7 +56,7 @@ export interface GameState {
   readonly mute: boolean;
   readonly openingSeen: boolean;
   /** The carried plate (spec 07, Disclosure): owed by a save that arrived already holding an option, seen once dismissed, never owed by a new game. */
-  readonly carried: Carried;
+  readonly carried: CarriedPlate;
   /** The Grimoire's entries read and its flagged concepts appeared (spec 03, Grimoire). */
   readonly grimoire: Grimoire;
   /**

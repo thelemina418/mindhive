@@ -1,6 +1,7 @@
 /** The Inspector's lines for a clicked cell (spec 02, Ledger and Inspector). */
-import { bees, cellHoneyRate, grantName, holdsNurses, pointsOf, habitById, planetReadout, PLANET_SYMBOL, type Planet, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, MOST_LEVELS, posts, POWER_NAMES, press, pushedOn, QUEEN_POWERS, recoveryOn, shellOf, shellRecoveryOn, showsJelly, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
+import { bees, cellHoneyRate, gather, grantName, holdsNurses, isAllowance, habitById, planetReadout, PLANET_SYMBOL, type Planet, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, MOST_LEVELS, posts, POWER_NAMES, press, pushedOn, QUEEN_POWERS, recoveryOn, shellOf, shellRecoveryOn, showsJelly, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
+import { levelList } from './format';
 
 /** Whose a cell is: the hive's, the shell's (by its name), or one of the two hearts. */
 function sideName(state: GameState, key: string): string {
@@ -16,8 +17,8 @@ export function cellLine(state: GameState, key: string): string {
   return [sideName(state, key), `depth ${depthOf(key)}`, ...(y > 1 ? [`deposit ×${y}`] : [])].join(' · ');
 }
 
-/** `word` with its first letter capital: `Spur`. */
-const capital = (word: string): string => word[0]!.toUpperCase() + word.slice(1);
+/** `word` with its first letter capitalised: `Spur`. */
+const capitalise = (word: string): string => word[0]!.toUpperCase() + word.slice(1);
 
 /** What each kind does, as its Inspector line says it. */
 const BUILDING_LINES: Readonly<Record<BuildingKind, () => string>> = {
@@ -133,10 +134,6 @@ export const inspectorLines = (state: GameState, key: string): string[] =>
     ? [cellLine(state, key), state.map.cells[key]?.side === 'shell' ? holdLine(state, key) : null].filter((l): l is string => l !== null)
     : [cellLine(state, key), buildingLine(state, key), workerLine(state, key), holdLine(state, key), strikeLine(state, key), pressLine(state, key), queenLine(state, key)].filter((l): l is string => l !== null);
 
-/** Levels as a list: `level 3`, `levels 3 and 6`, `levels 3, 6 and 8`. */
-const levelList = (levels: readonly number[]): string =>
-  levels.length === 1 ? `level ${levels[0]}` : `levels ${levels.slice(0, -1).join(', ')} and ${levels.at(-1)}`;
-
 /**
  * A planet's Inspector lines (spec 07, The Inspector): its level and the
  * hours to the next (`☉ Sun · level 3 · 3 h to 4`), its habit, its
@@ -148,10 +145,10 @@ export function planetLines(state: GameState, planet: Planet): string[] {
   const p = planetReadout(state).find((r) => r.planet === planet)!;
   const toNext = Math.ceil(p.toNext * 10 - 1e-9) / 10;
   const habit = habitById(state, p.habit)?.name;
-  const allowance = p.granted.reduce((n, g) => n + pointsOf(g), 0);
+  const { allowance } = gather(p.granted);
   const held = TUNING.options.filter((o) => o.planet === planet && o.level <= p.level);
-  const from = levelList(held.filter((o) => o.grant.type === 'allowance').map((o) => o.level));
-  const kinds = held.flatMap((o) => (o.grant.type === 'allowance' ? [] : [`${capital(grantName(o.grant))} · from level ${o.level}`]));
+  const from = levelList(held.filter((o) => isAllowance(o.grant)).map((o) => o.level));
+  const kinds = held.flatMap((o) => (isAllowance(o.grant) ? [] : [`${capitalise(grantName(o.grant))} · from level ${o.level}`]));
   return [
     `${PLANET_SYMBOL[planet]} ${planet} · level ${p.level} · ${toNext} h to ${p.level + 1}`,
     ...(habit === undefined ? [] : [`Habit · ${habit}`]),
