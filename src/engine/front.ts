@@ -6,7 +6,8 @@
 import { distance, fullShellHold, heartOf, depthOf, neighbours, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { TUNING } from './tuning';
-import type { Buildings, GameState, Push } from './state';
+import { vowRecovery } from './vows';
+import type { Buildings, GameState, Push, VowId } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -166,8 +167,8 @@ export function judge(shell: Shell, cells: Cells, key: string, soldiers: number,
   return { pressed, recovers, holdable: key === heartOf(shell) || pressed <= recovers * (1 + TUNING.strike.margin) };
 }
 
-/** A cell of `shell`'s recovery per second: `recovery.shell` of its full hold. */
-export const shellRecovery = (shell: Shell, key: string): number => TUNING.recovery.shell * fullShellHold(shell, key).toNumber();
+/** A cell of `shell`'s recovery per second under `vows`: `recovery.shell` of its full hold, × Adamant's factor. */
+export const shellRecovery = (shell: Shell, key: string, vows: readonly VowId[]): number => TUNING.recovery.shell * fullShellHold(shell, key).toNumber() * vowRecovery(vows);
 
 /** Notches cut into a struck cell's hold: 1 if it won't fall, 2 falling slowly, 3 falling; 0 if not struck. */
 export function notches(strike: number, recovery: number): 0 | 1 | 2 | 3 {

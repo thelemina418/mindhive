@@ -4,7 +4,7 @@
  */
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
-import type { BuildingKind, Length, Push, QueenPower, StrengthKind } from './state';
+import type { BuildingKind, Length, Push, QueenPower, StrengthKind, VowId } from './state';
 import type { ShellId } from './shells';
 import type { Concept } from './grimoire';
 
@@ -60,5 +60,8 @@ export type Action =
   | { readonly type: 'chooseShell'; readonly shell: ShellId; readonly at: number }
   /** In the bivouac: one level of a Queen power bought with royal jelly (spec 06, Queen powers). */
   | { readonly type: 'buyPower'; readonly power: QueenPower; readonly at: number }
+  /** In the bivouac, once vows are shown: a vow taken for the next attempt, or set aside (spec 06, Vows). */
+  | { readonly type: 'takeVow'; readonly vow: VowId; readonly at: number }
+  | { readonly type: 'setAsideVow'; readonly vow: VowId; readonly at: number }
   /** The bivouac left: the attempt on the chosen shell begins, in tending. */
   | { readonly type: 'leaveBivouac'; readonly at: number };

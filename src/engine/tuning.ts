@@ -80,8 +80,12 @@ export const TUNING = {
     quickening: { price: 12, growth: 2, factor: 1.25 },
     temenos: { price: 20, growth: 2 },
   },
-  /** Vows (spec 06, Settled): each vow the attempt is bound to multiplies its bounty by `bounty`. */
-  vows: { bounty: 1.5 },
+  /**
+   * Vows (spec 06, Settled): each vow the attempt is bound to multiplies its
+   * bounty by `bounty`. Adamant multiplies the shell's recovery by `recovery`;
+   * Ascesis the starting brood and the hatching by `brood`.
+   */
+  vows: { bounty: 1.5, recovery: 1.5, brood: 0.75 },
   /**
    * The brood (spec 02, Hatch): it starts at `start` bees and grows by
    * `hatch` bees/s plus `perCell` per cell the hive holds. Nothing caps it.

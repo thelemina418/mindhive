@@ -6,7 +6,7 @@
  * return report's start, the Grimoire and strength, which a type alone does
  * not check.
  */
-import { BUILDING_KINDS, CONCEPTS, FLAGGED, HEART, initialState, isPlanet, isShare, isShellId, MOST_LEVELS, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, TUNING, type GameState } from '../engine/engine';
+import { BUILDING_KINDS, CONCEPTS, FLAGGED, HEART, initialState, isPlanet, isShare, isShellId, isVowId, MOST_LEVELS, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, TUNING, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -33,6 +33,9 @@ const isCount = (x: unknown): boolean => typeof x === 'number' && Number.isInteg
 
 /** Whether `x` is a list of strings. */
 const isStrings = (x: unknown): boolean => Array.isArray(x) && x.every((s) => typeof s === 'string');
+
+/** Whether `x` is a list of vows, each one of them and none twice. */
+const isVows = (x: unknown): boolean => Array.isArray(x) && x.every(isVowId) && new Set(x).size === x.length;
 
 /** Whether `history` is a list of entries: a focus session's (`at`, `habit`, `credited`, and `start` when kept) or a breather's (`at`, `seconds`). */
 export const historyFits = (history: unknown): boolean =>
@@ -159,10 +162,10 @@ const strengthFits = (strength: unknown): boolean =>
   isPlain(strength) && isPlain(strength.levels) && STRENGTH_KINDS.every((k) => isCount((strength.levels as Plain)[k])) && isCount(strength.points);
 
 /** Whether `defeat` is a shell of the ladder, the vows it fell under and the credited seconds by then. */
-const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShellId(defeat.shell) && isStrings(defeat.vows) && typeof defeat.credited === 'number' && defeat.credited >= 0;
+const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShellId(defeat.shell) && isVows(defeat.vows) && typeof defeat.credited === 'number' && defeat.credited >= 0;
 
 /** Whether `bivouac` is null, or the choice in progress: the shell `shell` (the one the state attempts and the map is laid out as) and the vows taken. */
-const bivouacFits = (bivouac: unknown, shell: unknown): boolean => bivouac === null || (isPlain(bivouac) && bivouac.shell === shell && isShellId(bivouac.shell) && isStrings(bivouac.vows));
+const bivouacFits = (bivouac: unknown, shell: unknown): boolean => bivouac === null || (isPlain(bivouac) && bivouac.shell === shell && isShellId(bivouac.shell) && isVows(bivouac.vows));
 
 /** Whether `queen` holds each Queen power at a whole level, none past its last (`held`). */
 const queenFits = (queen: unknown): boolean =>
@@ -195,7 +198,7 @@ export function isGameState(state: unknown): state is GameState {
     buildPlanFits(s.buildPlan) &&
     strengthFits(s.strength) &&
     queenFits(s.queen) &&
-    isStrings(s.vows) &&
+    isVows(s.vows) &&
     (s.session.from === null || startFits(s.session.from))
   );
 }

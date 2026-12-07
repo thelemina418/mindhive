@@ -9,6 +9,7 @@ import { gte } from './num';
 import { hatchRate } from './hive';
 import { held, powerPrice, startingBrood, startingHoney } from './queen';
 import { TUNING } from './tuning';
+import { vowBrood, vowsNow } from './vows';
 import { NO_STRENGTH, QUEEN_POWERS, type GameState, type Queen, type QueenPower } from './state';
 
 /**
@@ -41,12 +42,12 @@ interface Effect {
 const heldAtStart = (state: GameState): number => Object.values(state.map.cells).filter((c) => c.side === 'hive').length;
 
 const EFFECTS: { readonly [P in QueenPower]: Effect } = {
-  // The bees on the first frame.
-  fecund: { name: 'Fecund', effect: () => `starting brood ×${TUNING.queen.fecund.factor}`, unit: '', measure: (_s, queen) => startingBrood(queen) },
+  // The bees on the first frame, Ascesis's smaller brood included.
+  fecund: { name: 'Fecund', effect: () => `starting brood ×${TUNING.queen.fecund.factor}`, unit: '', measure: (s, queen) => startingBrood(queen) * vowBrood(vowsNow(s)) },
   // The honey on the first frame.
   viaticum: { name: 'Viaticum', effect: () => `starting honey +${TUNING.queen.viaticum.amount}`, unit: '', measure: (_s, queen) => startingHoney(queen) },
   // The hatching a minute on the first frame, before any strength: a second's is hundredths of a bee.
-  quickening: { name: 'Quickening', effect: () => `hatching ×${TUNING.queen.quickening.factor}`, unit: '/min', measure: (s, queen) => 60 * hatchRate(heldAtStart(s), NO_STRENGTH, queen) },
+  quickening: { name: 'Quickening', effect: () => `hatching ×${TUNING.queen.quickening.factor}`, unit: '/min', measure: (s, queen) => 60 * hatchRate(heldAtStart(s), NO_STRENGTH, queen, vowsNow(s)) },
   // The buildings standing on the first frame: the plan's first kind, when it has one.
   temenos: {
     name: 'Temenos',

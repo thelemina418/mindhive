@@ -8,7 +8,8 @@ import { bounty, defeatsOf, opens } from './ladder';
 import { SHELLS, type ShellId } from './shells';
 import { rallyOn } from './swarm';
 import { startingBrood, startingHoney } from './queen';
-import { advancePlan, deploySite } from './buildings';
+import { advancePlan, deploySite, nextKind, passedOver } from './buildings';
+import { vowBrood } from './vows';
 import { heldNow } from './habits';
 import { D } from './num';
 import { TUNING } from './tuning';
@@ -45,7 +46,7 @@ export function leaveBivouac(state: GameState): GameState {
     vows: b.vows,
     bivouac: null,
     orders: rallyOn(state.orders, begun.map.cells),
-    buildPlan: { kinds: state.buildPlan.kinds, next: 0 },
+    buildPlan: passedOver({ kinds: state.buildPlan.kinds, next: 0 }, b.vows),
     // "Since the bivouac" starts now: the planets holding a habit as it is left have held one since.
     heldSinceBivouac: heldNow(state),
   });
@@ -62,12 +63,12 @@ export function leaveBivouac(state: GameState): GameState {
  */
 function crowned(state: GameState): GameState {
   const { queen } = state;
-  const brood = startingBrood(queen);
+  const brood = startingBrood(queen) * vowBrood(state.vows);
   const begun: GameState = { ...state, honey: D(startingHoney(queen)), hive: { ...state.hive, brood, soldierBrood: brood * TUNING.castes.soldiers } };
-  const kind = begun.buildPlan.kinds[begun.buildPlan.next];
-  const site = queen.temenos > 0 && kind !== undefined ? deploySite(begun, kind) : null;
-  if (site === null || kind === undefined) return begun;
-  return { ...begun, buildings: { ...begun.buildings, [site]: kind }, buildPlan: advancePlan(begun.buildPlan) };
+  const kind = nextKind(begun.buildPlan, state.vows);
+  const site = queen.temenos > 0 && kind !== null ? deploySite(begun, kind) : null;
+  if (site === null || kind === null) return begun;
+  return { ...begun, buildings: { ...begun.buildings, [site]: kind }, buildPlan: passedOver(advancePlan(begun.buildPlan), state.vows) };
 }
 
 /** One shell open to choose, as the bivouac's panel reads it: its id and name, its defeats so far, what it would pay under the vows taken, and whether it is chosen. */

@@ -4497,3 +4497,30 @@ Pace: not pace-moving (no change to `play`, `TUNING` or the plain player, who ne
 - **`crowned` lives in `bivouac.ts`**, not `queen.ts`: `hive.ts` imports `queen.ts` for Quickening, and the founding needs `buildings.ts`, so keeping `queen.ts` free of both avoids an import cycle.
 
 Pace: this ticket changes `play` (Quickening in `hatchRate`) and `TUNING` (`queen`), but at level 0 every factor is 1 and the plain player never reaches the bivouac yet (it stops at Lilith's fall), so no time can move. No times moved: pace ran in CI on this branch (run 47731790334, check, fast and pace green) and every pin passed unchanged. The pins wait for #269.
+
+### #267 Ladder 06: Vows
+
+**Built**
+- **Three vows**, named in `GLOSSARY.md` first: **Adamant** (the shell's ground recovers × `vows.recovery`), **Unwalled** (no fort deploys; the build plan passes over its forts) and **Ascesis** (the brood starts and hatches × `vows.brood`). `VowId` is now `'adamant' | 'unwalled' | 'ascesis'`, with `VOWS` (the panel's order) in `src/engine/state.ts`.
+- **`TUNING.vows`**: `{ bounty 1.5, recovery 1.5, brood 0.75 }` (`recovery` and `brood` new).
+- **`src/engine/vows.ts`**: `isVowId`, `showsVows` (two distinct shells defeated), `vowsNow` (the attempt's vows, or in the bivouac those taken), `mayTakeVow`/`takeVow`, `maySetAsideVow`/`setAsideVow`, the effects `vowBounty`, `vowRecovery`, `vowBrood`, `forbids`, and `vowReadout(state)` → `{ vow, name, effect, taken, bountyFactor }`.
+- **The actions `takeVow(vow)` and `setAsideVow(vow)`** (tending, bivouac only, through `permits`): taking needs `showsVows`; setting aside needs the vow taken. Once the bivouac is left both are refused, so the vows bind until the swarm. `leaveBivouac` already bound `bivouac.vows`; the defeat already recorded `state.vows`.
+- **The bounty** (`bounty` in `ladder.ts`) multiplies by `vowBounty(vows)`; `ladderReadout` reads the vows taken, so the shell rows show it before leaving.
+- **Adamant**: `shellRecovery(shell, key, vows)` (`front.ts`) × `vowRecovery`; `play` passes `state.vows`. New `shellRecoveryOn(state, key)` (`hive.ts`) is what the map's notches and the Inspector read (`shellRecovery` is no longer exported from `engine.ts`).
+- **Unwalled**: `passedOver(plan, vows)` and `nextKind(plan, vows)` in `buildings.ts`. `ready` takes the vows; `play` passes the plan over forbidden kinds at its start and after each deployment; `leaveBivouac` starts the plan at its first kind that may deploy; Temenos founds `nextKind`; `planReadout` marks the kind passed over to.
+- **Ascesis**: `hatchRate(cells, strength, queen, vows)` × `vowBrood`; `crowned` (bivouac.ts) starts the brood × `vowBrood` after Fecund. The Queen panel's Fecund row and the strength panel's Brood row read the vows too (`vowsNow`).
+- **The bivouac panel**: a `Vows` group between Shells and Queen powers (`vowRow` in `Bivouac.tsx`), drawn once `showsVows`: `Adamant · bounty ×1.5 · shell recovery ×1.5`, button `Take` (aria `Take Adamant`) or `Set aside` once taken.
+- **The Grimoire**: **Vow**, after Queen power, flagged (`FLAGGED`) by the first bivouac that shows the vows; `swarm` flags it with Swarm.
+- **Save v9**: no new field. `shape.ts` now checks every vow list (the attempt's, the bivouac's, each defeat's) as known vows, none twice (`isVows`).
+- **Tests**: `src/engine/vows.test.ts` (shown after two distinct shells, not two defeats of one; taken and set aside in the bivouac only; bound after leaving; the readout; the Grimoire; ×1.5² on the shell readout and on the fall, recorded with the defeat; each vow on the first frame or in play: recovery ×1.5, no fort and the comb after it, Temenos passing a fort, 300 bees and hatching ×0.75), `src/ui/vows.test.tsx` (absent from the first bivouac; the rows and group order; taking raises the Samael row's bounty 32 → 49 → 73, setting aside lowers it; Fecund's row under Ascesis; bound after `Take flight`), `src/ui/map.test.tsx` (fewer notches on the same strikes under Adamant), `src/save/vow-save.test.ts`.
+
+**Improvised**
+- **The names**: Adamant (ground that will not yield), Unwalled (no fort walls) and Ascesis (the discipline of going without: a leaner brood). Ids in code are the names.
+- **The factors**: Adamant ×1.5 recovery and Ascesis ×0.75 brood, each roughly matched to its ×1.5 bounty by eye. #269 moves them if the pace asks; the plain player takes no vows, so they don't touch the pins.
+- **"Deeper notches" read as the notch count moving**: a struck cell's notches are strike ÷ recovery, so under Adamant the same strike shows fewer (it falls slower). That is the glance's difference.
+- **Unwalled with a plan of only forts** deploys nothing and leaves the plan's `next` where it is.
+- **The bivouac's faint map shows Adamant**: the Inspector's `recovers` line on a shell cell reads the vows taken (`vowsNow`). The faint map draws no bees or strikes, so Unwalled and Ascesis show only in the attempt.
+- **The Vow entry is flagged, not derived**: two distinct defeats exist from the second fall, before the bivouac that first shows the vows, and the bivouac is left again.
+- **The vow row's number is the bounty factor** (`bounty ×1.5`) and the button carries the action (`Take` / `Set aside`), as the Queen rows' carries the price.
+
+Pace: this ticket changes `play` (`hatchRate`, `shellRecovery`, the plan passing over forbidden kinds) and `TUNING` (`vows.recovery`, `vows.brood`), but with no vow bound every factor is 1 and nothing is passed over, and the plain player takes none. No times moved: pace ran in CI on this branch (run 47733424179, check, fast and pace green) and every pin passed unchanged. The pins wait for #269.

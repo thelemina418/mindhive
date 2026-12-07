@@ -6,11 +6,12 @@
 import { D, mul, type Num } from './num';
 import { depthOf, HEART, neighbours, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
-import { byKey, heldRecovery, hiveFront, hiveFrontOf, hiveRecovery, judge, strikesBy, type Judgement } from './front';
+import { byKey, heldRecovery, hiveFront, hiveFrontOf, hiveRecovery, judge, shellRecovery, strikesBy, type Judgement } from './front';
 import { strengthFactor, strikePerSoldier } from './strength';
 import { quickening } from './queen';
 import { TUNING } from './tuning';
-import type { Buildings, GameState, Queen, Strength } from './state';
+import { vowBrood, vowsNow } from './vows';
+import type { Buildings, GameState, Queen, Strength, VowId } from './state';
 
 /** The hive's bees: the whole bees of the brood, and its castes. */
 export interface Bees {
@@ -60,6 +61,9 @@ export const strikes = (state: GameState): Record<string, number> =>
 /** The hive's wax factor with `strength`. */
 const wax = (strength: Strength): number => strengthFactor(strength, 'wax');
 
+/** A shell cell's recovery per second, under the vows the attempt is bound to (or, in the bivouac, those taken). */
+export const shellRecoveryOn = (state: GameState, key: string): number => shellRecovery(shellOf(state), key, vowsNow(state));
+
 /** The hive's recovery per second on its front cell `key` with `strength` (the hive's own unless given): the guard's, × a fort's where one covers it, × the wax. */
 export const recoveryOn = (state: GameState, key: string, strength: Strength = state.strength): number =>
   hiveRecovery(bees(state).soldiers, hiveFront(state).length) * heldRecovery(shellOf(state), state.buildings, key, wax(strength));
@@ -89,9 +93,9 @@ export function harvestOrder(cells: Readonly<Record<string, Cell>>, buildings: B
   return held.sort((a, b) => b.worth - a.worth || byKey(a.key, b.key));
 }
 
-/** The brood's growth per second: `hatch` plus `perCell` per held cell, × the brood factor of `strength` and × `queen`'s Quickening. */
-export const hatchRate = (heldCells: number, strength: Strength, queen: Queen): number =>
-  (TUNING.brood.hatch + TUNING.brood.perCell * heldCells) * strengthFactor(strength, 'brood') * quickening(queen);
+/** The brood's growth per second: `hatch` plus `perCell` per held cell, × the brood factor of `strength`, × `queen`'s Quickening and × Ascesis's factor among `vows`. */
+export const hatchRate = (heldCells: number, strength: Strength, queen: Queen, vows: readonly VowId[]): number =>
+  (TUNING.brood.hatch + TUNING.brood.perCell * heldCells) * strengthFactor(strength, 'brood') * quickening(queen) * vowBrood(vows);
 
 /** The honey per second `workers` make posted in `order`: each cell taking at most its cap, each worker `honey` × the cell's worth. */
 export function harvestRate(order: readonly Worked[], workers: number): number {

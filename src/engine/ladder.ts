@@ -7,6 +7,7 @@
 import { add, D, div, gt, mul, sub, ZERO, type Num } from './num';
 import { SHELLS, shellById, shellOf, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
+import { vowBounty } from './vows';
 import type { Defeat, GameState, ReportStart, VowId } from './state';
 
 /** How many times `shell` has fallen among `defeats`. */
@@ -24,7 +25,7 @@ export function opens(defeats: readonly Defeat[], shell: ShellId): boolean {
  * vow's factor, rounded to whole jelly.
  */
 export const bounty = (shell: Shell, before: number, vows: readonly VowId[]): number =>
-  Math.round(TUNING.bounty.base * TUNING.bounty.growth ** shell.place * TUNING.bounty.repeat ** before * TUNING.vows.bounty ** vows.length);
+  Math.round(TUNING.bounty.base * TUNING.bounty.growth ** shell.place * TUNING.bounty.repeat ** before * vowBounty(vows));
 
 /** What the shell attempted now pays when its heart is taken, under the attempt's vows. */
 export const bountyNow = (state: GameState): number => bounty(shellOf(state), defeatsOf(state.ladder.defeats, state.ladder.shell), state.vows);

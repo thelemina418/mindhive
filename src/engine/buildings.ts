@@ -11,7 +11,8 @@ import { shellOf, type Shell } from './shells';
 import { byRally } from './rally';
 import { allowanceTotal } from './strength';
 import { TUNING } from './tuning';
-import { BUILDING_KINDS, type BuildingKind, type Buildings, type BuildPlan, type ByKind, type GameState } from './state';
+import { forbids, vowsNow } from './vows';
+import { BUILDING_KINDS, type BuildingKind, type Buildings, type BuildPlan, type ByKind, type GameState, type VowId } from './state';
 
 /** The honey a kind costs to deploy on `shell`: Lilith's × the shell's prices, rounded to whole honey. */
 export const price = (shell: Shell, kind: BuildingKind): number => Math.round(TUNING[kind].price * shell.prices);
@@ -82,10 +83,25 @@ export const deploySite = (state: GameState, kind: BuildingKind): string | null 
  * free of the allowance's `total`; null while the plan waits on it for
  * either, or is empty. Where it stands is `siteOn`'s to say.
  */
-export function ready(shell: Shell, plan: BuildPlan, used: number, total: number, honey: Num): BuildingKind | null {
-  const kind = plan.kinds[plan.next];
-  if (kind === undefined || used + points(kind) > total || !gte(honey, price(shell, kind))) return null;
+export function ready(shell: Shell, plan: BuildPlan, used: number, total: number, honey: Num, vows: readonly VowId[]): BuildingKind | null {
+  const kind = nextKind(plan, vows);
+  if (kind === null || used + points(kind) > total || !gte(honey, price(shell, kind))) return null;
   return kind;
+}
+
+/** `plan` with its next kind moved on past every kind `vows` forbid (Unwalled's forts), cycling; as it is when every kind is forbidden. */
+export function passedOver(plan: BuildPlan, vows: readonly VowId[]): BuildPlan {
+  for (let i = 0; i < plan.kinds.length; i++) {
+    const next = (plan.next + i) % plan.kinds.length;
+    if (!forbids(vows, plan.kinds[next]!)) return next === plan.next ? plan : { ...plan, next };
+  }
+  return plan;
+}
+
+/** The kind the plan deploys next under `vows`, past those they forbid; null when it is empty or every kind is forbidden. */
+export function nextKind(plan: BuildPlan, vows: readonly VowId[]): BuildingKind | null {
+  const kind = plan.kinds[passedOver(plan, vows).next];
+  return kind === undefined || forbids(vows, kind) ? null : kind;
 }
 
 /** The plan once its next kind has deployed: on to the kind after it, cycling. */
@@ -106,6 +122,7 @@ export interface PlanItem {
 /** The build plan readout (spec 04, UI): its kinds in order, each with its price and points, the next marked, and the allowance (`1 of 3`). */
 export function planReadout(state: GameState): { kinds: readonly PlanItem[]; allowance: string } {
   const { used, total: budget } = allowance(state);
-  const kinds = state.buildPlan.kinds.map((kind, i) => ({ kind, price: `${price(shellOf(state), kind)} honey`, points: points(kind) === 1 ? '1 point' : `${points(kind)} points`, next: i === state.buildPlan.next }));
+  const { next } = passedOver(state.buildPlan, vowsNow(state));
+  const kinds = state.buildPlan.kinds.map((kind, i) => ({ kind, price: `${price(shellOf(state), kind)} honey`, points: points(kind) === 1 ? '1 point' : `${points(kind)} points`, next: i === next }));
   return { kinds, allowance: `${used} of ${budget}` };
 }

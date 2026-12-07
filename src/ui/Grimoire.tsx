@@ -166,6 +166,13 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
       'Fecund starts the brood larger. Viaticum starts the attempt with honey. Quickening speeds the hatching, with the brood’s strength. Temenos, one level only, starts the build plan’s first kind standing beside the Heart.',
     ],
   },
+  Vow: {
+    title: 'Vow',
+    body: [
+      `A hardship you bind the next attempt to, for a larger bounty. Once two shells have fallen, the bivouac offers vows to take or set aside; leaving it binds them until the swarm. Each multiplies the bounty ×${TUNING.vows.bounty}, and vows taken together multiply theirs.`,
+      `Adamant makes the shell’s ground recover ×${TUNING.vows.recovery}. Unwalled deploys no fort: the build plan passes over its forts. Ascesis starts and hatches the brood ×${TUNING.vows.brood}.`,
+    ],
+  },
   'Focus session': {
     title: 'Focus session',
     body: [

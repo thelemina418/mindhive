@@ -2,11 +2,11 @@
  * The bivouac's panel (spec 06, UI): its groups, each a list of rows in the
  * ledger's `name · number · effect` form with one button each. Every number
  * is a pure engine readout, and every button asks `permits`, so it is drawn
- * disabled where the engine would refuse it. The shells open come first;
- * the vows (once disclosed) and the Queen powers join as groups of their own
- * (`GROUPS`). No control acts on more than one row.
+ * disabled where the engine would refuse it. The shells open come first,
+ * then the vows (once shown), then the Queen powers (`GROUPS`). No control
+ * acts on more than one row.
  */
-import { ladderReadout, permits, queenReadout, type Action, type GameState, type Intent, type PowerReadout, type ShellReadout } from '../engine/engine';
+import { ladderReadout, permits, queenReadout, showsVows, vowReadout, type Action, type GameState, type Intent, type PowerReadout, type ShellReadout, type VowReadout } from '../engine/engine';
 import { D, fmt, perSecond } from '../engine/num';
 import { sender } from './send';
 
@@ -37,6 +37,16 @@ export const shellRow = (r: ShellReadout): BivouacRow => ({
   intent: { type: 'chooseShell', shell: r.shell },
 });
 
+/** A vow's row: `Adamant · bounty ×1.5 · shell recovery ×1.5`, its button taking it (`Take`), or setting it aside once taken (`Set aside`). */
+export const vowRow = (r: VowReadout): BivouacRow => ({
+  key: r.vow,
+  name: r.name,
+  number: `bounty ×${r.bountyFactor}`,
+  effect: r.effect,
+  button: r.taken ? { label: 'Set aside', name: `Set aside ${r.name}` } : { label: 'Take', name: `Take ${r.name}` },
+  intent: r.taken ? { type: 'setAsideVow', vow: r.vow } : { type: 'takeVow', vow: r.vow },
+});
+
 /** A power's measure: a rate a minute as `perSecond` writes it (`0.7`), else whole (`600`). */
 const measure = (r: PowerReadout, n: number): string => (r.unit === '/min' ? perSecond(n).replace(/\/s$/, '') : fmt(D(Math.floor(n))));
 
@@ -50,9 +60,10 @@ export const powerRow = (r: PowerReadout): BivouacRow => ({
   intent: { type: 'buyPower', power: r.power },
 });
 
-/** The panel's groups, in order. The vows join here. */
+/** The panel's groups, in order. The vows are drawn once shown (`showsVows`). */
 export const GROUPS: readonly BivouacGroup[] = [
   { name: 'Shells', rows: (s) => ladderReadout(s).map(shellRow) },
+  { name: 'Vows', rows: (s) => (showsVows(s) ? vowReadout(s).map(vowRow) : []) },
   { name: 'Queen powers', rows: (s) => queenReadout(s).map(powerRow) },
 ];
 
