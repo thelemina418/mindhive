@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, fallen, front, fullShellHold, goal, heartOf, initialState, mapCells, returnReport, shellById, strikes, type Cell, type GameState } from './engine';
+import { advance, advanceTo, fallen, front, fullShellHold, goal, heartOf, initialState, mapCells, returnReport, shellById, strikes, TUNING, type Cell, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { crafted, LILITH_HEART } from './ground.test-helper';
 import { D } from './num';
@@ -32,7 +32,7 @@ describe('a later shell in play (spec 06, Shells)', () => {
     const s = crafted({ '6,0': { side: 'hive', hold: D(100) } }, 0, 'ghagsheblah');
     const later = advance(s, 600, 'focus');
     expect(later.map.cells['6,0']!.side).toBe('shell');
-    expect(later.map.cells['6,0']!.hold.toNumber()).toBeCloseTo(4000 * 1.25 ** 6 * 1.25 ** 6, 6);
+    expect(later.map.cells['6,0']!.hold.toNumber()).toBeCloseTo(4000 * TUNING.ladder.holds ** 6 * 1.25 ** 6, 6);
   });
 
   it('falls when its own heart is taken, and not at Lilith’s', () => {
@@ -59,10 +59,10 @@ describe('a later shell in play (spec 06, Shells)', () => {
   it('is named by the return report: its fall, and the cells to its heart', () => {
     const fell = acted(advanceTo(focused(lastCell()), 2 * MIN), { type: 'endFocus', at: 2 * MIN });
     expect(returnReport(fell)[0]).toEqual({ kind: 'falls', name: "Gha'agsheblah falls", value: '1 min in', detail: null });
-    // Samael's heart is 18 cells from the Heart; the hive holds ground within 1 of the Heart, and takes more in 50 minutes.
+    // Samael's heart is 16 cells from the Heart; the hive holds ground within 1 of the Heart, and takes more in 50 minutes.
     const ended = acted(advanceTo(focused(initialState(5, 'samael')), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     const line = returnReport(ended).find((l) => l.kind === 'heart');
-    expect(line).toMatchObject({ name: 'Samael', detail: 'was 17' });
+    expect(line).toMatchObject({ name: 'Samael', detail: 'was 15' });
     expect(line?.value).toMatch(/^\d+ cells to her heart$/);
   });
 });

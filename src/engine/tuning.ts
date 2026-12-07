@@ -51,10 +51,10 @@ export const TUNING = {
    * its strength and building prices are Lilith's × `prices^p`.
    */
   ladder: {
-    columns: [15, 17, 19, 21, 23, 25, 27] as readonly number[],
+    columns: [15, 16, 17, 19, 21, 23, 25] as readonly number[],
     rows: [9, 9, 11, 11, 13, 13, 15] as readonly number[],
-    holds: 1.25,
-    prices: 1,
+    holds: 1.1,
+    prices: 1.75,
   },
   /**
    * The bounty (spec 06, Settled): a shell's first defeat pays
