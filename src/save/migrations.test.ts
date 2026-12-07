@@ -68,7 +68,7 @@ describe('version 3 of the save: the hive’s life', () => {
   });
 
   it('round-trips the brood and the carried remainder exactly', () => {
-    const state = { ...played, hive: { brood: 61.25, soldierBrood: 21.35, carry: 420, played: 900, gained: 300, lost: null, cellsTaken: 2, cellsLost: 1, fellAt: null, deployed: { comb: 1, fort: 0, spur: 0, nectary: 0 }, buildingsLost: { comb: 0, fort: 1, spur: 0, nectary: 0 } } };
+    const state = { ...played, hive: { brood: 61.25, soldierBrood: 21.35, nurseBrood: 4.5, carry: 420, played: 900, gained: 300, lost: null, cellsTaken: 2, cellsLost: 1, fellAt: null, deployed: { comb: 1, fort: 0, spur: 0, nectary: 0 }, buildingsLost: { comb: 0, fort: 1, spur: 0, nectary: 0 } } };
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
@@ -97,7 +97,7 @@ describe('version 3 of the save: the hive’s life', () => {
 describe('version 4 of the save: the front’s word', () => {
   it('migrates a version 3 save to nothing played, no ground gained or lost', () => {
     const v3 = JSON.stringify({ format: 'hive', version: 3, revision: 1, savedAt: 0, state: encode({ ...played, hive: { brood: 61.25, carry: 420 } }) });
-    expect(createSaveStore(fakeStorage({ [KEY]: v3 })).load()).toEqual({ ...played, hive: { brood: 61.25, soldierBrood: 21, carry: 420, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: { comb: 0, fort: 0, spur: 0, nectary: 0 }, buildingsLost: { comb: 0, fort: 0, spur: 0, nectary: 0 } } });
+    expect(createSaveStore(fakeStorage({ [KEY]: v3 })).load()).toEqual({ ...played, hive: { brood: 61.25, soldierBrood: 21, nurseBrood: 0, carry: 420, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: { comb: 0, fort: 0, spur: 0, nectary: 0 }, buildingsLost: { comb: 0, fort: 0, spur: 0, nectary: 0 } } });
   });
 });
 
@@ -191,10 +191,10 @@ describe('version 7 of the save: the orders', () => {
     // Three minutes: short of the first comb's honey, as a version 6 game never deployed.
     const ended = acted(advanceTo(focusing(50), 3 * MIN), { type: 'endFocus', at: 3 * MIN });
     const loaded = createSaveStore(fakeStorage({ [KEY]: v6(ended) })).load()!;
-    expect(loaded.orders).toEqual({ soldiers: 35, push: 'wide', rally: null });
+    expect(loaded.orders).toEqual({ soldiers: 35, nurses: 0, push: 'wide', rally: null });
     // Chunk 03's castes: soldiers the floor of 35% of the whole bees.
     const total = Math.floor(ended.hive.brood);
-    expect(bees(loaded)).toEqual({ total, soldiers: Math.floor(total * 0.35), workers: total - Math.floor(total * 0.35) });
+    expect(bees(loaded)).toEqual({ total, soldiers: Math.floor(total * 0.35), workers: total - Math.floor(total * 0.35), nurses: 0 });
     expect({ ...loaded, hive: ended.hive }).toEqual(ended);
   });
 

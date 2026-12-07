@@ -46,8 +46,8 @@ const EFFECTS: { readonly [P in QueenPower]: Effect } = {
   fecund: { effect: () => `starting brood ×${TUNING.queen.fecund.factor}`, unit: '', measure: (s, queen) => startingBrood(queen) * vowBrood(vowsNow(s)) },
   // The honey on the first frame.
   viaticum: { effect: () => `+${TUNING.queen.viaticum.amount} honey to start`, unit: '', measure: (_s, queen) => startingHoney(queen) },
-  // The hatching a minute on the first frame, before any strength, ♃'s blessing included: a second's is hundredths of a bee.
-  quickening: { effect: () => `hatching ×${TUNING.queen.quickening.factor}`, unit: '/min', measure: (s, queen) => 60 * hatchRate(heldAtStart(s), NO_STRENGTH, queen, vowsNow(s), blessing(s, 'Jupiter')) },
+  // The hatching a minute on the first frame, before any strength or nurse, ♃'s blessing included: a second's is hundredths of a bee.
+  quickening: { effect: () => `hatching ×${TUNING.queen.quickening.factor}`, unit: '/min', measure: (s, queen) => 60 * hatchRate(heldAtStart(s), 0, NO_STRENGTH, queen, vowsNow(s), blessing(s, 'Jupiter')) },
   // The buildings standing on the first frame: the plan's first kind, when it has one.
   temenos: {
     effect: (s) => `${s.buildPlan.kinds[0] ?? 'the build plan’s first kind'} on the Heart’s ring`,

@@ -3,7 +3,7 @@
  * run in happy-dom, which neither lays out nor animates; this plays a fresh
  * hive in Chromium and watches the map.
  *
- *   npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5] [--shell lilith] [--spur | --nectary]
+ *   npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5] [--shell lilith] [--spur | --nectary | --nurse]
  *
  * It builds the app in development mode (where `?speed=` works; production
  * compiles it out) into a temporary directory, serves the build on 127.0.0.1
@@ -11,7 +11,7 @@
  * no save, so a new game, its map seeded by `--seed` (the page's
  * `Math.random` is) and laid out as `--shell` (`?shell=`, spec 06), with
  * `--spur` a spur standing (`?standing=spur`, spec 07), with `--nectary` a
- * nectary (`?standing=nectary`). As the hive is frozen in tending (spec 03), it begins an
+ * nectary (`?standing=nectary`), with `--nurse` nurses hatched (`?standing=nurse`). As the hive is frozen in tending (spec 03), it begins an
  * untimed focus session on no habit first. It samples the map every frame for `minutes` of play
  * (minutes × 60 ÷ speed seconds of wall time) and checks, by
  * `scripts/measure-record.ts`, that no dot moves more than one cell between

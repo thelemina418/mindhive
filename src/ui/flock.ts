@@ -37,7 +37,7 @@ export interface Flock {
  */
 function slots(state: GameState, count: number, perDot: number): Map<string, number> {
   const entries = Object.entries(posts(state))
-    .map(([key, p]) => ({ key, exact: (p.workers + p.soldiers + p.waiting) / perDot }))
+    .map(([key, p]) => ({ key, exact: (p.workers + p.soldiers + p.waiting + p.nurses) / perDot }))
     .sort((a, b) => (a.key < b.key ? -1 : 1));
   const out = new Map(entries.map((e) => [e.key, Math.floor(e.exact)]));
   let left = count - [...out.values()].reduce((n, c) => n + c, 0);

@@ -17,7 +17,7 @@
  */
 import { add, D, sub } from './num';
 import { advancePlan, passedOver, points, pointsUsed, price, ready, siteOn } from './buildings';
-import { castes, harvestOrder, harvestRate, hatchRate, hatchSoldiers } from './hive';
+import { castes, harvestOrder, harvestRate, hatchCastes, hatchRate } from './hive';
 import { fallen, frontOf, heldRecovery, hiveFrontOf, hiveRecovery, pushedOn, pushKey, shellRecovery, spurStrike, standsFast, strikableFront, strikeOn, type FrontCell, type PushKey } from './front';
 import { depthOf, fullShellHold, heartOf, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
@@ -101,6 +101,7 @@ export function play(state: GameState, seconds: number): GameState {
   const heart = heartOf(shell);
   const cells: Record<string, Cell> = { ...state.map.cells };
   const share = state.orders.soldiers / 100;
+  const nursing = state.orders.nurses / 100;
   // Strength changes only in tending, so between calls: read once here, it holds for the whole play. So do the allowance and the blessings: focus splits a call where a planet reaches a level and plays each part at the levels it starts at (`creditAndPlay`), so a level counts from the next played second.
   const each = strikePerSoldier(state);
   const holding = holdingFactor(state);
@@ -108,7 +109,7 @@ export function play(state: GameState, seconds: number): GameState {
   const honeyBlessed = harvesting(state);
   const expansion = blessing(state, 'Mercury');
   const hatching = blessing(state, 'Jupiter');
-  let { brood, soldierBrood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
+  let { brood, soldierBrood, nurseBrood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
   let honey = state.honey;
   // The state with the defeat, once the heart is taken: recorded and its bounty paid at that step, its tribute after.
   let won: GameState | null = null;
@@ -119,14 +120,16 @@ export function play(state: GameState, seconds: number): GameState {
   // What holds until ground changes hands or a building stands: the harvest order, hatching, the cells worked, the hive's front, and the next kind's site (undefined until asked).
   let site: string | null | undefined;
   let order = harvestOrder(shell, cells, buildings, honeyBlessed);
-  let hatch = hatchRate(order.length, state.strength, state.queen, state.vows, hatching);
+  // The nurses hatched so far: the hatching changes with them too.
+  let nurses = castes(brood, soldierBrood, nurseBrood).nurses;
+  let hatch = hatchRate(order.length, nurses, state.strength, state.queen, state.vows, hatching);
   let worked = shellCells(shell, cells, state.vows, expansion);
   let hiveFront = hiveFrontOf(shell, cells);
   let held = hiveCells(shell, cells, new Set(hiveFront), buildings, holding);
   const survey = (): void => {
     site = undefined;
     order = harvestOrder(shell, cells, buildings, honeyBlessed);
-    hatch = hatchRate(order.length, state.strength, state.queen, state.vows, hatching);
+    hatch = hatchRate(order.length, nurses, state.strength, state.queen, state.vows, hatching);
     rate = D(harvestRate(order, workers));
     worked = shellCells(shell, cells, state.vows, expansion);
     hiveFront = hiveFrontOf(shell, cells);
@@ -157,9 +160,13 @@ export function play(state: GameState, seconds: number): GameState {
   let rate = D(0);
   for (let i = 0; i < steps; i++) {
     played++;
-    soldierBrood = hatchSoldiers(brood, soldierBrood, hatch, share);
+    ({ soldierBrood, nurseBrood } = hatchCastes(brood, soldierBrood, nurseBrood, hatch, share, nursing));
     brood += hatch;
-    const bees = castes(brood, soldierBrood);
+    const bees = castes(brood, soldierBrood, nurseBrood);
+    if (bees.nurses !== nurses) {
+      nurses = bees.nurses;
+      hatch = hatchRate(order.length, nurses, state.strength, state.queen, state.vows, hatching);
+    }
     if (bees.workers !== workers) {
       workers = bees.workers;
       rate = D(harvestRate(order, workers));
@@ -235,7 +242,7 @@ export function play(state: GameState, seconds: number): GameState {
     buildings,
     buildPlan: plan,
     map: { ...state.map, cells },
-    hive: { brood, soldierBrood, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, deployed, buildingsLost },
+    hive: { brood, soldierBrood, nurseBrood, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, deployed, buildingsLost },
   };
 }
 

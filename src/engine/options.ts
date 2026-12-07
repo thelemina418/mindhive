@@ -10,11 +10,17 @@ import { PLANETS, type Planet } from './planets';
 import { TUNING } from './tuning';
 import type { BuildingKind, GameState } from './state';
 
-/** What an option grants: allowance points, or a building kind. Chunk 07's caste joins it with its ticket. */
-export type Grant = { readonly type: 'allowance'; readonly points: number } | { readonly type: 'kind'; readonly kind: BuildingKind };
+/** A caste a planet grants: the nurse (spec 07, The kinds and the caste). Workers and soldiers are every hive's. */
+export type GrantedCaste = 'nurse';
 
-/** A grant as the readouts name it: `allowance +1`, or the kind, `spur`. */
-export const grantName = (grant: Grant): string => (grant.type === 'allowance' ? `allowance +${grant.points}` : grant.kind);
+/** What an option grants: allowance points, a building kind, or a caste. */
+export type Grant =
+  | { readonly type: 'allowance'; readonly points: number }
+  | { readonly type: 'kind'; readonly kind: BuildingKind }
+  | { readonly type: 'caste'; readonly caste: GrantedCaste };
+
+/** A grant as the readouts name it: `allowance +1`, or the kind or caste, `spur`, `nurse`. */
+export const grantName = (grant: Grant): string => (grant.type === 'allowance' ? `allowance +${grant.points}` : grant.type === 'kind' ? grant.kind : grant.caste);
 
 /** The allowance points `grant` gives: none for a kind. */
 export const pointsOf = (grant: Grant): number => (grant.type === 'allowance' ? grant.points : 0);
@@ -43,6 +49,9 @@ export const optionsHeld = (state: Pick<GameState, 'planetTime'>): { allowance: 
 
 /** The building kinds the planets grant now, in the table's order. */
 export const kindsGranted = (state: Pick<GameState, 'planetTime'>): BuildingKind[] => optionsReached(state).flatMap((o) => (o.grant.type === 'kind' ? [o.grant.kind] : []));
+
+/** Whether the planets grant the nurse now: ♃'s level 3 (spec 07, The options). */
+export const holdsNurses = (state: Pick<GameState, 'planetTime'>): boolean => optionsReached(state).some((o) => o.grant.type === 'caste' && o.grant.caste === 'nurse');
 
 /** The allowance points each planet grants now, in Tree order, the planets granting none left out. */
 export const pointsByPlanet = (state: Pick<GameState, 'planetTime'>): { planet: Planet; points: number }[] =>

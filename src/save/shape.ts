@@ -101,6 +101,10 @@ const hiveFits = (hive: unknown): boolean =>
   typeof hive.soldierBrood === 'number' &&
   hive.soldierBrood >= 0 &&
   hive.soldierBrood <= hive.brood &&
+  typeof hive.nurseBrood === 'number' &&
+  hive.nurseBrood >= 0 &&
+  // The two castes' broods grow by sums of hatches, so their total may pass the brood's by float error.
+  hive.soldierBrood + hive.nurseBrood <= hive.brood + 1e-6 &&
   isCount(hive.carry) &&
   (hive.carry as number) < 1000 &&
   isCount(hive.played) &&
@@ -135,11 +139,14 @@ const grimoireFits = (grimoire: unknown): boolean =>
   Array.isArray(grimoire.flagged) &&
   grimoire.flagged.every((c) => (FLAGGED as readonly unknown[]).includes(c));
 
-/** Whether `orders` are the orders: a share of soldiers in its steps, a push, and a rally marker on a cell of `cells` or none. */
+/** Whether `orders` are the orders: shares of soldiers and nurses in their steps, at most 100 between them, a push, and a rally marker on a cell of `cells` or none. */
 const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   isPlain(orders) &&
   typeof orders.soldiers === 'number' &&
   isShare(orders.soldiers) &&
+  typeof orders.nurses === 'number' &&
+  isShare(orders.nurses) &&
+  orders.soldiers + orders.nurses <= 100 &&
   (PUSHES as readonly unknown[]).includes(orders.push) &&
   (orders.rally === null || (typeof orders.rally === 'string' && Object.hasOwn(cells, orders.rally)));
 
