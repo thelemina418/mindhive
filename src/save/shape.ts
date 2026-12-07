@@ -204,6 +204,7 @@ export function isGameState(state: unknown): state is GameState {
     strengthFits(s.strength) &&
     queenFits(s.queen) &&
     isVows(s.vows) &&
+    (['owed', 'seen', 'never'] as unknown[]).includes(s.carried) &&
     (s.session.from === null || startFits(s.session.from))
   );
 }

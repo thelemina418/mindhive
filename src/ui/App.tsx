@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
-import { goal, hasUnseen, inBivouac, showsBuildPlan, showsOpening, showsStrength, waitsFor, type Action, type Concept, type GameState } from '../engine/engine';
+import { goal, hasUnseen, inBivouac, showsBuildPlan, showsCarried, showsOpening, showsStrength, waitsFor, type Action, type Concept, type GameState } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -12,6 +12,7 @@ import { Settings } from './Settings';
 import { SessionBar } from './SessionBar';
 import { Reports } from './ReturnReport';
 import { Opening } from './Opening';
+import { Carried } from './Carried';
 import { BreatherNote } from './BreatherNote';
 import { Grimoire } from './Grimoire';
 import { Orders } from './Orders';
@@ -40,7 +41,8 @@ export interface AppProps {
 export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
 
 /**
- * The screen, after the Opening has been seen once: the session bar, the
+ * The screen, after the Opening has been seen once, and the carried plate
+ * when a save arrived already holding an option (spec 07): the session bar, the
  * ledger with the Goal beneath it, the map of the hive and Lilith with the
  * orders beneath it (spec 04), the build plan once the first building can be
  * afforded, the strength panel once the first level can be (spec 05), and
@@ -73,6 +75,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   // The bivouac is between attempts: no honey, no bees and no front, only what is kept.
   const bivouac = inBivouac(s);
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
+  if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
   if (s.session.mode === 'breather') return <BreatherNote state={s} dispatch={dispatch} now={now} />;
   return (
     <div class="screen">

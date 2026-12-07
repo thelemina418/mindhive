@@ -35,6 +35,8 @@ export type Action =
   | { readonly type: 'setMute'; readonly on: boolean; readonly at: number }
   /** The Opening's `Begin`: it never shows again. */
   | { readonly type: 'seeOpening'; readonly at: number }
+  /** The carried plate's dismiss control: it never shows again. */
+  | { readonly type: 'seeCarried'; readonly at: number }
   /** A Grimoire entry read: its unseen dot clears. */
   | { readonly type: 'readEntry'; readonly concept: Concept; readonly at: number }
   /** The caste mix: the soldiers' share of the hatching, in whole percent. */

@@ -4795,3 +4795,20 @@ Pace (CI run 47846634441, `npm run test:pace`, seed 0; check and fast green): pa
 | Gha'agsheblah | 65:36:17 | 62:36:37 |
 
 Every fall is still in its band, and every per-attempt, farming, Queen power and tending target is still met. Three pace tests fail: the fall pins above (`fells each shell at its pinned credited time`), and Gha'agsheblah's recorded flicker, now 4 cells (19,-1 · 18,1 · 19,-2 · 23,0) where #269 pinned 2 (19,0 · 21,0), in `flickers on no shell but Gha'agsheblah` and `misses nothing but the recorded flicker`. Left for #280 to re-record.
+
+### #274 Planets 07: The import plate and save v10
+
+**Built**
+- **`carried`** on the state (`src/engine/carried.ts`): `'owed' | 'seen' | 'never'`. A new game starts `never`. `carriedOn(state)` is `owed` when the planet time already grants an option (`showsPlanets`), else `never`; `showsCarried` is owed and past the Opening; `seeCarried` (action `seeCarried`, permitted only while the plate shows) marks it `seen`.
+- **`carriedReadout(state)`**: one line per planet holding an option, in Tree order, `☉ Sun · level 8 · allowance +3`.
+- **Save version 10**: `MIGRATIONS[9]` sets `carried` from the save's planet time; nothing else changes. The shape check refuses any other value. `importBuilt` sets it the same way from the imported planet time (the `built-v30` fixture: owed, ☉ 11, ☽ 12, ♄ 7).
+- **UI**: `Carried.tsx`, the plate, in place of the screen as the Opening is, drawn after the Opening when both are owed. It reuses the Opening's plate styles (`.opening`), with the readout lines and one control.
+
+**Improvised**
+- **The dismiss word is `Continue`.** `Begin` is the Opening's and would read as starting a session; `Continue` says the game goes on from where the save left it, and is not banned copy.
+- **The line reads `☉ Sun · level 8 · …`**, not #274's `☉ Sun · 8 · …`: the return report's level lines (#273) and the Inspector say `level`, so the plate says it too.
+- **A planet's allowance points are summed into one grant** (`allowance +3`, not `allowance +1 · allowance +1 · allowance +1`). The kinds and the caste (#276 onward) will be named after it, one each.
+- **The plate has no heading**, only the readout lines and the control, as #274 says. Its landmark is labelled `Carried`.
+- **A save whose planet time is malformed** is passed on by the migration unchanged, for the shape check to refuse, as the other migrations do.
+
+Pace: nothing moved; this ticket changes no `TUNING`, player or play.
