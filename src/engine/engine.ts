@@ -8,6 +8,7 @@ import { beginFocus, setPlan } from './plan';
 import { breathe, endBreather, skipBreather, takeBreather } from './breather';
 import { permits } from './permits';
 import { seeOpening } from './opening';
+import { seeCarried } from './carried';
 import { noteConcepts, readEntry } from './grimoire';
 import { play } from './play';
 import { setCastes, setPush } from './orders';
@@ -55,6 +56,7 @@ export { levelPrice, strengthFactor, strikePerSoldier } from './strength';
 export { mayBuyLevel, showsStrength, strengthReadout, type LevelReadout, type Per, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
+export { carriedOn, carriedReadout, seeCarried, showsCarried, type Carried } from './carried';
 export { byLaterShell, CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry, type LaterShell } from './grimoire';
 
 /**
@@ -107,6 +109,8 @@ export function apply(state: GameState, action: Action): GameState {
       return state.mute === action.on ? state : { ...state, mute: action.on };
     case 'seeOpening':
       return seeOpening(state);
+    case 'seeCarried':
+      return seeCarried(state);
     case 'readEntry':
       return readEntry(state, action.concept);
     case 'setCastes':
