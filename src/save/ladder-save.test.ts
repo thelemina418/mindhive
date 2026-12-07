@@ -75,15 +75,23 @@ describe('version 9 of the save: the ladder', () => {
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
+  it('round-trips a game on Choronzon and one on Thaumiel exactly (spec 08)', () => {
+    for (const shell of ['choronzon', 'thaumiel'] as const) {
+      const state = playedOn(shell);
+      const text = createSaveStore(fakeStorage()).exportText(state);
+      expect(createSaveStore(fakeStorage()).importText(text), shell).toEqual({ ok: true, state });
+    }
+  });
+
   it('refuses a shell off the ladder, or a map that is not the shell’s', () => {
     const fresh = initialState();
     const wrong: GameState[] = [
-      { ...fresh, ladder: { shell: 'choronzon' as never, defeats: [] } },
+      { ...fresh, ladder: { shell: 'kether' as never, defeats: [] } },
       { ...fresh, ladder: undefined as never },
       // Lilith's ground is too small for Gha'agsheblah's.
       { ...fresh, ladder: { shell: 'ghagsheblah', defeats: [] } },
       { ...fresh, ladder: { shell: 'lilith', defeats: undefined as never } },
-      { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: 'choronzon' as never, vows: [], credited: 0 }] } },
+      { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: 'kether' as never, vows: [], credited: 0 }] } },
       { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: 'lilith', vows: [3 as never], credited: 0 }] } },
       { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: 'lilith', vows: [], credited: -1 }] } },
       { ...fresh, jelly: undefined as never },

@@ -5192,3 +5192,24 @@ Pace: nothing moved; this ticket changes no code.
 - **`ladderReadout` walks to one above the highest fallen**: no shell higher can be open, so the bivouac never reads past it.
 
 **Pace runner**: nothing moved; no `TUNING`, `play` or plain-player change. The pace set ran once in CI on this branch to confirm the pins.
+
+### #285 Ladder 08: Choronzon and the supernal shells
+
+**Built**
+
+- `ShellId` and `SHELLS` (`shells.ts`) gain Choronzon (Da'ath, place 7), Satariel (Binah), Ghagiel (Chokmah) and Thaumiel (Kether, place 10). `TOP_PLACE` is now Thaumiel's, so `opens`, `nextUp`, `ladderReadout`, the Grimoire's `byLaterShell`, `isShellId` (the save's shape check, `?shell=`, `npm run measure -- --shell`) and the pace runner's `CLIMBED`/`FALLS`/`LAST` follow with no change of their own.
+- `TUNING.ladder.columns`/`rows` grow to eleven entries (27 × 15, 29 × 17, 31 × 17, 33 × 19). `TUNING.abyss`: `holds` 1.5 multiplies Choronzon's base hold over her place's; `bounty` 3 multiplies her bounty in `bounty()` (`ladder.ts`), before `bounty.repeat^before` and the vows, so a second defeat pays the first × `repeat`, and the bivouac's readout shows the burst.
+- The Grimoire's `CONCEPTS` and `LaterShell` name the four; each entry reads `Averse to <sphere>` and appears as its shell opens. The Goal and the return report's fall and distance lines read the shell's name as before.
+- `FALLS_AT` (`src/pace/targets.ts`) gains progression-map.md's cumulative times: 111.5, 141.5, 179.5, 224.5.
+- Tests: `src/engine/abyss.test.ts` (opening, `nextUp`, the burst, grids, holds, prices, report lines), the save round-trip on Choronzon and Thaumiel (`ladder-save.test.ts`), the App through the host after Gha'agsheblah's fall (`swarm.test.tsx`). The invalid shell in the save, `?shell=` and measure-args tests is now `kether`.
+
+**Improvised**
+
+- **Choronzon holds hardest of all at a depth.** ×1.5 over her place puts her above Satariel, Ghagiel and Thaumiel (×1.1 a place each); `shells.test.ts` says so rather than "each later shell holds harder". Their tuning is #291's.
+- **The burst lives in `bounty()`, keyed on Choronzon's id** (`CHORONZON` in `shells.ts`), not as a field on `Shell`: one shell has it, and the readout, `paid` and tribute all go through `bounty()`.
+- **`LADDER_HOURS` stays 80.** The run now plays on past Gha'agsheblah's fall into Choronzon until the cap; raising it to reach Thaumiel (about 225h) is the re-derivation's call (#291), as it lengthens every pace run.
+- **Thaumiel is the top until #287**: `nextUp` after her fall still clamps to her.
+
+**Measure**: `npm run measure -- --record --shell thaumiel` passed (795 frames, 136 dots, 5 cells struck).
+
+**Pace runner**: pace-moving, not the re-derivation owner. Nothing up to Gha'agsheblah's fall can move (no `TUNING` value Lilith to Gha'agsheblah reads changed); the run no longer ends at her fall but swarms into Choronzon and plays to the 80h cap. The CI pace run's result is under **CI** below; pins that fail wait for #291.

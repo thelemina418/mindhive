@@ -34,7 +34,7 @@ describe('npm run measure’s arguments (#233)', () => {
     [['--record', '--speed', '-2'], '"-2"'],
     [['--record', '--seed', '1.5'], '"1.5"'],
     [['--record', '--seed', '-1'], '"-1"'],
-    [['--record', '--shell', 'choronzon'], '"choronzon"'],
+    [['--record', '--shell', 'kether'], '"kether"'],
   ])('refuses the bad number in %j, quoting it', (argv, quoted) => {
     const r = parseArgs(argv);
     expect(r.ok).toBe(false);

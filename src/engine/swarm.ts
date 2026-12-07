@@ -20,7 +20,7 @@ export const showsSwarm = (state: GameState): boolean => state.ladder.defeats.le
 /** The one line Swarm asks before leaving a shell that still stands (`Swarm · Gamaliel stands · no bounty`), or null from a fallen one, which it leaves at once. */
 export const swarmAsks = (state: GameState): string | null => (fallen(state) ? null : `Swarm · ${shellOf(state).name} stands · no bounty`);
 
-/** The next shell up: the one after the highest defeated, or the highest defeated when none is after it (Gha'agsheblah). */
+/** The next shell up: the one after the highest defeated, or the highest defeated when none is after it (Thaumiel). */
 export function nextUp(defeats: readonly Defeat[]): ShellId {
   return shellAt(Math.min(highestFallen(defeats) + 1, TOP_PLACE)).id;
 }

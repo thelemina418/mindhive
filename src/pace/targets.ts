@@ -29,6 +29,10 @@ export const FALLS_AT: { readonly [S in ShellId]: number } = {
   thagirion: 30,
   golachab: 43.5,
   ghagsheblah: 61.5,
+  choronzon: 111.5,
+  satariel: 141.5,
+  ghagiel: 179.5,
+  thaumiel: 224.5,
 };
 
 /** A later shell falls within this share of its time either side (spec 06, Pace runner: ±15%, proposed). Lilith keeps her band. */

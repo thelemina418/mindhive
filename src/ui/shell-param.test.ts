@@ -7,10 +7,11 @@ describe('the development shell', () => {
   it('names the shell a new game begins on', () => {
     expect(shellParam('?speed=30&shell=ghagsheblah')).toBe('ghagsheblah');
     expect(shellParam('?shell=samael')).toBe('samael');
+    for (const shell of ['choronzon', 'satariel', 'ghagiel', 'thaumiel'] as const) expect(shellParam(`?shell=${shell}`)).toBe(shell);
   });
 
   it('begins on Lilith without a shell of the ladder named', () => {
-    for (const search of ['', '?shell=', '?shell=choronzon', '?speed=30']) expect(shellParam(search), search).toBe('lilith');
+    for (const search of ['', '?shell=', '?shell=kether', '?speed=30']) expect(shellParam(search), search).toBe('lilith');
   });
 });
 

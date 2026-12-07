@@ -188,3 +188,35 @@ describe('the Swarm control (spec 06, UI)', () => {
     expect(titles).toEqual(expect.arrayContaining(['Swarm', 'Bivouac', 'Ladder', 'Gamaliel']));
   });
 });
+
+describe('past Gha’agsheblah (spec 08, Choronzon and the supernal shells)', () => {
+  /** Gha'agsheblah's last cell, with every shell below her fallen once. */
+  const onGhagsheblah = (): GameState => {
+    const s = lastCell('ghagsheblah');
+    const below = ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab'] as const;
+    return { ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vows: [], credited: 0 })) } };
+  };
+
+  it('offers Choronzon in the bivouac after Gha’agsheblah’s fall, the Goal naming her heart and the Grimoire her entry', async () => {
+    const app = inBrowser(onGhagsheblah()).open();
+    app.view.value = 'grimoire';
+    app.redraw();
+    expect([...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b))).not.toContain('Choronzon');
+    app.view.value = 'hive';
+    app.redraw();
+    await afterTheFall(app);
+    await app.click('Swarm');
+    expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('choronzon');
+    expect(panelRows(app.root).at(-1)).toBe('Choronzon · not yet defeated · bounty 1837');
+    expect(text(app.root.querySelector('.goal'))).toBe("Take Choronzon's heart");
+    await app.click('Grimoire');
+    const titles = [...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b));
+    expect(titles).toContain('Choronzon');
+    expect(titles).not.toContain('Satariel');
+    const entry = [...app.root.querySelectorAll('.grimoire-list button')].find((b) => text(b) === 'Choronzon') as HTMLButtonElement;
+    entry.click();
+    await Promise.resolve();
+    app.redraw();
+    expect(text(app.root.querySelector('.grimoire'))).toContain("Averse to Da'ath");
+  });
+});

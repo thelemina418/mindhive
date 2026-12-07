@@ -11,7 +11,7 @@ const recorded = (seed: number, shell = SHELLS[0]!) =>
   Object.fromEntries(Object.entries(layOut(seed, shell).cells).map(([k, c]) => [k, [c.side, c.hold.toNumber(), c.yield]]));
 
 describe('the shells (spec 06, Shells)', () => {
-  it('runs in ladder order from Lilith to Gha’agsheblah, each with the sphere it is averse to', () => {
+  it('runs in ladder order from Lilith to Thaumiel, each with the sphere it is averse to', () => {
     expect(SHELLS.map((s) => `${s.name} · ${s.averse}`)).toEqual([
       'Lilith · Malkuth',
       'Gamaliel · Yesod',
@@ -20,14 +20,18 @@ describe('the shells (spec 06, Shells)', () => {
       'Thagirion · Tiphareth',
       'Golachab · Geburah',
       "Gha'agsheblah · Chesed",
+      "Choronzon · Da'ath",
+      'Satariel · Binah',
+      'Ghagiel · Chokmah',
+      'Thaumiel · Kether',
     ]);
   });
 
   it('finds each shell by its place on the ladder, Lilith at 0, and none past the top', () => {
-    const places = [0, 1, 2, 3, 4, 5, 6];
-    expect(places.map((p) => shellAt(p).name)).toEqual(['Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah"]);
+    const places = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    expect(places.map((p) => shellAt(p).name)).toEqual(['Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel']);
     expect(places.map((p) => shellAt(p).place)).toEqual(places);
-    expect(() => shellAt(7)).toThrow();
+    expect(() => shellAt(11)).toThrow();
   });
 
   it('lays Lilith out from a seed exactly as before the ladder, cell for cell', () => {
@@ -45,15 +49,18 @@ describe('the shells (spec 06, Shells)', () => {
   it('makes each later shell larger than the one before', () => {
     const sizes = SHELLS.map((s) => Object.keys(layOut(1, s).cells).length);
     expect(sizes[0]).toBe(135);
-    expect(sizes.at(-1)).toBe(25 * 15);
+    expect(sizes.at(-1)).toBe(33 * 19);
     for (let i = 1; i < sizes.length; i++) expect(sizes[i]).toBeGreaterThan(sizes[i - 1]!);
   });
 
-  it('makes each later shell hold harder at the same depth', () => {
+  it('makes each later shell hold harder at the same depth, and Choronzon hardest of all', () => {
     const at = '2,1';
     expect(depthOf(at)).toBe(3);
     const holds = SHELLS.map((s) => fullShellHold(s, at).toNumber());
-    for (let i = 1; i < holds.length; i++) expect(holds[i]).toBeGreaterThan(holds[i - 1]!);
+    // Choronzon (place 7) holds × abyss.holds over her place, more than the supernal shells past her; each of them holds harder than the one before her.
+    const climb = [...holds.slice(0, 7), ...holds.slice(8)];
+    for (let i = 1; i < climb.length; i++) expect(climb[i]).toBeGreaterThan(climb[i - 1]!);
+    expect(Math.max(...holds)).toBe(holds[7]);
   });
 
   it('puts the Heart at column 0 and the shell’s heart at the last column, both on the middle row', () => {
@@ -64,7 +71,7 @@ describe('the shells (spec 06, Shells)', () => {
       expect(cells[heartOf(s)]!.yield).toBe(1);
       expect(cells['0,0']!.side).toBe('hive');
     }
-    expect(heartOf(SHELLS.at(-1)!)).toBe('24,0');
+    expect(heartOf(SHELLS.at(-1)!)).toBe('32,0');
   });
 
   it('prices strength and buildings at Lilith’s × `ladder.prices` a place, rounded to whole honey', () => {
@@ -76,6 +83,6 @@ describe('the shells (spec 06, Shells)', () => {
       expect(levelPrice(s, NO_STRENGTH, 'stingers')).toBe(Math.round(10_000 * factor));
     }
     // #269's tables: ×1.75 a place, so Gha'agsheblah's first stingers level costs 10 000 × 1.75^6.
-    expect(levelPrice(SHELLS.at(-1)!, NO_STRENGTH, 'stingers')).toBe(287_229);
+    expect(levelPrice(shellById('ghagsheblah'), NO_STRENGTH, 'stingers')).toBe(287_229);
   });
 });
