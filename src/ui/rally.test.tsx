@@ -4,12 +4,14 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
-import { apply, type GameState } from '../engine/engine';
+import { apply, heartOf, shellById, type GameState } from '../engine/engine';
 import { acted, habited } from '../engine/cadence.test-helper';
+import { lastOfGhagsheblah, MARK, onChoronzon, swarmedFrom } from '../engine/choronzon.test-helper';
+import { inspectorLines } from './inspect';
 
 /** The App drawn through a host on a fake clock: `pass` moves the clock on and renders a frame. */
-function play(initial: GameState) {
-  let t = 0;
+function play(initial: GameState, from = 0) {
+  let t = from;
   const host = createHost(apply(initial, { type: 'seeOpening', at: t }), t);
   const root = document.createElement('div');
   document.body.append(root);
@@ -81,5 +83,36 @@ describe('the rally marker on the map and in the Inspector (spec 04, UI)', () =>
     await click(app.root.querySelector('[data-cell="0,1"]'));
     app.pass(16);
     expect(actions(app.root)).toEqual([]);
+  });
+});
+
+const lines = (root: Element) => [...(inspector(root)?.querySelectorAll('p') ?? [])].map((p) => p.textContent?.trim());
+
+describe('Choronzon scatters the rally marker (spec 08, Choronzon and the supernal shells)', () => {
+  it('draws no marker, sets none on a map click, shows the control unavailable and says why', async () => {
+    const app = play(onChoronzon(), 60_000);
+    expect(app.host.state.value.orders.rally).toBe(MARK);
+    expect(marks(app.root)).toEqual([]);
+    expect(rallyLine(app.root)).toBe('Rally · scattered by Choronzon');
+    await click(app.root.querySelector('[data-cell="3,1"]'));
+    app.pass(16);
+    expect(app.host.state.value.orders.rally).toBe(MARK);
+    expect(lines(app.root)).toContain('Rally marker · scattered by Choronzon');
+    expect(action(app.root, 'Rally here')?.disabled).toBe(true);
+    await click(action(app.root, 'Rally here'));
+    app.pass(16);
+    expect(app.host.state.value.orders.rally).toBe(MARK);
+    // On the marker's own cell, nothing is drawn and nothing clears it.
+    await click(app.root.querySelector(`[data-cell="${MARK}"]`));
+    app.pass(16);
+    expect(marks(app.root)).toEqual([]);
+    expect(action(app.root, 'Rally here')?.disabled).toBe(true);
+  });
+
+  it('names her rule on her heart in the bivouac, and on no other cell there', () => {
+    const b = swarmedFrom(lastOfGhagsheblah(), 0);
+    expect(b.bivouac?.shell).toBe('choronzon');
+    expect(inspectorLines(b, heartOf(shellById('choronzon')))).toContain('Rally marker · scattered by Choronzon');
+    expect(inspectorLines(b, '3,1')).not.toContain('Rally marker · scattered by Choronzon');
   });
 });

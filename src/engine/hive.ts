@@ -6,6 +6,7 @@
 import { D, mul, type Num } from './num';
 import { depthOf, HEART, neighbours, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
+import { rallyInEffect } from './rally';
 import { byKey, heldRecovery, hiveFront, hiveFrontOf, hiveRecovery, judge, shellRecovery, strikesBy, type Judgement } from './front';
 import { holdingFactor, strengthFactor, strikePerSoldier } from './strength';
 import { quickening } from './queen';
@@ -73,7 +74,7 @@ export const bees = (state: GameState): Bees => castes(state.hive.brood, state.h
 
 /** The soldiers' strike per second on each cell they strike now, the hive's stingers included. */
 export const strikes = (state: GameState): Record<string, number> =>
-  strikesBy(shellOf(state), state.map.cells, bees(state).soldiers, { push: state.orders.push, rally: state.orders.rally, buildings: state.buildings, each: strikePerSoldier(state), holding: holdingFactor(state) });
+  strikesBy(shellOf(state), state.map.cells, bees(state).soldiers, { push: state.orders.push, rally: rallyInEffect(state), buildings: state.buildings, each: strikePerSoldier(state), holding: holdingFactor(state) });
 
 /** A shell cell's recovery per second, under the vows the attempt is bound to (or, in the bivouac, those taken), ÷ ☿'s blessing. */
 export const shellRecoveryOn = (state: GameState, key: string): number => shellRecovery(shellOf(state), key, vowsNow(state), blessing(state, 'Mercury'));

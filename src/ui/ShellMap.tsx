@@ -4,7 +4,7 @@
  * Held ground is engraved, a double gold line; the shell's is broken, dim,
  * inverted line work. A deposit carries one hatch for ×4 and two for ×8.
  * The shell's heart is marked from the first frame, and shown fallen once taken.
- * The rally marker, when set, is an engraved pennant on its cell, and each
+ * The rally marker, when set and in effect (not on Choronzon), is an engraved pennant on its cell, and each
  * building its own engraved mark (`BuildingMark`), a new one engraving itself.
  * Every cell on the front, both sides of it, draws its hold as a line
  * round its rim in its side's hue: a shell cell's cut with warm notches while
@@ -19,7 +19,7 @@
  */
 import type { Signal } from '@preact/signals';
 import { useRef } from 'preact/hooks';
-import { front, fullShellHold, HEART, heartOf, hiveFront, mapCells, notches, pushedOn, recoveryOn, shellOf, shellRecoveryOn, strikes, TUNING, type GameState, type Shell } from '../engine/engine';
+import { front, fullShellHold, HEART, heartOf, hiveFront, mapCells, notches, pushedOn, rallyInEffect, recoveryOn, shellOf, shellRecoveryOn, strikes, TUNING, type GameState, type Shell } from '../engine/engine';
 import { cellLine } from './inspect';
 import { BuildingMark } from './BuildingMark';
 import { engrave, type Engraving } from './engraving';
@@ -128,6 +128,8 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const engraving = (engravingRef.current = engrave(engravingRef.current, state.buildings, wall()));
   const shell = shellOf(state);
   const heart = heartOf(shell);
+  // The marker in effect: none on Choronzon, who scatters it, so none is drawn.
+  const rally = rallyInEffect(state);
   const onFront = new Set(faint ? [] : front(state));
   const hiveOnFront = faint ? [] : hiveFront(state);
   const struck = faint ? {} : strikes(state);
@@ -176,7 +178,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
             <Hatches yield={cell.yield} />
             {mark && <Hold {...mark} />}
             {state.buildings[p.key] && <BuildingMark kind={state.buildings[p.key]!} engraving={engraving.since.has(p.key)} />}
-            {state.orders.rally === p.key && <Rally />}
+            {rally === p.key && <Rally />}
             {selected.value === p.key && <polygon class="inset" points={INSET} />}
           </g>
         );

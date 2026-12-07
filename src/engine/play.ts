@@ -21,6 +21,7 @@ import { castes, harvestOrder, harvestRate, hatchCastes, hatchRate } from './hiv
 import { fallen, frontOf, heldRecovery, hiveFrontOf, hiveRecovery, pushedOn, pushKey, shellRecovery, spurStrike, standsFast, strikableFront, strikeOn, type FrontCell, type PushKey } from './front';
 import { depthOf, fullShellHold, heartOf, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
+import { rallyInEffect } from './rally';
 import { defeat, tribute } from './ladder';
 import { blessing, harvesting } from './blessings';
 import { allowanceTotal, holdingFactor, strikePerSoldier } from './strength';
@@ -147,7 +148,7 @@ export function play(state: GameState, seconds: number): GameState {
   const arm = (): void => {
     const onKey = new Map(worked.map((c) => [c.key, c]));
     strikable = strikableFront(shell, cells, soldiers, (key) => onKey.get(key)!, buildings, holding);
-    const key = pushKey(shell, cells, state.orders.push, state.orders.rally);
+    const key = pushKey(shell, cells, state.orders.push, rallyInEffect(state));
     const keys = new Map(strikable.map((c) => [c.key, key(c.key)]));
     by = (k) => keys.get(k)!;
     const spurs = new Map(strikable.map((c) => [c.key, spurStrike(shell, buildings, c.key)]));
@@ -223,7 +224,7 @@ export function play(state: GameState, seconds: number): GameState {
     // Deployment, at most one a step: the plan's next kind, once its honey and points are free and it has a site.
     const kind = ready(shell, plan, used, budget, honey, state.vows);
     if (kind === null) continue;
-    if (site === undefined) site = siteOn(shell, cells, buildings, kind, { push: state.orders.push, rally: state.orders.rally, soldiers, holding });
+    if (site === undefined) site = siteOn(shell, cells, buildings, kind, { push: state.orders.push, rally: rallyInEffect(state), soldiers, holding });
     if (site === null) continue;
     honey = sub(honey, price(shell, kind));
     buildings = { ...buildings, [site]: kind };

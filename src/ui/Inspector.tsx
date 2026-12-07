@@ -10,7 +10,7 @@
  * shows its lines alone (spec 07).
  */
 import type { Signal } from '@preact/signals';
-import { inBivouac, isPlanet, permits, waitsFor, type Action, type GameState, type Intent } from '../engine/engine';
+import { inBivouac, isPlanet, permits, rallyInEffect, waitsFor, type Action, type GameState, type Intent } from '../engine/engine';
 import { sender } from './send';
 import { inspectorLines, planetLines } from './inspect';
 
@@ -61,7 +61,9 @@ export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorPr
   }
   // In the bivouac the map is a preview: its cells are read, and nothing is done there.
   const tending = waitsFor(s, 'setRally') === null && !inBivouac(s);
-  const rally: Intent = { type: 'setRally', rally: s.orders.rally === cell ? null : cell };
+  // On Choronzon the marker is scattered: none is in effect, and `permits` refuses every setting.
+  const marked = rallyInEffect(s) === cell;
+  const rally: Intent = { type: 'setRally', rally: marked ? null : cell };
   const down: Intent = { type: 'takeDown', cell };
   const send = sender(s, dispatch, now);
   const standing = s.buildings[cell] !== undefined;
@@ -75,7 +77,7 @@ export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorPr
       {tending && (
         <div class="inspector-actions">
           <button type="button" disabled={permits(s, rally) !== true} onClick={() => send(rally)}>
-            {s.orders.rally === cell ? 'Clear rally' : 'Rally here'}
+            {marked ? 'Clear rally' : 'Rally here'}
           </button>
           {standing && (
             <button type="button" aria-pressed={moving.value === cell} disabled={!mayMove} onClick={() => (moving.value = cell)}>
