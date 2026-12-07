@@ -4420,4 +4420,4 @@ Pace: this ticket changes `play` (and adds `TUNING` keys no Lilith play reads be
 - **Tribute is flagged in the Grimoire, not derived**: jelly is spent in the bivouac (#265), so the state can't later tell that tribute was paid.
 - **Tribute stops at the swarm by construction**: it is paid while `fallen(state)`, the current shell's heart held. #264's swarm and new attempt clear that.
 
-Pace: this ticket changes `play` after the fall only. The plain player stops at Lilith's fall (`src/pace/run.ts` plays while `!fallen`), so no pace time can move; pace ran in CI on this branch (see the next paragraph) and the pins wait for #269.
+Pace: this ticket changes `play` after the fall only. The plain player stops at Lilith's fall (`src/pace/run.ts` plays while `!fallen`), so no pace time can move. No times moved: pace ran in CI on this branch (run 47727858041, check, fast and pace green) and every pin passed unchanged. The pins wait for #269.
