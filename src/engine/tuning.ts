@@ -62,6 +62,11 @@ export const TUNING = {
    * it the first × `repeat^k` after k before, rounded to whole jelly.
    */
   bounty: { base: 10, growth: 1.8, repeat: 0.25 },
+  /**
+   * Tribute (spec 06, Settled): a defeated shell pays `share` of the bounty
+   * its last defeat paid per played hour, accruing per second, until the swarm.
+   */
+  tribute: { share: 0.02 },
   /** Vows (spec 06, Settled): each vow the attempt is bound to multiplies its bounty by `bounty`. */
   vows: { bounty: 1.5 },
   /**

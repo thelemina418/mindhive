@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { encode } from './codec';
 import { importBuilt } from './built-import';
-import { advance, advanceTo, heartOf, initialState, mapCells, shellById, type Cell, type GameState } from '../engine/engine';
+import { advance, advanceTo, heartOf, initialState, mapCells, returnReport, shellById, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { crafted } from '../engine/ground.test-helper';
 import { acted, habited } from '../engine/cadence.test-helper';
@@ -10,10 +10,18 @@ import { BUILT_V30, fakeStorage, KEY } from './store.test-helper';
 
 const MIN = 60_000;
 
-/** `state` as version 8 saved it: no ladder, no royal jelly, no vows. */
+/** A return report's start as version 8 kept it: no royal jelly. */
+const startV8 = <T,>(from: T): T => {
+  if (from === null || from === undefined) return from;
+  const { jelly: _, ...rest } = from as T & { jelly: unknown };
+  return rest as T;
+};
+
+/** `state` as version 8 saved it: no ladder, no royal jelly, no vows, and no royal jelly in a report's start. */
 const v8 = (state: GameState) => {
   const { ladder: _, jelly: __, vows: ___, ...rest } = state;
-  return JSON.stringify({ format: 'hive', version: 8, revision: 1, savedAt: 0, state: encode(rest) });
+  const old = { ...rest, session: { ...rest.session, from: startV8(rest.session.from) }, report: rest.report && { ...rest.report, from: startV8(rest.report.from) } };
+  return JSON.stringify({ format: 'hive', version: 8, revision: 1, savedAt: 0, state: encode(old) });
 };
 
 /** A game on `shell` (seed 5, a shape no play reaches yet), focused for 20 minutes and ended. */
@@ -81,6 +89,23 @@ describe('version 9 of the save: the ladder', () => {
     expect(loaded.ladder).toEqual({ shell: 'lilith', defeats: [{ shell: 'lilith', vows: [], credited: 600 }] });
     expect(loaded.jelly.toNumber()).toBe(10);
     expect(loaded).toEqual(fell);
+  });
+
+  it('keeps a version 8 report of Lilith’s fall showing her bounty and no tribute', () => {
+    const start = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
+    const ended = acted(advanceTo(start, 20 * MIN), { type: 'endFocus', at: 20 * MIN });
+    const loaded = createSaveStore(fakeStorage({ [KEY]: v8(ended) })).load()!;
+    expect(loaded.report?.from?.jelly.toNumber()).toBe(0);
+    const kinds = returnReport(loaded).map((l) => l.kind);
+    expect(kinds).toContain('bounty');
+    expect(kinds).not.toContain('tribute');
+  });
+
+  it('round-trips a session’s start with its royal jelly', () => {
+    const fell = acted(advance(advanceTo(lastCell(), 0), 1, 'breather'), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
+    expect(fell.session.from?.jelly.toNumber()).toBe(10);
+    const text = createSaveStore(fakeStorage()).exportText(fell);
+    expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state: fell });
   });
 
   it('round-trips the defeats and royal jelly exactly', () => {

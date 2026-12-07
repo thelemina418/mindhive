@@ -26,15 +26,15 @@ describe('defeat and its bounty (spec 06, Bounty)', () => {
     const s = { ...lastCell(), credited: 600 };
     expect(s.ladder.defeats).toEqual([]);
     expect(s.jelly).toEqual(ZERO);
-    const fell = advance(s, 5, 'breather');
+    const fell = advance(s, 1, 'breather');
     expect(fallen(fell)).toBe(true);
     expect(fell.ladder.defeats).toEqual([{ shell: 'lilith', vows: [], credited: 600 }]);
     // Lilith's first bounty: bounty.base, 10.
     expect(jelly(fell)).toBe(10);
-    // Nothing more plays, and nothing more is paid.
+    // Nothing more plays, and no bounty is paid again: only tribute (tribute.test.ts), 0.2 an hour.
     const later = advance(fell, 3600, 'breather');
     expect(later.ladder).toBe(fell.ladder);
-    expect(jelly(later)).toBe(10);
+    expect(jelly(later)).toBeCloseTo(10.2, 9);
     expect(later.map).toBe(fell.map);
   });
 

@@ -84,3 +84,18 @@ describe('a fall on screen (spec 06, Defeat and bounty)', () => {
     expect(text(app.root.querySelector('.goal'))).toBe('Swarm');
   });
 });
+
+describe('tribute on screen (spec 06, Tribute)', () => {
+  it('reports the tribute a session after the fall paid, with no bounty', () => {
+    const app = play(lastCell());
+    app.session(10);
+    app.pass(MIN);
+    const tend = [...app.root.querySelectorAll('.report-actions button')].find((b) => text(b) === 'Tend') as HTMLButtonElement | undefined;
+    tend!.click();
+    app.pass(16);
+    app.session(60);
+    // Lilith's bounty, 10, × 0.02 for the hour.
+    expect(report(app.root)).toContain('Royal jelly · +0.2 · tribute');
+    expect(report(app.root).some((l) => l?.endsWith('· bounty'))).toBe(false);
+  });
+});

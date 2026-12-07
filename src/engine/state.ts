@@ -207,8 +207,8 @@ export interface HiveLife {
  * The hive as it stood when a focus session began or a breather was taken:
  * what the return report compares the hive's end with (`returnReport`).
  * Ground held, the cells ever taken and lost, the deposits held by yield,
- * honey, whole bees, cells to the shell's heart, the step played, and the
- * buildings deployed and lost so far by kind.
+ * honey, whole bees, cells to the shell's heart, the step played, the
+ * buildings deployed and lost so far by kind, and royal jelly.
  */
 export interface ReportStart {
   readonly ground: number;
@@ -221,6 +221,7 @@ export interface ReportStart {
   readonly played: number;
   readonly deployed: ByKind;
   readonly buildingsLost: ByKind;
+  readonly jelly: Num;
 }
 
 /**

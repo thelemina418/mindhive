@@ -104,7 +104,7 @@ const hiveFits = (hive: unknown): boolean =>
   byKindFits(hive.deployed) &&
   byKindFits(hive.buildingsLost);
 
-/** Whether `from` is the hive as a return report's start kept it: whole counts, deposits by yield and honey a `Num`. */
+/** Whether `from` is the hive as a return report's start kept it: whole counts, deposits by yield, and honey and royal jelly `Num`s. */
 const startFits = (from: unknown): boolean =>
   isPlain(from) &&
   ['ground', 'cellsTaken', 'cellsLost', 'bees', 'toHeart', 'played'].every((k) => isCount(from[k])) &&
@@ -112,6 +112,7 @@ const startFits = (from: unknown): boolean =>
   isCount(from.deposits['4']) &&
   isCount(from.deposits['8']) &&
   isNum(from.honey) &&
+  isNum(from.jelly) &&
   byKindFits(from.deployed) &&
   byKindFits(from.buildingsLost);
 

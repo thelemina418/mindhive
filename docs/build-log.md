@@ -4399,3 +4399,25 @@ Pace: this ticket changes `play` and `TUNING`, but leaves every number Lilith's 
 - **Royal jelly sits on the ledger after the bees**, before the front's word.
 
 Pace: this ticket changes `play` (and adds `TUNING` keys no Lilith play reads before her fall). The fall step now records the defeat and pays the bounty, and play still stops there, so nothing the plain player meets moves. No times moved: pace ran in CI on this branch (run 47725969574, check, fast and pace green) and every pin passed unchanged. The pins wait for #269.
+
+### #263 Ladder 06: Tribute
+
+**Built**
+- **Tribute in `play`**: once the shell has fallen, `play` no longer returns the state untouched. Over the played time (whole milliseconds, as `play` counts it) it pays `tribute.share` of the bounty the last defeat paid per played hour into `jelly`, and changes nothing else: no step plays, `hive` (its `played`, `carry`, `fellAt`) and the map stay as they were. The play call that takes the heart pays tribute for the rest of its time after the fall's step, so many small advances pay what one large one does. A breather plays ×`TUNING.breather`, so it pays at that rate; tending plays nothing, so it pays nothing. A fallen shell with no defeat recorded pays nothing.
+- **`src/engine/ladder.ts`**: `tribute(defeats, ms)` (the jelly `ms` of play pays) and `tributeSince(state, from)` (the jelly gained since a report's start, less the bounty of a fall since).
+- **`TUNING.tribute`** `{ share: 0.02 }`.
+- **`ReportStart.jelly`**: the royal jelly when a session began or a breather was taken (`reportStart`). `shape.ts`'s `startFits` checks it.
+- **The return report**: `Royal jelly · +n · tribute` (kind `tribute`, after the bounty line), shown when the tribute paid during it reads above 0 to the hundredth.
+- **The Grimoire**: **Tribute**, after Bounty, a flagged concept (`FLAGGED`): recorded the first time a session's or breather's start shows tribute paid since.
+- **Save v9**: `MIGRATIONS[8]` (`withLadder`) also gives a kept report start (`session.from`, `report.from`) its jelly: 0 if Lilith fell after it, else the jelly the migration pays, so a migrated report shows no tribute.
+- **Glossary**: **Tribute** accrues during sessions and breathers only, never in tending.
+- **Tests**: `src/engine/tribute.test.ts` (a session's rate, a breather's ×2, small advances against one large one, tending pays nothing, nothing but jelly changes, a repeat defeat's smaller tribute, the report's line after a session and a breather, no line before a fall or under a hundredth, the Grimoire's flag), `src/ui/bounty.test.tsx` (the line on screen after a session following a fall), `src/save/ladder-save.test.ts` (a v8 report of the fall keeps no tribute; a start's jelly round-trips). `bounty.test.ts`'s "nothing more is paid" now expects an hour's tribute.
+
+**Improvised**
+- **The tribute line's number is to the hundredth, truncated** (`+0.2`, `+0.03`), and `fmt` from 10: Lilith pays 0.2 an hour, so a whole number would read `+0` for any session under five hours. The line shows only when that number isn't 0, as the honey line does. The ledger still shows whole jelly (`fmt`).
+- **The report keeps the jelly at its start** (`ReportStart.jelly`) rather than deriving tribute from time: `play` keeps no played time after the fall, so the time a report covers after it can't be read back. This is what #262 left open.
+- **The fall's own play pays tribute after the fall's step**: `play` advances whole steps, but the fall's call has time left over; paying it keeps many small advances equal to one large one. A session in which the shell falls can show both the bounty and a tribute line.
+- **Tribute is flagged in the Grimoire, not derived**: jelly is spent in the bivouac (#265), so the state can't later tell that tribute was paid.
+- **Tribute stops at the swarm by construction**: it is paid while `fallen(state)`, the current shell's heart held. #264's swarm and new attempt clear that.
+
+Pace: this ticket changes `play` after the fall only. The plain player stops at Lilith's fall (`src/pace/run.ts` plays while `!fallen`), so no pace time can move; pace ran in CI on this branch (see the next paragraph) and the pins wait for #269.
